@@ -63,6 +63,8 @@ Bender_2014_trastuzumabEmtansine_reduced <- function() {
     notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. Derived parameters (t1/2 of TT, t1/2 of T-DM1, CL_T-DM1 = CL_TT + CL_DEC) are quoted in Table III but are computed, not fit."
   )
 
+  paper_specific_parameters <- c("lcldec")
+
   ini({
     # Structural parameters - cynomolgus monkey (default ini values)
     # Paper uses absolute volumes in mL and clearances in mL/day; here V is

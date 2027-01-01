@@ -1,0 +1,486 @@
+---
+title: "Methotrexate (Morrison 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate (Morrison 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Morrison_2021_methotrexate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Morrison_2021_methotrexate"))$description`
+* Article: <https://doi.org/10.2147/OARRR.S329178> (open access, PMC8450605)
+
+Morrison et al. used two closed-form equations for the total concentration of
+methotrexate polyglutamates (MTXglu) in red blood cells, a marker of the
+therapeutic effect of weekly oral methotrexate in rheumatoid arthritis:
+
+* Equation 1 (weeks the dose is taken): `y = a * (1 - exp(-b * x))`
+* Equation 2 (weeks a dose is missed or after stopping): `y = c * exp(-d * x)`
+
+with `x` in weeks, `b = LN(2) / t1/2(a)` and `d = -LN(0.5) / t1/2(e)`. When a
+dose is missed, Equation 2 runs from the level `c` reached before the miss; on
+resumption, Equation 1 is re-entered at the `x` that reproduces the current
+level. That rule is exactly what the switched ODE
+
+```
+d/dt(rbc_mtx) = ON_TREATMENT * kacc_rbc * (emax_rbc - rbc_mtx)
+                - (1 - ON_TREATMENT) * keff_rbc * rbc_mtx
+```
+
+does when it is integrated continuously, so the packaged model carries the
+ODE and is driven by a weekly `ON_TREATMENT` record (1 = the dose for that
+week was taken, 0 = missed). The paper assumes the dose is taken at the start
+of the week and the level read at the end of the week, so the record for week
+`w` sits at `time = w - 1` and the level at `time = w` is the trough.
+
+# Population
+
+The parameters come from published summary data, not from an individual-level
+fit. The median maximum concentration `a` and the median accumulation
+half-life `t1/2(a)` were curve-fitted in SigmaPlot 12 to the median red-cell
+MTXglu levels at weeks 12, 24 and 36 of the 102-patient MTX in Rotterdam
+(MTX-R) derivation cohort (mean dose 15 mg/week). The elimination half-life
+and the lower and upper limits of every parameter were taken from Dalrymple
+et al. (2008): 10 patients initiating methotrexate followed for 40 weeks
+(median final dose 15 mg/week) and 10 patients stopping methotrexate (median
+12.5 mg/week). Missed-dose patterns were taken from a Medication Event
+Monitoring System heat map of 60 rheumatoid arthritis patients in the National
+Data Bank for rheumatic diseases. All patients were adults with rheumatoid
+arthritis; no further demographics are reported (Morrison 2021 Methods, "Data
+Sources").
+
+```{r population}
+str(readModelDb("Morrison_2021_methotrexate")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Accumulation, on treatment | `kacc_rbc * (emax_rbc - rbc_mtx)` | Equation 1, written as its ODE |
+| Washout, off treatment | `-keff_rbc * rbc_mtx` | Equation 2, written as its ODE |
+| Resumption rule | continuous integration from the current level | Methods, "MTXglu Levels with Missed Doses of MTX" |
+| `lemax_rbc` (`a`) | `log(163)` nmol/L | Table 1, median, curve fit to MTX-R |
+| `lkacc_rbc` (`b`) | `log(log(2) / 6.5)` 1/week | Table 1, `t1/2(a)` = 6.5 weeks; `b` printed 0.107 |
+| `lkeff_rbc` (`d`) | `fixed(log(log(2) / 3.1))` 1/week | Table 1, `t1/2(e)` = 3.1 weeks (Dalrymple 2008); `d` printed 0.22 |
+| `BL_MTX_RBC` (`c`) | 0 at initiation; `0.9 * a` at steady state | Table 1 and Methods, "Exponential Decay" |
+| Therapeutic threshold | 74 nmol/L (alternatives 60 and 83) | Methods, "Therapeutic Range of MTXglu"; Discussion |
+| Lower limits | `a` 90.9, `t1/2(a)` 18.8, `t1/2(e)` 0.94 | Table 1 (Dalrymple 2008) |
+| Upper limits | `a` 351.5, `t1/2(a)` 2.0, `t1/2(e)` 4.1 | Table 1 (Dalrymple 2008) |
+
+The lower and upper limits are not a variability model: the paper draws three
+curves (median, lower and upper estimate) and reports times for each. Table 1
+pairs the lower `a` and the slowest accumulation with the fastest elimination,
+and the reverse for the upper limit; the vignette uses the same pairing, which
+the published Figure 3A upper and lower curves confirm.
+
+# Simulation helpers
+
+```{r helpers}
+mod <- readModelDb("Morrison_2021_methotrexate")
+
+# Median, lower and upper parameter sets of Table 1.
+param_sets <- tibble::tribble(
+  ~estimate, ~a,    ~thalf_acc, ~thalf_elim,
+  "median",  163,   6.5,        3.1,
+  "lower",   90.9,  18.8,       0.94,
+  "upper",   351.5, 2.0,        4.1
+)
+
+# One record per week at the start of the week carrying ON_TREATMENT for that
+# week, plus a fine observation grid on the rbc_mtx state.
+make_events <- function(missed_weeks, n_weeks, bl = 0, off_from_start = FALSE,
+                        by = 0.01) {
+  weeks <- seq_len(n_weeks)
+  on <- if (off_from_start) {
+    rep(0L, n_weeks)
+  } else {
+    as.integer(!(weeks %in% missed_weeks))
+  }
+  covs <- data.frame(
+    id = 1L, time = weeks - 1, evid = 2L, cmt = "rbc_mtx",
+    ON_TREATMENT = on
+  )
+  obs <- data.frame(
+    id = 1L, time = seq(0, n_weeks, by = by), evid = 0L, cmt = "rbc_mtx"
+  )
+  bind_rows(covs, obs) |>
+    arrange(time, desc(evid)) |>
+    fill(ON_TREATMENT) |>
+    mutate(BL_MTX_RBC = bl)
+}
+
+solve_set <- function(set, events) {
+  p <- c(
+    lemax_rbc = log(set$a),
+    lkacc_rbc = log(log(2) / set$thalf_acc),
+    lkeff_rbc = log(log(2) / set$thalf_elim)
+  )
+  out <- as.data.frame(rxode2::rxSolve(
+    mod, events = events, params = p, atol = 1e-10, rtol = 1e-10,
+    returnType = "data.frame"
+  ))
+  stopifnot(!anyNA(out$Crbc_mtx))
+  out |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(estimate = set$estimate)
+}
+
+solve_all <- function(events) {
+  bind_rows(lapply(seq_len(nrow(param_sets)), function(i) {
+    solve_set(param_sets[i, ], events)
+  }))
+}
+
+# First time the curve crosses `thr`, linearly interpolated on the grid.
+crossing_time <- function(time, y, thr, direction = c("up", "down")) {
+  direction <- match.arg(direction)
+  hit <- if (direction == "up") y >= thr else y <= thr
+  i <- which(hit)[1]
+  if (is.na(i)) {
+    return(NA_real_)
+  }
+  if (i == 1) {
+    return(time[1])
+  }
+  time[i - 1] + (thr - y[i - 1]) * (time[i] - time[i - 1]) / (y[i] - y[i - 1])
+}
+```
+
+# Check: the ODE equals the paper's piecewise closed form
+
+Both sides use the same parameters, so the difference is pure numerical error
+and a tight bound is appropriate. The pattern is patient 0011 (missed weeks 15
+and 19-21), which exercises both a single miss and a run of misses.
+
+```{r closed-form}
+closed_form <- function(on, a, b, d) {
+  y <- numeric(length(on) + 1)
+  for (w in seq_along(on)) {
+    y[w + 1] <- if (on[w] == 1) {
+      # Equation 1 re-entered at x = -log(1 - y / a) / b, advanced one week
+      x0 <- -log(1 - y[w] / a) / b
+      a * (1 - exp(-b * (x0 + 1)))
+    } else {
+      # Equation 2 from the level before the missed dose
+      y[w] * exp(-d)
+    }
+  }
+  y
+}
+
+ev_0011 <- make_events(c(15, 19, 20, 21), 22, by = 1)
+on_0011 <- ev_0011$ON_TREATMENT[ev_0011$evid == 2]
+cf_check <- bind_rows(lapply(seq_len(nrow(param_sets)), function(i) {
+  set <- param_sets[i, ]
+  sim <- solve_set(set, ev_0011)
+  cf <- closed_form(
+    on_0011, set$a, log(2) / set$thalf_acc, log(2) / set$thalf_elim
+  )
+  tibble(
+    estimate = set$estimate,
+    max_rel_diff = max(abs(sim$Crbc_mtx[-1] - cf[-1]) / cf[-1])
+  )
+}))
+knitr::kable(cf_check, digits = 10)
+stopifnot(all(cf_check$max_rel_diff < 1e-6))
+```
+
+# Replicate Figure 1: initiation of weekly methotrexate
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Morrison 2021: red-cell MTXglu after initiating weekly oral methotrexate (median, lower and upper estimate). Dotted line: 74 nmol/L threshold."}
+fig1 <- solve_all(make_events(integer(0), 40))
+ggplot(fig1, aes(time, Crbc_mtx, linetype = estimate)) +
+  geom_line() +
+  geom_hline(yintercept = 74, linetype = "dotted") +
+  scale_linetype_manual(
+    values = c(median = "solid", lower = "dotted", upper = "dashed")
+  ) +
+  labs(x = "Time (weeks)", y = "MTXglu concentration (nmol/L)")
+```
+
+# Replicate Figure 2: stopping methotrexate at steady state
+
+The starting level is the steady-state value `0.9 * a` of each parameter set
+(Methods, "Exponential Decay").
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Morrison 2021: red-cell MTXglu after discontinuing methotrexate at steady state."}
+fig2 <- bind_rows(lapply(seq_len(nrow(param_sets)), function(i) {
+  set <- param_sets[i, ]
+  solve_set(
+    set, make_events(integer(0), 25, bl = 0.9 * set$a, off_from_start = TRUE)
+  )
+}))
+ggplot(fig2, aes(time, Crbc_mtx, linetype = estimate)) +
+  geom_line() +
+  geom_hline(yintercept = 74, linetype = "dotted") +
+  scale_linetype_manual(
+    values = c(median = "solid", lower = "dotted", upper = "dashed")
+  ) +
+  labs(x = "Time (weeks)", y = "MTXglu concentration (nmol/L)")
+```
+
+# Replicate Figures 3-5: patients with missed doses
+
+Missed weeks are as given in the figure legends; patient 0011 was censored at
+week 23 and is drawn to week 22 as in Figure 5B.
+
+```{r patients}
+patients <- tibble(
+  patient = c("0021", "006", "0034", "0017", "0027", "008", "0011"),
+  figure = c("3A", "3B", "3C", "4A", "4B", "5A", "5B"),
+  missed = list(
+    4, 11, c(6, 11, 16), c(2, 3, 19), c(14, 15), c(10, 11, 12, 21),
+    c(15, 19, 20, 21)
+  ),
+  n_weeks = c(24, 24, 24, 24, 24, 24, 22)
+)
+pt_sim <- bind_rows(lapply(seq_len(nrow(patients)), function(i) {
+  solve_all(make_events(patients$missed[[i]], patients$n_weeks[i])) |>
+    mutate(
+      patient = paste0("Pt ", patients$patient[i], " (Fig. ",
+                       patients$figure[i], ")")
+    )
+}))
+```
+
+```{r figures-3-5, fig.height = 8, fig.cap = "Replicates Figures 3, 4 and 5 of Morrison 2021: red-cell MTXglu for NDB patients with single, two and three consecutive missed doses."}
+ggplot(pt_sim, aes(time, Crbc_mtx, linetype = estimate)) +
+  geom_line() +
+  geom_hline(yintercept = 74, linetype = "dotted") +
+  facet_wrap(~patient, ncol = 2, scales = "free_y") +
+  scale_linetype_manual(
+    values = c(median = "solid", lower = "dotted", upper = "dashed")
+  ) +
+  labs(x = "Time (weeks)", y = "MTXglu concentration (nmol/L)")
+```
+
+# Comparison against the published times
+
+Non-compartmental analysis does not apply: the model has no dose amount and no
+plasma layer, and its outputs are threshold-crossing times. The table compares
+every time the paper prints with the packaged model.
+
+```{r milestones}
+cross_up <- function(sim, est, thr) {
+  s <- sim[sim$estimate == est, ]
+  crossing_time(s$time, s$Crbc_mtx, thr, "up")
+}
+cross_down <- function(sim, est, thr) {
+  s <- sim[sim$estimate == est, ]
+  crossing_time(s$time, s$Crbc_mtx, thr, "down")
+}
+fig2_thr <- function(est, thr) cross_down(fig2, est, thr)
+pt <- function(id) pt_sim[grepl(paste0("Pt ", id, " "), pt_sim$patient), ]
+
+milestones <- tibble::tribble(
+  ~source, ~quantity, ~published, ~simulated,
+  "Figure 1", "Median: weeks to 74 nmol/L", 5.7, cross_up(fig1, "median", 74),
+  "Figure 1", "Median: weeks to steady state (0.9 a)", 21.7,
+  cross_up(fig1, "median", 0.9 * 163),
+  "Figure 1", "Upper: weeks to 74 nmol/L", 0.75, cross_up(fig1, "upper", 74),
+  "Figure 1", "Upper: weeks to steady state (0.9 a)", 6.7,
+  cross_up(fig1, "upper", 0.9 * 351.5),
+  "Figure 2", "Median: weeks to fall below 74 nmol/L", 3.1,
+  fig2_thr("median", 74),
+  "Figure 2", "Lower: weeks to fall below 74 nmol/L", 0.24,
+  fig2_thr("lower", 74),
+  "Figure 2", "Upper: weeks to fall below 74 nmol/L", 8.6,
+  fig2_thr("upper", 74),
+  "Discussion", "Median: weeks to fall below 60 nmol/L", 4.0,
+  fig2_thr("median", 60),
+  "Discussion", "Lower: weeks to fall below 60 nmol/L", 0.53,
+  fig2_thr("lower", 60),
+  "Discussion", "Upper: weeks to fall below 60 nmol/L", 9.9,
+  fig2_thr("upper", 60),
+  "Discussion", "Median: weeks to fall below 83 nmol/L", 2.6,
+  fig2_thr("median", 83),
+  "Discussion", "Lower: weeks to fall below 83 nmol/L", 0,
+  fig2_thr("lower", 83),
+  "Discussion", "Upper: weeks to fall below 83 nmol/L", 7.9,
+  fig2_thr("upper", 83),
+  "Results / Fig. 3A", "Pt 0021 median: weeks to 74 nmol/L", 7.3,
+  cross_up(pt("0021"), "median", 74),
+  "Results / Fig. 4A", "Pt 0017 median: weeks to 74 nmol/L", 8.1,
+  cross_up(pt("0017"), "median", 74)
+) |>
+    mutate(
+    pct_diff = ifelse(
+      published == 0, NA_real_, 100 * (simulated - published) / published
+    )
+  )
+
+milestones |>
+  rename(
+    Source = source, Quantity = quantity, Published = published,
+    Simulated = simulated, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# The lower-estimate curve never reaches 74 nmol/L within 40 weeks
+# (Figure 1 caption).
+stopifnot(is.na(cross_up(fig1, "lower", 74)))
+
+# Every printed time except the two lower-limit washout times and the upper
+# 0.75-week crossing (see Assumptions and deviations) is reproduced within
+# the rounding of a one- or two-significant-figure printed value.
+gated <- milestones |>
+  filter(
+    published > 0,
+    !(quantity %in% c(
+      "Lower: weeks to fall below 74 nmol/L",
+      "Lower: weeks to fall below 60 nmol/L",
+      "Upper: weeks to 74 nmol/L"
+    ))
+  )
+stopifnot(all(abs(gated$pct_diff) < 3.5))
+# 83 nmol/L lies above the lower-limit steady state (0.9 * 90.9 = 81.8), so
+# the paper's 0 weeks is reproduced exactly.
+stopifnot(fig2_thr("lower", 83) == 0)
+
+# Starting level and rate implied by the two printed lower-limit washout
+# times (0.24 weeks to 74 nmol/L, 0.53 weeks to 60 nmol/L).
+d_lower_implied <- log(74 / 60) / (0.53 - 0.24)
+c_lower_implied <- 74 * exp(0.24 * d_lower_implied)
+stopifnot(c_lower_implied > 83)
+```
+
+The figure values below were read by eye from the published curves by the
+maintainers; a tolerance of 6% covers reading error.
+
+```{r figure-reads}
+at_week <- function(sim, est, w) {
+  sim$Crbc_mtx[sim$estimate == est & abs(sim$time - w) < 1e-9]
+}
+reads <- tibble::tribble(
+  ~figure, ~curve, ~week, ~read, ~simulated,
+  "3A (Pt 0021)", "upper", 3, 227, at_week(pt("0021"), "upper", 3),
+  "3A (Pt 0021)", "upper", 4, 192, at_week(pt("0021"), "upper", 4),
+  "4A (Pt 0017)", "upper", 1, 102, at_week(pt("0017"), "upper", 1),
+  "4A (Pt 0017)", "upper", 3, 75, at_week(pt("0017"), "upper", 3),
+  "4B (Pt 0027)", "median", 15, 79, at_week(pt("0027"), "median", 15),
+  "5A (Pt 008)", "median", 9, 101, at_week(pt("008"), "median", 9),
+  "5A (Pt 008)", "median", 12, 51, at_week(pt("008"), "median", 12),
+  "5B (Pt 0011)", "median", 14, 127, at_week(pt("0011"), "median", 14),
+  "5B (Pt 0011)", "median", 21, 60, at_week(pt("0011"), "median", 21)
+) |>
+  mutate(pct_diff = 100 * (simulated - read) / read)
+reads |>
+  rename(
+    Figure = figure, Curve = curve, Week = week,
+    `Read from figure (nmol/L)` = read, `Simulated (nmol/L)` = simulated,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(reads$pct_diff) < 6))
+```
+
+## The paper's conclusions about missed doses
+
+```{r loss-of-effect}
+# Lowest end-of-week (trough) level after a missed dose that falls after the
+# median curve has first crossed 74 nmol/L.
+lowest_after_crossing <- function(id) {
+  s <- pt(id)
+  s <- s[s$estimate == "median", ]
+  t_cross <- crossing_time(s$time, s$Crbc_mtx, 74, "up")
+  missed <- patients$missed[[which(patients$patient == id)]]
+  trough_weeks <- missed[missed - 1 >= t_cross]
+  min(s$Crbc_mtx[s$time %in% trough_weeks])
+}
+loss <- tibble(
+  patient = c("006", "0034", "0027", "008", "0011"),
+  pattern = c(
+    "single miss, week 11", "single misses, weeks 6, 11, 16",
+    "2 consecutive, weeks 14-15", "3 consecutive, weeks 10-12",
+    "3 consecutive, weeks 19-21"
+  ),
+  paper = c("no loss", "no loss", "no loss", "loss", "loss")
+) |>
+  mutate(
+    lowest = vapply(patient, lowest_after_crossing, numeric(1)),
+    simulated = ifelse(lowest < 74, "loss", "no loss")
+  )
+loss |>
+  rename(
+    Patient = patient, `Missed doses` = pattern, `Paper (median)` = paper,
+    `Lowest trough after a post-crossing miss (nmol/L)` = lowest,
+    `Model (median)` = simulated
+  ) |>
+  knitr::kable(digits = 1)
+# Clear-cut cases: the run of three misses drops the median far below 74,
+# a single or double miss in 006 and 0027 does not.
+stopifnot(
+  loss$lowest[loss$patient == "008"] < 60,
+  loss$lowest[loss$patient == "0011"] < 65,
+  loss$lowest[loss$patient == "006"] > 80,
+  loss$lowest[loss$patient == "0027"] > 76
+)
+```
+
+```{r pt-0034-rounded}
+# Patient 0034 with the rounded b and d that Table 1 prints.
+on_0034 <- as.integer(!(seq_len(11) %in% c(6, 11)))
+y_0034_rounded <- closed_form(on_0034, 163, 0.107, 0.22)[12]
+stopifnot(y_0034_rounded < 74, y_0034_rounded > 73.5)
+```
+
+Patient 0034 is the borderline case: after the week-11 miss the median curve
+reaches `r round(loss$lowest[loss$patient == "0034"], 1)` nmol/L, a hair under
+the 74 nmol/L threshold, whereas the paper reports no loss of effect. Its
+Figure 3C shows the same dip touching the threshold line. With the printed, rounded
+`b = 0.107` and `d = 0.22` the week-11 level is
+`r round(y_0034_rounded, 1)` nmol/L, still just under 74 nmol/L. The paper's
+"no loss" reading therefore rests on how close the curve runs to the line,
+not on a different model; the packaged model reports the dip as a marginal
+loss.
+
+# Assumptions and deviations
+
+* **ODE form.** The paper gives closed-form Equations 1 and 2 with a stated
+  rule for resuming dosing. The model encodes the equivalent switched ODE;
+  the closed-form check above shows agreement to numerical precision.
+* **Rate constants from half-lives.** `kacc_rbc` and `keff_rbc` are computed
+  exactly from the printed half-lives (`log(2) / 6.5` and `log(2) / 3.1`)
+  rather than from the rounded printed `b = 0.107` and `d = 0.22`.
+* **Elimination half-life fixed.** `t1/2(e)` was taken from Dalrymple 2008
+  rather than fitted by the authors, so `lkeff_rbc` is `fixed()`; `a` and
+  `t1/2(a)` were fitted to MTX-R medians and are left unfixed.
+* **No variability.** The paper reports median, minimum and maximum
+  parameter values only. No IIV is encoded and the residual SD is
+  `fixed(0)`. Use the lower and upper limits (Table 1) as sensitivity
+  bounds, as the paper did, not as a distribution.
+* **Units.** Concentrations are nmol/L. Morrison 2021 assumes the Dalrymple
+  2008 denominator of 8 x 10^12 red blood cells corresponds to 1 L.
+* **Lower-limit washout times not reproduced.** For the lower-limit curve of
+  Figure 2 the paper prints 0.24 weeks to fall below 74 nmol/L (and 0.53
+  weeks below 60 nmol/L, Discussion). Starting from its stated
+  `c = 0.9 * a = 81.8` nmol/L with `d = 0.74` the model gives
+  `r round(fig2_thr("lower", 74), 2)` and `r round(fig2_thr("lower", 60), 2)`
+  weeks. Solving the two printed times jointly gives a starting level of
+  `r round(c_lower_implied, 1)` nmol/L and a rate of
+  `r round(d_lower_implied, 2)` 1/week; that starting level is above
+  83 nmol/L, which contradicts the printed 0 weeks at 83 nmol/L. No single
+  starting level and rate reproduce all three printed lower-limit times, so
+  the model is left as the Methods state it.
+* **Upper-limit crossing in Figure 1.** The paper prints 0.75 weeks for the
+  upper-limit curve to reach 74 nmol/L; the stated equation and parameters
+  give `r round(cross_up(fig1, "upper", 74), 2)` weeks. The upper-limit
+  steady-state time (6.7 weeks) and the upper-limit Figure 3A and 4A levels
+  are reproduced, so the upper-limit parameters are transcribed correctly;
+  the paper does not say how the 0.75-week crossing was read.
+* **Dose level.** The model has no dose term. `ON_TREATMENT = 1` stands for
+  the weekly oral doses of the source cohorts (around 15 mg/week); the model
+  does not predict the effect of a different dose.

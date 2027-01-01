@@ -121,6 +121,40 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vol_calf",
+    "kav_norm",
+    "kav_calf",
+    "kav_blood",
+    "esav_norm",
+    "esav_calf",
+    "kc_r1_n1_norm",
+    "kc_r1_n1_calf",
+    "kdissoc_r1_n1",
+    "kc_n1_vr2_norm",
+    "kc_n1_vr2_calf",
+    "kc_r2_vn1_norm",
+    "kc_r2_vn1_calf",
+    "r1tot_norm",
+    "r1tot_calf",
+    "r2tot_norm",
+    "r2tot_calf",
+    "n1tot_norm",
+    "n1tot_calf",
+    "ecmtot_norm",
+    "ecmtot_calf",
+    "ebmtot_norm",
+    "ebmtot_calf",
+    "pbmtot_norm",
+    "pbmtot_calf",
+    "kcl_v",
+    "kcl_sr1",
+    "kcl_v_sr1",
+    "recruitment_factor_norm",
+    "recruitment_factor_calf",
+    "perm_vascular_vegf"
+  )
+
   ini({
     # All values are literature-derived or calibrated (Wu 2009 Methods
     # section 3, Tables 1-11); none was estimated from individual data, so
@@ -176,7 +210,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     kon_sr1_n1_norm <- fixed(1.85e11 * 1e-15); label("sVEGFR1-NRP1 association, rest of body (1/(pM*s))") # Table 3 'sVEGFR1 binding to NRP1' kon Normal = 1.85*10^11
     kon_sr1_n1_calf <- fixed(5.05e10 * 1e-15); label("sVEGFR1-NRP1 association, calf (1/(pM*s))") # Table 3 'sVEGFR1 binding to NRP1' kon Healthy Calf = 5.05*10^10
     koff_sr1_n1 <- fixed(1e-2); label("sVEGFR1-NRP1 dissociation (1/s)") # Table 3 'sVEGFR1 binding to NRP1' koff = 10^-2 s^-1
-    kint_free <- fixed(2.8e-4); label("Internalization rate of free surface receptors (1/s)") # Table 3 'Receptor Internalization' kint,R = 2.8*10^-4 s^-1
+    kint_unbound <- fixed(2.8e-4); label("Internalization rate of free surface receptors (1/s)") # Table 3 'Receptor Internalization' kint,R = 2.8*10^-4 s^-1
     kint_bound <- fixed(2.8e-4); label("Internalization rate of receptor complexes (1/s)") # Table 3 'Receptor Internalization' kint,C = 2.8*10^-4 s^-1
 
     # --- Total surface receptor densities (Table 8: 10,000 per EC) ------
@@ -204,7 +238,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     ksyn_sr1_calf <- fixed(1.53e-19 * 1e15); label("sVEGFR1 secretion rate, calf (pM/s)") # Table 11 qsR1 Healthy Calf = 1.53*10^-19 mole/(cm3 tissue)/s (0.021 molecule/EC/s)
 
     # --- Transport (Tables 4-6; supine awake control) ------------------
-    kp_v <- fixed(4.29e-8); label("Basal vascular permeability of free VEGF (cm/s)") # Table 4 VEGF kP = 4.29*10^-8 cm/s
+    perm_vascular_vegf <- fixed(4.29e-8); label("Basal vascular permeability of free VEGF (cm/s)") # Table 4 VEGF kP = 4.29*10^-8 cm/s
     kp_sr1 <- fixed(1.86e-8); label("Basal vascular permeability of free sVEGFR1 (cm/s)") # Table 4 sVEGFR1 kP = 1.86*10^-8 cm/s
     kp_v_sr1 <- fixed(1.86e-8); label("Basal vascular permeability of the sVEGFR1-VEGF complex (cm/s)") # Table 4 sVEGFR1-VEGF kP = 1.86*10^-8 cm/s
     kcl_v <- fixed(1.08e-3); label("Plasma clearance rate constant of free VEGF (1/s)") # Table 4 VEGF kC = 1.08*10^-3 s^-1
@@ -212,8 +246,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     kcl_v_sr1 <- fixed(5e-6); label("Plasma clearance rate constant of the sVEGFR1-VEGF complex (1/s)") # Table 4 sVEGFR1-VEGF kC = 5*10^-6 s^-1
     q_lymph_rest <- fixed(0.14); label("Lymph flow from the rest-of-body interstitium kL_N (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Normal = 0.14 cm3/s
     q_lymph_calf <- fixed(0.0026); label("Lymph flow from the calf interstitium kL_D (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Calf = 0.0026 cm3/s
-    gamma_norm <- fixed(1); label("Endothelial surface-area recruitment factor, rest of body (unitless)") # Table 5 Supine (control) Normal = 1
-    gamma_calf <- fixed(1); label("Endothelial surface-area recruitment factor, calf (unitless)") # Table 5 Supine (control) Healthy Calf = 1
+    recruitment_factor_norm <- fixed(1); label("Endothelial surface-area recruitment factor, rest of body (unitless)") # Table 5 Supine (control) Normal = 1
+    recruitment_factor_calf <- fixed(1); label("Endothelial surface-area recruitment factor, calf (unitless)") # Table 5 Supine (control) Healthy Calf = 1
   })
 
   model({
@@ -262,13 +296,13 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
     klym_norm <- q_lymph_rest / v_rest
-    kperm_norm <- gamma_norm * esav_norm
+    kperm_norm <- recruitment_factor_norm * esav_norm
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
-    d/dt(r1_norm) <- kint_free * r1tot_norm - kint_free * r1_norm - j_v121_r1_norm - j_v165_r1_norm - j_r1_n1_norm
-    d/dt(r2_norm) <- kint_free * r2tot_norm - kint_free * r2_norm - j_v121_r2_norm - j_v165_r2_norm - j_r2_v165n1_norm
-    d/dt(n1_norm) <- kint_free * n1tot_norm - kint_free * n1_norm - j_v121_n1_norm - j_v165_n1_norm - j_v165r2_n1_norm -
+    d/dt(r1_norm) <- kint_unbound * r1tot_norm - kint_unbound * r1_norm - j_v121_r1_norm - j_v165_r1_norm - j_r1_n1_norm
+    d/dt(r2_norm) <- kint_unbound * r2tot_norm - kint_unbound * r2_norm - j_v121_r2_norm - j_v165_r2_norm - j_r2_v165n1_norm
+    d/dt(n1_norm) <- kint_unbound * n1tot_norm - kint_unbound * n1_norm - j_v121_n1_norm - j_v165_n1_norm - j_v165r2_n1_norm -
       j_r1_n1_norm - j_v121r1_n1_norm - j_sr1_n1_norm - j_v121sr1_n1_norm
     d/dt(v121_r1_norm) <- -kint_bound * v121_r1_norm + j_v121_r1_norm - j_v121r1_n1_norm
     d/dt(v121_r2_norm) <- -kint_bound * v121_r2_norm + j_v121_r2_norm
@@ -295,10 +329,10 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Interstitial-fluid soluble species (Eqs. 30-34).
     d/dt(v121_norm) <- ksyn_v121_norm - klym_norm * v121_norm / kav_norm +
-      kperm_norm * kp_v * (v121_blood / kav_blood - v121_norm / kav_norm) -
+      kperm_norm * perm_vascular_vegf * (v121_blood / kav_blood - v121_norm / kav_norm) -
       j_v121_n1_norm - j_v121_r2_norm - j_v121_r1_norm - j_v121_r1n1_norm - j_v121_sr1_norm - j_v121_sr1n1_norm
     d/dt(v165_norm) <- ksyn_v165_norm - klym_norm * v165_norm / kav_norm +
-      kperm_norm * kp_v * (v165_blood / kav_blood - v165_norm / kav_norm) -
+      kperm_norm * perm_vascular_vegf * (v165_blood / kav_blood - v165_norm / kav_norm) -
       j_v165_ebm_norm - j_v165_ecm_norm - j_v165_pbm_norm - j_v165_n1_norm - j_v165_r2_norm - j_v165_r1_norm - j_v165_sr1_norm
     d/dt(v121_sr1_norm) <- -klym_norm * v121_sr1_norm / kav_norm +
       kperm_norm * kp_v_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_norm / kav_norm) +
@@ -346,13 +380,13 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
     klym_calf <- q_lymph_calf / vol_calf
-    kperm_calf <- gamma_calf * esav_calf
+    kperm_calf <- recruitment_factor_calf * esav_calf
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
-    d/dt(r1_calf) <- kint_free * r1tot_calf - kint_free * r1_calf - j_v121_r1_calf - j_v165_r1_calf - j_r1_n1_calf
-    d/dt(r2_calf) <- kint_free * r2tot_calf - kint_free * r2_calf - j_v121_r2_calf - j_v165_r2_calf - j_r2_v165n1_calf
-    d/dt(n1_calf) <- kint_free * n1tot_calf - kint_free * n1_calf - j_v121_n1_calf - j_v165_n1_calf - j_v165r2_n1_calf -
+    d/dt(r1_calf) <- kint_unbound * r1tot_calf - kint_unbound * r1_calf - j_v121_r1_calf - j_v165_r1_calf - j_r1_n1_calf
+    d/dt(r2_calf) <- kint_unbound * r2tot_calf - kint_unbound * r2_calf - j_v121_r2_calf - j_v165_r2_calf - j_r2_v165n1_calf
+    d/dt(n1_calf) <- kint_unbound * n1tot_calf - kint_unbound * n1_calf - j_v121_n1_calf - j_v165_n1_calf - j_v165r2_n1_calf -
       j_r1_n1_calf - j_v121r1_n1_calf - j_sr1_n1_calf - j_v121sr1_n1_calf
     d/dt(v121_r1_calf) <- -kint_bound * v121_r1_calf + j_v121_r1_calf - j_v121r1_n1_calf
     d/dt(v121_r2_calf) <- -kint_bound * v121_r2_calf + j_v121_r2_calf
@@ -379,10 +413,10 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Interstitial-fluid soluble species (Eqs. 30-34).
     d/dt(v121_calf) <- ksyn_v121_calf - klym_calf * v121_calf / kav_calf +
-      kperm_calf * kp_v * (v121_blood / kav_blood - v121_calf / kav_calf) -
+      kperm_calf * perm_vascular_vegf * (v121_blood / kav_blood - v121_calf / kav_calf) -
       j_v121_n1_calf - j_v121_r2_calf - j_v121_r1_calf - j_v121_r1n1_calf - j_v121_sr1_calf - j_v121_sr1n1_calf
     d/dt(v165_calf) <- ksyn_v165_calf - klym_calf * v165_calf / kav_calf +
-      kperm_calf * kp_v * (v165_blood / kav_blood - v165_calf / kav_calf) -
+      kperm_calf * perm_vascular_vegf * (v165_blood / kav_blood - v165_calf / kav_calf) -
       j_v165_ebm_calf - j_v165_ecm_calf - j_v165_pbm_calf - j_v165_n1_calf - j_v165_r2_calf - j_v165_r1_calf - j_v165_sr1_calf
     d/dt(v121_sr1_calf) <- -klym_calf * v121_sr1_calf / kav_calf +
       kperm_calf * kp_v_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_calf / kav_calf) +
@@ -402,18 +436,18 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     jb_v165_sr1 <- kon_v_sr1_blood * v165_blood * sr1_blood - koff_v_sr1 * v165_sr1_blood
     blym_norm <- q_lymph_rest / v_blood
     blym_calf <- q_lymph_calf / v_blood
-    bperm_norm <- gamma_norm * esav_norm * v_rest / v_blood
-    bperm_calf <- gamma_calf * esav_calf * vol_calf / v_blood
+    bperm_norm <- recruitment_factor_norm * esav_norm * v_rest / v_blood
+    bperm_calf <- recruitment_factor_calf * esav_calf * vol_calf / v_blood
 
     d/dt(v121_blood) <- -kcl_v * v121_blood +
       blym_norm * v121_norm / kav_norm + blym_calf * v121_calf / kav_calf +
-      bperm_norm * kp_v * (v121_norm / kav_norm - v121_blood / kav_blood) +
-      bperm_calf * kp_v * (v121_calf / kav_calf - v121_blood / kav_blood) -
+      bperm_norm * perm_vascular_vegf * (v121_norm / kav_norm - v121_blood / kav_blood) +
+      bperm_calf * perm_vascular_vegf * (v121_calf / kav_calf - v121_blood / kav_blood) -
       jb_v121_sr1
     d/dt(v165_blood) <- -kcl_v * v165_blood +
       blym_norm * v165_norm / kav_norm + blym_calf * v165_calf / kav_calf +
-      bperm_norm * kp_v * (v165_norm / kav_norm - v165_blood / kav_blood) +
-      bperm_calf * kp_v * (v165_calf / kav_calf - v165_blood / kav_blood) -
+      bperm_norm * perm_vascular_vegf * (v165_norm / kav_norm - v165_blood / kav_blood) +
+      bperm_calf * perm_vascular_vegf * (v165_calf / kav_calf - v165_blood / kav_blood) -
       jb_v165_sr1
     d/dt(v121_sr1_blood) <- -kcl_v_sr1 * v121_sr1_blood +
       blym_norm * v121_sr1_norm / kav_norm + blym_calf * v121_sr1_calf / kav_calf +
@@ -454,12 +488,12 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # ---- Outputs: free concentrations in available fluid (pM) -----------
     # [X]_pl = [X]_B / KAV_B and [X]_IS,j = [X]_j / KAV_j (Eqs. 1 and 6).
     # VEGF outputs sum the two isoforms, as the paper reports them.
-    vegf_free_plasma <- (v121_blood + v165_blood) / kav_blood
-    svegfr1_free_plasma <- sr1_blood / kav_blood
+    vegf_plasma_unbound <- (v121_blood + v165_blood) / kav_blood
+    svegfr1_plasma_unbound <- sr1_blood / kav_blood
     vegf_svegfr1_plasma <- (v121_sr1_blood + v165_sr1_blood) / kav_blood
-    vegf_free_is_norm <- (v121_norm + v165_norm) / kav_norm
-    vegf_free_is_calf <- (v121_calf + v165_calf) / kav_calf
-    svegfr1_free_is_norm <- sr1_norm / kav_norm
-    svegfr1_free_is_calf <- sr1_calf / kav_calf
+    vegf_is_norm_unbound <- (v121_norm + v165_norm) / kav_norm
+    vegf_is_calf_unbound <- (v121_calf + v165_calf) / kav_calf
+    svegfr1_is_norm_unbound <- sr1_norm / kav_norm
+    svegfr1_is_calf_unbound <- sr1_calf / kav_calf
   })
 }

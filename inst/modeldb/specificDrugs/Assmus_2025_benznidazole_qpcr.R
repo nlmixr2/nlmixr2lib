@@ -204,6 +204,8 @@ Assmus_2025_benznidazole_qpcr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("b0_qpcr")
+
   ini({
     # ---- Pharmacokinetic layer -------------------------------------
     # Identical to modellib("Assmus_2025_benznidazole"); Assmus 2025

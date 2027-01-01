@@ -101,8 +101,8 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     cov_wt_q <- 2.04; label("Allometric exponent of WT on Q (unitless)") # Table 5 Brain Weight-Corrected: theta6 = 2.04 (1.85-2.21)
     lvp <- log(0.813); label("Allometric coefficient of Vp: peripheral volume at WT = 1 kg (L)") # Table 5 Brain Weight-Corrected: theta7 = 0.813 (0.719-0.960)
     cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Brain Weight-Corrected: theta8 = 1 (fix)
-    lra <- log(1 / 4.51); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Brain Weight-Corrected: alpha = 4.51 h (4.21-4.80); ra = 1/alpha
-    lgam1 <- log(3.11); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Brain Weight-Corrected: beta = 3.11 (2.79-3.38)
+    lrate_weibull <- log(1 / 4.51); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Brain Weight-Corrected: alpha = 4.51 h (4.21-4.80); ra = 1/alpha
+    lshape_weibull <- log(3.11); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Brain Weight-Corrected: beta = 3.11 (2.79-3.38)
     lfdepot_max <- log(0.192); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Brain Weight-Corrected: Fmax = 0.192 (0.159-0.229)
     lfdepot_dose50 <- log(10.6); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Brain Weight-Corrected: F50 = 10.6 (8.89-14.8)
 
@@ -110,8 +110,8 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     # omega = SD of eta in percent, so variance = (omega/100)^2.
     etalcl ~ 0.067081 # Table 5 Brain Weight-Corrected: omega CL = 25.9%
     etalq ~ 0.369664 # Table 5 Brain Weight-Corrected: omega Q = 60.8% (bootstrap median printed as 0.579)
-    etalra ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
-    etalgam1 ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
+    etalrate_weibull ~ 0.0729 # Table 5 Brain Weight-Corrected: omega alpha = 27.0%
+    etalshape_weibull ~ 0.0576 # Table 5 Brain Weight-Corrected: omega beta = 24.0%
 
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
@@ -125,8 +125,8 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     vp <- exp(lvp) * WT^cov_wt_vp
     # The paper puts the eta on alpha; on ra = 1/alpha it changes sign,
     # which leaves its normal distribution unchanged.
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -137,7 +137,7 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     # since the oral dose; WB is 0 before the first oral dose.
     tOral <- tad(depot)
     wb <- 0
-    if (tOral > 0) wb <- gam1 * ra * (ra * tOral)^(gam1 - 1)
+    if (tOral > 0) wb <- shape_weibull * rate_weibull * (rate_weibull * tOral)^(shape_weibull - 1)
 
     d/dt(depot) <- -wb * depot
     d/dt(central) <- wb * depot - kel * central - k12 * central + k21 * peripheral1

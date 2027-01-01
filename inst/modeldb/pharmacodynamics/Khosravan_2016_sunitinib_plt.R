@@ -135,7 +135,7 @@ Khosravan_2016_sunitinib_plt <- function() {
     lmtt <- log(88.4); label("Mean transit time MTT from proliferation to circulation (h)") # Table 3 Platelets 'MTT, h' = 88.4 (84.2-92.6); Eq. 18
     lemax <- log(0.154); label("Maximum fractional inhibition of proliferation Emax (unitless)") # Table 3 Platelets 'Emax' = 0.154 (0.135-0.173); Eq. 19
     lec50 <- log(65.0); label("Sunitinib concentration at half-maximal effect EC50 (ng/mL)") # Table 3 Platelets 'EC50, ng/mL' = 65.0 (60.0-70.0); Eq. 20
-    lgamma <- log(0.0895); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 Platelets 'POW' = 0.0895 (0.0861-0.0929)
+    lpow_feedback <- log(0.0895); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 Platelets 'POW' = 0.0895 (0.0861-0.0929)
     hill <- 3.09; label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 Platelets 'LAM' = 3.09 (2.82-3.36); natural scale (symmetric 95% CI, no log transform stated)
 
     cov_wt_rbase <- -0.00327; label("Linear coefficient of (WT - 77.3) on baseline platelets (1/kg)") # Table 3 Platelets 'BWT on BASE' = -0.00327 (-0.00473 to -0.00181); Eq. 17
@@ -189,7 +189,7 @@ Khosravan_2016_sunitinib_plt <- function() {
     mtt <- exp(lmtt + etalmtt) *
       (1 + cov_ecog_ge1_mtt * ECOG_GE1) *
       (1 + cov_race_asian_mtt * RACE_ASIAN)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     emax <- exp(lemax + etalemax) * (1 + cov_wt_emax * (WT - 77.3))
     ec50 <- exp(lec50 + etalec50) * (1 + cov_tumtp_gist_ec50 * TUMTP_GIST)
@@ -197,7 +197,7 @@ Khosravan_2016_sunitinib_plt <- function() {
     # max(Cc, 0) guards non-integer Hill power against negative solver noise
     cc_pos <- max(Cc, 0)
     edrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

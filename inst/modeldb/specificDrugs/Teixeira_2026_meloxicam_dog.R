@@ -140,7 +140,7 @@ Teixeira_2026_meloxicam_dog <- function() {
 
     # ---- Absorption (double extravascular, Figure 1) ----------------
     lka   <- log(0.086); label("First-order absorption rate constant ka1 of the first (unlagged) absorption process (1/h)")  # Table 2: Ka1_pop = 0.086 (RSE 20.1%); bootstrap median 0.099 [0.049, 0.397]
-    lka2  <- log(1.82);  label("First-order absorption rate constant ka2 of the second (lagged) absorption process (1/h)")   # Table 2: Ka2_pop = 1.82 (RSE 51.3%); bootstrap median 2.722 [0.626, 16.602]
+    lka_depot2  <- log(1.82);  label("First-order absorption rate constant ka2 of the second (lagged) absorption process (1/h)")   # Table 2: Ka2_pop = 1.82 (RSE 51.3%); bootstrap median 2.722 [0.626, 16.602]
 
     # F1 is a fraction of the dose and is therefore carried on the logit
     # scale so that F1 and 1 - F1 both stay in (0, 1) for every
@@ -190,7 +190,7 @@ Teixeira_2026_meloxicam_dog <- function() {
     # No IIV correlation structure is reported.
     # =================================================================
     etalka         ~ 0.1444  # Table 2: omega_Ka1   = 0.38 (RSE 21.1%) -> 0.38^2
-    etalka2        ~ 1.6384  # Table 2: omega_Ka2   = 1.28 (RSE 35.3%) -> 1.28^2
+    etalka_depot2        ~ 1.6384  # Table 2: omega_Ka2   = 1.28 (RSE 35.3%) -> 1.28^2
     etalogitfdepot ~ 0.4489  # Table 2: omega_F1    = 0.67 (RSE 53.8%) -> 0.67^2 (logit scale)
     etaltlag2      ~ 0.1444  # Table 2: omega_Tlag2 = 0.38 (RSE 20.7%) -> 0.38^2
     etalcl         ~ 0.1024  # Table 2: omega_CL    = 0.32 (RSE 19.4%) -> 0.32^2
@@ -211,7 +211,7 @@ Teixeira_2026_meloxicam_dog <- function() {
     # CL, V1 and V2 are per-kg quantities in Table 2 and are multiplied
     # by WT to reach the absolute (L/h, L) scale on which Q is reported.
     ka    <- exp(lka  + etalka)
-    ka2   <- exp(lka2 + etalka2)
+    ka_depot2   <- exp(lka_depot2 + etalka_depot2)
     fdepot <- expit(logitfdepot + etalogitfdepot)
     tlag2 <- exp(ltlag2 + cov_form_nanocapsule_tlag2 * FORM_MLX_NANOCAPSULE + etaltlag2)
     cl    <- exp(lcl + etalcl) * WT
@@ -231,8 +231,8 @@ Teixeira_2026_meloxicam_dog <- function() {
     # Tlag2). Central exchanges with a single peripheral compartment via
     # Q and is eliminated linearly by CL.
     d/dt(depot)       <- -ka  * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka  * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <-  ka  * depot + ka_depot2 * depot2 -
                           cl * Cc -
                           q  * (Cc - peripheral1 / vp)
     d/dt(peripheral1) <-  q  * (Cc - peripheral1 / vp)

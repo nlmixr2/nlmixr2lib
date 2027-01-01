@@ -8,7 +8,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     "150-200 mg once daily). The probability of response is ",
     "expit(mu + bE*zE + x'b1 + x'b2*zE) where zE is the ",
     "centred-and-scaled unbound valemetostat steady-state AUC ",
-    "(AUCU_VALE - 375)/250 ng*h/mL, x is the baseline covariate vector ",
+    "(AUC_VALE_UNBOUND - 375)/250 ng*h/mL, x is the baseline covariate vector ",
     "(age, LDH, weight centred-and-scaled; sex and ECOG performance ",
     "status as 0/1 indicators), b1 are covariate effects on the logit ",
     "intercept and b2 are covariate effects on the exposure slope ",
@@ -47,12 +47,12 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
   vignette <- "Fukae_2024_valemetostat_exposure_response"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_VALE covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_VALE_UNBOUND covariate column)",
     concentration = "prob_orr_investigator (probability of overall response, 0-1; also logit_orr_investigator)"
   )
 
   covariateData <- list(
-    AUCU_VALE = list(
+    AUC_VALE_UNBOUND = list(
       description = "Unbound (free) valemetostat plasma AUC over the once-daily 24 h dosing interval at steady state, per subject. Supplied as data: this model has no PK layer, and the source analysis used empirical-Bayes individual predictions from the companion population PK model (Fukae 2024, doi:10.1002/psp4.13201).",
       units = "ng*h/mL",
       type = "continuous",
@@ -162,7 +162,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     logit_ref        <- log(0.602 / (1 - 0.602)) ; label("Logit of the response probability for the reference patient (unitless)")  # Fukae 2024 Table 2, "Population mean" 0.602 (0.443, 0.770); ESS 3881, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    cov_aucu_logit     <- log(1.22)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.22 (0.632, 2.87); ESS 3398, Rhat 1.00
+    cov_auc_unbound_logit     <- log(1.22)    ; label("Log-odds of response per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")   # Fukae 2024 Table 2, OR 1.22 (0.632, 2.87); ESS 3398, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
     cov_age_logit      <- log(1.01)    ; label("Log-odds shift on the response logit per 10-year increase in age (unitless)")               # Fukae 2024 Table 2, OR 1.01 (0.795, 1.28); ESS 9131, Rhat 1.00
@@ -188,7 +188,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
 
   model({
     # ----- Centre and scale the continuous predictors -----
-    zauc  <- (AUCU_VALE - 375) / 250
+    zauc  <- (AUC_VALE_UNBOUND - 375) / 250
     zage  <- (AGE - 65) / 10
     zldh  <- (LDH - 250) / 300
     zwt   <- (WT - 63) / 20
@@ -210,7 +210,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     # ----- Linear predictor (Fukae 2024 Methods equation) -----
     # logit P(Y = 1 | E, x) = mu + beta*_E E + x' beta*_1 + x' beta*_2 E
     logit_orr_investigator <- logit_ref +
-                              cov_aucu_logit * zauc +
+                              cov_auc_unbound_logit * zauc +
                               cov_logit +
                               cov_slope * zauc
 

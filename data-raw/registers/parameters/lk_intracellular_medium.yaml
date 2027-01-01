@@ -1,0 +1,19 @@
+names:
+- lk_intracellular_medium
+- lk_medium_intracellular
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lk_intracellular_medium: Log scale. First-order transfer rate constant from cells back into the culture medium (in vitro cellular uptake models).
+  lk_medium_intracellular: Log scale. First-order uptake rate constant from the culture medium into cells.
+example_models:
+- LoPresti_2022_zoledronicAcid_model1_continuous.R
+- LoPresti_2022_zoledronicAcid_model1_pulse.R
+- LoPresti_2022_zoledronicAcid_model2_continuous.R
+- LoPresti_2022_zoledronicAcid_model2_pulse.R
+- Wanika_2024_alectinib.R
+- Wanika_2024_crizotinib.R
+- Wanika_2024_erlotinib.R
+- Wanika_2024_gefitinib.R
+gloss: cell and culture-medium exchange rate constants of in vitro uptake models
+section: Parameters shared within one model lineage

@@ -46,9 +46,9 @@ TerryLorenzo_2025_nbi751508_monkey <- function() {
 
     # Unbound concentration: total Cave multiplied by fu_p (Supplementary
     # Figure 3 legend).
-    cfree <- fu * CAV
+    Cc_unbound <- fu * CAV
 
     # Eq. 2: %TO = [Drug] / ([Drug] + EC50), expressed in percent.
-    ro <- 100 * cfree / (cfree + ec50)
+    ro <- 100 * Cc_unbound / (Cc_unbound + ec50)
   })
 }

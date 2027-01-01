@@ -115,13 +115,15 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10mutr", "time_generation_susceptible", "time_generation_resistant", "lk_division")
+
   ini({
     # ---- Bacterial growth and subpopulation structure (Table 1) ------------
     log10_cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)
     log10_cfu0 <- 6.71; label("Starting inoculum (log10 CFU/mL)")                                          # Table 1: LOGINOC = 6.71 (0.38%)
     log10mutr <- 5.03; label("Negative log10 population mutation frequency; MUTR = 10^-log10mutr (unitless)") # Table 1: LOGMUTR = 5.03 (0.21%); eq S5-5: MUTR = 10^(-1*LOGMUTR)
-    mgts <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
-    mgtr <- 46.4; label("Mean generation time of the resistant (R) subpopulation (min)")                  # Table 1: MGTR = 46.4 (1.06%)
+    time_generation_susceptible <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
+    time_generation_resistant <- 46.4; label("Mean generation time of the resistant (R) subpopulation (min)")                  # Table 1: MGTR = 46.4 (1.06%)
 
     # KDiv, the fast state-2 -> state-1 division rate, is used in equations
     # S5-14/16/18/20 but is not reported in Table 1. It is a fixed structural
@@ -130,7 +132,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     # convention is used by Bulitta_2009_ceftazidime.R and the Mahadevan_2026
     # siblings in this package. Dynamics are governed by the slow generation
     # step (60/MGT), so the model is insensitive to the exact KDiv value.
-    lkdiv <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv; not rate-limiting (1/h)") # Bulitta 2009 (ref 29), not reported in Ho 2025
+    lk_division <- fixed(log(50)); label("Log fast division (state 2 -> state 1) rate constant KDiv; not rate-limiting (1/h)") # Bulitta 2009 (ref 29), not reported in Ho 2025
 
     # ---- Maximal killing rate constants, susceptible subpopulation (Table 1) ----
     kkill_mer_s <- 2.09; label("Maximal killing rate of the S subpopulation by meropenem (1/h)")           # Table 1: Kmax,S,MER = 2.09 (2.96%)
@@ -178,12 +180,12 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
   model({
     # ---- 1. Back-transforms and derived rate constants (equations S5-1,2,5) ----
-    kdiv <- exp(lkdiv)
+    k_division <- exp(lk_division)
     cfumax <- 10^log10_cfumax
     inoc <- 10^log10_cfu0
     mutr <- 10^(-log10mutr)
-    kgr_s <- 60 / mgts
-    kgr_r <- 60 / mgtr
+    kgr_s <- 60 / time_generation_susceptible
+    kgr_r <- 60 / time_generation_resistant
 
     # ---- 2. Initial subpopulation sizes (equations S5-6,7) -----------------
     ic_r <- inoc * mutr
@@ -214,13 +216,13 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
     # ---- 6. Bacterial life-cycle system (equations S5-14,16,18,20) ----------
     d/dt(bact_susceptible1) <-
-      repf * (kdiv * bact_susceptible2) - kgr_s * bact_susceptible1 - kill_s * bact_susceptible1
+      repf * (k_division * bact_susceptible2) - kgr_s * bact_susceptible1 - kill_s * bact_susceptible1
     d/dt(bact_susceptible2) <-
-      kgr_s * bact_susceptible1 - kdiv * bact_susceptible2 - kill_s * bact_susceptible2
+      kgr_s * bact_susceptible1 - k_division * bact_susceptible2 - kill_s * bact_susceptible2
     d/dt(bact_resistant1) <-
-      repf * (kdiv * bact_resistant2) - kgr_r * bact_resistant1 - kill_r * bact_resistant1
+      repf * (k_division * bact_resistant2) - kgr_r * bact_resistant1 - kill_r * bact_resistant1
     d/dt(bact_resistant2) <-
-      kgr_r * bact_resistant1 - kdiv * bact_resistant2 - kill_r * bact_resistant2
+      kgr_r * bact_resistant1 - k_division * bact_resistant2 - kill_r * bact_resistant2
 
     # ---- 7. Static drug exposures ------------------------------------------
     d/dt(cmem) <- 0

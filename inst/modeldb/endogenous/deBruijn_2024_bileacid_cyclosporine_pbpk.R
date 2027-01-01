@@ -185,19 +185,10 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "cbfs_cba",
-    "fec",
-    "fqad",
-    "fqbo",
-    "fqgu",
-    "fqh",
-    "fqhe",
-    "fqre",
-    "fqsk",
-    "fqsp",
-    "fuinc",
+    "k_colon_feces",
     "gdose",
-    "ge",
-    "ki",
+    "k_gallbladder_jejunum",
+    "ki_bsep_cyclosporine",
     "kmasbt",
     "kmbsep",
     "kmntcp",
@@ -206,11 +197,11 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     "ktj_fasted",
     "ktj_fed",
     "mwbsep",
-    "qgb",
     "scaling_clearance",
     "scaling_for_liver",
     "sf_oatp",
-    "wl"
+    "w_liver",
+    "sf_bile_acid_pool"
   )
 
   # Cyclosporine enters the gut lumen (absorption site) as an oral dose; the
@@ -296,29 +287,29 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Ileum lumen volume (L)") # run script, Vil = 5.9
     qc <- fixed(389.988)
     label("Cardiac output (L/h)") # run script, QC = 389.988
-    fqad <- fixed(0.05)
+    fq_adipose <- fixed(0.05)
     label("Fraction of cardiac output to adipose (unitless)") # run script, FQad
-    fqbo <- fixed(0.05)
+    fq_bone <- fixed(0.05)
     label("Fraction of cardiac output to bone (unitless)") # run script, FQbo
     fq_brain <- fixed(0.12)
     label("Fraction of cardiac output to brain (unitless)") # run script, FQbr
-    fqgu <- fixed(0.146462)
+    fq_gut <- fixed(0.146462)
     label("Fraction of cardiac output to gut (unitless)") # run script, FQgu
-    fqhe <- fixed(0.04)
+    fq_heart <- fixed(0.04)
     label("Fraction of cardiac output to heart (unitless)") # run script, FQhe
     fq_kidney <- fixed(0.19)
     label("Fraction of cardiac output to kidney (unitless)") # run script, FQki
-    fqh <- fixed(0.215385)
+    fq_liver <- fixed(0.215385)
     label("Fraction of cardiac output to liver (total hepatic) (unitless)") # run script, FQh
     fq_muscle <- fixed(0.17)
     label("Fraction of cardiac output to muscle (unitless)") # run script, FQmu
-    fqsk <- fixed(0.05)
+    fq_skin <- fixed(0.05)
     label("Fraction of cardiac output to skin (unitless)") # run script, FQsk
-    fqsp <- fixed(0.017231)
+    fq_spleen <- fixed(0.017231)
     label("Fraction of cardiac output to spleen (unitless)") # run script, FQsp
     fq_testis <- fixed(0.01076)
     label("Fraction of cardiac output to testes (unitless)") # run script, FQte
-    fqre <- fixed(0.103855)
+    fq_rest <- fixed(0.103855)
     label("Fraction of cardiac output to rest-of-body (unitless)") # run script, FQre
 
     # =====================================================================
@@ -333,7 +324,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Cyclosporine fraction absorbed (unitless)") # input CSV, Fa (Hou et al. 2004 QSAR)
     fu <- fixed(0.0839798380440599)
     label("Cyclosporine fraction unbound in plasma (unitless)") # input CSV, Fup (Lobell & Sivarajah 2003, in silico)
-    fuinc <- fixed(1)
+    fu_incubation <- fixed(1)
     label("Cyclosporine fraction unbound in hepatocyte incubation (unitless)") # input CSV, Fuinc (pkCSM path, no hepatocyte-binding correction)
     clint <- fixed(3.655947916)
     label("Cyclosporine clearance input (pkCSM total clearance) (mL/min/kg)") # input CSV, Clint (Pires et al. 2015, pkCSM in silico)
@@ -345,7 +336,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Renal clearance of free drug (L/h)") # run script, CLrenal = 6.7
     bpr <- fixed(0.55)
     label("Cyclosporine blood:plasma ratio (unitless)") # input CSV, BP = 0.55 (acidic; 1 - hematocrit)
-    ki <- fixed(0.00488474278989244)
+    ki_bsep_cyclosporine <- fixed(0.00488474278989244)
     label("BSEP inhibition constant for cyclosporine (umol/L)") # Table 2, Ki = 4.88 nM; input CSV Ki (Eq. 4, Zhang 2016 IC50)
     kp_adipose <- fixed(17.5109378335115)
     label("Cyclosporine adipose:plasma partition coefficient (unitless)") # input CSV, Kpad (Berezhkovskiy 2004)
@@ -388,7 +379,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("GCDCA liver-extracellular-water:plasma partition coefficient (unitless)") # run script, Kplew_cBA
     bpr_ba <- fixed(0.55)
     label("GCDCA blood:plasma ratio (unitless)") # run script, BP_BA = 0.55
-    qgb <- fixed(0.5)
+    f_bile_gallbladder <- fixed(0.5)
     label("Fraction of biliary GCDCA stored in the gall bladder (unitless)") # run script, QGb = 0.5
     ka_cBA <- fixed(0.09)
     label("GCDCA absorption rate from jejunum and colon (1/h)") # run script, ka_cBA
@@ -400,17 +391,17 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Ileal (lower intestinal) transit rate, fed state (1/h)") # run script, kti_fed
     kti_fasted <- fixed(2.76)
     label("Ileal (lower intestinal) transit rate, fasted state (1/h)") # run script, kti_fasted
-    ge <- fixed(1.2)
+    k_gallbladder_jejunum <- fixed(1.2)
     label("Gall-bladder emptying rate during the fed period (1/h)") # run script, ge = 1.2
-    fec <- fixed(0.05)
+    k_colon_feces <- fixed(0.05)
     label("Fraction of colonic GCDCA excreted faecally; equals de-novo synthesis (1/h)") # run script, fec = 0.05
     absep <- fixed(0.839)
     label("BSEP protein abundance; reference individual (pmol/(10^6 cells))") # run script, aBSEP = 0.839 (Burt 2016)
     mwbsep <- fixed(140000)
     label("BSEP molecular weight (g/mol)") # run script, MWBSEP = 140000
-    hep <- fixed(99)
+    hepatocellularity <- fixed(99)
     label("Hepatocellularity; liver (10^6 cells/g)") # run script, Hep = 99
-    wl <- fixed(1400)
+    w_liver <- fixed(1400)
     label("Liver weight (g)") # run script, WL = 1400
     vmax_bsepc <- fixed(5.848)
     label("BSEP Vmax for GCDCA efflux; per mg BSEP (umol/min/mg)") # run script, VmaxBSEPc (Kis 2009)
@@ -428,7 +419,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("ASBT Michaelis constant for GCDCA ileal uptake (umol/L)") # run script, KmASBT = 0.662
     cbfs_cba <- fixed(0.45)
     label("Fasting systemic plasma GCDCA concentration (umol/L)") # run script, CBfs_cBA = 0.45
-    sens <- fixed(1)
+    sf_bile_acid_pool <- fixed(1)
     label("Bile-acid-pool scaling factor; scales gall-bladder initial content (unitless)") # run script, AGdose = Gdose * sens (reference individual = 1)
   })
 
@@ -460,22 +451,22 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     Vslp <- bw * (fvol_bone + fvol_skin + fvol_rest)
     Vra <- bw * (1 - fvol_adipose - fvol_gut - fvol_liver - fvol_venous - fvol_arterial - fvol_bone - fvol_skin - fvol_rest)
 
-    Qad <- qc * fqad
-    Qbo <- qc * fqbo
+    Qad <- qc * fq_adipose
+    Qbo <- qc * fq_bone
     Qbr <- qc * fq_brain
-    Qgu <- qc * fqgu
-    Qhe <- qc * fqhe
+    Qgu <- qc * fq_gut
+    Qhe <- qc * fq_heart
     Qki <- qc * fq_kidney
-    Qh <- qc * fqh
+    Qh <- qc * fq_liver
     Qmu <- qc * fq_muscle
-    Qsk <- qc * fqsk
-    Qsp <- qc * fqsp
+    Qsk <- qc * fq_skin
+    Qsp <- qc * fq_spleen
     Qte <- qc * fq_testis
-    Qre <- qc * fqre
-    Qpv <- qc * fqgu + qc * fqsp
-    Qha <- qc * fqh - qc * fqgu - qc * fqsp
-    Qslp <- qc * (fqbo + fqsk + fqre)
-    Qrp <- qc * (1 - fqad - fqgu - fqh - fqbo - fqsk - fqre)
+    Qre <- qc * fq_rest
+    Qpv <- qc * fq_gut + qc * fq_spleen
+    Qha <- qc * fq_liver - qc * fq_gut - qc * fq_spleen
+    Qslp <- qc * (fq_bone + fq_skin + fq_rest)
+    Qrp <- qc * (1 - fq_adipose - fq_gut - fq_liver - fq_bone - fq_skin - fq_rest)
     # total venous return / lung throughput (Qh = Qha + Qgu + Qsp)
     sumQ <- Qad + Qbo + Qbr + Qhe + Qki + Qha + Qgu + Qsp + Qmu + Qsk + Qte + Qre
 
@@ -501,9 +492,9 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     Carterial <- drug_arterial / Var
     Crest <- drug_rest / Vre
     Cplasmavenous <- Cvenous / bpr
-    CLmet <- (clint / fuinc) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
-    Cliverfree <- (Cliver / kp_liver * bpr) * fu
-    Cplasmavenousfree <- Cplasmavenous * fu
+    CLmet <- (clint / fu_incubation) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
+    Cliver_unbound <- (Cliver / kp_liver * bpr) * fu
+    Cplasmavenous_unbound <- Cplasmavenous * fu
 
     # =====================================================================
     # Generic cyclosporine PBK ODEs (amounts, umol). Gut and spleen drain to
@@ -514,9 +505,9 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     d/dt(drug_brain) <- Qbr * (Carterial - Cbrain / kp_brain * bpr)
     d/dt(drug_gut) <- ka * drug_depot + Qgu * (Carterial - Cgut / kp_gut * bpr)
     d/dt(drug_heart) <- Qhe * (Carterial - Cheart / kp_heart * bpr)
-    d/dt(drug_kidney) <- Qki * (Carterial - Ckidney / kp_kidney * bpr) - cl_renal * Cplasmavenousfree
+    d/dt(drug_kidney) <- Qki * (Carterial - Ckidney / kp_kidney * bpr) - cl_renal * Cplasmavenous_unbound
     d/dt(drug_liver) <- Qha * Carterial + Qgu * (Cgut / kp_gut * bpr) +
-      Qsp * (Cspleen / kp_spleen * bpr) - Qh * (Cliver / kp_liver * bpr) - Cliverfree * CLmet
+      Qsp * (Cspleen / kp_spleen * bpr) - Qh * (Cliver / kp_liver * bpr) - Cliver_unbound * CLmet
     d/dt(drug_lung) <- sumQ * Cvenous - sumQ * (Clung / kp_lung * bpr)
     d/dt(drug_muscle) <- Qmu * (Carterial - Cmuscle / kp_muscle * bpr)
     d/dt(drug_skin) <- Qsk * (Carterial - Cskin / kp_skin * bpr)
@@ -530,8 +521,8 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     d/dt(drug_arterial) <- sumQ * (Clung / kp_lung * bpr) - sumQ * Carterial
     d/dt(drug_rest) <- Qre * (Carterial - Crest / kp_muscle * bpr) # rest uses muscle partition (code)
     d/dt(drug_depot) <- -ka * drug_depot
-    d/dt(drug_clmet) <- Cliverfree * CLmet
-    d/dt(drug_clrenal) <- cl_renal * Cplasmavenousfree
+    d/dt(drug_clmet) <- Cliver_unbound * CLmet
+    d/dt(drug_clrenal) <- cl_renal * Cplasmavenous_unbound
     f(drug_depot) <- fa
 
     # =====================================================================
@@ -540,14 +531,14 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     # BSEP efflux falls and intrahepatic GCDCA accumulates. SF_ASBT = ileal
     # surface area 4712 cm2 * 2.8 villous amplification * 1e-6.
     # =====================================================================
-    SF_BSEP <- absep * mwbsep * hep * wl * 1e-9
-    SF_NTCP <- hep * wl * 1e-6
+    SF_BSEP <- absep * mwbsep * hepatocellularity * w_liver * 1e-9
+    SF_NTCP <- hepatocellularity * w_liver * 1e-6
     SF_ASBT <- 4712 * 2.8 * 1e-6
     VmaxBSEP <- vmax_bsepc * SF_BSEP * 60
     VmaxNTCP <- vmax_ntcpc * SF_NTCP * sf_oatp * 60
     VmaxASBT <- vmax_asbtc * SF_ASBT * 60
-    KmBSEPapp <- kmbsep * (1 + Cliverfree / ki)
-    QIb <- 1 - qgb
+    KmBSEPapp <- kmbsep * (1 + Cliver_unbound / ki_bsep_cyclosporine)
+    QIb <- 1 - f_bile_gallbladder
 
     # fed state = first 1.5 h: faster emptying and transit
     fed <- (t < 1.5)
@@ -577,22 +568,22 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     # =====================================================================
     d/dt(ba_adipose) <- Qad * (Cblood_cBA - Cadipose_cBA / kp_adipose_cba * bpr_ba)
     d/dt(ba_gut) <- Qgu * (Cblood_cBA - Cgut_cBA / kp_gut_cba * bpr_ba)
-    d/dt(ba_liver_iw) <- ntcpUptake + fec * ba_colon - bsepEfflux
+    d/dt(ba_liver_iw) <- ntcpUptake + k_colon_feces * ba_colon - bsepEfflux
     d/dt(ba_liver_ew) <- Qha * (Cblood_cBA - Cliverew_cBA / kp_liver_extracellular_cba * bpr_ba) +
       Qpv * (Cportal_cBA - Cliverew_cBA / kp_liver_extracellular_cba * bpr_ba) - ntcpUptake
     d/dt(ba_portal) <- ka_cBA * ba_jejunum + asbtUptake + ka_cBA * ba_colon - Qpv * Cportal_cBA
     d/dt(ba_slow) <- Qslp * (Cblood_cBA - Cslowlyper_cBA / kp_slowly_perfused_cba * bpr_ba)
     d/dt(ba_rapid) <- Qrp * (Cblood_cBA - Crapidlyper_cBA / kp_rapidly_perfused_cba * bpr_ba)
-    d/dt(ba_gallbladder) <- -ge * fed * ba_gallbladder + bsepEfflux * qgb
-    d/dt(ba_jejunum) <- ge * fed * ba_gallbladder + bsepEfflux * QIb -
+    d/dt(ba_gallbladder) <- -k_gallbladder_jejunum * fed * ba_gallbladder + bsepEfflux * f_bile_gallbladder
+    d/dt(ba_jejunum) <- k_gallbladder_jejunum * fed * ba_gallbladder + bsepEfflux * QIb -
       ka_cBA * ba_jejunum - ktj * ba_jejunum
     d/dt(ba_ileum) <- ktj * ba_jejunum - kti * ba_ileum - asbtUptake
-    d/dt(ba_colon) <- kti * ba_ileum - ka_cBA * ba_colon - fec * ba_colon
+    d/dt(ba_colon) <- kti * ba_ileum - ka_cBA * ba_colon - k_colon_feces * ba_colon
     d/dt(ba_blood) <- Qad * Cadipose_cBA / kp_adipose_cba * bpr_ba +
       Qgu * Cgut_cBA / kp_gut_cba * bpr_ba + Qh * Cliverew_cBA / kp_liver_extracellular_cba * bpr_ba +
       Qslp * Cslowlyper_cBA / kp_slowly_perfused_cba * bpr_ba + Qrp * Crapidlyper_cBA / kp_rapidly_perfused_cba * bpr_ba -
       (Qad + Qha + Qslp + Qrp + Qgu) * Cblood_cBA
-    ba_gallbladder(0) <- gdose * sens
+    ba_gallbladder(0) <- gdose * sf_bile_acid_pool
 
     # =====================================================================
     # Observations (umol/L = uM). Deterministic model: de Bruijn 2024 reports
@@ -604,6 +595,6 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     gcdca_liver <- Cliveriw_cBA # intrahepatic (intracellular-water) GCDCA (cholestasis marker)
     gcdca_liver_ew <- Cliverew_cBA # liver extracellular-water GCDCA (deposited code's mislabeled plotting column)
     Cc_cyclosporine <- Cplasmavenous # plasma cyclosporine
-    cyclosporine_liver_free <- Cliverfree # free intrahepatic cyclosporine
+    cyclosporine_liver_unbound <- Cliver_unbound # free intrahepatic cyclosporine
   })
 }

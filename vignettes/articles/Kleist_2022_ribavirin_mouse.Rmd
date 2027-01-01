@@ -31,7 +31,7 @@ Lassa virus and aspartate aminotransferase (AST) pharmacodynamic (PD) model
 cell-protective effect directly from daily mg/kg dose, Kleist et al. (2022)
 express ribavirin efficacy as a plasma-concentration Emax function,
 `E = Cc / (Cc + EC50)`, reducing the death rate of infected cells and
-re-estimating `EC50`, the AST release factor `alpha`, and the baseline AST
+re-estimating `EC50`, the AST release factor `yield_ast_infected`, and the baseline AST
 source `Sx` against the mouse infection data of Oestereich et al. (2016).
 
 # Population
@@ -72,7 +72,7 @@ below collect every equation, parameter, and dimensional check in one place.
 | `d/dt(infected)` | `beta * virus * target - delta * (1 - eff) * infected` | Poster Figure 1 (Model C sketch) |
 | `d/dt(virus)` | `p * infected - kel_virus * virus` | Poster Figure 1 (Model C sketch) |
 | `kin_ast` | `kout_ast * rbase_ast` | Hourly source flux matching `Sx = 79.8 U/L` and Fig. 3 baseline |
-| `d/dt(ast)` | `kin_ast + alpha_ast * delta * (1 - eff) * infected - kout_ast * ast` | Poster Figure 1 (Model C sketch) |
+| `d/dt(ast)` | `kin_ast + prod_ast * delta * (1 - eff) * infected - kout_ast * ast` | Poster Figure 1 (Model C sketch) |
 | Initial conditions | `target(0) = T0`, `infected(0) = 0`, `virus(0) = VIR0`, `ast(0) = Sx` | Poster Table 1 (`T0`, `VIR0`) and Figure 3 baseline (~80 U/L) |
 | `log10_viral_load` | `log10(max(virus, 0) + 1e-8)` | Poster Figure 2 y-axis `log10(FFU/mL)` |
 
@@ -87,14 +87,14 @@ below collect every equation, parameter, and dimensional check in one place.
 | `lvirus0` | `VIR0` | `log(10)` FFU/mL | Fixed | Poster Table 1 (`VIR0 [FFU/mL]* = 10`) |
 | `ltarget0` | `T0` | `log(1e6)` cells/mL | Fixed | Poster Table 1 (`T0 [cells/mL]* = 10^6`) |
 | `lkel_virus` | `c` | `log(0.833)` 1/h | Fixed | Poster Table 1 (`c [h-1]* = 0.833`) |
-| `lkout_ast` | `cA` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
+| `lkout_ast` | `kel_ast` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
 | `lreproduction_basic` | `R0` | `log(4.96)` (unitless) | Fixed | Poster Table 1 (`R0* = 4.96`) |
-| `ldelta` | `deltaI` | `log(0.025)` 1/h | Fixed | Poster Table 1 (`deltaI [h-1]* = 0.025`) |
-| `lp` | `p` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |
-| `lalpha_ast` | `alpha` | `log(0.00141)` U*mL/L/cells (16%) | Estimated | Poster Table 1; Abstract Results (`alpha = 0.00141`) |
+| `lkdeath_infected` | `deltaI` | `log(0.025)` 1/h | Fixed | Poster Table 1 (`deltaI [h-1]* = 0.025`) |
+| `lprod_virus` | `prod_virus` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |
+| `lprod_ast` | `yield_ast_infected` | `log(0.00141)` U*mL/L/cells (16%) | Estimated | Poster Table 1; Abstract Results (`alpha = 0.00141`) |
 | `lrbase_ast` | `Sx` | `log(79.8)` U/L (9%) | Estimated | Poster Table 1; Abstract Results (`s_x = 79.8 U/L`) |
 | `lec50` | `EC50` | `log(40.9)` ng/mL (61%) | Estimated | Poster Table 1 (`40.9 ng/mL`); Abstract Results (`0.0409 ug/mL`) |
-| `etalalpha_ast`, `etalrbase_ast`, `etalec50` | IIV | `fixed(0)` | Not reported | Omitted in abstract and poster (see Errata) |
+| `etalprod_ast`, `etalrbase_ast`, `etalec50` | IIV | `fixed(0)` | Not reported | Omitted in abstract and poster (see Errata) |
 | `propSd`, `addSd_log10_viral_load`, `propSd_ast` | RUV | `fixed(0)` | Not reported | Omitted in abstract and poster (see Errata) |
 
 ## Dimensional analysis (per ODE term)
@@ -108,7 +108,7 @@ below collect every equation, parameter, and dimensional check in one place.
 | `p * infected` | `(FFU/cell/h) * (cells/mL)` | `FFU/mL/h` | Yes (`virus` in `FFU/mL`) |
 | `kel_virus * virus` | `(1/h) * (FFU/mL)` | `FFU/mL/h` | Yes (`virus` in `FFU/mL`) |
 | `kin_ast = kout_ast * rbase_ast` | `(1/h) * (U/L)` | `U/L/h` | Yes (`ast` in `U/L`) |
-| `alpha_ast * delta * (1 - eff) * infected` | `(U*mL/L/cells) * (1/h) * (cells/mL)` | `U/L/h` | Yes (`ast` in `U/L`) |
+| `prod_ast * delta * (1 - eff) * infected` | `(U*mL/L/cells) * (1/h) * (cells/mL)` | `U/L/h` | Yes (`ast` in `U/L`) |
 | `kout_ast * ast` | `(1/h) * (U/L)` | `U/L/h` | Yes (`ast` in `U/L`) |
 
 # Pre-infection steady state and structural quantities
@@ -146,12 +146,12 @@ stopifnot(
 # 2. Viral-dynamics derived constants
 R0 <- exp(th[["lreproduction_basic"]])
 c_vir <- exp(th[["lkel_virus"]])
-delta <- exp(th[["ldelta"]])
-p_vir <- exp(th[["lp"]])
+kdeath_infected <- exp(th[["lkdeath_infected"]])
+p_vir <- exp(th[["lprod_virus"]])
 T0 <- exp(th[["ltarget0"]])
-beta <- R0 * c_vir * delta / (p_vir * T0)
-R0_back <- beta * p_vir * T0 / (c_vir * delta)
-t_half_inf_h <- log(2) / delta
+beta <- R0 * c_vir * kdeath_infected / (p_vir * T0)
+R0_back <- beta * p_vir * T0 / (c_vir * kdeath_infected)
+t_half_inf_h <- log(2) / kdeath_infected
 
 stopifnot(isTRUE(all.equal(R0_back, R0, tolerance = 1e-10)))
 
@@ -506,7 +506,7 @@ for (i in seq_len(nrow(analytic_ref))) {
   abstract nor the poster reports inter-individual variability (`omega`) or
   residual unexplained variability (`sigma`); Poster Figures 2 and 3 display
   population `PRED` curves across the five mouse groups. Rather than
-  substituting class-typical placeholder values, `etalalpha_ast`,
+  substituting class-typical placeholder values, `etalprod_ast`,
   `etalrbase_ast`, `etalec50`, `propSd`, `addSd_log10_viral_load`, and
   `propSd_ast` are all encoded as `fixed(0)` (adopting the Carrillo-Bustamante
   2017 additive-on-log10-viral-load and proportional-on-AST error structures).
@@ -532,7 +532,7 @@ for (i in seq_len(nrow(analytic_ref))) {
   source flux to `kin_ast <- kout_ast * rbase_ast` (`3.328 U/L/h`, within 0.08%
   of `79.8 / 24 = 3.325 U/L/h`), which preserves dimensional consistency and
   reproduces the Poster Figure 3 baseline and rebound peaks (~393-435 U/L).
-- **Printed unit typo for viral production rate `p`.** Poster Table 1 prints
+- **Printed unit typo for viral production rate `prod_virus`.** Poster Table 1 prints
   `production rate new infectious virions (p) [FFU/mL]* = 0.0758`. Because
   `p = 1.82 / 24 = 0.0758` is the hourly conversion of Carrillo-Bustamante et
   al. (2017) `p = 1.82 FFU/day` per infected cell, the dimensionally consistent

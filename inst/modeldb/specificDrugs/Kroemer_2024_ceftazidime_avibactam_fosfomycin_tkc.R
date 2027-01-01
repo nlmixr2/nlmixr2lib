@@ -69,6 +69,18 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lint_avi_caz_s",
+    "lec50int_avi_caz_s",
+    "hillint_avi_caz_s",
+    "lint_avi_caz_r",
+    "lec50int_avi_caz_r",
+    "hillint_avi_caz_r",
+    "lint_caz_fof_r",
+    "lec50int_caz_fof_r",
+    "hillint_caz_fof_r"
+  )
+
   ini({
     # --- Structural growth model (Table S3, "Structural model parameters") ---
     log10_cfu0_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]

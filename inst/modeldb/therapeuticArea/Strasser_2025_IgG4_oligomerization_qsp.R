@@ -51,7 +51,7 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
   # forming, ..., olig10b/olig11b = hexamer).
   paper_specific_compartments <- c(
     "igg_surf",
-    "epi_free",
+    "epi_unbound",
     "olig_m1",
     "olig1b",
     "olig2b",
@@ -68,11 +68,11 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
   paper_specific_parameters <- c(
     "cigg_bulk",
     "epi_density",
-    "k3",
-    "k4",
+    "kon_fab_recruited",
+    "kon_fab_oligomer_growth",
     "k_mass_transport",
     "k_monovalent_bivalent",
-    "km2",
+    "koff_fc",
     "ne430g"
   )
 
@@ -83,7 +83,7 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    epi_free = list(
+    epi_unbound = list(
       analyte = "free (available, unscreened) DNP epitope surface density",
       units = "1/um2",
       specimen = "not applicable",
@@ -189,15 +189,15 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
 
     # ---- Independently measured / inherited, held fixed in the fit ----
     kon_fab <- fixed(0.6e4); label("Fab-antigen association rate constant, 5% DNP (1/(M*s))") # Table 2, 'k1 1.7 = kon,Fab' = 0.6e4
-    km1 <- fixed(2.1e-1); label("Fab-antigen dissociation rate constant k-1 = koff,Fab (1/s)") # Table 2, 'k-1 = koff,Fab' = 2.1e-1
-    k2 <- fixed(5.7e5); label("Fc-Fc association rate constant k2 = kon,Fc, inherited from IgG1 (1/(M*s))") # Table 2, 'k2 = kon,Fc' = 5.7e5 (from the IgG1 fit, Table 1)
-    km2 <- fixed(0.55); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG4 (1/s)") # Table 2, 'k-2 = koff,Fc' IgG4 = 0.55 (Figure 2)
+    koff_fab <- fixed(2.1e-1); label("Fab-antigen dissociation rate constant k-1 = koff,Fab (1/s)") # Table 2, 'k-1 = koff,Fab' = 2.1e-1
+    kon_fc <- fixed(5.7e5); label("Fc-Fc association rate constant k2 = kon,Fc, inherited from IgG1 (1/(M*s))") # Table 2, 'k2 = kon,Fc' = 5.7e5 (from the IgG1 fit, Table 1)
+    koff_fc <- fixed(0.55); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG4 (1/s)") # Table 2, 'k-2 = koff,Fc' IgG4 = 0.55 (Figure 2)
     k_mass_transport <- fixed(0.93e-1); label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 2, 'kT [x1e-1 s-1]' = 0.93 (matched IgG1 fit, Figure S6)
 
     # ---- Globally fitted to the HS-AFM oligomer distributions (Table 2) ----
     k_monovalent_bivalent <- 2.2e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 2, IgG4 'k1b [x1e-4 s-1 um2]' = 2.2
-    k3 <- 1.0e-4; label("Fc-recruited IgG epitope-binding rate constant k3 (um^2/s)") # Table 2, IgG4 'k3 [x1e-4 s-1 um2]' = 1.0
-    k4 <- 2.1e-4; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 2, IgG4 'k4 [x1e-4 s-1 um2]' = 2.1
+    kon_fab_recruited <- 1.0e-4; label("Fc-recruited IgG epitope-binding rate constant k3 (um^2/s)") # Table 2, IgG4 'k3 [x1e-4 s-1 um2]' = 1.0
+    kon_fab_oligomer_growth <- 2.1e-4; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 2, IgG4 'k4 [x1e-4 s-1 um2]' = 2.1
 
     # ---- E430G multiplier (1 wild-type) ----
     ne430g <- fixed(1); label("E430G multiplier on k3/k4, 1 wild-type and 1.4 for IgG4-E430G (unitless)") # Table 2, IgG4 'nu E430G/WT' = 1.4
@@ -218,10 +218,10 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
     alpha <- 1 / 6.022e8
 
     # Effective rates after the E430G multiplier (k3, k4 scale with nE430G).
-    k1 <- 1.7 * kon_fab
-    k1be <- k_monovalent_bivalent
-    k3e <- ne430g * k3
-    k4e <- ne430g * k4
+    kon_igg <- 1.7 * kon_fab
+    k_monovalent_bivalent_effective <- k_monovalent_bivalent
+    kon_fab_recruited_effective <- ne430g * kon_fab_recruited
+    kon_fab_oligomer_growth_effective <- ne430g * kon_fab_oligomer_growth
 
     # Epitope-screening weights (Equation 6): number of epitopes a given
     # oligomer removes from the free pool (bound plus geometrically screened),
@@ -235,30 +235,30 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
     w6 <- (3.141592653589793 * d2^2 / 4) * epi_density # w_6, hexamer (y11b)
 
     # ---- Initial conditions ----
-    epi_free(0) <- epi_density
+    epi_unbound(0) <- epi_density
 
     # ---- Rate equations (Equation 5) ----
-    dy1 <- k1 * igg_surf * epi_free - km1 * olig_m1 - (k1be * olig_m1 * epi_free - 2 * km1 * olig1b)
-    dy1b <- (k1be * olig_m1 * epi_free - 2 * km1 * olig1b) - (4 * k2 * olig1b * igg_surf - km2 * olig2b)
-    dy2b <- (4 * k2 * olig1b * igg_surf - km2 * olig2b) - (k3e * olig2b * epi_free - km1 * olig3b)
-    dy3b <- (k3e * olig2b * epi_free - km1 * olig3b) - (2 * k2 * olig3b * igg_surf - km2 * olig4b)
-    dy4b <- (2 * k2 * olig3b * igg_surf - km2 * olig4b) - (k4e * olig4b * epi_free - km1 * olig5b)
-    dy5b <- (k4e * olig4b * epi_free - km1 * olig5b) - (2 * k2 * olig5b * igg_surf - km2 * olig6b)
-    dy6b <- (2 * k2 * olig5b * igg_surf - km2 * olig6b) - (k4e * olig6b * epi_free - km1 * olig7b)
-    dy7b <- (k4e * olig6b * epi_free - km1 * olig7b) - (2 * k2 * olig7b * igg_surf - km2 * olig8b)
-    dy8b <- (2 * k2 * olig7b * igg_surf - km2 * olig8b) - (k4e * olig8b * epi_free - km1 * olig9b)
-    dy9b <- (k4e * olig8b * epi_free - km1 * olig9b) - (2 * k2 * olig9b * igg_surf - km2 * olig10b)
-    dy10b <- (2 * k2 * olig9b * igg_surf - km2 * olig10b) - (k4e * olig10b * epi_free - km1 * olig11b)
-    dy11b <- (k4e * olig10b * epi_free - km1 * olig11b)
+    dy1 <- kon_igg * igg_surf * epi_unbound - koff_fab * olig_m1 - (k_monovalent_bivalent_effective * olig_m1 * epi_unbound - 2 * koff_fab * olig1b)
+    dy1b <- (k_monovalent_bivalent_effective * olig_m1 * epi_unbound - 2 * koff_fab * olig1b) - (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b)
+    dy2b <- (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) - (kon_fab_recruited_effective * olig2b * epi_unbound - koff_fab * olig3b)
+    dy3b <- (kon_fab_recruited_effective * olig2b * epi_unbound - koff_fab * olig3b) - (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b)
+    dy4b <- (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) - (kon_fab_oligomer_growth_effective * olig4b * epi_unbound - koff_fab * olig5b)
+    dy5b <- (kon_fab_oligomer_growth_effective * olig4b * epi_unbound - koff_fab * olig5b) - (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b)
+    dy6b <- (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) - (kon_fab_oligomer_growth_effective * olig6b * epi_unbound - koff_fab * olig7b)
+    dy7b <- (kon_fab_oligomer_growth_effective * olig6b * epi_unbound - koff_fab * olig7b) - (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b)
+    dy8b <- (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) - (kon_fab_oligomer_growth_effective * olig8b * epi_unbound - koff_fab * olig9b)
+    dy9b <- (kon_fab_oligomer_growth_effective * olig8b * epi_unbound - koff_fab * olig9b) - (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
+    dy10b <- (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b) - (kon_fab_oligomer_growth_effective * olig10b * epi_unbound - koff_fab * olig11b)
+    dy11b <- (kon_fab_oligomer_growth_effective * olig10b * epi_unbound - koff_fab * olig11b)
 
     digg_surf <- k_mass_transport * (cigg_bulk - igg_surf) -
       alpha * (
-        (k1 * igg_surf * epi_free - km1 * olig_m1) +
-          (4 * k2 * olig1b * igg_surf - km2 * olig2b) +
-          (2 * k2 * olig3b * igg_surf - km2 * olig4b) +
-          (2 * k2 * olig5b * igg_surf - km2 * olig6b) +
-          (2 * k2 * olig7b * igg_surf - km2 * olig8b) +
-          (2 * k2 * olig9b * igg_surf - km2 * olig10b)
+        (kon_igg * igg_surf * epi_unbound - koff_fab * olig_m1) +
+          (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) +
+          (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) +
+          (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) +
+          (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) +
+          (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
       )
 
     depi <- -w1m * dy1 -
@@ -282,7 +282,7 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
     d/dt(olig10b) <- dy10b
     d/dt(olig11b) <- dy11b
     d/dt(igg_surf) <- digg_surf
-    d/dt(epi_free) <- depi
+    d/dt(epi_unbound) <- depi
 
     # ---- Derived outputs ----
     olig_total <- olig_m1 + olig1b + olig2b + olig3b + olig4b + olig5b +

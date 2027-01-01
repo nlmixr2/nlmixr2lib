@@ -40,14 +40,14 @@ Equations from Ouerdani 2015 Methods Equation 1 (preclinical fit with `n = 1`); 
 | `a = a0 * AUC_PAZO^b_a`        | n/a                  | Ouerdani 2015 Methods Equation 2                                              |
 | `c = c0 * AUC_PAZO^b_c`        | n/a                  | Ouerdani 2015 Methods Equation 3                                              |
 | `lk_tumor`                     | `log(0.166)`         | Table 1 preclinical k = 0.166 (RSE 24%)                                       |
-| `lk_cap` (b)                   | `log(0.0183)`        | Table 1 preclinical b = 0.0183 (RSE 58%); IIV fixed to 0                      |
+| `lkgrow_carrying_capacity` (b)                   | `log(0.0183)`        | Table 1 preclinical b = 0.0183 (RSE 58%); IIV fixed to 0                      |
 | `lk_aa0` (c0)                  | `log(0.007)`         | Table 1 preclinical c = 0.007 (RSE 29%)                                       |
 | `lk_cyto0` (a0)                | `log(0.251)`         | Table 1 preclinical a = 0.251 (RSE 13%)                                       |
 | `lk_res` (d)                   | `log(0.196)`         | Table 1 preclinical d = 0.196 (RSE 26%)                                       |
 | `lK0`                          | `log(543)`           | Table 1 preclinical K0 = 543 (RSE 15%)                                        |
 | `cov_auc_pazo_k_aa` (b_c)        | `0.332`              | Table 1 preclinical b_c = 0.332 (RSE 15%)                                     |
 | `cov_auc_pazo_k_cyto` (b_a)      | `fixed(0)`           | Paper text: ba initially estimated at 0.0002 then fixed to 0                  |
-| `n`                            | `fixed(1)`           | Methods + Results: best preclinical fit at n = 1 (profile-tested 0.5-3)       |
+| `pow_tumor_capacity`                            | `fixed(1)`           | Methods + Results: best preclinical fit at n = 1 (profile-tested 0.5-3)       |
 | `etalk_tumor`                  | `0.2809` (= 0.53^2)  | Table 1 preclinical IIV on k = 53% (RSE 108%)                                 |
 | `etalk_aa0`                    | `0.0361` (= 0.19^2)  | Table 1 preclinical IIV on c0 = 19% (RSE 127%)                                |
 | `etalk_cyto0`                  | `0.0576` (= 0.24^2)  | Table 1 preclinical IIV on a0 = 24% (RSE 96%)                                 |
@@ -237,7 +237,7 @@ stopifnot(identical(gate_check$any_aa,   c(FALSE, TRUE, TRUE, TRUE)))
 | `k_cap * tumor_size^n`               | `1/day * (mm^3)^1`           | `mm^3 / day` (mouse n = 1) |
 | `aa_rate * carrying_capacity`        | `1/day * mm^3`               | `mm^3 / day`   |
 
-Both ODE right-hand sides come out as `mm^3 / day`, consistent with `d/dt(state)` where `state` is in `mm^3` and `t` is in days. The mouse fit's `n = 1` makes `k_cap`'s units cleanly `1/day`; in the paired clinical model `n = 0.5` so `k_cap`'s units carry an implicit `mm^(0.5)` scaling that absorbs the source paper's preclinical-to-clinical re-parameterisation.
+Both ODE right-hand sides come out as `mm^3 / day`, consistent with `d/dt(state)` where `state` is in `mm^3` and `t` is in days. The mouse fit's `n = 1` makes `kgrow_carrying_capacity`'s units cleanly `1/day`; in the paired clinical model `n = 0.5` so `kgrow_carrying_capacity`'s units carry an implicit `mm^(0.5)` scaling that absorbs the source paper's preclinical-to-clinical re-parameterisation.
 
 # Assumptions and deviations
 

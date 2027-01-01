@@ -62,7 +62,7 @@ The same information is available programmatically via each model's
 | `lvc` (V1, L) | log(13.2) | log(7.3) | Supplementary Table 1 means (SD 9.3 / 5.4) |
 | `lq` (Q, L/h) | log(23.3) | log(57.6) | Supplementary Table 1 means (SD 15.3 / 67.6) |
 | `lvp` (V2, L) | log(15.8) | log(23.7) | Supplementary Table 1 means (SD 5.5 / 8.2) |
-| `sc_crrt` (Sc, fixed) | 0.67 | 0.7 | Supplementary Table 1; footnote: fixed from Cirillo 2011 |
+| `sieving_crrt` (Sc, fixed) | 0.67 | 0.7 | Supplementary Table 1; footnote: fixed from Cirillo 2011 |
 | `RRT_CRRT_EFFLUENT_FLOW` (QCRRT) | 2000 mL/h in the fit | 2000 mL/h in the fit | Supplementary Table 1 (2.0 L/h); varied in Tables 2-3 and Supplementary Tables 2-10 |
 | `lcl_crcl98`, `cov_crcl_cl` (fixed) | log(13.6), 0.659 | same | Introduction: Nandy 2010 `CL = 13.6 (CrCL/98)^0.659` |
 | `cl_nonren_healthy` (fixed) | 3.7 L/h | same | Section 2.5 and Results 3.2.1: healthy-subject CLNR (Cirillo [5]) |
@@ -71,7 +71,7 @@ The same information is available programmatically via each model's
 | `etalcl_nonren`, `etalvc`, `etalq`, `etalvp` | 0.14842 each | same | Section 2.5: 40% CV, `log(0.4^2 + 1)` |
 | `expSd` (fixed 0) | 0 | 0 | Section 2.4 (log-additive form); 2.6 (8): not used in simulations |
 | `cl = cl_nonren + cl_renal + cl_crrt` | | | Section 2.4 (`CL = CLNR + CLCRRT`) and Section 2.5 (renal arm added for residual function) |
-| `cl_crrt = sc_crrt * QCRRT` | | | Supplementary Table 1 (QCRRT and Sc as the two fixed CRRT parameters) |
+| `cl_crrt = sieving_crrt * QCRRT` | | | Supplementary Table 1 (QCRRT and Sc as the two fixed CRRT parameters) |
 | `cl_renal = max(0, 13.6 (CRCL/98)^0.659 - 3.7)` | | | Section 2.5: 2.5 L/h at CrCL = 30 mL/min from Nandy [6] and Cirillo [5] |
 | Two-compartment model with zero-order input | | | Section 2.4; Figures 2-3 |
 
@@ -294,7 +294,7 @@ run_pta <- function(sc) {
   # Fraction of the 0-12 h grid with free concentration above each MIC.
   tidyr::expand_grid(mic = c(1, 2, 4), sim) |>
     dplyr::group_by(scenario, mic, id) |>
-    dplyr::summarise(ft = mean(Cu > mic), .groups = "drop") |>
+    dplyr::summarise(ft = mean(Cc_unbound > mic), .groups = "drop") |>
     dplyr::group_by(scenario, mic) |>
     dplyr::summarise(pta_sim = mean(ft >= 0.35), .groups = "drop")
 }

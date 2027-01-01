@@ -32,9 +32,16 @@ Schindler_2017_likert_pain <- function() {
     "pscore10"
   )
   paper_specific_parameters <- c(
-    "b10",
-    "b4",
-    "b5"
+    "logitstep_ge10",
+    "logitstep_ge4",
+    "logitstep_ge5",
+    "logitstep_ge2",
+    "logitstep_ge3",
+    "logitstep_ge6",
+    "logitstep_ge7",
+    "logitstep_ge8",
+    "logitstep_ge9",
+    "slopemet"
   )
 
   units <- list(
@@ -150,16 +157,16 @@ Schindler_2017_likert_pain <- function() {
     # increments (b_2 through b_10). Cumulative alphas per Eq. 11 are
     # alpha_k = alpha_1 + sum_{j=2..k} b_j.
     # ---------------------------------------------------------------------
-    alpha1 <- 9.56;   label("Baseline cumulative logit for score >= 1 (unitless)") # Table III alpha_1 = 9.56 (RSE 2.5%)
-    b2     <- -1.90;  label("Increment b_2; constrained negative (unitless)")                             # Table III b_2 = -1.90 (RSE 6.8%)
-    b3     <- -2.48;  label("Increment b_3; constrained negative (unitless)")                             # Table III b_3 = -2.48 (RSE 3.5%)
-    b4     <- -1.90;  label("Increment b_4; constrained negative (unitless)")                             # Table III b_4 = -1.90 (RSE 2.7%)
-    b5     <- -1.68;  label("Increment b_5; constrained negative (unitless)")                             # Table III b_5 = -1.68 (RSE 2.5%)
-    b6     <- -1.66;  label("Increment b_6; constrained negative (unitless)")                             # Table III b_6 = -1.66 (RSE 2.4%)
-    b7     <- -1.64;  label("Increment b_7; constrained negative (unitless)")                             # Table III b_7 = -1.64 (RSE 2.3%)
-    b8     <- -1.76;  label("Increment b_8; constrained negative (unitless)")                             # Table III b_8 = -1.76 (RSE 2.4%)
-    b9     <- -2.24;  label("Increment b_9; constrained negative (unitless)")                             # Table III b_9 = -2.24 (RSE 3.1%)
-    b10    <- -2.07;  label("Increment b_10; constrained negative (unitless)")                            # Table III b_10 = -2.07 (RSE 5.4%)
+    logit_grade_ge1 <- 9.56;   label("Baseline cumulative logit for score >= 1 (unitless)") # Table III alpha_1 = 9.56 (RSE 2.5%)
+    logitstep_ge2     <- -1.90;  label("Increment b_2; constrained negative (unitless)")                             # Table III b_2 = -1.90 (RSE 6.8%)
+    logitstep_ge3     <- -2.48;  label("Increment b_3; constrained negative (unitless)")                             # Table III b_3 = -2.48 (RSE 3.5%)
+    logitstep_ge4     <- -1.90;  label("Increment b_4; constrained negative (unitless)")                             # Table III b_4 = -1.90 (RSE 2.7%)
+    logitstep_ge5     <- -1.68;  label("Increment b_5; constrained negative (unitless)")                             # Table III b_5 = -1.68 (RSE 2.5%)
+    logitstep_ge6     <- -1.66;  label("Increment b_6; constrained negative (unitless)")                             # Table III b_6 = -1.66 (RSE 2.4%)
+    logitstep_ge7     <- -1.64;  label("Increment b_7; constrained negative (unitless)")                             # Table III b_7 = -1.64 (RSE 2.3%)
+    logitstep_ge8     <- -1.76;  label("Increment b_8; constrained negative (unitless)")                             # Table III b_8 = -1.76 (RSE 2.4%)
+    logitstep_ge9     <- -2.24;  label("Increment b_9; constrained negative (unitless)")                             # Table III b_9 = -2.24 (RSE 3.1%)
+    logitstep_ge10    <- -2.07;  label("Increment b_10; constrained negative (unitless)")                            # Table III b_10 = -2.07 (RSE 5.4%)
 
     # Mean equilibration time and its time-varying slope. Paper Table III
     # reports MET_0 in hours and SlopeMET in 1/week; the time-varying MET
@@ -168,13 +175,13 @@ Schindler_2017_likert_pain <- function() {
     # description and the 1/week unit on SlopeMET; the exact functional
     # form is documented in vignette Errata since the paper's Eq. 13
     # gives Pss but does not print MET(t) explicitly).
-    lmet0    <- log(10.8);  label("Log baseline MET at t = 0; Table III MET_0 = 10.8 h (h)")   # Table III MET_0 = 10.8 h (RSE 7.6%)
+    lrbase_time_constant_equilibration    <- log(10.8);  label("Log baseline MET at t = 0; Table III MET_0 = 10.8 h (h)")   # Table III MET_0 = 10.8 h (RSE 7.6%)
     slopemet <- 0.740;      label("SlopeMET; fractional slope of the linear MET(t) (1/week)")  # Table III SlopeMET = 0.740 week^-1 (RSE 22%)
 
     # Predictor slopes (Eq. 13). theta_time is per week; theta_ace is
     # unitless additive shift on the cumulative logit.
-    theta_time <- -0.141; label("Slope of time (weeks) on the cumulative logits; Eq. 13 (1/week)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
-    theta_ace  <-  1.84;  label("Additive effect of concomitant acetaminophen use on the logits (unitless)") # Table III theta_ace = 1.84 (RSE 4.7%)
+    slope_time <- -0.141; label("Slope of time (weeks) on the cumulative logits; Eq. 13 (1/week)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
+    cov_conmed_para_logit  <-  1.84;  label("Additive effect of concomitant acetaminophen use on the logits (unitless)") # Table III theta_ace = 1.84 (RSE 4.7%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table III footnote a: additive;
@@ -183,9 +190,9 @@ Schindler_2017_likert_pain <- function() {
     # cumulative logits (b_2 ... b_10) are wrapped in parentheses inside
     # model() to bypass rxode2's mu-reference syntax parser.
     # ---------------------------------------------------------------------
-    etaalpha1     ~ 10.1761   # SD 3.19  -> var 10.176; additive BSV on alpha_1        (Table III omega_alpha_1 = 3.19, RSE 4.6%)
-    etalmet0      ~  0.7762   # SD 0.881 -> var 0.7762; exponential BSV on MET_0       (Table III omega_MET0 = 0.881, RSE 6.8%)
-    etatheta_time ~  0.0581   # SD 0.241 -> var 0.0581; additive BSV on theta_time     (Table III omega_theta_time = 0.241, RSE 4.9%)
+    etalogit_grade_ge1     ~ 10.1761   # SD 3.19  -> var 10.176; additive BSV on alpha_1        (Table III omega_alpha_1 = 3.19, RSE 4.6%)
+    etalrbase_time_constant_equilibration      ~  0.7762   # SD 0.881 -> var 0.7762; exponential BSV on MET_0       (Table III omega_MET0 = 0.881, RSE 6.8%)
+    etaslope_time ~  0.0581   # SD 0.241 -> var 0.0581; additive BSV on theta_time     (Table III omega_theta_time = 0.241, RSE 4.9%)
     etaslopemet   ~  4.6225   # SD 2.15  -> var 4.6225; exponential BSV on SlopeMET    (Table III omega_SlopeMET = 2.15, RSE 7.7%)
 
     # ---------------------------------------------------------------------
@@ -206,25 +213,25 @@ Schindler_2017_likert_pain <- function() {
     #    (pop + eta or pop * exp(eta)). Subsequent pop params (b_2 ...
     #    b_10) are wrapped in parentheses in step 4 to bypass rxode2's
     #    mu-reference syntax parser.
-    alpha1_ind      <- alpha1     + etaalpha1
-    theta_time_ind  <- theta_time + etatheta_time
-    met0_ind        <- exp(lmet0  + etalmet0)
+    logit_grade_ge1_ind      <- logit_grade_ge1     + etalogit_grade_ge1
+    theta_time_ind  <- slope_time + etaslope_time
+    met0_ind        <- exp(lrbase_time_constant_equilibration  + etalrbase_time_constant_equilibration)
     slopemet_ind    <- slopemet   * exp(etaslopemet)
 
     # 4. Steady-state cumulative probabilities (Eq. 13); cumulative
     #    alphas from Eq. 11 constructed inline with subsequent pop
     #    params in parentheses (see step 2 comment).
-    linpred  <- theta_time_ind * t_weeks + theta_ace * CONMED_PARA
-    pge1_ss  <- expit(alpha1_ind                                                                        + linpred)
-    pge2_ss  <- expit(alpha1_ind + (b2)                                                                 + linpred)
-    pge3_ss  <- expit(alpha1_ind + (b2) + (b3)                                                          + linpred)
-    pge4_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4)                                                   + linpred)
-    pge5_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5)                                            + linpred)
-    pge6_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5) + (b6)                                     + linpred)
-    pge7_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5) + (b6) + (b7)                              + linpred)
-    pge8_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5) + (b6) + (b7) + (b8)                       + linpred)
-    pge9_ss  <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5) + (b6) + (b7) + (b8) + (b9)                + linpred)
-    pge10_ss <- expit(alpha1_ind + (b2) + (b3) + (b4) + (b5) + (b6) + (b7) + (b8) + (b9) + (b10)        + linpred)
+    linpred  <- theta_time_ind * t_weeks + cov_conmed_para_logit * CONMED_PARA
+    pge1_ss  <- expit(logit_grade_ge1_ind                                                                        + linpred)
+    pge2_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2)                                                                 + linpred)
+    pge3_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3)                                                          + linpred)
+    pge4_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4)                                                   + linpred)
+    pge5_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5)                                            + linpred)
+    pge6_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5) + (logitstep_ge6)                                     + linpred)
+    pge7_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5) + (logitstep_ge6) + (logitstep_ge7)                              + linpred)
+    pge8_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5) + (logitstep_ge6) + (logitstep_ge7) + (logitstep_ge8)                       + linpred)
+    pge9_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5) + (logitstep_ge6) + (logitstep_ge7) + (logitstep_ge8) + (logitstep_ge9)                + linpred)
+    pge10_ss <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3) + (logitstep_ge4) + (logitstep_ge5) + (logitstep_ge6) + (logitstep_ge7) + (logitstep_ge8) + (logitstep_ge9) + (logitstep_ge10)        + linpred)
 
     # 5. Steady-state score probabilities Pss,k (Eq. 11).
     pss0  <- 1        - pge1_ss

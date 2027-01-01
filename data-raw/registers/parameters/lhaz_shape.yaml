@@ -1,0 +1,162 @@
+names:
+- lhaz_shape
+- haz_shape
+type: paper-named-param
+role: >-
+  Log-transformed shape parameter of a parametric time-to-event or dropout
+  hazard; inside `model()` the bare name is `haz_shape`. For a Weibull hazard it
+  is the exponent in `haz_rate * haz_shape * (haz_rate * t)^(haz_shape - 1)`:
+  above 1 the hazard rises with time, below 1 it falls. For a log-logistic
+  hazard it is the exponent on scaled time in
+  `(haz_shape / scale) * (t / scale)^(haz_shape - 1) / (1 + (t / scale)^haz_shape)`:
+  above 1 the hazard rises to a peak and then falls. The model's `description`
+  and the parameter's `label()` name the distribution. A model with several
+  hazards suffixes the event (`lhaz_shape_pfs`). Paired with `lhaz_rate` or
+  `lhaz_time`.
+source_aliases:
+- alias: alpha
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+- alias: gamma
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+example_models:
+- Koomen_2021_atrasentan_kidney.R
+- Niloy_2026b_MTMSATrp_mouse.R
+- Park_2023_bevacizumab_os.R
+- Park_2023_bevacizumab_pfs.R
+- Pitoy_2024_isatuximab.R
+- Thai_2023_isatuximab.R
+- Wattanakul_2026_paracetamol_fcta.R
+- Wattanakul_2026_paracetamol_fctb.R
+- Zecchin_2016_survival.R
+- Hansson_2013_sunitinib_os.R
+- Baaz_2023_panitumumab_folfox_dropout.R
+notes: >-
+  Papers write it `gamma`, `alpha`, `beta`, `p`, `k` or `s`. A source that
+  estimates the reciprocal of this shape (the scale of the logistic
+  distribution of log time) does not take this name. The coefficient of time on
+  the log hazard of a Gompertz model is `haz_gompertz`.
+former_names:
+- name: lshape
+  now: lhaz_shape
+  models: 2
+  step: one-meaning
+- name: alpha
+  now: haz_shape
+  models: 1
+  step: grandfathered-list
+- name: lk
+  now: lhaz_shape
+  models: 1
+  step: grandfathered-list
+- name: lgamma
+  now: lhaz_shape
+  models: 6
+  step: lgamma
+- name: lgamma_pfs
+  now: lhaz_shape_pfs
+  models: 2
+  step: lgamma
+- name: lalpha
+  now: lhaz_shape
+  models: 1
+  step: greek-letters
+- name: lalpha_compev2
+  now: lhaz_shape_compev2
+  models: 1
+  step: greek-letters
+- name: lalpha_haz
+  now: lhaz_shape
+  models: 1
+  step: greek-letters
+- name: lbeta_haz
+  now: lhaz_shape
+  models: 1
+  step: greek-letters
+- name: lbeta_relapse
+  now: lhaz_shape_relapse
+  models: 1
+  step: greek-letters
+- name: lp_1st
+  now: lhaz_shape_1st
+  models: 1
+  step: short-stems
+- name: lp_2nd
+  now: lhaz_shape_2nd
+  models: 1
+  step: short-stems
+- name: alfa_haz
+  now: haz_shape
+  models: 1
+  step: hazard-family
+- name: gam_haz
+  now: haz_shape
+  models: 1
+  step: hazard-family
+- name: gam_haz_hf270
+  now: haz_shape_hf270
+  models: 1
+  step: hazard-family
+- name: lalfa_haz
+  now: lhaz_shape
+  models: 30
+  step: hazard-family
+- name: lalfa_haz_1st
+  now: lhaz_shape_1st
+  models: 1
+  step: hazard-family
+- name: lalfa_haz_2nd
+  now: lhaz_shape_2nd
+  models: 1
+  step: hazard-family
+- name: lgam_haz
+  now: lhaz_shape
+  models: 11
+  step: hazard-family
+- name: lshape_haz
+  now: lhaz_shape
+  models: 8
+  step: hazard-family
+- name: lshape_haz_compev2
+  now: lhaz_shape_compev2
+  models: 1
+  step: hazard-family
+- name: lshape_haz_pfs
+  now: lhaz_shape_pfs
+  models: 2
+  step: hazard-family
+- name: lshape_haz_relapse
+  now: lhaz_shape_relapse
+  models: 1
+  step: hazard-family
+- name: shape_haz
+  now: haz_shape
+  models: 1
+  step: hazard-family
+- name: lalfa_haz
+  now: lhaz_shape
+  models: 1
+  step: incoming-models
+- name: lalfa_cens
+  now: lhaz_shape_cens
+  models: 1
+  step: greek-abbreviations
+- name: lalfa_drop
+  now: lhaz_shape_drop
+  models: 1
+  step: greek-abbreviations
+- name: alphd
+  now: haz_shape_dropout
+  models: 1
+  step: greek-fused
+- name: alphh
+  now: haz_shape_os
+  models: 1
+  step: greek-fused
+- name: lalfacens_haz
+  now: lhaz_shape_cens
+  models: 1
+  step: greek-fused
+gloss: canonical shape of a log-logistic hazard
+section: Paper-named mechanistic parameters

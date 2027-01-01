@@ -314,7 +314,7 @@ ggplot(bands, aes(time, p50)) +
 - **No IIV on brain PK or on the binding kinetics.** The paper estimates
   IAV only for CL and FIP because the brain dataset had at most one brain
   observation per animal; this file mirrors that decision. The IIV on
-  FIP is encoded via `etalfip` and is active only for IP doses
+  FIP is encoded via `etalf_intraperitoneal` and is active only for IP doses
   (ROUTE_IP = 1).
 - **SC and IV bioavailability fixed at 1.** SC was estimated to be close
   to 1 and the paper fixed it; IV is 1 by definition. The single

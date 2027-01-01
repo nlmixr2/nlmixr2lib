@@ -92,6 +92,8 @@ Wang_2026_oseltamivir <- function() {
     notes = "CASG 114 (Kimberlin 2013). 373 oseltamivir and 382 OC plasma samples from 78 infants sampled at steady state on treatment Day 3 (predose, 1 h, 2-3 h, 5-7 h, 10-12 h); 239 viral-load measurements from 62 infants over 12 days. Sex and race are not reported in this paper (see Kimberlin 2013). Methods and Results, Wang 2026."
   )
 
+  paper_specific_parameters <- c("lvirus_max")
+
   ini({
     # Oseltamivir (parent), Table 1. ADAPT reports micro-constants.
     lka <- log(0.878); label("Oseltamivir absorption rate constant Ka (1/h)") # Table 1 Ka = 0.878 1/h (RSE 26.5%)
@@ -112,9 +114,9 @@ Wang_2026_oseltamivir <- function() {
     # model() converts them to the model's hour time base.
     lic50 <- log(7.02); label("OC concentration at half-maximal antiviral signal IC50 (ng/mL)") # Table 1 IC50 = 7.02 ng/mL (RSE 89.0%)
     limax <- fixed(log(1)); label("Maximal antiviral signal Imax (fraction)") # Results: 'The Imax and Vmax were fixed to 1 and 10^9 copies/mL'
-    ltau <- log(0.274); label("Transit time T1 of each of the three effect-delay compartments (day)") # Table 1 T1 = 0.274 d (RSE 23.3%)
+    lmtt_effect <- log(0.274); label("Transit time T1 of each of the three effect-delay compartments (day)") # Table 1 T1 = 0.274 d (RSE 23.3%)
     lkkill <- log(3.11); label("Maximal virion death rate c (1/day)") # Table 1 c = 3.11 (RSE 17.5%); unit printed as mL/d
-    lp <- log(0.515); label("Net virion production rate over natural death c1 (1/day)") # Table 1 c1 = 0.515 (RSE 42.0%); unit printed as mL/d
+    lkgrow_virus <- log(0.515); label("Net virion production rate over natural death c1 (1/day)") # Table 1 c1 = 0.515 (RSE 42.0%); unit printed as mL/d
     lvirus_max <- fixed(log(1e9)); label("Maximal viral load vmax (copies/mL)") # Table 1 Vmax = 10^9 copies/mL, held constant; Results 'fixed to 1 and 10^9 copies/mL'
 
     # Inter-individual variability: Table 1 'IIV CV%' of log-normal parameters,
@@ -128,9 +130,9 @@ Wang_2026_oseltamivir <- function() {
     etalvc_oselcarb ~ 0.188159 # Table 1 Vm IIV CV 45.5%
     etalktr ~ 0.002752 # Table 1 tau IIV CV 5.25%
     etalic50 ~ 0.338773 # Table 1 IC50 IIV CV 63.5%
-    etaltau ~ 0.891998 # Table 1 T1 IIV CV 120%
+    etalmtt_effect ~ 0.891998 # Table 1 T1 IIV CV 120%
     etalkkill ~ 0.363423 # Table 1 c IIV CV 66.2%
-    etalp ~ 0.578424 # Table 1 c1 IIV CV 88.5%
+    etalkgrow_virus ~ 0.578424 # Table 1 c1 IIV CV 88.5%
 
     # Residual error: Results state 'A proportional model with fixed additive
     # error' for the concentrations but report no magnitudes; the viral-load
@@ -162,9 +164,9 @@ Wang_2026_oseltamivir <- function() {
     # Viral dynamics; per-day parameters converted to the hour time base
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax)
-    tau <- exp(ltau + etaltau) * 24
+    mtt_effect <- exp(lmtt_effect + etalmtt_effect) * 24
     kkill <- exp(lkkill + etalkkill) / 24
-    p <- exp(lp + etalp) / 24
+    kgrow_virus <- exp(lkgrow_virus + etalkgrow_virus) / 24
     virus_max <- exp(lvirus_max)
 
     # Equations 1-6 (A2 = depot, A1 = central, A3 = peripheral1,
@@ -181,10 +183,10 @@ Wang_2026_oseltamivir <- function() {
     Cc_oselcarb <- central_oselcarb / vc_oselcarb * 1000
 
     # Equations 7-10 (D1, D2, epsilon = effect1-effect3; v = virus)
-    d/dt(effect1) <- (imax * Cc_oselcarb / (ic50 + Cc_oselcarb) - effect1) / tau
-    d/dt(effect2) <- (effect1 - effect2) / tau
-    d/dt(effect3) <- (effect2 - effect3) / tau
-    d/dt(virus) <- (p * (1 - virus / virus_max) - kkill * effect3) * virus
+    d/dt(effect1) <- (imax * Cc_oselcarb / (ic50 + Cc_oselcarb) - effect1) / mtt_effect
+    d/dt(effect2) <- (effect1 - effect2) / mtt_effect
+    d/dt(effect3) <- (effect2 - effect3) / mtt_effect
+    d/dt(virus) <- (kgrow_virus * (1 - virus / virus_max) - kkill * effect3) * virus
     virus(0) <- INFLUENZA_VLOAD
 
     log10_viral_load <- log10(virus)

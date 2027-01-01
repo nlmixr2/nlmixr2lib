@@ -80,7 +80,7 @@ Methods, Results, or Figures of Byun and Jung (2019).
 |---|---|---|---|---|
 | $k_{in}$ | `kin` | `1` (fixed) | `1/day` | Results: scaled to $k_{in} = 1\text{ day}^{-1}$ (literature Khera 2018 [16]: $8.46 \times 10^{-2}\text{ min}^{-1} = 121.824\text{ day}^{-1}$) |
 | $k_{out}$ | `kout` | `2` (fixed) | `1/day` | Results: $k = k_{out}/k_{in} = 2$ with $k_{in} = 1\text{ day}^{-1}$ (swept $k \in \{1, 2, 3\}$; $k_{out} = 0$ for no bystander killing, Figs. 4a, 5a) |
-| $\beta$ | `beta_agpos` | `0.5` (fixed) | `fraction` | Methods & Results: Ag+ cell fraction $\beta \in (0, 1]$; $0.5$ in Fig. 2a--b, swept $0.1$--$1.0$ in Figs. 2c, 3--5 |
+| $\beta$ | `f_agpos` | `0.5` (fixed) | `fraction` | Methods & Results: Ag+ cell fraction $\beta \in (0, 1]$; $0.5$ in Fig. 2a--b, swept $0.1$--$1.0$ in Figs. 2c, 3--5 |
 | $C_0$ | `c0` | `200` (fixed) | `nM` | Methods: $C_{int,p}(0) = 200\text{ nM}$, $C_{int,n}(0) = C_{ext,p}(0) = 0$ (swept $0, 10, 100, 200\text{ nM}$) |
 | $E_0$ | `e0` | `120` (fixed) | `nM` | Methods: $E_0 = 120\text{ nM}$ from Khera et al. 2018 [16] |
 | $E_{max}$ | `emax` | `0.6931` (fixed) | `unitless` | Methods: $E_{max} = 0.6931$ from Vasalou et al. 2015 [17] |
@@ -90,7 +90,7 @@ Methods, Results, or Figures of Byun and Jung (2019).
 | $\lambda$ | `kdeg` | `0.5` (fixed) | `1/day` | Methods: tumor degradation rate $\lambda = 0.5\text{ day}^{-1}$ |
 | $T_0$ | `lrbase` (`log(1000)`) | `1000` (fixed) | `mm^3` | Methods: $T_0 = 1000\text{ mm}^3$; $T_1(0) = \beta T_0$, $T_2(0) = (1 - \beta) T_0$ |
 | $T_{max}$ | `tumor_max` | `20000` (fixed) | `mm^3` | Results: logistic carrying capacity $T_{max} = 2 \times 10^4\text{ mm}^3$ |
-| $\theta$ | `theta_delay` | `0.1` (fixed) | `day` | Results (Eq. 3, delay model only): stage time constant $\theta = 0.1\text{ day}$ |
+| $\theta$ | `mtt_delay_stage` | `0.1` (fixed) | `day` | Results (Eq. 3, delay model only): stage time constant $\theta = 0.1\text{ day}$ |
 | $n$ | 3 transit stages | `3` (structural) | `unitless` | Not printed in text; uniquely inferred from Figure 5 (see Assumptions and deviations) |
 | Payload ODEs | `d/dt(cint_p, cint_n, cext_p)` | n/a | `nM/day` | Methods Eq. (2) and Fig. 1 |
 | Emax inhibition | `e_pos`, `e_neg` | n/a | `nM` | Methods unnumbered Eq. before Eq. (1), applied independently to $C_{int,p}$ and $C_{int,n}$ |
@@ -128,7 +128,7 @@ ev_check$cmt <- "tumor_pos"
 
 params_ss <- data.frame(
   id = 1:3,
-  beta_agpos = c(0.1, 0.5, 0.7),
+  f_agpos = c(0.1, 0.5, 0.7),
   kout = c(2, 2, 2),
   kin = c(1, 1, 1),
   c0 = c(200, 200, 200)
@@ -150,8 +150,8 @@ ss_rows <- sim_bal |>
   dplyr::filter(time == 20) |>
   dplyr::left_join(params_ss, by = "id") |>
   dplyr::mutate(
-    expected_cint_p = beta_agpos * c0 / (1 + kout / kin),
-    expected_cint_n = (1 - beta_agpos) * c0 / (1 + kout / kin),
+    expected_cint_p = f_agpos * c0 / (1 + kout / kin),
+    expected_cint_n = (1 - f_agpos) * c0 / (1 + kout / kin),
     expected_cext_p = (kout / kin) * c0 / (1 + kout / kin),
     max_eq_err = pmax(
       abs(cint_p - expected_cint_p),
@@ -165,9 +165,9 @@ stopifnot(max_mass_err < 1e-7)
 stopifnot(max(ss_rows$max_eq_err) < 1e-7)
 
 ss_rows |>
-  dplyr::select(beta_agpos, cint_p, expected_cint_p, cint_n, expected_cint_n, cext_p, expected_cext_p) |>
+  dplyr::select(f_agpos, cint_p, expected_cint_p, cint_n, expected_cint_n, cext_p, expected_cext_p) |>
   dplyr::rename(
-    "beta (Ag+ fraction)" = beta_agpos,
+    "beta (Ag+ fraction)" = f_agpos,
     "Sim Cint,p (nM)" = cint_p,
     "Exact Cint,p* (nM)" = expected_cint_p,
     "Sim Cint,n (nM)" = cint_n,
@@ -209,7 +209,7 @@ ev_pert$cmt <- "tumor_pos"
 # Set beta_agpos = 1 so tumor_pos(0) = rbase and tumor_neg(0) = 0
 params_pert <- data.frame(
   id = 1:3,
-  beta_agpos = c(1, 1, 1),
+  f_agpos = c(1, 1, 1),
   c0 = c(0, 0, 0),
   lrbase = log(c(t_star, 0.5 * t_star, 2.0 * t_star))
 )
@@ -259,14 +259,14 @@ Checking every right-hand-side term across Eqs. (1)--(3):
 
 | State / expression | Formula | Term units | Resulting units | Notes |
 |---|---|---|---|---|
-| `d/dt(cint_p)` | `beta_agpos * kin * cext_p - kout * cint_p` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
-| `d/dt(cint_n)` | `(1 - beta_agpos) * kin * cext_p - kout * cint_n` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
+| `d/dt(cint_p)` | `f_agpos * kin * cext_p - kout * cint_p` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
+| `d/dt(cint_n)` | `(1 - f_agpos) * kin * cext_p - kout * cint_n` | `(1)*(1/day)*(nM) - (1/day)*(nM)` | `nM/day` | Consistent |
 | `d/dt(cext_p)` | `-kin * cext_p + kout * cint_p + kout * cint_n` | `(1/day)*(nM)` | `nM/day` | Consistent |
 | `e_pos`, `e_neg` | `e0 * (1 - emax * C^hill / (ec50^hill + C^hill))` | `(nM) * (1 - (1)*(nM)/(nM))` | `nM` | Consistent |
 | `d/dt(tumor_pos)` (Eq. 1) | `c_growth * e_pos * (1 - tumor_pos/tumor_max) * tumor_pos - kdeg * tumor_pos` | `(1/(nM*day))*(nM)*(1)*(mm^3) - (1/day)*(mm^3)` | `mm^3/day` | Paper prints `c = 4.6e-3 per day`; dimensionally `1/(nM*day)` so `c*E0 = 0.552 /day` |
-| `d/dt(fphi_pos1)` (Eq. 3) | `c_growth * e_pos * F * tumor_pos - (1/theta_delay) * fphi_pos1` | `(mm^3/day) - (1/day)*(mm^3)` | `mm^3/day` | Consistent with `fphi_pos1..3` in `mm^3` |
-| `d/dt(tumor_pos)` (Eq. 3) | `(1/theta_delay) * fphi_pos3 - kdeg * tumor_pos` | `(1/day)*(mm^3) - (1/day)*(mm^3)` | `mm^3/day` | Consistent |
-| `fphi_pos1(0)` (Eq. 3 IC) | `c_growth * e0 * T1(0)` | `(1/day)*(mm^3)` | `mm^3/day` | **Paper discrepancy preserved verbatim**: equilibrium requires `theta_delay * c_growth * e0 * T1(0)` (`mm^3`); omitting `theta_delay = 0.1 day` creates the 10-fold initial transit pulse driving the ~1350 mm^3 1-day peak in Figure 5 |
+| `d/dt(fphi_pos1)` (Eq. 3) | `c_growth * e_pos * F * tumor_pos - (1/mtt_delay_stage) * fphi_pos1` | `(mm^3/day) - (1/day)*(mm^3)` | `mm^3/day` | Consistent with `fphi_pos1..3` in `mm^3` |
+| `d/dt(tumor_pos)` (Eq. 3) | `(1/mtt_delay_stage) * fphi_pos3 - kdeg * tumor_pos` | `(1/day)*(mm^3) - (1/day)*(mm^3)` | `mm^3/day` | Consistent |
+| `fphi_pos1(0)` (Eq. 3 IC) | `c_growth * e0 * T1(0)` | `(1/day)*(mm^3)` | `mm^3/day` | **Paper discrepancy preserved verbatim**: equilibrium requires `mtt_delay_stage * c_growth * e0 * T1(0)` (`mm^3`); omitting `mtt_delay_stage = 0.1 day` creates the 10-fold initial transit pulse driving the ~1350 mm^3 1-day peak in Figure 5 |
 
 # Replicate published figures
 
@@ -286,7 +286,7 @@ ev_fig2_ab$cmt <- "cint_p"
 
 params_2ab <- data.frame(
   id = 1:3,
-  beta_agpos = 0.5,
+  f_agpos = 0.5,
   kin = 1,
   kout = c(1, 2, 3),
   c0 = 200
@@ -306,7 +306,7 @@ ev_fig2_c$cmt <- "cint_n"
 betas <- seq(0.1, 1.0, by = 0.1)
 params_2c <- data.frame(
   id = seq_along(betas),
-  beta_agpos = betas,
+  f_agpos = betas,
   kin = 1,
   kout = 2,
   c0 = 200
@@ -315,11 +315,11 @@ params_2c <- data.frame(
 sim_2c <- rxode2::rxSolve(mod_base, events = ev_fig2_c, params = params_2c,
                           rtol = 1e-10, atol = 1e-12) |>
   as.data.frame() |>
-  dplyr::left_join(params_2c |> dplyr::select(id, beta_agpos), by = "id") |>
-  dplyr::mutate(beta_label = sprintf("beta = %.1f", beta_agpos))
+  dplyr::left_join(params_2c |> dplyr::select(id, f_agpos), by = "id") |>
+  dplyr::mutate(beta_label = sprintf("beta = %.1f", f_agpos))
 
 # Check key paper values reported in Results for beta = 0.7 at day 2+
-b07_d10 <- sim_2c |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 10)
+b07_d10 <- sim_2c |> dplyr::filter(abs(f_agpos - 0.7) < 1e-9, time == 10)
 stopifnot(abs(b07_d10$cint_n - 20) < 1e-4)
 stopifnot(abs(b07_d10$cint_p - 46.6667) < 1e-3)
 stopifnot(abs(b07_d10$cint_total - 66.6667) < 1e-3)
@@ -367,7 +367,7 @@ ev_60$cmt <- "tumor_pos"
 
 params_byst <- data.frame(
   id = seq_along(betas),
-  beta_agpos = betas,
+  f_agpos = betas,
   kin = 1,
   kout = 2,
   c0 = 200
@@ -376,24 +376,24 @@ params_byst <- data.frame(
 sim_byst <- rxode2::rxSolve(mod_base, events = ev_60, params = params_byst,
                             rtol = 1e-10, atol = 1e-12) |>
   as.data.frame() |>
-  dplyr::left_join(params_byst |> dplyr::select(id, beta_agpos), by = "id") |>
+  dplyr::left_join(params_byst |> dplyr::select(id, f_agpos), by = "id") |>
   dplyr::mutate(
-    beta_label = factor(sprintf("%.1f", beta_agpos)),
-    t1_pct = 100 * (tumor_pos / (beta_agpos * 1000) - 1)
+    beta_label = factor(sprintf("%.1f", f_agpos)),
+    t1_pct = 100 * (tumor_pos / (f_agpos * 1000) - 1)
   )
 
 # Verify symmetry property reported in Results: beta = a and beta = 1 - a give
 # nearly identical total tumor trajectories T1 + T2
-t60_b01 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 0.1) < 1e-9 & sim_byst$time == 60]
-t60_b09 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 0.9) < 1e-9 & sim_byst$time == 60]
-t60_b10 <- sim_byst$tumor_total[abs(sim_byst$beta_agpos - 1.0) < 1e-9 & sim_byst$time == 60]
+t60_b01 <- sim_byst$tumor_total[abs(sim_byst$f_agpos - 0.1) < 1e-9 & sim_byst$time == 60]
+t60_b09 <- sim_byst$tumor_total[abs(sim_byst$f_agpos - 0.9) < 1e-9 & sim_byst$time == 60]
+t60_b10 <- sim_byst$tumor_total[abs(sim_byst$f_agpos - 1.0) < 1e-9 & sim_byst$time == 60]
 stopifnot(abs(t60_b01 - t60_b09) / t60_b01 < 0.05)
 stopifnot(t60_b10 < 200 && t60_b10 > 170)
 
 df_fig3 <- dplyr::bind_rows(
   sim_byst |> dplyr::transmute(panel = "(a) T1 (mm^3)", time, value = tumor_pos, beta_label),
   sim_byst |> dplyr::transmute(panel = "(b) Normalized T1 (%)", time, value = t1_pct, beta_label),
-  sim_byst |> dplyr::transmute(panel = "(c) Normalized T1 + T2 (%)", time, value = tumor_total_pct, beta_label)
+  sim_byst |> dplyr::transmute(panel = "(c) Normalized T1 + T2 (%)", time, value = tumor_pct_total, beta_label)
 ) |>
   dplyr::mutate(panel = factor(panel, levels = c(
     "(a) T1 (mm^3)",
@@ -425,7 +425,7 @@ benefit $(T_3 + T_4 - (T_1 + T_2)) / T_0$.
 ```{r figure-4, fig.height = 4.2}
 params_nobyst <- data.frame(
   id = seq_along(betas),
-  beta_agpos = betas,
+  f_agpos = betas,
   kin = 1,
   kout = 0,
   c0 = 200
@@ -434,24 +434,24 @@ params_nobyst <- data.frame(
 sim_nobyst <- rxode2::rxSolve(mod_base, events = ev_60, params = params_nobyst,
                               rtol = 1e-10, atol = 1e-12) |>
   as.data.frame() |>
-  dplyr::left_join(params_nobyst |> dplyr::select(id, beta_agpos), by = "id") |>
-  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+  dplyr::left_join(params_nobyst |> dplyr::select(id, f_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", f_agpos)))
 
 df_fig4_cmp <- dplyr::inner_join(
-  sim_byst |> dplyr::select(time, beta_agpos, beta_label, t_with = tumor_total),
-  sim_nobyst |> dplyr::select(time, beta_agpos, t_without = tumor_total),
-  by = c("time", "beta_agpos")
+  sim_byst |> dplyr::select(time, f_agpos, beta_label, t_with = tumor_total),
+  sim_nobyst |> dplyr::select(time, f_agpos, t_without = tumor_total),
+  by = c("time", "f_agpos")
 ) |>
   dplyr::mutate(rel_diff = (t_without - t_with) / 1000)
 
 # Verify paper claim for beta = 0.7: bystander benefit turns positive around day 30
-b07_d30 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 30)
-b07_d60 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 0.7) < 1e-9, time == 60)
+b07_d30 <- df_fig4_cmp |> dplyr::filter(abs(f_agpos - 0.7) < 1e-9, time == 30)
+b07_d60 <- df_fig4_cmp |> dplyr::filter(abs(f_agpos - 0.7) < 1e-9, time == 60)
 stopifnot(abs(b07_d30$rel_diff) < 0.10)
 stopifnot(b07_d60$rel_diff > 0.40)
 
 # At beta = 1.0 (100% Ag+), retaining payload inside cells (kout = 0) yields stronger TGI
-b10_d60 <- df_fig4_cmp |> dplyr::filter(abs(beta_agpos - 1.0) < 1e-9, time == 60)
+b10_d60 <- df_fig4_cmp |> dplyr::filter(abs(f_agpos - 1.0) < 1e-9, time == 60)
 stopifnot(b10_d60$t_without < b10_d60$t_with)
 
 df_fig4_long <- dplyr::bind_rows(
@@ -496,35 +496,35 @@ ev_60_fine$cmt <- "tumor_pos"
 sim_d_byst <- rxode2::rxSolve(mod_delay, events = ev_60_fine, params = params_byst,
                               rtol = 1e-10, atol = 1e-12) |>
   as.data.frame() |>
-  dplyr::left_join(params_byst |> dplyr::select(id, beta_agpos), by = "id") |>
-  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+  dplyr::left_join(params_byst |> dplyr::select(id, f_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", f_agpos)))
 
 sim_d_nobyst <- rxode2::rxSolve(mod_delay, events = ev_60_fine, params = params_nobyst,
                                 rtol = 1e-10, atol = 1e-12) |>
   as.data.frame() |>
-  dplyr::left_join(params_nobyst |> dplyr::select(id, beta_agpos), by = "id") |>
-  dplyr::mutate(beta_label = factor(sprintf("%.1f", beta_agpos)))
+  dplyr::left_join(params_nobyst |> dplyr::select(id, f_agpos), by = "id") |>
+  dplyr::mutate(beta_label = factor(sprintf("%.1f", f_agpos)))
 
 df_fig5_cmp <- dplyr::inner_join(
-  sim_d_byst |> dplyr::select(time, beta_agpos, beta_label, t_with = tumor_total),
-  sim_d_nobyst |> dplyr::select(time, beta_agpos, t_without = tumor_total),
-  by = c("time", "beta_agpos")
+  sim_d_byst |> dplyr::select(time, f_agpos, beta_label, t_with = tumor_total),
+  sim_d_nobyst |> dplyr::select(time, f_agpos, t_without = tumor_total),
+  by = c("time", "f_agpos")
 ) |>
   dplyr::mutate(rel_diff = (t_without - t_with) / 1000)
 
 # Verify key quantitative landmarks of Figure 5 (n = 3 Erlang stages):
 # 1. Initial growth delay peaks around 1300-1360 mm^3 in the first 1-2 days
-peak_b01 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$beta_agpos - 0.1) < 1e-9 & df_fig5_cmp$time <= 2])
-peak_b10 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$beta_agpos - 1.0) < 1e-9 & df_fig5_cmp$time <= 2])
+peak_b01 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$f_agpos - 0.1) < 1e-9 & df_fig5_cmp$time <= 2])
+peak_b10 <- max(df_fig5_cmp$t_with[abs(df_fig5_cmp$f_agpos - 1.0) < 1e-9 & df_fig5_cmp$time <= 2])
 stopifnot(peak_b01 > 1320 && peak_b01 < 1380)
 stopifnot(peak_b10 > 1280 && peak_b10 < 1340)
 
 # 2. Day-60 total tumor volume landmarks in Fig. 5b:
 #    beta = 1.0 -> ~251 mm^3; beta = 0.7 (~1201) exceeds beta = 0.5 (~1185)
 d60_5 <- df_fig5_cmp |> dplyr::filter(time == 60)
-v_b10 <- d60_5$t_with[abs(d60_5$beta_agpos - 1.0) < 1e-9]
-v_b07 <- d60_5$t_with[abs(d60_5$beta_agpos - 0.7) < 1e-9]
-v_b05 <- d60_5$t_with[abs(d60_5$beta_agpos - 0.5) < 1e-9]
+v_b10 <- d60_5$t_with[abs(d60_5$f_agpos - 1.0) < 1e-9]
+v_b07 <- d60_5$t_with[abs(d60_5$f_agpos - 0.7) < 1e-9]
+v_b05 <- d60_5$t_with[abs(d60_5$f_agpos - 0.5) < 1e-9]
 stopifnot(v_b10 > 240 && v_b10 < 265)
 stopifnot(v_b07 > v_b05 && abs(v_b07 - 1201) < 5)
 
@@ -558,17 +558,17 @@ ggplot(df_fig5_long, aes(x = time, y = value, colour = beta_label)) +
 ```{r summary-table}
 tab_summary <- dplyr::inner_join(
   df_fig4_cmp |>
-    dplyr::filter(time == 60, beta_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
-    dplyr::select(beta_agpos, imm_no_byst = t_without, imm_with_byst = t_with, imm_ratio = rel_diff),
+    dplyr::filter(time == 60, f_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
+    dplyr::select(f_agpos, imm_no_byst = t_without, imm_with_byst = t_with, imm_ratio = rel_diff),
   df_fig5_cmp |>
-    dplyr::filter(time == 60, beta_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
-    dplyr::select(beta_agpos, del_no_byst = t_without, del_with_byst = t_with, del_ratio = rel_diff),
-  by = "beta_agpos"
+    dplyr::filter(time == 60, f_agpos %in% c(0.1, 0.5, 0.7, 1.0)) |>
+    dplyr::select(f_agpos, del_no_byst = t_without, del_with_byst = t_with, del_ratio = rel_diff),
+  by = "f_agpos"
 )
 
 tab_summary |>
   dplyr::rename(
-    "beta (Ag+ fraction)" = beta_agpos,
+    "beta (Ag+ fraction)" = f_agpos,
     "Immediate T3+T4 d60 (mm^3)" = imm_no_byst,
     "Immediate T1+T2 d60 (mm^3)" = imm_with_byst,
     "Immediate ratio d60" = imm_ratio,
@@ -623,6 +623,6 @@ tab_summary |>
 - **Deterministic QSP model**: No inter-individual variability or residual
   error is estimated or reported in Byun and Jung (2019), so no `eta` or error
   terms are included. All parameters are wrapped in `fixed()` and scenario
-  sweeps (`beta_agpos`, `kout`, `c0`) are supplied via `rxSolve(..., params = ...)`.
+  sweeps (`f_agpos`, `kout`, `c0`) are supplied via `rxSolve(..., params = ...)`.
 - **Errata check**: The PMC JATS XML (last updated 2026-02-24) carries no
   linked correction or erratum notice as of 2026-12-25.

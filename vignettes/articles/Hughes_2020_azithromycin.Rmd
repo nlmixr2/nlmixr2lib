@@ -88,9 +88,9 @@ systemic layer is fixed from Zhao 2014.
 | Weight exponent on CL/F, Qp1/F                     | 0.75 (fixed)        | Table 2 (normalization rows); reference 70 kg |
 | Weight exponent on Vc/F, Vp1/F                     | 1.00 (fixed)        | Table 2 (normalization rows) |
 | `fu_base` / `fu_emax` / `fu_ec50` (saturable fu)  | 0.4984 / 0.5339 / 230.9 ng/mL (fixed) | Equation 1 (Zheng 2014) |
-| `funi_plasma` (unionized fraction, plasma & lung) | 0.007581 (fixed)    | `mod25.R` FUP; paper rounds to 0.0076 |
-| `funi_cell_cyto` (unionized fraction, cell cytosol) | 0.0012 (fixed)    | `mod25.R` FUWBCC |
-| `kin` / `kout` (plasma<->tissue rates)            | 0.16 / 0.15 /h (fixed) | Table 2 (final) |
+| `f_unionized_plasma` (unionized fraction, plasma & lung) | 0.007581 (fixed)    | `mod25.R` FUP; paper rounds to 0.0076 |
+| `f_unionized_cell_cyto` (unionized fraction, cell cytosol) | 0.0012 (fixed)    | `mod25.R` FUWBCC |
+| `k_plasma_tissue` / `k_tissue_plasma` (plasma<->tissue rates)            | 0.16 / 0.15 /h (fixed) | Table 2 (final) |
 | `kon` / `koff` (nonspecific deep binding)         | 0.56 / 0.05 /h (fixed) | Table 2 (final); shared across tissues |
 | `DF_muscle` / `DF_subcutis`                       | 0.55 / 0.25 (fixed) | Table 2 (final) |
 | `DF_WBC(cytosol)`                                 | 77 (fixed)          | Table 2 (final); raised from 52 (within Zheng bootstrap CI 39-423) |
@@ -112,7 +112,7 @@ The published data are not redistributed. The typical-value simulations
 below reproduce the solid median lines of Figures 3 and 4 (between-subject
 variability zeroed); the prediction-interval simulation uses a 150-subject
 cohort per arm (the source paper used 1,000) sampling the model's
-inter-individual variability on CL/F, Vc/F, `kin`, and the distribution
+inter-individual variability on CL/F, Vc/F, `k_plasma_tissue`, and the distribution
 factors.
 
 ```{r helpers}
@@ -329,17 +329,17 @@ correctly.
   coupled to the tissues (plasma loses `kin*fu*central` to each tissue and
   regains `kout*A_tissue`), whereas the sibling `Zheng_2014_azithromycin.R`
   model treats the tissues as non-depleting probes. The derived ionization
-  constant `funi_plasma` is the code's 0.007581 (the paper rounds to
+  constant `f_unionized_plasma` is the code's 0.007581 (the paper rounds to
   0.0076), and the intracellular cytosol:total (0.351) and lysosome:total
   (13.33) ratios are from the code.
 - **Shared intracellular partitioning for AM and WBC.** The paper assumes
   the alveolar macrophage uses the same cytosol:total and lysosome:total
   ratios and the same cytosol unionized fraction as the WBC; the model
   encodes that assumption (`rat_cell_cyto`, `rat_cell_lyso`,
-  `funi_cell_cyto` are reused for both).
-- **Shared tissue rate constants.** `kin`, `kout`, `kon`, and `koff` are
+  `f_unionized_cell_cyto` are reused for both).
+- **Shared tissue rate constants.** `k_plasma_tissue`, `k_tissue_plasma`, `kon`, and `koff` are
   shared across muscle, subcutis, WBC, lung, and AM (Zheng 2014). The
-  sensitivity analysis in the paper found AM AUC sensitive to `kin`/`kout`
+  sensitivity analysis in the paper found AM AUC sensitive to `k_plasma_tissue`/`k_tissue_plasma`
   but there were insufficient data to estimate tissue-specific values, so
   the magnitude difference between sites is carried entirely by the
   distribution factors.
@@ -356,7 +356,7 @@ correctly.
 - **Inter-individual variability encoded as reported.** The `mod25.R`
   `$OMEGA` block stores variances as CV^2 directly (e.g. 0.097969 = 0.313^2
   for the 31.3% CV on CL/F), with a CL/F-Vc/F covariance of 0.28; these are
-  used verbatim. The 0.22% CV boundary values on `kin` and the WBC
+  used verbatim. The 0.22% CV boundary values on `k_plasma_tissue` and the WBC
   distribution factor are the single-run estimates Zheng 2014 reported.
 - **Body weight is the only covariate.** Allometric scaling with reference
   70 kg is carried from Zhao 2014; all source figures use 79 kg. No other

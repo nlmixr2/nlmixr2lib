@@ -84,6 +84,8 @@ Kleiber_2017_clonidine <- function() {
     notes = "May 2007-July 2009. ECMO modality 68.2% VV / 31.8% VA (Table 2). Median ECMO duration 6.2 days (IQR 7.1); 90.9% of patients received concomitant CVVH at median flow 300 mL/min. Diuretic exposure common: 72.7% of patients received any diuretic. Concomitant sedatives were midazolam and morphine (all patients); some received pentobarbital, propofol, or ketamine. Survival 77.3%. 375 plasma clonidine samples (median 12.5 per patient, IQR 13); 4.2% below LOQ were ignored during model building. Clonidine measured by LC-MS/MS on serum; validated range 0.100-20.0 ug/L. Neonatal ECMO system used for children <10-12 kg (1.5 m^2 oxygenator, 350 mL prime); paediatric system used for larger children (2.5 m^2 oxygenator, 900 mL prime)."
   )
 
+  paper_specific_parameters <- c("t50_pna_cl", "t50_tec_v")
+
   ini({
     # ----------------------------------------------------------------------
     # Structural parameters -- Table 3 final-model column. Standardised to a

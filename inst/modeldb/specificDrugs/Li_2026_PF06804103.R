@@ -37,11 +37,6 @@ Li_2026_PF06804103 <- function() {
     concentration = "ug/mL"
   )
 
-  paper_specific_parameters <- c(
-    "lgam_haz",
-    "lres"
-  )
-
   compartmentData <- list(
     central = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "PF-06804103", units = "mg", specimen = "serum", verified = TRUE),
@@ -156,21 +151,21 @@ Li_2026_PF06804103 <- function() {
 
     # ---- Repeated time-to-event grade >= 2 peripheral neuropathy (Li 2026 Table 2) ----
     lktr <- -7.47; label("Log transit rate constant into and out of the neuropathy transit and effect compartments (1/h)") # Table 2 'Thetalog(KTR) (hr-1)' = -7.47 (RSE 12%)
-    lalpha_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
-    lgam_haz <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
+    lslope_haz_rate <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
+    lhaz_shape <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
 
-    etalalpha_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
+    etalslope_haz_rate ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
 
     # ---- Tumor dynamics (Li 2026 Table 3) ----
-    lp <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
+    lkgrow <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
     lkkill <- log(4.079e-5); label("Tumor kill rate constant KD per unit concentration (1/h/(ug/mL))") # Table 3 'ThetaKD (1/[hr * ug/mL])' = 0.00004079 (RSE 37%)
-    lres <- log(0.0015); label("Resistance rate constant lambda, exponential decay of the kill rate (1/h)") # Table 3 'Thetalambda (hr-1)' = 0.0015 (RSE 77%)
-    cov_wt_p <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
-    cov_tum_sld_p <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
+    lkdecay_drug_effect <- log(0.0015); label("Resistance rate constant lambda, exponential decay of the kill rate (1/h)") # Table 3 'Thetalambda (hr-1)' = 0.0015 (RSE 77%)
+    cov_wt_kgrow <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
+    cov_tum_sld_kgrow <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
 
-    etalp ~ 2.04 # Table 3 'omega2 KG' = 2.04 (CV 143%)
+    etalkgrow ~ 2.04 # Table 3 'omega2 KG' = 2.04 (CV 143%)
     etalkkill ~ 0.894 # Table 3 'omega2 KD' = 0.894 (CV 95%)
-    etalres ~ 1.31 # Table 3 'omega2 lambda' = 1.31 (CV 114%)
+    etalkdecay_drug_effect ~ 1.31 # Table 3 'omega2 lambda' = 1.31 (CV 114%)
 
     expSd_tumor_size <- 0.132; label("Residual error SD of log-transformed tumor size; log scale (unitless)") # Table 3 'ThetaRes. Err' = 0.132 (RSE 20%); footnote: SD on the log scale
   })
@@ -196,8 +191,8 @@ Li_2026_PF06804103 <- function() {
     # The hazard is driven by the concentration in ng/mL (the units of the
     # authors' simulation code, Supporting Information S1), i.e. 1000 * Cc.
     ktr <- exp(lktr)
-    alpha_haz <- exp(lalpha_haz + etalalpha_haz)
-    gam_haz <- exp(lgam_haz)
+    slope_haz_rate <- exp(lslope_haz_rate + etalslope_haz_rate)
+    haz_shape <- exp(lhaz_shape)
     cp_ngml <- 1000 * Cc
 
     d/dt(transit1) <- ktr * cp_ngml - ktr * transit1
@@ -205,10 +200,10 @@ Li_2026_PF06804103 <- function() {
 
     # Weibull hazard (Supporting Information S2 eq 3-4); the 1e-6 offsets
     # and the zero hazard at t = 0 follow the authors' $DES block.
-    lam_haz <- alpha_haz * effect
+    haz_rate <- slope_haz_rate * effect
     hazard <- 0
     if (t > 0) {
-      hazard <- gam_haz * (lam_haz + 1e-6)^gam_haz * (t + 1e-6)^(gam_haz - 1)
+      hazard <- haz_shape * (haz_rate + 1e-6)^haz_shape * (t + 1e-6)^(haz_shape - 1)
     }
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)
@@ -217,12 +212,12 @@ Li_2026_PF06804103 <- function() {
     # KG covariate model from the authors' code: (BWT/63.45)^e * (LBSLD/3.98)^e,
     # with LBSLD = log(BSLD in mm). Time in the resistance term is time since
     # the first dose.
-    p <- exp(lp + etalp) * (WT / 63.45)^cov_wt_p * (log(TUM_SLD) / 3.98)^cov_tum_sld_p
+    kgrow <- exp(lkgrow + etalkgrow) * (WT / 63.45)^cov_wt_kgrow * (log(TUM_SLD) / 3.98)^cov_tum_sld_kgrow
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-res * t) * Cc * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * exp(-kdecay_drug_effect * t) * Cc * tumor_size
 
     Cc ~ lnorm(expSd)
     tumor_size ~ lnorm(expSd_tumor_size)

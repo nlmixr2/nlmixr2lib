@@ -82,7 +82,7 @@ below collects them in one place.
 | `lq`  (Q)            | 0.775 L/day | Supplement Table S3 |
 | `lvmax` (Vmax)       | 0.968 mg/day | Supplement Table S3 |
 | `lkm`  (Km)          | 0.289 µg/mL | Supplement Table S3 |
-| `lkdes` (Kdes)       | 0.00439 1/day | Supplement Table S3 |
+| `lkdecay_vmax` (Kdes)       | 0.00439 1/day | Supplement Table S3 |
 | `lka`  (ka)          | 0.312 1/day | Supplement Table S3 |
 | `lfdepot` (F3)       | 0.855 (logit-transformed in NONMEM) | Supplement Table S3 |
 | `cov_wt_cl`            | 0.923  | Supplement Table S3, footnote |

@@ -167,6 +167,8 @@ Back_2020_budesonide_formoterol <- function() {
     )
   )
 
+  paper_specific_compartments <- c("eosinophil_cationic_protein_sputum")
+
   ini({
     # Budesonide PK (Table 2). '#' footnote: estimated in the PK/PD model and
     # held fixed while the PK/PD/CO model was estimated. '*' = fixed by design.

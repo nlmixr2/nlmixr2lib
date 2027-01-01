@@ -38,19 +38,7 @@ Adachi_2021_loxoprofen_pbpk <- function() {
   # concentrations C/Kp back to blood). Parent-to-metabolite conversion is 1:1
   # on the hepatic-intrinsic-clearance flux (molecular weights 246 vs 248 are
   # used only for the in silico Kp / Rb estimation, not in the ODEs).
-  paper_specific_parameters <- c(
-    "lclhint",
-    "lclhint_m1",
-    "fup",
-    "kph",
-    "clr",
-    "fup_m1",
-    "rb_m1",
-    "kph_m1",
-    "kpr_m1",
-    "clr_m1",
-    "vh"
-  )
+  paper_specific_parameters <- c("lclhint", "lclhint_m1", "kph_m1", "kpr_m1", "clr_m1")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -136,23 +124,23 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     #      estimated from logP and fu,p using in silico tools, held fixed). ----
     fafg <- fixed(1)
     label("Loxoprofen fraction absorbed x intestinal availability Fa*Fg (unitless)") # Table 2 'Fraction absorbed x intestinal availability' = 1
-    fup <- fixed(0.0681)
+    fu_plasma <- fixed(0.0681)
     label("Loxoprofen plasma unbound fraction fu,p (unitless)") # Table 2 'Plasma unbound fraction' = 0.0681
-    rb <- fixed(0.799)
+    bpr <- fixed(0.799)
     label("Loxoprofen blood-to-plasma concentration ratio Rb (unitless)") # Table 2 'Blood-plasma concentration ratio' = 0.799
-    kph <- fixed(1.15)
+    kp_liver <- fixed(1.15)
     label("Loxoprofen liver-to-plasma concentration ratio Kp,h (unitless)") # Table 2 'Liver-plasma concentration ratio' = 1.15
     # Kp,r (kidney-to-plasma) is not tabulated separately; the simplified model
     # estimates one in silico tissue:plasma ratio per compound, so the kidney
     # compartment reuses the reported liver value. See vignette Errata.
-    kpr <- fixed(1.15)
+    kp_kidney <- fixed(1.15)
     label("Loxoprofen kidney-to-plasma concentration ratio Kp,r; set equal to Kp,h (unitless)") # not tabulated; equals Table 2 'Liver-plasma concentration ratio' 1.15 (single in silico Kp)
-    clr <- fixed(0.10)
+    cl_renal <- fixed(0.10)
     label("Loxoprofen renal clearance CLr (L/h)") # Table 2 'Renal clearance, L/h' = 0.10
 
-    fup_m1 <- fixed(0.0559)
+    fu_plasma_m1 <- fixed(0.0559)
     label("trans-Alcohol metabolite plasma unbound fraction fu,p,m (unitless)") # Table 2 metabolite 'Plasma unbound fraction' = 0.0559
-    rb_m1 <- fixed(0.782)
+    bpr_m1 <- fixed(0.782)
     label("trans-Alcohol metabolite blood-to-plasma concentration ratio Rb,m (unitless)") # Table 2 metabolite 'Blood-plasma concentration ratio' = 0.782
     kph_m1 <- fixed(1.49)
     label("trans-Alcohol metabolite liver-to-plasma concentration ratio Kp,h,m (unitless)") # Table 2 metabolite 'Liver-plasma concentration ratio' = 1.49
@@ -164,9 +152,9 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     # ---- Fixed physiological constants (shared organ volumes and blood flows;
     #      the metabolite liver / kidney compartments reuse the same organ
     #      volumes). ----
-    vh <- fixed(1.5)
+    v_liver <- fixed(1.5)
     label("Liver volume Vh (L)") # Methods 'V h and V r are the liver (1.5 L) and kidney (0.28 L) volumes'
-    vr <- fixed(0.28)
+    v_kidney <- fixed(0.28)
     label("Kidney volume Vr (L)") # Methods 'the liver (1.5 L) and kidney (0.28 L) volumes'
     q_hepatic <- fixed(96.6)
     label("Hepatic blood flow Qh (L/h)") # Methods 'Q h /Q r are the blood flow rates ... (96.6 L/h)'
@@ -193,12 +181,12 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     # ---- Organ concentrations (state amounts / organ volumes) ----
     # Systemic states hold a BLOOD concentration; tissue states hold a tissue
     # concentration whose plasma-referenced value is C/Kp (Eqs 1-7 of Methods).
-    Ch <- liver / vh # loxoprofen liver concentration
+    Ch <- liver / v_liver # loxoprofen liver concentration
     Cb <- central / vc # loxoprofen systemic blood concentration
-    Cr <- kidney / vr # loxoprofen kidney concentration
-    Ch_m1 <- liver_m1 / vh # metabolite liver concentration
+    Cr <- kidney / v_kidney # loxoprofen kidney concentration
+    Ch_m1 <- liver_m1 / v_liver # metabolite liver concentration
     Cb_m1 <- central_m1 / vc_m1 # metabolite systemic blood concentration
-    Cr_m1 <- kidney_m1 / vr # metabolite kidney concentration
+    Cr_m1 <- kidney_m1 / v_kidney # metabolite kidney concentration
 
     # ---- Loxoprofen ODEs (Eqs 1-4) ----
     # Eq 1: first-order loss of gut amount; dose enters gut scaled by Fa*Fg.
@@ -206,24 +194,24 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     f(gut) <- fafg
     # Eq 2: liver gains absorption and arterial blood, loses venous outflow and
     # hepatic metabolism (on the unbound, plasma-referenced liver concentration).
-    d/dt(liver) <- ka * gut - q_hepatic * Ch * rb / kph - clhint * (Ch / kph) * fup + q_hepatic * Cb
+    d/dt(liver) <- ka * gut - q_hepatic * Ch * bpr / kp_liver - clhint * (Ch / kp_liver) * fu_plasma + q_hepatic * Cb
     # Eq 3: systemic blood balance across liver and kidney.
-    d/dt(central) <- -(q_hepatic + q_renal) * Cb + q_hepatic * Ch * rb / kph + q_renal * Cr * rb / kpr
+    d/dt(central) <- -(q_hepatic + q_renal) * Cb + q_hepatic * Ch * bpr / kp_liver + q_renal * Cr * bpr / kp_kidney
     # Eq 4: kidney gains arterial blood, loses venous outflow and renal clearance.
-    d/dt(kidney) <- q_renal * Cb - q_renal * Cr * rb / kpr - clr * (Cr / kpr) * fup
+    d/dt(kidney) <- q_renal * Cb - q_renal * Cr * bpr / kp_kidney - cl_renal * (Cr / kp_kidney) * fu_plasma
 
     # ---- trans-Alcohol metabolite ODEs (Eqs 5-7) ----
     # Eq 5: metabolite liver; formed 1:1 from the loxoprofen hepatic-metabolism
     # flux and eliminated by the metabolite's own hepatic intrinsic clearance.
-    d/dt(liver_m1) <- q_hepatic * Cb_m1 - q_hepatic * Ch_m1 * rb_m1 / kph_m1 + clhint * (Ch / kph) * fup - clhint_m1 * (Ch_m1 / kph_m1) * fup_m1
+    d/dt(liver_m1) <- q_hepatic * Cb_m1 - q_hepatic * Ch_m1 * bpr_m1 / kph_m1 + clhint * (Ch / kp_liver) * fu_plasma - clhint_m1 * (Ch_m1 / kph_m1) * fu_plasma_m1
     # Eq 6: metabolite systemic blood balance.
-    d/dt(central_m1) <- -(q_hepatic + q_renal) * Cb_m1 + q_hepatic * Ch_m1 * rb_m1 / kph_m1 + q_renal * Cr_m1 * rb_m1 / kpr_m1
+    d/dt(central_m1) <- -(q_hepatic + q_renal) * Cb_m1 + q_hepatic * Ch_m1 * bpr_m1 / kph_m1 + q_renal * Cr_m1 * bpr_m1 / kpr_m1
     # Eq 7: metabolite kidney.
-    d/dt(kidney_m1) <- q_renal * Cb_m1 - q_renal * Cr_m1 * rb_m1 / kpr_m1 - clr_m1 * (Cr_m1 / kpr_m1) * fup_m1
+    d/dt(kidney_m1) <- q_renal * Cb_m1 - q_renal * Cr_m1 * bpr_m1 / kpr_m1 - clr_m1 * (Cr_m1 / kpr_m1) * fu_plasma_m1
 
     # ---- Observations (plasma concentrations = blood concentration / Rb) ----
-    Cc <- Cb / rb # loxoprofen plasma concentration (ug/mL)
-    Cc_m1 <- Cb_m1 / rb_m1 # trans-alcohol metabolite plasma concentration (ug/mL)
+    Cc <- Cb / bpr # loxoprofen plasma concentration (ug/mL)
+    Cc_m1 <- Cb_m1 / bpr_m1 # trans-alcohol metabolite plasma concentration (ug/mL)
     Cc ~ prop(propSd)
     Cc_m1 ~ prop(propSd_m1)
   })

@@ -158,12 +158,12 @@ pl <- rxode2::rxSolve(mod_typ, build(NULL, obs_rows(seq(0, 200, by = 5))),
 # output (a non-integer power of a negative value) does not; check every
 # simulated column used below.
 stopifnot(
-  all(is.finite(pl$total_target)),
+  all(is.finite(pl$target_total)),
   all(is.finite(pl$cidbf))
 )
-c(max_rtot_drift = max(abs(pl$total_target - p[["ksyn"]] / p[["kdeg"]])),
+c(max_rtot_drift = max(abs(pl$target_total - p[["ksyn"]] / p[["kdeg"]])),
   max_cidbf_drift = max(abs(pl$cidbf - 398)))
-stopifnot(max(abs(pl$total_target - p[["ksyn"]] / p[["kdeg"]])) < 1e-6,
+stopifnot(max(abs(pl$target_total - p[["ksyn"]] / p[["kdeg"]])) < 1e-6,
           max(abs(pl$cidbf - 398)) < 1e-6)
 ```
 

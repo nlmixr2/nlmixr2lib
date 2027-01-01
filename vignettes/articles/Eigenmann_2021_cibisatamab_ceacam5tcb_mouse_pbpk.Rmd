@@ -73,7 +73,7 @@ carries no between-animal or residual variability.
   quadratic.
 * **Outputs** (Eqs. 4-7): plasma `Cc`; total tumour concentration
   `Ctumor` = TTC = fVpla x Cpla + fVint x TIC; free `Cisf_tumor` = FIC,
-  bound `Cbound_isf_tumor` = BIC and total `Ctot_isf_tumor` = TIC
+  bound `Cisf_tumor_bound` = BIC and total `Cisf_tumor_total` = TIC
   interstitial concentrations; total tissue concentrations of the seven
   tissues; and the skin and muscle centrifugate concentrations of the parent
   model.
@@ -226,14 +226,14 @@ readouts <- sim |>
   dplyr::filter(time >= 24) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
-    bound_pct = 100 * median(Cbound_isf_tumor / Ctot_isf_tumor),
-    tic_plasma = median(Ctot_isf_tumor / Cc),
+    bound_pct = 100 * median(Cisf_tumor_bound / Cisf_tumor_total),
+    tic_plasma = median(Cisf_tumor_total / Cc),
     .groups = "drop"
   ) |>
   dplyr::left_join(
     sim |>
       dplyr::group_by(treatment) |>
-      dplyr::summarise(tic_cmax_nM = max(Ctot_isf_tumor) / mw_kda * 1000, .groups = "drop"),
+      dplyr::summarise(tic_cmax_nM = max(Cisf_tumor_total) / mw_kda * 1000, .groups = "drop"),
     by = "treatment"
   ) |>
   dplyr::mutate(
@@ -255,7 +255,7 @@ readouts |>
 ev_nb <- make_events(1)
 sim_nb <- rxode2::rxSolve(mod_ui, events = ev_nb, params = c(r0_tumor = 0),
                           useLinCmt = FALSE, returnType = "data.frame")
-ratio_nb <- with(sim_nb[sim_nb$time >= 24, ], median(Ctot_isf_tumor / Cc))
+ratio_nb <- with(sim_nb[sim_nb$time >= 24, ], median(Cisf_tumor_total / Cc))
 ratio_nb
 stopifnot(
   abs(ratio_nb - 0.5) < 0.05,
@@ -317,7 +317,7 @@ sim_nca <- dplyr::bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
 nca_conc <- dplyr::bind_rows(
   sim_nca |> dplyr::transmute(id = 1L, treatment, analyte = "Plasma", time, conc = Cc),
   sim_nca |> dplyr::transmute(id = 1L, treatment, analyte = "TIC", time,
-                          conc = Ctot_isf_tumor / mw_kda * 1000)
+                          conc = Cisf_tumor_total / mw_kda * 1000)
 ) |>
   dplyr::filter(!is.na(conc))
 nca_dose <- data.frame(id = 1L, treatment = drugs$treatment, time = 0, amt = dose_ug)

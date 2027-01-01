@@ -41,7 +41,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
   )
   vignette <- "Ahmad_2015_tetracycline_ecoli"
 
-  paper_specific_parameters <- c("cfu0", "micref")
+  paper_specific_parameters <- c("micref")
   units <- list(
     time = "h",
     dosing = "not applicable (static in-vitro concentration supplied as the CONC_TETRACYCLINE_MGL covariate)",
@@ -155,7 +155,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
     lhill <- log(2.3)
     label("Log Hill coefficient gamma, susceptible strains (unitless)") # Figure 3c (digitised): susceptible group mean gamma about 2.3 (n-weighted; individual group means 2.0-8.2). Smaller than resistant (P < 0.00001)
 
-    cfu0 <- fixed(5e4)
+    inoculum <- fixed(5e4)
     label("Initial bacterial density; design input (CFU/mL)") # Methods (Growth curves): final inoculum about 5 x 10^4 CFU/mL
 
     # Ahmad 2015 reports R^2 only (per-strain nls fits) and no residual
@@ -181,7 +181,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
     # count (OD taken proportional to CFU) grows as cfu0 * exp(alpha * t),
     # so log10(cfu) rises linearly at alpha / ln(10) per hour.
     d/dt(cfu) <- alpha * cfu
-    cfu(0) <- cfu0
+    cfu(0) <- inoculum
     log_cfu <- log10(cfu)
     log_cfu ~ add(addSd_log_cfu)
   })

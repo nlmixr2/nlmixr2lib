@@ -68,17 +68,17 @@ risperidone 2-6 mg/day, a 7-day washout, then TV-46000:
 |---|---|---|
 | Release function `r(t) = ff*exp(-(t/td)^ss) + (1-ff)*exp(-(t/td1)^ss1)` | two Weibull-hazard depots | Methods Eq. 3, Figure 2 |
 | Input `Dose * (-dr/dt)` into central; 2-compartment disposition | `d/dt(depot)`, `d/dt(depot2)`, `d/dt(central)`, `d/dt(peripheral1)` | Methods Eqs. 2 and 4 |
-| `td` = 2.69 week | `lra = log(1/2.69)` | Table 2 |
-| `td1` = 3.32 week | `lra2 = log(1/3.32)` | Table 2 |
-| `ss` = 0.616 | `lgam1 = log(0.616)` | Table 2 |
-| `ss1` = 3.66 | `lgam2 = log(3.66)` | Table 2 |
+| `td` = 2.69 week | `lrate_weibull = log(1/2.69)` | Table 2 |
+| `td1` = 3.32 week | `lrate_weibull_depot2 = log(1/3.32)` | Table 2 |
+| `ss` = 0.616 | `lshape_weibull = log(0.616)` | Table 2 |
+| `ss1` = 3.66 | `lshape_weibull_depot2 = log(3.66)` | Table 2 |
 | `ff` = 0.511 | `logitfrel = logit(0.511)` | Table 2 |
 | CL/F = 354 L/week | `lcl = log(354)` | Table 2 |
 | V/F = 374 L | `lvc = log(374)` | Table 2 |
 | k23 = 1.48 1/week | `lk12 = log(1.48)` | Table 2 |
 | k32 = 2.34 1/week | `lk21 = log(2.34)` | Table 2 |
 | Allometry `(WT/70)^0.75` on CL, `(WT/70)^1` on V | `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1)` | Methods Eq. 5 |
-| IIV variances td 0.163, td1 0.733, ss 0.0247, ss1 0.185, ff 0.115, CL/F 0.117, V/F 0.147, k23 1.41, k32 1.9 | `etalra` ... `etalk21` | Table 2 Random effect |
+| IIV variances td 0.163, td1 0.733, ss 0.0247, ss1 0.185, ff 0.115, CL/F 0.117, V/F 0.147, k23 1.41, k32 1.9 | `etalrate_weibull` ... `etalk21` | Table 2 Random effect |
 | Proportional 0.152, additive 1.58 ng/mL | `propSd`, `addSd` | Table 2 Residual effect |
 | D2RO = ROmax * Cp / (Kd + Cp), ROmax 100%, Kd 10.1 ng/mL | `emax = fixed(100)`, `lec50 = fixed(log(10.1))` | Methods Eq. 7 |
 
@@ -92,8 +92,8 @@ typical-value contents after a single injection must reproduce Equation 3.
 
 ```{r release}
 th <- ui$theta
-ra <- exp(th[["lra"]]); ra2 <- exp(th[["lra2"]])
-gam1 <- exp(th[["lgam1"]]); gam2 <- exp(th[["lgam2"]])
+rate_weibull <- exp(th[["lrate_weibull"]]); rate_weibull_depot2 <- exp(th[["lrate_weibull_depot2"]])
+shape_weibull <- exp(th[["lshape_weibull"]]); shape_weibull_depot2 <- exp(th[["lshape_weibull_depot2"]])
 frel <- plogis(th[["logitfrel"]])
 
 ev_rel <- et(amt = 100, cmt = "depot") |>
@@ -103,7 +103,7 @@ rel <- rxSolve(rxode2::zeroRe(mod), ev_rel, params = c(WT = 70)) |>
   as.data.frame() |>
   mutate(
     released_model = 1 - (depot + depot2) / 100,
-    released_eq3 = 1 - (frel * exp(-(ra * time)^gam1) + (1 - frel) * exp(-(ra2 * time)^gam2)),
+    released_eq3 = 1 - (frel * exp(-(rate_weibull * time)^shape_weibull) + (1 - frel) * exp(-(rate_weibull_depot2 * time)^shape_weibull_depot2)),
     released_paper = c(0.50, 0.79, 0.93)
   )
 knitr::kable(
@@ -429,8 +429,8 @@ every injection, at typical values for a 70 kg patient.
 n_ref <- 8
 depot_code <- vapply(seq_len(n_ref), function(k) {
   sprintf(paste(
-    "h1_%1$d <- gam1 * ra * (ra * max(tad0(da_%1$d), 1e-6))^(gam1 - 1)",
-    "h2_%1$d <- gam2 * ra2 * (ra2 * max(tad0(db_%1$d), 1e-6))^(gam2 - 1)",
+    "h1_%1$d <- shape_weibull * rate_weibull * (rate_weibull * max(tad0(da_%1$d), 1e-6))^(shape_weibull - 1)",
+    "h2_%1$d <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * max(tad0(db_%1$d), 1e-6))^(shape_weibull_depot2 - 1)",
     "d/dt(da_%1$d) <- -h1_%1$d * da_%1$d",
     "d/dt(db_%1$d) <- -h2_%1$d * db_%1$d",
     "f(da_%1$d) <- frel",
@@ -447,7 +447,7 @@ ref_mod <- rxode2::rxode2(paste(c(
 ), collapse = "\n"))
 
 typ <- c(
-  ra = ra, ra2 = ra2, gam1 = gam1, gam2 = gam2, frel = frel,
+  rate_weibull = rate_weibull, rate_weibull_depot2 = rate_weibull_depot2, shape_weibull = shape_weibull, shape_weibull_depot2 = shape_weibull_depot2, frel = frel,
   kel = exp(th[["lcl"]]) / exp(th[["lvc"]]), vc = exp(th[["lvc"]]),
   k12 = exp(th[["lk12"]]), k21 = exp(th[["lk21"]])
 )
@@ -558,8 +558,8 @@ knitr::kable(
   virtual cohorts use an assumed SD of 15 kg.
 * **Multiple doses.** One depot pair carries all injections; see the
   multiple-dose approximation section for its size.
-* **Parameter names.** The paper's `ss` / `ss1` (sigmoidicity) are `gam1` /
-  `gam2` and its `td` / `td1` are expressed as rates `ra = 1/td`, `ra2 = 1/td1`.
+* **Parameter names.** The paper's `ss` / `ss1` (sigmoidicity) are `shape_weibull` /
+  `shape_weibull_depot2` and its `td` / `td1` are expressed as rates `rate_weibull = 1/td`, `rate_weibull_depot2 = 1/td1`.
   The name `ss` cannot be used in an rxode2 model because it is the
   steady-state event flag. The paper's peripheral rate constants `k23` / `k32`
   are `k12` / `k21`.

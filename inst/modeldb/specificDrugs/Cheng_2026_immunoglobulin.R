@@ -67,7 +67,7 @@ Cheng_2026_immunoglobulin <- function() {
     lvc   <- log(3.59);  label("Central volume of distribution for a 70 kg patient (L)")        # Cheng 2026 Table 4
     lq    <- log(1.08);  label("Intercompartmental clearance for a 70 kg patient (L/day)")        # Cheng 2026 Table 4
     lvp   <- log(7.37);  label("Peripheral volume of distribution for a 70 kg patient (L)")     # Cheng 2026 Table 4
-    lcbas <- log(5.67);  label("Baseline endogenous IgG for a typical PID patient at IMMUNOGLOBULIN_M = 0.21 g/L (g/L)")  # Cheng 2026 Table 4
+    lrbase_igg <- log(5.67);  label("Baseline endogenous IgG for a typical PID patient at IMMUNOGLOBULIN_M = 0.21 g/L (g/L)")  # Cheng 2026 Table 4
 
     # Allometric exponents — fixed to theory-based values in the final model
     # after a base-model evaluation found the empirically estimated exponents
@@ -83,8 +83,8 @@ Cheng_2026_immunoglobulin <- function() {
     # than PID CL on the same allometric weight basis; the discussion text
     # describes this as "SAD clearance being half that of PID."
     cov_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL; CL_SAD / CL_PID (unitless)")          # Cheng 2026 Table 4
-    cov_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
-    cov_immunoglobulin_m_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IMMUNOGLOBULIN_M/0.21)^cov_immunoglobulin_m_cbas (unitless)")     # Cheng 2026 Table 4
+    cov_sad_rbase_igg  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
+    cov_immunoglobulin_m_rbase_igg  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IMMUNOGLOBULIN_M/0.21)^cov_immunoglobulin_m_cbas (unitless)")     # Cheng 2026 Table 4
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Cheng 2026 reports a "variance-covariance matrix" parameterisation but
@@ -92,7 +92,7 @@ Cheng_2026_immunoglobulin <- function() {
     # are unavailable, so the etas are modelled as independent (no block).
     etalcl   ~ 0.16749  # 42.7% CV; Cheng 2026 Table 4 IIV CL
     etalvp   ~ 1.07192  # 138.6% CV; Cheng 2026 Table 4 IIV V2 (IIV is on V2 / vp, not V1)
-    etalcbas ~ 0.21757  # 49.3% CV; Cheng 2026 Table 4 IIV CBAS
+    etalrbase_igg ~ 0.21757  # 49.3% CV; Cheng 2026 Table 4 IIV CBAS
 
     # Combined residual error on observed total IgG (Cheng 2026 Table 4).
     addSd  <- 0.812;  label("Additive residual error on total IgG (g/L)")    # Cheng 2026 Table 4
@@ -101,10 +101,10 @@ Cheng_2026_immunoglobulin <- function() {
   model({
     # Disease-type effect on CL and on baseline IgG (CBAS). PID = reference.
     cl_dis   <- cov_sad_cl^DIS_SAD
-    cbas_dis <- cov_sad_cbas^DIS_SAD
+    cbas_dis <- cov_sad_rbase_igg^DIS_SAD
 
     # IgM effect on baseline IgG (power scaling, reference IMMUNOGLOBULIN_M = 0.21 g/L).
-    cbas_igm <- (IMMUNOGLOBULIN_M / 0.21)^cov_immunoglobulin_m_cbas
+    cbas_igm <- (IMMUNOGLOBULIN_M / 0.21)^cov_immunoglobulin_m_rbase_igg
 
     # Individual PK and baseline parameters with theory-based allometric
     # weight scaling (reference 70 kg). IIV is on CL, V2 (peripheral volume),
@@ -114,7 +114,7 @@ Cheng_2026_immunoglobulin <- function() {
     vc   <- exp(lvc)              * (WT / 70)^cov_wt_vc_vp
     q    <- exp(lq)               * (WT / 70)^cov_wt_cl_q
     vp   <- exp(lvp   + etalvp)   * (WT / 70)^cov_wt_vc_vp
-    cbas <- exp(lcbas + etalcbas) * cbas_dis * cbas_igm
+    rbase_igg <- exp(lrbase_igg + etalrbase_igg) * cbas_dis * cbas_igm
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -130,7 +130,7 @@ Cheng_2026_immunoglobulin <- function() {
     # Dose in g, volume in L -> g/L; cbas in g/L. Cheng 2026 Methods page 5:
     # "measured IgG was assumed to be the sum of endogenous IgG, the baseline
     # IgG (CBAS) level prior to treatment and exogenous therapeutic Ig."
-    Cc <- central / vc + cbas
+    Cc <- central / vc + rbase_igg
     Cc ~ add(addSd) + prop(propSd)
   })
 }

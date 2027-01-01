@@ -66,7 +66,7 @@ Koomen_2020_dapagliflozin_hct <- function() {
   )
 
   paper_specific_parameters <- c(
-    "alpha_drug",
+    "coef_drug",
     "power_drug"
   )
 
@@ -90,12 +90,12 @@ Koomen_2020_dapagliflozin_hct <- function() {
     cov_sexf_rbase <- 0.926; label("Multiplicative factor on the baseline for a female (unitless)") # Supplemental Table 3 theta5 'Covariate sex' = 0.926 (RSE 19.8%)
     cov_t_diag_diab_rbase <- -1.07; label("Additive baseline shift per unit of T_DIAG_DIAB/10, in haematocrit percent (unitless)") # Supplemental Table 3 theta6 'Covariate duration of diabetes' = -1.07 (RSE 5.35%)
     cov_creat_rbase <- 0.057; label("Proportional baseline change per unit of CREAT/1.5 (unitless)") # Supplemental Table 3 theta7 'Covariate serum creatinine' = 0.057 (RSE 9.29%)
-    alpha_drug <- 0.232; label("Drug-effect amplitude at AUC_DAPA/1000 = 1, in haematocrit percent per day^power_drug (unitless)") # Supplemental Table 3 theta2 'Alpha' = 0.232 (RSE 8.83%)
+    coef_drug <- 0.232; label("Drug-effect amplitude at AUC_DAPA/1000 = 1, in haematocrit percent per day^power_drug (unitless)") # Supplemental Table 3 theta2 'Alpha' = 0.232 (RSE 8.83%)
     power_drug <- 0.475; label("Power-of-time exponent of the drug effect (unitless)") # Supplemental Table 3 theta3 'Power' = 0.475 (RSE 3.4%)
     slope_drug <- 0.0193; label("Change in the drug-effect amplitude per unit of log(AUC_DAPA/1000) (unitless)") # Supplemental Table 3 theta4 'Slope' = 0.0193 (RSE 29.1%)
 
     etarbase ~ 0.00587 # Supplemental Table 3 Omega(1,1) 'Baseline' = 0.00587 (CV 7.67%), proportional normal (BASE = THETA(1) * (1 + ETA(1)))
-    etaalpha_drug ~ 0.0277 # Supplemental Table 3 Omega(2,2) 'Alpha' = 0.0277 (SD 0.166), additive normal (ALPHA = THETA(2) + ETA(2))
+    etacoef_drug ~ 0.0277 # Supplemental Table 3 Omega(2,2) 'Alpha' = 0.0277 (SD 0.166), additive normal (ALPHA = THETA(2) + ETA(2))
 
     propSd <- 0.0152315; label("Proportional residual error (fraction)") # Supplemental Table 3 sigma1 'Proportional' = 0.000232 (variance); sqrt(0.000232) = 0.01523
     addSd <- 0.0128841; label("Additive residual error on the haematocrit fraction (fraction)") # Supplemental Table 3 sigma2 'Additive' = 1.66 (variance, haematocrit percent squared); sqrt(1.66) / 100 = 0.01288
@@ -119,7 +119,7 @@ Koomen_2020_dapagliflozin_hct <- function() {
 
     drug <- 0
     if (auc > 0) {
-      drug <- (alpha_drug + etaalpha_drug + slope_drug * log(auc)) * tday^power_drug
+      drug <- (coef_drug + etacoef_drug + slope_drug * log(auc)) * tday^power_drug
     }
 
     hct <- (baseline + drug) / 100

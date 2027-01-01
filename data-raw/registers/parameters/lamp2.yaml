@@ -10,6 +10,15 @@ source_aliases:
   from: bullet
 example_models: vanBeek_2022_bedaquiline_QTcF.R
 notes: See [[lamp1]].
+former_names:
+- name: lamp12_dbp
+  now: lamp2_dbp
+  models: 1
+  step: one-meaning
+- name: lamp12_sbp
+  now: lamp2_sbp
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed amplitude of the second (12 h) harmonic of a multi-harmonic
   circadian oscillation
 section: Log-transformed structural PK parameters

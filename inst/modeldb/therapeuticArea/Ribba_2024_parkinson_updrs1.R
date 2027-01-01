@@ -102,6 +102,8 @@ Ribba_2024_parkinson_updrs1 <- function() {
     notes = "Supplementary Table 1: 401 PPMI PD participants contributing 5,769 longitudinal MDS-UPDRS part I observations over a mean duration of 7.5 years (SD 3.1) at a mean sampling interval of 6.7 months (SD 5.0). Externally evaluated against the PASADENA Phase 2 placebo arm (n = 105, 826 observations over 1 year, 65% on symptomatic therapy, mean of median LEDD 158 [SD 106] mg/day). Time from diagnosis, baseline MDS-UPDRS part III, and DaT-SPECT putamen SBR average were also screened in the SCM and not retained for part I."
   )
 
+  paper_specific_compartments <- c("updrs_part1_natural")
+
   ini({
     # Structural parameters -- Ribba 2024 Table 1 (MDS-UPDRS part I) and Results p. 1229
     lrbase <- log(4.3); label("Log baseline MDS-UPDRS part I score S0; points (unitless)") # Table 1 part I: S0 = 4.3 (95% CI 4.0-4.7)

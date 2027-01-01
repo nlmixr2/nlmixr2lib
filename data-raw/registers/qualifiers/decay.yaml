@@ -1,0 +1,10 @@
+names:
+- decay
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: decay.'
+example_models:
+- Billat_2023_bisphenolA_zebrafish_pbpk.R
+- Caruso_2020_eculizumab_qsp.R
+- Chakravartula_2024_fentanyl_pediatric.R
+gloss: process word
+section: Processes

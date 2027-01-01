@@ -94,7 +94,7 @@ table below collects them in one place for review.
 | `lq` (Q/F) | 32 L/h | Table 2, `Q/F = theta4` (SE 6.8, RSE 21.3%) |
 | `lvp` (V2/F) | 436 L | Table 2, `V2/F = theta5 x e^eta5` (SE 137, RSE 31.4%) |
 | `ld1` (D1) | 0.16 h | Table 2, `D1 = theta6 x e^eta6` (SE 0.0473, RSE 29.6%) |
-| `lka2` (Ka2) | 0.399 1/h | Table 2, `Ka2 = theta7` (SE 0.0677, RSE 17.0%) |
+| `lka_depot2` (Ka2) | 0.399 1/h | Table 2, `Ka2 = theta7` (SE 0.0677, RSE 17.0%) |
 | `logitfdepot` (Bio) | 86% | Table 2, `Bio = theta8` (SE 0.0488, RSE 5.67%) |
 | `ltlag` (Tlag) | 1 h | Table 2, `Tlag = theta9` (SE 0.00196, RSE 0.20%) |
 | `cov_wt_cl` | 1.03 | Table 2, "Influence of BW on CL" (SE 0.0627, RSE 6.09%) |

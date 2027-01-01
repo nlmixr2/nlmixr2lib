@@ -177,9 +177,9 @@ FDA_2007_terbinafine <- function() {
     lk14  <- log(0.0765)  ; label("Central to peripheral3 rate constant K14 (1/h)")                                # Table 4 (p. 76) K14 = 0.0765 hr^-1 (RSE 17.9%)
     lk41  <- log(0.00276) ; label("Peripheral3 to central rate constant K41 (1/h)")                                # Table 4 (p. 76) K41 = 0.00276 hr^-1 (RSE 23.6%)
     lk13  <- log(0.0832)  ; label("Central to peripheral2 rate constant K13 (1/h)")                                # Table 4 (p. 76) K13 = 0.0832 hr^-1 (RSE 18.6%)
-    ldk31 <- log(0.0143)  ; label("Rate-constant increment DK31 for K31 = K41 + DK31 (1/h)")                       # Table 4 (p. 76) DK31 = 0.0143 hr^-1 (RSE 14.1%)
+    lk31_minus_k41 <- log(0.0143)  ; label("Rate-constant increment DK31 for K31 = K41 + DK31 (1/h)")                       # Table 4 (p. 76) DK31 = 0.0143 hr^-1 (RSE 14.1%)
     lk12  <- log(0.0643)  ; label("Central to peripheral1 rate constant K12 (1/h)")                                # Table 4 (p. 76) K12 = 0.0643 hr^-1 (RSE 36.5%)
-    ldk21 <- log(0.189)   ; label("Rate-constant increment DK21 for K21 = K31 + DK21 (1/h)")                       # Table 4 (p. 76) DK21 = 0.189 hr^-1 (RSE 20.5%)
+    lk21_minus_k31 <- log(0.189)   ; label("Rate-constant increment DK21 for K21 = K31 + DK21 (1/h)")                       # Table 4 (p. 76) DK21 = 0.189 hr^-1 (RSE 20.5%)
 
     # Covariate effects -- Table 4 (p. 76) and footnotes c, d, e.
     cov_wt_cl                       <- 0.340 ; label("Power exponent of body weight on CL/F (unitless)")             # Table 4 (p. 76) CL~WT = 0.340 (RSE 38.5%)
@@ -219,14 +219,14 @@ FDA_2007_terbinafine <- function() {
     k14 <- exp(lk14 + etalk14)
     k41 <- exp(lk41)
     k13 <- exp(lk13 + etalk13)
-    dk31 <- exp(ldk31)
+    k31_minus_k41 <- exp(lk31_minus_k41)
     k12 <- exp(lk12 + etalk12)
-    dk21 <- exp(ldk21)
+    k21_minus_k31 <- exp(lk21_minus_k31)
 
     # 3. Ordered peripheral-to-central rate constants and elimination rate
     # K31 = K41 + DK31 > K41 and K21 = K31 + DK21 > K31 (p. 72; Table 4 footnote)
-    k31 <- k41 + dk31
-    k21 <- k31 + dk21
+    k31 <- k41 + k31_minus_k41
+    k21 <- k31 + k21_minus_k31
     kel <- cl / vc
 
     # 4. Four-compartment ODE system (NONMEM ADVAN5, Figure 3, p. 72)

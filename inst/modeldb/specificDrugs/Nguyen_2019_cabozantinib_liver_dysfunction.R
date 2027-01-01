@@ -205,7 +205,7 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     # footnote b: 'Anti-logit transformation was used to obtain F1', so the
     # estimated THETA is on the logit scale and 0.83 is the back-transformed
     # proportion. logit(0.83) = log(0.83 / 0.17) = 1.5856.
-    logitffo <- 1.5856
+    logitf_first_order <- 1.5856
     label("Logit of the fraction of dose absorbed via the first-order depot1 process; F1 = expit(logitffo) (unitless)") # Nguyen 2019 Table 3 col 2 'Fraction of dose in first absorption depot F1' = 0.83 (90% CI 0.80, 0.87); logit(0.83) = 1.5856
 
     # Overall bioavailability at the tablet reference is fixed at 1: the paper
@@ -307,7 +307,7 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
     # covariance 0.199, giving a valid correlation of 0.66.
     etalcl + etalvc ~ c(0.210, 0.199, 0.430) # Nguyen 2019 Table 3 col 2: omega^2 CL/F = 0.210; omega^2 CL/F:Vc/F = 0.199; omega^2 Vc/F = 0.430
     etalka ~ 2.21 # Nguyen 2019 Table 3 col 2 omega^2 Ka = 2.21 (90% CI 1.67, 2.75)
-    etalogitffo ~ 2.73 # Nguyen 2019 Table 3 col 2 omega^2 F1 = 2.73 (90% CI 2.11, 3.36), on the logit scale per footnote b
+    etalogitf_first_order ~ 2.73 # Nguyen 2019 Table 3 col 2 omega^2 F1 = 2.73 (90% CI 2.11, 3.36), on the logit scale per footnote b
 
     # ---- Residual error ----
     # Methods: 'The residual variability was modeled using the log-transformed
@@ -375,7 +375,7 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
 
     d2 <- exp(ld2)
     alag1 <- exp(lalag1)
-    f1 <- expit(logitffo + etalogitffo)
+    f1 <- expit(logitf_first_order + etalogitf_first_order)
     fdepot <- exp(lfdepot) * f_form
 
     # ---- Micro-constants ----

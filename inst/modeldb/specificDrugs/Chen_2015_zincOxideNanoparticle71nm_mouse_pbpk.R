@@ -103,6 +103,8 @@ Chen_2015_zincOxideNanoparticle71nm_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tdecomp")
+
   ini({
     # ==================================================================
     # Physiology -- Chen 2015 Table 2. Nothing here was estimated.

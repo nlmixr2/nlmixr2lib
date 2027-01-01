@@ -220,7 +220,7 @@ DeCarlo_2026_carboplatin <- function() {
     cov_alb_circ0_plt <- -0.503; label("Power exponent of (ALB / 44 g/L) on Circ0PLT (unitless)") # Table 2 'beta Albumin on Circ0PLT' = -0.503
     lmtt_plt <- log(6.27); label("Mean maturation time of platelets MTTPLT (day)") # Table 2 'MTTPLT' = 6.27 days
     cov_conmed_paclitaxel_mtt_plt <- 0.306; label("Log-linear effect of paclitaxel co-medication on MTTPLT (unitless)") # Table 2 'beta PTX on MTTPLT' = 0.306
-    lgamma_plt <- log(0.188); label("Platelet feedback exponent gammaPLT (unitless)") # Table 2 'gammaPLT' = 0.188
+    lpow_feedback_plt <- log(0.188); label("Platelet feedback exponent gammaPLT (unitless)") # Table 2 'gammaPLT' = 0.188
     lslope_plt <- log(0.282); label("Linear carboplatin effect on platelet proliferation SlopePLT at CYCLE = 0 (L/mg)") # Table 2 'SlopePLT' = 0.282 L/mg
     cov_cycle_slope_plt <- 0.756; label("Linear effect of treatment cycle on SlopePLT, factor (1 + beta * CYCLE) (unitless)") # Table 2 'beta Treatment on SlopePLT' = 0.756; Eq. S2.1
     cov_alb_slope_plt <- -0.26; label("Power exponent of (ALB / 44 g/L) on SlopePLT (unitless)") # Table 2 'beta Albumin on SlopePLT' = -0.26
@@ -231,7 +231,7 @@ DeCarlo_2026_carboplatin <- function() {
     cov_alb_circ0_anc <- -0.471; label("Power exponent of (ALB / 44 g/L) on Circ0NT (unitless)") # Table 2 'beta Albumin on Circ0NT' = -0.471
     cov_conmed_pemetrexed_circ0_anc <- 0.355; label("Log-linear effect of pemetrexed co-medication on Circ0NT (unitless)") # Table 2 'beta Pemetrexed on Circ0NT' = 0.355
     lmtt_anc <- log(6.24); label("Mean maturation time of neutrophils MTTNT (day)") # Table 2 'MTTNT' = 6.24 days
-    lgamma_anc <- log(0.074); label("Neutrophil feedback exponent gammaNT (unitless)") # Table 2 'gammaNT' = 0.074
+    lpow_feedback_anc <- log(0.074); label("Neutrophil feedback exponent gammaNT (unitless)") # Table 2 'gammaNT' = 0.074
     lslope_anc <- log(0.509); label("Linear carboplatin effect on neutrophil proliferation SlopeNT (L/mg)") # Table 2 'SlopeNT' = 0.509 L/mg
     cov_crcl_slope_anc <- -0.602; label("Power exponent of (CRCL / 100) on SlopeNT (unitless)") # Table 2 'beta GFR CKDEPI on SlopeNT' = -0.602
 
@@ -241,10 +241,10 @@ DeCarlo_2026_carboplatin <- function() {
     # gamma, Slope), matching the eight random effects of Eq. S2.1. ----
     etalcirc0_plt + etalcirc0_anc ~ c(0.071824, 0.0384419, 0.106276) # Table 2 omega Circ0PLT = 0.268, omega Circ0NT = 0.326 (2nd block row 1), rho = 0.440; cov = 0.440 * 0.268 * 0.326
     etalmtt_plt ~ 0.0361 # Table 2 omega MTTPLT = 0.190
-    etalgamma_plt ~ 0.128164 # Table 2 omega gammaPLT = 0.358
+    etalpow_feedback_plt ~ 0.128164 # Table 2 omega gammaPLT = 0.358
     etalslope_plt ~ 0.299209 # Table 2 omega SlopePLT = 0.547
     etalmtt_anc ~ 0.103684 # Table 2 omega MTTNT = 0.322 (2nd block row 2)
-    etalgamma_anc + etalslope_anc ~ c(0.391876, 0.283202, 0.389376) # Table 2 omega gammaNT = 0.626 (2nd block row 3), omega SlopeNT = 0.624 (2nd block row 4), rho(SlopeNT, gammaNT) = 0.725; cov = 0.725 * 0.626 * 0.624
+    etalpow_feedback_anc + etalslope_anc ~ c(0.391876, 0.283202, 0.389376) # Table 2 omega gammaNT = 0.626 (2nd block row 3), omega SlopeNT = 0.624 (2nd block row 4), rho(SlopeNT, gammaNT) = 0.725; cov = 0.725 * 0.626 * 0.624
 
     # ---- Residual error (Table 2) ----
     addSd_PLT <- 5.92; label("Additive residual error on platelets (10^9/L)") # Table 2 'sigma PLT, Additive' = 5.92
@@ -266,14 +266,14 @@ DeCarlo_2026_carboplatin <- function() {
     # Platelet chain parameters (Eq. S2.1)
     circ0_plt <- exp(lcirc0_plt + cov_tumtp_esophagogastric_circ0_plt * TUMTP_ESOPHAGOGASTRIC + cov_alb_circ0_plt * log(ALB / 44) + etalcirc0_plt)
     mtt_plt <- exp(lmtt_plt + cov_conmed_paclitaxel_mtt_plt * CONMED_PACLITAXEL + etalmtt_plt)
-    gamma_plt <- exp(lgamma_plt + etalgamma_plt)
+    pow_feedback_plt <- exp(lpow_feedback_plt + etalpow_feedback_plt)
     slope_plt <- exp(lslope_plt + cov_alb_slope_plt * log(ALB / 44) + cov_conmed_paclitaxel_slope_plt * CONMED_PACLITAXEL + etalslope_plt) * (1 + cov_cycle_slope_plt * CYCLE)
     ktr_plt <- 4 / mtt_plt # (N + 1) / MTT with N = 3 transit compartments
 
     # Neutrophil chain parameters (Eq. S2.1)
     circ0_anc <- exp(lcirc0_anc + cov_conmed_pemetrexed_circ0_anc * CONMED_PEMETREXED + cov_alb_circ0_anc * log(ALB / 44) + etalcirc0_anc)
     mtt_anc <- exp(lmtt_anc + etalmtt_anc)
-    gamma_anc <- exp(lgamma_anc + etalgamma_anc)
+    pow_feedback_anc <- exp(lpow_feedback_anc + etalpow_feedback_anc)
     slope_anc <- exp(lslope_anc + cov_crcl_slope_anc * log(CRCL / 100) + etalslope_anc)
     ktr_anc <- 4 / mtt_anc
 
@@ -286,13 +286,13 @@ DeCarlo_2026_carboplatin <- function() {
     edrug_plt <- slope_plt * Cc
     edrug_anc <- slope_anc * Cc
 
-    d/dt(prol_plt) <- ktr_plt * prol_plt * (1 - edrug_plt) * (circ0_plt / circ_plt)^gamma_plt - ktr_plt * prol_plt
+    d/dt(prol_plt) <- ktr_plt * prol_plt * (1 - edrug_plt) * (circ0_plt / circ_plt)^pow_feedback_plt - ktr_plt * prol_plt
     d/dt(transit1_plt) <- ktr_plt * prol_plt - ktr_plt * transit1_plt
     d/dt(transit2_plt) <- ktr_plt * transit1_plt - ktr_plt * transit2_plt
     d/dt(transit3_plt) <- ktr_plt * transit2_plt - ktr_plt * transit3_plt
     d/dt(circ_plt) <- ktr_plt * transit3_plt - ktr_plt * circ_plt
 
-    d/dt(prol_anc) <- ktr_anc * prol_anc * (1 - edrug_anc) * (circ0_anc / circ_anc)^gamma_anc - ktr_anc * prol_anc
+    d/dt(prol_anc) <- ktr_anc * prol_anc * (1 - edrug_anc) * (circ0_anc / circ_anc)^pow_feedback_anc - ktr_anc * prol_anc
     d/dt(transit1_anc) <- ktr_anc * prol_anc - ktr_anc * transit1_anc
     d/dt(transit2_anc) <- ktr_anc * transit1_anc - ktr_anc * transit2_anc
     d/dt(transit3_anc) <- ktr_anc * transit2_anc - ktr_anc * transit3_anc

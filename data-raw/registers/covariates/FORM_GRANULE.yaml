@@ -1,4 +1,5 @@
-names: FORM_GRANULE
+names:
+- FORM_GRANULE
 type: binary
 scope: general
 units: (binary)

@@ -1,4 +1,5 @@
-names: olfaction_inhibition
+names:
+- olfaction_inhibition
 role: Percent inhibition of the odor-evoked olfactory-bulb (OB) cerebral-blood-volume
   fMRI response relative to the pre-dose baseline response, `100 * (fMRI_baseline
   - fMRI_drug) / fMRI_baseline` (Ballard 2020 Eq. 3), used as a non-invasive marker

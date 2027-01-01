@@ -108,7 +108,6 @@ Hesse_2021_circadianClock_sw620_qsp <- function() {
     "ktl_cry",
     "ktl_per",
     "ktl_reverb",
-    "ktl_ror",
     "vfrac_cyt",
     "vfrac_nuc",
     "vmax_bmal",
@@ -303,7 +302,7 @@ Hesse_2021_circadianClock_sw620_qsp <- function() {
     ktl_per <- 4058.6511; label("Translation rate of Per mRNA into cytoplasmic PER (1/h)") # Supp Table 2 kp1 'PER_C^tot' SW620 = 4058.6511
     ktl_cry <- 9622.3143; label("Translation rate of Cry mRNA into cytoplasmic CRY (1/h)") # Supp Table 2 kp2 'CRY_C' SW620 = 9622.3143
     ktl_reverb <- 78769.4987; label("Translation rate of Rev-Erb mRNA into cytoplasmic REV-ERB (1/h)") # Supp Table 2 kp3 'REV-ERB_C' SW620 = 78769.4987
-    ktl_ror <- 161.066; label("Translation rate of Ror mRNA into cytoplasmic ROR (1/h)") # Supp Table 2 kp4 'ROR_C' SW620 = 161.066
+    ktranslation_ror <- 161.066; label("Translation rate of Ror mRNA into cytoplasmic ROR (1/h)") # Supp Table 2 kp4 'ROR_C' SW620 = 161.066
     ktl_bmal <- 16006.2689; label("Translation rate of Bmal mRNA into cytoplasmic BMAL (1/h)") # Supp Table 2 kp5 'BMAL_C' SW620 = 16006.2689
     ktl_clock <- 2858.2369; label("Translation rate of Clock mRNA into cytoplasmic CLOCK (1/h)") # Supp Table 2 kp6 'CLOCK_C' SW620 = 2858.2369
     kimp_per_cry <- 0.0506; label("Nuclear import rate of PER/CRY (1/h)") # Supp Table 2 kiz4 'PER/CRY_C^tot' SW620 = 0.0506
@@ -360,7 +359,7 @@ Hesse_2021_circadianClock_sw620_qsp <- function() {
     d/dt(ror_mrna) <- tx_ror - kdeg_ror_mrna * ror_mrna
     d/dt(reverb_cyt) <- ktl_reverb * reverb_mrna - vratio * kimp_reverb * reverb_cyt -
       kdeg_reverb_cyt * reverb_cyt
-    d/dt(ror_cyt) <- ktl_ror * ror_mrna - vratio * kimp_ror * ror_cyt - kdeg_ror_cyt * ror_cyt
+    d/dt(ror_cyt) <- ktranslation_ror * ror_mrna - vratio * kimp_ror * ror_cyt - kdeg_ror_cyt * ror_cyt
     d/dt(reverb_nuc) <- kimp_reverb * reverb_cyt - kdeg_reverb_nuc * reverb_nuc
     d/dt(ror_nuc) <- kimp_ror * ror_cyt - kdeg_ror_nuc * ror_nuc
 
@@ -385,13 +384,13 @@ Hesse_2021_circadianClock_sw620_qsp <- function() {
 
     # Whole-cell protein concentrations compared with the proteomics data
     # (Eqs. 1.19-1.24; the total cell volume is vfrac_cyt + vfrac_nuc).
-    vfrac_tot <- vfrac_cyt + vfrac_nuc
-    bmal_tot <- (vfrac_cyt * (bmal_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_tot
-    clock_tot <- (vfrac_cyt * (clock_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_tot
-    per_tot <- (vfrac_cyt * (per_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_tot
-    cry_tot <- (vfrac_cyt * (cry_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_tot
-    reverb_tot <- (vfrac_cyt * reverb_cyt + vfrac_nuc * reverb_nuc) / vfrac_tot
-    ror_tot <- (vfrac_cyt * ror_cyt + vfrac_nuc * ror_nuc) / vfrac_tot
+    vfrac_total <- vfrac_cyt + vfrac_nuc
+    bmal_total <- (vfrac_cyt * (bmal_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_total
+    clock_total <- (vfrac_cyt * (clock_cyt + clock_bmal_cyt) + vfrac_nuc * clock_bmal_nuc) / vfrac_total
+    per_total <- (vfrac_cyt * (per_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_total
+    cry_total <- (vfrac_cyt * (cry_cyt + per_cry_cyt) + vfrac_nuc * per_cry_nuc) / vfrac_total
+    reverb_total <- (vfrac_cyt * reverb_cyt + vfrac_nuc * reverb_nuc) / vfrac_total
+    ror_total <- (vfrac_cyt * ror_cyt + vfrac_nuc * ror_nuc) / vfrac_total
 
     # No initial conditions are published. Every state starts at 0 (the
     # rxode2 default) and converges to the same limit cycle as from any

@@ -61,16 +61,16 @@ The same information is available programmatically via
 | CAG effect on k2 in HD | `k2 = k2_HD * (CAG/42.5)^betaCAG` | Eq. 6; Supplement Section 1.2 (reference 42.5) |
 | Log-normal IIV | `phi_i = phi_pop * exp(eta_i)` | Supplement Eq. S1 |
 | Categorical effects on CLNfL | `exp(beta * indicator)` | Supplement Eq. S4 |
-| `lk0` | log(1190) mL | Table S1 |
-| `lk1` | log(4.84) mL/yr | Table S1; Section 3.2 |
-| `lk2_hv` | log(0.0902) mL/yr^2 | Table S1 (k2_HC); Section 3.2 |
-| `lk2_patient` | log(0.125) mL/yr^2 | Table S1 (k2_HD); Section 3.2 |
+| `lrbase_brain_vol` | log(1190) mL | Table S1 |
+| `lslope_brain_vol` | log(4.84) mL/yr | Table S1; Section 3.2 |
+| `lcoef_quadratic_brain_vol_hv` | log(0.0902) mL/yr^2 | Table S1 (k2_HC); Section 3.2 |
+| `lcoef_quadratic_brain_vol_patient` | log(0.125) mL/yr^2 | Table S1 (k2_HD); Section 3.2 |
 | `cov_htt_cag_repeats_k2` | 2.74 | Table S1 (coeffCAG); Section 3.2 |
 | `lcnfl_brain` | log(15.5) ug/g | Table S1; Section 3.5 |
 | `lcl` | fixed(log(303)) uL/min | Table S1 (fixed); Section 3.3 |
 | `cov_huntington_premanifest_cl` | fixed(-0.801) | Table S1 (fixed) |
 | `cov_huntington_manifest_cl` | fixed(-1.03) | Table S1 (fixed) |
-| `etalk0`, `etalk1`, `etalk2_hv`, `etalk2_patient`, `etalcl` | 0.0404^2, 0.0897^2, 0.0791^2, 0.0611^2, 0.297^2 | Table S1 omega (SD) |
+| `etalrbase_brain_vol`, `etalslope_brain_vol`, `etalcoef_quadratic_brain_vol_hv`, `etalcoef_quadratic_brain_vol_patient`, `etalcl` | 0.0404^2, 0.0897^2, 0.0791^2, 0.0611^2, 0.297^2 | Table S1 omega (SD) |
 | `addSd_brain_vol` | 11 mL | Table S1 (a_V_Brain); Supplement Eq. S2 |
 | `propSd_nfl_csf` | 0.216 | Table S1 (b_cNfL_CSF); Supplement Eq. S2 |
 
@@ -335,7 +335,7 @@ stopifnot(
   effect on their predictions.
 * **Separate k2 parameters.** Table S1 lists distinct typical values and
   between-subject SDs for k2 in healthy controls and in HD subjects, so they are
-  two parameters (`lk2_hv`, `lk2_patient`) selected by the summed HD indicators,
+  two parameters (`lcoef_quadratic_brain_vol_hv`, `lcoef_quadratic_brain_vol_patient`) selected by the summed HD indicators,
   with one random effect each.
 * **IIV on a fixed typical value.** CLNfL's typical value and group effects are
   fixed, but its between-subject SD (0.297) was estimated (Table S1); both are

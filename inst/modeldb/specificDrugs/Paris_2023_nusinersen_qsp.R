@@ -61,7 +61,24 @@ Paris_2023_nusinersen_qsp <- function() {
     "lk_csf_plasma",
     "lk_deep_brain",
     "lk_periph_plasma",
-    "lk_plasma_periph"
+    "lk_plasma_periph",
+    "f_nf_stat",
+    "lk_leak",
+    "r14_a",
+    "r14_b",
+    "lr14_c",
+    "p1_prune",
+    "p2_prune",
+    "p3_prune",
+    "p4_prune",
+    "p5_prune",
+    "v0_cns",
+    "v0_pns",
+    "v0_isf",
+    "v0_endo",
+    "v0_csf_cranial",
+    "v0_csf_spinal",
+    "v0_blood"
   )
 
   compartmentData <- list(

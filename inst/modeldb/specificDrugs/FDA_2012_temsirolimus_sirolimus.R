@@ -137,7 +137,7 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     lvc <- log(703);  label("Apparent central volume V2/F at 70 kg (L)") # Table 11 (p. 27), theta2: V2/F = 703 L (RSE 7.9%)
     lq  <- log(1.13); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 11 (p. 27), theta3: Q/F = 1.13 L/hr (RSE 32.8%)
     lvp <- log(74.8); label("Apparent peripheral volume V3/F (L)") # Table 11 (p. 27), theta4: V3/F = 74.8 L (RSE 25.4%)
-    lka <- log(1.60); label("First-order sirolimus formation rate constant Ka (1/h)") # Table 11 (p. 27), theta5: Ka = 1.60 1/hr (RSE 23.8%)
+    lkmet_temsirolimus_sirolimus <- log(1.60); label("First-order sirolimus formation rate constant Ka (1/h)") # Table 11 (p. 27), theta5: Ka = 1.60 1/hr (RSE 23.8%)
 
     # Covariate power exponents (Table 11, p. 27, footnotes b-c).
     cov_dose_cl <- 0.187; label("Power exponent of administered temsirolimus dose on CL/F (unitless)") # Table 11 (p. 27), theta7: Dose on CL/F = 0.187 (RSE 29.4%), footnote b
@@ -156,15 +156,15 @@ FDA_2012_temsirolimus_sirolimus <- function() {
       0.136937, 0.141587
     ) # Table 11 (p. 27): BSV CL/F 39.4% (eta2), V2/F 39.0% (eta1), correlation 0.958
     etalvp ~ 0.303961 # Table 11 (p. 27), eta4: BSV of V3/F = 59.6% CV (RSE 65.6%)
-    etalka ~ 0.409142 # Table 11 (p. 27), eta5: BSV of Ka/F = 71.1% CV (RSE 20.4%)
+    etalkmet_temsirolimus_sirolimus ~ 0.409142 # Table 11 (p. 27), eta5: BSV of Ka/F = 71.1% CV (RSE 20.4%)
 
     # Between-occasion variability across two PK sampling occasions
     # (Table 11, p. 27; NONMEM SAME across occasions):
     #   BOV Ka/F (eta6, eta7): 'same as above' = 71.1% CV -> 0.409142
     #   BOV V2/F (eta8, eta9): 8.1% CV (RSE 192.1%) -> log(0.081^2 + 1) = 0.0065395
     #   BOV CL/F (eta10, eta11): 7.7% CV (RSE 82.1%) -> log(0.077^2 + 1) = 0.0059115
-    etaiov_ka_1 ~ fixed(0.409142) # Table 11 (p. 27), eta6: BOV of Ka/F occasion 1, same variance as BSV Ka/F (71.1% CV)
-    etaiov_ka_2 ~ fixed(0.409142) # Table 11 (p. 27), eta7: BOV of Ka/F occasion 2, same variance as BSV Ka/F (71.1% CV)
+    etaiov_kmet_temsirolimus_sirolimus_1 ~ fixed(0.409142) # Table 11 (p. 27), eta6: BOV of Ka/F occasion 1, same variance as BSV Ka/F (71.1% CV)
+    etaiov_kmet_temsirolimus_sirolimus_2 ~ fixed(0.409142) # Table 11 (p. 27), eta7: BOV of Ka/F occasion 2, same variance as BSV Ka/F (71.1% CV)
     etaiov_vc_1 ~ 0.0065395 # Table 11 (p. 27), eta8: BOV of V2/F occasion 1 = 8.1% CV (RSE 192.1%)
     etaiov_vc_2 ~ fixed(0.0065395) # Table 11 (p. 27), eta9: BOV of V2/F occasion 2, shared variance with occasion 1
     etaiov_cl_1 ~ 0.0059115 # Table 11 (p. 27), eta10: BOV of CL/F occasion 1 = 7.7% CV (RSE 82.1%)
@@ -180,7 +180,7 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     # Between-occasion variability indicators (OCC = 1 Cycle 1; OCC = 2 Cycle 2)
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
+    iov_kmet_temsirolimus_sirolimus <- oc1 * etaiov_kmet_temsirolimus_sirolimus_1 + oc2 * etaiov_kmet_temsirolimus_sirolimus_2
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
@@ -189,7 +189,7 @@ FDA_2012_temsirolimus_sirolimus <- function() {
     vc <- exp(lvc + etalvc) * exp(iov_vc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
-    ka <- exp(lka + etalka) * exp(iov_ka)
+    kmet_temsirolimus_sirolimus <- exp(lkmet_temsirolimus_sirolimus + etalkmet_temsirolimus_sirolimus) * exp(iov_kmet_temsirolimus_sirolimus)
 
     # Micro-constants
     kel <- cl / vc
@@ -198,8 +198,8 @@ FDA_2012_temsirolimus_sirolimus <- function() {
 
     # Two-compartment disposition with first-order formation from depot
     # (dosed with the administered temsirolimus amount in mg)
-    d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -kmet_temsirolimus_sirolimus * depot
+    d/dt(central)     <-  kmet_temsirolimus_sirolimus * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                               k12 * central - k21 * peripheral1
 
     # Whole-blood sirolimus concentration (mg / L * 1000 = ng/mL = ug/L)

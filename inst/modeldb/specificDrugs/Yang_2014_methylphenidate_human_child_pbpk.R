@@ -83,12 +83,6 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     "ge_lc",
     "k3_dc",
     "k3_lc",
-    "q_liver_age13_15",
-    "q_liver_age4_8",
-    "q_liver_age9_12",
-    "v_fat_age10",
-    "v_fat_age14",
-    "v_fat_age6",
     "y0_gonad_f",
     "y0_gonad_m",
     "y0_heart_f",
@@ -240,8 +234,8 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     q_liver_age4_8 <- fixed(19.5); label("Pediatric liver blood flow, ages 4-8 yr (L/h)") # Text S3 TABLE QliverC = 19.5; Methods 325 mL/min
     q_liver_age9_12 <- fixed(39.9); label("Pediatric liver blood flow, ages 9-12 yr (L/h)") # Text S3 TABLE QliverC = 39.9; Methods 665 mL/min
     q_liver_age13_15 <- fixed(54.9); label("Pediatric liver blood flow, ages 13-15 yr (L/h)") # Text S3 TABLE QliverC = 54.9; Methods 915 mL/min
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S3 QS = 0.24*QC - QFat - Qheart
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S3 QR = 0.76*QC - QLiver - Qgonad - Qbrain
+    fq_slow_total <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S3 QS = 0.24*QC - QFat - Qheart
+    fq_rich_total <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S3 QR = 0.76*QC - QLiver - Qgonad - Qbrain
 
     # ---- Pediatric plasma volume, fat volume table, and Haddad tissue volume equations (Text S3) ----
     a_vplasma_m <- fixed(0.8139); label("Pediatric male log10 plasma volume slope on log10(BW) (unitless)") # Text S3 a_VPlasma_M = 0.8139
@@ -296,18 +290,18 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     b_gonad_f <- fixed(0.0412); label("Pediatric female gonads volume age^2 coefficient (mL/year^2)") # Text S3 b_Gonads_F = 0.0412
     c_gonad_f <- fixed(0.0044); label("Pediatric female gonads volume age^3 coefficient (mL/year^3)") # Text S3 c_Gonads_F = 0.0044
 
-    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S3 VS = 0.60*BW - VFat - Vheart
-    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S3 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
+    fvol_slow_total <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S3 VS = 0.60*BW - VFat - Vheart
+    fvol_rich_total <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S3 VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain
     fvol_body <- fixed(0.572); label("Ritalinic acid volume of distribution; pediatric body water (L/kg)") # Table 3 VbodyC = 0.572 L/kg (Children)
 
     # ---- Partition coefficients (Table 1; Text S2) ----
-    p_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
-    p_brain <- fixed(6.07); label("Brain:plasma partition coefficient (unitless)") # Table 1 Pbrain = 6.07; Text S2 Pbrain = 6.07
-    p_rich <- fixed(5.66); label("Richly perfused:plasma partition coefficient (unitless)") # Table 1 Prich = 5.66; Text S2 PRich = 5.66
-    p_slow <- fixed(2.47); label("Slowly perfused:plasma partition coefficient (unitless)") # Table 1 Pslow = 2.47; Text S2 PSlow = 2.47
-    p_gonad <- fixed(3.12); label("Gonads:plasma partition coefficient (unitless)") # Table 1 Pgonads = 3.12; Text S2 PGonad = 3.12
-    p_heart <- fixed(2.19); label("Heart:plasma partition coefficient (unitless)") # Table 1 Pheart = 2.19; Text S2 Pheart = 2.19
-    p_liver <- fixed(5.66); label("Liver:plasma partition coefficient (unitless)") # Table 1 Pliver = 5.66; Text S2 PLiver = 5.66
+    kp_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
+    kp_brain <- fixed(6.07); label("Brain:plasma partition coefficient (unitless)") # Table 1 Pbrain = 6.07; Text S2 Pbrain = 6.07
+    kp_rapidly_perfused <- fixed(5.66); label("Richly perfused:plasma partition coefficient (unitless)") # Table 1 Prich = 5.66; Text S2 PRich = 5.66
+    kp_slowly_perfused <- fixed(2.47); label("Slowly perfused:plasma partition coefficient (unitless)") # Table 1 Pslow = 2.47; Text S2 PSlow = 2.47
+    kp_gonads <- fixed(3.12); label("Gonads:plasma partition coefficient (unitless)") # Table 1 Pgonads = 3.12; Text S2 PGonad = 3.12
+    kp_heart <- fixed(2.19); label("Heart:plasma partition coefficient (unitless)") # Table 1 Pheart = 2.19; Text S2 Pheart = 2.19
+    kp_liver <- fixed(5.66); label("Liver:plasma partition coefficient (unitless)") # Table 1 Pliver = 5.66; Text S2 PLiver = 5.66
 
     # ---- Molecular weights for MPH -> RA conversion (Text S2) ----
     mw <- fixed(233.3062); label("Methylphenidate free-base molecular weight (g/mol)") # Text S2 '220/233.3062'
@@ -318,17 +312,17 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     ge_lc <- fixed(3.5); label("Gastric emptying rate constant, l-MPH (1/h/kg^-0.25)") # Table 3 GElC = 3.5 (Children Oral)
     k3_dc <- fixed(1.293); label("Oral uptake from small intestine to liver, d-MPH (1/h/kg^-0.25)") # Table 3 K3dC = 1.293 (Children Oral)
     k3_lc <- fixed(1.293); label("Oral uptake from small intestine to liver, l-MPH (1/h/kg^-0.25)") # Table 3 K3lC = 1.293 (Children Oral)
-    k5_dc <- fixed(0.042); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 0.042 (Children Oral)
-    k5_lc <- fixed(0.1); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 0.1 (Children Oral, visually fitted)
-    f_hydrol_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Children Oral)
+    kdeg_gut_dexmethylphenidate <- fixed(0.042); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 0.042 (Children Oral)
+    kdeg_gut_levomethylphenidate <- fixed(0.1); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 0.1 (Children Oral, visually fitted)
+    f_hydrolysis_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Children Oral)
     km_liver_d <- fixed(27600); label("Hepatic hydrolysis Km, d-MPH (ug/L)") # Table 3 Kmliverd = 27,600
     km_liver_l <- fixed(10172); label("Hepatic hydrolysis Km, l-MPH (ug/L)") # Table 3 Kmliverl = 10,172
     vmax_liver_dc <- fixed(38000); label("Hepatic hydrolysis Vmax, d-MPH (ug/h/kg^0.75)") # Table 3 VmaxliverdC = 38,000 (Children)
     vmax_liver_lc <- fixed(90000); label("Hepatic hydrolysis Vmax, l-MPH (ug/h/kg^0.75)") # Table 3 VmaxliverlC = 90,000 (Children)
     kmet_dc <- fixed(0.7); label("Hepatic oxidation clearance, d-MPH (L/h/kg^0.75)") # Table 3 KmetdC = 0.7 (Children)
     kmet_lc <- fixed(0.7); label("Hepatic oxidation clearance, l-MPH (L/h/kg^0.75)") # Table 3 KmetlC = 0.7 (Children)
-    ku_ra_dc <- fixed(0.305); label("Urinary excretion clearance, d-RA (L/h/kg^0.75)") # Table 3 Ku_RAdC = 0.305 (Children)
-    ku_ra_lc <- fixed(0.168); label("Urinary excretion clearance, l-RA (L/h/kg^0.75)") # Table 3 Ku_RAlC = 0.168 (Children)
+    cl_renal_ra_dc <- fixed(0.305); label("Urinary excretion clearance, d-RA (L/h/kg^0.75)") # Table 3 Ku_RAdC = 0.305 (Children)
+    cl_renal_ra_lc <- fixed(0.168); label("Urinary excretion clearance, l-RA (L/h/kg^0.75)") # Table 3 Ku_RAlC = 0.168 (Children)
 
     # ---- Residual error (not reported; deterministic PBPK model) ----
     propSd_d <- fixed(0); label("Proportional residual error, d-MPH plasma; not reported (fraction)") # not reported
@@ -401,11 +395,11 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     qfat <- (fq_fat * (1 - SEXF) + fq_fat_f * SEXF) * qc
     qgonad <- (fq_gonad * (1 - SEXF) + fq_gonad_f * SEXF) * qc
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
-    qslow <- fq_slow_tot * qc - qfat - qheart
-    qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slow_total * qc - qfat - qheart
+    qrich <- fq_rich_total * qc - qliver - qgonad - qbrain
 
-    vslow <- fvol_slow_tot * WT - vfat - vheart
-    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain
+    vslow <- fvol_slow_total * WT - vfat - vheart
+    vrich <- fvol_rich_total * WT - vliver - vplasma - vgonad - vbrain
     vbody <- fvol_body * WT
 
     # ---- Scaled kinetic parameters (Text S2 DERIVATIVE block) ----
@@ -413,36 +407,36 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     ge_l <- ge_lc / bw025
     k3_d <- k3_dc / bw025
     k3_l <- k3_lc / bw025
-    k5_d <- k5_dc * bw075
-    k5_l <- k5_lc * bw075
+    k5_d <- kdeg_gut_dexmethylphenidate * bw075
+    k5_l <- kdeg_gut_levomethylphenidate * bw075
     vmax_liver_d <- vmax_liver_dc * bw075
     vmax_liver_l <- vmax_liver_lc * bw075
-    ku_ra_d <- ku_ra_dc * bw075
-    ku_ra_l <- ku_ra_lc * bw075
+    ku_ra_d <- cl_renal_ra_dc * bw075
+    ku_ra_l <- cl_renal_ra_lc * bw075
     kmet_d <- kmet_dc * bw075
     kmet_l <- kmet_lc * bw075
 
     # ---- Arterial plasma and tissue venous concentrations (ug/L = ng/mL) ----
     ca_d <- central_d / vplasma
-    cv_liver_d <- liver_d / (vliver * p_liver)
-    cv_fat_d <- adipose_d / (vfat * p_fat)
-    cv_gonad_d <- gonads_d / (vgonad * p_gonad)
-    cv_brain_d <- brain_d / (vbrain * p_brain)
-    cv_rich_d <- a_rapidly_perfused_d / (vrich * p_rich)
-    cv_slow_d <- a_slowly_perfused_d / (vslow * p_slow)
-    cv_heart_d <- heart_d / (vheart * p_heart)
+    cv_liver_d <- liver_d / (vliver * kp_liver)
+    cv_fat_d <- adipose_d / (vfat * kp_fat)
+    cv_gonad_d <- gonads_d / (vgonad * kp_gonads)
+    cv_brain_d <- brain_d / (vbrain * kp_brain)
+    cv_rich_d <- a_rapidly_perfused_d / (vrich * kp_rapidly_perfused)
+    cv_slow_d <- a_slowly_perfused_d / (vslow * kp_slowly_perfused)
+    cv_heart_d <- heart_d / (vheart * kp_heart)
     cv_d <- (cv_liver_d * qliver + cv_fat_d * qfat + cv_rich_d * qrich +
       cv_slow_d * qslow + cv_gonad_d * qgonad + cv_brain_d * qbrain +
       cv_heart_d * qheart) / qc
 
     ca_l <- central_l / vplasma
-    cv_liver_l <- liver_l / (vliver * p_liver)
-    cv_fat_l <- adipose_l / (vfat * p_fat)
-    cv_gonad_l <- gonads_l / (vgonad * p_gonad)
-    cv_brain_l <- brain_l / (vbrain * p_brain)
-    cv_rich_l <- a_rapidly_perfused_l / (vrich * p_rich)
-    cv_slow_l <- a_slowly_perfused_l / (vslow * p_slow)
-    cv_heart_l <- heart_l / (vheart * p_heart)
+    cv_liver_l <- liver_l / (vliver * kp_liver)
+    cv_fat_l <- adipose_l / (vfat * kp_fat)
+    cv_gonad_l <- gonads_l / (vgonad * kp_gonads)
+    cv_brain_l <- brain_l / (vbrain * kp_brain)
+    cv_rich_l <- a_rapidly_perfused_l / (vrich * kp_rapidly_perfused)
+    cv_slow_l <- a_slowly_perfused_l / (vslow * kp_slowly_perfused)
+    cv_heart_l <- heart_l / (vheart * kp_heart)
     cv_l <- (cv_liver_l * qliver + cv_fat_l * qfat + cv_rich_l * qrich +
       cv_slow_l * qslow + cv_gonad_l * qgonad + cv_brain_l * qbrain +
       cv_heart_l * qheart) / qc
@@ -468,7 +462,7 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     # ---- d-RA ODEs (Text S2) ----
     c_ra_d <- central_ra_d / vbody
     rur_ra_d <- ku_ra_d * c_ra_d
-    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrol_gut) * (mw_ra / mw) - rur_ra_d
+    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_d
     d/dt(urine_ra_d) <- rur_ra_d
 
     # ---- l-MPH ODEs (Text S2) ----
@@ -492,7 +486,7 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     # ---- l-RA ODEs (Text S2) ----
     c_ra_l <- central_ra_l / vbody
     rur_ra_l <- ku_ra_l * c_ra_l
-    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrol_gut) * (mw_ra / mw) - rur_ra_l
+    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_l
     d/dt(urine_ra_l) <- rur_ra_l
 
     # ---- Outputs: mixed venous MPH plasma and systemic RA concentrations (ng/mL) ----

@@ -91,6 +91,8 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     notes = "Retrospective single-centre cohort (Table 1; demographics are for all 48 patients). NONMEM 7.3, FOCE-I; each biomarker was fitted separately."
   )
 
+  paper_specific_compartments <- c("melanoma_inhibitory_activity", "lnmelanoma_inhibitory_activity")
+
   ini({
     # ---- MIA model: Table 3, 'Model for biomarker response', MIA block ----
     lmtt <- log(33.1); label("MTT: mean transit time of the interferon signal (week)") # Table 3 MIA: MTT = 33.1 weeks (90% CI 28.04-36.9)
@@ -98,14 +100,14 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     # dynamics after performing a sensitivity analysis'.
     la50 <- fixed(log(25.2)); label("TR50: transit-compartment amount giving half the maximal kill rate (MU)") # Table 3 MIA: TR50 = 25.2 U*10^6, no CI (fixed)
     lrbase <- log(7.53); label("MIA baseline at diagnosis (ng/mL)") # Table 3 MIA: MIA baseline = 7.53 ng/mL (90% CI 5.57-7.85)
-    lp <- log(0.0028); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 MIA: kprol = 0.0028 1/week (90% CI 0.0022-0.0042)
+    lkgrow_tumor <- log(0.0028); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 MIA: kprol = 0.0028 1/week (90% CI 0.0022-0.0042)
     lkkill <- log(0.0058); label("kkill_max: maximal interferon-induced tumour-activity kill rate (1/week)") # Table 3 MIA: kkill_max = 0.0058 1/week (90% CI 0.003-0.0061)
     lkout <- log(0.369); label("kout: first-order MIA elimination rate (1/week)") # Table 3 MIA: kout = 0.369 1/week (90% CI 0.288-0.486)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
     etalmtt ~ log(1 + 0.638^2) # Table 3 MIA: BSV MTT = 63.8% CV
     etalrbase ~ log(1 + 0.453^2) # Table 3 MIA: BSV MIA baseline = 45.3% CV
-    etalp ~ log(1 + 0.756^2) # Table 3 MIA: BSV kprol = 75.6% CV
+    etalkgrow_tumor ~ log(1 + 0.756^2) # Table 3 MIA: BSV kprol = 75.6% CV
     etalkkill ~ log(1 + 0.346^2) # Table 3 MIA: BSV kkill_max = 34.6% CV
 
     # ---- Residual error ----
@@ -119,7 +121,7 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     mtt <- exp(lmtt + etalmtt)
     a50 <- exp(la50)
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp + etalp)
+    kgrow_tumor <- exp(lkgrow_tumor + etalkgrow_tumor)
     kkill <- exp(lkkill + etalkkill)
     kout <- exp(lkout)
 
@@ -137,7 +139,7 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
 
     # ---- 3. Tumour activity (Equations 14-15); TA0 = 1 at diagnosis ----
     fdrug <- kkill * transit1 / (a50 + transit1)
-    d/dt(tumor) <- p * tumor - fdrug * tumor
+    d/dt(tumor) <- kgrow_tumor * tumor - fdrug * tumor
     tumor(0) <- 1
 
     # ---- 4. MIA turnover (Equation 16); initial condition = baseline ----

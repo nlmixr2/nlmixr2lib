@@ -59,9 +59,9 @@ readModelDb("Wang_2021_tetracosactide")()$population |> str()
 | `lka` (Ka) | 0.2 1/h | Table S1 |
 | `ltlag` (lag of the first-order input) | 1 h | Table S1 |
 | `ld1` (duration of the zero-order input) | 0.2 h | Table S1 |
-| `logitffo` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
+| `logitf_first_order` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table S1 covariate expressions |
-| `etalcl`, `etalvc`, `etalka`, `etalogitffo` | 29%, 38%, 22%, 24% | Table S1 BSV column |
+| `etalcl`, `etalvc`, `etalka`, `etalogitf_first_order` | 29%, 38%, 22%, 24% | Table S1 BSV column |
 | `etaiov_cl_1`, `etaiov_cl_2` | 27% | Table S1 IOV column (day 1 / day 5) |
 | `propSd`, `addSd` | 26%, 0.2 pg/mL | Table S1 residual rows |
 | `lemax` (Emax = Kin x E'max) | 21 ng/mL/h | Table S2 |
@@ -69,7 +69,7 @@ readModelDb("Wang_2021_tetracosactide")()$population |> str()
 | `lec50` | 0.8 pg/mL | Table S2 |
 | `hill` | 1 (assumed) | not reported; see Assumptions |
 | `etalemax`, `etalkout`, `etalec50` | 50%, 38%, 219% | Table S2 BSV column |
-| `addSd_freecortisolcfb`, `propSd_freecortisolcfb` | 2 ng/mL, 7% | Table S2 residual rows |
+| `addSd_cortisolcfb_unbound`, `propSd_cortisolcfb_unbound` | 2 ng/mL, 7% | Table S2 residual rows |
 | Dual zero-order / lagged first-order absorption | n/a | Methods, 'Population PK/PD Modeling' paragraph 2; Table S1 |
 | `d/dt(freecortisolcfb)` | n/a | Methods equation 4; Table S2 equation |
 
@@ -80,7 +80,7 @@ drawn from a normal distribution with the Table 1 cohort mean and SD, truncated
 to the 53-96 kg range of the modelling data set.
 
 Every dose of the depot is split into two records of the full amount: one into
-`depot` (the lagged first-order fraction `ffo`) and one into `central` with
+`depot` (the lagged first-order fraction `f_first_order`) and one into `central` with
 `rate = -2` (the zero-order fraction `1 - ffo` over `dur(central)`). The model's
 `f()` on each compartment apportions the dose.
 
@@ -110,7 +110,7 @@ make_cohort <- function(n, dose_mg, dose_times, obs_times, mean_wt, sd_wt,
   # row must name an endpoint compartment; freecortisolcfb is an ODE state,
   # and every row of the solve still reports Cc.
   obs <- tidyr::crossing(subj, time = obs_times) |>
-    mutate(cmt = "freecortisolcfb", rate = 0, evid = 0L, amt = 0)
+    mutate(cmt = "cortisolcfb_unbound", rate = 0, evid = 0L, amt = 0)
   bind_rows(doses, obs) |>
     arrange(id, time, desc(evid))
 }
@@ -167,7 +167,7 @@ auc_closed <- 1 / 1538 * 1e6
 c(simulated = auc_typ, closed_form = auc_closed)
 stopifnot(
   abs(auc_typ / auc_closed - 1) < 0.01,
-  max(sim_typ$freecortisolcfb) < 21 / 0.4
+  max(sim_typ$cortisolcfb_unbound) < 21 / 0.4
 )
 ```
 
@@ -177,10 +177,10 @@ stopifnot(
 sim_sd[sim_sd$time > 0, ] |>
   group_by(time, treatment) |>
   summarise(
-    Q05 = quantile(freecortisolcfb, 0.05),
-    Q50 = quantile(freecortisolcfb, 0.50),
-    Q95 = quantile(freecortisolcfb, 0.95),
-    mean = mean(freecortisolcfb),
+    Q05 = quantile(cortisolcfb_unbound, 0.05),
+    Q50 = quantile(cortisolcfb_unbound, 0.50),
+    Q95 = quantile(cortisolcfb_unbound, 0.95),
+    mean = mean(cortisolcfb_unbound),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -229,7 +229,7 @@ sim_sd[sim_sd$time > 0, ] |>
 Table 3 of the paper reports day-1 Cmax and AUClast of ACTH1-24 by cohort, and
 Table 4 the day-1 Emax[BA] and AUEC0-24[BA] of baseline-adjusted free cortisol.
 Supplementary Table S3 gives the authors' own simulated single 1 mg SC dose.
-PKNCA runs over 0-24 h on `freecortisolcfb` and twice on `Cc`: once as
+PKNCA runs over 0-24 h on `cortisolcfb_unbound` and twice on `Cc`: once as
 simulated, and once with concentrations below the 10 pg/mL assay LLOQ set to
 zero. The observed AUClast of Table 3 ends at the last quantifiable sample, so
 it is compared with the censored run.
@@ -256,7 +256,7 @@ run_nca <- function(conc_df) {
 }
 nca_pk <- run_nca(nca_input(sim_sd, "Cc"))
 nca_pk_lloq <- run_nca(nca_input(sim_sd, "Cc", lloq = 10))
-nca_pd <- run_nca(nca_input(sim_sd, "freecortisolcfb"))
+nca_pd <- run_nca(nca_input(sim_sd, "cortisolcfb_unbound"))
 
 mean_by_group <- function(res) {
   as.data.frame(res) |>
@@ -385,7 +385,7 @@ sim_biw <- rxode2::rxSolve(
 
 auec <- function(d, t0, t1) {
   d <- d[d$time >= t0 & d$time <= t1, ]
-  sum(diff(d$time) * (head(d$freecortisolcfb, -1) + tail(d$freecortisolcfb, -1)) / 2)
+  sum(diff(d$time) * (head(d$cortisolcfb_unbound, -1) + tail(d$cortisolcfb_unbound, -1)) / 2)
 }
 biw_summary <- sim_biw |>
   group_by(id) |>
@@ -396,7 +396,7 @@ biw_summary <- sim_biw |>
     auec_ss_d1 = auec(pick(everything()), 504, 528),
     auec_ss_d4 = auec(pick(everything()), 576, 600),
     auec_wk4 = auec(pick(everything()), 504, 672),
-    emax_wk4 = max(freecortisolcfb[time >= 504])
+    emax_wk4 = max(cortisolcfb_unbound[time >= 504])
   )
 
 table5 <- tibble::tribble(
@@ -451,9 +451,9 @@ c(
 sim_biw |>
   group_by(time) |>
   summarise(
-    Q05 = quantile(freecortisolcfb, 0.05),
-    Q50 = quantile(freecortisolcfb, 0.50),
-    Q95 = quantile(freecortisolcfb, 0.95),
+    Q05 = quantile(cortisolcfb_unbound, 0.05),
+    Q50 = quantile(cortisolcfb_unbound, 0.50),
+    Q95 = quantile(cortisolcfb_unbound, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -486,7 +486,7 @@ sim_biw |>
   whereas one compartment would put AUC0-inf (650 pg h/mL) almost entirely
   inside 24 h.
 - **Zero-order fraction.** Table S1 estimates F0, the zero-order fraction, with
-  BSV 'on the logit for F0'. The library's canonical `logitffo` is the
+  BSV 'on the logit for F0'. The library's canonical `logitf_first_order` is the
   complementary first-order fraction, so `logitffo = logit(1 - 0.3)` and the
   eta on it is the paper's eta with its sign reversed (same variance).
 - **Relative bioavailability.** Table S1 reports Frel for the day-1 dose,

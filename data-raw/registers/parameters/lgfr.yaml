@@ -22,5 +22,18 @@ notes: Ratified by the maintainers 2026-09-02 (PMC2895455). Physiology tables re
   flow in the same table is an absolute per-animal value -- check the units column
   before wiring it in, and scale by `WT` inside `model()` rather than baking a body
   weight into the `ini()` value.
+former_names:
+- name: gfrc
+  now: gfr_bsa_normalized
+  models: 7
+  step: short-names
+- name: qgfr
+  now: gfr
+  models: 3
+  step: short-names
+- name: GFR0
+  now: gfr
+  models: 1
+  step: incoming-models
 gloss: canonical glomerular filtration rate
 section: Paper-named mechanistic parameters

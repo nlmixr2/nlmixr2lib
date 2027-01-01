@@ -42,6 +42,8 @@ Challenger_2023_tb31f_oocyst <- function() {
     )
   )
 
+  paper_specific_compartments <- c("oocyst_count")
+
   ini({
     # Final estimates: Supplementary control stream for the final PD model, which
     # match Supplementary Table 1 'Pharmacodynamic' rows.
@@ -51,7 +53,7 @@ Challenger_2023_tb31f_oocyst <- function() {
     label("Hill coefficient of the TRA concentration-response (unitless)") # PD $THETA(2) HILL 3.05; Supplementary Table 1 'Hill factor' 3.05 (2.94-3.15)
     lrbase <- log(22.2)
     label("Mean oocyst count per mosquito with drug-free serum (count)") # PD $THETA(3) 22.2; Supplementary Table 1 'Baseline oocyst count (n)' 22.2 (14.0-36.4)
-    lovdp <- log(0.445)
+    loverdispersion <- log(0.445)
     label("Negative-binomial overdispersion; variance = lambda + ovdp * lambda^2 (unitless)") # PD $THETA(4) OVDP 0.445; Supplementary Table 1 'Overdispersion parameter' 0.445 (0.416-0.475)
 
     # Inter-assay variability on the baseline count: PD $OMEGA 0.618 -> sqrt(exp(0.618) - 1) = 92.5% CV
@@ -62,7 +64,7 @@ Challenger_2023_tb31f_oocyst <- function() {
   model({
     ic50 <- exp(lic50)
     rbase <- exp(lrbase + etalrbase)
-    ovdp <- exp(lovdp)
+    overdispersion <- exp(loverdispersion)
 
     # Supplementary Methods TRA equation; EMAX = 1 in the control stream
     TRA <- CP_TB31F_MGL^hill / (CP_TB31F_MGL^hill + ic50^hill)
@@ -71,7 +73,7 @@ Challenger_2023_tb31f_oocyst <- function() {
     # Negative binomial with mean lambda and size 1/ovdp (control stream LTRM1, LTRM2)
     # The rxode2 likelihood takes the real-valued size; rxode2 simulation of
     # this endpoint rounds size down to an integer (1/0.445 = 2.247 -> 2).
-    size <- 1 / ovdp
+    size <- 1 / overdispersion
     oocyst_count ~ dnbinomMu(size, lambda)
   })
 }

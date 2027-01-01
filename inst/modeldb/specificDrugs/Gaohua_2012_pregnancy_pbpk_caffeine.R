@@ -115,6 +115,8 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_gut_wall", "a_cyp1a2", "a_cyp2d6", "a_cyp3a4")
+
   ini({
     # All structural parameters are FIXED at the Gaohua 2012 paper values
     # (Simcyp library entries for the three case drugs and the Rodgers and
@@ -124,7 +126,7 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
     # Absorption parameters (Gaohua 2012 Table 3, caffeine column).
     lka       <- fixed(log(2.18));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (caffeine ka = 2.18 1/h)
     fa        <- fixed(1.0);           label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (caffeine fa = 1)
-    fg        <- fixed(1.0);           label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
+    f_gut_wall        <- fixed(1.0);           label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
@@ -309,7 +311,7 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
 
     # Gut: arterial input plus oral absorption (fa * fg surviving gut wall);
     # drains to liver via portal vein.
-    d/dt(gut) <- ka * depot * fa * fg + Q_gut * (C_art - Cb_gut)
+    d/dt(gut) <- ka * depot * fa * f_gut_wall + Q_gut * (C_art - Cb_gut)
 
     # Liver: hepatic artery + portal (gut + spleen) inflow; hepatic vein
     # outflow back to venous; intrinsic-clearance loss on unbound plasma

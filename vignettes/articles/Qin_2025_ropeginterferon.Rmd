@@ -1065,7 +1065,7 @@ share <- sim_single |>
   dplyr::filter(time > exp(mod_pk$theta[["ltlag"]])) |>
   dplyr::group_by(time) |>
   dplyr::summarise(
-    linear = stats::median(cl * cfree),
+    linear = stats::median(cl * Cc_unbound),
     tmdd   = stats::median(kint * complex * vc), .groups = "drop") |>
   dplyr::mutate(pct_tmdd = 100 * tmdd / (linear + tmdd))
 

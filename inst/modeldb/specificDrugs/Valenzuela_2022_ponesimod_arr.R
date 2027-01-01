@@ -133,14 +133,6 @@ Valenzuela_2022_ponesimod_arr <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lrbase_ponesimod",
-    "lrbase_teriflunomide",
-    "cov_edss_rbase_ponesimod",
-    "cov_edss_rbase_teriflunomide",
-    "cov_wt_rbase_teriflunomide"
-  )
-
   ini({
     # Final estimates: Valenzuela 2022 Table 2. The supplementary ARR control
     # stream carries different $THETA values (0.155, 0.228, 0.627, 0.0841,
@@ -149,7 +141,7 @@ Valenzuela_2022_ponesimod_arr <- function() {
     label("Mean ARR in the ponesimod arm at the reference covariates (events/year)") # Table 2 'Mean (lambda ARR) ponesimod ARR' = 0.174 (RSE 9.5%); THETA(1)
     lrbase_teriflunomide <- log(0.226)
     label("Mean ARR in the teriflunomide arm at the reference covariates (events/year)") # Table 2 'Mean (lambda ARR) teriflunomide ARR' = 0.226 (RSE 8.9%); THETA(2)
-    lovdp <- log(0.639)
+    loverdispersion <- log(0.639)
     label("Negative-binomial overdispersion; variance = mean + ovdp * mean^2 (unitless)") # Table 2 'Overdispersion' = 0.639 (RSE 20.8%); THETA(3) OVDP
     cov_cual_rbase <- 0.0801
     label("Fractional change in ARR per lesion/year of annualized CUAL above 0.86 (year/lesions)") # Table 2 'CUAL slope' = 0.0801 (RSE 22.3%); THETA(4)
@@ -166,7 +158,7 @@ Valenzuela_2022_ponesimod_arr <- function() {
   model({
     rbase_ponesimod <- exp(lrbase_ponesimod)
     rbase_teriflunomide <- exp(lrbase_teriflunomide)
-    ovdp <- exp(lovdp)
+    overdispersion <- exp(loverdispersion)
 
     # Supplementary ARR control stream $PRED: multiplicative linear covariate
     # factors, each centred on the cohort median.
@@ -184,7 +176,7 @@ Valenzuela_2022_ponesimod_arr <- function() {
     # INSTUDY1 / 365.25 as the observation time t). Place the observation
     # record at the patient's time on study in years.
     lambda <- arr * t
-    size <- 1 / ovdp
+    size <- 1 / overdispersion
     relapse_count ~ dnbinomMu(size, lambda)
   })
 }

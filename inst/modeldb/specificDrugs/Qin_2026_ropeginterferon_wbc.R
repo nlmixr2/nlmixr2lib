@@ -28,7 +28,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     concentration = "ug/L total serum ropeg (Cc, = ng/mL); white blood cell count circ_wbc in 10^9/L"
   )
 
-  paper_specific_parameters <- c("lrtot0")
+  paper_specific_parameters <- c("ltarget_ss_total", "logitf_inhibition_treatment")
 
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
@@ -38,7 +38,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "ropeg target (total, free plus drug-bound binding capacity)",
       units = "ng/mL",
       specimen = "serum",
@@ -119,8 +119,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
     ltlag <- fixed(log(0.651)); label("Absorption lag time (h)") # Qin 2026 Table 2: Tlag 0.651 h
     lcl <- fixed(log(0.606)); label("Apparent linear clearance at BMI 24 kg/m^2; divided by 24 in model() (L/day)") # Qin 2026 Table 2: CL/F 0.606 L/day
     lvc <- fixed(log(1.88)); label("Apparent serum volume in healthy participants (L)") # Qin 2026 Table 2: Vc/F 1.88 L
-    lrtot0 <- fixed(log(0.17)); label("Baseline maximum target binding capacity (ng/mL)") # Qin 2026 Table 2: Rtot,0 0.17 ng/mL
-    lrtot_ss <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity; SS (ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
+    ltarget0_total <- fixed(log(0.17)); label("Baseline maximum target binding capacity (ng/mL)") # Qin 2026 Table 2: Rtot,0 0.17 ng/mL
+    ltarget_ss_total <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity; SS (ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
     lkint <- fixed(log(0.12)); label("Elimination rate constant of the drug-target complex (1/h)") # Qin 2026 Table 2: kint 0.12 1/h
     lkdeg <- fixed(log(0.579)); label("Degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg 0.579 1/h
     lkd <- fixed(log(0.0455)); label("Equilibrium dissociation constant (ng/mL)") # Qin 2026 Table 2: KD 0.0455 ng/mL
@@ -131,7 +131,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     etalcl ~ fixed(0.097344) # Qin 2026 Table 2: omega (SD) for CL/F 0.312; 0.312^2
     etalvc ~ fixed(0.751689) # Qin 2026 Table 2: omega (SD) for Vc/F 0.867; 0.867^2
     etalka ~ fixed(0.1156) # Qin 2026 Table 2: omega (SD) for ka 0.34; 0.34^2
-    etalrtot0 ~ fixed(1.8496) # Qin 2026 Table 2: omega (SD) for Rtot,0 1.36; 1.36^2
+    etaltarget0_total ~ fixed(1.8496) # Qin 2026 Table 2: omega (SD) for Rtot,0 1.36; 1.36^2
     etalkint ~ fixed(2.7889) # Qin 2026 Table 2: omega (SD) for kint 1.67; 1.67^2 (shared with Rtot,SS)
 
     # ==================================================================
@@ -144,7 +144,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # (TVKOUTH = THETA(1)/24), so the value is per day.
     # ==================================================================
     lkout <- log(0.07); label("First-order loss rate constant of circulating white blood cells; divided by 24 in model() (1/day)") # Qin 2026 Table 3, WBC: kout 0.07 (RSE 1.92%), printed '1/h'; per day per the control stream
-    logitep <- logit(0.147); label("Logit of EP, the empirical fractional reduction of white cell production from the start of treatment (unitless)") # Qin 2026 Table 3, WBC: EPW 0.147 (RSE 1.65%); control stream TREP = LOG(TVEP/(1-TVEP))
+    logitf_inhibition_treatment <- logit(0.147); label("Logit of EP, the empirical fractional reduction of white cell production from the start of treatment (unitless)") # Qin 2026 Table 3, WBC: EPW 0.147 (RSE 1.65%); control stream TREP = LOG(TVEP/(1-TVEP))
     lrbase <- log(7.67); label("Typical initial white blood cell count at JAK2 V617F 13.7% in a non-Asian patient (10^9/L)") # Qin 2026 Table 3, WBC: WBC0 (10^9/L) 7.67 (RSE 1.65%)
     logitimax <- logit(0.493); label("Logit of the maximum fractional inhibition of white cell production by ropeg (unitless)") # Qin 2026 Table 3, WBC: Imax,W 0.493 (RSE 1.76%); control stream TRIMAXH = LOG(TVIMAXH/(1-TVIMAXH))
     lic50 <- log(7.09); label("Total serum ropeg concentration giving half of Imax on white cell production (ng/mL)") # Qin 2026 Table 3, WBC: IC50,W (ng/mL) 7.09 (RSE 1.79%)
@@ -157,7 +157,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # (kout 1.26^2 = 1.588 vs initial 1.566; WBC0 0.305^2 = 0.0930 vs
     # 0.0977). Banded BLOCK(5) in the order kout, EP, WBC0, Imax, IC50
     # with zeros off the first sub-diagonal, as in the control stream.
-    etalkout + etalogitep + etalrbase + etalogitimax + etalic50 ~ c(
+    etalkout + etalogitf_inhibition_treatment + etalrbase + etalogitimax + etalic50 ~ c(
       1.5876,
       -0.604, 1.69,
       0, 0.163, 0.093025,
@@ -178,28 +178,28 @@ Qin_2026_ropeginterferon_wbc <- function() {
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^cov_bmi_cl
     vc <- exp(lvc + etalvc) * exp(cov_et_vc)
-    rtot0 <- exp(lrtot0 + etalrtot0)
-    rtot_ss <- exp(lrtot_ss + etalkint)
+    target0_total <- exp(ltarget0_total + etaltarget0_total)
+    target_ss_total <- exp(ltarget_ss_total + etalkint)
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
     kdecay <- exp(lkdecay)
 
-    rtot_cap <- rtot_ss - (rtot_ss - rtot0) * exp(-kdecay * t / 24)
-    ksyn <- kdeg * rtot_cap
+    target_cap_total <- target_ss_total - (target_ss_total - target0_total) * exp(-kdecay * t / 24)
+    ksyn <- kdeg * target_cap_total
 
-    ctot <- central / vc
-    disc <- ctot - total_target - kd
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
-    complex <- ctot - cfree
-    total_target(0) <- rtot0
+    Cc_total <- central / vc
+    disc <- Cc_total - target_total - kd
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
+    complex <- Cc_total - Cc_unbound
+    target_total(0) <- target0_total
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - kint * complex * vc
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * complex
+    d/dt(central) <- ka * depot - cl * Cc_unbound - kint * complex * vc
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * complex
     alag(depot) <- tlag
 
-    Cc <- ctot
+    Cc <- Cc_total
 
     # ================= White blood cell layer ========================
     # JAK2I = JAK2, replaced by 13.7 when <= 0 (control stream).
@@ -208,7 +208,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     rbase <- exp(lrbase + etalrbase + cov_jak2_rbase * log(jak2_ref / 13.7) + cov_asian_rbase * RACE_ASIAN)
     kout <- exp(lkout + etalkout) / 24
     kin <- rbase * kout
-    ep <- expit(logitep + etalogitep)
+    f_inhibition_treatment <- expit(logitf_inhibition_treatment + etalogitf_inhibition_treatment)
     imax <- expit(logitimax + etalogitimax)
     ic50 <- exp(lic50 + etalic50)
     hill <- exp(lhill)
@@ -223,7 +223,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # EP = EPH for TIME >= 0, i.e. from the first record, so the drug-
     # free steady state of a treated patient is WBC0*(1 - EP), not WBC0.
     circ_wbc(0) <- rbase
-    d/dt(circ_wbc) <- kin * (1 - inh) * (1 - ep) - kout * circ_wbc
+    d/dt(circ_wbc) <- kin * (1 - inh) * (1 - f_inhibition_treatment) - kout * circ_wbc
 
     circ_wbc ~ add(addSd_circ_wbc) + prop(propSd_circ_wbc)
   })

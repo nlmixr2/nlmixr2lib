@@ -89,13 +89,13 @@ concentration to bridge the two. This file reproduces that choice.
 |----------|-------|--------|
 | Maternal flow `Q_m` (`q_mat`) | 13 mL/min, fixed | Table 1 (Kopecky 1999) |
 | Fetal flow `Q_f` (`q_fet`) | 4 mL/min, fixed | Table 1 (Kopecky 1999) |
-| Maternal reservoir `V_mr` (`v_mr`) | 250 mL, fixed | Table 1 (Kopecky 1999) |
-| Maternal artery `V_ma` (`v_ma`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
+| Maternal reservoir `V_mr` (`v_maternal_reservoir`) | 250 mL, fixed | Table 1 (Kopecky 1999) |
+| Maternal artery `V_ma` (`v_maternal_artery`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
 | Maternal placenta `V_mp` (`v_maternal_placenta`) | 74.7 mL, fixed | Table 1 (Kurosawa 2020) |
-| Trophoblast `V_t` (`v_t`) | 2.68 mL, fixed | Table 1 (Kurosawa 2020) |
-| Fetal capillary `V_fc` (`v_fc`) | 1.34 mL, fixed | Table 1 (Kurosawa 2020) |
-| Fetal vein `V_fv` (`v_fv`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
-| Fetal reservoir `V_fr` (`v_fr`) | 150 mL, fixed | Table 1 (Kopecky 1999) |
+| Trophoblast `V_t` (`v_trophoblast`) | 2.68 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal capillary `V_fc` (`v_fetal_capillary`) | 1.34 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal vein `V_fv` (`v_fetal_vein`) | 0.15 mL, fixed | Table 1 (Kurosawa 2020) |
+| Fetal reservoir `V_fr` (`v_fetal_reservoir`) | 150 mL, fixed | Table 1 (Kopecky 1999) |
 | MVM passive diffusion `PS_MVM,diff` (`lps_mvm_diff`) | 5.92 mL/min | Table 1 "Value" (Fitted) |
 | MVM P-gp active efflux `PS_MVM,act,eff` (`lps_mvm_active_efflux`) | 1.25 mL/min | Table 1 "Value" (Fitted) |
 | BM passive diffusion `PS_BM,diff` (`lps_basal_membrane_diffusion`) | 2.3 mL/min | Table 1 "Value" (Fitted) |

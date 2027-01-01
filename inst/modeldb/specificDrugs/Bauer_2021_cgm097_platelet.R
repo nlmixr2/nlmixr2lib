@@ -24,18 +24,10 @@ Bauer_2021_cgm097_platelet <- function() {
     "Br J Cancer. 2021;125(5):687-698. doi:10.1038/s41416-021-01444-4.",
     "Model equations in Supplementary Data; parameter estimates in",
     "Supplementary Table S2 (PK and PD Platelet rows).",
-    sep = " "
+    pow_drug_effect_indirect = " "
   )
   vignette <- "Bauer_2021_cgm097"
-  paper_specific_parameters <- c(
-    "lalp",
-    "lslpd",
-    "lslpi",
-    "sep",
-    "spw",
-    "cfr",
-    "locpw"
-  )
+  paper_specific_parameters <- c("lincrement_plt_transfusion", "coef_effect_pow_feedback_systemic")
 
   units <- list(
     time = "h",
@@ -162,24 +154,24 @@ Bauer_2021_cgm097_platelet <- function() {
     # ================================================================
     lrbase <- log(276); label("Baseline platelet count PLTz (10^9/L)") # Table S2 PD Platelet: PLTz 276 (RSE 6%)
     lmtt <- log(264); label("Mean maturation time of drug-affected cells MMT (h)") # Table S2 PD Platelet: MMT 264 (RSE 13%)
-    lalp <- log(27.8); label("Platelet transfusion dose increment Alp (10^9/L)") # Table S2 PD Platelet: Alp 27.8 (RSE 27%)
+    lincrement_plt_transfusion <- log(27.8); label("Platelet transfusion dose increment Alp (10^9/L)") # Table S2 PD Platelet: Alp 27.8 (RSE 27%)
     lke0 <- log(3.29e-08); label("Effect-compartment equilibration rate ke0 (1/h)") # Table S2 PD Platelet: ke0 3.29e-08 (RSE 12%)
-    lslpd <- log(3.93e-05); label("Direct thrombocytopenia potency SlPd (mL/ng)") # Table S2 PD Platelet: SlPd 3.93e-05 (RSE 9%)
-    lslpi <- fixed(log(0.0176)); label("Indirect thrombocytopenia potency through the effect compartment SlPi (mL/ng)") # Table S2 PD Platelet: SlPi 0.0176 (fixed)
-    sep <- 0.74; label("Power on the effect-compartment term in the indirect drug effect SEP (unitless)") # Table S2 PD Platelet: SEP 0.74 (RSE 0.46%)
-    spw <- 0.595; label("Systemic feedback power Spw (unitless)") # Table S2 PD Platelet: Spw 0.595 (RSE 7%)
-    cfr <- -1.62; label("Drug effect potency on systemic feedback cfr (mL/ng)") # Table S2 PD Platelet: cfr -1.62 (RSE 20%)
-    locpw <- 0.146; label("Local feedback power lPW (unitless)") # Table S2 PD Platelet: lPW 0.146 (RSE 6%)
+    lslope_direct <- log(3.93e-05); label("Direct thrombocytopenia potency SlPd (mL/ng)") # Table S2 PD Platelet: SlPd 3.93e-05 (RSE 9%)
+    lslope_indirect <- fixed(log(0.0176)); label("Indirect thrombocytopenia potency through the effect compartment SlPi (mL/ng)") # Table S2 PD Platelet: SlPi 0.0176 (fixed)
+    pow_drug_effect_indirect <- 0.74; label("Power on the effect-compartment term in the indirect drug effect SEP (unitless)") # Table S2 PD Platelet: SEP 0.74 (RSE 0.46%)
+    pow_feedback_systemic <- 0.595; label("Systemic feedback power Spw (unitless)") # Table S2 PD Platelet: Spw 0.595 (RSE 7%)
+    coef_effect_pow_feedback_systemic <- -1.62; label("Drug effect potency on systemic feedback cfr (mL/ng)") # Table S2 PD Platelet: cfr -1.62 (RSE 20%)
+    pow_feedback_local <- 0.146; label("Local feedback power lPW (unitless)") # Table S2 PD Platelet: lPW 0.146 (RSE 6%)
 
     etalrbase ~ 0.154651 # Table S2 PD Platelet: IIV PLTz 40.9% CV; log(1 + 0.409^2)
     etalmtt ~ fixed(0.115614) # Table S2 PD Platelet: IIV MMT 35% CV; log(1 + 0.35^2)
-    etalalp ~ fixed(0.398776) # Table S2 PD Platelet: IIV Alp 70% CV; log(1 + 0.7^2)
+    etalincrement_plt_transfusion ~ fixed(0.398776) # Table S2 PD Platelet: IIV Alp 70% CV; log(1 + 0.7^2)
     etalke0 ~ fixed(0.086178) # Table S2 PD Platelet: IIV ke0 30% CV; log(1 + 0.3^2)
-    etalslpd ~ fixed(0.086178) # Table S2 PD Platelet: IIV SlPd 30% CV; log(1 + 0.3^2)
-    etalslpi ~ 2.385086 # Table S2 PD Platelet: IIV SlPi 314% CV (RSE 17%); log(1 + 3.14^2)
-    etaspw ~ fixed(0.039221) # Table S2 PD Platelet: IIV Spw 20% CV; log(1 + 0.2^2)
-    etacfr ~ fixed(0.693147) # Table S2 PD Platelet: IIV cfr 100% CV; log(1 + 1^2)
-    etalocpw ~ fixed(0.039221) # Table S2 PD Platelet: IIV lPW 20% CV; log(1 + 0.2^2)
+    etalslope_direct ~ fixed(0.086178) # Table S2 PD Platelet: IIV SlPd 30% CV; log(1 + 0.3^2)
+    etalslope_indirect ~ 2.385086 # Table S2 PD Platelet: IIV SlPi 314% CV (RSE 17%); log(1 + 3.14^2)
+    etapow_feedback_systemic ~ fixed(0.039221) # Table S2 PD Platelet: IIV Spw 20% CV; log(1 + 0.2^2)
+    etacoef_effect_pow_feedback_systemic ~ fixed(0.693147) # Table S2 PD Platelet: IIV cfr 100% CV; log(1 + 1^2)
+    etapow_feedback_local ~ fixed(0.039221) # Table S2 PD Platelet: IIV lPW 20% CV; log(1 + 0.2^2)
 
     addSd_circ_plt <- fixed(5); label("Additive residual error on platelet count (10^9/L)") # Table S2 PD Platelet: sigma_add 5 (fixed)
     propSd_circ_plt <- 0.152; label("Proportional residual error on platelet count (fraction)") # Table S2 PD Platelet: sigma_prop 0.152 (RSE 4%)
@@ -210,13 +202,13 @@ Bauer_2021_cgm097_platelet <- function() {
     # ---- Platelet layer (modified Friberg) ----
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt + etalmtt)
-    alp <- exp(lalp + etalalp)
+    increment_plt_transfusion <- exp(lincrement_plt_transfusion + etalincrement_plt_transfusion)
     ke0 <- exp(lke0 + etalke0)
-    slpd <- exp(lslpd + etalslpd)
-    slpi <- exp(lslpi + etalslpi)
-    spw_i <- spw * exp(etaspw)
-    cfr_i <- cfr * exp(etacfr)
-    locpw_i <- locpw * exp(etalocpw)
+    slope_direct <- exp(lslope_direct + etalslope_direct)
+    slope_indirect <- exp(lslope_indirect + etalslope_indirect)
+    spw_i <- pow_feedback_systemic * exp(etapow_feedback_systemic)
+    cfr_i <- coef_effect_pow_feedback_systemic * exp(etacoef_effect_pow_feedback_systemic)
+    locpw_i <- pow_feedback_local * exp(etapow_feedback_local)
 
     ktr <- 4 / mtt
 
@@ -228,7 +220,7 @@ Bauer_2021_cgm097_platelet <- function() {
     # max(., 0): past-dose integration noise can take the effect state or
     # Cc slightly negative, where the non-integer power SEP is NaN.
     epos <- max(effect, 0)
-    ep <- slpi * epos^sep + slpd * Cc
+    ep <- slope_indirect * epos^pow_drug_effect_indirect + slope_direct * Cc
 
     # Feedbacks; floor the denominators so a transient near-zero count
     # cannot make the ratio Inf/NaN.
@@ -251,7 +243,7 @@ Bauer_2021_cgm097_platelet <- function() {
 
     # Platelet transfusions enter circ_plt as dose events; each unit dose
     # delivers the fixed transfusion increment Alp (10^9/L).
-    f(circ_plt) <- alp
+    f(circ_plt) <- increment_plt_transfusion
 
     circ_plt ~ add(addSd_circ_plt) + prop(propSd_circ_plt)
   })

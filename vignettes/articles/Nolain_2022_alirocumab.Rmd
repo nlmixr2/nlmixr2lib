@@ -68,10 +68,10 @@ paper. The equations follow Table 3.
 | kclear (`kint`) | 0.127 /day | Table 4 |
 | kdeg | 1.34 /day | Table 4 |
 | kD (`kd`) | 0.58 nM (fixed, in vitro) | Table 4, Table 3 |
-| kon (`k1`) | 559 /nM/day (fixed) | Table 4, Sect. 3.2.1 |
+| kon (`kon`) | 559 /nM/day (fixed) | Table 4, Sect. 3.2.1 |
 | kout | 0.260 /day | Table 4 |
 | Imax (no statin) | 74.1% (logit-normal) | Table 4 |
-| IC50 of free PCSK9 (`ki50`) | 6.03 nM | Table 4 |
+| IC50 of free PCSK9 (`ic50_pcsk9`) | 6.03 nM | Table 4 |
 | Hill coefficient gamma | 11.6 | Table 4 |
 | Statin on Vc | x 1.75 | Table 4, Eq. 3 |
 | Statin on Imax | + 0.140 | Table 4, Eq. 5 |
@@ -142,8 +142,8 @@ events <- make_events(cov, regimens, obs_times)
 # Simulation
 
 Observation rows sit on the `central` state with `dvid = 1`; rxode2 returns
-every model output (total alirocumab `Cc`, total PCSK9 `Ctotal_target`,
-`ldl`, free PCSK9 `pfree`) on each of those rows. Concentrations below are
+every model output (total alirocumab `Cc`, total PCSK9 `Ctarget_total`,
+`ldl`, free PCSK9 `target_conc_unbound`) on each of those rows. Concentrations below are
 individual predictions (between-subject variability, no residual error).
 
 ```{r simulate}
@@ -159,7 +159,7 @@ stopifnot(!anyNA(sim$Cc), !anyNA(sim$ldl))
 ```{r vpc, fig.height = 8}
 vpc <- sim |>
   select(treatment, time, `Total alirocumab (nM)` = Cc,
-         `Total PCSK9 (nM)` = Ctotal_target, `Free PCSK9 (nM)` = pfree,
+         `Total PCSK9 (nM)` = Ctarget_total, `Free PCSK9 (nM)` = target_conc_unbound,
          `LDL-C change from baseline (%)` = ldl_pct) |>
   pivot_longer(-c(treatment, time), names_to = "output") |>
   group_by(treatment, time, output) |>
@@ -199,7 +199,7 @@ typ <- rxode2::rxSolve(ui, typ_events, omega = NA, sigma = NA,
 
 typ |>
   select(treatment, statin, time, `a: Total alirocumab (nM)` = Cc,
-         `b: Free PCSK9 (nM)` = pfree, `c: LDL-C change from baseline (%)` = ldl_pct) |>
+         `b: Free PCSK9 (nM)` = target_conc_unbound, `c: LDL-C change from baseline (%)` = ldl_pct) |>
   pivot_longer(-c(treatment, statin, time), names_to = "panel") |>
   ggplot(aes(time, value, colour = treatment, linetype = statin)) +
   geom_line() +
@@ -216,7 +216,7 @@ fig4 <- typ |>
   group_by(treatment, CONMED_STATIN) |>
   summarise(
     cmax_first = max(Cc[time < 14]),
-    pfree_day14 = pfree[time == 13.5],
+    pfree_day14 = target_conc_unbound[time == 13.5],
     ldl_plateau = min(ldl_pct),
     .groups = "drop"
   )
@@ -271,7 +271,7 @@ fig2_sim <- bind_rows(lapply(names(fig2_scenarios), function(nm) {
   sc <- fig2_scenarios[[nm]]
   # The p75 scenario moves only the covariate inside the IC50 equation (Eq. 6)
   # and keeps the PCSK9 turnover at the median baseline, as Figure 2b does.
-  m <- rxode2::ini(sc$mod, lki50 = log(6.03 * (sc$ic50_pcsk9 / 6.99)^0.930))
+  m <- rxode2::ini(sc$mod, lic50_pcsk9 = log(6.03 * (sc$ic50_pcsk9 / 6.99)^0.930))
   ev <- mutate(fig2_events, CONMED_STATIN = sc$statin)
   rxode2::rxSolve(m, ev, omega = NA, sigma = NA, returnType = "data.frame") |>
     mutate(scenario = nm, id = 1L)
@@ -372,7 +372,7 @@ closed_form <- 100 * imax_typ * h0
 mech_summary <- mech |>
   group_by(treatment, CONMED_STATIN) |>
   summarise(
-    ptot_range = diff(range(Ctotal_target)),
+    ptot_range = diff(range(Ctarget_total)),
     ldl_range = diff(range(ldl)),
     max_ldl_drop = 100 * (1 - min(ldl) / 140),
     .groups = "drop"
@@ -447,8 +447,8 @@ as.data.frame(nca$result) |>
   `a = [Atot] - [Ptot] - kss` is negative, which avoids cancellation when the
   drug is far below the target.
 * **Parameter names.** The paper's complex clearance rate `kclear` is stored
-  as the canonical `kint`, `kon` as `k1`, `kD` as `kd`, and the IC50 of
-  **free PCSK9** (a target concentration, not a drug concentration) as `ki50`.
+  as the canonical `kint`, `kon` as `kon`, `kD` as `kd`, and the IC50 of
+  **free PCSK9** (a target concentration, not a drug concentration) as `ic50_pcsk9`.
 * **Dropped covariates.** The statin effect on kout, the sex effect on Imax
   and the baseline-PCSK9 effect on kdeg were tested a priori and removed in
   the covariate reduction step (Sect. 3.2.2); they are not encoded.

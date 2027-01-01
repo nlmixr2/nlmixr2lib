@@ -108,6 +108,8 @@ Brussee_2016_arginine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("coef_rbase_arg_time", "coef_rbase_arg_time_squared", "lsl_no", "lsl_ef")
+
   ini({
     # =====================================================================
     # PK MODEL (exogenous L-arginine)
@@ -142,8 +144,8 @@ Brussee_2016_arginine <- function() {
     # scales the whole baseline trajectory.
     # =====================================================================
     lrbase_arg <- log(6.07)  ; label("Typical baseline arginine at symptom onset (mg/L)")                 # Brussee 2016 Table 2 (Arg_0 = 6.07 mg/L, RSE 5.7%)
-    theta_t1   <- 0.0365     ; label("First-order recovery coefficient of arginine baseline (mg/L/h)")    # Brussee 2016 Table 2 (theta_t1 = 0.0365, RSE 50.4%)
-    theta_t2   <- -0.0000348 ; label("Second-order recovery coefficient of arginine baseline (mg/L/h^2)") # Brussee 2016 Table 2 (theta_t2 = -3.48e-5, RSE 53.4%)
+    coef_rbase_arg_time   <- 0.0365     ; label("First-order recovery coefficient of arginine baseline (mg/L/h)")    # Brussee 2016 Table 2 (theta_t1 = 0.0365, RSE 50.4%)
+    coef_rbase_arg_time_squared   <- -0.0000348 ; label("Second-order recovery coefficient of arginine baseline (mg/L/h^2)") # Brussee 2016 Table 2 (theta_t2 = -3.48e-5, RSE 53.4%)
 
     # =====================================================================
     # PD MODEL: NITRIC OXIDE (paper Eq. 2)
@@ -207,7 +209,7 @@ Brussee_2016_arginine <- function() {
     # observation window t_paper goes from 48 to ~96 h.
     t_sym      <- time + 48
     arg_0      <- exp(lrbase_arg)
-    bl_arg_typ <- arg_0 + theta_t1 * t_sym + theta_t2 * t_sym * t_sym
+    bl_arg_typ <- arg_0 + coef_rbase_arg_time * t_sym + coef_rbase_arg_time_squared * t_sym * t_sym
     bl_arg     <- bl_arg_typ * exp(etalrbase_arg)
 
     # ===== PD baselines (per-subject) =====

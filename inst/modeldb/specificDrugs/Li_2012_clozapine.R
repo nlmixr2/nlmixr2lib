@@ -185,7 +185,7 @@ Li_2012_clozapine <- function() {
     # validated by the ratio of the mean amount of norclozapine to the
     # mean amount of clozapine at steady-state in these articles
     # [refs 22, 23]"). Linear-scale (in [0, 1]), wrapped in fixed().
-    kf  <- fixed(0.66); label("Fraction of absorbed clozapine converted to norclozapine; in [0, 1] (unitless)")  # Li 2012 Table 2: KF = 0.66 (Fixed)
+    fm  <- fixed(0.66); label("Fraction of absorbed clozapine converted to norclozapine; in [0, 1] (unitless)")  # Li 2012 Table 2: KF = 0.66 (Fixed)
 
     # Apparent oral clearance of norclozapine (CLM) and apparent volume
     # of distribution of norclozapine (VM) at the female-nonsmoker
@@ -279,7 +279,7 @@ Li_2012_clozapine <- function() {
     # only a 4% bias absorbed into the apparent CLM / VM estimates.
     d/dt(depot)           <- -ka * depot
     d/dt(central)         <-  ka * depot - (cl / vc) * central
-    d/dt(central_norcloz) <-  kf * (cl / vc) * central - (cl_norcloz / vc_norcloz) * central_norcloz
+    d/dt(central_norcloz) <-  fm * (cl / vc) * central - (cl_norcloz / vc_norcloz) * central_norcloz
 
     # Plasma concentrations. Both observation variables are in umol/L
     # to match the source paper's reporting (Methods 'Determination of

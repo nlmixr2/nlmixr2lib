@@ -51,13 +51,13 @@ which lets the model make genuine out-of-sample predictions.
 * **AMP system** (`Holt_2022_polyarginine`): E. coli DH5-alpha grown in LB broth
   (Lennox) at 30 or 37 C. Nine environmental conditions (A1-A3, B1-B3, C1-C3)
   were produced by varying temperature and broth concentration, which jointly
-  set the growth rate `r` and the effective activation rate `kcat`
+  set the growth rate `kgrow` and the effective activation rate `kcat`
   (Table EV3). The carrying capacity `Bmax = 5e5 CFU/uL` was confirmed across
   all conditions (Figure EV3).
 * **TM-TMP system** (`Holt_2022_trimethoprim`): E. coli UTI89 (a uropathogenic
   strain) grown in LB broth or PBS at 37 C. The growth rate was controlled by
-  broth concentration: `r` = 1.7 /h (75% broth, high growth) versus
-  `r` = 0.1 /h (0% broth / PBS, low growth).
+  broth concentration: `kgrow` = 1.7 /h (75% broth, high growth) versus
+  `kgrow` = 0.1 /h (0% broth / PBS, low growth).
 
 The full metadata is available programmatically, e.g.
 `readModelDb("Holt_2022_polyarginine")()$population`.
@@ -86,7 +86,7 @@ Above a critical value `BAHcrit` the bacteria outpace activation and *escape*
 treatment (grow to `Bmax`); below it the prodrug *succeeds* (bacteria die). The
 paper reports `BAHcrit` is approximately `-11.37` for the AMP system and
 `-11.3` (range `-11.5` to `-11.1`) for the TM-TMP system, and depends only on
-the ratio `a/b`, not on `r`, `kcat`, `Km` or `Bmax` (Figure EV9).
+the ratio `a/b`, not on `kgrow`, `kcat`, `Km` or `Bmax` (Figure EV9).
 
 # Source trace
 
@@ -96,7 +96,7 @@ per-millilitre (TM-TMP) working units, following the published MATLAB code.
 
 | Parameter | AMP value | TM-TMP value | Source |
 |-----------|-----------|--------------|--------|
-| `r` (growth rate, 1/h) | 0.1 (A1; range 0.1-3) | 1.7 (75% broth; 0.1 at 0%) | Table EV3 / Results |
+| `kgrow` (growth rate, 1/h) | 0.1 (A1; range 0.1-3) | 1.7 (75% broth; 0.1 at 0%) | Table EV3 / Results |
 | `kcat` (activation, 1/h) | 2.5e11 (A1; range 0.7e10-25e10) | 1e11 | Table EV3 / Table EV4 |
 | `km` / `Km` | 9e12 copies/uL (~15 uM) | 1e16 copies/mL (16 uM) | code (Table EV2: 10 uM; Table EV4: 16 uM) |
 | `bmax` / `Bmax` | 5e5 CFU/uL | 1.5e9 CFU/mL | Table EV2 / code Fig5.m |
@@ -122,16 +122,16 @@ events <- function(amt, times = seq(0, 24, by = 0.5)) {
 }
 
 # Solve one (r, kcat) condition of a model; returns the time course.
-solve_condition <- function(mod, amt, r, kcat, times = seq(0, 24, by = 0.5)) {
+solve_condition <- function(mod, amt, kgrow, kcat, times = seq(0, 24, by = 0.5)) {
   s <- rxode2::rxSolve(
     mod, events(amt, times = times),
-    params = c(r = r, kcat = kcat),
+    params = c(kgrow = kgrow, kcat = kcat),
     addlKeepsCov = FALSE
   )
   as.data.frame(s)[, c("time", "cfu", "bacteria", "locked", "unlocked", "act")]
 }
 
-bah <- function(r, kcat) log10(r / kcat)
+bah <- function(kgrow, kcat) log10(kgrow / kcat)
 
 amp_bmax <- 5e5
 amp_dose <- 4.8e14 # 800 uM prodrug in copies/uL
@@ -147,14 +147,14 @@ The nine conditions span the critical threshold. Conditions with
 ```{r amp-nine}
 conds <- tibble::tibble(
   label = c("A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"),
-  r = c(0.1, 0.14, 0.3, 0.5, 0.85, 2.2, 1.4, 1.6, 3),
+  kgrow = c(0.1, 0.14, 0.3, 0.5, 0.85, 2.2, 1.4, 1.6, 3),
   kcat = c(25, 13.6, 22, 15, 13.6, 1, 5.2, 4, 6) * 1e10
 ) |>
-  mutate(BAH = bah(r, kcat))
+  mutate(BAH = bah(kgrow, kcat))
 
 amp_tc <- conds |>
   rowwise() |>
-  reframe(solve_condition(amp, amp_dose, r, kcat), label = label, BAH = BAH) |>
+  reframe(solve_condition(amp, amp_dose, kgrow, kcat), label = label, BAH = BAH) |>
   mutate(norm = bacteria / amp_bmax)
 
 ggplot(amp_tc, aes(time, norm, colour = reorder(label, BAH))) +
@@ -211,18 +211,18 @@ stopifnot(
 
 # Deriving BAHcrit by simulation (Figure 2 / Figure EV7)
 
-Sweeping `r` and `kcat` over the studied ranges and plotting the steady-state
+Sweeping `kgrow` and `kcat` over the studied ranges and plotting the steady-state
 outcome against the BAH reproduces the sharp transition the paper derives from
 more than 2,500 simulations.
 
 ```{r amp-sweep}
 grid <- expand.grid(
-  r = 10^seq(-1, log10(3), length.out = 14),
+  kgrow = 10^seq(-1, log10(3), length.out = 14),
   kcat = 10^seq(10.0, 11.5, length.out = 14)
 ) |>
-  mutate(id = row_number(), BAH = bah(r, kcat))
+  mutate(id = row_number(), BAH = bah(kgrow, kcat))
 
-pars <- grid[, c("id", "r", "kcat")]
+pars <- grid[, c("id", "kgrow", "kcat")]
 evg <- do.call(rbind, lapply(grid$id, function(i) {
   d <- as.data.frame(events(amp_dose, times = c(0, 48)))
   d$id <- i
@@ -255,8 +255,8 @@ stopifnot(abs(bahcrit_sim - bahcrit_amp) < 0.5)
 # Figure 5: the TM-TMP prodrug system
 
 For the UTI89 + TM-TMP system the growth rate is the lever: at high growth
-(75% broth, `r` = 1.7) the BAH sits above threshold and the bacteria escape;
-reducing growth (0% broth, `r` = 0.1) drops the BAH below threshold and the
+(75% broth, `kgrow` = 1.7) the BAH sits above threshold and the bacteria escape;
+reducing growth (0% broth, `kgrow` = 0.1) drops the BAH below threshold and the
 prodrug succeeds.
 
 ```{r tmtmp}
@@ -265,9 +265,9 @@ tm_dose <- 7.525e15 # 12.5 uM prodrug in copies/mL
 tm_kcat <- 1e11
 
 tm_tc <- bind_rows(
-  solve_condition(tmtmp, tm_dose, r = 1.7, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
+  solve_condition(tmtmp, tm_dose, kgrow = 1.7, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
     mutate(scenario = "high growth (75% broth)"),
-  solve_condition(tmtmp, tm_dose, r = 0.1, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
+  solve_condition(tmtmp, tm_dose, kgrow = 0.1, kcat = tm_kcat, times = seq(0, 25, 0.5)) |>
     mutate(scenario = "low growth (0% broth)")
 ) |>
   mutate(norm = bacteria / tm_bmax)
@@ -304,8 +304,8 @@ a prodrug-success trajectory drives `B` to extinction, exactly the two
 end-states seen above.
 
 ```{r steady-state}
-escape <- solve_condition(amp, amp_dose, r = 3, kcat = 6e10, times = seq(0, 72, 1))
-success <- solve_condition(amp, amp_dose, r = 0.1, kcat = 2.5e11, times = seq(0, 72, 1))
+escape <- solve_condition(amp, amp_dose, kgrow = 3, kcat = 6e10, times = seq(0, 72, 1))
+success <- solve_condition(amp, amp_dose, kgrow = 0.1, kcat = 2.5e11, times = seq(0, 72, 1))
 stopifnot(
   abs(last(escape$bacteria) - amp_bmax) / amp_bmax < 1e-3, # escape -> Bmax
   last(success$bacteria) < 1 # success -> extinction
@@ -318,7 +318,7 @@ decay term `b * B * U`. Integrating that loss over a success trajectory must
 account for the entire drop in total drug.
 
 ```{r mass-balance}
-mb <- solve_condition(amp, amp_dose, r = 0.1, kcat = 2.5e11, times = seq(0, 24, 0.25))
+mb <- solve_condition(amp, amp_dose, kgrow = 0.1, kcat = 2.5e11, times = seq(0, 24, 0.25))
 total0 <- amp_dose
 total_end <- last(mb$locked) + last(mb$unlocked)
 # cumulative decay loss, trapezoidal integral of b * B * U
@@ -349,7 +349,7 @@ sprintf("drug lost = %.3g, integrated decay = %.3g, rel. error = %.2g%%",
 * **`kdeath_bacteria` and `kdecay_unlocked` held constant within each system.** The authors measured the
   bacterial death rate `kdeath_bacteria` and the drug decay rate `kdecay_unlocked` once per system and held
   them fixed across the environmental conditions (Discussion; Tables EV2 and
-  EV4). Only `r` and `kcat` vary across conditions.
+  EV4). Only `kgrow` and `kcat` vary across conditions.
 * **Deterministic model: no IIV or residual error.** Parameters were measured
   independently in isolated subsystems rather than estimated by nonlinear
   mixed-effects fitting, so the paper reports no between-subject variability or
@@ -366,4 +366,4 @@ sprintf("drug lost = %.3g, integrated decay = %.3g, rel. error = %.2g%%",
   and depends on the ratio `a/b` (Figure EV9).
 * **Default conditions.** `Holt_2022_polyarginine` defaults to condition A1 and
   `Holt_2022_trimethoprim` to the 75% broth (high-growth) condition. Override
-  `r` and `kcat` via `rxSolve(params = ...)` to reproduce any other condition.
+  `kgrow` and `kcat` via `rxSolve(params = ...)` to reproduce any other condition.

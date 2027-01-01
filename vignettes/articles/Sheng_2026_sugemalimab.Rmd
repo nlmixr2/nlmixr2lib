@@ -100,9 +100,9 @@ Supplementary Data S2.
 | `propSd` | 0.169 | Table S2 |
 | `CL = CLT * exp(-Kdes * t) + CL0`, two-compartment ODEs | -- | Control stream `$DES`; main-text equations |
 | PFS (investigator) `lhaz_base_p1/p2/p3` | log(0.039), log(0.099), log(0.282) per month | Table S3 |
-| PFS (investigator) `gomp_haz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0638, log(0.908), log(1.457) | Table S3 |
+| PFS (investigator) `haz_gompertz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0638, log(0.908), log(1.457) | Table S3 |
 | PFS (BICR) `lhaz_base_p1/p2/p3` | log(0.043), log(0.16), log(0.347) per month | Table S3 |
-| PFS (BICR) `gomp_haz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0768, log(0.876), log(1.485) | Table S3 |
+| PFS (BICR) `haz_gompertz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0768, log(0.876), log(1.485) | Table S3 |
 | OS `lhaz_base`, `cov_ctrough_haz` | log(0.137) per month, log(0.798) | Table S3 |
 | PFS hazard, baseline pieces at 1 and 4 months | -- | Table S3 footnote; PFS control stream `$DES` |
 | OS constant hazard | -- | Table S3 footnote; OS control stream `$DES` |

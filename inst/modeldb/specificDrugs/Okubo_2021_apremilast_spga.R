@@ -56,7 +56,7 @@ Okubo_2021_apremilast_spga <- function() {
   paper_specific_parameters <- c(
     "asym_pbo",
     "bsl_pbo",
-    "lkdrug"
+    "lkdrug_apremilast"
   )
 
   population <- list(
@@ -93,7 +93,7 @@ Okubo_2021_apremilast_spga <- function() {
     # interval 0.5783-0.5786), so kdrug = -log(1 - 0.5784) / 16 = 0.0540/week.
     # Figure S3C (population predictions over weeks 2-24) confirms the gradual
     # onset; a constant 0.58 scaling does not reproduce it.
-    lkdrug <- log(0.0540); label("First-order onset rate constant of the drug effect; back-solved, not printed (1/week)") # back-solved from Table S1 and Results 3.3; see vignette Assumptions and deviations
+    lkdrug_apremilast <- log(0.0540); label("First-order onset rate constant of the drug effect; back-solved, not printed (1/week)") # back-solved from Table S1 and Results 3.3; see vignette Assumptions and deviations
 
     # Japanese race multipliers (Table S2 'If Japanese' rows)
     cov_race_japanese_bsl_pbo <- 0.682; label("Multiplicative factor on the intercept for Japanese subjects (unitless)") # Table S2: If Japanese x 0.682 (RSE 20.2%)
@@ -107,7 +107,7 @@ Okubo_2021_apremilast_spga <- function() {
 
   model({
     kpbo <- exp(lkplacebo)
-    kdrug <- exp(lkdrug)
+    kdrug_apremilast <- exp(lkdrug_apremilast)
     auc50 <- exp(lauc50)
 
     bsl <- bsl_pbo * cov_race_japanese_bsl_pbo^RACE_JAPANESE
@@ -117,7 +117,7 @@ Okubo_2021_apremilast_spga <- function() {
     # Appendix S5: placebo model with an exponential delay component and an
     # Emax drug-effect model with an exponential delay component; time in weeks.
     pbo <- asym * (1 - exp(-kpbo * time))
-    drug <- emax_i * AUC_APREMILAST / (auc50 + AUC_APREMILAST) * (1 - exp(-kdrug * time))
+    drug <- emax_i * AUC_APREMILAST / (auc50 + AUC_APREMILAST) * (1 - exp(-kdrug_apremilast * time))
     logit_spga01 <- bsl + pbo + drug
 
     prob_spga01 <- expit(logit_spga01)

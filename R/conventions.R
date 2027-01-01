@@ -340,6 +340,70 @@
   # not a deviant SD name.
   residualError = c("propSd", "addSd", "expSd", "powExp"),
   transformPrefixes = c("l", "logit", "probit"),
+  # A Greek letter, or the abbreviation papers and control streams write for
+  # it, is a paper's symbol and not a name: see .greekLedName().
+  greekLetterTokens = c(
+    "alpha",
+    "alfa",
+    "beta",
+    "gamma",
+    "gam",
+    "delta",
+    "epsilon",
+    "eps",
+    "zeta",
+    "theta",
+    "kappa",
+    "lambda",
+    "lam",
+    "mu",
+    "rho",
+    "sigma",
+    "tau",
+    "phi",
+    "psi",
+    "omega"
+  ),
+  # Names biology itself writes with a leading Greek letter: an analyte, a
+  # cell, a receptor, a protein chain. Matched whole or before `_`.
+  greekLedNames = c(
+    "alfacalcidol",
+    "alpha_agonist",
+    "alpha_blocker",
+    "alpha_fetoprotein",
+    "alpha_glucosidase",
+    "alpha_secretase",
+    "alpha_synuclein",
+    "alpha_toxin",
+    "alpha1_acid",
+    "alpha1_antitrypsin",
+    "alpha2_agonist",
+    "beta_agonist",
+    "beta_amyloid",
+    "beta_blocker",
+    "beta_catenin",
+    "beta_cell",
+    "beta_glucuronidase",
+    "beta_hcg",
+    "beta_lactam",
+    "beta_lactamase",
+    "beta_secretase",
+    "beta2_agonist",
+    "beta2_microglobulin",
+    "betaine",
+    "delta_opioid",
+    "delta9_thc",
+    "deltamethrin",
+    "gamma_globulin",
+    "gamma_gt",
+    "gamma_secretase",
+    "kappa_light",
+    "kappa_opioid",
+    "lambda_light",
+    "mu_opioid",
+    "sigma_receptor",
+    "tau_protein"
+  ),
   # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.
   # The pattern accepts up to 6 underscore-separated tokens after the
   # leading "cov_" to accommodate compound covariates (RACE_BLACK,
@@ -755,13 +819,15 @@
   # `stratum-level` entries of that register, a level is the lower-cased
   # remainder of a registered indicator covariate in one of these families
   # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`,
-  # CONMED_AZITHROMYCIN -> `azithromycin`), so a ratified tumour type, route,
-  # study or comedication is a level without a second entry.
+  # CONMED_AZITHROMYCIN -> `azithromycin`, STUDYARM_ESKD -> `eskd`), so a
+  # ratified tumour type, route, study, comedication or trial arm is a level
+  # without a second entry.
   stratumCovariateFamilies = c(
     route = "ROUTE_",
     tumour = "TUMTP_",
     study = "STUDY_",
-    comedication = "CONMED_"
+    comedication = "CONMED_",
+    studyarm = "STUDYARM_"
   ),
   # Levels that are indices rather than names: paper-local studies `study1`,
   # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
@@ -888,6 +954,12 @@
     # assayed matrix with its own cross-validated assay. Founding example:
     # Shenje_2019_prednisolone_pericardial.R.
     "pericardial fluid",
+    # Airway secretions recovered by endotracheal suctioning in intubated
+    # patients, weighed and homogenised before assay (concentration per gram
+    # of aspirate). Distinct from epithelial lining fluid and from lavage: no
+    # liquid is instilled, and the source papers treat it as a separate matrix.
+    # Founding example: Gregoire_2026_amikacin_tracheal.R.
+    "tracheal aspirate",
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
@@ -1224,14 +1296,7 @@
 # be a name suffix and is dropped, as is one that is already a metabolite
 # suffix or CL component.
 .stratumLevels <- function(paramEntries, covariateNames, conv) {
-  derived <- character()
-  for (strat in names(conv$stratumCovariateFamilies)) {
-    pre <- conv$stratumCovariateFamilies[[strat]]
-    hits <- covariateNames[startsWith(covariateNames, pre)]
-    toks <- tolower(substring(hits, nchar(pre) + 1L))
-    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
-    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
-  }
+  derived <- .derivedStratumLevels(covariateNames, conv)
   explicit <- character()
   for (e in paramEntries) {
     if (identical(e$type, "stratum-level")) {
@@ -1243,6 +1308,31 @@
   taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
   derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
   c(explicit, derived)
+}
+
+# Level tokens the family columns among `covariateNames` give: `TUMTP_NPC` is
+# the level `npc` of the stratifier `tumour`.
+.derivedStratumLevels <- function(covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  derived
+}
+
+# The registered levels plus those of a model's own family columns. A column
+# one paper uses has no register entry, so its level is known only from the
+# model that declares it; a registered meaning of the same token wins.
+.withModelStratumLevels <- function(conv, covariateNames) {
+  # `names()` of a model with no covariateData is NULL.
+  own <- .derivedStratumLevels(as.character(covariateNames), conv)
+  taken <- c(names(conv$stratumLevels), conv$registeredMetabolites, conv$clComponents)
+  own <- own[!duplicated(names(own)) & !(names(own) %in% taken)]
+  c(conv$stratumLevels, own)
 }
 
 # Stratifier of a level token, or NA when the token is not a registered level.
@@ -1472,9 +1562,9 @@
 # transform prefix and `_` are set aside. This is what stops a model reinventing
 # a registered concept under a new spelling -- `CLrenal` for `lcl_renal`,
 # `f_max` for `Fmax`, `k_pc` for `Kpc` -- which is the drift the register exists
-# to prevent. It is deliberately independent of whether the name is
-# grandfathered or declared mechanism-local: neither is a reason to admit a
-# second spelling of a registered concept.
+# to prevent. It is deliberately independent of whether the name is declared
+# mechanism-local: that is no reason to admit a second spelling of a registered
+# concept.
 #
 # Comparison is exact after normalisation, never approximate. An edit-distance
 # test was measured against the 1,120 unregistered names of the 2026-12-20
@@ -1818,34 +1908,6 @@
     return(NA_character_)
   }
   unname(stems$aliases[[hit[[1L]]]])
-}
-
-.unregisteredParameterNamesPath <- function() {
-  p <- system.file("references", "unregistered-parameter-names.txt", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/unregistered-parameter-names.txt in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-# Fixed-effect names that shipped before the registration rule existed. One
-# name per line; `#` starts a comment.
-.readUnregisteredParameterNames <- function(path = .unregisteredParameterNamesPath()) {
-  x <- trimws(sub("#.*$", "", readLines(path, warn = FALSE)))
-  x[nzchar(x)]
-}
-
-.loadUnregisteredParameterNames <- function(force = FALSE) {
-  if (!force && !is.null(.covariateRegisterCache$unregisteredParameterNames)) {
-    return(.covariateRegisterCache$unregisteredParameterNames)
-  }
-  out <- .readUnregisteredParameterNames()
-  .covariateRegisterCache$unregisteredParameterNames <- out
-  out
 }
 
 .nlmixr2libCovariateAliasMap <- function() {

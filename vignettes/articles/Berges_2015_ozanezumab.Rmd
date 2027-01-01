@@ -66,7 +66,7 @@ the "PKPD model" Results paragraph.
 | `le0` (E0)                  | `log(6.04)` %       | Table 2: E0 = 6.04 % (RSE 26%) |
 | `lemax` (Emax)              | `fixed(log(100))` % | Table 2: Emax = 100 % (Fixed) |
 | `lec50` (EC50)              | `log(24.9)` ug/mL   | Table 2: EC50 = 24.9 ug/mL (RSE 10%) |
-| `lgamma` (Hill exponent)    | `log(1.94)`         | Table 2: gamma = 1.94 (RSE 14%) |
+| `lhill` (Hill exponent)    | `log(1.94)`         | Table 2: gamma = 1.94 (RSE 14%) |
 | `etalcl` (BSV variance on CL) | `0.063`           | Table 2: variance 0.063 (CV 25%, RSE 21%) |
 | `etalvc` (BSV variance on Vc) | `0.0401`          | Table 2: variance 0.0401 (CV 20%, RSE 20%) |
 | `propSd` (PK proportional)  | `0.254`             | Table 2: CV_PK = 25.4% (RSE 5.0%) |

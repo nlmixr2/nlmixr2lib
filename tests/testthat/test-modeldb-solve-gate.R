@@ -266,14 +266,30 @@ knownLongLagModels <- c(
 # rtol = 1e-8 and maxsteps = 5e6. With those settings the probe's dose into
 # q_V_C_aCD47 solves on both paths and every state stays finite.
 #
-# A model that needs its doses apart in time is not listed here: it states its
-# schedule in .probeDoseSchedules (helper-solveProbe.R), and the probe doses it
-# on that schedule.
+# Nakamura_2024_covid19vaccine: the probe gives the primary dose (mrna1) and
+# the booster (mrna2) together at time 0, because the model reads the dose
+# history of both. The booster's induction delay (4.11 days) is shorter than
+# the primary's (13.01 days), so the booster arrives first. Until the primary
+# arrives, tad(mrna1) is NA and the combined log mRNA amount is NA, which
+# makes every state NaN; that happens whenever the booster is given less than
+# 8.9 days (13.01 - 4.11) after the primary. In the source's two-dose schedule
+# the booster follows the primary by a median 21 days (at most 40), so the
+# primary arrives first; with the booster at day 21 every state is
+# finite, and its vignette solves that schedule.
+#
+# Prokopiou_2015_radiation_nsclc: a dose is one radiation fraction and must be
+# amt = 1. Its state-dependent f(tumor_vol) is the whole volume change of one
+# fraction, -gamma_d * V * (1 - V / K), so the probe's amt = 100 removes a
+# hundred fractions' worth at once, drives the volume negative, and logistic
+# growth below zero diverges ("could not solve the system"). With amt = 1 the
+# probe solves, the dose changes the volume, and every state stays finite.
 probeUnsupportedModels <- c(
   "Kim_2024_islatravir",
   "Hopkins_2024_amisulpride",
   "Tan_2025_adomeglivant_ffh",
-  "Wang_2024_evorpacept_qsp"
+  "Wang_2024_evorpacept_qsp",
+  "Nakamura_2024_covid19vaccine",
+  "Prokopiou_2015_radiation_nsclc"
 )
 
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the

@@ -205,8 +205,8 @@ kd_pop   <- 0.142        # Sikma 2020 Table 3
 
 cupc_grid <- cc_wbc * kd_pop / (bmax_pop * hct_grid - cc_wbc) * 1000  # pg/mL
 
-ggplot(tibble(HCT = hct_grid, Cupc = cupc_grid),
-       aes(HCT, Cupc)) +
+ggplot(tibble(HCT = hct_grid, Cplasma_unbound = cupc_grid),
+       aes(HCT, Cplasma_unbound)) +
   geom_line() +
   labs(x = "Hematocrit (fraction)",
        y = "Unbound tacrolimus plasma concentration (pg/mL)",
@@ -249,12 +249,12 @@ typ_sim <- rxode2::rxSolve(mod_typical, events = typical_events) |>
 
 typ_long <- typ_sim |>
   pivot_longer(
-    cols = c(Cc, Cupc, Ctpc),
+    cols = c(Cc, Cplasma_unbound, Cplasma_total),
     names_to = "matrix", values_to = "conc"
   ) |>
   mutate(
     matrix = factor(matrix,
-                    levels = c("Cc", "Ctpc", "Cupc"),
+                    levels = c("Cc", "Cplasma_total", "Cplasma_unbound"),
                     labels = c("Whole blood (ng/mL)",
                                "Total plasma (pg/mL)",
                                "Unbound plasma (pg/mL)"))

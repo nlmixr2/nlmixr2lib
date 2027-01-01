@@ -207,7 +207,7 @@ Du_2019_magnesiumSulfate <- function() {
     # average for magnesium baseline levels)". Compare CcTotal, not Cc, against
     # the paper's therapeutic (1.5-2.5 mmol/L) and toxicity (3.5 mmol/L)
     # thresholds; divide by 24.305 to convert mg/L to mmol/L.
-    CcTotal <- Cc + exp(lrbase)
+    Cc_total <- Cc + exp(lrbase)
 
     Cc ~ prop(propSd) + add(addSd)
   })

@@ -102,7 +102,7 @@ collected here.
 | `lvp` (Vp/F) | 61.6 L | OSM Table 6 |
 | `lka_er` | 0.114 1/h | OSM Table 6 'Extended-Release KA' |
 | `ltlag_er` | 0.159 h | OSM Table 6 'Extended-Release Absorption Lag Time' |
-| `logitffo` | first-order share 27.5% | OSM Table 6 'Fraction ... Absorbed through Zero-Order Process' = 72.5% |
+| `logitf_first_order` | first-order share 27.5% | OSM Table 6 'Fraction ... Absorbed through Zero-Order Process' = 72.5% |
 | `ld2` | 3.39 h | OSM Table 6 'Zero-Order Absorption Duration' |
 | `lfrel_er` | 79.8% | OSM Table 6 'Bioavailability of the Extended-Release ...' |
 | `lka_ir` | 1.85 1/h | OSM Table 6 'Immediate-Release KA' |

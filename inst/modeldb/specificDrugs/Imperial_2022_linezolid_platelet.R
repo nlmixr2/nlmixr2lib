@@ -136,7 +136,7 @@ Imperial_2022_linezolid_platelet <- function() {
     lmtt <- log(150)
     label("Mean transit time, MTT = 4/ktr (h)")
     # Supp Table 7 'Mean transit time, MTT' = 150 h (RSE 5)
-    lgamma <- log(0.29)
+    lpow_feedback <- log(0.29)
     label("Homeostatic feedback exponent, gamma (unitless)")
     # Supp Table 7 'Homeostatic feedback parameter, gamma' = 0.29 (RSE 7)
     lic50 <- log(2.8)
@@ -188,7 +188,7 @@ Imperial_2022_linezolid_platelet <- function() {
     # ---- Friberg platelet layer (Supp Table 6) ----
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ic50 <- exp(lic50 + etalic50)
     emax <- exp(limax + etalimax)
 
@@ -197,7 +197,7 @@ Imperial_2022_linezolid_platelet <- function() {
     # Sigmoidal inhibition of proliferation by plasma linezolid.
     edrug <- emax * cp^hill / (ic50^hill + cp^hill)
 
-    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3

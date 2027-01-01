@@ -69,7 +69,7 @@ White **female** receiving a 400 mg **capsule**, no CYP3A4 inhibitor, CrCL
 | Structural model: 2-compartment, first-order absorption + lag time | n/a | Abstract; Results "Base model"; Table S3 |
 | `lcl` (CL/F pre-induction) | 3.88 L/h | Table 2 "CL/F (L/h)", RSE 4.6% |
 | `lcl_time` (auto-induction increment on CL/F) | 1.23 L/h | Table 2 "Induction change in CL (L/h)", RSE 13.6% |
-| `lkdes` (induction onset rate) | 693.147 /day, fixed | Table 2 "Induction t 1/2 (day)" = 0.001 fixed; `log(2)/0.001` |
+| `lcl_exp_kdes` (induction onset rate) | 693.147 /day, fixed | Table 2 "Induction t 1/2 (day)" = 0.001 fixed; `log(2)/0.001` |
 | Induction equation `CL(t) = CL0 + dCL*(1 - exp(-k*Day))` | n/a | Methods "Development of the population PK model"; Table S3 |
 | `lvc` (Vc/F) | 49.3 L | Table 2 "V c / F (L)", RSE 4.3% |
 | `lq` (Q/F) | 2.03 L/h | Table 2 "Q / F (L/h)", RSE 12.0% |

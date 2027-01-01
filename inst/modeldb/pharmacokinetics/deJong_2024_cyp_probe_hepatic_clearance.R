@@ -80,7 +80,7 @@ deJong_2024_cyp_probe_hepatic_clearance <- function() {
   )
 
   paper_specific_parameters <- c(
-    "dn",
+    "dispersion_number_liver",
     "liver_mass"
   )
 
@@ -119,7 +119,7 @@ deJong_2024_cyp_probe_hepatic_clearance <- function() {
     label("Microsomal protein per gram of liver (mg/g)") # Online Resource 1 Table 5 header: MPPGL 39.79 mg/g (Calvier 2019); Online Resource 3 line 117
     liver_mass <- fixed(1614)
     label("Human liver weight (g)") # Online Resource 1 Table 5 header: Weight human liver 1614 g (Calvier 2019); Online Resource 3 line 116
-    dn <- fixed(0.17)
+    dispersion_number_liver <- fixed(0.17)
     label("Axial dispersion number of the hepatic dispersion model (unitless)") # Methods after Eq. 4: DN set to 0.17; Online Resource 3 line 108
     fq_liver <- fixed(0.25)
     label("Fraction of cardiac output directed to the liver (fraction)") # Methods Eq. 9: Qh_inflammation = 0.25 * CO_inflammation
@@ -167,10 +167,10 @@ deJong_2024_cyp_probe_hepatic_clearance <- function() {
 
     # ---- Axial dispersion model for hepatic plasma clearance (Eqs. 1-4; Online Resource 3) ----
     rn <- (fu_eff / bpr_eff) * (clint_liver / q_liver)
-    a_disp <- sqrt(1 + 4 * rn * dn)
+    a_disp <- sqrt(1 + 4 * rn * dispersion_number_liver)
     eh <- 1 - 4 * a_disp / (
-      (1 + a_disp)^2 * exp((a_disp - 1) / (2 * dn)) -
-        (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dn))
+      (1 + a_disp)^2 * exp((a_disp - 1) / (2 * dispersion_number_liver)) -
+        (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dispersion_number_liver))
     )
     cl_plasma <- q_liver * eh * bpr_eff
   })

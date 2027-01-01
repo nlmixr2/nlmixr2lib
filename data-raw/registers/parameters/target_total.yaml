@@ -1,0 +1,22 @@
+names:
+- target_total
+type: paper-named-param
+role: Bare total target concentration.
+source_aliases:
+- alias: rtot
+  note: Earlier spelling of `target_total`.
+example_models:
+- Kim_2024_carmrna_invitro_qsp.R
+- Sten_2023_fitusiran_mpbpk_human.R
+- Weng_2015_PF05231023_dio_mouse_qsp.R
+former_names:
+- name: rtot
+  now: target_total
+  models: 8
+  step: binding-state
+- name: btk0
+  now: target_total
+  models: 1
+  step: short-names
+gloss: canonical bare total target concentration
+section: Paper-named mechanistic parameters

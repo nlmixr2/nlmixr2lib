@@ -100,7 +100,7 @@ every state except `P_mm`.
 | Probody transport and central clearance | Ippolito Appendix S1 Eqs S30-S33 |
 | Probody mono- and bivalent PD-L1 binding, 9 states per site | Ippolito Appendix S1 Eqs S57-S65 |
 | Out-of-synapse PD-L1 binding and turnover, 4 compartments | Ippolito Appendix S1 Eqs S66-S68 |
-| Unmasking equilibrium `K_M` = 1/175, unmasking rate `k_o` = 0.0116 /s | Ippolito Table S2 |
+| Unmasking equilibrium `K_M` = 1/175, unmasking rate `k_unmask_probody` = 0.0116 /s | Ippolito Table S2 |
 | Cleavage rate `k_cvg` = 1e-07 /s (tumour) | Ippolito Table S1, "Probody cleavage rate in TNBC" |
 | Extra-tumoral cleavage = 1% of the tumour rate | Ippolito Appendix S1, "Model implementation" |
 | All 237 remaining parameter values | Ippolito Table S2 |

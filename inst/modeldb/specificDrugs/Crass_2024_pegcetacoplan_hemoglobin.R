@@ -229,7 +229,8 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 
-    edrug <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    edrug <- emax * max(Cc, 0)^hill / (ec50^hill + max(Cc, 0)^hill)
     hb <- rbase * (1 + edrug)
 
     hb ~ add(addSd)

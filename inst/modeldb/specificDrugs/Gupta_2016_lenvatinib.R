@@ -7,8 +7,6 @@ Gupta_2016_lenvatinib <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lfcap")
-
   compartmentData <- list(
     depot = list(analyte = "lenvatinib", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "lenvatinib", units = "mg", specimen = "plasma", verified = FALSE),
@@ -112,7 +110,7 @@ Gupta_2016_lenvatinib <- function() {
     lq2        <- log(0.769);  label("Apparent inter-compartmental clearance, Q2/F, at 75 kg (L/h)")                                                                         # Gupta 2016 Table 2: Q2/F = 0.769 L/h
     lka        <- log(1.02);   label("First-order absorption rate constant (1/h)")                                                                                           # Gupta 2016 Table 2: Ka = 1.02 1/h
     ld1  <- log(1.22);   label("Duration of zero-order absorption, D1 (h)")                                                                                            # Gupta 2016 Table 2: D1 = 1.22 h
-    lfcap      <- log(0.896);  label("Relative bioavailability of capsule vs tablet (unitless)")                                                                             # Gupta 2016 Table 2: F1 = 0.896
+    lfdepot_capsule      <- log(0.896);  label("Relative bioavailability of capsule vs tablet (unitless)")                                                                             # Gupta 2016 Table 2: F1 = 0.896
 
     # Allometric exponents held fixed at the paper's reported integer / canonical values.
     cov_wt_cl    <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")                                                                                       # Gupta 2016 Table 2: WGT/75 raised to 0.75 in CL/F and Q1/F, Q2/F covariate equations
@@ -137,7 +135,7 @@ Gupta_2016_lenvatinib <- function() {
     etalvp2      ~ log(1 + 0.303^2)  # Gupta 2016 Table 2: 30.3 percent CV
     etalka       ~ log(1 + 0.548^2)  # Gupta 2016 Table 2: 54.8 percent CV
     etald1 ~ log(1 + 0.767^2)  # Gupta 2016 Table 2: 76.7 percent CV
-    etalfcap     ~ log(1 + 0.302^2)  # Gupta 2016 Table 2: 30.2 percent CV (applies to the capsule arm only)
+    etalfdepot_capsule     ~ log(1 + 0.302^2)  # Gupta 2016 Table 2: 30.2 percent CV (applies to the capsule arm only)
 
     # Residual error - Gupta 2016 Table 2 reports a stratified
     # residual model (proportional 16.9 percent for clinical pharmacology
@@ -183,7 +181,7 @@ Gupta_2016_lenvatinib <- function() {
     # Formulation-effect bioavailability: 1 for the tablet reference arm,
     # 0.896 * exp(eta) for the capsule arm. The 30.2 percent CV IIV on F1
     # therefore applies only to capsule subjects.
-    formul_bio <- (1 - FORM_CAPSULE) + FORM_CAPSULE * exp(lfcap + etalfcap)
+    formul_bio <- (1 - FORM_CAPSULE) + FORM_CAPSULE * exp(lfdepot_capsule + etalfdepot_capsule)
 
     # ODE system. The simultaneous first- and zero-order absorption model
     # routes the dose into two compartments in parallel: a first-order

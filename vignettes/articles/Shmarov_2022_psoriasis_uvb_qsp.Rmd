@@ -53,7 +53,7 @@ and were not fitted to patients. A prospective cohort of 94 patients with
 psoriasis treated with narrow-band UVB three times weekly at the Royal Victoria
 Infirmary, Newcastle upon Tyne (weekly PASI, median 7 readings; serial UVB
 doses; relapse follow-up up to 18 months) was used only to estimate each
-patient's UVB sensitivity `uvbs` (median 0.24, IQR 0.16-0.34) and, for flares,
+patient's UVB sensitivity `slope_apoptosis_uvb` (median 0.24, IQR 0.16-0.34) and, for flares,
 7-day immune stimuli. The paper reports no demographic table. The same
 information is in the model's `population` metadata:
 
@@ -71,21 +71,21 @@ authors simulated and fitted, was followed (see *Assumptions and deviations*).
 
 | Quantity | Value in file | Source location |
 |----------|---------------|-----------------|
-| `sc2`, `sc2ta`, `sc20` | 0.0017635, 0.0015415, 1.8135e-05 | Table 1 |
-| `ta2`, `ta20`, `ta2d` | 0.0017562, 3.7321e-06, 0.0018063 | Table 1 |
-| `d20`, `ddesq` | 5.05e-07, 0.0047529 /day | Table 1 |
-| `abase`, `a20` | 0.0036, 36 /day | Table 1 |
-| `dcvm`, `dckp`, `hill_dc` (`n`), `dcact`, `dc20` | 6000, 3e12, 4, 1880 cells/day, 1.51 /day | Table 1 |
-| `t2`, `t20` | 55, 1.51 /day | Table 1 |
+| `kgrow_stem_cells`, `sc2ta`, `k_density_limit_stem_cells` | 0.0017635, 0.0015415, 1.8135e-05 | Table 1 |
+| `kgrow_ta_cells`, `k_density_limit_ta_cells`, `kprod_differentiating_cells` | 0.0017562, 3.7321e-06, 0.0018063 | Table 1 |
+| `k_density_limit_differentiating_cells`, `ddesq` | 5.05e-07, 0.0047529 /day | Table 1 |
+| `abase`, `kdeg_apoptotic_cells` | 0.0036, 36 /day | Table 1 |
+| `vmax_dendritic_activation`, `kd_dendritic_activation`, `hill_dc` (`n`), `dcact`, `kdeath_dendritic_cells` | 6000, 3e12, 4, 1880 cells/day, 1.51 /day | Table 1 |
+| `kprod_t_cells`, `kdeath_t_cells` | 55, 1.51 /day | Table 1 |
 | `il172`, `il1720`, `il232`, `il2320` | 0.5, 36.5, 1, 36.5 | Table 1 |
-| `tnf2`, `tnf20`, `sc2gf`, `ta2gf`, `gf20` | 0.5, 36.5, 1, 1, 36.5 | Table 1 |
-| `p_growth` (`p`) | 2 | Table 1; Section 2.1.3 |
-| `uvbs` | 0.24 (cohort median) | Section 3.3 |
+| `kprod_tnf`, `tnf20`, `sc2gf`, `ta2gf`, `kdeg_growth_factor` | 0.5, 36.5, 1, 1, 36.5 | Table 1 |
+| `pow_density_limit` (`p`) | 2 | Table 1; Section 2.1.3 |
+| `slope_apoptosis_uvb` | 0.24 (cohort median) | Section 3.3 |
 | Keratinocyte, immune, cytokine and GF ODEs | -- | Eq. (1); SBML reactions |
 | UVB apoptosis `STIM_UVB_JCM2 * uvbs * (X - X_H)` on SC, TA, DC, T | -- | Eq. (3); SBML reactions 12, 22, 23, 35 |
 | `X_H` (healthy SC, TA, DC, T) | 3947.21, 22224.4, 1563.06, 1556.09 | Table 2 'Healthy'; SBML `sc_min`, `ta_min`, `dc_min`, `t_min` |
 | Initial states (psoriatic steady state) | full precision | S1 Text Section A, group 3; Table 2 |
-| Total cell density `total_cells` | -- | Eq. (6) |
+| Total cell density `cells_total` | -- | Eq. (6) |
 | Rescaled severity and `pasi = severity * PASI_BL` | -- | Eq. (7), (9); SBML rule `PASI` |
 | Rescaling bounds (totC, T, D, healthy and psoriatic) | 79828 / 266011.65, 1556.09 / 4783, 50529.3 / 173504 | Table 2; SBML `totC_min/max`, `t_min/max`, `d_min/max` |
 | Epidermal turnover time `turnover_time` | -- | Eq. (2) |
@@ -100,8 +100,8 @@ the parameter labels treat as dimensionless.
 | ODE term | Units |
 |----------|-------|
 | `sc2 * (il17_22 + tnf) * stem_cells` | (1/(day a.u.)) x a.u. x cells/mm^2 = cells/mm^2/day |
-| `sc20 * stem_cells^2` (`p = 2`) | `sc20` must be mm^2/(cells day); Table 1 prints `d^-p` |
-| `dcvm * GF^4 / (dckp + GF^4) + dcact` | cells/mm^2/day (`dckp` in a.u.^4) |
+| `sc20 * stem_cells^2` (`p = 2`) | `k_density_limit_stem_cells` must be mm^2/(cells day); Table 1 prints `d^-p` |
+| `dcvm * GF^4 / (dckp + GF^4) + dcact` | cells/mm^2/day (`kd_dendritic_activation` in a.u.^4) |
 | `t2 * il23` | (cells/(a.u. day)) x a.u. = cells/mm^2/day |
 | `il172 * t_cells` | (a.u./(cells day)) x cells = a.u./day |
 | `STIM_UVB_JCM2 * uvbs * (X - X_H)` | (J/cm^2) x (cm^2/(J day)) x cells/mm^2 = cells/mm^2/day |
@@ -125,14 +125,14 @@ totc_transition <- 99435.16
 # UVB event records for one subject: the session's dose from each session
 # time for 1 day, 0 otherwise (the SBML switches uv_dose off 0.99999 day
 # after each session). `obs` are extra observation times.
-uvb_records <- function(id, session_days, doses, obs, uvbs, pasi_bl = 10) {
+uvb_records <- function(id, session_days, doses, obs, slope_apoptosis_uvb, pasi_bl = 10) {
   tt <- sort(unique(c(obs, session_days, session_days + 1)))
   k <- findInterval(tt, session_days)
   kk <- pmax(k, 1L)
   uvb <- ifelse(k > 0 & tt < session_days[kk] + 1, doses[kk], 0)
   data.frame(
     id = id, time = tt, evid = 0, STIM_UVB_JCM2 = uvb,
-    STIM_DC_CELLSDAY = 0, PASI_BL = pasi_bl, uvbs = uvbs
+    STIM_DC_CELLSDAY = 0, PASI_BL = pasi_bl, slope_apoptosis_uvb = slope_apoptosis_uvb
   )
 }
 
@@ -172,7 +172,7 @@ ss_rec <- function(id) {
 }
 ss_psor <- rxSolve(mod, ss_rec(1), returnType = "data.frame")
 ss_heal <- rxSolve(mod, ss_rec(1), inits = healthy_state, returnType = "data.frame")
-stopifnot(!anyNA(ss_psor$total_cells), !anyNA(ss_heal$total_cells))
+stopifnot(!anyNA(ss_psor$cells_total), !anyNA(ss_heal$cells_total))
 
 ss_tab <- data.frame(
   Quantity = c(
@@ -182,12 +182,12 @@ ss_tab <- data.frame(
   ),
   Paper_healthy = c(79828.07, 3947.21, 22224.37, 50529.36, 1556.09, 1563.06, 7.98,
                     21.32, 42.82, 21.32, 717.03, 41.31, 0.1),
-  Model_healthy = unlist(ss_heal[4, c("total_cells", "stem_cells", "ta_cells",
+  Model_healthy = unlist(ss_heal[4, c("cells_total", "stem_cells", "ta_cells",
     "differentiating_cells", "t_cells", "dendritic_cells", "apoptotic_cells",
     "il17_22", "il23", "tnf", "growth_factor", "turnover_time", "apoptosis_per_1000")]),
   Paper_psoriatic = c(266011.98, 12544.23, 70349.64, 173504.14, 4782.97, 4804.4, 26.6,
                       65.52, 131.63, 65.52, 2271.06, 14.25, 0.1),
-  Model_psoriatic = unlist(ss_psor[4, c("total_cells", "stem_cells", "ta_cells",
+  Model_psoriatic = unlist(ss_psor[4, c("cells_total", "stem_cells", "ta_cells",
     "differentiating_cells", "t_cells", "dendritic_cells", "apoptotic_cells",
     "il17_22", "il23", "tnf", "growth_factor", "turnover_time", "apoptosis_per_1000")])
 )
@@ -195,8 +195,8 @@ knitr::kable(ss_tab, digits = 2, row.names = FALSE)
 
 # Both states are stationary to solver precision over 1000 days.
 stopifnot(
-  max(abs(ss_psor$total_cells / totc_psoriatic - 1)) < 1e-6,
-  max(abs(ss_heal$total_cells / totc_healthy - 1)) < 1e-6,
+  max(abs(ss_psor$cells_total / totc_psoriatic - 1)) < 1e-6,
+  max(abs(ss_heal$cells_total / totc_healthy - 1)) < 1e-6,
   # Section 2.1.3: turnover time 41.31 d (healthy) and 14.25 d (psoriatic).
   abs(ss_heal$turnover_time[4] - 41.31) < 0.01,
   abs(ss_psor$turnover_time[4] - 14.25) < 0.01,
@@ -217,9 +217,9 @@ keratinocyte growth-rate ratio between the psoriatic and healthy states is
 p <- mod_fun()$ini
 pv <- setNames(p$est, p$name)
 growth <- function(s) {
-  (s$tnf + s$il17_22) * (pv[["sc2"]] * s$stem_cells + pv[["sc2ta"]] * s$stem_cells + pv[["ta2"]] * s$ta_cells)
+  (s$tnf + s$il17_22) * (pv[["kgrow_stem_cells"]] * s$stem_cells + pv[["sc2ta"]] * s$stem_cells + pv[["kgrow_ta_cells"]] * s$ta_cells)
 }
-diffr <- function(s) pv[["ta2d"]] * (s$tnf + s$il17_22) * s$ta_cells
+diffr <- function(s) pv[["kprod_differentiating_cells"]] * (s$tnf + s$il17_22) * s$ta_cells
 h <- as.list(healthy_state)
 ps <- as.list(ss_psor[1, names(healthy_state)])
 flux <- c(
@@ -259,11 +259,11 @@ onset_ev <- bind_rows(
   stim_records(2, 2000, 4, 7, onset_obs)
 )
 onset_sim <- rxSolve(mod, onset_ev, inits = healthy_state, returnType = "data.frame")
-stopifnot(!anyNA(onset_sim$total_cells))
+stopifnot(!anyNA(onset_sim$cells_total))
 onset_thr <- totc_healthy + 0.9 * (totc_psoriatic - totc_healthy)
 onset_lag <- onset_sim |>
   group_by(id) |>
-  summarise(lag_weeks = (min(time[total_cells >= onset_thr]) - 7) / 7)
+  summarise(lag_weeks = (min(time[cells_total >= onset_thr]) - 7) / 7)
 onset_lag
 stopifnot(
   # Fast onset: about 10 days after the stimulus begins (Section 2.1.2).
@@ -274,7 +274,7 @@ stopifnot(
 
 onset_sim |>
   mutate(scenario = ifelse(id == 1, "Fast onset (6000 for 7 days)", "Slow onset (2000 for 4 days)")) |>
-  select(time, scenario, total_cells, differentiating_cells, ta_cells, stem_cells, t_cells, dendritic_cells) |>
+  select(time, scenario, cells_total, differentiating_cells, ta_cells, stem_cells, t_cells, dendritic_cells) |>
   pivot_longer(-c(time, scenario)) |>
   ggplot(aes(time / 7, value, colour = name)) +
   geom_line() +
@@ -297,10 +297,10 @@ grid_ev <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
   stim_records(grid$id[i], grid$stim[i], grid$duration[i], 7, grid_obs)
 }))
 grid_sim <- rxSolve(mod, grid_ev, inits = healthy_state, returnType = "data.frame")
-stopifnot(!anyNA(grid_sim$total_cells))
+stopifnot(!anyNA(grid_sim$cells_total))
 grid_lag <- grid_sim |>
   group_by(id) |>
-  summarise(lag_weeks = if (any(total_cells >= onset_thr)) (min(time[total_cells >= onset_thr]) - 7) / 7 else NA_real_) |>
+  summarise(lag_weeks = if (any(cells_total >= onset_thr)) (min(time[cells_total >= onset_thr]) - 7) / 7 else NA_real_) |>
   left_join(grid, by = "id")
 
 # Fig 3a: 2000 for 3 days does not produce psoriasis; 2000 for 5 days does;
@@ -328,12 +328,12 @@ of Fig 2a, three times weekly from week 10. The authors' script uses
 
 ```{r fig2}
 fig2_ev <- uvb_records(1, session_days(30, c(0, 2, 4), start = 70), uvb_protocol,
-                       obs = seq(0, 7 * 30, by = 0.1), uvbs = 0.08)
+                       obs = seq(0, 7 * 30, by = 0.1), slope_apoptosis_uvb = 0.08)
 fig2 <- rxSolve(mod, fig2_ev, returnType = "data.frame")
-stopifnot(!anyNA(fig2$total_cells))
+stopifnot(!anyNA(fig2$cells_total))
 
 fig2 |>
-  select(time, total_cells, stem_cells, ta_cells, differentiating_cells, t_cells, dendritic_cells) |>
+  select(time, cells_total, stem_cells, ta_cells, differentiating_cells, t_cells, dendritic_cells) |>
   pivot_longer(-time) |>
   ggplot(aes(time / 7, value, colour = name)) +
   geom_line() +
@@ -351,47 +351,47 @@ stopifnot(
   # Fig 2d: UVB-induced apoptosis peaks a little above 1 per 1000 cells.
   max(fig2$apoptosis_per_1000) > 1.0, max(fig2$apoptosis_per_1000) < 1.25,
   # Fig 2b: the epidermis returns to the healthy state by week 30.
-  abs(end_fig2$total_cells / totc_healthy - 1) < 0.01
+  abs(end_fig2$cells_total / totc_healthy - 1) < 0.01
 )
 ```
 
 # Remission depends on UVB sensitivity, dose count and frequency (Fig 4)
 
-Fig 4a and 4b classify each combination of `uvbs` and number of sessions as
+Fig 4a and 4b classify each combination of `slope_apoptosis_uvb` and number of sessions as
 remission (the trajectory ends in the healthy state) or relapse. The session
 doses follow the Fig 2a regime, three times weekly (Monday, Wednesday, Friday)
 or five times weekly (Monday to Friday), and the outcome is read 700 days after
 the first session.
 
 ```{r fig4-grid}
-f4 <- expand.grid(uvbs = c(0.05, 0.1, 0.2, 0.5, 1), n = c(4, 5, 6, 10, 13, 17, 20, 26, 30),
+f4 <- expand.grid(slope_apoptosis_uvb = c(0.05, 0.1, 0.2, 0.5, 1), n = c(4, 5, 6, 10, 13, 17, 20, 26, 30),
                   freq = c("3x weekly", "5x weekly"), stringsAsFactors = FALSE)
 f4$id <- seq_len(nrow(f4))
 f4_ev <- bind_rows(lapply(seq_len(nrow(f4)), function(i) {
   wd <- if (f4$freq[i] == "3x weekly") c(0, 2, 4) else 0:4
   uvb_records(f4$id[i], session_days(f4$n[i], wd), uvb_protocol[seq_len(f4$n[i])],
-              obs = c(0, 700), uvbs = f4$uvbs[i])
+              obs = c(0, 700), slope_apoptosis_uvb = f4$slope_apoptosis_uvb[i])
 }))
 f4_sim <- rxSolve(mod, f4_ev, returnType = "data.frame")
-stopifnot(!anyNA(f4_sim$total_cells))
+stopifnot(!anyNA(f4_sim$cells_total))
 f4_out <- f4_sim |>
   group_by(id) |>
-  summarise(final = total_cells[which.max(time)]) |>
+  summarise(final = cells_total[which.max(time)]) |>
   left_join(f4, by = "id") |>
   mutate(outcome = ifelse(final < totc_transition, "Remission", "Relapse"))
 
-ggplot(f4_out, aes(factor(uvbs), factor(n), fill = outcome)) +
+ggplot(f4_out, aes(factor(slope_apoptosis_uvb), factor(n), fill = outcome)) +
   geom_tile(colour = "white") +
   facet_wrap(~freq) +
   scale_fill_manual(values = c(Remission = "forestgreen", Relapse = "grey70")) +
   labs(x = "UVB sensitivity uvbs", y = "Number of UVB doses", fill = NULL,
        caption = "Replicates Figure 4a and 4b of Shmarov 2022 on a coarse grid.")
 
-oc <- function(u, n, f) f4_out$outcome[f4_out$uvbs == u & f4_out$n == n & f4_out$freq == f]
+oc <- function(u, n, f) f4_out$outcome[f4_out$slope_apoptosis_uvb == u & f4_out$n == n & f4_out$freq == f]
 stopifnot(
   # Fig 4a (3x weekly): at uvbs = 0.05 no dose count clears; at 0.1 the
   # boundary sits at 17 doses; at 1 four doses suffice.
-  all(f4_out$outcome[f4_out$uvbs == 0.05 & f4_out$freq == "3x weekly"] == "Relapse"),
+  all(f4_out$outcome[f4_out$slope_apoptosis_uvb == 0.05 & f4_out$freq == "3x weekly"] == "Relapse"),
   oc(0.1, 13, "3x weekly") == "Relapse", oc(0.1, 17, "3x weekly") == "Remission",
   oc(1, 4, "3x weekly") == "Remission",
   # Fig 4b (5x weekly): at uvbs = 0.05 the boundary sits at 26 doses.
@@ -405,15 +405,15 @@ doses three times weekly (relapse within months) or five times weekly
 
 ```{r fig4cd}
 f4cd_ev <- bind_rows(
-  uvb_records(1, session_days(30, c(0, 2, 4)), uvb_protocol, obs = seq(0, 420, by = 1), uvbs = 0.05),
-  uvb_records(2, session_days(30, 0:4), uvb_protocol, obs = seq(0, 420, by = 1), uvbs = 0.05)
+  uvb_records(1, session_days(30, c(0, 2, 4)), uvb_protocol, obs = seq(0, 420, by = 1), slope_apoptosis_uvb = 0.05),
+  uvb_records(2, session_days(30, 0:4), uvb_protocol, obs = seq(0, 420, by = 1), slope_apoptosis_uvb = 0.05)
 )
 f4cd <- rxSolve(mod, f4cd_ev, returnType = "data.frame") |>
   mutate(regime = ifelse(id == 1, "(c) 3x weekly", "(d) 5x weekly"))
-stopifnot(!anyNA(f4cd$total_cells))
+stopifnot(!anyNA(f4cd$cells_total))
 
 f4cd |>
-  select(time, regime, total_cells, stem_cells, ta_cells, differentiating_cells, t_cells) |>
+  select(time, regime, cells_total, stem_cells, ta_cells, differentiating_cells, t_cells) |>
   pivot_longer(-c(time, regime)) |>
   ggplot(aes(time / 7, value, colour = name)) +
   geom_line() +
@@ -422,7 +422,7 @@ f4cd |>
   labs(x = "Time (weeks)", y = "Cells/mm^2", colour = NULL,
        caption = "Replicates Figure 4c and 4d of Shmarov 2022.")
 
-at_week <- function(d, w) d$total_cells[d$time == 7 * w]
+at_week <- function(d, w) d$cells_total[d$time == 7 * w]
 stopifnot(
   # 3x weekly: partial clearance by week 10, back at the psoriatic state by week 40.
   at_week(f4cd[f4cd$id == 1, ], 10) < 1.5e5,
@@ -432,16 +432,16 @@ stopifnot(
 )
 ```
 
-S1 Text Fig C gives the same 30 doses once weekly: `uvbs` of 0.05 and 0.1 do
+S1 Text Fig C gives the same 30 doses once weekly: `slope_apoptosis_uvb` of 0.05 and 0.1 do
 not clear psoriasis while 0.15 does.
 
 ```{r figC}
 fc_ev <- bind_rows(lapply(seq_along(c(0.05, 0.1, 0.15)), function(i) {
-  uvb_records(i, session_days(30, 0), uvb_protocol, obs = c(0, 7 * 60), uvbs = c(0.05, 0.1, 0.15)[i])
+  uvb_records(i, session_days(30, 0), uvb_protocol, obs = c(0, 7 * 60), slope_apoptosis_uvb = c(0.05, 0.1, 0.15)[i])
 }))
 fc <- rxSolve(mod, fc_ev, returnType = "data.frame")
-stopifnot(!anyNA(fc$total_cells))
-fc_end <- fc$total_cells[fc$time == 7 * 60]
+stopifnot(!anyNA(fc$cells_total))
+fc_end <- fc$cells_total[fc$time == 7 * 60]
 fc_end
 stopifnot(fc_end[1] > totc_transition, fc_end[2] > totc_transition, fc_end[3] < totc_transition)
 ```
@@ -450,22 +450,22 @@ stopifnot(fc_end[1] > totc_transition, fc_end[2] > totc_transition, fc_end[3] < 
 
 The PASI output rescales total cell density, T cells and differentiating
 cells to [0, 1] between the healthy and psoriatic states, averages them, and
-multiplies by the baseline PASI (Eq. 9). Fig 5 fits `uvbs` to individual
+multiplies by the baseline PASI (Eq. 9). Fig 5 fits `slope_apoptosis_uvb` to individual
 patients' weekly PASI; without the patient data, the figure below shows the
 modelled PASI of a patient with baseline PASI 10 receiving the Fig 2a regime
-three times weekly, at the cohort median and quartiles of `uvbs`.
+three times weekly, at the cohort median and quartiles of `slope_apoptosis_uvb`.
 
 ```{r pasi}
 pasi_ev <- bind_rows(lapply(seq_along(c(0.16, 0.24, 0.34)), function(i) {
   uvb_records(i, session_days(30, c(0, 2, 4)), uvb_protocol, obs = seq(0, 7 * 12, by = 0.5),
-              uvbs = c(0.16, 0.24, 0.34)[i], pasi_bl = 10)
+              slope_apoptosis_uvb = c(0.16, 0.24, 0.34)[i], pasi_bl = 10)
 }))
 pasi_sim <- rxSolve(mod, pasi_ev, returnType = "data.frame") |>
-  mutate(uvbs = factor(c(0.16, 0.24, 0.34)[id]))
+  mutate(slope_apoptosis_uvb = factor(c(0.16, 0.24, 0.34)[id]))
 stopifnot(!anyNA(pasi_sim$pasi))
-ggplot(pasi_sim, aes(time / 7, pasi, colour = uvbs)) +
+ggplot(pasi_sim, aes(time / 7, pasi, colour = slope_apoptosis_uvb)) +
   geom_line() +
-  labs(x = "Week of phototherapy", y = "Modelled PASI", colour = "uvbs",
+  labs(x = "Week of phototherapy", y = "Modelled PASI", colour = "slope_apoptosis_uvb",
        caption = "Illustration of Eq. (9); baseline PASI 10, Fig 2a dose regime.")
 
 # PASI starts at the baseline and falls faster with higher UVB sensitivity.
@@ -485,13 +485,13 @@ week 4 of the `uvbs = 0.24` course above interrupts the PASI decline.
 
 ```{r flare}
 flare_ev <- uvb_records(1, session_days(30, c(0, 2, 4)), uvb_protocol,
-                        obs = seq(0, 7 * 12, by = 0.5), uvbs = 0.24, pasi_bl = 10)
+                        obs = seq(0, 7 * 12, by = 0.5), slope_apoptosis_uvb = 0.24, pasi_bl = 10)
 # The 0.5-day grid has records at days 21 and 28, where the stimulus starts and stops.
 flare_ev$STIM_DC_CELLSDAY <- ifelse(flare_ev$time >= 21 & flare_ev$time < 28, 3000, 0)
 flare_sim <- rxSolve(mod, flare_ev, returnType = "data.frame")
 stopifnot(!anyNA(flare_sim$pasi))
 bind_rows(
-  pasi_sim |> filter(uvbs == "0.24") |> select(time, pasi) |> mutate(scenario = "No flare"),
+  pasi_sim |> filter(slope_apoptosis_uvb == "0.24") |> select(time, pasi) |> mutate(scenario = "No flare"),
   flare_sim |> select(time, pasi) |> mutate(scenario = "7-day stimulus in week 4")
 ) |>
   ggplot(aes(time / 7, pasi, colour = scenario)) +
@@ -499,7 +499,7 @@ bind_rows(
   labs(x = "Week of phototherapy", y = "Modelled PASI", colour = NULL)
 stopifnot(
   flare_sim$pasi[flare_sim$time == 42] >
-    pasi_sim$pasi[pasi_sim$uvbs == "0.24" & pasi_sim$time == 42]
+    pasi_sim$pasi[pasi_sim$slope_apoptosis_uvb == "0.24" & pasi_sim$time == 42]
 )
 ```
 
@@ -518,8 +518,8 @@ stopifnot(
   the term is kept positive; the SBML applies it without truncation, and the
   model is used, as in the paper, only between the healthy and psoriatic
   states. The file follows the SBML.
-* **DC deactivation** uses the SBML parameter `t20` in the DC equation; its
-  value (1.51/day) equals Table 1's `dc20`, which the file uses.
+* **DC deactivation** uses the SBML parameter `kdeath_t_cells` in the DC equation; its
+  value (1.51/day) equals Table 1's `kdeath_dendritic_cells`, which the file uses.
 * **Healthy reference densities and PASI rescaling bounds** are the rounded
   values in the SBML (`sc_min` = 3947.21, `ta_min` = 22224.4, `totC_max` =
   266011.65, `t_max` = 4783, `d_max` = 173504, ...) rather than the Table 2
@@ -540,7 +540,7 @@ stopifnot(
   species `R`), used only for S1 Text Fig D, and the adalimumab and
   ustekinumab species, which do not act on the disease species in the
   published model.
-* **`uvbs` default.** `uvbs` is estimated per patient by grid search, not as
+* **`slope_apoptosis_uvb` default.** `slope_apoptosis_uvb` is estimated per patient by grid search, not as
   a population parameter; the file default is the cohort median (0.24). Fig 2
   (0.08) and Fig 4c/d (0.05) use other values, passed as a column of the event
   data. No inter-individual variability or residual error is defined.

@@ -115,9 +115,9 @@ Yamada_2025_oxaliplatin <- function() {
     # lfuB); see data-raw/registers/parameters/, "Time-varying
     # protein binding".
     # ------------------------------------------------------------------
-    lfuA <- log(0.194);  label("Amplitude of the time-decaying component of the free fraction, fp0_A (fraction)")            # Supp Table 2, V1-V3 column: fp0_A 0.194 (RSE 13.8%)
-    lkfu <- log(0.0393); label("First-order rate constant of time-dependent platinum protein binding, alpha (1/h)")          # Supp Table 2, V1-V3 column: alpha 0.0393 /h (RSE 17.2%)
-    lfuB <- log(0.0318); label("Time-independent (asymptotic) free fraction, fp0_B (fraction)")                              # Supp Table 2, V1-V3 column: fp0_B 0.0318 (RSE 37.7%)
+    lfu_plasma_decaying <- log(0.194);  label("Amplitude of the time-decaying component of the free fraction, fp0_A (fraction)")            # Supp Table 2, V1-V3 column: fp0_A 0.194 (RSE 13.8%)
+    lkdecay_fu_plasma <- log(0.0393); label("First-order rate constant of time-dependent platinum protein binding, alpha (1/h)")          # Supp Table 2, V1-V3 column: alpha 0.0393 /h (RSE 17.2%)
+    lfu_plasma_asymptote <- log(0.0318); label("Time-independent (asymptotic) free fraction, fp0_B (fraction)")                              # Supp Table 2, V1-V3 column: fp0_B 0.0318 (RSE 37.7%)
 
     # ------------------------------------------------------------------
     # Covariate effect -- Supplementary Table 2 'Zolbetuximab effect
@@ -148,8 +148,8 @@ Yamada_2025_oxaliplatin <- function() {
     # ------------------------------------------------------------------
     etalvc  ~ 0.020524                                                                # Supp Table 2: omega_V1-V3 = 14.4 % CV -> log(1 + 0.144^2) = 0.020524
     etalcl  ~ 0.041956                                                                # Supp Table 2: omega_CL    = 20.7 % CV -> log(1 + 0.207^2) = 0.041956
-    etalfuA ~ 0.025906                                                                # Supp Table 2: omega_fp0_A = 16.2 % CV -> log(1 + 0.162^2) = 0.025906
-    etalfuB ~ 0.144987                                                                # Supp Table 2: omega_fp0_B = 39.5 % CV -> log(1 + 0.395^2) = 0.144987
+    etalfu_plasma_decaying ~ 0.025906                                                                # Supp Table 2: omega_fp0_A = 16.2 % CV -> log(1 + 0.162^2) = 0.025906
+    etalfu_plasma_asymptote ~ 0.144987                                                                # Supp Table 2: omega_fp0_B = 39.5 % CV -> log(1 + 0.395^2) = 0.144987
 
     # ------------------------------------------------------------------
     # Residual variability -- Supplementary Table 2 'Residual variability
@@ -159,7 +159,7 @@ Yamada_2025_oxaliplatin <- function() {
     # CV% and converted to fractions.
     # ------------------------------------------------------------------
     propSd         <- 0.385; label("Proportional residual error on free platinum concentration Cc (fraction)")     # Supp Table 2, V1-V3 column: 38.5 % CV (RSE 11.2%)
-    propSd_totalPt <- 0.146; label("Proportional residual error on total platinum concentration totalPt (fraction)")  # Supp Table 2, V1-V3 column: 14.6 % CV (RSE 10.8%)
+    propSd_Cc_total <- 0.146; label("Proportional residual error on total platinum concentration totalPt (fraction)")  # Supp Table 2, V1-V3 column: 14.6 % CV (RSE 10.8%)
   })
 
   model({
@@ -178,9 +178,9 @@ Yamada_2025_oxaliplatin <- function() {
     vp2 <- exp(lvp2 + etalvc) * zolb_v
 
     # 3. Individual free-fraction parameters
-    fuA <- exp(lfuA + etalfuA)
-    kfu <- exp(lkfu)
-    fuB <- exp(lfuB + etalfuB)
+    fu_plasma_decaying <- exp(lfu_plasma_decaying + etalfu_plasma_decaying)
+    kdecay_fu_plasma <- exp(lkdecay_fu_plasma)
+    fu_plasma_asymptote <- exp(lfu_plasma_asymptote + etalfu_plasma_asymptote)
 
     # 4. Micro-constants
     kel <- cl  / vc
@@ -199,15 +199,15 @@ Yamada_2025_oxaliplatin <- function() {
     # 6. Time-dependent free fraction (Article Equation b). TALD is time
     #    after the start of the last infusion, which is rxode2's
     #    tad(central) for a model dosed into central.
-    fp <- fuA * exp(-kfu * tad(central)) + fuB
+    fp <- fu_plasma_decaying * exp(-kdecay_fu_plasma * tad(central)) + fu_plasma_asymptote
 
     # 7. Observations. Cc is the free (ultrafilterable) platinum
     #    concentration -- the concentration of the central ODE state.
     #    Total platinum is algebraic: free divided by the free fraction.
     Cc      <- central / vc
-    totalPt <- Cc / fp
+    Cc_total <- Cc / fp
 
     Cc      ~ prop(propSd)
-    totalPt ~ prop(propSd_totalPt)
+    Cc_total ~ prop(propSd_Cc_total)
   })
 }

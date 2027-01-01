@@ -1,0 +1,21 @@
+names:
+- km1_cyp2c19
+- km1_cyp3a4
+- km2_cyp3a4
+- vmax1_cyp2c19
+- vmax1_cyp3a4
+- vmax2_cyp3a4
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  km1_cyp2c19: Michaelis constant of the first CYP2C19 pathway of a substrate with several pathways through one isoform.
+  km1_cyp3a4: Michaelis constant of the first CYP3A4 pathway.
+  km2_cyp3a4: Michaelis constant of the second CYP3A4 pathway.
+  vmax1_cyp2c19: Maximum rate of the first CYP2C19 pathway.
+  vmax1_cyp3a4: Maximum rate of the first CYP3A4 pathway.
+  vmax2_cyp3a4: Maximum rate of the second CYP3A4 pathway.
+example_models:
+- Stader_2021_bictegravir_ddi_pbpk.R
+- Zhao_2022_chlorpyrifos_supersome.R
+gloss: 'Michaelis-Menten parameters by CYP isoform and pathway number, where a substrate has more than one pathway through an isoform'
+section: Parameters shared within one model lineage

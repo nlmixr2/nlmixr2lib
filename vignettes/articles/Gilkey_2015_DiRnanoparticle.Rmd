@@ -92,13 +92,13 @@ table below collects them in one place for review.
 | 'Other' flow `qo`       | 0.78 mL/min| Table 1 (fixed-physiological) |
 | Liver flow `q_liver`         | 0.75 mL/min| Table 1 (fitted; re-estimated from physiological 1.8 mL/min per Discussion) |
 | Renal CL `cl_renal`           | 2.74 mL/min| Table 1 (fitted) |
-| Distribution ratio liver `rl`     | 7.87  | Table 1 (fitted) |
-| Distribution ratio spleen `rs`    | 1.17  | Table 1 (fitted) |
-| Distribution ratio kidneys `rk`   | 1.85  | Table 1 (fitted) |
-| Distribution ratio 'other' `ro`   | 10.13 | Table 1 (fitted) |
-| 'Other'-to-liver `rlo`            | 14.90 | Table 1 (fitted) |
-| 'Other'-to-spleen `rso`           | 8.43  | Table 1 (fitted) |
-| 'Other'-to-kidneys `rko`          | 2.50  | Table 1 (fitted) |
+| Distribution ratio liver `kp_liver`     | 7.87  | Table 1 (fitted) |
+| Distribution ratio spleen `kp_spleen`    | 1.17  | Table 1 (fitted) |
+| Distribution ratio kidneys `kp_kidney`   | 1.85  | Table 1 (fitted) |
+| Distribution ratio 'other' `kp_other`   | 10.13 | Table 1 (fitted) |
+| 'Other'-to-liver `kp_other_to_liver`            | 14.90 | Table 1 (fitted) |
+| 'Other'-to-spleen `kp_other_to_spleen`           | 8.43  | Table 1 (fitted) |
+| 'Other'-to-kidneys `kp_other_to_kidney`          | 2.50  | Table 1 (fitted) |
 | Initial plasma concentration CP(0)| 5 ug/mL | Results text ("at t = 0 all of the injected nanoparticles are contained in the plasma (5 ug/mL)") |
 
 ## Units in the ODE system
@@ -112,7 +112,7 @@ table below collects them in one place for review.
 | Volumes                                 | mL         |
 | Plasma flow rates (`q_liver`, `qs`, `qk`, `qo`)| mL/min   |
 | Renal clearance (`cl_renal`)                  | mL/min     |
-| Distribution ratios (`rl`, ..., `rko`)  | dimensionless |
+| Distribution ratios (`kp_liver`, ..., `kp_other_to_kidney`)  | dimensionless |
 
 Dose is applied as an initial condition on `plasma` (set in the
 `model()` block to `5 ug/mL x 1.70 mL = 8.5 ug`); the model does not
@@ -279,11 +279,11 @@ knitr::kable(
 
 # Sensitivity analysis (paper Figure 6)
 
-Paper Figure 6 perturbs `ro`, `cl_renal`, and `rko` each by +/-20% and shows
+Paper Figure 6 perturbs `kp_other`, `cl_renal`, and `kp_other_to_kidney` each by +/-20% and shows
 that the liver concentration is sensitive to all three; in particular
-the paper warns that increasing `ro` by 20% can cause the response
+the paper warns that increasing `kp_other` by 20% can cause the response
 curves to diverge mathematically. The check below reproduces a +/-20%
-perturbation on `ro` and plots the liver concentration over the
+perturbation on `kp_other` and plots the liver concentration over the
 short-scale window. The trajectories should remain finite and
 qualitatively similar over the bolus-decay window even if the
 asymptotic stability degrades at long times.
@@ -295,7 +295,7 @@ ro_base <- 10.13
 
 sens_traces <- bind_rows(
   as.data.frame(rxSolve(
-    mod |> ini(lro = log(ro_base * 0.80)),
+    mod |> ini(lkp_other = log(ro_base * 0.80)),
     events = et(seq(0, 60, by = 0.1))
   )) |> mutate(perturb = "ro - 20%"),
   as.data.frame(rxSolve(
@@ -303,7 +303,7 @@ sens_traces <- bind_rows(
     events = et(seq(0, 60, by = 0.1))
   )) |> mutate(perturb = "ro baseline"),
   as.data.frame(rxSolve(
-    mod |> ini(lro = log(ro_base * 1.20)),
+    mod |> ini(lkp_other = log(ro_base * 1.20)),
     events = et(seq(0, 60, by = 0.1))
   )) |> mutate(perturb = "ro + 20%")
 ) |>
@@ -408,7 +408,7 @@ knitr::kable(
   explicitly notes (Results, Figure 4 discussion) that the four-organ
   model (Eqs 2-5) cannot account for ~50% of the injected dose; the
   authors introduced a virtual "other" compartment (Eqs 6-10) with
-  four fitted distribution ratios (`ro`, `rlo`, `rso`, `rko`) and a
+  four fitted distribution ratios (`kp_other`, `kp_other_to_liver`, `kp_other_to_spleen`, `kp_other_to_kidney`) and a
   fitted volume (`v_other = 1.01 mL`) to close the mass balance. The
   paper Discussion attributes the missing mass to endothelial-wall
   adsorption (Tan et al. 2011) and the lymphatic system, but the
@@ -428,7 +428,7 @@ knitr::kable(
   pattern used in `Shah_2012_mAb_PBPK` and `Parhiz_2024_mRNALNP`.
   No convention change in the rest of nlmixr2lib is implied.
 * **Numerical-divergence sensitivity at `ro + 20%`.** The paper
-  reports (Discussion, Figure 6a) that perturbing `ro` upward by 20%
+  reports (Discussion, Figure 6a) that perturbing `kp_other` upward by 20%
   to ~12.06 produces a mathematical divergence in the liver-
   concentration response after roughly 20 hours. With the model's
   native minute time scale this corresponds to ~20 minutes of

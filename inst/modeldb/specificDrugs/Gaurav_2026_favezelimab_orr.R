@@ -61,6 +61,8 @@ Gaurav_2026_favezelimab_orr <- function() {
     notes = "Observed ORR 7.5% (3/40) at 200 mg and 15.0% (6/40) at 700 mg; 11.3% (9/80) overall (Table S6). The response assessor is not stated. The phase 3 KEYFORM-007 colorectal data were deliberately excluded from the exposure-response analysis because only one dose was studied there."
   )
 
+  paper_specific_parameters <- c("auc_favezelimab_ref")
+
   ini({
     # Supplementary Table S7 (glm, binomial, R 4.3.2):
     #   (Intercept)                               -2.48928  SE 0.46387

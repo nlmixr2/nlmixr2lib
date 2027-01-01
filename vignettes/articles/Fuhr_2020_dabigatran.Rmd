@@ -38,7 +38,7 @@ Parts 1-3 were built in PK-Sim / MoBi (Open Systems Pharmacology Suite 8.0).
 [Assumptions and deviations](#assumptions-and-deviations). The PD layer does not
 depend on the PBPK model's structure. Its only input is the unbound sum
 dabigatran concentration, which you supply as the time-varying covariate
-`CU_DABIGATRAN_UM` (umol/L). You can take it from any dabigatran PK model or
+`CONC_DABIGATRAN_UNBOUND_UM` (umol/L). You can take it from any dabigatran PK model or
 from measured concentrations.
 
 # Population
@@ -63,7 +63,7 @@ reported.
 
 | Model element | Value | Source |
 |---|---|---|
-| Driver `CU_DABIGATRAN_UM` = unbound dabigatran + unbound glucuronide | umol/L | ESM Eq. 3; main text 2.3 |
+| Driver `CONC_DABIGATRAN_UNBOUND_UM` = unbound dabigatran + unbound glucuronide | umol/L | ESM Eq. 3; main text 2.3 |
 | aPTT = Emax * C / (EC50 + C) + slope * C + baseline | | ESM Eq. 16; main text 3.4 |
 | `lrbase_aPTT` | 30.21 s | ESM Eq. 16 |
 | `lemax_aPTT` | 17.94 s | ESM Eq. 16 |
@@ -98,7 +98,7 @@ conc_grid <- data.frame(
   dvid = 1L,
   conc_ngml = conc_ngml
 ) |>
-  mutate(CU_DABIGATRAN_UM = conc_ngml / mw_dab)
+  mutate(CONC_DABIGATRAN_UNBOUND_UM = conc_ngml / mw_dab)
 
 sim <- rxode2::rxSolve(
   mod,
@@ -201,7 +201,7 @@ three assays follow. The Figure 6 peaks for comparison are about 70 s (aPTT),
 c_peak <- (115 - 34.85) / 209.70 # umol/L, from the ECT peak
 peak <- rxode2::rxSolve(
   mod,
-  events = data.frame(id = 1L, time = 0, evid = 0L, amt = 0, dvid = 1L, CU_DABIGATRAN_UM = c_peak),
+  events = data.frame(id = 1L, time = 0, evid = 0L, amt = 0, dvid = 1L, CONC_DABIGATRAN_UNBOUND_UM = c_peak),
   omega = NA,
   sigma = NA,
   returnType = "data.frame"
@@ -246,7 +246,7 @@ pd_ev <- data.frame(
   evid = 0L,
   amt = 0,
   dvid = 1L,
-  CU_DABIGATRAN_UM = 0.65 * pk_sim$Cc / mw_dab
+  CONC_DABIGATRAN_UNBOUND_UM = 0.65 * pk_sim$Cc / mw_dab
 )
 pd_sim <- rxode2::rxSolve(mod, events = pd_ev, omega = NA, sigma = NA, returnType = "data.frame")
 
@@ -286,7 +286,7 @@ available as `Liesenfeld_2013_dabigatran`.
 
 ## Driver definition
 
-`CU_DABIGATRAN_UM` is the unbound sum of dabigatran and its acyl-glucuronide.
+`CONC_DABIGATRAN_UNBOUND_UM` is the unbound sum of dabigatran and its acyl-glucuronide.
 It excludes drug bound to plasma proteins and drug bound to idarucizumab. This
 matches the assays in the source studies, which hydrolysed the glucuronide and
 ultrafiltered the sample. A total plasma concentration must be multiplied by

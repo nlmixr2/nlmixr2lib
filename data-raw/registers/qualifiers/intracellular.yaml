@@ -1,0 +1,10 @@
+names:
+- intracellular
+type_qualifier: sub-place
+role: The intracellular sub-space of an organ or cell system. The fluid itself is `icf`.
+example_models:
+- Andrean_2025_doxorubicin_invitro.R
+- Carter_2020_pitavastatin_eltrombopag_invitro.R
+- Lehmann_2023_retrorsine_mouse_pbtk.R
+gloss: sub-place word
+section: Sub-places

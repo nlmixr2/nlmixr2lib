@@ -32,7 +32,7 @@ Both models work in molar units: time in hours, doses in nmol,
 concentrations in nmol/L (the authors converted every analyte to nmol/L
 before modelling). The joint model has five outputs: total ticagrelor
 (`Cc`, free plus the plasma PB2452-ticagrelor complex), total TAM (`Cc_tam`),
-uncomplexed PB2452 (`Cc_target`), total PB2452 (`Ctotal_target`) and platelet
+uncomplexed PB2452 (`Cc_target`), total PB2452 (`Cc_target_total`) and platelet
 reactivity in P2Y12 reaction units (`PRU`). PB2452 is dosed into the `target`
 compartment and ticagrelor into `depot`. The `target` name follows the
 preclinical precursor model `Almquist_2016_ticagrelor` (Kathman 2022
@@ -72,9 +72,9 @@ the printed prose is ambiguous.
 | `fm` (fixed) | 0.3 | Table 3 |
 | TAM `lcl_tam`, `cov_wt_cl_tam` | 1.93, 1.31 | Table 3 THETA11, THETA10 |
 | TAM `lvc_tam`, `lvp_tam`, `lq_tam` (fixed) | 1.95, 3.74, 1.48 | Table 3 |
-| PB2452 `lcl_target`, `lvc_target`, `lqp`, `lvp_target` (fixed) | 0.631, 1.05, -0.765, 1.28 | Table 3; S1 `$PK` |
-| `lk1` (Kon), `lk1_tam` (Kon2) | -5.56, -3.74 | Table 3 THETA2, THETA5 |
-| `lkd` (fixed), `lkd2` | -4, 2.04 | Table 3; THETA3 |
+| PB2452 `lcl_target`, `lvc_target`, `lq_target`, `lvp_target` (fixed) | 0.631, 1.05, -0.765, 1.28 | Table 3; S1 `$PK` |
+| `lkon_tica` (Kon), `lkon_tam` (Kon2) | -5.56, -3.74 | Table 3 THETA2, THETA5 |
+| `lkd` (fixed), `lkd_complex_delayed` | -4, 2.04 | Table 3; THETA3 |
 | `lktr`, `cov_wt_ktr` | -1.22, 1.46 | Table 3 THETA4, THETA13 |
 | `lemax_fm`, `lec50_fm`, `hill_fm` (fixed) | 2.98, 9.36, 2 | Table 3 THETA6, THETA7; Results (Hill = 2) |
 | `lec50`, `lemax` (fixed) | 10.6, -0.1 | Table 3 THETA1; Emax = EXP(-0.1) |
@@ -247,35 +247,35 @@ fig4 <- tibble::tribble(
   "Cc_tam", 84, 108.7, 61.1, 183.3,
   "Cc_tam", 88, 88.0, 47.6, 145.0,
   "Cc_tam", 96, 61.1, 29.0, 108.7,
-  "Ctotal_target", 48.5, -8.3, -816.0, 894.8,
-  "Ctotal_target", 49, 29.0, -770.5, 845.0,
-  "Ctotal_target", 50, 37.3, -762.2, 836.8,
-  "Ctotal_target", 50.04, 6938.5, 5095.1, 8810.8,
-  "Ctotal_target", 50.1, 16722.7, 12833.0, 20844.4,
-  "Ctotal_target", 50.25, 39924.1, 30363.5, 48262.7,
-  "Ctotal_target", 50.5, 33822.4, 26179.7, 42479.9,
-  "Ctotal_target", 51, 25827.6, 20218.9, 32472.0,
-  "Ctotal_target", 52, 17567.8, 13193.4, 22339.8,
-  "Ctotal_target", 53, 14494.1, 10695.6, 18470.8,
-  "Ctotal_target", 54, 13632.5, 10343.5, 17186.7,
-  "Ctotal_target", 55, 9204.3, 6921.9, 11988.0,
-  "Ctotal_target", 56, 6594.6, 4689.2, 8661.7,
-  "Ctotal_target", 58, 5178.0, 3632.9, 6747.9,
-  "Ctotal_target", 59, 4941.8, 3566.6, 6594.6,
-  "Ctotal_target", 60, 4904.6, 3405.0, 6433.1,
-  "Ctotal_target", 62, 4875.6, 3479.6, 6329.5,
-  "Ctotal_target", 64, 4979.1, 3591.4, 6445.5,
-  "Ctotal_target", 66, 4987.4, 3583.1, 6379.2,
-  "Ctotal_target", 68, 1594.8, 712.5, 2584.8,
-  "Ctotal_target", 70, 741.5, -116.0, 1541.0,
-  "Ctotal_target", 72, 476.4, -434.9, 1284.1,
-  "Ctotal_target", 74, 377.0, -513.7, 1188.9,
-  "Ctotal_target", 76, 285.8, -579.9, 1072.9,
-  "Ctotal_target", 78, 248.5, -600.6, 1035.6,
-  "Ctotal_target", 80, 190.5, -617.2, 1048.0,
-  "Ctotal_target", 84, 116.0, -704.2, 940.3,
-  "Ctotal_target", 88, 103.6, -778.8, 903.0,
-  "Ctotal_target", 96, 20.7, -807.8, 890.6,
+  "Cc_target_total", 48.5, -8.3, -816.0, 894.8,
+  "Cc_target_total", 49, 29.0, -770.5, 845.0,
+  "Cc_target_total", 50, 37.3, -762.2, 836.8,
+  "Cc_target_total", 50.04, 6938.5, 5095.1, 8810.8,
+  "Cc_target_total", 50.1, 16722.7, 12833.0, 20844.4,
+  "Cc_target_total", 50.25, 39924.1, 30363.5, 48262.7,
+  "Cc_target_total", 50.5, 33822.4, 26179.7, 42479.9,
+  "Cc_target_total", 51, 25827.6, 20218.9, 32472.0,
+  "Cc_target_total", 52, 17567.8, 13193.4, 22339.8,
+  "Cc_target_total", 53, 14494.1, 10695.6, 18470.8,
+  "Cc_target_total", 54, 13632.5, 10343.5, 17186.7,
+  "Cc_target_total", 55, 9204.3, 6921.9, 11988.0,
+  "Cc_target_total", 56, 6594.6, 4689.2, 8661.7,
+  "Cc_target_total", 58, 5178.0, 3632.9, 6747.9,
+  "Cc_target_total", 59, 4941.8, 3566.6, 6594.6,
+  "Cc_target_total", 60, 4904.6, 3405.0, 6433.1,
+  "Cc_target_total", 62, 4875.6, 3479.6, 6329.5,
+  "Cc_target_total", 64, 4979.1, 3591.4, 6445.5,
+  "Cc_target_total", 66, 4987.4, 3583.1, 6379.2,
+  "Cc_target_total", 68, 1594.8, 712.5, 2584.8,
+  "Cc_target_total", 70, 741.5, -116.0, 1541.0,
+  "Cc_target_total", 72, 476.4, -434.9, 1284.1,
+  "Cc_target_total", 74, 377.0, -513.7, 1188.9,
+  "Cc_target_total", 76, 285.8, -579.9, 1072.9,
+  "Cc_target_total", 78, 248.5, -600.6, 1035.6,
+  "Cc_target_total", 80, 190.5, -617.2, 1048.0,
+  "Cc_target_total", 84, 116.0, -704.2, 940.3,
+  "Cc_target_total", 88, 103.6, -778.8, 903.0,
+  "Cc_target_total", 96, 20.7, -807.8, 890.6,
   "Cc_target", 50, 0.0, 0.0, 0.0,
   "Cc_target", 50.04, 5088.9, 2591.0, 7833.2,
   "Cc_target", 50.1, 11586.2, 6215.6, 18166.3,
@@ -463,7 +463,7 @@ sim <- rxode2::rxSolve(ui, events = events, keep = c("cohort", "WT", "BL_PRU"),
                        returnType = "data.frame")
 # the ticagrelor dose landed in the depot, the PB2452 dose in `target`
 stopifnot(all(ui$state[c(1, 8)] == c("depot", "target")),
-          all(c("Cc", "Cc_tam", "Cc_target", "Ctotal_target", "PRU") %in% names(sim)))
+          all(c("Cc", "Cc_tam", "Cc_target", "Cc_target_total", "PRU") %in% names(sim)))
 ```
 
 ## Ticagrelor alone before PB2452
@@ -498,7 +498,7 @@ stopifnot(
 ```{r figure-4}
 fig4_sim <- sim |>
   filter(cohort == names(regimens)[6], time >= 45, time <= 100) |>
-  select(id, time, Cc, Cc_tam, Cc_target, Ctotal_target, PRU) |>
+  select(id, time, Cc, Cc_tam, Cc_target, Cc_target_total, PRU) |>
   pivot_longer(-c(id, time), names_to = "output") |>
   group_by(output, time) |>
   summarise(median = median(value), p05 = quantile(value, 0.05), p95 = quantile(value, 0.95),
@@ -540,7 +540,7 @@ stopifnot(
   gate4[["Cc"]] < log(1.15),
   gate4[["Cc_tam"]] < log(1.15),
   gate4[["Cc_target"]] < log(1.20),
-  gate4[["Ctotal_target"]] < log(1.10),
+  gate4[["Cc_target_total"]] < log(1.10),
   gate4[["PRU"]] < log(1.10)
 )
 ```
@@ -622,10 +622,10 @@ pb_start <- events |>
   group_by(id, cohort) |>
   summarise(start = min(time), amt = sum(amt), .groups = "drop")
 conc_j <- sim |>
-  filter(!is.na(Ctotal_target)) |>
-  select(id, time, Ctotal_target, cohort) |>
+  filter(!is.na(Cc_target_total)) |>
+  select(id, time, Cc_target_total, cohort) |>
   inner_join(pb_start |> select(id, start), by = "id") |>
-  mutate(time = time - start, Cc = Ctotal_target) |>
+  mutate(time = time - start, Cc = Cc_target_total) |>
   filter(time >= 0, time <= 70) |>
   select(id, time, Cc, cohort)
 # LSODA leaves undershoot/overshoot of order 1e-11 nmol/L where the exact

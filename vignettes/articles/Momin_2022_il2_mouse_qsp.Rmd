@@ -75,7 +75,7 @@ MATLAB code (`Inputs.m`, `Momin2021.m`, `SchmidtPerm.m`, `SchmidtVoid.m`).
 |---|---|---|---|
 | `lmw` (`Mw`) | `log(137)` | kDa | Fig. 1e; `Momin2021.m` line 111 (lead construct `LAIR-LAIR-MSAH464Q-IL2`) |
 | `lkd_col` (`Kd,col`) | `log(14e-9)` | M | `Momin2021.m` line 111 (`14e-9 M`; Fig. 1e reports `13 nM`, Fig. 2c scatter `13.8e-9 M`) |
-| `lrcap` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
+| `lr_capillary` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
 | `lr_krogh` (`RKrogh`) | `log(75e-6)` | m | Supplementary Table 1 (`75 um`); `Inputs.m` line 57 (`75E-6`) |
 | `lv_tumor` (`Vtumor`) | `log(100e-6)` | L | `Momin2021.m` line 619 (`100E-6` L = `100 mm^3`; Supp. Table 1 prints `50 mm^3`) |
 | `lv_blood` (`Vblood`) | `log(2e-3)` | L | Supplementary Table 1 (`~2 mL`); `Momin2021.m` line 619 (`2E-3` L) |
@@ -110,11 +110,11 @@ and time is in seconds (`s`), so every ODE right-hand side must have units of
 | Quantity / ODE term | Expression | Dimensional check | Result |
 |---|---|---|---|
 | `mol_r` | `10^(-0.31 + 0.43 * log10(mw))` | Empirical scaling from `mw` (kDa) | `nm` |
-| `dfree` | `3e-6 / mol_r` | `(cm^2 * nm / s) / nm` | `cm^2/s` |
+| `d_solution` | `3e-6 / mol_r` | `(cm^2 * nm / s) / nm` | `cm^2/s` |
 | `perm_cap` | `dfree * (dpdf * sig * fa) * 1e-2` | `(cm^2/s) * (1/cm) * (m/cm)` | `m/s` |
 | `kesc` | `2 * perm_cap * rcap / (rkrogh^2 * eps_void)` | `(m/s) * m / (m^2 * 1)` | `1/s` |
-| `bind_col_free` | `kon_col * collagen * tumor_free / eps_void - koff_col * complex_col` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
-| `bind_il2r_free` | `kon_il2r * il2r * tumor_free / eps_void - koff_il2r * complex_il2r` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
+| `bind_col_unbound` | `kon_col * collagen * tumor_free / eps_void - koff_col * complex_col` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
+| `bind_il2r_unbound` | `kon_il2r * il2r * tumor_free / eps_void - koff_il2r * complex_il2r` | `(1/(M*s)) * M * M / 1 - (1/s) * M` | `M/s` |
 | Tumor exchange term | `kesc * eps_void * (central - tumor_free) / eps_void` | `(1/s) * 1 * M / 1` | `M/s` |
 | Blood exchange term | `kesc * eps_void * (tumor_free / eps_void - central) * (vtumor * eps_void / vblood)` | `(1/s) * 1 * M * (L / L)` | `M/s` |
 | `prolif_il2r` | `kprolif_il2r * r_total * (1 - r_total / r_cap)` | `(1/s) * M * (1 - M/M)` | `M/s` |

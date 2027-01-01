@@ -480,6 +480,8 @@ Schlachter_2026_atogepant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_absorption_time_zero_order")
+
   ini({
     # ---- Structural disposition parameters (Schlachter 2026 Table 2,
     #      'Phase 3 Model' Estimate column). Volumes and clearances are
@@ -507,7 +509,7 @@ Schlachter_2026_atogepant <- function() {
     # log-transformed. Check against the source: 0.908 / (0.908 + 1/2.486)
     # = 0.693, and Fk0 / [Tk0 * (1 - Fk0)] = 0.693 / (0.908 * 0.307) = 2.486,
     # reproducing the derived ka of 2.48/h printed in Section 3.1.
-    fzo <- 0.693; label("Fraction of the total absorption time constant that is zero-order, Fk0 (fraction)")  # Table 2 'Fraction zero-order absorption (Fk0)' 0.693 (RSE 2.9%, 95% CI 0.654-0.732)
+    f_absorption_time_zero_order <- 0.693; label("Fraction of the total absorption time constant that is zero-order, Fk0 (fraction)")  # Table 2 'Fraction zero-order absorption (Fk0)' 0.693 (RSE 2.9%, 95% CI 0.654-0.732)
 
     # Relative bioavailability is purely relative and is anchored at 1 for the
     # 60 mg reference dose with no interacting comedication; the whole
@@ -624,7 +626,7 @@ Schlachter_2026_atogepant <- function() {
     d1 <- exp(ld1 + etald1) *
       (DOSE_ATOGEPANT_MG / 60)^cov_dose_atogepant_mg_d1 *
       (1 + cov_form_atogepant_earlytab_d1 * FORM_ATOGEPANT_EARLYTAB)
-    ka   <- fzo / (d1 * (1 - fzo))
+    ka   <- f_absorption_time_zero_order / (d1 * (1 - f_absorption_time_zero_order))
     tlag <- exp(ltlag) * (1 + cov_fed_highfat_tlag * FED_HIGHFAT)
 
     # 5. Relative bioavailability: a power function of dose plus the

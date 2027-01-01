@@ -83,7 +83,7 @@ The same information is available programmatically via
 | `lslope` (kMAVA, ref.) | log(0.0000615) | Table 2, 'Log(kMAVA.REF), 1/(ng/mL)' |
 | `cov_dis_hcm_srt_slope` | -46.9 / 100 | Table 2, 'Log(kMAVA.REF) ~ SRT (%)' |
 | `cov_region_china_slope` (LVEF) | -87.1 / 100 | Table 2, 'Log(kMAVA.REF) ~ Chinese (%)' |
-| `pow` (qq) | 1.20 | Table 2, 'qqREF' |
+| `pow_exposure` (qq) | 1.20 | Table 2, 'qqREF' |
 | `etalrbase`, `etalslope` | SD 3.86 / 100; 76.2% CV | Table 2, IIV rows |
 | `expSd_lvef` | 4.61 / 100 | Table 2, 'Residual SD' |
 | Reference patient | VLVOTg 74.1 mmHg, NT-proBNP 674 pg/mL; male with obstructive HCM, LVEF 72.82%; not Chinese | Table 2 footnote and row labels |

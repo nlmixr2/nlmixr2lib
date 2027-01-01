@@ -213,7 +213,7 @@ trap_auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
 #    must sit exactly at baseline -- no virus anywhere, IFN at GIFN/DIFN.
 ev30 <- rxode2::et(seq(0, 30, by = 0.1))
 ss <- rxode2::rxSolve(
-  human, ev30, params = c(vU0 = 0),
+  human, ev30, params = c(v_upper0 = 0),
   atol = 1e-10, rtol = 1e-10, method = "lsoda", returnType = "data.frame"
 )
 stopifnot(
@@ -241,10 +241,10 @@ sol_ov <- function(p) {
   )
 }
 base <- sol_ov(NULL)
-ifn_off <- sol_ov(c(epsIFN = 0)) # IFN no longer suppresses viral production
-mac_off <- sol_ov(c(lamLM = 0, lamMM = 0)) # macrophage clearance removed
-cd8_off <- sol_ov(c(DCD8 = 0)) # CD8 killing removed
-no_imm <- sol_ov(c(epsIFN = 0, lamLM = 0, lamMM = 0, DAb = 0, DCD8 = 0))
+ifn_off <- sol_ov(c(slope_inhibition_ifn = 0)) # IFN no longer suppresses viral production
+mac_off <- sol_ov(c(kel_virus_macrophage_lrt = 0, kel_virus_macrophage_mps = 0)) # macrophage clearance removed
+cd8_off <- sol_ov(c(kkill_infected_cd8 = 0)) # CD8 killing removed
+no_imm <- sol_ov(c(slope_inhibition_ifn = 0, kel_virus_macrophage_lrt = 0, kel_virus_macrophage_mps = 0, kneutralization_virus = 0, kkill_infected_cd8 = 0))
 
 auc_lrt <- function(s) trap_auc(s$time, s$viralLRT)
 auc_gi <- function(s) trap_auc(s$time, s$viralGI)

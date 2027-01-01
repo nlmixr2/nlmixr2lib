@@ -101,6 +101,8 @@ Lu_2020_vismodegib_spasm_po <- function() {
     notes = "Muscle-spasm incidence 72-79% across cohorts; 2 of 74 patients discontinued for muscle spasm (Methods, Clinical study design). PK covariates were each patient's age and weight with AAG fixed at the typical 30 uM."
   )
 
+  paper_specific_compartments <- c("muscle_spasm_grade")
+
   ini({
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM
@@ -145,15 +147,15 @@ Lu_2020_vismodegib_spasm_po <- function() {
     # (Model S1 'CTOT', 'T1', 'U449').
     Cc <- central * 1000 / mw_vismo / vc
     bind_b <- AAG - Cc + kdAAG
-    Cu <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
+    Cc_unbound <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
 
     ke0 <- exp(lke0)
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_unbound * Cu * mw_vismo / 1000
+    d/dt(central) <- ka * depot - cl_unbound * Cc_unbound * mw_vismo / 1000
     # Biophase driven by the unbound plasma concentration (Eq. 1; Model S1
     # 'DADT(4) = KE0*U449 - KE0*A(4)'); the state is a concentration in uM.
-    d/dt(effect) <- ke0 * (Cu - effect)
+    d/dt(effect) <- ke0 * (Cc_unbound - effect)
     f(depot) <- F_rel
 
     # Proportional-odds model (Eqs. 2-6; Model S1 $ERROR). The same slope

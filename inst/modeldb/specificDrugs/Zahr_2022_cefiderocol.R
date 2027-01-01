@@ -166,8 +166,8 @@ Zahr_2022_cefiderocol <- function() {
     kns <- cov_alb_kns * ALB
     fu <- 1 / (1 + kns)
 
-    Cu <- central / vc
-    Cc <- Cu * (1 + kns)
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound * (1 + kns)
     Cc ~ lnorm(expSd)
   })
 }

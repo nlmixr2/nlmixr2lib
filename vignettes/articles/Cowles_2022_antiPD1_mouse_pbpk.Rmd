@@ -101,7 +101,7 @@ below consolidates the provenance of all parameters and equations.
 | `r_cap` | `8` | um | Supplementary Table 1 (`8 um`, range 5-15 um, ref 58) |
 | `r_krogh` | `75` | um | Supplementary Table 1 (`75 um`, range 20-150 um, ref 58) |
 | `void_frac` | `0.24` | unitless | Supplementary Table 1 (`0.24`, refs 33, 56) |
-| `p_perm` | `3e-9` | m/s | Supplementary Table 1 (`3 x 10^-9 m/s`, ref 58) |
+| `permeability_vascular_antibody` | `3e-9` | m/s | Supplementary Table 1 (`3 x 10^-9 m/s`, ref 58) |
 | `k_clear_fast` | `3.089e-5` | 1/s | Supplementary Table 1 (median fast clearance, Fig 2c) |
 | `k_clear_slow` | `1.964e-6` | 1/s | Supplementary Table 1 (median slow clearance, Fig 2c) |
 | `frac_fast` | `0.2` | fraction | Reconciled from Figure 3 Source Data (`0.2*k_clear_fast + 0.8*k_clear_slow = 7.7492e-6 1/s`) |
@@ -115,7 +115,7 @@ below consolidates the provenance of all parameters and equations.
 | `koff_pdl1` | `0.5` | 1/s | Supplementary Table 1 (ref 62) |
 | `kint_pdl1` | `2.561e-5` | 1/s | Supplementary Table 1 (ref 63) |
 | `frac_pd1_init` | `0.1` | fraction | Supplementary Table 2 Notes (`10% of steady state value`) |
-| `frac_pd1_bound_init` | `0.95` | fraction | Supplementary Table 2 Notes (`Assume 95% is bound by PD-L1 at t = 0`) |
+| `frac_pd1_init_bound` | `0.95` | fraction | Supplementary Table 2 Notes (`Assume 95% is bound by PD-L1 at t = 0`) |
 | `d/dt(central)` .. `d/dt(pdl1)` | 6 ODEs | nmol/s, nM/s | Supplementary Table 3, reconciled with Figure 3 Source Data |
 
 ## Dimensional analysis
@@ -169,14 +169,14 @@ pdl1_ss_expected <- 9.091e-11 * 1e9
 stopifnot(
   abs(end_row$Cc) < 1e-10,
   abs(end_row$target / pd1_ss_expected - 1) < 1e-4,
-  abs(end_row$Cpd1_free / (pd1_ss_expected / 0.24) - 1) < 1e-4,
+  abs(end_row$Cpd1_unbound / (pd1_ss_expected / 0.24) - 1) < 1e-4,
   abs(end_row$pdl1 / pdl1_ss_expected - 1) < 1e-4
 )
 
 tibble::tibble(
   state = c("target (total-tumor PD-1)", "Cpd1_free (interstitial PD-1)", "pdl1 (free PD-L1)", "pd1_pdl1 (endogenous complex)"),
-  initial_nM = c(sim_nodrug$target[1], sim_nodrug$Cpd1_free[1], sim_nodrug$pdl1[1], sim_nodrug$pd1_pdl1[1]),
-  day12_nM = c(end_row$target, end_row$Cpd1_free, end_row$pdl1, end_row$pd1_pdl1),
+  initial_nM = c(sim_nodrug$target[1], sim_nodrug$Cpd1_unbound[1], sim_nodrug$pdl1[1], sim_nodrug$pd1_pdl1[1]),
+  day12_nM = c(end_row$target, end_row$Cpd1_unbound, end_row$pdl1, end_row$pd1_pdl1),
   expected_ss_nM = c(pd1_ss_expected, pd1_ss_expected / 0.24, pdl1_ss_expected, (pd1_ss_expected / 0.24) * pdl1_ss_expected / 4000)
 ) |>
   dplyr::rename(
@@ -238,9 +238,9 @@ sim_fig3_day12 <- sim_fig3 |>
   dplyr::transmute(
     kd_label = as.character(kd_label),
     sim_Cc = Cc,
-    sim_Ctumor = Ctumor_free,
+    sim_Ctumor = Ctumor_unbound,
     sim_Cbound = Cpd1_bound,
-    sim_Cfree = Cpd1_free
+    sim_Cfree = Cpd1_unbound
   ) |>
   dplyr::left_join(ref_fig3_day12, by = "kd_label")
 
@@ -253,16 +253,16 @@ stopifnot(
 )
 
 sim_fig3_long <- sim_fig3 |>
-  dplyr::select(time_days, kd_label, Cc, Cpd1_free, Ctumor_free, Cpd1_bound) |>
+  dplyr::select(time_days, kd_label, Cc, Cpd1_unbound, Ctumor_unbound, Cpd1_bound) |>
   tidyr::pivot_longer(
-    cols = c(Cc, Cpd1_free, Ctumor_free, Cpd1_bound),
+    cols = c(Cc, Cpd1_unbound, Ctumor_unbound, Cpd1_bound),
     names_to = "panel",
     values_to = "conc_nM"
   ) |>
   dplyr::mutate(
     panel = factor(
       panel,
-      levels = c("Cc", "Cpd1_free", "Ctumor_free", "Cpd1_bound"),
+      levels = c("Cc", "Cpd1_unbound", "Ctumor_unbound", "Cpd1_bound"),
       labels = c(
         "(b) [mAb] in Plasma (nM)",
         "(c) [PD-1] Tumor, Free (nM)",

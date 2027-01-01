@@ -163,7 +163,7 @@ Wald_2022_brexanolone <- function() {
     lvp <- log(470)
     label("Peripheral volume of distribution at 82.9 kg (L)")
     # ESM Table S1: V2 = 470 L (RSE 5.9%; 95% CI 415-524)
-    lcmpr <- log(1.36)
+    lratio_milk_plasma <- log(1.36)
     label("Milk-to-plasma concentration ratio (unitless)")
     # ESM Table S1: Kp (milk:plasma) = 1.36 (SE 0.235 on log scale; 95% CI 0.858-2.16)
 
@@ -204,8 +204,8 @@ Wald_2022_brexanolone <- function() {
     Cc <- central / vc
     # Breast-milk concentration is the plasma concentration times the
     # estimated milk:plasma partition coefficient (main text 3.4; ESM Table S1).
-    cmpr <- exp(lcmpr)
-    Cmilk <- cmpr * Cc
+    ratio_milk_plasma <- exp(lratio_milk_plasma)
+    Cmilk <- ratio_milk_plasma * Cc
 
     Cc ~ prop(propSd)
     Cmilk ~ prop(propSd_Cmilk)

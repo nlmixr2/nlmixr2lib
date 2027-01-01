@@ -62,6 +62,8 @@ Suri_2019_brentuximab_fn_adc <- function() {
     notes = "ADC AUC/time was a significant predictor of febrile neutropenia (P = 0.001). Observed febrile neutropenia incidence in the A+AVD arm was 19% overall, 21% without and 11% with primary G-CSF prophylaxis (Suri 2019 Discussion, citing Connors 2018)."
   )
 
+  paper_specific_parameters <- c("b0_fn")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4c (red = no G-CSF, blue = G-CSF),

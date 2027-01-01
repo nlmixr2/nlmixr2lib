@@ -150,7 +150,7 @@ Meng_2022_tirabrutinib <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "Bruton's tyrosine kinase (total: free plus bound)",
       units = "ng/mL",
       specimen = "blood cell",
@@ -233,7 +233,7 @@ Meng_2022_tirabrutinib <- function() {
     # PD structural parameters -- Meng 2022 Table 3 and Supplement 5 final PK/PD control stream
     lrbase_target_hv <- log(58.4); label("Baseline free BTK in healthy subjects (ng/mL)") # Table 3 PD theta1 = 58.4 ng/mL (RSE 6%)
     lrbase_target_patient <- log(16.1); label("Baseline free BTK in subjects with RA (ng/mL)") # Table 3 PD theta7 = 16.1 ng/mL (RSE 6%); Supplement 5 $PK: IF(PAT.EQ.2)
-    rbase_total_target <- 65.8; label("Baseline total BTK (ng/mL)") # Table 3 PD theta4 = 65.8 ng/mL (RSE 3%); linear proportional IIV in Supplement 5 $PK
+    rbase_target_total <- 65.8; label("Baseline total BTK (ng/mL)") # Table 3 PD theta4 = 65.8 ng/mL (RSE 3%); linear proportional IIV in Supplement 5 $PK
     lkdeg <- fixed(log(0.0289)); label("First-order BTK protein degradation rate constant kdeg, from Evans 2013 (1/h)") # Table 3 PD theta2 = FIX to 0.0289 1/h (ref 31); Supplement 5 $THETA (0.0289 FIX)
     lkirrev <- fixed(log(0.0864)); label("Second-order irreversible BTK binding rate constant kinact/Ki, from Liclican 2020 (L/nmol/h)") # Table 3 PD theta3 = FIX to 2.4e4 M^-1 s^-1 (ref 18) = 0.0864 L/nmol/h; Supplement 5 $THETA (0.0864 FIX)
     fu <- fixed(0.08); label("Fraction unbound of tirabrutinib in human plasma (fraction)") # Supplement 5 $DES: *0.08 (hardcoded fu in DADT(4))
@@ -245,7 +245,7 @@ Meng_2022_tirabrutinib <- function() {
     #   fBTK: 49.2% -> log(1 + 0.492^2) = 0.216770
     #   tBTK: 22.1% -> 0.221^2          = 0.048841
     #   Cov(fBTK, tBTK) = 0.0203 (r = 0.197)
-    etalrbase_target + etarbase_total_target ~ c(0.216770, 0.0203, 0.048841) # Table 3 PD omega2 fBTK 49.2% (RSE 9%), Cov 0.0203 (RSE 72.4%), omega2 tBTK 22.1% (RSE 9%)
+    etalrbase_target + etarbase_target_total ~ c(0.216770, 0.0203, 0.048841) # Table 3 PD omega2 fBTK 49.2% (RSE 9%), Cov 0.0203 (RSE 72.4%), omega2 tBTK 22.1% (RSE 9%)
 
     # PD residual errors -- Table 3 prints sqrt(theta6) = 86.3%, sqrt(theta8) = 53.4%,
     # sqrt(theta9) = 74.1%, while Supplement 5 $ERROR defines W = SQRT(THETA**2 *
@@ -253,7 +253,7 @@ Meng_2022_tirabrutinib <- function() {
     # NONMEM proportional SDs (0.7448, 0.2852, 0.5491), verified against Fig. 1 VPC.
     propSd_Ctarget_hv <- 0.744769; label("Proportional residual SD for free BTK in healthy subjects (fraction)") # Table 3 PD sqrt(theta6) = 86.3% -> theta6 = 0.863^2 = 0.744769 per Supplement 5 $ERROR
     propSd_Ctarget_patient <- 0.549081; label("Proportional residual SD for free BTK in subjects with RA (fraction)") # Table 3 PD sqrt(theta9) = 74.1% -> theta9 = 0.741^2 = 0.549081 per Supplement 5 $ERROR
-    propSd_Ctotal_target <- 0.285156; label("Proportional residual SD for total BTK (fraction)") # Table 3 PD sqrt(theta8) = 53.4% -> theta8 = 0.534^2 = 0.285156 per Supplement 5 $ERROR
+    propSd_Ctarget_total <- 0.285156; label("Proportional residual SD for total BTK (fraction)") # Table 3 PD sqrt(theta8) = 53.4% -> theta8 = 0.534^2 = 0.285156 per Supplement 5 $ERROR
   })
 
   model({
@@ -274,7 +274,7 @@ Meng_2022_tirabrutinib <- function() {
     # 3. Individual PD parameters (Supplement 5 final PK/PD $PK block)
     rbase_target <- (exp(lrbase_target_hv) * (1 - DIS_RA) + exp(lrbase_target_patient) * DIS_RA) *
       exp(etalrbase_target)
-    tbtk0 <- rbase_total_target * (1 + etarbase_total_target)
+    tbtk0 <- rbase_target_total * (1 + etarbase_target_total)
     kdeg <- exp(lkdeg)
     kirrev <- exp(lkirrev)
 
@@ -291,25 +291,25 @@ Meng_2022_tirabrutinib <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(target) <- rbase_target * kdeg - kirrev * target * Cc * fu * 2.037 - kdeg * target
-    d/dt(total_target) <- tbtk0 * kdeg * (target / rbase_target)^ksyn - kdeg * total_target
+    d/dt(target_total) <- tbtk0 * kdeg * (target / rbase_target)^ksyn - kdeg * target_total
 
     # Initial conditions and oral dosing modifiers (Supplement 5 $PK)
     target(0) <- rbase_target
-    total_target(0) <- tbtk0
+    target_total(0) <- tbtk0
     alag(depot) <- tlag
     f(depot) <- fdepot
 
     # 6. Observations and derived BTK occupancy outputs
     Ctarget <- target
-    Ctotal_target <- total_target
+    Ctarget_total <- target_total
     # Unadjusted BTK occupancy (%) used in Meng 2022 Figure 2 simulations
-    btk_occupancy <- 100 * (1 - target / total_target)
+    btk_occupancy <- 100 * (1 - target / target_total)
     # Baseline-normalized BTK occupancy (%) defined in Supplement 4 assay methods
-    btk_occupancy_norm <- 100 * (1 - (target / total_target) / (rbase_target / tbtk0))
+    btk_occupancy_norm <- 100 * (1 - (target / target_total) / (rbase_target / tbtk0))
 
     propSd_Ctarget <- propSd_Ctarget_hv * (1 - DIS_RA) + propSd_Ctarget_patient * DIS_RA
     Cc ~ prop(propSd)
     Ctarget ~ prop(propSd_Ctarget)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

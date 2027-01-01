@@ -349,7 +349,7 @@ Hu_2025_vatiquinone <- function() {
     # Hu 2025 Table 2 theta 4: TLAG1 = 2.787 h (ASE 0.044, 90% CI 2.715; 2.859)
     ld1       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
     # Hu 2025 Table 2 theta 3: TK0 = 6.034 h (ASE 0.102, 90% CI 5.866; 6.203)
-    logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm; FK0 (unitless)")
+    logitf_first_order  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm; FK0 (unitless)")
     # Hu 2025 Table 2 theta 1: FK0 = 0.744 (ASE 0.021, 90% CI 0.710; 0.779);
     # the Discussion states the complementary 25.6% goes through the
     # zero-order arm, so the two arms sum to the full relative dose.
@@ -499,7 +499,7 @@ Hu_2025_vatiquinone <- function() {
     ka    <- exp(lka)
     tlag <- exp(ltlag)
     d1    <- exp(ld1)
-    ffo   <- expit(logitffo)
+    f_first_order   <- expit(logitf_first_order)
 
     # Micro-constants.
     kel <- cl / vc
@@ -528,10 +528,10 @@ Hu_2025_vatiquinone <- function() {
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-               k12 * central - k21 * peripheral1
 
-    f(depot)     <- frel * ffo
+    f(depot)     <- frel * f_first_order
     alag(depot)  <- tlag
 
-    f(central)   <- frel * (1 - ffo)
+    f(central)   <- frel * (1 - f_first_order)
     dur(central) <- d1
 
     # ---------------------------------------------------------------------

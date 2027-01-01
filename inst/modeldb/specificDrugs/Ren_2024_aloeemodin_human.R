@@ -201,16 +201,7 @@ Ren_2024_aloeemodin_human <- function() {
     "slow_rhein",
     "blood_rhein"
   )
-  paper_specific_parameters <- c(
-    "bprae",
-    "bprrh",
-    "kmag1",
-    "kmag2",
-    "kmag3",
-    "kmrh",
-    "mpl",
-    "vls9"
-  )
+  paper_specific_parameters <- c("bprae", "bprrh", "kmag1", "kmag2", "kmag3")
 
   population <- list(
     species = "human",
@@ -308,7 +299,7 @@ Ren_2024_aloeemodin_human <- function() {
     label("Aloe-emodin oral absorption rate constant, GI lumen to liver (1/h)") # SI code, ka = 0.14 (pkCSM Log Papp QSAR)
     fa <- fixed(0.36)
     label("Aloe-emodin oral fraction of dose absorbed (unitless)") # SI code, Fa = 0.36 (pkCSM Log Papp QSAR)
-    kb <- fixed(1)
+    kbile <- fixed(1)
     label("Aloe-emodin biliary excretion rate constant (1/h)") # SI code, kb = 1 (assumed)
     gfr <- fixed(1.8)
     label("Glomerular filtration rate; per kg body weight (mL/min/kg)") # SI code, GF = 1.8 (human)
@@ -316,9 +307,9 @@ Ren_2024_aloeemodin_human <- function() {
     # =====================================================================
     # In vitro-to-in vivo Vmax scaling factors -- SI code (human)
     # =====================================================================
-    mpl <- fixed(40)
+    mppgl <- fixed(40)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # SI code, MPL = 40 (human)
-    vls9 <- fixed(120.7)
+    s9pgl <- fixed(120.7)
     label("Liver S9 protein yield; mg S9 protein per g liver, 40 microsomal + 80.7 cytosolic (mg/g)") # SI code, VLS9 = 120.7 (human)
 
     # =====================================================================
@@ -327,7 +318,7 @@ Ren_2024_aloeemodin_human <- function() {
     # =====================================================================
     vmax_rhc <- fixed(0.07859)
     label("Unscaled Vmax, aloe-emodin to rhein; per mg microsomal protein (nmol/min/mg)") # SI code VmaxRHc; Table 1 unscaled Vmax 0.0786 (human)
-    kmrh <- fixed(16.88)
+    km_rhein_formation <- fixed(16.88)
     label("Km, aloe-emodin to rhein (uM)") # SI code KmRH; Table 1 Km 16.9 (human)
 
     # =====================================================================
@@ -378,11 +369,11 @@ Ren_2024_aloeemodin_human <- function() {
     GFR <- gfr / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
-    VmaxRH <- vmax_rhc / 1000 * 60 * mpl * VL * 1000
+    VmaxRH <- vmax_rhc / 1000 * 60 * mppgl * VL * 1000
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxAG1 <- vmax_ag1c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG2 <- vmax_ag2c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG3 <- vmax_ag3c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG1 <- vmax_ag1c / 1000 * 60 * s9pgl * VL * 1000
+    VmaxAG2 <- vmax_ag2c / 1000 * 60 * s9pgl * VL * 1000
+    VmaxAG3 <- vmax_ag3c / 1000 * 60 * s9pgl * VL * 1000
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
@@ -419,11 +410,11 @@ Ren_2024_aloeemodin_human <- function() {
     # excretion rates (umol/h), all driven by the venous liver / kidney
     # equilibrium concentration.
     # =====================================================================
-    rRHform <- VmaxRH * CVLAE / (kmrh + CVLAE)
+    rRHform <- VmaxRH * CVLAE / (km_rhein_formation + CVLAE)
     rAEG1 <- VmaxAG1 * CVLAE / (kmag1 + CVLAE)
     rAEG2 <- VmaxAG2 * CVLAE / (kmag2 + CVLAE)
     rAEG3 <- VmaxAG3 * CVLAE / (kmag3 + CVLAE)
-    rBile <- kb * liver
+    rBile <- kbile * liver
     rGFae <- GFR * CVKAE
     rRHcl <- clint_hepatic_rh * CVLRH
     rGFrh <- GFR * CVKRH

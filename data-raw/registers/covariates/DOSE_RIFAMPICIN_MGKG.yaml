@@ -1,4 +1,5 @@
-names: DOSE_RIFAMPICIN_MGKG
+names:
+- DOSE_RIFAMPICIN_MGKG
 type: continuous
 scope: specific
 units: mg/kg

@@ -14,8 +14,6 @@ Hong_2015_moxifloxacin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("pe")
-
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "moxifloxacin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -84,12 +82,12 @@ Hong_2015_moxifloxacin <- function() {
     # observation is QTcI, not QT). Circadian variation is the sum of two
     # cosines with periods 24 h and 6 h.
     # =========================================================================
-    lqtcm   <- log(406);    label("Individual mesor (typical baseline) of corrected QT interval (ms)")              # Hong 2015 Table 4 QTcm = 406 (%RSE 0.69)
+    lrbase_qtc   <- log(406);    label("Individual mesor (typical baseline) of corrected QT interval (ms)")              # Hong 2015 Table 4 QTcm = 406 (%RSE 0.69)
     lqt_rr_exponent      <- log(0.26);   label("Individual heart-rate correction factor a in QTcI = QT * RR^a (unitless)")        # Hong 2015 Table 4 a = 0.26 (%RSE 5.45); used for QT to QTcI correction in the source dataset and retained for source-trace completeness
-    lam24   <- log(0.0090); label("Amplitude of the 24-h circadian cosine, as a fraction of the mesor (unitless)")  # Hong 2015 Table 4 aM24 = 0.0090 (%RSE 19.0)
-    lam6    <- log(0.0045); label("Amplitude of the 6-h circadian cosine, as a fraction of the mesor (unitless)")    # Hong 2015 Table 4 aM6 = 0.0045 (%RSE 16.7)
-    ac24    <- 1.11;        label("Acrophase (phase shift) of the 24-h circadian cosine (h)")                       # Hong 2015 Table 4 AC24 = 1.11 (%RSE 53.4); time = 0 is 08:00 local time
-    ac6     <- 4.65;        label("Acrophase (phase shift) of the 6-h circadian cosine (h)")                        # Hong 2015 Table 4 AC6 = 4.65 (%RSE 3.33)
+    lrbase_circ_famp1   <- log(0.0090); label("Amplitude of the 24-h circadian cosine, as a fraction of the mesor (unitless)")  # Hong 2015 Table 4 aM24 = 0.0090 (%RSE 19.0)
+    lrbase_circ_famp2    <- log(0.0045); label("Amplitude of the 6-h circadian cosine, as a fraction of the mesor (unitless)")    # Hong 2015 Table 4 aM6 = 0.0045 (%RSE 16.7)
+    tacro1    <- 1.11;        label("Acrophase (phase shift) of the 24-h circadian cosine (h)")                       # Hong 2015 Table 4 AC24 = 1.11 (%RSE 53.4); time = 0 is 08:00 local time
+    tacro2     <- 4.65;        label("Acrophase (phase shift) of the 6-h circadian cosine (h)")                        # Hong 2015 Table 4 AC6 = 4.65 (%RSE 3.33)
 
     # =========================================================================
     # PD model - placebo effect (Hong 2015 Table 5 placebo block). Modeled
@@ -100,7 +98,7 @@ Hong_2015_moxifloxacin <- function() {
     # for the circadian / placebo model additively (Hong 2015 Results
     # 'Individualized baseline and circadian rhythm model' paragraph 1).
     # =========================================================================
-    pe      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
+    emax_placebo      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
     lkplacebo    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
 
     # =========================================================================
@@ -133,11 +131,11 @@ Hong_2015_moxifloxacin <- function() {
     # because nlmixr2lib has no idiomatic encoding for IOV in distributed
     # models; see vignette Assumptions and deviations.
     # =========================================================================
-    etalqtcm  ~ log(1 + 0.0382^2)  # 3.82% CV
+    etalrbase_qtc  ~ log(1 + 0.0382^2)  # 3.82% CV
     etalqt_rr_exponent     ~ log(1 + 0.196^2)  # 19.6% CV
-    etalam24  ~ log(1 + 0.93^2)  # 93.0% CV
-    etaac24   ~ 5.231836       # 206% (additive on hours); var = (2.06 * 1.11)^2 = 5.231836
-    etape     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
+    etalrbase_circ_famp1  ~ log(1 + 0.93^2)  # 93.0% CV
+    etatacro1   ~ 5.231836       # 206% (additive on hours); var = (2.06 * 1.11)^2 = 5.231836
+    etaemax_placebo     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
     etalkplacebo   ~ log(1 + 1.18^2)  # 118% CV
     etalemax  ~ log(1 + 0.329^2)  # 32.9% CV
 
@@ -196,12 +194,12 @@ Hong_2015_moxifloxacin <- function() {
     #    raw data set, and is not required by the forward simulation of
     #    QTcI (the modelled observation).
     # -----------------------------------------------------------------------
-    qtcm   <- exp(lqtcm + etalqtcm)
+    rbase_qtc   <- exp(lrbase_qtc + etalrbase_qtc)
     a_hr   <- exp(lqt_rr_exponent + etalqt_rr_exponent)
-    am24   <- exp(lam24 + etalam24)
-    am6    <- exp(lam6)
-    ac24_i <- ac24 + etaac24
-    pe_i   <- pe + etape
+    rbase_circ_famp1   <- exp(lrbase_circ_famp1 + etalrbase_circ_famp1)
+    rbase_circ_famp2    <- exp(lrbase_circ_famp2)
+    ac24_i <- tacro1 + etatacro1
+    pe_i   <- emax_placebo + etaemax_placebo
     kplacebo    <- exp(lkplacebo + etalkplacebo)
     emax   <- exp(lemax + etalemax)
     ec50   <- exp(lec50)
@@ -214,9 +212,9 @@ Hong_2015_moxifloxacin <- function() {
     # -----------------------------------------------------------------------
     pi_const <- 3.141592653589793
 
-    qtb_c <- qtcm * (1
-                     + am24 * cos(2 * pi_const * (t - ac24_i) / 24)
-                     + am6  * cos(2 * pi_const * (t - ac6)    / 6))
+    qtb_c <- rbase_qtc * (1
+                     + rbase_circ_famp1 * cos(2 * pi_const * (t - ac24_i) / 24)
+                     + rbase_circ_famp2  * cos(2 * pi_const * (t - tacro2)    / 6))
 
     # -----------------------------------------------------------------------
     # 7. Placebo effect (Hong 2015 Methods 'Placebo effect model'). PE

@@ -69,10 +69,10 @@ str(readModelDb("Liu_2024_cetirizine")()$population)
 | `cov_age_cl` | 0.28 L/h/year | Liu 2024 Table S1 'CL_AGE' (RSE 17%); Discussion 4.1 '0.28 in our results' |
 | `lvc` (V/F intercept) | `log(23.1)` L | Liu 2024 Table S1 'V' (RSE 40%) |
 | `cov_age_vc` | `fixed(1.42)` L/year | Liu 2024 Table S1 'V_AGE' 1.42 FIXED; Pitsiu 2004 Table 4 |
-| `lka` (theta_ka) | `fixed(log(2.14))` 1/h | Liu 2024 Table S1 'Ka' 2.14 FIXED; Pitsiu 2004 Table 4 |
+| `lka_minus_kel` (theta_ka) | `fixed(log(2.14))` 1/h | Liu 2024 Table S1 'Ka' 2.14 FIXED; Pitsiu 2004 Table 4 |
 | `etalcl` | 0.378 | Liu 2024 Table S1 'IIV_CL/F' (RSE 34%, shrinkage 21.2%) |
 | `etalvc` | 0.445 | Liu 2024 Table S1 'IIV_V/F' (RSE 41%, shrinkage 47.1%) |
-| `etalka` | `fixed(2.1)` | Liu 2024 Table S1 'IIV_Ka' 2.1 FIXED (Pitsiu 2004: 145% CV, 1.45^2 = 2.10) |
+| `etalka_minus_kel` | `fixed(2.1)` | Liu 2024 Table S1 'IIV_Ka' 2.1 FIXED (Pitsiu 2004: 145% CV, 1.45^2 = 2.10) |
 | `propSd` | 0.36 | Liu 2024 Table S1 'Proportional error' (RSE 16%); 'Sigma' 1 FIXED |
 | CL/F, V/F equations | n/a | Pitsiu 2004 Table 4; Liu 2024 Methods 2.4.2 (prose) |
 | ka = theta_ka + CL/V | n/a | Pitsiu 2004 Table 4 footnote; Liu 2024 Methods 2.4.2 |

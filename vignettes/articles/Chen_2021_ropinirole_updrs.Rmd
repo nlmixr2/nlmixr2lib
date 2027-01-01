@@ -89,18 +89,18 @@ str(mod_irm$population)
 | TSM shared eta on placebo and drug shifts (`etalogit_placebo`) | CV 1.00 (variance 1.00) | Table S1 OMEGA(2,2); code `SHIFT`, `EFF` |
 | TSM eta on baseline (`etalogite0`) | SD 0.561; correlation 0.266 | Table S1 OMEGA(3,3), OMEGA(2,3) |
 | TSM residual (`propSd`, `addSd`) | 0.103, 0.196 on the logit scale | Table S1 THETA 2-3; code `W` |
-| IRM item characteristic curves (`discr_i*`, `diff_i*_k`, `fr_i*_k`) | 262 values, all FIX | IRM code `$THETA` 1-262 (Gottipati 2019); table below |
+| IRM item characteristic curves (`discr_i*`, `diff_i*_k`, `f_lower_score_i*_cat*`) | 262 values, all FIX | IRM code `$THETA` 1-262 (Gottipati 2019); table below |
 | IRM graded-response model | P(score >= k) = expit(discr (psi - cumulative diff)) | IRM code 'Graded response model implementation' |
-| IRM UPDRS category mapping | UP0-UP4 from P0-P4 and the `fr` fractions | IRM code 'Probabilities', `ENDPT = 2` lines |
+| IRM UPDRS category mapping | UP0-UP4 from P0-P4 and the `f_lower_score` fractions | IRM code 'Probabilities', `ENDPT = 2` lines |
 | IRM item groups and side classes | items 1-17; 18, 19, 200, 207, 27-31; sided 201-206, 208-219 | IRM code `PATITEMS`, `NDEXITEMS`, `LEFTITEMS` |
-| IRM early-PD latent baselines (`psi0_prs`, `psi0_ndrs`, `psi0_drs`) | 0.535086, 0.219256, 0.357909 FIX | IRM code `$THETA` 263-265 |
+| IRM early-PD latent baselines (`rbase_severity_prs`, `rbase_severity_ndrs`, `rbase_severity_drs`) | 0.535086, 0.219256, 0.357909 FIX | IRM code `$THETA` 263-265 |
 | IRM less-disabled-side decrease (`ldpsi_side`) | 1.95523 FIX | IRM code `$THETA` 266 |
-| IRM mixture probability, right side worse (`p_rightworse`) | 0.558 | Table S2 THETA 267; code `$MIX` |
+| IRM mixture probability, right side worse (`prob_right_side_worse`) | 0.558 | Table S2 THETA 267; code `$MIX` |
 | IRM advanced-PD baseline shifts (`dpsi_*_adv`) | 0.671, 1.36, 0.311, 1.20 | Table S2 THETA 268-271 |
-| IRM placebo shifts (`plac_*`) | -0.167, -0.172, -0.300, -0.0591 | Table S2 THETA 272-275; Results |
+| IRM placebo shifts (`emax_placebo_*`) | -0.167, -0.172, -0.300, -0.0591 | Table S2 THETA 272-275; Results |
 | IRM onset rates (`lkplacebo_*`) | 0.150, 0.299, 0.224, 0.274 /week | Table S2 THETA 276-279; Results |
 | IRM drug shift (`drug_psi`) and its fixed ratios (`fdrug_*`) | -0.539; 1, 1, 1 FIX | Table S2 THETA 280; code `$THETA` 281-283 |
-| IRM early-PD etas (`etapsi0_prs`, `etapsi0_ndrs`, `etapsi0_drs`) | block FIX | IRM code `$OMEGA FIX BLOCK(3)` |
+| IRM early-PD etas (`etarbase_severity_prs`, `etarbase_severity_ndrs`, `etarbase_severity_drs`) | block FIX | IRM code `$OMEGA FIX BLOCK(3)` |
 | IRM advanced-PD etas (`etadpsi_prs_adv`, `etadpsi_ndrs_adv`, `etadpsi_drss_adv`) | SD 1.38, 1.63, 1.22; correlations 0.790, 0.639, 0.755 | Table S2 OMEGA 4-6 |
 | IRM eta on the side decrease (`etaldpsi_side`) | CV 0.323 | Table S2 OMEGA(7,7) |
 
@@ -109,9 +109,9 @@ THETA numbers run consecutively in the order of the rows):
 
 ```{r icc-table}
 ini_irm <- mod_irm$iniDf
-icc <- ini_irm[grepl("^(discr|diff|fr)_i[0-9]+", ini_irm$name), c("name", "est", "label")]
-icc$item <- as.integer(sub("^[a-z]+_i([0-9]+).*$", "\\1", icc$name))
-icc$what <- sub("^([a-z]+)_i[0-9]+(_([0-9]))?$", "\\1\\3", icc$name)
+icc <- ini_irm[grepl("^(discr|diff|f_lower_score)_i[0-9]+", ini_irm$name), c("name", "est", "label")]
+icc$item <- as.integer(sub("^[a-z_]+_i([0-9]+).*$", "\\1", icc$name))
+icc$what <- sub("^([a-z_]+)_i[0-9]+(_(cat)?([0-9]))?$", "\\1\\4", icc$name)
 item_names <- icc |>
   filter(what == "discr") |>
   mutate(item_name = sub("^UPDRS item [0-9]+ \\((.*)\\): discrimination.*$", "\\1", label)) |>
@@ -124,7 +124,7 @@ icc_wide <- icc |>
 icc_wide$order <- match(icc_wide$item, c(1:19, 200:219, 27:31))
 icc_wide |>
   arrange(order) |>
-  select(item, item_name, discr, diff1, diff2, diff3, diff4, any_of(c("fr0", "fr1", "fr2", "fr3", "fr4"))) |>
+  select(item, item_name, discr, diff1, diff2, diff3, diff4, any_of(paste0("f_lower_score", 0:4))) |>
   rename("Item code" = item, "UPDRS item" = item_name, "Discrimination" = discr) |>
   knitr::kable()
 stopifnot(nrow(icc) == 262, nrow(icc_wide) == 44)

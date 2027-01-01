@@ -44,7 +44,7 @@ compartment system and no dosing.
 $$\text{rr} = e_0 + (r_\text{max} - e_0)\,
   \frac{C^{\,\text{hill}}}{\text{ec50}^{\,\text{hill}} + C^{\,\text{hill}}}$$
 
-Because amitriptyline *speeds* the heart, `rmax` (500.8 ms, about 120
+Because amitriptyline *speeds* the heart, `rmax_rr` (500.8 ms, about 120
 beats/min) lies **below** `e0` (995.3 ms, about 60 beats/min) and the curve
 falls monotonically. The maximal attainable effect is
 `e0 - rmax` = 494.5 ms of R-R shortening.

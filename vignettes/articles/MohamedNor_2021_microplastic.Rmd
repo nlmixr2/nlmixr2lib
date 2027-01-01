@@ -54,10 +54,10 @@ d/dt(gut)    = (1 - fabs*fanFood)*intakeFood + (1 - fabs)*fdep*intakeAir
 d/dt(tissue) = fabs*fanFood*intakeFood + fabs*fdep*intakeAir - ktis*tissue
 ```
 
-Food intake enters the gut; a small intestinal-absorbed fraction `fabs` of the
+Food intake enters the gut; a small intestinal-absorbed fraction `fa` of the
 1-10 um particles (`fanFood` of the food stream; air MP is already 1-10 um, so
-its size fraction is 1) is taken up into tissue. Biliary excretion `ktis`
-returns tissue MP to the gut, and egestion `kloss` clears the gut to stool.
+its size fraction is 1) is taken up into tissue. Biliary excretion `k_tissue_gut`
+returns tissue MP to the gut, and egestion `kfeces` clears the gut to stool.
 The stool particle concentration (eq S2), the only endpoint validated against
 human data, is `stoolConc = kloss * gut / Mstool`.
 
@@ -70,11 +70,11 @@ entry. The default (adult, median biliary-excretion) parameters are:
 |-----------|-------|-------|-----------------|
 | `intakeFood` | 92.8 | particles/day | Table S6 (sum of median Ci * Iri over 8 food media; see below) |
 | `intakeAir` | 537.4 | particles/day | Table S6 (median Ca 36.3/m3 * median InR 14.8 m3/day, adult) |
-| `fdep` | 0.83 | fraction | Methods text (ref 39) |
-| `fabs` | 0.003 | fraction | Methods text ("0.3% of all 1-10 um particles") |
+| `f_deposition_nasopharynx` | 0.83 | fraction | Methods text (ref 39) |
+| `fa` | 0.003 | fraction | Methods text ("0.3% of all 1-10 um particles") |
 | `fanFood` | 0.753 | fraction | eq 4 with alpha_food = 1.60 (Results: 75.3%) |
-| `ktis` | 0.614 | 1/day | Table S1, median scenario (0 / 0.067 / 0.614 / 8.30) |
-| `kloss` | 1.7 | 1/day | Table S6, adult stool frequency triangular(0.4, 3), midpoint |
+| `k_tissue_gut` | 0.614 | 1/day | Table S1, median scenario (0 / 0.067 / 0.614 / 8.30) |
+| `kfeces` | 1.7 | 1/day | Table S6, adult stool frequency triangular(0.4, 3), midpoint |
 | `Mstool` | 423.5 | g/day | Table S6, adult stool mass triangular(51, 796), midpoint |
 | eq 1 (`d/dt(gut)`) | n/a | | Methods, eq 1 |
 | eq 2 (`d/dt(tissue)`) | n/a | | Methods, eq 2 |
@@ -99,7 +99,7 @@ median concentration and median ingestion rate (Table S6):
 Every term of both ODEs has units of particles/day:
 
 * `intakeFood`, `intakeAir`: particles/day (concentration x ingestion/inhalation
-  rate). `fabs`, `fanFood`, `fdep` are fractions (unitless).
+  rate). `fa`, `fanFood`, `f_deposition_nasopharynx` are fractions (unitless).
 * `ktis * tissue`: (1/day) x particles = particles/day.
 * `kloss * gut`: (1/day) x particles = particles/day.
 * `stoolConc = kloss * gut / Mstool`: (1/day) x particles / (g/day) =
@@ -116,16 +116,16 @@ mod <- readModelDb("MohamedNor_2021_microplastic")
 
 # Adult (default) and child intake parameters (Table S6; product of per-media
 # medians). Beer is adult-only, so the child food total omits it.
-adult <- list(intakeFood = 92.8, intakeAir = 537.4, kloss = 1.7, Mstool = 423.5)
-child <- list(intakeFood = 47.4, intakeAir = 475.7, kloss = 1.9, Mstool = 375.0)
+adult <- list(intakeFood = 92.8, intakeAir = 537.4, kfeces = 1.7, Mstool = 423.5)
+child <- list(intakeFood = 47.4, intakeAir = 475.7, kfeces = 1.9, Mstool = 375.0)
 
-run_scenario <- function(ktis, tmax, by = 1, grp = adult) {
+run_scenario <- function(k_tissue_gut, tmax, by = 1, grp = adult) {
   m <- mod |>
     rxode2::ini(
-      ktis = ktis,
+      k_tissue_gut = k_tissue_gut,
       intakeFood = grp$intakeFood,
       intakeAir = grp$intakeAir,
-      kloss = grp$kloss,
+      kfeces = grp$kfeces,
       Mstool = grp$Mstool
     ) |>
     rxode2::zeroRe()
@@ -140,8 +140,8 @@ ktis_scenarios <- c(none = 0, minimum = 0.067, median = 0.614, maximum = 8.30)
 
 The gut compartment equilibrates quickly (gut half-life = log(2)/kloss ~ 0.4 day
 for an adult), reaching a steady state within a few days. Its steady-state
-abundance is near-insensitive to the biliary-excretion rate `ktis`, because only
-a tiny fraction (`fabs` ~ 0.3%) of ingested particles ever leaves the gut for
+abundance is near-insensitive to the biliary-excretion rate `k_tissue_gut`, because only
+a tiny fraction (`fa` ~ 0.3%) of ingested particles ever leaves the gut for
 tissue. The source reports this insensitivity (p > 0.05, Kruskal-Wallis) and a
 median adult gut abundance of about 550 particles/capita (log10 2.74;
 Table S9).
@@ -164,7 +164,7 @@ stopifnot(abs(log10(gut_ss[["median"]]) - 2.74) < 0.4)
 
 # Biliary-excretion scenarios: tissue accumulation (Figure 3A/B)
 
-In contrast to the gut, the tissue abundance is strongly sensitive to `ktis`
+In contrast to the gut, the tissue abundance is strongly sensitive to `k_tissue_gut`
 (p < 0.05 in the source). Under the worst case (no biliary excretion,
 `ktis = 0`) tissue MP accumulates irreversibly over the lifetime; higher
 excretion rates drive it to progressively lower steady states. This reproduces
@@ -180,7 +180,7 @@ tissue_end <- sapply(ktis_scenarios, function(k) {
 })
 data.frame(
   scenario = names(ktis_scenarios),
-  ktis = ktis_scenarios,
+  k_tissue_gut = ktis_scenarios,
   tissue_end = tissue_end,
   log10_tissue = round(log10(tissue_end), 2)
 )
@@ -273,18 +273,18 @@ and the tissue sub-balance (uptake = biliary return) holds separately. For the
 adult median-excretion scenario:
 
 ```{r mass-balance}
-fabs <- 0.003; fanFood <- 0.753; fdep <- 0.83
+fa <- 0.003; fanFood <- 0.753; f_deposition_nasopharynx <- 0.83
 intakeFood <- adult$intakeFood; intakeAir <- adult$intakeAir
-kloss <- adult$kloss; ktis <- 0.614
+kfeces <- adult$kfeces; k_tissue_gut <- 0.614
 
-s <- run_scenario(ktis, tmax = 60)
+s <- run_scenario(k_tissue_gut, tmax = 60)
 gut_ss2 <- tail(s$gut, 1); tissue_ss2 <- tail(s$tissue, 1)
 
-total_intake <- (1 - fabs * fanFood) * intakeFood + (1 - fabs) * fdep * intakeAir +
-  fabs * fanFood * intakeFood + fabs * fdep * intakeAir
-egestion <- kloss * gut_ss2
-tissue_uptake <- fabs * fanFood * intakeFood + fabs * fdep * intakeAir
-tissue_return <- ktis * tissue_ss2
+total_intake <- (1 - fa * fanFood) * intakeFood + (1 - fa) * f_deposition_nasopharynx * intakeAir +
+  fa * fanFood * intakeFood + fa * f_deposition_nasopharynx * intakeAir
+egestion <- kfeces * gut_ss2
+tissue_uptake <- fa * fanFood * intakeFood + fa * f_deposition_nasopharynx * intakeAir
+tissue_return <- k_tissue_gut * tissue_ss2
 
 cat(sprintf("total intake = %.2f; egestion = %.2f (balance)\n", total_intake, egestion))
 cat(sprintf("tissue uptake = %.4f; tissue biliary return = %.4f (balance)\n",
@@ -302,7 +302,7 @@ stopifnot(abs(tissue_uptake - tissue_return) / tissue_uptake < 1e-3)
   of a right-skewed product is larger than the product of the medians, so every
   packaged output sits a roughly constant 0.1-0.3 log10 units below the
   corresponding reported population median. The structural behaviour (gut
-  insensitivity to `ktis`, tissue sensitivity, time to steady state, child vs
+  insensitivity to `k_tissue_gut`, tissue sensitivity, time to steady state, child vs
   adult ordering, stool concentration) is reproduced; the absolute magnitudes
   carry this documented offset. Simulating the full Monte Carlo would require the
   bimodal / skew-t / triangular input distributions of Table S6, which are not
@@ -313,10 +313,10 @@ stopifnot(abs(tissue_uptake - tissue_return) / tissue_uptake < 1e-3)
   (883 particles/capita/day for adults, 553 for children) is the Monte Carlo
   population median and is higher than the product-of-medians total used here
   (~540 adult, counting deposited air), for the reason above.
-- **Stool frequency (`kloss`) and stool mass (`Mstool`)** are given in Table S6
+- **Stool frequency (`kfeces`) and stool mass (`Mstool`)** are given in Table S6
   only as triangular ranges with no mode (adult frequency 0.4-3/day, mass
   51-796 g/day). The maintainers used the range midpoints as typical values.
-- **Biliary-excretion rate (`ktis`)** is a scenario parameter, not an estimate:
+- **Biliary-excretion rate (`k_tissue_gut`)** is a scenario parameter, not an estimate:
   the source simulates four values (0, 0.067, 0.614, 8.30 /day) rescaled from rat
   and mouse nanoparticle studies (Table S1). The packaged default is the median
   scenario (0.614); the vignette exercises all four.
@@ -327,7 +327,7 @@ stopifnot(abs(tissue_uptake - tissue_return) / tissue_uptake < 1e-3)
   paper, so the chemical model is not reproducible from the available sources and
   is not packaged. Only the self-contained "Plastic Model" is included.
 - **Paper-mechanistic names.** The compartments (`gut`, `tissue`) and parameters
-  (`intakeFood`, `intakeAir`, `fdep`, `fabs`, `fanFood`, `ktis`, `kloss`,
+  (`intakeFood`, `intakeAir`, `f_deposition_nasopharynx`, `fa`, `fanFood`, `k_tissue_gut`, `kfeces`,
   `Mstool`) are specific to this environmental mass-balance model and are not
   popPK canonicals; `gut`/`tissue` are declared via `paper_specific_compartments`.
   The single reported human-measured endpoint, `stoolConc` (particles/g stool), is

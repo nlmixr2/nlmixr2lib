@@ -65,9 +65,9 @@ The same information is available programmatically via
 | `lv_brain_hemi` | log(25 mL/kg), held constant | Table 1, 'Vb,R and Vb,L' (2.5% of body weight) |
 | `lq_brain_density` | log(0.54 mL/min/g), held constant | Table 1, 'Qb,R and Qb,L' (54 mL/min/100 g brain) |
 | `lkp_brain_right` (Kp,R) | log(0.086) | Table 1, 'Kp,R' |
-| `lrkp` (Rkp) | log(1.158) | Table 1, 'Rkp'; footnote c (Kp,L = 0.099) |
+| `lratio_kp_brain_left_right` (Rkp) | log(1.158) | Table 1, 'Rkp'; footnote c (Kp,L = 0.099) |
 | `etalkp_brain_right` | 0.19271 (46.1% CV) | Table 1, 'IIV Kp,R' |
-| `etalrkp` | 0.04685 (21.9% CV) | Table 1, 'IIV Rkp' |
+| `etalratio_kp_brain_left_right` | 0.04685 (21.9% CV) | Table 1, 'IIV Rkp' |
 | `propSd_Cbrain_right`, `propSd_Cbrain_left` | 0.10, held constant | Table 1; Section 2.4 |
 | `CL = theta1 * exp(theta2 * HI)` | n/a | Table 1 footnote b |
 | Plasma ODEs `V1 dC1/dt = input - CLd (C1 - C2) - CL C1`, `V2 dC2/dt = CLd (C1 - C2)` | n/a | Section 2.4, first two equations |

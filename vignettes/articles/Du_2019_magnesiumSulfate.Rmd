@@ -66,7 +66,7 @@ error was estimated on. Every result the paper reports -- Figures 2 and 3,
 Table 4, and the therapeutic (1.5-2.5 mmol/L) and toxicity (3.5 mmol/L)
 thresholds -- is expressed as *total* serum magnesium, reconstructed by adding
 a constant baseline of 0.74 mmol/L = 18 mg/L. The model exposes that total as
-the derived variable `CcTotal`. **Compare `CcTotal`, not `Cc`, against the
+the derived variable `Cc_total`. **Compare `Cc_total`, not `Cc`, against the
 paper's thresholds.**
 
 ```{r units}
@@ -232,7 +232,7 @@ iv_profiles <- iv_regimens |>
     iv_rate_g_h = .x$iv_rate_g_h, iv_rate_h = .x$iv_rate_h
   ) |> mutate(regimen = .x$regimen)) |>
   bind_rows() |>
-  mutate(total_mmol = mgl_to_mmol(CcTotal))
+  mutate(total_mmol = mgl_to_mmol(Cc_total))
 
 ggplot(iv_profiles, aes(time, total_mmol, colour = regimen)) +
   geom_hline(yintercept = c(1.5, 2.5), linetype = "dashed", colour = "grey40") +
@@ -259,7 +259,7 @@ dose period, which was below ... 3.5 mmol/L."
 ```{r zuspan-band}
 zuspan <- solve_regimen(iv_load_g = 4, iv_load_min = 20, iv_rate_g_h = 1, iv_rate_h = 24)
 z24 <- zuspan[zuspan$time <= 24, ]
-z_mmol <- mgl_to_mmol(z24$CcTotal)
+z_mmol <- mgl_to_mmol(z24$Cc_total)
 
 t_reach <- min(z24$time[z_mmol >= 1.5])
 frac_in_band <- mean(z_mmol >= 1.5 & z_mmol <= 2.5)
@@ -295,7 +295,7 @@ peak_for <- function(reg_row, wt, creat) {
     iv_load_g = reg_row$iv_load_g, iv_load_min = reg_row$iv_load_min,
     iv_rate_g_h = reg_row$iv_rate_g_h, iv_rate_h = reg_row$iv_rate_h,
     wt = wt, creat = creat
-  )$CcTotal))
+  )$Cc_total))
 }
 
 peak_grid <- iv_regimens |>
@@ -351,7 +351,7 @@ im_profiles <- im_regimens |>
     im_dose_g = .x$im_dose_g, im_interval_h = .x$im_interval_h, im_n = .x$im_n
   ) |> mutate(regimen = .x$regimen)) |>
   bind_rows() |>
-  mutate(total_mmol = mgl_to_mmol(CcTotal))
+  mutate(total_mmol = mgl_to_mmol(Cc_total))
 
 ggplot(im_profiles, aes(time, total_mmol, colour = regimen)) +
   geom_hline(yintercept = c(1.5, 2.5), linetype = "dashed", colour = "grey40") +
@@ -409,7 +409,7 @@ ptr_tbl <- tibble::tribble(
       sprintf("%.2f - %.2f", min(v), max(v))
     },
     on_CcTotal = {
-      v <- mapply(function(w, c0) ptr(dose, interval, n, w, c0, "CcTotal"),
+      v <- mapply(function(w, c0) ptr(dose, interval, n, w, c0, "Cc_total"),
                   subgroups$wt, subgroups$creat)
       sprintf("%.2f - %.2f", min(v), max(v))
     }
@@ -444,7 +444,7 @@ total magnesium as a typical 85 kg / 0.8 mg/dL woman on the standard regimen:
 ```{r table-4}
 avg24_total_mmol <- function(o) {
   w <- o[o$time <= 24, ]
-  auc <- sum(diff(w$time) * (head(w$CcTotal, -1) + tail(w$CcTotal, -1)) / 2)
+  auc <- sum(diff(w$time) * (head(w$Cc_total, -1) + tail(w$Cc_total, -1)) / 2)
   mgl_to_mmol(auc / 24)
 }
 
@@ -603,9 +603,9 @@ sim |>
   filter(!is.na(Cc)) |>
   group_by(regimen, time) |>
   summarise(
-    Q05 = quantile(mgl_to_mmol(CcTotal), 0.05),
-    Q50 = quantile(mgl_to_mmol(CcTotal), 0.50),
-    Q95 = quantile(mgl_to_mmol(CcTotal), 0.95),
+    Q05 = quantile(mgl_to_mmol(Cc_total), 0.05),
+    Q50 = quantile(mgl_to_mmol(Cc_total), 0.50),
+    Q95 = quantile(mgl_to_mmol(Cc_total), 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -772,7 +772,7 @@ stopifnot(all(rel < 0.25))
 
 - **`Cc` is the change from baseline, not the total.** Du 2019 fitted the
   change from baseline because endogenous magnesium is present before dosing.
-  `CcTotal` adds the paper's assumed 18 mg/L (0.74 mmol/L) constant baseline and
+  `Cc_total` adds the paper's assumed 18 mg/L (0.74 mmol/L) constant baseline and
   is the quantity to compare against the paper's therapeutic and toxicity
   thresholds. The baseline is supplied as `fixed()` -- it is not a parameter of
   the fitted model, but the paper uses it for every result it reports.
@@ -809,7 +809,7 @@ stopifnot(all(rel < 0.25))
   Simulations and are used as printed. The Discussion's "32.4 L/85 kg"
   independently confirms the 85 kg anchor.
 
-- **Peak-to-trough is computed on `Cc`, not `CcTotal`.** Du 2019 does not state
+- **Peak-to-trough is computed on `Cc`, not `Cc_total`.** Du 2019 does not state
   which scale it used. On the total concentration none of the three published
   ranges is reproducible (the constant baseline compresses every ratio); on the
   change from baseline all three lower bounds land almost exactly

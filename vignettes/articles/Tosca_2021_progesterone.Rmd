@@ -1,0 +1,486 @@
+---
+title: "Progesterone vaginal ring IVIVC (Tosca 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Progesterone vaginal ring IVIVC (Tosca 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tosca_2021_progesterone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tosca_2021_progesterone"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13020255> (open access)
+
+The model is a Level A in vitro-in vivo correlation (IVIVC) for a silicone
+matrix vaginal ring that delivers progesterone for luteal support. It is built
+in three layers:
+
+1. **In vitro release** (Eq. 1): the cumulative release of each ring batch is
+   an immediate burst `P0` plus a fast and a slow first-order phase,
+   `P(t) = P0 + A (1 - exp(-alpha t)) + B (1 - exp(-beta t))`, with
+   `B = DOSE - P0 - A`. One set is fitted per charged dose (Table 5) and held
+   fixed.
+2. **In vivo release** (Eq. 4-8): both release rates are divided by
+   `1 + gamma`, where the in vitro-in vivo inhibitory factor gamma depends on
+   the charged dose through a fixed quadratic and varies between subjects
+   (log-normal). The authors attribute the slower in vivo release to
+   saturation of the small volume of vaginal fluid.
+3. **Pharmacokinetics** (Fig. 2): the burst is absorbed from one vaginal-fluid
+   depot (`depot2`, `Kabs,P0`) and the bi-exponential release from a second
+   (`depot`, `Kabs`), into a two-compartment model with linear elimination.
+
+Two endpoints were fitted together: the baseline-corrected serum progesterone
+concentration (`Cc`, ng/mL) and the cumulative amount released from the ring
+(`a_released`, mg; measured once per subject as the charge minus the drug left
+in the ring at removal).
+
+In the packaged model a ring insertion is one dose record into `depot2` with
+`amt` equal to the charged dose and the covariate `DOSE_PROGESTERONE_MG` set to
+the same value. `f(depot2)` passes the burst `P0` into `depot2`; the rest of the
+charge is delivered to `depot` by the in vivo release function, evaluated at
+the time since that dose.
+
+# Population
+
+Individual serum profiles came from 46 healthy premenopausal women in two
+phase I-II single-centre, randomised, parallel-group dose-response trials in
+Madrid (Table 2): ITFE-2068-C1 (n = 30; 375, 750 and 1500 mg rings, 10 women
+each) and ITFE-2068-C1b (n = 16; 125 and 375 mg rings, 8 each). Endogenous
+progesterone and estradiol were suppressed with leuprorelin acetate depot
+3.75 mg, and the endometrium was primed with estradiol patches (75 ug/day)
+before the ring was inserted. The rings were worn for 18 +/- 1 days and serum
+progesterone was sampled from 0.5 to 408 h; the median pre-insertion level of
+0.387 ng/mL was subtracted from every value. Age and body weight are not
+reported. The in vitro release data come from 6 to 12 rings per batch
+(Table 1).
+
+The same information is available programmatically via
+`readModelDb("Tosca_2021_progesterone")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment with its source location in
+`inst/modeldb/specificDrugs/Tosca_2021_progesterone.R`. The table collects
+them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| In vitro release `P(t)` | Eq. 1 | Section 2.2.1, Eq. 1-2 |
+| `B = DOSE - P0 - A` (`amt_slow`) | derived | Section 2.2.1; Table 5 B column |
+| In vivo rates `krel / (1 + gamma)` | Eq. 4 | Section 2.2.2, Eq. 4 |
+| Cumulative in vivo release `a_released` | Eq. 5 | Section 2.2.2, Eq. 5 |
+| `gamma = (c0 + c1 DOSE + c2 DOSE^2) exp(eta)` | Eq. 8 | Section 2.2.3, Eq. 7-8 |
+| Two depots + two-compartment PK | structure | Section 2.2.3; Figure 2 |
+| `lamt_burst_125`, `lamt_fast_125`, `lkrel_fast_125`, `lkrel_slow_125` | 6.62 mg, 26.1 mg, 0.0843 /h, 0.013 /h | Table 5, 125 mg |
+| `lamt_burst_375`, `lamt_fast_375`, `lkrel_fast_375`, `lkrel_slow_375` | 9.45 mg, 59.1 mg, 0.0846 /h, 0.0059 /h | Table 5, 375 mg; P0 = 9.45 from Section 3.1.1 |
+| `lamt_burst_750`, `lamt_fast_750`, `lkrel_fast_750`, `lkrel_slow_750` | 9.45 mg, 130 mg, 0.0721 /h, 0.00361 /h | Table 5, 750 mg (P0 fixed to the 375 mg value) |
+| `lamt_burst_1500`, `lamt_fast_1500`, `lkrel_fast_1500`, `lkrel_slow_1500` | 9.45 mg, 318 mg, 0.0656 /h, 0.0033 /h | Table 5, 1500 mg (P0 fixed to the 375 mg value) |
+| `ivivc_inhibition_c0`, `_c1`, `_c2` | 2.116, 0.020 /mg, 2e-5 /mg^2 | Section 3.1.2 (Figure 5) |
+| `lka_depot2` (`Kabs,P0`) | 0.7180 /h | Table 7 |
+| `lka` (`Kabs`) | 0.1990 /h | Table 7 |
+| `lkel` (`Kel`) | 0.0241 /h | Table 7 |
+| `lvc` (`V/F`) | 3450 L | Table 7 |
+| `lk12`, `lk21` | 0.0259 /h, 0.0264 /h | Table 7 |
+| `etaivivc_inhibition`, `etalka_depot2`, `etalkel`, `etalvc`, `etalk12`, `etalk21` | 0.0579, 0.2770, 0.0092, 0.0596, 0.1570, 3.8600 | Table 7, inter-individual variances |
+| `addSd` | sqrt(0.2040) ng/mL | Table 7, `varconc` |
+| `addSd_a_released` | sqrt(0.0002) mg | Table 7, `varamount` |
+
+```{r model}
+mod <- readModelDb("Tosca_2021_progesterone")
+mod_typ <- rxode2::zeroRe(mod)
+doses <- c(125, 375, 750, 1500)
+dose_levels <- paste(doses, "mg")
+```
+
+# In vitro release (Figure 3)
+
+The in vitro layer is a closed form, so it is evaluated directly from the
+packaged parameter values. The last column of Table 3 is the mean amount
+released in vitro at the end of the test (360 h; the 125 mg rings were sampled
+to 168 h, Figure 3).
+
+```{r invitro}
+theta <- mod_typ$theta
+invitro <- function(dose, t) {
+  p0 <- exp(theta[[paste0("lamt_burst_", dose)]])
+  a <- exp(theta[[paste0("lamt_fast_", dose)]])
+  al <- exp(theta[[paste0("lkrel_fast_", dose)]])
+  be <- exp(theta[[paste0("lkrel_slow_", dose)]])
+  p0 + a * (1 - exp(-al * t)) + (dose - p0 - a) * (1 - exp(-be * t))
+}
+vitro_curves <- tidyr::expand_grid(dose = doses, time = seq(0, 360, by = 2)) |>
+  dplyr::filter(dose != 125 | time <= 168) |>
+  dplyr::mutate(released = mapply(invitro, dose, time),
+                dose_level = factor(paste(dose, "mg"), dose_levels))
+
+ggplot(vitro_curves, aes(time, released, colour = dose_level)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cumulative progesterone released in vitro (mg)",
+       colour = "Charged dose",
+       caption = "Replicates the fitted curves of Figure 3 of Tosca 2021.")
+
+vitro_end <- tibble::tibble(
+  dose = doses,
+  t_end = c(168, 360, 360, 360),
+  published = c(114, 346.40, 582.04, 1129.62)
+) |>
+  dplyr::mutate(model = mapply(invitro, dose, t_end),
+                pct_diff = 100 * (model - published) / published)
+vitro_end |>
+  dplyr::rename("Charged dose (mg)" = dose, "End of test (h)" = t_end,
+                "Table 3 in vitro (mg)" = published, "Model (mg)" = model,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = 1, caption = "In vitro release at the end of the test.")
+# Table 3 is the mean of the observed amounts and the curves are pooled fits,
+# so a few percent separates them; a transcription error in A, alpha or beta
+# moves the end value by far more.
+stopifnot(all(abs(vitro_end$pct_diff) < 4))
+```
+
+# In vivo release and the inhibitory factor (Table 6, Figure 5)
+
+The authors first solved Eq. 6 for one gamma per dose so that the in vivo
+cumulative release at 408 h equals the mean amount released from the rings in
+the trials (Table 3), then fitted the quadratic of Eq. 7 to those four values.
+Setting the packaged polynomial to the Table 6 constant for each dose, with no
+random effects, must therefore return the Table 3 in vivo amounts. This checks
+the in vivo release function of the packaged model against the paper's own
+solution.
+
+```{r gamma-check}
+make_single <- function(dose, times, id = 1L) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1L, cmt = "depot2",
+               dvid = NA_integer_),
+    data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = NA_character_,
+               dvid = 1L)
+  ) |>
+    dplyr::mutate(DOSE_PROGESTERONE_MG = dose)
+}
+gamma_tab6 <- c(5.437, 11.643, 29.219, 77.601)
+tab3_vivo <- c(84.40, 117.82, 119.30, 121.00)
+
+gamma_check <- lapply(seq_along(doses), function(i) {
+  m_i <- mod_typ |>
+    rxode2::ini(ivivc_inhibition_c0 = fixed(gamma_tab6[i]),
+                ivivc_inhibition_c1 = fixed(0),
+                ivivc_inhibition_c2 = fixed(0))
+  s <- as.data.frame(rxode2::rxSolve(m_i, make_single(doses[i], 408)))
+  data.frame(dose = doses[i], gamma = gamma_tab6[i],
+             published = tab3_vivo[i], model = s$a_released)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+gamma_check |>
+  dplyr::rename("Charged dose (mg)" = dose, "Table 6 gamma" = gamma,
+                "Table 3 in vivo (mg)" = published,
+                "Model at 408 h (mg)" = model, "Difference (%)" = pct_diff) |>
+  knitr::kable(digits = c(0, 3, 2, 2, 2),
+               caption = "Per-dose gamma reproduces the released amounts.")
+# Same parameters on both sides, so the only gap is the 3-decimal rounding of
+# Table 6.
+stopifnot(all(abs(gamma_check$pct_diff) < 0.5))
+```
+
+```{r figure-5}
+poly_curve <- data.frame(dose = seq(0, 1600, by = 10)) |>
+  dplyr::mutate(gamma = theta[["ivivc_inhibition_c0"]] +
+                  theta[["ivivc_inhibition_c1"]] * dose +
+                  theta[["ivivc_inhibition_c2"]] * dose^2)
+ggplot(poly_curve, aes(dose, gamma)) +
+  geom_line() +
+  geom_point(data = data.frame(dose = doses, gamma = gamma_tab6), size = 2.5) +
+  labs(x = "Charged dose (mg)", y = "In vitro-in vivo inhibitory factor gamma",
+       caption = "Replicates Figure 5 of Tosca 2021 (points: Table 6).")
+```
+
+# Cumulative in vivo release (Figure 11)
+
+```{r figure-11}
+t_grid <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, seq(24, 408, by = 12))
+typ_events <- dplyr::bind_rows(lapply(seq_along(doses), function(i)
+  make_single(doses[i], t_grid, id = i)))
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, typ_events,
+                                         keep = "DOSE_PROGESTERONE_MG")) |>
+  dplyr::mutate(dose_level = factor(paste(DOSE_PROGESTERONE_MG, "mg"),
+                                    dose_levels))
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$a_released))
+
+ggplot(sim_typ, aes(time, a_released)) +
+  geom_line(colour = "red", linewidth = 0.9) +
+  geom_point(data = data.frame(time = 408, a_released = tab3_vivo,
+                               dose_level = factor(dose_levels, dose_levels))) +
+  facet_wrap(~dose_level) +
+  labs(x = "Time (h)", y = "Cumulative progesterone released in vivo (mg)",
+       caption = paste("Typical-value curves; points are the Table 3 means.",
+                       "Replicates the population curves of Figure 11 of Tosca 2021."))
+
+end_release <- sim_typ |>
+  dplyr::filter(time == 408) |>
+  dplyr::transmute(dose = DOSE_PROGESTERONE_MG, model = a_released,
+                   published = tab3_vivo,
+                   pct_diff = 100 * (model - published) / published)
+knitr::kable(
+  dplyr::rename(end_release, "Charged dose (mg)" = dose,
+                "Typical model at 408 h (mg)" = model,
+                "Table 3 in vivo (mg)" = published, "Difference (%)" = pct_diff),
+  digits = 1,
+  caption = "Released amount with the fitted quadratic gamma."
+)
+# The quadratic is a least-squares fit to four points, so it misses Table 6 by
+# up to 9% (at 125 mg); the released amount it gives stays within a few
+# percent of Table 3.
+stopifnot(all(abs(end_release$pct_diff) < 5))
+```
+
+The released amount saturates at about 120 mg for the 375, 750 and 1500 mg
+rings: this is the paper's central finding, that the in vivo release is limited
+by the vaginal fluid rather than by the ring.
+
+# Visual predictive check (Figure 10)
+
+200 virtual women per dose level, sampled at the trial's nominal times.
+
+```{r vpc-cohort}
+obs_times <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120, 144,
+               168, 216, 264, 312, 360, 408)
+n_per_arm <- 200
+vpc_events <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(j)
+    make_single(doses[i], obs_times, id = (i - 1L) * n_per_arm + j)))
+}))
+stopifnot(!anyDuplicated(unique(vpc_events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(2021)
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, vpc_events,
+                                         keep = "DOSE_PROGESTERONE_MG")) |>
+  dplyr::mutate(dose_level = factor(paste(DOSE_PROGESTERONE_MG, "mg"),
+                                    dose_levels))
+stopifnot(!anyNA(sim_vpc$Cc))
+```
+
+```{r figure-10}
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(dose_level, time) |>
+  dplyr::summarise(Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.50),
+                   Q95 = quantile(Cc, 0.95), .groups = "drop")
+ggplot(vpc_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey80") +
+  geom_line(colour = "red", linetype = "dashed", linewidth = 0.9) +
+  facet_wrap(~dose_level) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(x = "Time (h)", y = "Serum progesterone (ng/mL)",
+       caption = paste("Median and 5th-95th percentiles of the individual",
+                       "predictions. Replicates Figure 10 of Tosca 2021."))
+```
+
+```{r vpc-check}
+med_408 <- vpc_sum |>
+  dplyr::filter(time == 408) |>
+  dplyr::pull(Q50, name = dose_level)
+# Figure 10 theoretical medians at 408 h read about 1.0, 2.0, 2.2 and 2.7
+# ng/mL. A transcription error in Kel or V/F shifts every level by tens of
+# percent.
+stopifnot(
+  med_408[["125 mg"]] > 0.7, med_408[["125 mg"]] < 1.6,
+  med_408[["375 mg"]] > 1.5, med_408[["375 mg"]] < 2.6,
+  med_408[["1500 mg"]] > med_408[["375 mg"]]
+)
+```
+
+The simulated median reproduces the shape of Figure 10: a rise to about
+3 ng/mL over the first days, then a slow decline at 125 and 375 mg (median
+`r sprintf("%.2f", med_408[["125 mg"]])` and
+`r sprintf("%.2f", med_408[["375 mg"]])` ng/mL at 408 h) and a near-plateau at
+750 and 1500 mg (`r sprintf("%.2f", med_408[["750 mg"]])` and
+`r sprintf("%.2f", med_408[["1500 mg"]])` ng/mL at 408 h). The figure's
+prediction band also includes the residual error, so it is somewhat wider than
+the band of individual predictions shown here.
+
+# PKNCA validation
+
+The paper reports prediction errors of the model against the observed AUC and
+Cmax (Tables 8 and 9) but not the observed values themselves, so there is no
+published NCA table to compare against. The NCA below summarises the simulated
+exposure per dose level over the 0-408 h sampling window.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc))
+)
+sim_nca <- sim_vpc |>
+  dplyr::transmute(id, time, Cc, treatment = dose_level)
+dose_df <- vpc_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt,
+                   treatment = factor(paste(DOSE_PROGESTERONE_MG, "mg"),
+                                      dose_levels))
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 408, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename("Dose level" = treatment, "Cmax (ng/mL)" = cmax,
+                "Tmax (h)" = tmax, "AUC0-408 (ng*h/mL)" = auclast) |>
+  knitr::kable(digits = 1, caption = "Median simulated NCA by dose level.")
+```
+
+Exposure is far from dose proportional: between the 125 and the 1500 mg ring
+(a twelve-fold larger charge) the median AUC0-408 changes by
+`r sprintf("%.0f%%", 100 * (nca_tab$auclast[nca_tab$treatment == "1500 mg"] / nca_tab$auclast[nca_tab$treatment == "125 mg"] - 1))`,
+and it is flat from 375 mg upward. This is the pharmacokinetic consequence of
+the saturated in vivo release, and matches the paper's observation that serum
+exposure lacks dose proportionality.
+
+# Virtual bioequivalence trial (Appendix B)
+
+The paper applies the model to a new 375 mg batch (batch E, the test) against
+batch B (the reference). Batch E's in vitro release set (Appendix B, Table A4:
+P0 = 17 mg, A = 77.6 mg, alpha = 0.0648 /h, beta = 0.0051 /h) is not part of
+the fitted model; it enters by overriding the 375 mg set in `ini()`. As in the
+paper, the two arms are independent virtual populations (here 200 each, the
+paper used 500), and the relative bioavailability is the ratio of the
+geometric mean AUC0-408.
+
+```{r virtual-be}
+mod_e <- mod |>
+  rxode2::ini(lamt_burst_375 = fixed(log(17)),
+              lamt_fast_375 = fixed(log(77.6)),
+              lkrel_fast_375 = fixed(log(0.0648)),
+              lkrel_slow_375 = fixed(log(0.0051)))
+be_events <- dplyr::bind_rows(lapply(seq_len(n_per_arm), function(j)
+  make_single(375, obs_times, id = j)))
+
+auc_arm <- function(m, arm) {
+  s <- as.data.frame(rxode2::rxSolve(m, be_events))
+  stopifnot(!anyNA(s$Cc))
+  conc <- PKNCA::PKNCAconc(dplyr::mutate(s[, c("id", "time", "Cc")], arm = arm),
+                           Cc ~ time | arm + id)
+  dose <- PKNCA::PKNCAdose(
+    dplyr::mutate(be_events[be_events$evid == 1, c("id", "time", "amt")],
+                  arm = arm),
+    amt ~ time | arm + id)
+  r <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    conc, dose,
+    intervals = data.frame(start = 0, end = 408, auclast = TRUE)))
+  as.data.frame(r$result)$PPORRES
+}
+rxode2::rxSetSeed(375)
+auc_ref <- auc_arm(mod, "B")
+auc_test <- auc_arm(mod_e, "E")
+
+log_ratio <- mean(log(auc_test)) - mean(log(auc_ref))
+se <- sqrt(var(log(auc_test)) / n_per_arm + var(log(auc_ref)) / n_per_arm)
+be <- tibble::tibble(
+  quantity = c("AUC0-408 test / reference", "AUC0-408 reference / test"),
+  estimate = c(exp(log_ratio), exp(-log_ratio)),
+  lower90 = c(exp(log_ratio - qnorm(0.95) * se), exp(-log_ratio - qnorm(0.95) * se)),
+  upper90 = c(exp(log_ratio + qnorm(0.95) * se), exp(-log_ratio + qnorm(0.95) * se))
+)
+be |>
+  dplyr::rename("Ratio" = quantity, "Estimate" = estimate,
+                "90% CI lower" = lower90, "90% CI upper" = upper90) |>
+  knitr::kable(digits = 3,
+               caption = "Simulated relative bioavailability, batch E vs batch B.")
+```
+
+The same comparison without between-subject variability (typical values):
+
+```{r be-typical}
+typ_one <- function(m) {
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(m), make_single(375, obs_times)))
+  c(released_408 = s$a_released[s$time == 408],
+    auc_408 = sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2))
+}
+typ_ref <- typ_one(mod)
+typ_test <- typ_one(mod_e)
+typ_ratio <- typ_ref / typ_test
+typ_ratio
+```
+
+The paper reports `F = AUCtest/AUCref = 0.913` (90% CI 0.878-0.948) and
+concludes the batches are bioequivalent. The packaged model reproduces the
+size of that ratio and the bioequivalence conclusion: both directions of the
+simulated ratio lie inside 0.80-1.25. The direction is reversed, though. Batch
+E releases more drug in vitro than batch B (a larger burst and a larger fast
+phase), so its simulated AUC0-408 is the higher one, and it is the
+reference/test ratio that lands near the published value:
+`r sprintf("%.3f", be$estimate[2])` in the simulated trial (90% CI
+`r sprintf("%.3f", be$lower90[2])`-`r sprintf("%.3f", be$upper90[2])`), and
+`r sprintf("%.3f", typ_ratio[["auc_408"]])` for the typical-value AUC0-408
+(trapezoidal on the nominal sampling times). The typical amount released by
+408 h is `r sprintf("%.1f", typ_test[["released_408"]])` mg for batch E and
+`r sprintf("%.1f", typ_ref[["released_408"]])` mg for batch B. This points to
+the printed ratio being reference over test rather than to a difference in the
+model; it was not possible to confirm which from the paper.
+
+```{r be-check}
+# Typical values are deterministic, so these hold on any machine: batch E
+# releases and exposes more than batch B, by under 10%.
+stopifnot(
+  typ_ratio[["released_408"]] > 0.90, typ_ratio[["released_408"]] < 0.95,
+  typ_ratio[["auc_408"]] > 0.88, typ_ratio[["auc_408"]] < 0.98
+)
+# The stochastic point estimate moves by a few percent between cohorts of
+# 200; the bioequivalence bounds are far from it.
+stopifnot(be$estimate[1] > 0.80, be$estimate[1] < 1.25)
+```
+
+# Assumptions and deviations
+
+- **Ring insertion as one dose record.** The paper's in vivo release rate
+  (Eq. 4) has a Dirac term for the burst `P0`. It is encoded as the bolus
+  `f(depot2) = P0 / DOSE` of the insertion record, and the two exponential
+  phases as an input rate into `depot` computed from the time since that
+  record. The dose record must carry `amt = DOSE_PROGESTERONE_MG`.
+- **Ring removal is not modelled.** The trials removed the ring at 18 +/- 1
+  days and the paper models the release only to 408 h. The packaged release
+  continues after 408 h until the next insertion; a new insertion restarts the
+  release function, which matches replacing one ring with another.
+- **Charged doses other than 125, 375, 750 and 1500 mg** have no published in
+  vitro release set; the model returns `NA` for them. A new batch is simulated
+  by overriding one set in `ini()`, as the virtual bioequivalence section does
+  for batch E.
+- **P0 for the 750 and 1500 mg rings** is 9.45 mg, the 375 mg estimate, as the
+  paper states (Section 3.1.1); Table 5 prints it rounded to 9.5.
+- **Batch E slow-phase amount.** Table A4 prints `B = 284.4 mg`, but the
+  paper's definition `B = DOSE - P0 - A` gives 375 - 17 - 77.6 = 280.4 mg. The
+  model derives `B` from its definition. The 4 mg difference changes the amount
+  released by 408 h by about 0.6 mg (0.5%).
+- **Residual error units.** Table 7 prints variances (`varconc`, `varamount`)
+  without units. The concentration error is taken in ng/mL, the unit of every
+  concentration figure; the released-amount error in mg, the unit of Table 3
+  and Figure 11. The released-amount SD (0.014 mg) is very small because each
+  woman contributes a single released-amount observation, which her own gamma
+  random effect fits almost exactly.
+- **Gamma polynomial precision.** The coefficients are printed to few
+  significant figures (`c2 = 2e-5`); the quadratic passes within 9% of the
+  Table 6 values, and the resulting released amounts are within 4% of
+  Table 3.
+- **Apparent volume.** `V/F` is apparent because the bioavailability of the
+  released progesterone is not identifiable; the released amounts enter the
+  depots as if fully available.
+- **No correlation between random effects** is reported, so the IIV matrix is
+  diagonal. `Kabs` carries no IIV in the final model (Section 3.1.3).
+- **Errata.** No correction, erratum or retraction notice for this article
+  was found on the publisher's article page or in its PubMed record as of
+  2026-12-29.

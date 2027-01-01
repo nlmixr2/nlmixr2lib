@@ -43,7 +43,7 @@ four parameter sets, which is why they are four separate files:
 | Model | Opioid PK | Receptor layer | Ventilation link |
 |---|---|---|---|
 | Buprenorphine | 3-compartment | explicit occupancy ODE, naloxone via quasi-steady-state `Ce/(KD+Ce)` | linear, `VE = V0(1 - alpha*RL)` |
-| Morphine | 3-compartment, micro-constants | explicit occupancy ODE, naloxone via a steep gamma-shaped term | linear, `alpha` fixed at 1 |
+| Morphine | 3-compartment, micro-constants | explicit occupancy ODE, naloxone via a steep gamma-shaped term | linear, `imax_ve` fixed at 1 |
 | Fentanyl | 2-compartment | none -- fast binding collapses to instantaneous equilibrium | fractional Emax, naloxone right-shifts EC50 |
 | Carfentanil | 2-compartment (allometric) | explicit occupancy ODE with Hill exponents, concentrations in pM | FDA ventilation-versus-CO2 steady-state relation |
 
@@ -178,7 +178,7 @@ summary_naloxone <-
   )
 
 ggplot(summary_naloxone, aes(time, med, colour = arm, fill = arm)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), imax_ve = 0.2, colour = NA) +
   geom_line(linewidth = 0.8) +
   labs(
     x = "Time after auto-injector dose (min)",
@@ -711,7 +711,7 @@ produced the published results.
   fraction is `1 - RL_op`, with naloxone entering through the quasi-steady-state
   bracket. That is what is encoded. The approximation is well justified --
   naloxone's receptor dissociation half-life is `log(2)/2.3754 = 0.29 min`.
-- *Fentanyl intrinsic activity cap.* Control stream (C) clamps `alpha` at 1
+- *Fentanyl intrinsic activity cap.* Control stream (C) clamps `imax_ve` at 1
   (`IF(ALPHA.GT.1) ALPHA = 1`); this is reproduced. The buprenorphine control
   stream (A) applies no such clamp even though its 24.8% IIV on `alpha = 0.67`
   puts part of the population above 1, so no clamp is applied there either.

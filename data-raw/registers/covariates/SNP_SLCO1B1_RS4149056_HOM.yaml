@@ -1,4 +1,5 @@
-names: SNP_SLCO1B1_RS4149056_HOM
+names:
+- SNP_SLCO1B1_RS4149056_HOM
 type: binary
 scope: general
 units: (binary)

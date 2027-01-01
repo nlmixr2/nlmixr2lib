@@ -26,7 +26,7 @@ Chia_2022_anifrolumab <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "IFNAR1 receptor",
       units = "nmol",
       specimen = "serum",
@@ -152,19 +152,19 @@ Chia_2022_anifrolumab <- function() {
     cdrug_ugmL <- central / vc
     cdrug_nM   <- cdrug_ugmL / mwdrug
     cperi_ugmL <- peripheral1 / vp
-    crtot_nM   <- total_target / vc
-    complex_nM <- crtot_nM * cdrug_nM / (kss + cdrug_nM)
-    qss_denom  <- 1 + crtot_nM * kss / (kss + cdrug_nM)^2
+    target_total_nM   <- target_total / vc
+    complex_nM <- target_total_nM * cdrug_nM / (kss + cdrug_nM)
+    qss_denom  <- 1 + target_total_nM * kss / (kss + cdrug_nM)^2
 
-    ab_total_loss <- cl * cdrug_ugmL +
+    ab_loss_total <- cl * cdrug_ugmL +
                      kint * complex_nM * vc * mwdrug +
                      q * (cdrug_ugmL - cperi_ugmL)
 
     # 5. ODE system: QSS-TMDD PK + 21-IFNGS indirect-response PD (inhibition of production)
-    d/dt(central)      <- -ab_total_loss / qss_denom
+    d/dt(central)      <- -ab_loss_total / qss_denom
     d/dt(peripheral1)  <-  q * (cdrug_ugmL - cperi_ugmL)
-    d/dt(total_target) <-  kdeg * (rbase_target * vc - total_target)
-    total_target(0)    <-  rbase_target * vc
+    d/dt(target_total) <-  kdeg * (rbase_target * vc - target_total)
+    target_total(0)    <-  rbase_target * vc
 
     d/dt(effect) <- kin * (1 - imax * cdrug_nM / (ic50 + cdrug_nM)) - kout * effect
     effect(0)    <- rbase

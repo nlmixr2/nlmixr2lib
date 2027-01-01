@@ -79,21 +79,21 @@ collects them. CV% values are converted to log-normal variances with
 | LDH + OS | `lmtt` (MTT) | log(22.3) week | Table 3, LDH |
 | LDH + OS | `la50` (TR50) | fixed(log(23.7)) MU | Table 3, LDH; Results: TR50 fixed for LDH and MIA |
 | LDH + OS | `lrbase` (LDH baseline) | log(225) U/L | Table 3, LDH |
-| LDH + OS | `lp` (kprol) | log(0.0029) 1/week | Table 3, LDH |
+| LDH + OS | `lkgrow_tumor` (kprol) | log(0.0029) 1/week | Table 3, LDH |
 | LDH + OS | `lkkill` (kkill_max) | log(0.0077) 1/week | Table 3, LDH |
 | LDH + OS | `lkout` (kout) | log(0.321) 1/week | Table 3, LDH |
 | LDH + OS | `lhaz_base_os` (lambda) | log(0.00181) 1/week | Table 3, OS model |
 | LDH + OS | `cov_ldhrel_os` (beta) | 1.1 | Table 3, OS model; Equation 17 |
-| LDH + OS | `etalmtt`, `etalrbase`, `etalp`, `etalkkill` | 59.8, 31.3, 58, 34 CV% | Table 3, LDH |
+| LDH + OS | `etalmtt`, `etalrbase`, `etalkgrow_tumor`, `etalkkill` | 59.8, 31.3, 58, 34 CV% | Table 3, LDH |
 | LDH + OS | `propSd` | 0.0521 | Table 3, LDH; Methods (proportional error on log data) |
-| MIA | `lmtt`, `la50` (fixed), `lrbase`, `lp`, `lkkill`, `lkout` | 33.1, 25.2, 7.53, 0.0028, 0.0058, 0.369 | Table 3, MIA |
-| MIA | `etalmtt`, `etalrbase`, `etalp`, `etalkkill` | 63.8, 45.3, 75.6, 34.6 CV% | Table 3, MIA |
+| MIA | `lmtt`, `la50` (fixed), `lrbase`, `lkgrow_tumor`, `lkkill`, `lkout` | 33.1, 25.2, 7.53, 0.0028, 0.0058, 0.369 | Table 3, MIA |
+| MIA | `etalmtt`, `etalrbase`, `etalkgrow_tumor`, `etalkkill` | 63.8, 45.3, 75.6, 34.6 CV% | Table 3, MIA |
 | MIA | `propSd` | 0.248 | Table 3, MIA |
 | S100B | `lmtt` (fixed), `etalmtt` (fixed) | 22.3 week, 59.8 CV% | Table 3, S100B; Results: fixed to the LDH values |
-| S100B | `la50`, `lrbase`, `lp`, `lkkill`, `lkout` | 19.9, 0.0503, 0.0023, 0.0065, 1.99 | Table 3, S100B |
-| S100B | `etalrbase`, `etalp` | 42.4, 56.2 CV% | Table 3, S100B |
+| S100B | `la50`, `lrbase`, `lkgrow_tumor`, `lkkill`, `lkout` | 19.9, 0.0503, 0.0023, 0.0065, 1.99 | Table 3, S100B |
+| S100B | `etalrbase`, `etalkgrow_tumor` | 42.4, 56.2 CV% | Table 3, S100B |
 | S100B | `propSd` | 0.348 | Table 3, S100B |
-| ANC | `lmtt` (fixed), `lgamma` (fixed) | 0.52 week, 0.161 | Table 3, myelosuppression; Methods (values of Friberg 2002) |
+| ANC | `lmtt` (fixed), `lpow_feedback` (fixed) | 0.52 week, 0.161 | Table 3, myelosuppression; Methods (values of Friberg 2002) |
 | ANC | `lrbase` (ANC0), `slope`, `lkel` (Ke) | 3.41 10^9/L, 0.0425, 0.389 1/week | Table 3, myelosuppression |
 | ANC | `etalrbase`, `etalkel` | 32.4, 52.4 CV% | Table 3, myelosuppression |
 | ANC | `expSd` | 0.485 | Table 3; Methods (additive error on log ANC) |

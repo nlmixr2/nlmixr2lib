@@ -82,7 +82,7 @@ comments in
 | `lcl_sulf`                   | `log(1.46)` mL/min/kg^n                       | Table 1: CL2 (RSE 14.8%) |
 | `lcl_renal`                  | `log(0.285)` mL/min/kg                        | Table 1: CL4 (RSE 6.98%) |
 | `cov_wt_cl_sulf`               | `1.40`                                        | Table 1: n  (RSE 9.29%)  |
-| `lmf`                        | `log(11.3)`                                   | Table 1: mf (RSE 21.5%)  |
+| `lratio_kel_metabolite_parent_renal`                        | `log(11.3)`                                   | Table 1: mf (RSE 21.5%)  |
 | `frac_vmet`                  | `0.18 FIX`                                    | Methods: V2 = V3 = 0.18*V1, fixed from adult data (refs 13-14) |
 | `etalvc`                     | `~ 0.0925`                                    | Table 1: IIV V1  (RSE 29.5%) |
 | `etalcl_gluc`                | `~ 0.599`                                     | Table 1: IIV CL1 (RSE 41.6%) |
@@ -380,7 +380,7 @@ neonatal paracetamol literature.
   assumes k3 = k5 = mf * k4 with one common multiplication factor
   mf = 11.3 estimated for both glucuronide and sulphate, so the model
   file derives both metabolite urinary-excretion rate constants from
-  the single `mf` parameter.
+  the single `ratio_kel_metabolite_parent_renal` parameter.
 - **Per-kg parameterization.** Table 1 reports each structural
   parameter in per-kg units (L/kg or mL/min/kg, with the sulphate
   formation clearance carrying an estimated power exponent of 1.40).

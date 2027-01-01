@@ -61,7 +61,8 @@ Park_2026_DMD_CFS_FFSOL <- function() {
     "cov_stair_climb_vel_bl_old_rmax_stair_climb_vel",
     "cov_stair_climb_vel_bl_young_rmax_stair_climb_vel",
     "cov_stair_climb_vel_bl_young_t50max_ff_sol",
-    "cov_stair_climb_vel_bl_young_t50max_stair_climb_vel"
+    "cov_stair_climb_vel_bl_young_t50max_stair_climb_vel",
+    "lk_growth_stair_climb_vel"
   )
 
   population <- list(

@@ -26,7 +26,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     "modellib('Saito_2019_ipragliflozin_uge')."
   )
   vignette <- "Saito_2020_ipragliflozin"
-  paper_specific_parameters <- c("lkpbo", "luec50", "lumax_hifac")
+  paper_specific_parameters <- c("luec50", "lumax_hifac")
   units <- list(
     time = "week",
     dosing = "n/a (no dosing events; steady-state ipragliflozin exposure enters as the AUC_IPRA covariate)",
@@ -133,7 +133,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # and individual early progression can be negative or positive.
     pmax <- 0.0229
     label("Asymptotic exponential disease-progression rise in HbA1c, DP (%)") # ESM Table S2 'DP (%)' = 0.0229 (RSE 795%)
-    lkpbo <- log(0.0708)
+    lkplacebo <- log(0.0708)
     label("Exponential disease-progression rate constant K for HbA1c (1/week)") # ESM Table S2 'K (1/week)' = 0.0708 (RSE 22.2%)
     slope_placebo <- 0.0123
     label("Linear long-term disease-progression slope SL for HbA1c (%/week)") # ESM Table S2 'SL (1/week)' = 0.0123 (RSE 15.1%); Discussion clarifies '0.0123% per week (0.64% per year)'
@@ -143,15 +143,15 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # NONMEM $PRED (UMAX in mg/24 h divided by 1000 -> g/24 h; see
     # Saito_2019_ipragliflozin_uge).
     # -------------------------------------------------------------------------
-    lumax <- fixed(log(72.3))
+    lemax_uge <- fixed(log(72.3))
     label("Maximal delta UGE24h at FPG 100 mg/dL and GFR 90 mL/min when FAC <= 18000, from Saito 2019 (g/24 h)") # ESM p. 3 NONMEM $PRED UMAX = 72300 mg/24 h -> 72.3 g/24 h
     lumax_hifac <- fixed(log(107))
     label("Constant maximal delta UGE24h when FAC > 18000, from Saito 2019 (g/24 h)") # ESM p. 3 NONMEM $PRED UMAX = 107000 mg/24 h -> 107 g/24 h
     luec50 <- fixed(log(1590))
     label("Ipragliflozin AUC24h giving half-maximal delta UGE24h, from Saito 2019 (ng*h/mL)") # ESM p. 3 NONMEM $PRED UEC50 = 1590
-    cov_fpg_umax <- fixed(1.37)
+    cov_fpg_emax_uge <- fixed(1.37)
     label("Power exponent of baseline FPG (ref 100 mg/dL) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 3 NONMEM $PRED (FPGB/100)**1.37
-    cov_crcl_umax <- fixed(0.623)
+    cov_crcl_emax_uge <- fixed(0.623)
     label("Power exponent of baseline GFR (ref 90 mL/min) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 3 NONMEM $PRED (GFR/90)**0.623
 
     # -------------------------------------------------------------------------
@@ -162,7 +162,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # -------------------------------------------------------------------------
     etalec50 ~ 0.593 # ESM Table S2 'omega2: EC50' = 0.593 (CV 90.0%)
     etapmax ~ 0.404 # ESM Table S2 'omega2: DP' = 0.404 (SD 0.636 %)
-    etalkpbo ~ 1.10 # ESM Table S2 'omega2: K' = 1.10 (CV 142%)
+    etalkplacebo ~ 1.10 # ESM Table S2 'omega2: K' = 1.10 (CV 142%)
 
     # -------------------------------------------------------------------------
     # Residual error. ESM p. 3 NONMEM $PRED sets PROP = SQRT(SIGMA(1,1)),
@@ -181,12 +181,12 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # Fixed Saito 2019 UGE exposure-response submodel (ESM p. 3 NONMEM $PRED).
     # Evaluated in g/24 h directly (equivalent to NONMEM UGED / 1000).
     fac <- FPG * CRCL
-    umax <- exp(lumax) * (FPG / 100)^cov_fpg_umax * (CRCL / 90)^cov_crcl_umax
+    emax_uge <- exp(lemax_uge) * (FPG / 100)^cov_fpg_emax_uge * (CRCL / 90)^cov_crcl_emax_uge
     if (fac > 18000) {
-      umax <- exp(lumax_hifac)
+      emax_uge <- exp(lumax_hifac)
     }
     uec50 <- exp(luec50)
-    uged <- umax * AUC_IPRA / (uec50 + AUC_IPRA)
+    uged <- emax_uge * AUC_IPRA / (uec50 + AUC_IPRA)
 
     # Linear effect-compartment delay over the 52-week assessment period
     # (ESM p. 3 NONMEM $PRED: CE = (UGED / 1000) * VISIT / 52).
@@ -198,8 +198,8 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     de <- emax * ce / (ce + ec50)
 
     dp <- pmax + etapmax
-    kpbo <- exp(lkpbo + etalkpbo)
-    st <- dp * (1 - exp(-kpbo * t)) + slope_placebo * t
+    kplacebo <- exp(lkplacebo + etalkplacebo)
+    st <- dp * (1 - exp(-kplacebo * t)) + slope_placebo * t
 
     # Predicted hemoglobin A1c (% NGSP).
     Hba1c <- HBA1C + st - de

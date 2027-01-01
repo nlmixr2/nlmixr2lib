@@ -70,23 +70,25 @@ Agyeman_2022_covid19_rtcl_gastine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_target_cell_initial")
+
   ini({
     lrbase <- log(1.46e7)
     label("Viral load at symptom onset V(0) (copies/mL)") # Table S2, rTCL column: V(0) = 1.46 x 10^7 copies/ml (RSE 2.4%)
-    lbeta <- log(5.0e-4)
+    lkinfect <- log(5.0e-4)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S2, rTCL column: beta = 5.0 x 10^-4 (RSE 22.3%)
-    ldelta <- log(0.56)
+    lkel_virus <- log(0.56)
     label("Overall viral elimination rate delta (1/day)") # Table S2, rTCL column: delta = 0.56 1/day (RSE 12.6%)
-    lgamma <- fixed(log(1))
+    lkgrow_virus <- fixed(log(1))
     label("Maximum rate constant for viral replication gamma (1/day)") # Table S2, rTCL column: gamma = 1 (fixed)
-    f0 <- fixed(1)
+    f_target_cell_initial <- fixed(1)
     label("Fraction of target cells remaining at time zero f(0) (unitless)") # Table S2 footnote: f(0) = 1 (for rTCL)
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
     etalrbase ~ fixed(0)
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
@@ -96,14 +98,14 @@ Agyeman_2022_covid19_rtcl_gastine <- function() {
 
   model({
     rbase <- exp(lrbase + etalrbase)
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
-    gamma <- exp(lgamma)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
+    kgrow_virus <- exp(lkgrow_virus)
 
     # Equation 2
-    d/dt(target) <- -beta * target * virus
-    d/dt(virus) <- gamma * target * virus - delta * virus
-    target(0) <- f0
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(virus) <- kgrow_virus * target * virus - kel_virus * virus
+    target(0) <- f_target_cell_initial
     virus(0) <- rbase
 
     log10_viral_load <- log10(virus)

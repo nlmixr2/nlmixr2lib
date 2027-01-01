@@ -273,7 +273,7 @@ Park_2025_efineptakin_alfa <- function() {
     # the rounding of a value near 0.1137, -> 34.7).
     # =========================================================================
     lmtt   <- log(146.0); label("MTT: mean transit time for lymphocyte maturation (h)")                              # Park 2025 Table 3: MTT = 146.0 h
-    lgamma <- log(0.130); label("gamma: exponent of the (Circ0 / Circ) homeostatic-feedback term (unitless)")        # Park 2025 Table 3: gamma = 0.130
+    lpow_feedback <- log(0.130); label("gamma: exponent of the (Circ0 / Circ) homeostatic-feedback term (unitless)")        # Park 2025 Table 3: gamma = 0.130
     lkout  <- log(0.051); label("Kcirc: first-order degradation rate constant of circulating lymphocytes (1/h)")     # Park 2025 Table 3: Kcirc = 0.051 1/h
     lemax  <- log(0.155); label("Emax: maximum fractional stimulation of progenitor proliferation (unitless)")       # Park 2025 Table 3: Emax = 0.155
     lec50  <- log(0.066); label("EC50: drug concentration giving half-maximal stimulation (ng/mL)")                  # Park 2025 Table 3: EC50 = 0.066 ng/mL
@@ -388,7 +388,7 @@ Park_2025_efineptakin_alfa <- function() {
 
     # ---- 7. Individual PD parameters ----
     mtt       <- exp(lmtt + etalmtt)
-    gamma     <- exp(lgamma)
+    pow_feedback     <- exp(lpow_feedback)
     kout      <- exp(lkout)
     emax      <- exp(lemax + etalemax)
     ec50      <- exp(lec50 + etalec50)
@@ -449,7 +449,7 @@ Park_2025_efineptakin_alfa <- function() {
     #       = 0 and hence KProl = Ktr identically. This is a derivation, not an
     #       assumption, and it is the same constraint the Friberg family
     #       imposes throughout this library.
-    fb <- (rbase_alc / circ)^gamma
+    fb <- (rbase_alc / circ)^pow_feedback
     d/dt(precursor1) <- ktr * precursor1 * (1 + edrug) * fb - ktr * precursor1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)

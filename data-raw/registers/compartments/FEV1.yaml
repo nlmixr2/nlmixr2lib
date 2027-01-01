@@ -21,6 +21,7 @@ example_models:
 - Zhang_2025_dupilumab_fev1.R
 - Jin_2025_benralizumab_fev1.R
 - Ambery_2015_batefenterol_fev1.R
+- FDA_2016_reslizumab_fev1.R
 notes: Registered with the uppercase paper spelling `FEV1`, which is how every source
   and both current models write it, so that a single-output FEV1 model is recognised
   as canonical without renaming the endpoint to `Cc`. Holds a **volume in whichever

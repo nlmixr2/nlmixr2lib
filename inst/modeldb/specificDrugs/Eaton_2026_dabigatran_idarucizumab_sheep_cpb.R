@@ -143,6 +143,8 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lki_idarucizumab")
+
   ini({
     # -----------------------------------------------------------------
     # Dabigatran pharmacokinetics -- standardised to a 70 kg body weight
@@ -214,7 +216,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # supplement $ERROR: ANTAG = 1 + CIDA/EA50 multiplies the apparent Ce50,
     # shifting the concentration-response to the right (reducing the dabigatran
     # effect) as idarucizumab concentration rises.
-    lea50 <- log(29.9); label("Idarucizumab competitive-antagonist potency (mg/L)") # Eaton 2026 Table 2: EA50 = 29.9 mg/L (95% CI 19.9-94.3); supplement $THETA EA50
+    lki_idarucizumab <- log(29.9); label("Idarucizumab competitive-antagonist potency (mg/L)") # Eaton 2026 Table 2: EA50 = 29.9 mg/L (95% CI 19.9-94.3); supplement $THETA EA50
 
     # -----------------------------------------------------------------
     # Between-subject variability. The PK OMEGA BLOCK(4) is taken from the
@@ -235,7 +237,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # the authors' own final stream is used instead; E0 carries no IIV
     # (PPVE0 = 0 FIX). See the vignette Errata.
     etalec50 ~ 0.0785  # Eaton 2026 supplement $OMEGA 'PPVC50' = 0.0785
-    etalea50 ~ 3.55    # Eaton 2026 supplement $OMEGA 'PPVEA'  = 3.55
+    etalki_idarucizumab ~ 3.55    # Eaton 2026 supplement $OMEGA 'PPVEA'  = 3.55
 
     # -----------------------------------------------------------------
     # Residual unidentified variability. Supplement $ERROR builds a combined
@@ -265,7 +267,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
-    ea50 <- exp(lea50 + etalea50)
+    ki_idarucizumab <- exp(lki_idarucizumab + etalki_idarucizumab)
 
     cl_ida <- exp(lcl_ida)
     vc_ida <- exp(lvc_ida)
@@ -300,7 +302,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # 5. Observed R-time: sigmoid Emax driven by the effect-site concentration
     #    with the apparent Ce50 shifted competitively by idarucizumab
     #    (supplement $ERROR: ANTAG = 1 + CI/EA50, FX = E0 + EMAX*CEN/(C50N*ANTAG+CEN)).
-    antag <- 1 + Cc_ida / ea50
+    antag <- 1 + Cc_ida / ki_idarucizumab
     Rtime <- e0 + emax * Ce^hill / (ec50^hill * antag + Ce^hill)
 
     # 6. Residual error. Dabigatran concentration is the standard combined2

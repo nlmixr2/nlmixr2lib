@@ -48,6 +48,10 @@ Chen_2021_luspatercept_hb_change <- function() {
     notes = "The response is the average of the weekly hemoglobin changes from baseline during the first dosing interval (weeks 1-3), chosen because the greatest hemoglobin increase within a dosing interval followed the first dose and was not confounded by dose modification (Results)."
   )
 
+  paper_specific_compartments <- c("d_hb")
+
+  paper_specific_parameters <- c("d_hb_ref")
+
   ini({
     # Chen 2021 Figure 2A: ordinary linear regression of the average weekly
     # hemoglobin change from baseline in cycle 1 on AUCss,

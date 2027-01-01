@@ -1,0 +1,20 @@
+names:
+- ec50u_rif
+- fb_rif
+- fbclint_all_rif
+- fent_rif
+- fh_rif
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ec50u_rif: unbound half-maximal concentration for enzyme or transporter induction.
+  fb_rif: unbound fraction in blood.
+  fbclint_all_rif: product of blood unbound fraction and overall hepatic intrinsic
+    clearance.
+  fent_rif: unbound fraction in enterocytes.
+  fh_rif: unbound fraction in hepatocytes.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+gloss: canonical parameters shared by the Asaumi 2019 and Asaumi 2022 models
+section: Parameters shared within one model lineage

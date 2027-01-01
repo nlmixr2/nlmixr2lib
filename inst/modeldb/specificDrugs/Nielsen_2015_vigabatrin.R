@@ -190,6 +190,10 @@ Nielsen_2015_vigabatrin <- function() {
     )
   )
 
+  paper_specific_compartments <- c("seizure_count")
+
+  paper_specific_parameters <- c("astime", "lktime", "laquad", "lcoef_drug_effect_linear", "lsd_rbase")
+
   ini({
     # ------------------------------------------------------------------
     # All values are final estimates from Nielsen 2015 Table 3 'Final Model
@@ -217,19 +221,19 @@ Nielsen_2015_vigabatrin <- function() {
 
     # -- Negative-binomial overdispersion (Equation 1) -----------------
     # variance = lambda * (1 + ovdp * lambda); ovdp -> 0 collapses to Poisson.
-    lovdp <- 0.0924
+    loverdispersion <- 0.0924
     label("Typical log negative-binomial overdispersion for the adult studies (unitless)")
     # Table 3 'LN OVDP - Adults' = 0.0924 (SE 0.0195)
 
-    cov_study_118_ovdp <- -0.6710
+    cov_study_118_overdispersion <- -0.6710
     label("Shift on log overdispersion for pediatric Study 118 (unitless)")
     # Table 3 'D LN OVDP - Study 118' = -0.6710 (SE 0.0412)
 
-    cov_study_192_ovdp <- -0.9400
+    cov_study_192_overdispersion <- -0.9400
     label("Shift on log overdispersion for pediatric Study 192 (unitless)")
     # Table 3 'D LN OVDP - Study 192' = -0.9400 (SE 0.0743)
 
-    cov_study_221_ovdp <- -1.4200
+    cov_study_221_overdispersion <- -1.4200
     label("Shift on log overdispersion for pediatric Study 221 (unitless)")
     # Table 3 'D LN OVDP - Study 221' = -1.4200 (SE 0.0730)
 
@@ -266,7 +270,7 @@ Nielsen_2015_vigabatrin <- function() {
     label("Log quadratic coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN a' = -1.2900 (SE 0.2280); exp(-1.29) = 0.2753
 
-    lblin <- -0.1220
+    lcoef_drug_effect_linear <- -0.1220
     label("Log linear coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN b' = -0.1220 (SE 0.1180); exp(-0.122) = 0.8851
 
@@ -319,7 +323,7 @@ Nielsen_2015_vigabatrin <- function() {
     etaastime ~ 4.0068284
     # Table 3 'LN v - AS' = 0.6940 (SE 0.2130); SD = exp(0.694) = 2.0017, var = exp(2*0.694)
 
-    etalblin ~ 0.7603321
+    etalcoef_drug_effect_linear ~ 0.7603321
     # Table 3 'LN v - b' = -0.1370 (SE 0.0699); SD = exp(-0.137) = 0.8720, var = exp(2*-0.137)
   })
 
@@ -377,15 +381,15 @@ Nielsen_2015_vigabatrin <- function() {
     dosenorm <- DOSE_VGB_MGD * (WT / 60)^cov_wt_dosenorm
     dscaled <- dosenorm / 3000
     aquad <- exp(laquad)
-    blin <- exp(lblin + etalblin)
-    fdrug <- exp(aquad * dscaled^2 - blin * dscaled)
+    coef_drug_effect_linear <- exp(lcoef_drug_effect_linear + etalcoef_drug_effect_linear)
+    fdrug <- exp(aquad * dscaled^2 - coef_drug_effect_linear * dscaled)
 
     # -- Mean seizure rate and overdispersion (Equations 1, 10a) -------
     lambda <- rbase * ftime * fdrug
-    ovdp <- exp(lovdp +
-                  cov_study_118_ovdp * STUDY_118 +
-                  cov_study_192_ovdp * STUDY_192 +
-                  cov_study_221_ovdp * STUDY_221)
+    overdispersion <- exp(loverdispersion +
+                  cov_study_118_overdispersion * STUDY_118 +
+                  cov_study_192_overdispersion * STUDY_192 +
+                  cov_study_221_overdispersion * STUDY_221)
 
     # -- Observation ----------------------------------------------------
     # The source likelihood is negative-binomial with mean lambda and

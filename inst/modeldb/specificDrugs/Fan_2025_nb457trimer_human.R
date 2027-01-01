@@ -51,7 +51,7 @@ Fan_2025_nb457trimer_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkpv")
+  paper_specific_parameters <- c("lratio_virus_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "Nb457-NbHSA-Nb457", units = "mg", specimen = "administration site", verified = TRUE),
@@ -62,7 +62,7 @@ Fan_2025_nb457trimer_human <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "CD4 receptor (total, free plus drug-bound; carried as a drug-equivalent concentration)",
       units = "ug/mL",
       specimen = "blood cell",
@@ -112,21 +112,21 @@ Fan_2025_nb457trimer_human <- function() {
     label("Allometric exponent on central volume for log(WT/70) (unitless)")    # Methods, human extrapolation: "The allometric exponent for the volume of distribution (V3) was set to 1"
 
     # ---- Target binding and turnover - assumed equal to the mouse -------
-    lkm <- log(0.14)
+    lkd <- log(0.14)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Nb457 row "K M (ug/mL)" = 0.14; assumed unchanged in humans
-    lrbase_total_target <- log(174.7)
+    lrbase_target_total <- log(174.7)
     label("Baseline total CD4 receptor RTOT0, in drug-equivalent concentration (ug/mL)")  # Table 1, Nb457 row "RTOT 0 (ug/mL)" = 174.7; assumed unchanged in humans
     lkint <- log(0.0027)
     label("Drug-receptor complex internalization rate constant kint, also used for kdeg (1/h)")  # Table 1, Nb457 row "k int (1/h)" = 0.0027; assumed unchanged in humans
 
     # ---- Viral dynamics - assumed equal to the humanized-mouse fit ------
-    lkpv <- log(0.041)
+    lkgrow_infected <- log(0.041)
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Nb457 row "k PV (1/h)" = 0.041
-    lkcv <- log(0.025)
+    lkdeath_infected <- log(0.025)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Nb457 row "k CV (1/h)" = 0.025
-    lbeta_virus <- log(8.12e-7)
+    lkel_virus <- log(8.12e-7)
     label("First-order rate constant for HIV-1 release from infected cells beta (1/h)")  # Table 2, Nb457 row "beta (1/h)" = 8.12e-7
-    llambda_virus <- log(0.81)
+    lratio_virus_infected <- log(0.81)
     label("Scaling ratio lambda relating the infected-cell pool to viral load (unitless)")  # Table 2, Nb457 row "lambda" = 0.81
     # Table 2's units cell reads cells/mL, kept verbatim here. Note that
     # this value in cells/mL is 0.8 cells/uL, far below any viable CD4+
@@ -166,17 +166,17 @@ Fan_2025_nb457trimer_human <- function() {
     ka_sc <- exp(lka_sc)
     cl    <- exp(lcl + cov_wt_cl * log(WT / 70) + etalcl)
     vc    <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
     kdeg  <- kint
 
-    rbase_total_target <- exp(lrbase_total_target)
-    ksyn  <- kdeg * rbase_total_target
+    rbase_target_total <- exp(lrbase_target_total)
+    ksyn  <- kdeg * rbase_target_total
 
-    kpv            <- exp(lkpv)
-    kcv            <- exp(lkcv)
-    beta_virus     <- exp(lbeta_virus)
-    lambda_virus   <- exp(llambda_virus)
+    kgrow_infected            <- exp(lkgrow_infected)
+    kdeath_infected            <- exp(lkdeath_infected)
+    kel_virus     <- exp(lkel_virus)
+    ratio_virus_infected   <- exp(lratio_virus_infected)
     rbase_infected <- exp(lrbase_infected)
     imax           <- exp(limax)
     ic50           <- exp(lic50)
@@ -184,9 +184,9 @@ Fan_2025_nb457trimer_human <- function() {
     # ---- Quasi-equilibrium free-drug concentration (eq 5) ---------------
     # central is in mg and vc in L, so ctot and Cc are in mg/L, numerically
     # identical to the ug/mL used by the target parameters.
-    ctot   <- central / vc
-    qeDisc <- ctot - total_target - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * ctot))
+    Cc_total   <- central / vc
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
 
     inhVirus <- imax * Cc / (ic50 + Cc)
 
@@ -195,12 +195,12 @@ Fan_2025_nb457trimer_human <- function() {
     d/dt(depot_sc) <- -ka_sc * depot_sc                                            # eq 2
     d/dt(central)  <- ka_ip * depot_ip + ka_sc * depot_sc -
       cl * Cc - (central - Cc * vc) * kint                                         # eq 3
-    d/dt(total_target) <- ksyn - (kint - kdeg) * (ctot - Cc) - kdeg * total_target # eq 4
-    total_target(0)    <- rbase_total_target                                       # eq 4, A4(0) = RTOT0
+    d/dt(target_total) <- ksyn - (kint - kdeg) * (Cc_total - Cc) - kdeg * target_total # eq 4
+    target_total(0)    <- rbase_target_total                                       # eq 4, A4(0) = RTOT0
 
-    d/dt(infected) <- kpv * infected * (1 - inhVirus) - kcv * infected             # eq 6
+    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kdeath_infected * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
-    d/dt(virus)    <- beta_virus * (lambda_virus * infected - virus)               # eq 7
+    d/dt(virus)    <- kel_virus * (ratio_virus_infected * infected - virus)               # eq 7
 
     # ---- Observations ---------------------------------------------------
     Cc    ~ prop(propSd) + add(addSd)

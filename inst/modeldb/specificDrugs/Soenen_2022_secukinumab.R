@@ -127,14 +127,16 @@ Soenen_2022_secukinumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lctrough_week24")
+
   ini({
     # Equation 1 and Supplementary Table S2, Pharmacokinetic model (Final model, OFV = 736.1)
-    lc0 <- log(39.1); label("Typical secukinumab trough concentration at Week 24 for BMI 27.1 kg/m^2 (mg/L)") # Equation 1 and Table S2, Final model Intercept = 39.1 mg/L (6.6% RSE; bootstrap median 39.4, 95% CI 34.4-44.9)
-    cov_bmi_c0 <- -0.785; label("Power exponent of BMI/27.1 on Week-24 secukinumab trough concentration (unitless)") # Equation 1 and Table S2, Final model 'BMI on intercept' = -0.785 (32.7% RSE; bootstrap median -0.780, 95% CI -1.33 to -0.330)
+    lctrough_week24 <- log(39.1); label("Typical secukinumab trough concentration at Week 24 for BMI 27.1 kg/m^2 (mg/L)") # Equation 1 and Table S2, Final model Intercept = 39.1 mg/L (6.6% RSE; bootstrap median 39.4, 95% CI 34.4-44.9)
+    cov_bmi_ctrough_week24 <- -0.785; label("Power exponent of BMI/27.1 on Week-24 secukinumab trough concentration (unitless)") # Equation 1 and Table S2, Final model 'BMI on intercept' = -0.785 (32.7% RSE; bootstrap median -0.780, 95% CI -1.33 to -0.330)
     slope <- -0.034; label("Linear rate of change of steady-state secukinumab trough concentration over treatment duration (mg/(L*week))") # Equation 1 and Table S2, Final model Slope = -0.034 mg/L per week (53.5% RSE; bootstrap median -0.034, 95% CI -0.07 to -0.0005)
 
     # Log-normal IIV on the Week-24 intercept: CV = 26.5%, omega^2 = log(0.265^2 + 1) = 0.06787
-    etalc0 ~ 0.06787 # Table S2, Final model 'IIV of intercept (%)' = 26.5% CV (24.9% RSE, 15.0% shrinkage; bootstrap median 25.3%, 95% CI 11.8-36.7%); omega^2 = log(0.265^2 + 1)
+    etalctrough_week24 ~ 0.06787 # Table S2, Final model 'IIV of intercept (%)' = 26.5% CV (24.9% RSE, 15.0% shrinkage; bootstrap median 25.3%, 95% CI 11.8-36.7%); omega^2 = log(0.265^2 + 1)
 
     # Proportional residual error
     propSd <- 0.244; label("Proportional residual error SD on secukinumab trough concentration (fraction)") # Table S2, Final model 'Proportional residual error (%)' = 24.4% (15.6% RSE, 18.5% shrinkage; bootstrap median 24.4%, 95% CI 17.7-32.1%)
@@ -143,8 +145,8 @@ Soenen_2022_secukinumab <- function() {
   model({
     # Equation 1: TC_{i,j} = -0.034 * (time - 24) + 39.1 * (BMI / 27.1)^(-0.785) * exp(eta_i)
     # Valid during maintenance therapy from Week 24 onwards (time in weeks).
-    c0 <- exp(lc0 + etalc0) * (BMI / 27.1)^cov_bmi_c0
-    Cc <- slope * (time - 24) + c0
+    ctrough_week24 <- exp(lctrough_week24 + etalctrough_week24) * (BMI / 27.1)^cov_bmi_ctrough_week24
+    Cc <- slope * (time - 24) + ctrough_week24
     Cc ~ prop(propSd)
   })
 }

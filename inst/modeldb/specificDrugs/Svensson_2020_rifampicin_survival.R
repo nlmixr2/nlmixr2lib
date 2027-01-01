@@ -123,9 +123,9 @@ Svensson_2020_rifampicin_survival <- function() {
 
   ini({
     # Table 2 final estimates; control stream $THETA carries more digits.
-    lbase <- log(0.0285801)
+    lhaz_base <- log(0.0285801)
     label("Base hazard of death at time zero for the typical patient without rifampicin effect (1/day)")  # Table 2 BASE 0.0286 1/day (RSE 41%); $THETA (0,0.0285801) ; 1 Base hazard [per day]
-    lkdec <- log(0.0333392)
+    lkdecay_haz <- log(0.0333392)
     label("Rate constant of the exponential decline in hazard (1/day)")                                    # Table 2 k 0.0333 1/day (17%); $THETA (0,0.0333392,5) ; 2 coefficient exponential decline
     cov_gcs_haz <- -0.255676
     label("Linear effect of baseline Glasgow Coma Scale on the hazard, per point above 13 (unitless)")      # Table 2 theta GCS -0.256 (28%); $THETA (-0.5,-0.255676,5) ; 3 GCSB effect linear
@@ -144,15 +144,15 @@ Svensson_2020_rifampicin_survival <- function() {
   })
 
   model({
-    base <- exp(lbase)
-    kdec <- exp(lkdec)
+    haz_base <- exp(lhaz_base)
+    kdecay_haz <- exp(lkdecay_haz)
     ec50_auc <- exp(lec50_auc)
 
     # Table 2 footnote a and control stream $DES:
     # h(t) = BASE*exp(-k*t)*(1 + thGCS*(GCS - 13))*(AGE/30)^thAGE*
     #        (1 - AUC/(EC50 + AUC))
     eff_rif <- 1 - AUC_RIF / (ec50_auc + AUC_RIF)
-    hazard <- base * exp(-kdec * t) * (1 + cov_gcs_haz * (SCORE_GCS - 13)) *
+    hazard <- haz_base * exp(-kdecay_haz * t) * (1 + cov_gcs_haz * (SCORE_GCS - 13)) *
       (AGE / 30)^cov_age_haz * eff_rif
 
     d/dt(cumhaz) <- hazard

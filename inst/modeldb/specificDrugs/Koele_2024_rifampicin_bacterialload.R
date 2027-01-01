@@ -36,6 +36,8 @@ Koele_2024_rifampicin_bacterialload <- function() {
     notes = "Koele 2024 Methods 'Pharmacodynamic model' and Results 'Pharmacodynamic model'. One further participant was excluded because only one positive culture sample was available. Age, weight, sex and region are not reported in Koele 2024; they are in the primary HIGHRIF1 publications cited there (refs 6 and 13)."
   )
 
+  paper_specific_parameters <- c("lslope1_cfu", "lslope1_ttp")
+
   ini({
     # -----------------------------------------------------------------------
     # Typical values: Koele 2024 Table 2, 'Estimate (SIR 95% CI)' column.

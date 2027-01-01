@@ -1,0 +1,673 @@
+---
+title: "Early SIV dynamics and infection probability (Noecker 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Early SIV dynamics and infection probability (Noecker 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Noecker et al. (2015) developed two complementary model families to evaluate
+early mucosal simian immunodeficiency virus (SIV) and human immunodeficiency
+virus (HIV) dynamics prior to systemic detection in blood:
+
+1. **`Noecker_2015_siv_eclipse_qsp`** -- an extended standard 3-ODE within-host
+   viral-dynamics model with an explicit cellular eclipse phase (Equations
+   1--3, Figure 1, Table 1), parameterized to Table 1's central Intermediate
+   virus-production mode (with Continuous/budding and Burst modes reproduced by
+   overriding `lktr_eclipse` and `lkdeath_infected`).
+2. **Three static landmark dose--infection-probability models** fitted by
+   binomial maximum likelihood to the intrarectal SIVmac251 rhesus macaque
+   challenge data of Liu et al. (2010) (Equations 14, 15, and 17; Figure 7):
+   - **`Noecker_2015_siv_infection_powerlaw`** (Equation 14)
+   - **`Noecker_2015_siv_infection_competition`** (Equation 15)
+   - **`Noecker_2015_siv_infection_gamma`** (Equation 17)
+
+```{r load-models, include = FALSE}
+ui_qsp <- rxode2::rxode(readModelDb("Noecker_2015_siv_eclipse_qsp"))
+ui_pl <- rxode2::rxode(readModelDb("Noecker_2015_siv_infection_powerlaw"))
+ui_comp <- rxode2::rxode(readModelDb("Noecker_2015_siv_infection_competition"))
+ui_gam <- rxode2::rxode(readModelDb("Noecker_2015_siv_infection_gamma"))
+```
+
+* Citation: `r ui_qsp$reference`
+* Article: [Viruses 2015;7(3):1189--1217](https://doi.org/10.3390/v7031189)
+* QSP ODE description: `r ui_qsp$description`
+* Power-law infection-probability description: `r ui_pl$description`
+* Competition infection-probability description: `r ui_comp$description`
+* Gamma susceptibility infection-probability description: `r ui_gam$description`
+
+# Population and biological context
+
+The mechanistic 3-ODE model (`Noecker_2015_siv_eclipse_qsp`) describes early
+within-host SIV/HIV replication in mucosal tissues during the first 1--2 weeks
+post-infection, when target CD4 T cells ($T$) are effectively constant and viral
+growth is exponential. Table 1 parameters are constrained from published in vivo
+kinetics in rhesus macaques (*Macaca mulatta*) and HIV-infected humans:
+cell-free virion clearance $c \ge 20\text{ day}^{-1}$, asymptotic viral decay
+during antiretroviral therapy $\min(m + \delta_{I_E}, \delta_I) \in
+[0.5, 1.5]\text{ day}^{-1}$, and net exponential viral expansion rate
+$r = 1.5\text{ day}^{-1}$ (from Liu et al. 2010 and Ribeiro et al. 2010).
+
+Model predictions and the three fitted dose--infection-probability models are
+calibrated against the intrarectal SIVmac251 challenge experiments in rhesus
+macaques reported by Liu et al. (2010), in which animals were exposed to four
+10-fold dilutions of viral stock ($10^6$ to $10^9$ viral particles; 2 of 6
+infected at $10^6$ particles with an average blood detection time of 8.5 days,
+and 4 of 6 infected at $10^8$ particles, shortening mean detection time to
+approximately 6 days at higher doses). Programmatic population metadata are
+stored on each model via `readModelDb("<model>")()$population`.
+
+# Source trace and dimensional analysis
+
+## Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+the four files under `inst/modeldb/therapeuticArea/`. The table below collects
+every equation and parameter across all four models in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Noecker_2015_siv_eclipse_qsp` | `d/dt(eclipse)` | `beta_t_prod * virus - (ktr_eclipse + kdeath_eclipse) * eclipse` | Section 2.1.1, Equation (1), Figure 1 |
+| `Noecker_2015_siv_eclipse_qsp` | `d/dt(infected)` | `ktr_eclipse * eclipse - delta * infected` | Section 2.1.1, Equation (2), Figure 1 |
+| `Noecker_2015_siv_eclipse_qsp` | `d/dt(virus)` | `delta * burst_size * infected - (beta_t_prod + kel_virus) * virus` | Section 2.1.1, Equation (3), Figure 1 |
+| `Noecker_2015_siv_eclipse_qsp` | `tm_eclipse` ($T_m$) | `delta / (ktr_eclipse + delta + kdeath_eclipse)` | Section 2.1.2, Equation (4) |
+| `Noecker_2015_siv_eclipse_qsp` | `r0` ($R_0$) | `(beta_t_prod / kel_virus) * (ktr_eclipse * burst_size / (ktr_eclipse + kdeath_eclipse) - 1)` | Section 2.1.3, Equation (5); Supplement Equation (S14) |
+| `Noecker_2015_siv_eclipse_qsp` | `q_extinct` ($q$) | `min(1, c/(c+bT) + 1/N + (bT/(c+bT))*(dIE/(m+dIE)))` | Section 2.1.4, Equation (12); Supplement Equation (S13) |
+| `Noecker_2015_siv_eclipse_qsp` | `pinf_singlehit` | `1 - q_extinct^virus0` | Section 2.1.4, Equation (13) |
+| `Noecker_2015_siv_eclipse_qsp` | `lkdeath_eclipse` ($\delta_{I_E}$) | `fixed(log(0.5))` (1/day) | Table 1, row `delta_IE` (all 3 modes) |
+| `Noecker_2015_siv_eclipse_qsp` | `lktr_eclipse` ($m$) | `fixed(log(1.5))` (1/day; Continuous 5.0, Burst 0.7) | Table 1, row `m`, column `Intermediate` |
+| `Noecker_2015_siv_eclipse_qsp` | `lkdeath_infected` ($\delta_I$) | `fixed(log(1.313))` (1/day; Continuous 0.583, Burst 5.06) | Table 1, row `delta_I`, column `Intermediate` |
+| `Noecker_2015_siv_eclipse_qsp` | `lkel_virus` ($c$) | `fixed(log(20))` (1/day) | Table 1, row `c` (all 3 modes) |
+| `Noecker_2015_siv_eclipse_qsp` | `lburst_size` ($N$) | `fixed(log(10))` (virions/cell) | Table 1, row `N` (all 3 modes) |
+| `Noecker_2015_siv_eclipse_qsp` | `lk_virus_eclipse` ($\beta T$) | `fixed(log(20))` (1/day) | Table 1, row `beta*T` (all 3 modes) |
+| `Noecker_2015_siv_eclipse_qsp` | `virus0` ($V_0$) | `fixed(1)` (virions) | Section 2.2.1 and Figure 2 caption |
+| `Noecker_2015_siv_eclipse_qsp` | `eclipse0`, `infected0` | `fixed(0)` (cells) | Section 2.2.1 and Figure 2 |
+| `Noecker_2015_siv_infection_powerlaw` | `prob_siv_infection` | `1 - exp(-lambda * D^n)` | Section 2.1.4, Equation (14) |
+| `Noecker_2015_siv_infection_powerlaw` | `lcoef_infection_dose` ($\lambda$) | `log(6.7e-3)` | Figure 7 caption (`powerlaw`) |
+| `Noecker_2015_siv_infection_powerlaw` | `pow_dose` ($n$) | `0.32` (unitless) | Figure 7 caption (`powerlaw`) |
+| `Noecker_2015_siv_infection_competition` | `prob_siv_infection` | `exp(-lambda) * (1 - exp(-lambda * alpha * D)) / (1 - exp(-lambda * (alpha * D + 1)))` | Section 2.1.4, Equation (15) |
+| `Noecker_2015_siv_infection_competition` | `lkdecay_competition` ($\lambda$) | `log(0.08)` (1/virion) | Figure 7 caption (`competition`) |
+| `Noecker_2015_siv_infection_competition` | `lsf_virion_per_particle` ($\alpha$) | `log(5.7e-7)` (virions/particle) | Figure 7 caption (`competition`) |
+| `Noecker_2015_siv_infection_gamma` | `prob_siv_infection` | `1 - (lambda_bar / (lambda_bar + sigma^2 * D))^(lambda_bar^2 / sigma^2)` | Section 2.1.4, Equation (17) |
+| `Noecker_2015_siv_infection_gamma` | `lmean_susceptibility` ($\bar{\lambda}$) | `log(7.3e-7)` (1/particle) | Figure 7 caption (`gamma`) |
+| `Noecker_2015_siv_infection_gamma` | `lsd_susceptibility` ($\sigma$) | `log(1.0e-6)` (1/particle) | Figure 7 caption (`gamma`) |
+
+## Dimensional analysis
+
+Because this is a mechanistic QSP system without drug PK, we explicitly verify
+the dimensions of every ODE term and algebraic expression. Note that in
+Equations (1) and (3), each infectious virion that infects a target cell is
+consumed 1:1 to create one eclipse-phase infected cell (`1 cell/virion`
+stoichiometry implicit in $\beta T V$).
+
+| Expression | Left-hand side units | Right-hand side units | Consistent? |
+|---|---|---|---|
+| `d/dt(eclipse) = beta_t_prod * virus - (ktr_eclipse + kdeath_eclipse) * eclipse` | `cells/day` | `(1/day)*(virions)*(1 cell/virion) - (1/day)*(cells) = cells/day` | Yes |
+| `d/dt(infected) = ktr_eclipse * eclipse - delta * infected` | `cells/day` | `(1/day)*(cells) - (1/day)*(cells) = cells/day` | Yes |
+| `d/dt(virus) = delta * burst_size * infected - (beta_t_prod + kel_virus) * virus` | `virions/day` | `(1/day)*(virions/cell)*(cells) - (1/day)*(virions) = virions/day` | Yes |
+| `tm_eclipse = delta / (ktr_eclipse + delta + kdeath_eclipse)` | `unitless` | `(1/day) / (1/day) = unitless` | Yes |
+| `r0 = (beta_t_prod / kel_virus) * (ktr_eclipse * burst_size / (ktr_eclipse + kdeath_eclipse) - 1)` | `unitless` | `((1/day)/(1/day)) * ((1/day)/(1/day) * virions/cell) = unitless` (virions per virion) | Yes |
+| `q_extinct = c/(c+bT) + 1/N + (bT/(c+bT))*(dIE/(m+dIE))` | `fraction` | `unitless + unitless + unitless = fraction` | Yes |
+| `v0_eff = alpha_inf * DOSE_SIV_PARTICLES` (Competition Eq. 15) | `virions` | `(virions/particle) * (particles) = virions` | Yes |
+| `lambda_comp * v0_eff` (Competition Eq. 15 exponent) | `unitless` | `(1/virion) * (virions) = unitless` | Yes |
+| `lambda_mean^2 / sigma^2` and `sigma^2 * D / lambda_mean` (Gamma Eq. 17) | `unitless` | `(1/particle)^2 / (1/particle)^2 = unitless`; `(1/particle)^2 * particle / (1/particle) = unitless` | Yes |
+
+# Mechanistic verification of the ODE model
+
+Unlike steady-state turnover models, Equations (1)--(3) form a linear
+exponential-growth system ($R_0 > 1$) whose equilibrium at $(I_E, I, V) =
+(0, 0, 0)$ is unstable; the relevant mechanistic checks are therefore:
+
+1. **Zero-inoculum equilibrium hold** (starting from $V_0 = I_E(0) = I(0) = 0$
+   stays identically at zero).
+2. **Exact asymptotic growth rate ($r_o$), relative eclipse duration ($T_m$),
+   basic reproductive number ($R_0$), and single-virion infection probability
+   ($p_{inf} = 1 - q$)** across all three virus-production modes of Table 1.
+3. **Antiretroviral therapy (HAART) viral-decay check** (setting $\beta T = 0$
+   reproduces closed-form Equation 11 and Table 1's asymptotic decay rate
+   $\min(m + \delta_{I_E}, \delta_I)$).
+
+## 1. Zero-inoculum equilibrium hold
+
+```{r zero-hold}
+ev_zero <- rxode2::et(seq(0, 14, by = 0.5))
+sim_zero <- rxode2::rxSolve(
+  ui_qsp,
+  events = ev_zero,
+  params = c(virus0 = 0, eclipse0 = 0, infected0 = 0),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_zero$virus),
+  max(abs(sim_zero$eclipse)) < 1e-12,
+  max(abs(sim_zero$infected)) < 1e-12,
+  max(abs(sim_zero$virus)) < 1e-12
+)
+```
+
+With zero initial inoculum (`virus0 = 0, eclipse0 = 0, infected0 = 0`), all
+three compartments remain identically zero over 14 days (maximum absolute
+deviation `< 1e-12`).
+
+## 2. Table 1 modes: growth rate, eclipse fraction, and infection probability
+
+We solve `Noecker_2015_siv_eclipse_qsp` deterministically over 0--10 days for
+all three Table 1 virus-production modes (Continuous, Intermediate, Burst) from
+$V_0 = 1$, measure the late-time exponential growth rate $r_o = d\ln V / dt$
+between days 6 and 10, and compare against Table 1 and Section 2.2.2.
+
+```{r table1-check}
+modes_tbl <- tibble::tribble(
+  ~mode,          ~m,   ~delta_I, ~paper_Tm, ~paper_ro, ~paper_haart, ~paper_pinf,
+  "Continuous",   5.0,  0.583,    0.10,      1.443,     0.583,        0.35,
+  "Intermediate", 1.5,  1.313,    0.40,      1.445,     1.313,        NA_real_,
+  "Burst",        0.7,  5.060,    0.81,      1.433,     1.200,        0.19
+)
+
+ev_10d <- rxode2::et(seq(0, 10, by = 0.05))
+
+sim_modes <- purrr::pmap_dfr(modes_tbl, function(mode, m, delta_I, ...) {
+  s <- rxode2::rxSolve(
+    ui_qsp,
+    events = ev_10d,
+    params = c(lktr_eclipse = log(m), lkdeath_infected = log(delta_I)),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |> as.data.frame()
+  s$mode <- mode
+  s
+})
+
+stopifnot(
+  !anyNA(sim_modes$virus),
+  all(sim_modes$virus >= -1e-6 * max(sim_modes$virus)),
+  all(sim_modes$eclipse >= -1e-6 * max(sim_modes$eclipse)),
+  all(sim_modes$infected >= -1e-6 * max(sim_modes$infected))
+)
+
+summary_modes <- sim_modes |>
+  group_by(mode) |>
+  summarise(
+    sim_Tm = first(tm_eclipse),
+    sim_R0 = first(r0),
+    sim_pinf = first(pinf_singlehit),
+    sim_ro = {
+      sub <- pick(time, virus) |> filter(time >= 6, time <= 10)
+      unname(coef(lm(log(virus) ~ time, data = sub))[2])
+    },
+    tdet_1e4 = approx(x = log10(virus[time >= 1]), y = time[time >= 1], xout = 4)$y,
+    tdet_100 = approx(x = log10(virus[time >= 1]), y = time[time >= 1], xout = 2)$y,
+    .groups = "drop"
+  ) |>
+  left_join(modes_tbl, by = "mode") |>
+  mutate(mode = factor(mode, levels = c("Continuous", "Intermediate", "Burst"))) |>
+  arrange(mode)
+
+# Tight deterministic assertions against Table 1 and Section 2.2.2
+stopifnot(
+  all(abs(summary_modes$sim_ro - summary_modes$paper_ro) < 0.002),
+  all(abs(round(summary_modes$sim_Tm, 2) - summary_modes$paper_Tm) < 1e-9),
+  abs(summary_modes$sim_pinf[summary_modes$mode == "Continuous"] - 0.3545455) < 1e-5,
+  abs(summary_modes$sim_pinf[summary_modes$mode == "Burst"] - 0.1916667) < 1e-5,
+  # Mode of virus production has minimal impact on deterministic tdet (< 0.25 day spread)
+  diff(range(summary_modes$tdet_1e4)) < 0.25
+)
+
+summary_modes |>
+  transmute(
+    mode,
+    sim_Tm = round(sim_Tm, 3),
+    paper_Tm,
+    sim_ro = round(sim_ro, 4),
+    paper_ro,
+    sim_R0 = round(sim_R0, 2),
+    sim_pinf = round(sim_pinf, 3),
+    tdet_1e4 = round(tdet_1e4, 2)
+  ) |>
+  dplyr::rename(
+    "Production mode" = mode,
+    "Simulated T_m" = sim_Tm,
+    "Table 1 T_m" = paper_Tm,
+    "Simulated r_o (1/day)" = sim_ro,
+    "Table 1 r_o (1/day)" = paper_ro,
+    "R0" = sim_R0,
+    "Analytical p_inf (V0=1)" = sim_pinf,
+    "t_det to 10^4 (day)" = tdet_1e4
+  ) |>
+  knitr::kable(
+    caption = "Verification of simulated growth rates (r_o), relative eclipse durations (T_m), basic reproductive numbers (R0), single-virion infection probabilities (p_inf), and detection times against Noecker 2015 Table 1 and Section 2.2.2."
+  )
+```
+
+Every simulated observed growth rate `r_o` matches Table 1 to within 0.001 /day
+(`1.4431` vs `1.443`, `1.4454` vs `1.445`, `1.4331` vs `1.433`), every `T_m`
+matches Table 1 to 2 decimal places (`0.10`, `0.40`, `0.81`), and the
+single-virion establishment probabilities (`0.355` Continuous vs `0.192` Burst)
+reproduce Section 2.2.2's reported `0.35` vs `0.19`.
+
+## 3. HAART viral-decay check (Equation 11)
+
+When new infections are completely blocked by a 100% efficacious reverse
+transcriptase inhibitor ($\beta T = 0$, encoded by overriding `lbeta_t_prod =
+-1e6`), the productively infected cell trajectory follows Equation (11) and
+decays asymptotically at rate $\min(m + \delta_{I_E}, \delta_I)$ (Table 1:
+`0.583`, `1.313`, and `1.200 /day` for Continuous, Intermediate, and Burst).
+
+```{r haart-check}
+ev_haart <- rxode2::et(seq(0, 12, by = 0.1))
+
+haart_res <- purrr::pmap_dfr(modes_tbl, function(mode, m, delta_I, paper_haart, ...) {
+  ie0 <- 100
+  i0 <- 100
+  v0 <- 100
+  d_ie <- 0.5
+  s <- rxode2::rxSolve(
+    ui_qsp,
+    events = ev_haart,
+    params = c(
+      lktr_eclipse = log(m),
+      lkdeath_infected = log(delta_I),
+      lk_virus_eclipse = -1e6,
+      eclipse0 = ie0,
+      infected0 = i0,
+      virus0 = v0
+    ),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |> as.data.frame()
+
+  # Closed-form Equation (11)
+  eq11_I <- i0 * exp(-delta_I * s$time) +
+    (m * ie0 / (delta_I - (m + d_ie))) *
+      (exp(-(m + d_ie) * s$time) - exp(-delta_I * s$time))
+
+  rel_err <- max(abs(s$infected - eq11_I) / pmax(eq11_I, 1e-12))
+
+  # Late-time viral decay slope (days 8-12)
+  sub <- s |> filter(time >= 8, time <= 12)
+  decay_rate <- -unname(coef(lm(log(virus) ~ time, data = sub))[2])
+
+  tibble(
+    mode = mode,
+    max_rel_err_eq11 = rel_err,
+    sim_decay = decay_rate,
+    paper_haart = paper_haart
+  )
+})
+
+stopifnot(
+  all(haart_res$max_rel_err_eq11 < 1e-6),
+  all(abs(haart_res$sim_decay - haart_res$paper_haart) < 0.01)
+)
+
+haart_res |>
+  mutate(
+    max_rel_err_eq11 = signif(max_rel_err_eq11, 3),
+    sim_decay = round(sim_decay, 4)
+  ) |>
+  dplyr::rename(
+    "Production mode" = mode,
+    "Max rel. error vs Eq. (11)" = max_rel_err_eq11,
+    "Simulated HAART decay (1/day)" = sim_decay,
+    "Table 1 min(m+dIE, dI) (1/day)" = paper_haart
+  ) |>
+  knitr::kable(
+    caption = "Verification of 100%-efficacious HAART treatment decay against closed-form Equation (11) and Table 1."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2 -- Deterministic dynamics across virus production modes
+
+Replicates Figure 2 of Noecker et al. (2015): deterministic trajectories of
+infectious virus ($V$), eclipse-phase cells ($I_E$), and virus-producing cells
+($I$) starting from $V_0 = 1$ for Continuous, Intermediate, and Burst
+virus-production modes, with the detection threshold $V_{det} = 10^4$ infectious
+virions marked.
+
+```{r figure-2}
+fig2_df <- sim_modes |>
+  select(mode, time, eclipse, infected, virus) |>
+  pivot_longer(
+    cols = c(eclipse, infected, virus),
+    names_to = "species",
+    values_to = "count"
+  ) |>
+  mutate(
+    mode = factor(mode, levels = c("Continuous", "Intermediate", "Burst")),
+    species = factor(
+      species,
+      levels = c("virus", "eclipse", "infected"),
+      labels = c("Infectious virus (V)", "Eclipse-phase cells (I_E)", "Virus-producing cells (I)")
+    )
+  ) |>
+  filter(count > 1e-2)
+
+tdet_labels <- summary_modes |>
+  mutate(label = sprintf("t_det = %.2f d", tdet_1e4))
+
+ggplot(fig2_df, aes(x = time, y = count, colour = species, linetype = species)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1e4, linetype = "dotted", colour = "grey40") +
+  geom_vline(data = tdet_labels, aes(xintercept = tdet_1e4), linetype = "dashed", colour = "grey40") +
+  geom_text(
+    data = tdet_labels,
+    aes(x = tdet_1e4 - 0.3, y = 2e4, label = label),
+    inherit.aes = FALSE,
+    hjust = 1,
+    size = 3
+  ) +
+  facet_wrap(~mode, nrow = 1) +
+  scale_y_log10(limits = c(1e-2, 1e6)) +
+  labs(
+    x = "Time since infection (day)",
+    y = "Number of virions or cells",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 2 -- Deterministic early SIV/HIV dynamics by virus production mode",
+    caption = "Replicates Figure 2 of Noecker et al. (2015) from Noecker_2015_siv_eclipse_qsp (V0 = 1, V_det = 10^4)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 & Figure 5A -- Dependence of `p_inf` and `t_100` on `V_0`, `T_m`, and `delta_IE`
+
+Replicates the analytical/deterministic curves of Figure 4 (panels A--D) and
+Figure 5A of Noecker et al. (2015). For each fixed eclipse death rate
+$\delta_{I_E} \in \{0, 0.25, 0.5, 1.0\}\text{ day}^{-1}$, we sweep $m$ from
+`0.7` to `5.0 /day`, compute the corresponding $\delta_I$ satisfying the
+constant exponential growth rate constraint $r = 1.5\text{ day}^{-1}$ via
+Equations (8) and (10), and solve `Noecker_2015_siv_eclipse_qsp`.
+
+```{r figure-4-5}
+# Helper implementing Equations (8) and (10) to obtain delta_I for fixed r = 1.5 /day
+solve_delta_I <- function(m, d_ie, r = 1.5, c_rate = 20, bT = 20, N = 10) {
+  # Solve for delta_I such that the positive root B* of Eq. (8) gives Eq. (9) = r
+  # Rearranging Eq. (8) and Eq. (10):
+  f_obj <- function(dI) {
+    a <- bT * N * dI / (c_rate + bT)
+    b <- -(d_ie + m - dI)
+    cc <- -m
+    Bstar <- (-b + sqrt(b^2 - 4 * a * cc)) / (2 * a)
+    r_calc <- ((bT * N * dI / (c_rate + bT) - dI) * Bstar - d_ie) / (1 + Bstar)
+    r_calc - r
+  }
+  uniroot(f_obj, lower = 0.05, upper = 50, tol = 1e-10)$root
+}
+
+m_grid <- seq(0.7, 5.0, length.out = 25)
+die_grid <- c(0, 0.25, 0.5, 1.0)
+
+ev_fig5 <- rxode2::et(c(0, 1))
+fig5_df <- expand.grid(m = m_grid, d_ie = die_grid) |>
+  as_tibble() |>
+  rowwise() |>
+  mutate(
+    delta_I = solve_delta_I(m, d_ie),
+    sol = list({
+      d_ie_param <- if (d_ie == 0) -1e6 else log(d_ie)
+      rxode2::rxSolve(
+        ui_qsp,
+        events = ev_fig5,
+        params = c(
+          lktr_eclipse = log(m),
+          lkdeath_infected = log(delta_I),
+          lkdeath_eclipse = d_ie_param
+        ),
+        rtol = 1e-10,
+        atol = 1e-12
+      ) |> as.data.frame() |> slice(1)
+    }),
+    Tm = sol$tm_eclipse,
+    pinf = sol$pinf_singlehit
+  ) |>
+  ungroup() |>
+  select(-sol)
+
+# Verify Figure 5A key qualitative finding:
+# When delta_IE = 0, p_inf is invariant to T_m; when delta_IE > 0, p_inf strictly decreases with T_m
+fig5_zero <- fig5_df |> filter(d_ie == 0)
+fig5_pos <- fig5_df |> filter(d_ie == 0.5) |> arrange(Tm)
+stopifnot(
+  diff(range(fig5_zero$pinf)) < 1e-8,
+  all(diff(fig5_pos$pinf) < 0)
+)
+
+ggplot(fig5_df, aes(x = Tm, y = pinf, colour = factor(d_ie))) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Relative duration of the eclipse phase, T_m",
+    y = "Probability of established infection, p_inf (V0 = 1)",
+    colour = "delta_IE (1/day)",
+    title = "Figure 5A -- Infection probability vs. eclipse phase duration",
+    caption = "Replicates Figure 5A of Noecker et al. (2015). Burst-like production (higher T_m) lowers p_inf whenever delta_IE > 0."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-dose}
+# Replicate Figure 4A (analytical p_inf vs V0) and Figure 4C (deterministic t_100 vs V0)
+v0_grid <- c(1, 2, 5, 10, 20, 50, 100)
+ev_t100 <- rxode2::et(seq(0, 8, by = 0.02))
+
+fig4_dose <- expand.grid(mode = modes_tbl$mode, V0 = v0_grid, stringsAsFactors = FALSE) |>
+  as_tibble() |>
+  left_join(modes_tbl |> select(mode, m, delta_I), by = "mode") |>
+  rowwise() |>
+  mutate(
+    res = list({
+      s <- rxode2::rxSolve(
+        ui_qsp,
+        events = ev_t100,
+        params = c(lktr_eclipse = log(m), lkdeath_infected = log(delta_I), virus0 = V0),
+        rtol = 1e-10,
+        atol = 1e-12
+      ) |> as.data.frame()
+      # Deterministic time when V first reaches 100 (after initial clearance dip)
+      idx_min <- which.min(s$virus[s$time <= 1])
+      s_grow <- s[idx_min:nrow(s), ]
+      t100 <- if (V0 >= 100) {
+        s_grow$time[which(s_grow$virus >= 100)[1]]
+      } else {
+        approx(x = log10(s_grow$virus), y = s_grow$time, xout = 2)$y
+      }
+      tibble(pinf = s$pinf_singlehit[1], t100 = t100)
+    })
+  ) |>
+  unnest(res) |>
+  ungroup() |>
+  mutate(mode = factor(mode, levels = c("Continuous", "Intermediate", "Burst")))
+
+stopifnot(
+  !anyNA(fig4_dose$pinf),
+  !anyNA(fig4_dose$t100),
+  all(fig4_dose$pinf > 0 & fig4_dose$pinf <= 1)
+)
+
+ggplot(fig4_dose, aes(x = V0, y = t100, colour = mode)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  labs(
+    x = "Initial number of infectious virions, V0",
+    y = "Deterministic time to 100 infectious virions, t_100 (day)",
+    colour = "Mode",
+    title = "Figure 4C -- Deterministic time to 100 virions vs. initial viral load",
+    caption = "Replicates deterministic curves of Figure 4C of Noecker et al. (2015)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7 -- Host infection probability vs. SIVmac251 challenge dose
+
+We evaluate all three packaged MLE dose--infection-probability models
+(`Noecker_2015_siv_infection_powerlaw`,
+`Noecker_2015_siv_infection_competition`, and
+`Noecker_2015_siv_infection_gamma`) across intrarectal challenge doses from
+$10^5$ to $10^{10}$ SIVmac251 viral particles using `rxode2::rxSolve(..., sigma =
+NA)` and compare against the rejected single-hit baseline ($\lambda = 5.2 \times
+10^{-8}$, Equation 13) and the two explicitly cited Liu et al. (2010) observed
+points ($2/6$ at $10^6$ and $4/6$ at $10^8$ viral particles).
+
+```{r figure-7}
+dose_grid <- 10^seq(5, 10, by = 0.1)
+ev_dose <- tibble(
+  id = seq_along(dose_grid),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  DOSE_SIV_PARTICLES = dose_grid
+)
+
+solve_prob <- function(ui, label) {
+  out <- rxode2::rxSolve(ui, events = ev_dose, sigma = NA, keep = "DOSE_SIV_PARTICLES") |>
+    as.data.frame()
+  stopifnot(!anyNA(out$prob_siv_infection))
+  tibble(
+    dose = out$DOSE_SIV_PARTICLES,
+    prob = out$prob_siv_infection,
+    model = label
+  )
+}
+
+fig7_df <- bind_rows(
+  solve_prob(ui_pl, "Power-law (Eq. 14)"),
+  solve_prob(ui_comp, "Competition (Eq. 15)"),
+  solve_prob(ui_gam, "Gamma susceptibility (Eq. 17)"),
+  tibble(
+    dose = dose_grid,
+    prob = 1 - exp(-5.2e-8 * dose_grid),
+    model = "Single-hit (Eq. 13, rejected)"
+  )
+)
+
+# Exact algebraic verification against Equations (14), (15), and (17)
+d_check <- c(1e6, 1e7, 1e8, 1e9)
+ev_check <- tibble(
+  id = seq_along(d_check),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  DOSE_SIV_PARTICLES = d_check
+)
+
+pl_sim <- rxode2::rxSolve(ui_pl, events = ev_check, sigma = NA)$prob_siv_infection
+comp_sim <- rxode2::rxSolve(ui_comp, events = ev_check, sigma = NA)$prob_siv_infection
+gam_sim <- rxode2::rxSolve(ui_gam, events = ev_check, sigma = NA)$prob_siv_infection
+
+pl_exact <- 1 - exp(-6.7e-3 * d_check^0.32)
+comp_exact <- exp(-0.08) * (1 - exp(-0.08 * 5.7e-7 * d_check)) /
+  (1 - exp(-0.08 * (5.7e-7 * d_check + 1)))
+gam_exact <- 1 - (7.3e-7 / (7.3e-7 + (1.0e-6)^2 * d_check))^((7.3e-7)^2 / (1.0e-6)^2)
+
+stopifnot(
+  max(abs(pl_sim - pl_exact)) < 1e-10,
+  max(abs(comp_sim - comp_exact)) < 1e-10,
+  max(abs(gam_sim - gam_exact)) < 1e-10,
+  # Competition model asymptote at high dose is exp(-0.08) ~= 0.9231 < 1
+  abs(comp_sim[4] - exp(-0.08)) < 1e-4,
+  # All three accepted models describe 2/6 = 0.333 at 10^6 far better than single-hit (0.051)
+  all(c(pl_sim[1], comp_sim[1], gam_sim[1]) > 0.30),
+  all(c(pl_sim[1], comp_sim[1], gam_sim[1]) < 0.45)
+)
+
+# Cited Liu et al. (2010) fractions in Noecker 2015 Section 2.3.2
+obs_cited <- tibble(
+  dose = c(1e6, 1e8),
+  prob = c(2 / 6, 4 / 6)
+)
+
+ggplot(fig7_df, aes(x = dose, y = prob, colour = model, linetype = model)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_cited, aes(x = dose, y = prob), inherit.aes = FALSE, size = 3) +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Initial SIVmac251 challenge dose (viral particles)",
+    y = "Probability of established infection, prob_siv_infection",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 7 -- SIVmac251 infection probability vs. intrarectal challenge dose",
+    caption = "Replicates Figure 7 of Noecker et al. (2015). Points mark the two explicitly stated Liu et al. (2010) fractions (2/6 at 10^6 and 4/6 at 10^8)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-7-table}
+tibble(
+  dose = d_check,
+  single_hit = round(1 - exp(-5.2e-8 * d_check), 3),
+  powerlaw = round(pl_sim, 3),
+  competition = round(comp_sim, 3),
+  gamma = round(gam_sim, 3)
+) |>
+  dplyr::rename(
+    "Challenge dose (viral particles)" = dose,
+    "Single-hit (rejected)" = single_hit,
+    "Power-law (Eq. 14)" = powerlaw,
+    "Competition (Eq. 15)" = competition,
+    "Gamma (Eq. 17)" = gamma
+  ) |>
+  knitr::kable(
+    caption = "Predicted probability of established SIVmac251 infection across the four Liu et al. (2010) challenge doses from the three packaged MLE models and the rejected single-hit baseline."
+  )
+```
+
+# Assumptions and deviations
+
+- **Deterministic ODE vs. stochastic Gillespie simulations**: Noecker et al.
+  (2015) evaluate Equations (1)--(3) both deterministically (Figures 2, 4C--D,
+  S2--S6, S12) and stochastically via the Gillespie algorithm in `GillespieSSA`
+  (Figures 3, 4, 6, S3--S9). `Noecker_2015_siv_eclipse_qsp` implements the
+  deterministic ODE system in `rxode2` together with the exact analytical
+  stochastic extinction probability $q$ (Equation 12 / Supplement Equation S13)
+  and establishment probability $p_{inf} = 1 - q^{V_0}$ (Equation 13). Full
+  exact-SSA discrete-molecule realizations (Figures 3 and 6 stochastic
+  distributions) require a discrete-event stochastic solver outside `rxode2`.
+- **Single ODE model file with Table 1 Intermediate defaults**: Table 1
+  tabulates three illustrative parameter sets (Continuous, Intermediate, Burst)
+  along a continuous sweep of the eclipse transition rate $m \in [0.7, 5.0]
+  \text{ day}^{-1}$ of the same 3-ODE system. `Noecker_2015_siv_eclipse_qsp`
+  uses Table 1's central Intermediate mode (`m = 1.5 /day`, `delta_I =
+  1.313 /day`, used in Figures 6, S2, S3, S4, and S12) as default; Continuous
+  and Burst modes are reproduced by overriding `lktr_eclipse` and `lkdeath_infected` as
+  demonstrated above.
+- **Excluded auxiliary models**: The single-hit dose--response model (Equation
+  13, $\lambda = 5.2 \times 10^{-8}$) is rejected by the authors ($\chi^2$ test
+  $p = 0.006$, significantly worse than power-law and gamma by likelihood ratio
+  test $p < 0.0003$) and is excluded as a standalone packaged file (shown only
+  as the reference curve in Figure 7 above). The Supplement fixed-delay
+  eclipse-phase PDE/DDE sensitivity analysis (Supplement Equations S16--S20,
+  Figures S10--S11) is also excluded as a robustness check that uses a fixed
+  delay differential equation.
+- **Placeholder residual error on static binomial MLE models**: The three
+  dose--infection-probability models (`Noecker_2015_siv_infection_powerlaw`,
+  `Noecker_2015_siv_infection_competition`, and
+  `Noecker_2015_siv_infection_gamma`) were fitted by binomial maximum likelihood
+  and carry no Gaussian residual error in the source. Each includes a tiny
+  fixed placeholder `addSd_prob_siv_infection = fixed(0.001)` solely so `rxode2`
+  can evaluate `prob_siv_infection`; simulate typical-value predictions with
+  `sigma = NA`.
+- **Liu et al. (2010) denominators and errata check**: Noecker et al. (2015)
+  explicitly cites 2/6 infected macaques at $10^6$ viral particles and 4/6 at
+  $10^8$ viral particles, without tabulating the exact denominator for all four
+  dose levels in text, so `population$n_subjects` is set to `NA_integer_`. The
+  PMC full-text XML metadata contain no erratum or correction notice; an online
+  publisher erratum query was not available in the offline build environment.

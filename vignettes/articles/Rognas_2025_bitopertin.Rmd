@@ -337,10 +337,10 @@ mechanism switches:
 
 ```{r mechanisms}
 mechanisms <- list(
-  A = c(mech_mch = 1, mech_kinpre = 0, mech_ktrpre = 0, mech_fb = 0),
-  B = c(mech_mch = 0, mech_kinpre = 1, mech_ktrpre = 0, mech_fb = 0),
-  C = c(mech_mch = 0, mech_kinpre = 0, mech_ktrpre = 1, mech_fb = 0),
-  D = c(mech_mch = 1, mech_kinpre = 0, mech_ktrpre = 0, mech_fb = 1)
+  A = c(mech_mch = 1, mech_kinpre = 0, mech_ktrpre = 0, mech_feedback = 0),
+  B = c(mech_mch = 0, mech_kinpre = 1, mech_ktrpre = 0, mech_feedback = 0),
+  C = c(mech_mch = 0, mech_kinpre = 0, mech_ktrpre = 1, mech_feedback = 0),
+  D = c(mech_mch = 1, mech_kinpre = 0, mech_ktrpre = 0, mech_feedback = 1)
 )
 
 mechModel <- function(switches, stripIiv) {
@@ -684,7 +684,7 @@ stopifnot(dMed$lo < 100)
     from day 122 onward.
 
 11. **Mechanism switches.** `mech_mch`, `mech_kinpre`, `mech_ktrpre` and
-    `mech_fb` are `fixed()` structural switches, not estimated parameters.
+    `mech_feedback` are `fixed()` structural switches, not estimated parameters.
     Their defaults reproduce bitopertin exactly (Mechanism A), so
     `modellib("Rognas_2025_bitopertin")` is the published bitopertin model;
     overriding them via `ini()` reproduces the paper's hypothetical

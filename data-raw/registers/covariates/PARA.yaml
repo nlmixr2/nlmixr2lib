@@ -31,6 +31,7 @@ example_models:
 - Watson_2022_tafenoquine_recurrence.R
 - Hien_2017_cipargamin.R
 - Macintyre_2017_artefenomel_piperaquine_acpr28.R
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
 notes: 'Reference: used with log-transformed linear forms `(1 + e * log10(PARA))`
   or `(1 + e * (log10(PARA) - ref))` when the source paper applies the log transform
   inside the model. Reference values observed: implicit log10(PARA) = 0 (i.e. PARA

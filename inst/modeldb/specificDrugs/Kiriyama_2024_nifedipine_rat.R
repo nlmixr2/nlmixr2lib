@@ -169,7 +169,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # canonical rather than `lhill`. Table 3 prints the unit as mmHg/min,
     # but the equation multiplies the dimensionless ratio (E0 - E)/E0, so
     # alpha is dimensionless; the printed unit is a typographical slip.
-    lgamma_bp    <- log(1.17);    label("Linear feedback gain alpha from the fractional BP deficit onto EHS production (unitless)") # Table 3 nifedipine BP alpha = 1.17
+    lgain_feedback_bp    <- log(1.17);    label("Linear feedback gain alpha from the fractional BP deficit onto EHS production (unitless)") # Table 3 nifedipine BP alpha = 1.17
 
     lemax_bp_ehs <- log(49338);   label("Asymptotic BP level of the EHS-driven hypertensive arm, Emax,2 (mmHg)")           # Table 3 nifedipine BP Emax,2 = 49 338 mmHg
     lec50_bp_ehs <- log(1450);    label("EHS level at half-maximal hypertensive effect, EC50,2 (unitless)")          # Table 3 nifedipine BP EC50,2 = 1450 unit
@@ -241,7 +241,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     ec50_bp     <- exp(lec50_bp)
     kin_ehs     <- exp(lkin_ehs)
     kout_ehs    <- exp(lkout_ehs)
-    gamma_bp    <- exp(lgamma_bp)
+    gain_feedback_bp    <- exp(lgain_feedback_bp)
     emax_bp_ehs <- exp(lemax_bp_ehs)
     ec50_bp_ehs <- exp(lec50_bp_ehs)
 
@@ -305,7 +305,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # all three (drug-free BP held at 96.8 mmHg, nadir 71.7 mmHg at
     # 15 min, 84.3 mmHg at 180 min). The vignette asserts the drug-free
     # case as a runtime gate.
-    d/dt(ehs) <- kin_ehs * gamma_bp * (e0_bp - bp) / e0_bp - kout_ehs * ehs
+    d/dt(ehs) <- kin_ehs * gain_feedback_bp * (e0_bp - bp) / e0_bp - kout_ehs * ehs
 
     # ---- 4. Secondary endpoints: ordinary sigmoid Emax (Figure 1B) ----
     d/dt(effect_hr) <- ke0_hr * (Cc - effect_hr)

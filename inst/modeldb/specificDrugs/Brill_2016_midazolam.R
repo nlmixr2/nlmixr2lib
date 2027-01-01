@@ -171,10 +171,10 @@ Brill_2016_midazolam <- function() {
     pre <- 1 - PRIOR_BARIATRIC
 
     # Fixed physiological and drug constants (S3 $PK and $THETA FIX)
-    fub <- 0.033 # S3 THETA(8) 0.033 FIX, midazolam unbound fraction in blood (Table 1 prints 0.0303)
+    fu_blood <- 0.033 # S3 THETA(8) 0.033 FIX, midazolam unbound fraction in blood (Table 1 prints 0.0303)
     fu_gut <- 1 # Table 1 fuG = 1; S3 FUG = 1
     cl_per <- 0.1766 # S3 THETA(19) 0.1766 FIX, permeability clearance (L/min); Table 1 CLperm 0.177
-    fub_1ohm <- 0.106 # S3 THETA(12) 0.106 FIX; Table 1 fuB,1-OH 0.106
+    fu_blood_1ohm <- 0.106 # S3 THETA(12) 0.106 FIX; Table 1 fuB,1-OH 0.106
     fu_gut_1ohm <- 1 # S3 THETA(14) 1 FIX; Table 1 fuG,1-OH = 1
 
     qh <- 3.75 * WT^0.75 / 60 # S3 QH, L/min (Table 1 scenario 1, Brown 1997)
@@ -203,11 +203,11 @@ Brill_2016_midazolam <- function() {
     clint_gut_1ohm <- exp(lclint_gut_1ohm)
 
     # Extraction ratios (Eqs. 1-3, 5, 6)
-    eh <- cl_int_h * fub / (qh + cl_int_h * fub)
+    eh <- cl_int_h * fu_blood / (qh + cl_int_h * fu_blood)
     fhep <- 1 - eh
     egut <- clint_gut * fu_gut / (qgut + clint_gut * fu_gut)
     fgut <- 1 - egut
-    eh_1ohm <- clint_hepatic_1ohm * fub_1ohm / (qh + clint_hepatic_1ohm * fub_1ohm)
+    eh_1ohm <- clint_hepatic_1ohm * fu_blood_1ohm / (qh + clint_hepatic_1ohm * fu_blood_1ohm)
     fhep_1ohm <- 1 - eh_1ohm
     egut_1ohm <- clint_gut_1ohm * fu_gut_1ohm / (qvi + clint_gut_1ohm * fu_gut_1ohm)
     fgut_1ohm <- 1 - egut_1ohm

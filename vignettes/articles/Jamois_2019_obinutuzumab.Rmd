@@ -105,7 +105,7 @@ hazard ratios.
 | `cov_age_cl_exp_inf` | -0.211 | Table S1, theta23; `(AGE/65)^theta` |
 | `cov_alb_cl_exp_inf` | -0.493 | Table S1, theta24; `(ALB/40)^theta` |
 | `cov_sex_vc` | log(1.19) | Table S1, theta25 |
-| `sdL`, `sdH`, `sd50` | 1.59, 0.121, 7.55 ug/mL | Table S1, theta26-theta28 |
+| `sdL`, `sdH`, `conc_sd_resid_50` | 1.59, 0.121, 7.55 ug/mL | Table S1, theta26-theta28 |
 | `cov_ada_cl_exp_component`, `cov_ada_cl_exp_kdes` | log(3.09), log(1.74) | Table S1, theta29-theta30 |
 | `etalcl_exp_kdes`, `etalcl_exp_component`, `etalcl_exp_inf` | 0.821, 1.09, 0.163 | Table S1, Omega(1,1)-Omega(3,3) |
 | `etalvc`, `etalvp`, `etalq` | 0.0355, 0.143, 0.997 | Table S1, Omega(4,4)-Omega(6,6) |
@@ -226,18 +226,18 @@ stopifnot(
 
 The residual SD on the log scale falls from `sdL` = 1.59 at low
 concentrations to `sdH` = 0.121 at high concentrations, and is halfway
-between them at `sd50` = 7.55 ug/mL.
+between them at `conc_sd_resid_50` = 7.55 ug/mL.
 
 ```{r residual}
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sd_resid_low"]] - (theta[["sd_resid_low"]] - theta[["sd_resid_high"]]) * conc / (theta[["conc_sd_resid_50"]] + conc)
 }
 knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(0.00405, 7.55, 100, 500),
   `Residual SD (log scale)` = round(w_at(c(0.00405, 7.55, 100, 500)), 3),
   check.names = FALSE
-), caption = "Typical residual SD at the LLOQ (4.05 ng/mL), at sd50 and in the therapeutic range.")
+), caption = "Typical residual SD at the LLOQ (4.05 ng/mL), at conc_sd_resid_50 and in the therapeutic range.")
 stopifnot(abs(w_at(7.55) - (1.59 + 0.121) / 2) < 1e-9)
 ```
 

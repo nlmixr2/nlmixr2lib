@@ -332,7 +332,7 @@ the same few percent of the *stated* 150 mg for the implant, which is what
 licenses reading the intrauterine numbers the same way. Independently, the
 packaged sibling model `modellib("Jensen_2023_lngIus52mg")` -- a successor
 eight-year analysis of the same device by an overlapping author group, which
-fixes its own `logitfdepot` and `lri` to the very values Reinecke 2018
+fixes its own `logitfdepot` and `lslope_inhibition_shbg` to the very values Reinecke 2018
 estimated -- records the LNG-IUS 20 reservoir as 52 mg.
 
 ## The T1 reparameterisation

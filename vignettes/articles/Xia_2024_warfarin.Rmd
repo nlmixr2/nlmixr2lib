@@ -80,8 +80,8 @@ collects them in one place.
 | `lvc`                  | log(14.3) L     | Xia 2024 Table 3, fixed                                          |
 | `lemax`                | log(1)          | Xia 2024 supplement Section 1.1, fixed at 1                      |
 | `lgamma`               | log(1.39)       | Xia 2024 Table 3, fixed                                          |
-| `lmtt1`                | log(27.2) h     | Xia 2024 Table 3, fixed                                          |
-| `lmtt2`                | log(110.9) h    | Xia 2024 Table 3, fixed                                          |
+| `lmtt_coag_fast`                | log(27.2) h     | Xia 2024 Table 3, fixed                                          |
+| `lmtt_coag_slow`                | log(110.9) h    | Xia 2024 Table 3, fixed                                          |
 | `linrmax`              | log(20)         | Xia 2024 Table 3 & supplement Section 1.1, fixed                 |
 | `lec50_vkorc1_g`       | log(4.3) mg/L   | Xia 2024 Table 3, estimated for Han cohort (RSE 16.3%)           |
 | `lec50_vkorc1_a`       | log(1.14) mg/L  | Xia 2024 Table 3, estimated for Han cohort (RSE 7.7%)            |

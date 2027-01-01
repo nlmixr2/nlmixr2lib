@@ -11,10 +11,7 @@ Kaushal_2024_mRNA0184_human <- function() {
   )
   vignette <- "Kaushal_2024_mRNA0184"
   paper_specific_compartments <- c("rel2vlk", "rel2vlk_p")
-  paper_specific_parameters <- c(
-    "lcl20",
-    "lk50"
-  )
+  paper_specific_parameters <- c("lkprot")
 
   units <- list(
     time = "h",
@@ -85,17 +82,17 @@ Kaushal_2024_mRNA0184_human <- function() {
     # The printed Table 2 values are used verbatim.
     # =====================================================================
     lvc   <- fixed(log(3136)); label("V1, Rel2-vlk mRNA volume of distribution in plasma, shared by both plasma compartments (mL)") # Table 2; cyno value was fixed from a prior estimation run
-    lcl12 <- log(3144);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 2
-    lcl20 <- log(516);         label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 2
+    lcl_plasma_tissue <- log(3144);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 2
+    lcl_tissue <- log(516);         label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 2
     lvp   <- log(4490);        label("V2, Rel2-vlk mRNA volume of distribution in tissue / target site (mL)")                        # Table 2
-    lcl23 <- log(120);         label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 2
+    lcl_tissue_plasma_delayed <- log(120);         label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 2
 
     # IIV carried over unscaled from the cynomolgus fit (Table 2, scaling
     # coefficient "-"). Phoenix NLME reports the Omega diagonal as
     # log-scale VARIANCES; see vignette Assumptions.
-    etalcl12 ~ 0.266   # Table 2 etaCL
+    etalcl_plasma_tissue ~ 0.266   # Table 2 etaCL
     etalvp   ~ 1.06    # Table 2 etaV2
-    etalcl23 ~ 0.171   # Table 2 etaCL3
+    etalcl_tissue_plasma_delayed ~ 0.171   # Table 2 etaCL3
 
     propSd <- 0.557; label("Proportional residual SD on Rel2-vlk mRNA concentration (fraction)") # Table 2, carried over unscaled
 
@@ -122,10 +119,10 @@ Kaushal_2024_mRNA0184_human <- function() {
     lvc_prot <- fixed(log(4550));  label("Vc, Rel2-vlk protein volume of distribution in plasma / central compartment (mL)")                        # Table 2; cyno value was fixed from a prior estimation run
     lvp_prot <- log(10182);        label("Vp, Rel2-vlk protein volume of distribution in tissue / peripheral compartment (mL)")                     # Table 2
     lkprot   <- log(433);          label("Kprot, symmetric central <-> peripheral intercompartmental clearance of Rel2-vlk protein (mL/h)")         # Table 2
-    lk50     <- log(77.7);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 2
+    lcl_rel2vlk     <- log(77.7);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 2
     lslope   <- log(15.1);         label("Slope, Rel2-vlk protein production per unit effect-compartment mRNA concentration (mL/h)")                # Table 2
 
-    etalk50   ~ 0.073  # Table 2 etaK50
+    etalcl_rel2vlk   ~ 0.073  # Table 2 etaK50
     etalslope ~ 0.417  # Table 2 etaSlope
 
     propSd_Rel2vlk <- 0.378; label("Proportional residual SD on Rel2-vlk protein concentration (fraction)") # Table 2, carried over unscaled
@@ -136,16 +133,16 @@ Kaushal_2024_mRNA0184_human <- function() {
     # Individual parameters.
     # ------------------------------------------------------------------
     vc    <- exp(lvc)
-    cl12  <- exp(lcl12 + etalcl12)
-    cl20  <- exp(lcl20)
+    cl_plasma_tissue  <- exp(lcl_plasma_tissue + etalcl_plasma_tissue)
+    cl_tissue  <- exp(lcl_tissue)
     vp    <- exp(lvp + etalvp)
-    cl23  <- exp(lcl23 + etalcl23)
+    cl_tissue_plasma_delayed  <- exp(lcl_tissue_plasma_delayed + etalcl_tissue_plasma_delayed)
 
     ke0   <- exp(lke0)
     vcp   <- exp(lvc_prot)
     vpp   <- exp(lvp_prot)
     kprot <- exp(lkprot)
-    k50   <- exp(lk50 + etalk50)
+    cl_rel2vlk   <- exp(lcl_rel2vlk + etalcl_rel2vlk)
     slope <- exp(lslope + etalslope)
 
     # ------------------------------------------------------------------
@@ -154,11 +151,11 @@ Kaushal_2024_mRNA0184_human <- function() {
     # Both plasma compartments share vc (= V1). State expressions are
     # written inline inside d/dt() on purpose.
     # ------------------------------------------------------------------
-    d/dt(central)     <- -cl12 * (central / vc)
-    d/dt(peripheral1) <-  cl12 * (central / vc) -
-      cl23 * (peripheral1 / vp) + cl23 * (peripheral2 / vc) -
-      cl20 * (peripheral1 / vp)
-    d/dt(peripheral2) <-  cl23 * (peripheral1 / vp) - cl23 * (peripheral2 / vc)
+    d/dt(central)     <- -cl_plasma_tissue * (central / vc)
+    d/dt(peripheral1) <-  cl_plasma_tissue * (central / vc) -
+      cl_tissue_plasma_delayed * (peripheral1 / vp) + cl_tissue_plasma_delayed * (peripheral2 / vc) -
+      cl_tissue * (peripheral1 / vp)
+    d/dt(peripheral2) <-  cl_tissue_plasma_delayed * (peripheral1 / vp) - cl_tissue_plasma_delayed * (peripheral2 / vc)
 
     # ------------------------------------------------------------------
     # Hypothetical effect compartment (carried as a CONCENTRATION, the
@@ -172,7 +169,7 @@ Kaushal_2024_mRNA0184_human <- function() {
     # first-order elimination from the central compartment.
     # ------------------------------------------------------------------
     d/dt(rel2vlk)   <- slope * effect -
-      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - k50 * (rel2vlk / vcp)
+      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - cl_rel2vlk * (rel2vlk / vcp)
     d/dt(rel2vlk_p) <- kprot * (rel2vlk / vcp - rel2vlk_p / vpp)
 
     # ------------------------------------------------------------------

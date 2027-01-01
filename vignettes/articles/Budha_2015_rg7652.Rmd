@@ -86,8 +86,8 @@ collects them in one place for review.
 | `lkdeg` (Kdeg)              | 0.0476/day| Budha 2015 Table II (Kdeg)                                 |
 | `lemax` (Emax)              | 1.95      | Budha 2015 Table II (Emax)                                 |
 | `lec50` (EC50)              | 13.8 ug/mL| Budha 2015 Table II (EC50)                                 |
-| `lldlc` (reference LDL-C)   | 145 mg/dL | Budha 2015 Results (median pre-dose baseline LDL-C)        |
-| `cov_conmed_statin_mono_ldlc` | -0.648    | Budha 2015 Table II (Statin on screening LDLc)             |
+| `lldlc_ref` (reference LDL-C)   | 145 mg/dL | Budha 2015 Results (median pre-dose baseline LDL-C)        |
+| `cov_conmed_statin_mono_ldlc_ref` | -0.648    | Budha 2015 Table II (Statin on screening LDLc)             |
 | `cov_ldlc_emax`               | -1.49     | Budha 2015 Table II (Baseline ~ Emax)                      |
 | omega^2 Kdeg, Emax, baseline| 0.162, 0.159, 0.0209 | Budha 2015 Table II OMEGA block (variances)     |
 | Proportional PD error       | 13.1%     | Budha 2015 Table II (proportional residual error)          |

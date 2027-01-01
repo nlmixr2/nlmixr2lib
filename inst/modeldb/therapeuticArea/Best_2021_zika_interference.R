@@ -42,17 +42,8 @@ Best_2021_zika_interference <- function() {
   vignette <- "Best_2021_zika_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "lt0",
-    "log10v0",
-    "b_inoc_v0",
-    "lgamma_immune",
-    "ltau_immune",
-    "ls_immune",
-    "lalpha_immune",
-    "lk_interference"
-  )
-  paper_specific_etas <- c("etalog10v0", "etalgamma_immune", "etaltau_immune")
+  paper_specific_parameters <- c("log10v0", "b_inoc_v0", "ls_immune", "lk_interference")
+  paper_specific_etas <- c("etalog10v0", "etalslope_inhibition_immune", "etaltdelay_immune")
 
   units <- list(
     time = "day",
@@ -140,15 +131,15 @@ Best_2021_zika_interference <- function() {
     # Best 2021 Table 1, viral interference model (Eqs 2 & 3) column). The
     # 'Variability estimate' column is the random-effect SD (omega); ini()
     # takes the variance, so each eta line is omega^2.
-    lr0 <- log(4.16)
+    lreproduction_basic <- log(4.16)
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 4.16 (9%)
-    ldelta <- log(2.25)
+    lkdeath_infected <- log(2.25)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 2.25 /day (10%)
-    lp <- log(450)
+    lprod_virus <- log(450)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # Table 1: p = 450 /day (16%)
-    lgamma_immune <- log(0.010)
+    lslope_inhibition_immune <- log(0.010)
     label("Innate immune strength on viral production gamma (unitless)") # Table 1: gamma = 0.010 (59%)
-    ltau_immune <- log(2.68)
+    ltdelay_immune <- log(2.68)
     label("Delay to innate immune response tau (day)") # Table 1: tau = 2.68 day (3%)
 
     # Fixed parameters (Best 2021 Table 1 footnote: k = 8, c = 10, s = 1,
@@ -157,11 +148,11 @@ Best_2021_zika_interference <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # footnote: T(0) = 1e5 cells/mL (fixed)
     ls_immune <- fixed(log(1))
     label("Innate immune production coefficient s (1/day)") # footnote: s = 1 /day (fixed)
-    lalpha_immune <- fixed(log(2))
+    lkdeg_immune <- fixed(log(2))
     label("Innate immune decay rate alpha (1/day)") # footnote: alpha = 2 /day (fixed)
     lk_interference <- fixed(log(1e3))
     label("Half-maximal viral load for viral interference K (copies/mL)") # footnote: K = 1e3 (fixed)
@@ -175,33 +166,33 @@ Best_2021_zika_interference <- function() {
     label("Slope of log10(V0) on log10 inoculum dose INOC_LOG10PFU (unitless)") # Derived from Table 1 italic median log10 V0 by dose (1.95,2.92,3.89,4.86 at D=3-6): slope 0.97
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
-    etalr0 ~ 0.001089 # Table 1: R0 variability 0.033 -> 0.033^2
-    etaldelta ~ 0.004096 # Table 1: delta variability 0.064 -> 0.064^2
-    etalp ~ 0.264196 # Table 1: p variability 0.514 -> 0.514^2
-    etalgamma_immune ~ 4.4944 # Table 1: gamma variability 2.12 -> 2.12^2
-    etaltau_immune ~ 0.011449 # Table 1: tau variability 0.107 -> 0.107^2
+    etalreproduction_basic ~ 0.001089 # Table 1: R0 variability 0.033 -> 0.033^2
+    etalkdeath_infected ~ 0.004096 # Table 1: delta variability 0.064 -> 0.064^2
+    etalprod_virus ~ 0.264196 # Table 1: p variability 0.514 -> 0.514^2
+    etalslope_inhibition_immune ~ 4.4944 # Table 1: gamma variability 2.12 -> 2.12^2
+    etaltdelay_immune ~ 0.011449 # Table 1: tau variability 0.107 -> 0.107^2
     etalog10v0 ~ 0.128881 # Table 1: log10 V0 variability 0.359 -> 0.359^2
   })
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
-    delta <- exp(ldelta + etaldelta)
-    p <- exp(lp + etalp)
-    gamma_immune <- exp(lgamma_immune + etalgamma_immune)
-    tau_immune <- exp(ltau_immune + etaltau_immune)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    slope_inhibition_immune <- exp(lslope_inhibition_immune + etalslope_inhibition_immune)
+    tdelay_immune <- exp(ltdelay_immune + etaltdelay_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     s_immune <- exp(ls_immune)
-    alpha_immune <- exp(lalpha_immune)
+    kdeg_immune <- exp(lkdeg_immune)
     k_interference <- exp(lk_interference)
 
     # Initial viral load with the additive inoculum-dose covariate on log10.
     V0 <- 10^(log10v0 + b_inoc_v0 * INOC_LOG10PFU + etalog10v0)
 
     # Infection rate constant from R0 = beta * p * T0 / (delta * c).
-    beta <- R0 * delta * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (prod_virus * T0)
 
     # Viral interference Hill function (Best 2021 Eq 3). max(virus, 0) guards
     # the fractional power against solver round-off making virus slightly
@@ -212,14 +203,14 @@ Best_2021_zika_interference <- function() {
 
     # Immune-reduced viral production rate with viral interference
     # (Best 2021 Eq 3: p_hat = p / (1 + gamma * X * (1 - g(V)))).
-    p_hat <- p / (1 + gamma_immune * immune * (1 - g_interference))
+    p_hat <- prod_virus / (1 + slope_inhibition_immune * immune * (1 - g_interference))
 
     # Innate immune model with viral interference (Best 2021 Eqs 2 & 3).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- p_hat * infected - kel_virus * virus
-    d/dt(immune) <- s_immune * delay(infected, tau_immune) - alpha_immune * immune
+    d/dt(immune) <- s_immune * delay(infected, tdelay_immune) - kdeg_immune * immune
 
     # Initial conditions (Best 2021 Eqs 2 & 3).
     target(0) <- T0

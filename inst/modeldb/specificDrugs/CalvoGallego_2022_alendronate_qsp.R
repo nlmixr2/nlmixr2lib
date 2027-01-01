@@ -27,15 +27,12 @@ CalvoGallego_2022_alendronate_qsp <- function() {
   )
   vignette <- "CalvoGallego_2022_alendronate"
   paper_specific_parameters <- c(
-    "lpi_ale_apop",
-    "lpi_ale_res",
     "lf_ale_sat",
     "fbm_avg",
     "site_hip",
     "t_pmo_onset",
     "d_obu",
     "d_obp",
-    "delta_oba",
     "d_ocu",
     "d_ocp",
     "a_oca",
@@ -46,53 +43,39 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "tgfb_norm",
     "k_res_nom",
     "k_form_ratio",
-    "eta_ocy",
-    "alpha_tgfb",
+    "ratio_ocy_bone_matrix",
     "oca_ref_tgfb",
     "mcsf_conc",
-    "beta_pth",
     "deg_pth",
-    "beta_no",
     "deg_no",
     "no_max",
     "aa_no_eq",
-    "lambda_s_nopth",
-    "lambda_c_nopth",
+    "coef_additive_no_pth",
+    "coef_synergy_no_pth",
     "n_rank_ocp",
     "k_rank_rankl",
-    "beta_opg",
     "deg_opg",
     "opg_max",
     "k_opg_rankl",
-    "beta_rankl_obp",
-    "beta_rankl_ocy",
     "n_rankl_obp_max",
     "deg_rankl",
-    "beta_scl",
     "deg_scl_0",
     "scl_max",
     "deg_scl_lrp5",
     "wnt_conc",
     "lrp5_per_cell",
-    "gamma_pmo",
     "t50_pmo",
-    "omega_mech",
-    "gamma_rep",
-    "gamma_act",
-    "nu_poisson",
+    "f_mech_homeostatic",
+    "poisson_ratio_bone",
     "xkappa_min",
-    "rho_min",
-    "rho_org",
     "c3_dam",
-    "delta2_dam",
+    "pow_strain_dam",
     "n_cycles",
     "dam50",
-    "gamma_dam",
-    "rho_dam",
-    "alpha_dam",
+    "sf_dam_min",
     "c1_fatig",
-    "sig_macro_ls",
-    "sig_macro_hip",
+    "stress_homeostatic_ls",
+    "stress_homeostatic_hip",
     "fbm0_ls",
     "fbm0_hip",
     "obp0_ls",
@@ -108,7 +91,10 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "dam0_ls",
     "dam0_hip",
     "ocy0_ls",
-    "ocy0_hip"
+    "ocy0_hip",
+    "sf_tgfb_release",
+    "sed_homeostatic",
+    "sf_dam_max"
   )
 
   dosing <- c("depot", "central")
@@ -251,9 +237,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Central compartment volume of distribution, V_c (L)") # Table 2 PK-PD1 V_c = 3.84 L; fu_modelparameters.m(82)
     lfdepot <- log(0.00536)
     label("Oral bioavailability of alendronate, F (fraction)") # Table 2 PK-PD1 F = 5.36e-3; fu_modelparameters.m(81)
-    lpi_ale_apop <- log(0.039926)
+    lslope_ale_apop <- log(0.039926)
     label("Alendronate osteoclast apoptosis potency, Pi_act^Ale; 12.98 day/mM divided by MW 325.12 (day*m^3/mg)") # fu_modelparameters.m(83) = 0.039926; Table 2 = 12.98 day/mM
-    lpi_ale_res <- log(0.044023)
+    lslope_inhibition_ale_res <- log(0.044023)
     label("Alendronate osteoclast resorption inhibition potency, Pi_rep^Ale; 14.31 day/mM divided by MW 325.12 (day*m^3/mg)") # fu_modelparameters.m(84) = 0.044023; Table 2 = 14.31 day/mM
     lf_ale_sat <- log(0.0772)
     label("Reference saturation capacity of active bone subcompartment at f_bm0 = 5%, f (mg)") # Table 2 PK-PD1 f = 7.72e-2; fu_modelparameters.m(85) = 0.0772
@@ -277,7 +263,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Uncommitted osteoblast differentiation rate, D_OBu; code uses 0.5*D_OBu = 0.083 (1/day)") # fu_modelparameters.m(1) = 0.166; Supp Table S1 D_Obu = 0.083 1/day
     d_obp <- fixed(0.185)
     label("Osteoblast precursor differentiation rate, D_OBp (1/day)") # fu_modelparameters.m(2) = 0.185; Supp Table S1 D_Obp = 0.185 1/day
-    delta_oba <- fixed(0.212)
+    kdeath_oba <- fixed(0.212)
     label("Active osteoblast clearance rate (apoptosis + osteocyte embedding), Delta_Oba (1/day)") # fu_modelparameters.m(3)+(4) = 0.212*0.9 + 0.212*0.1; Supp Table S1 = 0.212 1/day
     d_ocu <- fixed(0.0219)
     label("Uncommitted osteoclast differentiation rate, D_OCu; multiplied by Pi_MCSF = 0.5 (1/day)") # fu_modelparameters.m(5) = 0.0219; Supp Table S1 D_Ocu = 0.011 1/day
@@ -301,13 +287,13 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Nominal bone resorption rate per active osteoclast, k_res,nom (%/day/pM)") # fu_modelparameters.m(26) = 2500.0; Supp Table S1 = 2500 %/(pM*day)
     k_form_ratio <- fixed(0.02)
     label("Ratio of bone formation rate k_form to nominal resorption rate k_res,nom (unitless)") # Main_bone_model.m Kresformratio = 0.02 -> K_form = 50 %/(pM*day)
-    eta_ocy <- fixed(4.14138e-4)
+    ratio_ocy_bone_matrix <- fixed(4.14138e-4)
     label("Osteocyte density per percent bone matrix fraction, eta (pM/%)") # fu_modelparameters.m(40) = 4.14138e-4; Supp Table S1
 
     # =====================================================================
     # Fixed TGF-beta, MCSF, PTH, and NO pathway constants
     # =====================================================================
-    alpha_tgfb <- fixed(1.0)
+    sf_tgfb_release <- fixed(1.0)
     label("TGF-beta release-to-degradation scaling factor, alpha_TGFb*k_res/D_TGFb (unitless)") # fu_modelparameters.m(27) = 1.0; Supp Table S1
     kd_tgfb_act <- fixed(5.632788096754291e-4)
     label("TGF-beta activation dissociation constant, K_TGFb,act (pM)") # fu_modelparameters.m(8); Supp Table S1 = 5.633e-4 pM
@@ -319,7 +305,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Constant M-CSF concentration (pM)") # fu_bonecelldynamics_wSclAb.m MCSF = 0.001
     kd_mcsf_act <- fixed(0.001)
     label("M-CSF activation dissociation constant (pM)") # fu_modelparameters.m(14) = 1.0e-3
-    beta_pth <- fixed(250.0)
+    kprod_pth <- fixed(250.0)
     label("Systemic PTH synthesis rate, beta_PTH (pM/day)") # fu_modelparameters.m(19) = 250; Supp Table S1
     deg_pth <- fixed(86.0)
     label("Systemic PTH degradation rate, D_PTH (1/day)") # fu_modelparameters.m(18) = 86; Supp Table S1
@@ -327,7 +313,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("PTH repression constant on OPG production, K_PTH,rep (pM)") # fu_modelparameters.m(11); Supp Table S1 = 0.223 pM
     kd_pth_act_no <- fixed(0.65)
     label("PTH activation constant in PTH-NO RANKL co-regulation, K_PTH,act (pM)") # fu_bi_NO_PTH.m KD_PTH_act = 0.65; Supp Table S1 = 0.65 pM
-    beta_no <- fixed(3440.0)
+    kprod_no <- fixed(3440.0)
     label("Nitric oxide production rate per osteocyte, beta_NO,Ot (1/day)") # fu_modelparameters.m(36) = 3.44e3; Supp Table S1 = 3.44e3 pM NO/(pM cell*day)
     deg_no <- fixed(0.0021)
     label("Nitric oxide degradation rate, D_NO (1/day)") # fu_modelparameters.m(37) = 0.0021; Supp Table S1
@@ -335,9 +321,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Maximum saturating nitric oxide concentration, NO_max (pM)") # fu_bi_NO_PTH.m NO_max = 2e8; Supp Table S1
     aa_no_eq <- fixed(2.0)
     label("Ratio of equilibrium NO to K_NO,rep (unitless)") # fu_bi_NO_PTH.m aa = 2
-    lambda_s_nopth <- fixed(0.450454)
+    coef_additive_no_pth <- fixed(0.450454)
     label("Additive weight in PTH-NO RANKL co-regulation, lambda_s (unitless)") # fu_bi_NO_PTH.m coeff1 = 0.450454; Supp Table S1 = 0.45
-    lambda_c_nopth <- fixed(0.900909)
+    coef_synergy_no_pth <- fixed(0.900909)
     label("Synergistic weight in PTH-NO RANKL co-regulation, lambda_c (unitless)") # fu_bi_NO_PTH.m coeff2 = 0.900909; Supp Table S1 = 0.9
 
     # =====================================================================
@@ -349,7 +335,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("RANK receptor number per osteoclast precursor, N_RANK,OCp (unitless)") # fu_modelparameters.m(13) = 4.16e3 pM RANK/pM cell
     k_rank_rankl <- fixed(10.0)
     label("RANK-RANKL dissociation constant, K_RANK-RANKL (pM)") # fu_modelparameters.m(32) = 100/10
-    beta_opg <- fixed(1.624900337835679e8)
+    kprod_opg <- fixed(1.624900337835679e8)
     label("OPG production rate per active osteoblast, beta_OPG (1/day)") # fu_modelparameters.m(20) pM OPG/(pM cell*day)
     deg_opg <- fixed(532608.6956521739)
     label("OPG degradation rate, D_OPG = 0.35/(2.3e-5/35) (1/day)") # fu_modelparameters.m(21) = 3.5e-1/(2.3e-5/35)
@@ -357,9 +343,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Maximum saturating OPG concentration, OPG_max = 2e8*2.3e-5/35 (pM)") # fu_modelparameters.m(22) = 2e8*2.3e-5/35
     k_opg_rankl <- fixed(0.01511428571428571)
     label("OPG-RANKL dissociation constant, K_OPG-RANKL = 23000*2.3e-5/35 (pM)") # fu_modelparameters.m(33) = 23000*2.3e-5/35
-    beta_rankl_obp <- fixed(23600.0)
+    kprod_rankl_obp <- fixed(23600.0)
     label("RANKL production rate per osteoblast precursor, beta_RANKL,Obp (1/day)") # fu_modelparameters.m(23) = 2.36e4 pM RANKL/(pM cell*day)
-    beta_rankl_ocy <- fixed(5660.0)
+    kprod_rankl_ocy <- fixed(5660.0)
     label("RANKL production rate per osteocyte, beta_RANKL,Ot (1/day)") # fu_modelparameters.m(44) = 5.66e3 pM RANKL/(pM cell*day)
     n_rankl_obp_max <- fixed(2.703476e6)
     label("Maximum RANKL molecules per reference osteoblast precursor, N_RANKL,max (unitless)") # fu_modelparameters.m(24) = 2.703476e6
@@ -369,7 +355,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # =====================================================================
     # Fixed Wnt-Sclerostin-LRP5/6 competitive binding constants
     # =====================================================================
-    beta_scl <- fixed(24000.0)
+    kprod_scl <- fixed(24000.0)
     label("Sclerostin production rate per osteocyte, beta_Scl,Ot (1/day)") # fu_modelparameters.m(34) = 2.4e4; Supp Table S1
     deg_scl_0 <- fixed(1.0)
     label("Pre-menopausal sclerostin degradation rate, D_Scl^0 (1/day)") # fu_modelparameters.m(41) = 1; Supp Table S1
@@ -389,11 +375,11 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # =====================================================================
     # Fixed PMO disease-progression constants (Eq. 29; Supp Table S1; fu_modelparameters.m 57-60)
     # =====================================================================
-    p_rankl_pmo_max <- fixed(8.0)
+    kprod_rankl_pmo_max <- fixed(8.0)
     label("Maximum PMO-induced RANKL production rate, P_RANKL^PMO,max (pM/day)") # fu_modelparameters.m(57) = 8; Supp Table S1
-    tau_pmo <- fixed(20.0)
+    time_constant_decay_pmo <- fixed(20.0)
     label("Characteristic decay time of sclerostin degradation in PMO, tau_PMO (year)") # fu_modelparameters.m(58) = 20 years; Supp Table S1
-    gamma_pmo <- fixed(0.800802)
+    hill_pmo <- fixed(0.800802)
     label("Shape factor of sigmoidal PMO RANKL increase, gamma (unitless)") # fu_modelparameters.m(59) = 0.800802; Supp Table S1 = 0.8
     t50_pmo <- fixed(300.0)
     label("Time to 50% of maximum PMO RANKL production, delta_PMO (day)") # fu_modelparameters.m(60) = 300 days; Supp Table S1
@@ -401,39 +387,39 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # =====================================================================
     # Fixed mechanobiological, mineralization, and microdamage constants
     # =====================================================================
-    omega_mech <- fixed(0.95)
+    f_mech_homeostatic <- fixed(0.95)
     label("Homeostatic level of mechanical regulation functions, omega (unitless)") # fu_modelparameters.m(61) = 0.95
-    tau_eq <- fixed(0.006652)
+    sed_homeostatic <- fixed(0.006652)
     label("Homeostatic bone matrix strain energy density, tau_eq (MPa)") # fu_modelparameters.m(62) = 6.652e-3 MPa
-    gamma_rep <- fixed(8.01559)
+    hill_rep <- fixed(8.01559)
     label("Sigmoidicity of mechanical repression of sclerostin, gamma_rep (unitless)") # fu_modelparameters.m(63) = 8.01559; Supp Table S1 = 8
-    gamma_act <- fixed(7.0)
+    hill_act <- fixed(7.0)
     label("Sigmoidicity of mechanical activation of NO, gamma_act (unitless)") # fu_modelparameters.m(64) = 7; Supp Table S1 = 7
-    nu_poisson <- fixed(0.3)
+    poisson_ratio_bone <- fixed(0.3)
     label("Poisson ratio of isotropic bone tissue, nu (unitless)") # fu_micromech_V3.m nu = 0.3
     xkappa_min <- fixed(0.007)
     label("Mineralization saturation rate constant, K (1/day)") # fu_modelparameters.m(50) = 0.007; Supp 1 Section 3.9
     v_min_max <- fixed(0.516)
     label("Maximum mineral volume fraction of bone matrix, v_m^max (fraction)") # fu_modelparameters.m(51) = 0.516; Supp 1 Section 3.9
-    rho_min <- fixed(3.2)
+    density_bone_mineral <- fixed(3.2)
     label("Density of bone mineral phase, rho_m (g/cm^3)") # fu_modelparameters.m(52) = 3.2 g/cm^3; Supp 1 Section 3.9
-    rho_org <- fixed(1.41)
+    density_bone_organic <- fixed(1.41)
     label("Density of bone organic phase, rho_o (g/cm^3)") # fu_modelparameters.m(53) = 1.41 g/cm^3; Supp 1 Section 3.9
     v_org <- fixed(0.42857142857142855)
     label("Volume fraction of bone organic phase, v_o = 3/7 (fraction)") # fu_modelparameters.m(54) = 3/7; Supp 1 Section 3.9
     c3_dam <- fixed(-20.0)
     label("Damage evolution exponential constant, C3 (unitless)") # fu_modelparameters.m(45) = -20
-    delta2_dam <- fixed(14.1)
+    pow_strain_dam <- fixed(14.1)
     label("Fatigue life strain exponent, delta2 (unitless)") # fu_modelparameters.m(46) = 14.1
     n_cycles <- fixed(10000.0)
     label("Daily mechanical loading cycles, N_dot (1/day)") # fu_modelparameters.m(47) = 1e4 cycles/day
     dam50 <- fixed(0.15)
     label("Microdamage level for half-maximal RANKL upregulation, K_dam (unitless)") # fu_modelparameters.m(48) = 0.15
-    gamma_dam <- fixed(1.0)
+    hill_dam <- fixed(1.0)
     label("Shape factor for damage-induced RANKL upregulation (unitless)") # fu_modelparameters.m(49) = 1
-    rho_dam <- fixed(0.04)
+    sf_dam_min <- fixed(0.04)
     label("Minimum damage upregulation factor at d = 0, rho_dam (unitless)") # fu_modelparameters.m(65) = 0.04
-    alpha_dam <- fixed(1.0)
+    sf_dam_max <- fixed(1.0)
     label("Maximum damage upregulation factor at d = 1, alpha_dam (unitless)") # fu_modelparameters.m(66) = 1
     d1_fatig <- fixed(11.341)
     label("Slope of log10 ultimate strain vs log10 calcium concentration, D1 (unitless)") # fu_modelparameters.m(55) = 11.341
@@ -444,9 +430,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # Fixed site-specific homeostatic stress & initial states
     # (Main_bone_model.m lines 42-61; fu_modelparameters.m lines 38-42)
     # =====================================================================
-    sig_macro_ls <- fixed(-0.1457)
+    stress_homeostatic_ls <- fixed(-0.1457)
     label("Homeostatic uniaxial macroscopic stress for lumbar spine, f_bm = 15% (MPa)") # fu_modelparameters.m(28) for fbmI == 15
-    sig_macro_hip <- fixed(0.50365)
+    stress_homeostatic_hip <- fixed(0.50365)
     label("Homeostatic uniaxial macroscopic stress for hip, f_bm = 25% (MPa)") # fu_modelparameters.m(28) for fbmI == 25
     fbm0_ls <- fixed(15.0)
     label("Initial homeostatic bone matrix fraction for lumbar spine (%)") # Main_bone_model.m fbm_t0 = 15
@@ -491,14 +477,14 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     k13 <- exp(lk13)
     vc <- exp(lvc)
     fdepot <- exp(lfdepot)
-    pi_ale_apop <- exp(lpi_ale_apop)
-    pi_ale_res <- exp(lpi_ale_res)
+    slope_ale_apop <- exp(lslope_ale_apop)
+    slope_inhibition_ale_res <- exp(lslope_inhibition_ale_res)
     f_ale_sat <- exp(lf_ale_sat)
 
     k_form <- k_res_nom * k_form_ratio
 
     # 2. Site-specific baseline parameters (lumbar spine default; hip when site_hip = 1)
-    sig_macro <- ifelse(site_hip > 0.5, sig_macro_hip, sig_macro_ls)
+    sig_macro <- ifelse(site_hip > 0.5, stress_homeostatic_hip, stress_homeostatic_ls)
     fbm_t0 <- ifelse(site_hip > 0.5, fbm0_hip, fbm0_ls)
     obp_t0 <- ifelse(site_hip > 0.5, obp0_hip, obp0_ls)
     oba_t0 <- ifelse(site_hip > 0.5, oba0_hip, oba0_ls)
@@ -511,20 +497,20 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # 3. Postmenopausal osteoporosis (PMO) disease progression (Eq. 29; fu_bonecelldynamics_wSclAb.m)
     if (t > t_pmo_onset) {
       t_pmo <- max(t - t_pmo_onset, 0.0)
-      p_rankl_pmo <- p_rankl_pmo_max * (t_pmo^gamma_pmo) / (t50_pmo^gamma_pmo + t_pmo^gamma_pmo)
-      deg_scl <- deg_scl_0 * exp(-t_pmo / (tau_pmo * 365.0))
+      p_rankl_pmo <- kprod_rankl_pmo_max * (t_pmo^hill_pmo) / (t50_pmo^hill_pmo + t_pmo^hill_pmo)
+      deg_scl <- deg_scl_0 * exp(-t_pmo / (time_constant_decay_pmo * 365.0))
     } else {
       p_rankl_pmo <- 0.0
       deg_scl <- deg_scl_0
     }
 
     # 4. PTH, TGF-beta, and M-CSF signalling (fu_PTH.m, fu_TGFbe.m)
-    pth_tot <- beta_pth / deg_pth
-    pi_pth_rep <- 1.0 / (1.0 + pth_tot / kd_pth_rep)
+    pth_total <- kprod_pth / deg_pth
+    pi_pth_rep <- 1.0 / (1.0 + pth_total / kd_pth_rep)
 
-    pi_tgfb_obu_act0 <- (alpha_tgfb * oca_ref_tgfb) / (kd_tgfb_act + alpha_tgfb * oca_ref_tgfb)
-    pi_tgfb_oca_act <- (alpha_tgfb * oc_act) / (kd_tgfb_act + alpha_tgfb * oc_act)
-    pi_tgfb_obp_rep <- 1.0 / (1.0 + alpha_tgfb * oc_act / kd_tgfb_rep)
+    pi_tgfb_obu_act0 <- (sf_tgfb_release * oca_ref_tgfb) / (kd_tgfb_act + sf_tgfb_release * oca_ref_tgfb)
+    pi_tgfb_oca_act <- (sf_tgfb_release * oc_act) / (kd_tgfb_act + sf_tgfb_release * oc_act)
+    pi_tgfb_obp_rep <- 1.0 / (1.0 + sf_tgfb_release * oc_act / kd_tgfb_rep)
 
     pi_mcsf_act <- mcsf_conc / (mcsf_conc + kd_mcsf_act)
 
@@ -532,8 +518,8 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     dam_pos <- max(dam, 0.0)
     one_minus_dam <- max(1.0 - dam_pos, 1e-12)
     fvas_frac <- 1.0 - fbm / 100.0
-    dens_tis <- 1.0 + (rho_min - 1.0) * v_min + (rho_org - 1.0) * v_org
-    ash <- v_min * rho_min / (v_min * rho_min + rho_org * v_org)
+    dens_tis <- 1.0 + (density_bone_mineral - 1.0) * v_min + (density_bone_organic - 1.0) * v_org
+    ash <- v_min * density_bone_mineral / (v_min * density_bone_mineral + density_bone_organic * v_org)
     app_dens <- dens_tis * fbm / 100.0
     app_dens_pos <- max(app_dens, 1e-12)
 
@@ -545,35 +531,35 @@ CalvoGallego_2022_alendronate_qsp <- function() {
 
     sig_zz <- sig_macro * 1e-3
     eps_zz <- sig_zz / e_mod
-    eps_xx <- -nu_poisson * sig_zz / e_mod
+    eps_xx <- -poisson_ratio_bone * sig_zz / e_mod
     max_strain_raw <- ifelse(eps_zz > eps_xx, eps_zz, eps_xx)
     max_strain <- max(max_strain_raw, 0.0) * 1e6
 
     sed <- 0.5 * sig_zz * sig_zz / e_mod
     sed_bm <- max(1000.0 * sed / ((1.0 - fvas_frac)^2), 0.0)
 
-    delta_rep <- (omega_mech * (tau_eq^gamma_rep) / (1.0 - omega_mech))^(1.0 / gamma_rep)
-    delta_act <- ((1.0 - omega_mech) * (tau_eq^gamma_act) / omega_mech)^(1.0 / gamma_act)
+    delta_rep <- (f_mech_homeostatic * (sed_homeostatic^hill_rep) / (1.0 - f_mech_homeostatic))^(1.0 / hill_rep)
+    delta_act <- ((1.0 - f_mech_homeostatic) * (sed_homeostatic^hill_act) / f_mech_homeostatic)^(1.0 / hill_act)
 
-    pi_eps_act <- (sed_bm^gamma_act) / (delta_act^gamma_act + sed_bm^gamma_act)
-    pi_eps_rep <- 1.0 - (sed_bm^gamma_rep) / (delta_rep^gamma_rep + sed_bm^gamma_rep)
-    pi_eps_act_stst <- (tau_eq^gamma_act) / (delta_act^gamma_act + tau_eq^gamma_act)
-    pi_eps_rep_stst <- 1.0 - (tau_eq^gamma_rep) / (delta_rep^gamma_rep + tau_eq^gamma_rep)
+    pi_eps_act <- (sed_bm^hill_act) / (delta_act^hill_act + sed_bm^hill_act)
+    pi_eps_rep <- 1.0 - (sed_bm^hill_rep) / (delta_rep^hill_rep + sed_bm^hill_rep)
+    pi_eps_act_stst <- (sed_homeostatic^hill_act) / (delta_act^hill_act + sed_homeostatic^hill_act)
+    pi_eps_rep_stst <- 1.0 - (sed_homeostatic^hill_rep) / (delta_rep^hill_rep + sed_homeostatic^hill_rep)
 
     # 6. Competitive Wnt-Sclerostin-LRP5/6 binding (fu_WNT.m, fu_Scl.m)
-    ocy_act_0 <- eta_ocy * 20.0
-    ocy_act <- eta_ocy * fbm
-    lrp5_tot <- lrp5_per_cell * ob_pre
+    ocy_act_0 <- ratio_ocy_bone_matrix * 20.0
+    ocy_act <- ratio_ocy_bone_matrix * fbm
+    lrp5_total <- lrp5_per_cell * ob_pre
     lrp5_tot0 <- lrp5_per_cell * obp_t0
 
-    ocy_prod <- beta_scl * ocy_act * pi_eps_rep
+    ocy_prod <- kprod_scl * ocy_act * pi_eps_rep
     a_scl <- (1.0 / kd_scl_lrp5) * (deg_scl + ocy_prod / scl_max)
     b_scl <- a_scl * kd_scl_lrp5 * (1.0 + wnt_conc / kd_wnt_lrp5) +
-      deg_scl_lrp5 * lrp5_tot / kd_scl_lrp5 - ocy_prod / kd_scl_lrp5
+      deg_scl_lrp5 * lrp5_total / kd_scl_lrp5 - ocy_prod / kd_scl_lrp5
     c_scl <- -ocy_prod * (1.0 + wnt_conc / kd_wnt_lrp5)
     scl <- (-b_scl + sqrt(max(b_scl * b_scl - 4.0 * a_scl * c_scl, 0.0))) / (2.0 * a_scl)
 
-    ocy_prod0 <- beta_scl * ocy_act_0 * pi_eps_rep_stst
+    ocy_prod0 <- kprod_scl * ocy_act_0 * pi_eps_rep_stst
     a_scl0 <- (1.0 / kd_scl_lrp5) * (deg_scl + ocy_prod0 / scl_max)
     b_scl0 <- a_scl0 * kd_scl_lrp5 * (1.0 + wnt_conc / kd_wnt_lrp5) +
       deg_scl_lrp5 * lrp5_tot0 / kd_scl_lrp5 - ocy_prod0 / kd_scl_lrp5
@@ -584,25 +570,25 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     pi_wnt0 <- wnt_conc / (kd_wnt_lrp5 * (1.0 + wnt_conc / kd_wnt_lrp5 + scl0 / kd_scl_lrp5))
 
     # 7. Antagonistic PTH-NO co-regulation of RANKL (fu_bi_NO_PTH.m)
-    no_tot <- (beta_no * pi_eps_act * ocy_act) / (deg_no + beta_no * pi_eps_act * ocy_act / no_max)
-    no_eq <- (beta_no * pi_eps_act_stst * ocy_act_0) / (deg_no + beta_no * pi_eps_act_stst * ocy_act_0 / no_max)
+    no_total <- (kprod_no * pi_eps_act * ocy_act) / (deg_no + kprod_no * pi_eps_act * ocy_act / no_max)
+    no_eq <- (kprod_no * pi_eps_act_stst * ocy_act_0) / (deg_no + kprod_no * pi_eps_act_stst * ocy_act_0 / no_max)
     kd_rep_no <- no_eq / aa_no_eq
-    pi_pth_act_no <- pth_tot / (pth_tot + kd_pth_act_no)
-    pi_no_rep <- 1.0 / (1.0 + no_tot / kd_rep_no)
-    pi_no_pth <- lambda_s_nopth * (pi_pth_act_no + pi_no_rep) + lambda_c_nopth * pi_pth_act_no * pi_no_rep
+    pi_pth_act_no <- pth_total / (pth_total + kd_pth_act_no)
+    pi_no_rep <- 1.0 / (1.0 + no_total / kd_rep_no)
+    pi_no_pth <- coef_additive_no_pth * (pi_pth_act_no + pi_no_rep) + coef_synergy_no_pth * pi_pth_act_no * pi_no_rep
 
     # 8. Competitive RANK-RANKL-OPG equilibrium (exact closed-form positive cubic root
     #    of the algebraic DAE constraint F1(RANKL) = 0 in fu_bonecelldynamics_wSclAb.m)
     rankl_max <- n_rankl_obp_max * obp_t0
-    pi_rankl_dam <- rho_dam + (alpha_dam - rho_dam) * (1.0 + dam50^gamma_dam) *
-      (dam_pos^gamma_dam) / (dam_pos^gamma_dam + dam50^gamma_dam)
-    p_rankl_end <- beta_rankl_obp * pi_no_pth * ob_pre + beta_rankl_ocy * ocy_act * pi_rankl_dam
+    pi_rankl_dam <- sf_dam_min + (sf_dam_max - sf_dam_min) * (1.0 + dam50^hill_dam) *
+      (dam_pos^hill_dam) / (dam_pos^hill_dam + dam50^hill_dam)
+    p_rankl_end <- kprod_rankl_obp * pi_no_pth * ob_pre + kprod_rankl_ocy * ocy_act * pi_rankl_dam
 
     lam_r <- deg_rankl + p_rankl_end / rankl_max
     rhs_r <- (p_rankl_end + p_rankl_pmo) / lam_r
     a_r <- n_rank_ocp * oc_pre
     k_r <- k_rank_rankl
-    opg_prod <- beta_opg * pi_pth_rep * ob_act
+    opg_prod <- kprod_opg * pi_pth_rep * ob_act
     a_o <- opg_prod / k_opg_rankl
     b_o <- opg_prod / opg_max + deg_opg
     c_o <- deg_rankl / k_opg_rankl
@@ -651,9 +637,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     ale_bc_act_raw <- max(bone, 0.0) * f_sv
     ale_bc_act <- ifelse(ale_bc_act_raw > ale_bc_act_max, ale_bc_act_max, ale_bc_act_raw)
 
-    k_res_ale <- k_res_nom / (1.0 + pi_ale_res * k_res_nom * oc_act * ale_bc_act / v_bone)
+    k_res_ale <- k_res_nom / (1.0 + slope_inhibition_ale_res * k_res_nom * oc_act * ale_bc_act / v_bone)
     k_el_bc <- k_res_ale * oc_act
-    a_oca_ale <- a_oca * (1.0 + pi_ale_apop * k_el_bc * ale_bc_act / v_bone)
+    a_oca_ale <- a_oca * (1.0 + slope_ale_apop * k_el_bc * ale_bc_act / v_bone)
 
     # 11. PK ODEs (Eqs. 3-5, 20-21; oral doses into depot, IV doses into central)
     d/dt(depot) <- -ka * depot
@@ -669,23 +655,23 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     ocp_out <- d_ocp * pi_rank_act_ocp * oc_pre
 
     d/dt(ob_pre) <- obp_in - obp_out
-    d/dt(ob_act) <- obp_out - delta_oba * ob_act
+    d/dt(ob_act) <- obp_out - kdeath_oba * ob_act
     d/dt(oc_pre) <- d_ocu * ocu_const * pi_mcsf_act * pi_rank_act_ocu - ocp_out
     d/dt(oc_act) <- ocp_out - a_oca_ale * pi_tgfb_oca_act * oc_act
     dfbm_dt <- k_form * ob_act - k_res_ale * oc_act
     d/dt(fbm) <- dfbm_dt
-    d/dt(ocy) <- eta_ocy * dfbm_dt
+    d/dt(ocy) <- ratio_ocy_bone_matrix * dfbm_dt
 
     d/dt(v_min) <- xkappa_min * (v_min_max - v_min) - v_min * k_form * ob_act / fbm
 
     ca_conc <- max(398.8 * ash, 1e-12)
     ult_strain <- max((10.0^(c1_fatig - d1_fatig * log10(ca_conc))) * 1e6, 1e-12)
-    n_fatig <- 7.0 + log10((ult_strain / 2.0)^delta2_dam)
+    n_fatig <- 7.0 + log10((ult_strain / 2.0)^pow_strain_dam)
     e_mod_ref <- 1.763 * ((2.1 * 0.95)^3.2)
     gamma2_dam <- 12.0 - 0.018 * (max_strain * e_mod / e_mod_ref - 4100.0)
     c2_dam <- (exp(c3_dam) - 1.0) / (10.0^n_fatig)
     ddam_in <- (c2_dam / c3_dam / gamma2_dam) * (one_minus_dam^(1.0 - gamma2_dam)) *
-      (max_strain^delta2_dam) * exp(-c3_dam * (one_minus_dam^gamma2_dam)) * n_cycles
+      (max_strain^pow_strain_dam) * exp(-c3_dam * (one_minus_dam^gamma2_dam)) * n_cycles
     ddam_out <- dam * k_res_ale * oc_act / fbm
     d/dt(dam) <- ddam_in - ddam_out
 

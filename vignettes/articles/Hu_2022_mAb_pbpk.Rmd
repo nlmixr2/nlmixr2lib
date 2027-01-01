@@ -67,19 +67,19 @@ are:
 | `kd60_0`, `cov_fcrnrt_kd60` | 1136 nM, 0.52 | Results and Figure 2 |
 | `rse_spino`, `rse_sdiffconv` | 0.148, 0.197 | Figure 4 captions (residual standard error) |
 | `n_mab_reg`, `heprt_mean`, `heprt_sxx` | 22, 0.6582, 0.5475 | computed from the 22 Table 1 `Hep_RT` values |
-| `tau`, `f_recyc`, `koff60`, `kon74`, `koff74` | 0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day | Table 4 |
+| `mtt_endosome`, `f_recyc`, `koff60`, `kon74`, `koff74` | 0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day | Table 4 |
 | `kon60_igg` | 13.42/(nM day) | Hu & D'Argenio 2020 Table 6 (not printed in Hu 2022) |
-| `r_s`, `r_l`, `alpha_s`, `alpha_l` | 4.44 nm, 22.85 nm, 0.958, 0.042 | Table 4 |
-| `x_p`, `x_j` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
+| `radius_small_pore`, `radius_large_pore`, `f_hydraulic_conductance_small_pore`, `f_hydraulic_conductance_large_pore` | 4.44 nm, 22.85 nm, 0.958, 0.042 | Table 4 |
+| `coef_two_pore_permeability`, `f_isogravimetric_flow` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
 | `mw_igg` | 150000 g/mol | Table 4 header ("150 kDa IgG as an example") |
-| `igg0`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
-| `k_lymnode`, `v_lymves`, `q_lymves`, `sigma_l` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
+| `ksyn_igg`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
+| `k_lymnode`, `v_lymves`, `q_lymves`, `reflection_lymph` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
 | `vvasc_*`, `vinter_*`, `q_*`, `l_*`, `fcrn_*`, `clpino_*`, `vendo_*` | 63 values | Table 3 (one row per organ) |
 | `addSd`, `propSd` | 0 (fixed) | Methods: additive plus proportional error used, values not reported |
 | Organ vascular, interstitial and endosomal ODEs | -- | Hu 2022 Eqs. 1-19; Supplement S5 (typical organ, liver, lung) |
 | Central venous and arterial plasma ODEs | -- | Supplement S5, "Plasma" |
 | Lymph node and lymphatic vessel ODEs | -- | Hu & D'Argenio 2020 Eqs. 23-26 |
-| Two-pore terms `ae`, `sigma_s`, `sigma_l`, `A/A0`, `Pe`, `PS`, `J` | -- | Hu & D'Argenio 2020 Eqs. 29-34 |
+| Two-pore terms `ae`, `sigma_s`, `reflection_lymph`, `A/A0`, `Pe`, `PS`, `J` | -- | Hu & D'Argenio 2020 Eqs. 29-34 |
 | `Cc` = 0.7 skin + 0.3 muscle vascular concentration | -- | Methods (peripheral sampling site) |
 | `Spino`, `Sdiff-conv` log-normal, mean = regression, SD = prediction standard error | -- | Methods, "Model-based prediction of antibody PK" |
 

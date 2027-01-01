@@ -226,7 +226,7 @@ typ <- dplyr::bind_rows(lapply(names(uis), function(drug) {
 
 ```{r typical-plot, fig.height = 6}
 typ |>
-  dplyr::select(drug, visit, toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(drug, visit, toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
   ggplot(aes(toff, conc * 1000, colour = visit)) +
   geom_line() +
@@ -245,7 +245,7 @@ stream CL/F, which Table 3 reports as post hoc medians per visit.
 
 ```{r pknca}
 sim_nca <- typ |>
-  dplyr::select(drug, visit, dose, time = toff, Total = Cc, Unbound = Cu) |>
+  dplyr::select(drug, visit, dose, time = toff, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "Cc") |>
   dplyr::mutate(stream = paste(drug, analyte, visit, sep = " | "), id = 1L) |>
   dplyr::filter(!is.na(Cc)) |>
@@ -340,7 +340,7 @@ and fu varies between occasions by 23.5%, so the median of the post hoc product
 # Cu / Cc is fu by construction; an exactness check on the encoding.
 fu_check <- typ |>
   dplyr::group_by(drug) |>
-  dplyr::summarise(ratio = max(abs(Cu / Cc / fu - 1)), .groups = "drop")
+  dplyr::summarise(ratio = max(abs(Cc_unbound / Cc / fu - 1)), .groups = "drop")
 stopifnot(max(fu_check$ratio) < 1e-10)
 ```
 
@@ -534,7 +534,7 @@ reach an effective IQ on every regimen, in pregnancy and postpartum.
   streams estimate the correlation between the total and unbound residual
   errors with `$SIGMA BLOCK(2)` (r = 0.614 for LPV, 0.611 for RTV, Table 2).
   nlmixr2 has no cross-endpoint residual correlation, so `propSd` and
-  `propSd_Cu` are independent here. Marginal residual variability is correct;
+  `propSd_Cc_unbound` are independent here. Marginal residual variability is correct;
   the joint spread of a paired total/unbound simulated sample is not.
 
 - **Interaction models not packaged.** The joint LPV-RTV models of

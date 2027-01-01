@@ -102,7 +102,7 @@ Lee_2022_triheptanoin <- function() {
     # registered dual-absorption idiom; logit(1 - F1) = -logit(F1), and the
     # symmetric eta keeps the same variance, so the two forms are identical.
     lka <- log(0.425); label("First-order absorption rate constant from depot, Ka1 (1/h)") # Table 3: Ka1 = 0.425 1/h
-    lka2 <- log(0.507); label("First-order absorption rate constant from depot2, Ka2 (1/h)") # Table 3: Ka2 = 0.507 1/h
+    lka_depot2 <- log(0.507); label("First-order absorption rate constant from depot2, Ka2 (1/h)") # Table 3: Ka2 = 0.507 1/h
     ltlag2 <- log(3.74); label("Absorption lag time of depot2, Lag2 (h)") # Table 3: Lag2 = 3.74 h
     logitfrac <- log((1 - 0.562) / 0.562); label("Logit of the fraction of the dose absorbed from depot2, 1 - F1 (unitless)") # Table 3: F1 = 0.562
 
@@ -129,7 +129,7 @@ Lee_2022_triheptanoin <- function() {
   model({
     # Individual absorption parameters
     ka <- exp(lka + etalka)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     tlag2 <- exp(ltlag2)
     frac <- expit(logitfrac + etalogitfrac)
 
@@ -142,8 +142,8 @@ Lee_2022_triheptanoin <- function() {
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 - kel * central
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central
 
     # One mole of triheptanoin yields three moles of heptanoate (Table 3
     # footnote a); the dose split F1 / (1 - F1) is Figure 1.

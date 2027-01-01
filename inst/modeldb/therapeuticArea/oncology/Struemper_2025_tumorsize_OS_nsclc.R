@@ -146,6 +146,8 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mean_log_time_os_int_logdays")
+
   ini({
     # ----- Baseline TS (TUM_SLD) typical value, Stein TVTSb at reference NTARGET = 3 -----
     lrbase <- log(86.07)             ; label("log baseline tumor size at reference NTARGET = 3 -- Stein lrbase (mm)")  # Struemper 2025 Table 2 row TVTSb = 86.07 (95% CI 82.35, 89.95)
@@ -186,8 +188,8 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     cov_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge (unitless)")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
 
     # ----- OS sub-model parameters (Struemper 2025 Table 3) -----
-    mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS at reference subject; log scale (day)")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
-    sigma_os_log      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution (unitless)")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
+    mean_log_time_os_int_logdays <- 6.94    ; label("Intercept of mu_OS at reference subject; log scale (day)")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
+    lsd_log_time_os      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution (unitless)")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
 
     emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS; FIX; paper-equivalent 1000-fold reduction in mu_OS (unitless)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
     ec50_kge <- 0.109        ; label("EC50 (kge associated with 50% of Emax on mu_OS) (1/week)")                   # Table 3 footnote d: kg associated with 50% of maximum effect = 0.109 (95% CI 0.0764, 0.142)
@@ -285,9 +287,9 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     cv6 <- (NLR - 4.1)   * cov_nlr_mu_os         # Table 3 footnote i
 
     # Paper mu_OS is in log(days); convert to log(weeks) so the entire model runs on weeks.
-    mu_os_logdays <- mu_os_int_logdays + cv1 + cv2 + cv3 + cv4 + cv5 + cv6
+    mu_os_logdays <- mean_log_time_os_int_logdays + cv1 + cv2 + cv3 + cv4 + cv5 + cv6
     mu_os_logwks  <- mu_os_logdays - log(7)
-    sigma_os      <- exp(sigma_os_log)
+    sigma_os      <- exp(lsd_log_time_os)
 
     # Log-normal AFT survival probability S(t) and hazard h(t).
     # del_t avoids log(0) at t = 0; sur is bounded below by a tiny epsilon to keep hazard finite.

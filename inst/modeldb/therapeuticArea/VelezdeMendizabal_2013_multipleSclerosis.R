@@ -43,7 +43,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda0")
+  paper_specific_parameters <- c("lcoef_pdv", "lcoef_pdv_steroid", "lcoef_ppdv")
 
   population <- list(
     species = "human",
@@ -69,19 +69,19 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # ini() for the log-normal IIV parameterization (positive-constrained
     # parameters; standard pharmacometric convention).
 
-    llambda0 <- log(0.923)
+    lrbase <- log(0.923)
     label("Log of typical baseline monthly CEL count rate lambda_0 -- intercept of the equation 5 linearized Markov mean; CELs/month (lesions/month)")
     # Table 3 lambda_0 = 0.923, RSE 26.54 percent.
 
-    lovdp <- log(0.132)
+    loverdispersion <- log(0.132)
     label("Log of typical negative-binomial overdispersion OVDP; exposed for downstream NB post-processing but not used by the nlmixr2 Poisson observation likelihood; see model() and the validation vignette's Assumptions and deviations section (unitless)")
     # Table 3 OVDP = 0.132, RSE 25.37 percent. No IIV reported in Table 3.
 
-    ltheta_pdv <- log(0.447)
+    lcoef_pdv <- log(0.447)
     label("Log of typical first-order Markov coefficient theta_PDV; CELs added per CEL observed at the immediately preceding monthly MRI, in months with no corticosteroid administration (unitless)")
     # Table 3 theta_PDV = 0.447, RSE 21.40 percent.
 
-    ltheta_pdv_s <- log(0.145)
+    lcoef_pdv_steroid <- log(0.145)
     label("Log of typical first-order Markov coefficient theta_PDV_S that replaces theta_PDV in months with corticosteroid administration; about 67 percent reduction relative to the no-steroid value (unitless)")
     # Table 3 theta_PDV_S = 0.145, RSE 32.06 percent. No IIV reported in
     # Table 3. The Discussion text quotes 'theta_PDV is diminished 66.44
@@ -89,7 +89,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # (0.447 - 0.145) / 0.447 = 0.676 = 67.6 percent, consistent with the
     # quoted reduction within rounding.
 
-    ltheta_ppdv <- log(0.150)
+    lcoef_ppdv <- log(0.150)
     label("Log of typical second-order Markov coefficient theta_PPDV; CELs added per CEL observed two monthly MRIs ago (unitless)")
     # Table 3 theta_PPDV = 0.150, RSE 48.00 percent. No IIV reported in
     # Table 3.
@@ -109,11 +109,11 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # lambda_0 and sqrt(exp(0.127) - 1) * 100 = 37 percent for theta_PDV);
     # the tabulated omega values are preserved verbatim because they
     # correspond directly to the NONMEM $OMEGA diagonal entries.
-    etallambda0   ~ 0.438
+    etalrbase   ~ 0.438
     # Table 1 ('NB_nested MAK2 steroids' row) omega lambda = 0.438;
     # corresponds to Table 3 ISV(CV percent) lambda_0 = 66.18.
 
-    etaltheta_pdv ~ 0.127
+    etalcoef_pdv ~ 0.127
     # Table 1 ('NB_nested MAK2 steroids' row) omega PDV = 0.127;
     # corresponds to Table 3 ISV(CV percent) theta_PDV = 35.63.
   })
@@ -123,11 +123,11 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # and theta_PDV (the only two parameters that carry a random effect in
     # the source); OVDP, theta_PDV_S, and theta_PPDV are population-typical
     # with no eta per Table 3.
-    lambda0    <- exp(llambda0    + etallambda0)
-    theta_pdv  <- exp(ltheta_pdv  + etaltheta_pdv)
-    theta_pdv_s <- exp(ltheta_pdv_s)
-    theta_ppdv <- exp(ltheta_ppdv)
-    ovdp       <- exp(lovdp)
+    rbase    <- exp(lrbase    + etalrbase)
+    coef_pdv  <- exp(lcoef_pdv  + etalcoef_pdv)
+    coef_pdv_steroid <- exp(lcoef_pdv_steroid)
+    coef_ppdv <- exp(lcoef_ppdv)
+    overdispersion       <- exp(loverdispersion)
 
     # Corticosteroid switch on the first-order Markov coefficient. The
     # source paper replaces theta_PDV by the (smaller) theta_PDV_S in months
@@ -136,7 +136,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # reduced value with no subject random effect. The literal binary
     # switch (1 - CONMED_STEROID) * theta_pdv + CONMED_STEROID * theta_pdv_s
     # is exact for CONMED_STEROID in {0, 1}.
-    theta_pdv_eff <- (1 - CONMED_STEROID) * theta_pdv + CONMED_STEROID * theta_pdv_s
+    theta_pdv_eff <- (1 - CONMED_STEROID) * coef_pdv + CONMED_STEROID * coef_pdv_steroid
 
     # Equation 5 of the source paper, with the steroid covariate effect on
     # the first-order Markov term. lambda is the expected CEL count for the
@@ -145,7 +145,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # indicator for the current month. Every term on the right-hand side
     # is non-negative, so lambda > 0 and the Poisson likelihood is well
     # defined.
-    lambda <- lambda0 + PDV * theta_pdv_eff + PPDV * theta_ppdv
+    lambda <- rbase + PDV * theta_pdv_eff + PPDV * coef_ppdv
 
     # Observation. The source publication uses a negative-binomial
     # likelihood with mean lambda and overdispersion OVDP (equation 10:

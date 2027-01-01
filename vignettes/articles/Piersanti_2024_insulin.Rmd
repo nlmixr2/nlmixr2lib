@@ -78,7 +78,7 @@ values: glucose 89.0 +/- 6.7 mg/dL, insulin 7.9 +/- 4.8 uU/mL, C-peptide
 | `lvc_cpeptide` (`V_CP1`) | fixed(log(4.223)) L | Table 2, Step 1: 4.223 +/- 0.350 L |
 | `lk12_cpeptide` (central to peripheral; paper `k21`) | fixed(log(0.052)) 1/min | Table 2, Step 1: k21 = 0.052 +/- 0.001 min^-1 |
 | `lk21_cpeptide` (peripheral to central; paper `k12`) | fixed(log(0.050)) 1/min | Table 2, Step 1: k12 = 0.050 +/- 0.001 min^-1 |
-| `lkel_cpeptide` (paper `k01`) | fixed(log(0.059)) 1/min | Table 2, Step 1: k01 = 0.059 +/- 0.001 min^-1 |
+| `lkel_cpeptide` (paper `kel`) | fixed(log(0.059)) 1/min | Table 2, Step 1: k01 = 0.059 +/- 0.001 min^-1 |
 | `propSd_Cinsulin`, `propSd_cpeptide` | fixed(0) | Not reported |
 | Endogenous insulin ODE and initial condition | `d/dt(insulin) = -n * insulin + CPSR`, `insulin(0) = CPSR(0) / n` | Eq. 3 |
 | `Cendo = insulin / V_I` | -- | Second step, text after Eq. 3 |

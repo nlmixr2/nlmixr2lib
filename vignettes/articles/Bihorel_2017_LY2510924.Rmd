@@ -136,7 +136,7 @@ carries an in-file comment naming its source. They are collected here for review
 | `lkout` (Kout) | 0.0104 1/h | Table 2 (%SEM 51.1) |
 | `lemax` (Smax) | 13.1 | Table 2 (%SEM 14.4) |
 | `lec50` (SC50) | 6.87 ng/mL | Table 2 (%SEM 45.1) |
-| `lksig` (Kt) | 0.00804 1/h | Table 2 (%SEM 15.5) |
+| `lk_signal_buildup` (Kt) | 0.00804 1/h | Table 2 (%SEM 15.5) |
 | `lsstim_signal_mob` (alpha) | 5.63 | Table 2 (%SEM 18.2) |
 | `Kin = CD34_0 * Kout` | n/a | Equation 6, p. 618 |
 | `etalrbase`, `etalkout`, `etalemax`, `etalec50` | 75.6, 220, 46.0, 134 %CV | Table 2, magnitude column |

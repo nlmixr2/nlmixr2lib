@@ -29,14 +29,14 @@ Guo_2021_hiv_activation <- function() {
   paper_specific_compartments <- paste0("infected", 1:20)
 
   paper_specific_parameters <- c(
-    "lkfree",
+    "lk_cellfree",
     "lkcell",
-    "lpvir",
-    "alpha_lat",
     "scale_density_infected",
-    "r2",
+    "scale_kernel_switch",
     "a_eps",
-    "b_eps"
+    "b_eps",
+    "loc_density_infected",
+    "flag_linear_efficacy_c2c"
   )
 
   units <- list(
@@ -188,29 +188,29 @@ Guo_2021_hiv_activation <- function() {
   )
 
   ini({
-    llambda_t <- fixed(log(1e4)); label("Generation rate of uninfected CD4+ T cells lambda (cells/mL/day)") # Table 1 and Section 5.1: lambda = 10^6 x 0.01 = 10^4 ml-1 day-1
+    lkprod_target <- fixed(log(1e4)); label("Generation rate of uninfected CD4+ T cells lambda (cells/mL/day)") # Table 1 and Section 5.1: lambda = 10^6 x 0.01 = 10^4 ml-1 day-1
     lkdeath <- fixed(log(0.01)); label("Death rate of uninfected CD4+ T cells c (1/day)") # Table 1: c = 0.01 day-1 (Perelson et al. 1993)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate d (1/day)") # Table 1: d = 23 day-1 (Rong and Perelson 2009b)
-    lkfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
+    lk_cellfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
     lkcell <- fixed(log(2e-6)); label("Rate of cell-to-cell viral transmission k1 (mL/cells/day)") # Table 1: k1 = 2 x 10^-6 ml/day (Wang et al. 2017b)
-    lpvir <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
-    alpha_lat <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
-    beta1 <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
+    lprod_virus <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
+    kdeath_infected_latent <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
+    loc_density_infected <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
     scale_density_infected <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
-    r2 <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
-    eps_free <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Table 1 and Section 5.1: xi = 1
+    scale_kernel_switch <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
+    efficacy_cellfree <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Table 1 and Section 5.1: xi = 1
     a_eps <- fixed(1); label("Decay constant of the exponential cell-to-cell efficacy eps(y) = exp(-a y) (unitless)") # Section 5.2: a swept over 0-3 in Figure 1; 1 is an illustrative default, not a paper estimate
     b_eps <- fixed(1); label("Decay constant of the linear cell-to-cell efficacy eps(y) = max(1 - b y, 0) (unitless)") # Section 5.2: b swept over 0-3 in Figure 1; 1 is an illustrative default, not a paper estimate
-    eps_linear <- fixed(0); label("Selects the linear eps(y) form instead of the exponential one (0 or 1) (unitless)") # Section 5.2: Figure 1 uses both forms
+    flag_linear_efficacy_c2c <- fixed(0); label("Selects the linear eps(y) form instead of the exponential one (0 or 1) (unitless)") # Section 5.2: Figure 1 uses both forms
   })
 
   model({
-    lambda <- exp(llambda_t)
+    lambda <- exp(lkprod_target)
     kdeath <- exp(lkdeath)
     kel_virus <- exp(lkel_virus)
     kcell <- exp(lkcell)
-    kfree <- exp(lkfree)
-    pvir <- exp(lpvir)
+    k_cellfree <- exp(lk_cellfree)
+    prod_virus <- exp(lprod_virus)
 
     # Activation-status grid: N = 20 equal bins on x in [0, 1], midpoints
     # x_i = (i - 0.5) / 20, bin width h = 0.05. State infected<i> is the
@@ -221,50 +221,50 @@ Guo_2021_hiv_activation <- function() {
     # Switch kernel gamma(y, x) = exp(-(y - x)^2 / (2 r2^2)) / (sqrt(2 pi) r2)
     # (Eq. 12) depends only on |y - x| = k h. g<k> is the bin-to-bin switch
     # rate (1/day) between bins k apart (kernel value times the bin width).
-    g1 <- h * exp(-(1 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g2 <- h * exp(-(2 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g3 <- h * exp(-(3 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g4 <- h * exp(-(4 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g5 <- h * exp(-(5 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g6 <- h * exp(-(6 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g7 <- h * exp(-(7 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g8 <- h * exp(-(8 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g9 <- h * exp(-(9 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g10 <- h * exp(-(10 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g11 <- h * exp(-(11 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g12 <- h * exp(-(12 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g13 <- h * exp(-(13 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g14 <- h * exp(-(14 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g15 <- h * exp(-(15 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g16 <- h * exp(-(16 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g17 <- h * exp(-(17 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g18 <- h * exp(-(18 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
-    g19 <- h * exp(-(19 * h)^2 / (2 * r2^2)) / (sqrt(2 * pi) * r2)
+    g1 <- h * exp(-(1 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g2 <- h * exp(-(2 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g3 <- h * exp(-(3 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g4 <- h * exp(-(4 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g5 <- h * exp(-(5 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g6 <- h * exp(-(6 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g7 <- h * exp(-(7 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g8 <- h * exp(-(8 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g9 <- h * exp(-(9 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g10 <- h * exp(-(10 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g11 <- h * exp(-(11 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g12 <- h * exp(-(12 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g13 <- h * exp(-(13 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g14 <- h * exp(-(14 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g15 <- h * exp(-(15 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g16 <- h * exp(-(16 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g17 <- h * exp(-(17 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g18 <- h * exp(-(18 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
+    g19 <- h * exp(-(19 * h)^2 / (2 * scale_kernel_switch^2)) / (sqrt(2 * pi) * scale_kernel_switch)
 
     # beta(x) = B(x) / int_0^1 B(x) dx with B the normal density of location
     # beta1 and scale r1 (Eq. 11). bw<i> = beta(x_i) * h is the fraction of new
     # infections born into bin i; the discrete normalisation makes them sum to 1
     # exactly, so no infection is lost to the quadrature.
-    bn1 <- exp(-(0.025 - beta1)^2 / (2 * scale_density_infected^2))
-    bn2 <- exp(-(0.075 - beta1)^2 / (2 * scale_density_infected^2))
-    bn3 <- exp(-(0.125 - beta1)^2 / (2 * scale_density_infected^2))
-    bn4 <- exp(-(0.175 - beta1)^2 / (2 * scale_density_infected^2))
-    bn5 <- exp(-(0.225 - beta1)^2 / (2 * scale_density_infected^2))
-    bn6 <- exp(-(0.275 - beta1)^2 / (2 * scale_density_infected^2))
-    bn7 <- exp(-(0.325 - beta1)^2 / (2 * scale_density_infected^2))
-    bn8 <- exp(-(0.375 - beta1)^2 / (2 * scale_density_infected^2))
-    bn9 <- exp(-(0.425 - beta1)^2 / (2 * scale_density_infected^2))
-    bn10 <- exp(-(0.475 - beta1)^2 / (2 * scale_density_infected^2))
-    bn11 <- exp(-(0.525 - beta1)^2 / (2 * scale_density_infected^2))
-    bn12 <- exp(-(0.575 - beta1)^2 / (2 * scale_density_infected^2))
-    bn13 <- exp(-(0.625 - beta1)^2 / (2 * scale_density_infected^2))
-    bn14 <- exp(-(0.675 - beta1)^2 / (2 * scale_density_infected^2))
-    bn15 <- exp(-(0.725 - beta1)^2 / (2 * scale_density_infected^2))
-    bn16 <- exp(-(0.775 - beta1)^2 / (2 * scale_density_infected^2))
-    bn17 <- exp(-(0.825 - beta1)^2 / (2 * scale_density_infected^2))
-    bn18 <- exp(-(0.875 - beta1)^2 / (2 * scale_density_infected^2))
-    bn19 <- exp(-(0.925 - beta1)^2 / (2 * scale_density_infected^2))
-    bn20 <- exp(-(0.975 - beta1)^2 / (2 * scale_density_infected^2))
+    bn1 <- exp(-(0.025 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn2 <- exp(-(0.075 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn3 <- exp(-(0.125 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn4 <- exp(-(0.175 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn5 <- exp(-(0.225 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn6 <- exp(-(0.275 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn7 <- exp(-(0.325 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn8 <- exp(-(0.375 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn9 <- exp(-(0.425 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn10 <- exp(-(0.475 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn11 <- exp(-(0.525 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn12 <- exp(-(0.575 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn13 <- exp(-(0.625 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn14 <- exp(-(0.675 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn15 <- exp(-(0.725 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn16 <- exp(-(0.775 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn17 <- exp(-(0.825 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn18 <- exp(-(0.875 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn19 <- exp(-(0.925 - loc_density_infected)^2 / (2 * scale_density_infected^2))
+    bn20 <- exp(-(0.975 - loc_density_infected)^2 / (2 * scale_density_infected^2))
     bnsum <- bn1 + bn2 + bn3 + bn4 + bn5 + bn6 + bn7 + bn8 + bn9 + bn10 + bn11 + bn12 +
       bn13 + bn14 + bn15 + bn16 + bn17 + bn18 + bn19 + bn20
     bw1 <- bn1 / bnsum
@@ -290,73 +290,73 @@ Guo_2021_hiv_activation <- function() {
 
     # Death rate alpha(x) = 1.001 - 0.001^x (Section 5.1), written as
     # (1 + alpha_lat) - alpha_lat^x so that alpha(0) = alpha_lat and alpha(1) = 1.
-    alpha1 <- (1 + alpha_lat) - alpha_lat^0.025
-    alpha2 <- (1 + alpha_lat) - alpha_lat^0.075
-    alpha3 <- (1 + alpha_lat) - alpha_lat^0.125
-    alpha4 <- (1 + alpha_lat) - alpha_lat^0.175
-    alpha5 <- (1 + alpha_lat) - alpha_lat^0.225
-    alpha6 <- (1 + alpha_lat) - alpha_lat^0.275
-    alpha7 <- (1 + alpha_lat) - alpha_lat^0.325
-    alpha8 <- (1 + alpha_lat) - alpha_lat^0.375
-    alpha9 <- (1 + alpha_lat) - alpha_lat^0.425
-    alpha10 <- (1 + alpha_lat) - alpha_lat^0.475
-    alpha11 <- (1 + alpha_lat) - alpha_lat^0.525
-    alpha12 <- (1 + alpha_lat) - alpha_lat^0.575
-    alpha13 <- (1 + alpha_lat) - alpha_lat^0.625
-    alpha14 <- (1 + alpha_lat) - alpha_lat^0.675
-    alpha15 <- (1 + alpha_lat) - alpha_lat^0.725
-    alpha16 <- (1 + alpha_lat) - alpha_lat^0.775
-    alpha17 <- (1 + alpha_lat) - alpha_lat^0.825
-    alpha18 <- (1 + alpha_lat) - alpha_lat^0.875
-    alpha19 <- (1 + alpha_lat) - alpha_lat^0.925
-    alpha20 <- (1 + alpha_lat) - alpha_lat^0.975
+    alpha1 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.025
+    alpha2 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.075
+    alpha3 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.125
+    alpha4 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.175
+    alpha5 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.225
+    alpha6 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.275
+    alpha7 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.325
+    alpha8 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.375
+    alpha9 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.425
+    alpha10 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.475
+    alpha11 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.525
+    alpha12 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.575
+    alpha13 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.625
+    alpha14 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.675
+    alpha15 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.725
+    alpha16 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.775
+    alpha17 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.825
+    alpha18 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.875
+    alpha19 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.925
+    alpha20 <- (1 + kdeath_infected_latent) - kdeath_infected_latent^0.975
 
     # Viral production eta(y) = 200 (11^y - 1) virions/cell/day (Section 5.1),
     # written as pvir / 10 * (11^y - 1) so that eta(0) = 0 and eta(1) = pvir.
-    prod1 <- pvir / 10 * (11^0.025 - 1)
-    prod2 <- pvir / 10 * (11^0.075 - 1)
-    prod3 <- pvir / 10 * (11^0.125 - 1)
-    prod4 <- pvir / 10 * (11^0.175 - 1)
-    prod5 <- pvir / 10 * (11^0.225 - 1)
-    prod6 <- pvir / 10 * (11^0.275 - 1)
-    prod7 <- pvir / 10 * (11^0.325 - 1)
-    prod8 <- pvir / 10 * (11^0.375 - 1)
-    prod9 <- pvir / 10 * (11^0.425 - 1)
-    prod10 <- pvir / 10 * (11^0.475 - 1)
-    prod11 <- pvir / 10 * (11^0.525 - 1)
-    prod12 <- pvir / 10 * (11^0.575 - 1)
-    prod13 <- pvir / 10 * (11^0.625 - 1)
-    prod14 <- pvir / 10 * (11^0.675 - 1)
-    prod15 <- pvir / 10 * (11^0.725 - 1)
-    prod16 <- pvir / 10 * (11^0.775 - 1)
-    prod17 <- pvir / 10 * (11^0.825 - 1)
-    prod18 <- pvir / 10 * (11^0.875 - 1)
-    prod19 <- pvir / 10 * (11^0.925 - 1)
-    prod20 <- pvir / 10 * (11^0.975 - 1)
+    prod1 <- prod_virus / 10 * (11^0.025 - 1)
+    prod2 <- prod_virus / 10 * (11^0.075 - 1)
+    prod3 <- prod_virus / 10 * (11^0.125 - 1)
+    prod4 <- prod_virus / 10 * (11^0.175 - 1)
+    prod5 <- prod_virus / 10 * (11^0.225 - 1)
+    prod6 <- prod_virus / 10 * (11^0.275 - 1)
+    prod7 <- prod_virus / 10 * (11^0.325 - 1)
+    prod8 <- prod_virus / 10 * (11^0.375 - 1)
+    prod9 <- prod_virus / 10 * (11^0.425 - 1)
+    prod10 <- prod_virus / 10 * (11^0.475 - 1)
+    prod11 <- prod_virus / 10 * (11^0.525 - 1)
+    prod12 <- prod_virus / 10 * (11^0.575 - 1)
+    prod13 <- prod_virus / 10 * (11^0.625 - 1)
+    prod14 <- prod_virus / 10 * (11^0.675 - 1)
+    prod15 <- prod_virus / 10 * (11^0.725 - 1)
+    prod16 <- prod_virus / 10 * (11^0.775 - 1)
+    prod17 <- prod_virus / 10 * (11^0.825 - 1)
+    prod18 <- prod_virus / 10 * (11^0.875 - 1)
+    prod19 <- prod_virus / 10 * (11^0.925 - 1)
+    prod20 <- prod_virus / 10 * (11^0.975 - 1)
 
     # Efficacy of ART against cell-to-cell transmission by cells at status y:
     # exponential exp(-a y) (eps_linear = 0) or linear max(1 - b y, 0)
     # (eps_linear = 1), Section 5.2. Both satisfy eps(0) = 1 (assumption A1).
-    eps1 <- (1 - eps_linear) * exp(-a_eps * 0.025) + eps_linear * max(1 - b_eps * 0.025, 0)
-    eps2 <- (1 - eps_linear) * exp(-a_eps * 0.075) + eps_linear * max(1 - b_eps * 0.075, 0)
-    eps3 <- (1 - eps_linear) * exp(-a_eps * 0.125) + eps_linear * max(1 - b_eps * 0.125, 0)
-    eps4 <- (1 - eps_linear) * exp(-a_eps * 0.175) + eps_linear * max(1 - b_eps * 0.175, 0)
-    eps5 <- (1 - eps_linear) * exp(-a_eps * 0.225) + eps_linear * max(1 - b_eps * 0.225, 0)
-    eps6 <- (1 - eps_linear) * exp(-a_eps * 0.275) + eps_linear * max(1 - b_eps * 0.275, 0)
-    eps7 <- (1 - eps_linear) * exp(-a_eps * 0.325) + eps_linear * max(1 - b_eps * 0.325, 0)
-    eps8 <- (1 - eps_linear) * exp(-a_eps * 0.375) + eps_linear * max(1 - b_eps * 0.375, 0)
-    eps9 <- (1 - eps_linear) * exp(-a_eps * 0.425) + eps_linear * max(1 - b_eps * 0.425, 0)
-    eps10 <- (1 - eps_linear) * exp(-a_eps * 0.475) + eps_linear * max(1 - b_eps * 0.475, 0)
-    eps11 <- (1 - eps_linear) * exp(-a_eps * 0.525) + eps_linear * max(1 - b_eps * 0.525, 0)
-    eps12 <- (1 - eps_linear) * exp(-a_eps * 0.575) + eps_linear * max(1 - b_eps * 0.575, 0)
-    eps13 <- (1 - eps_linear) * exp(-a_eps * 0.625) + eps_linear * max(1 - b_eps * 0.625, 0)
-    eps14 <- (1 - eps_linear) * exp(-a_eps * 0.675) + eps_linear * max(1 - b_eps * 0.675, 0)
-    eps15 <- (1 - eps_linear) * exp(-a_eps * 0.725) + eps_linear * max(1 - b_eps * 0.725, 0)
-    eps16 <- (1 - eps_linear) * exp(-a_eps * 0.775) + eps_linear * max(1 - b_eps * 0.775, 0)
-    eps17 <- (1 - eps_linear) * exp(-a_eps * 0.825) + eps_linear * max(1 - b_eps * 0.825, 0)
-    eps18 <- (1 - eps_linear) * exp(-a_eps * 0.875) + eps_linear * max(1 - b_eps * 0.875, 0)
-    eps19 <- (1 - eps_linear) * exp(-a_eps * 0.925) + eps_linear * max(1 - b_eps * 0.925, 0)
-    eps20 <- (1 - eps_linear) * exp(-a_eps * 0.975) + eps_linear * max(1 - b_eps * 0.975, 0)
+    eps1 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.025) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.025, 0)
+    eps2 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.075) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.075, 0)
+    eps3 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.125) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.125, 0)
+    eps4 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.175) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.175, 0)
+    eps5 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.225) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.225, 0)
+    eps6 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.275) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.275, 0)
+    eps7 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.325) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.325, 0)
+    eps8 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.375) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.375, 0)
+    eps9 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.425) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.425, 0)
+    eps10 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.475) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.475, 0)
+    eps11 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.525) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.525, 0)
+    eps12 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.575) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.575, 0)
+    eps13 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.625) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.625, 0)
+    eps14 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.675) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.675, 0)
+    eps15 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.725) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.725, 0)
+    eps16 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.775) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.775, 0)
+    eps17 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.825) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.825, 0)
+    eps18 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.875) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.875, 0)
+    eps19 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.925) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.925, 0)
+    eps20 <- (1 - flag_linear_efficacy_c2c) * exp(-a_eps * 0.975) + flag_linear_efficacy_c2c * max(1 - b_eps * 0.975, 0)
 
     # Infection pressure per target cell (1/day): cell-to-cell transmission by
     # infected cells of every status plus cell-free infection.
@@ -367,7 +367,7 @@ Guo_2021_hiv_activation <- function() {
       (1 - eps12) * infected12 + (1 - eps13) * infected13 + (1 - eps14) * infected14 +
       (1 - eps15) * infected15 + (1 - eps16) * infected16 + (1 - eps17) * infected17 +
       (1 - eps18) * infected18 + (1 - eps19) * infected19 + (1 - eps20) * infected20)
-    infrate <- cellrate + (1 - eps_free) * kfree * virus
+    infrate <- cellrate + (1 - efficacy_cellfree) * k_cellfree * virus
 
     target(0) <- lambda / kdeath
     d/dt(target) <- lambda - kdeath * target - infrate * target

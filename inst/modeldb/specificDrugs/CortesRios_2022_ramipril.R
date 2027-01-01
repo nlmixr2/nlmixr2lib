@@ -43,19 +43,8 @@ CortesRios_2022_ramipril <- function() {
     "acro12",
     "amp24",
     "acro24",
-    "kout_sbp",
-    "kout_dbp",
-    "ka",
-    "amp_ka",
     "acro_ka",
-    "fvd",
-    "ic50",
-    "imax",
-    "hill",
-    "keprod",
-    "kemet",
-    "km",
-    "amp_keprod",
+    "ratio_fdepot_vc",
     "acro_keprod"
   )
   population <- list(
@@ -93,17 +82,17 @@ CortesRios_2022_ramipril <- function() {
     label("Amplitude of the circadian absorption rate (1/h)") # Table E, ramipril 'Aa' = 0.079
     acro_ka <- -67.451
     label("Acrophase of the circadian absorption rate, radians (unitless)") # Table E, ramipril 'Oa' = -67.451
-    keprod <- 1.06
+    kel_prodrug <- 1.06
     label("Mean prodrug elimination rate constant (1/h)") # Table E, ramipril 'Ke1' = 1.06
     amp_keprod <- 0.984
     label("Amplitude of the circadian prodrug-elimination rate (1/h)") # Table E, ramipril 'Ae1' = 0.984
     acro_keprod <- -85.747
     label("Acrophase of the circadian prodrug-elimination rate, radians (unitless)") # Table E, ramipril 'Oe1' = -85.747
-    km <- 0.032
+    kmet <- 0.032
     label("Prodrug-to-metabolite conversion rate constant (1/h)") # Table E, ramipril 'Km' = 0.032
-    kemet <- 3.364
+    kel_metabolite <- 3.364
     label("Mean active-metabolite elimination rate constant (1/h)") # Table E, ramipril 'Ke2' = 3.364
-    fvd <- 0.171
+    ratio_fdepot_vc <- 0.171
     label("Bioavailability over volume of distribution, F/Vd estimated directly as Vd is not reported (1/L)") # Table E, ramipril 'F/Vd' = 0.171
     ic50 <- fixed(0.295)
     label("Metabolite concentration for 50% inhibition, literature value used as a plain number (unitless)") # Table C, ramipril 'IC50' = 0.295 nM [ramiprilat (active metabolite)]
@@ -124,12 +113,12 @@ CortesRios_2022_ramipril <- function() {
     # Circadian PK rate constants (Eq 13); constants without a retained circadian
     # term are held at their mean value for the selected model.
     kat <- ka + amp_ka * cos(2 * pi / 24 * t + acro_ka)
-    keprod_t <- keprod + amp_keprod * cos(2 * pi / 24 * t + acro_keprod)
-    kemet_t <- kemet
+    keprod_t <- kel_prodrug + amp_keprod * cos(2 * pi / 24 * t + acro_keprod)
+    kemet_t <- kel_metabolite
     # Two-compartment prodrug/metabolite PK (Eqs 8-10); concentrations lumped with F/Vd.
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- fvd * depot * kat - (keprod_t + km) * central
-    d/dt(metabolite) <- km * central - kemet_t * metabolite
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + kmet) * central
+    d/dt(metabolite) <- kmet * central - kemet_t * metabolite
     # Fractional inhibition of BP production by the ACTIVE METABOLITE (Eqs 11-12).
     inh <- imax * metabolite^hill / (ic50^hill + metabolite^hill)
     # Indirect-response systolic and diastolic blood pressure.

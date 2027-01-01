@@ -65,15 +65,15 @@ collects them in one place for review.
 
 | Equation / parameter | Value (as encoded) | Source location |
 |----------------------|--------------------|-----------------|
-| `theta_wk4_sri`      | `logit(0.170)` = -1.587 | Goteti 2024 Table 3 (probability-scale 0.170) |
-| `delta_wk24_sri`     | `logit(0.469) - logit(0.170)` = +1.463 | Table 3 (probability-scale wk-24 value 0.469 for `theta_wk4 + delta_wk24`) |
-| `theta_wk4_bicla`    | `logit(0.247)` = -1.115 | Table 3 (probability-scale 0.247) |
-| `delta_wk24_bicla`   | `logit(0.412) - logit(0.247)` = +0.760 | Table 3 (probability-scale wk-24 value 0.412 for `theta_wk4 + delta_wk24`) |
+| `disease_latent_wk4_sri`      | `logit(0.170)` = -1.587 | Goteti 2024 Table 3 (probability-scale 0.170) |
+| `change_latent_wk24_sri`     | `logit(0.469) - logit(0.170)` = +1.463 | Table 3 (probability-scale wk-24 value 0.469 for `theta_wk4 + delta_wk24`) |
+| `disease_latent_wk4_bicla`    | `logit(0.247)` = -1.115 | Table 3 (probability-scale 0.247) |
+| `change_latent_wk24_bicla`   | `logit(0.412) - logit(0.247)` = +0.760 | Table 3 (probability-scale wk-24 value 0.412 for `theta_wk4 + delta_wk24`) |
 | `lthalf` (t_1/2)     | log(4.51) = 1.506  | Table 3 (t_1/2 = 4.51 wk) |
 | `c_SRI5`             | 0.586              | Table 3 c_2,SRI |
 | `c_SRI6`             | 0.693              | Table 3 c_3,SRI |
-| `beta_sledai_mu`     | 0.208              | Table 3 beta_SLEDAI,0 |
-| `beta_sledai_delta`  | 0.255              | Table 3 beta_SLEDAI,delta |
+| `coef_sledai_baseline`     | 0.208              | Table 3 beta_SLEDAI,0 |
+| `coef_sledai_change`  | 0.255              | Table 3 beta_SLEDAI,delta |
 | `Emax_ANIF`          | 0.257              | Table 4 (anifrolumab i.v. q4w) |
 | `ED50_ANIF`          | 259 mg             | Table 4 |
 | `Emax_BEL`           | 0.165              | Table 4 (belimumab i.v. q2wx3+q4w) |
@@ -329,8 +329,8 @@ sim_bel |>
 # Baseline SLEDAI covariate effect
 
 Higher baseline SLEDAI increases both baseline latent activity (via
-`beta_sledai_mu = 0.208`) and long-term latent change (via
-`beta_sledai_delta = 0.255`), so higher-severity cohorts show larger
+`coef_sledai_baseline = 0.208`) and long-term latent change (via
+`coef_sledai_change = 0.255`), so higher-severity cohorts show larger
 placebo response probabilities.
 
 ```{r sledai-sweep, fig.cap = "Placebo + SoC SRI-4 response probability at 1 year across baseline-SLEDAI values from 8 to 14 (covering the observed across-arm range in Goteti 2024 Table 2)."}

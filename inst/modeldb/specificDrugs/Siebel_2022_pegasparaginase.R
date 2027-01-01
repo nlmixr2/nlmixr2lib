@@ -162,6 +162,8 @@ Siebel_2022_pegasparaginase <- function() {
     notes = "Demographics from Siebel 2022 Table 1; the female percentage is 602/1444. Samples were scheduled before the first dose of each treatment phase and 7 and 14 days after each dose (ESM Table S1). Anti-PEG antibody levels were available for 2082 samples before and 6412 samples after administration (Table 2). Samples at or after a hypersensitivity reaction or silent inactivation (activity below 100 U/L within 8 days and/or below the LLOQ within 15 days) were EXCLUDED, so the model describes standard elimination only (Section 2.2, Fig. 1). NONMEM 7.4.4, FOCE with interaction; 1000-replicate bootstrap, 97.8 percent successful (Table 3)."
   )
 
+  paper_specific_parameters <- c("labpeg_igm_hinge")
+
   ini({
     # ---- Structural PK -----------------------------------------------------
     # Siebel 2022 Table 3, 'Final covariate model' column. The table quotes V,

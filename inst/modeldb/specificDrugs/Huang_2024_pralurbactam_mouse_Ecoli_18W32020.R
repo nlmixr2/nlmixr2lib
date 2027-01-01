@@ -139,9 +139,9 @@ Huang_2024_pralurbactam_mouse_Ecoli_18W32020 <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
-    d/dt(t_above_ct) <- (Cu > cthres) * (t < 24)
+    d/dt(t_above_ct) <- (Cc_unbound > cthres) * (t < 24)
     pct_ft_ct <- max(100 * t_above_ct / 24, 0)
 
     dlog10cfu <- e0 - emax * pct_ft_ct^hill / (ec50^hill + pct_ft_ct^hill)

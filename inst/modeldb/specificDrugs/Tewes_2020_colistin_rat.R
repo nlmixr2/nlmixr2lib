@@ -75,12 +75,14 @@ Tewes_2020_colistin_rat <- function() {
     elf = list(analyte = "colistin", units = "mg/kg", specimen = "epithelial lining fluid", verified = TRUE)
   )
 
+  paper_specific_parameters <- c("lk_depot_elf")
+
   ini({
     lcl <- log(0.39); label("Total systemic clearance CLT (L/h/kg)") # Table A1: CLT = 0.39 L/h/kg (RSE 5%)
     lvc <- log(0.22); label("Central volume of distribution Vc (L/kg)") # Table A1: Vc = 0.22 L/kg (RSE 7%)
     lq <- log(0.32); label("Central-peripheral distribution clearance Q (L/h/kg)") # Table A1: Q = 0.32 L/h/kg (RSE 1%)
     lvp <- log(0.18); label("Peripheral volume of distribution Vp (L/kg)") # Table A1: Vp = 0.18 L/kg (RSE 1%)
-    lka <- log(2.39); label("First-order transfer rate depot to ELF ka (1/h)") # Table A1: ka = 2.39 /h (RSE 1%)
+    lk_depot_elf <- log(2.39); label("First-order transfer rate depot to ELF ka (1/h)") # Table A1: ka = 2.39 /h (RSE 1%)
     logitfdepot <- qlogis(0.64); label("Aerosol systemic bioavailability Faero (fraction)") # Table A1: Faero = 64% (RSE 6%)
     lq_elf <- log(3.0e-5); label("Two-way plasma-ELF diffusion clearance QELF (L/h/kg)") # Table A1: QELF = 3.0e-5 L/h/kg (RSE 1%)
     lv_elf <- fixed(log(30e-6)); label("ELF compartment volume VELF (L/kg)") # Table A1: VELF = 30e-6 L/kg (fixed)
@@ -103,7 +105,7 @@ Tewes_2020_colistin_rat <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ka <- exp(lka)
+    k_depot_elf <- exp(lk_depot_elf)
     fdepot <- expit(logitfdepot + etalogitfdepot)
     q_elf <- exp(lq_elf)
     v_elf <- exp(lv_elf)
@@ -119,8 +121,8 @@ Tewes_2020_colistin_rat <- function() {
     # Symmetric two-way diffusion on unbound drug; net flux ELF -> central
     diffFlux <- q_elf * (Celf - fu * Cc)
 
-    d/dt(depot) <- -ka * depot
-    d/dt(elf) <- ka * depot - diffFlux - vin
+    d/dt(depot) <- -k_depot_elf * depot
+    d/dt(elf) <- k_depot_elf * depot - diffFlux - vin
     d/dt(central) <- diffFlux + vin - cl * Cc - q * (Cc - Cp)
     d/dt(peripheral1) <- q * (Cc - Cp)
     f(depot) <- fdepot

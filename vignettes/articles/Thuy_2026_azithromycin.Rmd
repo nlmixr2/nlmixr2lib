@@ -1,0 +1,329 @@
+---
+title: "Intracellular azithromycin against Salmonella Typhi (Thuy 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intracellular azithromycin against Salmonella Typhi (Thuy 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Thuy 2026 built a THP-1 human macrophage infection model to measure the
+intracellular and extracellular killing of *Salmonella* Typhi by azithromycin,
+for azithromycin-susceptible (AzithS, MIC 6-16 mg/L) and azithromycin-resistant
+(AzithR, MIC 96 to >256 mg/L, carrying AcrB R717Q/R717L) isolates. For each
+compartment and resistance class it fitted a sigmoid Emax model (Hill slope
+fixed at 1) of the 24 h change in log10 CFU/mL against the azithromycin
+concentration, and it measured how azithromycin accumulates inside the
+macrophages. Five models are packaged, sharing this vignette.
+
+| Model file | Compartment | Isolates | Driver | Source |
+|---|---|---|---|---|
+| `Thuy_2026_azithromycin_intracellular_susceptible` | intracellular | AzithS (n = 8) | conc / MIC | Table 2, Intracellular, n = 8 |
+| `Thuy_2026_azithromycin_extracellular_susceptible` | extracellular | AzithS (n = 8) | conc / MIC | Table 2, Extracellular, n = 8 |
+| `Thuy_2026_azithromycin_intracellular_resistant` | intracellular | AzithR (n = 8) | conc (mg/L) | Table 3, Intracellular, n = 8 |
+| `Thuy_2026_azithromycin_extracellular_resistant` | extracellular | AzithR (n = 8) | conc (mg/L) | Table 3, Extracellular, n = 8 |
+| `Thuy_2026_azithromycin_accumulation` | THP-1 uptake | uninfected macrophages | conc (mg/L) | Table 1 / Figure 1D |
+
+* Citation: `r rxode2::rxode(readModelDb("Thuy_2026_azithromycin_intracellular_susceptible"))$reference`
+* Article: <https://doi.org/10.1016/j.ebiom.2026.106447> (PMCID: PMC13524848, open access)
+
+The paper has no structural PK model: azithromycin is applied at a fixed medium
+concentration, so there is no concentration-time profile to simulate and no
+PKNCA section. The exposure enters the four killing models through the covariate
+`CONC_AZITHROMYCIN_MGL` (with `MIC` for the AzithS models, which use the
+concentration standardised as a multiple of MIC), and the accumulation model
+maps that same extracellular concentration to the 24 h intracellular
+concentration.
+
+```{r stems}
+fits <- tibble::tribble(
+  ~fit,                       ~compartment,    ~class,
+  "intracellular_susceptible", "intracellular", "AzithS",
+  "extracellular_susceptible", "extracellular", "AzithS",
+  "intracellular_resistant",   "intracellular", "AzithR",
+  "extracellular_resistant",   "extracellular", "AzithR"
+) |>
+  mutate(stem = paste0("Thuy_2026_azithromycin_", fit))
+```
+
+# Population
+
+The pharmacodynamic "population" is 16 *S.* Typhi clinical isolates from Nepal
+(Supplementary Table 1): eight azithromycin-susceptible (genotype 4.3.1.2, no
+AcrB mutation, MIC 6-16 mg/L) and eight azithromycin-resistant (AcrB R717L or
+R717Q, MIC 96 to >256 mg/L; ACT105-032 and ACT105-033 are from the ACT-South
+Asia trial). THP-1 macrophages (ATCC TIB-202) were infected at MOI 10 for 45
+min, reaching about 1e5 CFU/mL intracellular, extracellular bacteria were
+cleared with gentamicin, and the cells were exposed to azithromycin for 24 h
+(0.1-8 x MIC for AzithS, 0.4-128 mg/L for AzithR; 128 mg/L was the maximum
+non-toxic concentration). Intracellular and extracellular bacteria were
+enumerated by CFU at 0.5, 2, 4 and 24 h, three biological replicates per
+isolate. Azithromycin uptake was quantified by LC-MS/MS in uninfected
+macrophages and converted to an intracellular concentration using the average
+macrophage volume (4989.9 um^3).
+
+# Source trace
+
+| Item | Value(s) | Source |
+|---|---|---|
+| Sigmoid Emax equation (Hill slope 1), E = Emin + (Emax - Emin) * X / (X + EC50) | -- | Data analysis (three-parameter logistic) |
+| Driver X = conc / MIC (AzithS) or conc in mg/L (AzithR) | covariates `CONC_AZITHROMYCIN_MGL`, `MIC` | Figures 2-4 x-axes |
+| `e0` = Emin (net growth at zero drug) | 0.62 / 3.78 / 3.54 / 3.73 | Table 2 Intra/Extra n=8; Table 3 Intra/Extra n=8 |
+| `emax` = Emax (net kill at saturating drug) | -1.65 / -0.91 / -1.66 / -0.84 | same |
+| `lec50` = log(EC50) | log(1.06) / log(0.18) / log(11.71) / log(6.64) | same (xMIC for AzithS, mg/L for AzithR) |
+| `addSd` | fixed(0) | not reported (R^2 only) |
+| Static concentration Cs (validation target) | 0.39 / 0.72 x MIC; 24.55 / 29.31 mg/L | Table 2/3 Cs columns |
+| Accumulation, intracellular = Ymax * (1 - exp(-k * conc)) | Ymax = 4090, k = 0.004867 (maintainer refit of Table 1) | Methods; Figure 1D; Table 1 |
+| Intracellular EC50i / Csi (validation targets) | AzithS 126.63-337.69 / 46.86-123.78; AzithR 226.58 / 460.63 | Tables 2-3 |
+
+# The equation and its concentration form
+
+GraphPad fitted the three-parameter logistic in the log-concentration variable
+`X = log10(conc)` (or `log10(conc/MIC)` for the AzithS models). The paper prints
+it as `Y = Emin + (Emax - Emin) / (10^(-logEC50 + X) + 1)`. Read literally the
+`10^(X - logEC50)` term would send the curve to `Emax` at *low* concentration
+and `Emin` at *high* concentration, the reverse of the stated roles (Emin is the
+increase in CFU at an infinitely low concentration, Emax the decrease at an
+infinitely high concentration). The orientation that matches those definitions
+is the standard GraphPad "log(agonist) vs response" form
+`Y = Emin + (Emax - Emin) / (1 + 10^(logEC50 - X))`, and substituting
+`X = log10(conc)` collapses `10^(logEC50 - X)` to `EC50 / conc`, so the model
+is written on the natural concentration scale as
+
+```
+E = Emin + (Emax - Emin) * conc / (conc + EC50)
+```
+
+which is a Hill-1 Emax curve: `E = Emin` at zero drug, `E -> Emax` at saturating
+drug, and `E` halfway between them at `conc = EC50`. The static concentration Cs
+reported by the paper (where `E = 0`, no net change from the inoculum) is a
+nonlinear function of the three parameters and is used below as an independent
+known-answer check.
+
+```{r solve-helper}
+# Solve one packaged killing model at a vector of driver concentrations. The
+# models have no ODE state; each observation row returns the sigmoid at that
+# row's covariates. For AzithS the driver is conc/MIC, so pass MIC = 1 and feed
+# the x-MIC value directly; for AzithR the driver is the absolute mg/L value.
+solve_conc <- function(stem, values, mic = 1) {
+  ev <- data.frame(id = seq_along(values), time = 24, evid = 0, amt = NA_real_,
+                   CONC_AZITHROMYCIN_MGL = values, MIC = mic)
+  out <- as.data.frame(rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+```
+
+# Replicating the concentration-response curves (Figures 2-4)
+
+Figures 2 and 4A plot the AzithS curves against the concentration in multiples
+of MIC; Figures 3 and 4B plot the AzithR curves against the absolute
+concentration in mg/L. The two panels below redraw the four pooled curves on
+their own axes, with the bacteriostasis line (`E = 0`) marked.
+
+```{r curves-azithS, fig.cap = "Pooled AzithS intracellular and extracellular sigmoid Emax curves (Thuy 2026 Figure 2C / Figure 4A), change in log10 CFU/mL over 24 h against azithromycin in multiples of MIC."}
+grid_xmic <- c(0, 10^seq(-2, 1, length.out = 120))
+curves_S <- bind_rows(
+  tibble(compartment = "intracellular", xmic = grid_xmic,
+         effect = solve_conc(fits$stem[1], grid_xmic, mic = 1)),
+  tibble(compartment = "extracellular", xmic = grid_xmic,
+         effect = solve_conc(fits$stem[2], grid_xmic, mic = 1))
+)
+ggplot(curves_S, aes(xmic, effect, colour = compartment)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(x = "Azithromycin (multiples of MIC)",
+       y = "Change in log10 CFU/mL over 24 h", colour = NULL) +
+  theme_bw()
+```
+
+```{r curves-azithR, fig.cap = "Pooled AzithR intracellular and extracellular sigmoid Emax curves (Thuy 2026 Figure 3 / Figure 4B), change in log10 CFU/mL over 24 h against azithromycin in mg/L."}
+grid_mgl <- c(0, 10^seq(-1, 3, length.out = 120))
+curves_R <- bind_rows(
+  tibble(compartment = "intracellular", conc = grid_mgl,
+         effect = solve_conc(fits$stem[3], grid_mgl)),
+  tibble(compartment = "extracellular", conc = grid_mgl,
+         effect = solve_conc(fits$stem[4], grid_mgl))
+)
+ggplot(curves_R, aes(conc, effect, colour = compartment)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(x = "Azithromycin (mg/L)",
+       y = "Change in log10 CFU/mL over 24 h", colour = NULL) +
+  theme_bw()
+```
+
+# Validation gate: structural behaviour
+
+```{r structure-gate}
+pars <- tibble::tribble(
+  ~stem,          ~emin, ~emax,  ~ec50,
+  fits$stem[1],   0.62,  -1.65,  1.06,
+  fits$stem[2],   3.78,  -0.91,  0.18,
+  fits$stem[3],   3.54,  -1.66,  11.71,
+  fits$stem[4],   3.73,  -0.84,  6.64
+)
+
+# Each curve starts at Emin at zero drug, falls monotonically, never passes
+# Emax, and equals the midpoint at conc = EC50.
+for (i in seq_len(nrow(pars))) {
+  g <- c(0, 10^seq(-3, 4, length.out = 400))
+  y <- solve_conc(pars$stem[i], g)
+  stopifnot(
+    abs(y[1] - pars$emin[i]) < 1e-9,          # E(0) = Emin
+    all(diff(y) <= 1e-12),                     # monotone non-increasing
+    min(y) >= pars$emax[i] - 1e-9              # never below Emax
+  )
+  half <- solve_conc(pars$stem[i], pars$ec50[i])
+  stopifnot(abs(half - (pars$emin[i] + pars$emax[i]) / 2) < 1e-9)  # EC50 midpoint
+}
+```
+
+# Validation gate: the published static concentrations
+
+The check inverts each packaged model for the concentration at which the net
+24 h change is zero (bacteriostasis) and compares it against the Cs the paper
+reports in Tables 2 and 3. This is a cross-method check, not an identity: the
+paper obtained EC50 from the Hill fit but Cs "by graphical interpolation"
+(Tables 2-3, footnote e), so the Hill-inverted Cs here and the paper's graphical
+Cs are two readings of the same curve and agree to within about 4%. The
+inversion is done on `rxSolve()` output, so it exercises the packaged file
+rather than a copy of the equation.
+
+```{r cs-gate}
+invert_zero <- function(stem, upper, mic = 1) {
+  uniroot(function(x) solve_conc(stem, x, mic) - 0, c(1e-8, upper), tol = 1e-10)$root
+}
+
+cs <- tibble::tribble(
+  ~fit,                        ~stem,        ~unit,   ~published, ~upper,
+  "AzithS intracellular",      fits$stem[1], "x MIC", 0.39,       1e3,
+  "AzithS extracellular",      fits$stem[2], "x MIC", 0.72,       1e3,
+  "AzithR intracellular",      fits$stem[3], "mg/L",  24.55,      1e4,
+  "AzithR extracellular",      fits$stem[4], "mg/L",  29.31,      1e4
+) |>
+  rowwise() |>
+  mutate(simulated = invert_zero(stem, upper)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+cs |>
+  select(fit, unit, published, simulated, pct_diff) |>
+  mutate(simulated = round(simulated, 2), pct_diff = round(pct_diff, 1)) |>
+  rename("Model" = fit, "Unit" = unit, "Published Cs" = published,
+         "Packaged model Cs" = simulated, "% difference" = pct_diff) |>
+  knitr::kable()
+
+# Hill-inverted Cs agrees with the paper's graphically interpolated Cs within 5%.
+stopifnot(all(abs(cs$pct_diff) < 5))
+```
+
+# Validation gate: the THP-1 accumulation curve
+
+The accumulation model is a maintainer least-squares refit of the four 24 h
+data points of Table 1 (the paper gives the fitted Ymax and k only on the
+Figure 1D graph). The decisive check is that -- fed the extracellular EC50 and
+Cs of the killing models -- it reproduces the paper's own printed intracellular
+EC50i and Csi, including the headline thresholds (AzithS Csi 46.86-123.78 mg/L;
+AzithR Csi 460.63 mg/L), since that conversion is the whole use of the curve.
+
+```{r accum-gate}
+acc_stem <- "Thuy_2026_azithromycin_accumulation"
+acc <- function(x) solve_conc(acc_stem, x)
+
+# Table 1, 24 h column: 0.4 -> 26.61, 8 -> 146.15, 16 -> 311.38, 128 -> 1896.32.
+tab1 <- tibble(extracellular = c(0.4, 8, 16, 128),
+               published = c(26.61, 146.15, 311.38, 1896.32)) |>
+  mutate(model = acc(extracellular),
+         pct_diff = 100 * (model - published) / published)
+tab1 |>
+  mutate(across(c(model, pct_diff), \(x) round(x, 1))) |>
+  rename("Extracellular (mg/L)" = extracellular, "Table 1 intracellular (mg/L)" = published,
+         "Packaged model (mg/L)" = model, "% difference" = pct_diff) |>
+  knitr::kable()
+# The 8, 16 and 128 mg/L points, which bracket the EC50 and Cs of every killing
+# model, are reproduced within 10%. The 0.4 mg/L point (I/E ratio 72, far above
+# the ~20 seen from 8 mg/L upward) cannot lie on the same one-phase association
+# curve as the higher points and is underfit by design; it is below the EC50 and
+# Cs of every model, so it does not affect the EC50i / Csi conversion.
+hi <- tab1$extracellular >= 8
+stopifnot(max(abs(tab1$pct_diff[hi])) < 10)
+
+# End-to-end: extracellular Cs of the intracellular killing models, pushed
+# through the accumulation curve, reproduces the printed intracellular Csi.
+# AzithS pooled Cs = 0.39 x MIC over MIC 6-16 mg/L -> Csi 46.86-123.78 mg/L.
+csi_S <- acc(0.39 * c(6, 16))
+stopifnot(abs(csi_S[1] - 46.86) / 46.86 < 0.05,
+          abs(csi_S[2] - 123.78) / 123.78 < 0.05)
+# AzithR pooled Cs = 24.55 mg/L -> Csi 460.63 mg/L.
+csi_R <- acc(24.55)
+stopifnot(abs(csi_R - 460.63) / 460.63 < 0.03)
+
+# AzithS pooled EC50 = 1.06 x MIC over MIC 6-16 -> EC50i 126.63-337.69 mg/L.
+ec50i_S <- acc(1.06 * c(6, 16))
+stopifnot(abs(ec50i_S[1] - 126.63) / 126.63 < 0.05,
+          abs(ec50i_S[2] - 337.69) / 337.69 < 0.05)
+
+cat(sprintf("AzithS Csi %.1f-%.1f mg/L (printed 46.86-123.78)\n", csi_S[1], csi_S[2]))
+cat(sprintf("AzithR Csi %.1f mg/L (printed 460.63)\n", csi_R))
+```
+
+These intracellular thresholds carry the paper's clinical message: AzithS
+isolates are controlled at intracellular azithromycin levels (about 47-124
+mg/L) that overlap the concentration reached in human white blood cells after a
+3 day 500 mg oral course (42.9 mg/L on day 1, 114 mg/L on day 3), whereas AzithR
+isolates need about 461 mg/L intracellularly -- far above anything achievable --
+consistent with the three AzithR typhoid patients who failed azithromycin.
+
+# Assumptions and deviations
+
+* **Pooled parameters, not a population model.** Each killing model uses the
+  pooled (n = 8) fit of Tables 2 and 3, the combined curves of Figure 4. The
+  per-isolate fits (Table 3 for AzithR, Supplementary Table 2 for AzithS) span a
+  wide range, especially AzithR intracellular (EC50 1.84-64.28 mg/L, Csi
+  162.31-959.78 mg/L); the pooled fit averages this and has a lower goodness of
+  fit (R^2 0.825 intracellular, 0.704 extracellular). The 95% CIs in the tables
+  are fit uncertainty, not between-isolate variance, so there are no eta
+  parameters and `addSd` is fixed at 0 for typical-value simulation.
+* **Equation orientation.** The printed GraphPad equation
+  `10^(-logEC50 + X)` is written here in the orientation that matches the stated
+  Emin / Emax definitions (`1 + 10^(logEC50 - X)`), i.e. `Emin + (Emax - Emin) *
+  conc / (conc + EC50)`. The reproduced static concentrations confirm the
+  orientation.
+* **Hill slope.** Fixed at 1 by the authors (three-parameter logistic), so no
+  Hill coefficient is estimated; the model hardcodes the slope-1 form.
+* **Accumulation parameters are a maintainer refit.** Ymax = 4090 mg/L and
+  k = 0.004867 L/mg were obtained by least squares from the four 24 h points of
+  Table 1 because Thuy 2026 reports the fitted values only on the Figure 1D
+  graph, which is not on disk. The refit reproduces the 8, 16 and 128 mg/L
+  points of Table 1 and the printed intracellular EC50i and Csi (above) within a
+  few percent, which is the evidence that it matches the authors' curve. The
+  0.4 mg/L point (intracellular 26.61 mg/L, an I/E ratio of 72 against the ~20
+  seen from 8 mg/L upward) is underfit to about 8 mg/L: a single one-phase
+  association cannot carry both a 72-fold ratio at 0.4 mg/L and a 20-fold ratio
+  at 8-128 mg/L, so any such curve (the authors' included) misses the lowest
+  point. It lies below the EC50 and Cs of every killing model, so it does not
+  affect the EC50i / Csi conversion the curve exists for. The extrapolated Ymax
+  (well above the highest measured 1896 mg/L at 128 mg/L extracellular) is
+  poorly determined by four points and should not be read as a measured
+  saturation level.
+* **Driver units.** The AzithS models are driven by the concentration as a
+  multiple of MIC (the x-axis that collapses the per-MIC-group curves in Figure
+  2); supply `CONC_AZITHROMYCIN_MGL` in mg/L and `MIC` in mg/L and the model
+  forms the ratio. The AzithR models are driven by the absolute concentration in
+  mg/L (Figure 3), so `MIC` is not used.
+* **No PK.** There is no structural PK model and no concentration-time profile;
+  the models map a static applied concentration to a 24 h effect, so there is no
+  PKNCA validation.

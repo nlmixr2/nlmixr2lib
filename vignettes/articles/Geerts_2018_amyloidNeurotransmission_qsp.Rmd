@@ -95,8 +95,8 @@ trajectory.
 | `fracRed40`, `fracRed42` | Results, "Therapeutic amyloid-beta interventions" | "Patients on the active drugs have a proportionally lower A-beta40 and A-beta42 increase according to their biomarker change" |
 
 `x` is the A-beta40 load and `y` the A-beta42 load. Note that in both branches
-the A-beta42 term carries `alpha*` (`alpha_ab42`); only the `(x0 - x)` term in
-(1B) carries `alpha` (`alpha_ab40`). The two branches agree at `x = x0`, where
+the A-beta42 term carries `alpha*` (`slope_nmda_ab42`); only the `(x0 - x)` term in
+(1B) carries `alpha` (`slope_nmda_ab40`). The two branches agree at `x = x0`, where
 both reduce to `g0 * [1 + delta - y*alpha*]`.
 
 ## Parameters
@@ -115,8 +115,8 @@ knitr::kable(
 Every parameter is `fixed()`: the paper reports a single calibrated
 parameterisation and estimates nothing from a user's data.
 
-The coupling set (`x0_ab40 = 2`, `delta_g = 0.025`, `beta_a7 = 0.03`,
-`alpha_ab40 = 0.002`, `alpha_ab42 = 0.002`) is the **final** set, from the
+The coupling set (`x0_ab40 = 2`, `emax_nmda_ab40 = 0.025`, `slope_a7_abeta = 0.03`,
+`slope_nmda_ab40 = 0.002`, `slope_nmda_ab42 = 0.002`) is the **final** set, from the
 closing sentence of Results "Sensitivity analysis". The paper quotes two earlier
 sets that this supersedes: an exploratory set in "Constraining system parameters
 using clinical data" (`delta = 0.015`, `alpha = 0.0015`, `alpha* = 0.00035`,
@@ -132,15 +132,15 @@ using clinical data" (`delta = 0.015`, `alpha = 0.0015`, `alpha* = 0.00035`,
 | `neuron`, `synapse` | dimensionless | fraction of that subject's trial-baseline density |
 | `kloss_neuron`, `kloss_synapse` | 1 / week | fraction of baseline lost per week |
 | `x0_ab40`, `abeta_cutoff` | load units | positions on the A-beta40 axis |
-| `delta_g` | dimensionless | relative conductance increment |
-| `alpha_ab40`, `alpha_ab42`, `beta_a7` | 1 / load unit | slopes per load unit |
+| `emax_nmda_ab40` | dimensionless | relative conductance increment |
+| `slope_nmda_ab40`, `slope_nmda_ab42`, `slope_a7_abeta` | 1 / load unit | slopes per load unit |
 | `gNmdaRel`, `a7Rel` | dimensionless | ratios to the A-beta-free reference (`g0`, `activation0`) |
 
 Dimensional check on each ODE: `d/dt(abeta40)` is `[load units/week] x
 [dimensionless] x [dimensionless] = [load units]/[week]`. `d/dt(synapse)` is
 `[1/week] x [dimensionless] = 1/[week]`, matching a dimensionless state per
 week. In Equations (1A)/(1B)/(2) every additive term is dimensionless:
-`delta_g` and `delta_g*(x/x0)` directly, and `alpha*y`, `alpha*(x0-x)`,
+`emax_nmda_ab40` and `emax_nmda_ab40*(x/x0)` directly, and `alpha*y`, `alpha*(x0-x)`,
 `beta*(x+y)` as `[1/load unit] x [load units]`.
 
 # Setting up solves
@@ -288,7 +288,7 @@ stopifnot(
 )
 ```
 
-With `delta_g = 0` the beneficial arm disappears entirely -- the paper's key
+With `emax_nmda_ab40 = 0` the beneficial arm disappears entirely -- the paper's key
 sensitivity result, which it uses to argue that a neurostimulatory A-beta40
 effect is *necessary* to reproduce three independent clinical datasets.
 
@@ -299,7 +299,7 @@ no_delta <- vapply(
     ev <- data.frame(
       id = 1L, time = 0, evid = 0L, amt = NA_real_, APOE4_COUNT = 1,
       abeta40_bl = v, abeta42_bl = 0, frac_red40 = 0, frac_red42 = 0,
-      sw_mci = 0, delta_g = 0
+      sw_mci = 0, emax_nmda_ab40 = 0
     )
     rxode2::rxSolve(ui, ev, returnType = "data.frame")$gNmdaRel
   },

@@ -49,7 +49,7 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     "target_peripheral1",
     "complex_peripheral1"
   )
-  paper_specific_parameters <- c("lpdist")
+  paper_specific_parameters <- c("lkp_peripheral1", "ltdist", "lc_r_c", "lc_r_p")
 
   units <- list(
     time = "h",
@@ -163,7 +163,7 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     # =====================================================================
     lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half; 32.8 d converted; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 Fitted 2-compt: t_half = 32.8 d; stored in h so k_el = log(2)/thalf gives 1/h
     ltdist <- fixed(log(54.3))      ; label("Central-peripheral distribution half-time t_dist; Kapitanov 2025 Table S4 (h)")     # Kapitanov 2025 Table S4 Fitted 2-compt: t_dist,12 = 54.3 h
-    lpdist <- fixed(log(0.352))     ; label("Peripheral partition coefficient P_dist; Kapitanov 2025 Table S4 (unitless)")        # Kapitanov 2025 Table S4 Fitted 2-compt: P_dist,12 = 0.352
+    lkp_peripheral1 <- fixed(log(0.352))     ; label("Peripheral partition coefficient P_dist; Kapitanov 2025 Table S4 (unitless)")        # Kapitanov 2025 Table S4 Fitted 2-compt: P_dist,12 = 0.352
 
     # =====================================================================
     # IL4R receptor concentrations (Kapitanov 2025 Table S4 & Table S5).
@@ -205,7 +205,7 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     vp <- exp(lvp)         # L
     thalf <- exp(lthalf)   # h
     tdist <- exp(ltdist)   # h
-    pdist <- exp(lpdist)   # unitless
+    kp_peripheral1 <- exp(lkp_peripheral1)   # unitless
     c_r_c <- exp(lc_r_c)   # nM
     c_r_p <- exp(lc_r_p)   # nM
     kdeg  <- exp(lkdeg)    # 1/h
@@ -221,9 +221,9 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     # Solve Eqs 6-7 for k_12, k_21:
     #   k_12 + k_21 = log(2) / tdist         (Eq 7)
     #   V_1 * k_12  = pdist * V_2 * k_21     (Eq 6, rearranged)
-    denom_tp <- vc + pdist * vp
+    denom_tp <- vc + kp_peripheral1 * vp
     k21 <- log(2) * vc / (tdist * denom_tp)
-    k12 <- pdist * vp * k21 / vc
+    k12 <- kp_peripheral1 * vp * k21 / vc
 
     # Target zero-order synthesis rate constant (Kapitanov 2025 Eq 23):
     # at steady state before dosing, k_syn * V = k_deg * R_ss (amounts).

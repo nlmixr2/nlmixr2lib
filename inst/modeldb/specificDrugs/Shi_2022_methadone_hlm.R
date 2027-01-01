@@ -38,29 +38,7 @@ Shi_2022_methadone_hlm <- function() {
     sep = " "
   )
   vignette <- "Shi_2022_methadone"
-  paper_specific_parameters <- c(
-    "vac",
-    "vvc",
-    "kabs",
-    "pl_r",
-    "pf_r",
-    "pr_r",
-    "plu_r",
-    "pk_r",
-    "ph_r",
-    "rcl_r",
-    "fup_r",
-    "vmaxvitro_r",
-    "pl_s",
-    "pf_s",
-    "pr_s",
-    "plu_s",
-    "pk_s",
-    "ph_s",
-    "rcl_s",
-    "fup_s",
-    "vmaxvitro_s"
-  )
+  paper_specific_parameters <- c("plu_r", "rcl_r", "vmaxvitro_r", "plu_s", "rcl_s", "vmaxvitro_s")
 
   units <- list(
     time = "h (30 once-daily oral doses; steady state reached by day 30 = 720 h)",
@@ -235,9 +213,9 @@ Shi_2022_methadone_hlm <- function() {
     label("Fat volume fraction of body weight (unitless)") # Table S4 / code VFc = 0.2142
     fvol_lung <- fixed(0.0076)
     label("Lung volume fraction of body weight (unitless)") # Table S4 / code VLuc = 0.0076
-    vac <- fixed(0.0198)
+    fvol_arterial <- fixed(0.0198)
     label("Arterial-blood volume fraction of body weight (unitless)") # Table S4 / code VAc = 0.0198
-    vvc <- fixed(0.0593)
+    fvol_venous <- fixed(0.0593)
     label("Venous-blood volume fraction of body weight (unitless)") # Table S4 / code VVc = 0.0593
     fvol_kidney <- fixed(0.004)
     label("Kidney volume fraction of body weight (unitless)") # Table S4 / code VKc = 0.004
@@ -266,7 +244,7 @@ Shi_2022_methadone_hlm <- function() {
     # Absorption -- shared by both enantiomers (no chiral difference
     # reported; Ke 2014, Badhan 2019). code / Table S5.
     # =====================================================================
-    kabs <- fixed(0.59)
+    ka <- fixed(0.59)
     label("Oral absorption rate constant (1/h)") # Table S5 / code ka = 0.59 (Foster 2000)
     fa <- fixed(0.88)
     label("Fraction absorbed, applied as bioavailability (fraction)") # Table S5 / code Fa = 0.88 (Ke 2014)
@@ -276,62 +254,62 @@ Shi_2022_methadone_hlm <- function() {
     # renal clearance, physicochemical constants and the average HLM
     # metabolic constants (Table 2, 25 Caucasian individual microsomes).
     # =====================================================================
-    pl_r <- fixed(12.53)
+    kp_liver_r_methadone <- fixed(12.53)
     label("R-methadone liver:blood partition coefficient (unitless)") # Table S5 / code PLRmet = 12.53
-    pf_r <- fixed(3.33)
+    kp_fat_r_methadone <- fixed(3.33)
     label("R-methadone fat:blood partition coefficient (unitless)") # Table S5 / code PFRmet = 3.33
-    pr_r <- fixed(12.53)
+    kp_richly_perfused_r_methadone <- fixed(12.53)
     label("R-methadone richly-perfused:blood partition coefficient (unitless)") # Table S5 / code PRRmet = 12.53
-    ps_r <- fixed(7.71)
+    kp_slowly_perfused_r_methadone <- fixed(7.71)
     label("R-methadone slowly-perfused:blood partition coefficient (unitless)") # Table S5 / code PSRmet = 7.71
     plu_r <- fixed(1.77)
     label("R-methadone lung:blood partition coefficient (unitless)") # Table S5 / code PLuRmet = 1.77
-    pk_r <- fixed(7.6)
+    kp_kidney_r_methadone <- fixed(7.6)
     label("R-methadone kidney:blood partition coefficient (unitless)") # Table S5 / code PKRmet = 7.6
-    ph_r <- fixed(4.93)
+    kp_heart_r_methadone <- fixed(4.93)
     label("R-methadone heart:blood partition coefficient (unitless)") # Table S5 / code PHRmet = 4.93
     rcl_r <- fixed(1.8)
     label("R-methadone renal clearance (L/h)") # Table S5 / code RCLRmet = 1.8 (Ke 2014)
-    mw_r <- fixed(309.4)
+    mw_r_methadone <- fixed(309.4)
     label("R-methadone molecular weight (g/mol)") # code MWRmet = 309.4
-    fup_r <- fixed(0.16)
+    fu_plasma_r <- fixed(0.16)
     label("R-methadone fraction unbound in plasma (unitless)") # code fupRmet = 0.16 (Ke 2014)
     bpr_r <- fixed(0.7)
     label("R-methadone blood:plasma ratio (unitless)") # code BPr = 0.7 (Hsu 2013; assumed equal for the enantiomers, Badhan 2019)
     vmaxvitro_r <- fixed(0.40)
     label("R-methadone in vitro HLM Vmax per mg microsomal protein (nmol/min/mg)") # Table 2 mean (25 Caucasian HLM) R-EDDP Vmax = 0.40
-    km_r <- fixed(155.1)
+    km_r_methadone <- fixed(155.1)
     label("R-methadone HLM Michaelis constant (uM)") # Table 2 mean (25 Caucasian HLM) R-EDDP Km = 155.1
 
     # =====================================================================
     # S-methadone -- partition coefficients, renal clearance, binding and
     # average HLM metabolic constants (Table 2, 25 Caucasian microsomes).
     # =====================================================================
-    pl_s <- fixed(11.99)
+    kp_liver_s_methadone <- fixed(11.99)
     label("S-methadone liver:blood partition coefficient (unitless)") # Table S5 / code PLSmet = 11.99
-    pf_s <- fixed(2.54)
+    kp_fat_s_methadone <- fixed(2.54)
     label("S-methadone fat:blood partition coefficient (unitless)") # Table S5 / code PFSmet = 2.54
-    pr_s <- fixed(11.99)
+    kp_richly_perfused_s_methadone <- fixed(11.99)
     label("S-methadone richly-perfused:blood partition coefficient (unitless)") # Table S5 / code PRSmet = 11.99
-    ps_s <- fixed(7.39)
+    kp_slowly_perfused_s_methadone <- fixed(7.39)
     label("S-methadone slowly-perfused:blood partition coefficient (unitless)") # Table S5 / code PSSmet = 7.39
     plu_s <- fixed(1.71)
     label("S-methadone lung:blood partition coefficient (unitless)") # Table S5 / code PLuSmet = 1.71
-    pk_s <- fixed(7.29)
+    kp_kidney_s_methadone <- fixed(7.29)
     label("S-methadone kidney:blood partition coefficient (unitless)") # Table S5 / code PKSmet = 7.29
-    ph_s <- fixed(4.73)
+    kp_heart_s_methadone <- fixed(4.73)
     label("S-methadone heart:blood partition coefficient (unitless)") # Table S5 / code PHSmet = 4.73
     rcl_s <- fixed(1.1)
     label("S-methadone renal clearance (L/h)") # Table S5 / code RCLSmet = 1.1 (Ke 2014)
-    mw_s <- fixed(309.4)
+    mw_s_methadone <- fixed(309.4)
     label("S-methadone molecular weight (g/mol)") # code MWSmet = 309.4
-    fup_s <- fixed(0.12)
+    fu_plasma_s <- fixed(0.12)
     label("S-methadone fraction unbound in plasma (unitless)") # code fupSmet = 0.12 (Ke 2014)
     bpr_s <- fixed(0.7)
     label("S-methadone blood:plasma ratio (unitless)") # code BPr = 0.7 (Hsu 2013; assumed equal for the enantiomers, Badhan 2019)
     vmaxvitro_s <- fixed(0.34)
     label("S-methadone in vitro HLM Vmax per mg microsomal protein (nmol/min/mg)") # Table 2 mean (25 Caucasian HLM) S-EDDP Vmax = 0.34
-    km_s <- fixed(111.3)
+    km_s_methadone <- fixed(111.3)
     label("S-methadone HLM Michaelis constant (uM)") # Table 2 mean (25 Caucasian HLM) S-EDDP Km = 111.3
   })
 
@@ -344,8 +322,8 @@ Shi_2022_methadone_hlm <- function() {
     vl <- fvol_liver * bw
     vf <- fvol_fat * bw
     vlu <- fvol_lung * bw
-    va <- vac * bw
-    vv <- vvc * bw
+    va <- fvol_arterial * bw
+    vv <- fvol_venous * bw
     vk <- fvol_kidney * bw
     vh <- fvol_heart * bw
     vr <- fvol_richly_perfused * bw
@@ -372,26 +350,26 @@ Shi_2022_methadone_hlm <- function() {
     # venous-effluent concentrations (tissue / partition coefficient).
     # ==================================================================
     cl_r <- liver_r / vl
-    cvl_r <- cl_r / pl_r
+    cvl_r <- cl_r / kp_liver_r_methadone
     cf_r <- fat_r / vf
-    cvf_r <- cf_r / pf_r
+    cvf_r <- cf_r / kp_fat_r_methadone
     cs_r <- slow_r / vs
-    cvs_r <- cs_r / ps_r
+    cvs_r <- cs_r / kp_slowly_perfused_r_methadone
     crr_r <- rich_r / vr
-    cvr_r <- crr_r / pr_r
+    cvr_r <- crr_r / kp_richly_perfused_r_methadone
     ck_r <- kidney_r / vk
-    cvk_r <- ck_r / pk_r
+    cvk_r <- ck_r / kp_kidney_r_methadone
     ch_r <- heart_r / vh
-    cvh_r <- ch_r / ph_r
-    clu_r <- lung_r / vlu
-    calu_r <- clu_r / plu_r
+    cvh_r <- ch_r / kp_heart_r_methadone
+    c_lung_r <- lung_r / vlu
+    calu_r <- c_lung_r / plu_r
     ca_r <- art_r / va
     cv_r <- ven_r / vv
 
     # Hepatic metabolism (umol/h): single Michaelis-Menten term on the
     # liver venous-effluent (free-of-partition) concentration; renal
     # clearance (umol/h) on the kidney effluent concentration.
-    rate_met_r <- vmax_r * cvl_r / (km_r + cvl_r)
+    rate_met_r <- vmax_r * cvl_r / (km_r_methadone + cvl_r)
     rate_clr_r <- rcl_r * cvk_r
 
     # ==================================================================
@@ -399,33 +377,33 @@ Shi_2022_methadone_hlm <- function() {
     # variant -- no enantiomeric interaction).
     # ==================================================================
     cl_s <- liver_s / vl
-    cvl_s <- cl_s / pl_s
+    cvl_s <- cl_s / kp_liver_s_methadone
     cf_s <- fat_s / vf
-    cvf_s <- cf_s / pf_s
+    cvf_s <- cf_s / kp_fat_s_methadone
     cs_s <- slow_s / vs
-    cvs_s <- cs_s / ps_s
+    cvs_s <- cs_s / kp_slowly_perfused_s_methadone
     crr_s <- rich_s / vr
-    cvr_s <- crr_s / pr_s
+    cvr_s <- crr_s / kp_richly_perfused_s_methadone
     ck_s <- kidney_s / vk
-    cvk_s <- ck_s / pk_s
+    cvk_s <- ck_s / kp_kidney_s_methadone
     ch_s <- heart_s / vh
-    cvh_s <- ch_s / ph_s
-    clu_s <- lung_s / vlu
-    calu_s <- clu_s / plu_s
+    cvh_s <- ch_s / kp_heart_s_methadone
+    c_lung_s <- lung_s / vlu
+    calu_s <- c_lung_s / plu_s
     ca_s <- art_s / va
     cv_s <- ven_s / vv
-    rate_met_s <- vmax_s * cvl_s / (km_s + cvl_s)
+    rate_met_s <- vmax_s * cvl_s / (km_s_methadone + cvl_s)
     rate_clr_s <- rcl_s * cvk_s
 
     # ==================================================================
     # R-methadone ODEs (amounts, umol). Oral dose enters agi_r via the
     # event table; Fa is applied as bioavailability below.
     # ==================================================================
-    d/dt(agi_r) <- -kabs * agi_r
+    d/dt(agi_r) <- -ka * agi_r
     d/dt(slow_r) <- qs * (ca_r - cvs_r)
     d/dt(rich_r) <- qr * (ca_r - cvr_r)
     d/dt(fat_r) <- qf * (ca_r - cvf_r)
-    d/dt(liver_r) <- ql * (ca_r - cvl_r) + kabs * agi_r - rate_met_r
+    d/dt(liver_r) <- ql * (ca_r - cvl_r) + ka * agi_r - rate_met_r
     d/dt(kidney_r) <- qk * (ca_r - cvk_r) - rate_clr_r
     d/dt(heart_r) <- qh * (ca_r - cvh_r)
     d/dt(lung_r) <- qc * (cv_r - calu_r)
@@ -439,11 +417,11 @@ Shi_2022_methadone_hlm <- function() {
     # ==================================================================
     # S-methadone ODEs.
     # ==================================================================
-    d/dt(agi_s) <- -kabs * agi_s
+    d/dt(agi_s) <- -ka * agi_s
     d/dt(slow_s) <- qs * (ca_s - cvs_s)
     d/dt(rich_s) <- qr * (ca_s - cvr_s)
     d/dt(fat_s) <- qf * (ca_s - cvf_s)
-    d/dt(liver_s) <- ql * (ca_s - cvl_s) + kabs * agi_s - rate_met_s
+    d/dt(liver_s) <- ql * (ca_s - cvl_s) + ka * agi_s - rate_met_s
     d/dt(kidney_s) <- qk * (ca_s - cvk_s) - rate_clr_s
     d/dt(heart_s) <- qh * (ca_s - cvh_s)
     d/dt(lung_s) <- qc * (cv_s - calu_s)
@@ -460,11 +438,11 @@ Shi_2022_methadone_hlm <- function() {
     # unbound value (fup / blood:plasma ratio). No residual-error or IIV
     # model -- this is a deterministic PBK model.
     # ==================================================================
-    cvblood_r <- cv_r * mw_r
-    cheart_r <- cvh_r * mw_r
-    fcheart_r <- cheart_r * fup_r / bpr_r
-    cvblood_s <- cv_s * mw_s
-    cheart_s <- cvh_s * mw_s
-    fcheart_s <- cheart_s * fup_s / bpr_s
+    cvblood_r <- cv_r * mw_r_methadone
+    cheart_r <- cvh_r * mw_r_methadone
+    cheart_r_unbound <- cheart_r * fu_plasma_r / bpr_r
+    cvblood_s <- cv_s * mw_s_methadone
+    cheart_s <- cvh_s * mw_s_methadone
+    cheart_s_unbound <- cheart_s * fu_plasma_s / bpr_s
   })
 }

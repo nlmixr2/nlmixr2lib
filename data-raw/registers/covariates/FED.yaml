@@ -1,4 +1,5 @@
-names: FED
+names:
+- FED
 type: binary
 scope: general
 units: (binary)

@@ -122,12 +122,12 @@ Bauer_2021_cgm097_gdf15 <- function() {
     # of production. Supplementary Data equations; Supplementary
     # Table S2, PD GDF-15 rows. IIV reported as CV%; variance = log(1 + CV^2).
     # ================================================================
-    lsg <- log(0.00078); label("Drug potency on GDF-15 production Sg (mL/ng)") # Table S2 PD GDF-15: Sg 0.00078 (RSE 12%)
+    lslope_gdf15 <- log(0.00078); label("Drug potency on GDF-15 production Sg (mL/ng)") # Table S2 PD GDF-15: Sg 0.00078 (RSE 12%)
     lkout <- log(0.08); label("First-order turnover (loss) rate constant of GDF-15 (1/h)") # Table S2 PD GDF-15: kout 0.08 (RSE 18%)
     lrbase <- log(2780); label("Baseline serum GDF-15 concentration gdfZ (pg/mL)") # Table S2 PD GDF-15: gdfZ 2780 (RSE 19%)
     lkin <- log(175); label("Zero-order GDF-15 production rate kin (pg/h)") # Table S2 PD GDF-15: kin 175 (RSE 15%)
 
-    etalsg ~ fixed(0.105802) # Table S2 PD GDF-15: IIV Sg 33.4% CV; log(1 + 0.334^2)
+    etalslope_gdf15 ~ fixed(0.105802) # Table S2 PD GDF-15: IIV Sg 33.4% CV; log(1 + 0.334^2)
     etalkout ~ 0.600277 # Table S2 PD GDF-15: IIV kout 90.7% CV (RSE 14%); log(1 + 0.907^2)
     etalrbase ~ 0.901802 # Table S2 PD GDF-15: IIV gdfZ 121% CV (RSE 11%); log(1 + 1.21^2)
     etalkin ~ 0.342448 # Table S2 PD GDF-15: IIV kin 63.9% CV (RSE 17%); log(1 + 0.639^2)
@@ -159,13 +159,13 @@ Bauer_2021_cgm097_gdf15 <- function() {
     Cc <- central / vc * 1000
 
     # ---- GDF-15 layer (type III indirect response) ----
-    sg <- exp(lsg + etalsg)
+    slope_gdf15 <- exp(lslope_gdf15 + etalslope_gdf15)
     kout <- exp(lkout + etalkout)
     kin <- exp(lkin + etalkin)
     rbase <- exp(lrbase + etalrbase)
 
     # Drug stimulation of the zero-order production rate.
-    egdf <- sg * Cc
+    egdf <- slope_gdf15 * Cc
 
     # Non-stationary initial condition: baseline is estimated
     # independently of kin / kout (gdf(0) = gdfZ, not kin / kout).

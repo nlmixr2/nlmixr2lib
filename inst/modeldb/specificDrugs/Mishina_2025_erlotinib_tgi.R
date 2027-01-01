@@ -10,7 +10,7 @@ Mishina_2025_erlotinib_tgi <- function() {
   )
   vignette <- "Mishina_2025_erlotinib_tumor_size"
   units <- list(time = "month", dosing = "mg", concentration = "cm (tumor size)")
-  paper_specific_residual_sds <- c("lambda_tumor_size")
+  paper_specific_residual_sds <- c("yeojohnson_resid_tumor_size")
 
   covariateData <- list(
     LDH = list(
@@ -39,10 +39,7 @@ Mishina_2025_erlotinib_tgi <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lambda_tumor_size",
-    "lres"
-  )
+  paper_specific_parameters <- c("yeojohnson_resid_tumor_size")
 
   population <- list(
     species = "human",
@@ -65,9 +62,9 @@ Mishina_2025_erlotinib_tgi <- function() {
     label("Typical baseline tumor size Base (cm)") # S4 TGI table: Base_pop = 6.9 (RSE 3.42%)
     lkkill <- log(0.164)
     label("Typical initial drug-induced tumor shrinkage rate constant kd (1/month)") # S4 TGI table: k_d_pop = 0.164 (RSE 25.2%)
-    lp <- log(0.0247)
+    lkgrow <- log(0.0247)
     label("Typical exponential tumor growth rate constant kg (1/month)") # S4 TGI table: k_g_pop = 0.0247 (RSE 15.6%)
-    lres <- log(0.9)
+    lkdecay_drug_effect <- log(0.9)
     label("Typical treatment-efficacy decay rate constant lambda (1/month)") # S4 TGI table: la_pop = 0.9 (RSE 26.7%)
 
     # Covariate effects: log(P_i) = log(P_pop) + beta * log(COV / median) for
@@ -81,26 +78,26 @@ Mishina_2025_erlotinib_tgi <- function() {
 
     # IIV. cov(Base, kd) = corr * omega_Base * omega_kd = -0.396 * 0.65 * 1.57 = -0.404118
     etalrbase + etalkkill ~ c(0.4225, -0.404118, 2.4649) # S4 TGI table: omega_Base = 0.65, omega_k_d = 1.57, corr_k_d_Base = -0.396
-    etalp ~ 2.1609 # S4 TGI table: omega_k_g = 1.47 -> 1.47^2
-    etalres ~ 4.1209 # S4 TGI table: omega_la = 2.03 -> 2.03^2
+    etalkgrow ~ 2.1609 # S4 TGI table: omega_k_g = 1.47 -> 1.47^2
+    etalkdecay_drug_effect ~ 4.1209 # S4 TGI table: omega_la = 2.03 -> 2.03^2
 
     # Residual error: additive on LN_DV = log(SLD + 1) (Model_Code/tgi_LN_DV_fit.txt),
     # i.e. a Yeo-Johnson transform with lambda = 0 for SLD >= 0.
     addSd <- 0.1
     label("Additive residual SD on the log(SLD + 1) scale (unitless)") # S4 TGI table: a = 0.1 (RSE 2.37%)
-    lambda_tumor_size <- fixed(0)
+    yeojohnson_resid_tumor_size <- fixed(0)
     label("Yeo-Johnson transform parameter for tumor size; 0 gives log(SLD + 1) (unitless)") # Model_Code/tgi_LN_DV_fit.txt: LN_DV = log(SLD + 1); Results: log transformation of SLD
   })
 
   model({
     rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + etalrbase)
     kkill <- exp(lkkill + cov_nlr_kkill * log(NLR / 3.72) + cov_smoke_kkill * SMOKE + etalkkill)
-    p <- exp(lp + etalp)
-    res <- exp(lres + etalres)
+    kgrow <- exp(lkgrow + etalkgrow)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Paper Table 1 TGI and Model_Code/tgi_LN_DV_fit.txt:
     # SLD = Base * exp(k_g * t - (k_d / la) * (1 - exp(-la * t))), t in months from the start of erlotinib.
-    tumor_size <- rbase * exp(p * t - (kkill / res) * (1 - exp(-res * t)))
-    tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)
+    tumor_size <- rbase * exp(kgrow * t - (kkill / kdecay_drug_effect) * (1 - exp(-kdecay_drug_effect * t)))
+    tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)
   })
 }

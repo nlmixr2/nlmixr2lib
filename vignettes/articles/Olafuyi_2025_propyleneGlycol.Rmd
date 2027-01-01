@@ -91,7 +91,7 @@ entry in `inst/modeldb/specificDrugs/Olafuyi_2025_propyleneGlycol_adult.R` and
 | `lkm` (Michaelis constant) | 1909.1 mg/L | 1909.1 mg/L | Table 2, `Km` = 25.1 mM, converted with the Table 1 molecular weight 76.06 g/mol |
 | `lvmax` (maximum metabolic rate) | 8781.9 mg/h | 668.19 mg/h | **Derived** -- see note below. Table 3 predicted hepatic CL times `km` (neonate additionally divided by the ontogeny factor at birth, 0.18) |
 | `lcl_renal` (renal clearance) | 3.7 L/h | 0.011 L/h | Table 3, predicted renal CL |
-| `beta_vmax` (ADH fraction at birth) | n/a | 0.18 | Equation (1), `Fbirth`; also Table 1, `F ADH activity, neonate` = 18% |
+| `f_vmax_birth` (ADH fraction at birth) | n/a | 0.18 | Equation (1), `Fbirth`; also Table 1, `F ADH activity, neonate` = 18% |
 | `t50_vmax` (age at half-maximal ADH) | n/a | 0.9 years | Equation (1), `Age50` |
 | `lhill` (ontogeny Hill exponent) | n/a | 1.4 | Equation (1), `n` |
 | `etalvmax` (IIV on vmax) | 0.184403 | 0.169658 | Table 3, hepatic CL %CV of 45 (adult) and 43 (neonate); `omega^2 = log(1 + CV^2)` |

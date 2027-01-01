@@ -114,7 +114,7 @@ Jang_2021_relebactam <- function() {
     label("Weight-normalized central volume of distribution (L/kg)") # Table 2, Relebactam 'Vd (L/kg)' = 0.19 +/- 0.11 (limits 0.08-0.53); median = 0.19 / sqrt(1 + (0.11/0.19)^2)
     lcl_nonrenal <- log(0.675640)
     label("Non-renal clearance (L/h)") # Table 2, Relebactam 'NR CL (mL/min)' = 11.7 +/- 3.3 (limits 11.2-12.2), converted to 0.702 +/- 0.198 L/h (* 60/1000); median = 0.702 / sqrt(1 + (3.3/11.7)^2)
-    lsc_crrt <- log(0.999201)
+    lsieving_crrt <- log(0.999201)
     label("CRRT hemodiafilter sieving coefficient (unitless)") # Table 2, Relebactam 'Sieving coefficient' = 1 +/- 0.04 (limits 0-1); median = 1 / sqrt(1 + (0.04/1)^2)
     lfu <- log(0.755558)
     label("Fraction of relebactam unbound in plasma (unitless)") # Table 2, Relebactam 'Free Fraction' = 0.78 +/- 0.2 (limits 0-1); median = 0.78 / sqrt(1 + (0.2/0.78)^2)
@@ -125,7 +125,7 @@ Jang_2021_relebactam <- function() {
     # at cohort generation in the vignette.
     etalvc ~ 0.289066 # Table 2, Relebactam 'Vd (L/kg)' 0.19 +/- 0.11 (CV 57.89%) -> log(1 + (0.11/0.19)^2)
     etalcl_nonrenal ~ 0.076547 # Table 2, Relebactam 'NR CL (mL/min)' 11.7 +/- 3.3 (CV 28.21%) -> log(1 + (3.3/11.7)^2)
-    etalsc_crrt ~ 0.001599 # Table 2, Relebactam 'Sieving coefficient' 1 +/- 0.04 (CV 4.00%) -> log(1 + (0.04/1)^2)
+    etalsieving_crrt ~ 0.001599 # Table 2, Relebactam 'Sieving coefficient' 1 +/- 0.04 (CV 4.00%) -> log(1 + (0.04/1)^2)
     etalfu ~ 0.063675 # Table 2, Relebactam 'Free Fraction' 0.78 +/- 0.2 (CV 25.64%) -> log(1 + (0.2/0.78)^2)
 
     # Residual error: Monte Carlo simulation study; no assay error reported.
@@ -137,12 +137,12 @@ Jang_2021_relebactam <- function() {
     # 1. Individual PK parameters
     vc <- exp(lvc + etalvc) * WT
     cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal)
-    sc_crrt <- min(exp(lsc_crrt + etalsc_crrt), 1)
+    sieving_crrt <- min(exp(lsieving_crrt + etalsieving_crrt), 1)
     fu <- min(exp(lfu + etalfu), 1)
 
     # CRRT transmembrane clearance (L/h): post-filter CVVH CLTM = SC * Qeff
     # (Section 4.3, Table 2), gated on RRT_CRRT_ACTIVE.
-    cl_crrt <- sc_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
+    cl_crrt <- sieving_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
     cl <- cl_nonren + cl_crrt
 
     # 2. Micro-constant and ODE system (one-compartment linear IV PK)
@@ -151,7 +151,7 @@ Jang_2021_relebactam <- function() {
 
     # 3. Total (Cc) and unbound (Cu) plasma concentrations (mg/L)
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

@@ -82,7 +82,7 @@ each parameter and ODE line in
 | `lambda_VR` | 7.3 | unitless | Table 2 row `lambda_VR` (RSE 15%) |
 | `F1` | 0.84 | unitless | Table 2 row `F1` (RSE 1.2%) |
 | `V_ser` | 130 | mL | Table 2 row `V_ser` (RSE 5.8%) |
-| `k` | 22 | 1/day | Table 2 row `k` (RSE 6.6%; Results text reports 21.3 /day for the derived 0.8 h half-life) |
+| `kel` | 22 | 1/day | Table 2 row `kel` (RSE 6.6%; Results text reports 21.3 /day for the derived 0.8 h half-life) |
 | `k_deg` | 96 | 1/day | Table 2 row `k_deg` (RSE 10%) |
 | `k_int` | 4.2 | 1/day | Table 2 row `k_int` (RSE 5.6%; paper prose uses `k_inT`) |
 | `k_syn` | 2.6 | nmol/mL/day | Table 2 row `k_syn` (RSE 12%) |
@@ -149,8 +149,8 @@ serum):
 # carry dvid = the observable's position among the model's seven `~` lines;
 # a multi-endpoint model rejects a state-named observation row without dvid.
 endpoint_state <- c(CVITR = "depot", CAQ = "depot", CRET = "depot",
-                    CSER = "central", RVITR = "total_target",
-                    RAQ = "total_target", RSER = "total_target_central")
+                    CSER = "central", RVITR = "target_total",
+                    RAQ = "target_total", RSER = "target_central_total")
 obs_rows <- function(time, endpoint, id = NULL) {
   out <- data.frame(time = time, evid = 0L, cmt = endpoint_state[[endpoint]],
                     dvid = match(endpoint, names(endpoint_state)))
@@ -173,17 +173,17 @@ sim_ss <- rxode2::rxSolve(mod_typ, ev_ss)
 ss_table <- tibble(
   compartment = c("Serum CFD", "Vitreous CFD", "Peripheral CFD"),
   simulated_nM = c(
-    signif(sim_ss$total_target_central[nrow(sim_ss)] * 1000, 4),
-    signif(sim_ss$total_target[nrow(sim_ss)] * 1000, 4),
-    signif(sim_ss$total_target_peripheral1[nrow(sim_ss)] * 1000, 4)
+    signif(sim_ss$target_central_total[nrow(sim_ss)] * 1000, 4),
+    signif(sim_ss$target_total[nrow(sim_ss)] * 1000, 4),
+    signif(sim_ss$target_peripheral1_total[nrow(sim_ss)] * 1000, 4)
   ),
   paper_analytic_nM = c(27.08, 1.71, 27.08)
 )
 knitr::kable(ss_table, caption = "CFD steady-state check at t = 30 days (no drug). Simulated and paper-derived analytic baseline agree to four significant figures.")
 
-stopifnot(all.equal(diff(range(sim_ss$total_target)), 0, tolerance = 1e-10))
-stopifnot(all.equal(diff(range(sim_ss$total_target_central)), 0, tolerance = 1e-10))
-stopifnot(all.equal(diff(range(sim_ss$total_target_peripheral1)), 0, tolerance = 1e-10))
+stopifnot(all.equal(diff(range(sim_ss$target_total)), 0, tolerance = 1e-10))
+stopifnot(all.equal(diff(range(sim_ss$target_central_total)), 0, tolerance = 1e-10))
+stopifnot(all.equal(diff(range(sim_ss$target_peripheral1_total)), 0, tolerance = 1e-10))
 ```
 
 # 2. Intravenous 20 mg bolus (Le 2015 Figure 2A)
@@ -377,8 +377,8 @@ sim_to <- rxode2::rxSolve(mod_typ, events = ev_to, keep = "dose_mg") |>
   filter(time > 0) |>
   mutate(
     Kss = 1.17e-5,
-    vitreous_TO = Cvu / (Kss + Cvu),
-    serum_TO    = Csu / (Kss + Csu),
+    vitreous_TO = CVITR_unbound / (Kss + CVITR_unbound),
+    serum_TO    = CSER_unbound / (Kss + CSER_unbound),
     dose_label = sprintf("Dose/eye = %d mg", dose_mg)
   )
 
@@ -434,17 +434,17 @@ ev_pert <- build_events(
 ss_serum   <- 2.6 / 96
 ss_vitr    <- 0.00032 * ss_serum * 130 / (0.30 * 2.2)
 init_perturbed <- c(
-  total_target             = 2 * ss_vitr,
-  total_target_central     = 0.5 * ss_serum,
-  total_target_peripheral1 = 0.5 * ss_serum
+  target_total             = 2 * ss_vitr,
+  target_central_total     = 0.5 * ss_serum,
+  target_peripheral1_total = 0.5 * ss_serum
 )
 sim_pert <- rxode2::rxSolve(mod_typ, ev_pert, inits = init_perturbed) |> as.data.frame()
 
 ggplot(sim_pert |>
          transmute(time,
-                   `Vitreous CFD` = total_target * 1000,
-                   `Serum CFD`    = total_target_central * 1000,
-                   `Peripheral CFD` = total_target_peripheral1 * 1000) |>
+                   `Vitreous CFD` = target_total * 1000,
+                   `Serum CFD`    = target_central_total * 1000,
+                   `Peripheral CFD` = target_peripheral1_total * 1000) |>
          pivot_longer(-time, names_to = "compartment", values_to = "conc_nM"),
        aes(time, conc_nM, colour = compartment)) +
   geom_line(linewidth = 1) +
@@ -454,9 +454,9 @@ ggplot(sim_pert |>
   theme(legend.position = "bottom")
 
 final_nM <- tail(sim_pert, 1)
-stopifnot(abs(final_nM$total_target_central       - ss_serum) / ss_serum < 1e-3)
-stopifnot(abs(final_nM$total_target_peripheral1   - ss_serum) / ss_serum < 1e-3)
-stopifnot(abs(final_nM$total_target               - ss_vitr)  / ss_vitr  < 1e-3)
+stopifnot(abs(final_nM$target_central_total       - ss_serum) / ss_serum < 1e-3)
+stopifnot(abs(final_nM$target_peripheral1_total   - ss_serum) / ss_serum < 1e-3)
+stopifnot(abs(final_nM$target_total               - ss_vitr)  / ss_vitr  < 1e-3)
 ```
 
 All three CFD compartments return to within 0.1% of the analytic baseline

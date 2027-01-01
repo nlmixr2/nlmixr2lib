@@ -66,8 +66,8 @@ in vitro dissolution curve.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Weibull dissolution, `F = Fmax * (1 - exp(-(t - Tlag)^beta / alpha))` | n/a | Equation (4) |
-| `lra` (`ra = alpha^(-1/beta)`) | log(3.1196^(-1/0.93998)) = log(0.298) 1/h | Table S1 (Alpha = 3.1196, Beta = 0.93998); Table 2 (alpha = 3.12) |
-| `lgam1` (`beta`) | log(0.93998) | Table S1 (Beta = 0.93998); Table 2 (beta = 0.94) |
+| `lrate_weibull` (`ra = alpha^(-1/beta)`) | log(3.1196^(-1/0.93998)) = log(0.298) 1/h | Table S1 (Alpha = 3.1196, Beta = 0.93998); Table 2 (alpha = 3.12) |
+| `lshape_weibull` (`beta`) | log(0.93998) | Table S1 (Beta = 0.93998); Table 2 (beta = 0.94) |
 | `lfdepot` (`Fmax / 100`) | log(1), fixed | Table S1 and Table 2 (Fmax = 100) |
 | `Tlag` | 0 | not reported; see Assumptions |
 | Virtual formulations (alpha, beta) | +20% (1.53, 0.87); +10% (2.14, 0.89); +5% (2.56, 0.91); +3% (2.77, 0.92); -5% (3.90, 1.01); -10% (5.01, 1.09) | Table 2 |
@@ -76,14 +76,14 @@ in vitro dissolution curve.
 
 The canonical Weibull release input in nlmixr2lib leaves the fraction still
 undissolved as `S(t) = exp(-(ra * t)^gam1)`. Matching it to Equation (4)
-gives `gam1 = beta` and `ra = alpha^(-1/beta)`, so the `lra` value is computed
+gives `gam1 = beta` and `ra = alpha^(-1/beta)`, so the `lrate_weibull` value is computed
 from the published `alpha` and `beta`, not printed directly.
 
 # Simulation
 
 One 3 mg Entocort EC capsule is dosed into `depot` at the start of
 dissolution, and the dissolved amount is read from the `released` sink. The
-virtual formulations reuse the same model with `lra` and `lgam1` overridden by
+virtual formulations reuse the same model with `lrate_weibull` and `lshape_weibull` overridden by
 the Table 2 values.
 
 ```{r simulate}
@@ -115,7 +115,7 @@ solve_formulation <- function(alpha, beta) {
   sim <- rxode2::rxSolve(
     mod,
     events = ev,
-    params = c(lra = log(alpha^(-1 / beta)), lgam1 = log(beta)),
+    params = c(lrate_weibull = log(alpha^(-1 / beta)), lshape_weibull = log(beta)),
     rtol = 1e-10, atol = 1e-12
   )
   as.data.frame(sim) |>

@@ -179,24 +179,24 @@ Widmer_2006_imatinib_agp_renal <- function() {
     kd <- exp(lkd)
 
     # ----- 2. Saturable 1:1 AGP binding (Eq. 11, p. 100; 2010 Erratum PMC2911563) -----
-    ctot_mg_l <- ifelse(central > 0, central / vc, 0)
+    Cc_total_mg_l <- ifelse(central > 0, central / vc, 0)
     l_agp <- 11.7
-    b_bind <- ctot_mg_l - kd - l_agp * AAG
-    disc_bind <- sqrt(b_bind * b_bind + 4 * kd * ctot_mg_l)
-    cu_mg_l <- ifelse(
+    b_bind <- Cc_total_mg_l - kd - l_agp * AAG
+    disc_bind <- sqrt(b_bind * b_bind + 4 * kd * Cc_total_mg_l)
+    Cc_unbound_mg_l <- ifelse(
       b_bind >= 0,
       0.5 * (b_bind + disc_bind),
-      (2 * kd * ctot_mg_l) / (disc_bind - b_bind)
+      (2 * kd * Cc_total_mg_l) / (disc_bind - b_bind)
     )
 
     # ----- 3. ODE system (Eqs. 1 and 10, p. 100) -----
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - cl * cu_mg_l
+    d/dt(central) <-  ka * depot - cl * Cc_unbound_mg_l
 
     # ----- 4. Observation and error -----
     Cc <- 1000 * central / vc
-    CcUnbound <- 1000 * cu_mg_l
-    fu <- ifelse(ctot_mg_l > 0, cu_mg_l / ctot_mg_l, kd / (kd + l_agp * AAG))
+    Cc_unbound <- 1000 * Cc_unbound_mg_l
+    fu <- ifelse(Cc_total_mg_l > 0, Cc_unbound_mg_l / Cc_total_mg_l, kd / (kd + l_agp * AAG))
     Cc ~ prop(propSd)
   })
 }

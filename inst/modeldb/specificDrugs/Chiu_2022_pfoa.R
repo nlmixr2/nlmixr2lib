@@ -35,7 +35,7 @@ Chiu_2022_pfoa <- function() {
   # The drinking-water intake per body weight (DWIBW), the drinking-water
   # concentration (DWC), and the background serum concentration (Cbgd) are
   # this model's own exposure quantities; they are not canonical PK parameters.
-  paper_specific_parameters <- c("dwibw", "dwc", "cbgd")
+  paper_specific_parameters <- c("dwibw", "conc_drinking_water", "conc_background_serum")
 
   # There is no dose. PFAS enters through the drinking-water term and the
   # background term; central(0) is the initial serum concentration C0.
@@ -92,9 +92,9 @@ Chiu_2022_pfoa <- function() {
     # vignette): DWIBW GSD 2.43, Cbgd GSD 1.2, C0 GSD 1.2.
     dwibw <- fixed(12.33)
     label("Drinking-water intake per body weight (mL/kg/day)") # Table 2, fixed 12.33 mL/kg per day (ages 16-81 y, consumers only)
-    dwc <- fixed(0.1)
+    conc_drinking_water <- fixed(0.1)
     label("Drinking-water PFOA concentration, DWC; illustrative scenario input (ug/L)") # scenario input; representative contaminated finished-water level (Table 1 / Table S2)
-    cbgd <- fixed(2.7)
+    conc_background_serum <- fixed(2.7)
     label("Background serum PFOA concentration, Cbgd; illustrative scenario input (ug/L)") # scenario input; NHANES-based background (Table S3; MCSim example 2.7 ug/L)
     lc0 <- fixed(log(2.7))
     label("Initial serum PFOA concentration C0 at t = 0; illustrative scenario input (ug/L)") # scenario input; defaulted to the background serum concentration
@@ -122,7 +122,7 @@ Chiu_2022_pfoa <- function() {
     # concentration C0. The first term is the drinking-water input and the
     # second drives C toward the background serum concentration Cbgd.
     central(0) <- c0
-    d/dt(central) <- dwibw_ly * dwc / vc + kel * (cbgd - central)
+    d/dt(central) <- dwibw_ly * conc_drinking_water / vc + kel * (conc_background_serum - central)
 
     Cc <- central
     Cc ~ lnorm(expSd)

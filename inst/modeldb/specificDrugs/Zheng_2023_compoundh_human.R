@@ -81,8 +81,8 @@ Zheng_2023_compoundh_human <- function() {
     lec50 <- fixed(log(5.9)); label("CpdH concentration giving half-maximal effect EC50 (ug/mL)") # Table 1 'EC50 (ug/mL)' 5.9
     hill <- fixed(1); label("Hill coefficient gamma (unitless)") # Table 1 'gamma' 1 (fixed)
     lmtt <- fixed(log(1.7)); label("Time constant tau of the first-order delay between concentration and effect (day)") # Table 1 'tau (day)' 1.7
-    lrho_bw <- fixed(log(97)); label("Energy-balance time constant rho linking energy imbalance to body-weight change (day)") # Table 1 'rho (day)' 97
-    leps_ee <- fixed(log(3.1)); label("Percent change in energy expenditure per percent change in body weight epsilon (unitless)") # Table 1 'epsilon (unitless)' 3.1
+    ltime_constant_bw <- fixed(log(97)); label("Energy-balance time constant rho linking energy imbalance to body-weight change (day)") # Table 1 'rho (day)' 97
+    lslope_ee_bw <- fixed(log(3.1)); label("Percent change in energy expenditure per percent change in body weight epsilon (unitless)") # Table 1 'epsilon (unitless)' 3.1
     lkcomp_ei <- fixed(log(2.8)); label("Compensatory percent change in energy intake per percent body-weight loss kcomp (unitless)") # Table 1 'k comp (unitless)' 2.8
   })
 
@@ -92,8 +92,8 @@ Zheng_2023_compoundh_human <- function() {
     vc <- exp(lvc)
     ec50 <- exp(lec50)
     mtt <- exp(lmtt)
-    rho_bw <- exp(lrho_bw)
-    eps_ee <- exp(leps_ee)
+    time_constant_bw <- exp(ltime_constant_bw)
+    slope_ee_bw <- exp(lslope_ee_bw)
     kcomp_ei <- exp(lkcomp_ei)
 
     kel <- cl / vc
@@ -106,8 +106,8 @@ Zheng_2023_compoundh_human <- function() {
     e_target <- emax * Cc^hill / (Cc^hill + ec50^hill)
     d/dt(effect) <- (e_target - effect) / mtt
 
-    eecfb <- eps_ee * bw_pctcfb
+    eecfb <- slope_ee_bw * bw_pctcfb
     energyintakecfb <- effect - kcomp_ei * bw_pctcfb
-    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / rho_bw
+    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / time_constant_bw
   })
 }

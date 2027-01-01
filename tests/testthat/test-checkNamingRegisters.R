@@ -34,7 +34,13 @@ test_that("the naming registers are structurally clean", {
     dir.create(dir)
     file.copy(file.path(schemas, register, "_schema.yaml"), dir)
     for (f in names(entries[[register]])) {
-      yaml::write_yaml(entries[[register]][[f]], file.path(dir, f))
+      entry <- entries[[register]][[f]]
+      # `names` and `pattern` are lists in an entry file; yaml writes a
+      # length-one character vector as a scalar.
+      for (field in intersect(c("names", "pattern"), names(entry))) {
+        entry[[field]] <- as.list(entry[[field]])
+      }
+      yaml::write_yaml(entry, file.path(dir, f))
     }
   }
   tmp
@@ -71,8 +77,11 @@ test_that("checkNamingRegisters detects each defect class it claims to", {
         )
       )
     ),
-    model = "x <- CLEAN + DUP + ORPHAN + BARE + XREF + NOTYPE + BADTYPE + CITE"
+    model = "x <- CLEAN + DUP + ORPHAN + BARE + XREF + NOTYPE + BADTYPE + CITE + SCALAR"
   )
+  covariates <- file.path(tmp, "data-raw", "registers", "covariates")
+  writeLines(c("names: SCALAR", "type: binary", paste("example_models:", .real)), file.path(covariates, "SCALAR.yaml"))
+  writeLines(c("kind: pattern", "pattern:", "- '<x>_STRAY'", "type: binary"), file.path(covariates, "_x__STRAY.yaml"))
   issues <- checkNamingRegisters(tmp)
   expect_named(issues, c("register", "file", "check", "name", "detail"))
   issues <- issues[order(issues$check, issues$name), ]
@@ -81,17 +90,99 @@ test_that("checkNamingRegisters detects each defect class it claims to", {
     c(
       "broken-xref XREF XREF.yaml",
       "duplicate-canonical CLEAN CLEAN.yaml",
+      "ignored-entry-file _x__STRAY.yaml _x__STRAY.yaml",
       "no-example-model BARE BARE.yaml",
       "no-type NOTYPE NOTYPE.yaml",
       "orphan-example-model ORPHAN ORPHAN.yaml",
       "orphan-example-model SHAPE_<x> SHAPE.yaml",
       "orphan-model-citation CITE CITE.yaml",
       "registered-but-unused UNUSED UNUSED.yaml",
+      "scalar-list-field SCALAR SCALAR.yaml",
       "unknown-type BADTYPE BADTYPE.yaml"
     )
   )
   expect_identical(issues$detail[issues$name == "CITE"], "cites absent file(s): Ghost_1996_digoxin.R")
   expect_identical(issues$detail[issues$check == "duplicate-canonical"], "also in DUP.yaml")
+})
+
+test_that("a name YAML reads as a logical or a number is reported", {
+  tmp <- .registerFixture(
+    list(covariates = list("CLEAN.yaml" = list(names = "CLEAN", type = "binary", example_models = .real))),
+    model = "x <- CLEAN + POWN"
+  )
+  covariates <- file.path(tmp, "data-raw", "registers", "covariates")
+  writeLines(
+    c(
+      "names:",
+      "- POWN",
+      "- yes",
+      "type: binary",
+      "former_names:",
+      "- name: n",
+      "  now: POWN",
+      "  models: 2",
+      "  step: one-meaning",
+      "- name: \"y\"",
+      "  now: 12",
+      "  models: 1",
+      "  step: one-meaning",
+      paste("example_models:", "[", .real, "]")
+    ),
+    file.path(covariates, "POWN.yaml")
+  )
+  issues <- checkNamingRegisters(tmp)
+  issues <- issues[issues$check == "name-not-text", ]
+  expect_identical(issues$file, rep("POWN.yaml", 3L))
+  expect_identical(
+    issues$detail,
+    c(
+      "`names` holds a name YAML read as TRUE; quote it",
+      "`former_names: name` holds a name YAML read as FALSE; quote it",
+      "`former_names: now` holds a name YAML read as 12; quote it"
+    )
+  )
+})
+
+.entryHead <- function(name) {
+  c("names:", paste("-", name), "type: binary", paste("example_models:", "[", .real, "]"))
+}
+
+test_that("a `former_names` that is not a list of name and now items is reported, not a crash", {
+  tmp <- .registerFixture(
+    list(covariates = list("CLEAN.yaml" = list(names = "CLEAN", type = "binary", example_models = .real))),
+    model = "x <- CLEAN + SCALARF + ITEMF + NONOW"
+  )
+  covariates <- file.path(tmp, "data-raw", "registers", "covariates")
+  writeLines(c(.entryHead("SCALARF"), "former_names: OLDNAME"), file.path(covariates, "SCALARF.yaml"))
+  writeLines(c(.entryHead("ITEMF"), "former_names:", "- OLDNAME"), file.path(covariates, "ITEMF.yaml"))
+  writeLines(
+    c(.entryHead("NONOW"), "former_names:", "- name: OLDNAME", "  models: 1"),
+    file.path(covariates, "NONOW.yaml")
+  )
+  issues <- checkNamingRegisters(tmp)
+  expect_identical(
+    paste(issues$check, issues$file),
+    c(
+      "former-names-malformed ITEMF.yaml",
+      "former-names-malformed NONOW.yaml",
+      "former-names-malformed SCALARF.yaml"
+    )
+  )
+})
+
+test_that("a register with no `type` field is not asked for one", {
+  # The qualifier schema gives choices for `type_qualifier` and has no `type`.
+  # `$type` would partial-match `type_qualifier`; the check reads `[["type"]]`.
+  tmp <- .registerFixture(
+    list(
+      qualifiers = list(
+        "uptake.yaml" = list(names = "uptake", type_qualifier = "process", role = "r", example_models = .real)
+      )
+    ),
+    model = "x <- lcl_liver_uptake"
+  )
+  issues <- checkNamingRegisters(tmp)
+  expect_identical(issues$check, character(0))
 })
 
 test_that("checkNamingRegisters reads the citations of the preamble and the policy notes", {
@@ -188,7 +279,7 @@ test_that("the registers of the installed package are read from its data", {
   registers <- nlmixr2lib:::.registersFromPackage()
   expect_identical(
     names(registers),
-    c("covariates", "parameters", "stratum-levels", "compartments", "metabolite-suffixes")
+    c("covariates", "parameters", "stratum-levels", "compartments", "metabolite-suffixes", "qualifiers")
   )
   for (nm in names(registers)) {
     reg <- registers[[nm]]

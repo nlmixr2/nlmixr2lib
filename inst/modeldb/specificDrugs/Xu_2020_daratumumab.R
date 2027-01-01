@@ -90,7 +90,7 @@ Xu_2020_daratumumab <- function() {
     # central compartment. Vmax (mg/h) decays mono-exponentially from
     # its baseline at first-order rate KDES (1/h); KM is fixed.
     lvmax <- log(2.08);    label("Baseline Michaelis-Menten Vmax of nonlinear CL (mg/h)") # Xu 2020 Online Resource 6: Vmax 2.08 mg/h, RSE 16.7%
-    lkdes <- log(0.0013);  label("First-order rate of decrease of Vmax (1/h)")            # Xu 2020 Online Resource 6: KDES 0.0013 1/h, RSE 17.8%
+    lvmax_exp_kdes <- log(0.0013);  label("First-order rate of decrease of Vmax (1/h)")            # Xu 2020 Online Resource 6: KDES 0.0013 1/h, RSE 17.8%
     lkm   <- fixed(log(0.93)); label("Michaelis-Menten Km of nonlinear CL (ug/mL)")          # Xu 2020 Online Resource 6: KM 0.93 ug/mL, fixed
 
     # Covariate effects. Power-form on continuous covariates; additive
@@ -112,7 +112,7 @@ Xu_2020_daratumumab <- function() {
     etalcl   ~ log(1 + 0.407^2)  # Xu 2020 Online Resource 6: omega(CL)   40.7% CV, RSE 10.4%
     etalvc   ~ 0.04643 # Xu 2020 Online Resource 6: omega(V1)   21.8% CV, RSE 10.3%
     etalvmax ~ log(1 + 0.713^2)  # Xu 2020 Online Resource 6: omega(Vmax) 71.3% CV, RSE 23.8%
-    etalkdes ~ 0.1726  # Xu 2020 Online Resource 6: omega(KDES) 43.4% CV, RSE 45.6%
+    etalvmax_exp_kdes ~ 0.1726  # Xu 2020 Online Resource 6: omega(KDES) 43.4% CV, RSE 45.6%
 
     # Residual error. Xu 2020 reports "Additive error term on the
     # log-scale (% CV) = 13.8%, RSE 1.3%".
@@ -137,14 +137,14 @@ Xu_2020_daratumumab <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp)
     vmax <- exp(lvmax + etalvmax)
-    kdes <- exp(lkdes + etalkdes)
+    vmax_exp_kdes <- exp(lvmax_exp_kdes + etalvmax_exp_kdes)
     km   <- exp(lkm)
 
     # Time-varying Vmax: first-order decay from the baseline value at
     # rate KDES. KDES = 0.0013 /h corresponds to a Vmax half-life of
     # ln(2) / 0.0013 ~ 533 hours (~22 days), capturing the gradual
     # depletion of CD38 target burden over weekly therapy.
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-vmax_exp_kdes * t)
 
     # Two-compartment IV-input PK with parallel linear and (time-varying)
     # Michaelis-Menten eliminations from the central compartment. The

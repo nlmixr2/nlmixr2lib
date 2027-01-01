@@ -1,0 +1,440 @@
+---
+title: "Plasmodium vivax hypnozoite activation (Mehra 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plasmodium vivax hypnozoite activation (Mehra 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mehra et al. (2024) fit the "exponential clock" model of *Plasmodium vivax*
+relapse to the SPf66 vaccine trial, in which 1,344 children aged 2 to 15 years
+in a camp on the Thailand-Myanmar border were seen every day for 21 months.
+The model has no drug. Its within-host structure (Methods, "Model structure";
+Fig. 8) is:
+
+- infective mosquito bites arrive as a Poisson process with rate
+  $\lambda(t)$, the force of inoculation;
+- each bite establishes a geometric number of successful sporozoites with mean
+  $\nu$;
+- each sporozoite forms a hypnozoite destined to activate with probability
+  $p_{rel} = 0.4$, and otherwise develops immediately; one or more immediately
+  developing sporozoites in a batch give a primary infection;
+- each hypnozoite activates independently after an exponential time with rate
+  $\eta$, giving a relapse;
+- each primary infection and each relapse is symptomatic with probability
+  $p_{clin}(a)$, which depends on age at enrolment $a$ (Eq. 1):
+  $p_{clin}(a) = 1 - (1 - \rho)\left(\frac{a - 2}{15 - 2}\right)^{\gamma}$.
+
+The authors fitted $\eta$, $\nu$, $\rho$, $\gamma$ and the mean force of
+inoculation before ($\Lambda_1$) and after ($\Lambda_2$) study day 200 by
+Metropolis-Hastings, with an analytic likelihood derived from the model's
+probability generating function (PGF). Before the study the force of
+inoculation was constant at $\Lambda_1$ from birth.
+
+`Mehra_2024_vivax_hypnozoite` encodes the parts of this model that a
+deterministic ODE solver can carry exactly:
+
+- the **expected hypnozoite count** per host, which for this linear
+  immigration-death process obeys
+  $\frac{dE[H]}{dt} = \lambda(t)\,\nu p_{rel} - \eta\,E[H]$, with
+  $E[H](0) = \Lambda_1 \nu p_{rel}(1 - e^{-\eta a})/\eta$ at study day 0;
+- the **probability of carrying no hypnozoites**,
+  $P(H(t) = 0) = \exp\left(-\int \lambda(\tau)\,\frac{\nu p_{rel} e^{-\eta(t-\tau)}}{1 + \nu p_{rel} e^{-\eta(t-\tau)}}\,d\tau\right)$,
+  which follows from the PGF of the geometric hypnozoite batch and integrates
+  in closed form for a piecewise-constant $\lambda$;
+- the **expected rates** of relapse ($\eta E[H]$), primary infection
+  ($\lambda(t)[1 - 1/(1 + \nu(1 - p_{rel}))]$) and symptomatic infection
+  ($p_{clin}$ times their sum).
+
+Time is study day, and `AGE` is the age at enrolment in years.
+
+```{r load-model}
+mod <- readModelDb("Mehra_2024_vivax_hypnozoite")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+# Population
+
+The SPf66 trial (October 1993 to July 1995) enrolled 1,344 children aged 2 to
+15 years living in Shoklo camp, mostly of the Karen ethnic group. Malaria was
+diagnosed by microscopy and treated under supervision: chloroquine for vivax,
+artesunate-mefloquine for falciparum and mixed infections, and no primaquine
+radical cure as standard of care. After treatment failures were screened out,
+2,504 symptomatic *P. vivax* and 1,164 symptomatic *P. falciparum* episodes
+were recorded over 1,988 person-years, up to 13 vivax episodes per child
+(Results, "The SPf66 Vaccine Trial"; Supplementary Table A.3). Supplementary
+Table A.3 gives the number of children by age at enrolment, used for the
+cohort below.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Model structure (Poisson bites, geometric batch, hypnozoite fating, exponential activation) | -- | Methods, "Model structure"; Fig. 8; Box 1 |
+| $p_{clin}(a)$ functional form, $a_{min} = 2$, $a_{max} = 15$ | Eq. 1 | Methods, "Model structure" |
+| `lkact` ($\eta$) | 1/171 per day | Supplementary Table C.1 ("1/eta": 171 [144, 206] days); Results, "Duration of hypnozoite carriage" |
+| `lbatch_spz` ($\nu$) | 6.9 | Supplementary Table C.1 (6.9 [5.4, 8.7]) |
+| `frac_hyp` ($p_{rel}$, fixed) | 0.4 | Methods, "Bayesian inference"; Box 1 (ratio 6:4) |
+| `lfoi_early` ($\Lambda_1$) | 0.57 per year | Supplementary Table C.1 (0.57 [0.47, 0.69]) |
+| `lfoi_late` ($\Lambda_2$) | 0.50 per year | Supplementary Table C.1 (0.50 [0.40, 0.60]) |
+| `tshift_foi` (fixed) | study day 200 | Methods, "Seasonality in the force of inoculation" |
+| `logitpsymp_amax` (logit $\rho$) | 0.1785 ($\rho = 0.545$) | Authors' deposited posterior (`Spf66_calibration/MCMC_results_main.rds`), median of `LOGIT_RHO`; not printed in the paper |
+| `lshape_psymp` (log $\gamma$) | 0.5989 ($\gamma = 1.82$) | Authors' deposited posterior, median of `LOG_GAMMA`; not printed in the paper |
+| Accrual from birth with an empty reservoir under $\Lambda_1$ | -- | Methods, "Analytic model likelihood"; Supplementary Appendix A.6.2 ($S_i = 1$ before the study) |
+| Rate of primary infection per bite $1 - 1/(1 + \nu(1-p_{rel}))$ | -- | Supplementary Table C.1 |
+
+# Typical-value solve across the cohort
+
+There is no between-subject variability in the model: the authors assumed
+homogeneous transmission, and individual variation comes only from the
+stochastic bite and activation processes. A deterministic solve per age at
+enrolment gives the expected trajectories.
+
+```{r cohort}
+n_by_age <- data.frame(
+  AGE = 2:15,
+  n_children = c(73, 87, 76, 121, 114, 139, 125, 116, 147, 96, 101, 82, 49, 18),
+  obs_pv_rate = c(1.42, 1.37, 1.80, 1.60, 1.66, 1.40, 1.67, 1.16, 1.37, 1.14, 1.28, 1.14, 0.66, 0.63)
+)
+stopifnot(sum(n_by_age$n_children) == 1344)
+
+study_days <- seq(0, 650, by = 5)
+ev_age <- expand.grid(time = study_days, AGE = n_by_age$AGE) |>
+  mutate(id = AGE - 1L, evid = 0L, cmt = "hypnozoite") |>
+  arrange(id, time)
+
+sim_age <- as.data.frame(rxode2::rxSolve(mod_ui, events = ev_age, keep = "AGE"))
+stopifnot(
+  !anyNA(sim_age$hypnozoite),
+  !anyNA(sim_age$prob_hyp_carrier),
+  all(sim_age$hypnozoite > 0)
+)
+```
+
+```{r fig-reservoir, fig.cap = "Expected hypnozoite count per child over the study, by age at enrolment. The step at day 200 is the switch from Lambda1 to Lambda2."}
+ggplot(sim_age, aes(time, hypnozoite, group = AGE, colour = AGE)) +
+  geom_line() +
+  scale_colour_viridis_c() +
+  labs(x = "Study day", y = "Expected hypnozoites per child", colour = "Age (years)") +
+  theme_bw()
+```
+
+Children of every age enter the study with almost the same expected reservoir.
+The paper notes that with a mean hypnozoite lifetime of about 6 months the
+reservoir reaches steady state after about 2 years of life (Results, "The
+Relationship Between Age and Symptomatic Vivax Malaria"). At $\eta = 1/171$ per
+day the reservoir at age 2 is $1 - e^{-2 \cdot 365.25/171} = 98.6\%$ of its
+steady-state value.
+
+```{r steady-by-age2}
+h0 <- sim_age |> filter(time == 0)
+ratio_age2 <- h0$hypnozoite[h0$AGE == 2] / h0$hypnozoite[h0$AGE == 15]
+ratio_age2
+stopifnot(abs(ratio_age2 - (1 - exp(-2 * 365.25 / 171))) < 1e-4)
+```
+
+# Published quantities of epidemiological interest
+
+Supplementary Table C.1 reports posterior medians of quantities derived from
+the fitted parameters. The model reproduces them from its own outputs.
+
+The activation probabilities come from a solve in which transmission is
+switched off at study day 0 (`tshift_foi = 0`, `lfoi_late` near zero), so the
+reservoir only decays and $1 - E[H](t)/E[H](0)$ is the probability that a
+given hypnozoite has activated by day $t$. The relapse:primary ratio is the
+ratio of the expected relapse and primary-infection rates at steady state
+(age 15, before day 200).
+
+```{r table-c1}
+ev_decay <- data.frame(id = 1L, time = c(0, 14, 28, 84, 168), evid = 0L, cmt = "hypnozoite", AGE = 15)
+sim_decay <- as.data.frame(rxode2::rxSolve(
+  mod_ui,
+  events = ev_decay,
+  params = c(tshift_foi = 0, lfoi_late = log(1e-12)),
+  rtol = 1e-10, atol = 1e-12
+))
+stopifnot(!anyNA(sim_decay$hypnozoite))
+p_act <- 1 - sim_decay$hypnozoite[-1] / sim_decay$hypnozoite[1]
+
+ss <- sim_age |> filter(AGE == 15, time == 0)
+late <- sim_age |> filter(AGE == 15, time == 650)
+batch_spz <- exp(mod_ui$theta[["lbatch_spz"]])
+frac_hyp <- 0.4
+kact <- 1 / 171
+
+c1 <- data.frame(
+  quantity = c(
+    "Half-life of a hypnozoite (days)",
+    "P(activation) in 2 weeks", "P(activation) in 4 weeks",
+    "P(activation) in 12 weeks", "P(activation) in 24 weeks",
+    "Mean hypnozoite batch size",
+    "P(primary infection) per bite",
+    "Relapse:primary ratio",
+    "Force of primary infection before day 200 (/year)",
+    "Force of primary infection after day 200 (/year)"
+  ),
+  published = c(118, 0.08, 0.15, 0.39, 0.63, 2.7, 0.80, 3.4, 0.46, 0.40),
+  model = c(
+    log(2) / kact,
+    p_act,
+    batch_spz * frac_hyp,
+    1 - 1 / (1 + batch_spz * (1 - frac_hyp)),
+    ss$rate_relapse / ss$rate_primary,
+    ss$rate_primary * 365,
+    late$rate_primary * 365
+  )
+)
+c1$pct_diff <- 100 * (c1$model / c1$published - 1)
+
+c1 |>
+  mutate(model = as.character(signif(model, 3)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    "Quantity" = quantity,
+    "Published (Table C.1)" = published,
+    "Model" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+# Table C.1 prints two or three significant figures, and the model's inputs are
+# themselves the rounded Table C.1 values (nu = 6.9 gives a hypnozoite batch of
+# 2.76 against the printed 2.7, the largest gap at 2.2%). A mis-transcribed
+# parameter moves these quantities by far more than 5%.
+stopifnot(all(abs(c1$pct_diff) < 5))
+```
+
+The relapse:primary ratio also has the closed form
+$\nu p_{rel} + p_{rel}/(1 - p_{rel}) = 3.43$ (Table C.1), which the ratio of
+the solved rates matches:
+
+```{r ratio-closed-form}
+stopifnot(abs(ss$rate_relapse / ss$rate_primary - (batch_spz * frac_hyp + frac_hyp / (1 - frac_hyp))) < 1e-4)
+```
+
+# The expected reservoir against its closed form
+
+For piecewise-constant $\lambda$ the expected reservoir has an exact solution.
+The ODE state agrees with it to the integrator tolerance.
+
+```{r ode-vs-closed}
+lam1 <- 0.57 / 365
+lam2 <- 0.50 / 365
+m_hyp <- batch_spz * frac_hyp
+exp_h <- function(t, age_years) {
+  a <- age_years * 365.25
+  h0 <- lam1 * m_hyp / kact * (1 - exp(-kact * a))
+  ifelse(
+    t < 200,
+    h0 * exp(-kact * t) + lam1 * m_hyp / kact * (1 - exp(-kact * t)),
+    {
+      h200 <- h0 * exp(-kact * 200) + lam1 * m_hyp / kact * (1 - exp(-kact * 200))
+      h200 * exp(-kact * (t - 200)) + lam2 * m_hyp / kact * (1 - exp(-kact * (t - 200)))
+    }
+  )
+}
+sim_tight <- as.data.frame(rxode2::rxSolve(mod_ui, events = ev_age, keep = "AGE", rtol = 1e-10, atol = 1e-12))
+rel_err <- max(abs(sim_tight$hypnozoite / exp_h(sim_tight$time, sim_tight$AGE) - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+```
+
+# Hypnozoite carriage and clearance (Figs. 5 and 6)
+
+Figs. 5 and 6 use a constant force of inoculation and a reservoir at
+stationarity. In the model this is an old host (age 60, so the accrual term
+$e^{-\eta a}$ vanishes) with `lfoi_early` set to the chosen rate. The paper's
+worked example (Results, "Overdispersion and Zero Inflation of the Hypnozoite
+Burden"): at 0.5 infectious bites per year "individuals are predicted to carry
+hypnozoites with probability 27% only, but it would still take 1.6 y to
+eliminate hypnozoites with probability 98% in each individual". Interrupting
+transmission at study day 0 is `tshift_foi = 0` with `lfoi_late` near zero.
+
+```{r fig5b}
+ev_clear <- data.frame(id = 1L, time = seq(0, 3 * 365, by = 1), evid = 0L, cmt = "hypnozoite", AGE = 60)
+sim_clear <- as.data.frame(rxode2::rxSolve(
+  mod_ui,
+  events = ev_clear,
+  params = c(lfoi_early = log(0.5 / 365), tshift_foi = 0, lfoi_late = log(1e-12))
+))
+stopifnot(!anyNA(sim_clear$prob_hyp_carrier))
+p_carry_0 <- sim_clear$prob_hyp_carrier[1]
+t98_years <- sim_clear$time[which(sim_clear$prob_hyp_free >= 0.98)[1]] / 365
+c(p_carry_0 = p_carry_0, t98_years = t98_years)
+stopifnot(
+  abs(p_carry_0 - 0.27) < 0.005,
+  abs(t98_years - 1.6) < 0.05
+)
+```
+
+The steady-state hypnozoite distribution is negative binomial with size
+$\lambda/\eta$ and mean $\lambda \nu p_{rel}/\eta$ (Supplementary Appendix E.2).
+Fig. 5A shows its tail; the model's carriage probability is its zero class.
+
+```{r fig5a, fig.cap = "Replicates Figure 5A of Mehra 2024: tail distribution P(H >= k) of the steady-state hypnozoite reservoir for a range of forces of inoculation (FOI, infective bites per year). The point at k = 1 is the model's prob_hyp_carrier."}
+foi_grid <- c(0.1, 0.5, 1, 2)
+ev_ss <- data.frame(id = seq_along(foi_grid), time = 0, evid = 0L, cmt = "hypnozoite", AGE = 60)
+sim_ss <- bind_rows(lapply(seq_along(foi_grid), function(i) {
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_ui,
+    events = ev_ss[i, ],
+    params = c(lfoi_early = log(foi_grid[i] / 365))
+  ))
+  s$foi <- foi_grid[i]
+  s
+}))
+nb <- bind_rows(lapply(foi_grid, function(f) {
+  k <- 1:15
+  data.frame(foi = f, k = k, tail = pnbinom(k - 1, size = f / 365 / kact, mu = f / 365 * m_hyp / kact, lower.tail = FALSE))
+}))
+# The model's mean and zero class are those of the negative binomial
+nb_check <- sim_ss |>
+  mutate(
+    mean_nb = foi / 365 * m_hyp / kact,
+    p0_nb = (1 + m_hyp)^(-foi / 365 / kact)
+  )
+stopifnot(
+  max(abs(nb_check$hypnozoite / nb_check$mean_nb - 1)) < 1e-6,
+  max(abs(nb_check$prob_hyp_free / nb_check$p0_nb - 1)) < 1e-8
+)
+ggplot(nb, aes(k, tail, colour = factor(foi))) +
+  geom_line() +
+  geom_point(data = sim_ss, aes(x = 1, y = prob_hyp_carrier), size = 2.5) +
+  scale_y_log10() +
+  labs(x = "Number of hypnozoites k", y = "P(H >= k)", colour = "FOI (/year)") +
+  theme_bw()
+```
+
+```{r fig6, fig.cap = "Replicates the dashed line of Figure 6 of Mehra 2024: probability that a randomly sampled individual carries hypnozoites, at stationarity, against the force of inoculation."}
+foi_line <- seq(0.05, 3, by = 0.05)
+ev_line <- data.frame(id = seq_along(foi_line), time = 0, evid = 0L, cmt = "hypnozoite", AGE = 60)
+p_line <- vapply(seq_along(foi_line), function(i) {
+  as.data.frame(rxode2::rxSolve(mod_ui, events = ev_line[i, ], params = c(lfoi_early = log(foi_line[i] / 365))))$prob_hyp_carrier
+}, numeric(1))
+stopifnot(!anyNA(p_line), all(diff(p_line) > 0))
+ggplot(data.frame(foi = foi_line, p = p_line), aes(foi, p)) +
+  geom_line(linetype = "dashed", colour = "grey40") +
+  labs(x = "Force of inoculation (infective bites per year)", y = "P(carries hypnozoites)") +
+  theme_bw()
+```
+
+# Age and symptomatic infection (Figs. 2C and 3A)
+
+```{r fig2c, fig.cap = "Replicates Figure 2C of Mehra 2024: probability that a bloodstream infection is symptomatic relative to a 2-year-old, at the posterior median rho and gamma."}
+psymp_age <- sim_age |> filter(time == 0) |> select(AGE, psymp)
+stopifnot(
+  abs(psymp_age$psymp[psymp_age$AGE == 2] - 1) < 1e-12,
+  abs(psymp_age$psymp[psymp_age$AGE == 15] - plogis(0.1785)) < 1e-12,
+  all(diff(psymp_age$psymp) < 0)
+)
+ggplot(psymp_age, aes(AGE, psymp)) +
+  geom_line() +
+  geom_point() +
+  ylim(0, 1) +
+  labs(x = "Age at enrolment (years)", y = "P(symptomatic | bloodstream infection)") +
+  theme_bw()
+```
+
+The model's expected symptomatic rate is compared below with the observed
+incidence by age at enrolment (Supplementary Table A.3). The two are not on the
+same footing. The observed incidence counts at most one episode per treated
+infection and removes the time at risk in the 10 to 35 days of post-treatment
+prophylaxis, during which emerging relapses are eliminated or delayed. The
+authors' posterior predictive check (Fig. 3A) simulated these observation
+rules explicitly, which this deterministic model does not. The expected rate
+is therefore higher than the observed incidence. As in the paper, the model
+gives no rise in symptomatic incidence after age 2: the expected rate is flat
+from 2 to 3 years, while the reservoir is still filling, and falls after that.
+It therefore misses the observed peak around age 4.
+
+```{r fig3a, fig.cap = "Expected symptomatic vivax rate per child-year over the study (model, line) against the observed incidence by age at enrolment (points; Supplementary Table A.3). Compare Figure 3A of Mehra 2024."}
+rate_age <- sim_age |>
+  group_by(AGE) |>
+  summarise(model_rate = 365 * mean(rate_symptomatic), .groups = "drop") |>
+  left_join(n_by_age, by = "AGE")
+rate_age |>
+  mutate(model_rate = round(model_rate, 2)) |>
+  select(AGE, n_children, obs_pv_rate, model_rate) |>
+  rename(
+    "Age at enrolment (years)" = AGE,
+    "Children" = n_children,
+    "Observed Pv incidence (/year)" = obs_pv_rate,
+    "Model expected symptomatic rate (/year)" = model_rate
+  ) |>
+  knitr::kable()
+stopifnot(rate_age$model_rate[rate_age$AGE == 15] < rate_age$model_rate[rate_age$AGE == 2])
+ggplot(rate_age, aes(AGE)) +
+  geom_line(aes(y = model_rate, colour = "Model expected rate")) +
+  geom_point(aes(y = obs_pv_rate, colour = "Observed incidence")) +
+  expand_limits(y = 0) +
+  labs(x = "Age at enrolment (years)", y = "Symptomatic P. vivax per child-year", colour = NULL) +
+  theme_bw()
+```
+
+# Force of primary infection over the study (Fig. 2B)
+
+```{r fig2b, fig.cap = "Force of primary bloodstream infection over the study, averaged over seasonality. Figure 2B of Mehra 2024 shows the same two levels modulated by the seasonal profile inferred from falciparum incidence."}
+prim <- sim_age |> filter(AGE == 7) |> mutate(prim_year = 365 * rate_primary)
+ggplot(prim, aes(time, prim_year)) +
+  geom_step() +
+  expand_limits(y = 0) +
+  labs(x = "Study day", y = "Force of primary infection (/year)") +
+  theme_bw()
+```
+
+# NCA
+
+The model has no drug and no concentration, so PKNCA does not apply. It is
+validated against the paper's derived quantities and closed forms above.
+
+# Assumptions and deviations
+
+- **Deterministic expectation, not the stochastic process.** The paper's
+  model is stochastic; its likelihood and its metrics are derived from the
+  joint PGF of the event counts in each 10-day window. The model file carries
+  the parts that are exact in a deterministic solve: the expected reservoir,
+  the probability of carrying no hypnozoites, and the expected event rates. It
+  does not draw individual bite, batch and activation histories, and it does
+  not give the probability of a symptomatic episode in a window, which needs
+  the full PGF.
+- **No seasonality.** The authors scaled the force of inoculation within the
+  study by a seasonal vector from a smoothing spline of falciparum incidence
+  (Supplementary Appendix A.6.2), which is deposited with their code but not
+  printed in the paper. The model uses the seasonally averaged levels
+  $\Lambda_1$ and $\Lambda_2$, which are what Table C.1 reports. The
+  expected reservoir therefore misses the seasonal ripple of Fig. 2B.
+- **$\rho$ and $\gamma$ from the authors' deposited posterior.** The paper
+  shows the age curve (Fig. 2C) but prints neither parameter. The values used
+  are the posterior medians of `LOGIT_RHO` and `LOG_GAMMA` in the authors'
+  deposited MCMC output (github.com/somyamehra/SPf66, commit bf04bf6), after
+  discarding the 20% burn-in. The same output gives medians of 0.572 and
+  0.496 per year for $\Lambda_1$ and $\Lambda_2$, 6.86 for $\nu$ and 170.8
+  days for $1/\eta$, which round to the Table C.1 values used here. The curve
+  at the median parameters differs slightly from the pointwise posterior
+  median curve the paper plots.
+- **Days per year.** The authors' code measures age in 36 windows of 10 days
+  per year when accruing the reservoir before the study. The model uses
+  365.25 days per year. The resulting difference in the reservoir at
+  enrolment is below 0.1% at age 2 and vanishes with age.
+- **Age outside 2 to 15 years.** Eq. 1 is defined on the trial's age range.
+  The model clamps the age fraction to [0, 1], so younger children have
+  $p_{clin} = 1$ and older people $p_{clin} = \rho$.
+- **Observation model not included.** The post-treatment prophylaxis periods
+  (15 days after chloroquine or artesunate, 35 days after mefloquine),
+  chloroquine "bunching" and camp absences are part of how the authors
+  linked the model to the trial records, not of the within-host model. They
+  are not encoded.
+- **Infants.** The main fit assumed the same force of inoculation from birth.
+  The supplementary refits with a reduced force for infants under 2 years
+  (Appendix D.4) left the parameter estimates unchanged and are not encoded.

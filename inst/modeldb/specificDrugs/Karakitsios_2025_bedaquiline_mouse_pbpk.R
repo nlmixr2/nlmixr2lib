@@ -30,7 +30,18 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
   # infected lung"; Walter 2023 laser-capture ring dissection). `caseum<n>` is
   # a canonical chain prefix -- see data-raw/registers/compartments/.
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c(
+    "ph_ew",
+    "ph_lysosome",
+    "ph_lesion_iw",
+    "lrate_macrophage",
+    "fni_iw_macrophage",
+    "lrate_foamy",
+    "lkdiffusion_caseum",
+    "flys_cell",
+    "ratio_cas1",
+    "ratio_inner"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
@@ -133,10 +144,10 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # =====================================================================
     q_lung        <- fixed(840.6)  ; label("Lung blood flow rate Qlung (mL/h)")                     # Table S3 mouse blood flow rate = 840.6 mL/h
     sa_cells     <- fixed(500)    ; label("Surface area of lung cells SAcells (cm^2)")             # Table S3 mouse surface area lung cells = 500 cm^2
-    v_pb         <- fixed(0.0314) ; label("Volume of pulmonary blood VPB (mL)")                    # Table S3 mouse volume of pulmonary blood = 0.0314 mL
-    v_ew         <- fixed(0.0192) ; label("Volume of lung extracellular water VEW (mL)")           # Table S3 mouse volume of EW = 0.0192 mL
+    v_pulmonary_blood         <- fixed(0.0314) ; label("Volume of pulmonary blood VPB (mL)")                    # Table S3 mouse volume of pulmonary blood = 0.0314 mL
+    v_lung_extracellular_water         <- fixed(0.0192) ; label("Volume of lung extracellular water VEW (mL)")           # Table S3 mouse volume of EW = 0.0192 mL
     v_lysosome   <- fixed(0.0015) ; label("Volume of lung lysosomes VLYS (mL)")                    # Table S3 mouse volume of lysosomes = 0.0015 mL (1% of total lung volume)
-    v_iw         <- fixed(0.098)  ; label("Volume of lung intracellular water VIW (mL)")           # Table S3 mouse volume of IW = 0.098 mL
+    v_lung_intracellular_water         <- fixed(0.098)  ; label("Volume of lung intracellular water VIW (mL)")           # Table S3 mouse volume of IW = 0.098 mL
     ph_plasma    <- fixed(7.39)   ; label("Plasma pH (unitless)")                                  # Table S3 mouse pH_plasma = 7.39 (Iversen 2012)
     ph_ew        <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")                # Table S3 mouse pH_EW = 7.4 (Simcyp 2023)
     ph_iw        <- fixed(7.36)   ; label("Lung intracellular-water pH (unitless)")                # Table S3 mouse pH_IW = 7.36 (Simcyp 2023)
@@ -170,7 +181,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #                = (1/((1+10^(8.5-7.36))*(1+10^(1.1-7.36)))) / 3.48e6
     #                = 0.0675502 / 3.48e6 = 1.9411e-8
     # In this mouse file model() therefore recovers KpLYS:IW/fuIW = 3.48e6 exactly.
-    lfulys_fnilys <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
+    lfu_lysosome_fni_lysosome <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 via equations (S8)-(S9)
 
     # =====================================================================
     # 6. Infected lung -- cellular lesion (macrophages), fitted on BALB/c
@@ -189,7 +200,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     lrate_foamy <- log(5.78e3) ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)")  # Table S13 rate_fmphi = 5.78E+3 1/h (RSE 25.6%)
     lkp_foamy   <- log(1.44e6) ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi; log (unitless)") # Table S13 Kpfmphi/(fuIW(fmphi)*fniIW(fmphi)) = 1.44E+6 (RSE 27.4%), with fuIW = fniIW = 1
     lkp_caseum  <- log(0.71)   ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless)")  # Table S13 KpCaseum = 0.71 (RSE 29.5%)
-    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
+    lkdiffusion_caseum       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
     h_caseum    <- 0.75        ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)") # Table S13 h = 0.75 (RSE 6.69%); equation (S15) requires 0 <= h <= 1
 
     # Equation (S15) writes kcaseum(t) = kcas / (t + tau)^h, where tau is
@@ -198,7 +209,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # the time integral of kcaseum converges, so the choice is weakly
     # influential: over 0-24 h, tau = 1e-3 and tau = 1e-6 differ by ~7% in
     # the cumulative diffusion, and less thereafter. See vignette Errata.
-    tau_caseum <- fixed(1e-3) ; label("Onset-time regulariser tau of equation (S15) (h)")  # equation (S15): "Critical time tau was fixed to a very small positive constant"; value not reported
+    tdelay_caseum_onset <- fixed(1e-3) ; label("Onset-time regulariser tau of equation (S15) (h)")  # equation (S15): "Critical time tau was fixed to a very small positive constant"; value not reported
 
     # Fixed geometry of the infected lung.
     flys_cell   <- fixed(0.078) ; label("Lysosomal contribution to cellular volume fLys(AM) (unitless)")  # Supporting Information: 7.8% average in rat alveolar macrophages (Ufuk 2017), assumed equal across species
@@ -240,7 +251,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     rate_foamy     <- exp(lrate_foamy)
     kp_foamy       <- exp(lkp_foamy)
     kp_caseum      <- exp(lkp_caseum)
-    kcas           <- exp(lkcas)
+    kdiffusion_caseum           <- exp(lkdiffusion_caseum)
 
     # -------------------------------------------------------------------
     # 2. Ionisation. Supporting Information gives the general four-term
@@ -264,7 +275,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
 
     # Equation (S9): KpLYS:IW / fuIW = fniIW / (fuLYS * fniLYS), with the
     # denominator fitted in mice and held constant across species.
-    kp_lysosome <- fi_iw / exp(lfulys_fnilys)
+    kp_lysosome <- fi_iw / exp(lfu_lysosome_fni_lysosome)
 
     # -------------------------------------------------------------------
     # 3. Derived lung constants
@@ -277,9 +288,9 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     kewb <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
 
     ps      <- perm_cells * sa_cells           # cm^3/h = mL/h
-    v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew   # left-hand-side volume term of equation (S1)
-    v_iw_eff <- v_iw + kp_lysosome * v_lysosome # left-hand-side volume term of equation (S4)
-    f_iw    <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
+    v_ew_eff <- (v_lung_extracellular_water + v_pulmonary_blood / kewb) / fu_ew   # left-hand-side volume term of equation (S1)
+    v_iw_eff <- v_lung_intracellular_water + kp_lysosome * v_lysosome # left-hand-side volume term of equation (S4)
+    f_iw    <- v_lung_intracellular_water / (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
     r_lys   <- flys_cell / f_iw                # the 0.078/fIW term of equations (S11)-(S12)
 
     cblood <- (central / vc) * bpr
@@ -306,14 +317,14 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     # Unbound-unionised extracellular driver shared by both infected-lung arms.
-    cu_ew_ni <- lung_ew * fi_ew
+    c_lung_ew_ni_unbound <- lung_ew * fi_ew
 
     # -------------------------------------------------------------------
     # 6. Infected lung -- cellular lesion, equation (S11).
     # -------------------------------------------------------------------
     denom_macrophage <- 1 / (r_lys + 1) + kp_macrophage * r_lys / (r_lys + 1)
     d/dt(lesion) <- rate_macrophage *
-      (cu_ew_ni - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
+      (c_lung_ew_ni_unbound - fu_iw_macrophage * fni_iw_macrophage / denom_macrophage * lesion)
 
     # -------------------------------------------------------------------
     # 7. Infected lung -- caseous granuloma, equations (S12)-(S15).
@@ -322,12 +333,12 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    caseum1 / KpCaseum, and the effective volume factor (1 + ratio1/KpCaseum)
     #    divides the caseum1 derivative.
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tau_caseum)^h_caseum
+    kcaseum   <- kdiffusion_caseum / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 
     d/dt(caseum1) <- (rate_foamy * ratio_cas1 *
-                        (cu_ew_ni - x_foamy * caseum1 / kp_caseum) -
+                        (c_lung_ew_ni_unbound - x_foamy * caseum1 / kp_caseum) -
                       kcaseum * caseum1 + kcaseum * caseum2 / ratio_inner) / vfac_cas1
     d/dt(caseum2) <- kcaseum * caseum1 * ratio_inner - 2 * kcaseum * caseum2 +
                      kcaseum * caseum3 / ratio_inner
@@ -348,9 +359,9 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     c_lung_pb  <- c_lung_ew / kewb                       # total pulmonary-blood concentration
     c_lysosome <- kp_lysosome * lung_iw                  # total lysosomal concentration
     # Total lung homogenate = amount in the whole tissue / total lung volume.
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
-               lung_iw * v_iw + c_lysosome * v_lysosome) /
-              (v_pb + v_ew + v_iw + v_lysosome)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water +
+               lung_iw * v_lung_intracellular_water + c_lysosome * v_lysosome) /
+              (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
 
     c_lesion <- lesion                                   # total macrophage (cellular lesion)
     c_outer_caseum <- caseum1 / kp_caseum                # total foamy-macrophage (outer caseum)
@@ -378,14 +389,14 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     kp_foamy_true      <- kp_foamy      * fu_iw_macrophage * fni_lesion_iw
 
     c_lesion_lys  <- c_lesion * (r_lys + 1) / (1 / kp_macrophage_true + r_lys)   # (S17), macrophages
-    cu_lesion_iw  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
-    cu_lesion_lys <- cu_lesion_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_lesion_iw_unbound  <- fu_iw_macrophage * c_lesion_lys / kp_macrophage_true        # (S18)
+    c_lesion_lys_unbound <- c_lesion_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
     c_caseum_lys  <- c_outer_caseum * (r_lys + 1) / (1 / kp_foamy_true + r_lys)  # (S17), foamy macrophages
-    cu_caseum_iw  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
-    cu_caseum_lys <- cu_caseum_iw * (fni_lesion_iw / fni_lysosome)               # (S19)
+    c_caseum_iw_unbound  <- fu_iw_macrophage * c_caseum_lys / kp_foamy_true             # (S18)
+    c_caseum_lys_unbound <- c_caseum_iw_unbound * (fni_lesion_iw / fni_lysosome)               # (S19)
 
-    cu_plasma <- Cc * fu_plasma                                            # unbound plasma
+    Cc_unbound <- Cc * fu_plasma                                            # unbound plasma
 
     Cc             ~ prop(propSd)
     c_lung         ~ prop(propSd_c_lung)

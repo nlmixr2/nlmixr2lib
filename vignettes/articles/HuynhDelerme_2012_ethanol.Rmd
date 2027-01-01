@@ -98,9 +98,9 @@ trailing comment tracing its value to Table 1 of Huynh-Delerme et al. (2012).
 |---|---|---|---|
 | `WT` (covariate) | 70 (reference) | kg | Table 1, Body weight |
 | `qc_per_kg` | 18 | L/h/kg^0.75 | Table 1, Cardiac output (L/h/kg)^0.75 |
-| `qp_per_kg` | 18 | L/h/kg^0.75 | Table 1, Alveolar ventilation (L/h/kg)^0.75 |
+| `q_alveolar_ventilation_per_kg` | 18 | L/h/kg^0.75 | Table 1, Alveolar ventilation (L/h/kg)^0.75 |
 | `cov_wt_flow` | 0.75 | unitless | Table 1, allometric exponent on flows and Vmax |
-| `f_abs` | 0.62 | fraction | Table 1, Absorbed fraction (Section 2.3 notes 55-62%) |
+| `f_abs_airway` | 0.62 | fraction | Table 1, Absorbed fraction (Section 2.3 notes 55-62%) |
 | `fq_fat` | 0.05 | fraction | Table 1, Fraction of cardiac output -- Fat |
 | `fq_liver` | 0.25 | fraction | Table 1, Fraction of cardiac output -- Liver |
 | `fq_rapidly_perfused` | 0.39 | fraction | Table 1, Fraction of cardiac output -- Rapidly perfused |
@@ -305,7 +305,7 @@ ev_step <- make_classroom_events(dt = 0.05, wt = 70, mode = "step")
 sim_table1 <- solve_pbpk(ev_step)
 
 # Sensitivity: f_abs = 0.55 (lower bound of Section 2.3's 55-62% airway uptake range)
-sim_f55 <- solve_pbpk(ev_step, params = c(f_abs = 0.55))
+sim_f55 <- solve_pbpk(ev_step, params = c(f_abs_airway = 0.55))
 
 # Sensitivity: continuous AIHA exponential decay profile with Table 1 f_abs = 0.62
 ev_aiha <- make_classroom_events(dt = 0.05, wt = 70, mode = "aiha")
@@ -642,7 +642,7 @@ Table 2 (`+13.4%` and `+13.3%`, no starred rows).
   does not print the ACSLX source code or algebraic ODEs. The packaged model
   implements the standard Ramsey-Andersen / Pastino flow-limited mass-balance
   equations with saturable hepatic metabolism on `cv_liver` and instantaneous
-  steady-state alveolar exchange with fractional airway uptake `f_abs`.
+  steady-state alveolar exchange with fractional airway uptake `f_abs_airway`.
 * **13% positive offset relative to Table 2 with verbatim Table 1 parameters.**
   Using Table 1's printed `f_abs = 0.62`, simulated mixed venous blood ethanol
   at 8 h and 32 h is `4.78` and `6.68 mg/L` (`+13.4%` and `+13.3%` vs Table 2's

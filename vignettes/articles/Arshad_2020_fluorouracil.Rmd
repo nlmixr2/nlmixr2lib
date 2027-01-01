@@ -66,7 +66,7 @@ Fourteen with oesophageal cancer received 5-FU plus cisplatin. The analysis used
 | `lmtt` | 281 h | Table 3, bootstrap (NONMEM 261) |
 | `lslope_mono` | 1.17 L/mg | Table 3, bootstrap (NONMEM 1.31) |
 | `lslope_comb` | 2.82 L/mg | Table 3, bootstrap (NONMEM 2.10) |
-| `gamma` | 0.17 (fixed) | Results, Pharmacodynamic model; Table 3 |
+| `pow_feedback` | 0.17 (fixed) | Results, Pharmacodynamic model; Table 3 |
 | IIV CL5FU, VC,5FU, CL5FUH2, VC,5FUH2, CIRC0 | 23.0, 145, 28.9, 59.6, 16.4 %CV | Table 3, bootstrap; `omega^2 = log(CV^2 + 1)` |
 | Proportional RUV 5-FU, 5FUH2, WBC | sigma^2 0.32, 0.14, 0.08 | Table 3 ("RUV (sigma2)"); SD = sqrt |
 | Two-compartment 5-FU, one-compartment 5FUH2 | -- | Results, Pharmacokinetic model; Fig. 1 |

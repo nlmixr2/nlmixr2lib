@@ -69,7 +69,7 @@ Jiang_2021_albiflorin_middle_rat <- function() {
     label("Hill coefficient gamma (unitless)") # Jiang 2021 Table 4, 1.41 g/kg albiflorin, gamma = 6.4
 
     # Table 4 gives means of per-rat estimates; no residual SD reported.
-    addSd_total_bile_acids <- fixed(0)
+    addSd_bile_acids_total <- fixed(0)
     label("Additive residual SD on serum total bile acids; not reported (umol/L)") # Jiang 2021 reports AIC, SSR and CORR only
   })
 
@@ -80,7 +80,7 @@ Jiang_2021_albiflorin_middle_rat <- function() {
 
     conc <- CP_ALBIFLORIN_UGML
 
-    total_bile_acids <- e0 - (e0 - emax) * conc^hill / (conc^hill + ec50^hill)
-    total_bile_acids ~ add(addSd_total_bile_acids)
+    bile_acids_total <- e0 - (e0 - emax) * conc^hill / (conc^hill + ec50^hill)
+    bile_acids_total ~ add(addSd_bile_acids_total)
   })
 }

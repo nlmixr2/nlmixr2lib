@@ -417,6 +417,25 @@ Rohatagi_2008_apricoxib <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "b1_pr",
+    "b2b1_pr",
+    "b3b2_pr",
+    "b4b3_pr",
+    "eplac_pr",
+    "lkplac_pr",
+    "lh0_remd",
+    "ratio_haz_remd_pain_relief",
+    "logitp0_mpr",
+    "ld50_pmpr",
+    "logitpmpr_noremd",
+    "ltr0_mpr",
+    "ltrmax_mpr",
+    "ld50_ltr",
+    "lt0_mpr",
+    "tslope_mpr"
+  )
+
   ini({
     # ==================================================================
     # PHARMACOKINETIC LAYER -- Kastrissios 2006 Table IV, "Final
@@ -646,7 +665,7 @@ Rohatagi_2008_apricoxib <- function() {
     # log(2)/2.08 = 0.333 h = 20.0 min, which also confirms the per-hour
     # (not the per-day of the Figure 5 upper-panel axis label) time base.
 
-    lambda_remd <- 0.201
+    ratio_haz_remd_pain_relief <- 0.201
     label("Fractional decrease in the rescue-medication hazard per unit increment in pain relief score (unitless)")
     # Table 4 row "Fractional decrease in discontinuation hazard per
     # unit increment in PR", lambda = 0.201, SE 0.011. (The symbol is
@@ -896,10 +915,10 @@ Rohatagi_2008_apricoxib <- function() {
     # ==================================================================
     h0_remd   <- exp(lh0_remd)
     haz_remd  <- h0_remd * (peq0_pr +
-                            peq1_pr * lambda_remd +
-                            peq2_pr * lambda_remd^2 +
-                            peq3_pr * lambda_remd^3 +
-                            peq4_pr * lambda_remd^4)
+                            peq1_pr * ratio_haz_remd_pain_relief +
+                            peq2_pr * ratio_haz_remd_pain_relief^2 +
+                            peq3_pr * ratio_haz_remd_pain_relief^3 +
+                            peq4_pr * ratio_haz_remd_pain_relief^4)
 
     d/dt(cumhaz) <- haz_remd
     cumhaz(0)    <- 0

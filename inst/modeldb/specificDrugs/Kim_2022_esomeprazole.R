@@ -4,7 +4,7 @@ Kim_2022_esomeprazole <- function() {
     "proton-pump-inhibitor reference drug) in healthy adults (Kim et al. ",
     "2022, esomeprazole PK-PD model). PD only: the unbound plasma ",
     "esomeprazole concentration is supplied as the time-varying covariate ",
-    "CU_ESOMEPRAZOLE_UM (umol/L), because the source PK is a Simcyp ",
+    "CONC_ESOMEPRAZOLE_UNBOUND_UM (umol/L), because the source PK is a Simcyp ",
     "whole-body PBPK model built from the vendor reference compound file and ",
     "is not reproducible from the publication. The unbound concentration ",
     "inhibits the zero-order production kin of pOH (negative log hydroxide ",
@@ -21,7 +21,7 @@ Kim_2022_esomeprazole <- function() {
   vignette <- "Kim_2022_fexuprazan"
   units <- list(
     time = "h",
-    dosing = "umol/L (driver supplied via CU_ESOMEPRAZOLE_UM; the model has no dosing compartment)",
+    dosing = "umol/L (driver supplied via CONC_ESOMEPRAZOLE_UNBOUND_UM; the model has no dosing compartment)",
     concentration = "umol/L"
   )
 
@@ -38,7 +38,7 @@ Kim_2022_esomeprazole <- function() {
   )
 
   covariateData <- list(
-    CU_ESOMEPRAZOLE_UM = list(
+    CONC_ESOMEPRAZOLE_UNBOUND_UM = list(
       description = "Time-varying unbound plasma esomeprazole concentration driving the inhibition of pOH production",
       units = "umol/L",
       type = "continuous",
@@ -110,10 +110,10 @@ Kim_2022_esomeprazole <- function() {
     poh_initial <- kin / kout
 
     # Unbound esomeprazole concentration (umol/L) supplied as a covariate.
-    cu <- CU_ESOMEPRAZOLE_UM
+    Cc_unbound <- CONC_ESOMEPRAZOLE_UNBOUND_UM
 
     # Indirect response on pOH with simple-Emax (gamma = 1) inhibition.
-    d/dt(pOH) <- kin * (1 - imax * cu / (ic50 + cu)) - kout * pOH
+    d/dt(pOH) <- kin * (1 - imax * Cc_unbound / (ic50 + Cc_unbound)) - kout * pOH
     pOH(0) <- poh_initial
 
     # Intragastric pH (pH + pOH = 14).

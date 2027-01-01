@@ -57,8 +57,6 @@ Zhu_2024_borneol_rat_pbpk <- function() {
   # registered `is_` prefix denotes interstitial FLUID, whereas for a small
   # lipophilic monoterpene with Kadipose:plasma = 1.92 the extravascular space is
   # predominantly intracellular lipid. `other` is the paper's "rest of body" (ROB).
-  paper_specific_parameters <- c("ps")
-
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
@@ -143,7 +141,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # the TOTAL hepatic inflow = Qhepart + Qspleen + Qstomach + Qintestine
     # = 1.99 + 1.66 + 1.13 + 7.52 = 12.30, and is reconstructed in model().
     # ------------------------------------------------------------------
-    qtotal     <- fixed(83.90) ; label("Cardiac output (mL/min)")                    # Table 1 rat Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
+    q_total_ml     <- fixed(83.90) ; label("Cardiac output (mL/min)")                    # Table 1 rat Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
     q_heart_ml     <- fixed(4.07)  ; label("Heart blood flow (mL/min)")                  # Table 1 rat Heart Blood Flow
     q_brain_ml     <- fixed(1.66)  ; label("Brain blood flow (mL/min)")                  # Table 1 rat Brain Blood Flow
     q_muscle_ml    <- fixed(8.23)  ; label("Muscle blood flow (mL/min)")                 # Table 1 rat Muscle Blood Flow
@@ -212,7 +210,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # PS_i = PS_rat * (W_i / W_rat), a LINEAR body-weight scaling (Equation 13
     # as printed carries no exponent). See the vignette Errata.
     # ------------------------------------------------------------------
-    ps <- fixed(0.5) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # back-solved from Figure 4J (digitised); not reported in the paper
+    ps_adipose_ml <- fixed(0.5) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # back-solved from Figure 4J (digitised); not reported in the paper
 
     # ------------------------------------------------------------------
     # Residual error. The paper performs SIMULATION only and never reports a
@@ -246,7 +244,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
-    q_total     <- qtotal     * 1e-3
+    q_total     <- q_total_ml     * 1e-3
     q_heart     <- q_heart_ml     * 1e-3
     q_brain     <- q_brain_ml     * 1e-3
     q_muscle    <- q_muscle_ml    * 1e-3
@@ -258,7 +256,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     q_hepart    <- q_hepatic_artery_ml    * 1e-3
     q_intestine <- q_intestine_ml * 1e-3
     q_other     <- q_other_ml     * 1e-3
-    ps_adipose  <- ps         * 1e-3
+    ps_adipose  <- ps_adipose_ml         * 1e-3
 
     # Total hepatic inflow: hepatic artery plus the three splanchnic organs
     # that drain into the liver (Equation 14 outflow term).

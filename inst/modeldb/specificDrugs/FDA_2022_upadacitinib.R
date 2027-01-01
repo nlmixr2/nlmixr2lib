@@ -129,7 +129,7 @@ FDA_2022_upadacitinib <- function() {
     label("First-order absorption rate constant of the depot arm (1/h)") # Table 91 'KA (1/h)' = 0.0545 (95% CI 0.0490-0.0606)
     ltlag <- log(0.232)
     label("Absorption lag time of both absorption arms (h)") # Table 91 'Absorption Lag time (h)' = 0.232 (95% CI 0.228-0.237)
-    logitffo <- log(0.335 / 0.665)
+    logitf_first_order <- log(0.335 / 0.665)
     label("Logit of the fraction of the dose taking the first-order depot route (unitless)") # Complement of Table 91 'Fraction of Dose Absorbed through Zero-Order Process (%)' = 66.5 (95% CI 64.9-68.1): first-order share 1 - 0.665 = 0.335, logit(0.335)
     ld2 <- log(4.90)
     label("Duration of the zero-order input into the central compartment (h)") # Table 91 'Zero-Order Infusion Duration (h)' = 4.90 (95% CI 4.66-5.16)
@@ -172,7 +172,7 @@ FDA_2022_upadacitinib <- function() {
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
     d2 <- exp(ld2)
 
     kel <- cl / vc
@@ -186,8 +186,8 @@ FDA_2022_upadacitinib <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

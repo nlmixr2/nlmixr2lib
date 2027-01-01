@@ -101,7 +101,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
     # --- Susceptible GNB pharmacodynamic model (Table S1) ---------------------
     lkgrow_gnb <- log(7.75); label("Net growth rate constant of susceptible Gram-negative bacilli (1/day)") # Table S1: alpha_GNB = 7.75 /day (RSE 0.24%)
     rbase_gnb <- 7.37; label("Baseline count of susceptible Gram-negative bacilli (log10 CFU/g)") # Table S1: GNB_0 = 7.37 log10 CFU/g (RSE 2.93%)
-    lgamma_gnb <- log(12.70); label("Linear antibiotic killing rate constant on susceptible Gram-negative bacilli (1/day)") # Table S1: gamma = 12.70 /day (RSE 5.39%)
+    lkkill_gnb <- log(12.70); label("Linear antibiotic killing rate constant on susceptible Gram-negative bacilli (1/day)") # Table S1: gamma = 12.70 /day (RSE 5.39%)
 
     # --- Inter-individual variability (Table S1) ------------------------------
     # Table S1 reports omega_ke = 0.65 (RSE 29.00%) as SD of the exponential
@@ -110,7 +110,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
     # SD cells blank; both are held at fixed(0) without inventing variances.
     etalkel ~ 0.4225 # Table S1: omega_ke SD = 0.65 (RSE 29.00%), variance = 0.65^2 = 0.4225
     etarbase_gnb ~ fixed(0) # Table S1: SD cell blank (unreported in paper or supplement); set to 0
-    etalgamma_gnb ~ fixed(0) # Table S1: SD cell blank (unreported in paper or supplement); set to 0
+    etalkkill_gnb ~ fixed(0) # Table S1: SD cell blank (unreported in paper or supplement); set to 0
 
     # --- Residual error (Table S1) --------------------------------------------
     addSd_log_cfu <- 1.20; label("Additive residual error SD on log10 susceptible GNB count (log10 CFU/g)") # Table S1: sigma_inter,GNB = 1.20 log10 CFU/g (RSE 4.91%)
@@ -122,7 +122,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
     kel <- exp(lkel + cov_trt_cefotaxime_kel * TRT_CEFOTAXIME + etalkel)
     kgrow_gnb <- exp(lkgrow_gnb)
     gnb0_log10 <- rbase_gnb + etarbase_gnb
-    gamma_gnb <- exp(lgamma_gnb + etalgamma_gnb)
+    kkill_gnb <- exp(lkkill_gnb + etalkkill_gnb)
 
     # 2. Dimensionless gut antibiotic exposure Cf(t) in [0, 1] (Eqs. 2-3, Text S1)
     if (time <= 0 || T_TRT <= 0) {
@@ -140,7 +140,7 @@ Guk_2022_ceftriaxone_cefotaxime_gnb_qsp <- function() {
     # Fig. S1A use linear gamma_gnb * cf (validated to 0.01 log10 CFU/g vs Fig. S1A).
     inv_ln10 <- 1 / log(10)
     d/dt(bact_susceptible) <- inv_ln10 * (kgrow_gnb * (1 - 10^(bact_susceptible - gnb0_log10)) -
-      gamma_gnb * cf)
+      kkill_gnb * cf)
     bact_susceptible(0) <- gnb0_log10
 
     # 4. Observation and additive residual error on log10 scale (Text S1, Table S1)

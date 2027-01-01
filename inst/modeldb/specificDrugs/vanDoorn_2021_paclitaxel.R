@@ -117,8 +117,8 @@ vanDoorn_2021_paclitaxel <- function() {
     lkm <- log(0.40); label("Concentration at half VMEL, KMEL (umol/L)") # Table 2 KMEL = 0.40 umol/L (0.29-0.52)
     lvc <- log(24.0); label("Central volume V1 (L)") # Table 2 V1 = 24.0 L (20.8-27.6)
     lvp2 <- fixed(log(267)); label("Second peripheral volume V3 (L)") # Table 2 V3 = 267 L, CI 'NA'; Results: fixed to the previously reported value
-    lvmtr <- log(179); label("Maximal transport rate VMTR, central to first peripheral (umol/h)") # Table 2 VMTR = 179 umol/h (138-225)
-    lkmtr <- log(1.91); label("Concentration at half VMTR, KMTR (umol/L)") # Table 2 KMTR = 1.91 umol/L (1.37-2.67)
+    lvmax_peripheral1 <- log(179); label("Maximal transport rate VMTR, central to first peripheral (umol/h)") # Table 2 VMTR = 179 umol/h (138-225)
+    lkm_peripheral1 <- log(1.91); label("Concentration at half VMTR, KMTR (umol/L)") # Table 2 KMTR = 1.91 umol/L (1.37-2.67)
     lk21 <- log(2.34); label("First-order return rate K21, first peripheral to central (1/h)") # Table 2 K21 = 2.34 1/h (1.85-2.96)
     lq2 <- log(20.7); label("Intercompartmental clearance Q, central to second peripheral (L/h)") # Table 2 Q = 20.7 L/h (18.0-23.3)
 
@@ -143,8 +143,8 @@ vanDoorn_2021_paclitaxel <- function() {
     km <- exp(lkm)
     vc <- exp(lvc + etalvc)
     vp2 <- exp(lvp2)
-    vmtr <- exp(lvmtr)
-    kmtr <- exp(lkmtr)
+    vmax_peripheral1 <- exp(lvmax_peripheral1)
+    km_peripheral1 <- exp(lkm_peripheral1)
     k21 <- exp(lk21)
     q2 <- exp(lq2 + etalq2)
 
@@ -154,7 +154,7 @@ vanDoorn_2021_paclitaxel <- function() {
     # central -> first peripheral (amount-based, no volume) with first-order
     # return K21; linear exchange with the second peripheral volume V3.
     elim <- vmax * Cc / (km + Cc)
-    transfer <- vmtr * Cc / (kmtr + Cc)
+    transfer <- vmax_peripheral1 * Cc / (km_peripheral1 + Cc)
 
     d/dt(central) <- -elim - transfer + k21 * peripheral1 -
       q2 / vc * central + q2 / vp2 * peripheral2

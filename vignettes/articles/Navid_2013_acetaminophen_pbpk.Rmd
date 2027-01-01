@@ -73,7 +73,7 @@ comment pointing to its source location. The main structural values:
 | CYP oxidation `vmax_ox_hrkg` / `km_ox` | 0.035 mmol/h/kg / 0.28 mmol/L | Table 2 (Mitchell et al. 1973; Km Reith et al. 2009) |
 | Renal extraction `cov_kidney` | 0.02 | Table 2 (Larson 2007); Eq 4 |
 | Oral bioavailability `f_oral` | 0.79 | Normal APAP metabolism section (Ameer et al. 1983) |
-| NAPQI-GSH constant `kii` | 1.92e6 mL/(mmol min) | Table 2 (Coles et al. 1988) |
+| NAPQI-GSH constant `kconjugation_napqi_gsh` | 1.92e6 mL/(mmol min) | Table 2 (Coles et al. 1988) |
 | GSH regeneration `f_gsh` | 0.0026 /min | Table 2 (Rumack 2002); Eq 6 |
 | Normal hepatic GSH `c_gsh0` | 5.04 mmol/L | NOT reported; back-solved (see Assumptions) |
 | PBPK mass balance | n/a | Eq 1 |
@@ -89,13 +89,13 @@ carry the 0.79 bioavailability; intravenous doses enter `venous` blood.
 
 ```{r helpers}
 solve_apap <- function(dose_g, route = c("oral", "iv"), times, ii = 0, until = 0,
-                       cog = 1, cos = 1, co_ox = 1, fgsh_scale = 1,
+                       sf_vmax_glucuronidation = 1, sf_vmax_sulfation = 1, co_ox = 1, fgsh_scale = 1,
                        gsh_baseline_scale = 1) {
   route <- match.arg(route)
   cmt <- if (route == "oral") "gut" else "venous"
   m <- mod |>
     rxode2::ini(
-      cog = cog, cos = cos, co_ox = co_ox,
+      sf_vmax_glucuronidation = sf_vmax_glucuronidation, sf_vmax_sulfation = sf_vmax_sulfation, co_ox = co_ox,
       fgsh_scale = fgsh_scale, gsh_baseline_scale = gsh_baseline_scale
     )
   if (ii > 0) {
@@ -235,13 +235,13 @@ stopifnot(
 
 Hepatic GSH during chronic dosing of 1, 2, and 5 g every 6 hours, with the
 observed shift in metabolism (increased glucuronidation, reduced sulfation;
-Gelotte et al. 2007) applied through the `cog`/`cos` multipliers. The paper
+Gelotte et al. 2007) applied through the `sf_vmax_glucuronidation`/`sf_vmax_sulfation` multipliers. The paper
 reports that chronic 1 g/6 h reduces steady-state GSH by only ~15% and that none
 of these regimens drops GSH below 30% of normal.
 
 ```{r figure-5}
 chronic <- tibble::tribble(
-  ~lbl,      ~dose, ~cog,  ~cos,
+  ~lbl,      ~dose, ~sf_vmax_glucuronidation,  ~sf_vmax_sulfation,
   "1 g/6h",  1,     1.5,   0.5,
   "2 g/6h",  2,     2.25,  0.3,
   "5 g/6h",  5,     2.25,  0.3
@@ -249,7 +249,7 @@ chronic <- tibble::tribble(
 sim_chronic <- dplyr::bind_rows(lapply(seq_len(nrow(chronic)), function(i) {
   r <- chronic[i, ]
   solve_apap(r$dose, "oral", times = seq(0, 7200, by = 10),
-             ii = 360, until = 7200, cog = r$cog, cos = r$cos) |>
+             ii = 360, until = 7200, sf_vmax_glucuronidation = r$sf_vmax_glucuronidation, sf_vmax_sulfation = r$sf_vmax_sulfation) |>
     dplyr::mutate(regimen = r$lbl)
 }))
 sim_chronic$regimen <- factor(sim_chronic$regimen, levels = chronic$lbl)
@@ -292,7 +292,7 @@ condition of Figure 7), with a healthy well-fed subject for reference.
 scen <- list(
   "Healthy (well-fed)" = list(),
   "Alcohol"            = list(co_ox = 2.14, fgsh_scale = 0.5, gsh_baseline_scale = 0.5),
-  "Fasting"            = list(cog = 0.6, cos = 0.7, co_ox = 1.5,
+  "Fasting"            = list(sf_vmax_glucuronidation = 0.6, sf_vmax_sulfation = 0.7, co_ox = 1.5,
                              fgsh_scale = 0.75, gsh_baseline_scale = 0.75)
 )
 sim_scen <- dplyr::bind_rows(lapply(names(scen), function(lbl) {
@@ -344,7 +344,7 @@ stopifnot(
   values over 1-5 days (chronic induction over 3 days, Eq 7-8; alcohol CYP
   recovery over 5 days, Eq 9; alcohol GSH regeneration recovery over 1 day,
   Eq 10). The packaged model exposes these coefficients as multiplier parameters
-  (`cog`, `cos`, `co_ox`, `fgsh_scale`, `gsh_baseline_scale`) that default to 1
+  (`sf_vmax_glucuronidation`, `sf_vmax_sulfation`, `co_ox`, `fgsh_scale`, `gsh_baseline_scale`) that default to 1
   and are set to their fully-developed values for the scenario simulations here;
   the steady-state levels reproduced for Figures 4-7 are reached after the ramps
   complete. To reproduce the exact published transients, supply the metabolic

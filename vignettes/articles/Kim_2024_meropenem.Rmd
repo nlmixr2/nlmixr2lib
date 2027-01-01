@@ -418,7 +418,7 @@ pta_regimen <- function(dose_mg, tau, dur_h, label) {
     dplyr::mutate(
       threshold = MIC * ifelse(grepl("4MIC", target), 4, 1),
       frac_req  = ifelse(grepl("^100", target), 1, 0.40),
-      PTA = 100 * mean(tapply(obs$Cu > threshold, obs$id, mean) >= frac_req - 1e-9)
+      PTA = 100 * mean(tapply(obs$Cc_unbound > threshold, obs$id, mean) >= frac_req - 1e-9)
     ) |>
     dplyr::ungroup() |>
     dplyr::mutate(regimen = label) |>
@@ -589,7 +589,7 @@ typ_ftmic <- function(dose_mg, tau, dur_h, creat, mic) {
     dplyr::mutate(CREAT = creat) |>
     dplyr::arrange(time, dplyr::desc(evid))
   s <- rxode2::rxSolve(mod, events = ev, omega = NA) |> as.data.frame()
-  c(cl = s$cl[1], ftmic = 100 * mean(s$Cu > mic))
+  c(cl = s$cl[1], ftmic = 100 * mean(s$Cc_unbound > mic))
 }
 
 tibble::tibble(MIC = c(1, 2, 4)) |>
@@ -806,7 +806,7 @@ clearance percentile: 90% PTA requires the 90th percentile of CL to sit below
   1 h the two are numerically indistinguishable.
 - **Free-fraction target.** `fu = 0.98` is applied inside the model as
   `Cu = fu * Cc`, matching Methods 4.5. The residual error is attached to the
-  total concentration `Cc`, which is what was measured; `Cu` is a deterministic
+  total concentration `Cc`, which is what was measured; `Cc_unbound` is a deterministic
   transform and carries no separate error.
 - **One published claim does not reproduce.** Of the 19 numerical statements
   Kim 2024 makes about Figures 2-4, 18 reproduce. The exception -- "1 g q12h as

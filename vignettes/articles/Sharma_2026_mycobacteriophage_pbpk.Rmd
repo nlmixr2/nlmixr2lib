@@ -38,7 +38,7 @@ parenchymal cellular (`cell_`) subcompartments, plus a single plasma pool and a
 lymph node. Lung, spleen and liver additionally carry a saturable host-response
 (macrophage / mononuclear-phagocyte) pool (`int_`). Phage crosses the vascular
 endothelium by convection (two-pore, reflection coefficients
-`sigma_vas` = 0.99 and `sigma_lym` = 0.2) and by transcytosis (endocytosis
+`reflection_vascular` = 0.99 and `reflection_lymph` = 0.2) and by transcytosis (endocytosis
 `Clup`, exocytosis `Clex`), is taken up saturably by tissue macrophages (lung
 from the interstitial space; liver and spleen from the vascular space), is
 degraded intracellularly (`Kdegr`) and after macrophage uptake, and is cleared
@@ -162,7 +162,7 @@ term entered as a gain).
 ```{r massbalance}
 mod_closed <- rxode2::ini(
   mod,
-  clp = 0, kdegr = 0, kdegr_lung = 0,
+  cl_plasma = 0, kdegr = 0, kdegr_lung = 0,
   q_lung = 8.18 + 10.3 + 353 # impose exact cardiac-output closure
 )
 mb <- simPhage(mod_closed, 4e12 * wt, 0, seq(0, 96, by = 1))
@@ -176,7 +176,7 @@ a third of the dose by 96 h; this is a property of the rounded Table 2 flows,
 not of the extraction.
 
 ```{r massbalance-faithful}
-mb2 <- simPhage(rxode2::ini(mod, clp = 0, kdegr = 0, kdegr_lung = 0),
+mb2 <- simPhage(rxode2::ini(mod, cl_plasma = 0, kdegr = 0, kdegr_lung = 0),
   4e12 * wt, 0, seq(0, 96, by = 24))
 round(mb2$amt_total / dose0, 3)
 ```

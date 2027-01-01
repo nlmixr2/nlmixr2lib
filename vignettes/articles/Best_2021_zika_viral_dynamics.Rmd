@@ -51,8 +51,8 @@ knitr::kable(
 All four models describe the same four-state backbone: uninfected target cells
 `target` (T) are infected by free virus `virus` (V) under mass action at rate
 `beta`, pass through an eclipse phase `eclipse` (I1) before maturing into
-productively infected cells `infected` (I2), which produce virus at rate `p` and
-die at rate `delta`; virus is cleared at rate `c`. The model is reparameterised
+productively infected cells `infected` (I2), which produce virus at rate `prod_virus` and
+die at rate `kdeath_infected`; virus is cleared at rate `c`. The model is reparameterised
 in terms of the basic reproductive ratio R0 = beta * p * T0 / (delta * c), so
 `beta` is derived inside `model()`. The three immune models add a generic innate
 immune factor `immune` (X), produced in proportion to productively infected cells
@@ -264,7 +264,7 @@ stopifnot(
 
 # Comparison of the four models
 
-The three immune models give a lower infected-cell death rate `delta` than the
+The three immune models give a lower infected-cell death rate `kdeath_infected` than the
 target-cell-limited model (which must invoke rapid cell death to control virus),
 while all four describe the observed viral loads well. The typical-value
 (between-animal variability set to zero) trajectories at 10^5^ PFU illustrate the
@@ -329,10 +329,10 @@ stopifnot(diff(range(peaks)) < 0.5)
   delayed immune production; every solve uses `method = "dop853"` and
   `maxsteps = 1e7`, as recommended for delay-differential models.
 * **Convention lint.** `checkModelConventions()` reports a single warning per
-  model, that the basic-reproductive-ratio parameter `lr0` reads like the
+  model, that the basic-reproductive-ratio parameter `lreproduction_basic` reads like the
   registered baseline parameter `rbase`; these are unrelated concepts and the
   same legacy warning is carried by the shipped `Dodds_2021_covid19_viralkinetic`
-  model, which also uses `lr0`.
+  model, which also uses `lreproduction_basic`.
 * **No PKNCA.** These are within-host viral-dynamics models with no drug PK and
   no dosing events, so standard non-compartmental PK analysis does not apply; the
   validation instead reproduces the paper's viral-load envelopes and the

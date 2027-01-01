@@ -72,6 +72,8 @@ Diao_2016_daclizumab_cd25 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cd25e0")
+
   ini({
     # ----------------------------------------------------------------------
     # PK backbone (copied verbatim from inst/modeldb/specificDrugs/Othman_2014_daclizumab.R).

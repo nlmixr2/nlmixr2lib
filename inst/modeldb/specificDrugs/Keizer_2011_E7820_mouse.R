@@ -102,10 +102,10 @@ Keizer_2011_E7820_mouse <- function() {
     # and a sigmoidal Emax kill term driven by relative integrin inhibition.
     # ------------------------------------------------------------------
     lrbase_tumor <- log(5.14)   ; label("Baseline tumor diameter T_base (mm)")                            # Keizer 2011 Table IV T_base = 5.14 mm (RSE 1%)
-    lalpha       <- log(0.0903) ; label("Maximal exponential tumor growth rate alpha (1/day)")            # Keizer 2011 Table IV alpha = 0.0903 day^-1 (RSE 103%)
-    lbeta        <- log(0.0391) ; label("Rate of decline of initial resistance to growth beta (1/day)")   # Keizer 2011 Table IV beta = 0.0391 day^-1 (RSE 130%)
+    lkgrow       <- log(0.0903) ; label("Maximal exponential tumor growth rate alpha (1/day)")            # Keizer 2011 Table IV alpha = 0.0903 day^-1 (RSE 103%)
+    lkdecay_growth_resistance        <- log(0.0391) ; label("Rate of decline of initial resistance to growth beta (1/day)")   # Keizer 2011 Table IV beta = 0.0391 day^-1 (RSE 130%)
     lemax_tumor  <- log(0.0472) ; label("Max effect of integrin inhibition on tumor growth Emax,I (1/day)") # Keizer 2011 Table IV Emax,I = 0.0472 day^-1 (RSE 5%)
-    lii50        <- log(0.114)  ; label("Relative integrin inhibition at 50% max effect II50 (fraction)") # Keizer 2011 Table IV II50 = 11.4% (RSE 6%)
+    lec50_tumor        <- log(0.114)  ; label("Relative integrin inhibition at 50% max effect II50 (fraction)") # Keizer 2011 Table IV II50 = 11.4% (RSE 6%)
     lhill_tumor  <- fixed(log(5)) ; label("Hill exponent integrin-inhibition -> tumor growth (unitless)") # Keizer 2011 Table IV gamma = 5 (fixed)
 
     # ------------------------------------------------------------------
@@ -116,7 +116,7 @@ Keizer_2011_E7820_mouse <- function() {
     # ------------------------------------------------------------------
     etalrbase       ~ 0.09177  # Keizer 2011 Table III preclinical omega_I_base = 31% (RSE 40%)
     etalrbase_tumor ~ 0.003594 # Keizer 2011 Table IV omega_T_base = 6% (RSE 13%)
-    etalii50        ~ 0.03922  # Keizer 2011 Table IV omega_II50 = 20% (RSE 50%)
+    etalec50_tumor        ~ 0.03922  # Keizer 2011 Table IV omega_II50 = 20% (RSE 50%)
 
     # ------------------------------------------------------------------
     # Residual error. Paper reports exponential residual error model for
@@ -143,10 +143,10 @@ Keizer_2011_E7820_mouse <- function() {
     hill_int    <- exp(lhill_int)
 
     rbase_tumor <- exp(lrbase_tumor + etalrbase_tumor)
-    alpha_g     <- exp(lalpha)
-    beta_g      <- exp(lbeta)
+    alpha_g     <- exp(lkgrow)
+    beta_g      <- exp(lkdecay_growth_resistance)
     emax_tumor  <- exp(lemax_tumor)
-    ii50        <- exp(lii50 + etalii50)
+    ec50_tumor        <- exp(lec50_tumor + etalec50_tumor)
     hill_tumor  <- exp(lhill_tumor)
 
     # Steady-state synthesis rate of the integrin turnover model:
@@ -182,7 +182,7 @@ Keizer_2011_E7820_mouse <- function() {
     # full growth rate alpha as t increases.
     inh_rel <- (rbase - integrin) / rbase
     tge     <- emax_tumor * inh_rel^hill_tumor /
-               (ii50^hill_tumor + inh_rel^hill_tumor)
+               (ec50_tumor^hill_tumor + inh_rel^hill_tumor)
     d/dt(tumor_size) <- alpha_g * (1 - exp(-beta_g * t)) * tumor_size -
                        tge * tumor_size
     tumor_size(0)    <- rbase_tumor

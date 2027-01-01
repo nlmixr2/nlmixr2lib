@@ -120,6 +120,8 @@ Ibrahim_2025_ibrutinib_bp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ntransit_bp")
+
   ini({
     # ------------------------------------------------------------------
     # Values are the final estimates from Ibrahim 2025 Table 2. The

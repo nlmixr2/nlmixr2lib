@@ -96,7 +96,6 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "ag_total50_kupdc",
     "mhc_hill_alpha",
     "mhc_hill_beta",
-    "ccl2_50",
     "ccl5_50",
     "cd28_50",
     "cd28_at",
@@ -105,9 +104,6 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "ctla4_treg",
     "ctla4_at",
     "ctl_50_keff",
-    "chi_ctla4_actla4",
-    "chi_pd1_apd1",
-    "chi_pdl1_apdl1",
     "dc_base",
     "dc_base_ln",
     "debc_50_kupm1",
@@ -141,15 +137,12 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "il2_50_keffctl",
     "il2_50_keffnk",
     "il2_50_ksecifng",
-    "kd_ctla4_actla4",
-    "kd_pd1_apd1",
-    "kd_pdl1_apdl1",
     "m1_50_kphago",
     "m1_base",
     "mhc_50_keffnk",
     "nk_50_keff",
     "nk_base",
-    "ntcr",
+    "n_symmetric_division_tcr",
     "n_costi_at",
     "n_il12_at",
     "n_il2_at",
@@ -207,10 +200,6 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "tgfb_50_ktrm1_m2",
     "tgfb_50_ktrans",
     "tgfb_base",
-    "thalf_cl_ici",
-    "thalf_dist_ici_ln",
-    "thalf_dist_ici_periph",
-    "thalf_dist_ici_tumor",
     "vegfa_50_kngmax",
     "vegfa_50_rec",
     "vfrac_blood_vessel",
@@ -225,7 +214,6 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "cellvol_macrophage",
     "cellvol_nk",
     "cellvol_tcell",
-    "frac_cellular_tumor",
     "div_ncd4",
     "div_ncd8",
     "kifng_cscmhc",
@@ -237,47 +225,11 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "kpd1_ktrans",
     "ktgfb_rdc",
     "kabs_ici_ip",
-    "kact_acd8",
-    "kact_ath1",
-    "kact_atreg",
-    "kprod_cd45_tumor",
-    "kprod_dc_tumor",
-    "kprod_m1_blood",
-    "kprod_nk_blood",
     "kclear_debris",
     "kcons_il12",
     "kcons_il2_ctl",
     "kcons_il2_nk",
     "kcons_il2_treg",
-    "kd_tcr_mp",
-    "kdeath_cd45_tumor",
-    "kdeath_macrophage",
-    "kdecay_carrying_cap",
-    "kdeath_tcell",
-    "kdeath_mature_dc",
-    "kdeath_naive_tcell",
-    "kdeg_ag",
-    "kdeg_ag_ex",
-    "kdeg_ccl2",
-    "kdeg_ccl5",
-    "kdeg_cd28_at",
-    "kdeg_cd80_mdc",
-    "kdeg_cd86_mdc",
-    "kdeg_ctla4_treg",
-    "kdeg_ctla4_at",
-    "kdeg_ifng",
-    "kdeg_il10",
-    "kdeg_il12",
-    "kdeg_il2",
-    "kdeg_mhc_dc",
-    "kdeg_pd1_ctl",
-    "kdeg_pd1_nk",
-    "kdeg_pd1_at",
-    "kdeg_pdl1_tumor",
-    "kdeg_pdl1_immune",
-    "kdeg_tgfb",
-    "kdeg_vegfa",
-    "kdeg_pep",
     "keff_ctl_csc",
     "keff_ctl_dtc",
     "keff_nk_csc",
@@ -289,43 +241,16 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "kexh_th1_tc",
     "kexh_th1_treg",
     "kexh_treg_tc",
-    "kin_mhc_dc",
-    "kkill_treg_actla4",
     "kmat_dc",
     "kng_csc",
     "kng_dtc",
     "kng_max",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_ctla4_cd80",
-    "koff_ctla4_cd86",
-    "koff_mp",
-    "koff_pd1_pdl1",
-    "koff_tcr",
-    "kon_cd28_cd80",
-    "kon_cd28_cd86",
-    "kon_ctla4_cd80",
-    "kon_ctla4_cd86",
-    "kon_ctla4_actla4",
-    "kon_pd1_pdl1",
-    "kon_pd1_apd1",
-    "kon_pdl1_apdl1",
-    "kon_pep",
-    "kout_mhc_dc",
-    "kout_mhc_csc",
-    "kout_mhc_dtc",
-    "kout_mp_dc",
     "kphospho_tcr",
-    "ec50_atcr_acd8",
-    "ec50_atcr_ath1",
-    "ec50_atcr_atreg",
     "kphago_m1",
     "kphago_m150_deb",
-    "kpro_at",
     "krec_ctl",
     "krec_th1",
     "krec_treg",
-    "krel_ag",
     "ksec_ccl2",
     "ksec_ccl5",
     "ksec_ifng_ctl",
@@ -345,19 +270,10 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "ksec_vegfa_csc",
     "ksec_vegfa_dtc",
     "ksec_vegfa_m2",
-    "ksyn_mhc_endo",
-    "ksyn_pd1_at",
-    "ksyn_pdl1_csc",
-    "ksyn_pdl1_dtc",
-    "ktr_m1_m2",
-    "ktr_m2_m1",
     "ktrans_th1_treg",
-    "kup_ag_dc",
-    "kup_m1_deb",
     "ncd4_base",
     "ncd8_base",
     "n_cd28",
-    "n_pd1",
     "nclone_acd8",
     "nclone_ath1",
     "nclone_atreg",
@@ -945,9 +861,9 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     ctla4_treg <- fixed(36481); label("The initial CTLA-4 number on a single Treg (molecules)")  # Data S1 (CTLA4_Treg); Table S2 ('CTLA4 Treg')
     ctla4_at <- fixed(3172); label("The initial CTLA-4 number on a single activated T cell (molecules)")  # Data S1 (CTLA4_aT); Table S2 ('CTLA4 aT')
     ctl_50_keff <- fixed(1.2); label("Half-maximal CTL-to-tumour cell ratio for CTL tumour killing (unitless)")  # Data S1 (CTL_50_keff); Table S2
-    chi_ctla4_actla4 <- fixed(33.3333); label("The intrinsic antibody cross-arm binding efficiency of alpha CTLA-4 (1/nm)")  # Data S1 (Chi_CTLA4_aCTLA4); Table S2 ('Chi CTLA4_aCTLA4')
-    chi_pd1_apd1 <- fixed(33.3333); label("The intrinsic antibody cross-arm binding efficiency of alpha PD-1 (1/nm)")  # Data S1 (Chi_PD1_aPD1); Table S2 ('Chi PD1_aPD1')
-    chi_pdl1_apdl1 <- fixed(33.3333); label("Bivalent cross-linking parameter for anti-PD-L1 antibody binding (1/nm)")  # Data S1 (Chi_PDL1_aPDL1); Table S2
+    crossarm_efficiency_ctla4_actla4 <- fixed(33.3333); label("The intrinsic antibody cross-arm binding efficiency of alpha CTLA-4 (1/nm)")  # Data S1 (Chi_CTLA4_aCTLA4); Table S2 ('Chi CTLA4_aCTLA4')
+    crossarm_efficiency_pd1_apd1 <- fixed(33.3333); label("The intrinsic antibody cross-arm binding efficiency of alpha PD-1 (1/nm)")  # Data S1 (Chi_PD1_aPD1); Table S2 ('Chi PD1_aPD1')
+    crossarm_efficiency_pdl1_apdl1 <- fixed(33.3333); label("Bivalent cross-linking parameter for anti-PD-L1 antibody binding (1/nm)")  # Data S1 (Chi_PDL1_aPDL1); Table S2
     dc_base <- fixed(60000); label("Baseline dendritic cell density in tumour (cells/mm^3)")  # Data S1 (DC_Base); Table S2
     dc_base_ln <- fixed(120000); label("Baseline dendritic cell count in lymph node (cells)")  # Data S1 (DC_Base_LN); Table S2
     debc_50_kupm1 <- fixed(500); label("Half-maximal CSC debris count for M1 macrophage uptake (cells)")  # Data S1 (DEBc_50_kupM1); Table S2
@@ -989,7 +905,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     mhc_50_keffnk <- fixed(100); label("Half-maximal inhibitory threshold of MHC-I molecules for NK cell killing (molecules/um^2)")  # Data S1 (MHC_50_keffNK); Table S2 ('MHC 50,keffNK')
     nk_50_keff <- fixed(2); label("Half-maximal NK-to-tumour cell ratio for NK tumour killing (unitless)")  # Data S1 (NK_50_keff); Table S2
     nk_base <- fixed(1200000); label("Baseline NK cell count in blood vessel (cells)")  # Data S1 (NK_Base); Table S2
-    ntcr <- fixed(10); label("The symmetric division times caused by TCR activation (unitless)")  # Data S1 (NTCR); Table S2 ('N TCR')
+    n_symmetric_division_tcr <- fixed(10); label("The symmetric division times caused by TCR activation (unitless)")  # Data S1 (NTCR); Table S2 ('N TCR')
     n_costi_at <- fixed(5); label("Maximum T cell divisions contributed by CD28 co-stimulation (unitless)")  # Data S1 (N_Costi_aT); Table S2
     n_il12_at <- fixed(4); label("Maximum T cell divisions contributed by IL-12 signalling (unitless)")  # Data S1 (N_IL12_aT); Table S2
     n_il2_at <- fixed(8.5); label("Maximum T cell divisions contributed by IL-2 signalling (unitless)")  # Data S1 (N_IL2_aT); Table S2
@@ -1268,9 +1184,9 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_CTLA4_Treg <- ctla4_treg * u_molec_to_nmol
     p_CTLA4_aT <- ctla4_at * u_molec_to_nmol
     p_CTL_50_keff <- ctl_50_keff
-    p_Chi_CTLA4_aCTLA4 <- chi_ctla4_actla4 * 1e8
-    p_Chi_PD1_aPD1 <- chi_pd1_apd1 * 1e8
-    p_Chi_PDL1_aPDL1 <- chi_pdl1_apdl1 * 1e8
+    p_Chi_CTLA4_aCTLA4 <- crossarm_efficiency_ctla4_actla4 * 1e8
+    p_Chi_PD1_aPD1 <- crossarm_efficiency_pd1_apd1 * 1e8
+    p_Chi_PDL1_aPDL1 <- crossarm_efficiency_pdl1_apdl1 * 1e8
     p_DC_Base <- dc_base * 1e6
     p_DC_Base_LN <- dc_base_ln
     p_DEBc_50_kupM1 <- debc_50_kupm1
@@ -1312,7 +1228,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_MHC_50_keffNK <- mhc_50_keffnk * u_molec_to_nmol * 1e10
     p_NK_50_keff <- nk_50_keff
     p_NK_Base <- nk_base
-    p_NTCR <- ntcr
+    p_NTCR <- n_symmetric_division_tcr
     p_N_Costi_aT <- n_costi_at
     p_N_IL12_aT <- n_il12_at
     p_N_IL2_aT <- n_il2_at
@@ -1737,15 +1653,15 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IL10_MHC <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_MHC)
     p_H_IL10_CD80 <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_CD80)
     p_H_IL10_CD86 <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_CD86)
-    p_CD28_bound_mDC_aT <- x_LNsyn_mDC_aT_CD28_CD86+x_LNsyn_mDC_aT_CD28_CD80+2*x_LNsyn_mDC_aT_CD28_CD80_CD28
-    p_PD1_bound_WC_NK <- x_Tsyn_Treg_NK_CTLA4_aCTLA4/(x_Tsyn_Treg_NK_CTLA4+x_Tsyn_Treg_NK_CTLA4_aCTLA4)
+    p_CD28_mDC_aT_bound <- x_LNsyn_mDC_aT_CD28_CD86+x_LNsyn_mDC_aT_CD28_CD80+2*x_LNsyn_mDC_aT_CD28_CD80_CD28
+    p_PD1_WC_NK_bound <- x_Tsyn_Treg_NK_CTLA4_aCTLA4/(x_Tsyn_Treg_NK_CTLA4+x_Tsyn_Treg_NK_CTLA4_aCTLA4)
     p_H_PD1_WC_NK <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4/p_PD1_NK50_WC)^p_n_PD1/((x_Tsyn_Treg_NK_CTLA4_aCTLA4/p_PD1_NK50_WC)^p_n_PD1+1)
     p_H_IFNg_WCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_WCPDL1)
-    p_PD1_bound_WC_CTL <- x_Tsyn_Treg_CTL_PD1_PDL1/(x_Tsyn_Treg_CTL_PD1+x_Tsyn_Treg_CTL_PD1_PDL1)
+    p_PD1_WC_CTL_bound <- x_Tsyn_Treg_CTL_PD1_PDL1/(x_Tsyn_Treg_CTL_PD1+x_Tsyn_Treg_CTL_PD1_PDL1)
     p_H_PD1_Treg_CTL <- (x_Tsyn_Treg_CTL_PD1_PDL1/p_PD1_CTL50_WC)^p_n_PD1/((x_Tsyn_Treg_CTL_PD1_PDL1/p_PD1_CTL50_WC)^p_n_PD1+1)
     p_H_IFNg_CSCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_CSCPDL1)
     p_H_IFNg_DTCPDL1 <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_DTCPDL1)
-    p_PD1_bound_TC_NK <- x_Tsyn_CSC_NK_PD1_PDL1/(x_Tsyn_CSC_NK_PD1+x_Tsyn_CSC_NK_PD1_PDL1)
+    p_PD1_TC_NK_bound <- x_Tsyn_CSC_NK_PD1_PDL1/(x_Tsyn_CSC_NK_PD1+x_Tsyn_CSC_NK_PD1_PDL1)
     p_H_PD1_CSC_NK <- (x_Tsyn_CSC_NK_PD1_PDL1/p_PD1_NK50_CSC)^p_n_PD1/((x_Tsyn_CSC_NK_PD1_PDL1/p_PD1_NK50_CSC)^p_n_PD1+1)
     p_H_PD1_DTC_NK <- (x_Tsyn_DTC_NK_PD1_PDL1/p_PD1_NK50_DTC)^p_n_PD1/((x_Tsyn_DTC_NK_PD1_PDL1/p_PD1_NK50_DTC)^p_n_PD1+1)
     p_H_IFNg_CSCMHC <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_CSCMHC)
@@ -1753,7 +1669,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_TGFb_CSCMHC <- x_V_T_TGFb/(x_V_T_TGFb+p_TGFb_50_CSCMHC)
     p_H_TGFb_DTCMHC <- x_V_T_TGFb/(x_V_T_TGFb+p_TGFb_50_DTCMHC)
     x_V_T_TC_Total <- x_V_T_DTC+x_V_T_CSC
-    p_PD1_bound_TC_CTL <- x_Tsyn_CSC_CTL_PD1_PDL1/(x_Tsyn_CSC_CTL_PD1+x_Tsyn_CSC_CTL_PD1_PDL1)
+    p_PD1_TC_CTL_bound <- x_Tsyn_CSC_CTL_PD1_PDL1/(x_Tsyn_CSC_CTL_PD1+x_Tsyn_CSC_CTL_PD1_PDL1)
     p_H_PD1_CSC_CTL <- (x_Tsyn_CSC_CTL_PD1_PDL1/p_PD1_CTL50_CSC)^p_n_PD1/((x_Tsyn_CSC_CTL_PD1_PDL1/p_PD1_CTL50_CSC)^p_n_PD1+1)
     p_H_PD1_DTC_CTL <- (x_Tsyn_DTC_CTL_PD1_PDL1/p_PD1_CTL50_DTC)^p_n_PD1/((x_Tsyn_DTC_CTL_PD1_PDL1/p_PD1_CTL50_DTC)^p_n_PD1+1)
     p_H_IL2_TregkconsIL2 <- x_V_LN_IL2/(x_V_LN_IL2+p_IL2_50_TregkconsIL2)
@@ -1814,7 +1730,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IL10_kexhTreg <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_kexhTreg)
     p_H_IL10_kphago <- x_V_T_IL10/(x_V_T_IL10+p_IL10_50_kphago)
     p_H_IFNg_keffCTL <- x_V_T_IFNg/(x_V_T_IFNg+p_IFNg_50_keffCTL)
-    p_CTLA4_boundperTreg <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4+2*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4)*p_A_Tcell/p_molecule
+    p_CTLA4_perTreg_bound <- (x_Tsyn_Treg_NK_CTLA4_aCTLA4+2*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4)*p_A_Tcell/p_molecule
     p_Macratio <- x_V_T_M1/(x_V_T_M2+p_cell)
     p_M1p_T <- 100*(x_V_T_M1)/(x_V_T_CD45T+p_cell)
     p_M2p_T <- 100*(x_V_T_M2)/(x_V_T_CD45T+p_cell)
@@ -1822,7 +1738,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_mDCp_T <- 100*(x_V_T_mDC)/(x_V_T_CD45T+p_cell)
     x_LNsyn_mDC_aT_PD1_Total <- x_LNsyn_mDC_aT_PD1+x_LNsyn_mDC_aT_PD1_aPD1+x_LNsyn_mDC_aT_PD1_PDL1+2*x_LNsyn_mDC_aT_PD1_aPD1_PD1
     x_LNsyn_mDC_aT_PDL1_Total <- x_LNsyn_mDC_aT_PDL1+x_LNsyn_mDC_aT_PDL1_aPDL1+x_LNsyn_mDC_aT_PD1_PDL1+2*x_LNsyn_mDC_aT_PDL1_aPDL1_PDL1
-    p_PD1_bound_mDC_aT <- x_LNsyn_mDC_aT_PD1_PDL1
+    p_PD1_mDC_aT_bound <- x_LNsyn_mDC_aT_PD1_PDL1
     p_CTLTREGratio <- x_V_T_CTL/x_V_T_Treg
     p_mDCratio <- x_V_T_mDC/(x_V_T_mDC+x_V_T_DC)
     p_CSCDTCratio <- x_V_T_CSC/x_V_T_DTC
@@ -1830,7 +1746,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_IFNg_Rdc_high <- (x_V_T_IFNg/p_IFNg_50_Rdc_high)^3/((x_V_T_IFNg/p_IFNg_50_Rdc_high)^3+1)
     x_LNsyn_mDC_aT_aTCR_aTreg <- p_koff_TCR/(p_koff_TCR+p_FAI_TCR)*(p_kp_TCR/(p_kp_TCR+p_koff_TCR))^p_NTCR*x_LNsyn_mDC_aT_TCR_Mp_aTreg
     x_LNsyn_mDC_aT_aTCR_aCD8 <- p_koff_TCR/(p_koff_TCR+p_FAI_TCR)*(p_kp_TCR/(p_kp_TCR+p_koff_TCR))^p_NTCR*x_LNsyn_mDC_aT_TCR_Mp_aCD8
-    p_H_CD28_mDC_aT <- (p_CD28_bound_mDC_aT/p_CD28_50)^p_n_CD28/((p_CD28_bound_mDC_aT/p_CD28_50)^p_n_CD28+1)
+    p_H_CD28_mDC_aT <- (p_CD28_mDC_aT_bound/p_CD28_50)^p_n_CD28/((p_CD28_mDC_aT_bound/p_CD28_50)^p_n_CD28+1)
     p_TW <- vol_V_T*p_Trans_TW
     p_CTLrou <- x_V_T_CTL/vol_V_T
     p_Th1rou <- x_V_T_Th1/vol_V_T
@@ -1852,7 +1768,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_H_PDL1_Rdc <- x_Tsyn_DTC_CTL_PDL1_Total/(x_Tsyn_DTC_CTL_PDL1_Total+p_PDL1_50_Rdc)
     p_FEEDBACK <- (x_V_T_CSC*p_DTC0/(x_V_T_DTC*p_CSC0))^p_FACT
     p_kkill_TC_M1 <- p_kphago_M1*x_V_T_M1/(x_V_T_M1+p_M1_50_kphago*x_V_T_TC_Total+p_cell)*(1-p_H_IL10_kphago)
-    p_H_PD1_mDC_aT <- (p_PD1_bound_mDC_aT/p_PD1_aT50_mDC)^p_n_PD1/((p_PD1_bound_mDC_aT/p_PD1_aT50_mDC)^p_n_PD1+1)
+    p_H_PD1_mDC_aT <- (p_PD1_mDC_aT_bound/p_PD1_aT50_mDC)^p_n_PD1/((p_PD1_mDC_aT_bound/p_PD1_aT50_mDC)^p_n_PD1+1)
     p_H_TCR_aTreg <- x_LNsyn_mDC_aT_aTCR_aTreg/(x_LNsyn_mDC_aT_aTCR_aTreg+p_kp_aTreg)
     p_H_TCR_aCD8 <- x_LNsyn_mDC_aT_aTCR_aCD8/(x_LNsyn_mDC_aT_aTCR_aCD8+p_kp_aCD8)
     p_H_TCR_aTh1 <- x_LNsyn_mDC_aT_aTCR_aTh1/(x_LNsyn_mDC_aT_aTCR_aTh1+p_kp_aTh1)
@@ -2038,7 +1954,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     v_175 <- p_F_ICI*p_ka_ICI*x_V_a_aCTLA4  # Reaction_147: V_a.aCTLA4 -> V_BV.aCTLA4
     v_176 <- log(2)/p_Tcl_ICI*x_V_BV_aCTLA4/p_VF_BV*vol_V_BV  # Reaction_152: V_BV.aCTLA4 -> null
     v_177 <- (2*p_Chi_CTLA4_aCTLA4*p_kon_CTLA4_aCTLA4*x_Tsyn_Treg_NK_CTLA4*x_Tsyn_Treg_NK_CTLA4_aCTLA4-2*p_KD_CTLA4_aCTLA4*p_kon_CTLA4_aCTLA4*x_Tsyn_Treg_NK_CTLA4_aCTLA4_CTLA4) * vol_Tsyn_Treg_NK  # Reaction_153: Tsyn_Treg_NK.CTLA4_aCTLA4 + Tsyn_Treg_NK.CTLA4 <-> Tsyn_Treg_NK.CTLA4_aCTLA4_CTLA4
-    v_178 <- p_kkill_Treg_aCTLA4*x_V_T_Treg*p_CTLA4_boundperTreg  # Reaction_120: V_T.Treg -> V_T.T_exh
+    v_178 <- p_kkill_Treg_aCTLA4*x_V_T_Treg*p_CTLA4_perTreg_bound  # Reaction_120: V_T.Treg -> V_T.T_exh
     v_179 <- (2*p_kon_PD1_aPD1*x_Tsyn_Treg_CTL_PD1*x_V_T_aPD1/p_VF_T-p_KD_PD1_aPD1*p_kon_PD1_aPD1*x_Tsyn_Treg_CTL_PD1_aPD1) * vol_Tsyn_Treg_CTL  # Reaction_139: Tsyn_Treg_CTL.PD1 <-> Tsyn_Treg_CTL.PD1_aPD1
     v_180 <- (2*p_kon_PD1_aPD1*x_Tsyn_CSC_NK_PD1*x_V_T_aPD1/p_VF_T-p_KD_PD1_aPD1*p_kon_PD1_aPD1*x_Tsyn_CSC_NK_PD1_aPD1) * vol_Tsyn_CSC_NK  # Reaction_154: Tsyn_CSC_NK.PD1 <-> Tsyn_CSC_NK.PD1_aPD1
     v_181 <- p_F_ICI*p_ka_ICI*x_V_a_aPD1  # Reaction_155: V_a.aPD1 -> V_BV.aPD1
@@ -2231,8 +2147,8 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     th1_dens <- p_Th1rou * 1e-6
     treg_dens <- p_Tregrou * 1e-6
     nk_pct_cd45 <- 100 * x_V_T_NK / (x_V_T_CD45T + p_cell)
-    dc_total_pct_cd45 <- p_DCp_T + p_mDCp_T
-    tam_total_pct_cd45 <- p_M1p_T + p_M2p_T
+    dc_pct_cd45_total <- p_DCp_T + p_mDCp_T
+    tam_pct_cd45_total <- p_M1p_T + p_M2p_T
     ctl_pct_cd45 <- 100 * x_V_T_CTL / (x_V_T_CD45T + p_cell)
     th1_pct_cd45 <- 100 * x_V_T_Th1 / (x_V_T_CD45T + p_cell)
     treg_pct_cd45 <- 100 * x_V_T_Treg / (x_V_T_CD45T + p_cell)

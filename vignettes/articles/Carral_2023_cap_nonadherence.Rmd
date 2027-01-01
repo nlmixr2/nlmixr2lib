@@ -74,7 +74,7 @@ paper. Numeric constants that the streams write as literals in `$PK`
 | Amoxicillin | `lcl` (CL/F at CLcr = 102 mL/min) | log(15.5) L/h | Appendix A THETA(2); Methods 4.2 |
 | Amoxicillin | `lvc` (V/F per kg) | log(0.33) L/kg | Appendix A THETA(3), TVV = THETA(3) * SIMWT |
 | Amoxicillin | ALAG1 (first-order arm) | 0 (fixed, omitted) | Appendix A THETA(4) '(0 FIXED)' |
-| Amoxicillin | `logitffo` | log(0.177) | Appendix A THETA(5); F1 = 1 - 1/(1 + THETA(5)) |
+| Amoxicillin | `logitf_first_order` | log(0.177) | Appendix A THETA(5); F1 = 1 - 1/(1 + THETA(5)) |
 | Amoxicillin | `ld2` | log(1.44) h | Appendix A THETA(6) |
 | Amoxicillin | `ltlag` (zero-order arm lag) | log(0.190) h | Appendix A THETA(7); ALAG2 = ALAG1 + THETA(7) |
 | Amoxicillin | `led50` (KD) | log(1300) mg | Appendix A THETA(8); DF = 1 - DOSE/(KD + DOSE) |

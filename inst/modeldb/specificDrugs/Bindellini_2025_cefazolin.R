@@ -113,7 +113,7 @@ Bindellini_2025_cefazolin <- function() {
     # both total and unbound plasma observations; nlmixr2 needs one
     # parameter per output, so propSd and propSd_Cu carry the same value.
     propSd <- 0.357; label("Proportional residual error, total plasma Cc (fraction)") # Table 2 plasma proportional error = 35.7 percent
-    propSd_Cu <- 0.357; label("Proportional residual error, unbound plasma Cu (fraction)") # Table 2 plasma proportional error = 35.7 percent (shared with total plasma)
+    propSd_Cc_unbound <- 0.357; label("Proportional residual error, unbound plasma Cu (fraction)") # Table 2 plasma proportional error = 35.7 percent (shared with total plasma)
     propSd_Cmd <- 0.521; label("Proportional residual error, microdialysate Cmd (fraction)") # Table 2 microdialysis proportional error = 52.1 percent
     propSd_Crd_ratio <- 0.289; label("Proportional residual error, retrodialysis ratio Crd_ratio (fraction)") # Table 2 retrodialysis proportional error = 28.9 percent
   })
@@ -135,8 +135,8 @@ Bindellini_2025_cefazolin <- function() {
     # Plasma: unbound concentration and total via saturable binding
     bmax_pb <- exp(lbmax_pb + etalbmax_pb)
     kd_pb <- exp(lkd_pb)
-    Cu <- central / vc
-    Cc <- Cu + bmax_pb * Cu / (kd_pb + Cu)
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound + bmax_pb * Cc_unbound / (kd_pb + Cc_unbound)
 
     # Adipose interstitial fluid: Cisf = TF * C2
     Cisf <- ratio_isf_peripheral1 * peripheral1 / vp
@@ -155,7 +155,7 @@ Bindellini_2025_cefazolin <- function() {
     Crd_ratio <- 1 - rr_md
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cmd ~ prop(propSd_Cmd)
     Crd_ratio ~ prop(propSd_Crd_ratio)
   })

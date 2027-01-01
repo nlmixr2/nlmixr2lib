@@ -29,12 +29,7 @@ Jung_2023_HL2351 <- function() {
   vignette <- "Jung_2023_fractal_kinetics"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c(
-    "lc_il1r_t",
-    "lkrec",
-    "lkss2",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -90,16 +85,16 @@ Jung_2023_HL2351 <- function() {
     # That the two papers' estimates agree parameter-for-parameter and in order of
     # magnitude for every one of the fourteen shared quantities is what pins this
     # mapping (e.g. ka2 0.0246 vs Ngo 0.0171; krec 0.0472 vs Ngo 0.0338).
-    lka1      <- log(0.72295)   ; label("Absorption rate from injection-site depot to absorption site (1/h)")   # Code S9 $THETA 1 (0,0.72295) "Kinj"; Table S4 fractal Kinj = 0.723 (RSE 33.1%)
-    lka2      <- log(0.024555)  ; label("Direct rate of free drug from absorption site to central (1/h)")       # Code S9 $THETA 4 (0,0.024555) "Ka1"; Table S4 fractal Ka1 = 0.0246 (RSE 78.4%)
-    lkrec     <- log(0.0472069) ; label("FcRn-mediated recycling rate of the FcRn-drug complex into central (1/h)") # Code S9 $THETA 5 (0,0.0472069) "Ka2"; Table S4 fractal Ka2 = 0.0472 (RSE 49.6%)
+    lk_depot_abs_site      <- log(0.72295)   ; label("Absorption rate from injection-site depot to absorption site (1/h)")   # Code S9 $THETA 1 (0,0.72295) "Kinj"; Table S4 fractal Kinj = 0.723 (RSE 33.1%)
+    lk_abs_site_central      <- log(0.024555)  ; label("Direct rate of free drug from absorption site to central (1/h)")       # Code S9 $THETA 4 (0,0.024555) "Ka1"; Table S4 fractal Ka1 = 0.0246 (RSE 78.4%)
+    lk_recycling_fcrn     <- log(0.0472069) ; label("FcRn-mediated recycling rate of the FcRn-drug complex into central (1/h)") # Code S9 $THETA 5 (0,0.0472069) "Ka2"; Table S4 fractal Ka2 = 0.0472 (RSE 49.6%)
     lkdeg     <- log(0.022881)  ; label("Degradation rate of free drug at the absorption site (1/h)")           # Code S9 $THETA 6 (0,0.022881) "Kdeg"; Table S4 fractal Kdeg = 0.0229 (RSE 56%)
     lcl       <- log(0.22751)   ; label("Apparent clearance of free drug from central (L/h)")             # Code S9 $THETA 7 (0,0.22751); Table S4 fractal CL = 0.228 (RSE 39.6%)
     lvc       <- log(11.2913)   ; label("Apparent central volume of distribution (L)")                    # Code S9 $THETA 8 (0,11.2913) "V3"; Table S4 fractal Vc = 11.3 (RSE 27.7%)
     lq        <- log(0.0304478) ; label("Apparent inter-compartmental clearance (L/h)")                    # Code S9 $THETA 9 (0,0.0304478); Table S4 fractal Q = 0.0304 (RSE 38.1%)
     la_kss1   <- log(426.482)   ; label("Drug-FcRn QSS dissociation constant at the absorption site (nmol)")    # Code S9 $THETA 2 (0,426.482) "KSS1"; Table S4 fractal Kss1 = 426 (RSE 129%)
     la_fcrn_t <- log(685.457)   ; label("Total active amount of FcRn at the absorption site (nmol)")            # Code S9 $THETA 3 (0,685.457) "FcRn"; Table S4 fractal FcRn = 685 (RSE 72.7%)
-    lkss2     <- log(11.595)    ; label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Code S9 $THETA 13 (0,11.595) "KSS2"; Table S4 fractal Kss2 = 11.6 (RSE 63.9%)
+    lkss_il1r     <- log(11.595)    ; label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Code S9 $THETA 13 (0,11.595) "KSS2"; Table S4 fractal Kss2 = 11.6 (RSE 63.9%)
     lc_il1r_t <- log(1.58768)   ; label("Total active concentration of IL1R in central (nmol/L)")               # Code S9 $THETA 12 (0,1.58768) "Rtot"; Table S4 fractal Rtot = 1.59 (RSE 87.5%)
     ltlag     <- log(0.286036)  ; label("Subcutaneous absorption lag time (h)")                                 # Code S9 $THETA 17 (0,0.286036) "Alag"; Table S4 fractal Alag = 0.286 (RSE 32.3%)
 
@@ -116,9 +111,9 @@ Jung_2023_HL2351 <- function() {
     # IIV. Code S9 $OMEGA holds variances of log-normal etas; the CV% printed in
     # Table S4 is recovered as sqrt(exp(omega) - 1). Kup is a FIXED typical value
     # that nonetheless carries an estimated IIV, exactly as in Ngo 2020.
-    etalka1  ~ 0.721661         # Code S9 $OMEGA 1 (ETA(1) on Kinj); Table S4 fractal Kinj IIV 103% CV [Shr 11.01%]
-    etalka2  ~ 0.642134         # Code S9 $OMEGA 2 (ETA(2) on Ka1);  Table S4 fractal Ka1 IIV 94.9% CV [Shr 15.06%]
-    etalkrec ~ 0.124918         # Code S9 $OMEGA 3 (ETA(3) on Ka2);  Table S4 fractal Ka2 IIV 36.5% CV [Shr 33.02%]
+    etalk_depot_abs_site  ~ 0.721661         # Code S9 $OMEGA 1 (ETA(1) on Kinj); Table S4 fractal Kinj IIV 103% CV [Shr 11.01%]
+    etalk_abs_site_central  ~ 0.642134         # Code S9 $OMEGA 2 (ETA(2) on Ka1);  Table S4 fractal Ka1 IIV 94.9% CV [Shr 15.06%]
+    etalk_recycling_fcrn ~ 0.124918         # Code S9 $OMEGA 3 (ETA(3) on Ka2);  Table S4 fractal Ka2 IIV 36.5% CV [Shr 33.02%]
     etalkdeg ~ 0.0427415        # Code S9 $OMEGA 4 (ETA(4) on Kdeg); Table S4 fractal Kdeg IIV 20.9% CV [Shr 45.58%]
     etalkup  ~ 1.32123          # Code S9 $OMEGA 5 (ETA(5) on Kq);   Table S4 fractal Kup IIV 166% CV [Shr 30.22%]
     etaltlag ~ 0.329387         # Code S9 $OMEGA 6 (ETA(6) on Alag); Table S4 fractal Alag IIV 62.4% CV [Shr 32.61%]
@@ -132,9 +127,9 @@ Jung_2023_HL2351 <- function() {
 
   model({
     # 1. Individual parameters
-    ka1      <- exp(lka1  + etalka1)
-    ka2      <- exp(lka2  + etalka2)
-    krec     <- exp(lkrec + etalkrec)
+    k_depot_abs_site      <- exp(lk_depot_abs_site  + etalk_depot_abs_site)
+    k_abs_site_central      <- exp(lk_abs_site_central  + etalk_abs_site_central)
+    k_recycling_fcrn     <- exp(lk_recycling_fcrn + etalk_recycling_fcrn)
     kdeg     <- exp(lkdeg + etalkdeg)
     kup      <- exp(lkup  + etalkup)
     cl       <- exp(lcl   + etalcl)
@@ -145,7 +140,7 @@ Jung_2023_HL2351 <- function() {
     kint     <- exp(lkint)
     a_kss1   <- exp(la_kss1)
     a_fcrn_t <- exp(la_fcrn_t)
-    kss2     <- exp(lkss2)
+    kss_il1r     <- exp(lkss_il1r)
     c_il1r_t <- exp(lc_il1r_t)
 
     # 2. Micro-constants. Code S9 $PK: Kel = CL/V3, Kpt = Q/V3, Ktp = Q/V4.
@@ -159,7 +154,7 @@ Jung_2023_HL2351 <- function() {
     #    dose. Unlike Case 2 the authors specify no onset-time regulariser here;
     #    h < 1 makes the singularity at time = 0 integrable, and the absorption
     #    lag keeps the absorption site empty until time > tlag in any case.
-    kf <- ka2 / time^h_abs
+    kf <- k_abs_site_central / time^h_abs
 
     # 4. QSS approximations. Code S9 $DES.
     #    (a) At the absorption site the state holds the TOTAL amount (free +
@@ -167,16 +162,16 @@ Jung_2023_HL2351 <- function() {
     #        DAA = A(2) - FcRn - KSS1;
     #        Afree = 0.5*(DAA + SQRT(DAA^2 + 4*KSS1*A(2))).
     daa      <- abs_site - a_fcrn_t - a_kss1
-    a_free   <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
-    a_fcrn_d <- abs_site - a_free
+    a_unbound   <- 0.5 * (daa + sqrt(daa * daa + 4 * a_kss1 * abs_site))
+    a_fcrn_d <- abs_site - a_unbound
 
     #    (b) In central the state holds the TOTAL amount; free concentration is
     #        the positive root of the second QSS quadratic.
     #        Ct = A(3)/V3; D = Ct - Rtot - KSS2;
     #        CP = 0.5*(D + SQRT(D^2 + 4*KSS2*Ct)).
-    c_tot  <- central / vc
-    dcen   <- c_tot - c_il1r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
+    Cc_total  <- central / vc
+    dcen   <- Cc_total - c_il1r_t - kss_il1r
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss_il1r * Cc_total))
 
     # 5. ODE system. Code S9 $MODEL declares the compartments in the order
     #    1 DEPOT (DEFDOSE), 2 ABS, 3 CENTRAL, 4 PERIPH, reproduced here.
@@ -186,21 +181,21 @@ Jung_2023_HL2351 <- function() {
     #    Under the QSS these are the same quantity -- the FcRn-bound amount -- so
     #    the single form krec * a_fcrn_d is used on both sides, which makes the
     #    mass balance exact rather than merely algebraically equal.
-    d/dt(depot)       <- -ka1 * depot
-    d/dt(abs_site)    <-  ka1 * depot - (kdeg + kf) * a_free - krec * a_fcrn_d +
-      kup * c_free * vc
-    d/dt(central)     <-  kf * a_free + krec * a_fcrn_d + kpc * peripheral1 -
-      (kel + kcp) * c_free * vc -
-      kint * c_il1r_t * c_free * vc / (kss2 + c_free) -
-      kup * c_free * vc
-    d/dt(peripheral1) <-  kcp * c_free * vc - kpc * peripheral1
+    d/dt(depot)       <- -k_depot_abs_site * depot
+    d/dt(abs_site)    <-  k_depot_abs_site * depot - (kdeg + kf) * a_unbound - k_recycling_fcrn * a_fcrn_d +
+      kup * Cc_unbound * vc
+    d/dt(central)     <-  kf * a_unbound + k_recycling_fcrn * a_fcrn_d + kpc * peripheral1 -
+      (kel + kcp) * Cc_unbound * vc -
+      kint * c_il1r_t * Cc_unbound * vc / (kss_il1r + Cc_unbound) -
+      kup * Cc_unbound * vc
+    d/dt(peripheral1) <-  kcp * Cc_unbound * vc - kpc * peripheral1
 
     # 6. Subcutaneous absorption lag time. Code S9 $PK: Alag1 = THETA(17)*EXP(ETA(6)),
     #    i.e. NONMEM's reserved ALAG1 acting on compartment 1, the dosing depot.
     alag(depot) <- tlag
 
     # 7. Observation: FREE HL2351 concentration (Code S9 $ERROR: IPRED = Cfree).
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

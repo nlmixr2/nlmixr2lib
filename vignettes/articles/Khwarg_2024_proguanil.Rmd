@@ -115,7 +115,7 @@ fu <- 0.25
 bpr <- 2.7
 hct <- 0.45
 
-fub <- fu / bpr # Eq 3
+fu_blood <- fu / bpr # Eq 3
 vh <- 1 * (wt_mean / 70)^1 # Eq 5, L
 qbh <- 90 * (wt_mean / 70)^0.75 # Eq 6, L/h
 qh <- qbh * (1 - hct) # Eq 7, L/h
@@ -125,7 +125,7 @@ tibble::tibble(
     "fub = fu / (CB/CP)", "VH (L)", "QBH (L/h)", "QH (L/h)"
   ),
   Equation = c("3", "5", "6", "7"),
-  Value = round(c(fub, vh, qbh, qh), 4)
+  Value = round(c(fu_blood, vh, qbh, qh), 4)
 ) |>
   knitr::kable(caption = "Fixed physiologic constants at the cohort mean body weight.")
 ```
@@ -141,7 +141,7 @@ clint <- 78.3
 fup <- 0.416
 
 extraction <- lapply(0:1, function(geno) {
-  uptake <- fub * clint * fup^geno # Eq 8 numerator term
+  uptake <- fu_blood * clint * fup^geno # Eq 8 numerator term
   eh <- uptake / (qbh + uptake) # Eq 8
   cl_bh <- eh * qbh # Eq 2
   cl_h <- cl_bh * bpr # Eq 4
@@ -576,7 +576,7 @@ mwr <- 288.17 / 290.19
 dose <- 100
 
 closed_form <- lapply(0:1, function(geno) {
-  uptake <- fub * clint * fup^geno
+  uptake <- fu_blood * clint * fup^geno
   eh <- uptake / (qbh + uptake)
   cl_h <- eh * qbh * bpr
   back <- qh * (1 - eh)

@@ -76,6 +76,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     notes = "Meta-analysis of eight data sets pooled by the authors. Sampling was rich (11-27 samples per animal per administration, at least 2 within the first hour and 7 within 24 h); sampling windows ran 0-48 h to 0-288 h. Twelve of 1,730 samples (0.7%) were below the limit of quantification and were discarded (Beal M1). Breed was 24 dairy / 45 beef (Friesian Holstein, Jersey, Aberdeen Angus cross, Polled Hereford and unspecified); breed, sex and health status were screened and rejected as covariates. A 'source' covariate (formulation plus analytical method, seven levels) was explored on Ka2 only, as a formulation-comparison exercise reported in Supplementary Table S4; it is NOT part of the final model and was deliberately excluded from the authors' Monte Carlo simulations so that the simulated variability reflects the diversity of EU formulations. Routes are carried in the rxode2 cmt column: 'central' for an intravenous dose; a simultaneous pair of dose records to 'depot1' and 'depot2', each carrying the full nominal dose, for an intramuscular dose (bioavailability is applied per depot by f(), exactly as the two Phoenix dosepoint() statements do). All parameters are body-weight-normalised, so amt is a per-kilogram amount in microg/kg (20 mg/kg = 20000). The rapid-site fraction Frapid carries the paper's exponential IIV, which has no upper bound, so the simulated fraction is capped at 1: 1.4% of animals sit at the cap and the SD of Frapid is 1.9% below that of the fitted lognormal."
   )
 
+  paper_specific_parameters <- c("lf_rapid_absorption")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters -- Winter 2024 Table 1, "Single run Estimates"
@@ -102,8 +104,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # first-order sites: a rapid one (Ka1, no lag) and a slow one (Ka2,
     # entered after Tlag). Winter 2024 Figure 3 and Supplementary Data S1
     # dosepoint(Abs1, ...) / dosepoint(Abs2, tlag = (Tlag), ...).
-    lka1  <- log(0.214)  ; label("Rapid first-order absorption rate constant (1/h)")                          # Winter 2024 Table 1 tvKa1 = 0.214 1/h (mean absorption time 4.57 h)
-    lka2  <- log(0.0441) ; label("Slow first-order absorption rate constant (1/h)")                           # Winter 2024 Table 1 tvKa2 = 0.0441 1/h (mean absorption time 22.1 h)
+    lka  <- log(0.214)  ; label("Rapid first-order absorption rate constant (1/h)")                          # Winter 2024 Table 1 tvKa1 = 0.214 1/h (mean absorption time 4.57 h)
+    lka_depot2  <- log(0.0441) ; label("Slow first-order absorption rate constant (1/h)")                           # Winter 2024 Table 1 tvKa2 = 0.0441 1/h (mean absorption time 22.1 h)
     ltlag <- log(14.96)  ; label("Lag time before the slow (Ka2) absorption site starts releasing (h)")      # Winter 2024 Table 1 tvTlag for ka2 = 14.96 h
 
     # Bioavailability. Supplementary Data S1 is explicit that only the TOTAL
@@ -124,7 +126,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # so 1.4% of animals sit at the cap (Frapid = 1, slow depot empty), and the
     # SD of Frapid falls from 0.0967 (lognormal) to 0.0949 (capped), 1.9%
     # lower; the mean falls 0.08%. The eta stays in its published full block.
-    lffo       <- log(0.757) ; label("Fraction of the bioavailable dose entering the rapid (Ka1) absorption site (fraction)")   # Winter 2024 Table 1 tvFrapid = 0.757
+    lf_rapid_absorption       <- log(0.757) ; label("Fraction of the bioavailable dose entering the rapid (Ka1) absorption site (fraction)")   # Winter 2024 Table 1 tvFrapid = 0.757
     logitfdepot <- 1.281      ; label("Total intramuscular bioavailability on the ilogit scale; F1; expit(1.281) = 0.783 (unitless)")              # Winter 2024 Table 1 tvF1 = 1.281 (ilogit scale; the table annotates the back-transform as a total F of 78.6%)
 
     # ------------------------------------------------------------------
@@ -155,7 +157,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # Block 1 (Table 2 order nKa1, nKa2, nF1, nTlag, nFrapid). Eta shrinkage
     # 16.7%, 20.0%, 25.6%, 43.9%, 18.2%.
     # ------------------------------------------------------------------
-    etalka1 + etalka2 + etalogitfdepot + etaltlag + etalffo ~
+    etalka + etalka_depot2 + etalogitfdepot + etaltlag + etalf_rapid_absorption ~
       c(0.080095,
         0.103949, 0.19011,
         -0.095537, -0.138489, 0.331033,
@@ -196,15 +198,15 @@ Winter_2024_oxytetracycline_cattle <- function() {
     cl   <- exp(lcl  + cov_child_cl  * CHILD + etalcl)
     q    <- exp(lq   + cov_child_q   * CHILD + etalq)
     q2   <- exp(lq2  + cov_child_q2  * CHILD + etalq2)
-    ka1  <- exp(lka1  + etalka1)
-    ka2  <- exp(lka2  + etalka2)
+    ka  <- exp(lka  + etalka)
+    ka_depot2  <- exp(lka_depot2  + etalka_depot2)
     tlag <- exp(ltlag + etaltlag)
 
     # Frapid is a plain fraction with exponential IIV, capped at 1 where it
     # splits the dose (see the bound note in ini()); F1 is on the ilogit
     # scale (see the ini() note and the vignette Errata).
-    ffo        <- exp(lffo + etalffo)
-    ffo_capped <- min(ffo, 1)
+    f_rapid_absorption        <- exp(lf_rapid_absorption + etalf_rapid_absorption)
+    ffo_capped <- min(f_rapid_absorption, 1)
     fdepot     <- expit(logitfdepot + etalogitfdepot)
 
     # Three-compartment disposition with two parallel absorption depots.
@@ -212,9 +214,9 @@ Winter_2024_oxytetracycline_cattle <- function() {
     #   deriv(A1 = -(Cl*C) - (Cl2*(C - C2)) - (Cl3*(C - C3)) + Abs1*Ka1 + Abs2*Ka2)
     #   deriv(A2 = Cl2*(C - C2)); deriv(A3 = Cl3*(C - C3))
     #   deriv(Abs1 = -(Abs1*Ka1)); deriv(Abs2 = -(Abs2*Ka2))
-    d/dt(depot1)      <- -ka1 * depot1
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <- ka1 * depot1 + ka2 * depot2 -
+    d/dt(depot1)      <- -ka * depot1
+    d/dt(depot2)      <- -ka_depot2 * depot2
+    d/dt(central)     <- ka * depot1 + ka_depot2 * depot2 -
       cl * central / vc -
       q  * (central / vc - peripheral1 / vp) -
       q2 * (central / vc - peripheral2 / vp2)

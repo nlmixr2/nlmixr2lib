@@ -71,6 +71,8 @@ Gordon_2021_zunsemetinib_tnf <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tnf_lps_inhibition")
+
   ini({
     # Gordon 2021 Supplementary Table S3 ('Inhibitory Emax model
     # parameters'), TNF-alpha column; fit of all SAD and MAD

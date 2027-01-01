@@ -137,10 +137,10 @@ Lorenzutti_2021_marbofloxacin_pkpd_index <- function() {
     hill_i <- hill * exp(etahill)
 
     # 2. Unbound PK/PD exposure index fAUC/MIC (h)
-    faucmic <- max(AUC_MARBOFLOXACIN, 0) / MIC
+    aucmic_unbound <- max(AUC_MARBOFLOXACIN, 0) / MIC
 
     # 3. Signed 0-24 h bacterial count change (log10 CFU/mL; Section 2.6)
-    delta_log_cfu <- e0 - imax * faucmic^hill_i / (faucmic^hill_i + ic50^hill_i)
+    delta_log_cfu <- e0 - imax * aucmic_unbound^hill_i / (aucmic_unbound^hill_i + ic50^hill_i)
     delta_log_cfu ~ prop(propSd)
   })
 }

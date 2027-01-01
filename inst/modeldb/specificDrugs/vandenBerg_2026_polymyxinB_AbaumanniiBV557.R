@@ -34,12 +34,12 @@ vandenBerg_2026_polymyxinB_AbaumanniiBV557 <- function() {
     concentration = "mg/L (Cc); log10 cfu per thigh (log_cfu)"
   )
 
-  paper_specific_compartments <- c("fauc_0_24")
+  paper_specific_compartments <- c("auc_0_24_unbound")
 
   compartmentData <- list(
     depot = list(analyte = "polymyxin B (B1 + B2)", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "polymyxin B (B1 + B2)", units = "mg/kg", specimen = "plasma", verified = TRUE),
-    fauc_0_24 = list(analyte = "polymyxin B (B1 + B2)", units = "mg*h/L", specimen = "plasma", verified = TRUE)
+    auc_0_24_unbound = list(analyte = "polymyxin B (B1 + B2)", units = "mg*h/L", specimen = "plasma", verified = TRUE)
   )
 
   population <- list(
@@ -126,13 +126,13 @@ vandenBerg_2026_polymyxinB_AbaumanniiBV557 <- function() {
 
     # Unbound AUC over the first 24 h after the first dose; the state is
     # constant after 24 h, so the index holds its 24 h value from then on.
-    d/dt(fauc_0_24) <- fu * Cc * (t < 24)
-    fauc_mic <- fauc_0_24 / mic
+    d/dt(auc_0_24_unbound) <- fu * Cc * (t < 24)
+    aucmic_unbound <- auc_0_24_unbound / mic
 
     # Change in log10 cfu per thigh from the start of treatment to 24 h;
     # e0 at zero exposure, approaching e0 - emax at high exposure. The
     # observed output adds this change to the start-of-therapy burden.
-    dlog10cfu <- e0 - emax * fauc_mic^hill / (fauc_mic^hill + ec50^hill)
+    dlog10cfu <- e0 - emax * aucmic_unbound^hill / (aucmic_unbound^hill + ec50^hill)
     log_cfu <- log10_cfu0 + dlog10cfu
     log_cfu ~ add(addSd)
   })

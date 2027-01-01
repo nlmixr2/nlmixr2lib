@@ -56,6 +56,8 @@ Toukam_2025_biib107 <- function() {
     notes = "Baseline demographics from Toukam 2025 Table 2. ADA was assessed but not included in the final covariate model (no significant effect on PK or EC50). Renal function: 91.9% normal (CrCl >=90 mL/min), 8.1% mild impairment (60 <= CrCl < 90 mL/min)."
   )
 
+  paper_specific_parameters <- c("a4sat_e0", "a4sat_emax", "la4sat_ec50", "a4sat_gamma")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters (Toukam 2025 Table 3, final population PK

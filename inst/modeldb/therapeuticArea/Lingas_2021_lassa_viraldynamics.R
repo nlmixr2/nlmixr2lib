@@ -50,13 +50,11 @@ Lingas_2021_lassa_viraldynamics <- function() {
     "lbasic_reproduction_number",
     "lEC50FPV",
     "lEC50RBV",
-    "kappa",
     "lk_inoculum_transport",
-    "lct",
-    "lvol",
-    "lT0",
-    "ldF",
-    "ldose_inoculum"
+    "ldose_inoculum",
+    "lk_target_refractory",
+    "lf_virus_infectious",
+    "lk_eclipse_infected"
   )
 
   units <- list(
@@ -174,36 +172,36 @@ Lingas_2021_lassa_viraldynamics <- function() {
   ini({
     lbasic_reproduction_number <- log(38.6)
     label("Basic reproduction number R0 (unitless)") # Table 2 (model averaging): R0 = 38.6 (95% CI 37.9-39.3)
-    lphi <- log(0.43)
+    lk_target_refractory <- log(0.43)
     label("Maximal rate of conversion to refractory cells phi (1/day)") # Table 2: phi = 0.43 (0.31-0.54) 1/day
-    ldelta <- log(0.11)
+    lkdeath_infected <- log(0.11)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 1.1 x 10^-1 = 0.11 (0.105-0.112) 1/day
-    lp <- log(58600)
+    lprod_virus <- log(58600)
     label("Viral production rate per infected cell p (copies/cell/day)") # Table 2: p = 5.86 x 10^4 (2.01-12.4 x 10^4) RNA copies/cell/day
-    ltheta <- log(121.8)
+    lec50_refractory_immune <- log(121.8)
     label("Immune-effector level for half-maximal refractory effect theta (unitless)") # Table 2: theta = 121.8 (0-393.7)
-    lmu <- log(0.005)
+    lf_virus_infectious <- log(0.005)
     label("Proportion of produced virus that is infectious mu (fraction)") # Table 2: mu = 0.005 (0.004-0.006)
     lEC50FPV <- log(2.89)
     label("Favipiravir EC50 (ug/mL)") # Table 2: EC50_FPV = 2.89 (1.44-4.55) ug/mL
     lEC50RBV <- log(2.97)
     label("Ribavirin EC50 (ug/mL)") # Table 2: EC50_RBV = 2.97 (2.46-3.51) ug/mL
 
-    kappa <- fixed(5)
+    hill_favipiravir <- fixed(5)
     label("Favipiravir concentration-effect Hill coefficient kappa (unitless)") # Methods / Table 2: kappa varied 1-5, best single model kappa = 5 (Fig 3)
     lk_inoculum_transport <- fixed(log(0.05))
     label("Inoculum transport rate to the infection site a (1/day)") # Table 2 (fixed): a = 0.05 1/day
-    lk <- fixed(log(4))
+    lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2 (fixed): k = 4 1/day
-    lc <- fixed(log(20))
+    lkel_virus <- fixed(log(20))
     label("Virus clearance rate in plasma c (1/day)") # Table 2 (fixed): c = 20 1/day
-    lct <- fixed(log(20))
+    lkel_virus_transport <- fixed(log(20))
     label("Virus clearance rate during tissue transport ct (1/day)") # Methods 'Assumptions on fixed parameter values': ct fixed to same value as c = 20 1/day
-    lvol <- fixed(log(300))
+    lv_plasma <- fixed(log(300))
     label("Plasmatic volume vol (mL)") # Table 2 (fixed): vol = 300 mL (macaque)
-    lT0 <- fixed(log(1e7))
+    ltarget0 <- fixed(log(1e7))
     label("Target cells at infection T(0) (cells/mL)") # Table 2 (fixed): T0 = 10^7 cells/mL (liver-size proxy; only p*T0 identifiable)
-    ldF <- fixed(log(0.4))
+    lkdeath_immune <- fixed(log(0.4))
     label("Elimination rate of the immune effector df (1/day)") # Table 2 (fixed): df = 0.4 1/day
     ldose_inoculum <- fixed(log(1e4))
     label("Inoculum dose D (TCID50)") # Methods / study design: lethal inoculum D = 10^4 TCID50
@@ -211,8 +209,8 @@ Lingas_2021_lassa_viraldynamics <- function() {
     # Table 2 'Standard deviation of the random effect' column: only delta, p
     # and EC50_FPV retained a random effect (R0, phi, theta, mu and EC50_RBV
     # have SD 0). SD values are on the log scale, so variance = SD^2.
-    etaldelta ~ 0.0169
-    etalp ~ 0.1089
+    etalkdeath_infected ~ 0.0169
+    etalprod_virus ~ 0.1089
     etalEC50FPV ~ 0.9025
 
     addSd_log10_rna <- 0.642
@@ -223,48 +221,48 @@ Lingas_2021_lassa_viraldynamics <- function() {
 
   model({
     R0 <- exp(lbasic_reproduction_number)
-    phi <- exp(lphi)
-    delta <- exp(ldelta + etaldelta)
-    p <- exp(lp + etalp)
-    theta <- exp(ltheta)
-    mu <- exp(lmu)
+    k_target_refractory <- exp(lk_target_refractory)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    ec50_refractory_immune <- exp(lec50_refractory_immune)
+    f_virus_infectious <- exp(lf_virus_infectious)
     EC50FPV <- exp(lEC50FPV + etalEC50FPV)
     EC50RBV <- exp(lEC50RBV)
     a <- exp(lk_inoculum_transport)
-    k <- exp(lk)
-    c <- exp(lc)
-    ct <- exp(lct)
-    vol <- exp(lvol)
-    T0 <- exp(lT0)
-    dF <- exp(ldF)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
+    kel_virus <- exp(lkel_virus)
+    kel_virus_transport <- exp(lkel_virus_transport)
+    v_plasma <- exp(lv_plasma)
+    target0 <- exp(ltarget0)
+    kdeath_immune <- exp(lkdeath_immune)
     D <- exp(ldose_inoculum)
 
     # R0 = beta*mu*p*T0 / (c*delta) (Eq 7), solved for the infection rate beta.
     # delta and p carry IIV, so beta is individual.
-    beta <- R0 * c * delta / (mu * p * T0)
+    beta <- R0 * kel_virus * kdeath_infected / (f_virus_infectious * prod_virus * target0)
 
     # Emax concentration-effect on infectivity (Eq 7-8); sigmoid for FPV,
     # kappa=1 for RBV. Covariates default to 0 (untreated) -> efficacy 0.
-    epsFPV <- CP_FPV_UGML^kappa / (CP_FPV_UGML^kappa + EC50FPV^kappa)
+    epsFPV <- CP_FPV_UGML^hill_favipiravir / (CP_FPV_UGML^hill_favipiravir + EC50FPV^hill_favipiravir)
     epsRBV <- CP_RBV_UGML / (CP_RBV_UGML + EC50RBV)
     # Eq 10b: treatment makes produced virus non-infectious; the effective
     # infectious fraction is mu*(1-eps). With one drug per animal the other
     # covariate is 0, so this reduces to mu*(1-eps_active); untreated -> mu.
-    infFrac <- mu * (1 - epsFPV) * (1 - epsRBV)
+    infFrac <- f_virus_infectious * (1 - epsFPV) * (1 - epsRBV)
 
     # Eqs 1-6 / 9 / 10b. Immune effector renders target cells refractory at
     # rate phi*F/(F+theta).
-    d/dt(target) <- -beta * virus_inf * target - phi * target * immune / (immune + theta)
-    d/dt(eclipse) <- beta * virus_inf * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus_inf) <- (a / vol) * D * exp(-(a + ct) * t) +
-      p * infFrac * infected - c * virus_inf
-    d/dt(virus_non) <- p * (1 - infFrac) * infected - c * virus_non
-    d/dt(immune) <- infected - dF * immune
+    d/dt(target) <- -beta * virus_inf * target - k_target_refractory * target * immune / (immune + ec50_refractory_immune)
+    d/dt(eclipse) <- beta * virus_inf * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected
+    d/dt(virus_inf) <- (a / v_plasma) * D * exp(-(a + kel_virus_transport) * t) +
+      prod_virus * infFrac * infected - kel_virus * virus_inf
+    d/dt(virus_non) <- prod_virus * (1 - infFrac) * infected - kel_virus * virus_non
+    d/dt(immune) <- infected - kdeath_immune * immune
 
     # Methods 'Biological model': infection seeded only by the inoculum source
     # term, so every state starts at 0 except the target-cell pool.
-    target(0) <- T0
+    target(0) <- target0
     eclipse(0) <- 0
     infected(0) <- 0
     virus_inf(0) <- 0

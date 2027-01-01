@@ -22,7 +22,7 @@ Watson_2010_liraglutide <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lt0")
+  paper_specific_parameters <- c("ld1")
 
   compartmentData <- list(
     depot = list(analyte = "liraglutide", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -128,7 +128,7 @@ Watson_2010_liraglutide <- function() {
     lcl <- log(0.013);  label("Apparent clearance per kg body weight (L/h/kg)")     # Table II, All Studies: 0.013 L/h/kg (rSE 5%)
     lvc <- log(0.16);   label("Apparent central volume per kg body weight (L/kg)")   # Table II, All Studies: 0.16 L/kg (rSE 42%)
     lka <- log(0.104);  label("First-order absorption rate constant in HV (1/h)")     # Table II, All Studies HV: 0.104 /h (rSE 71%)
-    lt0 <- log(6.0);    label("Duration of the zero-order absorption phase in HV (h)") # Table II, All Studies HV: 6.0 h (rSE 0.1%)
+    ld1 <- log(6.0);    label("Duration of the zero-order absorption phase in HV (h)") # Table II, All Studies HV: 6.0 h (rSE 0.1%)
 
     # T2D disease-status effects on absorption (Watson 2010 Results:
     # 'The only significant differences were found on the absorption
@@ -138,7 +138,7 @@ Watson_2010_liraglutide <- function() {
     # rate.'). Encoded as additive log-scale shifts so DIS_DIAB=0 gives
     # the HV typical values and DIS_DIAB=1 gives the T2D typical values.
     # Magnitudes derived from the reported HV and T2D estimates.
-    cov_dis_diab_lt0 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV; T0_T2D=8.0 h vs T0_HV=6.0 h (unitless)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
+    cov_dis_diab_ld1 <- log(8.0 / 6.0);     label("Additive shift in log(T0) for T2D vs HV; T0_T2D=8.0 h vs T0_HV=6.0 h (unitless)")   # Table II, All Studies T2D: 8.0 h (rSE 0.2%)
     cov_dis_diab_lka <- log(0.154 / 0.104); label("Additive shift in log(kA) for T2D vs HV; kA_T2D=0.154 /h vs kA_HV=0.104 /h (unitless)") # Table II, All Studies T2D: 0.154 /h (rSE 34%)
 
     # IIV -- Watson 2010 Methods ('individual parameter estimate P_i
@@ -168,7 +168,7 @@ Watson_2010_liraglutide <- function() {
     cl <- exp(lcl + etalcl) * WT
     vc <- exp(lvc + etalvc) * WT
     ka <- exp(lka + cov_dis_diab_lka * DIS_DIAB)
-    t0 <- exp(lt0 + cov_dis_diab_lt0 * DIS_DIAB)
+    d1 <- exp(ld1 + cov_dis_diab_ld1 * DIS_DIAB)
 
     kel <- cl / vc
 
@@ -184,7 +184,7 @@ Watson_2010_liraglutide <- function() {
     # D*F, i.e., podo(depot). mtime() inserts an ODE integration step
     # exactly at T0 so the piecewise absorption dynamics are captured;
     # tad(depot) is time-after-dose relative to the last depot dose.
-    mtime(tswitch) <- t0
+    mtime(tswitch) <- d1
 
     absorption_rate <- ka * depot
     if (tad(depot) <= tswitch) absorption_rate <- podo(depot) * ka / (1 + ka * tswitch)

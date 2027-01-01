@@ -128,6 +128,8 @@ Assmus_2025_benznidazole_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ic90_amastigote")
+
   ini({
     # -------------------------------------------------------------------
     # Structural PK. Population estimates are Table 2 and are reproduced
@@ -204,7 +206,7 @@ Assmus_2025_benznidazole_mouse <- function() {
     # sweeps it over a 10-fold range (S4/S5 Tables), which a user can
     # reproduce with params = c(mic = ...).
     # -------------------------------------------------------------------
-    mic <- fixed(6.427); label("Protein-binding-corrected plasma IC90 against T. cruzi amastigotes (ug/mL)")  # Table 1 footnote: "T>IC90, Time above IC90 in plasma (6.427 ug/mL...)"; Methods gives 24.7 uM = 6.43 ug/mL
+    ic90_amastigote <- fixed(6.427); label("Protein-binding-corrected plasma IC90 against T. cruzi amastigotes (ug/mL)")  # Table 1 footnote: "T>IC90, Time above IC90 in plasma (6.427 ug/mL...)"; Methods gives 24.7 uM = 6.43 ug/mL
 
     # -------------------------------------------------------------------
     # Binary univariate logistic exposure-response for sterile
@@ -252,7 +254,7 @@ Assmus_2025_benznidazole_mouse <- function() {
     #    concentration is at or above the plasma IC90 and is divided by 24
     #    so it is reported in DAYS, matching Table 1 and Table 4.
     d/dt(auc_total)   <- Cc
-    d/dt(t_above_mic) <- (Cc >= mic) / 24
+    d/dt(t_above_mic) <- (Cc >= ic90_amastigote) / 24
 
     # 7. Exposure-response (Equation 1). Two parallel univariate logistic
     #    models for the probability of sterile parasitological cure.

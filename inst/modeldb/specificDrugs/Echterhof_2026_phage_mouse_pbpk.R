@@ -71,8 +71,33 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
   # destined for excretion; the paper measured it in the stomach, not the
   # faeces, so read the label as "GI lumen".
   paper_specific_parameters <- c(
-    "m_kidney",
-    "ps"
+    "ratio_ps_blood_flow",
+    "t_urine_out",
+    "bv_brain",
+    "bv_small_intestine",
+    "bv_large_intestine",
+    "bv_muscle",
+    "bv_skin",
+    "bv_remainder",
+    "bv_bone",
+    "bv_stomach",
+    "m_blood",
+    "m_lung",
+    "m_liver",
+    "m_spleen",
+    "m_small_intestine",
+    "m_large_intestine",
+    "m_remainder",
+    "m_muscle",
+    "m_skin",
+    "m_bone",
+    "m_stomach",
+    "a_mps_log10",
+    "t_mps_up",
+    "t_mps_deg",
+    "clactive_c",
+    "clactive_paml_c",
+    "t_sto_out"
   )
 
   compartmentData <- list(
@@ -221,7 +246,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     # CO = CO_C * BW^0.75, all three tabulated species land on textbook values
     # simultaneously -- mouse 14.6 mL/min, rat 88 mL/min, human 6.66 L/min. The
     # allometric reading is adopted; see the vignette Errata.
-    co_c <- fixed(16.5) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Mouse
+    qcc <- fixed(16.5) ; label("Cardiac output coefficient (L/h/kg^0.75)")                      # Table S3 CO, Mouse
 
     # Fractional cardiac output by organ (unitless). The lung sits in series and
     # takes the whole cardiac output; the carcass takes the balance of the
@@ -278,7 +303,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     m_spleen            <- fixed(1.71e6) ; label("Phagocyte density in spleen (cells/g)")            # Table S3 M Spn, Mouse
     m_small_intestine   <- fixed(1.8e5)  ; label("Phagocyte density in small intestine (cells/g)")   # Table S3 M SI, Mouse
     m_large_intestine   <- fixed(1.8e5)  ; label("Phagocyte density in large intestine (cells/g)")   # Table S3 M LI, Mouse
-    m_kidney            <- fixed(1.8e5)  ; label("Phagocyte density in kidney (cells/g)")            # Table S3 M Kid, Mouse
+    density_kidney_phagocyte            <- fixed(1.8e5)  ; label("Phagocyte density in kidney (cells/g)")            # Table S3 M Kid, Mouse
     m_remainder         <- fixed(1.8e5)  ; label("Phagocyte density in carcass (cells/g)")           # Table S3 M Crs, Mouse
     m_muscle            <- fixed(1.8e5)  ; label("Phagocyte density in muscle (cells/g)")            # Table S3 M Msc, Mouse
     m_skin              <- fixed(1.8e5)  ; label("Phagocyte density in skin (cells/g)")              # Table S3 M Ski, Mouse
@@ -309,7 +334,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     kp_lung_kidney     <- 0.395     ; label("Partition coefficient, high-flow organs: lung and kidney (unitless)")   # Table 1 K p,LunKid, 0.395 (RSE 5.15%, 0.358-0.437)
     kp_liver_spleen_stomach  <- 2.12e-4   ; label("Partition coefficient, liver, spleen and stomach (unitless)")           # Table 1 K p,LvrSpnSto, 2.12e-4 (RSE 7.17%, 1.84e-4 to 2.44e-4)
     kp_remainder        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
-    ps            <- 4.27e-2   ; label("Whole-body permeability-surface coefficient, as a fraction of organ blood flow (unitless)")  # Table 1 P s, 4.27e-2 (RSE 14.3%, 0.0324-0.0562)
+    ratio_ps_blood_flow            <- 4.27e-2   ; label("Whole-body permeability-surface coefficient, as a fraction of organ blood flow (unitless)")  # Table 1 P s, 4.27e-2 (RSE 14.3%, 0.0324-0.0562)
 
     a_mps_log10   <- fixed(3.81)  ; label("MPS carrying capacity (log10 PFU/(1e5 cells))")           # Table 1 A MPS, 3.81, Fixed from Bichet et al.; derived in Table S2 as log10(6.59e3) = 3.81913
     t_mps_up      <- fixed(0.001) ; label("MPS uptake half-life (h)")                                           # Table 1 T MPS,up, 0.001, Fixed for identifiability (endosomal degradation assumed rate-limiting)
@@ -319,7 +344,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     clactive_paml_c <- 1.34e-3 ; label("Active surface clearance, PAML-31-1 (L/h/kg)")                          # Table 1 CL Active,PAML (covariate-adjusted row), 1.34e-3 (RSE 0.205%, 0.0013-0.0014)
 
     t_sto_out     <- 3.28 ; label("Gastric transit half-life out of the gut lumen (h)")                         # Table 1 T Sto,out, 3.28 (RSE 29.8%, 1.89-5.68)
-    t_u_out       <- 1.73 ; label("Urine transit half-life (h)")                                                # Table 1 T U,out, 1.73 (RSE 31.3%, 0.971-3.07)
+    t_urine_out       <- 1.73 ; label("Urine transit half-life (h)")                                                # Table 1 T U,out, 1.73 (RSE 31.3%, 0.971-3.07)
 
     # ==================================================================
     # Residual error -- Table 1 "Error model parameters". Reported as
@@ -349,7 +374,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     # 1. Blood flows (mL/h). Volumes are handled in mL and amounts in %ID, so
     #    concentrations come out directly as %ID/g (tissue density 1 g/mL).
     # ================================================================
-    q_co <- co_c * WT^0.75 * 1000
+    q_co <- qcc * WT^0.75 * 1000
 
     q_brain            <- fq_brain            * q_co
     q_liver_art        <- fq_liver            * q_co
@@ -436,7 +461,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     k_rel        <- k_up_max
     k_deg        <- log(2) / t_mps_deg
     k_gi_out     <- log(2) / t_sto_out
-    k_urine_out  <- log(2) / t_u_out
+    k_urine_out  <- log(2) / t_urine_out
 
     # Active surface clearance (mL/h); Table 1 unit is L/h/kg.
     clactive <- (clactive_c * (1 - STUDY_PAML31) +
@@ -455,7 +480,7 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     amax_spleen            <- m_spleen           * v_spleen           * a_res_unit / 1e5
     amax_small_intestine   <- m_small_intestine  * v_small_intestine  * a_res_unit / 1e5
     amax_large_intestine   <- m_large_intestine  * v_large_intestine  * a_res_unit / 1e5
-    amax_kidney            <- m_kidney           * v_kidney           * a_res_unit / 1e5
+    amax_kidney            <- density_kidney_phagocyte           * v_kidney           * a_res_unit / 1e5
     amax_muscle            <- m_muscle           * v_muscle           * a_res_unit / 1e5
     amax_skin              <- m_skin             * v_skin             * a_res_unit / 1e5
     amax_bone              <- m_bone             * v_bone             * a_res_unit / 1e5
@@ -497,18 +522,18 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     # ================================================================
     # 6. Transcapillary diffusion, P_S * Q_i * (C_i,V - C_i,int / K_p)
     # ================================================================
-    diff_lung            <- ps * q_lung            * (cv_lung            - ci_lung            / kp_lung_kidney)
-    diff_brain           <- ps * q_brain           * (cv_brain           - ci_brain           / kp_remainder)
-    diff_liver           <- ps * q_liver_art       * (cv_liver           - ci_liver           / kp_liver_spleen_stomach)
-    diff_spleen          <- ps * q_spleen          * (cv_spleen          - ci_spleen          / kp_liver_spleen_stomach)
-    diff_small_intestine <- ps * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_remainder)
-    diff_large_intestine <- ps * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_remainder)
-    diff_kidney          <- ps * q_kidney          * (cv_kidney          - ci_kidney          / kp_lung_kidney)
-    diff_muscle          <- ps * q_muscle          * (cv_muscle          - ci_muscle          / kp_remainder)
-    diff_skin            <- ps * q_skin            * (cv_skin            - ci_skin            / kp_remainder)
-    diff_bone            <- ps * q_bone            * (cv_bone            - ci_bone            / kp_remainder)
-    diff_stomach         <- ps * q_stomach         * (cv_stomach         - ci_stomach         / kp_liver_spleen_stomach)
-    diff_remainder       <- ps * q_remainder       * (cv_remainder       - ci_remainder       / kp_remainder)
+    diff_lung            <- ratio_ps_blood_flow * q_lung            * (cv_lung            - ci_lung            / kp_lung_kidney)
+    diff_brain           <- ratio_ps_blood_flow * q_brain           * (cv_brain           - ci_brain           / kp_remainder)
+    diff_liver           <- ratio_ps_blood_flow * q_liver_art       * (cv_liver           - ci_liver           / kp_liver_spleen_stomach)
+    diff_spleen          <- ratio_ps_blood_flow * q_spleen          * (cv_spleen          - ci_spleen          / kp_liver_spleen_stomach)
+    diff_small_intestine <- ratio_ps_blood_flow * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_remainder)
+    diff_large_intestine <- ratio_ps_blood_flow * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_remainder)
+    diff_kidney          <- ratio_ps_blood_flow * q_kidney          * (cv_kidney          - ci_kidney          / kp_lung_kidney)
+    diff_muscle          <- ratio_ps_blood_flow * q_muscle          * (cv_muscle          - ci_muscle          / kp_remainder)
+    diff_skin            <- ratio_ps_blood_flow * q_skin            * (cv_skin            - ci_skin            / kp_remainder)
+    diff_bone            <- ratio_ps_blood_flow * q_bone            * (cv_bone            - ci_bone            / kp_remainder)
+    diff_stomach         <- ratio_ps_blood_flow * q_stomach         * (cv_stomach         - ci_stomach         / kp_liver_spleen_stomach)
+    diff_remainder       <- ratio_ps_blood_flow * q_remainder       * (cv_remainder       - ci_remainder       / kp_remainder)
 
     # ================================================================
     # 7. Saturable MPS uptake, k_i,up(t) = k_up,max * (1 - A_i,res / A_i,max),

@@ -1,13 +1,19 @@
 names:
 - rad_depot
-role: Radiation-timing trigger compartment; a unit bolus is dosed in at each irradiation
-  time and decays fast so that the kill hazard integrates to the linear-quadratic
+role: Radiation input compartment holding the dose delivered at each irradiation
+  time and decaying first-order thereafter. In the linear-quadratic family a unit
+  bolus is dosed in and decays fast so that the kill hazard integrates to the
   lethal-lesion number per fraction (a Dirac-delta numerical device, not a fitted
-  state).
+  state). In the Michaelis-Menten family the bolus is the fraction dose in Gy and
+  the decay rate is a biological one (`kdecay`), so the state is the effective
+  radiation dose still acting on the tumour as DNA damage is repaired.
 example_models:
 - Cardilin_2018_radiation_radiosensitizer_mouse.R
 - Cardilin_2022_radiation_radiosensitizer_mouse.R
 - Baaz_2023_radiation_radiosensitizer_mouse.R
 - Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Husband_2021_radiation_dipg_mouse.R
+- Xia_2025_atovaquone_radiation_mouse.R
+- Xia_2025_atovaquone_radiation_human.R
 gloss: canonical radiation-timing trigger compartment
 section: Radiation tumor-growth-inhibition states

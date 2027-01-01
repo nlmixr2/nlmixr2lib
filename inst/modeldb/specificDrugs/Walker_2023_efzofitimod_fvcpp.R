@@ -59,6 +59,8 @@ Walker_2023_efzofitimod_fvcpp <- function() {
     notes = "Efficacy-evaluable population of Walker 2023 Table 1 (11 placebo, 21 efzofitimod); demographics and baseline disease characteristics in Tables 3 and 4."
   )
 
+  paper_specific_parameters <- c("fvcpp_int")
+
   ini({
     fvcpp_int <- -17.15; label("Intercept of the Week-24 ppFVC regression; % predicted (%)") # Supplementary Equation A.2 '-17.15'
     cov_cav_fvcpp <- 0.0005061; label("Slope of Week-24 ppFVC per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.2 '0.0005061 x AUC'

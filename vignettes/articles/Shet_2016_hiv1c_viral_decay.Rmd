@@ -67,7 +67,7 @@ $$V(t) = A e^{-\delta t} + B e^{-\delta_M t}, \qquad A = \frac{N\delta T_0^*}{c}
 The packaged model evaluates Equation 7 directly; it has no ODE states. The
 efficacy-scaled slopes $\varepsilon\delta$ and $\varepsilon_M\delta_M$ of the
 paper's sensitivity analysis (after Wein et al.) are kept as the fixed
-parameters `eps` and `eps_long_lived`, both 1. The model also returns the
+parameters `efficacy` and `efficacy_long_lived`, both 1. The model also returns the
 baseline infected-cell counts `infected0` ($T_0^*$) and `infected0_long_lived`
 ($M_0^*$) in cells/uL, the baseline fraction of productively infected cells
 `frac_productive0` and the long-lived-cell lifespan `lifespan_long_lived`
@@ -240,7 +240,7 @@ om <- ui$omega
 stopifnot(
   abs(exp(th[["lvirus0_productive"]]) / two_stage$mean[1] - 1) < 1e-3,
   abs(exp(th[["lvirus0_long_lived"]]) / two_stage$mean[2] - 1) < 1e-3,
-  abs(exp(th[["ldelta_long_lived"]]) / two_stage$mean[3] - 1) < 1e-3,
+  abs(exp(th[["lkdeath_infected_long_lived"]]) / two_stage$mean[3] - 1) < 1e-3,
   max(abs(om - two_stage$cov) / abs(two_stage$cov)) < 1e-3
 )
 ```
@@ -254,9 +254,9 @@ stopifnot(
 | Quasi-steady-state virus, Eq 6 | -- | Methods, "Viral Load Decline During Therapy", Eq 6 |
 | `lvirus0_productive` ($A$) | 549,228 copies/mL | Table S6 column A, geometric mean of the 112 non-outliers (maintainers' summary) |
 | `lvirus0_long_lived` ($B$) | 2,641 copies/mL | Table S6 column B, geometric mean (maintainers' summary) |
-| `ldelta` ($\delta$) | 1 /day, fixed | Methods, "Model Fitting to Patient Data" (Refs 23-24) |
-| `ldelta_long_lived` ($\delta_M$) | 0.02716 /day | Table S6 column deltaM, geometric mean (maintainers' summary); Results print 0.030 +/- 0.014 /day |
-| `eps`, `eps_long_lived` | 1, fixed | Methods, "Viral Load Decline During Therapy"; Results, Wein et al. sensitivity analysis |
+| `lkdeath_infected` ($\delta$) | 1 /day, fixed | Methods, "Model Fitting to Patient Data" (Refs 23-24) |
+| `lkdeath_infected_long_lived` ($\delta_M$) | 0.02716 /day | Table S6 column deltaM, geometric mean (maintainers' summary); Results print 0.030 +/- 0.014 /day |
+| `efficacy`, `efficacy_long_lived` | 1, fixed | Methods, "Viral Load Decline During Therapy"; Results, Wein et al. sensitivity analysis |
 | `n_burst` ($N$) | 50,000 virions/cell, fixed | Methods, "Basic Reproductive Ratio and Critical Efficacy" (Ref 26) |
 | `lkel_virus` ($c$) | 23 /day, fixed | Methods, "Basic Reproductive Ratio and Critical Efficacy" (Ref 27) |
 | `etalvirus0_productive + etalvirus0_long_lived + etaldelta_long_lived` | 3 x 3 block | Empirical covariance of the log estimates in Table S6 (maintainers' summary) |
@@ -279,7 +279,7 @@ ind_params <- s6 |>
     pid = pid,
     lvirus0_productive = log(a),
     lvirus0_long_lived = log(b),
-    ldelta_long_lived = log(delta_m)
+    lkdeath_infected_long_lived = log(delta_m)
   )
 ev_ind <- tidyr::crossing(id = ind_params$id, time = times) |>
   mutate(evid = 0)
@@ -479,7 +479,7 @@ vpc_chk <- data.frame(
   ),
   Simulated = c(
     median(pop_b$log10_viral_load),
-    median(pop_b$delta_long_lived),
+    median(pop_b$kdeath_infected_long_lived),
     median(pop_w12$log10_viral_load),
     mean(pop_w12$viral_load < 150),
     mean(pop_w24$viral_load < 150)
@@ -525,10 +525,10 @@ paper's printed summaries, and the population simulation) take its place.
 * **$\delta$ fixed.** The first-phase slope was fixed to 1/day because the
   first viral load after baseline was at week 4. The paper reports that
   $\delta$ = 0.5 or 1.5/day leaves $R_0$ unchanged.
-* **Efficacy.** `eps` and `eps_long_lived` are fixed to 1 (maximal efficacy
+* **Efficacy.** `efficacy` and `efficacy_long_lived` are fixed to 1 (maximal efficacy
   under > 95% adherence). In the paper's sensitivity analysis
   ($\varepsilon = \varepsilon_M$ = 0.7) $\delta_M$ was re-estimated; setting
-  `eps_long_lived = 0.7` with the packaged $\delta_M$ changes the second-phase
+  `efficacy_long_lived = 0.7` with the packaged $\delta_M$ changes the second-phase
   slope and does not reproduce that re-fit.
 * **Full model not packaged.** Equations 1-5 need $\lambda$, $d_T$,
   $\lambda_M$, $d_M$, $k_M$ and the uninfected-cell populations, none of which

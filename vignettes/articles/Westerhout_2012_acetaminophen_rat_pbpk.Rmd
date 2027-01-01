@@ -69,8 +69,8 @@ internal unit consistency.
 
 | Model entry            | Rat value                  | Source location                  |
 |------------------------|----------------------------|----------------------------------|
-| `lcl10`                | 13.8 +/- 1.0 mL/min        | Table I CL10                     |
-| `lq12`                 | 45.1 +/- 5.8 mL/min        | Table I Q12                      |
+| `lcl`                | 13.8 +/- 1.0 mL/min        | Table I CL10                     |
+| `lq`                 | 45.1 +/- 5.8 mL/min        | Table I Q12                      |
 | `lcl_plasma_brain_ecf`                | 165 +/- 39 uL/min          | Table I CL13                     |
 | `lcl_brain_ecf_plasma`                | 198 +/- 24 uL/min          | Table I CL31                     |
 | `lcl_plasma_lateral_ventricle`                | 2.9 +/- 1.3 uL/min         | Table I CL14                     |
@@ -78,8 +78,8 @@ internal unit consistency.
 | `lcl_plasma_cisterna_magna`                | 0.8 +/- 0.4 uL/min         | Table I CL16                     |
 | `lcl_cisterna_magna_plasma`                | 4.5 +/- 0.9 uL/min         | Table I CL61                     |
 | `lvp`                  | 188 +/- 11 mL              | Table I V_per                    |
-| `lfabs`                | 0.025 percent/min (SE NR)  | Table I F_abs, Results paragraph |
-| `etalcl10`             | 0.03 +/- 0.01              | Table I eta_CL10                 |
+| `lkrecirc_enterohepatic`                | 0.025 percent/min (SE NR)  | Table I F_abs, Results paragraph |
+| `etalcl`             | 0.03 +/- 0.01              | Table I eta_CL10                 |
 | `etalcl_plasma_brain_ecf`             | 0.45 +/- 0.25              | Table I eta_CL13                 |
 | `etalcl_plasma_lateral_ventricle`             | 0.28 +/- 0.13              | Table I eta_CL14                 |
 | `etalcl_plasma_cisterna_magna`             | 1.11 +/- 0.54              | Table I eta_CL16                 |

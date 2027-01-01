@@ -35,8 +35,6 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfb")
-
   population <- list(
     species = "human",
     n_subjects = 18L,
@@ -54,7 +52,7 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
   ini({
     lfoldx <- log(4111)
     label("Fold expansion of transgene from time 0 to Tmax, foldx (unitless)") # Table S3 'foldx' = 4111
-    lfb <- log(0.1304)
+    lf_peak_persistent <- log(0.1304)
     label("Fraction of the transgene at Tmax contracting at the slow rate beta, fb (unitless)") # Table S3 'fb' = 0.1304
     lalpha <- log(0.0946)
     label("Rapid (effector) contraction rate constant, alpha (1/day)") # Table S3 'alpha' = 0.0946 1/day
@@ -62,7 +60,7 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     label("Slow (memory) contraction rate constant, beta (1/day)") # Table S3 'beta' = 0.004866 1/day
     lcmax <- log(60330)
     label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Table S3 'C max' = 60330 Copies/ug
-    ltmax <- log(8.354)
+    ltpeak_expansion <- log(8.354)
     label("Time of maximal expansion, Tmax (day)") # Table S3 'T max' = 8.354 Days
     cov_tocilizumab_rho <- 0.9663
     label("Multiplicative factor on the expansion rate from the first tocilizumab dose, F1 (unitless)") # Table S3 'F1' = 0.9663
@@ -73,11 +71,11 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     # convention as Table 2 (whose values equal 100*sqrt of the control
     # stream $OMEGA), so omega^2 = (value/100)^2.
     etalfoldx ~ 5.438224 # Table S3 random effect 'foldx' = 233.2; (2.332)^2
-    etalfb ~ 2.238016 # Table S3 random effect 'fb' = 149.6; (1.496)^2
+    etalf_peak_persistent ~ 2.238016 # Table S3 random effect 'fb' = 149.6; (1.496)^2
     etalalpha ~ 0.9343156 # Table S3 random effect 'alpha' = 96.66; (0.9666)^2
     etalbeta ~ 0.9735689 # Table S3 random effect 'beta' = 98.67; (0.9867)^2
     etalcmax ~ 0.632025 # Table S3 random effect 'C max' = 79.5; (0.795)^2
-    etaltmax ~ 0.08462281 # Table S3 random effect 'T max' = 29.09; (0.2909)^2
+    etaltpeak_expansion ~ 0.08462281 # Table S3 random effect 'T max' = 29.09; (0.2909)^2
 
     propSd <- 0.4693
     label("Proportional residual error (fraction)") # Table S3 'sigma proportional' = 46.93
@@ -87,12 +85,12 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
 
   model({
     foldx <- exp(lfoldx + etalfoldx)
-    fb <- exp(lfb + etalfb)
+    f_peak_persistent <- exp(lf_peak_persistent + etalf_peak_persistent)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
     cmax <- exp(lcmax + etalcmax)
-    tmax <- exp(ltmax + etaltmax)
-    rho <- log(foldx) / tmax
+    tpeak_expansion <- exp(ltpeak_expansion + etaltpeak_expansion)
+    rho <- log(foldx) / tpeak_expansion
 
     # Eq. 3: from each first co-medication dose onward the expansion rate is
     # multiplied by its factor (F1 tocilizumab, F2 corticosteroid; both
@@ -120,11 +118,11 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     # Eq. 3: after Tmax the contraction starts from Cmax itself, so with a
     # co-medication switch before Tmax the profile is discontinuous at Tmax,
     # exactly as printed.
-    if (t < tmax) {
+    if (t < tpeak_expansion) {
       Cc <- cmax / foldx * exp(rho * texp)
     } else {
-      Cc <- cmax * (1 - fb) * exp(-alpha * (t - tmax)) +
-        cmax * fb * exp(-beta * (t - tmax))
+      Cc <- cmax * (1 - f_peak_persistent) * exp(-alpha * (t - tpeak_expansion)) +
+        cmax * f_peak_persistent * exp(-beta * (t - tpeak_expansion))
     }
 
     Cc ~ add(addSd) + prop(propSd)

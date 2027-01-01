@@ -315,6 +315,17 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "conc_cut",
+    "age_cut1",
+    "age_cut2",
+    "hgb_ref",
+    "para_ref",
+    "waz_cut",
+    "conc_day3_ref",
+    "conc_day7_ref"
+  )
+
   ini({
     # ==================================================================
     # Tchaparian 2016 Table 3, 'Adjusted HR (95% CI)' column: a Cox

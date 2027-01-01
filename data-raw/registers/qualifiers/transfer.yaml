@@ -1,0 +1,10 @@
+names:
+- transfer
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: transfer.'
+example_models:
+- Hoeben_2026_calaspargasePegol_human_tgi.R
+- Salem_2023_paclitaxel.R
+- Tayi_2010_retrovirus_qsp.R
+gloss: process word
+section: Processes

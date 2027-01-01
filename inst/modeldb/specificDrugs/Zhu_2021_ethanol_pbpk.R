@@ -177,6 +177,29 @@ Zhu_2021_ethanol_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "fstomach",
+    "drink_frac",
+    "kstom_c2",
+    "kstom_c1",
+    "kstom_c0",
+    "kstomsi_c2",
+    "kstomsi_c1",
+    "kstomsi_c0",
+    "ksi_c2",
+    "ksi_c1",
+    "ksi_c0",
+    "f_acald",
+    "fexpr_liver",
+    "f_aldh2",
+    "c_disulfiram",
+    "dsf_c2",
+    "dsf_c1",
+    "f_urine_wbm",
+    "f_sweat_wbm",
+    "f_breath_wbm"
+  )
+
   ini({
     # ---- Physicochemical properties (Table 1; organPartition.m) -------------
     logp_etoh <- fixed(-0.31); label("Ethanol lipophilicity log10 P (unitless)") # Table 1, 'Lipophilicity' ethanol
@@ -318,38 +341,38 @@ Zhu_2021_ethanol_pbpk <- function() {
     # tissue composition (Vnl, Vph, Vw) from the Peters textbook; adipose
     # uses fut = 1. Blood: Vnl 0.0035, Vph 0.00225, Vw 0.945.
     pow_e <- 10^logp_etoh
-    fut_e <- 1 / (1 + (1 - fu_etoh) * 0.5 / fu_etoh)
+    fu_tissue_e <- 1 / (1 + (1 - fu_etoh) * 0.5 / fu_etoh)
     den_e <- pow_e * (0.0035 + 0.3 * 0.00225) + 0.945 + 0.7 * 0.00225
     kp_fat <- (pow_e * (0.79 + 0.3 * 0.002) + 0.180 + 0.7 * 0.002) / den_e * fu_etoh
-    kp_brain <- (pow_e * (0.051 + 0.3 * 0.0565) + 0.770 + 0.7 * 0.0565) / den_e * fu_etoh / fut_e
-    kp_si <- (pow_e * (0.0487 + 0.3 * 0.0163) + 0.718 + 0.7 * 0.0163) / den_e * fu_etoh / fut_e
+    kp_brain <- (pow_e * (0.051 + 0.3 * 0.0565) + 0.770 + 0.7 * 0.0565) / den_e * fu_etoh / fu_tissue_e
+    kp_si <- (pow_e * (0.0487 + 0.3 * 0.0163) + 0.718 + 0.7 * 0.0163) / den_e * fu_etoh / fu_tissue_e
     kp_li <- kp_si
-    kp_heart <- (pow_e * (0.0115 + 0.3 * 0.0166) + 0.758 + 0.7 * 0.0166) / den_e * fu_etoh / fut_e
-    kp_kidney <- (pow_e * (0.0207 + 0.3 * 0.0162) + 0.783 + 0.7 * 0.0162) / den_e * fu_etoh / fut_e
-    kp_liver <- (pow_e * (0.0348 + 0.3 * 0.0252) + 0.751 + 0.7 * 0.0252) / den_e * fu_etoh / fut_e
-    kp_lung <- (pow_e * (0.003 + 0.3 * 0.009) + 0.811 + 0.7 * 0.009) / den_e * fu_etoh / fut_e
-    kp_muscle <- (pow_e * (0.0238 + 0.3 * 0.0072) + 0.760 + 0.7 * 0.0072) / den_e * fu_etoh / fut_e
-    kp_pancreas <- (pow_e * (0.0723 + 0.3 * 0.0188) + 0.660 + 0.7 * 0.0188) / den_e * fu_etoh / fut_e
-    kp_skin <- (pow_e * (0.0284 + 0.3 * 0.0111) + 0.718 + 0.7 * 0.0111) / den_e * fu_etoh / fut_e
-    kp_spleen <- (pow_e * (0.0201 + 0.3 * 0.0198) + 0.788 + 0.7 * 0.0198) / den_e * fu_etoh / fut_e
-    kp_stomach <- (pow_e * (0.0338 + 0.3 * 0.0182) + 0.784 + 0.7 * 0.0182) / den_e * fu_etoh / fut_e
+    kp_heart <- (pow_e * (0.0115 + 0.3 * 0.0166) + 0.758 + 0.7 * 0.0166) / den_e * fu_etoh / fu_tissue_e
+    kp_kidney <- (pow_e * (0.0207 + 0.3 * 0.0162) + 0.783 + 0.7 * 0.0162) / den_e * fu_etoh / fu_tissue_e
+    kp_liver <- (pow_e * (0.0348 + 0.3 * 0.0252) + 0.751 + 0.7 * 0.0252) / den_e * fu_etoh / fu_tissue_e
+    kp_lung <- (pow_e * (0.003 + 0.3 * 0.009) + 0.811 + 0.7 * 0.009) / den_e * fu_etoh / fu_tissue_e
+    kp_muscle <- (pow_e * (0.0238 + 0.3 * 0.0072) + 0.760 + 0.7 * 0.0072) / den_e * fu_etoh / fu_tissue_e
+    kp_pancreas <- (pow_e * (0.0723 + 0.3 * 0.0188) + 0.660 + 0.7 * 0.0188) / den_e * fu_etoh / fu_tissue_e
+    kp_skin <- (pow_e * (0.0284 + 0.3 * 0.0111) + 0.718 + 0.7 * 0.0111) / den_e * fu_etoh / fu_tissue_e
+    kp_spleen <- (pow_e * (0.0201 + 0.3 * 0.0198) + 0.788 + 0.7 * 0.0198) / den_e * fu_etoh / fu_tissue_e
+    kp_stomach <- (pow_e * (0.0338 + 0.3 * 0.0182) + 0.784 + 0.7 * 0.0182) / den_e * fu_etoh / fu_tissue_e
 
     pow_a <- 10^logp_acald
-    fut_a <- 1 / (1 + (1 - fu_acald) * 0.5 / fu_acald)
+    fu_tissue_a <- 1 / (1 + (1 - fu_acald) * 0.5 / fu_acald)
     den_a <- pow_a * (0.0035 + 0.3 * 0.00225) + 0.945 + 0.7 * 0.00225
     kpa_fat <- (pow_a * (0.79 + 0.3 * 0.002) + 0.180 + 0.7 * 0.002) / den_a * fu_acald
-    kpa_brain <- (pow_a * (0.051 + 0.3 * 0.0565) + 0.770 + 0.7 * 0.0565) / den_a * fu_acald / fut_a
-    kpa_si <- (pow_a * (0.0487 + 0.3 * 0.0163) + 0.718 + 0.7 * 0.0163) / den_a * fu_acald / fut_a
+    kpa_brain <- (pow_a * (0.051 + 0.3 * 0.0565) + 0.770 + 0.7 * 0.0565) / den_a * fu_acald / fu_tissue_a
+    kpa_si <- (pow_a * (0.0487 + 0.3 * 0.0163) + 0.718 + 0.7 * 0.0163) / den_a * fu_acald / fu_tissue_a
     kpa_li <- kpa_si
-    kpa_heart <- (pow_a * (0.0115 + 0.3 * 0.0166) + 0.758 + 0.7 * 0.0166) / den_a * fu_acald / fut_a
-    kpa_kidney <- (pow_a * (0.0207 + 0.3 * 0.0162) + 0.783 + 0.7 * 0.0162) / den_a * fu_acald / fut_a
-    kpa_liver <- (pow_a * (0.0348 + 0.3 * 0.0252) + 0.751 + 0.7 * 0.0252) / den_a * fu_acald / fut_a
-    kpa_lung <- (pow_a * (0.003 + 0.3 * 0.009) + 0.811 + 0.7 * 0.009) / den_a * fu_acald / fut_a
-    kpa_muscle <- (pow_a * (0.0238 + 0.3 * 0.0072) + 0.760 + 0.7 * 0.0072) / den_a * fu_acald / fut_a
-    kpa_pancreas <- (pow_a * (0.0723 + 0.3 * 0.0188) + 0.660 + 0.7 * 0.0188) / den_a * fu_acald / fut_a
-    kpa_skin <- (pow_a * (0.0284 + 0.3 * 0.0111) + 0.718 + 0.7 * 0.0111) / den_a * fu_acald / fut_a
-    kpa_spleen <- (pow_a * (0.0201 + 0.3 * 0.0198) + 0.788 + 0.7 * 0.0198) / den_a * fu_acald / fut_a
-    kpa_stomach <- (pow_a * (0.0338 + 0.3 * 0.0182) + 0.784 + 0.7 * 0.0182) / den_a * fu_acald / fut_a
+    kpa_heart <- (pow_a * (0.0115 + 0.3 * 0.0166) + 0.758 + 0.7 * 0.0166) / den_a * fu_acald / fu_tissue_a
+    kpa_kidney <- (pow_a * (0.0207 + 0.3 * 0.0162) + 0.783 + 0.7 * 0.0162) / den_a * fu_acald / fu_tissue_a
+    kpa_liver <- (pow_a * (0.0348 + 0.3 * 0.0252) + 0.751 + 0.7 * 0.0252) / den_a * fu_acald / fu_tissue_a
+    kpa_lung <- (pow_a * (0.003 + 0.3 * 0.009) + 0.811 + 0.7 * 0.009) / den_a * fu_acald / fu_tissue_a
+    kpa_muscle <- (pow_a * (0.0238 + 0.3 * 0.0072) + 0.760 + 0.7 * 0.0072) / den_a * fu_acald / fu_tissue_a
+    kpa_pancreas <- (pow_a * (0.0723 + 0.3 * 0.0188) + 0.660 + 0.7 * 0.0188) / den_a * fu_acald / fu_tissue_a
+    kpa_skin <- (pow_a * (0.0284 + 0.3 * 0.0111) + 0.718 + 0.7 * 0.0111) / den_a * fu_acald / fu_tissue_a
+    kpa_spleen <- (pow_a * (0.0201 + 0.3 * 0.0198) + 0.788 + 0.7 * 0.0198) / den_a * fu_acald / fu_tissue_a
+    kpa_stomach <- (pow_a * (0.0338 + 0.3 * 0.0182) + 0.784 + 0.7 * 0.0182) / den_a * fu_acald / fu_tissue_a
 
     # ---- 5. Absorption / transit rates (S2 Text; ksi sign from main.m) ----
     kstom <- kstom_c2 * drink_frac^2 + kstom_c1 * drink_frac + kstom_c0

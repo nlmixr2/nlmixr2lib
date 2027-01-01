@@ -178,8 +178,8 @@ Snelder_2019_leuprorelin <- function() {
     # and nHT are conditional on this assumption.
     agonist_kd_ratio <- fixed(1); label("Endogenous GnRH concentration relative to its receptor Kd (unitless)") # Methods 2.5: GnRH fixed to 1
 
-    ldr50     <- log(0.0486)    ; label("Receptor-activation-fraction difference giving half-maximal downregulation DR50 (unitless)") # Table 3: DR50 = 0.0486 (RSE 22.6%)
-    hill_dr  <- 2.05      ; label("Hill coefficient of the receptor-downregulation sigmoid nHT (unitless)") # Table 3: nHT = 2.05 (RSE 9.90%)
+    lic50_downregulation     <- log(0.0486)    ; label("Receptor-activation-fraction difference giving half-maximal downregulation DR50 (unitless)") # Table 3: DR50 = 0.0486 (RSE 22.6%)
+    hill_downregulation  <- 2.05      ; label("Hill coefficient of the receptor-downregulation sigmoid nHT (unitless)") # Table 3: nHT = 2.05 (RSE 9.90%)
     lkd       <- log(4.36)      ; label("Leuprorelin GnRH-receptor equilibrium dissociation constant Kd (pg/mL)") # Table 3: Kd = 4.36 (RSE 36.5%)
     lkout_tt  <- log(0.0164)    ; label("Testosterone first-order degradation rate constant KoutT (1/h)")     # Table 3: KoutT = 0.0164 (RSE 4.02%)
     lrbase_tt <- log(449)       ; label("Baseline serum testosterone BSLT (ng/dL)")                           # Table 3: BSLT = 449 (RSE 4.68%)
@@ -189,7 +189,7 @@ Snelder_2019_leuprorelin <- function() {
     # $PK, `BSLR = 1`), which also forces KinR = KoutR.
     lrbase_rt <- fixed(log(1))  ; label("Apparent baseline GnRH-receptor concentration BSLR (unitless)")      # Methods 2.5: set to 1
 
-    lcpa      <- log(4.13)      ; label("Cyproterone acetate suppression factor: endogenous GnRH activity is divided by (1 + cpa) (unitless)") # Table 3: CPA = 4.13 (RSE 17.1%)
+    lslope_inhibition_cyproterone      <- log(4.13)      ; label("Cyproterone acetate suppression factor: endogenous GnRH activity is divided by (1 + cpa) (unitless)") # Table 3: CPA = 4.13 (RSE 17.1%)
 
     # ------------------------------------------------------------------
     # PSA model -- Table 4 and Methods 2.6, Equations 4, 5 and 7 (Model 2,
@@ -248,7 +248,7 @@ Snelder_2019_leuprorelin <- function() {
     #   row 6  DR50 x nHT    =  0.327 (r  0.912); Kd x nHT    =  0.0814 (r 0.104);
     #          KoutT x nHT   =  0.0680 (r 0.518); BSLT x nHT  =  0.0826 (r 0.560);
     #          CPA x nHT     =  0.272 (r  0.590); omega^2 nHT = 0.185 (CV 45.1%, RSE 15.6%)
-    etaldr50 + etalkd + etalkout_tt + etalrbase_tt + etalcpa + etahill_dr ~ c(
+    etalic50_downregulation + etalkd + etalkout_tt + etalrbase_tt + etalslope_inhibition_cyproterone + etahill_downregulation ~ c(
       0.696,
       -0.249,  3.30,
       0.164,  -0.163,  0.0933,
@@ -330,12 +330,12 @@ Snelder_2019_leuprorelin <- function() {
     # ------------------------------------------------------------------
     # 2. Individual testosterone-model parameters
     # ------------------------------------------------------------------
-    dr50     <- exp(ldr50     + etaldr50)
-    hill_dr_i  <- hill_dr * exp(etahill_dr)
+    ic50_downregulation     <- exp(lic50_downregulation     + etalic50_downregulation)
+    hill_dr_i  <- hill_downregulation * exp(etahill_downregulation)
     kd       <- exp(lkd       + etalkd)
     kout_tt  <- exp(lkout_tt  + etalkout_tt)
     rbase_tt <- exp(lrbase_tt + etalrbase_tt)
-    cpa      <- exp(lcpa      + etalcpa)
+    slope_inhibition_cyproterone      <- exp(lslope_inhibition_cyproterone      + etalslope_inhibition_cyproterone)
     rbase_rt <- exp(lrbase_rt)
     # Supplement 4 $PK: `KoutT = KoutR`, i.e. the receptor pool and
     # testosterone share one degradation rate constant (and one eta).
@@ -391,13 +391,13 @@ Snelder_2019_leuprorelin <- function() {
     # Cyproterone acetate divides the endogenous GnRH activity ratio
     # (Supplement 4 $DES, AGNN = AGN/(1 + CPA)); the covariate column gates
     # the effect to the prophylaxis window.
-    agn_cpa <- agonist_kd_ratio / (1 + cpa * CONMED_CYPROTERONE)
+    agn_cpa <- agonist_kd_ratio / (1 + slope_inhibition_cyproterone * CONMED_CYPROTERONE)
     frac    <- (agn_cpa + Cc / kd) / (1 + agn_cpa + Cc / kd)
     rac     <- frac * RT
     # Sigmoid downregulation of receptor synthesis, guarded so that DRR = 1
     # whenever occupancy has not risen above baseline (Supplement 4 $DES:
     # `DR = 1; IF ((FRAC-FRAC0).GT.0) DR = DR50**NH/(DR50**NH+(FRAC-FRAC0)**NH)`).
-    drr <- dr50^hill_dr_i / (dr50^hill_dr_i + max(0, frac - frac0)^hill_dr_i)
+    drr <- ic50_downregulation^hill_dr_i / (ic50_downregulation^hill_dr_i + max(0, frac - frac0)^hill_dr_i)
 
     d/dt(RT) <- kin_rt * drr - kout_rt * RT
     d/dt(TT) <- kin_tt * rac - kout_tt * TT

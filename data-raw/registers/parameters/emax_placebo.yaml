@@ -1,0 +1,78 @@
+names:
+- emax_placebo
+type: paper-named-param
+role: >-
+  Signed maximum placebo / time-course effect in a saturable placebo model
+  (e.g., `emax_placebo * t / (t50max + t)`), in the units of the modelled
+  endpoint (or log-endpoint). Distinct from drug `emax` so a model carrying
+  both a placebo maximum and a drug Emax has no name collision.
+source_aliases:
+- alias: MAX DAY
+  note: >-
+    `MAX DAY` (FDA Clinical Pharmacology Review of Lamictal XR NDA 022115,
+    review p. 163: population maximum placebo/time effect `theta3 = -0.833` on
+    natural-log daily seizure frequency) -- used in
+    `FDA_2009_lamotrigine_seizure.R`.
+  from: bullet
+example_models:
+- AlHuniti_2016_naloxegol_sbm.R
+- FDA_2009_lamotrigine_seizure.R
+notes: >-
+  Canonical name for the maximum placebo effect (ratified 2026-12-29),
+  superseding `pmax` (which remains in existing models pending a dedicated
+  library-wide rename).
+former_names:
+- name: gamma0
+  now: emax_placebo
+  models: 1
+  step: one-meaning
+- name: mpl
+  now: emax_placebo
+  models: 1
+  step: one-meaning
+- name: pe
+  now: emax_placebo
+  models: 1
+  step: one-meaning
+- name: plac
+  now: emax_placebo
+  models: 2
+  step: one-meaning
+- name: lbeta_p
+  now: lemax_placebo
+  models: 1
+  step: greek-letters
+- name: logitpbo
+  now: logitemax_placebo
+  models: 1
+  step: short-names
+- name: logitpef
+  now: logitemax_placebo
+  models: 1
+  step: short-names
+- name: lpl
+  now: lemax_placebo
+  models: 1
+  step: short-names
+- name: pmx
+  now: emax_placebo
+  models: 2
+  step: short-names
+- name: plac_drsd
+  now: emax_placebo_drsd
+  models: 1
+  step: short-stems
+- name: plac_drss
+  now: emax_placebo_drss
+  models: 1
+  step: short-stems
+- name: plac_ndrs
+  now: emax_placebo_ndrs
+  models: 1
+  step: short-stems
+- name: plac_prs
+  now: emax_placebo_prs
+  models: 1
+  step: short-stems
+gloss: canonical maximum placebo effect
+section: Paper-named mechanistic parameters

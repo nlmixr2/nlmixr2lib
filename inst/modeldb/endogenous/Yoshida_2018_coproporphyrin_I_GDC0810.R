@@ -49,6 +49,8 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     notes = "Demographics inferred from Yoshida 2018 Methods and the cited source clinical study Liu et al. 2018. Yoshida 2018 reports that 'both the central trend and variability were described with the estimated parameters including interindividual variability (IIV)' for the GDC-0810-CPI fit, consistent with the IIV estimates on Baseline and Ki,u in Table 2 right column."
   )
 
+  paper_specific_parameters <- c("logitf_nonhepatic", "lki_oatp_gdc0810")
+
   ini({
     # Structural parameters -- Table 2, GDC-0810-CPI interaction column.
     # Same one-compartment turnover structure as the rifampin sibling
@@ -67,7 +69,7 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     # differ approximately 2-fold; the authors interpret the kdeg
     # estimates as plausibly transferable across DDI scenarios.
 
-    logitfnh <- fixed(qlogis(0.129))
+    logitf_nonhepatic <- fixed(qlogis(0.129))
     label("Logit of the non-hepatic fraction fNH of overall CPI clearance (unitless)")
     # Table 2, GDC-0810-CPI: fNH = 12.9 % FIXED (not estimated). The
     # authors fix fNH to the rifampin-CPI estimated value because
@@ -76,7 +78,7 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     # fixed() to mark the structural-assumption provenance, following
     # the nlmixr2lib convention.
 
-    lkiu     <- log(0.00174)
+    lki_oatp_gdc0810     <- log(0.00174)
     label("GDC-0810 unbound OATP1B inhibition constant Ki,u (umol/L)")
     # Table 2, GDC-0810-CPI: Ki,u = 0.00174 uM (RSE 27.3%); about
     # 12x lower than the rifampin-CPI Ki,u, consistent with GDC-0810
@@ -91,7 +93,7 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     # Table 2, GDC-0810-CPI: IIV on Baseline = 18.2 %CV (RSE 23.2%);
     # log(1 + 0.182^2) = 0.03259.
 
-    etalkiu   ~ log(1 + 0.301^2)
+    etalki_oatp_gdc0810   ~ log(1 + 0.301^2)
     # Table 2, GDC-0810-CPI: IIV on Ki,u = 30.1 %CV (RSE 54.3%);
     # log(1 + 0.301^2) = 0.08673. Per Yoshida 2018 Discussion this
     # likely includes per-subject variability in GDC-0810 portal-vein
@@ -110,8 +112,8 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     # IIV (no IIV reported for kdeg in Table 2).
     rbase <- exp(lrbase + etalrbase)
     kdeg  <- exp(lkdeg)
-    fnh   <- expit(logitfnh)
-    kiu   <- exp(lkiu + etalkiu)
+    f_nonhepatic   <- expit(logitf_nonhepatic)
+    ki_oatp_gdc0810   <- exp(lki_oatp_gdc0810 + etalki_oatp_gdc0810)
 
     # Synthesis rate is anchored to the per-subject steady-state
     # identity at no inhibitor: Ksyn_i = kdeg * Baseline_i.
@@ -120,7 +122,7 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     # Competitive OATP1B inhibition reduces the hepatic component of
     # kdeg only; the non-hepatic fraction fNH is unaffected by the
     # perpetrator. CP_GDC_UM = 0 collapses kdeg_eff to kdeg.
-    kdeg_eff <- kdeg * (fnh + (1 - fnh) / (1 + CP_GDC_UM / kiu))
+    kdeg_eff <- kdeg * (f_nonhepatic + (1 - f_nonhepatic) / (1 + CP_GDC_UM / ki_oatp_gdc0810))
 
     # ODE: one-compartment turnover. central is the plasma CPI
     # concentration in nmol/L; no volume of distribution appears

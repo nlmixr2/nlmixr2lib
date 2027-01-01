@@ -124,12 +124,12 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     # the published 1/year units and converted to 1/h inside model() by
     # dividing by 8760 (24 * 365 h/year) to match the PK time unit (h).
     # ------------------------------------------------------------------
-    llam_haz <- log(7.34); label("Baseline exponential hazard of any bleed at zero FIX activity, lambda (1/year)") # Table 3 'All bleeds': Scale, lambda = 7.34 year^-1 (RSE 24%)
+    lhaz_rate <- log(7.34); label("Baseline exponential hazard of any bleed at zero FIX activity, lambda (1/year)") # Table 3 'All bleeds': Scale, lambda = 7.34 year^-1 (RSE 24%)
     lic50    <- log(12.0); label("Central FIX activity halving the all-bleed hazard, IC50 (IU/dL)")                # Table 3 'All bleeds': IC50 = 12.0 IU/dL (RSE 30%)
 
     # IIV on bleeding hazard (Table 3 'All bleeds': 182 CV%, RSE 10%, Shr 20%).
     # Log-normal variance omega^2 = log(1.82^2 + 1) = 1.461493 (Table 2 note a).
-    etallam_haz ~ 1.461493 # Table 3 'All bleeds': IIV Hazard = 182 CV% (RSE 10%) [Shr 20%]; log(1.82^2 + 1)
+    etalhaz_rate ~ 1.461493 # Table 3 'All bleeds': IIV Hazard = 182 CV% (RSE 10%) [Shr 20%]; log(1.82^2 + 1)
 
     # The source fits the RTTE survival likelihood directly, so there is no
     # observation-error model to translate. This placeholder additive residual
@@ -158,7 +158,7 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     Cc    <- central / vc + rbase
 
     # --- bleeding hazard (Eq. 2) ----------------------------------------
-    lam  <- exp(llam_haz + etallam_haz)
+    lam  <- exp(lhaz_rate + etalhaz_rate)
     ic50 <- exp(lic50)
 
     # Convert instantaneous hazard from 1/year to 1/h to match PK time (h).

@@ -461,8 +461,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     # 0.533 / 0.62 = 0.860. Protein binding itself is not a fitted parameter
     # of this model, so only the total-drug ratios are encoded.
     # =====================================================================
-    lrelf     <- log(0.372); label("Durlobactam ELF / total-drug plasma concentration ratio (unitless)") # Table S6: PLASMA-ELF ratio (durlobactam) = 0.372 (%SEM 3.6); Results: 'ELF penetration relative to total-drug plasma concentrations for durlobactam was 37.2%'
-    lrelf_sbt <- log(0.533); label("Sulbactam ELF / total-drug plasma concentration ratio (unitless)")   # Table S6: PLASMA-ELF ratio (sulbactam) = 0.533 (%SEM 5.41); Results: 'the ELF penetration for sulbactam was 53.3%'
+    lratio_elf_plasma     <- log(0.372); label("Durlobactam ELF / total-drug plasma concentration ratio (unitless)") # Table S6: PLASMA-ELF ratio (durlobactam) = 0.372 (%SEM 3.6); Results: 'ELF penetration relative to total-drug plasma concentrations for durlobactam was 37.2%'
+    lratio_elf_plasma_sbt <- log(0.533); label("Sulbactam ELF / total-drug plasma concentration ratio (unitless)")   # Table S6: PLASMA-ELF ratio (sulbactam) = 0.533 (%SEM 5.41); Results: 'the ELF penetration for sulbactam was 53.3%'
 
     # =====================================================================
     # Inter-individual variability (Cammarata 2024 Table 1 for the plasma
@@ -630,8 +630,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     Cc     <- central     / vc
     Cc_sbt <- central_sbt / vc_sbt
 
-    Celf     <- Cc     * exp(lrelf)
-    Celf_sbt <- Cc_sbt * exp(lrelf_sbt)
+    Celf     <- Cc     * exp(lratio_elf_plasma)
+    Celf_sbt <- Cc_sbt * exp(lratio_elf_plasma_sbt)
 
     phase1 <- 1 - STUDY_SULDUR_PHASE2 - STUDY_SULDUR_PHASE3
     propSd <- propSd_Cc_phase1 * phase1 +

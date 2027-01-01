@@ -113,6 +113,14 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     notes = "Telemetric core body temperature (Physiotel TA10TA-F20) sampled 10 times per minute and averaged over 5 or 10 min for modelling; ambient temperature 20 +/- 2 degC, 12 h light/dark cycle, observation window 10:30 a.m. to 3:30 p.m. Fitted in ADAPT V by naive-pooled maximum likelihood, so the model carries typical values only and no inter-individual variability."
   )
 
+  paper_specific_parameters <- c(
+    "fcyp2d6_odm_meodmt",
+    "lki_mao_harmaline",
+    "lki_odm_harmaline",
+    "drift_rbase",
+    "s0_stress"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Harmaline PK. Every value is fixed: Methods p.494 states 'All PK
@@ -198,7 +206,7 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     label("Magnitude of the handling/injection stress signal on thermogenesis; S0 (unitless)")
     lkel_stress <- log(0.103)
     label("First-order rate constant for loss of the stress signal; kel-S (1/min)")
-    ltau <- log(6.20)
+    lmtt_signal_transit <- log(6.20)
     label("Mean transit time of each of the three 5-HT2A signal-transduction compartments; tau (min)")
     lemax_meodmt <- log(0.134)
     label("Maximum 5-MeO-DMT stimulation of thermogenesis; Smax-M (unitless)")
@@ -206,9 +214,9 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     label("5-MeO-DMT concentration giving half-maximal thermogenesis when dosed alone or after vehicle; SC50-M-non-DDI (umol/L)")
     lec50_meodmt_ddi <- log(0.496)
     label("5-MeO-DMT concentration giving half-maximal thermogenesis when dosed after harmaline; SC50-M-DDI (umol/L)")
-    lks_harmaline_single <- log(0.0347)
+    lslope_heat_loss_harmaline_single <- log(0.0347)
     label("Harmaline sensitivity constant on heat loss after a single injection; kS-H-single (L/umol)")
-    lks_harmaline_ddi <- log(0.0136)
+    lslope_heat_loss_harmaline_ddi <- log(0.0136)
     label("Harmaline sensitivity constant on heat loss after a repeat-handling regimen; kS-H-DDI (L/umol)")
 
     # Eq. (10) defines the variance model as VARi = (sigma1 + sigma2 * Y)^2,
@@ -290,12 +298,12 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     rbase <- exp(lrbase)
     kout <- exp(lkout)
     kin <- kout * rbase # Eq. (3), the physiological steady state at time zero
-    tau <- exp(ltau)
+    mtt_signal_transit <- exp(lmtt_signal_transit)
     emax_meodmt <- exp(lemax_meodmt)
     ec50_meodmt <- exp(lec50_meodmt_nonddi) * (1 - CONMED_HARMALINE) +
       exp(lec50_meodmt_ddi) * CONMED_HARMALINE
-    ks_harmaline <- exp(lks_harmaline_single) * (1 - INJ_REPEAT) +
-      exp(lks_harmaline_ddi) * INJ_REPEAT
+    ks_harmaline <- exp(lslope_heat_loss_harmaline_single) * (1 - INJ_REPEAT) +
+      exp(lslope_heat_loss_harmaline_ddi) * INJ_REPEAT
 
     # Eq. (4). Carried as a state so that repeated injections superpose, which
     # is what Fig. 2 contrasts (single vs double saline injection). Dose one
@@ -309,9 +317,9 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
 
     # Eqs. (6)-(8), the 5-HT2A transduction delay.
     d/dt(transit1) <- (emax_meodmt * Cc_meodmt / (ec50_meodmt + Cc_meodmt) -
-      transit1) / tau
-    d/dt(transit2) <- (transit1 - transit2) / tau
-    d/dt(transit3) <- (transit2 - transit3) / tau
+      transit1) / mtt_signal_transit
+    d/dt(transit2) <- (transit1 - transit2) / mtt_signal_transit
+    d/dt(transit3) <- (transit2 - transit3) / mtt_signal_transit
 
     # Eq. (9). The (tempBasal / temp) ratio is the adaptive negative feedback.
     d/dt(temp) <- kin * (tempBasal / temp) * (1 + stress) * (1 + transit3) -

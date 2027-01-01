@@ -110,12 +110,12 @@ The same information is an in-file comment beside each entry of
 | `lvp` (`Vperipheral/F`) | 114 L | Table 2 (RSE 7%); apparent |
 | `lkon` (`Kon`) | 7.1 1/(nM*h) | Table 2 (RSE 7%) |
 | `lkoff` (`Koff`) | 0.249 1/h | Table 2 (RSE 24%) |
-| `lrtot` (`Rtotal`) | 6070 nmol | Table 2 (RSE 9%) |
+| `ltarget_total` (`Rtotal`) | 6070 nmol | Table 2 (RSE 9%) |
 | `etalvc` | 0.258394 | Table 2 IIV Vcentral 54.3% (RSE 27%, shrinkage 14%); `omega^2 = log(CV^2 + 1)` |
 | `etalcl` | 0.041560 | Table 2 IIV CL 20.6% (RSE 59%, shrinkage 22%) |
 | `etalktr` | 0.227961 | Table 2 IIV Ktr 50.6% (RSE 29%, shrinkage 8%) |
 | `etalkoff` | 0.852541 | Table 2 IIV Koff 116% (RSE 50%, shrinkage 15%) |
-| `etalrtot` | 0.120592 | Table 2 IIV Rtotal 35.8% (RSE 38%, shrinkage 12%) |
+| `etaltarget_total` | 0.120592 | Table 2 IIV Rtotal 35.8% (RSE 38%, shrinkage 12%) |
 | `propSd` | 0.268 | Table 2 proportional residual variability 26.8% (RSE 2%, shrinkage 7%) |
 | MW (unit conversion only) | 424.4 g/mol | Wu 2023 conversion `0.0787 nM = 0.0334 ng/mL`; see Units |
 

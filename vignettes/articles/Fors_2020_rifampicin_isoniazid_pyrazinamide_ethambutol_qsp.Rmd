@@ -103,9 +103,9 @@ cell turnover, and bacterial population dynamics evolve simultaneously.
 |---|---|---|---|
 | Oral PK (`depot_*`, `central_*`) | `mg` | `24 * ka`, `24 * kel` (`1/day`) | `mg/day` |
 | Effect compartments (`ce_in_*`, `ce_gex_*`, `ce_gin_*`) | `mg/L` | `24 * log(2)/t1/2`, `-24 * log(1 - decay)`, `k_fast_up` (`1/day`) | `mg/(L*day)` |
-| Macrophages (`ma_*`, `mr_*`, `mi_*`) | `cells/mL` | `sM` (`cells/(mL*day)`), `a4, k2, k3, k4, k14, k17, mu_*` (`1/day`) | `cells/(mL*day)` |
+| Macrophages (`ma_*`, `mr_*`, `mi_*`) | `cells/mL` | `ksyn_mr` (`cells/(mL*day)`), `a4, k2, k3, k4, k14, k17, mu_*` (`1/day`) | `cells/(mL*day)` |
 | Cytokines (`il10`, `il12_lung`, `il4`, `ifng`, `il12_ln`) | `pg/mL` | `a8, a23, a5, a14, a16..a18, d7, a11, a12, delta1` (`pg/(cell*day)`), `mu_*` (`1/day`) | `pg/(mL*day)` |
-| Lung T cells (`tp`, `t1`, `t2`) | `cells/mL` | `theta_ln, a2, k7, mu_*` (`1/day`), `k6` (`mL/(pg*day)`) | `cells/(mL*day)` |
+| Lung T cells (`tp`, `t1`, `t2`) | `cells/mL` | `k_tp_ln_tp, a2, k7, mu_*` (`1/day`), `k_tp_t1` (`mL/(pg*day)`) | `cells/(mL*day)` |
 | Lymph-node T cells & DCs (`t_ln`, `tp_ln`, `mdc`, `idc`) | `cells/cm^3` | `sT, sIDC` (`cells/(cm^3*day)`), `delta2, lambda1, d5, d8, d10, mu_*` (`1/day`) | `cells/(cm^3*day)` |
 | Bacteria (`b_ex_*`, `b_in_*`, `b_gex_*`, `b_gin_*`) | `CFU/mL` | `a20, a19, k_kill, gr_form` (`1/day`), `k15, k18, d12` (`mL/(cell*day)`) | `CFU/(mL*day)` |
 
@@ -113,9 +113,9 @@ cell turnover, and bacterial population dynamics evolve simultaneously.
 
 When the bacterial inoculum is set to zero (`inf_init = 0`), the host immune
 system must remain at the uninfected homeostatic equilibrium with zero bacteria
-and zero activated/infected macrophages (`mr_lung = sM / mu_r = 5e5 cells/mL`,
-`idc = sIDC / mu_idc = 5e4 cells/cm^3`, and `t_ln` relaxing to
-`sT / (lambda1 + mu_tln) = 9803.9 cells/cm^3`).
+and zero activated/infected macrophages (`mr_lung = sM / kdeath_mr = 5e5 cells/mL`,
+`idc = sIDC / kdeath_idc = 5e4 cells/cm^3`, and `t_ln` relaxing to
+`sT / (lambda1 + kdeath_tln) = 9803.9 cells/cm^3`).
 
 ```{r ss-uninfected}
 mod_uninf <- suppressWarnings(rxode2::zeroRe(mod_ui)) |>

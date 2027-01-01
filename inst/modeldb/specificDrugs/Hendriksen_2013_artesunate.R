@@ -30,7 +30,7 @@ Hendriksen_2013_artesunate <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldur")
+  paper_specific_parameters <- c("ldur_im")
 
   compartmentData <- list(
     central = list(analyte = "artesunate", units = "mg", specimen = "plasma", verified = FALSE),
@@ -94,7 +94,7 @@ Hendriksen_2013_artesunate <- function() {
     # paper because too few samples were collected during the absorption
     # phase to estimate it (Hendriksen 2013 Results p.444 / Table 2: DUR
     # 1.00 min FIXED).
-    ldur    <- fixed(log(1 / 60))
+    ldur_im    <- fixed(log(1 / 60))
     label("IM zero-order input duration; 1 min (h)")
 
     # Allometric exponents, fixed in the source paper ("body weight was used
@@ -170,7 +170,7 @@ Hendriksen_2013_artesunate <- function() {
     kel_dihydroart <- cl_dihydroart / vc_dihydroart
 
     # Zero-order IM input duration (fixed at 1 min).
-    dur_im <- exp(ldur)
+    dur_im <- exp(ldur_im)
 
     # ODE system. Dose records target central with dur(central) <- dur_im
     # for zero-order delivery; ARS is then converted mole-for-mole to DHA

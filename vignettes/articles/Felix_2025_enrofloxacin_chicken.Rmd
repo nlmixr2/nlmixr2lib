@@ -225,7 +225,7 @@ typ_long <- rxode2::rxSolve(rxode2::zeroRe(mod), events = long_ev, keep = "route
 trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
 auc_chk <- typ_long |>
   group_by(route) |>
-  summarise(auc_num = trap(time, Cc), fauc24 = trap(time[time <= 24], Cu[time <= 24]), .groups = "drop") |>
+  summarise(auc_num = trap(time, Cc), fauc24 = trap(time[time <= 24], Cc_unbound[time <= 24]), .groups = "drop") |>
   mutate(auc_closed = ifelse(route == "IV", 1, 0.87) * 10 * 1000 / 209.5)
 knitr::kable(auc_chk, digits = 3, caption = "Typical AUC0-inf (ug*h/mL): trapezoid vs F x Dose / CL; typical fAUC24.")
 stopifnot(all(abs(auc_chk$auc_num / auc_chk$auc_closed - 1) < 0.005))
@@ -308,7 +308,7 @@ estimates, which fit the intravenous and oral data jointly with F fixed at
 # Replicates Figure 4 (probability of target attainment)
 
 Each simulated bird receives one oral dose of 10, 20, 30 or 50 mg/kg. Its
-fAUC24 is the trapezoidal integral of `Cu` over 0-24 h on a 0.05 h grid, as in
+fAUC24 is the trapezoidal integral of `Cc_unbound` over 0-24 h on a 0.05 h grid, as in
 Supplemental File F1, and the PTA at an MIC is the fraction of birds with
 fAUC24/MIC at or above the target.
 
@@ -329,7 +329,7 @@ rxode2::rxSetSeed(20252)
 pta_sim <- rxode2::rxSolve(mod, events = pta_ev, keep = "dose") |> as.data.frame()
 fauc <- pta_sim |>
   group_by(id, dose) |>
-  summarise(fauc24 = trap(time, Cu), .groups = "drop")
+  summarise(fauc24 = trap(time, Cc_unbound), .groups = "drop")
 
 mics <- c(0.004, 0.008, 0.016, 0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8)
 pta <- expand.grid(mic = mics, target = c(28.32, 125), dose = doses) |>
@@ -426,7 +426,7 @@ why no single set of parameters can reproduce all four published curves.
   doses are mg/kg, as in the paper; there is no body-weight covariate.
 * **Unbound fraction.** The paper's simulations assumed 22% plasma protein
   binding (fu = 0.78) from Bugyei et al. (1999); it is included as a fixed
-  parameter and the unbound concentration is the output `Cu`.
+  parameter and the unbound concentration is the output `Cc_unbound`.
 * **Below-quantification values.** The two zeros after dosing in Supplemental
   Tables S1-S2 (intravenous bird 2 and oral bird 1 at 36 h) are treated as
   below the limit of quantification and omitted from the observed NCA.

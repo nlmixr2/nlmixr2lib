@@ -13,13 +13,6 @@ Fromage_2025_mycophenolic_acid <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
-  paper_specific_parameters <- c(
-    "lmtt1",
-    "lmtt2",
-    "lntr1",
-    "lntr2"
-  )
-
   compartmentData <- list(
     depot = list(
       analyte = "enteric-coated mycophenolate sodium",
@@ -227,13 +220,13 @@ Fromage_2025_mycophenolic_acid <- function() {
   ini({
     # Double-gamma absorption, component 1 (the fast phase). Stored as
     # (ntr, mtt); a1 = ntr1 + 1 and b1 = a1/mtt1 recover Table 2 exactly.
-    lntr1 <- log(1280.97 - 1); label("Gamma component 1 shape minus 1 (unitless)")  # Fromage 2025 Table 2: a1 = 1280.97 (RSE 0.25%); ntr1 = a1 - 1
-    lmtt1 <- log(1280.97 / 418.42); label("Gamma component 1 mean absorption time MAT1 (h)")   # Fromage 2025 Table 2: a1 = 1280.97, b1 = 418.42 1/h; MAT1 = a1/b1 = 3.061 h
+    lntr_fast <- log(1280.97 - 1); label("Gamma component 1 shape minus 1 (unitless)")  # Fromage 2025 Table 2: a1 = 1280.97 (RSE 0.25%); ntr1 = a1 - 1
+    lmtt_fast <- log(1280.97 / 418.42); label("Gamma component 1 mean absorption time MAT1 (h)")   # Fromage 2025 Table 2: a1 = 1280.97, b1 = 418.42 1/h; MAT1 = a1/b1 = 3.061 h
 
     # Double-gamma absorption, component 2 (the slow phase; carries the
     # indication covariate).
-    lntr2 <- log(395.34 - 1); label("Gamma component 2 shape minus 1 (unitless)")   # Fromage 2025 Table 2: a2 = 395.34 (RSE 2.30%); ntr2 = a2 - 1
-    lmtt2 <- log(395.34 / 95.69); label("Gamma component 2 mean absorption time MAT2 (h)")     # Fromage 2025 Table 2: a2 = 395.34, b2 = 95.69 1/h; MAT2 = a2/b2 = 4.131 h (the paper's Discussion quotes 4.09 h for this group; see vignette Errata)
+    lntr_slow <- log(395.34 - 1); label("Gamma component 2 shape minus 1 (unitless)")   # Fromage 2025 Table 2: a2 = 395.34 (RSE 2.30%); ntr2 = a2 - 1
+    lmtt_slow <- log(395.34 / 95.69); label("Gamma component 2 mean absorption time MAT2 (h)")     # Fromage 2025 Table 2: a2 = 395.34, b2 = 95.69 1/h; MAT2 = a2/b2 = 4.131 h (the paper's Discussion quotes 4.09 h for this group; see vignette Errata)
 
     # Fraction of the dose absorbed through the fast (component 1) phase.
     lfdepot <- log(0.79); label("Fraction absorbed via the fast gamma phase (unitless)")  # Fromage 2025 Table 2: r = 0.79 (RSE 2.14%)
@@ -248,8 +241,8 @@ Fromage_2025_mycophenolic_acid <- function() {
     # Indication effect on the second gamma component. Fromage 2025 estimates
     # these on log(b2); because mtt2 = a2/b2 with a2 covariate-free, the
     # effect on log(mtt2) is the NEGATIVE of the reported value.
-    cov_tx_heart_lung_hct_mtt2 <- -0.59; label("Cardiac / pulmonary / haematopoietic-cell transplant effect on log(MAT2) (unitless)")  # Fromage 2025 Table 2: beta_b2_cardiac,pulmonary,bone marrow = +0.59 (RSE 47.1%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(0.59) = 172.62 1/h and MAT2 = 2.29 h (Discussion)
-    cov_dis_autoimmune_mtt2 <- 0.17; label("Autoimmune-disease effect on log(MAT2) (unitless)")                                        # Fromage 2025 Table 2: beta_b2_autoimmune = -0.17 (RSE 188%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(-0.17) = 80.73 1/h and MAT2 = 4.90 h (Discussion)
+    cov_tx_heart_lung_hct_mtt_slow <- -0.59; label("Cardiac / pulmonary / haematopoietic-cell transplant effect on log(MAT2) (unitless)")  # Fromage 2025 Table 2: beta_b2_cardiac,pulmonary,bone marrow = +0.59 (RSE 47.1%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(0.59) = 172.62 1/h and MAT2 = 2.29 h (Discussion)
+    cov_dis_autoimmune_mtt_slow <- 0.17; label("Autoimmune-disease effect on log(MAT2) (unitless)")                                        # Fromage 2025 Table 2: beta_b2_autoimmune = -0.17 (RSE 188%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(-0.17) = 80.73 1/h and MAT2 = 4.90 h (Discussion)
 
     # Inter-individual variability. Fromage 2025 Table 2 reports IIV as
     # STANDARD DEVIATIONS of the exponential (log-scale) random effects
@@ -257,8 +250,8 @@ Fromage_2025_mycophenolic_acid <- function() {
     # below are the reported SDs squared. IIV on log(b1) / log(b2) /
     # log(FAIV) transfers to log(mtt1) / log(mtt2) / log(vc) with a sign flip
     # and an unchanged variance (see implementation notes above).
-    etalmtt1  ~ 0.8464  # Fromage 2025 Table 2 IIV b1 = 0.92 SD (RSE 44.9%); 0.92^2 = 0.8464
-    etalmtt2  ~ 0.2704  # Fromage 2025 Table 2 IIV b2 = 0.52 SD (RSE 16.1%); 0.52^2 = 0.2704
+    etalmtt_fast  ~ 0.8464  # Fromage 2025 Table 2 IIV b1 = 0.92 SD (RSE 44.9%); 0.92^2 = 0.8464
+    etalmtt_slow  ~ 0.2704  # Fromage 2025 Table 2 IIV b2 = 0.52 SD (RSE 16.1%); 0.52^2 = 0.2704
     etalvc    ~ 0.0144  # Fromage 2025 Table 2 IIV FAIV = 0.12 SD (RSE 11.0%); 0.12^2 = 0.0144. NOTE: shrinkage of the conditional distribution was 83.6% for FAIV
     etalkel   ~ 0.1936  # Fromage 2025 Table 2 IIV lambda = 0.44 SD (RSE 14.2%); 0.44^2 = 0.1936
     etalrbase ~ 0.2401  # Fromage 2025 Table 2 IIV C0 = 0.49 SD (RSE 10.8%); 0.49^2 = 0.2401
@@ -268,9 +261,9 @@ Fromage_2025_mycophenolic_acid <- function() {
   })
   model({
     # Individual parameters
-    ntr1   <- exp(lntr1)
-    mtt1   <- exp(lmtt1 + etalmtt1)
-    ntr2   <- exp(lntr2)
+    ntr_fast   <- exp(lntr_fast)
+    mtt_fast   <- exp(lmtt_fast + etalmtt_fast)
+    ntr_slow   <- exp(lntr_slow)
     vc     <- exp(lvc + etalvc)
     kel    <- exp(lkel + etalkel)
     fdepot <- exp(lfdepot)
@@ -283,17 +276,17 @@ Fromage_2025_mycophenolic_acid <- function() {
     # exact 0/1 arithmetic.
     txgrp2 <- 1 - (1 - TX_HEART) * (1 - TX_LUNG) * (1 - TX_HCT)
 
-    mtt2 <- exp(lmtt2 +
-                  cov_tx_heart_lung_hct_mtt2 * txgrp2 +
-                  cov_dis_autoimmune_mtt2 * DIS_AUTOIMMUNE +
-                  etalmtt2)
+    mtt_slow <- exp(lmtt_slow +
+                  cov_tx_heart_lung_hct_mtt_slow * txgrp2 +
+                  cov_dis_autoimmune_mtt_slow * DIS_AUTOIMMUNE +
+                  etalmtt_slow)
 
     # Gamma shape / rate parameters of the two absorption components
     # (Fromage 2025 Section 2.2.1). ai = ntri + 1, bi = ai/mtti.
-    ga1 <- ntr1 + 1
-    gb1 <- ga1 / mtt1
-    ga2 <- ntr2 + 1
-    gb2 <- ga2 / mtt2
+    ga1 <- ntr_fast + 1
+    gb1 <- ga1 / mtt_fast
+    ga2 <- ntr_slow + 1
+    gb2 <- ga2 / mtt_slow
 
     # Dose-registration state; always empty (see compartmentData notes).
     d/dt(depot) <- -kel * depot

@@ -31,18 +31,18 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
   )
   vignette <- "Guk_2022_ceftriaxone_cefotaxime_microbiota"
   paper_specific_parameters <- c(
-    "lmu_akk",
-    "lmu_bif",
-    "lmu_egg",
-    "lmu_lac",
-    "lmu_pep",
-    "lmu_tan",
-    "lmu_vei",
-    "mu_lac_egg",
-    "mu_bif_egg",
-    "mu_bif_tan",
-    "mu_pep_egg",
-    "mu_egg_akk"
+    "lkself_limitation_akk",
+    "lkself_limitation_bif",
+    "lkself_limitation_egg",
+    "lkself_limitation_lac",
+    "lkself_limitation_pep",
+    "lkself_limitation_tan",
+    "lkself_limitation_vei",
+    "kinteraction_lac_egg",
+    "kinteraction_bif_egg",
+    "kinteraction_bif_tan",
+    "kinteraction_pep_egg",
+    "kinteraction_egg_akk"
   )
 
   units <- list(
@@ -173,30 +173,30 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     # --- Intraspecific self-regulation mu_kk (Table 1, x10^-9 g/(CFU*day)) ----
     # Evaluated against u_k = 10^(y_k - 9) (in 10^9 CFU/g), so the tabulated
     # coefficient in 1e-9 g/(CFU*day) multiplies u_k directly to yield 1/day.
-    lmu_akk <- log(5.31); label("Intraspecific density-dependence rate of Akkermansiaceae (1e-9 g/(CFU*day))") # Table 1: Akk. mu_kk = 5.31e-9 (RSE 32.4%)
-    lmu_bif <- log(0.18); label("Intraspecific density-dependence rate of Bifidobacteriaceae (1e-9 g/(CFU*day))") # Table 1: Bif. mu_kk = 0.18e-9 (RSE 21.1%)
-    lmu_egg <- log(18.4); label("Intraspecific density-dependence rate of Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: Egg. mu_kk = 18.4e-9 (RSE 38.2%)
-    lmu_lac <- log(3.55); label("Intraspecific density-dependence rate of Lachnospiraceae (1e-9 g/(CFU*day))") # Table 1: Lac. mu_kk = 3.55e-9 (RSE 37.5%)
-    lmu_pep <- log(0.60); label("Intraspecific density-dependence rate of Peptostreptococcaceae (1e-9 g/(CFU*day))") # Table 1: Pep. mu_kk = 0.60e-9 (RSE 24.0%)
-    lmu_tan <- log(0.06); label("Intraspecific density-dependence rate of Tannerellaceae (1e-9 g/(CFU*day))") # Table 1: Tan. mu_kk = 0.06e-9 (RSE 66.6%)
-    lmu_vei <- log(0.27); label("Intraspecific density-dependence rate of Veillonellaceae (1e-9 g/(CFU*day))") # Table 1: Vei. mu_kk = 0.27e-9 (RSE 21.1%)
+    lkself_limitation_akk <- log(5.31); label("Intraspecific density-dependence rate of Akkermansiaceae (1e-9 g/(CFU*day))") # Table 1: Akk. mu_kk = 5.31e-9 (RSE 32.4%)
+    lkself_limitation_bif <- log(0.18); label("Intraspecific density-dependence rate of Bifidobacteriaceae (1e-9 g/(CFU*day))") # Table 1: Bif. mu_kk = 0.18e-9 (RSE 21.1%)
+    lkself_limitation_egg <- log(18.4); label("Intraspecific density-dependence rate of Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: Egg. mu_kk = 18.4e-9 (RSE 38.2%)
+    lkself_limitation_lac <- log(3.55); label("Intraspecific density-dependence rate of Lachnospiraceae (1e-9 g/(CFU*day))") # Table 1: Lac. mu_kk = 3.55e-9 (RSE 37.5%)
+    lkself_limitation_pep <- log(0.60); label("Intraspecific density-dependence rate of Peptostreptococcaceae (1e-9 g/(CFU*day))") # Table 1: Pep. mu_kk = 0.60e-9 (RSE 24.0%)
+    lkself_limitation_tan <- log(0.06); label("Intraspecific density-dependence rate of Tannerellaceae (1e-9 g/(CFU*day))") # Table 1: Tan. mu_kk = 0.06e-9 (RSE 66.6%)
+    lkself_limitation_vei <- log(0.27); label("Intraspecific density-dependence rate of Veillonellaceae (1e-9 g/(CFU*day))") # Table 1: Vei. mu_kk = 0.27e-9 (RSE 21.1%)
 
     # --- Antibiotic killing rates gamma_k (Table 1, 1/day) --------------------
-    lgamma_akk <- log(1.88); label("Antibiotic killing rate constant on Akkermansiaceae (1/day)") # Table 1: Akk. gamma = 1.88 /day (RSE 34.9%)
-    lgamma_bif <- log(1.07); label("Antibiotic killing rate constant on Bifidobacteriaceae (1/day)") # Table 1: Bif. gamma = 1.07 /day (RSE 16.8%)
-    lgamma_egg <- log(1.32); label("Antibiotic killing rate constant on Eggerthellaceae (1/day)") # Table 1: Egg. gamma = 1.32 /day (RSE 263%)
-    lgamma_lac <- log(26.2); label("Antibiotic killing rate constant on Lachnospiraceae (1/day)") # Table 1: Lac. gamma = 26.2 /day (RSE 26.8%)
-    lgamma_pep <- log(1.05); label("Antibiotic killing rate constant on Peptostreptococcaceae (1/day)") # Table 1: Pep. gamma = 1.05 /day (RSE 14.8%)
-    lgamma_tan <- log(2.63); label("Antibiotic killing rate constant on Tannerellaceae (1/day)") # Table 1: Tan. gamma = 2.63 /day (RSE 11.2%)
-    lgamma_vei <- log(1.42); label("Antibiotic killing rate constant on Veillonellaceae (1/day)") # Table 1: Vei. gamma = 1.42 /day (RSE 26.8%)
+    lkkill_akk <- log(1.88); label("Antibiotic killing rate constant on Akkermansiaceae (1/day)") # Table 1: Akk. gamma = 1.88 /day (RSE 34.9%)
+    lkkill_bif <- log(1.07); label("Antibiotic killing rate constant on Bifidobacteriaceae (1/day)") # Table 1: Bif. gamma = 1.07 /day (RSE 16.8%)
+    lkkill_egg <- log(1.32); label("Antibiotic killing rate constant on Eggerthellaceae (1/day)") # Table 1: Egg. gamma = 1.32 /day (RSE 263%)
+    lkkill_lac <- log(26.2); label("Antibiotic killing rate constant on Lachnospiraceae (1/day)") # Table 1: Lac. gamma = 26.2 /day (RSE 26.8%)
+    lkkill_pep <- log(1.05); label("Antibiotic killing rate constant on Peptostreptococcaceae (1/day)") # Table 1: Pep. gamma = 1.05 /day (RSE 14.8%)
+    lkkill_tan <- log(2.63); label("Antibiotic killing rate constant on Tannerellaceae (1/day)") # Table 1: Tan. gamma = 2.63 /day (RSE 11.2%)
+    lkkill_vei <- log(1.42); label("Antibiotic killing rate constant on Veillonellaceae (1/day)") # Table 1: Vei. gamma = 1.42 /day (RSE 26.8%)
 
     # --- Pairwise ecological interactions mu_{k',k} (Table 1, x10^-9 g/(CFU*day)) ---
     # Positive values stimulate growth of the target family; negative inhibit.
-    mu_lac_egg <- 0.8; label("Stimulatory interaction of Lachnospiraceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Lac.,Egg.} = +0.8e-9 (RSE 42.1%, p < 0.0001)
-    mu_bif_egg <- -4.3; label("Inhibitory interaction of Bifidobacteriaceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Bif.,Egg.} = -4.3e-9 (RSE 31.5%, p < 0.0001)
-    mu_bif_tan <- -0.4; label("Inhibitory interaction of Bifidobacteriaceae on Tannerellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Bif.,Tan.} = -0.4e-9 (RSE 25.6%, p < 0.0001)
-    mu_pep_egg <- 16.3; label("Stimulatory interaction of Peptostreptococcaceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Pep.,Egg.} = +16.3e-9 (RSE 40.2%, p < 0.0001)
-    mu_egg_akk <- 9.8; label("Stimulatory interaction of Eggerthellaceae on Akkermansiaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Egg.,Akk.} = +9.8e-9 (RSE 31.5%, p < 0.0001)
+    kinteraction_lac_egg <- 0.8; label("Stimulatory interaction of Lachnospiraceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Lac.,Egg.} = +0.8e-9 (RSE 42.1%, p < 0.0001)
+    kinteraction_bif_egg <- -4.3; label("Inhibitory interaction of Bifidobacteriaceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Bif.,Egg.} = -4.3e-9 (RSE 31.5%, p < 0.0001)
+    kinteraction_bif_tan <- -0.4; label("Inhibitory interaction of Bifidobacteriaceae on Tannerellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Bif.,Tan.} = -0.4e-9 (RSE 25.6%, p < 0.0001)
+    kinteraction_pep_egg <- 16.3; label("Stimulatory interaction of Peptostreptococcaceae on Eggerthellaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Pep.,Egg.} = +16.3e-9 (RSE 40.2%, p < 0.0001)
+    kinteraction_egg_akk <- 9.8; label("Stimulatory interaction of Eggerthellaceae on Akkermansiaceae (1e-9 g/(CFU*day))") # Table 1: mu_{Egg.,Akk.} = +9.8e-9 (RSE 31.5%, p < 0.0001)
 
     # --- Inter-individual variability (Table S1 & Table 1; variances = SD^2) --
     etalkel ~ fixed(0.4225) # Table S1: omega_ke SD = 0.65 (RSE 29.00%), variance = 0.65^2; inherited from Stage 1
@@ -211,20 +211,20 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     etarbase_vei ~ 0.0676 # Table 1: Vei. omega_N0 SD = 0.26 (RSE 17.8%), variance = 0.26^2
 
     # Intraspecific self-regulation IIV (exponential random effects)
-    etalmu_akk ~ 0.2116 # Table 1: Akk. omega_mukk SD = 0.46 (RSE 44.8%), variance = 0.46^2
-    etalmu_bif ~ 0.0484 # Table 1: Bif. omega_mukk SD = 0.22 (RSE 35.0%), variance = 0.22^2
-    etalmu_egg ~ 0.3136 # Table 1: Egg. omega_mukk SD = 0.56 (RSE 37.8%), variance = 0.56^2
-    etalmu_lac ~ 0.5041 # Table 1: Lac. omega_mukk SD = 0.71 (RSE 29.5%), variance = 0.71^2
-    etalmu_pep ~ 0.3025 # Table 1: Pep. omega_mukk SD = 0.55 (RSE 32.9%), variance = 0.55^2
-    etalmu_tan ~ 0.6084 # Table 1: Tan. omega_mukk SD = 0.78 (RSE 122%), variance = 0.78^2
-    etalmu_vei ~ 0.0961 # Table 1: Vei. omega_mukk SD = 0.31 (RSE 84.4%), variance = 0.31^2
+    etalkself_limitation_akk ~ 0.2116 # Table 1: Akk. omega_mukk SD = 0.46 (RSE 44.8%), variance = 0.46^2
+    etalkself_limitation_bif ~ 0.0484 # Table 1: Bif. omega_mukk SD = 0.22 (RSE 35.0%), variance = 0.22^2
+    etalkself_limitation_egg ~ 0.3136 # Table 1: Egg. omega_mukk SD = 0.56 (RSE 37.8%), variance = 0.56^2
+    etalkself_limitation_lac ~ 0.5041 # Table 1: Lac. omega_mukk SD = 0.71 (RSE 29.5%), variance = 0.71^2
+    etalkself_limitation_pep ~ 0.3025 # Table 1: Pep. omega_mukk SD = 0.55 (RSE 32.9%), variance = 0.55^2
+    etalkself_limitation_tan ~ 0.6084 # Table 1: Tan. omega_mukk SD = 0.78 (RSE 122%), variance = 0.78^2
+    etalkself_limitation_vei ~ 0.0961 # Table 1: Vei. omega_mukk SD = 0.31 (RSE 84.4%), variance = 0.31^2
 
     # Antibiotic killing-rate IIV (Table 1 cross-checked against Table S4 and Table 2)
     # Table S4 EBEs show Lachnospiraceae has zero IIV (26.2 [26.2; 26.2]) while
     # Veillonellaceae carries the 0.85 SD IIV (1.6 [0.4; 7.2]) printed in the
     # adjacent Lac. column of Table 1; Peptostreptococcaceae carries SD = 0.35.
-    etalgamma_pep ~ 0.1225 # Table 1: Pep. omega_gamma SD = 0.35 (RSE 36.0%), variance = 0.35^2
-    etalgamma_vei ~ 0.7225 # Table 1 omega_gamma SD = 0.85 (RSE 23.6%), variance = 0.85^2; assigned to Vei. per Table S4 EBEs and Table 2
+    etalkkill_pep ~ 0.1225 # Table 1: Pep. omega_gamma SD = 0.35 (RSE 36.0%), variance = 0.35^2
+    etalkkill_vei ~ 0.7225 # Table 1 omega_gamma SD = 0.85 (RSE 23.6%), variance = 0.85^2; assigned to Vei. per Table S4 EBEs and Table 2
 
     # --- Additive residual error SDs on log10 CFU/g (Table 1) -----------------
     addSd_log10_akk <- 0.34; label("Additive residual error SD for Akkermansiaceae (log10 CFU/g)") # Table 1: Akk. sigma_inter,N = 0.34 (RSE 7.53%)
@@ -267,31 +267,31 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     u0_vei <- 10^(y0_vei - 9)
 
     # 3. Individual intraspecific density-dependence rates (1e-9 g/(CFU*day))
-    mu_akk <- exp(lmu_akk + etalmu_akk)
-    mu_bif <- exp(lmu_bif + etalmu_bif)
-    mu_egg <- exp(lmu_egg + etalmu_egg)
-    mu_lac <- exp(lmu_lac + etalmu_lac)
-    mu_pep <- exp(lmu_pep + etalmu_pep)
-    mu_tan <- exp(lmu_tan + etalmu_tan)
-    mu_vei <- exp(lmu_vei + etalmu_vei)
+    kself_limitation_akk <- exp(lkself_limitation_akk + etalkself_limitation_akk)
+    kself_limitation_bif <- exp(lkself_limitation_bif + etalkself_limitation_bif)
+    kself_limitation_egg <- exp(lkself_limitation_egg + etalkself_limitation_egg)
+    kself_limitation_lac <- exp(lkself_limitation_lac + etalkself_limitation_lac)
+    kself_limitation_pep <- exp(lkself_limitation_pep + etalkself_limitation_pep)
+    kself_limitation_tan <- exp(lkself_limitation_tan + etalkself_limitation_tan)
+    kself_limitation_vei <- exp(lkself_limitation_vei + etalkself_limitation_vei)
 
     # 4. Individual antibiotic killing rates (1/day)
-    gamma_akk <- exp(lgamma_akk)
-    gamma_bif <- exp(lgamma_bif)
-    gamma_egg <- exp(lgamma_egg)
-    gamma_lac <- exp(lgamma_lac)
-    gamma_pep <- exp(lgamma_pep + etalgamma_pep)
-    gamma_tan <- exp(lgamma_tan)
-    gamma_vei <- exp(lgamma_vei + etalgamma_vei)
+    kkill_akk <- exp(lkkill_akk)
+    kkill_bif <- exp(lkkill_bif)
+    kkill_egg <- exp(lkkill_egg)
+    kkill_lac <- exp(lkkill_lac)
+    kkill_pep <- exp(lkkill_pep + etalkkill_pep)
+    kkill_tan <- exp(lkkill_tan)
+    kkill_vei <- exp(lkkill_vei + etalkkill_vei)
 
     # 5. Pre-treatment steady-state intrinsic growth rates alpha_k (Eq. 5, Text S2)
-    alpha_akk <- mu_akk * u0_akk - mu_egg_akk * u0_egg
-    alpha_bif <- mu_bif * u0_bif
-    alpha_egg <- mu_egg * u0_egg - mu_lac_egg * u0_lac - mu_bif_egg * u0_bif - mu_pep_egg * u0_pep
-    alpha_lac <- mu_lac * u0_lac
-    alpha_pep <- mu_pep * u0_pep
-    alpha_tan <- mu_tan * u0_tan - mu_bif_tan * u0_bif
-    alpha_vei <- mu_vei * u0_vei
+    alpha_akk <- kself_limitation_akk * u0_akk - kinteraction_egg_akk * u0_egg
+    alpha_bif <- kself_limitation_bif * u0_bif
+    alpha_egg <- kself_limitation_egg * u0_egg - kinteraction_lac_egg * u0_lac - kinteraction_bif_egg * u0_bif - kinteraction_pep_egg * u0_pep
+    alpha_lac <- kself_limitation_lac * u0_lac
+    alpha_pep <- kself_limitation_pep * u0_pep
+    alpha_tan <- kself_limitation_tan * u0_tan - kinteraction_bif_tan * u0_bif
+    alpha_vei <- kself_limitation_vei * u0_vei
 
     # 6. Current abundances in 10^9 CFU/g (strictly positive via log10 states)
     u_akk <- 10^(bact_akkermansiaceae - 9)
@@ -305,21 +305,21 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     # 7. Exact log10-space Generalized Lotka-Volterra ODEs (Eq. 4, Table 1, Text S2)
     # Chain rule: d(log10 N_k)/dt = (1/ln 10) * (1/N_k) * dN_k/dt.
     inv_ln10 <- 1 / log(10)
-    d/dt(bact_akkermansiaceae) <- inv_ln10 * (alpha_akk - mu_akk * u_akk +
-      mu_egg_akk * u_egg - gamma_akk * cf)
-    d/dt(bact_bifidobacteriaceae) <- inv_ln10 * (alpha_bif - mu_bif * u_bif -
-      gamma_bif * cf)
-    d/dt(bact_eggerthellaceae) <- inv_ln10 * (alpha_egg - mu_egg * u_egg +
-      mu_lac_egg * u_lac + mu_bif_egg * u_bif + mu_pep_egg * u_pep -
-      gamma_egg * cf)
-    d/dt(bact_lachnospiraceae) <- inv_ln10 * (alpha_lac - mu_lac * u_lac -
-      gamma_lac * cf)
-    d/dt(bact_peptostreptococcaceae) <- inv_ln10 * (alpha_pep - mu_pep * u_pep -
-      gamma_pep * cf)
-    d/dt(bact_tannerellaceae) <- inv_ln10 * (alpha_tan - mu_tan * u_tan +
-      mu_bif_tan * u_bif - gamma_tan * cf)
-    d/dt(bact_veillonellaceae) <- inv_ln10 * (alpha_vei - mu_vei * u_vei -
-      gamma_vei * cf)
+    d/dt(bact_akkermansiaceae) <- inv_ln10 * (alpha_akk - kself_limitation_akk * u_akk +
+      kinteraction_egg_akk * u_egg - kkill_akk * cf)
+    d/dt(bact_bifidobacteriaceae) <- inv_ln10 * (alpha_bif - kself_limitation_bif * u_bif -
+      kkill_bif * cf)
+    d/dt(bact_eggerthellaceae) <- inv_ln10 * (alpha_egg - kself_limitation_egg * u_egg +
+      kinteraction_lac_egg * u_lac + kinteraction_bif_egg * u_bif + kinteraction_pep_egg * u_pep -
+      kkill_egg * cf)
+    d/dt(bact_lachnospiraceae) <- inv_ln10 * (alpha_lac - kself_limitation_lac * u_lac -
+      kkill_lac * cf)
+    d/dt(bact_peptostreptococcaceae) <- inv_ln10 * (alpha_pep - kself_limitation_pep * u_pep -
+      kkill_pep * cf)
+    d/dt(bact_tannerellaceae) <- inv_ln10 * (alpha_tan - kself_limitation_tan * u_tan +
+      kinteraction_bif_tan * u_bif - kkill_tan * cf)
+    d/dt(bact_veillonellaceae) <- inv_ln10 * (alpha_vei - kself_limitation_vei * u_vei -
+      kkill_vei * cf)
 
     # 8. Baseline steady-state initial conditions (log10 CFU/g)
     bact_akkermansiaceae(0) <- y0_akk

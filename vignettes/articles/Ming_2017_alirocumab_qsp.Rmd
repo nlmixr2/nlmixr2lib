@@ -87,7 +87,7 @@ back-solved as documented in the Errata section.
 | Ezetimibe PK (parent, glucuronide, EHC) | `Ezet_gi`, `Ezet_pl`, `Ezet_gluc_pl`, `Ezet_ehc` | `Equations_v2.pdf`, pp. 13, 15 |
 | Fibrate PK (2-compartment oral) | `Fibrate_gi`, `Fibrate_pl`, `Fibrate_pc` | `Equations_v2.pdf`, pp. 13, 15 |
 | ER cholesterol amplification | `Chol_er_H`, `Chol_er_P` | `Equations_v2.pdf`, p. 17; Figure 3A (**corrected**, see Errata) |
-| Calculated lipid, PCSK9 and drug concentrations | `Conc_LDL`, `Conc_HDL`, `Conc_VLDL`, `Conc_Chol_Tot`, `Conc_NonHDL`, `Conc_ApoB`, `Conc_ApoA1`, `Conc_PCSK9`, `Conc_PC9_Tot`, `Conc_MAb_Free`, `Conc_MAb_Tot`, `Conc_Statin`, `Conc_Ezet`, `Conc_Fibrate` | `Equations_v2.pdf`, p. 16; Figure 2A (`Conc_Chol_Tot` includes `VLDL_pl`) |
+| Calculated lipid, PCSK9 and drug concentrations | `Conc_LDL`, `Conc_HDL`, `Conc_VLDL`, `Conc_Chol_Tot`, `Conc_NonHDL`, `Conc_ApoB`, `Conc_ApoA1`, `Conc_PCSK9`, `Conc_PC9_Tot`, `Conc_MAb_unbound`, `Conc_MAb_total`, `Conc_Statin`, `Conc_Ezet`, `Conc_Fibrate` | `Equations_v2.pdf`, p. 16; Figure 2A (`Conc_Chol_Tot` includes `VLDL_pl`) |
 
 ## Parameters
 

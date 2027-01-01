@@ -30,7 +30,7 @@ Greene_2019_tumor_resistance_qsp <- function() {
   # No dosing compartment: effective applied drug dose u(t) enters via CEFFECT.
   dosing <- character(0)
 
-  paper_specific_parameters <- c("krev", "lpr")
+  paper_specific_parameters <- c("k_tumor_resistant_tumor_sensitive", "lratio_kgrow_resistant_sensitive")
   units <- list(
     time = "dimensionless (rescaled by sensitive-cell growth rate r)",
     dosing = "none (effective drug dose u(t) supplied via covariate CEFFECT)",
@@ -111,7 +111,7 @@ Greene_2019_tumor_resistance_qsp <- function() {
     label("Initial resistant tumor population R0 as fraction of carrying capacity (fraction)") # Table 1: R0 = 0
 
     # ---- Growth and resistance dynamics (Table 1; Results; Appendix) -------
-    lpr <- fixed(log(0.2))
+    lratio_kgrow_resistant_sensitive <- fixed(log(0.2))
     label("Resistant-to-sensitive intrinsic growth rate ratio pr (unitless)") # Table 1: pr = 0.2 (0 <= pr < 1)
     lkmut <- fixed(log(1e-6))
     label("Spontaneous background mutation rate epsilon, rescaled by r (unitless)") # Table 1: epsilon = 1e-6
@@ -121,13 +121,13 @@ Greene_2019_tumor_resistance_qsp <- function() {
     lkkill <- fixed(log(1))
     label("Cytotoxicity of sensitive cells d, rescaled by r (unitless)") # Table 1: d = 1 (Figs. 3-5 sweep d in 0.05 to 4)
     # Linear scale so gamma = 0 (nonreversible primary model, Eqs. 4-5) is exact.
-    krev <- fixed(0)
+    k_tumor_resistant_tumor_sensitive <- fixed(0)
     label("Resensitization rate from resistant to sensitive gamma, rescaled by r (unitless)") # Materials and Methods (Eqs. 4-5): gamma = 0; Appendix (Eqs. A4-A5, A11, Fig. A1): gamma = 49 * epsilon = 4.9e-5
   })
 
   model({
     rbase <- exp(lrbase)
-    pr <- exp(lpr)
+    ratio_kgrow_resistant_sensitive <- exp(lratio_kgrow_resistant_sensitive)
     kmut <- exp(lkmut)
     kkill <- exp(lkkill)
 
@@ -145,12 +145,12 @@ Greene_2019_tumor_resistance_qsp <- function() {
 
     # Nondimensional ODE system: Eqs. 4-5 (when krev = 0) and Appendix Eqs. A4-A5
     d/dt(tumor_sensitive) <- (1 - v_total) * tumor_sensitive +
-      krev * tumor_resistant -
+      k_tumor_resistant_tumor_sensitive * tumor_resistant -
       k_sr * tumor_sensitive -
       kkill * u * tumor_sensitive
-    d/dt(tumor_resistant) <- pr * (1 - v_total) * tumor_resistant +
+    d/dt(tumor_resistant) <- ratio_kgrow_resistant_sensitive * (1 - v_total) * tumor_resistant +
       k_sr * tumor_sensitive -
-      krev * tumor_resistant
+      k_tumor_resistant_tumor_sensitive * tumor_resistant
 
     # Derived tumor burden outputs (Eq. 8)
     tumor_vol <- tumor_sensitive + tumor_resistant

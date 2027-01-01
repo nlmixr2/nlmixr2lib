@@ -144,7 +144,7 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | tak_500_cyno | `lk12_mono`, `lk21_mono` | log(1.96), log(0.055) 1/h | Table 2 TV(kin), TV(kout) |
 | tak_500_cyno | `lrbase_ro`, `lemax_ro` | log(7), log(59) % | Table 2 TV(RO_base), TV(ROmax) |
 | tak_500_cyno | `lec50` | log(5.31) nM | Table 2 TV(EC50) |
-| tak_500_cyno | `lgamma` | log(1.24) | Table 2 TV(r) |
+| tak_500_cyno | `lpow_receptor_occupancy` | log(1.24) | Table 2 TV(r) |
 | tak_500_cyno | `etalkel`, `etalrbase_mono` | 0.06, 0.07 | Table 2 eta 6, 7 (variance x 100) |
 | tak_500_cyno | `propSd`, `propSd_tab`, `propSd_RO`, `propSd_mono` | 0.31, 0.33, 0.57, 0.63 | Table 2 proportional errors (%) |
 | plozalizumab_cyno | `lvc` | log(0.051) L/kg | Table S3 TV(Vc) |
@@ -165,7 +165,7 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | plozalizumab_human | `etalvc` | 0.02 | Table S5 eta 2 |
 | plozalizumab_human | `etalkel + etalkm` | 0.25, 0.21, 0.60 | Table S5 eta 25, omega Km,Kel 21, eta 60 |
 | plozalizumab_human | `etalrbase_target + etalimax` | 0.02, 0.02, 0.04 | Table S5 eta 2, omega ROb,Emax 2, eta 4 |
-| plozalizumab_human | `propSd`, `propSd_freeCCR2` | 0.16, 0.23 | Table S5 proportional errors |
+| plozalizumab_human | `propSd`, `propSd_CCR2_unbound` | 0.16, 0.23 | Table S5 proportional errors |
 | tak_500_human | disposition, RO and IIV | as plozalizumab_human, fixed | Table S5; Methods assumption 1 |
 | tak_500_human | `lkdec` | log(0.0324) 1/h, fixed | Table 2; Methods assumption 2 |
 | tak_500_human | `mdar` | 4.6, fixed | Methods assumption 3 |
@@ -407,7 +407,7 @@ sim_hploz <- rxSolve(mod_hploz, build_events(subj_h, h_times, dur = 1), omega = 
 
 ```{r figure-3, fig.height = 6}
 sim_hploz |>
-  select(dose, time, `Plozalizumab (nM)` = Cc, `Unbound CCR2 (MESF)` = freeCCR2) |>
+  select(dose, time, `Plozalizumab (nM)` = Cc, `Unbound CCR2 (MESF)` = CCR2_unbound) |>
   pivot_longer(-c(dose, time)) |>
   group_by(dose, time, name) |>
   summarise(lo = quantile(value, 0.025), med = median(value), hi = quantile(value, 0.975),

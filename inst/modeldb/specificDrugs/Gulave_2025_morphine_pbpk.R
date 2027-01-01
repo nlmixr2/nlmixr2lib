@@ -96,6 +96,8 @@ Gulave_2025_morphine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("c50_kpuu")
+
   ini({
     # ---- Plasma PK: Oosten 2017 one-compartment model (Table 1) ----
     lcl <- log(91.9 * 1000 / 60); label("Morphine clearance (mL/min)")  # Table 1: 91.9 L/hr (= 1531.67 mL/min, Gulave 2023 Table 1)
@@ -198,11 +200,11 @@ Gulave_2025_morphine_pbpk <- function() {
     # Evaluated at the instantaneous unbound plasma concentration (ng/mL).
     # Kp,uu at the BCSFB is not reported for morphine and is set equal to
     # Kp,uu,BBB; the CSF chain is downstream of brain ECF.
-    Cu_plasma <- fu_plasma * (central / vc)
+    c_plasma_unbound <- fu_plasma * (central / vc)
     # Past washout, integration noise can take Cu_plasma slightly negative,
     # where the non-integer Hill power is NaN.
-    cu_ratio_pos <- max(Cu_plasma / c50_kpuu, 0)
-    kpuu_ecf <- kpuu_max / (1 + cu_ratio_pos^hill_kpuu)
+    c_ratio_pos_unbound <- max(c_plasma_unbound / c50_kpuu, 0)
+    kpuu_ecf <- kpuu_max / (1 + c_ratio_pos_unbound^hill_kpuu)
     kpuu_lv <- kpuu_ecf
     kpuu_cm <- kpuu_ecf
 
@@ -248,7 +250,7 @@ Gulave_2025_morphine_pbpk <- function() {
     ddi_effect <- 1 + INH_PGP_RATIO
 
     # ---- 8. CNS compartment concentrations ----
-    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
+    C_MV_unbound <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
@@ -260,11 +262,11 @@ Gulave_2025_morphine_pbpk <- function() {
 
     # ---- 9. Barrier fluxes ----
     # Neutral drug crosses by both routes; charged drug only paracellularly.
-    inBBB <- Qp_BBB * C_MVu + Qt_BBB * AF_BBB_in * PHF_MV * C_MVu
+    inBBB <- Qp_BBB * C_MV_unbound + Qt_BBB * AF_BBB_in * PHF_MV * C_MV_unbound
     efBBB <- Qp_BBB * C_ECF + Qt_BBB * (AF_BBB_ef / ddi_effect) * PHF_ECF * C_ECF
-    inLV <- Qp_BCSFB * C_MVu + Qt_BCSFB * AF_LV_in * PHF_MV * C_MVu
+    inLV <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * AF_LV_in * PHF_MV * C_MV_unbound
     efLV <- Qp_BCSFB * C_LV + Qt_BCSFB * AF_LV_ef * PHF_CSF * C_LV
-    inTFV <- Qp_BCSFB * C_MVu + Qt_BCSFB * AF_TFV_in * PHF_MV * C_MVu
+    inTFV <- Qp_BCSFB * C_MV_unbound + Qt_BCSFB * AF_TFV_in * PHF_MV * C_MV_unbound
     efTFV <- Qp_BCSFB * C_TFV + Qt_BCSFB * AF_TFV_ef * PHF_CSF * C_TFV
 
     # ---- 10. Plasma model (forcing function) ----
@@ -290,7 +292,7 @@ Gulave_2025_morphine_pbpk <- function() {
     # Cc: total plasma morphine; Ccu: unbound plasma; Cbrain_ecf: unbound
     # brain ECF morphine, the paper's endpoint.
     Cc <- central / vc
-    Ccu <- Cu_plasma
+    Cc_unbound <- c_plasma_unbound
     Cbrain_ecf <- C_ECF
     Cbrain_icf <- C_ICF
     Cbrain_csf_lv <- C_LV

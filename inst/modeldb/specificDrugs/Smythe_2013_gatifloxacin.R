@@ -169,6 +169,8 @@ Smythe_2013_gatifloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclgfr", "lfdose1")
+
   ini({
     # Structural PK parameters. All values are FINAL ESTIMATES from
     # Smythe 2013 Table 2 (gatifloxacin final population PK model). The

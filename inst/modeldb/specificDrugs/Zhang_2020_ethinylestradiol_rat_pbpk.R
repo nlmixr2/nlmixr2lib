@@ -35,12 +35,7 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
   )
   vignette <- "Zhang_2020_estrogenic_chemicals_rat_pbpk"
 
-  paper_specific_parameters <- c(
-    "sa_in",
-    "lkfec",
-    "s9p",
-    "log10_papp_caco2"
-  )
+  paper_specific_parameters <- c("sa_in", "log10_papp_caco2")
 
   units <- list(
     time = "h",
@@ -206,19 +201,19 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     # =====================================================================
     # Intestinal lumen geometry and transit parameters -- SI2
     # =====================================================================
-    v_in <- fixed(0.0012)
+    v_intestine_segment <- fixed(0.0012)
     label("Volume of each intestinal subcompartment (L)") # SI2, Vin = 0.0012 L
     sa_in <- fixed(0.134)
     label("Surface area of each intestinal subcompartment (dm^2)") # SI2, SAin = 0.134 dm^2
     lktr <- fixed(log(4.17))
     label("Transfer rate constant between intestinal subcompartments (1/h)") # SI2, kin = 4.17 /hr
-    lkfec <- fixed(log(0.0198))
+    lkfeces <- fixed(log(0.0198))
     label("Transfer rate constant from colon to feces (1/h)") # SI2, kfe = 0.0198 /hr
 
     # =====================================================================
     # Hepatic S9 scaling -- Methods and SI2 (Chiu and Ginsberg 2011)
     # =====================================================================
-    s9p <- fixed(87)
+    s9pgl <- fixed(87)
     label("Rat liver S9 protein yield per kg liver (g/kg)") # Methods (87 g/kg liver) & SI2, S9P = 87*1000 mg/kg
 
     # =====================================================================
@@ -273,7 +268,7 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     kabin <- papp_invivo * sa_in
 
     ktr <- exp(lktr)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     kp_fat <- exp(lkp_fat)
     kp_liver <- exp(lkp_liver)
@@ -283,17 +278,17 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     # Sex-specific hepatic S9 intrinsic clearance scaled to whole liver (L/h):
     # (s9p * 1000) [mg/kg] * v_liver [kg, density 1 kg/L] * clint_s9 [uL/min/mg] * 60e-6 [L*min/(uL*h)].
     clint_s9 <- SEXF * exp(lclint_s9_female) + (1 - SEXF) * exp(lclint_s9_male)
-    clint <- (s9p * 1000) * v_liver * (clint_s9 * 60 * 1e-6)
+    clint <- (s9pgl * 1000) * v_liver * (clint_s9 * 60 * 1e-6)
 
     # =====================================================================
     # 3. Concentrations (umol/L = uM) and venous-equilibrium outflows
     # =====================================================================
-    c_in2 <- transit2 / v_in
-    c_in3 <- transit3 / v_in
-    c_in4 <- transit4 / v_in
-    c_in5 <- transit5 / v_in
-    c_in6 <- transit6 / v_in
-    c_in7 <- transit7 / v_in
+    c_in2 <- transit2 / v_intestine_segment
+    c_in3 <- transit3 / v_intestine_segment
+    c_in4 <- transit4 / v_intestine_segment
+    c_in5 <- transit5 / v_intestine_segment
+    c_in6 <- transit6 / v_intestine_segment
+    c_in7 <- transit7 / v_intestine_segment
 
     c_liver <- a_liver / v_liver
     cv_liver <- c_liver / kp_liver
@@ -321,8 +316,8 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     d/dt(transit6) <- ktr * transit5 - ktr * transit6 - kabin * c_in6
     d/dt(transit7) <- ktr * transit6 - ktr * transit7 - kabin * c_in7
 
-    d/dt(colon) <- ktr * transit7 - kfec * colon
-    d/dt(a_feces) <- kfec * colon
+    d/dt(colon) <- ktr * transit7 - kfeces * colon
+    d/dt(a_feces) <- kfeces * colon
 
     d/dt(a_liver) <- q_liver * (c_blood - cv_liver) +
       kabin * (c_in2 + c_in3 + c_in4 + c_in5 + c_in6 + c_in7) - r_met
@@ -340,6 +335,6 @@ Zhang_2020_ethinylestradiol_rat_pbpk <- function() {
     # 5. Observations (umol/L = uM). No residual error reported in source.
     # =====================================================================
     Cc <- c_blood
-    Cfree <- fu * c_blood
+    Cc_unbound <- fu * c_blood
   })
 }

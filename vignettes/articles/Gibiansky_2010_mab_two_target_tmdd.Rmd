@@ -85,7 +85,7 @@ table collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Full model ODEs (`depot`, `central`, `peripheral1`, `target_*`, `complex_*`) | n/a | Eqs 1-3 with N = 2 (p. 327) |
-| QSS model ODEs (`depot`, `central`, `peripheral1`, `total_target_soluble`) | n/a | Eqs 13-16 (pp. 329-330) |
+| QSS model ODEs (`depot`, `central`, `peripheral1`, `target_soluble_total`) | n/a | Eqs 13-16 (pp. 329-330) |
 | Free drug from total drug (QSS) | n/a | Eq 12 (p. 329) |
 | QSS initial condition, `Vmax_M = R0_M * kint_M` | n/a | Eq 17 (p. 330) |
 | `kel = CL/Vc`, `k12 = Q/Vc`, `k21 = Q/Vp` | n/a | Table 1 footnote b |
@@ -102,7 +102,7 @@ table collects them.
 | `lvmax_m` (QSS) | log(1.5) nmol/L/day | Table 1 and Table 5, Vmax_M (derived) |
 | `lkss_m` (QSS) | log(3.05) nmol/L | Table 1 and Table 5, KSS_M (derived) |
 | `eta*` | 0.0392207 = log(1 + 0.2^2) | Simulation study: methods, 20% CV |
-| `expSd`, `expSd_Ctotal_target_soluble` | 0.149167, 0.198042 | Simulation study: methods, 15% and 20% CV |
+| `expSd`, `expSd_Ctarget_soluble_total` | 0.149167, 0.198042 | Simulation study: methods, 15% and 20% CV |
 
 # Structural checks
 
@@ -148,7 +148,7 @@ stopifnot(isTRUE(all.equal(ui_full$theta[shared], ui_qss$theta[shared])))
 ## Event-table helper
 
 Both models expose two residual-error endpoints (`Cc` and
-`Ctotal_target_soluble`), so observation rows carry `dvid` (1 = free drug,
+`Ctarget_soluble_total`), so observation rows carry `dvid` (1 = free drug,
 2 = total soluble target). rxode2 returns both observable columns at every
 observation row.
 
@@ -200,7 +200,7 @@ b_qss <- solve_typical(mod_qss, ev0)
 stopifnot(
   max(abs(b_full$target_soluble / 0.1 - 1)) < 1e-6,
   max(abs(b_full$target_membrane / 0.1 - 1)) < 1e-6,
-  max(abs(b_qss$total_target_soluble / 0.1 - 1)) < 1e-6
+  max(abs(b_qss$target_soluble_total / 0.1 - 1)) < 1e-6
 )
 ```
 
@@ -246,16 +246,16 @@ fig2 <- tidyr::expand_grid(scen, dose = c(100, 600)) |>
                   params_qss(ksyn_s, ksyn_m)) |>
       dplyr::mutate(model = "QSS")
   ) |>
-    dplyr::select(model, time, Cc, Ctotal_target_soluble))) |>
+    dplyr::select(model, time, Cc, Ctarget_soluble_total))) |>
   dplyr::ungroup() |>
   tidyr::unnest(sim)
 
 fig2 |>
-  tidyr::pivot_longer(c(Cc, Ctotal_target_soluble), names_to = "output", values_to = "value") |>
+  tidyr::pivot_longer(c(Cc, Ctarget_soluble_total), names_to = "output", values_to = "value") |>
   dplyr::filter(!(output == "Cc" & value < 0.01), time <= 125) |>
   dplyr::mutate(output = dplyr::recode(output,
     Cc = "Free drug (nmol/L)",
-    Ctotal_target_soluble = "Total S-target (nmol/L)"
+    Ctarget_soluble_total = "Total S-target (nmol/L)"
   )) |>
   ggplot(aes(time, value, colour = model, group = interaction(model, dose))) +
   geom_line() +
@@ -286,7 +286,7 @@ The total S-target peaks below were read off Figure 2 by the maintainers
 ```{r figure-2-check}
 peaks <- fig2 |>
   dplyr::group_by(scenario, dose, model) |>
-  dplyr::summarise(peak = max(Ctotal_target_soluble), tpeak = time[which.max(Ctotal_target_soluble)],
+  dplyr::summarise(peak = max(Ctarget_soluble_total), tpeak = time[which.max(Ctarget_soluble_total)],
                    .groups = "drop") |>
   tidyr::pivot_wider(names_from = model, values_from = c(peak, tpeak)) |>
   dplyr::left_join(
@@ -509,7 +509,7 @@ obs <- sim |>
 stopifnot(
   isTRUE(all.equal(obs$ipredSim[obs$output == "Free drug"], obs$Cc[obs$output == "Free drug"])),
   isTRUE(all.equal(obs$ipredSim[obs$output == "Total S-target"],
-                   obs$Ctotal_target_soluble[obs$output == "Total S-target"]))
+                   obs$Ctarget_soluble_total[obs$output == "Total S-target"]))
 )
 counts <- obs |>
   dplyr::group_by(output) |>

@@ -35,7 +35,7 @@ structure policy, both are packaged:
 | `Wickramasinghe_2025_pamiparib` | referenced to **total** plasma concentration | 44 L | 2.59 L/h |
 | `Wickramasinghe_2025_pamiparib_unbound` | referenced to **unbound** plasma concentration | 1060 L | 62.5 L/h |
 
-Both files predict both endpoints: `Cc` (total plasma concentration) and `Cu`
+Both files predict both endpoints: `Cc` (total plasma concentration) and `Cc_unbound`
 (unbound plasma concentration), linked by the constant binding relationship
 `Cu = Cc * fu`.
 
@@ -101,7 +101,7 @@ effects** (`Ka_SD`, `V/F_SD`, `CL/F_SD`, `Fu_SD`), which is what `ini()` needs.
 | `etalvc` | 0.1521 | Table 3, Total Pamiparib, `V/F_SD` = 0.39 -> variance 0.39^2 |
 | `etalcl` | 0.2209 | Table 3, Total Pamiparib, `CL/F_SD` = 0.47 -> variance 0.47^2 |
 | `etalfu` | 0.0144 | Table 3, Total Pamiparib, `Fu_SD` = 0.12 -> variance 0.12^2 |
-| `addSd`, `propSd`, `addSd_Cu`, `propSd_Cu` | 0 | Section 2.2.1 Equation (1) declares a combined error model g = a + b*f; **a and b are not reported anywhere in the paper** (see Errata) |
+| `addSd`, `propSd`, `addSd_Cc_unbound`, `propSd_Cc_unbound` | 0 | Section 2.2.1 Equation (1) declares a combined error model g = a + b*f; **a and b are not reported anywhere in the paper** (see Errata) |
 
 ## `Wickramasinghe_2025_pamiparib_unbound` (unbound-drug parameterisation)
 
@@ -315,7 +315,7 @@ sim <- rxode2::rxSolve(
   useLinCmt = FALSE
 ) |>
   as.data.frame() |>
-  dplyr::mutate(Cu_nM = mgL_to_nM(Cu), Cc_nM = mgL_to_nM(Cc))
+  dplyr::mutate(Cu_nM = mgL_to_nM(Cc_unbound), Cc_nM = mgL_to_nM(Cc))
 
 stopifnot(nrow(sim) > 0, all(is.finite(sim$Cu_nM)), all(sim$Cu_nM >= 0))
 ```
@@ -560,8 +560,8 @@ stopifnot(nrow(trough) == nrow(regimens),
 * **Residual error is not reported and is carried at zero.** Section 2.2.1
   states that a combined error model `g = a + b * f` (with `c` fixed at 1) was
   selected, but neither `a` nor `b` appears in Table 2, Table 3, or anywhere
-  else in the paper. All four residual SDs (`addSd`, `propSd`, `addSd_Cu`,
-  `propSd_Cu`) are therefore `fixed(0)`. Zero records "magnitude not
+  else in the paper. All four residual SDs (`addSd`, `propSd`, `addSd_Cc_unbound`,
+  `propSd_Cc_unbound`) are therefore `fixed(0)`. Zero records "magnitude not
   published", **not** "the authors estimated zero residual variability".
   Simulations from these models reproduce the structural and between-subject
   spread only; the Table 4 5th and 95th percentiles are consequently not

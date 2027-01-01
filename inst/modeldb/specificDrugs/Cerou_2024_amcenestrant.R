@@ -194,6 +194,8 @@ Cerou_2024_amcenestrant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitratio_kdeath_kgrow")
+
   ini({
     # Tumor size at baseline and its covariates (Table 3, AMEERA-1-2-3 column)
     lrbase <- log(43.17); label("Baseline target-lesion tumor size TS0 (mm)") # Table 3: TS0 = 43.17 mm
@@ -203,10 +205,10 @@ Cerou_2024_amcenestrant <- function() {
     cov_premenopausal_rbase <- 0.34; label("Effect of pre/peri-menopausal status on log TS0 (unitless)") # Table 3: beta TS0 MENOPAUSAL pre/peri = 0.34
 
     # Tumor cell kinetics
-    lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
-    logitre <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.992
-    cov_ast_re <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
-    cov_lmet_re <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
+    lkdeath <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
+    logitratio_kdeath_kgrow <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.992
+    cov_ast_ratio_kdeath_kgrow <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
+    cov_lmet_ratio_kdeath_kgrow <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
     logitfres <- logit(0.660); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 66.0%
     cov_age_fres <- 1.35; label("Effect of log(AGE/60) on logit pR (unitless)") # Table 3: beta pR logtAGE = 1.35
 
@@ -216,8 +218,8 @@ Cerou_2024_amcenestrant <- function() {
     lke0 <- fixed(log(0.005)); label("Effect-delay transit rate constant ke0 (1/day)") # Table 3: ke0 = 0.005 (fixed by grid search, Data S1)
 
     # PFS: Weibull baseline hazard and TS-slope link
-    ltime_haz <- log(297.73); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 297.73 day
-    lalfa_haz <- log(0.84); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.84
+    lhaz_time <- log(297.73); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 297.73 day
+    lhaz_shape <- log(0.84); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.84
     cov_tsslope_haz <- 10.73; label("Log-hazard coefficient on the instantaneous TS slope dTS/dt (day/mm)") # Table 3: beta Slope = 10.73
     cov_ast_haz <- 0.68; label("Effect of log(AST/median) on log PFS hazard (unitless)") # Table 3: beta E logtASTN = 0.68
     cov_lmet_haz <- 0.52; label("Effect of liver metastasis on log PFS hazard (unitless)") # Table 3: beta E LIVMET yes = 0.52
@@ -225,7 +227,7 @@ Cerou_2024_amcenestrant <- function() {
     # IIV: Table 3 prints omega SD x 100 (Table S2 lists the same quantities as SDs);
     # variance = (omega / 100)^2
     etalrbase ~ 0.3249 # Table 3: omega TS0 = 57 -> 0.57^2
-    etalogitre ~ 1.5625 # Table 3: omega RE = 125 -> 1.25^2 (logit-normal)
+    etalogitratio_kdeath_kgrow ~ 1.5625 # Table 3: omega RE = 125 -> 1.25^2 (logit-normal)
     etalogitfres ~ 0.7056 # Table 3: omega PR = 84 -> 0.84^2
     etalke0 ~ 12.3201 # Table 3: omega ke0 = 351 -> 3.51^2
 
@@ -245,14 +247,14 @@ Cerou_2024_amcenestrant <- function() {
       lrbase + cov_nmet1_rbase * nmet1 + cov_nmet2_rbase * nmet2 +
         cov_lmet_rbase * LMET + cov_premenopausal_rbase * PREMENOPAUSAL + etalrbase
     )
-    ks <- exp(lks)
-    re <- expit(logitre + cov_ast_re * logt_ast + cov_lmet_re * LMET + etalogitre)
+    kdeath <- exp(lkdeath)
+    ratio_kdeath_kgrow <- expit(logitratio_kdeath_kgrow + cov_ast_ratio_kdeath_kgrow * logt_ast + cov_lmet_ratio_kdeath_kgrow * LMET + etalogitratio_kdeath_kgrow)
     fres <- expit(logitfres + cov_age_fres * logt_age + etalogitfres)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)
-    time_haz <- exp(ltime_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_time <- exp(lhaz_time)
+    haz_shape <- exp(lhaz_shape)
     e_cov_haz <- exp(cov_ast_haz * logt_ast + cov_lmet_haz * LMET)
 
     # Amcenestrant PK from per-subject inputs (Data S1 Monolix model)
@@ -277,11 +279,11 @@ Cerou_2024_amcenestrant <- function() {
     inhibition <- imax * effect2 / (effect2 + ic50)
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
-    kg <- ks / re
+    kg <- kdeath / ratio_kdeath_kgrow
     tumor_resistant(0) <- ts0 * fres
     tumor_sensitive(0) <- ts0 * (1 - fres)
-    dres <- (kg - ks) * tumor_resistant
-    dsens <- (kg * (1 - inhibition) - ks) * tumor_sensitive
+    dres <- (kg - kdeath) * tumor_resistant
+    dsens <- (kg * (1 - inhibition) - kdeath) * tumor_sensitive
     d/dt(tumor_resistant) <- dres
     d/dt(tumor_sensitive) <- dsens
     TS <- tumor_resistant + tumor_sensitive
@@ -293,7 +295,7 @@ Cerou_2024_amcenestrant <- function() {
     # because an ODE keeps integrating past progression, and exp() of a fast
     # regrowth slope overflows while survival is already zero.
     link <- min(cov_tsslope_haz * ts_slope, 50)
-    hazard <- (alfa_haz / time_haz) * ((t + 1e-6) / time_haz)^(alfa_haz - 1) * e_cov_haz * exp(link)
+    hazard <- (haz_shape / haz_time) * ((t + 1e-6) / haz_time)^(haz_shape - 1) * e_cov_haz * exp(link)
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)
 

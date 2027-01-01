@@ -49,6 +49,10 @@ Walker_2023_efzofitimod_ocs <- function() {
     notes = "Efficacy-evaluable population of Walker 2023 Table 1 (11 placebo, 21 efzofitimod); demographics in Tables 3 and 4 (baseline prednisone-equivalent dose mean 13.1 mg/day on efzofitimod, 13.6 mg/day on placebo). Sex percentage is the efficacy-evaluable split (17 of 32 female)."
   )
 
+  paper_specific_compartments <- c("ocsdosecfb")
+
+  paper_specific_parameters <- c("ocsdosecfb_int")
+
   ini({
     ocsdosecfb_int <- -43.01; label("Intercept: percent change from baseline in post-taper mean daily OCS dose at zero exposure (%)") # Supplementary Equation A.1 '- 43.01'
     cov_cav_ocsdosecfb <- -0.001731; label("Slope of percent change in post-taper mean daily OCS dose per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.1 '-0.001731 x AUC'

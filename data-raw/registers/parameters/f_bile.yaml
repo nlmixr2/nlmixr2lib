@@ -6,5 +6,10 @@ example_models:
 - Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
 - Asaumi_2022_talinolol_rifampicin_pbpk.R
 - Nakamura_2024_linagliptin_human_pbpk.R
+former_names:
+- name: qgb
+  now: f_bile_gallbladder
+  models: 1
+  step: short-names
 gloss: canonical fraction of hepatocyte elimination that is biliary excretion
 section: Paper-named mechanistic parameters

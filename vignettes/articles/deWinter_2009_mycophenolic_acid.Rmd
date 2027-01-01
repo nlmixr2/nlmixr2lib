@@ -93,31 +93,31 @@ table collects them for review.
 | `lcl` (CL fMPA / F)                                    | 747 L/h            | log(747)            | Table 2               |
 | `lvp` (Vp fMPA / F)                                    | 34300 L            | log(34300)          | Table 2               |
 | `lq` (Q fMPA / F)                                      | 2010 L/h           | log(2010)           | Table 2               |
-| `lk24` (k_on MPA)                                      | 0.153 L/(h*umol)   | log(0.153)          | Table 2               |
+| `lkon` (k_on MPA)                                      | 0.153 L/(h*umol)   | log(0.153)          | Table 2               |
 | `lbmax` (BMAX)                                         | 35100 umol         | log(35100)          | Table 2               |
-| `lk42` (k_off MPA)                                     | 169 1/h            | log(169)            | Table 2               |
+| `lkoff` (k_off MPA)                                     | 169 1/h            | log(169)            | Table 2               |
 | `lvc_mpag` (Vc fMPAG / F)                              | 8.56 L             | log(8.56)           | Table 2               |
-| `lk56` (k_on MPAG)                                     | 0.0133 L/(h*umol)  | log(0.0133)         | Table 2               |
-| `lk65` (k_off MPAG)                                    | 93.1 1/h           | log(93.1)           | Table 2               |
+| `lkon_mpag` (k_on MPAG)                                     | 0.0133 L/(h*umol)  | log(0.0133)         | Table 2               |
+| `lkoff_mpag` (k_off MPAG)                                    | 93.1 1/h           | log(93.1)           | Table 2               |
 | `lcl_mpag` (CL fMPAG / F)                              | 4.75 L/h           | log(4.75)           | Table 2               |
-| `ltgb` (TGB)                                           | 7.90 h             | log(7.90)           | Table 2               |
-| `ldgb` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
-| `lk72` (k72, fixed)                                    | 10.0 1/h           | fixed(log(10.0))    | Table 2 (fixed)       |
-| `lk57` (k57)                                           | 0.0796 1/h         | log(0.0796)         | Table 2               |
+| `ltdelay_gallbladder_emptying` (TGB)                                           | 7.90 h             | log(7.90)           | Table 2               |
+| `ldur_gallbladder_emptying` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
+| `lk_gallbladder_mpag_central` (k72, fixed)                                    | 10.0 1/h           | fixed(log(10.0))    | Table 2 (fixed)       |
+| `lk_central_mpag_gallbladder_mpag` (k57)                                           | 0.0796 1/h         | log(0.0796)         | Table 2               |
 | `cov_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
 | `cov_alb_bmax` (ALB exponent on BMAX)                    | 1.39               | 1.39                | Table 2 covariate effects |
-| `cov_csa_k57` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
+| `cov_csa_k_central_mpag_gallbladder_mpag` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
 | `etaltlag` IPV TLAG (eta variance)                     | 161% CV            | log(1+1.61^2)=1.279 | Table 2               |
 | `etalvc`   IPV Vc fMPA                                 |  97% CV            | log(1+1.16^2)=0.853 | Table 2 (IPV Vc=116%) |
 | `etalcl`   IPV CL fMPA                                 |  97% CV            | log(1+0.97^2)=0.663 | Table 2               |
 | `etalbmax` IPV BMAX                                    |  48% CV            | log(1+0.48^2)=0.207 | Table 2               |
 | `etalcl_mpag` IPV CL fMPAG                             | 106% CV            | log(1+1.06^2)=0.753 | Table 2               |
-| `etaltgb` IPV TGB                                      | 141% CV (additive in source; packaged as log-normal) | log(1+1.41^2)=1.095 | Table 2               |
-| `etalk57` IPV k57 (FIXED)                              |  71% CV (fixed)    | fixed(log(1+0.71^2))=fixed(0.408) | Table 2 |
+| `etaltdelay_gallbladder_emptying` IPV TGB                                      | 141% CV (additive in source; packaged as log-normal) | log(1+1.41^2)=1.095 | Table 2               |
+| `etalk_central_mpag_gallbladder_mpag` IPV k57 (FIXED)                              |  71% CV (fixed)    | fixed(log(1+0.71^2))=fixed(0.408) | Table 2 |
 | `expSd` (residual error on tMPA, log-additive)        | 0.52               | 0.52                | Table 2 additive error tMPA  |
-| `expSd_fMPA` (residual error on fMPA)                 | 0.993              | 0.993               | Table 2 additive error fMPA  |
+| `expSd_Cc_unbound` (residual error on fMPA)                 | 0.993              | 0.993               | Table 2 additive error fMPA  |
 | `expSd_mpag` (residual error on tMPAG)                | 0.186              | 0.186               | Table 2 additive error tMPAG |
-| `expSd_fMPAG` (residual error on fMPAG)               | 0.551              | 0.551               | Table 2 additive error fMPAG |
+| `expSd_Cc_mpag_unbound` (residual error on fMPAG)               | 0.551              | 0.551               | Table 2 additive error fMPAG |
 | Competitive binding ODE: d(bMPA)/dt = k24 * fMPA * (BMAX - bMPA - bMPAG) - k42 * bMPA   | n/a | encoded | Eq. 1-7, page 545 (paper) |
 | Mass-balance MPA -> MPAG conversion (1:1 molar)        | n/a                | kel * central -> d(central_mpag)/dt | Methods, page 545 |
 | Gallbladder accumulation and emptying                  | n/a                | k57 * central_mpag - k72 * gallbladder * indicator(TGB <= tpost <= TGB + DGB) | Methods, page 545 |
@@ -190,7 +190,7 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 # Simulation
 
 The packaged model produces four concentration outputs in umol/L:
-`Cc` (tMPA), `fMPA`, `Cc_mpag` (tMPAG), and `fMPAG`. Below we simulate
+`Cc` (tMPA), `Cc_unbound`, `Cc_mpag` (tMPAG), and `Cc_mpag_unbound`. Below we simulate
 both a deterministic typical-value series (no between-subject
 variability, used for figure replication) and a stochastic series
 (IIV from the published omega^2 estimates, used for variability
@@ -228,10 +228,10 @@ suppresses the second peak by ~99.8% by inhibiting MRP2).
 last_typ <- sim_typ |>
   dplyr::filter(time >= 240 & time <= 252) |>
   dplyr::mutate(tpost = time - 240) |>
-  tidyr::pivot_longer(c(Cc, fMPA, Cc_mpag, fMPAG),
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_mpag, Cc_mpag_unbound),
                       names_to = "analyte", values_to = "conc_umol") |>
   dplyr::mutate(analyte = factor(analyte,
-    levels = c("Cc", "fMPA", "Cc_mpag", "fMPAG"),
+    levels = c("Cc", "Cc_unbound", "Cc_mpag", "Cc_mpag_unbound"),
     labels = c("tMPA (umol/L)", "fMPA (umol/L)", "tMPAG (umol/L)", "fMPAG (umol/L)")))
 
 ggplot(last_typ, aes(tpost, conc_umol, colour = arm, group = arm)) +
@@ -259,11 +259,11 @@ published figure.
 sim_iiv |>
   dplyr::filter(time >= 240 & time <= 252) |>
   dplyr::mutate(tpost = time - 240) |>
-  tidyr::pivot_longer(c(Cc, fMPA, Cc_mpag, fMPAG),
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_mpag, Cc_mpag_unbound),
                       names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(analyte = factor(analyte,
-    levels = c("Cc", "fMPA", "Cc_mpag", "fMPAG"),
-    labels = c("tMPA", "fMPA", "tMPAG", "fMPAG"))) |>
+    levels = c("Cc", "Cc_unbound", "Cc_mpag", "Cc_mpag_unbound"),
+    labels = c("tMPA", "Cc_unbound", "tMPAG", "Cc_mpag_unbound"))) |>
   dplyr::group_by(arm, analyte, tpost) |>
   dplyr::summarise(
     Q10 = quantile(conc, 0.10, na.rm = TRUE),
@@ -333,11 +333,11 @@ sim_alb_typ <- rxode2::rxSolve(mod_typical, events = alb_events,
 sim_alb_typ |>
   dplyr::filter(time >= 240 & time <= 252) |>
   dplyr::mutate(tpost = time - 240) |>
-  tidyr::pivot_longer(c(Cc, fMPA, Cc_mpag, fMPAG),
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_mpag, Cc_mpag_unbound),
                       names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(analyte = factor(analyte,
-    levels = c("Cc", "fMPA", "Cc_mpag", "fMPAG"),
-    labels = c("tMPA", "fMPA", "tMPAG", "fMPAG")),
+    levels = c("Cc", "Cc_unbound", "Cc_mpag", "Cc_mpag_unbound"),
+    labels = c("tMPA", "Cc_unbound", "tMPAG", "Cc_mpag_unbound")),
     ALB_label = sprintf("ALB = %g g/L (%.1f mmol/L)", ALB, ALB / 66.5)) |>
   ggplot(aes(tpost, conc, colour = ALB_label, group = ALB_label)) +
   geom_line(linewidth = 0.9) +
@@ -409,11 +409,11 @@ sim_crcl_typ <- rxode2::rxSolve(mod_typical, events = crcl_events,
 sim_crcl_typ |>
   dplyr::filter(time >= 240 & time <= 252) |>
   dplyr::mutate(tpost = time - 240) |>
-  tidyr::pivot_longer(c(Cc, fMPA, Cc_mpag, fMPAG),
+  tidyr::pivot_longer(c(Cc, Cc_unbound, Cc_mpag, Cc_mpag_unbound),
                       names_to = "analyte", values_to = "conc") |>
   dplyr::mutate(analyte = factor(analyte,
-    levels = c("Cc", "fMPA", "Cc_mpag", "fMPAG"),
-    labels = c("tMPA", "fMPA", "tMPAG", "fMPAG")),
+    levels = c("Cc", "Cc_unbound", "Cc_mpag", "Cc_mpag_unbound"),
+    labels = c("tMPA", "Cc_unbound", "tMPAG", "Cc_mpag_unbound")),
     CRCL_label = factor(paste0("CRCL = ", CRCL, " mL/min"),
                         levels = paste0("CRCL = ", crcl_levels, " mL/min"))) |>
   ggplot(aes(tpost, conc, colour = CRCL_label, group = CRCL_label)) +
@@ -470,9 +470,9 @@ nca_one <- function(analyte_col, conc_label) {
 
 nca_all <- bind_rows(
   nca_one("Cc",      "tMPA"),
-  nca_one("fMPA",    "fMPA"),
+  nca_one("Cc_unbound",    "Cc_unbound"),
   nca_one("Cc_mpag", "tMPAG"),
-  nca_one("fMPAG",   "fMPAG"))
+  nca_one("Cc_mpag_unbound",   "Cc_mpag_unbound"))
 ```
 
 ```{r pknca-summary}
@@ -490,7 +490,7 @@ nca_summary <- nca_all |>
 # Convert AUC and Cmax to source-paper units (mg*h/L and ug/mL) for
 # direct comparison. MPA MW = 320.3; MPAG MW = 496.5; concentration in
 # umol/L * MW / 1000 -> mg/L; AUC in umol*h/L * MW / 1000 -> mg*h/L.
-mw <- c(tMPA = 320.3, fMPA = 320.3, tMPAG = 496.5, fMPAG = 496.5)
+mw <- c(tMPA = 320.3, Cc_unbound = 320.3, tMPAG = 496.5, Cc_mpag_unbound = 496.5)
 
 nca_paper_units <- nca_summary |>
   dplyr::mutate(
@@ -574,7 +574,7 @@ source.
 - **TGB IIV: log-normal vs additive.** The source paper used an
   additive eta on TGB (Results section: "IPV was described with an
   additional error model for TGB and with an exponential error model
-  for k57"). The packaged model uses a log-normal IIV on `ltgb` for
+  for k57"). The packaged model uses a log-normal IIV on `ltdelay_gallbladder_emptying` for
   uniformity with the other parameters; the eta variance is set to
   `log(1 + 1.41^2) = 1.095` to preserve the reported 141% CV. The
   difference between additive-eta and log-normal at the population
@@ -587,8 +587,8 @@ source.
   transformed data") indicates this is a NONMEM LTBS pattern: an
   additive error on the log-transformed observation. The packaged
   model uses `lnorm()` for each analyte, with the four values as SDs on
-  the log scale (`expSd`, `expSd_fMPA`, `expSd_mpag`,
-  `expSd_fMPAG`). The relative
+  the log scale (`expSd`, `expSd_Cc_unbound`, `expSd_mpag`,
+  `expSd_Cc_mpag_unbound`). The relative
   magnitudes (tMPAG smallest, then tMPA, then fMPAG, then fMPA
   largest) are consistent with the relative difficulty of measuring
   the four analytes (the bulk total concentrations are easier than

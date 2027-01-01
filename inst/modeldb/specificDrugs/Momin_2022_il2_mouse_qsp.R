@@ -33,7 +33,7 @@ Momin_2022_il2_mouse_qsp <- function() {
   # Paper-mechanistic intratumoral states; `central` is canonical for the blood
   # compartment (`[L_blood]` / `Lesc`).
   paper_specific_compartments <- c(
-    "tumor_free",
+    "tumor_unbound",
     "collagen",
     "complex_col",
     "complex_il2r",
@@ -43,7 +43,6 @@ Momin_2022_il2_mouse_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lrcap",
     "col_turn_on",
     "lkprolif_il2r",
     "lconc_col0",
@@ -67,7 +66,7 @@ Momin_2022_il2_mouse_qsp <- function() {
   )
 
   compartmentData <- list(
-    tumor_free = list(
+    tumor_unbound = list(
       analyte = "IL-2 fusion protein (unbound)",
       units = "M",
       specimen = "tumor",
@@ -151,7 +150,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     label("Equilibrium dissociation constant for collagen binding Kd,col (M)") # Momin2021.m line 111 (14e-9 M; Fig. 1e reports 13 nM, Fig. 2c scatter uses 13.8e-9 M)
 
     # Tumor vascular geometry and compartment volumes
-    lrcap <- fixed(log(8e-6))
+    lr_capillary <- fixed(log(8e-6))
     label("Average tumor capillary radius Rcap (m)") # Supp Table 1 (8 um) & Inputs.m line 56 (8E-6 m)
     lr_krogh <- fixed(log(75e-6))
     label("Average Krogh cylinder radius surrounding tumor capillary RKrogh (m)") # Supp Table 1 (75 um) & Inputs.m line 57 (75E-6 m)
@@ -199,7 +198,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     # 1. Back-transform fixed parameters
     mw <- exp(lmw)
     kd_col <- exp(lkd_col)
-    rcap <- exp(lrcap)
+    r_capillary <- exp(lr_capillary)
     rkrogh <- exp(lr_krogh)
     vtumor <- exp(lv_tumor)
     vblood <- exp(lv_blood)
@@ -229,7 +228,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     mol_r <- 10^(-0.31 + 0.43 * log10(mw))
 
     # Free diffusivity in solution estimate [cm^2/s] (SchmidtPerm.m line 36)
-    dfree <- 3e-6 / mol_r
+    d_solution <- 3e-6 / mol_r
 
     # Two-pore capillary wall permeability: small pore (R = 4.5 nm, fA/dx = 17.6 cm^-1)
     l_ps <- mol_r / 4.5
@@ -329,7 +328,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     }
 
     # Total tumor capillary permeability in m/s (Inputs.m line 54: cm/s * 1e-2)
-    perm_cap <- dfree * (dpdf_ps * sig_ps * 17.6 + dpdf_pl * sig_pl * 0.65) * 1e-2
+    perm_cap <- d_solution * (dpdf_ps * sig_ps * 17.6 + dpdf_pl * sig_pl * 0.65) * 1e-2
 
     # Interstitial void fraction (SchmidtVoid.m: Vi = 0.5, Rsmall = 13.8 nm [0.9],
     # Rlarge = 1000 nm [0.1])
@@ -340,13 +339,13 @@ Momin_2022_il2_mouse_qsp <- function() {
     eps_void <- 0.5 * (0.9 * sig_vs + 0.1 * sig_vl)
 
     # Krogh-cylinder vascular exchange rate constant (Inputs.m line 58: k3 = 2*P*Rcap/(Rk^2)/e)
-    kesc <- 2 * perm_cap * rcap / (rkrogh^2 * eps_void)
+    kesc <- 2 * perm_cap * r_capillary / (rkrogh^2 * eps_void)
 
     # Empirical size-dependent blood clearance rate [1/s] (Inputs.m line 63; Schmidt 2009)
     kclear <- exp(-3.3 + 4.9 / (1 + exp((log(mol_r) - 1.4) / 0.25))) / 3600
 
     # 3. Initial conditions (Supplementary Table 2; Inputs.m lines 26-36, 69)
-    tumor_free(0) <- conc_tumor0
+    tumor_unbound(0) <- conc_tumor0
     collagen(0) <- conc_col0
     complex_col(0) <- 0
     central(0) <- conc_blood0
@@ -366,31 +365,31 @@ Momin_2022_il2_mouse_qsp <- function() {
       prolif_il2r <- 0
     }
 
-    bind_col_free <- kon_col * collagen * tumor_free / eps_void - koff_col * complex_col
+    bind_col_unbound <- kon_col * collagen * tumor_unbound / eps_void - koff_col * complex_col
     bind_col_lr <- kon_col * collagen * complex_il2r / eps_void - koff_col * complex_col_il2r
-    bind_il2r_free <- kon_il2r * il2r * tumor_free / eps_void - koff_il2r * complex_il2r
+    bind_il2r_unbound <- kon_il2r * il2r * tumor_unbound / eps_void - koff_il2r * complex_il2r
     bind_il2r_lc <- kon_il2r * il2r * complex_col / eps_void - koff_il2r * complex_col_il2r
     intern_il2r <- kint_il2r * complex_il2r
     col_deg_lc <- kturn_col * col_turn_on * complex_col
 
     # 5. ODE system (Momin2021.m lines 615-627; Supplementary Table 3)
-    d/dt(tumor_free) <- (
-      -bind_col_free - bind_il2r_free +
-        kesc * eps_void * (central - tumor_free) -
-        kdeg * tumor_free
+    d/dt(tumor_unbound) <- (
+      -bind_col_unbound - bind_il2r_unbound +
+        kesc * eps_void * (central - tumor_unbound) -
+        kdeg * tumor_unbound
     ) / eps_void
-    d/dt(collagen) <- (-bind_col_free - bind_col_lr + col_deg_lc) / eps_void
-    d/dt(complex_col) <- (bind_col_free - bind_il2r_lc - col_deg_lc) / eps_void
-    d/dt(central) <- kesc * eps_void * (tumor_free / eps_void - central) *
+    d/dt(collagen) <- (-bind_col_unbound - bind_col_lr + col_deg_lc) / eps_void
+    d/dt(complex_col) <- (bind_col_unbound - bind_il2r_lc - col_deg_lc) / eps_void
+    d/dt(central) <- kesc * eps_void * (tumor_unbound / eps_void - central) *
       (vtumor * eps_void / vblood) - (kclear + kdeg) * central
-    d/dt(complex_il2r) <- (bind_il2r_free - bind_col_lr - intern_il2r) / eps_void
+    d/dt(complex_il2r) <- (bind_il2r_unbound - bind_col_lr - intern_il2r) / eps_void
     d/dt(complex_col_il2r) <- (bind_il2r_lc + bind_col_lr) / eps_void
     d/dt(il2r_internalized) <- intern_il2r / eps_void
-    d/dt(il2r) <- (intern_il2r + prolif_il2r - bind_il2r_free - bind_il2r_lc) / eps_void
+    d/dt(il2r) <- (intern_il2r + prolif_il2r - bind_il2r_unbound - bind_il2r_lc) / eps_void
 
     # 6. Observations and derived pharmacodynamic activity (Eq. 2; Momin2021.m lines 126, 574-599)
     Cc <- central
-    Ctumor <- tumor_free + complex_col + complex_il2r + complex_col_il2r
+    Ctumor <- tumor_unbound + complex_col + complex_il2r + complex_col_il2r
     ec50_il2r <- koff_il2r / kon_il2r
     frac_activity <- 1 / (1 + ec50_il2r / Ctumor)
     frac_activity_blood <- 1 / (1 + ec50_il2r / central)

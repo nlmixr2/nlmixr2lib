@@ -25,9 +25,26 @@ Baron_2016_empagliflozin <- function() {
   )
   paper_specific_compartments <- c("hba1c")
   paper_specific_parameters <- c(
-    "lgmax",
+    "lemax_fpg",
     "lkfpgout",
-    "lkhba1cout"
+    "lkhba1cout",
+    "libfpg",
+    "bfpg_female",
+    "bfpg_black",
+    "bfpg_asian",
+    "bfpg_met",
+    "bfpg_su",
+    "bfpg_pio",
+    "gmax_female",
+    "gmax_black",
+    "gmax_asian",
+    "gmax_met",
+    "gmax_su",
+    "gmax_pio",
+    "hba1c_ratio",
+    "khba1cout_female",
+    "khba1cout_asian",
+    "khba1cout_met"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -330,17 +347,17 @@ Baron_2016_empagliflozin <- function() {
     lkfpgout <- fixed(log(0.0407)); label("First-order FPG elimination rate kFPGout; per Table S3 (1/h)")  # Table S3 kFPGout = 0.0407 1/h; RSE N/A and bootstrap CI (0.0407, 0.0407) -> fixed
 
     # Gmax (maximum fractional reduction in FPG with drug)
-    lgmax <- log(0.217); label("Typical maximal fractional FPG reduction Gmax; Emax (unitless)")  # Table S3 TV_Gmax = 0.217 (i.e. 21.7%)
+    lemax_fpg <- log(0.217); label("Typical maximal fractional FPG reduction Gmax; Emax (unitless)")  # Table S3 TV_Gmax = 0.217 (i.e. 21.7%)
 
     # Gmax covariate effects
-    cov_bfpg_gmax <-  1.76;    label("Power exponent of (BFPG_predicted/8) on Gmax (unitless)")    # Table S3 theta_12 = 1.76
-    cov_age_gmax  <- -0.401;   label("Power exponent of (AGE/50) on Gmax (unitless)")              # Table S3 theta_13 = -0.401
-    cov_bmi_gmax  <- -0.288;   label("Power exponent of (BMI/25) on Gmax (unitless)")              # Table S3 theta_14 = -0.288
-    cov_egfr_gmax <-  0.512;   label("Power exponent of (CRCL/100) on Gmax (unitless)")            # Table S3 theta_15 = 0.512
+    cov_bfpg_emax_fpg <-  1.76;    label("Power exponent of (BFPG_predicted/8) on Gmax (unitless)")    # Table S3 theta_12 = 1.76
+    cov_age_emax_fpg  <- -0.401;   label("Power exponent of (AGE/50) on Gmax (unitless)")              # Table S3 theta_13 = -0.401
+    cov_bmi_emax_fpg  <- -0.288;   label("Power exponent of (BMI/25) on Gmax (unitless)")              # Table S3 theta_14 = -0.288
+    cov_egfr_emax_fpg <-  0.512;   label("Power exponent of (CRCL/100) on Gmax (unitless)")            # Table S3 theta_15 = 0.512
     gmax_female <-  0.890;   label("Multiplicative effect of female sex on Gmax (unitless)")     # Table S3 theta_16 = 0.890
     gmax_black  <-  0.979;   label("Multiplicative effect of Black race on Gmax (unitless)")     # Table S3 theta_17 = 0.979
     gmax_asian  <-  1.07;    label("Multiplicative effect of Asian race on Gmax (unitless)")     # Table S3 theta_18 = 1.07
-    cov_dur_gmax  <-  0.0117;  label("Power exponent of (T_DIAG_DIAB/2) on Gmax (unitless)")       # Table S3 theta_19 = 0.0117
+    cov_dur_emax_fpg  <-  0.0117;  label("Power exponent of (T_DIAG_DIAB/2) on Gmax (unitless)")       # Table S3 theta_19 = 0.0117
     gmax_met    <-  0.931;   label("Multiplicative effect of concomitant metformin on Gmax (unitless)")     # Table S3 theta_20 = 0.931
     gmax_su     <-  1.27;    label("Multiplicative effect of concomitant sulfonylurea on Gmax (unitless)")  # Table S3 theta_21 = 1.27
     gmax_pio    <-  1.02;    label("Multiplicative effect of concomitant pioglitazone on Gmax (unitless)")  # Table S3 theta_22 = 1.02
@@ -350,7 +367,7 @@ Baron_2016_empagliflozin <- function() {
 
     # FPG IIV (Table S3)
     etalibfpg ~ 0.0165   # omega^2_BFPG = 0.0165 (12.9% CV)
-    etalgmax  ~ 0.237    # omega^2_Gmax = 0.237 (51.7% CV)
+    etalemax_fpg  ~ 0.237    # omega^2_Gmax = 0.237 (51.7% CV)
 
     # FPG residual error (Table S3; proportional)
     propSd_glucose <- sqrt(0.0236); label("Proportional residual error for FPG; 15.5% CV; sqrt(omega^2 = 0.0236) (fraction)")  # Table S3 sigma^2_prop = 0.0236
@@ -478,15 +495,15 @@ Baron_2016_empagliflozin <- function() {
 
     kFPGout <- exp(lkfpgout)
 
-    gmax_indiv <- exp(lgmax + etalgmax) *
-                  (bfpg_indiv / ref_bfpg_obs)^cov_bfpg_gmax *
-                  (AGE / ref_age)^cov_age_gmax *
-                  (BMI / ref_bmi_cl)^cov_bmi_gmax *
-                  (CRCL / ref_egfr)^cov_egfr_gmax *
+    gmax_indiv <- exp(lemax_fpg + etalemax_fpg) *
+                  (bfpg_indiv / ref_bfpg_obs)^cov_bfpg_emax_fpg *
+                  (AGE / ref_age)^cov_age_emax_fpg *
+                  (BMI / ref_bmi_cl)^cov_bmi_emax_fpg *
+                  (CRCL / ref_egfr)^cov_egfr_emax_fpg *
                   gmax_female^SEXF *
                   gmax_black^RACE_BLACK *
                   gmax_asian^RACE_ASIAN *
-                  (T_DIAG_DIAB / ref_t_diag_diab)^cov_dur_gmax *
+                  (T_DIAG_DIAB / ref_t_diag_diab)^cov_dur_emax_fpg *
                   gmax_met^CONMED_METFORMIN *
                   gmax_su^CONMED_SULFONYLUREA *
                   gmax_pio^CONMED_PIOGLITAZONE

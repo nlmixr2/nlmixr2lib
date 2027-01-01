@@ -20,7 +20,6 @@ source_aliases:
   from: bullet
 example_models:
 - Zhao_2025_vancomycin.R
-- Yeung_2025_indomethacin_uop.R
 notes: 'Reference: used algebraically. Zhao 2025 enters it as a power term normalized
   to the cohort MEAN, `CL = 0.14 * ... * (FLUID_IN_24H / 367.18)^0.14`. Future papers
   may center on a median or use a linear form; record the per-paper parameterisation

@@ -165,7 +165,7 @@ Tham_2017_insulin <- function() {
     label("Glargine relative bioavailability at 35 U (unitless)") # Table 2 FGlar 1 (Fixed)
     cov_dose_fdepot_glar <- -0.300
     label("Power exponent of glargine dose (U/35) on bioavailability (unitless)") # Table 2 theta1 -0.300 (RSE 21.4%)
-    logitffo_glar <- qlogis(0.822)
+    logitf_first_order_glar <- qlogis(0.822)
     label("Logit of the fraction of the glargine dose absorbed first-order (unitless)") # Table 2 fraction first-order glargine 0.822
     ld1_glar <- log(0.612)
     label("Duration of glargine zero-order input (h)") # Table 2 duration of 0-order absorption glargine 0.612 h (RSE 4.53%)
@@ -197,7 +197,7 @@ Tham_2017_insulin <- function() {
     label("Lispro first-order absorption rate constant (1/h)") # Table 2 Ka lispro 0.989 (RSE 14.9%)
     ltlag_lis <- log(0.265)
     label("Lispro first-order absorption lag time (h)") # Table 2 ALag lispro 0.265 h (RSE 15.4%)
-    logitffo_lis <- qlogis(0.729)
+    logitf_first_order_lis <- qlogis(0.729)
     label("Logit of the fraction of the lispro dose absorbed first-order (unitless)") # Table 2 fraction first-order lispro 0.729 (RSE 8.49%)
     ld1_lis <- log(1.06)
     label("Duration of lispro zero-order input (h)") # Table 2 duration of 0-order absorption lispro 1.06 h (RSE 0.206%)
@@ -246,7 +246,7 @@ Tham_2017_insulin <- function() {
     vc_glar <- exp(lvc_glar) * (1 + cov_wt_vc_glar * (WT - 71.4))
     cl_glar <- exp(lcl_glar)
     fdepot_glar <- exp(lfdepot_glar) * (dose_glar / 35)^cov_dose_fdepot_glar
-    ffo_glar <- expit(logitffo_glar)
+    f_first_order_glar <- expit(logitf_first_order_glar)
     d1_glar <- exp(ld1_glar)
 
     # Regular U-100, U-500 and NPH ('Equations: Regular Insulins ... and NPH')
@@ -260,7 +260,7 @@ Tham_2017_insulin <- function() {
     # Lispro and ILPS ('Equations: Insulin Lispro')
     ka_lis <- exp(lka_lis + etalka_lis)
     tlag_lis <- exp(ltlag_lis)
-    ffo_lis <- expit(logitffo_lis)
+    f_first_order_lis <- expit(logitf_first_order_lis)
     d1_lis <- exp(ld1_lis)
     ka_ilps <- exp(lka_ilps)
     vc_lis <- exp(lvc_lis) * (WT / 80)^cov_wt_vc_lis
@@ -285,8 +285,8 @@ Tham_2017_insulin <- function() {
 
     # Glargine: FRAC of the bioavailable dose first-order from depot_glar, the
     # rest zero-order into central_glar over d1 (dose central_glar with rate = -2).
-    f(depot_glar) <- fdepot_glar * ffo_glar
-    f(central_glar) <- fdepot_glar * (1 - ffo_glar)
+    f(depot_glar) <- fdepot_glar * f_first_order_glar
+    f(central_glar) <- fdepot_glar * (1 - f_first_order_glar)
     dur(central_glar) <- d1_glar
 
     alag(depot_nph) <- tlag_nph
@@ -294,8 +294,8 @@ Tham_2017_insulin <- function() {
     # Lispro: lag applies to the first-order part only; the zero-order part
     # starts at the injection.
     alag(depot_lis) <- tlag_lis
-    f(depot_lis) <- ffo_lis
-    f(central_lis) <- 1 - ffo_lis
+    f(depot_lis) <- f_first_order_lis
+    f(central_lis) <- 1 - f_first_order_lis
     dur(central_lis) <- d1_lis
 
     Cc_glar <- u_to_pmol * central_glar / vc_glar

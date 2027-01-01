@@ -184,7 +184,7 @@ Fouad_2025_cefepime <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

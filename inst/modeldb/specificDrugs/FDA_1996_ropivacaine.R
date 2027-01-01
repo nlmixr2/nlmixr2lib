@@ -75,7 +75,7 @@ FDA_1996_ropivacaine <- function() {
     # The review prints no residual error model or magnitude; fixed to zero.
     propSd <- fixed(0)
     label("Proportional residual error on total ropivacaine; not reported in the review (fraction)") # not reported in the review
-    propSd_Cu <- fixed(0)
+    propSd_Cc_unbound <- fixed(0)
     label("Proportional residual error on unbound ropivacaine; not reported in the review (fraction)") # not reported in the review
   })
   model({
@@ -97,16 +97,16 @@ FDA_1996_ropivacaine <- function() {
 
     # The one-compartment model is written in unbound terms (amount = Vu * Cu),
     # so central / vc is the unbound concentration in mg/L.
-    Cu <- central / vc
+    Cc_unbound <- central / vc
 
     # Binding capacity in ropivacaine mass units: N sites per AAG molecule,
     # AAG g/L -> umol/L with 42000 g/mol, and 1 umol/L ropivacaine base =
     # 0.27443 mg/L (molecular weight 274.43 as base, review page 83).
     aag_umol <- AAG * 1e6 / 42000
     bmax <- bs_aag * aag_umol * 274.43 / 1000
-    Cc <- Cu + bmax * Cu / (kd + Cu)
+    Cc <- Cc_unbound + bmax * Cc_unbound / (kd + Cc_unbound)
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

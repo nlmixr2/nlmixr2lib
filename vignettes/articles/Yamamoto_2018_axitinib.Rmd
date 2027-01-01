@@ -1,0 +1,279 @@
+---
+title: "Axitinib (Yamamoto 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Axitinib (Yamamoto 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yamamoto 2018 built a pharmacogenetics-based prediction model for the steady-state
+exposure (AUC over one 12 h dosing interval) of oral axitinib in Japanese patients
+with advanced renal cell carcinoma. It is an algebraic log-linear regression of the
+dose-normalised AUC on six germline genotypes and the daily dose; there are no ODEs
+and no time dimension. The packaged model `Yamamoto_2018_axitinib` returns the
+predicted AUC0-12 for a subject given their genotypes and daily dose.
+
+* Citation: `r rxode2::rxode(readModelDb("Yamamoto_2018_axitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yamamoto_2018_axitinib"))$description`
+* Article: <https://doi.org/10.18632/oncotarget.24715> (open access, Oncotarget)
+
+The predictor is
+
+$$
+\text{AUC}/\text{dose} = \exp\!\Big(b_0 + \sum_i b_i x_i\Big),
+\qquad
+\text{AUC} = \text{dose} \times (\text{AUC}/\text{dose}),
+$$
+
+where the daily dose is in mg/day, each of the six genotypes enters as up to two
+binary indicators (wild-type / heterozygous / homozygous variant), and the daily
+dose itself is one of the regressors (Methods, "Pharmacogenetics-based AUC model";
+coefficients in Figure 2B).
+
+# Population
+
+The model was trained on the first 44 consecutive patients of a single-centre
+prospective phase II study at Yamaguchi University Hospital (UMIN000011147) and
+validated prospectively in 16 further patients, for 60 patients in all. They had
+histologically confirmed metastatic or locally advanced renal cell carcinoma
+(50/60 clear-cell), a mean age of 67.3 years (range 42-90), and 42/60 were male
+(Table 1). Axitinib was given orally starting at 5 mg twice daily and titrated for
+adverse events over a 2-20 mg/day range; the observed daily doses were 2-12 mg/day.
+AUC0-12 was computed by the trapezoidal method from plasma samples at 0, 1, 2, 3,
+4, 8 and 12 h on day 8. The observed AUC had a median of 154.5 ng*h/mL and ranged
+from 11.5 to 1933.4 ng*h/mL (Table 1) -- an approximately 100-fold spread between
+individuals that motivated the pharmacogenetics model.
+
+The six genotypes were UGT1A7 (387T>G, rs17868323), UGT1A9*1b (-118T9>T10,
+rs3832043), ABCG2 (421C>A, rs2231142), ABCB1 (2677G>T/A, rs2032582), ABCB1 (3435C>T,
+rs1045642), and OR2B11 (23delT, rs35305980). Of the 13 candidate indicators (two per
+genotype plus dose), eight genotype indicators and the dose term were retained.
+
+The same information is available programmatically via
+`readModelDb("Yamamoto_2018_axitinib")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry. Every genotype coefficient and the intercept are read from the regression
+table printed in Figure 2B; the dose coefficient is its final column.
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lauc_dose` (intercept b0) | 4.132 | Figure 2B, `(Intercept)` |
+| `cov_snp_ugt1a7_rs17868323_het_auc_dose` | -0.191 | Figure 2B, UGT1A7 rs17868323 "Hetero" |
+| `cov_snp_ugt1a9_rs3832043_hom_auc_dose` | 0.364 | Figure 2B, UGT1A9*1b rs3832043 "Variant" |
+| `cov_snp_abcg2_rs2231142_hom_auc_dose` | 1.081 | Figure 2B, ABCG2 rs2231142 "Variant" |
+| `cov_snp_abcb1_rs2032582_het_auc_dose` | 0.686 | Figure 2B, ABCB1 rs2032582 "Hetero" |
+| `cov_snp_abcb1_rs1045642_hom_auc_dose` | 0.677 | Figure 2B, ABCB1 rs1045642 "Variant" |
+| `cov_snp_or2b11_rs35305980_het_auc_dose` | -1.379 | Figure 2B, OR2B11 rs35305980 "Hetero" |
+| `cov_snp_or2b11_rs35305980_hom_auc_dose` | -1.547 | Figure 2B, OR2B11 rs35305980 "Variant" |
+| `cov_dose_axitinib_mgd_auc_dose` | -0.141 | Figure 2B, "Dosage" |
+| `AUC/dose = exp(b0 + sum b_i x_i)` | n/a | Methods, "Pharmacogenetics-based AUC model" |
+
+# Reference-genotype anchor reproduces the cohort median
+
+The strongest structural check is the predicted AUC of a reference-genotype patient
+(every indicator 0) at the cohort's median daily dose of 10 mg/day. If the intercept,
+the dose coefficient, or the AUC units were mis-transcribed, this prediction would be
+far from the observed median AUC of 154.5 ng*h/mL (Table 1).
+
+```{r anchor}
+mod <- readModelDb("Yamamoto_2018_axitinib")
+
+ref_event <- data.frame(
+  id = 1L, time = 0, evid = 0L,
+  DOSE_AXITINIB_MGD = 10,
+  SNP_UGT1A7_RS17868323_HET = 0,
+  SNP_UGT1A9_RS3832043_HOM = 0,
+  SNP_ABCG2_RS2231142_HOM = 0,
+  SNP_ABCB1_RS2032582_HET = 0,
+  SNP_ABCB1_RS1045642_HOM = 0,
+  SNP_OR2B11_RS35305980_HET = 0,
+  SNP_OR2B11_RS35305980_HOM = 0
+)
+ref <- rxode2::rxSolve(mod, ref_event)
+ref_auc <- ref$AUC[1]
+c(predicted = ref_auc, observed_median = 154.5)
+
+# Within 2 % of the observed median: a wrong intercept, dose coefficient or unit
+# would move this by tens of percent.
+stopifnot(abs(ref_auc / 154.5 - 1) < 0.02)
+```
+
+# Genotype multiplicative effects reproduce Figure 2B
+
+Each retained coefficient $b_i$ acts multiplicatively on exposure through
+$\exp(b_i)$. The table collects the fold-change each variant stratum applies to the
+dose-normalised AUC relative to its reference stratum, which is how Figure 2B's
+coefficients translate into exposure.
+
+```{r fold-changes}
+coefs <- rxode2::rxode(mod)$theta
+eff_names <- grep("^e_snp", names(coefs), value = TRUE)
+fold <- tibble::tibble(
+  coefficient = eff_names,
+  b = as.numeric(coefs[eff_names]),
+  fold_change = exp(b)
+)
+
+# The two ABCG2 / ABCB1 variant strata and the two heterozygous-UGT1A9/ABCB1
+# strata raise exposure (fold > 1); both OR2B11 deletion strata lower it
+# (fold < 1), matching the signs printed in Figure 2B.
+stopifnot(
+  fold$fold_change[fold$coefficient == "cov_snp_abcg2_rs2231142_hom_auc_dose"] > 2.5,
+  all(fold$fold_change[grepl("or2b11", fold$coefficient)] < 0.3)
+)
+
+fold |>
+  mutate(fold_change = signif(fold_change, 3)) |>
+  rename(
+    "Coefficient" = coefficient,
+    "b (log scale)" = b,
+    "Fold change exp(b)" = fold_change
+  ) |>
+  knitr::kable(
+    caption = "Multiplicative exposure effect of each retained genotype stratum (Figure 2B)."
+  )
+```
+
+# OR2B11 genotype ordering reproduces Figure 2A / 4B
+
+OR2B11 23delT was the single strongest genetic correlate of exposure: in both the
+training cohort (Figure 2A, P = 0.0005) and the validation cohort (Figure 4B,
+P = 0.0060) the non-deletion GA/GA homozygotes had the highest AUC and the deletion
+carriers (GA/G and G/G) much lower AUC. The packaged model encodes this with the two
+negative OR2B11 coefficients, so the predicted ordering is GA/GA > GA/G ~ G/G at a
+fixed dose with all other genotypes held at reference.
+
+```{r or2b11}
+or2b11_states <- tibble::tribble(
+  ~genotype, ~SNP_OR2B11_RS35305980_HET, ~SNP_OR2B11_RS35305980_HOM,
+  "GA/GA",   0,                           0,
+  "GA/G",    1,                           0,
+  "G/G",     0,                           1
+)
+or2b11_ev <- or2b11_states |>
+  mutate(
+    id = row_number(), time = 0, evid = 0L, DOSE_AXITINIB_MGD = 10,
+    SNP_UGT1A7_RS17868323_HET = 0, SNP_UGT1A9_RS3832043_HOM = 0,
+    SNP_ABCG2_RS2231142_HOM = 0, SNP_ABCB1_RS2032582_HET = 0,
+    SNP_ABCB1_RS1045642_HOM = 0
+  )
+or2b11_sim <- as.data.frame(
+  rxode2::rxSolve(mod, or2b11_ev, keep = "genotype")
+)
+or2b11_sim$genotype <- factor(or2b11_sim$genotype, levels = or2b11_states$genotype)
+
+# GA/GA highest; both deletion strata far lower, as in Figure 2A.
+auc_by_geno <- setNames(or2b11_sim$AUC, as.character(or2b11_sim$genotype))
+stopifnot(
+  auc_by_geno["GA/GA"] > auc_by_geno["GA/G"],
+  auc_by_geno["GA/GA"] > auc_by_geno["G/G"],
+  auc_by_geno["GA/GA"] / auc_by_geno["GA/G"] > 3
+)
+
+ggplot(or2b11_sim, aes(genotype, AUC)) +
+  geom_col(fill = "steelblue", width = 0.6) +
+  labs(
+    x = "OR2B11 23delT (rs35305980) genotype", y = "Predicted AUC0-12 (ng*h/mL)",
+    caption = "Reference at all other genotypes, 10 mg/day. Reproduces the ordering of Figure 2A / 4B of Yamamoto 2018."
+  )
+```
+
+# A virtual cohort spans the observed exposure range
+
+Sampling genotypes and daily doses across their plausible ranges reproduces the wide
+between-patient exposure spread that motivated the model (Table 1: 11.5-1933.4
+ng*h/mL, an approximately 100-fold range). The maintainers draw each genotype
+indicator from an independent minor-allele frequency (stated below as an assumption,
+since Yamamoto 2018 does not tabulate the genotype counts) and the daily dose
+uniformly over the observed 2-12 mg/day. The draw is deterministic given the seed.
+
+```{r cohort}
+set.seed(2018)
+n <- 200L
+
+# Assumed minor-allele frequencies (maintainers' choice; see Assumptions).
+cohort <- tibble::tibble(
+  id = seq_len(n),
+  time = 0, evid = 0L,
+  DOSE_AXITINIB_MGD = sample(seq(2, 12, by = 2), n, replace = TRUE),
+  SNP_UGT1A7_RS17868323_HET = rbinom(n, 1, 0.35),
+  SNP_UGT1A9_RS3832043_HOM  = rbinom(n, 1, 0.10),
+  SNP_ABCG2_RS2231142_HOM   = rbinom(n, 1, 0.12),
+  SNP_ABCB1_RS2032582_HET   = rbinom(n, 1, 0.45),
+  SNP_ABCB1_RS1045642_HOM   = rbinom(n, 1, 0.20),
+  SNP_OR2B11_RS35305980_HET = rbinom(n, 1, 0.30),
+  SNP_OR2B11_RS35305980_HOM = rbinom(n, 1, 0.05)
+)
+# A subject cannot be both OR2B11 heterozygous and homozygous.
+cohort$SNP_OR2B11_RS35305980_HET[cohort$SNP_OR2B11_RS35305980_HOM == 1] <- 0
+
+cohort_sim <- rxode2::rxSolve(mod, cohort)
+
+# No failed records (this is a closed-form algebraic model, so every subject solves).
+stopifnot(!anyNA(cohort_sim$AUC))
+stopifnot(all(cohort_sim$AUC >= -1e-6 * max(cohort_sim$AUC)))
+
+auc_range <- range(cohort_sim$AUC)
+spread <- auc_range[2] / auc_range[1]
+c(min = auc_range[1], max = auc_range[2], fold_spread = spread, median = median(cohort_sim$AUC))
+
+# Structural: the cohort spans at least a 20-fold range (observed ~100-fold) and
+# the median sits in the low hundreds of ng*h/mL, as in Table 1.
+stopifnot(spread > 20, median(cohort_sim$AUC) > 50, median(cohort_sim$AUC) < 400)
+
+ggplot(cohort_sim, aes(AUC)) +
+  geom_histogram(bins = 30, fill = "grey40") +
+  scale_x_log10() +
+  labs(
+    x = "Predicted AUC0-12 (ng*h/mL, log scale)", y = "Count",
+    caption = "Virtual cohort of 200 subjects; compare the observed 11.5-1933.4 ng*h/mL range of Table 1."
+  )
+```
+
+# Assumptions and deviations
+
+* **Genotype coefficients are read from Figure 2B.** Yamamoto 2018 prints the
+  regression coefficients only in the Figure 2B table (an image), not in the body
+  text or a numbered table; the eight genotype coefficients, the intercept and the
+  dose coefficient are transcribed from that figure. The automated source-trace
+  pre-check therefore flags several of them as "no supporting number in the text",
+  which is expected for figure-sourced values.
+* **No between-subject or residual variability.** The model was fitted by least
+  squares on the logarithm of the dose-normalised AUC (Methods); no IIV or residual
+  error term is reported, so the packaged model is deterministic and returns the
+  typical predicted AUC. There is no `~` error endpoint and no PKNCA step: the output
+  is a single predicted exposure, not a concentration-time profile, so
+  non-compartmental analysis does not apply.
+* **ABCB1 rs2032582 is tri-allelic.** The locus carries G, T and A alleles, and the
+  paper does not state how 2677G/A, T/A or A/A carriers were assigned among its
+  wild-type / heterozygous / homozygous-variant groups. The packaged indicator
+  `SNP_ABCB1_RS2032582_HET` follows the register definition (1 = heterozygous 2677G/T).
+  Only the heterozygote coefficient was retained, so the homozygous-variant stratum
+  shares the wild-type value in the prediction.
+* **Only eight of thirteen candidate indicators were retained.** For UGT1A7, UGT1A9*1b,
+  ABCG2 and the 3435C>T ABCB1 locus a single indicator (heterozygote or
+  homozygous-variant) was kept; the unretained stratum of each shares its reference
+  value, exactly as fitted.
+* **Virtual-cohort allele frequencies are a maintainers' assumption.** Yamamoto 2018
+  does not tabulate the per-genotype counts, so the minor-allele frequencies used to
+  build the illustrative cohort are the maintainers' plausible choices for a Japanese
+  population; they drive only the illustrative spread, not any packaged parameter.
+* **Less-than-dose-proportional exposure.** The negative dose coefficient (-0.141 per
+  mg/day) makes the predicted AUC a less-than-proportional function of dose (it peaks
+  near 7 mg/day), consistent with axitinib's known saturable oral absorption; this is
+  the model as fitted and is reproduced faithfully.

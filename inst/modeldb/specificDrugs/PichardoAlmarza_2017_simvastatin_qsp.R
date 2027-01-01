@@ -59,6 +59,8 @@ PichardoAlmarza_2017_simvastatin_qsp <- function() {
     notes = "The QSP paper's own simulated cohort (Pichardo-Almarza 2015 Table 3: 1,000 virtual subjects with log-normal lumen radius mean 0.03 dm, blood viscosity mean 0.004 Pa s, and circulating LDL mean 1,402 nmol/L, SD 141, 5th-95th percentile 1,190-1,644) varies only inputs to the arterial-wall module, which is not encoded here; no PKPD parameter is varied between individuals and none carries a covariate effect. The PKPD module is therefore deterministic: the source reports a single typical-patient parameter set with no inter-individual variability and no residual-error model."
   )
 
+  paper_specific_parameters <- c("lcle_acid")
+
   ini({
     # Notes on parameter values:
     # * Every value is the typical-patient value of Pichardo-Almarza 2017

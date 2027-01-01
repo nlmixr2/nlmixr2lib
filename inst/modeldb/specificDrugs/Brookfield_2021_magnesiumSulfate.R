@@ -143,7 +143,7 @@ Brookfield_2021_magnesiumSulfate <- function() {
 
     # Total serum magnesium as plotted in Figure 2: change from baseline plus a
     # population-average baseline (mg/L; divide by 24.305 for mmol/L).
-    CcTotal <- Cc + exp(lrbase)
+    Cc_total <- Cc + exp(lrbase)
 
     Cc ~ prop(propSd) + add(addSd)
   })

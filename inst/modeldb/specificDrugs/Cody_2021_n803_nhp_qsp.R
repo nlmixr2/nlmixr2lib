@@ -24,16 +24,12 @@ Cody_2021_n803_nhp_qsp <- function() {
   vignette <- "Cody_2021_n803_nhp_qsp"
   paper_specific_parameters <- c(
     "lf_esc",
-    "lchi",
-    "lge",
+    "lsf_kill_escape",
     "lgk_ratio",
-    "lgam_e",
-    "lgam_k",
     "lmaxexp_e",
     "lmaxexp_k",
     "ltol_eff",
-    "llambda_reg",
-    "lphi_reg"
+    "lf_recovery_tol"
   )
 
   units <- list(time = "day", dosing = "pmol/kg", concentration = "pM")
@@ -181,22 +177,22 @@ Cody_2021_n803_nhp_qsp <- function() {
     # nL/(cell*day) (/1000 -> uL/(cell*day)), and h in cells/nL (x1000 -> cells/uL).
     lec50 <- log(3.8492014); label("N-803 50% effective concentration C50 (pM)") # S1 Data FigS1 col 2 row 1708: log10(C50_nM) = -2.41462937 -> 0.0038492014 nM = 3.8492014 pM; Table 3 bounds (1, 1000) pM
     lf_esc <- log(0.6166086); label("Escape variant initial frequency f (fraction)") # S1 Data FigS1 col 1 row 1708: log10(f) = -0.20999043 -> 0.6166086; Table 3 bounds (0.001, 1)
-    lchi <- log(0.0022330633); label("Escape variant CD8+ T-cell susceptibility factor chi (unitless)") # S1 Data FigS1 col 5 row 1708: log10(chi) = -2.65109897 -> 0.0022330633; Table 3 bounds (0.001, 1)
-    lge <- log(0.0017794758); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 6 row 1708: log10(gE_nL) = 0.25029210 -> 1.7794758 nL/(cell*day) = 0.0017794758 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
+    lsf_kill_escape <- log(0.0022330633); label("Escape variant CD8+ T-cell susceptibility factor chi (unitless)") # S1 Data FigS1 col 5 row 1708: log10(chi) = -2.65109897 -> 0.0022330633; Table 3 bounds (0.001, 1)
+    lkkill_cd8 <- log(0.0017794758); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 6 row 1708: log10(gE_nL) = 0.25029210 -> 1.7794758 nL/(cell*day) = 0.0017794758 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
     lgk_ratio <- log(0.42993983); label("NK-to-CD8+ T-cell killing rate ratio gK/gE (unitless)") # S1 Data FigS1 col 7 row 1708: log10(gK/gE) = -0.36659232 -> 0.42993983; Table 3 bounds (0.01, 1)
-    lde <- log(0.13567242); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 8 row 1708: log10(dE) = -0.86750841 -> 0.13567242 /day; Table 3 bounds (0.01, 1)
+    lkdeath_cd8 <- log(0.13567242); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 8 row 1708: log10(dE) = -0.86750841 -> 0.13567242 /day; Table 3 bounds (0.01, 1)
     lkdeath_nk <- log(0.57884832); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 9 row 1708: log10(dK) = -0.23743522 -> 0.57884832 /day; Table 3 bounds (0.01, 1)
     lh_prol <- log(835.70158); label("Density-dependent proliferation half-saturation h (cells/uL)") # S1 Data FigS1 col 10 row 1708: log10(h_per_nL) = -0.07794878 -> 0.83570158 /nL = 835.70158 cells/uL; Table 3 bounds (20, 2000)
-    lgam_e <- log(16.625456); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 11 row 1708: log10(gamE) = 1.22077356 -> 16.625456; Table 3 bounds (0.01, 100)
-    lgam_k <- log(0.026312967); label("NK-cell killing stimulation factor gammaK (unitless)") # S1 Data FigS1 col 12 row 1708: log10(gamK) = -1.57983018 -> 0.026312967; Table 3 bounds (0.01, 100)
+    lemax_kill_cd8 <- log(16.625456); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 11 row 1708: log10(gamE) = 1.22077356 -> 16.625456; Table 3 bounds (0.01, 100)
+    lemax_kill_nk <- log(0.026312967); label("NK-cell killing stimulation factor gammaK (unitless)") # S1 Data FigS1 col 12 row 1708: log10(gamK) = -1.57983018 -> 0.026312967; Table 3 bounds (0.01, 100)
     lmaxexp_e <- log(0.76566534); label("CD8+ T-cell maximum expansion rate rhoE*dE (1/day)") # S1 Data FigS1 col 13 row 1708: log10(rhoE*dE) = -0.11596101 -> 0.76566534 /day; Table 3 bounds (0.02, 2)
     lmaxexp_k <- log(1.8633743); label("NK-cell maximum expansion rate rhoK*dK (1/day)") # S1 Data FigS1 col 14 row 1708: log10(rhoK*dK) = 0.27030011 -> 1.8633743 /day; Table 3 bounds (0.02, 2)
     ltol_eff <- log(12.751977); label("Drug tolerance effect factor eta (unitless)") # S1 Data FigS1 col 15 row 1708: log10(eta) = 1.10557752 -> 12.751977; Table 3 bounds (0.01, 100)
-    llambda_reg <- log(1.998505); label("Immune killing regulation factor lambda (unitless)") # S1 Data FigS1 col 16 row 1708: log10(lambda) = 0.30070523 -> 1.998505; Table 3 bounds (0.01, 100)
-    lphi_reg <- log(0.081997959); label("Immune proliferation regulation factor phi (unitless)") # S1 Data FigS1 col 17 row 1708: log10(phi) = -1.08619696 -> 0.081997959; Table 3 bounds (0.01, 100)
-    ldelta_tol <- log(0.72322315); label("Drug tolerance transit rate constant deltaTOL (1/day)") # S1 Data FigS1 col 3 row 1708: log10(dTOL) = -0.14072768 -> 0.72322315 /day; Table 3 bounds (0.05, 5)
-    ldelta_reg <- log(0.75895002); label("Immune regulation transit rate constant deltaREG (1/day)") # S1 Data FigS1 col 4 row 1708: log10(dREG) = -0.11978682 -> 0.75895002 /day; Table 3 bounds (0.05, 5)
-    ltau_tol <- log(0.0031396339); label("Long-term tolerance recovery fraction tau (unitless)") # S1 Data FigS1 col 18 row 1708: log10(tau) = -2.50312100 -> 0.0031396339; Table 3 bounds (0.001, 1)
+    lslope_inhibition_reg_kill <- log(1.998505); label("Immune killing regulation factor lambda (unitless)") # S1 Data FigS1 col 16 row 1708: log10(lambda) = 0.30070523 -> 1.998505; Table 3 bounds (0.01, 100)
+    lslope_inhibition_reg_prolif <- log(0.081997959); label("Immune proliferation regulation factor phi (unitless)") # S1 Data FigS1 col 17 row 1708: log10(phi) = -1.08619696 -> 0.081997959; Table 3 bounds (0.01, 100)
+    lktr_tol <- log(0.72322315); label("Drug tolerance transit rate constant deltaTOL (1/day)") # S1 Data FigS1 col 3 row 1708: log10(dTOL) = -0.14072768 -> 0.72322315 /day; Table 3 bounds (0.05, 5)
+    lktr_reg <- log(0.75895002); label("Immune regulation transit rate constant deltaREG (1/day)") # S1 Data FigS1 col 4 row 1708: log10(dREG) = -0.11978682 -> 0.75895002 /day; Table 3 bounds (0.05, 5)
+    lf_recovery_tol <- log(0.0031396339); label("Long-term tolerance recovery fraction tau (unitless)") # S1 Data FigS1 col 18 row 1708: log10(tau) = -2.50312100 -> 0.0031396339; Table 3 bounds (0.001, 1)
   })
 
   model({
@@ -210,27 +206,27 @@ Cody_2021_n803_nhp_qsp <- function() {
 
     ec50 <- exp(lec50)
     f_esc <- exp(lf_esc)
-    chi <- exp(lchi)
-    ge <- exp(lge)
-    gk <- exp(lgk_ratio) * ge
-    de <- exp(lde)
+    sf_kill_escape <- exp(lsf_kill_escape)
+    kkill_cd8 <- exp(lkkill_cd8)
+    gk <- exp(lgk_ratio) * kkill_cd8
+    kdeath_cd8 <- exp(lkdeath_cd8)
     dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
-    gam_e <- exp(lgam_e)
-    gam_k <- exp(lgam_k)
-    rho_e <- exp(lmaxexp_e) / de
+    emax_kill_cd8 <- exp(lemax_kill_cd8)
+    emax_kill_nk <- exp(lemax_kill_nk)
+    rho_e <- exp(lmaxexp_e) / kdeath_cd8
     rho_k <- exp(lmaxexp_k) / dk
     tol_eff <- exp(ltol_eff)
-    lambda_reg <- exp(llambda_reg)
-    phi_reg <- exp(lphi_reg)
-    delta_tol <- exp(ldelta_tol)
-    delta_reg <- exp(ldelta_reg)
-    tau_tol <- exp(ltau_tol)
+    slope_inhibition_reg_kill <- exp(lslope_inhibition_reg_kill)
+    slope_inhibition_reg_prolif <- exp(lslope_inhibition_reg_prolif)
+    ktr_tol <- exp(lktr_tol)
+    ktr_reg <- exp(lktr_reg)
+    f_recovery_tol <- exp(lf_recovery_tol)
 
     # 2. Pre-treatment steady-state derived parameters (Eqs. 15-18)
-    q_v <- ge * rbase_cd8 + gk * rbase_nk
-    q_w <- chi * ge * rbase_cd8 + gk * rbase_nk
-    r_e <- de * (h_prol + rbase_cd8) / h_prol
+    q_v <- kkill_cd8 * rbase_cd8 + gk * rbase_nk
+    q_w <- sf_kill_escape * kkill_cd8 * rbase_cd8 + gk * rbase_nk
+    r_e <- kdeath_cd8 * (h_prol + rbase_cd8) / h_prol
     r_k <- dk * (h_prol + rbase_nk) / h_prol
 
     # 3. Initial conditions (Table 3)
@@ -247,48 +243,48 @@ Cody_2021_n803_nhp_qsp <- function() {
     # 5. Drug effect, tolerance (N = 6), and immune regulation (M = 2) (Eqs. 7-14)
     theta_drug <- Cc / (ec50 + Cc)
     omega_tol <- 1 / (1 + tol_eff * (moderator5 + moderator6))
-    reg_kill <- 1 / (1 + lambda_reg * reg2)
-    reg_prol <- 1 / (1 + phi_reg * reg2)
+    reg_kill <- 1 / (1 + slope_inhibition_reg_kill * reg2)
+    reg_prol <- 1 / (1 + slope_inhibition_reg_prolif * reg2)
 
-    d/dt(moderator1) <- delta_tol * (theta_drug - moderator1)
-    d/dt(moderator2) <- delta_tol * (moderator1 - moderator2)
-    d/dt(moderator3) <- delta_tol * (moderator2 - moderator3)
-    d/dt(moderator4) <- delta_tol * (moderator3 - moderator4)
-    d/dt(moderator5) <- delta_tol * (moderator4 - (1 + tau_tol) * moderator5)
-    d/dt(moderator6) <- delta_tol * (tau_tol * moderator5 - tau_tol * moderator6)
+    d/dt(moderator1) <- ktr_tol * (theta_drug - moderator1)
+    d/dt(moderator2) <- ktr_tol * (moderator1 - moderator2)
+    d/dt(moderator3) <- ktr_tol * (moderator2 - moderator3)
+    d/dt(moderator4) <- ktr_tol * (moderator3 - moderator4)
+    d/dt(moderator5) <- ktr_tol * (moderator4 - (1 + f_recovery_tol) * moderator5)
+    d/dt(moderator6) <- ktr_tol * (f_recovery_tol * moderator5 - f_recovery_tol * moderator6)
 
-    d/dt(reg1) <- delta_reg * (theta_drug - reg1)
-    d/dt(reg2) <- delta_reg * (reg1 - reg2)
+    d/dt(reg1) <- ktr_reg * (theta_drug - reg1)
+    d/dt(reg2) <- ktr_reg * (reg1 - reg2)
 
-    ge_eff <- ge * (1 + gam_e * theta_drug * omega_tol) * reg_kill
-    gk_eff <- gk * (1 + gam_k * theta_drug * omega_tol) * reg_kill
+    ge_eff <- kkill_cd8 * (1 + emax_kill_cd8 * theta_drug * omega_tol) * reg_kill
+    gk_eff <- gk * (1 + emax_kill_nk * theta_drug * omega_tol) * reg_kill
     r_e_eff <- r_e * (1 + rho_e * theta_drug * omega_tol) * reg_prol
     r_k_eff <- r_k * (1 + rho_k * theta_drug * omega_tol) * reg_prol
 
     # 6. Viral and cytotoxic cell dynamics (Eqs. 1-4)
     d/dt(infected_wt) <- q_v * infected_wt - ge_eff * cd8_tcell * infected_wt - gk_eff * nk_cell * infected_wt
-    d/dt(infected_esc) <- q_w * infected_esc - chi * ge_eff * cd8_tcell * infected_esc - gk_eff * nk_cell * infected_esc
-    d/dt(cd8_tcell) <- r_e_eff * (h_prol / (h_prol + cd8_tcell)) * cd8_tcell - de * cd8_tcell
+    d/dt(infected_esc) <- q_w * infected_esc - sf_kill_escape * ge_eff * cd8_tcell * infected_esc - gk_eff * nk_cell * infected_esc
+    d/dt(cd8_tcell) <- r_e_eff * (h_prol / (h_prol + cd8_tcell)) * cd8_tcell - kdeath_cd8 * cd8_tcell
     d/dt(nk_cell) <- r_k_eff * (h_prol / (h_prol + nk_cell)) * nk_cell - dk * nk_cell
 
     # 7. Derived outputs: normalized viral/cell trajectories and PCK (Eqs. 19, 22-28)
-    inf_tot <- infected_wt + infected_esc
-    d_viral_load <- log10(inf_tot / rbase_virus)
+    inf_total <- infected_wt + infected_esc
+    d_viral_load <- log10(inf_total / rbase_virus)
     fold_cd8 <- cd8_tcell / rbase_cd8
     fold_nk <- nk_cell / rbase_nk
 
-    v_freq <- infected_wt / inf_tot
-    w_freq <- infected_esc / inf_tot
-    cyt_tot <- cd8_tcell + nk_cell
-    e_freq <- cd8_tcell / cyt_tot
-    k_freq <- nk_cell / cyt_tot
+    v_freq <- infected_wt / inf_total
+    w_freq <- infected_esc / inf_total
+    cyt_total <- cd8_tcell + nk_cell
+    e_freq <- cd8_tcell / cyt_total
+    k_freq <- nk_cell / cyt_total
 
-    pck <- (v_freq + chi * w_freq) * ge_eff * e_freq + gk_eff * k_freq
-    pck0 <- ((1 - f_esc + chi * f_esc) * ge * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
+    pck <- (v_freq + sf_kill_escape * w_freq) * ge_eff * e_freq + gk_eff * k_freq
+    pck0 <- ((1 - f_esc + sf_kill_escape * f_esc) * kkill_cd8 * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
     pck_fold <- pck / pck0
     pck_reg_fold <- reg_kill
-    pck_notol <- ((v_freq + chi * w_freq) * ge * (1 + gam_e * theta_drug) * e_freq +
-      gk * (1 + gam_k * theta_drug) * k_freq) * reg_kill
+    pck_notol <- ((v_freq + sf_kill_escape * w_freq) * kkill_cd8 * (1 + emax_kill_cd8 * theta_drug) * e_freq +
+      gk * (1 + emax_kill_nk * theta_drug) * k_freq) * reg_kill
     pck_tol_fold <- pck / pck_notol
     pck_noesc <- (ge_eff * e_freq + gk_eff * k_freq)
     pck_esc_fold <- pck / pck_noesc

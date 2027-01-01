@@ -127,6 +127,8 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     )
   )
 
+  paper_specific_parameters <- c("age_knot_eclampsia")
+
   ini({
     # ==================================================================
     # EXPOSURE LAYER

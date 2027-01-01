@@ -55,10 +55,10 @@ with its exact location in PAGE 32 (2024) Abstr 11227.
 
 | Equation / parameter | Value (RSE%) | Units | Source location |
 |---|---|---|---|
-| `lbeta` ($\beta$) | `log(4.62e-8)` (1.28%) | 1/(PFU*day) | Results: "beta = 4.62x10^-8 (1.28%) PFU^-1/day" |
-| `ldelta` ($\delta$) | `fixed(log(8))` (fix) | 1/day | Results: "delta = 8 day^-1 (fix)"; Methods: fixed to control-group estimate |
+| `lkinfect` ($\beta$) | `log(4.62e-8)` (1.28%) | 1/(PFU*day) | Results: "beta = 4.62x10^-8 (1.28%) PFU^-1/day" |
+| `lkdeath_infected` ($\delta$) | `fixed(log(8))` (fix) | 1/day | Results: "delta = 8 day^-1 (fix)"; Methods: fixed to control-group estimate |
 | `lkel_virus` ($c$) | `fixed(log(3.46))` (fix) | 1/day | Results: "c = 3.46 day^-1 (fix)"; Methods: fixed to control-group estimate |
-| `lp_virus` ($\rho$) | `log(980)` (2.81%) | PFU/cell/day | Results: "rho = 980 (2.81%) PFU/cell/day" |
+| `lprod_virus` ($\rho$) | `log(980)` (2.81%) | PFU/cell/day | Results: "rho = 980 (2.81%) PFU/cell/day" |
 | `lemax` ($E_{\max}$) | `log(0.712)` (42.2%) | fraction | Results: "Emax = 0.712 (42.2%)" |
 | `hill` ($h$) | `1.47` (137%) | unitless | Results: "hill coefficient = 1.47 (137%)" |
 | `lec50` ($EC_{50}$) | `log(0.039)` (11.8%) | ug/mL | Results: "EC50 = 0.039 (11.8%) ug/mL" |

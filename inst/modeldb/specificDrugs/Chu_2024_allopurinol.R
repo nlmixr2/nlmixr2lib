@@ -42,7 +42,7 @@ Chu_2024_allopurinol <- function() {
   # biological matrix. Verified against the ESM S3 NONMEM control stream
   # ($MODEL COMP=(ALL1)/(OXY)/(ALL2) with S1 = V1, S2 = VO*(136.11/152.11),
   # S3 = VA), which fixes both the analyte and the mass units of each state.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("age50_cl")
 
   compartmentData <- list(
     central = list(analyte = "allopurinol", units = "mg", specimen = "plasma", verified = TRUE),
@@ -183,7 +183,7 @@ Chu_2024_allopurinol <- function() {
     # ---------------------------------------------------------------------
     cov_pna_cl     <- fixed(3);     label("Maximum fold increase in allopurinol CL_Postnatal with postnatal age (unitless)")   # Chu 2024 Table 2: Maximum fold of increase in All CL_Postnatal = 3 (fixed); ESM S3 MMAX1 = THETA(7)
     cov_pna_cl_oxy <- fixed(1.35);  label("Maximum fold increase in oxypurinol CL_Postnatal with postnatal age (unitless)")    # Chu 2024 Table 2: Maximum fold of increase in Oxy CL_Postnatal = 1.35 (fixed); ESM S3 MMAX2 = THETA(8)
-    tm50_cl      <- fixed(4.2);   label("Postnatal age at 50% of the maximum recovery effect on clearance (day)")           # Chu 2024 Table 2: Postnatal age at 50% of maximum recovery effect = 4.2 days (fixed)
+    age50_cl      <- fixed(4.2);   label("Postnatal age at 50% of the maximum recovery effect on clearance (day)")           # Chu 2024 Table 2: Postnatal age at 50% of maximum recovery effect = 4.2 days (fixed)
     hill_cl      <- fixed(2.98);  label("Hill coefficient of the postnatal-age recovery effect on clearance (unitless)")     # Chu 2024 Table 2: Hill coefficient = 2.98 (fixed)
 
     # ---------------------------------------------------------------------
@@ -278,7 +278,7 @@ Chu_2024_allopurinol <- function() {
 
     # Sigmoidal recovery of clearance with postnatal age (Chu 2024 Eq. 6).
     # Applies during the postnatal-preoperative period only.
-    pna_frac        <- pna_d^hill_cl / (tm50_cl^hill_cl + pna_d^hill_cl)
+    pna_frac        <- pna_d^hill_cl / (age50_cl^hill_cl + pna_d^hill_cl)
     recovery_cl     <- 1 + cov_pna_cl     * pna_frac
     recovery_cl_oxy <- 1 + cov_pna_cl_oxy * pna_frac
 

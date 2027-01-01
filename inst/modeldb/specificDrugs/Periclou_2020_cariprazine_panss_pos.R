@@ -58,7 +58,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpow_placebo")
+  paper_specific_parameters <- c("lpow_placebo", "lwtscale_placebo")
 
   population <- list(
     species = "human",
@@ -77,7 +77,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     # Table S2, 'PANSS Positive Score' columns; Eqs. 1.8a-1.8c
     rbase <- 25.4; label("Typical baseline PANSS positive subscale score, studies other than RGH-MD-03; PANSS points (unitless)") # Table S2 'PANSS0' = 25.4; Eq. 1.8a
     pmax <- 0.283; label("Maximum placebo effect as a fractional reduction from baseline (fraction)") # Table S2 'PLmax' = 0.283
-    ltd <- log(31.0); label("Weibull time denominator of the placebo effect (day)") # Table S2 'TD (days)' = 31.0
+    lwtscale_placebo <- log(31.0); label("Weibull time denominator of the placebo effect (day)") # Table S2 'TD (days)' = 31.0
     lpow_placebo <- log(1.30); label("Weibull power of the placebo effect at PANSS_POS_BL = 26, studies other than RGH-MD-03 (unitless)") # Table S2 'WPOW' = 1.30; Eq. 1.8b
     emax <- 0.168; label("Maximum cariprazine effect as a fractional reduction of the placebo-adjusted score, studies other than RGH-MD-03 (fraction)") # Table S2 'Emax' = 0.168; Eq. 1.8c
     lec50 <- log(47.3); label("Average total cariprazine concentration giving half of Emax (nM)") # Table S2 'EC50 (nM)' = 47.3
@@ -92,7 +92,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     # (Supplementary Material S1); the subscale variances are not reported.
     etarbase ~ fixed(0) # variance not reported in Periclou 2020
     etapmax ~ fixed(0) # variance not reported in Periclou 2020
-    etaltd ~ fixed(0) # variance not reported in Periclou 2020
+    etalwtscale_placebo ~ fixed(0) # variance not reported in Periclou 2020
     etalpow_placebo ~ fixed(0) # variance not reported in Periclou 2020
     etaemax ~ fixed(0) # variance not reported in Periclou 2020
     etalec50 ~ fixed(0) # variance not reported in Periclou 2020
@@ -105,14 +105,14 @@ Periclou_2020_cariprazine_panss_pos <- function() {
 
     bl <- rbase + cov_study_rghmd03_rbase * STUDY_RGHMD03 + etarbase
     pmax_i <- pmax + pla * etapmax
-    td <- exp(ltd + pla * etaltd)
+    wtscale_placebo <- exp(lwtscale_placebo + pla * etalwtscale_placebo)
     pow_placebo <- (exp(lpow_placebo) * (PANSS_POS_BL / 26)^cov_panss_pos_bl_pow_placebo +
       cov_study_rghmd03_pow_placebo * STUDY_RGHMD03) * exp(pla * etalpow_placebo)
     emax_i <- emax + cov_study_rghmd03_emax * STUDY_RGHMD03 + etaemax
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 
-    eff_placebo <- pmax_i * (1 - exp(-(t / td)^pow_placebo))
+    eff_placebo <- pmax_i * (1 - exp(-(t / wtscale_placebo)^pow_placebo))
     eff_drug <- emax_i * CAV^hill / (CAV^hill + ec50^hill)
 
     PANSS_pos <- bl * (1 - eff_placebo) * (1 - eff_drug)

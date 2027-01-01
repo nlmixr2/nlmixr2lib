@@ -207,7 +207,7 @@ Kuroda_2023_cephalothin <- function() {
     #    attainment; it is a deterministic transform of Cc, is never measured
     #    directly, and so carries no residual error of its own.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd) + add(addSd)
   })

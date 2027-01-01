@@ -27,8 +27,6 @@ Takita_2022_pitavastatin_pbpk <- function() {
     "fu_pita_severe",
     "v_blood",
     "v_liver_ref",
-    "wt_ref",
-    "co_coef",
     "co_exp",
     "fq_liver",
     "etalogitfq_peripheral1",
@@ -101,7 +99,7 @@ Takita_2022_pitavastatin_pbpk <- function() {
     wt_ref <- fixed(70); label("Reference body weight for liver-volume scaling (kg)") # method file WT_ave = 70
     hepatocellularity <- fixed(120); label("Hepatocellularity; per g liver (10^6 cells/g)") # method file nheps = vlt*1000*120
     fvasc_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # method file vlb = Vl*0.115
-    co_coef <- fixed(187); label("Cardiac-output allometric coefficient (mL/min)") # method file CO_mLmin = 187 * WT^0.81
+    qcc <- fixed(187); label("Cardiac-output allometric coefficient (mL/min)") # method file CO_mLmin = 187 * WT^0.81
     co_exp <- fixed(0.81); label("Cardiac-output allometric body-weight exponent (unitless)") # method file CO_mLmin = 187 * WT^0.81
     fq_liver <- fixed(0.26); label("Hepatic blood flow as a fraction of cardiac output (fraction)") # method file Qh = Qco * 0.26
 
@@ -132,7 +130,7 @@ Takita_2022_pitavastatin_pbpk <- function() {
       fu_pita_mild * (stage == 2) +
       fu_pita_moderate * (stage == 3) +
       fu_pita_severe * (stage >= 4)
-    fub <- fu_pita / bpr
+    fu_blood <- fu_pita / bpr
 
     # CKD effect on active uptake: 0% (healthy), COV_G2 (mild), COV_G34 (mod/severe)
     ckd_active <- (stage <= 1) * 1 +
@@ -153,7 +151,7 @@ Takita_2022_pitavastatin_pbpk <- function() {
     tissue_vol <- WT - (v_liver + v_blood)
     v1 <- fvol_peripheral1 * tissue_vol
     v2 <- (1 - fvol_peripheral1) * tissue_vol
-    qco <- co_coef * WT^co_exp * 60 / 1000
+    qco <- qcc * WT^co_exp * 60 / 1000
     qh <- qco * fq_liver
     qtiss <- qco - qh
 
@@ -177,10 +175,10 @@ Takita_2022_pitavastatin_pbpk <- function() {
     d/dt(peripheral1) <- fq_peripheral1 * qtiss * (cb - c1 / kp)
     d/dt(peripheral2) <- (1 - fq_peripheral1) * qtiss * (cb - c2 / kp)
     d/dt(is_liver) <- ka * depot + qh * (cb - liver_b) +
-      ps_dif * (fu_liver_cell * liver_t - fub * liver_b) -
-      ps_act * fub * liver_b
-    d/dt(int_liver) <- ps_dif * (fub * liver_b - fu_liver_cell * liver_t) +
-      ps_act * fub * liver_b -
+      ps_dif * (fu_liver_cell * liver_t - fu_blood * liver_b) -
+      ps_act * fu_blood * liver_b
+    d/dt(int_liver) <- ps_dif * (fu_blood * liver_b - fu_liver_cell * liver_t) +
+      ps_act * fu_blood * liver_b -
       cl_bile * fu_liver_cell * liver_t
     d/dt(a_bile) <- cl_bile * fu_liver_cell * liver_t
 

@@ -1,4 +1,5 @@
-names: CAV
+names:
+- CAV
 type: continuous
 scope: specific
 units: ug/mL
@@ -373,6 +374,23 @@ example_models:
 - Hanley_2025_ponatinib_dose_adjustment_postinduction.R
 - Wang_2025_serplulimab_os_cavg.R
 - Jamois_2019_obinutuzumab_pfs.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_imae_grade2_cavg.R
+- FDA_2018_nivolumab_orr_chl_cavg.R
+- FDA_2018_nivolumab_orr_hcc_cavg.R
+- FDA_2018_nivolumab_orr_uc_cavg.R
+- FDA_2018_nivolumab_os_adjmelanoma_cavg.R
+- FDA_2018_nivolumab_os_melanoma_cavg.R
+- FDA_2018_nivolumab_os_nsqnsclc_cavg.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+- FDA_2018_nivolumab_os_scchn_cavg.R
+- FDA_2018_nivolumab_os_sqnsclc_cavg.R
+- FDA_2016_reslizumab_fev1.R
+- FDA_2016_reslizumab_acq7.R
+- FDA_2016_reslizumab_muscle_cav.R
+- FDA_2012_rotigotine_irls.R
+- Yin_2021_pexidartinib_alt.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there

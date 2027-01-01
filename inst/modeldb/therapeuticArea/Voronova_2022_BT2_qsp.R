@@ -94,52 +94,19 @@ Voronova_2022_BT2_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ka_bt2",
-    "cl_bt2",
-    "vd_bt2",
-    "mw_bt2",
-    "kd_bt2",
     "nh_bt2",
-    "ed50_bt2",
-    "kcat_leu",
-    "kcat_ile",
-    "kcat_val",
-    "kd_leu",
-    "kd_ile",
-    "kd_val",
-    "kd_akg",
-    "kd_g",
-    "kd_kic_bcat",
-    "kd_kmv_bcat",
-    "kd_kiv_bcat",
     "keq_leu",
     "keq_ile",
     "keq_val",
-    "kcat_kic",
-    "kcat_kiv",
-    "kcat_kmv",
-    "kd_kic_bckd",
-    "kd_kiv_bckd",
-    "kd_kmv_bckd",
-    "kd_bckd",
-    "kd_atp",
     "ki_kic",
-    "kd_pp2cm",
-    "v_heart",
-    "ktr_bcaa",
-    "ktr_bcka",
     "prot_fr",
     "k_prot_h",
-    "atp",
-    "bcat",
-    "akg",
-    "bckd_tot",
-    "kin_phosp_rat",
-    "vpl",
+    "conc_atp",
+    "conc_bcat",
+    "conc_ketoglutarate",
+    "bckd_total",
     "bcat_h",
-    "bckd_tot_h",
-    "kin_phosp_rat_h",
-    "kpr",
+    "bckd_h_total",
     "lvef_gain",
     "lvef_to"
   )
@@ -272,7 +239,7 @@ Voronova_2022_BT2_qsp <- function() {
     kd_ile <- fixed(1300); label("BCAT dissociation constant for isoleucine (uM)") # Table S2 Kd_Ile = 1300
     kd_val <- fixed(1600); label("BCAT dissociation constant for valine; assumed as Leu (uM)") # Table S2 Kd_Val = 1600 (assumed same as Leu)
     kd_akg <- fixed(8300); label("BCAT dissociation constant for ketoglutarate (uM)") # Table S2 Kd_KG = 8300
-    kd_g <- fixed(22700); label("BCAT dissociation constant for glutamate (uM)") # Table S2 Kd_Glu = 22700
+    kd_glutamate <- fixed(22700); label("BCAT dissociation constant for glutamate (uM)") # Table S2 Kd_Glu = 22700
     kd_kic_bcat <- fixed(300); label("BCAT dissociation constant for KIC (uM)") # Table S2 Kd_KIC_BCAT = 300
     kd_kmv_bcat <- fixed(200); label("BCAT dissociation constant for KMV (uM)") # Table S2 Kd_KMV_BCAT = 200
     kd_kiv_bcat <- fixed(300); label("BCAT dissociation constant for KIV; assumed as KIC (uM)") # Table S2 Kd_KIV_BCAT = 300 (assumed same as KIC)
@@ -300,22 +267,22 @@ Voronova_2022_BT2_qsp <- function() {
     ktr_bcka <- fixed(21); label("Plasma-to-heart BCKA transfer rate constant (1/h)") # Table S2 ktr = 21
     prot_fr <- fixed(0.5); label("BCAA fraction disposed into protein (fraction)") # Table S2 prot_fr = 0.5
     k_prot_h <- fixed(0); label("Cardiac BCAA-to-protein rate constant; 0 healthy, 15 TAC (1/h)") # Table S2 kprot_heart = 0 (healthy), 15 (TAC)
-    atp <- fixed(32.37); label("ATP co-substrate concentration (uM)") # Table S2 ATP = 32.37 (Ogawa 2014)
+    conc_atp <- fixed(32.37); label("ATP co-substrate concentration (uM)") # Table S2 ATP = 32.37 (Ogawa 2014)
 
     # --- Fitted systemic parameters held fixed (Table S2) --------------------
-    bcat <- fixed(0.7651); label("Systemic BCAT enzyme level (uM)") # Table S2 BCAT = 0.765 (RSE 18.3%)
-    akg <- fixed(2.158); label("Ketoglutarate co-substrate concentration (uM)") # Table S2 KG = 2.158 (Ogawa 2014)
-    bckd_tot <- fixed(20); label("Total systemic BCKD level (uM)") # Table S2 BCKDtot = 20 (fixed)
+    conc_bcat <- fixed(0.7651); label("Systemic BCAT enzyme level (uM)") # Table S2 BCAT = 0.765 (RSE 18.3%)
+    conc_ketoglutarate <- fixed(2.158); label("Ketoglutarate co-substrate concentration (uM)") # Table S2 KG = 2.158 (Ogawa 2014)
+    bckd_total <- fixed(20); label("Total systemic BCKD level (uM)") # Table S2 BCKDtot = 20 (fixed)
     kin_phosp_rat <- fixed(4586.9); label("Systemic BCKDK/PP2Cm activity ratio (unitless)") # Monolix kin_phosp_rat = 4586.9; Table S2 R = 4590 (RSE 18.7%)
-    vpl <- fixed(0.6751); label("BCAA volume of distribution (plasma) (L)") # Table S2 Vd_BCAA = 0.675 (RSE 19.2%)
+    v_plasma_bcaa <- fixed(0.6751); label("BCAA volume of distribution (plasma) (L)") # Table S2 Vd_BCAA = 0.675 (RSE 19.2%)
 
     # --- Fitted cardiac parameters held fixed (Table S2, healthy) ------------
     bcat_h <- fixed(216.93); label("Cardiac BCAT enzyme level; 216.93 healthy, 30.37 TAC (uM)") # Monolix BCAT_h = 216.93; Table S2 217 (RSE 0.0425)
-    bckd_tot_h <- fixed(366.61); label("Total cardiac BCKD level (uM)") # Monolix BCKD_tot_h = 366.61; Table S2 367 (RSE 2.52)
+    bckd_h_total <- fixed(366.61); label("Total cardiac BCKD level (uM)") # Monolix BCKD_tot_h = 366.61; Table S2 367 (RSE 2.52)
     kin_phosp_rat_h <- fixed(1.8); label("Cardiac BCKDK/PP2Cm activity ratio; 1.8 healthy, 2.57 TAC (unitless)") # Table S2 r_h = 1.8 (healthy), 2.57 (TAC)
 
     # --- LVEF disease-progression layer (Table S2; Chen 2019) ----------------
-    kpr <- fixed(0.010375); label("BCAA-independent TAC-induced LVEF decline rate constant (1/h)") # Table S2 Kpr = 0.010375 (RSE 12.9%)
+    slope_lvef_decline_tac <- fixed(0.010375); label("BCAA-independent TAC-induced LVEF decline rate constant (1/h)") # Table S2 Kpr = 0.010375 (RSE 12.9%)
     lvef_gain <- fixed(31.34); label("Magnitude of cardiac BCAA effect on LVEF decline (unitless)") # Monolix keff = 31.34; Table S2 31.3 (RSE 13.8%)
     lvef_to <- fixed(0.0043); label("Delay (turnover) of cardiac BCAA effect on LVEF (1/h)") # Monolix lvef_to = 0.0043; Table S2 0.00432 (RSE 29.7%)
   })
@@ -327,7 +294,7 @@ Voronova_2022_BT2_qsp <- function() {
     # Glutamate concentration back-solved from the near-equilibrium BCAT
     # condition using Leu and KIC steady-state levels (eq. 13); Leuss = 129.6,
     # KICss = 18.4 uM (Monolix source / Table S1 baselines).
-    g <- 129.6 * akg * keq_leu * kd_kic_bcat * kd_g / (kd_leu * kd_akg * 18.4)
+    g <- 129.6 * conc_ketoglutarate * keq_leu * kd_kic_bcat * kd_glutamate / (kd_leu * kd_akg * 18.4)
 
     # BT2 plasma concentration (uM): amount (mg/kg) / Vd (mL/kg) / MW (g/mol) x1e6
     cc_bt2 <- central_bt2 / vd_bt2 / mw_bt2 * 1e6
@@ -337,9 +304,9 @@ Voronova_2022_BT2_qsp <- function() {
     # Zero-order dietary BCAA intake (eq. 5): 5 g/day food, Leu 0.9%, Ile/Val
     # 0.6%; MW Leu/Ile 131, Val 117 g/mol; per plasma volume vpl, per 24 h.
     # =========================================================================
-    ra_leu <- 5 * 0.9 / 100 / 131 * 1e6 / 24 / vpl
-    ra_ile <- 5 * 0.6 / 100 / 131 * 1e6 / 24 / vpl
-    ra_val <- 5 * 0.6 / 100 / 117 * 1e6 / 24 / vpl
+    ra_leu <- 5 * 0.9 / 100 / 131 * 1e6 / 24 / v_plasma_bcaa
+    ra_ile <- 5 * 0.6 / 100 / 131 * 1e6 / 24 / v_plasma_bcaa
+    ra_val <- 5 * 0.6 / 100 / 117 * 1e6 / 24 / v_plasma_bcaa
 
     # =========================================================================
     # Plasma-to-heart BCAA/BCKA exchange (eq. 7-8), treated and reference
@@ -377,77 +344,77 @@ Voronova_2022_BT2_qsp <- function() {
     # =========================================================================
     # BCAT reversible transamination rates (ping-pong, eq. 10-11)
     # =========================================================================
-    delta_bcat <- 1 + akg / kd_akg * (1 + leu / kd_leu + ile / kd_ile + val / kd_val) +
-      g / kd_g * (1 + kic / kd_kic_bcat + kmv / kd_kmv_bcat + kiv / kd_kiv_bcat)
-    v_leu <- bcat * kcat_leu * (leu * akg / kd_leu / kd_akg - 1 / keq_leu * kic * g / kd_kic_bcat / kd_g) / delta_bcat
-    v_ile <- bcat * kcat_ile * (ile * akg / kd_ile / kd_akg - 1 / keq_ile * kmv * g / kd_kmv_bcat / kd_g) / delta_bcat
-    v_val <- bcat * kcat_val * (val * akg / kd_val / kd_akg - 1 / keq_val * kiv * g / kd_kiv_bcat / kd_g) / delta_bcat
+    delta_bcat <- 1 + conc_ketoglutarate / kd_akg * (1 + leu / kd_leu + ile / kd_ile + val / kd_val) +
+      g / kd_glutamate * (1 + kic / kd_kic_bcat + kmv / kd_kmv_bcat + kiv / kd_kiv_bcat)
+    v_leu <- conc_bcat * kcat_leu * (leu * conc_ketoglutarate / kd_leu / kd_akg - 1 / keq_leu * kic * g / kd_kic_bcat / kd_glutamate) / delta_bcat
+    v_ile <- conc_bcat * kcat_ile * (ile * conc_ketoglutarate / kd_ile / kd_akg - 1 / keq_ile * kmv * g / kd_kmv_bcat / kd_glutamate) / delta_bcat
+    v_val <- conc_bcat * kcat_val * (val * conc_ketoglutarate / kd_val / kd_akg - 1 / keq_val * kiv * g / kd_kiv_bcat / kd_glutamate) / delta_bcat
 
-    delta_bcat_b <- 1 + akg / kd_akg * (1 + leu_b / kd_leu + ile_b / kd_ile + val_b / kd_val) +
-      g / kd_g * (1 + kic_b / kd_kic_bcat + kmv_b / kd_kmv_bcat + kiv_b / kd_kiv_bcat)
-    v_leu_b <- bcat * kcat_leu *
-      (leu_b * akg / kd_leu / kd_akg - 1 / keq_leu * kic_b * g / kd_kic_bcat / kd_g) / delta_bcat_b
-    v_ile_b <- bcat * kcat_ile *
-      (ile_b * akg / kd_ile / kd_akg - 1 / keq_ile * kmv_b * g / kd_kmv_bcat / kd_g) / delta_bcat_b
-    v_val_b <- bcat * kcat_val *
-      (val_b * akg / kd_val / kd_akg - 1 / keq_val * kiv_b * g / kd_kiv_bcat / kd_g) / delta_bcat_b
+    delta_bcat_b <- 1 + conc_ketoglutarate / kd_akg * (1 + leu_b / kd_leu + ile_b / kd_ile + val_b / kd_val) +
+      g / kd_glutamate * (1 + kic_b / kd_kic_bcat + kmv_b / kd_kmv_bcat + kiv_b / kd_kiv_bcat)
+    v_leu_b <- conc_bcat * kcat_leu *
+      (leu_b * conc_ketoglutarate / kd_leu / kd_akg - 1 / keq_leu * kic_b * g / kd_kic_bcat / kd_glutamate) / delta_bcat_b
+    v_ile_b <- conc_bcat * kcat_ile *
+      (ile_b * conc_ketoglutarate / kd_ile / kd_akg - 1 / keq_ile * kmv_b * g / kd_kmv_bcat / kd_glutamate) / delta_bcat_b
+    v_val_b <- conc_bcat * kcat_val *
+      (val_b * conc_ketoglutarate / kd_val / kd_akg - 1 / keq_val * kiv_b * g / kd_kiv_bcat / kd_glutamate) / delta_bcat_b
 
-    delta_bcat_h <- 1 + akg / kd_akg * (1 + leu_h / kd_leu + ile_h / kd_ile + val_h / kd_val) +
-      g / kd_g * (1 + kic_h / kd_kic_bcat + kmv_h / kd_kmv_bcat + kiv_h / kd_kiv_bcat)
+    delta_bcat_h <- 1 + conc_ketoglutarate / kd_akg * (1 + leu_h / kd_leu + ile_h / kd_ile + val_h / kd_val) +
+      g / kd_glutamate * (1 + kic_h / kd_kic_bcat + kmv_h / kd_kmv_bcat + kiv_h / kd_kiv_bcat)
     v_leu_h <- bcat_h * kcat_leu *
-      (leu_h * akg / kd_leu / kd_akg - 1 / keq_leu * kic_h * g / kd_kic_bcat / kd_g) / delta_bcat_h
+      (leu_h * conc_ketoglutarate / kd_leu / kd_akg - 1 / keq_leu * kic_h * g / kd_kic_bcat / kd_glutamate) / delta_bcat_h
     v_ile_h <- bcat_h * kcat_ile *
-      (ile_h * akg / kd_ile / kd_akg - 1 / keq_ile * kmv_h * g / kd_kmv_bcat / kd_g) / delta_bcat_h
+      (ile_h * conc_ketoglutarate / kd_ile / kd_akg - 1 / keq_ile * kmv_h * g / kd_kmv_bcat / kd_glutamate) / delta_bcat_h
     v_val_h <- bcat_h * kcat_val *
-      (val_h * akg / kd_val / kd_akg - 1 / keq_val * kiv_h * g / kd_kiv_bcat / kd_g) / delta_bcat_h
+      (val_h * conc_ketoglutarate / kd_val / kd_akg - 1 / keq_val * kiv_h * g / kd_kiv_bcat / kd_glutamate) / delta_bcat_h
 
-    delta_bcat_hb <- 1 + akg / kd_akg * (1 + leu_hb / kd_leu + ile_hb / kd_ile + val_hb / kd_val) +
-      g / kd_g * (1 + kic_hb / kd_kic_bcat + kmv_hb / kd_kmv_bcat + kiv_hb / kd_kiv_bcat)
+    delta_bcat_hb <- 1 + conc_ketoglutarate / kd_akg * (1 + leu_hb / kd_leu + ile_hb / kd_ile + val_hb / kd_val) +
+      g / kd_glutamate * (1 + kic_hb / kd_kic_bcat + kmv_hb / kd_kmv_bcat + kiv_hb / kd_kiv_bcat)
     v_leu_hb <- bcat_h * kcat_leu *
-      (leu_hb * akg / kd_leu / kd_akg - 1 / keq_leu * kic_hb * g / kd_kic_bcat / kd_g) / delta_bcat_hb
+      (leu_hb * conc_ketoglutarate / kd_leu / kd_akg - 1 / keq_leu * kic_hb * g / kd_kic_bcat / kd_glutamate) / delta_bcat_hb
     v_ile_hb <- bcat_h * kcat_ile *
-      (ile_hb * akg / kd_ile / kd_akg - 1 / keq_ile * kmv_hb * g / kd_kmv_bcat / kd_g) / delta_bcat_hb
+      (ile_hb * conc_ketoglutarate / kd_ile / kd_akg - 1 / keq_ile * kmv_hb * g / kd_kmv_bcat / kd_glutamate) / delta_bcat_hb
     v_val_hb <- bcat_h * kcat_val *
-      (val_hb * akg / kd_val / kd_akg - 1 / keq_val * kiv_hb * g / kd_kiv_bcat / kd_g) / delta_bcat_hb
+      (val_hb * conc_ketoglutarate / kd_val / kd_akg - 1 / keq_val * kiv_hb * g / kd_kiv_bcat / kd_glutamate) / delta_bcat_hb
 
     # =========================================================================
     # Active BCKD via BCKDK/PP2Cm quasi-steady-state quadratic (eq. 17-22).
     # KIC and BT2 allosterically inhibit BCKDK; the reference (_b/_hb) system
     # has no BT2 term. comp_a/comp_s share across treated and reference.
     # =========================================================================
-    comp_a <- atp / kd_bckd / kd_atp
+    comp_a <- conc_atp / kd_bckd / kd_atp
     comp_d <- comp_a * kin_phosp_rat
-    comp_s <- kd_pp2cm + bckd_tot
+    comp_s <- kd_pp2cm + bckd_total
     bt2_inh <- cc_bt2^nh_bt2 / kd_bt2^nh_bt2
 
-    comp_b <- 1 / kd_bckd * (atp / kd_atp + (1 + kic / ki_kic + bt2_inh))
-    comp_c <- atp / kd_atp * (1 + kic / ki_kic + bt2_inh) + 1 + kic / ki_kic + bt2_inh
+    comp_b <- 1 / kd_bckd * (conc_atp / kd_atp + (1 + kic / ki_kic + bt2_inh))
+    comp_c <- conc_atp / kd_atp * (1 + kic / ki_kic + bt2_inh) + 1 + kic / ki_kic + bt2_inh
     comp_e <- -comp_d + comp_b
-    comp_q <- comp_d * comp_s - bckd_tot * comp_b + comp_c
-    comp_p <- -bckd_tot * comp_c
+    comp_q <- comp_d * comp_s - bckd_total * comp_b + comp_c
+    comp_p <- -bckd_total * comp_c
     bckd <- (-comp_q + sqrt(comp_q * comp_q - 4 * comp_e * comp_p)) / 2 / comp_e
 
-    comp_b_b <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_b / ki_kic))
-    comp_c_b <- atp / kd_atp * (1 + kic_b / ki_kic) + 1 + kic_b / ki_kic
+    comp_b_b <- 1 / kd_bckd * (conc_atp / kd_atp + (1 + kic_b / ki_kic))
+    comp_c_b <- conc_atp / kd_atp * (1 + kic_b / ki_kic) + 1 + kic_b / ki_kic
     comp_e_b <- -comp_d + comp_b_b
-    comp_q_b <- comp_d * comp_s - bckd_tot * comp_b_b + comp_c_b
-    comp_p_b <- -bckd_tot * comp_c_b
+    comp_q_b <- comp_d * comp_s - bckd_total * comp_b_b + comp_c_b
+    comp_p_b <- -bckd_total * comp_c_b
     bckd_b <- (-comp_q_b + sqrt(comp_q_b * comp_q_b - 4 * comp_e_b * comp_p_b)) / 2 / comp_e_b
 
     comp_d_h <- comp_a * kin_phosp_rat_h
-    comp_s_h <- kd_pp2cm + bckd_tot_h
-    comp_b_h <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_h / ki_kic + bt2_inh))
-    comp_c_h <- atp / kd_atp * (1 + kic_h / ki_kic + bt2_inh) + 1 + kic_h / ki_kic + bt2_inh
+    comp_s_h <- kd_pp2cm + bckd_h_total
+    comp_b_h <- 1 / kd_bckd * (conc_atp / kd_atp + (1 + kic_h / ki_kic + bt2_inh))
+    comp_c_h <- conc_atp / kd_atp * (1 + kic_h / ki_kic + bt2_inh) + 1 + kic_h / ki_kic + bt2_inh
     comp_e_h <- -comp_d_h + comp_b_h
-    comp_q_h <- comp_d_h * comp_s_h - bckd_tot_h * comp_b_h + comp_c_h
-    comp_p_h <- -bckd_tot_h * comp_c_h
+    comp_q_h <- comp_d_h * comp_s_h - bckd_h_total * comp_b_h + comp_c_h
+    comp_p_h <- -bckd_h_total * comp_c_h
     bckd_h <- (-comp_q_h + sqrt(comp_q_h * comp_q_h - 4 * comp_e_h * comp_p_h)) / 2 / comp_e_h
 
-    comp_b_hb <- 1 / kd_bckd * (atp / kd_atp + (1 + kic_hb / ki_kic))
-    comp_c_hb <- atp / kd_atp * (1 + kic_hb / ki_kic) + 1 + kic_hb / ki_kic
+    comp_b_hb <- 1 / kd_bckd * (conc_atp / kd_atp + (1 + kic_hb / ki_kic))
+    comp_c_hb <- conc_atp / kd_atp * (1 + kic_hb / ki_kic) + 1 + kic_hb / ki_kic
     comp_e_hb <- -comp_d_h + comp_b_hb
-    comp_q_hb <- comp_d_h * comp_s_h - bckd_tot_h * comp_b_hb + comp_c_hb
-    comp_p_hb <- -bckd_tot_h * comp_c_hb
+    comp_q_hb <- comp_d_h * comp_s_h - bckd_h_total * comp_b_hb + comp_c_hb
+    comp_p_hb <- -bckd_h_total * comp_c_hb
     bckd_hb <- (-comp_q_hb + sqrt(comp_q_hb * comp_q_hb - 4 * comp_e_hb * comp_p_hb)) / 2 / comp_e_hb
 
     # =========================================================================
@@ -550,7 +517,7 @@ Voronova_2022_BT2_qsp <- function() {
     bcaa_hb <- leu_hb + ile_hb + val_hb
     tm <- t * (t > 0)
     d/dt(lvef_dec) <- lvef_to * ((bcaa_h - bcaa_hb) / bcaa_hb * lvef_gain - lvef_dec)
-    lvef_cfb <- -kpr * tm - lvef_dec
+    lvef_cfb <- -slope_lvef_decline_tac * tm - lvef_dec
 
     # =========================================================================
     # Summary read-outs (Figures 2-4). Percent changes are placebo-adjusted
@@ -570,6 +537,6 @@ Voronova_2022_BT2_qsp <- function() {
     oxid <- v_kic + v_kiv + v_kmv
     oxid_h <- v_kic_h + v_kiv_h + v_kmv_h
     ra_sum <- ra_leu + ra_ile + ra_val
-    bcaa_ox_heart <- (oxid_h * v_heart) / (ra_sum * vpl) * 100
+    bcaa_ox_heart <- (oxid_h * v_heart) / (ra_sum * v_plasma_bcaa) * 100
   })
 }

@@ -15,7 +15,7 @@ Lowe_2009_omalizumab <- function() {
   compartmentData <- list(
     depot = list(analyte = "omalizumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "omalizumab", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
+    target_total = list(analyte = "IgE", units = "mg", specimen = "serum", verified = FALSE)
   )
 
   covariateData <- list(
@@ -66,8 +66,8 @@ Lowe_2009_omalizumab <- function() {
     lcl_complex    <- log(0.832); label("Apparent CL of omalizumab-IgE complex at 70 kg (L/day)")                                # Lowe 2009 Table 3 (CL_C/F 0.832 +/- 0.0344)
     lvc            <- log(9.33);  label("Apparent V_d of free omalizumab and free IgE at 70 kg; V_X/f = V_E/f (L)")                      # Lowe 2009 Table 3 (V_X/f & V_E/f 9.33 +/- 0.147)
     lvc_complex    <- log(6.31);  label("Apparent V_d of omalizumab-IgE complex at 70 kg (L)")                                    # Lowe 2009 Table 3 (V_C/f 6.31 +/- 0.196)
-    lp_ige         <- log(1220 / 190.07); label("Apparent IgE production rate at 70 kg, 365 ng/mL baseline IgE; paper: 1220 ug/day / 190 kDa IgE (nmol/day)") # Lowe 2009 Table 3 footnote dagger (R_E/f 1220 +/- 49.9 ug/day)
-    lkd0           <- log(1.81);  label("Equilibrium dissociation constant at central = total_target, 365 ng/mL baseline IgE (nmol/L)") # Lowe 2009 Table 3 (Kd 1.81 +/- 0.0808 nmol/L)
+    lkprod_ige         <- log(1220 / 190.07); label("Apparent IgE production rate at 70 kg, 365 ng/mL baseline IgE; paper: 1220 ug/day / 190 kDa IgE (nmol/day)") # Lowe 2009 Table 3 footnote dagger (R_E/f 1220 +/- 49.9 ug/day)
+    lkd_ref           <- log(1.81);  label("Equilibrium dissociation constant at central = total_target, 365 ng/mL baseline IgE (nmol/L)") # Lowe 2009 Table 3 (Kd 1.81 +/- 0.0808 nmol/L)
 
     # Covariate exponents (power form; Lowe 2009 page 64 Eq. 3 and Table 3 covariate block).
     cov_wt_cl            <- 1.00;   label("Power exponent of body weight on CL_X/F (unitless)")                                            # Lowe 2009 Table 3 (1.00 +/- 0.0662)
@@ -75,11 +75,11 @@ Lowe_2009_omalizumab <- function() {
     cov_wt_cl_complex    <- 0.671;  label("Power exponent of body weight on CL_C/F (unitless)")                                            # Lowe 2009 Table 3 (0.671 +/- 0.108)
     cov_wt_vc            <- 0.828;  label("Power exponent of body weight on V_X/f; = V_E/f (unitless)")                                    # Lowe 2009 Table 3 (0.828 +/- 0.0635)
     cov_wt_vc_complex    <- 0.549;  label("Power exponent of body weight on V_C/f (unitless)")                                             # Lowe 2009 Table 3 (0.549 +/- 0.0936)
-    cov_wt_p_ige         <- 0.491;  label("Power exponent of body weight on R/f (unitless)")                                               # Lowe 2009 Table 3 (0.491 +/- 0.116)
+    cov_wt_kprod_ige         <- 0.491;  label("Power exponent of body weight on R/f (unitless)")                                               # Lowe 2009 Table 3 (0.491 +/- 0.116)
     cov_immunoglobulin_e_cl_ige       <- 0.372;  label("Power exponent of baseline IgE on CL_E/F (unitless)")                                           # Lowe 2009 Table 3 (0.372 +/- 0.0158)
-    cov_immunoglobulin_e_p_ige        <- 0.594;  label("Power exponent of baseline IgE on R/f (unitless)")                                              # Lowe 2009 Table 3 (0.594 +/- 0.0156)
-    cov_immunoglobulin_e_kd0          <- 0.115;  label("Power exponent of baseline IgE on Kd (unitless)")                                               # Lowe 2009 Table 3 (0.115 +/- 0.0142)
-    alpha              <- 0.0902; label("Exponent on total omalizumab to total IgE molar ratio in Kd (unitless)")                        # Lowe 2009 Table 3 (alpha 0.0902 +/- 0.0108)
+    cov_immunoglobulin_e_kprod_ige        <- 0.594;  label("Power exponent of baseline IgE on R/f (unitless)")                                              # Lowe 2009 Table 3 (0.594 +/- 0.0156)
+    cov_immunoglobulin_e_kd_ref          <- 0.115;  label("Power exponent of baseline IgE on Kd (unitless)")                                               # Lowe 2009 Table 3 (0.115 +/- 0.0142)
+    pow_kd_omalizumab_ige_ratio              <- 0.0902; label("Exponent on total omalizumab to total IgE molar ratio in Kd (unitless)")                        # Lowe 2009 Table 3 (alpha 0.0902 +/- 0.0108)
 
     # IIV - log-normal; variance values are the NONMEM omega^2 estimates reported in
     # Table 3 (Lowe 2009 page 67 footnote 'For convenience, inter- and intra-individual
@@ -89,17 +89,17 @@ Lowe_2009_omalizumab <- function() {
     etalcl + etalvc              ~ c(0.162,
                                      0.103, 0.0901)                  # Lowe 2009 Table 3 (CL_X 0.162 +/- 0.0196; V_X = V_E 0.0901 +/- 0.00762; cov 0.103 +/- 0.0183)
     etalcl_ige                   ~ 0.0479                            # Lowe 2009 Table 3 (CL_E variance 0.0479 +/- 0.0208; CV 23%)
-    etalcl_complex + etalp_ige   ~ c(0.0649,
+    etalcl_complex + etalkprod_ige   ~ c(0.0649,
                                      -0.0101, 0.0701)                # Lowe 2009 Table 3 (CL_C 0.0649 +/- 0.00921; R 0.0701 +/- 0.0186; cov -0.0101 +/- 0.00687)
     etalvc_complex               ~ 0.0519                            # Lowe 2009 Table 3 (V_C variance 0.0519 +/- 0.00829; CV 26%)
-    etalkd0                      ~ 0.0991                            # Lowe 2009 Table 3 (Kd variance 0.0991 +/- 0.00722; CV 31%)
+    etalkd_ref                      ~ 0.0991                            # Lowe 2009 Table 3 (Kd variance 0.0991 +/- 0.00722; CV 31%)
 
     # Residual error - log-transformed both sides (LTBS): observations and outputs were
     # natural-log transformed and additive residuals fit on the log scale (Lowe 2009 page
     # 65). Table 3 gives variances, so each log-scale SD is sqrt(variance).
     expSd            <- sqrt(0.0568); label("Residual SD on the log scale, total omalizumab (unitless)")   # Lowe 2009 Table 3 (omalizumab variance 0.0568 +/- 0.00429; CV 24%)
-    expSd_totalIgE   <- sqrt(0.0671); label("Residual SD on the log scale, total IgE (unitless)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
-    expSd_freeIgE    <- sqrt(0.0600); label("Residual SD on the log scale, free IgE (unitless)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
+    expSd_IgE_total   <- sqrt(0.0671); label("Residual SD on the log scale, total IgE (unitless)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
+    expSd_IgE_unbound    <- sqrt(0.0600); label("Residual SD on the log scale, free IgE (unitless)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
   })
 
   model({
@@ -124,8 +124,8 @@ Lowe_2009_omalizumab <- function() {
     vc          <- exp(lvc          + etalvc)         * (WT  / 70 )^cov_wt_vc
     v_ige       <- vc                                                                # V_E/f = V_X/f (Lowe 2009 Table 3 row 'Volume, omalizumab and IgE')
     vc_complex  <- exp(lvc_complex  + etalvc_complex) * (WT  / 70 )^cov_wt_vc_complex
-    p_ige       <- exp(lp_ige       + etalp_ige)      * (WT  / 70 )^cov_wt_p_ige      * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_p_ige
-    kd0         <- exp(lkd0         + etalkd0)                                       * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_kd0
+    kprod_ige       <- exp(lkprod_ige       + etalkprod_ige)      * (WT  / 70 )^cov_wt_kprod_ige      * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_kprod_ige
+    kd_ref         <- exp(lkd_ref         + etalkd_ref)                                       * (IMMUNOGLOBULIN_E / 365)^cov_immunoglobulin_e_kd_ref
 
     # ------------------------------------------------------------------
     # 2. Concentration-dependent equilibrium dissociation constant Kd
@@ -135,8 +135,8 @@ Lowe_2009_omalizumab <- function() {
     # noise can take central slightly negative, where the non-integer
     # power is NaN.
     # ------------------------------------------------------------------
-    ratio_pos <- max(central / total_target, 0)
-    kd <- kd0 * ratio_pos^alpha
+    ratio_pos <- max(central / target_total, 0)
+    kd <- kd_ref * ratio_pos^pow_kd_omalizumab_ige_ratio
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount X_C from the
@@ -146,12 +146,12 @@ Lowe_2009_omalizumab <- function() {
     # The discriminant equals (XT - ET)^2 + Kd_eff * (2*XT + 2*ET + Kd_eff)
     # and is non-negative for all physical XT, ET, Kd, V's.
     # ------------------------------------------------------------------
-    S   <- central + total_target + kd * vc * v_ige / vc_complex
-    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * total_target))
+    S   <- central + target_total + kd * vc * v_ige / vc_complex
+    X_C <- 0.5 * (S - sqrt(S * S - 4 * central * target_total))
 
     # Free / complex concentrations in nmol/L (= nM).
-    C_fX <- (central       - X_C) / vc
-    C_fE <- (total_target  - X_C) / v_ige
+    C_X_unbound <- (central       - X_C) / vc
+    C_E_unbound <- (target_total  - X_C) / v_ige
     C_C  <-  X_C                  / vc_complex
 
     # ------------------------------------------------------------------
@@ -162,12 +162,12 @@ Lowe_2009_omalizumab <- function() {
     # = nmol/day.
     # ------------------------------------------------------------------
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot * (1000 / MWX) - cl     * C_fX - cl_complex * C_C
-    d/dt(total_target) <-  p_ige                     - cl_ige * C_fE - cl_complex * C_C
+    d/dt(central)      <-  ka * depot * (1000 / MWX) - cl     * C_X_unbound - cl_complex * C_C
+    d/dt(target_total) <-  kprod_ige                     - cl_ige * C_E_unbound - cl_complex * C_C
 
     # Initial total IgE amount at t = 0 (no drug, so total IgE = free IgE):
     #   total_target(0) = (IMMUNOGLOBULIN_E [ng/mL] / MWE [kDa]) * V_E [L] = nmol.
-    total_target(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
+    target_total(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
 
     # ------------------------------------------------------------------
     # 5. Observation outputs in ng/mL (Lowe 2009 Methods page 64: 'the
@@ -175,12 +175,12 @@ Lowe_2009_omalizumab <- function() {
     # omalizumab and IgE concentrations'). 1 nmol/L * MW_kDa = MW_kDa
     # ng/mL.
     # ------------------------------------------------------------------
-    Cc        <- (C_fX + C_C) * MWX
-    totalIgE  <- (C_fE + C_C) * MWE
-    freeIgE   <-  C_fE        * MWE
+    Cc        <- (C_X_unbound + C_C) * MWX
+    IgE_total  <- (C_E_unbound + C_C) * MWE
+    IgE_unbound   <-  C_E_unbound        * MWE
 
     Cc        ~ lnorm(expSd)
-    totalIgE  ~ lnorm(expSd_totalIgE)
-    freeIgE   ~ lnorm(expSd_freeIgE)
+    IgE_total  ~ lnorm(expSd_IgE_total)
+    IgE_unbound   ~ lnorm(expSd_IgE_unbound)
   })
 }

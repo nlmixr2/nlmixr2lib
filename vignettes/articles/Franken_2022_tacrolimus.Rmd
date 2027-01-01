@@ -36,7 +36,7 @@ $$\frac{dC_{IC}}{dt} = K_{WB\text{-}IC}\left(R_{WB:IC}\,C_{WB} - C_{IC}\right)$$
 
 The equilibration rate constant $K_{WB\text{-}IC}$ could not be estimated from
 trough samples and was fixed at 0.9 1/h. The steady-state ratio $R_{WB:IC}$
-(here `ppc`, the canonical effect-compartment pseudo-partition coefficient)
+(here `ratio_pbmc_blood`, the canonical effect-compartment pseudo-partition coefficient)
 was estimated with a power effect of lean body weight and of haematocrit
 (Equation 4).
 
@@ -77,14 +77,14 @@ intracellular parameters and the residual errors.
 | CL/F and V1/F centring values (55.72 y, 42 g/L, 1.93 m^2, 134.98 umol/L, 34 %, 58.94 kg) | n/a | Andrews 2019 Data S1, as in `Andrews_2019_tacrolimus` |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 38.6, 49.2, 53.0, 78.7 %CV, fixed | Table 2 'IIV' |
 | `lke0` | log(0.9) 1/h, fixed | Table 2 'K WB-IC'; Results 3.2; Data S1 `THETA(4)` |
-| `lppc` | log(14100 / 1000) | Table 2 'R WB:IC' final model; Equation 4; Data S1 `THETA(5)` |
-| `cov_lbm_ppc` | 1.01 | Table 2 'Covariate effect on R WB:IC'; Equation 4 |
-| `cov_hct_ppc` | -1.22 | Table 2; Equation 4 |
-| `etalppc` | 38.9 %CV -> 0.140910 | Table 2 'IIV R WB-IC' |
+| `lratio_pbmc_blood` | log(14100 / 1000) | Table 2 'R WB:IC' final model; Equation 4; Data S1 `THETA(5)` |
+| `cov_lbm_ratio_pbmc_blood` | 1.01 | Table 2 'Covariate effect on R WB:IC'; Equation 4 |
+| `cov_hct_ratio_pbmc_blood` | -1.22 | Table 2; Equation 4 |
+| `etalratio_pbmc_blood` | 38.9 %CV -> 0.140910 | Table 2 'IIV R WB-IC' |
 | `propSd` | 0.611 | Table 2 'Proportional WB'; Data S1 `THETA(1)` |
 | `propSd_Cpbmc`, `addSd_Cpbmc` | 0.184, 36.8 ng/mL | Table 2 'Proportional IC', 'Additive IC'; Data S1 `THETA(2)`, `THETA(3)` |
 | `d/dt(effect)` | n/a | Equation 3; Data S1 `DADT(4) = K24*(RPIC*(A(2)/V2)-A(4))` |
-| `ppc` covariate model | n/a | Equation 4; Data S1 `RPIC = THETA(5)*(LBW/59.5)**THETA(6)*(HCT/0.34)**THETA(7)` |
+| `ratio_pbmc_blood` covariate model | n/a | Equation 4; Data S1 `RPIC = THETA(5)*(LBW/59.5)**THETA(6)*(HCT/0.34)**THETA(7)` |
 | `Cc <- central / vc * 1000` | n/a | Data S1 `S2 = V2 / 1000` |
 | Residual error | n/a | Data S1 `$ERROR` (CMT 2 proportional; CMT 4 additive + proportional; `$SIGMA` 1 FIX) |
 
@@ -219,7 +219,7 @@ interval but long enough to blunt the absorption peak.
 # Replicate Figure 4 and Supplementary Table S1
 
 The Supplementary Table S1 interquartile ranges are as wide as the 38.9 %
-inter-individual variability of `ppc` alone predicts. For example, the IC IQR
+inter-individual variability of `ratio_pbmc_blood` alone predicts. For example, the IC IQR
 at haematocrit 0.28 is 0.77-1.28 times the median, against
 exp(-/+0.674 x 0.375) = 0.78-1.29. So the published simulation varied only
 that random effect and kept the whole-blood layer at its typical values. The
@@ -339,10 +339,10 @@ ggplot(trough, aes(scenario, ratio)) +
 ```
 
 Supplementary Table S1 reports the ratio as whole blood over intracellular,
-the reciprocal of `ppc`. The typical-value ratio is exact, because it comes
+the reciprocal of `ratio_pbmc_blood`. The typical-value ratio is exact, because it comes
 from a solve with no random effects. The stochastic median and IQR come from
 the 200-patient simulation. The ratio barely depends on how long dosing has
-run: it is `ppc` scaled by a small lag factor from the effect compartment.
+run: it is `ratio_pbmc_blood` scaled by a small lag factor from the effect compartment.
 
 ```{r table-s1}
 s1 <- trough |>
@@ -471,7 +471,7 @@ run_nca <- function(conc_col) {
 nca_wb <- run_nca("Cc")
 nca_ic <- run_nca("Cpbmc")
 
-ppc_typ <- sim_nca |> dplyr::distinct(scenario, ppc)
+ppc_typ <- sim_nca |> dplyr::distinct(scenario, ratio_pbmc_blood)
 nca_tab <- nca_wb |>
   dplyr::inner_join(nca_ic, by = "scenario", suffix = c("_wb", "_ic")) |>
   dplyr::inner_join(ppc_typ, by = "scenario") |>
@@ -483,20 +483,20 @@ nca_tab <- nca_wb |>
 
 nca_tab |>
   dplyr::select(scenario, cmax_wb, cmin_wb, auclast_wb, cmax_ic, cmin_ic,
-                auclast_ic, auc_ratio, ppc) |>
+                auclast_ic, auc_ratio, ratio_pbmc_blood) |>
   dplyr::rename(
     "Scenario" = scenario,
     "WB Cmax (ng/mL)" = cmax_wb, "WB Cmin (ng/mL)" = cmin_wb,
     "WB AUCtau (ng*h/mL)" = auclast_wb,
     "IC Cmax (ng/mL)" = cmax_ic, "IC Cmin (ng/mL)" = cmin_ic,
     "IC AUCtau (ng*h/mL)" = auclast_ic,
-    "AUC IC/WB" = auc_ratio, "ppc" = ppc
+    "AUC IC/WB" = auc_ratio, "ratio_pbmc_blood" = ratio_pbmc_blood
   ) |>
   knitr::kable(digits = 3, caption = "Steady-state NCA (PKNCA) over one 12 h interval, 4 mg twice daily, typical values.")
 
 # Exact identity, so a tight bound; the only error is the trapezoid rule on
 # the 0.05 h output grid.
-stopifnot(max(abs(nca_tab$auc_ratio / nca_tab$ppc - 1)) < 1e-3)
+stopifnot(max(abs(nca_tab$auc_ratio / nca_tab$ratio_pbmc_blood - 1)) < 1e-3)
 ```
 
 # Simulated cohort versus the reported individual ratios
@@ -504,8 +504,8 @@ stopifnot(max(abs(nca_tab$auc_ratio / nca_tab$ppc - 1)) < 1e-3)
 Section 3.6 gives the median individual $R_{WB:IC}$ as 14371 (IQR
 13060-17937) in the 16 patients with biopsy-proven acute rejection and 12274
 (IQR 10708-15159) in the 158 without. These are empirical Bayes estimates on
-the paper's scale, which is `ppc` x 1000. Below they are set beside the
-`ppc` distribution of a virtual cohort whose lean body mass and haematocrit
+the paper's scale, which is `ratio_pbmc_blood` x 1000. Below they are set beside the
+`ratio_pbmc_blood` distribution of a virtual cohort whose lean body mass and haematocrit
 are drawn to match the Table 1 medians and IQRs. Empirical Bayes estimates
 are pulled towards the typical value (33 % shrinkage, Table 2), so this is a
 context check rather than a gate.
@@ -532,7 +532,7 @@ tibble::tibble(
   `Q1` = c(quantile(cohort$ppc_x1000, 0.25), 10708, 13060),
   `Q3` = c(quantile(cohort$ppc_x1000, 0.75), 15159, 17937)
 ) |>
-  knitr::kable(digits = 0, caption = "Individual R WB:IC (ppc x 1000) in a virtual cohort and as reported in Section 3.6.")
+  knitr::kable(digits = 0, caption = "Individual R WB:IC (ratio_pbmc_blood x 1000) in a virtual cohort and as reported in Section 3.6.")
 ```
 
 The simulated median sits close to the typical value of 14100, as it must.
@@ -567,7 +567,7 @@ value lies inside the range of the individual estimates the paper reports.
   whole-blood concentration in mg/L (`A(2)/V2`, dose in mg and volume in L).
   The intracellular state is in ug/L (Supplementary Table S1). The estimate
   14100 therefore carries a factor of 1000. This model drives the effect
-  compartment with `Cc` in ng/mL (= ug/L), so `ppc` = 14100 / 1000 = 14.1,
+  compartment with `Cc` in ng/mL (= ug/L), so `ratio_pbmc_blood` = 14100 / 1000 = 14.1,
   the "14-fold higher concentration in the PBMCs" of Results 3.2.
 - **Ratio naming in the paper.** Table 2 and Equation 4 call the estimated
   quantity $R_{WB:IC}$, but it is the intracellular:whole-blood ratio (14.1).

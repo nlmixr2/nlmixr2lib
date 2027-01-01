@@ -103,6 +103,8 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_peripheral1", "lk_peripheral2", "lk_lesion", "lk_lung", "lf_lesion_lung_volume")
+
   ini({
     # ---------------------------------------------------------------------
     # Absorption and saturable bioavailability.
@@ -133,7 +135,7 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     # ---------------------------------------------------------------------
     lbpr     <- fixed(log(1.65))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pretomanid BP = 1.65 (reference 13); ESM S2 BP = 1.65
     cov_wt_cl <- fixed(0.75)        ; label("Allometric exponent on CL (unitless)")                 # Methods 2.2 (reference 20); ESM S2 (BW/70)^0.75
-    lvlef   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
+    lf_lesion_lung_volume   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
 
     # ---------------------------------------------------------------------
     # Between-subject variability -- 40% log-normal (Table 1). ESM S2 applies
@@ -164,7 +166,7 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     kpt1   <- exp(lk_peripheral2 + etalk_peripheral2)
     ft1    <- frac_peripheral2
     bpr     <- exp(lbpr)
-    vlef   <- exp(lvlef)
+    f_lesion_lung_volume   <- exp(lf_lesion_lung_volume)
 
     # -------------------------------------------------------------------
     # 2. Human physiology from body weight (ESM S2; Brown 1997 = ref 15).
@@ -176,13 +178,13 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     qt1    <- qc * ft1               # flow to peripheral2
     vlu    <- 0.0076 * WT            # total lung volume; Brown 1997 Table 7
     vbl    <- (0.0514 + 0.0257) * WT # blood reservoir = venous + arterial
-    vt_tot <- WT - vlu - vbl         # residual body volume
-    vt     <- vt_tot * (1 - ft1)     # peripheral1 volume
-    vt1    <- vt_tot * ft1           # peripheral2 volume
+    vt_total <- WT - vlu - vbl         # residual body volume
+    vt     <- vt_total * (1 - ft1)     # peripheral1 volume
+    vt1    <- vt_total * ft1           # peripheral2 volume
 
     # Lesion and uninvolved-lung volumes and exchange rate constants
     # k_i = Qc / V_i (main-text equation 2).
-    vle <- vlef * vlu
+    vle <- f_lesion_lung_volume * vlu
     vul <- vlu - vle
     kle <- qc / vle
     kul <- qc / vul

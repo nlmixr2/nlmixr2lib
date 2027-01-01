@@ -67,6 +67,8 @@ Sathe_2025b_sacituzumab_os <- function() {
     notes = "191 deaths (69.0%; Table S4). The proportional-hazards assumption was formally violated for CAVG_tAB, but Schoenfeld and Martingale residuals showed limited bias and the model was accepted (Supplementary Section 1). Prior treatment, body weight, age, race, region, number of prior lines, ECOG performance status, Trop-2 H score and UGT1A1 genotype were screened and not retained."
   )
 
+  paper_specific_parameters <- c("ch0_os_12mo")
+
   ini({
     # Sathe 2025b Supplementary Table S10, OS rows (log-hazard scale;
     # positive = higher risk of death).

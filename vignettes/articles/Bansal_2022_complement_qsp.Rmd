@@ -66,7 +66,7 @@ blood cells per liter). Erythrocyte surface regulator densities are set to
 `C34b*/cell = 4e6`, `DAF/cell = 3300`, `CD59/cell = 25000`, `CR1/cell = 1000`,
 and `SA/cell = 7e8`. Regulator-deficiency disease states are simulated by
 reducing `CD59_per_cell` by 99% (paroxysmal nocturnal hemoglobinuria, PNH),
-`ks_FH_fluid` to 40% or 50% of baseline (atypical hemolytic uremic syndrome,
+`ksyn_FH_fluid` to 40% or 50% of baseline (atypical hemolytic uremic syndrome,
 aHUS), `CR1_per_cell` by 99% (systemic lupus erythematosus, SLE), or
 `DAF_per_cell` by 99%.
 
@@ -90,24 +90,24 @@ translation of `Complement_model_Jan22.mat`:
   kinetic, regulator-density, synthesis, and degradation constants) plus 7
   derived kinetic parameters computed inside `model()` per SimBiology
   `initialAssignment` rules and 32 algebraic summary outputs (`surface_MAC`,
-  `fluid_MAC`, `Lysis`, `Total_C3bBb`, `Total_Surf_iC3b_perRBC`, etc.).
+  `fluid_MAC`, `Lysis`, `C3bBb_total`, `Surf_iC3b_perRBC_total`, etc.).
 
 ```{r source-trace-table, echo = FALSE}
 core_tbl <- tibble::tribble(
   ~Species, ~`Table 1 Conc (uM)`, ~`ini() Initial (uM)`, ~`Table 1 t1/2`, ~`kd (1/min)`, ~`ks (uM/min)`, ~Source,
-  "C3",   6.486, base_params[["fluid_C3_0"]],  "49-69 h",  base_params[["kd_C3_fluid"]],  base_params[["ks_C3_fluid"]],  "Table 1; MAT Y0(103), P0(55,103)",
-  "FB",   2.151, base_params[["fluid_FB_0"]],  "34.65 h",  base_params[["kd_FB_fluid"]],  base_params[["ks_FB_fluid"]],  "Table 1; MAT Y0(105), P0(57,109)",
-  "FD",   0.058, base_params[["fluid_FD_0"]],  "0.87 h",   base_params[["kd_FD_fluid"]],  base_params[["ks_FD_fluid"]],  "Table 1; MAT Y0(107), P0(59,110)",
-  "FH",   3.226, base_params[["fluid_FH_0"]],  "6 days",   base_params[["kd_FH_fluid"]],  base_params[["ks_FH_fluid"]],  "Table 1; MAT Y0(116), P0(68,111)",
-  "FI",   0.386, base_params[["fluid_FI_0"]],  "45 h",     base_params[["kd_FI_fluid"]],  base_params[["ks_FI_fluid"]],  "Table 1; MAT Y0(119), P0(71,112)",
-  "FPn",  0.031, base_params[["fluid_FPn_0"]], "73.2 h",   base_params[["kd_FP_fluid"]],  base_params[["ks_FP_fluid"]],  "Table 1 (trimer); MAT Y0(150), P0(101,113)",
-  "C5",   0.395, base_params[["fluid_C5_0"]],  "34.65 h",  base_params[["kd_C5_fluid"]],  base_params[["ks_C5_fluid"]],  "Table 1; MAT Y0(122), P0(75,104)",
-  "C6",   0.610, base_params[["fluid_C6_0"]],  "30-50 min",base_params[["kd_C6_fluid"]],  base_params[["ks_C6_fluid"]],  "Table 1; MAT Y0(125), P0(78,105)",
-  "C7",   0.606, base_params[["fluid_C7_0"]],  "61 h",     base_params[["kd_C7_fluid"]],  base_params[["ks_C7_fluid"]],  "Table 1; MAT Y0(127), P0(80,106)",
-  "C8",   0.364, base_params[["fluid_C8_0"]],  "48 h",     base_params[["kd_C8_fluid"]],  base_params[["ks_C8_fluid"]],  "Table 1; MAT Y0(130), P0(83,107)",
-  "C9",   0.845, base_params[["fluid_C9_0"]],  "48 h",     base_params[["kd_C9_fluid"]],  base_params[["ks_C9_fluid"]],  "Table 1; MAT Y0(134), P0(87,108)",
-  "Cn",   3.750, base_params[["fluid_Cn_0"]],  "48 h",     base_params[["kd_Cn_fluid"]],  base_params[["ks_Cn_fluid"]],  "Table 1; MAT Y0(132), P0(85,115)",
-  "Vn",   6.786, base_params[["fluid_Vn_0"]],  "48 h",     base_params[["kd_Vn_fluid"]],  base_params[["ks_Vn_fluid"]],  "Table 1; MAT Y0(133), P0(86,114)"
+  "C3",   6.486, base_params[["fluid_C3_0"]],  "49-69 h",  base_params[["kd_C3_fluid"]],  base_params[["ksyn_C3_fluid"]],  "Table 1; MAT Y0(103), P0(55,103)",
+  "FB",   2.151, base_params[["fluid_FB_0"]],  "34.65 h",  base_params[["kd_FB_fluid"]],  base_params[["ksyn_FB_fluid"]],  "Table 1; MAT Y0(105), P0(57,109)",
+  "FD",   0.058, base_params[["fluid_FD_0"]],  "0.87 h",   base_params[["kd_FD_fluid"]],  base_params[["ksyn_FD_fluid"]],  "Table 1; MAT Y0(107), P0(59,110)",
+  "FH",   3.226, base_params[["fluid_FH_0"]],  "6 days",   base_params[["kd_FH_fluid"]],  base_params[["ksyn_FH_fluid"]],  "Table 1; MAT Y0(116), P0(68,111)",
+  "FI",   0.386, base_params[["fluid_FI_0"]],  "45 h",     base_params[["kd_FI_fluid"]],  base_params[["ksyn_FI_fluid"]],  "Table 1; MAT Y0(119), P0(71,112)",
+  "FPn",  0.031, base_params[["fluid_FPn_0"]], "73.2 h",   base_params[["kd_FP_fluid"]],  base_params[["ksyn_FP_fluid"]],  "Table 1 (trimer); MAT Y0(150), P0(101,113)",
+  "C5",   0.395, base_params[["fluid_C5_0"]],  "34.65 h",  base_params[["kd_C5_fluid"]],  base_params[["ksyn_C5_fluid"]],  "Table 1; MAT Y0(122), P0(75,104)",
+  "C6",   0.610, base_params[["fluid_C6_0"]],  "30-50 min",base_params[["kd_C6_fluid"]],  base_params[["ksyn_C6_fluid"]],  "Table 1; MAT Y0(125), P0(78,105)",
+  "C7",   0.606, base_params[["fluid_C7_0"]],  "61 h",     base_params[["kd_C7_fluid"]],  base_params[["ksyn_C7_fluid"]],  "Table 1; MAT Y0(127), P0(80,106)",
+  "C8",   0.364, base_params[["fluid_C8_0"]],  "48 h",     base_params[["kd_C8_fluid"]],  base_params[["ksyn_C8_fluid"]],  "Table 1; MAT Y0(130), P0(83,107)",
+  "C9",   0.845, base_params[["fluid_C9_0"]],  "48 h",     base_params[["kd_C9_fluid"]],  base_params[["ksyn_C9_fluid"]],  "Table 1; MAT Y0(134), P0(87,108)",
+  "Cn",   3.750, base_params[["fluid_Cn_0"]],  "48 h",     base_params[["kd_Cn_fluid"]],  base_params[["ksyn_Cn_fluid"]],  "Table 1; MAT Y0(132), P0(85,115)",
+  "Vn",   6.786, base_params[["fluid_Vn_0"]],  "48 h",     base_params[["kd_Vn_fluid"]],  base_params[["ksyn_Vn_fluid"]],  "Table 1; MAT Y0(133), P0(86,114)"
 )
 knitr::kable(
   core_tbl,
@@ -234,22 +234,22 @@ in Michaelis-Menten cleavage reactions and are neither consumed nor produced by
 any binding reaction. Their exact steady states are therefore closed-form ratios
 of zero-order synthesis to first-order degradation:
 
-* `FD* = ks_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L`
-* `FI* = ks_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L`
+* `FD* = ksyn_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L`
+* `FI* = ksyn_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L`
 
-For `fluid_C3`, net production `ks_C3_fluid` balances first-order catabolism
+For `fluid_C3`, net production `ksyn_C3_fluid` balances first-order catabolism
 (`kd_C3_fluid * C3`) plus spontaneous tickover hydrolysis (`k_cat_C3_H2O * C3`)
 plus convertase cleavage (`C3(H2O)Bb`, `C3bBb`, `C3bBbP` in fluid and on surface).
 
 ```{r mass-balance-check}
-fd_exact <- base_params[["ks_FD_fluid"]] / base_params[["kd_FD_fluid"]]
-fi_exact <- base_params[["ks_FI_fluid"]] / base_params[["kd_FI_fluid"]]
+fd_exact <- base_params[["ksyn_FD_fluid"]] / base_params[["kd_FD_fluid"]]
+fi_exact <- base_params[["ksyn_FI_fluid"]] / base_params[["kd_FI_fluid"]]
 fd_rel <- abs(ss_row$fluid_FD - fd_exact) / fd_exact
 fi_rel <- abs(ss_row$fluid_FI - fi_exact) / fi_exact
 
 # At steady state, C3 clearance by hydrolysis + enzymatic cleavage accounts for the
 # difference between C3 synthesis and baseline C3 catabolism:
-c3_syn <- base_params[["ks_C3_fluid"]]
+c3_syn <- base_params[["ksyn_C3_fluid"]]
 c3_deg <- base_params[["kd_C3_fluid"]] * ss_row$fluid_C3
 c3_hyd <- base_params[["k_cat_C3_H2O"]] * ss_row$fluid_C3
 c3_c3a_out <- base_params[["kd_C3a_fluid"]] * ss_row$fluid_C3a
@@ -318,7 +318,7 @@ FI are also added (Pangburn et al. 1981).
 
 ```{r figure-4}
 p_closed <- base_params
-p_closed[grepl("^(ks|kd)_", names(p_closed))] <- 0
+p_closed[grepl("^(ksyn|kd)_", names(p_closed))] <- 0
 p_closed[grepl("_0$", names(p_closed))] <- 0
 p_closed["surface_Cells"] <- 0
 c3_init_val <- base_params[["fluid_C3_0"]]
@@ -424,7 +424,7 @@ dis_specs <- list(
   `CR1(-)` = list(p = replace(base_params, "CR1_per_cell", base_params[["CR1_per_cell"]] * 0.01), yr = 2),
   `DAF(-)` = list(p = replace(base_params, "DAF_per_cell", base_params[["DAF_per_cell"]] * 0.01), yr = 2),
   `CD59(-)` = list(p = replace(base_params, "CD59_per_cell", base_params[["CD59_per_cell"]] * 0.01), yr = 2),
-  `FH def (50%)` = list(p = replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * 0.50), yr = 10)
+  `FH def (50%)` = list(p = replace(base_params, "ksyn_FH_fluid", base_params[["ksyn_FH_fluid"]] * 0.50), yr = 10)
 )
 
 dis_df <- dplyr::bind_rows(lapply(names(dis_specs), function(nm) {
@@ -480,7 +480,7 @@ fig8a_df <- tibble::tibble(
   CR1_per_RBC = cr1_vals,
   ln_iC3b_per_RBC = vapply(cr1_vals, function(v) {
     r <- solve_qsp(params = replace(base_params, "CR1_per_cell", v), times = c(0, 1440 * 365 * 2))
-    log(r$Total_Surf_iC3b_perRBC[nrow(r)])
+    log(r$Surf_iC3b_perRBC_total[nrow(r)])
   }, numeric(1))
 )
 fit8a <- lm(ln_iC3b_per_RBC ~ CR1_per_RBC, data = fig8a_df)
@@ -515,7 +515,7 @@ stopifnot(abs(int8a - 6.4523) / 6.4523 < 0.005)
 fh_pct <- c(1, 5, 10, 20, 30, 40, 50, 60, 80, 100)
 fig8d_df <- dplyr::bind_rows(lapply(fh_pct, function(pct) {
   r <- solve_qsp(
-    params = replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * pct / 100),
+    params = replace(base_params, "ksyn_FH_fluid", base_params[["ksyn_FH_fluid"]] * pct / 100),
     times = c(0, 1440 * 365 * 5),
     rtol = 1e-6, atol = 1e-10
   )
@@ -554,9 +554,9 @@ multipliers `fact1` and `fact2` in `Complement_Treatments.m`) in both PNH
 ```{r figures-9-10}
 run_treatment_sweep <- function(disease_params, horizon_yr, disease_label) {
   ks_map <- c(
-    C3i = "ks_C3_fluid", FBi = "ks_FB_fluid", FDi = "ks_FD_fluid",
-    C5i = "ks_C5_fluid", C6i = "ks_C6_fluid", C7i = "ks_C7_fluid",
-    C8i = "ks_C8_fluid", C9i = "ks_C9_fluid", FPi = "ks_FP_fluid"
+    C3i = "ksyn_C3_fluid", FBi = "ksyn_FB_fluid", FDi = "ksyn_FD_fluid",
+    C5i = "ksyn_C5_fluid", C6i = "ksyn_C6_fluid", C7i = "ksyn_C7_fluid",
+    C8i = "ksyn_C8_fluid", C9i = "ksyn_C9_fluid", FPi = "ksyn_FP_fluid"
   )
   kd_map <- c(
     C3bi = "kd_C3b_fluid", C3bBi = "kd_C3bB_fluid",
@@ -599,7 +599,7 @@ run_treatment_sweep <- function(disease_params, horizon_yr, disease_label) {
 }
 
 p_pnh <- replace(base_params, "CD59_per_cell", base_params[["CD59_per_cell"]] / 100)
-p_ahus <- replace(base_params, "ks_FH_fluid", base_params[["ks_FH_fluid"]] * 0.40)
+p_ahus <- replace(base_params, "ksyn_FH_fluid", base_params[["ksyn_FH_fluid"]] * 0.40)
 
 fig9_df <- run_treatment_sweep(p_pnh, 2, "CD59(-)")
 fig10_df <- run_treatment_sweep(p_ahus, 10, "FHdef")
@@ -662,8 +662,8 @@ stopifnot(fig10_df$Lysis[fig10_df$Target == "C6i" & fig10_df$Inhibition == "99% 
      compared with both Table 1 of the main text and `Complement_model_Jan22.mat`
      (`3.750` and `6.785714 umol/L`). The MAT / Table 1 values are used.
   2. Full-precision MAT values differ slightly from rounded or earlier entries
-     in Supplement 1 for `ks_FP_fluid` (`8.621667e-5` vs `6.8973e-5 umol/(L*min)`),
-     `ks_C3_fluid` (`2.513077e-3` vs `0.0025 umol/(L*min)`), `k_C3bBPclose_on`
+     in Supplement 1 for `ksyn_FP_fluid` (`8.621667e-5` vs `6.8973e-5 umol/(L*min)`),
+     `ksyn_C3_fluid` (`2.513077e-3` vs `0.0025 umol/(L*min)`), `k_C3bBPclose_on`
      (`2.175 = 2.5 * k_C3bP_on` vs `2.18`), `k_deg_C3bBb_DAF` (`0.924196` vs
      `0.924`), and terminal-complex degradation rates (`0.01155` vs `0.011552453
      1/min`). The MAT values are used and reproduce all 282 nonzero states of the

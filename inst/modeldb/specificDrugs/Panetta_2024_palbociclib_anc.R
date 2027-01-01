@@ -80,6 +80,8 @@ Panetta_2024_palbociclib_anc <- function() {
     notes = "Estimated in Monolix 2023R1 by SAEM with the palbociclib pharmacokinetics fixed to each individual's post hoc estimates (section 2.4.2). Observed outcomes from the individual model estimates over courses 1 and 2: median (5th-95th percentile) time below 1.5, 1.0 and 0.5 x 10^3/uL was 15 (0, 35), 4 (0, 21) and 0 (0, 11) days per course, and the median nadir was 1.0 (0.4, 3.3) x 10^3/uL. Courses 3 and 4 were predicted without bias (median residual -6.1%, p = 0.22), i.e. the neutropenia was reversible and not cumulative."
   )
 
+  paper_specific_parameters <- c("logitratio_ktr_kin")
+
   ini({
     # =========================================================================
     # PALBOCICLIB PK LAYER. Panetta 2024 Table 2, AST column (the final model).
@@ -142,7 +144,7 @@ Panetta_2024_palbociclib_anc <- function() {
     #   fk_bp = 0.78 / 0.90 = 0.866667,  logit(0.866667) = log(6.5) = 1.8718.
     # Cross-check: the Discussion quotes a mean transit time of 5.12 days and
     # section 2.4.1 defines it as 4 / k_bp; 4 / 0.78 = 5.128 days.
-    logitfktr <- qlogis(0.78 / 0.90)
+    logitratio_ktr_kin <- qlogis(0.78 / 0.90)
     label("logit(fk_bp): logit of the transit rate constant expressed as a fraction of kin (unitless)")  # Table 3A: k_bp = 0.78 /day (RSE 3.5%) with kin = 0.90 /day
 
     lkout <- fixed(log(4.80)); label("kout: elimination rate of circulating neutrophils (1/day)")  # Table 3A: kout = 4.80 /day, reported as Fixed
@@ -167,7 +169,7 @@ Panetta_2024_palbociclib_anc <- function() {
     # Both are checked by round-trip: expit(1.8718 +/- 0.1125) gives k_bp
     # between 0.767 and 0.792 /day, a 1.5% CV, and expit(1.8718 +/- 0.4350)
     # gives 0.727 to 0.819 /day, a 5.8% CV.
-    etalogitfktr ~ 0.1125^2  # Table 3A: IIV k_bp = 1.5% (RSE 203.4%)
+    etalogitratio_ktr_kin ~ 0.1125^2  # Table 3A: IIV k_bp = 1.5% (RSE 203.4%)
 
     etaiov_kin_1  ~ log(0.143^2 + 1)
     label("Inter-occasion variability in kin, occasion 1 (log-scale variance)")   # Table 3A: IOV kin  = 14.3% (RSE 54.3%) -> 0.02024
@@ -175,9 +177,9 @@ Panetta_2024_palbociclib_anc <- function() {
     etaiov_ic50_1 ~ log(0.242^2 + 1)
     label("Inter-occasion variability in IC50, occasion 1 (log-scale variance)")  # Table 3A: IOV IC50 = 24.2% (RSE 149.4%) -> 0.05692
     etaiov_ic50_2 ~ fix(log(0.242^2 + 1))                                         # same IOV magnitude on occasion 2
-    etaiov_fktr_1 ~ 0.4350^2
+    etaiov_ratio_ktr_kin_1 ~ 0.4350^2
     label("Inter-occasion variability in logit(fk_bp), occasion 1 (logit-scale variance)")  # Table 3A: IOV k_bp = 5.8% (RSE 123.7%)
-    etaiov_fktr_2 ~ fix(0.4350^2)                                                  # same IOV magnitude on occasion 2
+    etaiov_ratio_ktr_kin_2 ~ fix(0.4350^2)                                                  # same IOV magnitude on occasion 2
 
     # CL/F inter-occasion variability carried over from the PK layer.
     etaltlag ~ 0.67^2  # Table 2, AST column: IIV Tlag = 0.67 (reported as a standard deviation)
@@ -203,7 +205,7 @@ Panetta_2024_palbociclib_anc <- function() {
     iov_cl   <- oc1 * etaiov_cl_1   + oc2 * etaiov_cl_2
     iov_kin  <- oc1 * etaiov_kin_1  + oc2 * etaiov_kin_2
     iov_ic50 <- oc1 * etaiov_ic50_1 + oc2 * etaiov_ic50_2
-    iov_fktr <- oc1 * etaiov_fktr_1 + oc2 * etaiov_fktr_2
+    iov_ratio_ktr_kin <- oc1 * etaiov_ratio_ktr_kin_1 + oc2 * etaiov_ratio_ktr_kin_2
 
     # ---- 2. Individual parameters ----
     tlag <- exp(ltlag + etaltlag)
@@ -218,8 +220,8 @@ Panetta_2024_palbociclib_anc <- function() {
     hill  <- exp(lhill)
     # k_bp = fk_bp * kin with fk_bp in (0, 1), so kin > k_bp always holds and
     # the feedback constant km_fb below is always positive.
-    fktr <- expit(logitfktr + etalogitfktr + iov_fktr)
-    ktr  <- fktr * kin
+    ratio_ktr_kin <- expit(logitratio_ktr_kin + etalogitratio_ktr_kin + iov_ratio_ktr_kin)
+    ktr  <- ratio_ktr_kin * kin
 
     # ---- 3. Palbociclib PK: one compartment, first-order absorption ----
     kel <- cl / vc
@@ -241,7 +243,7 @@ Panetta_2024_palbociclib_anc <- function() {
     # is 0.866667 / 0.133333 * 3.95 = 25.675 x 10^3/uL. Written in the
     # cancelled form because it is numerically safer and algebraically
     # identical.
-    km_fb <- fktr / (1 - fktr) * rbase
+    km_fb <- ratio_ktr_kin / (1 - ratio_ktr_kin) * rbase
 
     # ---- 6. Neutrophil dynamics: Equations 1-5 ----
     # Equation 1 as printed omits the trailing N_PBM factor on the bracketed

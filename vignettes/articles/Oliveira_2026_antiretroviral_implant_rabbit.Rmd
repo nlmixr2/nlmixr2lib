@@ -360,12 +360,12 @@ absorbed:
 weibull_F <- function(drug, t) {
   p <- typ[[drug]]$theta
   finf <- exp(p[["lfdepot"]])
-  s1 <- exp(-(exp(p[["lra"]]) * t)^exp(p[["lgam1"]]))
+  s1 <- exp(-(exp(p[["lrate_weibull"]]) * t)^exp(p[["lshape_weibull"]]))
   if (drug == "bictegravir") {
     finf * (1 - s1)
   } else {
     f1 <- plogis(p[["logitfrel"]])
-    s2 <- exp(-(exp(p[["lra2"]]) * t)^exp(p[["lgam2"]]))
+    s2 <- exp(-(exp(p[["lrate_weibull_depot2"]]) * t)^exp(p[["lshape_weibull_depot2"]]))
     finf * (f1 * (1 - s1) + (1 - f1) * (1 - s2))
   }
 }

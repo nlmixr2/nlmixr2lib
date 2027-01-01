@@ -23,13 +23,13 @@ Sadeghipour_2020_EGF_mouse <- function() {
   # tracerFree / tracerBound / controlFree are genuinely paper-mechanistic tissue states (free and
   # specifically-bound targeted agent, and free control agent, in a tissue region of interest); none
   # maps to a canonical PK compartment role.
-  paper_specific_compartments <- c("tracerFree", "tracerBound", "controlFree")
+  paper_specific_compartments <- c("tracer_unbound", "tracer_bound", "control_unbound")
 
   paper_specific_parameters <- c(
     "kextrav",
     "kefflux",
     "Bavail",
-    "fvp",
+    "f_vascular",
     "scaleTarget",
     "scaleControl"
   )
@@ -44,19 +44,19 @@ Sadeghipour_2020_EGF_mouse <- function() {
   )
 
   compartmentData <- list(
-    tracerFree = list(
+    tracer_unbound = list(
       analyte = "IRDye 800CW-EGF (targeted)",
       units = "a.u.",
       specimen = "tissue",
       verified = TRUE
     ),
-    tracerBound = list(
+    tracer_bound = list(
       analyte = "IRDye 800CW-EGF (targeted, receptor-bound)",
       units = "a.u.",
       specimen = "tissue",
       verified = TRUE
     ),
-    controlFree = list(
+    control_unbound = list(
       analyte = "IRDye 700DX (untargeted control)",
       units = "a.u.",
       specimen = "tissue",
@@ -126,7 +126,7 @@ Sadeghipour_2020_EGF_mouse <- function() {
     # Fractional plasma (blood) volume vp weights the intravascular signal in the ROI. Not tabulated
     # for the preclinical model; set to a small nominal value. Under the paper's long-time-imaging
     # assumption (vp*Cp << free tissue signal, Sec 2.1 assumption 3) this term is negligible.
-    fvp <- fixed(0.05)
+    f_vascular <- fixed(0.05)
     label("Fractional plasma (blood) volume in the ROI (unitless)") # not tabulated; nominal (see vignette Errata)
     # eta_T / eta_C relate measured signal to tissue concentration. Only their relative scale matters;
     # the two fluorescence channels were normalized to a common early-time-point scale (Sec 2.4), so
@@ -156,18 +156,18 @@ Sadeghipour_2020_EGF_mouse <- function() {
 
     # Targeted agent, Eqs. (3)-(4): free interstitial space exchanges with plasma (K1 in, k2 out) and
     # with the specifically-bound space (k3 bind, koff unbind).
-    d/dt(tracerFree) <- kextrav * Cp - (kefflux + k3) * tracerFree + koff * tracerBound
-    d/dt(tracerBound) <- k3 * tracerFree - koff * tracerBound
+    d/dt(tracer_unbound) <- kextrav * Cp - (kefflux + k3) * tracer_unbound + koff * tracer_bound
+    d/dt(tracer_bound) <- k3 * tracer_unbound - koff * tracer_bound
     # Control agent, Eq. (5): free interstitial space only (no specific binding), same K1/k2.
-    d/dt(controlFree) <- kextrav * Cp - kefflux * controlFree
-    tracerFree(0) <- 0
-    tracerBound(0) <- 0
-    controlFree(0) <- 0
+    d/dt(control_unbound) <- kextrav * Cp - kefflux * control_unbound
+    tracer_unbound(0) <- 0
+    tracer_bound(0) <- 0
+    control_unbound(0) <- 0
 
     # Region-of-interest signals, Eqs. (1)-(2): fractional-plasma-volume-weighted plasma signal plus
     # (1-vp)-weighted tissue signal (targeted tissue = free + bound; control tissue = free).
-    fluorTargeted <- scaleTarget * (fvp * Cp + (1 - fvp) * (tracerFree + tracerBound))
-    fluorControl <- scaleControl * (fvp * Cp + (1 - fvp) * controlFree)
+    fluorTargeted <- scaleTarget * (f_vascular * Cp + (1 - f_vascular) * (tracer_unbound + tracer_bound))
+    fluorControl <- scaleControl * (f_vascular * Cp + (1 - f_vascular) * control_unbound)
     fluorTargeted ~ prop(propSd_fluorTargeted)
     fluorControl ~ prop(propSd_fluorControl)
   })

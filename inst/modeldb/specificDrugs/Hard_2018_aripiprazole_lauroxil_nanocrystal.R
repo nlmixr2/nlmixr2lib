@@ -113,6 +113,13 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lscale_weibull_slow",
+    "shape_weibull_slow",
+    "lscale_weibull_fast",
+    "shape_weibull_fast"
+  )
+
   ini({
     # ---- Disposition (Supplementary Table S3) --------------------------------
     lcl <- log(1.98)
@@ -168,21 +175,21 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # (footnote 'd'); 1.12 * 0.571 = 0.6395, and the table notes 'more decimal places
     # used in calculation than presented'.
 
-    lwa1 <- log(596)
+    lscale_weibull_slow <- log(596)
     label("Scale of the slow-dissolving Weibull for the nanocrystal dispersion; MDT1 (h)")
     # Supplementary Table S3 row 'MDT1 (h)' = 596 (%RSE 3.29; 95% CI 557, 634);
     # 596 h = 24.8 days.
 
-    wb1 <- 2.2
+    shape_weibull_slow <- 2.2
     label("Shape of the slow-dissolving Weibull for the nanocrystal dispersion; GAM1 (unitless)")
     # Supplementary Table S3 row 'GAM1' = 2.2 (%RSE 2.85; 95% CI 2.08, 2.32)
 
-    lwa2 <- log(76.7)
+    lscale_weibull_fast <- log(76.7)
     label("Scale of the fast-dissolving Weibull for the nanocrystal dispersion; MDT2 (h)")
     # Supplementary Table S3 row 'MDT2 (h)' = 76.7 (%RSE 4.47; 95% CI 70.0, 83.4);
     # 76.7 h = 3.2 days.
 
-    wb2 <- 2.09
+    shape_weibull_fast <- 2.09
     label("Shape of the fast-dissolving Weibull for the nanocrystal dispersion; GAM2 (unitless)")
     # Supplementary Table S3 row 'GAM2' = 2.09 (%RSE 2.36; 95% CI 1.99, 2.19)
 
@@ -220,10 +227,10 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # so they are carried here as independent etas; see the vignette Errata.
     etalcl ~ 0.539 # Supplementary Table S3 CL/F IIV variance 0.539 (95% CI 0.425, 0.653)
     etalvc ~ 0.239 # Supplementary Table S3 VC/F IIV variance 0.239 (95% CI 0.160, 0.318)
-    etalwa1 ~ 0.197 # Supplementary Table S3 MDT1 IIV variance 0.197 (95% CI 0.147, 0.247)
-    etawb1 ~ 0.461 # Supplementary Table S3 GAM1 IIV variance 0.461 (95% CI 0.273, 0.649)
-    etalwa2 ~ 0.274 # Supplementary Table S3 MDT2 IIV variance 0.274 (95% CI 0.193, 0.355)
-    etawb2 ~ 0.129 # Supplementary Table S3 GAM2 IIV variance 0.129 (95% CI 0.0684, 0.190)
+    etalscale_weibull_slow ~ 0.197 # Supplementary Table S3 MDT1 IIV variance 0.197 (95% CI 0.147, 0.247)
+    etashape_weibull_slow ~ 0.461 # Supplementary Table S3 GAM1 IIV variance 0.461 (95% CI 0.273, 0.649)
+    etalscale_weibull_fast ~ 0.274 # Supplementary Table S3 MDT2 IIV variance 0.274 (95% CI 0.193, 0.355)
+    etashape_weibull_fast ~ 0.129 # Supplementary Table S3 GAM2 IIV variance 0.129 (95% CI 0.0684, 0.190)
     etalogitfrac ~ 0.978 # Supplementary Table S3 FRAC IIV variance 0.978 (95% CI 0.635, 1.32)
     etalvp ~ 0.686 # Supplementary Table S3 VP/F IIV variance 0.686 (95% CI 0.435, 0.937)
     etalq ~ 2.6 # Supplementary Table S3 Q/F IIV variance 2.6 (95% CI 2.05, 3.15)
@@ -258,13 +265,13 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     fdepot <- exp(lfdepot)
     fdepot_im <- exp(lfdepot_im + etalfdepot_im)
     fdepot_ncd <- exp(lfdepot_ncd)
-    wa1 <- exp(lwa1 + etalwa1)
-    wa2 <- exp(lwa2 + etalwa2)
+    scale_weibull_slow <- exp(lscale_weibull_slow + etalscale_weibull_slow)
+    scale_weibull_fast <- exp(lscale_weibull_fast + etalscale_weibull_fast)
     # GAM1, GAM2 and FRAC are tabulated on their natural scale (no '*' in
     # Supplementary Table S3) but carry log-normal inter-individual variability,
     # so the eta is applied multiplicatively rather than inside an exp(l... + eta).
-    wb1i <- wb1 * exp(etawb1)
-    wb2i <- wb2 * exp(etawb2)
+    wb1i <- shape_weibull_slow * exp(etashape_weibull_slow)
+    wb2i <- shape_weibull_fast * exp(etashape_weibull_fast)
     fracw <- expit(logitfrac * exp(etalogitfrac))
 
     # ---- 2. Micro-constants -----------------------------------------------------
@@ -288,8 +295,8 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # below 1e-12 by the time the uncapped hazard reaches ~13/wa for these shape
     # values, so the cap only ever engages after the depot has released more than
     # 99.9999999999% of its dose.
-    h1 <- min((wb1i / wa1) * (tad0(depot2) / wa1)^(wb1i - 1), 50 / wa1)
-    h2 <- min((wb2i / wa2) * (tad0(depot3) / wa2)^(wb2i - 1), 50 / wa2)
+    h1 <- min((wb1i / scale_weibull_slow) * (tad0(depot2) / scale_weibull_slow)^(wb1i - 1), 50 / scale_weibull_slow)
+    h2 <- min((wb2i / scale_weibull_fast) * (tad0(depot3) / scale_weibull_fast)^(wb2i - 1), 50 / scale_weibull_fast)
 
     # ---- 4. ODE system ----------------------------------------------------------
     # Supplementary Fig. S1: three inputs feed one aripiprazole central compartment

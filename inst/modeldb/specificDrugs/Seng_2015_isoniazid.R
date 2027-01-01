@@ -201,7 +201,7 @@ Seng_2015_isoniazid <- function() {
     # Logit-transformed fraction of INH clearance forming AcINH.
     # F_AcINH = 0.973 (Table 2 final, RSE 1.3%); the complementary
     # fraction 1 - F_AcINH = 0.027 routes directly to INA.
-    logitfr_acinh <- logit(0.973); label("Fraction of INH clearance forming AcINH; proportion, logit scale (unitless)")  # Table 2 final F_AcINH = 0.973 (RSE 1.3%)
+    logitfm_acinh <- logit(0.973); label("Fraction of INH clearance forming AcINH; proportion, logit scale (unitless)")  # Table 2 final F_AcINH = 0.973 (RSE 1.3%)
 
     # ---- AcINH disposition -----------------------------------------
     lcl_acinh <- log(21.3); label("AcINH clearance CL_A at WT = 63 kg, CRCL = 113 mL/min (L/h)")     # Table 2 final CL_A = 21.3 L/h (RSE 7.2%)
@@ -212,7 +212,7 @@ Seng_2015_isoniazid <- function() {
     # Logit-transformed fraction of AcINH clearance forming INA.
     # F_INA = 0.734 (Table 2 final, RSE 10.1%); the complementary
     # fraction 1 - F_INA = 0.266 is non-INA elimination of AcINH.
-    logitfr_ina <- logit(0.734); label("Fraction of AcINH clearance forming INA; proportion, logit scale (unitless)")    # Table 2 final F_INA = 0.734 (RSE 10.1%)
+    logitfm_ina <- logit(0.734); label("Fraction of AcINH clearance forming INA; proportion, logit scale (unitless)")    # Table 2 final F_INA = 0.734 (RSE 10.1%)
 
     # ---- INA disposition -------------------------------------------
     lcl_ina <- log(44.6);   label("INA clearance CL_I at WT = 63 kg (L/h)")                          # Table 2 final CL_I = 44.6 L/h (RSE 5.6%)
@@ -276,12 +276,12 @@ Seng_2015_isoniazid <- function() {
     q          <- exp(lq)                        * (WT / 63)^cov_wt_cl
     vp         <- exp(lvp       + etalvp)        * (WT / 63)^cov_wt_vc
     fdepot     <- exp(lfdepot   + etalfdepot)
-    fr_acinh   <- expit(logitfr_acinh)
+    fm_acinh   <- expit(logitfm_acinh)
     cl_acinh   <- exp(lcl_acinh + etalcl_acinh)  * (WT / 63)^cov_wt_cl * (CRCL / 113)^cov_crcl_cl_acinh
     vc_acinh   <- exp(lvc_acinh)                  * (WT / 63)^cov_wt_vc
     q_acinh    <- exp(lq_acinh)                   * (WT / 63)^cov_wt_cl
     vp_acinh   <- exp(lvp_acinh + etalvp_acinh)  * (WT / 63)^cov_wt_vc
-    fr_ina     <- expit(logitfr_ina)
+    fm_ina     <- expit(logitfm_ina)
     cl_ina     <- exp(lcl_ina   + etalcl_ina)    * (WT / 63)^cov_wt_cl
     vc_ina     <- exp(lvc_ina)                    * (WT / 63)^cov_wt_vc
 
@@ -291,12 +291,12 @@ Seng_2015_isoniazid <- function() {
     # splits AcINH-clearance to INA versus non-INA elimination. Q
     # terms set inter-compartmental rates within each parent /
     # metabolite sub-system.
-    k_inh_acinh <-       fr_acinh  * cl / vc
-    k_inh_ina   <- (1 - fr_acinh) * cl / vc
+    k_inh_acinh <-       fm_acinh  * cl / vc
+    k_inh_ina   <- (1 - fm_acinh) * cl / vc
     k_inh_pc    <- q / vc
     k_inh_cp    <- q / vp
-    k_acinh_ina <-       fr_ina   * cl_acinh / vc_acinh
-    k_acinh_el  <- (1 - fr_ina)  * cl_acinh / vc_acinh
+    k_acinh_ina <-       fm_ina   * cl_acinh / vc_acinh
+    k_acinh_el  <- (1 - fm_ina)  * cl_acinh / vc_acinh
     k_acinh_pc  <- q_acinh / vc_acinh
     k_acinh_cp  <- q_acinh / vp_acinh
     k_ina_el    <- cl_ina / vc_ina

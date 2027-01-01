@@ -111,8 +111,8 @@ below collects them in one place for review.
 | `Vc/F`                       | 51.6 L               | Valade 2015 Table 2 (RSE 11 percent)                                            |
 | `Q/F`                        | 8.19 L/h             | Valade 2015 Table 2 (RSE 26 percent)                                            |
 | `Vp/F`                       | 106 L                | Valade 2015 Table 2 (RSE 44 percent)                                            |
-| `k1e`                        | 0.341 1/h            | Valade 2015 Table 2 (RSE 28 percent)                                            |
-| `ke1`                        | 0.113 1/h            | Valade 2015 Table 2 (RSE 27 percent)                                            |
+| `kin_effect`                        | 0.341 1/h            | Valade 2015 Table 2 (RSE 28 percent)                                            |
+| `kel_seminal_plasma`                        | 0.113 1/h            | Valade 2015 Table 2 (RSE 27 percent)                                            |
 | `beta_CLCR_on_CL`            | 0.178 (unitless)     | Valade 2015 Table 2 (RSE 35 percent); CL/F = 14.8 * (CRCL/113)^0.178            |
 | `omega_CL/F` (IIV)           | 0.255 (log-scale SD) | Valade 2015 Table 2 (RSE 12 percent); variance = 0.255^2 = 0.065025             |
 | `omega_k1e` (IIV)            | 0.533 (log-scale SD) | Valade 2015 Table 2 (RSE 10 percent); variance = 0.533^2 = 0.284089             |
@@ -408,8 +408,8 @@ replication.
   asymmetric rates (k1e for input, ke1 for elimination) are decoupled by
   design and do not need to be equal.
 * **Asymmetric effect-compartment rate-constant names.** The model uses
-  `lk1e` (log of the blood-plasma-to-seminal-plasma input rate) and
-  `lke1` (log of the seminal-plasma elimination rate), matching Valade 2015's
+  `lkin_effect` (log of the blood-plasma-to-seminal-plasma input rate) and
+  `lkel_seminal_plasma` (log of the seminal-plasma elimination rate), matching Valade 2015's
   paper notation. These parameter names mirror the literature convention
   for asymmetric Sheiner-style effect compartments and are paper-mechanistic
   rather than canonical-register entries; the existing nlmixr2lib symmetric
@@ -417,7 +417,7 @@ replication.
   that arises under the Holford-Sheiner mass-balance assumption k1e = ke0
   (e.g. `Park_2001_ketoprofen`, `Berges_2015_ozanezumab`,
   `Przybylowski_2015_propofol`). Valade 2015 does not impose that
-  assumption, so the asymmetric `lk1e` / `lke1` pair is preserved.
+  assumption, so the asymmetric `lkin_effect` / `lkel_seminal_plasma` pair is preserved.
 * **Reference CRCL value (113 mL/min) is the population median.** The model
   uses raw Cockcroft-Gault creatinine clearance in mL/min (not BSA-normalized).
   The covariate is stored under the canonical `CRCL` column with

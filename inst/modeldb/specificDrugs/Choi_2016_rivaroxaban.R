@@ -112,6 +112,8 @@ Choi_2016_rivaroxaban <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lshape_abs")
+
   ini({
     # =====================================================================
     # PHARMACOKINETICS -- Choi 2016 Table 2(b) (plasma rivaroxaban, S&MAD
@@ -133,7 +135,7 @@ Choi_2016_rivaroxaban <- function() {
     # =====================================================================
     lka <- log(1 / 2.24)
     label("Weibull absorption rate constant, the reciprocal of the printed scale (1/h)") # Table 2(b) Ka = 2.24 printed as 1/h but behaving as the Weibull scale in h (RSE 79.9%; 95% CI -1.27 to 5.75); adjudicated against Figure 2c
-    lgamma_abs <- log(1.34)
+    lshape_abs <- log(1.34)
     label("Shape parameter of the Weibull absorption, gamma (unitless)") # Table 2(b) gamma = 1.34 (RSE 25.2%; 95% CI 0.68-2.00)
     ld1 <- log(1.07)
     label("Duration of zero-order release into the depot, D1 (h)") # Table 2(b) D1 = 1.07 (RSE 40.9%; 95% CI 0.21-1.93)
@@ -280,7 +282,7 @@ Choi_2016_rivaroxaban <- function() {
     # 2. Individual PK parameters
     # =====================================================================
     ka <- exp(lka + etalka)
-    gamma_abs <- exp(lgamma_abs)
+    shape_abs <- exp(lshape_abs)
     d1 <- exp(ld1 + iov_d1)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
@@ -297,7 +299,7 @@ Choi_2016_rivaroxaban <- function() {
     #    power finite if the model is re-fit with gamma < 1.
     # =====================================================================
     tad_depot <- tad(depot)
-    haz_abs <- ka * gamma_abs * (ka * tad_depot + 1e-10)^(gamma_abs - 1)
+    haz_abs <- ka * shape_abs * (ka * tad_depot + 1e-10)^(shape_abs - 1)
 
     d/dt(depot) <- -haz_abs * depot
     d/dt(central) <- haz_abs * depot - kel * central - k12 * central +

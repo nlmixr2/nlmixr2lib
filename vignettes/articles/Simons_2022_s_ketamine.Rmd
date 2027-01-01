@@ -86,7 +86,7 @@ Simons 2022 Table 4 unless stated otherwise.
 | `lka` (KA1) | 0.04 1/min | Table 4 |
 | `lfdepot2` (F2) | 116% | Table 4 |
 | `ld2` (D2) | 29.9 min | Table 4 |
-| `lka2` (KA2) | 0.049 1/min | Table 4 |
+| `lka_depot2` (KA2) | 0.049 1/min | Table 4 |
 | `lmtt` (MTTG) | 10.7 min | Table 4 |
 | `lvc`, `lvp`, `lvp2` (VK1, VK2, VK3) | 11.6, 39.0, 174 L | Table 4 |
 | `lcl`, `lq`, `lq2` (CLK1, CLK2, CLK3) | 1.48, 2.43, 1.21 L/min | Table 4 |

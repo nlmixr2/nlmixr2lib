@@ -3,21 +3,7 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
   reference <- "McKenna MT, Weis JA, Quaranta V, Yankeelov TE. Leveraging Mathematical Modeling to Quantify Pharmacokinetic and Pharmacodynamic Pathways: Equivalent Dose Metric. Front Physiol. 2019;10:616. doi:10.3389/fphys.2019.00616"
   vignette <- "McKenna_2019_doxorubicin_equivalent_dose"
 
-  paper_specific_parameters <- c(
-    "lkef",
-    "lkfe",
-    "lkfb_mono",
-    "kfb_n00",
-    "kfb_n01",
-    "kfb_n02",
-    "kfb_n03",
-    "kfb_n04",
-    "kfb_n05",
-    "kfb_n06",
-    "kfb_n07",
-    "lvext",
-    "lvint"
-  )
+  paper_specific_parameters <- c("lk_conc_dox_intracellular_unbound", "lk_intracellular_unbound_conc_dox")
 
   units <- list(
     time = "h",
@@ -25,12 +11,12 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
     concentration = "nM"
   )
 
-  paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
+  paper_specific_compartments <- c("conc_dox", "intracellular_unbound", "intracellular_bound")
   dosing <- c("conc_dox")
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),
-    intracellular_free = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
+    intracellular_unbound = list(analyte = "doxorubicin (free)", units = "nM", specimen = "tumor", verified = TRUE),
     intracellular_bound = list(analyte = "doxorubicin (DNA-bound)", units = "nM", specimen = "tumor", verified = TRUE)
   )
 
@@ -57,36 +43,36 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
   )
 
   ini({
-    lkef <- fixed(log(4.00e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, SUM-149PT monotherapy: kEF = 4.00 x 10^-6 1/h (NU7441 does not affect uptake, Fig 5)
-    lkfe <- fixed(log(0.165)) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Results, SUM-149PT monotherapy: kFE = 0.165 1/h (NU7441 does not affect uptake, Fig 5)
-    lkfb_mono <- fixed(log(0.236)) ; label("Uptake-study binding rate constant kFB under doxorubicin monotherapy, no NU7441 (1/h)")  # Results, SUM-149PT monotherapy uptake: kFB = 0.236 1/h
+    lk_conc_dox_intracellular_unbound <- fixed(log(4.00e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, SUM-149PT monotherapy: kEF = 4.00 x 10^-6 1/h (NU7441 does not affect uptake, Fig 5)
+    lk_intracellular_unbound_conc_dox <- fixed(log(0.165)) ; label("Rate constant from the free intracellular compartment back to the medium kFE (1/h)")  # Results, SUM-149PT monotherapy: kFE = 0.165 1/h (NU7441 does not affect uptake, Fig 5)
+    lkon_dna_mono <- fixed(log(0.236)) ; label("Uptake-study binding rate constant kFB under doxorubicin monotherapy, no NU7441 (1/h)")  # Results, SUM-149PT monotherapy uptake: kFB = 0.236 1/h
 
     # Functional net binding rate kFB as a function of NU7441 concentration:
     # eight knots on the two-fold lattice NU7441 = 16 * 2^n nM (n = 0..7),
     # digitised from Fig 6H and estimated by the equivalent-dose matching
     # (Eq 7), which constrains kFB to increase monotonically with NU7441.
-    kfb_n00 <- fixed(0.050) ; label("Functional binding rate kFB at NU7441 16 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n01 <- fixed(0.052) ; label("Functional binding rate kFB at NU7441 31 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n02 <- fixed(0.054) ; label("Functional binding rate kFB at NU7441 63 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n03 <- fixed(0.058) ; label("Functional binding rate kFB at NU7441 125 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n04 <- fixed(0.075) ; label("Functional binding rate kFB at NU7441 250 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n05 <- fixed(0.125) ; label("Functional binding rate kFB at NU7441 500 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n06 <- fixed(0.230) ; label("Functional binding rate kFB at NU7441 1000 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
-    kfb_n07 <- fixed(0.405) ; label("Functional binding rate kFB at NU7441 2000 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n00 <- fixed(0.050) ; label("Functional binding rate kFB at NU7441 16 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n01 <- fixed(0.052) ; label("Functional binding rate kFB at NU7441 31 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n02 <- fixed(0.054) ; label("Functional binding rate kFB at NU7441 63 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n03 <- fixed(0.058) ; label("Functional binding rate kFB at NU7441 125 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n04 <- fixed(0.075) ; label("Functional binding rate kFB at NU7441 250 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n05 <- fixed(0.125) ; label("Functional binding rate kFB at NU7441 500 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n06 <- fixed(0.230) ; label("Functional binding rate kFB at NU7441 1000 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
+    kon_dna_n07 <- fixed(0.405) ; label("Functional binding rate kFB at NU7441 2000 nM (1/h)")  # Fig 6H SUM-149PT (digitised)
 
-    lvext <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods: 250 uL medium per well (McKenna 2017 convention)
+    lv_medium <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods: 250 uL medium per well (McKenna 2017 convention)
     # vI carried over from the McKenna 2017 SUM-149PT fit. The paper does not
     # print vI; the effective product kEF * vE / vI reproduces the monotherapy
     # uptake peak of Fig 5A (~1400 nM at ~9 h) to within ~15% and keeps the
     # equivalent dose Deq in the range of the Fig 6 colour bar (max ~6850 nM).
-    lvint <- fixed(log(0.005062)) ; label("Intracellular volume vI (uL)")  # McKenna 2017 SUM-149PT value, cross-checked against the McKenna 2019 uptake peaks
+    lv_intracellular <- fixed(log(0.005062)) ; label("Intracellular volume vI (uL)")  # McKenna 2017 SUM-149PT value, cross-checked against the McKenna 2019 uptake peaks
   })
 
   model({
-    kef <- exp(lkef)
-    kfe <- exp(lkfe)
-    vext <- exp(lvext)
-    vint <- exp(lvint)
+    k_conc_dox_intracellular_unbound <- exp(lk_conc_dox_intracellular_unbound)
+    k_intracellular_unbound_conc_dox <- exp(lk_intracellular_unbound_conc_dox)
+    v_medium <- exp(lv_medium)
+    v_intracellular <- exp(lv_intracellular)
 
     # Position of the co-treatment on the NU7441 knot lattice: knot n sits at
     # NU7441 = 16 * 2^n nM, so s_nu = log2(CONC_NU7441_NM / 16), clamped to the
@@ -102,27 +88,27 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
     h06 <- min(max(s_nu - 5, 0), 1)
     h07 <- min(max(s_nu - 6, 0), 1)
 
-    kfb_nu <- kfb_n00 +
-      (kfb_n01 - kfb_n00) * h01 +
-      (kfb_n02 - kfb_n01) * h02 +
-      (kfb_n03 - kfb_n02) * h03 +
-      (kfb_n04 - kfb_n03) * h04 +
-      (kfb_n05 - kfb_n04) * h05 +
-      (kfb_n06 - kfb_n05) * h06 +
-      (kfb_n07 - kfb_n06) * h07
+    kon_dna_nu <- kon_dna_n00 +
+      (kon_dna_n01 - kon_dna_n00) * h01 +
+      (kon_dna_n02 - kon_dna_n01) * h02 +
+      (kon_dna_n03 - kon_dna_n02) * h03 +
+      (kon_dna_n04 - kon_dna_n03) * h04 +
+      (kon_dna_n05 - kon_dna_n04) * h05 +
+      (kon_dna_n06 - kon_dna_n05) * h06 +
+      (kon_dna_n07 - kon_dna_n06) * h07
 
     # Doxorubicin monotherapy (no NU7441) uses the directly-measured uptake kFB.
-    kfb <- kfb_nu
+    kon_dna <- kon_dna_nu
     if (CONC_NU7441_NM <= 0) {
-      kfb <- exp(lkfb_mono)
+      kon_dna <- exp(lkon_dna_mono)
     }
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
-    d/dt(conc_dox) <- kfe * vint / vext * intracellular_free - kef * conc_dox
-    d/dt(intracellular_free) <- kef * vext / vint * conc_dox - kfe * intracellular_free - kfb * intracellular_free
-    d/dt(intracellular_bound) <- kfb * intracellular_free
+    d/dt(conc_dox) <- k_intracellular_unbound_conc_dox * v_intracellular / v_medium * intracellular_unbound - k_conc_dox_intracellular_unbound * conc_dox
+    d/dt(intracellular_unbound) <- k_conc_dox_intracellular_unbound * v_medium / v_intracellular * conc_dox - k_intracellular_unbound_conc_dox * intracellular_unbound - kon_dna * intracellular_unbound
+    d/dt(intracellular_bound) <- kon_dna * intracellular_unbound
 
     # Total intracellular concentration, the quantity imaged in Fig 5A
-    cint <- intracellular_free + intracellular_bound
+    cint <- intracellular_unbound + intracellular_bound
   })
 }

@@ -61,6 +61,8 @@ Ballard_2021_MK2075_mouse_tailflick <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tail_flick_latency")
+
   ini({
     # Ballard 2021 Eq. 3, Results text, and Figure 3A panel annotation
     le0 <- log(4.39)

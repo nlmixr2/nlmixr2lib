@@ -33,7 +33,7 @@ population pharmacokinetic model in NONMEM 7.4.3 across four observation
 streams:
 
 * `Cc` -- total plasma vancomycin concentration (`central / vc`);
-* `Cu_ultrafiltrate` -- unbound plasma concentration measured ex vivo by
+* `Cc_ultrafiltrate_unbound` -- unbound plasma concentration measured ex vivo by
   ultrafiltration (`fu_ultrafiltrate * Cc`);
 * `Cmd` -- raw intravascular microdialysate concentration (`rr_md * Cu_microdialysis`,
   where `Cu_microdialysis <- fu_microdialysis * Cc` is the recovery-corrected
@@ -90,7 +90,7 @@ all parameter and equation sources in one place.
 | `etalrr_md` (IIV Recovery) | `0.157^2` (= 0.024649) | 15.7 %CV | Table 6, footnote a |
 | `etalfu_microdialysis` (IIV FUMD) | `0.277^2` (= 0.076729) | 27.7 %CV | Table 6, footnote a |
 | `propSd` (Plasma RUV) | `0.139` fraction | 13.9 (11.3-17.9) %CV | Table 6, sigma Plasma Prop. |
-| `propSd_Cu_ultrafiltrate` (UF RUV) | `0.071` fraction | 7.1 (5.6-8.6) %CV | Table 6, sigma UF Prop. |
+| `propSd_Cc_ultrafiltrate_unbound` (UF RUV) | `0.071` fraction | 7.1 (5.6-8.6) %CV | Table 6, sigma UF Prop. |
 | `propSd_Cmd` (MD RUV) | `0.347` fraction | 34.7 (30.2-39.2) %CV | Table 6, sigma MD Prop. |
 | `propSd_Crd_ratio` (Recovery RUV) | `0.055` fraction | 5.5 (4.1-7.2) %CV | Table 6, sigma Recovery Prop. |
 
@@ -149,8 +149,8 @@ thalf_analytic <- log(2) / beta_tv
 # Verify Crd_ratio identity and exact proportionality of unbound / MD outputs
 stopifnot(
   max(abs(sim_typ$Crd_ratio - (1 - 0.175))) < 1e-10,
-  max(abs(sim_typ$Cu_ultrafiltrate - 0.51 * sim_typ$Cc)) < 1e-10,
-  max(abs(sim_typ$Cu_microdialysis - 0.48 * sim_typ$Cc)) < 1e-10,
+  max(abs(sim_typ$Cc_ultrafiltrate_unbound - 0.51 * sim_typ$Cc)) < 1e-10,
+  max(abs(sim_typ$Cc_microdialysis_unbound - 0.48 * sim_typ$Cc)) < 1e-10,
   max(abs(sim_typ$Cmd - 0.175 * 0.48 * sim_typ$Cc)) < 1e-10
 )
 
@@ -233,7 +233,7 @@ of 200 healthy adult male volunteers receives a single 1000 mg vancomycin
 intravenous infusion over 1 h (`rate = 1000` mg/h). Each subject is sampled on
 the study's blood-sampling grid (`0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 24` h). All
 observation rows use the ODE state `cmt = "central"` and `dvid = 1L`; rxode2
-returns `Cc`, `Cu_ultrafiltrate`, `Cu_microdialysis`, `Cmd`, and `Crd_ratio` on
+returns `Cc`, `Cc_ultrafiltrate_unbound`, `Cc_microdialysis_unbound`, `Cmd`, and `Crd_ratio` on
 every observation row.
 
 ```{r simulate}
@@ -277,8 +277,8 @@ sim <- as.data.frame(rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim$Cc),
-  !anyNA(sim$Cu_ultrafiltrate),
-  !anyNA(sim$Cu_microdialysis),
+  !anyNA(sim$Cc_ultrafiltrate_unbound),
+  !anyNA(sim$Cc_microdialysis_unbound),
   !anyNA(sim$Cmd),
   !anyNA(sim$Crd_ratio),
   all(sim$Cc >= -1e-6 * max(sim$Cc)),
@@ -292,23 +292,23 @@ stopifnot(
 
 Figure 1 of Al Jalali et al. (2023) plots the mean (+/- SD) unbound plasma
 concentration and recovery-corrected microdialysate concentration over 24 h.
-The simulated individual predictions (`Cu_ultrafiltrate` and
-`Cu_microdialysis`) reproduce the alignment of the two mean curves and the
+The simulated individual predictions (`Cc_ultrafiltrate_unbound` and
+`Cc_microdialysis_unbound`) reproduce the alignment of the two mean curves and the
 larger between-subject SD of microdialysis (`IIV FUMD = 27.7% CV`) relative to
 ultrafiltrate plasma.
 
 ```{r figure-1, fig.width = 7, fig.height = 4.5}
 fig1_df <- sim |>
   dplyr::filter(time %in% plasma_times) |>
-  dplyr::select(id, time, Cu_ultrafiltrate, Cu_microdialysis) |>
+  dplyr::select(id, time, Cc_ultrafiltrate_unbound, Cc_microdialysis_unbound) |>
   tidyr::pivot_longer(
-    c(Cu_ultrafiltrate, Cu_microdialysis),
+    c(Cc_ultrafiltrate_unbound, Cc_microdialysis_unbound),
     names_to = "method",
     values_to = "conc"
   ) |>
   dplyr::mutate(
     method = ifelse(
-      method == "Cu_ultrafiltrate",
+      method == "Cc_ultrafiltrate_unbound",
       "Simulated unbound plasma (UF)",
       "Simulated unbound microdialysis (MD)"
     )
@@ -404,8 +404,8 @@ plasma sampling (ultrafiltration-adjusted) and from microdialysis
 (recovery-adjusted) over 0-24 h after a single 1000 mg infusion. PKNCA is run
 below on the simulated individual profiles at the paper's blood-sampling times
 (`0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 24` h) for total plasma (`Cc`), unbound
-plasma (`Cu_ultrafiltrate`), and recovery-corrected unbound microdialysis
-(`Cu_microdialysis`), keeping the time-zero row (`Cc = 0`) for every subject.
+plasma (`Cc_ultrafiltrate_unbound`), and recovery-corrected unbound microdialysis
+(`Cc_microdialysis_unbound`), keeping the time-zero row (`Cc = 0`) for every subject.
 
 ```{r pknca}
 sim_sample <- sim |>
@@ -417,9 +417,9 @@ sim_nca <- dplyr::bind_rows(
   sim_sample |>
     dplyr::transmute(id = id, time = time, Cc = pmax(Cc, 0), treatment = "Total plasma"),
   sim_sample |>
-    dplyr::transmute(id = id + n_sub, time = time, Cc = pmax(Cu_ultrafiltrate, 0), treatment = "Plasma (unbound)"),
+    dplyr::transmute(id = id + n_sub, time = time, Cc = pmax(Cc_ultrafiltrate_unbound, 0), treatment = "Plasma (unbound)"),
   sim_sample |>
-    dplyr::transmute(id = id + 2L * n_sub, time = time, Cc = pmax(Cu_microdialysis, 0), treatment = "MD (unbound)")
+    dplyr::transmute(id = id + 2L * n_sub, time = time, Cc = pmax(Cc_microdialysis_unbound, 0), treatment = "MD (unbound)")
 )
 
 stopifnot(
@@ -558,7 +558,7 @@ microdialysis with constant unbound fractions, so the model necessarily gives
 the same terminal half-life (`~6.4` h) for both matrices, whereas observed
 microdialysis concentrations exhibited higher late-time variability and a
 statistically longer NCA half-life (`p = 0.022`, Table 5). Additionally,
-because `Cu_microdialysis` is evaluated instantaneously at `t = 1 h` rather
+because `Cc_microdialysis_unbound` is evaluated instantaneously at `t = 1 h` rather
 than averaged over the `45-75 min` collection window, simulated `Cmax` sits
 slightly above the interval-averaged MD observation.
 

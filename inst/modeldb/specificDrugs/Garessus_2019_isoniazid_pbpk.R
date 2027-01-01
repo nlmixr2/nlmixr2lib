@@ -192,6 +192,22 @@ Garessus_2019_isoniazid_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c(
+    "infant_lung",
+    "infant_brain",
+    "infant_heart",
+    "infant_spleen",
+    "infant_kidney",
+    "infant_adipose",
+    "infant_skin",
+    "infant_muscle",
+    "infant_bone",
+    "infant_liver",
+    "infant_blood",
+    "infant_a_oral",
+    "infant_a_metabolized"
+  )
+
   ini({
     # ---- Absorption ------------------------------------------------------
     # Not estimated here; taken from the Wilkins 2011 popPK fit and assumed

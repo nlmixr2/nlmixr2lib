@@ -211,8 +211,8 @@ ev_s7 <- backbones |>
 s7 <- rxSolve(mod_kva, ev_s7, omega = NA, sigma = NA, returnType = "data.frame",
               keep = "backbone")
 s7 <- s7 |>
-  transmute(backbone, K10 = lambda10, K21 = lambda21, K32 = lambda32,
-            GNu = gnu, GMu = gmu_i, GNd = gnd)
+  transmute(backbone, K10 = k_kva1_kva0, K21 = k_kva2_kva1, K32 = k_kva34_kva2,
+            GNu = slope_drug_effect_up, GMu = gmu_i, GNd = slope_drug_effect_down)
 paper_s7 <- tibble::tribble(
   ~backbone,     ~K10,     ~K21,     ~K32,    ~GNu,    ~GMu,   ~GNd,
   "Monotherapy", 0.02806,  0.009361, 0.03338, 0.02145, 0.1549, 3.908,
@@ -268,15 +268,15 @@ below plots the model's instantaneous rates for a typical BVd patient.
 conc <- c(0, exp(seq(log(0.01), log(40), length.out = 200)))
 pars <- as.list(rxode2::rxode2(mod_kva)$theta)
 cn <- conc / pars$cref_kva
-gnu <- exp(pars$lgnu) * pars$cov_combo_gnu * (40 / 50)^pars$cov_sbcma_gnu
-gmu <- pars$gmu * pars$cov_bor_gmu
-gnd <- exp(pars$lgnd) * pars$cov_bor_gnd
+slope_drug_effect_up <- exp(pars$lslope_drug_effect_up) * pars$cov_combo_slope_drug_effect_up * (40 / 50)^pars$cov_sbcma_slope_drug_effect_up
+pow_drug_effect_up <- pars$pow_drug_effect_up * pars$cov_bor_pow_drug_effect_up
+slope_drug_effect_down <- exp(pars$lslope_drug_effect_down) * pars$cov_bor_slope_drug_effect_down
 rates <- tibble::tibble(
   conc = conc,
-  `up (0->1, 1->2, 2->3/4)` = gnu * cn^gmu,
-  `down 1->0` = exp(pars$llambda10) * pars$cov_bor_lambda10 * gnd / (1 + gnd * cn^pars$gmd),
-  `down 2->1` = exp(pars$llambda21) * gnd / (1 + gnd * cn^pars$gmd),
-  `down 3/4->2` = exp(pars$llambda32) * gnd / (1 + gnd * cn^pars$gmd)
+  `up (0->1, 1->2, 2->3/4)` = slope_drug_effect_up * cn^pow_drug_effect_up,
+  `down 1->0` = exp(pars$lk_kva1_kva0) * pars$cov_bor_k_kva1_kva0 * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down),
+  `down 2->1` = exp(pars$lk_kva2_kva1) * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down),
+  `down 3/4->2` = exp(pars$lk_kva34_kva2) * slope_drug_effect_down / (1 + slope_drug_effect_down * cn^pars$pow_drug_effect_down)
 )
 rates |>
   filter(conc > 0) |>
@@ -473,7 +473,7 @@ cohort_bvd <- make_cohort(n_pat, list(
 ))
 eta_kva <- draw_eta(mod_kva, n_pat)
 eta_pk <- eta_kva[, c("etalcl", "etalvc", "etalq", "etalvp", "etacl_time_max", "etalcl_t50")]
-mp_names <- c("etalkgrow", "etalkd", "etallambda", "etalslope", "etala50")
+mp_names <- c("etalkgrow", "etalkkill", "etalk_resistance_on", "etalslope", "etalec50_growth_mprotein")
 eta_mp_bvd <- draw_eta(mod_bvd, n_pat)[, mp_names]
 
 n_cyc_bvd <- ceiling(50 * 30.4375 / 21)

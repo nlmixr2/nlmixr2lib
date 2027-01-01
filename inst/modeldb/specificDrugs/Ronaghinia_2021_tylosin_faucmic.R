@@ -10,7 +10,7 @@ Ronaghinia_2021_tylosin_faucmic <- function() {
     "Parameters are the means over the four MIC-specific fits (Table 3): E0 = 10.47,",
     "Imax = 4.15, Index50 = 48.95 h, gamma = 1.75 (R^2 = 0.9997). The paper selected",
     "this index over fT>MIC (AIC -57.8 vs -29.4). Exposure enters as the unbound",
-    "serum AUC0-24 (AUCU_TYLOSIN) and the MIC (MIC), which the model divides. No",
+    "serum AUC0-24 (AUC_TYLOSIN_UNBOUND) and the MIC (MIC), which the model divides. No",
     "variability or residual error was reported. Sibling: Ronaghinia_2021_tylosin_ftmic."
   )
   reference <- paste(
@@ -26,14 +26,14 @@ Ronaghinia_2021_tylosin_faucmic <- function() {
 
   units <- list(
     time = "h",
-    dosing = "none (exposure enters as the AUCU_TYLOSIN and MIC covariates)",
+    dosing = "none (exposure enters as the AUC_TYLOSIN_UNBOUND and MIC covariates)",
     concentration = "log10 CFU*h/mL (log10_auc_cfu observation)"
   )
 
-  depends <- c("AUCU_TYLOSIN", "MIC")
+  depends <- c("AUC_TYLOSIN_UNBOUND", "MIC")
 
   covariateData <- list(
-    AUCU_TYLOSIN = list(
+    AUC_TYLOSIN_UNBOUND = list(
       description = "Unbound (free) serum tylosin AUC over 0-24 h after a single daily oral dose, the numerator of the fAUC0-24/MIC index",
       units = "mg*h/L",
       type = "continuous",
@@ -68,6 +68,8 @@ Ronaghinia_2021_tylosin_faucmic <- function() {
     notes = "Table 3 reports the mean (SE) of four fits, one per MIC level. Bacteriostatic and bactericidal targets (no change and a one-log10 reduction of the initial load at 24 h) are 48.91 and 98.72 h (Table 4), i.e. 2.04 and 4.11 after dividing by 24 h."
   )
 
+  paper_specific_compartments <- c("log10_auc_cfu")
+
   ini({
     le0 <- log(10.47)
     label("Log10 AUC0-24 of total bacteria at zero exposure E0 (log10 CFU*h/mL)") # Table 3: E0 mean = 10.47 (SE 0.02)
@@ -88,7 +90,7 @@ Ronaghinia_2021_tylosin_faucmic <- function() {
     ec50 <- exp(lec50)
     hill <- exp(lhill)
 
-    pkpd_index <- AUCU_TYLOSIN / MIC
+    pkpd_index <- AUC_TYLOSIN_UNBOUND / MIC
 
     # Eq. 8
     log10_auc_cfu <- e0 - imax * pkpd_index^hill / (ec50^hill + pkpd_index^hill)

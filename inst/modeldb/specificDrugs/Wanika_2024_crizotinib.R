@@ -67,7 +67,7 @@ Wanika_2024_crizotinib <- function() {
     label("First-order uptake rate constant from medium into cells KDRUGIN (1/h)") # Table 2: 0.672 (RSE 6.104%)
     lk_intracellular_medium <- log(0.298)
     label("First-order efflux rate constant from cells back into medium KDRUGOUT (1/h)") # Table 2: 0.298 (RSE 17.460%)
-    lvr <- log(4.234)
+    lratio_v_medium_cell <- log(4.234)
     label("Medium-to-initial-cell volume ratio VR = VM / VC(0) (unitless)") # Table 2: 4.234 (RSE 22.452%)
     lkin <- log(1.126)
     label("Zero-order tumour cell viability production rate KIN (%/h)") # Table 2: 1.126 (RSE 10.827%)
@@ -78,7 +78,7 @@ Wanika_2024_crizotinib <- function() {
 
     etalk_medium_intracellular ~ 0.164 # Table 2: variance 0.164 (shrinkage 99.5%)
     etalk_intracellular_medium ~ 0.052 # Table 2: variance 0.052 (shrinkage 99.4%)
-    etalvr ~ 0.100 # Table 2: variance 0.100 (shrinkage 99.6%)
+    etalratio_v_medium_cell ~ 0.100 # Table 2: variance 0.100 (shrinkage 99.6%)
     etalkin ~ 0.205 # Table 2: variance 0.205 (shrinkage 29.2%)
     etalkout ~ 0.931 # Table 2: variance 0.931 (shrinkage -0.751%)
 
@@ -89,7 +89,7 @@ Wanika_2024_crizotinib <- function() {
   model({
     k_medium_intracellular <- exp(lk_medium_intracellular + etalk_medium_intracellular)
     k_intracellular_medium <- exp(lk_intracellular_medium + etalk_intracellular_medium)
-    vr <- exp(lvr + etalvr)
+    ratio_v_medium_cell <- exp(lratio_v_medium_cell + etalratio_v_medium_cell)
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
     rbase <- exp(lrbase)
@@ -105,8 +105,8 @@ Wanika_2024_crizotinib <- function() {
     # system: d/dt(vr * medium + vcRel * intracellular) =
     # intracellular * d/dt(vcRel).
     d/dt(medium) <- -k_medium_intracellular * medium +
-      k_intracellular_medium * (vcRel / vr) * intracellular
-    d/dt(intracellular) <- k_medium_intracellular * (vr / vcRel) * medium -
+      k_intracellular_medium * (vcRel / ratio_v_medium_cell) * intracellular
+    d/dt(intracellular) <- k_medium_intracellular * (ratio_v_medium_cell / vcRel) * medium -
       k_intracellular_medium * intracellular
 
     # Eq 4: indirect response, zero-order production inhibited by the

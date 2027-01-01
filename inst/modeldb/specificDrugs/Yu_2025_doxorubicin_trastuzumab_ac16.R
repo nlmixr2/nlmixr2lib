@@ -26,10 +26,12 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     "tr2"
   )
   paper_specific_parameters <- c(
-    "c2",
-    "c3",
-    "c4",
-    "lkd2"
+    "pow_trastuzumab_cas9",
+    "pow_cas9_cas3",
+    "pow_doxorubicin_cas9",
+    "lkcas9s",
+    "lkcas9",
+    "lkcas3"
   )
 
   compartmentData <- list(
@@ -101,33 +103,33 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # ---------------------------------------------------------------
     # Protein-dynamics (QST) layer -- Table 1, cellular protein dynamic model
     # ---------------------------------------------------------------
-    c1 <- 1.68; label("Power coefficient on DOX concentration for caspase-9 stimulation c1 (unitless)") # Table 1 'c1' 1.68 (RSE 3%)
-    lsc1 <- log(0.046e-2); label("Slope for the DOX effect on caspase-9 activation Sc1; nM^-c1 (not stated)") # Table 1 'Sc1 (10-2 nM-1)' 0.046, i.e. 0.046 x 10^-2 (RSE 21%)
+    pow_doxorubicin_cas9 <- 1.68; label("Power coefficient on DOX concentration for caspase-9 stimulation c1 (unitless)") # Table 1 'c1' 1.68 (RSE 3%)
+    lslope_doxorubicin_cas9 <- log(0.046e-2); label("Slope for the DOX effect on caspase-9 activation Sc1; nM^-c1 (not stated)") # Table 1 'Sc1 (10-2 nM-1)' 0.046, i.e. 0.046 x 10^-2 (RSE 21%)
     lkcas9s <- log(0.093e-3); label("Turnover rate constant of the TmAb-driven caspase-9 stimulatory compartment kcas9s (1/h)") # Table 1 'k cas9s (10-3 h-1)' 0.093, i.e. 0.093 x 10^-3 (RSE 67%)
-    lsc2 <- log(0.057); label("Slope for the TmAb effect on caspase-9 activation Sc2; nM^-c2 (not stated)") # Table 1 'Sc2 (nM-1)' 0.057 (RSE 104%)
+    lslope_trastuzumab_cas9 <- log(0.057); label("Slope for the TmAb effect on caspase-9 activation Sc2; nM^-c2 (not stated)") # Table 1 'Sc2 (nM-1)' 0.057 (RSE 104%)
     lkcas9 <- log(0.083); label("Caspase-9 turnover rate constant kcas9 (1/h)") # Table 1 'k cas9 (h-1)' 0.083 (RSE 15%)
     lkcas3 <- log(0.87); label("Caspase-3 turnover rate constant kcas3 (1/h)") # Table 1 'k cas3 (h-1)' 0.87 (RSE 9%)
-    c2 <- 0.99; label("Power coefficient on TmAb concentration for caspase-9 stimulation c2 (unitless)") # Table 1 'c2' 0.99 (RSE 0.3%)
-    c3 <- 4.48; label("Power coefficient of caspase-9 on caspase-3 activation c3 (unitless)") # Table 1 'c3' 4.48 (RSE 32%)
+    pow_trastuzumab_cas9 <- 0.99; label("Power coefficient on TmAb concentration for caspase-9 stimulation c2 (unitless)") # Table 1 'c2' 0.99 (RSE 0.3%)
+    pow_cas9_cas3 <- 4.48; label("Power coefficient of caspase-9 on caspase-3 activation c3 (unitless)") # Table 1 'c3' 4.48 (RSE 32%)
 
     # ---------------------------------------------------------------
     # Cardiomyocyte-death layer -- Table 1, cardiomyocytes-death model
     # ---------------------------------------------------------------
     lsmax_cas3 <- log(0.23); label("Maximal stimulation of cell death through caspase-3 activation SmaxCas3 (1/h)") # Table 1 'Smaxcas3' 0.23 (RSE 59%)
-    c4 <- 1.5; label("Hill coefficient for caspase-3-driven cell death c4 (unitless)") # Table 1 'c4' 1.5 (RSE 34%)
+    hill_cas3 <- 1.5; label("Hill coefficient for caspase-3-driven cell death c4 (unitless)") # Table 1 'c4' 1.5 (RSE 34%)
     lsc50_cas3 <- log(2.56); label("Caspase-3 rise from baseline giving half-maximal death stimulation SC50Cas3; ratio units (unitless)") # Table 1 'SC50cas3' 2.56 (RSE 66%)
     lktr_death <- log(0.023); label("Transit rate constant for the stimulation of AC16 cell death kTr (1/h)") # Table 1 'k tr (h-1)' 0.023 (RSE 39%)
     lkgrow <- log(0.035); label("First-order growth rate constant of AC16 cells kg (1/h)") # Table 1 'k g (h-1)' 0.035 (RSE 2%)
-    lkd2 <- log(0.022); label("Slope for DOX inhibition of the cell growth rate kd2 (1/nM)") # Table 1 'kd2 (nM-1)' 0.022 (RSE 31%)
+    lslope_inhibition_doxorubicin <- log(0.022); label("Slope for DOX inhibition of the cell growth rate kd2 (1/nM)") # Table 1 'kd2 (nM-1)' 0.022 (RSE 31%)
 
     # ---------------------------------------------------------------
     # Inter-treatment-group variability. Monolix reports omega as the SD
     # of eta; the paper's %CV column equals sqrt(exp(omega^2) - 1)
     # (0.049 -> 5%, 0.99 -> 129%, 0.69 -> 78%), confirming omega = SD.
     # ---------------------------------------------------------------
-    etalsc1 ~ 0.049^2 # Table 1 'IIVSc1' omega 0.049 (5% CV)
-    etalsc2 ~ 0.99^2 # Table 1 'IIVSc2' omega 0.99 (129% CV)
-    etalkd2 ~ 0.69^2 # Table 1 'IIVkd2' omega 0.69 (78% CV)
+    etalslope_doxorubicin_cas9 ~ 0.049^2 # Table 1 'IIVSc1' omega 0.049 (5% CV)
+    etalslope_trastuzumab_cas9 ~ 0.99^2 # Table 1 'IIVSc2' omega 0.99 (129% CV)
+    etalslope_inhibition_doxorubicin ~ 0.69^2 # Table 1 'IIVkd2' omega 0.69 (78% CV)
 
     # ---------------------------------------------------------------
     # Residual error (Monolix proportional, y = f + b*f*e)
@@ -139,33 +141,33 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
 
   model({
     kdeg_dox <- exp(lkdeg_dox)
-    sc1 <- exp(lsc1 + etalsc1)
+    slope_doxorubicin_cas9 <- exp(lslope_doxorubicin_cas9 + etalslope_doxorubicin_cas9)
     kcas9s <- exp(lkcas9s)
-    sc2 <- exp(lsc2 + etalsc2)
+    slope_trastuzumab_cas9 <- exp(lslope_trastuzumab_cas9 + etalslope_trastuzumab_cas9)
     kcas9 <- exp(lkcas9)
     kcas3 <- exp(lkcas3)
     smax_cas3 <- exp(lsmax_cas3)
     sc50_cas3 <- exp(lsc50_cas3)
     ktr_death <- exp(lktr_death)
     kgrow <- exp(lkgrow)
-    kd2 <- exp(lkd2 + etalkd2)
+    slope_inhibition_doxorubicin <- exp(lslope_inhibition_doxorubicin + etalslope_inhibition_doxorubicin)
 
     # Eq 1: the applied DOX concentration enters as a bolus "dose" (nM)
     # into conc_dox at t = 0, so the state IS the medium concentration.
     d/dt(conc_dox) <- -kdeg_dox * conc_dox
 
     # Eq 2: TmAb-driven upstream stimulatory compartment (constant TmAb)
-    d/dt(cas9s) <- kcas9s * (1 + sc2 * CONC_TRASTUZUMAB_NM^c2) - kcas9s * cas9s
+    d/dt(cas9s) <- kcas9s * (1 + slope_trastuzumab_cas9 * CONC_TRASTUZUMAB_NM^pow_trastuzumab_cas9) - kcas9s * cas9s
 
     # Eqs 3-4: caspase-9; DOX and TmAb act multiplicatively (Cas91 x Cas9S)
-    d/dt(cas91) <- kcas9 * (1 + sc1 * conc_dox^c1) - kcas9 * cas91 * cas9s
+    d/dt(cas91) <- kcas9 * (1 + slope_doxorubicin_cas9 * conc_dox^pow_doxorubicin_cas9) - kcas9 * cas91 * cas9s
     d/dt(cas92) <- kcas9 * cas91 * cas9s - kcas9 * cas92
 
     # Eqs 5-7: caspase-3 transit chain driven by caspase-9 to the power c3.
     # Printed Eq 5 multiplies the input by Cas9S; the deposited Monolix code
     # (Supplement) does not. The code form reproduces the published Figure 2
     # fits (TmAb-only caspase-3 peak ~4, not ~11), so it is used here.
-    d/dt(cas31) <- kcas3 * cas92^c3 - kcas3 * cas31
+    d/dt(cas31) <- kcas3 * cas92^pow_cas9_cas3 - kcas3 * cas31
     d/dt(cas32) <- kcas3 * cas31 - kcas3 * cas32
     d/dt(cas33) <- kcas3 * cas32 - kcas3 * cas33
 
@@ -173,14 +175,14 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # baseline; the rise is floored at 0 so the fractional power stays real
     # if caspase-3 dips below baseline)
     dcas3 <- max(cas33 - 1, 0)
-    kd1 <- smax_cas3 * dcas3^c4 / (dcas3^c4 + sc50_cas3^c4)
+    kd1 <- smax_cas3 * dcas3^hill_cas3 / (dcas3^hill_cas3 + sc50_cas3^hill_cas3)
 
     # Eqs 9-10: death-signal transit chain
     d/dt(tr1) <- ktr_death * kd1 - ktr_death * tr1
     d/dt(tr2) <- ktr_death * tr1 - ktr_death * tr2
 
     # Eq 11: exponential growth, DOX-inhibited, minus caspase-3-driven death
-    d/dt(viability) <- (1 - kd2 * conc_dox) * kgrow * viability - tr2 * viability
+    d/dt(viability) <- (1 - slope_inhibition_doxorubicin * conc_dox) * kgrow * viability - tr2 * viability
 
     cas9s(0) <- 1
     cas91(0) <- 1

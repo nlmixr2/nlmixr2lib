@@ -47,7 +47,7 @@ fixed at 0.8; ELF drug is taken as 100% unbound. The fit used a naive pooled
 approach, so the model has no between-subject variability: all variability is
 residual. The packaged model has two ODE states and two outputs: total plasma
 `Cc` and ELF `Celf` (both mg/L). The unbound plasma concentration is returned as
-`Cu`.
+`Cc_unbound`.
 
 # Population
 

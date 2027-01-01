@@ -41,7 +41,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
   )
   vignette <- "Volkova_2012_ceftiofur_cattle_qsp"
   paper_specific_parameters <- c(
-    "alpha_fit",
+    "fitcost",
     "f_init_nmax",
     "f_res_inflow",
     "k_flow",
@@ -153,7 +153,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
 
     # Kept untransformed because the global sensitivity analysis explores
     # alpha ~ U(-0.2, 0.2) (allowing a negative fitness cost = fitness gain).
-    alpha_fit <- fixed(0.05)
+    fitcost <- fixed(0.05)
     label("Resistance fitness cost as a fraction of specific growth rate r, alpha (fraction)") # Table 1: a (text alpha) = 0.05 (from [42])
 
     # Cattle-class resistant fraction in ingested in-flow (Table 1, upsilon;
@@ -172,7 +172,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
     f_bile <- fixed(0.37)
     label("Bile-excreted fraction of injected ceftiofur dose, p (fraction)") # Table 1: p = 0.37 (from [47, 51])
 
-    ltlag <- fixed(log(6))
+    ltlag_gut_lumen <- fixed(log(6))
     label("Passage time of biliary metabolites to the large intestine, T_delta (h)") # Table 1: Tdelta = 6 h
 
     # Cattle-class large intestine volume (Table 1, V):
@@ -200,7 +200,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
   model({
     # 1. Back-transformed structural parameters
     kgrow <- exp(lkgrow)
-    tlag <- exp(ltlag)
+    tlag_gut_lumen <- exp(ltlag_gut_lumen)
     v_gut_lumen <- exp(lv_gut_lumen)
     kdecay <- exp(lkdecay)
     mic_s <- exp(lmic_s)
@@ -224,20 +224,20 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
     er <- 1 - emax * ce_pos^hill / (mic_r^hill + ce_pos^hill)
 
     # 4. Total enteric E. coli count (CFU/g feces)
-    ntot <- bact_susceptible + bact_resistant
-    ntot_safe <- max(ntot, eps)
+    n_total <- bact_susceptible + bact_resistant
+    n_total_safe <- max(n_total, eps)
 
     # 5. ODE system (Eqs 3-6 for gut_lumen; Eqs 9-10 for bacterial dynamics)
     d/dt(gut_lumen) <- -kdecay * gut_lumen
 
-    d/dt(bact_susceptible) <- kgrow * (1 - ntot / nmax) * es * bact_susceptible -
-      k_plasmid * bact_resistant * bact_susceptible / ntot_safe +
-      (1 - f_res_inflow) * k_flow * ntot -
+    d/dt(bact_susceptible) <- kgrow * (1 - n_total / nmax) * es * bact_susceptible -
+      k_plasmid * bact_resistant * bact_susceptible / n_total_safe +
+      (1 - f_res_inflow) * k_flow * n_total -
       k_flow * bact_susceptible
 
-    d/dt(bact_resistant) <- kgrow * (1 - alpha_fit) * (1 - ntot / nmax) * er * bact_resistant +
-      k_plasmid * bact_resistant * bact_susceptible / ntot_safe +
-      f_res_inflow * k_flow * ntot -
+    d/dt(bact_resistant) <- kgrow * (1 - fitcost) * (1 - n_total / nmax) * er * bact_resistant +
+      k_plasmid * bact_resistant * bact_susceptible / n_total_safe +
+      f_res_inflow * k_flow * n_total -
       k_flow * bact_resistant
 
     # 6. Initial conditions (Methods: total N = 90% of Nmax, split by pAMR)
@@ -246,11 +246,11 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
 
     # 7. Biliary excretion fraction (p) and intestinal passage lag (T_delta)
     f(gut_lumen) <- f_bile
-    alag(gut_lumen) <- tlag
+    alag(gut_lumen) <- tlag_gut_lumen
 
     # 8. Derived pharmacodynamic outputs (deterministic model; no residual error)
-    frac_resistant <- bact_resistant / ntot_safe
-    log10_total_cfu <- log10(max(ntot, eps))
+    frac_resistant <- bact_resistant / n_total_safe
+    log10_cfu_total <- log10(max(n_total, eps))
     log10_susceptible_cfu <- log10(max(bact_susceptible, eps))
     log10_resistant_cfu <- log10(max(bact_resistant, eps))
   })

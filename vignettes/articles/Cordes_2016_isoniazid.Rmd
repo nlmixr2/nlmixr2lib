@@ -213,7 +213,7 @@ choice is mechanically gated rather than argued in prose.
 
 ```{r mu-reconciliation}
 mu_used <- exp(mod$theta[["lkgrow"]])
-beta0_used <- exp(mod$theta[["lkimm"]])
+beta0_used <- exp(mod$theta[["lkkill_immune"]])
 
 stopifnot(
   # The supplement's three rates are mutually exact: A3 says

@@ -125,7 +125,7 @@ articleStateDoses <- rbind(
   ),
   data.frame(
     model = "Albrecht_2022_dabrafenib_qsp",
-    state = "cyp3a4_free",
+    state = "cyp3a4_unbound",
     reason = paste(
       "the enzyme-feedback check displaces the endogenous free CYP3A4 pool at t = 0",
       "and follows its return to baseline; no drug is given"
@@ -406,6 +406,23 @@ articleMiscreditedDoses <- rbind(
     reason = paste(
       "`ev_iv` doses `central` and is solved with `ui_iv`; `ev_im` doses `depot` and",
       "observes `central`"
+    )
+  ),
+  data.frame(
+    model = c("Levitt_2007_isoflurane_pbpk", "Levitt_2007_sevoflurane_pbpk", "Levitt_2007_desflurane_pbpk"),
+    state = "venous",
+    reason = paste(
+      "the 2-min `venous` infusion is given to `mods$cannabinol` and `mods$cannabidiol`",
+      "only; the reader credits it through `mods`, which holds every Levitt 2007 model.",
+      "The three inhaled anaesthetics take an inspired concentration and no dose"
+    )
+  ),
+  data.frame(
+    model = "Stein_2017_omalizumab_tmdd",
+    state = "central",
+    reason = paste(
+      "the `central` doses are the `bevacizumab` and `siltuximab` members of the event",
+      "lists, solved with `m[[x]]` by name; omalizumab is given subcutaneously into `depot`"
     )
   )
 )

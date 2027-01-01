@@ -40,7 +40,7 @@ Bousema_2010_malaria_gametocyte_prevalence_kenya <- function() {
 
   # The patient random effect is additive on the logit of the probability of
   # gametocyte positivity; it has no typical-value theta of its own.
-  paper_specific_etas <- c("etalogitgam")
+  paper_specific_etas <- c("etalogitp_gametocytepos")
 
   compartmentData <- list(
     s_gametocyteneg = list(
@@ -114,13 +114,17 @@ Bousema_2010_malaria_gametocyte_prevalence_kenya <- function() {
     )
   )
 
+  paper_specific_compartments <- c("s_gametocyteneg", "s_gametocytepos", "gametocyte_status")
+
+  paper_specific_parameters <- c("lmtpos", "lmdur_nonact", "lmdur_act")
+
   ini({
     lmtpos <- log(5.60); label("Mean time until a gametocyte-negative patient becomes gametocyte-positive, 1/f (day)") # Table 2 '1/f' = 5.60 days (95% CI 1.06-29.4), estimated from the Kenya trial (footnote)
 
     lmdur_nonact <- log(55.6); label("Mean duration of gametocyte carriage, 1/r, non-ACT arm (day)") # Table 3 non-ACT 55.6 (28.7-107.7); Figure 4 caption
     lmdur_act <- log(13.4); label("Mean duration of gametocyte carriage, 1/r, ACT arm (day)") # Table 3 ACT 13.4 (10.2-17.5); Figure 4 caption
 
-    etalogitgam ~ fixed(0) # Methods: Normal patient random effect on the logit of gametocyte positivity; variance not reported
+    etalogitp_gametocytepos ~ fixed(0) # Methods: Normal patient random effect on the logit of gametocyte positivity; variance not reported
   })
 
   model({
@@ -134,8 +138,8 @@ Bousema_2010_malaria_gametocyte_prevalence_kenya <- function() {
     d/dt(s_gametocytepos) <- f * s_gametocyteneg - r * s_gametocytepos
 
     # expit(logit(I) + eta) written so that it stays finite at I = 0 or 1.
-    p_gametocytepos <- s_gametocytepos * exp(etalogitgam) /
-      (1 - s_gametocytepos + s_gametocytepos * exp(etalogitgam))
+    p_gametocytepos <- s_gametocytepos * exp(etalogitp_gametocytepos) /
+      (1 - s_gametocytepos + s_gametocytepos * exp(etalogitp_gametocytepos))
     p0_gametocyte <- 1 - p_gametocytepos
     gametocyte_status ~ c(p0_gametocyte)
   })

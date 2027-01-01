@@ -139,6 +139,8 @@ Babaev_2025b_losartan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_intestine_enterocyte", "lk_enterocyte_intestine")
+
   ini({
     # Systemic disposition of losartan (parent) and E-3174 (active metabolite)
     lcl       <- log(43.859);  label("Apparent systemic clearance of losartan (L/h)")                                # Supplementary Table S9 CL_p = 43.859 L/h (SBML: 43.859069)

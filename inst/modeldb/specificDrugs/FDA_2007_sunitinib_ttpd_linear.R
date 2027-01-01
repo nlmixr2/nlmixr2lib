@@ -56,7 +56,7 @@ FDA_2007_sunitinib_ttpd_linear <- function() {
   ini({
     le0 <- log(182); label("Weibull time-scale parameter E0 at zero exposure (day)") # Table PM3 (parametric survival) model 2 'Linear' B1 = 182; OBJ 1009.344
     lslope_sunitinib <- log(40.7); label("Linear increase of the Weibull time scale per unit total-drug AUC, Slope (day*mL/(ug*h))") # Table PM3 (parametric survival) model 2 'Linear' Slope = 40.7
-    lalfa_haz <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 2 'Linear' gamma = 2.1
+    lhaz_shape <- log(2.1); label("Weibull shape parameter gamma (unitless)") # Table PM3 (parametric survival) model 2 'Linear' gamma = 2.1
 
     etale0 ~ 0.697225 # Table PM3 (parametric survival) model 2 'Linear' ETA 83.5% -> 0.835^2; the review does not name the parameter carrying the ETA (assumed E0, see vignette)
   })
@@ -67,7 +67,7 @@ FDA_2007_sunitinib_ttpd_linear <- function() {
     e0 <- exp(le0 + etale0)
     slope_sunitinib <- exp(lslope_sunitinib)
     lam <- log(2) / (e0 + slope_sunitinib * AUC_SUNITOT)
-    alfa <- exp(lalfa_haz)
+    alfa <- exp(lhaz_shape)
     cumhaz <- (lam * t)^alfa
     sur <- exp(-cumhaz)
   })

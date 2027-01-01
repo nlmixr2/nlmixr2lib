@@ -102,8 +102,8 @@ trace_tbl <- tibble::tribble(
   "lde (dE)", "0.1357", "0.1571", "0.1949", "1/day", "S1 Data FigS1; Table 3",
   "lkdeath_nk (dK)", "0.5788", "0.3650", "0.2366", "1/day", "S1 Data FigS1; Table 3",
   "lh_prol (h)", "835.7", "119.6", "42.32", "cells/uL", "S1 Data FigS1 (cells/nL x 1000 per S1 Fig); Table 3",
-  "lgam_e (gammaE)", "16.63", "0.6592", "17.63", "unitless", "S1 Data FigS1; Table 3",
-  "lgam_k (gammaK)", "0.02631", "0.06989", "0.1944", "unitless", "S1 Data FigS1; Table 3",
+  "lemax_kill_cd8 (gammaE)", "16.63", "0.6592", "17.63", "unitless", "S1 Data FigS1; Table 3",
+  "lemax_kill_nk (gammaK)", "0.02631", "0.06989", "0.1944", "unitless", "S1 Data FigS1; Table 3",
   "lmaxexp_e (rhoE*dE)", "0.7657", "0.9902", "1.646", "1/day", "S1 Data FigS1; Table 3",
   "lmaxexp_k (rhoK*dK)", "1.863", "1.864", "1.912", "1/day", "S1 Data FigS1; Table 3",
   "ltol_eff (eta)", "12.75", "--", "8.921", "unitless", "S1 Data FigS1; Table 3",
@@ -578,7 +578,7 @@ Finally, we reproduce the regimen-optimization explorations of Figure 8 for
 Model #1 and Model #3: (A) widening the dosing spacing within the 9-week
 treatment window to 2-week (weeks 0, 2, 4, 6, 8), 3-week (weeks 0, 3, 6, 9),
 and 4-week (weeks 0, 4, 8) intervals, and (B) combining weekly N-803 dosing
-with 40%, 70%, or 90% blockade of killing regulation (`lambda_reg`). Outcomes
+with 40%, 70%, or 90% blockade of killing regulation (`slope_inhibition_reg_kill`). Outcomes
 are evaluated as the log10 viral load difference at week 15 (day 105) relative
 to the control regimen (cycles 1-2: weeks 0, 1, 2, 3, 5, 6, 7, 8).
 
@@ -608,11 +608,11 @@ fig8a <- lapply(names(spacing_defs), function(lbl) {
   dplyr::bind_rows()
 
 # Panel B: regulatory blockade (% reduction in lambda_reg)
-lam1 <- exp(ui_m1$theta[["llambda_reg"]])
-lam3 <- exp(ui_m3$theta[["llambda_reg"]])
+lam1 <- exp(ui_m1$theta[["lslope_inhibition_reg_kill"]])
+lam3 <- exp(ui_m3$theta[["lslope_inhibition_reg_kill"]])
 fig8b <- lapply(c(0.4, 0.7, 0.9), function(frac) {
-  m1_b <- ui_m1 |> rxode2::ini(llambda_reg = log(lam1 * (1 - frac)))
-  m3_b <- ui_m3 |> rxode2::ini(llambda_reg = log(lam3 * (1 - frac)))
+  m1_b <- ui_m1 |> rxode2::ini(lslope_inhibition_reg_kill = log(lam1 * (1 - frac)))
+  m3_b <- ui_m3 |> rxode2::ini(lslope_inhibition_reg_kill = log(lam3 * (1 - frac)))
   tibble::tibble(
     panel = "B: Regulation blockade",
     scenario = sprintf("%d%% blockade", round(frac * 100)),

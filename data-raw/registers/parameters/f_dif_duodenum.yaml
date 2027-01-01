@@ -1,0 +1,33 @@
+names:
+- f_dif_duodenum
+- f_dif_ileum
+- f_dif_jejunum
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_dif_duodenum: duodenal fraction of small-intestinal passive diffusion clearance
+    or surface area.
+  f_dif_ileum: ileal fraction of small-intestinal passive diffusion clearance or surface
+    area.
+  f_dif_jejunum: jejunal fraction of small-intestinal passive diffusion clearance
+    or surface area.
+example_models:
+- Tsuchitani_2024_telmisartan_pbpk.R
+- Tsuchitani_2026_apixaban_pbpk.R
+- Yoshikado_2025_grazoprevir_pbpk.R
+former_names:
+- name: fdif_duodenum
+  now: f_dif_duodenum
+  models: 1
+  step: same-thing
+- name: fdif_ileum
+  now: f_dif_ileum
+  models: 1
+  step: same-thing
+- name: fdif_jejunum
+  now: f_dif_jejunum
+  models: 1
+  step: same-thing
+gloss: canonical parameters shared by the Tsuchitani 2024 and Tsuchitani 2026 and
+  Yoshikado 2025 models
+section: Parameters shared within one model lineage

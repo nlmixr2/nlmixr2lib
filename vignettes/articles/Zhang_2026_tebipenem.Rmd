@@ -322,16 +322,16 @@ mic_tbl <- tibble::tibble(id = seq_len(n_sub), strain = strain, MIC = mic)
 trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
 
 pd <- sim |>
-  dplyr::filter(!is.na(Ccfree)) |>
+  dplyr::filter(!is.na(Cc_unbound)) |>
   dplyr::left_join(mic_tbl, by = "id") |>
   dplyr::mutate(tau = ifelse(treatment == "4 mg/kg TID", 8, 6)) |>
   dplyr::group_by(treatment, id, strain, MIC, tau) |>
   dplyr::summarise(
     # Zhang 2026 Methods 2.5: fraction of the 72 h period with free tebipenem
     # above the MIC, counted on the simulation grid.
-    fT_over_MIC = mean(Ccfree >= MIC),
+    fT_over_MIC = mean(Cc_unbound >= MIC),
     # Zhang 2026 Methods 2.8: free AUC over the first 24 h.
-    fAUC24      = trapz(time[time <= 24], Ccfree[time <= 24]),
+    fAUC24      = trapz(time[time <= 24], Cc_unbound[time <= 24]),
     .groups     = "drop"
   ) |>
   dplyr::mutate(fAUC_MIC_tau = fAUC24 / MIC / tau)

@@ -1,0 +1,45 @@
+names:
+- kgrow_net_max
+type: paper-named-param
+role: 'The drug-free maximal net bacterial growth rate `kgrow_net_max = psi(0)` of the Regoes
+  (2004) net-growth Hill pharmacodynamic function -- the net growth rate as the antimicrobial
+  concentration tends to zero. Positive. Estimated on the natural scale; kept bare
+  (not log-transformed). Enters the net-growth equation `psi(a) = kgrow_net_max - (kgrow_net_max
+  - kgrow_net_min) * (a/mic_pharmacodynamic)^hill / ((a/mic_pharmacodynamic)^hill - kgrow_net_min/kgrow_net_max)`. Its units are those
+  of the paper''s growth-rate convention: a natural-log rate (`1/time`, Foerster 2016,
+  where `N(t) = N0 * exp(psi*t)`) or a log10 rate (`log10 CFU/mL per time`, Yu 2016);
+  state which in the `label()`.'
+source_aliases:
+- alias: psi_max
+  note: '`psi_max`, `Psimax`, the Greek `psi_max` -- Regoes 2004 and Yu 2016 notation.'
+  from: bullet
+- alias: psi_max
+  note: '`psi_max`, `Psimax`, the Greek `psi_max` -- Regoes 2004, Yu 2016 and Foerster
+    2016 notation.'
+  from: bullet
+example_models:
+- Lee_2023_amikacin.R
+- Yu_2016_apidaecin_melittin.R
+- Yu_2016_cecropinA_pexiganan_apidaecin.R
+- Foerster_2016_ciprofloxacin.R
+notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Distinct
+  from `e0` (a generic PD baseline *level*, not a rate) and from bare `kgrow` (a life-cycle-anchored,
+  usually fixed, first-order multiplication-rate constant): `kgrow_net_max` is an estimated
+  net *growth-rate* intercept of a kill-curve fit. Paired with `kgrow_net_min`, `mic_pharmacodynamic` and
+  `hill`. The maximal drug effect of the Regoes function is `Emax = kgrow_net_max - kgrow_net_min`
+  (Yu 2016 equation 3), so `kgrow_net_max` is NOT the increment `emax`.'
+former_names:
+- name: psi_max
+  now: kgrow_net_max
+  models: 2
+  step: greek-letters
+- name: psimax
+  now: kgrow_net_max
+  models: 62
+  step: net-growth
+- name: psimax
+  now: kgrow_net_max
+  models: 25
+  step: incoming-models
+gloss: canonical drug-free net bacterial growth rate of the Regoes Hill function
+section: Paper-named mechanistic parameters

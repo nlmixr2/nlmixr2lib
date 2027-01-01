@@ -105,6 +105,8 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sf_ps")
+
   ini({
     # ------------------------------------------------------------------
     # Systemic and single-adjustment compartments (Table 3, 'Fitted from
@@ -157,7 +159,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     label("Passive diffusion clearance PSdiff, median before scaling (L/h/kg)") # Table 3 PSdiff (mean 0.86, SD 0.4) L/h/kg; Eq. 17
     lcl_int_met <- fixed(log(12.3) - 0.5 * log(1 + (0.08 / 12.3)^2))
     label("Intrinsic metabolic clearance CLint,met, median (L/h/kg)") # Table 3 CLint,met (mean 12.3, SD 0.08) L/h/kg; Eq. 17
-    lfu_hepa <- fixed(log(0.01) - 0.5 * log(1 + (0.008 / 0.01)^2))
+    lfu_hepatocytes <- fixed(log(0.01) - 0.5 * log(1 + (0.008 / 0.01)^2))
     label("Fraction unbound in hepatocytes fu,hepa, median (unitless)") # Table 3 fu,hepa (mean 0.01, SD 0.008); Eq. 17; Table 1 repeated-dosing fu,hepa 0.01 +/- 0.008
     sf_ps <- fixed(1.6)
     label("Empirical scaling factor on PSinf,act and PSdiff (unitless)") # Section 3.7: 'the empirical scaling factor (1.6) was multiplied to match the in vivo total CL'
@@ -168,7 +170,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     etalps_inf_act ~ fixed(log(1 + (0.6 / 9.2)^2))
     etalps_dif ~ fixed(log(1 + (0.4 / 0.86)^2))
     etalcl_int_met ~ fixed(log(1 + (0.08 / 12.3)^2))
-    etalfu_hepa ~ fixed(log(1 + (0.008 / 0.01)^2))
+    etalfu_hepatocytes ~ fixed(log(1 + (0.008 / 0.01)^2))
 
     # No residual-error model is reported (the source compares Monte Carlo
     # percentiles with group means); fixed to zero rather than invented.
@@ -186,14 +188,14 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     ps_inf_act <- exp(lps_inf_act + etalps_inf_act)
     ps_dif <- exp(lps_dif + etalps_dif)
     cl_int_met <- exp(lcl_int_met + etalcl_int_met)
-    fu_hepa <- exp(lfu_hepa + etalfu_hepa)
+    fu_hepatocytes <- exp(lfu_hepatocytes + etalfu_hepatocytes)
 
     # 2. Derived hepatic terms. Section 3.7 applies the 1.6-fold factor to
     # both PSinf,act and PSdiff; Table 3 lists them before scaling
     # (9.2 + 0.86 = 10.06 L/h/kg reproduces the unscaled Method 2 PSinf of
     # 168.0 mL/min/kg in Table 2). Uptake (influx) is active + passive,
     # efflux is passive only (Eqs. A1-A3).
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
     v_is_seg <- v_liver_extracellular / 5
@@ -222,18 +224,18 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
 
     # 5. Liver extracellular units (Eqs. A1 and A2, written on amounts:
     # d/dt(is_liver<i>) = (Vhe/5) * dChe,i/dt).
-    d/dt(is_liver1) <- q_liver * (c_sys - c_he1) - ps_upt / 5 * fub * c_he1 + ps_eff / 5 * fu_hepa * c_hc1
-    d/dt(is_liver2) <- q_liver * (c_he1 - c_he2) - ps_upt / 5 * fub * c_he2 + ps_eff / 5 * fu_hepa * c_hc2
-    d/dt(is_liver3) <- q_liver * (c_he2 - c_he3) - ps_upt / 5 * fub * c_he3 + ps_eff / 5 * fu_hepa * c_hc3
-    d/dt(is_liver4) <- q_liver * (c_he3 - c_he4) - ps_upt / 5 * fub * c_he4 + ps_eff / 5 * fu_hepa * c_hc4
-    d/dt(is_liver5) <- q_liver * (c_he4 - c_he5) - ps_upt / 5 * fub * c_he5 + ps_eff / 5 * fu_hepa * c_hc5
+    d/dt(is_liver1) <- q_liver * (c_sys - c_he1) - ps_upt / 5 * fu_blood * c_he1 + ps_eff / 5 * fu_hepatocytes * c_hc1
+    d/dt(is_liver2) <- q_liver * (c_he1 - c_he2) - ps_upt / 5 * fu_blood * c_he2 + ps_eff / 5 * fu_hepatocytes * c_hc2
+    d/dt(is_liver3) <- q_liver * (c_he2 - c_he3) - ps_upt / 5 * fu_blood * c_he3 + ps_eff / 5 * fu_hepatocytes * c_hc3
+    d/dt(is_liver4) <- q_liver * (c_he3 - c_he4) - ps_upt / 5 * fu_blood * c_he4 + ps_eff / 5 * fu_hepatocytes * c_hc4
+    d/dt(is_liver5) <- q_liver * (c_he4 - c_he5) - ps_upt / 5 * fu_blood * c_he5 + ps_eff / 5 * fu_hepatocytes * c_hc5
 
     # 6. Hepatocellular units (Eq. A3, on amounts).
-    d/dt(int_liver1) <- ps_upt / 5 * fub * c_he1 - (ps_eff + cl_int_met) / 5 * fu_hepa * c_hc1
-    d/dt(int_liver2) <- ps_upt / 5 * fub * c_he2 - (ps_eff + cl_int_met) / 5 * fu_hepa * c_hc2
-    d/dt(int_liver3) <- ps_upt / 5 * fub * c_he3 - (ps_eff + cl_int_met) / 5 * fu_hepa * c_hc3
-    d/dt(int_liver4) <- ps_upt / 5 * fub * c_he4 - (ps_eff + cl_int_met) / 5 * fu_hepa * c_hc4
-    d/dt(int_liver5) <- ps_upt / 5 * fub * c_he5 - (ps_eff + cl_int_met) / 5 * fu_hepa * c_hc5
+    d/dt(int_liver1) <- ps_upt / 5 * fu_blood * c_he1 - (ps_eff + cl_int_met) / 5 * fu_hepatocytes * c_hc1
+    d/dt(int_liver2) <- ps_upt / 5 * fu_blood * c_he2 - (ps_eff + cl_int_met) / 5 * fu_hepatocytes * c_hc2
+    d/dt(int_liver3) <- ps_upt / 5 * fu_blood * c_he3 - (ps_eff + cl_int_met) / 5 * fu_hepatocytes * c_hc3
+    d/dt(int_liver4) <- ps_upt / 5 * fu_blood * c_he4 - (ps_eff + cl_int_met) / 5 * fu_hepatocytes * c_hc4
+    d/dt(int_liver5) <- ps_upt / 5 * fu_blood * c_he5 - (ps_eff + cl_int_met) / 5 * fu_hepatocytes * c_hc5
 
     # 7. Observations. Plasma = systemic blood / Rb. The liver output is the
     # mean hepatocellular concentration: the measured liver concentrations

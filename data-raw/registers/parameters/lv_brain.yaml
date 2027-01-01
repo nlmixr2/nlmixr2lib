@@ -25,5 +25,38 @@ notes: An apparent volume, scaled by the unknown fraction of the dose reaching t
   extracellular-fluid volumes of brain-PBPK models. Distinct also from `lv_brain_unbound`
   (the Hammarlund-Udenaes unbound distribution volume per gram brain, a different quantity
   in different units); `lv_brain` here is the apparent anatomical brain-compartment volume.
+former_names:
+- name: lvecf
+  now: lv_brain_ecf
+  models: 2
+  step: one-meaning
+- name: lvecf_norcloz
+  now: lv_brain_ecf_norcloz
+  models: 1
+  step: one-meaning
+- name: lvubr1
+  now: lv_brain_csf_unbound
+  models: 1
+  step: binding-state
+- name: lvubr2
+  now: lv_brain_deep_unbound
+  models: 1
+  step: binding-state
+- name: lvbr1
+  now: lv_brain_csf
+  models: 2
+  step: short-names
+- name: lvbr2
+  now: lv_brain_deep
+  models: 2
+  step: short-names
+- name: v_b
+  now: v_brain
+  models: 1
+  step: short-names
+- name: v_mv
+  now: v_brain_vascular
+  models: 15
+  step: short-names
 gloss: canonical log-transformed apparent brain compartment volume
 section: Paper-named mechanistic parameters

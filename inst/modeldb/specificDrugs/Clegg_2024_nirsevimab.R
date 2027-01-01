@@ -7,7 +7,7 @@ Clegg_2024_nirsevimab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("t50_cl")
+  paper_specific_parameters <- c("f_cl_birth")
 
   compartmentData <- list(
     depot = list(analyte = "nirsevimab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -97,8 +97,8 @@ Clegg_2024_nirsevimab <- function() {
     cov_wt_vc_vp <- 0.84;  label("Shared allometric exponent on Vc and Vp (unitless)")
 
     # Maturation parameters for CL (asymptotic function centered at term birth: PAGE = 40/4.35 months)
-    beta_cl <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
-    t50_cl  <- 14.8;  label("Maturation half-life for CL (month)")
+    f_cl_birth <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
+    thalf_maturation_cl  <- 14.8;  label("Maturation half-life for CL (month)")
 
     # Race effects on CL
     # Reference group: White or Native Hawaiian/Pacific Islander
@@ -125,7 +125,7 @@ Clegg_2024_nirsevimab <- function() {
   model({
     # Maturation function for CL, centered at term birth (PAGE = 40/4.35 months)
     page_centered <- PAGE - 40 / 4.35
-    maturation_cl <- 1 - (1 - beta_cl) * exp(-page_centered * log(2) / t50_cl)
+    maturation_cl <- 1 - (1 - f_cl_birth) * exp(-page_centered * log(2) / thalf_maturation_cl)
 
     # Race effects on CL and Vc (multiplicative; reference groups above)
     race_cl <- 1 + cov_black_oth_cl * RACE_BLACK_OTH + cov_asian_amind_multi_cl * RACE_ASIAN_AMIND_MULTI

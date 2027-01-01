@@ -69,12 +69,12 @@ sources:
 
 | Equation / parameter | Source location |
 |----------------------|-----------------|
-| NICHE compartment volumes, thicknesses, flows, surface areas (`Vdr`, `Vcr`, `Qcr`, `Scr`, ...) | Table 1 |
-| Blood / lymph / lymph-node volumes and lymph flows (`Vb`, `Vly`, `Lly`, `Vln`, `Lln`) | Table 2 |
-| Major-organ volumes and flows (`Vl`, `Ql`, `Vk`, `Qk`, `Vs`, `Qs`, ...) | Table 3 |
-| Diffusion coefficients `D`, `Dfs`; reflection coefficients `sigma_l`, `sigma_s`, `sigma_k` | Table 4 |
-| Fitted capillary permeabilities `Pcr`, `Pfc`, `Psk`; degradation `kdeg` | Table 5 |
-| Membrane release rate `kmem` | Results 4.2 (reservoir release %/day); see Assumptions |
+| NICHE compartment volumes, thicknesses, flows, surface areas (`v_drug_reservoir`, `v_cell_reservoir`, `q_cell_reservoir`, `sa_per_volume_cell_reservoir`, ...) | Table 1 |
+| Blood / lymph / lymph-node volumes and lymph flows (`Vb`, `v_lymph`, `q_lymph_total`, `Vln`, `q_lymph_lymph_node`) | Table 2 |
+| Major-organ volumes and flows (`Vl`, `Ql`, `v_kidney`, `q_kidney`, `v_spleen`, `q_spleen`, ...) | Table 3 |
+| Diffusion coefficients `D`, `diffusivity_surrounding_tissue`; reflection coefficients `reflection_vascular_liver`, `reflection_vascular_spleen`, `reflection_vascular_kidney` | Table 4 |
+| Fitted capillary permeabilities `permeability_cell_reservoir`, `permeability_fibrotic_capsule`, `permeability_skin`; degradation `kdeg` | Table 5 |
+| Membrane release rate `krel_drug_reservoir` | Results 4.2 (reservoir release %/day); see Assumptions |
 | Diffusion-length (`xfc`, `xsk`) and diffusion-rate (`kfc`, `ksk`) relations | Supplement Eqs. S1-S2, 9-10 |
 | Per-compartment lymph flow = blood flow / 500 | Methods 3.1.4 |
 | ODE system (Eqs. S9-S24) | Supplement Section 2 |
@@ -265,17 +265,17 @@ stopifnot(all(closed_err < 1e-3))
 
 # Assumptions and deviations
 
-- **Membrane release rate `kmem`.** The paper's Eq. 8 defines
+- **Membrane release rate `krel_drug_reservoir`.** The paper's Eq. 8 defines
   `kmem = Pmem * Amem / Vdr`, but the membrane exchange area `Amem` is not
   reported in the paper or its supplement (only the membrane permeability `Pmem`
-  in Table 4 and the reservoir volume `Vdr` in Table 1 are given). The maintainers
-  therefore set `kmem` from the measured fractional reservoir release reported in
+  in Table 4 and the reservoir volume `v_drug_reservoir` in Table 1 are given). The maintainers
+  therefore set `krel_drug_reservoir` from the measured fractional reservoir release reported in
   Results 4.2 (ovalbumin 1.98%/day, CTLA4Ig 1.71%/day, IgG 1.70%/day), which is
   the physical meaning of the first-order reservoir efflux constant, converted to
   per hour. With this value the reservoir retains ~55-60% of the loaded dose at
   day 30, consistent with the paper's "at least 30%" statement.
 - **Reflection coefficients.** The liver / spleen / kidney reflection
-  coefficients (`sigma_l`, `sigma_s`, `sigma_k`, Table 4) are used as tabulated.
+  coefficients (`reflection_vascular_liver`, `reflection_vascular_spleen`, `reflection_vascular_kidney`, Table 4) are used as tabulated.
   The paper derives them from the molecule and organ-pore radii via the
   hydrodynamic functions of Eqs. 11 and S6-S8; those radii are not re-implemented
   here because the resulting coefficients are given directly.

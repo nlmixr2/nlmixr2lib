@@ -146,22 +146,22 @@ Sinnollareddy_2026_epcoritamab <- function() {
     # C = 2 * KSS * Ctot / (sqrt(a^2 + 4 * KSS * Ctot) - a), a = Ctot - BASE - KSS,
     # which is algebraically identical to 0.5 * (a + sqrt(a^2 + 4 * KSS * Ctot))
     # but does not cancel to zero when Ctot is far below BASE + KSS.
-    ctot <- central / vc
-    qss_a <- ctot - rbase_target - kss
-    cfree <- 2 * kss * ctot / (sqrt(qss_a^2 + 4 * kss * ctot) - qss_a)
+    Cc_total <- central / vc
+    qss_a <- Cc_total - rbase_target - kss
+    Cc_unbound <- 2 * kss * Cc_total / (sqrt(qss_a^2 + 4 * kss * Cc_total) - qss_a)
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * cfree - q * cfree + q / vp * peripheral1 -
-      kint * rbase_target * cfree * vc / (kss + cfree)
-    d/dt(peripheral1) <- q * cfree - q / vp * peripheral1
+    d/dt(central) <- ka * depot - cl * Cc_unbound - q * Cc_unbound + q / vp * peripheral1 -
+      kint * rbase_target * Cc_unbound * vc / (kss + Cc_unbound)
+    d/dt(peripheral1) <- q * Cc_unbound - q / vp * peripheral1
 
     # Overall target saturation C / (KSS + C)
-    target_saturation <- cfree / (kss + cfree)
+    target_saturation <- Cc_unbound / (kss + Cc_unbound)
 
     # Observation: free epcoritamab concentration (ug/mL = mg/L). The residual
     # SD sqrt(C^2 * propSd^2 + addSd^2) is scaled by exp(etaRUV) as in the
     # Li 2025 parent model.
-    Cc <- cfree
+    Cc <- Cc_unbound
     propSdi <- propSd * exp(etaRUV)
     addSdi <- addSd * exp(etaRUV)
     Cc ~ add(addSdi) + prop(propSdi) + combined2()

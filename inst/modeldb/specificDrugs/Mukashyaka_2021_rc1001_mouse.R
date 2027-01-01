@@ -25,12 +25,7 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     "doi:10.1007/s11095-021-03118-5."
   )
   vignette <- "Mukashyaka_2021_rc1001_mouse"
-  paper_specific_parameters <- c(
-    "lkpt",
-    "lkt1",
-    "lkt2",
-    "lsstim_dystrophin"
-  )
+  paper_specific_parameters <- c("lk_muscle_muscle_periph", "lk_muscle_periph_muscle", "lsstim_dystrophin")
 
   units <- list(
     time = "day",
@@ -138,9 +133,9 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     # Muscle PK -- Table 2 (Muscle PK/PD section), Eqs. 4-7.
     # Tissue density assumed 1 g/mL so mg/mL * 1e6 = ng/g.
     # -------------------------------------------------------------------------
-    lkpt        <- log(0.023) ; label("One-way plasma-to-muscle central distribution rate constant kpt (1/day)")    # Table 2, kpt = 0.023 1/day (RSE 11.7%)
-    lkt1        <- log(0.37)  ; label("Muscle central-to-peripheral distribution rate constant kt1 (1/day)")        # Table 2, kt1 = 0.37 1/day (RSE 3.91%)
-    lkt2        <- log(0.26)  ; label("Muscle peripheral-to-central distribution rate constant kt2 (1/day)")        # Table 2, kt2 = 0.26 1/day (RSE 3.95%)
+    lk_central_muscle        <- log(0.023) ; label("One-way plasma-to-muscle central distribution rate constant kpt (1/day)")    # Table 2, kpt = 0.023 1/day (RSE 11.7%)
+    lk_muscle_muscle_periph        <- log(0.37)  ; label("Muscle central-to-peripheral distribution rate constant kt1 (1/day)")        # Table 2, kt1 = 0.37 1/day (RSE 3.91%)
+    lk_muscle_periph_muscle        <- log(0.26)  ; label("Muscle peripheral-to-central distribution rate constant kt2 (1/day)")        # Table 2, kt2 = 0.26 1/day (RSE 3.95%)
     lkel_muscle <- log(0.13)  ; label("First-order elimination rate constant from muscle central k (1/day)")        # Table 2, k = 0.13 1/day (RSE 6.79%)
     lv_muscle_central         <- log(0.21)  ; label("Muscle central apparent volume of distribution Vt (mL)")                     # Table 2, Vt = 0.21 mL (RSE 16.2%)
 
@@ -183,9 +178,9 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
-    kpt        <- exp(lkpt)
-    kt1        <- exp(lkt1)
-    kt2        <- exp(lkt2)
+    k_central_muscle        <- exp(lk_central_muscle)
+    k_muscle_muscle_periph        <- exp(lk_muscle_muscle_periph)
+    k_muscle_periph_muscle        <- exp(lk_muscle_periph_muscle)
     kel_muscle <- exp(lkel_muscle)
     vt         <- exp(lv_muscle_central)
 
@@ -218,8 +213,8 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Skeletal muscle two-compartment PK (Eqs. 4, 6)
-    d/dt(muscle)        <- kpt * central + kt2 * muscle_periph - (kt1 + kel_muscle) * muscle
-    d/dt(muscle_periph) <- kt1 * muscle - kt2 * muscle_periph
+    d/dt(muscle)        <- k_central_muscle * central + k_muscle_periph_muscle * muscle_periph - (k_muscle_muscle_periph + kel_muscle) * muscle
+    d/dt(muscle_periph) <- k_muscle_muscle_periph * muscle - k_muscle_periph_muscle * muscle_periph
 
     # Exon-23 skipped DMD mRNA IDR-3 (Eq. 8)
     d/dt(sk_mrna) <- kin_sk_mrna * (1 + smax * c1_pos^hill / (ec50^hill + c1_pos^hill)) -

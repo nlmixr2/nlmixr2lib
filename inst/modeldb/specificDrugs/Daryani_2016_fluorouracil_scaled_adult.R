@@ -136,7 +136,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
     lkgrow <- fixed(log(0.158)); label("Exponential tumor growth rate, mouse experiment one (1/h)") # Table 1 theta_Kexp,m,1 = 0.158
     cov_study_exp23_kgrow <- fixed(0.102); label("Additive change in exponential growth rate for mouse experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102
     lkgrow_lin <- fixed(log(214000)); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000
-    psi <- fixed(0.0936); label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936
+    pow_growth_switch <- fixed(0.0936); label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936
     lkkill <- fixed(log(0.658)); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658
     lec50 <- fixed(log(2.12)); label("Tumor ECF 5-FU concentration giving half-maximal kill rate (umol/L)") # Table 1 IC50,m = 2.12
     hill <- fixed(1.22); label("Hill coefficient of the kill-rate Emax model (unitless)") # Table 1 Hm = 1.22
@@ -176,7 +176,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
       Cecf_pd <- 0
     }
     kkill <- kmax * Cecf_pd^hill / (ec50^hill + Cecf_pd^hill)
-    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^psi)^(1 / psi)
+    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch)
 
     d/dt(central) <- -vmax * mw / 1000 * Cc / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

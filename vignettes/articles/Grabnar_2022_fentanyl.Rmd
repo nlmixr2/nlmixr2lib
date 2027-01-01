@@ -1,0 +1,390 @@
+---
+title: "Fentanyl sedation PK-PD (Grabnar 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fentanyl sedation PK-PD (Grabnar 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Grabnar_2022_fentanyl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Grabnar_2022_fentanyl"))$description`
+* Article: [PAGE 30 (2022) Abstr 10126](https://www.page-meeting.org/?abstract=10126)
+
+Grabnar and colleagues developed a sequential population PK-PD model of fentanyl
+sedation in critically ill children younger than two years with severe acute
+bronchiolitis on continuous intravenous fentanyl infusion. The PK is a
+two-compartment model with theoretical allometric scaling on body weight and a
+sigmoidal (Hill) maturation of clearance with postmenstrual age (PMA). Two
+sedation endpoints, the COMFORT-Behavior score (COMFORT-B) and the Bispectral
+Index (BIS), are each described by a direct-link sigmoid Emax model with a
+Porchet partial-agonist tolerance mechanism (a hypothetical inhibitor that
+accumulates in a tolerance compartment). The source is a conference abstract and
+its poster; the poster carries the parameter tables and the covariate and
+interaction equations.
+
+# Population
+
+The model was estimated from 49 children (median age 9.7 weeks, range 1 day to
+130 weeks; median body weight 5.3 kg, range 2.8-13.5 kg; median PMA 49 weeks,
+range 34-170 weeks) with severe acute bronchiolitis requiring mechanical
+ventilation and sedation. Fentanyl was given as a continuous infusion of 0.27-13
+ug/kg/h for 3-12 days with occasional bolus doses. Five PK samples were drawn per
+patient, and sedation was monitored by COMFORT-B and BIS. COMT Val158Met, ABCB1
+C3435T and OPRM1 A118G genotypes were determined; COMT and ABCB1 were retained in
+the final PD model (OPRM1 was not).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Grabnar_2022_fentanyl")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Grabnar_2022_fentanyl.R`. The table below
+collects the structural equations and key parameters.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg)    | 36.6 L/h/70 kg | Poster 'Model' table |
+| `lvc` (V1, 70 kg)    | 109 L/70 kg | Poster 'Model' table |
+| `lvp` (V2, 70 kg)    | 39.9 L/70 kg | Poster 'Model' table |
+| `lq` (Q, 70 kg)      | 87.1 L/h/70 kg | Poster 'Model' table |
+| `tmat50` (PMA50)     | 43.5 weeks | Poster 'Model' table |
+| `pma_hill` (s)       | 2.68 | Poster 'Model' table |
+| allometric exponents | 0.75 (CL, Q), 1 (V1, V2) | Poster structural equations |
+| `le0_comfortb`       | 15.1 | Poster 'COMFORT-B' table |
+| `lemax_comfortb`     | 6.97 | Poster 'COMFORT-B' table |
+| `lec50_comfortb`     | 1.26 ng/mL | Poster 'COMFORT-B' table |
+| `cov_page_ec50_comfortb` | 0.0382 | Poster 'Covariates on COMFORT-B' |
+| `cov_snp_comt_rs4680_hom_ec50_comfortb` | -0.789 | Poster 'Covariates on COMFORT-B' |
+| `limax_comfortb` / `lic50_comfortb` | 7.20 / 5.61e-7 ng/mL | Poster 'COMFORT-B' table |
+| `le0_BIS`            | 73.2 | Poster 'BIS' table |
+| `lemax_BIS`          | 44.0 | Poster 'BIS' table |
+| `cov_page_emax_BIS`    | 0.434 | Poster 'Covariates on BIS' |
+| `cov_snp_abcb1_rs1045642_emax_BIS` | 0.148 | Poster 'Covariates on BIS' |
+| `lec50_BIS`          | 0.0785 ng/mL | Poster 'BIS' table |
+| `cov_page_ec50_BIS`    | 2.71 | Poster 'Covariates on BIS' |
+| `limax_BIS` / `lic50_BIS` | 46.9 / 4.84e-7 ng/mL | Poster 'BIS' table |
+| `hill` (gamma)       | 1 FIX | Poster 'COMFORT-B' / 'BIS' tables |
+| `ktol` (kt0)         | 1e-8 1/h | Poster 'COMFORT-B' / 'BIS' tables |
+| interaction equation | n/a | Poster effect-model figure |
+| `d/dt(moderator1) = ktol*(Cc - Ci)` | n/a | Poster model diagram (Porchet tolerance) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below approximates
+the published demographics: body weights around the 5.3 kg median, PMA around
+the 49-week median, and realistic COMT / ABCB1 genotype frequencies.
+
+```{r cohort}
+set.seed(2022)
+
+n_sub <- 120L
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = round(pmax(2.8, pmin(13.5, rlnorm(n_sub, log(5.3), 0.35))), 2),
+  PAGE = round(pmax(34, pmin(170, rlnorm(n_sub, log(49), 0.3))), 1),
+  SNP_COMT_RS4680_HOM = rbinom(n_sub, 1, 0.25),
+  SNP_ABCB1_RS1045642 = rbinom(n_sub, 1, 0.55)
+)
+
+# Continuous fentanyl infusion at a representative 1.5 ug/kg/h for 48 h, with
+# observations through the infusion.
+rate_ug_per_kg_h <- 1.5
+obs_times <- sort(unique(c(seq(0, 48, by = 1))))
+
+# Multi-endpoint model (Cc, comfortb, BIS): dose rows carry the dose compartment
+# with dvid = 0; observation rows carry cmt = NA with a (valid) endpoint dvid.
+# rxSolve returns every model variable as a column regardless of the dvid used.
+make_subject_events <- function(row) {
+  rate_i <- rate_ug_per_kg_h * row$WT
+  dur <- 48
+  dose <- data.frame(
+    id = row$id, time = 0, amt = rate_i * dur, rate = rate_i,
+    evid = 1L, cmt = "central", dvid = 0L
+  )
+  obs <- data.frame(
+    id = row$id, time = obs_times, amt = NA_real_, rate = 0,
+    evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  out <- dplyr::bind_rows(dose, obs)
+  out$WT <- row$WT
+  out$PAGE <- row$PAGE
+  out$SNP_COMT_RS4680_HOM <- row$SNP_COMT_RS4680_HOM
+  out$SNP_ABCB1_RS1045642 <- row$SNP_ABCB1_RS1045642
+  out
+}
+
+events <- dplyr::bind_rows(lapply(split(cohort, cohort$id), make_subject_events))
+events <- events[order(events$id, events$time, -events$evid), ]
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Grabnar_2022_fentanyl")
+sim <- rxode2::rxSolve(mod, events = events,
+                       keep = c("WT", "PAGE", "SNP_COMT_RS4680_HOM", "SNP_ABCB1_RS1045642"))
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$comfortb), !anyNA(sim$BIS),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+The Porchet tolerance compartment equilibrates with plasma at `ktol = 1e-8` 1/h,
+so over the 48-h horizon the hypothetical inhibitor concentration stays
+negligible and the two PD endpoints behave as plain direct-link sigmoid Emax
+models (the tolerance arm of the interaction equation contributes essentially
+nothing). This matches the reported estimates.
+
+```{r tolerance-negligible}
+# Ci (moderator1) stays far below plasma Cc over the horizon.
+stopifnot(max(sim$Ci, na.rm = FALSE) < 1e-3 * max(sim$Cc))
+```
+
+# Replicate the reported structure
+
+## Fentanyl plasma concentration (VPC)
+
+```{r figure-pk}
+sim |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Fentanyl plasma concentration (ng/mL)",
+       title = "Simulated fentanyl exposure, 1.5 ug/kg/h infusion",
+       caption = "Virtual cohort; approximates the Grabnar 2022 PK VPC.")
+```
+
+## Sedation endpoints fall from baseline
+
+Both scores start at their drug-free baseline (COMFORT-B `E0` = 15.1, BIS `E0` =
+73.2) and fall as fentanyl accumulates, consistent with deeper sedation.
+
+```{r figure-pd}
+sim |>
+  select(id, time, comfortb, BIS) |>
+  tidyr::pivot_longer(c(comfortb, BIS), names_to = "endpoint", values_to = "value") |>
+  group_by(time, endpoint) |>
+  summarise(
+    Q05 = quantile(value, 0.05),
+    Q50 = quantile(value, 0.50),
+    Q95 = quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (h)", y = "Score / index",
+       title = "COMFORT-B and BIS fall from baseline with fentanyl",
+       caption = "Virtual cohort; both endpoints decrease with sedation.")
+```
+
+```{r pd-direction-checks}
+# Baseline (t = 0, Cc = 0): both endpoints equal their E0.
+base0 <- sim[sim$time == 0, ]
+stopifnot(
+  all(abs(base0$comfortb - 15.1) < 1e-6),
+  all(abs(base0$BIS - 73.2) < 1e-6)
+)
+# Both scores decrease as the infusion proceeds (median trajectory).
+med <- sim |>
+  group_by(time) |>
+  summarise(cb = median(comfortb), bis = median(BIS), .groups = "drop") |>
+  arrange(time)
+stopifnot(
+  tail(med$cb, 1) < head(med$cb, 1),
+  tail(med$bis, 1) < head(med$bis, 1)
+)
+```
+
+## Covariate directions
+
+The reported covariate effects imply: COMT A/A homozygotes have a lower
+COMFORT-B EC50 (more potent, deeper sedation at a given concentration); and ABCB1
+variant-allele carriers have a higher BIS Emax (deeper sedation). The genotype
+covariates do not affect the PK, so the plasma-concentration profile is identical
+across the genotype arms and the comparison can be read at any time. Postmenstrual
+age raises both the BIS EC50 (less potent) and the BIS Emax; because PMA also
+matures clearance (so the concentration profiles differ), the PMA direction is
+read at a common, sub-saturating concentration where the higher-EC50 effect
+dominates (less effect, higher BIS at older PMA).
+
+```{r covariate-directions}
+mod_typ <- mod |> rxode2::zeroRe()
+
+# One steady exposure at WT = 5.3 kg so Cc is identical across the genotype arms.
+one_arm <- function(comt, abcb1, page) {
+  rate_i <- rate_ug_per_kg_h * 5.3
+  dose <- data.frame(id = 1, time = 0, amt = rate_i * 24, rate = rate_i,
+                     evid = 1L, cmt = "central", dvid = 0L)
+  obs <- data.frame(id = 1, time = seq(0, 24, by = 0.5), amt = NA_real_,
+                    rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  ev <- dplyr::bind_rows(dose, obs)
+  ev$WT <- 5.3; ev$PAGE <- page
+  ev$SNP_COMT_RS4680_HOM <- comt; ev$SNP_ABCB1_RS1045642 <- abcb1
+  ev <- ev[order(ev$time, -ev$evid), ]
+  as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
+}
+
+cb_wt  <- one_arm(0, 0, 49)   # COMT wild-type
+cb_var <- one_arm(1, 0, 49)   # COMT A/A
+# Same concentration profile; COMT A/A gives a LOWER COMFORT-B (deeper sedation).
+stopifnot(all(abs(cb_wt$Cc - cb_var$Cc) < 1e-8))
+stopifnot(tail(cb_var$comfortb, 1) < tail(cb_wt$comfortb, 1))
+
+bis_noncarrier <- one_arm(0, 0, 49)
+bis_carrier    <- one_arm(0, 1, 49)
+# ABCB1 carrier -> higher Emax -> LOWER BIS at the same concentration.
+stopifnot(all(abs(bis_noncarrier$Cc - bis_carrier$Cc) < 1e-8))
+stopifnot(tail(bis_carrier$BIS, 1) < tail(bis_noncarrier$BIS, 1))
+
+# PMA also matures clearance, so the concentration profiles differ between
+# arms. Read the PD direction at a common sub-saturating plasma concentration
+# (Cc rises monotonically during the infusion, so approx() over the rising limb
+# is well defined). At a low concentration the higher BIS EC50 of the older
+# child dominates its higher Emax, giving less effect and a higher BIS.
+bis_lowpma  <- one_arm(0, 0, 40)
+bis_highpma <- one_arm(0, 0, 90)
+cc_target <- 0.2 # ng/mL; below the EC50 of the older-PMA arm
+bis_lo <- stats::approx(bis_lowpma$Cc, bis_lowpma$BIS, xout = cc_target)$y
+bis_hi <- stats::approx(bis_highpma$Cc, bis_highpma$BIS, xout = cc_target)$y
+stopifnot(bis_hi > bis_lo)
+```
+
+# PKNCA validation (clearance recovery)
+
+The abstract and poster report no non-compartmental analysis, so the PK check is
+a structural known-answer test: for a single intravenous infusion the
+dose-normalised area under the curve recovers clearance exactly
+(`AUCinf * CL = Dose`). A short loading infusion is given to a typical subject
+(WT 5.3 kg, PMA 49 weeks) with the random effects zeroed, so the individual
+clearance read back from the solve is the typical clearance.
+
+```{r pknca}
+load_dose <- 5  # ug fentanyl
+inf_dur <- 5 / 60  # 5-minute loading infusion (h)
+rate_load <- load_dose / inf_dur
+
+ev_nca <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, amt = load_dose, rate = rate_load,
+             evid = 1L, cmt = "central", dvid = 0L),
+  data.frame(id = 1, time = sort(unique(c(seq(0, 1, by = 0.05),
+                                          seq(1, 48, by = 0.5)))),
+             amt = NA_real_, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+)
+ev_nca$WT <- 5.3; ev_nca$PAGE <- 49
+ev_nca$SNP_COMT_RS4680_HOM <- 0; ev_nca$SNP_ABCB1_RS1045642 <- 0
+ev_nca <- ev_nca[order(ev_nca$time, -ev_nca$evid), ]
+
+sim_nca_raw <- as.data.frame(
+  rxode2::rxSolve(mod_typ, events = ev_nca, keep = "WT")
+)
+# rxSolve omits the id column for a single-subject event table.
+sim_nca_raw$id <- 1L
+cl_typ <- sim_nca_raw$cl[1]
+stopifnot(!anyNA(sim_nca_raw$Cc), all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+dose_df <- data.frame(id = 1, time = 0, amt = load_dose)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE,
+                        cmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+aucinf <- as.data.frame(nca_res)$PPORRES[as.data.frame(nca_res)$PPTESTCD == "aucinf.obs"]
+# AUCinf * CL should recover the dose to within integration tolerance.
+stopifnot(abs(aucinf * cl_typ / load_dose - 1) < 0.02)
+```
+
+```{r nca-table}
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::transmute(
+    `NCA parameter` = dplyr::recode(PPTESTCD,
+      cmax = "Cmax (ng/mL)", aucinf.obs = "AUC0-inf (ng*h/mL)",
+      half.life = "t1/2 (h)"),
+    Value = signif(PPORRES, 4)
+  ) |>
+  knitr::kable(caption = "Simulated NCA for a 5 ug typical-subject loading infusion.")
+```
+
+# Assumptions and deviations
+
+- **Source is an abstract plus its poster.** All structural equations, parameter
+  estimates and covariate relationships were transcribed from the PAGE 2022
+  abstract text and the poster parameter tables / equation figures. No full paper
+  or supplement exists; no DOI is assigned to a conference abstract.
+- **Effect sign convention.** The poster does not print the sign of the drug
+  effect. Because both the BIS and the COMFORT-B score fall with deeper sedation,
+  the sigmoid effect `E` is subtracted from the drug-free baseline `E0`
+  (`endpoint = E0 - E`), with `Emax` and `Imax` positive.
+- **Tolerance compartment equation.** The poster shows a tolerance compartment
+  `Ci` fed from the central compartment at rate `kt0` but does not print its
+  differential equation. Following the Porchet tolerance formulation it is encoded
+  as `dCi/dt = kt0*(Cc - Ci)` with `Ci(0) = 0`, mapped to the canonical
+  `moderator1` tolerance state.
+- **`kt0` encoded as fixed.** The tolerance equilibration rate constant is
+  reported as 1e-8 1/h, identically for both endpoints and with no uncertainty.
+  It is encoded as `fixed(1e-8)` and is shared across the two endpoints (a single
+  tolerance compartment). At this value the tolerance mechanism is negligible and
+  both endpoints reduce to direct-link sigmoid Emax models, as the maintainers
+  confirmed in the "tolerance-negligible" check above.
+- **`gamma` fixed at 1.** The interaction-sigmoid shape coefficient is reported as
+  "1 FIX" for both endpoints and is encoded with a single shared `hill <-
+  fixed(1)`.
+- **BIS additive residual.** The poster labels the BIS additive residual "sigma
+  additive (%) 5.17". An additive residual error cannot be a percentage; it is
+  taken as 5.17 BIS units (the natural additive scale for a 0-100 index), combined
+  with the 17.2 % proportional residual.
+- **IIV reported as %CV.** Between-subject variability is reported as percentages;
+  each is encoded as the omega standard deviation on the log scale, variance
+  `(CV/100)^2`, following the repository convention.
+- **COMT and ABCB1 definitions taken from the printed equations.** The COMFORT-B
+  EC50 equation defines `COMTd = 1` for the homozygous variant (A/A) genotype, and
+  the BIS Emax equation defines `ABCB1r = 1` for any carrier of the variant allele.
+  Where the Results prose and the printed equations disagree on these two
+  definitions, the printed equations were followed, mapping to the canonical
+  covariates `SNP_COMT_RS4680_HOM` and `SNP_ABCB1_RS1045642`.
+- **Fixed theoretical allometric exponents.** The exponents 0.75 (CL, Q) and 1
+  (V1, V2) are the theoretical allometric values stated in the methods rather than
+  tabulated estimates, so they carry no printed point value and are encoded as
+  `fixed()`.
+- **No reported IIV / residual for some parameters is left unspecified.** Only the
+  variability terms the poster reports are included; parameters without a reported
+  IIV carry none (no class-typical placeholders were invented).
+- **Virtual cohort.** Body weights, PMA and genotype indicators were simulated to
+  approximate the reported medians and ranges; the original per-subject data are
+  not public. Genotype frequencies are illustrative.

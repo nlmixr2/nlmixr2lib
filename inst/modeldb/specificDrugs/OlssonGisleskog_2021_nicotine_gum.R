@@ -126,6 +126,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (chewing gum row) and Table 2 (Gum column)."
   )
 
+  paper_specific_parameters <- c("logitf_swallowed")
+
   ini({
     # Disposition fixed to the IV model (ESM gum control stream
     # $THETA ... FIX; Table 3).
@@ -155,7 +157,7 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     label("Oromucosal absorption rate constant, Freshmint/Freshfruit gum at 2 mg (1/h)") # Table 5 'Ka (h-1)' 9.29 (footnote d)
     cov_dose_nicotine_mg_ka <- 0.507
     label("Power exponent of (nominal dose/2 mg) on the oromucosal ka (unitless)") # Table 5 'Dose on Ka' 0.507; ESM TVKA = ...*(NDOSE/2)**POWKA
-    logitfsw <- logit(0.547)
+    logitf_swallowed <- logit(0.547)
     label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 54.7
     lktr <- log(5.53)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 5.53
@@ -195,11 +197,11 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
 
     # IOV over study periods 1-5; occasions 2-5 share the occasion-1
     # variance per $OMEGA BLOCK(1) SAME.
-    etaiov_fsw_1 ~ 1.04 # Table 5 'IOV Frsw' 1.04 (logit scale); ESM output OMEGA(11,11) 1.04E+00
-    etaiov_fsw_2 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_3 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_4 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_5 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 1.04 # Table 5 'IOV Frsw' 1.04 (logit scale); ESM output OMEGA(11,11) 1.04E+00
+    etaiov_f_swallowed_2 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_3 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_4 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_5 ~ fixed(1.04) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_1 ~ 0.164 # Table 5 'IOV pre-washout nicotine dose' 42.2% CV; ESM output OMEGA(16,16) 1.64E-01
     etaiov_fcentral_2 ~ fixed(0.164) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_3 ~ fixed(0.164) # $OMEGA BLOCK(1) SAME
@@ -218,8 +220,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     oc3 <- (OCC == 3)
     oc4 <- (OCC == 4)
     oc5 <- (OCC == 5)
-    iov_fsw <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
-      oc4 * etaiov_fsw_4 + oc5 * etaiov_fsw_5
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2 + oc3 * etaiov_f_swallowed_3 +
+      oc4 * etaiov_f_swallowed_4 + oc5 * etaiov_f_swallowed_5
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2 +
       oc3 * etaiov_fcentral_3 + oc4 * etaiov_fcentral_4 +
       oc5 * etaiov_fcentral_5
@@ -257,8 +259,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     if (tad_chew <= 0.5) chewing <- 1
 
     # Fraction swallowed, logit-normal (ESM LTVFRSW, LFRSW).
-    logit_fsw <- logitfsw + iov_fsw
-    fsw <- expit(logit_fsw)
+    logit_fsw <- logitf_swallowed + iov_f_swallowed
+    f_swallowed <- expit(logit_fsw)
 
     # Time-dependent decrease in oral bioavailability, Eq. 2, with T the
     # time since the first dose of the period (ESM TSSP), taken as the time
@@ -303,8 +305,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     #    F5 = FRSW*ORAL_F with ORAL_F = 0.395*EXP(ETA(6))*(1-F_EFF). Only
     #    the virtual pre-washout smoking bolus enters central.
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral) * (1 - f_time_frac * f_time_max)
-    f(depot) <- exp(lfdepot_buccal) * (1 - fsw)
-    f(depot_oral) <- fsw * fdepot_oral
+    f(depot) <- exp(lfdepot_buccal) * (1 - f_swallowed)
+    f(depot_oral) <- f_swallowed * fdepot_oral
     alag(depot) <- tlag
     fcentral <- exp(lfcentral + etalfcentral + iov_fcentral)
     f(central) <- fcentral

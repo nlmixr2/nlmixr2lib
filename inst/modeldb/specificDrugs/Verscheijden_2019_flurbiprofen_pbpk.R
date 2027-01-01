@@ -24,16 +24,7 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
   )
   vignette <- "Verscheijden_2019_brain_pbpk"
 
-  paper_specific_parameters <- c(
-    "ep",
-    "bp_fu",
-    "kprest",
-    "psb_coef",
-    "f_psc",
-    "lpse",
-    "csf_neo_int",
-    "csf_neo_slope"
-  )
+  paper_specific_parameters <- c("bp_fu", "kprest", "psb_coef", "f_psc", "csf_neo_int", "csf_neo_slope")
 
   units <- list(
     time = "h",
@@ -180,22 +171,22 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
     # partition coefficients (S2 Table; olive oil:water by the Poulin-Theil
     # relation 10^(1.115*logP-1.35)).
     logp <- fixed(4.16); label("Flurbiprofen log10 octanol:water partition coefficient (unitless)") # S2 Table, logP = 4.16
-    logpvo <- fixed(3.2884); label("Flurbiprofen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*4.16-1.35); Simcyp relation
+    logp_olive_oil <- fixed(3.2884); label("Flurbiprofen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*4.16-1.35); Simcyp relation
     pka <- fixed(4.42); label("Flurbiprofen acidic pKa (unitless)") # S2 Table, pKa = 4.42 (monoprotic acid)
-    ep <- fixed(1); label("Flurbiprofen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
+    kp_rbc <- fixed(1); label("Flurbiprofen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
     bp_fu <- fixed(1); label("Flurbiprofen blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S2 Table, BP = 1
-    kpscalar <- fixed(0.33); label("Scalar applied to all tissue partition coefficients (unitless)") # Results: 'a Kp scalar of 0.33 (Kp of every compartment multiplied by 0.33)'
+    sf_kp <- fixed(0.33); label("Scalar applied to all tissue partition coefficients (unitless)") # Results: 'a Kp scalar of 0.33 (Kp of every compartment multiplied by 0.33)'
     kprest <- fixed(0.231); label("Partition coefficient of the rest-of-body compartment (unitless)") # 0.7 * 0.33: the paracetamol rest-of-body Kp scaled by the flurbiprofen Kp scalar
 
     # ---- Binding (S2 Table).
     fu <- fixed(0.005); label("Flurbiprofen fraction unbound in plasma (fraction)") # S2 Table, Fupl = 0.005
-    fu_bm <- fixed(0.257); label("Flurbiprofen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.257 (Simcyp predicted)
+    fu_brain <- fixed(0.257); label("Flurbiprofen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.257 (Simcyp predicted)
 
     # ---- Brain-barrier permeability-surface-area products (S2 Table). The
     # PS product is scaled to brain weight from rat carotid-perfusion data.
     psb_coef <- fixed(0.0567); label("Blood-brain barrier PS product coefficient per L brain tissue (1/h)") # S2 Table, PSb = 0.0567*Vbrain*1.04*1000
     f_psc <- fixed(0.5); label("Blood-CSF barrier PS product as a fraction of the blood-brain barrier PS product (fraction)") # S2 Table, PSc = 1/2*PSb
-    lpse <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
+    lps_brain_csf <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
 
     # ---- CSF production (S1 Table) and relative CSF flows.
     lq_csf_prod_adult <- fixed(log(0.021)); label("CSF production rate, adults (L/h)") # S1 Table, Qproductionrate adult = 0.021
@@ -401,8 +392,8 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
       ((53 - ((37.4 * AGE^1.12 / (0.05^1.12 + AGE^1.12)) * (1 + (-0.80 * AGE^0.25 / (0.10^0.25 + AGE^0.25))))) / 100) * fem
     hct_a <- exp(lhct_adult_male) * (1 - fem) + exp(lhct_adult_female) * fem
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
-    bp <- 1 - hct + ep * hct
-    fu_bb <- fu / bp_fu
+    bp <- 1 - hct + kp_rbc * hct
+    fu_brain_blood <- fu / bp_fu
 
     # =====================================================================
     # Tissue composition (fractions of tissue volume): EW extracellular
@@ -471,20 +462,20 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
     # tissue:plasma albumin ratio (0.037 adipose, ..., 0.086 liver).
     # =====================================================================
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     xa74 <- 1 + 10^(7.4 - pka)
     hsa <- (33.746 + 1.1287 * log10(365 * AGE)) * (1 - adult) + 45 * adult
-    kapr <- ((1 / fu_bb) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)
-    kp_adipose <- (few_ad + ((1 + 10^(7 - pka)) / xa74) * fiw_ad + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xa74 + 0.037 * hsa * kapr) * fu * kpscalar
-    kp_lung <- (few_lu + ((1 + 10^(6.69 - pka)) / xa74) * fiw_lu + (pow * fnl_lu + (0.3 * pow + 0.7) * fnp_lu) / xa74 + 0.212 * hsa * kapr) * fu * kpscalar
-    kp_bone <- (few_bo + ((1 + 10^(7 - pka)) / xa74) * fiw_bo + (pow * fnl_bo + (0.3 * pow + 0.7) * fnp_bo) / xa74 + 0.1 * hsa * kapr) * fu * kpscalar
-    kp_heart <- (few_he + ((1 + 10^(7 - pka)) / xa74) * fiw_he + (pow * fnl_he + (0.3 * pow + 0.7) * fnp_he) / xa74 + 0.157 * hsa * kapr) * fu * kpscalar
-    kp_kidney <- (few_ki + ((1 + 10^(7.2 - pka)) / xa74) * fiw_ki + (pow * fnl_ki + (0.3 * pow + 0.7) * fnp_ki) / xa74 + 0.13 * hsa * kapr) * fu * kpscalar
-    kp_muscle <- (few_mu + ((1 + 10^(7 - pka)) / xa74) * fiw_mu + (pow * fnl_mu + (0.3 * pow + 0.7) * fnp_mu) / xa74 + 0.034 * hsa * kapr) * fu * kpscalar
-    kp_skin <- (few_sk + ((1 + 10^(7 - pka)) / xa74) * fiw_sk + (pow * fnl_sk + (0.3 * pow + 0.7) * fnp_sk) / xa74 + 0.277 * hsa * kapr) * fu * kpscalar
-    kp_spleen <- (few_sp + ((1 + 10^(7 - pka)) / xa74) * fiw_sp + (pow * fnl_sp + (0.3 * pow + 0.7) * fnp_sp) / xa74 + 0.097 * hsa * kapr) * fu * kpscalar
-    kp_gut <- (few_gu + ((1 + 10^(7 - pka)) / xa74) * fiw_gu + (pow * fnl_gu + (0.3 * pow + 0.7) * fnp_gu) / xa74 + 0.158 * hsa * kapr) * fu * kpscalar
-    kp_liver <- (few_li + ((1 + 10^(7 - pka)) / xa74) * fiw_li + (pow * fnl_li + (0.3 * pow + 0.7) * fnp_li) / xa74 + 0.086 * hsa * kapr) * fu * kpscalar
+    kapr <- ((1 / fu_brain_blood) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)
+    kp_adipose <- (few_ad + ((1 + 10^(7 - pka)) / xa74) * fiw_ad + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xa74 + 0.037 * hsa * kapr) * fu * sf_kp
+    kp_lung <- (few_lu + ((1 + 10^(6.69 - pka)) / xa74) * fiw_lu + (pow * fnl_lu + (0.3 * pow + 0.7) * fnp_lu) / xa74 + 0.212 * hsa * kapr) * fu * sf_kp
+    kp_bone <- (few_bo + ((1 + 10^(7 - pka)) / xa74) * fiw_bo + (pow * fnl_bo + (0.3 * pow + 0.7) * fnp_bo) / xa74 + 0.1 * hsa * kapr) * fu * sf_kp
+    kp_heart <- (few_he + ((1 + 10^(7 - pka)) / xa74) * fiw_he + (pow * fnl_he + (0.3 * pow + 0.7) * fnp_he) / xa74 + 0.157 * hsa * kapr) * fu * sf_kp
+    kp_kidney <- (few_ki + ((1 + 10^(7.2 - pka)) / xa74) * fiw_ki + (pow * fnl_ki + (0.3 * pow + 0.7) * fnp_ki) / xa74 + 0.13 * hsa * kapr) * fu * sf_kp
+    kp_muscle <- (few_mu + ((1 + 10^(7 - pka)) / xa74) * fiw_mu + (pow * fnl_mu + (0.3 * pow + 0.7) * fnp_mu) / xa74 + 0.034 * hsa * kapr) * fu * sf_kp
+    kp_skin <- (few_sk + ((1 + 10^(7 - pka)) / xa74) * fiw_sk + (pow * fnl_sk + (0.3 * pow + 0.7) * fnp_sk) / xa74 + 0.277 * hsa * kapr) * fu * sf_kp
+    kp_spleen <- (few_sp + ((1 + 10^(7 - pka)) / xa74) * fiw_sp + (pow * fnl_sp + (0.3 * pow + 0.7) * fnp_sp) / xa74 + 0.097 * hsa * kapr) * fu * sf_kp
+    kp_gut <- (few_gu + ((1 + 10^(7 - pka)) / xa74) * fiw_gu + (pow * fnl_gu + (0.3 * pow + 0.7) * fnp_gu) / xa74 + 0.158 * hsa * kapr) * fu * sf_kp
+    kp_liver <- (few_li + ((1 + 10^(7 - pka)) / xa74) * fiw_li + (pow * fnl_li + (0.3 * pow + 0.7) * fnp_li) / xa74 + 0.086 * hsa * kapr) * fu * sf_kp
 
     # =====================================================================
     # Clearance, brain transfer.
@@ -493,7 +484,7 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
 
     psb <- psb_coef * v_brain * 1.04 * 1000
     psc <- f_psc * psb
-    pse <- exp(lpse)
+    ps_brain_csf <- exp(lps_brain_csf)
 
     # =====================================================================
     # Concentrations (mg/L). Blood compartments and brain blood hold whole-
@@ -543,10 +534,10 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bp + q_spleen * c_sp / kp_spleen * bp -
       q_liver * c_li / kp_liver * bp
     # Brain model (Eqs 2-5): passive BBB, BCSFB and brain-mass-to-CSF transfer.
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_bb * c_bb) +
-      psc * (c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- psb * (fu_bb * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_bb * c_bb - c_ccsf) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      psc * (c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- psb * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (c_ccsf - fu_brain * c_bm) - q_bulk * c_bm
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - c_ccsf) + psc * (fu_brain_blood * c_bb - c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

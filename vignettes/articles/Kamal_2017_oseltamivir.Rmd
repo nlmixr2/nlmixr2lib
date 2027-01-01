@@ -89,8 +89,8 @@ comment naming its source location. They are collected here for review.
 | Three-route recovery structure (F0/gamma0, FAUCLo/gamma_lo, FAUCHi/gamma_hi) | n/a | Figure 2A schematic |
 | Initial conditions S/E/I/R | 100000 / 0 / 1 / 0 | Methods, Epidemiology module |
 | `npop` (N) | 100 000 | Table 1, "Population size (In)"; Methods, Epidemiology module |
-| `lbeta_trans` | log(0.21) | Table 1, "beta, Moderate infectivity = 0.21 /day" (high infectivity = 0.41 /day) |
-| `lkappa` | log(1) | Table 1, "Latency period (1/kappa) = 1 day" |
+| `lktransmission` | log(0.21) | Table 1, "beta, Moderate infectivity = 0.21 /day" (high infectivity = 0.41 /day) |
+| `lk_exposed_infected` | log(1) | Table 1, "Latency period (1/kappa) = 1 day" |
 | `ltshed0` | log(6) | Table 1, "Tshed(0) (No treatment) = 6 (2.5) days" |
 | `ltshed_low` | log(3) | Table 1, "Tshed(low) (AUC 0-14 180 ng.h/mL) = 3 (0.58) days" |
 | `ltshed_high` | log(1.9) | Table 1, "Tshed(high) (AUC > 14 180 ng.h/mL) = 1.9 (0.51) days" |
@@ -114,13 +114,13 @@ checked to have units of `individuals / day`.
 
 | Term | Symbols and units | Product |
 |---|---|---|
-| `(beta_trans / npop) * susceptible * infected` | (1/day) / individuals x individuals x individuals | individuals/day |
+| `(ktransmission / npop) * susceptible * infected` | (1/day) / individuals x individuals x individuals | individuals/day |
 | `exposed * kappa` | individuals x (1/day) | individuals/day |
 | `frac0 * gamma0 * infected` | unitless x (1/day) x individuals | individuals/day |
 | `frachigh * gamma_high * infected` | unitless x (1/day) x individuals | individuals/day |
 | `fraclow * gamma_low * infected` | unitless x (1/day) x individuals | individuals/day |
 | `gammaeff` | unitless x (1/day), summed | 1/day |
-| `reproNumber = beta_trans * tshedeff` | (1/day) x day | unitless |
+| `reproNumber = ktransmission * tshedeff` | (1/day) x day | unitless |
 | `cumInfected` | individuals | individuals |
 
 The three population fractions are constructed so that
@@ -135,7 +135,7 @@ Kamal 2017 Table 3 crosses two transmissibility settings (`beta` = 0.21 and
 oseltamivir 150 mg twice daily, each for 5 days) and three antiviral uptake
 levels (25%, 50%, 80% of infected individuals). The model file defaults to the
 untreated, moderate-transmissibility arm; each other arm is produced by
-overriding `lbeta_trans`, `f_uptake`, `f_auchigh` and the `etaf_auchigh`
+overriding `lktransmission`, `f_uptake`, `f_auchigh` and the `etaf_auchigh`
 variance.
 
 ```{r scenarios}
@@ -146,7 +146,7 @@ mod <- rxode2::rxode(readModelDb("Kamal_2017_oseltamivir_qsp"))
 # One rxode2 model per scenario arm. The dose selects the target-attainment
 # fraction and its variance (Kamal 2017 Table 1).
 arm_model <- function(beta, dose_mg, uptake) {
-  m <- rxode2::ini(mod, lbeta_trans = log(beta), f_uptake = uptake)
+  m <- rxode2::ini(mod, lktransmission = log(beta), f_uptake = uptake)
   if (dose_mg == 150) {
     m <- rxode2::ini(m, f_auchigh = 0.795)
     m <- rxode2::ini(m, etaf_auchigh ~ 0.009025)
@@ -273,7 +273,7 @@ function** (the grey dotted line of Figure 2B) rather than the observed data.
 ```{r figure-2b}
 # Replicates Figure 2B of Kamal 2017: fitted SEIR prevalence curve for the
 # 2007-2008 Midwestern USA influenza season.
-mod_2b <- rxode2::ini(mod, lbeta_trans = log(0.73), ltshed0 = log(4.1))
+mod_2b <- rxode2::ini(mod, lktransmission = log(0.73), ltshed0 = log(4.1))
 fig2b <- rxode2::rxSolve(rxode2::zeroRe(mod_2b), obs_times,
                          returnType = "data.frame")
 

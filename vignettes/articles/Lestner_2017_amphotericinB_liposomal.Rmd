@@ -77,11 +77,11 @@ the rabbit parameters use the reported means.
 | Mouse `vc` (Vol) | 0.0027 L | Table 1, median |
 | Mouse `k12` (Kcp) | 10.52 /h | Table 1, median |
 | Mouse `k21` (Kpc) | 23.33 /h | Table 1, median |
-| Mouse `kcb` | 0.22 /h | Table 1, median |
-| Mouse `kbc` | 0.01 /h | Table 1, median |
+| Mouse `k_central_cerebrum` | 0.22 /h | Table 1, median |
+| Mouse `k_cerebrum_central` | 0.01 /h | Table 1, median |
 | Mouse `kgmax` (Kg max) | 0.084 /h | Table 1, median |
 | Mouse `hill` (Hg) | 7.72 | Table 1, median |
-| Mouse `c50g` (C50g) | 0.056 mg/L | Table 1, median |
+| Mouse `ic50_growth` (C50g) | 0.056 mg/L | Table 1, median |
 | Mouse `popmax` (Popmax) | 57,435,030 CFU/g | Table 1, median |
 | Mouse `vbrain` (Vm) | 0.94 L | Table 1, median |
 | Mouse `fungus0` | 207 CFU/g | Table 1, median (initial condition) |
@@ -92,9 +92,9 @@ the rabbit parameters use the reported means.
 | Rabbit `cl` (CLS) | 0.018 L/h | Results, 'PK-PD relationships in rabbits' (mean) |
 | Rabbit `k12` (Kcp) | 10.37 /h | Results (mean) |
 | Rabbit `k21` (Kpc) | 26.09 /h | Results (mean) |
-| Rabbit `kvol` (K) | 0.093 /h | Results (mean) |
-| Rabbit `vini` (Vini) | 4.717 L | Results (mean, initial condition) |
-| Rabbit `vfin` (Vfin) | 0.003 L | Results (mean) |
+| Rabbit `kdecay_vcentral` (K) | 0.093 /h | Results (mean) |
+| Rabbit `rbase_vcentral` (Vini) | 4.717 L | Results (mean, initial condition) |
+| Rabbit `ksyn_vcentral` (Vfin) | 0.003 L | Results (mean) |
 | Rabbit `d/dt(central)` / `d/dt(vcentral)` / `Cc` | n/a | Equations 5-8 |
 
 Residual error for both models is a proportional term fixed at the assay

@@ -77,12 +77,12 @@ them. "Table S" refers to the article's supplementary material.
 | `etalfdepot`, `etalcl`, `etalvc`, `etald1` | 0.426^2, 0.455^2, 0.457^2, 0.617^2 | Table S4 omegas (SDs, log-normal) |
 | IIV on Q1, Vp,1, Tlag,1 | 0, fixed (omitted) | Table S4 |
 | `addSd`, `propSd` | 3e-04 ug/mL, 0.213 | Table S4 'errorADD1', 'errorPROP1' |
-| `plbase` (PLbase) | -3.05 ln(parasites/mL) | Table S5 'PLbase' |
+| `rbase_parasitemia_ln` (PLbase) | -3.05 ln(parasites/mL) | Table S5 'PLbase' |
 | `lkgrow` (GR) | 0.0674 1/h | Table S5 'GR' |
 | `lemax` (Emax) | 0.243 1/h | Table S5 'Emax' |
 | `lec50` (EC50) | 0.114 ug/mL | Table S5 'EC50' |
 | `lhill` (Hill) | 3, fixed | Table S5 'Hill' |
-| `etaplbase` | 0.2^2, fixed (normal) | Table S5 'omega PLbase' |
+| `etarbase_parasitemia_ln` | 0.2^2, fixed (normal) | Table S5 'omega PLbase' |
 | `etalkgrow` | 0.0869^2 | Table S5 'omega GR' |
 | `etalemax`, `etalec50` | 0.2^2, fixed | Table S5 'omega Emax', 'omega EC50' |
 | PLerr and its omega | 0, fixed (omitted) | Table S5 'PLerr' |

@@ -6,7 +6,6 @@ names:
 - k_argi_deg
 - k_argi_sec
 - k_brec_mdsc
-- k_c
 - k_c1_death
 - k_c1_growth
 - k_c1_therapy
@@ -29,7 +28,6 @@ name_notes:
   k_argi_deg: degradation rate constant of ArgI.
   k_argi_sec: secretion rate of ArgI.
   k_brec_mdsc: baseline rate of MDSC migration into the tumour.
-  k_c: cytokine rate constant in the tumour-immunity model.
   k_c1_death: cancer-cell death rate mediated by innate immune cells.
   k_c1_growth: cancer-cell growth rate.
   k_c1_therapy: rate of C1 cancer cell killing by therapy.

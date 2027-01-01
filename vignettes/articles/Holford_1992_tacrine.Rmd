@@ -49,9 +49,9 @@ rxode2::rxode(readModelDb("Holford_1992_tacrine"))$population
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lS0` (log baseline ADAS-cog) | log(28.7) | Table 2, Disease class: S_o units = 28.7 (SE 0.44, CV 37.7%) |
-| `lalpha` (log progression rate) | log(6.17) | Table 2, Disease class: a units/year = 6.17 (SE 1.27, CV 208%) |
-| `lbeta_a` (log absolute tacrine potency) | log(2.99) | Table 2, Pharmacodynamic class: beta_a units/80 mg/day = -2.99 (SE 0.67, CV 126%) -- magnitude stored, sign applied in model() |
-| `lbeta_p` (log absolute placebo potency) | log(1.42) | Table 2, Pharmacodynamic class: beta_p units = -1.42 (SE 0.20, CV 128%) -- magnitude stored, sign applied in model() |
+| `lslope_progression` (log progression rate) | log(6.17) | Table 2, Disease class: a units/year = 6.17 (SE 1.27, CV 208%) |
+| `lslope_tacrine` (log absolute tacrine potency) | log(2.99) | Table 2, Pharmacodynamic class: beta_a units/80 mg/day = -2.99 (SE 0.67, CV 126%) -- magnitude stored, sign applied in model() |
+| `lemax_placebo` (log absolute placebo potency) | log(1.42) | Table 2, Pharmacodynamic class: beta_p units = -1.42 (SE 0.20, CV 128%) -- magnitude stored, sign applied in model() |
 | `lt12eqa` | log(20.9) | Table 2, Pharmacokinetic class: t1/2,eq,a days = 20.9 (SE 6.0) -- tacrine effect-compartment equilibration |
 | `lt12eqp` | log(1.58) | Table 2, Pharmacokinetic class: t1/2,eq,p days = 1.58 (SE 0.56) -- placebo on-treatment build-up |
 | `lt12elp` | log(61.0) | Table 2, Pharmacokinetic class: t1/2,el,p days = 61.0 (SE 28.6) -- placebo off-treatment elimination, US reference |
@@ -60,7 +60,7 @@ rxode2::rxode(readModelDb("Holford_1992_tacrine"))$population
 | `cov_region_france_betap` | 0.76 | Table 2, Scale class: F_beta-p_4 = 1.76 (SE 0.25), encoded as 0.76 |
 | `cov_region_france_t12elp` | 1.78 | Table 2, Scale class: F_t1/2,el,p_4 = 2.78 (SE 1.09), encoded as 1.78 |
 | `etalrbase + etalalpha + etalbeta_a` block | c(0.1329, 0.1744, 1.6727, 0.1102, 0.6557, 0.9507) | Table 2 Population CV column + Results paragraph: CV 37.7 / 208 / 126 %; correlations rho(S0,beta_a) = 0.31, rho(S0,alpha) = 0.37, rho(beta_a,alpha) = 0.52 |
-| `etalbeta_p` (diagonal) | 0.9702 | Table 2 Population CV column: CV 128% |
+| `etalemax_placebo` (diagonal) | 0.9702 | Table 2 Population CV column: CV 128% |
 | `propSd` | 0.105 | Table 2, Error class: SD ADASC = 3.14 (SE 0.08); interpreted as proportional residual at typical ADAS-cog ~30, propSd = 3.14 / 30 ~= 0.105 (see Assumptions below) |
 | Disease progression `ADAS_cog = S0 + alpha*t + ...` | n/a | Results paragraph + Discussion ("linear disease progression model", "an effect shifting the disease progression curve (offset model)") |
 | Tacrine effect compartment `d/dt(effect1) = keqa * (Dr_norm - effect1)` | n/a | Discussion ("response may be proportional to the average steady-state concentration") + Data paragraph ("Tacrine clearance was calculated from the patient's size covariate divided by the mean value ... 60 kg for IBW") + Results ("3-week equilibration half-time") |
@@ -175,13 +175,13 @@ slope_per_year   # should be ~6.17 units/year
 
 The source paper reports a "delay" of 177 days at 80 mg/day, defined as the
 postponement of disease progression delivered by full-effect tacrine at the highest
-dose. Algebraically `delay = |beta_a| / alpha_day = 2.99 / (6.17/365.25) ~= 177 days`.
+dose. Algebraically `delay = |slope_tacrine| / alpha_day = 2.99 / (6.17/365.25) ~= 177 days`.
 Confirm from the packaged model:
 
 ```{r delay}
 inst <- rxode2::rxode(readModelDb("Holford_1992_tacrine"))$theta
-beta_a_abs <- exp(inst[["lbeta_a"]])
-alpha_yr   <- exp(inst[["lalpha"]])
+beta_a_abs <- exp(inst[["lslope_tacrine"]])
+alpha_yr   <- exp(inst[["lslope_progression"]])
 delay_days <- beta_a_abs / (alpha_yr / 365.25)
 delay_days    # should be ~177
 ```
@@ -190,7 +190,7 @@ delay_days    # should be ~177
 
 At long-time steady state on DOSE = 80 mg/day with IBW = 60 kg the tacrine effect
 compartment reaches effect1 = 1 (since `Dr_norm = (DOSE / 80) * (60 / IBW) = 1`), so the
-tacrine contribution to ADAS_cog is exactly `beta_a = -2.99` units. Verify with a
+tacrine contribution to ADAS_cog is exactly `slope_tacrine = -2.99` units. Verify with a
 long-time simulation in a single typical-value subject held on 80 mg/day:
 
 ```{r ss-effect}
@@ -316,8 +316,8 @@ ggplot(vpc, aes(time, Q50)) +
 
 | Quantity | Source value | Simulated value | Match? |
 |----------|--------------|-----------------|--------|
-| Disease-progression rate (untreated) | 6.17 ADAS-cog units/year | `r round(slope_per_year, 2)` units/year | algebraic identity (typical-value `alpha`) |
-| Delay at 80 mg/day | 177 days | `r round(delay_days, 1)` days | algebraic identity (`|beta_a| / alpha_day`) |
+| Disease-progression rate (untreated) | 6.17 ADAS-cog units/year | `r round(slope_per_year, 2)` units/year | algebraic identity (typical-value `kaccel_progression`) |
+| Delay at 80 mg/day | 177 days | `r round(delay_days, 1)` days | algebraic identity (`|slope_tacrine| / alpha_day`) |
 | Steady-state tacrine effect at 80 mg/day, IBW = 60 | -2.99 ADAS-cog units | `r round(-tail(sim_ss$effect1, 1) * beta_a_abs, 2)` units | numerical (effect1 -> 1 at long t) |
 | Placebo on-treatment half-time | 1.58 days | governed by `lt12eqp` (typical-value, no IIV) | structural identity |
 | Placebo off-treatment half-time (US) | 61.0 days | governed by `lt12elp` (typical-value, no IIV) | structural identity |
@@ -369,7 +369,7 @@ the time-conversion and dose-rate-scaling steps in `model()` were done correctly
 * **Beta_a and beta_p sign convention.** Both potency parameters are negative in the
   source paper (tacrine and placebo reduce ADAS-cog, i.e., improve cognitive function).
   Log-normal IIV is well-defined for positive quantities; the model stores the absolute
-  magnitudes (`lbeta_a = log(2.99)`, `lbeta_p = log(1.42)`) and applies the negative sign
+  magnitudes (`lslope_tacrine = log(2.99)`, `lemax_placebo = log(1.42)`) and applies the negative sign
   multiplicatively in `model()`. This preserves the lognormal IIV shape (typical |beta|
   with CV 126 / 128 percent) and keeps the parameter values strictly negative across the
   population. The alternative -- additive IIV directly on the negative value, which

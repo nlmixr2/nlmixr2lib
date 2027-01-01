@@ -1,0 +1,301 @@
+---
+title: "Dapagliflozin urinary glucose excretion in Japanese and non-Japanese type 1 diabetes (Sokolov 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin urinary glucose excretion in Japanese and non-Japanese type 1 diabetes (Sokolov 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sokolov_2019_dapagliflozin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sokolov_2019_dapagliflozin"))$description`
+* Article: [Diabetes Obes Metab. 2019;21(4):829-836](https://doi.org/10.1111/dom.13586) ([PMC6590404](https://pmc.ncbi.nlm.nih.gov/articles/PMC6590404/))
+
+Sokolov et al. (2019) related the observed steady-state (day 7) 24 h
+dapagliflozin AUC to the day 7 24 h urinary glucose excretion (UGE) in adults
+with type 1 diabetes mellitus from a non-Japanese and a Japanese study, to ask
+whether the smaller dose-response seen in Japanese patients called for a dose
+adjustment. The final model (Appendix S1) adds an Emax function of AUC to each
+patient's own day 0 UGE:
+
+$$\mathrm{UGE} = \mathrm{UGE}_0 + \frac{E_{max}\,\mathrm{AUC}_{0-24}}{\mathrm{EAUC}_{50} + \mathrm{AUC}_{0-24}}$$
+
+with exponential, median-centred covariate effects of the day 7 percent change
+in total daily insulin dose and of baseline eGFR on `Emax` (plus log-normal
+inter-individual variability), an exponential effect of the day 7 24 h average
+self-monitored blood glucose (SMBG) on `EAUC50`, and a combined additive and
+proportional residual error. Once the three covariates are accounted for there
+is no residual difference between the populations, so the paper recommends no
+dose adjustment for Japanese patients.
+
+```{r load-model}
+mod <- readModelDb("Sokolov_2019_dapagliflozin")
+mod
+# Typical-value form, used for every deterministic solve below
+mod_tv <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+The analysis set had 84 patients with paired day 7 24 h UGE and steady-state
+AUC0-24h (Methods), from two placebo-controlled studies (Table 1):
+
+* **NCT01498185** (non-Japanese; 50 patients): randomised, double-blind,
+  five-arm; placebo or dapagliflozin 1, 2.5, 5 or 10 mg once daily for 14 days.
+* **NCT02582840** (Japanese; 34 patients): randomised, single-blind,
+  three-arm; placebo or dapagliflozin 5 or 10 mg once daily for 7 days.
+
+Combined (Table 1, mean and range): age 37.3 years (18-65), 54% female, weight
+68.9 kg (44.1-115.6), BMI 24.0 kg/m^2, baseline eGFR 92.5 mL/min/1.73 m^2
+(49.8-133.8), baseline HbA1c 8.2% (7-10.1). Japanese patients had higher day 7
+SMBG (mean 178.4 vs 144.2 mg/dL) and a larger day 7 reduction in total insulin
+dose (-23.1% vs -6.8%) than non-Japanese patients. The same information is in
+the model's `population` metadata.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structural equation `uge = UGE_BL + emax * AUC_DAPA / (auc50 + AUC_DAPA)` | -- | Methods 'Model development' equation; Appendix S1 final model |
+| `UGE_BL` is a data regressor (day 0 24 h UGE) | -- | Methods 'Model development'; Discussion |
+| `lemax` | log(88.1 g/24 h) | Table S1 'TV_Emax' (RSE 11%); Results |
+| `lauc50` | log(45.8 ng*h/mL) | Table S1 'TV_EAUC50' (RSE 40%); Results |
+| `cov_insdose_cfb_pct_emax` | -0.00442 per % | Table S1 'Cov Insulin' (RSE 41%) |
+| `cov_crcl_emax` | 0.00511 per mL/min/1.73 m^2 | Table S1 'Cov eGFR' (RSE 59%) |
+| `cov_glu_self_monitored_ave_auc50` | -0.0273 per mg/dL | Table S1 'Cov SMBG' (RSE 25%) |
+| Covariate centring: -21.35%, 91.2 mL/min/1.73 m^2, 155.5 mg/dL | -- | Appendix S1, text below the equations |
+| Exponential covariate form on the log scale | -- | Appendix S1 equations for log(Emax) and log(EAUC50) |
+| `etalemax` | variance 0.0506 | Table S1 'omega^2 Emax' (RSE 106%, CV 22.8%) |
+| `addSd` | 11.3 g/24 h | Table S1 'a' (RSE 37%) |
+| `propSd` | 0.322 | Table S1 'b' (RSE 16%) |
+| Residual form `sqrt(a^2 + b^2 * UGE^2) * eps`, `eps ~ N(0, 1)` | `combined2()` | Appendix S1 |
+| Arm medians used for Figure 4 | -- | Table S3 |
+
+# Placebo identity
+
+With no drug exposure every Emax term vanishes, so the prediction must equal
+the patient's own baseline UGE exactly.
+
+```{r placebo}
+pbo <- data.frame(
+  id = 1:3, time = 0, evid = 0, amt = 0,
+  AUC_DAPA = 0, UGE_BL = c(1.8, 7.4, 14.8),
+  INSDOSE_CFB_PCT = c(-39.5, -21.35, 20), CRCL = c(60, 91.2, 130),
+  GLU_SELF_MONITORED_AVE = c(100, 155.5, 230)
+)
+sim_pbo <- rxode2::rxSolve(mod_tv, events = pbo)
+stopifnot(!anyNA(sim_pbo$uge), isTRUE(all.equal(sim_pbo$uge, pbo$UGE_BL)))
+```
+
+# Replicate Figure 4: dose-response by study arm
+
+Figure 4 shows, for each dose and study, the mean model-predicted day 7 24 h
+UGE computed with the arm's median covariates (Table S3). The Japanese study
+did not test 1 and 2.5 mg; for those two points the paper used the
+non-Japanese median AUCs, but it does not print the other covariate values it
+paired them with, so they are not reproduced here.
+
+The model is linear in `exp(etalemax)`, so the population mean over the
+inter-individual variability is exact without simulation:
+`E[uge] = UGE_BL + exp(omega^2 / 2) * (typical drug term)`, with
+`omega^2 = 0.0506`. The residual error has mean zero and does not move the mean.
+
+```{r fig4-arms}
+arms <- tibble::tribble(
+  ~study,          ~dose, ~CRCL, ~AUC_DAPA, ~UGE_BL, ~INSDOSE_CFB_PCT, ~GLU_SELF_MONITORED_AVE, ~fig4,
+  "non-Japanese",  1,     91.8,  54,        3.2,     -12.6,            145.8,                   44,
+  "non-Japanese",  2.5,   86.1,  152.3,     8.5,     -7.7,             153.8,                   71,
+  "non-Japanese",  5,     84.9,  304.6,     7.4,     -21.8,            133.7,                   77,
+  "non-Japanese",  10,    94.2,  612.3,     1.8,     -18.2,            152,                     85,
+  "Japanese",      5,     93,    303.4,     14.8,    -39.4,            179.9,                   107,
+  "Japanese",      10,    101.5, 624.9,     12.2,    -39.5,            170.1,                   111
+) |>
+  mutate(id = row_number(), time = 0, evid = 0, amt = 0)
+
+omega_emax <- 0.0506
+tv <- rxode2::rxSolve(mod_tv, events = arms)
+stopifnot(!anyNA(tv$uge))
+
+fig4 <- arms |>
+  mutate(
+    uge_typical = tv$uge,
+    uge_mean = UGE_BL + exp(omega_emax / 2) * (uge_typical - UGE_BL),
+    pct_diff = 100 * (uge_mean - fig4) / fig4
+  )
+
+fig4 |>
+  select(study, dose, fig4, uge_typical, uge_mean, pct_diff) |>
+  mutate(across(c(uge_typical, uge_mean, pct_diff), \(x) round(x, 1))) |>
+  rename(
+    "Study" = study, "Dose (mg)" = dose, "Figure 4 (g/24 h)" = fig4,
+    "Typical value (g/24 h)" = uge_typical, "Mean over IIV (g/24 h)" = uge_mean,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+Both sides are deterministic, and the Figure 4 labels are integers (a rounding
+error of up to 0.5 g/24 h, 1.1% at the smallest value) from a finite
+simulation; a mis-transcribed estimate, covariate centre or sign would move
+these by much more.
+
+```{r fig4-gate}
+stopifnot(all(abs(fig4$pct_diff) < 2.5))
+```
+
+A stochastic simulation of 200 virtual patients per arm, each with the arm's
+median covariates, gives the spread of individual predictions (inter-individual
+variability only, as the shaded interquartile ranges of Figure 4) and of
+simulated observations (with residual error).
+
+```{r fig4-sim}
+rxode2::rxSetSeed(20190401)
+n_per_arm <- 200
+cohort <- arms |>
+  select(-id) |>
+  slice(rep(seq_len(n()), each = n_per_arm)) |>
+  mutate(id = row_number())
+sim <- rxode2::rxSolve(mod, events = cohort, keep = c("study", "dose", "fig4"))
+stopifnot(!anyNA(sim$uge), !anyNA(sim$sim))
+
+sim_sum <- as.data.frame(sim) |>
+  group_by(study, dose, fig4) |>
+  summarise(
+    mean_ipred = mean(uge), q25 = quantile(uge, 0.25), q75 = quantile(uge, 0.75),
+    mean_obs = mean(sim), .groups = "drop"
+  ) |>
+  mutate(pct_diff = 100 * (mean_ipred - fig4) / fig4)
+
+# Centre only: the arm means of 200 random patients move with the draw.
+stopifnot(abs(median(sim_sum$pct_diff)) < 5)
+
+ggplot(sim_sum, aes(dose, mean_ipred, colour = study, fill = study)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_point() +
+  geom_point(aes(y = fig4), shape = 4, size = 3) +
+  scale_x_continuous(breaks = c(1, 2.5, 5, 10)) +
+  labs(
+    x = "Dapagliflozin dose (mg)", y = "Day 7 24 h UGE (g/24 h)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 4 of Sokolov 2019. Line: simulated mean; band: interquartile range; crosses: Figure 4 labels."
+  ) +
+  theme_bw()
+```
+
+# Replicate Figure 3: covariate sensitivity
+
+Figure 3 shows the typical exposure-response curve at the pooled median
+covariates, and how it moves as each covariate is varied over its interquartile
+range. The paper does not print the interquartile ranges or the baseline UGE
+it used; the curves start at about 10 g/24 h at the lowest AUC, so
+`UGE_BL = 10` g/24 h is used here, and each covariate is moved by one pooled
+standard deviation from Table 1 (32.5% for the insulin change, 17 mL/min/1.73
+m^2 for eGFR, 32.6 mg/dL for SMBG) as an illustrative range.
+
+```{r fig3}
+auc_grid <- 10^seq(0, log10(1500), length.out = 60)
+ref <- c(INSDOSE_CFB_PCT = -21.35, CRCL = 91.2, GLU_SELF_MONITORED_AVE = 155.5)
+shift <- c(INSDOSE_CFB_PCT = 32.5, CRCL = 17, GLU_SELF_MONITORED_AVE = 32.6)
+
+sens <- tidyr::expand_grid(
+  covariate = names(ref), level = c("low", "median", "high"), AUC_DAPA = auc_grid
+) |>
+  mutate(
+    INSDOSE_CFB_PCT = ref[["INSDOSE_CFB_PCT"]],
+    CRCL = ref[["CRCL"]],
+    GLU_SELF_MONITORED_AVE = ref[["GLU_SELF_MONITORED_AVE"]],
+    delta = c(low = -1, median = 0, high = 1)[level]
+  ) |>
+  mutate(
+    INSDOSE_CFB_PCT = INSDOSE_CFB_PCT + (covariate == "INSDOSE_CFB_PCT") * delta * shift[["INSDOSE_CFB_PCT"]],
+    CRCL = CRCL + (covariate == "CRCL") * delta * shift[["CRCL"]],
+    GLU_SELF_MONITORED_AVE = GLU_SELF_MONITORED_AVE +
+      (covariate == "GLU_SELF_MONITORED_AVE") * delta * shift[["GLU_SELF_MONITORED_AVE"]],
+    UGE_BL = 10, id = row_number(), time = 0, evid = 0, amt = 0
+  )
+sens$uge <- rxode2::rxSolve(mod_tv, events = sens)$uge
+stopifnot(!anyNA(sens$uge))
+
+# Directions stated in the Results: higher SMBG, better renal function and a
+# larger insulin-dose reduction each give a larger UGE response.
+at <- sens |>
+  filter(abs(AUC_DAPA - auc_grid[40]) < 1e-9) |>
+  select(covariate, level, uge) |>
+  tidyr::pivot_wider(names_from = level, values_from = uge)
+stopifnot(
+  with(at[at$covariate == "GLU_SELF_MONITORED_AVE", ], high > median && median > low),
+  with(at[at$covariate == "CRCL", ], high > median && median > low),
+  with(at[at$covariate == "INSDOSE_CFB_PCT", ], low > median && median > high)
+)
+
+ggplot(sens, aes(AUC_DAPA, uge, colour = level)) +
+  geom_line() +
+  facet_wrap(~covariate) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(low = "#4fb3c8", median = "black", high = "#b0378f")) +
+  labs(
+    x = "Dapagliflozin AUC0-24h (ng*h/mL)", y = "Day 7 24 h UGE (g/24 h)", colour = NULL,
+    caption = "Replicates Figure 3 of Sokolov 2019 (illustrative covariate ranges; UGE_BL = 10 g/24 h)."
+  ) +
+  theme_bw()
+```
+
+At the pooled median covariates the typical curve reaches
+`r round(sens$uge[sens$covariate == "CRCL" & sens$level == "median"][length(auc_grid)], 1)`
+g/24 h at the top of the AUC grid, where the black curves of Figure 3 end
+between 90 and 100 g/24 h.
+
+# Non-compartmental analysis
+
+This is an exposure-response model with no pharmacokinetic sub-model: the
+dapagliflozin AUC is an input taken from the paper's own non-compartmental
+analysis, and the output is a single 24 h urinary amount per patient, not a
+concentration-time profile. There is nothing for PKNCA to compute, so the
+validation above checks the exposure-response predictions against the paper's
+Figures 3 and 4 instead.
+
+# Assumptions and deviations
+
+* **Mean versus typical value in Figure 4.** Figure 4 labels its points "mean
+  model predictions". The exact mean over the inter-individual variability on
+  `Emax` (`exp(omega^2 / 2)` times the typical drug term) reproduces all six
+  arms with Table S3 covariates to within 1.5%; the typical-value prediction is
+  1-3% below the figure. The model file encodes the estimates as published; the
+  difference is only in how the figure summarised them.
+* **Japanese 1 and 2.5 mg points in Figure 4** (80 and 97 g/24 h) are not
+  reproduced: the paper says the non-Japanese median AUCs were used, but not
+  which baseline UGE, insulin change, eGFR and SMBG they were paired with.
+* **Sensitivity model without placebo data (Table S2)** is not packaged. The
+  paper reports it as a check that removing placebo patients changes only the
+  residual error model; the final model is Table S1.
+* **eGFR** was estimated with the abbreviated MDRD equation in the
+  non-Japanese study and the abbreviated Japanese Society of Nephrology formula
+  in the Japanese study; both are carried in the BSA-normalised `CRCL` column.
+* **Covariate names.** Day 7 SMBG is `GLU_SELF_MONITORED_AVE` (a capillary
+  home-meter average, kept in the printed mg/dL), the day 7 percent change in
+  total insulin dose is `INSDOSE_CFB_PCT` (a reduction is negative), and the
+  day 0 UGE regressor is `UGE_BL`.
+* **Residual error.** Appendix S1 writes the error as
+  `sqrt(a^2 + b^2 * UGE^2) * eps` with `eps ~ N(0, 1)`, so `a` and `b` are
+  standard deviations; this is nlmixr2's `combined2()` form.
+* **Figure 3 inputs.** The baseline UGE of 10 g/24 h was read from the
+  intercept of the published curves, and the covariate ranges are pooled
+  standard deviations from Table 1 rather than the unprinted interquartile
+  ranges, so only the shape and the direction of each effect are compared.
+* No erratum or correction to the paper was found in a Europe PMC search on
+  2026-12-29.

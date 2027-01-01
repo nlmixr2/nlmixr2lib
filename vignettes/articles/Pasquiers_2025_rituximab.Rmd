@@ -77,7 +77,7 @@ Supplementary Material S2.
 | `lrbase_anca` (BASEANCA) | 75.6 U/mL | Table 2 |
 | `cov_crp_rbase_anca` (power of CRP/11 on BASEANCA) | 0.21 | Table 2; Supplement S5 |
 | `lmtt_anca` (MTTANCA) | 31.9 day | Table 2 |
-| `lgamma_anca` (GammaANCA) | 0.03 | Table 2 |
+| `lpow_feedback_anca` (GammaANCA) | 0.03 | Table 2 |
 | `lic50_anca` (IC50ANCA, MPO reference) | 264 mg/L | Table 2 |
 | `cov_pr3_anca_pos_ic50_anca` (PR3 effect on IC50ANCA) | -0.96 | Table 2; Supplement S5 |
 | IIV omega_CL, omega_V1 | 0.38, 0.15 | Table 2 |

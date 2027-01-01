@@ -98,7 +98,7 @@ the typical-value estimates for all five fits.
 ```{r source-trace}
 src <- tibble::tribble(
   ~Parameter, ~`Mox dog`, ~`Mox monkey`, ~`Mox human`, ~`NCE05 monkey`, ~`NCE05 human`,
-  "QTc0 [ms] (lqtb)", "240", "341", "399", "367", "378",
+  "QTc0 [ms] (lrbase_qt)", "240", "341", "399", "367", "378",
   "alpha (lbrr)", "0.28", "0.48", "0.40", "0.55", "0.26",
   "A [ms] (lamp)", "4.6", "14.9", "2.4", "7.6", "4.2",
   "phi [h] (ltacro)", "23.1", "24.9", "10.0", "24", "8.1",

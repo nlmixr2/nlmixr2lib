@@ -62,7 +62,7 @@ Luu_2017_nusinersen <- function() {
     lvc          <- log(29.0);   label("Plasma volume V_p (L)")                                                        # Luu 2017 Table 2 final: 29.0 L (%RSE 11.4)
     lvp          <- log(418);    label("Systemic-tissue volume V_systemic_tissue (L)")                                 # Luu 2017 Table 2 final: 418 L (%RSE 20.9)
     lv_csf        <- log(0.433);  label("CSF volume V_CSF (L)")                                                         # Luu 2017 Table 2 final: 0.433 L (%RSE 21.7)
-    lvcns        <- log(263);    label("CNS-tissue volume V_CNS_tissue (L)")                                           # Luu 2017 Table 2 final: 263 L (%RSE 18.9)
+    lv_cns_tissue        <- log(263);    label("CNS-tissue volume V_CNS_tissue (L)")                                           # Luu 2017 Table 2 final: 263 L (%RSE 18.9)
 
     # ---- Baseline body-weight covariate effects (Luu 2017 Table 2; Equations 5-7) ----
     # MBWT (median baseline body weight) = 15.2 kg (Luu 2017 Table 1).
@@ -106,13 +106,13 @@ Luu_2017_nusinersen <- function() {
     vc     <- exp(lvc     + etalvc)     * (1 + cov_wt_vc * (WT - MBWT)) # Equation 6
     vp     <- exp(lvp)
     v_csf   <- exp(lv_csf   + etalv_csf)   * (WT / MBWT)^cov_wt_v_csf       # Equation 5
-    vcns   <- exp(lvcns)
+    v_cns_tissue   <- exp(lv_cns_tissue)
 
     # Concentrations. Volume in L, mass in ug after f(csf) unit conversion:
     # mass [ug] / volume [L] = ng/mL.
     Cc   <- central     / vc     # plasma concentration (ng/mL)
     Ccsf <- csf         / v_csf   # CSF concentration (ng/mL)
-    Ccns <- cns_tissue  / vcns   # CNS-tissue concentration (derived; not observed)
+    Ccns <- cns_tissue  / v_cns_tissue   # CNS-tissue concentration (derived; not observed)
     Cp   <- peripheral1 / vp     # systemic-tissue concentration (derived; not observed)
 
     # Structural ODE system (Luu 2017 Figure 1).

@@ -143,7 +143,8 @@ Zecchin_2026_depemokimab <- function() {
     Cc <- central / vc
 
     # Zecchin 2026 equation: deos/dt = KOUT * (KRO * (1 + (Imax - 1) * C^GAMA / (C^GAMA + IC50^GAMA)) - eos)
-    inh <- Cc^hill / (Cc^hill + ic50^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- max(Cc, 0)^hill / (max(Cc, 0)^hill + ic50^hill)
     d/dt(blood_eosinophils) <- kout * (rbase * (1 + (imax - 1) * inh) - blood_eosinophils)
     blood_eosinophils(0) <- rbase
 

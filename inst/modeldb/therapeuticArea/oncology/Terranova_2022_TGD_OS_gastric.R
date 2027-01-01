@@ -326,6 +326,8 @@ Terranova_2022_TGD_OS_gastric <- function() {
     )
   )
 
+  paper_specific_parameters <- c("intercept_kd", "log_med_chemo", "lshape_chemo", "lshape_ave")
+
   ini({
     # ------------------------ TGD sub-model ------------------------
     # Structural parameters (Table 1 'Final model Estimate' column, doi:10.1002/psp4.12754)

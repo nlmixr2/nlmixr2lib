@@ -75,7 +75,7 @@ Every `ini()` value carries an in-file comment in
 | `cov_dose_fdepot` | fixed(-0.178) | Table 2 'Dose nonlinearity on F1' (Fixed); PK code `(DOSE/400)**(THETA(14))` |
 | `lthalf` | log(37.5) day | Table 2 't 1/2 (days)'; PD code `DELTA = LOG(2)/THETA(1)` |
 | `lktr` (kin = ktr) | log(0.1) 1/day | Table 2 'k in, proliferation (and transit maturation) rate'; PD code `KTR = KIN` |
-| `lgamma` | log(0.1) | Table 2 'Feedback exponent' |
+| `lpow_feedback` | log(0.1) | Table 2 'Feedback exponent' |
 | `lslope` | log(20.9) L/mg | Table 2 'Slope of drug effect'; PD code `EFFB = 1 + SLB*CP` |
 | `etalcl`, `etalvc`, `etalfdepot`, `etalcirc0` | fixed(0) | Declared in the control streams; final omegas not reported |
 | `propSd`, `addSd`, `expSd_circ` | fixed(0) | Declared in the control streams; final sigmas not reported |

@@ -26,7 +26,7 @@ Fung_2016_J591_i124_mouse <- function() {
   # is a genuinely paper-mechanistic second complex state with no canonical role.
   paper_specific_compartments <- c("complex_internalized")
 
-  paper_specific_parameters <- c("agtot", "fvb", "kefflux")
+  paper_specific_parameters <- c("antigen_total", "f_vascular_tumor", "kefflux")
   units <- list(
     time = "h",
     dosing = "n/a (no exogenous dosing event; tumor uptake is driven by the plasma forcing function CP_J591_M)",
@@ -103,7 +103,7 @@ Fung_2016_J591_i124_mouse <- function() {
 
     # Total surface PSMA antigen concentration presented at the tumor cell surface ([Ag]total,
     # i.e. Bmax). The free-antigen term (agtot - complex) saturates binding at high antibody dose.
-    agtot <- fixed(1.3e-6)
+    antigen_total <- fixed(1.3e-6)
     label("Total tumor PSMA antigen concentration (M)") # Results: 124I [Ag]total = 1.3 +/- 0.2 uM (consistent with in-vitro 1.00-1.33 uM, ref 24)
 
     # First-order internalization of the surface Ab-Ag complex into the cell (paper symbol
@@ -120,7 +120,7 @@ Fung_2016_J591_i124_mouse <- function() {
     label("Internalized -> tumor-exit first-order efflux rate (1/h)") # Fig 4 (digitized): 124I efflux ~0.0205/h (~9x the 89Zr rate)
 
     # Fraction of plasma antibody activity contributing to the measured tumor ROI as a blood pool.
-    fvb <- fixed(0.08)
+    f_vascular_tumor <- fixed(0.08)
     label("Tumor blood-pool fraction of plasma activity (unitless)") # Compartmental modeling: 'The blood component of the tumor activity is assumed to be 8 % of the measured plasma activity.'
 
     # Deterministic model: the paper reports no residual-error model for the compartmental fit
@@ -142,7 +142,7 @@ Fung_2016_J591_i124_mouse <- function() {
     # stated assumptions (negligible dissociation; internalized form not returned intact). The
     # association is non-linear and saturable: as surface antigen (agtot - complex) is consumed the
     # binding rate falls, which is what makes the targeting index dose-dependent.
-    d/dt(complex) <- kon * CP_J591_M * (agtot - complex) - kint * complex
+    d/dt(complex) <- kon * CP_J591_M * (antigen_total - complex) - kint * complex
     d/dt(complex_internalized) <- kint * complex - kefflux * complex_internalized
     complex(0) <- 0
     complex_internalized(0) <- 0
@@ -151,7 +151,7 @@ Fung_2016_J591_i124_mouse <- function() {
     # complex + internalized complex. This is the model's single concentration-like output, so it
     # carries the canonical name Cc (units$concentration = "M"); there is no plasma central
     # compartment in this tissue model.
-    Cc <- fvb * CP_J591_M + complex + complex_internalized
+    Cc <- f_vascular_tumor * CP_J591_M + complex + complex_internalized
     Cc ~ prop(propSd)
   })
 }

@@ -96,25 +96,25 @@ collects them.
 
 | Parameter / equation | Value | Source location |
 |---|---|---|
-| `lr_gb` (r_GB) | log(0.062) 1/h | Table 1, median (IQR 0.041, 0.11) |
-| `lr_bg` (r_BG) | log(0.23) 1/h | Table 1, median (IQR 0.09, 3.8) |
-| `lr_eb` (r_EB) | log(3.9) 1/h | Table 1, median (IQR 0.14, 49.9) |
+| `lk_gi_blood` (r_GB) | log(0.062) 1/h | Table 1, median (IQR 0.041, 0.11) |
+| `lk_blood_gi` (r_BG) | log(0.23) 1/h | Table 1, median (IQR 0.09, 3.8) |
+| `lk_ecf_blood` (r_EB) | log(3.9) 1/h | Table 1, median (IQR 0.14, 49.9) |
 | `r_be_eb` (r_BE = 2.3 r_EB) | 2.3 | Table 1 r_BE row; Methods ("r_BE = 2.3 x r_EB") |
-| `lr_ei` (r_EI) | log(0.091) 1/h | Table 1, median (IQR 0.069, 0.12) |
-| `lr_ie` (r_IE) | log(0.0011) 1/h | Table 1, median (IQR 0.00083, 0.0015) |
+| `lk_ecf_intracellular` (r_EI) | log(0.091) 1/h | Table 1, median (IQR 0.069, 0.12) |
+| `lk_intracellular_ecf` (r_IE) | log(0.0011) 1/h | Table 1, median (IQR 0.00083, 0.0015) |
 | `lr_cl_k` (r_CL,K) | log(0.0065) 1/h | Table 1, median (IQR 0.0036, 0.011) |
 | `lr_cl_szc` (r_CL,SZC) | log(0.42) 1/h | Table 1, median (IQR 0.26, 0.79) |
 | `lr_renal` (r_renal) | log(0.18) 1/h | Table 1, median (IQR 0.13, 0.29) |
-| `p_diurnal` (p) | 0.20 | Table 1, median (IQR 0.073, 0.49) |
-| `lr_on` (r_on) | log(1503.36) 1/(mM h) | Figure S2c small-intestine k_on 69.6 /(M s), x 3.6 for units, x 6 in vivo (Methods; Figure 2) |
+| `amp_diurnal` (p) | 0.20 | Table 1, median (IQR 0.073, 0.49) |
+| `lkon_szc` (r_on) | log(1503.36) 1/(mM h) | Figure S2c small-intestine k_on 69.6 /(M s), x 3.6 for units, x 6 in vivo (Methods; Figure 2) |
 | `lr_off` (r_off) | log(7704) 1/h | Figure S2c small-intestine k_off 2.14 /s |
 | `mw_szc` | 410 g/mol | Figure S2 legend ("ZS-9 molecular weight of 410 g/mol") |
 | `fvol_blood` | 0.048 L/kg | Table S1 (20% of ECF, 40% of TBW, 60% of weight); Figure 1 |
-| `f_ve` | 0.110769 L/kg | Table S1 (8/13 of TIF, 75% of ECF) |
-| `f_vi` | 0.36 L/kg | Table S1 (60% of TBW); Figure 1 |
+| `v_tissue_ecf_per_kg` | 0.110769 L/kg | Table S1 (8/13 of TIF, 75% of ECF) |
+| `v_tissue_intracellular_per_kg` | 0.36 L/kg | Table S1 (60% of TBW); Figure 1 |
 | `v_gut` | 3 L | Table S1; Figure 1; Methods |
 | `k_intake` | 100 mmol/day | Methods, Information sources |
-| `lr_d` (r_D) | log(1.05) 1/h | Figure 5 flow chart |
+| `lk_blood_dialysate` (r_D) | log(1.05) 1/h | Figure 5 flow chart |
 | `k_dialysate` | 2 mmol/L | Results; Figure 5 flow chart |
 | `d/dt(gi_k)`, `d/dt(blood_k)`, `d/dt(tissue_ecf_k)`, `d/dt(tissue_icf_k)` | n/a | Model equations, Potassium homeostasis |
 | `d/dt(gi_szc)`, `d/dt(gi_kszc)` | n/a | Model equations, SZC equations |
@@ -130,12 +130,12 @@ amount and every term below is in mmol/h, except `gi_szc`, which is in g/h.
 
 | Term | Units |
 |---|---|
-| `r_gb * gi_k`, `r_bg * blood_k`, `r_eb * tissue_ecf_k`, `r_be * blood_k`, ... | 1/h x mmol = mmol/h |
+| `k_gi_blood * gi_k`, `k_blood_gi * blood_k`, `k_ecf_blood * tissue_ecf_k`, `r_be * blood_k`, ... | 1/h x mmol = mmol/h |
 | `r_f * m(t) * blood_k`, with `r_f = r_renal * eGFR / 60` | 1/h x (mL/min/1.73 m^2 / mL/min/1.73 m^2) x mmol = mmol/h |
-| `bind = (r_on * k_gi * szc_gi - r_off * kszc_gi) * v_gut` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
+| `bind = (kon_szc * k_gi * szc_gi - r_off * kszc_gi) * v_gut` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
 | `szc_gi = gi_szc / mw_szc * 1000 / v_gut` | g / (g/mol) x (mmol/mol) / L = mM |
 | `bind * mw_szc / 1000` in `d/dt(gi_szc)` | mmol/h x g/mol / (mmol/mol) = g/h |
-| `RRT_HEMODIAL_ACTIVE * r_d * (k_b - k_dialysate) * vb` | 1/h x mM x L = mmol/h |
+| `RRT_HEMODIAL_ACTIVE * k_blood_dialysate * (k_b - k_dialysate) * vb` | 1/h x mM x L = mmol/h |
 
 # Shared helpers
 
@@ -195,7 +195,7 @@ Figure S1 initial conditions are the exact steady state, so the solution
 must not move.
 
 ```{r steady-state}
-mod_flat <- mod_fun |> rxode2::ini(p_diurnal = 0)
+mod_flat <- mod_fun |> rxode2::ini(amp_diurnal = 0)
 ev_ss <- data.frame(
   id = 1L, time = c(0, seq(0, 20 * 24, by = 6)),
   amt = c(100 * 20, rep(0, 81)), rate = c(100 / 24, rep(0, 81)),
@@ -218,18 +218,18 @@ extracellular K+ close to plasma K+.
 ```{r mass-balance}
 th <- as.list(meta$theta)
 p <- with(th, list(
-  r_gb = exp(lr_gb), r_bg = exp(lr_bg), r_eb = exp(lr_eb),
-  r_ei = exp(lr_ei), r_ie = exp(lr_ie), r_cl_k = exp(lr_cl_k),
+  k_gi_blood = exp(lk_gi_blood), k_blood_gi = exp(lk_blood_gi), k_ecf_blood = exp(lk_ecf_blood),
+  k_ecf_intracellular = exp(lk_ecf_intracellular), k_intracellular_ecf = exp(lk_intracellular_ecf), r_cl_k = exp(lr_cl_k),
   r_f = exp(lr_renal) * typ_egfr / 60, r_be_eb = r_be_eb,
-  vb = fvol_blood * typ_wt, ve = f_ve * typ_wt, vi = f_vi * typ_wt,
+  vb = fvol_blood * typ_wt, ve = v_tissue_ecf_per_kg * typ_wt, vi = v_tissue_intracellular_per_kg * typ_wt,
   r_in = k_intake / 24
 ))
 bal <- with(p, {
-  kb <- (r_in / vb * r_gb / (r_cl_k + r_gb)) /
-    (r_bg + r_f - r_gb * r_bg / (r_cl_k + r_gb))
-  a_gi <- (r_in + r_bg * vb * kb) / (r_cl_k + r_gb)
+  kb <- (r_in / vb * k_gi_blood / (r_cl_k + k_gi_blood)) /
+    (k_blood_gi + r_f - k_gi_blood * k_blood_gi / (r_cl_k + k_gi_blood))
+  a_gi <- (r_in + k_blood_gi * vb * kb) / (r_cl_k + k_gi_blood)
   ke <- kb * r_be_eb * vb / ve
-  ki <- ke * r_ei / r_ie * ve / vi
+  ki <- ke * k_ecf_intracellular / k_intracellular_ecf * ve / vi
   data.frame(
     plasma_K_mM = kb, extracellular_K_mM = ke, intracellular_K_mM = ki,
     intake_mmol_h = r_in, renal_mmol_h = r_f * kb * vb,

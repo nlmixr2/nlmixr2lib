@@ -41,7 +41,15 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
   paper_specific_compartments <- c("pleural_space")
   paper_specific_parameters <- c(
     "l_lymph",
-    "lki"
+    "lki_proliferation_cart",
+    "lk_proliferation_cart",
+    "lj_pleural",
+    "lr_pleural",
+    "r_taa",
+    "f_isf_tumor",
+    "s_bli_cart",
+    "s_bli_tumor",
+    "b_bli_tumor"
   )
 
   compartmentData <- list(
@@ -141,9 +149,9 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Retention factor of CAR T cells in the pleural space; R_PS (unitless)") # Table 1 R_PS = 2.88 (RSE 2.60)
     lkgrow <- log(0.00385)
     label("Exponential tumor growth rate constant; k_g (1/h)") # Table 1 k_g = 0.00385 1/h (RSE 8.19); doubling time 7.5 days
-    lkpro <- log(0.115)
+    lk_proliferation_cart <- log(0.115)
     label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table 1 k_pro = 0.115 1/h (RSE 14.9)
-    lki <- log(3.84e7)
+    lki_proliferation_cart <- log(3.84e7)
     label("Tumor cell number giving 50 percent inhibition of k_pro; KI (cells)") # Table 1 KI = 3.84 x 10^7 cells (RSE 15.4)
     lkkill <- log(0.0733)
     label("Tumor cell killing rate constant per CAR T - tumor cell complex; k_kill (1/h)") # Table 1 k_kill = 0.0733 1/h (RSE 3.60)
@@ -161,7 +169,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Volume of one tumor cell (mL/cell)") # Supplementary Model Equations: 518.3 fL per cell (Phillips 2012)
     f_isf_tumor <- fixed(0.2)
     label("Interstitial fraction of total tumor volume (unitless)") # Supplementary Model Equations: V_tumor = 518.3e-12 * TB / (1 - 0.2)
-    tb0 <- fixed(1e8)
+    tumor0 <- fixed(1e8)
     label("Initial number of tumor cells in the pleural space; TB0 (cells)") # Fig. 4, Table 2 and Fig. 6 simulations; per-arm fitted TB0 are in Table S4
 
     # ---------------------------------------------------------------------
@@ -186,12 +194,12 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     j_pleural <- exp(lj_pleural)
     r_pleural <- exp(lr_pleural)
     kgrow <- exp(lkgrow)
-    kpro <- exp(lkpro)
-    ki <- exp(lki)
+    k_proliferation_cart <- exp(lk_proliferation_cart)
+    ki_proliferation_cart <- exp(lki_proliferation_cart)
     kkill <- exp(lkkill)
     koff <- exp(lkoff)
 
-    tumor(0) <- tb0
+    tumor(0) <- tumor0
 
     # Tumor volume adds to the pleural distribution volume (Supplementary
     # Model Equations, Compartment 6).
@@ -209,7 +217,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
 
     # CAR T - tumor cell binding on free antigen copies in the pleural space
     binding <- kon_cell * pleural_space * (tumor - complex) * r_taa / v_pleural
-    proliferation <- kpro / (1 + tumor / ki) * complex
+    proliferation <- k_proliferation_cart / (1 + tumor / ki_proliferation_cart) * complex
 
     d/dt(a_arterial) <- c_lung_vas * q_blood - c_arterial * q_other
     d/dt(a_venous) <- c_other_vas * (q_other - q_lymph_other) + c_lnode * l_lymph -

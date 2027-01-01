@@ -32,5 +32,22 @@ notes: Distinct from `lka`, which moves drug from a depot into the *systemic* ci
   literals named `kt_sto` / `kg`. Register the constant in `ini()` rather than burying
   it as a `model()` literal whenever the source paper optimised it, so that half of
   one optimisation is not hidden from the reader.
+former_names:
+- name: lkfe
+  now: lkst
+  models: 1
+  step: one-meaning
+- name: lkg
+  now: lkst
+  models: 1
+  step: one-meaning
+- name: lkg0
+  now: lkst
+  models: 2
+  step: one-meaning
+- name: lkw
+  now: lkst
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed gastric emptying rate constant
 section: Log-transformed structural PK parameters

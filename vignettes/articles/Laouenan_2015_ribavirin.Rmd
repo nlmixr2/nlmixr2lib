@@ -94,10 +94,10 @@ comments in `inst/modeldb/ddmore/Laouenan_2015_ribavirin.R`).
 
 | Equation / parameter | Value (typical, log / variance form) | Source location |
 |----------------------|--------------------------------------|-----------------|
-| `lhb0`               | `log(14.3)` g/dL                     | `Output_real_*` "Estimation of the population parameters", `hb0 = 14.3` |
+| `lrbase_hb`               | `log(14.3)` g/dL                     | `Output_real_*` "Estimation of the population parameters", `hb0 = 14.3` |
 | `lkout`              | `log(0.124)` 1/day                   | `Output_real_*`, `Kout = 0.124` |
 | `lec50`              | `log(8.28e3)` ng/mL                  | `Output_real_*`, `EC50 = 8.28e+003` |
-| `etalhb0`            | `~ 0.0853^2 = 0.00728`               | `Output_real_*`, `omega_hb0 = 0.0853` (Monolix log-scale SD) |
+| `etalrbase_hb`            | `~ 0.0853^2 = 0.00728`               | `Output_real_*`, `omega_hb0 = 0.0853` (Monolix log-scale SD) |
 | `etalkout`           | `~ 0.383^2 = 0.147`                  | `Output_real_*`, `omega_Kout = 0.383` |
 | `etalec50`           | `~ 0.301^2 = 0.0906`                 | `Output_real_*`, `omega_EC50 = 0.301` |
 | `addSd_hb`           | `0.737` g/dL                         | `Output_real_*`, additive residual `a = 0.737` |
@@ -127,7 +127,7 @@ self-consistency and endogenous mechanistic sanity:
 
 1. **Steady-state hold (drug-free).** With the ribavirin
    regressors forced to zero (`CSS_RBV = 0`), hemoglobin must
-   stay at `hb0` across the entire simulation horizon -- the
+   stay at `rbase_hb` across the entire simulation horizon -- the
    model's drug-free steady state.
 2. **Imax saturation limit.** As `CSS_RBV` climbs far above
    `EC50`, the inhibition `riba / (riba + EC50)` approaches 1 and
@@ -516,7 +516,7 @@ stopifnot(
   name" and "Single-output observation variable 'hb' should be
   named 'Cc'". The package's naming conventions for observation
   variables explicitly exempt paper-named non-PK outputs (e.g.
-  `tumorSize`, `freeIgE`, `totalIgE`, `Cbrain_cerebellum`, `Ccsf`)
+  `tumorSize`, `IgE_unbound`, `IgE_total`, `Cbrain_cerebellum`, `Ccsf`)
   from the `Cc` / `Cc_<metab>` naming rule, and the existing endogenous model
   `igg_kim_2006.R` triggers the same compartment warning for the
   same reason. The warnings are intentional and reflect the

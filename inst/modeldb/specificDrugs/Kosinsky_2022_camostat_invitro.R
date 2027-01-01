@@ -54,7 +54,7 @@ Kosinsky_2022_camostat_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_inact_tmprss2", "k_recovery_tmprss2")
 
   compartmentData <- list(
     target = list(
@@ -94,13 +94,13 @@ Kosinsky_2022_camostat_invitro <- function() {
     #   dSPi/dt =  kcat*SP*C/(C+ki) - kdis*SPi,  SP(0)=1, SPi(0)=0.
     # Viral entry (Equation 4): 100% * SP^h / (SP^h + ki50^h).
     # ---------------------------------------------------------------------
-    lki <- log(45638.51)
+    lki_inact_tmprss2 <- log(45638.51)
     label("FOY-251 TMPRSS2 half-saturation / inhibition constant ki (nM)") # Table 2 Ki = 45638.51 nM (= 45.6 uM; RSE 7.46%)
     kcat <- fixed(400)
     label("FOY-251 covalent-binding catalytic rate kcat (1/h)") # Table 2 kcat = 400 (fixed)
-    kdis <- fixed(0.049)
+    k_recovery_tmprss2 <- fixed(0.049)
     label("TMPRSS2 activity recovery rate kdis from covalent complex (1/h)") # Table 2 kdis = 0.049 (fixed; 14 h complex half-life)
-    lki50 <- log(0.047)
+    lec50_tmprss2_activity <- log(0.047)
     label("TMPRSS2 activity at half-maximal viral entry ki50 (fraction)") # Table 2 Ksp = 0.047 (RSE 42.4%)
     hill <- 0.59
     label("Hill coefficient of viral entry vs TMPRSS2 activity (unitless)") # Table 2 h = 0.59 (RSE 16.6%)
@@ -117,8 +117,8 @@ Kosinsky_2022_camostat_invitro <- function() {
 
   model({
     # PD constants.
-    ki <- exp(lki)
-    ksp <- exp(lki50)
+    ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
+    ksp <- exp(lec50_tmprss2_activity)
 
     # Applied FOY-251 concentration in the assay well (nM), static during
     # incubation; 0 for the drug-free control.
@@ -126,9 +126,9 @@ Kosinsky_2022_camostat_invitro <- function() {
 
     # TMPRSS2 covalent inhibition without turnover (Equation 3). target and
     # complex are relative to baseline enzyme activity (target(0) = 1).
-    bind <- kcat * target * cfoy / (cfoy + ki)
-    d/dt(target) <- -bind + kdis * complex
-    d/dt(complex) <- bind - kdis * complex
+    bind <- kcat * target * cfoy / (cfoy + ki_inact_tmprss2)
+    d/dt(target) <- -bind + k_recovery_tmprss2 * complex
+    d/dt(complex) <- bind - k_recovery_tmprss2 * complex
     target(0) <- 1
     complex(0) <- 0
 

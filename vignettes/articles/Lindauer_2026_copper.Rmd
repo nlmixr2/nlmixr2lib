@@ -358,7 +358,7 @@ sim_s8 <- solve_typical(mod_ui, ev_s8) |>
 s8_long <- sim_s8 |>
   filter(time > 0) |>
   select(arm, time,
-    "Total serum Cu (umol/L)" = cu_total_umol_l, "CuEXC (umol/L)" = ncc_umol_l,
+    "Total serum Cu (umol/L)" = copper_total_umol_l, "CuEXC (umol/L)" = ncc_umol_l,
     "REC (%)" = rec, "Liver Cu (ug/g)" = liver_ug_g, "Urine excr. (ug/day)" = urine_ug_day
   ) |>
   pivot_longer(-c(arm, time), names_to = "biomarker")
@@ -376,13 +376,13 @@ figure at day 990 (before treatment) and day 1500.
 ```{r figs8-check}
 s8_ref <- tribble(
   ~arm, ~time, ~biomarker, ~published,
-  "Healthy", 1500, "cu_total_umol_l", 8.7,
+  "Healthy", 1500, "copper_total_umol_l", 8.7,
   "Healthy", 1500, "liver_ug_g", 8.3,
-  "WD - gene therapy (AF=0.4)", 990, "cu_total_umol_l", 1.8,
+  "WD - gene therapy (AF=0.4)", 990, "copper_total_umol_l", 1.8,
   "WD - gene therapy (AF=0.4)", 990, "ncc_umol_l", 1.82,
   "WD - gene therapy (AF=0.4)", 990, "liver_ug_g", 74,
   "WD - gene therapy (AF=0.4)", 990, "urine_ug_day", 135,
-  "WD - gene therapy (AF=0.4)", 1500, "cu_total_umol_l", 15.5,
+  "WD - gene therapy (AF=0.4)", 1500, "copper_total_umol_l", 15.5,
   "WD - gene therapy (AF=0.4)", 1500, "ncc_umol_l", 0.90,
   "WD - gene therapy (AF=0.4)", 1500, "liver_ug_g", 35,
   "WD - gene therapy (AF=0.4)", 1500, "urine_ug_day", 70,
@@ -395,13 +395,13 @@ s8_ref <- tribble(
 s8_cmp <- sim_s8 |>
   filter(time %in% c(990, 1500)) |>
   mutate(arm = as.character(arm)) |>
-  select(arm, time, cu_total_umol_l, ncc_umol_l, liver_ug_g, urine_ug_day) |>
+  select(arm, time, copper_total_umol_l, ncc_umol_l, liver_ug_g, urine_ug_day) |>
   pivot_longer(-c(arm, time), names_to = "biomarker", values_to = "simulated") |>
   inner_join(s8_ref, by = c("arm", "time", "biomarker")) |>
   mutate(pct_diff = 100 * (simulated - published) / published)
 # Half a minor gridline of the corresponding Figure S8 panel: how precisely a
 # value can be read off the figure.
-read_precision <- c(cu_total_umol_l = 0.5, ncc_umol_l = 0.05, liver_ug_g = 2.5, urine_ug_day = 25)
+read_precision <- c(copper_total_umol_l = 0.5, ncc_umol_l = 0.05, liver_ug_g = 2.5, urine_ug_day = 25)
 s8_cmp$tolerance <- pmax(0.1 * s8_cmp$published, read_precision[s8_cmp$biomarker])
 s8_cmp |>
   rename(

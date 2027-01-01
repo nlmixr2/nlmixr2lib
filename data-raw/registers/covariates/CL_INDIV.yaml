@@ -1,4 +1,5 @@
-names: CL_INDIV
+names:
+- CL_INDIV
 type: continuous
 scope: specific
 units: L/h

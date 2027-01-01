@@ -1,4 +1,5 @@
-names: AUCMIC_CEFQ
+names:
+- AUCMIC_CEFQ
 type: continuous
 scope: specific
 units: h

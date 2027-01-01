@@ -88,6 +88,20 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     notes = "Population sourced from a model-based meta-analysis (MBMA) of 26 published or registered clinical trials covering DCV monotherapy, ASV monotherapy, and DCV+ASV combination therapy. The packaged model is parameterised at the study-arm level (inter-arm variability replaces between-subject variability for PK); the VD layer has genuine inter-individual variability because the underlying viral-load fits used individual patient data from 4 trials (AI444002, AI444004, AI447002, AI447004). Suitable simulation scope: study-arm-mean PK profiles and individual viral-load trajectories. Per Wang 2018 Materials and methods, all viral-load measurements were either supplied directly or back-derived by adding the per-arm mean baseline viral load to a published change-from-baseline value. See Wang 2018 Table 1 for the per-trial breakdown and Table 2 for baseline demographics."
   )
 
+  paper_specific_parameters <- c(
+    "ld_asv",
+    "logit_fk_cap_asv",
+    "logit_fk_sol_asv",
+    "lhepatocyte_max",
+    "lkce_dcv",
+    "lkce_asv",
+    "scl_ic50_dcv",
+    "lkr_dcv_gt1a",
+    "lkr_dcv_gt1b",
+    "scl_ic50_asv",
+    "lkr_asv"
+  )
+
   ini({
     # =========================================================================
     # DCV PK (Wang 2018 Table 3 left columns; rates reported in /h, converted
@@ -171,15 +185,15 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # ---- FIXED literature constants ----
     lhepatocyte_max    <- fixed(log(18.5e6)); label("Maximum number of hepatocytes Tmax (cells/mL)")    # Wang 2018 Table 4: Tmax = 18.5e6 cells/mL (FIX)
-    ld       <- fixed(log(0.003));  label("Death rate constant of uninfected target cells d (1/day)")  # Wang 2018 Table 4: d = 0.003 /day (FIX)
-    lr0      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
-    ldelta   <- fixed(log(0.139));  label("Loss rate constant of infected cells delta (1/day)")  # Wang 2018 Table 4: delta = 0.139 /day (FIX)
+    lkdeath_target       <- fixed(log(0.003));  label("Death rate constant of uninfected target cells d (1/day)")  # Wang 2018 Table 4: d = 0.003 /day (FIX)
+    lreproduction_basic      <- fixed(log(7.15));   label("Basic reproductive ratio R0 (unitless)")           # Wang 2018 Table 4: R0 = 7.15 (FIX)
+    lkdeath_infected   <- fixed(log(0.139));  label("Loss rate constant of infected cells delta (1/day)")  # Wang 2018 Table 4: delta = 0.139 /day (FIX)
 
     # ---- Estimated VD system parameters ----
     lkel_virus       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
-    lp       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
+    lprod_virus       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
     etalkel_virus    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
-    etalp    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
+    etalprod_virus    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
 
     # ---- Effect-compartment rate constants (drug-specific) ----
     lkce_dcv <- log(0.0041)
@@ -199,9 +213,9 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     etalic50_dcv   ~ log(1 + 2.194^2)  # Wang 2018 Table 4: IC50,DCV IIV CV = 219.4 percent -> omega^2 = log(1 + 2.194^2) = 1.7574
 
     # DCV sigmoid Emax shape factor (gamma); log-transformed because positive.
-    gamma_dcv     <- 2.25
+    hill_dcv     <- 2.25
     label("DCV sigmoid Emax shape factor gamma_DCV (unitless)")                # Wang 2018 Table 4: gamma_DCV = 2.25
-    etagamma_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
+    etahill_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
 
     # DCV resistance coefficients - one per genotype (the source paper holds
     # the IIV CV for the two genotypes equal at 68.2 percent, so a single eta
@@ -221,7 +235,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # ASV sigmoid Emax shape factor and resistance coefficient have no IIV
     # reported in Wang 2018 Table 4.
-    gamma_asv     <- 2.01
+    hill_asv     <- 2.01
     label("ASV sigmoid Emax shape factor gamma_ASV (unitless)")                # Wang 2018 Table 4: gamma_ASV = 2.01 (no IIV reported)
     lkr_asv        <- log(0.007)
     label("Coefficient for ASV IC50 exponential time-increase; single value for both GT1A and GT1B (1/day)")  # Wang 2018 Table 4: Kr,ASV = 0.007 /day (single value)
@@ -300,11 +314,11 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # to linear scale (all in /day after step 1's conversion).
     # =========================================================================
     Tmax_vd   <- exp(lhepatocyte_max)
-    d_vd      <- exp(ld)
-    R0_vd     <- exp(lr0)
-    delta_vd  <- exp(ldelta)
+    d_vd      <- exp(lkdeath_target)
+    R0_vd     <- exp(lreproduction_basic)
+    delta_vd  <- exp(lkdeath_infected)
     c_vd      <- exp(lkel_virus + etalkel_virus)
-    p_vd      <- exp(lp + etalp)
+    p_vd      <- exp(lprod_virus + etalprod_virus)
 
     # Derived VD constants. s = d * Tmax (Wang 2018 sets s/d = Tmax = 18.5e6
     # at the pre-infection steady state). beta is the infection rate
@@ -337,7 +351,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
                      exp(lkr_dcv_gt1b + etalkr_dcv) * HCV_GT1B
     kr_asv_indiv  <- exp(lkr_asv)
 
-    gamma_dcv_i     <- gamma_dcv * exp(etagamma_dcv)
+    hill_dcv_i     <- hill_dcv * exp(etahill_dcv)
 
     # Time-varying IC50 (Wang 2018 Equation 11): IC50(t) = IC50(0) *
     # exp(Kr * t). `t` is the rxode2 simulation time in days (matches
@@ -402,10 +416,10 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
     effect_pos     <- max(effect, 0)
     effect_asv_pos <- max(effect_asv, 0)
-    e_dcv <- (effect_pos^gamma_dcv_i) /
-             ((effect_pos^gamma_dcv_i) + (ic50_dcv^gamma_dcv_i))
-    e_asv <- (effect_asv_pos^gamma_asv) /
-             ((effect_asv_pos^gamma_asv) + (ic50_asv^gamma_asv))
+    e_dcv <- (effect_pos^hill_dcv_i) /
+             ((effect_pos^hill_dcv_i) + (ic50_dcv^hill_dcv_i))
+    e_asv <- (effect_asv_pos^hill_asv) /
+             ((effect_asv_pos^hill_asv) + (ic50_asv^hill_asv))
 
     # =========================================================================
     # 11. Combination efficacy (Wang 2018 Eq 13, Bliss-additive form):

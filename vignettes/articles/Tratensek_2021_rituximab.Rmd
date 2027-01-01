@@ -71,8 +71,8 @@ collects all equations and parameters in one place.
 | `cov_pfs_event_ksyn` | `0.637` (+63.7% on `ksyn`, `p = 0.026`) | PAGE 29 (2021) Abstr 9852 Results |
 | `etalcl`, `etalvc`, `etalksyn` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (IIV on CL, V1, ksyn included; variances not reported) |
 | `addSd`, `propSd` | `fixed(0)` | PAGE 29 (2021) Abstr 9852 Results (combined additive + proportional error; magnitudes not reported) |
-| QSS algebra (`cfree`, `cplx`) | n/a | Gibiansky et al. (2008) J Pharmacokinet Pharmacodyn 35(5):573-591, Eq. 7 (Ref. 5) |
-| ODE system (`central`, `peripheral1`, `total_target`) | n/a | PAGE 29 (2021) Abstr 9852 Objectives / Results + Gibiansky (2008, 2009) |
+| QSS algebra (`Cc_unbound`, `cplx`) | n/a | Gibiansky et al. (2008) J Pharmacokinet Pharmacodyn 35(5):573-591, Eq. 7 (Ref. 5) |
+| ODE system (`central`, `peripheral1`, `target_total`) | n/a | PAGE 29 (2021) Abstr 9852 Objectives / Results + Gibiansky (2008, 2009) |
 
 # Virtual cohort
 
@@ -169,9 +169,9 @@ sim <- rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim$Cc),
-  !anyNA(sim$total_target),
+  !anyNA(sim$target_total),
   all(sim$Cc >= -1e-6 * max(sim$Cc)),
-  all(sim$total_target >= -1e-6 * max(sim$total_target))
+  all(sim$target_total >= -1e-6 * max(sim$target_total))
 )
 
 # Verify baseline target steady state (R0 = ksyn / kdeg) and the +63.7%
@@ -185,20 +185,20 @@ stopifnot(
   nrow(t0_rows) == 2L,
   abs(t0_rows$ksyn[1] - 4.656) < 1e-8,
   abs(t0_rows$ksyn[2] / t0_rows$ksyn[1] - 1.637) < 1e-8,
-  abs(t0_rows$total_target[1] - 4.656 / 5736) < 1e-10,
-  abs(t0_rows$total_target[2] - 4.656 * 1.637 / 5736) < 1e-10
+  abs(t0_rows$target_total[1] - 4.656 / 5736) < 1e-10,
+  abs(t0_rows$target_total[2] - 4.656 * 1.637 / 5736) < 1e-10
 )
 
 # Verify QSS binding algebra across the entire trajectory:
 # ctot = cfree + cplx and cplx = total_target * cfree / (kss + cfree).
-qss_resid <- max(abs(sim$ctot - (sim$cfree + sim$cplx)))
+qss_resid <- max(abs(sim$Cc_total - (sim$Cc_unbound + sim$cplx)))
 stopifnot(qss_resid < 1e-8)
 
 sim <- sim |>
   mutate(
     Cc_mgL           = nmolL_to_mgL(Cc),
     cplx_mgL         = nmolL_to_mgL(cplx),
-    total_target_mgL = nmolL_to_mgL(total_target)
+    total_target_mgL = nmolL_to_mgL(target_total)
   )
 ```
 
@@ -234,7 +234,7 @@ ggplot(sim, aes(x = time, y = Cc, colour = cohort)) +
 ```
 
 ```{r figure-target}
-ggplot(sim, aes(x = time, y = total_target, colour = cohort)) +
+ggplot(sim, aes(x = time, y = target_total, colour = cohort)) +
   geom_line(linewidth = 0.8) +
   geom_vline(xintercept = dose_times, colour = "grey75", linetype = "dashed",
              linewidth = 0.25) +
@@ -473,14 +473,14 @@ progression.
   typo. Because `kdeg = 5736` 1/day makes the ODE system stiff near `cfree = 0`,
   `rxSolve()` calls pass `maxsteps = 1e6`.
 - **Errata -- observation variable (`Cc <- cfree`).** The abstract does not
-  explicitly state whether the residual error was applied to free (`cfree`) or
-  total (`ctot`) rituximab concentration. The packaged model sets `Cc <- cfree`,
+  explicitly state whether the residual error was applied to free (`Cc_unbound`) or
+  total (`Cc_total`) rituximab concentration. The packaged model sets `Cc <- cfree`,
   matching the standard Gibiansky et al. (2008) Eq. 7 QSS observation `C` and
   the biology of the underlying Rozman 2017 serum assay: CD20 is a B-cell
   surface membrane antigen removed upon serum separation, and Rozman 2017
   assayed serum rituximab with an anti-idiotype ELISA (MB2A4). Furthermore,
   because `kint << kdeg`, drug-target complex accumulates to ~230-370 nmol/L
-  (~33-53 mg/L) by cycle 8; observing `cfree` preserves both the washout
+  (~33-53 mg/L) by cycle 8; observing `Cc_unbound` preserves both the washout
   concentration scale and the expected clinical direction of the `PFS_EVENT`
   effect (progressors with higher `ksyn` have lower free rituximab exposure),
   whereas `ctot = cfree + cplx` would paradoxically predict higher total

@@ -196,7 +196,7 @@ stopifnot(
 The helper below builds an event table. Observation rows carry `dvid = 1`
 and no `cmt`, because the model has four observed outputs and none of them is
 an ODE state. Every output column (`Cc`, `Cc_total`, `Ctarget`,
-`Ctotal_target`) is returned at every observation row.
+`Ctarget_total`) is returned at every observation row.
 
 ```{r helpers}
 make_events <- function(ids, dose_times, dose_amts, obs_times,
@@ -278,7 +278,7 @@ ev_ss <- make_events(1L, 0, 0, seq(0, 200, 10)) |> typical_covs()
 s_ss <- solve_typ(ev_ss)
 stopifnot(
   max(abs(s_ss$Ctarget / 6.914 - 1)) < 1e-6,
-  max(abs(s_ss$Ctotal_target / 6.914 - 1)) < 1e-6,
+  max(abs(s_ss$Ctarget_total / 6.914 - 1)) < 1e-6,
   max(abs(s_ss$Cc)) < 1e-8
 )
 ```
@@ -407,7 +407,7 @@ sim |>
     time,
     `(a) Total elranatamab (ng/mL)` = Cc_total,
     `(b) Free elranatamab (ng/mL)` = Cc,
-    `(c) Total sBCMA (ng/mL)` = Ctotal_target * 5.4,
+    `(c) Total sBCMA (ng/mL)` = Ctarget_total * 5.4,
     `(d) Free sBCMA (ng/mL)` = Ctarget * 5.4
   ) |>
   pivot_longer(-time, names_to = "panel", values_to = "conc") |>

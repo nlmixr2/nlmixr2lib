@@ -104,9 +104,9 @@ Savic_2017_cladribine <- function() {
 
     # Bioavailability on logit scale (Savic 2017 Table 4 footnote d:
     # "Variance on a logit scale")
-    logitf        <- log(0.456 / (1 - 0.456)); label("Logit of oral bioavailability, fasted (unitless)") # Table 4: F = 0.456 (RSE 7.03%)
-    cov_fed_logitf  <- log(0.4 / (1 - 0.4)) - log(0.456 / (1 - 0.456)); label("FED effect on logit-F (unitless)") # Table 4: F (unknown/fed) = 0.4 vs fasted 0.456
-    etalogitf     ~ 0.223                                                                   # Table 4: BSV(F) = 0.223 variance on logit scale (footnote d)
+    logitfdepot        <- log(0.456 / (1 - 0.456)); label("Logit of oral bioavailability, fasted (unitless)") # Table 4: F = 0.456 (RSE 7.03%)
+    cov_fed_logitfdepot  <- log(0.4 / (1 - 0.4)) - log(0.456 / (1 - 0.456)); label("FED effect on logit-F (unitless)") # Table 4: F (unknown/fed) = 0.4 vs fasted 0.456
+    etalogitfdepot     ~ 0.223                                                                   # Table 4: BSV(F) = 0.223 variance on logit scale (footnote d)
 
     # Fed-state absorption-delay lag time (transit-compartment approximation;
     # see header notes)
@@ -146,7 +146,7 @@ Savic_2017_cladribine <- function() {
   model({
     # Individual absorption parameters
     ka          <- exp(lka + cov_fed_ka * FED + etalka)
-    logitf_ind  <- logitf + cov_fed_logitf * FED + etalogitf
+    logitf_ind  <- logitfdepot + cov_fed_logitfdepot * FED + etalogitfdepot
     f_oral      <- expit(logitf_ind)
     tlag_depot  <- exp(lmtt_fed) * FED
 

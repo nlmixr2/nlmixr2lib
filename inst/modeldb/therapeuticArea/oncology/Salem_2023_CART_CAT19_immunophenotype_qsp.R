@@ -74,11 +74,17 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     "tumor_bm"
   )
   paper_specific_parameters <- c(
-    "lrm1",
-    "lrm2",
-    "lrm3",
+    "lk_tscm_tcm",
+    "lk_tcm_tem",
+    "lk_tem_teff",
     "pct_cd4",
-    "pct_cd8"
+    "pct_cd8",
+    "kexp_ratio_cd8_cd4",
+    "dt_tumor",
+    "k_tumor_bm_tumor_pb",
+    "tumor_bm0",
+    "tumor_pb0",
+    "int_transgene"
   )
 
   units <- list(
@@ -254,17 +260,17 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     # ---- Estimated (Table 2, step 3) ----
     lkexp_max_cd8 <- log(3.44)
     label("Maximum first-order expansion rate constant of CD8+ CAR T cells, KmaxExpCD8 (1/day)") # Table 2 step 3: KmaxExpCD8 = 3.44 (23.3% RSE)
-    lrm1 <- log(0.26)
+    lk_tscm_tcm <- log(0.26)
     label("First-order TSCM-to-TCM differentiation rate constant, Rm1 (1/day)") # Table 2 step 3: Rm1 = 0.26 (21% RSE)
-    lrm2 <- log(0.4)
+    lk_tcm_tem <- log(0.4)
     label("First-order TCM-to-TEM differentiation rate constant, Rm2 (1/day)") # Table 2 step 3: Rm2 = 0.4 (17.3% RSE)
-    lrm3 <- log(0.29)
+    lk_tem_teff <- log(0.29)
     label("First-order TEM-to-TEFF differentiation rate constant, Rm3 (1/day)") # Table 2 step 3: Rm3 = 0.29 (19% RSE)
-    cov_polyclonality_high_rm1 <- 0.08
+    cov_polyclonality_high_k_tscm_tcm <- 0.08
     label("Multiplicative effect of high product polyclonality on Rm1 (unitless)") # Table 2 step 3: beta_polyclonality1 = 0.08 (10% RSE); Discussion: Rm1 reduced ~92%
-    cov_polyclonality_high_rm2 <- 0.21
+    cov_polyclonality_high_k_tcm_tem <- 0.21
     label("Multiplicative effect of high product polyclonality on Rm2 (unitless)") # Table 2 step 3: beta_polyclonality2 = 0.21 (14.5% RSE); Discussion: Rm2 reduced ~79%
-    cov_polyclonality_high_rm3 <- 0.19
+    cov_polyclonality_high_k_tem_teff <- 0.19
     label("Multiplicative effect of high product polyclonality on Rm3 (unitless)") # Table 2 step 3: beta_polyclonality3 = 0.19 (13.7% RSE); Discussion: Rm3 reduced ~81%
 
     # ---- Fixed (Table 2, step 3) ----
@@ -298,7 +304,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     label("CD19 density on leukaemic cells, AgTumor (antigens/cell)") # Table 2 step 3: AgTumor = 4000 (fixed, ref 39)
     dt_tumor <- fixed(10.7)
     label("Paediatric ALL tumour doubling time, DTTumor (day)") # Table 2 step 3: DTTumor = 10.7 (fixed, ref 49)
-    kmig <- fixed(0.001)
+    k_tumor_bm_tumor_pb <- fixed(0.001)
     label("Bone-marrow-to-blood migration rate constant of tumour cells, Kmigration (1/day)") # Table 2 step 3: Kmigration = 0.001 (fixed, ref 44)
     tumor_bm0 <- fixed(1.06e11)
     label("Initial tumour burden in bone marrow, ICTumorBM (cells/L)") # Table 2 step 3: ICTumorBM = 1.06E11 (fixed, refs 45, 47)
@@ -316,9 +322,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     # ---- Between-subject variability (all fixed in step 3) ----
     # Monolix omega is the SD of a log-normal random effect; variance = omega^2.
     etalkexp_max_cd8 ~ fixed(0.16) # Table 2 step 3: omega KmaxExpCD8 = 0.4 (not estimated); 0.4^2
-    etalrm1 ~ fixed(0.04) # Table 2 step 3: omega Rm1 = 0.2 (assumed 20%, not estimated); 0.2^2
-    etalrm2 ~ fixed(0.04) # Table 2 step 3: omega Rm2 = 0.2 (assumed 20%, not estimated); 0.2^2
-    etalrm3 ~ fixed(0.04) # Table 2 step 3: omega Rm3 = 0.2 (assumed 20%, not estimated); 0.2^2
+    etalk_tscm_tcm ~ fixed(0.04) # Table 2 step 3: omega Rm1 = 0.2 (assumed 20%, not estimated); 0.2^2
+    etalk_tcm_tem ~ fixed(0.04) # Table 2 step 3: omega Rm2 = 0.2 (assumed 20%, not estimated); 0.2^2
+    etalk_tem_teff ~ fixed(0.04) # Table 2 step 3: omega Rm3 = 0.2 (assumed 20%, not estimated); 0.2^2
     etalkel_m ~ fixed(1.8225) # Table 2 step 3: omega Kelm = 1.35 (not estimated); 1.35^2
     etalk12 ~ fixed(4.3264) # Table 2 step 3: omega K12 = 2.08 (not estimated); 2.08^2
     etalk21 ~ fixed(1.1664) # Table 2 step 3: omega K21 = 1.08 (not estimated); 1.08^2
@@ -328,9 +334,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     # ---- Individual parameters ----
     kexp_max_cd8 <- exp(lkexp_max_cd8 + etalkexp_max_cd8)
     kexp_max_cd4 <- kexp_max_cd8 / kexp_ratio_cd8_cd4
-    rm1 <- exp(lrm1 + etalrm1) * cov_polyclonality_high_rm1^POLYCLONALITY_HIGH
-    rm2 <- exp(lrm2 + etalrm2) * cov_polyclonality_high_rm2^POLYCLONALITY_HIGH
-    rm3 <- exp(lrm3 + etalrm3) * cov_polyclonality_high_rm3^POLYCLONALITY_HIGH
+    k_tscm_tcm <- exp(lk_tscm_tcm + etalk_tscm_tcm) * cov_polyclonality_high_k_tscm_tcm^POLYCLONALITY_HIGH
+    k_tcm_tem <- exp(lk_tcm_tem + etalk_tcm_tem) * cov_polyclonality_high_k_tcm_tem^POLYCLONALITY_HIGH
+    k_tem_teff <- exp(lk_tem_teff + etalk_tem_teff) * cov_polyclonality_high_k_tem_teff^POLYCLONALITY_HIGH
     kel_m <- exp(lkel_m + etalkel_m)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
@@ -355,9 +361,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     cart_cd4_bm_l <- (tscm_cd4_bm + tcm_cd4_bm + tem_cd4_bm + teff_cd4_bm) / vbm
 
     # ---- Blood binding and drivers (Appendix S1 Eqs. 51-57, per subset) ----
-    car_free_cd8_pb <- cart_cd8_pb_l * ag_car - complex_cd8_pb
-    car_free_cd4_pb <- cart_cd4_pb_l * ag_car - complex_cd4_pb
-    ag_free_pb <- tumor_pb * ag_tumor - (complex_cd8_pb + complex_cd4_pb)
+    car_cd8_pb_unbound <- cart_cd8_pb_l * ag_car - complex_cd8_pb
+    car_cd4_pb_unbound <- cart_cd4_pb_l * ag_car - complex_cd4_pb
+    ag_pb_unbound <- tumor_pb * ag_tumor - (complex_cd8_pb + complex_cd4_pb)
     cplx_per_cart_cd8_pb <- complex_cd8_pb / cart_cd8_pb_l
     cplx_per_cart_cd4_pb <- complex_cd4_pb / cart_cd4_pb_l
     kexp_cd8_pb <- kexp_max_cd8 * cplx_per_cart_cd8_pb / (ec50_exp + cplx_per_cart_cd8_pb)
@@ -368,9 +374,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     kill_flux_pb <- kkill_max * cplx_pb * tumor_pb / (kc50_kill * tumor_pb + cplx_pb)
 
     # ---- Bone-marrow binding and drivers (Appendix S1 Eqs. 59-65, per subset) ----
-    car_free_cd8_bm <- cart_cd8_bm_l * ag_car - complex_cd8_bm
-    car_free_cd4_bm <- cart_cd4_bm_l * ag_car - complex_cd4_bm
-    ag_free_bm <- tumor_bm * ag_tumor - (complex_cd8_bm + complex_cd4_bm)
+    car_cd8_bm_unbound <- cart_cd8_bm_l * ag_car - complex_cd8_bm
+    car_cd4_bm_unbound <- cart_cd4_bm_l * ag_car - complex_cd4_bm
+    ag_bm_unbound <- tumor_bm * ag_tumor - (complex_cd8_bm + complex_cd4_bm)
     cplx_per_cart_cd8_bm <- complex_cd8_bm / cart_cd8_bm_l
     cplx_per_cart_cd4_bm <- complex_cd4_bm / cart_cd4_bm_l
     kexp_cd8_bm <- kexp_max_cd8 * cplx_per_cart_cd8_bm / (ec50_exp + cplx_per_cart_cd8_bm)
@@ -380,51 +386,51 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
 
     # ---- CD8+ CAR T cells in blood (Appendix S1 Eqs. 43-46, cell numbers) ----
     d/dt(tscm_cd8_pb) <- -k12 * tscm_cd8_pb + k21 * tscm_cd8_bm - kel_m * tscm_cd8_pb +
-      kexp_cd8_pb * tscm_cd8_pb - rm1 * tscm_cd8_pb
+      kexp_cd8_pb * tscm_cd8_pb - k_tscm_tcm * tscm_cd8_pb
     d/dt(tcm_cd8_pb) <- -k12 * tcm_cd8_pb + k21 * tcm_cd8_bm - kel_m * tcm_cd8_pb +
-      kexp_cd8_pb * tcm_cd8_pb + rm1 * tscm_cd8_pb - rm2 * tcm_cd8_pb
+      kexp_cd8_pb * tcm_cd8_pb + k_tscm_tcm * tscm_cd8_pb - k_tcm_tem * tcm_cd8_pb
     d/dt(tem_cd8_pb) <- -k12 * tem_cd8_pb + k21 * tem_cd8_bm - kel_m * tem_cd8_pb +
-      kexp_cd8_pb * tem_cd8_pb + rm2 * tcm_cd8_pb - rm3 * tem_cd8_pb
+      kexp_cd8_pb * tem_cd8_pb + k_tcm_tem * tcm_cd8_pb - k_tem_teff * tem_cd8_pb
     d/dt(teff_cd8_pb) <- -k12 * teff_cd8_pb + k21 * teff_cd8_bm - kel_e * teff_cd8_pb +
-      rm3 * tem_cd8_pb
+      k_tem_teff * tem_cd8_pb
 
     # ---- CD4+ CAR T cells in blood ----
     d/dt(tscm_cd4_pb) <- -k12 * tscm_cd4_pb + k21 * tscm_cd4_bm - kel_m * tscm_cd4_pb +
-      kexp_cd4_pb * tscm_cd4_pb - rm1 * tscm_cd4_pb
+      kexp_cd4_pb * tscm_cd4_pb - k_tscm_tcm * tscm_cd4_pb
     d/dt(tcm_cd4_pb) <- -k12 * tcm_cd4_pb + k21 * tcm_cd4_bm - kel_m * tcm_cd4_pb +
-      kexp_cd4_pb * tcm_cd4_pb + rm1 * tscm_cd4_pb - rm2 * tcm_cd4_pb
+      kexp_cd4_pb * tcm_cd4_pb + k_tscm_tcm * tscm_cd4_pb - k_tcm_tem * tcm_cd4_pb
     d/dt(tem_cd4_pb) <- -k12 * tem_cd4_pb + k21 * tem_cd4_bm - kel_m * tem_cd4_pb +
-      kexp_cd4_pb * tem_cd4_pb + rm2 * tcm_cd4_pb - rm3 * tem_cd4_pb
+      kexp_cd4_pb * tem_cd4_pb + k_tcm_tem * tcm_cd4_pb - k_tem_teff * tem_cd4_pb
     d/dt(teff_cd4_pb) <- -k12 * teff_cd4_pb + k21 * teff_cd4_bm - kel_e * teff_cd4_pb +
-      rm3 * tem_cd4_pb
+      k_tem_teff * tem_cd4_pb
 
     # ---- CD8+ CAR T cells in bone marrow (Appendix S1 Eqs. 47-50) ----
     d/dt(tscm_cd8_bm) <- k12 * tscm_cd8_pb - k21 * tscm_cd8_bm + kexp_cd8_bm * tscm_cd8_bm -
-      rm1 * tscm_cd8_bm
+      k_tscm_tcm * tscm_cd8_bm
     d/dt(tcm_cd8_bm) <- k12 * tcm_cd8_pb - k21 * tcm_cd8_bm + kexp_cd8_bm * tcm_cd8_bm +
-      rm1 * tscm_cd8_bm - rm2 * tcm_cd8_bm
+      k_tscm_tcm * tscm_cd8_bm - k_tcm_tem * tcm_cd8_bm
     d/dt(tem_cd8_bm) <- k12 * tem_cd8_pb - k21 * tem_cd8_bm + kexp_cd8_bm * tem_cd8_bm +
-      rm2 * tcm_cd8_bm - rm3 * tem_cd8_bm
-    d/dt(teff_cd8_bm) <- k12 * teff_cd8_pb - k21 * teff_cd8_bm + rm3 * tem_cd8_bm
+      k_tcm_tem * tcm_cd8_bm - k_tem_teff * tem_cd8_bm
+    d/dt(teff_cd8_bm) <- k12 * teff_cd8_pb - k21 * teff_cd8_bm + k_tem_teff * tem_cd8_bm
 
     # ---- CD4+ CAR T cells in bone marrow ----
     d/dt(tscm_cd4_bm) <- k12 * tscm_cd4_pb - k21 * tscm_cd4_bm + kexp_cd4_bm * tscm_cd4_bm -
-      rm1 * tscm_cd4_bm
+      k_tscm_tcm * tscm_cd4_bm
     d/dt(tcm_cd4_bm) <- k12 * tcm_cd4_pb - k21 * tcm_cd4_bm + kexp_cd4_bm * tcm_cd4_bm +
-      rm1 * tscm_cd4_bm - rm2 * tcm_cd4_bm
+      k_tscm_tcm * tscm_cd4_bm - k_tcm_tem * tcm_cd4_bm
     d/dt(tem_cd4_bm) <- k12 * tem_cd4_pb - k21 * tem_cd4_bm + kexp_cd4_bm * tem_cd4_bm +
-      rm2 * tcm_cd4_bm - rm3 * tem_cd4_bm
-    d/dt(teff_cd4_bm) <- k12 * teff_cd4_pb - k21 * teff_cd4_bm + rm3 * tem_cd4_bm
+      k_tcm_tem * tcm_cd4_bm - k_tem_teff * tem_cd4_bm
+    d/dt(teff_cd4_bm) <- k12 * teff_cd4_pb - k21 * teff_cd4_bm + k_tem_teff * tem_cd4_bm
 
     # ---- CAR-CD19 complexes (Appendix S1 Eqs. 53 and 61, per subset) ----
-    d/dt(complex_cd8_pb) <- kon_d * car_free_cd8_pb * ag_free_pb - koff_d * complex_cd8_pb
-    d/dt(complex_cd4_pb) <- kon_d * car_free_cd4_pb * ag_free_pb - koff_d * complex_cd4_pb
-    d/dt(complex_cd8_bm) <- kon_d * car_free_cd8_bm * ag_free_bm - koff_d * complex_cd8_bm
-    d/dt(complex_cd4_bm) <- kon_d * car_free_cd4_bm * ag_free_bm - koff_d * complex_cd4_bm
+    d/dt(complex_cd8_pb) <- kon_d * car_cd8_pb_unbound * ag_pb_unbound - koff_d * complex_cd8_pb
+    d/dt(complex_cd4_pb) <- kon_d * car_cd4_pb_unbound * ag_pb_unbound - koff_d * complex_cd4_pb
+    d/dt(complex_cd8_bm) <- kon_d * car_cd8_bm_unbound * ag_bm_unbound - koff_d * complex_cd8_bm
+    d/dt(complex_cd4_bm) <- kon_d * car_cd4_bm_unbound * ag_bm_unbound - koff_d * complex_cd4_bm
 
     # ---- CD19+ tumour cells (Appendix S1 Eqs. 58 and 66) ----
-    d/dt(tumor_pb) <- kg_tumor * tumor_pb - kill_flux_pb + kmig * tumor_bm
-    d/dt(tumor_bm) <- kg_tumor * tumor_bm - kill_flux_bm - kmig * tumor_bm
+    d/dt(tumor_pb) <- kg_tumor * tumor_pb - kill_flux_pb + k_tumor_bm_tumor_pb * tumor_bm
+    d/dt(tumor_bm) <- kg_tumor * tumor_bm - kill_flux_bm - k_tumor_bm_tumor_pb * tumor_bm
 
     # ---- CD4 / CD8 split of each immunophenotype dose (Table 2 PCTCD8 / PCTCD4) ----
     f(tscm_cd8_pb) <- pct_cd8 / 100

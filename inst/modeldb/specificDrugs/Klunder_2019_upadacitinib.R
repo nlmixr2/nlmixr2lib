@@ -266,7 +266,7 @@ Klunder_2019_upadacitinib <- function() {
     label("Absorption lag time of the extended-release tablet (h)")
     # Table 3 'Extended-release absorption lag time (h)' = 0.154 (%RSE 7.7). Applied to BOTH extended-release arms: the source control stream sets ALAG1 = ALAG2 = LAG (Bhatnagar 2024 Appendix S1).
 
-    logitffo <- log(0.255 / 0.745)
+    logitf_first_order <- log(0.255 / 0.745)
     label("Logit of the fraction of the absorbed extended-release dose taking the FIRST-ORDER depot route (unitless)")
     # Complement of Table 3 'Fraction of extended-release dose absorbed through zero-order process (%)' = 74.5 (%RSE 1.7), so the first-order share is 1 - 0.745 = 0.255 and logit(0.255) = -1.0721. The source estimates this on the logit scale: the control stream sets INFRAC = EXP(THETA(5))/(1+EXP(THETA(5))) with THETA(5) = 1.07, and expit(1.07) = 0.7446 (Bhatnagar 2024 Appendix S1). logit(1-x) = -logit(x), so carrying the first-order share is the same parameter with the sign flipped.
 
@@ -382,7 +382,7 @@ Klunder_2019_upadacitinib <- function() {
     ka <- exp((lka_er + etalka_er) * FORM_UPA_ER + lka_ir * (1 - FORM_UPA_ER))
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # ----------------------------------------------------------------------
     # 3. Phase-stratified interindividual variability.
@@ -439,8 +439,8 @@ Klunder_2019_upadacitinib <- function() {
     #    Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     #    ALAG1 = ALAG2 = LAG. Here ffo = 1 - INFRAC.
     # ----------------------------------------------------------------------
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

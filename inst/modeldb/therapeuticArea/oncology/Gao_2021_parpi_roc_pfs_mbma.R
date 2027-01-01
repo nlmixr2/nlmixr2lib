@@ -43,7 +43,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
   vignette <- "Gao_2021_parpi_roc_pfs_mbma"
 
   paper_specific_parameters <- c(
-    "lmu_pfs"
+    "lmean_log_time_pfs"
   )
 
   units <- list(
@@ -183,13 +183,13 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     # (lsigma_pfs, lmu_pfs) and back-transformed inside model().
     # =========================================================================
 
-    lsigma_pfs <- log(0.999)
+    lsd_log_time_pfs <- log(0.999)
     label("Scale parameter sigma of the log-normal PFS hazard distribution (unitless)") # Gao 2021 Table 2, row 'sigma' = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083)
 
-    lmu_pfs <- log(2.96)
+    lmean_log_time_pfs <- log(2.96)
     label("Location parameter mu of the log-normal PFS distribution for PARPi combination therapy; log-months, median PFS = exp(mu) = 19.30 months (unitless)") # Gao 2021 Table 2, row 'mu' = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11
 
-    cov_mono_mu_pfs <- -0.215
+    cov_mono_mean_log_time_pfs <- -0.215
     label("Proportional shift in mu for PARPi monotherapy relative to combination therapy (unitless)") # Gao 2021 Table 2, row 'Combo on mu' = -0.215 (SE 22.3%, bootstrap median -0.213, printed 95% CI -0.302~0.108) and Eq. 11
 
     # =========================================================================
@@ -212,8 +212,8 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     #       that (18.3%), matching Table 2's 15.0% and 11.5%.
     # =========================================================================
 
-    eta_study_lsigma_pfs ~ 0.020164 # Gao 2021 Table 2, row 'eta(sigma)' = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD = 0.142 -> variance = 0.142^2 = 0.020164
-    eta_study_lmu_pfs ~ 0.025281 # Gao 2021 Table 2, row 'eta(mu)' = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD = 0.159 -> variance = 0.159^2 = 0.025281
+    eta_study_lsd_log_time_pfs ~ 0.020164 # Gao 2021 Table 2, row 'eta(sigma)' = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD = 0.142 -> variance = 0.142^2 = 0.020164
+    eta_study_lmean_log_time_pfs ~ 0.025281 # Gao 2021 Table 2, row 'eta(mu)' = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD = 0.159 -> variance = 0.159^2 = 0.025281
 
     # =========================================================================
     # RESIDUAL ERROR -- Gao 2021 Table 2 and Eqs. 7-8:
@@ -237,21 +237,21 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     # 1. Study-arm log-normal parameters (Eqs. 6 and 11).
     #    CONMED_ANTINEO_NONE = 0 for combination therapy (reference),
     #    CONMED_ANTINEO_NONE = 1 for monotherapy.
-    sigma_pfs <- exp(lsigma_pfs + eta_study_lsigma_pfs)
-    mu_pfs <- exp(lmu_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mu_pfs * CONMED_ANTINEO_NONE)
+    sd_log_time_pfs <- exp(lsd_log_time_pfs + eta_study_lsd_log_time_pfs)
+    mean_log_time_pfs <- exp(lmean_log_time_pfs + eta_study_lmean_log_time_pfs) * (1 + cov_mono_mean_log_time_pfs * CONMED_ANTINEO_NONE)
 
     # 2. Study-arm median PFS in months (log-normal median = exp(mu)).
-    median_pfs <- exp(mu_pfs)
+    median_pfs <- exp(mean_log_time_pfs)
 
     # 3. Log-normal survival function S(t) = exp(-int_0^t h(u) du) = 1 - Phi(Z)
     #    (analytic integral of Eqs. 4-5), plus instantaneous hazard h(t) and
     #    cumulative hazard H(t). The 1e-6 offset keeps log(t) finite at t = 0
     #    where S(0) = 1.
     t_pos <- t + 1e-6
-    z_pfs <- (log(t_pos) - mu_pfs) / sigma_pfs
+    z_pfs <- (log(t_pos) - mean_log_time_pfs) / sd_log_time_pfs
     prob_pfs <- 1 - pnorm(z_pfs)
 
-    pdf_pfs <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sigma_pfs * sqrt(2 * pi))
+    pdf_pfs <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sd_log_time_pfs * sqrt(2 * pi))
     hazard_pfs <- pdf_pfs / (prob_pfs + 1e-30)
     cumhazard_pfs <- -log(prob_pfs + 1e-30)
 

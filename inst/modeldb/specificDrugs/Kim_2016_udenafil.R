@@ -74,7 +74,7 @@ Kim_2016_udenafil <- function() {
     # `lcl_renal` / `lcl_nonren` pattern from Pierre 2017 is route-specific
     # and would mislabel the non-metabolic arm here; Kim 2016 does not
     # decompose CLp/F into renal vs biliary vs other-metabolic).
-    lclp  <- log(3.62)  ; label("Apparent non-metabolic clearance of udenafil CLp/F (L/h)")                             # Kim 2016 Table 2: CLp/F = 3.62 L/h, RSE 19.4%
+    lcl_nonmet  <- log(3.62)  ; label("Apparent non-metabolic clearance of udenafil CLp/F (L/h)")                             # Kim 2016 Table 2: CLp/F = 3.62 L/h, RSE 19.4%
     lcl_form <- log(35.7)  ; label("Apparent formation clearance of udenafil to DA-8164 CLpm/F at PT = 1.13 (L/h)")        # Kim 2016 Table 2: CLpm/F = 35.7 L/h, RSE 25.3% (typical value at median PT = 1.13)
 
     # Metabolite (DA-8164) elimination clearance and intercompartmental
@@ -142,7 +142,7 @@ Kim_2016_udenafil <- function() {
     # Individual structural parameters (typical * IIV).
     ka         <- exp(lka + etalka)
     tlag       <- exp(ltlag + etaltlag)
-    clp        <- exp(lclp)
+    cl_nonmet        <- exp(lcl_nonmet)
     cl_form       <- exp(lcl_form + etalcl_form) * (INR_BASE / 1.13)^cov_inr_base_cl_form
     cl_da8164  <- exp(lcl_da8164 + etalcl_da8164)
     vc         <- exp(lvc + etalvc)
@@ -155,7 +155,7 @@ Kim_2016_udenafil <- function() {
     # Both are explicit clearance terms applied to the parent central
     # concentration. Q_parent and Q_metabolite are paper-specific
     # (distinct from each other) but share Vp and Vp2.
-    kp_out <- (clp + cl_form) / vc        # total parent elimination rate constant out of central
+    kp_out <- (cl_nonmet + cl_form) / vc        # total parent elimination rate constant out of central
     kp_per <- q / vc                   # parent central -> peripheral1
     kp_ret <- q / vp                   # parent peripheral1 -> central
     km_out <- cl_da8164 / vc           # metabolite elimination rate constant out of metabolite central

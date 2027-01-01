@@ -7,8 +7,6 @@ Horita_2018_ethambutol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ltk0")
-
   compartmentData <- list(
     central = list(analyte = "ethambutol", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "ethambutol", units = "mg", specimen = "plasma", verified = FALSE)
@@ -45,7 +43,7 @@ Horita_2018_ethambutol <- function() {
     # Structural PK parameters -- Horita 2018 Table 4 final population pharmacokinetic
     # model for ethambutol. Typical values are at the cohort median weight 14.3 kg.
     ltlag <- log(0.723); label("Absorption lag time Tlag (h)")                                # Table 4: Tlag = 0.723 h (RSE 7%)
-    ltk0  <- log(0.9);   label("Duration of zero-order absorption Tk0 (h)")                   # Table 4: Tk0  = 0.9   h (RSE 16%)
+    ld1  <- log(0.9);   label("Duration of zero-order absorption Tk0 (h)")                   # Table 4: Tk0  = 0.9   h (RSE 16%)
     lcl   <- log(32.5);  label("Apparent oral clearance CL/F at WT = 14.3 kg (L/h)")          # Table 4: CL/F = 32.5 L/h (RSE 5%)
     lvc   <- log(112);   label("Apparent central volume V1/F at WT = 14.3 kg (L)")            # Table 4: V1/F = 112 L (RSE 7%)
     lq    <- log(15.4);  label("Apparent inter-compartmental clearance Q/F at WT = 14.3 kg (L/h)")  # Table 4: Q/F  = 15.4 L/h (RSE 10%)
@@ -63,7 +61,7 @@ Horita_2018_ethambutol <- function() {
     # Inter-individual variability. Table 4 IIV column reports 'omega (CV%)' on the
     # log scale (variance = omega^2).
     etaltlag ~ 0.0303   # Table 4: 0.174 (17.5% CV) -- 0.174^2 = 0.0303 (Tlag)
-    etaltk0  ~ 0.366    # Table 4: 0.605 (66.5% CV) -- 0.605^2 = 0.366  (Tk0)
+    etald1  ~ 0.366    # Table 4: 0.605 (66.5% CV) -- 0.605^2 = 0.366  (Tk0)
     etalcl   ~ 0.210    # Table 4: 0.458 (48.3% CV) -- 0.458^2 = 0.210  (CL/F)
     etalvc   ~ 0.368    # Table 4: 0.607 (66.7% CV) -- 0.607^2 = 0.368  (V1/F)
     etalq    ~ 0.0751   # Table 4: 0.274 (27.9% CV) -- 0.274^2 = 0.0751 (Q/F)
@@ -79,7 +77,7 @@ Horita_2018_ethambutol <- function() {
     # Individual PK parameters with allometric weight scaling (reference 14.3 kg).
     # Each parameter has its own estimated exponent per Table 4.
     tlag <- exp(ltlag + etaltlag)
-    tk0  <- exp(ltk0  + etaltk0)
+    d1  <- exp(ld1  + etald1)
     cl   <- exp(lcl   + etalcl) * (WT / 14.3)^cov_wt_cl
     vc   <- exp(lvc   + etalvc) * (WT / 14.3)^cov_wt_vc
     q    <- exp(lq    + etalq)  * (WT / 14.3)^cov_wt_q
@@ -96,7 +94,7 @@ Horita_2018_ethambutol <- function() {
     d/dt(central)     <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                  k12 * central - k21 * peripheral1
 
-    dur(central)  <- tk0
+    dur(central)  <- d1
     alag(central) <- tlag
 
     # Concentration: dose mg / V1 L -> mg/L = ug/mL.

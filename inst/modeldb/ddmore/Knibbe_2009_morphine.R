@@ -87,6 +87,8 @@ Knibbe_2009_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_vc_metabolite_parent")
+
   ini({
     # All structural-parameter values come from the FINAL PARAMETER ESTIMATE
     # block of the DDMORE-shipped Output_real_run4.lst (status:
@@ -107,7 +109,7 @@ Knibbe_2009_morphine <- function() {
 
     # Volume of M3G and M6G compartments expressed as a fraction of
     # morphine V1 (V2 = V3 = THETA(8) * V1; V4 = V1).
-    lfvm <- log(0.119)
+    lratio_vc_metabolite_parent <- log(0.119)
     label("Metabolite distribution volume as fraction of morphine V1 (unitless)")
     # Output_real_run4.lst FINAL: TH 8 = 1.19E-01.
 
@@ -202,9 +204,9 @@ Knibbe_2009_morphine <- function() {
     # Morphine peripheral volume V4 = V1 per source (`V4 = V1`).
     vp <- vc
     # M3G and M6G compartment volumes V2 = V3 = TH8 * V1 per source.
-    fvm <- exp(lfvm)
-    vc_m3g <- fvm * vc
-    vc_m6g <- fvm * vc
+    ratio_vc_metabolite_parent <- exp(lratio_vc_metabolite_parent)
+    vc_m3g <- ratio_vc_metabolite_parent * vc
+    vc_m6g <- ratio_vc_metabolite_parent * vc
 
     # Morphine inter-compartmental clearance Q (no BW scaling per source).
     q <- exp(lq)

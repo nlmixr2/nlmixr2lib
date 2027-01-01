@@ -111,17 +111,17 @@ results depend on the number of bins.
 
 ```{r helpers}
 # Discretised status grid with n bins (midpoint rule), as in the model files.
-guoGrid <- function(n, beta1 = 0.8, scale_density_infected = 0.2, r2 = 0.1, alphaLat = 0.001,
-                    pvir = 2000) {
+guoGrid <- function(n, loc_density_infected = 0.8, scale_density_infected = 0.2, scale_kernel_switch = 0.1, alphaLat = 0.001,
+                    prod_virus = 2000) {
   h <- 1 / n
   x <- (seq_len(n) - 0.5) * h
-  bn <- exp(-(x - beta1)^2 / (2 * scale_density_infected^2))
+  bn <- exp(-(x - loc_density_infected)^2 / (2 * scale_density_infected^2))
   # sw[j, i]: switch rate (1/day) from bin j to bin i
-  sw <- outer(x, x, function(y, z) exp(-(y - z)^2 / (2 * r2^2))) * h /
-    (sqrt(2 * pi) * r2)
+  sw <- outer(x, x, function(y, z) exp(-(y - z)^2 / (2 * scale_kernel_switch^2))) * h /
+    (sqrt(2 * pi) * scale_kernel_switch)
   list(
     n = n, h = h, x = x, bw = bn / sum(bn), sw = sw, delta = rowSums(sw),
-    alpha = (1 + alphaLat) - alphaLat^x, prod = pvir / 10 * (11^x - 1)
+    alpha = (1 + alphaLat) - alphaLat^x, prod = prod_virus / 10 * (11^x - 1)
   )
 }
 
@@ -172,7 +172,7 @@ epsLin <- function(x, b) pmax(1 - b * x, 0)
 # from it.
 th <- setNames(ui1$iniDf$est, ui1$iniDf$name)
 par <- list(
-  lambda = exp(th[["llambda_t"]]), kdeath = exp(th[["lkdeath"]]),
+  lambda = exp(th[["lkprod_target"]]), kdeath = exp(th[["lkdeath"]]),
   kel_virus = exp(th[["lkel_virus"]]), kcell = exp(th[["lkcell"]])
 )
 g20 <- guoGrid(20)
@@ -186,21 +186,21 @@ Every value is `fixed()` in the model files, because none was estimated.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `llambda_t` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
+| `lkprod_target` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
 | `lkdeath` (`c`) | `log(0.01)` 1/day | Table 1 (Perelson et al. 1993) |
 | `lkel_virus` (`d`) | `log(23)` 1/day | Table 1 (Rong and Perelson 2009b) |
-| `lkfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
+| `lk_cellfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
 | `lkcell` (`k1`) | `log(2e-6)` mL/cells/day | Table 1 (Wang et al. 2017b) |
-| `lpvir` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
-| `alpha_lat` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
-| `beta1`, `scale_density_infected` | 0.8, 0.2 | Section 5.1, Eq. 11 |
-| `r2` | 0.1 | Section 5.1, Eq. 12; Table 1 |
-| `eps_free` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
+| `lprod_virus` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
+| `kdeath_infected_latent` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
+| `loc_density_infected`, `scale_density_infected` | 0.8, 0.2 | Section 5.1, Eq. 11 |
+| `scale_kernel_switch` | 0.1 | Section 5.1, Eq. 12; Table 1 |
+| `efficacy_cellfree` (`xi`) | 1 | Table 1; Sections 5.1 and 5.3 |
 | `a_eps` (`a`), model (1) | 1 | Section 5.2 sweeps `a` over 0-3 (Figure 1); 1 is an illustrative default |
 | `b_eps` (`b`), model (1) | 1 | Section 5.2 sweeps `b` over 0-3 (Figure 1); 1 is an illustrative default |
-| `eps_linear` | 0 | Selects the exponential (0) or linear (1) `eps(y)` of Section 5.2 |
+| `flag_linear_efficacy_c2c` | 0 | Selects the exponential (0) or linear (1) `eps(y)` of Section 5.2 |
 | `a_eps` (`a`), models (13)-(14) | 0.2 | Section 5.4, Figure 3 (0.1 also shown) |
-| `p` | 1 1/day | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
+| `kgrow_latent` | 1 1/day | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
 | `llatmax` (`Imax`) | `log(64)` cells/mL | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
 | `kact` (`r`) | 0 1/day | Section 5.3: 0 outside activation; 0.3 (Figure 2) or 0.2 (Figure 3) during it |
 | Model equations | | Eq. 1, Eq. 13, Eq. 14; Section 5.1 functional forms |
@@ -223,7 +223,7 @@ solveTo <- function(ui, params, inits, tEnd) {
 infCols <- paste0("infected", 1:20)
 
 chk <- bind_rows(lapply(c(exponential = 0, linear = 1), function(lin) {
-  sim <- solveTo(ui1, c(eps_linear = lin), c(infected16 = 1), 20000)
+  sim <- solveTo(ui1, c(flag_linear_efficacy_c2c = lin), c(infected16 = 1), 20000)
   last <- sim[nrow(sim), ]
   epsFun <- if (lin == 0) epsExp else epsLin
   eq <- guoEquilibrium(g20, epsFun(g20$x, 1), allBins, par)
@@ -430,7 +430,7 @@ equilibriumInits <- function(eq) {
 
 fig2 <- bind_rows(lapply(seq_len(nrow(fig2a)), function(i) {
   a <- fig2a$model_a[i]
-  sim <- runEpisode(uiL, c(a_eps = a, p = 0), equilibriumInits(eqL(a)),
+  sim <- runEpisode(uiL, c(a_eps = a, kgrow_latent = 0), equilibriumInits(eqL(a)),
                     50, 55, 400, 0.3)
   sim$scenario <- sprintf("VL0 = %g (paper a = %.5f)", fig2a$virus[i], fig2a$paper_a[i])
   sim
@@ -635,10 +635,10 @@ recovery of the latent reservoir after the episode.
 * **Default decay constants of model (1).** The paper sweeps `a` and `b`
   rather than choosing one value; the packaged default of 1 lies inside the
   swept range and gives a persistent infection. Override `a_eps`, `b_eps` and
-  `eps_linear` for other scenarios.
+  `flag_linear_efficacy_c2c` for other scenarios.
 * **`alpha(x)` and `eta(y)`.** The printed forms `alpha(x) = 1.001 - 0.001^x`
   and `eta(y) = 200 (11^y - 1)` are encoded as
-  `(1 + alpha_lat) - alpha_lat^x` and `pvir / 10 (11^y - 1)` so that the
+  `(1 + kdeath_infected_latent) - kdeath_infected_latent^x` and `pvir / 10 (11^y - 1)` so that the
   latent death rate `alpha(0)` and the maximum production rate `eta(1)` are
   named parameters; with the default values they are identical to the printed
   functions.

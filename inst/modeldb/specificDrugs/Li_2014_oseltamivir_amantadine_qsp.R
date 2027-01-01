@@ -121,6 +121,20 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_ifn_ctl",
+    "lk_protect",
+    "lk_revert",
+    "lk_ctl_act",
+    "lk_ctl_kill",
+    "lk_apc_mig",
+    "lk_ifn_inf",
+    "lk_apc_inf",
+    "lk_ifn_apc",
+    "lk_apc_turn",
+    "f_ctl_lung"
+  )
+
   ini({
     # ==================================================================
     # PK modules -- Li 2014 Supplementary Table S2 (shared by the +IM and
@@ -132,7 +146,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     label("OP dissolution (delay) rate constant from depot to transit1, K1a (1/h)") # Table S2: K1a = 6.412
     lka <- log(0.3652)
     label("OP absorption rate constant from transit1 to central, K1b (1/h)") # Table S2: K1b = 0.3652
-    lkm <- log(1.768)
+    lk_central_central_oselcarb <- log(1.768)
     label("OP to OC first-order conversion rate constant, K2 (1/h)") # Table S2: K2 = 1.768
     lcl <- log(78060)
     label("Apparent OP clearance, CLOP (mL/h)") # Table S2: CLOP = 78060
@@ -165,13 +179,13 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # ==================================================================
     # Virus life-cycle module -- Li 2014 Supplementary Table S2, +IM value.
     # ==================================================================
-    lbeta <- log(1.04e-5)
+    lkinfect <- log(1.04e-5)
     label("Epithelial cell infection rate constant, K11 (1/(TCID50/mL)/h)") # Table S2: K11 = 1.04*10-5 (+IM)
     lktr_eclipse <- log(0.06191)
     label("Eclipse-phase transition rate constant to virus-producing cells, K13 (1/h)") # Table S2: K13 = 0.06191 (+IM)
-    ldelta <- log(0.4196)
+    lkdeath_infected <- log(0.4196)
     label("Death rate constant of virus-producing cells, K14 (1/h)") # Table S2: K14 = 0.4196 (+IM)
-    lp_virus <- log(0.00231)
+    lprod_virus <- log(0.00231)
     label("Virus release rate per virus-producing cell, K16 ((TCID50/mL)/cell/h)") # Table S2: K16 = 0.00231 (+IM)
     lkel_virus <- log(0.6007)
     label("Free-virus elimination rate constant, K18 (1/h)") # Table S2: K18 = 0.6007 (+IM)
@@ -188,7 +202,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     label("IFN-induced protection (refractory-state) rate constant, K26 (1/(pg/mL)/h)") # Table S2: K26 = 0.0003995
     lk_revert <- log(8.066e-5)
     label("Reversion rate constant from the refractory state, K27 (1/h)") # Table S2: K27 = 8.066*10-5
-    lk_nk <- log(1.614e-7)
+    lkkill_nk <- log(1.614e-7)
     label("IFN-induced NK killing rate constant of infected cells, K28 (1/(pg/mL)/h)") # Table S2: K28 = 1.614*10-7
     lk_ctl_act <- log(0.1135)
     label("Activation rate constant of CD8+ T cells by lymph-node APC, K32 (1/h)") # Table S2: K32 = 0.1135
@@ -224,11 +238,11 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # ==================================================================
     f_ctl_lung <- fixed(0.15)
     label("CTL count in the lung as a fraction of the lymph-node count (fraction)") # Methods; Table S1 footnote c
-    tau_ctl_mig <- fixed(12)
+    tdelay_ctl_mig <- fixed(12)
     label("Delay of CTL migration from lymph node to lung (h)") # Methods; Table S1 footnote c
-    tau_apc_mig <- fixed(24)
+    tdelay_apc_mig <- fixed(24)
     label("Delay of infected-APC migration from lung to lymph node (h)") # Methods; Table S1 footnote f
-    apc0 <- fixed(1e5)
+    rbase_apc_naive <- fixed(1e5)
     label("Balance (and initial) level of inactivated lung APC (cells)") # Methods; Table S1 'K59*(1E5 - A)'; Table S3: A = 1*105
     target0 <- fixed(4e8)
     label("Initial uninfected lung epithelial cells (cells)") # Table S3: EpitheliumLung = 4*108
@@ -245,7 +259,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
   model({
     ktr <- exp(lktr)
     ka <- exp(lka)
-    km <- exp(lkm)
+    k_central_central_oselcarb <- exp(lk_central_central_oselcarb)
     cl <- exp(lcl)
     vc <- exp(lvc)
     cl_oselcarb <- exp(lcl_oselcarb)
@@ -256,16 +270,16 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     vc_amantadine <- exp(lvc_amantadine)
     ic50_oselcarb <- exp(lic50_oselcarb)
     ic50_amantadine <- exp(lic50_amantadine)
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     ktr_eclipse <- exp(lktr_eclipse)
-    delta <- exp(ldelta)
-    p_virus <- exp(lp_virus)
+    kdeath_infected <- exp(lkdeath_infected)
+    prod_virus <- exp(lprod_virus)
     kel_virus <- exp(lkel_virus)
     k_ifn_ctl <- exp(lk_ifn_ctl)
     kdeg_ifn <- exp(lkdeg_ifn)
     k_protect <- exp(lk_protect)
     k_revert <- exp(lk_revert)
-    k_nk <- exp(lk_nk)
+    kkill_nk <- exp(lkkill_nk)
     k_ctl_act <- exp(lk_ctl_act)
     k_ctl_kill <- exp(lk_ctl_kill)
     k_apc_mig <- exp(lk_apc_mig)
@@ -284,8 +298,8 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # ------------------------------------------------------------------
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ka * transit1
-    d/dt(central) <- ka * transit1 - km * central - cl / vc * central
-    d/dt(central_oselcarb) <- km * central - cl_oselcarb / vc_oselcarb * central_oselcarb
+    d/dt(central) <- ka * transit1 - k_central_central_oselcarb * central - cl / vc * central
+    d/dt(central_oselcarb) <- k_central_central_oselcarb * central - cl_oselcarb / vc_oselcarb * central_oselcarb
     d/dt(depot_amantadine) <- -ktr_amantadine * depot_amantadine
     d/dt(transit1_amantadine) <- ktr_amantadine * depot_amantadine - ka_amantadine * transit1_amantadine
     d/dt(central_amantadine) <- ka_amantadine * transit1_amantadine - cl_amantadine / vc_amantadine * central_amantadine
@@ -304,32 +318,32 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     # Delayed immune signals (Table S1 footnotes c and f). Before the delay
     # has elapsed the history is the zero initial condition, matching the
     # authors' deSolve code (lag set to 0 for t < 12 h and t < 24 h).
-    ctl_lung <- f_ctl_lung * delay(ctl, tau_ctl_mig)
-    apc_migrated <- delay(apc_infected, tau_apc_mig)
+    ctl_lung <- f_ctl_lung * delay(ctl, tdelay_ctl_mig)
+    apc_migrated <- delay(apc_infected, tdelay_apc_mig)
 
     # ------------------------------------------------------------------
     # Virus life-cycle module -- Table S1 (model with immune systems).
     # E1 = target, E2 = refractory, E3 = eclipse, E4 = infected.
     # ------------------------------------------------------------------
-    d/dt(target) <- -beta * virus * target + k_revert * refractory - k_protect * ifna * target
+    d/dt(target) <- -kinfect * virus * target + k_revert * refractory - k_protect * ifna * target
     d/dt(refractory) <- -k_revert * refractory + k_protect * ifna * target
-    d/dt(eclipse) <- beta * virus * target - inh_replication * ktr_eclipse * eclipse -
-      k_ctl_kill * eclipse * ctl_lung - k_nk * ifna * eclipse
-    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - delta * infected -
-      k_ctl_kill * infected * ctl_lung - k_nk * ifna * infected
-    d/dt(virus) <- inh_release * p_virus * infected - kel_virus * virus
+    d/dt(eclipse) <- kinfect * virus * target - inh_replication * ktr_eclipse * eclipse -
+      k_ctl_kill * eclipse * ctl_lung - kkill_nk * ifna * eclipse
+    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - kdeath_infected * infected -
+      k_ctl_kill * infected * ctl_lung - kkill_nk * ifna * infected
+    d/dt(virus) <- inh_release * prod_virus * infected - kel_virus * virus
 
     # ------------------------------------------------------------------
     # Lung and lymphatic immune-response modules -- Table S1.
     # ------------------------------------------------------------------
-    d/dt(apc_naive) <- k_apc_turn * (apc0 - apc_naive) - k_apc_inf * virus * apc_naive
+    d/dt(apc_naive) <- k_apc_turn * (rbase_apc_naive - apc_naive) - k_apc_inf * virus * apc_naive
     d/dt(apc_infected) <- k_apc_inf * virus * apc_naive - kdeg_apc_inf * apc_infected
     d/dt(apc_activated) <- k_apc_mig * apc_migrated - kdeg_apc_act * apc_activated
     d/dt(ctl) <- k_ctl_act * apc_activated - kdeg_ctl * ctl
     d/dt(ifna) <- k_ifn_ctl * ctl_lung + k_ifn_inf * infected + k_ifn_apc * apc_infected - kdeg_ifn * ifna
 
     target(0) <- target0
-    apc_naive(0) <- apc0
+    apc_naive(0) <- rbase_apc_naive
     virus(0) <- virus0
 
     # Li 2014 plots titres as log10(titre + 1): 'a pseudo count of 1 is

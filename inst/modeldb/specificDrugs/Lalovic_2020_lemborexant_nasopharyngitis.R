@@ -87,6 +87,8 @@ Lalovic_2020_lemborexant_nasopharyngitis <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logit_active")
+
   ini({
     # Lalovic 2020 Table 4, column 'Nasopharyngitis'.
     #

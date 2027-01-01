@@ -192,6 +192,8 @@ Wu_2022_fentanyl <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bde_m_vc")
+
   ini({
     # Structural parameters: Wu 2022 Table 2, 'Final model estimate (RSE %)'
     # column. The ESM control stream $THETA block holds the INITIAL values

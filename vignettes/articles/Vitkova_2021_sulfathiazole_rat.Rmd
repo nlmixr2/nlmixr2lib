@@ -53,10 +53,10 @@ The per-parameter provenance is recorded in trailing comments inside `ini()` in 
 | Shared fixed blood volume | `lvc = fixed(log(12.77))` | `12.77 mL` | Vitkova 2021, Section 2: `TBV = 0.06 * 200 + 0.77 = 12.77 mL` |
 | Shared residual error | `addSd = fixed(0)` | `0 mg/mL` | Not reported (deterministic transfer-function fit to group means) |
 | Control (`Vitkova_2021_sulfathiazole_rat`) | `lka` (`ka`, paper `b0`) | `0.030272 1/h` | Vitkova 2021, Section 3.3, Eq. (13) (unique across both triplets) |
-| Control (`Vitkova_2021_sulfathiazole_rat`) | `lkfec` (`ke1`, Triplet 2) | `0.308204 1/h` | Vitkova 2021, Section 3.3, Eq. (13), Triplet 2 |
+| Control (`Vitkova_2021_sulfathiazole_rat`) | `lkel_depot` (`ke1`, Triplet 2) | `0.308204 1/h` | Vitkova 2021, Section 3.3, Eq. (13), Triplet 2 |
 | Control (`Vitkova_2021_sulfathiazole_rat`) | `lkel` (`ke2`, Triplet 2) | `0.679928 1/h` | Vitkova 2021, Section 3.3, Eq. (13), Triplet 2 |
 | 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lka` (`ka`, paper `b0`) | `0.045815 1/h` | Vitkova 2021, Section 3.4, Eq. (14)-(15) (+51.34% vs. control) |
-| 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lkfec` (`ke1`, Triplet 2) | `0.197097 1/h` | Vitkova 2021, Section 3.4, Eq. (15), Triplet 2 |
+| 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lkel_depot` (`ke1`, Triplet 2) | `0.197097 1/h` | Vitkova 2021, Section 3.4, Eq. (15), Triplet 2 |
 | 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lkel` (`ke2`, Triplet 2) | `1.004856 1/h` | Vitkova 2021, Section 3.4, Eq. (15), Triplet 2 |
 
 Because the transfer function `G(s) = ka / ((s + ka + ke1)(s + ke2))` (Equation 9) is symmetric in `(ka + ke1)` and `ke2`, each identified denominator yields two parameter triplets that generate **identical** whole-blood profiles `x2(t)` and `Cc(t)`:
@@ -64,7 +64,7 @@ Because the transfer function `G(s) = ka / ((s + ka + ke1)(s + ke2))` (Equation 
 * Control Triplet 1 (Eq. 13): `ka = 0.030272 1/h`, `ke1 = 0.649656 1/h`, `ke2 = 0.338477 1/h`.
 * MLS Triplet 1 (Eq. 15): `ka = 0.045815 1/h`, `ke1 = 0.959041 1/h`, `ke2 = 0.242913 1/h`.
 
-As verified quantitatively below, **Triplet 2** is encoded in both packaged files because it is the unique solution that reproduces the paper's headline absorbed amounts and two-fold increase in absolute bioavailability in Section 3.4.2 (`4.384808 mg` / `8.76964%` without MLS to `8.919179 mg` / `17.83835%` with MLS). Users who wish to inspect the alternative GIT state trajectory from Triplet 1 can override `lkfec` and `lkel` via `rxode2::ini()`.
+As verified quantitatively below, **Triplet 2** is encoded in both packaged files because it is the unique solution that reproduces the paper's headline absorbed amounts and two-fold increase in absolute bioavailability in Section 3.4.2 (`4.384808 mg` / `8.76964%` without MLS to `8.919179 mg` / `17.83835%` with MLS). Users who wish to inspect the alternative GIT state trajectory from Triplet 1 can override `lkel_depot` and `lkel` via `rxode2::ini()`.
 
 # Simulation
 
@@ -137,8 +137,8 @@ stopifnot(all(sim_bolus$Cc >= -1e-6 * max(sim_bolus$Cc)))
 stopifnot(all(sim_pulse$Cc >= -1e-6 * max(sim_pulse$Cc)))
 
 # Verify structural non-identifiability: Triplet 1 reproduces identical blood x2(t) and Cc(t)
-mod_ctrl_t1 <- mod_ctrl |> rxode2::ini(lkfec = log(0.649656), lkel = log(0.338477))
-mod_mls_t1  <- mod_mls  |> rxode2::ini(lkfec = log(0.959041), lkel = log(0.242913))
+mod_ctrl_t1 <- mod_ctrl |> rxode2::ini(lkel_depot = log(0.649656), lkel = log(0.338477))
+mod_mls_t1  <- mod_mls  |> rxode2::ini(lkel_depot = log(0.959041), lkel = log(0.242913))
 
 sim_t1 <- dplyr::bind_rows(
   solve_arm(mod_ctrl_t1, ev_ctrl_bolus, 1L, "Without tenside (control)"),

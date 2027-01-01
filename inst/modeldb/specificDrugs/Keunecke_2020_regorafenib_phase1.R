@@ -129,7 +129,7 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     # kbm is the paper's k_CG and kehc is the paper's k_GE, fixed to 100 1/h
     # to make emptying "complete and (almost) instantaneous".
     # ---------------------------------------------------------------------
-    lkbm  <- fixed(log(0.141)); label("Central-to-gallbladder transfer rate constant k_CG (1/h)")   # Keunecke 2020 Table 2: k_CG = 0.141 1/h, Fixed (estimated in Table 1: SE 0.0190, RSE 13.5%)
+    lk_central_gallbladder  <- fixed(log(0.141)); label("Central-to-gallbladder transfer rate constant k_CG (1/h)")   # Keunecke 2020 Table 2: k_CG = 0.141 1/h, Fixed (estimated in Table 1: SE 0.0190, RSE 13.5%)
     lkehc <- fixed(log(100));   label("Gallbladder emptying rate constant k_GE (1/h)")              # Keunecke 2020 Table 2: k_GE = 100 1/h, Fixed; section 2.3.1 "complete and (almost) instantaneous emptying (assumed first-order rate constant 100 h-1)"
 
     # Meal clock times (hours since midnight) and the duration of each
@@ -137,7 +137,7 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     tmeal1 <- fixed(8);   label("Clock time of breakfast, the first gallbladder-emptying trigger; h since midnight (h)")  # Keunecke 2020 Table 2: Breakfast = 08:00, Fixed
     tmeal2 <- fixed(12);  label("Clock time of lunch, the second gallbladder-emptying trigger; h since midnight (h)")     # Keunecke 2020 Table 2: Lunch = 12:00, Fixed
     tmeal3 <- fixed(18);  label("Clock time of dinner, the third gallbladder-emptying trigger; h since midnight (h)")     # Keunecke 2020 Table 2: Dinner = 18:00, Fixed
-    dge    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 2: DGE = 0.500 h, Fixed; section 2.3.1 "the duration of transfer ... was approximately 30 min"
+    dur_gallbladder_emptying    <- fixed(0.5); label("Duration of gallbladder emptying after each meal (h)")                                # Keunecke 2020 Table 2: DGE = 0.500 h, Fixed; section 2.3.1 "the duration of transfer ... was approximately 30 min"
 
     # ---------------------------------------------------------------------
     # Metabolite clearances. Apparent, and the only metabolite disposition
@@ -236,7 +236,7 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     vc    <- exp(lvc) * fpar
     q     <- exp(lq)  * fpar
     vp    <- exp(lvp) * fpar
-    kbm   <- exp(lkbm)
+    k_central_gallbladder   <- exp(lk_central_gallbladder)
     kehc  <- exp(lkehc)
 
     cl_m2 <- exp(lcl_m2 + etalcl_m2)
@@ -247,9 +247,9 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     #    "During meal"). `t` is absolute time, so the model expects an event
     #    table whose origin is midnight; tod is the resulting time of day.
     tod   <- t - 24 * floor(t / 24)
-    meal  <- (tod >= tmeal1) * (tod < tmeal1 + dge) +
-             (tod >= tmeal2) * (tod < tmeal2 + dge) +
-             (tod >= tmeal3) * (tod < tmeal3 + dge)
+    meal  <- (tod >= tmeal1) * (tod < tmeal1 + dur_gallbladder_emptying) +
+             (tod >= tmeal2) * (tod < tmeal2 + dur_gallbladder_emptying) +
+             (tod >= tmeal3) * (tod < tmeal3 + dur_gallbladder_emptying)
 
     # 4. Parent regorafenib: depot -> 2 transit compartments -> central,
     #    two-compartment disposition, plus the gallbladder cycle. This is the
@@ -260,12 +260,12 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     d/dt(transit1)    <-  ka * (1 - fm_m2) * depot - ka * transit1
     d/dt(transit2)    <-  ka * transit1 - ka * transit2
     d/dt(central)     <-  ka * transit2 -
-                            kbm * central -
+                            k_central_gallbladder * central -
                             (cl / vc) * central -
                             (q / vc) * central + (q / vp) * peripheral1 +
                             meal * kehc * gallbladder
     d/dt(peripheral1) <-  (q / vc) * central - (q / vp) * peripheral1
-    d/dt(gallbladder) <-  kbm * central - meal * kehc * gallbladder
+    d/dt(gallbladder) <-  k_central_gallbladder * central - meal * kehc * gallbladder
 
     # 5. M-2, formed pre-systemically (section 2.3.2), through its own
     #    three-transit absorption chain (Figure 1, left branch). Its volumes,
@@ -275,23 +275,23 @@ Keunecke_2020_regorafenib_phase1 <- function() {
     d/dt(transit2_m2)    <-  ka * transit1_m2 - ka * transit2_m2
     d/dt(transit3_m2)    <-  ka * transit2_m2 - ka * transit3_m2
     d/dt(central_m2)     <-  ka * transit3_m2 -
-                               kbm * central_m2 -
+                               k_central_gallbladder * central_m2 -
                                (cl_m2 / vc) * central_m2 -
                                (q / vc) * central_m2 + (q / vp) * peripheral1_m2 +
                                meal * kehc * gallbladder_m2
     d/dt(peripheral1_m2) <-  (q / vc) * central_m2 - (q / vp) * peripheral1_m2
-    d/dt(gallbladder_m2) <-  kbm * central_m2 - meal * kehc * gallbladder_m2
+    d/dt(gallbladder_m2) <-  k_central_gallbladder * central_m2 - meal * kehc * gallbladder_m2
 
     # 6. M-5, formed systemically from the parent central compartment as the
     #    fraction fm_m5 of parent clearance (Figure 1: the parent's CL splits
     #    into CL_Parent * FRM5 towards M-5 and CL_Parent * (1 - FRM5) out).
     d/dt(central_m5)     <-  fm_m5 * (cl / vc) * central -
-                               kbm * central_m5 -
+                               k_central_gallbladder * central_m5 -
                                (cl_m5 / vc) * central_m5 -
                                (q / vc) * central_m5 + (q / vp) * peripheral1_m5 +
                                meal * kehc * gallbladder_m5
     d/dt(peripheral1_m5) <-  (q / vc) * central_m5 - (q / vp) * peripheral1_m5
-    d/dt(gallbladder_m5) <-  kbm * central_m5 - meal * kehc * gallbladder_m5
+    d/dt(gallbladder_m5) <-  k_central_gallbladder * central_m5 - meal * kehc * gallbladder_m5
 
     # 7. Bioavailability. None is applied: the depot receives the full nominal
     #    dose and the Figure 1 split sends fm_m2 of it down the M-2 chain and

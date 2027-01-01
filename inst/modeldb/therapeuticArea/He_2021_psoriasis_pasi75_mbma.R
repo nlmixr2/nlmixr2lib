@@ -205,7 +205,10 @@ He_2021_psoriasis_pasi75_mbma <- function() {
 
   paper_specific_parameters <- c(
     "asym_pbo",
-    "bsl_pbo"
+    "bsl_pbo",
+    "lkdrug_certolizumab",
+    "lkdrug_tildrakizumab",
+    "lkdrug_baricitinib"
   )
 
   population <- list(

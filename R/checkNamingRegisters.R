@@ -69,6 +69,34 @@
   as.character(out[!is.na(out)])
 }
 
+# Defects of the entry FILES, which the parsed entries cannot show: yaml reads
+# `names: AGE` and a one-item list alike, and the build skips a file whose name
+# starts with `_`, so it does not read a shape entry named for its leading
+# placeholder (`_tissue__slab_n_.yaml`).
+.registerLayoutIssues <- function(dir) {
+  files <- .collateListFiles(dir, pattern = "[.]ya?ml$")
+  out <- list()
+  for (f in setdiff(files[startsWith(files, "_")], c("_schema.yaml", "_policies.yaml"))) {
+    out[[f]] <- list(.registerIssue(
+      "ignored-entry-file",
+      f,
+      "a file whose name starts with `_` is not read as an entry"
+    ))
+  }
+  for (f in files[!startsWith(files, "_")]) {
+    scalar <- grep("^(names|pattern): *[^ []", readLines(file.path(dir, f), warn = FALSE), value = TRUE)
+    if (length(scalar)) {
+      field <- sub(":.*$", "", scalar[[1L]])
+      out[[f]] <- list(.registerIssue(
+        "scalar-list-field",
+        tools::file_path_sans_ext(f),
+        paste0("`", field, "` is written as a scalar; write it as a list")
+      ))
+    }
+  }
+  out
+}
+
 # The registers of a source tree, read from their YAML so that an entry the
 # build refuses (an unknown type, a name two files register) is reported here
 # beside every other defect rather than stopping at the first.
@@ -82,6 +110,7 @@
     list(
       entries = stats::setNames(lapply(files, yaml::read_yaml), basename(files)),
       schema = .yamlDbSchema(d),
+      layout = .registerLayoutIssues(d),
       prose = c(
         if (file.exists(preamble)) readLines(preamble, warn = FALSE),
         if (file.exists(policies)) .registerText(yaml::read_yaml(policies))
@@ -100,7 +129,8 @@
     "parameterRegister",
     "stratumLevelRegister",
     "compartmentRegister",
-    "metaboliteSuffixRegister"
+    "metaboliteSuffixRegister",
+    "qualifierRegister"
   )
   out <- lapply(objects, function(nm) {
     reg <- .registerData(nm)
@@ -191,6 +221,43 @@
   list()
 }
 
+# Names that YAML did not read as text: unquoted, `n` and `yes` are logicals and
+# `12` is a number, and the build would register what they print as. A
+# `former_names` that is not a list of `name` / `now` items is reported as such.
+.registerNameTextIssues <- function(entry, name) {
+  fields <- list(names = as.list(entry[["names"]]))
+  former <- entry[["former_names"]]
+  out <- list()
+  wellFormed <- is.list(former) &&
+    all(vapply(former, function(item) is.list(item) && all(c("name", "now") %in% names(item)), logical(1)))
+  if (!is.null(former) && !wellFormed) {
+    out <- list(.registerIssue(
+      "former-names-malformed",
+      name,
+      "`former_names` is not a list of items that each have `name` and `now`"
+    ))
+  } else {
+    for (key in c("name", "now")) {
+      fields[[paste0("former_names: ", key)]] <- lapply(former, `[[`, key)
+    }
+  }
+  for (field in names(fields)) {
+    isText <- vapply(fields[[field]], function(v) is.character(v) && length(v) == 1L, logical(1))
+    if (!all(isText)) {
+      read <- vapply(fields[[field]][!isText], function(v) paste(format(v), collapse = " "), character(1))
+      out <- c(
+        out,
+        list(.registerIssue(
+          "name-not-text",
+          name,
+          paste0("`", field, "` holds a name YAML read as ", paste(read, collapse = ", "), "; quote it")
+        ))
+      )
+    }
+  }
+  out
+}
+
 # `[[name]]` links that no register resolves. Prose placeholders such as
 # [[<name>]] or [[...]] are not links.
 .registerXrefIssues <- function(text, name, canon) {
@@ -215,7 +282,8 @@
   out <- c(
     if (length(missing)) list(.registerIssue("orphan-example-model", name, .absentFiles(missing))),
     if (length(cited)) list(.registerIssue("orphan-model-citation", name, .absentFiles(cited))),
-    .registerXrefIssues(text, name, canon)
+    .registerXrefIssues(text, name, canon),
+    .registerNameTextIssues(entry, name)
   )
   if (!length(nms) || isTRUE(entry[["deprecated"]])) {
     return(out)
@@ -285,7 +353,12 @@
 #'   \item parameter canonicals that abbreviate a body place or number a depot
 #'     (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
 #'   \item covariate canonicals that are not ALL CAPS and whose entry does not
-#'     set `case_exempt`, and exemptions that no longer exempt anything.
+#'     set `case_exempt`, and exemptions that no longer exempt anything;
+#'   \item a name, or a former name, that YAML read as a logical or a number
+#'     because it is not quoted (`n`, `yes`);
+#'   \item when `root` is given, an entry file that writes `names` or
+#'     `pattern` as a scalar instead of a list, and an entry file whose name
+#'     starts with `_`, which the build does not read.
 #' }
 #'
 #' @param root Package root to check, whose registers are read from
@@ -320,7 +393,9 @@ checkNamingRegisters <- function(root = NULL) {
 
   rows <- lapply(names(registers), function(register) {
     reg <- registers[[register]]
-    choices <- reg$schema$fields$type$choices
+    # `[[`, not `$`: partial matching would read the choices of `type_qualifier`
+    # as the choices of `type` in a register whose schema has no `type` field.
+    choices <- reg$schema$fields[["type"]]$choices
     prose <- setdiff(unlist(lapply(reg$prose, .allMatches, pat = .modelCitationPattern)), onDisk)
     c(
       list(.registerDuplicateRows(reg$entries, register)),
@@ -331,6 +406,7 @@ checkNamingRegisters <- function(root = NULL) {
           f
         )
       }),
+      lapply(names(reg$layout), function(f) .registerIssueRows(reg$layout[[f]], register, f)),
       list(.registerIssueRows(
         if (length(prose)) list(.registerIssue("orphan-model-citation", NA_character_, .absentFiles(prose))),
         register,

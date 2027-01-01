@@ -118,7 +118,7 @@ Lee_2018_leuprolide_sr_cancer_rat <- function() {
     # Table 1, column 'SC (Group 3)', row 'V d (mL)' = 487.40 +/- 29.02 (SE, n = 5)
 
     # ---------------- Depot release (Table 2, Iar:COP / Group 6) ------------
-    lka2 <- log(0.08)
+    lka_depot2 <- log(0.08)
     label("Diffusive release rate constant kd out of the diffusion section (1/h)")
     # Table 2, column 'Iar:COP Rats (Group 6)', row 'k d (h - 1)' = 0.08 +/- 0.01 (SE, n = 5)
 
@@ -212,7 +212,7 @@ Lee_2018_leuprolide_sr_cancer_rat <- function() {
   model({
     # ---------------- Individual parameters ---------------------------------
     ka <- exp(lka)
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     ktr <- exp(lktr)
     cl <- exp(lcl)
     vc <- exp(lvc)
@@ -238,12 +238,12 @@ Lee_2018_leuprolide_sr_cancer_rat <- function() {
     # Equations (4), (5), (6) and (8); Table 2 row 'ES n' = 2 fixes the
     # erosion chain at two stages.
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
+    d/dt(depot2) <- -ka_depot2 * depot2
     d/dt(transit1) <- -ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
 
     # Equation (9).
-    d/dt(central) <- ka * depot + ka2 * depot2 + ktr * transit2 - kel * central
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 + ktr * transit2 - kel * central
 
     f(depot) <- frel
     f(depot2) <- frel2

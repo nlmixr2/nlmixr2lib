@@ -381,7 +381,8 @@ Gottipati_2017_parkinson_irt <- function() {
     "discr_updrs68",
     "discr_updrs7",
     "discr_updrs8",
-    "discr_updrs9"
+    "discr_updrs9",
+    "disab0"
   )
 
   population <- list(

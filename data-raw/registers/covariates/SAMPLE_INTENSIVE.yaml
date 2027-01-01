@@ -1,4 +1,5 @@
-names: SAMPLE_INTENSIVE
+names:
+- SAMPLE_INTENSIVE
 type: binary
 scope: general
 units: (binary)

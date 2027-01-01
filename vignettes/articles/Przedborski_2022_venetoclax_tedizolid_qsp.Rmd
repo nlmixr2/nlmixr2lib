@@ -103,7 +103,7 @@ and `dead_cells` are cell counts (`cells`).
 
 | State / ODE | Units | RHS flux units | Source equation |
 |-------------|-------|----------------|-----------------|
-| `mcl1` | `nM` | `nM/h` (`k_mcl1`, `k0_mcl1` in `nM/h`; `kf*[X]*[Y]` in `1/(nM*h)*nM^2 = nM/h`; `kr*[XY]`, `d*[X]` in `1/h*nM`) | S1 Text Eq. (A.18) |
+| `mcl1` | `nM` | `nM/h` (`k_mcl1`, `ksyn_mcl1_basal` in `nM/h`; `kf*[X]*[Y]` in `1/(nM*h)*nM^2 = nM/h`; `kr*[XY]`, `d*[X]` in `1/h*nM`) | S1 Text Eq. (A.18) |
 | `bcl2` | `nM` | `nM/h` (includes venetoclax binding `-kf_ven_bcl2*bcl2*ven_int + kr_ven_bcl2*bcl2_ven`) | S1 Text Eq. (A.19) |
 | `bim` | `nM` | `nM/h` (c-Myc dual inhibition/activation + Chop activation + complex turnover) | S1 Text Eq. (A.20) |
 | `bax` | `nM` | `nM/h` (includes venetoclax off-target inhibition `1/(1 + (ven_tot_norm/K13)^n13)`) | S1 Text Eq. (A.21) |
@@ -126,7 +126,7 @@ and `dead_cells` are cell counts (`cells`).
 | Drug uptake & c-Myc/Chop module (`d_ven_*`, `d_ted_*`, `K_111..n_224`, `w_*`, `q_*`, `tau_*`, `d_cmyc_max`, `d_chop_max`) | 34 | Fixed (inherited from Przedborski 2021) | S1 Text Table D; `Make_manuscript_plots.m` `TFPars` (lines 75-81, 194-226) |
 | Protein and complex decay rates (`d_mcl1..d_bcl2_abak`) | 14 | Fixed (literature) | S1 Text Table E; `Make_manuscript_plots.m` lines 282-291 |
 | Mass-action binding, dissociation, and activation (`kf_*`, `kr_*`, `kappa_*`) | 20 | Fixed (literature) | S1 Text Table F; `Make_manuscript_plots.m` lines 296-313 |
-| Apoptosis, transcriptional regulation, and proliferation/death (`k9`, `k11`, `*_0`, `k0_*`, `K1..K17`, `n1..n17`, `lambda_*`, `omega_casp3`) | 51 | Estimated (genetic algorithm) | S1 Text Table G; `Make_manuscript_plots.m` `myPars` (lines 86-102) |
+| Apoptosis, transcriptional regulation, and proliferation/death (`k_activation_casp3`, `k_cleavage_bcl2_mcl1`, `*_0`, `k0_*`, `K1..K17`, `n1..n17`, `lambda_*`, `kdeath_casp3`) | 51 | Estimated (genetic algorithm) | S1 Text Table G; `Make_manuscript_plots.m` `myPars` (lines 86-102) |
 | Pre-equilibrated untreated initial states (`init_*`) | 26 | Fixed (derived at `t_equil = 254.7 h`) | `Make_manuscript_plots.m` lines 412-508, 534; `EquilibriumEventFcn_no_feedback.m` |
 
 ```{r param-table}
@@ -154,20 +154,20 @@ and (3) exact Eq. (B.1) derived production rates.
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 
 # 1. Verify S1 Text Eq. (B.1) TF-dependent maximal production rates (nM/min)
-k_mcl1_min <- (th["d_mcl1"] * th["mcl1_0"] - th["k0_mcl1"]) *
-  (1 + th["khalf_myc_mcl1"]^th["n1"]) * (1 + 1 / th["K8"]^th["n8"]) / 60
-k_bcl2_min <- (th["d_bcl2"] * th["bcl2_0"] - th["k0_bcl2"]) *
-  (1 + 1 / th["K4"]^th["n4"]) * (1 + 1 / th["K9"]^th["n9"]) * (1 + th["khalf_myc_bcl2"]^th["n2"]) / 60
-k_bim_min <- (th["d_bim"] * th["bim_0"] - th["k0_bim"]) / (
-  (1 - 1 / (th["khalf_myc_bim"]^th["n5"] + 1)) * (1 / (th["khalf_chop_bim"]^th["n10"] + 1)) /
-    (1 + (1 / th["K3"])^th["n3"]) + 1 / (th["khalf_myc_bim"]^th["n5"] + 1)
+k_mcl1_min <- (th["kdeg_mcl1"] * th["mcl1_0"] - th["ksyn_mcl1_basal"]) *
+  (1 + th["khalf_myc_mcl1"]^th["hill_cmyc_mcl1"]) * (1 + 1 / th["khalf_chop_mcl1"]^th["hill_chop_mcl1"]) / 60
+k_bcl2_min <- (th["kdeg_bcl2"] * th["bcl2_0"] - th["ksyn_bcl2_basal"]) *
+  (1 + 1 / th["khalf_myc_bcl2_inhibition"]^th["hill_cmyc_bcl2_inhibition"]) * (1 + 1 / th["khalf_chop_bcl2"]^th["hill_chop_bcl2"]) * (1 + th["khalf_myc_bcl2"]^th["hill_cmyc_bcl2"]) / 60
+k_bim_min <- (th["kdeg_bim"] * th["bim_0"] - th["ksyn_bim_basal"]) / (
+  (1 - 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)) * (1 / (th["khalf_chop_bim"]^th["hill_chop_bim"] + 1)) /
+    (1 + (1 / th["khalf_myc_bim_inhibition"])^th["hill_cmyc_bim_inhibition"]) + 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)
 ) / 60
-k_bax_min <- (th["d_bax"] * th["bax_0"] - th["k0_bax"]) *
-  (1 + 1 / th["K11"]^th["n11"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["n11"] * th["K6"]^th["n6"])) /
-  (1 / th["K11"]^th["n11"] + 1 / th["K6"]^th["n6"] + 1 / (th["K11"]^th["n11"] * th["K6"]^th["n6"])) / 60
-k_bak_min <- (th["d_bak"] * th["bak_0"] - th["k0_bak"]) *
-  (1 + 1 / th["khalf_chop_bak"]^th["n12"] + 1 / th["K7"]^th["n7"] + 1 / (th["khalf_chop_bak"]^th["n12"] * th["K7"]^th["n7"])) /
-  (1 / th["khalf_chop_bak"]^th["n12"] + 1 / th["K7"]^th["n7"] + 1 / (th["khalf_chop_bak"]^th["n12"] * th["K7"]^th["n7"])) / 60
+k_bax_min <- (th["kdeg_bax"] * th["bax_0"] - th["ksyn_bax_basal"]) *
+  (1 + 1 / th["khalf_chop_bax"]^th["hill_chop_bax"] + 1 / th["khalf_myc_bax"]^th["hill_cmyc_bax"] + 1 / (th["khalf_chop_bax"]^th["hill_chop_bax"] * th["khalf_myc_bax"]^th["hill_cmyc_bax"])) /
+  (1 / th["khalf_chop_bax"]^th["hill_chop_bax"] + 1 / th["khalf_myc_bax"]^th["hill_cmyc_bax"] + 1 / (th["khalf_chop_bax"]^th["hill_chop_bax"] * th["khalf_myc_bax"]^th["hill_cmyc_bax"])) / 60
+k_bak_min <- (th["kdeg_bak"] * th["bak_0"] - th["ksyn_bak_basal"]) *
+  (1 + 1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["khalf_myc_bak"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["khalf_myc_bak"]^th["hill_cmyc_bak"])) /
+  (1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["khalf_myc_bak"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["khalf_myc_bak"]^th["hill_cmyc_bak"])) / 60
 
 b1_tbl <- tibble::tibble(
   Parameter = c("k_Mcl1", "k_Bcl2", "k_Bim", "k_Bax", "k_Bak"),
@@ -376,14 +376,14 @@ ggplot(fig3_df, aes(x = protein)) +
 cm_grid <- seq(0.001, 6, length.out = 400)
 reg_df <- tibble::tibble(
   cmyc = cm_grid,
-  `Mcl-1` = cm_grid^th["n1"] / (th["khalf_myc_mcl1"]^th["n1"] + cm_grid^th["n1"]),
-  `Bcl-2` = cm_grid^th["n2"] / (th["khalf_myc_bcl2"]^th["n2"] + cm_grid^th["n2"]) /
-    (1 + (cm_grid / th["K4"])^th["n4"]),
-  Bim = (1 - cm_grid^th["n5"] / (th["khalf_myc_bim"]^th["n5"] + cm_grid^th["n5"])) /
-    (1 + (cm_grid / th["K3"])^th["n3"]) +
-    cm_grid^th["n5"] / (th["khalf_myc_bim"]^th["n5"] + cm_grid^th["n5"]),
-  Bax = (cm_grid / th["K6"])^th["n6"] / (1 + (cm_grid / th["K6"])^th["n6"]),
-  Bak = (cm_grid / th["K7"])^th["n7"] / (1 + (cm_grid / th["K7"])^th["n7"])
+  `Mcl-1` = cm_grid^th["hill_cmyc_mcl1"] / (th["khalf_myc_mcl1"]^th["hill_cmyc_mcl1"] + cm_grid^th["hill_cmyc_mcl1"]),
+  `Bcl-2` = cm_grid^th["hill_cmyc_bcl2"] / (th["khalf_myc_bcl2"]^th["hill_cmyc_bcl2"] + cm_grid^th["hill_cmyc_bcl2"]) /
+    (1 + (cm_grid / th["khalf_myc_bcl2_inhibition"])^th["hill_cmyc_bcl2_inhibition"]),
+  Bim = (1 - cm_grid^th["hill_cmyc_bim"] / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + cm_grid^th["hill_cmyc_bim"])) /
+    (1 + (cm_grid / th["khalf_myc_bim_inhibition"])^th["hill_cmyc_bim_inhibition"]) +
+    cm_grid^th["hill_cmyc_bim"] / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + cm_grid^th["hill_cmyc_bim"]),
+  Bax = (cm_grid / th["khalf_myc_bax"])^th["hill_cmyc_bax"] / (1 + (cm_grid / th["khalf_myc_bax"])^th["hill_cmyc_bax"]),
+  Bak = (cm_grid / th["khalf_myc_bak"])^th["hill_cmyc_bak"] / (1 + (cm_grid / th["khalf_myc_bak"])^th["hill_cmyc_bak"])
 ) |>
   tidyr::pivot_longer(-cmyc, names_to = "Protein", values_to = "RegFunc")
 
@@ -689,13 +689,13 @@ print(p7d)
    are printed as `-k_{-2} [Bcl-2:Bim]` (`kr_bcl2_bim = 0.504 /h`) and
    `-k_{-4} [Bim:Bak]` (`kr_bak_bim = 0.9252 /h`), and the authors'
    untreated equilibration script (`integratingfunction_equilibrium_no_feedback.m`)
-   uses `kr_bcl2_bim` and `kr_bak_bim`. However, all four treatment
+   uses `koff_bcl2_bim` and `koff_bak_bim`. However, all four treatment
    integrating functions in the authors' repository
    (`integratingfunction_ABT199_no_feedback.m`,
    `integratingfunction_Tedizolid_no_feedback.m`,
    `integratingfunction_combination_ABT_Ted_no_feedback.m`,
-   `integratingfunction_mcl1_inhibitor.m`) use `kf_bcl2_bim` (`0.108`) and
-   `kf_bak_bim` (`0.009252`) in those two dissociation terms. Because the
+   `integratingfunction_mcl1_inhibitor.m`) use `kon_bcl2_bim` (`0.108`) and
+   `kon_bak_bim` (`0.009252`) in those two dissociation terms. Because the
    published fits and figures were generated with those treatment files,
    the packaged model retains the authors' deposited treatment equations
    verbatim. To quantify the impact, the chunk below compares Day-5
@@ -706,8 +706,14 @@ print(p7d)
 # Compare packaged model (deposited MATLAB treatment code) vs printed S1 Text kr form
 mod_fn <- readModelDb("Przedborski_2022_venetoclax_tedizolid_qsp")
 mod_kr_src <- paste(deparse(mod_fn, width.cutoff = 500L), collapse = "\n")
-mod_kr_src <- gsub("kf_bcl2_bim * bcl2_bim", "kr_bcl2_bim * bcl2_bim", mod_kr_src, fixed = TRUE)
-mod_kr_src <- gsub("kf_bak_bim + kappa_bak", "kr_bak_bim + kappa_bak", mod_kr_src, fixed = TRUE)
+mod_code_src <- mod_kr_src
+mod_kr_src <- gsub("kon_bcl2_bim * bcl2_bim", "koff_bcl2_bim * bcl2_bim", mod_kr_src, fixed = TRUE)
+mod_kr_src <- gsub("kon_bak_bim + kcat_bak_bim", "koff_bak_bim + kcat_bak_bim", mod_kr_src, fixed = TRUE)
+# Both substitutions must land, or the comparison below is the model against itself.
+stopifnot(
+  grepl("kon_bcl2_bim * bcl2_bim", mod_code_src, fixed = TRUE),
+  grepl("kon_bak_bim + kcat_bak_bim", mod_code_src, fixed = TRUE)
+)
 mod_kr <- rxode2::rxode(eval(parse(text = mod_kr_src)))
 ev_cmp <- rxode2::et(amt = 400, cmt = "ven_ext") |>
   rxode2::et(amt = 5000, cmt = "ted_ext") |>

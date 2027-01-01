@@ -151,6 +151,22 @@ Javidi_2026_psa_acr50_acr70_wk16_mbma <- function() {
     notes = "MBMA at the study-arm level; fixed effects only (nlme gnls), so there is no between-trial variability. The 27 studies / 78 arms / 11,326 participants are the Model 2 totals across both time points (Javidi 2026 Results 'Data'); the paper does not split them by week. The deucravacitinib psoriatic arthritis trial IM011-084 was excluded from the fit and used for external validation."
   )
 
+  paper_specific_parameters <- c(
+    "slp_placebo",
+    "slp_pde4_inhibitor",
+    "slp_antitnf",
+    "slp_antiil17",
+    "slp_tyk2_inhibitor",
+    "slp_antiil17af",
+    "slp_antiil23",
+    "slp_antiil12_23",
+    "slp_acr50",
+    "slp_ph3",
+    "slp_prior_tnf",
+    "intc_acr50",
+    "intc_acr70"
+  )
+
   ini({
     # ============================================================
     # Javidi 2026 Equation 5 and Equation S.6, week-16 fit:

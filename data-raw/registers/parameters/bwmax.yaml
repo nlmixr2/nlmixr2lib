@@ -18,5 +18,10 @@ notes: A growth-curve parameter of a system-physiology layer, not a drug paramet
   Distinct from `emax` and the `<x>max` capacity names, which bound a drug effect
   or a saturable flux. When a curve is fitted to data that stop before maturity, the
   value is an extrapolation; say so in the model's `population$notes`.
+former_names:
+- name: ga
+  now: bwmax
+  models: 3
+  step: short-names
 gloss: canonical mature (asymptotic adult) body weight of a growth curve
 section: Paper-named mechanistic parameters

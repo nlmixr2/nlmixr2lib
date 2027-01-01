@@ -77,7 +77,7 @@ implementation) plus a driver script (`Run_ADAMTS13_model.m`).
 | Eq 3c: `f_a13`, saturable enhancement of aggregate lysis | Methods S1 Eq 3c |
 | Eqs 4-25: the 23 pharmacodynamic ODEs | Methods S1 Eqs 4-25; Data S2 `ADAMTS13_Model.m` L182-L315 |
 | Two-compartment rADAMTS13 PK, allometric on body weight | Table S1 "Human PK parameters"; Data S2 L75-L81, L318-L319 |
-| PK-to-PD transfer `d/dt(radam) = (Cc_nM - radam)/tau_pd` | Data S2 L316; main text Figure 1 footnote a |
+| PK-to-PD transfer `d/dt(radam) = (Cc_nM - radam)/time_constant_radam_transfer` | Data S2 L316; main text Figure 1 footnote a |
 | Acute-event pulse in the elongated-VWF fraction (tanh) | Methods ("pulse-shape rise in the active amount of VWF"); Data S2 L168-L169 |
 | Platelet count = free `platelet` state x 6.02e5 | Data S2 `Run_ADAMTS13_model.m` L116 |
 
@@ -111,7 +111,7 @@ checked against the source before the file was written.
 | ADAMTS13 activity | `(radam + adam) * mw_adamts13 * 1e-6 * adam_act_iu_ug` | nM, Da, IU/ug | IU/mL |
 | Platelet count | `platelet * 6.02e5` | nM | 1e9/L |
 | Second-order binding | `kon * [A] * [B]` | 1/nM/h, nM, nM | nM/h |
-| Aggregate formation | `k_ag * [VE:PLT] * ve_plt_sum^2` | 1/nM^2/h, nM, nM^2 | nM/h |
+| Aggregate formation | `kform_platelet_aggregate * [VE:PLT] * ve_plt_sum^2` | 1/nM^2/h, nM, nM^2 | nM/h |
 | Aggregate lysis | `kcat_ve_ag * ([ADAM]+[rADAM]) * [aggregate] * f_a13` | 1/nM/h, nM, nM | nM/h |
 
 Two of these need comment. `plt_nM_to_1e9L = 6.02e5` is Avogadro's number
@@ -214,8 +214,8 @@ ss_summary <- tibble::tibble(
                "Active VWF fraction", "Extracellular hemoglobin, free (nM)",
                "Thrombospondin-1, free (nM)", "Thrombospondin-1, all forms (nM)",
                "Endogenous ADAMTS13 activity (IU/mL)"),
-  `Steady state` = c(sfin$plt, sfin$vwfTotal, sfin$vwfTotal_ugmL,
-                     sfin$vwfActive / sfin$vwfTotal,
+  `Steady state` = c(sfin$plt, sfin$vwf_total, sfin$vwf_total_ugmL,
+                     sfin$vwfActive / sfin$vwf_total,
                      sfin$hb, sfin$tsp1,
                      sfin$tsp1 + sfin$ve_tsp1 + sfin$ve_tsp1_platelet +
                        sfin$ve_tsp1_platelet_coag,
@@ -240,7 +240,7 @@ Relative drift in the platelet count between 2000 h and 6000 h is
 # degradation must land exactly on the anchor their ksyn was built from.
 stopifnot(
   abs(drift) < 1e-4,
-  isTRUE(all.equal(sfin$vwfTotal, unname(theta[["vwf_ss_ref"]]), tolerance = 1e-4)),
+  isTRUE(all.equal(sfin$vwf_total, unname(theta[["vwf_ss_ref"]]), tolerance = 1e-4)),
   isTRUE(all.equal(sfin$hb, unname(theta[["hb_ss"]]) * 1e6 / 64458, tolerance = 1e-4)),
   isTRUE(all.equal(sfin$adamts13Activity, unname(theta[["adam_pct"]]), tolerance = 1e-3))
 )
@@ -322,15 +322,15 @@ stopifnot(abs(dplyr::last(tsp_flux$`nM/h`)) < 1e-4 * tsp_syn)
 Both residuals are below 0.01% of the corresponding synthesis flux.
 
 The platelet balance closes with **one** platelet counted per aggregate, which
-is worth stating explicitly because the model's name for `n_pl` invites the
+is worth stating explicitly because the model's name for `pow_ve_plt_sum` invites the
 opposite reading. Methods S1 Eq 23 converts one `VE:PLT` species into one
-aggregate species (`d/dt[VE:PLT_coag] = k_ag[VE:PLT][VE:PLT_sum]^n_pl - ...`,
+aggregate species (`d/dt[VE:PLT_coag] = kform_platelet_aggregate[VE:PLT][VE:PLT_sum]^pow_ve_plt_sum - ...`,
 with `d/dt[VE:PLT]` decremented by the same term and by nothing else), so
-`[VE:PLT_sum]^n_pl` is a nonlinear *rate* dependency, exactly as Table S1
+`[VE:PLT_sum]^pow_ve_plt_sum` is a nonlinear *rate* dependency, exactly as Table S1
 describes it - "coagulation reaction dependency on sum of VE platelet bound
 compounds" - and not a stoichiometric coefficient. Data S2 L300 counts
 aggregates the same way in the authors' own mass-conservation accumulator.
-Reading `n_pl` as stoichiometry breaks this balance by roughly a factor of
+Reading `pow_ve_plt_sum` as stoichiometry breaks this balance by roughly a factor of
 three, so the check discriminates between the two interpretations.
 
 The TSP-1 balance accounts precisely for the 3.5% free-pool shortfall noted
@@ -618,9 +618,9 @@ vwf_frac <- sim_arms |>
   dplyr::filter(tday > 200) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
-    `Total VWF (nM)` = median(vwfTotal),
+    `Total VWF (nM)` = median(vwf_total),
     `Active VWF (nM)` = median(vwfActive),
-    `Active fraction (%)` = 100 * median(vwfActive / vwfTotal),
+    `Active fraction (%)` = 100 * median(vwfActive / vwf_total),
     .groups = "drop"
   )
 knitr::kable(vwf_frac, digits = 3,

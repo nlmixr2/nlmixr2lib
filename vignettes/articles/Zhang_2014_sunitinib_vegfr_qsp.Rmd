@@ -81,9 +81,9 @@ source in an in-file comment; the table collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Reaction rates `v1f` ... `v76`, ODEs for the 43 signaling species | n/a | `VEGFRModelDrugs.m` reaction and ODE blocks; Table S1 (reactions 1-36), Table S2 (ODEs), Table S3 (drug mechanisms) |
-| `lk1f` ... `lkh`, `n_fb` (69 network constants) | see model file | `physiosetbasis.mat` row 1, k(1)-k(77); Table S1 |
+| `lkon_vegf_vegfr2` ... `lic50_synthesis_vegfr2_akt`, `hill_synthesis_vegfr2_akt` (69 network constants) | see model file | `physiosetbasis.mat` row 1, k(1)-k(77); Table S1 |
 | `lk4`, `lkm4`, `lk5`, `lkm5` (k(7)-k(10)) | not used | Code sets the PLC-gamma phosphorylation rates `v4f1`, `v4r1` to 0, so these never enter the ODEs and the always-zero `PLCgP` state is omitted |
-| `shp1`, `pten`, `pp2a`, `nf1` | 100, 100, 20, 25 nM | `VEGFRModelDrugs.m`; Table S1 reactions 7, 9, 12, 29 |
+| `shp1`, `pten`, `pp2a`, `nf1_total` | 100, 100, 20, 25 nM | `VEGFRModelDrugs.m`; Table S1 reactions 7, 9, 12, 29 |
 | `f_cell` (Vc/Ve = 1) | 0.5 | `VEGFRModelDrugs.m` `f = 0.5`; Table S1 note |
 | Initial conditions | see model file | `GetInitialConditions.m` (PDK1 100.534 nM); Table S2 |
 | Sunitinib `lka`, `lcl`, `lvc`, `lq`, `lvp`, `lfdepot` | 0.0033 1/min, 0.863 L/min, 2030 L, 0.120 L/min, 583 L, 0.95 | `VEGFRModelDrugs.m`; Table S4 |
@@ -328,8 +328,8 @@ optimiser).
 ```{r mutations}
 scenarios <- list(
   "Base network" = NULL,
-  "NF1 loss (100-fold)" = c(nf1 = 0.25),
-  "PI3K activating (3x k8)" = c(lk8 = log(3 * 1500)),
+  "NF1 loss (100-fold)" = c(nf1_total = 0.25),
+  "PI3K activating (3x k8)" = c(lkcat_phosphorylation_pip2 = log(3 * 1500)),
   "PTEN loss (100-fold)" = c(pten = 1)
 )
 ss_mut <- lapply(scenarios, function(p) equilibrate(mod, params = p))
@@ -421,9 +421,9 @@ model therefore uses the code's values.
 
 ```{r table-s1}
 table_s1 <- c(
-  lkmpg = log(2000), lk6r = log(10), lk11f = log(0.18), lkm12 = log(0.99),
-  lkm13 = log(0.1), lk16f = log(0.18), lvm18 = log(18), lkm28 = log(2.56),
-  lk29 = log(0.01), lkm32 = log(2400)
+  lkm_hydrolysis_pip2 = log(2000), lkoff_pi3k_vegfr2_dimer = log(10), lkon_akt_pip3 = log(0.18), lkm_phosphorylation_akt = log(0.99),
+  lkm_dephosphorylation_akt = log(0.1), lkon_raf_rkip = log(0.18), lvmax_dephosphorylation_rkip = log(18), lkm_ras_activation = log(2.56),
+  lkcat_inactivation_ras = log(0.01), lkm_inactivation_pi3k = log(2400)
 )
 ss_tab <- equilibrate(mod, params = table_s1)
 sim_tab <- rxode2::rxSolve(mod, ev_sun, params = table_s1, inits = ss_tab, returnType = "data.frame")

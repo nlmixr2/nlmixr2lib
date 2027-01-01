@@ -80,39 +80,39 @@ collects all parameters and equations in one place.
 |---|---|---|---|---|---|
 | `lka` | ka | `log(11.04)` | `log(11.04)` | 1/day | Section 2.3; Supplement S2/S3 |
 | `lkel` | ke | `log(2.64)` | `log(2.64)` | 1/day | Section 2.3; Supplement S2/S3 |
-| `omega_oc` | omega | `4.63` | `4.63` | 1/kL | Section 2.3; Supplement S2/S3 |
+| `sf_cc_oc` | omega | `4.63` | `4.63` | 1/kL | Section 2.3; Supplement S2/S3 |
 | `emax` | epsilon_max | `0.98` | `0.98` | fraction | Section 2.3; Eq. (16); Supplement S2/S3 |
 | `lec50` | EC50 | `log(30)` (varied 10-800) | `log(30)` (varied 10-800) | ng/mL | Section 2.3; Supplement S2/S3 default |
 | `target0` | T0 | `7e7` | `7e7` | cells | Table 1; Section 2.2; Supplement S2/S3 |
 | `virus0` | V0 | `1e4` | `1e4` | EID50/mL | Section 2.2; Supplement S2/S3 |
-| `g_t` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
-| `p_v` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
-| `delta_v` | deltaV | `5` | `5` | 1/day | Table 1; Supplement S2/S3 |
-| `delta_i` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
-| `beta_v` | beta | `5e-7` | `5e-7` | 1/cell/day | Table 1; Supplement S2/S3 |
-| `beta_t` | beta' | `3e-8` | `3e-8` | 1/(EID50/mL)/day | Table 1; Supplement S2/S3 |
-| `p_f` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |
-| `delta_f` | deltaF | -- | `2` | 1/day | Table 1; Supplement S3 |
-| `phi_r` | phi | -- | `0.33` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
-| `rho_r` | rho | -- | `2.6` | 1/day | Table 1; Supplement S3 |
-| `kappa_n` | kappaN | -- | `2.5` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
-| `kappa_e` | kappaE | -- | `5e-5` | 1/cell/day | Table 1; Supplement S3 |
-| `kappa_s` | kappaS | -- | `0.8` | 1/(pg/mL)/day | Table 1; Supplement S3 |
-| `kappa_l` | kappaL | -- | `0.4` | 1/(pg/mL)/day | Table 1; Supplement S3 |
-| `beta_cn` | betaCn | -- | `1` | 1/day | Table 1; Supplement S3 |
-| `beta_bn` | betaBn | -- | `0.03` | 1/day | Table 1; Supplement S3 |
-| `h_c` | hC | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
-| `h_b` | hB | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
-| `p_c` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
-| `p_b` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
-| `delta_e` | deltaE | -- | `0.57` | 1/day | Table 1; Supplement S3 |
-| `delta_p` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
-| `p_s` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
-| `p_l` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
-| `delta_s` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
-| `delta_l` | deltaL | -- | `0.015` | 1/day | Table 1; Supplement S3 |
-| `tau_c` | tauC | -- | `6` | day | Table 1; Eq. (10); Supplement S3 |
-| `tau_b` | tauB | -- | `4` | day | Table 1; Eq. (12); Supplement S3 |
+| `kgrow_target` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
+| `prod_virus` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
+| `kel_virus` | deltaV | `5` | `5` | 1/day | Table 1; Supplement S2/S3 |
+| `kdeath_infected` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
+| `kuptake_virus` | beta | `5e-7` | `5e-7` | 1/cell/day | Table 1; Supplement S2/S3 |
+| `kinfect` | beta' | `3e-8` | `3e-8` | 1/(EID50/mL)/day | Table 1; Supplement S2/S3 |
+| `kprod_ifn` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |
+| `kdeg_ifn` | deltaF | -- | `2` | 1/day | Table 1; Supplement S3 |
+| `k_target_refractory` | phi | -- | `0.33` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
+| `k_refractory_target` | rho | -- | `2.6` | 1/day | Table 1; Supplement S3 |
+| `kkill_nk` | kappaN | -- | `2.5` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
+| `kkill_cd8_effector` | kappaE | -- | `5e-5` | 1/cell/day | Table 1; Supplement S3 |
+| `kneut_ab_short` | kappaS | -- | `0.8` | 1/(pg/mL)/day | Table 1; Supplement S3 |
+| `kneut_ab_long` | kappaL | -- | `0.4` | 1/(pg/mL)/day | Table 1; Supplement S3 |
+| `kstim_cd8_naive` | betaCn | -- | `1` | 1/day | Table 1; Supplement S3 |
+| `kstim_bcell_naive` | betaBn | -- | `0.03` | 1/day | Table 1; Supplement S3 |
+| `ec50_virus_cd8` | hC | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `ec50_virus_bcell` | hB | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `pow_expansion_cd8` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
+| `pow_expansion_bcell` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
+| `kdeath_cd8_effector` | deltaE | -- | `0.57` | 1/day | Table 1; Supplement S3 |
+| `kdeath_plasma_b` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
+| `kprod_ab_short` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `kprod_ab_long` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `kdeg_ab_short` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
+| `kdeg_ab_long` | deltaL | -- | `0.015` | 1/day | Table 1; Supplement S3 |
+| `tdelay_cd8` | tauC | -- | `6` | day | Table 1; Eq. (10); Supplement S3 |
+| `tdelay_bcell` | tauB | -- | `4` | day | Table 1; Eq. (12); Supplement S3 |
 | `cd8_naive0`, `bcell_naive0` | Cn(0), Bn(0) | -- | `100`, `100` | cells | Section 2.2; Supplement S3 |
 | PK ODEs & `Cc` | Eq. (15), `De`/`D` | `depot`, `central` | `depot`, `central` | mg; `Cc` in ng/mL | Section 2.3; Supplement S2/S3 |
 | Antiviral inhibition | Eq. (16) | `emax*Cc/(Cc+ec50)` | `emax*Cc/(Cc+ec50)` | fraction | Section 2.3; Eq. (16) |
@@ -126,15 +126,15 @@ Every term in every differential equation is dimensionally consistent in days:
 | State (units) | LHS units | RHS terms and combined units |
 |---|---|---|
 | `depot` (mg) | mg/day | `-ka * depot`: `(1/day) * mg = mg/day` |
-| `central` (mg) | mg/day | `ka * depot - kel * central`: `(1/day) * mg = mg/day`; `Cc = omega_oc * central`: `(1/kL) * mg = mg/kL = ng/mL` |
-| `virus` (EID50/mL = [uV]) | [uV]/day | `(1-eps)*p_v*I`: `([uV]/cell/day)*cell`; `delta_v*V`: `(1/day)*[uV]`; `kappa_s*V*AS` & `kappa_l*V*AL`: `(1/(pg/mL)/day)*[uV]*(pg/mL)`; `beta_v*V*T`: `(1/cell/day)*[uV]*cell` |
-| `target` (cells) | cells/day | `g_t*(T+R)*(1-(T+R+I)/T0)`: `(1/day)*cells`; `beta_t*V*T`: `(1/[uV]/day)*[uV]*cells`; `rho_r*R`: `(1/day)*cells`; `phi_r*F*T`: `(1/day)*1*cells` |
-| `infected` (cells) | cells/day | `beta_t*V*T`: `cells/day`; `delta_i*I`: `(1/day)*cells`; `kappa_n*I*F`: `(1/day)*cells*1`; `kappa_e*I*E`: `(1/cell/day)*cells*cells` |
-| `refractory` (cells) | cells/day | `phi_r*F*T - rho_r*R`: `(1/day)*cells` |
-| `ifn` (unitless) | 1/day | `p_f*I`: `(1/cell/day)*cells = 1/day`; `delta_f*F`: `(1/day)*1` |
-| `cd8_naive`, `cd8_effector` (cells) | cells/day | `beta_cn*(V/(V+h_c))*Cn*exp(p_c)`: `(1/day)*1*cells*1`; `delta_e*E`: `(1/day)*cells` |
-| `bcell_naive`, `plasma_b` (cells) | cells/day | `beta_bn*(V/(V+h_b))*Bn*exp(p_b)`: `(1/day)*1*cells*1`; `delta_p*P`: `(1/day)*cells` |
-| `ab_short`, `ab_long` (pg/mL) | (pg/mL)/day | `p_s*P`, `p_l*P`: `((pg/mL)/cell/day)*cells`; `delta_s*AS`, `delta_l*AL`: `(1/day)*(pg/mL)` |
+| `central` (mg) | mg/day | `ka * depot - kel * central`: `(1/day) * mg = mg/day`; `Cc = sf_cc_oc * central`: `(1/kL) * mg = mg/kL = ng/mL` |
+| `virus` (EID50/mL = [uV]) | [uV]/day | `(1-eps)*prod_virus*I`: `([uV]/cell/day)*cell`; `kel_virus*V`: `(1/day)*[uV]`; `kneut_ab_short*V*AS` & `kneut_ab_long*V*AL`: `(1/(pg/mL)/day)*[uV]*(pg/mL)`; `kuptake_virus*V*T`: `(1/cell/day)*[uV]*cell` |
+| `target` (cells) | cells/day | `kgrow_target*(T+R)*(1-(T+R+I)/T0)`: `(1/day)*cells`; `kinfect*V*T`: `(1/[uV]/day)*[uV]*cells`; `k_refractory_target*R`: `(1/day)*cells`; `k_target_refractory*F*T`: `(1/day)*1*cells` |
+| `infected` (cells) | cells/day | `kinfect*V*T`: `cells/day`; `delta_i*I`: `(1/day)*cells`; `kkill_nk*I*F`: `(1/day)*cells*1`; `kkill_cd8_effector*I*E`: `(1/cell/day)*cells*cells` |
+| `refractory` (cells) | cells/day | `k_target_refractory*F*T - k_refractory_target*R`: `(1/day)*cells` |
+| `ifn` (unitless) | 1/day | `kprod_ifn*I`: `(1/cell/day)*cells = 1/day`; `kdeg_ifn*F`: `(1/day)*1` |
+| `cd8_naive`, `cd8_effector` (cells) | cells/day | `kstim_cd8_naive*(V/(V+ec50_virus_cd8))*Cn*exp(pow_expansion_cd8)`: `(1/day)*1*cells*1`; `kdeath_cd8_effector*E`: `(1/day)*cells` |
+| `bcell_naive`, `plasma_b` (cells) | cells/day | `kstim_bcell_naive*(V/(V+ec50_virus_bcell))*Bn*exp(pow_expansion_bcell)`: `(1/day)*1*cells*1`; `delta_p*P`: `(1/day)*cells` |
+| `ab_short`, `ab_long` (pg/mL) | (pg/mL)/day | `kprod_ab_short*P`, `kprod_ab_long*P`: `((pg/mL)/cell/day)*cells`; `delta_s*AS`, `kdeg_ab_long*AL`: `(1/day)*(pg/mL)` |
 
 # Simulation helpers
 
@@ -741,7 +741,7 @@ for (sc in unique(auc_89$scenario)) {
   activate. Using Table 1's `pB = 2.08` reproduces Figures 3B, 6, 7, 8B/D,
   9B/D, and S2 (untreated IR peak `log10(V) = 7.01`, clearance at `9.00 day`,
   peak plasma B cells `~39`, peak `AS ~230 pg/mL`, peak `AL ~960 pg/mL`).
-  `Cao_2017_oseltamivir_ir_qsp` therefore encodes `p_b = 2.08`.
+  `Cao_2017_oseltamivir_ir_qsp` therefore encodes `pow_expansion_bcell = 2.08`.
 * **Units of `pC` and `pB`.** Table 1 prints `7.2 d^-1` and `2.08 d^-1`, but
   both appear as arguments of the exponential multiplication factors `exp(pC)`
   and `exp(pB)` in Equations (10) and (12) and the supplementary MATLAB code,
@@ -751,7 +751,7 @@ for (sc in unique(auc_89$scenario)) {
   Sections 2-3) integrates the standard first-order absorption/elimination ODE
   pair `dDe/dt = -ka*De`, `dD/dt = omega*ka*De - ke*D`. Both packaged models
   follow the code using `depot` and `central` (amounts in mg) with
-  `Cc = omega_oc * central` (mg * 1/kL = ng/mL), which is algebraically
+  `Cc = sf_cc_oc * central` (mg * 1/kL = ng/mL), which is algebraically
   identical.
 * **Delay implementation in the IR model.** Equations (10) and (12) apply the
   delays `tauC = 6 day` and `tauB = 4 day` to the delayed viral/naive-cell

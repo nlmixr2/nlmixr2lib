@@ -1,4 +1,5 @@
-names: CALCIUM
+names:
+- CALCIUM
 type: continuous
 scope: general
 units: mmol/L
@@ -49,7 +50,7 @@ notes: 'Reference: continuous, used with power scaling `(CALCIUM / ref)^exponent
   as-is). General scope because serum calcium is a universally applicable serum-electrolyte
   covariate, matching `POT` and `SOD`. Distinct from the PD output `ca` in `data-raw/registers/compartments/`
   (model-predicted calcium STATE), from concomitant-medication indicators `CONMED_CALCIUM_CARBONATE`
-  and `CONMED_CCB`, and from `FORM_CACO3` / `BUFFER_CA_FREE`. A source that reports
+  and `CONMED_CCB`, and from `FORM_CACO3` / `BUFFER_CA_UNBOUND`. A source that reports
   ionised (free) calcium (~1.1-1.3 mmol/L) or albumin-corrected calcium needs a separate
   canonical (`CALCIUM_IONISED`, `CALCIUM_CORRECTED`); a reported median near 2.2-2.6
   mmol/L identifies total calcium even when the paper says ''calcium ions'' (as Huang

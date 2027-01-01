@@ -32,11 +32,11 @@ Navid_2013_acetaminophen_pbpk <- function() {
   paper_specific_parameters <- c(
     "cov_kidney",
     "f_oral",
-    "kii",
+    "kconjugation_napqi_gsh",
     "f_gsh",
     "c_gsh0",
-    "cog",
-    "cos",
+    "sf_vmax_glucuronidation",
+    "sf_vmax_sulfation",
     "co_ox",
     "fgsh_scale",
     "gsh_baseline_scale"
@@ -161,7 +161,7 @@ Navid_2013_acetaminophen_pbpk <- function() {
     label("Kidney blood flow (mL/min)") # Table 1, Kidney
     q_liver <- fixed(1625)
     label("Total liver blood flow, hepatic artery plus gut plus spleen inflow (mL/min)") # Table 1, Liver (total hepatic outflow; hepatic-artery inflow = q_liver - q_gut - q_spleen = 390)
-    q_co <- fixed(6500)
+    q_cardiac_output <- fixed(6500)
     label("Cardiac output / lung blood flow (mL/min)") # Table 1, Lung (= sum of arterial outflows = sum of venous inflows)
     q_muscle <- fixed(1105)
     label("Muscle blood flow (mL/min)") # Table 1, Muscle
@@ -222,7 +222,7 @@ Navid_2013_acetaminophen_pbpk <- function() {
     # =====================================================================
     # NAPQI / GSH hepatotoxicity -- Eq6, Table 2.
     # =====================================================================
-    kii <- fixed(1.92e6)
+    kconjugation_napqi_gsh <- fixed(1.92e6)
     label("NAPQI-GSH bimolecular rate constant (mL/mmol/min)") # Table 2, kII (Coles et al. 1988); converted to L/(mmol min) in model()
     f_gsh <- fixed(0.0026)
     label("Hepatic GSH regeneration rate constant (1/min)") # Table 2, F_GSH^liver (Rumack 2002); Eq6 regeneration toward normal pool
@@ -243,9 +243,9 @@ Navid_2013_acetaminophen_pbpk <- function() {
     # chronic APAP use, alcohol consumption, or fasting. See Errata for the
     # scenario values and the ramp forms.
     # =====================================================================
-    cog <- fixed(1)
+    sf_vmax_glucuronidation <- fixed(1)
     label("Glucuronidation Vmax multiplier (unitless)") # Eq7 Cog: chronic use 1.5 (1 g/6 h) or 2.25 (2 g/6 h); fasting 0.6; default 1
-    cos <- fixed(1)
+    sf_vmax_sulfation <- fixed(1)
     label("Sulfation Vmax multiplier (unitless)") # Eq8 Cos: chronic use 0.5 (1 g/6 h) or 0.3 (2 g/6 h); fasting 0.7; default 1
     co_ox <- fixed(1)
     label("CYP oxidation Vmax multiplier (unitless)") # Eq9 Co_EtOH-CYP: alcohol 2.14; fasting 1.5; default 1
@@ -282,7 +282,7 @@ Navid_2013_acetaminophen_pbpk <- function() {
     ql_heart <- q_heart / 1000
     ql_kidney <- q_kidney / 1000
     ql_liver <- q_liver / 1000
-    ql_co <- q_co / 1000
+    ql_co <- q_cardiac_output / 1000
     ql_muscle <- q_muscle / 1000
     ql_other <- q_other / 1000
     ql_skin <- q_skin / 1000
@@ -291,10 +291,10 @@ Navid_2013_acetaminophen_pbpk <- function() {
 
     # Metabolic capacities: mmol/(hr kg) * kg / 60 -> mmol/min, with scenario
     # multipliers. kII: ml/(mmol min) -> L/(mmol min).
-    vmax_glu <- vmax_glu_hrkg * bw / 60 * cog
-    vmax_sulf <- vmax_sulf_hrkg * bw / 60 * cos
+    vmax_glu <- vmax_glu_hrkg * bw / 60 * sf_vmax_glucuronidation
+    vmax_sulf <- vmax_sulf_hrkg * bw / 60 * sf_vmax_sulfation
     vmax_ox <- vmax_ox_hrkg * bw / 60 * co_ox
-    kii_l <- kii / 1000
+    kii_l <- kconjugation_napqi_gsh / 1000
 
     # =====================================================================
     # Concentrations (mmol/L). Tissue venous-outflow concentration is the

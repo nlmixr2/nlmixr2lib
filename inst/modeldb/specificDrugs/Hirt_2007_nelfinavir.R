@@ -191,6 +191,8 @@ Hirt_2007_nelfinavir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_m8m_out", "lk_nc_naf", "lk_naf_out", "lk_m8m_m8c", "lk_m8c_m8af", "lk_m8af_out")
+
   ini({
     # === Structural PK parameters (Hirt 2007 Table 5, original-dataset mean column) ===
     lka            <- log(0.67)   ; label("Absorption rate ka (1/h)")                                # Table 5 row 'ka'

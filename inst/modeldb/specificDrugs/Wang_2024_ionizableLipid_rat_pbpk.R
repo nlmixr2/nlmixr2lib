@@ -104,6 +104,27 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_disassembly_lnp",
+    "lscale_k_disassembly_lnp_sm102",
+    "lscale_k_disassembly_lnp_lipid5",
+    "lscale_kin_sm102",
+    "lscale_kin_lipid5",
+    "lscale_kel_sm102",
+    "lscale_kel_lipid5",
+    "creceptor_liver",
+    "lscale_receptor",
+    "lperm_liver_mc3",
+    "lperm_liver_lipid5",
+    "lperm_spleen_mc3",
+    "lperm_spleen_sm102",
+    "lperm_spleen_lipid5",
+    "lperm_other_mc3",
+    "lperm_other_sm102",
+    "lperm_other_lipid5",
+    "lkuptake_lnp"
+  )
+
   ini({
     # ================================================================
     # Endothelial permeability P (Figure 4A, "P to <organ>" rows).
@@ -115,14 +136,14 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     # "The permeability rate of MC3 applies to SM-102, but that of Lipid 5
     # had to be down-regulated to get a satisfactory fitting").
     # ================================================================
-    lp_liver_mc3      <- log(2.6112) ; label("Liver endothelial permeability, MC3 and SM-102 (cm/s)")   # Fig 4A, "P to liver", MC3 = SM-102 column
-    lp_liver_lipid5   <- log(0.5222) ; label("Liver endothelial permeability, Lipid 5 (cm/s)")          # Fig 4A, "P to liver", Lipid 5 column
-    lp_spleen_mc3     <- log(0.0026) ; label("Spleen endothelial permeability, MC3 (cm/s)")             # Fig 4A, "P to spleen", MC3 column
-    lp_spleen_sm102   <- log(0.0020) ; label("Spleen endothelial permeability, SM-102 (cm/s)")          # Fig 4A, "P to spleen", SM-102 column
-    lp_spleen_lipid5  <- log(5.0e-4) ; label("Spleen endothelial permeability, Lipid 5 (cm/s)")         # Fig 4A, "P to spleen", Lipid 5 column
-    lp_other_mc3      <- log(0.0135) ; label("'Other organs' endothelial permeability, MC3 (cm/s)")     # Fig 4A, "P to other", MC3 column
-    lp_other_sm102    <- log(2.1e-5) ; label("'Other organs' endothelial permeability, SM-102 (cm/s)")  # Fig 4A, "P to other", SM-102 column
-    lp_other_lipid5   <- log(0.0020) ; label("'Other organs' endothelial permeability, Lipid 5 (cm/s)") # Fig 4A, "P to other", Lipid 5 column
+    lperm_liver_mc3      <- log(2.6112) ; label("Liver endothelial permeability, MC3 and SM-102 (cm/s)")   # Fig 4A, "P to liver", MC3 = SM-102 column
+    lperm_liver_lipid5   <- log(0.5222) ; label("Liver endothelial permeability, Lipid 5 (cm/s)")          # Fig 4A, "P to liver", Lipid 5 column
+    lperm_spleen_mc3     <- log(0.0026) ; label("Spleen endothelial permeability, MC3 (cm/s)")             # Fig 4A, "P to spleen", MC3 column
+    lperm_spleen_sm102   <- log(0.0020) ; label("Spleen endothelial permeability, SM-102 (cm/s)")          # Fig 4A, "P to spleen", SM-102 column
+    lperm_spleen_lipid5  <- log(5.0e-4) ; label("Spleen endothelial permeability, Lipid 5 (cm/s)")         # Fig 4A, "P to spleen", Lipid 5 column
+    lperm_other_mc3      <- log(0.0135) ; label("'Other organs' endothelial permeability, MC3 (cm/s)")     # Fig 4A, "P to other", MC3 column
+    lperm_other_sm102    <- log(2.1e-5) ; label("'Other organs' endothelial permeability, SM-102 (cm/s)")  # Fig 4A, "P to other", SM-102 column
+    lperm_other_lipid5   <- log(0.0020) ; label("'Other organs' endothelial permeability, Lipid 5 (cm/s)") # Fig 4A, "P to other", Lipid 5 column
 
     # ================================================================
     # Metabolism (esterase hydrolysis) of free ionizable lipid, Eq. (6).
@@ -141,15 +162,15 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     # Eq. (5). Both are MC3 reference values; SM-102 and Lipid 5 enter
     # through the Eq. (8) scaling factors X = X_MC3 * Scale_X.
     # ================================================================
-    lkin              <- log(20.0013) ; label("Receptor-mediated LNP uptake rate, MC3 reference (mL/mmol/h)") # Fig 4A, "kin", MC3 column
-    lkdis             <- log(0.0193)  ; label("LNP disassembly rate, MC3 reference (1/h)")                    # Fig 4A, "kdis", MC3 column
+    lkuptake_lnp              <- log(20.0013) ; label("Receptor-mediated LNP uptake rate, MC3 reference (mL/mmol/h)") # Fig 4A, "kin", MC3 column
+    lk_disassembly_lnp             <- log(0.0193)  ; label("LNP disassembly rate, MC3 reference (1/h)")                    # Fig 4A, "kdis", MC3 column
 
     # Eq. (8) scaling factors. The MC3 scales are 1 by construction and are
     # therefore not carried as parameters.
     lscale_kin_sm102    <- log(0.2961)   ; label("Scale of kin for SM-102 relative to MC3 (unitless)")   # Fig 4A, "Scale of kin", SM-102 column
     lscale_kin_lipid5   <- log(0.1043)   ; label("Scale of kin for Lipid 5 relative to MC3 (unitless)")  # Fig 4A, "Scale of kin", Lipid 5 column
-    lscale_kdis_sm102   <- log(85.3820)  ; label("Scale of kdis for SM-102 relative to MC3 (unitless)")  # Fig 4A, "Scale of kdis", SM-102 column
-    lscale_kdis_lipid5  <- log(137.2342) ; label("Scale of kdis for Lipid 5 relative to MC3 (unitless)") # Fig 4A, "Scale of kdis", Lipid 5 column
+    lscale_k_disassembly_lnp_sm102   <- log(85.3820)  ; label("Scale of kdis for SM-102 relative to MC3 (unitless)")  # Fig 4A, "Scale of kdis", SM-102 column
+    lscale_k_disassembly_lnp_lipid5  <- log(137.2342) ; label("Scale of kdis for Lipid 5 relative to MC3 (unitless)") # Fig 4A, "Scale of kdis", Lipid 5 column
     lscale_kel_sm102    <- log(1.1206)   ; label("Scale of kel for SM-102 relative to MC3 (unitless)")   # Fig 4A, "Scale of kel", SM-102 column
     lscale_kel_lipid5   <- log(2.9830)   ; label("Scale of kel for Lipid 5 relative to MC3 (unitless)")  # Fig 4A, "Scale of kel", Lipid 5 column
 
@@ -199,14 +220,14 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     is_mc3 <- (1 - FORM_LNP_SM102) * (1 - FORM_LNP_LIPID5)
 
     # MC3 and SM-102 share the liver permeability; only Lipid 5 differs.
-    p_liver  <- exp(lp_liver_mc3) * (1 - FORM_LNP_LIPID5) +
-      exp(lp_liver_lipid5) * FORM_LNP_LIPID5
-    p_spleen <- exp(lp_spleen_mc3) * is_mc3 +
-      exp(lp_spleen_sm102) * FORM_LNP_SM102 +
-      exp(lp_spleen_lipid5) * FORM_LNP_LIPID5
-    p_other  <- exp(lp_other_mc3) * is_mc3 +
-      exp(lp_other_sm102) * FORM_LNP_SM102 +
-      exp(lp_other_lipid5) * FORM_LNP_LIPID5
+    p_liver  <- exp(lperm_liver_mc3) * (1 - FORM_LNP_LIPID5) +
+      exp(lperm_liver_lipid5) * FORM_LNP_LIPID5
+    p_spleen <- exp(lperm_spleen_mc3) * is_mc3 +
+      exp(lperm_spleen_sm102) * FORM_LNP_SM102 +
+      exp(lperm_spleen_lipid5) * FORM_LNP_LIPID5
+    p_other  <- exp(lperm_other_mc3) * is_mc3 +
+      exp(lperm_other_sm102) * FORM_LNP_SM102 +
+      exp(lperm_other_lipid5) * FORM_LNP_LIPID5
     kel_other <- exp(lkel_other_mc3) * is_mc3 +
       exp(lkel_other_sm102) * FORM_LNP_SM102 +
       exp(lkel_other_lipid5) * FORM_LNP_LIPID5
@@ -216,14 +237,14 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
       exp(lscale_kin_sm102) * FORM_LNP_SM102 +
       exp(lscale_kin_lipid5) * FORM_LNP_LIPID5
     scale_kdis <- is_mc3 +
-      exp(lscale_kdis_sm102) * FORM_LNP_SM102 +
-      exp(lscale_kdis_lipid5) * FORM_LNP_LIPID5
+      exp(lscale_k_disassembly_lnp_sm102) * FORM_LNP_SM102 +
+      exp(lscale_k_disassembly_lnp_lipid5) * FORM_LNP_LIPID5
     scale_kel  <- is_mc3 +
       exp(lscale_kel_sm102) * FORM_LNP_SM102 +
       exp(lscale_kel_lipid5) * FORM_LNP_LIPID5
 
-    kin        <- exp(lkin) * scale_kin
-    kdis       <- exp(lkdis) * scale_kdis
+    kuptake_lnp        <- exp(lkuptake_lnp) * scale_kin
+    k_disassembly_lnp       <- exp(lk_disassembly_lnp) * scale_kdis
     kel_liver  <- exp(lkel_liver) * scale_kel
     kel_spleen <- exp(lkel_spleen) * scale_kel
 
@@ -258,11 +279,11 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     c_liver_vas    <- vp_liver_np   / v_liver_vas
     c_liver_inter  <- is_liver_np   / v_liver_inter
     c_liver_cell   <- int_liver_np  / v_liver_cell
-    c_liver_free   <- int_liver     / v_liver_cell
+    c_liver_released   <- int_liver     / v_liver_cell
     c_spleen_vas   <- vp_spleen_np  / v_spleen_vas
     c_spleen_inter <- is_spleen_np  / v_spleen_inter
     c_spleen_cell  <- int_spleen_np / v_spleen_cell
-    c_spleen_free  <- int_spleen    / v_spleen_cell
+    c_spleen_released  <- int_spleen    / v_spleen_cell
     c_other_vas    <- vp_other_np   / v_other_vas
     c_other_cell   <- int_other_np  / v_other_cell
 
@@ -288,21 +309,21 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
     d/dt(vp_liver_np)  <-  q_spleen * c_spleen_vas + q_hepart * c_arterial -
       q_liver * c_liver_vas - ps_liver * (c_liver_vas - c_liver_inter)
     d/dt(is_liver_np)  <-  ps_liver * (c_liver_vas - c_liver_inter) -
-      kin * c_liver_inter * creceptor_liver * v_liver_inter
-    d/dt(int_liver_np) <-  kin * c_liver_inter * creceptor_liver * v_liver_inter -
-      kdis * c_liver_cell * v_liver_cell
-    d/dt(int_liver)    <-  kdis * c_liver_cell * v_liver_cell -
-      kel_liver * c_liver_free * v_liver_cell
+      kuptake_lnp * c_liver_inter * creceptor_liver * v_liver_inter
+    d/dt(int_liver_np) <-  kuptake_lnp * c_liver_inter * creceptor_liver * v_liver_inter -
+      k_disassembly_lnp * c_liver_cell * v_liver_cell
+    d/dt(int_liver)    <-  k_disassembly_lnp * c_liver_cell * v_liver_cell -
+      kel_liver * c_liver_released * v_liver_cell
 
     # Spleen: same structure as the liver.
     d/dt(vp_spleen_np)  <-  q_spleen * c_arterial - q_spleen * c_spleen_vas -
       ps_spleen * (c_spleen_vas - c_spleen_inter)
     d/dt(is_spleen_np)  <-  ps_spleen * (c_spleen_vas - c_spleen_inter) -
-      kin * c_spleen_inter * creceptor_spleen * v_spleen_inter
-    d/dt(int_spleen_np) <-  kin * c_spleen_inter * creceptor_spleen * v_spleen_inter -
-      kdis * c_spleen_cell * v_spleen_cell
-    d/dt(int_spleen)    <-  kdis * c_spleen_cell * v_spleen_cell -
-      kel_spleen * c_spleen_free * v_spleen_cell
+      kuptake_lnp * c_spleen_inter * creceptor_spleen * v_spleen_inter
+    d/dt(int_spleen_np) <-  kuptake_lnp * c_spleen_inter * creceptor_spleen * v_spleen_inter -
+      k_disassembly_lnp * c_spleen_cell * v_spleen_cell
+    d/dt(int_spleen)    <-  k_disassembly_lnp * c_spleen_cell * v_spleen_cell -
+      kel_spleen * c_spleen_released * v_spleen_cell
 
     # 'Other organs': a mass-balancing sink with a single deep-tissue pool
     # and direct first-order elimination (Figure 2, "Other organs" panel).

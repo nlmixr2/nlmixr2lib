@@ -95,6 +95,8 @@ Tikiso_2021_abacavir <- function() {
     notes = "Baseline demographics from Tikiso 2021 Tables 1 and 2. n_subjects = 230 children with 2760 plasma concentrations of which 285 (10.3%) were below the lower limit of quantification (mostly pre-dose). Lower limits of quantification were 0.0243 ug/mL (DNDi) and 0.0238 ug/mL (CHAPAS, MATCH); the ARROW LLOQ was reported separately as 0.0243 ug/mL (LC-MS/MS at the University of Cape Town; HPLC at GlaxoSmithKline for ARROW). Sex breakdown: 109 male and 121 female (52.6% female)."
   )
 
+  paper_specific_parameters <- c("pmage50_mat")
+
   ini({
     # Structural PK parameters. Reference values quoted at 70 kg adult equivalent
     # so allometric scaling reads naturally; the paper itself reports values for

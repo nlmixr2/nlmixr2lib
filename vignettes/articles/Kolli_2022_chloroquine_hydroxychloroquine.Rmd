@@ -107,9 +107,9 @@ parameter groups across all four models.
 
 | Model / block | Equation or parameter | Value (CQ / HCQ) | Source location |
 |---|---|---|---|
-| Ion trapping (all) | `pka1`, `pka2`, `logkow`, `delta_s` | 9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8 | Table I, Eqs. 1-10 |
+| Ion trapping (all) | `pka1`, `pka2`, `logkow`, `offset_logkow_diffusion` | 9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8 | Table I, Eqs. 1-10 |
 | Ion trapping (all) | `fu`, `bpr`, `dc_mucus` (cm^2/s) | 0.6, 8.0, 6.49e-11 / 0.45, 7.2, 6.42e-11 | Table I, Eq. 17 |
-| Cell & lysosome (all) | `d_lys`, `w_cell`, `l_cell`, `ion_str`, `cov_cyt`, `cov_lys`, `beta_lys` | 0.5e-6 m, 0.95, 0.05, 0.3 mol/L, -70 mV, +100 mV, 46 mM | Table I, Eq. 11 |
+| Cell & lysosome (all) | `d_lys`, `w_cell`, `l_cell`, `ion_str`, `cov_cyt`, `cov_lys`, `buffer_capacity_lysosome` | 0.5e-6 m, 0.95, 0.05, 0.3 mol/L, -70 mV, +100 mV, 46 mM | Table I, Eq. 11 |
 | In vitro HBEC | `t_muc`, `t_pcl`, `t_cyt`, `v_bas`, `v_lys_pct`, `sainsert` | 3e-4, 4e-4, 40e-4 cm, 0.25 mL, 8%, 0.33 cm^2 | Table II, Eqs. 12-16 |
 | In vitro HBEC | `ph_pcl`, `ph_cyt`, `ph_bas`, `ph_lys0`, `vmax_pgp`, `km_pgp` | 7.2, 7.2, 7.4, 4.7, 4.2e6 ng/cm^2/min, 3.86e3 ng/mL | Table II |
 | Ex vivo IPML | `t_muc`, `t_tissue`, `v_res`, `q_pfr`, `sa_pa`, `v_lys_pct`, `v_inter_pct`, `v_vas_pct` | 1e-5 cm, 4e-4 cm, 10 mL, 1 mL/min, 500 cm^2, 0.1%, 33.6%, 18.5% | Table II, Eqs. 18-23 |
@@ -506,7 +506,7 @@ sim_hcq_multi <- rxode2::rxSolve(
 
 plot_multi <- function(df, title_txt, ec_vals, caption_txt) {
   df_long <- df |>
-    dplyr::select(time_d, regimen, Blood = C_blood, Heart = C_heart, Liver = C_liver, Lung_Free = C_lung_free) |>
+    dplyr::select(time_d, regimen, Blood = C_blood, Heart = C_heart, Liver = C_liver, Lung_Free = C_lung_unbound) |>
     tidyr::pivot_longer(cols = c("Blood", "Heart", "Liver", "Lung_Free"), names_to = "Tissue", values_to = "Conc") |>
     dplyr::filter(Conc > 1e-3)
   ggplot(df_long, aes(x = time_d, y = Conc, colour = Tissue)) +
@@ -545,8 +545,8 @@ trough_extract <- function(df, drug_label) {
       Regimen = regimen,
       Sim_Blood = round(C_blood, 2),
       Sim_Heart = round(C_heart, 1),
-      Sim_LungFree = round(C_lung_free, 1),
-      Sim_LungIntFree = round(C_lung_inter_free, 2)
+      Sim_LungFree = round(C_lung_unbound, 1),
+      Sim_LungIntFree = round(C_lung_inter_unbound, 2)
     )
 }
 
@@ -724,7 +724,7 @@ parameter block.
    * `P` (`m/s` -> `cm/min`): `* 6000`
    * `DC` (`cm^2/s` -> `cm^2/min`): `* 60`
    * `d_lys` (`m` -> `cm`): `* 100`
-   * `beta_lys` (`mM` -> `ng/mL`): `* MW * 1000` (with free-base MW 319.87 g/mol
+   * `buffer_capacity_lysosome` (`mM` -> `ng/mL`): `* MW * 1000` (with free-base MW 319.87 g/mol
      for CQ and 335.87 g/mol for HCQ, matching the uM-to-ng/mL conversions printed
      in Figures 9 and 10).
    * All ODE states are formulated as drug amounts (`ug` in HBEC/IPML; `mg` in

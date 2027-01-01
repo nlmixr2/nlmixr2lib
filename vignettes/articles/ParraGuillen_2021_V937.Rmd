@@ -30,7 +30,7 @@ experimental scale:
   viral-dynamic and tumour-growth model (eqs 4-7) describing both intratumoral
   (i.t.) and intravenous (i.v.) administration.
 
-The in vivo model fixes viral infectivity (`beta`) and replication (`alpha`) to
+The in vivo model fixes viral infectivity (`kinfect`) and replication (`n_burst`) to
 the in vitro estimates.
 
 * Citation: `r rxode2::rxode(readModelDb("ParraGuillen_2021_V937_invivo"))$reference`
@@ -66,16 +66,16 @@ entry. The table collects the structural equations and key parameters.
 |----------------------|-------|-----------------|
 | in vitro `d/dt(uTC/iTC/VLEC)` | n/a | Eqs 1-3 |
 | in vivo `d/dt(VLS/VLVAS/uTC/iTC)` | n/a | Eqs 4-7 |
-| `alpha` (virions/infected cell) | 208 | Table 2 |
-| `beta` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
-| `delta` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
-| `delta` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
-| `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
-| `q_tumor` / `vs` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
-| `rf` (retention factor) | 623 | Table 2 |
+| `n_burst` (virions/infected cell) | 208 | Table 2 |
+| `kinfect` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
+| `kdeath_infected` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
+| `kdeath_infected` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
+| `kel_virus` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
+| `q_tumor` / `v_serum` / `f_vascular_tumor` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
+| `kp_tumor` (retention factor) | 623 | Table 2 |
 | `ratio` / `rnavol` | 170 copies/TCID50 / 1580 | Table 2 |
 | `kgrow_net_tumour` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |
-| `tc0` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
+| `rbase_tumor_size` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
 | `moi50` | 1e-6 | Methods (Model Exploration) |
 
 # In vitro viral replication (Figure 3A)
@@ -84,15 +84,15 @@ The in vitro model is initialised with the administered dose in the extracellula
 viral compartment (VLEC) and the seeded cell count (1.2e6 cells) in uTC. Total
 measured viral load is `(VLEC + alpha * iTC)` per 3 mL well volume. We reproduce
 the typical-value curves for the two distinct death rates (SK-Mel-28/RD-ICAM-1
-`delta` = 55 1/h; ME4405 `delta` = 332 1/h).
+`kdeath_infected` = 55 1/h; ME4405 `kdeath_infected` = 332 1/h).
 
 ```{r invitro-sim}
 mod_iv <- rxode2::zeroRe(rxode2::rxode2(m_invitro))
 
-sim_invitro <- function(delta) {
+sim_invitro <- function(kdeath_infected) {
   ev <- rxode2::et(amt = 1e6, cmt = "VLEC", time = 0)
   ev <- rxode2::et(ev, seq(0.01, 48, length.out = 200))
-  as.data.frame(rxode2::rxSolve(mod_iv, ev, params = c(delta = delta),
+  as.data.frame(rxode2::rxSolve(mod_iv, ev, params = c(kdeath_infected = kdeath_infected),
                                 atol = 1e-12, rtol = 1e-10,
                                 returnType = "data.frame"))
 }
@@ -254,7 +254,7 @@ vpc_band <- vpc |>
   )
 
 ggplot(vpc_band, aes(time, pmax(mid, 1))) +
-  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), alpha = 0.25) +
+  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), n_burst = 0.25) +
   geom_line(linewidth = 1) +
   scale_y_log10() +
   labs(x = "Time (d)", y = "Tumour size (mm3)",
@@ -270,8 +270,8 @@ targets the mechanistic quantities the paper reports.
 
 ```{r validation}
 # 1. Serum elimination half-life = ln(2)/KVIR ~ 4.3 min (Table 2 / abstract).
-kvir <- m_invivo()$theta[["kvir"]]
-t_half_min <- log(2) / kvir * 24 * 60
+kel_virus <- m_invivo()$theta[["kel_virus"]]
+t_half_min <- log(2) / kel_virus * 24 * 60
 stopifnot(abs(t_half_min - 4.3) < 0.5)
 
 # 2. In vitro plateau = alpha * uTC0 / well_volume ~ 1e8 TCID50/mL (Figure 3A).
@@ -300,7 +300,7 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
 
 # Assumptions and deviations
 
-- **In vitro infectivity rate converted to daily units in vivo.** `beta` is
+- **In vitro infectivity rate converted to daily units in vivo.** `kinfect` is
   reported in Table 2 in units of 1/TCID50/h (from the in vitro fit, which runs
   in hours) and is fixed into the in vivo model, which runs in days. The
   maintainers converted it by a factor of 24 (0.489e-8 1/h -> 1.174e-7 1/day).
@@ -324,13 +324,13 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
   enters) is not fully specified in the available text, so the absolute scale of
   the `tumor_rna` output is approximate; the serum viral-load and tumour-size
   outputs are the quantitatively validated endpoints.
-- **Cell-line death rate.** The in vitro `delta` defaults to the
+- **Cell-line death rate.** The in vitro `kdeath_infected` defaults to the
   SK-Mel-28 / RD-ICAM-1 value (55 1/h), the line carried into the in vivo model;
-  override `delta` to 332 1/h to reproduce the ME4405 curve. `alpha` and `beta`
+  override `kdeath_infected` to 332 1/h to reproduce the ME4405 curve. `n_burst` and `kinfect`
   did not differ across cell lines.
 - **Lesion-specific parameters.** The in vivo defaults reproduce the primary
-  lesion (`kgrow_net_tumour` = 0.0601 1/day, `tc0` = 256 mm3). Override `kgrow_net_tumour` to 0.129
-  and `tc0` to 148 to simulate the secondary lesion. The abscopal two-lesion
+  lesion (`kgrow_net_tumour` = 0.0601 1/day, `rbase_tumor_size` = 256 mm3). Override `kgrow_net_tumour` to 0.129
+  and `rbase_tumor_size` to 148 to simulate the secondary lesion. The abscopal two-lesion
   model couples two tumour sub-systems through a shared serum compartment and is
   not packaged here; each lesion can be simulated independently with the core
   model.

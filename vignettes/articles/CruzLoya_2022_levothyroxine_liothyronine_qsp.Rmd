@@ -85,23 +85,23 @@ entries in `ini()`.
 ```{r param-table, echo = FALSE}
 tab_est <- tibble::tribble(
   ~Parameter, ~Symbol, ~Paper_Table1, ~Code_Value, ~Paper_CV_pct, ~Source,
-  "s4",             "S4",          "0.00278", "0.00277854", "7.90",  "Table 1; thyrosim_odes.jl p[1]",
+  "k_secretion_t4",             "S4",          "0.00278", "0.00277854", "7.90",  "Table 1; thyrosim_odes.jl p[1]",
   "vmax_d1_fast",   "VmaxD1,fast", "0.0121",  "0.01210181", "1.51",  "Table 1; thyrosim_odes.jl p[13]",
   "k_t3_fast_elim", "k05",         "0.185",   "0.18497234", "10.7",  "Table 1; thyrosim_odes.jl p[29]",
-  "a0",             "A0",          "220",     "219.70853",  "0.456", "Table 1; thyrosim_odes.jl p[31]",
+  "amp_circadian_tsh",             "A0",          "220",     "219.70853",  "0.456", "Table 1; thyrosim_odes.jl p[31]",
   "b0 (fixed)",     "B0",          "450",     "450",        "NA",    "Table 1 (fixed); thyrosim_odes.jl p[30]",
   "k3_brain",       "k3",          "0.0589",  "0.05878694", "10.3",  "Table 1; thyrosim_odes.jl p[37]",
   "k_circ",         "Kcirc",       "3",       "3.0010110",  "45.5",  "Table 1, Eq. 9; thyrosim_odes.jl p[49]",
   "k_sr_tsh",       "K_SR_TSH",    "3.1",     "3.0947117",  "25.6",  "Table 1, Eq. 8; thyrosim_odes.jl p[50]",
   "hill_circ",      "n",           "5.68",    "5.6747738",  "10.1",  "Table 1, Eq. 9; thyrosim_odes.jl p[51]",
   "hill_sr_tsh",    "m",           "6.29",    "6.2908032",  "40.3",  "Table 1, Eq. 8; thyrosim_odes.jl p[52]",
-  "k_f4",           "Kf4",         "8.5",     "8.4983437",  "53.3",  "Table 1, Eq. 10; thyrosim_odes.jl p[53]",
+  "ic50_t3_t4_conversion_brain",           "Kf4",         "8.5",     "8.4983437",  "53.3",  "Table 1, Eq. 10; thyrosim_odes.jl p[53]",
   "hill_f4",        "l",           "14.4",    "14.366645",  "7.07",  "Table 1, Eq. 10; thyrosim_odes.jl p[54]",
   "bmi_m_ref",      "BMIMref",     "21.8",    "21.828544",  "4.58",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[65]",
   "bmi_f_ref",      "BMIFref",     "23",      "22.990508",  "4.35",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[66]",
   "h_m_ref",        "HMref",       "1.76",    "1.7608717",  "8.42",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[78]",
   "h_f_ref",        "HFref",       "1.67",    "1.6696107",  "4.19",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[79]",
-  "c_m",            "CM",          "1.05",    "1.0499391",  "3.03",  "Table 1, Eq. 7; thyrosim_odes.jl p[80]",
+  "cov_male_k_t3_fast_elim",            "CM",          "1.05",    "1.0499391",  "3.03",  "Table 1, Eq. 7; thyrosim_odes.jl p[80]",
   "vmax_tsh (fixed)", "VmaxTSH",   "0.226",   "0.226",      "NA",    "Methods text (corrected from Ref 31 Eq. 4); p[35]",
   "vb_a (fixed)",   "a",           "1.27 L",  "1269.757 mL/kg", "NA", "Methods Eq. 2; thyrosim_odes.jl L385",
   "vb_n (fixed)",   "n (VB)",      "0.373",   "0.3729812",  "NA",    "Methods Eq. 2; thyrosim_odes.jl L385",
@@ -253,14 +253,14 @@ stopifnot(max(abs(end_t4$mean_TSH / end_t4$mean_TSH[end_t4$Scenario == "Nominal 
 
 # Cycle-averaged T4 and T3 mass-balance check over day 60
 th <- ui$theta
-t4_prod <- mean(th["s4"] * th["dial_t4_sec"] * d60$tsh_delay6)
+t4_prod <- mean(th["k_secretion_t4"] * th["dial_t4_sec"] * d60$tsh_delay6)
 t4_d1_fast <- mean(th["vmax_d1_fast"] * d60$t4_fast / (th["km_d1_fast"] + d60$t4_fast))
 t4_d1_slow <- mean(th["vmax_d1_slow"] * d60$t4_slow / (th["km_d1_slow"] + d60$t4_slow))
 t4_d2_slow <- mean(th["vmax_d2_slow"] * d60$t4_slow / (th["km_d2_slow"] + d60$t4_slow))
 t4_elim <- mean(th["k_t4_fast_elim"] * d60$t4_fast)
 t4_loss <- t4_d1_fast + t4_d1_slow + t4_d2_slow + t4_elim
 
-t3_prod <- mean(th["s3"] * th["dial_t3_sec"] * d60$tsh_delay6) + t4_d1_fast + t4_d1_slow + t4_d2_slow
+t3_prod <- mean(th["k_secretion_t3"] * th["dial_t3_sec"] * d60$tsh_delay6) + t4_d1_fast + t4_d1_slow + t4_d2_slow
 bw_f_ref <- th["bmi_f_ref"] * th["h_f_ref"]^2
 k05_eff_f63 <- th["k_t3_fast_elim"] * (63 / bw_f_ref)^th["cov_wt_k05"]
 t3_loss <- mean(k05_eff_f63 * d60$t3_fast)
@@ -382,7 +382,7 @@ th <- ui$theta
 
 fig1_df <- tibble::tibble(
   t3_lag = t3_lag_grid,
-  `p-THYROSIM (Hill)` = th["b0"] * (th["k_sr_tsh"]^th["hill_sr_tsh"]) /
+  `p-THYROSIM (Hill)` = th["ksyn_tsh_max"] * (th["k_sr_tsh"]^th["hill_sr_tsh"]) /
     (th["k_sr_tsh"]^th["hill_sr_tsh"] + t3_lag_grid^th["hill_sr_tsh"]),
   `Original THYROSIM (exp)` = 1166 * exp(-t3_lag_grid)
 ) |>

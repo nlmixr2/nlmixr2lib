@@ -14,7 +14,7 @@ Kleideiter_2018_cebranopadol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lklag")
+  paper_specific_parameters <- c("lk_transit2_central")
 
   compartmentData <- list(
     depot = list(analyte = "cebranopadol", units = "ug", specimen = "administration site", verified = FALSE),
@@ -151,7 +151,7 @@ Kleideiter_2018_cebranopadol <- function() {
     lvp    <- log(6750);     label("Apparent peripheral volume of distribution at the reference covariate set (L)")      # Kleideiter 2018 Table 13 'Volume peripheral compartment Reference value'
     lq     <- log(84.2);     label("Apparent inter-compartmental clearance at the reference covariate set (L/h)")         # Kleideiter 2018 Table 13 'Intercompartmental clearance'
     lka    <- log(0.864);    label("Absorption rate constant at the reference covariate set (1/h)")                        # Kleideiter 2018 Table 13 'Absorption rate constant Reference value'
-    lklag  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'klag Reference value'
+    lk_transit2_central  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'klag Reference value'
 
     # Covariate effects on CL (Kleideiter 2018 Table 13)
     cov_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF) (unitless)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
@@ -171,8 +171,8 @@ Kleideiter_2018_cebranopadol <- function() {
     cov_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE (unitless)")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
 
     # Covariate effects on klag (Kleideiter 2018 Table 13)
-    cov_solution_klag <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
-    cov_capsule_klag  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
+    cov_solution_k_transit2_central <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
+    cov_capsule_k_transit2_central  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
 
     # Covariate effects on bioavailability F (Kleideiter 2018 Table 13)
     # The structural F is fixed at 1 at the reference covariate set; covariate-driven
@@ -196,7 +196,7 @@ Kleideiter_2018_cebranopadol <- function() {
     etalcl    ~ 0.412     # Kleideiter 2018 Table 13: CL omega^2 = 0.412 (RSE 10.1%)
     etalvc    ~ 0.559     # Kleideiter 2018 Table 13: Vc omega^2 = 0.559 (RSE 20.6%)
     etalka    ~ 0.519     # Kleideiter 2018 Table 13: Ka omega^2 = 0.519 (RSE 11.2%)
-    etalklag  ~ 0.0626    # Kleideiter 2018 Table 13: klag omega^2 = 0.0626 (RSE 18.8%)
+    etalk_transit2_central  ~ 0.0626    # Kleideiter 2018 Table 13: klag omega^2 = 0.0626 (RSE 18.8%)
 
     # Residual error. The paper (Kleideiter 2018 Section 2.4.1, Eq. 2) reports the
     # error model as additive on log-transformed cebranopadol concentrations,
@@ -229,9 +229,9 @@ Kleideiter_2018_cebranopadol <- function() {
     ka <- exp(lka + etalka) *
       cov_solution_ka^FORM_SOLUTION *
       cov_capsule_ka^FORM_CAPSULE
-    klag <- exp(lklag + etalklag) *
-      cov_solution_klag^FORM_SOLUTION *
-      cov_capsule_klag^FORM_CAPSULE
+    k_transit2_central <- exp(lk_transit2_central + etalk_transit2_central) *
+      cov_solution_k_transit2_central^FORM_SOLUTION *
+      cov_capsule_k_transit2_central^FORM_CAPSULE
     fdepot <- cov_solution_f^FORM_SOLUTION *
       cov_capsule_f^FORM_CAPSULE *
       cov_healthy_f^DIS_HEALTHY *
@@ -252,9 +252,9 @@ Kleideiter_2018_cebranopadol <- function() {
     # (klag at depot + transit1, Ka at transit2 -> central) that the paper text could
     # also support.
     d/dt(depot)       <- -ka * depot
-    d/dt(transit1)      <-  ka  * depot  - klag * transit1
-    d/dt(transit2)      <-  klag * transit1 - klag * transit2
-    d/dt(central)     <-  klag * transit2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(transit1)      <-  ka  * depot  - k_transit2_central * transit1
+    d/dt(transit2)      <-  k_transit2_central * transit1 - k_transit2_central * transit2
+    d/dt(central)     <-  k_transit2_central * transit2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     f(depot) <- fdepot

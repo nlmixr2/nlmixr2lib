@@ -226,6 +226,8 @@ Li_2025_amikacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("clcr_ref")
+
   ini({
     # ===== Structural PK (Li 2025 Table 4, final model; Eqs. 6 and 7) =====
     # Both typical values are standardised to a 70 kg adult, so they are the
@@ -269,7 +271,7 @@ Li_2025_amikacin <- function() {
     wt_ref    <- 70;  label("Adult standard body mass for allometric scaling (kg)")                  # Li 2025 Eq. 2 legend: "Weight_standard is 70 kg for adults"
     pma_ref   <- 40;  label("Reference postmenstrual age at term birth (week)")                     # Li 2025 Eqs. 3 and 5: (PMA - 40)
     age_ref   <- 40;  label("Adult reference age of the creatinine production rate (year)")         # Li 2025 Eq. 5: the "- 40" outside the (PMA - 40)/52 years conversion
-    cpr_adult <- 516; label("Adult male creatinine production rate; for a 70 kg reference (umol/h)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
+    kprod_creatinine_adult <- 516; label("Adult male creatinine production rate; for a 70 kg reference (umol/h)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
     clcr_ref  <- 6;   label("Adult normal creatinine clearance used to calibrate renal function; for a 70 kg reference (L/h)")  # Li 2025 Eq. 2-5 legend: "calibrated by CLcr of 6 L/h.per (70 kg)-1"
   })
 
@@ -290,7 +292,7 @@ Li_2025_amikacin <- function() {
     # The inner term is age in YEARS relative to term birth, (PMA - 40) / 52,
     # minus the 40-year adult reference age at which CPR = 516.
     age_yr <- (pma_wk - pma_ref) / 52
-    cpr    <- cpr_adult * exp(cov_page_cpr * (age_yr - age_ref))
+    cpr    <- kprod_creatinine_adult * exp(cov_page_cpr * (age_yr - age_ref))
 
     # Li 2025 Eq. 4 -- renal function. CPR (umol/h per 70 kg) divided by serum
     # creatinine (umol/L) is creatinine clearance in L/h per 70 kg; Li 2025

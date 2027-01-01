@@ -115,7 +115,7 @@ Kozielska_2012_risperidone_rat <- function() {
     "brain_striatum_9oh",
     "brain_cortex_9oh"
   )
-  paper_specific_parameters <- c("lfip")
+  paper_specific_parameters <- c("lf_intraperitoneal", "lfpm_9oh")
 
   population <- list(
     species = "rat (Sprague-Dawley or Wistar, male)",
@@ -146,7 +146,7 @@ Kozielska_2012_risperidone_rat <- function() {
 
   ini({
     # ----- Plasma PK: Table II (original-dataset estimates) -----
-    lfip <- log(0.412)
+    lf_intraperitoneal <- log(0.412)
     label("Bioavailability of an IP risperidone dose FIP (fraction)") # Table II: FIP-RIS = 0.412 (RSE 12%)
     lfdepot <- log(0.816)
     label("Bioavailability of an SC dose FSC, risperidone and paliperidone (fraction)") # Table II: FSC = 0.816 (RSE 9%); Methods: same for both drugs
@@ -204,9 +204,9 @@ Kozielska_2012_risperidone_rat <- function() {
     label("Brain vascular volume Vbv (L/kg)") # Methods: 0.00024 L/kg (refs 17, 18)
     lv_brain_extravascular <- fixed(log(0.00656))
     label("Brain extravascular volume Vbev (L/kg)") # Methods: total extra-vascular 0.00656 L/kg (refs 17, 18)
-    lvstr <- fixed(log(0.0002))
+    lv_striatum <- fixed(log(0.0002))
     label("Striatum volume Vstr (L/kg)") # Methods: 0.0002 L/kg (refs 17, 18)
-    lvcor <- fixed(log(0.0035))
+    lv_frontal_cortex <- fixed(log(0.0035))
     label("Frontal cortex volume Vcor (L/kg)") # Methods: 0.0035 L/kg (ref 22)
     lcl_plasma_brain_vascular <- fixed(log(0.312))
     label("Plasma to brain vascular clearance CLbv = cerebral blood flow, both drugs (L/h/kg)") # Methods: 0.312 L/h/kg (ref 17)
@@ -225,7 +225,7 @@ Kozielska_2012_risperidone_rat <- function() {
 
     # ----- IIV: Table II, reported as %CV; omega^2 = (CV/100)^2 -----
     # The brain PK-PD parameters carry no IIV (Results, PK-PD: fixed to zero).
-    etalfip ~ 0.6496 # Table II: IIV-FIP 80.6% CV
+    etalf_intraperitoneal ~ 0.6496 # Table II: IIV-FIP 80.6% CV
     etalka ~ 0.2153 # Table II: IIV-KaSC-RIS 46.4% CV
     etalka_9oh ~ 0.1183 # Table II: IIV-KaSC-PALI 34.4% CV
     etald1 ~ 0.8317 # Table II: IIV-DRSC-RIS 91.2% CV
@@ -256,7 +256,7 @@ Kozielska_2012_risperidone_rat <- function() {
     mw_9oh <- 426.49
 
     # ----- Individual parameters -----
-    fip <- exp(lfip + etalfip)
+    f_intraperitoneal <- exp(lf_intraperitoneal + etalf_intraperitoneal)
     fsc <- exp(lfdepot)
     fpm_9oh <- exp(lfpm_9oh)
     ka <- exp(lka + etalka)
@@ -275,8 +275,8 @@ Kozielska_2012_risperidone_rat <- function() {
 
     v_brain_vascular <- exp(lv_brain_vascular)
     v_brain_extravascular <- exp(lv_brain_extravascular)
-    vstr <- exp(lvstr)
-    vcor <- exp(lvcor)
+    v_striatum <- exp(lv_striatum)
+    v_frontal_cortex <- exp(lv_frontal_cortex)
     cl_plasma_brain_vascular <- exp(lcl_plasma_brain_vascular)
     cl_bbb_passive <- exp(lcl_bbb_passive)
     cl_efflux <- exp(lcl_efflux)
@@ -299,19 +299,19 @@ Kozielska_2012_risperidone_rat <- function() {
     Cbv_9oh <- brain_vascular_9oh / v_brain_vascular
     Cbev <- brain_extravascular / v_brain_extravascular
     Cbev_9oh <- brain_extravascular_9oh / v_brain_extravascular
-    Cstr <- brain_striatum / vstr
-    Cstr_9oh <- brain_striatum_9oh / vstr
-    Ccor <- brain_cortex / vcor
-    Ccor_9oh <- brain_cortex_9oh / vcor
+    Cstr <- brain_striatum / v_striatum
+    Cstr_9oh <- brain_striatum_9oh / v_striatum
+    Ccor <- brain_cortex / v_frontal_cortex
+    Ccor_9oh <- brain_cortex_9oh / v_frontal_cortex
 
     # Receptor-bound concentrations (nM): Appendix CB = 1000 * A / V / MW,
     # written there for amounts in ug; 1e6 / MW for amounts in mg.
-    cb_d2 <- complex_d2 / vstr * 1e6 / mw
-    cb_d2_9oh <- complex_d2_9oh / vstr * 1e6 / mw_9oh
-    cb_5ht2a <- complex_5ht2a / vcor * 1e6 / mw
-    cb_5ht2a_9oh <- complex_5ht2a_9oh / vcor * 1e6 / mw_9oh
-    free_d2 <- bmax_d2 - cb_d2 - cb_d2_9oh
-    free_5ht2a <- bmax_5ht2a - cb_5ht2a - cb_5ht2a_9oh
+    cb_d2 <- complex_d2 / v_striatum * 1e6 / mw
+    cb_d2_9oh <- complex_d2_9oh / v_striatum * 1e6 / mw_9oh
+    cb_5ht2a <- complex_5ht2a / v_frontal_cortex * 1e6 / mw
+    cb_5ht2a_9oh <- complex_5ht2a_9oh / v_frontal_cortex * 1e6 / mw_9oh
+    receptor_d2_unbound <- bmax_d2 - cb_d2 - cb_d2_9oh
+    receptor_5ht2a_unbound <- bmax_5ht2a - cb_5ht2a - cb_5ht2a_9oh
 
     # ----- Plasma PK (Appendix) -----
     d/dt(depot) <- -ka * depot
@@ -336,14 +336,14 @@ Kozielska_2012_risperidone_rat <- function() {
       cl_cor * fu_brain * Cbev + cl_cor * fu_brain * Ccor
     d/dt(brain_striatum) <- cl_brain_extravascular_striatum * fu_brain * Cbev -
       cl_brain_extravascular_striatum * fu_brain * Cstr -
-      kon_d2 * fu_brain * brain_striatum * free_d2 + koff_d2 * complex_d2
-    d/dt(complex_d2) <- kon_d2 * fu_brain * brain_striatum * free_d2 -
+      kon_d2 * fu_brain * brain_striatum * receptor_d2_unbound + koff_d2 * complex_d2
+    d/dt(complex_d2) <- kon_d2 * fu_brain * brain_striatum * receptor_d2_unbound -
       koff_d2 * complex_d2
     d/dt(brain_cortex) <- cl_cor * fu_brain * Cbev -
       cl_cor * fu_brain * Ccor -
-      kon_5ht2a * fu_brain * brain_cortex * free_5ht2a +
+      kon_5ht2a * fu_brain * brain_cortex * receptor_5ht2a_unbound +
       koff_5ht2a * complex_5ht2a
-    d/dt(complex_5ht2a) <- kon_5ht2a * fu_brain * brain_cortex * free_5ht2a -
+    d/dt(complex_5ht2a) <- kon_5ht2a * fu_brain * brain_cortex * receptor_5ht2a_unbound -
       koff_5ht2a * complex_5ht2a
 
     # ----- Brain kinetics and receptor binding, paliperidone (Appendix) -----
@@ -357,15 +357,15 @@ Kozielska_2012_risperidone_rat <- function() {
       cl_cor * fu_brain_9oh * Cbev_9oh + cl_cor * fu_brain_9oh * Ccor_9oh
     d/dt(brain_striatum_9oh) <- cl_brain_extravascular_striatum * fu_brain_9oh * Cbev_9oh -
       cl_brain_extravascular_striatum * fu_brain_9oh * Cstr_9oh -
-      kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 +
+      kon_d2 * fu_brain_9oh * brain_striatum_9oh * receptor_d2_unbound +
       koff_d2 * complex_d2_9oh
-    d/dt(complex_d2_9oh) <- kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 -
+    d/dt(complex_d2_9oh) <- kon_d2 * fu_brain_9oh * brain_striatum_9oh * receptor_d2_unbound -
       koff_d2 * complex_d2_9oh
     d/dt(brain_cortex_9oh) <- cl_cor * fu_brain_9oh * Cbev_9oh -
       cl_cor * fu_brain_9oh * Ccor_9oh -
-      kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * free_5ht2a +
+      kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * receptor_5ht2a_unbound +
       koff_5ht2a * complex_5ht2a_9oh
-    d/dt(complex_5ht2a_9oh) <- kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * free_5ht2a -
+    d/dt(complex_5ht2a_9oh) <- kon_5ht2a * fu_brain_9oh * brain_cortex_9oh * receptor_5ht2a_unbound -
       koff_5ht2a * complex_5ht2a_9oh
 
     # ----- Dosing -----
@@ -377,8 +377,8 @@ Kozielska_2012_risperidone_rat <- function() {
     # IP risperidone: FIP * (1 - FrFPM) reaches risperidone central and
     # FIP * FrFPM paliperidone central (the same dose entered on both).
     # ROUTE_IP = 0 gives an IV dose with F = 1.
-    f(central) <- 1 + ROUTE_IP * (fip * (1 - fpm_9oh) - 1)
-    f(central_9oh) <- 1 + ROUTE_IP * (fip * fpm_9oh - 1)
+    f(central) <- 1 + ROUTE_IP * (f_intraperitoneal * (1 - fpm_9oh) - 1)
+    f(central_9oh) <- 1 + ROUTE_IP * (f_intraperitoneal * fpm_9oh - 1)
 
     # ----- Observations -----
     # Brain homogenate concentration: total amount over total volume of the
@@ -388,13 +388,13 @@ Kozielska_2012_risperidone_rat <- function() {
     a_brain_9oh <- brain_vascular_9oh + brain_extravascular_9oh +
       brain_striatum_9oh + complex_d2_9oh + brain_cortex_9oh +
       complex_5ht2a_9oh
-    v_brain <- v_brain_vascular + v_brain_extravascular + vstr + vcor
-    Cbrain_exstr <- (a_brain - brain_striatum - complex_d2) / (v_brain - vstr)
-    Cbrain_excor <- (a_brain - brain_cortex - complex_5ht2a) / (v_brain - vcor)
-    Cstriatum <- (brain_striatum + complex_d2) / vstr
-    Ccortex <- (brain_cortex + complex_5ht2a) / vcor
-    Cstriatum_9oh <- (brain_striatum_9oh + complex_d2_9oh) / vstr
-    Ccortex_9oh <- (brain_cortex_9oh + complex_5ht2a_9oh) / vcor
+    v_brain <- v_brain_vascular + v_brain_extravascular + v_striatum + v_frontal_cortex
+    Cbrain_exstr <- (a_brain - brain_striatum - complex_d2) / (v_brain - v_striatum)
+    Cbrain_excor <- (a_brain - brain_cortex - complex_5ht2a) / (v_brain - v_frontal_cortex)
+    Cstriatum <- (brain_striatum + complex_d2) / v_striatum
+    Ccortex <- (brain_cortex + complex_5ht2a) / v_frontal_cortex
+    Cstriatum_9oh <- (brain_striatum_9oh + complex_d2_9oh) / v_striatum
+    Ccortex_9oh <- (brain_cortex_9oh + complex_5ht2a_9oh) / v_frontal_cortex
 
     Cc <- Cp
     Cc_9oh <- Cp_9oh

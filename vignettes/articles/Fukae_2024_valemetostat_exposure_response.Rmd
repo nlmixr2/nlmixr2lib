@@ -180,7 +180,7 @@ whole published parameter set, coefficient by coefficient.
 
 ```{r reference-patient}
 ref_cov <- list(
-  AUCU_VALE = 375, AGE = 65, LDH = 250, WT = 63, SEXF = 0, ECOG_GE1 = 0,
+  AUC_VALE_UNBOUND = 375, AGE = 65, LDH = 250, WT = 63, SEXF = 0, ECOG_GE1 = 0,
   HGB = 115, NEUT = 3, PLT = 200,
   HEPIMP_MILD = 0, RACE_WHITE = 0, RACE_BLACK = 0, REGION_USA = 0
 )
@@ -194,7 +194,7 @@ solve_prob <- function(model, output, overrides = list(), auc = 375) {
   ev <- data.frame(id = 1L, time = 0, amt = 0, evid = 0L)
   for (nm in names(ref_cov)) ev[[nm]] <- ref_cov[[nm]]
   for (nm in names(overrides)) ev[[nm]] <- overrides[[nm]]
-  ev$AUCU_VALE <- auc
+  ev$AUC_VALE_UNBOUND <- auc
   as.data.frame(
     rxode2::rxSolve(model, events = ev, returnType = "data.frame")
   )[[output]][1]
@@ -384,9 +384,9 @@ auc_grid <- seq(50, 1600, by = 10)
 
 er_events <- endpoints |>
   dplyr::mutate(model_id = dplyr::row_number()) |>
-  tidyr::expand_grid(AUCU_VALE = auc_grid) |>
-  dplyr::mutate(id = 1L, time = AUCU_VALE, amt = 0, evid = 0L)
-for (nm in setdiff(names(ref_cov), "AUCU_VALE")) er_events[[nm]] <- ref_cov[[nm]]
+  tidyr::expand_grid(AUC_VALE_UNBOUND = auc_grid) |>
+  dplyr::mutate(id = 1L, time = AUC_VALE_UNBOUND, amt = 0, evid = 0L)
+for (nm in setdiff(names(ref_cov), "AUC_VALE_UNBOUND")) er_events[[nm]] <- ref_cov[[nm]]
 
 er_curves <- endpoints |>
   dplyr::rowwise() |>
@@ -395,11 +395,11 @@ er_curves <- endpoints |>
     s <- as.data.frame(rxode2::rxSolve(mods[[row$model]], events = ev,
                                        returnType = "data.frame"))
     tibble::tibble(endpoint = row$endpoint, set = row$set,
-                   AUCU_VALE = s$AUCU_VALE, prob = s[[row$output]])
+                   AUC_VALE_UNBOUND = s$AUC_VALE_UNBOUND, prob = s[[row$output]])
   }) |>
   dplyr::bind_rows()
 
-ggplot(er_curves, aes(AUCU_VALE, prob, colour = set)) +
+ggplot(er_curves, aes(AUC_VALE_UNBOUND, prob, colour = set)) +
   annotate("rect", xmin = 184, xmax = 887, ymin = -Inf, ymax = Inf,
            alpha = 0.12, fill = "grey40") +
   geom_vline(xintercept = 375, linetype = "dashed", colour = "grey30") +
@@ -680,7 +680,7 @@ tibble::tibble(
   figure exactly.
 
 * **Three new canonical covariate columns.** `PLT` (platelet count, general
-  scope), `AUCU_VALE` (unbound valemetostat steady-state AUC) and `REGION_USA`
+  scope), `AUC_VALE_UNBOUND` (unbound valemetostat steady-state AUC) and `REGION_USA`
   (United States enrollment indicator) were registered in
   `data-raw/registers/covariates/` alongside this extraction. `REGION_USA`
   was registered rather than reusing `REGION_JAPAN` with inverted coefficients

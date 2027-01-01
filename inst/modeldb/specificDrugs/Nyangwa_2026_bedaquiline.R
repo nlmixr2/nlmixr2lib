@@ -142,7 +142,7 @@ Nyangwa_2026_bedaquiline <- function() {
     # constants and derives MAT = 6 * 0.66 = 3.96 h.
     lmat <- fixed(log(6 * 0.66))
     label("Mean absorption time MAT (h)") # deposited fit 'TVMAT <- 0.66', 'MAT = 6 * expit(logit(TVMAT))'; Table S1 MAT 0.66 FIXED
-    fr <- fixed(0.47)
+    f_mat_transit <- fixed(0.47)
     label("Fraction of MAT spent in the transit delay (fraction)") # deposited fit 'TVFR <- 0.47'; Table S1 FR 0.47 FIXED
 
     # BMI exponents, fixed (covbmiPow1-6 <- fix() in the deposited fit).
@@ -191,8 +191,8 @@ Nyangwa_2026_bedaquiline <- function() {
     # is (1 - FR) * MAT / 3.3, and the two-compartment delay chain
     # (depot -> transit1 -> transit2) runs at 2 / (FR * MAT).
     mat <- exp(lmat)
-    mtt <- mat * fr
-    ka <- log(2) / (mat * (1 - fr) / 3.3)
+    mtt <- mat * f_mat_transit
+    ka <- log(2) / (mat * (1 - f_mat_transit) / 3.3)
     ktr <- 2 / mtt
 
     kel <- cl / vc

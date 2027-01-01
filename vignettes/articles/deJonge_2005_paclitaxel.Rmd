@@ -75,7 +75,7 @@ rxode2::rxode(mod)$population
 | `k23` (central -> peripheral, 1/h) | 0.241 (RSE 17.5%) | Table 3; reparameterised inline as `Q = k23 * Vc = 98.569 L/h` |
 | `k32` (peripheral -> central, 1/h) | 0.0946 (RSE 12.9%) | Table 3; reparameterised inline as `Vp = Q / k32 = 1041.96 L` |
 | `kcrem` (CrEL elimination, 1/h) | 1.73 (RSE 12.4%) | Table 3 |
-| `keq` (equilibrium rate constant free <-> bound, 1/h) | 0.334 (RSE 43.4%) | Table 3 |
+| `k_exchange_depot_bound` (equilibrium rate constant free <-> bound, 1/h) | 0.334 (RSE 43.4%) | Table 3 |
 | `F1` (bioavailability) | 1 (FIXED) | Table 3 |
 | `propSd` (proportional residual SD, fraction) | 0.451 | Table 3 (residual proportional error 45.1%, RSE 10.2%) |
 | IIV on `kabs` (CV%) | 61.1% (RSE 33.5%) | Table 3; encoded as `omega^2 = log(1 + 0.611^2) = 0.31723` |
@@ -316,7 +316,7 @@ above and the simulated Tmax distribution carry the comparison instead.
 
 # Assumptions and deviations
 
-- **`keq` mechanistic form.** The paper writes `keq = k15 / k51` with units
+- **`k_exchange_depot_bound` mechanistic form.** The paper writes `keq = k15 / k51` with units
   of 1/h and reports a single rate-constant value (0.334) while stating
   that the GI-tract CrEL amount influences the equilibrium. The paper does
   not write out the explicit functional form. The packaged model uses
@@ -394,6 +394,6 @@ above and the simulated Tmax distribution carry the comparison instead.
   compartment as a normalised dimensionless amount, not as physical
   millilitres or milligrams of CrEL. Users who want a CrEL mass-balance
   simulation would need to rescale the model so that `cremophor` carries
-  the CrEL mass and `keq` carries the corresponding `mL^-1 * h^-1` or
+  the CrEL mass and `k_exchange_depot_bound` carries the corresponding `mL^-1 * h^-1` or
   `mg^-1 * h^-1` units; the published rate-constant value (0.334 /h) cannot
   be reused directly under that rescaling.

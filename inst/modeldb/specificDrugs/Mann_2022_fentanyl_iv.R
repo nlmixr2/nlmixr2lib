@@ -139,7 +139,7 @@ Mann_2022_fentanyl_iv <- function() {
     label("Inter-compartmental clearance Q2, central <-> peripheral1 (L/min)") # Table S1: Q2 = 0.034 L/s = 2.04 L/min
     lq2  <- log(2.28)
     label("Inter-compartmental clearance Q3, central <-> peripheral2 (L/min)") # Table S1: Q3 = 0.038 L/s = 2.28 L/min
-    lk1  <- fixed(log(0.18))
+    lke0  <- fixed(log(0.18))
     label("Biophase equilibration rate k1; no IIV reported (1/min)") # Table S1: k1 = 0.003 1/s = 0.18/min; reported with omega^2 = 0 (no IIV)
 
     # Fixed allometric exponents (a priori, Algera 2021 / Mann 2022)
@@ -175,7 +175,7 @@ Mann_2022_fentanyl_iv <- function() {
     vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
     q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
     q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
-    k1  <- exp(lk1)
+    ke0  <- exp(lke0)
 
     # Molecular weight constant for plasma -> molar conversion. Fentanyl
     # free base 336.47 g/mol; the FDA reference implementation uses 336.4
@@ -206,7 +206,7 @@ Mann_2022_fentanyl_iv <- function() {
                           q2 / vp2 * peripheral2
     d/dt(peripheral1) <-  q  / vc * central - q  / vp  * peripheral1
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
 
     # Outputs
     Cc    <- (central / vc) * 1000                                          # plasma fentanyl (ng/mL) = (mg/L) * 1000

@@ -63,7 +63,7 @@ Carral_2023_amoxicillin <- function() {
     lka <- log(0.635); label("First-order absorption rate constant KA (1/h)") # Appendix A THETA(1) = 0.635 '1.KA (1/hr)'
     lcl <- log(15.5); label("Apparent clearance CL/F at CLcr = 102 mL/min (L/h)") # Appendix A THETA(2) = 15.5; TVCL = THETA(2) * CLcr / 102 (Methods 4.2 'CL/F = CL_slope x ClCR/102')
     lvc <- log(0.33); label("Apparent volume of distribution V/F per kg body weight (L/kg)") # Appendix A THETA(3) = 0.33; TVV = THETA(3) * SIMWT
-    logitffo <- log(0.177); label("Logit of the first-order absorbed fraction F1 (unitless)") # Appendix A THETA(5) = 0.177; F1 = 1 - 1/(1 + THETA(5)) = expit(log(THETA(5))) = 0.150
+    logitf_first_order <- log(0.177); label("Logit of the first-order absorbed fraction F1 (unitless)") # Appendix A THETA(5) = 0.177; F1 = 1 - 1/(1 + THETA(5)) = expit(log(THETA(5))) = 0.150
     ld2 <- log(1.44); label("Duration of the zero-order absorption arm D2 (h)") # Appendix A THETA(6) = 1.44; D2 = THETA(6)
     ltlag <- log(0.190); label("Absorption lag of the zero-order arm ALAG2 (h)") # Appendix A THETA(7) = 0.190; ALAG2 = ALAG1 + THETA(7) with ALAG1 = THETA(4) = 0 FIXED
     led50 <- log(1300); label("KD: dose halving the zero-order-arm bioavailability (mg)") # Appendix A THETA(8) = 1300; DF = 1 - DOSE/(KD + DOSE)
@@ -96,7 +96,7 @@ Carral_2023_amoxicillin <- function() {
     d2 <- exp(ld2)
     tlag <- exp(ltlag)
     kd <- exp(led50 + etaled50)
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
     # Bioavailability of the zero-order arm: the remaining (1 - F1),
     # reduced by the dose-dependent saturation factor DF (fsat).
     fsat <- 1 - DOSE / (kd + DOSE)
@@ -107,8 +107,8 @@ Carral_2023_amoxicillin <- function() {
     # Each administration is two dose records with the same amt: one to
     # depot (first-order arm, no lag: ALAG1 = 0 FIXED) and one to central
     # with rate = -2 (zero-order arm of modelled duration D2).
-    f(depot) <- ffo
-    f(central) <- (1 - ffo) * fsat
+    f(depot) <- f_first_order
+    f(central) <- (1 - f_first_order) * fsat
     dur(central) <- d2
     alag(central) <- tlag
 

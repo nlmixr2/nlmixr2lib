@@ -1,0 +1,10 @@
+names:
+- 'on'
+type_qualifier: direction
+role: 'Direction of a reversible step: association, or the onset of a state (`k_<x>_on`).'
+example_models:
+- Alhadab_2020_venetoclax_digoxin.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+gloss: direction word
+section: Directions

@@ -60,7 +60,7 @@ The packaged model reproduces the exact ODE system and unrounded final parameter
 | `lvc` | `log(70.3)` | `70.3` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VcF` (Ouellet 2013) |
 | `lvp` | `log(174.0)` | `174.0` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VpF` |
 | `lq` | `log(3.3)` | `3.3` | `L/h` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.QF` (Ouellet 2013) |
-| `etot0` | `1` | `1` | `mg/L` | Fixed | Appendix A (`Etot = 1`); `Supplementary_Code_2.m` `p.EC = 1` |
+| `cyp3a4_0_total` | `1` | `1` | `mg/L` | Fixed | Appendix A (`Etot = 1`); `Supplementary_Code_2.m` `p.EC = 1` |
 | `lkst` | `log(1)` | `1` | `1/h` | Fixed | Appendix A (`kst = 1 1/h`); implicit unity in `Supplementary_Code_2.m` |
 | `lka_sol` | `log(4.5544)` | `4.55` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kD`; Table A1 `kD (sol)` |
 | `lvc_sol` | `log(40.096)` | `40.1` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcFS`; Table A1 `VcFS` |
@@ -68,24 +68,24 @@ The packaged model reproduces the exact ODE system and unrounded final parameter
 | `lq_sol` | `log(0.97531)` | `0.98` | `L/h` | Estimated | `Supplementary_Code_2.m` `p.QFS`; Table A1 `QFS` |
 | `lka_ketoconazole` | `log(1.8301)` | `1.83` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.KaK`; Table A1 `kK` |
 | `lvc_ketoconazole` | `log(51.05)` | `51.05` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcK`; Table A1 `VcK` |
-| `kon_cyp3a4` | `8.6349` | `8.63` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k1b`; Table A1 `k1b` |
-| `k1r` | `13.457` | `13.5` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1r`; Table A1 `k1r` |
-| `k1f` | `2.7168` | `2.72` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1f`; Table A1 `k1f` |
-| `k2b` | `39.389` | `39.4` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k2b`; Table A1 `k2b` |
-| `k2r` | `11.129` | `11.1` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2r`; Table A1 `k2r` |
-| `k2f` | `0.62106` | `0.62` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2f`; Table A1 `k2f` |
-| `k3v` | `0.14337` | `0.14` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k3v`; Table A1 `k3v` |
-| `k3km` | `17.283` | `17.28` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k3km`; Table A1 `k3km` |
-| `k4b` | `2.1562` | `2.16` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k4b`; Table A1 `k4b` |
-| `k4r` | `20.155` | `20.2` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4r`; Table A1 `k4r` |
-| `k4f` | `2.2635` | `2.26` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4f`; Table A1 `k4f` |
-| `k4v` | `1.183` | `1.18` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k4v`; Table A1 `k4v` |
-| `k4km` | `8.8695` | `8.8` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k4km`; Table A1 `k4km` |
-| `k5b` | `23.982` | `24.0` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k5b`; Table A1 `k5b` |
-| `k5r` | `5.0519` | `5.05` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5r`; Table A1 `k5r` |
-| `k5f` | `1.0268` | `1.03` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5f`; Table A1 `k5f` |
-| `k6b` | `5.7551` | `5.76` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6b`; Table A1 `k6b` |
-| `k6r` | `1.7941` | `1.79` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6r`; Table A1 `k6r` |
+| `kon_cyp3a4_dabrafenib` | `8.6349` | `8.63` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k1b`; Table A1 `k1b` |
+| `koff_cyp3a4_dabrafenib` | `13.457` | `13.5` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1r`; Table A1 `koff_cyp3a4_dabrafenib` |
+| `kcat_dabrafenib_hydroxydabrafenib` | `2.7168` | `2.72` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1f`; Table A1 `kcat_dabrafenib_hydroxydabrafenib` |
+| `kon_cyp3a4_hydroxydabrafenib` | `39.389` | `39.4` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k2b`; Table A1 `kon_cyp3a4_hydroxydabrafenib` |
+| `koff_cyp3a4_hydroxydabrafenib` | `11.129` | `11.1` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2r`; Table A1 `koff_cyp3a4_hydroxydabrafenib` |
+| `kcat_hydroxydabrafenib_carboxydabrafenib` | `0.62106` | `0.62` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2f`; Table A1 `kcat_hydroxydabrafenib_carboxydabrafenib` |
+| `vmax_carboxydabrafenib_desmethyldabrafenib` | `0.14337` | `0.14` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k3v`; Table A1 `vmax_carboxydabrafenib_desmethyldabrafenib` |
+| `km_carboxydabrafenib_desmethyldabrafenib` | `17.283` | `17.28` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k3km`; Table A1 `km_carboxydabrafenib_desmethyldabrafenib` |
+| `kon_cyp3a4_desmethyldabrafenib` | `2.1562` | `2.16` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k4b`; Table A1 `kon_cyp3a4_desmethyldabrafenib` |
+| `koff_cyp3a4_desmethyldabrafenib` | `20.155` | `20.2` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4r`; Table A1 `koff_cyp3a4_desmethyldabrafenib` |
+| `kcat_desmethyldabrafenib_other_metabolites` | `2.2635` | `2.26` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4f`; Table A1 `kcat_desmethyldabrafenib_other_metabolites` |
+| `vmax_cyp2c19_desmethyldabrafenib` | `1.183` | `1.18` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k4v`; Table A1 `vmax_cyp2c19_desmethyldabrafenib` |
+| `km_cyp2c19_desmethyldabrafenib` | `8.8695` | `8.8` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k4km`; Table A1 `km_cyp2c19_desmethyldabrafenib` |
+| `kon_cyp3a4_ketoconazole` | `23.982` | `24.0` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k5b`; Table A1 `kon_cyp3a4_ketoconazole` |
+| `koff_cyp3a4_ketoconazole` | `5.0519` | `5.05` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5r`; Table A1 `koff_cyp3a4_ketoconazole` |
+| `kcat_ketoconazole` | `1.0268` | `1.03` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5f`; Table A1 `kcat_ketoconazole` |
+| `kon_cyp3a4_baseline` | `5.7551` | `5.76` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6b`; Table A1 `kon_cyp3a4_baseline` |
+| `koff_cyp3a4_baseline` | `1.7941` | `1.79` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6r`; Table A1 `koff_cyp3a4_baseline` |
 | `kexcretion_metabolite` | `0.018096` | `0.02` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.FU`; Table A1 `FU` |
 | `cthreshold_induction` | `0.64989` | `0.65` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.ET`; Table A1 `TE` |
 | `ktranslation_cyp3a4` | `0.60637` | `0.61` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kt`; Table A1 `kt` |
@@ -102,7 +102,7 @@ Every oral depot state (`depot`, `depot_ketoconazole`) holds drug amount in `mg`
 | `central_ohdab`, `central_carbodab`, `central_desmethyldab`, `other_metabolites` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (mg/(L*h))*(mg/L)/(mg/L) + (L/(mg*h))*(mg/L)^2 = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(12)`-`c(15)` |
 | `peripheral1`, `peripheral1_ohdab`, `peripheral1_carbodab`, `peripheral1_desmethyldab` | `mg/L` | `mg/(L*h)` | `(L/h)/L * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(18)`-`c(21)` |
 | `excretion` (`U`) | `mg/L` | `mg/(L*h)` | `(1/h) * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(16)` |
-| `cyp3a4_free`, `cyp3a4_baseline`, `cyp3a4_dab`, `cyp3a4_ohdab`, `cyp3a4_desmethyldab`, `cyp3a4_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (L/(mg*h))*(mg/L)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(1)`, `c(2)`, `c(5)`, `c(8)`, `c(9)`, `c(11)` |
+| `cyp3a4_unbound`, `cyp3a4_baseline`, `cyp3a4_dab`, `cyp3a4_ohdab`, `cyp3a4_desmethyldab`, `cyp3a4_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (L/(mg*h))*(mg/L)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(1)`, `c(2)`, `c(5)`, `c(8)`, `c(9)`, `c(11)` |
 | `cyp3a4_mrna`, `cyp3a4_translation` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) - (1/h)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(22)`, `c(23)` |
 | `Cc`, `Cc_ohdab`, `Cc_carbodab`, `Cc_desmethyldab`, `Cc_ketoconazole` | `ng/mL` | `ng/mL` | `1000 * (mg/L) = ng/mL` | Figure 3; `Supplementary_Code_2.m` `* 1000` |
 
@@ -132,7 +132,7 @@ ev_ss <- data.frame(
   FORM_SOLUTION = 0
 )
 sim_ss <- rxode2::rxSolve(ui, ev_ss, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
-stopifnot(max(abs(sim_ss$cyp3a4_free - ef0_expected)) < 1e-8)
+stopifnot(max(abs(sim_ss$cyp3a4_unbound - ef0_expected)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_baseline - eb0_expected)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_total - 1)) < 1e-8)
 stopifnot(max(abs(sim_ss$cyp3a4_mrna)) < 1e-10)
@@ -154,16 +154,16 @@ ev_pert <- data.frame(
 )
 sim_depleted <- rxode2::rxSolve(
   ui, ev_pert,
-  params = c(etot0 = 0.5),
+  params = c(cyp3a4_0_total = 0.5),
   addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
 )
 sim_elevated <- rxode2::rxSolve(
   ui, ev_pert,
-  params = c(etot0 = 1.5),
+  params = c(cyp3a4_0_total = 1.5),
   addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
 )
 ev_bolus_ef <- dplyr::bind_rows(
-  data.frame(id = 1L, time = 0, amt = 0.25, evid = 1L, cmt = "cyp3a4_free", FORM_SOLUTION = 0),
+  data.frame(id = 1L, time = 0, amt = 0.25, evid = 1L, cmt = "cyp3a4_unbound", FORM_SOLUTION = 0),
   data.frame(id = 1L, time = seq(0, 4, by = 0.05), amt = NA_real_, evid = 0L, cmt = "central", FORM_SOLUTION = 0)
 )
 sim_bolus_ef <- rxode2::rxSolve(ui, ev_bolus_ef, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
@@ -175,15 +175,15 @@ stopifnot(abs(tail(sim_depleted$cyp3a4_total, 1) - etot_target_dep) < 0.015)
 stopifnot(max(abs(sim_elevated$cyp3a4_total - 1.5)) < 1e-8)
 stopifnot(max(abs(sim_elevated$cyp3a4_mrna)) < 1e-10)
 stopifnot(max(abs(sim_bolus_ef$cyp3a4_total - 1.25)) < 1e-8)
-stopifnot(abs(tail(sim_bolus_ef$cyp3a4_free, 1) - 1.25 * ef0_expected) < 1e-8)
+stopifnot(abs(tail(sim_bolus_ef$cyp3a4_unbound, 1) - 1.25 * ef0_expected) < 1e-8)
 
 pert_df <- dplyr::bind_rows(
   as.data.frame(sim_depleted) |> dplyr::mutate(scenario = "Depleted (etot0 = 0.5 < TE: induces to EB = TE)"),
   as.data.frame(sim_elevated) |> dplyr::mutate(scenario = "Elevated (etot0 = 1.5 > TE: strictly conserved)")
 ) |>
-  dplyr::select(time, scenario, cyp3a4_free, cyp3a4_baseline, cyp3a4_total) |>
+  dplyr::select(time, scenario, cyp3a4_unbound, cyp3a4_baseline, cyp3a4_total) |>
   tidyr::pivot_longer(
-    cols = c(cyp3a4_free, cyp3a4_baseline, cyp3a4_total),
+    cols = c(cyp3a4_unbound, cyp3a4_baseline, cyp3a4_total),
     names_to = "pool",
     values_to = "value"
   )
@@ -276,12 +276,12 @@ ggplot(pred_sol, aes(time_x, conc)) +
 # Replicates Figure 3G (CYP3A4 occupation, 0-24 h) and Figure 3H (excretion, 0-10 d)
 occ_sol <- sim_sol |>
   dplyr::filter(time <= 24) |>
-  dplyr::select(time, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  dplyr::select(time, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_unbound) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "value") |>
   dplyr::mutate(
     species = factor(
       species,
-      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      levels = c("cyp3a4_unbound", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
       labels = c("Ef", "EDD", "EDH", "ED0", "EB")
     ),
     pct = 100 * value
@@ -549,12 +549,12 @@ sim_f4 <- rxode2::rxSolve(
 # Panel A: CYP3A4 occupation 0-48 h for 50 vs 150 mg BID
 occ_f4 <- sim_f4 |>
   dplyr::filter(time <= 48, dose_label %in% c("50 mg BID", "150 mg BID")) |>
-  dplyr::select(time, dose_label, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  dplyr::select(time, dose_label, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_unbound) |>
   tidyr::pivot_longer(-c(time, dose_label), names_to = "species", values_to = "value") |>
   dplyr::mutate(
     species = factor(
       species,
-      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      levels = c("cyp3a4_unbound", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
       labels = c("Ef", "EDD", "EDH", "ED0", "EB")
     ),
     pct = 100 * value

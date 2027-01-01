@@ -11,7 +11,7 @@ Zhang_2023_brazikumab_il22 <- function() {
   # silently introduced. Candidate for promotion to a canonical sibling of
   # `das28` in a future naming audit.
   paper_specific_compartments <- c("cdai")
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_turnover_cdai")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -211,7 +211,7 @@ Zhang_2023_brazikumab_il22 <- function() {
 
     # ---- PD layer: indirect response on CDAI ----------------------------------
     lrbase    <- log(318);  label("Baseline CDAI score (unitless)")                     # Table 2 IL-22 column: baseline CDAI = 318 (RSE 3%)
-    lthalfrec <- log(11.6); label("CDAI remission half-life (day)")                         # Table 2 IL-22 column: half-life HL = 11.6 d (RSE 33%)
+    lthalf_turnover_cdai <- log(11.6); label("CDAI remission half-life (day)")                         # Table 2 IL-22 column: half-life HL = 11.6 d (RSE 33%)
     iplac     <- 0.209;     label("Constant inhibitory placebo effect on the CDAI input rate (fraction)")  # Table 2 IL-22 column: inhibitory placebo effect = 0.209 (RSE 7%)
     limax     <- log(0.297); label("Maximum IL-22-dependent drug inhibition of the CDAI input rate (fraction)")  # Table 2 IL-22 column: Imax = 0.297 (RSE 30%)
     lec50     <- log(22.8); label("Baseline IL-22 achieving 50% of Imax; the paper's IB50 (pg/mL)")  # Table 2 IL-22 column: IB50 = 22.8 pg/mL (RSE 10%)
@@ -271,8 +271,8 @@ Zhang_2023_brazikumab_il22 <- function() {
 
     # 3. Individual PD parameters (Equations 1-4).
     rbase    <- exp(lrbase + etalrbase)
-    thalfrec <- exp(lthalfrec)
-    kout     <- log(2) / thalfrec
+    thalf_turnover_cdai <- exp(lthalf_turnover_cdai)
+    kout     <- log(2) / thalf_turnover_cdai
     kin      <- rbase * kout
     iplac_i  <- iplac + etaiplac
     imax     <- exp(limax)
@@ -282,7 +282,7 @@ Zhang_2023_brazikumab_il22 <- function() {
     # The drug term is the Equation 5 sigmoid in the BASELINE IL-22 level (not in
     # concentration), and it is switched off entirely in the placebo arm.
     idrug  <- ON_TREATMENT * imax * IL22^hill / (ec50^hill + IL22^hill)
-    itotal <- iplac_i + idrug
+    i_total <- iplac_i + idrug
 
     # 5. ODE system. PK: Appendix S1 Equations 1-6. PD: indirect response with
     # inhibition of the zero-order input rate (Equations 1-4); the CDAI state
@@ -290,7 +290,7 @@ Zhang_2023_brazikumab_il22 <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(cdai)        <-  kin * (1 - itotal) - kout * cdai
+    d/dt(cdai)        <-  kin * (1 - i_total) - kout * cdai
     cdai(0)           <-  rbase
 
     # 6. Bioavailability and lag time apply to the SC depot only.

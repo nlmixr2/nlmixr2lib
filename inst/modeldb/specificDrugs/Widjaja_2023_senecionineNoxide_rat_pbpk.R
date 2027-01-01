@@ -243,21 +243,17 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "f_oral_sen",
     "f_oral_seno",
-    "fbw",
-    "fubsen",
-    "fubseno",
+    "f_feces_body_weight",
     "k_ileum_cecum_sen",
     "k_ileum_cecum_seno",
     "k_small_intestine_liver",
-    "kb1",
-    "kb2",
+    "k_small_intestine_liver_sen",
     "kmlim1",
     "kmlm2",
     "lslope2c",
     "lslopec",
     "mwsen",
-    "mwseno",
-    "s9l"
+    "mwseno"
   )
 
   population <- list(
@@ -357,21 +353,21 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     label("Transfer (absorption) rate of SENO from small intestine to liver (1/h)") # Table 1S, ka1 (Yang 2020; Chen 2018)
     k_large_intestine_liver <- fixed(0.245)
     label("Transfer (absorption) rate of SENO from large-intestine microbiota compartment to liver (1/h)") # Table 1S, ka2
-    kb1 <- fixed(1.552)
+    k_small_intestine_liver_sen <- fixed(1.552)
     label("Transfer (absorption) rate of SEN from small intestine to liver (1/h)") # Table 1S, kb1 (Yang 2020; Chen 2018)
-    kb2 <- fixed(1.552)
+    k_large_intestine_liver_sen <- fixed(1.552)
     label("Transfer (absorption) rate of SEN from large-intestine microbiota compartment to liver (1/h)") # Table 1S, kb2
 
     # =====================================================================
     # Kinetic parameters -- gut-microbial and hepatic metabolism, Table 1S
     # =====================================================================
-    fbw <- fixed(0.0164)
+    f_feces_body_weight <- fixed(0.0164)
     label("Fraction of feces to body weight; g feces per g bw (unitless)") # Table 1S, FBW (Hoskins & Zamcheck 1968)
     vmax_lim1c <- fixed(0.32)
     label("Unscaled Vmax for anaerobic SENO reduction to SEN by gut microbiota; per g feces (umol/h/g)") # Table 1S, VmaxLIM1c
     kmlim1 <- fixed(35.09)
     label("Km for anaerobic SENO reduction to SEN by gut microbiota (umol/L)") # Table 1S, KmLIM1
-    s9l <- fixed(143)
+    s9pgl <- fixed(143)
     label("Liver S9 protein yield; S9 protein per g liver (mg/g)") # Table 1S, S9L (Punt 2008)
     lslopec <- fixed(0.0012)
     label("Unscaled slope (Vmax/Km) of aerobic SENO reduction to SEN by liver S9; per mg S9 (mL/min/mg)") # Table 1S, Lslopec
@@ -387,9 +383,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     gfr <- fixed(0.08)
     label("Glomerular filtration rate (L/h)") # Table 1S, GFR (0.0052 * BW * 60; Walton 2003)
-    fubseno <- fixed(0.987)
+    fu_blood_seno <- fixed(0.987)
     label("Fraction unbound of SENO (unitless)") # Table 1S, Fub_SENO (QIVIVE tools)
-    fubsen <- fixed(0.491)
+    fu_blood_sen <- fixed(0.491)
     label("Fraction unbound of SEN (unitless)") # Table 1S, Fub_SEN (QIVIVE tools)
 
     # =====================================================================
@@ -426,19 +422,19 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     QS <- fq_slowly_perfused * qc
     # ---- scaled rate constants (umol/h, or L/h for first-order slopes) --
     # Gut microbiota: umol/h/g feces -> umol/h over the fecal mass.
-    VmaxLIM1 <- vmax_lim1c * fbw * bw * 1000
+    VmaxLIM1 <- vmax_lim1c * f_feces_body_weight * bw * 1000
     # Liver S9 first-order slopes: mL/min/mg -> L/h over the whole S9 pool.
-    Lslope <- lslopec / 1000 * 60 * s9l * L * bw
-    Lslope2 <- lslope2c / 1000 * 60 * s9l * L * bw
+    Lslope <- lslopec / 1000 * 60 * s9pgl * L * bw
+    Lslope2 <- lslope2c / 1000 * 60 * s9pgl * L * bw
     # Liver S9 capacity-limited Vmax: nmol/min/mg -> umol/h over the S9 pool.
-    VmaxLM2 <- vmax_lm2c / 1000 * 60 * s9l * L * bw
+    VmaxLM2 <- vmax_lm2c / 1000 * 60 * s9pgl * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # Lumen concentrations use the fecal mass FBW*BW.
     # =====================================================================
-    CLI_seno <- li_seno / (fbw * bw)
+    CLI_seno <- li_seno / (f_feces_body_weight * bw)
     CL_seno <- liver_seno / VL
     CVL_seno <- CL_seno / pc_liver_seno
     CF_seno <- fat_seno / VF
@@ -475,8 +471,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Aerobic 7-GS-DHP formation from SEN in liver (first-order).
     rLM4 <- Lslope2 * CVL_sen
     # Glomerular filtration (umol/h).
-    rGF_seno <- gfr * CVK_seno * fubseno
-    rGF_sen <- gfr * CVK_sen * fubsen
+    rGF_seno <- gfr * CVK_seno * fu_blood_seno
+    rGF_sen <- gfr * CVK_sen * fu_blood_sen
 
     # =====================================================================
     # Senecionine N-oxide (SENO) main-model ODEs
@@ -504,9 +500,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # overall SEN clearance rLM2; the cancellation is kept implicit here by
     # simply not subtracting rLM4 from liver_sen.
     # =====================================================================
-    d/dt(si_sen) <- -k_ileum_cecum_sen * si_sen - kb1 * si_sen
-    d/dt(li_sen) <- k_ileum_cecum_sen * si_sen - kb2 * li_sen + rLIM1
-    d/dt(liver_sen) <- QL * (CB_sen - CVL_sen) + kb1 * si_sen + kb2 * li_sen +
+    d/dt(si_sen) <- -k_ileum_cecum_sen * si_sen - k_small_intestine_liver_sen * si_sen
+    d/dt(li_sen) <- k_ileum_cecum_sen * si_sen - k_large_intestine_liver_sen * li_sen + rLIM1
+    d/dt(liver_sen) <- QL * (CB_sen - CVL_sen) + k_small_intestine_liver_sen * si_sen + k_large_intestine_liver_sen * li_sen +
       rLM1 - rLM2
     d/dt(a_lm2_sen) <- rLM2
     d/dt(a_lm4_dhp) <- rLM4

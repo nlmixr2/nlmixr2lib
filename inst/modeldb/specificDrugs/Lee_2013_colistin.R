@@ -69,7 +69,7 @@ Lee_2013_colistin <- function() {
     # and effective Vc = 81.1 / 0.787 = 103 L (Lee 2013 Results paragraph 4).
     lcl <- log(8.49); label("Apparent CL/fm* at RFM=1 (L/h)")                     # Lee 2013 Table 2: CL/fm* (theta1) = 8.49 L/h
     lvc <- log(81.1); label("Apparent Vc/fm* at RFM=1 (L)")                       # Lee 2013 Table 2: Vc/fm* (theta2) = 81.1 L
-    lka <- log(0.796); label("CMS->colistin turnover rate TR (non-edema) (1/h)")  # Lee 2013 Table 2: TR (theta3) = 0.796 1/h for non-edematous
+    lkmet_colistimethate_colistin <- log(0.796); label("CMS->colistin turnover rate TR (non-edema) (1/h)")  # Lee 2013 Table 2: TR (theta3) = 0.796 1/h for non-edematous
 
     # Covariate effects -- Lee 2013 Table 2.
     # cov_dis_edema_ka is an additive linear deviation on TR (theta5):
@@ -78,7 +78,7 @@ Lee_2013_colistin <- function() {
     # numeric value enters both CL and Vc divisively via 1/RFM:
     #   RFM = 1 - cov_crcl_cl_vc * (CRCL/128)
     #   effective CL = (CL/fm*) / RFM, effective Vc = (Vc/fm*) / RFM
-    cov_dis_edema_ka <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
+    cov_dis_edema_kmet_colistimethate_colistin <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
     cov_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128) (unitless)")        # Lee 2013 Table 2: theta4 = 0.213
 
     # Inter-individual variability (Lee 2013 Table 2 final-model CV%);
@@ -86,7 +86,7 @@ Lee_2013_colistin <- function() {
     # per Lee 2013 Methods, "Population PK model development" paragraph 3).
     etalcl ~ log(1 + 0.375^2)  # 37.5% CV on CL/fm*
     etalvc ~ log(1 + 0.243^2)  # 24.3% CV on Vc/fm*
-    etalka ~ log(1 + 0.672^2)  # 67.2% CV on TR
+    etalkmet_colistimethate_colistin ~ log(1 + 0.672^2)  # 67.2% CV on TR
 
     # Combined residual error (Lee 2013 Table 2).
     # The paper reports sigma_add = 99.2 ng/mL; converted to mg/L for unit
@@ -108,7 +108,7 @@ Lee_2013_colistin <- function() {
     # IIV is applied multiplicatively (Pij = theta_j * exp(eta_ij)).
     cl <- exp(lcl + etalcl) / rfm
     vc <- exp(lvc + etalvc) / rfm
-    ka <- (exp(lka) - cov_dis_edema_ka * DIS_EDEMA) * exp(etalka)
+    kmet_colistimethate_colistin <- (exp(lkmet_colistimethate_colistin) - cov_dis_edema_kmet_colistimethate_colistin * DIS_EDEMA) * exp(etalkmet_colistimethate_colistin)
 
     kel <- cl / vc
 
@@ -117,8 +117,8 @@ Lee_2013_colistin <- function() {
     # rate TR to colistin (CMS concentrations were not measured) per Lee 2013
     # Methods, "Population PK model development" paragraph 2. NONMEM subroutine
     # ADVAN2 TRANS2 was used (CL, V, F1, Ka parameterization).
-    d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - kel * central
+    d/dt(depot)   <- -kmet_colistimethate_colistin * depot
+    d/dt(central) <-  kmet_colistimethate_colistin * depot - kel * central
 
     # Dose in mg, volumes in L -> central/vc has units mg/L = ug/mL.
     Cc <- central / vc

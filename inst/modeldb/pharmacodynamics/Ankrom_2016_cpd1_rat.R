@@ -59,7 +59,7 @@ Ankrom_2016_cpd1_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_fixa")
 
   population <- list(
     species = "rat (Sprague-Dawley, male)",
@@ -112,7 +112,7 @@ Ankrom_2016_cpd1_rat <- function() {
     # ---- fIXa enzyme-occupancy constants (Table 1, rat CPD1) -------------
     # EO = 100 * C / (Ki/fu + C). Ki is the rat fIXa inhibition constant and
     # fu the rat plasma fraction unbound; both are fixed measured constants.
-    lki <- fixed(log(0.022))
+    lki_fixa <- fixed(log(0.022))
     label("Rat fIXa inhibition constant Ki (umol/L)") # Table 1 CPD1 rat fIXa Ki = 22 nmol/L = 0.022 umol/L
     lfu <- fixed(log(0.006))
     label("Rat plasma fraction unbound fu (unitless)") # Table 1 CPD1 % unbound (rat) = 0.6% = 0.006
@@ -135,12 +135,12 @@ Ankrom_2016_cpd1_rat <- function() {
     ic50 <- exp(lic50)
     rbase_CBT <- exp(lrbase_CBT)
     slope_CBT <- exp(lslope_CBT)
-    ki <- exp(lki)
+    ki_fixa <- exp(lki_fixa)
     fu <- exp(lfu)
 
     # fIXa enzyme occupancy (%), Ankrom 2016 Methods / Figure 4 equation:
     # EO = 100 * C / (Ki/fu + C). Derived output; not a fitted endpoint.
-    EO <- 100 * CP_CPD1_UM / (ki / fu + CP_CPD1_UM)
+    EO <- 100 * CP_CPD1_UM / (ki_fixa / fu + CP_CPD1_UM)
 
     # Clot weight: vehicle-proportional Imax (Ankrom 2016 Results). The
     # printed equation 'CW = CWvehicle * (1 - Imax * C/IC50 + C)' is a

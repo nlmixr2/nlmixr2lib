@@ -44,6 +44,16 @@
 #' @format As [parameterRegister].
 "metaboliteSuffixRegister"
 
+#' Canonical qualifier-word register
+#'
+#' Words that follow a quantity or a place in a parameter or state name and
+#' are not a place, a species or a stratum level: processes, directions,
+#' elimination pathways, binding states and sub-places, with `type_qualifier`
+#' giving the slot. Built from `data-raw/registers/qualifiers/`.
+#'
+#' @format As [parameterRegister].
+"qualifierRegister"
+
 #' Canonical covariate-column register
 #'
 #' One entry per canonical covariate column name. Built from
@@ -58,6 +68,7 @@ utils::globalVariables(c(
   "stratumLevelRegister",
   "compartmentRegister",
   "metaboliteSuffixRegister",
+  "qualifierRegister",
   "covariateRegister"
 ))
 

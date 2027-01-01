@@ -25,10 +25,11 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
   paper_specific_parameters <- c(
-    "llambda01",
-    "llambda0d",
-    "llambda10",
-    "llambda1d"
+    "lk_noresp_resp",
+    "lk_noresp_dropout",
+    "lk_resp_noresp",
+    "lk_resp_dropout",
+    "lscale_lambda"
   )
 
   units <- list(
@@ -138,7 +139,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("First-order absorption rate constant Ka, ER formulation (1/h)") # Table S4 'KA ER (1/h)' = 0.100
     ltlag_er <- fixed(log(0.225))
     label("Absorption lag time of both ER input routes (h)") # Table S4 'ALAG1 ER (h)' = 0.225
-    logitffo <- fixed(log(0.446 / (1 - 0.446)))
+    logitf_first_order <- fixed(log(0.446 / (1 - 0.446)))
     label("Logit of the fraction of the ER dose absorbed by the first-order route (unitless)") # Table S4 first-order fraction (%) = 44.6
     ld2 <- fixed(log(6.11))
     label("Duration of the zero-order ER input into the central compartment (h)") # Table S4 'Zero-Order Infusion duration D2 (h)' = 6.11
@@ -148,13 +149,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     # ---- Markov transition rates (Table S5, clinical response, 1/h) ----------
     # Placebo K01 and K10 were fixed from the placebo-only fit (Supplement
     # Methods). Named lambda<from><to> because k12 is the PK micro-constant.
-    llambda01 <- fixed(log(0.000123))
+    lk_noresp_resp <- fixed(log(0.000123))
     label("Placebo rate no response -> response (1/h)") # Table S5 'K01 [1/hour]' clinical response = 0.000123 fix
-    llambda10 <- fixed(log(0.000158))
+    lk_resp_noresp <- fixed(log(0.000158))
     label("Placebo rate response -> no response (1/h)") # Table S5 'K10 [1/hour]' clinical response = 0.000158 fix
-    llambda0d <- log(0.0000912)
+    lk_noresp_dropout <- log(0.0000912)
     label("Rate no response -> dropout (1/h)") # Table S5 'K0D [1/hour]' clinical response = 0.0000912
-    llambda1d <- log(0.0000380)
+    lk_resp_dropout <- log(0.0000380)
     label("Rate response -> dropout (1/h)") # Table S5 'K1D [1/hour]' clinical response = 0.0000380
     lscale_lambda <- log(1.98)
     label("Multiplicative factor on both K01 and K10 at all times (unitless)") # Table S5 'Multiplicative factor for K01 and K10 for all times' = 1.98 (footnote f)
@@ -166,7 +167,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' clinical response = 15.6
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 example control stream (clinical remission) 'HILL=THETA(9)' with THETA(9) = 1 FIX; same template assumed
-    cov_early_lambda01 <- 3.60
+    cov_early_k_noresp_resp <- 3.60
     label("Fractional increase of K01 during the first two weeks (unitless)") # Table S5 'Increase parameter for K01 in first 2 weeks' = 3.60; footnote c: K01 x (1 + theta1) for t <= 2 weeks
 
     # ---- PK interindividual variability (Table S3, CD values, fixed) -----------
@@ -175,7 +176,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     etalka ~ fixed(1.2769) # Table S3 'ISV KA (%)' = 113; 1.13^2
     etalka_er ~ fixed(1.2321) # Table S4 'KA ER' %ISV = 111; 1.11^2
     etaltlag_er ~ fixed(0.218089) # Table S4 'ALAG1 ER' %ISV = 46.7; 0.467^2
-    etalogitffo ~ fixed(1.49) # Table S4 variance of the ISV on the first-order fraction = 1.49
+    etalogitf_first_order ~ fixed(1.49) # Table S4 variance of the ISV on the first-order fraction = 1.49
     etald2 ~ fixed(1.4641) # Table S4 'D2' %ISV = 121; 1.21^2
     etalfrel_er ~ fixed(0.0289) # Table S4 relative bioavailability %ISV = 17.0; 0.170^2
 
@@ -195,13 +196,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     ka_ir <- exp(lka + etalka)
     ka_er <- exp(lka_er + etalka_er)
     tlag_er <- exp(ltlag_er + etaltlag_er)
-    ffo_er <- expit(logitffo + etalogitffo)
+    ffo_er <- expit(logitf_first_order + etalogitf_first_order)
     frel_er <- exp(lfrel_er + etalfrel_er)
 
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- tlag_er * FORM_UPA_ER + exp(ltlag) * (1 - FORM_UPA_ER)
     frel <- frel_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
-    ffo <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
     d2 <- exp(ld2 + etald2)
 
     kel <- cl / vc
@@ -211,8 +212,8 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag
@@ -235,16 +236,16 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     early <- 0
     if (t <= 336) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * eff * (1 + cov_early_lambda01 * early) * scale_lambda
-    lambda10 <- exp(llambda10) * scale_lambda
-    lambda0d <- exp(llambda0d)
-    lambda1d <- exp(llambda1d)
+    k_noresp_resp <- exp(lk_noresp_resp) * eff * (1 + cov_early_k_noresp_resp * early) * scale_lambda
+    k_resp_noresp <- exp(lk_resp_noresp) * scale_lambda
+    k_noresp_dropout <- exp(lk_noresp_dropout)
+    k_resp_dropout <- exp(lk_resp_dropout)
 
     # ---- State-occupancy probabilities (Figure S3) -------------------------------
     # Everyone starts as a non-responder; dropout is absorbing.
-    d/dt(s_noresp) <- -(lambda01 + lambda0d) * s_noresp + lambda10 * s_resp
-    d/dt(s_resp) <- lambda01 * s_noresp - (lambda10 + lambda1d) * s_resp
-    d/dt(s_dropout) <- lambda0d * s_noresp + lambda1d * s_resp
+    d/dt(s_noresp) <- -(k_noresp_resp + k_noresp_dropout) * s_noresp + k_resp_noresp * s_resp
+    d/dt(s_resp) <- k_noresp_resp * s_noresp - (k_resp_noresp + k_resp_dropout) * s_resp
+    d/dt(s_dropout) <- k_noresp_dropout * s_noresp + k_resp_dropout * s_resp
     s_noresp(0) <- 1
 
     # Responders who have not dropped out: the nonresponder-imputation (NRI)

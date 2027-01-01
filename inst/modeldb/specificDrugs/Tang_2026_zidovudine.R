@@ -104,6 +104,8 @@ Tang_2026_zidovudine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_zdvmp_zdv", "lk_zdvdp_zdvmp", "lk_zdvtp_zdvdp")
+
   ini({
     # Table 2 'Parameter estimates for AZT transportation and phosphorylation
     # in PBMCs': Mean and %CV over the six individual ADAPT II estimates.
@@ -113,21 +115,21 @@ Tang_2026_zidovudine <- function() {
     lkinf_pbmc <- log(1.22); label("Plasma-to-PBMC zidovudine uptake coefficient kin (ng/10^6 cells/(umol/L/h))") # Table 2: kin = 1.22 ng/10^6 cells/uM/h, %CV 39
     lkeff_pbmc <- log(3.76); label("PBMC-to-plasma zidovudine efflux rate constant kout (1/h)") # Table 2: kout = 3.76 1/h, %CV 72
     lkmet_zdvmp <- log(0.478); label("Phosphorylation rate constant AZT -> AZT-MP, kO-MP (1/h)") # Table 2: kO-MP = 0.478 1/h, %CV 45
-    lkicv <- log(0.792); label("Dephosphorylation rate constant AZT-MP -> AZT, kMP-O (1/h)") # Table 2: kMP-O = 0.792 1/h, %CV 62
+    lk_zdvmp_zdv <- log(0.792); label("Dephosphorylation rate constant AZT-MP -> AZT, kMP-O (1/h)") # Table 2: kMP-O = 0.792 1/h, %CV 62
     lkmet_zdvdp <- log(0.659); label("Phosphorylation rate constant AZT-MP -> AZT-DP, kMP-DP (1/h)") # Table 2: kMP-DP = 0.659 1/h, %CV 81
-    lkicv_zdvmp <- log(1.72); label("Dephosphorylation rate constant AZT-DP -> AZT-MP, kDP-MP (1/h)") # Table 2: kDP-MP = 1.72 1/h, %CV 76
+    lk_zdvdp_zdvmp <- log(1.72); label("Dephosphorylation rate constant AZT-DP -> AZT-MP, kDP-MP (1/h)") # Table 2: kDP-MP = 1.72 1/h, %CV 76
     lkmet_zdvtp <- log(3.18); label("Phosphorylation rate constant AZT-DP -> AZT-TP, kDP-TP (1/h)") # Table 2: kDP-TP = 3.18 1/h, %CV 79
-    lkicv_zdvdp <- log(4.62); label("Dephosphorylation rate constant AZT-TP -> AZT-DP, kTP-DP (1/h)") # Table 2: kTP-DP = 4.62 1/h, %CV 88
+    lk_zdvtp_zdvdp <- log(4.62); label("Dephosphorylation rate constant AZT-TP -> AZT-DP, kTP-DP (1/h)") # Table 2: kTP-DP = 4.62 1/h, %CV 88
 
     # IIV: Table 2 %CV converted to log-normal variance, omega^2 = log(1 + CV^2).
     etalkinf_pbmc ~ log(1 + 0.39^2) # Table 2 kin %CV 39
     etalkeff_pbmc ~ log(1 + 0.72^2) # Table 2 kout %CV 72
     etalkmet_zdvmp ~ log(1 + 0.45^2) # Table 2 kO-MP %CV 45
-    etalkicv ~ log(1 + 0.62^2) # Table 2 kMP-O %CV 62
+    etalk_zdvmp_zdv ~ log(1 + 0.62^2) # Table 2 kMP-O %CV 62
     etalkmet_zdvdp ~ log(1 + 0.81^2) # Table 2 kMP-DP %CV 81
-    etalkicv_zdvmp ~ log(1 + 0.76^2) # Table 2 kDP-MP %CV 76
+    etalk_zdvdp_zdvmp ~ log(1 + 0.76^2) # Table 2 kDP-MP %CV 76
     etalkmet_zdvtp ~ log(1 + 0.79^2) # Table 2 kDP-TP %CV 79
-    etalkicv_zdvdp ~ log(1 + 0.88^2) # Table 2 kTP-DP %CV 88
+    etalk_zdvtp_zdvdp ~ log(1 + 0.88^2) # Table 2 kTP-DP %CV 88
 
     # Residual error: the Results paragraph before Table 2 says the table
     # presents residual error variances, but Table 2 prints none and the
@@ -142,21 +144,21 @@ Tang_2026_zidovudine <- function() {
     kinf_pbmc <- exp(lkinf_pbmc + etalkinf_pbmc)
     keff_pbmc <- exp(lkeff_pbmc + etalkeff_pbmc)
     kmet_zdvmp <- exp(lkmet_zdvmp + etalkmet_zdvmp)
-    kicv <- exp(lkicv + etalkicv)
+    k_zdvmp_zdv <- exp(lk_zdvmp_zdv + etalk_zdvmp_zdv)
     kmet_zdvdp <- exp(lkmet_zdvdp + etalkmet_zdvdp)
-    kicv_zdvmp <- exp(lkicv_zdvmp + etalkicv_zdvmp)
+    k_zdvdp_zdvmp <- exp(lk_zdvdp_zdvmp + etalk_zdvdp_zdvmp)
     kmet_zdvtp <- exp(lkmet_zdvtp + etalkmet_zdvtp)
-    kicv_zdvdp <- exp(lkicv_zdvdp + etalkicv_zdvdp)
+    k_zdvtp_zdvdp <- exp(lk_zdvtp_zdvdp + etalk_zdvtp_zdvdp)
 
     # Figure 1 scheme with first-order transfers throughout (Methods
     # 'Transportation and phosphorylation pathway model'). Uptake does not
     # deplete plasma (the plasma profile is an input). Eq. 2 writes the
     # AZT balance as dX2/dt = kab*X1 - (kba + k0)*X2; the MP -> AZT return
     # term below is the kMP-O arrow of Figure 1 and Table 2.
-    d/dt(pbmc) <- kinf_pbmc * CP_ZIDOVUDINE_UM - (keff_pbmc + kmet_zdvmp) * pbmc + kicv * pbmc_zdvmp
-    d/dt(pbmc_zdvmp) <- kmet_zdvmp * pbmc - (kicv + kmet_zdvdp) * pbmc_zdvmp + kicv_zdvmp * pbmc_zdvdp
-    d/dt(pbmc_zdvdp) <- kmet_zdvdp * pbmc_zdvmp - (kicv_zdvmp + kmet_zdvtp) * pbmc_zdvdp + kicv_zdvdp * pbmc_zdvtp
-    d/dt(pbmc_zdvtp) <- kmet_zdvtp * pbmc_zdvdp - kicv_zdvdp * pbmc_zdvtp
+    d/dt(pbmc) <- kinf_pbmc * CP_ZIDOVUDINE_UM - (keff_pbmc + kmet_zdvmp) * pbmc + k_zdvmp_zdv * pbmc_zdvmp
+    d/dt(pbmc_zdvmp) <- kmet_zdvmp * pbmc - (k_zdvmp_zdv + kmet_zdvdp) * pbmc_zdvmp + k_zdvdp_zdvmp * pbmc_zdvdp
+    d/dt(pbmc_zdvdp) <- kmet_zdvdp * pbmc_zdvmp - (k_zdvdp_zdvmp + kmet_zdvtp) * pbmc_zdvdp + k_zdvtp_zdvdp * pbmc_zdvtp
+    d/dt(pbmc_zdvtp) <- kmet_zdvtp * pbmc_zdvdp - k_zdvtp_zdvdp * pbmc_zdvtp
 
     # States are already in ng/10^6 cells (Table 1 units), so each
     # observation equals its state.

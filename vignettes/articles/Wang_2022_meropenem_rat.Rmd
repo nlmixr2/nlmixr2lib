@@ -72,7 +72,7 @@ all parameters and structural equations in one place.
 | `bpr` (`BPR`) | `fixed(0.65)` (unitless) | Sections 4.4-4.5 (measured rat blood-to-plasma ratio) |
 | `fu` (`1 - PPB`) | `fixed(0.85)` (fraction) | Sections 4.4-4.5 (measured rat PPB = 15%, ultrafiltration) |
 | `propSd` | `fixed(0)` (fraction) | Not reported in source; deterministic simulation |
-| `propSd_Cu` | `fixed(0)` (fraction) | Not reported in source; deterministic simulation |
+| `propSd_Cc_unbound` | `fixed(0)` (fraction) | Not reported in source; deterministic simulation |
 | `d/dt(depot) <- -ka * depot` | n/a | Section 2.3 & 4.5 (1-compartment, first-order SC absorption) |
 | `d/dt(central) <- ka * depot - kel * central` | n/a | Section 2.3 & 4.5 (1-compartment, linear elimination) |
 | `Cc <- central / vc` | n/a | Section 4.5 (fitted to measured total whole-blood data) |
@@ -202,7 +202,7 @@ stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
 Because `Wang_2022_meropenem_rat` carries no random-effect (`omega`) block and
 both proportional residual errors are fixed at zero, `rxode2::rxSolve()`
 produces deterministic typical-value trajectories for both total whole-blood
-concentration (`Cc`) and unbound plasma concentration (`Cu`).
+concentration (`Cc`) and unbound plasma concentration (`Cc_unbound`).
 
 ```{r simulate}
 sim_md <- rxode2::rxSolve(
@@ -225,14 +225,14 @@ sim_sd <- rxode2::rxSolve(
 
 # Verify finite, non-negative outputs and exact Equation 1 scaling
 stopifnot(
-  !anyNA(sim_md$Cc), !anyNA(sim_md$Cu),
-  !anyNA(sim_sd$Cc), !anyNA(sim_sd$Cu),
+  !anyNA(sim_md$Cc), !anyNA(sim_md$Cc_unbound),
+  !anyNA(sim_sd$Cc), !anyNA(sim_sd$Cc_unbound),
   all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)),
-  all(sim_md$Cu >= -1e-6 * max(sim_md$Cu)),
+  all(sim_md$Cc_unbound >= -1e-6 * max(sim_md$Cc_unbound)),
   all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
-  all(sim_sd$Cu >= -1e-6 * max(sim_sd$Cu)),
-  max(abs(sim_md$Cu - sim_md$Cc * (0.85 / 0.65))) < 1e-10,
-  max(abs(sim_sd$Cu - sim_sd$Cc * (0.85 / 0.65))) < 1e-10
+  all(sim_sd$Cc_unbound >= -1e-6 * max(sim_sd$Cc_unbound)),
+  max(abs(sim_md$Cc_unbound - sim_md$Cc * (0.85 / 0.65))) < 1e-10,
+  max(abs(sim_sd$Cc_unbound - sim_sd$Cc * (0.85 / 0.65))) < 1e-10
 )
 
 regimen_levels <- regimen_spec$regimen
@@ -304,7 +304,7 @@ ggplot(sim_md, aes(x = time, y = Cc, colour = regimen)) +
 
 ```{r figure-2-unbound, fig.width = 8, fig.height = 4.8}
 # Companion plot of Equation 1 unbound plasma concentration Cu against MIC and 4xMIC
-ggplot(sim_md, aes(x = time, y = Cu, colour = regimen)) +
+ggplot(sim_md, aes(x = time, y = Cc_unbound, colour = regimen)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = c(0.125, 0.500), colour = "black", linetype = "dashed", linewidth = 0.5) +
   scale_colour_manual(values = pal, name = "Group") +
@@ -324,7 +324,7 @@ ggplot(sim_md, aes(x = time, y = Cu, colour = regimen)) +
 
 Table 1 of Wang et al. (2022) reports the individual realized PK/PD target
 attainment across the n = 12 sepsis rats per treatment arm. Below we compare
-the simulated 12 h target attainment from `Cc` and `Cu` against the Table 1
+the simulated 12 h target attainment from `Cc` and `Cc_unbound` against the Table 1
 summary and evaluate agreement with the 24 observed mean concentrations in
 Supplementary Table S1.
 
@@ -355,9 +355,9 @@ pta_sim <- sim_unif |>
   dplyr::group_by(regimen) |>
   dplyr::summarise(
     peak_Cc = max(Cc),
-    peak_Cu = max(Cu),
+    peak_Cu = max(Cc_unbound),
     pct_Cc  = 100 * mean(Cc > threshold),
-    pct_Cu  = 100 * mean(Cu > threshold),
+    pct_Cu  = 100 * mean(Cc_unbound > threshold),
     .groups = "drop"
   ) |>
   dplyr::left_join(tab1_obs, by = "regimen") |>
@@ -401,26 +401,26 @@ pta_sim |>
 ```{r table-s1-rmse}
 s1_cmp <- tab_s1 |>
   dplyr::left_join(
-    sim_md |> dplyr::select(regimen, time, Cc, Cu),
+    sim_md |> dplyr::select(regimen, time, Cc, Cc_unbound),
     by = c("regimen", "time")
   )
 stopifnot(!anyNA(s1_cmp$Cc), nrow(s1_cmp) == 24L)
 
 rmse_cc <- sqrt(mean((s1_cmp$Cc - s1_cmp$obs_mean)^2))
-rmse_cu <- sqrt(mean((s1_cmp$Cu - s1_cmp$obs_mean)^2))
+rmse_cu <- sqrt(mean((s1_cmp$Cc_unbound - s1_cmp$obs_mean)^2))
 stopifnot(rmse_cc < rmse_cu)
 ```
 
 Across all 24 observed time-point means in Supplementary Table S1, total blood
 `Cc` yields RMSE = `r sprintf("%.2f", rmse_cc)` mg/L compared with
-`r sprintf("%.2f", rmse_cu)` mg/L for unbound plasma `Cu`, consistent with
+`r sprintf("%.2f", rmse_cu)` mg/L for unbound plasma `Cc_unbound`, consistent with
 `Cc` representing the measured whole-blood assay plotted in Figure 2.
 
 # PKNCA validation
 
 Wang et al. (2022) do not report an NCA summary table. To verify that the
 packaged ODE model integrates accurately for both total whole-blood `Cc` and
-unbound plasma `Cu`, we run `PKNCA` on single subcutaneous doses of 50, 75, and
+unbound plasma `Cc_unbound`, we run `PKNCA` on single subcutaneous doses of 50, 75, and
 100 mg/kg (`10`, `15`, and `20 mg` in a 200 g rat) over the 0-4 h PK study
 horizon and compare against exact closed-form 1-compartment Bateman analytical
 values derived from the paper's parameters (`Ka = 3.602 1/h`,
@@ -489,10 +489,10 @@ nca_cc <- PKNCA::pk.nca(
 )
 
 # PKNCA for unbound plasma Cu
-sim_nca_cu <- prep_nca_conc(sim_sd, "Cu")
+sim_nca_cu <- prep_nca_conc(sim_sd, "Cc_unbound")
 conc_cu <- PKNCA::PKNCAconc(
   sim_nca_cu,
-  Cu ~ time | regimen + id,
+  Cc_unbound ~ time | regimen + id,
   concu = "mg/L",
   timeu = "h"
 )
@@ -567,7 +567,7 @@ knitr::kable(
 ## Final-interval multi-dose PKNCA summary (Figure 2 regimens)
 
 We also compute final-interval `Cmax`, `Cmin`, `AUC0-tau`, and `Cav` for the
-unbound plasma output `Cu` across the four 12 h PK/PD dosing regimens using
+unbound plasma output `Cc_unbound` across the four 12 h PK/PD dosing regimens using
 `PKNCA`.
 
 ```{r pknca-multidose}
@@ -592,8 +592,8 @@ intervals_md <- regimen_spec |>
 conc_md_cu <- PKNCA::PKNCAconc(
   sim_md |>
     dplyr::mutate(regimen = as.character(regimen)) |>
-    dplyr::select(id, time, Cu, regimen),
-  Cu ~ time | regimen + id,
+    dplyr::select(id, time, Cc_unbound, regimen),
+  Cc_unbound ~ time | regimen + id,
   concu = "mg/L",
   timeu = "h"
 )
@@ -631,7 +631,7 @@ nca_md_wide |>
 
 # Assumptions and deviations
 
-- **Total whole-blood (`Cc`) vs. Equation 1 unbound plasma (`Cu`) and Figure 2
+- **Total whole-blood (`Cc`) vs. Equation 1 unbound plasma (`Cc_unbound`) and Figure 2
   discrepancy:** Section 4.5 of Wang et al. (2022) states that compartmental
   modeling was performed on measured tail-vein whole-blood meropenem
   concentrations (`Vd = 0.326 L`, `Ka = 3.602 1/h`, `Ke = 3.212 1/h`) and
@@ -640,7 +640,7 @@ nca_md_wide |>
   (`fu = 0.85`, multiplier `1.3077`). Auditing Figure 2 and Supplementary
   Table S1 shows that Figure 2's plotted curves match `Cc = central / Vd`
   directly (peaks ~17.9 and ~12.0 mg/L; troughs slightly below the 0.125 and
-  0.500 mg/L reference lines) rather than `Cu`, whereas `Cu` achieves the
+  0.500 mg/L reference lines) rather than `Cc_unbound`, whereas `Cc_unbound` achieves the
   paper's nominal free-drug targets (`41.0%`, `96.6%`, and `99.9% fT > MIC` and
   `99.4% fT > 4 x MIC`). To preserve both reported surfaces without omitting
   Equation 1, the maintainers implemented a two-output model with `Cc` (total
@@ -649,7 +649,7 @@ nca_md_wide |>
   (2022) fitted individual/pooled profiles in Phoenix WinNonlin 8.1 and
   reported only mean values for `Vd`, `Ka`, and `Ke` (Section 2.3), with no
   parameter SDs, IIV, or residual error magnitudes. Accordingly, the model
-  omits `eta` random effects and fixes `propSd` and `propSd_Cu` to `0`.
+  omits `eta` random effects and fixes `propSd` and `propSd_Cc_unbound` to `0`.
 - **Body-weight dose scaling:** The published compartmental model uses a fixed
   mean apparent volume `Vd = 0.326 L` with no weight covariate. To evaluate the
   paper's `mg/kg` dosing regimens (`50`, `75`, and `100 mg/kg`), doses in this

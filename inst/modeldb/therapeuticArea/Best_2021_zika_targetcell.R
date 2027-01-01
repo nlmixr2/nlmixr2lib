@@ -40,7 +40,7 @@ Best_2021_zika_targetcell <- function() {
   vignette <- "Best_2021_zika_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("lt0", "log10v0", "b_inoc_v0")
+  paper_specific_parameters <- c("log10v0", "b_inoc_v0")
   paper_specific_etas <- c("etalog10v0")
 
   units <- list(
@@ -123,11 +123,11 @@ Best_2021_zika_targetcell <- function() {
     # the random effect (omega), confirmed by the text: the log10 V0 SD is
     # '0.33' in prose and 0.329 in the table. ini() takes the variance, so
     # each eta line below is omega^2.
-    lr0 <- log(2.59)
+    lreproduction_basic <- log(2.59)
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 2.59 (16%)
-    ldelta <- log(8.83)
+    lkdeath_infected <- log(8.83)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 8.83 /day (57%)
-    lp <- log(1724)
+    lprod_virus <- log(1724)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # Table 1: p = 1724 /day (65%)
 
     # Fixed structural parameters (Best 2021 Table 1 footnote: k = 8 /day,
@@ -136,7 +136,7 @@ Best_2021_zika_targetcell <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table 1 footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # Table 1 footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # Table 1 footnote: T(0) = 1e5 cells/mL (fixed)
 
     # Initial plasma viral load, estimated on the log10 scale with a normal
@@ -149,20 +149,20 @@ Best_2021_zika_targetcell <- function() {
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal, the paper
     # fitted no parameter correlations).
-    etalr0 ~ 0.000524 # Table 1: R0 variability 0.0229 -> 0.0229^2
-    etaldelta ~ 0.044521 # Table 1: delta variability 0.211 -> 0.211^2
-    etalp ~ 0.355216 # Table 1: p variability 0.596 -> 0.596^2
+    etalreproduction_basic ~ 0.000524 # Table 1: R0 variability 0.0229 -> 0.0229^2
+    etalkdeath_infected ~ 0.044521 # Table 1: delta variability 0.211 -> 0.211^2
+    etalprod_virus ~ 0.355216 # Table 1: p variability 0.596 -> 0.596^2
     etalog10v0 ~ 0.108241 # Table 1: log10 V0 variability 0.329 -> 0.329^2
   })
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
-    delta <- exp(ldelta + etaldelta)
-    p <- exp(lp + etalp)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
 
     # Initial viral load from the inoculum-dose covariate (Best 2021 Methods:
     # for the log10-scale parameter, log10(V0) = intercept + slope * D with
@@ -171,13 +171,13 @@ Best_2021_zika_targetcell <- function() {
 
     # Infection rate constant from the R0 reparametrisation
     # (Best 2021 Methods: R0 = beta * p * T0 / (delta * c)).
-    beta <- R0 * delta * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (prod_virus * T0)
 
     # Target-cell-limited model with eclipse phase (Best 2021 Eq 1).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- p * infected - kel_virus * virus
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus
 
     # Initial conditions (Best 2021 Eq 1): all target cells uninfected, no
     # infected cells, viral inoculum V0 seeds the infection.

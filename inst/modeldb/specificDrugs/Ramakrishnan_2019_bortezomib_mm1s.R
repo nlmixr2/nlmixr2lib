@@ -204,6 +204,8 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development (complete cell death by 24-30 h); cell proliferation followed to 96 h."
   )
 
+  paper_specific_parameters <- c("pow_cas8", "pow_bcl2")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.
@@ -227,7 +229,7 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 MM.1S 'k dp21' = 0.1072
     slope_p21 <- 0.09941
     label("Stimulation of p21 synthesis by bortezomib; Smp21; 1/nM^gamma (not stated)") # Table 1 MM.1S 'S mp21' = 0.09941
-    gamma_p21 <- fixed(1.2)
+    pow_drug_effect_p21 <- fixed(1.2)
     label("Power coefficient on bortezomib concentration in p21 stimulation (unitless)") # Table 1 MM.1S 'gamma p21' = 1.200*
 
     # Downstream proteins -- Data S1 Eqs. 29-33, Table 1 'MM.1S'.
@@ -235,13 +237,13 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     label("pmTOR degradation rate constant kdpmTOR (1/h)") # Table 1 MM.1S 'k dpmTOR' = 0.01159
     lkdeg_cas8 <- log(0.4254)
     label("Caspase 8 degradation rate constant kdCas8 (1/h)") # Table 1 MM.1S 'k dCas8' = 0.4254
-    gamma_cas8 <- 3.228
+    pow_cas8 <- 3.228
     label("Power coefficient on pJNK stimulation of caspase 8 synthesis (unitless)") # Table 1 MM.1S 'gamma Cas8' = 3.228
     lkdeg_pbad <- log(0.02842)
     label("pBAD degradation rate constant kdpBAD (1/h)") # Table 1 MM.1S 'k dpBAD' = 0.02842
     lkdeg_bcl2 <- log(0.09135)
     label("Bcl-2 degradation rate constant kdBcl2 (1/h)") # Table 1 MM.1S 'k dBcl-2' = 0.09135
-    gamma_bcl2 <- fixed(5)
+    pow_bcl2 <- fixed(5)
     label("Power coefficient on pBAD stimulation of Bcl-2 synthesis (unitless)") # Table 1 MM.1S 'gamma Bcl-2' = 5.000*
     lkdeg_cas9 <- log(0.1439)
     label("Caspase 9 degradation rate constant kdCas9 (1/h)") # Table 1 MM.1S 'k dCas9' = 0.1439
@@ -310,7 +312,7 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     d/dt(pakt) <- pakt_rate
 
     # Eq. 28: p21 stimulated directly by bortezomib^gamma (no pAKT inhibition).
-    r_p21 <- kdeg_p21 * (1 + slope_p21 * media^gamma_p21) - kdeg_p21 * p21
+    r_p21 <- kdeg_p21 * (1 + slope_p21 * media^pow_drug_effect_p21) - kdeg_p21 * p21
     d/dt(p21) <- r_p21
 
     # Eq. 29: pmTOR stimulated by pAKT.
@@ -318,14 +320,14 @@ Ramakrishnan_2019_bortezomib_mm1s <- function() {
     d/dt(pmtor) <- r_pmtor
 
     # Eq. 30: caspase 8 stimulated by pJNK^gamma, inhibited by pNFkB.
-    r_cas8 <- kdeg_cas8 / pnfkb * pjnk^gamma_cas8 - kdeg_cas8 * cas8
+    r_cas8 <- kdeg_cas8 / pnfkb * pjnk^pow_cas8 - kdeg_cas8 * cas8
     d/dt(cas8) <- r_cas8
 
     # Eq. 31: pJNK accelerates loss of pBAD (no transit compartment).
     d/dt(pbad) <- kdeg_pbad - kdeg_pbad * pjnk * pbad
 
     # Eq. 32: Bcl-2 stimulated by pBAD^gamma alone.
-    d/dt(bcl2) <- kdeg_bcl2 * pbad^gamma_bcl2 - kdeg_bcl2 * bcl2
+    d/dt(bcl2) <- kdeg_bcl2 * pbad^pow_bcl2 - kdeg_bcl2 * bcl2
 
     # Eq. 33: caspase 9 stimulated by caspase 8, inhibited by Bcl-2 and pNFkB.
     r_cas9 <- kdeg_cas9 / (bcl2 * pnfkb) * cas8 - kdeg_cas9 * cas9

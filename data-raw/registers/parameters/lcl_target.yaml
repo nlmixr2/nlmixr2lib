@@ -16,6 +16,11 @@ example_models: Hibma_2026_elranatamab.R
 notes: Registered 2026-12-01 as members of the `<pk parameter>_target` family that
   `vp_target` started. Distinct in spelling from `lcl_ligand`, which predates it for
   the free LIGAND of a ligand-neutralising antibody; see that entry.
+former_names:
+- name: lvc_t
+  now: lvc_target
+  models: 1
+  step: short-names
 gloss: canonical log-transformed clearance and central volume of a soluble target
   species
 section: Paper-named mechanistic parameters

@@ -170,8 +170,8 @@ Kim_2026_lenalidomide <- function() {
     # Residual error: combined additive + proportional on each output (Table 3).
     propSd <- 0.126; label("Proportional residual error, total concentration (fraction)") # Table 3 sigma total-proportional = 12.6 percent (RSE 16.3%)
     addSd <- 2.19; label("Additive residual error, total concentration (ng/mL)") # Table 3 sigma total-additive = 2.19 ng/mL (RSE 25.2%)
-    propSd_Cu <- 0.125; label("Proportional residual error, unbound concentration (fraction)") # Table 3 sigma unbound-proportional = 12.5 percent (RSE 16.8%)
-    addSd_Cu <- 1.11; label("Additive residual error, unbound concentration (ng/mL)") # Table 3 sigma unbound-additive = 1.11 ng/mL (RSE 25.2%)
+    propSd_Cc_unbound <- 0.125; label("Proportional residual error, unbound concentration (fraction)") # Table 3 sigma unbound-proportional = 12.5 percent (RSE 16.8%)
+    addSd_Cc_unbound <- 1.11; label("Additive residual error, unbound concentration (ng/mL)") # Table 3 sigma unbound-additive = 1.11 ng/mL (RSE 25.2%)
   })
 
   model({
@@ -197,10 +197,10 @@ Kim_2026_lenalidomide <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # mg/L -> ng/mL; linear protein binding C_total = C_unbound / Fu (page 5).
-    Cu <- central / vc * 1000
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc * 1000
+    Cc <- Cc_unbound / fu
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

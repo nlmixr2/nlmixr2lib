@@ -88,18 +88,18 @@ at zero (Section 3.5).
 | kYZ (1/h) | `lk_intracellular_medium` | 0.001 | 18.06 | 0.001 | 18.06 | Table 2 |
 | kXY (1/h) | `lkeff_medium` | 0.004 | 0.029 | 0.004 | 0.029 | Table 2 |
 | kXZ (1/h) | `keff_intracellular` | 0 (fixed) | 0 (fixed) | 0 (fixed) | 0 (fixed) | Table 2; Section 3.5 |
-| rhoZY (pmol/mg/uM) | `lrho_zy` | 25.46 | 14.91 | 25.46 | 14.91 | Table 2 |
+| rhoZY (pmol/mg/uM) | `lsf_medium_intracellular` | 25.46 | 14.91 | 25.46 | 14.91 | Table 2 |
 | Y*+ (uM) | `evid = 5` amount | -- | 0 | -- | 0 | Table 2 |
-| kXG (1/h) | `kxg` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
-| kXGZ (1/h) | `lkxgz` | 13.25 | 2.391 | -- | -- | Table 4 |
-| lambdaGZ (mg/pmol) | `llambda_gz` | 0.195 | 0.377 | -- | -- | Table 4 |
-| kXGU (1/h/%) | `lkxgu` | -- | -- | 0.051 | 0.224 | Table 3 |
-| kBUZ (mg/pmol/h) | `lkbuz` | -- | -- | 0.099 | 0.150 | Table 3 |
-| kUBG (1/h) | `lkubg` | -- | -- | 0.168 | 0.057 | Table 3 |
-| lambdaUBG (mg/pmol) | `llambda_ubg` | -- | -- | 1.806 | 0.017 | Table 3 |
+| kXG (1/h) | `kdeg_ipp_irreducible` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
+| kXGZ (1/h) | `lkdeg_ipp_suppressible` | 13.25 | 2.391 | -- | -- | Table 4 |
+| lambdaGZ (mg/pmol) | `lslope_inhibition_zoledronic_acid` | 0.195 | 0.377 | -- | -- | Table 4 |
+| kXGU (1/h/%) | `lkdeg_ipp_fpps_unbound` | -- | -- | 0.051 | 0.224 | Table 3 |
+| kBUZ (mg/pmol/h) | `lkon_fpps` | -- | -- | 0.099 | 0.150 | Table 3 |
+| kUBG (1/h) | `lkoff_max_fpps` | -- | -- | 0.168 | 0.057 | Table 3 |
+| lambdaUBG (mg/pmol) | `lslope_inhibition_ipp` | -- | -- | 1.806 | 0.017 | Table 3 |
 | G0 (pmol/mg) | `lrbase` | 12.71 | 2.704 | 27.32 | 0.988 | Tables 4 / 3 |
 | kG (pmol/mg/h) | `kin` (derived) | 169.7 | 6.466 | 141.7 | 22.18 | Tables 4 / 3; Section 2.2 |
-| kXGtot (1/h) | `kxgtot` (derived) | 13.35 | 2.391 | 5.181 | 22.44 | Tables 4 / 3; Section 2.2 |
+| kXGtot (1/h) | `kxg_total` (derived) | 13.35 | 2.391 | 5.181 | 22.44 | Tables 4 / 3; Section 2.2 |
 
 | Equation | Library implementation | Source |
 |---|---|---|
@@ -113,30 +113,30 @@ at zero (Section 3.5).
 | dG/dt = kG - (kXGU U + kXG) G, G(0) = G0 | `d/dt(ipp)` (Model 2) | Eq 6 |
 | kG = (kXGU U(t0) + kXG) G0 | `kin <- kxgtot * rbase` (Model 2) | Section 2.2 |
 
-The derived `kin` and `kxgtot` reproduce the printed kG and kXGtot:
+The derived `kin` and `kxg_total` reproduce the printed kG and kXGtot:
 
 ```{r derived}
 derived <- function(name) {
   p <- ui[[name]]$theta
   if (grepl("model1", name)) {
-    kxgtot <- p[["kxg"]] + exp(p[["lkxgz"]])
+    kxg_total <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkdeg_ipp_suppressible"]])
   } else {
-    kxgtot <- exp(p[["lkxgu"]]) * 100 + p[["kxg"]]
+    kxg_total <- exp(p[["lkdeg_ipp_fpps_unbound"]]) * 100 + p[["kdeg_ipp_irreducible"]]
   }
-  c(kxgtot = kxgtot, kin = kxgtot * exp(p[["lrbase"]]))
+  c(kxg_total = kxg_total, kin = kxg_total * exp(p[["lrbase"]]))
 }
 chk_derived <- fits |>
   mutate(
-    kxgtot = vapply(name, function(n) derived(n)[["kxgtot"]], numeric(1)),
+    kxg_total = vapply(name, function(n) derived(n)[["kxg_total"]], numeric(1)),
     kin = vapply(name, function(n) derived(n)[["kin"]], numeric(1)),
     kxgtot_paper = c(13.35, 2.391, 5.181, 22.44),
     kin_paper = c(169.7, 6.466, 141.7, 22.18)
   )
 chk_derived |>
-  select(model, experiment, kxgtot, kxgtot_paper, kin, kin_paper) |>
+  select(model, experiment, kxg_total, kxgtot_paper, kin, kin_paper) |>
   rename(
     "IPP model" = model, "Experiment" = experiment,
-    "kXGtot (library)" = kxgtot, "kXGtot (paper)" = kxgtot_paper,
+    "kXGtot (library)" = kxg_total, "kXGtot (paper)" = kxgtot_paper,
     "kG (library)" = kin, "kG (paper)" = kin_paper
   ) |>
   knitr::kable(digits = 3)
@@ -144,7 +144,7 @@ chk_derived |>
 # rates agree to within that rounding (largest gap: Model 2 continuous kG,
 # 141.5 vs 141.7).
 stopifnot(
-  all(abs(chk_derived$kxgtot / chk_derived$kxgtot_paper - 1) < 0.005),
+  all(abs(chk_derived$kxg_total / chk_derived$kxgtot_paper - 1) < 0.005),
   all(abs(chk_derived$kin / chk_derived$kin_paper - 1) < 0.005)
 )
 ```
@@ -258,7 +258,7 @@ tibble::tibble(
 ```
 
 In Model 2 the enzyme is fully bound within a few hours, after which IPP
-elimination falls to the irreducible `kxg`:
+elimination falls to the irreducible `kdeg_ipp_irreducible`:
 
 ```{r continuous-bound}
 m2c <- filter(sim_cont, name == "LoPresti_2022_zoledronicAcid_model2_continuous")
@@ -385,7 +385,7 @@ that total must stay at 25 rhoZY for the whole experiment.
 ```{r mass-balance}
 mb_tab <- bind_rows(lapply(fits$name, function(n) {
   s <- solve_fit(n, replace_medium = FALSE, params = c(lkeff_medium = log(1e-12)))
-  rho <- exp(ui[[n]]$theta[["lrho_zy"]])
+  rho <- exp(ui[[n]]$theta[["lsf_medium_intracellular"]])
   tot <- s$intracellular + rho * s$medium
   data.frame(name = n, total_expected = 25 * rho, max_rel_dev = max(abs(tot / (25 * rho) - 1)))
 }))
@@ -414,13 +414,13 @@ model against the quantities the paper prints (above) instead.
   experiments (Table 2). Each fit is a separate library model. The pulse fits
   pool MCF-7 and T47D data, as the authors did.
 * **kG and kXGtot are derived, not stored.** Section 2.2 defines kG from the
-  drug-free steady state, so the models compute `kin` and `kxgtot` from the
+  drug-free steady state, so the models compute `kin` and `kxg_total` from the
   estimated parameters. They agree with the printed Tables 3-4 to within
   rounding. Model 1 continuous kXGtot is 13.35 /h in Table 4, but 13.24 /h in
   Section 3.1 and the abstract (where it is called kXGZ). The table value
   (= 0.101 + 13.25) is used.
 * **Zero-valued estimates.** kXG is estimated at 0 in both pulse fits. It is
-  kept on the linear scale (`kxg`) in all four files, so that a zero is
+  kept on the linear scale (`kdeg_ipp_irreducible`) in all four files, so that a zero is
   representable and the four files share one parameterisation. kXZ is
   `fixed(0)`, as Section 3.5 states.
 * **Pulse kXGU.** Table 3 prints kXGU = 0.224 /h/% and kXGtot = 22.44 /h,

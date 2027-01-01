@@ -122,6 +122,8 @@ MarcoArino_2022_remifentanil_movement <- function() {
     notes = "Table 1 demographics. 1092 movement observations under propofol alone (Stimulus 1) and 2816 under propofol plus remifentanil (Stimuli 2-4) used for model development; Stimulus 5 held out for internal validation (Methods). Movement scored every 1 s from video recordings on a 4-level scale (0 = none, 1 = one limb, 2 = two or three limbs, 3 = whole body) and analyzed in NONMEM 7.4 using the Laplacian estimation method. Addition of IIV on the logit was not significant (p > 0.05; SM 3 $OMEGA 0 FIX)."
   )
 
+  paper_specific_compartments <- c("nociceptor_activation", "movement_grade")
+
   ini({
     # ---- Nociceptor activation turnover and remifentanil inhibition (Table 2; SM 3) ----
     lkout_nociceptor_activation <- log(0.437)

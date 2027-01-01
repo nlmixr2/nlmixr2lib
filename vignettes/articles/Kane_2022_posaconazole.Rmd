@@ -1,0 +1,543 @@
+---
+title: "Posaconazole (Kane 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole (Kane 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kane_2022_posaconazole"))$reference`
+* Paediatric model description: `r rxode2::rxode(readModelDb("Kane_2022_posaconazole"))$description`
+* Adult model description: `r rxode2::rxode(readModelDb("Kane_2022_posaconazole_adult"))$description`
+* Source: the PAGE 30 (2022) abstract 10195
+  (<https://www.page-meeting.org/?abstract=10195>) and the poster PDF on the
+  PAGE site. The abstract text does not carry the full model; the parameter
+  values come from the poster's Table 2 (final paediatric model), Table 1
+  (covariate equations), the equation box beside the 'Run 1: Base Model' panel
+  (allometry), Figure 1B (adult intravenous fit) and Figure 4 (covariate and
+  clearance curves).
+* A full paper on this analysis was later published: Kane Z, et al.
+  Antimicrob Agents Chemother 2023;67(7):e0007723 (doi:10.1128/aac.00077-23).
+  The models here are extracted from the PAGE abstract and poster only; the
+  final published model may differ.
+
+Two models are packaged from the poster:
+
+* `Kane_2022_posaconazole` -- the final paediatric model fitted to therapeutic
+  drug monitoring (TDM) data after intravenous (IV), delayed-release tablet and
+  oral suspension dosing.
+* `Kane_2022_posaconazole_adult` -- the authors' two-compartment fit with
+  saturable clearance to the published adult IV dose-escalation data of
+  Kersemaekers et al. (Antimicrob Agents Chemother 2015;59:1246-51), shown in
+  poster Figure 1, which motivated the saturable clearance of the paediatric
+  model.
+
+# Population
+
+The paediatric analysis used 298 posaconazole plasma levels from 104
+immunocompromised children treated at a single specialist paediatric hospital
+in London (electronic health record and TDM data, January 2017 to
+July/August 2021). Median age was 6.2 years (IQR 2.6-10.6) and median weight
+19.5 kg (range 4.3-86). Levels followed IV, tablet and suspension doses in the
+ratio 16:14:70 (47, 40 and 211 levels from 10, 14 and 80 children; poster
+Figure 3), with IV/oral crossover in 7 children and tablet/suspension crossover
+in 3. A proton pump inhibitor (PPI) was co-administered at 69 percent of levels
+and diarrhoea was present at 49 percent; 6 percent of levels were below the
+limit of quantification and were handled with the M3 method. By formulation
+(IV, tablet, suspension) the median age was 9.66, 13.78 and 4.73 years, the
+median weight 34.95, 43.95 and 16.15 kg and the median dose 4.47, 5.69 and
+9.25 mg/kg (poster Figure 3A, 3B, 3D).
+
+The adult model was fitted to the published mean concentration-time profiles
+of single IV doses of 50, 100, 150, 200 and 300 mg in healthy adults (BMI
+19-35 kg/m^2; abstract Results).
+
+The same information is available programmatically via
+`readModelDb("Kane_2022_posaconazole")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| **Paediatric model** | | |
+| `lclmax` (CLmax, 70 kg) | fixed(log(12)) L/h | Table 2 'CLmax (L/h/70kg)' 12 (fixed) |
+| `lkm` (Km) | fixed(log(2)) mg/L | Table 2 'Km (mg/L)' 2 (fixed); poster text 'optimised value utilised; 2 mg/L' |
+| `lvc` (V, 70 kg) | fixed(log(250)) L | Table 2 'V (L/70kg)' 250 (fixed) |
+| `lka_tablet` | fixed(log(0.59)) 1/h | Table 2 'KaTAB (/hr)' 0.59 (fixed) |
+| `lka_susp` | fixed(log(0.2)) 1/h | Table 2 'KaSUS (/hr)' 0.2 (fixed) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Equation box 'CL_i = CL_std x (WT_i/70)^0.75 and V_i = V_std x (WT_i/70)' |
+| `cov_alt_clmax` | 0.17 | Table 2 'ALT on CLmax' 0.17 (RSE 75.7%) |
+| ALT reference | 49 U/L | Figure 4A 'Median ALT (U/L)' line (see Assumptions) |
+| `lfdepot_tablet` (F tablet) | log(0.8) | Table 2 'F1 TAB' 0.8 (RSE 22.1%) |
+| `lfdepot_dose50` (D50) | log(39.04) mg/m^2 | Table 2 'D50 SUS (mg/BSA)' 39.04 (RSE 14.1%) |
+| `cov_conmed_ppi_fdepot` | -0.31 | Table 2 'FPPI on Fsus' -0.31; Figure 4C (see Assumptions) |
+| `etalclmax` | 0.20727 = log(1 + 0.48^2) | Table 2 'IIV %CV' 48% (RSE 37.5%) |
+| `etalvc` | fixed(0.40823) = log(1 + 0.71^2) | Table 2 'IIV %CV' 71% (fixed) |
+| `addSd` | 0.41 mg/L | Table 2 'Add Error (mg/L)' 0.41 |
+| `propSd` | 0.46 | Table 2 'Prop Error (%)' 46 |
+| Suspension F | `1 - D/(D + D50)`, D = dose/BSA | Table 1 header |
+| Categorical / continuous covariate forms | `(1 + theta)`, `(COV/median)^theta` | Table 1 header; Figure 4 |
+| Saturable clearance | `CL = CLmax * Km / (Km + C)` | Figure 4D; abstract Results |
+| One compartment, first-order absorption | `d/dt(depot)`, `d/dt(central)` | Abstract Results; poster 'Base model: 1-comp, 1st order absorption' |
+| Residual error | `add(addSd) + prop(propSd)` | Abstract Results; poster 'ADD plus PROP residual error' |
+| **Adult model** | | |
+| `lclmax` (CLsat) | log(12.11) L/h | Figure 1B inset 'CLsat (L/h)' 12.11 (RSE 4.5%) |
+| `lkm` (Km) | log(0.49) mg/L | Figure 1B inset 'Km (mg/L)' 0.49 (RSE 13.3%) |
+| `lvc` (V1) | log(96.8) L | Figure 1B inset 'V1 (L)' 96.8 |
+| `lq` (Q) | log(47.84) L/h | Figure 1B inset 'Q (L/hr)' 47.84 |
+| `lvp` (V2) | log(163.37) L | Figure 1B inset 'V2 (L)' 163.37 |
+| `propSd` | 0.18 | Figure 1B inset 'Prop Error' 18% |
+| `etalclmax`, `etalvc` | fixed(0) | Not reported (see Assumptions) |
+| Two compartments, saturable clearance | ODEs | Figure 1B; abstract ('bi-exponential distribution and elimination, with saturable clearance') |
+
+# Known-answer checks against poster Figure 4 and Figure 1B
+
+Poster Figure 4 plots the paediatric model's typical-value covariate and
+clearance relationships for a 70 kg patient, and Figure 1B the adult
+clearance-concentration curve. The checks below read the clearance `cl` and the
+bioavailability `f_dose` back out of the packaged models (rather than
+recomputing them by hand) and compare them with the closed forms and with the
+values read off the figures. To evaluate clearance at a chosen concentration
+`C`, each virtual subject receives an IV bolus of `C * V` into `central` and is
+observed at the same time; the observation follows the dose.
+
+```{r known-answer}
+mod <- readModelDb("Kane_2022_posaconazole")
+mod_typ <- rxode2::zeroRe(mod)
+mod_adult <- readModelDb("Kane_2022_posaconazole_adult")
+mod_adult_typ <- rxode2::zeroRe(mod_adult)
+
+# Bolus amount C * V at time 0, observed at time 0.
+cl_at_conc <- function(model, conc, vol, covs) {
+  ev <- bind_rows(
+    tibble(id = seq_along(conc), time = 0, evid = 1L, amt = conc * vol, cmt = "central"),
+    tibble(id = seq_along(conc), time = 0, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    arrange(id, desc(evid))
+  ev <- bind_cols(ev, covs[ev$id, , drop = FALSE])
+  as.data.frame(rxode2::rxSolve(model, events = ev, addDosing = FALSE))
+}
+
+# Figure 4A: CL at C = Km (2 mg/L) against ALT for 70 kg.
+alt_grid <- c(6, 10, 49, 100, 1000)
+covs_alt <- tibble(
+  WT = 70, BSA = 1.8, ALT = alt_grid, FORM_TABLET = 0L,
+  CONMED_PPI = 0L, DOSE_POSACONAZOLE_MG = 0
+)
+fig4a <- cl_at_conc(mod_typ, conc = rep(2, length(alt_grid)), vol = 250, covs = covs_alt) |>
+  mutate(ALT = alt_grid, closed_form = 12 * 2 / (2 + 2) * (ALT / 49)^0.17)
+stopifnot(!anyNA(fig4a$cl), max(abs(fig4a$Cc - 2)) < 1e-8)
+
+# Figure 4D: CL against concentration for 70 kg at the median ALT.
+conc_grid <- c(0.01, 0.1, 1, 2, 10, 100)
+covs_conc <- tibble(
+  WT = rep(70, length(conc_grid)), BSA = 1.8, ALT = 49, FORM_TABLET = 0L,
+  CONMED_PPI = 0L, DOSE_POSACONAZOLE_MG = 0
+)
+fig4d <- cl_at_conc(mod_typ, conc = conc_grid, vol = 250, covs = covs_conc) |>
+  mutate(conc = conc_grid, closed_form = 12 * 2 / (2 + conc))
+
+# Figure 1B: adult CL against concentration.
+fig1b <- cl_at_conc(mod_adult_typ, conc = conc_grid, vol = 96.8,
+                    covs = tibble(dummy = rep(0, length(conc_grid)))) |>
+  mutate(conc = conc_grid, closed_form = 12.11 * 0.49 / (0.49 + conc))
+
+stopifnot(
+  # Same parameters on both sides: pure numerical error.
+  max(abs(fig4a$cl / fig4a$closed_form - 1)) < 1e-6,
+  max(abs(fig4d$cl / fig4d$closed_form - 1)) < 1e-6,
+  max(abs(fig1b$cl / fig1b$closed_form - 1)) < 1e-6,
+  # Figure 4A: the red 'CL = 6 L/hr/70Kg' line crosses the curve at the median
+  # ALT; the curve runs from about 4.2 (ALT 6 U/L) to 10 L/h (ALT 1000 U/L).
+  abs(fig4a$cl[alt_grid == 49] - 6) < 1e-6,
+  abs(fig4a$cl[alt_grid == 1000] - 10) < 0.2,
+  abs(fig4a$cl[alt_grid == 6] - 4.2) < 0.2,
+  # Figure 4D: about 12 L/h at 0.01 mg/L, 6 L/h at Km = 2 mg/L.
+  abs(fig4d$cl[1] - 12) < 0.1,
+  abs(fig4d$cl[conc_grid == 2] - 6) < 1e-6
+)
+
+bind_rows(
+  fig4a |> transmute(Figure = "4A (C = 2 mg/L)", Input = paste("ALT", ALT, "U/L"), cl, closed_form),
+  fig4d |> transmute(Figure = "4D (ALT 49 U/L)", Input = paste(conc, "mg/L"), cl, closed_form),
+  fig1b |> transmute(Figure = "1B (adult)", Input = paste(conc, "mg/L"), cl, closed_form)
+) |>
+  mutate(across(c(cl, closed_form), \(x) signif(x, 4))) |>
+  rename("Model CL (L/h, 70 kg)" = cl, "Closed form" = closed_form) |>
+  knitr::kable(caption = "Typical clearance read back from the packaged models.")
+```
+
+```{r figure-4c}
+# Figure 4C: suspension bioavailability against dose per BSA, with and without
+# a PPI. BSA = 1 m^2 so DOSE_POSACONAZOLE_MG is the dose in mg/m^2.
+dose_grid <- c(50, 100, 227, 500)
+f_cases <- tidyr::crossing(dose = dose_grid, CONMED_PPI = c(0L, 1L)) |>
+  mutate(id = row_number())
+f_ev <- f_cases |>
+  transmute(
+    id, time = 0, evid = 0L, amt = 0, cmt = "central",
+    WT = 70, BSA = 1, ALT = 49, FORM_TABLET = 0L, CONMED_PPI,
+    DOSE_POSACONAZOLE_MG = dose
+  )
+f_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = f_ev))
+fig4c <- f_cases |>
+  mutate(
+    f_model = f_sim$f_dose[match(id, f_sim$id)],
+    closed_form = (1 - dose / (dose + 39.04)) * (1 - 0.31 * CONMED_PPI)
+  )
+stopifnot(
+  !anyNA(fig4c$f_model),
+  max(abs(fig4c$f_model - fig4c$closed_form)) < 1e-10,
+  # Read off Figure 4C at 50 mg/m^2 (left end of both curves) and at the
+  # median suspension dose of 227 mg/m^2.
+  abs(fig4c$f_model[fig4c$dose == 50 & fig4c$CONMED_PPI == 0] - 0.44) < 0.02,
+  abs(fig4c$f_model[fig4c$dose == 50 & fig4c$CONMED_PPI == 1] - 0.30) < 0.02,
+  abs(fig4c$f_model[fig4c$dose == 227 & fig4c$CONMED_PPI == 0] - 0.15) < 0.02
+)
+fig4c |>
+  mutate(across(c(f_model, closed_form), \(x) signif(x, 4))) |>
+  select(dose, CONMED_PPI, f_model, closed_form) |>
+  rename(
+    "Suspension dose (mg/m^2)" = dose, "PPI" = CONMED_PPI,
+    "Model F" = f_model, "Closed form" = closed_form
+  ) |>
+  knitr::kable(caption = "Suspension bioavailability (replicates Figure 4C).")
+
+curve_ev <- tidyr::crossing(dose = exp(seq(log(50), log(600), length.out = 60)),
+                            CONMED_PPI = c(0L, 1L)) |>
+  mutate(id = row_number(), time = 0, evid = 0L, amt = 0, cmt = "central",
+         WT = 70, BSA = 1, ALT = 49, FORM_TABLET = 0L,
+         DOSE_POSACONAZOLE_MG = dose)
+curve_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = curve_ev)) |>
+  mutate(ppi = ifelse(curve_ev$CONMED_PPI[match(id, curve_ev$id)] == 1, "TVF2 * FPPI", "TVF2"),
+         dose = curve_ev$dose[match(id, curve_ev$id)])
+ggplot(curve_sim, aes(dose, f_dose, colour = ppi)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 227, colour = "orange") +
+  scale_x_log10() +
+  scale_colour_manual(values = c("TVF2" = "black", "TVF2 * FPPI" = "red")) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Suspension dose (mg/m^2)", y = "Suspension bioavailability", colour = NULL,
+       caption = "Replicates Figure 4C of Kane 2022 (orange: median suspension dose 227 mg/m^2).") +
+  theme_bw()
+```
+
+# Typical concentrations by formulation against poster Figure 3E
+
+Poster Figure 3E gives the median observed TDM concentration by formulation:
+1.81 mg/L after IV, 1.96 mg/L after tablet and 0.52 mg/L after suspension
+dosing. As a structural check, the typical-value model is run to steady state
+for a child with the formulation's median weight and median mg/kg dose
+(Figure 3B, 3D), at the median ALT, and the average steady-state concentration
+over one dosing interval (PKNCA `cav`) is compared with those medians. The
+dosing intervals are not stated in the abstract or poster and are assumptions:
+IV and tablet once daily, suspension every 8 hours; the IV infusion is assumed
+to run over 90 minutes. The suspension child takes a PPI, as at 69 percent of
+levels; the BSA (0.69 m^2) is the Mosteller value for 16.15 kg and an assumed
+height of 106 cm. Doses are given for 20 days and the last interval is
+analysed.
+
+```{r figure-3e}
+fig3e_arms <- tibble::tribble(
+  ~formulation,  ~WT,   ~mgkg, ~tau, ~cmt,      ~FORM_TABLET, ~CONMED_PPI, ~BSA, ~obs_median,
+  "IV",          34.95, 4.47,  24,   "central", 0L,           0L,          1.17, 1.81,
+  "Tablet",      43.95, 5.69,  24,   "depot",   1L,           0L,          1.35, 1.96,
+  "Suspension",  16.15, 9.25,   8,   "depot",   0L,           1L,          0.69, 0.52
+) |>
+  mutate(id = row_number(), amt = WT * mgkg, n_dose = 20 * 24 / tau)
+
+ss_doses <- fig3e_arms |>
+  rowwise() |>
+  reframe(id, formulation, tau, cmt, amt, time = seq(0, by = tau, length.out = n_dose)) |>
+  mutate(evid = 1L, rate = ifelse(cmt == "central", amt / 1.5, 0))
+ss_obs <- fig3e_arms |>
+  rowwise() |>
+  reframe(id, formulation, tau,
+          time = 480 - tau + seq(0, tau, length.out = 97)) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+ss_ev <- bind_rows(ss_doses, ss_obs) |>
+  left_join(fig3e_arms |> select(id, WT, BSA, FORM_TABLET, CONMED_PPI,
+                                 DOSE_POSACONAZOLE_MG = amt), by = "id") |>
+  mutate(ALT = 49) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, everything())
+
+ss_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = ss_ev, keep = "formulation",
+                                        maxsteps = 500000L))
+stopifnot(!anyNA(ss_sim$Cc), all(ss_sim$Cc >= -1e-6 * max(ss_sim$Cc)))
+
+ss_conc <- ss_sim |>
+  mutate(tad = time - (480 - fig3e_arms$tau[match(id, fig3e_arms$id)])) |>
+  select(id, formulation, tad, Cc)
+ss_dose <- fig3e_arms |>
+  transmute(id, formulation, tad = 0, amt)
+ss_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(ss_conc, Cc ~ tad | formulation + id),
+  PKNCA::PKNCAdose(ss_dose, amt ~ tad | formulation + id),
+  intervals = bind_rows(lapply(seq_len(nrow(fig3e_arms)), function(i) {
+    data.frame(id = fig3e_arms$id[i], formulation = fig3e_arms$formulation[i],
+               start = 0, end = fig3e_arms$tau[i], cav = TRUE, cmax = TRUE, cmin = TRUE)
+  }))
+))
+ss_res <- as.data.frame(ss_nca$result) |>
+  select(formulation, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(fig3e_arms |> select(formulation, obs_median), by = "formulation") |>
+  mutate(pct_diff = 100 * (cav / obs_median - 1))
+
+ss_res |>
+  mutate(across(c(cmin, cav, cmax), \(x) signif(x, 3)), pct_diff = round(pct_diff)) |>
+  select(formulation, cmin, cav, cmax, obs_median, pct_diff) |>
+  rename(
+    "Formulation" = formulation,
+    "Simulated Cmin (mg/L)" = cmin,
+    "Simulated Cavg (mg/L)" = cav,
+    "Simulated Cmax (mg/L)" = cmax,
+    "Observed median, Figure 3E (mg/L)" = obs_median,
+    "Cavg vs observed (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical steady-state concentrations against the observed medians of poster Figure 3E.")
+
+stopifnot(
+  # Deterministic typical-value solves. The observed medians are of sparse TDM
+  # samples at varying times and doses, and the dosing intervals are assumed,
+  # so the bound is loose; a mis-transcribed CLmax, Km, F or D50 moves Cavg by
+  # far more than this.
+  all(abs(ss_res$pct_diff) < 30)
+)
+```
+
+The IV and tablet averages land within about 5 percent of the observed
+medians. The suspension average is about a quarter above its observed median,
+but it reproduces the roughly three-fold lower suspension concentrations that
+the saturable, PPI-reduced suspension bioavailability produces; the observed
+median is of sparse TDM samples rather than an interval average, and the
+suspension dosing interval is an assumption.
+
+# Adult intravenous dose escalation (poster Figure 1A)
+
+Replicates the five panels of poster Figure 1A with the adult model: single IV
+doses of 50 to 300 mg in a typical healthy adult. The infusion duration of the
+Kersemaekers study is not given in the abstract or poster; 90 minutes is
+assumed. With saturable clearance the dose-normalised AUC rises with dose.
+
+```{r adult-sim, fig.width = 8, fig.height = 3.5}
+adult_doses <- c(50, 100, 150, 200, 300)
+adult_times <- sort(unique(c(seq(0, 2, by = 0.1), seq(2, 72, by = 0.5))))
+adult_ev <- bind_rows(
+  tibble(id = seq_along(adult_doses), dose = adult_doses, time = 0, evid = 1L,
+         amt = adult_doses, rate = adult_doses / 1.5, cmt = "central"),
+  tidyr::crossing(tibble(id = seq_along(adult_doses), dose = adult_doses),
+                  time = adult_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+adult_sim <- as.data.frame(rxode2::rxSolve(mod_adult_typ, events = adult_ev, keep = "dose"))
+stopifnot(!anyNA(adult_sim$Cc), all(adult_sim$Cc >= -1e-6 * max(adult_sim$Cc)))
+
+# The log axis cannot show the pre-infusion zero, so plot from the first
+# post-dose time.
+adult_plot <- adult_sim[adult_sim$time >= 0.1, ]
+ggplot(adult_plot, aes(time, Cc)) +
+  geom_line(colour = "red") +
+  facet_wrap(~ paste(dose, "mg"), nrow = 1) +
+  scale_y_log10(limits = c(0.01, 3)) +
+  labs(x = "Time (h)", y = "Posaconazole (mg/L)",
+       caption = "Replicates the shape of Figure 1A of Kane 2022 (typical adult, 90 min infusion assumed).") +
+  theme_bw()
+```
+
+```{r adult-nca}
+adult_conc <- adult_sim |>
+  mutate(dose_group = paste(dose, "mg")) |>
+  select(id, dose_group, time, Cc)
+adult_conc <- bind_rows(
+  adult_conc,
+  adult_conc |> distinct(id, dose_group) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, dose_group, time, .keep_all = TRUE) |>
+  arrange(id, time)
+adult_dose <- adult_ev |>
+  filter(evid == 1) |>
+  transmute(id, dose_group = paste(dose, "mg"), time, amt)
+adult_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(adult_conc, Cc ~ time | dose_group + id),
+  PKNCA::PKNCAdose(adult_dose, amt ~ time | dose_group + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+adult_res <- as.data.frame(adult_nca$result) |>
+  select(dose_group, PPTESTCD, PPORRES) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(dose = as.numeric(sub(" mg", "", dose_group)),
+         auc_per_dose = aucinf.obs / dose) |>
+  arrange(dose)
+
+adult_res |>
+  mutate(across(c(cmax, aucinf.obs, half.life, auc_per_dose), \(x) signif(x, 3))) |>
+  select(dose_group, cmax, tmax, aucinf.obs, auc_per_dose, half.life) |>
+  rename(
+    "Dose" = dose_group, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs, "AUC0-inf / dose (h/L)" = auc_per_dose,
+    "Terminal half-life (h)" = half.life
+  ) |>
+  knitr::kable(caption = "PKNCA of the typical adult IV dose-escalation profiles.")
+
+stopifnot(
+  # Saturable clearance: dose-normalised exposure increases with dose, and
+  # because CL = CLsat * Km / (Km + C) < CLsat it always exceeds 1 / CLsat.
+  all(diff(adult_res$auc_per_dose) > 0),
+  all(adult_res$auc_per_dose > 1 / 12.11)
+)
+```
+
+The poster prints no NCA values for these profiles, so no side-by-side NCA
+comparison is possible.
+
+# Paediatric variability by formulation (poster Figure 5)
+
+A stochastic simulation with the paediatric model's between-subject variability
+and residual error, for 100 virtual children per formulation at the
+formulation-median weight, dose and dosing interval used above (steady state,
+last interval), shows the spread of concentrations against time after the last
+dose, in the form of the prediction-corrected VPCs of poster Figure 5 (which
+span roughly 0.1 to 10 mg/L). Weight is drawn log-normally around the
+formulation median (20 percent CV); ALT is held at the median.
+
+```{r vpc, fig.width = 8, fig.height = 3.5}
+rxode2::rxSetSeed(2022)
+set.seed(2022)
+n_per_arm <- 100L
+vpc_subj <- fig3e_arms |>
+  select(formulation, WT_med = WT, mgkg, tau, cmt, FORM_TABLET, CONMED_PPI) |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(
+    id = row_number(),
+    WT = WT_med * exp(rnorm(n(), 0, 0.2)),
+    BSA = sqrt(WT * ifelse(formulation == "Suspension", 106,
+                           ifelse(formulation == "IV", 140, 152)) / 3600),
+    amt = round(WT * mgkg),
+    n_dose = 10 * 24 / tau
+  )
+vpc_doses <- vpc_subj |>
+  rowwise() |>
+  reframe(id, tau, cmt, amt, time = seq(0, by = tau, length.out = n_dose)) |>
+  mutate(evid = 1L, rate = ifelse(cmt == "central", amt / 1.5, 0))
+vpc_obs <- vpc_subj |>
+  rowwise() |>
+  reframe(id, tau, time = 240 - tau + seq(0, tau, length.out = 25)) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+vpc_ev <- bind_rows(vpc_doses, vpc_obs) |>
+  left_join(vpc_subj |> select(id, formulation, WT, BSA, FORM_TABLET, CONMED_PPI,
+                               DOSE_POSACONAZOLE_MG = amt), by = "id") |>
+  mutate(ALT = 49) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, everything())
+
+vpc_sim <- as.data.frame(rxode2::rxSolve(mod, events = vpc_ev, keep = "formulation",
+                                         maxsteps = 500000L))
+stopifnot(!anyNA(vpc_sim$Cc), !anyNA(vpc_sim$sim))
+
+vpc_sum <- vpc_sim |>
+  mutate(tald = time - (240 - vpc_subj$tau[match(id, vpc_subj$id)])) |>
+  group_by(formulation, tald) |>
+  summarise(p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5),
+            p95 = quantile(sim, 0.95), .groups = "drop")
+
+ggplot(vpc_sum, aes(tald, p50)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0.01), ymax = p95), fill = "grey80") +
+  geom_line() +
+  facet_wrap(~ factor(formulation, levels = c("IV", "Tablet", "Suspension"))) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  labs(x = "Time after last dose (h)", y = "Posaconazole (mg/L)",
+       caption = "Median and 90% interval of simulated concentrations; compare Figure 5 of Kane 2022.") +
+  theme_bw()
+
+# Robust centre check, independent of which subjects land in the tails.
+vpc_med <- vpc_sim |> group_by(formulation) |> summarise(med = median(Cc), .groups = "drop")
+stopifnot(
+  vpc_med$med[vpc_med$formulation == "Suspension"] <
+    vpc_med$med[vpc_med$formulation == "Tablet"]
+)
+```
+
+# Assumptions and deviations
+
+* **Source is a conference abstract and poster.** All values come from the
+  PAGE 30 abstract and its poster. The later full paper (Antimicrob Agents
+  Chemother 2023;67(7):e0007723) was not used; its final model may differ.
+* **Errata -- Km.** The abstract reports Km = 0.5 mg/L (CLsat 12 L/h) from the
+  adult IV fit, and the adult model here uses the poster's Figure 1B value of
+  0.49 mg/L. The final paediatric model instead fixes Km at 2 mg/L, a value
+  optimised by a sensitivity analysis on the paediatric data (poster text and
+  Table 2); the paediatric model uses 2 mg/L.
+* **Errata -- abstract vs poster values.** The abstract gives the proportional
+  error as 43% (RSE 33%), tablet F 0.80 (RSE 21.2%), D50 39.0 mg/BSA
+  (RSE 13.9%) and IIV on CL 48% (RSE 34.4%); the poster's Table 2 gives 46%
+  (RSE 28), 0.8 (22.1), 39.04 (14.1) and 48% (37.5). The poster (final model,
+  OFV 196.68) is used. The abstract also lists the plasma level range as
+  "10 to 11,400 ng/L", which is not consistent with the mg/L-scale
+  concentrations of the poster figures (presumably ng/mL); the model works in
+  mg/L throughout. The abstract names NONMEM 7.3 and the poster NONMEM 7.4.
+* **Errata -- PPI effect sign.** Poster Table 1 prints the categorical
+  covariate model as `(1 - theta)` and Table 2 prints theta = -0.31, which
+  together would give a 31 percent *increase* in suspension bioavailability.
+  Figure 4C shows the PPI curve ('TVF2 * FPPI') 31 percent *below* the no-PPI
+  curve (0.30 against 0.44 at 50 mg/m^2), and the poster's conclusions describe
+  a previously reported PPI reduction. The model uses the multiplier
+  `(1 + cov_conmed_ppi_fdepot * CONMED_PPI)` = 0.69 with a PPI, which matches
+  Figure 4C.
+* **Errata -- median ALT not printed.** ALT enters as `(ALT/median)^0.17`
+  (Table 1 header) but the cohort median ALT is not stated. The value 49 U/L
+  is read from the 'Median ALT (U/L)' reference line of Figure 4A (48.8 U/L
+  on its log axis), where the plotted clearance at C = Km is exactly
+  CLmax/2 = 6 L/h/70 kg; the curve's end point (10 L/h at 1000 U/L) agrees.
+* **Dose per BSA.** The suspension bioavailability uses `D` in mg/BSA
+  (Table 2), plotted in mg/m^2 (Figure 4C). The poster does not say whether
+  `D` is one administration or a daily total. The per-administration reading
+  is used, following the same group's Boonsathorn 2019 control stream; it is
+  supported by the formulation medians, since the median suspension dose of
+  9.25 mg/kg in a 16.15 kg child (about 0.69 m^2) is about 218 mg/m^2,
+  matching the 227 mg/m^2 median of Figure 4C, and likewise 5.69 mg/kg in a
+  43.95 kg tablet patient is about 185 mg/m^2 against 187 mg/m^2 in Figure 4B.
+  The BSA formula is not stated.
+* **IIV conversion.** The poster reports IIV as %CV. The variances use
+  `omega^2 = log(1 + CV^2)` (0.20727 for 48%, 0.40823 for 71%). The same
+  group's Boonsathorn 2019 paper printed %CV as `100 * sqrt(omega^2)`; under
+  that reading the variances would be 0.2304 and 0.5041.
+* **No allometry on ka.** The poster's allometric equations cover CL and V
+  only, and weight on ka was tested and rejected (Table 1 run 10), so ka has
+  no weight term (unlike Boonsathorn 2019).
+* **Tablet F and the IV reference.** IV doses are given into `central` with
+  F = 1; tablet doses into `depot` with the estimated F of 0.8, and
+  suspension doses into `depot` with the dose- and PPI-dependent F. A dose's
+  formulation is set by `FORM_TABLET` on its record.
+* **ALT applies to CLmax.** Table 2 labels the effect 'ALT on CLmax' and
+  Figure 4A plots it as a multiplier of the clearance.
+* **Adult model IIV.** The Figure 1B estimates table lists no between-subject
+  variability; the fit was to one published profile per dose level. The IIV
+  terms are fixed to zero (`etalclmax`, `etalvc`) and the model is a
+  typical-value model. The number of subjects and the infusion duration of the
+  adult study are not given in the abstract or poster.
+* **Simulation design.** Dosing intervals (IV and tablet once daily,
+  suspension every 8 hours), the 90-minute IV infusion, the heights used for
+  BSA and the weight spread in the variability simulation are assumptions made
+  for illustration; none affects the model itself.
+* **BLQ handling and covariates not retained.** The M3 method for BLQ data is
+  an estimation choice with no simulation counterpart. Diarrhoea (on
+  suspension F and on clearance), albumin (on V and Km), dose on tablet F, PPI
+  on tablet F and weight on ka were tested and not retained (Table 1).

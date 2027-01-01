@@ -97,6 +97,8 @@ Shinha_2020_irinotecan_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("viability_ref")
+
   ini({
     # Chip design constants (Table II, 'w/o inhibitors' column = Table I 'w/
     # bypass channel' column). Determined from the chip design, not estimated

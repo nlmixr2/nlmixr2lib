@@ -83,7 +83,7 @@ main-text equations are the narrative form of the same mass balance.
 | `absorption = ka * depot * fdepot` | Suppl. `Absorption = Ka*D*F` |
 | Tissue concentrations `c_<organ>` | Suppl. `{Calculation of total concentrations - mg/L}` |
 | `c_venous_plasma = c_venous / bpr` (the observable) | Suppl. `Cplasmavenous = Cvenous/BP` |
-| `cu_liver`, `cu_kidney` | Suppl. `{Calculation of free concentrations - mg/L}` |
+| `c_liver_unbound`, `c_kidney_unbound` | Suppl. `{Calculation of free concentrations - mg/L}` |
 | `cl_met` microsomal scaling | Suppl. `{Clearance calculations}`; main text Eq. 3 |
 | `mppgl = 45` mg/g | Suppl. `MPPGL = 45` |
 | `bw = 70` kg | Suppl. `{Total tissue volumes - L}` `BW = 70` |
@@ -160,7 +160,7 @@ qc     <- unname(th[["qc_ml_per_s"]]) / 1000 * 60 * 60
 v_liver <- unname(th[["bw"]]) * unname(th[["fvol_liver"]])
 # Main text Eq. 3: the factor 60/1000 is (1000 g liver per L) x (60 min per h)
 # divided by (1e6 uL per L).
-cl_met <- (unname(th[["clint"]]) / unname(th[["fumic"]])) *
+cl_met <- (unname(th[["clint"]]) / unname(th[["fu_microsomes"]])) *
   unname(th[["mppgl"]]) * v_liver * 60 / 1000
 q_hepatic <- qc * unname(th[["fq_hepatic"]])
 

@@ -1,0 +1,10 @@
+names:
+- renal
+type_qualifier: pathway
+role: The renal pathway of a clearance or elimination rate (`lcl_renal`). The place is `kidney`.
+example_models:
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Abouelhassan_2025_durlobactam.R
+- Adachi_2021_loxoprofen_pbpk.R
+gloss: pathway word
+section: Pathways

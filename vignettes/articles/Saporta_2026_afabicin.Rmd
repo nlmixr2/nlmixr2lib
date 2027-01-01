@@ -143,12 +143,12 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | kdeath | 0.179 /h (fixed) | `lkdeath` |
 | Bmax vitro / vivo | 9.86 log10 CFU/mL / 9.08 log10 CFU/g (fixed) | `lbmax`, `lbmax_thigh` |
 | RES vitro / vivo | 0.877 / 0.555 log10 | `addSd_log_cfu_invitro`, `addSd_log_cfu_thigh` |
-| F33591 | 0.437 | `finoc_atcc33591` |
+| F33591 | 0.437 | `f_inoculum_atcc33591` |
 | Ncirc,T0 | 6.23 log10 N/mL (fixed) | `lcirc0` |
 | MTT | 37.7 h (fixed) | `lmtt` |
-| Namp, NT0, NSW | 44.2, 50.5 h, 28.2 h (fixed) | `lnamp`, `lnt0`, `lnsw` |
+| Namp, NT0, NSW | 44.2, 50.5 h, 28.2 h (fixed) | `lamplitude_neutrophil_surge`, `ltime_peak_neutrophil_surge`, `lwidth_neutrophil_surge` |
 | kphag,max = kdig | 0.963 /h | `lkn_max` |
-| P/N50 | 114 CFU/N | `lpn50` |
+| P/N50 | 114 CFU/N | `lic50_phagocytosed_per_neutrophil` |
 | H | 0.475 | `lhill_pn` |
 | Emax vitro | 2.99 /h | `lemax` |
 | RatioEmax | 0.0796 | `lratio_emax_thigh` |
@@ -157,8 +157,8 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | Hill | 0.515 | `lhill` |
 | kon | 0.556 mL/(ug h) | `lkon` |
 | koff | 0.0139 /h (fixed) | `lkoff` |
-| AS50 | 0.784 | `lar50` |
-| Feedback exponent | 0.149 | `lgamma` (Supplementary text 1) |
+| AS50 | 0.784 | `lec50_adaptive_resistance` |
+| Feedback exponent | 0.149 | `lpow_feedback` (Supplementary text 1) |
 | fu | 0.02 | `fu` (Saporta 2024) |
 
 # Checks against values stated in the text
@@ -196,7 +196,7 @@ ev_ctrl <- data.frame(
   id = 1L, time = seq(0, 120, by = 1), evid = 0L, dvid = 2L,
   CP_AFABICIN_DESPHOSPHONO_MGL = 0
 )
-sim_neut <- solve_df(mod_tv, ev_ctrl, params = c(linoc_thigh = log(10^7.36)))
+sim_neut <- solve_df(mod_tv, ev_ctrl, params = c(linoculum_thigh = log(10^7.36)))
 
 ggplot(sim_neut, aes(time, neut_thigh / exp(th[["lcirc0"]]))) +
   geom_line() +
@@ -268,7 +268,7 @@ groups <- ctrl_obs |>
 ctrl_params <- groups |>
   transmute(
     id,
-    linoc_thigh = log(10^inoc),
+    linoculum_thigh = log(10^inoc),
     strain_atcc33591 = as.numeric(strain == "ATCC 33591")
   )
 ev_groups <- groups |>
@@ -348,9 +348,9 @@ surge peaks.
 ```{r immune-contribution}
 ev_one <- ev_ctrl |> filter(time <= 74)
 sim_immune <- bind_rows(
-  solve_df(mod_tv, ev_one, params = c(linoc_thigh = log(10^7.36))) |>
+  solve_df(mod_tv, ev_one, params = c(linoculum_thigh = log(10^7.36))) |>
     mutate(scenario = "Immunocompetent (final model)"),
-  solve_df(mod_tv, ev_one, params = c(linoc_thigh = log(10^7.36), lkn_max = log(1e-8))) |>
+  solve_df(mod_tv, ev_one, params = c(linoculum_thigh = log(10^7.36), lkn_max = log(1e-8))) |>
     mutate(scenario = "No phagocytosis")
 )
 ggplot(sim_immune, aes(time, log_cfu_thigh, linetype = scenario)) +
@@ -386,7 +386,7 @@ ev_cu <- tidyr::expand_grid(id = seq_along(cu_levels), time = seq(0, 74, by = 1)
     evid = 0L, dvid = 2L, cu = cu_levels[id],
     CP_AFABICIN_DESPHOSPHONO_MGL = ifelse(time >= 2, cu / 0.02, 0)
   )
-sim_cu <- solve_df(mod_tv, ev_cu, params = c(linoc_thigh = log(10^7.36)), keep = "cu")
+sim_cu <- solve_df(mod_tv, ev_cu, params = c(linoculum_thigh = log(10^7.36)), keep = "cu")
 
 ggplot(sim_cu, aes(time, log_cfu_thigh, colour = factor(cu))) +
   geom_line() +
@@ -406,7 +406,7 @@ stopifnot(all(diff(cu74$log_cfu_thigh) < 0))
 
 # The in vitro arm
 
-The in vitro system shares `gamma`, `Hill`, `kon`, `koff` and `AS50` with the
+The in vitro system shares `pow_feedback`, `Hill`, `kon`, `koff` and `AS50` with the
 thigh. A growth control approaches Bmax vitro (9.86 log10 CFU/mL), and static
 concentrations around the in vitro EC50 at an MIC of 0.008 mg/L
 (`0.008^0.185` = 0.41 mg/L) produce graded responses: delayed growth or
@@ -454,9 +454,9 @@ ev_h <- data.frame(
   CP_AFABICIN_DESPHOSPHONO_MGL = 0
 )
 sim_h <- bind_rows(
-  solve_df(mod_tv, ev_h, params = c(linoc_thigh = log(1e7), lcirc0 = log(1.69e6))) |>
+  solve_df(mod_tv, ev_h, params = c(linoculum_thigh = log(1e7), lcirc0 = log(1.69e6))) |>
     mutate(baseline = "1.69 x 10^6 /mL"),
-  solve_df(mod_tv, ev_h, params = c(linoc_thigh = log(1e7), lcirc0 = log(5e6))) |>
+  solve_df(mod_tv, ev_h, params = c(linoculum_thigh = log(1e7), lcirc0 = log(5e6))) |>
     mutate(baseline = "5 x 10^6 /mL")
 )
 ggplot(sim_h, aes(time, log_cfu_thigh, colour = baseline)) +
@@ -506,12 +506,12 @@ loaded only for consistency with the other articles.
   0.458 from the immune-response model before the drug-effect parameters were
   re-estimated jointly. The Table 1 value is used.
 * **Strain and inoculum are design inputs.** `mic` / `mic_thigh` default to
-  0.008 mg/L (ATCC 29213), `linoc_thigh` to 7.2 log10 CFU/g (the middle of the
-  7.14 to 7.36 treated-group inocula in Table 2) and `linoc` to 6 log10 CFU/mL.
+  0.008 mg/L (ATCC 29213), `linoculum_thigh` to 7.2 log10 CFU/g (the middle of the
+  7.14 to 7.36 treated-group inocula in Table 2) and `linoculum` to 6 log10 CFU/mL.
   `strain_atcc33591 = 1` applies the F33591 inoculum bioavailability. Override
   these with `rxSolve(params = ...)`, per id where needed.
 * **beta is carried as the EC50 at an MIC of 1 mg/L** (`lec50`,
-  `lec50_thigh`), as in the Saporta 2024 models, and `gamma` as
+  `lec50_thigh`), as in the Saporta 2024 models, and `pow_feedback` as
   `cov_mic_ec50`. The feedback exponent 0.149 is printed in Supplementary text 1
   rather than Table 1 and is fixed.
 * **Units of P/N.** P is in CFU/g of thigh and the neutrophil count in

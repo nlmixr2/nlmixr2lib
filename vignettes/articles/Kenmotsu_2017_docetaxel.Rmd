@@ -254,7 +254,7 @@ curve <- rxode2::rxSolve(rxode2::zeroRe(mod_anc), events = sweep_ev, keep = "NEU
 # Equation 4 at fu*AUC = EC50 gives Emax / 2 in each stratum.
 half <- curve |>
   group_by(stratum) |>
-  summarise(at_ec50 = approx(fu_auc, nadir_anc_pct_decrease,
+  summarise(at_ec50 = approx(auc_course_unbound, nadir_anc_pct_decrease,
     xout = ifelse(first(NEUT) <= 4341, 0.101, 0.142)
   )$y)
 stopifnot(all(abs(half$at_ec50 - 84.5 / 2) < 0.5))
@@ -265,9 +265,9 @@ sim_nadir <- sim |>
 ggplot() +
   geom_point(
     data = sim_nadir,
-    aes(fu_auc, nadir_anc_pct_decrease, shape = age_group), alpha = 0.3
+    aes(auc_course_unbound, nadir_anc_pct_decrease, shape = age_group), alpha = 0.3
   ) +
-  geom_line(data = curve, aes(fu_auc, nadir_anc_pct_decrease, linetype = stratum), linewidth = 1) +
+  geom_line(data = curve, aes(auc_course_unbound, nadir_anc_pct_decrease, linetype = stratum), linewidth = 1) +
   scale_shape_manual(values = c(1, 16)) +
   scale_linetype_manual(values = c("solid", "dashed")) +
   coord_cartesian(xlim = c(0, 0.8), ylim = c(0, 100)) +
@@ -354,7 +354,7 @@ attr(cmp, "footnote")
 unbound <- sim_nadir |>
   group_by(age_group) |>
   summarise(
-    sim_fu_auc = mean(fu_auc),
+    sim_fu_auc = mean(auc_course_unbound),
     sim_pct = mean(nadir_anc_pct_decrease),
     sim_pct_sd = sd(nadir_anc_pct_decrease * (1 + 0.128 * rnorm(n()))),
     .groups = "drop"

@@ -124,6 +124,8 @@ Ogungbenro_2019_simvastatin <- function() {
     notes = "Data from the genotype-stratified single-dose study of Wagner et al.; demographics from Supplemental Table S1. Fitted in NONMEM 7.4 (FOCE-I) on log-transformed concentrations."
   )
 
+  paper_specific_parameters <- c("m_res", "m_res_acid", "m_res_hmsv", "m_res_hmsva", "m_res_dhsv")
+
   ini({
     # Simvastatin (SV) -- Table 1. CL and V are apparent (oral) values.
     lcl <- log(1300); label("Apparent SV total elimination clearance CLSLe/F (L/h)") # Table 1 SV CLSLe/F = 1300 L/h (bootstrap 1210-1450)

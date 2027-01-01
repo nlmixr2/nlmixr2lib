@@ -76,7 +76,7 @@ followed and every difference is noted below and in *Assumptions and deviations*
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | ODE | Supplement Eqs 3-5; `A2A_clean_tv_sim.txt` `ddt_Ad2`, `ddt_Ac2`, `ddt_Ap2` |
 | `d/dt(tumor)`, `tcd` | n/a | ODE | Supplement Eqs 6-7; `A2A_clean_tv_sim.txt` `ddt_Tum`, `xf` growth-arrest switch |
 | `ag`, `d/dt(tcell_naive)`, `d/dt(tcell_ctl)`, `iar` | n/a | ODE | Supplement Eqs 8-11; `A2A_clean_tv_sim.txt` `ddt_TN`, `ddt_CTL` |
-| `d/dt(pdl1)`, `pdl1free` | n/a | ODE | Supplement Eqs 12-13; `A2A_clean_tv_sim.txt` `ddt_PDL1`, `PDL1free` |
+| `d/dt(pdl1)`, `pdl1_unbound` | n/a | ODE | Supplement Eqs 12-13; `A2A_clean_tv_sim.txt` `ddt_PDL1`, `PDL1free` |
 | `d/dt(adenosine)`, `a2ar_occup`, `ado_suppr`, `isc` | n/a | ODE | Supplement Eqs 14-17; `A2A_clean_tv_sim.txt` `ddt_Ado`, `A2ARoccup`, `Ado_suppr`, `ISC` |
 | `lvmax_abs` | `log(12.6)` mg/day | fixed (stage-1 PK MLE, RSE 10.6%) | Table S2 `Vmaxabs_AZD4635`; `A2A_clean_tv_sim.txt` `Vmaxabs_azd` |
 | `lec50_abs` | `log(0.178)` mg | fixed (stage-1 PK MLE, RSE 21.9%) | Table S2 `EC50abs_AZD4635`; `A2A_clean_tv_sim.txt` `EC50abs_azd` |
@@ -87,35 +87,35 @@ followed and every difference is noted below and in *Assumptions and deviations*
 | `mw_azd` | `315.73` g/mol | fixed | Table S2 `MW_AZD4635` (PubChem CID 86676119); `A2A_clean_tv_sim.txt` |
 | `kd_azd` | `13.43` nM | fixed (in vitro MLE) | `A2A_clean_tv_sim.txt` `Kd_azd = 13.43` (Table S2 misprints `0.013 nM`, i.e. 0.013 uM) |
 | `ka_mab` | `8.0` 1/day | fixed (Kosinsky 2018) | Table S2 `ka`; `A2A_clean_tv_sim.txt` `kainput1` |
-| `convf_mab` | `6.66` nmol/mg | fixed | `A2A_clean_tv_sim.txt` `convF1 = 6.66` (10/1.5, MW ~150 kDa) |
+| `nmol_per_mg_antibody` | `6.66` nmol/mg | fixed | `A2A_clean_tv_sim.txt` `convF1 = 6.66` (10/1.5, MW ~150 kDa) |
 | `vc_mab` | `0.003` L | fixed (Kosinsky 2018) | Table S2 `Vd`; `A2A_clean_tv_sim.txt` `Vc` |
 | `kel_mab` | `0.1` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `kelmab = 0.1` (Table S2 prints `0.15`) |
 | `kd_mab` | `30` nM | fixed (Kosinsky 2018) | Table S2 `KD`; `A2A_clean_tv_sim.txt` `Kd1` |
 | `lrbase_tumor` | `log(2.0545)` uL | estimated (RSE 31.7%) | `populationParameters.txt` `TVin_pop`; Table S2 `2.05` |
 | `cov_tumtp_mca205_rbase_tumor` | `0.69` | fixed | `populationParameters.txt` `beta_TVin_Model_MCA205`; Table S2 `0.69` |
-| `tvmax_tumor` | `3500` uL | fixed (assumed) | `populationParameters.txt` `TVmax_pop`; Table S2 `TVmax` |
+| `popmax_tumor` | `3500` uL | fixed (assumed) | `populationParameters.txt` `TVmax_pop`; Table S2 `TVmax` |
 | `kdeath_spont` | `0.01` 1/day | fixed (Kosinsky 2018) | `A2A_clean_tv_sim.txt` `d`; Table S2 `d0` |
 | `lr_tumor` | `log(0.5217)` 1/day | estimated (RSE 10.0%) | `populationParameters.txt` `r_pop`; Table S2 `0.522` |
-| `kpro_tn`, `kdif_tn`, `kel_tn`, `kapo_ctl` | `3.0`, `3.2`, `0.2`, `2.0` 1/day | fixed (Kosinsky 2018) | Table S2; `A2A_clean_tv_sim.txt` `kpro`, `kdif`, `kel`, `kapo` |
-| `beff` | `0.001` 1/(day*cell) | fixed (Kosinsky 2018) | `populationParameters.txt` `beff_pop`; Table S2 `bef` |
-| `lkln` | `log(209.674)` cells/day | estimated (RSE 5.47%) | `populationParameters.txt` `kLn_pop`; Table S2 `210` |
-| `lsl` | `log(4.5558)` uL/day | estimated (RSE 24.3%) | `populationParameters.txt` `sL_pop`; Table S2 `4.56` (CIV151 ref) |
-| `cov_study_civ226_sl`, `cov_study_civ227_sl`, `cov_study_civ258_sl` | `-0.7375`, `-0.7470`, `0.2613` | estimated (RSE 15.8%, 15.2%, 31.5%) | `populationParameters.txt` `beta_sL_Study_*`; Table S2 |
+| `kpro_tn`, `k_tcell_naive_tcell_ctl`, `kel_tn`, `k_apop_tcell_ctl` | `3.0`, `3.2`, `0.2`, `2.0` 1/day | fixed (Kosinsky 2018) | Table S2; `A2A_clean_tv_sim.txt` `kpro`, `kdif`, `kel`, `kapo` |
+| `kkill_tcell_ctl` | `0.001` 1/(day*cell) | fixed (Kosinsky 2018) | `populationParameters.txt` `beff_pop`; Table S2 `bef` |
+| `lkin_max_tcell_naive` | `log(209.674)` cells/day | estimated (RSE 5.47%) | `populationParameters.txt` `kLn_pop`; Table S2 `210` |
+| `lec50_antigen_tcell_naive_infiltration` | `log(4.5558)` uL/day | estimated (RSE 24.3%) | `populationParameters.txt` `sL_pop`; Table S2 `4.56` (CIV151 ref) |
+| `cov_study_civ226_ec50_antigen_tcell_naive_infiltration`, `cov_study_civ227_ec50_antigen_tcell_naive_infiltration`, `cov_study_civ258_ec50_antigen_tcell_naive_infiltration` | `-0.7375`, `-0.7470`, `0.2613` | estimated (RSE 15.8%, 15.2%, 31.5%) | `populationParameters.txt` `beta_sL_Study_*`; Table S2 |
 | `ag_norm` | `1` | fixed | `A2A_clean_tv_sim.txt` `Ag_fl = 1`; Table S2 `Ag_norm = 1` |
 | `kpdl1` | `1.0` 1/day | fixed (Kosinsky 2018) | Table S2 `kpdl`; implicit unit rate in `A2A_clean_tv_sim.txt` |
 | `lkp_pdl1` | `log(1279.917)` cells | estimated (RSE 32.5%) | `populationParameters.txt` `Kp_pop` (Table S2 prints initial value `478`) |
 | `kto_ado` | `1.0` 1/day | fixed (assumed) | Table S2 `kado`; `A2A_clean_tv_sim.txt` `km_to` |
-| `lvado` | `log(100000)` nM | fixed | `populationParameters.txt` `Vado_pop` (= `100 uM`, Table S2) |
-| `cov_tumtp_mc38_vado`, `cov_tumtp_mca205_vado` | `-0.5`, `-3` | fixed | `populationParameters.txt` `beta_Vado_Model_*`; Table S2 |
-| `kado_tumor` | `80` uL | fixed | `populationParameters.txt` `Kado_pop` (omitted from Table S2) |
-| `scf_ado` | `1` | fixed | `populationParameters.txt` `sCf_pop`; Table S2 `scF_Ado` |
+| `lconc_adenosine_tumor_max` | `log(100000)` nM | fixed | `populationParameters.txt` `Vado_pop` (= `100 uM`, Table S2) |
+| `cov_tumtp_mc38_conc_adenosine_tumor_max`, `cov_tumtp_mca205_conc_adenosine_tumor_max` | `-0.5`, `-3` | fixed | `populationParameters.txt` `beta_Vado_Model_*`; Table S2 |
+| `tumor_volume50_adenosine` | `80` uL | fixed | `populationParameters.txt` `Kado_pop` (omitted from Table S2) |
+| `sf_adenosine` | `1` | fixed | `populationParameters.txt` `sCf_pop`; Table S2 `scF_Ado` |
 | `kd_ado` | `1182` nM | fixed (in vitro MLE) | `A2A_clean_tv_sim.txt` `Kd_ado` (= `1.182 uM`, Table S2) |
 | `vmax_supr` | `0.7` | fixed | `A2A_clean_tv_sim.txt` `Vmax_supr = 0.7` (Table S2 prints `Fmax_A2Rs = 1`) |
 | `lic50_a2ar` | `log(1.8232)` | estimated (RSE 39.3%) | `populationParameters.txt` `IC50_pop` (omitted from Table S2) |
-| `lsr` | `log(57.052)` uL/day | estimated (RSE 38.5%) | `populationParameters.txt` `sR_pop`; Table S2 `57.1` (CT26 ref) |
-| `cov_tumtp_mc38_sr`, `cov_tumtp_mca205_sr` | `-0.1555`, `0.5308` | estimated (RSE 53.8%, 15.6%) | `populationParameters.txt` `beta_sR_Model_*`; Table S2 |
+| `lec50_antigen_immunosuppressive_infiltration` | `log(57.052)` uL/day | estimated (RSE 38.5%) | `populationParameters.txt` `sR_pop`; Table S2 `57.1` (CT26 ref) |
+| `cov_tumtp_mc38_ec50_antigen_immunosuppressive_infiltration`, `cov_tumtp_mca205_ec50_antigen_immunosuppressive_infiltration` | `-0.1555`, `0.5308` | estimated (RSE 53.8%, 15.6%) | `populationParameters.txt` `beta_sR_Model_*`; Table S2 |
 | `cd73_block`, `isc_block`, `vacc_boost`, `act_boost` | `0`, `0`, `0`, `0` | fixed (switches) | `A2A_clean_tv_sim.txt` `cd73`, `cytost`, `vacc`, `act` (Figure 4C scenarios) |
-| `etalsl`, `etalsr` | `0.10383`, `0.01872` (var) | estimated (SD RSE 7.47%, 29.4%) | `populationParameters.txt` `omega_sL = 0.3222`, `omega_sR = 0.1368` squared |
+| `etalec50_antigen_tcell_naive_infiltration`, `etalec50_antigen_immunosuppressive_infiltration` | `0.10383`, `0.01872` (var) | estimated (SD RSE 7.47%, 29.4%) | `populationParameters.txt` `omega_sL = 0.3222`, `omega_sR = 0.1368` squared |
 | `propSd_tumor` | `0.2709` | estimated (RSE 3.02%) | `populationParameters.txt` `b1`; Table S2 `b = 0.271` |
 
 ## Units and dimensional analysis
@@ -202,8 +202,8 @@ make_arm_events <- function(n, study_row, treatment, azd_mg = 0, mab_mg = 0,
 ## Figure 2: TME and tumor dynamics across syngeneic studies
 
 We simulate 40 virtual animals per study and treatment arm (16 arms total; well
-below the 200/arm cap) with the model's between-animal variability (`etalsl`,
-`etalsr`) active and `propSd_tumor` not applied to the noiseless state summary,
+below the 200/arm cap) with the model's between-animal variability (`etalec50_antigen_tcell_naive_infiltration`,
+`etalec50_antigen_immunosuppressive_infiltration`) active and `propSd_tumor` not applied to the noiseless state summary,
 mirroring the `simulx` simulations in `AZD4635_github.R`.
 
 ```{r figure-2-sim}
@@ -259,7 +259,7 @@ fig2_sum <- sim_fig2 |>
     ctl_q95   = quantile(tcell_ctl, 0.95),
     ado_q50   = quantile(ado_suppr, 0.50),
     isc_q50   = quantile(isc, 0.50),
-    pdl1_q50  = quantile(pdl1free, 0.50),
+    pdl1_q50  = quantile(pdl1_unbound, 0.50),
     .groups   = "drop"
   )
 ```
@@ -492,14 +492,14 @@ sim_f3_grp <- sim_f3 |>
 
 f3_sum <- sim_f3_grp |>
   tidyr::pivot_longer(
-    cols = c(tumor, cd8_tot, tcell_ctl, isc, pdl1),
+    cols = c(tumor, cd8_total, tcell_ctl, isc, pdl1),
     names_to = "metric",
     values_to = "value"
   ) |>
   dplyr::mutate(
     metric = factor(
       metric,
-      levels = c("tumor", "cd8_tot", "tcell_ctl", "isc", "pdl1"),
+      levels = c("tumor", "cd8_total", "tcell_ctl", "isc", "pdl1"),
       labels = c("Tumor volume (uL)", "Total CD8 (cells)", "dTeff (cells)", "ISC", "Total PD-L1")
     )
   ) |>
@@ -556,13 +556,13 @@ base_combo <- rxode2::rxSolve(rxmod0, ev_mc38_combo, returnType = "data.frame")$
 base_pars <- rxmod0$theta
 sens_params <- tibble::tribble(
   ~param,      ~label,    ~is_log,
-  "lkln",      "kLn",     TRUE,
-  "beff",      "beff",    FALSE,
+  "lkin_max_tcell_naive",      "kLn",     TRUE,
+  "kkill_tcell_ctl",      "kkill_tcell_ctl",    FALSE,
   "lr_tumor",  "r",       TRUE,
-  "lsr",       "sR",      TRUE,
-  "lsl",       "sL",      TRUE,
+  "lec50_antigen_immunosuppressive_infiltration",       "sR",      TRUE,
+  "lec50_antigen_tcell_naive_infiltration",       "sL",      TRUE,
   "ag_norm",   "Agnorm",  FALSE,
-  "lvado",     "VmaxAdo", TRUE,
+  "lconc_adenosine_tumor_max",     "VmaxAdo", TRUE,
   "lkp_pdl1",  "Kp",      TRUE
 )
 
@@ -894,13 +894,13 @@ c(day0 = round(s_tiny$tumor[1], 3),
     Kosinsky 2018 in `run01_finalref.mlxtran`); `run01_finalref.mlxtran`
     estimates `Kp_pop` by MLE and `populationParameters.txt` reports the final
     estimate `1279.917` cells (RSE 32.5%), which is implemented here.
-  * `kado_tumor` (`Kado = 80 uL`, fixed) and `lic50_a2ar` (`IC50_pop = 1.8232`,
+  * `tumor_volume50_adenosine` (`Kado = 80 uL`, fixed) and `lic50_a2ar` (`IC50_pop = 1.8232`,
     MLE, RSE 39.3%): both appear in Supplement Equations 14 and 16 (`EC50_Ado`
     and `EC50_A2Rs`) but were omitted from Table S2; both are taken from
     `populationParameters.txt` and `run01_finalref.mlxtran`.
   * `vmax_supr`: Table S2 prints `Fmax_A2Rs = 1`; `A2A_clean_tv_sim.txt` sets
     `Vmax_supr = 0.7`, which is implemented here.
-  * `convf_mab`: `A2A_clean_tv_sim.txt` applies `convF1 = 6.66 nmol/mg`
+  * `nmol_per_mg_antibody`: `A2A_clean_tv_sim.txt` applies `convF1 = 6.66 nmol/mg`
     (MW ~150 kDa) on mAb absorption into `central_mab`; this conversion is not
     tabulated in Table S2.
   * Growth-arrest switch `xf`: `A2A_clean_tv_sim.txt` sets `xf = 0` when
@@ -911,7 +911,7 @@ c(day0 = round(s_tiny$tumor[1], 3),
   as variances (`0.10383` and `0.01872`).
 * **Study labels for the two MCA205 experiments:** Individual parameter records
   in `estimatedIndividualParameters.txt` confirm that `CIV151` is the 4-arm
-  efficacy study (n = 40; reference for `sl`) and `CIV258` is the 5-arm
+  efficacy study (n = 40; reference for `ec50_antigen_tcell_naive_infiltration`) and `CIV258` is the 5-arm
   dose-finding study (n = 40; Vehicle, PD-L1 mAb, and Combo 10/25/50 mg/kg). In
   `AZD4635_github.R`, the figure-facet labels swap `"MCA205: 1"` / `"MCA205: 2"`
   between Figure 2 and Figure S5; this vignette labels each panel with its

@@ -328,6 +328,26 @@ Scholze_2020_linuron_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "n_concepti",
+    "qf_liver",
+    "qf_kidney",
+    "qf_wellp",
+    "qf_fat",
+    "qf_poorp",
+    "k_biliary",
+    "k_metab",
+    "k_trans1_yolk",
+    "k_trans1_chorio",
+    "k_trans2",
+    "k_change_m1",
+    "k_metab_m1",
+    "k_urine_m1",
+    "k_change_m2",
+    "k_metab_m2",
+    "k_urine_m2"
+  )
+
   ini({
     # =====================================================================
     # Physiological constants (Methods; Table S2). N_Concepti and RPlasma
@@ -377,13 +397,13 @@ Scholze_2020_linuron_pbpk <- function() {
     label("Linuron placenta:plasma partition coefficient (unitless)") # code P_Placenta = 4.3 (equals well-perfused; see vignette Errata re the text's 'poorly perfused' claim)
     kp_fetus <- fixed(1)
     label("Linuron fetus:plasma partition coefficient; set to 1 (unitless)") # Methods 'for all simulations KpFetus was set to 1'; code P_Fetus = 1
-    k_as <- fixed(0.5)
+    ka <- fixed(0.5)
     label("Linuron portal GI absorption rate constant into liver (L/h)") # Table 1 KAS 0.5; code K_AS
     k_biliary <- fixed(0)
     label("Linuron biliary excretion rate constant (L/h)") # Table 1 '--'; code K_Biliary = 0
-    k_feces <- fixed(0.08)
+    kfeces <- fixed(0.08)
     label("Linuron fecal excretion rate constant from gut (L/h)") # Table 1 KFeces 0.08; code K_Feces
-    k_urine <- fixed(0.05)
+    kurine <- fixed(0.05)
     label("Linuron urine excretion rate constant from kidney (L/h)") # Table 1 KUrine 0.05; code K_Urine
     k_metab <- fixed(1.0)
     label("Linuron hepatic metabolic rate constant to non-tracked metabolites (1/h)") # Table 1 KMetab total 1.0; code K_Metabolism
@@ -613,13 +633,13 @@ Scholze_2020_linuron_pbpk <- function() {
     # ==================================================================
     # Transfer and elimination rates (mg/h).
     # ==================================================================
-    rate_portal <- k_as * gut # Eq. 7
-    rate_feces <- k_feces * gut # Eq. 6
+    rate_portal <- ka * gut # Eq. 7
+    rate_feces <- kfeces * gut # Eq. 6
     rate_biliary <- k_biliary * cv_liver * v_liver # Eq. 8 (0 for linuron)
     rate_metab <- k_metab * cv_liver # Eq. 12
     rate_change_m1 <- k_change_m1 * cv_liver # parent -> M1
     rate_change_m2 <- k_change_m2 * cv_liver # parent -> M2
-    rate_urine <- k_urine * cv_kidney # Eq. 16
+    rate_urine <- kurine * cv_kidney # Eq. 16
     rate_yolk_fet <- ktr_yolk * cv_pla_yolk # Eq. 20
     rate_chorio_fet <- ktr_chorio * cv_pla_chorio # Eq. 24
     rate_fet_to_yolk <- k_trans2 * cv_fet_yolk # Eq. 28

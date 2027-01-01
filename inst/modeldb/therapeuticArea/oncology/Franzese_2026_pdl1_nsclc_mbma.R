@@ -203,6 +203,196 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "int_chemo",
+    "int_camrelizumab",
+    "int_cemiplimab",
+    "int_nivolumab",
+    "int_pembrolizumab",
+    "int_toripalimab",
+    "int_dostarlimab",
+    "int_budigalimab",
+    "int_retifanlimab",
+    "int_camr_chemo",
+    "int_nivo_chemo",
+    "int_pemb_chemo",
+    "int_sint_chemo",
+    "int_tisl_chemo",
+    "int_dost_chemo",
+    "int_tori_chemo",
+    "int_pemb_necit",
+    "int_nivo_bev",
+    "int_nivo_ipi",
+    "int_pemb_cc486",
+    "int_pemb_ipi",
+    "int_pemb_nk",
+    "int_dost_nira",
+    "int_camr_anlo",
+    "int_nivo_erlo",
+    "int_nivo_pegi",
+    "int_pemb_epac",
+    "int_pemb_enti",
+    "int_pemb_nira",
+    "int_pemb_pegi",
+    "int_pemb_ramu",
+    "int_camr_apat",
+    "int_avelumab",
+    "int_durvalumab",
+    "int_atezolizumab",
+    "int_atez_chemo",
+    "int_durv_chemo",
+    "int_avel_chemo",
+    "int_durv_trem_ch",
+    "int_atez_tira",
+    "int_durv_trem",
+    "int_atez_dara",
+    "int_atez_ipi",
+    "int_ipi_pac",
+    "int_bevacizumab",
+    "int_tremelimumab",
+    "ch_pfs_02",
+    "ch_pfs_03",
+    "ch_pfs_04",
+    "ch_pfs_05",
+    "ch_pfs_06",
+    "ch_pfs_07",
+    "ch_pfs_08",
+    "ch_pfs_09",
+    "ch_pfs_10",
+    "ch_pfs_11",
+    "ch_pfs_12",
+    "ch_pfs_13",
+    "ch_pfs_14",
+    "ch_pfs_15",
+    "ch_pfs_16",
+    "ch_pfs_17",
+    "ch_pfs_18",
+    "ch_pfs_19",
+    "ch_pfs_20",
+    "ch_pfs_21",
+    "ch_pfs_22",
+    "ch_pfs_23",
+    "ch_pfs_24",
+    "ch_pfs_25",
+    "ch_pfs_26",
+    "ch_pfs_27",
+    "ch_pfs_28",
+    "ch_pfs_29",
+    "ch_pfs_30_40",
+    "ch_pfs_41_56",
+    "lprob_event_os_month_01",
+    "lprob_event_os_month_02",
+    "lprob_event_os_month_03",
+    "lprob_event_os_month_04",
+    "lprob_event_os_month_05",
+    "lprob_event_os_month_06",
+    "lprob_event_os_month_07",
+    "lprob_event_os_month_08",
+    "lprob_event_os_month_09",
+    "lprob_event_os_month_10",
+    "lprob_event_os_month_11",
+    "lprob_event_os_month_12",
+    "lprob_event_os_month_13",
+    "lprob_event_os_month_14",
+    "lprob_event_os_month_15",
+    "lprob_event_os_month_16",
+    "lprob_event_os_month_17",
+    "lprob_event_os_month_18",
+    "lprob_event_os_month_19",
+    "lprob_event_os_month_20",
+    "lprob_event_os_month_21",
+    "lprob_event_os_month_22",
+    "lprob_event_os_month_23",
+    "lprob_event_os_month_24",
+    "lprob_event_os_month_25",
+    "lprob_event_os_month_26",
+    "lprob_event_os_month_27",
+    "lprob_event_os_month_28",
+    "lprob_event_os_month_29",
+    "lprob_event_os_month_30",
+    "lprob_event_os_month_31",
+    "lprob_event_os_month_32",
+    "lprob_event_os_month_33",
+    "lprob_event_os_month_34",
+    "lprob_event_os_month_35",
+    "lprob_event_os_month_36",
+    "lprob_event_os_month_37",
+    "lprob_event_os_month_38",
+    "lprob_event_os_month_39",
+    "lprob_event_os_month_40",
+    "lprob_event_os_month_41",
+    "lprob_event_os_month_42",
+    "lprob_event_os_month_43",
+    "lprob_event_os_month_44",
+    "lprob_event_os_month_45",
+    "lprob_event_os_month_46",
+    "lprob_event_os_month_47",
+    "lprob_event_os_month_48",
+    "lprob_event_os_month_49",
+    "lprob_event_os_month_50",
+    "lprob_event_os_month_51",
+    "lprob_event_os_month_52",
+    "lprob_event_os_month_53",
+    "lprob_event_os_month_54",
+    "lprob_event_os_month_55",
+    "lprob_event_os_month_56",
+    "lprob_event_os_month_57",
+    "lprob_event_os_month_58",
+    "lprob_event_os_month_59",
+    "lprob_event_os_month_60",
+    "lprob_event_os_month_61_63",
+    "lprob_event_os_month_64_66",
+    "lprob_event_os_month_67_69",
+    "lprob_event_os_month_70_72",
+    "lprob_event_os_month_73_75",
+    "lprob_event_pfs_month_01",
+    "lprob_event_pfs_month_02",
+    "lprob_event_pfs_month_03",
+    "lprob_event_pfs_month_04",
+    "lprob_event_pfs_month_05",
+    "lprob_event_pfs_month_06",
+    "lprob_event_pfs_month_07",
+    "lprob_event_pfs_month_08",
+    "lprob_event_pfs_month_09",
+    "lprob_event_pfs_month_10",
+    "lprob_event_pfs_month_11",
+    "lprob_event_pfs_month_12",
+    "lprob_event_pfs_month_13",
+    "lprob_event_pfs_month_14",
+    "lprob_event_pfs_month_15",
+    "lprob_event_pfs_month_16",
+    "lprob_event_pfs_month_17",
+    "lprob_event_pfs_month_18",
+    "lprob_event_pfs_month_19",
+    "lprob_event_pfs_month_20",
+    "lprob_event_pfs_month_21",
+    "lprob_event_pfs_month_22",
+    "lprob_event_pfs_month_23",
+    "lprob_event_pfs_month_24",
+    "lprob_event_pfs_month_25",
+    "lprob_event_pfs_month_26",
+    "lprob_event_pfs_month_27",
+    "lprob_event_pfs_month_28",
+    "lprob_event_pfs_month_29",
+    "lprob_event_pfs_month_30",
+    "lprob_event_pfs_month_31",
+    "lprob_event_pfs_month_32",
+    "lprob_event_pfs_month_33",
+    "lprob_event_pfs_month_34",
+    "lprob_event_pfs_month_35",
+    "lprob_event_pfs_month_36",
+    "lprob_event_pfs_month_37",
+    "lprob_event_pfs_month_38",
+    "lprob_event_pfs_month_39",
+    "lprob_event_pfs_month_40",
+    "lprob_event_pfs_month_41_43",
+    "lprob_event_pfs_month_44_46",
+    "lprob_event_pfs_month_47_49",
+    "lprob_event_pfs_month_50_52",
+    "lprob_event_pfs_month_53_55",
+    "lprob_event_pfs_month_56_58"
+  )
+
   ini({
     # ==========================================================================
     # ORR MODEL (Franzese 2026 Table 1 and Table S4)
@@ -301,71 +491,71 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
                                             0.0,      0.452929)  # Table 1 OS: 'eta_int ~ (0, 0.011^2), eta_ORR ~ (0, 0.673^2)' with 0 off-diagonal
 
     # -------- OS monthly baseline log(conditional death), Franzese 2026 Table S2 --------
-    p_os_01 <- fixed(-2.743) ; label("OS log(P_m) month 1; Table S2 (unitless)")   # Table S2 OS month 1
-    p_os_02 <- fixed(-2.502) ; label("OS log(P_m) month 2; Table S2 (unitless)")   # Table S2 OS month 2
-    p_os_03 <- fixed(-2.511) ; label("OS log(P_m) month 3; Table S2 (unitless)")   # Table S2 OS month 3
-    p_os_04 <- fixed(-2.449) ; label("OS log(P_m) month 4; Table S2 (unitless)")   # Table S2 OS month 4
-    p_os_05 <- fixed(-2.379) ; label("OS log(P_m) month 5; Table S2 (unitless)")   # Table S2 OS month 5
-    p_os_06 <- fixed(-2.402) ; label("OS log(P_m) month 6; Table S2 (unitless)")   # Table S2 OS month 6
-    p_os_07 <- fixed(-2.388) ; label("OS log(P_m) month 7; Table S2 (unitless)")   # Table S2 OS month 7
-    p_os_08 <- fixed(-2.410) ; label("OS log(P_m) month 8; Table S2 (unitless)")   # Table S2 OS month 8
-    p_os_09 <- fixed(-2.307) ; label("OS log(P_m) month 9; Table S2 (unitless)")   # Table S2 OS month 9
-    p_os_10 <- fixed(-2.408) ; label("OS log(P_m) month 10; Table S2 (unitless)")  # Table S2 OS month 10
-    p_os_11 <- fixed(-2.411) ; label("OS log(P_m) month 11; Table S2 (unitless)")  # Table S2 OS month 11
-    p_os_12 <- fixed(-2.426) ; label("OS log(P_m) month 12; Table S2 (unitless)")  # Table S2 OS month 12
-    p_os_13 <- fixed(-2.400) ; label("OS log(P_m) month 13; Table S2 (unitless)")  # Table S2 OS month 13
-    p_os_14 <- fixed(-2.409) ; label("OS log(P_m) month 14; Table S2 (unitless)")  # Table S2 OS month 14
-    p_os_15 <- fixed(-2.421) ; label("OS log(P_m) month 15; Table S2 (unitless)")  # Table S2 OS month 15
-    p_os_16 <- fixed(-2.482) ; label("OS log(P_m) month 16; Table S2 (unitless)")  # Table S2 OS month 16
-    p_os_17 <- fixed(-2.447) ; label("OS log(P_m) month 17; Table S2 (unitless)")  # Table S2 OS month 17
-    p_os_18 <- fixed(-2.554) ; label("OS log(P_m) month 18; Table S2 (unitless)")  # Table S2 OS month 18
-    p_os_19 <- fixed(-2.490) ; label("OS log(P_m) month 19; Table S2 (unitless)")  # Table S2 OS month 19
-    p_os_20 <- fixed(-2.578) ; label("OS log(P_m) month 20; Table S2 (unitless)")  # Table S2 OS month 20
-    p_os_21 <- fixed(-2.671) ; label("OS log(P_m) month 21; Table S2 (unitless)")  # Table S2 OS month 21
-    p_os_22 <- fixed(-2.677) ; label("OS log(P_m) month 22; Table S2 (unitless)")  # Table S2 OS month 22
-    p_os_23 <- fixed(-2.761) ; label("OS log(P_m) month 23; Table S2 (unitless)")  # Table S2 OS month 23
-    p_os_24 <- fixed(-2.814) ; label("OS log(P_m) month 24; Table S2 (unitless)")  # Table S2 OS month 24
-    p_os_25 <- fixed(-2.642) ; label("OS log(P_m) month 25; Table S2 (unitless)")  # Table S2 OS month 25
-    p_os_26 <- fixed(-2.743) ; label("OS log(P_m) month 26; Table S2 (unitless)")  # Table S2 OS month 26
-    p_os_27 <- fixed(-2.790) ; label("OS log(P_m) month 27; Table S2 (unitless)")  # Table S2 OS month 27
-    p_os_28 <- fixed(-2.912) ; label("OS log(P_m) month 28; Table S2 (unitless)")  # Table S2 OS month 28
-    p_os_29 <- fixed(-2.886) ; label("OS log(P_m) month 29; Table S2 (unitless)")  # Table S2 OS month 29
-    p_os_30 <- fixed(-2.884) ; label("OS log(P_m) month 30; Table S2 (unitless)")  # Table S2 OS month 30
-    p_os_31 <- fixed(-2.883) ; label("OS log(P_m) month 31; Table S2 (unitless)")  # Table S2 OS month 31
-    p_os_32 <- fixed(-2.392) ; label("OS log(P_m) month 32; Table S2 (unitless)")  # Table S2 OS month 32
-    p_os_33 <- fixed(-3.156) ; label("OS log(P_m) month 33; Table S2 (unitless)")  # Table S2 OS month 33
-    p_os_34 <- fixed(-2.923) ; label("OS log(P_m) month 34; Table S2 (unitless)")  # Table S2 OS month 34
-    p_os_35 <- fixed(-3.061) ; label("OS log(P_m) month 35; Table S2 (unitless)")  # Table S2 OS month 35
-    p_os_36 <- fixed(-3.444) ; label("OS log(P_m) month 36; Table S2 (unitless)")  # Table S2 OS month 36
-    p_os_37 <- fixed(-3.239) ; label("OS log(P_m) month 37; Table S2 (unitless)")  # Table S2 OS month 37
-    p_os_38 <- fixed(-3.266) ; label("OS log(P_m) month 38; Table S2 (unitless)")  # Table S2 OS month 38
-    p_os_39 <- fixed(-3.235) ; label("OS log(P_m) month 39; Table S2 (unitless)")  # Table S2 OS month 39
-    p_os_40 <- fixed(-3.471) ; label("OS log(P_m) month 40; Table S2 (unitless)")  # Table S2 OS month 40
-    p_os_41 <- fixed(-3.471) ; label("OS log(P_m) month 41; Table S2 (unitless)")  # Table S2 OS month 41
-    p_os_42 <- fixed(-3.471) ; label("OS log(P_m) month 42; Table S2 (unitless)")  # Table S2 OS month 42
-    p_os_43 <- fixed(-2.982) ; label("OS log(P_m) month 43; Table S2 (unitless)")  # Table S2 OS month 43
-    p_os_44 <- fixed(-2.982) ; label("OS log(P_m) month 44; Table S2 (unitless)")  # Table S2 OS month 44
-    p_os_45 <- fixed(-2.982) ; label("OS log(P_m) month 45; Table S2 (unitless)")  # Table S2 OS month 45
-    p_os_46 <- fixed(-3.497) ; label("OS log(P_m) month 46; Table S2 (unitless)")  # Table S2 OS month 46
-    p_os_47 <- fixed(-3.497) ; label("OS log(P_m) month 47; Table S2 (unitless)")  # Table S2 OS month 47
-    p_os_48 <- fixed(-3.497) ; label("OS log(P_m) month 48; Table S2 (unitless)")  # Table S2 OS month 48
-    p_os_49 <- fixed(-3.383) ; label("OS log(P_m) month 49; Table S2 (unitless)")  # Table S2 OS month 49
-    p_os_50 <- fixed(-3.383) ; label("OS log(P_m) month 50; Table S2 (unitless)")  # Table S2 OS month 50
-    p_os_51 <- fixed(-3.383) ; label("OS log(P_m) month 51; Table S2 (unitless)")  # Table S2 OS month 51
-    p_os_52 <- fixed(-3.469) ; label("OS log(P_m) month 52; Table S2 (unitless)")  # Table S2 OS month 52
-    p_os_53 <- fixed(-3.469) ; label("OS log(P_m) month 53; Table S2 (unitless)")  # Table S2 OS month 53
-    p_os_54 <- fixed(-3.469) ; label("OS log(P_m) month 54; Table S2 (unitless)")  # Table S2 OS month 54
-    p_os_55 <- fixed(-3.879) ; label("OS log(P_m) month 55; Table S2 (unitless)")  # Table S2 OS month 55
-    p_os_56 <- fixed(-3.879) ; label("OS log(P_m) month 56; Table S2 (unitless)")  # Table S2 OS month 56
-    p_os_57 <- fixed(-3.879) ; label("OS log(P_m) month 57; Table S2 (unitless)")  # Table S2 OS month 57
-    p_os_58 <- fixed(-3.451) ; label("OS log(P_m) month 58; Table S2 (unitless)")  # Table S2 OS month 58
-    p_os_59 <- fixed(-3.451) ; label("OS log(P_m) month 59; Table S2 (unitless)")  # Table S2 OS month 59
-    p_os_60 <- fixed(-3.451) ; label("OS log(P_m) month 60; Table S2 (unitless)")  # Table S2 OS month 60
-    p_os_61_63 <- fixed(-2.957) ; label("OS log(P_m) months 61-63 grouped; Table S2 (unitless)")  # Table S2 OS months 61-63
-    p_os_64_66 <- fixed(-4.946) ; label("OS log(P_m) months 64-66 grouped; Table S2 (unitless)")  # Table S2 OS months 64-66
-    p_os_67_69 <- fixed(-2.827) ; label("OS log(P_m) months 67-69 grouped; Table S2 (unitless)")  # Table S2 OS months 67-69
-    p_os_70_72 <- fixed(-2.397) ; label("OS log(P_m) months 70-72 grouped; Table S2 (unitless)")  # Table S2 OS months 70-72
-    p_os_73_75 <- fixed(-2.252) ; label("OS log(P_m) months 73-75 grouped; Table S2 (unitless)")  # Table S2 OS months 73-75
+    lprob_event_os_month_01 <- fixed(-2.743) ; label("OS log(P_m) month 1; Table S2 (unitless)")   # Table S2 OS month 1
+    lprob_event_os_month_02 <- fixed(-2.502) ; label("OS log(P_m) month 2; Table S2 (unitless)")   # Table S2 OS month 2
+    lprob_event_os_month_03 <- fixed(-2.511) ; label("OS log(P_m) month 3; Table S2 (unitless)")   # Table S2 OS month 3
+    lprob_event_os_month_04 <- fixed(-2.449) ; label("OS log(P_m) month 4; Table S2 (unitless)")   # Table S2 OS month 4
+    lprob_event_os_month_05 <- fixed(-2.379) ; label("OS log(P_m) month 5; Table S2 (unitless)")   # Table S2 OS month 5
+    lprob_event_os_month_06 <- fixed(-2.402) ; label("OS log(P_m) month 6; Table S2 (unitless)")   # Table S2 OS month 6
+    lprob_event_os_month_07 <- fixed(-2.388) ; label("OS log(P_m) month 7; Table S2 (unitless)")   # Table S2 OS month 7
+    lprob_event_os_month_08 <- fixed(-2.410) ; label("OS log(P_m) month 8; Table S2 (unitless)")   # Table S2 OS month 8
+    lprob_event_os_month_09 <- fixed(-2.307) ; label("OS log(P_m) month 9; Table S2 (unitless)")   # Table S2 OS month 9
+    lprob_event_os_month_10 <- fixed(-2.408) ; label("OS log(P_m) month 10; Table S2 (unitless)")  # Table S2 OS month 10
+    lprob_event_os_month_11 <- fixed(-2.411) ; label("OS log(P_m) month 11; Table S2 (unitless)")  # Table S2 OS month 11
+    lprob_event_os_month_12 <- fixed(-2.426) ; label("OS log(P_m) month 12; Table S2 (unitless)")  # Table S2 OS month 12
+    lprob_event_os_month_13 <- fixed(-2.400) ; label("OS log(P_m) month 13; Table S2 (unitless)")  # Table S2 OS month 13
+    lprob_event_os_month_14 <- fixed(-2.409) ; label("OS log(P_m) month 14; Table S2 (unitless)")  # Table S2 OS month 14
+    lprob_event_os_month_15 <- fixed(-2.421) ; label("OS log(P_m) month 15; Table S2 (unitless)")  # Table S2 OS month 15
+    lprob_event_os_month_16 <- fixed(-2.482) ; label("OS log(P_m) month 16; Table S2 (unitless)")  # Table S2 OS month 16
+    lprob_event_os_month_17 <- fixed(-2.447) ; label("OS log(P_m) month 17; Table S2 (unitless)")  # Table S2 OS month 17
+    lprob_event_os_month_18 <- fixed(-2.554) ; label("OS log(P_m) month 18; Table S2 (unitless)")  # Table S2 OS month 18
+    lprob_event_os_month_19 <- fixed(-2.490) ; label("OS log(P_m) month 19; Table S2 (unitless)")  # Table S2 OS month 19
+    lprob_event_os_month_20 <- fixed(-2.578) ; label("OS log(P_m) month 20; Table S2 (unitless)")  # Table S2 OS month 20
+    lprob_event_os_month_21 <- fixed(-2.671) ; label("OS log(P_m) month 21; Table S2 (unitless)")  # Table S2 OS month 21
+    lprob_event_os_month_22 <- fixed(-2.677) ; label("OS log(P_m) month 22; Table S2 (unitless)")  # Table S2 OS month 22
+    lprob_event_os_month_23 <- fixed(-2.761) ; label("OS log(P_m) month 23; Table S2 (unitless)")  # Table S2 OS month 23
+    lprob_event_os_month_24 <- fixed(-2.814) ; label("OS log(P_m) month 24; Table S2 (unitless)")  # Table S2 OS month 24
+    lprob_event_os_month_25 <- fixed(-2.642) ; label("OS log(P_m) month 25; Table S2 (unitless)")  # Table S2 OS month 25
+    lprob_event_os_month_26 <- fixed(-2.743) ; label("OS log(P_m) month 26; Table S2 (unitless)")  # Table S2 OS month 26
+    lprob_event_os_month_27 <- fixed(-2.790) ; label("OS log(P_m) month 27; Table S2 (unitless)")  # Table S2 OS month 27
+    lprob_event_os_month_28 <- fixed(-2.912) ; label("OS log(P_m) month 28; Table S2 (unitless)")  # Table S2 OS month 28
+    lprob_event_os_month_29 <- fixed(-2.886) ; label("OS log(P_m) month 29; Table S2 (unitless)")  # Table S2 OS month 29
+    lprob_event_os_month_30 <- fixed(-2.884) ; label("OS log(P_m) month 30; Table S2 (unitless)")  # Table S2 OS month 30
+    lprob_event_os_month_31 <- fixed(-2.883) ; label("OS log(P_m) month 31; Table S2 (unitless)")  # Table S2 OS month 31
+    lprob_event_os_month_32 <- fixed(-2.392) ; label("OS log(P_m) month 32; Table S2 (unitless)")  # Table S2 OS month 32
+    lprob_event_os_month_33 <- fixed(-3.156) ; label("OS log(P_m) month 33; Table S2 (unitless)")  # Table S2 OS month 33
+    lprob_event_os_month_34 <- fixed(-2.923) ; label("OS log(P_m) month 34; Table S2 (unitless)")  # Table S2 OS month 34
+    lprob_event_os_month_35 <- fixed(-3.061) ; label("OS log(P_m) month 35; Table S2 (unitless)")  # Table S2 OS month 35
+    lprob_event_os_month_36 <- fixed(-3.444) ; label("OS log(P_m) month 36; Table S2 (unitless)")  # Table S2 OS month 36
+    lprob_event_os_month_37 <- fixed(-3.239) ; label("OS log(P_m) month 37; Table S2 (unitless)")  # Table S2 OS month 37
+    lprob_event_os_month_38 <- fixed(-3.266) ; label("OS log(P_m) month 38; Table S2 (unitless)")  # Table S2 OS month 38
+    lprob_event_os_month_39 <- fixed(-3.235) ; label("OS log(P_m) month 39; Table S2 (unitless)")  # Table S2 OS month 39
+    lprob_event_os_month_40 <- fixed(-3.471) ; label("OS log(P_m) month 40; Table S2 (unitless)")  # Table S2 OS month 40
+    lprob_event_os_month_41 <- fixed(-3.471) ; label("OS log(P_m) month 41; Table S2 (unitless)")  # Table S2 OS month 41
+    lprob_event_os_month_42 <- fixed(-3.471) ; label("OS log(P_m) month 42; Table S2 (unitless)")  # Table S2 OS month 42
+    lprob_event_os_month_43 <- fixed(-2.982) ; label("OS log(P_m) month 43; Table S2 (unitless)")  # Table S2 OS month 43
+    lprob_event_os_month_44 <- fixed(-2.982) ; label("OS log(P_m) month 44; Table S2 (unitless)")  # Table S2 OS month 44
+    lprob_event_os_month_45 <- fixed(-2.982) ; label("OS log(P_m) month 45; Table S2 (unitless)")  # Table S2 OS month 45
+    lprob_event_os_month_46 <- fixed(-3.497) ; label("OS log(P_m) month 46; Table S2 (unitless)")  # Table S2 OS month 46
+    lprob_event_os_month_47 <- fixed(-3.497) ; label("OS log(P_m) month 47; Table S2 (unitless)")  # Table S2 OS month 47
+    lprob_event_os_month_48 <- fixed(-3.497) ; label("OS log(P_m) month 48; Table S2 (unitless)")  # Table S2 OS month 48
+    lprob_event_os_month_49 <- fixed(-3.383) ; label("OS log(P_m) month 49; Table S2 (unitless)")  # Table S2 OS month 49
+    lprob_event_os_month_50 <- fixed(-3.383) ; label("OS log(P_m) month 50; Table S2 (unitless)")  # Table S2 OS month 50
+    lprob_event_os_month_51 <- fixed(-3.383) ; label("OS log(P_m) month 51; Table S2 (unitless)")  # Table S2 OS month 51
+    lprob_event_os_month_52 <- fixed(-3.469) ; label("OS log(P_m) month 52; Table S2 (unitless)")  # Table S2 OS month 52
+    lprob_event_os_month_53 <- fixed(-3.469) ; label("OS log(P_m) month 53; Table S2 (unitless)")  # Table S2 OS month 53
+    lprob_event_os_month_54 <- fixed(-3.469) ; label("OS log(P_m) month 54; Table S2 (unitless)")  # Table S2 OS month 54
+    lprob_event_os_month_55 <- fixed(-3.879) ; label("OS log(P_m) month 55; Table S2 (unitless)")  # Table S2 OS month 55
+    lprob_event_os_month_56 <- fixed(-3.879) ; label("OS log(P_m) month 56; Table S2 (unitless)")  # Table S2 OS month 56
+    lprob_event_os_month_57 <- fixed(-3.879) ; label("OS log(P_m) month 57; Table S2 (unitless)")  # Table S2 OS month 57
+    lprob_event_os_month_58 <- fixed(-3.451) ; label("OS log(P_m) month 58; Table S2 (unitless)")  # Table S2 OS month 58
+    lprob_event_os_month_59 <- fixed(-3.451) ; label("OS log(P_m) month 59; Table S2 (unitless)")  # Table S2 OS month 59
+    lprob_event_os_month_60 <- fixed(-3.451) ; label("OS log(P_m) month 60; Table S2 (unitless)")  # Table S2 OS month 60
+    lprob_event_os_month_61_63 <- fixed(-2.957) ; label("OS log(P_m) months 61-63 grouped; Table S2 (unitless)")  # Table S2 OS months 61-63
+    lprob_event_os_month_64_66 <- fixed(-4.946) ; label("OS log(P_m) months 64-66 grouped; Table S2 (unitless)")  # Table S2 OS months 64-66
+    lprob_event_os_month_67_69 <- fixed(-2.827) ; label("OS log(P_m) months 67-69 grouped; Table S2 (unitless)")  # Table S2 OS months 67-69
+    lprob_event_os_month_70_72 <- fixed(-2.397) ; label("OS log(P_m) months 70-72 grouped; Table S2 (unitless)")  # Table S2 OS months 70-72
+    lprob_event_os_month_73_75 <- fixed(-2.252) ; label("OS log(P_m) months 73-75 grouped; Table S2 (unitless)")  # Table S2 OS months 73-75
 
     # ==========================================================================
     # PFS MODEL (Franzese 2026 Table 1, Table 2, Table S2 monthly baseline hazards)
@@ -393,52 +583,52 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
                                               -0.032063, 0.063001)  # Table 1 PFS: 'eta_int ~ (0, 0.199^2), eta_ORR ~ (0, 0.251^2), r = -0.642'; covariance = r * SD_int * SD_orr = -0.032063
 
     # -------- PFS monthly baseline log(conditional event), Franzese 2026 Table S2 --------
-    p_pfs_01 <- fixed(-2.227) ; label("PFS log(P_m) month 1; Table S2 (unitless)")   # Table S2 PFS month 1
-    p_pfs_02 <- fixed(-1.076) ; label("PFS log(P_m) month 2; Table S2 (unitless)")   # Table S2 PFS month 2
-    p_pfs_03 <- fixed(-1.610) ; label("PFS log(P_m) month 3; Table S2 (unitless)")   # Table S2 PFS month 3
-    p_pfs_04 <- fixed(-1.970) ; label("PFS log(P_m) month 4; Table S2 (unitless)")   # Table S2 PFS month 4
-    p_pfs_05 <- fixed(-1.606) ; label("PFS log(P_m) month 5; Table S2 (unitless)")   # Table S2 PFS month 5
-    p_pfs_06 <- fixed(-1.754) ; label("PFS log(P_m) month 6; Table S2 (unitless)")   # Table S2 PFS month 6
-    p_pfs_07 <- fixed(-1.814) ; label("PFS log(P_m) month 7; Table S2 (unitless)")   # Table S2 PFS month 7
-    p_pfs_08 <- fixed(-2.200) ; label("PFS log(P_m) month 8; Table S2 (unitless)")   # Table S2 PFS month 8
-    p_pfs_09 <- fixed(-1.828) ; label("PFS log(P_m) month 9; Table S2 (unitless)")   # Table S2 PFS month 9
-    p_pfs_10 <- fixed(-2.145) ; label("PFS log(P_m) month 10; Table S2 (unitless)")  # Table S2 PFS month 10
-    p_pfs_11 <- fixed(-2.171) ; label("PFS log(P_m) month 11; Table S2 (unitless)")  # Table S2 PFS month 11
-    p_pfs_12 <- fixed(-2.290) ; label("PFS log(P_m) month 12; Table S2 (unitless)")  # Table S2 PFS month 12
-    p_pfs_13 <- fixed(-2.213) ; label("PFS log(P_m) month 13; Table S2 (unitless)")  # Table S2 PFS month 13
-    p_pfs_14 <- fixed(-2.248) ; label("PFS log(P_m) month 14; Table S2 (unitless)")  # Table S2 PFS month 14
-    p_pfs_15 <- fixed(-2.327) ; label("PFS log(P_m) month 15; Table S2 (unitless)")  # Table S2 PFS month 15
-    p_pfs_16 <- fixed(-2.476) ; label("PFS log(P_m) month 16; Table S2 (unitless)")  # Table S2 PFS month 16
-    p_pfs_17 <- fixed(-2.476) ; label("PFS log(P_m) month 17; Table S2 (unitless)")  # Table S2 PFS month 17
-    p_pfs_18 <- fixed(-2.591) ; label("PFS log(P_m) month 18; Table S2 (unitless)")  # Table S2 PFS month 18
-    p_pfs_19 <- fixed(-2.454) ; label("PFS log(P_m) month 19; Table S2 (unitless)")  # Table S2 PFS month 19
-    p_pfs_20 <- fixed(-2.548) ; label("PFS log(P_m) month 20; Table S2 (unitless)")  # Table S2 PFS month 20
-    p_pfs_21 <- fixed(-2.503) ; label("PFS log(P_m) month 21; Table S2 (unitless)")  # Table S2 PFS month 21
-    p_pfs_22 <- fixed(-2.745) ; label("PFS log(P_m) month 22; Table S2 (unitless)")  # Table S2 PFS month 22
-    p_pfs_23 <- fixed(-2.815) ; label("PFS log(P_m) month 23; Table S2 (unitless)")  # Table S2 PFS month 23
-    p_pfs_24 <- fixed(-2.998) ; label("PFS log(P_m) month 24; Table S2 (unitless)")  # Table S2 PFS month 24
-    p_pfs_25 <- fixed(-2.997) ; label("PFS log(P_m) month 25; Table S2 (unitless)")  # Table S2 PFS month 25
-    p_pfs_26 <- fixed(-3.276) ; label("PFS log(P_m) month 26; Table S2 (unitless)")  # Table S2 PFS month 26
-    p_pfs_27 <- fixed(-3.245) ; label("PFS log(P_m) month 27; Table S2 (unitless)")  # Table S2 PFS month 27
-    p_pfs_28 <- fixed(-2.803) ; label("PFS log(P_m) month 28; Table S2 (unitless)")  # Table S2 PFS month 28
-    p_pfs_29 <- fixed(-2.870) ; label("PFS log(P_m) month 29; Table S2 (unitless)")  # Table S2 PFS month 29
-    p_pfs_30 <- fixed(-3.088) ; label("PFS log(P_m) month 30; Table S2 (unitless)")  # Table S2 PFS month 30
-    p_pfs_31 <- fixed(-3.159) ; label("PFS log(P_m) month 31; Table S2 (unitless)")  # Table S2 PFS month 31
-    p_pfs_32 <- fixed(-3.213) ; label("PFS log(P_m) month 32; Table S2 (unitless)")  # Table S2 PFS month 32
-    p_pfs_33 <- fixed(-3.355) ; label("PFS log(P_m) month 33; Table S2 (unitless)")  # Table S2 PFS month 33
-    p_pfs_34 <- fixed(-3.354) ; label("PFS log(P_m) month 34; Table S2 (unitless)")  # Table S2 PFS month 34
-    p_pfs_35 <- fixed(-3.391) ; label("PFS log(P_m) month 35; Table S2 (unitless)")  # Table S2 PFS month 35
-    p_pfs_36 <- fixed(-3.402) ; label("PFS log(P_m) month 36; Table S2 (unitless)")  # Table S2 PFS month 36
-    p_pfs_37 <- fixed(-3.634) ; label("PFS log(P_m) month 37; Table S2 (unitless)")  # Table S2 PFS month 37
-    p_pfs_38 <- fixed(-3.642) ; label("PFS log(P_m) month 38; Table S2 (unitless)")  # Table S2 PFS month 38
-    p_pfs_39 <- fixed(-3.665) ; label("PFS log(P_m) month 39; Table S2 (unitless)")  # Table S2 PFS month 39
-    p_pfs_40 <- fixed(-3.314) ; label("PFS log(P_m) month 40; Table S2 (unitless)")  # Table S2 PFS month 40
-    p_pfs_41_43 <- fixed(-3.717) ; label("PFS log(P_m) months 41-43 grouped; Table S2 (unitless)")  # Table S2 PFS months 41-43
-    p_pfs_44_46 <- fixed(-3.245) ; label("PFS log(P_m) months 44-46 grouped; Table S2 (unitless)")  # Table S2 PFS months 44-46
-    p_pfs_47_49 <- fixed(-5.373) ; label("PFS log(P_m) months 47-49 grouped; Table S2 (unitless)")  # Table S2 PFS months 47-49
-    p_pfs_50_52 <- fixed(-2.750) ; label("PFS log(P_m) months 50-52 grouped; Table S2 (unitless)")  # Table S2 PFS months 50-52
-    p_pfs_53_55 <- fixed(-2.630) ; label("PFS log(P_m) months 53-55 grouped; Table S2 (unitless)")  # Table S2 PFS months 53-55
-    p_pfs_56_58 <- fixed(-3.057) ; label("PFS log(P_m) months 56-58 grouped; Table S2 (unitless)")  # Table S2 PFS months 56-58
+    lprob_event_pfs_month_01 <- fixed(-2.227) ; label("PFS log(P_m) month 1; Table S2 (unitless)")   # Table S2 PFS month 1
+    lprob_event_pfs_month_02 <- fixed(-1.076) ; label("PFS log(P_m) month 2; Table S2 (unitless)")   # Table S2 PFS month 2
+    lprob_event_pfs_month_03 <- fixed(-1.610) ; label("PFS log(P_m) month 3; Table S2 (unitless)")   # Table S2 PFS month 3
+    lprob_event_pfs_month_04 <- fixed(-1.970) ; label("PFS log(P_m) month 4; Table S2 (unitless)")   # Table S2 PFS month 4
+    lprob_event_pfs_month_05 <- fixed(-1.606) ; label("PFS log(P_m) month 5; Table S2 (unitless)")   # Table S2 PFS month 5
+    lprob_event_pfs_month_06 <- fixed(-1.754) ; label("PFS log(P_m) month 6; Table S2 (unitless)")   # Table S2 PFS month 6
+    lprob_event_pfs_month_07 <- fixed(-1.814) ; label("PFS log(P_m) month 7; Table S2 (unitless)")   # Table S2 PFS month 7
+    lprob_event_pfs_month_08 <- fixed(-2.200) ; label("PFS log(P_m) month 8; Table S2 (unitless)")   # Table S2 PFS month 8
+    lprob_event_pfs_month_09 <- fixed(-1.828) ; label("PFS log(P_m) month 9; Table S2 (unitless)")   # Table S2 PFS month 9
+    lprob_event_pfs_month_10 <- fixed(-2.145) ; label("PFS log(P_m) month 10; Table S2 (unitless)")  # Table S2 PFS month 10
+    lprob_event_pfs_month_11 <- fixed(-2.171) ; label("PFS log(P_m) month 11; Table S2 (unitless)")  # Table S2 PFS month 11
+    lprob_event_pfs_month_12 <- fixed(-2.290) ; label("PFS log(P_m) month 12; Table S2 (unitless)")  # Table S2 PFS month 12
+    lprob_event_pfs_month_13 <- fixed(-2.213) ; label("PFS log(P_m) month 13; Table S2 (unitless)")  # Table S2 PFS month 13
+    lprob_event_pfs_month_14 <- fixed(-2.248) ; label("PFS log(P_m) month 14; Table S2 (unitless)")  # Table S2 PFS month 14
+    lprob_event_pfs_month_15 <- fixed(-2.327) ; label("PFS log(P_m) month 15; Table S2 (unitless)")  # Table S2 PFS month 15
+    lprob_event_pfs_month_16 <- fixed(-2.476) ; label("PFS log(P_m) month 16; Table S2 (unitless)")  # Table S2 PFS month 16
+    lprob_event_pfs_month_17 <- fixed(-2.476) ; label("PFS log(P_m) month 17; Table S2 (unitless)")  # Table S2 PFS month 17
+    lprob_event_pfs_month_18 <- fixed(-2.591) ; label("PFS log(P_m) month 18; Table S2 (unitless)")  # Table S2 PFS month 18
+    lprob_event_pfs_month_19 <- fixed(-2.454) ; label("PFS log(P_m) month 19; Table S2 (unitless)")  # Table S2 PFS month 19
+    lprob_event_pfs_month_20 <- fixed(-2.548) ; label("PFS log(P_m) month 20; Table S2 (unitless)")  # Table S2 PFS month 20
+    lprob_event_pfs_month_21 <- fixed(-2.503) ; label("PFS log(P_m) month 21; Table S2 (unitless)")  # Table S2 PFS month 21
+    lprob_event_pfs_month_22 <- fixed(-2.745) ; label("PFS log(P_m) month 22; Table S2 (unitless)")  # Table S2 PFS month 22
+    lprob_event_pfs_month_23 <- fixed(-2.815) ; label("PFS log(P_m) month 23; Table S2 (unitless)")  # Table S2 PFS month 23
+    lprob_event_pfs_month_24 <- fixed(-2.998) ; label("PFS log(P_m) month 24; Table S2 (unitless)")  # Table S2 PFS month 24
+    lprob_event_pfs_month_25 <- fixed(-2.997) ; label("PFS log(P_m) month 25; Table S2 (unitless)")  # Table S2 PFS month 25
+    lprob_event_pfs_month_26 <- fixed(-3.276) ; label("PFS log(P_m) month 26; Table S2 (unitless)")  # Table S2 PFS month 26
+    lprob_event_pfs_month_27 <- fixed(-3.245) ; label("PFS log(P_m) month 27; Table S2 (unitless)")  # Table S2 PFS month 27
+    lprob_event_pfs_month_28 <- fixed(-2.803) ; label("PFS log(P_m) month 28; Table S2 (unitless)")  # Table S2 PFS month 28
+    lprob_event_pfs_month_29 <- fixed(-2.870) ; label("PFS log(P_m) month 29; Table S2 (unitless)")  # Table S2 PFS month 29
+    lprob_event_pfs_month_30 <- fixed(-3.088) ; label("PFS log(P_m) month 30; Table S2 (unitless)")  # Table S2 PFS month 30
+    lprob_event_pfs_month_31 <- fixed(-3.159) ; label("PFS log(P_m) month 31; Table S2 (unitless)")  # Table S2 PFS month 31
+    lprob_event_pfs_month_32 <- fixed(-3.213) ; label("PFS log(P_m) month 32; Table S2 (unitless)")  # Table S2 PFS month 32
+    lprob_event_pfs_month_33 <- fixed(-3.355) ; label("PFS log(P_m) month 33; Table S2 (unitless)")  # Table S2 PFS month 33
+    lprob_event_pfs_month_34 <- fixed(-3.354) ; label("PFS log(P_m) month 34; Table S2 (unitless)")  # Table S2 PFS month 34
+    lprob_event_pfs_month_35 <- fixed(-3.391) ; label("PFS log(P_m) month 35; Table S2 (unitless)")  # Table S2 PFS month 35
+    lprob_event_pfs_month_36 <- fixed(-3.402) ; label("PFS log(P_m) month 36; Table S2 (unitless)")  # Table S2 PFS month 36
+    lprob_event_pfs_month_37 <- fixed(-3.634) ; label("PFS log(P_m) month 37; Table S2 (unitless)")  # Table S2 PFS month 37
+    lprob_event_pfs_month_38 <- fixed(-3.642) ; label("PFS log(P_m) month 38; Table S2 (unitless)")  # Table S2 PFS month 38
+    lprob_event_pfs_month_39 <- fixed(-3.665) ; label("PFS log(P_m) month 39; Table S2 (unitless)")  # Table S2 PFS month 39
+    lprob_event_pfs_month_40 <- fixed(-3.314) ; label("PFS log(P_m) month 40; Table S2 (unitless)")  # Table S2 PFS month 40
+    lprob_event_pfs_month_41_43 <- fixed(-3.717) ; label("PFS log(P_m) months 41-43 grouped; Table S2 (unitless)")  # Table S2 PFS months 41-43
+    lprob_event_pfs_month_44_46 <- fixed(-3.245) ; label("PFS log(P_m) months 44-46 grouped; Table S2 (unitless)")  # Table S2 PFS months 44-46
+    lprob_event_pfs_month_47_49 <- fixed(-5.373) ; label("PFS log(P_m) months 47-49 grouped; Table S2 (unitless)")  # Table S2 PFS months 47-49
+    lprob_event_pfs_month_50_52 <- fixed(-2.750) ; label("PFS log(P_m) months 50-52 grouped; Table S2 (unitless)")  # Table S2 PFS months 50-52
+    lprob_event_pfs_month_53_55 <- fixed(-2.630) ; label("PFS log(P_m) months 53-55 grouped; Table S2 (unitless)")  # Table S2 PFS months 53-55
+    lprob_event_pfs_month_56_58 <- fixed(-3.057) ; label("PFS log(P_m) months 56-58 grouped; Table S2 (unitless)")  # Table S2 PFS months 56-58
 
     # -------- PFS chemotherapy time-dependent shift log(HR), Franzese 2026 Table S2 (chemotherapy shift column) --------
     # Applied additively to log(HR) for chemotherapy arms only (per Table 1 PFS row: '+phi_k * (1 if chemotherapy)').
@@ -581,66 +771,66 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     # OS log(P_m) selector: 1 <= t <= 1 -> month 1; t <= 2 -> month 2; ...
     # Above the 75-month support, the last grouped estimate (73-75) is held.
     log_p_os_now <-
-      (t <= 1) * p_os_01 +
-      (t > 1)  * (t <= 2)  * p_os_02 + (t > 2)  * (t <= 3)  * p_os_03 +
-      (t > 3)  * (t <= 4)  * p_os_04 + (t > 4)  * (t <= 5)  * p_os_05 +
-      (t > 5)  * (t <= 6)  * p_os_06 + (t > 6)  * (t <= 7)  * p_os_07 +
-      (t > 7)  * (t <= 8)  * p_os_08 + (t > 8)  * (t <= 9)  * p_os_09 +
-      (t > 9)  * (t <= 10) * p_os_10 + (t > 10) * (t <= 11) * p_os_11 +
-      (t > 11) * (t <= 12) * p_os_12 + (t > 12) * (t <= 13) * p_os_13 +
-      (t > 13) * (t <= 14) * p_os_14 + (t > 14) * (t <= 15) * p_os_15 +
-      (t > 15) * (t <= 16) * p_os_16 + (t > 16) * (t <= 17) * p_os_17 +
-      (t > 17) * (t <= 18) * p_os_18 + (t > 18) * (t <= 19) * p_os_19 +
-      (t > 19) * (t <= 20) * p_os_20 + (t > 20) * (t <= 21) * p_os_21 +
-      (t > 21) * (t <= 22) * p_os_22 + (t > 22) * (t <= 23) * p_os_23 +
-      (t > 23) * (t <= 24) * p_os_24 + (t > 24) * (t <= 25) * p_os_25 +
-      (t > 25) * (t <= 26) * p_os_26 + (t > 26) * (t <= 27) * p_os_27 +
-      (t > 27) * (t <= 28) * p_os_28 + (t > 28) * (t <= 29) * p_os_29 +
-      (t > 29) * (t <= 30) * p_os_30 + (t > 30) * (t <= 31) * p_os_31 +
-      (t > 31) * (t <= 32) * p_os_32 + (t > 32) * (t <= 33) * p_os_33 +
-      (t > 33) * (t <= 34) * p_os_34 + (t > 34) * (t <= 35) * p_os_35 +
-      (t > 35) * (t <= 36) * p_os_36 + (t > 36) * (t <= 37) * p_os_37 +
-      (t > 37) * (t <= 38) * p_os_38 + (t > 38) * (t <= 39) * p_os_39 +
-      (t > 39) * (t <= 40) * p_os_40 + (t > 40) * (t <= 41) * p_os_41 +
-      (t > 41) * (t <= 42) * p_os_42 + (t > 42) * (t <= 43) * p_os_43 +
-      (t > 43) * (t <= 44) * p_os_44 + (t > 44) * (t <= 45) * p_os_45 +
-      (t > 45) * (t <= 46) * p_os_46 + (t > 46) * (t <= 47) * p_os_47 +
-      (t > 47) * (t <= 48) * p_os_48 + (t > 48) * (t <= 49) * p_os_49 +
-      (t > 49) * (t <= 50) * p_os_50 + (t > 50) * (t <= 51) * p_os_51 +
-      (t > 51) * (t <= 52) * p_os_52 + (t > 52) * (t <= 53) * p_os_53 +
-      (t > 53) * (t <= 54) * p_os_54 + (t > 54) * (t <= 55) * p_os_55 +
-      (t > 55) * (t <= 56) * p_os_56 + (t > 56) * (t <= 57) * p_os_57 +
-      (t > 57) * (t <= 58) * p_os_58 + (t > 58) * (t <= 59) * p_os_59 +
-      (t > 59) * (t <= 60) * p_os_60 + (t > 60) * (t <= 63) * p_os_61_63 +
-      (t > 63) * (t <= 66) * p_os_64_66 + (t > 66) * (t <= 69) * p_os_67_69 +
-      (t > 69) * (t <= 72) * p_os_70_72 + (t > 72)             * p_os_73_75
+      (t <= 1) * lprob_event_os_month_01 +
+      (t > 1)  * (t <= 2)  * lprob_event_os_month_02 + (t > 2)  * (t <= 3)  * lprob_event_os_month_03 +
+      (t > 3)  * (t <= 4)  * lprob_event_os_month_04 + (t > 4)  * (t <= 5)  * lprob_event_os_month_05 +
+      (t > 5)  * (t <= 6)  * lprob_event_os_month_06 + (t > 6)  * (t <= 7)  * lprob_event_os_month_07 +
+      (t > 7)  * (t <= 8)  * lprob_event_os_month_08 + (t > 8)  * (t <= 9)  * lprob_event_os_month_09 +
+      (t > 9)  * (t <= 10) * lprob_event_os_month_10 + (t > 10) * (t <= 11) * lprob_event_os_month_11 +
+      (t > 11) * (t <= 12) * lprob_event_os_month_12 + (t > 12) * (t <= 13) * lprob_event_os_month_13 +
+      (t > 13) * (t <= 14) * lprob_event_os_month_14 + (t > 14) * (t <= 15) * lprob_event_os_month_15 +
+      (t > 15) * (t <= 16) * lprob_event_os_month_16 + (t > 16) * (t <= 17) * lprob_event_os_month_17 +
+      (t > 17) * (t <= 18) * lprob_event_os_month_18 + (t > 18) * (t <= 19) * lprob_event_os_month_19 +
+      (t > 19) * (t <= 20) * lprob_event_os_month_20 + (t > 20) * (t <= 21) * lprob_event_os_month_21 +
+      (t > 21) * (t <= 22) * lprob_event_os_month_22 + (t > 22) * (t <= 23) * lprob_event_os_month_23 +
+      (t > 23) * (t <= 24) * lprob_event_os_month_24 + (t > 24) * (t <= 25) * lprob_event_os_month_25 +
+      (t > 25) * (t <= 26) * lprob_event_os_month_26 + (t > 26) * (t <= 27) * lprob_event_os_month_27 +
+      (t > 27) * (t <= 28) * lprob_event_os_month_28 + (t > 28) * (t <= 29) * lprob_event_os_month_29 +
+      (t > 29) * (t <= 30) * lprob_event_os_month_30 + (t > 30) * (t <= 31) * lprob_event_os_month_31 +
+      (t > 31) * (t <= 32) * lprob_event_os_month_32 + (t > 32) * (t <= 33) * lprob_event_os_month_33 +
+      (t > 33) * (t <= 34) * lprob_event_os_month_34 + (t > 34) * (t <= 35) * lprob_event_os_month_35 +
+      (t > 35) * (t <= 36) * lprob_event_os_month_36 + (t > 36) * (t <= 37) * lprob_event_os_month_37 +
+      (t > 37) * (t <= 38) * lprob_event_os_month_38 + (t > 38) * (t <= 39) * lprob_event_os_month_39 +
+      (t > 39) * (t <= 40) * lprob_event_os_month_40 + (t > 40) * (t <= 41) * lprob_event_os_month_41 +
+      (t > 41) * (t <= 42) * lprob_event_os_month_42 + (t > 42) * (t <= 43) * lprob_event_os_month_43 +
+      (t > 43) * (t <= 44) * lprob_event_os_month_44 + (t > 44) * (t <= 45) * lprob_event_os_month_45 +
+      (t > 45) * (t <= 46) * lprob_event_os_month_46 + (t > 46) * (t <= 47) * lprob_event_os_month_47 +
+      (t > 47) * (t <= 48) * lprob_event_os_month_48 + (t > 48) * (t <= 49) * lprob_event_os_month_49 +
+      (t > 49) * (t <= 50) * lprob_event_os_month_50 + (t > 50) * (t <= 51) * lprob_event_os_month_51 +
+      (t > 51) * (t <= 52) * lprob_event_os_month_52 + (t > 52) * (t <= 53) * lprob_event_os_month_53 +
+      (t > 53) * (t <= 54) * lprob_event_os_month_54 + (t > 54) * (t <= 55) * lprob_event_os_month_55 +
+      (t > 55) * (t <= 56) * lprob_event_os_month_56 + (t > 56) * (t <= 57) * lprob_event_os_month_57 +
+      (t > 57) * (t <= 58) * lprob_event_os_month_58 + (t > 58) * (t <= 59) * lprob_event_os_month_59 +
+      (t > 59) * (t <= 60) * lprob_event_os_month_60 + (t > 60) * (t <= 63) * lprob_event_os_month_61_63 +
+      (t > 63) * (t <= 66) * lprob_event_os_month_64_66 + (t > 66) * (t <= 69) * lprob_event_os_month_67_69 +
+      (t > 69) * (t <= 72) * lprob_event_os_month_70_72 + (t > 72)             * lprob_event_os_month_73_75
 
     # PFS log(P_m) selector: analogous to OS but ending at month 58 with grouped tail.
     log_p_pfs_now <-
-      (t <= 1) * p_pfs_01 +
-      (t > 1)  * (t <= 2)  * p_pfs_02 + (t > 2)  * (t <= 3)  * p_pfs_03 +
-      (t > 3)  * (t <= 4)  * p_pfs_04 + (t > 4)  * (t <= 5)  * p_pfs_05 +
-      (t > 5)  * (t <= 6)  * p_pfs_06 + (t > 6)  * (t <= 7)  * p_pfs_07 +
-      (t > 7)  * (t <= 8)  * p_pfs_08 + (t > 8)  * (t <= 9)  * p_pfs_09 +
-      (t > 9)  * (t <= 10) * p_pfs_10 + (t > 10) * (t <= 11) * p_pfs_11 +
-      (t > 11) * (t <= 12) * p_pfs_12 + (t > 12) * (t <= 13) * p_pfs_13 +
-      (t > 13) * (t <= 14) * p_pfs_14 + (t > 14) * (t <= 15) * p_pfs_15 +
-      (t > 15) * (t <= 16) * p_pfs_16 + (t > 16) * (t <= 17) * p_pfs_17 +
-      (t > 17) * (t <= 18) * p_pfs_18 + (t > 18) * (t <= 19) * p_pfs_19 +
-      (t > 19) * (t <= 20) * p_pfs_20 + (t > 20) * (t <= 21) * p_pfs_21 +
-      (t > 21) * (t <= 22) * p_pfs_22 + (t > 22) * (t <= 23) * p_pfs_23 +
-      (t > 23) * (t <= 24) * p_pfs_24 + (t > 24) * (t <= 25) * p_pfs_25 +
-      (t > 25) * (t <= 26) * p_pfs_26 + (t > 26) * (t <= 27) * p_pfs_27 +
-      (t > 27) * (t <= 28) * p_pfs_28 + (t > 28) * (t <= 29) * p_pfs_29 +
-      (t > 29) * (t <= 30) * p_pfs_30 + (t > 30) * (t <= 31) * p_pfs_31 +
-      (t > 31) * (t <= 32) * p_pfs_32 + (t > 32) * (t <= 33) * p_pfs_33 +
-      (t > 33) * (t <= 34) * p_pfs_34 + (t > 34) * (t <= 35) * p_pfs_35 +
-      (t > 35) * (t <= 36) * p_pfs_36 + (t > 36) * (t <= 37) * p_pfs_37 +
-      (t > 37) * (t <= 38) * p_pfs_38 + (t > 38) * (t <= 39) * p_pfs_39 +
-      (t > 39) * (t <= 40) * p_pfs_40 + (t > 40) * (t <= 43) * p_pfs_41_43 +
-      (t > 43) * (t <= 46) * p_pfs_44_46 + (t > 46) * (t <= 49) * p_pfs_47_49 +
-      (t > 49) * (t <= 52) * p_pfs_50_52 + (t > 52) * (t <= 55) * p_pfs_53_55 +
-      (t > 55)             * p_pfs_56_58
+      (t <= 1) * lprob_event_pfs_month_01 +
+      (t > 1)  * (t <= 2)  * lprob_event_pfs_month_02 + (t > 2)  * (t <= 3)  * lprob_event_pfs_month_03 +
+      (t > 3)  * (t <= 4)  * lprob_event_pfs_month_04 + (t > 4)  * (t <= 5)  * lprob_event_pfs_month_05 +
+      (t > 5)  * (t <= 6)  * lprob_event_pfs_month_06 + (t > 6)  * (t <= 7)  * lprob_event_pfs_month_07 +
+      (t > 7)  * (t <= 8)  * lprob_event_pfs_month_08 + (t > 8)  * (t <= 9)  * lprob_event_pfs_month_09 +
+      (t > 9)  * (t <= 10) * lprob_event_pfs_month_10 + (t > 10) * (t <= 11) * lprob_event_pfs_month_11 +
+      (t > 11) * (t <= 12) * lprob_event_pfs_month_12 + (t > 12) * (t <= 13) * lprob_event_pfs_month_13 +
+      (t > 13) * (t <= 14) * lprob_event_pfs_month_14 + (t > 14) * (t <= 15) * lprob_event_pfs_month_15 +
+      (t > 15) * (t <= 16) * lprob_event_pfs_month_16 + (t > 16) * (t <= 17) * lprob_event_pfs_month_17 +
+      (t > 17) * (t <= 18) * lprob_event_pfs_month_18 + (t > 18) * (t <= 19) * lprob_event_pfs_month_19 +
+      (t > 19) * (t <= 20) * lprob_event_pfs_month_20 + (t > 20) * (t <= 21) * lprob_event_pfs_month_21 +
+      (t > 21) * (t <= 22) * lprob_event_pfs_month_22 + (t > 22) * (t <= 23) * lprob_event_pfs_month_23 +
+      (t > 23) * (t <= 24) * lprob_event_pfs_month_24 + (t > 24) * (t <= 25) * lprob_event_pfs_month_25 +
+      (t > 25) * (t <= 26) * lprob_event_pfs_month_26 + (t > 26) * (t <= 27) * lprob_event_pfs_month_27 +
+      (t > 27) * (t <= 28) * lprob_event_pfs_month_28 + (t > 28) * (t <= 29) * lprob_event_pfs_month_29 +
+      (t > 29) * (t <= 30) * lprob_event_pfs_month_30 + (t > 30) * (t <= 31) * lprob_event_pfs_month_31 +
+      (t > 31) * (t <= 32) * lprob_event_pfs_month_32 + (t > 32) * (t <= 33) * lprob_event_pfs_month_33 +
+      (t > 33) * (t <= 34) * lprob_event_pfs_month_34 + (t > 34) * (t <= 35) * lprob_event_pfs_month_35 +
+      (t > 35) * (t <= 36) * lprob_event_pfs_month_36 + (t > 36) * (t <= 37) * lprob_event_pfs_month_37 +
+      (t > 37) * (t <= 38) * lprob_event_pfs_month_38 + (t > 38) * (t <= 39) * lprob_event_pfs_month_39 +
+      (t > 39) * (t <= 40) * lprob_event_pfs_month_40 + (t > 40) * (t <= 43) * lprob_event_pfs_month_41_43 +
+      (t > 43) * (t <= 46) * lprob_event_pfs_month_44_46 + (t > 46) * (t <= 49) * lprob_event_pfs_month_47_49 +
+      (t > 49) * (t <= 52) * lprob_event_pfs_month_50_52 + (t > 52) * (t <= 55) * lprob_event_pfs_month_53_55 +
+      (t > 55)             * lprob_event_pfs_month_56_58
 
     # PFS chemotherapy time-dependent shift phi_k (Table S2 chemo column).
     # Month 1 has no shift (Table S2 dash); grouped months 30-40 = 0.805, months 41-56 = 1.234.

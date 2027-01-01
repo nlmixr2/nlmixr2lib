@@ -58,6 +58,8 @@ Xu_2024_bepridilUp_sertralineDown <- function() {
     notes = "n_subjects counts the 36 cells of the dose-response matrix; one combined-efficacy value per cell was modelled. Fitting by least squares in Python (lmfit)."
   )
 
+  paper_specific_compartments <- c("viral_inhibition")
+
   ini({
     # Bepridil monotherapy sigmoid Emax (Xu 2024 Equation 2), the upstream
     # baseline efficacy; the same curve sets the sertraline Emax through

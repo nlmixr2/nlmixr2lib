@@ -28,7 +28,7 @@ in 655 hospitalised patients of the French COVID cohort (admitted before 1 April
 limited model with an eclipse phase and an antigen-driven immune response (the
 paper's "Model F", selected over five alternative immune mechanisms by BIC and
 residual error, SI Appendix Table S4). Productively infected cells are cleared
-at a baseline rate `delta` plus a saturable antigen-driven term
+at a baseline rate `kdeath_infected` plus a saturable antigen-driven term
 `phi * immune / (immune + theta)`; only the maximal immune clearance `phi`
 depends on age (`AGE_GE65`). A joint parametric survival sub-model couples the
 current log10 viral load to the mortality hazard.
@@ -61,12 +61,12 @@ effect SDs are on the log scale; the packaged variances are their squares.
 
 | Parameter | Value (RSE %) | Random-effect SD | Source |
 |-----------|---------------|------------------|--------|
-| `beta` infection rate (mL/virion/day) | 1.46e-5 (23.4) | 0.65 | Table 2, Final model |
-| `pT0` production x target density (virions/mL/day) | 1.48e11 (26.8) | 1.82 | Table 2, Final model |
-| `delta` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
+| `kinfect` infection rate (mL/virion/day) | 1.46e-5 (23.4) | 0.65 | Table 2, Final model |
+| `prod_virus_rbase_target` production x target density (virions/mL/day) | 1.48e11 (26.8) | 1.82 | Table 2, Final model |
+| `kdeath_infected` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
 | `phi` immune clearance, < 65 / >= 65 y (1/day) | 0.92 (8.67) / 0.65 (23.3) | 0.20 (shared) | Table 2, Final model |
-| `theta` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
-| `Tinf` infection-to-symptom time (day) | 4.8 (3.2) | 0.12 | Table 2, Final model |
+| `ec50_kill_effector` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
+| `tdelay_symptom_onset` infection-to-symptom time (day) | 4.8 (3.2) | 0.12 | Table 2, Final model |
 | `sigma` additive error, log10 viral load | 1.49 (4.0) | - | Table 2, Final model |
 | OS HR, male gender | 2.55 (25.2) | - | Table 2, Final model |
 | OS HR, age >= 65 y | 2.58 (37.9) | - | Table 2, Final model |
@@ -82,8 +82,8 @@ effect SDs are on the log scale; the packaged variances are their squares.
 | `d/dt(virus_ni) = (1-mu)*p*infected - c*virus_ni` | - | Equation 2 |
 | `d/dt(immune) = infected - df*immune` | - | Equation 3 |
 | `hazard = lambda * exp(sum gamma_j z_j + nu*log10 V)` | - | Methods, joint survival model |
-| `k`, `c`, `df`, `mu` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
-| `T0`, `infected(0)` | 1.33e5 cells/mL; 1/30 cells/mL | Methods, assumptions / initial conditions |
+| `k_eclipse_infected`, `kel_virus`, `kdeath_effector`, `f_virus_infectious` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
+| `target0`, `infected(0)` | 1.33e5 cells/mL; 1/30 cells/mL | Methods, assumptions / initial conditions |
 
 # Typical trajectories and structural validation
 
@@ -150,7 +150,7 @@ stopifnot(
 
 Figure 3A shows the median viral-load trajectory (slower decline after peak in
 older patients); Figure 3B shows the instantaneous loss rate of infected cells
-rising from `delta` to `delta + phi` around the peak and falling back as the
+rising from `kdeath_infected` to `delta + phi` around the peak and falling back as the
 antigen stimulus wanes.
 
 ```{r fig3, fig.width = 7, fig.height = 3.2}
@@ -191,7 +191,7 @@ stopifnot(
 
 A modest virtual cohort illustrates the between-subject spread. The random
 effects are drawn in base R and passed as parameters so the cohort is identical
-on every machine; the extreme between-subject variability on `pT0` (SD 1.82)
+on every machine; the extreme between-subject variability on `prod_virus_rbase_target` (SD 1.82)
 makes the tails very wide, so only the centre and a robust quantile are checked.
 
 ```{r cohort}
@@ -294,7 +294,7 @@ stopifnot(
 
 ```{r hazard-plot, fig.width = 7, fig.height = 3}
 haz |>
-  dplyr::mutate(tsymptom = time - mean(haz$Tinf)) |>
+  dplyr::mutate(tsymptom = time - mean(haz$tdelay_symptom_onset)) |>
   dplyr::filter(tsymptom >= -4, tsymptom <= 25) |>
   ggplot(aes(tsymptom, sur_os, colour = grp)) +
   geom_line() +
@@ -335,13 +335,13 @@ encoded hazard ratios, as above.
   relative hazard to 0 before a subject's admission time) to reproduce the
   paper's survival analysis.
 * **Only the product `p*T0` is identifiable.** The paper fixes
-  `T0 = 1.33e5 cells/mL` and reports `pT0`; the model recovers
-  `p = pT0 / T0`. Changing `T0` with `pT0` fixed leaves the viral dynamics
+  `T0 = 1.33e5 cells/mL` and reports `prod_virus_rbase_target`; the model recovers
+  `p = pT0 / T0`. Changing `target0` with `prod_virus_rbase_target` fixed leaves the viral dynamics
   unchanged.
 * **Fixed constants.** `k = 4 /day`, `c = 10 /day`, `df = 0.4 /day` and
   `mu = 1e-4` were fixed for identifiability (Methods; the reference values of
-  `k` and `c` are read from the Fig. S7 sensitivity-analysis caption). The fit
-  was stable across `k` in 3-5 /day and `c` in 5-20 /day (SI Fig. S7).
+  `k_eclipse_infected` and `kel_virus` are read from the Fig. S7 sensitivity-analysis caption). The fit
+  was stable across `k_eclipse_infected` in 3-5 /day and `kel_virus` in 5-20 /day (SI Fig. S7).
 * **New covariate canonical `DIS_PULM_CHRONIC`.** The ISARIC comorbidity
   "chronic pulmonary disease (not asthma)" is broader than COPD (`DIS_COPD`);
   the maintainers registered `DIS_PULM_CHRONIC` for this general concept.

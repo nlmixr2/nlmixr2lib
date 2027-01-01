@@ -138,8 +138,8 @@ antibody) or Table 3 (unconjugated DXd). The table below collates them.
 |------------------------|--------------:|--------------------------------|
 | `lkrel` -> Krel        | 0.72 1/d (= 0.030 1/h) | Table 3 (converted h -> d) |
 | `lcl_dxd` -> CLDXd     | 137.112 L/d (= 5.713 L/h) | Table 3 (converted h -> d) |
-| `ltheta` -> Factor1    | 0.648         | Table 3 (theta, factor 1 cycles >= 2) |
-| `lbeta` -> beta        | 4.32 1/d (= 0.180 1/h) | Table 3 (converted h -> d)    |
+| `lf_pir_late` -> Factor1    | 0.648         | Table 3 (theta, factor 1 cycles >= 2) |
+| `lkdecay_pir` -> beta        | 4.32 1/d (= 0.180 1/h) | Table 3 (converted h -> d)    |
 | `cov_wt_krel`            | -0.467        | Table 3 (Weight-Krel)          |
 | `cov_hepmild_cl_dxd`     | -0.294 (mult. 0.706) | Table 3 (Hepatic mild-CLDXd) |
 | `cov_hepmod_cl_dxd`      | -0.468 (mult. 0.532) | Table 3 (Hepatic moderate/data missing-CLDXd) |
@@ -532,11 +532,11 @@ influence. See the Errata section below for the full V_DXd discussion.
   brief initial transient. This is documented again in the Errata section
   below.
 - **Time-unit conversion for unconjugated-DXd parameters.** Lu 2022 Table 3
-  reports `Krel` (1/h), `CLDXd` (L/h), and `beta` (1/h) on a per-hour basis,
+  reports `Krel` (1/h), `CLDXd` (L/h), and `kdecay_pir` (1/h) on a per-hour basis,
   while the DXd-conjugated antibody parameters in Table 2 use a per-day
   basis. The model multiplies the per-hour rates / clearances by 24 to
   bring them onto a single per-day time axis matching the antibody
-  submodel; see in-file comments on `lkrel`, `lcl_dxd`, `lbeta`.
+  submodel; see in-file comments on `lkrel`, `lcl_dxd`, `lkdecay_pir`.
 - **Reference body weight 60 kg.** Lu 2022 Table S2 notes the covariate
   reference is the population median; Table S4 reports the weight median as
   58.6 kg. The Methods (Simulations of Covariate Effects) define the

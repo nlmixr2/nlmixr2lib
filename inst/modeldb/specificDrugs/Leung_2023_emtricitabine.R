@@ -42,6 +42,8 @@ Leung_2023_emtricitabine <- function() {
     notes = "Demographics from Leung 2023 Table S1 (24 enrolled in the FTC arm); 23 participants with 573 observations were modelled (276 plasma FTC; 22 FTC and 22 FTC-TP in vaginal tissue; 23 FTC and 23 FTC-TP in each of cervical and rectal tissue; Results). Each participant gave one vaginal, cervical and rectal biopsy at 6, 12, 24 or 48 h post-dose. No covariates were tested because of the homogeneous population."
   )
 
+  paper_specific_parameters <- c("lfcl_vagina", "lfcl_cervix", "lfcl_rectum")
+
   ini({
     # Plasma two-compartment model. Leung 2023 Table 1 'Final estimate FTC'
     # column; the supplement 2 FTC control stream (run15) fixes the structure.

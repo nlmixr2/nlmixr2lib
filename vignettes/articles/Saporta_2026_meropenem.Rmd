@@ -87,7 +87,7 @@ there is no supplement-only or author-correspondence value in this model.
 | `lemax` (Emax) | 0.934 1/h | Table 1, RSE 14% |
 | `lec50` (EC50) | 1.62 mg/L | Table 1, RSE 18% |
 | `fu` | 0.81 | Materials and Methods, "PKPD modeling" (cited to reference 19) |
-| `linoc_neu` / `linoc_int` / `linoc_com` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
+| `linoculum_neutropenic` / `linoculum_intermediate` / `linoculum_immunocompetent` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
 | `expSd` (RESPlasma) | 0.816 | Table 1, RSE 17% -- see Errata on the transposed rows |
 | `expSd_Celf` (RESELF) | 0.738 | Table 1, RSE 22% -- see Errata on the transposed rows |
 | `addSd_cfu` (RESPD) | 0.623 log10 CFU/lung | Table 1, RSE 14% |
@@ -398,7 +398,7 @@ match, which is exactly the paper's simulation setting.
 
 ```{r sim-inoculum}
 INOC_SIM <- c(
-  linoc_neu = log(10^7.5), linoc_int = log(10^7.5), linoc_com = log(10^7.5)
+  linoculum_neutropenic = log(10^7.5), linoculum_intermediate = log(10^7.5), linoculum_immunocompetent = log(10^7.5)
 )
 
 solve_arms_sim <- function(events) {
@@ -961,7 +961,7 @@ stopifnot(
   time.
 * **Simulation inoculum.** Figures 5 and 6 use the paper's uniform simulation
   inoculum of 7.5 log10 CFU/lung across all three immune states, applied by
-  overriding `linoc_neu` / `linoc_int` / `linoc_com` at solve time. Figures 3 and 4
+  overriding `linoculum_neutropenic` / `linoculum_intermediate` / `linoculum_immunocompetent` at solve time. Figures 3 and 4
   use the model's built-in state-specific medians (7.56 / 7.80 / 7.52), which is
   the setting the model was estimated under.
 * **Figure 6's design is recovered from the figure legend, not from the

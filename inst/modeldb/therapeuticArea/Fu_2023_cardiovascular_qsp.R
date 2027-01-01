@@ -23,11 +23,7 @@ Fu_2023_cardiovascular_qsp <- function() {
   # (Snelder 2013, Snelder 2014, van Rijn 2011 dog CVS, etc.) these three
   # hemodynamic states may be promoted to first-class canonicals.
   paper_specific_compartments <- c("hr", "svt", "tpr")
-  paper_specific_parameters <- c(
-    "hor_hr",
-    "hor_tpr",
-    "lfb"
-  )
+  paper_specific_parameters <- c("hor_hr", "hor_tpr")
 
   units <- list(
     time = "h",
@@ -114,7 +110,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # on all three primary hemodynamic states (HR, SV, TPR): the
     # production-rate multiplier is (1 - fb * MAP), so higher fb
     # means stronger MAP-driven suppression of production.
-    lfb <- fixed(log(0.0029))    ; label("MAP negative-feedback constant, fb (1/mmHg)")  # Fu 2023 Suppl. S1 $THETA TH4 (0.0029 FIX)
+    lgain_feedback_map <- fixed(log(0.0029))    ; label("MAP negative-feedback constant, fb (1/mmHg)")  # Fu 2023 Suppl. S1 $THETA TH4 (0.0029 FIX)
 
     # ---- Rat hemodynamic baselines (Snelder-derived, fixed) ------
     # Log-transformed so the log-normal IIV expression matches the
@@ -142,7 +138,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # baseline (A(2) = BSLHR) the term is 1 and SV = A(3) = BSLSV.
     # When HR rises above baseline, actual SV decreases proportional
     # to log(HR/BSLHR) with slope HRSV.
-    lhrsv <- fixed(log(0.312))    ; label("HR-on-SV direct coupling constant, HRSV (unitless)")  # Fu 2023 Suppl. S1 $THETA TH11 (0.312 FIX)
+    lslope_hr_sv <- fixed(log(0.312))    ; label("HR-on-SV direct coupling constant, HRSV (unitless)")  # Fu 2023 Suppl. S1 $THETA TH11 (0.312 FIX)
 
     # ---- Circadian rhythm parameters (fixed) ---------------------
     # HR circadian rhythm: cosine with amplitude AMPHR and horizontal
@@ -198,7 +194,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # Log-normal IIV attaches only to the three baselines that
     # $PK explicitly randomizes (BSLHR, BSLMAP, BSLCO); all other
     # system parameters have no IIV in the supplement.
-    fb            <- exp(lfb)
+    gain_feedback_map            <- exp(lgain_feedback_map)
     kel           <- exp(lkel)
     ec50          <- exp(lec50)
     bsl_HR        <- exp(lrbase_HR  + etalrbase_HR)
@@ -207,7 +203,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     kout_HR       <- exp(lkout_HR)
     kout_SV       <- exp(lkout_SV)
     kout_TPR      <- exp(lkout_TPR)
-    hrsv          <- exp(lhrsv)
+    slope_hr_sv          <- exp(lslope_hr_sv)
 
     # ---- Derived hemodynamic baselines ---------------------------
     # SV baseline = CO / HR (Fu 2023 Suppl. S1 $PK: BSLSV =
@@ -221,7 +217,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # the three primary states (Fu 2023 Suppl. S1 $PK: KINHR =
     # KOUTHR*BSLHR/(1 - FB*BSLMAP), KINSV = KOUTSV*BSLSV/(1 -
     # FB*BSLMAP), KINTPR = KOUTTPR*BSLTPR/(1 - FB*BSLMAP)).
-    fb_bsl  <- 1 - fb * bsl_MAP
+    fb_bsl  <- 1 - gain_feedback_map * bsl_MAP
     kin_HR  <- kout_HR  * bsl_HR  / fb_bsl
     kin_SV  <- kout_SV  * bsl_SV  / fb_bsl
     kin_TPR <- kout_TPR * bsl_TPR / fb_bsl
@@ -236,7 +232,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # Actual SV incorporates the direct HR-on-SV coupling: SV =
     # SVT * (1 - HRSV * log(HR/BSLHR)) (Fu 2023 Suppl. S1 $DES).
     # CO = HR * SV and MAP = CO * TPR.
-    sv_actual <- svt * (1 - hrsv * log(hr / bsl_HR))
+    sv_actual <- svt * (1 - slope_hr_sv * log(hr / bsl_HR))
     co        <- hr * sv_actual
     map       <- co * tpr
 
@@ -263,16 +259,16 @@ Fu_2023_cardiovascular_qsp <- function() {
     #    Production combines the circadian rhythm, MAP negative
     #    feedback, and the drug effect on HR-production; dissipation
     #    is first-order at kout_HR.
-    d/dt(hr) <- kin_HR * (1 + cs_HR) * (1 - fb * map) * (1 + e_drug) - kout_HR * hr
+    d/dt(hr) <- kin_HR * (1 + cs_HR) * (1 - gain_feedback_map * map) * (1 + e_drug) - kout_HR * hr
 
     # 3. SV-turnover indirect-response ODE (state units: mL/beat).
     #    No circadian rhythm on SV-production (the supplement does
     #    not include one); MAP feedback is applied.
-    d/dt(svt) <- kin_SV * (1 - fb * map) - kout_SV * svt
+    d/dt(svt) <- kin_SV * (1 - gain_feedback_map * map) - kout_SV * svt
 
     # 4. TPR indirect-response ODE (state units: mmHg*min/mL).
     #    Circadian rhythm on TPR-production and MAP feedback.
-    d/dt(tpr) <- kin_TPR * (1 + cs_TPR) * (1 - fb * map) - kout_TPR * tpr
+    d/dt(tpr) <- kin_TPR * (1 + cs_TPR) * (1 - gain_feedback_map * map) - kout_TPR * tpr
 
     # ---- Initial conditions (baseline hemodynamics) -------------
     central(0) <- 0

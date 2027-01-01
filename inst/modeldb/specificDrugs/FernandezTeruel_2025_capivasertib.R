@@ -307,7 +307,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     # encoding, and the between-subject random effect is additive on the logit
     # scale as printed. expit(1.6) = 0.832, i.e. about 83% of the dose is
     # absorbed by the first-order route in a 67 kg patient.
-    logitffo <- 1.6;   label("Logit of the fraction of the dose absorbed by the first-order route, F1 (unitless)")  # Fernandez Teruel 2025 Table 2: LogitF1 = 1.6 (bootstrap median 1.47, 95% CI 1.16-2.18)
+    logitf_first_order <- 1.6;   label("Logit of the fraction of the dose absorbed by the first-order route, F1 (unitless)")  # Fernandez Teruel 2025 Table 2: LogitF1 = 1.6 (bootstrap median 1.47, 95% CI 1.16-2.18)
 
     # Two absorption lag times, selected by formulation. Both apply only when
     # the dose was NOT taken after an overnight fast (p. 7 equation for
@@ -337,7 +337,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     # 2024 parent model, where weight entered CL0/F as a linear deviation.
     cov_wt_cl            <- 0.302;    label("Power exponent of (WT / 67 kg) acting on CL0/F (unitless)")                              # Fernandez Teruel 2025 Table 2: CL0_BBW = 0.302 (bootstrap median 0.334, 95% CI 0.189-0.492)
     cov_age_cl           <- -0.314;   label("Power exponent of (AGE / 57 years) acting on CL0/F (unitless)")                          # Fernandez Teruel 2025 Table 2: CL0_AGE = -0.314 (bootstrap median -0.319, 95% CI -0.476 to -0.151)
-    cov_wt_logitffo      <- -1.27;    label("Power exponent of (WT / 67 kg) acting on the logit-scale first-order fraction (unitless)")  # Fernandez Teruel 2025 Table 2: F1_BBW = -1.27 (bootstrap median -1.2, 95% CI -1.62 to -0.811)
+    cov_wt_logitf_first_order      <- -1.27;    label("Power exponent of (WT / 67 kg) acting on the logit-scale first-order fraction (unitless)")  # Fernandez Teruel 2025 Table 2: F1_BBW = -1.27 (bootstrap median -1.2, 95% CI -1.62 to -0.811)
     cov_dose_cl_time_emax <- -0.00213; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")   # Fernandez Teruel 2025 Table 2: Imax_dose = -0.00213 (bootstrap median -0.00209, 95% CI -0.00253 to -0.00133)
 
     # NOT REPORTED IN THIS PAPER -- the value below is BORROWED from the 2024
@@ -390,7 +390,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     etalvc          ~ 1.03^2;     # Fernandez Teruel 2025 Table 2: V2/F IIV CV = 103% (bootstrap median 103, 95% CI 75.7-143)
     etalcl_time_emax ~ 0.953^2;    # Fernandez Teruel 2025 Table 2: Imax IIV CV = 95.3% (bootstrap median 89.1, 95% CI 54.5-132)
     etaltlag        ~ 0.837^2;    # Fernandez Teruel 2025 Table 2: Lag1 IIV CV = 83.7% (bootstrap median 73.2, 95% CI 60.2-95.5)
-    etalogitffo     ~ 0.713^2;    # Fernandez Teruel 2025 Table 2: LogitF1 IIV CV = 71.3% (bootstrap median 66.4, 95% CI 51.2-78.3); additive on the logit scale per the p. 7 equation
+    etalogitf_first_order     ~ 0.713^2;    # Fernandez Teruel 2025 Table 2: LogitF1 IIV CV = 71.3% (bootstrap median 66.4, 95% CI 51.2-78.3); additive on the logit scale per the p. 7 equation
 
     # --- Residual unexplained variability ----------------------------------
     # Combined proportional + additive, rendered here on the linear
@@ -411,8 +411,8 @@ FernandezTeruel_2025_capivasertib <- function() {
     #         (1 + exp(LogitF1 * (BBW/67)^F1_BBW + eta))
     # Note the exponent acts on the NORMALISED weight and multiplies the whole
     # logit, exactly as printed.
-    logitffo_ind <- logitffo * (WT / 67)^cov_wt_logitffo + etalogitffo
-    ffo <- expit(logitffo_ind)
+    logitffo_ind <- logitf_first_order * (WT / 67)^cov_wt_logitf_first_order + etalogitf_first_order
+    f_first_order <- expit(logitffo_ind)
 
     # Absorption lag time. Formulation selects the magnitude and the overnight
     # fast switches it off entirely. Fernandez Teruel 2025 p. 7:
@@ -473,9 +473,9 @@ FernandezTeruel_2025_capivasertib <- function() {
     # (Fernandez Teruel 2025 p. 7, F2i = 1 - F1i) enters `central` as a
     # zero-order input of duration d1. The central dose record must request a
     # modelled duration (rate = -2 in the event table).
-    f(depot)     <- ffo
+    f(depot)     <- f_first_order
     alag(depot)  <- tlag
-    f(central)   <- 1 - ffo
+    f(central)   <- 1 - f_first_order
     dur(central) <- d1
 
     # --- 6. Observation ----------------------------------------------------

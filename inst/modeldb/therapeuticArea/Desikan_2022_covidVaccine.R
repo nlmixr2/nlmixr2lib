@@ -75,7 +75,7 @@ Desikan_2022_covidVaccine <- function() {
     "Aw",
     "Av"
   )
-  paper_specific_parameters <- c("d_ab")
+  paper_specific_parameters <- c("k_bind", "m_conserved", "n_unique", "f_bcell_stimulation_nonhomotypic")
 
   units <- list(
     time = "day",
@@ -185,15 +185,15 @@ Desikan_2022_covidVaccine <- function() {
 
     # ---- Rate constants (day^-1 or s^-1 day^-1) ----
     k_bind   <- fixed(0.0005)   ; label("Rate constant for antibody-antigen binding (s^-1*day^-1)")               # Table 1 row 'k'
-    d_ag     <- fixed(1)        ; label("First-order decay rate of free and bound antigen (day^-1)")             # Table 1 row 'd_Ag'
-    d_ab     <- fixed(0.1)      ; label("First-order decay rate of antibody (day^-1)")                            # Table 1 row 'd_Ab'
-    lambda_b <- fixed(1)        ; label("Maximum proliferation rate of B cells (day^-1)")                         # Table 1 row 'lambda' (shown as l in the table)
-    phi      <- fixed(100)      ; label("Antigen amount that half-maximally stimulates B-cell proliferation (s)") # Table 1 row 'phi' (shown as f_dose in the table)
-    p_ab     <- fixed(0.1)      ; label("Antibody production rate per unit B cell (day^-1)")                      # Table 1 row 'p'
-    d_b      <- fixed(log(2)/47); label("First-order decay rate of B cells (day^-1)")                             # Table 1 row 'd_B' = ln(2)/47 (47-day half-life; paper cites Cromer et al. 2021)
+    kdeg_antigen     <- fixed(1)        ; label("First-order decay rate of free and bound antigen (day^-1)")             # Table 1 row 'd_Ag'
+    kdeg_antibody     <- fixed(0.1)      ; label("First-order decay rate of antibody (day^-1)")                            # Table 1 row 'd_Ab'
+    kgrow_bcell <- fixed(1)        ; label("Maximum proliferation rate of B cells (day^-1)")                         # Table 1 row 'lambda' (shown as l in the table)
+    ec50_proliferation_bcell      <- fixed(100)      ; label("Antigen amount that half-maximally stimulates B-cell proliferation (s)") # Table 1 row 'phi' (shown as f_dose in the table)
+    kprod_antibody     <- fixed(0.1)      ; label("Antibody production rate per unit B cell (day^-1)")                      # Table 1 row 'p'
+    kdeath_bcell      <- fixed(log(2)/47); label("First-order decay rate of B cells (day^-1)")                             # Table 1 row 'd_B' = ln(2)/47 (47-day half-life; paper cites Cromer et al. 2021)
 
     # ---- Dimensionless mixing / structural fractions ----
-    f_b      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (unitless)") # Table 1 row 'f'
+    f_bcell_stimulation_nonhomotypic      <- fixed(0.075)    ; label("Fractional B-cell stimulation in secondary responses by non-homotypic antigen (unitless)") # Table 1 row 'f'
 
     # ---- Epitope multiplicities (dimensionless) ----
     # Table 1 fixes m:n = 1:5. These multiplicities enter as (i) the
@@ -242,19 +242,19 @@ Desikan_2022_covidVaccine <- function() {
     # by consumption when an antibody specific to any epitope class
     # present on WU (W or C) binds. Table 1 row 'd_Ag' and unnumbered
     # equation dW/dt in the Methods.
-    d/dt(agW)   <- -k_bind * agW * (Aw + Ac) - d_ag * agW                                # model.m line 33: dx(1)
-    d/dt(agWw)  <-  k_bind * agW * Aw    - k_bind * agWw * Ac - d_ag * agWw              # model.m line 35: dx(3)
-    d/dt(agWc)  <-  k_bind * agW * Ac    - k_bind * agWc * Aw - d_ag * agWc              # model.m line 36: dx(4)
-    d/dt(agWwc) <-  k_bind * agWw * Ac + k_bind * agWc * Aw - d_ag * agWwc               # model.m line 37: dx(5)
+    d/dt(agW)   <- -k_bind * agW * (Aw + Ac) - kdeg_antigen * agW                                # model.m line 33: dx(1)
+    d/dt(agWw)  <-  k_bind * agW * Aw    - k_bind * agWw * Ac - kdeg_antigen * agWw              # model.m line 35: dx(3)
+    d/dt(agWc)  <-  k_bind * agW * Ac    - k_bind * agWc * Aw - kdeg_antigen * agWc              # model.m line 36: dx(4)
+    d/dt(agWwc) <-  k_bind * agWw * Ac + k_bind * agWc * Aw - kdeg_antigen * agWwc               # model.m line 37: dx(5)
 
     # -------- Antigen kinetics (OM side, by symmetry) --------
     # Same structure as the WU side, with V/O in place of W and the
     # variant-unique antibody Av in place of Aw. Derived by symmetry
     # from the Methods; encoded explicitly in model.m lines 34, 38-40.
-    d/dt(agV)   <- -k_bind * agV * (Av + Ac) - d_ag * agV                                # model.m line 34: dx(2)
-    d/dt(agVv)  <-  k_bind * agV * Av    - k_bind * agVv * Ac - d_ag * agVv              # model.m line 38: dx(6)
-    d/dt(agVc)  <-  k_bind * agV * Ac    - k_bind * agVc * Av - d_ag * agVc              # model.m line 39: dx(7)
-    d/dt(agVvc) <-  k_bind * agVv * Ac + k_bind * agVc * Av - d_ag * agVvc               # model.m line 40: dx(8)
+    d/dt(agV)   <- -k_bind * agV * (Av + Ac) - kdeg_antigen * agV                                # model.m line 34: dx(2)
+    d/dt(agVv)  <-  k_bind * agV * Av    - k_bind * agVv * Ac - kdeg_antigen * agVv              # model.m line 38: dx(6)
+    d/dt(agVc)  <-  k_bind * agV * Ac    - k_bind * agVc * Av - kdeg_antigen * agVc              # model.m line 39: dx(7)
+    d/dt(agVvc) <-  k_bind * agVv * Ac + k_bind * agVc * Av - kdeg_antigen * agVvc               # model.m line 40: dx(8)
 
     # -------- B-cell dynamics --------
     # Each B-cell population is decayed first-order at d_b (47-day
@@ -276,17 +276,17 @@ Desikan_2022_covidVaccine <- function() {
     #   at fraction f_b via cross-reactivity of memory cells).
     # - Bv responds symmetrically to OM antigen with a free O epitope
     #   (agV + agVc), with WU antigen contributing at fraction f_b.
-    d/dt(Bc) <- -d_b * Bc + lambda_b * Bc *
+    d/dt(Bc) <- -kdeath_bcell * Bc + kgrow_bcell * Bc *
                 (agW + agWw + agV + agVv) /
-                (phi + agW + agWw + agV + agVv)                                          # model.m line 41: dx(9)
+                (ec50_proliferation_bcell + agW + agWw + agV + agVv)                                          # model.m line 41: dx(9)
 
-    d/dt(Bw) <- -d_b * Bw + lambda_b * Bw *
-                (agW + agWc + f_b * agV + f_b * agVc) /
-                (phi + agW + agWc + f_b * agV + f_b * agVc)                              # model.m line 42: dx(10)
+    d/dt(Bw) <- -kdeath_bcell * Bw + kgrow_bcell * Bw *
+                (agW + agWc + f_bcell_stimulation_nonhomotypic * agV + f_bcell_stimulation_nonhomotypic * agVc) /
+                (ec50_proliferation_bcell + agW + agWc + f_bcell_stimulation_nonhomotypic * agV + f_bcell_stimulation_nonhomotypic * agVc)                              # model.m line 42: dx(10)
 
-    d/dt(Bv) <- -d_b * Bv + lambda_b * Bv *
-                (agV + agVc + f_b * agW + f_b * agWc) /
-                (phi + agV + agVc + f_b * agW + f_b * agWc)                              # model.m line 43: dx(11)
+    d/dt(Bv) <- -kdeath_bcell * Bv + kgrow_bcell * Bv *
+                (agV + agVc + f_bcell_stimulation_nonhomotypic * agW + f_bcell_stimulation_nonhomotypic * agWc) /
+                (ec50_proliferation_bcell + agV + agVc + f_bcell_stimulation_nonhomotypic * agW + f_bcell_stimulation_nonhomotypic * agWc)                              # model.m line 43: dx(11)
 
     # -------- Antibody dynamics --------
     # Each antibody pool is decayed first-order at d_ab (10-day half-
@@ -294,9 +294,9 @@ Desikan_2022_covidVaccine <- function() {
     # this is 'rescaled so that Antibody = B cell at steady state';
     # d_ab / p_ab = 0.1 / 0.1 = 1, i.e. Ac_ss = Bc, so the naive Ac(0)
     # matches Bc(0) = m_conserved.
-    d/dt(Ac) <- -d_ab * Ac + p_ab * Bc                                                    # model.m line 44: dx(12)
-    d/dt(Aw) <- -d_ab * Aw + p_ab * Bw                                                    # model.m line 45: dx(13)
-    d/dt(Av) <- -d_ab * Av + p_ab * Bv                                                    # model.m line 46: dx(14)
+    d/dt(Ac) <- -kdeg_antibody * Ac + kprod_antibody * Bc                                                    # model.m line 44: dx(12)
+    d/dt(Aw) <- -kdeg_antibody * Aw + kprod_antibody * Bw                                                    # model.m line 45: dx(13)
+    d/dt(Av) <- -kdeg_antibody * Av + kprod_antibody * Bv                                                    # model.m line 46: dx(14)
 
     # -------- Naive-precursor initial conditions --------
     # Bc / Ac start at their m_conserved naive level regardless of

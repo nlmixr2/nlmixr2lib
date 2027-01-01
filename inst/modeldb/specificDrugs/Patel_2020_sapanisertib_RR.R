@@ -174,6 +174,8 @@ Patel_2020_sapanisertib_RR <- function() {
     )
   )
 
+  paper_specific_compartments <- c("d_rr")
+
   ini({
     # ==================================================================
     # Linear concentration-DeltaRR model. Both parameters are printed

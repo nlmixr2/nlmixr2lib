@@ -32,14 +32,14 @@ Lindauer_2017_pembrolizumab <- function() {
   paper_specific_compartments <- c(
     "tumor_vs",
     "tumor_is",
-    "tumor_es_ub",
-    "tumor_es_b",
+    "tumor_es_unbound",
+    "tumor_es_bound",
     "complex_blood",
     "complex_tumor",
     "target_tumor",
     "tumor_vol"
   )
-  paper_specific_parameters <- c("koff_pd1")
+  paper_specific_parameters <- c("n_pd1_tc", "f_recycling_vascular")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -51,8 +51,8 @@ Lindauer_2017_pembrolizumab <- function() {
     central = list(analyte = "pembrolizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "pembrolizumab", units = "mg", specimen = "plasma", verified = FALSE),
     tumor_vs = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
-    tumor_es_ub = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
-    tumor_es_b = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
+    tumor_es_unbound = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
+    tumor_es_bound = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
     tumor_is = list(analyte = "pembrolizumab", units = "mg", specimen = "tumor", verified = FALSE),
     complex_blood = list(analyte = "pembrolizumab-PD-1 complex", units = "mg", specimen = "plasma", verified = FALSE),
     complex_tumor = list(analyte = "pembrolizumab-PD-1 complex", units = "mg", specimen = "tumor", verified = FALSE),
@@ -136,7 +136,7 @@ Lindauer_2017_pembrolizumab <- function() {
     v_ref      <- fixed(0.842); label("Vascular reflection coefficient (unitless)")                                           # Lindauer 2017 Table 1 row v_ref = 0.842 (Shah & Betts)
     v_ref_is   <- fixed(0.2);   label("Lymph / interstitial reflection coefficient (unitless)")                               # Lindauer 2017 Table 1 row v_ref_is = 0.2 (Shah & Betts)
     fcrn_init  <- fixed(49800); label("Initial endosomal FcRn concentration; = 49.8 uM (nM)")                                 # Lindauer 2017 Table 1 row FcRni = 49.8 uM (Shah & Betts)
-    fr_recycle <- fixed(0.715); label("Fraction of endosomal FcRn-bound antibody recycled to vascular space (unitless)")      # Lindauer 2017 Table 1 row FR = 0.715 (Shah & Betts)
+    f_recycling_vascular <- fixed(0.715); label("Fraction of endosomal FcRn-bound antibody recycled to vascular space (unitless)")      # Lindauer 2017 Table 1 row FR = 0.715 (Shah & Betts)
 
     # ----------------------------------------------------------------------
     # FcRn-antibody binding kinetics -- HUMAN values from Shah & Betts 2012.
@@ -185,12 +185,12 @@ Lindauer_2017_pembrolizumab <- function() {
     #   fast,   allometric:           l0 = 0.0088, sltg = 2.575E-06
     #   fast,   growth-proportional:  l0 = 0.0088, sltg = 1.542E-06
     # ----------------------------------------------------------------------
-    ll0        <- log(0.0036);    label("Tumor exponential growth-rate constant L0; medium-growth scenario (1/day)")        # Lindauer 2017 Table S3 medium growth = 0.0036/day (doubling time 193 d)
-    ll1        <- fixed(log(1e6)); label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")  # Lindauer 2017 Table S3 "L1 NA" (linear growth not used for human; "Methods")
+    lkgrow_exponential        <- log(0.0036);    label("Tumor exponential growth-rate constant L0; medium-growth scenario (1/day)")        # Lindauer 2017 Table S3 medium growth = 0.0036/day (doubling time 193 d)
+    lkgrow_linear        <- fixed(log(1e6)); label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")  # Lindauer 2017 Table S3 "L1 NA" (linear growth not used for human; "Methods")
     lrbase     <- log(41.5);      label("Initial tumor volume W0 at start of treatment (mL)")                                 # Lindauer 2017 Table S3 baseline = 41.5 mL (= 64 mm SLD per Chiu/Ouellet, sphere conversion)
-    lsltg      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
-    lgamma     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
-    psi        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
+    lslope_drug_effect      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
+    lpow_drug_effect     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
+    pow_growth_switch        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- carried unchanged from the mouse
@@ -199,7 +199,7 @@ Lindauer_2017_pembrolizumab <- function() {
     #   L0:  CV 59.4% -> omega^2 = log(0.594^2 + 1) = 0.30220
     #   W0:  CV 37.5% -> omega^2 = log(0.375^2 + 1) = 0.13158
     # ----------------------------------------------------------------------
-    etall0    ~ log(1 + 0.594^2)  # Lindauer 2017 Table S2 IIV L0 = 59.4% CV
+    etalkgrow_exponential    ~ log(1 + 0.594^2)  # Lindauer 2017 Table S2 IIV L0 = 59.4% CV
     etalrbase ~ log(1 + 0.375^2)  # Lindauer 2017 Table S2 IIV W0 = 37.5% CV
 
     # ----------------------------------------------------------------------
@@ -236,11 +236,11 @@ Lindauer_2017_pembrolizumab <- function() {
     km   <- exp(lkm)
 
     # ---- Tumor growth structural parameters (with IIV on L0 and W0) ----
-    l0     <- exp(ll0 + etall0)
-    l1     <- exp(ll1)
+    kgrow_exponential     <- exp(lkgrow_exponential + etalkgrow_exponential)
+    kgrow_linear     <- exp(lkgrow_linear)
     rbase  <- exp(lrbase + etalrbase)
-    sltg   <- exp(lsltg)
-    gamma  <- exp(lgamma)
+    slope_drug_effect   <- exp(lslope_drug_effect)
+    pow_drug_effect  <- exp(lpow_drug_effect)
 
     # ---- Unit conversion factors ----
     # Convert mg dose to nmol via molecular weight: 1 mg = (1e6 / MW) nmol.
@@ -268,15 +268,15 @@ Lindauer_2017_pembrolizumab <- function() {
     C2   <- peripheral1 / vp
     Cvs  <- tumor_vs    / v_vs
     Cis  <- tumor_is    / v_is
-    Ceub <- tumor_es_ub / v_es
-    Ceb  <- tumor_es_b  / v_es
+    c_es_unbound <- tumor_es_unbound / v_es
+    c_es_bound  <- tumor_es_bound  / v_es
 
     # ---- FcRn conservation (FcRn_free + bound = fcrn_init total) ----
     # Total FcRn amount in endosome = fcrn_init * v_es (constant
     # conservation pool; equivalent to the Shah & Betts steady-state
     # assumption). Free FcRn = total minus the FcRn-bound antibody
     # amount per endosomal volume.
-    fcrn_free <- fcrn_init - Ceb
+    fcrn_unbound <- fcrn_init - c_es_bound
 
     # ---- Pembrolizumab-PD-1 complex concentrations (nM) ----
     PD1b <- complex_blood / vc
@@ -299,7 +299,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # max(R0_tumor, 0): past washout, integration noise can take R0_tumor
     # slightly negative, where the non-integer power is NaN.
     R0_tumor_pos <- max(R0_tumor, 0)
-    DE <- sltg * R0_tumor_pos^gamma
+    DE <- slope_drug_effect * R0_tumor_pos^pow_drug_effect
 
     # ============================================================
     # ODE system. Equations follow Lindauer 2017 supplement
@@ -337,24 +337,24 @@ Lindauer_2017_pembrolizumab <- function() {
       (plq_total - l_total)    * Cvs -
       (1 - v_ref)   * l_total  * Cvs -
       clup_total               * Cvs +
-      clup_total * fr_recycle  * Ceb
+      clup_total * f_recycling_vascular  * c_es_bound
 
     # Tumor endosomal unbound (amount, nmol/day; Lindauer 2017 supplement
     # "Endosomal space mAb unbound to FcRn")
-    d/dt(tumor_es_ub) <-
+    d/dt(tumor_es_unbound) <-
         clup_total * (Cvs + Cis) -
-      v_es * kon_fcrn  * Ceub * fcrn_free +
-      v_es * koff_fcrn * Ceb -
-      v_es * kdeg_endo * Ceub
+      v_es * kon_fcrn  * c_es_unbound * fcrn_unbound +
+      v_es * koff_fcrn * c_es_bound -
+      v_es * kdeg_endo * c_es_unbound
 
     # Tumor endosomal FcRn-bound (amount, nmol/day; Lindauer 2017
     # supplement "Endosomal space mAb bound to FcRn", with the inflow
     # term corrected to a proper FcRn-binding mass balance and the
     # outflow CLup recycling explicit)
-    d/dt(tumor_es_b) <-
-        v_es * kon_fcrn  * Ceub * fcrn_free -
-      v_es * koff_fcrn * Ceb -
-      clup_total * Ceb
+    d/dt(tumor_es_bound) <-
+        v_es * kon_fcrn  * c_es_unbound * fcrn_unbound -
+      v_es * koff_fcrn * c_es_bound -
+      clup_total * c_es_bound
 
     # Tumor interstitial space (amount, nmol/day; Lindauer 2017
     # supplement "Interstitial compartment")
@@ -362,7 +362,7 @@ Lindauer_2017_pembrolizumab <- function() {
         (1 - v_ref)    * l_total * Cvs -
       (1 - v_ref_is) * l_total * Cis -
       clup_total * Cis +
-      clup_total * (1 - fr_recycle) * Ceb -
+      clup_total * (1 - f_recycling_vascular) * c_es_bound -
       v_is * kon_pd1  * Cis * (C_PD1_t - PD1t) +
       v_is * koff_pd1 * PD1t
 
@@ -393,7 +393,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # Tumor volume (mL/day; Lindauer 2017 supplement "Tumor volume",
     # Simeoni-style exp-to-linear growth with the drug effect DE).
     d/dt(tumor_vol) <-
-        l0 * tumor_vol / (1 + (l0 / l1 * tumor_vol)^psi)^(1 / psi) -
+        kgrow_exponential * tumor_vol / (1 + (kgrow_exponential / kgrow_linear * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
       DE * tumor_vol
 
     # ---- Initial conditions ----
@@ -401,8 +401,8 @@ Lindauer_2017_pembrolizumab <- function() {
     peripheral1(0)   <- 0
     tumor_vs(0)      <- 0
     tumor_is(0)      <- 0
-    tumor_es_ub(0)   <- 0
-    tumor_es_b(0)    <- 0
+    tumor_es_unbound(0)   <- 0
+    tumor_es_bound(0)    <- 0
     complex_blood(0) <- 0
     complex_tumor(0) <- 0
     target_tumor(0)  <- tmulti * C_PD1_b * (rbase * 1e-3 * fvol_tumor_interstitial)

@@ -1,0 +1,9 @@
+names:
+- expression
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: expression.'
+example_models:
+- Shchelokov_2023_nivolumab_qsp.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: process word
+section: Processes

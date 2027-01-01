@@ -15,7 +15,7 @@ Yang_2016_dilmapimod <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkin0")
+  paper_specific_parameters <- c("lkin_crp_injury", "lkdecline")
 
   compartmentData <- list(
     central = list(analyte = "dilmapimod", units = "mg", specimen = "plasma", verified = FALSE),
@@ -85,12 +85,12 @@ Yang_2016_dilmapimod <- function() {
     # search did not retain a statistically significant dilmapimod term (Yang 2016 Results
     # section 3.3.1), so the model below is identical for active-drug and placebo subjects.
     lkdecline <- log(0.008)   ; label("CRP production-rate decline constant K_decline (1/h)")                  # Yang 2016 Table 3: exp(theta_pop,1) = 0.008,  theta_pop,1 = -4.77
-    lkin0     <- log(7.171)   ; label("CRP production rate at the moment of injury K_in0 (mg/L/h)")        # Yang 2016 Table 3: exp(theta_pop,2) = 7.171,  theta_pop,2 = 1.97. Units are stated as 1/h in the paper's Table 3 header, but the indirect-response mass balance dA/dt = K_in - K_out * A with A in mg/L requires K_in to have units of mg/L per h.
+    lkin_crp_injury     <- log(7.171)   ; label("CRP production rate at the moment of injury K_in0 (mg/L/h)")        # Yang 2016 Table 3: exp(theta_pop,2) = 7.171,  theta_pop,2 = 1.97. Units are stated as 1/h in the paper's Table 3 header, but the indirect-response mass balance dA/dt = K_in - K_out * A with A in mg/L requires K_in to have units of mg/L per h.
     lkout     <- log(0.026)   ; label("CRP first-order elimination rate K_out (1/h)")                          # Yang 2016 Table 3: exp(theta_pop,3) = 0.026,  theta_pop,3 = -3.64
 
     # IIV on CRP parameters (log-normal; reported variances in Table 3)
     etalkdecline ~ 0.377   # Yang 2016 Table 3: IIV K_decline variance 0.377, CV 61.4%
-    etalkin0     ~ 0.230   # Yang 2016 Table 3: IIV K_in0     variance 0.230, CV 48.0%
+    etalkin_crp_injury     ~ 0.230   # Yang 2016 Table 3: IIV K_in0     variance 0.230, CV 48.0%
     etalkout     ~ 0.373   # Yang 2016 Table 3: IIV K_out     variance 0.373, CV 61.1%
 
     # Residual error on CRP. The paper reports a single Sigma in Table 3 with %CV computed
@@ -118,7 +118,7 @@ Yang_2016_dilmapimod <- function() {
     # of the inhibitory / stimulatory drug-effect models on K_in0, K_decline, or K_out
     # produced an acceptable fit).
     kdecline <- exp(lkdecline + etalkdecline)
-    kin0     <- exp(lkin0     + etalkin0)
+    kin_crp_injury     <- exp(lkin_crp_injury     + etalkin_crp_injury)
     kout     <- exp(lkout     + etalkout)
 
     # Three-compartment IV PK with first-order elimination from the central compartment.
@@ -135,7 +135,7 @@ Yang_2016_dilmapimod <- function() {
     # without any offset. The baseline A(0) = 1.35 mg/L is the assumed healthy-subject CRP
     # level at the moment of injury (Yang 2016 section 2.5.2.1; reference [11] in the paper).
     crp(0)    <- 1.35
-    d/dt(crp) <- kin0 * exp(-kdecline * t) - kout * crp
+    d/dt(crp) <- kin_crp_injury * exp(-kdecline * t) - kout * crp
 
     # Observations.
     # Dilmapimod plasma concentration in ng/mL: dose in mg with vc in L gives mg/L; the

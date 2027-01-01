@@ -111,7 +111,7 @@ Chudasama_2026_enfortumab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lres")
+  paper_specific_parameters <- c("lkill_floor")
 
   compartmentData <- list(
     central = list(
@@ -187,19 +187,19 @@ Chudasama_2026_enfortumab <- function() {
     addSd <- fixed(0.0459); label("Additive residual error on ADC concentration (ug/mL)") # Zuo 2024 Table 1: additive error 0.0459 ug/mL (RSE 9.1%)
 
     # Tumor growth inhibition: Chudasama 2026 Table S9, final model.
-    lp <- log(0.00137); label("Apparent first-order tumor growth rate KG (1/day)") # Chudasama 2026 Table S9 final model: KG = 0.00137 1/day
+    lkgrow <- log(0.00137); label("Apparent first-order tumor growth rate KG (1/day)") # Chudasama 2026 Table S9 final model: KG = 0.00137 1/day
     lkkill <- log(0.0327); label("Maximum ADC-driven tumor shrinkage rate KS (1/day)") # Chudasama 2026 Table S9 final model: KS = 0.0327 1/day
-    lres <- log(0.0278); label("Resistance rate damping the shrinkage effect over time, lambda (1/day)") # Chudasama 2026 Table S9 final model: LAMBDA = 0.0278 1/day
+    lkdecay_drug_effect <- log(0.0278); label("Resistance rate damping the shrinkage effect over time, lambda (1/day)") # Chudasama 2026 Table S9 final model: LAMBDA = 0.0278 1/day
     lic50 <- log(3.40); label("ADC concentration at half the maximum shrinkage rate IC50 (ug/mL)") # Chudasama 2026 Table S9 final model: IC50 = 3.40 ug/mL
     lkill_floor <- log(0.149); label("Residual shrinkage effect at infinite time, FLOOR, as a multiple of kkill (unitless)") # Chudasama 2026 Table S9 final model: FLOOR = 0.149
 
-    cov_tumsz_p <- 0.664; label("Power exponent of baseline tumor SOD on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline tumor SOD on KG = 0.664
-    cov_alb_p <- -0.593; label("Power exponent of baseline albumin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline albumin on KG = -0.593
-    cov_hgb_p <- -0.421; label("Power exponent of baseline hemoglobin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline hemoglobin on KG = -0.421
-    cov_line_4l_plus_p <- 0.354; label("Proportional change in KG for >= 3 prior lines of therapy (unitless)") # Chudasama 2026 Table S9 final model: Prior therapies (3+) on KG = 0.354
+    cov_tumsz_kgrow <- 0.664; label("Power exponent of baseline tumor SOD on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline tumor SOD on KG = 0.664
+    cov_alb_kgrow <- -0.593; label("Power exponent of baseline albumin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline albumin on KG = -0.593
+    cov_hgb_kgrow <- -0.421; label("Power exponent of baseline hemoglobin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline hemoglobin on KG = -0.421
+    cov_line_4l_plus_kgrow <- 0.354; label("Proportional change in KG for >= 3 prior lines of therapy (unitless)") # Chudasama 2026 Table S9 final model: Prior therapies (3+) on KG = 0.354
 
     # Table S9 lists the IIV as 'Var[...]', i.e. variances of exponential etas.
-    etalp ~ 1.01 # Chudasama 2026 Table S9 final model: IIV on KG variance 1.01
+    etalkgrow ~ 1.01 # Chudasama 2026 Table S9 final model: IIV on KG variance 1.01
     etalic50 ~ 3.51 # Chudasama 2026 Table S9 final model: IIV on IC50 variance 3.51
 
     addSd_tumor_size <- 7.85; label("Additive residual error on tumor SOD (mm)") # Chudasama 2026 Table S9 final model: ADD RE = 7.85 mm
@@ -231,11 +231,11 @@ Chudasama_2026_enfortumab <- function() {
 
     # TGI (Chudasama 2026 final model, Table S3 control stream and Table S4
     # mrgsolve code): KG carries the covariates, IC50 the IIV only.
-    p <- exp(lp + etalp) *
-      (TUMSZ / 64.1)^cov_tumsz_p * (ALB / 39)^cov_alb_p * (HGB / 112)^cov_hgb_p *
-      (1 + cov_line_4l_plus_p * LINE_4L_PLUS)
+    kgrow <- exp(lkgrow + etalkgrow) *
+      (TUMSZ / 64.1)^cov_tumsz_kgrow * (ALB / 39)^cov_alb_kgrow * (HGB / 112)^cov_hgb_kgrow *
+      (1 + cov_line_4l_plus_kgrow * LINE_4L_PLUS)
     kkill <- exp(lkkill)
-    res <- exp(lres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect)
     ic50 <- exp(lic50 + etalic50)
     kill_floor <- exp(lkill_floor)
 
@@ -250,7 +250,7 @@ Chudasama_2026_enfortumab <- function() {
     # term exp(-res * t) is not reset by later doses.
     drug_effect <- Cc / (ic50 + Cc)
     tumor_size(0) <- TUMSZ
-    d/dt(tumor_size) <- p * tumor_size - kkill * (kill_floor + exp(-res * t)) * drug_effect * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * (kill_floor + exp(-kdecay_drug_effect * t)) * drug_effect * tumor_size
 
     Cc ~ add(addSd) + prop(propSd)
     tumor_size ~ add(addSd_tumor_size)

@@ -46,7 +46,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
   # (e.g. 200 mg = 404431 nmol). The MW is a standard chemical constant
   # (PubChem CID 5284360), documented in the vignette; the paper reports
   # only FOY-251 MW = 313 g/mol (Methods).
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_inact_tmprss2", "k_recovery_tmprss2")
 
   compartmentData <- list(
     depot = list(
@@ -112,15 +112,15 @@ Kosinsky_2022_camostat_pkpd <- function() {
     # in-vitro fit (Kosinsky_2022_camostat_invitro; Table 2) plus the
     # assumed enzyme turnover. In-vivo ODEs are Equation 5 of Methods.
     # ---------------------------------------------------------------------
-    lki <- fixed(log(45638.51))
+    lki_inact_tmprss2 <- fixed(log(45638.51))
     label("FOY-251 TMPRSS2 half-saturation / inhibition constant ki (nM)") # Table 2 Ki = 45638.51 nM (= 45.6 uM; RSE 7.46%)
     kcat <- fixed(400)
     label("FOY-251 covalent-binding catalytic rate kcat (1/h)") # Table 2 kcat = 400 (fixed)
-    kdis <- fixed(0.049)
+    k_recovery_tmprss2 <- fixed(0.049)
     label("TMPRSS2 activity recovery rate kdis from covalent complex (1/h)") # Table 2 kdis = 0.049 (fixed; 14 h complex half-life)
     kdeg <- fixed(0.0575)
     label("TMPRSS2 degradation rate kdeg (1/h)") # Methods kdeg = log(2)/12 h = 0.0575 (assumed 12 h enzyme half-life)
-    lki50 <- fixed(log(0.047))
+    lec50_tmprss2_activity <- fixed(log(0.047))
     label("TMPRSS2 activity at half-maximal viral entry ki50 (fraction)") # Table 2 Ksp = 0.047 (RSE 42.4%)
     hill <- fixed(0.59)
     label("Hill coefficient of viral entry vs TMPRSS2 activity (unitless)") # Table 2 h = 0.59 (RSE 16.6%)
@@ -142,8 +142,8 @@ Kosinsky_2022_camostat_pkpd <- function() {
     kel <- exp(lkel)
 
     # PD constants.
-    ki <- exp(lki)
-    ksp <- exp(lki50)
+    ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
+    ksp <- exp(lec50_tmprss2_activity)
 
     # 4. PK ODE system (Equation 1). FOY-251 amount in nmol.
     d/dt(depot) <- -ka * depot
@@ -155,9 +155,9 @@ Kosinsky_2022_camostat_pkpd <- function() {
 
     # TMPRSS2 covalent inhibition with turnover (Equation 5). target and
     # complex are relative to baseline enzyme activity (target(0) = 1).
-    bind <- kcat * target * Cc / (Cc + ki)
-    d/dt(target) <- kdeg * (1 - target) - bind + kdis * complex
-    d/dt(complex) <- -kdeg * complex + bind - kdis * complex
+    bind <- kcat * target * Cc / (Cc + ki_inact_tmprss2)
+    d/dt(target) <- kdeg * (1 - target) - bind + k_recovery_tmprss2 * complex
+    d/dt(complex) <- -kdeg * complex + bind - k_recovery_tmprss2 * complex
     target(0) <- 1
     complex(0) <- 0
 

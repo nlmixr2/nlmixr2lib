@@ -87,6 +87,14 @@ Piena_2022_aripiprazole_relapse <- function() {
     notes = "A simulated cohort, not a fitted data set: baseline characteristics were bootstrapped from the pivotal-trial data of AM and the population was simulated until the Cmin distribution converged (N = 2000; Piena 2022 Methods, 'Population' and 'Analyses'); 5% of the cohort were CYP2D6 poor metabolizers. The relapse exposure-response layer was fitted in SAS by the sponsor to 315 patients on placebo or AM 300/400 mg (Piena 2022 Methods, 'Pharmacodynamic Model'). The other transition probabilities come from published sources: relapse on SoC from Aigbogun 2018 (weighted olanzapine / risperidone / quetiapine / ziprasidone), recovery from Medicaid data, discontinuation from Truven MarketScan claims. The model assumes complete adherence while on LAI and a 1-year horizon in 14-day cycles."
   )
 
+  paper_specific_parameters <- c(
+    "prob_relapse_lai_ge95",
+    "prob_relapse_lai_lt95",
+    "prob_relapse_soc",
+    "prob_remission",
+    "prob_discontinue"
+  )
+
   ini({
     # Piena 2022 Table 1 ('Transition probabilities'), probability per 14-day
     # model cycle. None was estimated in Piena 2022: the two LAI relapse
@@ -96,11 +104,11 @@ Piena_2022_aripiprazole_relapse <- function() {
     # probabilities; those are the values implied by the Wang 2022 hazards
     # (1 - exp(-14 * exp(-6.256)) and 1 - exp(-14 * exp(-7.740))), while
     # Table 1 prints 2.68% and 0.63%. Table 1 is used.
-    p_relapse_lai_ge95 <- fixed(0.0063); label("Probability of relapse per 14-day cycle on LAI when CMIN_ARI >= 95 ng/mL (fraction)") # Table 1: 'For all LAIs, C min > 95 ng/mL' = 0.63% (SD 0.17%)
-    p_relapse_lai_lt95 <- fixed(0.0268); label("Probability of relapse per 14-day cycle on LAI when CMIN_ARI < 95 ng/mL (fraction)") # Table 1: 'For all LAIs, C min < 95 ng/mL' = 2.68% (SD 0.39%)
-    p_relapse_soc <- fixed(0.0103); label("Probability of relapse per 14-day cycle on standard of care (fraction)") # Table 1: 'For SoC' = 1.03% (SE 0.048%)
-    p_remission <- fixed(0.293); label("Probability of recovery from relapse to remission per 14-day cycle (fraction)") # Table 1: 'Relapse to remission, treatment-independent' = 29.3% (SE 2.9%)
-    p_discontinue <- fixed(0.052); label("Probability of LAI discontinuation per 14-day cycle (fraction)") # Table 1: 'Treatment discontinuation LAI' = 5.2% (SE 2.1%)
+    prob_relapse_lai_ge95 <- fixed(0.0063); label("Probability of relapse per 14-day cycle on LAI when CMIN_ARI >= 95 ng/mL (fraction)") # Table 1: 'For all LAIs, C min > 95 ng/mL' = 0.63% (SD 0.17%)
+    prob_relapse_lai_lt95 <- fixed(0.0268); label("Probability of relapse per 14-day cycle on LAI when CMIN_ARI < 95 ng/mL (fraction)") # Table 1: 'For all LAIs, C min < 95 ng/mL' = 2.68% (SD 0.39%)
+    prob_relapse_soc <- fixed(0.0103); label("Probability of relapse per 14-day cycle on standard of care (fraction)") # Table 1: 'For SoC' = 1.03% (SE 0.048%)
+    prob_remission <- fixed(0.293); label("Probability of recovery from relapse to remission per 14-day cycle (fraction)") # Table 1: 'Relapse to remission, treatment-independent' = 29.3% (SE 2.9%)
+    prob_discontinue <- fixed(0.052); label("Probability of LAI discontinuation per 14-day cycle (fraction)") # Table 1: 'Treatment discontinuation LAI' = 5.2% (SE 2.1%)
   })
 
   model({
@@ -112,14 +120,14 @@ Piena_2022_aripiprazole_relapse <- function() {
     # 'Pharmacodynamic Model', and Table 1.
     cminThreshold <- 95
     aboveThreshold <- (CMIN_ARI >= cminThreshold)
-    p_relapse_lai <- p_relapse_lai_ge95 * aboveThreshold +
-      p_relapse_lai_lt95 * (1 - aboveThreshold)
+    p_relapse_lai <- prob_relapse_lai_ge95 * aboveThreshold +
+      prob_relapse_lai_lt95 * (1 - aboveThreshold)
 
     # Constant rates (1/day) equivalent to the per-cycle probabilities.
     k_relapse_lai <- -log(1 - p_relapse_lai) / tcycle
-    k_relapse_soc <- -log(1 - p_relapse_soc) / tcycle
-    k_remission <- -log(1 - p_remission) / tcycle
-    k_discontinue <- -log(1 - p_discontinue) / tcycle
+    k_relapse_soc <- -log(1 - prob_relapse_soc) / tcycle
+    k_remission <- -log(1 - prob_remission) / tcycle
+    k_discontinue <- -log(1 - prob_discontinue) / tcycle
 
     # Piena 2022 Figure 1 (health-state diagram): remission LAI <-> relapse
     # LAI; remission LAI -> remission SoC (discontinuation); remission SoC <->

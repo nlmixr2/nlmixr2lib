@@ -19,11 +19,7 @@ Jeong_2025_imc002 <- function() {
   vignette <- "Jeong_2025_imc002"
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
-  paper_specific_parameters <- c(
-    "lc_fcrn_t",
-    "lkrec",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_fcrn_t", "lk_recycling_fcrn")
 
   compartmentData <- list(
     central = list(analyte = "IMC-002", units = "umol", specimen = "plasma", verified = TRUE),
@@ -100,13 +96,13 @@ Jeong_2025_imc002 <- function() {
     # The control stream fixes KD and Koff from in-house experiments and derives the
     # association rate constant as Kon = Koff / KD,CD47 inside $PK.
     lkd   <- fixed(log(0.046)) ; label("Equilibrium dissociation constant of IMC-002 for CD47; from in-house binding experiments (umol/L)") # Table 2 row "KD,CD47 (uM)" 0.046 (fixed); sec. 3.2; Data S1 $THETA 4 FIX
-    lk2   <- fixed(log(90.4))  ; label("Dissociation rate constant of the IMC-002-CD47 complex; from in-house binding experiments (1/h)")      # Table 2 row "Koff (1/h)" 90.4 (fixed); sec. 3.2; Data S1 $THETA 5 FIX
+    lkoff   <- fixed(log(90.4))  ; label("Dissociation rate constant of the IMC-002-CD47 complex; from in-house binding experiments (1/h)")      # Table 2 row "Koff (1/h)" 90.4 (fixed); sec. 3.2; Data S1 $THETA 5 FIX
     lkint <- log(0.0188) ; label("Elimination (catabolism) rate constant of the IMC-002-CD47 complex; D-R complex (1/h)")                        # Table 2 row "Kel,D-R complex (1/h)" 0.0188 (RSE 13%); Data S1 $THETA 12
 
     # ---- IMC-002 / FcRn binding in the peripheral space (quasi-steady state) ---------
     lkss     <- fixed(log(0.117)) ; label("Quasi-steady-state dissociation constant of IMC-002 for FcRn (umol/L)")   # Table 2 row "KD,FcRn (uM)" 0.117 (fixed); Data S1 $THETA 9 FIX ("KSS1")
     lc_fcrn_t <- fixed(log(0.291)) ; label("Total FcRn concentration in the peripheral space; literature value from Li 2018 human in-vitro data (umol/L)") # Table 2 row "FcRn (uM)" 0.291 (fixed); sec. 3.2 cites ref. 15; Data S1 $THETA 10 FIX
-    lkrec    <- log(0.0142) ; label("Recycling rate constant of the IMC-002-FcRn complex back into central (1/h)")      # Table 2 row "Krec (1/h)" 0.0142 (RSE 11%); Data S1 $THETA 11
+    lk_recycling_fcrn    <- log(0.0142) ; label("Recycling rate constant of the IMC-002-FcRn complex back into central (1/h)")      # Table 2 row "Krec (1/h)" 0.0142 (RSE 11%); Data S1 $THETA 11
 
     # ---- IIV. Log-normal on Vc and CL, correlated. -----------------------------------
     # Table 2 reports the two variances (omega-Vc 0.037 RSE 35%, omega-CL 0.319 RSE 45%)
@@ -134,15 +130,15 @@ Jeong_2025_imc002 <- function() {
     ksyn     <- exp(lksyn)
     kdeg     <- exp(lkdeg)
     kd       <- exp(lkd)
-    k2       <- exp(lk2)
+    koff       <- exp(lkoff)
     kint     <- exp(lkint)
     kss      <- exp(lkss)
     c_fcrn_t <- exp(lc_fcrn_t)
-    krec     <- exp(lkrec)
+    k_recycling_fcrn     <- exp(lk_recycling_fcrn)
 
     # 2. Micro-constants. Data S1 $PK: Kel = CL/VC and Kon = Koff/KCD47.
     kel   <- cl / vc
-    k1    <- k2 / kd
+    k1    <- koff / kd
     rbase <- ksyn / kdeg   # Data S1 $PK: BASE = Ksyn/Kdeg, the baseline CD47 concentration
 
     # 3. Quasi-steady-state IMC-002 / FcRn binding in the peripheral space.
@@ -153,10 +149,10 @@ Jeong_2025_imc002 <- function() {
     #    peripheral1 holds the TOTAL (free + FcRn-bound) amount; ctot_p is its
     #    concentration, cfree_p the free concentration and ccpx_p the bound
     #    concentration, which is capped by the total FcRn pool c_fcrn_t.
-    ctot_p  <- peripheral1 / vp
-    daa     <- ctot_p - c_fcrn_t - kss
-    cfree_p <- 0.5 * (daa + sqrt(daa * daa + 4 * kss * ctot_p))
-    ccpx_p  <- c_fcrn_t * cfree_p / (kss + cfree_p)
+    c_peripheral1_total  <- peripheral1 / vp
+    daa     <- c_peripheral1_total - c_fcrn_t - kss
+    c_peripheral1_unbound <- 0.5 * (daa + sqrt(daa * daa + 4 * kss * c_peripheral1_total))
+    ccpx_p  <- c_fcrn_t * c_peripheral1_unbound / (kss + c_peripheral1_unbound)
 
     # 4. ODE system. Data S1 $DES / paper sec. 3.2, reproduced term for term.
     #    NOTE ON STATE UNITS: `central` and `peripheral1` carry AMOUNTS (umol) while
@@ -164,16 +160,16 @@ Jeong_2025_imc002 <- function() {
     #    the published parameterisation, and it is what makes the volume factors below
     #    asymmetric between the drug and receptor equations.
     d/dt(central) <- -kup * central - kel * central -
-      k1 * central * target + k2 * complex * vc +
-      krec * ccpx_p * vp
+      k1 * central * target + koff * complex * vc +
+      k_recycling_fcrn * ccpx_p * vp
     d/dt(target) <- ksyn - kdeg * target -
-      k1 * (central / vc) * target + k2 * complex
+      k1 * (central / vc) * target + koff * complex
     #    The complex elimination term is written as Kel,D-R complex * A(3)/Vc in BOTH
     #    the printed equation and Data S1 $DES, i.e. the published estimate 0.0188
     #    acts on the complex concentration divided by Vc. Reproduced verbatim: the
     #    estimate was obtained under this form, so rescaling it would change the model.
-    d/dt(complex) <- k1 * (central / vc) * target - k2 * complex - kint * complex / vc
-    d/dt(peripheral1) <- kup * central - krec * ccpx_p * vp
+    d/dt(complex) <- k1 * (central / vc) * target - koff * complex - kint * complex / vc
+    d/dt(peripheral1) <- kup * central - k_recycling_fcrn * ccpx_p * vp
 
     # 5. Initial conditions. Data S1 $PK: A_0(2) = BASE, A_0(3) = 0, A_0(4) = 0;
     #    paper sec. 3.2: AR_CD47(t=0) = BASE, ADR_CD47(t=0) = 0, Ap(t=0) = 0.

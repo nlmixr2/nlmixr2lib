@@ -50,6 +50,8 @@ Ahmad_2021_homovanillicAcid <- function() {
     notes = "Two-phase crossover (Willemin et al. 2021) with a 21-day washout: phase I a single dose of a Janssen victim compound alone (used as the HVA baseline), phase II the same compound co-administered with multiple-dose probenecid. 132 HVA plasma samples (66 per phase) and 108 HVA urine samples (54 per phase), plus 36 probenecid plasma trough samples. The probenecid model was fit first; its individual empirical Bayes estimates were then fixed while HVA plasma and urine data from both phases were fit simultaneously in NONMEM (FOCE-I)."
   )
 
+  paper_specific_parameters <- c("lki_oat13")
+
   ini({
     # ---------------------------------------------------------------
     # HVA biomarker -- Ahmad 2021 Table 1, HVA block. Turnover model

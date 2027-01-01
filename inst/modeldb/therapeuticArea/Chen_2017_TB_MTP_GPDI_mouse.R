@@ -118,6 +118,19 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f0_init",
+    "s0_init",
+    "loo_f_r",
+    "int_s_rh",
+    "int_n_rh",
+    "int_n_re",
+    "lk_sbugs_fbugs",
+    "lk_fbugs_nbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # All structural values from Chen 2017 Table 1 (popPK) and Table 2
@@ -212,19 +225,19 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     label("kFS_lin -- time-dependent F->S transfer slope (1/h^2)")
     # Chen 2017 Table 2: kFS_lin = 6.65e-5, RSE 20.3%. kFS(t) = kFS_lin * t.
 
-    lksf <- fixed(log(6.03e-4))
+    lk_sbugs_fbugs <- fixed(log(6.03e-4))
     label("kSF -- first-order S->F transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kSF = 6.03e-4, FIXED to in vitro Clewe 2016.
 
-    lkfn <- fixed(log(3.74e-8))
+    lk_fbugs_nbugs <- fixed(log(3.74e-8))
     label("kFN -- first-order F->N transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kFN = 3.74e-8, FIXED to in vitro Clewe 2016.
 
-    lksn <- fixed(log(7.73e-3))
+    lk_sbugs_nbugs <- fixed(log(7.73e-3))
     label("kSN -- first-order S->N transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kSN = 7.73e-3, FIXED to in vitro Clewe 2016.
 
-    lkns <- fixed(log(5.11e-5))
+    lk_nbugs_sbugs <- fixed(log(5.11e-5))
     label("kNS -- first-order N->S transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kNS = 5.11e-5, FIXED to in vitro Clewe 2016.
 
@@ -237,24 +250,24 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     label("OO_F_R -- on/off RIF stimulation of F death (1/h)")
     # Chen 2017 Table 2: OO_F_R = 0.019, RSE 4.2%. FD_R = OO_F_R when Cc_rif > 0.
 
-    lks_r <- log(0.0137)
+    lslope_kill_sbugs_rifampicin <- log(0.0137)
     label("kS_R -- linear RIF stimulation of S death (mL/(h*ug))")
     # Chen 2017 Table 2: kS_R = 0.0137, RSE 15.8%. SD_R = kS_R * Cc_rif.
 
-    lkn_r <- log(0.0033)
+    lslope_kill_nbugs_rifampicin <- log(0.0033)
     label("kN_R -- linear RIF stimulation of N death (mL/(h*ug))")
     # Chen 2017 Table 2: kN_R = 0.0033, RSE 8.0%. ND_R = kN_R * Cc_rif.
 
     # ===== Isoniazid monotherapy drug effects =====
-    lkf_h <- log(0.055)
+    lslope_kill_fbugs_isoniazid <- log(0.055)
     label("kF_H -- linear INH stimulation of F death (mL/(h*ug))")
     # Chen 2017 Table 2: kF_H = 0.055, RSE 15.6%. FD_H = kF_H * Cc_inh.
 
-    lks_h <- log(0.00047)
+    lslope_kill_sbugs_isoniazid <- log(0.00047)
     label("kS_H -- linear INH stimulation of S death (mL/(h*ug))")
     # Chen 2017 Table 2: kS_H = 0.00047, RSE 53.6%. SD_H = kS_H * Cc_inh.
 
-    lkn_h <- log(0.0012)
+    lslope_kill_nbugs_isoniazid <- log(0.0012)
     label("kN_H -- linear INH stimulation of N death (mL/(h*ug))")
     # Chen 2017 Table 2: kN_H = 0.0012, RSE 5.0% (identified only in
     # R10H25Z150 combination; carried as a monotherapy slope for simulation
@@ -354,10 +367,10 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     kgrow      <- exp(lkgrow)
     kfs_lin <- exp(lkfs_lin)
-    ksf     <- exp(lksf)
-    kfn     <- exp(lkfn)
-    ksn     <- exp(lksn)
-    kns     <- exp(lkns)
+    k_sbugs_fbugs     <- exp(lk_sbugs_fbugs)
+    k_fbugs_nbugs     <- exp(lk_fbugs_nbugs)
+    k_sbugs_nbugs     <- exp(lk_sbugs_nbugs)
+    k_nbugs_sbugs     <- exp(lk_nbugs_sbugs)
     kfs     <- kfs_lin * t   # time-dependent F->S transfer (Chen 2017 Methods)
 
     # ================================================================
@@ -365,12 +378,12 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     slope_growth_inhibition_rif   <- exp(lslope_growth_inhibition_rif)
     oo_f_r <- exp(loo_f_r)
-    ks_r   <- exp(lks_r)
-    kn_r   <- exp(lkn_r)
+    slope_kill_sbugs_rifampicin   <- exp(lslope_kill_sbugs_rifampicin)
+    slope_kill_nbugs_rifampicin   <- exp(lslope_kill_nbugs_rifampicin)
 
-    kf_h <- exp(lkf_h)
-    ks_h <- exp(lks_h)
-    kn_h <- exp(lkn_h)
+    slope_kill_fbugs_isoniazid <- exp(lslope_kill_fbugs_isoniazid)
+    slope_kill_sbugs_isoniazid <- exp(lslope_kill_sbugs_isoniazid)
+    slope_kill_nbugs_isoniazid <- exp(lslope_kill_nbugs_isoniazid)
 
     # Drug-presence indicators -- 1 when the drug is currently delivering
     # measurable plasma concentration, 0 otherwise. Used to gate the
@@ -402,15 +415,15 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # F-state: RIF inhibits growth (linear in Cc_rif) and adds an on/off
     # death term; INH adds a linear death term in Cc_inh.
     fg_drug <- slope_growth_inhibition_rif * Cc_rif
-    fd_drug <- oo_f_r * rif_on + kf_h * Cc_inh
+    fd_drug <- oo_f_r * rif_on + slope_kill_fbugs_isoniazid * Cc_inh
 
     # S-state: RIF and INH share the GPDI interaction (joint INT_S_RH).
-    sd_drug <- (ks_r * Cc_rif) / mult_rh_s + (ks_h * Cc_inh) / mult_rh_s_h
+    sd_drug <- (slope_kill_sbugs_rifampicin * Cc_rif) / mult_rh_s + (slope_kill_sbugs_isoniazid * Cc_inh) / mult_rh_s_h
 
     # N-state: RIF effect is modulated by both INH (GPDI N-RH) and EMB
     # (GPDI N-RE); INH effect is modulated by RIF (GPDI N-RH).
-    nd_drug <- (kn_r * Cc_rif) / (mult_rh_n * mult_re_n) +
-               (kn_h * Cc_inh) / mult_rh_n_h
+    nd_drug <- (slope_kill_nbugs_rifampicin * Cc_rif) / (mult_rh_n * mult_re_n) +
+               (slope_kill_nbugs_isoniazid * Cc_inh) / mult_rh_n_h
 
     # ================================================================
     # 6. MTP bacterial-state ODEs (Chen 2017 Eq. 10-12) with initial
@@ -422,26 +435,26 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Results: no inoculum of non-multiplying bacteria was
     # supported by the data, fixed to 0.
 
-    d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
-                   fd_drug * fbugs - kfn * fbugs
-    d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs - ksn * sbugs -
+    d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + k_sbugs_fbugs * sbugs -
+                   fd_drug * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs -
                    sd_drug * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs - nd_drug * nbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs - nd_drug * nbugs
 
     # ================================================================
     # 7. Observation: log(F + S + N) in CFU/lungs, additive residual
     #    error on the natural-log scale (Chen 2017 Methods: "additive
     #    error model on log scale" with variance 1.23).
     # ================================================================
-    total_bugs <- fbugs + sbugs + nbugs
+    bugs_total <- fbugs + sbugs + nbugs
     # Floor at LLOQ (10 CFU/lungs per Chen 2017 Methods) to avoid log of
     # zero when drug effect drives the integrated total to ~0. The single
     # model observation log_cfu is the natural-log of the total CFU/lungs
     # (canonical single-output name; the "log_cfu" symbol is reused here for the
     # bacterial output to satisfy the nlmixr2lib convention even though the
     # underlying quantity is a count, not a concentration).
-    if (total_bugs < 10) total_bugs <- 10
-    log_cfu <- log(total_bugs)
+    if (bugs_total < 10) bugs_total <- 10
+    log_cfu <- log(bugs_total)
     log_cfu ~ add(addSd)
   })
 }

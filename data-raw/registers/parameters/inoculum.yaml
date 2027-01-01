@@ -1,0 +1,94 @@
+names:
+- inoculum
+type: paper-named-param
+role: Starting bacterial inoculum density. `linoculum` is the log-transformed form used
+  in `ini()`, `inoculum` the value on the natural scale.
+example_models:
+- HernandezLozano_2025_apramycin_invitro.R
+- Mestareehi_2026_cefquinome_HI.R
+- Mi_2022_ceftiofur_semimech.R
+former_names:
+- name: cfu0
+  now: inoculum
+  models: 3
+  step: one-meaning
+- name: lbaseline
+  now: linoculum
+  models: 1
+  step: one-meaning
+- name: s0
+  now: inoculum
+  models: 1
+  step: one-meaning
+- name: lcfu0
+  now: linoculum
+  models: 5
+  step: short-names
+- name: inoc
+  now: inoculum
+  models: 11
+  step: short-stems
+- name: linoc
+  now: linoculum
+  models: 26
+  step: short-stems
+- name: linoc_atcc
+  now: linoculum_atcc
+  models: 2
+  step: short-stems
+- name: linoc_com
+  now: linoculum_immunocompetent
+  models: 1
+  step: short-stems
+- name: linoc_ec02
+  now: linoculum_ec02
+  models: 2
+  step: short-stems
+- name: linoc_ec11
+  now: linoculum_ec11
+  models: 2
+  step: short-stems
+- name: linoc_int
+  now: linoculum_intermediate
+  models: 1
+  step: short-stems
+- name: linoc_lzd
+  now: linoculum_linezolid_resistant
+  models: 1
+  step: short-stems
+- name: linoc_neu
+  now: linoculum_neutropenic
+  models: 1
+  step: short-stems
+- name: linoc_rif
+  now: linoculum_rifampicin_resistant
+  models: 1
+  step: short-stems
+- name: linoc_s
+  now: linoculum_susceptible
+  models: 1
+  step: short-stems
+- name: linoc_thigh
+  now: linoculum_thigh
+  models: 2
+  step: short-stems
+- name: inoc
+  now: inoculum
+  models: 2
+  step: incoming-models
+- name: lb0_cfu
+  now: linoculum
+  models: 1
+  step: incoming-models
+- name: lb0_exp1
+  now: linoculum_high_density
+  models: 1
+  step: incoming-models
+- name: lb0_exp2
+  now: linoculum_low_density
+  models: 1
+  step: incoming-models
+- name: linoc
+  now: linoculum
+  models: 1
+  step: incoming-models

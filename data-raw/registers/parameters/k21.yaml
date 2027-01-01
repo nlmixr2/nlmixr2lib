@@ -5,5 +5,18 @@ role: First-order distribution rate constant from `peripheral1` to central (1 / 
 example_models:
 - Hope_2019_fluconazole.R
 - ParraGuillen_2025_v937.R
+former_names:
+- name: k21p
+  now: k21_pac1
+  models: 1
+  step: short-names
+- name: k32
+  now: k21
+  models: 1
+  step: short-names
+- name: ktb
+  now: k21
+  models: 2
+  step: short-names
 gloss: canonical bare first-peripheral-to-central rate constant
 section: Bare structural PK parameters

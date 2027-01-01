@@ -82,7 +82,7 @@ Xu_2020_jnj54175446 <- function() {
     # zero-order arm, so the first-order fraction is 1 - 0.0760 = 0.924
     # (Results: 'The majority of the oral dose (92.4%) was absorbed via the
     # first-order absorption route'). No IIV, so the logit encoding is exact.
-    logitffo <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (unitless)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
+    logitf_first_order <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (unitless)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
     ld2 <- log(1.05); label("Duration of the zero-order input TK0 (h)") # Table 1 'TK0' = 1.05 (29.6); File S1 'D2=TK0'
     ltlag <- log(0.287); label("Lag time of the first-order arm ALAG1 (h)") # Table 1 'ALAG1' = 0.287 (8.58)
     ltlag2 <- log(2.03); label("Lag time of the zero-order arm ALAG2 (h)") # Table 1 'ALAG2' = 2.03 (0.0343)
@@ -124,7 +124,7 @@ Xu_2020_jnj54175446 <- function() {
     vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
     d2 <- exp(ld2)
     tlag <- exp(ltlag)
     tlag2 <- exp(ltlag2)
@@ -141,9 +141,9 @@ Xu_2020_jnj54175446 <- function() {
 
     # NONMEM ADVAN2 with two dose records per administration: CMT 1 (depot,
     # F1, ALAG1) and CMT 2 (central, RATE = -2, D2 = TK0, F2, ALAG2).
-    f(depot) <- fr * ffo
+    f(depot) <- fr * f_first_order
     alag(depot) <- tlag
-    f(central) <- fr * (1 - ffo)
+    f(central) <- fr * (1 - f_first_order)
     alag(central) <- tlag2
     dur(central) <- d2
 

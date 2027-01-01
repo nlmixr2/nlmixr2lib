@@ -97,7 +97,7 @@ Sterle_2024_olaparib_hb <- function() {
     lrbase <- log(11.62); label("Baseline haemoglobin HB0 (g/dL)") # Table 3: HB0pop = 11.62 g/dL (RSE 1.35%)
     lmtt <- fixed(log(120)); label("Mean transit time through the maturation chain MTT (h)") # Table 3: MTTpop = 120 h (Fixed); Results: fixed to the 5-day red-cell maturation time
     lkinhib <- log(0.00056); label("Slope of the linear olaparib inhibition of stem-cell proliferation (L/mg)") # Table 3: SLOPEHBpop = 0.00056 L/mg (RSE 30.3%)
-    lgamma <- log(0.027); label("Feedback exponent gamma on (HB0 / HB) (unitless)") # Table 3: gamma pop = 0.027 (RSE 43.2%)
+    lpow_feedback <- log(0.027); label("Feedback exponent gamma on (HB0 / HB) (unitless)") # Table 3: gamma pop = 0.027 (RSE 43.2%)
 
     # PK IIV carried from Table 2 and fixed; PD IIV from Table 3. Both tables
     # give CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2).
@@ -127,13 +127,13 @@ Sterle_2024_olaparib_hb <- function() {
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
     kinhib <- exp(lkinhib + etalkinhib)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     # Supplemental Material 3: ktr = (3 + 1) / MTT and kprol = ktr = khb.
     ktr <- 4 / mtt
 
     # ---- Friberg haemoglobin chain (Figure 1, Supplemental Material 3) ----
     edrug <- kinhib * Cc
-    feedback <- (rbase / hb)^gamma
+    feedback <- (rbase / hb)^pow_feedback
     d/dt(prol) <- ktr * prol * (1 - edrug) * feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

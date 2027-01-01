@@ -217,29 +217,29 @@ With no drug the system must sit at `Rmax` forever.
 ```{r gate-baseline}
 tgrid <- seq(0, 2000, by = 10)
 ev_hold <- data.frame(id = 1L, time = tgrid, evid = 0L, amt = NA_real_,
-                      cmt = "total_target", CP_EFALIZUMAB_UGML = 0)
+                      cmt = "target_total", CP_EFALIZUMAB_UGML = 0)
 s_hold <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_hold,
                           returnType = "data.frame")
 
 stopifnot(
-  max(abs(s_hold$total_target / rbase - 1)) < 1e-8,
-  max(abs(s_hold$pctFreeCd11a - 100))       < 1e-6,
-  max(abs(s_hold$pctTotalCd11a - 100))      < 1e-6
+  max(abs(s_hold$target_total / rbase - 1)) < 1e-8,
+  max(abs(s_hold$pct_Cd11a_unbound - 100))       < 1e-6,
+  max(abs(s_hold$pct_Cd11a_total - 100))      < 1e-6
 )
-c(max_rel_drift = max(abs(s_hold$total_target / rbase - 1)))
+c(max_rel_drift = max(abs(s_hold$target_total / rbase - 1)))
 ```
 
 ## Gate 2: mass balance
 
-`freeCd11a + boundCd11a` must equal `total_target` at every time, under drug.
+`freeCd11a + boundCd11a` must equal `target_total` at every time, under drug.
 
 ```{r gate-massbalance}
 ev_mb <- data.frame(id = 1L, time = tgrid, evid = 0L, amt = NA_real_,
-                    cmt = "total_target", CP_EFALIZUMAB_UGML = 5)
+                    cmt = "target_total", CP_EFALIZUMAB_UGML = 5)
 s_mb <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_mb,
                         returnType = "data.frame")
-stopifnot(max(abs(s_mb$sumCd11a - s_mb$total_target)) < 1e-12)
-c(max_mass_balance_error = max(abs(s_mb$sumCd11a - s_mb$total_target)))
+stopifnot(max(abs(s_mb$sumCd11a - s_mb$target_total)) < 1e-12)
+c(max_mass_balance_error = max(abs(s_mb$sumCd11a - s_mb$target_total)))
 ```
 
 ## Gate 3: stationary points against the closed form
@@ -251,7 +251,7 @@ and compared with the algebra above.
 sweep_ugml <- c(0.001, 0.01, 0.1, 1, 10)
 ev_sweep <- lapply(seq_along(sweep_ugml), function(i) {
   data.frame(id = i, time = seq(0, 4000, by = 20), evid = 0L, amt = NA_real_,
-             cmt = "total_target", CP_EFALIZUMAB_UGML = sweep_ugml[i])
+             cmt = "target_total", CP_EFALIZUMAB_UGML = sweep_ugml[i])
 }) |> dplyr::bind_rows()
 
 s_sweep <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_sweep,
@@ -262,9 +262,9 @@ s_sweep <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_sweep,
 
 plateau <- tibble::tibble(
   `Efalizumab (ug/mL)`   = sweep_ugml,
-  `Free, ODE (% base)`   = s_sweep$pctFreeCd11a,
+  `Free, ODE (% base)`   = s_sweep$pct_Cd11a_unbound,
   `Free, closed form`    = pct_free_cf(sweep_ugml),
-  `Total, ODE (% base)`  = s_sweep$pctTotalCd11a,
+  `Total, ODE (% base)`  = s_sweep$pct_Cd11a_total,
   `Total, closed form`   = pct_total_cf(sweep_ugml)
 )
 
@@ -307,14 +307,14 @@ t_stop <- 1176                                   # end of the 7-week regimen
 t_rec  <- t_stop + 10 * log(2) / kdeg
 grid_w <- sort(unique(c(seq(0, t_stop, by = 6), seq(t_stop, t_rec, by = 6), t_rec)))
 ev_wash <- data.frame(
-  id = 1L, time = grid_w, evid = 0L, amt = NA_real_, cmt = "total_target",
+  id = 1L, time = grid_w, evid = 0L, amt = NA_real_, cmt = "target_total",
   CP_EFALIZUMAB_UGML = ifelse(grid_w < t_stop, 10, 0)
 )
 s_wash <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_wash,
                           returnType = "data.frame")
 
-nadir    <- min(s_wash$pctTotalCd11a)
-recovery <- dplyr::last(s_wash$pctTotalCd11a)
+nadir    <- min(s_wash$pct_Cd11a_total)
+recovery <- dplyr::last(s_wash$pct_Cd11a_total)
 stopifnot(
   abs(nadir - floor_total) / floor_total < 0.02,   # driven to its floor
   abs(recovery - 100) < 0.5                        # and fully back
@@ -324,8 +324,8 @@ c(nadir_pct = nadir, recovered_pct = recovery, recovery_time_h = t_rec)
 
 ```{r fig-washout}
 ggplot(s_wash, aes(time)) +
-  geom_line(aes(y = pctTotalCd11a, colour = "Total CD11a")) +
-  geom_line(aes(y = pctFreeCd11a,  colour = "Free CD11a")) +
+  geom_line(aes(y = pct_Cd11a_total, colour = "Total CD11a")) +
+  geom_line(aes(y = pct_Cd11a_unbound,  colour = "Free CD11a")) +
   geom_hline(yintercept = floor_total, linetype = "dashed") +
   geom_vline(xintercept = t_stop, linetype = "dotted") +
   scale_colour_manual(values = c("Total CD11a" = "#2c7fb8", "Free CD11a" = "#d95f02"),
@@ -379,7 +379,7 @@ matters for the total pool.
 
 ```{r fig3-sim}
 ev_f3 <- data.frame(id = 1L, time = driver$time_h, evid = 0L, amt = NA_real_,
-                    cmt = "total_target", CP_EFALIZUMAB_UGML = driver$cp_ugml)
+                    cmt = "target_total", CP_EFALIZUMAB_UGML = driver$cp_ugml)
 s_f3 <- rxode2::rxSolve(rxode2::zeroRe(ui_cd11a), ev_f3,
                         returnType = "data.frame", covsInterpolation = "linear")
 
@@ -399,8 +399,8 @@ fig3 <- tibble::tribble(
 
 fig3_cmp <- fig3 |>
   dplyr::left_join(
-    s_f3 |> dplyr::select(time, model_total = pctTotalCd11a,
-                          model_free = pctFreeCd11a),
+    s_f3 |> dplyr::select(time, model_total = pct_Cd11a_total,
+                          model_free = pct_Cd11a_unbound),
     by = "time"
   )
 
@@ -435,8 +435,8 @@ values imply.
 
 ```{r fig3-plot}
 dplyr::bind_rows(
-  s_f3 |> dplyr::transmute(time, value = pctTotalCd11a, series = "Model: total CD11a"),
-  s_f3 |> dplyr::transmute(time, value = pctFreeCd11a,  series = "Model: free CD11a")
+  s_f3 |> dplyr::transmute(time, value = pct_Cd11a_total, series = "Model: total CD11a"),
+  s_f3 |> dplyr::transmute(time, value = pct_Cd11a_unbound,  series = "Model: free CD11a")
 ) |>
   ggplot(aes(time, value, colour = series)) +
   geom_line() +
@@ -474,7 +474,7 @@ n_sub  <- 200L
 grid_c <- seq(0, 1400, by = 12)
 ev_coh <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
   data.frame(id = i, time = grid_c, evid = 0L, amt = NA_real_,
-             cmt = "total_target",
+             cmt = "target_total",
              CP_EFALIZUMAB_UGML = approx(driver$time_h, driver$cp_ugml,
                                          xout = grid_c, rule = 2)$y)
 }))
@@ -498,9 +498,9 @@ c(target_cv = 0.10, realised_cv = cv_kdeg)
 s_coh |>
   dplyr::group_by(time) |>
   dplyr::summarise(
-    Q05 = quantile(pctTotalCd11a, 0.05),
-    Q50 = quantile(pctTotalCd11a, 0.50),
-    Q95 = quantile(pctTotalCd11a, 0.95),
+    Q05 = quantile(pct_Cd11a_total, 0.05),
+    Q50 = quantile(pct_Cd11a_total, 0.50),
+    Q95 = quantile(pct_Cd11a_total, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time, Q50)) +
@@ -781,7 +781,7 @@ curves to within about 5 % over the first 1000 h and drifts to roughly 12 to
 
 **No residual error is encoded.** Chetty 2014 is a simulation study and reports
 no residual-error model or assay variability for either CD11a or PASI, so
-`propSd_total_target` and `propSd_pasi` are `fixed(0)` rather than invented.
+`propSd_target_total` and `propSd_pasi` are `fixed(0)` rather than invented.
 
 **Unit corrections and interpretations.** `Kint` is printed in Table 1 as
 `0.1 l/h` and is read as 0.1 1/h per the Figure 1 legend; this is the only value

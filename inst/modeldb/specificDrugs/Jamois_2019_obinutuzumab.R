@@ -184,9 +184,9 @@ Jamois_2019_obinutuzumab <- function() {
     # function of the concentration, falling from sdL at low to sdH at high
     # concentrations, equal to (sdL + sdH)/2 at sd50; sigma^2 is fixed to 1,
     # so the thetas are SDs.
-    sdl <- 1.59; label("Log-scale residual SD at low concentrations (unitless)") # Table S1 theta26 sigma_L = 1.59
-    sdh <- 0.121; label("Log-scale residual SD at high concentrations (unitless)") # Table S1 theta27 sigma_H = 0.121
-    sd50 <- 7.55; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table S1 theta28 sigma_50 = 7.55 ug/mL
+    sd_resid_low <- 1.59; label("Log-scale residual SD at low concentrations (unitless)") # Table S1 theta26 sigma_L = 1.59
+    sd_resid_high <- 0.121; label("Log-scale residual SD at high concentrations (unitless)") # Table S1 theta27 sigma_H = 0.121
+    conc_sd_resid_50 <- 7.55; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table S1 theta28 sigma_50 = 7.55 ug/mL
 
     # Inter-individual variability (Table S1; omega^2 on the log scale, diagonal)
     etalcl_exp_kdes ~ 0.821 # Table S1 Omega(1,1) k_des = 0.821 (CV 90.6%)
@@ -247,7 +247,7 @@ Jamois_2019_obinutuzumab <- function() {
     Cc <- central / vc
 
     # Log-scale residual error: log(Y) = log(IPRED) + W * EPS, EPS ~ N(0, 1).
-    w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)
+    w <- (sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)) * exp(etaRUV)
     Cc ~ lnorm(w)
   })
 }

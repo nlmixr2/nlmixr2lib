@@ -39,14 +39,7 @@ Reeves_2021_hiv <- function() {
   )
   vignette <- "Reeves_2021_hiv"
 
-  paper_specific_parameters <- c(
-    "ltdet",
-    "lalphaS",
-    "ldeltaS",
-    "lkappa",
-    "lkilling_exponent",
-    "lV0"
-  )
+  paper_specific_parameters <- c("ldur_deterministic_phase", "lkilling_exponent", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -113,25 +106,25 @@ Reeves_2021_hiv <- function() {
     # eta_ln = log(10) * eta_log10.
     # =========================================================================
 
-    ltdet <- log(10.52)
+    ldur_deterministic_phase <- log(10.52)
     label("Deterministic phase duration from V0 to first positive viral load tdet (day)") # Table S2: tdet_pop = 10.52 days (RSE 5.69%)
-    lalphaS <- log(42.7)
+    lkprod_target <- log(42.7)
     label("Constant production rate of susceptible target cells alphaS (cells/uL/day)") # Table S2: alphaS_pop = 42.7 cells/uL/day (RSE 49.78%); no IIV in Model 2h
-    ldeltaS <- log(0.001)
+    lkdeath_target <- log(0.001)
     label("Natural death rate of susceptible target cells deltaS (1/day)") # Table S2: deltaS_pop = 0.001 1/day (RSE 28.17%)
-    lbeta <- -4.31 * log(10)
+    lkinfect <- -4.31 * log(10)
     label("Mass-action viral infectivity beta (uL/virion/day)") # Table S2: log10(beta)_pop = -4.31 (RSE 2.95%); 10^-4.31 = 4.898e-5 uL/virion/day
-    lrho <- 1.33 * log(10)
+    lk_production_virus <- 1.33 * log(10)
     label("Virion production rate pi per infected cell (virions/cell/day)") # Table S2: log10(pi)_pop = 1.33 (RSE 16.51%); 10^1.33 = 21.38 virions/cell/day (coded as rho)
-    lkappa <- log(0.42)
+    lkdeath_infected <- log(0.42)
     label("Density-dependent infected-cell killing rate kappa (1/day)") # Table S2: kappa_pop = 0.42 (cells/uL)^-h/day (RSE 39.14%)
     lkilling_exponent <- log(0.15)
     label("Density-dependent infected-cell killing exponent h (unitless)") # Table S2: h_pop = 0.15 (RSE 17.73%)
 
     # Fixed structural / initial-condition constants (Methods Section 4.2 & Table S3)
-    lgamma <- fixed(log(23))
+    lkel_virus <- fixed(log(23))
     label("Free plasma virion clearance rate gamma; from Ramratnam 1999 (1/day)") # Methods Section 4.2 & Table S3: gamma = 23 1/day (fixed)
-    lV0 <- fixed(log(0.01))
+    lrbase_viral_load <- fixed(log(0.01))
     label("Deterministic threshold plasma viral load V0 at t = -tdet (copies/mL)") # Methods Section 4.2 & Table S3: V(-tdet) = 0.01 copies/mL (fixed)
 
     # =========================================================================
@@ -158,10 +151,10 @@ Reeves_2021_hiv <- function() {
     # rounding half-width) and rounding back identically to Table S2.
     # =========================================================================
 
-    etaltdet ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
+    etaldur_deterministic_phase ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
     etalkilling_exponent ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
 
-    etaldeltaS + etalbeta + etalrho + etalkappa ~ c(
+    etalkdeath_target + etalkinfect + etalk_production_virus + etalkdeath_infected ~ c(
       2.016400,
       1.332876, 1.972836,
       0.831391, -0.336698, 1.325475,
@@ -175,23 +168,23 @@ Reeves_2021_hiv <- function() {
 
   model({
     # 1. Individual parameters (Methods Section 4.2 & Table S2)
-    tdet <- exp(ltdet + etaltdet)
-    alphaS <- exp(lalphaS)
-    deltaS <- exp(ldeltaS + etaldeltaS)
-    beta <- exp(lbeta + etalbeta)
-    rho <- exp(lrho + etalrho)
-    kappa <- exp(lkappa + etalkappa)
+    dur_deterministic_phase <- exp(ldur_deterministic_phase + etaldur_deterministic_phase)
+    kprod_target <- exp(lkprod_target)
+    kdeath_target <- exp(lkdeath_target + etalkdeath_target)
+    kinfect <- exp(lkinfect + etalkinfect)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     h <- exp(lkilling_exponent + etalkilling_exponent)
-    gamma <- exp(lgamma)
-    V0 <- exp(lV0)
+    kel_virus <- exp(lkel_virus)
+    rbase_viral_load <- exp(lrbase_viral_load)
 
     # 2. Initial conditions at t = 0 (start of deterministic phase, -tdet days
     # relative to first positive viral load; Methods Section 4.2). ODE states
     # target (S), infected (I) and virus (V) are in per-uL units, so
     # V(0) = V0 (copies/mL) / 1000 = 1e-5 copies/uL.
-    V0_uL <- V0 / 1000
-    S0 <- alphaS / deltaS
-    I0 <- gamma * V0_uL / rho
+    V0_uL <- rbase_viral_load / 1000
+    S0 <- kprod_target / kdeath_target
+    I0 <- kel_virus * V0_uL / k_production_virus
 
     target(0) <- S0
     infected(0) <- I0
@@ -202,12 +195,12 @@ Reeves_2021_hiv <- function() {
     # Guard infected with max(infected, 0) to prevent NaN from non-integer
     # power (h + 1) if LSODA makes a tiny negative trial excursion.
     I_pos <- max(infected, 0)
-    d/dt(target) <- alphaS - deltaS * target - beta * target * virus
-    d/dt(infected) <- beta * target * virus - kappa * I_pos^(h + 1)
-    d/dt(virus) <- rho * infected - gamma * virus - beta * target * virus
+    d/dt(target) <- kprod_target - kdeath_target * target - kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * I_pos^(h + 1)
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - kinfect * target * virus
 
     # 4. Derived time axis and observation outputs
-    t_rel_first_pos <- t - tdet
+    t_rel_first_pos <- t - dur_deterministic_phase
     viral_load_mL <- 1000 * max(virus, 1e-15)
     log10_viral_load <- log10(viral_load_mL)
     log10_viral_load ~ add(addSd)

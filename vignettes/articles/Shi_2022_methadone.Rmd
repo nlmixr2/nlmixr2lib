@@ -128,11 +128,11 @@ chinese_phys <- c(
 )
 chinese_hlm <- c(
   chinese_phys,
-  vmaxvitro_r = 0.064, km_r = 127.7, vmaxvitro_s = 0.046, km_s = 115.6
+  vmaxvitro_r = 0.064, km_r_methadone = 127.7, vmaxvitro_s = 0.046, km_s_methadone = 115.6
 )
 chinese_rcyp <- c(
   chinese_phys,
-  a2b6 = 5.1, a3a4 = 120, a2c19 = 4.4,
+  abund_cyp2b6 = 5.1, abund_cyp3a4 = 120, a2c19 = 4.4,
   isef2b6_r = 0.072, isef3a4_r = 0.0062, isef2c19_r = 0.047,
   isef2b6_s = 0.049, isef3a4_s = 0.0034, isef2c19_s = 0.13
 )
@@ -322,7 +322,7 @@ metabolism, which is 5- to 9-fold lower in the Chinese microsomes.
 heart_cmax <- function(mod, pars = NULL) {
   s <- rxode2::rxSolve(mod, make_events(30), params = pars, returnType = "data.frame")
   s <- s[s$time >= 696, ]
-  c(R = max(s$fcheart_r), S = max(s$fcheart_s))
+  c(R = max(s$cheart_r_unbound), S = max(s$cheart_s_unbound))
 }
 
 one_row <- function(model, population, v) {
@@ -367,8 +367,8 @@ rtlnorm <- function(mu, sg, lo, hi) {
 # Table S8 Caucasian: 2B6 EM mu=2.38 sg=0.955; 3A4 mu=4.28 sg=0.71;
 # 2C19 mu=2.14 sg=0.717. Truncation bounds are the deposited code's +/-3 SD.
 mc_pars <- tibble::tibble(
-  a2b6 = rtlnorm(2.38, 0.955, 0.61, 189.01),
-  a3a4 = rtlnorm(4.28, 0.71, 8.58, 608.6),
+  abund_cyp2b6 = rtlnorm(2.38, 0.955, 0.61, 189.01),
+  abund_cyp3a4 = rtlnorm(4.28, 0.71, 8.58, 608.6),
   a2c19 = rtlnorm(2.14, 0.717, 0.99, 73.12)
 ) |>
   dplyr::filter(stats::complete.cases(dplyr::across(dplyr::everything())))
@@ -380,7 +380,7 @@ mc <- rxode2::rxSolve(mod_rcyp, ev_mc, params = mc_pars, returnType = "data.fram
 mc_ss <- mc[mc$time >= 696, ]
 mc_cmax <- mc_ss |>
   dplyr::group_by(id) |>
-  dplyr::summarise(R = max(fcheart_r), S = max(fcheart_s), .groups = "drop")
+  dplyr::summarise(R = max(cheart_r_unbound), S = max(cheart_s_unbound), .groups = "drop")
 
 gm <- function(x) exp(mean(log(x)))
 gcv <- function(x) sqrt(exp(stats::var(log(x))) - 1) * 100

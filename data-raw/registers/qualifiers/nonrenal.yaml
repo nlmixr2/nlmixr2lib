@@ -1,0 +1,10 @@
+names:
+- nonrenal
+type_qualifier: pathway
+role: Every pathway other than renal (`lcl_nonrenal`).
+example_models:
+- Abouelhassan_2025_durlobactam.R
+- Agerso_2004_desmopressin.R
+- Ahmad_2021_homovanillicAcid.R
+gloss: pathway word
+section: Pathways

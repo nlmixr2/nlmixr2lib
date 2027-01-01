@@ -525,7 +525,7 @@ Chelcea_2022_bisphenolAF_zebrafish_pbpk <- function() {
     label("Brain-to-blood partition coefficient Pbb inherited from BPZ fit (unitless)") # Table S15 Pbb = 0.42
     pc_egg_gonad <- fixed(1.58)
     label("Egg-to-gonad partition coefficient Pegg inherited from TBBPA fit (unitless)") # Table S15 Pegg = 1.58
-    ku_oral <- fixed(0)
+    ka <- fixed(0)
     label("BPAF oral absorption diffusion coefficient Ku from GI lumen to GI tract (1/day)") # Tables S10-S11 Ku = 0
     kfeces <- fixed(0.83)
     label("Parent fecal excretion rate constant Ke_feces (1/day)") # Tables S10-S11 Ke_feces = 0.83
@@ -616,7 +616,7 @@ Chelcea_2022_bisphenolAF_zebrafish_pbpk <- function() {
     v_skin <- fvol_skin * bw
     v_rp <- fvol_rapidly_perfused * bw
     v_pp <- bw - (v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp)
-    v_tot <- v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp + v_pp
+    v_total <- v_art + v_ven + v_liv + v_gon + v_fat + v_git + v_brain + v_kid + v_skin + v_rp + v_pp
 
     q_card <- (q_cardiac_ref * exp(temp_arrhenius / temp_ref_cardiac - temp_arrhenius / temp_k) *
       (bw / bw_ref_cardiac)^(-0.1)) * bw
@@ -647,7 +647,7 @@ Chelcea_2022_bisphenolAF_zebrafish_pbpk <- function() {
       ((a_gonads / v_gon) / pc_gonads - (a_egg / v_egg) / pc_egg_gonad)
 
     d/dt(a_water) <- r_excr_gill + r_feces - r_admin_gill
-    d/dt(gut_lumen) <- -ku_oral * gut_lumen - r_feces
+    d/dt(gut_lumen) <- -ka * gut_lumen - r_feces
     d/dt(a_arterial) <- q_card * (a_venous / v_ven) - q_card * (a_arterial / v_art)
     d/dt(a_venous) <- r_admin_gill - r_excr_gill - q_card * (a_venous / v_ven) +
       q_fat * ((a_fat / v_fat) / pc_fat) +
@@ -660,7 +660,7 @@ Chelcea_2022_bisphenolAF_zebrafish_pbpk <- function() {
 
     d/dt(a_fat) <- q_fat * (a_arterial / v_art - (a_fat / v_fat) / pc_fat)
     d/dt(a_skin) <- q_skin * (a_arterial / v_art - (a_skin / v_skin) / pc_skin)
-    d/dt(a_gut) <- ku_oral * gut_lumen + q_git * (a_arterial / v_art - (a_gut / v_git) / pc_gut)
+    d/dt(a_gut) <- ka * gut_lumen + q_git * (a_arterial / v_art - (a_gut / v_git) / pc_gut)
     d/dt(a_egg) <- r_egg
     d/dt(a_egg_cum) <- r_egg
     d/dt(a_gonads) <- q_gon * (a_arterial / v_art - (a_gonads / v_gon) / pc_gonads) - r_egg
@@ -739,7 +739,7 @@ Chelcea_2022_bisphenolAF_zebrafish_pbpk <- function() {
     Cgonads_egg <- (a_gonads + a_egg) / (v_gon + v_egg)
     Cegg <- a_egg / v_egg
     Cbrain <- a_brain / v_brain
-    Ccarcass <- (a_body - a_gonads - a_liver - a_brain) / (v_tot - v_gon - v_liv - v_brain)
+    Ccarcass <- (a_body - a_gonads - a_liver - a_brain) / (v_total - v_gon - v_liv - v_brain)
     Cc_gluc <- a_venous_gluc / v_ven
     Cwhole_body_gluc <- a_body_gluc / bw
     # Deterministic PBTK: Chelcea et al. (2022) reports no IIV and no residual error.

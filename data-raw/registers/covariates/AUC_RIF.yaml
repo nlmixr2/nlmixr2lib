@@ -1,4 +1,5 @@
-names: AUC_RIF
+names:
+- AUC_RIF
 type: continuous
 scope: specific
 units: mg*h/L

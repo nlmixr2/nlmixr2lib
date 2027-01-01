@@ -128,7 +128,7 @@ Tosca_2023_men1611_trastuzumab_pdx153_mouse <- function() {
     ltumor_lin_growth <- log(0.011); label("Linear-phase tumor growth rate lambda1 (g/day)") # Table 2 Study F: lambda1 = 0.011 cm3/day (5%); unit density, so cm3 = g
     # The paper does not print psi; Simeoni 2004, the growth model it cites,
     # fixes psi = 20 so that growth switches sharply from exponential to linear.
-    psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Tosca 2023)
+    pow_growth_switch <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Tosca 2023)
     # Control-arm value; Table 2 also lists trastuzumab 0.025 (15%) g and
     # MEN1611 0.024 (14%) g for the single-agent arms.
     lrbase_tumor <- log(0.04); label("Initial tumor weight W0 (g)") # Table 2 Study F: W0 Control = 0.04 g (17%)
@@ -196,7 +196,7 @@ Tosca_2023_men1611_trastuzumab_pdx153_mouse <- function() {
 
     # Simeoni 2004 exponential-then-linear growth of the proliferating cells,
     # damped by the total tumor weight (Material S3).
-    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^psi)^(1 / psi)
+    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^pow_growth_switch)^(1 / pow_growth_switch)
 
     # Material S3 mortality grid: a cell can be hit by either drug at any stage
     # of the other drug's chain, so damage progresses independently along both

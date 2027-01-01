@@ -51,6 +51,8 @@ Walker_2023_efzofitimod_ksqlung <- function() {
     notes = "Efficacy-evaluable population of Walker 2023 Table 1 (11 placebo, 21 efzofitimod); baseline KSQ-Lung score mean 50.9 (SD 13) on efzofitimod and 42.4 (SD 10.6) on placebo (Table 4)."
   )
 
+  paper_specific_parameters <- c("ksqlung_int")
+
   ini({
     ksqlung_int <- 50.1; label("Intercept of the Week-24 KSQ-Lung regression: score at zero exposure (unitless)") # Supplementary Equation A.3 '+ 50.1'
     cov_cav_ksqlung <- 0.001935; label("Slope of Week-24 KSQ-Lung score per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.3 '0.001935 x AUC'

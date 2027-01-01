@@ -72,7 +72,7 @@ Supplementary Material; "Table S1" = Supplementary Table S1.
 | `lvmax` (MM max rate) | 0.455 ug/h | Table S1 (Micallef 2020) |
 | `lkm` (MM constant) | 5.18 ug/mL | Table S1 (Micallef 2020) |
 | IIV (Vc,CL),(Vmax,Km),Vp | see `ini()` | S1 code (virtual-patient `mvrnorm`) |
-| `kain` / `kout` (tumor uptake) | 0.06 / 0.137 /h | Table S1 (2.2:1 plasma:tumor) |
+| `k_central_tumor` / `kout` (tumor uptake) | 0.06 / 0.137 /h | Table S1 (2.2:1 plasma:tumor) |
 | `koff_fap` / `kon_fap` | 0.1 /h / (0.1/0.7) /(nM*h) | Table S1 (KD,FAP = 0.7 nM) |
 | `koff_41bb` / `kon_41bb` | 0.1 /h / 0.5 /(nM*h) | Table S1 (KD,4-1BB = 0.2 nM) |
 | `four1bb_per_tcell` | 150 receptors/cell | Table S1 |
@@ -104,10 +104,10 @@ ev_mb <- et() |>
 s_mb <- rxode2::rxSolve(mod_typ, ev_mb, atol = 1e-12, rtol = 1e-10)
 
 total_fap <- s_mb$fap + s_mb$bisp_fap + s_mb$trimer
-total_41bb <- s_mb$r41bb + s_mb$bisp_41bb + s_mb$trimer
+r41bb_total <- s_mb$r41bb + s_mb$bisp_41bb + s_mb$trimer
 
 fap_rel_drift <- max(abs(total_fap - total_fap[1]) / total_fap[1])
-r41bb_rel_drift <- max(abs(total_41bb - total_41bb[1]) / total_41bb[1])
+r41bb_rel_drift <- max(abs(r41bb_total - r41bb_total[1]) / r41bb_total[1])
 
 cat(sprintf("Total FAP relative drift:   %.2e\n", fap_rel_drift))
 cat(sprintf("Total 4-1BB relative drift: %.2e\n", r41bb_rel_drift))

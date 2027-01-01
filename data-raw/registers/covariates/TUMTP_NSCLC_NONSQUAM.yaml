@@ -16,6 +16,15 @@ example_models:
 - Bei_2020_nivolumab_ae_dcd.R
 - Bei_2020_nivolumab_ae_grade3.R
 - Bei_2020_nivolumab_imae_grade2.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_imae_grade2_cavg.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- FDA_2018_nivolumab_imae_grade2_ctrough.R
 notes: 'Table S5 row ''Tumor type (NSQ NSCLC:MEL)''; n = 354 in the model-development
   cohort (Figure 3b counts). The eight tumour-type indicators are mutually exclusive;
   all 0 selects advanced melanoma (n = 481). Follows the `TUMTP_<type>` decomposition

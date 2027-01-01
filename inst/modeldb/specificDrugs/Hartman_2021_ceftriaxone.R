@@ -46,7 +46,7 @@ Hartman_2021_ceftriaxone <- function() {
       verified = TRUE,
       notes = "Total ceftriaxone amount in the peripheral compartment (stream COMP(PERI))."
     ),
-    auc_free = list(
+    auc_unbound = list(
       analyte = "ceftriaxone",
       units = "mg*h/L",
       specimen = "not applicable",
@@ -55,7 +55,7 @@ Hartman_2021_ceftriaxone <- function() {
     )
   )
 
-  paper_specific_compartments <- c("auc_free")
+  paper_specific_compartments <- c("auc_unbound")
 
   population <- list(
     species = "human",
@@ -103,7 +103,7 @@ Hartman_2021_ceftriaxone <- function() {
     # sqrt(0.0596) = 0.2441. rxode2 cannot share one parameter between two
     # endpoints, so the same value is carried twice.
     propSd <- 0.2441; label("Proportional residual SD on total ceftriaxone Cc (fraction)") # Table 2: proportional error 0.0596 (variance, RSE 14.8%); stream $SIGMA 0.0596 ERR PROP -> SD sqrt(0.0596)
-    propSd_Cu <- 0.2441; label("Proportional residual SD on unbound ceftriaxone Cu (fraction)") # Same Table 2 / $SIGMA 0.0596 epsilon as propSd (shared ERR(1) in the source)
+    propSd_Cc_unbound <- 0.2441; label("Proportional residual SD on unbound ceftriaxone Cu (fraction)") # Same Table 2 / $SIGMA 0.0596 epsilon as propSd (shared ERR(1) in the source)
   })
 
   model({
@@ -126,17 +126,17 @@ Hartman_2021_ceftriaxone <- function() {
     #    stream $DES 'FU = ((C1-BMAX-KD)+SQRT((C1-BMAX-KD)**2+4*KD*C1))/(2*C1+1E-31)')
     Cc <- central / vc
     fu <- ((Cc - bmax_pb - kd_pb) + sqrt((Cc - bmax_pb - kd_pb)^2 + 4 * kd_pb * Cc)) / (2 * Cc + 1e-31)
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # 5. Linear two-compartment disposition of TOTAL ceftriaxone; binding
     #    does not enter the mass balance (stream $DES DADT(1), DADT(2)).
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(auc_free) <- Cu
+    d/dt(auc_unbound) <- Cc_unbound
 
     # 6. Observations: total (FLAG_DV_UNBOUND = 0) and unbound
     #    (FLAG_DV_UNBOUND = 1) plasma ceftriaxone
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

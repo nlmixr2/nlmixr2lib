@@ -13,7 +13,6 @@ Swartling_2022_cefotaxime <- function() {
   # compartment is the central one. `peripheral1` is left unverified because
   # the paper does not state what matrix the peripheral distribution
   # compartment represents.
-  paper_specific_parameters <- c("scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "cefotaxime", units = "mg", specimen = "serum", verified = TRUE),
@@ -86,6 +85,8 @@ Swartling_2022_cefotaxime <- function() {
     renal_function = "Cockcroft-Gault eCLcr median 94 mL/min over treatment days 1-3 (IQR 65-138, range 5-258).",
     notes = "Sub-study of the prospective observational multi-centre ACCIS study (Antibiotic Concentrations in Critical Ill ICU Patients in Sweden; ACTRN12616000167460), December 2015 to July 2017. Two samples per day (mid-interval and just before the next dose) for up to three consecutive days from the first day of treatment; median 6 samples per patient (range 2-6). Total serum cefotaxime by LC-MS/MS, quantification range 0.50-50 mg/L; 15 samples (6%) below the LLOQ were set to LLOQ/2. Four erroneously high supposed troughs were excluded. NONMEM 7.4, FOCE-INTERACTION. Only cefotaxime, not desacetylcefotaxime, was measured."
   )
+
+  paper_specific_parameters <- c("scale_etalvc")
 
   ini({
     # Structural parameters, final model (Swartling 2022 Table 2 'Estimate'

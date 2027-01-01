@@ -112,8 +112,8 @@ below collates them:
 | `lvc_mmae` → V4        | 79.8 L       | Table 4                         |
 | `lq_mmae`  → Q5        | 65.0 L/d     | Table 4                         |
 | `lvp_mmae` → V5        | 28.1 L       | Table 4                         |
-| `lbeta` → β            | 0.0785 /d    | Table 4                         |
-| `lfm` → Fm             | −0.261       | Table 4 (Fm by cycle)           |
+| `lkdecay_dar` → β            | 0.0785 /d    | Table 4                         |
+| `lpow_cycle` → Fm             | −0.261       | Table 4 (Fm by cycle)           |
 | `cov_wt_cl_mmae`         | 0.75 (fixed) | Table 4                         |
 | `cov_wt_vc_mmae`         | 1.0 (fixed)  | Table 4                         |
 | `addSd_mmae`           | 0.01658 pmol/mL (= 0.0119 ng/mL) | Table 4 σ1 |

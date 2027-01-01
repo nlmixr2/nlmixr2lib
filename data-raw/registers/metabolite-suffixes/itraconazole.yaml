@@ -1,0 +1,25 @@
+names:
+- itraconazole
+role: Itraconazole sibling-drug suffix for multi-drug combination models in which
+  itraconazole is a co-administered agent rather than the parent drug, covering its
+  PK cascade (`central_itraconazole`, `peripheral1_itraconazole`), its concentration
+  output (`Cc_itraconazole`) and the associated parameters (`lcl_itraconazole`,
+  `lvc_itraconazole`, `lvp_itraconazole`, `lk12_itraconazole`, `lk21_itraconazole`).
+  Distinct from the registered `ohi` (hydroxy-itraconazole, the CYP3A4 metabolite);
+  a model carrying both the parent and the metabolite is exactly where the two are
+  confused, so they are kept apart by name.
+source_aliases:
+- alias: itz
+  note: '`itz` -- the three-letter abbreviation; excluded by the spelled-out
+    sibling-drug-suffix rule.'
+  from: bullet
+example_models:
+- Correia_2021_gemcitabine_itraconazole.R
+- Correia_2021_fluorouracil_itraconazole.R
+notes: Full INN name (lowercase), matching the precedent set by `gemcitabine` /
+  `paclitaxel` / `erlotinib` for whole co-administered agents in oncology combination
+  models. A standalone model of this drug keeps the bare canonical names (e.g.
+  `Hennig_2006_itraconazole.R`). Adopted by the maintainers 2026-12-29 alongside the
+  Correia 2021 extraction.
+gloss: canonical itraconazole sibling-drug suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -54,7 +54,8 @@ Minucci_2024_CART_qsp <- function() {
     "t_cd4_inf",
     "t_cd4_eff",
     "t_cd4_mem",
-    "endo"
+    "endo",
+    "log_car"
   )
   units <- list(
     time = "day",
@@ -156,6 +157,22 @@ Minucci_2024_CART_qsp <- function() {
     notes = "Cellular-kinetic (CK) and pharmacodynamic (PD; B-cell aplasia) data were digitised from Ying et al. 2021 with WebPlotDigitizer (Rohatgi 2022). Of the 13 patients, only 6 had B-cell aplasia trajectories distinguishable enough to digitise. Individual-level fitted parameters (initial tumor burden N0_tumorCells, number of divisions ndiv, memory fraction fmem) live in the Minucci 2024 supplementary Table S1; global parameters (time per T-cell division tdivCD8T_h, drug-product lifespan CARTdpLifespan_d, effector lifespan CARTeffLifespan_d) were fitted jointly to all patient data."
   )
 
+  paper_specific_parameters <- c(
+    "lf_viable",
+    "lt_div_tumor_d",
+    "lm_ag_per_cell",
+    "lkdantigen_nm",
+    "lcd4t_activation_time_h",
+    "lcd8t_activation_time_h",
+    "lcart_dp_lifespan_d",
+    "lcart_eff_lifespan_d",
+    "lcd8t_mem_lifespan_d",
+    "lcd4t_mem_lifespan_d",
+    "lendo_lympho_per_l",
+    "lendo_lympho_lifespan_d",
+    "lf_lymphodepletion"
+  )
+
   ini({
     # ---- Structural / mechanistic parameters ----
     # All parameters come from Minucci 2024's Supplementary Material
@@ -166,7 +183,7 @@ Minucci_2024_CART_qsp <- function() {
     # estimates on these fitted globals).
 
     # Blood volume -- Methods 2.3.1 (Sharma & Sharma 2018 average adult)
-    lv <- fixed(log(5))
+    lvc <- fixed(log(5))
     label("Central (blood) volume (L)")
     # Table S1 V = 5
 
@@ -298,7 +315,7 @@ Minucci_2024_CART_qsp <- function() {
     NAv_per_nmol <- 6.022e14
 
     # ---- Global structural parameters back-transformed to natural scale ----
-    V                 <- exp(lv)
+    V                 <- exp(lvc)
     fViable           <- exp(lf_viable)
     Kd_nM             <- exp(lkdantigen_nm)
     mAg_per_cell      <- exp(lm_ag_per_cell)

@@ -137,6 +137,8 @@ Paioni_2021_gentamicin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lvparea")
+
   ini({
     # ----- Structural parameters (Paioni 2021 Table 3, final model) -----
     # Table 3 reports each intercept on the natural-log scale in PER-DAY

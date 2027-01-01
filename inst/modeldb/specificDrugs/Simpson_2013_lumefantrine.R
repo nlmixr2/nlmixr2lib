@@ -81,7 +81,7 @@ Simpson_2013_lumefantrine <- function() {
     # Emax and E0 fixed per Table 3 footnote (#Emax fixed to 0.98;
     # #E0 fixed to 0.01).
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -93,7 +93,7 @@ Simpson_2013_lumefantrine <- function() {
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
     lec50  <- log(35.7); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Lumefantrine Genotype 1 reference
-    lgamma <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row lumefantrine
+    lhill <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row lumefantrine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Table 3 percent-change row
@@ -108,7 +108,7 @@ Simpson_2013_lumefantrine <- function() {
     # Between-isolate variances.
     # ---------------------------------------------------------------------
     etalec50  ~ 0.63;    # Table 3 footnote: Between-isolate variance for EC50 lumefantrine = 0.63 (SE 0.050)
-    etalgamma ~ 0.1681;  # Table 1 NLME lumefantrine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
+    etalhill ~ 0.1681;  # Table 1 NLME lumefantrine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
 
     # ---------------------------------------------------------------------
     # Residual error.
@@ -136,12 +136,12 @@ Simpson_2013_lumefantrine <- function() {
     # Individual structural parameters.
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model.

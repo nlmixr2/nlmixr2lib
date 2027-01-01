@@ -330,7 +330,7 @@ Chotsiri_2019_piperaquine <- function() {
     # high-transmission season was assumed'), reported per year and
     # converted to the model's hourly time base:
     # 6.28 / (365.25 * 24) = 7.1642e-4 /h.
-    lbase <- log(6.28 / (365.25 * 24)) ; label("Log baseline hazard of new P. falciparum infection (1/h)")    # Chotsiri 2019 Table 2: BASE = 6.28 per year (bootstrap 95% CI 5.13-11.2; %RSE 9.35). The Discussion quotes a different CI (5.50-14.2) for the same point estimate -- see vignette Errata.
+    lhaz_base <- log(6.28 / (365.25 * 24)) ; label("Log baseline hazard of new P. falciparum infection (1/h)")    # Chotsiri 2019 Table 2: BASE = 6.28 per year (bootstrap 95% CI 5.13-11.2; %RSE 9.35). The Discussion quotes a different CI (5.50-14.2) for the same point estimate -- see vignette Errata.
 
     # Sigmoid Emax protective effect of piperaquine on the hazard
     # (Chotsiri 2019 Eq. 3):
@@ -466,7 +466,7 @@ Chotsiri_2019_piperaquine <- function() {
     cc_pos <- max(Cc, 0)
     pqeff  <- 1 - emax * cc_pos^hill / (ic50^hill + cc_pos^hill)
     dhaeff <- 1 - CONMED_DHA
-    hazard <- exp(lbase) * pqeff * dhaeff
+    hazard <- exp(lhaz_base) * pqeff * dhaeff
 
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

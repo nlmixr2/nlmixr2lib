@@ -242,6 +242,8 @@ Hartmann_2026_nintedanib_fvcz <- function() {
   # * A placebo patient, or a patient during a treatment interruption,
   #   carries CTROUGH = 0, which makes the Emax term exactly 0 and
   #   leaves the linear disease-progression slope.
+  paper_specific_compartments <- c("fvcz")
+
   ini({
     # ----- Baseline (estimated from the pediatric data, without the adult prior) -----
     # Bare, NOT log-transformed: the typical baseline Z-score is negative.

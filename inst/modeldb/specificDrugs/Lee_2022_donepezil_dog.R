@@ -22,10 +22,7 @@ Lee_2022_donepezil_dog <- function() {
     "Pharmaceutics. 2022;14(6):1226. doi:10.3390/pharmaceutics14061226"
   )
   vignette <- "Lee_2022_donepezil"
-  paper_specific_parameters <- c(
-    "ltime_fabs_max",
-    "lam50"
-  )
+  paper_specific_parameters <- c("ltime_fabs_max")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -112,7 +109,7 @@ Lee_2022_donepezil_dog <- function() {
     # ---- In vivo Michaelis-Menten dissolution (Eq 3-4, Table 4) -----------
     # Dose-normalised (Methods 2.5.1): AM50/dose is a fraction of the dose
     # and Vmax/dose is in 1/h.
-    lam50 <- log(0.90); label("Dose-normalised amount in the tablet at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo = 0.90
+    lkm_dissolution <- log(0.90); label("Dose-normalised amount in the tablet at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo = 0.90
     lvmax <- log(1.417); label("Dose-normalised in vivo maximum dissolution rate, SR-2 tablet Vmax,in vivo,SR-2/dose (1/h)") # Table 4 Vmax,in vivo,SR-2 = 1.417 1/h
     lvmax_sr1 <- log(3.658); label("Dose-normalised in vivo maximum dissolution rate, SR-1 tablet (1/h)") # Table 4 Vmax,in vivo,SR-1 = 3.658 1/h
     lvmax_sr3 <- log(0.476); label("Dose-normalised in vivo maximum dissolution rate, SR-3 tablet (1/h)") # Table 4 Vmax,in vivo,SR-3 = 0.476 1/h
@@ -146,7 +143,7 @@ Lee_2022_donepezil_dog <- function() {
     hill_fabs <- exp(lhill_fabs)
 
     # In vivo dissolution parameters; SR-2 is the reference formulation
-    am50 <- exp(lam50)
+    km_dissolution <- exp(lkm_dissolution)
     vmax_sr2 <- exp(lvmax + etalvmax)
     vmax_sr1 <- exp(lvmax_sr1 + etalvmax_sr1)
     vmax_sr3 <- exp(lvmax_sr3 + etalvmax_sr3)
@@ -167,7 +164,7 @@ Lee_2022_donepezil_dog <- function() {
     dose_tab <- podo(depot)
     if (is.na(dose_tab)) dose_tab <- 0
     rdiss <- 0
-    if (dose_tab > 0) rdiss <- vmax * depot / (am50 + depot / dose_tab)
+    if (dose_tab > 0) rdiss <- vmax * depot / (km_dissolution + depot / dose_tab)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -141,6 +141,8 @@ Colin_2025_remimazolam_umss <- function() {
     notes = "Fitted in NONMEM 7.4 with the Laplacian method using the individual pharmacokinetic parameter approach (individual remimazolam / CNS 7054 parameters fixed from the PK step). Fentanyl was not measured; its concentrations were predicted from the Ginsberg 1996 model and the individual dosing history. A model with competitive antagonism by CNS 7054 gave the same objective function value with an IC50 more than 10-fold above the highest observed CNS 7054 concentration and was not retained. Estimates from Table 5."
   )
 
+  paper_specific_parameters <- c("ldec50_umss2", "ldec50_umss3", "ldec50_umss2_fentanyl", "ldec50_umss3_fentanyl")
+
   ini({
     # ---------------------------------------------------------------------
     # Remimazolam / CNS 7054 pharmacokinetic layer. The UMSS control stream
@@ -214,7 +216,7 @@ Colin_2025_remimazolam_umss <- function() {
     # Minto 2000 interaction coefficient on U50, fixed to 0 (additive
     # interaction): SDC1 '0 FIX ; INT; rel.' (THETA(23)); Discussion:
     # 'assuming beta2,U50 = beta3,U50 = beta4,U50 = 0'.
-    beta2_u50 <- fixed(0)
+    interaction_remimazolam_fentanyl <- fixed(0)
     label("Minto interaction coefficient on the normalised potency U50 (unitless)") # SDC1 UMSS stream THETA(23) = 0 FIX
 
     # ---------------------------------------------------------------------
@@ -348,9 +350,9 @@ Colin_2025_remimazolam_umss <- function() {
       theta_umss2 <- u_umss2_fentanyl / (u_umss2 + u_umss2_fentanyl)
       theta_umss3 <- u_umss3_fentanyl / (u_umss3 + u_umss3_fentanyl)
     }
-    u50_umss1 <- 1 - beta2_u50 * theta_umss1 + beta2_u50 * theta_umss1^2
-    u50_umss2 <- 1 - beta2_u50 * theta_umss2 + beta2_u50 * theta_umss2^2
-    u50_umss3 <- 1 - beta2_u50 * theta_umss3 + beta2_u50 * theta_umss3^2
+    u50_umss1 <- 1 - interaction_remimazolam_fentanyl * theta_umss1 + interaction_remimazolam_fentanyl * theta_umss1^2
+    u50_umss2 <- 1 - interaction_remimazolam_fentanyl * theta_umss2 + interaction_remimazolam_fentanyl * theta_umss2^2
+    u50_umss3 <- 1 - interaction_remimazolam_fentanyl * theta_umss3 + interaction_remimazolam_fentanyl * theta_umss3^2
 
     # Cumulative probabilities P(UMSS >= k), main-text equation 5 (SDC1
     # DRUG1..DRUG3 = PGE1..PGE3).

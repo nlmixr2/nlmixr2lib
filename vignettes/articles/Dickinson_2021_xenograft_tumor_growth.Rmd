@@ -89,9 +89,9 @@ readModelDb("Dickinson_2021_bxpc3_tumor_growth_mouse")()$population$n_subjects
 | `tumor_vol = 4/3 * pi * tumor_size^3` | n/a | n/a | Eq. 3 (inverse of the radius conversion) |
 | Log-normal `a` and `b` | n/a | n/a | Eq. 1; authors' code (`transform.par = c(1, 1)`) |
 | `lrbase` (a) | log(3.82) | log(4.15) | Table S1 / Table S2, a Mean |
-| `lp` (b) | log(0.08) | log(0.11) | Table S1 / Table S2, b Mean |
+| `lkgrow` (b) | log(0.08) | log(0.11) | Table S1 / Table S2, b Mean |
 | `etalrbase` | 0.005 | 0.017 | Table S1 / Table S2, a Variance |
-| `etalp` | 0.5633 | 0.148 | Table S1 / Table S2, b Variance |
+| `etalkgrow` | 0.5633 | 0.148 | Table S1 / Table S2, b Variance |
 | `propSd` | 0.05 | 0.13 | Table S1 / Table S2, E (an SD; see Assumptions) |
 | Proportional residual error | n/a | n/a | Eq. 1; Supplemental Information (-2LL 668 proportional vs 750 additive) |
 
@@ -290,7 +290,7 @@ tgi_tab <- tidyr::expand_grid(tgi = c(50, 100), tend = c(14, 21, 28)) |>
   mutate(d = d_for_tgi(tgi, 3.82, 0.08, tend))
 
 simulate_tgi <- function(tgi, tend, d) {
-  mod_trt <- rxode2::model(mod_pdx, d/dt(tumor_size) <- p - dtrt)
+  mod_trt <- rxode2::model(mod_pdx, d/dt(tumor_size) <- kgrow - dtrt)
   mod_trt <- rxode2::ini(mod_trt, dtrt = fixed(d))
   ev <- make_obs(1, c(0, tend))
   ctl <- rxode2::rxSolve(rxode2::zeroRe(mod_pdx), events = ev) |> as.data.frame()

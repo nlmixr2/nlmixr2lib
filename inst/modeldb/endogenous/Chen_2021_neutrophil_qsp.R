@@ -64,12 +64,12 @@ Chen_2021_neutrophil_qsp <- function() {
     "other_is",
     "lymph_node",
     "depot_fil",
-    "c_gcsf_tot",
+    "c_gcsf_total",
     "depot_peg",
     "tran1_peg",
     "tran2_peg",
     "tran3_peg",
-    "c_peg_tot",
+    "c_peg_total",
     "ptx_central",
     "ptx_periph1",
     "ptx_periph2",
@@ -80,7 +80,7 @@ Chen_2021_neutrophil_qsp <- function() {
 
   dosing <- c(
     "depot_fil",
-    "c_gcsf_tot",
+    "c_gcsf_total",
     "depot_peg",
     "ptx_central",
     "cpt_central"
@@ -90,15 +90,12 @@ Chen_2021_neutrophil_qsp <- function() {
     "ll_lung",
     "ll_liver",
     "ll_spleen",
-    "ll_bm",
     "ll_other",
-    "lk3_pc",
-    "lk4_pc",
-    "lk_ig",
-    "lpc0",
-    "lk_bs",
-    "lk_ms",
-    "lk_me",
+    "lk_bm_g2m_bm_g1",
+    "lk_bm_g1_bm_m1",
+    "lk_band_seg",
+    "lk_marg_seg",
+    "lk_extravasation",
     "r_sm_ms",
     "lf_tissue",
     "lden_gcsf",
@@ -112,7 +109,9 @@ Chen_2021_neutrophil_qsp <- function() {
     "lv1_cpt",
     "lv2_cpt",
     "lk_cpt",
-    "lk_cptd"
+    "lk_cptd",
+    "lk_bm_g1_bm_s",
+    "lk_bm_s_bm_g2m"
   )
 
   units <- list(
@@ -239,12 +238,12 @@ Chen_2021_neutrophil_qsp <- function() {
     ),
     lymph_node = list(analyte = "lymph node neutrophils", units = "cells/L", specimen = "lymph", verified = TRUE),
     depot_fil = list(analyte = "filgrastim", units = "ug", specimen = "administration site", verified = TRUE),
-    c_gcsf_tot = list(analyte = "total G-CSF and filgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
+    c_gcsf_total = list(analyte = "total G-CSF and filgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
     depot_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran1_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran2_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
     tran3_peg = list(analyte = "pegfilgrastim", units = "ug/kg", specimen = "administration site", verified = TRUE),
-    c_peg_tot = list(analyte = "total pegfilgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
+    c_peg_total = list(analyte = "total pegfilgrastim", units = "ng/mL", specimen = "plasma", verified = TRUE),
     ptx_central = list(analyte = "paclitaxel", units = "mg", specimen = "plasma", verified = TRUE),
     ptx_periph1 = list(analyte = "paclitaxel", units = "mg", specimen = "tissue", verified = TRUE),
     ptx_periph2 = list(analyte = "paclitaxel", units = "mg", specimen = "tissue", verified = TRUE),
@@ -332,7 +331,7 @@ Chen_2021_neutrophil_qsp <- function() {
     ll_lung   <- fixed(log(0.36))  ; label("Lung lymphatic flow rate (L/h)")         # Table S3-1 Llung = 0.36 L/h
     ll_liver  <- fixed(log(0.024)) ; label("Liver lymphatic flow rate (L/h)")        # Table S3-1 Lliver = 0.024 L/h
     ll_spleen <- fixed(log(0.017)) ; label("Spleen lymphatic flow rate (L/h)")       # Table S3-1 Lspleen = 0.017 L/h
-    ll_bm     <- fixed(log(0.017)) ; label("Bone marrow lymphatic flow rate (L/h)")  # Table S3-1 Lbm = 0.017 L/h
+    lq_lymph_bone_marrow     <- fixed(log(0.017)) ; label("Bone marrow lymphatic flow rate (L/h)")  # Table S3-1 Lbm = 0.017 L/h
     ll_other  <- fixed(log(0.304)) ; label("Other organs lymphatic flow rate (L/h)") # Table S3-1 Lother = 0.304 L/h
 
     # --- 4. Organ neutrophil clearances (L/h) -- Table 1 (estimated) ---------
@@ -347,20 +346,20 @@ Chen_2021_neutrophil_qsp <- function() {
     lcl_bone_marrow_el     <- log(0.0672) ; label("Bone marrow neutrophil elimination clearance (L/h)")       # Table 1 CLbmel = 0.0672 (RSE 11%)
 
     # --- 5. Bone marrow cell-cycle & maturation -- Table S3-1 & Table 2 ------
-    lk1_pc    <- fixed(log(0.840))  ; label("Progenitor transition rate constant from G1 to S (1/h)")            # Table S3-1 k1 = 0.840 /h (ref 7)
-    lk2_pc    <- fixed(log(0.333))  ; label("Progenitor transition rate constant from S to G2/M (1/h)")          # Table S3-1 k2 = 0.333 /h (ref 7)
-    lk3_pc    <- fixed(log(0.708))  ; label("Progenitor transition rate constant from G2/M to G1 (1/h)")         # Table S3-1 k3 = 0.708 /h (ref 7)
-    lk4_pc    <- fixed(log(0.0629)) ; label("Progenitor differentiation rate constant to metamyelocytes (1/h)")  # Table S3-1 k4 = 0.0629 /h (ref 7)
-    ltau_meta <- fixed(log(40.0))   ; label("Mean maturation time of metamyelocytes (h)")                        # Table S3-1 taumeta = 40.0 h (ref 7)
-    ltau_band <- fixed(log(66.0))   ; label("Mean maturation time of band cells (h)")                            # Table S3-1 tauband = 66.0 h (ref 7)
-    ltau_seg  <- fixed(log(95.0))   ; label("Mean maturation time of segmented neutrophils (h)")                 # Table S3-1 tauseg = 95.0 h (ref 7)
-    lk_ig     <- log(0.103)         ; label("Ineffective granulopoiesis loss rate constant (1/h)")               # Table 2 kig = 0.103 /h (RSE 6.5%)
-    lpc0      <- fixed(log(0.73e10)); label("Basal progenitor cell production rate (cells/L/h)")                 # Table S3-1 PC0 = 0.73e10 cells/L/h (ref 7)
+    lk_bm_g1_bm_s    <- fixed(log(0.840))  ; label("Progenitor transition rate constant from G1 to S (1/h)")            # Table S3-1 k1 = 0.840 /h (ref 7)
+    lk_bm_s_bm_g2m    <- fixed(log(0.333))  ; label("Progenitor transition rate constant from S to G2/M (1/h)")          # Table S3-1 k2 = 0.333 /h (ref 7)
+    lk_bm_g2m_bm_g1    <- fixed(log(0.708))  ; label("Progenitor transition rate constant from G2/M to G1 (1/h)")         # Table S3-1 k3 = 0.708 /h (ref 7)
+    lk_bm_g1_bm_m1    <- fixed(log(0.0629)) ; label("Progenitor differentiation rate constant to metamyelocytes (1/h)")  # Table S3-1 k4 = 0.0629 /h (ref 7)
+    lmtt_meta <- fixed(log(40.0))   ; label("Mean maturation time of metamyelocytes (h)")                        # Table S3-1 taumeta = 40.0 h (ref 7)
+    lmtt_band <- fixed(log(66.0))   ; label("Mean maturation time of band cells (h)")                            # Table S3-1 tauband = 66.0 h (ref 7)
+    lmtt_seg  <- fixed(log(95.0))   ; label("Mean maturation time of segmented neutrophils (h)")                 # Table S3-1 tauseg = 95.0 h (ref 7)
+    lkdeath_ineffective_granulopoiesis     <- log(0.103)         ; label("Ineffective granulopoiesis loss rate constant (1/h)")               # Table 2 kig = 0.103 /h (RSE 6.5%)
+    lkprod_progenitor      <- fixed(log(0.73e10)); label("Basal progenitor cell production rate (cells/L/h)")                 # Table S3-1 PC0 = 0.73e10 cells/L/h (ref 7)
 
     # --- 6. Blood margination & circulation -- Table S3-1 & Table 2 ----------
-    lk_bs     <- log(0.0653)       ; label("Blood band cell maturation rate constant to segmented neutrophil (1/h)") # Table 2 kBS = 0.0653 /h (RSE 4.2%)
-    lk_ms     <- fixed(log(5.14))  ; label("Demargination rate constant from Mb to Sb (1/h)")                        # Table S3-1 kMS = 5.14 /h (ref 7)
-    lk_me     <- fixed(log(0.185)) ; label("Extravasation rate constant of circulating blood neutrophils (1/h)")     # Table S3-1 kME = 0.185 /h (ref 7)
+    lk_band_seg     <- log(0.0653)       ; label("Blood band cell maturation rate constant to segmented neutrophil (1/h)") # Table 2 kBS = 0.0653 /h (RSE 4.2%)
+    lk_marg_seg     <- fixed(log(5.14))  ; label("Demargination rate constant from Mb to Sb (1/h)")                        # Table S3-1 kMS = 5.14 /h (ref 7)
+    lk_extravasation     <- fixed(log(0.185)) ; label("Extravasation rate constant of circulating blood neutrophils (1/h)")     # Table S3-1 kME = 0.185 /h (ref 7)
     r_sm_ms   <- fixed(1.13)       ; label("Margination-to-demargination rate ratio kSM/kMS (unitless)")             # DataS1.for line 297 Ksm = 1.13*Kms (gives 5.808 /h vs Table S3-1 5.81 /h)
     lf_tissue <- log(0.226)        ; label("Fraction of extravasating blood neutrophils circulating to tissues (fraction)") # Table 2 ftissue = 0.226 (RSE 14%)
 
@@ -429,20 +428,20 @@ Chen_2021_neutrophil_qsp <- function() {
     etall_lung        ~ fixed(log(0.20^2 + 1))    # Table S3-1 Llung CV = 20%
     etall_liver       ~ fixed(log(0.20^2 + 1))    # Table S3-1 Lliver CV = 20%
     etall_spleen      ~ fixed(log(0.20^2 + 1))    # Table S3-1 Lspleen CV = 20%
-    etall_bm          ~ fixed(log(0.19^2 + 1))    # Table S3-1 Lbm CV = 19%
+    etalq_lymph_bone_marrow          ~ fixed(log(0.19^2 + 1))    # Table S3-1 Lbm CV = 19%
     etall_other       ~ fixed(log(0.26^2 + 1))    # Table S3-1 Lother CV = 26%
-    etalk1_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k1 CV = 10%
-    etalk2_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k2 CV = 10%
-    etalk3_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k3 CV = 10%
-    etalk4_pc         ~ fixed(log(0.45^2 + 1))    # Table S3-1 k4 CV = 45%
-    etaltau_meta      ~ fixed(log(0.59^2 + 1))    # Table S3-1 taumeta CV = 59%
-    etaltau_band      ~ fixed(log(0.58^2 + 1))    # Table S3-1 tauband CV = 58%
-    etaltau_seg       ~ fixed(log(0.59^2 + 1))    # Table S3-1 tauseg CV = 59%
-    etalk_ig          ~ fixed(log(0.04^2 + 1))    # Table S3-1 kig CV = 4.0%
-    etalpc0           ~ fixed(log(0.48^2 + 1))    # Table S3-1 PC0 CV = 48%
-    etalk_bs          ~ fixed(log(0.58^2 + 1))    # Table S3-1 kBS CV = 58%
-    etalk_ms          ~ fixed(log(0.52^2 + 1))    # Table S3-1 kMS CV = 52%
-    etalk_me          ~ fixed(log(0.15^2 + 1))    # Table S3-1 kME CV = 15%
+    etalk_bm_g1_bm_s         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k1 CV = 10%
+    etalk_bm_s_bm_g2m         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k2 CV = 10%
+    etalk_bm_g2m_bm_g1         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k3 CV = 10%
+    etalk_bm_g1_bm_m1         ~ fixed(log(0.45^2 + 1))    # Table S3-1 k4 CV = 45%
+    etalmtt_meta      ~ fixed(log(0.59^2 + 1))    # Table S3-1 taumeta CV = 59%
+    etalmtt_band      ~ fixed(log(0.58^2 + 1))    # Table S3-1 tauband CV = 58%
+    etalmtt_seg       ~ fixed(log(0.59^2 + 1))    # Table S3-1 tauseg CV = 59%
+    etalkdeath_ineffective_granulopoiesis          ~ fixed(log(0.04^2 + 1))    # Table S3-1 kig CV = 4.0%
+    etalkprod_progenitor           ~ fixed(log(0.48^2 + 1))    # Table S3-1 PC0 CV = 48%
+    etalk_band_seg          ~ fixed(log(0.58^2 + 1))    # Table S3-1 kBS CV = 58%
+    etalk_marg_seg          ~ fixed(log(0.52^2 + 1))    # Table S3-1 kMS CV = 52%
+    etalk_extravasation          ~ fixed(log(0.15^2 + 1))    # Table S3-1 kME CV = 15%
     etalf_tissue      ~ fixed(log(0.15^2 + 1))    # Table S3-1 ftissue CV = 15%
     etalec50_gcsf_pc  ~ fixed(log(1.07^2 + 1))    # Table S3-1 EC50GCSFPC CV = 107%
     etalemax_gcsf_pcm ~ fixed(log(0.11^2 + 1))    # Table S3-1 EmaxGCSFPC-M CV = 11%
@@ -494,9 +493,9 @@ Chen_2021_neutrophil_qsp <- function() {
     l_lung   <- exp(ll_lung + etall_lung)
     l_liver  <- exp(ll_liver + etall_liver)
     l_spleen <- exp(ll_spleen + etall_spleen)
-    l_bm     <- exp(ll_bm + etall_bm)
+    q_lymph_bone_marrow     <- exp(lq_lymph_bone_marrow + etalq_lymph_bone_marrow)
     l_other  <- exp(ll_other + etall_other)
-    l_lymph  <- l_lung + l_liver + l_spleen + l_bm + l_other
+    l_lymph  <- l_lung + l_liver + l_spleen + q_lymph_bone_marrow + l_other
 
     cl_lung_tm   <- exp(lcl_lung_tm)
     cl_liver_tm  <- exp(lcl_liver_tm)
@@ -507,20 +506,20 @@ Chen_2021_neutrophil_qsp <- function() {
     cl_spleen_el <- exp(lcl_spleen_el)
     cl_bm_el     <- exp(lcl_bone_marrow_el)
 
-    k1_pc    <- exp(lk1_pc + etalk1_pc)
-    k2_pc    <- exp(lk2_pc + etalk2_pc)
-    k3_pc    <- exp(lk3_pc + etalk3_pc)
-    k4_pc    <- exp(lk4_pc + etalk4_pc)
-    tau_meta <- exp(ltau_meta + etaltau_meta)
-    tau_band <- exp(ltau_band + etaltau_band)
-    tau_seg  <- exp(ltau_seg + etaltau_seg)
-    k_ig     <- exp(lk_ig + etalk_ig)
-    pc0      <- exp(lpc0 + etalpc0)
+    k_bm_g1_bm_s    <- exp(lk_bm_g1_bm_s + etalk_bm_g1_bm_s)
+    k_bm_s_bm_g2m    <- exp(lk_bm_s_bm_g2m + etalk_bm_s_bm_g2m)
+    k_bm_g2m_bm_g1    <- exp(lk_bm_g2m_bm_g1 + etalk_bm_g2m_bm_g1)
+    k_bm_g1_bm_m1    <- exp(lk_bm_g1_bm_m1 + etalk_bm_g1_bm_m1)
+    mtt_meta <- exp(lmtt_meta + etalmtt_meta)
+    mtt_band <- exp(lmtt_band + etalmtt_band)
+    mtt_seg  <- exp(lmtt_seg + etalmtt_seg)
+    kdeath_ineffective_granulopoiesis     <- exp(lkdeath_ineffective_granulopoiesis + etalkdeath_ineffective_granulopoiesis)
+    kprod_progenitor      <- exp(lkprod_progenitor + etalkprod_progenitor)
 
-    k_bs     <- exp(lk_bs + etalk_bs)
-    k_ms     <- exp(lk_ms + etalk_ms)
-    k_me     <- exp(lk_me + etalk_me)
-    k_sm     <- r_sm_ms * k_ms
+    k_band_seg     <- exp(lk_band_seg + etalk_band_seg)
+    k_marg_seg     <- exp(lk_marg_seg + etalk_marg_seg)
+    k_extravasation     <- exp(lk_extravasation + etalk_extravasation)
+    k_sm     <- r_sm_ms * k_marg_seg
     f_tissue <- exp(lf_tissue + etalf_tissue)
 
     ec50_gcsf_pc   <- exp(lec50_gcsf_pc + etalec50_gcsf_pc)
@@ -576,31 +575,31 @@ Chen_2021_neutrophil_qsp <- function() {
     mob_b_0  <- emax_gcsf_band * c0_gcsf / (ec50_gcsf_bm + c0_gcsf)
     mob_s_0  <- emax_gcsf_seg * c0_gcsf / (ec50_gcsf_bm + c0_gcsf)
 
-    bm_g1_0  <- (pc0 * fs2_0) / (k4_pc * fs1_0)
-    bm_s_0   <- (k1_pc / k2_pc) * bm_g1_0
-    bm_g2m_0 <- (k1_pc / k3_pc) * bm_g1_0
+    bm_g1_0  <- (kprod_progenitor * fs2_0) / (k_bm_g1_bm_m1 * fs1_0)
+    bm_s_0   <- (k_bm_g1_bm_s / k_bm_s_bm_g2m) * bm_g1_0
+    bm_g2m_0 <- (k_bm_g1_bm_s / k_bm_g2m_bm_g1) * bm_g1_0
 
-    km_0     <- 3 / (tau_meta * mat_f_0)
-    bm_m1_0  <- (pc0 * fs2_0) / km_0
+    km_0     <- 3 / (mtt_meta * mat_f_0)
+    bm_m1_0  <- (kprod_progenitor * fs2_0) / km_0
     bm_m2_0  <- bm_m1_0
     bm_m3_0  <- bm_m1_0
 
-    kb_0       <- 3 / (tau_band * mat_f_0)
+    kb_0       <- 3 / (mtt_band * mat_f_0)
     bm_b1_0    <- (km_0 * bm_m3_0) / (kb_0 + mob_b_0)
     bm_b2_0    <- (kb_0 * bm_b1_0) / (kb_0 + mob_b_0)
     bm_b3_0    <- (kb_0 * bm_b2_0) / (kb_0 + mob_b_0)
-    bm_band_v_0       <- (mob_b_0 * (bm_b1_0 + bm_b2_0 + bm_b3_0) * v_bm_cell) / (q_bm - l_bm)
-    blood_band_vein_0 <- ((q_bm - l_bm) * bm_band_v_0) / (v_vein * k_bs)
+    bm_band_v_0       <- (mob_b_0 * (bm_b1_0 + bm_b2_0 + bm_b3_0) * v_bm_cell) / (q_bm - q_lymph_bone_marrow)
+    blood_band_vein_0 <- ((q_bm - q_lymph_bone_marrow) * bm_band_v_0) / (v_vein * k_band_seg)
 
-    ks_0     <- 3 / (tau_seg * mat_f_0)
+    ks_0     <- 3 / (mtt_seg * mat_f_0)
     bm_s1_0  <- (kb_0 * bm_b3_0) / (ks_0 + mob_s_0)
     bm_s2_0  <- (ks_0 * bm_s1_0) / (ks_0 + mob_s_0)
-    bm_s3_0  <- (ks_0 * bm_s2_0) / (3 / tau_seg + mob_s_0 + k_ig)
+    bm_s3_0  <- (ks_0 * bm_s2_0) / (3 / mtt_seg + mob_s_0 + kdeath_ineffective_granulopoiesis)
 
-    j_bm_seg_0 <- (3 / tau_seg * bm_s3_0 + mob_s_0 * (bm_s1_0 + bm_s2_0 + bm_s3_0)) * v_bm_cell
-    j_band_0   <- k_bs * blood_band_vein_0 * v_vein
+    j_bm_seg_0 <- (3 / mtt_seg * bm_s3_0 + mob_s_0 * (bm_s1_0 + bm_s2_0 + bm_s3_0)) * v_bm_cell
+    j_band_0   <- k_band_seg * blood_band_vein_0 * v_vein
 
-    alpha_lung_v    <- (f_tissue * k_me * v_vein) / (q_lung - l_lung + cl_lung_tm)
+    alpha_lung_v    <- (f_tissue * k_extravasation * v_vein) / (q_lung - l_lung + cl_lung_tm)
     alpha_lung_is   <- (cl_lung_tm / (l_lung + cl_lung_el)) * alpha_lung_v
     q_sys           <- q_liver + q_spleen + q_bm + q_other
     alpha_art       <- ((q_lung - l_lung) / q_sys) * alpha_lung_v
@@ -612,23 +611,23 @@ Chen_2021_neutrophil_qsp <- function() {
     alpha_other_v   <- (q_other / (q_other - l_other + cl_other_tm)) * alpha_art
     alpha_other_is  <- (cl_other_tm / l_other) * alpha_other_v
 
-    denom_bm_v <- q_bm - l_bm + cl_bm_tm
+    denom_bm_v <- q_bm - q_lymph_bone_marrow + cl_bm_tm
     a_bm_v     <- (q_bm / denom_bm_v) * alpha_art
     b_bm_v     <- j_bm_seg_0 / denom_bm_v
-    frac_bm_is <- cl_bm_tm / (l_bm + cl_bm_el)
+    frac_bm_is <- cl_bm_tm / (q_lymph_bone_marrow + cl_bm_el)
     a_bm_is    <- frac_bm_is * a_bm_v
     b_bm_is    <- frac_bm_is * b_bm_v
 
     a_ret <- l_lung * alpha_lung_is + l_liver * alpha_liver_is +
-      l_spleen * alpha_spleen_is + l_bm * a_bm_is + l_other * alpha_other_is +
+      l_spleen * alpha_spleen_is + q_lymph_bone_marrow * a_bm_is + l_other * alpha_other_is +
       (q_liver - l_liver + q_spleen - l_spleen) * alpha_liver_v +
-      (q_bm - l_bm) * a_bm_v + (q_other - l_other) * alpha_other_v
-    b_ret <- j_band_0 + (q_bm - l_bm + l_bm * frac_bm_is) * b_bm_v
+      (q_bm - q_lymph_bone_marrow) * a_bm_v + (q_other - l_other) * alpha_other_v
+    b_ret <- j_band_0 + (q_bm - q_lymph_bone_marrow + q_lymph_bone_marrow * frac_bm_is) * b_bm_v
 
-    blood_seg_vein_0    <- b_ret / (k_me * v_vein - a_ret)
-    blood_marg_vein_0   <- (k_sm * vn_0 / k_ms) * blood_seg_vein_0
+    blood_seg_vein_0    <- b_ret / (k_extravasation * v_vein - a_ret)
+    blood_marg_vein_0   <- (k_sm * vn_0 / k_marg_seg) * blood_seg_vein_0
     blood_seg_artery_0  <- alpha_art * blood_seg_vein_0
-    blood_marg_artery_0 <- (k_sm * vn_0 / k_ms) * blood_seg_artery_0
+    blood_marg_artery_0 <- (k_sm * vn_0 / k_marg_seg) * blood_seg_artery_0
     lung_v_0     <- alpha_lung_v * blood_seg_vein_0
     lung_is_0    <- alpha_lung_is * blood_seg_vein_0
     liver_v_0    <- alpha_liver_v * blood_seg_vein_0
@@ -640,14 +639,14 @@ Chen_2021_neutrophil_qsp <- function() {
     bm_seg_v_0   <- a_bm_v * blood_seg_vein_0 + b_bm_v
     bm_seg_is_0  <- a_bm_is * blood_seg_vein_0 + b_bm_is
     lymph_node_0 <- (l_lung * lung_is_0 + l_liver * liver_is_0 +
-      l_spleen * spleen_is_0 + l_bm * bm_seg_is_0 + l_other * other_is_0) / l_lymph
+      l_spleen * spleen_is_0 + q_lymph_bone_marrow * bm_seg_is_0 + l_other * other_is_0) / l_lymph
 
     n_blood_0 <- (blood_seg_vein_0 * v_vein + blood_seg_artery_0 * v_artery +
       blood_band_vein_0 * v_vein + blood_marg_vein_0 * v_vein +
       blood_marg_artery_0 * v_artery) / (v_vein + v_artery)
-    r_tot_0      <- 1e-9 * den_gcsf * n_blood_0
-    c_gcsf_tot_0 <- c0_gcsf + r_tot_0 * c0_gcsf / (kd_gcsf + c0_gcsf)
-    k_gcsf_prod  <- kel_gcsf * c0_gcsf + kint_gcsf * r_tot_0 * c0_gcsf / (kd_gcsf + c0_gcsf)
+    receptor_0_total      <- 1e-9 * den_gcsf * n_blood_0
+    c_gcsf_0_total <- c0_gcsf + receptor_0_total * c0_gcsf / (kd_gcsf + c0_gcsf)
+    k_gcsf_prod  <- kel_gcsf * c0_gcsf + kint_gcsf * receptor_0_total * c0_gcsf / (kd_gcsf + c0_gcsf)
 
     # =========================================================================
     # 3. Dynamic G-CSF / pegfilgrastim competitive rapid binding and PD
@@ -656,16 +655,16 @@ Chen_2021_neutrophil_qsp <- function() {
     n_blood <- (blood_seg_vein * v_vein + blood_seg_artery * v_artery +
       blood_band_vein * v_vein + blood_marg_vein * v_vein +
       blood_marg_artery * v_artery) / (v_vein + v_artery)
-    r_tot <- 1e-9 * den_gcsf * n_blood
+    target_total <- 1e-9 * den_gcsf * n_blood
 
-    c_gcsf_tot_pos <- max(c_gcsf_tot, 0)
-    c_peg_tot_pos  <- max(c_peg_tot, 0)
-    c_lig_tot      <- c_peg_tot_pos + c_gcsf_tot_pos
-    denom_rb <- (r_tot - c_lig_tot + kd_gcsf) +
-      sqrt((r_tot + c_lig_tot + kd_gcsf)^2 - 4 * c_lig_tot * r_tot)
-    c_gcsf_free <- (2 * c_gcsf_tot_pos * kd_gcsf) / denom_rb
-    c_peg_free  <- (2 * c_peg_tot_pos * kd_gcsf) / denom_rb
-    c_gcsf_act  <- c_gcsf_free + c_peg_free
+    c_gcsf_pos_total <- max(c_gcsf_total, 0)
+    c_peg_pos_total  <- max(c_peg_total, 0)
+    c_lig_total      <- c_peg_pos_total + c_gcsf_pos_total
+    denom_rb <- (target_total - c_lig_total + kd_gcsf) +
+      sqrt((target_total + c_lig_total + kd_gcsf)^2 - 4 * c_lig_total * target_total)
+    c_gcsf_unbound <- (2 * c_gcsf_pos_total * kd_gcsf) / denom_rb
+    c_peg_unbound  <- (2 * c_peg_pos_total * kd_gcsf) / denom_rb
+    c_gcsf_act  <- c_gcsf_unbound + c_peg_unbound
 
     vn       <- 1 + emax_gcsf_marg * c_gcsf_act / (ec50_gcsf_marg + c_gcsf_act)
     fs1      <- 1 + emax_gcsf_pcm * c_gcsf_act / (ec50_gcsf_pc + c_gcsf_act)
@@ -688,48 +687,48 @@ Chen_2021_neutrophil_qsp <- function() {
     # 5. ODE system -- Main Paper Eqs 1-3 & Supplementary Information S1
     # =========================================================================
     # Bone marrow proliferating progenitor cell cycle (G1, S, G2/M)
-    d/dt(bm_g1)  <- pc0 * fs2 + k3_pc * bm_g2m - k1_pc * bm_g1 - k4_pc * bm_g1 * fs1 - edrug_cpt * bm_g1
-    d/dt(bm_s)   <- k1_pc * bm_g1 - k2_pc * bm_s - edrug_cpt * bm_s
-    d/dt(bm_g2m) <- k2_pc * bm_s - k3_pc * bm_g2m - edrug_cpt * bm_g2m - edrug_ptx * bm_g2m
+    d/dt(bm_g1)  <- kprod_progenitor * fs2 + k_bm_g2m_bm_g1 * bm_g2m - k_bm_g1_bm_s * bm_g1 - k_bm_g1_bm_m1 * bm_g1 * fs1 - edrug_cpt * bm_g1
+    d/dt(bm_s)   <- k_bm_g1_bm_s * bm_g1 - k_bm_s_bm_g2m * bm_s - edrug_cpt * bm_s
+    d/dt(bm_g2m) <- k_bm_s_bm_g2m * bm_s - k_bm_g2m_bm_g1 * bm_g2m - edrug_cpt * bm_g2m - edrug_ptx * bm_g2m
 
     # Bone marrow metamyelocytes (M1, M2, M3)
-    d/dt(bm_m1) <- k4_pc * bm_g1 * fs1 - (3 / (tau_meta * mat_f)) * bm_m1
-    d/dt(bm_m2) <- (3 / (tau_meta * mat_f)) * bm_m1 - (3 / (tau_meta * mat_f)) * bm_m2
-    d/dt(bm_m3) <- (3 / (tau_meta * mat_f)) * bm_m2 - (3 / (tau_meta * mat_f)) * bm_m3
+    d/dt(bm_m1) <- k_bm_g1_bm_m1 * bm_g1 * fs1 - (3 / (mtt_meta * mat_f)) * bm_m1
+    d/dt(bm_m2) <- (3 / (mtt_meta * mat_f)) * bm_m1 - (3 / (mtt_meta * mat_f)) * bm_m2
+    d/dt(bm_m3) <- (3 / (mtt_meta * mat_f)) * bm_m2 - (3 / (mtt_meta * mat_f)) * bm_m3
 
     # Bone marrow band cells (B1, B2, B3, vascular B_bm^v)
-    d/dt(bm_b1) <- (3 / (tau_meta * mat_f)) * bm_m3 - (3 / (tau_band * mat_f) + mob_band) * bm_b1
-    d/dt(bm_b2) <- (3 / (tau_band * mat_f)) * bm_b1 - (3 / (tau_band * mat_f) + mob_band) * bm_b2
-    d/dt(bm_b3) <- (3 / (tau_band * mat_f)) * bm_b2 - (3 / (tau_band * mat_f) + mob_band) * bm_b3
+    d/dt(bm_b1) <- (3 / (mtt_meta * mat_f)) * bm_m3 - (3 / (mtt_band * mat_f) + mob_band) * bm_b1
+    d/dt(bm_b2) <- (3 / (mtt_band * mat_f)) * bm_b1 - (3 / (mtt_band * mat_f) + mob_band) * bm_b2
+    d/dt(bm_b3) <- (3 / (mtt_band * mat_f)) * bm_b2 - (3 / (mtt_band * mat_f) + mob_band) * bm_b3
     d/dt(bm_band_v) <- mob_band * (bm_b1 + bm_b2 + bm_b3) * v_bm_cell / v_bm_v -
-      (q_bm - l_bm) * bm_band_v / v_bm_v
+      (q_bm - q_lymph_bone_marrow) * bm_band_v / v_bm_v
 
     # Bone marrow segmented neutrophils (S1, S2, S3, vascular S_bm^v, interstitial S_bm^is)
-    d/dt(bm_s1) <- (3 / (tau_band * mat_f)) * bm_b3 - (3 / (tau_seg * mat_f) + mob_seg) * bm_s1
-    d/dt(bm_s2) <- (3 / (tau_seg * mat_f)) * bm_s1 - (3 / (tau_seg * mat_f) + mob_seg) * bm_s2
-    d/dt(bm_s3) <- (3 / (tau_seg * mat_f)) * bm_s2 - (3 / tau_seg + mob_seg + k_ig) * bm_s3
-    d/dt(bm_seg_v) <- (3 / tau_seg * bm_s3 + mob_seg * (bm_s1 + bm_s2 + bm_s3)) * v_bm_cell / v_bm_v +
-      (q_bm * blood_seg_artery - (q_bm - l_bm) * bm_seg_v - cl_bm_tm * bm_seg_v) / v_bm_v
-    d/dt(bm_seg_is) <- (cl_bm_tm * bm_seg_v - l_bm * bm_seg_is - cl_bm_el * bm_seg_is) / v_bm_is
+    d/dt(bm_s1) <- (3 / (mtt_band * mat_f)) * bm_b3 - (3 / (mtt_seg * mat_f) + mob_seg) * bm_s1
+    d/dt(bm_s2) <- (3 / (mtt_seg * mat_f)) * bm_s1 - (3 / (mtt_seg * mat_f) + mob_seg) * bm_s2
+    d/dt(bm_s3) <- (3 / (mtt_seg * mat_f)) * bm_s2 - (3 / mtt_seg + mob_seg + kdeath_ineffective_granulopoiesis) * bm_s3
+    d/dt(bm_seg_v) <- (3 / mtt_seg * bm_s3 + mob_seg * (bm_s1 + bm_s2 + bm_s3)) * v_bm_cell / v_bm_v +
+      (q_bm * blood_seg_artery - (q_bm - q_lymph_bone_marrow) * bm_seg_v - cl_bm_tm * bm_seg_v) / v_bm_v
+    d/dt(bm_seg_is) <- (cl_bm_tm * bm_seg_v - q_lymph_bone_marrow * bm_seg_is - cl_bm_el * bm_seg_is) / v_bm_is
 
     # Venous and arterial blood neutrophil pools
     d/dt(blood_seg_vein) <- (l_lymph * lymph_node +
       (q_liver - l_liver) * liver_v +
       (q_spleen - l_spleen) * liver_v +
-      (q_bm - l_bm) * bm_seg_v +
+      (q_bm - q_lymph_bone_marrow) * bm_seg_v +
       (q_other - l_other) * other_v) / v_vein +
-      k_bs * blood_band_vein - k_me * blood_seg_vein -
-      k_sm * vn * blood_seg_vein + k_ms * blood_marg_vein
-    d/dt(blood_marg_vein) <- k_sm * vn * blood_seg_vein - k_ms * blood_marg_vein
-    d/dt(blood_band_vein) <- (q_bm - l_bm) * bm_band_v / v_vein - k_bs * blood_band_vein
+      k_band_seg * blood_band_vein - k_extravasation * blood_seg_vein -
+      k_sm * vn * blood_seg_vein + k_marg_seg * blood_marg_vein
+    d/dt(blood_marg_vein) <- k_sm * vn * blood_seg_vein - k_marg_seg * blood_marg_vein
+    d/dt(blood_band_vein) <- (q_bm - q_lymph_bone_marrow) * bm_band_v / v_vein - k_band_seg * blood_band_vein
 
     d/dt(blood_seg_artery) <- ((q_lung - l_lung) * lung_v -
       (q_liver + q_spleen + q_bm + q_other) * blood_seg_artery) / v_artery -
-      k_sm * vn * blood_seg_artery + k_ms * blood_marg_artery
-    d/dt(blood_marg_artery) <- k_sm * vn * blood_seg_artery - k_ms * blood_marg_artery
+      k_sm * vn * blood_seg_artery + k_marg_seg * blood_marg_artery
+    d/dt(blood_marg_artery) <- k_sm * vn * blood_seg_artery - k_marg_seg * blood_marg_artery
 
     # Peripheral organs and lymph node trafficking
-    d/dt(lung_v) <- (f_tissue * k_me * blood_seg_vein * v_vein -
+    d/dt(lung_v) <- (f_tissue * k_extravasation * blood_seg_vein * v_vein -
       (q_lung - l_lung) * lung_v - cl_lung_tm * lung_v) / v_lung_v
     d/dt(lung_is) <- (cl_lung_tm * lung_v - l_lung * lung_is - cl_lung_el * lung_is) / v_lung_is
 
@@ -749,24 +748,24 @@ Chen_2021_neutrophil_qsp <- function() {
     d/dt(other_is) <- (cl_other_tm * other_v - l_other * other_is) / v_other_is
 
     d/dt(lymph_node) <- (l_lung * lung_is + l_liver * liver_is +
-      l_spleen * spleen_is + l_bm * bm_seg_is + l_other * other_is -
+      l_spleen * spleen_is + q_lymph_bone_marrow * bm_seg_is + l_other * other_is -
       l_lymph * lymph_node) / v_lymph
 
     # Endogenous G-CSF and exogenous filgrastim PK
     # SC filgrastim dose in ug into depot_fil (ug/h / L = ng/mL/h)
     # IV filgrastim dose in ug into c_gcsf_tot with f(c_gcsf_tot) = 1 / v_fil
     d/dt(depot_fil) <- -ka_fil * depot_fil
-    d/dt(c_gcsf_tot) <- f_fil * ka_fil * depot_fil / v_fil +
-      k_gcsf_prod - kel_gcsf * c_gcsf_free - kint_gcsf * (c_gcsf_tot_pos - c_gcsf_free)
-    f(c_gcsf_tot) <- 1 / v_fil
+    d/dt(c_gcsf_total) <- f_fil * ka_fil * depot_fil / v_fil +
+      k_gcsf_prod - kel_gcsf * c_gcsf_unbound - kint_gcsf * (c_gcsf_pos_total - c_gcsf_unbound)
+    f(c_gcsf_total) <- 1 / v_fil
 
     # Exogenous pegfilgrastim SC PK (dose in ug/kg into depot_peg; 1000*(ug/kg)/(mL/kg) = ng/mL)
     d/dt(depot_peg) <- -ka_peg * depot_peg
     d/dt(tran1_peg) <- ka_peg * depot_peg - (3 / tlag_peg) * tran1_peg
     d/dt(tran2_peg) <- (3 / tlag_peg) * tran1_peg - (3 / tlag_peg) * tran2_peg
     d/dt(tran3_peg) <- (3 / tlag_peg) * tran2_peg - (3 / tlag_peg) * tran3_peg
-    d/dt(c_peg_tot) <- 1000 * f_peg * (3 / tlag_peg) * tran3_peg / v_peg -
-      kel_peg * c_peg_free - kint_peg * (c_peg_tot_pos - c_peg_free)
+    d/dt(c_peg_total) <- 1000 * f_peg * (3 / tlag_peg) * tran3_peg / v_peg -
+      kel_peg * c_peg_unbound - kint_peg * (c_peg_pos_total - c_peg_unbound)
 
     # Paclitaxel 3-compartment PK (dose in mg into ptx_central)
     d/dt(ptx_central) <- -(cl_ptx + q1_ptx + q2_ptx) / v1_ptx * ptx_central +
@@ -811,7 +810,7 @@ Chen_2021_neutrophil_qsp <- function() {
     other_v(0)           <- other_v_0
     other_is(0)          <- other_is_0
     lymph_node(0)        <- lymph_node_0
-    c_gcsf_tot(0)        <- c_gcsf_tot_0
+    c_gcsf_total(0)        <- c_gcsf_0_total
 
     # =========================================================================
     # 7. Observations (DataS1.for OUTPUT; residual error magnitudes not
@@ -822,8 +821,8 @@ Chen_2021_neutrophil_qsp <- function() {
     bloodSeg   <- (blood_seg_vein * v_vein + blood_seg_artery * v_artery) / (1e9 * (v_vein + v_artery))
     bloodBand  <- (blood_band_vein * v_vein) / (1e9 * (v_vein + v_artery))
     bloodMarg  <- (blood_marg_vein * v_vein + blood_marg_artery * v_artery) / (1e9 * (v_vein + v_artery))
-    Cc_gcsf    <- c_gcsf_free
-    Cc_peg     <- c_peg_free
+    Cc_gcsf    <- c_gcsf_unbound
+    Cc_peg     <- c_peg_unbound
     Cc_ptx     <- c_ptx_nM
     Cc_cpt     <- c_cpt_uM
     lungNeut   <- (lung_v * v_lung_v + lung_is * v_lung_is) / (v_lung_v + v_lung_is)

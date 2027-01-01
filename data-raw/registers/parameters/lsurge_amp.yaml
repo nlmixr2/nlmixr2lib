@@ -30,5 +30,18 @@ notes: 'Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Charles 2016
   4 gives a symmetric pulse; the same exponent does not give the same shape across
   forms, because Lv 2025 raises the plain ratio to `surge_shape = 12`, whereas `Tarning_2014b_piperaquine.R`
   raises the squared ratio to 4.'
+former_names:
+- name: lnamp
+  now: lsurge_amp
+  models: 1
+  step: short-names
+- name: lsa1
+  now: lsurge_amp_morning
+  models: 1
+  step: short-names
+- name: lsa2
+  now: lsurge_amp_midday
+  models: 1
+  step: short-names
 gloss: canonical log-transformed surge-function amplitude
 section: Log-transformed structural PK parameters

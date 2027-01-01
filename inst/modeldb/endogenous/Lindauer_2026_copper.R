@@ -237,6 +237,32 @@ Lindauer_2026_copper <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_abs_liver",
+    "lk_abs_gutd",
+    "lk_livpre_out",
+    "lk_liver_livpre",
+    "lk_livpre_liver",
+    "lk_livpre_plcp",
+    "lk_livpre_livstore",
+    "lk_livstore_livpre",
+    "lk_gutd_feces",
+    "lk_plasma_liver",
+    "lk_liver_pl",
+    "lk_pl_tis",
+    "lk_tis_pl",
+    "lk_pl_tis2",
+    "lk_tis2_pl",
+    "lk_plcp_tiscp",
+    "lk_tiscp_plcp",
+    "lk_plcp_liver",
+    "lk_tis_sweat",
+    "lk_pl_urine",
+    "lk_tis_abs",
+    "af_het_cp",
+    "af_het_bil"
+  )
+
   ini({
     # All rate constants are on the log scale (Table 1 footnote: 'All rate
     # constants were estimated on the log-scale'). Fixed values use the exact
@@ -429,7 +455,7 @@ Lindauer_2026_copper <- function() {
     # Cold-copper biomarkers (Data S2 model.campsis; molar mass 63.5 g/mol,
     # liver 1500 g wet weight with 75% water)
     Cncc <- plasma_ncc / v_plasma
-    cu_total_umol_l <- 1000 * Cc / 63.5
+    copper_total_umol_l <- 1000 * Cc / 63.5
     ncc_umol_l <- 1000 * Cncc / 63.5
     rec <- 100 * Cncc / Cc
     liver_ug_g <- 1000 * liver_total / (1500 * (1 - 0.75))

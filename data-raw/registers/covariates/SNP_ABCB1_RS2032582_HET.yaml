@@ -10,7 +10,9 @@ description: Binary genotype indicator for the heterozygous 2677G/T stratum of t
   (germline genotype).
 reference_category: 0 (2677G/G wild-type when paired with `SNP_ABCB1_RS2032582_HOM
   = 0`).
-example_models: Babaev_2025b_losartan.R
+example_models:
+- Babaev_2025b_losartan.R
+- Yamamoto_2018_axitinib.R
 notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, paired with `SNP_ABCB1_RS2032582_HOM`
   as anticipated under that entry. Composed inside `model()` with `SNP_ABCB1_RS1045642_HET`
   rather than minting a merged two-locus covariate name.

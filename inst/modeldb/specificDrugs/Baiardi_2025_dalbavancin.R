@@ -212,7 +212,7 @@ Baiardi_2025_dalbavancin <- function() {
     #    LC-MS/MS assay and the model were fit to) and Ccu is the free
     #    concentration that drives the paper's 100% fT > 4x MIC target.
     Cc  <- central / vc
-    Ccu <- Cc * fu
+    Cc_unbound <- Cc * fu
 
     Cc ~ prop(propSd)
   })

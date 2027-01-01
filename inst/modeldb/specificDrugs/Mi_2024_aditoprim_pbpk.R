@@ -52,8 +52,8 @@ Mi_2024_aditoprim_pbpk <- function() {
   # way.
   paper_specific_compartments <- c("metabolized")
   paper_specific_parameters <- c(
-    "lfb",
-    "lkdiss"
+    "lf_plasma_bound",
+    "lk_depot2_depot"
   )
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
@@ -143,7 +143,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     lka <- log(1.3)
     label("Absorption rate constant Kim, injection site to venous mixing pool (1/h)")   # Mi 2024 Table 2 (Kim = 1.3 /h, Model fitting); Suppl 3.1 `Kim = 1.3`
 
-    lkdiss <- log(0.0118)
+    lk_depot2_depot <- log(0.0118)
     label("Dissolution rate constant Kdiss, slow depot to injection site (1/h)")        # Mi 2024 Table 2 (Kdiss = 0.0118 /h, Model fitting); Suppl 3.1 has the pre-optimisation `Kdiss = 0.0115`
 
     lfrac <- log(0.92)
@@ -184,7 +184,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # total arterial concentration -- so it rescales the free plasma
     # output (and hence the PD driver and fAUC/MIC) only.
     # ---------------------------------------------------------------
-    lfb <- log(0.82)
+    lf_plasma_bound <- log(0.82)
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 has the pre-optimisation `PB=0.87`, `CAfree = CA*(1-PB)`
 
     # ---------------------------------------------------------------
@@ -237,7 +237,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
-    etalfb ~ fixed(0.1484200)
+    etalf_plasma_bound ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PB, Lognormal, CV 0.40)
     etalfrac ~ fixed(0.00995033)
     # Mi 2024 Table 3 (Frac, Lognormal, CV 0.10): log(1 + 0.10^2) = 0.00995033
@@ -307,7 +307,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # Individual chemical-specific parameters
     # =================================================================
     ka <- exp(lka)
-    kdiss <- exp(lkdiss)
+    k_depot2_depot <- exp(lk_depot2_depot)
 
     # Mi 2024 section 2.5: the Monte Carlo draws were confined to the
     # 2.5 / 97.5 percentile bounds printed in Table 3 ("The distributions
@@ -317,7 +317,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # support -- this matters most for Frac and PB, which are fractions
     # and whose Table 3 upper bounds are truncated at 1.00 and 0.99.
     frac <- min(max(exp(lfrac + etalfrac), 0.75), 1)          # Mi 2024 Table 3 (Frac bounds 0.75, 1.00)
-    pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
+    pb <- min(max(exp(lf_plasma_bound + etalf_plasma_bound), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
     pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
@@ -377,8 +377,8 @@ Mi_2024_aditoprim_pbpk <- function() {
     # (Suppl 3.1 `Amtsiteim`) and `depot2` the slow-release depot
     # (Suppl 3.1 `DOSEppgim`). The dose is split between them by the
     # bioavailability terms below rather than by an in-ODE input rate.
-    d/dt(depot2) <- -kdiss * depot2
-    d/dt(depot) <- kdiss * depot2 - r_absorb
+    d/dt(depot2) <- -k_depot2_depot * depot2
+    d/dt(depot) <- k_depot2_depot * depot2 - r_absorb
 
     # Blood pool, Suppl 3.1 `RA = QC*(CV-CA)`.
     d/dt(blood) <- q_co * (c_venous - c_arterial)
@@ -425,7 +425,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # This is the driver of the fAUC/MIC index Mi 2024 selected as the
     # best PK/PD parameter, and the concentration that replaces Cstastic
     # in the integrated PBPK/PD model.
-    Cfree <- c_arterial * fu
+    Carterial_unbound <- c_arterial * fu
 
     Cc ~ prop(propSd)
   })

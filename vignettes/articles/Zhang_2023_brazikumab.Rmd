@@ -101,7 +101,7 @@ source location. They are collected here for review.
 | CL / Vc covariate equations | n/a | Table 2 footnotes a and b |
 | **IL-22 efficacy model** (`Zhang_2023_brazikumab_il22`) | | |
 | `lrbase` (baseline CDAI) | 318 | Table 2, IL-22 column, "Baseline CDAI" (RSE 3%) |
-| `lthalfrec` (HL) | 11.6 day | Table 2, IL-22 column, "Half-life HL" (RSE 33%) |
+| `lthalf_turnover_cdai` (HL) | 11.6 day | Table 2, IL-22 column, "Half-life HL" (RSE 33%) |
 | `iplac` | 0.209 | Table 2, IL-22 column, "Inhibitory placebo effect" (RSE 7%) |
 | `limax` (Imax) | 0.297 | Table 2, IL-22 column, "Imax" (RSE 30%) |
 | `lec50` (the paper's IB50) | 22.8 pg/mL | Table 2, IL-22 column, "IB50" (RSE 10%) |
@@ -113,7 +113,7 @@ source location. They are collected here for review.
 | `addSd_cdai` | 38.9 | Table 2, IL-22 column, "Additive error, efficacy" (RSE 28%) |
 | **CRP efficacy model** (`Zhang_2023_brazikumab_crp`) | | |
 | `lrbase` (baseline CDAI) | 318 | Table 2, CRP column (RSE 2%) |
-| `lthalfrec` (HL) | 11.7 day | Table 2, CRP column (RSE 8%) |
+| `lthalf_turnover_cdai` (HL) | 11.7 day | Table 2, CRP column (RSE 8%) |
 | `iplac` | 0.178 | Table 2, CRP column (RSE 16%) |
 | `limax` (Imax) | 0.246 | Table 2, CRP column (RSE 10%) |
 | `lec50` (the paper's IB50) | 8.03 mg/L | Table 2, CRP column (RSE 10%) |
@@ -462,7 +462,7 @@ itotal_curve <- function(mod, biomarker, grid, label) {
     as.data.frame() |>
     distinct(id, time, .keep_all = TRUE) |>
     transmute(model = label, biomarker_level = grid[id],
-              placebo_only = iplac_i, total = itotal)
+              placebo_only = iplac_i, total = i_total)
 }
 
 grid_il22 <- exp(seq(log(1), log(711), length.out = 60))

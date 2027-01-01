@@ -26,5 +26,10 @@ notes: 'Named `kehc` rather than `kge` because `kge` is already taken by the unr
   is the usual parameterisation, which makes the flux a stiff, short-lived discontinuity:
   an event table used with such a model needs an explicit record at each gate edge
   or the solver will step over the window. See `tmeal1` / `dge` for the gate itself.'
+former_names:
+- name: lk51
+  now: lkehc
+  models: 1
+  step: short-names
 gloss: canonical gallbladder-emptying rate constant
 section: Paper-named mechanistic parameters

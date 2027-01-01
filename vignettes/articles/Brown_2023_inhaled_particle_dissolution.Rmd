@@ -62,15 +62,15 @@ below collects the structural values in one place.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lam_pu_clr` (PU to TB) | 0.002 /day (t1/2 350 d) | Eq. 13 text |
-| `lam_int` (PU to interstitial) | 0.001 /day (t1/2 700 d) | Eq. 13 text |
-| `lam_tb_clr` (TB to ET) | 2.77 /day (t1/2 6 h) | Eq. 17 text |
-| `lam_et_clr` (ET to stomach) | 100 /day (t1/2 10 min) | Eq. 18 text |
+| `k_pulmonary_tracheobronchial` (PU to TB) | 0.002 /day (t1/2 350 d) | Eq. 13 text |
+| `k_pulmonary_interstitial` (PU to interstitial) | 0.001 /day (t1/2 700 d) | Eq. 13 text |
+| `k_tracheobronchial_extrathoracic` (TB to ET) | 2.77 /day (t1/2 6 h) | Eq. 17 text |
+| `k_extrathoracic_gi_input` (ET to stomach) | 100 /day (t1/2 10 min) | Eq. 18 text |
 | dissolution rate constant `lam_r` | derived | Eqs. 7-8 at 23% mass remaining |
 | `mfrac_opt` (optimum mass remaining) | 0.23 | Results ("maximized ... at 23%") |
 | `k_dissol` (material dissolution rate) | 1e-6 g/cm^2/day (default, moderately soluble) | Results solubility classes; Figs 5, 7 |
-| `rho_particle` (density) | 3 g/cm^3 | Table 2, Figs 3-9 |
-| `f_gi` (GI absorption fraction) | 0.09 (lead) | "Particle dose rates" text |
+| `density_particle` (density) | 3 g/cm^3 | Table 2, Figs 3-9 |
+| `f_absorbed_gut` (GI absorption fraction) | 0.09 (lead) | "Particle dose rates" text |
 | `dep_pu` (alveolar deposition) | 1 ug/day (default) | Figs 4-7 normalised scenario |
 
 ## Dissolution-rate derivation and dimensional analysis
@@ -180,8 +180,8 @@ stopifnot(
 
 With the default 1 ug/day alveolar deposition of a moderately soluble 1 um
 particle, the pulmonary burden approaches a closed-form steady state
-`B_PU,ss = dep_pu / (lam_pu_clr + lam_int + lam_pu)`, and the interstitial
-pool approaches `(lam_int / lam_pu) * B_PU,ss`. At steady state the daily
+`B_PU,ss = dep_pu / (k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu)`, and the interstitial
+pool approaches `(k_pulmonary_interstitial / lam_pu) * B_PU,ss`. At steady state the daily
 dissolution from the PU and interstitial pools is `lam_pu * (B_PU + B_int)`.
 We integrate for 100 years so the moderately soluble system is fully at
 steady state, and confirm the numerical solution matches the closed form.
@@ -192,10 +192,10 @@ s <- rxSolve(mod, ev)
 ss <- tail(s, 1)
 
 lam_pu <- deriv_lambda(1e-6, 1)
-lam_pu_clr <- 0.002
-lam_int <- 0.001
-pu_ss <- 1 / (lam_pu_clr + lam_int + lam_pu)
-int_ss <- (lam_int / lam_pu) * pu_ss
+k_pulmonary_tracheobronchial <- 0.002
+k_pulmonary_interstitial <- 0.001
+pu_ss <- 1 / (k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu)
+int_ss <- (k_pulmonary_interstitial / lam_pu) * pu_ss
 dissol_ss <- lam_pu * (pu_ss + int_ss)
 
 c(
@@ -226,7 +226,7 @@ stopifnot(all(abs(mb - 1) < 1e-6))
 
 # Total removal rate at steady state equals deposition (1 ug/day).
 dissol_total_ss <- ss$dissol_total
-gi_clearance_ss <- 100 * ss$burden_et # lam_et_clr * extrathoracic
+gi_clearance_ss <- 100 * ss$burden_et # k_extrathoracic_gi_input * extrathoracic
 c(dissol_total = dissol_total_ss, gi_clearance = gi_clearance_ss,
   sum = dissol_total_ss + gi_clearance_ss)
 stopifnot(abs((dissol_total_ss + gi_clearance_ss) - 1) < 1e-3)
@@ -241,7 +241,7 @@ poorly soluble ones over decades. The long approach is set by the deep-lung
 interstitial/lymphatic pool, which can only lose mass by dissolution (rate
 `lam_pu`): when dissolution is fast the pool empties quickly, when it is slow
 the pool keeps filling for decades. (The pulmonary pool alone relaxes faster,
-at `lam_pu_clr + lam_int + lam_pu`, because macrophage clearance and transfer
+at `k_pulmonary_tracheobronchial + k_pulmonary_interstitial + lam_pu`, because macrophage clearance and transfer
 to the interstitium operate regardless of solubility.) We solve each case
 (1 um, 1 ug/day PU deposition) and show the approach of the total alveolar +
 interstitial burden.
@@ -309,7 +309,7 @@ normalised-deposition presentation does.)
 sizes <- c(0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10)
 ev_ss <- et(seq(0, 365 * 100, length.out = 500))
 sweep <- lapply(sizes, function(d) {
-  sd <- rxSolve(mod, ev_ss, params = c(d_pu = d, d_tb = d, d_et = d))
+  sd <- rxSolve(mod, ev_ss, params = c(diameter_particle_pulmonary = d, diameter_particle_tracheobronchial = d, diameter_particle_extrathoracic = d))
   last <- tail(sd, 1)
   data.frame(d_um = d, burden_pu = last$burden_pu, dissol_pu_int = last$dissol_pu_int)
 })
@@ -365,8 +365,8 @@ stopifnot(all(diff(sweep$dissol_pu_int) < 0))
   (or the paper's Tables 3-5).
 * **Single compound, generic.** The model carries no compound identity; the
   worked examples are manganese (MnSO4, MnO2, Mn3O4) and lead (Pb3O4). Set
-  `k_dissol`, `rho_particle` and `f_gi` for the compound and form of interest
-  (Table 6 lists Mn-form densities and dissolution rates; `f_gi` is 0.09 for
+  `k_dissol`, `density_particle` and `f_absorbed_gut` for the compound and form of interest
+  (Table 6 lists Mn-form densities and dissolution rates; `f_absorbed_gut` is 0.09 for
   lead and 0.05/0.01/0.0005 for Mn Type F/M/S).
 * **Deterministic.** The publication reports no between-subject variability and
   no residual error, so none is encoded; all validation above is closed-form.

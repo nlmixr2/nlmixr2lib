@@ -159,6 +159,8 @@ Goeyvaerts_2026_canagliflozin <- function() {
     notes = "Demographics of the 90 PK patients from Table 1 and of the 160 PK/PD patients from Table S1. All PK parameters except the residual SDs, and the HbA1c half-life, Emax, EC50 and IIV, are fixed to the adult canagliflozin models (Hoeben 2016 Clin Pharmacokinet 55:209; de Winter 2017 Br J Clin Pharmacol 83:1072)."
   )
 
+  paper_specific_parameters <- c("pbo_ins", "pbo_noins")
+
   ini({
     # PK: Table 2. Every structural, covariate and IIV value is FIX to the
     # adult popPK model (Hoeben 2016); only the residual SDs were estimated.

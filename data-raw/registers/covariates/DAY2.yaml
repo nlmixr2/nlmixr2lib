@@ -34,6 +34,7 @@ example_models:
 - Langenhorst_2020_busulfan_empirical.R
 - Shukla_2020_busulfan.R
 - LeLouedec_2023_busulfan.R
+- Nagard_2023_adavosertib_QTcF.R
 notes: 'Registered under the naming pattern the `DAY14` entry prescribes by name ("future
   studies that test a similar within-subject step change with a different cutoff (day
   7, day 28, etc.) should register a new canonical"), and a well-formed member of

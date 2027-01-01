@@ -177,6 +177,14 @@ Centanni_2026_vincristine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "b_cens_vipn",
+    "b_cens_occ1_vipn",
+    "b_cens_occ2_vipn",
+    "b_cens_occ3_vipn",
+    "b_cens_prev_vipn"
+  )
+
   ini({
     # PK, Table 2 (allometric scaling to 70 kg, Table 2 footnote a)
     lcl <- log(42.2); label("Clearance at 70 kg, Dutch (L/h)") # Table 2 CL = 42.2 L/h (RSE 14%)

@@ -78,6 +78,8 @@ Chang_2021_natalizumab_cel <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logit_cel_ro0")
+
   ini({
     # Chang 2021 Results, Modeling Results: 'the estimates (+/- standard
     # error [SE]) for the model parameter were beta0 = -0.59 +/- 0.28 and

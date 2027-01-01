@@ -64,7 +64,7 @@ its printed counterpart.
 | Clone ODE (growth, mutation, kill, adaptation) | `d/dt(cells_v<i>_c<j>)` | Paper Eq. 1 and the G, M, D definitions; Supplementary Eq. S3; code `logistic_growth()` |
 | PK ODE | `d/dt(central_*) = -kel * central`, zero-order input | Paper Eq. 2; code `dot y1`, `dot y2` |
 | Adaptation memory | `d/dt(tau_adapt)`, +-1 day/day | Supplementary S1 and S3.4; code `days under drug stress` |
-| `lp` | log(0.008506304804128) 1/h | Table 1 r0,0 = 8.5e-3; code `r_00` |
+| `lkgrow_sensitive` | log(0.008506304804128) 1/h | Table 1 r0,0 = 8.5e-3; code `r_00` |
 | `fgrow_mild`, `fgrow_strong` | 0.90519, 0.97158 | code `a`, `b`; Table 1 r1,0 / r0,0 = 7.7/8.5, r2,0 / r1,0 = 7.5/7.7; Supplementary S3.1 (r1,1 / r1,0 = r1,0 / r0,0) |
 | `lcarrycap` | log(1e10) cells | Table 1 K; code `K` |
 | `f_mutation` | 1e-4 | Table 1 mu; Supplementary S3.2; code `mu` |
@@ -73,11 +73,11 @@ its printed counterpart.
 | `lslope_cpm_c0` | log(7.95477e-4) 1/h per umol/L | code `m2_00`; Table 1 3.1474e-6 (= code / 252.8) |
 | `fslope_cpm_c1`, `fslope_cpm_c2` | 0.5, 0.3 | code `m2_01`, `m2_02`; Supplementary S3.3.2 |
 | `lsat_cpm` | log(0.0074581) L/umol (beta2 = 1) | code `alpha_2`; Table 1 alpha2 = 2.9507e-5, beta2 = 1 |
-| `phi1max`, `phi2max` | 1, 2 | Table 1; Supplementary S3.4; code `phi2_max` |
-| `ltaumax` | log(10) day | Table 1 Tmax = 10 days; code `tau_max` |
+| `emax_adapt_growth`, `emax_adapt_kill` | 1, 2 | Table 1; Supplementary S3.4; code `phi2_max` |
+| `ldur_adapt_max` | log(10) day | Table 1 Tmax = 10 days; code `tau_max` |
 | `cthres` | 0.01 (ng/mL + umol/L) | Supplementary S3.4; code `drug_c_th` |
 | `lcl_vcr`, `lcl_cpm` | log(13.68), log(1.77) L/h/m^2 | Supplementary S3; code `CL_VCR_child`, `CL_CPM_child` |
-| `ltbw` | log(0.58) L/kg | Supplementary S3 (total body water 58% of body weight); code `TBW` |
+| `lv_total_body_water` | log(0.58) L/kg | Supplementary S3 (total body water 58% of body weight); code `TBW` |
 | `mw_cpm` | 261.086 g/mol | code `CPM_molar_mass` |
 | BSA | `sqrt(HT * WT / 3600)` | Supplementary S3 (Mosteller); code `BSA` |
 | Infusion durations | VCR 48 h, CPM 96 h per 336-h cycle | code `h_admin_VCR = 2*24`, `h_admin_CPM = 4*24` (the paper text says 56 h for CPM) |

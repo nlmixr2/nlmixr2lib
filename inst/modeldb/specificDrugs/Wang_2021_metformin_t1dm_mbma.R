@@ -72,6 +72,8 @@ Wang_2021_metformin_t1dm_mbma <- function() {
     notes = "Arm-level MBMA. n_subjects sums the metformin and placebo arms of Nwosu 2015, Nadeau 2015 and Codner 2013 in Wang 2021 Table 1. The modelled quantity is the metformin-arm change minus the placebo-arm change (Equation 2); no placebo model was estimated."
   )
 
+  paper_specific_compartments <- c("bmicfb")
+
   ini({
     # Wang 2021 Table 2, model (B) 'patients with type 1 diabetes
     # mellitus'; Equation 12. Emax is negative and not log-transformed.

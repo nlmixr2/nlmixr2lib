@@ -79,6 +79,8 @@ Fontova_2023_tacrolimus <- function() {
     )
   )
 
+  paper_specific_compartments <- c("calcineurin_pct_above_nadir")
+
   ini({
     # Fontova 2023 Methods 2.4.2 Equation 4 with gamma = 1, selected in
     # Results 3.4 as the best model ('simple inhibitory Imax model without

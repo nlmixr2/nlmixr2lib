@@ -103,19 +103,19 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lv_brain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
 | `lq`                   | `fixed(log(1.20))`   | `.lst` L1283, `TH7 FIX` (.mod L111: Q5 plasma<->peripheral) |
 | `lvp`                  | `fixed(log(0.417))`  | `.lst` L1283, `TH8 FIX` (.mod L112: V5 peripheral, L/kg) |
-| `lfk40`                | `fixed(log(0.302))`  | `.lst` L1283, `TH9 FIX` (.mod L113: K40 = FK40 * K30) |
+| `lratio_kout_brain_ecf_kel`                | `fixed(log(0.302))`  | `.lst` L1283, `TH9 FIX` (.mod L113: K40 = FK40 * K30) |
 | `lka`                  | `fixed(log(1.54))`   | `.lst` L1283, `TH10 FIX` (.mod L114: intranasal absorption rate KA) |
-| `lftot`                | `fixed(log(0.892))`  | `.lst` L1283, `TH11 FIX` (.mod L115: total intranasal bioavailability) |
+| `lf_total`                | `fixed(log(0.892))`  | `.lst` L1283, `TH11 FIX` (.mod L115: total intranasal bioavailability) |
 | `f_systemic`           | `fixed(0.249)`       | `.lst` L1283, `TH12 FIX` (.mod L116: F1 = FTOT * THETA(12)) |
-| `lk24`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
+| `lka_depot_brain`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
 | `lkel_prl` (= K70)     | `log(5.20)`          | `.lst` L1283, `TH1` (estimated under NWPRI; .mod L60) |
 | `lec50_prl`            | `log(0.0510)`        | `.lst` L1283, `TH2` (estimated under NWPRI; .mod L62) |
 | `lrbase`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
 | `lemax_prl`            | `log(17.5)`          | `.lst` L1284, `TH15` (.mod L61) |
-| `lstdm`                | `log(0.125)`         | `.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation slope) |
+| `lgain_feedback_synthesis`                | `log(0.125)`         | `.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation slope) |
 | `cov_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17` (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
 | `lk_release` (= K67)   | `log(0.740)`         | `.lst` L1284, `TH18` (.mod L59: lactotroph->plasma release rate) |
-| `gamma_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride stimulation term) |
+| `hill_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride stimulation term) |
 | `etalrbase`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
 | `propSd`               | `sqrt(0.0780)`       | `.lst` L1310, `SIGMA(1,1)` (proportional residual; .mod L143) |
 | `addSd`                | `sqrt(6.62)`         | `.lst` L1313, `SIGMA(2,2)` (additive residual on prolactin in ug/L; .mod L144) |
@@ -124,7 +124,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `d/dt(central) = ka*depot - kel_plasma*central - k34*central - k35*central + k43*brain_csf + k53*peripheral1` | n/a | `.mod` `$DES` L77 (DADT(3)) |
 | `d/dt(brain_csf) = k24*depot_brain + k34*central - k43*brain_csf - k40*brain_csf` | n/a | `.mod` `$DES` L78 (DADT(4)) |
 | `d/dt(peripheral1) = k35*central - k53*peripheral1` | n/a | `.mod` `$DES` L88 (DADT(5)) |
-| `eff = 1 + emax_prl * cp_brain^gamma_prl / (ec50_prl^gamma_prl + cp_brain^gamma_prl)` | n/a | `.mod` `$DES` L80-86 (drug effect on prolactin release) |
+| `eff = 1 + emax_prl * cp_brain^hill_prl / (ec50_prl^hill_prl + cp_brain^hill_prl)` | n/a | `.mod` `$DES` L80-86 (drug effect on prolactin release) |
 | `lna7 = max(prolactin, bsl_i)`              | n/a | `.mod` `$DES` L85-93 (positive-feedback floor) |
 | `std = stdm * (lna7 - bsl_i)`               | n/a | `.mod` `$DES` L95 |
 | `kf = bsl_i * kel_prl`                      | n/a | `.mod` `$PK` L68 (KF = BSL * K70) |
@@ -434,7 +434,7 @@ purely a function of the additive-error noise model.
   prolactin (an endogenous hormone) rather than a drug
   concentration. `checkModelConventions()` flags this as a
   warning; the rationale is the same as for `tumorSize`,
-  `freeIgE`, and other paper-named non-PK output variables in
+  `IgE_unbound`, and other paper-named non-PK output variables in
   `data-raw/registers/covariates/`.
 - **Paper-specific covariate `STUDY_DD`.** The .mod's `STUD` data
   column is a paper-specific integer (1 = baseline-variation

@@ -71,6 +71,8 @@ Penney_2025_tce_tmdd_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tcell_blood")
+
   ini({
     # ---- Generic linear (intrinsic) disposition -------------------------------
     # Body-weight-normalised throughout; the paper quotes mL/kg, encoded as L/kg.
@@ -184,7 +186,7 @@ Penney_2025_tce_tmdd_qsp <- function() {
     # Cc is the free drug the paper's half-life is computed on (its D_Free);
     # CcTotal is the total-analyte assay equivalent in the central compartment.
     Cc <- central
-    CcTotal <- central + drug_cd3_central + complex
+    Cc_total <- central + drug_cd3_central + complex
 
     Cc ~ prop(propSd)
   })

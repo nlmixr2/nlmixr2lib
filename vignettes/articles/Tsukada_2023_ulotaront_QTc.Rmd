@@ -1,0 +1,328 @@
+---
+title: "Ulotaront and moxifloxacin concentration-QTc (Tsukada 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ulotaront and moxifloxacin concentration-QTc (Tsukada 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Tsukada_2023_ulotaront_QTcF")()$reference`
+* Article: <https://doi.org/10.1111/cts.13512>
+
+Tsukada et al. (2023) assessed the effect of ulotaront (SEP-363856), a trace
+amine-associated receptor 1 (TAAR1) agonist with 5-HT1A agonist activity, on
+the electrocardiogram in a randomized, single-dose, three-period crossover
+study (NCT04369391) in adults with schizophrenia: ulotaront 150 mg, placebo,
+and moxifloxacin 400 mg as the positive control. The primary analysis was a
+concentration-QTc analysis: a linear mixed-effects model of the change from
+baseline in the Fridericia-corrected QT interval (DeltaQTcF) with
+time-matched plasma concentrations as explanatory variables, centred baseline
+QTcF, a treatment indicator and nominal time as fixed effects, and a random
+intercept and slopes per subject (Methods, "Concentration-QTc analysis").
+
+Seven candidate linear models (all combinations of ulotaront and its
+metabolites SEP-363854 and SEP-383103) were compared by AIC; Model C, with
+ulotaront and SEP-383103, had the smallest AIC and was selected as primary.
+A similar linear model of moxifloxacin demonstrated assay sensitivity. The
+package carries one file for each:
+
+| Model file | Drivers | Output | Source |
+|---|---|---|---|
+| `Tsukada_2023_ulotaront_QTcF` | ulotaront and SEP-383103 (ng/mL) | `QTcF` (ddQTcF, ms) | Table S1 Model C, Table 2 |
+| `Tsukada_2023_moxifloxacin_QTcF` | moxifloxacin (ng/mL) | `QTcF` (ddQTcF, ms) | Results, assay sensitivity |
+
+For a placebo-adjusted prediction (ddQTcF, active minus placebo at the same
+nominal time) at the population-mean baseline, the nominal-time and
+baseline terms cancel and the fitted model reduces to
+
+$$
+\Delta\Delta \mathrm{QTcF} = \theta_{trt} + s_1\,C_{ulotaront} + s_2\,C_{SEP\text{-}383103},
+$$
+
+which is how the paper generated its Table 2. The random-effect variances,
+the residual error, the baseline coefficient and the time effects are not
+reported, so both packaged models are typical-value models of this
+placebo-adjusted prediction.
+
+# Population
+
+`r readModelDb("Tsukada_2023_ulotaront_QTcF")()$population$n_subjects`
+adults with schizophrenia (DSM-5) who were clinically stable, with a PANSS
+total score of at most 80 and a CGI-S score of at most 4, were dosed at five
+US sites; 60 completed all three periods. Mean age was 48.3 years (range
+24-64), 78.8% were male, and mean body weight was 84.21 kg (range
+57.8-122.8). Psychotropic medication was stopped at least 3 days (or five
+half-lives) before dosing. Each period was a single fasted morning dose with
+continuous Holter ECGs from pre-dose to 24 h and time-matched plasma samples
+at 0.5-24 h; periods were separated by 5-day washouts (Results,
+"Demographics"; Supplementary Methods). Race is not reported.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Model structure (linear mixed effects, treatment-specific intercept, centred baseline, nominal time, random intercept and slopes) | -- | Methods "Concentration-QTc analysis"; Table 2 footnote |
+| Concentration handling (0 for placebo, BLQ rules) | -- | Table 2 footnote |
+| Model C treatment-specific intercept `e0` | -1.03 ms | Table S1 Model C; Results |
+| Model C ulotaront slope `slope_ulotaront` | printed 0.011; used 0.01056 ms/(ng/mL) | Table S1 Model C; back-solved from Table 2 (below) |
+| Model C SEP-383103 slope `slope_sep383103` | printed 0.0090; used 0.009015 ms/(ng/mL) | Table S1 Model C; back-solved from Table 2 (below) |
+| Moxifloxacin treatment-specific intercept `e0` | 2.58 ms | Results "Concentration-QTc analysis" |
+| Moxifloxacin slope `slope` | printed 0.0044; used 0.004423 ms/(ng/mL) | Results; (10.32 - 2.58) / 1750 |
+| Residual SD `addSd` (both models) | fixed 0 (not reported) | -- |
+| Validation targets | 5.17 and 4.44 ms (Model C); 10.32 ms (moxifloxacin) | Table 2; Results |
+
+# Models
+
+```{r models}
+mod_ulo <- readModelDb("Tsukada_2023_ulotaront_QTcF")
+mod_mox <- readModelDb("Tsukada_2023_moxifloxacin_QTcF")
+
+# PD-only event table: no dosing records and no ODE states; the concentrations
+# are covariate columns. The models are algebraic, so all rows can share one id
+# at successive solver times.
+pd_events <- function(...) {
+  cols <- list(...)
+  n <- max(lengths(cols))
+  data.frame(id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+             lapply(cols, rep_len, length.out = n))
+}
+
+solve_typ <- function(model, ev) {
+  out <- as.data.frame(rxode2::rxSolve(model, events = ev))
+  stopifnot(!anyNA(out$QTcF))
+  out
+}
+```
+
+# Structural checks
+
+The encoding must equal the closed form for any concentrations. Both sides use
+the same parameter values, so the difference is pure numerical error and is
+asserted at machine precision.
+
+```{r structural}
+grid <- expand.grid(ulo = c(0, 100, 458, 835), sep = c(0, 75, 213, 300))
+f_ulo <- solve_typ(mod_ulo, pd_events(CP_ULOTARONT_NGML = grid$ulo,
+                                      CP_SEP383103_NGML = grid$sep))$QTcF
+mox_conc <- c(0, 500, 1750, 3000)
+f_mox <- solve_typ(mod_mox, pd_events(CP_MOXIFLOXACIN_NGML = mox_conc))$QTcF
+
+stopifnot(
+  isTRUE(all.equal(f_ulo, -1.03 + 0.01056 * grid$ulo + 0.009015 * grid$sep,
+                   tolerance = 1e-12)),
+  isTRUE(all.equal(f_mox, 2.58 + 0.004423 * mox_conc, tolerance = 1e-12))
+)
+```
+
+## Back-solving the Model C slopes
+
+Table S1 prints the Model C slopes to two significant figures (0.011 and
+0.0090 ms per ng/mL). With those rounded values the placebo-adjusted
+prediction at the Table 2 concentration pairs is 5.37 and 4.58 ms, against
+the printed 5.17 and 4.44 ms. The two Table 2 rows give two linear equations
+in the two slopes once the printed intercept is subtracted, and their
+solution reproduces both rows exactly and rounds back to the printed slopes.
+Propagating the 0.005 rounding of the three printed inputs bounds the
+ulotaront slope to 0.01052-0.01061 and the SEP-383103 slope to 0.00892-0.00911.
+
+```{r backsolve}
+A <- matrix(c(458, 151,
+              336, 213), nrow = 2, byrow = TRUE)
+slopes <- solve(A, c(5.17, 4.44) + 1.03)
+slopes
+
+stopifnot(
+  # The back-solved slopes round to the Table S1 values ...
+  round(slopes[1], 3) == 0.011,
+  signif(slopes[2], 2) == 0.0090,
+  # ... and the packaged values are the back-solved ones to 4 significant figures.
+  abs(slopes[1] - 0.01056) < 5e-6,
+  abs(slopes[2] - 0.009015) < 5e-7
+)
+
+# Prediction with the rounded Table S1 slopes, for reference.
+-1.03 + 0.011 * A[, 1] + 0.0090 * A[, 2]
+```
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither the random-effect
+variances nor the residual error, so the packaged models are typical-value
+models and a stochastic cohort would add no information. The validation below
+evaluates the models at the concentrations the paper reports.
+
+# Simulation and validation gate: Table 2 and assay sensitivity
+
+Table 2 predicts ddQTcF with Model C at the geometric-mean concentrations of
+both analytes at the individual Tmax of ulotaront and at the individual Tmax
+of SEP-383103. The Results give the moxifloxacin prediction at its
+geometric-mean Cmax.
+
+```{r table2}
+tab2 <- data.frame(
+  model = c("Model C", "Model C", "Moxifloxacin"),
+  location = c("Tmax of ulotaront", "Tmax of SEP-383103", "Cmax of moxifloxacin"),
+  ulo = c(458, 336, NA),
+  sep = c(151, 213, NA),
+  mox = c(NA, NA, 1750),
+  published = c(5.17, 4.44, 10.32),
+  ci = c("2.98, 7.36", "1.59, 7.30", "8.50, 12.14")
+)
+tab2$model_pred <- c(
+  solve_typ(mod_ulo, pd_events(CP_ULOTARONT_NGML = tab2$ulo[1:2],
+                               CP_SEP383103_NGML = tab2$sep[1:2]))$QTcF,
+  solve_typ(mod_mox, pd_events(CP_MOXIFLOXACIN_NGML = tab2$mox[3]))$QTcF
+)
+
+# The published predictions are printed to 0.01 ms.
+stopifnot(max(abs(tab2$model_pred - tab2$published)) < 0.01)
+
+tab2 |>
+  dplyr::mutate(
+    conc = ifelse(is.na(mox), paste0(ulo, " / ", sep), as.character(mox))
+  ) |>
+  dplyr::select(model, location, conc, published, ci, model_pred) |>
+  dplyr::rename(
+    "Model" = model,
+    "Prediction point" = location,
+    "Concentration(s) (ng/mL)" = conc,
+    "ddQTcF published (ms)" = published,
+    "Published 90% CI (ms)" = ci,
+    "ddQTcF model (ms)" = model_pred
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Replicates Table 2 of Tsukada 2023 and the moxifloxacin assay-sensitivity prediction (Results). Model C concentrations are ulotaront / SEP-383103.")
+```
+
+All three rows agree to within the 0.01 ms rounding of the printed values.
+The 90% confidence intervals, and the concentrations at which their upper
+bound reaches 10 ms (about 574 ng/mL of ulotaront and 272 ng/mL of
+SEP-383103), depend on the sampling covariance of the fixed effects, which is
+not reported, so they cannot be reproduced.
+
+At the highest anticipated clinical exposure named in the Discussion
+(steady-state mean Cmax at 100 mg once daily in CYP2D6 poor metabolizers,
+about 416 ng/mL ulotaront and 211 ng/mL SEP-383103), the typical prediction
+is:
+
+```{r highest-exposure}
+solve_typ(mod_ulo, pd_events(CP_ULOTARONT_NGML = 416,
+                             CP_SEP383103_NGML = 211))$QTcF
+```
+
+# Replicate published figures
+
+## Figure 3 -- ddQTcF against concentration
+
+Figure 3 of the paper shows the single-analyte candidate Models E and G, not
+the primary Model C, because Model C has two drivers. The figure below shows
+Model C along the observed pairing of the two analytes, using SEP-383103
+concentrations interpolated linearly between the two Table 2 points (151 ng/mL
+at 458 ng/mL ulotaront, 213 ng/mL at 336 ng/mL) and the line through the
+origin below them; this pairing is illustrative only. The single-analyte
+Models E and G are drawn from their Table S1 estimates for comparison.
+
+```{r fig3, fig.cap = "Typical ddQTcF against ulotaront concentration. Solid: primary Model C with an illustrative SEP-383103 pairing; dashed: candidate Model E (ulotaront alone, Table S1). Points are the two Table 2 predictions; the dotted line is the 10 ms threshold. Compare Figure 3a of Tsukada 2023."}
+ulo_grid <- seq(0, 835, by = 5)
+sep_pair <- approx(c(0, 336, 458), c(0, 213, 151), xout = pmin(ulo_grid, 458),
+                   rule = 2)$y
+fig_df <- data.frame(
+  ulo = ulo_grid,
+  model_c = solve_typ(mod_ulo, pd_events(CP_ULOTARONT_NGML = ulo_grid,
+                                         CP_SEP383103_NGML = sep_pair))$QTcF,
+  model_e = -0.32 + 0.013 * ulo_grid
+)
+ggplot(fig_df, aes(ulo)) +
+  geom_line(aes(y = model_c, linetype = "Model C (primary)")) +
+  geom_line(aes(y = model_e, linetype = "Model E (ulotaront alone)")) +
+  geom_point(data = tab2[1:2, ], aes(x = ulo, y = published)) +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  labs(x = "Ulotaront concentration (ng/mL)", y = "ddQTcF (ms)", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Candidate models of Table S1
+
+The candidate models are not packaged. Their printed estimates are listed for
+reference; the AIC and the treatment-specific intercept t-value drove the
+selection of Model C (Supplementary Methods).
+
+```{r tableS1}
+tab_s1 <- data.frame(
+  model = c("A", "B", "C", "D", "E", "F", "G", "Emax"),
+  terms = c("Ulotaront + SEP-363854 + SEP-383103", "Ulotaront + SEP-363854",
+            "Ulotaront + SEP-383103", "SEP-363854 + SEP-383103", "Ulotaront",
+            "SEP-363854", "SEP-383103", "Ulotaront"),
+  aic = c(9759.2, 9625.4, 9613.4, 9625.3, 9639.9, 9629.8, 9622.5, 9657.8),
+  intercept = c("-1.21 (-1.32)", "-0.43 (-0.47)", "-1.03 (-1.07)", "-0.55 (-0.58)",
+                "-0.32 (-0.38)", "0.13 (0.15)", "-0.14 (-0.15)", "-3.17 (-2.13)"),
+  ulo = c("0.011", "0.015", "0.011", "", "0.013", "", "", ""),
+  sep363854 = c("-0.17", "-0.059", "", "0.22", "", "0.43", "", ""),
+  sep383103 = c("0.020", "", "0.0090", "0.013", "", "", "0.024", "")
+)
+stopifnot(tab_s1$model[which.min(tab_s1$aic)] == "C")
+tab_s1 |>
+  dplyr::rename(
+    "Model" = model,
+    "Terms" = terms,
+    "AIC" = aic,
+    "Treatment intercept, ms (t)" = intercept,
+    "Ulotaront slope" = ulo,
+    "SEP-363854 slope" = sep363854,
+    "SEP-383103 slope" = sep383103
+  ) |>
+  knitr::kable(caption = "Table S1 of Tsukada 2023 (slopes in ms per ng/mL).")
+```
+
+# PKNCA validation
+
+Not applicable. The packaged models are PD-only concentration-effect models
+with no dosing compartment or PK states; there is no simulated
+concentration-time profile on which to run NCA. The paper's own NCA results
+after a single 150 mg ulotaront dose (geometric-mean Cmax 458, 11.3 and
+213 ng/mL and geometric-mean t1/2 6.28, 7.4 and 10.0 h for ulotaront,
+SEP-363854 and SEP-383103) and after moxifloxacin 400 mg (geometric-mean Cmax
+1750 ng/mL) describe the observed concentrations that drove the fits and are
+recorded in the covariate notes. A population PK model of ulotaront is in the
+package as `Galluppi_2021_ulotaront`; no PK model of SEP-383103 is published.
+
+# Assumptions and deviations
+
+* **Typical-value models.** The random intercept and slopes, the residual
+  error, the centred-baseline coefficient and the nominal-time effects of the
+  linear mixed-effects models are not reported. The packaged models encode the
+  placebo-adjusted typical prediction at the population-mean baseline, in
+  which the time and baseline terms cancel. `addSd` is fixed to 0 because no
+  residual error is reported; a user who simulates individual ddQTcF must
+  supply variability from another source.
+* **Back-solved slopes.** The Model C slopes (0.01056 and 0.009015 ms per
+  ng/mL) and the moxifloxacin slope (0.004423 ms per ng/mL) are back-solved
+  from the paper's printed predictions rather than taken at their printed
+  two-significant-figure values. Each rounds to the printed value; the printed
+  values alone miss Table 2 by up to 0.20 ms. The moxifloxacin value also
+  matches the midpoint of its printed 90% CI (0.00299-0.00585, midpoint
+  0.00442).
+* **Output name.** The output is named `QTcF` with the placebo-adjusted
+  change-from-baseline (ddQTcF) semantic recorded in `units`, following the
+  `QTc` family convention.
+* **Not packaged.** The six other candidate linear models of Table S1 and the
+  Emax model are not packaged. The authors report them as part of model
+  selection and as a check of the linearity assumption, and state that the
+  Emax model "should not be seen as the primary model"; its Emax and EC50
+  estimates are also not printed. The Emax model predicts 4.75 ms (90% CI
+  2.75-6.76) at 458 ng/mL with a treatment-specific intercept of -3.17 ms.
+* **SEP-363854.** The minor metabolite SEP-363854 is not in the primary model
+  and is documented in `covariatesDataExcluded`.

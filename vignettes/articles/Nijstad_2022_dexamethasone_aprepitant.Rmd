@@ -62,7 +62,7 @@ The table below collects them in one place for review.
 | `lvp` (dexamethasone Vp) | 42.5 L | Nijstad 2022 Table 3, `Vp_dex,70kg` |
 | `lq` (dexamethasone Q) | 47.6 L/h | Nijstad 2022 Table 3, `Q_dex,70kg` |
 | `lka` (dexamethasone ka) | 1.5 1/h (fixed) | Nijstad 2022 Results (refs 36, 37) |
-| `lkinh` | 0.906 L/(mg*h) | Nijstad 2022 Table 3, `kinh` |
+| `lslope_kinact_aprepitant` | 0.906 L/(mg*h) | Nijstad 2022 Table 3, `slope_kinact_aprepitant` |
 | `lkreac` | 1.30 1/h | Nijstad 2022 Table 3, `kreact` |
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Nijstad 2022 Methods (allometry, West 1997) |
 | `lcl_aprepitant` | 5.83 L/h (fixed) | Nijstad 2023 Table 2, `CL70kg` |
@@ -269,7 +269,7 @@ stopifnot(ratio_6 > 1.25, ratio_6 < 1.85)
 # Assumptions and deviations
 
 - **Aprepitant concentration units for the inhibition term.** Nijstad 2022
-  Table 3 prints `kinh` as `L/ug*h`, but the balance between inactivation
+  Table 3 prints `slope_kinact_aprepitant` as `L/ug*h`, but the balance between inactivation
   (`kinh * Cc_aprepitant`) and reactivation (`kreac = 1.30 1/h`) only reproduces
   the paper's own simulated AUCs (Supplementary Table S3) when the aprepitant
   concentration driving the term is in mg/L (equivalently ug/mL). At the
@@ -289,7 +289,7 @@ stopifnot(ratio_6 > 1.25, ratio_6 < 1.85)
   fraction `enzyme_3a4` with `d/dt(enzyme_3a4) = -kinh * Cc_aprepitant *
   enzyme_3a4 + kreac * (1 - enzyme_3a4)`. The dynamics are identical.
 - **Aprepitant disposition fixed from the companion model.** Nijstad 2022 Table 3
-  lists only the dexamethasone parameters plus `kinh` and `kreact`; the
+  lists only the dexamethasone parameters plus `slope_kinact_aprepitant` and `kreact`; the
   aprepitant one-compartment, three-transit sub-model (CL, V, MAT, suspension
   effect, F1) is taken from the companion study (Nijstad 2023, J Oncol Pharm
   Pract Table 2), as the paper states ("the PK of (fos)aprepitant was assumed to

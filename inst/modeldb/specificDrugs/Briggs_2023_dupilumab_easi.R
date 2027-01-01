@@ -125,6 +125,8 @@ Briggs_2023_dupilumab_easi <- function() {
     notes = "Demographics from Briggs 2023 Table S3; 29,413 EASI observations. 66.2% received dupilumab, 33.8% placebo."
   )
 
+  paper_specific_compartments <- c("latent_easi", "easi_tukey")
+
   ini({
     # Briggs 2023 Table II (final EASI model) and Online Resource equations:
     #   (EASI + 1)^0.4 = BASE + Pmax * t / (ET50 + t) + IDR

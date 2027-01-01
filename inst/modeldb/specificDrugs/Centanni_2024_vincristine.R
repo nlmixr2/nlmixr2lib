@@ -150,6 +150,8 @@ Centanni_2024_vincristine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tinf_mult", "b1_occ_vipn")
+
   ini({
     # PK, Table 2 (allometric scaling to 70 kg, Table 2 footnote a)
     lcl <- log(45.2); label("Clearance at 70 kg (L/h)") # Table 2 CL = 45.2 L/h (RSE 21%)

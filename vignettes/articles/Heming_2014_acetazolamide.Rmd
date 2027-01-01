@@ -113,7 +113,7 @@ and the cited bicarbonate/furosemide turnover submodel in Heming 2011.
 | `cov_steroid_rbase` | `1.10` | Table 1 'x by corticosteroid effect, if present' (40% rse) |
 | `cov_chloride_rbase` | `-1.17` | Table 1 'x by serum chloride effect, [Chloride/100]^-1.17' (18% rse) |
 | `lkout` (bicarbonate loss rate) | `log(0.314)` 1/day | Table 1 'kout, day-1' = 0.314 (20% rse) |
-| `lea50` (`A50`) | `log(163)` mg | Table 1 'A50' = 163 (27% rse) |
+| `led50` (`A50`) | `log(163)` mg | Table 1 'A50' = 163 (27% rse) |
 | `led50_furosemide` (`Furosemide50`) | `log(204)` mg/day | Table 1 'Furosemide50' = 204 (%rse not reported) |
 | `lrbase_mv` (`MV0`) | `log(11.1)` L/min | Table 1 'MV0, l min-1' = 11.1 (5% rse) |
 | `cov_ventilation_volume_assist_rbase_mv` | `0.92` | Table 1 'x by volume-assist ventilation effect, if present' (2% rse) |

@@ -7,9 +7,14 @@ Kwak_2025_mg1113_monkey <- function() {
   paper_specific_parameters <- c(
     "kdegm",
     "kdegs",
-    "kloss",
+    "k_loss_depot",
     "mtfpi_b",
-    "stfpi_b"
+    "stfpi_b",
+    "k_depot_transit1",
+    "k_depot_central",
+    "k_transit1_central",
+    "kints",
+    "kintm"
   )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
@@ -76,7 +81,7 @@ Kwak_2025_mg1113_monkey <- function() {
     k_depot_transit1   <- 20.32;      label("Depot-to-transit transfer rate constant (1/day)")                      # Kwak 2025 Table 1, rank 1; paper symbol k01
     k_depot_central    <- 8.859e-8;   label("Depot-to-central direct absorption rate constant (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1; paper symbol k02
     k_transit1_central <- 0.4033;     label("Transit-to-central transfer rate constant (1/day)")                    # Kwak 2025 Table 1, rank 1; paper symbol k12
-    kloss              <- 3.149e-7;   label("Loss rate constant of MG1113 at the depot compartment (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1
+    k_loss_depot              <- 3.149e-7;   label("Loss rate constant of MG1113 at the depot compartment (1/day)")             # Kwak 2025 Table 1, rank 1; non-identifiable, minute value retained per section 3.1
 
     # -- MG1113 elimination (Kwak 2025 Table 1, rank 1) --
     lkel   <- log(0.4543);    label("First-order elimination rate constant of MG1113 from the central compartment (1/day)")  # Kwak 2025 Table 1, rank 1
@@ -114,13 +119,13 @@ Kwak_2025_mg1113_monkey <- function() {
     #    `depot` (s.c.) through the ordinary rxode2 event table. The two forms
     #    are identical: each ODE below is the paper's equation multiplied
     #    through by its compartment volume.
-    cfree <- central / vc
+    Cc_unbound <- central / vc
     cper  <- peripheral1 / vp
 
     # 4. ODE system
     #    -- Subcutaneous absorption (Supplementary Material section 4,
     #       'Subcutaneous administration'). Amounts in nmol.
-    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + kloss) * depot
+    d/dt(depot)       <- -(k_depot_transit1 + k_depot_central + k_loss_depot) * depot
     d/dt(transit1)    <- k_depot_transit1 * depot - k_transit1_central * transit1
 
     #    -- Free MG1113 in the central compartment. Paper form (s.c.):
@@ -132,26 +137,26 @@ Kwak_2025_mg1113_monkey <- function() {
     #       the paper's 'Intravenous administration' form.
     d/dt(central)     <- k_depot_central * depot +
                          k_transit1_central * transit1 +
-                         q * (cper - cfree) +
+                         q * (cper - Cc_unbound) +
                          vc * koff * (amtfpi + astfpi) -
-                         vc * kon * cfree * (mtfpi + stfpi) -
+                         vc * kon * Cc_unbound * (mtfpi + stfpi) -
                          kel * central
 
     #    -- Free MG1113 in the peripheral compartment.
     #       Paper form: dC3/dt = CLD*(C2 - C3)/V3, multiplied through by V3.
-    d/dt(peripheral1) <- q * (cfree - cper)
+    d/dt(peripheral1) <- q * (Cc_unbound - cper)
 
     #    -- Free membrane-bound TFPI (nM) in the central compartment.
-    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * cfree
+    d/dt(mtfpi)       <- ksynm - kdegm * mtfpi + koff * amtfpi - kon * mtfpi * Cc_unbound
 
     #    -- Free soluble TFPI-alpha (nM) in the central compartment.
-    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * cfree
+    d/dt(stfpi)       <- ksyns - kdegs * stfpi + koff * astfpi - kon * stfpi * Cc_unbound
 
     #    -- MG1113 / membrane-bound TFPI complex (C2CM, nM).
-    d/dt(amtfpi)      <- kon * mtfpi * cfree - (koff + kintm) * amtfpi
+    d/dt(amtfpi)      <- kon * mtfpi * Cc_unbound - (koff + kintm) * amtfpi
 
     #    -- MG1113 / soluble TFPI-alpha complex (C2CS, nM).
-    d/dt(astfpi)      <- kon * stfpi * cfree - (koff + kints) * astfpi
+    d/dt(astfpi)      <- kon * stfpi * Cc_unbound - (koff + kints) * astfpi
 
     # 5. Endogenous initial conditions (Supplementary Material section 4).
     #    The two complexes and all drug states start empty (rxode2 default).
@@ -161,7 +166,7 @@ Kwak_2025_mg1113_monkey <- function() {
     # 6. Outputs (nM). Both assays detect the FREE form (Kwak 2025 section
     #    2.1), so neither output adds the bound species back in. The paper
     #    reports no residual-error model, so none is applied.
-    Cc    <- cfree
+    Cc    <- Cc_unbound
     sTFPI <- stfpi
   })
 }

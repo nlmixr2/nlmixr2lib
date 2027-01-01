@@ -68,17 +68,17 @@ upstream) source location. The table below collects them for reviewer use.
 | MTP | `s0_init` | log(119000) | log(CFU/lungs) | Chen 2017 Table 2 |
 | MTP | `lkgrow` | log(0.034) | 1/h | Chen 2017 Table 2 |
 | MTP | `lkfs_lin` | log(6.65e-5) | 1/h^2 | Chen 2017 Table 2 |
-| MTP | `lksf` | log(6.03e-4) FIX | 1/h | Chen 2017 Table 2 footnote a (fixed from Clewe 2016) |
-| MTP | `lkfn` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |
-| MTP | `lksn` | log(7.73e-3) FIX | 1/h | Chen 2017 Table 2 footnote a |
-| MTP | `lkns` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
+| MTP | `lk_sbugs_fbugs` | log(6.03e-4) FIX | 1/h | Chen 2017 Table 2 footnote a (fixed from Clewe 2016) |
+| MTP | `lk_fbugs_nbugs` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |
+| MTP | `lk_sbugs_nbugs` | log(7.73e-3) FIX | 1/h | Chen 2017 Table 2 footnote a |
+| MTP | `lk_nbugs_sbugs` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | RIF drug effects | `lslope_growth_inhibition_rif` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
 | RIF drug effects | `loo_f_r` | log(0.019) | 1/h | Chen 2017 Table 2 (on/off F-death) |
-| RIF drug effects | `lks_r` | log(0.0137) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
-| RIF drug effects | `lkn_r` | log(0.0033) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |
-| INH drug effects | `lkf_h` | log(0.055) | mL/(h*ug) | Chen 2017 Table 2 (linear F-death) |
-| INH drug effects | `lks_h` | log(0.00047) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
-| INH drug effects | `lkn_h` | log(0.0012) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |
+| RIF drug effects | `lslope_kill_sbugs_rifampicin` | log(0.0137) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
+| RIF drug effects | `lslope_kill_nbugs_rifampicin` | log(0.0033) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |
+| INH drug effects | `lslope_kill_fbugs_isoniazid` | log(0.055) | mL/(h*ug) | Chen 2017 Table 2 (linear F-death) |
+| INH drug effects | `lslope_kill_sbugs_isoniazid` | log(0.00047) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
+| INH drug effects | `lslope_kill_nbugs_isoniazid` | log(0.0012) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |
 | GPDI | `int_s_rh` | 4.49 | (fractional) | Chen 2017 Table 2 (RIF-INH on S death) |
 | GPDI | `int_n_rh` | 0.32 | (fractional) | Chen 2017 Table 2 (RIF-INH on N death) |
 | GPDI | `int_n_re` | -0.15 | (fractional) | Chen 2017 Table 2 (RIF-EMB on N death) |

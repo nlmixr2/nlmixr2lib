@@ -107,7 +107,7 @@ Assefa_2026_tazobactam <- function() {
     etalcl ~ 0.10046 # Table 3: IIVCL 32.53% CV (RSE 6.17%); bootstrap median 32% (27-38)
 
     # ---- Residual error (Table 3) ----
-    propSd_Cu <- 0.30; label("Proportional residual SD on unbound tazobactam Cu (fraction)") # Table 3: ProportionFree 30.0% (RSE 3.60%)
+    propSd_Cc_unbound <- 0.30; label("Proportional residual SD on unbound tazobactam Cu (fraction)") # Table 3: ProportionFree 30.0% (RSE 3.60%)
     addSd <- 0.18; label("Additive residual SD on total tazobactam Cc (mg/L)") # Table 3: AdditiveTotal 0.18 mg/L (RSE 15.60%)
     propSd <- 0.24; label("Proportional residual SD on total tazobactam Cc (fraction)") # Table 3: ProportionTotal 24.0% (RSE 3.00%)
   })
@@ -131,10 +131,10 @@ Assefa_2026_tazobactam <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Supplementary Text S1: Cfree = pkmodel(...); Ctotal = Cfree / fu.
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

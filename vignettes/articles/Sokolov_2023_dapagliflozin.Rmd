@@ -85,13 +85,13 @@ model"); every parameter value comes from Table 3 of the main text.
 | `imax_glu` | Table 3, step 2 | Imax_glu = 0.15 (RSE 7.35 %) |
 | `lauc50_glu` | Table 3, step 2 | IAUC50_glu = 67.4 ng*h/mL (RSE 28.2 %) |
 | `propSd_rglu` | Table 3, step 2 | b_glu = 0.162 (RSE 1.99 %), proportional |
-| `lgamma_glueff` | Table 3, step 3 | k2 = 0.165 (RSE 8.03 %) |
+| `lpow_glucose_hba1c` | Table 3, step 3 | k2 = 0.165 (RSE 8.03 %) |
 | `imax_hba1c` | Table 3, step 3 | Imax_hba1c = 0.0421 (RSE 6.69 %) |
 | `lauc50_hba1c` | Table 3, step 3 + Suppl. "Model development" | 67.4 ng*h/mL, **fixed** to IAUC50_glu (not identifiable, RSE > 50 %) |
 | `addSd_rhba1c` | Table 3, step 3 | a_hba1c = 0.061 (RSE 2.15 %), constant |
 | `etalogitimax_ins` | Table 3, step 1 omega; Suppl. Eq. 6 | omega = 1.09 on the logit scale -> variance 1.09^2 |
 | `etapbo_glu_rate` | Table 3, step 2 omega; Suppl. Eq. 4 | omega = 0.003, additive on the untransformed parameter -> variance 0.003^2 |
-| `etalgamma_glueff` | Table 3, step 3 omega; Suppl. Eq. 5 | omega = 0.739 on the log scale -> variance 0.739^2 |
+| `etalpow_glucose_hba1c` | Table 3, step 3 omega; Suppl. Eq. 5 | omega = 0.739 on the log scale -> variance 0.739^2 |
 | `AUC_DAPA` reference values | Figure 10 caption | 51.4 / 130.6 / 294.5 / 594.3 ng*h/mL at 1 / 2.5 / 5 / 10 mg |
 | Baseline HbA1c for simulation | Figure 10 caption | 8.48 % (pooled mean) |
 

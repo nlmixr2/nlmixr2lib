@@ -350,13 +350,13 @@ quantitative claims are (Results, "Population PK model selection"):
 # Assumptions and deviations
 
 * **Rate-constant parameterisation preserved from the source.** The Clinckers
-  2008 NONMEM ADVAN6 model parameterises in rate constants (`k`, `k23`, `k32`)
+  2008 NONMEM ADVAN6 model parameterises in rate constants (`k`, `k_central_effect`, `k_effect_central`)
   rather than the nlmixr2lib-canonical CL / Q parameterisation. Because the
   biophase distribution has asymmetric inter-compartmental rates
   (`k23 != k32`) and three condition-specific biophase volumes
   (`V3a`, `V3b`, `V3c`), there is no single equivalent `Q` that captures the
-  paper's structure. The non-canonical log-parameter names (`lkel`, `lk23`,
-  `lk32`, `lv3a`, `lv3b`, `lv3c`, `lalag`, `lfr`, `ld2`) reproduce the
+  paper's structure. The non-canonical log-parameter names (`lkel`, `lk_central_effect`,
+  `lk_effect_central`, `lv_biophase_control`, `lv_biophase_seizure`, `lv_biophase_efflux_inhibited`, `lalag`, `lf_zero_order`, `ld2`) reproduce the
   paper's THETA values 1:1 at the cost of `checkModelConventions()` flagging
   them as outside the canonical `lcl` / `lq` / `lvp` set.
 
@@ -394,9 +394,9 @@ quantitative claims are (Results, "Population PK model selection"):
   fit) and a separate `omega^2` for `V3c` (verapamil), but no `omega^2`
   for `V3b` (seizure). In the model file each rat is allocated to exactly
   one arm, so the three per-condition V3 components are computed on
-  separate lines (`v3a`, `v3b`, `v3c`) and the mutually-exclusive switch
+  separate lines (`v_biophase_control`, `v_biophase_seizure`, `v_biophase_efflux_inhibited`) and the mutually-exclusive switch
   on `SEIZURE_ACUTE` / `EFFLUX_INHIB` selects the relevant one. The seizure
-  arm carries `etalv3a` (the IIV the paper reports for control + seizure
+  arm carries `etalv_biophase_control` (the IIV the paper reports for control + seizure
   pooled) implicitly because the seizure V3b in this implementation has
   no IIV slot; this matches the paper's Table 2 footnote that `V3b` was
   not reported with a separate variance term.

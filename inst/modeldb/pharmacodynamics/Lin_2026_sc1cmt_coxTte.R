@@ -96,6 +96,8 @@ Lin_2026_sc1cmt_coxTte <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lh1_haz", "lkh1_haz", "lh2_haz", "lkh2_haz", "lhcens_haz")
+
   ini({
     # ------------------------------------------------------------------
     # PK. Lin 2026 Methods 2.1 page 3:

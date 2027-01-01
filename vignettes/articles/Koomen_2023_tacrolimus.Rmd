@@ -80,7 +80,7 @@ table collects them.
 | `propSd` | 0.371 | Table 2 (plasma, CV 37.1%) |
 | `propSd_Cblood` | 0.253 | Table 2 (whole blood, CV 25.3%) |
 | `d/dt(depot)`, `d/dt(central)` | -- | Eq. 1 (ADVAN2/TRANS2) |
-| `Cblood`, `Cbound` | -- | Eqs. 2 and 4 |
+| `Cblood`, `Cc_bound` | -- | Eqs. 2 and 4 |
 | Covariate reference values | Dose 2.5 mg/day, HCT 39%, eGFR 51, haptoglobin 1.4 g/L, cholesterol 4.6 mmol/L, vitamin B12 320 pmol/L | Eqs. 6-9 |
 
 # Reference subject and marginal covariate effects (ESM Figs 1 and 2)

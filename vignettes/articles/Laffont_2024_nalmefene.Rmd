@@ -54,13 +54,13 @@ collects them for review.
 | `lvc` (Vc/F)                | `log(15.2)` L          | Table 1 |
 | `lq` (Q/F)                  | `log(81.3)` L/h        | Table 1 |
 | `lvp` (Vp/F)                | `log(522)` L           | Table 1 |
-| `linka` (INKA)              | `log(0.497)` 1/h       | Table 1 (intranasal first-order absorption rate constant) |
+| `lka_intranasal` (INKA)              | `log(0.497)` 1/h       | Table 1 (intranasal first-order absorption rate constant) |
 | `ld2` (D2)                  | `log(0.302)` h         | Table 1 (zero-order absorption duration) |
 | `linfk0` (INFK0)            | `log(0.0485)`          | Table 1 (fraction of IN dose with zero-order absorption) |
 | `lalag1` (ALAG1)            | `log(0.0615)` h        | Table 1 (first-order absorption lag time) |
 | `etalcl` IIV                | `log(1 + 0.154^2)`     | Table 1: IIV CL/F = 15.4 %CV |
 | `etalvc` IIV                | `log(1 + 2.11^2)`      | Table 1: IIV Vc/F = 211 %CV |
-| `etalinka` IIV              | `log(1 + 0.398^2)`     | Table 1: IIV INKA = 39.8 %CV |
+| `etalka_intranasal` IIV              | `log(1 + 0.398^2)`     | Table 1: IIV INKA = 39.8 %CV |
 | `propSd` (residual)         | `0.333`                | Table 1: sigma^2 = 0.111 (33.3 %CV); scale not stated (see Assumptions and deviations) |
 | Structure                   | n/a                    | Section 3.1 Pharmacokinetic submodels: 2-compartment with linear elimination, parallel zero-order plus first-order absorption with lag on the first-order component |
 
@@ -221,7 +221,7 @@ extracted correctly.
   fit. The IM arm exists only because Crystal et al. 2024 included a 1 mg IM
   reference dose; the rescue indication for nalmefene is intranasal, so the
   Laffont_2024_nalmefene model file simulates only the IN route. To extend the
-  model to IM, replace `inka` with `imka` in the `model()` block, set the
+  model to IM, replace `ka_intranasal` with `imka` in the `model()` block, set the
   zero-order fraction to `IMFK0`, and divide CL/F by FR (`= 0.834`) to back out
   the absolute IM CL.
 - **STDEFF (proportional shift in INKA under hypercapnic mask) set to zero.**
@@ -233,7 +233,7 @@ extracted correctly.
   used absorption parameters estimated outside the hypercapnic mask, i.e.,
   `STDEFF` = 0. The Laffont_2024_nalmefene model file follows that
   rescue-setting convention and does not expose STDEFF. To recreate the
-  hypercapnic-mask absorption, multiply `inka` by `exp(-0.349)` (~ 0.71x).
+  hypercapnic-mask absorption, multiply `ka_intranasal` by `exp(-0.349)` (~ 0.71x).
 - **Detailed baseline demographics deferred to Supplementary Table 1.** The
   main text gives only the median body weight (74.7 kg) used as the
   allometric reference. N, age range, sex balance, and race distribution are

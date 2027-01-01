@@ -433,7 +433,7 @@ the maintainers ("extract anyway with clear in-vitro metadata, file under
 * **Parameter-naming exceptions to the package's naming conventions.**
   Drug-specific parameters use a `<param>_<drug>` suffix pattern (e.g.,
   `lemax_mer`, `ic50_cip_eff`) rather than the canonical `lcl` / `lvc`
-  PK-parameter names. Parameter `etabeta_mer` is on the linear scale
+  PK-parameter names. Parameter `etaimax_effect_loss_mer` is on the linear scale
   (matching the paper's "additive eta on BETA" footnote in Table 1).
   These deviations match the structure of the published model and are
   mandatory for a faithful reproduction.

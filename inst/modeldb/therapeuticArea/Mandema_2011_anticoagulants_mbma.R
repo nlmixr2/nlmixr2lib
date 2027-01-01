@@ -330,6 +330,29 @@ Mandema_2011_anticoagulants_mbma <- function() {
     notes = "Summary-level MBMA: the modelled observations were per-arm event COUNTS (number of patients with the event out of the arm sample size), assumed binomial, with a separate placebo-response intercept estimated for EACH of the 89 trials. Because of those per-trial intercepts the identified response variable is the log odds ratio between the active and control arms, not the absolute event rate; the source reports none of the 89 intercepts. Trial-specific random effects on Emax and ED50 were tested and rejected (estimated variances close to zero), so the model carries NO random effects and NO between-subject variability. Within-arm correlation across the multiple endpoints measured in the same arm was handled by a compound-symmetry structure that is a property of the estimation, not of the predictive model, and is therefore not encoded. Absolute event rates varied enormously across trials (1.7-46% for total VTE and 0-5.3% for major bleeding across all enoxaparin doses), so the e0_* intercepts in this model reproduce the single reference trial drawn in Figures 1 and 2, not any particular study."
   )
 
+  paper_specific_parameters <- c(
+    "ratio_ed50_vte_total",
+    "ratio_ed50_vte_total_lmwh",
+    "ratio_ed50_vte_total_dfxa",
+    "ratio_ed50_vte_total_ifxa",
+    "ratio_ed50_vte_total_uthr",
+    "ratio_ed50_vte_total_bthr",
+    "ratio_ed50_vte_total_mixed",
+    "ratio_ed50_vte_total_heparin",
+    "ratio_ed50_vte_total_warfarin",
+    "ratio_ed50_ximelagatran_presurg",
+    "ratio_edbld_enox",
+    "ratio_edbld_lmwh",
+    "ratio_edbld_dfxa",
+    "ratio_edbld_ifxa",
+    "ratio_edbld_uthr",
+    "ratio_edbld_bthr",
+    "ratio_edbld_mixed",
+    "ratio_edbld_heparin",
+    "coef_slope_bld_crnm",
+    "coef_slope_bld_total"
+  )
+
   ini({
     # ========================================================================
     # Placebo-response intercepts, one per endpoint, on the logit scale.
@@ -365,7 +388,7 @@ Mandema_2011_anticoagulants_mbma <- function() {
     e0_majorvte <- -1.964
     label("Control-arm log-odds of major VTE; 12.3% incidence (unitless)")  # Mandema 2011 Figure 1 major VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
-    e0_totalvte <- -0.644
+    e0_vte_total <- -0.644
     label("Control-arm log-odds of total VTE; 34.4% incidence (unitless)")  # Mandema 2011 Figure 1 VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_majorbld <- -4.976
@@ -374,7 +397,7 @@ Mandema_2011_anticoagulants_mbma <- function() {
     e0_crnmbld <- -3.579
     label("Control-arm log-odds of major + CRNM bleeding; 2.7% incidence (unitless)")  # Mandema 2011 Figure 2 major + CRNM bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
-    e0_totalbld <- -2.953
+    e0_bld_total <- -2.953
     label("Control-arm log-odds of total bleeding; 5.0% incidence (unitless)")  # Mandema 2011 Figure 2 total bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     # ========================================================================
@@ -392,7 +415,7 @@ Mandema_2011_anticoagulants_mbma <- function() {
     emax <- 3.18
     label("Maximal reduction in event log-odds for major VTE and PE (unitless)")  # Mandema 2011 Supplementary Data parameter table, Emax = 3.18 [2.59 to 3.76]
 
-    emax_totalvte <- -0.744
+    emax_vte_total <- -0.744
     label("Additive shift in Emax for total VTE relative to major VTE; logit scale (unitless)")  # Mandema 2011 Supplementary Data parameter table, EmaxtotalVTE = -0.744 [-1.18 to -0.303]
 
     lhill <- log(1.33)
@@ -492,31 +515,31 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # its class ratio is 1 by definition (no parameter; see model()).
     # All values: Mandema 2011 Supplementary Data parameter table.
     # ========================================================================
-    ratio_ed50_totalvte <- 0.721
+    ratio_ed50_vte_total <- 0.721
     label("Total-VTE / major-VTE ED50 ratio for enoxaparin (unitless)")  # ED50,totalVTE 0.721 [0.549 to 0.947]
 
-    ratio_ed50_totalvte_lmwh <- 1.26
+    ratio_ed50_vte_total_lmwh <- 1.26
     label("Additional total-VTE ED50 ratio for LMWHs other than enoxaparin (unitless)")  # ED50,totalVTE LMWH other than enoxaparin 1.26 [1.04 to 1.52]
 
-    ratio_ed50_totalvte_dfxa <- 0.769
+    ratio_ed50_vte_total_dfxa <- 0.769
     label("Additional total-VTE ED50 ratio for direct FXa inhibitors (unitless)")  # ED50,totalVTE direct FXa inhibitor 0.769 [0.621 to 0.953]
 
-    ratio_ed50_totalvte_ifxa <- 0.499
+    ratio_ed50_vte_total_ifxa <- 0.499
     label("Additional total-VTE ED50 ratio for indirect FXa inhibitors (unitless)")  # ED50,totalVTE indirect FXa inhibitor 0.499 [0.331 to 0.752]
 
-    ratio_ed50_totalvte_uthr <- 1.28
+    ratio_ed50_vte_total_uthr <- 1.28
     label("Additional total-VTE ED50 ratio for univalent thrombin inhibitors (unitless)")  # ED50,totalVTE univalent thrombin inhibitor 1.28 [1.1 to 1.48]
 
-    ratio_ed50_totalvte_bthr <- 1.03
+    ratio_ed50_vte_total_bthr <- 1.03
     label("Additional total-VTE ED50 ratio for bivalent thrombin inhibitors (unitless)")  # ED50,totalVTE bivalent thrombin inhibitor 1.03 [0.744 to 1.44]
 
-    ratio_ed50_totalvte_mixed <- 1.97
+    ratio_ed50_vte_total_mixed <- 1.97
     label("Additional total-VTE ED50 ratio for mixed FXa and thrombin inhibitors (unitless)")  # ED50,totalVTE mixed FXa and thrombin inhibitors 1.97 [0.626 to 6.2]
 
-    ratio_ed50_totalvte_heparin <- 0.535
+    ratio_ed50_vte_total_heparin <- 0.535
     label("Additional total-VTE ED50 ratio for unfractionated heparin (unitless)")  # ED50,totalVTE Heparin 0.535 [0.332 to 0.864]
 
-    ratio_ed50_totalvte_warfarin <- 1.7
+    ratio_ed50_vte_total_warfarin <- 1.7
     label("Additional total-VTE ED50 ratio for warfarin (unitless)")  # ED50,totalVTE Warfarin 1.7 [1.34 to 2.15]
 
     # ========================================================================
@@ -563,10 +586,10 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # slope of the dose-response relationship for total bleeding was smaller
     # than that for major bleeding". The shift is common to all drugs.
     # ------------------------------------------------------------------------
-    sc_bld_crnm <- -0.291
+    coef_slope_bld_crnm <- -0.291
     label("Fractional change in the bleeding dose-response slope for major + CRNM bleeding (unitless)")  # Mandema 2011 Supplementary Data parameter table, Scbld,CRNM+major -0.291 [-0.501 to -0.0804]
 
-    sc_bld_total <- -0.369
+    coef_slope_bld_total <- -0.369
     label("Fractional change in the bleeding dose-response slope for total bleeding (unitless)")  # Mandema 2011 Supplementary Data parameter table, Scbld,total bleed -0.369 [-0.494 to -0.243]
 
     # ========================================================================
@@ -672,20 +695,20 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # ED50_totalVTE = ED50_majorVTE * ratio_ed50_totalvte * class ratio, so the
     # normalised dose for total VTE is r_<class> divided by those two ratios.
     # Enoxaparin is the reference class: its class ratio is 1 by definition.
-    q_enox  <- r_enox  / (ratio_ed50_totalvte * 1)
-    q_lmwh  <- r_lmwh  / (ratio_ed50_totalvte * ratio_ed50_totalvte_lmwh)
-    q_dfxa  <- r_dfxa  / (ratio_ed50_totalvte * ratio_ed50_totalvte_dfxa)
-    q_ifxa  <- r_ifxa  / (ratio_ed50_totalvte * ratio_ed50_totalvte_ifxa)
-    q_uthr  <- r_uthr  / (ratio_ed50_totalvte * ratio_ed50_totalvte_uthr)
-    q_bthr  <- r_bthr  / (ratio_ed50_totalvte * ratio_ed50_totalvte_bthr)
-    q_mixed <- r_mixed / (ratio_ed50_totalvte * ratio_ed50_totalvte_mixed)
-    q_hep   <- r_hep   / (ratio_ed50_totalvte * ratio_ed50_totalvte_heparin)
-    q_warf  <- r_warf  / (ratio_ed50_totalvte * ratio_ed50_totalvte_warfarin)
+    q_enox  <- r_enox  / (ratio_ed50_vte_total * 1)
+    q_lmwh  <- r_lmwh  / (ratio_ed50_vte_total * ratio_ed50_vte_total_lmwh)
+    q_dfxa  <- r_dfxa  / (ratio_ed50_vte_total * ratio_ed50_vte_total_dfxa)
+    q_ifxa  <- r_ifxa  / (ratio_ed50_vte_total * ratio_ed50_vte_total_ifxa)
+    q_uthr  <- r_uthr  / (ratio_ed50_vte_total * ratio_ed50_vte_total_uthr)
+    q_bthr  <- r_bthr  / (ratio_ed50_vte_total * ratio_ed50_vte_total_bthr)
+    q_mixed <- r_mixed / (ratio_ed50_vte_total * ratio_ed50_vte_total_mixed)
+    q_hep   <- r_hep   / (ratio_ed50_vte_total * ratio_ed50_vte_total_heparin)
+    q_warf  <- r_warf  / (ratio_ed50_vte_total * ratio_ed50_vte_total_warfarin)
 
     u_total <- q_enox^hill + q_lmwh^hill + q_dfxa^hill + q_ifxa^hill +
       q_uthr^hill + q_bthr^hill + q_mixed^hill + q_hep^hill + q_warf^hill
 
-    g_totalvte <- (emax + emax_totalvte) * u_total / (u_total + 1)
+    g_vte_total <- (emax + emax_vte_total) * u_total / (u_total + 1)
 
     # ---- Bleeding ----------------------------------------------------------
     # Linear in Dose / (ED50_majorVTE * EDbld_class); major bleeding is the
@@ -702,8 +725,8 @@ Mandema_2011_anticoagulants_mbma <- function() {
       r_hep   / ratio_edbld_heparin
 
     g_majorbld <- s_bld
-    g_crnmbld  <- s_bld * (1 + sc_bld_crnm)
-    g_totalbld <- s_bld * (1 + sc_bld_total)
+    g_crnmbld  <- s_bld * (1 + coef_slope_bld_crnm)
+    g_bld_total <- s_bld * (1 + coef_slope_bld_total)
 
     # ---- Log odds ratios versus the trial's control arm --------------------
     # These are the source's stated primary response variable and are the
@@ -712,18 +735,18 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # bleeding with a plus sign (dose INCREASES bleeding risk; Figure 2).
     lor_pe       <- -g_pe
     lor_majorvte <- -g_majorvte
-    lor_totalvte <- -g_totalvte
+    lor_vte_total <- -g_vte_total
     lor_majorbld <- g_majorbld
     lor_crnmbld  <- g_crnmbld
-    lor_totalbld <- g_totalbld
+    lor_bld_total <- g_bld_total
 
     # ---- Per-arm event probabilities ---------------------------------------
     p_pe       <- expit(e0_pe       + lor_pe)
     p_majorvte <- expit(e0_majorvte + lor_majorvte)
-    p_totalvte <- expit(e0_totalvte + lor_totalvte)
+    p_vte_total <- expit(e0_vte_total + lor_vte_total)
     p_majorbld <- expit(e0_majorbld + lor_majorbld)
     p_crnmbld  <- expit(e0_crnmbld  + lor_crnmbld)
-    p_totalbld <- expit(e0_totalbld + lor_totalbld)
+    p_bld_total <- expit(e0_bld_total + lor_bld_total)
 
     # ---- Derived reporting quantities --------------------------------------
     # The x-axis of the source's Figures 1 and 2: the dose of enoxaparin that

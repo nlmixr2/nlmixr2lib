@@ -33,24 +33,24 @@ Albrecht_2022_dabrafenib_qsp <- function() {
   )
   vignette <- "Albrecht_2022_dabrafenib_qsp"
   paper_specific_parameters <- c(
-    "etot0",
-    "k1r",
-    "k1f",
-    "k2b",
-    "k2r",
-    "k2f",
-    "k3v",
-    "k3km",
-    "k4b",
-    "k4r",
-    "k4f",
-    "k4v",
-    "k4km",
-    "k5b",
-    "k5r",
-    "k5f",
-    "k6b",
-    "k6r",
+    "cyp3a4_0_total",
+    "koff_cyp3a4_dabrafenib",
+    "kcat_dabrafenib_hydroxydabrafenib",
+    "kon_cyp3a4_hydroxydabrafenib",
+    "koff_cyp3a4_hydroxydabrafenib",
+    "kcat_hydroxydabrafenib_carboxydabrafenib",
+    "vmax_carboxydabrafenib_desmethyldabrafenib",
+    "km_carboxydabrafenib_desmethyldabrafenib",
+    "kon_cyp3a4_desmethyldabrafenib",
+    "koff_cyp3a4_desmethyldabrafenib",
+    "kcat_desmethyldabrafenib_other_metabolites",
+    "vmax_cyp2c19_desmethyldabrafenib",
+    "km_cyp2c19_desmethyldabrafenib",
+    "kon_cyp3a4_ketoconazole",
+    "koff_cyp3a4_ketoconazole",
+    "kcat_ketoconazole",
+    "kon_cyp3a4_baseline",
+    "koff_cyp3a4_baseline",
     "cthreshold_induction",
     "ktranslation_cyp3a4",
     "kexcretion_metabolite"
@@ -96,7 +96,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     "peripheral1_desmethyldab",
     "other_metabolites",
     "excretion",
-    "cyp3a4_free",
+    "cyp3a4_unbound",
     "cyp3a4_baseline",
     "cyp3a4_ketoconazole",
     "cyp3a4_dab",
@@ -107,7 +107,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
   )
 
   compartmentData <- list(
-    cyp3a4_free = list(
+    cyp3a4_unbound = list(
       analyte = "free CYP3A4 enzyme",
       units = "mg/L",
       specimen = "not applicable",
@@ -279,7 +279,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # ---------------------------------------------------------------
     # Structural normalisation constants for CYP3A4 regulation
     # ---------------------------------------------------------------
-    etot0 <- fixed(1); label("Initial total CYP3A4 enzyme concentration, Etot (mg/L)") # Appendix A Etot = 1 and Supplementary_Code_2.m p.EC = 1
+    cyp3a4_0_total <- fixed(1); label("Initial total CYP3A4 enzyme concentration, Etot (mg/L)") # Appendix A Etot = 1 and Supplementary_Code_2.m p.EC = 1
     lkst <- fixed(log(1)); label("CYP3A4 mRNA synthesis rate constant per baseline deficit, kst (1/h)") # Appendix A kst = 1 1/h; implicit unity multiplier in Supplementary_Code_2.m
 
     # ---------------------------------------------------------------
@@ -299,44 +299,44 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # ---------------------------------------------------------------
     # CYP3A4 binding and catalytic rates for dabrafenib -> hydroxy-dabrafenib
     # ---------------------------------------------------------------
-    kon_cyp3a4 <- 8.6349; label("CYP3A4 association rate constant for dabrafenib, k1b (L/mg/h)") # Supplementary_Code_2.m p.k1b = 8.6349; Table A1 k1b = 8.63
-    k1r <- 13.457; label("CYP3A4 dissociation rate constant for dabrafenib, k1r (1/h)") # Supplementary_Code_2.m p.k1r = 13.457; Table A1 k1r = 13.5
-    k1f <- 2.7168; label("CYP3A4 catalytic conversion rate constant, dabrafenib to hydroxy-dabrafenib, k1f (1/h)") # Supplementary_Code_2.m p.k1f = 2.7168; Table A1 k1f = 2.72
+    kon_cyp3a4_dabrafenib <- 8.6349; label("CYP3A4 association rate constant for dabrafenib, k1b (L/mg/h)") # Supplementary_Code_2.m p.k1b = 8.6349; Table A1 k1b = 8.63
+    koff_cyp3a4_dabrafenib <- 13.457; label("CYP3A4 dissociation rate constant for dabrafenib, k1r (1/h)") # Supplementary_Code_2.m p.k1r = 13.457; Table A1 k1r = 13.5
+    kcat_dabrafenib_hydroxydabrafenib <- 2.7168; label("CYP3A4 catalytic conversion rate constant, dabrafenib to hydroxy-dabrafenib, k1f (1/h)") # Supplementary_Code_2.m p.k1f = 2.7168; Table A1 k1f = 2.72
 
     # ---------------------------------------------------------------
     # CYP3A4 binding and catalytic rates for hydroxy-dabrafenib -> carboxy-dabrafenib
     # ---------------------------------------------------------------
-    k2b <- 39.389; label("CYP3A4 association rate constant for hydroxy-dabrafenib, k2b (L/mg/h)") # Supplementary_Code_2.m p.k2b = 39.389; Table A1 k2b = 39.4
-    k2r <- 11.129; label("CYP3A4 dissociation rate constant for hydroxy-dabrafenib, k2r (1/h)") # Supplementary_Code_2.m p.k2r = 11.129; Table A1 k2r = 11.1
-    k2f <- 0.62106; label("CYP3A4 catalytic conversion rate constant, hydroxy-dabrafenib to carboxy-dabrafenib, k2f (1/h)") # Supplementary_Code_2.m p.k2f = 0.62106; Table A1 k2f = 0.62
+    kon_cyp3a4_hydroxydabrafenib <- 39.389; label("CYP3A4 association rate constant for hydroxy-dabrafenib, k2b (L/mg/h)") # Supplementary_Code_2.m p.k2b = 39.389; Table A1 k2b = 39.4
+    koff_cyp3a4_hydroxydabrafenib <- 11.129; label("CYP3A4 dissociation rate constant for hydroxy-dabrafenib, k2r (1/h)") # Supplementary_Code_2.m p.k2r = 11.129; Table A1 k2r = 11.1
+    kcat_hydroxydabrafenib_carboxydabrafenib <- 0.62106; label("CYP3A4 catalytic conversion rate constant, hydroxy-dabrafenib to carboxy-dabrafenib, k2f (1/h)") # Supplementary_Code_2.m p.k2f = 0.62106; Table A1 k2f = 0.62
 
     # ---------------------------------------------------------------
     # pH-dependent conversion: carboxy-dabrafenib -> desmethyl-dabrafenib
     # ---------------------------------------------------------------
-    k3v <- 0.14337; label("Maximum pH-dependent conversion rate, carboxy- to desmethyl-dabrafenib, k3v (mg/L/h)") # Supplementary_Code_2.m p.k3v = 0.14337; Table A1 k3v = 0.14
-    k3km <- 17.283; label("Michaelis constant for pH-dependent carboxy-dabrafenib conversion, k3km (mg/L)") # Supplementary_Code_2.m p.k3km = 17.283; Table A1 k3km = 17.28
+    vmax_carboxydabrafenib_desmethyldabrafenib <- 0.14337; label("Maximum pH-dependent conversion rate, carboxy- to desmethyl-dabrafenib, k3v (mg/L/h)") # Supplementary_Code_2.m p.k3v = 0.14337; Table A1 k3v = 0.14
+    km_carboxydabrafenib_desmethyldabrafenib <- 17.283; label("Michaelis constant for pH-dependent carboxy-dabrafenib conversion, k3km (mg/L)") # Supplementary_Code_2.m p.k3km = 17.283; Table A1 k3km = 17.28
 
     # ---------------------------------------------------------------
     # Desmethyl-dabrafenib elimination via CYP3A4 and CYP2C19+ pool
     # ---------------------------------------------------------------
-    k4b <- 2.1562; label("CYP3A4 association rate constant for desmethyl-dabrafenib, k4b (L/mg/h)") # Supplementary_Code_2.m p.k4b = 2.1562; Table A1 k4b = 2.16
-    k4r <- 20.155; label("CYP3A4 dissociation rate constant for desmethyl-dabrafenib, k4r (1/h)") # Supplementary_Code_2.m p.k4r = 20.155; Table A1 k4r = 20.2
-    k4f <- 2.2635; label("CYP3A4 catalytic conversion rate constant, desmethyl-dabrafenib to M, k4f (1/h)") # Supplementary_Code_2.m p.k4f = 2.2635; Table A1 k4f = 2.26
-    k4v <- 1.183; label("Maximum CYP2C19+ metabolic rate for desmethyl-dabrafenib, k4v (mg/L/h)") # Supplementary_Code_2.m p.k4v = 1.183; Table A1 k4v = 1.18
-    k4km <- 8.8695; label("Michaelis constant for CYP2C19+ desmethyl-dabrafenib metabolism, k4km (mg/L)") # Supplementary_Code_2.m p.k4km = 8.8695; Table A1 k4km = 8.8
+    kon_cyp3a4_desmethyldabrafenib <- 2.1562; label("CYP3A4 association rate constant for desmethyl-dabrafenib, k4b (L/mg/h)") # Supplementary_Code_2.m p.k4b = 2.1562; Table A1 k4b = 2.16
+    koff_cyp3a4_desmethyldabrafenib <- 20.155; label("CYP3A4 dissociation rate constant for desmethyl-dabrafenib, k4r (1/h)") # Supplementary_Code_2.m p.k4r = 20.155; Table A1 k4r = 20.2
+    kcat_desmethyldabrafenib_other_metabolites <- 2.2635; label("CYP3A4 catalytic conversion rate constant, desmethyl-dabrafenib to M, k4f (1/h)") # Supplementary_Code_2.m p.k4f = 2.2635; Table A1 k4f = 2.26
+    vmax_cyp2c19_desmethyldabrafenib <- 1.183; label("Maximum CYP2C19+ metabolic rate for desmethyl-dabrafenib, k4v (mg/L/h)") # Supplementary_Code_2.m p.k4v = 1.183; Table A1 k4v = 1.18
+    km_cyp2c19_desmethyldabrafenib <- 8.8695; label("Michaelis constant for CYP2C19+ desmethyl-dabrafenib metabolism, k4km (mg/L)") # Supplementary_Code_2.m p.k4km = 8.8695; Table A1 k4km = 8.8
 
     # ---------------------------------------------------------------
     # CYP3A4 binding and catalytic clearance of ketoconazole
     # ---------------------------------------------------------------
-    k5b <- 23.982; label("CYP3A4 association rate constant for ketoconazole, k5b (L/mg/h)") # Supplementary_Code_2.m p.k5b = 23.982; Table A1 k5b = 24.0
-    k5r <- 5.0519; label("CYP3A4 dissociation rate constant for ketoconazole, k5r (1/h)") # Supplementary_Code_2.m p.k5r = 5.0519; Table A1 k5r = 5.05
-    k5f <- 1.0268; label("CYP3A4 catalytic clearance rate constant for ketoconazole, k5f (1/h)") # Supplementary_Code_2.m p.k5f = 1.0268; Table A1 k5f = 1.03
+    kon_cyp3a4_ketoconazole <- 23.982; label("CYP3A4 association rate constant for ketoconazole, k5b (L/mg/h)") # Supplementary_Code_2.m p.k5b = 23.982; Table A1 k5b = 24.0
+    koff_cyp3a4_ketoconazole <- 5.0519; label("CYP3A4 dissociation rate constant for ketoconazole, k5r (1/h)") # Supplementary_Code_2.m p.k5r = 5.0519; Table A1 k5r = 5.05
+    kcat_ketoconazole <- 1.0268; label("CYP3A4 catalytic clearance rate constant for ketoconazole, k5f (1/h)") # Supplementary_Code_2.m p.k5f = 1.0268; Table A1 k5f = 1.03
 
     # ---------------------------------------------------------------
     # CYP3A4 endogenous baseline occupancy and induction loop
     # ---------------------------------------------------------------
-    k6b <- 5.7551; label("CYP3A4 baseline-substrate binding rate constant, k6b (1/h)") # Supplementary_Code_2.m p.k6b = 5.7551; Table A1 k6b = 5.76
-    k6r <- 1.7941; label("CYP3A4 baseline-substrate dissociation rate constant, k6r (1/h)") # Supplementary_Code_2.m p.k6r = 1.7941; Table A1 k6r = 1.79
+    kon_cyp3a4_baseline <- 5.7551; label("CYP3A4 baseline-substrate binding rate constant, k6b (1/h)") # Supplementary_Code_2.m p.k6b = 5.7551; Table A1 k6b = 5.76
+    koff_cyp3a4_baseline <- 1.7941; label("CYP3A4 baseline-substrate dissociation rate constant, k6r (1/h)") # Supplementary_Code_2.m p.k6r = 1.7941; Table A1 k6r = 1.79
     cthreshold_induction <- 0.64989; label("Minimum baseline-occupied CYP3A4 threshold for induction, TE (mg/L)") # Supplementary_Code_2.m p.ET = 0.64989; Table A1 TE = 0.65
     ktranslation_cyp3a4 <- 0.60637; label("CYP3A4 mRNA translation rate constant, kt (1/h)") # Supplementary_Code_2.m p.kt = 0.60637; Table A1 kt = 0.61
     kdeg_mrna <- 10.107; label("CYP3A4 mRNA degradation rate constant, kRNAdeg (1/h)") # Supplementary_Code_2.m p.kdegRNA = 10.107; Table A1 kRNAdeg = 10.107
@@ -372,14 +372,14 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     tlag_dab <- (1 - FORM_SOLUTION) * tlag
 
     # 2. Reaction fluxes (Supplementary_Code_2.m function dabra)
-    ph_mm <- k3v * central_carbodab / (k3km + central_carbodab)
-    cyp2c19_mm <- k4v * central_desmethyldab / (k4km + central_desmethyldab)
+    ph_mm <- vmax_carboxydabrafenib_desmethyldabrafenib * central_carbodab / (km_carboxydabrafenib_desmethyldabrafenib + central_carbodab)
+    cyp2c19_mm <- vmax_cyp2c19_desmethyldabrafenib * central_desmethyldab / (km_cyp2c19_desmethyldabrafenib + central_desmethyldab)
 
-    d0_use <- kon_cyp3a4 * cyp3a4_free * central - k1r * cyp3a4_dab - k1f * cyp3a4_dab
-    dh_use <- k2b * cyp3a4_free * central_ohdab - k2r * cyp3a4_ohdab - k2f * cyp3a4_ohdab
-    dd_use <- k4b * cyp3a4_free * central_desmethyldab - k4r * cyp3a4_desmethyldab - k4f * cyp3a4_desmethyldab
-    b_use <- k6b * cyp3a4_free - k6r * cyp3a4_baseline
-    keton_use <- k5b * cyp3a4_free * central_ketoconazole - k5r * cyp3a4_ketoconazole - k5f * cyp3a4_ketoconazole
+    d0_use <- kon_cyp3a4_dabrafenib * cyp3a4_unbound * central - koff_cyp3a4_dabrafenib * cyp3a4_dab - kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
+    dh_use <- kon_cyp3a4_hydroxydabrafenib * cyp3a4_unbound * central_ohdab - koff_cyp3a4_hydroxydabrafenib * cyp3a4_ohdab - kcat_hydroxydabrafenib_carboxydabrafenib * cyp3a4_ohdab
+    dd_use <- kon_cyp3a4_desmethyldabrafenib * cyp3a4_unbound * central_desmethyldab - koff_cyp3a4_desmethyldabrafenib * cyp3a4_desmethyldab - kcat_desmethyldabrafenib_other_metabolites * cyp3a4_desmethyldab
+    b_use <- kon_cyp3a4_baseline * cyp3a4_unbound - koff_cyp3a4_baseline * cyp3a4_baseline
+    keton_use <- kon_cyp3a4_ketoconazole * cyp3a4_unbound * central_ketoconazole - koff_cyp3a4_ketoconazole * cyp3a4_ketoconazole - kcat_ketoconazole * cyp3a4_ketoconazole
 
     # Threshold-gated baseline deficit driving CYP3A4 mRNA transcription
     baseline_deficit <- cthreshold_induction - cyp3a4_baseline
@@ -390,32 +390,32 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # 3. ODE system (Supplementary_Code_2.m states c(1)-c(23), excluding
     #    unused reference curve c(6)/c(17) and neglected c(10) = E_DC)
     # CYP3A4 free and baseline-occupied pools
-    d/dt(cyp3a4_free) <- ktranslation_cyp3a4 * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
+    d/dt(cyp3a4_unbound) <- ktranslation_cyp3a4 * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
     d/dt(cyp3a4_baseline) <- b_use
 
     # Ketoconazole oral depot, central plasma concentration (mg/L), and CYP3A4 complex
     d/dt(depot_ketoconazole) <- -ka_ketoconazole * depot_ketoconazole
     d/dt(central_ketoconazole) <- ka_ketoconazole * depot_ketoconazole / vc_ketoconazole -
-      k5b * cyp3a4_free * central_ketoconazole + k5r * cyp3a4_ketoconazole
+      kon_cyp3a4_ketoconazole * cyp3a4_unbound * central_ketoconazole + koff_cyp3a4_ketoconazole * cyp3a4_ketoconazole
     d/dt(cyp3a4_ketoconazole) <- keton_use
 
     # Dabrafenib oral depot (mg), central concentration (mg/L), and CYP3A4 complexes
     d/dt(depot) <- -ka_dab * depot
     d/dt(central) <- ka_dab * depot / vc_dab - q_dab / vc_dab * (central - peripheral1) -
-      kon_cyp3a4 * cyp3a4_free * central + k1r * cyp3a4_dab
+      kon_cyp3a4_dabrafenib * cyp3a4_unbound * central + koff_cyp3a4_dabrafenib * cyp3a4_dab
     d/dt(cyp3a4_dab) <- d0_use
     d/dt(cyp3a4_ohdab) <- dh_use
     d/dt(cyp3a4_desmethyldab) <- dd_use
 
     # Dabrafenib metabolites (central concentrations in mg/L) and excretion
     d/dt(central_ohdab) <- -kexcretion_metabolite * central_ohdab - q_dab / vc_dab * (central_ohdab - peripheral1_ohdab) -
-      k2b * cyp3a4_free * central_ohdab + k2r * cyp3a4_ohdab + k1f * cyp3a4_dab
+      kon_cyp3a4_hydroxydabrafenib * cyp3a4_unbound * central_ohdab + koff_cyp3a4_hydroxydabrafenib * cyp3a4_ohdab + kcat_dabrafenib_hydroxydabrafenib * cyp3a4_dab
     d/dt(central_carbodab) <- -kexcretion_metabolite * central_carbodab - q_dab / vc_dab * (central_carbodab - peripheral1_carbodab) -
-      ph_mm + k2f * cyp3a4_ohdab
+      ph_mm + kcat_hydroxydabrafenib_carboxydabrafenib * cyp3a4_ohdab
     d/dt(central_desmethyldab) <- -kexcretion_metabolite * central_desmethyldab -
       q_dab / vc_dab * (central_desmethyldab - peripheral1_desmethyldab) -
-      cyp2c19_mm + ph_mm - k4b * cyp3a4_free * central_desmethyldab + k4r * cyp3a4_desmethyldab
-    d/dt(other_metabolites) <- -kexcretion_metabolite * other_metabolites + cyp2c19_mm + k4f * cyp3a4_desmethyldab
+      cyp2c19_mm + ph_mm - kon_cyp3a4_desmethyldabrafenib * cyp3a4_unbound * central_desmethyldab + koff_cyp3a4_desmethyldabrafenib * cyp3a4_desmethyldab
+    d/dt(other_metabolites) <- -kexcretion_metabolite * other_metabolites + cyp2c19_mm + kcat_desmethyldabrafenib_other_metabolites * cyp3a4_desmethyldab
     d/dt(excretion) <- kexcretion_metabolite * (central_ohdab + central_carbodab + central_desmethyldab + other_metabolites)
 
     # Peripheral distribution compartments (mg/L)
@@ -429,9 +429,9 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     d/dt(cyp3a4_translation) <- ktranslation_cyp3a4 * cyp3a4_mrna - cyp3a4_translation
 
     # Analytic pre-dose equilibrium initial conditions for CYP3A4 (Appendix A)
-    ef0 <- (k6r / k6b * etot0) / (1 + k6r / k6b)
-    cyp3a4_free(0) <- ef0
-    cyp3a4_baseline(0) <- etot0 - ef0
+    cyp3a4_0_unbound <- (koff_cyp3a4_baseline / kon_cyp3a4_baseline * cyp3a4_0_total) / (1 + koff_cyp3a4_baseline / kon_cyp3a4_baseline)
+    cyp3a4_unbound(0) <- cyp3a4_0_unbound
+    cyp3a4_baseline(0) <- cyp3a4_0_total - cyp3a4_0_unbound
 
     # Absorption lag time applies only to HPMC capsules (FORM_SOLUTION = 0)
     alag(depot) <- tlag_dab
@@ -444,13 +444,13 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     Cc_ketoconazole <- central_ketoconazole * 1000
 
     # Total CYP3A4 enzyme pool and cumulative relative excretion (%)
-    cyp3a4_total <- cyp3a4_free + cyp3a4_baseline + cyp3a4_dab +
+    cyp3a4_total <- cyp3a4_unbound + cyp3a4_baseline + cyp3a4_dab +
       cyp3a4_ohdab + cyp3a4_desmethyldab + cyp3a4_ketoconazole
-    total_dab_rel <- central + central_ohdab + central_carbodab +
+    dab_rel_total <- central + central_ohdab + central_carbodab +
       central_desmethyldab + other_metabolites + excretion
     excretion_pct <- 0
-    if (total_dab_rel > 0) {
-      excretion_pct <- 100 * excretion / total_dab_rel
+    if (dab_rel_total > 0) {
+      excretion_pct <- 100 * excretion / dab_rel_total
     }
   })
 }

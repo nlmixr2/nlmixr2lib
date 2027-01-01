@@ -71,7 +71,7 @@ equations under Table 1.
 | `lvc` (Vc/F, 67.4 kg) | log(32.5) L | Table 1, theta3 |
 | `lq` (Q/F, 25 years) | log(1.43) L/h | Table 1, theta4 |
 | `lvp` (Vp/F) | log(20.8) L | Table 1, theta5 |
-| `lgamma` (F1 dose shape) | log(0.89) | Table 1, theta6 |
+| `lpow_fdepot_dose` (F1 dose shape) | log(0.89) | Table 1, theta6 |
 | `logitifdepot50` (logit max F1 reduction) | -0.457 | Table 1, theta7 |
 | `cov_wt_vc` | 0.882 | Table 1, theta8 |
 | `cov_wt_cl` | 0.68 | Table 1, theta9 |

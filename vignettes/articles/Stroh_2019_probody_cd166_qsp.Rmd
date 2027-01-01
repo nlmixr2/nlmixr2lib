@@ -92,7 +92,7 @@ simultaneously -- the parental antibody mAb(0,0) and five Pb-Tx built from it,
 combining masks M1 / M2 with substrates S1 / S2, plus Pb-Tx M1,0, which has no
 protease-activatable substrate. Physiologic parameters and the parameters
 describing shared molecular features were held common across all six; only
-`Kmask` and `kcleave` distinguish them.
+`Kmask` and `k_cleavage_mask` distinguish them.
 
 # Source trace
 
@@ -120,12 +120,12 @@ src <- c(
   ksynr_central = "Figure 2b: no CD166 is drawn in the plasma compartment",
   lksynr_peripheral = "Table 1 (fitted) / Table 2 (k_synR = k_endo * R_T)",
   lksynr_tumor = "Table 2, tumour k_synR",
-  lkon1 = "Table 1 / Table 2, forward binding rate k_on1",
-  lkon2 = "Table 1 / Table 2, forward binding rate k_on2",
-  lkoff1 = "Table 1 / Table 2, reverse binding rate k_off1",
+  lkon_cd166 = "Table 1 / Table 2, forward binding rate k_on1",
+  lkon_cd166_bivalent = "Table 1 / Table 2, forward binding rate k_on2",
+  lkoff_cd166 = "Table 1 / Table 2, reverse binding rate k_off1",
   lkopen = "Supporting Information 'Model code', A1 entry (3,2) = 2 * kopen",
   lkmask = "Table 1 / Table 2, fold-masking K_mask",
-  lkcleave = "Table 1 / Table 2, k_cleave upper bound carried forward",
+  lk_cleavage_mask = "Table 1 / Table 2, k_cleave upper bound carried forward",
   lfcleave_tumor = "Discussion, 10-fold increased k_cleave in tumour scenario"
 )
 stopifnot(all(tr$name %in% names(src))) # a new parameter must be traced, not silently omitted
@@ -234,10 +234,10 @@ at zero in any ordinary dosing simulation.
 
 ```{r matrix-gate}
 depositInstance <- c(
-  lkopen = log(1.16e-2), lkmask = log(20), lkcleave = log(1e-6),
+  lkopen = log(1.16e-2), lkmask = log(20), lk_cleavage_mask = log(1e-6),
   lfcleave_tumor = log(10), lkel = log(6.3e-7), lk12 = log(4.8e-6),
   lk21 = log(4.4e-6), lk13 = log(2.5e-9), lk31 = log(4.4e-6),
-  lkint = log(1e-4), lkon1 = log(1e-3), lkon2 = log(1e-3), lkoff1 = log(2e-3),
+  lkint = log(1e-4), lkon_cd166 = log(1e-3), lkon_cd166_bivalent = log(1e-3), lkoff_cd166 = log(2e-3),
   ksynr_central = ksyn[["1"]], lksynr_peripheral = log(ksyn[["18"]]),
   lksynr_tumor = log(ksyn[["37"]]), lvc = log(2.6), lv_tumor = log(0.01)
 )
@@ -266,7 +266,7 @@ gateRel
 ```{r matrix-gate-mutation}
 # Mutation control: the gate must go red for a single mis-transcribed coefficient.
 mutated <- depositInstance
-mutated[["lkoff1"]] <- log(2e-3 * 1.001) # koff1 off by one part in a thousand
+mutated[["lkoff_cd166"]] <- log(2e-3 * 1.001) # koff1 off by one part in a thousand
 mutRel <- max(abs(solveGate(hu, stats::setNames(x0, hu$state), mutated) - depTraj) / denom)
 c(agreement = gateRel, mutation_control = mutRel, ratio = mutRel / gateRel)
 ```
@@ -328,13 +328,13 @@ which is in the typical range of receptor expression (1e3-1e6/cell)".
 # Cynomolgus monkey: replicating Figure 3
 
 Figure 3 plots total drug (nM) against time (days) for each molecule at 3, 5 and
-10 mg/kg. The six molecules differ only in `Kmask` and `kcleave`; the parental
+10 mg/kg. The six molecules differ only in `Kmask` and `k_cleavage_mask`; the parental
 antibody is simulated by dosing the fully cleaved state `pb_m_m_central`, exactly
 as a molecule with no mask.
 
 ```{r monkey-molecules}
 molecules <- tibble::tribble(
-  ~molecule, ~kmask, ~kcleave, ~doseState,
+  ~molecule, ~kmask, ~k_cleavage_mask, ~doseState,
   "mAb(0,0)", 220, 3e-7, "pb_m_m_central",
   "Pb-Tx M1,S1", 220, 3e-7, "pb_c_c_central",
   "Pb-Tx M1,S2", 220, 3e-7, "pb_c_c_central",
@@ -348,7 +348,7 @@ knitr::kable(molecules)
 `Kmask` for the parental antibody is irrelevant -- it is dosed with both masks
 already gone and can never return to a masked state. `Pb-Tx M1,S1` and
 `Pb-Tx M1,S2` carry identical parameters, and likewise the two M2 molecules,
-because the paper constrained `kcleave` for S1 and S2 to be equal: "Because
+because the paper constrained `k_cleavage_mask` for S1 and S2 to be equal: "Because
 different substrates could not clearly be distinguished from the PK data, the
 value of k cleave for S1 and S2 was constrained to be equal."
 
@@ -358,13 +358,13 @@ obsTimes <- sort(unique(c(
   seq(0, DAY, length.out = 60)
 )))
 
-solveMolecule <- function(mod, kmask, kcleave, doseState, doseNmol, times,
+solveMolecule <- function(mod, kmask, k_cleavage_mask, doseState, doseNmol, times,
                           tau = NULL, nDose = 1L) {
   # kcleave = 0 is a non-cleavable substrate; the model carries kcleave on the
   # log scale, so represent it as a numerically negligible rate rather than -Inf.
   pars <- c(
     lkmask = log(kmask),
-    lkcleave = if (kcleave > 0) log(kcleave) else log(1e-300)
+    lk_cleavage_mask = if (k_cleavage_mask > 0) log(k_cleavage_mask) else log(1e-300)
   )
   ev <- rxode2::et(amt = doseNmol, cmt = doseState, time = 0)
   if (nDose > 1L) {
@@ -393,7 +393,7 @@ monkeySim <- dplyr::bind_rows(lapply(seq_len(nrow(monkeyPanels)), function(i) {
   pan <- monkeyPanels[i, ]
   dplyr::bind_rows(lapply(pan$shown[[1]], function(nm) {
     m <- molecules[molecules$molecule == nm, ]
-    s <- solveMolecule(mk, m$kmask, m$kcleave, m$doseState, pan$doseNmol, obsTimes)
+    s <- solveMolecule(mk, m$kmask, m$k_cleavage_mask, m$doseState, pan$doseNmol, obsTimes)
     dplyr::mutate(s, molecule = nm, panel = pan$panel)
   }))
 }))
@@ -803,7 +803,7 @@ receptor-mediated uptake as "not monotonic and instead may pass through an
 optimum", which is reproduced. The Discussion sharpens this to "concave-down and
 pass through a maxima", which is **not** reproduced: under the Table 2 parameter
 set, and under every alternative sourced from the paper that was tried (no
-cleavage; 100-fold rather than 10-fold tumour `kcleave`; the deposited instance),
+cleavage; 100-fold rather than 10-fold tumour `k_cleavage_mask`; the deposited instance),
 the turning point is a *minimum*. The decomposition table above shows the
 mechanism: uptake via a still-masked open arm falls monotonically with `Kmask`
 (5.5 to 0.06 nmol) while uptake via a cleaved arm rises monotonically (1.0 to

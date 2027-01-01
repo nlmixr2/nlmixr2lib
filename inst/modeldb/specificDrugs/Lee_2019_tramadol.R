@@ -202,7 +202,7 @@ Lee_2019_tramadol <- function() {
     lka <- log(0.095); label("First-order absorption rate constant, depot to central (1/h)") # Table 2 row 'ka (hr-1)' = 0.095 (RSE 25.6%; bootstrap median 0.09, 95% CI 0.083-0.109)
     ld1 <- log(1.93); label("Duration of the zero-order input into the central compartment, D2 (h)") # Table 2 row 'D2 (hr)' = 1.93 (RSE 48.8%; bootstrap median 1.94, 95% CI 1.51-2.41)
     ltlag <- log(1.63); label("Lag time before the zero-order input into the central compartment starts, ALAG2 (h)") # Table 2 row 'ALAG2 (hr)' = 1.63 (RSE 47.1%; bootstrap median 1.65, 95% CI 1.24-2.02)
-    logitffo <- qlogis(0.88); label("Logit of the fraction of the dose absorbed by the first-order route, Fr (unitless)") # Table 2 row 'Fr' = 0.88 (RSE 7.2%; bootstrap median 0.83, 95% CI 0.84-0.94)
+    logitf_first_order <- qlogis(0.88); label("Logit of the fraction of the dose absorbed by the first-order route, Fr (unitless)") # Table 2 row 'Fr' = 0.88 (RSE 7.2%; bootstrap median 0.83, 95% CI 0.84-0.94)
 
     # -----------------------------------------------------------------------
     # O-desmethyltramadol (M1). Lee 2019 Results: "The metabolite, M1, was well
@@ -258,7 +258,7 @@ Lee_2019_tramadol <- function() {
     # Fr is bounded in (0, 1) and is reported on the natural scale; it is
     # carried on the logit scale here so that a re-fit cannot leave the
     # feasible region. No IIV was reported on Fr.
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
 
     # --- 2. Disposition ----------------------------------------------------
     # Lee 2019 Results 'Covariate analysis':
@@ -288,8 +288,8 @@ Lee_2019_tramadol <- function() {
     # after tlag. The central dose record MUST carry rate = -2 for rxode2 to
     # honour the modelled duration; without it the record becomes a bolus and
     # dur(central) is silently ignored.
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
     alag(central) <- tlag
 

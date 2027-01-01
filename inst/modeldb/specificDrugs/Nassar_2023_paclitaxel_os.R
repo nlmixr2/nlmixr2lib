@@ -91,8 +91,8 @@ Nassar_2023_paclitaxel_os <- function() {
   )
 
   ini({
-    llam_haz <- log(1.6e-5); label("Weibull hazard scale lambda (1/h)") # Table 4: lambda = 1.6e-5 1/h (RSE 25.7%)
-    lalfa_haz <- log(1.68); label("Weibull hazard shape alpha (unitless)") # Table 4: alpha = 1.68 (RSE 5.30%)
+    lhaz_rate <- log(1.6e-5); label("Weibull hazard scale lambda (1/h)") # Table 4: lambda = 1.6e-5 1/h (RSE 25.7%)
+    lhaz_shape <- log(1.68); label("Weibull hazard shape alpha (unitless)") # Table 4: alpha = 1.68 (RSE 5.30%)
     cov_crpday42_haz <- 0.781; label("Power exponent of CRP at day 42 on the hazard (unitless)") # Table 4: CRPcycle3 = 0.781 (RSE 12.8%), power
     cov_crpchange_haz <- -0.392; label("Power exponent of the CRP change from day 21 to day 42 on the hazard (unitless)") # Table 4: CRPcycle3-2 = -0.392 (RSE 24.9%), power
     cov_tumsz_haz <- 0.491; label("Power exponent of baseline tumor size (cm) on the hazard (unitless)") # Table 4: Baseline tumor size = 0.491 (RSE 33.2%), power
@@ -100,8 +100,8 @@ Nassar_2023_paclitaxel_os <- function() {
   })
 
   model({
-    lam_haz <- exp(llam_haz)
-    alfa_haz <- exp(lalfa_haz)
+    haz_rate <- exp(lhaz_rate)
+    haz_shape <- exp(lhaz_shape)
 
     # Landmark at day 1 of cycle 3 (day 42 = 1008 h after the first dose).
     tland <- 1008
@@ -115,8 +115,8 @@ Nassar_2023_paclitaxel_os <- function() {
     # Equation 3 Weibull hazard; the cumulative hazard is integrated from the
     # landmark, giving survival conditional on being alive at day 42.
     teff <- max(t, tland)
-    hazard <- haz_mult * lam_haz * alfa_haz * (lam_haz * teff)^(alfa_haz - 1) * (t >= tland)
-    cumhaz <- haz_mult * ((lam_haz * teff)^alfa_haz - (lam_haz * tland)^alfa_haz)
+    hazard <- haz_mult * haz_rate * haz_shape * (haz_rate * teff)^(haz_shape - 1) * (t >= tland)
+    cumhaz <- haz_mult * ((haz_rate * teff)^haz_shape - (haz_rate * tland)^haz_shape)
     sur <- exp(-cumhaz)
   })
 }

@@ -234,12 +234,12 @@ excreted amounts) must sum to the cumulative administered dose at all times.
 ```{r massbalance}
 states <- c(
   "ASIIXN", "ALIIXN", "AGIXN", "ALIXN", "APIXN", "ABIXN", "AFIXN", "ARIXN",
-  "ASIXN", "AKIXN", "IXNExUr", "IXex", "AUIXN", "ABrIXN",
+  "ASIXN", "AKIXN", "IXNExUr", "IXex", "A_uterus_IXN", "ABrIXN",
   "ALIXNGluc", "AGIXNGluc", "APIXNGluc", "ABIXNGluc", "AFIXNGluc", "ARIXNGluc",
-  "ASIXNGluc", "AKIXNGluc", "IXNGlucExUr", "AUIXNGluc", "ABrIXNGluc",
+  "ASIXNGluc", "AKIXNGluc", "IXNGlucExUr", "A_uterus_IXNGluc", "ABrIXNGluc",
   "AL8PN", "AG8PN", "AB8PN", "AP8PN", "AR8PN", "AS8PN", "AK8PN", "AF8PN",
-  "IXN8PNExUr", "ALI8PN", "ASI8PN", "AU8PN", "ABr8PN",
-  "AP8PNGluc", "AL8PNGluc", "AG8PNGluc", "AF8PNGluc", "AR8PNGluc", "AU8PNGluc",
+  "IXN8PNExUr", "ALI8PN", "ASI8PN", "A_uterus_8PN", "ABr8PN",
+  "AP8PNGluc", "AL8PNGluc", "AG8PNGluc", "AF8PNGluc", "AR8PNGluc", "A_uterus_8PNGluc",
   "AS8PNGluc", "AK8PNGluc", "AB8PNGluc", "PNGlucEx", "ABr8PNGluc"
 )
 calc <- rowSums(sim_pool[, states])

@@ -99,7 +99,7 @@ Agbo_2021_apomorphine <- function() {
 
     # Absorption (Table 3; Figure 1)
     lka <- log(6.58); label("Sublingual absorption / transit rate constant k17 = k78 = k82 at 2 min contact time (1/h)") # Table 3 'ka for sublingual administration' = 6.58 1/h (RSE 16.2%)
-    lka2 <- log(17.6); label("Subcutaneous absorption / transit rate constant k49 = k9T10 = k10T2 (1/h)") # Table 3 'ka for subcutaneous administration' = 17.6 1/h (RSE 8.40%)
+    lka_depot2 <- log(17.6); label("Subcutaneous absorption / transit rate constant k49 = k9T10 = k10T2 (1/h)") # Table 3 'ka for subcutaneous administration' = 17.6 1/h (RSE 8.40%)
     lfdepot <- log(0.202); label("Sublingual bioavailability relative to subcutaneous, Biorsc, at 20 mg (fraction)") # Table 3 'Fraction absorbed relative to subcutaneous administration' = 0.202 (RSE 12.8%)
     lfdepot_sulf <- log(1 - 0.910); label("Swallowed fraction of the sublingual dose absorbed as apomorphine sulfate, F5 = 1 - Biosl (fraction)") # Table 3 'Fraction not swallowed and available for sublingual absorption' Biosl = 0.910 (RSE 5.86%); Figure 1: F5 = 1 - Biosl, F1 = Biorsc x Biosl
 
@@ -133,7 +133,7 @@ Agbo_2021_apomorphine <- function() {
       (WT / 69.3)^cov_wt_vc *
       (1 + cov_study_cth103_vc * STUDY_CTH103)
     ka <- exp(lka + etalka) * (DUR_SL_CONTACT / 2)^cov_slct_ka
-    ka2 <- exp(lka2)
+    ka_depot2 <- exp(lka_depot2)
     vc_sulf <- exp(lvc_sulf + etalvc_sulf) * (1 + cov_sexf_vc_sulf * SEXF)
     kel_sulf <- exp(lkel_sulf)
     ka_sulf <- exp(lka_sulf)
@@ -150,12 +150,12 @@ Agbo_2021_apomorphine <- function() {
     d/dt(transit1) <- ka * depot - ka * transit1
     d/dt(transit2) <- ka * transit1 - ka * transit2
     # Subcutaneous chain depot2 (CMT 4) -> transit3 (CMT 9) -> transit4 (CMT 10) -> central
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(transit3) <- ka2 * depot2 - ka2 * transit3
-    d/dt(transit4) <- ka2 * transit3 - ka2 * transit4
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(transit3) <- ka_depot2 * depot2 - ka_depot2 * transit3
+    d/dt(transit4) <- ka_depot2 * transit3 - ka_depot2 * transit4
     # Apomorphine central (CMT 2) and peripheral (CMT 6)
     d/dt(central) <- ka * transit2 +
-      ka2 * transit4 -
+      ka_depot2 * transit4 -
       kel * central -
       k12 * central +
       k21 * peripheral1

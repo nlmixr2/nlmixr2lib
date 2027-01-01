@@ -47,7 +47,7 @@ Harwood_2025_tobramycin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("tmat50")
 
   compartmentData <- list(
     central = list(analyte = "tobramycin", units = "mg", specimen = "serum", verified = TRUE)
@@ -88,7 +88,7 @@ Harwood_2025_tobramycin <- function() {
     cov_egfr_cl <- fixed(0.4); label("Power exponent on (eGFR/127.3) for CL (unitless)") # Table 3: eGFRCL 0.4 (fixed)
 
     # Renal maturation (Rhodin 2009 GFR parameters, fixed from the literature)
-    tm50_cl <- fixed(47.7); label("Postmenstrual age at 50% GFR maturation (week)") # Supplementary Eq. 4 and Eq. 1: 47.7, from Rhodin 2009 Table 3
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50% GFR maturation (week)") # Supplementary Eq. 4 and Eq. 1: 47.7, from Rhodin 2009 Table 3
     hill <- fixed(3.4); label("Hill coefficient of the GFR maturation function (unitless)") # Supplementary Eq. 4 and Eq. 1: 3.4, from Rhodin 2009 Table 3
 
     # IIV: Table 3 reports the SD of each eta; variance = SD^2
@@ -106,7 +106,7 @@ Harwood_2025_tobramycin <- function() {
     pma <- AGE * 52 + GA
 
     # GFR maturation fraction (Supplementary Eq. 4)
-    mf <- pma^hill / (tm50_cl^hill + pma^hill)
+    mf <- pma^hill / (tmat50^hill + pma^hill)
 
     # Modified (bedside) Schwartz eGFR, HT in m and CREAT in mg/dL
     # (Supplementary Eq. 5)

@@ -1,4 +1,5 @@
-names: CEFFECT
+names:
+- CEFFECT
 type: continuous
 scope: general
 scope_qualifier: the abstract concept "effect-site PD driver" applies to any drug

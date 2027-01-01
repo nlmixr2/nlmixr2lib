@@ -1,0 +1,22 @@
+names:
+- fu_microsomes
+type: paper-named-param
+role: Fraction unbound in liver microsomes.
+source_aliases:
+- alias: fumic
+  note: Earlier spelling of `fu_microsomes`.
+example_models:
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Freriksen_2020_dolutegravir_pregnancy_pbpk.R
+- Hyland_2008_maraviroc_hlm.R
+former_names:
+- name: fumic
+  now: fu_microsomes
+  models: 13
+  step: binding-state
+- name: fumic_oxoclop
+  now: fu_microsomes_oxoclop
+  models: 1
+  step: binding-state
+gloss: canonical fraction unbound in liver microsomes
+section: Paper-named mechanistic parameters

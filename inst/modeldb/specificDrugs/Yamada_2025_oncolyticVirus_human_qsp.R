@@ -925,8 +925,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "c_max",
-    "delta_v",
-    "durp",
+    "dur_absorption_entinostat",
     "il12_50",
     "il7_50",
     "k_a1_ent",
@@ -940,16 +939,16 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     "k_deg_no",
     "k_dose2",
     "kc_ent",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_cd80",
-    "koff_ctla4_ipi",
-    "koff_pdl1_durv",
-    "lagp",
     "n_treg_ctla4",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "k_cl_pembro",
+    "virus_burst_size",
+    "il12_max",
+    "il7_max",
+    "k_m1p1_tcr_nonsignal",
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   ini({
@@ -987,7 +986,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_il2_sec <- fixed(433594223280); label("rate of IL2 secretion from T cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_IL2_sec = 3e-05 nanomole/cell/hour)
     il2_50 <- fixed(1.9270854368e+14); label("T cell activation half-maximal IL2 concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(1.9270854368e+12); label("Treg activation half-maximal IL2 concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (IL2_50_Treg = 0.0032 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N_costim = 3 [2 - 5] dimensionless)
     n_il2 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (unitless)")  # Yamada S5 / Wang 2020 S2 (N_IL2 = 11 dimensionless)
     k_treg <- fixed(1); label("Rate of T cell death by Tregs (1/day)")  # Yamada S5 / Wang 2020 S2 (k_Treg = 1 [0.1 - 1] 1/day); SBML deposit carries 2
@@ -1001,7 +1000,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     q_T1_P_out <- fixed(1); label("rate of T1 tranport out of the peripheral compartment (1/day)")  # Yamada S5 / Wang 2020 S2 (q_T1_P_out = 1 1/day)
     q_T1_T_in <- fixed(4.824); label("rate of T1 tranport into the tumour compartment calculated based on T cell transmigration rate and T cell ... (1/(L*day))")  # Yamada S5 / Wang 2020 S2 (q_T1_T_in = 3.35e-06 1/(centimeter^3*minute))
     k_t1_lymph_node_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # Yamada S5 / Wang 2020 S2 (q_T1_LN_out = 24 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_T1 = 0.1 [0.05 - 0.5] 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_T1 = 0.1 [0.05 - 0.5] 1/day)
     k_c_t1 <- fixed(2); label("Rate of cancer cell death by T cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_C_T1 = 2 [2 - 10] 1/day)
     k_apc_mat <- fixed(1.5); label("Maximum rate of APC maturation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_APC_mat = 1.5 1/day)
     k_apc_mig <- fixed(4); label("Rate of APC migration (1/day)")  # Yamada S5 / Wang 2020 S2 (k_APC_mig = 4 1/day)
@@ -1009,13 +1008,13 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death (1/day)")  # Yamada S5 / Wang 2020 S2 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(400000000); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equal to 26000/cm^3 from (count/L)")  # Yamada S5 / Wang 2020 S2 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN- divided by 10 to only take CD103+ based on (count/L)")  # Yamada S5 / Wang 2020 S2 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # Yamada S5 / Wang 2020 S2 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (1/day)")  # Yamada S5 / Wang 2020 S2 (k_c = 2 1/day)
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (c0 = 1e-09 molarity)
-    c50 <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Yamada S5 / Wang 2020 S2 (c50 = 1e-09 molarity)
+    ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Yamada S5 / Wang 2020 S2 (c50 = 1e-09 molarity)
     damps <- fixed(8069670266.6); label("Concentration of cytokines released per dying cancer cell (unitless)")  # Yamada S5 / Wang 2020 S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (unitless)")  # Yamada S5 / Wang 2020 S2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # Yamada S5 / Wang 2020 S2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # Yamada S5 / Wang 2020 S2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # Yamada S5 / Wang 2020 S2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # Yamada S5 / Wang 2020 S2 (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (1/(count*day))")  # Yamada S5 / Wang 2020 S2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_P0_deg = 17.28 1/day)
@@ -1030,7 +1029,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     a_apc <- fixed(9e-08); label("Surface area of the APC (dm^2)")  # Yamada S5 / Wang 2020 S2 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (dm^2/(count*day))")  # Yamada S5 / Wang 2020 S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (1/day)")  # Yamada S5 / Wang 2020 S2 (k_M1p0_TCR_off = 1 1/second)
-    tcr_p0_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p0_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (1/(count*day))")  # Yamada S5 / Wang 2020 S2 (k_P1_up = 14.4 1/day/cell)
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_xP1_deg = 2 1/day)
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_P1_deg = 17.28 1/day)
@@ -1042,37 +1041,37 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (dm^2/(count*day))")  # Yamada S5 / Wang 2020 S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (1/day)")  # Yamada S5 / Wang 2020 S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (1/day)")  # Yamada S5 / Wang 2020 S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling (1/day)")  # Yamada S5 / Wang 2020 S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling (1/day)")  # Yamada S5 / Wang 2020 S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (unitless)")  # Yamada S5 / Wang 2020 S2 (N_M1p1_TCR = 10 dimensionless)
-    tcr_p1_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
+    tcr_p1_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (dm^2/(count*day))")  # Yamada S5 / Wang 2020 S2 (kon_PD1_PDL1 = 0.058333333333333334 1/(micromolarity*nanometer*second))
     q_P_pembro <- fixed(0.79488); label("Volumetric flow rate of pembro into peripheral tissues (L/day)")  # Yamada S5 (q_P_pembro = 9.2e-06 liter/second)
     q_T_pembro <- fixed(0.00736128); label("Volumetric flow rate of pembro into tumor tissues (L/day)")  # Yamada S5 / Wang 2020 S2 (q_T_pembro = 8.52e-05 milliliter/second)
     q_lymph_node_pembro <- fixed(0.0002808); label("Volumetric flow rate of pembro into lymph nodes (L/day)")  # Yamada S5 / Wang 2020 S2 (q_LN_pembro = 3.25e-06 milliliter/second)
     q_LD_pembro <- fixed(2.16); label("Lymphatic flow rate of pembro from tumor to LN (1/day)")  # Yamada S5 / Wang 2020 S2 (q_LD_pembro = 0.0015 1/minute)
     k_cl_pembro <- fixed(0.22); label("Clearance rate of pembro (L/day)")  # Yamada S5 (k_cl_pembro = 0.22 liter/day)
-    gamma_c_pembro <- fixed(0.58); label("Volume fraction available to pembro in central compartment (unitless)")  # Yamada S5 (gamma_C_pembro = 0.58 dimensionless)
-    gamma_p_pembro <- fixed(0.0662); label("Volume fraction available to pembro in peripheral compartment (unitless)")  # Yamada S5 (gamma_P_pembro = 0.0662 dimensionless)
-    gamma_t_pembro <- fixed(0.522); label("Volume fraction available to pembro in tumor compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_T_pembro = 0.522 dimensionless)
-    gamma_ln_pembro <- fixed(0.2); label("Volume fraction available to pembro in lymph node compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_LN_pembro = 0.2 dimensionless)
+    f_volume_available_c_pembro <- fixed(0.58); label("Volume fraction available to pembro in central compartment (unitless)")  # Yamada S5 (gamma_C_pembro = 0.58 dimensionless)
+    f_volume_available_p_pembro <- fixed(0.0662); label("Volume fraction available to pembro in peripheral compartment (unitless)")  # Yamada S5 (gamma_P_pembro = 0.0662 dimensionless)
+    f_volume_available_t_pembro <- fixed(0.522); label("Volume fraction available to pembro in tumor compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_T_pembro = 0.522 dimensionless)
+    f_volume_available_ln_pembro <- fixed(0.2); label("Volume fraction available to pembro in lymph node compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_LN_pembro = 0.2 dimensionless)
     q_P_durv <- fixed(0.76032); label("Volumetric flow rate of durv into peripheral tissues (L/day)")  # Wang 2020 SBML deposit, not listed in Yamada S5 (q_P_durv = 8.8e-06 liter/second); Wang Table S2 prints 1.73655e-07 1/second, dimensionally inconsistent with the rate law
     q_T_durv <- fixed(0.00736128); label("Volumetric flow rate of durv into tumor tissues (L/day)")  # Wang 2020 SBML deposit, not listed in Yamada S5 (q_T_durv = 8.52e-05 milliliter/second); Wang Table S2 prints 8.52e-06 1/second, dimensionally inconsistent with the rate law
     q_lymph_node_durv <- fixed(0.0002808); label("Volumetric flow rate of durv into lymph nodes (L/day)")  # Wang 2020 SBML deposit, not listed in Yamada S5 (q_LN_durv = 3.25e-06 milliliter/second); Wang Table S2 prints 1.73655e-07 1/second, dimensionally inconsistent with the rate law
     q_LD_durv <- fixed(2.16); label("Lymphatic flow rate of durv from tumor to LN (1/day)")  # Wang 2020 S2, not listed in Yamada S5 (q_LD_durv = 0.0015 1/minute)
     k_cl_durv <- fixed(0.4); label("Clearance rate of durv (L/day)")  # Wang 2020 SBML deposit, not listed in Yamada S5 (k_cl_durv = 0.4 liter/day); Wang Table S2 prints 7.1813e-07 1/second, dimensionally inconsistent with the rate law
-    gamma_c_durv <- fixed(0.58); label("Volume fraction available to durv in central compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_C_durv = 0.58 dimensionless)
-    gamma_p_durv <- fixed(0.056); label("Volume fraction available to durv in peripheral compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_P_durv = 0.056 dimensionless)
-    gamma_t_durv <- fixed(0.522); label("Volume fraction available to durv in tumor compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_T_durv = 0.522 dimensionless)
-    gamma_ln_durv <- fixed(0.2); label("Volume fraction available to durv in lymph node compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_LN_durv = 0.2 dimensionless)
+    f_volume_available_c_durv <- fixed(0.58); label("Volume fraction available to durv in central compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_C_durv = 0.58 dimensionless)
+    f_volume_available_p_durv <- fixed(0.056); label("Volume fraction available to durv in peripheral compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_P_durv = 0.056 dimensionless)
+    f_volume_available_t_durv <- fixed(0.522); label("Volume fraction available to durv in tumor compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_T_durv = 0.522 dimensionless)
+    f_volume_available_ln_durv <- fixed(0.2); label("Volume fraction available to durv in lymph node compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_LN_durv = 0.2 dimensionless)
     q_P_ipi <- fixed(0.9936); label("Volumetric flow rate of ipi into peripheral tissues (L/day)")  # Wang 2020 S2, not listed in Yamada S5 (q_P_ipi = 1.15e-05 liter/second)
     q_T_ipi <- fixed(0.00736128); label("Volumetric flow rate of ipi into tumor tissues (L/day)")  # Wang 2020 S2, not listed in Yamada S5 (q_T_ipi = 8.52e-05 milliliter/second)
     q_lymph_node_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi into lymph nodes (L/day)")  # Wang 2020 S2, not listed in Yamada S5 (q_LN_ipi = 3.25e-06 milliliter/second)
     q_LD_ipi <- fixed(2.16); label("Lymphatic flow rate of ipi from tumor to LN (1/day)")  # Wang 2020 S2, not listed in Yamada S5 (q_LD_ipi = 0.0015 1/minute)
     k_cl_ipi <- fixed(0.524); label("Clearance rate of ipi (L/day)")  # Wang 2020 S2, not listed in Yamada S5 (k_cl_ipi = 0.524 liter/day)
-    gamma_c_ipi <- fixed(0.686); label("Volume fraction available to ipi in central compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_C_ipi = 0.686 dimensionless)
-    gamma_p_ipi <- fixed(0.0496); label("Volume fraction available to ipi in peripheral compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_P_ipi = 0.0496 dimensionless)
-    gamma_t_ipi <- fixed(0.522); label("Volume fraction available to ipi in tumor compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_T_ipi = 0.522 dimensionless)
-    gamma_ln_ipi <- fixed(0.2); label("Volume fraction available to ipi in lymph node compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_LN_ipi = 0.2 dimensionless)
+    f_volume_available_c_ipi <- fixed(0.686); label("Volume fraction available to ipi in central compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_C_ipi = 0.686 dimensionless)
+    f_volume_available_p_ipi <- fixed(0.0496); label("Volume fraction available to ipi in peripheral compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_P_ipi = 0.0496 dimensionless)
+    f_volume_available_t_ipi <- fixed(0.522); label("Volume fraction available to ipi in tumor compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_T_ipi = 0.522 dimensionless)
+    f_volume_available_ln_ipi <- fixed(0.2); label("Volume fraction available to ipi in lymph node compartment (unitless)")  # Wang 2020 S2, not listed in Yamada S5 (gamma_LN_ipi = 0.2 dimensionless)
     kon_pd1_pdl2 <- fixed(1.09994085344e-06); label("kon of PD1-PDL2 binding kon for PD1-PDL2 (dm^2/(count*day))")  # Yamada S5 / Wang 2020 S2 (kon_PD1_PDL2 = 0.07666666666666666 1/(micromolarity*nanometer*second))
     kon_pd1_pembro <- fixed(1.492094e-13); label("kon of PD1-pembrolizumab binding (L/(count*day))")  # Yamada S5 (kon_PD1_pembro = 1040000 1/(molarity*second))
     kon_pdl1_durv <- fixed(6.16923348232e-14); label("kon of PDL1-durvalumab binding kon for PDL1-durvalumab (L/(count*day))")  # Wang 2020 S2, not listed in Yamada S5 (kon_PDL1_durv = 430000 1/(molarity*second))
@@ -1092,9 +1091,9 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     koff_ctla4_cd86 <- fixed(449280); label("koff of CTLA4-CD86 binding calculated based on the measured kd and kon (1/day)")  # Yamada S5 / Wang 2020 S2 (koff_CTLA4_CD86 = 5.2 1/second)
     koff_cd80_pdl1 <- fixed(518745.6); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (1/day)")  # Yamada S5 / Wang 2020 S2 (koff_CD80_PDL1 = 6.004 1/second)
     koff_ctla4_ipi <- fixed(602.25984); label("koff of CTLA4-ipilimumab binding calculated based on the measured kd and kon (1/day)")  # Wang 2020 S2, not listed in Yamada S5 (koff_CTLA4_ipi = 0.0069706 1/second)
-    chi_pd1_pembro <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Yamada S5 / Wang 2020 S2 (Chi_PD1_pembro = 3.333333309532274 1/nanometer)
-    chi_pdl1_durv <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Wang 2020 S2, not listed in Yamada S5 (Chi_PDL1_durv = 33.33333309532274 1/nanometer)
-    chi_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Wang 2020 S2, not listed in Yamada S5 (Chi_CTLA4_ipi = 3.333333309532274 1/nanometer)
+    crossarm_efficiency_pd1_pembro <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Yamada S5 / Wang 2020 S2 (Chi_PD1_pembro = 3.333333309532274 1/nanometer)
+    crossarm_efficiency_pdl1_durv <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Wang 2020 S2, not listed in Yamada S5 (Chi_PDL1_durv = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Wang 2020 S2, not listed in Yamada S5 (Chi_CTLA4_ipi = 3.333333309532274 1/nanometer)
     pd1_50 <- fixed(60000000000); label("PD1/PDL1 concentration for half-maximal T cell inactivation (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (unitless)")  # Yamada S5 / Wang 2020 S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(2e+12); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation (count/dm^2)")  # Yamada S5 / Wang 2020 S2 (CD28_CD8X_50 = 200 [100 - 1000] molecule/micrometer^2)
@@ -1111,7 +1110,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     apc_pdl2_total <- fixed(2000); label("number of PDL2 molecules per APC cell (count)")  # Yamada S5 / Wang 2020 S2 (APC_PDL2_total = 2000 molecule)
     apc_cd80_total <- fixed(40000); label("number of CD80 molecules per APC cell (count)")  # Yamada S5 / Wang 2020 S2 (APC_CD80_total = 40000 molecule)
     apc_cd86_total <- fixed(860000); label("number of CD86 molecules per APC cell (count)")  # Yamada S5 / Wang 2020 S2 (APC_CD86_total = 860000 molecule)
-    treg_ctla4_tot <- fixed(5000); label("Total number of CTLA4 on Treg cells (count)")  # Yamada S5 / Wang 2020 S2 (Treg_CTLA4_tot = 5000 molecule)
+    treg_ctla4_total <- fixed(5000); label("Total number of CTLA4 on Treg cells (count)")  # Yamada S5 / Wang 2020 S2 (Treg_CTLA4_tot = 5000 molecule)
     treg_ctla4_50 <- fixed(1000); label("CTLA4 occupancy for half-maximal Treg inactivation by macrophages (count)")  # Yamada S5 / Wang 2020 S2 (Treg_CTLA4_50 = 1000 [100 - 1000] molecule)
     n_treg_ctla4 <- fixed(2); label("CTLA4 occupancy Hill coefficient for Treg inactivation by macrophages (unitless)")  # Yamada S5 / Wang 2020 S2 (n_Treg_CTLA4 = 2 dimensionless)
     k_ctla4_adcc <- fixed(0.1); label("Anti-CTLA4 ADCC (antibody-dependent cellular cytotoxicity) rate of Treg (1/day)")  # Yamada S5 / Wang 2020 S2 (k_CTLA4_ADCC = 0.1 [0.1 - 1] 1/day)
@@ -1139,27 +1138,27 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_a2_ent <- fixed(59.28); label("GI absorption rate (1/day)")  # Yamada S5 / Wang 2020 S2 (k_a2_ENT = 2.47 [2.47 - 7.47] 1/hour); SBML deposit carries 2.5
     k_cln_ent <- fixed(1.76628443751e+21); label("Non-linear clearance rate of entinostat (count/(L*day))")  # Yamada S5 / Wang 2020 S2 (k_cln_ENT = 1.22e-4 [6e-5 - 1.22e-4] mole/(liter*hour)); full precision 0.000122207654715555 from the SBML deposit
     kc_ent <- fixed(5.64763049312e+18); label("Kd for non-linear clearnance (count/L)")  # Yamada S5 / Wang 2020 S2 (Kc_ENT = 9.378109155345853e-06 mole/liter)
-    lagp <- fixed(0.151966666667); label("Tlag (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (lagP = 3.6472 hour)
-    durp <- fixed(0.0074875); label("Duration of zero-order absorption (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (durP = 0.1797 hour)
+    tlag_entinostat <- fixed(0.151966666667); label("Tlag (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (lagP = 3.6472 hour)
+    dur_absorption_entinostat <- fixed(0.0074875); label("Duration of zero-order absorption (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (durP = 0.1797 hour)
     k_dose2 <- fixed(0.3312); label("First-order absorption rate (1/day)")  # Yamada S5 / Wang 2020 S2 (k_dose2 = 0.0138 1/hour)
     q_P_ENT <- fixed(27648); label("Volumetric flow rate of entinostat into peripheral tissues (L/day)")  # Yamada S5 / Wang 2020 S2 (q_P_ENT = 320 milliliter/second)
     q_T_ENT <- fixed(276480); label("Volumetric flow rate of entinostat into tumor tissues (L/day)")  # Yamada S5 / Wang 2020 S2 (q_T_ENT = 3200 [3200 - 3420] milliliter/second)
     q_lymph_node_ent <- fixed(27648); label("Volumetric flow rate of entinostat into lymph nodes (L/day)")  # Yamada S5 / Wang 2020 S2 (q_LN_ENT = 320 milliliter/second)
     q_LD_ENT <- fixed(2.16); label("Lymphatic flow rate of entinostat from tumor to LN (1/day)")  # Yamada S5 / Wang 2020 S2 (q_LD_ENT = 0.0015 1/minute)
     k_cl_ent <- fixed(3.648); label("Clearance rate of entinostat (1/day)")  # Yamada S5 / Wang 2020 S2 (k_cl_ENT = 0.152 [0.152 - 1.27] 1/hour)
-    gamma_c_ent <- fixed(0.55); label("Volume fraction available to entinostat in central compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_C_ENT = 0.55 dimensionless)
-    gamma_p_ent <- fixed(0.062); label("Volume fraction available to entinostat in peripheral compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_P_ENT = 0.062 dimensionless)
-    gamma_t_ent <- fixed(0.611); label("Volume fraction available to entinostat in tumor compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_T_ENT = 0.611 dimensionless)
-    gamma_ln_ent <- fixed(0.2); label("Volume fraction available to entinostat in lymph node compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_LN_ENT = 0.2 dimensionless)
+    f_volume_available_c_ent <- fixed(0.55); label("Volume fraction available to entinostat in central compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_C_ENT = 0.55 dimensionless)
+    f_volume_available_p_ent <- fixed(0.062); label("Volume fraction available to entinostat in peripheral compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_P_ENT = 0.062 dimensionless)
+    f_volume_available_t_ent <- fixed(0.611); label("Volume fraction available to entinostat in tumor compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_T_ENT = 0.611 dimensionless)
+    f_volume_available_ln_ent <- fixed(0.2); label("Volume fraction available to entinostat in lymph node compartment (unitless)")  # Yamada S5 / Wang 2020 S2 (gamma_LN_ENT = 0.2 dimensionless)
 
     # ---- entinostat dose split (Figure 2A; value not printed, see vignette) ----
     f_ent_buccal <- fixed(0.324); label("Fraction of an entinostat dose absorbed through the zero-order buccal route (unitless)")  # not printed; back-solved by the maintainers so the simulated plasma Cmax after 2 mg/m^2 (1.7 m^2) equals the 15.4 ng/mL in the Results text (linear in F; 4 and 6 mg/m^2 follow)
 
     # ---- oncolytic-virus module (Yamada Table S5, derived from the mouse QSP) ----
-    beta_infect <- fixed(0.2); label("Viral infection rate constant (cell/day/molecule)")  # Yamada S5 (Beta_infect = 0.200 cell/day/molecule, Adjusted to reduce single-agent ORR below 50%)
+    kinfect <- fixed(0.2); label("Viral infection rate constant (cell/day/molecule)")  # Yamada S5 (Beta_infect = 0.200 cell/day/molecule, Adjusted to reduce single-agent ORR below 50%)
     virus_burst_size <- fixed(8.6); label("Viral production size (molecule/cell)")  # Yamada S5 (Alpha = 8.6 molecule/cell, Derived from mouse QSP)
-    delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Yamada S5 (Delta_V = 2.39 1/day, Derived from mouse QSP)
-    delta_i <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Yamada S5 (Delta_I = 57.4 1/day, Derived from mouse QSP)
+    kel_virus <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Yamada S5 (Delta_V = 2.39 1/day, Derived from mouse QSP)
+    kdeath_infected <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Yamada S5 (Delta_I = 57.4 1/day, Derived from mouse QSP)
     il12_max <- fixed(1.56875); label("Maximum activation fold for T1 activation rate by IL-12 (unitless)")  # Yamada S5 (IL12_max = 1.56875, Derived from mouse QSP)
     il7_max <- fixed(0.696667); label("Maximum activation fold for naive-T-cell influx by IL-7 (unitless)")  # Yamada S5 (IL7_max = 0.696667, Derived from mouse QSP)
     il12_50 <- fixed(3887.359); label("Michaelis-Menten constant for IL-12 activation of T1 activation (cell)")  # Yamada S5 (IL12_50 = 3887.359 cell, Derived from mouse QSP)
@@ -1180,7 +1179,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     a_k_C1_therapy <- k_c1_therapy
     a_k_M1p1_TCR_off <- k_m1p1_tcr_off
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
@@ -1335,14 +1334,14 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     IL7_act <- il7_max*x_V_T_Cit/(il7_50+x_V_T_Cit)
     IL12_act <- il12_max*x_V_T_Cit/(il12_50+x_V_T_Cit)
     T_total <- x_V_T_T0+x_V_T_T1   # Table S4 (T_total)
-    T_total_LN <- x_V_LN_T1   # Table S4 (T_total_LN)
+    T_LN_total <- x_V_LN_T1   # Table S4 (T_total_LN)
     Tregs_ <- x_V_T_T0   # Table S4 (Tregs_)
-    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_total_LN+1)   # Table S4 (H_APC)
-    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_total_LN+1)   # Table S4 (H_mAPC)
-    pTCR_p0_MHC_tot <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_tot*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_tot))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_tot)))))   # Table S4 (pTCR_p0_MHC_tot)
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+p0_50)   # Table S4 (H_P0)
-    pTCR_p1_MHC_tot <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_tot*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_tot))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_tot)))))   # Table S4 (pTCR_p1_MHC_tot)
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+p1_50)   # Table S4 (H_P1)
+    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_LN_total+1)   # Table S4 (H_APC)
+    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_LN_total+1)   # Table S4 (H_mAPC)
+    pTCR_p0_MHC_total <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_total))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))   # Table S4 (pTCR_p0_MHC_tot)
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50)   # Table S4 (H_P0)
+    pTCR_p1_MHC_total <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))   # Table S4 (pTCR_p1_MHC_tot)
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+p1_50)   # Table S4 (H_P1)
     H_PD1_C1 <- (((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^n_pd1/((((x_syn_T_C1_PD1_PDL1+x_syn_T_C1_PD1_PDL2)/pd1_50))^n_pd1+1)   # Table S4 (H_PD1_C1)
     H_CD28_C1 <- (((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50))^n_cd28_cd8x/((((x_syn_T_C1_CD28_CD80+x_syn_T_C1_CD28_CD86+(2*x_syn_T_C1_CD28_CD80_CD28))/cd28_cd8x_50))^n_cd28_cd8x+1)   # Table S4 (H_CD28_C1)
     H_PD1_APC <- (((x_syn_T_APC_PD1_PDL1+x_syn_T_APC_PD1_PDL2)/pd1_50))^n_pd1/((((x_syn_T_APC_PD1_PDL1+x_syn_T_APC_PD1_PDL2)/pd1_50))^n_pd1+1)   # Table S4 (H_PD1_APC)
@@ -1351,8 +1350,8 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     H_Treg_P <- (((x_V_P_Treg_CTLA4_ipi+(2*x_V_P_Treg_CTLA4_ipi_CTLA4))/treg_ctla4_50))^n_treg_ctla4/((((x_V_P_Treg_CTLA4_ipi+(2*x_V_P_Treg_CTLA4_ipi_CTLA4))/treg_ctla4_50))^n_treg_ctla4+1)   # Table S4 (H_Treg_P)
     H_MDSC_C1 <- 1-((1-(x_V_T_NO/(ic50_no_ctl+x_V_T_NO)))*(1-(x_V_T_ArgI/(ic50_argi_ctl+x_V_T_ArgI)))*(1-(x_V_T_ENT/(x_V_T_ENT+ic50_ent_argi))))   # Table S4 (H_MDSC_C1)
     H_ENT_C1 <- x_V_T_ENT/(x_V_T_ENT+ic50_ent_c)   # Table S4 (H_ENT_C1)
-    R_Tcell <- (((k_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1))   # Table S4 (R_Tcell)
-    N_aT <- n0+(n_costim*H_CD28_APC)+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))   # Table S4 (N_aT)
+    R_Tcell <- (((kdeath_tcell_exhaustion*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1))   # Table S4 (R_Tcell)
+    N_aT <- n_generations_tcr+(n_costim*H_CD28_APC)+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))   # Table S4 (N_aT)
 
     # Wang 2020 Table S6 event (inherited platform; Yamada tabulates no events):
     # cancer cells are set to zero once fewer than 0.9 cells
@@ -1381,7 +1380,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v16 <- q_T0_T_in*vol_V_T*x_V_C_T0*(1-(x_V_T_T0/(treg_max*vol_V_T)))   # R16 T cell transport into the tumour compartment
     v17 <- k_t0_lymph_node_out*x_V_LN_T0   # R17 T cell transport out of the lymph node compartment
     v18 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R18 IL2 degradation
-    v19 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R19 IL2 consumption by T cells
+    v19 <- (k_il2_cons*T_LN_total*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R19 IL2 consumption by T cells
     v20 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R20 IL2 consumption by Tregs
     v21 <- q_t1_in*n_t1_clones*(1+IL7_act)   # R21 Naive T cell entry into the lymph node (IL-7 enhanced)
     v22 <- q_t1_out*x_V_LN_nT1   # R22 Naive T cell exit from the lymph node
@@ -1393,7 +1392,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v28 <- k_t1_death*x_V_T_T1   # R28 T cell death in the tumour compartment
     v29 <- k_t1_death*x_V_LN_T1   # R29 T cell death in the lymph node compartment
     v30 <- (k_treg*x_V_T_T1*Tregs_)/(C_total+T_total+1)   # R30 T cell death from Tregs
-    v31 <- ((k_t1*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R31 T cell death from cancer
+    v31 <- ((kdeath_tcell_exhaustion*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R31 T cell death from cancer
     v32 <- q_T1_P_in*x_V_C_T1   # R32 T cell transport into the peripheral compartment
     v33 <- q_T1_P_out*x_V_P_T1   # R33 T cell transport out of the peripheral compartment
     v34 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R34 T cell transport into the tumour compartment
@@ -1403,14 +1402,14 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v37_2 <- ((k_c_t1*x_V_T_T1*x_V_T_Cit)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)*(1-H_MDSC_C1)   # R37_2 Infected cancer cell killing by T cells
     v38 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R38 APC recruitment/death in the tumour
     v39 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R39 APC recruitment/death in LN
-    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC   # R40 APC maturation in the tumour
+    v40 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC   # R40 APC maturation in the tumour
     v41 <- k_apc_mig*x_V_T_mAPC   # R41 APC migration to the lymph node
     v42 <- k_mapc_death*x_V_T_mAPC   # R42 mAPC death in the tumour
     v43 <- k_mapc_death*x_V_LN_mAPC   # R43 mAPC death in the lymph node
-    v44 <- k_c*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
+    v44 <- kdeg_cytokine*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
     v45 <- R_Tcell*damps   # R45 Cytokine release in response to the tumour
-    v46 <- (kout*x_A_e_M1*m_A_e)-(kin*x_A_s_M1*m_A_s)   # R46 MHC translocation
-    v47 <- n_t0_clones*p0_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta_i*x_V_T_Cit)*vol_V_T   # R47 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
+    v46 <- (kexternalization_mhc*x_A_e_M1*m_A_e)-(kint_mhc*x_A_s_M1*m_A_s)   # R46 MHC translocation
+    v47 <- n_t0_clones*p0_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+kdeath_infected*x_V_T_Cit)*vol_V_T   # R47 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
     v48 <- k_xp0_deg*x_V_LN_P0*m_V_LN   # R48 Free antigen degradation
     v49 <- k_p0_up*x_V_LN_mAPC*x_V_LN_P0*m_V_LN   # R49 Antigen uptake by mature antigen presenting cells
     v50 <- k_p0_up*1*x_V_LN_P0*m_V_e   # R50 Antigen uptake by mature antigen presenting cells
@@ -1419,8 +1418,8 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v53 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R53 Antigen-MHC binding in endosome
     v54 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R54 Antigen-MHC unbinding in endosome
     v55 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R55 Antigen-MHC unbinding on APC surface
-    v56 <- kout*x_A_e_M1p0*m_A_e   # R56 Antigen-MHC translocation
-    v57 <- n_t1_clones*p1_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+delta_i*x_V_T_Cit)*vol_V_T   # R57 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
+    v56 <- kexternalization_mhc*x_A_e_M1p0*m_A_e   # R56 Antigen-MHC translocation
+    v57 <- n_t1_clones*p1_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+kdeath_infected*x_V_T_Cit)*vol_V_T   # R57 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
     v58 <- k_xp1_deg*x_V_LN_P1*m_V_LN   # R58 Free antigen degradation
     v59 <- k_p1_up*x_V_LN_mAPC*x_V_LN_P1*m_V_LN   # R59 Antigen uptake by mature antigen presenting cells
     v60 <- k_p1_up*1*x_V_LN_P1*m_V_e   # R60 Antigen uptake by mature antigen presenting cells
@@ -1429,31 +1428,31 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v63 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R63 Antigen-MHC binding in endosome
     v64 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R64 Antigen-MHC unbinding in endosome
     v65 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R65 Antigen-MHC unbinding on APC surface
-    v66 <- kout*x_A_e_M1p1*m_A_e   # R66 Antigen-MHC translocation
-    v67 <- q_P_pembro*((x_V_C_pembro/gamma_c_pembro)-(x_V_P_pembro/gamma_p_pembro))   # R67 pembro diffusive transport to peripheral compartment
-    v68 <- q_T_pembro*((x_V_C_pembro/gamma_c_pembro)-(x_V_T_pembro/gamma_t_pembro))   # R68 pembro diffusive transport to tumor compartment
-    v69 <- q_lymph_node_pembro*((x_V_C_pembro/gamma_c_pembro)-(x_V_LN_pembro/gamma_ln_pembro))   # R69 pembro diffusive transport to lymph node compartment
-    v70 <- ((q_LD_pembro*x_V_T_pembro)/gamma_t_pembro)*vol_V_T   # R70 pembro convective transport from tumor to lymph node
-    v71 <- ((q_LD_pembro*x_V_LN_pembro)/gamma_ln_pembro)*m_V_LN   # R71 pembro convective transport from lymph node to central
+    v66 <- kexternalization_mhc*x_A_e_M1p1*m_A_e   # R66 Antigen-MHC translocation
+    v67 <- q_P_pembro*((x_V_C_pembro/f_volume_available_c_pembro)-(x_V_P_pembro/f_volume_available_p_pembro))   # R67 pembro diffusive transport to peripheral compartment
+    v68 <- q_T_pembro*((x_V_C_pembro/f_volume_available_c_pembro)-(x_V_T_pembro/f_volume_available_t_pembro))   # R68 pembro diffusive transport to tumor compartment
+    v69 <- q_lymph_node_pembro*((x_V_C_pembro/f_volume_available_c_pembro)-(x_V_LN_pembro/f_volume_available_ln_pembro))   # R69 pembro diffusive transport to lymph node compartment
+    v70 <- ((q_LD_pembro*x_V_T_pembro)/f_volume_available_t_pembro)*vol_V_T   # R70 pembro convective transport from tumor to lymph node
+    v71 <- ((q_LD_pembro*x_V_LN_pembro)/f_volume_available_ln_pembro)*m_V_LN   # R71 pembro convective transport from lymph node to central
     v72 <- k_cl_pembro*x_V_C_pembro   # R72 Drug clearance from central compartment
-    v73 <- q_P_durv*((x_V_C_durv/gamma_c_durv)-(x_V_P_durv/gamma_p_durv))   # R73 durv diffusive transport to peripheral compartment
-    v74 <- q_T_durv*((x_V_C_durv/gamma_c_durv)-(x_V_T_durv/gamma_t_durv))   # R74 durv diffusive transport to tumor compartment
-    v75 <- q_lymph_node_durv*((x_V_C_durv/gamma_c_durv)-(x_V_LN_durv/gamma_ln_durv))   # R75 durv diffusive transport to lymph node compartment
-    v76 <- ((q_LD_durv*x_V_T_durv)/gamma_t_durv)*vol_V_T   # R76 durv convective transport from tumor to lymph node
-    v77 <- ((q_LD_durv*x_V_LN_durv)/gamma_ln_durv)*m_V_LN   # R77 durv convective transport from lymph node to central
+    v73 <- q_P_durv*((x_V_C_durv/f_volume_available_c_durv)-(x_V_P_durv/f_volume_available_p_durv))   # R73 durv diffusive transport to peripheral compartment
+    v74 <- q_T_durv*((x_V_C_durv/f_volume_available_c_durv)-(x_V_T_durv/f_volume_available_t_durv))   # R74 durv diffusive transport to tumor compartment
+    v75 <- q_lymph_node_durv*((x_V_C_durv/f_volume_available_c_durv)-(x_V_LN_durv/f_volume_available_ln_durv))   # R75 durv diffusive transport to lymph node compartment
+    v76 <- ((q_LD_durv*x_V_T_durv)/f_volume_available_t_durv)*vol_V_T   # R76 durv convective transport from tumor to lymph node
+    v77 <- ((q_LD_durv*x_V_LN_durv)/f_volume_available_ln_durv)*m_V_LN   # R77 durv convective transport from lymph node to central
     v78 <- k_cl_durv*x_V_C_durv   # R78 Drug clearance from central compartment
-    v79 <- q_P_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_P_ipi/gamma_p_ipi))   # R79 ipi diffusive transport to peripheral compartment
-    v80 <- q_T_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_T_ipi/gamma_t_ipi))   # R80 ipi diffusive transport to tumor compartment
-    v81 <- q_lymph_node_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi))   # R81 ipi diffusive transport to lymph node compartment
-    v82 <- ((q_LD_ipi*x_V_T_ipi)/gamma_t_ipi)*vol_V_T   # R82 ipi convective transport from tumor to lymph node
-    v83 <- ((q_LD_ipi*x_V_LN_ipi)/gamma_ln_ipi)*m_V_LN   # R83 ipi convective transport from lymph node to central
+    v79 <- q_P_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_P_ipi/f_volume_available_p_ipi))   # R79 ipi diffusive transport to peripheral compartment
+    v80 <- q_T_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_T_ipi/f_volume_available_t_ipi))   # R80 ipi diffusive transport to tumor compartment
+    v81 <- q_lymph_node_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_LN_ipi/f_volume_available_ln_ipi))   # R81 ipi diffusive transport to lymph node compartment
+    v82 <- ((q_LD_ipi*x_V_T_ipi)/f_volume_available_t_ipi)*vol_V_T   # R82 ipi convective transport from tumor to lymph node
+    v83 <- ((q_LD_ipi*x_V_LN_ipi)/f_volume_available_ln_ipi)*m_V_LN   # R83 ipi convective transport from lymph node to central
     v84 <- k_cl_ipi*x_V_C_ipi   # R84 Drug clearance from central compartment
     v85 <- ((kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))*m_syn_T_C1   # R85 binding and unbinding of PD1 PDL1 in synapse
     v86 <- ((kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))*m_syn_T_C1   # R86 binding and unbinding of PD1 PDL2 in synapse
-    v87 <- ((2*kon_pd1_pembro*((x_syn_T_C1_PD1*x_V_T_pembro)/gamma_t_pembro))-(koff_pd1_pembro*x_syn_T_C1_PD1_pembro))*m_syn_T_C1   # R87 binding and unbinding of PD1 to Nivo on T surface in synapse
-    v88 <- ((chi_pd1_pembro*kon_pd1_pembro*x_syn_T_C1_PD1*x_syn_T_C1_PD1_pembro)-(2*koff_pd1_pembro*x_syn_T_C1_PD1_pembro_PD1))*m_syn_T_C1   # R88 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
-    v89 <- ((2*kon_pdl1_durv*((x_syn_T_C1_PDL1*x_V_T_durv)/gamma_t_durv))-(koff_pdl1_durv*x_syn_T_C1_PDL1_durv))*m_syn_T_C1   # R89 binding and unbinding of PDL1 to Durv on C1 surface in synapse
-    v90 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_PDL1_durv_PDL1))*m_syn_T_C1   # R90 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
+    v87 <- ((2*kon_pd1_pembro*((x_syn_T_C1_PD1*x_V_T_pembro)/f_volume_available_t_pembro))-(koff_pd1_pembro*x_syn_T_C1_PD1_pembro))*m_syn_T_C1   # R87 binding and unbinding of PD1 to Nivo on T surface in synapse
+    v88 <- ((crossarm_efficiency_pd1_pembro*kon_pd1_pembro*x_syn_T_C1_PD1*x_syn_T_C1_PD1_pembro)-(2*koff_pd1_pembro*x_syn_T_C1_PD1_pembro_PD1))*m_syn_T_C1   # R88 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v89 <- ((2*kon_pdl1_durv*((x_syn_T_C1_PDL1*x_V_T_durv)/f_volume_available_t_durv))-(koff_pdl1_durv*x_syn_T_C1_PDL1_durv))*m_syn_T_C1   # R89 binding and unbinding of PDL1 to Durv on C1 surface in synapse
+    v90 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_PDL1_durv_PDL1))*m_syn_T_C1   # R90 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
     v91 <- ((2*kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD80)-(koff_cd28_cd80*x_syn_T_C1_CD28_CD80))*m_syn_T_C1   # R91 binding and unbinding of CD28 and CD80 in synapse
     v92 <- ((kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD28_CD80)-(2*koff_cd28_cd80*x_syn_T_C1_CD28_CD80_CD28))*m_syn_T_C1   # R92 binding and unbinding of CD28-CD80 and CD28 in synapse
     v93 <- ((kon_cd28_cd86*x_syn_T_C1_CD28*x_syn_T_C1_CD86)-(koff_cd28_cd86*x_syn_T_C1_CD28_CD86))*m_syn_T_C1   # R93 binding and unbinding of CD28 and CD86 in synapse
@@ -1464,18 +1463,18 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v98 <- ((kon_ctla4_cd80*x_syn_T_C1_CTLA4*x_syn_T_C1_CD80_CTLA4_CD80)-(koff_ctla4_cd80*x_syn_T_C1_CD80_CTLA4_CD80_CTLA4))*m_syn_T_C1   # R98 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v99 <- ((2*kon_ctla4_cd86*x_syn_T_C1_CTLA4*x_syn_T_C1_CD86)-(koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4))*m_syn_T_C1   # R99 binding and unbinding of CTLA4 and CD86 in synapse
     v100 <- ((kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4*x_syn_T_C1_CD86)-(2*koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4_CD86))*m_syn_T_C1   # R100 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v101 <- ((4*kon_ctla4_ipi*((x_syn_T_C1_CTLA4*x_V_T_ipi)/gamma_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))*m_syn_T_C1   # R101 binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v102 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi_CTLA4))*m_syn_T_C1   # R102 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v101 <- ((4*kon_ctla4_ipi*((x_syn_T_C1_CTLA4*x_V_T_ipi)/f_volume_available_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))*m_syn_T_C1   # R101 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v102 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi_CTLA4))*m_syn_T_C1   # R102 binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v103 <- ((2*kon_cd80_pdl1*x_syn_T_C1_CD80*x_syn_T_C1_TPDL1)-(koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80))*m_syn_T_C1   # R103 binding and unbinding of CD80 and PDL1 in synapse
     v104 <- ((kon_cd80_pdl1*x_syn_T_C1_TPDL1_CD80*x_syn_T_C1_TPDL1)-(2*koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80_TPDL1))*m_syn_T_C1   # R104 binding and unbinding of PDL1-CD80 and PDL1 in synapse
-    v105 <- ((2*kon_pdl1_durv*((x_syn_T_C1_TPDL1*x_V_T_durv)/gamma_t_durv))-(koff_pdl1_durv*x_syn_T_C1_TPDL1_durv))*m_syn_T_C1   # R105 binding and unbinding of PDL1 to Durv on C1 surface in synapse
-    v106 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_TPDL1_durv_TPDL1))*m_syn_T_C1   # R106 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
+    v105 <- ((2*kon_pdl1_durv*((x_syn_T_C1_TPDL1*x_V_T_durv)/f_volume_available_t_durv))-(koff_pdl1_durv*x_syn_T_C1_TPDL1_durv))*m_syn_T_C1   # R105 binding and unbinding of PDL1 to Durv on C1 surface in synapse
+    v106 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_TPDL1_durv_TPDL1))*m_syn_T_C1   # R106 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
     v107 <- ((kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))*m_syn_T_APC   # R107 binding and unbinding of PD1 PDL1 in synapse
     v108 <- ((kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))*m_syn_T_APC   # R108 binding and unbinding of PD1 PDL2 in synapse
-    v109 <- ((2*kon_pd1_pembro*((x_syn_T_APC_PD1*x_V_LN_pembro)/gamma_ln_pembro))-(koff_pd1_pembro*x_syn_T_APC_PD1_pembro))*m_syn_T_APC   # R109 binding and unbinding of PD1 to Nivo on T surface in synapse
-    v110 <- ((chi_pd1_pembro*kon_pd1_pembro*x_syn_T_APC_PD1*x_syn_T_APC_PD1_pembro)-(2*koff_pd1_pembro*x_syn_T_APC_PD1_pembro_PD1))*m_syn_T_APC   # R110 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
-    v111 <- ((2*kon_pdl1_durv*((x_syn_T_APC_PDL1*x_V_LN_durv)/gamma_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_PDL1_durv))*m_syn_T_APC   # R111 binding and unbinding of PDL1 to Durv on APC surface in synapse
-    v112 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_PDL1_durv_PDL1))*m_syn_T_APC   # R112 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
+    v109 <- ((2*kon_pd1_pembro*((x_syn_T_APC_PD1*x_V_LN_pembro)/f_volume_available_ln_pembro))-(koff_pd1_pembro*x_syn_T_APC_PD1_pembro))*m_syn_T_APC   # R109 binding and unbinding of PD1 to Nivo on T surface in synapse
+    v110 <- ((crossarm_efficiency_pd1_pembro*kon_pd1_pembro*x_syn_T_APC_PD1*x_syn_T_APC_PD1_pembro)-(2*koff_pd1_pembro*x_syn_T_APC_PD1_pembro_PD1))*m_syn_T_APC   # R110 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v111 <- ((2*kon_pdl1_durv*((x_syn_T_APC_PDL1*x_V_LN_durv)/f_volume_available_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_PDL1_durv))*m_syn_T_APC   # R111 binding and unbinding of PDL1 to Durv on APC surface in synapse
+    v112 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_PDL1_durv_PDL1))*m_syn_T_APC   # R112 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
     v113 <- ((2*kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD80)-(koff_cd28_cd80*x_syn_T_APC_CD28_CD80))*m_syn_T_APC   # R113 binding and unbinding of CD28 and CD80 in synapse
     v114 <- ((kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD28_CD80)-(2*koff_cd28_cd80*x_syn_T_APC_CD28_CD80_CD28))*m_syn_T_APC   # R114 binding and unbinding of CD28-CD80 and CD28 in synapse
     v115 <- ((kon_cd28_cd86*x_syn_T_APC_CD28*x_syn_T_APC_CD86)-(koff_cd28_cd86*x_syn_T_APC_CD28_CD86))*m_syn_T_APC   # R115 binding and unbinding of CD28 and CD86 in synapse
@@ -1486,16 +1485,16 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v120 <- ((kon_ctla4_cd80*x_syn_T_APC_CTLA4*x_syn_T_APC_CD80_CTLA4_CD80)-(koff_ctla4_cd80*x_syn_T_APC_CD80_CTLA4_CD80_CTLA4))*m_syn_T_APC   # R120 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v121 <- ((2*kon_ctla4_cd86*x_syn_T_APC_CTLA4*x_syn_T_APC_CD86)-(koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4))*m_syn_T_APC   # R121 binding and unbinding of CTLA4 and CD86 in synapse
     v122 <- ((kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4*x_syn_T_APC_CD86)-(2*koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4_CD86))*m_syn_T_APC   # R122 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v123 <- ((4*kon_ctla4_ipi*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/gamma_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))*m_syn_T_APC   # R123 binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v124 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi_CTLA4))*m_syn_T_APC   # R124 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v123 <- ((4*kon_ctla4_ipi*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/f_volume_available_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))*m_syn_T_APC   # R123 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v124 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi_CTLA4))*m_syn_T_APC   # R124 binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v125 <- ((2*kon_cd80_pdl1*x_syn_T_APC_CD80*x_syn_T_APC_TPDL1)-(koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80))*m_syn_T_APC   # R125 binding and unbinding of CD80 and PDL1 in synapse
     v126 <- ((kon_cd80_pdl1*x_syn_T_APC_TPDL1_CD80*x_syn_T_APC_TPDL1)-(2*koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80_TPDL1))*m_syn_T_APC   # R126 binding and unbinding of PDL1-CD80 and PDL1 in synapse
-    v127 <- ((2*kon_pdl1_durv*((x_syn_T_APC_TPDL1*x_V_LN_durv)/gamma_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_TPDL1_durv))*m_syn_T_APC   # R127 binding and unbinding of PDL1 to Durv on APC surface in synapse
-    v128 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_TPDL1_durv_TPDL1))*m_syn_T_APC   # R128 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
-    v129 <- (kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/gamma_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi)   # R129 binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
-    v130 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
-    v131 <- (kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/gamma_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi)   # R131 binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
-    v132 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
+    v127 <- ((2*kon_pdl1_durv*((x_syn_T_APC_TPDL1*x_V_LN_durv)/f_volume_available_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_TPDL1_durv))*m_syn_T_APC   # R127 binding and unbinding of PDL1 to Durv on APC surface in synapse
+    v128 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_TPDL1_durv_TPDL1))*m_syn_T_APC   # R128 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
+    v129 <- (kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/f_volume_available_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi)   # R129 binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
+    v130 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
+    v131 <- (kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/f_volume_available_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi)   # R131 binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
+    v132 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v133 <- k_ctla4_adcc*x_V_T_T0*H_Treg_T   # R133 CTLA4 ADCC in the tumor compartment
     v134 <- k_ctla4_adcc*x_V_P_T0*H_Treg_P   # R134 CTLA4 ADCC in the peripheral compartment
     v135 <- k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC)*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2))   # R135 MDSC recruitment into the tumor compartment
@@ -1512,11 +1511,11 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v146 <- k_a1_ent*x_V_C_ENT_Buccal*m_V_C   # R146 ENT Buccal absorption
     v147 <- k_a2_ent*x_V_C_ENT_GI*m_V_C   # R147 ENT Gastro-intestinal absorption
     v148 <- ((k_cln_ent*x_V_C_ENT)/(x_V_C_ENT+kc_ent))*m_V_C   # R148 ENT Non-linear clearance from central compartment
-    v149 <- q_P_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_P_ENT/gamma_p_ent))   # R149 ENT diffusive transport to peripheral compartment
-    v150 <- q_T_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_T_ENT/gamma_t_ent))   # R150 ENT diffusive transport to tumor compartment
-    v151 <- q_lymph_node_ent*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent))   # R151 ENT diffusive transport to lymph node compartment
-    v152 <- ((q_LD_ENT*x_V_T_ENT)/gamma_t_ent)*vol_V_T   # R152 ENT convective transport from tumor to lymph node
-    v153 <- ((q_LD_ENT*x_V_LN_ENT)/gamma_ln_ent)*m_V_LN   # R153 ENT convective transport from lymph node to central
+    v149 <- q_P_ENT*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_P_ENT/f_volume_available_p_ent))   # R149 ENT diffusive transport to peripheral compartment
+    v150 <- q_T_ENT*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_T_ENT/f_volume_available_t_ent))   # R150 ENT diffusive transport to tumor compartment
+    v151 <- q_lymph_node_ent*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_LN_ENT/f_volume_available_ln_ent))   # R151 ENT diffusive transport to lymph node compartment
+    v152 <- ((q_LD_ENT*x_V_T_ENT)/f_volume_available_t_ent)*vol_V_T   # R152 ENT convective transport from tumor to lymph node
+    v153 <- ((q_LD_ENT*x_V_LN_ENT)/f_volume_available_ln_ent)*m_V_LN   # R153 ENT convective transport from lymph node to central
     v154 <- k_cl_ent*x_V_C_ENT*m_V_C   # R154 Drug clearance from central compartment
 
     # ---- oncolytic-virus reactions (Yamada Table S3 rows 155-158) ----
@@ -1526,13 +1525,13 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
       k_c1_death*x_V_T_C2
     # R156 intratumoral virus: production proportional to infected-cell lysis,
     # pembrolizumab-enhanced clearance (net rate)
-    v156 <- virus_burst_size*delta_i*x_V_T_Cit -
-      delta_v*(1+imax_v*pembro_conc_nM/(ic50_v+pembro_conc_nM))*x_V_T_Virus_T
+    v156 <- virus_burst_size*kdeath_infected*x_V_T_Cit -
+      kel_virus*(1+imax_v*pembro_conc_nM/(ic50_v+pembro_conc_nM))*x_V_T_Virus_T
     # R157 infection of uninfected cancer cells by virus
-    v157 <- beta_infect*x_V_T_Cuit*x_V_T_Virus_T /
+    v157 <- kinfect*x_V_T_Cuit*x_V_T_Virus_T /
       (1+x_V_T_C_x+x_V_T_T_exh+x_V_T_C1+x_V_T_T0+x_V_T_T1)
     # R158 lysis of infected cancer cells
-    v158 <- delta_i*x_V_T_Cit
+    v158 <- kdeath_infected*x_V_T_Cit
 
     # ---- ODEs ----
     d/dt(q_V_C_T0) <- -v10-v14+v15-v16+v17
@@ -1660,14 +1659,14 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     d/dt(q_syn_T_APC_CTLA4_ipi_CTLA4) <- v124
 
     # ---- initial conditions (Supplementary Table S5 and its initial assignments) ----
-    q_V_P_Treg_CTLA4(0) <- treg_ctla4_tot
+    q_V_P_Treg_CTLA4(0) <- treg_ctla4_total
     # untreated run-in starts from 1e6 uninfected cancer cells (Yamada Methods,
     # Human QSP Model Simulations: 'The initial cancer cell number was set as
     # 10^6 cells'; the Wang 2020 platform started from 1 cell). The C2 tracker
     # is initialised to the same count.
     q_V_T_Cuit(0) <- 1e6
     q_V_T_C2(0) <- 1e6
-    q_V_T_Treg_CTLA4(0) <- treg_ctla4_tot
+    q_V_T_Treg_CTLA4(0) <- treg_ctla4_total
     q_V_LN_IL2(0) <- 670.052061644   # Wang 2020 Table S5 initial amount, not tabulated in Yamada (V_LN.IL2 = 1e-18 molarity)
     q_V_LN_P0(0) <- 670.052061644   # Wang 2020 Table S5 initial amount, not tabulated in Yamada (V_LN.P0 = 1e-18 molarity)
     q_V_LN_P1(0) <- 670.052061644   # Wang 2020 Table S5 initial amount, not tabulated in Yamada (V_LN.P1 = 1e-18 molarity)
@@ -1702,9 +1701,9 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     # F_ENT_buccal enters the buccal depot as a zero-order input over durP; the
     # remainder enters Dose2 as a bolus after the lag lagP (Figure 2A). ----
     f(q_V_C_ENT_Buccal) <- f_ent_buccal
-    dur(q_V_C_ENT_Buccal) <- durp
+    dur(q_V_C_ENT_Buccal) <- dur_absorption_entinostat
     f(q_V_C_Dose2) <- 1 - f_ent_buccal
-    alag(q_V_C_Dose2) <- lagp
+    alag(q_V_C_Dose2) <- tlag_entinostat
 
     # ---- outputs ----
     # tumour diameter [cm] from the total tumour volume assuming a sphere

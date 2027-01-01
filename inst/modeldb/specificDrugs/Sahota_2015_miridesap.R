@@ -17,7 +17,7 @@ Sahota_2015_miridesap <- function() {
     depot = list(analyte = "miridesap", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "miridesap", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "miridesap", units = "mg", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
+    target_total = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
     target_peripheral = list(analyte = "serum amyloid P (SAP)", units = "mg", specimen = "plasma", verified = FALSE),
     complex = list(analyte = "miridesap-SAP complex", units = "mg", specimen = "plasma", verified = FALSE)
   )
@@ -202,10 +202,10 @@ Sahota_2015_miridesap <- function() {
     # the bound SAP-CPHPC complex concentration in mol/L. Free quantities
     # are obtained by subtraction.
     # ------------------------------------------------------------------
-    central_bound_mass <- complex * vc * MW_CPHPC      # mg
-    central_free       <- central - central_bound_mass # mg
-    central_free_conc  <- central_free / (vc * MW_CPHPC) # mol/L
-    sap_free           <- total_target - complex       # mol/L
+    central_mass_bound <- complex * vc * MW_CPHPC      # mg
+    central_unbound       <- central - central_mass_bound # mg
+    Cc_unbound  <- central_unbound / (vc * MW_CPHPC) # mol/L
+    sap_unbound           <- target_total - complex       # mol/L
 
     # ------------------------------------------------------------------
     # Endogenous SAP production rate (mol/L/h). At baseline the central
@@ -222,7 +222,7 @@ Sahota_2015_miridesap <- function() {
     # baseline so the two-compartment system begins at equilibrium; the
     # complex compartment defaults to zero before dosing.
     # ------------------------------------------------------------------
-    total_target(0)      <- c0_sap / MW_SAP
+    target_total(0)      <- c0_sap / MW_SAP
     target_peripheral(0) <- c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
@@ -238,11 +238,11 @@ Sahota_2015_miridesap <- function() {
     # internalisation rate is much faster than dissociation.
     # ------------------------------------------------------------------
     d/dt(depot)             <- -ka * depot
-    d/dt(central)           <-  ka * depot - kel * central_free - k12 * central_free + k21 * peripheral1 - kint * vc * MW_CPHPC * complex
-    d/dt(peripheral1)       <-  k12 * central_free - k21 * peripheral1
-    d/dt(total_target)      <-  sap_production - kout * sap_free - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_free
-    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_free * vc / vp_sap
-    d/dt(complex)           <-  kon * sap_free * central_free_conc - kint * complex
+    d/dt(central)           <-  ka * depot - kel * central_unbound - k12 * central_unbound + k21 * peripheral1 - kint * vc * MW_CPHPC * complex
+    d/dt(peripheral1)       <-  k12 * central_unbound - k21 * peripheral1
+    d/dt(target_total)      <-  sap_production - kout * sap_unbound - kint * complex + k43 * target_peripheral * vp_sap / vc - k34 * sap_unbound
+    d/dt(target_peripheral) <- -k43 * target_peripheral + k34 * sap_unbound * vc / vp_sap
+    d/dt(complex)           <-  kon * sap_unbound * Cc_unbound - kint * complex
 
     f(depot) <- exp(lfdepot)
 
@@ -254,7 +254,7 @@ Sahota_2015_miridesap <- function() {
     # 1000 to convert to ng/mL).
     # ------------------------------------------------------------------
     Cc  <- central      / vc * 1000           # ng/mL (total CPHPC plasma)
-    sap <- total_target * MW_SAP * 1000       # ng/mL (total SAP plasma)
+    sap <- target_total * MW_SAP * 1000       # ng/mL (total SAP plasma)
 
     Cc  ~ prop(propSd)
     sap ~ prop(propSd_sap)

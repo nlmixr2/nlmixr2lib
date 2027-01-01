@@ -1,0 +1,35 @@
+kind: pattern
+pattern:
+- weight_index_<drug>
+- weight_index_<drugA>_<drugB>
+type: paper-named-param
+role: 'Weight index of a drug''s standardized concentration in a weighted modification
+  interaction surface (Zheng et al.): the composite effective concentration is W =
+  weight_index_<drugA> * X_A + weight_index_<drugB> * X_B + weight_index_<drugA>_<drugB>
+  * X_A * X_B, where each X is a standardized applied concentration, and the saturable
+  effect is E = emax * W / (ec50 + W). `weight_index_<drug>` weights that drug''s own
+  standardized concentration; a larger value marks the more active component. The
+  pairwise form `weight_index_<drugA>_<drugB>` weights the two-drug interaction term;
+  a positive value indicates synergism, negative antagonism, zero no interaction.
+  Untransformed (natural scale): the index can be negative, so no log transform
+  applies.'
+source_aliases:
+- alias: B
+  note: '`B1`, `B2`, `B12` -- the weight indices of the weighted modification model
+    (Yin 2017 Table 2, "The weight index of ..."; Zheng et al.).'
+  from: bullet
+example_models:
+- Yin_2017_QX314_bupivacaine_sensory_rat.R
+- Yin_2017_QX314_bupivacaine_motor_rat.R
+notes: 'Drug-keyed and spelled out (abbreviations expanded) per the 2026-12-25 naming
+  rule. The pairwise interaction name keeps both drug tokens in the ORDER THE PAPER
+  LISTS THEM, so a later model does not reverse it: Yin 2017 lists QX-314 before
+  bupivacaine, hence `weight_index_qx314_bupivacaine` (not `_bupivacaine_qx314`).
+  Chosen over the role-keyed alternative (`weight_index_main` / `_synergist` /
+  `_interaction`) because "main active component" and "synergist" are a paper''s
+  reading of the pharmacology, not a property of the parameter, and a role-keyed name
+  does not tell a reader which drug is which. The lumped amplitude Emax/gamma maps to
+  the existing canonical `emax` and the half-saturation constant X50 to `ec50`, so
+  only the weight-index family is new (operator ruling, task oasweep_PMC5363931).'
+gloss: canonical weight index of a drug (or drug-pair interaction) in a weighted modification interaction surface
+section: Paper-named mechanistic parameters

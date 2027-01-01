@@ -1,0 +1,32 @@
+names:
+- haz_gompertz
+type: paper-named-param
+role: Coefficient of time on the log hazard of a Gompertz time-to-event model, `hazard <- haz_base * exp(haz_gompertz * t)`; the Gompertz shape parameter.
+example_models:
+- Abrantes_2020_octocogAlfa.R
+- Hong_2026_datopotamab_os.R
+- Keutzer_2023_linezolid_anemia.R
+former_names:
+- name: lalpha_ev2
+  now: lhaz_gompertz_ev2
+  models: 1
+  step: greek-letters
+- name: gomp_haz
+  now: haz_gompertz
+  models: 9
+  step: hazard-family
+- name: gomp_haz_early
+  now: haz_gompertz_early
+  models: 1
+  step: hazard-family
+- name: gomp_haz_late
+  now: haz_gompertz_late
+  models: 1
+  step: hazard-family
+- name: lgomp_haz_ev2
+  now: lhaz_gompertz_ev2
+  models: 1
+  step: hazard-family
+gloss: canonical Gompertz hazard shape parameter, the coefficient of time on the log
+  hazard
+section: Paper-named mechanistic parameters

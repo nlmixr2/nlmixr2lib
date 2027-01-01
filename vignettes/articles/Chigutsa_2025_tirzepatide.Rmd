@@ -73,7 +73,7 @@ comment naming its source. They are collected here for review.
 | `lkout` | 0.0314 /week | Chigutsa 2025 Table 1 |
 | `limax_ffm` / `limax_fat` | 0.144 / 0.319 | Chigutsa 2025 Table 1 |
 | `lic50_ffm` / `lic50_fat` | 1760 / 518 ng/mL | Chigutsa 2025 Table 1 |
-| `plac_ffm` / `plac_fat` | 0.0658 / 0.213 | Chigutsa 2025 Table 1 |
+| `f_placebo_reduction_kin_ffm` / `f_placebo_reduction_kin_fat` | 0.0658 / 0.213 | Chigutsa 2025 Table 1 |
 | `lthalfwane` | 40.3 weeks | Chigutsa 2025 Table 1 |
 | Sex effects (6 terms) | -0.312, 0.0539, 1.78, 0.809, 1.14, 2.05 | Chigutsa 2025 Table 1, "Covariate effects" |
 | Asian effects (2 terms) | -0.110, -0.254 | Chigutsa 2025 Table 1, "Covariate effects" |

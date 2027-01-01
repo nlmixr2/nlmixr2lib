@@ -43,19 +43,7 @@ Goyal_2020_remdesivir <- function() {
 
   dosing <- c("central")
 
-  paper_specific_parameters <- c(
-    "lkpa",
-    "lkc",
-    "lkexp",
-    "lprodv",
-    "lmkill",
-    "lomega",
-    "ldeltaE",
-    "lrcoef",
-    "lcells_susceptible0",
-    "lI0",
-    "lM10"
-  )
+  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "lrcoef", "lcells_susceptible0")
 
   units <- list(
     time = "day",
@@ -150,11 +138,11 @@ Goyal_2020_remdesivir <- function() {
     # (micromolar) where V1, V2 combine the distribution volume and molar
     # mass (Methods: V1 = VP*MP/1e3, V2 = Va*Ma/1e3). All rates in 1/day.
     # =======================================================================
-    lkpa <- fixed(log(21))
+    lk_central_ntp <- fixed(log(21))
     label("Plasma-to-NTP metabolic conversion rate kpa (1/day)") # Table S3: kpa = 21 1/day
-    lkc <- fixed(log(29))
+    lkel <- fixed(log(29))
     label("Plasma remdesivir elimination rate kc (1/day)") # Table S3: kc = 29 1/day
-    lka <- fixed(log(1.2))
+    lkel_ntp <- fixed(log(1.2))
     label("Intracellular NTP elimination rate ka (1/day)") # Table S3: ka = 1.2 1/day
     lv_plasma_molar <- fixed(log(2.84))
     label("Plasma volume/molar-mass factor V1 (L)") # Table S3: V1 = 2.84 L
@@ -169,66 +157,66 @@ Goyal_2020_remdesivir <- function() {
     # Viral-dynamics typical values (supplement Table S2; Methods fixed
     # constants). Identical to Goyal_2020_sarscov2.
     # =======================================================================
-    lbeta <- fixed(log(10^(-7.23)))
+    lkinfect <- fixed(log(10^(-7.23)))
     label("Infection (infectivity) rate beta (1/virion/day)") # Table S2: log10 beta = -7.23
-    ldelta <- fixed(log(3.13))
+    lkdeath_infected <- fixed(log(3.13))
     label("Innate density-dependent infected-cell death coefficient delta (1/day)") # Table S2: delta = 3.13
-    lkexp <- fixed(log(0.08))
+    lpow_infected <- fixed(log(0.08))
     label("Density-dependence exponent k (unitless)") # Table S2: k = 0.08
     lprodv <- fixed(log(10^(2.59)))
     label("Viral production rate prodv (virions/cell/day)") # Table S2: log10 pi = 2.59
-    lgamma <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Viral clearance rate gamma (1/day)") # Methods: gamma = 15 1/day (fixed)
     lmkill <- fixed(log(3.39))
     label("Maximum acquired (effector) per-cell killing rate mkill (1/day)") # Table S2: m, median of clearers = 3.39
-    lomega <- fixed(log(10^(-4.55)))
+    lkgrow_precursor <- fixed(log(10^(-4.55)))
     label("Precursor proliferation rate omega (1/day/cell)") # Table S2: log10 omega = -4.55
     lq <- fixed(log(2.4e-5))
     label("Precursor-to-effector differentiation rate q (1/day)") # Table S2: q = 2.4e-5
-    lphi <- fixed(log(100))
+    lec50_kill_effector <- fixed(log(100))
     label("Effector level for half-maximal killing phi (cells)") # Methods: phi = 100 cells (fixed)
-    ldeltaE <- fixed(log(1))
+    lkdeath_effector <- fixed(log(1))
     label("Effector-cell death rate deltaE (1/day)") # Methods: deltaE = 1 1/day (fixed)
     lrcoef <- fixed(log(10))
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
 
     lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
-    lI0 <- fixed(log(1))
+    lrbase_infected <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
-    lM10 <- fixed(log(1))
+    lrbase_precursor1 <- fixed(log(1))
     label("Initial precursor-1 cells M1(tinit) (cells)") # Methods: M1(tinit) = 1 cell
   })
 
   model({
-    kpa <- exp(lkpa)
-    kc <- exp(lkc)
-    ka <- exp(lka)
+    k_central_ntp <- exp(lk_central_ntp)
+    kel <- exp(lkel)
+    kel_ntp <- exp(lkel_ntp)
     V1 <- exp(lv_plasma_molar)
     V2 <- exp(lv_ntp_molar)
     EC50 <- exp(lec50)
-    beta <- exp(lbeta)
-    delta <- exp(ldelta)
-    kexp <- exp(lkexp)
+    kinfect <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
+    pow_infected <- exp(lpow_infected)
     prodv <- exp(lprodv)
-    gamma <- exp(lgamma)
+    kel_virus <- exp(lkel_virus)
     mkill <- exp(lmkill)
-    omega <- exp(lomega)
+    kgrow_precursor <- exp(lkgrow_precursor)
     q <- exp(lq)
-    phi <- exp(lphi)
-    deltaE <- exp(ldeltaE)
+    ec50_kill_effector <- exp(lec50_kill_effector)
+    kdeath_effector <- exp(lkdeath_effector)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
-    I0 <- exp(lI0)
-    M10 <- exp(lM10)
+    rbase_infected <- exp(lrbase_infected)
+    rbase_precursor1 <- exp(lrbase_precursor1)
 
     # =======================================================================
     # Remdesivir PK (Goyal 2020 Methods 'PK modeling of remdesivir').
     #   dCP/dt = -kpa*CP - kc*CP     (plasma: metabolized + cleared)
     #   dCa/dt =  kpa*CP - ka*Ca     (intracellular NTP: formed, slowly cleared)
     # =======================================================================
-    d/dt(central) <- -kpa * central - kc * central
-    d/dt(ntp) <- kpa * central - ka * ntp
+    d/dt(central) <- -k_central_ntp * central - kel * central
+    d/dt(ntp) <- k_central_ntp * central - kel_ntp * ntp
 
     Cplasma <- central / V1
     Cntp <- ntp / V2
@@ -237,25 +225,25 @@ Goyal_2020_remdesivir <- function() {
     # (Methods 'PD modeling': eff = Cntp/(Cntp + EC50)); inhibits production.
     eff <- Cntp / (Cntp + EC50)
 
-    innate_percell <- delta * infected^kexp
-    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + phi^rcoef)
+    innate_percell <- kdeath_infected * infected^pow_infected
+    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
     # Viral dynamics with drug-inhibited production (Goyal 2020 Eq. 1 with
     # prodv scaled by (1 - eff)).
     # =======================================================================
-    d/dt(target) <- -beta * virus * target
-    d/dt(infected) <- beta * virus * target - innate_percell * infected -
+    d/dt(target) <- -kinfect * virus * target
+    d/dt(infected) <- kinfect * virus * target - innate_percell * infected -
       acquired_percell * infected
-    d/dt(virus) <- prodv * (1 - eff) * infected - gamma * virus
-    d/dt(precursor1) <- omega * infected * precursor1 - q * precursor1
+    d/dt(virus) <- prodv * (1 - eff) * infected - kel_virus * virus
+    d/dt(precursor1) <- kgrow_precursor * infected * precursor1 - q * precursor1
     d/dt(precursor2) <- q * (precursor1 - precursor2)
-    d/dt(effector) <- q * precursor2 - deltaE * effector
+    d/dt(effector) <- q * precursor2 - kdeath_effector * effector
 
     target(0) <- S0
-    infected(0) <- I0
-    virus(0) <- prodv * I0 / gamma
-    precursor1(0) <- M10
+    infected(0) <- rbase_infected
+    virus(0) <- prodv * rbase_infected / kel_virus
+    precursor1(0) <- rbase_precursor1
     precursor2(0) <- 0
     effector(0) <- 0
 

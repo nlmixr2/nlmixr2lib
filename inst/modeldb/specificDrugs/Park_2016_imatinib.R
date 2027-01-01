@@ -95,8 +95,8 @@ Park_2016_imatinib <- function() {
     # multiplier, so the asymptotic rate constant is 1 1/h; it is encoded
     # here as a fixed kamax so the unit is explicit.
     lkamax <- fixed(log(1)); label("Asymptotic Weibull absorption rate constant KAMAX (1/h)") # p. 98 equation and Figure 1: implicit unit coefficient of '1 - exp(-(k*t)^gamma)'
-    lra <- log(0.998); label("Weibull absorption scale parameter KA1 (1/h)") # Table 5 theta5 Scale parameter = 0.998
-    lgam1 <- log(2.24); label("Weibull absorption shape parameter GAMMA (unitless)") # Table 5 theta6 Shape parameter = 2.24
+    lrate_weibull <- log(0.998); label("Weibull absorption scale parameter KA1 (1/h)") # Table 5 theta5 Scale parameter = 0.998
+    lshape_weibull <- log(2.24); label("Weibull absorption shape parameter GAMMA (unitless)") # Table 5 theta6 Shape parameter = 2.24
 
     # Covariate effects: Park 2016 Table 5 covariate equations
     # Vc = theta2 * (Age/24)^theta9 and Q = theta4 * (Age/24)^theta10.
@@ -117,8 +117,8 @@ Park_2016_imatinib <- function() {
       0.212,
       0.448
     ) # Table 5 omega33 = 0.129, omega34 = 0.212, omega44 = 0.448
-    etalra ~ 0.362 # Table 5 omega55 IIV on scale parameter = 0.362
-    etalgam1 ~ 0.483 # Table 5 omega66 IIV on shape parameter = 0.483
+    etalrate_weibull ~ 0.362 # Table 5 omega55 IIV on scale parameter = 0.362
+    etalshape_weibull ~ 0.483 # Table 5 omega66 IIV on shape parameter = 0.483
 
     # Residual error: DV = IPRED * (1 + eps_prop) + eps_add (Methods p. 98);
     # Table 5 reports the variances sigma^2, converted here to SDs.
@@ -134,8 +134,8 @@ Park_2016_imatinib <- function() {
     q <- exp(lq + etalq) * (AGE / 24)^cov_age_q
 
     kamax <- exp(lkamax)
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -147,7 +147,7 @@ Park_2016_imatinib <- function() {
     # dose equals time; tad(depot) restarts the rise at each dose of a
     # repeated regimen. ka is zero before the first dose.
     ka <- 0.0
-    if (tad(depot) >= 0.0) ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))
+    if (tad(depot) >= 0.0) ka <- kamax * (1 - exp(-(rate_weibull * tad(depot))^shape_weibull))
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

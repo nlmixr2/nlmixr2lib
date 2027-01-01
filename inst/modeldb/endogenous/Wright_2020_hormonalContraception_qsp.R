@@ -54,50 +54,34 @@ Wright_2020_hormonalContraception_qsp <- function() {
   paper_specific_parameters <- c(
     "v0_lh",
     "v1_lh",
-    "km_lh",
     "ki_lh_p",
-    "k_lh",
+    "krelease_lh",
     "c_lh_papp",
     "c_lh_e",
-    "a_lh",
-    "v_fsh",
-    "tau",
     "ki_fsh_inha",
     "k_fsh",
     "c_fsh_p",
     "c_fsh_e",
     "a_fsh",
-    "v_blood",
     "b_rcf",
     "ki_rcf_p",
-    "xi",
-    "c1",
-    "c2",
-    "c3",
-    "c4",
-    "d1",
-    "d2",
-    "k1",
-    "k2",
-    "k3",
-    "k4",
-    "alpha",
-    "gamma",
-    "e0",
-    "e1",
-    "e2",
-    "e3",
+    "pow_inhibition_papp",
+    "k_rcf_grf",
+    "k_grf_domf",
+    "k_domf_sc1",
+    "k_lut1_lut2",
+    "k_lut2_lut3",
+    "k_lut3_lut4",
+    "pow_lh_rcf_grf",
+    "pow_lh_domf",
+    "coef_estradiol_grf",
+    "coef_estradiol_domf",
+    "coef_estradiol_lut4",
     "prog_base",
-    "p1",
-    "p2",
-    "km_papp",
-    "mu",
-    "h0",
-    "h1",
-    "h2",
-    "h3",
     "pdose",
-    "edose"
+    "edose",
+    "k_sc1_sc2",
+    "k_sc2_lut1"
   )
 
   units <- list(
@@ -178,12 +162,12 @@ Wright_2020_hormonalContraception_qsp <- function() {
     v1_lh <- fixed(4500) ; label("E2-stimulated maximal LH synthesis rate (IU/day)") # Table 1 V1,LH = 4500 IU/day
     km_lh <- fixed(175) ; label("E2 for half-maximal LH synthesis, Hill (mL/pg)") # Table 1 KmLH = 175 mL/pg (estimated)
     ki_lh_p <- fixed(12.2) ; label("Papp inhibition constant on LH synthesis (mL/ng)") # Table 1 KiLH,P = 12.2 mL/ng
-    k_lh <- fixed(2.42) ; label("LH release rate from the reserve pool (1/day)") # Table 1 kLH = 2.42 /day
+    krelease_lh <- fixed(2.42) ; label("LH release rate from the reserve pool (1/day)") # Table 1 kLH = 2.42 /day
     c_lh_papp <- fixed(0.26) ; label("Papp promotion of LH release (mL/ng)") # Table 1 cLH,P = 0.26 mL/ng
     c_lh_e <- fixed(0.004) ; label("E2 inhibition of LH release (mL/pg)") # Table 1 cLH,E = 0.004 mL/pg
-    a_lh <- fixed(14) ; label("LH blood clearance rate (1/day)") # Table 1 aLH = 14 /day (ref 30)
+    kel_lh <- fixed(14) ; label("LH blood clearance rate (1/day)") # Table 1 aLH = 14 /day (ref 30)
     v_fsh <- fixed(375) ; label("Basal FSH synthesis rate (IU/day)") # Table 1 vFSH = 375 IU/day
-    tau <- fixed(1.5) ; label("Inhibin A action delay in FSH synthesis (day)") # Table 1 tau = 1.5 day
+    tlag_inha <- fixed(1.5) ; label("Inhibin A action delay in FSH synthesis (day)") # Table 1 tau = 1.5 day
     ki_fsh_inha <- fixed(1.75) ; label("InhA inhibition constant on FSH synthesis (IU/mL)") # Table 1 KiFSH,InhA = 1.75 IU/mL (estimated)
     k_fsh <- fixed(1.9) ; label("FSH release rate from the reserve pool (1/day)") # Table 1 kFSH = 1.9 /day
     c_fsh_p <- fixed(12) ; label("Papp promotion of FSH release (mL/ng)") # Table 1 cFSH,P = 12 mL/ng
@@ -194,34 +178,34 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # --- Ovarian model (Eqs 5-13).
     b_rcf <- fixed(0.34) ; label("FSH-driven recruited-follicle growth, basal term (ug*L/(IU*day))") # Table 1 b_rcf = 0.34 (estimated)
     ki_rcf_p <- fixed(1) ; label("Papp inhibition constant on recruited-follicle growth (mL/ng)") # Table 1 KiRcF,P = 1 mL/ng (new)
-    xi <- fixed(2.2) ; label("Hill exponent of Papp inhibition in Eq 5 (unitless)") # Table 1 xi = 2.2 (new, estimated)
-    c1 <- fixed(0.25) ; label("FSH-driven recruited-follicle growth, autocatalytic term (L/(IU*day))") # Table 1 c1 = 0.25 (estimated)
-    c2 <- fixed(0.07) ; label("LH-driven RcF->GrF transition rate ((L/IU)^0.79/day)") # Table 1 c2 = 0.07
-    c3 <- fixed(0.027) ; label("LH-driven GrF->DomF transition rate (L/(IU*day))") # Table 1 c3 = 0.027
-    c4 <- fixed(0.51) ; label("LH-driven DomF->ovulation transition rate ((L/IU)^0.02/day)") # Table 1 c4 = 0.51
-    d1 <- fixed(0.5) ; label("Sc1->Sc2 ovulation transition rate (1/day)") # Table 1 d1 = 0.5 /day
-    d2 <- fixed(0.56) ; label("Sc2->Lut1 ovulation transition rate (1/day)") # Table 1 d2 = 0.56 /day
-    k1 <- fixed(0.69) ; label("Lut1->Lut2 luteal transition rate (1/day)") # Table 1 k1 = 0.69 /day (estimated)
-    k2 <- fixed(0.86) ; label("Lut2->Lut3 luteal transition rate (1/day)") # Table 1 k2 = 0.86 /day (estimated)
-    k3 <- fixed(0.85) ; label("Lut3->Lut4 luteal transition rate (1/day)") # Table 1 k3 = 0.85 /day
-    k4 <- fixed(0.85) ; label("Lut4 clearance rate (1/day)") # Table 1 k4 = 0.85 /day
-    alpha <- fixed(0.79) ; label("LH exponent in the RcF->GrF transition (unitless)") # Table 1 alpha = 0.79
-    gamma <- fixed(0.02) ; label("LH exponent in the DomF->ovulation transition (unitless)") # Table 1 gamma = 0.02
+    pow_inhibition_papp <- fixed(2.2) ; label("Hill exponent of Papp inhibition in Eq 5 (unitless)") # Table 1 xi = 2.2 (new, estimated)
+    kgrow_rcf_fsh <- fixed(0.25) ; label("FSH-driven recruited-follicle growth, autocatalytic term (L/(IU*day))") # Table 1 c1 = 0.25 (estimated)
+    k_rcf_grf <- fixed(0.07) ; label("LH-driven RcF->GrF transition rate ((L/IU)^0.79/day)") # Table 1 c2 = 0.07
+    k_grf_domf <- fixed(0.027) ; label("LH-driven GrF->DomF transition rate (L/(IU*day))") # Table 1 c3 = 0.027
+    k_domf_sc1 <- fixed(0.51) ; label("LH-driven DomF->ovulation transition rate ((L/IU)^0.02/day)") # Table 1 c4 = 0.51
+    k_sc1_sc2 <- fixed(0.5) ; label("Sc1->Sc2 ovulation transition rate (1/day)") # Table 1 d1 = 0.5 /day
+    k_sc2_lut1 <- fixed(0.56) ; label("Sc2->Lut1 ovulation transition rate (1/day)") # Table 1 d2 = 0.56 /day
+    k_lut1_lut2 <- fixed(0.69) ; label("Lut1->Lut2 luteal transition rate (1/day)") # Table 1 k1 = 0.69 /day (estimated)
+    k_lut2_lut3 <- fixed(0.86) ; label("Lut2->Lut3 luteal transition rate (1/day)") # Table 1 k2 = 0.86 /day (estimated)
+    k_lut3_lut4 <- fixed(0.85) ; label("Lut3->Lut4 luteal transition rate (1/day)") # Table 1 k3 = 0.85 /day
+    kdeg_lut4 <- fixed(0.85) ; label("Lut4 clearance rate (1/day)") # Table 1 k4 = 0.85 /day
+    pow_lh_rcf_grf <- fixed(0.79) ; label("LH exponent in the RcF->GrF transition (unitless)") # Table 1 alpha = 0.79
+    pow_lh_domf <- fixed(0.02) ; label("LH exponent in the DomF->ovulation transition (unitless)") # Table 1 gamma = 0.02
 
     # --- Ovarian hormone auxiliary equations (Eqs 14-17).
     e0 <- fixed(30) ; label("Basal estradiol (pg/mL)") # Table 1 e0 = 30 pg/mL
-    e1 <- fixed(0.30) ; label("GrF contribution to estradiol (1/L)") # Table 1 e1 = 0.30 /L (estimated)
-    e2 <- fixed(0.80) ; label("DomF contribution to estradiol (1/L)") # Table 1 e2 = 0.80 /L (estimated)
-    e3 <- fixed(1.67) ; label("Lut4 contribution to estradiol (1/L)") # Table 1 e3 = 1.67 /L (estimated)
+    coef_estradiol_grf <- fixed(0.30) ; label("GrF contribution to estradiol (1/L)") # Table 1 e1 = 0.30 /L (estimated)
+    coef_estradiol_domf <- fixed(0.80) ; label("DomF contribution to estradiol (1/L)") # Table 1 e2 = 0.80 /L (estimated)
+    coef_estradiol_lut4 <- fixed(1.67) ; label("Lut4 contribution to estradiol (1/L)") # Table 1 e3 = 1.67 /L (estimated)
     prog_base <- fixed(0.8) ; label("Basal progesterone (ng/mL)") # Table 1 prog_base = 0.8 ng/mL (estimated)
-    p1 <- fixed(0.15) ; label("Lut3 contribution to progesterone (1/kL)") # Table 1 p1 = 0.15 /kL (estimated)
-    p2 <- fixed(0.13) ; label("Lut4 contribution to progesterone (1/kL)") # Table 1 p2 = 0.13 /kL (estimated)
+    slope_lut3_progesterone <- fixed(0.15) ; label("Lut3 contribution to progesterone (1/kL)") # Table 1 p1 = 0.15 /kL (estimated)
+    slope_lut4_progesterone <- fixed(0.13) ; label("Lut4 contribution to progesterone (1/kL)") # Table 1 p2 = 0.13 /kL (estimated)
     km_papp <- fixed(75) ; label("E2 for half-maximal P4-receptor upregulation, Hill (mL/ng)") # Table 1 KmPapp = 75 mL/ng (new)
-    mu <- fixed(8) ; label("Hill exponent of the E2 effect in Papp, Eq 16 (unitless)") # Table 1 mu = 8 (new)
-    h0 <- fixed(0.4) ; label("Basal inhibin A (IU/mL)") # Table 1 h0 = 0.4 IU/mL
-    h1 <- fixed(0.009) ; label("DomF contribution to inhibin A (IU/(ug*mL))") # Table 1 h1 = 0.009
-    h2 <- fixed(0.029) ; label("Lut2 contribution to inhibin A (IU/(ug*mL))") # Table 1 h2 = 0.029
-    h3 <- fixed(0.018) ; label("Lut3 contribution to inhibin A (IU/(ug*mL))") # Table 1 h3 = 0.018
+    hill_papp <- fixed(8) ; label("Hill exponent of the E2 effect in Papp, Eq 16 (unitless)") # Table 1 mu = 8 (new)
+    rbase_inha <- fixed(0.4) ; label("Basal inhibin A (IU/mL)") # Table 1 h0 = 0.4 IU/mL
+    slope_domf_inha <- fixed(0.009) ; label("DomF contribution to inhibin A (IU/(ug*mL))") # Table 1 h1 = 0.009
+    slope_lut2_inha <- fixed(0.029) ; label("Lut2 contribution to inhibin A (IU/(ug*mL))") # Table 1 h2 = 0.029
+    slope_lut3_inha <- fixed(0.018) ; label("Lut3 contribution to inhibin A (IU/(ug*mL))") # Table 1 h3 = 0.018
 
     # --- Exogenous contraceptive concentrations (default 0 = normal cycle).
     pdose <- fixed(0) ; label("Exogenous progestin blood concentration (ng/mL)") # Table 1 pdose in {0, 0.6, 1.3} ng/mL
@@ -235,18 +219,18 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # the "apparent progesterone": P4 scaled by E2-driven receptor expression,
     # used everywhere progesterone acts. estr >= e0 > 0 keeps estr^mu finite.
     # ===================================================================
-    estr <- e0 + e1 * grf + e2 * domf + e3 * lut4 + edose
-    prog <- prog_base + p1 * lut3 + p2 * lut4 + pdose
-    papp <- prog / 2 * (1 + estr^mu / (km_papp^mu + estr^mu))
-    inha <- h0 + h1 * domf + h2 * lut2 + h3 * lut3
+    estr <- e0 + coef_estradiol_grf * grf + coef_estradiol_domf * domf + coef_estradiol_lut4 * lut4 + edose
+    prog <- prog_base + slope_lut3_progesterone * lut3 + slope_lut4_progesterone * lut4 + pdose
+    papp <- prog / 2 * (1 + estr^hill_papp / (km_papp^hill_papp + estr^hill_papp))
+    inha <- rbase_inha + slope_domf_inha * domf + slope_lut2_inha * lut2 + slope_lut3_inha * lut3
 
     # Delayed inhibin A, InhA(t - tau), in the FSH synthesis term (Eq 3). The
     # constant h0 is undelayed; the state contributions are delayed by tau.
     # delay() requires an ODE state, so each stage is delayed individually.
-    inha_delay <- h0 +
-      h1 * delay(domf, tau) +
-      h2 * delay(lut2, tau) +
-      h3 * delay(lut3, tau)
+    inha_delay <- rbase_inha +
+      slope_domf_inha * delay(domf, tlag_inha) +
+      slope_lut2_inha * delay(lut2, tlag_inha) +
+      slope_lut3_inha * delay(lut3, tlag_inha)
 
     # LH enters the follicle transitions through non-integer powers (alpha,
     # gamma); guard against solver round-off pushing the state slightly
@@ -262,10 +246,10 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # ===================================================================
     d/dt(rp_lh) <-
       (v0_lh + v1_lh * estr^8 / (km_lh^8 + estr^8)) / (1 + papp / ki_lh_p) -
-      k_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr)
+      krelease_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr)
     d/dt(lh) <-
-      (1 / v_blood) * k_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr) -
-      a_lh * lh
+      (1 / v_blood) * krelease_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr) -
+      kel_lh * lh
     d/dt(rp_fsh) <-
       v_fsh / (1 + inha_delay / ki_fsh_inha) -
       k_fsh * (1 + c_fsh_p * papp) * rp_fsh / (1 + c_fsh_e * estr^2)
@@ -279,16 +263,16 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # the stages under LH control.
     # ===================================================================
     d/dt(rcf) <-
-      (b_rcf + c1 * rcf) * fsh / (1 + papp / ki_rcf_p)^xi -
-      c2 * lh_pos^alpha * rcf
-    d/dt(grf) <- c2 * lh_pos^alpha * rcf - c3 * lh * grf
-    d/dt(domf) <- c3 * lh * grf - c4 * lh_pos^gamma * domf
-    d/dt(sc1) <- c4 * lh_pos^gamma * domf - d1 * sc1
-    d/dt(sc2) <- d1 * sc1 - d2 * sc2
-    d/dt(lut1) <- d2 * sc2 - k1 * lut1
-    d/dt(lut2) <- k1 * lut1 - k2 * lut2
-    d/dt(lut3) <- k2 * lut2 - k3 * lut3
-    d/dt(lut4) <- k3 * lut3 - k4 * lut4
+      (b_rcf + kgrow_rcf_fsh * rcf) * fsh / (1 + papp / ki_rcf_p)^pow_inhibition_papp -
+      k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf
+    d/dt(grf) <- k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf - k_grf_domf * lh * grf
+    d/dt(domf) <- k_grf_domf * lh * grf - k_domf_sc1 * lh_pos^pow_lh_domf * domf
+    d/dt(sc1) <- k_domf_sc1 * lh_pos^pow_lh_domf * domf - k_sc1_sc2 * sc1
+    d/dt(sc2) <- k_sc1_sc2 * sc1 - k_sc2_lut1 * sc2
+    d/dt(lut1) <- k_sc2_lut1 * sc2 - k_lut1_lut2 * lut1
+    d/dt(lut2) <- k_lut1_lut2 * lut1 - k_lut2_lut3 * lut2
+    d/dt(lut3) <- k_lut2_lut3 * lut2 - k_lut3_lut4 * lut3
+    d/dt(lut4) <- k_lut3_lut4 * lut3 - kdeg_lut4 * lut4
 
     # ===================================================================
     # Initial conditions. The model has a globally attracting limit cycle

@@ -77,15 +77,15 @@ table below collects them.
 
 | Parameter | Gunn rat | Human | Source |
 |---|---|---|---|
-| `kw` first-order LNP elimination | 2.41E-05 1/s | 2.41E-05 1/s | Table 1 (Estimated) |
+| `kel_lnp` first-order LNP elimination | 2.41E-05 1/s | 2.41E-05 1/s | Table 1 (Estimated) |
 | `k12` LNP central to peripheral | 4.79E-05 1/s | 4.79E-05 1/s | Table 1 (Estimated) |
 | `k21` LNP peripheral to central | 2.65E-07 1/s | 2.65E-07 1/s | Table 1 (Estimated) |
-| `ka` hepatocyte attachment | 1.17E-05 1/s | 1.17E-05 1/s | Table 1 (Estimated) |
-| `ke` endocytosis | 7.70E-05 1/s | 7.70E-05 1/s | Table 1 (Estimated) |
-| `de` endosomal degradation | 9.32E-05 1/s | 9.32E-05 1/s | Table 1 (Estimated) |
-| `kl` endosomal escape | 1.93E-05 1/s | 1.93E-05 1/s | Table 1 (Estimated) |
+| `kattachment_hepatocyte` hepatocyte attachment | 1.17E-05 1/s | 1.17E-05 1/s | Table 1 (Estimated) |
+| `k_lnp_attached_lnp_endosome` endocytosis | 7.70E-05 1/s | 7.70E-05 1/s | Table 1 (Estimated) |
+| `kdeg_lnp_endosome` endosomal degradation | 9.32E-05 1/s | 9.32E-05 1/s | Table 1 (Estimated) |
+| `k_lnp_endosome_mrna_cyto` endosomal escape | 1.93E-05 1/s | 1.93E-05 1/s | Table 1 (Estimated) |
 | `dmRNA` mRNA degradation | 1.07E-05 1/s | 1.07E-05 1/s | Table 1 (Estimated) |
-| `kt` translation | 17.73 1/s | 17.73 1/s | Table 1 (Estimated) |
+| `ksyn_ugt1a1` translation | 17.73 1/s | 17.73 1/s | Table 1 (Estimated) |
 | `dUGTc` UGT1A1 degradation | 6.76E-06 1/s | 6.76E-06 1/s | Table 1 (Estimated) |
 | `kclearBil` | 3.5E-06 1/s | 1.23E-6 1/s | Table 1 (Fixed) |
 | `kclearMGT` | 3.5E-05 1/s | 1.23E-5 1/s | Table 1 (Fixed) |
@@ -94,7 +94,7 @@ table below collects them.
 | `kcat` | 0.0011 1/s | 0.0011 1/s | Table 1 (Fixed) |
 | `koff` | 0.2589 1/s | 0.2589 1/s | Table 1 (Fixed) |
 | `kprod` bilirubin production | Variable | Variable | Table 1; derived from the baseline (below) |
-| `ktbg` background translation | not reported | not reported | Supplementary model files, reaction (8); fixed to 0 |
+| `ksyn_ugt1a1_endogenous` background translation | not reported | not reported | Supplementary model files, reaction (8); fixed to 0 |
 | `ksynhigh`, `kelSbil` | not reported | not reported | Supplementary model files, reactions (15)-(16); fixed to 0 |
 | Plasma volume `Vc` | 0.0078 L | 3.0 L | Supplementary model files, `% Compartments` |
 | Baseline total bilirubin | 455 nmol | 1.026E+06 nmol (20 mg/dL) | Figure 2A / Figure 5, digitized |
@@ -113,14 +113,14 @@ supplement.
 
 | # | Reaction | Rate |
 |---|---|---|
-| 1 | `lnp_central` -> 0; `lnp_central` <-> `lnp_peripheral`; `lnp_peripheral` -> 0 | `kw`, `k12`/`k21`, `kw` |
-| 2 | `lnp_central` -> `lnp_attached` | `ka` |
-| 3 | `lnp_attached` -> `lnp_endosome` | `ke` |
-| 4 | `lnp_endosome` -> 0 | `de` |
-| 5 | `lnp_endosome` -> `mrna_cyto` | `kl` |
+| 1 | `lnp_central` -> 0; `lnp_central` <-> `lnp_peripheral`; `lnp_peripheral` -> 0 | `kel_lnp`, `k12`/`k21`, `kel_lnp` |
+| 2 | `lnp_central` -> `lnp_attached` | `kattachment_hepatocyte` |
+| 3 | `lnp_attached` -> `lnp_endosome` | `k_lnp_attached_lnp_endosome` |
+| 4 | `lnp_endosome` -> 0 | `kdeg_lnp_endosome` |
+| 5 | `lnp_endosome` -> `mrna_cyto` | `k_lnp_endosome_mrna_cyto` |
 | 7 | `mrna_cyto` -> 0 | `dmRNA` |
-| 8 | 0 -> `ugt_cyto` | `ktbg` (fixed to 0) |
-| 9 | `mrna_cyto` -> `mrna_cyto` + `ugt_cyto` | `kt` |
+| 8 | 0 -> `ugt_cyto` | `ksyn_ugt1a1_endogenous` (fixed to 0) |
+| 9 | `mrna_cyto` -> `mrna_cyto` + `ugt_cyto` | `ksyn_ugt1a1` |
 | 10 | `ugt_cyto` -> 0; `bil_ugt` -> `bil` | `dUGTc` |
 | 11 | `ugt_cyto` + `bil` <-> `bil_ugt` | `kon`/`koff` |
 | 12 | `bil_ugt` -> `ugt_cyto` + `mgt` | `kcat` |
@@ -176,7 +176,7 @@ levels in the modeled individual or group". Both model files therefore take the
 **pre-dose steady-state total bilirubin** as the input parameter
 (`bl_bilirubin`, in nmol) and derive `kprod` inside `model()`.
 
-Before dosing there is no UGT1A1 (`ktbg` is fixed to 0, because both CN1 and the
+Before dosing there is no UGT1A1 (`ksyn_ugt1a1_endogenous` is fixed to 0, because both CN1 and the
 Gunn rat are defined by the absence of UGT1A1 activity), so the only bilirubin
 species present is the unconjugated form and
 
@@ -405,14 +405,14 @@ fig2_anchors |> mutate(pct_diff = 100 * (model - figure) / figure)
 
 The initial log-linear slope of the plasma-mRNA curve is an independent check on
 three separately-reported rate constants at once: everything leaving the central
-LNP compartment is `kw + k12 + ka`.
+LNP compartment is `kw + k12 + kattachment_hepatocyte`.
 
 ```{r fig2-slope}
 early <- filter(fig2_adult, day > 0, day <= 0.5)
 slope_per_day <- coef(lm(log(plasma_mrna) ~ day, data = early))[["day"]]
 expected <- -(2.41e-05 + 4.79e-05 + 1.17e-05) * 86400
 
-c(model = slope_per_day, `kw + k12 + ka` = expected)
+c(model = slope_per_day, `kw + k12 + kattachment_hepatocyte` = expected)
 stopifnot(abs(slope_per_day / expected - 1) < 0.02)
 ```
 
@@ -687,9 +687,9 @@ table, figure or sentence of the paper or its supplement. All three are encoded
 as `fixed(0)`, which is the documented convention for an unreported parameter,
 and each is overridable:
 
-* **`ktbg`, endogenous background UGT1A1 translation** (reaction 8). Fixed to 0.
+* **`ksyn_ugt1a1_endogenous`, endogenous background UGT1A1 translation** (reaction 8). Fixed to 0.
   This is a derivation rather than a guess: both CN1 and the Gunn rat are
-  defined by the absence of UGT1A1 activity, and any non-zero `ktbg` would
+  defined by the absence of UGT1A1 activity, and any non-zero `ksyn_ugt1a1_endogenous` would
   conjugate bilirubin before dosing, contradicting Table 1's own rule that
   `kprod` reproduces a steady state governed by `kclearBil` alone.
 * **`ksynhigh` and `kelSbil`, the time-varying bilirubin-production surge**
@@ -715,7 +715,7 @@ recovered:
   a calibrated log axis; at `t = 0` for the 0.3 mg/kg dose it reads
   9.3E-02 nmol, i.e. **0.31 nmol per mg/kg**. This digitization is
   cross-validated two ways: the initial log-linear slope of the same curve
-  recovers `kw + k12 + ka` to within 1% (gated above), and the implied molar
+  recovers `kw + k12 + kattachment_hepatocyte` to within 1% (gated above), and the implied molar
   mass (0.075 mg into 0.093 nmol for a 250 g rat) is ~800 kDa, which is the
   right size for a ~2400-nucleotide modRNA.
 * **CN1 human (poorly determined).** The deposited KroneckerBio files initialise

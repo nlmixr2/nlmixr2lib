@@ -37,6 +37,7 @@ example_models:
 - Wang_2019_lamotrigine.R
 - FDA_2019_lamotrigine_sponsor.R
 - FDA_2019_lamotrigine_reviewer.R
+- Avachat_2026_lamotrigine.R
 notes: Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes. Schoemaker
   2017 retained the VPA effect in the final model even though it did not formally
   meet the SCM inclusion criteria (forward p < 0.01) because quantifying its contribution

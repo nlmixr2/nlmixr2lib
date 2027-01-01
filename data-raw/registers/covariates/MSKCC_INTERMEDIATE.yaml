@@ -1,27 +1,25 @@
 names:
 - MSKCC_INTERMEDIATE
 type: binary
-scope: specific
+scope: general
 units: (binary)
-description: 1 = Memorial Sloan Kettering Cancer Center (MSKCC, Motzer) prognostic
-  risk group intermediate at baseline in renal cell carcinoma, 0 = otherwise (favourable
-  or poor). Paired with `MSKCC_POOR`; favourable risk is the reference (both indicators
-  0).
-reference_category: 0; family reference level is MSKCC favourable risk (`MSKCC_INTERMEDIATE`
-  = 0 and `MSKCC_POOR` = 0).
+description: Binary indicator of Memorial Sloan-Kettering Cancer Center (MSKCC, Motzer)
+  intermediate prognostic risk group at baseline in advanced renal cell carcinoma,
+  1 = intermediate risk (1-2 risk factors), 0 = otherwise. Time-fixed.
+reference_category: 0 (favorable risk when `MSKCC_POOR` is also 0).
 source_aliases:
-- alias: MSKCC risk group (intermediate:favorable)
-  note: '`MSKCC risk group (intermediate:favorable)` -- Bei 2020 Tables S4 and S5, RCC
-    overall-survival and ORR models.'
+- alias: 'MSKCC: Intermediate'
+  note: '`MSKCC: Intermediate` -- FDA BLA 125554/S-048 review Table 11 (Cox OS model
+    for RCC, FDA reviewer analysis); `CMSKCC: Intermediate` in the dose-response Table
+    5 of the same review.'
   from: bullet
 example_models:
-- Bei_2020_nivolumab_os_rcc.R
-- Bei_2020_nivolumab_orr_rcc.R
-notes: Level indicators, not cumulative thresholds -- a poor-risk patient has `MSKCC_INTERMEDIATE`
-  = 0, as with `ISS_II` / `ISS_III`. The MSKCC score counts adverse factors (Karnofsky
-  performance status < 80%, haemoglobin below normal, corrected calcium above normal,
-  raised LDH, interval from diagnosis to treatment < 1 year); 0 factors = favourable,
-  1-2 = intermediate, 3 or more = poor. The International mRCC Database Consortium
-  (IMDC / Heng) score is a different instrument and needs its own `IMDC_` pair.
-gloss: canonical for MSKCC intermediate prognostic risk indicator in renal cell carcinoma
+- FDA_2018_nivolumab_os_rcc_cmin.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+notes: Decomposition of the three-level MSKCC risk group (favorable / intermediate
+  / poor) into two indicators with favorable as the reference, following the staging-system
+  prefix convention of `TNM_STAGE_<stage>` and `ISS_II` / `ISS_III`. The prefix is
+  load-bearing because the IMDC (Heng) score uses the same three labels with different
+  criteria; a model stratified on IMDC needs its own `IMDC_<group>` indicators.
+gloss: canonical for MSKCC intermediate risk-group indicator (renal cell carcinoma)
 section: Oncology

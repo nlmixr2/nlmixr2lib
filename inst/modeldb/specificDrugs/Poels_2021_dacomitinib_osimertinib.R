@@ -50,9 +50,6 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     "lin_osi_c797s",
     "gmin_c797s",
     "gmax_c797s",
-    "lmu_t790m",
-    "lmu_nras",
-    "lmu_c797s",
     "cells_per_cm3",
     "f_t790m0",
     "f_nras0",
@@ -306,9 +303,9 @@ Poels_2021_dacomitinib_osimertinib <- function() {
 
     # Mutation probabilities per sensitive-cell division (median of the
     # per-patient sampling distributions in Code/Cannon/Code/run_group*.R).
-    lmu_t790m <- fixed(log(1e-7)); label("Probability per division that a sensitive cell gives rise to a T790M cell (unitless)") # 10^rnorm(N, -7, 1/qnorm(.95)); Methods 'centered at 10^-7'
-    lmu_nras <- fixed(-22.512814); label("Log probability per division that a sensitive cell gives rise to an NRAS cell, -11*log(10/6^(1/7)) (unitless)") # (10/6^(1/7))^rnorm(N, -11, 1/qnorm(.995)); Methods 'centered at 10^-9.5'
-    lmu_c797s <- fixed(log(1e-9)); label("Probability per division of a C797S cell (unitless)") # 10^rnorm(N, -9, 1/qnorm(.95))
+    lf_mutation_t790m <- fixed(log(1e-7)); label("Probability per division that a sensitive cell gives rise to a T790M cell (unitless)") # 10^rnorm(N, -7, 1/qnorm(.95)); Methods 'centered at 10^-7'
+    lf_mutation_nras <- fixed(-22.512814); label("Log probability per division that a sensitive cell gives rise to an NRAS cell, -11*log(10/6^(1/7)) (unitless)") # (10/6^(1/7))^rnorm(N, -11, 1/qnorm(.995)); Methods 'centered at 10^-9.5'
+    lf_mutation_c797s <- fixed(log(1e-9)); label("Probability per division of a C797S cell (unitless)") # 10^rnorm(N, -9, 1/qnorm(.95))
 
     # Initial tumour composition.
     cells_per_cm3 <- fixed(1e7); label("Tumour cells per cm^3 (cells/cm^3)") # run_group*.R: n0_init = 4/3*pi*(bsld/2)^3*10^7 (Methods text: 10^8)
@@ -328,9 +325,9 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     etalcl_osimertinib ~ 0.2116 # system.txt ETACL1o = 0.2116 (Brown 2017 omega_CL = 0.46)
     etalvc_osimertinib ~ 0.2704 # system.txt ETAV1o = 0.2704 (Brown 2017 omega_V = 0.52)
     # Mutation probabilities: log-normal across patients.
-    etalmu_t790m ~ fixed(1.959642564) # (log(10)/qnorm(0.95))^2 from 10^rnorm(N, -7, 1/qnorm(.95))
-    etalmu_nras ~ fixed(0.6313061745) # (log(10/6^(1/7))/qnorm(0.995))^2 from (10/6^(1/7))^rnorm(N, -11, 1/qnorm(.995))
-    etalmu_c797s ~ fixed(1.959642564) # (log(10)/qnorm(0.95))^2 from 10^rnorm(N, -9, 1/qnorm(.95))
+    etalf_mutation_t790m ~ fixed(1.959642564) # (log(10)/qnorm(0.95))^2 from 10^rnorm(N, -7, 1/qnorm(.95))
+    etalf_mutation_nras ~ fixed(0.6313061745) # (log(10/6^(1/7))/qnorm(0.995))^2 from (10/6^(1/7))^rnorm(N, -11, 1/qnorm(.995))
+    etalf_mutation_c797s ~ fixed(1.959642564) # (log(10)/qnorm(0.95))^2 from 10^rnorm(N, -9, 1/qnorm(.95))
   })
 
   model({
@@ -362,9 +359,9 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     kdeath_t790m <- exp(lkdeath_t790m)
     kdeath_nras <- exp(lkdeath_nras)
     kdeath_c797s <- exp(lkdeath_c797s)
-    mu_t790m <- exp(lmu_t790m + etalmu_t790m)
-    mu_nras <- exp(lmu_nras + etalmu_nras)
-    mu_c797s <- exp(lmu_c797s + etalmu_c797s)
+    f_mutation_t790m <- exp(lf_mutation_t790m + etalf_mutation_t790m)
+    f_mutation_nras <- exp(lf_mutation_nras + etalf_mutation_nras)
+    f_mutation_c797s <- exp(lf_mutation_c797s + etalf_mutation_c797s)
 
     # Dacomitinib: absorption into V2, one-way transfer to V3 at Q, elimination
     # from V3 at CL, no bioavailability term (authors' Ubiquity system.txt).
@@ -410,10 +407,10 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     cells_c797s(0) <- n_tumor0 * f_c797s0
 
     # Expected cell numbers of the multi-type branching process.
-    d/dt(cells_sens) <- (birth_sens * (1 - mu_t790m - mu_nras - mu_c797s) - kdeath_sens) * cells_sens
-    d/dt(cells_t790m) <- (birth_t790m - kdeath_t790m) * cells_t790m + mu_t790m * birth_sens * cells_sens
-    d/dt(cells_nras) <- (birth_nras - kdeath_nras) * cells_nras + mu_nras * birth_sens * cells_sens
-    d/dt(cells_c797s) <- (birth_c797s - kdeath_c797s) * cells_c797s + mu_c797s * birth_sens * cells_sens
+    d/dt(cells_sens) <- (birth_sens * (1 - f_mutation_t790m - f_mutation_nras - f_mutation_c797s) - kdeath_sens) * cells_sens
+    d/dt(cells_t790m) <- (birth_t790m - kdeath_t790m) * cells_t790m + f_mutation_t790m * birth_sens * cells_sens
+    d/dt(cells_nras) <- (birth_nras - kdeath_nras) * cells_nras + f_mutation_nras * birth_sens * cells_sens
+    d/dt(cells_c797s) <- (birth_c797s - kdeath_c797s) * cells_c797s + f_mutation_c797s * birth_sens * cells_sens
 
     tumor_cells <- cells_sens + cells_t790m + cells_nras + cells_c797s
   })

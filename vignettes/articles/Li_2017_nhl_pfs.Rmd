@@ -79,20 +79,20 @@ in-file comment naming its source row. The table collects them.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | Weibull survivor `PFS(t) = exp(-(t/lambda)^k)` | n/a | Supplemental Content, Model Description, equation (1) -- **as printed the equation is defective; see Errata** |
-| Log-linear ("exponential") covariate model on `lambda` | n/a | Supplemental Content, Model Description ("Exponential model centered by median covariate value"; reference population = rituximab only / MCL / 100% treatment-naive) |
+| Log-linear ("exponential") covariate model on `haz_time` | n/a | Supplemental Content, Model Description ("Exponential model centered by median covariate value"; reference population = rituximab only / MCL / 100% treatment-naive) |
 | Residual = scalar x SE of `ln(-ln(PFS(t)))` | n/a | Supplemental Content, Model Description (citing Arends 2008) |
-| `lk` (shape `k`) | 0.79 | Table S1, Final Model, row *k* (RSE 4.3%, 95% CI 0.72, 0.85) |
-| `llambda` (scale `lambda`, months) | 110 | Table S1, Final Model, row lambda (RSE 26.5%, 95% CI 52.8, 167.2) |
-| `cov_norituximab_llambda` | -1.13 | Table S1, Final Model, row "No rituximab on lambda" (RSE 9.4%, 95% CI -1.34, -0.92) |
-| `cov_chop_llambda` | 0.819 | Table S1, Final Model, row "CHOP/CHOP-like on lambda" (RSE 26.7%, 95% CI 0.39, 1.25) |
-| `cov_nonchemoother_llambda` | 0.813 | Table S1, Final Model, row "Other drugs on lambda" (RSE 8%, 95% CI 0.69, 0.94) |
-| `cov_bendamustine_llambda` | 1.39 | Table S1, Final Model, row "Bendamustine on lambda" (RSE 15.7%, 95% CI 0.96, 1.82) |
-| `cov_fl_llambda` | 0.46 | Table S1, Final Model, row "Follicular lymphoma on lambda" (RSE 25%, 95% CI 0.23, 0.68) |
-| `cov_dlbcl_llambda` | -1.41 | Table S1, Final Model, row "DLBCL on lambda" (RSE 8.5%, 95% CI -1.64, -1.18) |
-| `cov_othernhl_llambda` | -0.17 | Table S1, Final Model, row "Other lymphomas on lambda" (RSE 113%, 95% CI -0.54, 0.21) |
-| `cov_experienced_llambda` | -1.85 | Table S1, Final Model, row "% experienced patients on lambda" (RSE 12.8%, 95% CI -2.32, -1.39) |
-| `eta_study_lk` (variance) | 0.17 | Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%) |
-| `eta_study_llambda` (variance) | 1.4 | Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage 2.3%) |
+| `lhaz_shape` (shape `haz_shape`) | 0.79 | Table S1, Final Model, row *k* (RSE 4.3%, 95% CI 0.72, 0.85) |
+| `lhaz_time` (scale `haz_time`, months) | 110 | Table S1, Final Model, row lambda (RSE 26.5%, 95% CI 52.8, 167.2) |
+| `cov_norituximab_lhaz_time` | -1.13 | Table S1, Final Model, row "No rituximab on lambda" (RSE 9.4%, 95% CI -1.34, -0.92) |
+| `cov_chop_lhaz_time` | 0.819 | Table S1, Final Model, row "CHOP/CHOP-like on lambda" (RSE 26.7%, 95% CI 0.39, 1.25) |
+| `cov_nonchemoother_lhaz_time` | 0.813 | Table S1, Final Model, row "Other drugs on lambda" (RSE 8%, 95% CI 0.69, 0.94) |
+| `cov_bendamustine_lhaz_time` | 1.39 | Table S1, Final Model, row "Bendamustine on lambda" (RSE 15.7%, 95% CI 0.96, 1.82) |
+| `cov_fl_lhaz_time` | 0.46 | Table S1, Final Model, row "Follicular lymphoma on lambda" (RSE 25%, 95% CI 0.23, 0.68) |
+| `cov_dlbcl_lhaz_time` | -1.41 | Table S1, Final Model, row "DLBCL on lambda" (RSE 8.5%, 95% CI -1.64, -1.18) |
+| `cov_othernhl_lhaz_time` | -0.17 | Table S1, Final Model, row "Other lymphomas on lambda" (RSE 113%, 95% CI -0.54, 0.21) |
+| `cov_experienced_lhaz_time` | -1.85 | Table S1, Final Model, row "% experienced patients on lambda" (RSE 12.8%, 95% CI -2.32, -1.39) |
+| `eta_study_lhaz_shape` (variance) | 0.17 | Table S1, Final Model, row omega^2_k (RSE 13.4%, shrinkage 5%) |
+| `eta_study_lhaz_time` (variance) | 1.4 | Table S1, Final Model, row omega^2_lambda (RSE 14.5%, shrinkage 2.3%) |
 | `expSd` (= sqrt of the tabulated variance) | 1.0954451 | Table S1, Final Model, row sigma^2 = 1.2 (RSE 14.0%, shrinkage 3.4%) |
 | Time unit = month | n/a | Li 2017 Figure 2 x-axis, "Time(month)" |
 | Cohort characteristics in `population` | n/a | Li 2017 Table 1 and Results |
@@ -104,16 +104,16 @@ transcription slip fails the render rather than shipping.
 ```{r check-ini}
 theta <- mod$theta
 published <- c(
-  lk                      = log(0.79),
-  llambda                 = log(110),
-  cov_norituximab_llambda   = -1.13,
-  cov_chop_llambda          = 0.819,
-  cov_nonchemoother_llambda = 0.813,
-  cov_bendamustine_llambda  = 1.39,
-  cov_fl_llambda            = 0.46,
-  cov_dlbcl_llambda         = -1.41,
-  cov_othernhl_llambda      = -0.17,
-  cov_experienced_llambda   = -1.85,
+  lhaz_shape                      = log(0.79),
+  lhaz_time                 = log(110),
+  cov_norituximab_lhaz_time   = -1.13,
+  cov_chop_lhaz_time          = 0.819,
+  cov_nonchemoother_lhaz_time = 0.813,
+  cov_bendamustine_lhaz_time  = 1.39,
+  cov_fl_lhaz_time            = 0.46,
+  cov_dlbcl_lhaz_time         = -1.41,
+  cov_othernhl_lhaz_time      = -0.17,
+  cov_experienced_lhaz_time   = -1.85,
   expSd                   = sqrt(1.2)
 )
 stopifnot(
@@ -125,8 +125,8 @@ stopifnot(
 # omega is used as tabulated and expSd is the square root of sigma^2.
 stopifnot(
   isTRUE(all.equal(
-    diag(mod$omega)[c("eta_study_lk", "eta_study_llambda")],
-    c(eta_study_lk = 0.17, eta_study_llambda = 1.4),
+    diag(mod$omega)[c("eta_study_lhaz_shape", "eta_study_lhaz_time")],
+    c(eta_study_lhaz_shape = 0.17, eta_study_lhaz_time = 1.4),
     tolerance = 1e-12
   )),
   abs(theta[["expSd"]]^2 - 1.2) < 1e-7
@@ -137,14 +137,14 @@ stopifnot(
 
 PFS time follows a two-parameter Weibull distribution. In the
 scale / shape parameterisation the Supplemental Content defines
-(`lambda` the scale, `k` the shape, "also known as the Weibull slope"):
+(`haz_time` the scale, `haz_shape` the shape, "also known as the Weibull slope"):
 
 $$\mathrm{PFS}(t) = \exp\!\left[-\left(\frac{t}{\lambda}\right)^{k}\right],
 \qquad
 \ln\!\left(-\ln \mathrm{PFS}(t)\right) = k\ln t - k\ln\lambda .$$
 
 The second form is the Weibull probability-plot linearisation, in which
-`k` is literally the slope against `ln t` -- which is what the phrase
+`haz_shape` is literally the slope against `ln t` -- which is what the phrase
 "Weibull slope" names, and which is the scale the residual error was
 entered on. The model exposes the cumulative hazard
 `cumhaz` $= (t/\lambda)^k$, the progression-free probability
@@ -152,13 +152,13 @@ entered on. The model exposes the cumulative hazard
 
 $$t_{\text{med}} = \lambda \,(\ln 2)^{1/k},$$
 
-which is **directly proportional to `lambda`**. That proportionality is
+which is **directly proportional to `haz_time`**. That proportionality is
 why every covariate coefficient in Table S1 exponentiates to a
 *median-PFS-time ratio*, and it is what makes the Li 2017 Figure 3 panels
 an exact arithmetic check on the transcription rather than a visual one.
 
-Three covariate blocks act log-linearly on `lambda`; **none** was
-retained on `k` (Table S1 prints `---` for every "on *k*" row of the
+Three covariate blocks act log-linearly on `haz_time`; **none** was
+retained on `haz_shape` (Table S1 prints `---` for every "on *k*" row of the
 final model). Two of the coefficients are tabulated with the *opposite*
 polarity to the canonical covariate columns, which is the easiest thing
 to get wrong in this model:
@@ -221,25 +221,25 @@ sim <- rxode2::rxSolve(mod, ev)
 
 # The drawn between-study etas live in $params, keyed by id; join them back so
 # the closed form is evaluated at exactly the values the solver used.
-etas <- as.data.frame(sim$params)[, c("id", "eta_study_lk", "eta_study_llambda")]
+etas <- as.data.frame(sim$params)[, c("id", "eta_study_lhaz_shape", "eta_study_lhaz_time")]
 etas$id <- as.integer(as.character(etas$id))
 
 closed <- as.data.frame(sim) |>
   mutate(id = as.integer(id)) |>
   left_join(etas, by = "id") |>
   mutate(
-    k_ref = exp(published[["lk"]] + eta_study_lk),
+    k_ref = exp(published[["lhaz_shape"]] + eta_study_lhaz_shape),
     lam_ref = exp(
-      published[["llambda"]] +
-        published[["cov_norituximab_llambda"]] * (1 - CONMED_RITUX) +
-        published[["cov_chop_llambda"]] * CONMED_CHOP +
-        published[["cov_bendamustine_llambda"]] * CONMED_BENDAMUSTINE +
-        published[["cov_nonchemoother_llambda"]] * CONMED_NONCHEMO_OTHER +
-        published[["cov_fl_llambda"]] * (TUMTP_FL_PCT / 100) +
-        published[["cov_dlbcl_llambda"]] * (TUMTP_DLBCL_PCT / 100) +
-        published[["cov_othernhl_llambda"]] * (TUMTP_OTHER_NHL_PCT / 100) +
-        published[["cov_experienced_llambda"]] * ((100 - LINE_1L_PCT) / 100) +
-        eta_study_llambda
+      published[["lhaz_time"]] +
+        published[["cov_norituximab_lhaz_time"]] * (1 - CONMED_RITUX) +
+        published[["cov_chop_lhaz_time"]] * CONMED_CHOP +
+        published[["cov_bendamustine_lhaz_time"]] * CONMED_BENDAMUSTINE +
+        published[["cov_nonchemoother_lhaz_time"]] * CONMED_NONCHEMO_OTHER +
+        published[["cov_fl_lhaz_time"]] * (TUMTP_FL_PCT / 100) +
+        published[["cov_dlbcl_lhaz_time"]] * (TUMTP_DLBCL_PCT / 100) +
+        published[["cov_othernhl_lhaz_time"]] * (TUMTP_OTHER_NHL_PCT / 100) +
+        published[["cov_experienced_lhaz_time"]] * ((100 - LINE_1L_PCT) / 100) +
+        eta_study_lhaz_time
     )
   ) |>
   mutate(
@@ -252,14 +252,14 @@ closed <- as.data.frame(sim) |>
 # and a column typo would otherwise make every assertion below trivially true.
 stopifnot(
   nrow(closed) == n_cohort * length(grid_t),
-  all(c("k", "lambda", "cumhaz", "sur", "tmed",
-        "eta_study_lk", "eta_study_llambda") %in% names(closed)),
-  !anyNA(closed[, c("k", "lambda", "cumhaz", "sur", "tmed")])
+  all(c("haz_shape", "haz_time", "cumhaz", "sur", "tmed",
+        "eta_study_lhaz_shape", "eta_study_lhaz_time") %in% names(closed)),
+  !anyNA(closed[, c("haz_shape", "haz_time", "cumhaz", "sur", "tmed")])
 )
 
 stopifnot(
-  max(abs(closed$k - closed$k_ref)) < 1e-12,
-  max(abs(closed$lambda - closed$lam_ref)) < 1e-9,
+  max(abs(closed$haz_shape - closed$k_ref)) < 1e-12,
+  max(abs(closed$haz_time - closed$lam_ref)) < 1e-9,
   max(abs(closed$cumhaz - closed$cumhaz_ref)) < 1e-10,
   max(abs(closed$sur - closed$sur_ref)) < 1e-12,
   max(abs(closed$tmed - closed$tmed_ref)) < 1e-9
@@ -298,7 +298,7 @@ max(mono$max_increase)
 ```
 
 The Weibull linearisation must hold exactly: regressing
-`log(-log(sur))` on `log(time)` within a cohort must return slope `k` and
+`log(-log(sur))` on `log(time)` within a cohort must return slope `haz_shape` and
 intercept `-k log(lambda)`.
 
 ```{r linearisation-gate}
@@ -308,16 +308,16 @@ lin <- closed |>
   summarise(
     slope = coef(lm(log(cumhaz) ~ log(time)))[[2]],
     intercept = coef(lm(log(cumhaz) ~ log(time)))[[1]],
-    k = first(k),
-    lambda = first(lambda),
+    haz_shape = first(haz_shape),
+    haz_time = first(haz_time),
     .groups = "drop"
   )
 stopifnot(
   nrow(lin) == n_cohort,
-  max(abs(lin$slope - lin$k)) < 1e-6,
-  max(abs(lin$intercept + lin$k * log(lin$lambda))) < 1e-5
+  max(abs(lin$slope - lin$haz_shape)) < 1e-6,
+  max(abs(lin$intercept + lin$haz_shape * log(lin$haz_time))) < 1e-5
 )
-max(abs(lin$slope - lin$k))
+max(abs(lin$slope - lin$haz_shape))
 ```
 
 The median PFS time must be the time at which `sur` crosses 0.5.
@@ -348,7 +348,7 @@ stopifnot(
   # and sur(tmed) = 0.5.
   abs(at_median$sur[[1]] - 0.5) < 1e-6
 )
-c(lambda = ref0$lambda[[1]], k = ref0$k[[1]], tmed_months = tmed_ref)
+c(haz_time = ref0$haz_time[[1]], haz_shape = ref0$haz_shape[[1]], tmed_months = tmed_ref)
 ```
 
 The reference cohort -- rituximab monotherapy, all mantle cell lymphoma,
@@ -360,7 +360,7 @@ all treatment-naive -- therefore has a median PFS time of
 This is the strongest available check on the transcription. Li 2017
 Figure 3 plots each covariate's effect as a "median PFS time ratio"
 against the reference population. Because `tmed` is proportional to
-`lambda`, each ratio must equal `exp(coefficient)` exactly, and the
+`haz_time`, each ratio must equal `exp(coefficient)` exactly, and the
 figure's own printed values pin the sign and the covariate scale
 independently of Table S1.
 
@@ -548,7 +548,7 @@ The predicted spread is deliberately wide: the between-study variance on
 `log(lambda)` is 1.4, i.e. a standard deviation of
 `r sprintf("%.2f", sqrt(1.4))` on the log scale, so the central 95% of
 cohorts span a `r sprintf("%.0f", exp(4 * sqrt(1.4)))`-fold range in
-`lambda` after the covariates have been accounted for. That is what the
+`haz_time` after the covariates have been accounted for. That is what the
 Figure 2 percentile bands look like in the published paper too.
 
 ```{r vpc-spread-gate}
@@ -556,8 +556,8 @@ Figure 2 percentile bands look like in the published paper too.
 # cohorts happened to be drawn, so it is asserted on the model object
 # rather than on the simulated sample.
 stopifnot(
-  abs(sqrt(diag(mod$omega)[["eta_study_llambda"]]) - sqrt(1.4)) < 1e-12,
-  abs(sqrt(diag(mod$omega)[["eta_study_lk"]]) - sqrt(0.17)) < 1e-12
+  abs(sqrt(diag(mod$omega)[["eta_study_lhaz_time"]]) - sqrt(1.4)) < 1e-12,
+  abs(sqrt(diag(mod$omega)[["eta_study_lhaz_shape"]]) - sqrt(0.17)) < 1e-12
 )
 
 # The predicted median curve must be monotone and must stay inside the
@@ -572,9 +572,9 @@ stopifnot(
 
 Li 2017 also validated the model against published hazard ratios (100% of
 cohorts within 0.5- to 2-fold of the observed HR, 75% within 25%). Under
-a Weibull model two cohorts sharing the same shape `k` have a
+a Weibull model two cohorts sharing the same shape `haz_shape` have a
 *time-constant* hazard ratio equal to `(lambda_1 / lambda_2)^(-k)`, so a
-between-arm HR is computable from this model directly. Because `k` itself
+between-arm HR is computable from this model directly. Because `haz_shape` itself
 carries between-study variability, that identity only holds within a
 study -- which is exactly the comparison a randomised trial's HR makes.
 
@@ -592,14 +592,14 @@ hr_sim <- rxode2::rxSolve(
   as.data.frame()
 
 hr <- hr_sim |>
-  select(id, time, cumhaz, k, lambda) |>
+  select(id, time, cumhaz, haz_shape, haz_time) |>
   tidyr::pivot_wider(
-    names_from = id, values_from = c(cumhaz, k, lambda)
+    names_from = id, values_from = c(cumhaz, haz_shape, haz_time)
   ) |>
   mutate(
     # The cumulative-hazard ratio of two same-shape Weibulls is constant.
     hr_cumhaz = cumhaz_2 / cumhaz_1,
-    hr_closed = (lambda_2 / lambda_1)^(-k_1)
+    hr_closed = (haz_time_2 / haz_time_1)^(-haz_shape_1)
   )
 
 stopifnot(
@@ -640,12 +640,12 @@ hr |>
   therefore the source error model exactly, not an approximation of it.
 * **Both between-study etas are encoded as exponential (log-scale).** The
   source says only that "inter-study variability was included on
-  `lambda` and `k`" and the Table S1 footnote calls the numbers
+  `haz_time` and `haz_shape`" and the Table S1 footnote calls the numbers
   variances; it does not state the transform. The magnitudes force the
-  log scale: an additive eta on `lambda` with SD `sqrt(1.4) = 1.18`
+  log scale: an additive eta on `haz_time` with SD `sqrt(1.4) = 1.18`
   *months* against a 110-month scale is a 1% between-study spread, which
   cannot coexist with the cohort spread in Figure 2, and an additive eta
-  on `k` with SD `sqrt(0.17) = 0.41` against `k = 0.79` would put roughly
+  on `haz_shape` with SD `sqrt(0.17) = 0.41` against `k = 0.79` would put roughly
   3% of studies at an inadmissible `k < 0`. The log scale also matches
   the exponential covariate model these same parameters carry.
 * **Reference-population centering, not median centering.** The
@@ -692,10 +692,10 @@ hr |>
   reports a complete-covariate sensitivity analysis on the 91 studies
   with no imputed covariates. Per the library's policy of replicating
   the authors' model structure, robustness checks the authors did
-  not report as final are excluded. For reference, it moved `k` to 0.69
-  (95% CI 0.47, 0.91) and `lambda` to 118 (95% CI 35.7, 200.3) -- under
+  not report as final are excluded. For reference, it moved `haz_shape` to 0.69
+  (95% CI 0.47, 0.91) and `haz_time` to 118 (95% CI 35.7, 200.3) -- under
   15%, as the paper states -- but additionally retained treatment and
-  tumor-subtype effects on `k` that the final model eliminated, and moved
+  tumor-subtype effects on `haz_shape` that the final model eliminated, and moved
   the bendamustine coefficient from 1.39 to 0.526 and the follicular-
   lymphoma coefficient from +0.46 to -0.142 (RSE 103%).
 * **Bortezomib and other chemotherapy carry no coefficient.** Both were
@@ -734,7 +734,7 @@ higher-resolution original exists). Magnified, that image reads
 ln(-ln(PFS(t))) = k * ln(t) - k * ln(t)
 ```
 
-whose right-hand side is identically zero. The `lambda` of the second
+whose right-hand side is identically zero. The `haz_time` of the second
 term was lost in typesetting. The intended equation is the standard
 Weibull probability-plot linearisation
 
@@ -750,12 +750,12 @@ mirror image `k*ln(lambda) - k*ln(t)`:
    (`PFS -> 1` as `t -> infinity`), which is inadmissible and contradicts
    the monotone-decreasing visual predictive check in Li 2017 Figure 2.
    The monotonicity gate above is the assertion that would fail.
-2. The supplement's own text defines `lambda` as "the scale parameter"
-   and `k` as "the shape parameter (also known as the Weibull slope)".
+2. The supplement's own text defines `haz_time` as "the scale parameter"
+   and `haz_shape` as "the shape parameter (also known as the Weibull slope)".
    "Weibull slope" names the coefficient of `ln t` in precisely this
-   linearisation, so `k` must multiply `+ln(t)`.
+   linearisation, so `haz_shape` must multiply `+ln(t)`.
 3. Under this reading the median PFS time is `lambda * ln(2)^(1/k)`,
-   proportional to `lambda`, which is what makes every Table S1
+   proportional to `haz_time`, which is what makes every Table S1
    coefficient exponentiate to the median-PFS-time ratio plotted in
    Figure 3. All ten Figure 3 entries reproduce to machine precision in
    the covariate gate above; under any other reading of the equation they

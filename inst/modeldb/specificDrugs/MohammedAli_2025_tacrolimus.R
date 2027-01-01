@@ -230,6 +230,8 @@ MohammedAli_2025_tacrolimus <- function() {
     )
   )
 
+  paper_specific_parameters <- c("acrophase_ka_ir")
+
   ini({
     # =====================================================================
     # Disposition (Mohammed Ali 2025 Table 3, 'Disposition PK parameters').

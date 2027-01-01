@@ -241,14 +241,14 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_pbr <- 0.089 * f_lrt
     v_elf <- v_elf_total * f_lrt
 
-    split_vol_u <- 0.25
+    split_vol_upper <- 0.25
     split_vol_m <- 0.36
     split_vol_l <- 0.39
     split_vol_right <- 0.5341
     split_vol_left <- 0.4659
 
-    split_vol_ur <- split_vol_u * split_vol_right
-    split_vol_ul <- split_vol_u * split_vol_left
+    split_vol_ur <- split_vol_upper * split_vol_right
+    split_vol_ul <- split_vol_upper * split_vol_left
     split_vol_mr <- split_vol_m * split_vol_right
     split_vol_ml <- split_vol_m * split_vol_left
     split_vol_lr <- split_vol_l * split_vol_right
@@ -305,9 +305,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_ru_i <- v_interstitium * split_vol_ur
     v_ru_f <- v_elf * split_vol_ur
     n_ru_am <- n_macrophage_elf * v_ru_f
-    v_ru_am_tot <- n_ru_am * v_macrophage
-    v_ru_m <- v_ru_am_tot * f_cytosol
-    v_ru_l <- v_ru_am_tot * f_lysosome
+    v_ru_am_total <- n_ru_am * v_macrophage
+    v_ru_m <- v_ru_am_total * f_cytosol
+    v_ru_l <- v_ru_am_total * f_lysosome
     n_ru_lys <- v_ru_l / v_lysosome
 
     ru_bi_tpd <- t_pd_b * sa_capillary * split_vol_ur
@@ -326,9 +326,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_rm_i <- v_interstitium * split_vol_mr
     v_rm_f <- v_elf * split_vol_mr
     n_rm_am <- n_macrophage_elf * v_rm_f
-    v_rm_am_tot <- n_rm_am * v_macrophage
-    v_rm_m <- v_rm_am_tot * f_cytosol
-    v_rm_l <- v_rm_am_tot * f_lysosome
+    v_rm_am_total <- n_rm_am * v_macrophage
+    v_rm_m <- v_rm_am_total * f_cytosol
+    v_rm_l <- v_rm_am_total * f_lysosome
     n_rm_lys <- v_rm_l / v_lysosome
 
     rm_bi_tpd <- t_pd_b * sa_capillary * split_vol_mr
@@ -347,9 +347,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_rl_i <- v_interstitium * split_vol_lr
     v_rl_f <- v_elf * split_vol_lr
     n_rl_am <- n_macrophage_elf * v_rl_f
-    v_rl_am_tot <- n_rl_am * v_macrophage
-    v_rl_m <- v_rl_am_tot * f_cytosol
-    v_rl_l <- v_rl_am_tot * f_lysosome
+    v_rl_am_total <- n_rl_am * v_macrophage
+    v_rl_m <- v_rl_am_total * f_cytosol
+    v_rl_l <- v_rl_am_total * f_lysosome
     n_rl_lys <- v_rl_l / v_lysosome
 
     rl_bi_tpd <- t_pd_b * sa_capillary * split_vol_lr
@@ -368,9 +368,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_lu_i <- v_interstitium * split_vol_ul
     v_lu_f <- v_elf * split_vol_ul
     n_lu_am <- n_macrophage_elf * v_lu_f
-    v_lu_am_tot <- n_lu_am * v_macrophage
-    v_lu_m <- v_lu_am_tot * f_cytosol
-    v_lu_l <- v_lu_am_tot * f_lysosome
+    v_lu_am_total <- n_lu_am * v_macrophage
+    v_lu_m <- v_lu_am_total * f_cytosol
+    v_lu_l <- v_lu_am_total * f_lysosome
     n_lu_lys <- v_lu_l / v_lysosome
 
     lu_bi_tpd <- t_pd_b * sa_capillary * split_vol_ul
@@ -389,9 +389,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_lm_i <- v_interstitium * split_vol_ml
     v_lm_f <- v_elf * split_vol_ml
     n_lm_am <- n_macrophage_elf * v_lm_f
-    v_lm_am_tot <- n_lm_am * v_macrophage
-    v_lm_m <- v_lm_am_tot * f_cytosol
-    v_lm_l <- v_lm_am_tot * f_lysosome
+    v_lm_am_total <- n_lm_am * v_macrophage
+    v_lm_m <- v_lm_am_total * f_cytosol
+    v_lm_l <- v_lm_am_total * f_lysosome
     n_lm_lys <- v_lm_l / v_lysosome
 
     lm_bi_tpd <- t_pd_b * sa_capillary * split_vol_ml
@@ -410,9 +410,9 @@ Aulin_2022_grepafloxacin_pbpk <- function() {
     v_ll_i <- v_interstitium * split_vol_ll
     v_ll_f <- v_elf * split_vol_ll
     n_ll_am <- n_macrophage_elf * v_ll_f
-    v_ll_am_tot <- n_ll_am * v_macrophage
-    v_ll_m <- v_ll_am_tot * f_cytosol
-    v_ll_l <- v_ll_am_tot * f_lysosome
+    v_ll_am_total <- n_ll_am * v_macrophage
+    v_ll_m <- v_ll_am_total * f_cytosol
+    v_ll_l <- v_ll_am_total * f_lysosome
     n_ll_lys <- v_ll_l / v_lysosome
 
     ll_bi_tpd <- t_pd_b * sa_capillary * split_vol_ll

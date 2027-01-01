@@ -1,0 +1,9 @@
+names:
+- internalization
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: internalization.'
+example_models:
+- Ming_2017_alirocumab_qsp.R
+- Yu_2024_endothelin1_qsp.R
+gloss: process word
+section: Processes

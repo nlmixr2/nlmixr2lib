@@ -69,10 +69,10 @@ The table below collects the parameter and equation provenance in one place.
 | `lvc_dex`  (DEX Vc, L)                                       | log(14.6)   | Mody 2023 Table 2 bottom (V = 14.6 L) |
 | `lq_dex`   (DEX Q = k12 * V, L/h)                           | log(14.6)   | Mody 2023 Table 2 bottom (k12 = 1/h) |
 | `lvp_dex`  (DEX Vp = V * k12 / k21, L)                      | log(14.6)   | Mody 2023 Table 2 bottom (k12 = k21 = 1/h) |
-| `lkg`  (AC16 growth rate, 1/h)                               | log(0.0115) | Mody 2023 Table 1 |
-| `lr0`  (AC16 baseline viability, %)                          | log(101)    | Mody 2023 Table 1 |
-| `lsdex` (S_DEX growth inhibition slope, 1/uM)                | log(0.00968) | Mody 2023 Table 1 |
-| `lsdox` (S_DOX growth inhibition slope, 1/uM)                | log(0.167)  | Mody 2023 Table 1 |
+| `lkgrow`  (AC16 growth rate, 1/h)                               | log(0.0115) | Mody 2023 Table 1 |
+| `lrbase`  (AC16 baseline viability, %)                          | log(101)    | Mody 2023 Table 1 |
+| `lslope_dex` (S_DEX growth inhibition slope, 1/uM)                | log(0.00968) | Mody 2023 Table 1 |
+| `lslope_dox` (S_DOX growth inhibition slope, 1/uM)                | log(0.167)  | Mody 2023 Table 1 |
 | `lemax` (Kmax,DOX stimulation of death, 1/h)                | log(0.0697) | Mody 2023 Table 1 |
 | `lec50` (KC50,DOX for half-maximal death, uM)               | log(0.107)  | Mody 2023 Table 1 |
 | `lktr`  (1/tau_DOX transit rate, 1/h)                       | log(0.126)  | Mody 2023 Table 1 |
@@ -144,7 +144,7 @@ Table 1.
 invitro_mod <- rxode2::rxode2({
   kdeg_dox  <- 0.022    # Mody 2023 Results par 1 (Fig 2A caption)
   kdeg_dex  <- 0.054    # Mody 2023 Results par 1 (Fig 2A caption)
-  kg        <- 0.0115   # Table 1
+  kgrow        <- 0.0115   # Table 1
   r0_val    <- 101      # Table 1
   s_dex     <- 0.00968  # Table 1
   s_dox     <- 0.167    # Table 1
@@ -164,7 +164,7 @@ invitro_mod <- rxode2::rxode2({
   d/dt(transit2) <- ktr * (transit1   - transit2)
   d/dt(transit3) <- ktr * (transit2   - transit3)
 
-  d/dt(viab) <- kg * viab * (1 - s_dox * bath_dox) * (1 - s_dex * bath_dex) -
+  d/dt(viab) <- kgrow * viab * (1 - s_dox * bath_dox) * (1 - s_dex * bath_dex) -
                 transit3 * viab
 
   viab(0) <- r0_val

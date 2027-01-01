@@ -9,5 +9,42 @@ source_aliases:
 example_models:
 - AnlikerOrt_2023_ACT10146470.R
 - Guan_2020_oxitriptan.R
+former_names:
+- name: tmax
+  now: tacro
+  models: 1
+  step: one-meaning
+- name: phs1
+  now: tacro_12h
+  models: 1
+  step: short-names
+- name: phs2
+  now: tacro_24h
+  models: 1
+  step: short-names
+- name: pt1
+  now: tacro_morning
+  models: 1
+  step: short-names
+- name: pt2
+  now: tacro_midday
+  models: 1
+  step: short-names
+- name: phiABCcpt
+  now: tacro_abc_cpt11
+  models: 1
+  step: greek-fused
+- name: phiABCsn
+  now: tacro_abc_sn38
+  models: 1
+  step: greek-fused
+- name: phiCES
+  now: tacro_ces
+  models: 1
+  step: greek-fused
+- name: phiUGT
+  now: tacro_ugt
+  models: 1
+  step: greek-fused
 gloss: canonical bare acrophase
 section: Bare structural PK parameters

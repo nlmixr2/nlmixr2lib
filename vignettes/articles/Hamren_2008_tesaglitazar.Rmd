@@ -64,8 +64,8 @@ below collects them in one place for review.
 | `lvmax_gluc` (metabolite Vmax)   | `log(0.188)` umol/h     | Table 2 Vmax = 0.188 umol/h (RSE 23%) at CRCL 76      |
 | `lkm_gluc` (metabolite Km)       | `log(0.041)` umol/L     | Table 2 Km = 0.041 umol/L (RSE 29%)                   |
 | `lcl_nonrenal_gluc` (CLnrm)        | `log(1.2)` L/h          | Table 2 CLnrm = 1.2 L/h (RSE 11%)                     |
-| `lkbm` (biliary)                 | `log(11.7)` 1/h         | Table 2 kbm = 11.7 1/h (RSE 5.9%)                     |
-| `lkicv` (interconversion)        | `log(0.79)` 1/h         | Table 2 kint = 0.79 1/h (RSE 7.3%); renamed to kicv   |
+| `lk_central_gluc_gut_gluc` (biliary)                 | `log(11.7)` 1/h         | Table 2 kbm = 11.7 1/h (RSE 5.9%)                     |
+| `lk_gut_gluc_central` (interconversion)        | `log(0.79)` 1/h         | Table 2 kint = 0.79 1/h (RSE 7.3%); renamed to kicv   |
 | `lvc_gluc` (Vcm)                 | `log(8.5)` L            | Table 2 Vcm = 8.5 L (RSE 17%)                         |
 | `cov_fu_cl_met`                    | `5.55` per unit fu (%)  | Table 2 fu on CLmt 555 %/unit fu (RSE 23%)            |
 | `cov_crcl_cl_renal`                | `0.0099` per mL/min/m2  | Table 2 GFR on CLrt 0.99 %/(mL/min/1.73 m^2) (RSE 7.7%)|
@@ -498,14 +498,14 @@ attributes to the interconversion mechanism.
   Numerically identical to the source paper's encoding for any simulation
   use case; the deviation is structural only.
 
-- **`kint` (paper) -> `kicv` (canonical) rename for the interconversion
+- **`kint` (paper) -> `k_gut_gluc_central` (canonical) rename for the interconversion
   rate constant.** Hamren 2008 names the gut-hydrolysis-and-parent-
   reabsorption rate constant `kint = 0.79 1/h`. nlmixr2lib already has a
   canonical `kint` for TMDD complex internalisation, which is a
   mechanistically distinct concept. The interconversion rate is renamed
-  to the canonical `kicv` (registered alongside this extraction in
+  to the canonical `k_gut_gluc_central` (registered alongside this extraction in
   `data-raw/registers/parameters/`) so the two roles are kept
-  semantically distinct. The packaged value of `kicv` is unchanged from
+  semantically distinct. The packaged value of `k_gut_gluc_central` is unchanged from
   Hamren's `kint = 0.79 1/h`.
 
 - **CLiohexol encoded under CRCL with broadened scope.** The Hamren 2008
@@ -527,9 +527,9 @@ attributes to the interconversion mechanism.
   after `TPRO`) with Hamren 2008 as the founding example, per a
   maintainer decision.
 
-- **`kbm` and `kicv` registered as new canonical paper-mechanistic
-  parameters.** Hamren 2008's biliary-excretion rate constant `kbm` and
-  interconversion rate constant (renamed `kicv` to avoid the TMDD `kint`
+- **`k_central_gluc_gut_gluc` and `k_gut_gluc_central` registered as new canonical paper-mechanistic
+  parameters.** Hamren 2008's biliary-excretion rate constant `k_central_gluc_gut_gluc` and
+  interconversion rate constant (renamed `k_gut_gluc_central` to avoid the TMDD `kint`
   clash) were not in `data-raw/registers/parameters/` before this
   extraction. Both were registered as new canonical paper-named
   parameters (under the `kint` cluster) with Hamren 2008 as the founding

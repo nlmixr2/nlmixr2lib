@@ -26,13 +26,7 @@ Verscheijden_2019_meropenem_pbpk <- function() {
   )
   vignette <- "Verscheijden_2019_brain_pbpk"
 
-  paper_specific_parameters <- c(
-    "ep",
-    "bp_fu",
-    "lpse",
-    "csf_neo_int",
-    "csf_neo_slope"
-  )
+  paper_specific_parameters <- c("bp_fu", "csf_neo_int", "csf_neo_slope")
 
   units <- list(
     time = "h",
@@ -184,17 +178,17 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     # Rowland partition coefficients (S2 Table; olive oil:water by the
     # Poulin-Theil relation 10^(1.115*logP-1.35)).
     logp <- fixed(-0.6); label("Meropenem log10 octanol:water partition coefficient (unitless)") # S2 Table, logP = -0.6
-    logpvo <- fixed(-2.019); label("Meropenem log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*-0.6-1.35); Simcyp relation
+    logp_olive_oil <- fixed(-2.019); label("Meropenem log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*-0.6-1.35); Simcyp relation
     pka_a <- fixed(3.47); label("Meropenem acidic pKa (unitless)") # S2 Table, pKa = 3.47 (ampholyte, acid)
     pka_b <- fixed(9.39); label("Meropenem basic pKa (unitless)") # S2 Table, pKa = 9.39 (ampholyte, base)
-    ep <- fixed(0.3); label("Meropenem erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 0.3 (alveolar cell blood ratio)
+    kp_rbc <- fixed(0.3); label("Meropenem erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 0.3 (alveolar cell blood ratio)
     bp_fu <- fixed(0.69); label("Meropenem blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S2 Table, BP = 0.69
 
     # ---- Binding (S2 Table). The rest-of-body Kp is set in model() to the
     # mean of the ten tissue partition coefficients (not printed; see the
     # vignette).
     fu <- fixed(0.79); label("Meropenem fraction unbound in plasma (fraction)") # S2 Table, Fupl = 0.79
-    fu_bm <- fixed(0.999); label("Meropenem fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.999 (Simcyp predicted)
+    fu_brain <- fixed(0.999); label("Meropenem fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.999 (Simcyp predicted)
 
     # ---- Brain-barrier permeability-surface-area products (S2 Table). The
     # meningitis-impaired BBB permeability was empirically optimized in the
@@ -202,9 +196,9 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     # brain assumed 1.36 kg). The printed paediatric PSb carries a spurious
     # 0.5* factor that contradicts the text, the PSc = 1/2*PSb note and the
     # figures; it is dropped here (see the vignette).
-    lpsb <- fixed(log(0.003)); label("Blood-brain barrier PS product, adults (L/h)") # S2 Table, PSb (adult) = 0.003; (ped) = Vbrain/(1.36/1.04)*0.003 (typo '0.5*' dropped)
-    lpsc <- fixed(log(0.0015)); label("Blood-CSF barrier PS product, adults (L/h)") # S2 Table, PSc = 1/2*PSb = 0.0015 (adult)
-    lpse <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
+    lps_bbb <- fixed(log(0.003)); label("Blood-brain barrier PS product, adults (L/h)") # S2 Table, PSb (adult) = 0.003; (ped) = Vbrain/(1.36/1.04)*0.003 (typo '0.5*' dropped)
+    lps_blood_csf_barrier <- fixed(log(0.0015)); label("Blood-CSF barrier PS product, adults (L/h)") # S2 Table, PSc = 1/2*PSb = 0.0015 (adult)
+    lps_brain_csf <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
 
     # ---- CSF production (S1 Table) and relative CSF flows.
     lq_csf_prod_adult <- fixed(log(0.021)); label("CSF production rate, adults (L/h)") # S1 Table, Qproductionrate adult = 0.021
@@ -224,8 +218,8 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     # nlmixr2 variance = SD^2. S2 Table labels these 'variance' but the code
     # passes them to rnorm as the SD (S1 File line 577).
     etalcl ~ fixed(0.050176) # S2 Table, CLiv variance (adult) 0.224 is the log-normal SD; nlmixr2 variance 0.224^2; rescaled to 0.255 for children in model()
-    etalpsb ~ fixed(2.25) # S2 Table, PSb CV 150% is the log-normal SD; nlmixr2 variance 1.5^2
-    etalpsc ~ fixed(2.25) # S2 Table, PSc CV 150% is the log-normal SD; independent of PSb; nlmixr2 variance 1.5^2
+    etalps_bbb ~ fixed(2.25) # S2 Table, PSb CV 150% is the log-normal SD; nlmixr2 variance 1.5^2
+    etalps_blood_csf_barrier ~ fixed(2.25) # S2 Table, PSc CV 150% is the log-normal SD; independent of PSb; nlmixr2 variance 1.5^2
     etalq_csf_prod ~ fixed(0.01) # S1 File line 318: QproductionrateCV = rnorm(N, 0, 0.1); S1 Table 10%
     etalf_bulk ~ fixed(0.0064) # S1 File line 322: QbulkCV = rnorm(N, 0, 0.08); S1 Table 8%
     etalf_ssink ~ fixed(0.09) # S1 File line 326: QssinkCV = rnorm(N, 0, 0.3); S1 Table 30%
@@ -412,8 +406,8 @@ Verscheijden_2019_meropenem_pbpk <- function() {
       ((53 - ((37.4 * AGE^1.12 / (0.05^1.12 + AGE^1.12)) * (1 + (-0.80 * AGE^0.25 / (0.10^0.25 + AGE^0.25))))) / 100) * fem
     hct_a <- exp(lhct_adult_male) * (1 - fem) + exp(lhct_adult_female) * fem
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
-    bp <- 1 - hct + ep * hct
-    fu_bb <- fu / bp_fu
+    bp <- 1 - hct + kp_rbc * hct
+    fu_brain_blood <- fu / bp_fu
 
     # =====================================================================
     # Tissue composition (fractions of tissue volume): EW extracellular
@@ -484,7 +478,7 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     fnl_rbc <- 0.3 * (0.17 / 0.46 / 100)
     fnp_rbc <- 0.3 * (0.29 / 0.46 / 100)
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     zi <- 10^(pka_b - pka_a)
     z74 <- 1 + 10^(pka_b - 7.4) + 10^(7.4 - pka_a) + zi
     z7 <- 1 + 10^(pka_b - 7) + 10^(7 - pka_a) + zi
@@ -495,7 +489,7 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     a72 <- 10^(pka_b - 7.2) + 10^(7.2 - pka_a)
     y74 <- 1 + 10^(pka_b - 7.4) + 10^(7.4 - pka_a)
     y722 <- 10^(pka_b - 7.22) + 10^(7.22 - pka_a)
-    kubc <- (hct - 1 + bp) / (fu_bb * hct)
+    kubc <- (hct - 1 + bp) / (fu_brain_blood * hct)
     kaap <- (kubc - ((1 + y722) / y74) * fiw_rbc - (pow * fnl_rbc + (0.3 * pow + 0.7) * fnp_rbc) / y74) * (y74 / (0.44 * y722))
     if (kaap < 0) kaap <- 0
     kp_adipose <- (few_ad + (z7 * fiw_ad) / z74 + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / z74 + (kaap * 0.4 * a7) / z74) * fu
@@ -525,9 +519,9 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     # Adult value is the empirical optimum; paediatric scales it by brain
     # weight (adult brain assumed 1.36 kg).
     brain_scale <- adult + v_brain / (1.36 / 1.04) * (1 - adult)
-    psb <- exp(lpsb) * brain_scale * exp(etalpsb)
-    psc <- exp(lpsc) * brain_scale * exp(etalpsc)
-    pse <- exp(lpse)
+    ps_bbb <- exp(lps_bbb) * brain_scale * exp(etalps_bbb)
+    ps_blood_csf_barrier <- exp(lps_blood_csf_barrier) * brain_scale * exp(etalps_blood_csf_barrier)
+    ps_brain_csf <- exp(lps_brain_csf)
 
     # =====================================================================
     # Concentrations (mg/L). Blood compartments and brain blood hold whole-
@@ -577,10 +571,10 @@ Verscheijden_2019_meropenem_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bp + q_spleen * c_sp / kp_spleen * bp -
       q_liver * c_li / kp_liver * bp
     # Brain model (Eqs 2-5): passive BBB, BCSFB and brain-mass-to-CSF transfer.
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_bb * c_bb) +
-      psc * (c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- psb * (fu_bb * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_bb * c_bb - c_ccsf) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      ps_blood_csf_barrier * (c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- ps_bbb * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (c_ccsf - fu_brain * c_bm) - q_bulk * c_bm
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - c_ccsf) + ps_blood_csf_barrier * (fu_brain_blood * c_bb - c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

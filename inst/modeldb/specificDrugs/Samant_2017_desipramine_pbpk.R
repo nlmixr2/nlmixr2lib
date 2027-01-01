@@ -44,7 +44,21 @@ Samant_2017_desipramine_pbpk <- function() {
   # and YellowMarrow are separate perfusion-limited tissues in the
   # deposited physiology, each with its own volume, flow and Kp.
   paper_specific_compartments <- c("reproductive_organs", "red_marrow", "yellow_marrow")
-  paper_specific_parameters <- c("wt")
+  paper_specific_parameters <- c(
+    "perf_hepatic_artery",
+    "perf_gut",
+    "perf_adipose",
+    "perf_muscle",
+    "perf_spleen",
+    "perf_heart",
+    "perf_brain",
+    "perf_kidney",
+    "perf_skin",
+    "perf_reproductive_organs",
+    "perf_red_marrow",
+    "perf_yellow_marrow",
+    "perf_other"
+  )
 
   compartmentData <- list(
     arterial = list(analyte = "desipramine", units = "mg", specimen = "whole blood", verified = TRUE),
@@ -119,7 +133,7 @@ Samant_2017_desipramine_pbpk <- function() {
     # ===== System-specific parameters: 34.4-year, 83.4 kg male =====
     # Physiology file HumAmeMal34.4YO_83.4kg.pbk, kept in its own units
     # (volumes mL, perfusions mL/s); model() converts to L and L/h.
-    wt <- fixed(83.4); label("Body weight (kg)") # pbk Properties Weight = 83.4; ipd 'Body Wt [kg] = 83.4'
+    wt_ref <- fixed(83.4); label("Body weight (kg)") # pbk Properties Weight = 83.4; ipd 'Body Wt [kg] = 83.4'
     gfr <- fixed(1.94245796736); label("Glomerular filtration rate (mL/s)") # pbk GlomerularFiltrationRate = 1.94245796736
 
     v_arterial_ml <- fixed(2133.86); label("Arterial blood volume (mL)") # pbk Arterial Supply Volume = 2133.86269039111
@@ -206,8 +220,8 @@ Samant_2017_desipramine_pbpk <- function() {
     # remaining blood clearance is inverted through the well-stirred liver
     # model to the intrinsic clearance acting on liver venous blood. This
     # needs cl_hepatic_blood < q_liver.
-    cl_total_plasma <- cl_kg / 1000 * wt
-    cl_hepatic_blood <- (cl_total_plasma - cl_renal_plasma) / bpr
+    cl_plasma_total <- cl_kg / 1000 * wt_ref
+    cl_hepatic_blood <- (cl_plasma_total - cl_renal_plasma) / bpr
     clint_hepatic <- q_liver * cl_hepatic_blood / (q_liver - cl_hepatic_blood)
 
     # ===== Concentrations (mg/L) =====

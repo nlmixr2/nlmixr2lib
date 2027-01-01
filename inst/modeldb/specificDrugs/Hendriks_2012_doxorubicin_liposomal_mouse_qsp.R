@@ -224,6 +224,46 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ke_fluidphase",
+    "doxperliposome",
+    "tvf_in_tumor_dox",
+    "tvf_out_tumor_dox",
+    "tvf_in_tumor_lipo",
+    "tvf_out_tumor_lipo",
+    "kmass_transfer_outer_leaflet",
+    "kflippase_in",
+    "kflippase_out",
+    "frxnvol_ol",
+    "frxnvol_il",
+    "kr_dna",
+    "nucleotides_per_cell",
+    "sites_per_nucleotide",
+    "tissuedensity",
+    "tumorweight",
+    "mvd_tumor",
+    "capradius3_tumor",
+    "capradius5_tumor",
+    "capradius7_tumor",
+    "capradius23_tumor",
+    "radfrxn3_tumor",
+    "radfrxn5_tumor",
+    "radfrxn7_tumor",
+    "radfrxn23_tumor",
+    "cellfrxn_tumor",
+    "cellradius_tumor",
+    "heartweight",
+    "mvd_heart",
+    "capradius_heart",
+    "cellfrxn_heart",
+    "cellradius_heart",
+    "tvf_in_heart_dox",
+    "tvf_out_heart_dox",
+    "tvf_in_heart_lipo",
+    "tvf_out_heart_lipo",
+    "residual_blood_frxn"
+  )
+
   ini({
     # ==================================================================
     # Free doxorubicin plasma PK (two-compartment; central = blood volume).
@@ -270,7 +310,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # ==================================================================
     # Cellular doxorubicin transport (modified Eytan-Kuchel model).
     # ==================================================================
-    kf_ol <- 3.3e-6
+    kmass_transfer_outer_leaflet <- 3.3e-6
     label("Doxorubicin mass-transfer coefficient medium/cytosol to membrane kf_ol (dm/min)") # Table 1 kf_ol = 3.30E-05 cm/min (median cell-line fit)
     kflippase_in <- fixed(1)
     label("Inward flippase rate constant kflippase_in (1/min)") # Table 1 kflippase_in = 1 1/min (ref 20)
@@ -371,7 +411,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     mm_per_dm <- 100
 
     kf_dna <- kr_dna / kd_dna
-    kf_il <- kf_ol
+    kf_il <- kmass_transfer_outer_leaflet
 
     # --- Tumor geometry (assignment rules of the authors' code). ----------
     # The effective capillary radius excludes the non-permeable arterioles
@@ -436,7 +476,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
       capsa_tumor * tumorweight
     tv_tumor_lipid <- (tvf_in_tumor_lipo * c_cap_tumor_lipid - tvf_out_tumor_lipo * c_int_tumor_lipid) *
       capsa_tumor * tumorweight
-    part_tumor_ol <- kf_ol * cellsa_tumor * ncell_tumor *
+    part_tumor_ol <- kmass_transfer_outer_leaflet * cellsa_tumor * ncell_tumor *
       (c_int_tumor_dox - c_cell_tumor_ol / pc_dox / frxnvol_ol)
     flip_tumor <- kflippase_in / frxnvol_ol * cell_tumor_ol - kflippase_out / frxnvol_il * cell_tumor_il
     part_tumor_il <- kf_il * cellsa_tumor * ncell_tumor *
@@ -454,7 +494,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
       capsa_heart * heartweight
     tv_heart_lipid <- (tvf_in_heart_lipo * c_cap_heart_lipid - tvf_out_heart_lipo * c_int_heart_lipid) *
       capsa_heart * heartweight
-    part_heart_ol <- kf_ol * cellsa_heart * ncell_heart *
+    part_heart_ol <- kmass_transfer_outer_leaflet * cellsa_heart * ncell_heart *
       (c_int_heart_dox - c_cell_heart_ol / pc_dox / frxnvol_ol)
     flip_heart <- kflippase_in / frxnvol_ol * cell_heart_ol - kflippase_out / frxnvol_il * cell_heart_il
     part_heart_il <- kf_il * cellsa_heart * ncell_heart *
@@ -537,27 +577,27 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     Cc <- c_dox + c_lipo
     # Free and liposome-encapsulated plasma doxorubicin, and total plasma
     # lipid label in doxorubicin-equivalents (nM).
-    Cc_free <- c_dox
+    Cc_unencapsulated <- c_dox
     Cc_lipo <- c_lipo
     Cc_lipid_total <- c_lipo + c_lipid
     # Tumor readouts (ug doxorubicin per g tumor), capillary blood excluded
     # (TumorTotalDox_ug_per_g, TumorTotalLipid_ugDox_per_g,
     # TumorDNABoundDox_ug_per_g, TumorTotalCellDox_ug_per_g).
-    tumor_total_dox <- (int_tumor_dox + int_tumor_lipo + cell_tumor_dox + cell_tumor_lipo) * ug_per_g_tumor
-    tumor_total_dox_cap <- tumor_total_dox + (cap_tumor_dox + cap_tumor_lipo) * ug_per_g_tumor
-    tumor_total_lipid <- (int_tumor_lipo + int_tumor_lipid + cell_tumor_lipo) * ug_per_g_tumor
+    tumor_dox_total <- (int_tumor_dox + int_tumor_lipo + cell_tumor_dox + cell_tumor_lipo) * ug_per_g_tumor
+    tumor_dox_cap_total <- tumor_dox_total + (cap_tumor_dox + cap_tumor_lipo) * ug_per_g_tumor
+    tumor_lipid_total <- (int_tumor_lipo + int_tumor_lipid + cell_tumor_lipo) * ug_per_g_tumor
     tumor_dna_dox <- cell_tumor_doxdna * ug_per_g_tumor
     tumor_cell_dox <- cell_tumor_dox * ug_per_g_tumor
     # Tumor concentrations (nM doxorubicin) in each space (Supplementary
     # Figure S2B); cell values are per unit cell volume.
-    c_cell_tumor_free <- (cell_tumor_ol + cell_tumor_il + cell_tumor_cyt) / vcell_tumor
+    c_cell_tumor_unbound <- (cell_tumor_ol + cell_tumor_il + cell_tumor_cyt) / vcell_tumor
     c_cell_tumor_bound <- cell_tumor_doxdna / vcell_tumor
     # Liposome-equivalents delivered per tumor cell (TumorCellLiposomes_npc).
     tumor_cell_liposomes <- (cell_tumor_dox + cell_tumor_lipo + cell_tumor_lipid) / doxperliposome * nav / ncell_tumor
     # Heart readouts (ug doxorubicin per g heart), with the residual
     # capillary blood fraction (HeartTotalDox_ug_per_g,
     # HeartDNABoundDox_ug_per_g).
-    heart_total_dox <- (int_heart_dox + int_heart_lipo + cell_heart_dox + cell_heart_lipo) * ug_per_g_heart +
+    heart_dox_total <- (int_heart_dox + int_heart_lipo + cell_heart_dox + cell_heart_lipo) * ug_per_g_heart +
       residual_blood_frxn * (cap_heart_dox + cap_heart_lipo) * ug_per_g_heart
     heart_dna_dox <- cell_heart_doxdna * ug_per_g_heart
   })

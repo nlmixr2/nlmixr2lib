@@ -31,11 +31,6 @@ Mullauer_2012_verapamil_human <- function() {
 
   paper_specific_residual_sds <- c("propSd_Cbrain")
 
-  paper_specific_parameters <- c(
-    "lvbr1",
-    "lvbr2"
-  )
-
   units <- list(
     time = "min",
     dosing = "kBq",
@@ -134,16 +129,16 @@ Mullauer_2012_verapamil_human <- function() {
 
     # Brain 2-compartment parameters (Table 4, Human WB all-data column).
     # Unlike rats, Vbr2 was estimated freely in humans (Figure 2 caption).
-    lvbr1 <- log(3.17);        label("Central brain compartment (brain_csf) volume Vbr1 (mL)")                                # Table 4 human WB: Vbr1 = 3.17 mL
-    lvbr2 <- log(18.4);        label("Peripheral brain compartment (brain_deep) volume Vbr2 (mL)")                            # Table 4 human WB: Vbr2 = 18.4 mL (estimated freely in humans per Figure 2 caption)
-    lqin  <- log(588);         label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 human WB: Qin = 588 mL/min
-    lqout <- log(1080);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 human WB: Qout = 1080 mL/min
+    lv_brain_csf <- log(3.17);        label("Central brain compartment (brain_csf) volume Vbr1 (mL)")                                # Table 4 human WB: Vbr1 = 3.17 mL
+    lv_brain_deep <- log(18.4);        label("Peripheral brain compartment (brain_deep) volume Vbr2 (mL)")                            # Table 4 human WB: Vbr2 = 18.4 mL (estimated freely in humans per Figure 2 caption)
+    lcl_brain_influx  <- log(588);         label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 human WB: Qin = 588 mL/min
+    lcl_brain_efflux <- log(1080);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 human WB: Qout = 1080 mL/min
     lq_brain_csf_deep  <- log(1.71);        label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 human WB: Qbr = 1.71 mL/min
 
     # Covariate effects on Qout (Table 4, Human WB all-data column)
-    cov_conmed_tariquidar_qout <- log(0.483)
+    cov_conmed_tariquidar_cl_brain_efflux <- log(0.483)
     label("Log fractional change in Qout with 2 mg/kg tariquidar; theta = 0.483 (unitless)")                                  # Table 4 human WB: Efftariquidar (2 mg/kg) = 0.483
-    cov_occ_qout <- log(2.28)
+    cov_occ_cl_brain_efflux <- log(2.28)
     label("Log fractional change in tariquidar-inhibited Qout on post-inhibition scan 2; theta = 2.28 (unitless)")            # Table 4 human WB: Effscan = 2.28
 
     # No IIV terms: reliable IIV estimates could not be obtained in humans
@@ -168,35 +163,35 @@ Mullauer_2012_verapamil_human <- function() {
     q    <- exp(lq)
     q2   <- exp(lq2)
 
-    vbr1 <- exp(lvbr1)
-    vbr2 <- exp(lvbr2)
-    qin  <- exp(lqin)
-    qout <- exp(lqout +
-                cov_conmed_tariquidar_qout * CONMED_TARIQUIDAR +
-                cov_occ_qout * CONMED_TARIQUIDAR * scan2)
+    v_brain_csf <- exp(lv_brain_csf)
+    v_brain_deep <- exp(lv_brain_deep)
+    cl_brain_influx  <- exp(lcl_brain_influx)
+    cl_brain_efflux <- exp(lcl_brain_efflux +
+                cov_conmed_tariquidar_cl_brain_efflux * CONMED_TARIQUIDAR +
+                cov_occ_cl_brain_efflux * CONMED_TARIQUIDAR * scan2)
     qbr  <- exp(lq_brain_csf_deep)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)
     cpl  <- central    / vc
-    cbr1 <- brain_csf  / vbr1
-    cbr2 <- brain_deep / vbr2
+    cbr1 <- brain_csf  / v_brain_csf
+    cbr2 <- brain_deep / v_brain_deep
 
     # 4. ODE system (Figure 2, Equations 3 and 4; amounts in kBq, time in min)
     d/dt(central)     <- -cl   * cpl -
                           q    * (cpl - peripheral1 / vp) -
                           q2   * (cpl - peripheral2 / vp2) -
-                          qin  * cpl +
-                          qout * cbr1
+                          cl_brain_influx  * cpl +
+                          cl_brain_efflux * cbr1
     d/dt(peripheral1) <-  q    * (cpl - peripheral1 / vp)
     d/dt(peripheral2) <-  q2   * (cpl - peripheral2 / vp2)
-    d/dt(brain_csf)   <-  qin  * cpl -
-                          qout * cbr1 -
+    d/dt(brain_csf)   <-  cl_brain_influx  * cpl -
+                          cl_brain_efflux * cbr1 -
                           qbr  * (cbr1 - cbr2)
     d/dt(brain_deep)  <-  qbr  * (cbr1 - cbr2)
 
     # 5. Observations and proportional residual error
     Cc     <- cpl
-    Cbrain <- (brain_csf + brain_deep) / (vbr1 + vbr2)
+    Cbrain <- (brain_csf + brain_deep) / (v_brain_csf + v_brain_deep)
 
     Cc     ~ prop(propSd)
     Cbrain ~ prop(propSd_Cbrain)

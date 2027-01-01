@@ -86,7 +86,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `kd` | 2.062 nmol/L (FIX) | Eq. 6 text; Tables S1, S3 |
 | Basal occupancy phi00 (`rbase_occupancy`) | 8.12 % | Text after Eq. 6 |
 | Insulin molecular weight | 5800 g/mol | Text after Eq. 6 ('ca. 5800') |
-| `tab`, `tba` | 3, 20 min (FIX) | Text after Eq. 8; Tables S1, S3 |
+| `mtt_glut4_inactive`, `mtt_glut4_active` | 3, 20 min (FIX) | Text after Eq. 8; Tables S1, S3 |
 | IR: SC50, Smax, gamma, kGout | 7.60 %, 3.01, 2.25, 0.0208 1/min | Table S1 |
 | GT: alpha, SC50, Smax, gamma, kGout | 0.153, 100.22, 2.58, 0.736, 0.141 1/min | Table S1 |
 | IR-GT: alpha | 1 (FIX) | Table S3 |

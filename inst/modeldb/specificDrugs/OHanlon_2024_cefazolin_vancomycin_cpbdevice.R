@@ -16,15 +16,15 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
   vignette <- "OHanlon_2024_cefazolin_vancomycin_cpbdevice"
   dosing <- c("central", "central_van", "depot_van")
   paper_specific_compartments <- c(
-    "bound_device",
-    "bound_albumin",
+    "device_bound",
+    "albumin_bound",
     "rbc_partitioned",
     "sampled_unbound",
     "sampled_albumin",
     "sampled_rbc",
-    "bound_device_van",
+    "device_van_bound",
     "rbc_partitioned_van",
-    "sampled_unbound_van",
+    "sampled_van_unbound",
     "sampled_rbc_van",
     "vol_removed"
   )
@@ -123,17 +123,17 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
 
   compartmentData <- list(
     central = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
-    bound_device = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
-    bound_albumin = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
+    device_bound = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
+    albumin_bound = list(analyte = "cefazolin", units = "mg", specimen = "plasma", verified = TRUE),
     rbc_partitioned = list(analyte = "cefazolin", units = "mg", specimen = "blood cell", verified = TRUE),
     sampled_unbound = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
     sampled_albumin = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
     sampled_rbc = list(analyte = "cefazolin", units = "mg", specimen = "not applicable", verified = TRUE),
     depot_van = list(analyte = "vancomycin", units = "mg", specimen = "administration site", verified = TRUE),
     central_van = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
-    bound_device_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
+    device_van_bound = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
     rbc_partitioned_van = list(analyte = "vancomycin", units = "mg", specimen = "blood cell", verified = TRUE),
-    sampled_unbound_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
+    sampled_van_unbound = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
     sampled_rbc_van = list(analyte = "vancomycin", units = "mg", specimen = "not applicable", verified = TRUE),
     vol_removed = list(analyte = "non-cellular fluid", units = "L", specimen = "not applicable", verified = TRUE)
   )
@@ -273,13 +273,13 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
     c_van <- central_van / vc_van                  # mg/L unbound vancomycin
     c_van_rbc <- rbc_partitioned_van / rbc_vol_device  # mg/L vancomycin in RBCs
 
-    ron_cef <- kon_cef * c_cef * (bmax_cef - bound_device)             # mg/h
-    roff_cef <- koff_cef * bound_device                                # mg/h
-    ron_alb <- kon_alb * c_cef * (bmax_alb - bound_albumin) * cont_alb # mg/h
-    roff_alb <- koff_alb * bound_albumin * cont_alb                    # mg/h
+    ron_cef <- kon_cef * c_cef * (bmax_cef - device_bound)             # mg/h
+    roff_cef <- koff_cef * device_bound                                # mg/h
+    ron_alb <- kon_alb * c_cef * (bmax_alb - albumin_bound) * cont_alb # mg/h
+    roff_alb <- koff_alb * albumin_bound * cont_alb                    # mg/h
 
-    ron_van <- kon_van * c_van * (bmax_van - bound_device_van)         # mg/h
-    roff_van <- koff_van * bound_device_van                            # mg/h
+    ron_van <- kon_van * c_van * (bmax_van - device_van_bound)         # mg/h
+    roff_van <- koff_van * device_van_bound                            # mg/h
 
     rin_rbc_cef <- keq_rbc * rbc_vol_device * kp_rbc * c_cef * has_blood      # mg/h
     rout_rbc_cef <- keq_rbc * rbc_vol_device * c_cef_rbc * has_blood        # mg/h
@@ -288,28 +288,28 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
 
     # Experimental sampling removal rates (mg/h and L/h)
     # Algebraically, Data S1 (DCC_CEF/FU_CEF - DCC_CEF) == bound_albumin / vc
-    r_samp_unb_cef <- CIRCUIT_SAMPLING_ACTIVE * c_cef * ncf_vol_samp / sampdur
-    r_samp_alb_cef <- CIRCUIT_SAMPLING_ACTIVE * (bound_albumin / vc) * ncf_vol_samp / sampdur * cont_alb
+    r_samp_cef_unbound <- CIRCUIT_SAMPLING_ACTIVE * c_cef * ncf_vol_samp / sampdur
+    r_samp_alb_cef <- CIRCUIT_SAMPLING_ACTIVE * (albumin_bound / vc) * ncf_vol_samp / sampdur * cont_alb
     r_samp_rbc_cef <- CIRCUIT_SAMPLING_ACTIVE * c_cef_rbc * rbc_vol_samp / sampdur * has_blood
-    r_samp_unb_van <- CIRCUIT_SAMPLING_ACTIVE * c_van * ncf_vol_samp / sampdur
+    r_samp_van_unbound <- CIRCUIT_SAMPLING_ACTIVE * c_van * ncf_vol_samp / sampdur
     r_samp_rbc_van <- CIRCUIT_SAMPLING_ACTIVE * c_van_rbc * rbc_vol_samp / sampdur * has_blood
     r_samp_vol <- CIRCUIT_SAMPLING_ACTIVE * ncf_vol_samp / sampdur
 
     # 4. ODE system (Data S1 $DES verbatim; closed circuit with no systemic elimination)
     # Note: Data S1 DADT(2) and DADT(3) omit the RBC-partitioning exchange terms (-rin_rbc + rout_rbc)
-    d/dt(central) <- roff_cef - ron_cef + roff_alb - ron_alb - r_samp_unb_cef
-    d/dt(bound_device) <- ron_cef - roff_cef
-    d/dt(bound_albumin) <- ron_alb - roff_alb - r_samp_alb_cef
+    d/dt(central) <- roff_cef - ron_cef + roff_alb - ron_alb - r_samp_cef_unbound
+    d/dt(device_bound) <- ron_cef - roff_cef
+    d/dt(albumin_bound) <- ron_alb - roff_alb - r_samp_alb_cef
     d/dt(rbc_partitioned) <- rin_rbc_cef - rout_rbc_cef - r_samp_rbc_cef
-    d/dt(sampled_unbound) <- r_samp_unb_cef
+    d/dt(sampled_unbound) <- r_samp_cef_unbound
     d/dt(sampled_albumin) <- r_samp_alb_cef
     d/dt(sampled_rbc) <- r_samp_rbc_cef
 
     d/dt(depot_van) <- -ka_van * depot_van
-    d/dt(central_van) <- ka_van * depot_van + roff_van - ron_van - r_samp_unb_van
-    d/dt(bound_device_van) <- ron_van - roff_van
+    d/dt(central_van) <- ka_van * depot_van + roff_van - ron_van - r_samp_van_unbound
+    d/dt(device_van_bound) <- ron_van - roff_van
     d/dt(rbc_partitioned_van) <- rin_rbc_van - rout_rbc_van - r_samp_rbc_van
-    d/dt(sampled_unbound_van) <- r_samp_unb_van
+    d/dt(sampled_van_unbound) <- r_samp_van_unbound
     d/dt(sampled_rbc_van) <- r_samp_rbc_van
 
     d/dt(vol_removed) <- r_samp_vol

@@ -55,10 +55,7 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_fet"
   )
-  paper_specific_parameters <- c(
-    "lkefflux",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -137,7 +134,7 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.0190056)); label("Free fraction of PFOS in maternal plasma (unitless)")  # GFit_R calibrated 'Free' = 0.0190056 (Table 2 rat pregnant 0.019)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod GRatPBPK 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod GRatPBPK 'K0C' = 1
     lka   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # RMod GRatPBPK 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # RMod GRatPBPK 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod GRatPBPK 'GEC' = 1.4
@@ -159,15 +156,15 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     lkm_apical           <- fixed(log(19.8859)); label("Michaelis constant, apical transporters (mg/L)")              # GFit_R calibrated code parameter 'Km_apical' = 19.8859 (see Errata re Table 2 labelling)
     lrafbaso             <- fixed(log(1.90));    label("Relative activity factor, basolateral transporters (unitless)") # RMod GRatPBPK 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));    label("Relative activity factor, apical transporters (unitless)")      # RMod GRatPBPK 'RAFapi' = 4.15
-    lkdif                <- fixed(log(5.1e-4));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # RMod GRatPBPK 'Kdif' = 5.1e-4
-    lkefflux             <- fixed(log(2.09));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod GRatPBPK 'KeffluxC' = 2.09
+    lps_dif_proximal_tubule                <- fixed(log(5.1e-4));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # RMod GRatPBPK 'Kdif' = 5.1e-4
+    lk_ptc_plasma             <- fixed(log(2.09));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod GRatPBPK 'KeffluxC' = 2.09
 
     lktrans1 <- fixed(log(1.26751)); label("Mother-to-fetus placental transfer rate Ktrans1C (L/h/kg^0.75)")  # GFit_R calibrated 'Ktrans1C' = 1.26751 (Table 2 rat pregnant 1.27)
     lktrans2 <- fixed(log(1.00));    label("Fetus-to-mother placental transfer rate Ktrans2C (L/h/kg^0.75)")  # RMod GRatPBPK 'Ktrans2C' = 1
     lktrans3 <- fixed(log(0.229298)); label("Fetus-to-amniotic-fluid transfer rate Ktrans3C (L/h/kg^0.75)")  # GFit_R calibrated 'Ktrans3C' = 0.229298 (Table 2 rat pregnant 0.23)
     lktrans4 <- fixed(log(0.001));   label("Amniotic-fluid-to-fetus transfer rate Ktrans4C (L/h/kg^0.75)")   # RMod GRatPBPK 'Ktrans4C' = 0.001
 
-    lfree_fet     <- fixed(log(0.022));    label("Free fraction of PFOS in fetal plasma (unitless)")             # RMod GRatPBPK 'Free_Fet' = 0.022
+    lfu_fet     <- fixed(log(0.022));    label("Free fraction of PFOS in fetal plasma (unitless)")             # RMod GRatPBPK 'Free_Fet' = 0.022
     lkp_liver_fet <- fixed(log(1.30378));  label("Fetal liver-to-plasma partition coefficient PL_Fet (unitless)") # GFit_R calibrated 'PL_Fet' = 1.30378 (Table 2 1.30)
     lkp_rest_fet  <- fixed(log(0.109815)); label("Fetal rest-of-body-to-plasma partition coefficient PRest_Fet (unitless)") # GFit_R calibrated 'PRest_Fet' = 0.109815 (Table 2 0.11)
 
@@ -181,7 +178,7 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu       <- exp(lfu)
-    K0C      <- exp(lk0)
+    K0C      <- exp(lk_stomach_liver)
     KabsC    <- exp(lka)
     KunabsC  <- exp(lkunabs)
     GEC      <- exp(lkst)
@@ -200,13 +197,13 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
-    KeffluxC  <- exp(lkefflux)
+    Kdif      <- exp(lps_dif_proximal_tubule)
+    KeffluxC  <- exp(lk_ptc_plasma)
     Ktrans1C  <- exp(lktrans1)
     Ktrans2C  <- exp(lktrans2)
     Ktrans3C  <- exp(lktrans3)
     Ktrans4C  <- exp(lktrans4)
-    fu_fet    <- exp(lfree_fet)
+    fu_fet    <- exp(lfu_fet)
     PL_Fet    <- exp(lkp_liver_fet)
     PRest_Fet <- exp(lkp_rest_fet)
 
@@ -346,8 +343,8 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     # 4. Concentrations (mg/L). Maternal fat/mammary use the GD0 volume, as
     #    in the authors' code (CM = AM/VM, CF = AF/VF).
     # =====================================================================
-    CPlas_free <- plasma / VPlas
-    CPlas      <- CPlas_free / fu
+    CPlas_unbound <- plasma / VPlas
+    CPlas      <- CPlas_unbound / fu
     CL         <- liver / VL
     CVL        <- CL / PL
     CKb        <- kidney_blood / VKb
@@ -365,8 +362,8 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     CPla       <- placenta / VPla
     CVPla      <- CPla / PPla
 
-    CPlas_Fet_free <- plasma_fet / (VPlas_Fet + 1e-7)
-    CPlas_Fet      <- CPlas_Fet_free / fu_fet
+    CPlas_Fet_unbound <- plasma_fet / (VPlas_Fet + 1e-7)
+    CPlas_Fet      <- CPlas_Fet_unbound / fu_fet
     CRest_Fet      <- rest_fet / (VRest_Fet + 1e-7)
     CVRest_Fet     <- CRest_Fet / PRest_Fet
     CL_Fet         <- liver_fet / (VL_Fet + 1e-7)

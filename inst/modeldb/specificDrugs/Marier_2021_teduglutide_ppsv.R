@@ -46,6 +46,8 @@ Marier_2021_teduglutide_ppsv <- function() {
     notes = "4918 weekly prescribed PS volume measurements from 249 patients with a baseline value across 10 SBS studies (Results, 'Exposure-response analysis'; Table S3). The long-term extension CL0600-021 (0.05 mg/kg for 24 months) informed ET50, which was estimated at 165 days and fixed to 168 days before the remaining parameters were estimated on all studies (Table S10 note). Pediatric studies recorded daily PN/IV volume in mL/kg/day (Table S3); the analysis variable is L/week. Estimation in Phoenix NLME 8.0. No between-subject variability is reported for the final model (Table S10)."
   )
 
+  paper_specific_compartments <- c("ppsvcfb")
+
   ini({
     # ---- Time-course and drug-effect parameters (Marier 2021 Table S10) ----
     # Delta PPSV(t) = Emax * t / (ET50 + t) * DrugEffect (Methods,

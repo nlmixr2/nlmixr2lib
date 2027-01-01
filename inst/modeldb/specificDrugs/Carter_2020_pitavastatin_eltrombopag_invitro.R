@@ -41,10 +41,18 @@ Carter_2020_pitavastatin_eltrombopag_invitro <- function() {
     "transporter_bound",
     "intracellular",
     "medium_eltrombopag",
-    "transporter_bound_eltrombopag",
+    "transporter_eltrombopag_bound",
     "intracellular_eltrombopag"
   )
-  paper_specific_parameters <- c("lktrans")
+  paper_specific_parameters <- c(
+    "lk_translocation",
+    "lk_translocation_eltrombopag",
+    "ltransporter_total",
+    "lkpass_in",
+    "lkpass_out",
+    "lkpass_in_eltrombopag",
+    "lkpass_out_eltrombopag"
+  )
 
   compartmentData <- list(
     medium = list(analyte = "pitavastatin", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -56,7 +64,7 @@ Carter_2020_pitavastatin_eltrombopag_invitro <- function() {
       specimen = "administration site",
       verified = TRUE
     ),
-    transporter_bound_eltrombopag = list(analyte = "eltrombopag", units = "nmol", specimen = "tissue", verified = TRUE),
+    transporter_eltrombopag_bound = list(analyte = "eltrombopag", units = "nmol", specimen = "tissue", verified = TRUE),
     intracellular_eltrombopag = list(analyte = "eltrombopag", units = "nmol", specimen = "tissue", verified = TRUE)
   )
 
@@ -95,18 +103,18 @@ Carter_2020_pitavastatin_eltrombopag_invitro <- function() {
     # Pitavastatin (substrate)
     lkon <- log(0.17); label("Pitavastatin association rate constant to the uptake transporter, k_aP (1/nmol/min)") # Table 2, k_aX for pitavastatin 0.17 (0.14-0.25)
     lkoff <- log(2.2); label("Pitavastatin dissociation rate constant from the transporter back to the medium, k_dP (1/min)") # Table 2, k_dX for pitavastatin 2.2 (1.97-2.37)
-    lktrans <- log(1.65); label("Pitavastatin translocation rate constant from the transporter into the cell, k_tP (1/min)") # Table 2, k_tX for pitavastatin 1.65 (1.57-1.74)
+    lk_translocation <- log(1.65); label("Pitavastatin translocation rate constant from the transporter into the cell, k_tP (1/min)") # Table 2, k_tX for pitavastatin 1.65 (1.57-1.74)
     lkmet <- log(0.22); label("Intracellular pitavastatin elimination (metabolism) rate constant, k_eP (1/min)") # Table 2, k_eP 0.22 (0.2-0.24)
     lkpass_in <- log(5.5e-4); label("Passive rate constant of pitavastatin from the medium into the cell, k_fP (1/min)") # Table 2, k_fX for pitavastatin 5.5e-4 (4.6e-4 to 6.1e-4)
     lkpass_out <- log(0.21); label("Passive rate constant of pitavastatin from the cell into the medium, k_bP (1/min)") # Table 2, k_bX for pitavastatin 0.21 (0.18-0.22)
 
     # Shared uptake transporter
-    ltransporter_tot <- log(0.18); label("Total amount of uptake transporter per 1e6 cells, T_o (nmol)") # Table 2, T_o 0.18 (0.11-0.37)
+    ltransporter_total <- log(0.18); label("Total amount of uptake transporter per 1e6 cells, T_o (nmol)") # Table 2, T_o 0.18 (0.11-0.37)
 
     # Eltrombopag (inhibitor)
     lkon_eltrombopag <- log(0.26); label("Eltrombopag association rate constant to the uptake transporter, k_aE (1/nmol/min)") # Table 2, k_aX for eltrombopag 0.26 (0.23-0.31)
     lkoff_eltrombopag <- log(1.57); label("Eltrombopag dissociation rate constant from the transporter back to the medium, k_dE (1/min)") # Table 2, k_dX for eltrombopag 1.57 (1.42-2)
-    lktrans_eltrombopag <- log(0.27); label("Eltrombopag translocation rate constant from the transporter into the cell, k_tE (1/min)") # Table 2, k_tX for eltrombopag 0.27 (0.24-0.32)
+    lk_translocation_eltrombopag <- log(0.27); label("Eltrombopag translocation rate constant from the transporter into the cell, k_tE (1/min)") # Table 2, k_tX for eltrombopag 0.27 (0.24-0.32)
     lkpass_in_eltrombopag <- log(0.05); label("Passive rate constant of eltrombopag from the medium into the cell, k_fE (1/min)") # Table 2, k_fX for eltrombopag 0.05 (0.04-0.06)
     lkpass_out_eltrombopag <- log(0.43); label("Passive rate constant of eltrombopag from the cell into the medium, k_bE (1/min)") # Table 2, k_bX for eltrombopag 0.43 (0.35-0.65)
 
@@ -121,33 +129,33 @@ Carter_2020_pitavastatin_eltrombopag_invitro <- function() {
   model({
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ktrans <- exp(lktrans)
+    k_translocation <- exp(lk_translocation)
     kmet <- exp(lkmet)
     kpass_in <- exp(lkpass_in)
     kpass_out <- exp(lkpass_out)
-    transporter_tot <- exp(ltransporter_tot)
+    transporter_total <- exp(ltransporter_total)
     kon_eltrombopag <- exp(lkon_eltrombopag)
     koff_eltrombopag <- exp(lkoff_eltrombopag)
-    ktrans_eltrombopag <- exp(lktrans_eltrombopag)
+    k_translocation_eltrombopag <- exp(lk_translocation_eltrombopag)
     kpass_in_eltrombopag <- exp(lkpass_in_eltrombopag)
     kpass_out_eltrombopag <- exp(lkpass_out_eltrombopag)
 
     # Free transporter by conservation (Eq. S3): T_f = T_o - S2 - I2
-    transporter_free <- transporter_tot - transporter_bound - transporter_bound_eltrombopag
+    transporter_unbound <- transporter_total - transporter_bound - transporter_eltrombopag_bound
 
     # Pitavastatin, Eqs. S10, S12, S14
-    d/dt(medium) <- -kon * medium * transporter_free - kpass_in * medium + koff * transporter_bound + kpass_out * intracellular
-    d/dt(transporter_bound) <- kon * medium * transporter_free - (koff + ktrans) * transporter_bound
-    d/dt(intracellular) <- kpass_in * medium + ktrans * transporter_bound - (kpass_out + kmet) * intracellular
+    d/dt(medium) <- -kon * medium * transporter_unbound - kpass_in * medium + koff * transporter_bound + kpass_out * intracellular
+    d/dt(transporter_bound) <- kon * medium * transporter_unbound - (koff + k_translocation) * transporter_bound
+    d/dt(intracellular) <- kpass_in * medium + k_translocation * transporter_bound - (kpass_out + kmet) * intracellular
 
     # Eltrombopag, Eqs. S11, S13, S15
-    d/dt(medium_eltrombopag) <- -kon_eltrombopag * medium_eltrombopag * transporter_free - kpass_in_eltrombopag * medium_eltrombopag + koff_eltrombopag * transporter_bound_eltrombopag + kpass_out_eltrombopag * intracellular_eltrombopag
-    d/dt(transporter_bound_eltrombopag) <- kon_eltrombopag * medium_eltrombopag * transporter_free - (koff_eltrombopag + ktrans_eltrombopag) * transporter_bound_eltrombopag
-    d/dt(intracellular_eltrombopag) <- kpass_in_eltrombopag * medium_eltrombopag + ktrans_eltrombopag * transporter_bound_eltrombopag - kpass_out_eltrombopag * intracellular_eltrombopag
+    d/dt(medium_eltrombopag) <- -kon_eltrombopag * medium_eltrombopag * transporter_unbound - kpass_in_eltrombopag * medium_eltrombopag + koff_eltrombopag * transporter_eltrombopag_bound + kpass_out_eltrombopag * intracellular_eltrombopag
+    d/dt(transporter_eltrombopag_bound) <- kon_eltrombopag * medium_eltrombopag * transporter_unbound - (koff_eltrombopag + k_translocation_eltrombopag) * transporter_eltrombopag_bound
+    d/dt(intracellular_eltrombopag) <- kpass_in_eltrombopag * medium_eltrombopag + k_translocation_eltrombopag * transporter_eltrombopag_bound - kpass_out_eltrombopag * intracellular_eltrombopag
 
     # Observed cellular concentrations, Eqs. S16-S17 (nmol/mL)
     Ccell <- (transporter_bound + intracellular) / vcell
-    Ccell_eltrombopag <- (transporter_bound_eltrombopag + intracellular_eltrombopag) / vcell
+    Ccell_eltrombopag <- (transporter_eltrombopag_bound + intracellular_eltrombopag) / vcell
 
     Ccell ~ prop(propSd_Ccell)
     Ccell_eltrombopag ~ prop(propSd_Ccell_eltrombopag)

@@ -358,7 +358,7 @@ Wojciechowski_2022_abrocitinib_platelets <- function() {
     # dermatitis, baseline WBC 6.9 x 1000/uL and haematocrit 43%.
     # ------------------------------------------------------------------
     lrbase <- log(270); label("Baseline platelet count CIRC0 (10^9/L)") # Table 2 'Baseline platelet count (CIRC0; x1000/uL)' = 270
-    lgamma <- log(0.232); label("Feedback exponent gamma on (CIRC0 / CIRC) (unitless)") # Table 2 'Feedback exponent (GAM; gamma)' = 0.232
+    lpow_feedback <- log(0.232); label("Feedback exponent gamma on (CIRC0 / CIRC) (unitless)") # Table 2 'Feedback exponent (GAM; gamma)' = 0.232
     lmtt <- log(7.21 * 24); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 2 'Mean transit time (MTT; days)' = 7.21 days = 173.04 h
     lemax <- log(0.109); label("Maximum fractional inhibition of platelet proliferation Emax at the typical baseline (unitless)") # Table 2 'Maximum drug effect on platelet proliferation (Emax)' = 0.109
     lec50 <- log(55.3); label("Abrocitinib concentration at half-maximal effect EC50 (ng/mL)") # Table 2 'Concentration at 50% of maximum drug effect (EC50; ng/mL)' = 55.3
@@ -472,7 +472,7 @@ Wojciechowski_2022_abrocitinib_platelets <- function() {
       (HCT / 43)^cov_hct_rbase *
       (1 + cov_sexf_rbase * SEXF) *
       (1 + cov_dis_psoriasis_rbase * DIS_PSORIASIS)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     mtt <- exp(lmtt)
     ec50 <- exp(lec50)
 
@@ -489,7 +489,7 @@ Wojciechowski_2022_abrocitinib_platelets <- function() {
       (1 + emax_exp_famp * (1 - exp(-emax_exp_kdes * t)))
     edrug <- emax * Cc / (ec50 + Cc)
 
-    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3

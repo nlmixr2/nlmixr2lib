@@ -1,4 +1,5 @@
-names: AUC_GAMITHROMYCIN
+names:
+- AUC_GAMITHROMYCIN
 type: continuous
 scope: specific
 units: ug*h/mL

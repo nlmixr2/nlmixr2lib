@@ -31,7 +31,7 @@ Chiu_2022_pfos <- function() {
     concentration = "ug/L"
   )
 
-  paper_specific_parameters <- c("dwibw", "dwc", "cbgd")
+  paper_specific_parameters <- c("dwibw", "conc_drinking_water", "conc_background_serum")
 
   dosing <- character(0)
 
@@ -76,9 +76,9 @@ Chiu_2022_pfos <- function() {
 
     dwibw <- fixed(12.33)
     label("Drinking-water intake per body weight (mL/kg/day)") # Table 2, fixed 12.33 mL/kg per day (ages 16-81 y, consumers only)
-    dwc <- fixed(0.1)
+    conc_drinking_water <- fixed(0.1)
     label("Drinking-water PFOS concentration, DWC; illustrative scenario input (ug/L)") # scenario input; representative contaminated finished-water level (Table 1 / Table S2)
-    cbgd <- fixed(10)
+    conc_background_serum <- fixed(10)
     label("Background serum PFOS concentration, Cbgd; illustrative scenario input (ug/L)") # scenario input; NHANES-based background (Table S3)
     lc0 <- fixed(log(10))
     label("Initial serum PFOS concentration C0 at t = 0; illustrative scenario input (ug/L)") # scenario input; defaulted to the background serum concentration
@@ -100,7 +100,7 @@ Chiu_2022_pfos <- function() {
     dwibw_ly <- dwibw / 1000 * 365.25
 
     central(0) <- c0
-    d/dt(central) <- dwibw_ly * dwc / vc + kel * (cbgd - central)
+    d/dt(central) <- dwibw_ly * conc_drinking_water / vc + kel * (conc_background_serum - central)
 
     Cc <- central
     Cc ~ lnorm(expSd)

@@ -79,19 +79,19 @@ reflecting normal developmental hemostasis; dTT showed no age trend.
 |---|---|---|
 | Driver `CP_DABIGATRAN_NGML` = total dabigatran plasma concentration | ng/mL | Methods; Figure 3 x-axis |
 | **aPTT** = baseline * (1 + Emax * C / (EC50 + C)) | | Table S2; Figure 3 |
-| `lbase` (baseline, age >= 5.8 mo) | 36.1 s | Table S2 |
+| `lrbase` (baseline, age >= 5.8 mo) | 36.1 s | Table S2 |
 | `dlbase` (baseline, age < 5.8 mo) | 44.8 s | Table S2 |
 | `lec50` | 368 ng/mL | Table S2 |
 | `lemax` | 2.02 fold | Table S2 |
 | IIV baseline / Emax (CV, corr) | 0.285 / 0.749, -0.722 | Table S2 |
 | `propSd` | 0.178 | Table S2 |
 | **dTT** = baseline * (1 + slope * C) | | Table S2; Figure 3 |
-| `lbase` | 32.1 s | Table S2 |
+| `lrbase` | 32.1 s | Table S2 |
 | `lslope` | 0.0037 per ng/mL (0.37%) | Table S2 |
 | IIV baseline / slope (CV, corr) | 0.067 / 0.301, -0.646 | Table S2 |
 | `propSd` | 0.107 | Table S2 |
 | **ECT** = baseline * (1 + slope9 * (AGE/9)^expo * C) | | Table S2; Figure 3 |
-| `lbase` (baseline, age >= 5.8 mo) | 36.4 s | Table S2 |
+| `lrbase` (baseline, age >= 5.8 mo) | 36.4 s | Table S2 |
 | `dlbase` (baseline, age < 5.8 mo) | 39.9 s | Table S2 |
 | `lslope` (slope, 9-year reference) | 0.0073 per ng/mL (0.73%) | Table S2 |
 | `slope_age` (power exponent) | -0.063 | Table S2 |
@@ -111,7 +111,7 @@ mod_ECT <- rxode2::rxode2(readModelDb("Mitchell_2022_dabigatran_ECT"))
 # with age, so curves are drawn for 3 months, 1 year and 18 years.
 conc_grid <- seq(0, 600, by = 5)
 
-solve_fold <- function(mod, outname, age_years, base) {
+solve_fold <- function(mod, outname, age_years, rbase) {
   ev <- data.frame(
     id = 1L,
     time = seq_along(conc_grid) - 1,
@@ -121,7 +121,7 @@ solve_fold <- function(mod, outname, age_years, base) {
     AGE = age_years
   )
   s <- rxode2::rxSolve(mod, events = ev, omega = NA, sigma = NA, returnType = "data.frame")
-  data.frame(conc = conc_grid, fold = s[[outname]] / base)
+  data.frame(conc = conc_grid, fold = s[[outname]] / rbase)
 }
 
 # Baselines (age >= 5.8 months) used to normalise to fold-increase.
@@ -316,7 +316,7 @@ observed total dabigatran plasma concentration. The models therefore take
 from a dabigatran popPK model (the `Cc` of `Yang_2024_dabigatran` or
 `Liesenfeld_2013_dabigatran`) or from measured total concentrations. This is a
 total, not unbound, concentration, so it is distinct from the unbound
-`CU_DABIGATRAN_UM` used by `Fuhr_2020_dabigatran`.
+`CONC_DABIGATRAN_UNBOUND_UM` used by `Fuhr_2020_dabigatran`.
 
 ## Age coding
 

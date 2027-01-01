@@ -49,7 +49,7 @@ richly-perfused and slowly-perfused tissue, and blood. In the liver, CYP450
 bioactivates it to the toxic oxon **CPO** (pathway 1) and detoxifies it to
 **TCPy** (pathway 2). CPO is detoxified to TCPy by paraoxonase (PON1) in the
 liver (pathway 3) and blood (pathway 4). TCPy is cleared first-order to urine.
-The **free blood Cmax of CPO** (`Ccpo_free`) is the quantity that drives the
+The **free blood Cmax of CPO** (`Ccpo_unbound`) is the quantity that drives the
 paper's reverse-dosimetry step for red-blood-cell acetylcholinesterase (AChE)
 inhibition.
 
@@ -95,7 +95,7 @@ Key entries (Supersome unless noted):
 | Pathway 2 Vmax, Km (HLM) | 0.653, 12.0 | Zhao 2022 Table 2 (Sams 2004) |
 | Pathway 3 Vmax, Km (shared) | 37.98 nmol/min/mg -> 132717 umol/h; 627.9 | Zhao 2022 Table 2 (Zhao 2019; Eq. 6) |
 | Pathway 4 Vmax, Km (shared) | 1844 nmol/min/ml plasma -> 320937 umol/h; 290 | Zhao 2022 Results / Table 2 (Eq. 7) |
-| `fucpo_plasma`, `bpcpo` | 0.15, 2.7 | Zhao 2022 Table 3 (Heilmair 2008; Simcyp) |
+| `fu_plasma_cpo`, `bpcpo` | 0.15, 2.7 | Zhao 2022 Table 3 (Heilmair 2008; Simcyp) |
 
 # Simulation helper
 
@@ -164,7 +164,7 @@ cmax <- dplyr::bind_rows(lapply(models, function(m) {
     s <- sim_dose(m, d, tmax = 96)
     data.frame(
       model = m, dose_mgkg = d,
-      cpo_total = max(s$Ccpo), cpo_free_nM = max(s$Ccpo_free) * 1000
+      cpo_total = max(s$Ccpo), cpo_free_nM = max(s$Ccpo_unbound) * 1000
     )
   }))
 }))
@@ -253,7 +253,7 @@ cpo_free <- vapply(seq_len(n_mc), function(i) {
     ),
     returnType = "data.frame"
   )
-  max(s$Ccpo_free)
+  max(s$Ccpo_unbound)
 }, numeric(1))
 
 gm <- exp(mean(log(cpo_free)))

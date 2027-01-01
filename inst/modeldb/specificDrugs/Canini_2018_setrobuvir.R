@@ -129,9 +129,9 @@ Canini_2018_setrobuvir <- function() {
     # invent variances.
     # =========================================================================
 
-    lc_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a; source 3.86 /day (1/h)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
-    lc_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b; source 6.98 /day (1/h)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
-    ld    <- log(0.0933 / 24); label("Loss rate of productively infected cells d; source 0.0933 /day (1/h)")# Canini 2018 Table 3: d = 0.0933 /d (RSE 52%); no IIV tabulated - text says 163-167% (see Errata)
+    lkel_virus_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a; source 3.86 /day (1/h)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
+    lkel_virus_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b; source 6.98 /day (1/h)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
+    lkdeath_infected    <- log(0.0933 / 24); label("Loss rate of productively infected cells d; source 0.0933 /day (1/h)")# Canini 2018 Table 3: d = 0.0933 /d (RSE 52%); no IIV tabulated - text says 163-167% (see Errata)
 
     # =========================================================================
     # Baseline viral load V0. Paper reports V0 = 6.35 log10 IU/mL. The
@@ -191,10 +191,10 @@ Canini_2018_setrobuvir <- function() {
     hill_1b_i <- exp(lhill_1b + etalhill_1b)
     hill_i    <- hill_1a_i * (1 - HCV_GT1B) + hill_1b_i * HCV_GT1B
 
-    c_1a_typ  <- exp(lc_1a)
-    c_1b_typ  <- exp(lc_1b)
+    c_1a_typ  <- exp(lkel_virus_1a)
+    c_1b_typ  <- exp(lkel_virus_1b)
     c_ind     <- c_1a_typ * (1 - HCV_GT1B) + c_1b_typ * HCV_GT1B
-    d_ind     <- exp(ld)
+    d_ind     <- exp(lkdeath_infected)
 
     V0_i      <- exp(lrbase + etalrbase)
 

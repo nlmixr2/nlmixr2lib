@@ -41,17 +41,7 @@ Goyal_2020_bnab <- function() {
 
   dosing <- c("ab1", "ab2")
 
-  paper_specific_parameters <- c(
-    "lkexp",
-    "lprodv",
-    "lmkill",
-    "lomega",
-    "ldeltaE",
-    "lrcoef",
-    "lcells_susceptible0",
-    "lI0",
-    "lM10"
-  )
+  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "lrcoef", "lcells_susceptible0")
 
   units <- list(
     time = "day",
@@ -143,9 +133,9 @@ Goyal_2020_bnab <- function() {
     # treatment time), not fitted parameters, so they live in the dosing
     # event, not ini() (see units$dosing and the description).
     # =======================================================================
-    lk1 <- fixed(log(1.1))
+    lkdecay_bnab_distribution <- fixed(log(1.1))
     label("bNAb distribution rate k1 (1/day)") # Methods: k1 = 1.1 1/day (fixed)
-    lk2 <- fixed(log(0.69 / 180))
+    lkdecay_bnab_terminal <- fixed(log(0.69 / 180))
     label("bNAb terminal elimination rate k2 (1/day)") # Methods: k2 = 0.69/180 1/day (fixed; long half-life)
 
     lec50 <- fixed(log(150))
@@ -155,88 +145,88 @@ Goyal_2020_bnab <- function() {
     # Viral-dynamics typical values (supplement Table S2; Methods fixed
     # constants). Identical to Goyal_2020_sarscov2.
     # =======================================================================
-    lbeta <- fixed(log(10^(-7.23)))
+    lkinfect <- fixed(log(10^(-7.23)))
     label("Infection (infectivity) rate beta (1/virion/day)") # Table S2: log10 beta = -7.23
-    ldelta <- fixed(log(3.13))
+    lkdeath_infected <- fixed(log(3.13))
     label("Innate density-dependent infected-cell death coefficient delta (1/day)") # Table S2: delta = 3.13
-    lkexp <- fixed(log(0.08))
+    lpow_infected <- fixed(log(0.08))
     label("Density-dependence exponent k (unitless)") # Table S2: k = 0.08
     lprodv <- fixed(log(10^(2.59)))
     label("Viral production rate prodv (virions/cell/day)") # Table S2: log10 pi = 2.59
-    lgamma <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Viral clearance rate gamma (1/day)") # Methods: gamma = 15 1/day (fixed)
     lmkill <- fixed(log(3.39))
     label("Maximum acquired (effector) per-cell killing rate mkill (1/day)") # Table S2: m, median of clearers = 3.39
-    lomega <- fixed(log(10^(-4.55)))
+    lkgrow_precursor <- fixed(log(10^(-4.55)))
     label("Precursor proliferation rate omega (1/day/cell)") # Table S2: log10 omega = -4.55
     lq <- fixed(log(2.4e-5))
     label("Precursor-to-effector differentiation rate q (1/day)") # Table S2: q = 2.4e-5
-    lphi <- fixed(log(100))
+    lec50_kill_effector <- fixed(log(100))
     label("Effector level for half-maximal killing phi (cells)") # Methods: phi = 100 cells (fixed)
-    ldeltaE <- fixed(log(1))
+    lkdeath_effector <- fixed(log(1))
     label("Effector-cell death rate deltaE (1/day)") # Methods: deltaE = 1 1/day (fixed)
     lrcoef <- fixed(log(10))
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
 
     lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
-    lI0 <- fixed(log(1))
+    lrbase_infected <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
-    lM10 <- fixed(log(1))
+    lrbase_precursor1 <- fixed(log(1))
     label("Initial precursor-1 cells M1(tinit) (cells)") # Methods: M1(tinit) = 1 cell
   })
 
   model({
-    k1 <- exp(lk1)
-    k2 <- exp(lk2)
+    kdecay_bnab_distribution <- exp(lkdecay_bnab_distribution)
+    kdecay_bnab_terminal <- exp(lkdecay_bnab_terminal)
     EC50 <- exp(lec50)
-    beta <- exp(lbeta)
-    delta <- exp(ldelta)
-    kexp <- exp(lkexp)
+    kinfect <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
+    pow_infected <- exp(lpow_infected)
     prodv <- exp(lprodv)
-    gamma <- exp(lgamma)
+    kel_virus <- exp(lkel_virus)
     mkill <- exp(lmkill)
-    omega <- exp(lomega)
+    kgrow_precursor <- exp(lkgrow_precursor)
     q <- exp(lq)
-    phi <- exp(lphi)
-    deltaE <- exp(ldeltaE)
+    ec50_kill_effector <- exp(lec50_kill_effector)
+    kdeath_effector <- exp(lkdeath_effector)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
-    I0 <- exp(lI0)
-    M10 <- exp(lM10)
+    rbase_infected <- exp(lrbase_infected)
+    rbase_precursor1 <- exp(lrbase_precursor1)
 
     # =======================================================================
     # bNAb PK as two first-order decay phases; CB = ab1 + ab2 (Methods).
     # The single infusion is dosed as amt = Y1 into ab1 and amt = Y2 into
     # ab2 at the treatment time.
     # =======================================================================
-    d/dt(ab1) <- -k1 * ab1
-    d/dt(ab2) <- -k2 * ab2
+    d/dt(ab1) <- -kdecay_bnab_distribution * ab1
+    d/dt(ab2) <- -kdecay_bnab_terminal * ab2
     CB <- ab1 + ab2
 
     # Emax antiviral efficacy on infectivity (Methods 'PD modeling': bNAbs
     # inhibit beta by a factor 1 - eff).
     eff <- CB / (CB + EC50)
 
-    innate_percell <- delta * infected^kexp
-    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + phi^rcoef)
+    innate_percell <- kdeath_infected * infected^pow_infected
+    acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
     # Viral dynamics with drug-inhibited infectivity (Goyal 2020 fig. S1 /
     # Fig. 9: beta scaled by (1 - eff)).
     # =======================================================================
-    d/dt(target) <- -(1 - eff) * beta * virus * target
-    d/dt(infected) <- (1 - eff) * beta * virus * target -
+    d/dt(target) <- -(1 - eff) * kinfect * virus * target
+    d/dt(infected) <- (1 - eff) * kinfect * virus * target -
       innate_percell * infected - acquired_percell * infected
-    d/dt(virus) <- prodv * infected - gamma * virus
-    d/dt(precursor1) <- omega * infected * precursor1 - q * precursor1
+    d/dt(virus) <- prodv * infected - kel_virus * virus
+    d/dt(precursor1) <- kgrow_precursor * infected * precursor1 - q * precursor1
     d/dt(precursor2) <- q * (precursor1 - precursor2)
-    d/dt(effector) <- q * precursor2 - deltaE * effector
+    d/dt(effector) <- q * precursor2 - kdeath_effector * effector
 
     target(0) <- S0
-    infected(0) <- I0
-    virus(0) <- prodv * I0 / gamma
-    precursor1(0) <- M10
+    infected(0) <- rbase_infected
+    virus(0) <- prodv * rbase_infected / kel_virus
+    precursor1(0) <- rbase_precursor1
     precursor2(0) <- 0
     effector(0) <- 0
 

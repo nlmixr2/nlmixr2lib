@@ -107,8 +107,8 @@ collects them for review.
 | `etalclint`                                                                                 | omega^2 = 0.135            | 0.135                           | Table 1 |
 | `propSd` (proportional residual on serum MTPS9579A)                                         | 0.103                      | 0.103                           | Table 1 |
 | `addSd` (additive residual on serum MTPS9579A; thetarized with SIGMA = 1)                    | 2.72 nM (NONMEM units)     | 2.72 * 155 / 1000 = 0.4216 ug/mL | Table 1 (unit-converted) |
-| `propSd_TotalSerumTryptase`                                                                 | 0.245                      | 0.245                           | Table 1 |
-| `kp_free` / `kp_bound` (biodistribution coefficient to airway ISF)                          | 3% (visual best fit)       | fixed(0.03)                     | Methods + Figure 4 + Figure S2 |
+| `propSd_SerumTryptase_total`                                                                 | 0.245                      | 0.245                           | Table 1 |
+| `kp_unbound` / `kp_bound` (biodistribution coefficient to airway ISF)                          | 3% (visual best fit)       | fixed(0.03)                     | Methods + Figure 4 + Figure S2 |
 | `refl_lymph` (lymphatic reflection coefficient)                                             | 0.2                        | fixed(0.2)                      | Table S2 (Shah and Betts 2012) |
 | `klf_tissue` (ISF lymph turnover)                                                           | 1.2 1/h                    | fixed(1.2 * 24) 1/day           | Table S2; Methods (0.2% of 182 L/h / 0.3 L) |
 | `bl_tryptase_isf` (baseline ISF total tryptase, healthy)                                    | 40 ng/mL                   | fixed(40) ng/mL                 | Table S2 |
@@ -392,7 +392,7 @@ knitr::kable(nca_summary, digits = 3,
   the visual best fit across SAD + MAD cohorts (Figure S2) and the
   observed nasal-lining-fluid:serum concentration ratio (Figure 4).
   The same Kp is used for free mAb and for the mAb-tryptase complex
-  per Methods. The packaged model exposes `kp_free` and `kp_bound`
+  per Methods. The packaged model exposes `kp_unbound` and `kp_bound`
   as overrideable fixed parameters; users may rerun simulations at
   1% or 10% (Figure S2) by passing alternate values via `rxSolve`'s
   `params = list(kp_free = 0.01, kp_bound = 0.01)` argument.
@@ -443,7 +443,7 @@ knitr::kable(nca_summary, digits = 3,
   complex state.
 
 * **Convention deviations (parameter names).** The mechanistic
-  parameters (`kss`, `kdeg`, `clint`, `rbase`, `kp_free`, `kp_bound`,
+  parameters (`kss`, `kdeg`, `clint`, `rbase`, `kp_unbound`, `kp_bound`,
   `refl_lymph`, `klf_tissue`, `bl_tryptase_isf`, `kel_tryp_isf`,
   `kdiss_tet_isf`, `sum_kel_isf`, `f_tet_isf`, `kbreak_tet`,
   `kel_mono_ab`, `kon_isf`, `kd_isf`, `mw_ab`, `mw_mono`, `mw_tet`)

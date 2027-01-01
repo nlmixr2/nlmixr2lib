@@ -70,7 +70,7 @@ collects them in one place.
 | Equation / parameter             | Value      | Source location                                                                  |
 |----------------------------------|------------|----------------------------------------------------------------------------------|
 | Hazard form `h(t) = val * lam_c` | n/a        | Executable_runEV1_201.mod $PK / $DES (`LamC = Lam/1000`, `DADT(1) = VAL*LamC`); BAST guiding doc Section  2.4.1 confirms exponential distribution selected for Event 1 |
-| `llam_ev1` (lambda scale)        | log(2.80)  | Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00; rescaled by /1000 inside model() |
+| `lhaz_base_ev1` (lambda scale)        | log(2.80)  | Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00; rescaled by /1000 inside model() |
 | `cov_neut_ev1` (NEUT coefficient)  | -1.56      | Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00; rescaled by /10000, applied to `(NEUT - 4133)` |
 | `cov_age_ev1` (AGE coefficient)    | 3.20       | Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00; rescaled by /100, applied to `(AGE - 55)` |
 | eta on `lam` (`OMEGA(1,1)`)        | 0 FIXED    | Output_simulated_runEV1_201.res FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |

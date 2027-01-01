@@ -9,13 +9,7 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     sep = " "
   )
   vignette <- "Jacobsson_2021_zoliflodacin_gonorrhoeae"
-  paper_specific_parameters <- c(
-    "lkg_s",
-    "lc50_s",
-    "lc50_r",
-    "lic2",
-    "lic3"
-  )
+  paper_specific_parameters <- c("lc50_s", "lc50_r")
 
   units <- list(
     time = "h",
@@ -83,7 +77,7 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     # Table 2, WHO F column). Kg and Kkill are natural-scale first-order
     # rate constants (1/h) multiplying the CFU state directly.
     # ================================================================
-    lkg_s <- log(1.142)
+    lkgrow_susceptible <- log(1.142)
     label("First-order growth-rate constant of the susceptible population; Kg-s (1/h)") # Table 2 WHO F mean 1.142 (median 1.086, SD 0.07051)
     lkgrow_resistant <- log(0.5602)
     label("First-order growth-rate constant of the resistant population; Kg-r (1/h)") # Table 2 WHO F mean 0.5602 (median 0.5987, SD 0.06005)
@@ -95,15 +89,15 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     label("Free zoliflodacin concentration at half-maximal kill of the susceptible population; C50-s (mg/L)") # Table 2 WHO F mean 0.2507 (median 0.2885, SD 0.04692)
     lc50_r <- log(0.4334)
     label("Free zoliflodacin concentration at half-maximal kill of the resistant population; C50-r (mg/L)") # Table 2 WHO F mean 0.4334 (median 0.4491, SD 0.03111)
-    lh_s <- log(1.581)
+    lhill_susceptible <- log(1.581)
     label("Hill coefficient of the susceptible-population kill function; Hs (unitless)") # Table 2 WHO F mean 1.581 (median 1.490, SD 0.2066)
-    lh_r <- log(4.377)
+    lhill_resistant <- log(4.377)
     label("Hill coefficient of the resistant-population kill function; Hr (unitless)") # Table 2 WHO F mean 4.377 (median 4.013, SD 0.7291)
     lpopmax <- log(5.981e9)
     label("Maximal (carrying-capacity) bacterial population size; POPMAX (CFU/mL)") # Table 2 WHO F mean 5.981e9 (median 9.913e9, SD 4.601e9)
-    lic2 <- log(6.723e5)
+    lrbase_bact_total <- log(6.723e5)
     label("Total bacterial burden at therapy initiation; IC2 (CFU/mL)") # Table 2 WHO F mean 6.723e5 (median 7.851e5, SD 1.535e5)
-    lic3 <- log(6.405)
+    lrbase_bact_resistant <- log(6.405)
     label("Resistant bacterial burden at therapy initiation; IC3 (CFU/mL)") # Table 2 WHO F mean 6.405 (median 9.912, SD 4.143)
 
     # ================================================================
@@ -114,17 +108,17 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     # ================================================================
     etalcl ~ 0.0125412 # Table 2 WHO F 'CL' SD 13.11 on mean 116.7 -> log(1 + (13.11/116.7)^2)
     etalvc ~ 0.00366052 # Table 2 WHO F 'Vc' SD 65.16 on mean 1076 -> log(1 + (65.16/1076)^2)
-    etalkg_s ~ 0.0038049 # Table 2 WHO F 'Kg-s' SD 0.07051 on mean 1.142 -> log(1 + (0.07051/1.142)^2)
+    etalkgrow_susceptible ~ 0.0038049 # Table 2 WHO F 'Kg-s' SD 0.07051 on mean 1.142 -> log(1 + (0.07051/1.142)^2)
     etalkgrow_resistant ~ 0.011425 # Table 2 WHO F 'Kg-r' SD 0.06005 on mean 0.5602 -> log(1 + (0.06005/0.5602)^2)
     etalkkill_s ~ 0.00285265 # Table 2 WHO F 'Kkill-s' SD 0.2418 on mean 4.524 -> log(1 + (0.2418/4.524)^2)
     etalkkill_r ~ 0.00057944 # Table 2 WHO F 'Kkill-r' SD 0.03657 on mean 1.519 -> log(1 + (0.03657/1.519)^2)
     etalc50_s ~ 0.0344279 # Table 2 WHO F 'C50-s' SD 0.04692 on mean 0.2507 -> log(1 + (0.04692/0.2507)^2)
     etalc50_r ~ 0.00513932 # Table 2 WHO F 'C50-r' SD 0.03111 on mean 0.4334 -> log(1 + (0.03111/0.4334)^2)
-    etalh_s ~ 0.0169323 # Table 2 WHO F 'Hs' SD 0.2066 on mean 1.581 -> log(1 + (0.2066/1.581)^2)
-    etalh_r ~ 0.0273693 # Table 2 WHO F 'Hr' SD 0.7291 on mean 4.377 -> log(1 + (0.7291/4.377)^2)
+    etalhill_susceptible ~ 0.0169323 # Table 2 WHO F 'Hs' SD 0.2066 on mean 1.581 -> log(1 + (0.2066/1.581)^2)
+    etalhill_resistant ~ 0.0273693 # Table 2 WHO F 'Hr' SD 0.7291 on mean 4.377 -> log(1 + (0.7291/4.377)^2)
     etalpopmax ~ 0.46485 # Table 2 WHO F 'POPMAX' SD 4.601e9 on mean 5.981e9 -> log(1 + (4.601/5.981)^2)
-    etalic2 ~ 0.050817 # Table 2 WHO F 'IC2' SD 1.535e5 on mean 6.723e5 -> log(1 + (1.535/6.723)^2)
-    etalic3 ~ 0.349529 # Table 2 WHO F 'IC3' SD 4.143 on mean 6.405 -> log(1 + (4.143/6.405)^2)
+    etalrbase_bact_total ~ 0.050817 # Table 2 WHO F 'IC2' SD 1.535e5 on mean 6.723e5 -> log(1 + (1.535/6.723)^2)
+    etalrbase_bact_resistant ~ 0.349529 # Table 2 WHO F 'IC3' SD 4.143 on mean 6.405 -> log(1 + (4.143/6.405)^2)
 
     # ================================================================
     # Residual error. Jacobsson 2021 reports no residual-error
@@ -136,7 +130,7 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     # ================================================================
     propSd <- fixed(0.028)
     label("Proportional residual SD for free zoliflodacin, from the LC-MS/MS assay imprecision (fraction)") # Methods 'Zoliflodacin Concentration Determination': within-lab CV 2.8% at 0.5 mg/L
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD for total bacterial burden; not published (log10 CFU/mL)") # Jacobsson 2021 does not report a residual-error magnitude
     addSd_logres <- fixed(0)
     label("Additive residual SD for resistant bacterial burden; not published (log10 CFU/mL)") # Jacobsson 2021 does not report a residual-error magnitude
@@ -144,17 +138,17 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
   model({
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    kg_s <- exp(lkg_s + etalkg_s)
+    kgrow_susceptible <- exp(lkgrow_susceptible + etalkgrow_susceptible)
     kg_r <- exp(lkgrow_resistant + etalkgrow_resistant)
     kkill_s <- exp(lkkill_s + etalkkill_s)
     kkill_r <- exp(lkkill_r + etalkkill_r)
     c50_s <- exp(lc50_s + etalc50_s)
     c50_r <- exp(lc50_r + etalc50_r)
-    h_s <- exp(lh_s + etalh_s)
-    h_r <- exp(lh_r + etalh_r)
+    hill_susceptible <- exp(lhill_susceptible + etalhill_susceptible)
+    hill_resistant <- exp(lhill_resistant + etalhill_resistant)
     popmax <- exp(lpopmax + etalpopmax)
-    ic2 <- exp(lic2 + etalic2)
-    ic3 <- exp(lic3 + etalic3)
+    rbase_bact_total <- exp(lrbase_bact_total + etalrbase_bact_total)
+    rbase_bact_resistant <- exp(lrbase_bact_resistant + etalrbase_bact_resistant)
     kel <- cl / vc
 
     # Free zoliflodacin concentration driving the kill. max(.,0) guards
@@ -171,23 +165,23 @@ Jacobsson_2021_zoliflodacin_whoF <- function() {
     br <- max(bact_r, 0)
     cap <- 1 - (bs + br) / popmax
 
-    kill_s <- kkill_s * ccp^h_s / (ccp^h_s + c50_s^h_s)
-    kill_r <- kkill_r * ccp^h_r / (ccp^h_r + c50_r^h_r)
+    kill_s <- kkill_s * ccp^hill_susceptible / (ccp^hill_susceptible + c50_s^hill_susceptible)
+    kill_r <- kkill_r * ccp^hill_resistant / (ccp^hill_resistant + c50_r^hill_resistant)
 
     d/dt(central) <- -kel * central
-    d/dt(bact_s) <- (kg_s * cap - kill_s) * bs
+    d/dt(bact_s) <- (kgrow_susceptible * cap - kill_s) * bs
     d/dt(bact_r) <- (kg_r * cap - kill_r) * br
 
-    bact_s(0) <- ic2 - ic3
-    bact_r(0) <- ic3
+    bact_s(0) <- rbase_bact_total - rbase_bact_resistant
+    bact_r(0) <- rbase_bact_resistant
 
     # Observed burdens on the log10 CFU/mL scale; +1 floors the output at
     # 0 log10 where the assay detection limit clips an eradicated arm.
-    logtot <- log10(bs + br + 1)
+    log_total <- log10(bs + br + 1)
     logres <- log10(br + 1)
 
     Cc ~ prop(propSd)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

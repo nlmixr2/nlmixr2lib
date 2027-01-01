@@ -70,7 +70,7 @@ the cross-walk for review.
 | nlmixr2 parameter           | NONMEM THETA | Final value (.lst, .mod $THETA initial) | Source location |
 |-----------------------------|--------------|-----------------------------------------|-----------------|
 | `kgrow_atcc`                       | THETA(1)     | 1.08 1/h                                | .mod L485, .lst FINAL PARAMETER ESTIMATE block (line 855) |
-| `kgp`                       | THETA(2)     | 0.814 1/h                               | .mod L486, .lst L855 |
+| `kgrow_aru`                       | THETA(2)     | 0.814 1/h                               | .mod L486, .lst L855 |
 | `kdeath`                        | THETA(3) FIX | 0.179 1/h                               | .mod L487, .lst L855 |
 | `emax_col_atcc`             | THETA(4) FIX | 282                                     | .mod L488, .lst L855 |
 | `slop1_col_aru`             | THETA(5)     | 17.2                                    | .mod L489, .lst L855 |
@@ -78,8 +78,8 @@ the cross-walk for review.
 | `ec51_col_atcc`             | THETA(8)     | 1.84 mg/L                               | .mod L492, .lst L855 |
 | `slopam_mero_atcc`          | THETA(9)     | 2.16                                    | .mod L493, .lst L855 |
 | `ec53_mero_aru`             | THETA(10)    | 17.7 mg/L                               | .mod L494, .lst L855 |
-| `gamc_col`                  | THETA(11) FIX| 1                                       | .mod L495, .lst L855 |
-| `gama_mero_atcc`            | THETA(12)    | 0.376                                   | .mod L496, .lst L855 |
+| `hill_col`                  | THETA(11) FIX| 1                                       | .mod L495, .lst L855 |
+| `pow_drug_effect_mero_atcc`            | THETA(12)    | 0.376                                   | .mod L496, .lst L855 |
 | `bmax_log10`                | THETA(13)    | 9.11 (BMAX = 10^9.11 ≈ 1.29e9 CFU/mL)   | .mod L497, .lst L856 |
 | `kon51_col_atcc`            | THETA(14)    | 2.42 mg/L                               | .mod L498, .lst L856 |
 | `kon52_col_aru`             | THETA(15)    | 18.6 mg/L                               | .mod L499, .lst L856 |
@@ -89,9 +89,9 @@ the cross-walk for review.
 | `koncp_col_aru`             | THETA(19)    | 2.68 1/h                                | .mod L503, .lst L856 |
 | `konma_mero_atcc` (FIX)     | THETA(20) FIX| 0.113                                   | .mod L504, .lst L856 |
 | `konmp_mero_aru` (FIX)      | THETA(21) FIX| 0.0821                                  | .mod L505, .lst L856 |
-| `gam3c_col`                 | THETA(22)    | 1.08                                    | .mod L506, .lst L856 |
-| `gam1_col`                  | THETA(23)    | 0.0245                                  | .mod L507, .lst L856 |
-| `gamp_mero_aru`             | THETA(26)    | 2.79                                    | .mod L510, .lst L857 |
+| `hill_resistance_col`                 | THETA(22)    | 1.08                                    | .mod L506, .lst L856 |
+| `pow_resistance_col`                  | THETA(23)    | 0.0245                                  | .mod L507, .lst L856 |
+| `hill_mero_aru`             | THETA(26)    | 2.79                                    | .mod L510, .lst L857 |
 | `inter_atcc`                | THETA(27)    | -2.58                                   | .mod L511, .lst L857 |
 | `inter_aru`                 | THETA(28)    | 1.30                                    | .mod L512, .lst L857 |
 | `neg_log10_mutf_atcc`       | THETA(29)    | 2.83 (MUTA = 10^-2.83 ≈ 1.48e-3)        | .mod L513, .lst L857 |

@@ -67,6 +67,16 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     notes = "Figure 2f subgroups: no steroid + young 10, no steroid + old 8, steroid + young 27, steroid + old 73 (young = baseline age under 7 years). Annual MR and functional assessments over 1-9 years of follow-up. Fitted in Monolix 2021R1 (SAEM)."
   )
 
+  paper_specific_parameters <- c(
+    "cov_ff_sol_bl_young_t50max_walk_dist",
+    "cov_walk_dist_bl_old_t50max_walk_dist",
+    "cov_walk_dist_bl_old_e0_walk_dist",
+    "cov_walk_dist_bl_young_e0_walk_dist",
+    "cov_walk_dist_bl_young_emax_ff_sol",
+    "cov_ff_sol_bl_old_t50max_ff_sol",
+    "cov_walk_dist_bl_old_hill_ff_sol"
+  )
+
   ini({
     # Final 6MWD + FFSOL multivariate model, Kim 2023 Table 1 ('6MWD +
     # FFSOL' column). Supplement 2 <PARAMETER> values are the initial values

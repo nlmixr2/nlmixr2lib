@@ -73,21 +73,14 @@ Dings_2022_azelastine_covid <- function() {
     "clearv",
     "ltdiag",
     "tdiag",
-    "emax_drug",
-    "ec50_drug",
-    "emax_sym",
-    "lemax_sym",
-    "ec50_sym",
     "fem_prolif",
     "age_exp_prolif",
     "kdens",
     "prodv",
     "kprolif",
     "qdiff",
-    "deltaE",
     "mkill",
     "rhill",
-    "phi_e",
     "t0_target",
     "i0_infected",
     "m0_precursor"
@@ -200,7 +193,7 @@ Dings_2022_azelastine_covid <- function() {
     # scale as the paper reports, except tdiag and emax_sym which carry
     # lognormal IIV and so are entered log-transformed.
     # =======================================================================
-    beta_t <- 8.89e-9
+    kinfect <- 8.89e-9
     label("Viral infectivity beta (1/virion/day)") # Table 2: beta = 8.89e-9 (RSE 1.2%), estimated
     clearv <- 1.92
     label("Virus elimination (clearance) rate gamma (1/day)") # Table 2: gamma = 1.92 (RSE 6.7%), estimated
@@ -227,7 +220,7 @@ Dings_2022_azelastine_covid <- function() {
     # Fixed virus-kinetic constants (Goyal et al. 2020, this paper's
     # reference 14), as tabulated in Dings 2022 Table 2.
     # =======================================================================
-    delta <- fixed(3.1)
+    kdeath_infected_innate <- fixed(3.1)
     label("Innate density-dependent infected-cell death coefficient delta (1/day)") # Table 2: delta = 3.1 1/day [14], fixed
     kdens <- fixed(0.08)
     label("Density-dependence exponent k of the innate response (unitless)") # Table 2: k = 0.08 [14], fixed
@@ -237,13 +230,13 @@ Dings_2022_azelastine_covid <- function() {
     label("Effector-precursor proliferation rate omega (1/day/cell)") # Table 2: omega = 2.75e-5 1/day/cell [14], fixed (typical value before covariates)
     qdiff <- fixed(2.4e-5)
     label("Effector-precursor differentiation rate q (1/day)") # Table 2: q = 2.4e-5 1/day [14], fixed
-    deltaE <- fixed(1)
+    kdeath_effector <- fixed(1)
     label("Effector-cell elimination rate deltaE (1/day)") # Table 2: deltaE = 1 1/day [14], fixed
     mkill <- fixed(3)
     label("Maximum acquired (effector) per-cell killing rate m (1/day)") # Table 2: m = 3 1/day [14], fixed
     rhill <- fixed(10)
     label("Hill coefficient r of the acquired killing term (unitless)") # Table 2: r = 10 [14], fixed
-    phi_e <- fixed(100)
+    ec50_kill_effector <- fixed(100)
     label("Effector level for half-maximal acquired killing phi (cells)") # Table 2: phi = 100 cells [14], fixed
     t0_target <- fixed(1e7)
     label("Baseline number of target cells T0 (cells)") # Table 2: T0 = 1e7 cells [14], fixed
@@ -299,21 +292,21 @@ Dings_2022_azelastine_covid <- function() {
     #   innate (density-dependent): delta * infected^kdens
     #   acquired (saturable in E)  : mkill * effector^rhill/(effector^rhill + phi_e^rhill)
     # =======================================================================
-    innate_percell <- delta * infected^kdens
-    acquired_percell <- mkill * effector^rhill / (effector^rhill + phi_e^rhill)
+    innate_percell <- kdeath_infected_innate * infected^kdens
+    acquired_percell <- mkill * effector^rhill / (effector^rhill + ec50_kill_effector^rhill)
 
     # =======================================================================
     # Within-host SARS-CoV-2 viral dynamics with the azelastine clearance
     # effect on the free-virus state (Dings 2022 Figure 1).
     # =======================================================================
     d/dt(depot_kpd) <- -kel * depot_kpd
-    d/dt(target) <- -beta_t * virus * target
-    d/dt(infected) <- beta_t * virus * target -
+    d/dt(target) <- -kinfect * virus * target
+    d/dt(infected) <- kinfect * virus * target -
       innate_percell * infected - acquired_percell * infected
     d/dt(virus) <- prodv * infected - clearv * drug_effect * virus
     d/dt(precursor1) <- kprolif_i * infected * precursor1 - qdiff * precursor1
     d/dt(precursor2) <- qdiff * (precursor1 - precursor2)
-    d/dt(effector) <- qdiff * precursor2 - deltaE * effector
+    d/dt(effector) <- qdiff * precursor2 - kdeath_effector * effector
 
     # Symptom sum-score turnover, driven by the number of infected cells
     # (Dings 2022 Figure 1, red). The state carries the score in excess of

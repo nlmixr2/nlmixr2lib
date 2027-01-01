@@ -126,6 +126,8 @@ Mao_2016_levodopa <- function() {
     )
   )
 
+  paper_specific_compartments <- c("updrs_ii_iii")
+
   ini({
     # Baseline UPDRS II + III by Hoehn-Yahr stage (Mao 2016 Table 1). Stage 2
     # carries the typical value; stages 1 and 3 enter as exponential

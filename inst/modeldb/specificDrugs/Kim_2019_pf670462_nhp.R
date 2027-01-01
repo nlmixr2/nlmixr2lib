@@ -36,15 +36,7 @@ Kim_2019_pf670462_nhp <- function() {
   # registered (parameter-names.md, 'Paper-specific parameters'). The eighth
   # modified constant, prodi (the 10-mpk free-plasma dose concentration), is a
   # dose amount entered via the event table, not a model parameter.
-  paper_specific_parameters <- c(
-    "uinp",
-    "nlpin",
-    "nepin",
-    "nlbin",
-    "nebin",
-    "nlin",
-    "nein"
-  )
+  paper_specific_parameters <- c("nlpin", "nepin", "nlbin", "nebin", "k_cytoplasm_nucleus", "k_nucleus_cytoplasm")
   # The four free-drug states carry the authors' Kim-Forger model names.
   paper_specific_compartments <- c("pInh", "bInh", "Inh", "nInh")
 
@@ -66,23 +58,23 @@ Kim_2019_pf670462_nhp <- function() {
     # highlighted in red'; six are the bold transfer rates of Fig EV1A). The
     # eighth, prodi = 6562.5 nM (free-plasma concentration for a 10 mg/kg dose),
     # is the dose amount applied in the event table, not a model parameter.
-    uinp <- 2; label("Clearance rate constant for free PF-670462 from plasma (1/h)") # Dataset EV1 'Clearance rate constant for free CK1 inhibitor in plasma' uinp = 2 /hr
+    kel <- 2; label("Clearance rate constant for free PF-670462 from plasma (1/h)") # Dataset EV1 'Clearance rate constant for free CK1 inhibitor in plasma' uinp = 2 /hr
     nlpin <- 1; label("Transfer rate constant, plasma to brain (1/h)") # Dataset EV1 'Transfer rate from plasma to brain for CK1 inhibitor' nlpin = 1 /hr
     nepin <- 1; label("Transfer rate constant, brain to plasma (1/h)") # Dataset EV1 'Transfer rate from brain to plasma for CK1 inhibitor' nepin = 1 /hr (assumed equal to nlpin; EV1A)
     nlbin <- 0.15; label("Transfer rate constant, brain to cytoplasm (1/h)") # Dataset EV1 'Transfer rate from brain to cell for CK1 inhibitor' nlbin = 0.15 /hr
     nebin <- 23; label("Transfer rate constant, cytoplasm to brain (1/h)") # Dataset EV1 'Transfer rate from cell to brain for CK1 inhibitor' nebin = 23 /hr
-    nlin <- 0.533; label("Nuclear localization rate constant, cytoplasm to nucleus (1/h)") # Dataset EV1 'Nuclear localization rate constant for CK1 inhibitor' nlin = 0.533 /hr
-    nein <- 0.192; label("Nuclear export rate constant, nucleus to cytoplasm (1/h)") # Dataset EV1 'Nuclear export rate constant for CK1 inhibitor' nein = 0.192 /hr
+    k_cytoplasm_nucleus <- 0.533; label("Nuclear localization rate constant, cytoplasm to nucleus (1/h)") # Dataset EV1 'Nuclear localization rate constant for CK1 inhibitor' nlin = 0.533 /hr
+    k_nucleus_cytoplasm <- 0.192; label("Nuclear export rate constant, nucleus to cytoplasm (1/h)") # Dataset EV1 'Nuclear export rate constant for CK1 inhibitor' nein = 0.192 /hr
   })
   model({
     # Appendix Equation S1 'Kinetics and dynamics of PF-670462', with the
     # CK1-binding Sum[] terms (which couple to the clock protein tensor)
     # removed. plasma <-> brain tissue <-> cytoplasm <-> nucleus, first-order,
     # eliminated only from plasma at uinp.
-    d/dt(pInh) <- -(uinp + nlpin) * pInh + nepin * bInh
+    d/dt(pInh) <- -(kel + nlpin) * pInh + nepin * bInh
     d/dt(bInh) <- nlpin * pInh - (nepin + nlbin) * bInh + nebin * Inh
-    d/dt(Inh) <- nlbin * bInh - (nebin + nlin) * Inh + nein * nInh
-    d/dt(nInh) <- nlin * Inh - nein * nInh
+    d/dt(Inh) <- nlbin * bInh - (nebin + k_cytoplasm_nucleus) * Inh + k_nucleus_cytoplasm * nInh
+    d/dt(nInh) <- k_cytoplasm_nucleus * Inh - k_nucleus_cytoplasm * nInh
     # Free brain concentration is the measured/validated quantity (Fig 1B);
     # equal to free plasma by the model's assumption nlpin = nepin and the
     # authors' Cbu/Cpu = 1.

@@ -169,6 +169,8 @@ Wu_2024_gfr_maturation <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgfrbirth", "lgfrmax")
+
   ini({
     # ---- Structural fixed effects (Wu 2024 Table II) ----
     # The final-model equation in Table II is, with paper symbols on

@@ -10,6 +10,11 @@ example_models:
 - Krishnan_2021_docetaxel_os.R
 - Gupta_2020_brigatinib_ipfs.R
 - Cai_2024_als_os_placebo_mbma.R
+- GarciaCremades_2022_hiv_iprex.R
+- GarciaCremades_2022_hiv_voice.R
+- GarciaCremades_2022_hiv_partners_prep.R
+- GarciaCremades_2022_hiv_bts.R
+- GarciaCremades_2022_hiv_tdf2.R
 notes: Founding models expose `sur` with a small placeholder residual so the nlmixr2
   likelihood machinery accepts the forward-simulation model.
 gloss: canonical survival-probability output

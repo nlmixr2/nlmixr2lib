@@ -366,7 +366,7 @@ closed-form steady state, and the paper's own qualitative claims.
 
 ## 1. Nodes with `tau = 0` are frozen at basal, in every condition
 
-`tau_IGF1_R`, `tau_TNFR` and `tau_IKKa` are all exactly zero in the fitted
+`kturnover_IGF1_R`, `kturnover_TNFR` and `kturnover_IKKa` are all exactly zero in the fitted
 parameter set, so the whole right-hand side of those three ODEs vanishes and the
 states cannot leave their initial value.
 

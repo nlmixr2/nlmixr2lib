@@ -41,13 +41,15 @@ Inauen_2025_richardsGrowth_layingHen <- function() {
     notes = "Breed-mean body weights from the producers' optimal rearing performance sheets (Table 1, refs 35-54), deposited in Additional file 2, followed to maturity. White Leghorn (a composite of several publications) was fitted separately and is excluded from the pooled fit."
   )
 
+  paper_specific_parameters <- c("dshape")
+
   ini({
     # Table 3 reports the pooled-fit point estimates with their standard errors.
     lbwmax <- log(1.99)
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Laying hen / Richpool': A (kg) = 1.99 +/- 0.01
     bw0 <- 0.39
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Laying hen / Richpool': W0 (kg) = 0.39 +/- 0.02
-    lku <- log(0.0057)
+    lkgrow_max_relative <- log(0.0057)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Laying hen / Richpool': kU (10^-3 day^-1) = 5.7 +/- 0.1
     dshape <- 2.69
     label("Richards shape parameter d (unitless)") # Table 3, row 'Laying hen / Richpool': d = 2.69 +/- 0.14
@@ -63,11 +65,11 @@ Inauen_2025_richardsGrowth_layingHen <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Richards curve, weight W(t)
     bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-      exp(-ku * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+      exp(-kgrow_max_relative * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     bw ~ pow(propSd, powExp)
   })

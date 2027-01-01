@@ -164,7 +164,7 @@ ggplot(sim_typ, aes(time, Cc, colour = dose_label)) +
 ```
 
 ```{r figure3b-vwf}
-ggplot(sim_typ, aes(time, totalVWF, colour = dose_label)) +
+ggplot(sim_typ, aes(time, VWF_total, colour = dose_label)) +
   geom_line(linewidth = 0.7) +
   geom_hline(yintercept = 11.5, linetype = "dotted", colour = "grey40") +
   labs(x = "Time (h)", y = "Total VWF (nmol/L)",
@@ -208,9 +208,9 @@ k_e_comp   <- vmax_comp * cfree_grid / (km_comp + cfree_grid)
 effective_k <- k_e_comp + kdeg
 thalf       <- log(2) / effective_k
 
-fig2 <- data.frame(cfree = cfree_grid, thalf = thalf)
+fig2 <- data.frame(Cc_unbound = cfree_grid, thalf = thalf)
 
-ggplot(fig2, aes(cfree, thalf)) +
+ggplot(fig2, aes(Cc_unbound, thalf)) +
   geom_line(linewidth = 0.7) +
   scale_x_log10() +
   labs(x = "Unbound rFVIII (nmol/L, log scale)",

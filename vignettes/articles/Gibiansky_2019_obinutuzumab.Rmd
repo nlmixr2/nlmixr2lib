@@ -96,7 +96,7 @@ every row of Table 1 (checked in the next section).
 | `cov_tumtp_cll_cl_exp_component`, `cov_tumtp_mcl_cl_exp_component` | 2.25, 2.80 | Table S5; vs FL or DLBCL (Table 1) |
 | `cov_conmed_chop_cl_exp_kdes`, `cov_conmed_bendamustine_cl_exp_kdes`, `cov_conmed_fc_cl_exp_kdes` | 0.309, 0.591, 2.64 | Table S5; Table 1 |
 | `cov_tumtp_mzl_cl_exp_kdes` | 0.299 | Table S5; Table 1 |
-| `sdL`, `sdH`, `sd50` | 1.77, 0.111, 8.26 ug/mL | Table S5 and its footnote |
+| `sdL`, `sdH`, `conc_sd_resid_50` | 1.77, 0.111, 8.26 ug/mL | Table S5 and its footnote |
 | `etalcl_exp_kdes` ... `etalq` | 0.82, 1.21, 0.199, 0.0341, 0.23, 0.956 | Table S5 omega^2 |
 | `etaRUV` | 0.224 | Table S5 omega^2 EPS, IIV on the residual SD |
 | `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Methods, "Population PK analysis" |
@@ -229,9 +229,9 @@ form in the model meets that definition:
 
 ```{r residual-check}
 w_at <- function(conc) {
-  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sd_resid_low"]] - (theta[["sd_resid_low"]] - theta[["sd_resid_high"]]) * conc / (theta[["conc_sd_resid_50"]] + conc)
 }
-stopifnot(abs(w_at(theta[["sd50"]]) - (theta[["sdl"]] + theta[["sdh"]]) / 2) < 1e-12)
+stopifnot(abs(w_at(theta[["conc_sd_resid_50"]]) - (theta[["sd_resid_low"]] + theta[["sd_resid_high"]]) / 2) < 1e-12)
 knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(1, 8.26, 100, 400),
   `Log-scale residual SD` = round(w_at(c(1, 8.26, 100, 400)), 3),

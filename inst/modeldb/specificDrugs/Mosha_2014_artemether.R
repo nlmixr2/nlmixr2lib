@@ -99,7 +99,7 @@ Mosha_2014_artemether <- function() {
     lvc     <- log(373)               ; label("Apparent artemether central volume of distribution, Vc/F (L)")        # Mosha 2014 Table 3: Vc = 373 (RSE 16%; bootstrap 354, 95% CI 225-492)
     logitfdepot <- 1.4                ; label("Logit-transformed fraction of AM dose entering AM central, logit(F1); 1 - F1 = presystemic AM-to-DHA fraction (unitless)")  # Mosha 2014 Table 3: Logit F1 = 1.4 (RSE 27%; bootstrap 1.5, 95% CI 0.7 to 2.6); F1 = expit(1.4) = 0.802
     lka     <- fixed(log(0.70))       ; label("Absorption rate constant, ka (1/h)")                            # Mosha 2014 Table 3: Ka fixed at 0.70 1/h (Methods: "the absorption rate constants ... were thus fixed ... to achieve peak plasma AM and LF concentrations, respectively, 2 h and 6 to 8 h after drug intake")
-    lk23    <- log(0.084)             ; label("AM-to-DHA formation rate constant, K23 (1/h)")                         # Mosha 2014 Table 3: K23 = 0.084 (bootstrap 0.088, 95% CI 0.05-0.16)
+    lk_central_central_dihydroart    <- log(0.084)             ; label("AM-to-DHA formation rate constant, K23 (1/h)")                         # Mosha 2014 Table 3: K23 = 0.084 (bootstrap 0.088, 95% CI 0.05-0.16)
     lcl_dihydroart <- log(71)                ; label("Apparent dihydroartemisinin elimination clearance, CL_met/F (L/h)")    # Mosha 2014 Table 3: CL_met = 71 (RSE 46%; bootstrap 69, 95% CI 38-136)
 
     # DHA central volume Vm is fixed equal to AM Vc in the source paper
@@ -146,7 +146,7 @@ Mosha_2014_artemether <- function() {
     vc      <- exp(lvc)
     vc_dihydroart  <- vc                          # Vm = Vc, fixed structurally
     cl_dihydroart  <- exp(lcl_dihydroart)
-    k23     <- exp(lk23)
+    k_central_central_dihydroart     <- exp(lk_central_central_dihydroart)
 
     # Fraction of AM dose entering AM central via the logit-transformed F1.
     # f1 is unitless on (0, 1); (1 - f1) of the dose bypasses AM central
@@ -172,7 +172,7 @@ Mosha_2014_artemether <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  f1       * ka * depot                            - kel * central
     d/dt(central_dihydroart) <-  (1 - f1) * ka * depot * (mw_dihydroart / mw_arm) +
-                          k23       * central   * (mw_dihydroart / mw_arm) -
+                          k_central_central_dihydroart       * central   * (mw_dihydroart / mw_arm) -
                           kel_dihydroart   * central_dihydroart
 
     # Plasma concentrations in ng/mL. With doses in mg and volumes in L,

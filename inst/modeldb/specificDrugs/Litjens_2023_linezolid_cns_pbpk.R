@@ -227,6 +227,8 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("raf_bcrp", "raf_pgp")
+
   ini({
     # =========================================================================
     # All parameters are FIXED. Litjens 2023 is a forward-simulation PBPK
@@ -260,7 +262,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     fu    <- fixed(0.69)       ; label("Fraction unbound in plasma (fraction)")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
 
     # ---- Brain model unbound fractions (Supplementary Table S1, "Brain model")
-    fu_br  <- fixed(0.81)      ; label("Fraction unbound in brain mass (fraction)")                           # Suppl. Table S1, BBB: fu,br = 0.81 (predicted by Simcyp)
+    fu_brain  <- fixed(0.81)      ; label("Fraction unbound in brain mass (fraction)")                           # Suppl. Table S1, BBB: fu,br = 0.81 (predicted by Simcyp)
     fu_csf <- fixed(1)         ; label("Fraction unbound in cerebrospinal fluid (fraction)")                  # Suppl. Table S1, Blood-cranial CSF barrier: fuCSF = 1 [23]
 
     # ---- Permeability-surface-area products (Supplementary Table S1,
@@ -362,7 +364,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # state carries a blood (not plasma) concentration. Verscheijden 2019
     # S1 File line "Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)".
     # For linezolid B:P < 1 (drug excluded from erythrocytes), so fu_bb > fu.
-    fu_bb <- fu / bpr
+    fu_brain_blood <- fu / bpr
 
     # Paediatric permeability-surface-area products are scaled by the ratio
     # of brain volume to the adult reference brain (1.36 kg / 1.04 kg/L =
@@ -411,20 +413,20 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
 
     # Verscheijden 2019 Eq. 2 (brain blood) + CLbout influx.
     d/dt(brain_blood) <- q_brain * (Cbla - Cbb) +
-      ps_bbb * (fu_br * Cbm - fu_bb * Cbb) +
-      ps_blood_csf_barrier * (fu_csf * Cccsf - fu_bb * Cbb) +
+      ps_bbb * (fu_brain * Cbm - fu_brain_blood * Cbb) +
+      ps_blood_csf_barrier * (fu_csf * Cccsf - fu_brain_blood * Cbb) +
       q_ssink * Cscsf + q_csink * Cccsf +
-      cl_bout * fu_br * Cbm
+      cl_bout * fu_brain * Cbm
 
     # Verscheijden 2019 Eq. 3 (brain mass) - CLbout efflux.
-    d/dt(brain_mass) <- ps_bbb * (fu_bb * Cbb - fu_br * Cbm) +
-      ps_brain_csf * (fu_csf * Cccsf - fu_br * Cbm) -
+    d/dt(brain_mass) <- ps_bbb * (fu_brain_blood * Cbb - fu_brain * Cbm) +
+      ps_brain_csf * (fu_csf * Cccsf - fu_brain * Cbm) -
       q_bulk * Cbm -
-      cl_bout * fu_br * Cbm
+      cl_bout * fu_brain * Cbm
 
     # Verscheijden 2019 Eq. 4 (cranial CSF).
-    d/dt(csf_cranial) <- ps_brain_csf * (fu_br * Cbm - fu_csf * Cccsf) +
-      ps_blood_csf_barrier * (fu_bb * Cbb - fu_csf * Cccsf) +
+    d/dt(csf_cranial) <- ps_brain_csf * (fu_brain * Cbm - fu_csf * Cccsf) +
+      ps_blood_csf_barrier * (fu_brain_blood * Cbb - fu_csf * Cccsf) +
       q_bulk * Cbm + q_sout * Cscsf -
       q_sin * Cccsf - q_csink * Cccsf
 

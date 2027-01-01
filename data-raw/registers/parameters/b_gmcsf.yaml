@@ -1,6 +1,5 @@
 names:
 - b_gmcsf
-- b_i
 - b_ifnb
 - b_ifng
 - b_il10
@@ -9,21 +8,18 @@ names:
 - b_il1b
 - b_il2
 - b_il6
-- b_m1
 - b_spd
 - b_tgfb
 - b_th1
 - b_th17
 - b_tnf
 - b_treg
-- b_v
 - basal_tnfa
 - basalgmcsf
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
   b_gmcsf: clearance rate of GM-CSF.
-  b_i: non-specific death rate of infected cells.
   b_ifnb: clearance rate of type I IFN.
   b_ifng: clearance rate of IFN-g.
   b_il10: clearance rate of IL-10.
@@ -32,14 +28,12 @@ name_notes:
   b_il1b: clearance rate of IL-1b.
   b_il2: clearance rate of IL-2.
   b_il6: clearance rate of IL-6.
-  b_m1: death rate of activated M1 macrophages.
   b_spd: plasma clearance rate of SP-D.
   b_tgfb: clearance rate of TGF-b.
   b_th1: death rate of activated Th1 cells.
   b_th17: death rate of activated Th17 cells.
   b_tnf: clearance rate of TNF-a.
   b_treg: death rate of activated Treg cells.
-  b_v: endogenous viral clearance rate.
   basal_tnfa: basal TNF-a production term.
   basalgmcsf: basal GM-CSF production term.
 example_models:

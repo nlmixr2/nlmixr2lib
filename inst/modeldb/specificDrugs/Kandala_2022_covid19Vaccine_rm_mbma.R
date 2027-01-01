@@ -118,6 +118,8 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
   # further log-transformed here. Reported 95% confidence intervals are
   # carried in the trailing comments.
   # ==========================================================================
+  paper_specific_parameters <- c("log10_viral_load_max", "vlmin")
+
   ini({
     log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86, 95% CI [4.13, 5.60]
@@ -125,10 +127,10 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
     hill <- 4.14
     label("Hill coefficient of the SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14, 95% CI [2.83, 5.45]
 
-    it50 <- 5.84
+    ic50_sn_lung <- 5.84
     label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue; IT50, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50': 5.84, 95% CI [5.21, 6.47]
 
-    it50_nasal <- 8.32
+    ic50_sn_nasal <- 8.32
     label("Log2 SN titre giving 50% viral-load suppression in nasal tissue; IT50_nasal, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50,nasal': 8.32, 95% CI [7.11, 9.53]
 
     # VLmin is the minimum log10 peak viral load, fixed per study and specimen
@@ -160,7 +162,7 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
     # Specimen-specific 50% protective titre (Kandala 2022 Results: tissue
     # type as a covariate on IT50). SPECIMEN_NASAL = 1 selects nasal tissue.
     # ======================================================================
-    it50_k <- it50 * (1 - SPECIMEN_NASAL) + it50_nasal * SPECIMEN_NASAL
+    it50_k <- ic50_sn_lung * (1 - SPECIMEN_NASAL) + ic50_sn_nasal * SPECIMEN_NASAL
 
     # ======================================================================
     # Study-level VLmax with its exponential random effect (Kandala 2022

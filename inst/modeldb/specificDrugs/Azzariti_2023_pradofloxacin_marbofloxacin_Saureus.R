@@ -83,12 +83,12 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
 
   ini({
     # ---- Experimental design input -----------------------------------------
-    inoc <- fixed(5e5); label("Starting inoculum; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
+    inoculum <- fixed(5e5); label("Starting inoculum; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
 
     # ---- Bacterial growth system (Table 1, S. aureus) ----------------------
     lkgrow <- log(1.36); label("Maximal growth rate constant kgrowthmax (1/h)") # Table 1: KGROWTHMAX = 1.36 1/h (bootstrap median 1.36, 1.23-1.50)
     lkdeath <- fixed(log(0.179)); label("Natural death rate constant of S and P (1/h)") # Table 1: KDEATH = 0.179 Fixed; Text S1 (fixed from Nielsen 2011)
-    lalpha_growth <- log(0.77); label("Rate constant of the delay to maximal growth rate, alpha (1/h)") # Table 1: Alpha = 0.77 1/h (bootstrap median 0.79, 0.58-9.99)
+    lkdecay_growth_delay <- log(0.77); label("Rate constant of the delay to maximal growth rate, alpha (1/h)") # Table 1: Alpha = 0.77 1/h (bootstrap median 0.79, 0.58-9.99)
     lbmax <- log(6.60e9); label("Maximum bacterial density Bmax (CFU/mL)") # Table 1: BMAX = 6.60 x 10^9 CFU/mL (bootstrap median 7.16e9, 5.59e9-1.07e10)
 
     # ---- Pradofloxacin (Table 3 / Supplementary Table S4) -----------------
@@ -124,7 +124,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
   model({
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
-    alpha_growth <- exp(lalpha_growth)
+    kdecay_growth_delay <- exp(lkdecay_growth_delay)
     bmax <- exp(lbmax + etalbmax)
 
     emax_prado <- exp(lemax_prado)
@@ -142,7 +142,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
       exp(lec50_marbo_bact7) * (BACT == 7) + exp(lec50_marbo_bact8) * (BACT == 8)
 
     # Text S1: growth rate rises from 0 to kgrowthmax with rate constant alpha.
-    kgrow_eff <- kgrow * (1 - exp(-alpha_growth * t))
+    kgrow_eff <- kgrow * (1 - exp(-kdecay_growth_delay * t))
 
     # Text S1 Hill equation for the drug kill rate, added to kdeath on S only.
     kdrug_prado <- emax_prado * CONC_PRADOFLOXACIN_MGL^hill_prado /
@@ -158,7 +158,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Saureus <- function() {
       ksp * bact_susceptible
     d/dt(bact_resting) <- ksp * bact_susceptible - kdeath * bact_resting
 
-    bact_susceptible(0) <- inoc
+    bact_susceptible(0) <- inoculum
 
     # Viable count (S + P) in CFU/mL; Phoenix fitted the exponential error
     # Y = F * exp(eps) as an additive error on log(CFU/mL) (Text S1). The

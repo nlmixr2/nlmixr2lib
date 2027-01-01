@@ -120,10 +120,10 @@ here for review.
 | saturable circuit loss `vmaxcrrt * C / (C + kmcrrt)` | n/a | Appendix S1 closing paragraph ("the elimination rate constant included drug adsorption, clearance by the dialysis filter and, if present, drug degradation"); rate law from the deposited project's `MidazolamDegradation` reaction |
 | plasma / red-cell exchange `PS * (C_pls - C_rbc / kp_rbc)` | n/a | Not printed; the deposited project's `PassiveDiffusionPl2RBC` transport |
 | `q_blood_circuit` | 4.8 L/h | Methods 2.5, "blood flow rate, 80 mL/min" |
-| `qdia` | 0.4 L/h | Methods 2.5, "dialysate flow rate, 400 mL/min" -- unit typo, see Errata |
+| `q_dialysate` | 0.4 L/h | Methods 2.5, "dialysate flow rate, 400 mL/min" -- unit typo, see Errata |
 | `q_pre_blood_pump` | 0.3 L/h | Methods 2.5, "pre-blood pump, 300 mL/h" |
-| `qrep` | 0.1 L/h | Methods 2.5, "replacement fluids, 100 mL/h" |
-| `qpfr` | 0 L/h | Methods 2.5, "patient fluid removal, 0 mL/h" |
+| `q_replacement_fluid` | 0.1 L/h | Methods 2.5, "replacement fluids, 100 mL/h" |
+| `q_fluid_removal` | 0 L/h | Methods 2.5, "patient fluid removal, 0 mL/h" |
 | `hct` | 0.30 | Methods 2.5, mean of three ex vivo replicates |
 | `v_reservoir` | 0.600 L | Methods 2.5, "a reservoir volume of 600 mL" |
 | `v_filter` | 0.165 L | Methods 2.5, "filter volume 165 mL"; equals the HF1000 circuit blood volume in Table S3 |
@@ -186,10 +186,10 @@ arms <- arms |>
     id = seq_len(dplyr::n()),
     # Flows to L/h. Blood flow is printed in mL/min, everything else in mL/h.
     q_blood_circuit = bfr_mlmin * 0.06,
-    qdia = qdia_mlh / 1000,
+    q_dialysate = qdia_mlh / 1000,
     q_pre_blood_pump = qpbp_mlh / 1000,
-    qrep = qrep_mlh / 1000,
-    qpfr = qpfr_mlh / 1000,
+    q_replacement_fluid = qrep_mlh / 1000,
+    q_fluid_removal = qpfr_mlh / 1000,
     # Filter geometry. The membrane surface area is printed in m^2 and the
     # model wants dm^2; the blood-side volume is the Table S3 circuit blood
     # volume, matching what Methods 2.5 used for the HF1000.
@@ -207,11 +207,11 @@ arms <- arms |>
 
 knitr::kable(
   arms |>
-    dplyr::select(arm, filter, q_blood_circuit, qdia, q_pre_blood_pump, qrep, qpfr, safilter, v_filter, v_dialysate) |>
+    dplyr::select(arm, filter, q_blood_circuit, q_dialysate, q_pre_blood_pump, q_replacement_fluid, q_fluid_removal, safilter, v_filter, v_dialysate) |>
     dplyr::rename(
       "Arm" = arm, "Filter" = filter,
-      "Q_BFR (L/h)" = q_blood_circuit, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
-      "Q_REP (L/h)" = qrep, "Q_PFR (L/h)" = qpfr,
+      "Q_BFR (L/h)" = q_blood_circuit, "Q_DIA (L/h)" = q_dialysate, "Q_PBP (L/h)" = q_pre_blood_pump,
+      "Q_REP (L/h)" = q_replacement_fluid, "Q_PFR (L/h)" = q_fluid_removal,
       "SA (dm2)" = safilter, "V filter (L)" = v_filter, "V dialysate (L)" = v_dialysate
     ),
   digits = 4,
@@ -269,8 +269,8 @@ solve_arms <- function(dose, id_offset = 0L, extra = NULL, arm_tbl = arms) {
   out <- vector("list", nrow(arm_tbl))
   for (i in seq_len(nrow(arm_tbl))) {
     p <- c(
-      q_blood_circuit = arm_tbl$q_blood_circuit[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
-      qrep = arm_tbl$qrep[i], qpfr = arm_tbl$qpfr[i],
+      q_blood_circuit = arm_tbl$q_blood_circuit[i], q_dialysate = arm_tbl$q_dialysate[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
+      q_replacement_fluid = arm_tbl$q_replacement_fluid[i], q_fluid_removal = arm_tbl$q_fluid_removal[i],
       safilter = arm_tbl$safilter[i], v_filter = arm_tbl$v_filter[i],
       v_dialysate = arm_tbl$v_dialysate[i]
     )
@@ -314,9 +314,9 @@ than to a cohort spread.
 ```{r gate-flows}
 flows <- arms |>
   dplyr::mutate(
-    qfil = q_pre_blood_pump + qrep + qpfr,                 # Eq 1
-    qeff = qdia + qfil,                        # Eq 2
-    qret = q_blood_circuit - qrep - qpfr,                 # Eq 4
+    qfil = q_pre_blood_pump + q_replacement_fluid + q_fluid_removal,                 # Eq 1
+    qeff = q_dialysate + qfil,                        # Eq 2
+    qret = q_blood_circuit - q_replacement_fluid - q_fluid_removal,                 # Eq 4
     hctin = hct0 * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump),       # Eq 5
     hctout = hct0 * q_blood_circuit / qret                # Eq 6
   )
@@ -386,7 +386,7 @@ the assumed per-filter dialysate volumes above cannot matter.
 ```{r gate-dialysate}
 xv <- arms[arms$arm == "Ex vivo", ]
 hctfil_xv <- 0.5 * (hct0 * xv$q_blood_circuit / (xv$q_blood_circuit + xv$q_pre_blood_pump) +
-                      hct0 * xv$q_blood_circuit / (xv$q_blood_circuit - xv$qrep - xv$qpfr))
+                      hct0 * xv$q_blood_circuit / (xv$q_blood_circuit - xv$q_replacement_fluid - xv$q_fluid_removal))
 
 dia <- sim_exvivo |>
   dplyr::filter(arm == "Ex vivo", time > 0.1) |>
@@ -736,7 +736,7 @@ reconstruction of it.
   Read as printed, 400 mL/min is 24 L/h, which exceeds the PrisMax platform's
   maximum dialysate rate and would put dialysate flow at five times blood flow;
   the deposited MoBi project stores the patient dialysate flow at mL/h scale
-  (0.003483 L/min = 209 mL/h). `qdia` is therefore set to 400 mL/h.
+  (0.003483 L/min = 209 mL/h). `q_dialysate` is therefore set to 400 mL/h.
 - **The HF1000 membrane surface area disagrees between the Methods and
   Table S3.** Methods 2.5 says 1.2 m^2 for the ex vivo build; Table S3 lists
   1.1 m^2 for the HF1000. The Methods value is used, because it is what the ex

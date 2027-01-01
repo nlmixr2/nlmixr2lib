@@ -27,5 +27,22 @@ notes: 'Ratified by the maintainers 2026-08-26 alongside the Kastrissios 2006 ap
   a `DOSE_HIGH` step; reach for `led50` only when the source reports a genuine half-maximal
   dose constant. A downstream user must read the dose units off `label()`, since they
   are model-specific by construction.'
+former_names:
+- name: ldmm
+  now: led50_presystemic_sn38
+  models: 1
+  step: short-names
+- name: ldmp
+  now: led50_presystemic_irinotecan
+  models: 1
+  step: short-names
+- name: lid50
+  now: led50
+  models: 3
+  step: short-names
+- name: lea50
+  now: led50
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed half-maximal DOSE
 section: Paper-named mechanistic parameters

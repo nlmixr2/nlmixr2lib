@@ -35,6 +35,15 @@ Djebli_2017_FV60165_rabbit <- function() {
     notes = "42 male HY79b pigmented rabbits (Hypharm-Roussay); 21 received the solution and 21 the nanosuspension. Each eye was treated as an individual (84 eyes). Destructive sampling: n = 3 rabbits per time per formulation at 0.083, 0.25, 0.5, 1, 2, 4 and 8 h, one time point per eye; 336 drug concentrations in tear fluid, naso-lacrimal duct, cornea and aqueous humour (Djebli 2017 Sects. 2.2-2.3 and 3). Prodrug concentrations were mostly below the LLOQ and were not modelled."
   )
 
+  paper_specific_compartments <- c("nasolacrimal_duct")
+
+  paper_specific_parameters <- c(
+    "lk_tear_nasolacrimal_duct_soln",
+    "lk_tear_nasolacrimal_duct_nanosusp",
+    "lk_tear_cornea",
+    "f_cl_cornea"
+  )
+
   ini({
     lfdepot <- log(0.300); label("Relative bioavailability into the tears F1; fraction of the dosed amount (fraction)") # Table 1 row 'F1' = 0.300
     lk_tear_nasolacrimal_duct_soln <- log(0.299); label("Tear-to-naso-lacrimal-duct rate constant k12, solution (1/h)") # Table 1 row 'k12 (h-1) solution' = 0.299

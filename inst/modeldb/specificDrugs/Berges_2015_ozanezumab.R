@@ -59,7 +59,7 @@ Berges_2015_ozanezumab <- function() {
     le0    <- log(6.04);       label("Baseline % membrane Nogo-A co-localized with drug at Ce=0 (%)")   # Berges 2015 Table 2: E0 = 6.04% (RSE 26%)
     lemax  <- fixed(log(100)); label("Maximal % membrane Nogo-A co-localized with drug (%)")          # Berges 2015 Table 2: Emax = 100% (Fixed)
     lec50  <- log(24.9);       label("Effect-site concentration giving half-maximal response (ug/mL)") # Berges 2015 Table 2: EC50 = 24.9 ug/mL (RSE 10%)
-    lgamma <- log(1.94);       label("Hill coefficient for sigmoid Emax (unitless)")                  # Berges 2015 Table 2: gamma = 1.94 (RSE 14%)
+    lhill <- log(1.94);       label("Hill coefficient for sigmoid Emax (unitless)")                  # Berges 2015 Table 2: gamma = 1.94 (RSE 14%)
 
     # IIV - between-subject variance on log(CL) and log(Vc) only (Berges 2015 Table 2).
     # No IIV on Q, Vp, ke0, or any PD parameter (paper Methods: "between-subject variance
@@ -85,7 +85,7 @@ Berges_2015_ozanezumab <- function() {
     e0    <- exp(le0)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
-    gamma <- exp(lgamma)
+    hill <- exp(lhill)
 
     # Micro-rate constants for explicit 2-compartment ODE form
     kel <- cl / vc
@@ -105,7 +105,8 @@ Berges_2015_ozanezumab <- function() {
     # Form is E = E0 + (Emax - E0) * Ce^gamma / (EC50^gamma + Ce^gamma) so that E(0) = E0
     # and the asymptote E(inf) = Emax (= 100%). This matches Table 2's definitions of E0
     # as "baseline level" and Emax as "maximal level" of % co-localization.
-    nogoColoc <- e0 + (emax - e0) * effect^gamma / (ec50^gamma + effect^gamma)
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    nogoColoc <- e0 + (emax - e0) * max(effect, 0)^hill / (ec50^hill + max(effect, 0)^hill)
 
     # Observation models
     Cc        ~ prop(propSd)

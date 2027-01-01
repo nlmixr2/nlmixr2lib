@@ -155,6 +155,8 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkrecirc_enterohepatic")
+
   ini({
     # =========================================================================
     # Westerhout 2012 Table I, rat column. Reported estimate +/- standard
@@ -165,10 +167,10 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # =========================================================================
 
     # Plasma elimination clearance, CL10 (Table I).
-    lcl10 <- log(13.8)            ; label("Plasma elimination clearance CL10 (mL/min)")             # Table I, rat: 13.8 +/- 1.0 mL/min
+    lcl <- log(13.8)            ; label("Plasma elimination clearance CL10 (mL/min)")             # Table I, rat: 13.8 +/- 1.0 mL/min
 
     # Intercompartmental clearance to peripheral tissue, Q12 (Table I).
-    lq12 <- log(45.1)             ; label("Plasma-peripheral inter-compartmental clearance Q12 (mL/min)")  # Table I, rat: 45.1 +/- 5.8 mL/min
+    lq <- log(45.1)             ; label("Plasma-peripheral inter-compartmental clearance Q12 (mL/min)")  # Table I, rat: 45.1 +/- 5.8 mL/min
 
     # Plasma to brain ECF clearance CL13 (paper reports 165 +/- 39 uL/min;
     # converted to mL/min = 165e-3 = 0.165).
@@ -198,7 +200,7 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # input represents the fraction F_abs ... that is recirculated within
     # the study duration (240 min)"). Encoded as estimated without
     # fixed() because the source describes it as a fit parameter.
-    lfabs <- log(2.5e-4)          ; label("Enterohepatic recirculation rate constant F_abs (1/min)")  # Table I, rat: 0.025 percent/min = 2.5e-4 /min (SE not reported)
+    lkrecirc_enterohepatic <- log(2.5e-4)          ; label("Enterohepatic recirculation rate constant F_abs (1/min)")  # Table I, rat: 0.025 percent/min = 2.5e-4 /min (SE not reported)
 
     # =========================================================================
     # IIV variances. Westerhout 2012 reports per-parameter eta values as
@@ -209,7 +211,7 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # IIVs are reported for CL10, CL13, CL14, and CL16 only; the
     # remaining parameters were fitted without IIV (set to zero).
     # =========================================================================
-    etalcl10 ~ 0.03               # Table I, rat: eta_CL10 = 0.03 +/- 0.01 (variance)
+    etalcl ~ 0.03               # Table I, rat: eta_CL10 = 0.03 +/- 0.01 (variance)
     etalcl_plasma_brain_ecf ~ 0.45               # Table I, rat: eta_CL13 = 0.45 +/- 0.25 (variance)
     etalcl_plasma_lateral_ventricle ~ 0.28               # Table I, rat: eta_CL14 = 0.28 +/- 0.13 (variance)
     etalcl_plasma_cisterna_magna ~ 1.11               # Table I, rat: eta_CL16 = 1.11 +/- 0.54 (variance)
@@ -254,8 +256,8 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # Individual structural parameters: back-transform from log scale,
     # apply IIV where the paper reports it.
     # =========================================================================
-    cl10 <- exp(lcl10 + etalcl10)
-    q12  <- exp(lq12)
+    cl <- exp(lcl + etalcl)
+    q  <- exp(lq)
     cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf + etalcl_plasma_brain_ecf)
     cl_brain_ecf_plasma <- exp(lcl_brain_ecf_plasma)
     cl_plasma_lateral_ventricle <- exp(lcl_plasma_lateral_ventricle + etalcl_plasma_lateral_ventricle)
@@ -272,16 +274,16 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     cl_plasma_cisterna_magna <- exp(lcl_plasma_cisterna_magna + etalcl_plasma_cisterna_magna)
     cl_cisterna_magna_plasma <- exp(lcl_cisterna_magna_plasma)
     vp   <- exp(lvp)
-    fabs <- exp(lfabs)
+    krecirc_enterohepatic <- exp(lkrecirc_enterohepatic)
 
     # =========================================================================
     # Micro-constants (Westerhout 2012 Appendix, "Where:" block on
     # page 551). Each k_ij = CL_ij / V_origin where the origin volume is
     # the compartment that the clearance is flowing OUT OF.
     # =========================================================================
-    k10 <- cl10 / V_pl     # Appendix: k10 = CL10 / V_pl
-    k12 <- q12  / V_pl     # Appendix: k12 = Q12  / V_pl
-    k21 <- q12  / vp       # Appendix: k21 = Q12  / V_per
+    k10 <- cl / V_pl     # Appendix: k10 = CL10 / V_pl
+    k12 <- q  / V_pl     # Appendix: k12 = Q12  / V_pl
+    k21 <- q  / vp       # Appendix: k21 = Q12  / V_per
     k13 <- cl_plasma_brain_ecf / V_pl     # Appendix: k13 = CL13 / V_pl
     k31 <- cl_brain_ecf_plasma / V_brain  # Appendix: k31 = CL31 / V_ECF (text: V_ECF + V_ICS)
     k14 <- cl_plasma_lateral_ventricle / V_pl     # Appendix: k14 = CL14 / V_pl
@@ -307,7 +309,7 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
       k16 * central + k61 * csf_cm +
       (Q_CSF / V_SAS) * csf_sas -
       k10 * central +
-      fabs * DOSE
+      krecirc_enterohepatic * DOSE
 
     # Periphery (Appendix "Periphery:" block).
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

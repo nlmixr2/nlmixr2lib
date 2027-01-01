@@ -88,7 +88,7 @@ for review.
 | `etalrbase_il7` | log(0.275^2 + 1) | Page 9309 observation equation (var(omega_2) = var(epsilon_2)) + Table 2 `epsilon` |
 | `propSd_Cil7` | 0.275 | Table 2, `epsilon (proportional)`, footnote "represented as CV" |
 | `lmtt` | 146.0 h | Table 3, `MTT` |
-| `lgamma` | 0.130 | Table 3, `gamma` |
+| `lpow_feedback` | 0.130 | Table 3, `pow_feedback` |
 | `lkout` | 0.051 1/h | Table 3, `Kcirc` |
 | `lemax` | 0.155 | Table 3, `Emax` |
 | `lec50` | 0.066 ng/mL | Table 3, `EC50` |
@@ -153,12 +153,12 @@ mod <- readModelDb("Park_2025_efineptakin_alfa")
 mp  <- ui$theta
 
 EMAX  <- exp(mp[["lemax"]])
-GAMMA <- exp(mp[["lgamma"]])
+GAMMA <- exp(mp[["lpow_feedback"]])
 CIRC0 <- exp(mp[["lrbase_alc"]])
 KOUT  <- exp(mp[["lkout"]])
 KTR   <- 4 / exp(mp[["lmtt"]])
 WT    <- (19 * 67.1 + 16 * 55.3) / 35   # pooled cohort mean, Table 1
-c(Emax = EMAX, gamma = GAMMA, Circ0 = CIRC0, kout = KOUT, ktr = KTR, WT = WT)
+c(Emax = EMAX, pow_feedback = GAMMA, Circ0 = CIRC0, kout = KOUT, ktr = KTR, WT = WT)
 ```
 
 ## 1. The feedback term is printed upside down

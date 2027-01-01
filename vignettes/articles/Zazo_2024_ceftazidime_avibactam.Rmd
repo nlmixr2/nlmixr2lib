@@ -100,12 +100,12 @@ The same information is available programmatically via
 | `kgrow_resting` (derived) | `kgrow / 1e7` | Table 6 |
 | `lemax` | 0.240 1/h | Table 6 |
 | `lec50_a`, `lec50_b` | 52.3, 12.6 mg/L | Table 6 (`A`, `B`) |
-| `lalpha` | 2.38 L/mg | Table 6 |
-| `lbeta` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
+| `lslope_ec50_a_avibactam` | 2.38 L/mg | Table 6 |
+| `lslope_ec50_b_avibactam` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
 | `lhill` (control), `hill` (ICU) | 2.60 | Table 6 (`gamma`) |
 | `lk_growth_delay` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
-| `ldelta2` | 0.213 1/h | Table 6 |
-| `lkconv` | 5.0e-3 1/h (fixed) | Table 6 (`k1-2`); **sign erratum** |
+| `lk_kill_delay` | 0.213 1/h | Table 6 |
+| `lk_active_resting` | 5.0e-3 1/h (fixed) | Table 6 (`k1-2`); **sign erratum** |
 | `ldegmax` | 7.71e-2 1/h | Table 6; **sign erratum** |
 | `lkm_deg` | 8.5 log10 CFU/mL (fixed) | Table 6 (`Km`) |
 | `lhill_deg` (control), `hill_deg` (ICU) | 1.46 | Table 6 (`phi`) |
@@ -156,7 +156,7 @@ tk_tab <- tk_sim |>
   dplyr::ungroup() |>
   dplyr::transmute(
     Condition = c("CAZ 2 + AVI 4 mg/L", "CAZ 4 + AVI 4 mg/L", "CAZ 8 + AVI 4 mg/L"),
-    Simulated = round(bactTotal, 2),
+    Simulated = round(bact_total, 2),
     `Published (Table 1)` = c(9.23, 8.78, 6.57),
     `Observed (Sy 2018)` = c(9.1, 8.0, 4.7)
   ) |>
@@ -187,9 +187,9 @@ gc_sim <- rxode2::rxSolve(
 
 cat(sprintf(
   "Drug-free control: t=0 %.2f, t=24 %.2f, t=168 %.2f log10 CFU/mL (Nmax = 9.89)\n",
-  gc_sim$bactTotal[1],
-  gc_sim$bactTotal[which.min(abs(gc_sim$time - 24))],
-  dplyr::last(gc_sim$bactTotal)
+  gc_sim$bact_total[1],
+  gc_sim$bact_total[which.min(abs(gc_sim$time - 24))],
+  dplyr::last(gc_sim$bact_total)
 ))
 ```
 
@@ -335,7 +335,7 @@ solve_pop <- function(mod, ev) {
     as.data.frame() |>
     # rxSolve returns every model variable; keep only what the figures, the
     # Table 3 replication and the NCA need, so peak memory stays modest.
-    dplyr::select(id, time, Cc_caz, Cc_avi, bactTotal,
+    dplyr::select(id, time, Cc_caz, Cc_avi, bact_total,
                   arm, source, pop, crcl_stratum, tau, WT, CRCL)
 }
 
@@ -347,7 +347,7 @@ sim <- dplyr::bind_rows(
 
 stopifnot(
   dplyr::n_distinct(sim$id) == nrow(regimens) * N_PER_ARM,
-  !anyNA(sim$Cc_caz), !anyNA(sim$bactTotal)
+  !anyNA(sim$Cc_caz), !anyNA(sim$bact_total)
 )
 ```
 
@@ -358,8 +358,8 @@ stopifnot(
 ```{r figures-1-3, fig.height = 6.5}
 fig_data <- sim |>
   dplyr::filter(crcl_stratum == 10) |>
-  dplyr::select(time, pop, source, tau, Cc_caz, Cc_avi, bactTotal) |>
-  tidyr::pivot_longer(c(Cc_caz, Cc_avi, bactTotal),
+  dplyr::select(time, pop, source, tau, Cc_caz, Cc_avi, bact_total) |>
+  tidyr::pivot_longer(c(Cc_caz, Cc_avi, bact_total),
                       names_to = "panel", values_to = "value") |>
   dplyr::group_by(pop, source, tau, panel, time) |>
   dplyr::summarise(
@@ -368,7 +368,7 @@ fig_data <- sim |>
     .groups = "drop"
   ) |>
   dplyr::mutate(
-    panel = factor(panel, c("Cc_caz", "Cc_avi", "bactTotal"),
+    panel = factor(panel, c("Cc_caz", "Cc_avi", "bact_total"),
                    c("Ceftazidime (mg/L)", "Avibactam (mg/L)",
                      "Bacterial density (log10 CFU/mL)")),
     regimen = sprintf("%s (q%gh)", source, tau)
@@ -381,7 +381,7 @@ mic_lines <- data.frame(
 )
 
 ggplot(fig_data, aes(time, mean)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkgreen", alpha = 0.20) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkgreen", slope_ec50_a_avibactam = 0.20) +
   geom_line(colour = "red") +
   geom_hline(data = mic_lines, aes(yintercept = mic),
              colour = "blue", linetype = "dashed") +
@@ -418,7 +418,7 @@ fig5_curves <- fig5 |>
   dplyr::group_by(regimen) |>
   dplyr::reframe(
     density = grid_d,
-    prob = vapply(grid_d, function(d) mean(bactTotal > d), numeric(1))
+    prob = vapply(grid_d, function(d) mean(bact_total > d), numeric(1))
   )
 
 ggplot(fig5_curves, aes(density, prob, colour = regimen)) +
@@ -444,7 +444,7 @@ per_subject <- sim |>
   dplyr::summarise(
     t_gt_mic = 100 * mean(Cc_caz > 4),
     cmin_mic = min(Cc_caz[time >= max(time) - dplyr::first(tau)]) / 4,
-    dens_chg = 100 * (dplyr::last(bactTotal[order(time)]) - 6) / 6,
+    dens_chg = 100 * (dplyr::last(bact_total[order(time)]) - 6) / 6,
     .groups = "drop"
   )
 
@@ -613,7 +613,7 @@ as.data.frame(summary(nca_caz)) |>
 # Assumptions and deviations
 
 **1. Table 6 exponent signs (erratum).** The published Table 6 prints four
-values in E-notation with a superscript but **no minus sign**: `beta` as
+values in E-notation with a superscript but **no minus sign**: `slope_ec50_b_avibactam` as
 "9.67 E2", `k_growth_delay` as "4.23 E2", `k1-2` as "5.0 E3" and `Degmax` as
 "7.71 E2". All four are encoded here with **negative** exponents
 (9.67e-2, 4.23e-2, 5.0e-3, 7.71e-2). The evidence:

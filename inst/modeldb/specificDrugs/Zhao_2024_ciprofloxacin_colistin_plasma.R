@@ -54,7 +54,29 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     "bact_nc4",
     "bact_pr"
   )
-  paper_specific_parameters <- c("co_exp")
+  paper_specific_parameters <- c(
+    "co_exp",
+    "crcl_exp",
+    "ratio_secretion_filtration_ciprofloxacin",
+    "si_crcl",
+    "q1cms",
+    "q2cms",
+    "scrcl",
+    "conv_col",
+    "ivf_kid",
+    "co_scale",
+    "ratio_ep",
+    "fmut_cip",
+    "fmut_prc47",
+    "ksnc_max",
+    "ksnc50",
+    "k_noncolony_susceptible",
+    "t_noncolony_transfer_end",
+    "fmut_cst",
+    "int_cstc47",
+    "int_cst347",
+    "int_cip"
+  )
 
   # Ciprofloxacin states are in mg and the colistimethate/colistin states in
   # mol, matching the units the two upstream population PK models were built
@@ -231,7 +253,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     # Exposed as fixed ini() entries so a scenario can be set with
     # rxSolve(params = c(...)). Defaults reproduce the C47 panel of Fig. 4 at
     # the lowest simulated ciprofloxacin MIC.
-    inoc   <- fixed(1e6); label("Bacterial density at the time of the first dose (CFU/mL)")                 # Fig. 4 caption: "Antibiotics were administered at a bacterial concentration of 6 log10 CFU/mL"
+    inoculum   <- fixed(1e6); label("Bacterial density at the time of the first dose (CFU/mL)")                 # Fig. 4 caption: "Antibiotics were administered at a bacterial concentration of 6 log10 CFU/mL"
     mic_cip <- fixed(1);   label("Ciprofloxacin MIC of the simulated strain (mg/L)")                          # Predictions of clinical drug effect: strains with MIC_CIP 1-8 mg/L were simulated in plasma
     mic_cst <- fixed(2);   label("Colistin MIC of the simulated strain (mg/L)")                               # Predictions of clinical drug effect: MIC_CST 2 or 4 mg/L, 2 mg/L being the EUCAST epidemiological cut-off
 
@@ -243,7 +265,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     crcl_ref   <- fixed(91.7);  label("Reference creatinine clearance for ciprofloxacin clearance (mL/min)")  # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     crcl_exp   <- fixed(0.42);  label("Exponent of creatinine clearance on ciprofloxacin clearance (unitless)")          # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     fu_cip     <- fixed(0.65);  label("Ciprofloxacin unbound fraction in plasma (fraction)")                             # Predictions of clinical drug effect: "Adopted unbound fraction in plasma was 0.65 for CIP"; Supplementary Methods ref 3 (Sadiq 2017)
-    rsec      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor (unitless)")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
+    ratio_secretion_filtration_ciprofloxacin      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor (unitless)")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
     kp_kidney_cip  <- fixed(8.09);  label("Ciprofloxacin kidney-to-plasma distribution coefficient (unitless)")              # Supplementary Methods: "Kp_CIPkidney ... was set to the reported value of 8.09"
 
     # ---- Colistimethate / colistin population PK (Kristoffersson 2020) --
@@ -258,7 +280,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     scrcl    <- fixed(0.182);    label("Slope of creatinine clearance on formed-colistin clearance (h/L)")          # PKPD_CIPCST_run422b.cpp $PARAM SCrCL : 0.182, used as CLcol*(1 + SCrCL*(CLCR-80)*60/1000)
     kp_kidney_cms <- fixed(12.9);     label("CMS kidney-to-plasma distribution coefficient (unitless)")                       # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
     kp_kidney_cst <- fixed(20.8);     label("Colistin kidney-to-plasma distribution coefficient (unitless)")                  # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
-    funb_cst  <- fixed(0.34);     label("Colistin unbound fraction in plasma (fraction)")                                 # Predictions of clinical drug effect: "0.34 for CST"; Supplementary Methods: f_u,p equal to 0.34
+    fu_cst  <- fixed(0.34);     label("Colistin unbound fraction in plasma (fraction)")                                 # Predictions of clinical drug effect: "0.34 for CST"; Supplementary Methods: f_u,p equal to 0.34
     conv_col  <- fixed(1163000);  label("Conversion factor from mol/L to mg/L for colistin (mg/mol)")      # Supplementary Methods: "using the conversion factor of 1 mol/L equivalent to 1163 g/L"
     ivf_kid   <- fixed(0.196);    label("Interstitial volume fraction of the kidney (fraction)")                          # Supplementary Methods: "dividing interstitial volume fraction (IVf = 0.196 for kidney)"
 
@@ -272,7 +294,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     # ---- Bacterial growth model (Table 1) --------------------------------
     kgrow_susceptible  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX
     kgrow_resistant  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")   # Table 1: k_g3,4 = 0.316 FIX
-    kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                   # Table 1: k_d = 0.179 FIX
+    kdeath_bacteria   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                   # Table 1: k_d = 0.179 FIX
     lbmax <- fixed(log(1.56e9)); label("Log of the maximum bacterial density in the system (CFU/mL)")             # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); PKPD_CIPCST_run422b.cpp $PARAM Bmax : 1.56*10^(9). Carried on the log scale per the library naming convention and back-transformed in model()
 
     # ---- Ciprofloxacin PD (Table 1; fixed to Khan 2015) ------------------
@@ -286,8 +308,8 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     ksnc_max    <- fixed(4.69);    label("Emax of the S-to-Nc transfer rate constant (1/h)")                   # Table 1: k_SNc,max = 4.69 FIX
     ksnc50     <- fixed(0.183);   label("EC50 of the S-to-Nc transfer rate constant; tr50 (unitless)")                  # Table 1: t_r50 = 0.183 FIX
     hill_snc    <- fixed(20);      label("Hill factor of the S-to-Nc transfer rate constant (unitless)")                  # Table 1: gamma_SNc = 20 FIX
-    kncs       <- fixed(0.449);   label("Scaling factor of the Nc-to-S transfer rate constant (1/h)")         # Table 1: k_NcS = 0.449 FIX
-    tnc        <- fixed(3.2);     label("Time after which transfer from S to Nc is switched off (h)")         # Table 1: t_Nc = 3.2 FIX; cpp $MAIN: if (self.time<=3.2) FLAG = 1
+    k_noncolony_susceptible       <- fixed(0.449);   label("Scaling factor of the Nc-to-S transfer rate constant (1/h)")         # Table 1: k_NcS = 0.449 FIX
+    t_noncolony_transfer_end        <- fixed(3.2);     label("Time after which transfer from S to Nc is switched off (h)")         # Table 1: t_Nc = 3.2 FIX; cpp $MAIN: if (self.time<=3.2) FLAG = 1
 
     # ---- Colistin PD (Table 1) -------------------------------------------
     emax_cst_s      <- fixed(50);     label("Emax of colistin on the colistin-susceptible subpopulations 1 and 3 (1/h)")  # Table 1: E_maxCST,1,3 = 50 FIX
@@ -369,7 +391,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     qCipI <- q_cip * exp(etaq_cip)
     clCipI <- cl_cip * (CRCL / crcl_ref)^crcl_exp * exp(etacl_cip)
     # Ciprofloxacin renal clearance (Supplementary Eq. S2).
-    clrCip <- (CRCL * 60 / 1000) * fu_cip * (1 + rsec)
+    clrCip <- (CRCL * 60 / 1000) * fu_cip * (1 + ratio_secretion_filtration_ciprofloxacin)
 
     crclCms <- CRCL * 60 / 1000
     clNrCmsI <- cl_nonrenal_cms * exp(etacl_nonrenal_cms)
@@ -403,16 +425,16 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
 
     # ---- 5. Concentrations ----------------------------------------------
     # Unbound fraction in interstitial fluid (Supplementary Eq. S3).
-    futCip <- 1 / (1 + ratio_ep * (1 - fu_cip) / fu_cip)
-    futCst <- 1 / (1 + ratio_ep * (1 - funb_cst) / funb_cst)
+    fu_interstitial_cip <- 1 / (1 + ratio_ep * (1 - fu_cip) / fu_cip)
+    fu_interstitial_cst <- 1 / (1 + ratio_ep * (1 - fu_cst) / fu_cst)
 
     cipPlasma <- cipCentral / vcCipI * fu_cip
-    cipKidneyConc <- cipKidney / vKid * futCip
+    cipKidneyConc <- cipKidney / vKid * fu_interstitial_cip
 
     cmsPlasma <- cms1Central / vc_cms + cms2Central / vc_cms
     cstPlasmaMolar <- cstCentral / vColI
-    cstPlasma <- cstPlasmaMolar * conv_col * funb_cst
-    cstKidneyConc <- cstKidney / vKid * conv_col * futCst / ivf_kid
+    cstPlasma <- cstPlasmaMolar * conv_col * fu_cst
+    cstKidneyConc <- cstKidney / vKid * conv_col * fu_interstitial_cst / ivf_kid
 
     # ---- 6. Concentrations driving the antibacterial effect -------------
     # THIS BLOCK is the only difference from the sibling kidney model.
@@ -436,8 +458,8 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
         ((cipConc / ec50Cip)^hill_snc + ksnc50^hill_snc)
       ksncR <- ksnc_max * (cipConc / ec50_cip_r)^hill_snc /
         ((cipConc / ec50_cip_r)^hill_snc + ksnc50^hill_snc)
-      kncsS <- kncs * ec50Cip / cipConc
-      kncsR <- kncs * ec50_cip_r / cipConc
+      kncsS <- k_noncolony_susceptible * ec50Cip / cipConc
+      kncsR <- k_noncolony_susceptible * ec50_cip_r / cipConc
     } else {
       kCipS <- 0
       kCipR <- 0
@@ -470,19 +492,19 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
       kTotPr <- kCstPr
     }
 
-    if (t <= tnc) {
+    if (t <= t_noncolony_transfer_end) {
       flagNc <- 1
     } else {
       flagNc <- 0
     }
 
     # ---- 9. Density-dependent S-to-R transfer (Eqs. 9 and 10) -----------
-    btot <- bact_s1 + bact_r1 + bact_nc1 +
+    bact_total <- bact_s1 + bact_r1 + bact_nc1 +
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgrow_susceptible - kd)
-    ksrR <- btot / bmax * (kgrow_resistant - kd)
+    ksrS <- bact_total / bmax * (kgrow_susceptible - kdeath_bacteria)
+    ksrR <- bact_total / bmax * (kgrow_resistant - kdeath_bacteria)
 
     # ---- 10. Growth cut-off below one bacterium in 2 mL -----------------
     vol <- 2
@@ -530,25 +552,25 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
       cstPlasmaMolar * clrCst
 
     # ---- 13. Bacterial ODEs (Eqs. 6-8 and 11) ---------------------------
-    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kd + kTot1) * bact_s1 -
+    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kdeath_bacteria + kTot1) * bact_s1 -
       ksrS * bact_s1 + kncsS * bact_nc1 - ksncS * bact_s1 * flagNc
-    d/dt(bact_r1) <- -kd * bact_r1 + ksrS * bact_s1
-    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kd + kTot1) * bact_nc1
+    d/dt(bact_r1) <- -kdeath_bacteria * bact_r1 + ksrS * bact_s1
+    d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kdeath_bacteria + kTot1) * bact_nc1
 
-    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kd + kTot2) * bact_s2 -
+    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kdeath_bacteria + kTot2) * bact_s2 -
       ksrS * bact_s2 + kncsS * bact_nc2 - ksncS * bact_s2 * flagNc
-    d/dt(bact_r2) <- -kd * bact_r2 + ksrS * bact_s2
-    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kd + kTot2) * bact_nc2
+    d/dt(bact_r2) <- -kdeath_bacteria * bact_r2 + ksrS * bact_s2
+    d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kdeath_bacteria + kTot2) * bact_nc2
 
-    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kd + kTot3) * bact_s3 -
+    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kdeath_bacteria + kTot3) * bact_s3 -
       ksrR * bact_s3 + kncsR * bact_nc3 - ksncR * bact_s3 * flagNc
-    d/dt(bact_r3) <- -kd * bact_r3 + ksrR * bact_s3
-    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kd + kTot3) * bact_nc3
+    d/dt(bact_r3) <- -kdeath_bacteria * bact_r3 + ksrR * bact_s3
+    d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kdeath_bacteria + kTot3) * bact_nc3
 
-    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kd + kTot4) * bact_s4 -
+    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kdeath_bacteria + kTot4) * bact_s4 -
       ksrR * bact_s4 + kncsR * bact_nc4 - ksncR * bact_s4 * flagNc
-    d/dt(bact_r4) <- -kd * bact_r4 + ksrR * bact_s4
-    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kd + kTot4) * bact_nc4
+    d/dt(bact_r4) <- -kdeath_bacteria * bact_r4 + ksrR * bact_s4
+    d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kdeath_bacteria + kTot4) * bact_nc4
 
     # The deposited mrgsolve model splits the pre-existing resting bacteria
     # across the 2x2 resistance grid as PR1-PR4. All four share one rate
@@ -556,14 +578,14 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     # are collapsed here into the single Persister compartment that the fitted
     # NONMEM model (run422b_clean.mod, A(15)) actually used. The two forms are
     # algebraically identical.
-    d/dt(bact_pr) <- -(kd + kTotPr) * bact_pr
+    d/dt(bact_pr) <- -(kdeath_bacteria + kTotPr) * bact_pr
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
-    bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s2(0) <- inoc * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
-    bact_s3(0) <- inoc * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s4(0) <- inoc * fmut_cip * fmut_cst * (1 - fmutPr)
-    bact_pr(0) <- inoc * fmutPr
+    bact_s1(0) <- inoculum * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s2(0) <- inoculum * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
+    bact_s3(0) <- inoculum * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s4(0) <- inoculum * fmut_cip * fmut_cst * (1 - fmutPr)
+    bact_pr(0) <- inoculum * fmutPr
 
     # ---- 15. Outputs ----------------------------------------------------
     # Nc bacteria are viable but do not form colonies and are excluded from the

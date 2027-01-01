@@ -39,7 +39,7 @@ Pierre_2017_morphine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lktrans")
+  paper_specific_parameters <- c("lk_transit1_central_m3g")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = FALSE),
@@ -185,7 +185,7 @@ Pierre_2017_morphine <- function() {
     label("Morphine second intercompartmental clearance Q_P2 at 70 kg (L/h)")
     # Table 2: Q_P2 = 83.4 L/h (RSE 15%).
 
-    lktrans <- log(14.4)
+    lk_transit1_central_m3g <- log(14.4)
     label("Liver transit rate constant k_trans (1/h)")
     # Table 2: k_trans = 14.4 1/h (RSE 14%); rate constant from the
     # liver transit compartment into the M3G central compartment.
@@ -300,7 +300,7 @@ Pierre_2017_morphine <- function() {
 
     # Liver transit rate constant (no IIV; no allometric scaling -- it
     # is a first-order rate constant rather than a CL or V).
-    ktrans <- exp(lktrans)
+    k_transit1_central_m3g <- exp(lk_transit1_central_m3g)
 
     # ------------------------------------------------------------
     # Individual M3G PK parameters. CL_M3G picks up the NASF covariate
@@ -344,9 +344,9 @@ Pierre_2017_morphine <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
-    d/dt(transit1) <- kel_m_nonren * central - ktrans * transit1
+    d/dt(transit1) <- kel_m_nonren * central - k_transit1_central_m3g * transit1
 
-    d/dt(central_m3g) <- ktrans * transit1 - kel_m3g * central_m3g
+    d/dt(central_m3g) <- k_transit1_central_m3g * transit1 - kel_m3g * central_m3g
 
     d/dt(urine_morphine) <- kel_m_renal * central
     d/dt(urine_m3g)      <- kel_m3g * central_m3g

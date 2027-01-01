@@ -55,7 +55,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `fk12_ir` (growth-rate factor, Nis-I/Ami-R) | 0.532 | Table 1 |
 | `fk12_rr` (growth-rate factor, Nis-R/Ami-R) | 0.413 | Table 1 |
 | Log10 MFs (`log10mf_*`) for the five less-susceptible populations | -4.25 / -3.25 / -2.57 / -4.37 / -7.42 | Table 1 |
-| `lk2s`, `lk2i`, `lk2r` (nisin second-order killing) | 5.67 / 0.0664 / 0.00691 L/(mg*h) | Table 1 |
+| `lkkill_nisin_susceptible`, `lkkill_nisin_intermediate`, `lkkill_nisin_resistant` (nisin second-order killing) | 5.67 / 0.0664 / 0.00691 L/(mg*h) | Table 1 |
 | `lkkill_s`, `lkkill_r` (amikacin Hill Emax by Ami susceptibility) | 10.1 / 0.771 /h | Table 1 |
 | `lkc50` (amikacin KC50) | 14.7 mg/L | Table 1 |
 | `lhill` (amikacin Hill coefficient) | 2.45 | Table 1 |
@@ -71,7 +71,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `mgt_base` (MGT of Nis-{S,I}/Lin-S) | 83.9 min | Table 1 |
 | `fk12_r` (growth-rate factor, Nis-R/Lin-I) | 0.144 | Table 1 |
 | `log10mf_is`, `log10mf_ri` | -2.88 / -4.15 | Table 1 |
-| `lk2s`, `lk2i`, `lk2r` (nisin re-estimated here) | 4.49 / 0.0209 / 0.00318 L/(mg*h) | Table 1 |
+| `lkkill_nisin_susceptible`, `lkkill_nisin_intermediate`, `lkkill_nisin_resistant` (nisin re-estimated here) | 4.49 / 0.0209 / 0.00318 L/(mg*h) | Table 1 |
 | `imax_rep` (linezolid Inh_Rep cap; fixed) | 1.0 | Table 1 footnote |
 | `ic50_prot` (IC50 of protein-synthesis inhibition) | 3.92 mg/L | Table 1 |
 | `lk_prot` (protein-pool turnover) | 0.72 /h | Table 1 (k_Prot) |
@@ -87,10 +87,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `bact_<phenotype>1`, `bact_<phenotype>2` | bacterial states | CFU/mL |
 | `CONC_NISIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_LINEZOLID_MGL` | antibiotic concentrations (covariates) | mg/L |
 | `k21`, `k12_*`, `k_prot`, `kmax_*`, `kill_*` | rate constants | 1/h |
-| `k2s`, `k2i`, `k2r` | second-order nisin killing | L/(mg*h) |
+| `kkill_nisin_susceptible`, `kkill_nisin_intermediate`, `kkill_nisin_resistant` | second-order nisin killing | L/(mg*h) |
 | `kc50`, `ic50_prot`, `ic50_k12` | half-effect concentrations | mg/L |
 | `REP`, `Fami`, `inh_k12`, `inh_rep`, `prot_pool` | dimensionless |  |
-| `cfumax`, `total0` | population scale / inoculum | CFU/mL |
+| `cfumax`, `cfu0_total` | population scale / inoculum | CFU/mL |
 | `log_cfu` | observation | log10 CFU/mL |
 
 Every bacterial-state ODE term has units `(1/h) * (CFU/mL) = (CFU/mL)/h`, matching `d/dt(state)`. The nisin second-order term `k2s * Cnis * state1` has units `L/(mg*h) * mg/L * CFU/mL = (CFU/mL)/h`. The protein-pool ODE has units of `(1/h) * (unitless) = (1/h)`. `k12 = 60 / MGT` carries 60 in (min/h), converting the mean generation time (min) to a rate (1/h).
@@ -151,7 +151,7 @@ Per the Methods (Survival fraction), the surviving fraction after a 1.5-h pretre
 fr <- function(k2, C) exp(-k2 * C * 1.5)
 
 # Nisin + amikacin model nisin second-order constants
-k2s_na <- exp(mod_na$theta["lk2s"]); k2i_na <- exp(mod_na$theta["lk2i"]); k2r_na <- exp(mod_na$theta["lk2r"])
+k2s_na <- exp(mod_na$theta["lkkill_nisin_susceptible"]); k2i_na <- exp(mod_na$theta["lkkill_nisin_intermediate"]); k2r_na <- exp(mod_na$theta["lkkill_nisin_resistant"])
 
 surv_na <- data.frame(
   Cnis_mgL = c(8, 32),

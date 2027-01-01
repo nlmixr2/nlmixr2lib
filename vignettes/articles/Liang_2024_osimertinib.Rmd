@@ -114,7 +114,7 @@ tribble(
   "complex_*",       "umol/L",           "osimertinib-EGFR covalent complex (state)",
   "CEFFECT",         "umol/L",           "total osimertinib concentration (covariate)",
   "fu",              "unitless",         "fraction unbound",
-  "cfree",           "umol/L",           "CEFFECT * fu, the free driver concentration",
+  "c_effect_unbound",           "umol/L",           "CEFFECT * fu, the free driver concentration",
   "kon_*",           "1/(umol/L)/h",     "second-order association rate constant",
   "koff",            "1/h",              "first-order dissociation rate constant",
   "kturnover",       "1/h",              "first-order target re-synthesis rate constant",
@@ -220,11 +220,11 @@ ev_md <- data.frame(
 # rows; rxode2's default would hold each value flat for 0.25 h.
 s_md <- rxode2::rxSolve(mod, ev_md, returnType = "data.frame", covsInterpolation = "linear")
 
-max(abs(s_md$totalT790M - 0.299))
-max(abs(s_md$totalL858R - 0.299))
+max(abs(s_md$T790M_total - 0.299))
+max(abs(s_md$L858R_total - 0.299))
 
-stopifnot(max(abs(s_md$totalT790M - 0.299)) < 1e-9)
-stopifnot(max(abs(s_md$totalL858R - 0.299)) < 1e-9)
+stopifnot(max(abs(s_md$T790M_total - 0.299)) < 1e-9)
+stopifnot(max(abs(s_md$L858R_total - 0.299)) < 1e-9)
 ```
 
 Total target is conserved to machine precision under a 15-day oscillating
@@ -242,8 +242,8 @@ TO = kon * cfree / (kon * cfree + kdeg)
 The simulation must reproduce this exactly.
 
 ```{r analytic-ss}
-analytic_to <- function(kon, cfree, kdeg = 0.025) {
-  100 * kon * cfree / (kon * cfree + kdeg)
+analytic_to <- function(kon, c_effect_unbound, kdeg = 0.025) {
+  100 * kon * c_effect_unbound / (kon * c_effect_unbound + kdeg)
 }
 
 conc_grid <- c(0.001, 0.01, 0.05, 0.1, 0.3424, 0.5773, 1, 5)
@@ -253,14 +253,14 @@ ss_check <- lapply(conc_grid, function(cc) {
                    CEFFECT = cc, evid = 0L, amt = 0)
   s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
   last <- s[nrow(s), ]
-  cfree <- cc * 0.019
+  c_effect_unbound <- cc * 0.019
   data.frame(
     `CEFFECT (umol/L)` = cc,
-    `cfree (umol/L)`   = cfree,
+    `cfree (umol/L)`   = c_effect_unbound,
     `T790M simulated`  = last$inhT790M,
-    `T790M analytic`   = analytic_to(3276, cfree),
+    `T790M analytic`   = analytic_to(3276, c_effect_unbound),
     `L858R simulated`  = last$inhL858R,
-    `L858R analytic`   = analytic_to(1584, cfree),
+    `L858R analytic`   = analytic_to(1584, c_effect_unbound),
     check.names = FALSE
   )
 }) |> bind_rows()
@@ -396,7 +396,7 @@ cfree_peak   <- Cmax_pub * 0.019
 cfree_trough <- Cmin_pub * 0.019
 
 # kon required to land on the edges of Figure 1's reported plasma T790M band
-kon_for <- function(to, cfree, kdeg = 0.025) (to / (1 - to)) * kdeg / cfree
+kon_for <- function(to, c_effect_unbound, kdeg = 0.025) (to / (1 - to)) * kdeg / c_effect_unbound
 kon_needed <- c(
   `50% at trough` = kon_for(0.50, cfree_trough),
   `78% at peak`   = kon_for(0.78, cfree_peak)

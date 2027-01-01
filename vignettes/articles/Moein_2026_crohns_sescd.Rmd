@@ -96,8 +96,8 @@ which simulated subjects enter maintenance in their visual predictive checks.
 | 20 item dispersions `lsd_<segment>_<item>` | log of Table 1 'SD' rows | Table 1; control stream THETA(2, 4, ..., 40) |
 | `pmax` | -0.329 | Table 1 'R MaxPL'; THETA(41) |
 | `lthalf_pbo` | log(13.8 week) | Table 1 'T50 PL'; THETA(42) |
-| `logitp_dropout` | 4.36 | Table 1 'Intercept Dropout End of Induction'; THETA(43) |
-| `cov_score_cdai_delta_p_dropout` | 0.0607 per CDAI point | Table 1 'Slope Dropout End of Induction'; THETA(44) |
+| `logite0_dropout` | 4.36 | Table 1 'Intercept Dropout End of Induction'; THETA(43) |
+| `cov_score_cdai_delta_e0_dropout` | 0.0607 per CDAI point | Table 1 'Slope Dropout End of Induction'; THETA(44) |
 | `etaprobitbase_ileum` ... `_rectum` | 0.712, 0.521, 1.07, 0.923, 1.11 | Table 1 'IIVBASE' rows (variances); $OMEGA 1-5 |
 | `etalsd` | 0.0923 | Table 1 'IIVSD IRT'; $OMEGA 6, exponential on SD |
 | `etapmax` | 0.648 | Table 1 'IIV RMaxPL'; $OMEGA 7, additive on RMaxPL |
@@ -408,7 +408,7 @@ ggplot(drop_typ, aes(SCORE_CDAI_DELTA, prob_dropout)) +
   theme_bw()
 
 p_ini <- setNames(ini_df$est, ini_df$name)
-cdai_half <- -p_ini[["logitp_dropout"]] / p_ini[["cov_score_cdai_delta_p_dropout"]]
+cdai_half <- -p_ini[["logite0_dropout"]] / p_ini[["cov_score_cdai_delta_e0_dropout"]]
 cdai_half
 stopifnot(abs(cdai_half - (-70)) < 5)
 ```

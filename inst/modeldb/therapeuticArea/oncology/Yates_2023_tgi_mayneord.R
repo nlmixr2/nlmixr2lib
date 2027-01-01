@@ -58,7 +58,7 @@ Yates_2023_tgi_mayneord <- function() {
     # linearly at k/3 (p. 1598; Appendix S1 "Analytical solution to
     # Mayneord growth law").
     lrbase <- fixed(log(1))    ; label("Initial tumor volume V0 (L)")                       # Figure 5 caption (V0 = 1)
-    lp     <- fixed(log(0.005)); label("Mayneord radial growth constant k; L^(1/3)/day (not stated)")   # Figure 5 caption (k = 0.005)
+    lkgrow     <- fixed(log(0.005)); label("Mayneord radial growth constant k; L^(1/3)/day (not stated)")   # Figure 5 caption (k = 0.005)
 
     # ---- Emax drug effect on the radial growth rate ----------------------
     # dV/dt = V^(2/3) * (k - Emax * C / (EC50 + C)).
@@ -74,7 +74,7 @@ Yates_2023_tgi_mayneord <- function() {
     cl    <- exp(lcl)
     vc    <- exp(lvc)
     rbase <- exp(lrbase)
-    p     <- exp(lp)
+    kgrow     <- exp(lkgrow)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
 
@@ -88,6 +88,6 @@ Yates_2023_tgi_mayneord <- function() {
     drugEffect <- emax * Cc / (ec50 + Cc)
 
     # Paper Eq. dV/dt = V^(2/3) * (k - Emax * C(t) / (EC50 + C(t))), p. 1598.
-    d/dt(tumor_vol) <- tumor_vol^(2 / 3) * (p - drugEffect)
+    d/dt(tumor_vol) <- tumor_vol^(2 / 3) * (kgrow - drugEffect)
   })
 }

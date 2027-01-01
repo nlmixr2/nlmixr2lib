@@ -16,5 +16,10 @@ example_models: MocWilleford_2024_rlyb212.R
 notes: Encoded via `lvp_target` in `ini` and `vp_target` in `model`. Do not conflate
   with the drug's `lvp2` (second peripheral volume of a 3-compartment drug model);
   those are drug compartments, `vp_target` is a target compartment.
+former_names:
+- name: lvp_t
+  now: lvp_target
+  models: 1
+  step: short-names
 gloss: canonical target peripheral volume
 section: Paper-named mechanistic parameters

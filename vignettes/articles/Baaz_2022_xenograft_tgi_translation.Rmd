@@ -110,7 +110,7 @@ ug\*h/mL (for example, encorafenib 20 mg/kg q.d. AUC = 14 ug\*h/mL,
 x fu 0.042 = 0.6). The potencies are calibrated to these numbers, so the
 models take the daily unbound AUC as the covariate (`AUCU_<DRUG>`) and the
 potency labels carry the corresponding units. Binimetinib uses its unbound
-peak concentration (`CMAXU_BINIMETINIB`, ug/mL).
+peak concentration (`CMAX_BINIMETINIB_UNBOUND`, ug/mL).
 
 ```{r exposures}
 # Table 1, unbound exposure
@@ -139,14 +139,14 @@ strata.
 
 ```{r arms}
 arms_crc <- tribble(
-  ~arm, ~AUCU_CETUXIMAB, ~AUCU_ENCORAFENIB,
+  ~arm, ~AUC_CETUXIMAB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND,
   "vehicle", 0, 0,
   "encorafenib", 0, 1.2,
   "cetuximab", 3235, 0,
   "cetuximab + encorafenib", 893, 1.2
 )
 arms_cm <- tribble(
-  ~arm, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB, ~TUM_BRAF_MUT,
+  ~arm, ~CMAX_BINIMETINIB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND, ~AUC_RIBOCICLIB_UNBOUND, ~TUM_BRAF_MUT,
   "vehicle", 0, 0, 0, 0,
   "binimetinib", 0.02, 0, 0, 0,
   "encorafenib (BRAF)", 0, 0.6, 0, 1,
@@ -185,13 +185,13 @@ typ_cm <- rxode2::rxSolve(rxode2::zeroRe(mod_cm), ev_cm, keep = "arm") |> as.dat
 
 closed_crc <- typ_crc |>
   mutate(
-    kkill = 9.4e-6 * AUCU_CETUXIMAB + 2.6e-5 * AUCU_CETUXIMAB * AUCU_ENCORAFENIB,
+    kkill = 9.4e-6 * AUC_CETUXIMAB_UNBOUND + 2.6e-5 * AUC_CETUXIMAB_UNBOUND * AUC_ENCORAFENIB_UNBOUND,
     v_cf = 235 * exp((0.05 - kkill) * time)
   )
 closed_cm <- typ_cm |>
   mutate(
-    kkill = 0.12 * TUM_BRAF_MUT * AUCU_ENCORAFENIB + 0.013 * AUCU_RIBOCICLIB +
-      1.7 * CMAXU_BINIMETINIB,
+    kkill = 0.12 * TUM_BRAF_MUT * AUC_ENCORAFENIB_UNBOUND + 0.013 * AUC_RIBOCICLIB_UNBOUND +
+      1.7 * CMAX_BINIMETINIB_UNBOUND,
     v_cf = 200 * exp((0.06 - kkill) * time)
   )
 stopifnot(
@@ -239,7 +239,7 @@ cohort_crc <- arms_crc |>
   tidyr::uncount(n) |>
   mutate(id = row_number())
 cm_n <- tribble(
-  ~arm, ~n, ~n_braf, ~CMAXU_BINIMETINIB, ~AUCU_ENCORAFENIB, ~AUCU_RIBOCICLIB,
+  ~arm, ~n, ~n_braf, ~CMAX_BINIMETINIB_UNBOUND, ~AUC_ENCORAFENIB_UNBOUND, ~AUC_RIBOCICLIB_UNBOUND,
   "vehicle", 45, 0, 0, 0, 0,
   "binimetinib", 33, 0, 0.02, 0, 0,
   "encorafenib", 33, 13, 0, 0.6, 0,
@@ -318,23 +318,23 @@ par_crc <- ini_values(mod_crc)
 par_cm <- ini_values(mod_cm)
 
 # Probability that dSLD <= thr given eta(aBini) = eb
-cond_prob <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) {
+cond_prob <- function(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb) {
   kb <- if (cb > 0) exp(lkb + eb) * cb else 0
   rhs <- (log(1 + thr) / tt + sb * (kfix + kb)) / sa
-  ifelse(rhs <= 0, 0, pnorm((log(pmax(rhs, 1e-300)) - lp) / sqrt(om_p)))
+  ifelse(rhs <= 0, 0, pnorm((log(pmax(rhs, 1e-300)) - lkgrow) / sqrt(om_p)))
 }
-integrand <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb, om_b) {
-  cond_prob(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) * dnorm(eb, 0, sqrt(om_b))
+integrand <- function(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb, om_b) {
+  cond_prob(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb) * dnorm(eb, 0, sqrt(om_b))
 }
-prob_le <- function(thr, tt, lp, om_p, kfix, lkb = 0, om_b = 0, cb = 0, sa = 1, sb = 1) {
+prob_le <- function(thr, tt, lkgrow, om_p, kfix, lkb = 0, om_b = 0, cb = 0, sa = 1, sb = 1) {
   if (cb > 0 && om_b > 0) {
     integrate(
       integrand, -Inf, Inf,
-      thr = thr, tt = tt, lp = lp, om_p = om_p, kfix = kfix, lkb = lkb, cb = cb,
+      thr = thr, tt = tt, lkgrow = lkgrow, om_p = om_p, kfix = kfix, lkb = lkb, cb = cb,
       sa = sa, sb = sb, om_b = om_b
     )$value
   } else {
-    cond_prob(0, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb)
+    cond_prob(0, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb)
   }
 }
 # CR/PR and CR/PR+SD (dSLD < 20%) for one clinical arm
@@ -344,14 +344,14 @@ recist <- function(model, tt, cet = 0, enc = 0, rib = 0, bini = 0, sa = 1, sb = 
     om <- par_crc$omega
     kfix <- exp(th[["lkdrug_cetuximab"]]) * cet +
       (sc / sb) * exp(th[["lkdrug_cetuximab_encorafenib"]]) * cet * enc
-    args <- list(tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix, sa = sa, sb = sb)
+    args <- list(tt = tt, lkgrow = th[["lkgrow"]], om_p = om[["etalkgrow"]], kfix = kfix, sa = sa, sb = sb)
   } else {
     th <- par_cm$theta
     om <- par_cm$omega
     # Clinical CM arms are BRAF-mutant whenever encorafenib is given
     kfix <- exp(th[["lkdrug_encorafenib"]]) * enc + exp(th[["lkdrug_ribociclib"]]) * rib
     args <- list(
-      tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix,
+      tt = tt, lkgrow = th[["lkgrow"]], om_p = om[["etalkgrow"]], kfix = kfix,
       lkb = th[["lkdrug_binimetinib"]], om_b = om[["etalkdrug_binimetinib"]],
       cb = bini, sa = sa, sb = sb
     )
@@ -418,11 +418,11 @@ sim_clin <- function(i) {
     tidyr::crossing(time = c(0, r$tt)) |>
     mutate(evid = 0, cmt = "tumor")
   ev <- if (r$model == "CRC") {
-    mutate(ev, AUCU_CETUXIMAB = r$cet, AUCU_ENCORAFENIB = r$enc)
+    mutate(ev, AUC_CETUXIMAB_UNBOUND = r$cet, AUC_ENCORAFENIB_UNBOUND = r$enc)
   } else {
     mutate(ev,
-      CMAXU_BINIMETINIB = r$bini, AUCU_ENCORAFENIB = r$enc,
-      AUCU_RIBOCICLIB = r$rib, TUM_BRAF_MUT = as.integer(r$enc > 0)
+      CMAX_BINIMETINIB_UNBOUND = r$bini, AUC_ENCORAFENIB_UNBOUND = r$enc,
+      AUC_RIBOCICLIB_UNBOUND = r$rib, TUM_BRAF_MUT = as.integer(r$enc > 0)
     )
   }
   s <- rxode2::rxSolve(mod, ev) |>
@@ -568,8 +568,8 @@ an NCA comparison.
   them average unbound concentrations, but the Supplementary Information
   derives the cetuximab, encorafenib and ribociclib values as daily AUCs in
   ug\*h/mL. The potencies are calibrated to these numbers, so the covariates
-  are the daily unbound AUC (`AUCU_CETUXIMAB`, `AUCU_ENCORAFENIB`,
-  `AUCU_RIBOCICLIB`), and the potency labels read mL/(ug\*h\*day). Feeding a
+  are the daily unbound AUC (`AUC_CETUXIMAB_UNBOUND`, `AUC_ENCORAFENIB_UNBOUND`,
+  `AUC_RIBOCICLIB_UNBOUND`), and the potency labels read mL/(ug\*h\*day). Feeding a
   true average concentration (AUC / 24 h) would understate each kill rate
   24-fold.
 ```{r bsv-scale}

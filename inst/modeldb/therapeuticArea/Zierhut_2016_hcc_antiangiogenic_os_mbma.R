@@ -338,6 +338,8 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmos_aat", "lmos_pbo")
+
   ini({
     # =======================================================================
     # Zierhut 2016 Table 3 -- final MBMA parameter estimates. The response is

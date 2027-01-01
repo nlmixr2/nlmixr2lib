@@ -91,6 +91,32 @@ Zuo_2016_UDCA <- function() {
     notes = "Mechanistic systems model fit to mean published profiles, not individual-level data; no IIV, no residual error. The PBC adaptation reduces K_LB rate constants per the paper's hypothesis-testing simulations. Sensitivity analysis (Table 3) drove the choice of which parameters to adjust between healthy and PBC states."
   )
 
+  paper_specific_parameters <- c(
+    "lk_ip0",
+    "lk_pb0",
+    "lk_bp0",
+    "lk_pl0",
+    "lk_lb0",
+    "lk_bi0",
+    "lk_if0",
+    "lk_ip1",
+    "lk_pb1",
+    "lk_bp1",
+    "lk_pl1",
+    "lk_lp1",
+    "lk_lb1",
+    "lk_bi1",
+    "lk_if1",
+    "lk_pl2",
+    "lk_lp2",
+    "lk_conj1",
+    "lk_decj1",
+    "lk_conj2",
+    "lk_decj2",
+    "lcov_meal",
+    "lcov_snack"
+  )
+
   ini({
     # Rate constants for UDCA (analyte index 0) - Table 1 columns 'UDCA'.
     # All values are 1/h. Log-transformed because the paper reports them

@@ -84,11 +84,11 @@ poster. The table below summarizes the full source mapping.
 | `fgrow_lysis_reduction` (`k_{g,lysis}^e`) | `0.759` (95% CI `0.748-0.77`) | Poster Figure 6B |
 | `lkgrow_intracellular` (`k_g^i`) | `0.5 1/h` (95% CI `0.485-0.515`) | Poster Figure 6B; Abstract |
 | `log10_carrying_capacity` (`K`) | `7.73 log10(CFU)` (fixed) | Poster Figure 6B |
-| `ltdelay` (`t_delay`) | `2.92 h` (95% CI `2.827-3.013`) | Poster Figure 6B |
+| `ltlag_growth_intracellular` (`t_delay`) | `2.92 h` (95% CI `2.827-3.013`) | Poster Figure 6B |
 | `lbact_extracellular0` (`B^cov_{t=0}`) | `2e5 CFU` (fixed) | Poster Figure 6B; Figure 1 (MOI 10) |
 | `ltarget0` (`T_{t=0}`) | `2e4 cells` (fixed) | Poster Figure 6B |
-| `lbeta` (`beta`) | `1.5e-6 1/(CFU*h)` (fixed) | Poster Figure 6B (printed as `h^-1`) |
-| `ldelta` (`delta`) | `10^0.942 = 8.75 1/h` (`0.942 log10(h^-1)`, 95% CI `0.258-1.626`) | Poster Figure 6B |
+| `lkinfect` (`kinfect`) | `1.5e-6 1/(CFU*h)` (fixed) | Poster Figure 6B (printed as `h^-1`) |
+| `lkdeath_infected` (`kdeath_infected`) | `10^0.942 = 8.75 1/h` (`0.942 log10(h^-1)`, 95% CI `0.258-1.626`) | Poster Figure 6B |
 | `lburst_size` (`N`) | `98.4 CFU` (95% CI `90.19-106.61`) | Poster Figure 6B |
 | `luptake_n0` (`N_0`) | `2.745 CFU` (fixed) | Poster Figure 6B |
 | `n_transit` (`n`) | `17` (fixed) | Poster Figure 6B; Abstract |
@@ -132,7 +132,7 @@ Every ODE right-hand side is checked for unit consistency in `h`, `CFU`,
 | `eff_hdt * infected_k` and `eff_hdt * infected_total` | `cells/h` | `(1/h) * cells = cells/h` |
 | `CONC_VANCOMYCIN_NM`, `CONC_GW296115X_NM`, `ec50_antibiotic`, `ec50_hdt` | `nM` | Hill ratios are unitless |
 
-Poster Figure 6B prints `beta` with unit `h^-1`; as shown above, dimensional
+Poster Figure 6B prints `kinfect` with unit `h^-1`; as shown above, dimensional
 consistency of `beta * Be * target` (`cells/h`) requires `1/(CFU*h)` (the
 numeric value `1.5e-6` is unchanged).
 
@@ -518,7 +518,7 @@ sim_stoch |>
   dosing at `tdose = 1.25 h`), `t_delay` is encoded as a step delay on the
   intracellular growth transit rate (`sg = 0` for `t <= t_delay`, `sg = k_g^i /
   rg` for `t > t_delay`).
-- **Units of `beta`**: Poster Figure 6B prints `beta = 1.5e-6` with unit
+- **Units of `kinfect`**: Poster Figure 6B prints `beta = 1.5e-6` with unit
   `h^-1`. Dimensional consistency of the infection flux `beta * Be * T`
   (`cells/h`) requires `1/(CFU*h)`; the numeric value is unchanged and the
   corrected unit is recorded in `label()`.

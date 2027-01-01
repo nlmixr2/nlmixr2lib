@@ -67,7 +67,7 @@ S1 and the PK structure from the Results ("Model Selection").
 | `cov_wt_vc` | 0.883 | Table 1 'beta_V_tBWKG' |
 | `lcirc0` / `lcirc0_heme` | 229 / 30.8 10^9/L | Table 1 'PLTZ_SOL' / 'PLTZ_HEM' |
 | `lmtt_plt` / `lmtt_plt_heme` | 844 / 142 h | Table 1 'MMTP_SOL' / 'MMTP_HEM' |
-| `lgamma` | 0.113 | Table 1 'gam' |
+| `lpow_feedback` | 0.113 | Table 1 'gam' |
 | `lslope` | 0.00184 mL/ng | Table 1 'SLP' |
 | `lk_sensitive_nonresponsive` | 1.31e-5 1/h | Table 1 'kSR' |
 | IIV (all etas) | SD column squared | Table 1 'IIV (in SD scale)' |

@@ -191,7 +191,7 @@ returned as a column on every observation row.
 mod <- readModelDb("Zhou_2026_nipocalimab")
 stopifnot(identical(
   rxode2::rxode(mod)$state,
-  c("central", "peripheral1", "total_target", "total_igg")
+  c("central", "peripheral1", "target_total", "igg_total")
 ))
 
 sim_fig2 <- rxode2::rxSolve(

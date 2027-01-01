@@ -3,27 +3,25 @@ names:
 type: continuous
 scope: specific
 units: ng/mL
-description: 'Individual plasma concentration of the ozonide antimalarial artefenomel
-  (OZ439) at the fixed 168 h (day 7) landmark after a single oral dose, carried as
-  a per-subject exposure metric that drives a downstream exposure-response model.
-  Member of the `CONC_` family in the drug-and-landmark-specific form `CONC_<ANALYTE>_<LANDMARK>`
-  documented under [[CONC_SOTRO_168H]]. Not an observation in the downstream model:
-  in the founding analysis it was read off each patient''s profile simulated from
-  the empirical Bayes estimates of the companion population PK model and the actual
-  dose.'
+description: 'Individual plasma concentration of the synthetic ozonide antimalarial artefenomel
+  (OZ439) at the fixed 168 h (day 7) landmark after a single oral dose, carried as a per-patient
+  exposure metric that drives a downstream exposure-response model. Member of the `CONC_<ANALYTE>_<LANDMARK>`
+  family form documented under `CONC_SOTRO_168H`. Not an observation: read off each patient''s
+  post-hoc profile from a Bayesian fit of the historical artefenomel population PK model (Macintyre
+  2017, doi:10.1186/s12916-017-0940-3).'
 source_aliases:
-- alias: Cday7_OZ
-  note: '`Cday7_OZ` / `Cday7 artefenomel` -- Macintyre 2017 Results equation and
-    Additional file 4 Table 2 (''Slope Cday7 artefenomel (ng/ml)'').'
-  from: bullet
-example_models: Macintyre_2017_artefenomel_piperaquine_acpr28.R
-notes: 'Reference: as a continuous, uncentred linear term on the log-odds of cure.
-  Reference values observed (Macintyre 2017 Additional file 4 Table 1): median 3.5
-  ng/mL, range 0.05-21.0, n = 348. Plasma, not whole blood. The 168 h landmark is
-  counted from the single dose. Sibling of [[CONC_PIPERAQUINE_168H]] from the same
-  combination analysis and of [[CONC_LUMEFANTRINE_168H]]. Ratified 2026-12-29 with
-  the Macintyre 2017 extraction (full INN spelling rather than the development code
-  OZ439).'
-gloss: canonical for the individual plasma artefenomel concentration at the 168-hour
-  (day 7) landmark from an upstream population PK fit
+- alias: OZDay7
+  note: '`OZDay7`, `OZ439 C Day7` -- Adoke 2021 Additional file 4 model formula and Table
+    2.'
+example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
+notes: 'Enters the founding logistic model centred as `(CONC_ARTEFENOMEL_168H - 6)`, per 1
+  ng/mL, with logit slope `cov_conc_artefenomel_168h_logit` = 0.1494 on PCR-adjusted ACPR
+  at day 28. Reference values observed (Adoke 2021 Additional file 4 Table 2): mean 6.00 ng/mL
+  (SD 5.27, range 0.0519-28.9) after 800 mg; median 5.3 ng/mL in the exposure-response data
+  set (main-text Fig. 7). Plasma, unlike the whole-blood ferroquine sibling `CONC_FERROQUINE_168H`.
+  Between-patient variability is very large (CV 170-196% across arms), mostly from vomiting
+  after dosing, which cut artefenomel exposure to about a quarter (Adoke 2021 Results).'
+gloss: canonical for the individual plasma artefenomel concentration at the 168-hour (day
+  7) landmark from an upstream population PK fit
 section: Drug exposure metrics

@@ -137,6 +137,8 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mean_log_time_os_int_logdays")
+
   ini({
     # ----- Baseline TS (TSb) typical value, printed on natural log scale (poster Table 2) -----
     lrbase <- 4.30 ; label("Log baseline tumor size TSb at reference NTARGET = 2 and HGB = 120 g/L (mm)")  # Poster Table 2: Log(TSb) = 4.30 (RSE 0.967%, 95% CI 4.22 - 4.38)
@@ -161,8 +163,8 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
     cov_alp_kge       <-  0.576 ; label("Power exponent of (ALP / 100 U/L) on kge (unitless)")                          # Poster Table 2: Effect alkaline phosphatase on kg = 0.576 (RSE 30.2%, 95% CI 0.235 - 0.917); reference 100 U/L not printed
 
     # ----- OS AFT log-normal sub-model parameters (poster Table 2; log-day scale) -----
-    mu_os_int_logdays <-  5.65     ; label("Scale (intercept) parameter of log-normal survival distribution; log scale (day)")      # Poster Table 2: Scale parameter of log-normal survival distribution = 5.65 (RSE 25.3%, 95% CI 2.85 - 8.46)
-    sigma_os_log      <- -0.479    ; label("Log shape (SD) parameter of log-normal survival distribution (unitless)")               # Poster Table 2: Shape parameter of log-normal survival distribution = -0.479 (RSE 20.6%, 95% CI -0.672 - -0.286)
+    mean_log_time_os_int_logdays <-  5.65     ; label("Scale (intercept) parameter of log-normal survival distribution; log scale (day)")      # Poster Table 2: Scale parameter of log-normal survival distribution = 5.65 (RSE 25.3%, 95% CI 2.85 - 8.46)
+    lsd_log_time_os      <- -0.479    ; label("Log shape (SD) parameter of log-normal survival distribution (unitless)")               # Poster Table 2: Shape parameter of log-normal survival distribution = -0.479 (RSE 20.6%, 95% CI -0.672 - -0.286)
     cov_kge_mu_os       <- -0.800    ; label("Linear slope of log(kge) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(kg) on log(OS)* = -0.800 (RSE 7.84%, 95% CI -0.923 - -0.677)
     cov_tsb_mu_os       <- -0.00303  ; label("Linear slope of TSb on mu_OS (1/mm)")                                                   # Poster Table 2: Effect TSb on log(OS) [/mm]* = -0.00303 (RSE 43.8%, 95% CI -0.00563 - -0.000430)
     cov_kse_mu_os       <-  0.0858   ; label("Linear slope of log(kse) on mu_OS (unitless)")                                          # Poster Table 2: Effect log(ks) on log(OS)* = 0.0858 (RSE 43.5%, 95% CI 0.0126 - 0.159)
@@ -219,7 +221,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
 
     # 4. OS sub-model: AFT log-normal on log-day scale (uncentered covariates verified vs poster Figure 2)
     is_2l_plus    <- 1 - LINE_1L
-    mu_os_logdays <- mu_os_int_logdays +
+    mu_os_logdays <- mean_log_time_os_int_logdays +
                      cov_kge_mu_os     * log(kge) +
                      cov_tsb_mu_os     * TSb +
                      cov_kse_mu_os     * log(kse) +
@@ -230,7 +232,7 @@ Struemper_2023_tumorsize_OS_nsclc <- function() {
 
     # Convert log-days to log-weeks so both sub-models share the week time axis.
     mu_os_logwks <- mu_os_logdays - log(7)
-    sigma_os     <- exp(sigma_os_log)
+    sigma_os     <- exp(lsd_log_time_os)
 
     # Log-normal AFT survival probability S(t) and hazard h(t) (1/week).
     del_t  <- 1e-6

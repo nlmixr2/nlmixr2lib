@@ -147,8 +147,8 @@ igg_cols <- c(
   "plasma", "bcc", "lnode",
   paste0("vp_", organ_suffix),
   paste0("bc_", organ_suffix),
-  paste0("eu_", organ_suffix),
-  paste0("eb_", organ_suffix),
+  paste0(organ_suffix, "_endosome_unbound"),
+  paste0(organ_suffix, "_endosome_bound"),
   paste0("is_", organ_suffix)
 )
 sim_no_deg$total_igg <- rowSums(sim_no_deg[, igg_cols])
@@ -182,9 +182,9 @@ fcrn_check <- sim_no_deg |>
   filter(time %in% c(0, 24, 100, 200)) |>
   transmute(
     time_h            = time,
-    fr_heart          = round(fr_heart, 6),
-    eb_heart          = round(eb_heart, 6),
-    sum_fr_eb_heart   = round(fr_heart + eb_heart, 6),
+    heart_fcrn_unbound          = round(heart_fcrn_unbound, 6),
+    heart_endosome_bound          = round(heart_endosome_bound, 6),
+    sum_fr_eb_heart   = round(heart_fcrn_unbound + heart_endosome_bound, 6),
     expected          = round(fcrn_init_heart, 6)
   )
 knitr::kable(fcrn_check,
@@ -224,21 +224,21 @@ sim <- as.data.frame(rxSolve(mod, events = ev_long))
 # tissue's own endosomal volume, instead of the whole-body volume of the
 # authors' ADAPT code.
 mod_text_clup <- mod |> model({
-  clu_ht <- clup_pv * v_ht_e
-  clu_lu <- clup_pv * v_lu_e
-  clu_mu <- clup_pv * v_mu_e
-  clu_sk <- clup_pv * v_sk_e
-  clu_ad <- clup_pv * v_ad_e
-  clu_bo <- clup_pv * v_bo_e
-  clu_br <- clup_pv * v_br_e
-  clu_ki <- clup_pv * v_ki_e
-  clu_li <- clup_pv * v_li_e
-  clu_si <- clup_pv * v_si_e
-  clu_lr <- clup_pv * v_lr_e
-  clu_pa <- clup_pv * v_pa_e
-  clu_th <- clup_pv * v_th_e
-  clu_sp <- clup_pv * v_sp_e
-  clu_ot <- clup_pv * v_ot_e
+  cl_uptake_ht <- clup_pv * v_ht_e
+  cl_uptake_lu <- clup_pv * v_lu_e
+  cl_uptake_mu <- clup_pv * v_mu_e
+  cl_uptake_sk <- clup_pv * v_sk_e
+  cl_uptake_ad <- clup_pv * v_ad_e
+  cl_uptake_bo <- clup_pv * v_bo_e
+  cl_uptake_br <- clup_pv * v_br_e
+  cl_uptake_ki <- clup_pv * v_ki_e
+  cl_uptake_li <- clup_pv * v_li_e
+  cl_uptake_si <- clup_pv * v_si_e
+  cl_uptake_lr <- clup_pv * v_lr_e
+  cl_uptake_pa <- clup_pv * v_pa_e
+  cl_uptake_th <- clup_pv * v_th_e
+  cl_uptake_sp <- clup_pv * v_sp_e
+  cl_uptake_ot <- clup_pv * v_ot_e
 })
 sim_text_clup <- as.data.frame(rxSolve(mod_text_clup, events = ev_long))
 
@@ -520,8 +520,8 @@ plasma concentration from using the Table 4 flow is
   between observed and model-predicted concentrations and the paper
   does not report `sigma_intercept` / `sigma_slope`. The packaged
   model is a typical-value mechanistic simulator. For
-  estimation use, IIV blocks could be added to `lclup`, `lkdeg`, etc.
-  guided by the Table 6 CV% values (CV%=3.48 on `clup`, 15.7 on
+  estimation use, IIV blocks could be added to `lcl_pinocytosis_per_v_endosome`, `lkdeg`, etc.
+  guided by the Table 6 CV% values (CV%=3.48 on `cl_pinocytosis_per_v_endosome`, 15.7 on
   `kdeg`, 11.1 on `fcrn`, > 50 on `clnlf`).
 * **Compartment naming deviation from `data-raw/registers/compartments/`.** The
   PBPK structure has 93 compartments (15 anatomical tissues x
@@ -542,7 +542,7 @@ plasma concentration from using the Table 4 flow is
 
 ```{r errata-values, include = FALSE}
 v_e_total_human <- sim$v_e_total[1]
-clu_per_tissue <- sim$clu_ht[1]
+clu_per_tissue <- sim$cl_uptake_ht[1]
 stopifnot(
   isTRUE(all.equal(clu_per_tissue, 0.0366 * v_e_total_human)),
   isTRUE(all.equal(v_e_total_human, 0.34205, tolerance = 1e-4))

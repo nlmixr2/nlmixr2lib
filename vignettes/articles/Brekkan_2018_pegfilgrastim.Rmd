@@ -60,7 +60,7 @@ Every `ini()` value carries an in-file comment naming its table and page in
 | `lcl_anc` (CL/F, ANC-dependent) | 2.80 (printed unit '10^6 cells L/h'; divided by 1000 in `model()`) | Table I, page 5 |
 | `lrbase` (BASE) | 2.70 10^9 cells/L | Table I, page 5 |
 | `lthalf` (neutrophil T1/2) | 7 h (fixed) | Table I, page 5; Results page 3 |
-| `lmmt` (MMT) | 120 h (fixed) | Table I, page 5; Results page 3 |
+| `lmtt` (MMT) | 120 h (fixed) | Table I, page 5; Results page 3 |
 | `lec50` (EC50) | 9.24 ng/mL | Table I, page 5 |
 | `lemax_mat`, `lemax_prol` | 102, 109 | Table I, page 5 |
 | `lec50_scale`, `lemax_scale` | 0.477, 0.0622 | Table I, page 5 |

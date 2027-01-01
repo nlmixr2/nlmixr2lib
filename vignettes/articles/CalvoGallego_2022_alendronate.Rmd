@@ -81,17 +81,17 @@ Supplementary Material 1 (Table S1), and the authors' MATLAB implementation
 | `lk13` (`k_BC`) | `log(7.39)` | `1/day` | Table 2 (`PK-PD1`), `fu_modelparameters.m(79)` |
 | `lvc` (`V_c`) | `log(3.84)` | `L` | Table 2 (`PK-PD1`), `fu_modelparameters.m(82)` |
 | `lfdepot` (`F`) | `log(0.00536)` | `fraction` | Table 2 (`PK-PD1`), `fu_modelparameters.m(81)` |
-| `lpi_ale_apop` (`Pi_act^Ale`) | `log(0.039926)` | `day*m^3/mg` | `fu_modelparameters.m(83)` (`12.98 day/mM / 325.12`) |
-| `lpi_ale_res` (`Pi_rep^Ale`) | `log(0.044023)` | `day*m^3/mg` | `fu_modelparameters.m(84)` (`14.31 day/mM / 325.12`) |
+| `lslope_ale_apop` (`Pi_act^Ale`) | `log(0.039926)` | `day*m^3/mg` | `fu_modelparameters.m(83)` (`12.98 day/mM / 325.12`) |
+| `lslope_inhibition_ale_res` (`Pi_rep^Ale`) | `log(0.044023)` | `day*m^3/mg` | `fu_modelparameters.m(84)` (`14.31 day/mM / 325.12`) |
 | `lf_ale_sat` (`f`) | `log(0.0772)` | `mg` | Table 2 (`PK-PD1`), `fu_modelparameters.m(85)` |
 | `v_bone` (`V_Bone`) | `fixed(0.00223)` | `m^3` | Section 2.2 Eq. 16, `fu_bonecelldynamics_wSclAb.m` |
 | `fbm_avg` (`fbmprom`) | `fixed(0.772)` | `fraction` | `fu_bonecelldynamics_wSclAb.m` line 177 (see Deviations) |
 | `site_hip` | `fixed(0)` | `unitless` | `Main_bone_model.m` control (`0` = LS `15%`, `1` = hip `25%`) |
 | `t_pmo_onset` | `fixed(182.5002)` | `day` | `Main_bone_model.m` `TimeInterval_1 = 0.5*12*30.4167` |
-| Bone cell kinetics (`d_obu`..`eta_ocy`) | 15 fixed values | various | Supp Table S1, `fu_modelparameters.m(1-7, 26, 40)` |
+| Bone cell kinetics (`d_obu`..`ratio_ocy_bone_matrix`) | 15 fixed values | various | Supp Table S1, `fu_modelparameters.m(1-7, 26, 40)` |
 | TGF-beta / PTH / NO / M-CSF | 16 fixed values | various | Supp Table S1, `fu_PTH.m`, `fu_TGFbe.m`, `fu_bi_NO_PTH.m` |
 | RANK-RANKL-OPG & Wnt-Scl-LRP5/6 | 19 fixed values | various | Supp Table S1, `fu_WNT.m`, `fu_Scl.m`, `fu_modelparameters.m` |
-| PMO progression (`p_rankl_pmo_max`..`t50_pmo`) | 4 fixed values | various | Eq. 29, Supp Table S1, `fu_modelparameters.m(57-60)` |
+| PMO progression (`kprod_rankl_pmo_max`..`t50_pmo`) | 4 fixed values | various | Eq. 29, Supp Table S1, `fu_modelparameters.m(57-60)` |
 | Micromechanics, mineralization & damage | 19 fixed values | various | Supp 1 Sections 3.5-3.9, `fu_micromech_V3.m`, `fu_modelparameters.m` |
 | Site-specific stress & steady-state ICs | 18 fixed values | various | `Main_bone_model.m` lines 42-61, `fu_modelparameters.m(28)` |
 | PK ODEs (`depot`, `central`, `peripheral1`, `bone`, `urine`) | 5 ODEs | `mg/day` | Eqs. 3-5, 20-21; `fu_bonecelldynamics_wSclAb.m` lines 191-200 |
@@ -115,7 +115,7 @@ consistency against `fu_bonecelldynamics_wSclAb.m`:
 | `fbm` | `%` | `%/day` | `k_form` (`50 %/(pM*day)`) and `k_res_ale` (`<= 2500 %/(pM*day)`) times cell conc (`pM`) |
 | `v_min` | `fraction` | `1/day` | `xkappa_min` (`1/day`) minus dilution `v_min * k_form * ob_act / fbm` (`(%/day)/% = 1/day`) |
 | `dam` | `unitless` | `1/day` | Fatigue accumulation (`n_cycles` in `1/day`) minus resorption repair `dam * k_res_ale * oc_act / fbm` |
-| `app_dens` | `g/cm^3` | `g/cm^3` | `dens_tis * fbm / 100` where `dens_tis = 1 + (rho_min - 1)*v_min + (rho_org - 1)*v_org` |
+| `app_dens` | `g/cm^3` | `g/cm^3` | `dens_tis * fbm / 100` where `dens_tis = 1 + (density_bone_mineral - 1)*v_min + (density_bone_organic - 1)*v_org` |
 
 Note on the bone PD coupling units: in `fu_bonecelldynamics_wSclAb.m`,
 `k_el_bc * ale_bc_act / v_bone` combines `k_el_bc` (`1/day`), `ale_bc_act`
@@ -159,10 +159,10 @@ sim_ss_hip <- rxode2::rxSolve(
 check_rankl_f1 <- function(df, site_hip) {
   th <- mod_ui$theta
   obp_t0 <- if (site_hip == 1) th[["obp0_hip"]] else th[["obp0_ls"]]
-  pth_tot <- th[["beta_pth"]] / th[["deg_pth"]]
-  pi_pth_rep <- 1 / (1 + pth_tot / th[["kd_pth_rep"]])
+  pth_total <- th[["kprod_pth"]] / th[["deg_pth"]]
+  pi_pth_rep <- 1 / (1 + pth_total / th[["kd_pth_rep"]])
   rank_v <- th[["n_rank_ocp"]] * df$oc_pre / (1 + df$rankl / th[["k_rank_rankl"]])
-  opg_num <- th[["beta_opg"]] * pi_pth_rep * df$ob_act
+  opg_num <- th[["kprod_opg"]] * pi_pth_rep * df$ob_act
   opg_v <- opg_num / (opg_num / th[["opg_max"]] + th[["deg_opg"]] +
     (th[["deg_rankl"]] / th[["k_opg_rankl"]]) * df$rankl)
   rankl_tot <- df$rankl * (1 + rank_v / th[["k_rank_rankl"]] + opg_v / th[["k_opg_rankl"]])
@@ -800,7 +800,7 @@ identical short-term plasma exposure.
      and 14% trabecular at 20% weight), whereas `fu_bonecelldynamics_wSclAb.m`
      line 177 uses the weighted arithmetic mean `fbmprom = 0.772`
      (`0.80 * 0.93 + 0.20 * 0.14 = 0.772`). The code's `0.772` is used.
-  2. *Alendronate PD potency constants (`lpi_ale_apop`, `lpi_ale_res`) and bone
+  2. *Alendronate PD potency constants (`lslope_ale_apop`, `lslope_inhibition_ale_res`) and bone
      volume (`v_bone`)*: Table 2 reports `Pi_act^Ale = 12.98 day/mM` and
      `Pi_rep^Ale = 14.31 day/mM`, whereas `fu_modelparameters.m` uses
      `0.039926` and `0.044023` (`12.98 / 325.12` and `14.31 / 325.12`,
@@ -820,9 +820,9 @@ identical short-term plasma exposure.
      `fu_bonecelldynamics_wSclAb.m` uses `Pi_TGFbeta_OBu_act_t0` evaluated at
      the fixed reference `OCa_t0 = 1e-4 pM`. The code's formulation is used.
   6. *Osteocyte concentration in signalling pathways*: The ODE state `ocy` is
-     integrated via `d/dt(ocy) = eta_ocy * d/dt(fbm)` from site-specific
+     integrated via `d/dt(ocy) = ratio_ocy_bone_matrix * d/dt(fbm)` from site-specific
      initial values, whereas the signalling equations (`fu_WNT.m`,
-     `fu_bi_NO_PTH.m`, `P_RANKL2`) use `ocy_act = eta_ocy * fbm` directly, as
+     `fu_bi_NO_PTH.m`, `P_RANKL2`) use `ocy_act = ratio_ocy_bone_matrix * fbm` directly, as
      coded in `fu_bonecelldynamics_wSclAb.m`.
 - **Anatomical site labeling and Table 3 column headers in the paper.** The
   Abstract ("hip: 7% BDG, lumbar spine: 4% BDG") and Figure 8 caption ("hip,

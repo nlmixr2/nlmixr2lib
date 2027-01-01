@@ -32,7 +32,6 @@ Kim_2024_meropenem <- function() {
   # biological matrix. Verified against Kim 2024 Methods 4.2 (plasma
   # meropenem measured by LC-MS/MS) and 4.3 (ADVAN3 TRANS4 two-compartment
   # model with central and one peripheral compartment).
-  paper_specific_parameters <- c("scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = TRUE),
@@ -173,6 +172,8 @@ Kim_2024_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("scale_etalvc")
+
   ini({
     # ---- Structural parameters (Kim 2024 Table 2, final model) ----
     # Reported as linear-scale typical values; log-transformed here.
@@ -244,7 +245,7 @@ Kim_2024_meropenem <- function() {
     #    for the fT>MIC targets; it is a deterministic transform of Cc and is
     #    not separately measured, so it carries no residual error.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd)
   })

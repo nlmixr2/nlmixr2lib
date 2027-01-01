@@ -87,7 +87,7 @@ from the NONMEM control stream printed in the Supplementary Methods
 | `cov_race_asian_rbase_true`, `cov_race_black_rbase` | -0.0467, -0.0376 | Table 2; RACE_TBSL, RACE_BBSL |
 | `lmtt`, `lmtt_rbc` | log(3.19), log(82.819), both fixed | Table 2 (Fixed); THETA(16), THETA(17) |
 | `cov_esa_mtt_rbc`, `cov_wt_mtt_rbc`, `cov_hd_mtt_rbc`, `cov_study_201410_mtt_rbc` | 0.100, 0.271, 0.138, 0.309 | Table 2; EPO_TRBC, WTBL_TRBC, POP_TRBC |
-| `lslope`, `gamma_slope_ratio`, `cov_race_black_slope` | log(0.0580), 14.9, -0.128 | Table 2; `SLOPE`, `GAMMA = corGAMMA * SLOPE`, RACE_SLP |
+| `lslope`, `pow_dose_slope_ratio`, `cov_race_black_slope` | log(0.0580), 14.9, -0.128 | Table 2; `SLOPE`, `GAMMA = corGAMMA * SLOPE`, RACE_SLP |
 | `cov_wt_dose` | 0.75 (fixed) | Table 2; `WTSL = (WTBL/medWtbl)**THETA(25)` |
 | `cov_study_204837_slope` | 0.422 | Table 2; `TIW = THETA(26)` for study 204837 |
 | `cov_conmed_clopidogrel_dose` | -0.102 | Table 2; `CLOP_DOSE` |
@@ -272,7 +272,7 @@ In study 204837 daprodustat was given three times weekly and the dose level
 is the per-administration dose. The estimated factor on the effect, 0.422,
 is close to 3/7 = 0.429, the value expected if the response follows the
 average daily dose with a linear dose term. Because GAMMA is below 1
-(`r signif(theta[["gamma_slope_ratio"]] * exp(theta[["lslope"]]), 3)` for a
+(`r signif(theta[["pow_dose_slope_ratio"]] * exp(theta[["lslope"]]), 3)` for a
 typical subject), a weekly-dose-matched t.i.w. regimen (7/3 times the QD
 dose) gives a slightly smaller effect than QD:
 
@@ -284,7 +284,7 @@ ev_tiw <- bind_rows(
 )
 sim_tiw <- rxode2::rxSolve(mod_typ, ev_tiw, returnType = "data.frame")
 eff_ratio <- (sim_tiw$eff[sim_tiw$id == 2][1] - 1) / (sim_tiw$eff[sim_tiw$id == 1][1] - 1)
-gamma_typ <- theta[["gamma_slope_ratio"]] * exp(theta[["lslope"]])
+gamma_typ <- theta[["pow_dose_slope_ratio"]] * exp(theta[["lslope"]])
 eff_ratio
 stopifnot(abs(eff_ratio - theta[["cov_study_204837_slope"]] * (7 / 3)^gamma_typ) < 1e-6)
 sim_tiw |> filter(time == 182) |> select(id, hb)

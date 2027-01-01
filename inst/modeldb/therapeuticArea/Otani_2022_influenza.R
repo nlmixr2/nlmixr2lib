@@ -157,6 +157,14 @@ Otani_2022_influenza <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvacc_pow_h1n1pdm09",
+    "lvacc_pow_h3n2",
+    "lvacc_pow_bvictoria",
+    "lvacc_pow_byamagata",
+    "lktransmission"
+  )
+
   ini({
     # Structural parameters (Table 1 final estimates; Supplementary Material 1 fixef() block)
     lkout <- log(0.1786)
@@ -173,7 +181,7 @@ Otani_2022_influenza <- function() {
     label("Vaccination preventive-effect exponent for influenza B/Yamagata (unitless)") # Table 1 'thetaVirus B/Yamagata' = 1.917; Supplement 5 'fixef(tvthetabac4 = c(, 1.917, ))'
     lrbase_susceptible <- log(540.91)
     label("Initial potential symptomatic influenza pool A0; cases per sentinel (count)") # Table 1 'thetaA0 (PSIP CPS baseline)' = 540.91; Supplement 5 'fixef(tvA0 = c(0, 540.91, ))'
-    lbeta_trans <- log(0.5475)
+    lktransmission <- log(0.5475)
     label("Transmission slope coefficient; Table 1 value printed without unit or scale factor (not stated)") # Table 1 'thetaSlope' = 0.5475 (BS mean 0.5659, 95% CI 0.4208-0.7855); Supplement 5 has typo tvSlope = 9.145 copying omega2_Slope
 
     # Inter-seasonal variability (Table 1 omega^2 and Supplement 5 ranef(diag(...))).
@@ -184,7 +192,7 @@ Otani_2022_influenza <- function() {
     etalvacc_pow_h1n1pdm09 ~ 4.401 # Table 1 'omega2thetaVirus A/H1pdm09' = 4.401; Supplement 5 'ranef(diag(etathetabac1) = c(4.401))'
     etalvacc_pow_h3n2 ~ 4.364 # Table 1 'omega2thetaVirus A/H3N2' = 4.364; Supplement 5 'ranef(diag(etathetabac2) = c(4.364))'
     etalrbase_susceptible ~ 10.65 # Table 1 'omega2A0' = 10.65; Supplement 5 'ranef(diag(etaA0) = c(10.65))'
-    etalbeta_trans ~ 9.145 # Table 1 'omega2Slope' = 9.145; Supplement 5 'ranef(diag(etaSlope) = c(9.145))'
+    etalktransmission ~ 9.145 # Table 1 'omega2Slope' = 9.145; Supplement 5 'ranef(diag(etaSlope) = c(9.145))'
 
     # Combined additive-proportional residual error (Table 1 and Supplement 5 error()/observe() block)
     propSd <- 0.6244
@@ -202,7 +210,7 @@ Otani_2022_influenza <- function() {
     vacc_pow_bvictoria <- exp(lvacc_pow_bvictoria)
     vacc_pow_byamagata <- exp(lvacc_pow_byamagata)
     rbase_susceptible <- exp(lrbase_susceptible + etalrbase_susceptible)
-    beta_trans <- exp(lbeta_trans + etalbeta_trans)
+    ktransmission <- exp(lktransmission + etalktransmission)
 
     # 2. Strain-weighted vaccination preventive-effect factor (Figure 1, Table 1, Supplement 5 VacEffect)
     preventive_effect <-
@@ -212,7 +220,7 @@ Otani_2022_influenza <- function() {
       (INFLUENZA_STRAIN_FRACTION_BYAMAGATA * (1 - INFLUENZA_SEROPOSITIVE_FRACTION_BYAMAGATA))^vacc_pow_byamagata
 
     # 3. Time-varying infection transmission rate Kin (1/week)
-    kin <- beta_trans * infectious * preventive_effect
+    kin <- ktransmission * infectious * preventive_effect
 
     # 4. SIR+V ODE system (Methods, Figure 1, Table 1, Supplement 5 deriv() block)
     d/dt(susceptible) <- -kin * susceptible

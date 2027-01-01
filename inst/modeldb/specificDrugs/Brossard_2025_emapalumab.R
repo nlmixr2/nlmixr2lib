@@ -101,6 +101,8 @@ Brossard_2025_emapalumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cov_tbili")
+
   ini({
     # --- Emapalumab PK: structural parameters, typical values per 70 kg -----
     # Table 1 (MAS re-estimate) and Table S2 (final pooled model) agree on

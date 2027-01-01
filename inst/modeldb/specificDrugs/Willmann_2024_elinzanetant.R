@@ -366,6 +366,8 @@ Willmann_2024_elinzanetant <- function() {
   # bioavailability.
   dosing <- c("depot", "central_c13")
 
+  paper_specific_parameters <- c("shift_diurnal")
+
   ini({
     # ---- Elinzanetant disposition (Willmann 2024 Table 2, fixed effects) ----
     lcl <- log(7.26)    ; label("Elinzanetant clearance at the mid-point of the circadian variation (L/h)")  # Table 2 CLpop = 7.26 (RSE 4.94%, 95% CI 6.56-7.97)

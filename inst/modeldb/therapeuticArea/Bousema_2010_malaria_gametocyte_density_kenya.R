@@ -102,8 +102,10 @@ Bousema_2010_malaria_gametocyte_density_kenya <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmct_nonact", "lmct_act", "lg3_nonact", "lg3_act", "ls3_nonact", "ls3_act")
+
   ini({
-    lmst <- fixed(log(11)); label("Mean sequestration time per gametocyte, 1/rho (day)") # Table 2 '1/rho' = 1/11 for both trials; Methods: sequestration time fixed to 11 days (best fit within 4-12 days)
+    lmtt_sequestration <- fixed(log(11)); label("Mean sequestration time per gametocyte, 1/rho (day)") # Table 2 '1/rho' = 1/11 for both trials; Methods: sequestration time fixed to 11 days (best fit within 4-12 days)
 
     lmct_nonact <- log(6.53); label("Mean circulation time per gametocyte, 1/mu, non-ACT arm (day)") # Figure 2 caption 6.53 days (95% CI 4.84-8.80); Results 6.5; Additional file 1 best-fit row
     lmct_act <- log(5.04); label("Mean circulation time per gametocyte, 1/mu, ACT arm (day)") # Figure 2 caption 5.04 days (95% CI 4.20-6.06); Results 5.0; Additional file 1 best-fit row
@@ -120,7 +122,7 @@ Bousema_2010_malaria_gametocyte_density_kenya <- function() {
   })
 
   model({
-    rho <- 1 / exp(lmst)
+    rho <- 1 / exp(lmtt_sequestration)
     mu <- 1 / exp(lmct_nonact * (1 - TRT_ARTEMISININ) + lmct_act * TRT_ARTEMISININ)
 
     # One patient random effect scales the whole density (both pools), as in

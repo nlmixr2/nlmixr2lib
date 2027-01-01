@@ -14,11 +14,6 @@ Thai_2023_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd")
 
-  paper_specific_parameters <- c(
-    "llambda",
-    "llambda_pfs"
-  )
-
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
@@ -211,28 +206,28 @@ Thai_2023_isatuximab <- function() {
     cov_alpr_rbase <- -0.233; label("Power exponent of ALPR/1 on M0 (unitless)") # Table 3: beta3~ALKN = -0.233
     cov_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta4~LINE = 0.21
     cov_japan_rbase <- -0.216; label("Exponential coefficient of the Japanese study on M0 (unitless)") # Table 3: beta5~Japanese study = -0.216
-    lp <- log(0.00531); label("Serum M-protein growth rate KL for a lenalidomide-refractory patient (1/day)") # Table 3: KL = 0.00531 day-1
-    cov_nonrefractory_len_p <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
+    lkgrow <- log(0.00531); label("Serum M-protein growth rate KL for a lenalidomide-refractory patient (1/day)") # Table 3: KL = 0.00531 day-1
+    cov_nonrefractory_len_kgrow <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
     lkkill_max <- log(0.0396); label("Serum M-protein shrinkage rate KD at the reference baseline M-protein (1/day)") # Table 3: KD = 0.0396
     cov_mcprot_kkill_max <- -0.56; label("Power exponent of MCPROT/28.1 on KD (unitless)") # Table 3: beta7~MPROT = -0.56
-    llambda <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
+    lk_resistance_on <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
     lec50 <- log(1.13); label("Isatuximab concentration giving half-maximal shrinkage stimulation EC50 (umol/L)") # Table 3: EC50 = 1.13 (umol/L; text: 170 mg/L)
     lslope_dexamethasone <- log(5.47); label("Linear coefficient k of the dexamethasone K-PD concentration on shrinkage (L/umol)") # Table 3: k = 5.47
 
     # Monolix omegas are standard deviations of the log-normal random effects
     # (Table 3 'Interindividual variability (%)' = 100 * omega); variance = omega^2.
     etalrbase ~ 0.398^2 # Table 3: omega_M0 = 39.8%
-    etalp ~ 0.947^2 # Table 3: omega_KL = 94.7%
+    etalkgrow ~ 0.947^2 # Table 3: omega_KL = 94.7%
     etalkkill_max ~ 0.87^2 # Table 3: omega_KD = 87%
-    etallambda ~ 1.13^2 # Table 3: omega_R = 113%
+    etalk_resistance_on ~ 1.13^2 # Table 3: omega_R = 113%
     etalec50 ~ 1.23^2 # Table 3: omega_EC50 = 123%
 
     addSd <- 0.477; label("Additive residual error on serum M-protein (g/L)") # Table 3: sigma additive = 0.477 g/L
     propSd <- 0.0721; label("Proportional residual error on serum M-protein (fraction)") # Table 3: sigma proportional = 7.21%
 
     # --- PFS submodel (Thai 2023 Table 3, time-to-event part).
-    llambda_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
-    lgamma_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
+    lhaz_time_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
+    lhaz_shape_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
     cov_dexamethasone_pfs <- -0.363; label("Log-hazard coefficient of dexamethasone co-administration on PFS (unitless)") # Table 3: beta8~Dex = Y = -0.363
     cov_emd_pfs <- 0.799; label("Log-hazard coefficient of plasmacytoma presence on PFS (unitless)") # Table 3: beta9~PCYTOMA = Y = 0.799
     cov_b2m_pfs <- -1.76e-7; label("Log-hazard coefficient of log(B2M/4.53) on PFS (unitless)") # Table 3: beta10~B2MG = -1.76E-07
@@ -280,23 +275,23 @@ Thai_2023_isatuximab <- function() {
     rbase <- exp(lrbase + etalrbase) * exp(cov_nigg_rbase * MM_NIGG) *
       (ALB / 35)^cov_alb_rbase * (ALPR / 1)^cov_alpr_rbase *
       (N_PRIOR_LINES / 4)^cov_lines_rbase * exp(cov_japan_rbase * REGION_JAPAN)
-    p <- exp(lp + etalp) * exp(cov_nonrefractory_len_p * (1 - REFRACTORY_LEN))
+    kgrow <- exp(lkgrow + etalkgrow) * exp(cov_nonrefractory_len_kgrow * (1 - REFRACTORY_LEN))
     kkill_max <- exp(lkkill_max + etalkkill_max) * (MCPROT / 28.1)^cov_mcprot_kkill_max
-    lambda <- exp(llambda + etallambda)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
 
     mprotein(0) <- rbase
-    dmdt <- p * mprotein - kkill_max * exp(-lambda * t) *
+    dmdt <- kgrow * mprotein - kkill_max * exp(-k_resistance_on * t) *
       (cisa_um / (ec50 + cisa_um) + slope_dexamethasone * cdex_um) * mprotein
     d/dt(mprotein) <- dmdt
 
     # --- PFS: log-logistic baseline hazard x exp(baseline covariates + link
     # coefficient * dM/dt), with hazard from time 0 (first dose).
-    lambda_pfs <- exp(llambda_pfs)
-    gamma_pfs <- exp(lgamma_pfs)
-    tsc_pfs <- t / lambda_pfs
-    hazard0_pfs <- (gamma_pfs / lambda_pfs) * tsc_pfs^(gamma_pfs - 1) / (1 + tsc_pfs^gamma_pfs)
+    haz_time_pfs <- exp(lhaz_time_pfs)
+    haz_shape_pfs <- exp(lhaz_shape_pfs)
+    tsc_pfs <- t / haz_time_pfs
+    hazard0_pfs <- (haz_shape_pfs / haz_time_pfs) * tsc_pfs^(haz_shape_pfs - 1) / (1 + tsc_pfs^haz_shape_pfs)
     # The log-hazard is capped at 50 only to avoid floating-point overflow:
     # with M-protein regrowing at several g/L/day, 6.65 * dM/dt exceeds the
     # range of exp(), and at the cap the hazard (> 1e18 /day after the first

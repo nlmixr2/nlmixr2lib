@@ -42,13 +42,13 @@ Laffont_2024_naloxone <- function() {
     lvp    <- fixed(log(102));   label("Apparent peripheral volume of distribution (L)")    # Table 2: Vp/F = 102 (fixed to Yassen 2007 ref 30)
     lka    <- log(0.998);        label("First-order absorption rate constant (1/h)")          # Table 2: KA = 0.998 1/h
     ld2    <- log(0.689);        label("Zero-order absorption duration (h)")                  # Table 2: D2 = 0.689 h
-    lfk0   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route; FK0 (fraction)")  # Table 2: FK0 = 0.183
+    lf_zero_order   <- log(0.183);        label("Fraction of intranasal dose absorbed via zero-order route; FK0 (fraction)")  # Table 2: FK0 = 0.183
     lalag1 <- log(0.0717);       label("Lag time of first-order absorption (h)")            # Table 2: ALAG1 = 0.0717 h
 
     # IIV -- Table 2 reports CV%; log-normal variance = log(1 + CV^2)
     etalcl  ~ log(1 + 0.391^2)                                                                   # Table 2: IIV CL/F = 39.1 %CV
     etalvc  ~ log(1 + 2.40^2)                                                                    # Table 2: IIV Vc/F = 240 %CV
-    etalfk0 ~ log(1 + 1.51^2)                                                                    # Table 2: IIV FK0 = 151 %CV
+    etalf_zero_order ~ log(1 + 1.51^2)                                                                    # Table 2: IIV FK0 = 151 %CV
 
     # Residual error -- Table 2 reports 'Residual variability' sigma^2 = 0.104 (32.3 %CV) and
     # does not state whether it applies to log-transformed concentrations. Encoded as
@@ -64,7 +64,7 @@ Laffont_2024_naloxone <- function() {
     vp   <- exp(lvp)
     ka   <- exp(lka)
     d2   <- exp(ld2)
-    fk0  <- exp(lfk0 + etalfk0)
+    f_zero_order  <- exp(lf_zero_order + etalf_zero_order)
     alag <- exp(lalag1)
 
     kel <- cl / vc
@@ -82,11 +82,11 @@ Laffont_2024_naloxone <- function() {
     d/dt(peripheral1) <-               k12 * central - k21 * peripheral1
 
     # First-order route: bioavailable fraction of IN dose, with absorption lag
-    f(depot)   <- 1 - fk0
+    f(depot)   <- 1 - f_zero_order
     lag(depot) <- alag
 
     # Zero-order route: fraction of IN dose infused directly into central over D2 hours
-    f(central)   <- fk0
+    f(central)   <- f_zero_order
     dur(central) <- d2
 
     # Concentration: dose in mg, volume in L -> mg/L = ug/mL; multiply by 1000 for ng/mL

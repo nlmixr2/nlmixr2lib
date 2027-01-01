@@ -91,7 +91,7 @@ Yang_2025_afatinib_mouse <- function() {
     # --- Tumor growth inhibition: Yang 2025 Table 3, 'Treated Groups' -----
     ltumor_exp_growth <- fixed(log(0.156)); label("Exponential tumor growth rate lambda0 (1/day)")            # Table 3: lambda0 = 0.156 1/day (FIX for treated groups, from the control fit)
     ltumor_lin_growth <- fixed(log(34.9)); label("Linear tumor growth rate lambda1 (mm^3/day)")               # Table 3: lambda1 = 34.9 mm^3/day (FIX for treated groups); Section 2.2.1 prose prints 35.5
-    psi <- fixed(20); label("Shape factor phi for the exponential-to-linear switch (unitless)")              # Table 3: phi = 20 (FIX); Section 4.3.2: fixed per Simeoni 2004
+    pow_growth_switch <- fixed(20); label("Shape factor phi for the exponential-to-linear switch (unitless)")              # Table 3: phi = 20 (FIX); Section 4.3.2: fixed per Simeoni 2004
     lrbase_tumor <- log(32.7); label("Tumor volume at inoculation V0 (mm^3)")                               # Table 3 Treated Groups: V0 = 32.7 mm^3
     ldamage_transit <- log(2.2); label("Damaged-cell transit (cell death) rate constant K1 (1/day)")         # Table 3 Treated Groups: K1 = 2.2 1/day
     ldrug_slope <- log(0.0034); label("Afatinib potency KAFT (mL/ng/day)")                                    # Table 3 Treated Groups: KAFT = 0.0034 mL/ng/day
@@ -125,7 +125,7 @@ Yang_2025_afatinib_mouse <- function() {
     drugEffectCyclingCells <- drugSlope * (1 + cov_conmed_hadb1_drugSlope * CONMED_HADB1) * Cc
 
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi) -
+      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch) -
       drugEffectCyclingCells * cycling_cells
     d/dt(damaged_cells1) <- drugEffectCyclingCells * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

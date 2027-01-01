@@ -43,5 +43,10 @@ notes: 'Ratified by the maintainers 2026-12-07 (PMC7284631). In the founding exa
   blood flows. The paired tissue weights are fixed constants in `model()` (`v_trachea`,
   `v_bronchi`, `v_alveolar`, kg tissue per kg body weight) and follow the `lv_<space>`
   family if a later model estimates them.'
+former_names:
+- name: qp_per_kg
+  now: q_alveolar_ventilation_per_kg
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed regional-lung tissue blood flows
 section: Paper-named mechanistic parameters

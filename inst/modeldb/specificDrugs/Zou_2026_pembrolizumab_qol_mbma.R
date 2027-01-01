@@ -74,8 +74,6 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lslp")
-
   population <- list(
     species = "human",
     n_subjects = 11326L,
@@ -93,6 +91,8 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     regions = "not reported",
     notes = "MBMA at the study-arm level: each modelled data point is the arm-mean QoL score in one trial arm at one timepoint, weighted by the arm sample size N_ARM. 228 of the 410 observations are from pembrolizumab arms and 182 from control arms (Zou 2026 Section 3.1). n_studies = 20 counts Table 1 rows; there are 19 unique trials because KEYNOTE-054 (NCT02362594) contributes two rows -- Bottomley 2021 and Buhrer 2024 report the same trial (Table 1 footnote a), with identical baseline arm sizes of 514 pembrolizumab and 505 control. n_arms = 36 counts the 19 rows with non-zero pembrolizumab data plus the 17 rows with non-zero control data. n_subjects = 11326 is a DERIVED lower bound, not a published figure -- the paper reports no participant total. It is the sum of the Table 1 baseline sample sizes (7248 pembrolizumab + 5097 control = 12345) minus the 1019 participants of the second KEYNOTE-054 row. Table 1 footnote a states that the two KEYNOTE-054 entries 'were published with different population inclusion criteria and follow-up durations; therefore, both datasets were included', so the two rows overlap heavily but are not the identical cohort and the exact unique-participant count is indeterminate from what is published. Of the 16 study entries reporting a between-group comparison, 8 reported improved QoL with pembrolizumab and 8 reported no significant or clinically meaningful difference; the model recovers a treatment effect in the second subset too (Zou 2026 Figure 4C). Sources of data were published figures and tables digitised with WebPlotDigitizer. The model is intended for simulating arm-mean QoL trajectories and is NOT suitable for individual-subject simulation. Zou 2026 also reports Wilcoxon comparisons of the empirical-Bayes SLP and Emax between arms (Figure 4B/4C); those are post-hoc statistics on the fitted parameters, not additional model components."
   )
+
+  paper_specific_compartments <- c("logit_qol_ghs")
 
   ini({
     # ================================================================
@@ -117,10 +117,10 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     logitemax <- log(0.0268 / (1 - 0.0268))
     label("Maximal treatment-related toxicity decrement in QoL, on the logit-of-fraction scale; back-transforms to 0.0268, i.e. 2.68 points on the 0-100 GHS/QoL scale (unitless)")  # Zou 2026 Table S1 'Maximal toxicity reducing QoL (Emax)' = 0.0268 (RSE 36.2%; bootstrap median 0.023, 10th/90th 0.011-0.04). Value is the 0-1 fraction EmaxFE_pop; logit applied here because Monolix declares EmaxFE as distribution=logitNormal.
 
-    lkel <- log(0.0705)
+    lkonset <- log(0.0705)
     label("First-order rate constant for the onset of the toxicity decline; back-transforms to 0.0705 /week, so the toxicity reaches half its maximum at ln(2)/Kp = 9.8 weeks (1/week)")  # Zou 2026 Table S1 'Toxicity offset rate (Kp, 1/week)' = 0.0705 (RSE 30.4%; bootstrap median 0.069, 10th/90th 0.036-0.526). Named lkel rather than lkp to follow the Mercier_2014_tramadol_tapentadol_mbma precedent for the rate constant of an exponential approach-to-plateau in an MBMA time course, and to avoid colliding with the lkp_<tissue> partition-coefficient family.
 
-    lslp <- log(9.98e-4)
+    lslope_qol_improvement <- log(9.98e-4)
     label("Long-term linear QoL improvement rate on the 0-1 fraction scale; back-transforms to 9.98e-4 /week, i.e. 0.0998 GHS/QoL points per week (1/week)")  # Zou 2026 Table S1 'QoL improvement rate (SLP, 1/week)' = 9.98e-4 (RSE 24.1%; bootstrap 10th/90th 5.44e-4-1.498e-3). Table S1's Value and percentile columns are on the 1/week scale reached AFTER the control stream's 'SLP2 = SLP*0.001' rescaling, while its Bootstrap-median cell (0.94) is the unscaled Monolix SLP_pop; 0.94 * 0.001 = 9.4e-4 falls inside the quoted 5.44e-4-1.498e-3 interval, which confirms the reading. This file works directly on the 1/week scale and drops the 0.001 bookkeeping factor -- a constant factor shifts log(SLP) without changing its log-scale SD or the log-scale covariate effect, so eta_arm_slp and cov_trt_slp are unaffected.
 
     # ================================================================
@@ -133,7 +133,7 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     cov_trt_emax <- -0.758
     label("Effect of the control arm on maximal toxicity Emax relative to pembrolizumab, additive on the logit scale (unitless)")  # Zou 2026 Table S1 'Effect of control arm on Emax, pembrolizumab as reference (theta_Emax_PBO)' = -0.758 (RSE 32.6%; bootstrap median -0.642, 10th/90th -1.399 to -0.006). Applied on the LOGIT scale per the Monolix [INDIVIDUAL] block, where EmaxFE is distribution=logitNormal with coefficient={0, beta_EmaxFE_TRT_Placebo}. Negative: control arms carry less early toxicity, consistent with Section 3.3 (Emax significantly greater under pembrolizumab, p = 0.005).
 
-    cov_trt_slp <- -1.4
+    cov_trt_slope_qol_improvement <- -1.4
     label("Effect of the control arm on the QoL improvement rate SLP relative to pembrolizumab, additive on the log scale (unitless)")  # Zou 2026 Table S1 'Effect of control arm on SLP, pembrolizumab as reference (theta_SLP_PBO)' = -1.4 (RSE 32.2%; bootstrap median -1.371, 10th/90th -2.076 to -0.768). Applied on the LOG scale per the Monolix [INDIVIDUAL] block, where SLP is distribution=logNormal with coefficient={0, beta_SLP_TRT_Placebo}. exp(-1.4) = 0.247, so the control arm improves at about a quarter of the pembrolizumab rate -- the paper's headline long-term QoL benefit (Section 3.3, p < 0.0001).
 
     # ================================================================
@@ -195,15 +195,15 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
 
     # 3. Toxicity onset rate. No covariate and no random effect were
     #    retained on Kp (Monolix: no-variability, no covariate).
-    kel <- exp(lkel)
+    konset <- exp(lkonset)
 
     # 4. QoL improvement rate for this study arm. Treatment acts on
     #    the log scale (Monolix log-normal SLP with a TRT
     #    coefficient) and between-ARM variability was retained.
-    slp <- exp(lslp + cov_trt_slp * TRT + eta_arm_slp)
+    slope_qol_improvement <- exp(lslope_qol_improvement + cov_trt_slope_qol_improvement * TRT + eta_arm_slp)
 
     # 5. QoL trajectory on the 0-1 fraction scale (Zou 2026 Eq. 1).
-    qFrac <- e0Arm - emaxArm * (1 - exp(-kel * time)) + slp * time
+    qFrac <- e0Arm - emaxArm * (1 - exp(-konset * time)) + slope_qol_improvement * time
 
     # 6. Saturation guard, verbatim from Supplementary Codes section A
     #    ("adding a saturation to avoid taking logit(0) (undefined)").

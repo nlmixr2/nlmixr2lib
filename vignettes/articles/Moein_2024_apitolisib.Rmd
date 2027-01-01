@@ -141,13 +141,13 @@ are collected here for review.
 | pAkt | `hill_pakt` (gamma1) | 1 (fix) | 1 (fix) | Table 1 / Table 2 |
 | pAkt | `propSd_pakt` | 0.353 | 0.672 | Table 1 / Table 2 |
 | pAkt | IIV `ic50` | not estimated | 0.296 | Table 2 |
-| Efficacy | `p` (Kg) | 0.0057 1/h | 0.0097 1/**week** | Table 3 / Table 4 |
+| Efficacy | `kgrow` (Kg) | 0.0057 1/h | 0.0097 1/**week** | Table 3 / Table 4 |
 | Efficacy | `kmax` | 0.0194 1/h | 0.0142 1/**week** | Table 3 / Table 4 |
-| Efficacy | `ki50` (KI50) | 67.2 %pAkt inhibition | 58.0 %pAkt inhibition | Table 3 / Table 4 |
+| Efficacy | `ec50_pakt_inhibition` (KI50) | 67.2 %pAkt inhibition | 58.0 %pAkt inhibition | Table 3 / Table 4 |
 | Efficacy | `hill_ks` (gamma2) | 9.4 | 6.52 | Table 3 / Table 4 |
 | Efficacy | `propSd_tumor_*` | 0.248 | 0.141 | Table 3 / Table 4 |
-| Efficacy | IIV `p`, `kmax` | 0.0276, 0.0529 | 0.668, 0.377 | Table 3 / Table 4 |
-| Efficacy | IIV `ki50`, `hill_ks` | not estimated | 0.0225 (fix), 0.0225 (fix) | Table 4 |
+| Efficacy | IIV `kgrow`, `kmax` | 0.0276, 0.0529 | 0.668, 0.377 | Table 3 / Table 4 |
+| Efficacy | IIV `ec50_pakt_inhibition`, `hill_ks` | not estimated | 0.0225 (fix), 0.0225 (fix) | Table 4 |
 | Baseline | `rbase_tumor` | 173.5 mm^3 (median) | 130.0 mm (median) | Results Sect. 3.3 |
 | Equations | Eqs. 2-5 | -- | -- | Methods Sects. 2.4, 2.5 |
 
@@ -173,15 +173,15 @@ theta <- function(mod, nm) unname(mod$theta[[nm]])
 
 m_cl <- exp(theta(mouse, "lcl")); m_vc <- exp(theta(mouse, "lvc"))
 m_ka <- exp(theta(mouse, "lka")); m_ic50 <- exp(theta(mouse, "lic50"))
-m_p <- exp(theta(mouse, "lp")); m_kmax <- exp(theta(mouse, "lkkill"))
-m_ki50 <- exp(theta(mouse, "lki50")); m_g2 <- exp(theta(mouse, "lhill_ks"))
+m_p <- exp(theta(mouse, "lkgrow")); m_kmax <- exp(theta(mouse, "lkkill"))
+m_ki50 <- exp(theta(mouse, "lec50_pakt_inhibition")); m_g2 <- exp(theta(mouse, "lhill_ks"))
 m_base <- exp(theta(mouse, "lrbase_tumor"))
 
 h_cl <- exp(theta(human, "lcl")); h_vc <- exp(theta(human, "lvc"))
 h_vp <- exp(theta(human, "lvp")); h_q <- exp(theta(human, "lq"))
 h_ic50 <- exp(theta(human, "lic50"))
-h_p <- exp(theta(human, "lp")); h_kmax <- exp(theta(human, "lkkill"))
-h_ki50 <- exp(theta(human, "lki50")); h_g2 <- exp(theta(human, "lhill_ks"))
+h_p <- exp(theta(human, "lkgrow")); h_kmax <- exp(theta(human, "lkkill"))
+h_ki50 <- exp(theta(human, "lec50_pakt_inhibition")); h_g2 <- exp(theta(human, "lhill_ks"))
 h_base <- exp(theta(human, "lrbase_tumor"))
 ```
 
@@ -475,7 +475,7 @@ inhibition for both species; Figure 2B plots the same curves normalised to
 conclusion becomes visible.
 
 ```{r fig2, fig.height = 4}
-ks_curve <- function(I, kmax, ki50, g2) kmax * I^g2 / (ki50^g2 + I^g2)
+ks_curve <- function(I, kmax, ec50_pakt_inhibition, g2) kmax * I^g2 / (ec50_pakt_inhibition^g2 + I^g2)
 # Panel A is on a log y-axis, so the grid starts just above zero: Ks is exactly
 # 0 at I = 0 and would drop out of a log scale.
 I_grid <- seq(0.25, 100, by = 0.25)
@@ -521,7 +521,7 @@ in that neighbourhood under any reasonable definition of "onset". The table
 sweeps the criterion rather than picking the one that best matches:
 
 ```{r threshold-gate}
-inhib_at_frac <- function(frac, ki50, g2) ki50 * (frac / (1 - frac))^(1 / g2)
+inhib_at_frac <- function(frac, ec50_pakt_inhibition, g2) ec50_pakt_inhibition * (frac / (1 - frac))^(1 / g2)
 fracs <- c(0.01, 0.02, 0.05, 0.10, 0.50)
 data.frame(
   `Ks as a fraction of Kmax` = paste0(fracs * 100, "%"),
@@ -550,7 +550,7 @@ criteria. The two species reach `KI50` at 67.2% and 58.0% -- the paper's
 and 65% for patients.
 
 ```{r stasis-analytic}
-stasis_I <- function(p, kmax, ki50, g2) ki50 * (p / (kmax - p))^(1 / g2)
+stasis_I <- function(kgrow, kmax, ec50_pakt_inhibition, g2) ec50_pakt_inhibition * (kgrow / (kmax - kgrow))^(1 / g2)
 I_stasis_m <- stasis_I(m_p, m_kmax, m_ki50, m_g2)
 I_stasis_h <- stasis_I(h_p, h_kmax, h_ki50, h_g2)
 
@@ -811,8 +811,8 @@ mouse_sim |>
   Table S1 if a user wants to reproduce the former.
 * **PK and IC50 IIV are `fixed()`.** They were estimated in the separate upstream
   PK and PK-PD fits and carried into the integrated model, not re-estimated
-  there; only the four tumour IIV terms (`etalp`, `etalkkill`, `etalki50`,
-  `etalhill_ks`) belonged to the integrated fit. `etalki50` and `etalhill_ks`
+  there; only the four tumour IIV terms (`etalkgrow`, `etalkkill`, `etalec50_pakt_inhibition`,
+  `etalhill_ks`) belonged to the integrated fit. `etalec50_pakt_inhibition` and `etalhill_ks`
   were themselves held at 0.0225 by the authors "to enhance the numerical
   estimation capability" (Online Resource 1 Sect. II).
 * **No IIV correlations** are reported in any layer, so none are encoded.
@@ -825,9 +825,9 @@ mouse_sim |>
   70 kg-normalised PK parameters, the three cross-species fold-differences, and
   the 61% / 65% stasis inhibitions.
 * **Two new canonical names were registered with this extraction**: the `pakt`
-  compartment (`data-raw/registers/compartments/`) and the `ki50` / `lki50`
-  parameter (`data-raw/registers/parameters/`). `ki50` is deliberately
+  compartment (`data-raw/registers/compartments/`) and the `ec50_pakt_inhibition` / `lec50_pakt_inhibition`
+  parameter (`data-raw/registers/parameters/`). `ec50_pakt_inhibition` is deliberately
   distinct from `ic50` / `ec50` / `kc50` because its axis is percent biomarker
   inhibition, not a drug concentration -- both appear in these very files, on
   different steps of the same cascade. The tumour growth-rate constant the paper
-  calls `Kg` is encoded under the register's existing generic TGI name `p`.
+  calls `Kg` is encoded under the register's existing generic TGI name `kgrow`.

@@ -92,10 +92,10 @@ str(mod$population)
 | Adherence-adjusted tau50 and eta | -- | Eq. (18) |
 | `lkin_target` (s) | 15 cells/uL/day | Table 1 |
 | `lkdeath_target` (d) | 0.02 1/day | Table 1 |
-| `lk_infect` (k) | 2.1818e-7 uL/virion/day | Table 1 |
-| `ldelta` (delta) | 0.35 1/day | Table 1 |
-| `lp_virus` (lambda) | 3928.6 virions/cell/day | Table 1 |
-| `lc_virus` (c) | 2.4 1/day | Table 1 |
+| `lkinfect` (k) | 2.1818e-7 uL/virion/day | Table 1 |
+| `lkdeath_infected` (delta) | 0.35 1/day | Table 1 |
+| `lprod_virus` (lambda) | 3928.6 virions/cell/day | Table 1 |
+| `lkel_virus` (c) | 2.4 1/day | Table 1 |
 | `lwscale_infect`, `lwshape_infect` (beta_k, alpha_k) | 1500 day, 1.1 | Table 1 |
 | `lwscale_prod`, `lwshape_prod` (beta_lambda, alpha_lambda) | 200 day, 0.04 | Table 1 |
 | `lwscale_infect_art`, `lwshape_infect_art` (beta_k bar, alpha_k bar) | 225 day, 1.1 | Table 1 (values in parentheses) |
@@ -103,7 +103,7 @@ str(mod$population)
 | `lt_life_untreated` (Tm) | 11 x 365 day | Table 1 |
 | `f_rate_art` (l) | 0.935 | Table 1 footnote |
 | `eff_art` (eta) | 0.95 | Table 1 |
-| `ltau50_art` (tau50) | 30 x 365 day | Table 1 |
+| `lt50_art` (tau50) | 30 x 365 day | Table 1 |
 | `fold_tau50_resist` (p) | 3 | Table 1 footnote |
 | `frac_eff_resist` (q) | 1 | Table 1 footnote |
 | `lt_natural_death` (Td) | 74 x 365 day | Table 1; taum = Td - Ts |
@@ -257,7 +257,7 @@ patient_params <- patients |>
     id = patient,
     lt_life_untreated = log(Tm),
     eff_art = eta,
-    ltau50_art = log(tau50 * 365),
+    lt50_art = log(tau50 * 365),
     fold_tau50_resist = p,
     frac_eff_resist = q,
     lt_natural_death = log(Td),
@@ -359,7 +359,7 @@ here.
 art_params <- c(
   t_art = ts_350,
   t_resist = ts_350 + 1.5 * 365,
-  ltau50_art = log(50 * 365)
+  lt50_art = log(50 * 365)
 )
 te_grid <- data.frame(id = 1, time = seq(0, 9000, by = 0.5), evid = 0, ART_DOSE_TAKEN = 1)
 te_case <- as.data.frame(rxSolve(

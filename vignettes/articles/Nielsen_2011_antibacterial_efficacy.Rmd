@@ -103,10 +103,10 @@ Methods section (drug degradation rates, starting inoculum).
 | `central` (state)            | drug concentration in broth      | mg/L     |
 | `effect`  (state)            | effect-compartment concentration | mg/L     |
 | `bact_sensitive`, `bact_resting` (states) | bacterial counts    | CFU/mL   |
-| `kgrowth`, `kdeath`, `ke`, `ke0`, `kdeg`, `kSR`, `Emax`, `drug_kill` | rate constants | 1/h |
+| `kgrowth`, `kdeath`, `kel`, `ke0`, `kdeg`, `kSR`, `Emax`, `drug_kill` | rate constants | 1/h |
 | `EC50`                       | half-effect concentration        | mg/L     |
 | gamma (`hill`), `fpers`, `fMix1`, `f_resting_t0` | dimensionless | --     |
-| `Bmax`, `cfu0`               | bacterial reference counts       | CFU/mL   |
+| `Bmax`, `inoculum`               | bacterial reference counts       | CFU/mL   |
 
 Each growth / kill ODE term has `(1/h) * (CFU/mL) = (CFU/mL)/h`, matching
 `d/dt(state)`; each drug ODE term has `(1/h) * (mg/L) = (mg/L)/h`. The
@@ -153,13 +153,13 @@ CFU/mL by ~10-12 h.
 mod <- mods[["benzylpenicillin"]]
 ev_gc <- rxode2::et(seq(0, 24, by = 0.5))
 gc <- rxode2::rxSolve(mod, ev_gc, returnType = "data.frame", maxsteps = 1e5)
-gc$btot <- exp(gc$log_cfu) - 1   # natural-log log_cfu -> CFU/mL
+gc$bact_total <- exp(gc$log_cfu) - 1   # natural-log log_cfu -> CFU/mL
 
-cat(sprintf("Inoculum  CFU(0)  = %.3e  (target 1.0e+06)\n", gc$btot[1]))
+cat(sprintf("Inoculum  CFU(0)  = %.3e  (target 1.0e+06)\n", gc$bact_total[1]))
 cat(sprintf("At t=24h  CFU(24) = %.3e  (target Bmax = 5.0e+08)\n",
-            tail(gc$btot, 1)))
+            tail(gc$bact_total, 1)))
 
-ggplot(gc, aes(time, btot)) +
+ggplot(gc, aes(time, bact_total)) +
   geom_line(linewidth = 1) +
   geom_hline(yintercept = 5e8, linetype = 2, colour = "grey50") +
   scale_y_log10() +
@@ -173,7 +173,7 @@ ggplot(gc, aes(time, btot)) +
 Paper Figure 5 shows static time-kill curves at concentrations spanning
 sub-MIC to ~64x MIC. We reproduce the qualitative kill / regrowth behaviour
 for each of the five drugs at 0.25, 1, 4, and 16 multiples of the MIC, with
-the in-vitro elimination rate `ke` set near zero (no flow). Drug
+the in-vitro elimination rate `kel` set near zero (no flow). Drug
 degradation `kdeg` is retained at the published value for PEN and CXM (0.020
 and 0.026 /h); ERY, MXF, VAN have `kdeg = 0`.
 
@@ -187,12 +187,12 @@ run_static <- function(drug, mult_mic) {
   ev <- rxode2::et(amt = amt, cmt = "central", time = 0)
   ev <- rxode2::et(ev, times)
   sim <- rxode2::rxSolve(mod, ev,
-                         params = c(lke = log(1e-9)),   # static -> ke ~ 0
+                         params = c(lkel = log(1e-9)),   # static -> ke ~ 0
                          returnType = "data.frame", maxsteps = 1e5)
   sim$drug <- drug
   sim$abbrev <- abbrev[match(drug, drugs)]
   sim$mult_mic <- mult_mic
-  sim$btot <- exp(sim$log_cfu) - 1
+  sim$bact_total <- exp(sim$log_cfu) - 1
   sim
 }
 
@@ -201,7 +201,7 @@ static_sim <- bind_rows(lapply(drugs, function(d) {
 }))
 
 ggplot(static_sim,
-       aes(time, pmax(btot, 1), colour = factor(mult_mic))) +
+       aes(time, pmax(bact_total, 1), colour = factor(mult_mic))) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~ abbrev, ncol = 5) +
   scale_y_log10(limits = c(1, 1e9)) +
@@ -219,9 +219,9 @@ ggplot(static_sim,
 Paper Figure 3 shows dynamic time-kill curves with starting concentrations of
 2 and 16x MIC and simulated half-lives matching each drug's human plasma
 half-life (Table 1). We reproduce the 16x MIC dynamic-human-t1/2 case for
-each drug. The default `lke` in each model file is set to `log(ln(2)/t1/2_human)`
+each drug. The default `lkel` in each model file is set to `log(ln(2)/t1/2_human)`
 so no parameter override is needed; for the constant-concentration ("16:c")
-case we override `lke` to ~0.
+case we override `lkel` to ~0.
 
 ```{r dynamic-sim}
 run_dynamic <- function(drug, mult_mic, kinetic_mode) {
@@ -233,7 +233,7 @@ run_dynamic <- function(drug, mult_mic, kinetic_mode) {
   ev <- rxode2::et(ev, seq(0, 24, by = 0.5))
   if (kinetic_mode == "constant") {
     sim <- rxode2::rxSolve(mod, ev,
-                           params = c(lke = log(1e-9)),
+                           params = c(lkel = log(1e-9)),
                            returnType = "data.frame", maxsteps = 1e5)
   } else {
     sim <- rxode2::rxSolve(mod, ev,
@@ -243,7 +243,7 @@ run_dynamic <- function(drug, mult_mic, kinetic_mode) {
   sim$abbrev <- abbrev[match(drug, drugs)]
   sim$mode <- kinetic_mode
   sim$mult_mic <- mult_mic
-  sim$btot <- exp(sim$log_cfu) - 1
+  sim$bact_total <- exp(sim$log_cfu) - 1
   sim
 }
 
@@ -257,7 +257,7 @@ dynamic_sim <- bind_rows(lapply(drugs, function(d) {
 dynamic_sim$panel <- with(dynamic_sim, paste0(mult_mic, ":", substr(mode, 1, 1)))
 
 ggplot(dynamic_sim,
-       aes(time, pmax(btot, 1), colour = panel)) +
+       aes(time, pmax(bact_total, 1), colour = panel)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~ abbrev, ncol = 5) +
   scale_y_log10(limits = c(1, 1e9)) +
@@ -324,11 +324,11 @@ knitr::kable(chk, digits = 3,
   model is therefore intended for typical-value deterministic simulation
   (`rxode2::rxSolve(mod, events)`); there is no between-experiment IIV to
   draw from.
-- **`ke` and `kdeg` are model parameters, not covariates.** The in vitro
+- **`kel` and `kdeg` are model parameters, not covariates.** The in vitro
   kinetic-system elimination rate `ke = ln(2) / simulated-half-life` is fixed
   in each model file to its drug-specific simulated human t1/2 from Table 1
   (the most commonly reported dynamic regimen). Users simulating a different
-  half-life or a static experiment should override `lke` via
+  half-life or a static experiment should override `lkel` via
   `rxode2::rxSolve(mod, events, params = c(lke = log(<new_ke>)))`; setting
   `lke = log(1e-9)` effectively zeroes out flow elimination for a
   static-concentration simulation. Per-drug `kdeg` (in-broth degradation) is

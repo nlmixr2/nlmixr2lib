@@ -59,7 +59,7 @@ Jung_2023_anakinra <- function() {
     lcl   <- log(9.02825)  ; label("Apparent clearance of free anakinra CL/F (L/h)")             # Code S11 $THETA 1 (0,9.02825); Table S5 fractal CL = 9.03
     lvc   <- log(53.6953)  ; label("Apparent central volume of distribution Vc/F (L)")           # Code S11 $THETA 2 (0,53.6953); Table S5 fractal Vc = 53.7
     lka   <- log(0.469732) ; label("Absorption rate coefficient Ka from the injection site (1/h)") # Code S11 $THETA 3 (0,0.469732); Table S5 fractal Ka = 0.47
-    lrtot <- log(1.67483)  ; label("Total IL1R concentration Rtot (nmol/L)")                     # Code S11 $THETA 6 (0,1.67483); Table S5 fractal Rtot = 1.67
+    ltarget_total <- log(1.67483)  ; label("Total IL1R concentration Rtot (nmol/L)")                     # Code S11 $THETA 6 (0,1.67483); Table S5 fractal Rtot = 1.67
     lkss  <- log(1.391)    ; label("Quasi-steady-state constant for IL1R-anakinra binding Kss (nmol/L)") # Code S11 $THETA 7 (0,1.391); Table S5 fractal Kss = 1.39
 
     # Held fixed by the authors (carried from the Ngo 2020 base model).
@@ -86,7 +86,7 @@ Jung_2023_anakinra <- function() {
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
     kss  <- exp(lkss)
     kint <- exp(lkint)
 
@@ -106,19 +106,19 @@ Jung_2023_anakinra <- function() {
     #    the free concentration is the positive root of the QSS quadratic.
     #    Code S11 $DES: Ct = A(2)/VP; D = Ct - Rtot - KSSA;
     #    CP = 0.5*(D + SQRT(D^2 + 4*KSSA*Ct)).
-    ctot  <- central / vc
-    dqss  <- ctot - rtot - kss
-    cfree <- 0.5 * (dqss + sqrt(dqss * dqss + 4 * kss * ctot))
+    Cc_total  <- central / vc
+    dqss  <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (dqss + sqrt(dqss * dqss + 4 * kss * Cc_total))
 
     # 5. ODE system. Code S11 $MODEL / $DES: 1 DEPOT (DEFDOSE), 2 CENTRAL.
     #    The third NONMEM compartment is an AUC accumulator (DADT(3) = CP) that
     #    does not feed back into the system; it is omitted here.
     d/dt(depot)   <- -kf * depot
-    d/dt(central) <-  kf * depot - kel * cfree * vc -
-      kint * rtot * cfree * vc / (kss + cfree)
+    d/dt(central) <-  kf * depot - kel * Cc_unbound * vc -
+      kint * target_total * Cc_unbound * vc / (kss + Cc_unbound)
 
     # 6. Observation: FREE anakinra concentration (Code S11 $ERROR: IPRED = Cfree).
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

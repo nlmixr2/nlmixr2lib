@@ -72,6 +72,8 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     notes = "Biomarker dataset: 445 IL-6 and 482 CRP measurements collected primarily in cycles 1 and 4 (five sampling occasions per cycle, with the first 10 enrolled patients sampled on seven occasions in cycle 1). No drug concentrations were measured (no PK in the analysis). 11 patients developed FN; 12 FN episodes overall (6 in cycle 1, 6 in cycle 4). One patient with an anomalously high baseline IL-6 in cycle 1 (~28x the cohort median) was excluded for both biomarkers in cycle 1. Source: Netterberg 2018 Methods 'Patients, treatment and data'."
   )
 
+  paper_specific_parameters <- c("lsa_il6", "lsa_crp", "lsw_il6", "lsw_crp", "lpt_il6", "lpt_crp_plus")
+
   ini({
     # ----- Baseline biomarker concentrations (Table 2) -----
     # Log-transformed so the random effects are log-normal; back-transformed values match Table 2.

@@ -7,7 +7,7 @@ Stricker_2015_aminocaproic_acid <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_cl")
+  paper_specific_parameters <- c("pna50_cl")
 
   compartmentData <- list(
     central = list(analyte = "aminocaproic acid", units = "mg", specimen = "plasma", verified = FALSE),
@@ -79,7 +79,7 @@ Stricker_2015_aminocaproic_acid <- function() {
     # ~50% maturation at PNA = tm50_cl = 1.53 months and ~90% maturation by 15 months
     # (Stricker 2015 Results: "the model-estimated age at which 50% of full Cl was achieved was 1.53 months ...
     # 90% of full maturation Cl should occur at approximately 15 months").
-    tm50_cl <- 1.53; label("Postnatal age at 50% CL maturation (month)")  # Stricker 2015 Table 5 'Age Cl 50%, months'
+    pna50_cl <- 1.53; label("Postnatal age at 50% CL maturation (month)")  # Stricker 2015 Table 5 'Age Cl 50%, months'
 
     # Diagnosis / surgery-type cohort effect on CL: multiplicative-power form with the craniofacial cohort
     # as the implicit reference (both indicators = 0 -> factor = 1.0). Authors note the effect is not
@@ -115,7 +115,7 @@ Stricker_2015_aminocaproic_acid <- function() {
     # 1. Derived covariate terms
     # Emax-type postnatal-age maturation on CL: 0 at birth, 50% at PNA = 1.53 months,
     # ~90% by 15 months, ~1 in adolescents.
-    age_factor_cl <- PNA / (tm50_cl + PNA)
+    age_factor_cl <- PNA / (pna50_cl + PNA)
 
     # Diagnosis / surgery-type cohort effect on CL (multiplicative power form;
     # both indicators 0 selects the craniofacial reference -> factor = 1.0).

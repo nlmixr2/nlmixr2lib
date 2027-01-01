@@ -122,15 +122,15 @@ dimensional-analysis verification in one place.
 | Reference body volume `v_body` | `59.7 L` (with BSA `1.9 m^2` for dose conversion) | Section 2.2.2, Eq. (30) |
 | Cell-cycle vulnerable fraction `f_vuln` | `0.5` | Table 2 (`f`), ref. [84] |
 | Cell-cycle time parameter `cell_cycle_h` | `16 h` (`tau = min(t, f * a)`, `f + 1/a - tau/a`) | `chemo_qspmodel.py` & notebooks (Table 2 prints `0.6667 day`; see Assumptions and deviations) |
-| Drug efficacy `beta_mtx_i`, `beta_mtx_c` | `2.4780 L/mg` | Table 2, Eq. (31), ref. [84] |
-| Drug efficacy `beta_dox_i`, `beta_dox_c` | `1.8328 L/mg` (DOX-resistant cancer: `0.2845 L/mg`) | Table 2, Eq. (32), `chemo_resistant_dynamics.ipynb` |
-| Drug efficacy `beta_cddp_i`, `beta_cddp_c` | `0.1467 L/mg` (CDDP-resistant cancer: `0.0133 L/mg`) | Table 2, Eq. (33), `chemo_resistant_dynamics.ipynb` |
+| Drug efficacy `slope_effect_mtx_immune`, `slope_effect_mtx_cancer` | `2.4780 L/mg` | Table 2, Eq. (31), ref. [84] |
+| Drug efficacy `slope_effect_dox_immune`, `slope_effect_dox_cancer` | `1.8328 L/mg` (DOX-resistant cancer: `0.2845 L/mg`) | Table 2, Eq. (32), `chemo_resistant_dynamics.ipynb` |
+| Drug efficacy `slope_effect_cddp_immune`, `slope_effect_cddp_cancer` | `0.1467 L/mg` (CDDP-resistant cancer: `0.0133 L/mg`) | Table 2, Eq. (33), `chemo_resistant_dynamics.ipynb` |
 | Chemo kill rates `k_cancer`, `k_immune` | `0.9 /day` (`K_C`), `0.6 /day` (`K_MN`..`K_D`) | Table 2, Section 2.3, refs. [89, 102] |
-| Cisplatin cytotoxic enhancement `del_c_tc_cddp` | `1` (assumed; doubles Tc killing at saturation) | Table 2 (`delta_CTcA3`), Section 2.3 |
-| Chemo necrotic fraction `alpha_nca` | `0.8` (assumed) | Table 2 (`alpha_NCA`), Section 2.3 |
-| Drug decay rates `del_mtx`, `del_dox`, `del_cddp` | `1.4466`, `8.3178`, `39.9253 /day` (t1/2 = 11.5 h, 2 h, 25 min) | Table 2, Section 2.3, Eq. (34), refs. [104-106] |
-| Literature immune/cytokine decay rates (12 rates) | `del_mn = 0.693` ... `del_h = 58.7 /day` | `qspmodel.py::OS_QSP_Functions.SS_system` (`globvals`), ref. [58] |
-| Intrinsic tumor growth `lam_c_half` and `c0_bar` | `0.01662 /day` (multiplied by 2 in ODE), `C0 / C_inf = 2` | `qspmodel.py` (`par[10]`, `par[48]`), ref. [58] |
+| Cisplatin cytotoxic enhancement `emax_cddp_kkill_cancer` | `1` (assumed; doubles Tc killing at saturation) | Table 2 (`delta_CTcA3`), Section 2.3 |
+| Chemo necrotic fraction `f_necrotic_chemo` | `0.8` (assumed) | Table 2 (`alpha_NCA`), Section 2.3 |
+| Drug decay rates `kel_mtx`, `kel_dox`, `kel_cddp` | `1.4466`, `8.3178`, `39.9253 /day` (t1/2 = 11.5 h, 2 h, 25 min) | Table 2, Section 2.3, Eq. (34), refs. [104-106] |
+| Literature immune/cytokine decay rates (12 rates) | `kdeath_macrophage_naive = 0.693` ... `kdeg_hmgb1 = 58.7 /day` | `qspmodel.py::OS_QSP_Functions.SS_system` (`globvals`), ref. [58] |
+| Intrinsic tumor growth `kgrow_cancer_half` and `c0_bar` | `0.01662 /day` (multiplied by 2 in ODE), `C0 / C_inf = 2` | `qspmodel.py` (`par[10]`, `par[48]`), ref. [58] |
 | Cluster-specific rates & steady-state scales `X_inf` | 41 derived rates + 14 `*_ss` per cluster | `qspmodel.py::QSP.from_cell_data`, `input/TARGET_steady_states.csv`, `input/TARGET_avg_by_cluster.csv` |
 
 ## Dimensional analysis
@@ -139,12 +139,12 @@ Every term in the 17 ODEs is dimensionally consistent:
 
 | ODE / derived quantity | Left-hand side units | Right-hand side term units |
 |---|---|---|
-| `d/dt(mn_bar)` ... `d/dt(hmgb1_bar)` | `unitless / day` | `a_*` (`1/day`), `lam_* * X_bar * Y_bar` (`(1/day) * 1 * 1`), `del_* * X_bar` (`(1/day) * 1`), `kill_* * X_bar` (`(1/day) * 1`) |
-| `d/dt(mtx)`, `d/dt(dox)`, `d/dt(cddp)` | `mg / day` | IV infusion rate (`mg / day`) minus `del_* * A` (`(1/day) * mg`) |
+| `d/dt(mn_bar)` ... `d/dt(hmgb1_bar)` | `unitless / day` | `a_*` (`1/day`), `kact_*`, `ksec_*` and `kgrow_*` times `X_bar * Y_bar` (`(1/day) * 1 * 1`), `kdeath_*` and `kdeg_*` times `X_bar` (`(1/day) * 1`), `kill_* * X_bar` (`(1/day) * 1`) |
+| `d/dt(mtx)`, `d/dt(dox)`, `d/dt(cddp)` | `mg / day` | IV infusion rate (`mg / day`) minus `kel_* * A` (`(1/day) * mg`) |
 | `Cc_mtx`, `Cc_dox`, `Cc_cddp` | `mg / L` | `A / v_body` (`mg / L`) |
 | `beta_* * Cc_*` | `unitless` | `(L / mg) * (mg / L) = 1` (argument of `exp()`) |
-| `alpha_nca_bar` | `unitless` | `alpha_nca * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
-| `cancer_cells`, `total_cells`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
+| `alpha_nca_bar` | `unitless` | `f_necrotic_chemo * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
+| `cancer_cells`, `cells_total`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
 
 # Mechanistic validation
 
@@ -165,25 +165,25 @@ states14 <- c(
 flux_residual <- function(ui) {
   th <- ui$theta
   r <- c(
-    mn_bar = th[["a_mn"]] - th[["del_mn"]] - th[["alpha_mnm"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
-    m_bar = (th[["lam_m_ig"]] + th[["lam_m_mu1"]]) - th[["del_m"]],
-    tn_bar = th[["a_tn"]] - th[["del_tn"]] -
-      th[["alpha_tnth"]] * (th[["lam_th_m"]] + th[["lam_th_d"]]) -
-      th[["alpha_tntc"]] * (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
-      th[["alpha_tntr"]] * th[["lam_tr_mu1"]],
-    th_bar = (th[["lam_th_m"]] + th[["lam_th_d"]]) - (th[["del_th"]] + th[["del_th_tr"]] + th[["del_th_mu1"]]),
-    tr_bar = th[["lam_tr_mu1"]] - th[["del_tr"]],
-    tc_bar = (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
-      (th[["del_tc"]] + th[["del_tc_tr"]] + th[["del_tc_mu1"]]),
-    dn_bar = th[["a_dn"]] - th[["del_dn"]] - th[["alpha_dnd"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
-    d_bar = (th[["lam_d_c"]] + th[["lam_d_h"]]) - (th[["del_d"]] + th[["del_d_c"]]),
-    cancer_bar = (1 - 1 / th[["c0_bar"]]) * (2 * th[["lam_c_half"]] + th[["lam_c_mu1"]] + th[["lam_c_mu2"]]) -
-      (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]),
-    necrotic_bar = th[["alpha_nc_bar"]] * (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]) - th[["del_n"]],
-    ifng_bar = th[["lam_ig_th"]] + th[["lam_ig_tc"]] - th[["del_ig"]],
-    mu1_bar = th[["lam_mu1_th"]] + th[["lam_mu1_m"]] + th[["lam_mu1_c"]] - th[["del_mu1"]],
-    mu2_bar = th[["lam_mu2_th"]] + th[["lam_mu2_m"]] + th[["lam_mu2_c"]] - th[["del_mu2"]],
-    hmgb1_bar = th[["lam_h_m"]] + th[["lam_h_d"]] + th[["lam_h_n"]] - th[["del_h"]]
+    mn_bar = th[["kprod_macrophage_naive"]] - th[["kdeath_macrophage_naive"]] - th[["ratio_m_mn"]] * (th[["kact_macrophage_ifng"]] + th[["kact_macrophage_cytokine_suppressive"]]),
+    m_bar = (th[["kact_macrophage_ifng"]] + th[["kact_macrophage_cytokine_suppressive"]]) - th[["kdeath_macrophage"]],
+    tn_bar = th[["kprod_tcell_naive"]] - th[["kdeath_tcell_naive"]] -
+      th[["ratio_th_tn"]] * (th[["kact_tcell_helper_macrophage"]] + th[["kact_tcell_helper_dendritic"]]) -
+      th[["ratio_tc_tn"]] * (th[["kact_tcell_cytotoxic_macrophage"]] + th[["kact_tcell_cytotoxic_tcell_helper"]] + th[["kact_tcell_cytotoxic_dendritic"]]) -
+      th[["ratio_tr_tn"]] * th[["kact_treg_cytokine_suppressive"]],
+    th_bar = (th[["kact_tcell_helper_macrophage"]] + th[["kact_tcell_helper_dendritic"]]) - (th[["kdeath_tcell_helper"]] + th[["kdeath_tcell_helper_treg"]] + th[["kdeath_tcell_helper_cytokine_suppressive"]]),
+    tr_bar = th[["kact_treg_cytokine_suppressive"]] - th[["kdeath_treg"]],
+    tc_bar = (th[["kact_tcell_cytotoxic_macrophage"]] + th[["kact_tcell_cytotoxic_tcell_helper"]] + th[["kact_tcell_cytotoxic_dendritic"]]) -
+      (th[["kdeath_tcell_cytotoxic"]] + th[["kdeath_tcell_cytotoxic_treg"]] + th[["kdeath_tcell_cytotoxic_cytokine_suppressive"]]),
+    dn_bar = th[["kprod_dendritic_naive"]] - th[["kdeath_dendritic_naive"]] - th[["ratio_d_dn"]] * (th[["kact_dendritic_cancer"]] + th[["kact_dendritic_hmgb1"]]),
+    d_bar = (th[["kact_dendritic_cancer"]] + th[["kact_dendritic_hmgb1"]]) - (th[["kdeath_dendritic"]] + th[["kdeath_dendritic_cancer"]]),
+    cancer_bar = (1 - 1 / th[["c0_bar"]]) * (2 * th[["kgrow_cancer_half"]] + th[["kgrow_cancer_cytokine_suppressive"]] + th[["kgrow_cancer_cytokine_il6_il17"]]) -
+      (th[["kdeath_cancer"]] + th[["kkill_cancer_tcell_cytotoxic"]] + th[["kkill_cancer_ifng"]]),
+    necrotic_bar = th[["sf_necrotic_natural_bar"]] * (th[["kdeath_cancer"]] + th[["kkill_cancer_tcell_cytotoxic"]] + th[["kkill_cancer_ifng"]]) - th[["kdeg_necrotic"]],
+    ifng_bar = th[["ksec_ifng_tcell_helper"]] + th[["ksec_ifng_tcell_cytotoxic"]] - th[["kdeg_ifng"]],
+    mu1_bar = th[["ksec_cytokine_suppressive_tcell_helper"]] + th[["ksec_cytokine_suppressive_macrophage"]] + th[["ksec_cytokine_suppressive_cancer"]] - th[["kdeg_cytokine_suppressive"]],
+    mu2_bar = th[["ksec_cytokine_il6_il17_tcell_helper"]] + th[["ksec_cytokine_il6_il17_macrophage"]] + th[["ksec_cytokine_il6_il17_cancer"]] - th[["kdeg_cytokine_il6_il17"]],
+    hmgb1_bar = th[["ksec_hmgb1_macrophage"]] + th[["ksec_hmgb1_dendritic"]] + th[["ksec_hmgb1_necrotic"]] - th[["kdeg_hmgb1"]]
   )
   max(abs(r))
 }
@@ -202,7 +202,7 @@ ss_check <- dplyr::bind_rows(lapply(names(mods), function(cl) {
 }))
 
 # Deterministic numerical-tolerance gates (observed max_flux_res <= 1.0e-7
-# from 10-significant-digit rounding on del_mu1 = 487.48 /day, relative ~2e-10;
+# from 10-significant-digit rounding on kdeg_cytokine_suppressive = 487.48 /day, relative ~2e-10;
 # observed max_ss_drift_200d <= 6.2e-10)
 stopifnot(all(ss_check$max_flux_res < 1e-6))
 stopifnot(all(ss_check$max_ss_drift_200d < 1e-7))
@@ -431,7 +431,7 @@ panel_vars <- c(
   mu1_conc = "mu1",
   mu2_conc = "mu2",
   hmgb1_conc = "HMGB1 (H)",
-  total_cells = "Total cells"
+  cells_total = "Total cells"
 )
 ```
 
@@ -477,16 +477,16 @@ ggplot(fig3_long, aes(time, value, color = cluster)) +
 
 In Section 3.3 and `chemo_resistant_dynamics.ipynb`, drug resistance is modeled
 on cancer cells only (immune cells retain sensitive drug efficacies):
-`beta_dox_c = 0.2845 L/mg` for DOX-resistant tumors and
-`beta_cddp_c = 0.0133 L/mg` for CDDP-resistant tumors.
+`slope_effect_dox_cancer = 0.2845 L/mg` for DOX-resistant tumors and
+`slope_effect_cddp_cancer = 0.0133 L/mg` for CDDP-resistant tumors.
 
 ```{r figure-5-table-3, fig.width = 9, fig.height = 4.5}
 # Replicates Figure 5 and Table 3 of Le 2021
 scenarios <- list(
   "Sensitive" = NULL,
-  "Resistant to DOX" = c(beta_dox_c = 0.2845),
-  "Resistant to CDDP" = c(beta_cddp_c = 0.0133),
-  "Resistant to DOX + CDDP" = c(beta_dox_c = 0.2845, beta_cddp_c = 0.0133)
+  "Resistant to DOX" = c(slope_effect_dox_cancer = 0.2845),
+  "Resistant to CDDP" = c(slope_effect_cddp_cancer = 0.0133),
+  "Resistant to DOX + CDDP" = c(slope_effect_dox_cancer = 0.2845, slope_effect_cddp_cancer = 0.0133)
 )
 
 sim_res <- dplyr::bind_rows(lapply(names(scenarios), function(sc) {
@@ -866,7 +866,7 @@ ggplot(sim_fig8, aes(time, cancer_cells, color = cluster)) +
    whereas `qspmodel.py` and `chemo_qspmodel.py` implement
    `2 * par[10] + par[11] * mu1_bar + par[12] * mu2_bar` with
    `par[10] = 0.01662 /day` (total baseline growth rate `0.03324 /day`). The
-   model files preserve the code's exact form via `2 * lam_c_half`.
+   model files preserve the code's exact form via `2 * kgrow_cancer_half`.
 3. **Single-agent MTX dose typographical error in Section 3.5.** The text in
    Section 3.5 prints "8 to 12 mg/m^2" and "10 mg/m^2" instead of `g/m^2`
    (i.e. `10,000 mg/m^2`, equivalent to `318.25796 mg/L` in
@@ -878,8 +878,8 @@ ggplot(sim_fig8, aes(time, cancer_cells, color = cluster)) +
 5. **Chemo-resistant efficacy coefficients.** Section 2.3 notes that
    doxorubicin- and cisplatin-resistant efficacy coefficients were converted
    from Gardner (2000) [84], but their numerical values are not tabulated in
-   Table 2. The exact converted values (`beta_dox_c = 0.2845 L/mg` and
-   `beta_cddp_c = 0.0133 L/mg`) were taken from `chemo_resistant_dynamics.ipynb`
+   Table 2. The exact converted values (`slope_effect_dox_cancer = 0.2845 L/mg` and
+   `slope_effect_cddp_cancer = 0.0133 L/mg`) were taken from `chemo_resistant_dynamics.ipynb`
    in the authors' GitHub deposit and reproduce Table 3 within `< 0.5%`.
 6. **Dosing units (`mg` via `v_body = 59.7 L`).** Equations (25)-(27) write
    drug states in concentration units (`mg/L`) with doses converted from

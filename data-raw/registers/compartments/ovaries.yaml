@@ -1,0 +1,8 @@
+names:
+- ovaries
+role: Ovarian tissue.
+example_models:
+- Delage_2021_1C1mFc.R
+- Rump_2022_radioiodine_pbpk.R
+gloss: 'place word: ovaries'
+section: Whole-organ and tissue places

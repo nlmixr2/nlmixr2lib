@@ -29,21 +29,45 @@
   nms[seq_along(nms) %% .conventionShardCount == (shard - 1L)]
 }
 
+# Models of the shard whose naming checks answer differently from their cached
+# facts than from the built model, gathered while the shard is checked.
+.conventionShardAcc <- new.env(parent = emptyenv())
+
+# One model: every finding, as .checkOneModel() returns them. On the way, the
+# naming checks are run a second time from .modelNamingFacts() and the
+# equations parsed from the model file, which is how buildModelDb() re-checks
+# names without building the model; the two answers must be the same for every
+# model, not for a sample. rxode2 normalises some expressions it keeps
+# (`expit(x)` becomes `expit(x, 0, 1)`), so this is also what shows that no
+# naming check depends on that.
+.conventionShardCheckOne <- function(nm, conv) {
+  parts <- suppressMessages(suppressWarnings(nlmixr2lib:::.checkOneModelParts(nm)))
+  fromModel <- nlmixr2lib:::.bindIssues(parts$byCheck[nlmixr2lib:::.namingCheckNames])
+  facts <- nlmixr2lib:::.modelNamingFacts(parts$ui, parts$name)
+  file <- nlmixr2lib:::.modelDbFile(nm)
+  fromFacts <- suppressMessages(suppressWarnings(nlmixr2lib:::.namingIssuesFromFacts(facts, file, conv)))
+  if (!identical(fromFacts, fromModel)) {
+    .conventionShardAcc$factsMismatch <- c(.conventionShardAcc$factsMismatch, nm)
+  }
+  issues <- nlmixr2lib:::.bindIssues(parts$byCheck)
+  data.frame(model = rep(parts$name, nrow(issues)), issues, stringsAsFactors = FALSE)
+}
+
 .conventionShardCheck <- function(shard) {
   nms <- .conventionShardModels(shard)
   skip_if(length(nms) == 0L, "modeldb is not available")
-  # suppressMessages() as well as suppressWarnings(): readModelDb() reports
-  # each model's full description through cli_alert_info(), and a shard walks
-  # 364 of them. Left alone that is the overwhelming majority of this
-  # package's CI log on a *successful* run, which buries anything worth
-  # reading. Nothing here is diagnosed from the message stream -- a violation
-  # is reported by the assertion, which names the model itself.
-  do.call(
-    rbind,
-    lapply(nms, function(nm) {
-      suppressMessages(suppressWarnings(nlmixr2lib:::.checkOneModel(nm, verbose = FALSE)))
-    })
-  )
+  .conventionShardAcc$factsMismatch <- character(0)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  # suppressMessages() as well as suppressWarnings(), inside the per-model call:
+  # readModelDb() reports each model's full description through
+  # cli_alert_info(), and a shard walks 1,300 of them. Left alone that is the
+  # overwhelming majority of this package's CI log on a *successful* run, which
+  # buries anything worth reading. Nothing here is diagnosed from the message
+  # stream -- a violation is reported by the assertion, which names the model
+  # itself.
+  res <- do.call(rbind, lapply(nms, .conventionShardCheckOne, conv = conv))
+  attr(res, "factsMismatch") <- .conventionShardAcc$factsMismatch
+  res
 }
 
 # Stand-in for .checkOneModel() used to test the no-argument iteration in

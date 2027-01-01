@@ -91,7 +91,7 @@ Wang_2020_sunitinib_hb <- function() {
     lrbase <- log(13); label("Baseline hemoglobin BASE (g/dL)") # Table 4 'Hemoglobin' block, row 'BASE' = 13.0 (RSE 1.8%); printed unit '10^9/L' is a typo, 13.0 is a hemoglobin concentration in g/dL
     lmtt <- log(1370); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 4 'Hemoglobin' block, row 'MTT' = 1370 (RSE 13%)
     lslope <- log(0.000317); label("Linear drug-effect coefficient kPD on proliferation (mL/ng)") # Table 4 'Hemoglobin' block, row 'kPD' = 0.000317 (RSE 59%)
-    lgamma <- fixed(log(1)); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 4 'Hemoglobin' block, row 'POW' = Fixed to 1
+    lpow_feedback <- fixed(log(1)); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 4 'Hemoglobin' block, row 'POW' = Fixed to 1
 
     # IIV: Table 4 reports omega as CV%; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.01453 # Table 4 'Hemoglobin' block, row 'omega (BASE)' = 12.1%
@@ -125,11 +125,11 @@ Wang_2020_sunitinib_hb <- function() {
     # ktr = (n + 1) / MTT with n = 3 transit compartments (Friberg 2002).
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     slope <- exp(lslope + etalslope)
     edrug <- slope * Cc
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

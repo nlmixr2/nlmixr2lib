@@ -23,6 +23,8 @@ FDA_2004_leflunomide_jra <- function() {
     "p. 166) and Table 3 'Cross-Study Evaluation of the Final PPK Model'",
     "(review p. 20, PDF p. 169). URL:",
     "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2004/020905_S012_ARAVA.pdf.",
+    "The same review is also posted with the pediatric reviews:",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/293_leflunomide_Arava-ClinPharmRev-20905s012.pdf.",
     "Same model published as: Shi J, Kovacs SJ, Wang Y, Ludden TM, Bhargava VO.",
     "Population pharmacokinetics of the active metabolite of leflunomide in",
     "pediatric subjects with polyarticular course juvenile rheumatoid",

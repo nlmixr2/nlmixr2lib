@@ -179,6 +179,21 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "x0_ab40",
+    "abeta_cutoff",
+    "kdep40",
+    "kdep42",
+    "kloss_neuron",
+    "kloss_synapse",
+    "sw_mci",
+    "dens_loss_mci",
+    "chol_defad",
+    "chol_inc_mci",
+    "abeta40_bl",
+    "abeta42_bl"
+  )
+
   ini({
     # =================================================================
     # Every value is from the MAIN TEXT of Geerts 2018 (the paper has no
@@ -204,13 +219,13 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # set of Figure 3 (delta = 0.025, alpha = 0.002, alpha* = 0.002).
     x0_ab40 <- fixed(2)
     label("A-beta40 load at the maximal positive NMDA effect, x0; A-beta load units (unitless)")
-    delta_g <- fixed(0.025)
+    emax_nmda_ab40 <- fixed(0.025)
     label("Maximal relative increase in NMDA conductance from A-beta40, delta (unitless)")
-    alpha_ab40 <- fixed(0.002)
+    slope_nmda_ab40 <- fixed(0.002)
     label("Slope of NMDA conductance decline above x0 per A-beta40 unit, alpha; 1/unit (unitless)")
-    alpha_ab42 <- fixed(0.002)
+    slope_nmda_ab42 <- fixed(0.002)
     label("Slope of NMDA conductance decline per A-beta42 unit, alpha*; 1/unit (unitless)")
-    beta_a7 <- fixed(0.03)
+    slope_a7_abeta <- fixed(0.03)
     label("Coupling factor of summed A-beta load on alpha-7 nAChR activation, beta; 1/unit (unitless)")
 
     # Results 'Constraining system parameters using clinical data': the
@@ -362,17 +377,17 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     #   g(x, y) = g0 * [1 + delta + (x0 - x) * alpha - y * alpha*]
     # Continuous at x = x0, where both give g0 * [1 + delta - y * alpha*].
     # Expressed as the ratio g / g0.
-    gNmdaRel <- 1 + delta_g * (abeta40 / x0_ab40) - alpha_ab42 * abeta42
+    gNmdaRel <- 1 + emax_nmda_ab40 * (abeta40 / x0_ab40) - slope_nmda_ab42 * abeta42
     if (abeta40 > x0_ab40) {
-      gNmdaRel <- 1 + delta_g + alpha_ab40 * (x0_ab40 - abeta40) -
-        alpha_ab42 * abeta42
+      gNmdaRel <- 1 + emax_nmda_ab40 + slope_nmda_ab40 * (x0_ab40 - abeta40) -
+        slope_nmda_ab42 * abeta42
     }
 
     # Equation (2): alpha7(x, y) activation
     #   = alpha7 activation0 * [1 - beta * (x + y)]
     # 'here the effects for the two A-beta forms are identical', so the
     # summed load drives it. Expressed as the ratio to activation0.
-    a7Rel <- 1 - beta_a7 * (abeta40 + abeta42)
+    a7Rel <- 1 - slope_a7_abeta * (abeta40 + abeta42)
 
     # ---- 4. A-beta+ / A-beta- classification ----
     # Figure 2 legend: 'A-beta- subjects with x <= 2 and y <= 2, A-beta+

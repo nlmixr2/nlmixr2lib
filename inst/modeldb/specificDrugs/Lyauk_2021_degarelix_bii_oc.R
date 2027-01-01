@@ -50,6 +50,8 @@ Lyauk_2021_degarelix_bii_oc <- function() {
     notes = "Ferring phase II trial CS36 (NCT00947882): placebo n = 98, 10 mg n = 101, 20 mg n = 99, 30 mg n = 105. The BPH impact index (BII, 0-13) was recorded at baseline and days 91 and 182. Demographics are from Lyauk 2020 (AAPS J 22:115, Table I), which analysed the same data set."
   )
 
+  paper_specific_parameters <- c("logitstep8", "logitstep9", "logitstep10", "logitstep11", "logitstep12")
+
   ini({
     # Lyauk 2021 models logit P(Y >= j) = B1 + ... + Bj + placebo + drug + eta.
     # The library convention is logit P(Y <= m), so the thresholds are stored

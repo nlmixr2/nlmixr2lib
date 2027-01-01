@@ -182,8 +182,8 @@ Chun_2025_tramadol_ss <- function() {
     # Table S7 (i): KA = 1 - EXP(-((TIME - GAMMA) / BETA)**ALPHA)). Table 1 swaps the
     # 'scale' and 'location' labels of gamma and beta; the code fixes the roles:
     # gamma is the location (lag) and beta the scale.
-    lgam1 <- log(3.63); label("Weibull shape parameter alpha (unitless)") # Table 1 'alpha' = 3.63 (RSE 14.5%)
-    lra <- log(1 / 0.779); label("Weibull rate-scaling parameter, reciprocal of the scale beta (1/h)") # Table 1 'beta' = 0.779 h (RSE 10.8%); ra = 1/beta
+    lshape_weibull <- log(3.63); label("Weibull shape parameter alpha (unitless)") # Table 1 'alpha' = 3.63 (RSE 14.5%)
+    lrate_weibull <- log(1 / 0.779); label("Weibull rate-scaling parameter, reciprocal of the scale beta (1/h)") # Table 1 'beta' = 0.779 h (RSE 10.8%); ra = 1/beta
     ltlag <- log(0.087); label("Weibull location parameter gamma, absorption lag (h)") # Table 1 'gamma' = 0.087 h (RSE 4.0%); Table S8 (ii) code 8.65E-02
 
     # Unbound tramadol disposition (apparent values)
@@ -218,7 +218,7 @@ Chun_2025_tramadol_ss <- function() {
     lcl_bile_m1 <- log(406); label("Apparent unbound biliary clearance of M1 into the gallbladder, CLbile,u/F (L/h)") # Table 1 'CLbile u/F' = 406 L/h (RSE 4.6%)
     lkehc_m1 <- log(0.039); label("Gallbladder release rate constant of M1, Krel,u (1/h)") # Table 1 'Krel u' = 0.039 1/h (RSE 2.1%)
     tmeal1 <- 2.53; label("Start of gallbladder release after each dose, STARTTIME (h)") # Table 1 'STARTTIME' = 2.53 h (RSE 1.0%)
-    dge <- 7.99; label("Duration of gallbladder release, DURATION (h)") # Table 1 'DURATION' = 7.99 h (RSE 0.9%)
+    dur_gallbladder_emptying <- 7.99; label("Duration of gallbladder release, DURATION (h)") # Table 1 'DURATION' = 7.99 h (RSE 0.9%)
 
     # M2 formation (Michaelis-Menten on the central unbound AMOUNT) and disposition
     lvmax_m2 <- log(139); label("Maximum rate of M2 formation, Vmax (nmol/h)") # Table 1 'Vmax' = 139 nmol/h (RSE 1.6%)
@@ -229,8 +229,8 @@ Chun_2025_tramadol_ss <- function() {
 
     # IIV (variances), exponential. The eta on beta is carried on ra = 1/beta
     # (same variance, opposite sign of eta).
-    etalgam1 ~ 0.155 # Table 1 'omega2 alpha' = 0.155 (RSE 44.5%)
-    etalra ~ 0.323 # Table 1 'omega2 beta' = 0.323 (RSE 65.3%)
+    etalshape_weibull ~ 0.155 # Table 1 'omega2 alpha' = 0.155 (RSE 44.5%)
+    etalrate_weibull ~ 0.323 # Table 1 'omega2 beta' = 0.323 (RSE 65.3%)
     etalvc ~ 1.09 # Table 1 'omega2 Vp parent,u/F' = 1.09; on V2 (central) in NONMEM Table S7 (i) and Table S3
     etalkns ~ 0.637 # Table 1 'omega2 Kb parent' = 0.637 (RSE 56.8%)
     etalcl_form_m1 ~ 0.304 # Table 1 'omega2 CLF M1,u/F' = 0.304 (RSE 69.7%)
@@ -241,9 +241,9 @@ Chun_2025_tramadol_ss <- function() {
     etalkm_m2 ~ 2.51 # Table 1 'omega2 Km' = 2.51 (RSE 61.4%)
 
     # Residual error: proportional (Table 1 sigma2 are variances; SD = sqrt)
-    propSd_Cunbound <- sqrt(0.043); label("Proportional residual SD, unbound (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.043
+    propSd_Cc_unbound <- sqrt(0.043); label("Proportional residual SD, unbound (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,u' = 0.043
     propSd <- sqrt(0.039); label("Proportional residual SD, total (1S,2S)-tramadol (fraction)") # Table 1 'sigma2 prop,parent,t' = 0.039
-    propSd_Cunbound_m1 <- sqrt(0.161); label("Proportional residual SD, unbound (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.161
+    propSd_Cc_m1_unbound <- sqrt(0.161); label("Proportional residual SD, unbound (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,u' = 0.161
     propSd_m1 <- sqrt(0.234); label("Proportional residual SD, total (1S,2S)-M1 (fraction)") # Table 1 'sigma2 prop,M1,t' = 0.234 (row text says 'total tramadol')
     propSd_m2 <- sqrt(0.096); label("Proportional residual SD, unbound (1S,2S)-M2 (fraction)") # Table 1 'sigma2 prop,M2,u' = 0.096
   })
@@ -254,8 +254,8 @@ Chun_2025_tramadol_ss <- function() {
     t2dm <- DIS_DIAB * DIS_DIAB_TYPE2
 
     # Weibull absorption parameters
-    gam1 <- exp(lgam1 + etalgam1)
-    ra <- exp(lra + etalra)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
     tlag <- exp(ltlag)
 
     # Unbound tramadol
@@ -291,10 +291,10 @@ Chun_2025_tramadol_ss <- function() {
     tdose <- tad()
     ka <- 0
     if (tdose > tlag) {
-      ka <- 1 - exp(-(ra * (tdose - tlag))^gam1)
+      ka <- 1 - exp(-(rate_weibull * (tdose - tlag))^shape_weibull)
     }
     ehc <- 0
-    if (tdose >= tmeal1 && tdose < tmeal1 + dge) {
+    if (tdose >= tmeal1 && tdose < tmeal1 + dur_gallbladder_emptying) {
       ehc <- 1
     }
 
@@ -317,15 +317,15 @@ Chun_2025_tramadol_ss <- function() {
 
     # Concentrations (nmol/L). Total = unbound / fu, which equals the NONMEM
     # total-concentration states DADT(5) = DADT(3)/FUN1 and DADT(8) = DADT(6)/FUN2.
-    Cunbound <- central / vc
-    Cc <- Cunbound / fu
-    Cunbound_m1 <- central_m1 / vcu_m1
-    Cc_m1 <- Cunbound_m1 / fu_m1
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
+    Cc_m1_unbound <- central_m1 / vcu_m1
+    Cc_m1 <- Cc_m1_unbound / fu_m1
     Cc_m2 <- central_m2 / vc_m2 # M2 was measured and modelled unbound only
 
-    Cunbound ~ prop(propSd_Cunbound)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
     Cc ~ prop(propSd)
-    Cunbound_m1 ~ prop(propSd_Cunbound_m1)
+    Cc_m1_unbound ~ prop(propSd_Cc_m1_unbound)
     Cc_m1 ~ prop(propSd_m1)
     Cc_m2 ~ prop(propSd_m2)
   })

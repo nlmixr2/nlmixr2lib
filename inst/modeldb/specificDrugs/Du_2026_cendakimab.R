@@ -162,6 +162,8 @@ Du_2026_cendakimab <- function() {
     notes = "Du 2026 Table 1 and Table S1: 427 of 430 randomised subjects who received at least one dose and had at least one post-baseline DD assessment; 3 untreated subjects excluded. DD was recorded through Week 48. Adolescents: 34 subjects (9 placebo, 9 QW, 16 QW/Q2W)."
   )
 
+  paper_specific_compartments <- c("latent_dysphagia_days", "dysphagia_days")
+
   ini({
     # Typical baseline on the logit scale of the daily dysphagia probability xi.
     logitrbase <- 4.521; label("Typical baseline latent disease variable BASE, logit of the daily dysphagia probability (unitless)") # Table 2: logit-transformed baseline (BASE) = 4.521 (RSE 14.80%); THETA(1)

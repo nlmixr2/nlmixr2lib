@@ -304,6 +304,8 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ld1fed")
+
   ini({
     # -----------------------------------------------------------------------
     # Structural PK -- Olsson Gisleskog 2025 Table 2, "Final (updated)

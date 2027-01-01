@@ -69,7 +69,7 @@ table below collects them in one place for review.
 | `etalcl` variance                         | 0.07037          | Table 1 (10 mg/kg): CL CV% = 27% -> log(1 + 0.27^2) |
 | `etalvc` variance                         | 0.08618          | Table 1 (10 mg/kg): Vss CV% = 30% -> log(1 + 0.30^2) |
 | `propSd` (PK)                             | 0.10             | Placeholder; Shen 2013 reports NCA CV% only, no separate residual |
-| `propSd_freeCD86` (PD)                    | 0.15             | Placeholder; Section 2.6 mentions exponential variance but the magnitude is not tabulated |
+| `propSd_CD86_unbound` (PD)                    | 0.15             | Placeholder; Section 2.6 mentions exponential variance but the magnitude is not tabulated |
 | `d/dt(central) = -kel * central`          | n/a              | One-compartment IV approximation consistent with Table 1 (linear PK; Vss ~ vascular volume) |
 | `Cc = central / vc`                       | n/a              | Standard 1-compartment IV |
 | `freeCD86 = E0 - Emax * Cc / (EC50 + Cc)` | n/a              | Equation 2 (Section 2.6) |
@@ -161,7 +161,7 @@ sim |>
 
 The Emax fit of Eq. 2 maps belatacept concentration directly to free CD86
 receptor expression. The model file exposes this relationship as the
-`freeCD86` output; here we sweep concentration across the clinically observed
+`CD86_unbound` output; here we sweep concentration across the clinically observed
 range (~ 0.1 to 300 ug/mL) and overlay the published 95% CIs for E0 and Emax.
 
 ```{r figure-3b}
@@ -172,11 +172,11 @@ ec50 <- 2.4
 conc_grid <- 10^seq(-1, log10(300), length.out = 200)
 emax_curve <- data.frame(
   Cc       = conc_grid,
-  freeCD86 = e0 - emax * conc_grid / (ec50 + conc_grid),
+  CD86_unbound = e0 - emax * conc_grid / (ec50 + conc_grid),
   ro86     = 100 * (emax * conc_grid / (ec50 + conc_grid)) / e0
 )
 
-ggplot(emax_curve, aes(Cc, freeCD86)) +
+ggplot(emax_curve, aes(Cc, CD86_unbound)) +
   geom_hline(yintercept = e0,            linetype = 2, colour = "grey40") +
   geom_hline(yintercept = e0 - emax,     linetype = 2, colour = "grey40") +
   geom_vline(xintercept = ec50,          linetype = 3, colour = "grey60") +

@@ -117,18 +117,18 @@ and drug-specific `ini()` parameters across the four files.
 | Shared physiology (`standardhuman2`) | Reference 70 kg, 20% lipid (= 17.5 kg adipose at 80% lipid, 52.5 kg lean); organ weights, water fractions `wfract`, ECF fractions, flows (CO = 5.6184 L/min, TBW = 41.84 L, ECFW = 17.46 L) | Table 6 values | Levitt 2003 (PMC194216) Table 6; cited in Levitt 2004 Methods |
 | Shared physiology | Blood density `rho_b`, plasma water fraction `watfrpl` | `1.05 kg/L`, `0.93 L/L` | PKQuest standard physiological constants (Levitt 2002 App I) |
 | Shared whole-body ODEs | Perfusion-limited organ, arterial, venous mass balance | Flow-limited (`fclear = 1`) | Levitt 2002 (PMC126244) Appendix I Eqs 4, 11, 14 |
-| Shared arm sub-model | `fr_muscle`, `fr_skin`, `fr_adipose`, `fr_other`, `fr_shunt` | `0.05`, `0.25`, `0.075`, `0.10`, `0.525` | Levitt 2004 Fig 1 and Results ("standard arm") |
+| Shared arm sub-model | `f_antecubital_muscle`, `f_antecubital_skin`, `f_antecubital_adipose`, `f_antecubital_other`, `fr_shunt` | `0.05`, `0.25`, `0.075`, `0.10`, `0.525` | Levitt 2004 Fig 1 and Results ("standard arm") |
 | Shared arm sub-model | `lq_shunt_per_kg` (`1/vshunt`) and shunt ODE | `log(1.0)` (1 L/min/kg = 1 mL/min/g) | Levitt 2004 Eqs 1-2 and Results |
 | Shared arm observable | `Carm` flow-weighted sum | `sum(fr_i * C_i)` | Levitt 2004 Eq 4 |
 | Ethanol | `lvmax` (70 kg ref, fitted) | `log(2.45331)` (2.45 mmol/min) | Levitt 2004 Methods, Fig 2, Supp 1 (`Vm[liver]`) |
 | Ethanol | `lkm` (free liver water, fitted) | `log(0.09569)` (0.096 mmol/L) | Levitt 2004 Methods, Fig 2, Supp 1 (`Km[liver]`) |
 | Ethanol | `lkfwat` (fat/water partition, fixed) | `fixed(log(0.051))` | Levitt 2004 Methods and Fig 2 (`Kfwat := 0.051`, ref [19]) |
 | Thiopental | `lclint` (free liver water, fitted) | `log(3.5)` Barratt; `log(1.5)` Stanski (L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver]`) |
-| Thiopental | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.15`, `0.94` | Levitt 2004 Methods (`freepl = 0.15`) and Supp 1 (`De`, `rblpl`) |
+| Thiopental | `dn_liver`, `fu_plasma`, `bpr` (fixed) | `0.3`, `0.15`, `0.94` | Levitt 2004 Methods (`freepl = 0.15`) and Supp 1 (`De`, `rblpl`) |
 | Thiopental | `lkp_adipose`, `lkp_liver`, `lkp_kidney`, `lkp_muscle`, `lkp_rest` (fixed) | `log(6)`, `log(3)`, `log(3)`, `log(0.8)`, `log(1)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
 | 99mTc-DTPA | `lcl_renal` (free kidney water, fitted) | `log(0.096)` (0.096 L/min) | Levitt 2004 Methods and Supp 1 (`rclr := 0.096`) |
 | R-ketamine | `lclint` (free liver water, fitted) | `log(3.0)` (3.0 L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver] := 3`) |
-| R-ketamine | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.40`, `0.83` | Levitt 2004 Methods (60% bound) and Supp 1 (`De`, `freepl`, `rblpl`) |
+| R-ketamine | `dn_liver`, `fu_plasma`, `bpr` (fixed) | `0.3`, `0.40`, `0.83` | Levitt 2004 Methods (60% bound) and Supp 1 (`De`, `freepl`, `rblpl`) |
 | R-ketamine | `lkp_kidney`, `lkp_adipose`, `lkp_muscle`, `lkp_rest` (fixed) | `log(20)`, `log(10)`, `log(2)`, `log(4)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
 | All 4 models | `propSd`, `propSd_Carm` (fixed placeholders) | `fixed(0.10)` | Not reported (deterministic fits); assumed placeholder |
 
@@ -406,7 +406,7 @@ p3_bot <- ggplot(eth_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 3 (bottom) of Levitt (2004)."
   )
 
@@ -476,7 +476,7 @@ p4_bot <- ggplot(thio_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 4 (bottom) of Levitt (2004)."
   )
 
@@ -528,7 +528,7 @@ p5_bot <- ggplot(dtpa_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 5 (bottom) of Levitt (2004)."
   )
 
@@ -574,7 +574,7 @@ p6_bot <- ggplot(ket_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 6 (bottom) of Levitt (2004)."
   )
 
@@ -582,9 +582,9 @@ print(p6_top)
 print(p6_bot)
 ```
 
-## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`fr_muscle`)
+## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`f_antecubital_muscle`)
 
-Levitt (2004) Figure 7 evaluates `fr_muscle = 0.05` (standard, black),
+Levitt (2004) Figure 7 evaluates `f_antecubital_muscle = 0.05` (standard, black),
 `0.15` (green), and `0.25` (blue) for ethanol, thiopental (Barratt 1984), and
 R-ketamine, with `fr_shunt = 1 - fr_muscle - fr_skin - fr_adipose - fr_other`
 automatically absorbing the change inside each model.
@@ -593,15 +593,15 @@ automatically absorbing the change inside each model.
 fr_vals <- c(0.05, 0.15, 0.25)
 
 sim_fig7 <- dplyr::bind_rows(lapply(fr_vals, function(frm) {
-  lbl <- sprintf("fr_muscle = %.2f", frm)
+  lbl <- sprintf("f_antecubital_muscle = %.2f", frm)
   dplyr::bind_rows(
-    solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 5) |>
       dplyr::transmute(solute = "Ethanol", fr_label = lbl, time, ratio = Carm / Cc),
-    solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 1) |>
       dplyr::transmute(solute = "Thiopental (Barratt)", fr_label = lbl, time, ratio = Carm / Cc),
-    solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 5) |>
       dplyr::transmute(solute = "R-ketamine", fr_label = lbl, time, ratio = Carm / Cc)
   )
@@ -620,9 +620,9 @@ ggplot(sim_fig7, aes(time, ratio, colour = fr_label)) +
   geom_point(data = obs_fig7, aes(time, ratio), inherit.aes = FALSE, shape = 0, size = 1.8) +
   facet_wrap(~solute, ncol = 1, scales = "free") +
   scale_colour_manual(values = c(
-    "fr_muscle = 0.05" = "black",
-    "fr_muscle = 0.15" = "forestgreen",
-    "fr_muscle = 0.25" = "royalblue3"
+    "f_antecubital_muscle = 0.05" = "black",
+    "f_antecubital_muscle = 0.15" = "forestgreen",
+    "f_antecubital_muscle = 0.25" = "royalblue3"
   )) +
   labs(
     x = "Time (min)",
@@ -798,10 +798,10 @@ stopifnot(eth_30$ratio[1] > eth_30$ratio[2], eth_30$ratio[2] > eth_30$ratio[3])
   deterministic mean-data or single-subject fits with no inter-individual
   variability or residual-error variance. No `eta` terms are included, and
   `propSd` and `propSd_Carm` are fixed at `0.10` as placeholders.
-* **Scope exclusions.** The non-standard high-`fr_muscle` (0.4-0.5) arm state
+* **Scope exclusions.** The non-standard high-`f_antecubital_muscle` (0.4-0.5) arm state
   used for D2O and the three inhaled volatile solutes (acetone, methylene
   chloride, toluene) is not packaged as separate models, although users can
-  explore higher `fr_muscle` directly by overriding `fr_muscle` in `rxSolve()`.
+  explore higher `f_antecubital_muscle` directly by overriding `f_antecubital_muscle` in `rxSolve()`.
   The Verotta cubic-spline deconvolution algorithm (Equations 5-7) is a
   post-processing inversion method and is not packaged.
 * **Erratum check.** CrossRef (`10.1186/1472-6904-4-2`) and PubMed

@@ -71,8 +71,8 @@ Sessler_2025_bupivacaine_motor_block <- function() {
   ini({
     # Pharmacokinetic parameters carried forward from Table S1 (see
     # Sessler_2025_bupivacaine.R for full provenance).
-    lra <- log(1 / 58.1); label("Weibull liposome dissolution rate-scaling parameter, 1/MDT (1/h)") # Sessler 2025 Table S1: MDT = 58.1 h (RSE 4.7%); ra = 1/MDT
-    lgam1 <- log(1.85); label("Weibull liposome dissolution shape factor, B (unitless)") # Sessler 2025 Table S1: B = 1.85 (RSE 3.3%)
+    lrate_weibull <- log(1 / 58.1); label("Weibull liposome dissolution rate-scaling parameter, 1/MDT (1/h)") # Sessler 2025 Table S1: MDT = 58.1 h (RSE 4.7%); ra = 1/MDT
+    lshape_weibull <- log(1.85); label("Weibull liposome dissolution shape factor, B (unitless)") # Sessler 2025 Table S1: B = 1.85 (RSE 3.3%)
     logitfrel <- log(0.928 / (1 - 0.928)); label("Logit liposomal retention fraction, Fret (fraction)") # Sessler 2025 Table S1: Fret = 0.928 (RSE 1.8%)
     lka <- fixed(log(3.51)); label("First-order absorption rate constant of free bupivacaine from BUPI HCl 100 mg cohort (1/h)") # Sessler 2025 Results & Table S1: ka = 3.51 h^-1 (held constant in final PK model)
     lcl <- log(13.5); label("Apparent clearance, CL/F (L/h)") # Sessler 2025 Table S1: CL/F = 13.5 L/h (RSE 5.9%)
@@ -89,7 +89,7 @@ Sessler_2025_bupivacaine_motor_block <- function() {
     hill <- 1.60; label("Hill coefficient for motor block sigmoidal Emax curve (unitless)") # Sessler 2025 Table S2: Hill Coefficient = 1.60 (RSE 10.4%, 95% CI 1.27-1.92; symmetric on linear scale)
 
     # Inter-individual variability variances: PK layer (Table S1)
-    etalra ~ 0.0609 # Sessler 2025 Table S1: 'omega^2 MDT' = 0.0609 (RSE 23.7%)
+    etalrate_weibull ~ 0.0609 # Sessler 2025 Table S1: 'omega^2 MDT' = 0.0609 (RSE 23.7%)
     etalvc ~ 0.321 # Sessler 2025 Table S1: 'omega^2 Vc' = 0.321 (RSE 36.1%)
     etalcl ~ 0.115 # Sessler 2025 Table S1: 'omega^2 CL' = 0.115 (RSE 33.9%)
     etalogitfrel ~ 1.23 # Sessler 2025 Table S1: 'omega^2 Fret' = 1.23 (RSE 44.6%)
@@ -104,8 +104,8 @@ Sessler_2025_bupivacaine_motor_block <- function() {
 
   model({
     # 1. Individual PK parameters
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     logitfrel_ind <- logitfrel + etalogitfrel
     frel <- expit(logitfrel_ind)
     ka <- exp(lka)
@@ -125,7 +125,7 @@ Sessler_2025_bupivacaine_motor_block <- function() {
     k21 <- q / vp
     kd <- 0
     if (t > 0) {
-      kd <- gam1 * ra * (ra * t)^(gam1 - 1)
+      kd <- shape_weibull * rate_weibull * (rate_weibull * t)^(shape_weibull - 1)
     }
 
     # 4. PK ODE system

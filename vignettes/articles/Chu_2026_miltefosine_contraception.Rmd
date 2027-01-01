@@ -1,0 +1,442 @@
+---
+title: "Miltefosine exposure in women with leishmaniasis (Chu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Miltefosine exposure in women with leishmaniasis (Chu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chu et al. (2026) re-evaluated the required female contraceptive-cover duration
+for miltefosine-containing leishmaniasis regimens using an exposure
+margin-based, model-informed framework. The analysis simulated miltefosine
+exposure in virtual cohorts of women of childbearing potential (WOCBP) with
+visceral leishmaniasis (VL), post-kala-azar dermal leishmaniasis (PKDL), and
+cutaneous leishmaniasis (CL).
+
+This library packages the paper's **re-estimated VL/PKDL miltefosine
+population-PK model** (Supplement Table S1), used for the VL and PKDL
+simulations. It is a re-estimation of the Eastern African disease-specific
+model of Chu et al. (2024) on the same source data, with the allometric
+fat-free-mass scaling extended to all clearance and volume parameters and the
+reference fat-free mass changed from 25 kg to 53 kg.
+
+```{r load-model}
+modMf <- rxode2::rxode(readModelDb("Chu_2026_miltefosine"))
+```
+
+* Citation: `r modMf$reference`
+* Article: <https://doi.org/10.1093/jac/dkag440>
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC13894099/>
+
+**Miltefosine VL/PKDL (`Chu_2026_miltefosine`).** `r modMf$description`
+
+The CL simulations of the same paper (Supplement Table S2) used an *unmodified*
+three-compartment Colombian miltefosine model (Kip et al. 2018, *J Antimicrob
+Chemother* 73:2104-2111, doi:10.1093/jac/dky143). That model is not reproduced
+here; see **Assumptions and deviations** below.
+
+# Population
+
+The VL/PKDL model was re-estimated on the Eastern African miltefosine data of
+Chu et al. (2024): 1516 plasma concentrations from 109 PKDL and 264 VL patients
+in Sudan, Kenya, Uganda, and Ethiopia. For the contraceptive-cover simulations,
+virtual cohorts of 10 000 WOCBP each were generated for Indian and Eastern
+African VL/PKDL populations from anthropometric survey data (Table 1). Both
+cohorts are adult women of childbearing age (15-49 years); the Indian cohort is
+smaller and leaner (median weight 39 kg, fat-free mass 28 kg) than the Eastern
+African cohort (median weight 45 kg, fat-free mass 33 kg).
+
+Geographical and disease differences enter the model through three covariates:
+the disease state (`DIS_VISCERAL_LEISHMANIASIS`, driving the absorption rate and
+the VL-only first-week bioavailability reduction), South Asian origin
+(`RACE_INDIAN`, a fixed 18% higher bioavailability in Indian patients), and the
+running cumulative dose (`DOSE_MF_CUM_MGKG`, a power decrease in bioavailability).
+
+```{r population-table}
+pop <- modMf$population
+tibble::tibble(
+  Field = c(
+    "Species", "Subjects (fit data)", "Age range", "Weight / FFM",
+    "Female (%)", "Regions", "Disease state"
+  ),
+  Value = c(
+    pop$species, as.character(pop$n_subjects), pop$age_range,
+    pop$weight_range, as.character(pop$sex_female_pct), pop$regions,
+    pop$disease_state
+  )
+) |>
+  knitr::kable(caption = "Population summary (Chu 2026; fit data from Chu 2024).")
+```
+
+# Source trace
+
+Every parameter in `ini()` and every structural equation in `model()` is traced
+to its location in Chu et al. (2026) and its online supplement.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Parameter_or_Equation, ~Value, ~Source_location,
+  "ka in PKDL (lka)", "5.15 1/day (RSE 8.7%)", "Table S1 'Absorption rate in PKDL (ka PKDL)'",
+  "ka in VL (cov_dis_visceral_leishmaniasis_ka)", "log(0.85 / 5.15); ka VL = 0.85 1/day (RSE 24.8%)", "Table S1 'Absorption rate in VL (ka VL)'",
+  "CL/F (lcl)", "2.9 L/day at FFM 53 kg (RSE 8.6%)", "Table S1 'Clearance (CL/F)', footnote a",
+  "V2/F (lvc)", "29 L at FFM 53 kg (RSE 6.9%)", "Table S1 'Volume of central compartment (V2/F)', footnote a",
+  "Q/F (lq)", "0.163 L/day at FFM 53 kg (RSE 21.9%); printed unit 'L/h' is a typo", "Table S1 'Inter-compartmental clearance (Q/F)'; Supplement S2",
+  "V3/F (lvp)", "4.2 L at FFM 53 kg (RSE 13.7%)", "Table S1 'Volume of peripheral compartment (V3/F)', footnote a",
+  "FFM allometry (cov_ffm_cl, cov_ffm_vc_vp)", "0.75 (CL/F, Q/F), 1 (V2/F, V3/F), ref 53 kg (fixed)", "Table S1 footnote a; Supplement S2 (extended to Q/F and V3/F)",
+  "Reference F after week 1 (lfdepot)", "100% (fixed)", "Table S1 'F after a week of treatment'",
+  "Week-1 F reduction in VL (lfred_mult)", "COVF,VL = 0.67 (RSE 10.6%) -> log(1 - 0.67); PKDL has no reduction", "Table S1 'Relative change in F during the first week of treatment in VL patients (COVF,VL)'",
+  "Cumulative-dose exponent (cov_dose_mf_cum_mgkg_fdepot)", "-0.11 (RSE 19.4%)", "Table S1 'Exponent of power relationship between cumulative MF dose and F (COVF,CD)'",
+  "Indian bioavailability increase (cov_race_indian_fdepot)", "0.18 (fixed; 18% higher F)", "Table S1 'Percentage increase in F in Indian patients compared with Eastern African patients (COVF,GEO)'",
+  "BSV on CL/F (etalcl)", "19% CV (RSE 10.9%) -> omega^2 = 0.0354666", "Table S1 'Between subject variability in CL/F'",
+  "BSV on V2/F (shared ETA)", "11% CV; sqrt(0.37) * etalcl", "Table S1 'Between subject variability in V2/F' and footnote b",
+  "BSV on COVF,VL (etalfred_mult)", "70% CV (RSE 13.7%) -> omega^2 = 0.3987761", "Table S1 'Between subject variability in COVF,VL'",
+  "Proportional residual error (propSd)", "0.31 (carried from Chu 2024; not in Table S1)", "Chu 2024 Table 5 'Residual proportional error' (see Errata)",
+  "Equations: F week-1 / cumulative-dose / geographical modifiers", "n/a", "Supplement S2 (structure carried from Chu 2024 ref 7)"
+) |>
+  dplyr::rename(
+    "Parameter / Equation" = Parameter_or_Equation,
+    "Value" = Value,
+    "Source location" = Source_location
+  ) |>
+  knitr::kable(caption = "Parameter and equation source trace for Chu et al. (2026).")
+```
+
+# Virtual cohort
+
+Original patient-level data are not public. Virtual WOCBP cohorts below are
+generated from the anthropometric medians and IQRs in Table 1 of Chu et al.
+(2026), capped at 150 simulated women per arm (below the 200-per-arm guideline).
+Fat-free mass (the model's body-size covariate) and body weight (which sets the
+dose band and the cumulative mg/kg covariate) are sampled jointly.
+
+```{r cohort-helpers}
+# set.seed() seeds R's covariate sampling; rxode2 partitions its random stream
+# per solver thread, so stochastic cohort summaries vary slightly across
+# machines with different thread counts.
+set.seed(20260101)
+
+# Log-normal sigma from a median and IQR: IQR = median * (exp(z75*s) - exp(-z75*s))
+sigma_from_iqr <- function(med, q1, q3) {
+  z <- qnorm(0.75)
+  log(q3 / q1) / (2 * z)
+}
+
+# Region anthropometrics from Table 1 (median [IQR]).
+region_tab <- list(
+  "Eastern Africa" = list(
+    race_indian = 0L,
+    wt = c(45, 40, 49), ffm = c(33, 30, 37)
+  ),
+  "India" = list(
+    race_indian = 1L,
+    wt = c(39, 36, 42), ffm = c(28, 26, 30)
+  )
+)
+
+sample_wocbp <- function(region, n, id_offset = 0L) {
+  r <- region_tab[[region]]
+  s_wt <- sigma_from_iqr(r$wt[1], r$wt[2], r$wt[3])
+  s_ffm <- sigma_from_iqr(r$ffm[1], r$ffm[2], r$ffm[3])
+  # FFM is strongly correlated with weight; share the standard normal draw
+  z <- rnorm(n)
+  z_ffm <- 0.85 * z + sqrt(1 - 0.85^2) * rnorm(n)
+  wt <- r$wt[1] * exp(s_wt * z)
+  ffm <- r$ffm[1] * exp(s_ffm * z_ffm)
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    region = region,
+    RACE_INDIAN = r$race_indian,
+    WT = pmax(30, wt),
+    FFM = pmax(20, ffm)
+  )
+}
+
+# WHO weight-band daily dose (Table S3 for <30 kg; conventional bands >=30 kg).
+mf_daily_dose <- function(wt) {
+  dplyr::case_when(
+    wt < 6 ~ 20,
+    wt < 10 ~ 30,
+    wt < 15 ~ 50,
+    wt < 20 ~ 60,
+    wt < 25 ~ 70,
+    wt < 30 ~ 80,
+    wt < 45 ~ 100,
+    TRUE ~ 150
+  )
+}
+```
+
+The simulated dose allocation reproduces the paper's Results: in the Indian
+cohort the great majority receive 100 mg/day, while the Eastern African cohort
+splits between 100 and 150 mg/day.
+
+```{r dose-allocation}
+dose_check <- dplyr::bind_rows(
+  sample_wocbp("India", 2000L),
+  sample_wocbp("Eastern Africa", 2000L, id_offset = 2000L)
+) |>
+  dplyr::mutate(daily_dose = mf_daily_dose(WT)) |>
+  dplyr::count(region, daily_dose) |>
+  dplyr::group_by(region) |>
+  dplyr::mutate(pct = round(100 * n / sum(n))) |>
+  dplyr::ungroup()
+knitr::kable(dose_check, caption = "Simulated daily-dose allocation by region (cf. Chu 2026 Results: Indian ~86% on 100 mg/day; Eastern African ~47%/53% on 100/150 mg/day).")
+# Indian cohort predominantly on 100 mg/day
+ind_100 <- dose_check$pct[dose_check$region == "India" & dose_check$daily_dose == 100]
+stopifnot(length(ind_100) == 1L, ind_100 >= 75)
+```
+
+# Event-table construction
+
+Each subject is dosed once daily for the regimen duration. The time-varying
+cumulative mg/kg covariate (`DOSE_MF_CUM_MGKG`) carries, on every record, the
+cumulative dose delivered up to and including that time. Covariates are
+interpolated with `covsInterpolation = "locf"` (each record holds the value in
+force from it onward), matching how the cumulative-dose covariate is built.
+
+```{r event-builder}
+build_arm_events <- function(subj, dis_vl, n_days, obs_max = 160) {
+  subj <- dplyr::mutate(subj, daily_dose = mf_daily_dose(WT))
+  dose_t <- seq(0, n_days - 1L, by = 1)
+  obs_t <- sort(unique(c(
+    seq(0, n_days + 2, by = 0.5),
+    seq(n_days + 3, 60, by = 1),
+    seq(62, obs_max, by = 2)
+  )))
+
+  doses <- subj |>
+    tidyr::crossing(tibble::tibble(dose_idx = seq_along(dose_t))) |>
+    dplyr::mutate(
+      time = dose_t[dose_idx],
+      amt = daily_dose,
+      evid = 1L,
+      cmt = "depot",
+      DOSE_MF_CUM_MGKG = (dose_idx * daily_dose) / WT
+    ) |>
+    dplyr::select(-dose_idx)
+
+  n_doses_by_obs <- vapply(obs_t, function(tt) max(1L, sum(dose_t <= tt)), integer(1))
+  obs <- subj |>
+    tidyr::crossing(tibble::tibble(time = obs_t, n_doses = n_doses_by_obs)) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      DOSE_MF_CUM_MGKG = (n_doses * daily_dose) / WT
+    ) |>
+    dplyr::select(-n_doses)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(DIS_VISCERAL_LEISHMANIASIS = dis_vl, n_days = n_days) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(
+      id, time, amt, evid, cmt, region, FFM, RACE_INDIAN,
+      DIS_VISCERAL_LEISHMANIASIS, DOSE_MF_CUM_MGKG, n_days
+    ) |>
+    as.data.frame()
+}
+```
+
+# Deterministic replication of the simulated concentration-time profiles (Figure 2)
+
+Figure 2 of Chu et al. (2026) shows simulated median miltefosine
+concentration-time profiles for VL (14- and 28-day) and PKDL (21-, 28-, and
+42-day) regimens by region. The typical-value profiles below (BSV zeroed) for a
+median Eastern African woman reproduce the characteristic plateau during
+treatment, the drop at end of treatment, and the long terminal decline.
+
+```{r figure-2, fig.cap = "Typical-value miltefosine concentration-time profiles for a median Eastern African woman (FFM 33 kg, 150 mg/day) across the VL and PKDL regimen durations. Reproduces the shape of Figure 2 of Chu et al. (2026)."}
+typ_subj <- tibble::tibble(id = 1L, region = "Eastern Africa", RACE_INDIAN = 0L, WT = 45, FFM = 33)
+
+typ_specs <- tibble::tribble(
+  ~label,        ~dis_vl, ~n_days,
+  "VL 14-day",   1L,      14L,
+  "VL 28-day",   1L,      28L,
+  "PKDL 21-day", 0L,      21L,
+  "PKDL 28-day", 0L,      28L,
+  "PKDL 42-day", 0L,      42L
+)
+
+typ_sim <- dplyr::bind_rows(lapply(seq_len(nrow(typ_specs)), function(i) {
+  ev <- build_arm_events(typ_subj, typ_specs$dis_vl[i], typ_specs$n_days[i])
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(modMf), events = ev,
+    covsInterpolation = "locf", returnType = "data.frame"
+  )
+  out$label <- typ_specs$label[i]
+  out
+}))
+
+stopifnot(!anyNA(typ_sim$Cc))
+stopifnot(all(typ_sim$Cc >= -1e-6 * max(typ_sim$Cc)))
+# Longer regimens accumulate to higher end-of-treatment concentrations
+eot <- typ_sim |>
+  dplyr::group_by(label) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop")
+cmax_vl14 <- eot$cmax[eot$label == "VL 14-day"]
+cmax_pkdl42 <- eot$cmax[eot$label == "PKDL 42-day"]
+stopifnot(cmax_pkdl42 > cmax_vl14)
+
+ggplot(typ_sim, aes(time, Cc, colour = label)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Concentration (mg/L)", colour = "Regimen",
+       title = "Typical miltefosine profiles by regimen (Eastern African woman)") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# Stochastic cohorts and AUC validation against Table 2
+
+For each region, indication, and treatment duration, a virtual cohort is
+simulated with between-subject variability, and the individual
+AUC~0-inf~ is computed with PKNCA. The cohort medians are compared against the
+simulated AUC~0-inf~ medians reported in Table 2 of Chu et al. (2026). A
+mis-transcribed clearance, dose, bioavailability term, or allometric reference
+would move these medians by tens of percent.
+
+```{r cohorts}
+n_arm <- 150L
+arm_specs <- tibble::tribble(
+  ~indication, ~region,          ~dis_vl, ~n_days, ~ref_auc,
+  "VL",        "Eastern Africa", 1L,      14L,     388,
+  "VL",        "India",          1L,      14L,     438,
+  "VL",        "Eastern Africa", 1L,      28L,     929,
+  "VL",        "India",          1L,      28L,     1055,
+  "PKDL",      "Eastern Africa", 0L,      21L,     894,
+  "PKDL",      "India",          0L,      21L,     1006,
+  "PKDL",      "Eastern Africa", 0L,      28L,     1156,
+  "PKDL",      "India",          0L,      28L,     1305,
+  "PKDL",      "Eastern Africa", 0L,      42L,     1671,
+  "PKDL",      "India",          0L,      42L,     1875
+) |>
+  dplyr::mutate(arm = sprintf("%s %s %d-day", indication, region, n_days))
+
+cohort_events <- dplyr::bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  subj <- sample_wocbp(arm_specs$region[i], n_arm, id_offset = i * 1000L)
+  ev <- build_arm_events(subj, arm_specs$dis_vl[i], arm_specs$n_days[i])
+  ev$arm <- arm_specs$arm[i]
+  ev
+})) |>
+  as.data.frame()
+
+cohort_sim <- rxode2::rxSolve(
+  modMf, events = cohort_events,
+  keep = c("arm", "region"),
+  covsInterpolation = "locf", returnType = "data.frame"
+)
+stopifnot(!anyNA(cohort_sim$Cc))
+stopifnot(all(cohort_sim$Cc >= -1e-6 * max(cohort_sim$Cc)))
+```
+
+```{r pknca}
+run_arm_nca <- function(arm_name) {
+  cnc <- cohort_sim |>
+    dplyr::filter(arm == arm_name) |>
+    dplyr::select(id, time, Cc, arm)
+  # Defensive time-zero record per subject
+  cnc <- dplyr::bind_rows(
+    cnc,
+    cnc |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, time)
+  # Keep the rise plus the terminal tail (post-peak values above a relative floor)
+  cnc <- cnc |>
+    dplyr::group_by(id) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  dse <- cohort_events |>
+    dplyr::filter(arm == arm_name, evid == 1L) |>
+    dplyr::select(id, time, amt, arm)
+
+  conc_obj <- PKNCA::PKNCAconc(cnc, Cc ~ time | arm + id, concu = "mg/L", timeu = "day")
+  dose_obj <- PKNCA::PKNCAdose(dse, amt ~ time | arm + id, doseu = "mg")
+  ivs <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = ivs))
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD == "aucinf.obs") |>
+    dplyr::group_by(arm) |>
+    dplyr::summarise(aucinf.obs = median(PPORRES, na.rm = TRUE), .groups = "drop")
+}
+
+nca_tidy <- dplyr::bind_rows(lapply(arm_specs$arm, run_arm_nca))
+
+nca_ref <- arm_specs |>
+  dplyr::transmute(arm, aucinf.obs = ref_auc)
+
+auc_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tidy,
+  reference = nca_ref,
+  by = "arm",
+  units = c(aucinf.obs = "mg*day/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  auc_cmp,
+  caption = "Simulated vs. published median AUC(0-inf) (Table 2 of Chu 2026). * differs from reference by >20%."
+)
+```
+
+```{r auc-assertions}
+# Structural gate: the cohort-median AUC(0-inf) tracks Table 2 within 20% in
+# every arm. A mis-transcribed CL, dose, bioavailability term, or allometric
+# reference fat-free mass moves these medians well beyond that.
+pct <- as.numeric(gsub("[^0-9.-]", "", auc_cmp$`% diff`))
+stopifnot(all(!is.na(pct)))
+stopifnot(max(abs(pct)) < 20)
+# Indian exposure exceeds Eastern African exposure for the same regimen
+# (18% bioavailability covariate plus the leaner Indian body size).
+vl28 <- nca_tidy$aucinf.obs[match(c("VL India 28-day", "VL Eastern Africa 28-day"), nca_tidy$arm)]
+stopifnot(vl28[1] > vl28[2])
+```
+
+# Assumptions and deviations
+
+* **Cutaneous-leishmaniasis (CL) model not reproduced.** The CL simulations of
+  Chu et al. (2026) (Supplement Table S2) used an *unmodified* three-compartment
+  Colombian miltefosine model from Kip et al. (2018, *J Antimicrob Chemother*
+  73:2104-2111, doi:10.1093/jac/dky143). Only that paper's plasma-disposition
+  half is shown in Table S2; the full Kip 2018 model additionally carries an
+  intracellular PBMC effect compartment. Reproducing a plasma-only reduction of
+  Kip 2018 here would duplicate (and truncate) a model whose proper home is a
+  dedicated Kip 2018 extraction, so the CL arm is deliberately out of scope for
+  this file.
+* **Residual error not in Table S1.** The re-estimation Table S1 omits the
+  residual-error estimate. The proportional residual SD (`propSd = 0.31`) is
+  carried from the Chu 2024 Eastern African fit on the same source data (Chu
+  2024 Table 5). It does not affect the AUC validation, which is computed from
+  the smooth individual profiles.
+* **COVF,VL read as a fractional decrease.** Table S1 labels the VL first-week
+  bioavailability term "Relative change in F during the first week of treatment
+  in VL patients (COVF,VL) = 0.67". Consistent with the parent Chu 2024
+  parameterization (where the term was a "relative decrease" of 0.69,
+  multiplier 0.31), it is implemented as a first-week multiplier of
+  1 - 0.67 = 0.33 in VL; PKDL has no first-week reduction.
+* **Q/F unit.** Table S1 prints the intercompartmental clearance unit as "L/h";
+  this is a typo for L/day (the entire model is parameterized in days). The
+  value 0.163 is used directly in L/day.
+* **Geographical bioavailability (COVF,GEO) applied to both VL and PKDL.** The
+  fixed 18% higher Indian bioavailability was quantified in prior PKDL work, but
+  Table 2 shows the ~13% higher Indian exposure in both VL and PKDL simulations,
+  so it is applied whenever `RACE_INDIAN = 1`.
+* **Virtual cohort.** Patient-level data are not public. Fat-free mass and body
+  weight are sampled from the Table 1 medians and IQRs; fat-free mass (not the
+  full Janmahasatian/Al-Sallami derivation) is used directly as the model's
+  body-size covariate.
+```

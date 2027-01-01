@@ -86,7 +86,7 @@ str(readModelDb("Hoeben_2026_calaspargasePegol_human_tgi")()$population)
 | `ldrug_slope` (slp) | 3.22e-5 L/IU/h (IIV SD 0.359) | Table 1, Mice PKPD TGI |
 | `ldamage_transit` (1/tau) | 1/41.1 1/h | Table 1, Mice PKPD TGI (tau = 41.1 h) |
 | `lrbase_tumor` (W0) | 152 mm^3 (IIV SD 0.114) | Table 1, Mice PKPD TGI |
-| `psi` | 20 (fixed) | Table 1, Mice PKPD TGI |
+| `pow_growth_switch` | 20 (fixed) | Table 1, Mice PKPD TGI |
 | `addSd_tumor_vol`, `propSd_tumor_vol` | 0.827 mm^3, 0.437 | Table 1, RUV1 / RUV2 |
 | Human PK structure: linear CL + saturable Vmax/Km elimination, saturable VmaxTR/KmTR transfer to the periphery, k21 return | -- | Methods "PK Model in Pediatric and Adult Patients with ALL"; Figure 5 |
 | `lvc`, `lcl` | 1.78 L (IIV SD 0.150), 0.00245 L/h (IIV SD 0.441) | Table 1, Human PK |

@@ -402,14 +402,14 @@ alt <- rxode2::rxode2({
   cl <- exp(lcl) * (WT / 70)^0.75
   vc <- exp(lvc) * (WT / 70)
   ka <- exp(lka)
-  ffo <- (FADULT == 0) * exp(lffo) * cov_child_ffo^(1 - CHILD) +
-    (FADULT == 1) * (CHILD * exp(lffo) + (1 - CHILD) * cov_child_ffo) +
-    (FADULT == 2) * exp(lffo) * (1 - cov_child_ffo * (1 - CHILD))
+  f_first_order <- (FADULT == 0) * exp(lf_first_order) * cov_child_f_first_order^(1 - CHILD) +
+    (FADULT == 1) * (CHILD * exp(lf_first_order) + (1 - CHILD) * cov_child_f_first_order) +
+    (FADULT == 2) * exp(lf_first_order) * (1 - cov_child_f_first_order * (1 - CHILD))
   d/dt(depot) <- -ka * depot
   d/dt(central) <- ka * depot - cl / vc * central
-  f(depot) <- ffo
+  f(depot) <- f_first_order
   alag(depot) <- exp(ltlag)
-  f(central) <- 1 - ffo
+  f(central) <- 1 - f_first_order
   dur(central) <- exp(ld2)
   Cc <- central / vc * 1000
   rbase <- exp(lrbase) * (IGF1_BL / 32.3)^cov_igf1_bl_rbase

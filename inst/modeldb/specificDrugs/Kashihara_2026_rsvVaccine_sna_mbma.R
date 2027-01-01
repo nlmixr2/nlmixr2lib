@@ -164,6 +164,8 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
   # signed and small; the slopes are positive. Reported standard errors and
   # 95% confidence intervals are carried in the trailing comments.
   # ==========================================================================
+  paper_specific_parameters <- c("tve_ref_ari", "tve_ref_lrtd2", "tve_ref_lrtd3")
+
   ini({
     # ----- Severity-specific intercepts -------------------------------------
     # The transformed VE when the vaccine and placebo arms have equal SNA

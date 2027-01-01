@@ -91,6 +91,8 @@ Khosravan_2021_sunitinib_nausea <- function() {
     notes = "Baseline demographics from Khosravan 2021 Table 1 (continuous, n = 506) and Online Resource 3 (categorical). Table 1's median/range column is garbled for weight, height, creatinine clearance and diastolic BP (e.g. a median weight of 38.8 kg against a mean of 71.8 kg), so only the means and the age, BSA and laboratory ranges are used. 35 of the 506 patients were children (ADVL0612). 502 patients in the logistic analyses; worst nausea grade 0/1/2/3 in 348/111/36/7 patients (Results, Categorical safety endpoints)."
   )
 
+  paper_specific_parameters <- c("nausea_base1", "nausea_base2", "nausea_base3")
+
   ini({
     # ---- Upstream sunitinib PK (Khosravan 2021 Table 2 and Eqs. 2-3) ----
     # Held fixed: the PK-PD models were fitted sequentially on the final

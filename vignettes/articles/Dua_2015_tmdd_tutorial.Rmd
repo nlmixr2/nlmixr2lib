@@ -150,7 +150,7 @@ its `kint`).
 |---|---|---|---|
 | 6 | `central` (total drug amount) | nmol/kg | `(L/kg) x (1/day) x nM` = nmol/kg/day |
 | 6 | `peripheral1` (tissue drug amount, = Lt x Vc) | nmol/kg | `(1/day) x (L/kg) x nM` or `(1/day) x nmol/kg` |
-| 6 | `total_target` | nM | `nM/day` (`ksyn`) or `(1/day) x nM` |
+| 6 | `target_total` | nM | `nM/day` (`ksyn`) or `(1/day) x nM` |
 | 7 | all nine states | nM | `(1/day) x nM`, or `(1/(nM day)) x nM x nM` for binding |
 
 The Model 6 Michaelis-Menten term `Vmax_M * Lc / (Kss_M + Lc)` has
@@ -168,7 +168,7 @@ indefinitely, because `kins = kouts * Rs0`.
 tight <- list(rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
 ev0 <- rxode2::et(seq(0, 100, by = 1))
 s0 <- do.call(rxode2::rxSolve, c(list(m6, ev0, returnType = "data.frame"), tight))
-stopifnot(max(abs(s0$total_target / 0.00657 - 1)) < 1e-8, max(abs(s0$central)) == 0)
+stopifnot(max(abs(s0$target_total / 0.00657 - 1)) < 1e-8, max(abs(s0$central)) == 0)
 ```
 
 ## Single 10 mg/kg dose (Supplement Model 6 regimen)
@@ -181,7 +181,7 @@ ev6 <- rxode2::et(amt = dose6, cmt = "central") |> rxode2::et(grid6)
 s6 <- do.call(rxode2::rxSolve, c(list(m6, ev6, returnType = "data.frame"), tight))
 
 s6 |>
-  dplyr::select(time, `Free drug Lc` = Cc, `Total drug Ltot` = ctot, `Total soluble target` = total_target) |>
+  dplyr::select(time, `Free drug Lc` = Cc, `Total drug Ltot` = Cc_total, `Total soluble target` = target_total) |>
   tidyr::pivot_longer(-time) |>
   ggplot(aes(time, value)) +
   geom_line() +
@@ -204,7 +204,7 @@ implementation.
 ```{r m6-archetype, message = FALSE}
 s6_nomem <- do.call(
   rxode2::rxSolve,
-  c(list(m6, ev6, params = c(lrtot_mem = log(1e-15)), returnType = "data.frame"), tight)
+  c(list(m6, ev6, params = c(ltarget_mem_total = log(1e-15)), returnType = "data.frame"), tight)
 )
 
 kss <- (169 + 0.170) / 30.2 # Supplement Model 4/6: Kss = (koff + kep)/kon
@@ -212,11 +212,11 @@ arch <- readModelDb("PK_2cmt_tmdd_qss") |>
   rxode2::zeroRe() |>
   rxode2::ini(
     lcl = log(0.046 * VC), lvc = log(VC), lvp = log(VC * 0.902 / 0.725), lq = log(0.902 * VC),
-    lt0 = log(0.00657), lkdeg = log(17.3), lkint = log(0.170), lkss = log(kss)
+    lrbase_target = log(0.00657), lkdeg = log(17.3), lkint = log(0.170), lkss = log(kss)
   )
 s_arch <- do.call(rxode2::rxSolve, c(list(arch, ev6, returnType = "data.frame"), tight))
 
-rel_arch <- max(abs(s_arch$Cc / s6_nomem$ctot - 1))
+rel_arch <- max(abs(s_arch$Cc / s6_nomem$Cc_total - 1))
 rel_arch
 stopifnot(nrow(s_arch) == nrow(s6_nomem), rel_arch < 1e-6)
 ```
@@ -230,7 +230,7 @@ The flux is integrated with the trapezoidal rule on the dense log grid, which
 limits the closure to about 1e-5 (measured 6e-6).
 
 ```{r m6-massbalance}
-flux6 <- with(s6, VC * (0.046 * Cc + total_target * 0.170 * Cc / (kss + Cc) +
+flux6 <- with(s6, VC * (0.046 * Cc + target_total * 0.170 * Cc / (kss + Cc) +
   0.002 * 0.170 * Cc / ((169 + 0.170) / 30.2 + Cc)))
 cum6 <- c(0, cumsum(diff(s6$time) * (head(flux6, -1) + tail(flux6, -1)) / 2))
 closure6 <- (s6$central + s6$peripheral1 + cum6) / dose6 - 1
@@ -251,7 +251,7 @@ auc_free <- function(sim) sum(diff(sim$time) * (head(sim$Cc, -1) + tail(sim$Cc, 
 dose_tab <- lapply(c(0.01, 0.1, 1, 10), function(d) {
   ev <- rxode2::et(amt = mgkg_to_nmolkg(d), cmt = "central") |> rxode2::et(grid6)
   with_m <- do.call(rxode2::rxSolve, c(list(m6, ev, returnType = "data.frame"), tight))
-  no_m <- do.call(rxode2::rxSolve, c(list(m6, ev, params = c(lrtot_mem = log(1e-15)), returnType = "data.frame"), tight))
+  no_m <- do.call(rxode2::rxSolve, c(list(m6, ev, params = c(ltarget_mem_total = log(1e-15)), returnType = "data.frame"), tight))
   tibble::tibble(
     `Dose (mg/kg)` = d,
     `Free-drug AUC with membrane target (nM day)` = auc_free(with_m),
@@ -372,7 +372,7 @@ s7_red <- do.call(
 arch1 <- readModelDb("PK_1cmt_tmdd_full") |>
   rxode2::zeroRe() |>
   rxode2::ini(
-    lcl = log(0.024), lvc = log(1), lt0 = log(0.03), lkdeg = log(0.823),
+    lcl = log(0.024), lvc = log(1), lrbase_target = log(0.03), lkdeg = log(0.823),
     lkint = log(0.201), lkon = log(0.592), lkoff = log(0.9)
   )
 s_arch1 <- do.call(rxode2::rxSolve, c(list(arch1, ev7, returnType = "data.frame"), tight))
@@ -391,7 +391,7 @@ central compartment, so central exposure can only be higher.
 ```{r m7-fcrn}
 s7_nofc <- do.call(
   rxode2::rxSolve,
-  c(list(m7, ev7, params = c(lrtot_fcrn = log(1e-15)), returnType = "data.frame"), tight)
+  c(list(m7, ev7, params = c(lfcrn_total = log(1e-15)), returnType = "data.frame"), tight)
 )
 cmp7 <- dplyr::bind_rows(
   dplyr::mutate(s7, scenario = "FcRn 0.05 nM (Supplement Model 7)"),

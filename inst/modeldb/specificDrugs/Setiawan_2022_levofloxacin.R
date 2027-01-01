@@ -193,7 +193,7 @@ Setiawan_2022_levofloxacin <- function() {
     #    total concentration and Cu the unbound concentration behind the
     #    fAUC0-24/MIC >= 80 target.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

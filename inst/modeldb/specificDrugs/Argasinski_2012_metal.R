@@ -49,7 +49,7 @@ Argasinski_2012_metal <- function() {
 
   paper_specific_parameters <- c(
     "brate",
-    "dc",
+    "rate_intake_toxic_particles",
     "ddeath1",
     "ddeath2",
     "ddeath3",
@@ -164,7 +164,7 @@ Argasinski_2012_metal <- function() {
     #     run. Default is the validated high-toxicity scenario (Fig. 3); the
     #     vignette also runs dc = 1 (Fig. 1) and dc = 9 (Fig. 2). Biologically
     #     sensible scenarios keep the per-cell absorption probability dc/N <= 1.
-    dc <- fixed(34) ; label("Toxic particles presented to the gut per time unit; high-toxicity scenario (count/time_unit)") # Methods / Fig. 3: delta_C(t) = 34 (Fig. 1 uses 1, Fig. 2 uses 9)
+    rate_intake_toxic_particles <- fixed(34) ; label("Toxic particles presented to the gut per time unit; high-toxicity scenario (count/time_unit)") # Methods / Fig. 3: delta_C(t) = 34 (Fig. 1 uses 1, Fig. 2 uses 9)
   })
 
   model({
@@ -174,7 +174,7 @@ Argasinski_2012_metal <- function() {
     # also the percentage of the uncontaminated gut epithelium that survives.
     # ===================================================================
     N <- nclass1 + nclass2 + nclass3 + nclass4 + nclass5
-    absorp <- dc / N # delta_C(t) / N(t): probability a surviving cell absorbs a toxic particle (<= 1 for sensible scenarios)
+    absorp <- rate_intake_toxic_particles / N # delta_C(t) / N(t): probability a surviving cell absorbs a toxic particle (<= 1 for sensible scenarios)
 
     # ===================================================================
     # Contamination-class ODE system (Methods, simplified forms). For each

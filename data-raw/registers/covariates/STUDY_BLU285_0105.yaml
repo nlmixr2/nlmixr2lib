@@ -1,4 +1,5 @@
-names: STUDY_BLU285_0105
+names:
+- STUDY_BLU285_0105
 type: binary
 scope: specific
 units: (binary)

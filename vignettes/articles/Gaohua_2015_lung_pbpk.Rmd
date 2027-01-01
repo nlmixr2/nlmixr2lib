@@ -556,7 +556,7 @@ says was "predicted using a QSAR approach" but never prints for any compound.
 All three compounds here are non-volatile crystalline solids, for which
 `H -> 0` and therefore `K_AF -> 0`: the alveolar-air compartment holds no
 drug, the effective fluid volume `V_AF` collapses to `V_F`, and the
-ventilation terms of equations 3, 21 and 24 drop out. `kaf` is shipped as a
+ventilation terms of equations 3, 21 and 24 drop out. `kp_air_fluid` is shipped as a
 parameter fixed at zero so the ventilation limb can be switched on for a
 volatile compound.
 

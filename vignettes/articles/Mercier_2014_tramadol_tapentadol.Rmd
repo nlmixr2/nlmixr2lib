@@ -109,7 +109,7 @@ and tramadol) as in placebo."
 | `cov_tramadol_emax` (tramadol Emax amplitude on R) | 0.980 | Table 3 thetaTrm = 0.980 (SE 0.144) |
 | `cov_tapentadol_emax` (tapentadol per-arm amplitude on R) | 0.259 | Table 3 thetaTap = 0.259 (SE 0.018) |
 | `led50_tramadol` (log tramadol ED50, mg/day) | log(184) | Table 3 ED50 = 184 mg (SE 66) |
-| `lkel` (log onset rate, 1/week) | log(0.571) | Table 3 k = 0.571 /week (SE 0.015); t_half = ln(2)/k = 1.21 weeks |
+| `lkonset` (log onset rate, 1/week) | log(0.571) | Table 3 k = 0.571 /week (SE 0.015); t_half = ln(2)/k = 1.21 weeks |
 | `eta_study_e0` (between-study variance on Base) | 0.098 | Table 3 omega_Base = 0.313 (SD); variance = 0.313^2 |
 | `eta_study_emax` (between-study variance on R) | 0.004225 | Table 3 omega_RPla = 0.065 (SD); variance = 0.065^2 |
 | `addSd` (residual SD, VAS/continuous scale) | 0.260 | Table 3 sigma_1 (VAS) |
@@ -441,7 +441,7 @@ ggplot(env_summary, aes(x = time)) +
   Table 3 reports a single common `k = 0.571 /week` because the Results
   paragraph 2 (page 38) reports "the onset of effect was found to be as fast
   in the active groups (tapentadol and tramadol) as in placebo." This file
-  therefore uses a single `k` (encoded as canonical `lkel`) applied to all
+  therefore uses a single `k` (encoded as canonical `lkonset`) applied to all
   treatment groups; the model does not carry drug-specific `k_D_drug` shifts.
 
 * **Oxycodone active-control arms omitted.** Six tapentadol trials were

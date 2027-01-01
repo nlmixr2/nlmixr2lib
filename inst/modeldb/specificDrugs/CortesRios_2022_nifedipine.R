@@ -41,17 +41,9 @@ CortesRios_2022_nifedipine <- function() {
     "acro12",
     "amp24",
     "acro24",
-    "kout_sbp",
-    "kout_dbp",
-    "ka",
-    "amp_ka",
     "acro_ka",
-    "fvd",
-    "ic50",
-    "imax",
-    "hill",
+    "ratio_fdepot_vc",
     "kelim",
-    "amp_kelim",
     "acro_kelim"
   )
   population <- list(
@@ -95,7 +87,7 @@ CortesRios_2022_nifedipine <- function() {
     label("Amplitude of the circadian elimination rate (1/h)") # Table D, nifedipine 'Ae' = 0.254
     acro_kelim <- -10.582
     label("Acrophase of the circadian elimination rate, radians (unitless)") # Table D, nifedipine 'Oe' = -10.582
-    fvd <- fixed(0.00638)
+    ratio_fdepot_vc <- fixed(0.00638)
     label("Bioavailability over volume of distribution F/Vd (1/L)") # Table C, nifedipine 'F/Vd' = 0.00638 (F=89%, Vd=139.43 L)
     ic50 <- fixed(1.42)
     label("Concentration for 50% inhibition, literature value used as a plain number (unitless)") # Table C, nifedipine 'IC50' = 1.42 nM [nifedipine]
@@ -118,7 +110,7 @@ CortesRios_2022_nifedipine <- function() {
     ket <- kelim + amp_kelim * cos(2 * pi / 24 * t + acro_kelim)
     # One-compartment PK (Eqs 4-5); central carries concentration (F/Vd lumped).
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- fvd * depot * kat - ket * central
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - ket * central
     # Fractional inhibition of BP production by the drug concentration (Eqs 6-7).
     inh <- imax * central^hill / (ic50^hill + central^hill)
     # Indirect-response systolic and diastolic blood pressure.

@@ -46,7 +46,12 @@ Braniff_2025_lorlatinib_qsp <- function() {
   # is used by Minucci_2024_CART_qsp.R for its CAR T-cell phenotype states.
   # cycling_cells and damaged_cells1..damaged_cells5 are canonical.
   paper_specific_compartments <- c("palk", "ras", "perk", "pakt", "ps6")
-  paper_specific_parameters <- c("lkg0")
+  paper_specific_parameters <- c(
+    "lratio_necrotic_proliferating",
+    "f_necrotic_core_initial",
+    "lthickness_proliferating_shell",
+    "f_offset_necrotic_stasis"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The signaling species are normalised to their
@@ -242,16 +247,16 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # ---------------------------------------------------------------------
     # Shell-and-core tumor growth. Braniff 2025 Supplement S1 and Figure 1.
     # ---------------------------------------------------------------------
-    lkg0            <- fixed(log(0.646))   ; label("Basal net growth rate of the proliferating shell kg0 (1/day)")              # Braniff 2025 Table S1 range 0.1 to 1.5 1/day; reference value = 39% of the range, digitised from Figure 6a (responder median ~41%, non-responder median ~36%)
-    ltau_necrotic   <- fixed(log(0.212))   ; label("Per-compartment transit time of the necrotic clearance chain tau (day)")    # Braniff 2025 Table S1 range 0.04 to 0.9 day; reference value = 20% of the range, digitised from the Figure S2 marginal (sharply right-skewed, peaked near the lower bound). Figure 1 labels the Nn1->...->Nn4->0 transitions with rate 1/tau.
-    lrho_core       <- fixed(log(0.582))   ; label("Core-shell ratio rho_core = sum(necrotic) / proliferating (unitless)")      # Braniff 2025 Table S3 range 0.15 to 0.75; reference value = 72% of the range, digitised from the Figure S2 marginal (strongly left-skewed, peaked near the upper bound)
-    ldelta_shell    <- fixed(log(3.652))   ; label("Proliferating shell thickness delta_shell (mm)")                            # Braniff 2025 Table S3 range 0.07 to 1.3 cm = 0.7 to 13 mm; reference value = 24% of the range, digitised from Figure 6a (responder median ~27%, non-responder median ~19%). Expressed in mm here so it shares units with the SLD output.
-    phi_n0          <- fixed(0.5294)       ; label("Fraction of the necrotic mass initially in the core-entry compartment (unitless)") # Braniff 2025 Supplement S2 randomises phi_n0 uniformly on [phi_n0_min, 1] where phi_n0_min = 1 - 4 * kg0 * tau * Np0 / NnTot; the reference value is the MEAN of that uniform distribution for this parameter set (phi_n0_min = 0.0587). Not a published point estimate.
+    lkgrow_basal            <- fixed(log(0.646))   ; label("Basal net growth rate of the proliferating shell kg0 (1/day)")              # Braniff 2025 Table S1 range 0.1 to 1.5 1/day; reference value = 39% of the range, digitised from Figure 6a (responder median ~41%, non-responder median ~36%)
+    lmtt_necrotic_compartment   <- fixed(log(0.212))   ; label("Per-compartment transit time of the necrotic clearance chain tau (day)")    # Braniff 2025 Table S1 range 0.04 to 0.9 day; reference value = 20% of the range, digitised from the Figure S2 marginal (sharply right-skewed, peaked near the lower bound). Figure 1 labels the Nn1->...->Nn4->0 transitions with rate 1/tau.
+    lratio_necrotic_proliferating       <- fixed(log(0.582))   ; label("Core-shell ratio rho_core = sum(necrotic) / proliferating (unitless)")      # Braniff 2025 Table S3 range 0.15 to 0.75; reference value = 72% of the range, digitised from the Figure S2 marginal (strongly left-skewed, peaked near the upper bound)
+    lthickness_proliferating_shell    <- fixed(log(3.652))   ; label("Proliferating shell thickness delta_shell (mm)")                            # Braniff 2025 Table S3 range 0.07 to 1.3 cm = 0.7 to 13 mm; reference value = 24% of the range, digitised from Figure 6a (responder median ~27%, non-responder median ~19%). Expressed in mm here so it shares units with the SLD output.
+    f_necrotic_core_initial          <- fixed(0.5294)       ; label("Fraction of the necrotic mass initially in the core-entry compartment (unitless)") # Braniff 2025 Supplement S2 randomises phi_n0 uniformly on [phi_n0_min, 1] where phi_n0_min = 1 - 4 * kg0 * tau * Np0 / NnTot; the reference value is the MEAN of that uniform distribution for this parameter set (phi_n0_min = 0.0587). Not a published point estimate.
 
     # ---------------------------------------------------------------------
     # Fixed structural constants.
     # ---------------------------------------------------------------------
-    eps_bifurc  <- fixed(0.015)   ; label("Offset of the necrotic fraction below its stasis value (unitless)")                  # Braniff 2025 Supplement S2: "We thus require that (1 - epsilon) * phi_n^SS = phi_n to ensure a positive growth rate; here we use epsilon = 0.015."
+    f_offset_necrotic_stasis  <- fixed(0.015)   ; label("Offset of the necrotic fraction below its stasis value (unitless)")                  # Braniff 2025 Supplement S2: "We thus require that (1 - epsilon) * phi_n^SS = phi_n to ensure a positive growth rate; here we use epsilon = 0.015."
     v_tumor_cell    <- fixed(1e-5)    ; label("Volume of a single tumor cell (mm^3)")                                               # Braniff 2025 Supplement S1: "can be converted to a volume by assuming 1e5 cells per uL", i.e. 1 cell = 1e-5 uL = 1e-5 mm^3
     mw_drug     <- fixed(406.41)  ; label("Molar mass of lorlatinib (g/mol)")                                                   # Physical constant for lorlatinib (C21H19FN6O2); required because Braniff Table S1 reports IC50 in nM while the PK model returns mg/L. Not a Braniff parameter - see vignette Errata.
 
@@ -288,10 +293,10 @@ Braniff_2025_lorlatinib_qsp <- function() {
     hill_apop    <- exp(lhill_apop)
     kc50_apop    <- exp(lkc50_apop)
     kkill_scale  <- exp(lkkill_scale)
-    kg0          <- exp(lkg0)
-    tau_necrotic <- exp(ltau_necrotic)
-    rho_core     <- exp(lrho_core)
-    delta_shell  <- exp(ldelta_shell)
+    kgrow_basal          <- exp(lkgrow_basal)
+    mtt_necrotic_compartment <- exp(lmtt_necrotic_compartment)
+    ratio_necrotic_proliferating     <- exp(lratio_necrotic_proliferating)
+    thickness_proliferating_shell  <- exp(lthickness_proliferating_shell)
 
     # =====================================================================
     # 1. Derived tumor-geometry and initial-condition quantities.
@@ -317,22 +322,22 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # Proliferating-cell count implied by the shell thickness and the
     # core-shell ratio (Braniff Supplement S2, "Initial condition
     # randomization (a)"): delta_shell = r_total - r_core.
-    np0    <- (delta_shell / rad_const) ^ 3 /
-              ((1 + rho_core) ^ (1 / 3) - rho_core ^ (1 / 3)) ^ 3
-    nn_tot <- rho_core * np0
+    np0    <- (thickness_proliferating_shell / rad_const) ^ 3 /
+              ((1 + ratio_necrotic_proliferating) ^ (1 / 3) - ratio_necrotic_proliferating ^ (1 / 3)) ^ 3
+    nn_total <- ratio_necrotic_proliferating * np0
 
     # Necrotic FRACTION phi_n and its stasis value. Braniff Supplement S2:
     # phi_n = rho_core / (1 + rho_core), and ke is assigned so that
     # (1 - eps) * phi_n^SS = phi_n, which places the tumor just on the
     # growing side of the growth/clearance bifurcation.
-    phi_n     <- rho_core / (1 + rho_core)
-    phi_n_ss  <- phi_n / (1 - eps_bifurc)
-    ke_necrotic <- 1 / ((1 / kg0) * (phi_n_ss / (1 - phi_n_ss)) -
-                        4 * tau_necrotic)
+    phi_n     <- ratio_necrotic_proliferating / (1 + ratio_necrotic_proliferating)
+    phi_n_ss  <- phi_n / (1 - f_offset_necrotic_stasis)
+    ke_necrotic <- 1 / ((1 / kgrow_basal) * (phi_n_ss / (1 - phi_n_ss)) -
+                        4 * mtt_necrotic_compartment)
 
     # Necrotic clearance-chain transit rate (Braniff Figure 1 labels the
     # Nn1 -> ... -> Nn4 -> 0 transitions 1/tau).
-    ktr <- 1 / tau_necrotic
+    ktr <- 1 / mtt_necrotic_compartment
 
     # =====================================================================
     # 2. Lorlatinib PK (Braniff Supplement S1, first equation block).
@@ -419,11 +424,11 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    here; it satisfies Table S3 and reproduces Figure 4b. See the
     #    vignette "Assumptions and deviations" for the full falsification.
     # =====================================================================
-    grow  <- kg0 * (1 - kkill) * cycling_cells
+    grow  <- kgrow_basal * (1 - kkill) * cycling_cells
     clear <- ktr * damaged_cells5
-    kn    <- (rho_core * grow + clear) / ((1 + rho_core) * cycling_cells)
+    kn    <- (ratio_necrotic_proliferating * grow + clear) / ((1 + ratio_necrotic_proliferating) * cycling_cells)
 
-    d/dt(cycling_cells)  <- (1 - kkill) * kg0 * cycling_cells -
+    d/dt(cycling_cells)  <- (1 - kkill) * kgrow_basal * cycling_cells -
                             kn * cycling_cells
     d/dt(damaged_cells1) <- kn * cycling_cells - ke_necrotic * damaged_cells1
     d/dt(damaged_cells2) <- ke_necrotic * damaged_cells1 - ktr * damaged_cells2
@@ -435,11 +440,11 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # rho_core * Np0 is split between the core-entry compartment (fraction
     # phi_n0) and the four clearance-delay compartments (equal shares).
     cycling_cells(0)  <- np0
-    damaged_cells1(0) <- phi_n0 * nn_tot
-    damaged_cells2(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells3(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells4(0) <- (1 - phi_n0) * nn_tot / 4
-    damaged_cells5(0) <- (1 - phi_n0) * nn_tot / 4
+    damaged_cells1(0) <- f_necrotic_core_initial * nn_total
+    damaged_cells2(0) <- (1 - f_necrotic_core_initial) * nn_total / 4
+    damaged_cells3(0) <- (1 - f_necrotic_core_initial) * nn_total / 4
+    damaged_cells4(0) <- (1 - f_necrotic_core_initial) * nn_total / 4
+    damaged_cells5(0) <- (1 - f_necrotic_core_initial) * nn_total / 4
 
     # =====================================================================
     # 6. Observations.
@@ -449,9 +454,9 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    shell-and-core mass"), reported in mm to match the clinical
     #    endpoint axis of Figure 4a. Cc is plasma lorlatinib in ng/mL.
     # =====================================================================
-    n_tot <- cycling_cells + damaged_cells1 + damaged_cells2 +
+    n_total <- cycling_cells + damaged_cells1 + damaged_cells2 +
              damaged_cells3 + damaged_cells4 + damaged_cells5
-    sld   <- 2 * rad_const * n_tot ^ (1 / 3)
+    sld   <- 2 * rad_const * n_total ^ (1 / 3)
     Cc    <- conc_mgl * 1000
 
     Cc  ~ prop(propSd)

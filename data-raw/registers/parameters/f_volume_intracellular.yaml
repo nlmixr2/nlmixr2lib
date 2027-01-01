@@ -1,0 +1,16 @@
+names:
+- f_volume_intracellular
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_volume_intracellular: Intracellular fraction of the tissue or culture volume.
+example_models:
+- Foehrenbacher_2013_PR104_cellular.R
+- Hong_2019_evofosfamide_cellular.R
+former_names:
+- name: phicell
+  now: f_volume_intracellular
+  models: 2
+  step: grandfathered-list
+gloss: intracellular volume fraction
+section: Parameters shared within one model lineage

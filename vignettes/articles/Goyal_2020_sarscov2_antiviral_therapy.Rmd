@@ -325,8 +325,8 @@ rather than shipped as separate files, for the reasons given:
   (fold-EC50 increases 2.4, 5.0 and 5.6; mutation probability 1e-5). It is a
   sensitivity extension of the packaged remdesivir model.
 * **Cellular immunotherapy (Fig. 10).** Modelled by multiplying the infected
-  cell death rate `delta` by 1.5, 2 or 3; this is a scenario on the
-  natural-history core (scale `delta` via its `ldelta` override), not a new
+  cell death rate `kdeath_infected` by 1.5, 2 or 3; this is a scenario on the
+  natural-history core (scale `kdeath_infected` via its `lkdeath_infected` override), not a new
   structure.
 
 # Assumptions and deviations

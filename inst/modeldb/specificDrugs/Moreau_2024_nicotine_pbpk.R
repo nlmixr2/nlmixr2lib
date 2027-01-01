@@ -95,12 +95,11 @@ Moreau_2024_nicotine_pbpk <- function() {
   # specimen checked against the Berkeley Madonna model code (Supplementary
   # Material 1).
   paper_specific_parameters <- c(
-    "br",
-    "dlc",
-    "ds",
+    "rate_breathing",
+    "diffusivity_nicotine_epithelium",
     "fpulm",
-    "ftb",
-    "furt",
+    "f_deposition_tracheobronchial",
+    "f_upper_respiratory_tract",
     "fvapor",
     "n_session",
     "npuffpersession",
@@ -108,16 +107,16 @@ Moreau_2024_nicotine_pbpk <- function() {
     "puff_int",
     "puffvolume",
     "sapulm",
-    "satb",
+    "sa_tracheobronchial",
     "saurt",
     "tmucepithpulm",
     "tmucepithta",
     "tmucepithtb",
     "tmucepithurt",
-    "tta",
-    "ttb",
-    "turt",
-    "tv"
+    "thickness_submucosa_transitional_airway",
+    "thickness_submucosa_tracheobronchial",
+    "thickness_submucosa_upper_respiratory_tract",
+    "sa_transitional_airway"
   )
 
   compartmentData <- list(
@@ -179,22 +178,22 @@ Moreau_2024_nicotine_pbpk <- function() {
     fq_tracheobronchial <- fixed(0.0075); label("Tracheobronchial blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QTBc = 0.0075'; Table 2 QTBc = 0.0075 (Campbell 2015)
     fq_alveolar <- fixed(0.0067); label("Pulmonary (alveolar) blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QALVc = 0.0067'; Table 2 QALVc = 0.0067 (Butler 1992)
 
-    tv <- fixed(1.3); label("Tidal volume (L)") # Supp Mat 1 'TV = 1.3'; Table 2 TV = 1.3 (Brown 1997)
-    ds <- fixed(0.15); label("Dead space in the lung (L)") # Supp Mat 1 'DS = 0.15'; Table 2 DS = 0.15 (Brown 1997)
-    br <- fixed(720); label("Breathing rate (1/h)") # Supp Mat 1 'BR = 720'; Table 2 BR = 720 (Brown 1997)
+    v_tidal <- fixed(1.3); label("Tidal volume (L)") # Supp Mat 1 'TV = 1.3'; Table 2 TV = 1.3 (Brown 1997)
+    v_dead_space <- fixed(0.15); label("Dead space in the lung (L)") # Supp Mat 1 'DS = 0.15'; Table 2 DS = 0.15 (Brown 1997)
+    rate_breathing <- fixed(720); label("Breathing rate (1/h)") # Supp Mat 1 'BR = 720'; Table 2 BR = 720 (Brown 1997)
 
     saurt <- fixed(154.8); label("Upper respiratory tract surface area (cm^2)") # Supp Mat 1 'SAurt = 154.8'; Table 2 SAurt = 154.8 (MPPD)
-    satb <- fixed(4440); label("Tracheobronchial surface area (cm^2)") # Supp Mat 1 'SAtb = 4440'; Table 2 SAtb = 4440 (MPPD)
-    sata <- fixed(6220); label("Transitional-airway surface area (cm^2)") # Supp Mat 1 'SAta = 6220'; Table 2 SAta = 6220 (Sarangapani 2002)
+    sa_tracheobronchial <- fixed(4440); label("Tracheobronchial surface area (cm^2)") # Supp Mat 1 'SAtb = 4440'; Table 2 SAtb = 4440 (MPPD)
+    sa_transitional_airway <- fixed(6220); label("Transitional-airway surface area (cm^2)") # Supp Mat 1 'SAta = 6220'; Table 2 SAta = 6220 (Sarangapani 2002)
     sapulm <- fixed(700146.6); label("Pulmonary region surface area (cm^2)") # Supp Mat 1 'SApulm = 700146.6'; Table 2 SApulm = 700146.6 (MPPD)
 
     tmucepithurt <- fixed(0.006); label("Mucus + epithelium thickness, upper respiratory tract (cm)") # Supp Mat 1 'TmucepithURT = 0.006'; Table 2 = 0.006 (Sarangapani 2002)
     tmucepithtb <- fixed(0.0066); label("Mucus + epithelium thickness, tracheobronchial (cm)") # Supp Mat 1 'TmucepithTB = 0.0066'; Table 2 = 0.0066
     tmucepithta <- fixed(0.001); label("Mucus + epithelium thickness, transitional airway (cm)") # Supp Mat 1 'TmucepithTA = 0.001'; Table 2 TmucepithTA = 0.001
     tmucepithpulm <- fixed(0.0005); label("Mucus + epithelium thickness, pulmonary (cm)") # Supp Mat 1 'TmucepithPULM = 0.0005'; Table 2 = 0.0005
-    turt <- fixed(0.012); label("Submucosa thickness, upper respiratory tract (cm)") # Supp Mat 1 'TURT = 0.012'; Table 2 TURT = 0.012 (Bogdanffy, personal communication)
-    ttb <- fixed(0.0132); label("Submucosa thickness, tracheobronchial (cm)") # Supp Mat 1 'TTB = 0.0132'; Table 2 TTB = 0.0132
-    tta <- fixed(0.002); label("Submucosa thickness, transitional airway (cm)") # Supp Mat 1 'TTA = 0.002'; Table 2 TTA = 0.002
+    thickness_submucosa_upper_respiratory_tract <- fixed(0.012); label("Submucosa thickness, upper respiratory tract (cm)") # Supp Mat 1 'TURT = 0.012'; Table 2 TURT = 0.012 (Bogdanffy, personal communication)
+    thickness_submucosa_tracheobronchial <- fixed(0.0132); label("Submucosa thickness, tracheobronchial (cm)") # Supp Mat 1 'TTB = 0.0132'; Table 2 TTB = 0.0132
+    thickness_submucosa_transitional_airway <- fixed(0.002); label("Submucosa thickness, transitional airway (cm)") # Supp Mat 1 'TTA = 0.002'; Table 2 TTA = 0.002
 
     fvol_liver <- fixed(0.0197); label("Liver volume; fraction of body weight (fraction)") # Supp Mat 1 'VLc = 0.0197'; Table 2 VLc = 0.0197 (ScitoVation database)
     fvol_arterial <- fixed(0.0142); label("Arterial blood volume; fraction of body weight (fraction)") # Supp Mat 1 'VArtc = 0.0142'; Table 2 VArtc = 0.0142
@@ -205,7 +204,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # where a fit was performed). Partition coefficients and clearances are
     # log-transformed by convention; diffusion coefficient is linear.
     # =====================================================================
-    dlc <- fixed(4.87e-9); label("Nicotine diffusion coefficient across epithelium (cm^2/s)") # Supp Mat 1 'DLc = 4.87*10^-9'; Table 2 DLc = 4.87E-9 (QSAR)
+    diffusivity_nicotine_epithelium <- fixed(4.87e-9); label("Nicotine diffusion coefficient across epithelium (cm^2/s)") # Supp Mat 1 'DLc = 4.87*10^-9'; Table 2 DLc = 4.87E-9 (QSAR)
     lpc_liver <- fixed(log(7)); label("Liver:blood partition coefficient (unitless)") # Supp Mat 1 'PL = 7'; Table 2 PL fitted = 7 (Teeguarden 2013)
     lpc_upper_respiratory_tract <- fixed(log(1.23)); label("Upper respiratory tract:blood partition coefficient (unitless)") # Supp Mat 1 'PURT = 1.23'; Table 2 PURT fitted = 1.23 (Robinson 1992)
     lpc_tracheobronchial <- fixed(log(0.1)); label("Tracheobronchial:blood partition coefficient (unitless)") # Supp Mat 1 'PTB = 0.1'; Table 2 PTB fitted = 0.1 (Robinson 1992)
@@ -219,8 +218,8 @@ Moreau_2024_nicotine_pbpk <- function() {
     # AEROSOL EXPOSURE -- Supplementary Material 1 and Table 3 (1R6F
     # cigarette deposition fractions used in the deposited model code).
     # =====================================================================
-    furt <- fixed(0.0082); label("Aerosol fraction deposited in the upper respiratory tract (fraction)") # Supp Mat 1 'FURT = 0.0082'; Table 3 1R6F head = 0.0082 (MPPD)
-    ftb <- fixed(0.0608); label("Aerosol fraction deposited in the tracheobronchial region (fraction)") # Supp Mat 1 'FTB = 0.0608'; Table 3 1R6F tracheobronchial = 0.0608
+    f_upper_respiratory_tract <- fixed(0.0082); label("Aerosol fraction deposited in the upper respiratory tract (fraction)") # Supp Mat 1 'FURT = 0.0082'; Table 3 1R6F head = 0.0082 (MPPD)
+    f_deposition_tracheobronchial <- fixed(0.0608); label("Aerosol fraction deposited in the tracheobronchial region (fraction)") # Supp Mat 1 'FTB = 0.0608'; Table 3 1R6F tracheobronchial = 0.0608
     fpulm <- fixed(0.1454); label("Aerosol fraction deposited in the pulmonary region (fraction)") # Supp Mat 1 'FPULM = 0.1454'; Table 3 1R6F pulmonary = 0.1454
     fvapor <- fixed(0.2); label("Vapour fraction of inhaled nicotine (fraction)") # Supp Mat 1 'Fvapor = 0.2'; Table 2 Fvapor fitted = 0.20 (Haghnegahdar 2018)
     puffvolume <- fixed(0.0695); label("Volume of one puff (L)") # Supp Mat 1 'PuffVolume = 0.0695' (McEwan 2019, O'Connell 2019)
@@ -241,7 +240,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # =====================================================================
     # 1. FLOWS (L/h) -- Supplementary Material 1
     # =====================================================================
-    qp <- (tv - ds) * br # alveolar ventilation (L/h)
+    qp <- (v_tidal - v_dead_space) * rate_breathing # alveolar ventilation (L/h)
     ql <- fq_liver * qc
     qurt <- fq_upper_respiratory_tract * qc
     qtb <- fq_tracheobronchial * qc
@@ -253,11 +252,11 @@ Moreau_2024_nicotine_pbpk <- function() {
     #    thickness; lumped-tissue volumes as fractions of body weight.
     # =====================================================================
     vt1 <- saurt * tmucepithurt * cm3_to_l # URT mucus + epithelium
-    vt2 <- satb * tmucepithtb * cm3_to_l # TB mucus + epithelium
-    vt3 <- sata * tmucepithta * cm3_to_l + sapulm * tmucepithpulm * cm3_to_l # pulmonary mucus + epithelium
-    vurt <- saurt * turt * cm3_to_l # URT submucosa
-    vtb <- satb * ttb * cm3_to_l # TB submucosa
-    vpulm <- sata * tta * cm3_to_l # transitional-airway submucosa (no submucosa in alveoli)
+    vt2 <- sa_tracheobronchial * tmucepithtb * cm3_to_l # TB mucus + epithelium
+    vt3 <- sa_transitional_airway * tmucepithta * cm3_to_l + sapulm * tmucepithpulm * cm3_to_l # pulmonary mucus + epithelium
+    vurt <- saurt * thickness_submucosa_upper_respiratory_tract * cm3_to_l # URT submucosa
+    vtb <- sa_tracheobronchial * thickness_submucosa_tracheobronchial * cm3_to_l # TB submucosa
+    vpulm <- sa_transitional_airway * thickness_submucosa_transitional_airway * cm3_to_l # transitional-airway submucosa (no submucosa in alveoli)
     vlu <- vurt + vtb + vpulm + vt1 + vt2 + vt3
     vluc <- vlu / WT
     vl <- fvol_liver * WT
@@ -271,10 +270,10 @@ Moreau_2024_nicotine_pbpk <- function() {
     #    mucus/epithelium-submucosa interface; back-transform clearances
     #    and partition coefficients.
     # =====================================================================
-    dl <- dlc * 3600 # cm^2/h
-    kturt <- (dl * saurt) / ((tmucepithurt / 2) + (turt / 2))
-    kttb <- (dl * satb) / ((tmucepithtb / 2) + (ttb / 2))
-    ktpulm <- (dl * (sata + sapulm)) / ((tmucepithpulm / 2) + (tta / 2))
+    dl <- diffusivity_nicotine_epithelium * 3600 # cm^2/h
+    kturt <- (dl * saurt) / ((tmucepithurt / 2) + (thickness_submucosa_upper_respiratory_tract / 2))
+    kttb <- (dl * sa_tracheobronchial) / ((tmucepithtb / 2) + (thickness_submucosa_tracheobronchial / 2))
+    ktpulm <- (dl * (sa_transitional_airway + sapulm)) / ((tmucepithpulm / 2) + (thickness_submucosa_transitional_airway / 2))
     pc_liver <- exp(lpc_liver)
     pc_upper_respiratory_tract <- exp(lpc_upper_respiratory_tract)
     pc_tracheobronchial <- exp(lpc_tracheobronchial)
@@ -339,9 +338,9 @@ Moreau_2024_nicotine_pbpk <- function() {
 
     # Respiratory tract: aerosol particles deposit into each mucus layer and
     # diffuse into the perfused submucosa, which exchanges with arterial blood.
-    d/dt(a_urt_mucus) <- furt * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / pc_upper_respiratory_tract
+    d/dt(a_urt_mucus) <- f_upper_respiratory_tract * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / pc_upper_respiratory_tract
     d/dt(a_urt) <- kturt * cm3_to_l * (c_urtm / pc_upper_respiratory_tract) + qurt * (c_art - cout_urt)
-    d/dt(a_tb_mucus) <- ftb * rpuff * dosing_on - kttb * cm3_to_l * c_tbm / pc_tracheobronchial
+    d/dt(a_tb_mucus) <- f_deposition_tracheobronchial * rpuff * dosing_on - kttb * cm3_to_l * c_tbm / pc_tracheobronchial
     d/dt(a_tb) <- kttb * cm3_to_l * (c_tbm / pc_tracheobronchial) + qtb * (c_art - cout_tb)
     d/dt(a_pulm_mucus) <- fpulm * rpuff * dosing_on - ktpulm * cm3_to_l * c_pulmm / pc_alveolar
     d/dt(a_pulm) <- ktpulm * cm3_to_l * (c_pulmm / pc_alveolar) + qalv * (c_art - cout_pulm)
@@ -351,8 +350,8 @@ Moreau_2024_nicotine_pbpk <- function() {
     #    Material 1): deposited aerosol, metabolised and renally cleared
     #    mass, inhaled vapour mass, venous AUC.
     # =====================================================================
-    d/dt(a_dep_urt) <- furt * rpuff * dosing_on
-    d/dt(a_dep_tb) <- ftb * rpuff * dosing_on
+    d/dt(a_dep_urt) <- f_upper_respiratory_tract * rpuff * dosing_on
+    d/dt(a_dep_tb) <- f_deposition_tracheobronchial * rpuff * dosing_on
     d/dt(a_dep_pulm) <- fpulm * rpuff * dosing_on
     d/dt(a_met_liver) <- clint * fu * cout_liver
     d/dt(a_met_renal) <- cl_renal * c_art

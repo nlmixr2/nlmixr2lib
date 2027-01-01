@@ -53,11 +53,11 @@ The model packaged here has:
 * **two bacterial subpopulations**, a susceptible `bact_s` and a resistant
   `bact_r`, each with logistic growth (shared carrying capacity `POPMAX`) and
   sigmoid-Emax killing with its own `Kg`, `Kkill`, `C50` and Hill coefficient;
-* three outputs: `Cc` (mg/L), `logtot` = log10(total burden) and `logres` =
+* three outputs: `Cc` (mg/L), `log_total` = log10(total burden) and `logres` =
   log10(resistant burden), both in log10 CFU/mL.
 
 Because the model has three residual-error endpoints, every observation row in
-an event table nominates one through `dvid` (1 = `Cc`, 2 = `logtot`, 3 =
+an event table nominates one through `dvid` (1 = `Cc`, 2 = `log_total`, 3 =
 `logres`); rxode2 then returns all three outputs as columns on every row.
 
 The strains share the structural model; WHO F and WHO X are two separate files
@@ -181,7 +181,7 @@ plot_df <- dplyr::bind_rows(
     levels = c("control", "0.5 g", "1 g", "2 g", "4 g", "8 g")
   ))
 
-ggplot(plot_df, aes(time, logtot, colour = Dose)) +
+ggplot(plot_df, aes(time, log_total, colour = Dose)) +
   geom_line(linewidth = 0.6) +
   facet_wrap(~Strain) +
   labs(
@@ -211,8 +211,8 @@ elevated, or regrowth within the 168-h window, is a failure.
 nadir_tbl <- plot_df |>
   dplyr::group_by(Strain, Dose, dose_g) |>
   dplyr::summarise(
-    `Nadir (log10 CFU/mL)` = round(min(logtot), 2),
-    `logtot @24 h` = round(logtot[which.min(abs(time - 24))], 2),
+    `Nadir (log10 CFU/mL)` = round(min(log_total), 2),
+    `logtot @24 h` = round(log_total[which.min(abs(time - 24))], 2),
     .groups = "drop"
   ) |>
   dplyr::arrange(Strain, dose_g) |>
@@ -251,21 +251,21 @@ With no drug, both subpopulations grow logistically to the carrying capacity.
 tail_tot <- plot_df |>
   dplyr::filter(dose_g == 0, time == max(time)) |>
   dplyr::group_by(Strain) |>
-  dplyr::summarise(logtot = dplyr::last(logtot), .groups = "drop")
+  dplyr::summarise(log_total = dplyr::last(log_total), .groups = "drop")
 
 popmax_F <- log10(exp(ui_F$theta[["lpopmax"]]))
 popmax_X <- log10(exp(ui_X$theta[["lpopmax"]]))
 
 tibble::tibble(
   Strain = c("WHO F", "WHO X"),
-  `Growth-control plateau (log10 CFU/mL)` = round(tail_tot$logtot, 2),
+  `Growth-control plateau (log10 CFU/mL)` = round(tail_tot$log_total, 2),
   `log10 POPMAX (expected)` = round(c(popmax_F, popmax_X), 2)
 ) |>
   knitr::kable(caption = "Untreated growth control reaches the carrying capacity POPMAX.")
 
 stopifnot(
-  abs(tail_tot$logtot[tail_tot$Strain == "WHO F"] - popmax_F) < 0.05,
-  abs(tail_tot$logtot[tail_tot$Strain == "WHO X"] - popmax_X) < 0.05
+  abs(tail_tot$log_total[tail_tot$Strain == "WHO F"] - popmax_F) < 0.05,
+  abs(tail_tot$log_total[tail_tot$Strain == "WHO X"] - popmax_X) < 0.05
 )
 ```
 

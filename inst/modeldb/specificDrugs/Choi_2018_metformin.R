@@ -50,6 +50,8 @@ Choi_2018_metformin <- function() {
     notes = "IRB approval KC14MDSF0913. Sampling at 0 (predose), 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, and 24 h post-dose. Plasma metformin assayed by LC-MS/MS. The Table 1 printed in the original article is incorrect (the values listed against 'Weight (kg)' are the height values and those against 'Height (cm)' are the age values); the erratum (Transl Clin Pharmacol 2018;26(3):143, doi:10.12793/tcp.2018.26.3.143) replaces it, and the demographics above follow the erratum. The erratum revises no parameter, equation or unit. Covariates of age, weight, height, serum creatinine, and creatinine clearance were screened in stepwise selection but none was retained at p < 0.05; only formulation was retained as a final-model covariate (Choi 2018 Results 'Covariate Analysis and Formulation Difference')."
   )
 
+  paper_specific_parameters <- c("lalag2")
+
   ini({
     # ====================================================================
     # Final population PK parameter estimates -- Choi 2018 Table 3
@@ -69,7 +71,7 @@ Choi_2018_metformin <- function() {
 
     ld2    <- log(4.49)  ; label("Duration of zero-order absorption D2 (h)")                              # Choi 2018 Table 3: D2 = 4.49 h, RSE 3.30%
     lalag2 <- log(0.250) ; label("Lag time of zero-order absorption ALAG2 (h)")                           # Choi 2018 Table 3: ALAG2 = 0.250 h, RSE 0.160%
-    logitffo <- qlogis(0.289); label("Logit of fraction F1 absorbed by the first-order arm (unitless)")    # Choi 2018 Table 3: F1 = 0.289, RSE 20.5% -- bounded to [0,1] via logit so the simulated fraction respects 0 <= F1 <= 1
+    logitf_first_order <- qlogis(0.289); label("Logit of fraction F1 absorbed by the first-order arm (unitless)")    # Choi 2018 Table 3: F1 = 0.289, RSE 20.5% -- bounded to [0,1] via logit so the simulated fraction respects 0 <= F1 <= 1
 
     # Formulation covariate effects. Choi 2018 Methods Eq. 2 parameterizes
     # the covariate as theta_test = theta_ref * X^formulation, so the
@@ -118,7 +120,7 @@ Choi_2018_metformin <- function() {
 
     d2    <- exp(ld2)
     alag2 <- exp(lalag2)
-    f1    <- expit(logitffo)
+    f1    <- expit(logitf_first_order)
 
     # Formulation-dependent relative bioavailability. Choi 2018 Table 3
     # 'Influence of formulation on bioavailability' is F = 0.940 (RSE

@@ -182,7 +182,23 @@ McBride_2025_radamts13_qsp <- function() {
     "ve_hb_platelet_coag",
     "radam"
   )
-  paper_specific_parameters <- c("k_ag")
+  paper_specific_parameters <- c(
+    "kform_platelet_aggregate",
+    "radam_ag_ec50",
+    "pow_ve_plt_sum",
+    "f_cat_platelet",
+    "vwf_ss_ref",
+    "vwf_pct",
+    "adam_pct",
+    "hb_ss",
+    "tsp1_ss",
+    "adam_act_iu_ug",
+    "ve_frac_base",
+    "spike_amount",
+    "spike_day",
+    "spike_duration",
+    "spike_steep"
+  )
 
   ini({
     # ------------------------------------------------------------------
@@ -229,8 +245,8 @@ McBride_2025_radamts13_qsp <- function() {
     kcat_vg        <- fixed(0);      label("Cleavage rate of globular VWF by (r)ADAMTS13 (1/h)")                     # Table S1 kcatG; Crawley 2011 (globular VWF is not a substrate)
     kcat_ve_ag     <- fixed(0.0383); label("Cleavage rate of VWF-platelet aggregates by (r)ADAMTS13 (1/nM/h)")       # Table S1 kcatS_ag; the "/hour" in Table S1 omits the /nM (Data S2 L99)
     radam_ag_ec50  <- fixed(0.218);  label("ADAMTS13 activity giving half-maximal aggregate cleavage (IU/mL)")       # Table S1 rADAM_Ag_EC50
-    k_ag           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
-    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
+    kform_platelet_aggregate           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
+    pow_ve_plt_sum           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
     f_cat_platelet <- fixed(1);      label("Ratio of the (r)ADAMTS13 cleavage rate on platelet-bound vs free elongated VWF (unitless)")  # Methods S1 Eq 2d (kcat_VE:PLT = kcat_VE); Data S2 L85 adam_pl_cat_factor
 
     # ------------------------------------------------------------------
@@ -275,7 +291,7 @@ McBride_2025_radamts13_qsp <- function() {
     spike_day      <- fixed(56.04229659); label("Start day of the acute TTP event (day)")                                    # Data S2 L63 (virtual patient #621); not paper-tabulated
     spike_duration <- fixed(168);         label("Duration of the acute TTP event (h)")                                       # Data S2 L72
     spike_steep    <- fixed(0.5);         label("Transition half-width of the event pulse (h)")                              # Data S2 L168-L169
-    tau_pd         <- fixed(0.1);         label("Transfer time constant from the PK central compartment into the PD ADAMTS13 pool (h)")  # Data S2 L89
+    time_constant_radam_transfer         <- fixed(0.1);         label("Transfer time constant from the PK central compartment into the PD ADAMTS13 pool (h)")  # Data S2 L89
   })
 
   model({
@@ -403,9 +419,9 @@ McBride_2025_radamts13_qsp <- function() {
     r47 <- kdeg_platelet * ve_radam_platelet
     r48 <- ksyn_tsp1
     r49 <- kdeg_tsp1 * tsp1
-    r50 <- k_ag * ve_platelet      * ve_plt_sum^n_pl
-    r51 <- k_ag * ve_tsp1_platelet * ve_plt_sum^n_pl
-    r52 <- k_ag * ve_hb_platelet   * ve_plt_sum^n_pl
+    r50 <- kform_platelet_aggregate * ve_platelet      * ve_plt_sum^pow_ve_plt_sum
+    r51 <- kform_platelet_aggregate * ve_tsp1_platelet * ve_plt_sum^pow_ve_plt_sum
+    r52 <- kform_platelet_aggregate * ve_hb_platelet   * ve_plt_sum^pow_ve_plt_sum
     r53 <- kdeg_ag * ve_platelet_coag
     r54 <- kdeg_ag * ve_tsp1_platelet_coag
     r55 <- kdeg_ag * ve_hb_platelet_coag
@@ -455,7 +471,7 @@ McBride_2025_radamts13_qsp <- function() {
     # r22/r23/r45 therefore do not deplete this pool. Methods S1 Eq 5
     # prints only the binding terms and omits the PK input; see the
     # vignette Errata.
-    d/dt(radam) <- (cc_central_nM - radam) / tau_pd
+    d/dt(radam) <- (cc_central_nM - radam) / time_constant_radam_transfer
 
     # rADAMTS13 PK, amounts in mg (Data S2 L318-L319 in concentration form)
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1
@@ -483,7 +499,7 @@ McBride_2025_radamts13_qsp <- function() {
                     ve_platelet_coag + ve_tsp1_platelet_coag +
                     ve_hb_platelet_coag) * plt_nM_to_1e9L
     adamts13Activity <- adam_iu_ml            # total ADAMTS13 activity, IU/mL
-    vwfTotal   <- vg + ve + vg_adam + ve_adam + vg_hb + ve_hb + ve_tsp1 +
+    vwf_total   <- vg + ve + vg_adam + ve_adam + vg_hb + ve_hb + ve_tsp1 +
       vg_radam + ve_radam + ve_platelet + ve_adam_platelet +
       ve_tsp1_platelet + ve_hb_platelet + ve_radam_platelet +
       ve_platelet_coag + ve_tsp1_platelet_coag + ve_hb_platelet_coag   # nM
@@ -493,6 +509,6 @@ McBride_2025_radamts13_qsp <- function() {
       ve_platelet_coag + ve_tsp1_platelet_coag + ve_hb_platelet_coag   # nM
     veFrac <- ve_frac                         # instantaneous elongated-VWF fraction
     # Total VWF on the mass scale Table S1 reports it (VWF_SS, ug/mL).
-    vwfTotal_ugmL <- vwfTotal * mw_vwf_mono / 1e6
+    vwf_total_ugmL <- vwf_total * mw_vwf_mono / 1e6
   })
 }

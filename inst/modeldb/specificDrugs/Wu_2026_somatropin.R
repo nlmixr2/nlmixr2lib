@@ -115,8 +115,8 @@ Wu_2026_somatropin <- function() {
     lka <- log(0.258); label("First-order absorption rate constant (1/h)")                  # Table S3 'KA, 1/h' = 0.258 (RSE 4%)
     ltlag <- log(2.4); label("Lag time of the first-order absorption arm (h)")              # Table S3 'ALAG1, h' = 2.4 (RSE 8%)
     ld2 <- log(14.4); label("Duration of the zero-order absorption arm into central (h)")   # Table S3 'D2, h' = 14.4 (RSE 3%)
-    lffo <- log(0.891); label("Fraction of the dose absorbed by the first-order arm, children (fraction)") # Table S3 'F1' = 0.891 (RSE 1%), footnote 1 'Fraction of First-order absorption'
-    cov_child_ffo <- 0.181; label("Multiplier on the first-order fraction for adults, applied as cov_child_ffo^(1 - CHILD) (unitless)") # Table S3 'AGE group on F1' = 0.181 (RSE 22%)
+    lf_first_order <- log(0.891); label("Fraction of the dose absorbed by the first-order arm, children (fraction)") # Table S3 'F1' = 0.891 (RSE 1%), footnote 1 'Fraction of First-order absorption'
+    cov_child_f_first_order <- 0.181; label("Multiplier on the first-order fraction for adults, applied as cov_child_ffo^(1 - CHILD) (unitless)") # Table S3 'AGE group on F1' = 0.181 (RSE 22%)
 
     cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")          # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
     cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)")              # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
@@ -161,7 +161,7 @@ Wu_2026_somatropin <- function() {
 
     # Fraction of the dose given to the first-order arm: 0.891 in children,
     # 0.891 * 0.181 in adults (Table S3 'AGE group on F1').
-    ffo <- exp(lffo) * cov_child_ffo^(1 - CHILD)
+    f_first_order <- exp(lf_first_order) * cov_child_f_first_order^(1 - CHILD)
 
     kel <- cl / vc
 
@@ -171,9 +171,9 @@ Wu_2026_somatropin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- tlag
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d2
 
     # mg / L * 1000 = ug/L

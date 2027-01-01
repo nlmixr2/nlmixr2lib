@@ -83,7 +83,7 @@ column; the model topology comes from Figure 2.
 | IM | `lfdepot2` (F5) | 0.145 | Table 2, Intramuscular block |
 | IM | zero-order fraction `1 - F4 - F5` | 0.107 | Fig. 2 (labelled "1-F4-F5" on the zero-order arm) |
 | IM | `lka` (KA4, depot 4) | 0.00402 1/h | Table 2, Intramuscular block |
-| IM | `lka2` (KA5, depot 5) | 0.0134 1/h | Table 2, Intramuscular block |
+| IM | `lka_depot2` (KA5, depot 5) | 0.0134 1/h | Table 2, Intramuscular block |
 | IM | `ltlag` (ALAG4) | 235 h | Table 2, Intramuscular block |
 | IM | `ltlag2` (ALAG5) | 645 h | Table 2, Intramuscular block |
 | IM | `ld1` (D2, zero-order duration) | 648 h | Table 2, Intramuscular block |

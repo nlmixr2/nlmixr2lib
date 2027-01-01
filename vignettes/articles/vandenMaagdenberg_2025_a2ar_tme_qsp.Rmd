@@ -89,34 +89,34 @@ in-file comment naming its source. The table below collects them.
 | `Cc_mab` | n/a | SI Figure S9 eq 1c |
 | `d/dt(central_a2ari)` | n/a | SI Figure S9 eq 1d (main text, unnumbered) |
 | `Cc_a2ari` | n/a | SI Figure S9 eq 1e (main text, unnumbered) |
-| `pdl1free` | n/a | SI Figure S9 eq 1f |
+| `pdl1_unbound` | n/a | SI Figure S9 eq 1f |
 | `a2ar_occup` | n/a | SI Figure S9 eq 1g |
 | `ado_suppr` | n/a | SI Figure S9 eq 1h |
 | `tkr`, `ag`, `prfunc`, `tninf`, `cd8tot`, `isc` | n/a | SI Figure S9 eqs 1i-1n |
 | `tum_gr`, `tum_kill`, `ctl_dynamic1`, `ctl_dynamic2`, `ctl_dynamic5` | n/a | SI Figure S9 eqs 1o-1s |
 | `d/dt(tumor)`, `d/dt(tcell_naive)`, `d/dt(tcell_ctl)`, `d/dt(pdl1)`, `d/dt(adenosine)` | n/a | SI Figure S9 eqs 1t-1x |
-| `tvmax_tumor` | 3500 uL | SI Table S5 `TVmax` |
-| `beff` | 0.001 1/(day*cell) | SI Table S5 `beff` |
+| `popmax_tumor` | 3500 uL | SI Table S5 `TVmax` |
+| `kkill_tcell_ctl` | 0.001 1/(day*cell) | SI Table S5 `kkill_tcell_ctl` |
 | `r_tumor` | 0.5217 1/day | SI Table S5 `r` (printed as 0.522) |
-| `kln` | 209.674 cells/day | SI Table S5 `kLn` |
-| `tsl` | 4.5558 uL/day | SI Table S5 `sL` |
+| `kin_max_tcell_naive_tumor` | 209.674 cells/day | SI Table S5 `kLn` |
+| `ec50_antigen_infiltration` | 4.5558 uL/day | SI Table S5 `sL` |
 | `kp_pdl1` | 1279.917 cells | SI Table S5 `Kp` |
-| `kado_tumor` | 80 uL | SI Table S5 `Kado` |
+| `tumor_volume50_adenosine` | 80 uL | SI Table S5 `Kado` |
 | `ic50_a2ar` | 1.8232 | SI Table S5 `IC50` (printed as 1.823) |
-| `tsr` | 57.052 uL/day | SI Table S5 `sR` |
-| `scf_ado` | 1 | SI Table S5 `sCf` |
+| `ec50_antigen_immunosuppression` | 57.052 uL/day | SI Table S5 `sR` |
+| `sf_adenosine` | 1 | SI Table S5 `sCf` |
 | `tvado` | 100000 nM | SI Table S5 `Vado` |
 | `ttvin` | 2.0545 uL | SI Table S5 `TVin` (printed as 2.055) |
-| `convf_mab` | 6.66 nmol/mg | SI Table S5 `convF1` |
+| `nmol_per_mg_antibody` | 6.66 nmol/mg | SI Table S5 `convF1` |
 | `ka_mab` | 8 1/day | SI Table S5 `kainput1` |
 | `vc_mab` | 0.003 L | SI Table S5 `Vc` |
 | `kel_mab` | 0.1 1/day | SI Table S5 `kelmAb` |
 | `kd_ado` | 1182 nM | SI Table S5 `Kdado` |
 | `kd_mab` | 30 nM | SI Table S5 `Kd1` |
 | `kel_tn` | 0.2 1/day | SI Table S5 `kel` |
-| `kapo_ctl` | 2.0 1/day | SI Table S5 `kapo` |
+| `k_apop_tcell_ctl` | 2.0 1/day | SI Table S5 `kapo` |
 | `kpro_tn` | 3 1/day | SI Table S5 `kpro` |
-| `kdif_tn` | 3.2 1/day | SI Table S5 `kdif` |
+| `k_tcell_naive_tcell_ctl` | 3.2 1/day | SI Table S5 `kdif` |
 | `kdeath_spont` | 0.01 1/day | SI Table S5 `d` |
 | `vmax_supr` | 0.7 | SI Table S5 `Vmaxsupr` |
 | `sl_cov`, `sr_cov`, `vado_cov`, `tvin_cov` | 0, 0.5308, -3, 0.69 | Methods, *Quantitative Systems Pharmacology Model* |

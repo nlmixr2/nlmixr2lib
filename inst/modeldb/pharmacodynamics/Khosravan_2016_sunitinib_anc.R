@@ -135,7 +135,7 @@ Khosravan_2016_sunitinib_anc <- function() {
     lmtt <- log(182); label("Mean transit time MTT from proliferation to circulation (h)") # Table 3 ANC 'MTT, h' = 182 (177-187)
     lemax <- log(0.126); label("Maximum fractional inhibition of proliferation Emax (unitless)") # Table 3 ANC 'Emax' = 0.126 (0.118-0.134)
     lec50 <- log(11.1); label("Sunitinib concentration at half-maximal effect EC50 (ng/mL)") # Table 3 ANC 'EC50, ng/mL' = 11.1 (9.42-12.8)
-    lgamma <- log(0.152); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 ANC 'POW' = 0.152 (0.145-0.159)
+    lpow_feedback <- log(0.152); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 ANC 'POW' = 0.152 (0.145-0.159)
     hill <- 1.72; label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 ANC 'LAM' = 1.72 (1.41-2.03); natural scale (symmetric 95% CI, no log transform stated)
 
     cov_ecog_ge1_rbase <- 0.134; label("Fractional change in baseline ANC for ECOG PS >= 1 (unitless)") # Table 3 ANC 'BEC on BASE' = 0.134 (0.070-0.198); Eq. 13
@@ -183,7 +183,7 @@ Khosravan_2016_sunitinib_anc <- function() {
       (1 + cov_race_asian_rbase * RACE_ASIAN) *
       (1 + cov_ecog_ge1_rbase * ECOG_GE1)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
@@ -191,7 +191,7 @@ Khosravan_2016_sunitinib_anc <- function() {
     # max(Cc, 0) guards non-integer Hill power against negative solver noise
     cc_pos <- max(Cc, 0)
     edrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

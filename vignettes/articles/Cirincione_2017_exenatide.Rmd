@@ -52,8 +52,8 @@ below collects them for review.
 | `lvmax` (Vmax)       | `log(1.55)` ug/hr | Table 2 |
 | `lkm` (Km)           | `log(0.567)` ng/mL | Table 2 (reported 567 pg/mL; expressed in ng/mL for unit-consistency with Cc = central/vc) |
 | `lkamax` (ka_max)    | `log(12.8)` 1/hr | Table 2 (RSE 42.5%) |
-| `lkmka` (Km_ka)      | `log(16.9)` ug   | Table 2 |
-| `ttau` (tau)         | `fixed(1.35)` hr | p. 520 Results (zero-order absorption duration fixed) |
+| `lkm_absorption` (Km_ka)      | `log(16.9)` ug   | Table 2 |
+| `d1` (tau)         | `fixed(1.35)` hr | p. 520 Results (zero-order absorption duration fixed) |
 | `fdepot` (F)         | `fixed(1)`       | p. 520 Results (absolute bioavailability not identifiable) |
 | `logitfr` (fr)       | `logit(0.628)`   | Table 2 |
 | `etalcl` IIV         | `log(1 + 0.339^2)` | Table 2: CV Cl_int = 33.9% |

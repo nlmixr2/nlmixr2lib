@@ -1,0 +1,264 @@
+---
+title: "Basmisanil (Belubbi 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Basmisanil (Belubbi 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Belubbi_2023_basmisanil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Belubbi_2023_basmisanil"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics15010191>
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics15010191/s1>
+
+Belubbi 2023 is a physiologically based biopharmaceutics (PBBM) food-effect
+study of basmisanil, a poorly soluble (BCS class 2) GABA-A alpha5 negative
+allosteric modulator, built in GastroPlus 9.8.2. The PBBM has two layers:
+
+1. **Oral absorption** -- the GastroPlus ACAT gut model with the Johnson
+   dissolution model, a pH-solubility profile, bile-salt solubilisation ratios
+   (966 fasted, 8754 fed) and the platform's fasted and fed physiology
+   (gastric emptying from meal calories, bile-salt concentrations from meal
+   fat). The segment volumes, transit times, pH and bile-salt profiles of that
+   gut model are internal to the commercial platform and are not printed, so
+   this layer cannot be rebuilt as an ODE system and is **not** packaged.
+2. **Systemic disposition** -- a conventional two-compartment model fitted by
+   the authors to the mean plasma profile of an intravenous [13C]-basmisanil
+   microdose and printed in full in Table 1. This is the model packaged here.
+
+The packaged model therefore describes basmisanil after intravenous dosing
+into the central compartment. It carries no absorption compartment, and
+oral exposures cannot be simulated with it.
+
+# Population
+
+The disposition model was fitted to the mean profile of six healthy adult male
+volunteers (mean age 41 years, mean body weight 83 kg, mean BMI 26.5; "4 of
+white or Asian race" as printed) who received a 0.1 mg [13C]-labelled
+intravenous microdose as a 15-minute constant-rate infusion starting 3.75 h
+after an unlabelled 160 mg oral capsule (Section 2.2). Labelled-drug plasma
+samples were taken pre-dose and at 5, 15, 20, 25, 30 and 45 min and 2.25, 4.25
+and 8.25 h. The paper's two food-effect studies (660 mg uncoated tablet in 8
+males; 120 mg granules in 18 healthy adults, mean weight 78 kg) informed only
+the absorption layer.
+
+The same information is available programmatically via
+`readModelDb("Belubbi_2023_basmisanil")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL per kg) | 0.058 L/h/kg | Table 1, 'CL/kg' |
+| `lvc` (Vc per kg) | 0.235 L/kg | Table 1, 'Vc/kg' |
+| `lq` (CL2 per kg) | 0.304 L/h/kg | Table 1, 'CL2/kg' |
+| `lvp` (V2 per kg) | 0.311 L/kg | Table 1, 'V2/kg' |
+| `addSd` | 0 (fixed) | not reported; fit to a mean profile |
+| `cl, vc, q, vp = per-kg value * WT` | n/a | Table 1 units (per kg); Section 2.3 |
+| two-compartment ODEs, IV input to `central` | n/a | Section 2.3, 'A two-compartment PK model was fitted ...' |
+| `k10, k12, k21` cross-check | 0.245, 1.294, 0.979 1/h | Table 1 |
+| terminal half-life cross-check | 7.0 h | Table 1, 'Elimination half-life' |
+
+# Internal consistency of Table 1
+
+Table 1 prints the same fit twice, as macro constants (CL, CL2, Vc, V2) and as
+micro constants (k10, k12, k21), together with the terminal half-life. The
+packaged model uses the macro form; the micro constants and the half-life it
+implies are computed in closed form below and must agree with the printed
+values to within the table's rounding.
+
+```{r table1-consistency}
+mod <- rxode2::rxode(readModelDb("Belubbi_2023_basmisanil"))
+th <- exp(unlist(mod$theta[c("lcl", "lvc", "lq", "lvp")]))
+k10 <- th[["lcl"]] / th[["lvc"]]
+k12 <- th[["lq"]] / th[["lvc"]]
+k21 <- th[["lq"]] / th[["lvp"]]
+s <- k10 + k12 + k21
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+t12_closed <- log(2) / beta
+
+consistency <- data.frame(
+  Quantity = c("k10 (1/h)", "k12 (1/h)", "k21 (1/h)", "Terminal t1/2 (h)"),
+  Printed = c(0.245, 1.294, 0.979, 7.0),
+  Implied = c(k10, k12, k21, t12_closed)
+) |>
+  mutate(`% diff` = 100 * (Implied - Printed) / Printed)
+knitr::kable(consistency, digits = c(0, 3, 3, 2))
+
+# Deterministic identities: the only slack is the 2-3 significant figures
+# the table is printed to.
+stopifnot(
+  all(abs(consistency$`% diff`) < 1.5),
+  abs(t12_closed / 7.0 - 1) < 0.01
+)
+```
+
+# Simulation of the intravenous microdose
+
+The intravenous microdose study is replicated for a typical 83 kg subject: 0.1
+mg infused over 15 minutes. The paper shows no intravenous concentration
+figure, so this section validates the solve against the model's own closed
+form and the printed half-life.
+
+```{r simulate-iv}
+wt_iv <- 83
+dose_iv <- 0.1 # mg
+events_iv <- rxode2::et(amt = dose_iv, dur = 0.25, cmt = "central") |>
+  rxode2::et(c(0, 5, 15, 20, 25, 30, 45) / 60) |>
+  rxode2::et(seq(1, 72, by = 0.25)) |>
+  as.data.frame() |>
+  mutate(id = 1L, WT = wt_iv, treatment = "0.1 mg IV, 15-min infusion")
+
+# A one-subject solve returns no `id` column; restore it for PKNCA.
+sim_iv <- rxode2::rxSolve(mod, events = events_iv, keep = c("WT", "treatment")) |>
+  as.data.frame() |>
+  mutate(id = 1L)
+stopifnot(
+  !anyNA(sim_iv$Cc),
+  all(sim_iv$Cc >= -1e-6 * max(sim_iv$Cc))
+)
+```
+
+```{r plot-iv, fig.width = 7, fig.height = 4}
+# Plotted from the first sampling time (5 min); the pre-dose zero has no log.
+ggplot(dplyr::filter(sim_iv, time >= 5 / 60), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Basmisanil plasma concentration (ng/mL)",
+    title = "Typical 83 kg subject, 0.1 mg IV over 15 min",
+    caption = "Simulated from Belubbi 2023 Table 1; the paper shows no IV figure."
+  ) +
+  theme_bw()
+```
+
+# NCA with PKNCA
+
+```{r pknca}
+conc_iv <- sim_iv |>
+  select(id, time, Cc, treatment)
+dose_df <- events_iv |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular", duration = 0.25)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_iv_df <- as.data.frame(nca_iv)
+
+auc_nca <- nca_iv_df$PPORRES[nca_iv_df$PPTESTCD == "aucinf.obs"]
+t12_nca <- nca_iv_df$PPORRES[nca_iv_df$PPTESTCD == "half.life"]
+auc_closed <- 1000 * dose_iv / (th[["lcl"]] * wt_iv) # ng*h/mL
+c(AUCinf_NCA = auc_nca, AUCinf_closed_form = auc_closed, t12_NCA = t12_nca)
+
+# The solve against its own closed form: pure numerical error, so tight bounds.
+stopifnot(
+  abs(auc_nca / auc_closed - 1) < 0.01,
+  abs(t12_nca / t12_closed - 1) < 0.01
+)
+```
+
+The only intravenous exposure value the paper prints is the terminal
+half-life:
+
+```{r nca-compare}
+reference_iv <- data.frame(treatment = "0.1 mg IV, 15-min infusion", half.life = 7.0)
+nca_tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_iv_df |> filter(PPTESTCD == "half.life"),
+  reference_iv,
+  by = "treatment",
+  units = c(half.life = "h")
+)
+knitr::kable(nca_tbl)
+```
+
+# Consistency with the oral food-effect exposures
+
+The packaged model has no absorption layer, but the oral exposures in Tables 2
+and 4 still test its clearance. With intestinal and hepatic first pass
+negligible (Section 2.3, extraction ratio below 5%), the fraction absorbed
+implied by an oral AUC is `F = AUC * CL / Dose`, and no AUC, observed or
+GastroPlus-simulated, may exceed `Dose / CL` (F <= 1). The 660 mg cohort's body
+weight is not printed, so both studies are evaluated at the 78 kg mean of the
+granules study.
+
+```{r oral-ceiling}
+wt_oral <- 78
+cl_oral <- th[["lcl"]] * wt_oral # L/h
+oral <- data.frame(
+  Study = rep(c("660 mg uncoated tablet", "120 mg granules"), each = 4),
+  dose_mg = rep(c(660, 120), each = 4),
+  State = rep(c("Fasted", "Fasted", "Fed", "Fed"), 2),
+  Source = rep(c("Observed", "GastroPlus simulated"), 4),
+  AUCinf = c(51400, 42600, 76900, 60500, 16010, 20760, 24050, 26090) # ng*h/mL, Tables 2 and 4
+) |>
+  mutate(
+    ceiling = 1000 * dose_mg / cl_oral,
+    F_implied = AUCinf / ceiling
+  )
+oral |>
+  select(Study, State, Source, AUCinf, ceiling, F_implied) |>
+  dplyr::rename(
+    "AUCinf (ng*h/mL)" = AUCinf,
+    "Dose/CL at 78 kg (ng*h/mL)" = ceiling,
+    "Implied F" = F_implied
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 0, 3))
+
+fa_660_fasted_sim <- oral$F_implied[oral$Study == "660 mg uncoated tablet" &
+  oral$State == "Fasted" & oral$Source == "GastroPlus simulated"]
+stopifnot(
+  all(oral$F_implied <= 1),
+  # Section 3.2: 'resulted in a simulated fraction absorbed of ~30%'.
+  abs(fa_660_fasted_sim - 0.30) < 0.03
+)
+```
+
+Every published oral AUC sits below the `Dose / CL` ceiling, and the fraction
+absorbed implied by the GastroPlus fasted 660 mg simulation
+(`r signif(fa_660_fasted_sim, 2)`) reproduces the "~30%" the authors report
+from the platform (Section 3.2). This ties the per-kg clearance, its linear
+weight scaling and the ng/mL unit convention to the platform simulations. The
+margin is narrow for the simulated 120 mg fed arm (implied F = 0.98 at 78 kg),
+so the platform run used a body weight close to the cohort mean.
+
+# Assumptions and deviations
+
+* **Only the disposition layer is packaged.** The GastroPlus ACAT absorption
+  model (Johnson dissolution, particle-size bins, pH-solubility and bile-salt
+  solubilisation, fasted/fed physiology) depends on platform-internal gut
+  physiology and is not reproduced. Tables 2, 4 and 5 (oral Cmax, AUC, Tmax
+  and food-effect ratios) and Figures 2 to 4 are outputs of that layer and are
+  not replicated; they are used above only for the exposure-ceiling check.
+* **Linear weight scaling.** Table 1 prints every clearance and volume per kg;
+  they are multiplied by body weight (exponent 1, no reference weight). The
+  fitted profile is a single mean curve, so the paper did not estimate a weight
+  effect; per-kg reporting is how GastroPlus's compartmental PK input is
+  parameterised.
+* **Macro constants encoded.** CL2 is the intercompartmental clearance
+  (`CL2 = k12 * Vc = k21 * V2`); Table 1's footnote calls V2 a volume "in the
+  elimination phase" and CL2 a clearance "in the elimination phase", but the
+  numbers close only as the peripheral volume and intercompartmental
+  clearance.
+* **No variability.** The model was fitted to the mean profile of six
+  subjects; no between-subject variability or residual error was reported. All
+  parameters are fixed and the additive residual SD is fixed at zero.
+* **Oral body weight.** The 660 mg cohort's body weight is not reported; the
+  78 kg mean of the granules cohort is used for the exposure-ceiling check.

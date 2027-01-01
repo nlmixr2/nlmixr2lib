@@ -32,8 +32,8 @@ Cao_2013_mepolizumab <- function() {
   )
 
   ini({
-    sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues; from Cao 2013 (unitless)")  # Cao 2013 Table 2 (Model A): 0.950, fixed (footnote c "Not applicable")
-    sigma_leaky <- 0.750; label("Vascular reflection coefficient for leaky tissues (unitless)")                                # Cao 2013 Table 2 (Model A): 0.750 (CV 1.48%)
+    reflection_vascular_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues; from Cao 2013 (unitless)")  # Cao 2013 Table 2 (Model A): 0.950, fixed (footnote c "Not applicable")
+    reflection_vascular_leaky <- 0.750; label("Vascular reflection coefficient for leaky tissues (unitless)")                                # Cao 2013 Table 2 (Model A): 0.750 (CV 1.48%)
     lcl   <- log(0.20424); label("Plasma clearance (L/day)")                                                        # Cao 2013 Table 2 (Model A): CLp = 0.00851 L/h (CV 1.50%) = 0.20424 L/day
   })
 
@@ -63,12 +63,12 @@ Cao_2013_mepolizumab <- function() {
     clymph <- lymph  / vlymph
 
     d/dt(plasma) <- clymph * lymphflow -
-                    cp * l1 * (1 - sigma_tight) -
-                    cp * l2 * (1 - sigma_leaky) -
+                    cp * l1 * (1 - reflection_vascular_tight) -
+                    cp * l2 * (1 - reflection_vascular_leaky) -
                     cl * cp
-    d/dt(tight)  <- l1 * (1 - sigma_tight) * cp -
+    d/dt(tight)  <- l1 * (1 - reflection_vascular_tight) * cp -
                     l1 * (1 - sigmal) * ctight
-    d/dt(leaky)  <- l2 * (1 - sigma_leaky) * cp -
+    d/dt(leaky)  <- l2 * (1 - reflection_vascular_leaky) * cp -
                     l2 * (1 - sigmal) * cleaky
     d/dt(lymph)  <- l1 * (1 - sigmal) * ctight +
                     l2 * (1 - sigmal) * cleaky -

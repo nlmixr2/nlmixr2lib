@@ -1,0 +1,18 @@
+names:
+- conjugated
+role: Conjugated (direct) bilirubin, the mono- and diglucuronides formed from unconjugated
+  bilirubin (`unconjugated`) by hepatocyte UGT1A1, secreted into bile and, through MRP efflux
+  and OATP reuptake, recycled between hepatocyte and plasma. Gives `central_conjugated` (plasma)
+  and `liver_conjugated` (hepatocyte) pools, the `lkm_conjugated` OATP Michaelis constant
+  and the `Cc_conjugated` plasma output.
+source_aliases:
+- alias: CB
+  note: '`CB`, `CBp`, `CBc` -- Levitt 2023 throughout (plasma and cell conjugated bilirubin).'
+  from: bullet
+example_models: Levitt_2023_bilirubin.R
+notes: 'Paired with `unconjugated`. Distinct from the generic `gluc` suffix (an unspecified
+  glucuronide of a dosed parent): conjugated bilirubin is a named endogenous analyte measured
+  clinically in its own right. Does not cover delta-bilirubin (CB covalently bound to albumin),
+  which would need its own token.'
+gloss: canonical conjugated-bilirubin suffix
+section: Metabolite / sibling-drug / payload suffixes

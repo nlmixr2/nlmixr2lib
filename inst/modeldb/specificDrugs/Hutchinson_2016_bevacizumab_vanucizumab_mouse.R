@@ -14,7 +14,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     "lratio_cap0",
     "ltnorm_end",
     "ltnorm_start",
-    "tinit"
+    "tinit",
+    "lfactor_capacity_normalization"
   )
   units <- list(
     time = "day (after tumour-cell inoculation)",
@@ -86,8 +87,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     # Final (transient-dynamics) model, Hutchinson 2016 Table 1 'Final model
     # population parameter' column. Every individual parameter is log-normal
     # (Methods, Untreated tumors), so typical values are log-transformed.
-    lp <- log(0.109); label("Maximal logistic tumour growth rate alpha_T (1/day)") # Table 1 alpha_T = 0.109 day^-1 (RSE 12%)
-    lk_cap <- log(0.119); label("Growth rate of the vessel-dependent carrying capacity alpha_V (1/day)") # Table 1 alpha_V = 0.119 day^-1 (RSE 7%)
+    lkgrow_tumor <- log(0.109); label("Maximal logistic tumour growth rate alpha_T (1/day)") # Table 1 alpha_T = 0.109 day^-1 (RSE 12%)
+    lkgrow_carrying_capacity <- log(0.119); label("Growth rate of the vessel-dependent carrying capacity alpha_V (1/day)") # Table 1 alpha_V = 0.119 day^-1 (RSE 7%)
     lratio_cap0 <- log(1.14); label("Initial ratio of carrying capacity to tumour volume K = V0/T0 (unitless)") # Table 1 K = 1.14, 'Initial ratio of V/T' (RSE 15%)
     ltnorm_start <- log(53.4); label("Start time of the normalisation window tnorm1 (day)") # Table 1 tnorm1 = 53.4 days (RSE 4%)
     ltnorm_end <- log(59.2); label("End time of the normalisation window tnorm2 (day)") # Table 1 tnorm2 = 59.2 days (RSE 3%)
@@ -98,7 +99,7 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     # Exponent beta of tumour volume in the carrying-capacity growth term,
     # fixed on a geometric (hypoxic-surface-area) argument; gamma = 1 - beta
     # is derived in model() so vessel growth is exponential at long times.
-    n <- fixed(2 / 3); label("Exponent beta of tumour volume in carrying-capacity growth (unitless)") # Methods, Untreated tumors: beta = 2/3 fixed, gamma = 1 - beta = 1/3
+    pow_tumor_capacity <- fixed(2 / 3); label("Exponent beta of tumour volume in carrying-capacity growth (unitless)") # Methods, Untreated tumors: beta = 2/3 fixed, gamma = 1 - beta = 1/3
 
     # Time at which the initial conditions apply: the first tumour
     # measurement and start of treatment. Monolix integrates from t_0; rxode2
@@ -108,8 +109,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     # IIV: Table 1 footnote, 'The IIV given is the standard deviation omega
     # estimated using Monolix'; variances below are omega^2. No correlations
     # were estimated.
-    etalp ~ 0.178084 # Table 1 alpha_T omega = 0.422 (RSE 25%); 0.422^2
-    etalk_cap ~ 0.031329 # Table 1 alpha_V omega = 0.177 (RSE 34%); 0.177^2
+    etalkgrow_tumor ~ 0.178084 # Table 1 alpha_T omega = 0.422 (RSE 25%); 0.422^2
+    etalkgrow_carrying_capacity ~ 0.031329 # Table 1 alpha_V omega = 0.177 (RSE 34%); 0.177^2
     etalratio_cap0 ~ 0.505521 # Table 1 K omega = 0.711 (RSE 15%); 0.711^2
     etaltnorm_start ~ fixed(0.01) # Table 1 tnorm1 omega = 0.1 FIX; 0.1^2
     etaltnorm_end ~ fixed(0.01) # Table 1 tnorm2 omega = 0.1 FIX; 0.1^2
@@ -122,8 +123,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
   })
 
   model({
-    p <- exp(lp + etalp)
-    k_cap <- exp(lk_cap + etalk_cap)
+    kgrow_tumor <- exp(lkgrow_tumor + etalkgrow_tumor)
+    kgrow_carrying_capacity <- exp(lkgrow_carrying_capacity + etalkgrow_carrying_capacity)
     ratio_cap0 <- exp(lratio_cap0 + etalratio_cap0)
     tnorm_start <- exp(ltnorm_start + etaltnorm_start)
     tnorm_end <- exp(ltnorm_end + etaltnorm_end)
@@ -154,8 +155,8 @@ Hutchinson_2016_bevacizumab_vanucizumab_mouse <- function() {
     if (t >= tinit) started <- 1
 
     # Eqs. 3-4 (Eqs. 1-2 when k_aa = 0 and nfac = 1), beta = n, gamma = 1 - n.
-    d/dt(tumor_vol) <- started * p * tumor_vol * (1 - tumor_vol / (nfac * carrying_capacity))
-    d/dt(carrying_capacity) <- started * (k_cap * tumor_vol^n * carrying_capacity^(1 - n) - k_aa * carrying_capacity)
+    d/dt(tumor_vol) <- started * kgrow_tumor * tumor_vol * (1 - tumor_vol / (nfac * carrying_capacity))
+    d/dt(carrying_capacity) <- started * (kgrow_carrying_capacity * tumor_vol^pow_tumor_capacity * carrying_capacity^(1 - pow_tumor_capacity) - k_aa * carrying_capacity)
 
     # Initial conditions (in force until tinit): T0 observed, V0 = K * T0.
     tumor_vol(0) <- TUM_VOL

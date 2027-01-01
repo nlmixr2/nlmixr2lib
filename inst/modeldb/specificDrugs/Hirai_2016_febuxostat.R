@@ -9,7 +9,7 @@ Hirai_2016_febuxostat <- function() {
   )
 
   paper_specific_compartments <- c("uapool1", "uapool2", "xanthine")
-  paper_specific_parameters <- c("ki")
+  paper_specific_parameters <- c("ki_xanthine_oxidase", "ki_prime", "a_cl_r_ua")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -93,7 +93,7 @@ Hirai_2016_febuxostat <- function() {
     # dimensionless multiplier on UA formation (Hirai 2016 Eq. 4).
     # ============================================================
     km        <- fixed(2.7);          label("Michaelis-Menten constant Km of bovine XO for xanthine (uM)")         # Hirai 2016 Methods p. 1014 (Takano 2005 ref 13): Km = 2.7 uM
-    ki        <- fixed(0.6);          label("Competitive inhibition constant Ki of febuxostat on XO (nM)")         # Hirai 2016 Methods p. 1014 (Takano 2005 ref 13): Ki = 0.6 nM
+    ki_xanthine_oxidase        <- fixed(0.6);          label("Competitive inhibition constant Ki of febuxostat on XO (nM)")         # Hirai 2016 Methods p. 1014 (Takano 2005 ref 13): Ki = 0.6 nM
     ki_prime  <- fixed(3.1);          label("Uncompetitive inhibition constant Ki' of febuxostat on XO (nM)")      # Hirai 2016 Methods p. 1014 (Takano 2005 ref 13): Ki' = 3.1 nM
 
     # ============================================================
@@ -205,7 +205,7 @@ Hirai_2016_febuxostat <- function() {
     # XO inhibition ratio v'/v (Hirai 2016 Eqs. 2-4). Dimensionless.
     # v'/v = (Km + [S]) / (Km * (1 + [I]/Ki) + [S] * (1 + [I]/Ki_prime))
     inhib_ratio <- (km + xan_conc_uM) /
-                   (km * (1 + fx_unbound_nM / ki) +
+                   (km * (1 + fx_unbound_nM / ki_xanthine_oxidase) +
                     xan_conc_uM * (1 + fx_unbound_nM / ki_prime))
 
     # ------------------------------------------------------------

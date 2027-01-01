@@ -159,13 +159,15 @@ Penland_2024_sodiumZirconiumCyclosilicate <- function() {
     notes = "Studies ZS-002, ZS-003, ZS-004, ZS-005, D9480C00002, D9482C00001 and D9482C00002 (Table 1; Supplementary Table S1)."
   )
 
+  paper_specific_parameters <- c("lsf_kin_placebo")
+
   ini({
     # Virtual SZC exposure (K-PD) compartment
     lkel <- log(1 / 137); label("First-order elimination rate of the virtual SZC exposure compartment, 1/MTT (1/h)") # Table 2 full model 'SZC MTT, h' = 137; kel = 1/MTT
 
     # Serum potassium indirect-response model
     lkout <- log(0.548); label("First-order serum potassium loss rate kout (1/h)") # Table 2 full model 'Serum K+ Kout, 1/h' = 0.548
-    lplac <- log(0.923); label("Constant on-treatment placebo factor multiplying kin (unitless)") # Table 2 full model 'Placebo effect on Kin' = 0.923
+    lsf_kin_placebo <- log(0.923); label("Constant on-treatment placebo factor multiplying kin (unitless)") # Table 2 full model 'Placebo effect on Kin' = 0.923
     limax <- log(0.633); label("Maximum fractional inhibition of kin by SZC, Imax (fraction)") # Table 2 full model 'Emax, % inhibition' = 63.3
     lec50 <- log(32.8); label("SZC exposure at half-maximal inhibition, EC50, expressed as a once-daily dose (g)") # Table 2 full model 'EC50, g' = 32.8
     lhill <- log(1.36); label("Hill coefficient of the SZC inhibition (unitless)") # Table 2 full model 'Hill coefficient' = 1.36
@@ -180,16 +182,16 @@ Penland_2024_sodiumZirconiumCyclosilicate <- function() {
     cov_race_other_ec50 <- -0.122; label("Log proportional shift in EC50 for Other race (unitless)") # Table 2 'Other race covariate on EC50' = -0.122
 
     # Covariate effects on the placebo factor
-    cov_pot_plac <- 0.44; label("Power exponent of (POT / 5.4) on the placebo factor (unitless)") # Table 2 'BL covariate on placebo' = 0.44
-    cov_crcl_plac <- 0.0371; label("Power exponent of (CRCL / 45) on the placebo factor (unitless)") # Table 2 'eGFR covariate on placebo' = 0.0371
-    cov_dis_chf_plac <- 0.00121; label("Log proportional shift in the placebo factor for congestive heart failure (unitless)") # Table 2 'Heart failure status covariate on placebo' = 0.00121
-    cov_dis_diab_plac <- -0.0133; label("Log proportional shift in the placebo factor for diabetes (unitless)") # Table 2 'Diabetes status covariate on placebo' = -0.0133
+    cov_pot_sf_kin_placebo <- 0.44; label("Power exponent of (POT / 5.4) on the placebo factor (unitless)") # Table 2 'BL covariate on placebo' = 0.44
+    cov_crcl_sf_kin_placebo <- 0.0371; label("Power exponent of (CRCL / 45) on the placebo factor (unitless)") # Table 2 'eGFR covariate on placebo' = 0.0371
+    cov_dis_chf_sf_kin_placebo <- 0.00121; label("Log proportional shift in the placebo factor for congestive heart failure (unitless)") # Table 2 'Heart failure status covariate on placebo' = 0.00121
+    cov_dis_diab_sf_kin_placebo <- -0.0133; label("Log proportional shift in the placebo factor for diabetes (unitless)") # Table 2 'Diabetes status covariate on placebo' = -0.0133
 
     # Covariate effect on kout
     cov_sexf_kout <- 0.254; label("Log proportional shift in kout for female sex (unitless)") # Table 2 'Sex covariate on Kout' = 0.254
 
     # Between-patient variability (log-normal; Supplementary Methods)
-    etalplac ~ 0.00296 # Table 2 full model 'BPV of placebo variance' = 0.00296
+    etalsf_kin_placebo ~ 0.00296 # Table 2 full model 'BPV of placebo variance' = 0.00296
     etalec50 ~ 0.171 # Table 2 full model 'BPV of EC50 variance' = 0.171
 
     # Additive residual error on serum potassium (Supplementary Methods)
@@ -205,10 +207,10 @@ Penland_2024_sodiumZirconiumCyclosilicate <- function() {
       (CRCL / 45)^cov_crcl_ec50 *
       exp(cov_race_black_ec50 * RACE_BLACK + cov_race_asian_ec50 * RACE_ASIAN + cov_race_other_ec50 * RACE_OTHER)
 
-    plac <- exp(lplac + etalplac) *
-      (POT / 5.4)^cov_pot_plac *
-      (CRCL / 45)^cov_crcl_plac *
-      exp(cov_dis_chf_plac * DIS_CHF + cov_dis_diab_plac * DIS_DIAB)
+    sf_kin_placebo <- exp(lsf_kin_placebo + etalsf_kin_placebo) *
+      (POT / 5.4)^cov_pot_sf_kin_placebo *
+      (CRCL / 45)^cov_crcl_sf_kin_placebo *
+      exp(cov_dis_chf_sf_kin_placebo * DIS_CHF + cov_dis_diab_sf_kin_placebo * DIS_DIAB)
 
     kout <- exp(lkout) * exp(cov_sexf_kout * SEXF)
     imax <- exp(limax)
@@ -225,7 +227,7 @@ Penland_2024_sodiumZirconiumCyclosilicate <- function() {
 
     # Supplementary Methods: Kin = SK(0) * Kout * placebo * (1 - inhibition),
     # with the placebo factor applied from t = 0, the time of the first dose
-    kin <- POT * kout * plac * (1 - inh)
+    kin <- POT * kout * sf_kin_placebo * (1 - inh)
     d/dt(serum_k) <- kin - kout * serum_k
     serum_k(0) <- POT
 

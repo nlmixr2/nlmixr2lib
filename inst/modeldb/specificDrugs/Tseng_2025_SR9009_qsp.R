@@ -30,7 +30,7 @@ Tseng_2025_SR9009_qsp <- function() {
     "cbc",
     "pcc",
     "ace2",
-    "vfree",
+    "virus_extracellular",
     "vendo",
     "vrep",
     "isg",
@@ -38,7 +38,7 @@ Tseng_2025_SR9009_qsp <- function() {
     "cortisol"
   )
 
-  dosing <- c("vfree", "sr9009", "cortisol")
+  dosing <- c("virus_extracellular", "sr9009", "cortisol")
 
   units <- list(
     time = "h",
@@ -60,7 +60,7 @@ Tseng_2025_SR9009_qsp <- function() {
     cbc = list(analyte = "CLOCK:BMAL1 complex (CBC)", units = "a.u.", specimen = "tissue", verified = TRUE),
     pcc = list(analyte = "PER:CRY complex (PCC)", units = "a.u.", specimen = "tissue", verified = TRUE),
     ace2 = list(analyte = "ACE2 receptor protein", units = "a.u.", specimen = "tissue", verified = TRUE),
-    vfree = list(
+    virus_extracellular = list(
       analyte = "free SARS-CoV-2 inoculum outside the cell (Vfree)",
       units = "a.u.",
       specimen = "not applicable",
@@ -104,6 +104,35 @@ Tseng_2025_SR9009_qsp <- function() {
     notes = "Theoretical systems-pharmacology model built in CellDesigner 4.4.2 and simulated with SOSlib; no subject data were fitted. mRNA degradation rates were taken from experimental data or published models and the remaining parameters and initial conditions were tuned by hand so that the clock has a 24 h period and the mRNA phases fall inside the experimental windows of Figure 2b. The infection layer was qualitatively matched to the BMAL1 / ACE2 / ISG findings in Calu-3 lung epithelial cells (Zhuang 2021, the paper's ref. 9). SR9009 has no PK model: its exposure is the on/off level of a transcription term."
   )
 
+  paper_specific_parameters <- c(
+    "ktx_cb",
+    "ktx_dbp",
+    "ktx_pc",
+    "ktx_rev",
+    "ktx_ror",
+    "ktl_cb",
+    "ktl_dbp",
+    "ktl_pc",
+    "ktl_rev",
+    "k_cb_prot_cbc",
+    "k_pc_prot_pcc",
+    "ki_cb_rev",
+    "ki_dbp_pcc",
+    "ki_pc_pcc",
+    "ki_pc_rev",
+    "ki_rev_pcc",
+    "ktl_ace2",
+    "k_isg",
+    "k_vendo",
+    "k_vrep",
+    "ki_ace2_pcc",
+    "ki_isg_cbc",
+    "ki_vrep_isg",
+    "ace2_mrna",
+    "isg_pre",
+    "krep_rev_cortisol"
+  )
+
   ini({
     # ==================================================================
     # Clock transcription (steps 1-5) -- Data S1 Eqs. 1-5, Table S1.
@@ -130,32 +159,32 @@ Tseng_2025_SR9009_qsp <- function() {
     label("PER/CRY translation rate constant k_PC (1/h)") # Table S1 k_PC = 0.5
     ktl_rev <- 0.6
     label("REV-ERB translation rate constant k_REV (1/h)") # Table S1 k_REV = 0.6
-    ktl_ror <- 0.3
+    ktranslation_ror <- 0.3
     label("ROR translation rate constant k_ROR (1/h)") # Table S1 k_ROR = 0.3
-    kf_cbc <- 0.3
+    k_cb_prot_cbc <- 0.3
     label("CLOCK:BMAL1 complex formation rate constant k_CBC (1/h)") # Table S1 k_CBC = 0.3
-    kf_pcc <- 0.5
+    k_pc_prot_pcc <- 0.5
     label("PER:CRY complex formation rate constant k_PCC (1/h)") # Table S1 k_PCC = 0.5
 
     # ==================================================================
     # Transcriptional regulation thresholds -- Table S1 'Regulation
     # thresholds'. ka_* activate, ki_* repress.
     # ==================================================================
-    ka_cb_ror <- 0.85
+    ec50_cb_ror <- 0.85
     label("Activation threshold of cb transcription by ROR Ka_cb_ROR (unitless)") # Table S1 Ka_cb_ROR = 0.85
-    ka_dbp_cbc <- 1
+    ec50_dbp_cbc <- 1
     label("Activation threshold of Dbp transcription by CLOCK:BMAL1 Ka_dbp_CBC (unitless)") # Table S1 Ka_dbp_CBC = 1
-    ka_pc_cbc <- 0.3
+    ec50_pc_cbc <- 0.3
     label("Activation threshold of pc transcription by CLOCK:BMAL1 Ka_pc_CBC (unitless)") # Table S1 Ka_pc_CBC = 0.3
-    ka_pc_dbp <- 0.5
+    ec50_pc_dbp <- 0.5
     label("Activation threshold of pc transcription by DBP Ka_pc_DBP (unitless)") # Table S1 Ka_pc_DBP = 0.5
-    ka_pc_ror <- 1.85
+    ec50_pc_ror <- 1.85
     label("Activation threshold of pc transcription by ROR Ka_pc_ROR (unitless)") # Table S1 Ka_pc_ROR = 1.85
-    ka_rev_cbc <- 0.85
+    ec50_rev_cbc <- 0.85
     label("Activation threshold of Rev-Erb transcription by CLOCK:BMAL1 Ka_rev_CBC (unitless)") # Table S1 Ka_rev_CBC = 0.85
-    ka_rev_dbp <- 0.1
+    ec50_rev_dbp <- 0.1
     label("Activation threshold of Rev-Erb transcription by DBP Ka_rev_DBP (unitless)") # Table S1 Ka_rev_DBP = 0.1
-    ka_ror_dbp <- 0.33
+    ec50_ror_dbp <- 0.33
     label("Activation threshold of Ror transcription by DBP Ka_ror_DBP (unitless)") # Table S1 Ka_ror_DBP = 0.33
     ki_cb_rev <- 0.6
     label("Repression threshold of cb transcription by REV-ERB Ki_cb_REV (unitless)") # Table S1 Ki_cb_REV = 0.6
@@ -239,13 +268,13 @@ Tseng_2025_SR9009_qsp <- function() {
     label("Return rate constant of replicated virus to the endosome k_Vendo (1/h)") # Table S1 k_Vendo = 0.5
     k_vrep <- 5
     label("Maximal virus replication rate constant k_Vrep (1/h)") # Table S1 k_Vrep = 5
-    kin_vfree <- 0.3
+    kin_virus_extracellular <- 0.3
     label("Maximal virus entry rate constant kin_Vfree (1/h)") # File S1 SBML global parameter kin_Vfree = 0.3 (not in Table S1)
-    ka_ace2_cbc <- 0.3
+    ec50_ace2_cbc <- 0.3
     label("Activation threshold of ACE2 by CLOCK:BMAL1 Ka_ACE2_CBC (unitless)") # Table S1 Ka_ACE2_CB = 0.3
-    ka_isg_pcc <- 0.01
+    ec50_isg_pcc <- 0.01
     label("Activation threshold of ISG by PER:CRY Ka_ISG_PCC (unitless)") # Table S1 Ka_ISG_PC = 0.01
-    ka_vin_ace2 <- 0.3
+    ec50_vin_ace2 <- 0.3
     label("Activation threshold of virus entry by ACE2 Ka_Vin_ACE2 (unitless)") # Table S1 Ka_Vin_ACE2 = 0.3
     ki_ace2_pcc <- 2.4
     label("Repression threshold of ACE2 by PER:CRY Ki_ACE2_PCC (unitless)") # Table S1 Ki_ACE2_PCC = 2.4
@@ -279,7 +308,7 @@ Tseng_2025_SR9009_qsp <- function() {
     # ==================================================================
     # Exposure effects while a switch state is 1 -- File S1 events.
     # ==================================================================
-    ka_rev_sr9009 <- 0.5
+    slope_rev_sr9009 <- 0.5
     label("Zero-order Rev-Erb transcription added by SR9009 Ka_rev_SR9009; a.u./h (1/h)") # File S1 Ka_rev_SR9009_on = 0.5; Figure 5b right axis pulses to 0.5
     kact_pc_cortisol <- 10
     label("Zero-order Per/Cry transcription added by a cortisol pulse kact_pc_cortisol; a.u./h (1/h)") # Methods 'from 0 to 10'; File S1 kact_pc_cortisol_on = 10
@@ -290,29 +319,29 @@ Tseng_2025_SR9009_qsp <- function() {
   model({
     # Hill activation x^h / (x^h + Ka^h) and repression Ki^h / (x^h + Ki^h),
     # written out per regulation as in Data S1.
-    act_cb_ror <- ror_prot^hill_cb_ror / (ror_prot^hill_cb_ror + ka_cb_ror^hill_cb_ror)
+    act_cb_ror <- ror_prot^hill_cb_ror / (ror_prot^hill_cb_ror + ec50_cb_ror^hill_cb_ror)
     rep_cb_rev <- ki_cb_rev^hill_cb_rev / (rev_prot^hill_cb_rev + ki_cb_rev^hill_cb_rev)
 
-    act_pc_ror <- ror_prot^hill_pc_ror / (ror_prot^hill_pc_ror + ka_pc_ror^hill_pc_ror)
+    act_pc_ror <- ror_prot^hill_pc_ror / (ror_prot^hill_pc_ror + ec50_pc_ror^hill_pc_ror)
     rep_pc_pcc <- ki_pc_pcc^hill_pc_pcc / (pcc^hill_pc_pcc + ki_pc_pcc^hill_pc_pcc)
-    act_pc_dbp <- dbp_prot^hill_pc_dbp / (dbp_prot^hill_pc_dbp + ka_pc_dbp^hill_pc_dbp)
-    act_pc_cbc <- cbc^hill_pc_cbc / (cbc^hill_pc_cbc + ka_pc_cbc^hill_pc_cbc)
+    act_pc_dbp <- dbp_prot^hill_pc_dbp / (dbp_prot^hill_pc_dbp + ec50_pc_dbp^hill_pc_dbp)
+    act_pc_cbc <- cbc^hill_pc_cbc / (cbc^hill_pc_cbc + ec50_pc_cbc^hill_pc_cbc)
     rep_pc_rev <- ki_pc_rev^hill_pc_rev / (rev_prot^hill_pc_rev + ki_pc_rev^hill_pc_rev)
 
-    act_dbp_cbc <- cbc^hill_dbp_cbc / (cbc^hill_dbp_cbc + ka_dbp_cbc^hill_dbp_cbc)
+    act_dbp_cbc <- cbc^hill_dbp_cbc / (cbc^hill_dbp_cbc + ec50_dbp_cbc^hill_dbp_cbc)
     rep_dbp_pcc <- ki_dbp_pcc^hill_dbp_pcc / (pcc^hill_dbp_pcc + ki_dbp_pcc^hill_dbp_pcc)
 
-    act_ror_dbp <- dbp_prot^hill_ror_dbp / (dbp_prot^hill_ror_dbp + ka_ror_dbp^hill_ror_dbp)
+    act_ror_dbp <- dbp_prot^hill_ror_dbp / (dbp_prot^hill_ror_dbp + ec50_ror_dbp^hill_ror_dbp)
 
-    act_rev_cbc <- cbc^hill_rev_cbc / (cbc^hill_rev_cbc + ka_rev_cbc^hill_rev_cbc)
+    act_rev_cbc <- cbc^hill_rev_cbc / (cbc^hill_rev_cbc + ec50_rev_cbc^hill_rev_cbc)
     rep_rev_pcc <- ki_rev_pcc^hill_rev_pcc / (pcc^hill_rev_pcc + ki_rev_pcc^hill_rev_pcc)
-    act_rev_dbp <- dbp_prot^hill_rev_dbp / (dbp_prot^hill_rev_dbp + ka_rev_dbp^hill_rev_dbp)
+    act_rev_dbp <- dbp_prot^hill_rev_dbp / (dbp_prot^hill_rev_dbp + ec50_rev_dbp^hill_rev_dbp)
 
     # Exposure terms. The switches hold their level between events (d/dt = 0);
     # a cortisol pulse moves Krep_rev_cortisol from 1 to krep_rev_cortisol.
     d/dt(sr9009) <- 0
     d/dt(cortisol) <- 0
-    sr9009_rev_tx <- ka_rev_sr9009 * sr9009
+    sr9009_rev_tx <- slope_rev_sr9009 * sr9009
     cortisol_pc_tx <- kact_pc_cortisol * cortisol
     cortisol_rev_rep <- 1 - cortisol * (1 - krep_rev_cortisol)
 
@@ -326,29 +355,29 @@ Tseng_2025_SR9009_qsp <- function() {
       sr9009_rev_tx - kdeg_rev_mrna * rev_mrna
 
     # Clock proteins and complexes, Data S1 Eqs. 6-12.
-    d/dt(cb_prot) <- ktl_cb * cb_mrna - kf_cbc * cb_prot - kdeg_cb_prot * cb_prot
-    d/dt(pc_prot) <- ktl_pc * pc_mrna - kf_pcc * pc_prot - kdeg_pc_prot * pc_prot
+    d/dt(cb_prot) <- ktl_cb * cb_mrna - k_cb_prot_cbc * cb_prot - kdeg_cb_prot * cb_prot
+    d/dt(pc_prot) <- ktl_pc * pc_mrna - k_pc_prot_pcc * pc_prot - kdeg_pc_prot * pc_prot
     d/dt(rev_prot) <- ktl_rev * rev_mrna - kdeg_rev_prot * rev_prot
-    d/dt(ror_prot) <- ktl_ror * ror_mrna - kdeg_ror_prot * ror_prot
+    d/dt(ror_prot) <- ktranslation_ror * ror_mrna - kdeg_ror_prot * ror_prot
     d/dt(dbp_prot) <- ktl_dbp * dbp_mrna - kdeg_dbp_prot * dbp_prot
-    d/dt(cbc) <- kf_cbc * cb_prot - kdeg_cbc * cbc
-    d/dt(pcc) <- kf_pcc * pc_prot - kdeg_pcc * pcc
+    d/dt(cbc) <- k_cb_prot_cbc * cb_prot - kdeg_cbc * cbc
+    d/dt(pcc) <- k_pc_prot_pcc * pc_prot - kdeg_pcc * pcc
 
     # Infection layer, Data S1 Eqs. 13-16. Free virus is an input that entry
     # does not deplete: Data S1 adds four ODEs and uses [Vfree] only as a
     # driver, and Figure 5a shows a sustained infection.
-    act_ace2_cbc <- cbc^hill_ace2_cbc / (cbc^hill_ace2_cbc + ka_ace2_cbc^hill_ace2_cbc)
+    act_ace2_cbc <- cbc^hill_ace2_cbc / (cbc^hill_ace2_cbc + ec50_ace2_cbc^hill_ace2_cbc)
     rep_ace2_pcc <- ki_ace2_pcc^hill_ace2_pcc / (pcc^hill_ace2_pcc + ki_ace2_pcc^hill_ace2_pcc)
-    act_vin_ace2 <- ace2^hill_vin_ace2 / (ace2^hill_vin_ace2 + ka_vin_ace2^hill_vin_ace2)
+    act_vin_ace2 <- ace2^hill_vin_ace2 / (ace2^hill_vin_ace2 + ec50_vin_ace2^hill_vin_ace2)
     rep_vrep_isg <- ki_vrep_isg^hill_vrep_isg / (isg^hill_vrep_isg + ki_vrep_isg^hill_vrep_isg)
     rep_isg_cbc <- ki_isg_cbc^hill_isg_cbc / (cbc^hill_isg_cbc + ki_isg_cbc^hill_isg_cbc)
-    act_isg_pcc <- pcc^hill_isg_pcc / (pcc^hill_isg_pcc + ka_isg_pcc^hill_isg_pcc)
+    act_isg_pcc <- pcc^hill_isg_pcc / (pcc^hill_isg_pcc + ec50_isg_pcc^hill_isg_pcc)
 
-    virus_entry <- vfree * kin_vfree * act_vin_ace2
+    virus_entry <- virus_extracellular * kin_virus_extracellular * act_vin_ace2
     virus_replication <- vendo * k_vrep * rep_vrep_isg
 
     d/dt(ace2) <- ace2_mrna * ktl_ace2 * rep_ace2_pcc * act_ace2_cbc - kdeg_ace2 * ace2
-    d/dt(vfree) <- 0
+    d/dt(virus_extracellular) <- 0
     d/dt(vendo) <- virus_entry + k_vendo * vrep - virus_replication - kdeg_vendo * vendo
     d/dt(vrep) <- virus_replication - k_vendo * vrep
     d/dt(isg) <- isg_pre * k_isg * rep_isg_cbc * act_isg_pcc - kdeg_isg * isg
@@ -372,6 +401,6 @@ Tseng_2025_SR9009_qsp <- function() {
 
     # Viral load plotted in Figure 5 and Figure S8 (File S1 assignment rule
     # total_virus = Vendo + Vrep).
-    total_virus <- vendo + vrep
+    virus_total <- vendo + vrep
   })
 }

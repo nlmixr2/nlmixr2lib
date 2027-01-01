@@ -40,7 +40,7 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
   # Issue #482: what each ODE state holds. Every state is an AMOUNT of DPT in
   # ug; the model() block divides by the Table 1 volume to obtain the tissue
   # concentration.
-  paper_specific_parameters <- c("pbsf")
+  paper_specific_parameters <- c("mass_protein_microsomal_liver", "km1_m2", "vmax1_m2", "km2_m2", "vmax2_m2")
 
   compartmentData <- list(
     venous = list(analyte = "deoxypodophyllotoxin", units = "ug", specimen = "whole blood", verified = TRUE),
@@ -179,7 +179,7 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
     fu <- fixed(0.0539)
     label("Fraction of DPT unbound in rat plasma (unitless)")
     # Results 'Plasma Protein Binding of DPT in Five Species': mean rat plasma protein binding across 0.5, 1.5 and 4.5 ug/mL was 94.61%, so fu = 1 - 0.9461; the Discussion quotes the same value as '5.39% in rat'
-    rbp <- fixed(1)
+    bpr <- fixed(1)
     label("Blood-to-plasma concentration ratio Rbp (unitless)")
     # Methods 'PBPK Model Development': Rbp "was assumed to be unity in the study, according to the reasons provided in Poulin and Theil (2002)"
     mw <- fixed(398.4)
@@ -194,7 +194,7 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
     # the M7 kinetics were measured in the present study and are
     # auto-activating, hence the Hill form.
     # ----------------------------------------------------------------
-    pbsf <- fixed(409.92)
+    mass_protein_microsomal_liver <- fixed(409.92)
     label("Total hepatic microsomal protein per body; per mg protein (mg)")
     # Table 2 row 'PBSF'; Table 2 footnote: microsomal protein yield x liver weight
     km1_m2 <- fixed(0.05)
@@ -268,17 +268,17 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
     kp_other <- exp(lkp_other)
 
     # Tissue-to-BLOOD ratios, Kt:pl / Rbp.
-    kb_adipose <- kp_adipose / rbp
-    kb_liver <- kp_liver / rbp
-    kb_muscle <- kp_muscle / rbp
-    kb_lung <- kp_lung / rbp
-    kb_kidney <- kp_kidney / rbp
-    kb_brain <- kp_brain / rbp
-    kb_heart <- kp_heart / rbp
-    kb_spleen <- kp_spleen / rbp
-    kb_skin <- kp_skin / rbp
-    kb_gut <- kp_gut / rbp
-    kb_other <- kp_other / rbp
+    kb_adipose <- kp_adipose / bpr
+    kb_liver <- kp_liver / bpr
+    kb_muscle <- kp_muscle / bpr
+    kb_lung <- kp_lung / bpr
+    kb_kidney <- kp_kidney / bpr
+    kb_brain <- kp_brain / bpr
+    kb_heart <- kp_heart / bpr
+    kb_spleen <- kp_spleen / bpr
+    kb_skin <- kp_skin / bpr
+    kb_gut <- kp_gut / bpr
+    kb_other <- kp_other / bpr
     kb_brain_ev <- kp_brain # the brain ODEs are printed with a bare Kbra:pl, not Kbra:pl / Rbp
 
     # ----------------------------------------------------------------
@@ -320,15 +320,15 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
     # the whole liver by PBSF, giving nmol/min, then converted to the
     # amount unit of the ODEs: nmol/min -> ug/min (1 nmol = mw * 1e-3 ug).
     # ----------------------------------------------------------------
-    cu_liver <- fu * (c_liver / kb_liver) * 1000 / mw
-    cl_m2 <- vmax1_m2 * cu_liver / (km1_m2 + cu_liver) +
-      vmax2_m2 * cu_liver / (km2_m2 + cu_liver)
+    c_liver_unbound <- fu * (c_liver / kb_liver) * 1000 / mw
+    cl_m2 <- vmax1_m2 * c_liver_unbound / (km1_m2 + c_liver_unbound) +
+      vmax2_m2 * c_liver_unbound / (km2_m2 + c_liver_unbound)
     # Past washout, integration noise can take cu_liver slightly negative,
     # where the non-integer Hill power is NaN.
-    cu_liver_pos <- max(cu_liver, 0)
-    cl_m7 <- (vmax_m7 / 1000) * cu_liver_pos^hill_m7 /
-      (km_m7^hill_m7 + cu_liver_pos^hill_m7)
-    rate_metabolism <- pbsf * (cl_m2 + cl_m7) * mw / 1000
+    c_liver_pos_unbound <- max(c_liver_unbound, 0)
+    cl_m7 <- (vmax_m7 / 1000) * c_liver_pos_unbound^hill_m7 /
+      (km_m7^hill_m7 + c_liver_pos_unbound^hill_m7)
+    rate_metabolism <- mass_protein_microsomal_liver * (cl_m2 + cl_m7) * mw / 1000
 
     # ----------------------------------------------------------------
     # Venous blood. Methods: Vven dCven/dt = sum_t (Qt * Ct / (Kt:pl/Rbp))
@@ -397,7 +397,7 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
     # c_venous is a venous BLOOD concentration, so plasma = blood / Rbp.
     # With the paper's Rbp = 1 the two coincide.
     # ----------------------------------------------------------------
-    Cc <- c_venous / rbp
+    Cc <- c_venous / bpr
     Cc ~ prop(propSd)
   })
 }

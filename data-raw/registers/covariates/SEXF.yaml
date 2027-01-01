@@ -42,6 +42,8 @@ example_models:
 - Wada_2023_sparsentan.R
 - Wang_2019_oral1cmt_covariate.R
 - vanHest_2005_mycophenolic_acid.R
+- GarciaCremades_2022_hiv_partners_prep.R
+- GarciaCremades_2022_hiv_bts.R
 notes: When translating a model that used `SEXM`, document the sign/reference-category
   inversion in the model's `covariateData` notes.
 gloss: canonical for sex

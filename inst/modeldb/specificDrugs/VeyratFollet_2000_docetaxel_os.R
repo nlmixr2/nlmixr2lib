@@ -105,7 +105,7 @@ VeyratFollet_2000_docetaxel_os <- function() {
     # sum(theta_i * X_i(t)). Each estimate sits at the midpoint of its printed
     # 95% CI. The time unit is not printed; months is the reading pinned by the
     # drop-out and progression models (see the vignette).
-    llam_haz <- -4.94
+    lhaz_rate <- -4.94
     label("Intercept theta1 of the log hazard of death; natural log of the hazard scale exp(theta1), whose unit is 1/month^(1 + theta2) (ln 1/month^1.368)") # Table II time to death: theta1 = -4.94 (95% CI -5.71; -4.18)
     pow_haz <- 0.368
     label("Coefficient theta2 of log(time) in the log hazard of death; Weibull shape minus 1 (unitless)") # Table II time to death: theta2 = 0.368 (95% CI 0.172; 0.564)
@@ -119,7 +119,7 @@ VeyratFollet_2000_docetaxel_os <- function() {
 
   model({
     # Weibull hazard; t^pow_haz is finite (zero) at t = 0 because pow_haz > 0.
-    hazard <- exp(llam_haz + cov_auc_docetaxel_cum_haz * AUC_DOCETAXEL_CUM +
+    hazard <- exp(lhaz_rate + cov_auc_docetaxel_cum_haz * AUC_DOCETAXEL_CUM +
       cov_aag_haz * AAG + cov_metge2_haz * MET_GE2) * t^pow_haz
 
     cumhaz(0) <- 0

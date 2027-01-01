@@ -101,19 +101,19 @@ convention (`x_per_day = x_per_h * 24`, `V_L = V_mL / 1000`).
 | Complex clearance | `lcl_complex` | 5.86 mL/h | Appendix 1 Table 1A, `CLComp` |
 | Complex central volume | `lvc_complex` | 3630 mL | Appendix 1 Table 1A, `VCOMP` |
 | IgE synthesis rate | `lksyn` | 0.158 nmol/h | Appendix 1 Table 1A, `ksyn` |
-| Dissociation constant at ratio 1 | `lkd0` | 0.00107 nmol/mL = 1.07 nM | Appendix 1 Table 1A, `Kd0` |
-| Kd ratio exponent | `alpha` | 0.157 | Appendix 1 Table 1A, `alpha` |
+| Dissociation constant at ratio 1 | `lkd_equimolar` | 0.00107 nmol/mL = 1.07 nM | Appendix 1 Table 1A, `Kd0` |
+| Kd ratio exponent | `pow_kd_omalizumab_ige_ratio` | 0.157 | Appendix 1 Table 1A, `pow_kd_omalizumab_ige_ratio` |
 | IIV on ka / CLOMA / VOMA | `etalka`, `etalcl`, `etalvc` | CV 0.40 / 0.20 / 0.13 | Appendix 1 Table 1A, footnote b |
 | IIV on CLIGE / ksyn | `etalcl_ige`, `etalksyn` | CV 0.25 / 0.23 | Appendix 1 Table 1A, footnote b |
 | IIV on CLcomp / Vcomp | `etalcl_complex`, `etalvc_complex` | CV 0.35 / 0.25 | Appendix 1 Table 1A, footnote b |
-| Residual error, 3 analytes | `expSd`, `expSd_totalIgE`, `expSd_freeIgE` | CV 0.17 / 0.21 / 0.22 | Appendix 1 Table 1A, footnote c |
+| Residual error, 3 analytes | `expSd`, `expSd_IgE_total`, `expSd_IgE_unbound` | CV 0.17 / 0.21 / 0.22 | Appendix 1 Table 1A, footnote c |
 | Depot ODE | `d/dt(depot)` | equation 1 | Appendix 1 |
 | Total omalizumab ODE | `d/dt(central)` | equation 2 | Appendix 1 |
 | Total IgE ODE | `d/dt(total_target)` | equation 3 | Appendix 1 |
 | Ratio-dependent Kd | `kd` | equation 4 | Appendix 1 |
 | Equilibrium complex amount | `COMP` | equation 5 | Appendix 1 |
-| Complex / free concentrations | `C_COMP`, `C_OMA_F`, `C_IGE_F` | equations 6-8 | Appendix 1 |
-| Observed total OMA / total IgE | `Cc`, `totalIgE` | equations 9-10 | Appendix 1 |
+| Complex / free concentrations | `C_COMP`, `C_OMA_unbound`, `C_IGE_unbound` | equations 6-8 | Appendix 1 |
+| Observed total OMA / total IgE | `Cc`, `IgE_total` | equations 9-10 | Appendix 1 |
 
 The IIV variances are the log-normal transforms of the tabulated coefficients of
 variation, `omega^2 = log(CV^2 + 1)`:
@@ -166,8 +166,8 @@ sim_nodose <- rxode2::rxSolve(
 )
 
 c(closed_form = baseline_closed_form,
-  solved_t0 = sim_nodose$freeIgE[sim_nodose$time == 0],
-  solved_t84 = sim_nodose$freeIgE[sim_nodose$time == 84],
+  solved_t0 = sim_nodose$IgE_unbound[sim_nodose$time == 0],
+  solved_t84 = sim_nodose$IgE_unbound[sim_nodose$time == 84],
   paper = 422.82)
 ```
 
@@ -180,9 +180,9 @@ stopifnot(
   # Closed form vs the paper's printed 422.82 ng/mL.
   abs(baseline_closed_form - 422.82) < 0.01,
   # The solved initial condition agrees with the closed form.
-  abs(sim_nodose$freeIgE[sim_nodose$time == 0] - baseline_closed_form) < 1e-6,
+  abs(sim_nodose$IgE_unbound[sim_nodose$time == 0] - baseline_closed_form) < 1e-6,
   # Undosed, the state does not drift.
-  max(abs(sim_nodose$freeIgE - baseline_closed_form)) < 1e-6
+  max(abs(sim_nodose$IgE_unbound - baseline_closed_form)) < 1e-6
 )
 ```
 
@@ -213,7 +213,7 @@ free_ige_d14 <- function(dose_mg, model = mod) {
   )
   # rxSolve() returns observation rows only (there is no evid column in the
   # output), so no filtering is needed here.
-  stats::approx(s$time, s$freeIgE, xout = 14)$y
+  stats::approx(s$time, s$IgE_unbound, xout = 14)$y
 }
 
 target_95 <- 0.05 * baseline_closed_form
@@ -244,9 +244,9 @@ stopifnot(
 ```{r fig-dose-response, fig.cap = "Typical-value free IgE at day 14 versus dose, replicating the black curve of Brekkan 2018 Figure 2. Horizontal line: the 21 ng/mL clinical threshold. Vertical line: the paper's true dose of 277.5 mg."}
 dose_grid <- seq(1.5, 450, length.out = 60)
 dr <- data.frame(dose = dose_grid,
-                 freeIgE = vapply(dose_grid, free_ige_d14, numeric(1)))
+                 IgE_unbound = vapply(dose_grid, free_ige_d14, numeric(1)))
 
-ggplot(dr, aes(dose, freeIgE)) +
+ggplot(dr, aes(dose, IgE_unbound)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = 21, linetype = "dashed", colour = "grey40") +
   geom_vline(xintercept = 277.5, linetype = "dashed", colour = "firebrick") +
@@ -318,7 +318,7 @@ about.
 A note on the event tables used throughout this vignette: doses are given on the
 ODE state `depot`, and observation rows carry `cmt = "central"` **plus**
 `dvid = 1L`. Both halves are needed. This model declares three *endpoints* --
-`Cc`, `totalIgE` and `freeIgE` each carry their own error model -- so rxode2
+`Cc`, `IgE_total` and `IgE_unbound` each carry their own error model -- so rxode2
 maps `dvid` onto endpoint slots that sit after the three ODE states, and an
 observation row has to say which endpoint it belongs to. A bare
 `cmt = "central"` with no `dvid` fails with `'dvid'->'cmt' or 'cmt' on
@@ -370,7 +370,7 @@ stopifnot(
   # giving the 39 observations per individual that Table 1 counts.
   nrow(sim) == 48L * length(design_times),
   3L * nrow(sim) == 1872L,
-  all(is.finite(sim$Cc)), all(is.finite(sim$totalIgE)), all(is.finite(sim$freeIgE))
+  all(is.finite(sim$Cc)), all(is.finite(sim$IgE_total)), all(is.finite(sim$IgE_unbound))
 )
 ```
 
@@ -378,14 +378,14 @@ stopifnot(
 sim |>
   select(id, time, dose_lab,
          `Total omalizumab (ug/mL)` = Cc,
-         `Total IgE (ng/mL)` = totalIgE,
-         `Free IgE (ng/mL)` = freeIgE) |>
+         `Total IgE (ng/mL)` = IgE_total,
+         `Free IgE (ng/mL)` = IgE_unbound) |>
   pivot_longer(-c(id, time, dose_lab), names_to = "analyte", values_to = "value") |>
   mutate(analyte = factor(analyte, levels = c("Total omalizumab (ug/mL)",
                                               "Total IgE (ng/mL)",
                                               "Free IgE (ng/mL)"))) |>
   ggplot(aes(time, value, group = id, colour = dose_lab)) +
-  geom_line(alpha = 0.5) +
+  geom_line(pow_kd_omalizumab_ige_ratio = 0.5) +
   facet_grid(analyte ~ dose_lab, scales = "free_y") +
   scale_y_log10() +
   labs(x = "Time (days)", y = NULL, colour = "Dose") +
@@ -410,7 +410,7 @@ typ150 <- rxode2::rxSolve(
   mod, ev150, omega = NA, sigma = NA, useLinCmt = FALSE, returnType = "data.frame"
 )
 
-ggplot(typ150, aes(time, freeIgE)) +
+ggplot(typ150, aes(time, IgE_unbound)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = baseline_closed_form, linetype = "dashed", colour = "grey40") +
   geom_hline(yintercept = 21, linetype = "dotted", colour = "firebrick") +

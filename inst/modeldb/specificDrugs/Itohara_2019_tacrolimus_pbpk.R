@@ -97,7 +97,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gr")
+  paper_specific_parameters <- c("f_liver_graft", "abund_cyp3a5_liver", "abund_cyp3a5_gut")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
@@ -168,7 +168,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     abund_cyp3a4_liver <- fixed(93); label("Hepatic CYP3A4 abundance; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A4 in the liver 93'; Methods 'PBPK model development'
     abund_cyp3a5_liver <- fixed(17); label("Hepatic CYP3A5 abundance in a *1-carrying graft; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A5 in the liver 17'; nonexpressor graft = 0 (back-solve, see vignette)
     mppgl_vliver <- fixed(56.04); label("Microsomal protein per g liver x standard liver volume (mg*L/g)") # NOT PRINTED: back-solved from Results/Discussion CL 1.59/1.19 (POD 30), 0.975/0.729 (POD 0) and Fh 0.979/0.985
-    gr <- fixed(0.6); label("Graft-to-standard liver size ratio at transplantation (unitless)") # Methods 'GR was assumed to be 60%'; control stream LVD = LVR*0.6
+    f_liver_graft <- fixed(0.6); label("Graft-to-standard liver size ratio at transplantation (unitless)") # Methods 'GR was assumed to be 60%'; control stream LVD = LVR*0.6
 
     # ---- Blood flows -------------------------------------------------------
     qc <- fixed(251); label("Cardiac output (L/h)") # NOT PRINTED: back-solved from the same CL and Fh targets (hepatic blood flow 64.0 L/h = 0.255 x qco)
@@ -213,7 +213,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     g3a5 <- abund_cyp3a5_gut * CYP3A5_EXPR
 
     # Liver regeneration, main-text Eq. 1 (selected model).
-    f_regen <- gr + (1 - gr) * POD / (POD + 1)
+    f_regen <- f_liver_graft + (1 - f_liver_graft) * POD / (POD + 1)
 
     # Hepatic intrinsic clearance, SI Eq. 1 (L/h).
     cint_3a4 <- vmax_cyp3a4_13odm / km_cyp3a4_13odm + vmax_cyp3a4_12oh / km_cyp3a4_12oh

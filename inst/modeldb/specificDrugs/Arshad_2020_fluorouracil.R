@@ -79,7 +79,7 @@ Arshad_2020_fluorouracil <- function() {
     lmtt <- log(281); label("Mean transit time MTT = 4/ktr (h)") # Table 3 'MTT (h)' bootstrap 281 (NONMEM 261)
     lslope_mono <- log(1.17); label("Linear drug-effect slope, 5-FU monotherapy (L/mg)") # Table 3 'Slopemono (L/mg)' bootstrap 1.17 (NONMEM 1.31)
     lslope_comb <- log(2.82); label("Linear drug-effect slope, 5-FU plus cisplatin (L/mg)") # Table 3 'Slopecomb (L/mg)' bootstrap 2.82 (NONMEM 2.10)
-    gamma <- fixed(0.17); label("Feedback exponent on (CIRC0/circ) (unitless)") # Table 3 'gamma' 0.17 Fixed; Results 'fixed to a value of 0.17 according to the available literature'
+    pow_feedback <- fixed(0.17); label("Feedback exponent on (CIRC0/circ) (unitless)") # Table 3 'gamma' 0.17 Fixed; Results 'fixed to a value of 0.17 according to the available literature'
 
     # IIV: Table 3 reports %CV; converted as omega^2 = log(CV^2 + 1).
     etalcl ~ 0.05155 # Table 3 IIV 'CL5FU' bootstrap 23.0 %CV (NONMEM 24.9)
@@ -127,7 +127,7 @@ Arshad_2020_fluorouracil <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(central_5fuh2) <- fm * kel * central - kel_5fuh2 * central_5fuh2
 
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

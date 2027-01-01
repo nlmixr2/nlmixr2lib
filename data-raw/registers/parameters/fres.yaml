@@ -26,5 +26,10 @@ notes: Parallel to `fsen` / `lfsen` (drug-sensitive fraction) and distinct from 
   (negative-log resistant fraction `R = exp(-rp)` in `Zou_2020_leuprorelin.R`, which
   computes `fres <- exp(-rp)` locally) and `fr` (fraction of mean absorption time
   in a transit-delay chain).
+former_names:
+- name: mf
+  now: fres
+  models: 1
+  step: short-names
 gloss: canonical initial drug-resistant cell fraction
 section: Paper-named mechanistic parameters

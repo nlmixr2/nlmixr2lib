@@ -109,18 +109,18 @@ chain.
 | Quantity | Model name | Value | Source |
 |---|---|---|---|
 | Death rate of un-adjusted SA, $r_1$ | `kdeath_unadj` | 1.69 /day | Table S2, row 5 |
-| Transition rate S1 to S2, $r_2$ | `kadj` | 0.0102 /day | Table S2, row 5 |
+| Transition rate S1 to S2, $r_2$ | `k_unadjusted_adjusted` | 0.0102 /day | Table S2, row 5 |
 | Logistic growth rate constant, $r_3$ | `klogis` | 3.91e-7 cm$^2$/(CFU day) | Table S2, row 5 |
 | Carrying capacity, $i_{max}$ | `dens_max` | 8.70e6 CFU/cm$^2$ | Table S2, row 5 |
 | Cooperative birth rate, $b_2$ | `kcoop` | 1.70 /(CFU day) | Table S2, row 5 |
 | First-order death of S2, $d_1$ | `kdeath_adj` | 0 | Results, 'Assessing stochastic model fit' |
-| Individual effective dose, $i_{thresh}$ | `ied` | 7.97e6 CFU | Table S2, row 5 |
-| Inoculated area, $A$ | `area` | 3 cm$^2$ | authors' code, `data.py` |
+| Individual effective dose, $i_{thresh}$ | `threshold_lesion_load` | 7.97e6 CFU | Table S2, row 5 |
+| Inoculated area, $A$ | `area_skin_inoculated` | 3 cm$^2$ | authors' code, `data.py` |
 | $b_1 = d_1 + r_3 i_{max}$, $d_2 = b_2 + 2 r_3 / A$ | `kbirth_adj`, `kcomp` | derived | Eq. 3 |
 | $r_1^*$ (soap-washed skin) | `kdeath_unadj_soap` | 13.43 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 2) |
 | $r_{mf}$ (soap-washed skin) | `kdeath_mf` | 11.62 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 6) |
-| Tau-leap error control $\epsilon$, critical threshold $n_c$ | `tau_eps`, `ncrit` | 0.03, 10 | authors' code, `tau_twocomp.py` |
-| Simulation end | `tend` | 6 days | authors' code (`t_max = 6.0`); lesions scored by day 6 |
+| Tau-leap error control $\epsilon$, critical threshold $n_c$ | `tol_tauleap`, `ncrit` | 0.03, 10 | authors' code, `tau_twocomp.py` |
+| Simulation end | `time_end_output` | 6 days | authors' code (`t_max = 6.0`); lesions scored by day 6 |
 | 32-bit reaction counts | `int32_counts` | 1 | authors' code, `tau_twocomp.py` (`K = np.zeros(nprop, dtype=np.int32)`) and `dev_thresh.py` (`r_to_load()`) |
 | Deterministic model | ODEs | Eqs. 1-2 (Supplementary Methods for $r_1^*$, $r_{mf}$) | |
 | Stochastic reactions and outcome | tau-leap block | Table 1, Eqs. 3-4 | authors' code, `tau_twocomp.py`, `tau_twocomp_rmf.py`, `dev_thresh.py` |

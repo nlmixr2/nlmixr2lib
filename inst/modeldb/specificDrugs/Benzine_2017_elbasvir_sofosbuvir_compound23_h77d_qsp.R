@@ -180,7 +180,7 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp <- function() {
     label("Half-maximal response concentration of elbasvir, EC50,ELB (nmol/L)") # Table 2 (H77D): EC50,ELB = 6.0e-05 nM
     lec50_sof <- log(2447)
     label("Half-maximal response concentration of sofosbuvir, EC50,SOF (nmol/L)") # Table 2 (H77D): EC50,SOF = 2447 nM
-    ltau_sof <- log(7.6)
+    ltlag_sofosbuvir <- log(7.6)
     label("Pharmacological delay of sofosbuvir, tau_SOF (h)") # Table 2 (H77D): tau_SOF = 7.6 hour
   })
 
@@ -201,7 +201,7 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp <- function() {
     ec50_c23 <- exp(lec50_c23)
     ec50_elb <- exp(lec50_elb)
     ec50_sof <- exp(lec50_sof)
-    tau_sof <- exp(ltau_sof)
+    tlag_sofosbuvir <- exp(ltlag_sofosbuvir)
 
     # ---- 2. Static bath concentrations and Emax drug efficacies (Eq. 6) ----
     # Floor at 0 to guard against tiny negative numerical noise in empty drug
@@ -219,7 +219,7 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp <- function() {
     d/dt(elbasvir) <- 0
     d/dt(sofosbuvir) <- 0
     d/dt(compound23) <- 0
-    alag(sofosbuvir) <- tau_sof
+    alag(sofosbuvir) <- tlag_sofosbuvir
 
     # ---- 3. Intracellular HCV replication and GLuc dynamics (Eqs. 1-5) ----
     rc_form_rate <- (1 - eps_sof) * (1 - eps_elb) * (1 - eps_c23) *
@@ -263,7 +263,7 @@ Benzine_2017_elbasvir_sofosbuvir_compound23_h77d_qsp <- function() {
     gluc(0) <- gluc_ss
 
     # ---- 5. Derived observables ----
-    rna_tot <- rna_er + rna_mw + rna_ld
+    rna_total <- rna_er + rna_mw + rna_ld
     gluc_rel_ss <- gluc / gluc_ss * 100
   })
 }

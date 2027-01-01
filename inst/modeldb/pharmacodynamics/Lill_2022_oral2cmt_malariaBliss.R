@@ -40,8 +40,6 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
   )
   dosing <- c("depot_drugx1", "depot_drugx2")
 
-  paper_specific_parameters <- c("gamma_bliss")
-
   compartmentData <- list(
     depot_drugx1 = list(
       analyte = "hypothetical compound 1",
@@ -202,7 +200,7 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     lemax_drugx2 <- fixed(log(0.26)); label("Maximum parasite kill rate of compound 2 (1/h)")  # Text S2 'EMAXx2 = 0.26 (3)'
     lec50_drugx2 <- fixed(log(0.0085)); label("Compound 2 concentration giving half the maximum kill rate (mg/L)")  # Text S2 'EC50x2 = 0.0085 (20)'; Parameters.xlsx unit ug/mL
     lhill_drugx2 <- fixed(log(6)); label("Hill coefficient of compound 2 (unitless)")  # Text S2 'hillx2 = 6 (15)'
-    gamma_bliss <- fixed(1); label("Bliss independence interaction parameter, 1 = Bliss independence (unitless)")  # Text S2 'Gamma = 1 (1.5)'; 'The interaction parameter gamma was set to gamma = 1'
+    interaction_bliss <- fixed(1); label("Bliss independence interaction parameter; 1 = Bliss independence (unitless)")  # Text S2 'Gamma = 1 (1.5)'; 'The interaction parameter gamma was set to gamma = 1'
 
     # ---- IIV ----
     # IQRtools reports log-normal IIV as omega, the SD of eta, so each
@@ -228,7 +226,7 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     # ---- Residual error ----
     # The source is a simulation model whose read-out is the true state; it
     # defines no residual error.
-    addSd <- fixed(0); label("Additive residual error on ln(parasites/mL), not defined in the source (unitless)")  # not in Text S2 or the deposited Model.txt
+    addSd <- fixed(0); label("Additive residual error on ln(parasites/mL); not defined in the source (ln parasites/mL)")  # not in Text S2 or the deposited Model.txt
   })
   model({
     # ---- Compound 1 dose covariate (generateEventTable_malariaModel.R) ----
@@ -302,7 +300,7 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     emax_min <- frac_min * emax_drugx1 + (1 - frac_min) * emax_drugx2
     # Modified Bliss independence (Wicha 2017 form)
     kkill <- emax_drugx1 * eff_drugx1 + emax_drugx2 * eff_drugx2 -
-      gamma_bliss * eff_drugx1 * eff_drugx2 * emax_min
+      interaction_bliss * eff_drugx1 * eff_drugx2 * emax_min
 
     # ---- Parasite dynamics on the natural-log scale ----
     log_parasites(0) <- log(PARA * 1000)

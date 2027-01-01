@@ -118,6 +118,8 @@ Wang_2021_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("qeff_wt")
+
   ini({
     # Structural parameters (Table 4 and Table 4 footnote)
     lcl <- log(7.6)

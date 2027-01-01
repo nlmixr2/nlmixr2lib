@@ -24,7 +24,7 @@ Antignac_2007_tacrolimus <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("gamma_cl")
+  paper_specific_parameters <- c("tcl50")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = FALSE),
@@ -152,7 +152,7 @@ Antignac_2007_tacrolimus <- function() {
     tcl50 <- 3.81
     label("Days postoperation at which CL has recovered to 1.5 * CLmin (day)")
     # Antignac 2007 Table 4 TCL50 Mean = 3.81 days
-    gamma_cl <- 2.54
+    cl_time_hill <- 2.54
     label("Hill exponent on the POD-driven CL recovery curve (unitless)")
     # Antignac 2007 Table 4 gCl Mean = 2.54
 
@@ -207,7 +207,7 @@ Antignac_2007_tacrolimus <- function() {
     # bracketed term). At POD = 0 the multiplier is 1 (CL = CLmin); as
     # POD -> infinity it saturates to 2 (CLmax = 2 * CLmin); at POD =
     # TCL50 it equals 1.5.
-    pod_effect <- 1 + POD^gamma_cl / (POD^gamma_cl + tcl50^gamma_cl)
+    pod_effect <- 1 + POD^cl_time_hill / (POD^cl_time_hill + tcl50^cl_time_hill)
 
     # High-prednisone-dose threshold effect on CL (Antignac 2007 Eq. p.
     # 754, second term). Derived as a binary indicator inside model()

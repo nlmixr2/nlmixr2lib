@@ -121,40 +121,26 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     "cis_tumor"
   )
   paper_specific_parameters <- c(
-    "a_am",
     "a_mir",
-    "bl_cd8",
-    "bl_mir",
-    "bl_pd1",
-    "bl_pdl1",
-    "bl_tam",
-    "bl_tumor",
     "clatezo",
     "clchemo",
     "clpembro",
-    "d_ab",
+    "diffusivity_antibody",
     "d_chemo",
-    "d_np",
+    "diffusivity_np",
     "dx_cap",
-    "eps_cplx",
-    "eps_mir",
     "g0_mir",
     "g0_pd1",
     "g0_pdl1",
-    "gamma0_cd8",
-    "gamma0_tam",
-    "gamma0_tam_chen2021",
-    "gamma0_tam_wang2018",
     "gtran_mir",
     "kcl_np",
-    "koff_atezo",
-    "koff_pd1",
-    "koff_pembro",
     "len_ic",
     "sa_tumor",
     "vatezo",
     "vchemo",
-    "vpembro"
+    "vpembro",
+    "permeability_vascular_np",
+    "permeability_vascular_antibody"
   )
 
   compartmentData <- list(
@@ -302,7 +288,7 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     g0_mir <- 15.4 ; label("miR-155 production rate (pM/week)") # Table S1 g0^M = 15.4 pM/wk (Fit)
     gtran_mir <- 0.045 ; label("miR-155 exosomal transfer rate constant from TAMs to cancer cells (1/week)") # Table S1 g_tran = 0.045 (Fit)
     kdeg_mir <- fixed(11) ; label("miR-155 degradation rate constant (1/week)") # Table S1 delta_M = 11 wk^-1 (ref 10)
-    eps_mir <- 9.17 ; label("Efficiency of miR-155 at suppressing PD-L1 production (1/pM)") # Table S1 eps_M = 9.17 pM^-1 (Fit)
+    slope_inhibition_mir <- 9.17 ; label("Efficiency of miR-155 at suppressing PD-L1 production (1/pM)") # Table S1 eps_M = 9.17 pM^-1 (Fit)
     km_mir <- 0.26 ; label("Michaelis constant for miR-155 effects on tumor growth and chemoresistance (pM)") # Table S1 k_M = 0.26 pM (Fit)
     a_mir <- 9.89 ; label("Stimulation factor for miR-155 effects on tumor growth and chemoresistance (unitless)") # Table S1 A_M,L = 9.89 (Fit)
 
@@ -321,14 +307,14 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     koff_pembro <- fixed(1187.3) ; label("PD-1/pembrolizumab unbinding rate constant (1/week)") # Table S1 k_off,Ab2 = 1.1873e3 (M; IS, ref 13)
 
     # --- TAMs and CD8+ T cells (Table S1, H values)
-    gamma0_tam <- 0.089 ; label("Maximum TAM recruitment rate (cm^3/week)") # Table S1 gamma0^Mphi = 0.089 (study 1, anti-miR-155 / cisplatin; Fit)
-    gamma0_tam_chen2021 <- 0.086 ; label("Maximum TAM recruitment rate, atezolizumab dataset (cm^3/week)") # Table S1 gamma0^Mphi = 0.086 (study 2; Fit)
-    gamma0_tam_wang2018 <- 0.062 ; label("Maximum TAM recruitment rate, pembrolizumab dataset (cm^3/week)") # Table S1 gamma0^Mphi = 0.062 (study 3; Fit)
+    vmax_recruitment_tam <- 0.089 ; label("Maximum TAM recruitment rate (cm^3/week)") # Table S1 gamma0^Mphi = 0.089 (study 1, anti-miR-155 / cisplatin; Fit)
+    vmax_recruitment_tam_chen2021 <- 0.086 ; label("Maximum TAM recruitment rate, atezolizumab dataset (cm^3/week)") # Table S1 gamma0^Mphi = 0.086 (study 2; Fit)
+    vmax_recruitment_tam_wang2018 <- 0.062 ; label("Maximum TAM recruitment rate, pembrolizumab dataset (cm^3/week)") # Table S1 gamma0^Mphi = 0.062 (study 3; Fit)
     kdeath_tam <- fixed(0.16) ; label("TAM death rate constant (1/week)") # Table S1 delta_Mphi = 0.16 (M; ref 15)
-    gamma0_cd8 <- 0.104 ; label("Maximum CD8+ T cell infiltration rate (cm^3/week)") # Table S1 gamma0^CD8 = 0.104 (M; Fit)
+    vmax_infiltration_cd8 <- 0.104 ; label("Maximum CD8+ T cell infiltration rate (cm^3/week)") # Table S1 gamma0^CD8 = 0.104 (M; Fit)
     kdeath_cd8 <- fixed(1.6152) ; label("CD8+ T cell death rate constant (1/week)") # Table S1 delta_CD8 = 1.6152 (M; IS, ref 16)
     kkill_cd8 <- 23.1 ; label("Maximal CD8+ T cell-induced tumor death rate constant (1/(cm^3*week))") # Table S1 delta_immun = 23.1 cm^-3 wk^-1 (M; Fit)
-    eps_cplx <- 9.8e6 ; label("Efficiency of the PD-L1/PD-1 complex in suppressing CD8+ T cell killing (1/pM)") # Table S1 eps = 9.8e6 pM^-1 (M; Fit)
+    slope_inhibition_pdl1pd1 <- 9.8e6 ; label("Efficiency of the PD-L1/PD-1 complex in suppressing CD8+ T cell killing (1/pM)") # Table S1 eps = 9.8e6 pM^-1 (M; Fit)
 
     # --- Tumor (Table S1, 'Tumor related parameters')
     kgrow_chen2021 <- 0.21 ; label("Intrinsic tumor growth rate constant, atezolizumab dataset (1/week)") # Table S1 gamma = 0.21 (study 2; Fit)
@@ -344,19 +330,19 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
 
     # --- anti-miR-155 (Table S2, 'Anti-mir-155 related parameters')
     ec50_am <- 0.19 ; label("anti-miR-155 EC50 for enhancing miR-155 degradation (mg/mL)") # Table S2 EC50,AM = 0.19 mg/cm3 (Fit)
-    a_am <- 127.8 ; label("Stimulation factor for anti-miR-155 effect on miR-155 degradation (unitless)") # Table S2 A_AM,M = 127.8 (Fit)
+    emax_antimir_mir_degradation <- 127.8 ; label("Stimulation factor for anti-miR-155 effect on miR-155 degradation (unitless)") # Table S2 A_AM,M = 127.8 (Fit)
     kdeg_am <- fixed(11) ; label("anti-miR-155 degradation rate constant (1/week)") # Table S2 delta_AM = 11 wk^-1 (ref 10)
 
     # --- Nanoparticles (Table S2, 'Nanoparticle related parameters')
-    p_np <- fixed(0.0093) ; label("Tumor microvascular permeability of NPs (cm/week)") # Table S2 P_NP = 0.0093 cm/wk (Calc.)
+    permeability_vascular_np <- fixed(0.0093) ; label("Tumor microvascular permeability of NPs (cm/week)") # Table S2 P_NP = 0.0093 cm/wk (Calc.)
     kdeg_np <- 0.46 ; label("NP degradation rate constant (1/week)") # Table S2 delta_NP = 0.46 wk^-1 (Fit)
     kcl_np <- fixed(6.12) ; label("NP clearance rate constant from plasma (1/week)") # Table S2 k_Cl = 6.12 wk^-1 (Calc.)
-    d_np <- fixed(0.0112) ; label("NP diffusivity in tumor interstitium (cm^2/week)") # Table S2 D_NP = 0.0112 cm2/wk (Stokes-Einstein)
+    diffusivity_np <- fixed(0.0112) ; label("NP diffusivity in tumor interstitium (cm^2/week)") # Table S2 D_NP = 0.0112 cm2/wk (Stokes-Einstein)
     krel <- 1 ; label("anti-miR-155 release rate constant from NPs (1/week)") # Table S2 k_rel = 1 wk^-1 (Fit)
 
     # --- Antibodies (Table S2, 'Immunotherapy related parameters', H values)
-    p_ab <- fixed(0.0727) ; label("Tumor microvascular permeability of antibodies (cm/week)") # Table S2 P_Ab = 0.0727 cm/wk (Calc.)
-    d_ab <- fixed(0.0784) ; label("Antibody diffusivity in tumor interstitium (cm^2/week)") # Table S2 D_Ab = 0.0784 cm2/wk (Calc.)
+    permeability_vascular_antibody <- fixed(0.0727) ; label("Tumor microvascular permeability of antibodies (cm/week)") # Table S2 P_Ab = 0.0727 cm/wk (Calc.)
+    diffusivity_antibody <- fixed(0.0784) ; label("Antibody diffusivity in tumor interstitium (cm^2/week)") # Table S2 D_Ab = 0.0784 cm2/wk (Calc.)
     clatezo <- fixed(3.07) ; label("Atezolizumab clearance (mL/week)") # Table S2 Cl_Ab1 = 3.07 mL/wk (M; ref 24)
     vatezo <- fixed(1.97) ; label("Atezolizumab volume of distribution (mL)") # Table S2 V_Ab1 = 1.97 mL (M; ref 24)
     clpembro <- fixed(3.38) ; label("Pembrolizumab clearance (mL/week)") # Table S2 Cl_Ab2 = 3.38 mL/wk (M; ref 25)
@@ -389,8 +375,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     # Study-specific growth and TAM recruitment (Table S1 study 1/2/3 values).
     kgrow_i <- kgrow * (1 - STUDY_CHEN2021 - STUDY_WANG2018) +
       kgrow_chen2021 * STUDY_CHEN2021 + kgrow_wang2018 * STUDY_WANG2018
-    gamma0_tam_i <- gamma0_tam * (1 - STUDY_CHEN2021 - STUDY_WANG2018) +
-      gamma0_tam_chen2021 * STUDY_CHEN2021 + gamma0_tam_wang2018 * STUDY_WANG2018
+    gamma0_tam_i <- vmax_recruitment_tam * (1 - STUDY_CHEN2021 - STUDY_WANG2018) +
+      vmax_recruitment_tam_chen2021 * STUDY_CHEN2021 + vmax_recruitment_tam_wang2018 * STUDY_WANG2018
 
     vcell <- tumor + tam + cd8
     vtumor <- vcell / (1 - fvol_tumor_interstitial - fvasc_tumor)
@@ -401,8 +387,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     hmir <- 1 + a_mir * mir_tumor / (km_mir + mir_tumor)
 
     # Diffusion rate constants D / Len^2 (1/wk) of Eqs. S12, S18 and S28.
-    kdiff_np <- d_np / len_ic^2
-    kdiff_ab <- d_ab / len_ic^2
+    kdiff_np <- diffusivity_np / len_ic^2
+    kdiff_ab <- diffusivity_antibody / len_ic^2
     kdiff_chemo <- d_chemo / len_ic^2
 
     # Plasma concentrations. Antibody plasma states are amounts in nmol, so
@@ -415,14 +401,14 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
 
     # --- Molecular species (Eqs. S1-S7) ---
     d/dt(mir_tumor) <- g0_mir + gtran_mir * mir_tam * tam / tumor -
-      kdeg_mir * (1 + a_am * am_tumor / (ec50_am + am_tumor)) * mir_tumor
-    d/dt(pdl1_tumor) <- g0_pdl1 / (1 + eps_mir * mir_tumor) - kdeg_pdl1 * pdl1_tumor -
+      kdeg_mir * (1 + emax_antimir_mir_degradation * am_tumor / (ec50_am + am_tumor)) * mir_tumor
+    d/dt(pdl1_tumor) <- g0_pdl1 / (1 + slope_inhibition_mir * mir_tumor) - kdeg_pdl1 * pdl1_tumor -
       kon_pd1 * pdl1_tumor * pd1_tcell - kon_atezo * pdl1_tumor * atezo_tumor +
       koff_pd1 * pdl1pd1_tumor + koff_atezo * atezopdl1_tumor
     d/dt(pdl1pd1_tumor) <- kon_pd1 * pdl1_tumor * pd1_tcell - koff_pd1 * pdl1pd1_tumor
     d/dt(mir_tam) <- g0_mir - gtran_mir * mir_tam -
-      kdeg_mir * (1 + a_am * am_tam / (ec50_am + am_tam)) * mir_tam
-    d/dt(pdl1_tam) <- g0_pdl1 / (1 + eps_mir * mir_tam) - kdeg_pdl1 * pdl1_tam -
+      kdeg_mir * (1 + emax_antimir_mir_degradation * am_tam / (ec50_am + am_tam)) * mir_tam
+    d/dt(pdl1_tam) <- g0_pdl1 / (1 + slope_inhibition_mir * mir_tam) - kdeg_pdl1 * pdl1_tam -
       kon_pd1 * pdl1_tam * pd1_tcell - kon_atezo * pdl1_tam * atezo_tam +
       koff_pd1 * pdl1pd1_tam + koff_atezo * atezopdl1_tam
     d/dt(pdl1pd1_tam) <- kon_pd1 * pdl1_tam * pd1_tcell - koff_pd1 * pdl1pd1_tam
@@ -432,17 +418,17 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
 
     # --- Cell populations (Eqs. S8-S10) ---
     d/dt(tam) <- gamma0_tam_i * tumor / (km_tam + tumor) - kdeath_tam * tam
-    d/dt(cd8) <- gamma0_cd8 * tumor / (km_cd8 + tumor) - kdeath_cd8 * cd8
+    d/dt(cd8) <- vmax_infiltration_cd8 * tumor / (km_cd8 + tumor) - kdeath_cd8 * cd8
     d/dt(tumor) <- kgrow_i * tumor * hmir -
-      kkill_cd8 / (1 + eps_cplx * (pdl1pd1_tumor + pdl1pd1_tam)) * tumor * cd8 -
+      kkill_cd8 / (1 + slope_inhibition_pdl1pd1 * (pdl1pd1_tumor + pdl1pd1_tam)) * tumor * cd8 -
       kkill_chemo * cis_tumor / (ec50_chemo * hmir + cis_tumor) * tumor
 
     # --- Nanoparticles and anti-miR-155 (Eqs. S11-S16) ---
     # NP states carry the anti-miR-155 cargo in mg. The paper tracks NP mass
     # in %ID and multiplies by AM0, the cargo per NP; N(%ID) * AM0 equals
     # the cargo mass, so a dose in mg of anti-miR-155 is the same model.
-    d/dt(np_plasma) <- -(p_np * sa_tumor + kcl_np + kdeg_np) * np_plasma
-    d/dt(np_int) <- p_np * sa_tumor * np_plasma - kdiff_np * np_int - kdeg_np * np_int
+    d/dt(np_plasma) <- -(permeability_vascular_np * sa_tumor + kcl_np + kdeg_np) * np_plasma
+    d/dt(np_int) <- permeability_vascular_np * sa_tumor * np_plasma - kdiff_np * np_int - kdeg_np * np_int
     d/dt(np_tumor) <- tumor / vcell * kdiff_np * np_int - kdeg_np * np_tumor
     d/dt(np_tam) <- tam / vcell * kdiff_np * np_int - kdeg_np * np_tam
     # Eqs. S15-S16 release anti-miR-155 at krel * N(t) / V * sum_i exp(-krel *
@@ -456,8 +442,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     # absorption sum of Eq. S17, k_abs * sum_i Dose / V * exp(-k_abs * (t -
     # t_i)), is first-order absorption from the depot atezo_ip. ---
     d/dt(atezo_ip) <- -ka_ab * atezo_ip
-    d/dt(atezo_plasma) <- ka_ab * atezo_ip - (p_ab * sa_tumor + clatezo / vatezo + kdeg_ab) * atezo_plasma
-    d/dt(atezo_int) <- p_ab * sa_tumor * c_atezo * vatezo / vint - kdiff_ab * atezo_int -
+    d/dt(atezo_plasma) <- ka_ab * atezo_ip - (permeability_vascular_antibody * sa_tumor + clatezo / vatezo + kdeg_ab) * atezo_plasma
+    d/dt(atezo_int) <- permeability_vascular_antibody * sa_tumor * c_atezo * vatezo / vint - kdiff_ab * atezo_int -
       kdeg_ab * atezo_int
     d/dt(atezo_tumor) <- vint / vcell * kdiff_ab * atezo_int - kdeg_ab * atezo_tumor -
       kon_atezo * pdl1_tumor * atezo_tumor + koff_atezo * atezopdl1_tumor
@@ -468,8 +454,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
 
     # --- Pembrolizumab, anti-PD-1 (Eqs. S23-S26), intraperitoneal ---
     d/dt(pembro_ip) <- -ka_ab * pembro_ip
-    d/dt(pembro_plasma) <- ka_ab * pembro_ip - (p_ab * sa_tumor + clpembro / vpembro + kdeg_ab) * pembro_plasma
-    d/dt(pembro_int) <- p_ab * sa_tumor * c_pembro * vpembro / vint - kdiff_ab * pembro_int -
+    d/dt(pembro_plasma) <- ka_ab * pembro_ip - (permeability_vascular_antibody * sa_tumor + clpembro / vpembro + kdeg_ab) * pembro_plasma
+    d/dt(pembro_int) <- permeability_vascular_antibody * sa_tumor * c_pembro * vpembro / vint - kdiff_ab * pembro_int -
       kdeg_ab * pembro_int
     d/dt(pembro_tcell) <- vint / vcell * kdiff_ab * pembro_int - kdeg_ab * pembro_tcell -
       kon_pembro * pd1_tcell * pembro_tcell + koff_pembro * pembropd1_tcell

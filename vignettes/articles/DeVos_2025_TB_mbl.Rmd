@@ -1,0 +1,449 @@
+---
+title: "Mycobacterial load and MGIT time-to-positivity in rifampicin-resistant TB (De Vos 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycobacterial load and MGIT time-to-positivity in rifampicin-resistant TB (De Vos 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+ui <- rxode2::rxode2(readModelDb("DeVos_2025_TB_mbl"))
+```
+
+* Citation: `r ui$meta$reference`
+* Description: `r ui$meta$description`
+* Article: <https://doi.org/10.1186/s12874-025-02697-w>
+* Structural model (Svensson 2017, C208 bedaquiline trial): <https://doi.org/10.1093/jac/dkx317>,
+  shipped as `modellib("Svensson_2017_bedaquiline")` in its reduced, load-only form;
+  `modellib("Tanneau_2020_bedaquiline")` is a later re-estimation of the same structure
+
+De Vos 2025 planned the sample size of the SMARTT trial (NCT05017324), which compares
+whole-genome-sequencing (WGS)-guided individualised treatment with the standard of care
+(SOC) in rifampicin-resistant tuberculosis (RR-TB). Instead of the proportion of
+patients with stable sputum culture conversion (SCC) at week 12, the authors proposed as
+the trial's marker of treatment response the half-life of the mycobacterial load (MBL)
+in the semi-mechanistic model of Svensson 2017, after re-calibrating that model to the
+EXIT-RIF RR-TB cohort from the same South African province. The re-calibrated model
+(Table 1, "used in this study") is the data-generating model of their power
+simulations, and is encoded here. It has three linked parts (Methods, "Non-linear mixed
+effects model"):
+
+1. the load in the patient, `MBL(t) = A_i * exp(-log(2) / HL_i * t)` with
+   `A_i = MBL0 * (TTP_0,i / TTP_0,p)^gamma` and
+   `HL_i = mHL * (1 + beta_SOC) * (1 + beta_WGS * WGS_i) * exp(psi_i)`, where `psi_i` is
+   a Box-Cox transform of the between-subject random effect;
+2. the probability that a sputum sample holds bacteria,
+   `P_pos = Pmax * MBL * w / (MBL * w + MBL50)`, where `w = exp(z)` is a per-sample
+   random effect;
+3. a time-to-event model for the MGIT signal: the inoculated bacteria grow logistically
+   in the tube and the hazard of a positive signal is `hscale * B(tau)`.
+
+The model's time axis is days since the start of treatment. The MGIT tube has its own
+time axis, `tau`, in days since inoculation. Logistic growth with a hazard proportional
+to the bacteria integrates in closed form; for a sample inoculated with `b_inoc` bacteria
+the cumulative hazard is
+
+`H(tau) = hscale / kG * log(1 + b_inoc * (exp(kG * Bmax * tau) - 1) / Bmax)`.
+
+The model returns, on every row, the load `mbl`, the per-sample inoculum `b_inoc`, the
+presence probability `prob_culture_pos`, the probability `prob_mgit_pos` that the sample
+gives a positive signal within the 42-day MGIT limit (presence times `1 - exp(-H(42))`),
+and the median time-to-positivity `ttp_med_mgit` of a sample with bacteria present.
+
+# Population
+
+The parameters are the Svensson 2017 estimates (C208 trial, 189 patients with
+first-episode drug-resistant TB, 30% HIV-positive) with the baseline load `MBL0`, the
+baseline-TTP exponent `gamma` and the hazard scaling `hscale` re-estimated on the
+baseline MGIT time-to-positivity of 496 participants of the EXIT-RIF cohort of
+rifampicin-resistant TB in the Free State province, South Africa. The tube carrying
+capacity `Bmax` was rescaled by the same factor as `MBL0`, and the MBL half-life `mHL`
+is the calibrated 2.03 weeks. The SMARTT population is expected to have a history of TB
+treatment in 50%, HIV co-infection in 78% and to be 50% female (Methods, "Step 1:
+calibration of the model"). Age and other demographics are not reported.
+
+```{r population}
+str(ui$meta$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Mono-exponential decline of the load; baseline from baseline TTP | n/a | Methods, MBL equations; final "In conclusion" equation (time in days) |
+| Half-life with SOC and WGS factors and Box-Cox IIV | n/a | Methods, `HL_i` and `psi_i` equations |
+| Probability of bacterial presence (Emax with per-sample `w_ij`) | n/a | Methods, `P_i,pos` equation |
+| Logistic MGIT growth; hazard `hscale * B` | n/a | Methods, `dB/dt_G` equation and its closed-form solution |
+| MGIT culture limit 42 days (`tcens_mgit`) | 42 days | Supplementary Material A |
+| `lrbase_mbl` (MBL0\*) | 933.58 bacteria/inoculum | Table 1 |
+| `cov_ttp_rbase_mbl` (gamma\*) | -4.13 | Table 1 |
+| `lthalf_mbl` (mHL) | 2.03 weeks = 14.21 days | Table 1 |
+| `cov_soc_thalf_mbl` (beta_SOC) | -0.50 (fixed) | Table 1; Methods (constrained for identifiability) |
+| `cov_trt_thalf_mbl` (beta_WGS) | -0.28 | Table 1; Results (assumed 28% reduction) |
+| `etalthalf_mbl` (sigma_I^2) | 0.33 | Table 1 |
+| `boxcox_lhl` (BXP) | 0.66 | Table 1 |
+| `pmax_pos` (Pmax) | 0.97 (fixed) | Table 1 |
+| `ec50_culture_pos` (MBL50) | 0.50 bacteria/inoculum (fixed) | Table 1 |
+| `etaiov_mbl` (sigma_S\*^2) | 2.89 | Table 1 |
+| `lkgrow_mgit` (kG) | 1.38e-6 1/(day * bacteria) | Table 1 |
+| `lbmax_mgit` (Bmax\*) | 207733.7 bacteria | Table 1 |
+| `lscale_haz` (hscale\*) | 1.558e-6 | Table 1 |
+| Reference baseline TTP `TTP_0,p` | 18.3 days (derived) | Not printed; derived below |
+
+# The MGIT closed form against a numerical solution
+
+The closed-form cumulative hazard must agree with a direct numerical integration of the
+paper's logistic-growth equation and the hazard `hscale * B`. Both sides use the same
+parameters, so the difference is numerical error only.
+
+```{r closed-form-check}
+th <- ui$theta
+kg <- exp(th[["lkgrow_mgit"]])
+bmax <- exp(th[["lbmax_mgit"]])
+sh <- exp(th[["lscale_haz"]])
+
+tube <- rxode2::rxode2({
+  d/dt(bact) <- kg * bact * (bmax - bact)
+  d/dt(cumhaz) <- sh * bact
+})
+tau <- seq(0, 50, by = 0.5)
+check <- lapply(c(0.01, 1, 100, 1e4, 1e6), function(b0) {
+  num <- as.data.frame(rxode2::rxSolve(
+    tube,
+    params = c(kg = kg, bmax = bmax, sh = sh),
+    inits = c(bact = b0, cumhaz = 0),
+    events = rxode2::et(tau),
+    atol = 1e-12, rtol = 1e-10
+  ))
+  closed <- sh / kg * log(1 + b0 * (exp(kg * bmax * tau) - 1) / bmax)
+  data.frame(b0 = b0, tau = tau, numeric = num$cumhaz, closed = closed)
+}) |>
+  bind_rows()
+stopifnot(all(abs(check$numeric - check$closed) <= 1e-6 * pmax(1, check$closed)))
+
+ggplot(check, aes(tau, exp(-closed), colour = factor(b0))) +
+  geom_line() +
+  geom_vline(xintercept = 42, linetype = "dashed") +
+  labs(
+    x = "Time in MGIT tube (days)", y = "Probability of no signal yet",
+    colour = "Inoculated bacteria",
+    title = "MGIT time-to-positivity survival by inoculum size (De Vos 2025 calibration)"
+  )
+```
+
+The re-calibrated tube is slower than the C208 one: a single viable bacterium has a
+median time-to-positivity of about 42 days, so roughly half of the samples holding one
+bacterium stay negative at the 42-day limit.
+
+# The reference baseline TTP
+
+The baseline load is `MBL0 * (TTP_0,i / TTP_0,p)^gamma`, where `TTP_0,p` is "the
+population median TTP at baseline" of the calibration cohort. The paper does not print
+it. Because `MBL0` was re-estimated so that the model reproduces the EXIT-RIF baseline
+TTP distribution, a patient with the median baseline TTP must be predicted to have that
+median TTP: `TTP_0,p` is the median time-to-positivity of an inoculum of `MBL0`
+bacteria. The closed form gives it directly.
+
+```{r ttp-reference}
+mbl0 <- exp(th[["lrbase_mbl"]])
+ttp_ref <- log(1 + bmax * (exp(log(2) * kg / sh) - 1) / mbl0) / (kg * bmax)
+ttp_ref
+stopifnot(abs(ttp_ref - 18.3) < 0.05)
+
+# The same value from the model itself, for a typical patient at day 0. The
+# sampling random effect is declared per occasion, and rxode2 needs at least
+# two OCC levels to set it up, so a second sample follows at day 1.
+typ0 <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  events = data.frame(id = 1, time = c(0, 1), evid = 0, cmt = "cum_kel", TTP_MGIT_BASE = 18.3, TRT = 0, OCC = 1:2),
+  returnType = "data.frame"
+)
+stopifnot(abs(typ0$ttp_med_mgit[1] - ttp_ref) < 1e-6, abs(typ0$mbl[1] - mbl0) < 1e-6)
+```
+
+The model encodes 18.3 days. It differs from the 6.8-day reference of the C208 cohort,
+whose estimated baseline load was higher (2.14e3 against 933.58 bacteria per inoculum)
+and whose tube parameters differ.
+
+# The calibration factor
+
+De Vos 2025 rescaled `MBL0` and `Bmax` by one factor `f` (`MBL0* = f * MBL0`,
+`Bmax* = f * Bmax`). The two printed calibrated values must imply the same `f` against
+the Svensson 2017 values (2.14e3 and 4.76e5).
+
+```{r calibration-factor}
+f <- c(mbl0 = 933.58 / 2.14e3, bmax = 207733.7 / 4.76e5)
+f
+stopifnot(abs(f[["mbl0"]] / f[["bmax"]] - 1) < 0.005)
+```
+
+They agree to 0.1%, within the rounding of the printed 2.14e3.
+
+The "reported in (6)" column of Table 1 reprints the Svensson 2017 tube parameters,
+including a hazard scaling of 9.52e-5. With those values the closed form predicts a
+median baseline time-to-positivity far below the 6.8 days observed in C208, so that
+column is not a usable parameter set; this model uses only the calibrated column.
+
+```{r svensson-column}
+ttp_med <- function(b0, kg, bmax, sh) log(1 + bmax * (exp(log(2) * kg / sh) - 1) / b0) / (kg * bmax)
+ttp_svensson_column <- ttp_med(2.14e3, 1.38e-6, 4.76e5, 9.52e-5)
+ttp_svensson_column
+stopifnot(ttp_svensson_column < 2)
+```
+
+# Typical half-lives
+
+```{r typical-hl}
+typ_events <- expand.grid(time = seq(0, 168, by = 1), TRT = c(0, 1)) |>
+  mutate(id = TRT + 1, evid = 0, cmt = "cum_kel", TTP_MGIT_BASE = 18.3, OCC = ifelse(time == 0, 1, 2)) |>
+  arrange(id, time)
+typ <- rxode2::rxSolve(rxode2::zeroRe(ui), events = typ_events, keep = "TRT", returnType = "data.frame")
+
+hl_typ <- typ |>
+  group_by(TRT) |>
+  summarise(hl_days = unique(round(thalf_mbl, 8)), .groups = "drop")
+hl_typ |>
+  mutate(arm = ifelse(TRT == 1, "WGS-guided", "Standard of care"), hl_weeks = hl_days / 7) |>
+  knitr::kable(digits = 3, caption = "Typical MBL half-life by arm.")
+
+# 2.03 weeks * (1 - 0.5) = 1.015 weeks; the WGS arm is 28% shorter.
+stopifnot(
+  abs(hl_typ$hl_days[hl_typ$TRT == 0] - 2.03 * 7 * 0.5) < 1e-8,
+  abs(hl_typ$hl_days[hl_typ$TRT == 1] / hl_typ$hl_days[hl_typ$TRT == 0] - 0.72) < 1e-10
+)
+
+# The integrated decline equals the closed form A * exp(-log(2) / HL * t).
+typ_cf <- typ |> mutate(closed = rbase_mbl * exp(-log(2) / thalf_mbl * time))
+stopifnot(all(abs(typ_cf$mbl / typ_cf$closed - 1) < 1e-6))
+
+ggplot(typ, aes(time / 7, prob_mgit_pos, colour = factor(TRT, labels = c("Standard of care", "WGS-guided from day 0")))) +
+  geom_line() +
+  labs(
+    x = "Weeks on treatment", y = "Probability of a positive MGIT culture",
+    colour = NULL,
+    title = "Typical patient (TTP0 = 18.3 days, no sampling variability)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Simulating the SMARTT design
+
+The power simulation of De Vos 2025 (Methods, "Step 2") draws virtual patients from the
+model and samples their sputum at baseline and weeks 2, 3, 4, 5, 6 and 8, then monthly.
+Half of the patients miss the week-3 and week-5 samples. In the WGS arm every patient
+starts the SOC regimen and switches to individualised treatment when the WGS result is
+available: at day 14 for half of the patients, otherwise on a day drawn uniformly from
+15 to 28. The simulation below follows that design to week 24 (6 months), with 1000
+patients per arm. Each sampling visit is its own occasion (`OCC`), so each sample
+carries its own draw of the sampling random effect.
+
+The paper does not report the distribution of baseline TTP in EXIT-RIF, so every
+virtual patient is given the reference baseline TTP of 18.3 days; the spread between
+patients then comes only from the half-life random effect and the per-sample effect.
+
+```{r cohort}
+rxode2::rxSetSeed(20251126)
+set.seed(20251126)
+n_arm <- 1000
+visits <- c(0, 2, 3, 4, 5, 6, 8, 12, 16, 20, 24) * 7
+
+subjects <- data.frame(id = seq_len(2 * n_arm), arm = rep(c("SOC", "WGS"), each = n_arm)) |>
+  mutate(
+    t_switch = ifelse(runif(n()) < 0.5, 14, runif(n(), 15, 28)),
+    miss_wk3 = runif(n()) < 0.5,
+    miss_wk5 = runif(n()) < 0.5
+  )
+
+obs_rows <- subjects |>
+  tidyr::crossing(time = visits) |>
+  filter(!(miss_wk3 & time == 21), !(miss_wk5 & time == 35)) |>
+  mutate(evid = 0L, OCC = match(time, visits))
+# One extra row at the switch time carries the change of TRT in the WGS arm.
+switch_rows <- subjects |>
+  filter(arm == "WGS") |>
+  mutate(time = t_switch, evid = 2L, OCC = match(ceiling(t_switch / 7) * 7, visits, nomatch = 7L))
+events <- bind_rows(obs_rows, switch_rows) |>
+  mutate(
+    cmt = "cum_kel",
+    TTP_MGIT_BASE = 18.3,
+    TRT = as.integer(arm == "WGS" & time >= t_switch)
+  ) |>
+  arrange(id, time, evid) |>
+  select(id, time, evid, cmt, arm, TTP_MGIT_BASE, TRT, OCC)
+stopifnot(!anyNA(events$OCC))
+
+sim <- rxode2::rxSolve(ui, events = events, keep = "arm", returnType = "data.frame")
+stopifnot(!anyNA(sim$prob_mgit_pos))
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_mbl", by = "OCC")
+```
+
+A sample's culture result is a Bernoulli draw with probability `prob_mgit_pos`.
+
+```{r cultures}
+cultures <- sim |>
+  filter(time %in% visits) |>
+  mutate(positive = runif(n()) < prob_mgit_pos)
+
+cultures |>
+  group_by(arm, week = time / 7) |>
+  summarise(pct_positive = 100 * mean(positive), .groups = "drop") |>
+  ggplot(aes(week, pct_positive, colour = arm)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Weeks on treatment", y = "% of samples culture-positive", colour = "Arm")
+```
+
+# Time to stable sputum culture conversion
+
+The paper does not spell out its SCC definition. Here a patient converts at the first
+negative culture after which every later culture to week 24 is negative, provided at
+least two negative cultures make up that run; patients who have not converted by week
+24 are censored there.
+
+```{r scc}
+first_scc <- function(time, positive) {
+  n <- length(time)
+  for (j in seq_len(n - 1L)) {
+    if (!any(positive[j:n])) {
+      return(time[j])
+    }
+  }
+  NA_real_
+}
+scc <- cultures |>
+  group_by(arm, id) |>
+  summarise(tscc = first_scc(time, positive), .groups = "drop") |>
+  mutate(event = as.integer(!is.na(tscc)), tscc = ifelse(is.na(tscc), 168, tscc) / 7)
+
+km <- survival::survfit(survival::Surv(tscc, event) ~ arm, data = scc)
+km_df <- data.frame(
+  time = km$time, surv = km$surv,
+  arm = rep(sub("arm=", "", names(km$strata)), km$strata)
+) |>
+  group_by(arm) |>
+  group_modify(function(d, k) bind_rows(data.frame(time = 0, surv = 1), d)) |>
+  ungroup()
+
+ggplot(km_df, aes(time, 1 - surv, colour = arm)) +
+  geom_step() +
+  labs(
+    x = "Weeks on treatment", y = "Proportion with stable culture conversion",
+    colour = "Arm", title = "Replicates Figure 2: time to SCC by arm"
+  )
+```
+
+## Comparison with the reported effect size
+
+De Vos 2025 (Results, "Hypothesized effect size") reports that the 28% half-life
+reduction gives a median time to SCC of 12 weeks with SOC and 8 weeks with WGS-guided
+treatment, 60% and 75% of patients converted by week 12, and 83.2% and 90.4% by 6
+months.
+
+```{r effect-size}
+km_at <- summary(km, times = c(12, 24), extend = TRUE)
+sim_tab <- data.frame(
+  arm = sub("arm=", "", as.character(km_at$strata)),
+  week = km_at$time,
+  pct_scc = 100 * (1 - km_at$surv)
+) |>
+  pivot_wider(names_from = week, values_from = pct_scc, names_prefix = "sim_wk") |>
+  left_join(
+    data.frame(arm = sub("arm=", "", names(km$strata)), sim_median = unname(summary(km)$table[, "median"])),
+    by = "arm"
+  )
+paper_tab <- tibble::tribble(
+  ~arm, ~paper_median, ~paper_wk12, ~paper_wk24,
+  "SOC", 12, 60, 83.2,
+  "WGS", 8, 75, 90.4
+)
+cmp <- left_join(paper_tab, sim_tab, by = "arm") |>
+  select(arm, paper_median, sim_median, paper_wk12, sim_wk12, paper_wk24, sim_wk24)
+cmp |>
+  rename(
+    "Arm" = arm,
+    "Median time to SCC, paper (weeks)" = paper_median,
+    "Median time to SCC, simulated (weeks)" = sim_median,
+    "% SCC by week 12, paper" = paper_wk12,
+    "% SCC by week 12, simulated" = sim_wk12,
+    "% SCC by 6 months, paper" = paper_wk24,
+    "% SCC by 6 months, simulated" = sim_wk24
+  ) |>
+  knitr::kable(digits = 1, caption = "Effect size implied by the calibrated model.")
+
+stopifnot(
+  # A mis-transcribed half-life, tube or presence parameter moves every arm by
+  # tens of percentage points; 1000 patients per arm give a sampling SE of
+  # about 1.5 points.
+  all(abs(cmp$sim_wk12 - cmp$paper_wk12) < 8),
+  all(abs(cmp$sim_wk24 - cmp$paper_wk24) < 8),
+  # The arm difference at week 12 is the paper's effect size (15 points).
+  abs(diff(cmp$sim_wk12) - 15) < 8,
+  # Conversion is dated to a visit, so the medians fall on the visit grid.
+  cmp$sim_median == cmp$paper_median
+)
+```
+
+With every patient at the median baseline TTP, the simulated medians equal the paper's
+and the simulated proportions are within a few percentage points of them.
+
+# Assumptions and deviations
+
+- **Reference baseline TTP derived.** The paper does not print the EXIT-RIF median
+  baseline TTP (`TTP_0,p`) that the baseline-load covariate is centred on. The model uses
+  18.3 days, the median time-to-positivity that the calibrated tube model predicts for an
+  inoculum of `MBL0` bacteria (derived and checked above). It is not the 6.8-day C208
+  reference of Svensson 2017. Check it against the reference of any cohort whose observed
+  baseline TTP you supply as `TTP_MGIT_BASE`.
+- **Treatment effect is a design value.** `cov_trt_thalf_mbl = -0.28` is the effect size that the
+  authors assumed for the SMARTT power calculation, not an estimate from trial data.
+  `cov_soc_thalf_mbl = -0.5` is fixed for identifiability; it rescales `mHL`, so the SOC half-life
+  is 1.015 weeks.
+- **Time-varying treatment indicator.** The printed closed-form load uses a
+  time-constant `WGS_i`. The simulation design switches patients to individualised
+  treatment at day 14 to 28. The model integrates the decline rate (`cum_kel`), so a
+  `TRT` that switches from 0 to 1 gives a piecewise-exponential load, and a `TRT`
+  constant from day 0 reproduces the closed form exactly.
+- **Per-sample random effect in the tube.** The paper's equation for the presence
+  probability carries the per-sample effect `w_ij`, but its tube initial condition is
+  written `B(0) = MBL(t)` without it. Svensson 2017, the source of the structure
+  (Equation 3), inoculates the tube with `MBL * exp(IOV)`. The model uses the same
+  `b_inoc = mbl * exp(etaiov_mbl)` in both places, as Svensson does. In a separate
+  simulation of the same design (not shown), leaving `w` out of the tube raised the
+  week-12 SCC proportions by 2 to 4 points and moved them further from the paper's
+  values; the medians were unchanged.
+- **Sampling-variability variance.** Table 1 gives 2.89 for the sputum-sampling variance
+  in both of its columns. Svensson 2017 Table 2 prints 3.71. The model uses 2.89, the
+  value De Vos 2025 simulated with.
+- **Svensson 2017 values reprinted in Table 1.** The "reported in (6)" column of Table 1
+  assigns Svensson's EC50 (1.42 mg/L) and bedaquiline maximal effect (-1) to `beta_WGS` and
+  `beta_SOC`. It also prints a hazard scaling of 9.52e-5, which together with
+  Svensson's other tube parameters predicts a median baseline TTP of 1.8 days against an
+  observed 6.8 days (computed above). None of these values enters this model; only the
+  "used in this study" column does.
+- **MGIT culture limit.** The estimation procedure in the Supplementary Material
+  right-censors samples at 42 days, while Methods "Step 2" simulates event times up to
+  50 days. The model uses 42 days (`tcens_mgit`, fixed), the standard MGIT
+  protocol; set it to 50 to follow the simulation horizon instead.
+- **No inoculum cap.** Unlike the Tanneau 2020 NONMEM code, the paper does not cap the
+  inoculum at `Bmax`, so the model does not either. The closed form stays valid for an
+  inoculum above the carrying capacity.
+- **Declared endpoint.** The declared endpoint is `prob_mgit_pos` with a small
+  placeholder residual (`addSd_prob_mgit_pos`) that is not from the source. The source
+  likelihood is the censored time-to-event likelihood of the observed TTP values
+  (Supplementary Material A), which is not part of the packaged endpoint. Individual
+  TTP values can be drawn by inverting `exp(-H(tau))` at a uniform random number.
+- **SCC definition and baseline TTP distribution.** Neither is printed. The simulation
+  uses the "stable" definition stated above and gives every patient the reference
+  baseline TTP.

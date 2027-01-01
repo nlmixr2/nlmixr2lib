@@ -101,6 +101,8 @@ Glauche_2018_imatinib_dasatinib <- function() {
     )
   )
 
+  paper_specific_compartments <- c("log10_bcr_abl")
+
   ini({
     # Structural fixed effects from Glauche 2018 Supplementary Table S1
     # (final selected Monolix 2018R1 NLME model, AIC = 8358.07; back-transformed

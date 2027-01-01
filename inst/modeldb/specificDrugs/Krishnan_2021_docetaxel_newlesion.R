@@ -93,23 +93,25 @@ Krishnan_2021_docetaxel_newlesion <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprob_new_lesion", "logitprob_dropout")
+
   ini({
     # Krishnan 2021 Table 3. Both logits were estimated jointly with the
     # Laplace method (Methods, Model development and evaluation).
-    logitp_new_lesion <- -7.07
+    logitprob_new_lesion <- -7.07
     label("Logit of the probability of a new lesion at a scan, intercept (unitless)") # Table 3: InterceptNew_lesion = -7.07 (RSE 8.0%)
-    cov_ld_largest_p_new_lesion <- 0.488
+    cov_ld_largest_prob_new_lesion <- 0.488
     label("Change in the new-lesion logit per unit log of the largest baseline lesion's predicted diameter in mm (unitless)") # Table 3: beta Largest_lesion(t) = 0.488 (RSE 23%)
-    cov_liver_lesions_ge3_p_new_lesion <- 0.481
+    cov_liver_lesions_ge3_prob_new_lesion <- 0.481
     label("Change in the new-lesion logit with three or more liver target lesions at baseline (unitless)") # Table 3: beta >3 Liver lesion = 0.481 (RSE 47%)
-    cov_time_p_new_lesion <- 0.502
+    cov_time_prob_new_lesion <- 0.502
     label("Change in the new-lesion logit per unit log of time since the first dose in hours (unitless)") # Table 3: beta Time = 0.502 (RSE 24%)
 
-    logitp_dropout <- -4.59
+    logitprob_dropout <- -4.59
     label("Logit of the probability of dropout from tumor follow-up at a record, intercept (unitless)") # Table 3: InterceptDropout = -4.59 (RSE 3.0%)
-    cov_new_lesion_p_dropout <- 2.88
+    cov_new_lesion_prob_dropout <- 2.88
     label("Change in the dropout logit after a new lesion (unitless)") # Table 3: beta New_lesion = 2.88 (RSE 7.0%)
-    cov_progression_sld_p_dropout <- 1.99
+    cov_progression_sld_prob_dropout <- 1.99
     label("Change in the dropout logit with SLD progression (unitless)") # Table 3: beta Disease_progression = 1.99 (RSE 14%)
 
     # The likelihood of both models is Bernoulli; the placeholder residuals
@@ -126,15 +128,15 @@ Krishnan_2021_docetaxel_newlesion <- function() {
     # observed Kaplan-Meier curve of Figure 2 and weeks or days do not (see the
     # vignette). The logit is evaluated at scans (t > 0).
     t_hr <- t * 168
-    logit_new_lesion <- logitp_new_lesion +
-      cov_ld_largest_p_new_lesion * log(LD_LARGEST) +
-      cov_liver_lesions_ge3_p_new_lesion * LIVER_LESIONS_GE3 +
-      cov_time_p_new_lesion * log(t_hr)
+    logit_new_lesion <- logitprob_new_lesion +
+      cov_ld_largest_prob_new_lesion * log(LD_LARGEST) +
+      cov_liver_lesions_ge3_prob_new_lesion * LIVER_LESIONS_GE3 +
+      cov_time_prob_new_lesion * log(t_hr)
     prob_new_lesion <- expit(logit_new_lesion)
 
-    logit_dropout <- logitp_dropout +
-      cov_new_lesion_p_dropout * NEW_LESION +
-      cov_progression_sld_p_dropout * PROGRESSION_SLD
+    logit_dropout <- logitprob_dropout +
+      cov_new_lesion_prob_dropout * NEW_LESION +
+      cov_progression_sld_prob_dropout * PROGRESSION_SLD
     prob_dropout <- expit(logit_dropout)
 
     prob_new_lesion ~ add(addSd_prob_new_lesion)

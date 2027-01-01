@@ -67,7 +67,7 @@ by `readModelDb()` and then inspect `$population`).
 | Composite CL = (CL_nonren + CL_renal x RF) x FAGE_CL x FSIZE_CL | derived | Methods Equations 6-7 |
 | Friberg-style myelosuppression: 1 proliferating + 3 transit + 1 circulating compartments | structural | Methods, "Population PKPD modelling" Equation 9 |
 | `lmtt` (MTT); Ktr = (Ntr + 1) / MTT = 4/MTT | 113 h | Table 2; Methods Equation 9 |
-| `gamma_pd` (gamma, signed) | -0.187 | Table 2; Discussion ("feedback parameter (gamma) with an absolute value ... were 113 h, 0.187 and 206 000") |
+| `pow_feedback_pd` (gamma, signed) | -0.187 | Table 2; Discussion ("feedback parameter (gamma) with an absolute value ... were 113 h, 0.187 and 206 000") |
 | `lpltzero` (PLTZERO) | 206 000 /uL | Table 2 |
 | Kcirc = Ktr | derived | Results, "Population PKPD modelling" ("not worsened by assuming Kcirc = Ktr") |
 | `lslope` (SLOPE; linear PDI effect on RFORM) | 0.00566 1/(mg/L) | Table 2 |
@@ -79,11 +79,11 @@ by `readModelDb()` and then inspect `$population`).
 | `etalvp` | 0.050 | Table 2 |
 | `etalq` | 1.822 | Table 2 |
 | `etalmtt` | 0.239 | Table 2 |
-| `etagamma_pd` | 0.307 | Table 2 |
+| `etapow_feedback_pd` | 0.307 | Table 2 |
 | `etalpltzero` | 0.570 | Table 2 |
 | `etalslope` | 0.473 | Table 2 |
 | `propSd` / `addSd` (total Cc) | 0.318 / 0.251 mg/L | Table 2 |
-| `propSd_Cu` / `addSd_Cu` (unbound Cu) | 0.319 / 0.034 mg/L | Table 2 |
+| `propSd_Cc_unbound` / `addSd_Cc_unbound` (unbound Cu) | 0.319 / 0.034 mg/L | Table 2 |
 | `propSd_circ` (platelet count) | 0.234 | Table 2 |
 
 # Virtual cohort
@@ -242,7 +242,7 @@ ss_window <- sim_ss |>
     Cavg_total = mean(Cc),
     Cmax_total = max(Cc),
     Cmin_total = min(Cc),
-    Cavg_unbound = mean(Cu),
+    Cavg_unbound = mean(Cc_unbound),
     .groups = "drop"
   )
 knitr::kable(

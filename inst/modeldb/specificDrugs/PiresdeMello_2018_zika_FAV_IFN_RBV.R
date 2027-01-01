@@ -149,6 +149,8 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10kinfect", "log10_u0", "log10_i0")
+
   ini({
     # ---------------------------------------------------------------------
     # Host-cell dynamics (Pires de Mello 2018 Table 1, Eqs 1-2).
@@ -171,7 +173,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     label("kdeath -- first-order death rate constant of infected host cells (1/h)")
     # Table 1 row 4: MST_Infected = 1/k_death = 70.5 h (RSE 8.92 percent) -> k_death = 1/70.5 1/h.
 
-    lklossvirus   <- fixed(log(1 / 14.3))
+    lkdeg_virus   <- fixed(log(1 / 14.3))
     label("klossvirus -- first-order loss rate constant for extracellular virus (1/h)")
     # Table 1 row 5: MST_Virus = 1/k_loss,virus = 14.3 h (RSE 10.4 percent) -> k_loss = 1/14.3 1/h.
 
@@ -247,7 +249,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     # other drug concentration is 0, so the same single expression handles
     # mono and combination input without a branch.
     # ---------------------------------------------------------------------
-    psi           <- fixed(1.37)
+    interaction_fav_rbv           <- fixed(1.37)
     label("PSI -- FAV+RBV competitive-interaction antagonism factor (unitless)")
     # Table 1: PSI = 1 (monotherapy) or 1.37 (combination), RSE 8.21 percent.
 
@@ -268,7 +270,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     ksyn        <- exp(lksyn)
     ktr         <- exp(lktr)
     kdeath      <- exp(lkdeath)
-    klossvirus  <- exp(lklossvirus)
+    kdeg_virus  <- exp(lkdeg_virus)
     ic50_fav    <- exp(lic50_fav)
     ic50_rbv    <- exp(lic50_rbv)
     ic50_ifn    <- exp(lic50_ifn)
@@ -308,7 +310,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     # CONC_FAV_UM and CONC_RBV_UGML are strictly positive, and psi_eff = 1
     # otherwise -- so a FAV-only or RBV-only regimen recovers the mono
     # Hill IC50 without antagonism scaling.
-    psi_eff <- 1 + (psi - 1) * (CONC_FAV_UM > 0) * (CONC_RBV_UGML > 0)
+    psi_eff <- 1 + (interaction_fav_rbv - 1) * (CONC_FAV_UM > 0) * (CONC_RBV_UGML > 0)
     xfav <- (cfav / (psi_eff * ic50_fav))^hill_fav
     xrbv <- (crbv / (psi_eff * ic50_rbv))^hill_rbv
     inh  <- 1 - (imax_fav * xfav + imax_rbv * xrbv) /
@@ -342,7 +344,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
       (kdeath + k_cytotox) * vi4
     d/dt(vi5)        <-  ktr * (vi4 * inh - vi5) -
       (kdeath + k_cytotox) * vi5
-    d/dt(vextra)     <-  ktr * vi5 - klossvirus * vextra
+    d/dt(vextra)     <-  ktr * vi5 - kdeg_virus * vextra
 
     # ================================================================
     # 5. Observation: log10 PFU/mL of extracellular virus.

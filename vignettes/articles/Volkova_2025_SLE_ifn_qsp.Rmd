@@ -174,7 +174,7 @@ ifnar1_bl <- p[["bl_ifnar1"]] * vc
 cx_a <- p[["kon_ifna"]] * ifna_bl * ifnar1_bl / vc / (p[["kd_ifna"]] * p[["kon_ifna"]] + p[["kout_ifna_ifnar1"]])
 cx_b <- p[["kon_ifnb"]] * ifnb_bl * ifnar1_bl / vc / (p[["kd_ifnb"]] * p[["kon_ifnb"]] + p[["kout_ifnb_ifnar1"]])
 kin <- exp(p[["lkin_ifngs"]])
-ifngs_ss <- function(cx) (kin * log(1 + p[["kn"]] * cx * 1e8) + p[["kout_ifngs"]] * p[["ifngs_ll"]]) / p[["kout_ifngs"]]
+ifngs_ss <- function(cx) (kin * log(1 + p[["slope_ifngs"]] * cx * 1e8) + p[["kout_ifngs"]] * p[["ifngs_ll"]]) / p[["kout_ifngs"]]
 bl <- ifngs_ss(cx_a + cx_b)
 max_closed <- c(
   anifrolumab = 100 * (p[["ifngs_ll"]] - bl) / bl,

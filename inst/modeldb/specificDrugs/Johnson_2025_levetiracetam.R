@@ -114,6 +114,8 @@ Johnson_2025_levetiracetam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mf_renal", "of_pma2", "of_pma1", "of_int")
+
   ini({
     # ------------------------------------------------------------------
     # Every value is fixed: Johnson 2025 is a Simcyp PBPK model and

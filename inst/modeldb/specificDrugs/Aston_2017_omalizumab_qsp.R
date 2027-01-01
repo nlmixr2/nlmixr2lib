@@ -170,8 +170,8 @@ Aston_2017_omalizumab_qsp <- function() {
     # Free drug is the paper's L; the free receptor R and its ratio to baseline
     # are the quantities Figs. 10 and 11 are drawn in.
     Cc <- central
-    freeTarget <- target
-    totalTarget <- target + complex
+    target_unbound <- target
+    target_total <- target + complex
     targetRatio <- target / bl_target
 
     Cc ~ prop(propSd)

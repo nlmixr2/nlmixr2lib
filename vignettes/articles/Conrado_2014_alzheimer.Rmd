@@ -55,9 +55,9 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter            | NONMEM source                          | .mod $THETA / $OMEGA initial | .lst final estimate |
 |------------------------------|----------------------------------------|------------------------------|---------------------|
 | `lbl` (log of typical 22.2)  | `THETA(1)` TVBL (population baseline)  | 22.3 (init)                  | TH 1 = 2.22E+01     |
-| `sl`  (typical 0.153 / year) | `THETA(2)` TVSL (population slope)     | 0.151 (init)                 | TH 2 = 1.53E-01     |
-| `lshape` (log of typical 6.91) | `THETA(3)` TVSHAPE (Richards shape)  | 6.98 (init)                  | TH 3 = 6.91E+00     |
-| `ltau` (log of typical 87.5) | `THETA(4)` TAU (beta precision)        | 87.8 (init)                  | TH 4 = 8.75E+01     |
+| `slope_progression`  (typical 0.153 / year) | `THETA(2)` TVSL (population slope)     | 0.151 (init)                 | TH 2 = 1.53E-01     |
+| `lshape_richards` (log of typical 6.91) | `THETA(3)` TVSHAPE (Richards shape)  | 6.98 (init)                  | TH 3 = 6.91E+00     |
+| `lprecision_adas_cog` (log of typical 87.5) | `THETA(4)` TAU (beta precision)        | 87.8 (init)                  | TH 4 = 8.75E+01     |
 | `cov_bl_male` (0.953)          | `THETA(5)` BLSEX1 (sex-on-baseline)    | 1.0 (init)                   | TH 5 = 9.53E-01     |
 | `cov_sl_age` (-0.024 / year)   | `THETA(6)` SLAGE1 (age-on-slope)       | 0.1 (init)                   | TH 6 = -2.40E-02    |
 | `cov_sl_apoe4` (0.195)         | `THETA(7)` SLAPOE4C1 (APOE4-on-slope)  | 0.2 (init)                   | TH 7 = 1.95E-01     |
@@ -311,6 +311,6 @@ The nlmixr2lib model is a faithful translation of the source `.mod` structural e
 
 * **Demographic detail not extracted.** The source bundle does not ship demographic summary statistics for the 4,494-subject CAMD cohort (only the per-subject covariates AGE, SEX, APOE4C, COMED2, SCORE_MMSE in the simulated dataset). Age range / median, weight range / median, sex distribution, and regional breakdown are described in the Conrado 2014 publication's Methods / Tables but were not available when this model was built; the `population` metadata records these descriptors as `NA` rather than fabricating values.
 
-* **Time scaling of the slope.** The source `.mod` rescales `TIME` (days) to `YTIME = TIME / 365.25` (years) inside `$PRED` to avoid sub-percent slope estimates. The nlmixr2lib model preserves the same rescaling: simulation datasets must use `time` in **days** (consistent with the `units$time = "day"` declaration); the model internally re-derives `yt = time / 365.25` and the slope `sl` is in "1 / year" units.
+* **Time scaling of the slope.** The source `.mod` rescales `TIME` (days) to `YTIME = TIME / 365.25` (years) inside `$PRED` to avoid sub-percent slope estimates. The nlmixr2lib model preserves the same rescaling: simulation datasets must use `time` in **days** (consistent with the `units$time = "day"` declaration); the model internally re-derives `yt = time / 365.25` and the slope `slope_progression` is in "1 / year" units.
 
 * **Reference category for CONMED_AD inverted vs. the rest of the `CONMED_*` family.** The Conrado 2014 source paper labels `COMED2 = 1` (on concomitant Alzheimer's-symptomatic medication) as the "most common" reference category; the slope multiplier is 1 for `CONMED_AD = 1` and `1 + cov_sl_conmed_ad_off` for `CONMED_AD = 0`. Most of the rest of the `CONMED_*` canonical column family in `data-raw/registers/covariates/` (`CONMED_PARA`, `CONMED_NSAID`, `CONMED_AZA`, `CONMED_MP`, `CONMED_MTX`, `CONMED_AMINO`) uses the more standard "off-treatment as reference" convention. The inversion is preserved here only because the source paper's coefficient was estimated with the "most common = 1" convention.

@@ -431,8 +431,8 @@ FVIII level of 1 IU/dL (point estimate only; the paper's band is the parameter
 uncertainty).*
 
 ```{r figure1b-plot, fig.height = 3.5}
-lam_y <- exp(mod_bl$iniDf$est[mod_bl$iniDf$name == "llam_haz"]) * 24 * 365
-gam <- exp(mod_bl$iniDf$est[mod_bl$iniDf$name == "lgam_haz"])
+lam_y <- exp(mod_bl$iniDf$est[mod_bl$iniDf$name == "lhaz_rate"]) * 24 * 365
+gam <- exp(mod_bl$iniDf$est[mod_bl$iniDf$name == "lhaz_shape"])
 ic50 <- exp(mod_bl$iniDf$est[mod_bl$iniDf$name == "lic50"])
 data.frame(fviii = seq(0, 50, by = 0.5)) |>
   mutate(hazard = lam_y * gam * lam_y^(gam - 1) * (1 - fviii / (fviii + ic50))) |>
@@ -480,7 +480,7 @@ H0 <- sim_f4 |>
   arrange(id) |>
   pull(cumhaz)
 
-omega_haz <- mod_bl$omega["etallam_haz", "etallam_haz"]
+omega_haz <- mod_bl$omega["etalhaz_rate", "etalhaz_rate"]
 z <- seq(-8, 8, by = 0.005)
 wz <- dnorm(z) * 0.005
 abr_mixture <- function(H, mult) {

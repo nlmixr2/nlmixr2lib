@@ -52,7 +52,7 @@ parameters had standard errors of 30-40%.
   bupivacaine.
 
 Two model files result. `FDA_1996_ropivacaine` carries the full model and
-returns the total (`Cc`) and unbound (`Cu`) plasma concentrations.
+returns the total (`Cc`) and unbound (`Cc_unbound`) plasma concentrations.
 `FDA_1996_bupivacaine` carries the absorption and unbound disposition; the
 review does not print the coefficient of the linear bupivacaine binding
 relationship, so this model's `Cc` is the **unbound** bupivacaine
@@ -103,7 +103,7 @@ carries rate constants, `ka = log(2) / t1/2`, with time in hours.
 | bupivacaine | `logitfrel` | logit(0.14) | 86% absorbed by the slow route |
 | bupivacaine | `lcl` | log(252 L/h) | unbound clearance 4.2 L/min |
 | bupivacaine | `lvc` | log(212 L) | unbound volume of distribution 212 L |
-| both | `propSd`, `propSd_Cu` | fixed(0) | not reported |
+| both | `propSd`, `propSd_Cc_unbound` | fixed(0) | not reported |
 
 Equations, all from the review's description on page 68:
 
@@ -159,12 +159,12 @@ cu_b <- closed_cu(sim_b$time, log(2) / (5.3 / 60), log(2) / 10.3, 0.14, 4.2 * 60
 
 t_half_disp_min <- log(2) * 192 / (3.3 * 60) * 60
 c(
-  max_rel_err_ropivacaine = max(abs(sim_r$Cu - cu_r) / pmax(cu_r, 1e-6)),
+  max_rel_err_ropivacaine = max(abs(sim_r$Cc_unbound - cu_r) / pmax(cu_r, 1e-6)),
   max_rel_err_bupivacaine = max(abs(sim_b$Cc - cu_b) / pmax(cu_b, 1e-6)),
   disposition_half_life_min = t_half_disp_min
 )
 stopifnot(
-  max(abs(sim_r$Cu - cu_r)) < 1e-5,
+  max(abs(sim_r$Cc_unbound - cu_r)) < 1e-5,
   max(abs(sim_b$Cc - cu_b)) < 1e-5,
   abs(t_half_disp_min - 41) < 1
 )
@@ -200,7 +200,7 @@ patients (0.03-0.10, review page 20).
 ```{r profiles, fig.width = 7, fig.height = 4}
 prof <- dplyr::bind_rows(
   sim_r |> dplyr::transmute(time, value = Cc, series = "Ropivacaine, total"),
-  sim_r |> dplyr::transmute(time, value = Cu, series = "Ropivacaine, unbound"),
+  sim_r |> dplyr::transmute(time, value = Cc_unbound, series = "Ropivacaine, unbound"),
   sim_b |> dplyr::transmute(time, value = Cc, series = "Bupivacaine, unbound")
 )
 ggplot(prof, aes(time, value, colour = series)) +
@@ -241,10 +241,10 @@ sim_aag |>
   theme_bw()
 fu_at_1h <- sim_aag |>
   dplyr::filter(time == 1) |>
-  dplyr::transmute(AAG, Cu, Cc, fu = Cu / Cc)
+  dplyr::transmute(AAG, Cc_unbound, Cc, fu = Cc_unbound / Cc)
 knitr::kable(fu_at_1h, digits = 3, caption = "Unbound fraction 1 h after dosing by AAG.")
 stopifnot(
-  max(abs(diff(fu_at_1h$Cu))) < 1e-8,
+  max(abs(diff(fu_at_1h$Cc_unbound))) < 1e-8,
   all(diff(fu_at_1h$fu) < 0)
 )
 ```
@@ -263,7 +263,7 @@ are converted to L/h for the comparison: 256 mL/min = 15.36 L/h,
 ```{r pknca}
 nca_conc <- dplyr::bind_rows(
   sim_r |> dplyr::transmute(id = 1L, time, conc = Cc, treatment = "Ropivacaine, total"),
-  sim_r |> dplyr::transmute(id = 1L, time, conc = Cu, treatment = "Ropivacaine, unbound"),
+  sim_r |> dplyr::transmute(id = 1L, time, conc = Cc_unbound, treatment = "Ropivacaine, unbound"),
   sim_b |> dplyr::transmute(id = 1L, time, conc = Cc, treatment = "Bupivacaine, unbound")
 ) |>
   dplyr::filter(!is.na(conc))

@@ -163,11 +163,11 @@ vanErp_2016_everolimus <- function() {
     # Plasma concentration (mg/L * 1000 = ng/mL)
     Cc <- 1000 * central / vc
     # Unbound plasma concentration
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     # Whole-blood concentration, Eq. 1: Cwb = Cp * (1 + 4.667 * Ht)
     Cblood <- Cc * (1 + (kp_rbc - 1) * hct_frac)
     # Tumour S6K1 inhibition (%), Eq. 6
-    s6k1_inhibition <- imax_s6k1 * Cu / (ic50_s6k1 + Cu)
+    s6k1_inhibition <- imax_s6k1 * Cc_unbound / (ic50_s6k1 + Cc_unbound)
 
     Cblood ~ prop(propSd)
   })

@@ -32,9 +32,10 @@ Lee_2022_IDP73152_human_pbpk <- function() {
   paper_specific_parameters <- c(
     "cluint",
     "fscale_absorption_species",
-    "asf",
+    "sf_absorption_large_intestine",
     "kt_cecum",
-    "kt_colon"
+    "kt_colon",
+    "k_stomach_duodenum"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -117,7 +118,7 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     v_arterial <- fixed(2.0735)
     label("Volume of arterial blood (L)") # Table S1 FV 0.0319 * BW 65 kg
     # --- Blood flows (L/h). q_co = cardiac output; lung flow = q_co; Table S1 ---
-    q_co <- fixed(324.18)
+    q_cardiac_output <- fixed(324.18)
     label("Cardiac output / lung blood flow (L/h)") # Table S1 CO 90.05 mL/s * 3.6
     q_adipose <- fixed(21.2986)
     label("Blood flow to adipose (L/h)") # Table S1 6.57% CO
@@ -170,9 +171,9 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     label("Human segmental absorption rate constant (1/h)") # Papp 31.2e-6 cm/s A-to-B [Results 3.1.1] -> Eq 14 Peff 3.896e-4 cm/s -> Eq 15 ka=2*Peff/1.53cm
     fscale_absorption_species <- fixed(1)
     label("Inter-species absorption scaling factor (unitless)") # reference species, SF=1 (Section 2.4.4)
-    asf <- fixed(1)
+    sf_absorption_large_intestine <- fixed(1)
     label("Large-intestine absorption scale factor (unitless)") # not applied for this species, ASF=1 (Section 2.4.2)
-    ks <- fixed(4)
+    k_stomach_duodenum <- fixed(4)
     label("Gastric emptying rate constant (1/h)") # Table S2 Stomach emptying
     kt_duodenum <- fixed(4)
     label("duodenum transit rate constant (1/h)") # Table S2 Duodenum
@@ -195,7 +196,7 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     # Rest-of-body is a flow-through term (no compartment): Appendix A venous
     # equation carries QRE * Cart,blood and Vss (Eq 10) sums only the ten named
     # tissues, so the rest of the body stores no drug.
-    q_rest <- q_co - (q_adipose + q_brain + q_heart + q_kidney + q_muscle +
+    q_rest <- q_cardiac_output - (q_adipose + q_brain + q_heart + q_kidney + q_muscle +
       q_skin + q_testis + q_liver)
     # Total hepatic flow q_liver = hepatic-artery + portal (gut/spleen) flow;
     # the spleen compartment supplies the portal share q_spleen (Appendix A).
@@ -218,7 +219,7 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     # colon) multiplies by ASF. For human and dog ASF = 1; for the reference
     # human SF = 1 as well, so the same expressions serve every species.
     ka_si <- ka_base * fscale_absorption_species
-    ka_li <- ka_base * fscale_absorption_species * asf
+    ka_li <- ka_base * fscale_absorption_species * sf_absorption_large_intestine
 
     # Concentrations (mg/L = ug/mL). Blood pools: amount / volume = blood conc.
     # Tissues: amount / volume = tissue conc; the venous blood leaving a tissue
@@ -237,8 +238,8 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     c_testis <- testis / v_testis
 
     # Gastrointestinal lumen transit + absorption (Eqs 12-13), amounts in mg.
-    d/dt(stomach) <- -ks * stomach
-    d/dt(duodenum) <- ks * stomach - (kt_duodenum + ka_si) * duodenum
+    d/dt(stomach) <- -k_stomach_duodenum * stomach
+    d/dt(duodenum) <- k_stomach_duodenum * stomach - (kt_duodenum + ka_si) * duodenum
     d/dt(jejunum) <- kt_duodenum * duodenum - (kt_jejunum + ka_si) * jejunum
     d/dt(ileum) <- kt_jejunum * jejunum - (kt_ileum + ka_si) * ileum
     d/dt(cecum) <- kt_ileum * ileum - (kt_cecum + ka_li) * cecum
@@ -255,7 +256,7 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     d/dt(testis) <- q_testis * (c_arterial - c_testis * bpr / kp_testis)
 
     # Lung (Appendix A): Cart replaced by Cven, blood flow = cardiac output.
-    d/dt(lung) <- q_co * (c_venous - c_lung * bpr / kp_lung)
+    d/dt(lung) <- q_cardiac_output * (c_venous - c_lung * bpr / kp_lung)
 
     # Spleen = gut + spleen: perfusion-limited, plus the oral absorption input;
     # drains (portal) into the liver.
@@ -283,10 +284,10 @@ Lee_2022_IDP73152_human_pbpk <- function() {
       q_skin * c_skin * bpr / kp_skin +
       q_testis * c_testis * bpr / kp_testis +
       q_rest * c_arterial -
-      q_co * c_venous
+      q_cardiac_output * c_venous
 
     # Arterial blood (Appendix A): lung outflow minus arterial outflow.
-    d/dt(arterial) <- q_co * (c_lung * bpr / kp_lung - c_arterial)
+    d/dt(arterial) <- q_cardiac_output * (c_lung * bpr / kp_lung - c_arterial)
 
     # Observation: plasma concentration = venous blood concentration / BP.
     Cc <- c_venous / bpr

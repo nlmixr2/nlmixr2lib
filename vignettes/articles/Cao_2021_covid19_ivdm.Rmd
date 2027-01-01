@@ -104,16 +104,16 @@ tibble::tribble(
 ini <- ui$iniDf
 theta <- setNames(ini$est, ini$name)
 stopifnot(
-  abs(exp(theta[["lt0"]]) - 5.76e3) < 1e-6,
-  abs(exp(theta[["ldelta"]]) - 0.994) < 1e-9,
-  abs(exp(theta[["ldelta_t50"]]) - 32.6) < 1e-9,
-  theta[["delta_time_max"]] == 175,
-  theta[["delta_time_hill"]] == 8.18,
+  abs(exp(theta[["ltarget0"]]) - 5.76e3) < 1e-6,
+  abs(exp(theta[["lkdeath_infected"]]) - 0.994) < 1e-9,
+  abs(exp(theta[["lkdeath_infected_t50"]]) - 32.6) < 1e-9,
+  theta[["kdeath_infected_time_max"]] == 175,
+  theta[["kdeath_infected_time_hill"]] == 8.18,
   # Table 1 reports omegas as SDs; the model stores variances.
-  abs(sqrt(ini$est[ini$name == "etaldelta"]) - 0.414) < 1e-9,
-  abs(sqrt(ini$est[ini$name == "etalrho"]) - 1.72) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etalkdeath_infected"]) - 0.414) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etalk_production_virus"]) - 1.72) < 1e-9,
   abs(sqrt(ini$est[ini$name == "etalkel_virus"]) - 1.23) < 1e-9,
-  abs(sqrt(ini$est[ini$name == "etaldelta_t50"]) - 0.686) < 1e-9
+  abs(sqrt(ini$est[ini$name == "etalkdeath_infected_t50"]) - 0.686) < 1e-9
 )
 ```
 
@@ -157,8 +157,8 @@ ggplot(typ, aes(time, log10_viral_load, colour = severity)) +
 
 The first phase of decline is set by the infected-cell death rate: once
 target cells are exhausted and viral clearance (`c` = 25.4/day) is much
-faster than `delta`, log viral load falls with slope `-delta` until the
-immune effect switches on. The paper interprets `delta` = 0.994/day as an
+faster than `kdeath_infected`, log viral load falls with slope `-delta` until the
+immune effect switches on. The paper interprets `kdeath_infected` = 0.994/day as an
 infected-cell half-life of about 0.7 day.
 
 ```{r first-phase-slope}
@@ -200,14 +200,14 @@ reproduce.
 
 Cao 2021 simulated 1000 virtual subjects per severity, generating the
 moderate and severe populations from the mild one by applying the severity
-effects on `delta` (SI Methods). Here 200 subjects are drawn once with base
+effects on `kdeath_infected` (SI Methods). Here 200 subjects are drawn once with base
 R's random-number generator and reused across all three severities and all
 treatment scenarios, which gives the same common-random-number design.
 
 ```{r cohort}
 n_sub <- 200
 set.seed(20210614)
-omega_sd <- c(etaldelta = 0.414, etalrho = 1.72, etalkel_virus = 1.23, etaldelta_t50 = 0.686)
+omega_sd <- c(etalkdeath_infected = 0.414, etalk_production_virus = 1.72, etalkel_virus = 1.23, etalkdeath_infected_t50 = 0.686)
 etas <- as.data.frame(lapply(omega_sd, function(s) rnorm(n_sub, 0, s)))
 etas$id <- seq_len(n_sub)
 t_grid <- seq(0, 80, by = 0.25)
@@ -528,7 +528,7 @@ the paper finds day 1 best for every severity.
   positive viral load and stays defined when solver round-off makes `virus`
   a tiny negative number.
 * **Imax units.** Table 1 prints Imax as "175 day-1", but in Equation 1
-  it multiplies `delta` and the SI calls it a "175-fold" increase, so it is
+  it multiplies `kdeath_infected` and the SI calls it a "175-fold" increase, so it is
   carried as unitless.
 * **Severity coding.** Moderate and severe are two mutually exclusive
   binary columns (`DIS_COVID19_MOD`, `DIS_COVID19_SEV`) with mild as the
@@ -536,11 +536,11 @@ the paper finds day 1 best for every severity.
 * **Time origin.** Time zero is symptom onset, not infection, as in the
   fitted data; the immune effect is a function of absolute time, so
   simulations must start at symptom onset.
-* **Parameter names.** The infectivity `beta`, production `p` (`lrho`),
+* **Parameter names.** The infectivity `kinfect`, production `p` (`lk_production_virus`),
   clearance `c` and initial target cells `lambda` (`lT0`) use the names of
   the package's other SARS-CoV-2 viral-dynamics models. The immune
-  multiplier's maximum, half-time and Hill exponent are `delta_time_max`,
-  `ldelta_t50` and `delta_time_hill`, following the package's names for a
+  multiplier's maximum, half-time and Hill exponent are `kdeath_infected_time_max`,
+  `lkdeath_infected_t50` and `kdeath_infected_time_hill`, following the package's names for a
   sigmoidal-in-time change of a parameter.
 * **Below-LLOQ data.** The fit used Monolix's handling of censored
   observations; this affects estimation only, not simulation.

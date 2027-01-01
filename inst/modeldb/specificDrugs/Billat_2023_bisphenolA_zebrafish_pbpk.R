@@ -38,7 +38,6 @@ Billat_2023_bisphenolA_zebrafish_pbpk <- function() {
 
   paper_specific_compartments <- c("water", "polymer", "yolk", "eye")
   paper_specific_parameters <- c(
-    "lfpc",
     "lf_embryo",
     "lf_chorion",
     "f_polymer",
@@ -120,7 +119,7 @@ Billat_2023_bisphenolA_zebrafish_pbpk <- function() {
 
   ini({
     # Calibrated BPA parameters -- Table 1 (Maximum Posterior Values, MPV)
-    lfpc <- log(0.365); label("Scaling factor correcting VIVD QSAR partition coefficients (unitless)") # Table 1, row 'fpc' MPV = 0.365 (median 0.375, 95% CI [0.276; 0.522])
+    lsf_kp <- log(0.365); label("Scaling factor correcting VIVD QSAR partition coefficients (unitless)") # Table 1, row 'fpc' MPV = 0.365 (median 0.375, 95% CI [0.276; 0.522])
     lf_embryo <- log(8.00); label("Post-hatch water-to-embryo exchange rate per body surface area (uL/h/mm^2)") # Table 1, row 'phi_embryo:water' MPV = 8.00 uL/h/mm2 (median 8.40, 95% CI [5.58; 12.1])
     lf_chorion <- log(0.495); label("Pre-hatch water-to-embryo exchange rate through chorion (uL/h)") # Table 1, row 'phi_embryo:water^chorion' MPV = 0.495 uL/h (median 0.499, 95% CI [0.335; 0.657])
 
@@ -151,15 +150,15 @@ Billat_2023_bisphenolA_zebrafish_pbpk <- function() {
     k_yolk_decay <- fixed(0.000313 * 60); label("Yolk consumption rate constant at reference temperature (1/h)") # MCSim code, 0.000313 * 60 = 0.01878 /h (Table S2 omits *60)
 
     # Organ growth initiation times at reference temperature 25 degC -- Table S2 & MCSim code
-    tau_liver <- fixed(16); label("Liver growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_liver = 16 h
-    tau_gut <- fixed(10); label("Gut growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_gut = 10 h
-    tau_bone <- fixed(48); label("Bone (skeleton) growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skeleton = 48 h
-    tau_eye <- fixed(11); label("Eye growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_eyes = 11 h
-    tau_brain <- fixed(9); label("Brain growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_brain = 9 h
-    tau_heart <- fixed(30); label("Heart growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_heart = 30 h
-    tau_skin <- fixed(24); label("Skin growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skin = 24 h
-    tau_muscle <- fixed(60); label("Muscle growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_muscle = 60 h
-    tau_other <- fixed(0); label("Other tissues growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_others = 0 h
+    tdelay_growth_liver <- fixed(16); label("Liver growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_liver = 16 h
+    tdelay_growth_gut <- fixed(10); label("Gut growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_gut = 10 h
+    tdelay_growth_bone <- fixed(48); label("Bone (skeleton) growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skeleton = 48 h
+    tdelay_growth_eye <- fixed(11); label("Eye growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_eyes = 11 h
+    tdelay_growth_brain <- fixed(9); label("Brain growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_brain = 9 h
+    tdelay_growth_heart <- fixed(30); label("Heart growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_heart = 30 h
+    tdelay_growth_skin <- fixed(24); label("Skin growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skin = 24 h
+    tdelay_growth_muscle <- fixed(60); label("Muscle growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_muscle = 60 h
+    tdelay_growth_other <- fixed(0); label("Other tissues growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_others = 0 h
 
     # Organ exponential growth rates at reference temperature 25 degC -- MCSim code (Simeon et al. 2020)
     k_growth_liver <- fixed(60 * 5.29509e-6); label("Liver growth rate constant at 25 degC (1/h)") # MCSim code, 60 * 5.29509e-6 = 3.177054e-4 /h (Table S2: 3.18E-4)
@@ -185,35 +184,35 @@ Billat_2023_bisphenolA_zebrafish_pbpk <- function() {
 
   model({
     # 1. Calibrated parameters and scaled tissue:water partition coefficients
-    fpc <- exp(lfpc)
+    sf_kp <- exp(lsf_kp)
     f_embryo <- exp(lf_embryo)
     f_chorion <- exp(lf_chorion)
 
-    p_yolk_water <- pc_yolk * fpc
-    p_liver_water <- pc_liver * fpc
-    p_gut_water <- pc_gut * fpc
-    p_muscle_water <- pc_muscle * fpc
-    p_bone_water <- pc_bone * fpc
-    p_eye_water <- pc_eye * fpc
-    p_brain_water <- pc_brain * fpc
-    p_heart_water <- pc_heart * fpc
-    p_skin_water <- pc_skin * fpc
-    p_other_water <- pc_other * fpc
+    p_yolk_water <- pc_yolk * sf_kp
+    p_liver_water <- pc_liver * sf_kp
+    p_gut_water <- pc_gut * sf_kp
+    p_muscle_water <- pc_muscle * sf_kp
+    p_bone_water <- pc_bone * sf_kp
+    p_eye_water <- pc_eye * sf_kp
+    p_brain_water <- pc_brain * sf_kp
+    p_heart_water <- pc_heart * sf_kp
+    p_skin_water <- pc_skin * sf_kp
+    p_other_water <- pc_other * sf_kp
 
     # 2. Arrhenius temperature scaling (Eqs. 4-5, SI Section 1)
     temp_k <- BODYTEMP + 273.15
     a_fc <- exp((temp_arrhenius / temp_ref) - (temp_arrhenius / temp_k))
     k_d_yolk_t <- k_yolk_decay * a_fc
 
-    tau_liver_t <- tau_liver / a_fc
-    tau_gut_t <- tau_gut / a_fc
-    tau_bone_t <- tau_bone / a_fc
-    tau_eye_t <- tau_eye / a_fc
-    tau_brain_t <- tau_brain / a_fc
-    tau_heart_t <- tau_heart / a_fc
-    tau_skin_t <- tau_skin / a_fc
-    tau_muscle_t <- tau_muscle / a_fc
-    tau_other_t <- tau_other / a_fc
+    tau_liver_t <- tdelay_growth_liver / a_fc
+    tau_gut_t <- tdelay_growth_gut / a_fc
+    tau_bone_t <- tdelay_growth_bone / a_fc
+    tau_eye_t <- tdelay_growth_eye / a_fc
+    tau_brain_t <- tdelay_growth_brain / a_fc
+    tau_heart_t <- tdelay_growth_heart / a_fc
+    tau_skin_t <- tdelay_growth_skin / a_fc
+    tau_muscle_t <- tdelay_growth_muscle / a_fc
+    tau_other_t <- tdelay_growth_other / a_fc
 
     # 3. Time-varying organ and yolk volumes in uL = mm^3 (Eq. 3 & MCSim code)
     if (t < tau_liver_t + t_fec) {

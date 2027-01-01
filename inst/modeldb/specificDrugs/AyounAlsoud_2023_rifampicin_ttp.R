@@ -22,11 +22,7 @@ AyounAlsoud_2023_rifampicin_ttp <- function() {
   # culture) not in the canonical register; `cumhaz` is the canonical
   # cumulative-hazard state.
   paper_specific_compartments <- c("blc")
-  paper_specific_parameters <- c(
-    "lbmaxlc",
-    "lhscaler",
-    "lkglc"
-  )
+  paper_specific_parameters <- c("lbmaxlc", "lhscaler")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -99,7 +95,7 @@ AyounAlsoud_2023_rifampicin_ttp <- function() {
     # supported on the liquid-culture parameters.
     # =========================================================================
     lbmaxlc <- log(1.62e6); label("Liquid-culture system carrying capacity Bmax,lc; estimated (1/mL)") # Table 1 Bmax,lc = 1.62e6 (RSE 7.61%)
-    lkglc <- log(0.22); label("Liquid-culture Gompertz growth rate kG,lc; estimated (1/day)") # Table 1 kG,lc = 0.22 (RSE 4.34%)
+    lkgrow_liquid_culture <- log(0.22); label("Liquid-culture Gompertz growth rate kG,lc; estimated (1/day)") # Table 1 kG,lc = 0.22 (RSE 4.34%)
     lhscaler <- log(1.49e-6); label("Hazard scaler HS; multiplies the liquid-culture bacterial load to give the hazard; estimated (mL/day)") # Table 1 HS = 1.49e-6 (RSE 6.99%)
 
     # Placeholder residual on the survival output so the nlmixr2 likelihood
@@ -111,14 +107,14 @@ AyounAlsoud_2023_rifampicin_ttp <- function() {
 
   model({
     bmaxlc <- exp(lbmaxlc)
-    kglc <- exp(lkglc)
+    kgrow_liquid_culture <- exp(lkgrow_liquid_culture)
     hscaler <- exp(lhscaler)
 
     # Gompertz growth of the single liquid-culture bacterial population
     # (Ayoun Alsoud 2023 Eqs. 9-10). The culture starts at the transferred
     # total MTP bacterial load (covariate SPUTUM_BACT_ML) and grows toward
     # the liquid-culture carrying capacity bmaxlc.
-    growthlc <- kglc * log(bmaxlc / blc)
+    growthlc <- kgrow_liquid_culture * log(bmaxlc / blc)
     d/dt(blc) <- growthlc * blc
     blc(0) <- SPUTUM_BACT_ML
 

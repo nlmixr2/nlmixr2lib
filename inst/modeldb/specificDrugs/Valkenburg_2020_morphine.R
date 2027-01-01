@@ -140,6 +140,8 @@ Valkenburg_2020_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitoversed")
+
   ini({
     # ---------------------------------------------------------------------
     # Morphine PK layer, identical to modellib('Valkenburg_2016_morphine')

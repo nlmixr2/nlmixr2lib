@@ -208,7 +208,7 @@ Iida_2008_nicorandil <- function() {
     # ====================================================================
     lrbase <- log(25.6)
     label("Baseline PAWP S0 at start of observation (mmHg)")                  # Table 2: POP_S0 = 25.6 mmHg
-    lsss   <- log(19.5)
+    lrbase_asymptote   <- log(19.5)
     label("Asymptotic (long-time) PAWP Sss after disease progression (mmHg)") # Table 2: POP_Sss = 19.5 mmHg
     ltprog <- log(5.83)
     label("Disease-progression half-life Tprog (h)")                          # Table 2: POP_TPROG = 5.83 h
@@ -256,7 +256,7 @@ Iida_2008_nicorandil <- function() {
     #                = 0.054 * sqrt(0.320 * 0.879) = 0.02864
     # ====================================================================
     # Lower-triangular row-major: var_S0; cov_S0_Sss, var_Sss; cov_S0_EC50 (=0), cov_Sss_EC50, var_EC50.
-    etalrbase + etalsss + etalec50 ~ c(
+    etalrbase + etalrbase_asymptote + etalec50 ~ c(
       0.210,
       0.2240,    0.320,
       fixed(0),  0.02864,   0.879
@@ -303,7 +303,7 @@ Iida_2008_nicorandil <- function() {
     # direction is encoded explicitly in the drug-effect equation below.
     # ------------------------------------------------------------------
     s0    <- exp(lrbase + etalrbase)
-    sss   <- exp(lsss   + etalsss)
+    rbase_asymptote   <- exp(lrbase_asymptote   + etalrbase_asymptote)
     ec50  <- exp(lec50  + etalec50)
     tprog <- exp(ltprog)
     imax  <- exp(limax)
@@ -333,7 +333,7 @@ Iida_2008_nicorandil <- function() {
     # AHF parameters (19.5 - 25.6 = -6.1 mmHg), so the baseline decreases
     # over time.
     # ------------------------------------------------------------------
-    progress <- (sss - s0) * (1 - exp(-log(2) / tprog * t))
+    progress <- (rbase_asymptote - s0) * (1 - exp(-log(2) / tprog * t))
 
     # Inhibitory Emax drug effect on PAWP (paper Equation 2 with E_max
     # negative). Imax is stored as a positive magnitude; the negative

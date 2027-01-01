@@ -1,6 +1,5 @@
 names:
 - a_ctl
-- a_dc
 - a_fer
 - a_fer_c
 - a_gmcsf
@@ -23,7 +22,6 @@ type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
   a_ctl: CTL activation rate constant in a viral lung-immunity model.
-  a_dc: dendritic cell activation and maturation rate in a viral lung-immunity model.
   a_fer: ferritin release rate per damaged or killed alveolar cell in a lung-immunity
     model.
   a_fer_c: basal plasma ferritin production rate in a viral lung-immunity model.

@@ -6,5 +6,22 @@ role: First-order distribution rate constant from central to `peripheral1` (1 / 
 example_models:
 - Hooper_2025_iohexol.R
 - Parkinson_2025_balcinrenone.R
+former_names:
+- name: kper
+  now: k12
+  models: 2
+  step: one-meaning
+- name: k23
+  now: k12
+  models: 1
+  step: grandfathered-list
+- name: kbt
+  now: k12
+  models: 2
+  step: grandfathered-list
+- name: k12p
+  now: k12_pac1
+  models: 1
+  step: short-names
 gloss: canonical bare central-to-first-peripheral rate constant
 section: Bare structural PK parameters

@@ -76,10 +76,10 @@ table below collects every equation and parameter value for review.
 | Model | Equation / parameter | Value | Source location |
 |---|---|---|---|
 | `Soenen_2022_secukinumab` | `Cc = slope * (time - 24) + exp(lc0 + etalc0) * (BMI / 27.1)^cov_bmi_c0` | n/a | Equation 1 (Results), Figure 1 |
-| `Soenen_2022_secukinumab` | `lc0` (typical Week-24 trough at BMI 27.1 kg/m^2) | `log(39.1)` mg/L | Equation 1; Supplementary Table S2, Final PK model Intercept = 39.1 (6.6% RSE; bootstrap 39.4, 95% CI 34.4-44.9) |
-| `Soenen_2022_secukinumab` | `cov_bmi_c0` (power exponent of BMI/27.1) | `-0.785` | Equation 1; Supplementary Table S2, Final PK model BMI on intercept = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330) |
+| `Soenen_2022_secukinumab` | `lctrough_week24` (typical Week-24 trough at BMI 27.1 kg/m^2) | `log(39.1)` mg/L | Equation 1; Supplementary Table S2, Final PK model Intercept = 39.1 (6.6% RSE; bootstrap 39.4, 95% CI 34.4-44.9) |
+| `Soenen_2022_secukinumab` | `cov_bmi_ctrough_week24` (power exponent of BMI/27.1) | `-0.785` | Equation 1; Supplementary Table S2, Final PK model BMI on intercept = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330) |
 | `Soenen_2022_secukinumab` | `slope` (linear time slope, Weeks >= 24) | `-0.034` mg/(L*week) | Equation 1; Supplementary Table S2, Final PK model Slope = -0.034 (53.5% RSE; bootstrap -0.034, 95% CI -0.07 to -0.0005) |
-| `Soenen_2022_secukinumab` | `etalc0` (IIV variance on Week-24 intercept) | `0.06787` (`26.5%` CV) | Supplementary Table S2, Final PK model IIV of intercept = 26.5% (24.9% RSE, 15.0% shrinkage); `log(0.265^2 + 1)` |
+| `Soenen_2022_secukinumab` | `etalctrough_week24` (IIV variance on Week-24 intercept) | `0.06787` (`26.5%` CV) | Supplementary Table S2, Final PK model IIV of intercept = 26.5% (24.9% RSE, 15.0% shrinkage); `log(0.265^2 + 1)` |
 | `Soenen_2022_secukinumab` | `propSd` (proportional residual error SD) | `0.244` (`24.4%`) | Supplementary Table S2, Final PK model Proportional residual error = 24.4% (15.6% RSE, 18.5% shrinkage) |
 | All three response models | `prob = expit(logit_ref + etalogit_ref + cov_ctrough_logit * CTROUGH)` | n/a | Equation 2 (Results), Figure 2 |
 | `Soenen_2022_secukinumab_pasi_le2` | `logit_ref` | `-0.886` | Supplementary Table S2, PASI <= 2 Final model Intercept = -0.886 (142% RSE; bootstrap -0.982, 95% CI -5.02 to 4.33) |
@@ -597,7 +597,7 @@ benchmark_tbl |>
   - *Table S2 `%CV` footnote formula:* The Table S2 footnote prints
     `sqrt(exp(variance^2) - 1) * 100%`, a typographical variant of the standard
     NONMEM log-normal formula `sqrt(exp(omega^2) - 1) * 100%` where `omega^2`
-    is the variance; the standard formula is used for `etalc0`.
+    is the variance; the standard formula is used for `etalctrough_week24`.
 * **Errata check:**
   No erratum or corrigendum was identified in the published PMC article XML or
   metadata as of 2026-12-27 (offline check without live publisher feed access).

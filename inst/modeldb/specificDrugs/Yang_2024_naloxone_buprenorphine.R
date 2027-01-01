@@ -196,7 +196,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
     label("Naloxone equilibrium dissociation constant; KD = koff/kon (ng/mL)") # (A) THETA 17 = 1.87; Table S5
 
     # --- Linear transduction function (equation 7)
-    lalpha <- fixed(log(0.67))
+    limax_ve <- fixed(log(0.67))
     label("Buprenorphine intrinsic activity; 0-1 (unitless)")            # (A) THETA 18 = 0.67; Table S5
     le0 <- fixed(log(24.0))
     label("Baseline minute ventilation (L/min)")                           # Table S5: V0 24.0 L/min (carried as the E0 data column in control stream (A))
@@ -217,7 +217,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
     etalkon ~ fixed(0.744769)
     etalkoff ~ fixed(0.931225)
     etalec50_naloxone ~ fixed(0.799236)
-    etalalpha ~ fixed(0.061504)
+    etalimax_ve ~ fixed(0.061504)
     # Baseline ventilation IIV. Control stream (A) has no $OMEGA entry
     # for it because E0 arrived as a per-subject data column already
     # carrying the variability; Table S5 reports V0 IIV = 21.8%, giving
@@ -258,7 +258,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
     ke0 <- exp(lke0 + etalke0)
     kon <- exp(lkon + etalkon)
     koff <- exp(lkoff + etalkoff)
-    alpha <- exp(lalpha + etalalpha)
+    imax_ve <- exp(limax_ve + etalimax_ve)
     e0 <- exp(le0 + etale0)
 
     # ---- Naloxone PK: depot + three transit compartments in series
@@ -308,7 +308,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
     Cc_naloxone <- central_naloxone / vc_naloxone
     # Linear transduction function, equation 7 / control stream (A)
     # $ERROR E = E0*(1 - ALPHA*A(12)).
-    VE <- e0 * (1 - alpha * RL_op)
+    VE <- e0 * (1 - imax_ve * RL_op)
     # Ventilation as a fraction of each subject's own baseline, the
     # quantity Yang 2024 reports its 40 / 70 / 85 percent recovery
     # thresholds against (control stream ERATIO = IPRED/E0).

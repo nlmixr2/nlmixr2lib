@@ -1,5 +1,13 @@
-names: lalpha
-type: log-transformed-pk
+names:
+- lalpha
+- alpha
+- alpha_dng
+- alpha_ee
+- lalpha_dose12p8
+- lalpha_dose1p3
+- lalpha_dose2p6
+- lalpha_sf
+type: model-family-param
 role: Log of the fastest hybrid rate constant `alpha` / `lambda1` of a two- or three-compartment
   disposition (1 / time). For a two-compartment disposition it is the larger eigenvalue
   satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21`; for
@@ -35,5 +43,14 @@ notes: Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_
   decline rate after the peak, in the single exponential model, as the fast component
   of the bi-exponential one (with `lbeta`, `e0_fast`, `e0_slow`) and as the post-peak
   rate of the up-and-down trajectory model.
+former_names:
+- name: alpha1_dng
+  now: alpha_dng
+  models: 1
+  step: greek-letters
+- name: alpha1_ee
+  now: alpha_ee
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed distribution-phase hybrid disposition rate constant
 section: Log-transformed structural PK parameters

@@ -217,7 +217,7 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     lkdiff_bbb   <- log(0.0014); label("Passive-diffusion rate constant across the BBB, kdiff (1/min)")            # Table 3: kdiff = 0.0014 /min (CV 12.6%)
     lkefflux_bbb <- log(0.0195); label("Active (Pgp-mediated) efflux rate constant out of brain ECF, keff; vehicle arm (1/min)") # Table 3: keff, -GF120918 = 0.0195 /min (CV 12.2%)
     lnstar_max    <- log(0.658);  label("Volume-aggregated maximal active influx N*max = Nmax/Vecf (ng/mL/min)")    # Table 3: N*max = 0.658 (CV 26.1%); units per abstract, ng min-1 ml-1
-    lc50         <- log(9.92);   label("Blood morphine concentration giving half-maximal active influx, C50 (ng/mL)") # Table 3: C50 = 9.92 ng/mL (CV 71.5%)
+    lkm_influx_bbb         <- log(9.92);   label("Blood morphine concentration giving half-maximal active influx, C50 (ng/mL)") # Table 3: C50 = 9.92 ng/mL (CV 71.5%)
 
     # Paper equation 8 encodes the GF120918 effect as an arm switch,
     #     P_i = theta3 * (1 - GF120918_i) + theta4 * GF120918_i,
@@ -291,7 +291,7 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     kdiff_bbb   <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb + cov_conmed_elacridar_kefflux_bbb * CONMED_ELACRIDAR + etalkefflux_bbb)
     NstarMax    <- exp(lnstar_max)
-    c50         <- exp(lc50)
+    km_influx_bbb         <- exp(lkm_influx_bbb)
 
     # ---- Blood concentration, the BBB driving force ----
     Cc <- central / vc
@@ -315,7 +315,7 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     # there is no back-coupling term into d/dt(central); the paper
     # likewise uses the blood model purely as an input function.
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
-                       NstarMax * Cc / (c50 + Cc) -
+                       NstarMax * Cc / (km_influx_bbb + Cc) -
                        kefflux_bbb * brain_ecf
 
     # ---- Observations ----

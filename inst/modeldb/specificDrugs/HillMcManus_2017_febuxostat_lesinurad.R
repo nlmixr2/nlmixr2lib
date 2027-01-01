@@ -13,10 +13,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "bx",
-    "vx"
-  )
+  paper_specific_parameters <- c("lic501", "lic502", "le_dmax", "ec_d50")
 
   compartmentData <- list(
     depot_febx = list(analyte = "febuxostat", units = "mg", specimen = "administration site", verified = FALSE),
@@ -100,11 +97,11 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # System PD parameters (Figure 1 + Table 1, healthy-subject typical values)
     # Amounts in mg, volumes in dL, clearances in dL/h.
     # ============================================================
-    bx     <- 8.94;          label("Baseline amount of xanthine BX in serum (mg)")                                 # Table 1 theta_1, Estimated
-    vx     <- 333;           label("Volume of xanthine distribution VX (dL)")                                       # Table 1 theta_2, Estimated
+    rbase_xanthine     <- 8.94;          label("Baseline amount of xanthine BX in serum (mg)")                                 # Table 1 theta_1, Estimated
+    v_xanthine     <- 333;           label("Volume of xanthine distribution VX (dL)")                                       # Table 1 theta_2, Estimated
     cl_renal_x    <- fixed(10.57);  label("Renal clearance of xanthine CLX (dL/h)")                                        # Table 1 theta_3, Literature
-    bua    <- 703;           label("Baseline amount of uric acid BUA in serum (mg)")                                # Table 1 theta_4, Estimated
-    vua    <- 154;           label("Volume of uric acid distribution VUA (dL)")                                     # Table 1 theta_5, Estimated
+    rbase_urate    <- 703;           label("Baseline amount of uric acid BUA in serum (mg)")                                # Table 1 theta_4, Estimated
+    v_urate    <- 154;           label("Volume of uric acid distribution VUA (dL)")                                     # Table 1 theta_5, Estimated
     cl_renal_ua   <- fixed(4.11);   label("Renal clearance of uric acid CLUA (dL/h)")                                      # Table 1 theta_6, Literature
 
     # ============================================================
@@ -223,10 +220,10 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # k0 = (k1 + k2) * BX (no-drug steady state of d(A_X)/dt = 0)
     m_x  <- 152.11   # xanthine MW (g/mol)
     m_ua <- 168.11   # uric acid MW (g/mol)
-    k2 <- cl_renal_x  / vx
-    k3 <- cl_renal_ua / vua
-    k1 <- k3 * bua / (bx * (m_ua / m_x))
-    k0 <- (k1 + k2) * bx
+    k2 <- cl_renal_x  / v_xanthine
+    k3 <- cl_renal_ua / v_urate
+    k1 <- k3 * rbase_urate / (rbase_xanthine * (m_ua / m_x))
+    k0 <- (k1 + k2) * rbase_xanthine
 
     # --- PD drug functions (Figure 1 Eqs 9-12)
     # Figure 1 Eqs 9-10 are written as INH = IC50 / (IC50 + C), which is the
@@ -253,14 +250,14 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     d/dt(urate_urine)    <-  k3 * stim2 * urate
 
     # Drug-free steady-state initial conditions
-    xanthine(0)       <- bx
-    urate(0)          <- bua
+    xanthine(0)       <- rbase_xanthine
+    urate(0)          <- rbase_urate
     xanthine_urine(0) <- 0
     urate_urine(0)    <- 0
 
     # Derived clinical outputs
-    sUA <- urate    / vua        # serum uric acid concentration (mg/dL)
-    sX  <- xanthine / vx         # serum xanthine concentration  (mg/dL)
+    sUA <- urate    / v_urate        # serum uric acid concentration (mg/dL)
+    sX  <- xanthine / v_xanthine         # serum xanthine concentration  (mg/dL)
     uUA <- urate_urine           # cumulative urinary urate    amount (mg)
     uX  <- xanthine_urine        # cumulative urinary xanthine amount (mg)
   })

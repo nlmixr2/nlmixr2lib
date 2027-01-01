@@ -46,6 +46,8 @@ Dogterom_2018_asenapine <- function() {
     notes = "Pooled population PK analysis of two Phase I multiple ascending-dose studies (A7501022 / Study 1 in 40 patients; P06522 / Study 2 / NCT01206517 in 30 patients) and two Phase III fixed-dose efficacy studies (P06107 / NCT01244815 bipolar I disorder for 3 weeks; P05896 / NCT01190254 schizophrenia for 8 weeks). Inclusion limited to White and Black/African-American patients across all four studies (Discussion: 'demographics among patients who met inclusion criteria only included white and black/African-American racial groups'). Sex balance approximated from Study 1 (23M/17F) and Study 2 (17M/13F); the pooled Phase III demographic breakdown is not reported in the main text. Prespecified covariates age, BMI, body weight, sex, race, and dose were tested by stepwise covariate selection (forward p<0.01, backward p<0.001); none were retained in the final model. Asenapine is administered as rapidly-dissolving sublingual tablets; the model treats absorption as first-order from a depot compartment."
   )
 
+  paper_specific_parameters <- c("lsd_scale_residual")
+
   ini({
     # Structural parameters -- Dogterom 2018 Table 3 final-model population estimates.
     # Per Table 3 footnote b, V2/F, V3/F, and Ka were fixed in the final pooled-data
@@ -70,7 +72,7 @@ Dogterom_2018_asenapine <- function() {
     # per-observation residual SD by exp(lrv + etalrv); the lrv anchor exists
     # so the eta pairs with a typical-value fixed effect per the nlmixr2lib
     # naming convention.
-    lrv     <- fixed(log(1));      label("Residual-variability scaling anchor rV; anchor (unitless)")  # structural anchor
+    lsd_scale_residual     <- fixed(log(1));      label("Residual-variability scaling anchor rV; anchor (unitless)")  # structural anchor
 
     # Inter-individual variability (exponential model). Paper reports %CV;
     # the log-scale variance is omega^2 = log(1 + CV^2):
@@ -85,7 +87,7 @@ Dogterom_2018_asenapine <- function() {
     etalcl + etalvc ~ c(log(1 + 0.662^2), 0.921 * sqrt(log(1 + 0.662^2) * log(1 + 1.13^2)), log(1 + 1.13^2))                                                    # Table 3: IIV CL/F = 66.2% (RSE 19.5%); IIV V2/F = 113% (RSE 21.3%); corr 0.921 (RSE 20.5%)
     etalka          ~ fixed(log(1 + 0.689^2))  # Table 3: IIV Ka = 68.9% (no RSE; shrinkage 73.5%; treated as alongside the structural Ka fix)
     etalfdepot      ~ log(1 + 0.540^2)  # Table 3: IIV F = 54.0% (RSE 22.7%)
-    etalrv          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
+    etalsd_scale_residual          ~ 0.03620                                                                         # Table 3: IIV rV = 19.2% (RSE 29.8%) -- between-subject scaling of residual SD
 
     # Residual error. The paper used a 'log-additive error model' (lognormal
     # residual). Two magnitudes are estimated, switched per observation by
@@ -127,7 +129,7 @@ Dogterom_2018_asenapine <- function() {
     # variability (Dogterom 2018 'IIV (rV)' row of Table 3):
     #   SAMPLE_INTENSIVE = 1 -> Phase I intensive sampling, 27.8% CV
     #   SAMPLE_INTENSIVE = 0 -> Phase III sparse sampling,   56.0% CV
-    expSd <- (expSd_Cc_phase1 * SAMPLE_INTENSIVE + expSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
+    expSd <- (expSd_Cc_phase1 * SAMPLE_INTENSIVE + expSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lsd_scale_residual + etalsd_scale_residual)
     Cc ~ lnorm(expSd)
   })
 }

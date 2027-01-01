@@ -69,21 +69,21 @@ below.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lr0` (`rS,0 = rR,0`) | `log(2.5369)` (2.5369 1/day) | Table 1; Table 2 control row |
-| `ld0` (`dS,0 = dR,0`) | `log(2.0550)` (2.0550 1/day) | Table 1; Table 2 control row |
-| `lcap` (`K`) | `log(4.2)` (4.2, unitless) | Results ('Fitting the model to experimental data') |
-| `r_s1` (`rS,1`) | `0.0155` 1/day/nM | Table 1 |
-| `r_r1` (`rR,1`) | `0.0` 1/day/nM | Table 1 |
-| `r_s2` (`rS,2`) | `0.0140` 1/day/nM/Gy | Table 1 |
-| `r_r2` (`rR,2`) | `0.0` 1/day/nM/Gy | Table 1 |
-| `d_s1` (`dS,1`) | `0.0` 1/day/nM | Table 1 |
-| `d_r1` (`dR,1`) | `0.0` 1/day/nM | Table 1 |
-| `d_s2` (`dS,2`) | `0.0025` 1/day/nM/Gy | Table 1 |
-| `d_r2` (`dR,2`) | `0.0114` 1/day/nM/Gy | Table 1 |
-| `lnu_nilo` (`nu`, nilotinib alone) | `log(0.0409)` (0.0409 1/day) | Table 2 row 'nilo-only' |
-| `lnu_comb` (`nu`, nilotinib + radiation) | `log(0.1768)` (0.1768 1/day) | Table 2 rows 'nilo+ 2Gy', 'nilo+ 4Gy' |
-| `lalpha` (`alpha`) | `log(0.6647)` (0.6647 1/Gy) | Fig. 5 caption |
-| `lbeta` (`beta`) | `log(0.079)` (0.079 1/Gy^2) | Fig. 5 caption |
+| `lkgrow` (`rS,0 = rR,0`) | `log(2.5369)` (2.5369 1/day) | Table 1; Table 2 control row |
+| `lkdeath` (`dS,0 = dR,0`) | `log(2.0550)` (2.0550 1/day) | Table 1; Table 2 control row |
+| `lpopmax` (`K`) | `log(4.2)` (4.2, unitless) | Results ('Fitting the model to experimental data') |
+| `slope_kgrow_sensitive_nilotinib` (`rS,1`) | `0.0155` 1/day/nM | Table 1 |
+| `slope_kgrow_resistant_nilotinib` (`rR,1`) | `0.0` 1/day/nM | Table 1 |
+| `slope_kgrow_sensitive_nilotinib_radiation` (`rS,2`) | `0.0140` 1/day/nM/Gy | Table 1 |
+| `slope_kgrow_resistant_nilotinib_radiation` (`rR,2`) | `0.0` 1/day/nM/Gy | Table 1 |
+| `slope_kdeath_sensitive_nilotinib` (`dS,1`) | `0.0` 1/day/nM | Table 1 |
+| `slope_kdeath_resistant_nilotinib` (`dR,1`) | `0.0` 1/day/nM | Table 1 |
+| `slope_kdeath_sensitive_nilotinib_radiation` (`dS,2`) | `0.0025` 1/day/nM/Gy | Table 1 |
+| `slope_kdeath_resistant_nilotinib_radiation` (`dR,2`) | `0.0114` 1/day/nM/Gy | Table 1 |
+| `lk_sens_res_nilo` (`nu`, nilotinib alone) | `log(0.0409)` (0.0409 1/day) | Table 2 row 'nilo-only' |
+| `lk_sens_res_comb` (`nu`, nilotinib + radiation) | `log(0.1768)` (0.1768 1/day) | Table 2 rows 'nilo+ 2Gy', 'nilo+ 4Gy' |
+| `lradiosensitivity_linear` (`radiosensitivity_linear`) | `log(0.6647)` (0.6647 1/Gy) | Fig. 5 caption |
+| `lradiosensitivity_quadratic` (`radiosensitivity_quadratic`) | `log(0.079)` (0.079 1/Gy^2) | Fig. 5 caption |
 | `f_res0` (initial resistant fraction) | `fixed(0.001)` (0.1%) | Results ('Fitting the model to experimental data') |
 | `viab0` (initial normalized viability) | `fixed(1)` (unitless) | Supporting Information S1 Text, Section 0.2; Fig. 7 |
 | Linear dose-response (`r_s`, `r_r`, `d_s`, `d_r`) | Main Text Eq. (2) | Materials and methods ('Mathematical model') |
@@ -98,7 +98,7 @@ Every term in every differential equation has consistent units of `[state] / day
 |---|---|---|
 | `nilo_conc` ($c$) | `d/dt(nilo_conc) = 0` | `nM` (derivative `nM/day`) |
 | `rad_depot`, `rad_dose_cum` ($D$) | `rad_rate = krad * rad_depot` | `Gy` (`krad` in `1/day`, `rad_rate` in `Gy/day`) |
-| `r_s`, `r_r`, `d_s`, `d_r` | `r0 - (r_s1 + r_s2 * D) * c` | `1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day` |
+| `r_s`, `r_r`, `d_s`, `d_r` | `r0 - (slope_kgrow_sensitive_nilotinib + slope_kgrow_sensitive_nilotinib_radiation * D) * c` | `1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day` |
 | `logi` | `1 - (sens_cells + res_cells) / cap` | `unitless` |
 | `lq_haz` | `rad_rate * (alpha + 2 * beta * D)` | `(Gy/day) * (1/Gy + 1/Gy^2 * Gy) = 1/day` |
 | `d/dt(sens_cells)`, `d/dt(res_cells)` | `(r * logi - d - lq_haz) * x +/- nu * sens_cells` | `(1/day) * unitless = 1/day` |
@@ -111,8 +111,8 @@ reproduces every printed entry of Table 2 exactly:
 
 ```{r verify-table2}
 theta <- ui$theta
-r0 <- exp(theta[["lr0"]])
-d0 <- exp(theta[["ld0"]])
+kgrow <- exp(theta[["lkgrow"]])
+kdeath <- exp(theta[["lkdeath"]])
 
 tab2_check <- tibble::tribble(
   ~regimen,      ~c_nM, ~D_Gy, ~rS_pub, ~rR_pub, ~dS_pub, ~dR_pub, ~nu_pub,
@@ -122,14 +122,14 @@ tab2_check <- tibble::tribble(
   "nilo+ 4Gy",    18,     4,   1.2499,  2.5369,  2.2350,  2.8758,  0.1768
 ) |>
   dplyr::mutate(
-    rS_mod = r0 - (theta[["r_s1"]] + theta[["r_s2"]] * D_Gy) * c_nM,
-    rR_mod = r0 - (theta[["r_r1"]] + theta[["r_r2"]] * D_Gy) * c_nM,
-    dS_mod = d0 + (theta[["d_s1"]] + theta[["d_s2"]] * D_Gy) * c_nM,
-    dR_mod = d0 + (theta[["d_r1"]] + theta[["d_r2"]] * D_Gy) * c_nM,
+    rS_mod = kgrow - (theta[["slope_kgrow_sensitive_nilotinib"]] + theta[["slope_kgrow_sensitive_nilotinib_radiation"]] * D_Gy) * c_nM,
+    rR_mod = kgrow - (theta[["slope_kgrow_resistant_nilotinib"]] + theta[["slope_kgrow_resistant_nilotinib_radiation"]] * D_Gy) * c_nM,
+    dS_mod = kdeath + (theta[["slope_kdeath_sensitive_nilotinib"]] + theta[["slope_kdeath_sensitive_nilotinib_radiation"]] * D_Gy) * c_nM,
+    dR_mod = kdeath + (theta[["slope_kdeath_resistant_nilotinib"]] + theta[["slope_kdeath_resistant_nilotinib_radiation"]] * D_Gy) * c_nM,
     nu_mod = dplyr::case_when(
       c_nM == 0 ~ 0,
-      D_Gy == 0 ~ exp(theta[["lnu_nilo"]]),
-      TRUE      ~ exp(theta[["lnu_comb"]])
+      D_Gy == 0 ~ exp(theta[["lk_sens_res_nilo"]]),
+      TRUE      ~ exp(theta[["lk_sens_res_comb"]])
     ),
     max_err = pmax(
       abs(rS_mod - rS_pub), abs(rR_mod - rR_pub),
@@ -176,13 +176,13 @@ apoptosis flux $d_0 x^* = 1.639512\,\text{day}^{-1}$, so net flux is identically
 zero.
 
 ```{r steady-state-check}
-cap <- exp(theta[["lcap"]])
+popmax <- exp(theta[["lpopmax"]])
 f_res0 <- theta[["f_res0"]]
-x_star <- cap * (1 - d0 / r0)
+x_star <- popmax * (1 - kdeath / kgrow)
 
 # Symbolic / numerical flux balance at equilibrium
-flux_prolif <- r0 * x_star * (1 - x_star / cap)
-flux_death <- d0 * x_star
+flux_prolif <- kgrow * x_star * (1 - x_star / popmax)
+flux_death <- kdeath * x_star
 stopifnot(abs(flux_prolif - flux_death) < 1e-12)
 
 # Steady-state hold over 30 days starting at x_star
@@ -220,8 +220,8 @@ $$x(t) = \frac{x_0 e^{(r_0 - d_0)t}(r_0 - d_0)}{x_0 (e^{(r_0 - d_0)t} - 1)(r_0 /
 ```{r perturbation-recovery, fig.width = 6.5, fig.height = 4}
 t_grid <- seq(0, 20, by = 0.25)
 analytic_logistic <- function(t, x0) {
-  net <- r0 - d0
-  (x0 * exp(net * t) * net) / (x0 * (exp(net * t) - 1) * (r0 / cap) + net)
+  net <- kgrow - kdeath
+  (x0 * exp(net * t) * net) / (x0 * (exp(net * t) - 1) * (kgrow / popmax) + net)
 }
 
 run_ic <- function(x0_val, label_txt) {
@@ -266,8 +266,8 @@ verify the ODE kill against the analytical formula (setting $r_0 = d_0$ to
 isolate pure radiation kill, and also at baseline growth rates):
 
 ```{r lq-check}
-alpha <- exp(theta[["lalpha"]])
-beta <- exp(theta[["lbeta"]])
+radiosensitivity_linear <- exp(theta[["lradiosensitivity_linear"]])
+radiosensitivity_quadratic <- exp(theta[["lradiosensitivity_quadratic"]])
 doses_gy <- c(1, 2, 4, 6)
 
 ev_lq <- dplyr::bind_rows(lapply(seq_along(doses_gy), function(i) {
@@ -285,7 +285,7 @@ stopifnot(!anyDuplicated(unique(ev_lq[, c("id", "time", "evid")])))
 sim_lq_pure <- rxode2::rxSolve(
   ui,
   events = ev_lq,
-  params = c(lr0 = log(1e-12), ld0 = log(1e-12)),
+  params = c(lkgrow = log(1e-12), lkdeath = log(1e-12)),
   keep = "dose_gy",
   rtol = 1e-10,
   atol = 1e-12
@@ -293,7 +293,7 @@ sim_lq_pure <- rxode2::rxSolve(
   as.data.frame() |>
   dplyr::filter(time == 0.03) |>
   dplyr::mutate(
-    S_analytic = exp(-alpha * dose_gy - beta * dose_gy^2),
+    S_analytic = exp(-radiosensitivity_linear * dose_gy - radiosensitivity_quadratic * dose_gy^2),
     rel_err = abs(viability / S_analytic - 1)
   )
 
@@ -371,14 +371,14 @@ sim_5b_mid <- rxode2::rxSolve(ui, events = ev_fig5b, keep = "arm", rtol = 1e-9, 
   dplyr::mutate(band = "nominal")
 sim_5b_hi <- rxode2::rxSolve(
   ui, events = ev_fig5b,
-  params = c(lalpha = log(0.6647 - 0.10), lbeta = log(0.079 - 0.012)),
+  params = c(lradiosensitivity_linear = log(0.6647 - 0.10), lradiosensitivity_quadratic = log(0.079 - 0.012)),
   keep = "arm", rtol = 1e-9, atol = 1e-11
 ) |>
   as.data.frame() |>
   dplyr::mutate(band = "minus15")
 sim_5b_lo <- rxode2::rxSolve(
   ui, events = ev_fig5b,
-  params = c(lalpha = log(0.6647 + 0.10), lbeta = log(0.079 + 0.012)),
+  params = c(lradiosensitivity_linear = log(0.6647 + 0.10), lradiosensitivity_quadratic = log(0.079 + 0.012)),
   keep = "arm", rtol = 1e-9, atol = 1e-11
 ) |>
   as.data.frame() |>
@@ -402,7 +402,7 @@ p5a <- ggplot(sim_fig5a, aes(x = time, y = viability, color = arm)) +
   theme_bw()
 
 p5b <- ggplot(fig5b_ribbon, aes(x = time, y = mid, color = arm, fill = arm)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, color = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), radiosensitivity_linear = 0.18, color = NA) +
   geom_line(linewidth = 0.9) +
   coord_cartesian(ylim = c(0, 1)) +
   labs(
@@ -697,7 +697,7 @@ checks |>
      6(b) asymptote near `0.915` (corresponding to `K ~= 4.82`, which also
      reproduces the Figure 6(b) 0 Gy nilotinib curve across 0-25 nM and the
      Figure 7 acute-2 Gy resistant plateau `4.82 * (1 - 2.4654 / 2.5369) = 0.136`).
-  2. *Quadratic radiosensitivity `beta` (`0.079 1/Gy^2` printed vs. ~`0.02 1/Gy^2`
+  2. *Quadratic radiosensitivity `radiosensitivity_quadratic` (`0.079 1/Gy^2` printed vs. ~`0.02 1/Gy^2`
      implied by Figs. 5b and 6a):* Using the printed `alpha = 0.6647` and
      `beta = 0.079` in `S(D) = exp(-alpha * D - beta * D^2)` yields `S(2 Gy) = 0.193`
      and `S(4 Gy) = 0.020` (day-3 viability `7.8%` at 4 Gy without nilotinib),
@@ -727,12 +727,12 @@ checks |>
 * **Transformation-rate regime switching (`nu`):** Table 2 reports `nu = 0` in
   control, `nu = 0.0409 /day` under nilotinib alone, and `nu = 0.1768 /day`
   under nilotinib plus radiation (independent of radiation dose). The model
-  switches `nu` to `nu_nilo` when `nilo_conc > 0` without radiation and to
-  `nu_comb` once any radiation has been delivered (`rad_dose_cum + rad_depot > 1e-6`).
+  switches `nu` to `k_sens_res_nilo` when `nilo_conc > 0` without radiation and to
+  `k_sens_res_comb` once any radiation has been delivered (`rad_dose_cum + rad_depot > 1e-6`).
 * **Typographical notes in the source:** Main Text Methods step 2 prints
   `dR,2 and dS,2` where `dR,1 and dS,1` are meant; Supporting Information Eq. (4)
   omits the `1/K` factor on the `r` term in the denominator; Supporting
-  Information Eq. (9) has reversed signs on the numerator of `beta` (corrected
+  Information Eq. (9) has reversed signs on the numerator of `radiosensitivity_quadratic` (corrected
   in Eq. 10). The packaged ODEs follow Supplement Eq. (3) and Main Text Eq. (2)
   directly.
 * **Deterministic model:** No inter-replicate variability or residual error was

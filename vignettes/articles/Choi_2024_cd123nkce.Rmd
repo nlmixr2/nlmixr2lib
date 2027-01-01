@@ -99,7 +99,7 @@ AML model.
 | `TADA` (h) | -- | 333 (IIV SD 0.20) | -- | Table 1 |
 | `KADA` (1/h) | -- | 1.94 (IIV SD 4.21) | -- | Table 1 |
 | `ktol` (1/h) | -- | 0.0032 (IIV SD 1.63) | -- | Table 1 |
-| `delta` (`delta_tol`) | -- | 0.18 (IIV SD 0.53) | -- | Table 1 |
+| `delta` (`pow_tolerance`) | -- | 0.18 (IIV SD 0.53) | -- | Table 1 |
 | `TCmax` (cells/uL) | -- | -- | 3252 | Table 1 |
 | Molecular weight (g/mol) | -- | 149,000 | 149,000 | Table S2 |
 | Avogadro's number | 6.022e14 /nmol | same | same | Table S2 |
@@ -197,7 +197,7 @@ fig3 <- tibble::tribble(
 # The printed Eq 10: total CD123 fixed at the baseline cell count.
 mod_iv_eq10 <- readModelDb("Choi_2024_cd123nkce_invitro") |>
   rxode2::model(
-    tfree <- rbase_cd123 * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
+    cd123_unbound <- rbase_cd123 * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
   ) |>
   rxode2::zeroRe()
 sim_iv_eq10 <- rxode2::rxSolve(

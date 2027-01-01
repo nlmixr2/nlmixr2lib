@@ -46,6 +46,8 @@ Ahn_2014_parathyroidHormone <- function() {
     notes = "Randomized parallel clinical trial of Geumjin thermal spring water vs CaCO3 tablets (2:1:1 ratio across the three treatment arms; pooled to thermal water vs CaCO3 in the final analysis). 24 subjects produced 423 PTH and 423 ionized Ca observations across the 8-hour post-dose sampling window (0, 0.5, 1, 1.5, 2, 3, 4, 6, 8 hours) on Days 1 and 7 (Ahn 2014 Methods p. 218 and Results p. 219). Inclusion criteria required baseline 25(OH) vitamin D3 within 4.8-52.8 ng/mL and baseline calcium within 8.0-10.0 mg/dL; weight within +/- 20% of ideal body weight calculated as (height_cm - 100) * 0.9. Lifestyle covariates (smoking 7/17, alcohol 14/10, caffeine 14/10) were reported in Table 1 but not tested as model covariates -- only treatment formulation was tested (Methods p. 218)."
   )
 
+  paper_specific_compartments <- c("ca_unobs")
+
   ini({
     # Structural parameters -- Ahn 2014 Table 2 final estimates.
 

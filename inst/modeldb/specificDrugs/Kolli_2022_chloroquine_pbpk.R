@@ -38,7 +38,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
   paper_specific_parameters <- c(
     "logkow",
-    "delta_s",
+    "offset_logkow_diffusion",
     "dc_mucus",
     "d_lys",
     "w_cell",
@@ -46,7 +46,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     "ion_str",
     "cov_cyt",
     "cov_lys",
-    "beta_lys",
+    "buffer_capacity_lysosome",
     "ph_cyt_tissue",
     "ph_mucus_lung",
     "ph_cyt_lung",
@@ -182,7 +182,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     logkow <- fixed(4.89); label("Log octanol-water partition coefficient logKow (unitless)") # Table I row 'CQ' [59]
     pka1 <- fixed(9.4); label("First basic dissociation constant pKa1 (unitless)") # Table I row 'CQ' [59]
     pka2 <- fixed(8.2); label("Second basic dissociation constant pKa2 (unitless)") # Table I row 'CQ' [59]
-    delta_s <- fixed(7.4); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'CQ', optimized to MacIntyre et al. [79]
+    offset_logkow_diffusion <- fixed(7.4); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'CQ', optimized to MacIntyre et al. [79]
     dc_mucus <- fixed(6.49e-11); label("Mucus diffusion coefficient DC (cm^2/s)") # Table I row 'CQ', calculated via Eq. 17
 
     # Ion-trapping cell and lysosome properties (Table I)
@@ -192,7 +192,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     ion_str <- fixed(0.3); label("Cytosolic and lysosomal ionic strength Io (mol/L)") # Table I rows 'Cell' and 'Lysosome' [5]
     cov_cyt <- fixed(-70); label("Cell membrane potential E_cyt (mV)") # Table I row 'Cell' [5]
     cov_lys <- fixed(100); label("Lysosomal membrane potential E_lys (mV)") # Table I row 'Lysosome' [5]
-    beta_lys <- fixed(46); label("Lysosomal buffering capacity beta (mM)") # Table I row 'Lysosome' [25]
+    buffer_capacity_lysosome <- fixed(46); label("Lysosomal buffering capacity beta (mM)") # Table I row 'Lysosome' [25]
 
     # Absorption, metabolism, clearance, and P-gp (Table V, Human CQ column)
     lka <- log(5e-3); label("Oral absorption rate constant K_oral (1/min)") # Table V row 'K_oral', Human CQ = 5E-3 (27.4% CV), optimized
@@ -299,7 +299,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     dc_min <- dc_mucus * 60
     d_lys_cm <- d_lys * 100
     sa_per_vol <- 6 / d_lys_cm
-    beta_ngml <- beta_lys * mw_cq * 1000
+    beta_ngml <- buffer_capacity_lysosome * mw_cq * 1000
 
     # Estimated and transformed PK parameters
     ka <- exp(lka)
@@ -438,9 +438,9 @@ Kolli_2022_chloroquine_pbpk <- function() {
     kow_d1 <- 10^(logkow - 6.5)
     kow_d2 <- 10^(logkow - 13.0)
 
-    pn <- 10^(logkow - delta_s) * p_scale
-    pd1 <- 10^(logkow - 6.5 - delta_s) * p_scale
-    pd2 <- 10^(logkow - 13.0 - delta_s) * p_scale
+    pn <- 10^(logkow - offset_logkow_diffusion) * p_scale
+    pd1 <- 10^(logkow - 6.5 - offset_logkow_diffusion) * p_scale
+    pd2 <- 10^(logkow - 13.0 - offset_logkow_diffusion) * p_scale
 
     gamma_n <- 10^(0.3 * ion_str)
     gamma_d1 <- 10^(-0.5 * 1 * (sqrt(ion_str) / (1 + sqrt(ion_str)) - 0.3 * ion_str))
@@ -764,14 +764,14 @@ Kolli_2022_chloroquine_pbpk <- function() {
     C_heart <- (heart + heart_lys) * 1e6 / v_heart
     C_liver <- (liver + liver_lys) * 1e6 / v_liver
     C_kidney <- (kidney + kidney_lys) * 1e6 / v_kid
-    lung_total_amt <- ua_mucus + ca_mucus + ta_mucus + pa_mucus +
+    lung_amt_total <- ua_mucus + ca_mucus + ta_mucus + pa_mucus +
       ua_pcl + ca_pcl + ta_pcl +
       ua_tissue + ca_tissue + ta_tissue + pa_tissue +
       ua_lys + ca_lys + ta_lys + pa_lys +
       ua_inter + ca_inter + ta_inter + pa_inter +
       ua_vas + ca_vas + ta_vas + pa_vas
-    C_lung_free <- fu * lung_total_amt * 1e6 / v_lung_total
-    C_lung_inter_free <- fu * (ua_inter + ca_inter + ta_inter + pa_inter) * 1e6 /
+    C_lung_unbound <- fu * lung_amt_total * 1e6 / v_lung_total
+    C_lung_inter_unbound <- fu * (ua_inter + ca_inter + ta_inter + pa_inter) * 1e6 /
       (v_ua_inter + v_ca_inter + v_ta_inter + v_pa_inter)
     Cc <- C_plasma
   })

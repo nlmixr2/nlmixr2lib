@@ -44,11 +44,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "b00",
-    "b10",
-    "b20"
-  )
+  paper_specific_parameters <- c("curv_time_logit_nab", "cubic_time_logit_nab", "time_centering")
 
   population <- list(
     species = "human",
@@ -71,24 +67,24 @@ dePillis_2025_covid19Vaccine_lme <- function() {
   ini({
     # Fixed effects of the optimal model (Eqs. 3-4), on the logit NAb scale.
     # Time enters as tc = (t - tbar)/365 with t in days since the first dose.
-    tbar <- fixed(178)
+    time_centering <- fixed(178)
     label("Centring time, mean days since the first dose over the decay-region observations (day)") # Results: 'tbar approx 178 days'
-    b00 <- -0.082
+    logite0_nab <- -0.082
     label("Intercept of logit(NAb) at t = tbar, naive (unitless)") # Table 2 beta00 = -0.082 (SE 0.140)
-    cov_sars_seropos_b00 <- 1.535
+    cov_sars_seropos_logite0_nab <- 1.535
     label("Convalesced shift in the intercept of logit(NAb), paper beta01 (unitless)") # Table 2 beta01 = 1.535 (SE 0.276)
-    b10 <- -4.015
+    slope_time_logit_nab <- -4.015
     label("Linear slope of logit(NAb) in centred time (1/year)") # Table 2 beta10 = -4.015 (SE 0.361)
-    b20 <- 5.711
+    curv_time_logit_nab <- 5.711
     label("Quadratic coefficient of logit(NAb) in centred time, naive (1/year^2)") # Table 2 beta20 = 5.711 (SE 0.757)
-    cov_sars_seropos_b20 <- 4.890
+    cov_sars_seropos_curv_time_logit_nab <- 4.890
     label("Convalesced shift in the quadratic coefficient, paper beta21 (1/year^2)") # Table 2 beta21 = 4.890 (SE 0.929)
-    b30 <- -5.715
+    cubic_time_logit_nab <- -5.715
     label("Cubic coefficient of logit(NAb) in centred time (1/year^3)") # Table 2 beta30 = -5.715 (SE 1.215)
 
     # Correlated random intercept b0i and random slope b1i (Eq. 4). Table 2
     # reports SDs and their correlation; covariance = rho * sd0 * sd1.
-    etab00 + etab10 ~ c(
+    etalogite0_nab + etaslope_time_logit_nab ~ c(
       1.032^2,
       -0.420 * 1.032 * 2.103,
       2.103^2
@@ -99,12 +95,12 @@ dePillis_2025_covid19Vaccine_lme <- function() {
   })
 
   model({
-    tc <- (t - tbar) / 365
+    tc <- (t - time_centering) / 365
 
-    beta0 <- b00 + cov_sars_seropos_b00 * SARS_SEROPOS + etab00
-    beta1 <- b10 + etab10
-    beta2 <- b20 + cov_sars_seropos_b20 * SARS_SEROPOS
-    beta3 <- b30
+    beta0 <- logite0_nab + cov_sars_seropos_logite0_nab * SARS_SEROPOS + etalogite0_nab
+    beta1 <- slope_time_logit_nab + etaslope_time_logit_nab
+    beta2 <- curv_time_logit_nab + cov_sars_seropos_curv_time_logit_nab * SARS_SEROPOS
+    beta3 <- cubic_time_logit_nab
 
     # Eq. 3: logit(y) = beta0 + beta1*tc + beta2*tc^2 + beta3*tc^3 + eps
     nab_activity <- expit(beta0 + beta1 * tc + beta2 * tc^2 + beta3 * tc^3)

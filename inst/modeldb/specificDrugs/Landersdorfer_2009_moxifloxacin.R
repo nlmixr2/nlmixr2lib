@@ -62,6 +62,8 @@ Landersdorfer_2009_moxifloxacin <- function() {
     notes = "Sparse PK sampling: one serum sample (prior to femoral bone resection) plus one bone sample (femoral head, with or without femoral neck; separated into cortical and cancellous tissue) per subject. Demographic and sampling details from Materials and Methods 'Study participants' and 'Sampling schedule'."
   )
 
+  paper_specific_parameters <- c("lfcortical", "lfcancellous")
+
   ini({
     # =========================================================================
     # Disposition parameters - MAP-Bayesian / ADAPT II final estimates.

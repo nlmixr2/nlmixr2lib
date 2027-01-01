@@ -186,11 +186,11 @@ make_cohort <- function(subjects, id_offset = 0L) {
     # plasma concentration over the depletion phase.
     ev <- rxode2::et(amt = 240, rate = 10, cmt = "central", time = 0) |>
       rxode2::et(obs_times, cmt = "central") |>
-      rxode2::et(obs_times, cmt = "total_target")
+      rxode2::et(obs_times, cmt = "target_total")
     df <- as.data.frame(ev)
     # Observation rows sit on the ODE states the outputs are computed from;
     # dvid names the output (1 = Cc, 2 = sap, the order of the model's ~ lines).
-    df$dvid    <- ifelse(df$evid == 0L, match(df$cmt, c("central", "total_target")), NA_integer_)
+    df$dvid    <- ifelse(df$evid == 0L, match(df$cmt, c("central", "target_total")), NA_integer_)
     df$id      <- id_offset + s$id
     df$CRCL    <- s$CRCL
     df$DIS_AMYLOID_LOAD  <- s$DIS_AMYLOID_LOAD
@@ -454,7 +454,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   flags it as a warning. The deviation is justified: the source model
   has a target (SAP) with its own central + peripheral distribution,
   and the registered names (`target` for free, `complex` for bound,
-  `total_target` for total under QSS / MM TMDD) do not cover the
+  `target_total` for total under QSS / MM TMDD) do not cover the
   "free target peripheral compartment" concept.
 - **`KOFF` is computed in the `.ctl` but not used in the `$DES`.** The
   bundle defines `KD = 10 nM` and `KOFF = KON * KD` (.ctl lines
@@ -469,7 +469,7 @@ all 21 THETAs and 11 OMEGAs. Notable cell-level matches:
   nlmixr2 model for the same reason.
 - **Mixed-units compartments.** Following the source `.ctl`, the
   CPHPC compartments (`depot`, `central`, `peripheral1`) carry mass in
-  mg, while the SAP / complex compartments (`total_target`,
+  mg, while the SAP / complex compartments (`target_total`,
   `target_peripheral`, `complex`) carry concentration in mol/L. Unit
   conversions between the two systems use the molecular weights
   `MOLCPH = 340.37 kDa` (CPHPC) and `MOLSAP = 5 * 25 kDa` (SAP

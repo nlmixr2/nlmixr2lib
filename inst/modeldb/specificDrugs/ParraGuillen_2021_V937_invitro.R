@@ -26,10 +26,6 @@ ParraGuillen_2021_V937_invitro <- function() {
   )
   vignette <- "ParraGuillen_2021_V937"
 
-  paper_specific_parameters <- c(
-    "kvir"
-  )
-
   units <- list(
     time = "h",
     dosing = "TCID50",
@@ -82,15 +78,15 @@ ParraGuillen_2021_V937_invitro <- function() {
   paper_specific_compartments <- c("uTC", "iTC", "VLEC")
 
   ini({
-    alpha <- 208
+    n_burst <- 208
     label("Infectious virions released per infected cell over its life span (TCID50/cells)") # Table 2 (alpha = 208, RSE 27.2%)
-    beta <- 0.489e-8
+    kinfect <- 0.489e-8
     label("Second-order viral infectivity rate constant (1/(TCID50*h))") # Table 2 (beta = 0.489e-8 1/TCID50/h, RSE 32%)
-    delta <- 55
+    kdeath_infected <- 55
     label("First-order death (lysis) rate of infected cells (1/h)") # Table 2 (delta invitro = 55 1/h for RD-ICAM-1 and SK-Mel-28, RSE 60.7%; override to 332 for ME4405)
     kgrow_net_tumour <- fixed(0)
     label("Net tumour-cell growth rate constant; assumed negligible in vitro (1/h)") # Methods: lambda assumed zero over the short in vitro experiment
-    kvir <- fixed(0)
+    kel_virus <- fixed(0)
     label("First-order viral degradation rate in medium; assumed negligible in vitro (1/h)") # Methods: KVIR assumed zero over the short in vitro experiment
     expSd_viral_load <- 0.958
     label("Additive log-scale residual SD of viral load (fraction)") # Table 2 (additive error, log TCID50/mL = 0.958, RSE 16.2%; applied as natural-log additive error)
@@ -101,19 +97,19 @@ ParraGuillen_2021_V937_invitro <- function() {
     WELL_VOL <- 3 # mL per well (6-well plate)
 
     # Second-order infection flux consuming virus and uninfected cells.
-    infect <- beta * uTC * VLEC
+    infect <- kinfect * uTC * VLEC
 
     # ODEs (eqs 1-3). In vitro lambda and kvir are fixed to zero, so their terms
     # vanish; they are kept explicit to document the assumed-negligible processes.
     d/dt(uTC) <- kgrow_net_tumour * uTC - infect
-    d/dt(iTC) <- infect - delta * iTC
-    d/dt(VLEC) <- -infect + delta * alpha * iTC - kvir * VLEC
+    d/dt(iTC) <- infect - kdeath_infected * iTC
+    d/dt(VLEC) <- -infect + kdeath_infected * n_burst * iTC - kel_virus * VLEC
 
     # Seeded cells at confluence; virus enters VLEC as the administered dose.
     uTC(0) <- 1.2e6
 
     # Total viral load = free + intracellular virus, per well volume (TCID50/mL).
-    viral_load <- (VLEC + alpha * iTC) / WELL_VOL
+    viral_load <- (VLEC + n_burst * iTC) / WELL_VOL
     viral_load ~ lnorm(expSd_viral_load)
   })
 }

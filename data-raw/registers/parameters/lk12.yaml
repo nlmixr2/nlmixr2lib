@@ -45,5 +45,58 @@ notes: Bare counterparts of `k12` / `k21` / `k13` / `k31` / `k14` / `k41`; see t
   -- `k_23` and `K24` both become `lk12` in the example models above. Prefer a role-based
   `k_<from>_<to>` name (or `kin_<tissue>` / `kout_<tissue>`) whenever the compartment
   at the far end is anatomically named rather than a generic `peripheral<n>`.
+former_names:
+- name: lk23
+  now: lk12
+  models: 3
+  step: one-meaning
+- name: lk32
+  now: lk21
+  models: 3
+  step: one-meaning
+- name: lk56
+  now: lk12_mpa
+  models: 2
+  step: one-meaning
+- name: lk65
+  now: lk21_mpa
+  models: 2
+  step: one-meaning
+- name: lkn
+  now: lk21
+  models: 1
+  step: grandfathered-list
+- name: lksp
+  now: lk12
+  models: 1
+  step: grandfathered-list
+- name: ldk21
+  now: lk21_minus_k31
+  models: 1
+  step: short-names
+- name: ldk31
+  now: lk31_minus_k41
+  models: 1
+  step: short-names
+- name: lkbt
+  now: lk12
+  models: 1
+  step: short-names
+- name: lkt12
+  now: lk12_cfd
+  models: 1
+  step: short-names
+- name: lktb
+  now: lk21
+  models: 1
+  step: short-names
+- name: ldelta_k_peripheral1_central
+  now: lk21_minus_k31
+  models: 1
+  step: greek-abbreviations
+- name: ldelta_k_peripheral2_central
+  now: lk31_minus_k41
+  models: 1
+  step: greek-abbreviations
 gloss: canonical log-transformed inter-compartmental rate constants
 section: Log-transformed structural PK parameters

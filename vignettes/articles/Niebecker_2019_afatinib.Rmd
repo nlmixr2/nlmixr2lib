@@ -1,0 +1,1137 @@
+---
+title: "Afatinib exposure-adverse event and trial execution models (Niebecker 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Afatinib exposure-adverse event and trial execution models (Niebecker 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Niebecker et al. (2019) developed a pharmacometric clinical trial simulation (CTS)
+framework characterizing the longitudinal relationships between daily afatinib
+exposure and the two most frequent EGFR-inhibition adverse events (AEs) --
+diarrhea and rash/acne -- together with three competing-risk trial execution
+models for discontinuations and dose reductions due to other causes. Following
+the original authors' modeling design, this package provides four models tied
+together in this validation article:
+
+1. **`Niebecker_2019_afatinib`**: Joint longitudinal ordered-categorical
+   first-order Markov logistic regression model for daily diarrhea and rash/acne
+   CTCAE severity grades (0, 1, 2, >= 3), coupled via correlated interindividual
+   variability on drug `EMAX` (r = 0.753) and cross-AE history penalties on
+   diarrhea `EMAX`.
+2. **`Niebecker_2019_afatinib_dropout_progression`**: Study-stratified
+   step-hazard time-to-event (TTE) model for discontinuation due to disease
+   progression (76.4% lower hazard during the first 28 days of treatment).
+3. **`Niebecker_2019_afatinib_dropout_other`**: Study-stratified constant-hazard
+   TTE model for discontinuation due to other reasons (protocol noncompliance,
+   loss to follow-up, other AEs, or withdrawal of consent).
+4. **`Niebecker_2019_afatinib_dose_reduction_other`**: Study-stratified
+   constant-hazard repeated time-to-event (RTTE) model for dose reductions due
+   to AEs other than diarrhea or rash/acne.
+
+* Citation: `r rxode2::rxode(readModelDb("Niebecker_2019_afatinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Niebecker_2019_afatinib"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2019;8(4):230-239](https://doi.org/10.1002/psp4.12384)
+* Open-access full text: [PMC6482278](https://pmc.ncbi.nlm.nih.gov/articles/PMC6482278/)
+
+# Population
+
+The analysis pooled 998 adult patients with advanced or metastatic solid tumors
+receiving oral afatinib monotherapy across seven phase II/III clinical trials
+(Niebecker 2019 Table 1). Six trials (Studies A-F, `n = 769`, 162,597
+patient-days of daily AE records; 102,888 patient-days after protocol-deviation
+censoring) formed the model-building dataset, and a seventh phase III trial
+(Study G, LUX-Lung 3, `n = 229`, 106,435 patient-days) was held out for external
+model evaluation:
+
+* **Study A** (Schuler et al. 2012): phase II HER2-negative metastatic breast
+  cancer (`n = 50`).
+* **Study B** (Lin et al. 2012): phase II HER2-positive metastatic breast cancer
+  progressing after trastuzumab (`n = 41`).
+* **Study C** (LUX-Lung 2, Yang et al. 2012): phase II EGFR-mutation-positive
+  lung adenocarcinoma (`n = 129`).
+* **Study D** (LUX-Lung 1, Miller et al. 2012): phase IIb/III NSCLC after prior
+  erlotinib/gefitinib (`n = 390`).
+* **Study E** (Seiwert et al. 2014): phase II recurrent/metastatic squamous cell
+  carcinoma of the head and neck (`n = 97`).
+* **Study F** (LUX-Lung 4, Katakami et al. 2013): phase II Japanese NSCLC after
+  prior erlotinib/gefitinib (`n = 62`).
+* **Study G** (LUX-Lung 3, Sequist et al. 2013, external evaluation): phase III
+  EGFR-mutation-positive lung adenocarcinoma (`n = 229`).
+
+In Studies A-F, patients started almost exclusively at 50 mg once daily (40 mg
+after a protocol amendment in Study C), with up to two 10 mg dose reductions
+triggered by any drug-related grade >= 3 AE or grade >= 2 diarrhea lasting >= 7
+consecutive days despite antidiarrheal medication, and discontinuation upon a
+qualifying AE after two reductions or failure to recover to grade <= 1 within a
+14-day treatment interruption (Table 2). In Study G, patients started at 40 mg
+once daily, could escalate to 50 mg after 21 days with no or only mild toxicity,
+and reduced in 10 mg increments down to 20 mg for grade >= 3 AEs or grade >= 2
+diarrhea lasting >= 48 hours.
+
+In the model-building cohort (Studies A-F), diarrhea occurred in 88% of patients
+(maximum CTCAE grades 0/1/2/>=3: 12%/36%/31%/21%) and rash/acne in 82%
+(18%/26%/38%/17%); 70% of dose reductions and 8.5% of discontinuations were
+associated with diarrhea and/or rash/acne. Individual daily afatinib exposures
+were derived from empirical Bayes estimates of the Freiwald et al. (2014)
+population PK model (population predictions for the 8.7% of patients in Studies
+A-F and 7.4% in Study G without evaluable PK data). No demographic covariates
+beyond exposure and time were investigated (Discussion).
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("Niebecker_2019_afatinib")()$population`).
+
+# Source trace
+
+Every `ini()` parameter and structural equation in the four model files carries
+an inline provenance comment. The tables below collect the complete trace
+against Niebecker 2019 Table S1 (Supplement 5), Table S2 (Supplement 6),
+Supplemental Material S1 (Supplement 8), and the published NONMEM control stream
+`pkae_estimation.mod` in Data S2 (Supplement 10).
+
+## Joint exposure-AE model (`Niebecker_2019_afatinib`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `auc_daily = EXPOSURE_FACTOR_AFATINIB * (DOSE_AFATINIB_MG / 70)^0.485 * DOSE_AFATINIB_MG` | Structural | Data S2 (`pkae_estimation.mod` line 62) |
+| `on_treatment = (DOSE_AFATINIB_MG > 1)` | Structural | Data S2 (`pkae_estimation.mod` lines 63-64) |
+| `d/dt(effect_diarrhea) = ke0_diarrhea * (auc_daily - effect_diarrhea)` | Structural | Supp Material S1 Eq. 1; Data S2 line 68 |
+| `d/dt(days_on_treatment_cum) = on_treatment` | Structural | Data S2 line 69 (`DADT(2) = DOT`) |
+| `d/dt(effect_rash1) = ke0_rash_now * (auc_daily - effect_rash1)` | Structural | Supp Material S1 Eq. 6; Data S2 line 72 |
+| `d/dt(effect_rash2) = ke0_rash_now * (effect_rash1 - effect_rash2)` | Structural | Supp Material S1 Eq. 7; Data S2 line 73 |
+| `d/dt(moderator) = ke0_moderator_rash * (auc_daily - moderator)` | Structural | Data S2 lines 58-59, 74 (Eq. 8 omits `log(2)/`) |
+| `b10_diarrhea`, `b20_diarrhea`, `b30_diarrhea` | `-7.63`, `-1.40`, `-1.51` | Table S1 Diarrhoea `B1/0`, `B2/0`, `B3/0` |
+| `b11_diarrhea`, `b21_diarrhea`, `b31_diarrhea` | `2.74`, `-11.1`, `-1.76` | Table S1 Diarrhoea `B1/1`, `B2/1`, `B3/1` |
+| `b12_diarrhea`, `b22_diarrhea`, `b32_diarrhea` | `2.76`, `-1.24`, `-7.18` | Table S1 Diarrhoea `B1/2`, `B2/2`, `B3/2` |
+| `b13_diarrhea`, `b23_diarrhea`, `b33_diarrhea` | `2.58`, `-0.509`, `-0.545` | Table S1 Diarrhoea `B1/3`, `B2/3`, `B3/3` |
+| `lemax_diarrhea` (`EMAX`) | `log(5.74)` (RSE 4.69%) | Table S1 Diarrhoea `EMAX`; Data S2 line 85 |
+| `tvec50_diarrhea` (`EC50, TIME=0`) | `fixed(1)` ng/mL | Table S1 Diarrhoea `EC50, TIME=0 = 1 FIX` |
+| `hill_diarrhea` (`HILL`) | `fixed(1)` | Data S2 `THETA(15) = 1 FIX` |
+| `lke0_diarrhea` (`log(2) / PKE_HL`) | `log(log(2) / 0.467)` 1/day | Table S1 `PKE_HL = 0.467` (RSE 17.3%); Data S2 line 47 |
+| `scale_prev1_diarrhea` (`Scale Prev_1`) | `-0.421` (`-42.1%`, RSE 9.24%) | Table S1 Diarrhoea; Data S2 line 105 |
+| `scale_prev23_diarrhea` (`Scale Prev_2/3`) | `-0.642` (`-64.2%`, RSE 10.2%) | Table S1 Diarrhoea; Data S2 lines 119, 133 |
+| `ec50_time_max_diarrhea` (`TMAX`) | `98.7` ng/mL (RSE 13.6%) | Table S1 Diarrhoea `TMAX`; Supp Material S1 Eq. 4 |
+| `ec50_t50_diarrhea` (`TD50`) | `92.6` day (RSE 16.6%) | Table S1 Diarrhoea `TD50`; Supp Material S1 Eq. 4 |
+| `cov_ae_history_diarrhea_ge2_emax_diarrhea` | `0.0968` (`+9.68%`, RSE 20.8%) | Table S1 Diarrhoea `Penalty Prev_Diar`; Data S2 line 85 |
+| `cov_ae_history_rash_ge1_emax_diarrhea` | `0.142` (`+14.2%`, RSE 19.3%) | Table S1 Diarrhoea `Penalty Prev_Rash`; Data S2 line 85 |
+| `b10_rash`, `b20_rash`, `b30_rash` | `-7.55`, `-1.14`, `-2.19` | Table S1 Rash/Acne `B1/0`, `B2/0`, `B3/0` |
+| `b11_rash`, `b21_rash`, `b31_rash` | `3.70`, `-11.3`, `-2.06` | Table S1 Rash/Acne `B1/1`, `B2/1`, `B3/1` |
+| `b12_rash`, `b22_rash`, `b32_rash` | `3.91`, `-1.02`, `-12.3` | Table S1 Rash/Acne `B1/2`, `B2/2`, `B3/2` |
+| `b13_rash`, `b23_rash`, `b33_rash` | `4.17`, `-2.25`, `-0.266` | Table S1 Rash/Acne `B1/3`, `B2/3`, `B3/3` |
+| `lemax_rash` (`EMAX`) | `log(7.08)` (RSE 7.49%) | Table S1 Rash/Acne `EMAX`; Data S2 line 176 |
+| `tvec50_rash` (`EC50, TIME=0`) | `fixed(0.1)` ng/mL | Table S1 Rash/Acne `EC50, TIME=0 = 0.1 FIX` |
+| `hill_rash` (`RHILL`) | `fixed(1)` | Data S2 `THETA(35) = 1 FIX` |
+| `lke0_rash` (`log(2) / PKE_HL`) | `log(log(2) / 2.39)` 1/day | Table S1 `PKE_HL = 2.39` (RSE 7.30%); Data S2 line 55 |
+| `asym_washout_rash` (`AsymKEoff-treatment`) | `1.78` (RSE 12.9%) | Table S1 Rash/Acne; Data S2 line 56 |
+| `scale_prev123_rash` (`Scale Prev_1/2/3`) | `-0.370` (`-37.0%`, RSE 14.7%) | Table S1 Rash/Acne; Data S2 lines 196, 210, 224 |
+| `ec50_tolerance_max_rash` (`TMAX`) | `130` ng/mL (RSE 30.7%) | Table S1 Rash/Acne `TMAX`; Supp Material S1 Eq. 11 |
+| `ec50_tolerance_c50_rash` (`TC50`) | `55.6` ng/mL (RSE 40.1%) | Table S1 Rash/Acne `TC50`; Supp Material S1 Eq. 11 |
+| `lke0_moderator_rash` (`log(2) / TOL_HL`) | `log(log(2) / 33.2)` 1/day | Table S1 `TOL_HL = 33.2 d` (RSE 23.4%); Data S2 line 59 |
+| `etab10_diarrhea`, `etab11_diarrhea`, `etab12_diarrhea` | `0.217`, `2.52`, `1.45` (var) | Table S1 Diarrhoea `omega X/0`, `X/1`, `X/2` |
+| `etab11_rash`, `etab12_rash` | `1.01`, `1.96` (var) | Table S1 Rash/Acne `omega X/1`, `X/2` |
+| `etalemax_diarrhea + etalemax_rash` | `0.0155`, r = 0.753, `0.0268` | Table S1 `omega Drug effect (EMAX)` and correlation |
+
+## Trial execution models (Table S2)
+
+| Model / parameter | Value | Source location |
+|---|---|---|
+| `Niebecker_2019_afatinib_dropout_progression`: `lhaz_study_a..f` | `log(c(0.0154, 0.00945, 0.00167, 0.00751, 0.00695, 0.00518))` 1/day | Table S2 Drop-out due to progression |
+| `Niebecker_2019_afatinib_dropout_progression`: `f_early_progression` | `-0.764` (`-76.4%` for `time <= 28 d`, RSE 5.56%) | Table S2 Other covariates |
+| `Niebecker_2019_afatinib_dropout_other`: `lhaz_study_ab`, `c`, `d`, `e`, `f` | `log(c(0.000868, 0.000333, 0.000824, 0.00367, 0.00102))` 1/day | Table S2 Drop-out due to other reasons |
+| `Niebecker_2019_afatinib_dose_reduction_other`: `lhaz_study_a..f` | `log(c(0.00254, 0.00350, 0.000831, 0.00122, 0.00194, 0.00219))` 1/day | Table S2 Dose reductions due to other AE |
+
+# Deterministic verification
+
+Because this is a longitudinal ordered-categorical Markov and time-to-event
+framework without plasma concentration-time PK outputs or published NCA values,
+validation proceeds in two layers: (1) deterministic verification of the five
+ODE states, transition-probability identities, dose-response monotonicity, and
+closed-form trial-execution survival curves, and (2) stochastic clinical trial
+simulations replicating the published figures and tables.
+
+## Mock patient from Data S1 (`supplement9.csv`) and exact ODE verification
+
+We first replay the 11-day dosing and AE history of the mock patient published
+in Data S1 (`AFEXP = 1.35`, `ADOS = 50 mg` on days 0-2, treatment interruption
+`0 mg` on days 3-8 after a grade 3 AE on day 2, and dose reduction to `40 mg` on
+days 9-10) using `rxode2::rxSolve(..., covsInterpolation = "locf")`, verifying
+that all 8 transition probability rows sum to 1, no non-finite outputs occur,
+`days_on_treatment_cum` pauses during off-treatment days, and the exact 1-day
+discrete ODE transition used in the CTS matches `rxSolve()` to `< 1e-5`.
+
+```{r deterministic-mock}
+mod_ae <- rxode2::rxode(readModelDb("Niebecker_2019_afatinib"))
+mod_ae_typ <- mod_ae |> rxode2::zeroRe()
+
+ev_mock <- tibble::tibble(
+  id = 1L,
+  time = 0:10,
+  evid = 0L,
+  cmt = "effect_diarrhea",
+  DOSE_AFATINIB_MG = c(50, 50, 50, 0, 0, 0, 0, 0, 0, 40, 40),
+  EXPOSURE_FACTOR_AFATINIB = 1.35,
+  AE_HISTORY_DIARRHEA_GE2 = c(0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1),
+  AE_HISTORY_RASH_GE1 = c(0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1)
+)
+
+sim_mock <- rxode2::rxSolve(
+  mod_ae_typ,
+  events = ev_mock,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_mock$id)) sim_mock$id <- 1L
+
+stopifnot(
+  !anyNA(sim_mock$effect_diarrhea),
+  !anyNA(sim_mock$effect_rash2),
+  !anyNA(sim_mock$p00_diarrhea),
+  !anyNA(sim_mock$p00_rash)
+)
+
+# Verify every transition row sums to 1 and all probabilities lie in [0, 1]
+for (pfx in c("diarrhea", "rash")) {
+  for (prev in 0:3) {
+    cols <- paste0("p", 0:3, prev, "_", pfx)
+    mat <- as.matrix(sim_mock[, cols, drop = FALSE])
+    stopifnot(
+      all(mat >= -1e-12),
+      all(mat <= 1 + 1e-12),
+      max(abs(rowSums(mat) - 1)) < 1e-10
+    )
+  }
+}
+
+# Verify days_on_treatment_cum pauses during off-treatment days 3..8 (locf:
+# interval [t, t+1] carries the dose at time t, so doses at t = 0, 1, 2 give
+# 3 cumulative days by t = 3, stays 3 through t = 9, and reaches 4 at t = 10).
+expected_dot <- c(0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 4)
+stopifnot(max(abs(sim_mock$days_on_treatment_cum - expected_dot)) < 1e-6)
+
+# Verify exact 1-day linear ODE propagator matches rxSolve() on the mock path
+th <- mod_ae$theta
+ke0_d <- exp(unname(th["lke0_diarrhea"]))
+ke0_r <- exp(unname(th["lke0_rash"]))
+asym_r <- unname(th["asym_washout_rash"])
+ke0_m <- exp(unname(th["lke0_moderator_rash"]))
+
+step_states <- function(ed, dot, er1, er2, mod_r, dose, afexp) {
+  auc <- ifelse(dose > 0, afexp * (dose / 70)^0.485 * dose, 0)
+  on_trt <- as.numeric(dose > 1)
+  kr <- ifelse(dose == 0, asym_r * ke0_r, ke0_r)
+  ed_next <- auc + (ed - auc) * exp(-ke0_d)
+  dot_next <- dot + on_trt
+  er1_next <- auc + (er1 - auc) * exp(-kr)
+  er2_next <- auc + ((er2 - auc) + kr * (er1 - auc)) * exp(-kr)
+  mod_next <- auc + (mod_r - auc) * exp(-ke0_m)
+  list(ed = ed_next, dot = dot_next, er1 = er1_next, er2 = er2_next, mod_r = mod_next)
+}
+
+st <- list(ed = 0, dot = 0, er1 = 0, er2 = 0, mod_r = 0)
+ed_vec <- numeric(11); er2_vec <- numeric(11); mod_vec <- numeric(11)
+for (k in seq_len(10)) {
+  st <- step_states(st$ed, st$dot, st$er1, st$er2, st$mod_r,
+                    ev_mock$DOSE_AFATINIB_MG[k], 1.35)
+  ed_vec[k + 1] <- st$ed
+  er2_vec[k + 1] <- st$er2
+  mod_vec[k + 1] <- st$mod_r
+}
+
+stopifnot(
+  max(abs(sim_mock$effect_diarrhea - ed_vec)) < 1e-5,
+  max(abs(sim_mock$effect_rash2 - er2_vec)) < 1e-5,
+  max(abs(sim_mock$moderator - mod_vec)) < 1e-5
+)
+
+sim_mock |>
+  dplyr::select(
+    time,
+    dose = DOSE_AFATINIB_MG,
+    effect_diarrhea,
+    days_on_treatment_cum,
+    effect_rash2,
+    moderator,
+    p_onset_diar = p10_diarrhea,
+    p_onset_rash = p10_rash
+  ) |>
+  dplyr::mutate(
+    dose = ev_mock$DOSE_AFATINIB_MG,
+    dplyr::across(c(effect_diarrhea, effect_rash2, moderator), ~ round(.x, 2)),
+    dplyr::across(c(p_onset_diar, p_onset_rash), ~ round(.x, 4))
+  ) |>
+  dplyr::rename(
+    "Day" = time,
+    "Dose (mg)" = dose,
+    "Effect diarrhea (ng/mL)" = effect_diarrhea,
+    "Cum. days on trt" = days_on_treatment_cum,
+    "Effect rash (ng/mL)" = effect_rash2,
+    "Moderator rash (ng/mL)" = moderator,
+    "P(0 -> 1) diarrhea" = p_onset_diar,
+    "P(0 -> 1) rash/acne" = p_onset_rash
+  ) |>
+  knitr::kable(
+    caption = "Typical-value trajectory on the Data S1 mock patient (EXPOSURE_FACTOR_AFATINIB = 1.35)."
+  )
+```
+
+## Typical-value dose-response and tolerance dynamics
+
+For a typical patient (`EXPOSURE_FACTOR_AFATINIB = 0.985 ng/mL/mg`, corresponding
+to Freiwald et al. 2014 typical `CL/F = 42.3 L/h`), we solve `Niebecker_2019_afatinib`
+with zero random effects across afatinib daily doses of 20, 30, 40, and 50 mg
+over 180 days to verify monotonic dose-response and distinct onset/tolerance
+time scales between diarrhea and rash/acne.
+
+```{r typical-dose-response}
+doses_typ <- c(20, 30, 40, 50)
+ev_typ <- purrr::imap_dfr(doses_typ, function(d, idx) {
+  tibble::tibble(
+    id = as.integer(idx),
+    time = 0:180,
+    evid = 0L,
+    cmt = "effect_diarrhea",
+    DOSE_AFATINIB_MG = d,
+    EXPOSURE_FACTOR_AFATINIB = 0.985,
+    AE_HISTORY_DIARRHEA_GE2 = 0,
+    AE_HISTORY_RASH_GE1 = 0,
+    regimen = paste0(d, " mg QD")
+  )
+})
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+sim_typ <- rxode2::rxSolve(
+  mod_ae_typ,
+  events = ev_typ,
+  keep = c("regimen", "DOSE_AFATINIB_MG"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_typ$p00_diarrhea), !anyNA(sim_typ$p00_rash))
+
+# Deterministic assertions: monotonic dose-response at day 14 and tolerance decay day 7 -> 90
+d14 <- sim_typ |> dplyr::filter(time == 14) |> dplyr::arrange(DOSE_AFATINIB_MG)
+stopifnot(
+  all(diff(1 - d14$p00_diarrhea) > 0),
+  all(diff(1 - d14$p00_rash) > 0)
+)
+d50 <- sim_typ |> dplyr::filter(DOSE_AFATINIB_MG == 50)
+stopifnot(
+  (1 - d50$p00_diarrhea[d50$time == 90]) < (1 - d50$p00_diarrhea[d50$time == 7]),
+  (1 - d50$p00_rash[d50$time == 90]) < (1 - d50$p00_rash[d50$time == 7])
+)
+
+plot_typ <- sim_typ |>
+  dplyr::filter(time >= 1) |>
+  dplyr::transmute(
+    time = time,
+    regimen = factor(regimen, levels = paste0(doses_typ, " mg QD")),
+    Diarrhea = 100 * (1 - p00_diarrhea),
+    `Rash/acne` = 100 * (1 - p00_rash)
+  ) |>
+  tidyr::pivot_longer(c(Diarrhea, `Rash/acne`), names_to = "AE", values_to = "prob_pct")
+
+ggplot(plot_typ, aes(x = time, y = prob_pct, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ AE, scales = "free_y") +
+  labs(
+    x = "Day of continuous treatment",
+    y = "Daily onset probability from grade 0 (%)",
+    colour = "Daily dose",
+    title = "Typical-value onset hazard from grade 0 and apparent tolerance",
+    caption = "Typical patient (EXPOSURE_FACTOR_AFATINIB = 0.985 ng/mL/mg, zero IIV). Diarrhea rises immediately and attenuates via cumulative days on treatment; rash/acne peaks around week 1-2 due to the transit delay and attenuates via exposure-driven tolerance."
+  ) +
+  theme_bw()
+```
+
+## Trial execution models (replicating Figure S1)
+
+We verify all three Table S2 trial execution models (`Niebecker_2019_afatinib_dropout_progression`,
+`Niebecker_2019_afatinib_dropout_other`, and `Niebecker_2019_afatinib_dose_reduction_other`)
+by solving them across Studies A-F over 1,000 days and checking exact agreement
+against closed-form survival, then computing the study-size-weighted pooled
+survival curves corresponding to Figure S1 of Niebecker (2019).
+
+```{r figure-s1}
+mod_prog <- rxode2::rxode(readModelDb("Niebecker_2019_afatinib_dropout_progression"))
+mod_oth  <- rxode2::rxode(readModelDb("Niebecker_2019_afatinib_dropout_other"))
+mod_dr   <- rxode2::rxode(readModelDb("Niebecker_2019_afatinib_dose_reduction_other"))
+
+study_spec <- tibble::tribble(
+  ~study, ~n_obs, ~STUDY_AFATINIB_A, ~STUDY_AFATINIB_B, ~STUDY_AFATINIB_C, ~STUDY_AFATINIB_E, ~STUDY_AFATINIB_F,
+  ~h_prog, ~h_oth, ~h_dr,
+  "Study A",  50L, 1, 0, 0, 0, 0, 0.0154,  0.000868, 0.00254,
+  "Study B",  41L, 0, 1, 0, 0, 0, 0.00945, 0.000868, 0.00350,
+  "Study C", 129L, 0, 0, 1, 0, 0, 0.00167, 0.000333, 0.000831,
+  "Study D", 390L, 0, 0, 0, 0, 0, 0.00751, 0.000824, 0.00122,
+  "Study E",  97L, 0, 0, 0, 1, 0, 0.00695, 0.00367,  0.00194,
+  "Study F",  62L, 0, 0, 0, 0, 1, 0.00518, 0.00102,  0.00219
+)
+
+grid_s1 <- seq(0, 1000, by = 10)
+ev_s1 <- study_spec |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  tidyr::crossing(time = grid_s1) |>
+  dplyr::mutate(evid = 0L, cmt = "cumhaz")
+
+sim_prog <- rxode2::rxSolve(mod_prog, ev_s1, keep = c("study", "n_obs", "h_prog"),
+                            rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+sim_oth  <- rxode2::rxSolve(mod_oth,  ev_s1, keep = c("study", "n_obs", "h_oth"),
+                            rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+sim_dr   <- rxode2::rxSolve(mod_dr,   ev_s1, keep = c("study", "n_obs", "h_dr"),
+                            rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+
+stopifnot(!anyNA(sim_prog$sur), !anyNA(sim_oth$sur), !anyNA(sim_dr$sur))
+
+# Exact analytic checks for all 6 studies across the entire 1000-day horizon
+prog_exact <- exp(-(
+  sim_prog$h_prog * (1 - 0.764) * pmin(sim_prog$time, 28) +
+  sim_prog$h_prog * pmax(sim_prog$time - 28, 0)
+))
+oth_exact <- exp(-sim_oth$h_oth * sim_oth$time)
+dr_exact  <- exp(-sim_dr$h_dr * sim_dr$time)
+
+stopifnot(
+  max(abs(sim_prog$sur - prog_exact)) < 1e-5,
+  max(abs(sim_oth$sur - oth_exact)) < 1e-6,
+  max(abs(sim_dr$sur - dr_exact)) < 1e-6
+)
+
+# Pooled (Table 1 study-size-weighted) survival curves mirroring Figure S1
+s1_pooled <- dplyr::bind_rows(
+  sim_prog |> dplyr::group_by(time) |>
+    dplyr::summarise(sur = 100 * sum(n_obs * sur) / sum(n_obs), .groups = "drop") |>
+    dplyr::mutate(panel = "A: No dropout due to progression"),
+  sim_oth |> dplyr::group_by(time) |>
+    dplyr::summarise(sur = 100 * sum(n_obs * sur) / sum(n_obs), .groups = "drop") |>
+    dplyr::mutate(panel = "B: No dropout due to other reasons"),
+  sim_dr |> dplyr::group_by(time) |>
+    dplyr::summarise(sur = 100 * sum(n_obs * sur) / sum(n_obs), .groups = "drop") |>
+    dplyr::mutate(panel = "C: No 1st dose reduction (other AEs)")
+)
+
+ggplot(s1_pooled, aes(x = time, y = sur)) +
+  geom_line(linewidth = 0.9, colour = "#2C5F8A") +
+  facet_wrap(~ panel) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (day)",
+    y = "Event-free patients (%)",
+    title = "Figure S1 -- Pooled trial execution model survival curves (Studies A-F)",
+    caption = "Replicates Figure S1A-C of Niebecker 2019 (exact study-size-weighted survival from Table S2 hazards)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and clinical trial simulation
+
+To replicate the internal model evaluation (Studies A-F, 65 weeks = 455 days,
+50 mg QD starting dose; Figure 2, Figure 3, Table 3, and Table S3) and the
+external model evaluation (Study G, 105 weeks = 735 days, 40 mg QD starting dose
+with 10% eligible day-21 escalation to 50 mg and Study C trial-execution
+hazards; Figure S3 and Table 4), we construct two virtual cohorts of 200
+patients each.
+
+Subject-level random effects (`etab10_diarrhea`, `etab11_diarrhea`,
+`etab12_diarrhea`, `etab11_rash`, `etab12_rash`, and the r = 0.753 correlated
+pair `etalemax_diarrhea` / `etalemax_rash`) are drawn directly from the packaged
+`Niebecker_2019_afatinib` model via `rxode2::rxSolve()`, and all structural
+parameters are read directly from the packaged model objects.
+
+```{r cts-engine}
+# Helper: extract subject-level random effects directly from Niebecker_2019_afatinib
+draw_subject_etas <- function(mod_ae, n_subj) {
+  th <- mod_ae$theta
+  b10_d <- unname(th["b10_diarrhea"])
+  b11_d <- unname(th["b11_diarrhea"])
+  b12_d <- unname(th["b12_diarrhea"])
+  b13_d <- unname(th["b13_diarrhea"])
+  b11_r <- unname(th["b11_rash"])
+  b12_r <- unname(th["b12_rash"])
+  b10_r <- unname(th["b10_rash"])
+  s1_d  <- unname(th["scale_prev1_diarrhea"])
+  s23_d <- unname(th["scale_prev23_diarrhea"])
+  sc_g23_d <- (1 + s1_d) * (1 + s23_d)
+
+  ev_draw <- tibble::tibble(
+    id = rep(seq_len(n_subj), each = 2L),
+    time = rep(c(0, 1), times = n_subj),
+    evid = 0L,
+    cmt = "effect_diarrhea",
+    DOSE_AFATINIB_MG = 50,
+    EXPOSURE_FACTOR_AFATINIB = 1.0,
+    AE_HISTORY_DIARRHEA_GE2 = 0,
+    AE_HISTORY_RASH_GE1 = 0
+  )
+  sol <- rxode2::rxSolve(
+    mod_ae,
+    events = ev_draw,
+    covsInterpolation = "locf",
+    rtol = 1e-8,
+    atol = 1e-10
+  ) |> as.data.frame()
+  stopifnot(!anyNA(sol$p00_diarrhea), !anyNA(sol$p00_rash))
+
+  t0 <- sol[sol$time == 0, , drop = FALSE]
+  t1 <- sol[sol$time == 1, , drop = FALSE]
+  t0 <- t0[order(t0$id), , drop = FALSE]
+  t1 <- t1[order(t1$id), , drop = FALSE]
+
+  # At t = 0 drug_diarrhea = drug_rash = 0, so baseline logits yield exact etas
+  eta_b10_d <- qlogis(t0$pge10_diarrhea) - b10_d
+  eta_b11_d <- qlogis(t0$pge11_diarrhea) - b11_d
+  eta_b12_d <- qlogis(t0$pge12_diarrhea) - b12_d
+  eta_b11_r <- qlogis(t0$pge11_rash) - b11_r
+  eta_b12_r <- qlogis(t0$pge12_rash) - b12_r
+
+  # At t = 1, pge13_diarrhea and pge10_rash have NO baseline eta, recovering
+  # individual drug_diarrhea and drug_rash and hence emax_i directly
+  ed_1 <- t1$effect_diarrhea
+  dot_1 <- t1$days_on_treatment_cum
+  er2_1 <- t1$effect_rash2
+  mod_1 <- t1$moderator
+
+  ec50_d1 <- unname(th["tvec50_diarrhea"]) +
+    unname(th["ec50_time_max_diarrhea"]) * dot_1 /
+    (unname(th["ec50_t50_diarrhea"]) + dot_1)
+  ec50_r1 <- unname(th["tvec50_rash"]) +
+    unname(th["ec50_tolerance_max_rash"]) * mod_1 /
+    (unname(th["ec50_tolerance_c50_rash"]) + mod_1)
+
+  drug_d1 <- (qlogis(t1$pge13_diarrhea) - b13_d) / sc_g23_d
+  drug_r1 <- qlogis(t1$pge10_rash) - b10_r
+
+  emax_d_i <- drug_d1 * (ec50_d1 + ed_1) / ed_1
+  emax_r_i <- drug_r1 * (ec50_r1 + er2_1) / er2_1
+
+  list(
+    eta_b10_d = eta_b10_d,
+    eta_b11_d = eta_b11_d,
+    eta_b12_d = eta_b12_d,
+    eta_b11_r = eta_b11_r,
+    eta_b12_r = eta_b12_r,
+    emax_d_i  = emax_d_i,
+    emax_r_i  = emax_r_i
+  )
+}
+
+# Day-by-day CTS engine implementing Table 2 protocol rules + Table S1/S2 models
+run_afatinib_cts <- function(mod_ae, study_table, n_subj = 200L, n_days = 455L,
+                             start_dose = 50, min_dose = 30, max_red = 2L,
+                             g2_diar_days_qual = 7L, allow_escalation = FALSE) {
+  th <- mod_ae$theta
+  etas <- draw_subject_etas(mod_ae, n_subj)
+
+  # Assign studies proportionally to Table 1 counts and sample AFEXP around
+  # Freiwald 2014 typical 0.985 ng/mL/mg (~40% CV log-normal CL/F variability)
+  probs_study <- study_table$n_obs / sum(study_table$n_obs)
+  study_idx <- sample.int(nrow(study_table), n_subj, replace = TRUE, prob = probs_study)
+  h_prog_i <- study_table$h_prog[study_idx]
+  h_oth_i  <- study_table$h_oth[study_idx]
+  h_dr_i   <- study_table$h_dr[study_idx]
+  afexp_i  <- 0.985 * exp(rnorm(n_subj, mean = 0, sd = sqrt(log(1 + 0.40^2))))
+
+  # Unpack fixed parameters from the packaged model
+  b10_d <- unname(th["b10_diarrhea"]); b20_d <- unname(th["b20_diarrhea"]); b30_d <- unname(th["b30_diarrhea"])
+  b11_d <- unname(th["b11_diarrhea"]); b21_d <- unname(th["b21_diarrhea"]); b31_d <- unname(th["b31_diarrhea"])
+  b12_d <- unname(th["b12_diarrhea"]); b22_d <- unname(th["b22_diarrhea"]); b32_d <- unname(th["b32_diarrhea"])
+  b13_d <- unname(th["b13_diarrhea"]); b23_d <- unname(th["b23_diarrhea"]); b33_d <- unname(th["b33_diarrhea"])
+
+  b10_r <- unname(th["b10_rash"]); b20_r <- unname(th["b20_rash"]); b30_r <- unname(th["b30_rash"])
+  b11_r <- unname(th["b11_rash"]); b21_r <- unname(th["b21_rash"]); b31_r <- unname(th["b31_rash"])
+  b12_r <- unname(th["b12_rash"]); b22_r <- unname(th["b22_rash"]); b32_r <- unname(th["b32_rash"])
+  b13_r <- unname(th["b13_rash"]); b23_r <- unname(th["b23_rash"]); b33_r <- unname(th["b33_rash"])
+
+  ke0_d  <- exp(unname(th["lke0_diarrhea"]))
+  ke0_r  <- exp(unname(th["lke0_rash"]))
+  asym_r <- unname(th["asym_washout_rash"])
+  ke0_m  <- exp(unname(th["lke0_moderator_rash"]))
+  ec50_0d <- unname(th["tvec50_diarrhea"])
+  ec50_0r <- unname(th["tvec50_rash"])
+  tmax_d <- unname(th["ec50_time_max_diarrhea"])
+  td50_d <- unname(th["ec50_t50_diarrhea"])
+  tmax_r <- unname(th["ec50_tolerance_max_rash"])
+  tc50_r <- unname(th["ec50_tolerance_c50_rash"])
+  sc1_d  <- 1 + unname(th["scale_prev1_diarrhea"])
+  sc23_d <- sc1_d * (1 + unname(th["scale_prev23_diarrhea"]))
+  sc123_r <- 1 + unname(th["scale_prev123_rash"])
+  pen_d  <- unname(th["cov_ae_history_diarrhea_ge2_emax_diarrhea"])
+  pen_r  <- unname(th["cov_ae_history_rash_ge1_emax_diarrhea"])
+
+  # Per-subject states
+  ed <- rep(0, n_subj); dot <- rep(0, n_subj)
+  er1 <- rep(0, n_subj); er2 <- rep(0, n_subj); mod_r <- rep(0, n_subj)
+  g_d <- integer(n_subj); g_r <- integer(n_subj)
+  hist_d2 <- integer(n_subj); hist_r1 <- integer(n_subj)
+
+  active <- rep(TRUE, n_subj)
+  discon_reason <- rep("Censored", n_subj)
+  discon_day <- rep(NA_integer_, n_subj)
+
+  cur_dose <- rep(start_dose, n_subj)
+  n_red <- integer(n_subj)
+  n_red_ae <- integer(n_subj)
+  n_red_other <- integer(n_subj)
+  escalated <- rep(FALSE, n_subj)
+
+  off_ae <- rep(FALSE, n_subj)
+  off_ae_days <- integer(n_subj)
+  off_other_days <- integer(n_subj)
+  last_red_day <- rep(-999L, n_subj)
+  consec_g2_diar <- integer(n_subj)
+
+  first_g23_d <- rep(NA_integer_, n_subj)
+  first_g23_r <- rep(NA_integer_, n_subj)
+  first_red_day <- rep(NA_integer_, n_subj)
+  second_red_day <- rep(NA_integer_, n_subj)
+  max_g_d <- integer(n_subj)
+  max_g_r <- integer(n_subj)
+
+  # Daily grade matrices (n_subj x (n_days + 1)) for Figure 2 / S3
+  mat_d <- matrix(NA_integer_, nrow = n_subj, ncol = n_days + 1L)
+  mat_r <- matrix(NA_integer_, nrow = n_subj, ncol = n_days + 1L)
+  mat_d[, 1L] <- 0L
+  mat_r[, 1L] <- 0L
+
+  # Transition count tables (prev 0..3 x next 0..3) on- and off-treatment
+  tr_d_on  <- matrix(0L, 4L, 4L); tr_d_off <- matrix(0L, 4L, 4L)
+  tr_r_on  <- matrix(0L, 4L, 4L); tr_r_off <- matrix(0L, 4L, 4L)
+
+  sample_grade <- function(lp1, b2, b3, u) {
+    pge1 <- plogis(lp1)
+    pge2 <- plogis(lp1 + b2)
+    pge3 <- plogis(lp1 + b2 + b3)
+    ifelse(u < pge3, 3L, ifelse(u < pge2, 2L, ifelse(u < pge1, 1L, 0L)))
+  }
+
+  for (day in seq_len(n_days)) {
+    idx <- which(active)
+    if (length(idx) == 0L) break
+
+    # Dose administered during interval [day - 1, day]
+    on_drug <- !off_ae[idx] & (off_other_days[idx] == 0L)
+    dose_now <- ifelse(on_drug, cur_dose[idx], 0)
+
+    # Propagate 5 ODE states over 1 day
+    auc <- ifelse(dose_now > 0, afexp_i[idx] * (dose_now / 70)^0.485 * dose_now, 0)
+    kr <- ifelse(dose_now == 0, asym_r * ke0_r, ke0_r)
+    ed[idx]    <- auc + (ed[idx] - auc) * exp(-ke0_d)
+    dot[idx]   <- dot[idx] + as.numeric(dose_now > 1)
+    er1_old    <- er1[idx]
+    er1[idx]   <- auc + (er1_old - auc) * exp(-kr)
+    er2[idx]   <- auc + ((er2[idx] - auc) + kr * (er1_old - auc)) * exp(-kr)
+    mod_r[idx] <- auc + (mod_r[idx] - auc) * exp(-ke0_m)
+
+    # History flags updated from previous day's grade (Data S2 lines 39-40)
+    hist_d2[idx] <- pmax(hist_d2[idx], as.integer(g_d[idx] >= 2L))
+    hist_r1[idx] <- pmax(hist_r1[idx], as.integer(g_r[idx] >= 1L))
+
+    # Diarrhea drug effect & logits
+    tole_d <- tmax_d * dot[idx] / (td50_d + dot[idx])
+    emax_d <- etas$emax_d_i[idx] * (1 + pen_d * hist_d2[idx]) * (1 + pen_r * hist_r1[idx])
+    drug_d <- emax_d * ed[idx] / (ec50_0d + tole_d + ed[idx])
+
+    prev_d <- g_d[idx]
+    b1_d_vec <- c(b10_d, b11_d, b12_d, b13_d)[prev_d + 1L]
+    b2_d_vec <- c(b20_d, b21_d, b22_d, b23_d)[prev_d + 1L]
+    b3_d_vec <- c(b30_d, b31_d, b32_d, b33_d)[prev_d + 1L]
+    sc_d_vec <- c(1, sc1_d, sc23_d, sc23_d)[prev_d + 1L]
+    eta_d_vec <- ifelse(prev_d == 0L, etas$eta_b10_d[idx],
+                 ifelse(prev_d == 1L, etas$eta_b11_d[idx],
+                 ifelse(prev_d == 2L, etas$eta_b12_d[idx], 0)))
+    lp1_d <- b1_d_vec + sc_d_vec * drug_d + eta_d_vec
+    new_d <- sample_grade(lp1_d, b2_d_vec, b3_d_vec, runif(length(idx)))
+
+    # Rash/acne drug effect & logits
+    tole_r <- tmax_r * mod_r[idx] / (tc50_r + mod_r[idx])
+    drug_r <- etas$emax_r_i[idx] * er2[idx] / (ec50_0r + tole_r + er2[idx])
+
+    prev_r <- g_r[idx]
+    b1_r_vec <- c(b10_r, b11_r, b12_r, b13_r)[prev_r + 1L]
+    b2_r_vec <- c(b20_r, b21_r, b22_r, b23_r)[prev_r + 1L]
+    b3_r_vec <- c(b30_r, b31_r, b32_r, b33_r)[prev_r + 1L]
+    sc_r_vec <- c(1, sc123_r, sc123_r, sc123_r)[prev_r + 1L]
+    eta_r_vec <- ifelse(prev_r == 1L, etas$eta_b11_r[idx],
+                 ifelse(prev_r == 2L, etas$eta_b12_r[idx], 0))
+    lp1_r <- b1_r_vec + sc_r_vec * drug_r + eta_r_vec
+    new_r <- sample_grade(lp1_r, b2_r_vec, b3_r_vec, runif(length(idx)))
+
+    # Accumulate transition matrices (on- vs off-treatment)
+    for (k in seq_along(idx)) {
+      if (on_drug[k]) {
+        tr_d_on[prev_d[k] + 1L, new_d[k] + 1L] <- tr_d_on[prev_d[k] + 1L, new_d[k] + 1L] + 1L
+        tr_r_on[prev_r[k] + 1L, new_r[k] + 1L] <- tr_r_on[prev_r[k] + 1L, new_r[k] + 1L] + 1L
+      } else {
+        tr_d_off[prev_d[k] + 1L, new_d[k] + 1L] <- tr_d_off[prev_d[k] + 1L, new_d[k] + 1L] + 1L
+        tr_r_off[prev_r[k] + 1L, new_r[k] + 1L] <- tr_r_off[prev_r[k] + 1L, new_r[k] + 1L] + 1L
+      }
+    }
+
+    g_d[idx] <- new_d
+    g_r[idx] <- new_r
+    max_g_d[idx] <- pmax(max_g_d[idx], new_d)
+    max_g_r[idx] <- pmax(max_g_r[idx], new_r)
+    mat_d[idx, day + 1L] <- new_d
+    mat_r[idx, day + 1L] <- new_r
+
+    hit_d23 <- is.na(first_g23_d[idx]) & (new_d >= 2L)
+    first_g23_d[idx[hit_d23]] <- day
+    hit_r23 <- is.na(first_g23_r[idx]) & (new_r >= 2L)
+    first_g23_r[idx[hit_r23]] <- day
+
+    # Track consecutive grade >= 2 diarrhea days while on treatment
+    consec_g2_diar[idx] <- ifelse(on_drug & (new_d >= 2L), consec_g2_diar[idx] + 1L, 0L)
+
+    # Optional day-21 escalation in Study G (10% of patients with max grade <= 1)
+    if (allow_escalation && day == 21L) {
+      elig <- idx[max_g_d[idx] <= 1L & max_g_r[idx] <= 1L & n_red[idx] == 0L & !off_ae[idx]]
+      if (length(elig) > 0L) {
+        esc <- elig[runif(length(elig)) < 0.10]
+        cur_dose[esc] <- 50
+        escalated[esc] <- TRUE
+      }
+    }
+
+    # Competing-risk progression and other-reason dropouts (Table S2)
+    h_p_now <- h_prog_i[idx] * ifelse(day <= 28L, 1 - 0.764, 1)
+    p_prog <- 1 - exp(-h_p_now)
+    p_oth  <- 1 - exp(-h_oth_i[idx])
+    u_drop <- runif(length(idx))
+    drop_p <- u_drop < p_prog
+    drop_o <- !drop_p & (u_drop < (p_prog + p_oth))
+
+    if (any(drop_p)) {
+      ii <- idx[drop_p]
+      active[ii] <- FALSE; discon_reason[ii] <- "Progression"; discon_day[ii] <- day
+    }
+    if (any(drop_o)) {
+      ii <- idx[drop_o]
+      active[ii] <- FALSE; discon_reason[ii] <- "Other reasons"; discon_day[ii] <- day
+    }
+
+    # Protocol dose interruptions, reductions, and AE discontinuations (Table 2)
+    still <- idx[!drop_p & !drop_o]
+    for (i in still) {
+      if (off_ae[i]) {
+        off_ae_days[i] <- off_ae_days[i] + 1L
+        if (g_d[i] <= 1L && g_r[i] <= 1L) {
+          # Recovered: resume at reduced dose
+          off_ae[i] <- FALSE
+          off_ae_days[i] <- 0L
+          cur_dose[i] <- cur_dose[i] - 10
+          n_red[i] <- n_red[i] + 1L
+          n_red_ae[i] <- n_red_ae[i] + 1L
+          last_red_day[i] <- day
+          if (is.na(first_red_day[i])) first_red_day[i] <- day else if (is.na(second_red_day[i])) second_red_day[i] <- day
+        } else if (off_ae_days[i] >= 14L) {
+          # No recovery within 14-day interruption -> discontinue
+          active[i] <- FALSE
+          discon_reason[i] <- "Diarrhea/rash AE"
+          discon_day[i] <- day
+        }
+      } else if (off_other_days[i] > 0L) {
+        off_other_days[i] <- off_other_days[i] - 1L
+      } else {
+        # On active treatment: check diarrhea/rash qualifying AE
+        qual_ae <- (g_d[i] >= 3L) || (g_r[i] >= 3L) || (consec_g2_diar[i] >= g2_diar_days_qual)
+        if (qual_ae) {
+          can_reduce <- (cur_dose[i] > min_dose) && (n_red[i] < max_red)
+          if (!can_reduce) {
+            active[i] <- FALSE
+            discon_reason[i] <- "Diarrhea/rash AE"
+            discon_day[i] <- day
+          } else {
+            off_ae[i] <- TRUE
+            off_ae_days[i] <- 0L
+            consec_g2_diar[i] <- 0L
+          }
+        } else {
+          # Check dose reduction due to other AEs (Table S2 RTTE risk set)
+          at_risk_other <- (n_red[i] < max_red) && (cur_dose[i] > min_dose) && ((day - last_red_day[i]) >= 7L)
+          if (at_risk_other && runif(1L) < (1 - exp(-h_dr_i[i]))) {
+            cur_dose[i] <- cur_dose[i] - 10
+            n_red[i] <- n_red[i] + 1L
+            n_red_other[i] <- n_red_other[i] + 1L
+            last_red_day[i] <- day
+            off_other_days[i] <- 7L
+            if (is.na(first_red_day[i])) first_red_day[i] <- day else if (is.na(second_red_day[i])) second_red_day[i] <- day
+          }
+        }
+      }
+    }
+  }
+
+  list(
+    mat_d = mat_d, mat_r = mat_r,
+    tr_d_on = tr_d_on, tr_d_off = tr_d_off,
+    tr_r_on = tr_r_on, tr_r_off = tr_r_off,
+    summary = tibble::tibble(
+      id = seq_len(n_subj),
+      max_g_d = max_g_d,
+      max_g_r = max_g_r,
+      discon_reason = discon_reason,
+      discon_day = discon_day,
+      n_red = n_red,
+      n_red_ae = n_red_ae,
+      n_red_other = n_red_other,
+      escalated = escalated,
+      first_g23_d = first_g23_d,
+      first_g23_r = first_g23_r,
+      first_red_day = first_red_day,
+      second_red_day = second_red_day
+    )
+  )
+}
+
+set.seed(201904)
+cts_int <- run_afatinib_cts(
+  mod_ae, study_spec,
+  n_subj = 200L, n_days = 455L,
+  start_dose = 50, min_dose = 30, max_red = 2L,
+  g2_diar_days_qual = 7L, allow_escalation = FALSE
+)
+
+study_g_spec <- study_spec |> dplyr::filter(study == "Study C")
+cts_ext <- run_afatinib_cts(
+  mod_ae, study_g_spec,
+  n_subj = 200L, n_days = 735L,
+  start_dose = 40, min_dose = 20, max_red = 3L,
+  g2_diar_days_qual = 2L, allow_escalation = TRUE
+)
+```
+
+# Replicate published figures and tables
+
+## Figure 2 -- Internal evaluation AE severity time courses (Studies A-F, 65 weeks)
+
+```{r figure-2}
+summarise_ae_timecourse <- function(mat, ae_label) {
+  n_days_plus1 <- ncol(mat)
+  weeks <- (seq_len(n_days_plus1) - 1L) / 7
+  keep_idx <- seq(1L, n_days_plus1, by = 3L)
+  purrr::map_dfr(keep_idx, function(j) {
+    v <- mat[, j]
+    v <- v[!is.na(v)]
+    n_on <- length(v)
+    if (n_on == 0L) return(NULL)
+    tibble::tibble(
+      week = weeks[j],
+      AE = ae_label,
+      pct_on_trt = 100 * n_on / nrow(mat),
+      grade = factor(c("Grade 0", "Grade 1", "Grade 2", "Grade 3"),
+                     levels = c("Grade 3", "Grade 2", "Grade 1", "Grade 0")),
+      pct = 100 * c(mean(v == 0L), mean(v == 1L), mean(v == 2L), mean(v == 3L))
+    )
+  })
+}
+
+fig2_df <- dplyr::bind_rows(
+  summarise_ae_timecourse(cts_int$mat_d, "Diarrhea (simulated, Studies A-F)"),
+  summarise_ae_timecourse(cts_int$mat_r, "Rash/acne (simulated, Studies A-F)")
+)
+
+# Qualitative/quantitative sanity checks matching Figure 2 (broad Monte Carlo bounds)
+stopifnot(
+  mean(cts_int$summary$max_g_d >= 1L) > 0.70,
+  mean(cts_int$summary$max_g_r >= 1L) > 0.65,
+  mean(cts_int$summary$discon_reason != "Censored") > 0.75
+)
+
+grade_cols <- c(
+  "Grade 0" = "#7FD87F",
+  "Grade 1" = "#F7E742",
+  "Grade 2" = "#F28E1C",
+  "Grade 3" = "#E52420"
+)
+
+ggplot(fig2_df, aes(x = week, y = pct, fill = grade)) +
+  geom_area(position = "stack") +
+  facet_wrap(~ AE) +
+  scale_fill_manual(values = grade_cols) +
+  scale_x_continuous(breaks = seq(0, 64, by = 8)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Patients on treatment in AE grade (%)",
+    fill = "CTCAE grade",
+    title = "Figure 2 -- Simulated diarrhea and rash/acne severity time courses (65 weeks)",
+    caption = "Replicates Figure 2b and 2d of Niebecker 2019 (n = 200 virtual patients, 50 mg QD starting dose)."
+  ) +
+  theme_bw()
+```
+
+## Table 3 -- Internal model evaluation summary at 65 weeks
+
+```{r table-3}
+s_int <- cts_int$summary
+tot_red_int <- sum(s_int$n_red_ae + s_int$n_red_other)
+pct_red_ae_int <- if (tot_red_int > 0) 100 * sum(s_int$n_red_ae) / tot_red_int else 0
+pct_red_oth_int <- if (tot_red_int > 0) 100 * sum(s_int$n_red_other) / tot_red_int else 0
+
+tab3_cmp <- tibble::tribble(
+  ~Metric, ~Published_Obs_Pct, ~Published_Sim_Pct, ~This_Sim_Pct,
+  "Max diarrhea: Grade 0",                12.0, 14.0, 100 * mean(s_int$max_g_d == 0L),
+  "Max diarrhea: Grade 1",                37.0, 38.0, 100 * mean(s_int$max_g_d == 1L),
+  "Max diarrhea: Grade 2",                31.0, 28.0, 100 * mean(s_int$max_g_d == 2L),
+  "Max diarrhea: Grade 3",                21.0, 20.0, 100 * mean(s_int$max_g_d == 3L),
+  "Max rash/acne: Grade 0",               18.0, 15.0, 100 * mean(s_int$max_g_r == 0L),
+  "Max rash/acne: Grade 1",               26.0, 30.0, 100 * mean(s_int$max_g_r == 1L),
+  "Max rash/acne: Grade 2",               38.0, 40.0, 100 * mean(s_int$max_g_r == 2L),
+  "Max rash/acne: Grade 3",               17.0, 15.0, 100 * mean(s_int$max_g_r == 3L),
+  "Discontinuation: Progression",         69.0, 64.0, 100 * mean(s_int$discon_reason == "Progression"),
+  "Discontinuation: Other reasons",       14.0, 13.0, 100 * mean(s_int$discon_reason == "Other reasons"),
+  "Discontinuation: Diarrhea/rash AE",     8.3, 17.0, 100 * mean(s_int$discon_reason == "Diarrhea/rash AE"),
+  "Discontinuation: Censored (on trt)",    9.0,  5.8, 100 * mean(s_int$discon_reason == "Censored"),
+  "Dose reductions: No reduction",        55.0, 58.0, 100 * mean(s_int$n_red == 0L),
+  "Dose reductions: 1 reduction",         30.0, 28.0, 100 * mean(s_int$n_red == 1L),
+  "Dose reductions: 2 reductions",        15.0, 15.0, 100 * mean(s_int$n_red >= 2L),
+  "Reason for reduction: Diarrhea/rash",  71.0, 74.0, pct_red_ae_int,
+  "Reason for reduction: Other AE",       29.0, 26.0, pct_red_oth_int
+) |>
+  dplyr::mutate(This_Sim_Pct = round(This_Sim_Pct, 1))
+
+tab3_cmp |>
+  dplyr::rename(
+    "Outcome (65-week cutoff)" = Metric,
+    "Published observed (%)" = Published_Obs_Pct,
+    "Published CTS mean (%)" = Published_Sim_Pct,
+    "This simulation (%)" = This_Sim_Pct
+  ) |>
+  knitr::kable(
+    caption = "Internal evaluation (Studies A-F, 65 weeks): simulated vs. published percentages (Niebecker 2019 Table 3)."
+  )
+```
+
+## Table S3 -- Daily AE transition probability matrices
+
+```{r table-s3}
+fmt_trans <- function(mat, label) {
+  rs <- rowSums(mat)
+  pct <- sweep(mat, 1, pmax(rs, 1), "/") * 100
+  pct[rs == 0, ] <- NA_real_
+  tibble::tibble(
+    Context = label,
+    Prev_Grade = 0:3,
+    to0 = round(pct[, 1], 2),
+    to1 = round(pct[, 2], 2),
+    to2 = round(pct[, 3], 2),
+    to3 = round(pct[, 4], 2)
+  )
+}
+
+tab_s3 <- dplyr::bind_rows(
+  fmt_trans(cts_int$tr_d_on,  "Diarrhea, on-treatment"),
+  fmt_trans(cts_int$tr_d_off, "Diarrhea, off-treatment"),
+  fmt_trans(cts_int$tr_r_on,  "Rash/acne, on-treatment"),
+  fmt_trans(cts_int$tr_r_off, "Rash/acne, off-treatment")
+)
+
+# Check key diagonal persistence transitions match Table S3 qualitatively
+stopifnot(
+  tab_s3$to0[tab_s3$Context == "Diarrhea, on-treatment" & tab_s3$Prev_Grade == 0] > 94,
+  tab_s3$to1[tab_s3$Context == "Diarrhea, on-treatment" & tab_s3$Prev_Grade == 1] > 95,
+  tab_s3$to0[tab_s3$Context == "Rash/acne, on-treatment" & tab_s3$Prev_Grade == 0] > 94,
+  tab_s3$to1[tab_s3$Context == "Rash/acne, on-treatment" & tab_s3$Prev_Grade == 1] > 95
+)
+
+tab_s3 |>
+  dplyr::rename(
+    "AE / treatment status" = Context,
+    "Previous grade" = Prev_Grade,
+    "-> Grade 0 (%)" = to0,
+    "-> Grade 1 (%)" = to1,
+    "-> Grade 2 (%)" = to2,
+    "-> Grade 3 (%)" = to3
+  ) |>
+  knitr::kable(
+    caption = "Simulated daily transition matrices (in % of previous grade), corresponding to Niebecker 2019 Table S3. On-treatment transitions from grade 3 are empty because protocol rules interrupt treatment immediately upon grade 3."
+  )
+```
+
+## Figure 3 -- Kaplan-Meier event-free curves (Studies A-F)
+
+```{r figure-3}
+km_curve <- function(event_day, censor_day, max_day = 455L, label = "") {
+  ev <- !is.na(event_day) & (is.na(censor_day) | event_day <= censor_day)
+  tm <- ifelse(ev, event_day, ifelse(is.na(censor_day), max_day, censor_day))
+  grid <- seq(0L, max_day, by = 5L)
+  # Simple Kaplan-Meier product-limit estimator
+  uniq_t <- sort(unique(tm[ev]))
+  surv_val <- 1
+  surv_at <- rep(1, length(grid))
+  n_tot <- length(tm)
+  for (g_i in seq_along(grid)) {
+    t_cut <- grid[g_i]
+    et <- uniq_t[uniq_t <= t_cut]
+    if (length(et) == 0L) {
+      surv_at[g_i] <- 1
+    } else {
+      s <- 1
+      for (ut in et) {
+        at_risk <- sum(tm >= ut)
+        d_ev <- sum(ev & tm == ut)
+        if (at_risk > 0L) s <- s * (1 - d_ev / at_risk)
+      }
+      surv_at[g_i] <- s
+    }
+  }
+  tibble::tibble(day = grid, surv_pct = 100 * surv_at, endpoint = label)
+}
+
+censor_ae <- pmin(
+  ifelse(is.na(s_int$first_red_day), 455L, s_int$first_red_day),
+  ifelse(is.na(s_int$discon_day), 455L, s_int$discon_day)
+)
+censor_discon <- ifelse(is.na(s_int$discon_day), 455L, s_int$discon_day)
+
+km_df <- dplyr::bind_rows(
+  km_curve(s_int$first_g23_d, censor_ae, 455L, "(a) No grade 2/3 diarrhea"),
+  km_curve(s_int$first_g23_r, censor_ae, 455L, "(b) No grade 2/3 rash/acne"),
+  km_curve(s_int$first_red_day, censor_discon, 455L, "(c) No 1st dose reduction"),
+  km_curve(s_int$second_red_day, censor_discon, 455L, "(d) No 2nd dose reduction"),
+  km_curve(s_int$discon_day, rep(455L, nrow(s_int)), 455L, "(e) Still on treatment")
+)
+
+ggplot(km_df, aes(x = day, y = surv_pct)) +
+  geom_step(linewidth = 0.9, colour = "#3B4F8E") +
+  facet_wrap(~ endpoint, ncol = 2) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (day)",
+    y = "Event-free patients (%)",
+    title = "Figure 3 -- Simulated Kaplan-Meier event-free curves (Studies A-F)",
+    caption = "Replicates Figure 3a-e of Niebecker 2019 (n = 200 virtual patients, 65-week cutoff)."
+  ) +
+  theme_bw()
+```
+
+## Figure S3 and Table 4 -- External evaluation (Study G, 40 mg starting dose, 105 weeks)
+
+```{r external-eval}
+fig_s3_df <- dplyr::bind_rows(
+  summarise_ae_timecourse(cts_ext$mat_d, "Diarrhea (simulated, Study G)"),
+  summarise_ae_timecourse(cts_ext$mat_r, "Rash/acne (simulated, Study G)")
+)
+
+ggplot(fig_s3_df, aes(x = week, y = pct, fill = grade)) +
+  geom_area(position = "stack") +
+  facet_wrap(~ AE) +
+  scale_fill_manual(values = grade_cols) +
+  scale_x_continuous(breaks = seq(0, 104, by = 16)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Patients on treatment in AE grade (%)",
+    fill = "CTCAE grade",
+    title = "Figure S3 -- Simulated external evaluation AE time courses (Study G, 105 weeks)",
+    caption = "Replicates Figure S3B and S3D of Niebecker 2019 (n = 200 virtual patients, 40 mg QD starting dose with Study C trial execution hazards)."
+  ) +
+  theme_bw()
+
+s_ext <- cts_ext$summary
+tot_red_ext <- sum(s_ext$n_red_ae + s_ext$n_red_other)
+pct_red_ae_ext <- if (tot_red_ext > 0) 100 * sum(s_ext$n_red_ae) / tot_red_ext else 0
+pct_red_oth_ext <- if (tot_red_ext > 0) 100 * sum(s_ext$n_red_other) / tot_red_ext else 0
+
+tab4_cmp <- tibble::tribble(
+  ~Metric, ~Published_Obs_Pct, ~Published_Sim_Pct, ~This_Sim_Pct,
+  "Max diarrhea: Grade 0",                4.4, 14.0, 100 * mean(s_ext$max_g_d == 0L),
+  "Max diarrhea: Grade 1",               43.0, 33.0, 100 * mean(s_ext$max_g_d == 1L),
+  "Max diarrhea: Grade 2",               38.0, 32.0, 100 * mean(s_ext$max_g_d == 2L),
+  "Max diarrhea: Grade 3",               15.0, 21.0, 100 * mean(s_ext$max_g_d == 3L),
+  "Max rash/acne: Grade 0",              10.0,  8.3, 100 * mean(s_ext$max_g_r == 0L),
+  "Max rash/acne: Grade 1",              30.0, 23.0, 100 * mean(s_ext$max_g_r == 1L),
+  "Max rash/acne: Grade 2",              44.0, 45.0, 100 * mean(s_ext$max_g_r == 2L),
+  "Max rash/acne: Grade 3",              16.0, 24.0, 100 * mean(s_ext$max_g_r == 3L),
+  "Discontinuation: Progression",        66.0, 52.0, 100 * mean(s_ext$discon_reason == "Progression"),
+  "Discontinuation: Other reasons",      11.0, 12.0, 100 * mean(s_ext$discon_reason == "Other reasons"),
+  "Discontinuation: Diarrhea/rash AE",    2.6, 20.0, 100 * mean(s_ext$discon_reason == "Diarrhea/rash AE"),
+  "Discontinuation: Censored (on trt)",  21.0, 16.0, 100 * mean(s_ext$discon_reason == "Censored"),
+  "Dose escalation to 50 mg",             7.0,  6.9, 100 * mean(s_ext$escalated),
+  "Dose reductions: No reduction",       41.0, 38.0, 100 * mean(s_ext$n_red == 0L),
+  "Dose reductions: >= 1 reduction",     59.0, 62.0, 100 * mean(s_ext$n_red >= 1L),
+  "Reason for reduction: Diarrhea/rash", 52.0, 77.0, pct_red_ae_ext,
+  "Reason for reduction: Other AE",      48.0, 23.0, pct_red_oth_ext
+) |>
+  dplyr::mutate(This_Sim_Pct = round(This_Sim_Pct, 1))
+
+tab4_cmp |>
+  dplyr::rename(
+    "Outcome (105-week cutoff)" = Metric,
+    "Published observed (%)" = Published_Obs_Pct,
+    "Published CTS mean (%)" = Published_Sim_Pct,
+    "This simulation (%)" = This_Sim_Pct
+  ) |>
+  knitr::kable(
+    caption = "External evaluation (Study G, 105 weeks): simulated vs. published percentages (Niebecker 2019 Table 4)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Published model code vs. printed equations and tables**:
+  1. *Initial vs. final estimates*: Data S2 (`pkae_estimation.mod`) contains
+     initial estimates in `$THETA` and `$OMEGA` (commented `;----Initial values`);
+     all parameter values in `Niebecker_2019_afatinib` are the final estimates
+     reported in Table S1 (Supplement 5), while structural equations and fixed
+     Hill exponents (`THETA(15) = 1 FIX`, `THETA(35) = 1 FIX`) follow
+     `pkae_estimation.mod`.
+  2. *Units of `PKE_HL` in Table S1*: Table S1 prints `PKE_HL` with the column
+     unit `[d^-1]` (0.467 for diarrhea, 2.39 for rash/acne) and a footnote
+     stating that 2.39 corresponds to a mean transit time of 0.844 d. Both
+     `pkae_estimation.mod` (lines 46-47 and 54-55: `DKPKE = LOG(2)/DPKEHL`,
+     `RKPKE = LOG(2)/RPKEHL`) and Supplemental Material S1 Equations 1, 6, and 7
+     divide `log(2)` by `PK_EHL`, confirming that `PKE_HL` is a half-life in
+     days (giving equilibration rate constants `1.484 1/day` for diarrhea and
+     `0.290 1/day` for rash/acne). The packaged model follows the fitted code.
+  3. *Rash/acne tolerance rate in Equation 8*: Supplemental Material S1
+     Equation 8 prints `dCTOL/dt = TOL_HL * (AUC - CTOL(t))` without `log(2)/`.
+     In `pkae_estimation.mod` (lines 58-59 and 74), `RKT0 = LOG(2)/RTHL` with
+     `TOL_HL = 33.2 d` (`RKT0 = 0.0209 1/day`). The packaged model follows the
+     fitted code.
+  4. *Fixed-zero / not-estimated terms*: `THETA(44)` (`PENALTY_REMAX_RASH = 0 FIX`),
+     `ETA(2)` (rash `X/0`), `ETA(7)` (diarrhea `X/3`), and `ETA(8)` (rash `X/3`)
+     are fixed at zero in `pkae_estimation.mod` and marked `NE` in Table S1; they
+     are omitted from `ini()` so no unused or zero-variance parameters remain.
+* **Individual afatinib exposure distribution (`EXPOSURE_FACTOR_AFATINIB`)**:
+  Niebecker 2019 drove the exposure-AE model with individual empirical Bayes
+  exposure factors from Freiwald et al. (2014), which are not tabulated per
+  patient in the paper (Data S1 gives a single mock patient with `AFEXP = 1.35`).
+  For the virtual CTS cohorts above, `EXPOSURE_FACTOR_AFATINIB` was sampled
+  log-normally around `0.985 ng/mL/mg` (matching Freiwald 2014 typical
+  `CL/F = 42.3 L/h = 1015.2 L/day`, giving daily average exposure `41.8 ng/mL`
+  at 50 mg) with 40% CV. Minor differences between our 200-patient CTS summaries
+  and the published 100-replicate CTS means reflect Monte Carlo variation and
+  the unshared individual EBE distribution.
+* **Discrete-time Markov simulation and covariate interpolation**: Like other
+  discrete-time Markov models in `nlmixr2lib`, `Niebecker_2019_afatinib`
+  exposes all 16 diarrhea and 16 rash/acne daily transition probabilities as
+  algebraic outputs with no placeholder continuous residual error. All
+  time-varying daily dosing event tables follow the `covsInterpolation = "locf"`
+  convention (each day's record holds the dose in force over `[day, day + 1]`).
+  For `Niebecker_2019_afatinib_dose_reduction_other`, the risk-set rules
+  (fewer than two reductions, at least 7 days since the previous reduction, and
+  not during an off-treatment interruption, followed by a fixed 7-day
+  off-treatment period) are enforced by the CTS driver above.
+* **Canonical naming**: The maintainers ratified `EXPOSURE_FACTOR_AFATINIB`
+  (source `AFEXP`), `AE_HISTORY_DIARRHEA_GE2` (`MAXDVDIAR`),
+  `AE_HISTORY_RASH_GE1` (`MAXDVRASH`), and the ODE compartments
+  `effect_diarrhea`, `effect_rash1`, `effect_rash2`, and `days_on_treatment_cum`
+  (reusing the registered `moderator` compartment for rash/acne tolerance).
+* **Errata check**: No correction notice or erratum was recorded in the article
+  metadata for `doi:10.1002/psp4.12384` as of 2026-12-29.

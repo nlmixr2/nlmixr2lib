@@ -86,14 +86,16 @@ Wang_2013_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpow_wt_cl_min", "lwt50_pow_wt_cl", "lpow_wt_cl_decrease")
+
   ini({
     # ----- Bodyweight-dependent exponent (BDE) on CL -----
     # KBDE = (KDEC + (KMAX - KDEC)) - KDEC * WT^GAMMA / (KHAL^GAMMA + WT^GAMMA).
     # Mechanistic constants; no IIV (the .mod has no ETA on these).
     # All four are positive, so log-transform for positivity.
-    lkdec  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
-    lkmin  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
-    lkhal  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
+    lpow_wt_cl_decrease  <- log(0.594); label("Decrease in BDE clearance exponent across the paediatric BW range (unitless)")           # Output_real_ModelI_Morphine.lst FINAL PARAMETER ESTIMATE TH 1
+    lpow_wt_cl_min  <- log(0.872); label("Adult-asymptote BDE clearance exponent; KMAX - KDEC (unitless)")                                 # Output_real_ModelI_Morphine.lst TH 2
+    lwt50_pow_wt_cl  <- log(4.01) ; label("BDE half-maximal-effect bodyweight (kg)")                                                  # Output_real_ModelI_Morphine.lst TH 3
     lhill <- log(4.62) ; label("BDE Hill coefficient (unitless)")                                                          # Output_real_ModelI_Morphine.lst TH 4
 
     # ----- Structural PK typical values (reference 70 kg) -----
@@ -128,11 +130,11 @@ Wang_2013_morphine <- function() {
 
   model({
     # 1. Bodyweight-dependent allometric exponent (BDE) on CL.
-    kdec  <- exp(lkdec)
-    kmin  <- exp(lkmin)
-    khal  <- exp(lkhal)
+    pow_wt_cl_decrease  <- exp(lpow_wt_cl_decrease)
+    pow_wt_cl_min  <- exp(lpow_wt_cl_min)
+    wt50_pow_wt_cl  <- exp(lwt50_pow_wt_cl)
     hill <- exp(lhill)
-    kbde  <- (kdec + kmin) - kdec * (WT ^ hill) / (khal ^ hill + WT ^ hill)
+    kbde  <- (pow_wt_cl_decrease + pow_wt_cl_min) - pow_wt_cl_decrease * (WT ^ hill) / (wt50_pow_wt_cl ^ hill + WT ^ hill)
 
     # 2. Individual PK parameters with adolescent-specific overrides.
     cl <- exp(lcl + etalcl) * (WT / 70) ^ kbde

@@ -14,7 +14,7 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
   vignette <- "Takita_2021_coproporphyrin_I"
   units <- list(time = "h", dosing = "none", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lki")
+  paper_specific_parameters <- c("lki_oatp1b_rifampicin", "frax_slco1b1", "fl_syn")
 
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),
@@ -98,7 +98,7 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     lcl_renal <- log(2.7); label("CPI renal clearance from blood CLR (L/h)") # Table 2 'CLR, L/h' = 2.7 (6) (same value in both columns)
     lvc <- log(13); label("Volume of the blood (central) compartment Vc (L)") # Table 2 'VC, L' = 13 (16)
     lps_act_inf <- log(930); label("Hepatic active uptake clearance CLactive,0 (unbound) in Caucasian 521TT subjects (L/h)") # Table 2 'CLactive,0, L/h' = 930 (15)
-    lki <- log(1.44); label("Total rifampicin inhibition constant Ki for CLactive,u (umol/L)") # Table 2 'Ki, uM' = 1.44 (10)
+    lki_oatp1b_rifampicin <- log(1.44); label("Total rifampicin inhibition constant Ki for CLactive,u (umol/L)") # Table 2 'Ki, uM' = 1.44 (10)
 
     # Covariate effects -- Table 2 'Covariates' rows, Eqs. 8-11
     frax_slco1b1 <- 0.486; label("Surrogate FRAX of the SLCO1B1 521CC effect; COVGEN = 1/(1 + FRAX) (unitless)") # Table 2 'FRAX' = 0.486 (13); COVGEN = 0.673 (Table 2 footnote d)
@@ -149,7 +149,7 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     cl_bile <- exp(lcl_bile + etalcl_bile + iov_cl_bile)
     cl_renal <- exp(lcl_renal + etalcl_renal)
     vc <- exp(lvc + etalvc)
-    ki <- exp(lki)
+    ki_oatp1b_rifampicin <- exp(lki_oatp1b_rifampicin)
     ps_act_inf <- exp(lps_act_inf) * (1 - RACE_INDIAN * cov_race_indian_ps_act) * (1 - gen * cov_gen)
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
@@ -157,20 +157,20 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     v_is_liver <- v_liver * fvasc_liver
     v_int_liver <- v_liver * (1 - fvasc_liver)
     ps_dif <- ps_dif_invitro * hepatocellularity * v_int_liver * 1000 * 60 / 1e6
-    fub <- fu / bpr
+    fu_blood <- fu / bpr
 
     # Competitive rifampicin inhibition of active uptake (Eqs. 6-7)
-    ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki)
+    ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki_oatp1b_rifampicin)
 
     # Inhibitor-free steady state (all derivatives zero, baseline ps_act_inf),
     # used as the initial condition so a solve starts at the CPI baseline.
     clint_ss <- (ps_dif + ps_act_inf) * cl_bile / (ps_dif + cl_bile)
-    a_ss <- fub * clint_ss
+    a_ss <- fu_blood * clint_ss
     g_ss <- ps_dif * fl_syn * ksyn / (ps_dif + cl_bile)
     c_blood_ss <- ((1 - fl_syn) * ksyn + q_liver * g_ss / (q_liver + a_ss)) /
       (cl_renal + q_liver * a_ss / (q_liver + a_ss))
     c_is_ss <- (q_liver * c_blood_ss + g_ss) / (q_liver + a_ss)
-    c_int_ss <- (fub * (ps_dif + ps_act_inf) * c_is_ss + fl_syn * ksyn) /
+    c_int_ss <- (fu_blood * (ps_dif + ps_act_inf) * c_is_ss + fl_syn * ksyn) /
       (fu_liver_cell * (ps_dif + cl_bile))
     central(0) <- c_blood_ss * vc
     is_liver(0) <- c_is_ss * v_is_liver
@@ -183,11 +183,11 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     # Eqs. 1-5 (6-7 with inhibition; 12-13 with FLsyn), written on amounts
     d/dt(central) <- (1 - fl_syn) * ksyn - cl_renal * c_blood + q_liver * (c_is_liver - c_blood)
     d/dt(is_liver) <- q_liver * (c_blood - c_is_liver) +
-      ps_dif * (fu_liver_cell * c_int_liver - fub * c_is_liver) -
-      ps_act_eff * fub * c_is_liver
+      ps_dif * (fu_liver_cell * c_int_liver - fu_blood * c_is_liver) -
+      ps_act_eff * fu_blood * c_is_liver
     d/dt(int_liver) <- fl_syn * ksyn +
-      ps_dif * (fub * c_is_liver - fu_liver_cell * c_int_liver) +
-      ps_act_eff * fub * c_is_liver -
+      ps_dif * (fu_blood * c_is_liver - fu_liver_cell * c_int_liver) +
+      ps_act_eff * fu_blood * c_is_liver -
       cl_bile * fu_liver_cell * c_int_liver
     d/dt(urine) <- cl_renal * c_blood
     d/dt(a_bile) <- cl_bile * fu_liver_cell * c_int_liver

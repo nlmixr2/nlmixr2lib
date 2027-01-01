@@ -87,16 +87,16 @@ summarized below.
 | ODE `d/dt(virus)` | `(1 - eps_eff) * infected - c_rate * virus` | Methods Eq (1) with $p = 1$ and delay $\tau$ (`mtime`) |
 | `infected(0)`, `virus(0)` | `c_rate * v0`, `v0` (`v0 = 10^v0_log10`) | Pre-treatment steady state of Eq (1) |
 | `lrbase` ($V_0$) | `log(6.03)` log10 IU/mL | S2 Table: `6.03` (RSE 1%); main text prints `6.05` |
-| `ldelta` ($\delta$) | `log(0.391)` 1/day | S2 Table: `0.391` /day (RSE 5%), $t_{1/2} = 1.77$ days |
-| `lc` ($c_{\text{pop}}$) | `log(9.73)` 1/day | S2 Table: `9.73` /day (RSE 21%), $t_{1/2} = 1.7$ h |
-| `cov_age_c` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
-| `ltau` ($\tau$) | `log(15.4 / 1440)` day | S2 Table: `15.4` min (RSE 26%) = `0.01069` day |
-| `logiteps` ($\varepsilon$) | `logit(0.999)` fraction | S2 Table: `0.999` (RSE ~0%) |
+| `lkdeath_infected` ($\delta$) | `log(0.391)` 1/day | S2 Table: `0.391` /day (RSE 5%), $t_{1/2} = 1.77$ days |
+| `lkel_virus` ($c_{\text{pop}}$) | `log(9.73)` 1/day | S2 Table: `9.73` /day (RSE 21%), $t_{1/2} = 1.7$ h |
+| `cov_age_kel_virus` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
+| `ltlag_effect` ($\tau$) | `log(15.4 / 1440)` day | S2 Table: `15.4` min (RSE 26%) = `0.01069` day |
+| `logitefficacy` ($\varepsilon$) | `logit(0.999)` fraction | S2 Table: `0.999` (RSE ~0%) |
 | `etalrbase` | `log(1 + 0.08^2)` (`0.00638`) | S2 Table: $V_0$ IIV `8%` (RSE 8%) on log10 IU/mL scale |
-| `etaldelta` | `fixed(log(1 + 0.20^2))` (`0.0392`) | S2 Table: $\delta$ IIV `20% (-)` (fixed per Results text) |
-| `etalc` | `log(1 + 0.073^2)` (`0.00531`) | S2 Table: $c$ IIV `7.3%` (RSE 87%; text rounds to `7%`) |
-| `etaltau` | `log(1 + 1.23^2)` (`0.9214`) | S2 Table: $\tau$ IIV `123%` (RSE 14%) |
-| `etalogiteps` | `(0.0005 / (1 - 0.999))^2` (`0.25`) | S2 Table: $\varepsilon$ IIV `0.05%` CV (RSE 22%) -> logit SD `0.50` (text `0.5%`) |
+| `etalkdeath_infected` | `fixed(log(1 + 0.20^2))` (`0.0392`) | S2 Table: $\delta$ IIV `20% (-)` (fixed per Results text) |
+| `etalkel_virus` | `log(1 + 0.073^2)` (`0.00531`) | S2 Table: $c$ IIV `7.3%` (RSE 87%; text rounds to `7%`) |
+| `etaltlag_effect` | `log(1 + 1.23^2)` (`0.9214`) | S2 Table: $\tau$ IIV `123%` (RSE 14%) |
+| `etalogitefficacy` | `(0.0005 / (1 - 0.999))^2` (`0.25`) | S2 Table: $\varepsilon$ IIV `0.05%` CV (RSE 22%) -> logit SD `0.50` (text `0.5%`) |
 | `addSd_log10_viral_load` | `0.259` log10 IU/mL | S2 Table footnote: additive error `a = 0.259` (RSE 4%) |
 | Covariate selection | `c x age` (BIC 355) | S4 Table (lowest BIC; cirrhosis and IFN not retained) |
 
@@ -137,7 +137,7 @@ ev_ss <- data.frame(
 sim_ss <- rxode2::rxSolve(
   mod,
   events = ev_ss,
-  params = c(logiteps = -50),
+  params = c(logitefficacy = -50),
   omega = NA,
   sigma = NA,
   rtol = 1e-10,
@@ -247,7 +247,7 @@ sets each patient's individual clearance rate directly).
 
 ```{r figure-1b, fig.cap = "Replicates Figure 1B of Canini 2017: observed HCV RNA and packaged ODE model curves for representative patients P1, P3, P70, and P77 over days 0 to 30."}
 fig1b_params <- tibble::tribble(
-  ~patient, ~id, ~delta, ~c_val, ~eps,  ~tau_min, ~v0_log10,
+  ~patient, ~id, ~kdeath_infected, ~c_val, ~efficacy,  ~tau_min, ~v0_log10,
   "P1",     1L,  0.40,   13.59,  0.999,  15.47,   6.38,
   "P3",     2L,  0.45,   13.94,  0.999, 171.42,   5.81,
   "P70",    3L,  0.24,   15.68,  0.998,  12.95,   6.72,
@@ -290,10 +290,10 @@ params_1b <- fig1b_params |>
   dplyr::transmute(
     id,
     lrbase = log(v0_log10),
-    ldelta = log(delta),
-    lc = log(c_val),
-    ltau = log(tau_min / 1440),
-    logiteps = qlogis(eps)
+    lkdeath_infected = log(kdeath_infected),
+    lkel_virus = log(c_val),
+    ltlag_effect = log(tau_min / 1440),
+    logitefficacy = qlogis(efficacy)
   )
 
 grid_1b <- sort(unique(c(seq(0, 1, by = 0.02), seq(1, 30, by = 0.25), 0.17, 0.33)))
@@ -319,7 +319,7 @@ d30_check <- sim_1b |>
   dplyr::select(id, patient, time, log10_viral_load) |>
   dplyr::left_join(fig1b_params, by = c("id", "patient")) |>
   dplyr::mutate(
-    exact_d30 = neumann_log10V(30, v0_log10, c_val, delta, eps, tau_min / 1440),
+    exact_d30 = neumann_log10V(30, v0_log10, c_val, kdeath_infected, efficacy, tau_min / 1440),
     abs_err = abs(log10_viral_load - exact_d30)
   )
 stopifnot(nrow(d30_check) == 4L, max(d30_check$abs_err) < 1e-3)
@@ -584,7 +584,7 @@ ggplot(cure_strata_13_5, aes(stratum, pct)) +
 ```
 
 Note that the stochastic virtual-cohort simulation draws unshrunk random
-effects (`delta` IIV fixed at 20%), which produces a slightly wider right tail
+effects (`kdeath_infected` IIV fixed at 20%), which produces a slightly wider right tail
 (around 8-10% in the 8-10 week bin) than the empirical Bayes individual
 estimates plotted in Figure 1C (`47.1%` at 6 weeks, `51.5%` at 8 weeks, `1.5%`
 at 12 weeks), where empirical Bayes shrinkage compresses individual $\delta$
@@ -623,7 +623,7 @@ Figure).
   Because $\varepsilon$ is bounded in $(0, 1)$ (an unbounded log-normal random
   effect around `0.999` would produce $\varepsilon > 1$ and negative viral
   production), the packaged model encodes $\varepsilon$ on the logit scale,
-  `eps = expit(logiteps + etalogiteps)`. By the delta method, a natural-scale
+  `eps = expit(logitefficacy + etalogiteps)`. By the delta method, a natural-scale
   CV of `0.05%` at $\varepsilon = 0.999$ corresponds to
   $\omega_{\text{logit}} = 0.0005 / (1 - 0.999) = 0.50$ ($\omega^2 = 0.25$),
   which simultaneously reproduces the S3 Table empirical CV (`0.050%`), matches

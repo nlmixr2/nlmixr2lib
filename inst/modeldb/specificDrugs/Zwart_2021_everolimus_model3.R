@@ -113,7 +113,7 @@ Zwart_2021_everolimus_model3 <- function() {
     # Erythrocyte binding constants, hardcoded in the ESM 5 code as
     # 'DERIVED MG/L'; converted to ug/L here (x 1000).
     lbmax <- fixed(log(964.25)); label("Maximal specific erythrocyte-bound concentration Bmax (ug/L)") # ESM 5 'BMAX=0.96425 ; DERIVED MG/L'
-    kd <- fixed(91.95); label("Dissociation constant of specific erythrocyte binding Kd (ug/L)") # ESM 5 'KD=0.09195 ; DERIVED MG/L'
+    kd_rbc <- fixed(91.95); label("Dissociation constant of specific erythrocyte binding Kd (ug/L)") # ESM 5 'KD=0.09195 ; DERIVED MG/L'
     kns <- fixed(0.15336); label("Non-specific erythrocyte binding constant Kns (unitless)") # ESM 5 'KNS=0.15336'; dimensionless in Eq. 1
 
     # Between-subject variability: ESM 5 $OMEGA variances; Table S1 prints
@@ -167,7 +167,7 @@ Zwart_2021_everolimus_model3 <- function() {
     # Erythrocyte concentration (Eq. 1) and whole blood at the observed
     # haematocrit (Eq. 2) and normalised to a haematocrit of 0.38 (Eq. 3).
     bmax <- exp(lbmax)
-    Crb <- bmax * Cc / (kd + Cc) + kns * Cc
+    Crb <- bmax * Cc / (kd_rbc + Cc) + kns * Cc
     Cblood <- hct_frac * Crb + (1 - hct_frac) * Cc
     Cblood_corr <- 0.38 * Crb + (1 - 0.38) * Cc
 

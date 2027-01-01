@@ -34,8 +34,6 @@ Collins_2023_belantamab_mprotein <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("llambda")
-
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -271,7 +269,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # ------------------------------------------------------------------
     lkgrow      <- log(0.0174);  label("Typical M-protein growth rate constant KGR (1/day)")              # Collins 2023 Table 1: TVKGR = 0.0174 /day (95% CI 0.0146, 0.0208)
     lkd      <- log(0.0207);  label("Typical M-protein kill (death) rate constant KD (1/day)")         # Collins 2023 Table 1: TVKD = 0.0207 /day (95% CI 0.0159, 0.0268)
-    llambda  <- log(0.0024);  label("Typical resistance rate constant LAMBDA (1/day)")                 # Collins 2023 Table 1: TVLAMBDA = 0.0024 /day (95% CI 0.00123, 0.00480)
+    lk_resistance_on  <- log(0.0024);  label("Typical resistance rate constant LAMBDA (1/day)")                 # Collins 2023 Table 1: TVLAMBDA = 0.0024 /day (95% CI 0.00123, 0.00480)
     lslope   <- log(0.619);   label("Slope of the saturating drug-effect term on the kill rate (mL/ug)")  # Collins 2023 Table 1: Slope = 0.619 mL/ug (95% CI 0.554, 0.691)
     lke0     <- log(0.0284);  label("Typical effect-compartment equilibration rate constant KEO (1/day)")  # Collins 2023 Table 1: TVKEO = 0.0284 /day (95% CI 0.0248, 0.0326)
 
@@ -284,7 +282,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # three-orders-of-magnitude typographical error; g/L is used here so
     # that A50 is dimensionally consistent with the `tumor` state. See
     # vignette Errata.
-    la50     <- log(1.16);    label("M-protein concentration halving the growth rate A50 (g/L)")       # Collins 2023 Methods text ("50% growth reduction at M-protein < 1.16 g/L"); Table 1 row "A50" value 1.16 (95% CI 0.839, 1.481)
+    lec50_growth_mprotein     <- log(1.16);    label("M-protein concentration halving the growth rate A50 (g/L)")       # Collins 2023 Methods text ("50% growth reduction at M-protein < 1.16 g/L"); Table 1 row "A50" value 1.16 (95% CI 0.839, 1.481)
 
     # Logistic carrying capacity, fixed from the literature rather than
     # estimated: "with the carrying capacity fixed at 150 g/L based on
@@ -324,13 +322,13 @@ Collins_2023_belantamab_mprotein <- function() {
     # were held at 0.015 rather than estimated ("FIXED" / "fixed" in the
     # Table 1 rows) and are wrapped in fixed() accordingly.
     # ------------------------------------------------------------------
-    etalkgrow + etalkd + etallambda ~ c(0.677,
+    etalkgrow + etalkd + etalk_resistance_on ~ c(0.677,
                                      0.546, 1.07,
                                      0.217, 1.12, 3.04)  # Collins 2023 Table 1: omega^2 KGR 0.677 (%RSE 15.5, shrinkage 15.8), Covariance(KGR~KD) 0.546 (20.0), omega^2 KD 1.07 (21.1) [19.7], Covariance(KGR~LAMBDA) 0.217 (78.3), Covariance(KD~LAMBDA) 1.12 (46.4), omega^2 LAMBDA 3.04 (32.9) [35.6]
 
     etalke0   ~ fixed(0.015)  # Collins 2023 Table 1: omega^2 KEO = 0.015
     etalslope ~ fixed(0.015)  # Collins 2023 Table 1: omega^2 Slope = 0.015
-    etala50   ~ fixed(0.015)  # Collins 2023 Table 1: omega^2 A50 = 0.015
+    etalec50_growth_mprotein   ~ fixed(0.015)  # Collins 2023 Table 1: omega^2 A50 = 0.015
 
     # ------------------------------------------------------------------
     # Residual error.
@@ -385,10 +383,10 @@ Collins_2023_belantamab_mprotein <- function() {
 
     kgrow     <- exp(lkgrow + etalkgrow) * (B2M / 350)^cov_b2m_kgrow
     kd     <- exp(lkd + etalkd) * cov_mcprot_kd^mcprot_low
-    lambda <- exp(llambda + etallambda)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     ke0    <- exp(lke0 + etalke0) * cov_emd_ke0^DIS_EMD * (SBCMA / 100)^cov_sbcma_ke0
     slope  <- exp(lslope + etalslope)
-    a50    <- exp(la50 + etala50)
+    ec50_growth_mprotein    <- exp(lec50_growth_mprotein + etalec50_growth_mprotein)
     tsmax  <- exp(ltsmax)
 
     # ------------------------------------------------------------------
@@ -418,8 +416,8 @@ Collins_2023_belantamab_mprotein <- function() {
 
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    kgr_t <- kgrow * (tumor / (tumor + a50)) * (1 - tumor / tsmax)
-    kd_t  <- kd * (1 - exp(-slope * effect)) * exp(-lambda * t)
+    kgr_t <- kgrow * (tumor / (tumor + ec50_growth_mprotein)) * (1 - tumor / tsmax)
+    kd_t  <- kd * (1 - exp(-slope * effect)) * exp(-k_resistance_on * t)
 
     d/dt(tumor) <- (kgr_t - kd_t) * tumor
 

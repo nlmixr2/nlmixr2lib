@@ -65,6 +65,8 @@ Ryu_2024_botulinumToxinA_human <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cmap")
+
   ini({
     # Virtual K-PD compartment (Ryu 2024 Table 1, Humans column; Equation 1).
     lkel <- log(0.00925)

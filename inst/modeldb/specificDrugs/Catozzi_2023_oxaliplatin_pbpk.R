@@ -38,26 +38,21 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
   # Intravenous oxaliplatin infusion enters unbound plasma Pt (umol).
-  dosing <- c("plasma_free")
+  dosing <- c("plasma_unbound")
 
   paper_specific_compartments <- c(
-    "plasma_free",
+    "plasma_unbound",
     "plasma_bound",
-    "rbc_free",
+    "rbc_unbound",
     "rbc_bound",
-    "liver_free",
+    "liver_unbound",
     "liver_bound",
-    "other_free",
+    "other_unbound",
     "other_bound"
   )
 
-  paper_specific_parameters <- c(
-    "lkb_plasma",
-    "lkb_tissue"
-  )
-
   compartmentData <- list(
-    plasma_free = list(
+    plasma_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "plasma",
@@ -69,7 +64,7 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    rbc_free = list(
+    rbc_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "blood cell",
@@ -81,7 +76,7 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
       specimen = "blood cell",
       verified = TRUE
     ),
-    liver_free = list(
+    liver_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "tissue",
@@ -93,7 +88,7 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    other_free = list(
+    other_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "tissue",
@@ -144,12 +139,12 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
 
     # Carried from human ex vivo independent whole-blood fit (Table 1
     # Independent fits - Human all; Supplement S2 ODEs_invivo.m)
-    lkb_plasma <- fixed(log(1.45)); label("Plasma platinum protein binding rate constant (1/h)") # ODEs_invivo.m b_p = 1.45; Table 1 Independent fits Human kbp = 1.45 h^-1
-    lku_plasma <- fixed(log(0.24)); label("Plasma platinum protein unbinding rate constant (1/h)") # ODEs_invivo.m u_p = 0.24; Table 1 Independent fits Human kup = 0.24 h^-1
-    lkb_tissue <- fixed(log(2.61)); label("Intracellular (RBC, liver, organs) platinum binding rate constant (1/h)") # ODEs_invivo.m b_e = b = 2.61; Table 1 Independent fits Human kb = 2.61 h^-1
-    lku_tissue <- fixed(log(0.39)); label("Intracellular (RBC, liver, organs) platinum unbinding rate constant (1/h)") # ODEs_invivo.m u_e = u = 0.39; Table 1 Independent fits Human ku = 0.39 h^-1
-    lclin_rbc_exvivo <- fixed(log(3.40)); label("Ex vivo human plasma-to-RBC platinum uptake clearance (mL/h)") # ODEs_invivo.m k_pe = 3.40 * V_eryth_WB / Ve_invitro; Table 1 Independent fits Human kin = 3.40 mL/h
-    lclef_rbc_exvivo <- fixed(log(3.80)); label("Ex vivo human RBC-to-plasma platinum efflux clearance (mL/h)") # ODEs_invivo.m k_ep = 3.80 * V_eryth_WB / Ve_invitro; Table 1 Independent fits Human kout = 3.80 mL/h
+    lkon_plasma <- fixed(log(1.45)); label("Plasma platinum protein binding rate constant (1/h)") # ODEs_invivo.m b_p = 1.45; Table 1 Independent fits Human kbp = 1.45 h^-1
+    lkoff_plasma <- fixed(log(0.24)); label("Plasma platinum protein unbinding rate constant (1/h)") # ODEs_invivo.m u_p = 0.24; Table 1 Independent fits Human kup = 0.24 h^-1
+    lkon_tissue <- fixed(log(2.61)); label("Intracellular (RBC, liver, organs) platinum binding rate constant (1/h)") # ODEs_invivo.m b_e = b = 2.61; Table 1 Independent fits Human kb = 2.61 h^-1
+    lkoff_tissue <- fixed(log(0.39)); label("Intracellular (RBC, liver, organs) platinum unbinding rate constant (1/h)") # ODEs_invivo.m u_e = u = 0.39; Table 1 Independent fits Human ku = 0.39 h^-1
+    lcl_influx_rbc_exvivo <- fixed(log(3.40)); label("Ex vivo human plasma-to-RBC platinum uptake clearance (mL/h)") # ODEs_invivo.m k_pe = 3.40 * V_eryth_WB / Ve_invitro; Table 1 Independent fits Human kin = 3.40 mL/h
+    lcl_efflux_rbc_exvivo <- fixed(log(3.80)); label("Ex vivo human RBC-to-plasma platinum efflux clearance (mL/h)") # ODEs_invivo.m k_ep = 3.80 * V_eryth_WB / Ve_invitro; Table 1 Independent fits Human kout = 3.80 mL/h
 
     # Human physiological volumes and hematocrit (Supplement S1 Tables S1-S2;
     # Supplement S2 global_variables_invivo.m)
@@ -171,62 +166,62 @@ Catozzi_2023_oxaliplatin_pbpk <- function() {
     rbc_scale <- v_rbc / v_rbc_exvivo
 
     # 2. Structural rate constants (1/h) and transport clearances (mL/h)
-    kb_plasma <- exp(lkb_plasma)
-    ku_plasma <- exp(lku_plasma)
-    kb_tissue <- exp(lkb_tissue)
-    ku_tissue <- exp(lku_tissue)
-    clin_rbc <- exp(lclin_rbc_exvivo) * rbc_scale
-    clef_rbc <- exp(lclef_rbc_exvivo) * rbc_scale
+    kon_plasma <- exp(lkon_plasma)
+    koff_plasma <- exp(lkoff_plasma)
+    kon_tissue <- exp(lkon_tissue)
+    koff_tissue <- exp(lkoff_tissue)
+    clin_rbc <- exp(lcl_influx_rbc_exvivo) * rbc_scale
+    clef_rbc <- exp(lcl_efflux_rbc_exvivo) * rbc_scale
     ps_liver <- exp(lps_liver)
     ps_other <- exp(lps_other)
     kel <- exp(lkel)
 
     # 3. Concentrations in umol/mL (= mmol/L)
-    c_plasma_free_ml <- plasma_free / v_plasma
+    c_plasma_unbound_ml <- plasma_unbound / v_plasma
     c_plasma_bound_ml <- plasma_bound / v_plasma
-    c_rbc_free_ml <- rbc_free / v_rbc
+    c_rbc_unbound_ml <- rbc_unbound / v_rbc
     c_rbc_bound_ml <- rbc_bound / v_rbc
-    c_liver_free_ml <- liver_free / v_liver
+    c_liver_unbound_ml <- liver_unbound / v_liver
     c_liver_bound_ml <- liver_bound / v_liver
-    c_other_free_ml <- other_free / v_other
+    c_other_unbound_ml <- other_unbound / v_other
     c_other_bound_ml <- other_bound / v_other
 
     # 4. ODE system (amount form of Supplement S1 Section 1.2 and ODEs_invivo.m)
-    d/dt(plasma_free) <- -(ps_liver + clin_rbc + ps_other) * c_plasma_free_ml +
-      ps_liver * c_liver_free_ml +
-      clef_rbc * c_rbc_free_ml +
-      ps_other * c_other_free_ml -
-      (kb_plasma + kel) * plasma_free +
-      ku_plasma * plasma_bound
-    d/dt(plasma_bound) <- kb_plasma * plasma_free - ku_plasma * plasma_bound
+    d/dt(plasma_unbound) <- -(ps_liver + clin_rbc + ps_other) * c_plasma_unbound_ml +
+      ps_liver * c_liver_unbound_ml +
+      clef_rbc * c_rbc_unbound_ml +
+      ps_other * c_other_unbound_ml -
+      (kon_plasma + kel) * plasma_unbound +
+      koff_plasma * plasma_bound
+    d/dt(plasma_bound) <- kon_plasma * plasma_unbound - koff_plasma * plasma_bound
 
-    d/dt(rbc_free) <- clin_rbc * c_plasma_free_ml - clef_rbc * c_rbc_free_ml -
-      kb_tissue * rbc_free + ku_tissue * rbc_bound
-    d/dt(rbc_bound) <- kb_tissue * rbc_free - ku_tissue * rbc_bound
+    d/dt(rbc_unbound) <- clin_rbc * c_plasma_unbound_ml - clef_rbc * c_rbc_unbound_ml -
+      kon_tissue * rbc_unbound + koff_tissue * rbc_bound
+    d/dt(rbc_bound) <- kon_tissue * rbc_unbound - koff_tissue * rbc_bound
 
-    d/dt(liver_free) <- ps_liver * (c_plasma_free_ml - c_liver_free_ml) -
-      kb_tissue * liver_free + ku_tissue * liver_bound
-    d/dt(liver_bound) <- kb_tissue * liver_free - ku_tissue * liver_bound
+    d/dt(liver_unbound) <- ps_liver * (c_plasma_unbound_ml - c_liver_unbound_ml) -
+      kon_tissue * liver_unbound + koff_tissue * liver_bound
+    d/dt(liver_bound) <- kon_tissue * liver_unbound - koff_tissue * liver_bound
 
-    d/dt(other_free) <- ps_other * (c_plasma_free_ml - c_other_free_ml) -
-      kb_tissue * other_free + ku_tissue * other_bound
-    d/dt(other_bound) <- kb_tissue * other_free - ku_tissue * other_bound
+    d/dt(other_unbound) <- ps_other * (c_plasma_unbound_ml - c_other_unbound_ml) -
+      kon_tissue * other_unbound + koff_tissue * other_bound
+    d/dt(other_bound) <- kon_tissue * other_unbound - koff_tissue * other_bound
 
-    d/dt(urine) <- kel * plasma_free
+    d/dt(urine) <- kel * plasma_unbound
 
     # 5. Outputs: concentrations in umol/L (= uM = nmol/mL = 1000 * umol/mL)
-    Cc_free <- c_plasma_free_ml * 1000
+    Cc_unbound <- c_plasma_unbound_ml * 1000
     Cc_bound <- c_plasma_bound_ml * 1000
-    Cc <- (c_plasma_free_ml + c_plasma_bound_ml) * 1000
-    Crbc_free <- c_rbc_free_ml * 1000
+    Cc <- (c_plasma_unbound_ml + c_plasma_bound_ml) * 1000
+    Crbc_unbound <- c_rbc_unbound_ml * 1000
     Crbc_bound <- c_rbc_bound_ml * 1000
-    Crbc <- (c_rbc_free_ml + c_rbc_bound_ml) * 1000
-    Cliver_free <- c_liver_free_ml * 1000
+    Crbc <- (c_rbc_unbound_ml + c_rbc_bound_ml) * 1000
+    Cliver_unbound <- c_liver_unbound_ml * 1000
     Cliver_bound <- c_liver_bound_ml * 1000
-    Cliver <- (c_liver_free_ml + c_liver_bound_ml) * 1000
-    Cother_free <- c_other_free_ml * 1000
+    Cliver <- (c_liver_unbound_ml + c_liver_bound_ml) * 1000
+    Cother_unbound <- c_other_unbound_ml * 1000
     Cother_bound <- c_other_bound_ml * 1000
-    Cother <- (c_other_free_ml + c_other_bound_ml) * 1000
+    Cother <- (c_other_unbound_ml + c_other_bound_ml) * 1000
 
     Cc ~ prop(propSd)
   })

@@ -88,7 +88,7 @@ Mukonzo_2009_efavirenz <- function() {
     lvc <- log(19.1) ; label("Apparent central volume of distribution Vc/F (L)")                        # Mukonzo 2009 Table 3: Vc/F = 19.1 L (95% CI 7.46, 30.7)
     lvp <- log(155)  ; label("Apparent peripheral volume of distribution Vp/F at male reference (L)")   # Mukonzo 2009 Table 3: Vp/F = 155 L (95% CI 131, 179); typical for males
     lq  <- log(13.7) ; label("Apparent intercompartmental clearance Q/F (L/h)")                         # Mukonzo 2009 Table 3: Q/F = 13.7 L/h (95% CI 6.1, 21.3)
-    ld  <- log(1.07) ; label("Duration of zero-order input D (h)")                                      # Mukonzo 2009 Table 3: D = 1.07 h (95% CI 0.758, 1.38)
+    ld1  <- log(1.07) ; label("Duration of zero-order input D (h)")                                      # Mukonzo 2009 Table 3: D = 1.07 h (95% CI 0.758, 1.38)
 
     # Relative bioavailability anchor: Mukonzo 2009 Table 3 reports Frel = "1 FIX"
     # for the wild-type ABCB1 genotype; covariate effects shift mutant carriers
@@ -117,7 +117,7 @@ Mukonzo_2009_efavirenz <- function() {
     etalvp     ~ log(1 + 0.279^2)  # Mukonzo 2009 Table 3: omega(Vp) = 27.9% CV
     etalq      ~ log(1 + 0.321^2)  # Mukonzo 2009 Table 3: omega(Q)  = 32.1% CV
     etalka     ~ log(1 + 0.197^2)  # Mukonzo 2009 Table 3: omega(ka) = 19.7% CV
-    etald      ~ log(1 + 0.697^2)  # Mukonzo 2009 Table 3: omega(D1) = 69.7% CV
+    etald1      ~ log(1 + 0.697^2)  # Mukonzo 2009 Table 3: omega(D1) = 69.7% CV
     etalfdepot ~ log(1 + 0.188^2)  # Mukonzo 2009 Table 3: omega(Frel)= 18.8% CV
 
     # ---- Residual error ----
@@ -144,7 +144,7 @@ Mukonzo_2009_efavirenz <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp) * (cov_sexf_vp ^ SEXF)
     q  <- exp(lq  + etalq)
-    d  <- exp(ld  + etald)
+    d1  <- exp(ld1  + etald1)
 
     # 3. Micro-constants for explicit two-compartment ODEs.
     kel <- cl / vc
@@ -162,7 +162,7 @@ Mukonzo_2009_efavirenz <- function() {
     #    transfer to central at rate ka. Bioavailability is anchored at 1
     #    for wild-type and scaled by (1 + 0.257) for ABCB1 rs3842 carriers;
     #    log-normal IIV on Frel multiplies the typical value.
-    dur(depot) <- d
+    dur(depot) <- d1
     f(depot)   <- (1 + cov_rs3842_fdepot * SNP_ABCB1_RS3842) * exp(lfdepot + etalfdepot)
 
     # 6. Observation: efavirenz concentration in mg/L (dose mg / Vc L).

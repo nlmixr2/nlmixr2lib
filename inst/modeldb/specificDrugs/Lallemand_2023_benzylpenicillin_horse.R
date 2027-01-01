@@ -68,7 +68,12 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     central = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral2 = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "plasma", verified = FALSE),
-    auc_free = list(analyte = "benzylpenicillin", units = NA_character_, specimen = "not applicable", verified = FALSE),
+    auc_unbound = list(
+      analyte = "benzylpenicillin",
+      units = NA_character_,
+      specimen = "not applicable",
+      verified = FALSE
+    ),
     t_above_mic = list(
       analyte = "benzylpenicillin",
       units = NA_character_,
@@ -169,7 +174,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     notes = "Meta-analysis assembled for the VetCAST clinical-breakpoint project. The French data were generated specifically for this project and the Japanese data were previously unpublished; the Swedish (Olsen 2013, 2018), USA1 (Younkin 2019) and USA2 (Wilson 2022) data had been published before. Designs were deliberately unbalanced: no IV data in Japan, IV data only in USA2, and limits of quantification differing by site (5.5 ng/mL Sweden, 10 ng/mL France and USA1, 30 ng/mL Japan, 40 ng/mL USA2). BLOQ values (<5% of measurements) were discarded. All concentrations measured by LC-MS/MS. Because the goal was a maximally generic PK/PD cutoff, NO biological covariates (body weight, age, sex, breed) were carried into the model; 'source of dataset' is the only covariate. Extent of BP plasma protein binding measured at 62.8% in Swedish horses (Olsen 2013), giving the unbound fraction of 0.4 used for the PK/PD indices."
   )
 
-  paper_specific_compartments <- c("auc_free", "t_above_mic")
+  paper_specific_compartments <- c("auc_unbound", "t_above_mic")
 
   ini({
     # ---------------------------------------------------------------------
@@ -227,7 +232,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # ---------------------------------------------------------------------
     lka_im_na <- log(1.02419485674906)
     label("Rapid first-order absorption rate constant Ka1 after IM sodium BP (1/h)")  # Supplementary Data 2 fixef(tvKa1PeniNa); Supplementary Table S7 tvKa1BP-Na = 1.024. MAT1 = 1/Ka1 = 0.976 h (Table 6)
-    lka2_im_na <- log(0.248123902641013)
+    lka_late_im_na <- log(0.248123902641013)
     label("Slow first-order absorption rate constant Ka2 after IM sodium BP, active after the lag time (1/h)")  # Supplementary Data 2 fixef(tvKa2PeniNa); Supplementary Table S7 tvKa2BP-Na = 0.248. MAT2 = 1/Ka2 = 4.03 h (Table 6)
     ltlag_im_na <- log(0.470979905259535)
     label("Time after each IM sodium BP dose at which Ka1 is replaced by Ka2 (h)")  # Supplementary Data 2 fixef(tvtlagPeni); Supplementary Table S7 tvTlagBP-Na = 0.471 h (Table 6)
@@ -287,19 +292,19 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # ---------------------------------------------------------------------
     lka_peneth1 <- log(0.0350071439943249)
     label("Rapid absorption rate constant of penethamate at injection site 1 (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate1); Supplementary Table S7 = 0.0350. MAT = 28.57 h (Supplementary Table S8)
-    lka2_peneth1 <- log(0.0141803796444364)
+    lka_late_peneth1 <- log(0.0141803796444364)
     label("Slow absorption rate constant of penethamate at injection site 1, active after its lag time (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate_slow1); Supplementary Table S7 = 0.0142
     ltlag_peneth1 <- log(70.6482526955672)
     label("Time after the site 1 penethamate dose at which the rapid Ka is replaced by the slow Ka (h)")  # Supplementary Data 2 fixef(tvtlag1); Supplementary Table S7 tvTlag1 = 70.6 h
     lka_peneth2 <- log(0.0223223860881139)
     label("Rapid absorption rate constant of penethamate at injection site 2 (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate2); Supplementary Table S7 = 0.0223. MAT = 44.80 h (Supplementary Table S8)
-    lka2_peneth2 <- log(0.108333675324903)
+    lka_late_peneth2 <- log(0.108333675324903)
     label("Slow absorption rate constant of penethamate at injection site 2, active after its lag time (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate_slow2); Supplementary Table S7 = 0.1083
     ltlag_peneth2 <- log(27.2167070491644)
     label("Time after the site 2 penethamate dose at which the rapid Ka is replaced by the slow Ka (h)")  # Supplementary Data 2 fixef(tvtlag2); Supplementary Table S7 tvTlag2 = 27.2 h
     lka_peneth3 <- log(0.0151705494676296)
     label("Rapid absorption rate constant of penethamate at injection site 3 (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate3); Supplementary Table S7 = 0.0152. MAT = 65.92 h (Supplementary Table S8)
-    lka2_peneth3 <- log(0.00162233822089588)
+    lka_late_peneth3 <- log(0.00162233822089588)
     label("Slow absorption rate constant of penethamate at injection site 3, active after its lag time (1/h)")  # Supplementary Data 2 fixef(tvKaPenethamate_slow3); Supplementary Table S7 = 0.0016
     ltlag_peneth3 <- log(42.3487955074074)
     label("Time after the site 3 penethamate dose at which the rapid Ka is replaced by the slow Ka (h)")  # Supplementary Data 2 fixef(tvtlag3); Supplementary Table S7 tvTlag3 = 42.3 h
@@ -334,7 +339,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
             0.33452693, 0.065632766, 0.077679041, 0.10881838, 0.12799386, 0.2143448)
 
     # IM sodium BP block, Phoenix order (nFPeniNa, ntlagPeni, nKa1PeniNA, nKa2PeniNA)
-    etalfdepot_im_na + etaltlag_im_na + etalka_im_na + etalka2_im_na ~
+    etalfdepot_im_na + etaltlag_im_na + etalka_im_na + etalka_late_im_na ~
       c(0.030733235,
         0.00072792607, 0.044429534,
         0.0021984035, -0.073040728, 0.80538569,
@@ -357,9 +362,9 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # (Supplementary Data 2 ranef(...)(freeze)). Each pairs the site's
     # rapid and slow Ka; the correlations are near 1 (0.999), so these
     # blocks are positive definite but ill-conditioned.
-    etalka_peneth1 + etalka2_peneth1 ~ fixed(1.2160073, 0.24768147, 0.050500768)
-    etalka_peneth2 + etalka2_peneth2 ~ fixed(0.094452959, 0.044713983, 0.021186634)
-    etalka_peneth3 + etalka2_peneth3 ~ fixed(3.1459704, 0.30982059, 0.030569386)
+    etalka_peneth1 + etalka_late_peneth1 ~ fixed(1.2160073, 0.24768147, 0.050500768)
+    etalka_peneth2 + etalka_late_peneth2 ~ fixed(0.094452959, 0.044713983, 0.021186634)
+    etalka_peneth3 + etalka_late_peneth3 ~ fixed(3.1459704, 0.30982059, 0.030569386)
     etalogitfdepot_peneth ~ 0.0047176976
 
     # ---------------------------------------------------------------------
@@ -416,7 +421,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # -------------------------------------------------------------------
     # Depot 1, IM sodium BP: sequential Ka1 -> Ka2 at tlag
     ka_im_na <- exp(lka_im_na + etalka_im_na)
-    ka2_im_na <- exp(lka2_im_na + etalka2_im_na)
+    ka_late_im_na <- exp(lka_late_im_na + etalka_late_im_na)
     tlag_im_na <- exp(ltlag_im_na + etaltlag_im_na)
     f_im_na <- exp(lfdepot_im_na + etalfdepot_im_na)
 
@@ -443,13 +448,13 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
 
     # Depots 5-7, penethamate: one sequential Ka pair per injection site
     ka_peneth1 <- exp(lka_peneth1 + etalka_peneth1)
-    ka2_peneth1 <- exp(lka2_peneth1 + etalka2_peneth1)
+    ka_late_peneth1 <- exp(lka_late_peneth1 + etalka_late_peneth1)
     tlag_peneth1 <- exp(ltlag_peneth1)
     ka_peneth2 <- exp(lka_peneth2 + etalka_peneth2)
-    ka2_peneth2 <- exp(lka2_peneth2 + etalka2_peneth2)
+    ka_late_peneth2 <- exp(lka_late_peneth2 + etalka_late_peneth2)
     tlag_peneth2 <- exp(ltlag_peneth2)
     ka_peneth3 <- exp(lka_peneth3 + etalka_peneth3)
-    ka2_peneth3 <- exp(lka2_peneth3 + etalka2_peneth3)
+    ka_late_peneth3 <- exp(lka_late_peneth3 + etalka_late_peneth3)
     tlag_peneth3 <- exp(ltlag_peneth3)
     logit_f_peneth <- logitfdepot_peneth + etalogitfdepot_peneth
     f_peneth <- expit(logit_f_peneth)
@@ -460,10 +465,10 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # rapid-then-slow sequence exactly as the Phoenix sequence{} blocks
     # did, without hard-coding the dose times.
     # -------------------------------------------------------------------
-    ka_na_active <- ifelse(tad(depot1) < tlag_im_na, ka_im_na, ka2_im_na)
-    ka_pen1_active <- ifelse(tad(depot5) < tlag_peneth1, ka_peneth1, ka2_peneth1)
-    ka_pen2_active <- ifelse(tad(depot6) < tlag_peneth2, ka_peneth2, ka2_peneth2)
-    ka_pen3_active <- ifelse(tad(depot7) < tlag_peneth3, ka_peneth3, ka2_peneth3)
+    ka_na_active <- ifelse(tad(depot1) < tlag_im_na, ka_im_na, ka_late_im_na)
+    ka_pen1_active <- ifelse(tad(depot5) < tlag_peneth1, ka_peneth1, ka_late_peneth1)
+    ka_pen2_active <- ifelse(tad(depot6) < tlag_peneth2, ka_peneth2, ka_late_peneth2)
+    ka_pen3_active <- ifelse(tad(depot7) < tlag_peneth3, ka_peneth3, ka_late_peneth3)
 
     # -------------------------------------------------------------------
     # Concentrations and ODE system. The clearance parameterisation
@@ -512,9 +517,9 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # directly off the solution, reproducing the Phoenix
     # deriv(AUC_...) / deriv(T_above_...) constructs.
     # -------------------------------------------------------------------
-    Cu <- fu * Cc
-    d/dt(auc_free) <- Cu
-    d/dt(t_above_mic) <- (Cu >= mic)
+    Cc_unbound <- fu * Cc
+    d/dt(auc_unbound) <- Cc_unbound
+    d/dt(t_above_mic) <- (Cc_unbound >= mic)
 
     # -------------------------------------------------------------------
     # Observation. One analyte (BP in plasma) with a shared proportional

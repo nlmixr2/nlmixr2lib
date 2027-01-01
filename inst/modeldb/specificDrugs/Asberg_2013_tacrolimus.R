@@ -99,7 +99,7 @@ Asberg_2013_tacrolimus <- function() {
     label("Absorption lag time, post-transplant week 1 / days 1-7 (h)") # Asberg 2013 Table 3 full model 1.00 h (IQR 1.55)
     ltlag2 <- log(0.15)
     label("Absorption lag time, post-transplant weeks 2-4 / days 8-28 (h)") # Asberg 2013 Table 3 full model 0.15 h (IQR 0.46)
-    ltlag3 <- log(0.59)
+    ltlag_late <- log(0.59)
     label("Absorption lag time, after first month / day 29 onward (h)") # Asberg 2013 Table 3 full model 0.59 h (IQR 0.57)
 
     # ----- Allometric exponents (theory-based, fixed) -----
@@ -196,7 +196,7 @@ Asberg_2013_tacrolimus <- function() {
     # with a single between-subject eta.
     tlag <- (exp(ltlag1) * (POD <= 7) +
       exp(ltlag2) * (POD > 7 & POD <= 28) +
-      exp(ltlag3) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
+      exp(ltlag_late) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
 
     # ----- Micro-rate constants -----
     kel <- cl / vc

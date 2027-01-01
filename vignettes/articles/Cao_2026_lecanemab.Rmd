@@ -134,19 +134,16 @@ iniDf <- ui$iniDf
 struct <- iniDf[!is.na(iniDf$ntheta) &
                   !grepl("^(cov_|addSd_|propSd_)", iniDf$name), ]
 
-etaNames <- iniDf$name[is.na(iniDf$ntheta)]
-# etalpna -> lpNA, so the IIV can be matched back to its theta. Underscores are
-# cosmetic in these names and the two sides do not always agree on them
-# (etalt_i01 carries the IIV of lti01), so both are keyed without them.
-etaTheta  <- gsub("_", "", sub("^eta", "", etaNames))
-structKey <- gsub("_", "", struct$name)
-# Two structural names differing only by an underscore would collapse to one
-# key here and both match the same IIV, inflating nWithIIV.
-stopifnot(!anyDuplicated(structKey))
+# Diagonal etas only (the correlated block also has off-diagonal rows). Each eta
+# is paired with its theta from the model structure rather than from its name.
+etaNames <- iniDf$name[is.na(iniDf$ntheta) & iniDf$neta1 == iniDf$neta2]
+etaTheta <- ui$muRefDataFrame$theta[ui$muRefDataFrame$eta %in% etaNames]
+# Every eta must be paired with its own theta.
+stopifnot(length(etaTheta) == length(etaNames), !anyDuplicated(etaTheta))
 
-nWithIIV     <- sum(structKey %in% etaTheta)
-nFixedNoIIV  <- sum(struct$fix & !(structKey %in% etaTheta))
-nEstNoIIV    <- sum(!struct$fix & !(structKey %in% etaTheta))
+nWithIIV     <- sum(struct$name %in% etaTheta)
+nFixedNoIIV  <- sum(struct$fix & !(struct$name %in% etaTheta))
+nEstNoIIV    <- sum(!struct$fix & !(struct$name %in% etaTheta))
 
 accounting <- data.frame(
   Quantity = c("Total structural parameters",
@@ -658,15 +655,15 @@ stopifnot(abs(delecaf / delecap - 2.3) < 0.5)
 
 # Reproducing the tau-seeding effect size from Supplementary Note 3
 
-Supplementary Note 3 states that `rho01` was fixed because the model-predicted
+Supplementary Note 3 states that `slope_tau_seed_minimal_oligomer` was fixed because the model-predicted
 tau-seed level at baseline was roughly `8e4` pg/mL, giving a seeding effect on
 the I0 -> I1 transition of `rho01 * TS = 7.26e-6 * 8e4 = 58%`. The packaged
 model must produce a tau-seed level of that order at a trial-entry baseline.
 
 ```{r tau-seed}
-rho01 <- 7.3e-6
+slope_tau_seed_minimal_oligomer <- 7.3e-6
 cat(sprintf("TS at Study 301 entry: %.3g pg/mL (Note 3: roughly 8e4)\n", entry$TS))
-cat(sprintf("rho01 * TS = %.0f%% (Note 3: 58%%)\n", 100 * rho01 * entry$TS))
+cat(sprintf("rho01 * TS = %.0f%% (Note 3: 58%%)\n", 100 * slope_tau_seed_minimal_oligomer * entry$TS))
 
 # Same order of magnitude as the paper's stated baseline seed level.
 stopifnot(entry$TS > 2e4, entry$TS < 3e5)
@@ -678,7 +675,7 @@ Figure 5 simulates the Vpop301 virtual population under 18 months of lecanemab
 and under placebo, takes the per-subject difference in each endpoint, and
 reports three Pearson correlations. This is the one check that exercises the
 32-dimensional IIV structure rather than the typical-value trajectory, so it
-tests the omega block and the correlated `pNA` / `kAggAO` / `alpha_cdr` triple.
+tests the omega block and the correlated `pNA` / `kAggAO` / `sf_neurons_cdr` triple.
 
 The cohort here is 200 subjects (the per-arm cap for library vignettes) against
 the paper's 5000, and the two arms use common random numbers so the difference
@@ -887,8 +884,8 @@ relied on to preserve.
   reference.** Supplementary Table S14 prints coefficients for the levels
   `MCI`, `Mild_AD`, `LMCI` and `AD`, never for `EMCI`, which identifies EMCI as
   the reference level. Two residual ambiguities are carried forward. First, the
-  covariate is printed as `DIAG` on `kAggAO` but as `bDIAG` on `alpha_cdr` and
-  `alpha_adas`, which may mean two distinct dataset columns rather than one.
+  covariate is printed as `DIAG` on `kAggAO` but as `bDIAG` on `sf_neurons_cdr` and
+  `sf_neurons_adas`, which may mean two distinct dataset columns rather than one.
   Second, `kAggAO` carries coefficients for only two of the four non-reference
   levels. The packaged model transcribes exactly what is printed: each
   parameter receives the coefficients reported for it, and any level with no

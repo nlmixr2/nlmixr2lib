@@ -106,7 +106,7 @@ Wang_2009_nsclc_os_1l <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sigma_os")
+  paper_specific_parameters <- c("mean_log_time_os_int_logdays")
 
   population <- list(
     species = "human",
@@ -132,7 +132,7 @@ Wang_2009_nsclc_os_1l <- function() {
   ini({
     # Wang 2009 Table 3, row 'Included population / First-line' (p. 169); Eq. 1 (p. 168).
     # Fitted in SAS 9.1 as a parametric log-normal survival model (Methods, p. 173).
-    mu_os_int_logdays <- 5.75
+    mean_log_time_os_int_logdays <- 5.75
     label("Intercept alpha0 of log(time to death) at ECOG 0, baseline tumor size 8.5 cm, PTR_wk8 0; log scale (day)") # Table 3, Included First-line: alpha0 = 5.75 (SE 0.033)
     cov_ecog1_mu_os <- -0.21
     label("Additive effect alpha1 of ECOG 1 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Included First-line: alpha1 (ECOG1 - ECOG0) = -0.21 (SE 0.038)
@@ -140,7 +140,7 @@ Wang_2009_nsclc_os_1l <- function() {
     label("Slope alpha2 of baseline tumor size centered at 8.5 cm on log(time to death) (1/cm)") # Table 3, Included First-line: alpha2 = -0.029 (SE 0.0035)
     cov_rcfb8_mu_os <- 1.07
     label("Slope alpha3 of week-8 fractional tumor reduction PTR_wk8 on log(time to death) (unitless)") # Table 3, Included First-line: alpha3 = 1.07 (SE 0.080)
-    sigma_os <- 0.71
+    sd_log_time <- 0.71
     label("Scale SD sigma_TD of log(time to death) for the log-normal AFT distribution (unitless)") # Table 3, Included First-line: sigma_TD = 0.71 (SE 0.015); SD of log(T) per SAS LIFEREG
   })
 
@@ -148,7 +148,7 @@ Wang_2009_nsclc_os_1l <- function() {
     # Eq. 1 (p. 168): log(T) = alpha0 + alpha1*ECOG + alpha2*(Baseline - 8.5) + alpha3*PTR_wk8 + eps_TD
     # Convert canonical RCFB8_SLD = (TS(8) - BASE) / BASE to Wang 2009's PTR_wk8 = (BASE - TS(8)) / BASE.
     ptr_wk8 <- -RCFB8_SLD
-    mu_os_logdays <- mu_os_int_logdays +
+    mu_os_logdays <- mean_log_time_os_int_logdays +
       cov_ecog1_mu_os * (WHO_PS == 1) +
       cov_tsb_mu_os * (TUMSZ - 8.5) +
       cov_rcfb8_mu_os * ptr_wk8
@@ -156,9 +156,9 @@ Wang_2009_nsclc_os_1l <- function() {
     # Log-normal survivor function S(t) = 1 - Phi((log(t) - mu) / sigma), density, hazard, and cumulative hazard.
     del_t <- 1e-6
     t_pos <- t + del_t
-    z_os <- (log(t_pos) - mu_os_logdays) / sigma_os
+    z_os <- (log(t_pos) - mu_os_logdays) / sd_log_time
     sur <- 1 - pnorm(z_os)
-    pdf_os <- exp(-0.5 * z_os * z_os) / (t_pos * sigma_os * sqrt(2 * pi))
+    pdf_os <- exp(-0.5 * z_os * z_os) / (t_pos * sd_log_time * sqrt(2 * pi))
     hazard <- pdf_os / (sur + 1e-30)
     cumhazard <- -log(sur + 1e-30)
 

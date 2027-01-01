@@ -147,44 +147,44 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
     # 'Tissue distribution (ml/h)' -> clin_<tissue>, 'Lymph flow (ml/h)' ->
     # clef_<tissue>, 'Organ volume (ml)' -> v_<tissue>, 'fVint (ml/g)' ->
     # fvint_<tissue>, 'fResPla (ml/g)' -> frespla_<tissue>.
-    clin_adipose <- fixed(0.001); label("Antibody distribution flow from plasma into adipose interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Adipose' tissue distribution = 0.001
-    clef_adipose <- fixed(0.005); label("Lymph flow from adipose interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Adipose' lymph flow = 0.005
+    cl_influx_adipose <- fixed(0.001); label("Antibody distribution flow from plasma into adipose interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Adipose' tissue distribution = 0.001
+    q_lymph_adipose <- fixed(0.005); label("Lymph flow from adipose interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Adipose' lymph flow = 0.005
     v_adipose <- fixed(1.775); label("Adipose organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Adipose' organ volume = 1.775
     fvint_adipose <- fixed(0.093); label("Adipose interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Adipose' fVint = 0.093
     frespla_adipose <- fixed(0.006); label("Adipose residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Adipose' fResPla = 0.006
 
-    clin_bone <- fixed(0.007); label("Antibody distribution flow from plasma into bone interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Bone' tissue distribution = 0.007
-    clef_bone <- fixed(0.041); label("Lymph flow from bone interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Bone' lymph flow = 0.041
+    cl_influx_bone <- fixed(0.007); label("Antibody distribution flow from plasma into bone interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Bone' tissue distribution = 0.007
+    q_lymph_bone <- fixed(0.041); label("Lymph flow from bone interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Bone' lymph flow = 0.041
     v_bone <- fixed(2.525); label("Bone organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Bone' organ volume = 2.525
     fvint_bone <- fixed(0.133); label("Bone interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Bone' fVint = 0.133
     frespla_bone <- fixed(0.024); label("Bone residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Bone' fResPla = 0.024
 
-    clin_gut <- fixed(0.031); label("Antibody distribution flow from plasma into gut interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Gut' tissue distribution = 0.031
-    clef_gut <- fixed(0.212); label("Lymph flow from gut interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Gut' lymph flow = 0.212
+    cl_influx_gut <- fixed(0.031); label("Antibody distribution flow from plasma into gut interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Gut' tissue distribution = 0.031
+    q_lymph_gut <- fixed(0.212); label("Lymph flow from gut interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Gut' lymph flow = 0.212
     v_gut <- fixed(1.050); label("Gut organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Gut' organ volume = 1.050
     fvint_gut <- fixed(0.175); label("Gut interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Gut' fVint = 0.175
     frespla_gut <- fixed(0.023); label("Gut residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Gut' fResPla = 0.023
 
-    clin_heart <- fixed(0.004); label("Antibody distribution flow from plasma into heart interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Heart' tissue distribution = 0.004
-    clef_heart <- fixed(0.020); label("Lymph flow from heart interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Heart' lymph flow = 0.020
+    cl_influx_heart <- fixed(0.004); label("Antibody distribution flow from plasma into heart interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Heart' tissue distribution = 0.004
+    q_lymph_heart <- fixed(0.020); label("Lymph flow from heart interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Heart' lymph flow = 0.020
     v_heart <- fixed(0.135); label("Heart organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Heart' organ volume = 0.135
     fvint_heart <- fixed(0.123); label("Heart interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Heart' fVint = 0.123
     frespla_heart <- fixed(0.070); label("Heart residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Heart' fResPla = 0.070
 
-    clin_lung <- fixed(0.002); label("Antibody distribution flow from plasma into lung interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Lung' tissue distribution = 0.002
-    clef_lung <- fixed(0.005); label("Lymph flow from lung interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Lung' lymph flow = 0.005
+    cl_influx_lung <- fixed(0.002); label("Antibody distribution flow from plasma into lung interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Lung' tissue distribution = 0.002
+    q_lymph_lung <- fixed(0.005); label("Lymph flow from lung interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Lung' lymph flow = 0.005
     v_lung <- fixed(0.183); label("Lung organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Lung' organ volume = 0.183
     fvint_lung <- fixed(0.227); label("Lung interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Lung' fVint = 0.227
     frespla_lung <- fixed(0.118); label("Lung residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Lung' fResPla = 0.118
 
-    clin_muscle <- fixed(0.034); label("Antibody distribution flow from plasma into muscle interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Muscle' tissue distribution = 0.034
-    clef_muscle <- fixed(0.124); label("Lymph flow from muscle interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Muscle' lymph flow = 0.124
+    cl_influx_muscle <- fixed(0.034); label("Antibody distribution flow from plasma into muscle interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Muscle' tissue distribution = 0.034
+    q_lymph_muscle <- fixed(0.124); label("Lymph flow from muscle interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Muscle' lymph flow = 0.124
     v_muscle <- fixed(10.1); label("Muscle organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Muscle' organ volume = 10.1
     fvint_muscle <- fixed(0.130); label("Muscle interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Muscle' fVint = 0.130
     frespla_muscle <- fixed(0.007); label("Muscle residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Muscle' fResPla = 0.007
 
-    clin_skin <- fixed(0.107); label("Antibody distribution flow from plasma into skin interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Skin' tissue distribution = 0.107
-    clef_skin <- fixed(0.467); label("Lymph flow from skin interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Skin' lymph flow = 0.467
+    cl_influx_skin <- fixed(0.107); label("Antibody distribution flow from plasma into skin interstitium (mL/h)") # inherited from Eigenmann 2017 Table 2 'Skin' tissue distribution = 0.107
+    q_lymph_skin <- fixed(0.467); label("Lymph flow from skin interstitium to plasma (mL/h)") # inherited from Eigenmann 2017 Table 2 'Skin' lymph flow = 0.467
     v_skin <- fixed(4.475); label("Skin organ volume (mL)") # inherited from Eigenmann 2017 Table 2 'Skin' organ volume = 4.475
     fvint_skin <- fixed(0.430); label("Skin interstitial volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Skin' fVint = 0.430
     frespla_skin <- fixed(0.014); label("Skin residual plasma volume fraction (mL/g)") # inherited from Eigenmann 2017 Table 2 'Skin' fResPla = 0.014
@@ -235,43 +235,43 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
     # Rapid-equilibrium solution of Supplementary S2 binding (kon * free *
     # free target = koff * bound, total target r0 constant): free
     # concentration is the positive root of the binding quadratic.
-    Ctot_isf_tumor <- is_tumor / vi_tumor
+    Cisf_tumor_total <- is_tumor / vi_tumor
     # The two algebraically equal forms avoid cancellation for either sign of bq.
-    bq <- Ctot_isf_tumor - r0_ug - kd_ug
-    disc <- sqrt(bq * bq + 4 * kd_ug * Ctot_isf_tumor)
+    bq <- Cisf_tumor_total - r0_ug - kd_ug
+    disc <- sqrt(bq * bq + 4 * kd_ug * Cisf_tumor_total)
     if (bq >= 0) {
       Cisf_tumor <- 0.5 * (bq + disc)
     } else {
-      Cisf_tumor <- 2 * kd_ug * Ctot_isf_tumor / (disc - bq)
+      Cisf_tumor <- 2 * kd_ug * Cisf_tumor_total / (disc - bq)
     }
-    Cbound_isf_tumor <- Ctot_isf_tumor - Cisf_tumor
+    Cisf_tumor_bound <- Cisf_tumor_total - Cisf_tumor
 
     # Supplementary material S2, plasma: linear clearance (the tissue fCL
     # fractions of the parent PBPK sum to 1, so total elimination is CL * Cpla),
     # tissue exchange, rest of body and tumour.
     d/dt(central) <- -cl * Cc -
-      (clin_adipose + clin_bone + clin_gut + clin_heart + clin_lung + clin_muscle + clin_skin) * Cc +
-      clef_adipose * is_adipose / vi_adipose +
-      clef_bone * is_bone / vi_bone +
-      clef_gut * is_gut / vi_gut +
-      clef_heart * is_heart / vi_heart +
-      clef_lung * is_lung / vi_lung +
-      clef_muscle * is_muscle / vi_muscle +
-      clef_skin * is_skin / vi_skin -
+      (cl_influx_adipose + cl_influx_bone + cl_influx_gut + cl_influx_heart + cl_influx_lung + cl_influx_muscle + cl_influx_skin) * Cc +
+      q_lymph_adipose * is_adipose / vi_adipose +
+      q_lymph_bone * is_bone / vi_bone +
+      q_lymph_gut * is_gut / vi_gut +
+      q_lymph_heart * is_heart / vi_heart +
+      q_lymph_lung * is_lung / vi_lung +
+      q_lymph_muscle * is_muscle / vi_muscle +
+      q_lymph_skin * is_skin / vi_skin -
       kin_other * central + kout_other * other -
       kin_tumor * central + kout_tumor * Cisf_tumor * vi_tumor
-    d/dt(is_adipose) <- clin_adipose * Cc - clef_adipose * is_adipose / vi_adipose
-    d/dt(is_bone) <- clin_bone * Cc - clef_bone * is_bone / vi_bone
-    d/dt(is_gut) <- clin_gut * Cc - clef_gut * is_gut / vi_gut
-    d/dt(is_heart) <- clin_heart * Cc - clef_heart * is_heart / vi_heart
-    d/dt(is_lung) <- clin_lung * Cc - clef_lung * is_lung / vi_lung
-    d/dt(is_muscle) <- clin_muscle * Cc - clef_muscle * is_muscle / vi_muscle
-    d/dt(is_skin) <- clin_skin * Cc - clef_skin * is_skin / vi_skin
+    d/dt(is_adipose) <- cl_influx_adipose * Cc - q_lymph_adipose * is_adipose / vi_adipose
+    d/dt(is_bone) <- cl_influx_bone * Cc - q_lymph_bone * is_bone / vi_bone
+    d/dt(is_gut) <- cl_influx_gut * Cc - q_lymph_gut * is_gut / vi_gut
+    d/dt(is_heart) <- cl_influx_heart * Cc - q_lymph_heart * is_heart / vi_heart
+    d/dt(is_lung) <- cl_influx_lung * Cc - q_lymph_lung * is_lung / vi_lung
+    d/dt(is_muscle) <- cl_influx_muscle * Cc - q_lymph_muscle * is_muscle / vi_muscle
+    d/dt(is_skin) <- cl_influx_skin * Cc - q_lymph_skin * is_skin / vi_skin
     d/dt(other) <- kin_other * central - kout_other * other
     d/dt(is_tumor) <- kin_tumor * central - kout_tumor * Cisf_tumor * vi_tumor
 
     # Eq. 4: total tumour concentration TTC (ug/g).
-    Ctumor <- frespla_tumor * Cc + fvint_tumor * Ctot_isf_tumor
+    Ctumor <- frespla_tumor * Cc + fvint_tumor * Cisf_tumor_total
 
     # Total tissue concentrations (ug/g), Eigenmann 2017 rule
     # 'Ctis = (Ai + Ap) / V' with the residual plasma amount Ap = V * fResPla * Cpla.

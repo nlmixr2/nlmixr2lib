@@ -47,13 +47,12 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
   paper_specific_parameters <- c(
     "limmpow",
     "limmpow_vaccinated",
-    "lkia",
-    "lt0",
-    "ltinf",
+    "lkinactivate_virus",
+    "ltime_infection_to_symptom_onset",
     "ltinf_vaccinated"
   )
 
-  paper_specific_etas <- c("etaltinf", "etalp", "etalimmpow")
+  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalprod_virus", "etalimmpow")
 
   units <- list(
     time = "day",
@@ -153,18 +152,18 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     # 86 h vaccinated (3.04 and 3.58 days in the Discussion); stored in days.
     # The NONMEM code estimates it as a model-event time (MTIME) and reports
     # tinf = 240 h - MTIME; the IIV CV below is the reported tinf IIV.
-    ltinf <- log(3.0416667)
+    ltime_infection_to_symptom_onset <- log(3.0416667)
     label("Time from infection to symptom onset, unvaccinated (day)") # Table 2: t inf_unvaccinated = 73 h
     ltinf_vaccinated <- log(3.5833333)
     label("Time from infection to symptom onset, vaccinated (day)") # Table 2: t inf_vaccinated = 86 h
 
-    lbeta <- log(1.78e-3)
+    lkinfect <- log(1.78e-3)
     label("Infection rate of target cells by infectious virus beta (mL/virion/day)") # Table 2: beta = 1.78 x 10^-3 /day (NONMEM THETA(2)*10^-3)
-    lp <- log(2.89e3)
+    lprod_virus <- log(2.89e3)
     label("Production rate of infectious virus per productively infected cell p (virions/cell/day)") # Table 2: p = 2.89 x 10^3 /day (NONMEM THETA(3)*10^4)
-    ldelta <- log(0.0266)
+    lkdeath_infected <- log(0.0266)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 0.0266 /day
-    lkia <- log(9.32e4)
+    lkinactivate_virus <- log(9.32e4)
     label("In-activation rate of infectious virus kia (1/day)") # Table 2 prints 0.0932 but NONMEM MU_7 = LOG(THETA(7)*10^6) => 0.0932e6 = 9.32e4 /day; see Errata
     lkel_virus <- log(3.92)
     label("Clearance rate of infectious and non-infectious virus c (1/day)") # Table 2: c = 3.92 /day
@@ -175,16 +174,16 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
 
     lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2: k = 3 /day (fixed)
-    ldf <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table 2: d f = 0.4 /day (fixed)
-    lt0 <- fixed(log(1.33e5))
+    ltarget0 <- fixed(log(1.33e5))
     label("Target cells at infection T(0) (cells/mL)") # Methods: T0 = 1.33 x 10^5 cells/mL (fixed)
 
     # Inter-individual variability, reported as CV% in Table 2 and converted to
     # log-normal variance omega^2 = log(1 + CV^2). tinf 19.3%, p 15.9%,
     # theta 9.5%.
-    etaltinf ~ 0.03657202
-    etalp ~ 0.02496672
+    etaltime_infection_to_symptom_onset ~ 0.03657202
+    etalprod_virus ~ 0.02496672
     etalimmpow ~ 0.008984518
 
     addSd_viral_load <- 0.676
@@ -196,34 +195,34 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
   model({
     # Vaccination selects between the unvaccinated and vaccinated typical values
     # of tinf and the immune power exponent (NONMEM $PK IF(VAC.EQ.1) switches).
-    tinf <- exp(
-      ltinf * (1 - SARS_VACCINATED) + ltinf_vaccinated * SARS_VACCINATED +
-        etaltinf
+    time_infection_to_symptom_onset <- exp(
+      ltime_infection_to_symptom_onset * (1 - SARS_VACCINATED) + ltinf_vaccinated * SARS_VACCINATED +
+        etaltime_infection_to_symptom_onset
     )
     immpow <- exp(
       limmpow * (1 - SARS_VACCINATED) + limmpow_vaccinated * SARS_VACCINATED +
         etalimmpow
     )
 
-    beta <- exp(lbeta)
-    p <- exp(lp + etalp)
-    delta <- exp(ldelta)
-    kia <- exp(lkia)
+    kinfect <- exp(lkinfect)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    kdeath_infected <- exp(lkdeath_infected)
+    kinactivate_virus <- exp(lkinactivate_virus)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
-    dF <- exp(ldf)
-    T0 <- exp(lt0)
+    dF <- exp(lkdeath_effector)
+    T0 <- exp(ltarget0)
 
     # Equations 1-6 (per day). The immune-effector production term keeps the
     # coefficient 1/h that the NONMEM code (DADT(9) = LOCK*PINC - DF*IMMU)
     # applies to I2 while dividing every other rate by 24, i.e. 24/day here;
     # all other rate constants are the per-day Table 2 values directly. See
     # the vignette Assumptions and deviations.
-    d/dt(target) <- -beta * virus_inf * target
-    d/dt(eclipse) <- beta * virus_inf * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * (1 + immune^immpow) * infected
-    d/dt(virus_inf) <- p * infected - kia * virus_inf - kel_virus * virus_inf
-    d/dt(virus_noninf) <- kia * virus_inf - kel_virus * virus_noninf
+    d/dt(target) <- -kinfect * virus_inf * target
+    d/dt(eclipse) <- kinfect * virus_inf * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * (1 + immune^immpow) * infected
+    d/dt(virus_inf) <- prod_virus * infected - kinactivate_virus * virus_inf - kel_virus * virus_inf
+    d/dt(virus_noninf) <- kinactivate_virus * virus_inf - kel_virus * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune
 
     # Methods: at infection T = T0, I1 = 0, I2 = 1/30 cells/mL, Vi = Vni = 0.

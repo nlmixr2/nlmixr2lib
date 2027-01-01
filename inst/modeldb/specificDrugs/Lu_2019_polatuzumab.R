@@ -12,11 +12,7 @@ Lu_2019_polatuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "clss_emax",
-    "gamma_ns",
-    "lt50_mo"
-  )
+  paper_specific_parameters <- c("clss_emax", "lt50_mo")
 
   compartmentData <- list(
     central = list(analyte = "polatuzumab vedotin (acMMAE)", units = "ug", specimen = "plasma", verified = FALSE),
@@ -138,7 +134,7 @@ Lu_2019_polatuzumab <- function() {
     lkm_ac     <- log(0.604);   label("acMMAE Michaelis-Menten constant (ng/mL)")                  # Lu 2019 Table 1, theta8
     clss_emax  <- 0.223;        label("Maximum fractional effect of cycle on CL_NS (unitless)") # Lu 2019 Table 1, theta9
     lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (month)")      # Lu 2019 Table 1, theta10 (converted to hours inside model() via T50_hr = T50_mo * 24 * 30)
-    gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
+    cl_time_hill   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Unconjugated MMAE structural parameters (Lu 2019 Table 1, theta12-theta21) -----
     # CL_MMAE / V_MMAE / Q_MMAE / V2_MMAE are *apparent* parameters: the
@@ -152,7 +148,7 @@ Lu_2019_polatuzumab <- function() {
     lkss_mmae  <- log(0.581);   label("Unconjugated MMAE Michaelis-Menten constant (ng/mL)")      # Lu 2019 Table 1, theta17
     lfrac_clt  <- log(3.70);    label("FRAC_CLT: ratio of acMMAE-MMAE conversion fraction for CL_t pathway relative to CL_NS (unitless)") # Lu 2019 Table 1, theta18
     lfrac_mm   <- log(2.72);    label("FRAC_MM: ratio of acMMAE-MMAE conversion fraction for CL_MM pathway relative to CL_NS (unitless)") # Lu 2019 Table 1, theta19
-    lalph_mo   <- log(0.167);   label("Rate constant of FRAC_NS time-decay (1/month)")          # Lu 2019 Table 1, theta20 (converted to 1/h inside model() via alpha_hr = alpha_mo / (24 * 30))
+    lkdecay_frac_mmae_mo   <- log(0.167);   label("Rate constant of FRAC_NS time-decay (1/month)")          # Lu 2019 Table 1, theta20 (converted to 1/h inside model() via alpha_hr = alpha_mo / (24 * 30))
     frac_t     <- 0.139;        label("Initial-time-dependent multiplier of FRAC_NS (unitless)") # Lu 2019 Table 1, theta21
 
     # ----- Covariate effects on acMMAE parameters (Lu 2019 Table 2, theta22-theta37) -----
@@ -273,7 +269,7 @@ Lu_2019_polatuzumab <- function() {
     vmax        <- exp(lvmax + etalvmax)                      # ng/mL/h
     km_ac       <- exp(lkm_ac)                                # ng/mL
     t50         <- exp(lt50_mo) * 24 * 30                     # T50 in hours (paper reports months)
-    t50gam      <- t50^gamma_ns
+    t50gam      <- t50^cl_time_hill
 
     # Unconjugated MMAE side (apparent parameters)
     vc_mmae   <- exp(lvc_mmae)                            # L
@@ -284,13 +280,13 @@ Lu_2019_polatuzumab <- function() {
     kss_mmae  <- exp(lkss_mmae)                           # ng/mL
     frac_clt  <- exp(lfrac_clt)                           # unitless
     frac_mm   <- exp(lfrac_mm)                            # unitless
-    alph      <- exp(lalph_mo) / (24 * 30)                # alpha in 1/h (paper reports 1/month)
+    alph      <- exp(lkdecay_frac_mmae_mo) / (24 * 30)                # alpha in 1/h (paper reports 1/month)
     frac_0    <- exp(lfrac_mmae + etalfrac_mmae) * cov_mmae  # FRAC_0 = COVMMAE * exp(eta7); lfrac_mmae fixed at 0 keeps original behavior
 
     # ===== 3. Time-dependent quantities (Lu 2019 supplement $DES block) =====
     # Hill function for CL_NS(t) (Lu 2019 Eq. 1). At t = 0, CL_NS = CL_SS *
     # (1 + CLSSEMAX); as t -> infinity, CL_NS -> CL_SS.
-    tgam <- time^gamma_ns
+    tgam <- time^cl_time_hill
     cl_ns <- cl * (1 + clss_emax * t50gam / (t50gam + tgam))
 
     # Exponential decay of CL_TIME (Lu 2019 supplement Notations: CLT = CLT0 * exp(-cl_exp_kdes*t)).

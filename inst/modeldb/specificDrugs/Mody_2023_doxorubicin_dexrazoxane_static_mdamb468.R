@@ -55,6 +55,8 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     notes = "Static 72-h endpoint assay, at least triplicate wells per condition against matched vehicle controls. Only psi was estimated in Eq 2; every other parameter was fixed from the single-agent Eq-1 fits."
   )
 
+  paper_specific_parameters <- c("lsf_kc50_combination")
+
   ini({
     # ================================================================
     # SINGLE-AGENT CONCENTRATION-RESPONSE -- Mody 2023 Table 1
@@ -81,7 +83,7 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     lhill_dexrazoxane <- fixed(log(1)) ; label("Hill coefficient gamma_B for DEX (unitless)")   # not reported; Eq 1 has no Hill exponent, so 1
 
     # The only parameter estimated in Eq 2.
-    lpsi <- log(0.84) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Results / Figure 2 caption: psi = 0.84
+    lsf_kc50_combination <- log(0.84) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Results / Figure 2 caption: psi = 0.84
 
     # Table 1 reports %RSE on point estimates only; no residual-error
     # magnitude is reported. Encoded as fixed(0) rather than invented.
@@ -96,14 +98,14 @@ Mody_2023_doxorubicin_dexrazoxane_static_mdamb468 <- function() {
     ec50_dexrazoxane  <- exp(lec50_dexrazoxane)
     hill_dox          <- exp(lhill_dox)
     hill_dexrazoxane  <- exp(lhill_dexrazoxane)
-    psi               <- exp(lpsi)
+    sf_kc50_combination               <- exp(lsf_kc50_combination)
 
     # Competitive interaction model, Eq 2. Each drug contributes a
     # psi-scaled, Hill-transformed concentration ratio; the two ratios
     # compete in a shared denominator that also carries the +1 for the
     # drug-free state.
-    ratio_dox         <- (CONC_DOXORUBICIN / (psi * ec50_dox))^hill_dox
-    ratio_dexrazoxane <- (CONC_DEXRAZOXANE / (psi * ec50_dexrazoxane))^hill_dexrazoxane
+    ratio_dox         <- (CONC_DOXORUBICIN / (sf_kc50_combination * ec50_dox))^hill_dox
+    ratio_dexrazoxane <- (CONC_DEXRAZOXANE / (sf_kc50_combination * ec50_dexrazoxane))^hill_dexrazoxane
 
     viability <- rbase *
       (1 - (imax_dox * ratio_dox + imax_dexrazoxane * ratio_dexrazoxane) /

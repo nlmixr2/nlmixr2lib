@@ -90,8 +90,6 @@ Majid_2024_lenvatinib <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfcap")
-
   compartmentData <- list(
     depot = list(
       analyte = "lenvatinib",
@@ -160,7 +158,7 @@ Majid_2024_lenvatinib <- function() {
     lq2        <- log(0.688);  label("Apparent inter-compartmental clearance Q2/F (V1/F <-> V3/F) at 73.2 kg (L/h)")  # Majid 2024 Table 1: Q2 = 0.688 L/h (%RSE 3.15)
     lka        <- log(0.803);  label("First-order absorption rate constant ka (1/h)")                            # Majid 2024 Table 1: Ka = 0.803 1/h (%RSE 4.36)
     ld1  <- log(1.27);   label("Duration of the zero-order input into the depot, D1 (h)")                  # Majid 2024 Table 1: D1 = 1.27 h (%RSE 3.61)
-    lfcap      <- log(0.882);  label("Relative bioavailability of capsule versus tablet (unitless)")             # Majid 2024 Table 1: F1 = 0.882 (%RSE 1.10)
+    lfdepot_capsule      <- log(0.882);  label("Relative bioavailability of capsule versus tablet (unitless)")             # Majid 2024 Table 1: F1 = 0.882 (%RSE 1.10)
 
     # ---- Allometric exponents. Both were held FIXED in the source control
     # stream (Text S1 $THETA slots 12 and 13 carry the FIX flag).
@@ -261,7 +259,7 @@ Majid_2024_lenvatinib <- function() {
 
     # Relative bioavailability: 1 for the tablet reference arm, 0.882 for
     # capsules (Table 1 footnote F1 = 1 * 0.882^FORM).
-    f(depot) <- exp(lfcap * FORM_CAPSULE)
+    f(depot) <- exp(lfdepot_capsule * FORM_CAPSULE)
 
     # Text S1 sets S2 = V2/1000, i.e. amounts in mg over volumes in L give
     # mg/L = ug/mL, and the factor 1000 converts to the reported ng/mL.

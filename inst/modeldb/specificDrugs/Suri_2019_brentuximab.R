@@ -3,7 +3,7 @@ Suri_2019_brentuximab <- function() {
   reference <- "Suri A, Mould DR, Song G, Collins GP, Endres CJ, Gomez-Navarro J, Venkatakrishnan K. Population Pharmacokinetic Modeling and Exposure-Response Assessment for the Antibody-Drug Conjugate Brentuximab Vedotin in Hodgkin's Lymphoma in the Phase III ECHELON-1 Study. Clin Pharmacol Ther. 2019;106(6):1268-1279. doi:10.1002/cpt.1530. PMCID PMC6896233."
   vignette <- "Suri_2019_brentuximab"
   paper_specific_compartments <- c("lag")
-  paper_specific_parameters <- c("lklag_mmae")
+  paper_specific_parameters <- c("lk_lag_central_mmae")
 
   units <- list(
     time = "h",
@@ -145,7 +145,7 @@ Suri_2019_brentuximab <- function() {
     lvp_mmae   <- log(17.7);   label("Apparent MMAE peripheral volume (L)")               # Suri 2019 Table 2: V2 17.7 (0.3% SE)
     lkd_mmae   <- log(0.0376); label("ADC target-binding rate constant forming MMAE; per umol of ADC (1/h)") # Suri 2019 Table 2: KD 0.0376 1/hour (0.3% SE)
     lalfm_mmae <- log(2.35);   label("Rate constant of the time-after-dose function on direct ADC to MMAE conversion (1/h)") # Suri 2019 Table 2: ALFM 2.35 1/hour (0.2% SE)
-    lklag_mmae <- log(4.51);   label("Lag-compartment transfer rate constant (1/h)")      # Suri 2019 Table 2: Klag 4.51 1/hour (0.3% SE)
+    lk_lag_central_mmae <- log(4.51);   label("Lag-compartment transfer rate constant (1/h)")      # Suri 2019 Table 2: Klag 4.51 1/hour (0.3% SE)
     # Suri 2019 Table 2: 'Fraction metabolized 1 FIX' (sparse data could not
     # inform it); multiplies the direct flux in model().
     fm_mmae    <- fixed(1);    label("Fraction of eliminated ADC converted directly to MMAE (fraction)")
@@ -194,7 +194,7 @@ Suri_2019_brentuximab <- function() {
     vp_mmae <- exp(lvp_mmae)
     kd      <- exp(lkd_mmae + etalkd_mmae)
     alfm    <- exp(lalfm_mmae)
-    klag    <- exp(lklag_mmae)
+    k_lag_central_mmae    <- exp(lk_lag_central_mmae)
 
     # 4. Micro-constants
     k10 <- cl_adc / v1_adc
@@ -227,8 +227,8 @@ Suri_2019_brentuximab <- function() {
     d/dt(peripheral1)      <-  k12 * central - k21 * peripheral1
     d/dt(peripheral2)      <-  k13 * central - k31 * peripheral2
     d/dt(target)           <- -kd * target * central
-    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - klag * lag
-    d/dt(central_mmae)     <-  klag * lag - (k40 + k45) * central_mmae + k54 * peripheral1_mmae
+    d/dt(lag)              <-  kd * target * central + fmt * k10 * central - k_lag_central_mmae * lag
+    d/dt(central_mmae)     <-  k_lag_central_mmae * lag - (k40 + k45) * central_mmae + k54 * peripheral1_mmae
     d/dt(peripheral1_mmae) <-  k45 * central_mmae - k54 * peripheral1_mmae
 
     # 7. Observations. Suri 2019 Figure 3a and 3c plot ADC and MMAE in uM, so

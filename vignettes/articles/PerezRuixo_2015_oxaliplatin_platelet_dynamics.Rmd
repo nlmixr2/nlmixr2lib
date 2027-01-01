@@ -65,7 +65,7 @@ surface area, sex, total proteins, and HIO carrier solution were
 tested as covariates on the PD model parameters and did not reach
 significance; only prior splenectomy was retained (multiplicative
 factor Phi = 0.475 on the platelet random-destruction rate constant
-`ks`).
+`kdeath_platelet`).
 
 `readModelDb("PerezRuixo_2015_oxaliplatin_platelet_dynamics")()$population`
 returns the same information programmatically.
@@ -80,23 +80,23 @@ The table below collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(prol)` with `(PLT0/PLT_total)^gamma` feedback | Eq. 1 | Methods paragraph before Eq. 1 |
-| 5-compartment Friberg-Bulitta transit chain, `d/dt(transit_i) = ktr * transit_{i-1} - ktr * transit_i - ks * transit_i` | Eqs. 2-3 | Methods paragraph "The differential equations governing the platelet dynamics model" |
+| 5-compartment Friberg-Bulitta transit chain, `d/dt(transit_i) = ktr * transit_{i-1} - ktr * transit_i - kdeath_platelet * transit_i` | Eqs. 2-3 | Methods paragraph "The differential equations governing the platelet dynamics model" |
 | `Prol0` initial condition | Eq. 4 | Methods paragraph "the amount in Prol at baseline" |
 | `PLT_total = sum(transit_i)` (transfusion contribution NOT retained) | Eq. 6 | Methods paragraph "the platelet counts measured are the sum" |
 | `kprol = kprol0 * (1 + SPmax * exp(-kp * (t - t_s)))` | Eq. 7 | Methods paragraph "CRS was assumed to increase kprol" |
 | `E_drug = alpha * Cp^beta` | Eq. 8 | Methods paragraph "the oxaliplatin plasma concentrations were assumed to inhibit" |
 | `lplt0 = log(237)` (x 10^9 cells/L) | PLT0 | Table I row "PTL 0 (x 10^9/L)" = 237 (RSE 3.72%) |
 | `lktr = log(7.09e-3)` (1/h) | ktr | Table I row "k tr (x 10^-3 /h)" = 7.09 (RSE 35.5%) |
-| `lks = log(8.86e-3)` (1/h; spleen-intact reference) | ks | Table I row "k s (x 10^-3 /h)" = 8.86 (RSE 16.8%) |
-| `lphi_splen = log(0.475)` | Splenectomy factor Phi | Table I row "Splenectomy factor (Phi)" = 0.475 (RSE 26.2%) |
+| `lkdeath_platelet = log(8.86e-3)` (1/h; spleen-intact reference) | ks | Table I row "k s (x 10^-3 /h)" = 8.86 (RSE 16.8%) |
+| `lsf_splen_kdeath_platelet = log(0.475)` | Splenectomy factor Phi | Table I row "Splenectomy factor (Phi)" = 0.475 (RSE 26.2%) |
 | `lgamma = log(0.621)` | gamma | Table I row "gamma" = 0.621 (RSE 45.9%) |
 | `lspmax = log(2.09)` | SPmax | Table I row "SP max" = 2.09 (RSE 49.6%) |
 | `lkp = log(3.43e-3)` (1/h) | kp | Table I row "k p (x 10^-3 /h)" = 3.43 (RSE 44.9%) |
-| `lalpha = log(0.881)` (L/mg) | alpha | Table I row "alpha (L/mg)" = 0.881 (RSE 17.2%) |
-| `lbeta = log(2.63)` | beta | Table I row "beta" = 2.63 (RSE 17.4%) |
+| `lslope_drug_effect = log(0.881)` (L/mg) | alpha | Table I row "alpha (L/mg)" = 0.881 (RSE 17.2%) |
+| `lpow_drug_effect = log(2.63)` | beta | Table I row "beta" = 2.63 (RSE 17.4%) |
 | `etalplt0 ~ 0.1028` (CV 32.9%) | omega_PLT0 | Table I IIV row "omega PLT 0" = 32.9% |
 | `etalktr ~ 0.2004` (CV 47.1%) | omega_ktr | Table I IIV row "omega k tr" = 47.1% |
-| `etalks ~ 0.4947` (CV 80.0%) | omega_ks | Table I IIV row "omega k s" = 80.0% |
+| `etalkdeath_platelet ~ 0.4947` (CV 80.0%) | omega_ks | Table I IIV row "omega k s" = 80.0% |
 | `etalkp ~ 0.5497` (CV 85.6%) | omega_kp | Table I IIV row "omega k p" = 85.6% |
 | `etalalpha ~ 0.2805` (CV 56.9%) | omega_alpha | Table I IIV row "omega alpha" = 56.9% |
 | `expSd = 0.255` ("additive on log-scale" CV 25.5%) | epsilon | Table I row "epsilon" = 25.5% (RSE 9.98%) |
@@ -116,7 +116,7 @@ event row:
   upstream Perez-Ruixo 2013 popPK (not packaged here); this vignette
   approximates it with a placeholder rise-and-decay profile.
 * `PRIOR_SPLEN` (0/1) -- prior splenectomy indicator. Multiplicative
-  effect on `ks` via `ks_i = ks * 0.475^PRIOR_SPLEN` (splenectomized
+  effect on `kdeath_platelet` via `ks_i = ks * 0.475^PRIOR_SPLEN` (splenectomized
   patients have 47.5% reduction in random platelet destruction,
   prolonging platelet lifespan from 3.23 to 7.78 days).
 
@@ -247,7 +247,7 @@ thrombocytopenia nadir around day 7 in HIO-treated arms, a rebound
 thrombocytosis peak around day 25, and a slow return to baseline by
 day 50. Splenectomized subjects should show a lower nadir and a
 higher peak than spleen-intact subjects (paper Discussion: 47.5%
-reduction in `ks` translates to a 2.1-fold longer platelet lifespan).
+reduction in `kdeath_platelet` translates to a 2.1-fold longer platelet lifespan).
 
 ```{r fig3-plot}
 sim_typ <- sim |>
@@ -429,9 +429,9 @@ ggplot(sim_stoch_q, aes(day, p50)) +
   paper's Eq. 4 states an approximate `transit_i = PLT0 / N_PLT`
   uniform initialization, which is NOT the exact steady state of a
   Friberg-Bulitta chain with per-compartment random-destruction rate
-  `ks`. The packaged model computes the exact geometric-decay SS
+  `kdeath_platelet`. The packaged model computes the exact geometric-decay SS
   `transit_i(0) = transit_1(0) * r_ss^(i-1)` with
-  `r_ss <- ktr / (ktr + ks)` and normalises so
+  `r_ss <- ktr / (ktr + kdeath_platelet)` and normalises so
   `sum(transit_i(0), i = 1..5) = PLT0` exactly. This preserves the
   paper's baseline platelet count as the pre-surgery equilibrium
   without transient drift. The `ic-check` chunk above verifies

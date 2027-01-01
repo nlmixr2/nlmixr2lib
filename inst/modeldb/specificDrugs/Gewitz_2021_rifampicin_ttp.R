@@ -118,42 +118,44 @@ Gewitz_2021_rifampicin_ttp <- function() {
     notes = "Gewitz 2021 Table 1 (rifampin column). HIV-positive 13%; smear grade 4+ 39%, 3+ 22%, 1+ 33%, negative 5%; productive cough 89%, non-productive 8%, none 4%; chest-radiograph extent limited 26%, moderate 41%, extensive 33%. MGIT TTP sampled at 2, 4, 6 and 8 weeks and then monthly to 24 weeks; pre-enrolment cultures excluded."
   )
 
+  paper_specific_parameters <- c("lttp_max", "lttp_t50", "lkrise_ttp")
+
   ini({
     # Table 2, rifampin final model. TTP in days, time on treatment in weeks.
     lrbase <- log(11.0); label("TTP at the asymptotic pre-treatment baseline (day)") # Table 2 final rifampin 'Baseline 11.0 (4)'
-    lrmax <- log(152); label("Maximum modelled TTP, reference covariates (day)") # Table 2 final rifampin 'Maximum 152 (11)'
-    lalpha <- log(0.739); label("Logistic rate of change of TTP with time on treatment (1/week)") # Table 2 final rifampin 'Time effect 0.739 (10)'
-    lt50 <- log(8.26); label("Time on treatment at half of the TTP rise, reference covariates (week)") # Table 2 final rifampin 'Time shift 8.26 (5)'
+    lttp_max <- log(152); label("Maximum modelled TTP, reference covariates (day)") # Table 2 final rifampin 'Maximum 152 (11)'
+    lkrise_ttp <- log(0.739); label("Logistic rate of change of TTP with time on treatment (1/week)") # Table 2 final rifampin 'Time effect 0.739 (10)'
+    lttp_t50 <- log(8.26); label("Time on treatment at half of the TTP rise, reference covariates (week)") # Table 2 final rifampin 'Time shift 8.26 (5)'
 
     # Covariate effects, multiplicative factors relative to the reference level.
-    cov_chest_xray_extent_limited_rmax <- 1.725; label("Limited chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 1 = 1.725 (61)'
-    cov_chest_xray_extent_extensive_rmax <- 0.666; label("Extensive chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 3 = 0.666 (21)'
-    cov_smear_low_rmax <- 1.801; label("Smear grade 1+ or negative on the maximum TTP (unitless)") # Table 2 'Maximum: smear grade, 1+ or 0 = 1.801 (37)'
-    cov_cough_nonproductive_t50 <- 0.784; label("Non-productive cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive cough = 0.784 (35)'
-    cov_cough_none_t50 <- 0.560; label("No cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, No cough = 0.560 (16)'
+    cov_chest_xray_extent_limited_ttp_max <- 1.725; label("Limited chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 1 = 1.725 (61)'
+    cov_chest_xray_extent_extensive_ttp_max <- 0.666; label("Extensive chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 3 = 0.666 (21)'
+    cov_smear_low_ttp_max <- 1.801; label("Smear grade 1+ or negative on the maximum TTP (unitless)") # Table 2 'Maximum: smear grade, 1+ or 0 = 1.801 (37)'
+    cov_cough_nonproductive_ttp_t50 <- 0.784; label("Non-productive cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive cough = 0.784 (35)'
+    cov_cough_none_ttp_t50 <- 0.560; label("No cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, No cough = 0.560 (16)'
 
     # IIV printed as %CV (Table 2 footnote c); omega^2 = log(1 + CV^2).
-    etalalpha ~ 0.11061 # Table 2 final rifampin 'Time effect' IIV 34.2% CV: log(1 + 0.342^2)
-    etalt50 ~ 0.06936 # Table 2 final rifampin 'Time shift' IIV 26.8% CV: log(1 + 0.268^2)
+    etalkrise_ttp ~ 0.11061 # Table 2 final rifampin 'Time effect' IIV 34.2% CV: log(1 + 0.342^2)
+    etalttp_t50 ~ 0.06936 # Table 2 final rifampin 'Time shift' IIV 26.8% CV: log(1 + 0.268^2)
 
     propSd <- 0.390; label("Proportional residual error (fraction)") # Table 2 final rifampin 'RUV 0.390 (3)'; proportional form identified from the Figure 2 VPC plateau
   })
 
   model({
     rbase <- exp(lrbase)
-    rmax <- exp(lrmax) *
-      cov_chest_xray_extent_limited_rmax^CHEST_XRAY_EXTENT_LIMITED *
-      cov_chest_xray_extent_extensive_rmax^CHEST_XRAY_EXTENT_EXTENSIVE *
-      cov_smear_low_rmax^SPUTUM_SMEAR_LOW
-    alpha <- exp(lalpha + etalalpha)
-    t50 <- exp(lt50 + etalt50) *
-      cov_cough_nonproductive_t50^COUGH_NONPRODUCTIVE *
-      cov_cough_none_t50^COUGH_NONE
+    ttp_max <- exp(lttp_max) *
+      cov_chest_xray_extent_limited_ttp_max^CHEST_XRAY_EXTENT_LIMITED *
+      cov_chest_xray_extent_extensive_ttp_max^CHEST_XRAY_EXTENT_EXTENSIVE *
+      cov_smear_low_ttp_max^SPUTUM_SMEAR_LOW
+    krise_ttp <- exp(lkrise_ttp + etalkrise_ttp)
+    ttp_t50 <- exp(lttp_t50 + etalttp_t50) *
+      cov_cough_nonproductive_ttp_t50^COUGH_NONPRODUCTIVE *
+      cov_cough_none_ttp_t50^COUGH_NONE
 
     # Supplementary Table 1, shifted logistic: t_assay = t_base +
     # (t_max - t_base) / (1 + exp(-alpha * (t_treatment - t_shift))).
     # Observations above the 44-day MGIT limit are right-censored (M3).
-    ttp <- rbase + (rmax - rbase) / (1 + exp(-alpha * (time - t50)))
+    ttp <- rbase + (ttp_max - rbase) / (1 + exp(-krise_ttp * (time - ttp_t50)))
 
     ttp ~ prop(propSd)
   })

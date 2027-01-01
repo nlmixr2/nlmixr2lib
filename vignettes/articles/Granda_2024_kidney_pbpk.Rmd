@@ -107,7 +107,7 @@ The same information is available programmatically via
 | 0.00036 (10^-6 cm/s -> dm/h) | `Papp = 0.00036*P_drug` | Huang & Isoherranen 2020 MATLAB |
 | 1.5 microvilli adjustment | `In_vitro_microvilli = 1.5` | Huang & Isoherranen 2020 MATLAB, citing Huang & Isoherranen 2018 |
 | Basolateral area = apical / 30 | `CL_PD_PX_basolateral = S_PT/30 * Papp` | Huang & Isoherranen 2020 MATLAB |
-| `fu_invitro` = 1 | `In_vitro_unionization = 1` | Huang & Isoherranen 2020 MATLAB (framework default) |
+| `f_unionized_invitro` = 1 | `In_vitro_unionization = 1` | Huang & Isoherranen 2020 MATLAB (framework default) |
 | `pka_base` = 1 | `pKa_b = 1` ("a very low number ... no ionization") | Huang & Isoherranen 2020 MATLAB |
 | `pka_acid` = 2 | **not reported anywhere**; model-identified | see *Assumptions and deviations* below |
 | `cl_hepatic`, `clreabs_api`, `clreabs_bsl`, `clint_met` = 0 | `CLh`, `CL_api_reabs`, `CL_bsl_reabs`, `CL_kidney_intrinsic` | Huang & Isoherranen 2020 MATLAB |
@@ -425,14 +425,14 @@ comparator values agree with the paper's.
   effectively zero", not a chemical constant, and `fixed(2)` simply encodes that.
   No pKa was taken from an external database or assumed.
 
-- **`fu_invitro` is the framework default, not a Granda value.** The intrinsic
+- **`f_unionized_invitro` is the framework default, not a Granda value.** The intrinsic
   permeability is `papp / fu_invitro / 1.5`. Granda 2024 does not report the
   un-ionized fraction in the transwell donor chamber, so the framework's own
   distributed default of 1 is used (`In_vitro_unionization = 1` in the Huang &
   Isoherranen 2020 MATLAB code). This is provably immaterial here: because the
   compounds behave as fully ionized acids, the passive terms it scales are
   already negligible, and re-running the Table 3 reproduction at
-  `fu_invitro` = 1, 0.5 and 0.2 gives identical results to four decimal places.
+  `f_unionized_invitro` = 1, 0.5 and 0.2 gives identical results to four decimal places.
 
 - **`CLint,sec` is the total across the three proximal-tubule subsegments.** The
   model divides the tabulated value by 3 before applying it to each subsegment,

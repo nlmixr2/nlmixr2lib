@@ -43,24 +43,10 @@ Goyal_2022_eCD4Ig_aav <- function() {
   paper_specific_compartments <- c("vaav", "iaav", "ada", "nk")
 
   paper_specific_parameters <- c(
-    "b50",
-    "rd",
-    "lambdad",
-    "betaAAV",
-    "deltaN",
-    "pAAV",
+    "prod_ecd4ig",
     "kexhaustion_ada",
-    "e50",
-    "n50",
-    "ktb",
-    "kbd",
-    "cb",
-    "cd",
-    "dAAV",
-    "deltaAAV",
-    "lambdaN",
-    "cN",
-    "TAAV",
+    "cells50_nk_expansion",
+    "cells_target_muscle",
     "VAAV0"
   )
 
@@ -106,53 +92,53 @@ Goyal_2022_eCD4Ig_aav <- function() {
 
   ini({
     # --- Estimated parameters: medians of the 8 fits (Table S11) ---
-    kbt <- fixed(156.3)
+    k12 <- fixed(156.3)
     label("Blood-to-tissue transfer rate kbt (1/day)") # Table S11 median: kbt = 156.3
-    b50 <- fixed(1.6)
+    km_ada_elimination <- fixed(1.6)
     label("eCD4Ig concentration for half-maximal ADA-mediated clearance b50 (ug/mL)") # Table S11 median: b50 = 1.6
-    rd <- fixed(311.15)
+    kprod_ada_max <- fixed(311.15)
     label("Maximum ADA production rate rd (not stated)") # Table S11 median: rd = 311.15
-    lambdad <- fixed(9.1)
+    kprod_ada_baseline <- fixed(9.1)
     label("Basal ADA production rate lambdad (not stated)") # Table S11 median: lambda_d = 9.1
-    tau <- fixed(17.3)
+    tlag_ada <- fixed(17.3)
     label("Delay before ADA induction/exhaustion tau (day)") # Table S11 median: tau = 17.3
     ec50_ada_feedback <- fixed(33.55)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S11 median: d50 = 33.55
-    betaAAV <- fixed(0.295e-24)
+    kinfect_aav <- fixed(0.295e-24)
     label("AAV transduction rate betaAAV (not stated)") # Table S11 median: beta_AAV = 0.295e-24
-    deltaN <- fixed(0.21)
+    kkill_transduced_nk <- fixed(0.21)
     label("NK-mediated transduced-cell death rate deltaN (1/cell/day)") # Table S11 median: delta_N = 0.21
-    pAAV <- fixed(14.3e3)
+    prod_ecd4ig <- fixed(14.3e3)
     label("eCD4Ig production rate per transduced cell pAAV (ug/cell/day)") # Table S11 median: p_AAV = 14.3e3
     kexhaustion_ada <- fixed(117.65)
     label("Maximum ADA exhaustion rate sd (not stated)") # Table S11 median: s_d = 117.65
-    e50 <- fixed(1.5e-6)
+    ec50_ada_exhaustion <- fixed(1.5e-6)
     label("eCD4Ig concentration for half-maximal ADA exhaustion e50 (ug/mL)") # Table S11 median: e_50 = 1.5e-6
-    zeta <- fixed(0.475)
+    kgrow_nk <- fixed(0.475)
     label("NK expansion rate zeta (1/cell/day)") # Table S11 median: zeta = 0.475
-    n50 <- fixed(150)
+    cells50_nk_expansion <- fixed(150)
     label("Transduced-cell level for half-maximal NK expansion n50 (cells)") # Table S11 median: n_50 = 1.5e2
 
     # --- Per-animal-constant estimates (effectively fixed in the fit) ---
-    ktb <- fixed(0.37)
+    k21 <- fixed(0.37)
     label("Tissue-to-blood transfer rate ktb (1/day)") # Table S11: ktb = 0.37 (all animals)
-    kbd <- fixed(0.07)
+    kel_ada_mediated <- fixed(0.07)
     label("Maximum ADA-mediated eCD4Ig clearance rate kbd (1/day)") # Table S11: kbd = 0.07 (all animals)
 
     # --- Fixed constants (Table S10 / S11 captions) ---
-    cb <- fixed(0.37)
+    kel <- fixed(0.37)
     label("eCD4Ig blood clearance rate cb (1/day)") # Table S11 caption: c_b = 0.37 (fixed from step 1)
-    cd <- fixed(0.0495)
+    kel_ada <- fixed(0.0495)
     label("ADA clearance rate cd (1/day)") # Table S11 caption: c_d = 0.0495 (fixed)
-    dAAV <- fixed(8.28)
+    kel_aav_vector <- fixed(8.28)
     label("AAV vector clearance rate dAAV (1/day)") # Table S10: d_AAV = 24 * 0.69/2 = 8.28 (2 h half-life)
-    deltaAAV <- fixed(0.0003)
+    kdeath_transduced <- fixed(0.0003)
     label("Transduced-cell natural death rate deltaAAV (1/day)") # Table S10: delta_AAV = 0.0003 (~10 y)
-    lambdaN <- fixed(0.0001)
+    kprod_nk <- fixed(0.0001)
     label("Basal NK-cell production rate lambdaN (cells/day)") # Table S10: lambda_N = 0.0001
-    cN <- fixed(0.04929)
+    kdeath_nk <- fixed(0.04929)
     label("NK-cell clearance rate cN (1/day)") # Table S10: c_N = 0.69/14 = 0.04929 (14 d half-life)
-    TAAV <- fixed(3.7e12)
+    cells_target_muscle <- fixed(3.7e12)
     label("Constant target muscle-cell pool TAAV (cells)") # Table S10: T_AAV = 3.7e12
     VAAV0 <- fixed(2.5e13)
     label("Administered AAV vector dose VAAV(0) (not stated)") # Table S10: V_AAV(0) = 2.5e13
@@ -166,26 +152,26 @@ Goyal_2022_eCD4Ig_aav <- function() {
   model({
     fb <- 60 * WT
 
-    rt <- rd * (t >= tau)
-    st <- kexhaustion_ada * (t >= tau)
+    rt <- kprod_ada_max * (t >= tlag_ada)
+    st <- kexhaustion_ada * (t >= tlag_ada)
 
-    d/dt(vaav) <- -betaAAV * vaav * TAAV - dAAV * vaav
-    d/dt(iaav) <- betaAAV * vaav * TAAV - deltaAAV * iaav - deltaN * nk * iaav
-    d/dt(central) <- pAAV * iaav - kbt * central + ktb * peripheral1 -
-      kbd * central * ada / (1 + central / (b50 * fb)) -
-      cb * central
-    d/dt(peripheral1) <- kbt * central - ktb * peripheral1
-    d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) -
-      st * central / (e50 * fb + central) - cd * ada
-    d/dt(nk) <- lambdaN + zeta * nk * iaav / (n50 + iaav) - cN * nk
+    d/dt(vaav) <- -kinfect_aav * vaav * cells_target_muscle - kel_aav_vector * vaav
+    d/dt(iaav) <- kinfect_aav * vaav * cells_target_muscle - kdeath_transduced * iaav - kkill_transduced_nk * nk * iaav
+    d/dt(central) <- prod_ecd4ig * iaav - k12 * central + k21 * peripheral1 -
+      kel_ada_mediated * central * ada / (1 + central / (km_ada_elimination * fb)) -
+      kel * central
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+    d/dt(ada) <- kprod_ada_baseline + rt * central / (ec50_ada_feedback * fb + central) -
+      st * central / (ec50_ada_exhaustion * fb + central) - kel_ada * ada
+    d/dt(nk) <- kprod_nk + kgrow_nk * nk * iaav / (cells50_nk_expansion + iaav) - kdeath_nk * nk
 
     vaav(0) <- VAAV0
     iaav(0) <- 0
-    ada(0) <- lambdad / cd # Ad(0) = lambda_d / c_d
-    nk(0) <- lambdaN / cN # ENK(0) = lambda_N / c_N
+    ada(0) <- kprod_ada_baseline / kel_ada # Ad(0) = lambda_d / c_d
+    nk(0) <- kprod_nk / kdeath_nk # ENK(0) = lambda_N / c_N
 
     Cc <- central / fb
-    lambdaA <- pAAV * iaav # instantaneous eCD4Ig production rate (ug/day)
+    lambdaA <- prod_ecd4ig * iaav # instantaneous eCD4Ig production rate (ug/day)
 
     log10_Cc <- log10(Cc)
     log10_ada <- log10(ada)

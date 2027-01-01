@@ -121,21 +121,21 @@ in-file comment naming its source. They are collected here for review.
 | `lvp2` | V4/F | 94.7 L | Table 3 |
 | `lq2` | Q4/F | 21.8 L/h | Table 3 |
 | `ld1` | D2 | 45.1 h | Table 3 |
-| `logitffo` | Logit F1 | 1.4 | Table 3; equation (a) |
+| `logitf_first_order` | Logit F1 | 1.4 | Table 3; equation (a) |
 | `ltlag_tab` | Lag1_tab | 0.212 h | Table 3; equation (c) |
 | `ltlag_cap` | Lag1_cap | 0.46 h | Table 3; equation (c) |
 | `lcl_time_emax` | Imax | -1.54 (log scale) | Table 3; equation (e) |
 | `lcl_t50` | T50 | 67.4 h | Table 3; equation (e) |
 | `cl_time_hill` | Hill | 5 (fixed) | Sect. 3.2 ("a Hill parameter fixed at five"); equation (e) |
 | `cov_wt_cl` | CL0_BBW | 0.00585 /kg | Table 3; equation (d) |
-| `cov_wt_logitffo` | F1_BBW | -1.11 | Table 3; equation (a) |
+| `cov_wt_logitf_first_order` | F1_BBW | -1.11 | Table 3; equation (a) |
 | `cov_dose_cl_time_emax` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
 | `cov_pacl_cl_time_emax` | Imax_pacl | 1.15 | Table 3; equation (f) |
 | `etalcl` | CL0/F BSV | 39.3% CV | Table 3 |
 | `etalvc` | V2/F BSV | 114% CV | Table 3 |
 | `etalcl_time_emax` | Imax BSV | 70.6% CV | Table 3 |
 | `etaltlag` | Lag1 BSV | 63% CV | Table 3 |
-| `etalogitffo` | Logit F1 BSV | 96.2% CV | Table 3; additive on the logit scale per Sect. 3.2 |
+| `etalogitf_first_order` | Logit F1 BSV | 96.2% CV | Table 3; additive on the logit scale per Sect. 3.2 |
 | `etalka`, `etald1` | Ka, D2 BSV | 15% CV (fixed) | Table 3 footnote |
 | `expSd` | RUV proportional | 43.9% CV | Table 3 |
 | `addSd` | RUV additive | 0.504 ug/L | Table 3 |
@@ -248,7 +248,7 @@ claim("Apparent volume of distribution at steady state (Vss = V2 + V3 + V4)",
       255.6, Vss, 0.2, "L")
 
 # Fraction absorbed by the first-order route at the 67 kg reference weight.
-ffo_ref <- 1 / (1 + exp(-p[["logitffo"]]))
+ffo_ref <- 1 / (1 + exp(-p[["logitf_first_order"]]))
 claim("Fraction of the dose absorbed by the first-order route at 67 kg",
       0.80, ffo_ref, 0.01, "fraction")
 

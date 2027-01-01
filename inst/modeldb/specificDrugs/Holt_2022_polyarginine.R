@@ -113,7 +113,7 @@ Holt_2022_polyarginine <- function() {
     #   C1        1.40     5.2          -10.57   escape
     #   C2        1.60     4.0          -10.40   escape
     #   C3        3.00     6.0          -10.30   escape
-    r <- fixed(0.1); label("Bacterial growth rate, condition A1 (1/h)")                     # Table EV3 condition A1: r = 0.1 /h. Range 0.1-3 /h across A1-C3
+    kgrow <- fixed(0.1); label("Bacterial growth rate, condition A1 (1/h)")                     # Table EV3 condition A1: r = 0.1 /h. Range 0.1-3 /h across A1-C3
     bmax <- fixed(5e5); label("Maximum (carrying-capacity) bacterial concentration (CFU/uL)") # Table EV2: Bmax = 5e5 CFU/uL
     kdeath_bacteria <- fixed(1e-13); label("Bacterial death rate constant (uL/h)")                        # Table EV2: a = 1e-13 uL/h (held constant within the system)
 
@@ -138,7 +138,7 @@ Holt_2022_polyarginine <- function() {
     act <- kcat * bacteria * locked / (km + locked)
 
     # Eq 1.1: logistic growth minus unlocked-drug-dependent killing.
-    d/dt(bacteria) <- r * bacteria * (1 - bacteria / bmax) - kdeath_bacteria * bacteria * unlocked
+    d/dt(bacteria) <- kgrow * bacteria * (1 - bacteria / bmax) - kdeath_bacteria * bacteria * unlocked
     # Eq 1.2: locked prodrug consumed by activation (no source term).
     d/dt(locked) <- -act
     # Eq 1.3: unlocked drug produced by activation, lost by bacteria-dependent decay.

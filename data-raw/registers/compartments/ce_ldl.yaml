@@ -1,0 +1,7 @@
+names:
+- ce_ldl
+role: 'Cholesteryl ester carried in LDL particles, expressed as free-cholesterol mass (mg/dL); a mass-balance state of lipoprotein QSP models. LDL-cholesterol as measured is the `ldl` output.'
+example_models: Lu_2015_RG7232_qsp.R
+notes: 'Named in <cargo>_<particle> order (cargo first, particle class second), never the reverse, so a later model adding IDL, Lp(a) or an HDL2/HDL3 split extends the pattern (`ce_idl`, `apob_lpa`, `ce_hdl2`) instead of inverting it.'
+gloss: canonical LDL cholesteryl-ester state
+section: Lab values and endogenous biomarker compartments

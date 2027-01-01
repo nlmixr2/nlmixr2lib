@@ -14,5 +14,10 @@ example_models:
 - Sier_2017_estradiol_liverode_pbpk.R
 - Xu_2020_clopidogrel_pbpk.R
 - Schulz_2022_voriconazole_rcyp2c19.R
+former_names:
+- name: a3a4
+  now: abund_cyp3a4
+  models: 1
+  step: short-names
 gloss: canonical hepatic enzyme abundance, by enzyme
 section: Paper-named mechanistic parameters

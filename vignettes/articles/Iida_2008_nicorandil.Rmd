@@ -71,7 +71,7 @@ collects the trace in one place for review.
 | `cov_wt_q`  = fixed(0.75) | Allometric exponent on Q | Equation 5 covers all clearance terms |
 | `cov_wt_vp` = fixed(1.0) | Allometric exponent on V2 | Holford 1996 [11]; canonical 1.0 on volumes |
 | `lrbase` = log(25.6) | S0 = 25.6 mmHg | Table 2 POP_S0 row |
-| `lsss` = log(19.5) | Sss = 19.5 mmHg | Table 2 POP_Sss row |
+| `lrbase_asymptote` = log(19.5) | Sss = 19.5 mmHg | Table 2 POP_Sss row |
 | `ltprog` = log(5.83) | Tprog = 5.83 h | Table 2 POP_TPROG row |
 | `limax` = log(11.7) | Magnitude of inhibitory Emax | Table 2 POP_Emax = -11.7 mmHg |
 | `lec50` = log(423) | EC50 = 423 ng/mL | Table 2 POP_EC50 = 423 ug/L |

@@ -38,20 +38,16 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
   # Initial oxaliplatin is added to unbound plasma Pt at time 0 (closed tube).
-  dosing <- c("plasma_free")
+  dosing <- c("plasma_unbound")
 
   paper_specific_compartments <- c(
-    "plasma_free",
+    "plasma_unbound",
     "plasma_bound",
-    "rbc_free",
+    "rbc_unbound",
     "rbc_bound"
   )
 
   paper_specific_parameters <- c(
-    "lkb_plasma_human",
-    "lkb_plasma_mouse",
-    "lkb_plasma_rat",
-    "lkb_rbc_human",
     "hemoglobin_rbc_human",
     "hemoglobin_rbc_mouse",
     "hemoglobin_rbc_rat",
@@ -64,7 +60,7 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
   )
 
   compartmentData <- list(
-    plasma_free = list(
+    plasma_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "plasma",
@@ -76,7 +72,7 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    rbc_free = list(
+    rbc_unbound = list(
       analyte = "unbound platinum (oxaliplatin-derived)",
       units = "umol",
       specimen = "blood cell",
@@ -144,18 +140,18 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
   ini({
     # Joint inter-species fits, full datasets (Table 1, Strategy 3)
     # Species-specific plasma Pt protein binding rate constants (1/h)
-    lkb_plasma_human <- log(1.18); label("Human plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Human kbp = 1.18 [0.92, 2.85] h^-1
-    lkb_plasma_mouse <- log(0.49); label("Mouse plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Mouse kbp = 0.49 [0.06, 1.36] h^-1
-    lkb_plasma_rat <- log(0.39); label("Rat plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Rat kbp = 0.39 [0.21, 0.62] h^-1
+    lkon_plasma_human <- log(1.18); label("Human plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Human kbp = 1.18 [0.92, 2.85] h^-1
+    lkon_plasma_mouse <- log(0.49); label("Mouse plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Mouse kbp = 0.49 [0.06, 1.36] h^-1
+    lkon_plasma_rat <- log(0.39); label("Rat plasma platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Rat kbp = 0.39 [0.21, 0.62] h^-1
 
     # Shared physiologically scaled biochemical parameters, anchored at Human
     # Table 1 values and scaled to mouse/rat by Table S2 physiological ratios
     # (Equations 2-4): reproduces Table 1 Mouse/Rat values within 0.3% rounding
-    lkb_rbc_human <- log(8.95); label("Human RBC platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Human kb = 8.95 [2.95, 67.09] h^-1 (Mouse 7.70, Rat 7.76)
-    lku_plasma <- log(0.14); label("Species-independent plasma platinum unbinding rate constant (1/h)") # Table 1 Joint inter-species fits (full), kup = 0.14 [0.00, 0.37] h^-1
-    lku_rbc <- log(1.31); label("Species-independent RBC platinum unbinding rate constant (1/h)") # Table 1 Joint inter-species fits (full), ku = 1.31 [0.17, 5.48] h^-1
-    lclin_rbc_human <- log(2.12); label("Human plasma-to-RBC platinum uptake clearance (mL/h)") # Table 1 Joint inter-species fits (full), Human kin = 2.12 [1.35, 3.28] mL/h (Mouse 2.29, Rat 1.94)
-    lclef_rbc_human <- log(1.61); label("Human RBC-to-plasma platinum efflux clearance (mL/h)") # Table 1 Joint inter-species fits (full), Human kout = 1.61 [0.11, 9.35] mL/h (Mouse 1.73, Rat 1.47)
+    lkon_rbc_human <- log(8.95); label("Human RBC platinum binding rate constant (1/h)") # Table 1 Joint inter-species fits (full), Human kb = 8.95 [2.95, 67.09] h^-1 (Mouse 7.70, Rat 7.76)
+    lkoff_plasma <- log(0.14); label("Species-independent plasma platinum unbinding rate constant (1/h)") # Table 1 Joint inter-species fits (full), kup = 0.14 [0.00, 0.37] h^-1
+    lkoff_rbc <- log(1.31); label("Species-independent RBC platinum unbinding rate constant (1/h)") # Table 1 Joint inter-species fits (full), ku = 1.31 [0.17, 5.48] h^-1
+    lcl_influx_rbc_human <- log(2.12); label("Human plasma-to-RBC platinum uptake clearance (mL/h)") # Table 1 Joint inter-species fits (full), Human kin = 2.12 [1.35, 3.28] mL/h (Mouse 2.29, Rat 1.94)
+    lcl_efflux_rbc_human <- log(1.61); label("Human RBC-to-plasma platinum efflux clearance (mL/h)") # Table 1 Joint inter-species fits (full), Human kout = 1.61 [0.11, 9.35] mL/h (Mouse 1.73, Rat 1.47)
 
     # Whole-blood incubation volume and species physiological constants
     # (Supplement S1 Tables S1-S2; Supplement S2 global_variables.m)
@@ -195,38 +191,38 @@ Catozzi_2023_oxaliplatin_exvivo_pbpk <- function() {
     v_rbc <- hct * v_blood
 
     # 2. Physiologically scaled species parameters (Equations 1-4)
-    kb_plasma <- is_human * exp(lkb_plasma_human) +
-      SPECIES_MOUSE * exp(lkb_plasma_mouse) +
-      SPECIES_RAT * exp(lkb_plasma_rat)
-    kb_rbc <- exp(lkb_rbc_human) * (hgb / hemoglobin_rbc_human)
-    ku_plasma <- exp(lku_plasma)
-    ku_rbc <- exp(lku_rbc)
-    clin_rbc <- exp(lclin_rbc_human) * (rbc_area / rbc_area_human)
-    clef_rbc <- exp(lclef_rbc_human) * (rbc_area / rbc_area_human)
+    kon_plasma <- is_human * exp(lkon_plasma_human) +
+      SPECIES_MOUSE * exp(lkon_plasma_mouse) +
+      SPECIES_RAT * exp(lkon_plasma_rat)
+    kon_rbc <- exp(lkon_rbc_human) * (hgb / hemoglobin_rbc_human)
+    koff_plasma <- exp(lkoff_plasma)
+    koff_rbc <- exp(lkoff_rbc)
+    clin_rbc <- exp(lcl_influx_rbc_human) * (rbc_area / rbc_area_human)
+    clef_rbc <- exp(lcl_efflux_rbc_human) * (rbc_area / rbc_area_human)
 
     # 3. Concentrations in umol/mL (or %/mL when amt = 100)
-    c_plasma_free_ml <- plasma_free / v_plasma
+    c_plasma_unbound_ml <- plasma_unbound / v_plasma
     c_plasma_bound_ml <- plasma_bound / v_plasma
-    c_rbc_free_ml <- rbc_free / v_rbc
+    c_rbc_unbound_ml <- rbc_unbound / v_rbc
     c_rbc_bound_ml <- rbc_bound / v_rbc
 
     # 4. ODE system (amount form of Supplement S1 Section 1.1 Eqs. 1-4)
-    d/dt(plasma_free) <- clef_rbc * c_rbc_free_ml - clin_rbc * c_plasma_free_ml +
-      ku_plasma * plasma_bound - kb_plasma * plasma_free
-    d/dt(plasma_bound) <- kb_plasma * plasma_free - ku_plasma * plasma_bound
-    d/dt(rbc_free) <- clin_rbc * c_plasma_free_ml - clef_rbc * c_rbc_free_ml +
-      ku_rbc * rbc_bound - kb_rbc * rbc_free
-    d/dt(rbc_bound) <- kb_rbc * rbc_free - ku_rbc * rbc_bound
+    d/dt(plasma_unbound) <- clef_rbc * c_rbc_unbound_ml - clin_rbc * c_plasma_unbound_ml +
+      koff_plasma * plasma_bound - kon_plasma * plasma_unbound
+    d/dt(plasma_bound) <- kon_plasma * plasma_unbound - koff_plasma * plasma_bound
+    d/dt(rbc_unbound) <- clin_rbc * c_plasma_unbound_ml - clef_rbc * c_rbc_unbound_ml +
+      koff_rbc * rbc_bound - kon_rbc * rbc_unbound
+    d/dt(rbc_bound) <- kon_rbc * rbc_unbound - koff_rbc * rbc_bound
 
     # 5. Outputs: concentrations in umol/L (= 1000 * umol/mL) and total pool amounts
-    Cc_free <- c_plasma_free_ml * 1000
+    Cc_unbound <- c_plasma_unbound_ml * 1000
     Cc_bound <- c_plasma_bound_ml * 1000
-    Cc <- (c_plasma_free_ml + c_plasma_bound_ml) * 1000
-    Crbc_free <- c_rbc_free_ml * 1000
+    Cc <- (c_plasma_unbound_ml + c_plasma_bound_ml) * 1000
+    Crbc_unbound <- c_rbc_unbound_ml * 1000
     Crbc_bound <- c_rbc_bound_ml * 1000
-    Crbc <- (c_rbc_free_ml + c_rbc_bound_ml) * 1000
-    Aplasma_total <- plasma_free + plasma_bound
-    Arbc_total <- rbc_free + rbc_bound
+    Crbc <- (c_rbc_unbound_ml + c_rbc_bound_ml) * 1000
+    Aplasma_total <- plasma_unbound + plasma_bound
+    Arbc_total <- rbc_unbound + rbc_bound
 
     Cc ~ prop(propSd)
   })

@@ -90,8 +90,8 @@ Xie_2000_m3g_rat <- function() {
     lcl_bbb_influx_density       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in without probenecid; per g-brain (L/min/g)")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
     lcl_bbb_efflux_density      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out; per g-brain (L/min/g)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
     lq_brain         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2; per g-brain (L/min/g)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
-    lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1; per g-brain (L/g)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
-    lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2; per g-brain (L/g)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
+    lv_brain_csf_unbound       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1; per g-brain (L/g)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
+    lv_brain_deep_unbound       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2; per g-brain (L/g)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
 
     # ------------------------------------------------------------------
     # Probenecid covariate effect on CL_u,in. Xie 2000 fits separate
@@ -134,8 +134,8 @@ Xie_2000_m3g_rat <- function() {
     cl_bbb_influx_density   <- exp(lcl_bbb_influx_density + cov_conmed_probenecid_cl_bbb_influx_density * CONMED_PROBENECID + etalcl_bbb_influx_density)
     cl_bbb_efflux_density  <- exp(lcl_bbb_efflux_density + etalcl_bbb_efflux_density)
     q_brain     <- exp(lq_brain)
-    vubr1   <- exp(lvubr1)
-    vubr2   <- exp(lvubr2)
+    v_brain_csf_unbound   <- exp(lv_brain_csf_unbound)
+    v_brain_deep_unbound   <- exp(lv_brain_deep_unbound)
 
     # ---- Plasma elimination rate ----
     kel <- cl / vc
@@ -148,8 +148,8 @@ Xie_2000_m3g_rat <- function() {
     # amount to V_u,br (the latter has units of L/g-brain), giving
     # uM = umol/L on the same scale as Cu_pl.
     Cc     <- central     / vc
-    cu_br_csf <- brain_csf   / vubr1
-    cu_br_dp  <- brain_deep  / vubr2
+    c_brain_csf_unbound <- brain_csf   / v_brain_csf_unbound
+    c_brain_deep_unbound  <- brain_deep  / v_brain_deep_unbound
 
     # ---- ODE system (Xie 2000 Model B, equation 2, plus a one-cmt
     # plasma upstream representing Model A; paper Discussion p1789
@@ -158,9 +158,9 @@ Xie_2000_m3g_rat <- function() {
     # into the central ODE).
     d/dt(central)    <- -kel * central
     d/dt(brain_csf)  <-  cl_bbb_influx_density  * Cc -
-                         cl_bbb_efflux_density * cu_br_csf -
-                         q_brain    * (cu_br_csf - cu_br_dp)
-    d/dt(brain_deep) <-  q_brain    * (cu_br_csf - cu_br_dp)
+                         cl_bbb_efflux_density * c_brain_csf_unbound -
+                         q_brain    * (c_brain_csf_unbound - c_brain_deep_unbound)
+    d/dt(brain_deep) <-  q_brain    * (c_brain_csf_unbound - c_brain_deep_unbound)
 
     # ---- Observation: unbound M3G in brain ECF (paper-named output) ----
     # The plasma concentration Cc is computed above for diagnostic /
@@ -169,7 +169,7 @@ Xie_2000_m3g_rat <- function() {
     # fit (Model B, Table 3). The plasma error model belonging to Model A
     # is not tabulated in the published paper, so a plasma observation
     # with an invented residual-error magnitude would not be source-traceable.
-    Cbrain_csf <- cu_br_csf
+    Cbrain_csf <- c_brain_csf_unbound
     Cbrain_csf ~ prop(propSd)
   })
 }

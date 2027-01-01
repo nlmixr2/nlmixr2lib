@@ -112,8 +112,8 @@ Every state in the five-ODE system is a molar **amount** in `nmol`, time is in
 | `d/dt(target)` | `-kdeg * target` | `(1/h) * nmol` | `nmol/h` |
 | `d/dt(complex)` | `kon * (central / vc) * target - (kint + koff) * complex` | `nmol/h` | `nmol/h` |
 | `Cc` | `central / vc` | `nmol / L` | `nM` |
-| `Cfree_target` | `target / vc` | `nmol / L` | `nM` |
-| `Ctotal_target` | `(target + complex) / vc` | `nmol / L` | `nM` |
+| `Ctarget_unbound` | `target / vc` | `nmol / L` | `nM` |
+| `Ctarget_total` | `(target + complex) / vc` | `nmol / L` | `nM` |
 
 To compare against Figures 9-11 (which plot concentrations in `pg/mL`), molar
 concentrations are converted using the molecular weights explicitly stated in
@@ -128,7 +128,7 @@ subsystem across all three species: drug-free steady-state hold, perturbation
 recovery, and symbolic/numerical flux balance. Because mouse baseline `target`
 is `1.924e-8 nmol` (comparable to rxode2's default `atol = 1e-8`), all solves
 pass `rtol = 1e-10, atol = 1e-14`. Because the models declare three endpoints
-(`Cc`, `Cfree_target`, `Ctotal_target`), observation rows carry
+(`Cc`, `Ctarget_unbound`, `Ctarget_total`), observation rows carry
 `cmt = NA_character_` and `dvid = 1L`, and rxode2 returns all three derived
 observables as columns on every observation row.
 
@@ -175,7 +175,7 @@ ss_rows <- lapply(seq_len(nrow(species_specs)), function(i) {
   )
   s <- rxode2::rxSolve(models[[sp]], events = ev, rtol = 1e-10, atol = 1e-14) |>
     as.data.frame()
-  rel_drift <- max(abs(s$Cfree_target - species_specs$bl_nM[i])) / species_specs$bl_nM[i]
+  rel_drift <- max(abs(s$Ctarget_unbound - species_specs$bl_nM[i])) / species_specs$bl_nM[i]
   flux_ss <- species_specs$ksyn[i] - species_specs$kdeg[i] * species_specs$r0_nmol[i]
   tibble::tibble(
     Species = sp,
@@ -220,13 +220,13 @@ perturb_df <- lapply(seq_len(nrow(species_specs)), function(i) {
     rtol = 1e-10, atol = 1e-14
   ) |>
     as.data.frame() |>
-    dplyr::mutate(Species = sp, Perturbation = "0.5 x R0", Ratio = Cfree_target / bl)
+    dplyr::mutate(Species = sp, Perturbation = "0.5 x R0", Ratio = Ctarget_unbound / bl)
   s_high <- rxode2::rxSolve(
     models[[sp]], events = ev, inits = c(target = 2.0 * r0),
     rtol = 1e-10, atol = 1e-14
   ) |>
     as.data.frame() |>
-    dplyr::mutate(Species = sp, Perturbation = "2.0 x R0", Ratio = Cfree_target / bl)
+    dplyr::mutate(Species = sp, Perturbation = "2.0 x R0", Ratio = Ctarget_unbound / bl)
   dplyr::bind_rows(s_low, s_high)
 }) |>
   dplyr::bind_rows()
@@ -300,14 +300,14 @@ solve_species <- function(mod, ev, sp_label) {
   if (is.null(s$id)) s$id <- 1L
   # Guard against tiny negative ODE undershoot
   stopifnot(all(s$Cc >= -1e-6 * max(s$Cc, na.rm = TRUE)))
-  stopifnot(all(s$Cfree_target > 0))
-  stopifnot(all(s$Ctotal_target >= s$Cfree_target - 1e-12))
+  stopifnot(all(s$Ctarget_unbound > 0))
+  stopifnot(all(s$Ctarget_total >= s$Ctarget_unbound - 1e-12))
   s |>
     dplyr::mutate(
       species     = sp_label,
       Cc_pgml     = pmax(Cc, 0) * mw_mab,
-      Cfree_pgml  = Cfree_target * mw_il11,
-      Ctotal_pgml = Ctotal_target * mw_il11
+      Cfree_pgml  = Ctarget_unbound * mw_il11,
+      Ctotal_pgml = Ctarget_total * mw_il11
     )
 }
 
@@ -709,7 +709,7 @@ nca_check |>
 
 6. **Deterministic forward simulation and unreported error model.** No IIV or
    residual-error values are reported in Myzithras et al. (2022); the residual
-   error parameters (`propSd`, `propSd_Cfree_target`, `propSd_Ctotal_target`)
+   error parameters (`propSd`, `propSd_Ctarget_unbound`, `propSd_Ctarget_total`)
    are therefore set to `fixed(0)`.
 
 7. **ODE solver tolerances.** Because mouse baseline `target` is

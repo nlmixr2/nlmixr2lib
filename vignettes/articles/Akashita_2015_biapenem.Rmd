@@ -60,7 +60,7 @@ The same information is available programmatically via
 | `lkel` | k10 = 0.39 1/h | Table 3 mean (SD 0.22) |
 | `lk12` | k12 = 0.75 1/h | Table 3 mean (SD 0.71) |
 | `lk21` | k21 = 0.95 1/h | Table 3 mean (SD 0.27) |
-| `sc` | 1.00, fixed | Table 2 mean SC (SD 0.06); Results |
+| `sieving` | 1.00, fixed | Table 2 mean SC (SD 0.06); Results |
 | `etalvc`, `etalkel`, `etalk12`, `etalk21` | log(CV^2 + 1) of Table 3 SD / mean | Table 3 |
 | `propSd` | 0, fixed | not reported |
 | `RRT_CRRT_EFFLUENT_FLOW` | QF + QD, mL/h | Methods 'CHDF' |
@@ -543,7 +543,7 @@ stopifnot(all(diff(gfrScen$mic8) < 0), all(diff(gfrScen$mic4) <= 0))
   separately, with the moments of `alpha` and `beta` derived from the Table 3
   individual estimates. The variability rests on seven patients and the paper
   notes that it may be overstated relative to a population analysis.
-* **Sieving coefficient.** `sc` is fixed to the non-compartmental mean 1.00
+* **Sieving coefficient.** `sieving` is fixed to the non-compartmental mean 1.00
   from Table 2. In the compartmental fits each patient's `k13` was estimated;
   the patient-level reconstruction above sets the effluent flow so that
   `(QF + QD) x SC` equals each patient's Table 3 CHDF clearance.

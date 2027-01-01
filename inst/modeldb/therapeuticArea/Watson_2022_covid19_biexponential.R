@@ -28,8 +28,6 @@ Watson_2022_covid19_biexponential <- function() {
   )
   vignette <- "Watson_2022_covid19_viral_clearance"
 
-  paper_specific_parameters <- c("nu")
-
   units <- list(
     time = "day",
     dosing = "no dosing (untreated natural-history viral dynamics)",
@@ -68,11 +66,11 @@ Watson_2022_covid19_biexponential <- function() {
   ini({
     e0_fast <- 5.572
     label("Population intercept of the fast clearance phase A0 (log10 copies/mL)") # Model 2 posterior mean of 'intercept[2]' = 5.572 (deposited Rout/mod_2.RData); Suppl. Figure 1 panel A0, orange
-    lalpha <- log(1.056)
+    lkdecay_viral_fast <- log(1.056)
     label("Population rate of the fast clearance phase alpha (1/day)") # Model 2 posterior mean of 'coef[2]' = 1.056; Suppl. Figure 1 panel alpha, orange
     e0_slow <- 1.421
     label("Population intercept of the persistence phase B0 (log10 copies/mL)") # Model 2 posterior mean of 'intercept[1]' = 1.421; Suppl. Figure 1 panel B0, orange
-    lbeta <- log(0.2051)
+    lkdecay_viral_slow <- log(0.2051)
     label("Population rate of the persistence phase beta (1/day)") # Model 2 posterior mean of 'coef[1]' = 0.2051; Suppl. Figure 1 panel beta, orange
 
     # Random-effect SDs (Stan 'sigmasq_u', used as SDs in diag_pre_multiply)
@@ -80,7 +78,7 @@ Watson_2022_covid19_biexponential <- function() {
     # posterior-mean correlations r12 0.2947, r13 0.3009, r14 -0.1654,
     # r23 0.3449, r24 -0.1230, r34 0.2247; cov_ij = r_ij * sd_i * sd_j.
     # Suppl. Figure 1 panels sigma_u1 to sigma_u4, orange.
-    etae0_fast + etalalpha + etae0_slow + etalbeta ~ c(
+    etae0_fast + etalkdecay_viral_fast + etae0_slow + etalkdecay_viral_slow ~ c(
       0.75273,
       0.12672, 0.24562,
       0.30779, 0.20153, 1.39004,
@@ -89,22 +87,22 @@ Watson_2022_covid19_biexponential <- function() {
 
     addSd <- 0.7202
     label("Scale of the Student-t residual error on log10 viral load sigma (log10 copies/mL)") # Model 2 posterior mean of 'sigma_vl' = 0.7202; Suppl. Figure 1 panel sigma, orange
-    nu <- 5.524
+    dof_resid <- 5.524
     label("Degrees of freedom of the Student-t residual error k (unitless)") # Model 2 posterior mean of 't_dof' = 5.524; Suppl. Figure 1 panel k, orange
   })
 
   model({
     e0_fast_i <- e0_fast + etae0_fast
-    alpha <- exp(lalpha + etalalpha)
+    kdecay_viral_fast <- exp(lkdecay_viral_fast + etalkdecay_viral_fast)
     e0_slow_i <- e0_slow + etae0_slow
-    beta <- exp(lbeta + etalbeta)
+    kdecay_viral_slow <- exp(lkdecay_viral_slow + etalkdecay_viral_slow)
 
     # Equation 3 with the random effects of the hierarchical model:
     # f(t) = log(exp(A0 + theta_1 - alpha * exp(theta_2) * t) +
     #            exp(B0 + theta_3 - beta * exp(theta_4) * t))
     # The log and exp are natural, applied to log10 quantities, exactly as
     # in the authors' Stan code (log_sum_exp).
-    log10_viral_load <- log(exp(e0_fast_i - alpha * t) + exp(e0_slow_i - beta * t))
-    log10_viral_load ~ add(addSd) + dt(nu)
+    log10_viral_load <- log(exp(e0_fast_i - kdecay_viral_fast * t) + exp(e0_slow_i - kdecay_viral_slow * t))
+    log10_viral_load ~ add(addSd) + dt(dof_resid)
   })
 }

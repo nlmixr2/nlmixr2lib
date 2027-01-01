@@ -83,25 +83,25 @@ Model Code).
 | `lnendomouse` (Tg32 endothelial-cell number) | 1.422E9, fixed | Table 1 (14.2E8); Madonna `Total_Endothelial_Cell` |
 | `lkdratio` (Kd pH 7.4 / Kd pH 6.0) | 220.11 | Table 1 (220); Madonna `KD7_WT / KD6_WT` = 154077 / 700 |
 | `lkonratio` (first / second FcRn association) | 83.7 | Table 1 |
-| `lkd6` (Kd, pH 6.0) | 700 nM, fixed | Methods, "binding affinity value of 700 nM for pH 6.0" |
-| `lkon6` (k_on, pH 6.0) | 80.6 1/uM/h, fixed | Methods, k_on_1st = 8.06E+7 1/M/h |
-| `lkon7` (k_on, pH 7.4) | 3.22 1/uM/h, fixed | Madonna `k_on_7_EXG` = 1.61E7 / 5 1/M/h |
-| `lclup` (pinocytotic uptake) | 150 nL/h/1E6 cells, fixed | Table 1 |
+| `lkd_fcrn_ph6` (Kd, pH 6.0) | 700 nM, fixed | Methods, "binding affinity value of 700 nM for pH 6.0" |
+| `lkon_fcrn_ph6` (k_on, pH 6.0) | 80.6 1/uM/h, fixed | Methods, k_on_1st = 8.06E+7 1/M/h |
+| `lkon_fcrn_ph74` (k_on, pH 7.4) | 3.22 1/uM/h, fixed | Madonna `k_on_7_EXG` = 1.61E7 / 5 1/M/h |
+| `lcl_pinocytosis` (pinocytotic uptake) | 150 nL/h/1E6 cells, fixed | Table 1 |
 | `lpinotime` (endosomal transit time) | 0.18 h, fixed | Methods, 10.8 min (Table 1 rounds to 11) |
-| `lfcrntot` (total body FcRn) | 1022 nmol, fixed | Table 1 |
+| `lfcrn_total` (total body FcRn) | 1022 nmol, fixed | Table 1 |
 | `lkdegfcrnab` (FcRn-bound mAb degradation, pH 7.4) | ln 2 / 11.1 1/h, fixed | Table 1; Madonna `LOGN(2)/11.1` |
 | `probdeg` (degradation probability, no FcRn) | 0.95, fixed | Madonna `Prob_deg`; Table 1 prints 98% (see Errata) |
-| `fr` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
+| `f_recycling_vascular` (apical fraction of pinocytosis) | 0.715, fixed | Methods |
 | `frecycle` (free-FcRn recycle fraction) | 0.99, fixed | Methods |
-| `sigma_l` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
+| `reflection_lymph` (lymph reflection coefficient) | 0.2, fixed | Madonna `sigma_IS` |
 | `e6apct` (sorting-endosome volume fraction) | 0.33, fixed | Madonna `E6a_Vol_Pct` |
-| `tauvm`, `tauism` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
+| `mtt_membrane_vascular`, `mtt_membrane_interstitial` (membrane residence times) | 1/60 h, fixed | Madonna `tau_VM`, `tau_ISM` |
 | `cigg0` (endogenous IgG, clamped) | 66.67 uM, fixed | Madonna `EDG_mg_ml` = 10 mg/mL at MW 150000 |
 | `mwmab` (molecular weight) | 150000 g/mol, fixed | Madonna `MW_EDG` |
-| `lpsa`, `lpsb` (AC-SINS to Kd scaling) | 1.8051, 0.2624 | Table 2 human (1.81, -0.262); Madonna `PS_a`, `PS_b` |
-| `lcmem` (membrane site density) | 18.5 uM | Table 2 |
+| `lintercept_polyspecificity`, `lslope_polyspecificity` (AC-SINS to Kd scaling) | 1.8051, 0.2624 | Table 2 human (1.81, -0.262); Madonna `PS_a`, `PS_b` |
+| `lconc_binding_sites_membrane` (membrane site density) | 18.5 uM | Table 2 |
 | `lkintps` (internalisation of membrane-bound mAb) | 0.0380 1/h | Table 2 human |
-| `lka`, `fsc` (SC absorption, bioavailability) | 0.26 1/day, 0.60, fixed | Madonna `ka`, `F` (see Errata) |
+| `lka`, `fdepot_sc` (SC absorption, bioavailability) | 0.26 1/day, 0.60, fixed | Madonna `ka`, `F` (see Errata) |
 | `psscore` (AC-SINS score of the simulated mAb) | 0, fixed | Madonna `PS_Score`; assay range 0-25 |
 | Organ volumes, plasma flows, reflection coefficients, FcRn fractions | per organ | Table S2; Madonna organ vectors |
 | Lymph flow = 0.2% of plasma flow; liver receives splanchnic outflow | n/a | Methods; Madonna `LF[LIVER]` |
@@ -135,7 +135,7 @@ derived <- tibble::tribble(
   "Endosomal FcRn concentration (uM)", d0$fcrnconc, 44.1, "Methods",
   "Human endothelial-cell number (x1E12)", d0$nendo / 1e12, 0.86, "Table 1",
   "Second FcRn association rate (1/M/h, x1E5)", d0$kon6b * 1e6 / 1e5, 9.63, "Methods",
-  "Kd pH 7.4 / Kd pH 6.0", d0$kd7 / d0$kd6, 220, "Table 1"
+  "Kd pH 7.4 / Kd pH 6.0", d0$kd7 / d0$kd_fcrn_ph6, 220, "Table 1"
 ) |>
   mutate(pct_diff = 100 * (model / paper - 1))
 knitr::kable(derived, digits = c(0, 4, 4, 0, 2))
@@ -218,7 +218,7 @@ direct reading.
 ```{r fig2-sim}
 ev_ko <- et(amt = dose_umol, cmt = "central") |>
   et(sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 8, seq(12, 1000, by = 4)))))
-sim_ko <- as.data.frame(rxSolve(mod, ev_ko, params = c(lfcrntot = log(1e-6))))
+sim_ko <- as.data.frame(rxSolve(mod, ev_ko, params = c(lfcrn_total = log(1e-6))))
 
 sim_fig2 <- bind_rows(
   sim_typ |> transmute(panel = "Wild type", time, Cc),

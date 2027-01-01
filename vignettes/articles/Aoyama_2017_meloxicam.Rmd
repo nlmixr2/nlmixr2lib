@@ -73,7 +73,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `lq`, `lvp` | 1.24 L/h, 2.73 L | Table 2 |
 | `lka` | 2.00 1/h | Table 2 |
 | `ld1` (DT, = tlag) | 1.91 h | Table 2; footnote "DT and tlag were set to the same value" |
-| `logitffo` | logit(1 - 0.425) | Table 2 'F' (zero-order fraction); Eqs. 1-2 |
+| `logitf_first_order` | logit(1 - 0.425) | Table 2 'F' (zero-order fraction); Eqs. 1-2 |
 | `etalcl`, `etalvc` | log(1 + 0.213^2), log(1 + 0.172^2) | Table 2 omega CL, omega Vd (CV%) |
 | `etalka + etalogitffo` | 0.999203, -0.346081, 2.03 | Table 2 omega Ka 131%, omega^2 F 2.03, correlation 0.243 |
 | `propSd` | 0.123 | Table 2 sigma 12.3%; control stream `Y = IPRED*(1+EPS(1))` |

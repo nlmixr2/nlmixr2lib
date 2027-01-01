@@ -1,4 +1,5 @@
-names: CMAX
+names:
+- CMAX
 type: continuous
 scope: specific
 units: ng/mL
@@ -41,7 +42,6 @@ example_models:
 - Li_2025_patritumabDeruxtecan_ild.R
 - Perello_2024_hexasodiumFytate_hydroxyapatite.R
 - Perello_2024_hexasodiumFytate_cac.R
-- Yeung_2025_indomethacin_uop.R
 - Lakshminarayana_2015_cipargamin_cmaxtre.R
 - Masters_2026_sasanlimab_teae_grade2.R
 - Masters_2026_sasanlimab_teae_grade3.R
@@ -94,6 +94,13 @@ example_models:
 - Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R
 - Huang_2025_dexmedetomidine_sedation.R
 - Umezaki_2022_pazufloxacin_mouse_cmaxmic.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- Kempsford_2014_vilanterol_peak_qtcf.R
+- Kempsford_2014_vilanterol_peak_hr.R
+- Sy_2017_sn38_neutropenia_day1_dog.R
+- Sy_2017_sn38_neutropenia_day22_dog.R
 notes: 'Reference: enters via a sigmoidal Emax form. `AUC_ANDRO = 0` makes the sigmoid
   vanish exactly and leaves the baseline effect. Reference values observed (Songvut
   2026 Table 2, 30 mg andrographolide per dose): single-dose day-1 AUC(0-4 h) 28.54

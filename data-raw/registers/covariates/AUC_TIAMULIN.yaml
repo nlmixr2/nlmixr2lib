@@ -1,4 +1,5 @@
-names: AUC_TIAMULIN
+names:
+- AUC_TIAMULIN
 type: continuous
 scope: specific
 units: h*ug/mL

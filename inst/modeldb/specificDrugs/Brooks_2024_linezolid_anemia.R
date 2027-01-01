@@ -64,6 +64,8 @@ Brooks_2024_linezolid_anemia <- function() {
     notes = "Demographics from Brooks 2024 Table 1 (Total column, n = 112). Baseline hemoglobin median 11.6 g/dL (IQR 10.4-12.6 g/dL); 2 children (1.8%) HIV-positive; 52 children (46.4%) experienced at least 1 anemia event (146 total events: 62 Grade 1, 39 Grade 2, 29 Grade 3, 16 Grade 4; Supplemental Table 2). Companion popPK model (n = 72): modellib('Brooks_2024_linezolid')."
   )
 
+  paper_specific_compartments <- c("anemia_grade")
+
   ini({
     # Cumulative-logit thresholds (MASS::polr convention: logit P(Y <= m) = zeta_m - x'beta)
     # Differenced into positive increments per data-raw/registers/parameters/ ('logitstep1..3').

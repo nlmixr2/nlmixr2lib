@@ -97,7 +97,7 @@ Larsen_2018_factorviii_rat <- function() {
     lvc      <- log(9.52)        ; label("Central volume of distribution (mL)")            # Table 3 Rat V     = 9.52 mL [RSE 14%]
     lcl      <- log(1.89)        ; label("Clearance at C=0 (mL/h)")                        # Table 3 Rat CL    = 1.89 mL/h [RSE 20%]
     lrbase   <- log(1.12)        ; label("Endogenous baseline FVIII activity (IU/mL)")     # Table 3 Rat Base FVIII = 1.12 IU/mL [RSE 8%]
-    lbeta_cl <- log(0.162)       ; label("Nonlinear CL slope on FVIII activity (mL/IU)")   # Table 3 Rat beta = 0.162 [RSE 13%]
+    lslope_conc_cl <- log(0.162)       ; label("Nonlinear CL slope on FVIII activity (mL/IU)")   # Table 3 Rat beta = 0.162 [RSE 13%]
 
     cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
     cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL_0 (unitless)")         # Larsen 2018 Eq. 2 + Sec 2.5 note
@@ -119,13 +119,13 @@ Larsen_2018_factorviii_rat <- function() {
     vc      <- exp(lvc)                * (WT / 0.32)^cov_wt_vc
     cl_0    <- exp(lcl)                * (WT / 0.32)^cov_wt_cl * sex_cl
     rbase   <- exp(lrbase + etalrbase)
-    beta_cl <- exp(lbeta_cl)
+    slope_conc_cl <- exp(lslope_conc_cl)
 
     # Total observed FVIII activity: dosed + endogenous baseline
     Cc <- central / vc + rbase
 
     # Concentration-dependent CL (Larsen 2018 Eq. 1) evaluated at total activity
-    cl <- cl_0 * exp(beta_cl * Cc)
+    cl <- cl_0 * exp(slope_conc_cl * Cc)
 
     d/dt(central) <- -cl * central / vc
 

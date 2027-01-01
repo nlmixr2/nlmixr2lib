@@ -236,7 +236,7 @@ VanWart_2025_tobramycin <- function() {
     # ---------------------------------------------------------------------
     lke0 <- log(3.69)
     label("ELF equilibration rate constant k30 (1/h)")                           # Table 1: k30 (h-1) = 3.69 (%RSE 38.9); control stream THETA(5)
-    lppc <- log(1.81 / 3.69)
+    lratio_elf_plasma <- log(1.81 / 3.69)
     label("ELF:serum steady-state pseudo-partition coefficient k13/k30 (fraction)") # Table 1: k13 (h-1) = 1.81 (%RSE 23.1) and k30 (h-1) = 3.69 (%RSE 38.9); control stream THETA(4) / THETA(5)
 
     # ---------------------------------------------------------------------
@@ -308,7 +308,7 @@ VanWart_2025_tobramycin <- function() {
     # penetration ratio ppc_i = k13 / k30_i varies as exp(-etalke0). This
     # is what generates the between-patient spread in the ELF:serum ratio
     # reported in Table 2 (SD 0.12 about a mean of 0.51).
-    ppc <- exp(lppc - etalke0)
+    ratio_elf_plasma <- exp(lratio_elf_plasma - etalke0)
 
     # 3. Micro-constants.
     kel <- cl / vc
@@ -330,7 +330,7 @@ VanWart_2025_tobramycin <- function() {
 
     d/dt(central) <- k21 * peripheral1 - k12 * central - kel * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(elf) <- ke0 * (ppc * Cc - elf)
+    d/dt(elf) <- ke0 * (ratio_elf_plasma * Cc - elf)
 
     # 5. Observations and residual error. Doses are administered to the
     #    central compartment as 30-minute zero-order infusions (rate set in

@@ -193,6 +193,8 @@ vanRongen_2015_midazolam_circadian <- function() {
     )
   )
 
+  paper_specific_parameters <- c("acrophase_fdepot")
+
   ini({
     # Final population PK parameters from Table 2 of van Rongen 2015 (page
     # 460), 'Model estimates (RSE%)' column. The 'Bootstrap estimates (95%

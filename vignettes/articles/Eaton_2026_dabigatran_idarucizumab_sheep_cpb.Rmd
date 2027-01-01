@@ -92,9 +92,9 @@ table collects them in one place for review.
 | `lke0` | T1/2keo 0.011 min FIX, ke0 = ln(2)/0.011 | Eaton 2026 Table 2; supplement `KEQ = LN2/TEQ`, `TEQ` FIX |
 | `cov_wt_ke0` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to T1/2keo |
 | `lcl_ida`, `lvc_ida` | CL_IDA 0.0394 L/min FIX, V_IDA 6.47 L FIX | Eaton 2026 Table 1; supplement `POP_CLI`, `POP_VI` FIX |
-| `lea50` | EA50 29.9 mg/L | Eaton 2026 Table 2; supplement `$THETA EA50` |
+| `lki_idarucizumab` | EA50 29.9 mg/L | Eaton 2026 Table 2; supplement `$THETA EA50` |
 | `etalcl`/`etalvc`/`etalq`/`etalvp` block | %BSV 42.9/62.7/69.5/36.6 + covariances | Eaton 2026 Table 1; supplement `$OMEGA BLOCK(4)` |
-| `etalec50`, `etalea50` | 0.0785, 3.55 | supplement `$OMEGA` `PPVC50`, `PPVEA` |
+| `etalec50`, `etalki_idarucizumab` | 0.0785, 3.55 | supplement `$OMEGA` `PPVC50`, `PPVEA` |
 | `addSd`, `propSd` | 0.0078 mg/L, 22.7% | Eaton 2026 Table 1 |
 | `addSd_Rtime`, `propSd_Rtime` | 0.119 min, 53.5% | Eaton 2026 Table 2 |
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(circuit_plasma)` | n/a | supplement `$DES` `DADT(1..3)` |
@@ -605,7 +605,7 @@ numerical noise.
   as a 6.47 L absolute volume; the `(L/kg)` header is read as a misprint and the
   model uses `lvc_ida = log(6.47)` L. Because idarucizumab concentrations were
   never measured, the absolute scale of `Cc_ida` -- and therefore the numeric
-  value of `ea50` -- is conditional on these fixed human PK values.
+  value of `ki_idarucizumab` -- is conditional on these fixed human PK values.
 - **Peripheral-volume bypass effect only.** The supplement estimates the bypass
   scaling factors `F_CL`, `F_Q`, `F_V1` and `F_V2`, but fixes the first three to
   1 (not retained); only `F_V2 = 2.25` is estimated. The model therefore applies

@@ -52,7 +52,7 @@ Mitchell_2022_dabigatran_aPTT <- function() {
         "Mitchell 2022 Methods ('plasma concentrations of total dabigatran",
         "[after alkaline cleavage of glucuronide conjugates] were obtained by",
         "HPLC tandem mass spectrometry'). This is TOTAL (not unbound) dabigatran",
-        "and the unit is ng/mL, so it is distinct from CU_DABIGATRAN_UM (the",
+        "and the unit is ng/mL, so it is distinct from CONC_DABIGATRAN_UNBOUND_UM (the",
         "unbound sum dabigatran in umol/L used by Fuhr_2020_dabigatran.R). In the",
         "source the concentration is the observed assay value; downstream users",
         "supply it from a dabigatran popPK model (e.g. the Cc of",
@@ -125,7 +125,7 @@ Mitchell_2022_dabigatran_aPTT <- function() {
     # plotted. 'baseline' is 36.1 s for age >= 5.8 months and 44.8 s for
     # age < 5.8 months.
     # -------------------------------------------------------------------
-    lbase <- log(36.1)
+    lrbase <- log(36.1)
     label("Log baseline aPTT for age >= 5.8 months (s)") # Table S2 'Baseline, s' 36.1 (RSE 1.64%)
     dlbase <- log(44.8 / 36.1)
     label("Log fold increase in baseline aPTT for age < 5.8 months (unitless)") # Table S2 'Baseline < 5.8 mo, s' 44.8 (RSE 6.85%) vs 36.1
@@ -144,7 +144,7 @@ Mitchell_2022_dabigatran_aPTT <- function() {
     #   Emax     CV 0.749 -> omega^2 = log(1 + 0.749^2) = 0.445316
     #   corr -0.722        -> cov = -0.722 * 0.279490 * 0.667320 = -0.134661
     # -------------------------------------------------------------------
-    etalbase + etalemax ~ c(
+    etalrbase + etalemax ~ c(
       0.078115, # Table S2 'IIV baseline, CV' 0.285 (RSE 13.7%)
       -0.134661, # Table S2 'Correlation' -0.722 (RSE 20.5%)
       0.445316 # Table S2 'IIV Emax, CV' 0.749 (RSE 17.4%)
@@ -168,14 +168,14 @@ Mitchell_2022_dabigatran_aPTT <- function() {
     #    The infant indicator adds dlbase on the log scale, giving
     #    36.1 * (44.8/36.1) = 44.8 s for infants.
     infant <- (AGE < 5.8 / 12)
-    base <- exp(lbase + infant * dlbase + etalbase)
+    rbase <- exp(lrbase + infant * dlbase + etalrbase)
 
     # 3. Emax effect parameters (EC50 has no reported IIV).
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50)
 
     # 4. aPTT fold-increase from baseline (Supplementary Table S2).
-    aPTT <- base * (1 + emax * conc / (ec50 + conc))
+    aPTT <- rbase * (1 + emax * conc / (ec50 + conc))
     aPTT ~ prop(propSd)
   })
 }

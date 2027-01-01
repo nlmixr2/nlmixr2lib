@@ -172,6 +172,8 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nn_rtv")
+
   ini({
     # =====================================================================
     # Lopinavir (LPV, parent / substrate) structural parameters

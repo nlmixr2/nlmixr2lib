@@ -36,7 +36,6 @@ Chhetri_2022_covid19_qsp <- function() {
   vignette <- "Chhetri_2022_covid19_qsp"
 
   paper_specific_parameters <- c(
-    "k_infect",
     "k_burst",
     "d_infected1",
     "d_infected2",
@@ -49,8 +48,7 @@ Chhetri_2022_covid19_qsp <- function() {
     "b_virus3",
     "b_virus4",
     "b_virus5",
-    "b_virus6",
-    "gamma_umifenovir"
+    "b_virus6"
   )
 
   dosing <- "virus"
@@ -156,7 +154,7 @@ Chhetri_2022_covid19_qsp <- function() {
   ini({
     # Host cell and viral kinetic parameters (Table 1 and Table 8)
     kin_target <- fixed(10); label("Natural birth rate of susceptible type II pneumocytes omega (cells/mL/day)") # Table 1 & Table 8: omega = 10 cells mL^-1 day^-1
-    k_infect <- fixed(0.05); label("Infection rate constant of healthy type II pneumocytes beta (mL/(copies*day))") # Table 1 & Table 8: beta = 0.05 (RNA copies/mL)^-1 day^-1
+    kinfect <- fixed(0.05); label("Infection rate constant of healthy type II pneumocytes beta (mL/(copies*day))") # Table 1 & Table 8: beta = 0.05 (RNA copies/mL)^-1 day^-1
     kdeath_target <- fixed(0.01); label("Natural death rate constant of type II pneumocytes mu (1/day)") # Table 1, Table 8, and Section 'Comparative Effectiveness Study': mu = 0.01 day^-1
     kdeath_virus <- fixed(1.1); label("Natural death rate constant of free virus mu1 (1/day)") # Table 1 & Table 8: mu1 = 1.1 day^-1
     k_burst <- fixed(0.5); label("Viral burst rate constant per infected cell alpha; Table 1 prints 1/day (copies/cell/day)") # Table 1 & Table 8: alpha = 0.5 (Table 1 prints day^-1; dimensionally RNA copies/cell/day)
@@ -178,22 +176,22 @@ Chhetri_2022_covid19_qsp <- function() {
     b_virus6 <- fixed(0.07); label("Viral load removal rate constant b6 (1/day)") # Table 1 & Table 8: b6 = 0.07 day^-1
 
     # Constant fractional antiviral efficacies (Section 'Comparative Effectiveness Study' & Table 9)
-    eps_umifenovir <- fixed(0.7); label("Fractional inhibition of viral replication by umifenovir/Arbidol (fraction)") # Section 'Comparative Effectiveness Study': eps1 = 0.7
-    eps_remdesivir <- fixed(0.38); label("Fractional inhibition of viral replication by remdesivir (fraction)") # Section 'Comparative Effectiveness Study': eps2 = 0.38 (44.5% below eps1)
-    eps_ifnb1a <- fixed(0.334); label("Fractional inhibition of viral replication by interferon beta-1a (fraction)") # Section 'Comparative Effectiveness Study': eps3 = 0.334 (12% below eps2)
-    eps_lopinavir_ritonavir <- fixed(0.313); label("Fractional inhibition of viral replication by lopinavir/ritonavir (fraction)") # Section 'Comparative Effectiveness Study': eps4 = 0.313 (6% below eps3)
-    gamma_umifenovir <- fixed(0.1); label("Fractional blockade of viral binding by umifenovir/Arbidol (fraction)") # Table 9 (all 8 Arbidol rows match gamma = 0.1 to 0.00% on R0 reduction; prose above Table 8 prints 0.3 as an apparent misprint)
+    efficacy_umifenovir <- fixed(0.7); label("Fractional inhibition of viral replication by umifenovir/Arbidol (fraction)") # Section 'Comparative Effectiveness Study': eps1 = 0.7
+    efficacy_remdesivir <- fixed(0.38); label("Fractional inhibition of viral replication by remdesivir (fraction)") # Section 'Comparative Effectiveness Study': eps2 = 0.38 (44.5% below eps1)
+    efficacy_ifnb1a <- fixed(0.334); label("Fractional inhibition of viral replication by interferon beta-1a (fraction)") # Section 'Comparative Effectiveness Study': eps3 = 0.334 (12% below eps2)
+    efficacy_lopinavir_ritonavir <- fixed(0.313); label("Fractional inhibition of viral replication by lopinavir/ritonavir (fraction)") # Section 'Comparative Effectiveness Study': eps4 = 0.313 (6% below eps3)
+    efficacy_binding_umifenovir <- fixed(0.1); label("Fractional blockade of viral binding by umifenovir/Arbidol (fraction)") # Table 9 (all 8 Arbidol rows match gamma = 0.1 to 0.00% on R0 reduction; prose above Table 8 prints 0.3 as an apparent misprint)
   })
 
   model({
     # Effective viral replication burst rate and infection rate under active
     # drug interventions (Section 'Comparative Effectiveness Study', Table 9).
     alpha_eff <- k_burst *
-      (1 - eps_umifenovir * TRT_UMIFENOVIR) *
-      (1 - eps_remdesivir * TRT_REMDESIVIR) *
-      (1 - eps_ifnb1a * TRT_IFNB1A) *
-      (1 - eps_lopinavir_ritonavir * TRT_LOPINAVIR_RITONAVIR)
-    beta_eff <- k_infect * (1 - gamma_umifenovir * TRT_UMIFENOVIR)
+      (1 - efficacy_umifenovir * TRT_UMIFENOVIR) *
+      (1 - efficacy_remdesivir * TRT_REMDESIVIR) *
+      (1 - efficacy_ifnb1a * TRT_IFNB1A) *
+      (1 - efficacy_lopinavir_ritonavir * TRT_LOPINAVIR_RITONAVIR)
+    beta_eff <- kinfect * (1 - efficacy_binding_umifenovir * TRT_UMIFENOVIR)
 
     # Composite clearance rates of infected cells and free virus (Eqs. 7.2-7.3).
     d_total <- d_infected1 + d_infected2 + d_infected3 +

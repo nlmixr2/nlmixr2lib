@@ -175,6 +175,8 @@ Plan_2012_bmd_fracture <- function() {
     n_fractures_total = 204L
   )
 
+  paper_specific_parameters <- c("b_bmd", "coef_bmd_haz", "bmd_ref")
+
   ini({
     # =====================================================================
     # BMD piecewise-linear structural parameters (Plan 2012, Results,
@@ -198,13 +200,13 @@ Plan_2012_bmd_fracture <- function() {
     b_bmd <- 0.84       ; label("Reference BMD at the start of the menopause transition phase t = -1 yr (g/cm^2)")
     # Plan 2012 Results, 'Structural parameter estimates'; b = 0.84.
 
-    s_tr  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr); see vignette Errata for unit-interpretation rationale (%/year)")
+    slope_bmd_menopause_transition  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr); see vignette Errata for unit-interpretation rationale (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_tr = -1.66.
 
-    s_po  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/year)")
+    slope_bmd_early_postmenopause  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_po = -0.85.
 
-    s_fi  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/year)")
+    slope_bmd_late_postmenopause  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_fi = -0.34.
 
     # =====================================================================
@@ -220,10 +222,10 @@ Plan_2012_bmd_fracture <- function() {
     # caption to Figure 5.
     # =====================================================================
 
-    theta_h   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref; h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref (1/year)")
+    lhaz_rate_fracture   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref; h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref (1/year)")
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_h = -5.5 (95% CI -5.49 to -5.54)'.
 
-    theta_bmd <- 1.5    ; label("BMD effect on hazard: modulation of theta_h via (1 + theta_bmd * (BMD - bmd_ref)) (unitless)")
+    coef_bmd_haz <- 1.5    ; label("BMD effect on hazard: modulation of theta_h via (1 + theta_bmd * (BMD - bmd_ref)) (unitless)")
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_BMD = 1.5 (95% CI 1.49-1.52)'.
 
     bmd_ref   <- fixed(0.8)
@@ -285,7 +287,7 @@ Plan_2012_bmd_fracture <- function() {
     #    in poster Figure 3.
     # =====================================================================
 
-    BMD <- b_bmd * (1 + (s_tr * piece_tr + s_po * piece_po + s_fi * piece_fi) / 100)
+    BMD <- b_bmd * (1 + (slope_bmd_menopause_transition * piece_tr + slope_bmd_early_postmenopause * piece_po + slope_bmd_late_postmenopause * piece_fi) / 100)
 
     # =====================================================================
     # 3. Fracture hazard. Plan 2012 final-model RTTE form, Figure 5
@@ -298,7 +300,7 @@ Plan_2012_bmd_fracture <- function() {
     #    BMD > bmd_ref the hazard falls.
     # =====================================================================
 
-    hazard <- exp(theta_h * (1 + theta_bmd * (BMD - bmd_ref)))
+    hazard <- exp(lhaz_rate_fracture * (1 + coef_bmd_haz * (BMD - bmd_ref)))
 
     # =====================================================================
     # 4. Cumulative-hazard ODE. The poster Results section ('Fracture

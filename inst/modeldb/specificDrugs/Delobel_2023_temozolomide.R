@@ -47,9 +47,9 @@ Delobel_2023_temozolomide <- function() {
     "e_switch",
     "lk_persister_resistant",
     "lk_sensitive_persister",
-    "llambda1",
-    "lrho1",
-    "lrho2"
+    "lk_persister_int_persister",
+    "lk_sensitive_damaged",
+    "lk_persister_sensitive"
   )
 
   compartmentData <- list(
@@ -132,17 +132,17 @@ Delobel_2023_temozolomide <- function() {
     lrbase <- fixed(log(17.3)); label("Initial tumour volume, all sensitive cells V_S0 (cm^3)") # S1 File sheet P3, first MRI (2005-03-04) = 17.3 cm^3; Methods, Eqs 1-6 initial conditions
 
     # Patient-specific rates, patient 3 row of Table 1 (all in 1/day).
-    lrho1 <- log(12.6e-4); label("Sensitive-cell proliferation rate rho1 (1/day)") # Table 1 patient 3: rho1 = 12.6 x 10^-4
-    lrho2 <- log(4.35e-3); label("Resistant-cell proliferation rate rho2 (1/day)") # Table 1 patient 3: rho2 = 4.35 x 10^-3
-    ltau <- log(2.89e-3); label("Damaged-cell death rate tau (1/day)") # Table 1 patient 3: tau = 2.89 x 10^-3
-    lpsi <- log(5.33e-1); label("TMZ damage rate of sensitive cells psi, per unit effect E (1/day)") # Table 1 patient 3: psi = 5.33 x 10^-1
+    lkgrow_sensitive <- log(12.6e-4); label("Sensitive-cell proliferation rate rho1 (1/day)") # Table 1 patient 3: rho1 = 12.6 x 10^-4
+    lkgrow_resistant <- log(4.35e-3); label("Resistant-cell proliferation rate rho2 (1/day)") # Table 1 patient 3: rho2 = 4.35 x 10^-3
+    lkdeath_tumor_damaged <- log(2.89e-3); label("Damaged-cell death rate tau (1/day)") # Table 1 patient 3: tau = 2.89 x 10^-3
+    lk_sensitive_damaged <- log(5.33e-1); label("TMZ damage rate of sensitive cells psi, per unit effect E (1/day)") # Table 1 patient 3: psi = 5.33 x 10^-1
     lk_sensitive_persister <- log(3.5e-1); label("TMZ-induced sensitive-to-intermediate-persister rate alpha1, per unit E (1/day)") # Table 1 patient 3: alpha1 = 3.5 x 10^-1
     lk_persister_resistant <- log(6e-2); label("TMZ-induced persister-to-resistant rate alpha2, per unit E (1/day)") # Table 1 patient 3: alpha2 = 6 x 10^-2
 
     # Fixed for every patient.
-    lbeta <- fixed(log(0.1)); label("Persister-to-sensitive reversion rate beta (1/day)") # Methods 'Estimation of patient-specific parameters': beta = 0.1 d^-1 set for all patients after preliminary fits (S3 File)
+    lk_persister_sensitive <- fixed(log(0.1)); label("Persister-to-sensitive reversion rate beta (1/day)") # Methods 'Estimation of patient-specific parameters': beta = 0.1 d^-1 set for all patients after preliminary fits (S3 File)
     lkel <- fixed(log(24 * log(2) / 2)); label("TMZ effect elimination rate lambda (1/day)") # Methods 'Modeling of the TMZ effect': lambda = 24*ln(2)/2 = 8.32 day^-1 from t1/2 = 2 h; code: lamb = -(log(1/2)/2)*24
-    llambda1 <- fixed(log(15)); label("Maximum intermediate-to-stabilised persister rate lambda1, reached as E -> 0 (1/day)") # Eq 7 f(E) = 7.5*(1 - tanh((E - 0.01)/0.01)) = 15 * (1/2)*(1 - tanh(...)); code rLGG_model.py l1 = 15 times (1/2)(1 - tanh)
+    lk_persister_int_persister <- fixed(log(15)); label("Maximum intermediate-to-stabilised persister rate lambda1, reached as E -> 0 (1/day)") # Eq 7 f(E) = 7.5*(1 - tanh((E - 0.01)/0.01)) = 15 * (1/2)*(1 - tanh(...)); code rLGG_model.py l1 = 15 times (1/2)(1 - tanh)
     e_switch <- fixed(0.01); label("Switch centre and width of the tanh activation function f(E) (unitless)") # Eq 7: (E - 0.01)/0.01
 
     # The fits minimised unweighted RMSE and report no residual SD; the paper
@@ -152,30 +152,30 @@ Delobel_2023_temozolomide <- function() {
   })
   model({
     rbase <- exp(lrbase)
-    rho1 <- exp(lrho1)
-    rho2 <- exp(lrho2)
-    tau <- exp(ltau)
-    psi <- exp(lpsi)
+    kgrow_sensitive <- exp(lkgrow_sensitive)
+    kgrow_resistant <- exp(lkgrow_resistant)
+    kdeath_tumor_damaged <- exp(lkdeath_tumor_damaged)
+    k_sensitive_damaged <- exp(lk_sensitive_damaged)
     k_sensitive_persister <- exp(lk_sensitive_persister)
     k_persister_resistant <- exp(lk_persister_resistant)
-    beta <- exp(lbeta)
+    k_persister_sensitive <- exp(lk_persister_sensitive)
     kel <- exp(lkel)
-    lambda1 <- exp(llambda1)
+    k_persister_int_persister <- exp(lk_persister_int_persister)
 
     # Normalised TMZ effect E (Eq 6); each dose adds E0 = 1 (Eq 13).
     tmz_effect <- depot_kpd
     # Activation function f(E) (Eq 7): ~0 while E is high, lambda1 once E has
     # washed out, so new persisters cannot turn resistant on the same dose.
-    f_act <- lambda1 * 0.5 * (1 - tanh((tmz_effect - e_switch) / e_switch))
+    f_act <- k_persister_int_persister * 0.5 * (1 - tanh((tmz_effect - e_switch) / e_switch))
 
     d/dt(depot_kpd) <- -kel * depot_kpd
-    d/dt(tumor_sensitive) <- rho1 * tumor_sensitive - psi * tumor_sensitive * tmz_effect -
-      k_sensitive_persister * tumor_sensitive * tmz_effect + beta * tumor_persister
-    d/dt(tumor_damaged) <- psi * tumor_sensitive * tmz_effect - tau * tumor_damaged
+    d/dt(tumor_sensitive) <- kgrow_sensitive * tumor_sensitive - k_sensitive_damaged * tumor_sensitive * tmz_effect -
+      k_sensitive_persister * tumor_sensitive * tmz_effect + k_persister_sensitive * tumor_persister
+    d/dt(tumor_damaged) <- k_sensitive_damaged * tumor_sensitive * tmz_effect - kdeath_tumor_damaged * tumor_damaged
     d/dt(tumor_persister_int) <- k_sensitive_persister * tumor_sensitive * tmz_effect - f_act * tumor_persister_int
     d/dt(tumor_persister) <- f_act * tumor_persister_int - k_persister_resistant * tumor_persister * tmz_effect -
-      beta * tumor_persister
-    d/dt(tumor_resistant) <- rho2 * tumor_resistant + k_persister_resistant * tumor_persister * tmz_effect
+      k_persister_sensitive * tumor_persister
+    d/dt(tumor_resistant) <- kgrow_resistant * tumor_resistant + k_persister_resistant * tumor_persister * tmz_effect
 
     tumor_sensitive(0) <- rbase
 

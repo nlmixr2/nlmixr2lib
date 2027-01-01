@@ -86,8 +86,8 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     cov_wt_q <- 0.670; label("Allometric exponent of WT on Q (unitless)") # Table 5 Simple Allometry: theta6 = 0.670 (0.504-0.833)
     lvp <- log(0.829); label("Allometric coefficient of Vp: peripheral volume at WT = 1 kg (L)") # Table 5 Simple Allometry: theta7 = 0.829 (0.724-0.999)
     cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Simple Allometry: theta8 = 1 (fix)
-    lra <- log(1 / 4.50); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Simple Allometry: alpha = 4.50 h (4.21-4.80); ra = 1/alpha
-    lgam1 <- log(3.01); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Simple Allometry: beta = 3.01 (bootstrap median 3.10, 2.89-3.32)
+    lrate_weibull <- log(1 / 4.50); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Simple Allometry: alpha = 4.50 h (4.21-4.80); ra = 1/alpha
+    lshape_weibull <- log(3.01); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Simple Allometry: beta = 3.01 (bootstrap median 3.10, 2.89-3.32)
     lfdepot_max <- log(0.183); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Simple Allometry: Fmax = 0.183 (0.151-0.219)
     lfdepot_dose50 <- log(11.9); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 5 Simple Allometry: F50 = 11.9 (9.55-16.2)
 
@@ -95,8 +95,8 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     # omega = SD of eta in percent, so variance = (omega/100)^2.
     etalcl ~ 0.183184 # Table 5 Simple Allometry: omega CL = 42.8%
     etalq ~ 0.057121 # Table 5 Simple Allometry: omega Q = 23.9%
-    etalra ~ 0.073441 # Table 5 Simple Allometry: omega alpha = 27.1%
-    etalgam1 ~ 0.431649 # Table 5 Simple Allometry: omega beta = 65.7%
+    etalrate_weibull ~ 0.073441 # Table 5 Simple Allometry: omega alpha = 27.1%
+    etalshape_weibull ~ 0.431649 # Table 5 Simple Allometry: omega beta = 65.7%
 
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported in the paper
   })
@@ -109,8 +109,8 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     vp <- exp(lvp) * WT^cov_wt_vp
     # The paper puts the eta on alpha; on ra = 1/alpha it changes sign,
     # which leaves its normal distribution unchanged.
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1 + etalgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -121,7 +121,7 @@ Choi_2019_CKD519_interspecies_simple <- function() {
     # since the oral dose; WB is 0 before the first oral dose.
     tOral <- tad(depot)
     wb <- 0
-    if (tOral > 0) wb <- gam1 * ra * (ra * tOral)^(gam1 - 1)
+    if (tOral > 0) wb <- shape_weibull * rate_weibull * (rate_weibull * tOral)^(shape_weibull - 1)
 
     d/dt(depot) <- -wb * depot
     d/dt(central) <- wb * depot - kel * central - k12 * central + k21 * peripheral1

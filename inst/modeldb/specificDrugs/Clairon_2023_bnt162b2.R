@@ -41,8 +41,6 @@ Clairon_2023_bnt162b2 <- function() {
   # Mechanistic states of the Clairon 2023 Eq 1-2; none has a canonical name.
   paper_specific_compartments <- c("antigen", "plasma_cell", "antibody")
   paper_specific_parameters <- c(
-    "k_ag",
-    "ke_s",
     "lfc_mem2",
     "lfc_mem3",
     "lfneut_alpha",
@@ -61,7 +59,7 @@ Clairon_2023_bnt162b2 <- function() {
     "lgneut_delta",
     "lkab_s",
     "lke_ab",
-    "lneut"
+    "lratio_neutralization_igg"
   )
 
   compartmentData <- list(
@@ -114,9 +112,9 @@ Clairon_2023_bnt162b2 <- function() {
 
   ini({
     # Fixed kinetic constants (profiled likelihood; Statistical model section)
-    k_ag <- fixed(exp(1))
+    kdeg_antigen <- fixed(exp(1))
     label("Decline rate of the vaccine-induced antigen, deltaV (1/day)") # Monolix log_delta_Vac_pop = 1 FIXED; Table 2 'delta V' = 2.7 (fixed); text half-life 0.25 days
-    ke_s <- fixed(exp(-4.3))
+    kdeath_plasma_cell <- fixed(exp(-4.3))
     label("Death rate of antibody-secreting cells, deltaS (1/day)") # Monolix log_delta_S_pop = -4.3 FIXED; Table 2 'delta S' = 0.01 (fixed); text half-life 51 days
 
     # Antibody kinetics (Eq 2)
@@ -130,7 +128,7 @@ Clairon_2023_bnt162b2 <- function() {
     label("Fold change of the memory-compartment equilibrium after the third injection, fM3 (unitless)") # populationParameters.txt log_fc_muS_M3_pop = 2.9114 (18.4); Table 2 'fM3' = 18.5 [15.0; 26.0]
 
     # Neutralization: ED50 = gamma * f_variant * (dose factor) * Ab
-    lneut <- -1.22614877467533
+    lratio_neutralization_igg <- -1.22614877467533
     label("Neutralization per unit IgG after the first injection against D614G, gamma; ED50 titer per BAU/mL (unitless)") # populationParameters.txt log_gamma_D614G_pop = -1.2261 (0.293); Table 2 'gamma' = 0.3 [0.2; 0.5]
     lfneut_alpha <- 0.27502286926339
     label("Neutralization fold change for Alpha vs D614G, f_Alpha (unitless)") # populationParameters.txt log_gamma_Alpha_pop = 0.2750 (1.32); Table 2 'f Alpha' = 1.3 [1.0; 1.8]
@@ -164,7 +162,7 @@ Clairon_2023_bnt162b2 <- function() {
     # IIV: Monolix reports the SD of the log-normal random effect; variance = SD^2.
     etalkab_s ~ 0.217917 # populationParameters.txt omega_log_theta_muS_M = 0.4668 (SD); Table 2 random effect 'vartheta' = 0.5 [0.3; 0.7]
     etalfc_mem2 ~ 0.769167 # populationParameters.txt omega_log_fc_muS_M2 = 0.8770 (SD); Table 2 random effect 'fM2' = 0.9 [0.8; 1.0]
-    etalneut ~ 0.556245 # populationParameters.txt omega_log_gamma_D614G = 0.7458 (SD); Table 2 random effect 'gamma' = 0.7 [0.5; 0.9]
+    etalratio_neutralization_igg ~ 0.556245 # populationParameters.txt omega_log_gamma_D614G = 0.7458 (SD); Table 2 random effect 'gamma' = 0.7 [0.5; 0.9]
     etalke_ab ~ fixed(0.0004) # populationParameters.txt omega_log_delta_Ab = 0.02 (SD), not estimated; not listed in Table 2
 
     # Residual error: additive on log10 scale (Observation model section)
@@ -192,7 +190,7 @@ Clairon_2023_bnt162b2 <- function() {
     ke_ab <- exp(lke_ab + etalke_ab)
     fc_mem2 <- exp(lfc_mem2 + etalfc_mem2)
     fc_mem3 <- exp(lfc_mem3)
-    neut <- exp(lneut + etalneut)
+    ratio_neutralization_igg <- exp(lratio_neutralization_igg + etalratio_neutralization_igg)
 
     # Injection number in force: 1 before the second dose, 2 between the
     # second and third, 3 from the third on (later doses keep the third-dose
@@ -209,8 +207,8 @@ Clairon_2023_bnt162b2 <- function() {
     # decays at deltaV; with deltaV = e per day the previous dose's antigen is
     # below 1e-30 by the next injection, so the additive bolus equals the
     # authors' reset exp(-deltaV * (t - tk)).
-    d/dt(antigen) <- -k_ag * antigen
-    d/dt(plasma_cell) <- fc_mem * antigen - ke_s * plasma_cell
+    d/dt(antigen) <- -kdeg_antigen * antigen
+    d/dt(plasma_cell) <- fc_mem * antigen - kdeath_plasma_cell * plasma_cell
     d/dt(antibody) <- kab_s * plasma_cell - ke_ab * antibody
     # Monolix project initial conditions S_0 = 0, A_0 = 0.1 BAU/mL
     antibody(0) <- 0.1
@@ -218,18 +216,18 @@ Clairon_2023_bnt162b2 <- function() {
     # Neutralization F(nu, t) = gamma f_nu (1[t<t2] + f2 1[t2<=t<t3] + f3 g_nu 1[t>=t3])
     fneut_dose2 <- exp(lfneut_dose2)
     fneut_dose3 <- exp(lfneut_dose3)
-    ed50_d614g <- neut * (inj1 + fneut_dose2 * inj2 + fneut_dose3 * inj3) * antibody
-    ed50_alpha <- neut * exp(lfneut_alpha) *
+    ed50_d614g <- ratio_neutralization_igg * (inj1 + fneut_dose2 * inj2 + fneut_dose3 * inj3) * antibody
+    ed50_alpha <- ratio_neutralization_igg * exp(lfneut_alpha) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_alpha) * inj3) * antibody
-    ed50_beta <- neut * exp(lfneut_beta) *
+    ed50_beta <- ratio_neutralization_igg * exp(lfneut_beta) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_beta) * inj3) * antibody
-    ed50_delta <- neut * exp(lfneut_delta) *
+    ed50_delta <- ratio_neutralization_igg * exp(lfneut_delta) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_delta) * inj3) * antibody
-    ed50_ba1 <- neut * exp(lfneut_ba1) *
+    ed50_ba1 <- ratio_neutralization_igg * exp(lfneut_ba1) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba1) * inj3) * antibody
-    ed50_ba2 <- neut * exp(lfneut_ba2) *
+    ed50_ba2 <- ratio_neutralization_igg * exp(lfneut_ba2) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba2) * inj3) * antibody
-    ed50_ba5 <- neut * exp(lfneut_ba5) *
+    ed50_ba5 <- ratio_neutralization_igg * exp(lfneut_ba5) *
       (inj1 + fneut_dose2 * inj2 + fneut_dose3 * exp(lgneut_ba5) * inj3) * antibody
 
     # Observation model: Y = log10(marker) + e, additive on the log10 scale

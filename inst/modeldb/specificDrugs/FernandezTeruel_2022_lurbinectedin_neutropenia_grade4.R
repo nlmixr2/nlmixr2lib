@@ -24,12 +24,12 @@ FernandezTeruel_2022_lurbinectedin_neutropenia_grade4 <- function() {
   vignette <- "FernandezTeruel_2022_lurbinectedin"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_LURBINECTEDIN covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_LURBINECTEDIN_UNBOUND covariate column)",
     concentration = "prob_neutropenia_grade4 (probability of grade 4 neutropenia, 0-1)"
   )
 
   covariateData <- list(
-    AUCU_LURBINECTEDIN = list(
+    AUC_LURBINECTEDIN_UNBOUND = list(
       description = "Cycle-1 unbound lurbinectedin plasma AUC from time zero to infinity",
       units = "ng*h/L",
       type = "continuous",
@@ -74,8 +74,8 @@ FernandezTeruel_2022_lurbinectedin_neutropenia_grade4 <- function() {
   model({
     ec50 <- exp(lec50)
     # Eq. 8
-    logit_neutropenia_grade4 <- logite0 + emax * AUCU_LURBINECTEDIN /
-      (ec50 + AUCU_LURBINECTEDIN)
+    logit_neutropenia_grade4 <- logite0 + emax * AUC_LURBINECTEDIN_UNBOUND /
+      (ec50 + AUC_LURBINECTEDIN_UNBOUND)
     prob_neutropenia_grade4 <- expit(logit_neutropenia_grade4)
     prob_neutropenia_grade4 ~ add(addSd_prob_neutropenia_grade4)
   })

@@ -65,6 +65,8 @@ Chan_2022_vosoritide_cgmp_auclast_phase2 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("ucgmpcrcfb")
+
   ini({
     # Chan 2022 Table 5 (sigmoid) Emax model parameter estimates, AUC0-t row.
     # The 95% CIs are symmetric on the natural scale (several EC50 CIs

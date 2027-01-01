@@ -41,12 +41,14 @@ Tetschke_2018_erythropoiesis <- function() {
     notes = "Population NLME estimation in NONMEM 7.4 FOCE-I across 276 tHb observations from 29 subjects (Tetschke 2018 Section 4.2). Diagonal OMEGA, exponential (log-normal) IIV on beta and gamma, additive residual error model; the additive residual SD is not reported in the manuscript so the packaged model omits residual error and is intended for typical-value + IIV simulation rather than refitting. Height 181 +/- 7 cm. Total hemoglobin (tHb) was measured by the optimised CO-rebreathing method (Schmidt 2005)."
   )
 
-  ini({
-    lbeta  <- log(1.02); label("Cell maturation amplification factor (unitless)")  # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151)
-    lgamma <- log(0.46); label("EPO feedback amplification factor (unitless)")    # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.0651)
+  paper_specific_parameters <- c("lsf_maturation")
 
-    etalbeta  ~ 0.294   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.125)
-    etalgamma ~ 0.346   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.148)
+  ini({
+    lsf_maturation  <- log(1.02); label("Cell maturation amplification factor (unitless)")  # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151)
+    lgain_feedback <- log(0.46); label("EPO feedback amplification factor (unitless)")    # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.0651)
+
+    etalsf_maturation  ~ 0.294   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.125)
+    etalgain_feedback ~ 0.346   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.148)
   })
 
   model({
@@ -58,23 +60,23 @@ Tetschke_2018_erythropoiesis <- function() {
     alpha <- 1 / 120   # 1/day, mature-erythrocyte apoptosis rate
 
     # Individual amplification factors with log-normal IIV
-    beta  <- exp(lbeta + etalbeta)
-    gamma <- exp(lgamma + etalgamma)
+    sf_maturation  <- exp(lsf_maturation + etalsf_maturation)
+    gain_feedback <- exp(lgain_feedback + etalgain_feedback)
 
     # Constant inflow X0 derived from the steady-state condition X0 = k1 * x1_bar = alpha * Base
     # (Tetschke 2018 Eq. 3 with x1_bar = (alpha/k1) * Base).
     X0 <- alpha * THB_MASS
 
     # Negative feedback function on the EPO-proliferating compartment (Tetschke 2018 Eq. 2)
-    Fb <- gamma * (THB_MASS - thb) / THB_MASS
+    Fb <- gain_feedback * (THB_MASS - thb) / THB_MASS
 
     # ODE system (Tetschke 2018 Eq. 1):
     # precursor1 -- EPO-proliferating progenitors (paper x1, dimensionless cell-count units)
     # precursor2 -- non-EPO-proliferating progenitors (paper x2, dimensionless)
     # thb        -- mature-erythrocyte total hemoglobin mass (paper x3, grams)
-    d/dt(precursor1) <- beta * (X0 - k1 * precursor1) + Fb * precursor1
-    d/dt(precursor2) <- beta * (k1 * precursor1 - k2 * precursor2)
-    d/dt(thb)        <- beta * (k2 * precursor2 - alpha * thb)
+    d/dt(precursor1) <- sf_maturation * (X0 - k1 * precursor1) + Fb * precursor1
+    d/dt(precursor2) <- sf_maturation * (k1 * precursor1 - k2 * precursor2)
+    d/dt(thb)        <- sf_maturation * (k2 * precursor2 - alpha * thb)
 
     # Steady-state initial conditions (Tetschke 2018 Eq. 3)
     precursor1(0) <- alpha / k1 * THB_MASS

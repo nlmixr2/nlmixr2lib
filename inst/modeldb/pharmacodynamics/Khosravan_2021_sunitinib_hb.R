@@ -141,7 +141,7 @@ Khosravan_2021_sunitinib_hb <- function() {
     lrbase <- log(12.3); label("Baseline hemoglobin BASE (g/dL)") # Table 3 hemoglobin 'BASE (theta1), g/dL' = 12.3 (12.2, 12.4)
     lmtt <- log(1410); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 3 hemoglobin 'MTT (theta2), h' = 1410 (1196, 1624)
     lslope <- log(0.000277); label("Linear sunitinib effect kPD on proliferation, typical value (mL/ng)") # Table 3 hemoglobin 'kPD (theta3), mL/ng' = 0.000277 (0.000226, 0.000328); Eq. 16
-    lgamma <- log(0.153); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 hemoglobin 'POW (theta4)' = 0.153 (0.141, 0.165)
+    lpow_feedback <- log(0.153); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 hemoglobin 'POW (theta4)' = 0.153 (0.141, 0.165)
     cov_race_asian_slope <- 1.4; label("Fractional change in hemoglobin kPD for Asian race (unitless)") # Table 3 hemoglobin 'thetaRAC(kPD)' = 1.4; Eq. 16: (1 + 1.4 x RACE_Asian)
 
     # IIV: Table 3 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
@@ -184,11 +184,11 @@ Khosravan_2021_sunitinib_hb <- function() {
     # ktr = (n + 1) / MTT with n = 3 (Friberg 2002, cited as reference 31).
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     slope <- exp(lslope + etalslope) * (1 + cov_race_asian_slope * RACE_ASIAN)
     edrug <- slope * Cc
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

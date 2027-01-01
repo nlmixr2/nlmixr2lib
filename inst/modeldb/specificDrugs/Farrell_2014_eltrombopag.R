@@ -85,8 +85,8 @@ Farrell_2014_eltrombopag <- function() {
     lvc    <- log(9.75);  label("Apparent central volume Vc/F for non-South/Central-Asian subjects (L)")               # Farrell 2014 Table 3
     lvp    <- log(9.41);  label("Apparent peripheral volume Vp/F (L)")                                                 # Farrell 2014 Table 3
     lq     <- log(0.633); label("Apparent inter-compartmental clearance Q/F (L/h)")                                    # Farrell 2014 Table 3
-    lka1   <- log(0.333); label("First-order absorption rate constant Ka1; pre-MTIME slow absorption phase (1/h)")     # Farrell 2014 Table 3
-    lka2   <- log(5.26);  label("First-order absorption rate constant Ka2; post-MTIME fast absorption phase (1/h)")    # Farrell 2014 Table 3
+    lka_early   <- log(0.333); label("First-order absorption rate constant Ka1; pre-MTIME slow absorption phase (1/h)")     # Farrell 2014 Table 3
+    lka_late   <- log(5.26);  label("First-order absorption rate constant Ka2; post-MTIME fast absorption phase (1/h)")    # Farrell 2014 Table 3
     ltlag    <- log(0.447); label("Absorption lag time ALAG1 (h)")                                                       # Farrell 2014 Table 3
     ltswitch <- log(1.46);  label("Time after dose at which the absorption rate switches from Ka1 to Ka2; paper MTIME (h)") # Farrell 2014 Table 3
 
@@ -107,7 +107,7 @@ Farrell_2014_eltrombopag <- function() {
     # IIV because the nlmixr2lib registry does not carry NONMEM-style occasion structure (see
     # vignette 'Assumptions and deviations').
     etalcl + etalvc ~ c(0.161, 0.106, 0.233)   # Farrell 2014 Table 3, correlated block on CL/Vc
-    etalka1         ~ 1.61                     # Farrell 2014 Table 3 omega^2_Ka (paper labels IOV on Ka1)
+    etalka_early         ~ 1.61                     # Farrell 2014 Table 3 omega^2_Ka (paper labels IOV on Ka1)
 
     # ---- PK residual error (Farrell 2014 Table 3) ----
     # Combined proportional + additive on Cc (ug/mL).
@@ -121,18 +121,18 @@ Farrell_2014_eltrombopag <- function() {
 
     # ---- PD structural parameters (Farrell 2014 Table 6) ----
     # Calibrated to the CLD platelet response.
-    lslop  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
+    lslope_drug_effect  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
     lkin   <- log(0.211);  label("Zero-order platelet-precursor production rate KIN; Gi/L/h (10^9/L/h)")                       # Farrell 2014 Table 6 KIN
-    lkt    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
+    lktr    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
     lrbase <- log(41);     label("Typical baseline platelet count for CLD patients; Gi/L; kdeg is derived as kin/rbase (10^9/L)") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
-    cov_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
+    cov_neas_slope_drug_effect <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
 
     # ---- PD IIV (Farrell 2014 Table 6) ----
     # No IIV reported on KIN. Diagonal block on SLOP and KT.
-    etalslop ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
-    etalkt   ~ 0.313   # Farrell 2014 Table 6 omega^2_KT   (CV 55.9%)
+    etalslope_drug_effect ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
+    etalktr   ~ 0.313   # Farrell 2014 Table 6 omega^2_KT   (CV 55.9%)
 
     # ---- PD residual error (Farrell 2014 Table 6) ----
     # propSd_PLT = sqrt(omega^2_prop) = sqrt(0.197) = 0.444; matches the reported CV 44.4%.
@@ -154,8 +154,8 @@ Farrell_2014_eltrombopag <- function() {
     vc  <- exp(lvc + etalvc) * (1 + cov_scasian_vc * RACE_ASIAN_SOUTHCENTRAL)
     vp  <- exp(lvp)
     q   <- exp(lq)
-    ka1 <- exp(lka1 + etalka1)
-    ka2 <- exp(lka2)
+    ka_early <- exp(lka_early + etalka_early)
+    ka_late <- exp(lka_late)
     tlag    <- exp(ltlag)
     tswitch <- exp(ltswitch)
 
@@ -169,8 +169,8 @@ Farrell_2014_eltrombopag <- function() {
     # absorption rate constant is Ka1 (slow); for tad >= tswitch it is Ka2 (fast). tad() resets at
     # each dose event, so the same Ka1 -> Ka2 profile is repeated for every QD administration.
     # (`tswitch` is the paper's MTIME; renamed because `mtime` is reserved in rxode2.)
-    ka_now <- ka1
-    if (tad() >= tswitch) ka_now <- ka2
+    ka_now <- ka_early
+    if (tad() >= tswitch) ka_now <- ka_late
 
     # ---- ODE system: two-compartment PK ----
     d/dt(depot)       <- -ka_now * depot
@@ -184,9 +184,9 @@ Farrell_2014_eltrombopag <- function() {
     Cc <- central / vc
 
     # ---- Individual PD parameters ----
-    slop  <- exp(lslop + etalslop) * (1 + cov_neas_slop * RACE_ASIAN_NORTHEAST)
+    slope_drug_effect  <- exp(lslope_drug_effect + etalslope_drug_effect) * (1 + cov_neas_slope_drug_effect * RACE_ASIAN_NORTHEAST)
     kin   <- exp(lkin)
-    kt    <- exp(lkt + etalkt)
+    ktr    <- exp(lktr + etalktr)
     rbase <- exp(lrbase)
     kdeg  <- kin / rbase   # platelet first-order degradation rate, derived from kin and rbase
 
@@ -196,15 +196,15 @@ Farrell_2014_eltrombopag <- function() {
     # Three sequential precursor pools (precursor1 -> precursor2 -> precursor3) feed circulating
     # platelets (circ); circulating platelets are removed with first-order rate kdeg. With
     # kdeg = kin/rbase the drug-free steady-state circulating value equals rbase by construction.
-    d/dt(precursor1) <- kin * (1 + slop * Cc) - kt * precursor1
-    d/dt(precursor2) <- kt * precursor1 - kt * precursor2
-    d/dt(precursor3) <- kt * precursor2 - kt * precursor3
-    d/dt(circ)       <- kt * precursor3 - kdeg * circ
+    d/dt(precursor1) <- kin * (1 + slope_drug_effect * Cc) - ktr * precursor1
+    d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
+    d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
+    d/dt(circ)       <- ktr * precursor3 - kdeg * circ
 
     # ---- Steady-state initial conditions (drug-free) ----
-    precursor1(0) <- kin / kt
-    precursor2(0) <- kin / kt
-    precursor3(0) <- kin / kt
+    precursor1(0) <- kin / ktr
+    precursor2(0) <- kin / ktr
+    precursor3(0) <- kin / ktr
     circ(0)       <- rbase
 
     # ---- Observations ----

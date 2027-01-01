@@ -105,8 +105,8 @@ LC-MS/MS.
 | Inoculum split into P1 and P2 | Table 2 'P2 fraction'; code `A_0(1)`, `A_0(2)`, `MUT` | `log10_cfu0`, `fmut_s*` |
 | Aztreonam sigmoidal Emax on P1 and P2 (P2 EC50 x resistance factor) | code `ATMS`, `ATMR` | `emax_atm_s*`, `hill_atm_s*`, `resfac_s*` |
 | Avibactam sigmoidal Emax on P1 only | code `AVIS`, `DADT(1)` | `emax_avi_s*`, `ec50_avi_s*`, `hill_avi_s*` |
-| Bi-exponential aztreonam EC50 (enhancement) | S1 Eq 3; code `EC501` | `ec50a_atm_s*`, `ec50b_atm_s*`, `alpha_s*`, `beta_s*` |
-| Aztreonam degradation and its inhibition by avibactam | S1 Eq 4; code `NB`, `DEG`, `INH`, `DADT(3)` | `degmin_s*`, `psi_s*`, `ic50_avi_s*`, `hill_inh_s*` |
+| Bi-exponential aztreonam EC50 (enhancement) | S1 Eq 3; code `EC501` | `ec50a_atm_s*`, `ec50b_atm_s*`, `coef_ec50a_avi_s*`, `coef_ec50b_avi_s*` |
+| Aztreonam degradation and its inhibition by avibactam | S1 Eq 4; code `NB`, `DEG`, `INH`, `DADT(3)` | `degmin_s*`, `coef_deg_log10cfu_s*`, `ic50_avi_s*`, `hill_inh_s*` |
 | No degradation for *E. coli* 1266865 | Table 2 '-'; code `IF(STRAIN.EQ.1) TVDEGMIN = 0` | `degmin_s1 = fixed(0)` |
 | Observations and residual error | code `$ERROR` (`IPRD1 = LOG10(ATOT+0.000001)`, `SIG`, `W`) | `log_cfu ~ add()`, `Cc ~ prop()` |
 | All parameter values | Table 2; identical to code `$THETA` 1-66 | `ini()` |
@@ -127,15 +127,15 @@ kgrow,0.907,1.1,1.15,1.24
 emax_atm,2.62,1.76,1.6,1.86
 ec50a_atm,31.8,99.1,2.94,67.9
 ec50b_atm,0,0.494,0.241,0.402
-alpha,0.42,37.2,25.9,42.3
-beta,0,0.548,0.602,0.412
+coef_ec50a_avi,0.42,37.2,25.9,42.3
+coef_ec50b_avi,0,0.548,0.602,0.412
 hill_atm,1.48,1.42,2.65,1.52
 resfac,8.09,9.39,18,29.1
 emax_avi,2.28,1.29,1.69,2.14
 ec50_avi,14.5,17.3,14.8,12
 hill_avi,12.9,4.63,2.1,8.91
 degmin,0,0.00462,0.000129,0.000166
-psi,1,0.563,1,1
+coef_deg_log10cfu,1,0.563,1,1
 ic50_avi,1,0.0000213,0.000185,0.0128
 hill_inh,1,0.207,0.522,1.48
 fmut,0.00001,0.00001,0.00002,0.0000001
@@ -293,7 +293,7 @@ enhancement is removed with `alpha = beta = 0`, the avibactam kill with
 ```{r reduced-models}
 scenario_params <- function(bact, scenario) {
   s <- paste0("_s", bact)
-  no_enh <- setNames(c(0, 0), paste0(c("alpha", "beta"), s))
+  no_enh <- setNames(c(0, 0), paste0(c("coef_ec50a_avi", "coef_ec50b_avi"), s))
   no_kill <- setNames(0, paste0("emax_avi", s))
   no_inh <- setNames(1e30, paste0("ic50_avi", s))
   switch(scenario,

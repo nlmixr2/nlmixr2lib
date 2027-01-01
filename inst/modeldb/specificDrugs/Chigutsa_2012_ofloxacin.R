@@ -203,6 +203,8 @@ Chigutsa_2012_ofloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("allo_cl_q")
+
   ini({
     # Structural PK parameters (Chigutsa 2012 Table 3 final-model column).
     # Reference subject: total body weight 70 kg, lean body mass 46 kg,

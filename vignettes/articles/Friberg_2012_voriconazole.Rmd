@@ -172,9 +172,9 @@ clearance_curve <- function(wt_kg, age_yr, stdy_vori, cyp_im, cyp_pm,
   vmax_inh_typ <- 1.0 / (1.0 + exp(-lgt_vmax_inh))
   is_hem_or_pm_adult <- (stdy_vori == 5) * pmax(cyp_im, cyp_pm)
   vmax_inh <- vmax_inh_typ * (1 - is_hem_or_pm_adult) + 1.0 * is_hem_or_pm_adult
-  t50 <- 2.41
+  vmax_t50 <- 2.41
   teff <- pmax(t_grid - 1, 0)
-  vmax_t <- vmax1_typ * (1 - vmax_inh * teff / (teff + (t50 - 1)))
+  vmax_t <- vmax1_typ * (1 - vmax_inh * teff / (teff + (vmax_t50 - 1)))
   cl_nonlin <- vmax_t / (cp + km_typ)
   data.frame(time = t_grid, cl_total = cl_typ + cl_nonlin)
 }
@@ -212,7 +212,7 @@ structural equations and shows it side by side with the published values.
 ```{r table-4}
 typical_parameters <- function(wt_kg, age_yr, stdy_vori) {
   km    <- 1.15 * (1 + (-0.382) * (stdy_vori == 1))
-  vmax1 <- 114  * (wt_kg / 70)^0.75 * (1 + (-0.382) * (stdy_vori == 1))
+  vmax <- 114  * (wt_kg / 70)^0.75 * (1 + (-0.382) * (stdy_vori == 1))
   cl    <- 6.16 * (wt_kg / 70)^0.75
   v2    <- 79.0 * (wt_kg / 70)
   v3    <- 103  * (wt_kg / 70)
@@ -223,7 +223,7 @@ typical_parameters <- function(wt_kg, age_yr, stdy_vori) {
   ka <- if (stdy_vori == 5) 100 else if (stdy_vori == 4) 1.19 * (1 - 0.615) else 1.19
   alag <- if (stdy_vori == 5) 0.949 else 0.949 * (1 - 0.874)
   data.frame(
-    Km = km, Vmax1 = vmax1, Vmax_inh_pct = vmax_inh_pct,
+    Km = km, Vmax1 = vmax, Vmax_inh_pct = vmax_inh_pct,
     CL = cl, V2 = v2, V3 = v3, Q = q, ka = ka, Alag = alag
   )
 }

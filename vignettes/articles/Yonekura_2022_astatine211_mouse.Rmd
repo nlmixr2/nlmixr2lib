@@ -100,7 +100,7 @@ volume.
 | ODE term | Units | d/dt(state) |
 | --- | --- | --- |
 | `k_blood_tumor * a_blood` | (1/day)(MBq) | MBq/day |
-| `lambda_phy * a_tumor` | (1/day)(MBq) | MBq/day |
+| `kdecay_physical * a_tumor` | (1/day)(MBq) | MBq/day |
 | `drate_mbq * a_tumor` | (Gy/day/MBq)(MBq) | Gy/day |
 | `rad_kill * drate * cycling_cells` | (1/Gy)(Gy/day)(cells) | cells/day |
 | `kgrow_mod * cycling_cells` | (1/day)(cells) | cells/day |

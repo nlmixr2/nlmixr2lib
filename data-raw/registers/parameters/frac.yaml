@@ -8,5 +8,14 @@ example_models:
 - Bian_2024_lefamulin_higher_ppb.R
 - Mi_2024_aditoprim_pbpkpd.R
 - Kanhai_2022_deuterium.R
+former_names:
+- name: ltheta
+  now: logitfrac_dual_resistant
+  models: 1
+  step: one-meaning
+- name: frac_pd1_bound_init
+  now: frac_pd1_init_bound
+  models: 1
+  step: binding-state
 gloss: canonical fraction parameter
 section: Paper-named mechanistic parameters

@@ -158,7 +158,7 @@ long <- typ |>
     `Host T (G/L)` = HostT_obs,
     `Host NK (G/L)` = HostNK_obs,
     `IL-7 (ng/L)` = IL7_obs,
-    `Total lymphocytes (G/L)` = LymphTotal_obs,
+    `Total lymphocytes (G/L)` = Lymph_obs_total,
     `UCART19 (G/L)` = UCART19Blood_obs
   ) |>
   pivot_longer(-time, names_to = "output", values_to = "value")

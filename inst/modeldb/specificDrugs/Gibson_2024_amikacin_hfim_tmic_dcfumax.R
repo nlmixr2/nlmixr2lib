@@ -67,6 +67,8 @@ Gibson_2024_amikacin_hfim_tmic_dcfumax <- function() {
     )
   )
 
+  paper_specific_compartments <- c("nadir_log_cfu_change")
+
   ini({
     # Gibson 2024 Methods equation: DeltaCFUmax = y0 - Emax * x^h / (EC50^h + x^h), x = %T>MIC.
     # Only EC50 is printed. y0, Emax and h were digitised from the curve drawn in Figure 3A

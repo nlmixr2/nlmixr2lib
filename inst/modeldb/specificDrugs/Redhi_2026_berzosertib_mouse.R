@@ -164,7 +164,7 @@ Redhi_2026_berzosertib_mouse <- function() {
     # EC50 0.58 and MPC 0.79 ng/mL.
     fu <- 0.09
     bp <- 2.06
-    Cu <- Cc * fu / bp
+    Cc_unbound <- Cc * fu / bp
 
     # Equation 2: direct-effect sigmoidal kill driven by whole-blood Cc.
     # max(Cc, 0): past washout, integration noise can take the concentration

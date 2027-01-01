@@ -41,11 +41,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     "ncells0",
     "lncells_max",
     "ncells_max",
-    "lv0",
-    "v0",
-    "vcell",
     "drate",
-    "kgrow_mod",
     "vol_cycling",
     "vol_damaged"
   )
@@ -107,7 +103,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     # k_tumor_blood = 0.1 * 24 and k_body_blood = 0.5 * 24 to recover Figure 2a.
     k_tumor_blood <- fixed(0); label("Return rate tumour to blood, alpha21 (1/day)") # Section 2.1 / Eq. 3-4: alpha21 = 0 (Eq. 6 value 0.1 /h for Figure 2)
     k_body_blood <- fixed(0); label("Return rate body organs to blood, alpha31 (1/day)") # Section 2.1 / Eq. 3-4: alpha31 = 0 (Eq. 6 value 0.5 /h for Figure 2)
-    lambda_phy <- fixed(log(2) / 7.21 * 24); label("Physical decay rate of 211At, y (1/day)") # Eq. 6: y = log(2)/7.21 = 0.096 /h
+    kdecay_physical <- fixed(log(2) / 7.21 * 24); label("Physical decay rate of 211At, y (1/day)") # Eq. 6: y = log(2)/7.21 = 0.096 /h
 
     # --- Absorbed dose rate in the tumour (Section 4.2) ---
     # 1 MBq of 211At in a 1.5 g tumour gives 5.45 Gy/h; with Eqs. 6-7 this
@@ -121,7 +117,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     t_damage <- fixed(0); label("Duration of the radiation effect, t0 (day)") # Section 4.3 (Eq. 16): t0 = 0
     lncells0 <- fixed(log(2e9)); label("Initial number of tumour cells, N0 (cells)") # Section 4.3 and Figure 4 legend: N0 = 2 x 10^9
     lncells_max <- fixed(log(4e10)); label("Maximum number of tumour cells, Nm (cells)") # Figure 4 legend: Nm = 4 x 10^10
-    lv0 <- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)
+    lrbase_tumor <- log(577); label("Tumour volume at 211At injection, V0 (mm^3)") # Table 1: V0 mean = 577 mm^3 (assumed to correspond to N0)
   })
 
   model({
@@ -134,15 +130,15 @@ Yonekura_2022_astatine211_mouse <- function() {
     kclear_damaged <- exp(lkclear_damaged)
     ncells0 <- exp(lncells0)
     ncells_max <- exp(lncells_max)
-    v0 <- exp(lv0)
+    rbase_tumor <- exp(lrbase_tumor)
 
     # 2. 211At biodistribution, Eq. 1 (amounts as activity in MBq; the injected
     # activity Q is a bolus into a_blood, Eq. 5)
     d/dt(a_blood) <- -(k_blood_tumor + k_blood_body + k_blood_excreted) * a_blood +
-      k_tumor_blood * a_tumor + k_body_blood * a_body - lambda_phy * a_blood
-    d/dt(a_tumor) <- k_blood_tumor * a_blood - k_tumor_blood * a_tumor - lambda_phy * a_tumor
-    d/dt(a_body) <- k_blood_body * a_blood - k_body_blood * a_body - lambda_phy * a_body
-    d/dt(a_excreted) <- k_blood_excreted * a_blood - lambda_phy * a_excreted
+      k_tumor_blood * a_tumor + k_body_blood * a_body - kdecay_physical * a_blood
+    d/dt(a_tumor) <- k_blood_tumor * a_blood - k_tumor_blood * a_tumor - kdecay_physical * a_tumor
+    d/dt(a_body) <- k_blood_body * a_blood - k_body_blood * a_body - kdecay_physical * a_body
+    d/dt(a_excreted) <- k_blood_excreted * a_blood - kdecay_physical * a_excreted
 
     # 3. Tumour absorbed-dose rate d(t) (Gy/day) and accumulated dose D(t), Eq. 18
     drate <- drate_mbq * a_tumor
@@ -159,7 +155,7 @@ Yonekura_2022_astatine211_mouse <- function() {
     # 6. Tumour volume, Eqs. 12, 13 and 16. The single-cell volume v is not
     # printed; it is taken as V0 / N0. Eq. 16 measures time from the 211At
     # injection, so the injection must be at time 0.
-    vcell <- v0 / ncells0
+    vcell <- rbase_tumor / ncells0
     vol_cycling <- vcell * cycling_cells
     vol_damaged <- vcell * damaged_cells * exp(-kclear_damaged * (t - t_damage))
     tumor_vol <- vol_cycling + vol_damaged

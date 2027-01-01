@@ -16,5 +16,10 @@ example_models:
 - Goggin_2004_emfilermin.R
 - Heathman_2024_efavirenz.R
 - FDA_2007_terbinafine.R
+former_names:
+- name: ttau
+  now: d1
+  models: 1
+  step: short-names
 gloss: canonical bare zero-order absorption duration
 section: Bare structural PK parameters

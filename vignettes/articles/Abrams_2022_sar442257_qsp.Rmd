@@ -139,10 +139,10 @@ sim_tri <- left_join(sim_tri, dose_key, by = "id")
 
 ```{r fig3, fig.width = 9, fig.height = 6, fig.cap = "Replicates Figure 3A-D of Abrams 2022: MM killing, total and free active T cells, and ineffective MM synapses over 72 h for each fixed drug concentration."}
 fig3 <- sim_tri |>
-  select(time, dose_nM, pct_mm_killed, tact_total, tact_free, pct_mm_ineff) |>
+  select(time, dose_nM, pct_mm_killed, tact_total, tact_unbound, pct_mm_ineff) |>
   pivot_longer(-c(time, dose_nM)) |>
   mutate(name = factor(name,
-    levels = c("pct_mm_killed", "tact_total", "tact_free", "pct_mm_ineff"),
+    levels = c("pct_mm_killed", "tact_total", "tact_unbound", "pct_mm_ineff"),
     labels = c(
       "A. MM cell killing (%)", "B. Activated T cells (#)",
       "C. Free active T cells (#)", "D. Ineffective MM synapses (% original MM)"
@@ -166,7 +166,7 @@ published_72h <- data.frame(
 )
 end72 <- sim_tri |>
   filter(time == 72) |>
-  select(dose_nM, pct_mm_killed, pct_mm_ineff, tact_total, tact_free) |>
+  select(dose_nM, pct_mm_killed, pct_mm_ineff, tact_total, tact_unbound) |>
   left_join(published_72h, by = "dose_nM")
 end72 |>
   transmute(
@@ -176,7 +176,7 @@ end72 |>
     "Ineffective synapses, simulated (%)" = round(pct_mm_ineff, 2),
     "Ineffective synapses, Figure 3D (%)" = ineff_published,
     "Total active T cells" = round(tact_total),
-    "Free active T cells" = round(tact_free)
+    "Free active T cells" = round(tact_unbound)
   ) |>
   knitr::kable()
 ```
@@ -191,7 +191,7 @@ stopifnot(
   # Figure 3B / 3C at 0.672 nM: about 3.3e4 total and 2.05e4 free active
   # T cells at 72 h, total peaking near 3.75e4.
   abs(end72$tact_total[end72$dose_nM == 0.672] / 3.3e4 - 1) < 0.05,
-  abs(end72$tact_free[end72$dose_nM == 0.672] / 2.05e4 - 1) < 0.05,
+  abs(end72$tact_unbound[end72$dose_nM == 0.672] / 2.05e4 - 1) < 0.05,
   abs(max(sim_tri$tact_total) / 3.75e4 - 1) < 0.05
 )
 ```

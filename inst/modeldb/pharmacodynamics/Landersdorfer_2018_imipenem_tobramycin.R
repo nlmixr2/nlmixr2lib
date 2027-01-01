@@ -100,6 +100,8 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. The MBM was fit in S-ADAPT to viable-count data; the coefficient of correlation for observed vs individual (population) fitted log10 viable counts was 0.995 (0.968). Random effects (eta) are NOT estimated in the source: the paper reports population mean parameter estimates with relative standard errors only, on a single bacterial isolate; consequently the packaged model contains no etas and is intended for typical-value simulation only. See Landersdorfer 2018 Methods (page 632 = e02053-17 p. 2) and Table 1."
   )
 
+  paper_specific_parameters <- c("log10_mut_tob", "tob_cut")
+
   ini({
     # =============================================================
     # Bacterial life-cycle (Bulitta two-state LCGM)
@@ -175,11 +177,11 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     lkkill_tob_ri <- log(0.992)
     label("Maximum tobramycin killing rate against IPM-R/TOB-I; population 2 (1/h)")  # Landersdorfer 2018 Table 1
 
-    lkc50_ss_tob <- log(0.156)
+    lkc50_ss_tobramycin <- log(0.156)
     label("Tobramycin KC50 against IPM-S/TOB-S; population 1 (mg/L)")  # Landersdorfer 2018 Table 1
-    lkc50_ri_tob <- log(0.316)
+    lkc50_ri_tobramycin <- log(0.316)
     label("Tobramycin KC50 against IPM-R/TOB-I; population 2 (mg/L)")  # Landersdorfer 2018 Table 1
-    lkc50_ir_tob <- log(27.7)
+    lkc50_ir_tobramycin <- log(27.7)
     label("Tobramycin KC50 against IPM-I/TOB-R; population 3 (mg/L)")  # Landersdorfer 2018 Table 1
 
     # =============================================================
@@ -206,9 +208,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     kc50_ir_ipm_combo <- exp(lkc50_ir_ipm_combo)
     kkill_tob_ss <- exp(lkkill_tob_ss)
     kkill_tob_ri <- exp(lkkill_tob_ri)
-    kc50_ss_tob <- exp(lkc50_ss_tob)
-    kc50_ri_tob <- exp(lkc50_ri_tob)
-    kc50_ir_tob <- exp(lkc50_ir_tob)
+    kc50_ss_tobramycin <- exp(lkc50_ss_tobramycin)
+    kc50_ri_tobramycin <- exp(lkc50_ri_tobramycin)
+    kc50_ir_tobramycin <- exp(lkc50_ir_tobramycin)
 
     # Per-subpopulation k12 (slow S1 -> S2 transition, 1/h). Mean
     # generation times are in minutes per Table 1, so divide
@@ -256,9 +258,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # Tobramycin: Emax (Hill = 1; no Hill exponent is tabulated).
     # Kmax for population 3 (IR) is held equal to population 1 (SS)
     # per Table 1 footnote (e).
-    kill_ss_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tob + CONC_TOBRAMYCIN_MGL)
-    kill_ri_tob <- kkill_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tob + CONC_TOBRAMYCIN_MGL)
-    kill_ir_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ss_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tobramycin + CONC_TOBRAMYCIN_MGL)
+    kill_ri_tob <- kkill_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tobramycin + CONC_TOBRAMYCIN_MGL)
+    kill_ir_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tobramycin + CONC_TOBRAMYCIN_MGL)
 
     # Total per-state killing rate per subpopulation (additive).
     kill_ss <- kill_ss_ipm + kill_ss_tob
@@ -300,7 +302,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # naive "all in S1" initialisation would impose during the
     # first ~1/k21 ~= 1.2 min and would distort the very dense
     # early sampling of the HFIM.
-    total0 <- 10 ^ log10_cfu0
+    cfu0_total <- 10 ^ log10_cfu0
     frac_ri <- 10 ^ log10_mut_ipm
     frac_ir <- 10 ^ log10_mut_tob
     frac_ss <- 1 - frac_ri - frac_ir
@@ -309,12 +311,12 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     f_s2_ri <- k12_ri_base / (k12_ri_base + k21)
     f_s2_ir <- k12_ir_base / (k12_ir_base + k21)
 
-    bact_susceptible_susceptible1(0) <- total0 * frac_ss * (1 - f_s2_ss)
-    bact_susceptible_susceptible2(0) <- total0 * frac_ss * f_s2_ss
-    bact_resistant_intermediate1(0) <- total0 * frac_ri * (1 - f_s2_ri)
-    bact_resistant_intermediate2(0) <- total0 * frac_ri * f_s2_ri
-    bact_intermediate_resistant1(0) <- total0 * frac_ir * (1 - f_s2_ir)
-    bact_intermediate_resistant2(0) <- total0 * frac_ir * f_s2_ir
+    bact_susceptible_susceptible1(0) <- cfu0_total * frac_ss * (1 - f_s2_ss)
+    bact_susceptible_susceptible2(0) <- cfu0_total * frac_ss * f_s2_ss
+    bact_resistant_intermediate1(0) <- cfu0_total * frac_ri * (1 - f_s2_ri)
+    bact_resistant_intermediate2(0) <- cfu0_total * frac_ri * f_s2_ri
+    bact_intermediate_resistant1(0) <- cfu0_total * frac_ir * (1 - f_s2_ir)
+    bact_intermediate_resistant2(0) <- cfu0_total * frac_ir * f_s2_ir
 
     # =============================================================
     # Observation: log10 total viable count (CFU/mL)

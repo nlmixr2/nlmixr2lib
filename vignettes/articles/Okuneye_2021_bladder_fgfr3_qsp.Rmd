@@ -70,18 +70,18 @@ entry; the table collects the structural values in one place.
 | Tumor `d/dt(tumor)` | n/a | Equation 3 |
 | CTL `d/dt(ctl)` with checkpoint factor | n/a | Equations 4, 9, 10 |
 | Anti-PD-L1 `d/dt(antipdl1)` | n/a | Equation 8 |
-| `kf` (FGFR3 association) | 4.16e11 1/(nmol*day) | Table 2, ref [22] |
-| `kr` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
-| `kp` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
-| `rtotal_fgfr3` (total FGFR3 per cell) | 1.66e-11 nmol/cell | Table 2, ref [23] |
-| `alpha1` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
-| `alpha2` (FGFR3-mediated proliferation) | 0.00774 1/day | Table 2, best fit |
-| `delta1` (CTL-mediated death) | 1.1e-7 1/(cell*day) | Table 2, ref [19] |
-| `gammaT` (survival sensitivity) | 0.3018 | Table 2, best fit |
-| `mu`, `alphaY`, `kappa`, `delta2`, `deltaY` | see file | Table 2, refs [18-24] |
-| `rhoP`, `rhoL`, `ratio_pdl1_upregulation`, `kyq` | see file | Table 2, refs [18-24] |
-| `muLA`, `deltaA`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
-| `tumor0`, `ctl0` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
+| `kon_fgfr3_dimer` (FGFR3 association) | 4.16e11 1/(nmol*day) | Table 2, ref [22] |
+| `koff_fgfr3_dimer` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
+| `kint_fgfr3_dimer` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
+| `receptor_fgfr3_total` (total FGFR3 per cell) | 1.66e-11 nmol/cell | Table 2, ref [23] |
+| `kgrow` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
+| `kgrow_fgfr3` (FGFR3-mediated proliferation) | 0.00774 1/day | Table 2, best fit |
+| `kkill_ctl` (CTL-mediated death) | 1.1e-7 1/(cell*day) | Table 2, ref [19] |
+| `slope_inhibition_kkill_ctl_fgfr3` (survival sensitivity) | 0.3018 | Table 2, best fit |
+| `kin_ctl`, `kgrow_ctl_max`, `ec50_tumor_ctl_prolif`, `kdeath_ctl_tumor`, `kdeath_ctl` | see file | Table 2, refs [18-24] |
+| `receptor_pd1_per_ctl`, `receptor_pdl1_per_cell`, `ratio_pdl1_upregulation`, `ic50_pd1_pdl1_product` | see file | Table 2, refs [18-24] |
+| `kdeg_antipdl1_target_mediated`, `kdeg_antipdl1`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
+| `tumor0`, `rbase_ctl` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
 | rogaratinib `ka`, `F`, `k12`, `k21`, `k` | 0.4815, 0.42, 577.44, 1.2478, 193.53 | Table B-1, 75 mg/kg |
 
 # Part A: FGFR3 / immune QSP model
@@ -124,7 +124,7 @@ data and simulation.
 
 ```{r figure-8}
 grow_mut <- solve_qsp()                                    # FGFR3 mutation on
-grow_nomut <- solve_qsp(params = c(alpha2 = 0, gammaT = 0)) # mutation off
+grow_nomut <- solve_qsp(params = c(kgrow_fgfr3 = 0, slope_inhibition_kkill_ctl_fgfr3 = 0)) # mutation off
 
 bind_rows(
   transmute(grow_mut, time, tumorVolume, arm = "FGFR3 mutant"),
@@ -194,9 +194,9 @@ v25 <- function(df) df$tumorVolume[abs(df$time - 25) < 1e-6]
 
 mut_notx <- v25(solve_qsp())
 mut_pdl1 <- v25(solve_qsp(dose_days = pdl1_days))
-nomut_notx <- v25(solve_qsp(params = c(alpha2 = 0, gammaT = 0)))
+nomut_notx <- v25(solve_qsp(params = c(kgrow_fgfr3 = 0, slope_inhibition_kkill_ctl_fgfr3 = 0)))
 nomut_pdl1 <- v25(solve_qsp(dose_days = pdl1_days,
-                            params = c(alpha2 = 0, gammaT = 0)))
+                            params = c(kgrow_fgfr3 = 0, slope_inhibition_kkill_ctl_fgfr3 = 0)))
 
 red_mut <- 100 * (mut_notx - mut_pdl1) / mut_notx
 red_nomut <- 100 * (nomut_notx - nomut_pdl1) / nomut_notx
@@ -308,7 +308,7 @@ stopifnot(
   each state holds.
 
 - **T cell recruitment units.** Table 2 prints the recruitment/activation rate
-  `mu` with units cell^-1 day^-1, but dimensional consistency of Equation 4
+  `kin_ctl` with units cell^-1 day^-1, but dimensional consistency of Equation 4
   (which produces d(CTL)/dt in cells/day) requires cell*day^-1; the printed value
   1.3e4 is used unchanged.
 

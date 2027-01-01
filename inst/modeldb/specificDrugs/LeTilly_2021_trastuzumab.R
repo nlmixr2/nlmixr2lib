@@ -49,6 +49,8 @@ LeTilly_2021_trastuzumab <- function() {
     notes = "21 adult patients (presumed predominantly or all female given HER2+ breast cancer LMC; sex not tabulated in Le Tilly 2021 Table 1). Baseline demographics from Le Tilly 2021 Table 1. All patients received systematic corticosteroid prophylaxis (>=20 mg/day prednisolone or equivalent for at least 3 days before each IT injection plus 25 mg IT hydrocortisone hemisuccinate immediately before each IT trastuzumab dose). Software: MONOLIX 2019R1 SAEM."
   )
 
+  paper_specific_parameters <- c("lk_f2s", "lk_s2f")
+
   ini({
     # Structural PK parameters (Le Tilly 2021 Table 2, final model).
     # Apparent serum and CSF volumes are close to physiological volumes.

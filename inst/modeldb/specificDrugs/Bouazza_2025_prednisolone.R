@@ -230,8 +230,8 @@ Bouazza_2025_prednisolone <- function() {
     #      Ctot = Cu * (1 + Bmax / (1 + K1 * Cu) + Kns)
     #    The proportional residual error applies to the total concentration,
     #    which is what the LC-MS/MS assay reported.
-    Cu <- central / vc
-    Cc <- Cu * (1 + bmax / (1 + kaff * Cu) + kns)
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound * (1 + bmax / (1 + kaff * Cc_unbound) + kns)
 
     Cc ~ prop(propSd)
   })

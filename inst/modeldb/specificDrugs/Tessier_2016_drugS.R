@@ -94,6 +94,8 @@ Tessier_2016_drugS <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ld50_ffo")
+
   ini({
     # Disposition -- Table 1 'mu' column; volume and clearance units are not printed
     lcl <- log(94.9); label("Linear elimination clearance CL; volume units/h (not stated)") # Table 1 'CL' mu = 94.9

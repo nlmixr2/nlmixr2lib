@@ -618,35 +618,35 @@ Eduati_2017_crcSignaling_colo320hsr_qsp <- function() {
     # (set to 0.5 and removed from index_opt_pars) were fixed.
     # =====================================================================
     nhill <- fixed(3) ; label("Hill exponent n of every edge transfer function (unitless)") # example_model_optimisation.R: createLBodeContPars(..., default_n = 3, opt_n = FALSE)
-    basal <- fixed(0.5) ; label("Normalized basal node activity, the initial condition of every state (unitless)") # Methods 'Data preprocessing': '0.5 corresponding to the basal (control) condition'; processMIDAS.R sets every t0 readout to 0.5
+    rbase_node <- fixed(0.5) ; label("Normalized basal node activity, the initial condition of every state (unitless)") # Methods 'Data preprocessing': '0.5 corresponding to the basal (control) condition'; processMIDAS.R sets every t0 readout to 0.5
     k_PLX_BRAF <- fixed(0.5) ; label("Edge strength k of the artificial PLX4720 -> BRAF paradoxical-activation edge (unitless)") # example_model_optimisation.R: parValues[parNames == 'PLX_k_BRAF'] <- 0.5, removed from index_opt_pars
 
     # Node lifetimes tau (1/min): allModelsParameters.txt (Supplementary Table S2), row "COLO320HSR".
-    tau_TAK1 <- 0.00428013691318732 ; label("Lifetime parameter tau of TAK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TAK1'
-    tau_TGFRb <- 0 ; label("Lifetime parameter tau of TGFRb; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TGFRb'
-    tau_EGFR <- 0.00713704323005481 ; label("Lifetime parameter tau of EGFR (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_EGFR'
-    tau_IRS1 <- 0 ; label("Lifetime parameter tau of IRS1; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IRS1'
-    tau_AKT <- 0.111018601260448 ; label("Lifetime parameter tau of AKT (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_AKT'
-    tau_M3K1 <- 0 ; label("Lifetime parameter tau of M3K1; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_M3K1'
-    tau_RPS6 <- 0.0986263474309318 ; label("Lifetime parameter tau of RPS6 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RPS6'
-    tau_ERK <- 0.0725586905183786 ; label("Lifetime parameter tau of ERK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_ERK'
-    tau_MP2K4 <- 0 ; label("Lifetime parameter tau of MP2K4; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_MP2K4'
-    tau_S6K <- 0.048136688451897 ; label("Lifetime parameter tau of S6K (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_S6K'
-    tau_TBK1 <- 0.0013428247344953 ; label("Lifetime parameter tau of TBK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TBK1'
-    tau_mTOR <- 0.130437077267065 ; label("Lifetime parameter tau of mTOR (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_mTOR'
-    tau_IKK <- 0.108093558670459 ; label("Lifetime parameter tau of IKK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IKK'
-    tau_PI3K <- 0.0105785583276997 ; label("Lifetime parameter tau of PI3K (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_PI3K'
-    tau_RASK <- 0 ; label("Lifetime parameter tau of RASK; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RASK'
-    tau_MEK <- 0.170596658931432 ; label("Lifetime parameter tau of MEK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_MEK'
-    tau_BRAF <- 0 ; label("Lifetime parameter tau of BRAF; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_BRAF'
-    tau_RSKp90 <- 0.202767454791195 ; label("Lifetime parameter tau of RSKp90 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RSKp90'
-    tau_JNK <- 0.00568558044662145 ; label("Lifetime parameter tau of JNK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_JNK'
-    tau_PAK1 <- 0.138366056241479 ; label("Lifetime parameter tau of PAK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_PAK1'
-    tau_p38 <- 0.0159843759084425 ; label("Lifetime parameter tau of p38 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_p38'
-    tau_SMAD2 <- 0.0137720185818068 ; label("Lifetime parameter tau of SMAD2 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_SMAD2'
-    tau_GSK3 <- 0.123654893115203 ; label("Lifetime parameter tau of GSK3 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_GSK3'
-    tau_IkBa <- 0.0276600706540772 ; label("Lifetime parameter tau of IkBa (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IkBa'
-    tau_cJun <- 0.0697277721232028 ; label("Lifetime parameter tau of cJun (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_cJun'
+    kturnover_TAK1 <- 0.00428013691318732 ; label("Lifetime parameter tau of TAK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TAK1'
+    kturnover_TGFRb <- 0 ; label("Lifetime parameter tau of TGFRb; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TGFRb'
+    kturnover_EGFR <- 0.00713704323005481 ; label("Lifetime parameter tau of EGFR (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_EGFR'
+    kturnover_IRS1 <- 0 ; label("Lifetime parameter tau of IRS1; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IRS1'
+    kturnover_AKT <- 0.111018601260448 ; label("Lifetime parameter tau of AKT (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_AKT'
+    kturnover_M3K1 <- 0 ; label("Lifetime parameter tau of M3K1; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_M3K1'
+    kturnover_RPS6 <- 0.0986263474309318 ; label("Lifetime parameter tau of RPS6 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RPS6'
+    kturnover_ERK <- 0.0725586905183786 ; label("Lifetime parameter tau of ERK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_ERK'
+    kturnover_MP2K4 <- 0 ; label("Lifetime parameter tau of MP2K4; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_MP2K4'
+    kturnover_S6K <- 0.048136688451897 ; label("Lifetime parameter tau of S6K (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_S6K'
+    kturnover_TBK1 <- 0.0013428247344953 ; label("Lifetime parameter tau of TBK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_TBK1'
+    kturnover_mTOR <- 0.130437077267065 ; label("Lifetime parameter tau of mTOR (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_mTOR'
+    kturnover_IKK <- 0.108093558670459 ; label("Lifetime parameter tau of IKK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IKK'
+    kturnover_PI3K <- 0.0105785583276997 ; label("Lifetime parameter tau of PI3K (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_PI3K'
+    kturnover_RASK <- 0 ; label("Lifetime parameter tau of RASK; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RASK'
+    kturnover_MEK <- 0.170596658931432 ; label("Lifetime parameter tau of MEK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_MEK'
+    kturnover_BRAF <- 0 ; label("Lifetime parameter tau of BRAF; zero, so the node is frozen at basal (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_BRAF'
+    kturnover_RSKp90 <- 0.202767454791195 ; label("Lifetime parameter tau of RSKp90 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_RSKp90'
+    kturnover_JNK <- 0.00568558044662145 ; label("Lifetime parameter tau of JNK (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_JNK'
+    kturnover_PAK1 <- 0.138366056241479 ; label("Lifetime parameter tau of PAK1 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_PAK1'
+    kturnover_p38 <- 0.0159843759084425 ; label("Lifetime parameter tau of p38 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_p38'
+    kturnover_SMAD2 <- 0.0137720185818068 ; label("Lifetime parameter tau of SMAD2 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_SMAD2'
+    kturnover_GSK3 <- 0.123654893115203 ; label("Lifetime parameter tau of GSK3 (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_GSK3'
+    kturnover_IkBa <- 0.0276600706540772 ; label("Lifetime parameter tau of IkBa (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_IkBa'
+    kturnover_cJun <- 0.0697277721232028 ; label("Lifetime parameter tau of cJun (1/min)") # allModelsParameters.txt row 'COLO320HSR' column 'tau_cJun'
 
     # Edge strengths k (unitless): allModelsParameters.txt (Supplementary Table S2), row "COLO320HSR";
     # source columns are named '<source>_k_<target>'.
@@ -826,59 +826,59 @@ Eduati_2017_crcSignaling_colo320hsr_qsp <- function() {
     # ODE system. Inhibitor covariates multiply the whole right-hand side of
     # their node (CNORode2017 src/rhsODE.c, factor (1 - inhibitor_array[j])).
     # =====================================================================
-    d/dt(TAK1) <- tau_TAK1 * (b_TAK1 - TAK1) * (1 - TAK1_INHIBITED)
-    d/dt(TGFRb) <- tau_TGFRb * (b_TGFRb - TGFRb)
-    d/dt(EGFR) <- tau_EGFR * (b_EGFR - EGFR)
-    d/dt(IRS1) <- tau_IRS1 * (b_IRS1 - IRS1)
-    d/dt(AKT) <- tau_AKT * (f_PI3K_AKT - AKT)
-    d/dt(M3K1) <- tau_M3K1 * (b_M3K1 - M3K1)
-    d/dt(RPS6) <- tau_RPS6 * (b_RPS6 - RPS6)
-    d/dt(ERK) <- tau_ERK * (b_ERK - ERK)
-    d/dt(MP2K4) <- tau_MP2K4 * (b_MP2K4 - MP2K4)
-    d/dt(S6K) <- tau_S6K * (b_S6K - S6K)
-    d/dt(TBK1) <- tau_TBK1 * (f_IKK_TBK1 - TBK1) * (1 - TBK1_INHIBITED)
-    d/dt(mTOR) <- tau_mTOR * (f_AKT_mTOR - mTOR) * (1 - MTOR_INHIBITED)
-    d/dt(IKK) <- tau_IKK * (b_IKK - IKK) * (1 - IKK_INHIBITED)
-    d/dt(PI3K) <- tau_PI3K * (b_PI3K - PI3K) * (1 - PI3K_INHIBITED)
-    d/dt(RASK) <- tau_RASK * (b_RASK - RASK)
-    d/dt(MEK) <- tau_MEK * (b_MEK - MEK) * (1 - MEK_INHIBITED)
-    d/dt(BRAF) <- tau_BRAF * (b_BRAF - BRAF) * (1 - BRAF_INHIBITED)
-    d/dt(RSKp90) <- tau_RSKp90 * (f_ERK_RSKp90 - RSKp90)
-    d/dt(JNK) <- tau_JNK * (b_JNK - JNK)
-    d/dt(PAK1) <- tau_PAK1 * (b_PAK1 - PAK1)
-    d/dt(p38) <- tau_p38 * (b_p38 - p38)
-    d/dt(SMAD2) <- tau_SMAD2 * (f_TGFRb_SMAD2 - SMAD2)
-    d/dt(GSK3) <- tau_GSK3 * (b_GSK3 - GSK3)
-    d/dt(IkBa) <- tau_IkBa * (b_IkBa - IkBa)
-    d/dt(cJun) <- tau_cJun * (f_JNK_cJun - cJun)
+    d/dt(TAK1) <- kturnover_TAK1 * (b_TAK1 - TAK1) * (1 - TAK1_INHIBITED)
+    d/dt(TGFRb) <- kturnover_TGFRb * (b_TGFRb - TGFRb)
+    d/dt(EGFR) <- kturnover_EGFR * (b_EGFR - EGFR)
+    d/dt(IRS1) <- kturnover_IRS1 * (b_IRS1 - IRS1)
+    d/dt(AKT) <- kturnover_AKT * (f_PI3K_AKT - AKT)
+    d/dt(M3K1) <- kturnover_M3K1 * (b_M3K1 - M3K1)
+    d/dt(RPS6) <- kturnover_RPS6 * (b_RPS6 - RPS6)
+    d/dt(ERK) <- kturnover_ERK * (b_ERK - ERK)
+    d/dt(MP2K4) <- kturnover_MP2K4 * (b_MP2K4 - MP2K4)
+    d/dt(S6K) <- kturnover_S6K * (b_S6K - S6K)
+    d/dt(TBK1) <- kturnover_TBK1 * (f_IKK_TBK1 - TBK1) * (1 - TBK1_INHIBITED)
+    d/dt(mTOR) <- kturnover_mTOR * (f_AKT_mTOR - mTOR) * (1 - MTOR_INHIBITED)
+    d/dt(IKK) <- kturnover_IKK * (b_IKK - IKK) * (1 - IKK_INHIBITED)
+    d/dt(PI3K) <- kturnover_PI3K * (b_PI3K - PI3K) * (1 - PI3K_INHIBITED)
+    d/dt(RASK) <- kturnover_RASK * (b_RASK - RASK)
+    d/dt(MEK) <- kturnover_MEK * (b_MEK - MEK) * (1 - MEK_INHIBITED)
+    d/dt(BRAF) <- kturnover_BRAF * (b_BRAF - BRAF) * (1 - BRAF_INHIBITED)
+    d/dt(RSKp90) <- kturnover_RSKp90 * (f_ERK_RSKp90 - RSKp90)
+    d/dt(JNK) <- kturnover_JNK * (b_JNK - JNK)
+    d/dt(PAK1) <- kturnover_PAK1 * (b_PAK1 - PAK1)
+    d/dt(p38) <- kturnover_p38 * (b_p38 - p38)
+    d/dt(SMAD2) <- kturnover_SMAD2 * (f_TGFRb_SMAD2 - SMAD2)
+    d/dt(GSK3) <- kturnover_GSK3 * (b_GSK3 - GSK3)
+    d/dt(IkBa) <- kturnover_IkBa * (b_IkBa - IkBa)
+    d/dt(cJun) <- kturnover_cJun * (f_JNK_cJun - cJun)
 
     # Every state starts at the normalized basal activity (CNORode2017
     # src/simulateODE.c; processMIDAS.R sets every t0 readout to 0.5).
-    TAK1(0) <- basal
-    TGFRb(0) <- basal
-    EGFR(0) <- basal
-    IRS1(0) <- basal
-    AKT(0) <- basal
-    M3K1(0) <- basal
-    RPS6(0) <- basal
-    ERK(0) <- basal
-    MP2K4(0) <- basal
-    S6K(0) <- basal
-    TBK1(0) <- basal
-    mTOR(0) <- basal
-    IKK(0) <- basal
-    PI3K(0) <- basal
-    RASK(0) <- basal
-    MEK(0) <- basal
-    BRAF(0) <- basal
-    RSKp90(0) <- basal
-    JNK(0) <- basal
-    PAK1(0) <- basal
-    p38(0) <- basal
-    SMAD2(0) <- basal
-    GSK3(0) <- basal
-    IkBa(0) <- basal
-    cJun(0) <- basal
+    TAK1(0) <- rbase_node
+    TGFRb(0) <- rbase_node
+    EGFR(0) <- rbase_node
+    IRS1(0) <- rbase_node
+    AKT(0) <- rbase_node
+    M3K1(0) <- rbase_node
+    RPS6(0) <- rbase_node
+    ERK(0) <- rbase_node
+    MP2K4(0) <- rbase_node
+    S6K(0) <- rbase_node
+    TBK1(0) <- rbase_node
+    mTOR(0) <- rbase_node
+    IKK(0) <- rbase_node
+    PI3K(0) <- rbase_node
+    RASK(0) <- rbase_node
+    MEK(0) <- rbase_node
+    BRAF(0) <- rbase_node
+    RSKp90(0) <- rbase_node
+    JNK(0) <- rbase_node
+    PAK1(0) <- rbase_node
+    p38(0) <- rbase_node
+    SMAD2(0) <- rbase_node
+    GSK3(0) <- rbase_node
+    IkBa(0) <- rbase_node
+    cJun(0) <- rbase_node
 
     # The fourteen measured readouts are the states themselves, on the same
     # normalized [0, 1] scale as the training data. No residual error model,

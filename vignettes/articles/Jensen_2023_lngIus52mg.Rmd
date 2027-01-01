@@ -174,9 +174,9 @@ sim_typ$year   <- sim_typ$day / 365.25
 # packaged typical values, then convert to ug/day for the Table 1 comparison.
 th <- mod$iniDf
 theta <- setNames(th$est, th$name)
-c12_typ <- exp(theta[["lc12"]]) * 1e-6
-c13_typ <- exp(theta[["lc13"]]) * 1e-6
-t1_typ  <- exp(theta[["lt1"]])
+c12_typ <- exp(theta[["lk_release_first"]]) * 1e-6
+c13_typ <- exp(theta[["lrate_release_second"]]) * 1e-6
+t1_typ  <- exp(theta[["ltime_constant_release_second"]])
 
 sim_typ$release_rate_ug_per_d <- with(sim_typ,
   1e3 * 24 * (c12_typ * depot + c13_typ * (1 + depot / (t1_typ + time)))

@@ -146,6 +146,8 @@ Hartmann_2026_nintedanib_adult_fvcz <- function() {
   #   additive (Table 5 'SD', Data S1 '+ eta'); IIV on slope is additive.
   #   Table 5 gives the baseline-slope correlation 0.122, so the
   #   covariance is 0.122 * 1.16 * 0.380 = 0.0537776.
+  paper_specific_compartments <- c("fvcz")
+
   ini({
     rbase <- -1.86; label("Typical baseline FVC Z-score, 65.44-year-old non-SENSCIS, not Korean, Indian or Japanese; Z-score (unitless)") # Table 5 'Baseline' = -1.86 Z-score (RSE 1.52%), footnote a
     slope_placebo <- -0.309; label("Typical annual rate of change in FVC Z-score under placebo, non-SENSCIS; Z-score per year (1/year)") # Table 5 'Slope' = -0.309 Z-score/year (RSE 4.59%)

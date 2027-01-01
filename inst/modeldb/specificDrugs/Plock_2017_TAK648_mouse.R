@@ -78,6 +78,8 @@ Plock_2017_TAK648_mouse <- function() {
     notes = "Plock 2017 Supplementary Methods and Supplementary Table 1: 8 PD groups of 10 animals each (80 PD animals) with HbA1c on study days -1, 14 and 28 and two sparse PK samples (day 20 and day 28); 3 satellite PK groups of 6 animals (TAK-648 10 mg/kg, roflumilast 3 mg/kg, roflumilast N-oxide 3 mg/kg) dosed for 34 days with 8 samples each. The PK models were fitted to PK and PD animals jointly; the PK/PD model to the 80 PD animals."
   )
 
+  paper_specific_parameters <- c("dosing_interval")
+
   ini({
     # PD model, Plock 2017 Table 2 (final PK/PD model) and Supplementary
     # PK/PD model code ($PRED)
@@ -105,7 +107,7 @@ Plock_2017_TAK648_mouse <- function() {
     ic50_tak648 <- fixed(5.77); label("In-vitro PDE4 IC50 of TAK-648 (ug/L)") # Results below Table 1: IC50 5.77 ug/L for TAK-648
     ic50_roflumilast <- fixed(0.282); label("In-vitro PDE4 IC50 of roflumilast (ug/L)") # Results below Table 1: IC50 0.282 ug/L for roflumilast
     ic50_noxide <- fixed(0.629); label("In-vitro PDE4 IC50 of roflumilast N-oxide (ug/L)") # Results below Table 1: IC50 0.629 ug/L for roflumilast-N-oxide
-    tau <- fixed(24); label("Dosing interval (h)") # Eq. 3; once-daily dosing (Methods)
+    dosing_interval <- fixed(24); label("Dosing interval (h)") # Eq. 3; once-daily dosing (Methods)
 
     # IIV: exponential, Table 2 'Between-subject variability' CV%,
     # omega^2 = log(1 + CV^2)
@@ -127,9 +129,9 @@ Plock_2017_TAK648_mouse <- function() {
       1000 * DOSE_ROFLUMILASTNOXIDE_MGKG / exp(lcl_noxide_noxidedose)
 
     # Total PDE4 inhibition, Eq. 3; roflumilast and its N-oxide are added
-    tpde4i_tak648 <- auc_tak648 * fu_tak648 / (ic50_tak648 * tau)
-    tpde4i_roflumilast <- auc_roflumilast * fu_roflumilast / (ic50_roflumilast * tau) +
-      auc_noxide * fu_noxide / (ic50_noxide * tau)
+    tpde4i_tak648 <- auc_tak648 * fu_tak648 / (ic50_tak648 * dosing_interval)
+    tpde4i_roflumilast <- auc_roflumilast * fu_roflumilast / (ic50_roflumilast * dosing_interval) +
+      auc_noxide * fu_noxide / (ic50_noxide * dosing_interval)
 
     rbase <- exp(lrbase + etalrbase)
     slope <- exp(lslope + etalslope)

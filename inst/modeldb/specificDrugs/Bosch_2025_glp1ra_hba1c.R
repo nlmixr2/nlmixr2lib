@@ -60,7 +60,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     "hba_g11",
     "hba_g12"
   )
-  paper_specific_parameters <- c("llsp")
+  paper_specific_parameters <- c("lk_glycation")
 
   units <- list(
     time = "day",
@@ -197,12 +197,12 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # system parameters could be fixed based on published values'.
     # ---------------------------------------------------------------------
 
-    lkg <- fixed(log(8.37e-6))
+    lk_glycation <- fixed(log(8.37e-6))
     label("Glycation rate constant kg (dL/mg/day)")
     # Bosch 2025 Table 2: kg = 8.37e-6 dL/mg/day (FIXED, no RSE reported).
     # Supplement S2 NONMEM $THETA(1): (0, 0.008370, 1) FIX; KG = THETA(1)/1000.
 
-    llsp <- fixed(log(8.2))
+    lt_precursor_lifespan <- fixed(log(8.2))
     label("RBC precursor pool life span LSP (day)")
     # Bosch 2025 Table 2: TVLSP = 8.2 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(4): (0, 8.2) FIX.
@@ -212,7 +212,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # Bosch 2025 Table 2: TVLS = 91.7 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(3): (0, 91.7) FIX.
 
-    gamma_ls <- fixed(-0.381)
+    pow_glucose_lifespan <- fixed(-0.381)
     label("Shape of glucose-concentration-adjusted LS (unitless)")
     # Bosch 2025 Table 2: gammaLS = -0.381 (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(2): (-0.381) FIX.
@@ -283,13 +283,13 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # ---------------------------------------------------------------------
     nc       <- 12
     kin      <- 1                                  # normalised RBC production rate
-    kg       <- exp(lkg)                           # dL/mg/day
-    lsp      <- exp(llsp)                          # days
+    k_glycation       <- exp(lk_glycation)                           # dL/mg/day
+    t_precursor_lifespan      <- exp(lt_precursor_lifespan)                          # days
     lsrbc    <- exp(lmtt_rbc + etalmtt_rbc)                  # days, per-subject LS
-    agls     <- (cag / glu_ref)^gamma_ls           # dynamic LS multiplier
+    agls     <- (cag / glu_ref)^pow_glucose_lifespan           # dynamic LS multiplier
     mtt_rbc       <- lsrbc * agls                       # days, current LS
     ktr      <- nc / mtt_rbc                            # 1/day
-    prec     <- exp(-kg * cag * lsp)               # fraction surviving precursor
+    prec     <- exp(-k_glycation * cag * t_precursor_lifespan)               # fraction surviving precursor
 
     # ---------------------------------------------------------------------
     # Steady-state initial conditions computed from the baseline glucose
@@ -298,11 +298,11 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # precursor survival fraction, and propagate down both transit
     # chains analytically.
     # ---------------------------------------------------------------------
-    agls0    <- (ag / glu_ref)^gamma_ls
+    agls0    <- (ag / glu_ref)^pow_glucose_lifespan
     ls0      <- lsrbc * agls0
     ktr0     <- nc / ls0
-    prec0    <- exp(-kg * ag * lsp)
-    denom0   <- ktr0 + kg * ag                     # = KTR + KG*AG at t = 0
+    prec0    <- exp(-k_glycation * ag * t_precursor_lifespan)
+    denom0   <- ktr0 + k_glycation * ag                     # = KTR + KG*AG at t = 0
     rho0     <- ktr0 / denom0                      # geometric ratio along the non-glyc chain
 
     # Non-glycated chain: hba_n01 receives KIN*PREC0 and outflows at rate
@@ -326,18 +326,18 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # each subsequent cohort receives the corresponding non-glycated
     # cohort's KG*AG flux plus the upstream glycated outflow. Bosch
     # 2025 supplement S2 model code A_0(14..25) expressions.
-    ic_g01   <- (ic_n01 * kg * ag + kin * (1 - prec0)) / ktr0
-    ic_g02   <- (ic_g01 * ktr0 + ic_n02 * kg * ag) / ktr0
-    ic_g03   <- (ic_g02 * ktr0 + ic_n03 * kg * ag) / ktr0
-    ic_g04   <- (ic_g03 * ktr0 + ic_n04 * kg * ag) / ktr0
-    ic_g05   <- (ic_g04 * ktr0 + ic_n05 * kg * ag) / ktr0
-    ic_g06   <- (ic_g05 * ktr0 + ic_n06 * kg * ag) / ktr0
-    ic_g07   <- (ic_g06 * ktr0 + ic_n07 * kg * ag) / ktr0
-    ic_g08   <- (ic_g07 * ktr0 + ic_n08 * kg * ag) / ktr0
-    ic_g09   <- (ic_g08 * ktr0 + ic_n09 * kg * ag) / ktr0
-    ic_g10   <- (ic_g09 * ktr0 + ic_n10 * kg * ag) / ktr0
-    ic_g11   <- (ic_g10 * ktr0 + ic_n11 * kg * ag) / ktr0
-    ic_g12   <- (ic_g11 * ktr0 + ic_n12 * kg * ag) / ktr0
+    ic_g01   <- (ic_n01 * k_glycation * ag + kin * (1 - prec0)) / ktr0
+    ic_g02   <- (ic_g01 * ktr0 + ic_n02 * k_glycation * ag) / ktr0
+    ic_g03   <- (ic_g02 * ktr0 + ic_n03 * k_glycation * ag) / ktr0
+    ic_g04   <- (ic_g03 * ktr0 + ic_n04 * k_glycation * ag) / ktr0
+    ic_g05   <- (ic_g04 * ktr0 + ic_n05 * k_glycation * ag) / ktr0
+    ic_g06   <- (ic_g05 * ktr0 + ic_n06 * k_glycation * ag) / ktr0
+    ic_g07   <- (ic_g06 * ktr0 + ic_n07 * k_glycation * ag) / ktr0
+    ic_g08   <- (ic_g07 * ktr0 + ic_n08 * k_glycation * ag) / ktr0
+    ic_g09   <- (ic_g08 * ktr0 + ic_n09 * k_glycation * ag) / ktr0
+    ic_g10   <- (ic_g09 * ktr0 + ic_n10 * k_glycation * ag) / ktr0
+    ic_g11   <- (ic_g10 * ktr0 + ic_n11 * k_glycation * ag) / ktr0
+    ic_g12   <- (ic_g11 * ktr0 + ic_n12 * k_glycation * ag) / ktr0
 
     # Initial-condition assignment.
     hba_n01(0) <- ic_n01
@@ -371,8 +371,8 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # aging rate (1/day). Bosch 2025 supplement S2 model code S2 $DES
     # block: 'PREC2 = EXP(-KG*CAG*LSP); KTR2 = NC/LS2'.
     # ---------------------------------------------------------------------
-    prec_dyn  <- exp(-kg * cag * lsp)
-    glyc_flux <- kg * cag                          # 1/day per cohort
+    prec_dyn  <- exp(-k_glycation * cag * t_precursor_lifespan)
+    glyc_flux <- k_glycation * cag                          # 1/day per cohort
 
     # ---------------------------------------------------------------------
     # Non-glycated transit chain. The youngest age cohort (hba_n01)
@@ -424,8 +424,8 @@ Bosch_2025_glp1ra_hba1c <- function() {
                hba_n07 + hba_n08 + hba_n09 + hba_n10 + hba_n11 + hba_n12
     rbc_gly <- hba_g01 + hba_g02 + hba_g03 + hba_g04 + hba_g05 + hba_g06 +
                hba_g07 + hba_g08 + hba_g09 + hba_g10 + hba_g11 + hba_g12
-    rbc_tot <- rbc_non + rbc_gly
-    Hba1c   <- rbc_gly / rbc_tot * 100
+    rbc_total <- rbc_non + rbc_gly
+    Hba1c   <- rbc_gly / rbc_total * 100
 
     Hba1c ~ prop(propSd_Hba1c)
   })

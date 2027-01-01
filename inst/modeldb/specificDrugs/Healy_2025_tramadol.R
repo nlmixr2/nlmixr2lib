@@ -123,6 +123,8 @@ Healy_2025_tramadol <- function() {
     notes = "Neonatal subset (n = 46 of 52 genotyped neonates; 122 patients in the original studies, refs 19-20) with 247 tramadol and 223 M1 concentrations in the final dataset; GC with nitrogen-selective detection, LLOQ 2.0 ng/mL tramadol and 2.5 ng/mL M1. Table 1 reports 32 male / 14 female. The paper's clinical-trial simulations extrapolate the model to oral dosing in a virtual cohort of 3 months to 18 years (PMA 51-976 weeks, 4.7-73.4 kg; Table 3)."
   )
 
+  paper_specific_parameters <- c("ltm50_cl_form_m1", "ltm50_cl_m1")
+
   ini({
     # -----------------------------------------------------------------------
     # Tramadol disposition. Healy 2025 Table 5 point estimates (final

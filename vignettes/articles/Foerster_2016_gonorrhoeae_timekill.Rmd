@@ -50,7 +50,7 @@ $$\psi(a) = \psi_{max} - \frac{(\psi_{max} - \psi_{min})\,(a/zMIC)^\kappa}{(a/zM
 
 where `a` is the antimicrobial concentration (ug/mL), `zMIC` is the
 pharmacodynamic MIC at which net growth is zero, `kappa` (`hill`) is the Hill
-steepness, `psimax` is the drug-free net growth rate and `psimin` is the
+steepness, `kgrow_net_max` is the drug-free net growth rate and `kgrow_net_min` is the
 saturating net kill rate (negative for a bactericidal drug). The growth rate
 drives the bacterial count as
 
@@ -59,7 +59,7 @@ $$\frac{dN}{dt} = \psi(a)\, N \quad\Longleftrightarrow\quad N(t) = N_0 \, e^{\ps
 so here `psi` is a **natural-log** net growth rate (1/h), matching the paper's
 explicit `N(t) = N0 * exp(psi*t)`. (This is the one difference from the
 log10-rate convention of the sibling Yu 2016 antimicrobial-peptide models.) The
-bacterial doubling time in the absence of drug is `T_1/2 = ln(2) / psimax`. A
+bacterial doubling time in the absence of drug is `T_1/2 = ln(2) / kgrow_net_max`. A
 static `central` compartment (`d/dt(central) = 0`) holds the antimicrobial
 concentration in ug/mL.
 
@@ -93,7 +93,7 @@ net-growth Hill function of the Pharmacodynamic model section.
 
 ```{r source-trace}
 pd_tab <- tibble::tribble(
-  ~model, ~strain, ~source, ~hill, ~psimax, ~psimin, ~zmic,
+  ~model, ~strain, ~source, ~hill, ~kgrow_net_max, ~kgrow_net_min, ~mic_pharmacodynamic,
   "Foerster_2016_ciprofloxacin", "DG666", "Table 1", 1.1, 0.7, -8.9, 0.002,
   "Foerster_2016_gentamicin", "DG666", "Table 1", 1.0, 0.9, -106.9, 0.2,
   "Foerster_2016_spectinomycin", "DG666", "Table 1", 2.0, 0.7, -9.6, 5,
@@ -113,8 +113,8 @@ pd_tab <- tibble::tribble(
 pd_tab |>
   dplyr::rename(
     "Model" = model, "Strain" = strain, "Source" = source,
-    "kappa" = hill, "psimax (1/h)" = psimax, "psimin (1/h)" = psimin,
-    "zMIC (ug/mL)" = zmic
+    "kappa" = hill, "kgrow_net_max (1/h)" = kgrow_net_max, "kgrow_net_min (1/h)" = kgrow_net_min,
+    "zMIC (ug/mL)" = mic_pharmacodynamic
   ) |>
   knitr::kable(caption = "Foerster 2016 Table 1 (nine DG666 antimicrobials) and Table S2 (ciprofloxacin, five WHO strains), with the packaged model each row maps to.")
 ```
@@ -128,17 +128,17 @@ stopifnot(all(pd_tab$model %in% nlmixr2lib::modeldb$name))
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
   c(
-    zmic = th[["zmic"]], hill = th[["hill"]],
-    psimax = th[["psimax"]], psimin = th[["psimin"]],
+    mic_pharmacodynamic = th[["mic_pharmacodynamic"]], hill = th[["hill"]],
+    kgrow_net_max = th[["kgrow_net_max"]], kgrow_net_min = th[["kgrow_net_min"]],
     log10_cfu0 = th[["log10_cfu0"]]
   )
 }
 pars <- t(vapply(pd_tab$model, read_par, numeric(5)))
 stopifnot(
-  all(abs(pars[, "zmic"] - pd_tab$zmic) < 1e-9),
+  all(abs(pars[, "mic_pharmacodynamic"] - pd_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "hill"] - pd_tab$hill) < 1e-9),
-  all(abs(pars[, "psimax"] - pd_tab$psimax) < 1e-9),
-  all(abs(pars[, "psimin"] - pd_tab$psimin) < 1e-9),
+  all(abs(pars[, "kgrow_net_max"] - pd_tab$kgrow_net_max) < 1e-9),
+  all(abs(pars[, "kgrow_net_min"] - pd_tab$kgrow_net_min) < 1e-9),
   all(abs(pars[, "log10_cfu0"] - 5.4) < 1e-9)
 )
 cat("All 14 packaged models carry their Foerster 2016 parameters exactly.\n")
@@ -147,28 +147,28 @@ cat("All 14 packaged models carry their Foerster 2016 parameters exactly.\n")
 # Validation: the net-growth curve has the right shape for all 14 fits
 
 The Regoes function has three defining properties: as the concentration tends to
-zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (the
-definition of `zMIC`); and at saturating concentration it tends to `psimin`.
+zero the net growth rate is `kgrow_net_max`; at `a = zMIC` it is exactly zero (the
+definition of `zMIC`); and at saturating concentration it tends to `kgrow_net_min`.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, zmic, hill, psimax, psimin) {
-  ratio <- (a / zmic)^hill
-  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+psi_fun <- function(a, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min) {
+  ratio <- (a / mic_pharmacodynamic)^hill
+  kgrow_net_max - (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
 }
 shape <- pd_tab |>
   dplyr::mutate(
-    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
-    # Approach to psimin is O((zmic/a)^kappa); use a far-saturating multiple so
+    psi_at_0 = psi_fun(0, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    # Approach to kgrow_net_min is O((zmic/a)^kappa); use a far-saturating multiple so
     # even the shallowest Hill (WHO G, kappa = 0.69) is within tolerance.
-    psi_at_inf = psi_fun(1e15 * zmic, zmic, hill, psimax, psimin)
+    psi_at_inf = psi_fun(1e15 * mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 stopifnot(
-  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
+  all(abs(shape$psi_at_0 - shape$kgrow_net_max) < 1e-9), # psi(0) = kgrow_net_max
   all(abs(shape$psi_at_zmic) < 1e-9), # psi(zMIC) = 0 (defines zMIC)
-  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6) # psi(Inf) = psimin
+  all(abs(shape$psi_at_inf - shape$kgrow_net_min) < 1e-6) # psi(Inf) = kgrow_net_min
 )
-cat("All 14 fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n")
+cat("All 14 fits: psi(0)=kgrow_net_max, psi(zMIC)=0, psi(Inf)=kgrow_net_min.\n")
 ```
 
 The packaged ODE (not just the closed form) must reproduce `psi(a)` as the
@@ -191,15 +191,15 @@ psi_slope <- function(nm, a, dt = 0.05) {
 }
 check <- tibble::tribble(
   ~model, ~a,
-  "Foerster_2016_ciprofloxacin", 0, # drug-free: slope -> psimax
-  "Foerster_2016_ciprofloxacin", 100 * 0.002, # saturating: slope -> psimin
+  "Foerster_2016_ciprofloxacin", 0, # drug-free: slope -> kgrow_net_max
+  "Foerster_2016_ciprofloxacin", 100 * 0.002, # saturating: slope -> kgrow_net_min
   "Foerster_2016_ciprofloxacin_WHOM", 0.2122, # a = zMIC: slope -> 0
   "Foerster_2016_chloramphenicol", 100 * 0.5 # bacteriostatic plateau
 )
 check$ode_slope <- mapply(psi_slope, check$model, check$a)
 check$closed_form <- mapply(function(nm, a) {
   th <- rxode2::rxode(readModelDb(nm))$theta
-  psi_fun(a, th[["zmic"]], th[["hill"]], th[["psimax"]], th[["psimin"]])
+  psi_fun(a, th[["mic_pharmacodynamic"]], th[["hill"]], th[["kgrow_net_max"]], th[["kgrow_net_min"]])
 }, check$model, check$a)
 stopifnot(all(abs(check$ode_slope - check$closed_form) < 1e-2))
 check |>
@@ -222,7 +222,7 @@ curves4d <- dg |>
   dplyr::reframe(
     drug = sub("Foerster_2016_", "", model),
     a = conc_grid,
-    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+    psi = psi_fun(conc_grid, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 ggplot(curves4d, aes(a, psi, colour = drug)) +
   geom_line() +
@@ -240,7 +240,7 @@ ggplot(curves4d, aes(a, psi, colour = drug)) +
 
 Ciprofloxacin net-growth functions across the susceptible DG666 strain and the
 five resistant WHO reference strains, showing the rightward shift of `zMIC` and
-the attenuated `psimin` with resistance (Foerster 2016 Fig 4c).
+the attenuated `kgrow_net_min` with resistance (Foerster 2016 Fig 4c).
 
 ```{r fig4c, fig.height = 5}
 cipro <- pd_tab |>
@@ -258,7 +258,7 @@ curves4c <- cipro |>
   dplyr::reframe(
     strain = label,
     a = conc_grid,
-    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+    psi = psi_fun(conc_grid, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 ggplot(curves4c, aes(a, psi, colour = strain)) +
   geom_line() +
@@ -314,26 +314,26 @@ ggplot(tk, aes(time, cfu, colour = factor(signif(conc, 2)), group = conc)) +
 
 # Drug-free doubling time
 
-Foerster 2016 reports an average drug-free growth rate of `psimax = 0.77 /h`
+Foerster 2016 reports an average drug-free growth rate of `kgrow_net_max = 0.77 /h`
 across all experiments, a bacterial doubling time of `T_1/2 = 54 min`. The nine
-DG666 fits all carry a `psimax` close to this, so their drug-free doubling
+DG666 fits all carry a `kgrow_net_max` close to this, so their drug-free doubling
 times cluster around the reported value.
 
 ```{r doubling-time}
 dt_tab <- dg |>
   dplyr::transmute(
     drug = sub("Foerster_2016_", "", model),
-    psimax = psimax,
-    doubling_min = log(2) / psimax * 60
+    kgrow_net_max = kgrow_net_max,
+    doubling_min = log(2) / kgrow_net_max * 60
   )
-# Mean psimax over the nine DG666 fits is close to the paper's 0.77 /h,
+# Mean kgrow_net_max over the nine DG666 fits is close to the paper's 0.77 /h,
 # and the corresponding doubling time is close to the reported 54 min.
 stopifnot(
-  abs(mean(dg$psimax) - 0.77) < 0.1,
-  abs(log(2) / mean(dg$psimax) * 60 - 54) < 8
+  abs(mean(dg$kgrow_net_max) - 0.77) < 0.1,
+  abs(log(2) / mean(dg$kgrow_net_max) * 60 - 54) < 8
 )
 dt_tab |>
-  dplyr::rename("Antimicrobial fit" = drug, "psimax (1/h)" = psimax,
+  dplyr::rename("Antimicrobial fit" = drug, "kgrow_net_max (1/h)" = kgrow_net_max,
     "Doubling time (min)" = doubling_min) |>
   knitr::kable(digits = c(0, 2, 1),
     caption = "Drug-free doubling time per DG666 fit (paper average 54 min).")
@@ -357,8 +357,8 @@ dt_tab |>
   arithmetic means of the two independent experiments (the headline estimates,
   on which Fig 4d is based). The two single-experiment fits per drug are in
   supplement Table S1 and are not packaged separately.
-* **Gentamicin `psimin` below the limit of detection.** The DG666 gentamicin
-  `psimin` (-106.9 /h, SD 140) is flagged by the authors as below the limit of
+* **Gentamicin `kgrow_net_min` below the limit of detection.** The DG666 gentamicin
+  `kgrow_net_min` (-106.9 /h, SD 140) is flagged by the authors as below the limit of
   detection (Table 1 footnote c): killing is so rapid that counts fall below the
   LOD at the first time point, so the saturating kill rate is only loosely
   identified. The value is packaged as reported.

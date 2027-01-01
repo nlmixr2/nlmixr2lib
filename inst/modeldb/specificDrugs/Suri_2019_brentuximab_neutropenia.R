@@ -60,6 +60,8 @@ Suri_2019_brentuximab_neutropenia <- function() {
     notes = "MMAE AUC/time was a significant predictor of grade 4 or worse neutropenia (P = 0.021); ADC AUC/time was not (Figure S1a), so no ADC-driven model exists for this endpoint."
   )
 
+  paper_specific_parameters <- c("b0_neut")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4e (red = no G-CSF, blue = G-CSF),

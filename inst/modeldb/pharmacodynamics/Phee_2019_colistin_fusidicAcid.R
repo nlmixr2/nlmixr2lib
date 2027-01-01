@@ -69,6 +69,8 @@ Phee_2019_colistin_fusidicAcid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tlag50")
+
   ini({
     # --- Drug-free growth (Table 2; Eqs 3-4) ---
     kgrow <- 1.87; label("Net bacterial growth rate constant, theta_net (1/h)") # Table 2: theta_net 1.87 1/h (RSE 4.5%)
@@ -82,26 +84,26 @@ Phee_2019_colistin_fusidicAcid <- function() {
     ec50_col <- 9.86; label("Colistin concentration at half-maximal kill rate, theta_EC50col (mg/L)") # Table 2: theta_EC50col 9.86 (RSE 23.5%), printed as ng/mL
     emax_col <- 39.5; label("Colistin maximum kill rate, theta_Emaxcol (1/h)") # Table 2: theta_Emaxcol 39.5 1/h (RSE 10.6%)
     hill_col <- 0.855; label("Colistin sigmoidicity, theta_gamma_col (unitless)") # Table 2: theta_gamma_col 0.855 (RSE 4.60%)
-    tau_col <- 0.177; label("Colistin rate of loss of effect per unit concentration, theta_tau_col (L/mg/h)") # Table 2: theta_tau_col 0.177 (RSE 38.6%)
-    beta_col <- 0.895; label("Maximum fractional loss of colistin effect, theta_beta_col (fraction)") # Table 2: theta_beta_col 0.895 (RSE 1.10%)
+    slope_kdecay_effect_col <- 0.177; label("Colistin rate of loss of effect per unit concentration, theta_tau_col (L/mg/h)") # Table 2: theta_tau_col 0.177 (RSE 38.6%)
+    imax_effect_loss_col <- 0.895; label("Maximum fractional loss of colistin effect, theta_beta_col (fraction)") # Table 2: theta_beta_col 0.895 (RSE 1.10%)
     cov_ab205_ec50_col <- 65.2; label("Proportional increase in the colistin EC50 for strain AB205 (fraction)") # Table 2: 'proportional increase in theta_EC50col with AB205' 65.2 (RSE 41.6%)
 
     # --- Fusidic acid effect (Table 2; Eq 5) ---
     ec50_fus <- 310; label("Fusidic acid concentration at half-maximal kill rate, theta_EC50fus (mg/L)") # Table 2: theta_EC50fus 310 (RSE 43.9%), printed as ng/mL
     emax_fus <- 23.2; label("Fusidic acid maximum kill rate, theta_Emaxfus (1/h)") # Table 2: theta_Emaxfus 23.2 1/h (RSE 6.30%)
     hill_fus <- 0.776; label("Fusidic acid sigmoidicity, theta_gamma_fus (unitless)") # Table 2: theta_gamma_fus 0.776 (RSE 8.30%)
-    tau_fus <- 0.0102; label("Fusidic acid rate of loss of effect per unit concentration, theta_tau_fus (L/mg/h)") # Table 2: theta_tau_fus 0.0102 (RSE 37.2%)
-    beta_fus <- fixed(0.895); label("Maximum fractional loss of fusidic acid effect, theta_beta_fus (fraction)") # Table 2: theta_beta_fus 0.895 (fixed); Methods: fixed to the colistin estimate
-    cov_ab205_tau_fus <- 2.12; label("Proportional increase in tau for fusidic acid for strain AB205 (fraction)") # Table 2: 'proportional increase in theta_tau_fus with AB205' 2.12 (RSE 48.6%)
-    cov_ab205_beta_fus <- -0.124; label("Proportional change in beta for fusidic acid for strain AB205 (fraction)") # Table 2: 'proportional decrease in theta_beta_fus with AB205' -0.124 (RSE 22.3%)
+    slope_kdecay_effect_fus <- 0.0102; label("Fusidic acid rate of loss of effect per unit concentration, theta_tau_fus (L/mg/h)") # Table 2: theta_tau_fus 0.0102 (RSE 37.2%)
+    imax_effect_loss_fus <- fixed(0.895); label("Maximum fractional loss of fusidic acid effect, theta_beta_fus (fraction)") # Table 2: theta_beta_fus 0.895 (fixed); Methods: fixed to the colistin estimate
+    cov_ab205_slope_kdecay_effect_fus <- 2.12; label("Proportional increase in tau for fusidic acid for strain AB205 (fraction)") # Table 2: 'proportional increase in theta_tau_fus with AB205' 2.12 (RSE 48.6%)
+    cov_ab205_imax_effect_loss_fus <- -0.124; label("Proportional change in beta for fusidic acid for strain AB205 (fraction)") # Table 2: 'proportional decrease in theta_beta_fus with AB205' -0.124 (RSE 22.3%)
 
     # --- Colistin + fusidic acid interaction (Table 2; Eqs 7-8) ---
     cov_fus_ec50_col <- -0.826; label("Proportional change in the colistin EC50 when fusidic acid is present, reference strains (fraction)") # Table 2: 'proportional decrease in theta_EC50col with fusidic acid' -0.826 (RSE 1.20%)
     cov_fus_ec50_col_ab205 <- -0.986; label("Proportional change in the colistin EC50 when fusidic acid is present, strain AB205 (fraction)") # Table 2: 'proportional decrease in theta_EC50col with fusidic acid for AB205' -0.986 (RSE 0.200%)
     cov_col_emax_fus <- 0.579; label("Proportional increase in the fusidic acid Emax when colistin is present (fraction)") # Table 2: 'proportional increase in theta_Emaxfus with colistin' 0.579 (RSE 52.2%)
-    tau_comb <- 1.44; label("Rate of loss of combined effect per unit concentration product, theta_tau_comb (L^2/mg^2/h)") # Table 2: theta_tau_comb 1.44 (RSE 15.9%)
-    beta_comb <- fixed(0.895); label("Maximum fractional loss of combined effect, theta_beta_comb (fraction)") # Table 2: theta_beta_comb 0.895 (fixed); Methods: fixed to the colistin estimate
-    cov_ab12_beta_comb <- -0.0523; label("Proportional change in beta for the combination for strain AB12 (fraction)") # Table 2: 'proportional decrease in theta_beta_comb with AB12' -0.0523 (RSE 22.6%)
+    slope_kdecay_effect_comb <- 1.44; label("Rate of loss of combined effect per unit concentration product, theta_tau_comb (L^2/mg^2/h)") # Table 2: theta_tau_comb 1.44 (RSE 15.9%)
+    imax_effect_loss_comb <- fixed(0.895); label("Maximum fractional loss of combined effect, theta_beta_comb (fraction)") # Table 2: theta_beta_comb 0.895 (fixed); Methods: fixed to the colistin estimate
+    cov_ab12_imax_effect_loss_comb <- -0.0523; label("Proportional change in beta for the combination for strain AB12 (fraction)") # Table 2: 'proportional decrease in theta_beta_comb with AB12' -0.0523 (RSE 22.6%)
 
     # --- Residual error on log10 CFU/mL (Table 2), one value per experiment type ---
     # Table 2 lists these under 'Fixed effect', i.e. as THETAs, read here as
@@ -134,13 +136,13 @@ Phee_2019_colistin_fusidicAcid <- function() {
     cov_fus_ec50 <- cov_fus_ec50_col * (1 - STRAIN_AB205) + cov_fus_ec50_col_ab205 * STRAIN_AB205
     ec50_col_i <- ec50_col * (1 + cov_ab205_ec50_col * STRAIN_AB205) * (1 + cov_fus_ec50 * on_fus)
     emax_fus_i <- emax_fus * (1 + cov_col_emax_fus * on_col)
-    tau_fus_i <- tau_fus * (1 + cov_ab205_tau_fus * STRAIN_AB205)
-    beta_fus_i <- beta_fus * (1 + cov_ab205_beta_fus * STRAIN_AB205)
-    beta_comb_i <- beta_comb * (1 + cov_ab12_beta_comb * STRAIN_AB12)
+    tau_fus_i <- slope_kdecay_effect_fus * (1 + cov_ab205_slope_kdecay_effect_fus * STRAIN_AB205)
+    beta_fus_i <- imax_effect_loss_fus * (1 + cov_ab205_imax_effect_loss_fus * STRAIN_AB205)
+    beta_comb_i <- imax_effect_loss_comb * (1 + cov_ab12_imax_effect_loss_comb * STRAIN_AB12)
 
     # beta: colistin value alone, fusidic acid value alone, combination value
     # when both are present (Methods, text after Eqs 6 and 8).
-    beta_i <- beta_col * on_col * (1 - on_fus) + beta_fus_i * on_fus * (1 - on_col) + beta_comb_i * on_comb
+    beta_i <- imax_effect_loss_col * on_col * (1 - on_fus) + beta_fus_i * on_fus * (1 - on_col) + beta_comb_i * on_comb
 
     # Sigmoidal Emax kill per drug (Eq 5), additive in combination.
     eff_col <- emax_col * CONC_COLISTIN_MGL^hill_col / (ec50_col_i^hill_col + CONC_COLISTIN_MGL^hill_col)
@@ -148,7 +150,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
 
     # Time- and concentration-dependent loss of effect (Eq 8; reduces to the
     # Eq 5 factor for either drug alone).
-    tde <- 1 - beta_i * (1 - exp(-t * (tau_col * CONC_COLISTIN_MGL + tau_fus_i * CONC_FUSIDIC_MGL + tau_comb * CONC_COLISTIN_MGL * CONC_FUSIDIC_MGL)))
+    tde <- 1 - beta_i * (1 - exp(-t * (slope_kdecay_effect_col * CONC_COLISTIN_MGL + tau_fus_i * CONC_FUSIDIC_MGL + slope_kdecay_effect_comb * CONC_COLISTIN_MGL * CONC_FUSIDIC_MGL)))
     kill <- (eff_col + eff_fus) * tde
 
     # Logistic growth and kill on the linear CFU scale (Eq 6).

@@ -29,5 +29,14 @@ notes: Documents a name already in use in the Mori 2018 and Kasai 2021 files. Di
   the baseline (`S0 * (1 + alpha * t)`) rather than being added to it (`S0 + alpha
   * t`); check the units before reusing the name for an absolute slope. Covariate
   effects that scale the whole trajectory multiply `rbase` and are named `cov_<cov>_rbase`.
+former_names:
+- name: ltslope_active
+  now: lslope_dp_drug
+  models: 1
+  step: one-meaning
+- name: ltslope_placebo
+  now: lslope_dp_placebo
+  models: 1
+  step: one-meaning
 gloss: canonical linear fractional disease-progression slope
 section: Paper-named mechanistic parameters

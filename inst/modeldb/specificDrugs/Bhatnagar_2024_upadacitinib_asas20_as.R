@@ -66,6 +66,8 @@ Bhatnagar_2024_upadacitinib_asas20_as <- function() {
     notes = "ASAS20 is the Assessment of SpondyloArthritis International Society 20% response criterion, evaluated at week 14 alongside the primary ASAS40 end point; Bhatnagar 2024 Methods spells out the domain-level definition for ASAS40 only. The exposure-response analysis population is larger than the population PK analysis population (339 versus 173 patients with AS) because PK samples were collected in only about 30% of SELECT-AXIS 2 patients. Fitted with the glm function in R 4.2.0; model selection by Akaike Information Criterion plus visual checks."
   )
 
+  paper_specific_parameters <- c("logitasas20")
+
   ini({
     # ======================================================================
     # Bhatnagar 2024 Table S4, "ASAS20 Response in AS" block. The model form

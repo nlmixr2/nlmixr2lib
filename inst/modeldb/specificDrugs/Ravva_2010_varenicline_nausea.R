@@ -110,7 +110,7 @@ Ravva_2010_varenicline_nausea <- function() {
     )
   )
 
-  paper_specific_parameters <- c("base_logit")
+  paper_specific_parameters <- c("base_logit", "logit_week_amp", "logit_week_kdes")
 
   population <- list(
     species = "human",
@@ -127,6 +127,8 @@ Ravva_2010_varenicline_nausea <- function() {
     smoking_marker = "Baseline exhaled carbon monoxide mean 22 ppm, range 1-81 ppm.",
     notes = "Pooled from studies 2, 3, 4 and 5 of the five randomized, double-blind, placebo-controlled trials summarized in Ravva 2010 Supplementary Table S1 (study 2 n = 609, study 3 n = 642, study 4 n = 641, study 5 n = 346). Baseline demographics from Ravva 2010 Table 1, 'Nausea incidence' column. Nausea was derived from treatment-emergent adverse events, defined as events beginning or intensifying on or after the first day of study medication and within 7 days of the last dose. For subjects who discontinued early, nausea incidence was reported as observed up to the point of dropout."
   )
+
+  paper_specific_compartments <- c("p_nausea")
 
   ini({
     # =====================================================================

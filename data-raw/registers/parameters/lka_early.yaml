@@ -19,6 +19,11 @@ notes: 'Paired with `lka_late` and `tkacut` for papers describing absorption as 
   than a reported parameter, prefer the boundary-labelled form used by `Othman_2007_carvedilol.R`
   (`lka_cr_0to2` / `lka_cr_2to4` / `lka_cr_gt4`, boundaries as literals in `model()`)
   and omit `tkacut`.'
+former_names:
+- name: lka1
+  now: lka_early
+  models: 3
+  step: one-meaning
 gloss: canonical log-transformed absorption rate constant before a sequential-absorption
   switch
 section: Log-transformed structural PK parameters

@@ -47,7 +47,7 @@ parameter values (`E0`, `Imax`, `IC50`, or Hill coefficient) anywhere in the
 article, supplementary data, or figure panels; only `R^2` and the derived
 `%fT>MICi` targets (22% for stasis, 38% for 1-log10 kill, 75% for 2-log10 kill)
 are reported. Accordingly, only the two compartmental PK models are packaged,
-providing the free plasma concentration trajectories (`Cu`) needed to compute
+providing the free plasma concentration trajectories (`Cc_unbound`) needed to compute
 `%fT>MICi`, `%fT>CT`, `fAUC24`, and `fCmax` for any dosing regimen.
 
 # Population
@@ -164,12 +164,12 @@ sim_azt <- rxode2::rxSolve(
 )
 
 stopifnot(
-  all(c("Cc", "Cu") %in% names(sim_nac)),
-  all(c("Cc", "Cu") %in% names(sim_azt)),
-  all(!is.na(sim_nac$Cu)),
-  all(!is.na(sim_azt$Cu)),
-  all(sim_nac$Cu >= -1e-6 * max(sim_nac$Cu)),
-  all(sim_azt$Cu >= -1e-6 * max(sim_azt$Cu))
+  all(c("Cc", "Cc_unbound") %in% names(sim_nac)),
+  all(c("Cc", "Cc_unbound") %in% names(sim_azt)),
+  all(!is.na(sim_nac$Cc_unbound)),
+  all(!is.na(sim_azt$Cc_unbound)),
+  all(sim_nac$Cc_unbound >= -1e-6 * max(sim_nac$Cc_unbound)),
+  all(sim_azt$Cc_unbound >= -1e-6 * max(sim_azt$Cc_unbound))
 )
 ```
 
@@ -185,10 +185,10 @@ the experimental sampling times (5, 15, 30, 60, 120, 240 and 300 min).
 ```{r figure3, fig.height = 4.5, fig.width = 7.5}
 fig3_df <- dplyr::bind_rows(
   sim_nac |>
-    dplyr::filter(time <= 5, Cu >= 0.005) |>
+    dplyr::filter(time <= 5, Cc_unbound >= 0.005) |>
     dplyr::mutate(drug = "(a) Nacubactam"),
   sim_azt |>
-    dplyr::filter(time <= 5, Cu >= 0.005) |>
+    dplyr::filter(time <= 5, Cc_unbound >= 0.005) |>
     dplyr::mutate(drug = "(b) Aztreonam")
 ) |>
   dplyr::mutate(
@@ -201,7 +201,7 @@ fig3_df <- dplyr::bind_rows(
 fig3_pts <- fig3_df |>
   dplyr::filter(vapply(time, function(t) min(abs(t - samp_times)) < 1e-6, logical(1)))
 
-ggplot(fig3_df, aes(time, Cu, colour = treatment)) +
+ggplot(fig3_df, aes(time, Cc_unbound, colour = treatment)) +
   geom_line(linewidth = 0.8) +
   geom_point(data = fig3_pts, size = 2) +
   facet_wrap(~drug, scales = "free_y") +
@@ -227,7 +227,7 @@ dose.
 
 # PKNCA validation
 
-PKNCA is run separately on the free plasma concentration (`Cu`) for each drug,
+PKNCA is run separately on the free plasma concentration (`Cc_unbound`) for each drug,
 grouped by dose level (`treatment + id`). Because single-dose profiles decline
 rapidly during the first 2 h (`kel` = 3.93 1/h for nacubactam and 3.38 1/h for
 aztreonam), `auclast` over 0 to 24 h captures > 99.5% of `aucinf.obs`.
@@ -235,14 +235,14 @@ aztreonam), `auclast` over 0 to 24 h captures > 99.5% of `aucinf.obs`.
 ```{r pknca}
 run_pknca <- function(sim_df, ev_df) {
   conc_df <- sim_df |>
-    dplyr::filter(!is.na(Cu)) |>
-    dplyr::mutate(Cu = pmax(Cu, 0)) |>
-    dplyr::select(id, time, Cu, treatment)
+    dplyr::filter(!is.na(Cc_unbound)) |>
+    dplyr::mutate(Cc_unbound = pmax(Cc_unbound, 0)) |>
+    dplyr::select(id, time, Cc_unbound, treatment)
 
   # Guarantee a time-zero row (pre-dose extravascular concentration is zero).
   conc_df <- dplyr::bind_rows(
     conc_df,
-    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cu = 0)
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_unbound = 0)
   ) |>
     dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
     dplyr::arrange(id, treatment, time)
@@ -252,7 +252,7 @@ run_pknca <- function(sim_df, ev_df) {
     dplyr::select(id, time, amt, treatment)
 
   conc_obj <- PKNCA::PKNCAconc(
-    conc_df, Cu ~ time | treatment + id,
+    conc_df, Cc_unbound ~ time | treatment + id,
     concu = "mg/L", timeu = "h"
   )
   dose_obj <- PKNCA::PKNCAdose(
@@ -451,14 +451,14 @@ sim_q2h_ft <- function(kel_val) {
     d/dt(depot) <- -6.00 * depot
     d/dt(central) <- 6.00 * depot - kel_val * central - 0.05 * central + 0.25 * peripheral1
     d/dt(peripheral1) <- 0.05 * central - 0.25 * peripheral1
-    Cu <- central / 0.40
+    Cc_unbound <- central / 0.40
   })
   vapply(c(100, 200, 400), function(d) {
     ev <- rxode2::et(amt = d, ii = 2, addl = 11, cmt = "depot") |>
       rxode2::et(seq(0, 24, by = 0.005), cmt = "central")
     out <- rxode2::rxSolve(mod_tmp, c(kel_val = kel_val), ev,
                            rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
-    100 * mean(out$Cu > 32)
+    100 * mean(out$Cc_unbound > 32)
   }, numeric(1))
 }
 
@@ -510,7 +510,7 @@ monotherapy (~35%, ~45%, ~55%).
   plasma concentrations >= 14 ng/mL multiplied by `fu = 0.4291`, and
   (iii) applying `fu = 0.4291` a second time would drop aztreonam monotherapy
   `%fT>MIC` against MSC 21664 well below Figure S6B. Accordingly, `central / vc`
-  directly represents unbound plasma concentration `Cu`, and `Cc = Cu / fu`
+  directly represents unbound plasma concentration `Cc_unbound`, and `Cc = Cu / fu`
   recovers total plasma concentration.
 * **Resolving over-specified Table S2 means.** Supplementary Table S2 lists
   arithmetic means (SD) of seven structural parameters (`ka`, `ke`, `k12`,
@@ -543,7 +543,7 @@ monotherapy (~35%, ~45%, ~55%).
   parameters (`E0`, `Imax`, `IC50`, Hill coefficient) are not published in the
   paper, supplement, or figure panels. They are therefore not packaged; users
   can compute `%fT>MICi`, `%fT>CT`, `fAUC24`, and `fCmax` directly from the
-  simulated `Cu` trajectories of the two PK models.
+  simulated `Cc_unbound` trajectories of the two PK models.
 * **Figure S2 reference points.** Because no tabular NCA summary appears in the
   source, the `Cmax` and `AUC0-24` reference values in the NCA comparison
   tables were digitised by the maintainers from Supplementary Figure S2.

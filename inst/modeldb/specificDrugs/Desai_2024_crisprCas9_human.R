@@ -157,6 +157,8 @@ Desai_2024_crisprCas9_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lldlr_total", "lk_deopsonization", "lk_opsonization", "krelease", "kphagocytosis_lnp")
+
   ini({
     # ---------------------------------------------------------------
     # Estimated drug-specific attributes -- Table 2, Human column
@@ -164,7 +166,7 @@ Desai_2024_crisprCas9_human <- function() {
     lkin_endo <- log(0.007); label("Rate of endocytosis for LNP, sgRNA and mRNA (1/h)")   # Table 2, human (1.44% RSE)
     lkout_exo <- log(775); label("Rate of exocytosis for LNP, sgRNA and mRNA (1/h)")      # Table 2, human (0.602% RSE)
     lkdeg_dr <- log(5.15); label("Rate of degradation of the LNP-LDL receptor complex (1/h)")  # Table 2, human (6.47% RSE)
-    lldltot <- log(84.5); label("Total LDL receptor concentration (ug/mL)")               # Table 2, human (0.508% RSE)
+    lldlr_total <- log(84.5); label("Total LDL receptor concentration (ug/mL)")               # Table 2, human (0.508% RSE)
     lk_deopsonization <- log(0.186); label("Rate of dissociation from opsonins (1/h)")                # Table 2, human (27.2% RSE)
     lk_opsonization <- log(56.8); label("Rate of association to opsonins (1/h)")                    # Table 2, human (16% RSE)
     lkdeg_lnp <- log(0.101); label("Rate of degradation of unbound LNP (1/h)")            # Table 2, human (35.9% RSE)
@@ -178,12 +180,12 @@ Desai_2024_crisprCas9_human <- function() {
     kdeg_mrna <- fixed(0.1232); label("Rate of degradation of mRNA; literature value from Miyazawa 2024 (1/h)")        # Table 2, human
     koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
     kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kphagocytosis_lnp <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
     kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
     koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
     fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; literature value from Mager 2012 (unitless)")   # Table 2
     fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")  # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
+    ktranslation <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, human footnote c
 
     # ---------------------------------------------------------------
     # TTR pharmacodynamics (NTLA-2001) -- Table 2, Human column.
@@ -250,7 +252,7 @@ Desai_2024_crisprCas9_human <- function() {
     kin_endo <- exp(lkin_endo)
     kout_exo <- exp(lkout_exo)
     kdeg_dr <- exp(lkdeg_dr)
-    ldltot <- exp(lldltot)
+    ldlr_total <- exp(lldlr_total)
     k_deopsonization <- exp(lk_deopsonization)
     k_opsonization <- exp(lk_opsonization)
     kdeg_lnp <- exp(lkdeg_lnp)
@@ -275,7 +277,7 @@ Desai_2024_crisprCas9_human <- function() {
 
     # LDL-receptor synthesis balances elimination at baseline,
     # k_syn = LDL_tot * k_el.
-    ksyn_ldlr <- ldltot * kel
+    ksyn_ldlr <- ldlr_total * kel
 
     # Cas9-sgRNA association rate, kon = koff / KD (Table 2). KD is
     # tabulated in nM while every concentration in the model is in
@@ -342,13 +344,13 @@ Desai_2024_crisprCas9_human <- function() {
       ql * c_lnp_plasma - (ql - ll) * c_lnp_livervas -
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
-      kint * vlivervas * c_lnp_livervas -
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas -
       k_opsonization * vlivervas * c_lnp_livervas +
       k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
-      kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
       k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin
@@ -477,7 +479,7 @@ Desai_2024_crisprCas9_human <- function() {
       ll * (1 - sigma_v) * c_mrna_livervas +
       krelease * vliverinter * c_lnp_liverinter -
       ll * (1 - sigma_l) * c_mrna_liverinter -
-      ktrans * vliverinter * c_mrna_liverinter
+      ktranslation * vliverinter * c_mrna_liverinter
 
     d/dt(mrna_rem) <-
       qt * c_mrna_plasma - (qt - lt) * c_mrna_rem -
@@ -495,7 +497,7 @@ Desai_2024_crisprCas9_human <- function() {
       koff_rnp * vliverinter * c_rnp
 
     d/dt(cas9) <-
-      ktrans * vliverinter * c_mrna_liverinter +
+      ktranslation * vliverinter * c_mrna_liverinter +
       koff_rnp * vliverinter * c_rnp -
       kon_rnp * c_sgrna_cell * c_cas9 * vliverinter
 
@@ -524,7 +526,7 @@ Desai_2024_crisprCas9_human <- function() {
     # ===============================================================
     # 9. Initial condition for the free LDL receptor pool
     # ===============================================================
-    ldlr(0) <- ldltot * vliverendo
+    ldlr(0) <- ldlr_total * vliverendo
 
     # ===============================================================
     # 10. Observations

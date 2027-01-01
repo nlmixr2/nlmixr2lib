@@ -67,17 +67,17 @@ following table summarises the principal sources.
 | `kpl_r`, `kpl_s` (parent-to-liver rate, 1/h) | 0.0469, 0.0997 | Mangas-Sanjuan 2016 Table 2 |
 | `kp0_r`, `kp0_s` (parent + metabolite elimination, 1/h) | 0.0793, 0.0894 | Mangas-Sanjuan 2016 Table 2 (kP0 = kM0 typical per footnote *) |
 | `klm_r`, `klm_s` (metabolite formation, 1/h) | 0.0115, 0.0157 | Mangas-Sanjuan 2016 Table 2 |
-| `vc_r`, `vc_s` (VP/F = VM/F, L) | 424, 528 | Mangas-Sanjuan 2016 Table 2; F fixed at 1 (Methods) |
+| `vc_r_enant`, `vc_s_enant` (VP/F = VM/F, L) | 424, 528 | Mangas-Sanjuan 2016 Table 2; F fixed at 1 (Methods) |
 | `tlag_r`, `tlag_s` (lag time, h) | 0.26, 0.27 | Mangas-Sanjuan 2016 Table 2 |
 | IIV (RR, SS) | 16-257% CV | Mangas-Sanjuan 2016 Table 2 |
-| `pd0` (baseline pupil, mm) | 5.45 | Mangas-Sanjuan 2016 Table 4 |
+| `rbase_pupil_diameter` (baseline pupil, mm) | 5.45 | Mangas-Sanjuan 2016 Table 4 |
 | `emax`, `ec50` (SS-parent on pupil) | 0.79 mm, 90.7 ng/mL | Mangas-Sanjuan 2016 Table 4 |
 | `ke0` (RR-metab effect-site, 1/h) | 0.0124 | Mangas-Sanjuan 2016 Table 4 (t1/2,ke0 ~ 55.9 h) |
-| `slp2` (RR-metab effect-site slope, mm/(ng/mL)) | 9.67e-3 | Mangas-Sanjuan 2016 Table 4 |
+| `slope_pupil_metab_r` (RR-metab effect-site slope, mm/(ng/mL)) | 9.67e-3 | Mangas-Sanjuan 2016 Table 4 |
 | Pupil residual SD (mm) | 0.46 | Mangas-Sanjuan 2016 Table 4 |
 | `aucbase` (baseline cold-pressor AUC, pain unit*s) | 3760 | Mangas-Sanjuan 2016 Table 5 |
-| `slp3` (RR-metab effect on AUC) | 0.0939 | Mangas-Sanjuan 2016 Table 5 |
-| `slp4` (SS-parent effect on AUC) | 0.23 | Mangas-Sanjuan 2016 Table 5 |
+| `slope_cold_pressor_metab_r` (RR-metab effect on AUC) | 0.0939 | Mangas-Sanjuan 2016 Table 5 |
+| `slope_cold_pressor_parent_s` (SS-parent effect on AUC) | 0.23 | Mangas-Sanjuan 2016 Table 5 |
 | AUC residual SD (log(pain unit*s)) | 0.42 | Mangas-Sanjuan 2016 Table 5 |
 | Pupil equation [1] | n/a | Mangas-Sanjuan 2016 page text after Table 3 |
 | Cold-pressor equation [3] | n/a | Mangas-Sanjuan 2016 page text after Table 4 |
@@ -217,10 +217,10 @@ below baseline as the metabolite effect dominates at steady state.
 fig5b <- sim_typical |>
   dplyr::filter(id == 1) |>
   dplyr::mutate(
-    `Baseline`                      = pd0,
+    `Baseline`                      = rbase_pupil_diameter,
     `Net pupil diameter`            = pdiameter,
-    `SS-parent contribution (+)`    = pd0 + e_parent_s,
-    `RR-metabolite contribution (-)` = pd0 - e_metab_r
+    `SS-parent contribution (+)`    = rbase_pupil_diameter + e_parent_s,
+    `RR-metabolite contribution (-)` = rbase_pupil_diameter - e_metab_r
   ) |>
   dplyr::select(time, `Baseline`, `SS-parent contribution (+)`,
                 `RR-metabolite contribution (-)`, `Net pupil diameter`) |>
@@ -249,8 +249,8 @@ fig5c <- sim_typical |>
   dplyr::filter(id == 1) |>
   dplyr::mutate(
     rel_AUC_total  = coldPressorAUC                       / aucbase * 100,
-    rel_AUC_parent = (aucbase - slp4 * e_parent_s)        / aucbase * 100,
-    rel_AUC_metab  = (aucbase - slp3 * e_metab_r)         / aucbase * 100
+    rel_AUC_parent = (aucbase - slope_cold_pressor_parent_s * e_parent_s)        / aucbase * 100,
+    rel_AUC_metab  = (aucbase - slope_cold_pressor_metab_r * e_metab_r)         / aucbase * 100
   ) |>
   dplyr::select(time,
                 `Net cold-pressor AUC (% of baseline)` = rel_AUC_total,
@@ -385,7 +385,7 @@ magnitude is consistent with the visual range of Figure 5A
 - **Volume constraint**. The apparent parent and metabolite volumes
   of distribution of the same enantiomer are constrained equal
   (`VP = VM`; Methods) to avoid non-identifiability. Within each
-  enantiomer the parent and metabolite share `vc_r` (RR) or `vc_s`
+  enantiomer the parent and metabolite share `vc_r_enant` (RR) or `vc_s_enant`
   (SS); across enantiomers the volumes differ (RR 424 L, SS 528 L).
 - **Elimination-rate constraint**. The parent and metabolite typical
   elimination rates within each enantiomer are constrained equal
@@ -400,7 +400,7 @@ magnitude is consistent with the visual range of Figure 5A
   single 93%-CV IIV on the joint cold-pressor term
   `[SLP3 * E_RR-m + SLP4 * E_SS-p]` rather than two separate IIVs.
   The model file encodes this as `etaltotal`, applied
-  multiplicatively to both `slp3` and `slp4` per the paper's
+  multiplicatively to both `slope_cold_pressor_metab_r` and `slope_cold_pressor_parent_s` per the paper's
   parameterisation.
 - **Plasma residual SDs**. Each analyte (RR-parent, SS-parent,
   RR-metabolite, SS-metabolite) was fit with study-specific residual

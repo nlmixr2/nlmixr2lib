@@ -598,7 +598,7 @@ identity itself is confirmed exactly by the mass-balance test above.
   `Ngamprasertwong_2016_propofol_sheep`). Its parameters `lqcord` / `lvcord`
   are the inter-compartmental-clearance and volume canonicals pointed at that
   compartment, in the same way `Ngamprasertwong_2016_propofol_sheep` uses
-  `lqmf` / `lvfetus`. It is deliberately not `peripheral1`: it is an observed
+  `lq_fetus` / `lvfetus`. It is deliberately not `peripheral1`: it is an observed
   physiologic matrix with its own residual-error magnitude.
 * **The epidural compartment is not modelled.** Figure 1 draws it, but Methods
   state its parameters "could not be estimated accurately" and that it was

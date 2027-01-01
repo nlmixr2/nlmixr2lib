@@ -47,7 +47,7 @@ Inauen_2025_westGrowth_dairyCattle <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Dairy cattle / Westpool': A (kg) = 641.6 +/- 27.8
     bw0 <- 43.4
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Dairy cattle / Westpool': W0 (kg) = 43.4 +/- 2.6
-    lku <- log(0.0012)
+    lkgrow_max_relative <- log(0.0012)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Dairy cattle / Westpool': kU (10^-3 day^-1) = 1.2 +/- 0.1
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_westGrowth_dairyCattle <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, West curve, weight W(t)
-    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 4) - 1) * exp(-64 / 27 * ku * age))^4
+    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 4) - 1) * exp(-64 / 27 * kgrow_max_relative * age))^4
 
     bw ~ pow(propSd, powExp)
   })

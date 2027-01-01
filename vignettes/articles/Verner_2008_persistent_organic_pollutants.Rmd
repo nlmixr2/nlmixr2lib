@@ -62,9 +62,9 @@ YEAR_H <- 8760
 # Three POPs are parameterised by (Kow, half-life); the file defaults to
 # PCB-153. Values from the main text (log10 Kow and approximate half-life).
 compounds <- list(
-  `PCB-153` = c(lkow = log(10^6.72), half_life_yr = 27.5),
-  `PCB-180` = c(lkow = log(10^7.21), half_life_yr = 9.9),
-  `HCB`     = c(lkow = log(10^5.73), half_life_yr = 6.0)
+  `PCB-153` = c(lkp_octanol_water = log(10^6.72), half_life_yr = 27.5),
+  `PCB-180` = c(lkp_octanol_water = log(10^7.21), half_life_yr = 9.9),
+  `HCB`     = c(lkp_octanol_water = log(10^5.73), half_life_yr = 6.0)
 )
 
 # Solve a scenario over 0-55 years on a monthly grid and return a data frame.
@@ -139,10 +139,10 @@ massbal <- max(abs(s_ref$MassBalance))
 # Eq 6 partition coefficients, recomputed from Kow and the Table S3
 # composition fractions, compared with the model's own PfatAdult / Prich.
 # s_ref uses the file default (PCB-153, Kow = 10^6.72 stored as 5.2481e6).
-kow <- 5.2481e6
-denom_b <- kow * 0.006 + 0.79
-pfat_R <- (kow * 0.741 + 0.212) / denom_b   # adult adipose Fl 74.1%, Fw 21.2%
-prich_R <- (kow * 0.0368 + 0.781) / denom_b # richly perfused Fl 3.68%, Fw 78.1%
+kp_octanol_water <- 5.2481e6
+denom_b <- kp_octanol_water * 0.006 + 0.79
+pfat_R <- (kp_octanol_water * 0.741 + 0.212) / denom_b   # adult adipose Fl 74.1%, Fw 21.2%
+prich_R <- (kp_octanol_water * 0.0368 + 0.781) / denom_b # richly perfused Fl 3.68%, Fw 78.1%
 i_ad <- which.min(abs(s_ref$AGEyr - 40))
 eq6_fat_err <- abs(s_ref$PfatAdult[i_ad] - pfat_R)
 eq6_rich_err <- abs(s_ref$Prich[i_ad] - prich_R)

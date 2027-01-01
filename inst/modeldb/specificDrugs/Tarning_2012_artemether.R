@@ -34,8 +34,6 @@ Tarning_2012_artemether <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     depot = list(analyte = "Artemether", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "Artemether", units = "mg", specimen = "administration site", verified = FALSE),
@@ -112,7 +110,7 @@ Tarning_2012_artemether <- function() {
     # Kloprogge 2013 lumefantrine and Birgersson 2019 artesunate).
     lmtt    <- log(0.274)
     label("Mean transit time of the 6-compartment transit chain, MTT (h)")  # Tarning 2012 Table 2: MTT = 0.274 (RSE 19.4%; 95% CI 0.174-0.378)
-    ldur    <- log(0.687)
+    ld1    <- log(0.687)
     label("Duration of zero-order dissolution into the depot, DUR (h)")  # Tarning 2012 Table 2: DUR = 0.687 (RSE 25.5%; 95% CI 0.380-1.14)
 
     # Relative bioavailability anchored at 1 (structural, fixed) with
@@ -138,7 +136,7 @@ Tarning_2012_artemether <- function() {
     etalcl     ~ log(1 + 0.280^2)  # Tarning 2012 Table 2: BSV on CL_ARM/F = 28.0% CV (RSE 47.6%)
     etalcl_dihydroart ~ log(1 + 0.904^2)  # Tarning 2012 Table 2: BSV on CL_DHA/F = 90.4% CV (RSE 39.0%)
     etalmtt    ~ log(1 + 0.752^2)  # Tarning 2012 Table 2: BSV on MTT       = 75.2% CV (RSE 39.6%)
-    etaldur    ~ log(1 + 1.510^2)  # Tarning 2012 Table 2: BSV on DUR       = 151%  CV (RSE 24.1%)
+    etald1    ~ log(1 + 1.510^2)  # Tarning 2012 Table 2: BSV on DUR       = 151%  CV (RSE 24.1%)
     etalfdepot ~ log(1 + 0.855^2)  # Tarning 2012 Table 2: BSV on F         = 85.5% CV (RSE 24.8%)
 
     # Residual error. The paper modelled the natural logarithm of the
@@ -188,7 +186,7 @@ Tarning_2012_artemether <- function() {
     # depot has duration DUR (delivered via dur(depot) on the dose record).
     mtt <- exp(lmtt + etalmtt)
     ktr <- 7 / mtt
-    dur_in <- exp(ldur + etaldur)
+    dur_in <- exp(ld1 + etald1)
 
     # Elimination micro-constants. Under the paper's assumption of complete
     # in-vivo 1:1 molar conversion of artemether to DHA, all artemether

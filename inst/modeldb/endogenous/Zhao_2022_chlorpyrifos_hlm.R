@@ -50,13 +50,13 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     "pscpo",
     "kacpf",
     "ketcpy",
-    "fucpo_plasma",
+    "fu_plasma_cpo",
     "bpcpo",
     "vmax1_high",
-    "km1_high",
+    "km_liver_chlorpyrifos_chlorpyrifos_oxon_high_affinity",
     "vmax1_low",
-    "km1_low",
-    "km2",
+    "km_liver_chlorpyrifos_chlorpyrifos_oxon_low_affinity",
+    "km_liver_chlorpyrifos_tcpy",
     "vmax3",
     "vmax4"
   )
@@ -239,7 +239,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     label("First-order TCPy urinary elimination rate constant (1/h)") # Zhao 2019 model structure KeTCPy 0.026 (Bouchard 2005)
 
     # Free-fraction / blood:plasma for the free blood CPO output.
-    fucpo_plasma <- fixed(0.15)
+    fu_plasma_cpo <- fixed(0.15)
     label("Unbound fraction of CPO in plasma (unitless)") # Zhao 2022 Table 3 fuCPO 0.15 (Heilmair 2008)
     bpcpo <- fixed(2.7)
     label("CPO blood:plasma concentration ratio (unitless)") # Zhao 2022 Table 3 BPCPO 2.7 (Simcyp)
@@ -252,11 +252,11 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     vmax1_high <- fixed(960.96)
     label("Pathway 1 high-affinity scaled Vmax, CPF->CPO (umol/h)") # Zhao 2022 Table 2 Vmax(high) 0.275 nmol/min/mg -> Eq.6 960.96 (Buratti 2003)
-    km1_high <- fixed(0.270)
+    km_liver_chlorpyrifos_chlorpyrifos_oxon_high_affinity <- fixed(0.270)
     label("Pathway 1 high-affinity Km, CPF->CPO (uM)") # Zhao 2022 Table 2 Km(high) 0.270 (Buratti 2003)
     vmax1_low <- fixed(1233.52)
     label("Pathway 1 low-affinity scaled Vmax, CPF->CPO (umol/h)") # Zhao 2022 Table 2 Vmax(low) 0.353 nmol/min/mg -> Eq.6 1233.52 (Sams 2004)
-    km1_low <- fixed(29.80)
+    km_liver_chlorpyrifos_chlorpyrifos_oxon_low_affinity <- fixed(29.80)
     label("Pathway 1 low-affinity Km, CPF->CPO (uM)") # Zhao 2022 Table 2 Km(low) 29.800 (Sams 2004)
 
     # =====================================================================
@@ -264,7 +264,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     vmax_pathway2 <- fixed(2281.84)
     label("Pathway 2 scaled Vmax, CPF->TCPy (umol/h)") # Zhao 2022 Table 2 pathway 2 Vmax 0.653 nmol/min/mg -> Eq.6 2281.84 (Sams 2004)
-    km2 <- fixed(12.00)
+    km_liver_chlorpyrifos_tcpy <- fixed(12.00)
     label("Pathway 2 Km, CPF->TCPy (uM)") # Zhao 2022 Table 2 pathway 2 Km 12.000 (Sams 2004)
 
     # =====================================================================
@@ -275,11 +275,11 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     vmax3 <- fixed(132717)
     label("Pathway 3 scaled Vmax, CPO->TCPy in liver (umol/h)") # Zhao 2022 Table 2 pathway 3 Vmax 37.98 nmol/min/mg -> Eq.6 132717
-    km3 <- fixed(627.9)
+    km_liver_chlorpyrifos_oxon_tcpy <- fixed(627.9)
     label("Pathway 3 Km, CPO->TCPy in liver (uM)") # Zhao 2022 Table 2 pathway 3 Km 627.9 (Zhao 2019)
     vmax4 <- fixed(320937)
     label("Pathway 4 scaled Vmax, CPO->TCPy in blood (umol/h)") # Zhao 2022 Results: 1844 nmol/min/ml plasma = 320937 umol/h (Eq.7)
-    km4 <- fixed(290)
+    km_blood_chlorpyrifos_oxon_tcpy <- fixed(290)
     label("Pathway 4 Km, CPO->TCPy in blood (uM)") # Zhao 2022 Table 2 pathway 4 Km 290 (25 individual HP samples)
   })
 
@@ -297,7 +297,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     qr <- fq_richly_perfused * qc
     qs <- fq_slowly_perfused * qc
     vdtcpy <- vb
-    fucpo_blood <- fucpo_plasma / bpcpo
+    fu_blood_cpo <- fu_plasma_cpo / bpcpo
 
     # Compartment concentrations (uM). c*_blood are the single arterial =
     # venous blood pool; tissue venous effluent is c_tissue / partition.
@@ -314,13 +314,13 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
 
     # Metabolic velocities (umol/h). Pathway 1: biphasic high + low affinity
     # (Eq. 8). Pathway 2: monophasic (Eq. 5). Both driven by liver CPF conc.
-    v1 <- vmax1_high * clcpf / (km1_high + clcpf) +
-      vmax1_low * clcpf / (km1_low + clcpf)
-    v2 <- vmax_pathway2 * clcpf / (km2 + clcpf)
+    v1 <- vmax1_high * clcpf / (km_liver_chlorpyrifos_chlorpyrifos_oxon_high_affinity + clcpf) +
+      vmax1_low * clcpf / (km_liver_chlorpyrifos_chlorpyrifos_oxon_low_affinity + clcpf)
+    v2 <- vmax_pathway2 * clcpf / (km_liver_chlorpyrifos_tcpy + clcpf)
     # Pathway 3 (liver PON1, driven by liver CPO) and pathway 4 (blood PON1,
     # driven by blood CPO), single Michaelis-Menten each (Eq. 5).
-    v3 <- vmax3 * clcpo / (km3 + clcpo)
-    v4 <- vmax4 * cbcpo / (km4 + cbcpo)
+    v3 <- vmax3 * clcpo / (km_liver_chlorpyrifos_oxon_tcpy + clcpo)
+    v4 <- vmax4 * cbcpo / (km_blood_chlorpyrifos_oxon_tcpy + cbcpo)
 
     # CPF model (Zhao 2019 Supplementary Data I).
     d/dt(gi) <- -kacpf * gi
@@ -351,7 +351,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # free blood CPO that drives the reverse-dosimetry AChE-inhibition step.
     Ccpf <- cbcpf
     Ccpo <- cbcpo
-    Ccpo_free <- cbcpo * fucpo_blood
+    Ccpo_unbound <- cbcpo * fu_blood_cpo
     Ctcpy <- tcpy_body / vdtcpy
     # No residual-error or IIV model: deterministic typical-adult PBK; the
     # paper's inter-individual variation was a separate Monte Carlo layer.

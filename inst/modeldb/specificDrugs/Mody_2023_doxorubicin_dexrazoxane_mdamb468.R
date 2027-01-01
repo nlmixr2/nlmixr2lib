@@ -80,6 +80,8 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     notes = "No between-well or between-experiment random effects were estimated; Table 2 reports point estimates with %RSE only. Experiments were run in at least triplicate against matched vehicle controls. The paper introduces an arbitrary 10% CV IIV on the PD parameters only at the clinical-simulation stage (see Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468)."
   )
 
+  paper_specific_parameters <- c("lkmax_dox", "lkmax_dexrazoxane", "lsf_kc50_combination")
+
   ini({
     # ================================================================
     # MEDIUM DEGRADATION (Mody 2023 Sci Rep Eqs 1-2; rate constants
@@ -109,7 +111,7 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     # (%RSE 0.542); no more precise value exists in the paper or its
     # supplement. Encoded as the printed value. psi = 1 recovers the
     # single-agent DOX model of Eqs 3a-3e.
-    lpsi <- log(1) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2: ~1 (0.542% RSE)
+    lsf_kc50_combination <- log(1) ; label("DOX-DEX interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)")  # Table 2: ~1 (0.542% RSE)
 
     # ================================================================
     # RESIDUAL ERROR
@@ -131,7 +133,7 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     kmax_dexrazoxane <- exp(lkmax_dexrazoxane)
     kc50_dexrazoxane <- exp(lkc50_dexrazoxane)
     ktr_dexrazoxane  <- exp(lktr_dexrazoxane)
-    psi              <- exp(lpsi)
+    sf_kc50_combination              <- exp(lsf_kc50_combination)
 
     # ---- Medium drug degradation (Sci Rep Eqs 1-2) ----------------
     # The applied concentration enters as a bolus "dose" (in uM) into
@@ -142,7 +144,7 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     # ---- Capacity-limited stimulation of cell death ---------------
     # Eq 4a: psi scales the DOX half-maximal killing concentration ONLY.
     # Eq 4e: the DEX arm carries no interaction term.
-    kkill_dox         <- kmax_dox         * conc_dox         / (kc50_dox * psi     + conc_dox)
+    kkill_dox         <- kmax_dox         * conc_dox         / (kc50_dox * sf_kc50_combination     + conc_dox)
     kkill_dexrazoxane <- kmax_dexrazoxane * conc_dexrazoxane / (kc50_dexrazoxane   + conc_dexrazoxane)
 
     # ---- Three-compartment signal-transduction transit chains -----

@@ -21,12 +21,12 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease <- function() {
   vignette <- "FernandezTeruel_2022_lurbinectedin"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_LURBINECTEDIN covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_LURBINECTEDIN_UNBOUND covariate column)",
     concentration = "prob_plt_decrease (probability of grade >= 3 thrombocytopenia, 0-1)"
   )
 
   covariateData <- list(
-    AUCU_LURBINECTEDIN = list(
+    AUC_LURBINECTEDIN_UNBOUND = list(
       description = "Cycle-1 unbound lurbinectedin plasma AUC from time zero to infinity",
       units = "ng*h/L",
       type = "continuous",
@@ -89,7 +89,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease <- function() {
   ini({
     logite0 <- -4.61
     label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless)") # Table 1 'Baseline' = -4.61 (RSE 8.32%)
-    cov_aucu_logit <- 0.000873
+    cov_auc_unbound_logit <- 0.000873
     label("Logit slope per ng*h/L of unbound AUC (1/(ng*h/L))") # Table 1 'SlopeAUCu (ng*h/L)' = 0.000873 (RSE 19.9%)
     cov_plt_logit <- -0.01
     label("Logit slope per 10^9/L of baseline platelets above 243 (1/(10^9/L))") # Table 1 'SlopePlatelets' = -0.01 (RSE 41.9%)
@@ -105,7 +105,7 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease <- function() {
   model({
     alb_gdl <- ALB * 0.1 # canonical g/L -> g/dL used in Eq. 9
     # Eq. 9
-    logit_plt_decrease <- logite0 + cov_aucu_logit * AUCU_LURBINECTEDIN +
+    logit_plt_decrease <- logite0 + cov_auc_unbound_logit * AUC_LURBINECTEDIN_UNBOUND +
       cov_plt_logit * (PLT - 243) + cov_bsa_logit * (BSA - 1.75) +
       cov_alb_logit * (alb_gdl - 4.0)
     prob_plt_decrease <- expit(logit_plt_decrease)

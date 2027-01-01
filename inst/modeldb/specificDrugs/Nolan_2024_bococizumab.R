@@ -65,7 +65,7 @@ Nolan_2024_bococizumab <- function() {
     lrbase_target <- fixed(log(6.76)); label("Target steady-state concentration Tss (nM)") # Table 1, Tss = 6.76 from reference 42 (measured soluble target)
     lkdeg <- fixed(log(6.93)); label("Free target degradation rate constant kdeg (1/day)") # Table 1, kdeg = 6.93 [C] = ln(2)/t1/2 with target half-life t1/2 = 0.10 day from reference 33 (printed t1/2 is rounded; the printed kdeg is used)
     lkd <- fixed(log(0.01)); label("Equilibrium dissociation constant Kd (nM)") # Table 1, Kd = 0.01 from reference 33
-    lk1 <- fixed(log(86.4)); label("Antibody-target association rate constant kon (1/(nM*day))") # Table 1, kon = 86.4, footnote c: assumed diffusion-limited rate of 1e6 1/(M*s)
+    lkon <- fixed(log(86.4)); label("Antibody-target association rate constant kon (1/(nM*day))") # Table 1, kon = 86.4, footnote c: assumed diffusion-limited rate of 1e6 1/(M*s)
   })
 
   model({
@@ -81,7 +81,7 @@ Nolan_2024_bococizumab <- function() {
     rbase_target <- exp(lrbase_target)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
-    k1 <- exp(lk1)
+    kon <- exp(lkon)
 
     # Table 1 derivations: kel = CL/V1, k12 = Q/V1, k21 = Q/V2,
     # ksyn = Tss*kdeg, koff = Kd*kon.
@@ -89,7 +89,7 @@ Nolan_2024_bococizumab <- function() {
     k12 <- q / vc
     k21 <- q / vp
     ksyn <- rbase_target * kdeg
-    k2 <- kd * k1
+    k2 <- kd * kon
     # Soluble target: the complex is eliminated like the antibody,
     # kdeg2 = kel (Methods; Table 1 kdeg2 = 0.11).
     kint <- kel
@@ -101,10 +101,10 @@ Nolan_2024_bococizumab <- function() {
     # k21*A2*(V2/V1) term of dA1/dt becomes k21*peripheral1 in amounts.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - k12 * central + k21 * peripheral1 - kel * central -
-      k1 * central * target / vc + k2 * complex
+      kon * central * target / vc + k2 * complex
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex) <- k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(target) <- -kon * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
+    d/dt(complex) <- kon * central * target / vc - k2 * complex - kint * complex
 
     f(depot) <- fdepot
 
@@ -113,7 +113,7 @@ Nolan_2024_bococizumab <- function() {
 
     # Figure 2 plots total (free plus target-bound) antibody in plasma, nM.
     Cc <- (central + complex) / vc
-    Cfree <- central / vc
-    freeTarget <- target / vc
+    Cc_unbound <- central / vc
+    target_unbound <- target / vc
   })
 }

@@ -28,17 +28,17 @@ Widmer_2008_imatinib_ae_cml <- function() {
   vignette <- "Widmer_2008_imatinib_exposure_response"
   units <- list(
     time = "n/a (static per-sample concentration-effect regression; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUCU_IMATINIB covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_IMATINIB_UNBOUND covariate column)",
     concentration = "ae_count (ordinal side-effect score; rxode2 category k is score k - 1, category 4 is 3 or more side effects); p0-p3 are the per-score probabilities"
   )
 
   covariateData <- list(
-    AUCU_IMATINIB = list(
+    AUC_IMATINIB_UNBOUND = list(
       description = "Steady-state unbound imatinib AUC over the dosing interval at the time of the sample, dose / CLu from individual post hoc Bayesian estimates",
       units = "ug*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Widmer 2008 Methods ('Assessment of imatinib exposure'): AUC defined as Dose/CL over the dosing interval, CL being the individual post hoc estimate; free parameters estimated with the AGP-binding PK model of Widmer 2006. Enters as log2(AUCU_IMATINIB / 500): the odds ratio is per doubling (Table 2 footnote, 'PK parameters expressed as log2 values') and 500 ug*h/L is the centring value chosen by the maintainers. Figure 1 upper panels span roughly 75-600 ug*h/L for the CML samples.",
+      notes = "Widmer 2008 Methods ('Assessment of imatinib exposure'): AUC defined as Dose/CL over the dosing interval, CL being the individual post hoc estimate; free parameters estimated with the AGP-binding PK model of Widmer 2006. Enters as log2(AUC_IMATINIB_UNBOUND / 500): the odds ratio is per doubling (Table 2 footnote, 'PK parameters expressed as log2 values') and 500 ug*h/L is the centring value chosen by the maintainers. Figure 1 upper panels span roughly 75-600 ug*h/L for the CML samples.",
       source_name = "AUCu"
     )
   )
@@ -57,6 +57,8 @@ Widmer_2008_imatinib_ae_cml <- function() {
     notes = "Widmer 2008 Table 1: 20 CML patients (9 men, 11 women) contributing 53 samples, of which 44 had an unbound-exposure estimate (Table 2 'Free exposure' n). Side-effect score at the sampling visit counted the number of distinct side effects (0, 1, 2, 3 or more), since NCI-CTC grading was not systematically available; Table 1 per-sample counts 19 / 15 / 10 / 9 over the 53 samples."
   )
 
+  paper_specific_compartments <- c("ae_count")
+
   ini({
     # Widmer 2008 fitted P(score >= k) = expit(alpha_k + beta * log2(AUCu)),
     # k = 1..3 (four-level ordered logistic regression, Stata ologit).
@@ -73,25 +75,25 @@ Widmer_2008_imatinib_ae_cml <- function() {
     # printed value the curves give logit P(score >= 1, 2, 3) at
     # AUCu = 500 of 1.738, 0.352 and -0.995 (spread of each curve about
     # its fitted line 0.01 logit).
-    logite0 <- -1.738
+    logit_ref <- -1.738
     label("Cumulative logit of P(side-effect score = 0) at AUCu = 500 ug*h/L (unitless)") # Figure 1 upper right (CML), curve P(score >= 1): logit 1.738 at AUCu 500, sign-flipped; digitised, not printed
     logitstep1 <- 1.386
     label("Increment from the cumulative logit of P(score <= 0) to that of P(score <= 1) (unitless)") # Figure 1 upper right (CML), curves P(score >= 1) and P(score >= 2): 1.738 - 0.352; digitised, not printed
     logitstep2 <- 1.346
     label("Increment from the cumulative logit of P(score <= 1) to that of P(score <= 2) (unitless)") # Figure 1 upper right (CML), curves P(score >= 2) and P(score >= 3): 0.352 - (-0.995); digitised, not printed
-    cov_aucu_imatinib_ae_count <- log(6.1)
+    cov_auc_imatinib_unbound_ae_count <- log(6.1)
     label("Log odds ratio for a higher side-effect score per doubling of the unbound AUC (unitless)") # Table 2, Free exposure, All CML, 'Toxicity vs AUCu' OR 6.1 (+-4.5), P = 0.013
   })
 
   model({
     # Log2 exposure centred at 500 ug*h/L; the odds ratio is per doubling.
-    lauc <- log2(AUCU_IMATINIB / 500)
-    drug <- cov_aucu_imatinib_ae_count * lauc
+    lauc <- log2(AUC_IMATINIB_UNBOUND / 500)
+    drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).
-    cum0 <- expit(logite0 - drug)
-    cum1 <- expit(logite0 + logitstep1 - drug)
-    cum2 <- expit(logite0 + logitstep1 + logitstep2 - drug)
+    cum0 <- expit(logit_ref - drug)
+    cum1 <- expit(logit_ref + logitstep1 - drug)
+    cum2 <- expit(logit_ref + logitstep1 + logitstep2 - drug)
 
     # Per-score probabilities: no, one, two, three or more side effects.
     p0 <- cum0

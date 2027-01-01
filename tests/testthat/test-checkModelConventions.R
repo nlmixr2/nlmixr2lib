@@ -3833,9 +3833,8 @@ test_that("a residual error with an unregistered level is reported", {
 # ---- Parameter registration ---------------------------------------------------
 
 # Every ini() fixed effect must be registered in data-raw/registers/parameters/, by name or
-# by a registered stem. Names that shipped before the rule are listed in
-# unregistered-parameter-names.txt and reported at info severity; anything else
-# is an error, so a new stem cannot reach the library unregistered.
+# by a registered stem, or declared by the model as its own. Anything else is
+# an error, so a new stem cannot reach the library unregistered.
 .registrationFixture <- function(extra) {
   f <- function() {
     description <- "A"
@@ -3875,11 +3874,11 @@ test_that("registered names and members of registered families pass the registra
     "lkkill",
     "lkkill_docetaxel",
     "lhaz_base_os",
-    "llam_haz",
-    "lk0",
+    "lhaz_rate",
+    "lk0_elimination",
     "lrbase_vegf",
     "lauc50_pbtk",
-    "ltime_haz",
+    "lhaz_time",
     "lkkill_max",
     "lkdeath_lung",
     "lkin_cd4t_pre",
@@ -3888,7 +3887,7 @@ test_that("registered names and members of registered families pass the registra
     "lhaz_base_nonmeasurable",
     "lrbase_target_cd3_bonemarrow",
     "rpg0_os",
-    "lclin_liver",
+    "lcl_liver_influx",
     "cov_wt_cl",
     "lcl_female"
   )) {
@@ -3896,7 +3895,7 @@ test_that("registered names and members of registered families pass the registra
   }
 })
 
-test_that("an unregistered name that is not grandfathered is an error", {
+test_that("an unregistered name is an error", {
   hit <- .registrationIssues("lzqx_rate")
   expect_equal(hit$name, "lzqx_rate")
   expect_equal(hit$severity, "error")
@@ -3904,13 +3903,11 @@ test_that("an unregistered name that is not grandfathered is an error", {
 })
 
 test_that("a deprecated legacy stem is an error once no model uses it", {
-  # `lbl` was migrated to `lrbase`; nothing grandfathers it any more.
-  expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  # `lbl` was migrated to `lrbase`.
   hit <- .registrationIssues("lbl")
   expect_equal(hit$severity, "error")
   # `lkkillmax` was unified to `lkkill_max`; the run-together spelling is not
   # a member of the `lkkill` family, so it is unregistered.
-  expect_false("lkkillmax" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
   hit <- .registrationIssues("lkkillmax")
   expect_equal(hit$severity, "error")
 })
@@ -4023,10 +4020,156 @@ test_that("a new abbreviated name is an error that a declaration does not lift",
     after = 1L
   ))
   expect_identical(abbreviated(declared)$severity, "error")
-  # `lka2` shipped before the rule.
-  expect_true("lka2" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
-  expect_identical(abbreviated(.registrationFixture("lka2"))$severity, "warning")
   expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
+})
+
+.issuesOfCategory <- function(f, category) {
+  res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+  res[res$category == category, , drop = FALSE]
+}
+
+test_that("a name that leads with a Greek letter is an error that a declaration does not lift", {
+  for (nm in c("lam_zqx", "lgam_zqx", "phimax", "alphapop", "lmu12ex", "logiteps_zqx", "rho_zqx")) {
+    hit <- .issuesOfCategory(.registrationFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  declared <- .registrationFixture("lam_zqx")
+  body(declared) <- as.call(append(
+    as.list(body(declared)),
+    quote(paper_specific_parameters <- "lam_zqx"),
+    after = 1L
+  ))
+  expect_identical(.issuesOfCategory(declared, "greek_parameter")$severity, "error")
+  # A registered name is the register's to decide, and a word that only begins
+  # like a letter is not one.
+  for (nm in c("lalpha", "lamp", "lmtt", "taus_zqx", "muscle_zqx")) {
+    expect_identical(nrow(.issuesOfCategory(.registrationFixture(nm), "greek_parameter")), 0L, info = nm)
+  }
+})
+
+test_that("the letter a name leads with is read with and without its transform prefix", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("lam_x", "lambda", "lgam_nefa", "logiteps", "probittheta1", "phi1max", "rhomin", "zeta10pop", "ldelta_k"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("lam", "lambda", "gam", "eps", "theta", "phi", "rho", "zeta", "delta")
+  )
+  expect_identical(
+    vapply(
+      c("lamp", "lcl", "l", "", "epsx", "gamble_zqx", "alpha_secretase_total", "lbeta_secretase_total", "mux"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 9L)
+  )
+  # Before a capital, an abbreviation is a letter too; fused to lower case, only
+  # a letter written in full is.
+  expect_identical(
+    vapply(
+      c(
+        "betaAT",
+        "lamCD8",
+        "epsIFN",
+        "llambdap",
+        "gammaent",
+        "lthetamicf",
+        "omegarpop",
+        "log10_beta",
+        "Omega",
+        "Delta_SO2"
+      ),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("beta", "lam", "eps", "lambda", "gamma", "theta", "omega", "beta", "omega", "delta")
+  )
+  # Every token is found as itself, so a token added to the list is checked.
+  expect_identical(
+    vapply(conv$greekLetterTokens, nlmixr2lib:::.greekLedName, character(1), conv = conv, USE.NAMES = FALSE),
+    conv$greekLetterTokens
+  )
+})
+
+test_that("a name biology writes with a Greek letter is not a symbol", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("beta_cell_mass", "lbeta_cells", "mu_opioid_occupancy", "alpha1_acid_glycoprotein", "kappa_light"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 5L)
+  )
+  # The listed name ends at `_`: a longer word that begins with it is not it.
+  expect_identical(nlmixr2lib:::.greekLedName("beta_cellularity", conv), "beta")
+  expect_identical(nlmixr2lib:::.greekLedName("mu_opioids_zqx", conv), NA_character_)
+  # A drug or analyte whose name begins like a letter, listed or registered.
+  expect_identical(nlmixr2lib:::.greekLedName("lbetaine_zqx", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("deltamethrin", conv), NA_character_)
+  word <- grep("^(alpha|beta|gamma|delta)[a-z]", conv$registeredMetabolites, value = TRUE)[[1L]]
+  expect_identical(nlmixr2lib:::.greekLedName(paste0(word, "_zqx"), conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedName("betazqx", conv), "beta")
+})
+
+.randomEffectFixture <- function(eta) {
+  f <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+      ETA ~ 0.1
+    })
+    model({
+      cl <- exp(lcl + ETA)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  body(f) <- do.call(substitute, list(body(f), list(ETA = as.name(eta))))
+  f
+}
+
+test_that("a random effect named for a symbol that no parameter owns is an error", {
+  for (nm in c("etaalpha", "etaepsA", "etaldelta", "etaiov_zeta_1")) {
+    hit <- .issuesOfCategory(.randomEffectFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  expect_identical(nrow(.issuesOfCategory(.randomEffectFixture("etalcl"), "greek_parameter")), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  # Read through its parameter: on the `ini()` name, on the back-transformed
+  # name, and shared by the stratum values of one.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaalpha", "lalpha", conv), NA_character_)
+  expect_identical(
+    nlmixr2lib:::.greekLedRandomEffect("etalalpha", c("lalpha_fed", "lalpha_fasted"), conv),
+    NA_character_
+  )
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lcl", conv), "alpha")
+  # The level of a between-study or between-occasion effect is not its stem.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_llambda", "lhaz_time", conv), "lambda")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_isv_alpha", "lkdecay", conv), "alpha")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta_study_lalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaiov_lalpha_1", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalbeta_2", "lbeta", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta", "lcl", conv), NA_character_)
 })
 
 test_that("the RECIST measurability levels are registered stratum levels", {
@@ -4037,30 +4180,11 @@ test_that("the RECIST measurability levels are registered stratum levels", {
   )
 })
 
-test_that("a grandfathered unregistered name is reported at info severity", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  # A grandfathered name that also collides with a registered concept is
-  # reported at warning, by the collision rule, so it cannot stand in for the
-  # info severity this test is about.
-  cand <- known[grepl("^l[a-z]+$", known)]
-  cand <- cand[vapply(
-    cand,
-    function(x) is.na(nlmixr2lib:::.parameterNearMiss(x, conv, stems)),
-    logical(1)
-  )]
-  nm <- cand[[1L]]
-  hit <- .registrationIssues(nm)
-  expect_equal(hit$name, nm)
-  expect_equal(hit$severity, "info")
-})
-
 test_that("an unregistered name that is a source alias names the canonical", {
-  # `K0C` is the source alias of `lk0`; `lK0C` is its log form.
-  hit <- .registrationIssues("lK0C")
+  # `keo` is a source alias of `ke0` / `lke0`; `lkeo` is its log form.
+  hit <- .registrationIssues("lkeo")
   expect_equal(hit$severity, "error")
-  expect_match(hit$message, "'lk0'", fixed = TRUE)
+  expect_match(hit$message, "the registered 'ke0' spelled differently", fixed = TRUE)
 })
 
 test_that("thetas rxode2 generates for a likelihood are not checked for registration", {
@@ -4085,24 +4209,10 @@ test_that("placeholder headings register exactly the members they admit", {
   expect_identical(pat("lcl"), NA_character_)
 })
 
-test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
-  expect_gt(length(known), 0L)
-  expect_identical(known, sort(unique(known), method = "radix"))
-  conv <- nlmixr2lib:::.nlmixr2libConventions()
-  stems <- nlmixr2lib:::.registeredParameterStems()
-  registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
-  # A name registered since it was listed must leave the list.
-  expect_identical(registered, character(0))
-})
-
-test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
+test_that("no model file abbreviates a place in a parameter name", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
-  used <- setdiff(
-    unique(.modelIniNames()$name),
-    nlmixr2lib:::.loadUnregisteredParameterNames()
-  )
+  used <- unique(.modelIniNames()$name)
   spelled <- vapply(
     used,
     nlmixr2lib:::.spelledOutParameterName,
@@ -4112,7 +4222,7 @@ test_that("no model file abbreviates a place in a parameter name, apart from the
   expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
 })
 
-test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
+test_that("every unregistered name a model file uses is declared by that model", {
   # Reads every model file, so it stays out of CRAN runs.
   skip_on_cran()
   conv <- nlmixr2lib:::.nlmixr2libConventions()
@@ -4121,9 +4231,8 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
   used <- unique(onDisk$name)
   unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   unregistered <- setdiff(unregistered, names(conv$renamedParameters))
-  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
-  # A model may instead declare a name as its own mechanism's, which the check
-  # accepts at info severity. Declarations are per model, so this works on
+  # A model declares a name as its own mechanism's, which the check accepts at
+  # info severity. Declarations are per model, so this works on
   # (model, name) pairs: a name declared by one model is still a finding when
   # another uses it bare.
   decl <- nlmixr2lib:::.paperSpecificDeclarations(.modelExprs())
@@ -4142,9 +4251,9 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
     )
     pairs <- pairs[keep, , drop = FALSE]
   }
-  # New in a model, unregistered and undeclared: register the stem, declare it
-  # in the model, or rename it. Do not list the name.
-  newNames <- sort(setdiff(unique(pairs$name), known))
+  # Unregistered and undeclared: register the stem, declare it in the model,
+  # or rename it.
+  newNames <- sort(unique(pairs$name))
   expect_identical(
     newNames,
     character(0),
@@ -4153,8 +4262,6 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
       paste(unique(pairs$model[pairs$name %in% newNames]), collapse = ", ")
     )
   )
-  # Listed but no longer used anywhere: delete the line.
-  expect_identical(sort(setdiff(known, used)), character(0))
 })
 # nolint end
 
@@ -4535,4 +4642,207 @@ test_that("the log-scale wording is matched, and its negations are not", {
     )),
     rep(FALSE, 4)
   )
+})
+
+# Covariates with no register entry --------------------------------------------
+#
+# One paper's column needs no register entry: its covariateData entry is its
+# definition. These pin what still makes such a column a finding.
+
+test_that("a single-paper covariate with a complete covariateData entry is not a finding", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Smith_2020_drug_pd"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(nrow(res), 0L)
+  # A model the library does not hold yet has no usage at all.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", list())
+  expect_identical(nrow(res), 0L)
+})
+
+test_that("an unregistered covariate that another paper uses must be registered", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Jones_2021_other"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(res$severity, "warning")
+  expect_identical(res$category, "covariates")
+  expect_match(res$message, "1 model(s) of another paper use the name (Jones_2021_other)", fixed = TRUE)
+  # A model function that is not in the library is another paper to everyone.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "<function>", usage)
+  expect_match(res$message, "2 model(s) of another paper", fixed = TRUE)
+})
+
+test_that("an unregistered covariate must be upper case and defined by its covariateData entry", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug", list())
+  expect_match(res$message, "is not an upper-case column name", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues(
+    "ASSAY_BATCH2",
+    list(description = "Assay batch", units = ""),
+    "Smith_2020_drug",
+    list()
+  )
+  expect_match(res$message, "lacks `units`, `type`", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", "Assay batch", "Smith_2020_drug", list())
+  expect_match(res$message, "lacks `description`, `units`, `type`", fixed = TRUE)
+})
+
+test_that("covariate usage is read from literal covariateData lists only", {
+  exprs <- list(
+    Smith_2020_drug = parse(
+      text = c(
+        "Smith_2020_drug <- function() {",
+        "  covariateData <- list(WT = list(description = 'w'), ASSAY_BATCH2 = list(description = 'b'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Jones_2021_other = parse(
+      text = c(
+        "Jones_2021_other <- function() {",
+        "  covariateData <- stats::setNames(lapply(1:2, list), c('WT', 'AGE'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Lee_2022_third = parse(
+      text = c("Lee_2022_third <- function() {", "  covariateData <- list(WT = list(description = 'w'))", "}"),
+      keep.source = FALSE
+    )
+  )
+  expect_identical(
+    nlmixr2lib:::.covariateUsageFromSource(exprs),
+    list(WT = c("Smith_2020_drug", "Lee_2022_third"), ASSAY_BATCH2 = "Smith_2020_drug")
+  )
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020_drug_pd"), "Smith_2020")
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020b_drug"), "Smith_2020b")
+  expect_identical(nlmixr2lib:::.paperOfModel("PK_1cmt"), "PK_1cmt")
+})
+
+test_that("the library's covariate usage is parsed once per session, not once per name", {
+  cache <- get(".covariateRegisterCache", envir = asNamespace("nlmixr2lib"))
+  before <- cache$covariateUsage
+  withr::defer(assign("covariateUsage", before, envir = cache))
+  parses <- new.env(parent = emptyenv())
+  parses$n <- 0L
+  testthat::local_mocked_bindings(
+    .parseModelFiles = function(root) {
+      parses$n <- parses$n + 1L
+      list()
+    },
+    .package = "nlmixr2lib"
+  )
+  cache$covariateUsage <- NULL
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  for (nm in c("ASSAY_BATCH2", "ASSAY_BATCH3", "ASSAY_BATCH4")) {
+    nlmixr2lib:::.unregisteredCovariateIssues(nm, entry, "Smith_2020_drug")
+  }
+  expect_identical(parses$n, 1L)
+  # A finding that needs no other model is settled without reading the library.
+  cache$covariateUsage <- NULL
+  parses$n <- 0L
+  nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug")
+  nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", list(description = "x"), "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  # A package without its model library cannot say that no other paper uses a
+  # column, which an empty result would.
+  expect_error(
+    nlmixr2lib:::.covariateUsage(force = TRUE, root = ""),
+    "the package has no model library",
+    fixed = TRUE
+  )
+  expect_identical(parses$n, 0L)
+  # buildModelDb() hands its workers what the parent read.
+  nlmixr2lib:::.modeldbSeedRegisters(c(
+    nlmixr2lib:::.modeldbRegisterSnapshot()[c("canonical", "parameters", "compartments")],
+    list(covariateUsage = list(ASSAY_BATCH2 = "Jones_2021_other"))
+  ))
+  parses$n <- 0L
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  expect_match(res$message, "Jones_2021_other", fixed = TRUE)
+})
+
+test_that("a model's own family column gives its stratum level; a registered meaning wins", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  taken <- names(conv$stratumLevels)[[1L]]
+  with <- nlmixr2lib:::.withModelStratumLevels(conv, c("TUMTP_ZZONLYHERE", paste0("TUMTP_", toupper(taken)), "WT"))
+  expect_identical(with[["zzonlyhere"]], "tumour")
+  expect_identical(with[[taken]], conv$stratumLevels[[taken]])
+  expect_identical(length(with), length(conv$stratumLevels) + 1L)
+  # A model with no covariateData has no names at all.
+  expect_identical(nlmixr2lib:::.withModelStratumLevels(conv, NULL), conv$stratumLevels)
+})
+
+test_that("checkModelConventions() accepts a covariate only this model uses", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    covariateData <- list(
+      ZZ_ONLY_THIS_MODEL = list(description = "A flag no other model has", units = "(binary)", type = "binary")
+    )
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      cov_zz_only_this_model_cl <- 0.1; label("Effect of the flag on clearance (unitless)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl + cov_zz_only_this_model_cl * ZZ_ONLY_THIS_MODEL)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(nrow(res[res$category == "covariates" & res$name == "ZZ_ONLY_THIS_MODEL", ]), 0L)
+})
+
+test_that("an output the model declares as its own is not a finding", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      zz_score_only_here <- central / vc
+      zz_score_only_here ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(sum(res$category == "observation" & res$name == "zz_score_only_here"), 1L)
+  declared <- one
+  body(declared) <- as.call(append(
+    as.list(body(one)),
+    list(quote(paper_specific_compartments <- "zz_score_only_here")),
+    after = 1L
+  ))
+  res <- suppressWarnings(checkModelConventions(declared, verbose = FALSE))
+  expect_identical(sum(res$category == "observation"), 0L)
+  # By pattern too, and a state is declared the same way.
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartment_pattern = "^zz_"))
+  ))
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartments = c("a", "zz_state")))
+  ))
+  expect_false(nlmixr2lib:::.isPaperSpecificCompartment("zz_state", list(meta = list())))
 })

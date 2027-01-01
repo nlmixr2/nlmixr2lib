@@ -44,9 +44,9 @@ SousaJunior_2022_bnfNanoparticle_mouse <- function() {
   # internalized by the compartment's macrophages (paper's mi). Total
   # nanoparticle in a compartment is the sum of the two.
   paper_specific_compartments <- c(
-    "blood_free", # xb
-    "peripheral_free", # xp
-    "tumor_free", # xt
+    "blood_noninternalized", # xb
+    "peripheral_noninternalized", # xp
+    "tumor_noninternalized", # xt
     "blood_mac", # mb
     "peripheral_mac", # mp
     "tumor_mac" # mt
@@ -74,19 +74,19 @@ SousaJunior_2022_bnfNanoparticle_mouse <- function() {
   )
 
   compartmentData <- list(
-    blood_free = list(
+    blood_noninternalized = list(
       analyte = "noninternalized (extracellular) BNF nanoparticles in blood",
       units = "%ID",
       specimen = "whole blood",
       verified = TRUE
     ),
-    peripheral_free = list(
+    peripheral_noninternalized = list(
       analyte = "noninternalized (extracellular) BNF nanoparticles in peripheral tissue",
       units = "%ID",
       specimen = "tissue",
       verified = TRUE
     ),
-    tumor_free = list(
+    tumor_noninternalized = list(
       analyte = "noninternalized (extracellular) BNF nanoparticles in tumor",
       units = "%ID",
       specimen = "tumor",
@@ -112,7 +112,7 @@ SousaJunior_2022_bnfNanoparticle_mouse <- function() {
     )
   )
 
-  dosing <- "blood_free"
+  dosing <- "blood_noninternalized"
 
   population <- list(
     species = "mouse",
@@ -195,27 +195,27 @@ SousaJunior_2022_bnfNanoparticle_mouse <- function() {
     # equations are scaled by kmult_blood/peripheral/tumor (kb/kp/kt).
     # ===================================================================
     kel <- exp(lkel)
-    d/dt(blood_free) <- -(kel + k_blood_peripheral + k_blood_tumor +
-      kmult_blood * k_blood_uptake) * blood_free +
-      k_peripheral_blood * peripheral_free + k_tumor_blood * tumor_free +
+    d/dt(blood_noninternalized) <- -(kel + k_blood_peripheral + k_blood_tumor +
+      kmult_blood * k_blood_uptake) * blood_noninternalized +
+      k_peripheral_blood * peripheral_noninternalized + k_tumor_blood * tumor_noninternalized +
       kmult_blood * k_blood_release * blood_mac
-    d/dt(peripheral_free) <- k_blood_peripheral * blood_free -
-      (k_peripheral_blood + kmult_peripheral * k_peripheral_uptake) * peripheral_free +
+    d/dt(peripheral_noninternalized) <- k_blood_peripheral * blood_noninternalized -
+      (k_peripheral_blood + kmult_peripheral * k_peripheral_uptake) * peripheral_noninternalized +
       kmult_peripheral * k_peripheral_release * peripheral_mac
-    d/dt(tumor_free) <- k_blood_tumor * blood_free -
-      (k_tumor_blood + kmult_tumor * k_tumor_uptake) * tumor_free +
+    d/dt(tumor_noninternalized) <- k_blood_tumor * blood_noninternalized -
+      (k_tumor_blood + kmult_tumor * k_tumor_uptake) * tumor_noninternalized +
       kmult_tumor * k_tumor_release * tumor_mac
-    d/dt(blood_mac) <- kmult_blood * (k_blood_uptake * blood_free - k_blood_release * blood_mac)
+    d/dt(blood_mac) <- kmult_blood * (k_blood_uptake * blood_noninternalized - k_blood_release * blood_mac)
     d/dt(peripheral_mac) <- kmult_peripheral *
-      (k_peripheral_uptake * peripheral_free - k_peripheral_release * peripheral_mac)
-    d/dt(tumor_mac) <- kmult_tumor * (k_tumor_uptake * tumor_free - k_tumor_release * tumor_mac)
+      (k_peripheral_uptake * peripheral_noninternalized - k_peripheral_release * peripheral_mac)
+    d/dt(tumor_mac) <- kmult_tumor * (k_tumor_uptake * tumor_noninternalized - k_tumor_release * tumor_mac)
 
     # Total nanoparticle amount in each major compartment (%ID), the sum of
     # the noninternalized and macrophage-internalized pools (Section 4.5,
     # "total amount ... corresponds to the sum xit + mit"). These are the
     # quantities plotted as retention in Figures 1b and 3.
-    blood_total <- blood_free + blood_mac
-    peripheral_total <- peripheral_free + peripheral_mac
-    tumor_total <- tumor_free + tumor_mac
+    blood_total <- blood_noninternalized + blood_mac
+    peripheral_total <- peripheral_noninternalized + peripheral_mac
+    tumor_total <- tumor_noninternalized + tumor_mac
   })
 }

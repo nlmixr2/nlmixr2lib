@@ -94,6 +94,8 @@ Han_2024_cabotegravir <- function() {
     notes = "Han 2024 Table 1 (baseline characteristics) and Table 3 (study designs). NONMEM 7.3, FOCE with interaction. Gluteal, oral and disposition parameters were fixed to the Han 2022 final model, which was fitted to 1647 adults in 16 studies."
   )
 
+  paper_specific_parameters <- c("dka_thigh")
+
   ini({
     # Han 2024 estimated only the two thigh parameters and their IIV (Table 2).
     # Every other parameter was fixed to the Han 2022 final oral + gluteal

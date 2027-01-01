@@ -43,7 +43,7 @@ Every `ini()` parameter in `inst/modeldb/specificDrugs/Denti_2018_levofloxacin.R
 | `allo_cl` (allometric exponent on CL and Q) | `fixed(0.75)` | Methods, Population PK model development paragraph: Anderson-Holford scaling, exponents fixed |
 | `cov_wt_vc_vp` (allometric exponent on Vc and Vp) | `fixed(1)` | Methods, Population PK model development paragraph: Anderson-Holford scaling, exponents fixed |
 | `pmage50` (PMAGE at 50% CL maturation) | `10.6` | Table 2 row `PMAGE50 (mo) = 10.6 (7.55, 12.9)` |
-| `gamma_mat` (maturation shape) | `3.39` | Table 2 row `gamma = 3.39 (1.42, 4.98)` |
+| `pma_hill` (maturation shape) | `3.39` | Table 2 row `gamma = 3.39 (1.42, 4.98)` |
 | `cov_hiv_pos_cl` (HIV+ effect on CL) | `-0.159` | Table 2 row `HIV+ on CL (%) = -15.9 (-26.6, -5.93)` |
 | `cov_route_ngt_tlag` (NGT effect on Tlag) | `-0.856` | Table 2 row `NGT on Tlag (%) = -85.6 (-99.3, -34.6)` |
 | `etalcl` (BSV CL) | `var = 0.02310` | Table 2 `BSV: 15.2 (10.6, 19.0) [eta shrinkage 24%]`; `0.152^2` |

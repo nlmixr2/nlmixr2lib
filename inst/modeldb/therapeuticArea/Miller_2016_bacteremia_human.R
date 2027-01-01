@@ -77,6 +77,8 @@ Miller_2016_bacteremia_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_separation_device", "bact0_lung", "bact0_spleen", "bact0_liver", "bact0_blood")
+
   ini({
     # Net bacterial growth rates, 1/h: A. baumannii, immunocompromised +
     # colistin. No human-specific values are printed; the rodent values ran.
@@ -118,7 +120,7 @@ Miller_2016_bacteremia_human <- function() {
     # Extracorporeal separation device.
     q_blood_circuit <- fixed(1000)
     label("Blood flow through the separation device; as run (mL/min)") # S11 code Q_E = 1000, multiplied by 60 like the organ flows; text: one-fifth of 5000 mL blood volume
-    fsep <- fixed(0)
+    f_separation_device <- fixed(0)
     label("Bacterial separation efficiency f(rf); 0 = device off, 1 = 100% (fraction)") # eqs 4-5, Fig 6 (100%); default 0 = antibiotic alone
 
     # Bacterial concentrations at presentation (simulation start), CFU/mL.
@@ -157,14 +159,14 @@ Miller_2016_bacteremia_human <- function() {
       q_liver / v_liver * bact_blood +
       q_spleen / (v_spleen * kp_spleen) * bact_spleen -
       (q_liver + q_spleen) / (v_liver * kp_liver) * bact_liver
-    d/dt(bact_device) <- q_device / v_device * bact_blood * fsep -
-      q_device / (v_device * kp_device) * bact_device * (1 - fsep)
+    d/dt(bact_device) <- q_device / v_device * bact_blood * f_separation_device -
+      q_device / (v_device * kp_device) * bact_device * (1 - f_separation_device)
     d/dt(bact_blood) <- kgrow_blood * bact_blood +
       (q_liver + q_spleen) / (v_liver * kp_liver) * bact_liver +
       q_lung / (v_lung * kp_lung) * bact_lung +
-      q_device / (v_device * kp_device) * bact_device * (1 - fsep) -
+      q_device / (v_device * kp_device) * bact_device * (1 - f_separation_device) -
       (q_liver / v_liver + q_spleen / v_spleen + q_lung / v_lung +
-        fsep * q_device / v_device) * bact_blood
+        f_separation_device * q_device / v_device) * bact_blood
 
     bact_lung(0) <- bact0_lung
     bact_spleen(0) <- bact0_spleen

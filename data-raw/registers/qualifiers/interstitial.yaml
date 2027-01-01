@@ -1,0 +1,10 @@
+names:
+- interstitial
+type_qualifier: sub-place
+role: The interstitial sub-space of an organ. The fluid itself is `isf`.
+example_models:
+- Aborig_2019_goldNanoparticle_mouse_pbpk.R
+- AlHroot_2025_fosfomycin_pbpk.R
+- Ayyar_2022_ixekizumab_mpbpk.R
+gloss: sub-place word
+section: Sub-places

@@ -249,7 +249,7 @@ Kang_2020_quizartinib <- function() {
     label("AC886 apparent peripheral volume Vpm/F (L)") # Table 4: 70.6 L, RSE 1.06%
     lq_ac886 <- log(3.29)
     label("AC886 apparent intercompartmental clearance Qm/F (L/h)") # Table 4: 3.29 L/h, RSE 1.28%
-    fmet <- fixed(0.5)
+    fm <- fixed(0.5)
     label("Fraction of quizartinib clearance converted to AC886 fMET (unitless)") # Table 4: 0.500 FIXED; Results: geometric mean AC886/quizartinib AUC ratio in study 2689-CL-2004
 
     cov_bsa_cl_ac886 <- 1.60
@@ -379,7 +379,7 @@ Kang_2020_quizartinib <- function() {
       k13 * central + k31 * peripheral2
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
-    d/dt(central_ac886) <- fmet * kel * central - kel_ac886 * central_ac886 -
+    d/dt(central_ac886) <- fm * kel * central - kel_ac886 * central_ac886 -
       k45 * central_ac886 + k54 * peripheral1_ac886
     d/dt(peripheral1_ac886) <- k45 * central_ac886 - k54 * peripheral1_ac886
 

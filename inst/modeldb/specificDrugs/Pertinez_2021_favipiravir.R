@@ -121,15 +121,15 @@ Pertinez_2021_favipiravir <- function() {
 
     # Plasma favipiravir, mg/L -> uM
     Cc <- central / vc * 1000 / mw_favipiravir
-    Cfree <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Eq 6 with the free plasma concentration in place of the medium
     # concentration: kin = ln(C) x kin_slope + kin_intercept. The formation
     # flux kin x C tends to 0 as C -> 0; the guard avoids log(0) before
     # absorption starts.
-    if (Cfree > 0) {
-      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + cov_logc_kmet_favipiravirtp * log(Cfree)
-      rtp_formation <- kmet_favipiravirtp * Cfree
+    if (Cc_unbound > 0) {
+      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + cov_logc_kmet_favipiravirtp * log(Cc_unbound)
+      rtp_formation <- kmet_favipiravirtp * Cc_unbound
     } else {
       kmet_favipiravirtp <- exp(lkmet_favipiravirtp)
       rtp_formation <- 0

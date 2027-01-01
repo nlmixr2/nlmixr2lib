@@ -51,12 +51,12 @@ table below collects them for review.
 | `lvc` (theta_2)      | `log(435)` L    | Table 3 final model |
 | `cov_bmi_cl` (theta_3) | `0.779`         | Table 3 final model (BMI exponent on CL) |
 | `cov_bmi_vc` (theta_4) | `0.0353`        | Table 3 final model (coefficient on (BMI - 23.71) inside exp on V) |
-| `ltheta_diff` (theta_5) | `log(0.207)` 1/h | Table 3 final model (ka - kel offset) |
+| `ldiff_ka_kel` (theta_5) | `log(0.207)` 1/h | Table 3 final model (ka - kel offset) |
 | `etalcl` IIV (omega^2_CL) | `0.145`    | Table 3 final model |
 | `etalvc` IIV (omega^2_V)  | `0.352`    | Table 3 final model |
 | `expSd` (SD1)        | `0.566`         | Table 3 final model (log-scale residual SD with $SIGMA 1 FIXED) |
 | Bioavailability F=1  | n/a             | Methods, Population PK Model section (no IV data; F fixed at 1) |
-| Ka constraint        | `ka = exp(ltheta_diff) + cl/vc` | Equation 1; prevents flip-flop kinetics |
+| Ka constraint        | `ka = exp(ldiff_ka_kel) + cl/vc` | Equation 1; prevents flip-flop kinetics |
 | Final CL equation    | `CL = theta_1 * (BMI/23.71)^theta_3` | Equation 12 |
 | Final V equation     | `V = theta_2 * exp(theta_4 * (BMI - 23.71))` | Equation 13 |
 | BMI reference 23.71  | n/a             | Discussion of Table 3 (typical BMI used in eqs 12-13) |
@@ -302,7 +302,7 @@ summary(nca_all)
   on the log scale, matching the NONMEM "log-additive" form
   `Y = LOG(F) + SD1 * EPS(1)` with `$SIGMA 1 FIXED` reported in Table 3.
 - Bioavailability is held at F = 1 because no IV reference PK was available;
-  the absorption rate is constrained as `ka = exp(ltheta_diff) + cl/vc` to
+  the absorption rate is constrained as `ka = exp(ldiff_ka_kel) + cl/vc` to
   prevent the flip-flop kinetic ambiguity (Hu 2017 Equation 1).
 - The exposure-efficacy (AUC -> ARR) component of the publication is not
   packaged here because it is a Poisson-gamma WinBUGS regression on

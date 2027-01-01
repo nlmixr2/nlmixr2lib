@@ -112,6 +112,8 @@ Zhao_2020_cefepime <- function() {
     )
   )
 
+  paper_specific_parameters <- c("page_ref")
+
   ini({
     # Structural PK -- Zhao 2020 Table 3 final estimates (full dataset).
     #   V  (L)   = theta_1 * (CW / 3352)

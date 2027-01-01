@@ -293,11 +293,11 @@ Bjornsson_2011_naproxcinod <- function() {
     # for t >= 1.5 h; h(t) = 0 for t < 1.5 h (paper Methods 'Model for
     # request of rescue medication').
     # ============================================================
-    llambda_haz <- log(0.00999)
+    lhaz_rate <- log(0.00999)
     label("Weibull scale parameter lambda for the rescue-medication hazard (1/h)")
     # Table 3 lambda = 0.00999 (RSE 15.6%).
 
-    lalpha_haz <- log(0.729)
+    lhaz_shape <- log(0.729)
     label("Weibull shape parameter alpha for the rescue-medication hazard (unitless)")
     # Table 3 alpha = 0.729 (RSE 9.9%). alpha < 1 implies the hazard at
     # a given PI level decreases with time (paper Discussion).
@@ -390,9 +390,9 @@ Bjornsson_2011_naproxcinod <- function() {
     # zero; raising a slightly negative base to a fractional power
     # returns NaN and poisons the entire downstream PI / hazard /
     # survival chain.
-    cu_pos   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
+    cc_pos_unbound   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
     placebo  <- pmax_i * (1 - exp(-kplacebo * t))
-    drug_eff <- emax * (cu_pos^hill) / (ec50^hill + cu_pos^hill)
+    drug_eff <- emax * (cc_pos_unbound^hill) / (ec50^hill + cc_pos_unbound^hill)
 
     pi_raw <- pibase_i * (1 - placebo) * (1 - drug_eff)
     PI     <- ifelse(pi_raw > 100, 100, ifelse(pi_raw < 0, 0, pi_raw))
@@ -408,11 +408,11 @@ Bjornsson_2011_naproxcinod <- function() {
     # ------------------------------------------------------------
     t_haz <- ifelse(t < 1.5, 0, t - 1.5)
 
-    lambda_haz <- exp(llambda_haz)
-    alpha_haz  <- exp(lalpha_haz)
+    haz_rate <- exp(lhaz_rate)
+    haz_shape  <- exp(lhaz_shape)
     del        <- 1e-6
-    h0 <- lambda_haz * alpha_haz *
-            (lambda_haz * (t_haz + del))^(alpha_haz - 1)
+    h0 <- haz_rate * haz_shape *
+            (haz_rate * (t_haz + del))^(haz_shape - 1)
 
     slope_pi <- cov_pi_haz + cov_pibase_haz * (pibase_i - pibase_median)
 

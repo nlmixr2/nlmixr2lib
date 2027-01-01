@@ -78,6 +78,8 @@ Minocha_2019_placebo_dbp <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (systolic and diastolic blood pressure column). Blood pressure was recorded from 3 days before the first placebo dose to 12 weeks after it. Studies were conducted 2007-2014."
   )
 
+  paper_specific_parameters <- c("drift_max", "lkdrift")
+
   ini({
     # Baseline at midnight for a 30-year-old White male (Eq. 12, Table 2).
     rbase <- 78.3; label("Typical midnight baseline diastolic pressure for a 30-year-old White male (mmHg)") # Table 2, 'Baseline for males' = 78.3 (95% CI 76.9, 80.2)
@@ -88,7 +90,7 @@ Minocha_2019_placebo_dbp <- function() {
 
     # Circadian cosine AMP * cos(2 * 3.14 * (t - PS) / 24) (Eq. 4).
     amp_24h <- 1.6; label("Amplitude of the 24-h cosine (mmHg)") # Table 2, '24 hours circadian amplitude' = 1.6 (1.4, 1.9)
-    acrophase_24h <- 2.3; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.3 (1.9, 2.8)
+    tacro1 <- 2.3; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.3 (1.9, 2.8)
 
     # Exponential drift TE = MAX * (1 - exp(-(TIME / 24) * SLP)) (Eq. 6), subtracted (Eq. 12).
     drift_max <- 4.8; label("Maximum reduction of diastolic pressure by the time drift (mmHg)") # Table 2, 'Time drift model' = 4.8 x (1-exp(-1.6 x TIME)); Results: 'maximum reduction of 4.8 mmHg'
@@ -97,7 +99,7 @@ Minocha_2019_placebo_dbp <- function() {
     # Between-subject variability, additive on the linear scale.
     etarbase ~ 36 # Table 2, 'Scaling factor for omega baseline' = 6.0 (5.6, 6.3) with omega^2 held at 1; variance = 6.0^2
     etaamp_24h ~ 0.93 # Corrigendum Table S1, 'Amplitude_24 hrs' variance = 0.93 (0.30, 2.37)
-    etaacrophase_24h ~ 6.12 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 6.12 (2.57, 8.92)
+    etatacro1 ~ 6.12 # Corrigendum Table S1, 'Phase shift_ 24 hrs' variance = 6.12 (2.57, 8.92)
 
     # Additive residual error, epsilon * THETA with sigma^2 = 1 (Eq. 8).
     addSd <- 5.2; label("Additive residual error (mmHg)") # Table 2, 'Scaling factor for sigma' = 5.2 (5.1, 5.3) with sigma^2 = 1
@@ -111,11 +113,11 @@ Minocha_2019_placebo_dbp <- function() {
       etarbase
 
     amp_24h_i <- amp_24h + etaamp_24h
-    acrophase_24h_i <- acrophase_24h + etaacrophase_24h
+    tacro1_i <- tacro1 + etatacro1
 
     # Cosine uses 2 * 3.14 exactly as in Eq. 4 and the Data S1 control stream.
     # t is clock time (h) since the midnight before the first measurement.
-    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - acrophase_24h_i) / 24)
+    circ_24h <- amp_24h_i * cos(2 * 3.14 * (t - tacro1_i) / 24)
 
     kdrift <- exp(lkdrift)
     drift <- drift_max * (1 - exp(-kdrift * t / 24))

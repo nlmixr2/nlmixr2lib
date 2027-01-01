@@ -72,6 +72,8 @@ Ali_2018_amodiaquine <- function() {
     notes = "Pooled patient-level data from five cohorts (six studies): Tarning 2008/2012 (pregnant women, Thailand, n = 26 + 7 resampled post-delivery), Jullien 2010 (adults, Uganda, n = 53), Mwesigwa 2010 (children 5-13 yr, Uganda, n = 20), Stepniewska 2009 (children 1-5 yr, Burkina Faso, n = 61), Adjei 2008 (children 1-14 yr, Ghana, n = 101). 36.4% of subjects are children under 5 years; 12.6% under 2 years. Baseline demographics summarised from Ali 2018 Table 1."
   )
 
+  paper_specific_parameters <- c("pma50_aq", "pma50_deaq")
+
   ini({
     # Amodiaquine structural parameters (apparent values; F is fixed at 1).
     # All clearances and volumes refer to a patient weighing WT = 50 kg,

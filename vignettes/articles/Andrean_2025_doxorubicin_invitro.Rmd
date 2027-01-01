@@ -70,10 +70,10 @@ parameters, equations, and dimensional units in one place.
 |---|---|---|---|---|---|
 | `lvmax` | Vmax | log(1.65e4) | nM/h | Fixed (from [12]) | Table 1, Eq. 2 |
 | `lkm` | kth | log(464) | nM | Fixed (from [12]) | Table 1, Eq. 2 |
-| `lkfe` | kFE | log(5.63e-4) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
-| `lkbf` | KBF (kBF) | log(1.22) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
-| `lvext` | VE | log(100) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
-| `lvint` | VI | log(0.07) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lk_conc_dox_intracellular_unbound` | kFE | log(5.63e-4) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lk_intracellular_unbound_intracellular_bound` | KBF (kBF) | log(1.22) | 1/h | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lv_medium` | VE | log(100) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
+| `lv_intracellular` | VI | log(0.07) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
 | `lkgrow` | kp | log(0.0198) | 1/h | Estimated (SD 0.002, CV 10.3%) | Table 2, Eq. 3 |
 | `lpopmax` | theta | log(262209) | cells | Estimated (SD 13686, CV 5.2%) | Table 2, Eq. 3 |
 | `lemax` | Kdmax | log(0.0435) | 1/h | Estimated (SD 0.0025, CV 5.7%) | Table 2, Eq. 4 |
@@ -163,7 +163,7 @@ xb_mid <- 0.5 * (sim_mb$intracellular_bound[-1] + sim_mb$intracellular_bound[-nr
 cum_decay_fmol <- c(0, cumsum(vi * gamma * xb_mid * dt))
 # 1 nM * 1 uL = 1 fmol
 total_fmol <- ve * sim_mb$conc_dox +
-  vi * (sim_mb$intracellular_free + sim_mb$intracellular_bound) +
+  vi * (sim_mb$intracellular_unbound + sim_mb$intracellular_bound) +
   cum_decay_fmol
 mb_rel_err <- max(abs(total_fmol / (200 * ve) - 1))
 stopifnot(mb_rel_err < 1e-6)
@@ -488,7 +488,7 @@ print(p5_top)
 # Middle-left panel: First-bolus zoom (t = 50 to 56 h) showing Free, Bound, and Total
 zoom_df <- sim_fig5 |>
   dplyr::filter(time >= 50, time <= 56) |>
-  dplyr::select(time, regimen, Free = intracellular_free, Bound = intracellular_bound, Total = cint) |>
+  dplyr::select(time, regimen, Free = intracellular_unbound, Bound = intracellular_bound, Total = cint) |>
   tidyr::pivot_longer(cols = c(Free, Bound, Total), names_to = "species", values_to = "conc_nm") |>
   dplyr::mutate(species = factor(species, levels = c("Free", "Bound", "Total")))
 

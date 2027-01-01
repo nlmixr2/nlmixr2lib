@@ -79,6 +79,8 @@ vanIersel_2018_posaconazole <- function() {
     notes = "Phase 1 studies P04975/P05637/P07764/P07783/P07691 contributed 848 + 1,253 + 335 + 505 + 675 = 3,616 samples in healthy volunteers; the phase 3 patient study P05615 contributed 2,140 samples. Five samples with CWRES > 6 were treated as outliers during base-model development but reintroduced in the final model used here (Table 2 final-model column with outliers). PK sampling schemes per study are summarised in van Iersel 2018 Table 3."
   )
 
+  paper_specific_parameters <- c("cor_kad1")
+
   ini({
     # ====================================================================
     # Structural PK parameters (van Iersel 2018 Table 2 final-model

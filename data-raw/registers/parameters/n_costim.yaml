@@ -18,7 +18,6 @@ names:
 - p1_c1
 - p1_c2
 - pd1_50
-- phi_m1p0_tcr
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -43,7 +42,6 @@ name_notes:
   p1_c1: concentration of P1 antigen in C1 cancer cells.
   p1_c2: concentration of P1 antigen in C2 cancer cells.
   pd1_50: PD-1/PD-L1 density for half-maximal T cell inactivation.
-  phi_m1p0_tcr: conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
 example_models:
 - Arulraj_2023_pembrolizumab_qsp.R
 - Ippolito_2024_pacmilimab_qsp.R

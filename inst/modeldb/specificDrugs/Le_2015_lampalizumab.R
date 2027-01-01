@@ -14,7 +14,7 @@ Le_2015_lampalizumab <- function() {
   # means NOT checked against the source paper.
   compartmentData <- list(
     depot = list(analyte = "lampalizumab", units = "mg", specimen = "administration site", verified = FALSE),
-    total_target = list(analyte = "complement factor D (CFD)", units = "mg", specimen = "vitreous", verified = FALSE),
+    target_total = list(analyte = "complement factor D (CFD)", units = "mg", specimen = "vitreous", verified = FALSE),
     central = list(analyte = "lampalizumab", units = "mg", specimen = "plasma", verified = FALSE)
   )
 
@@ -55,6 +55,8 @@ Le_2015_lampalizumab <- function() {
     notes = "Detailed baseline demographics (weight, race, exact age distribution) reside in Supplemental Table 1 of the source paper, which was not available when this model was built. The systemic PK dataset spans all 117 subjects; the ocular subset has 21 subjects with aqueous humor samples."
   )
 
+  paper_specific_parameters <- c("lkoutc", "lfactor_assay_correction", "lkoutt")
+
   ini({
     # ------------------------------------------------------------------
     # Ocular structural parameters (typical values for 80-yr-old male).
@@ -72,7 +74,7 @@ Le_2015_lampalizumab <- function() {
     # Systemic structural parameters.
     # ------------------------------------------------------------------
     lvc    <- log(2.41);           label("Serum (central) volume of distribution Vc; equivalent to 2410 mL (L)")                          # Le 2015 Table 1, row 8 (2410 mL)
-    lk     <- log(1.89);           label("Systemic first-order elimination rate constant k; 80-yr-old male reference (1/day)")            # Le 2015 Table 1, row 9
+    lkel     <- log(1.89);           label("Systemic first-order elimination rate constant k; 80-yr-old male reference (1/day)")            # Le 2015 Table 1, row 9
 
     # ------------------------------------------------------------------
     # Quasi-steady-state binding constant. Fixed in the source paper at
@@ -91,8 +93,8 @@ Le_2015_lampalizumab <- function() {
     # for female sex (reference = male).
     # ------------------------------------------------------------------
     cov_age_kout <- -0.770;          label("Power exponent for (AGE/80) on log-kout (unitless)")                                            # Le 2015 Table 1, row 'Power for age effect on kout'
-    cov_age_k    <- -1.63;           label("Power exponent for (AGE/80) on log-k (unitless)")                                              # Le 2015 Table 1, row 'Power for age effect on k'
-    cov_sexf_k   <-  0.739;          label("Multiplicative effect on k for female sex; reference = male (unitless)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
+    cov_age_kel    <- -1.63;           label("Power exponent for (AGE/80) on log-k (unitless)")                                              # Le 2015 Table 1, row 'Power for age effect on k'
+    cov_sexf_kel   <-  0.739;          label("Multiplicative effect on k for female sex; reference = male (unitless)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
 
     # ------------------------------------------------------------------
     # Inter-subject variability (log-normal). Paper reports CV% for the
@@ -105,7 +107,7 @@ Le_2015_lampalizumab <- function() {
     # ------------------------------------------------------------------
     etalkout ~ 0.0745   # Le 2015 Table 1: CV 27.3% on kout -> 0.273^2 = 0.0745
     etalfactor_assay_correction   ~ 0.349    # Le 2015 Table 1: CV 59.1% on kA -> 0.591^2 = 0.349
-    etalk    ~ 0.0756   # Le 2015 Table 1: CV 27.5% on k -> 0.275^2 = 0.0756
+    etalkel    ~ 0.0756   # Le 2015 Table 1: CV 27.5% on k -> 0.275^2 = 0.0756
 
     # ------------------------------------------------------------------
     # Residual error. Paper reports a SINGLE proportional residual for
@@ -133,7 +135,7 @@ Le_2015_lampalizumab <- function() {
     koutT <- exp(lkoutt)
     kAQ   <- exp(lpc_vitreous_aqueous)
     Vc    <- exp(lvc)
-    k     <- exp(lk + etalk) * (AGE / 80)^cov_age_k * (cov_sexf_k^SEXF)
+    kel     <- exp(lkel + etalkel) * (AGE / 80)^cov_age_kel * (cov_sexf_kel^SEXF)
     Kss   <- exp(lkss)
 
     # ---- Derived: target vitreous-to-aqueous partition coefficient (Eq. 7) ----
@@ -143,34 +145,34 @@ Le_2015_lampalizumab <- function() {
     # depot holds the total (free + bound to CFD) lampalizumab amount in vitreous (mg).
     # total_target holds the total (free + bound to drug) CFD CONCENTRATION in vitreous (mg/L).
     CVITR    <- depot / VVITR
-    qss_disc <- (CVITR - total_target - Kss)^2 + 4 * Kss * CVITR
-    Cunbound <- 0.5 * ((CVITR - total_target - Kss) + sqrt(qss_disc))
+    qss_disc <- (CVITR - target_total - Kss)^2 + 4 * Kss * CVITR
+    CVITR_unbound <- 0.5 * ((CVITR - target_total - Kss) + sqrt(qss_disc))
 
     # ---- Pre-dose steady-state baseline of target (set kinT - koutT * Rss = 0) ----
-    total_target(0) <- kinT / koutT
+    target_total(0) <- kinT / koutT
 
     # ---- ODE system (Le 2015 Eq. 1-3) ----
     # Eq. 1: drug in vitreous (depot) loses unbound drug at rate kout * Cunbound * VVITR
     #        and complex at rate koutC * (R * Cunbound / (Kss + Cunbound)) * VVITR.
-    d/dt(depot)        <- -kout  * Cunbound * VVITR -
-                           koutC * (total_target * Cunbound * VVITR) / (Kss + Cunbound)
+    d/dt(depot)        <- -kout  * CVITR_unbound * VVITR -
+                           koutC * (target_total * CVITR_unbound * VVITR) / (Kss + CVITR_unbound)
 
     # Eq. 2: total target in vitreous: zero-order influx kinT minus linear degradation of free
     #        target (koutT) minus net additional loss of bound target via complex elimination.
-    d/dt(total_target) <-  kinT -
-                           koutT * total_target -
-                           (koutC - koutT) * (total_target * Cunbound) / (Kss + Cunbound)
+    d/dt(target_total) <-  kinT -
+                           koutT * target_total -
+                           (koutC - koutT) * (target_total * CVITR_unbound) / (Kss + CVITR_unbound)
 
     # Eq. 3: serum drug gains the egressing unbound drug and complex from vitreous and is
     #        eliminated linearly at rate k.
-    d/dt(central)      <-  kout  * Cunbound * VVITR +
-                           koutC * (total_target * Cunbound * VVITR) / (Kss + Cunbound) -
-                           k * central
+    d/dt(central)      <-  kout  * CVITR_unbound * VVITR +
+                           koutC * (target_total * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) -
+                           kel * central
 
     # ---- Observations (Le 2015 Eq. 5 and 6 plus serum concentration) ----
     Cc  <- central / Vc                # Serum lampalizumab (mg/L = ug/mL)
     CAQ <- CVITR / kAQ                 # Aqueous humor total lampalizumab (Le 2015 Eq. 5)
-    RAQ <- total_target / kTAQ         # Aqueous humor total CFD (Le 2015 Eq. 6)
+    RAQ <- target_total / kTAQ         # Aqueous humor total CFD (Le 2015 Eq. 6)
 
     Cc  ~ prop(propSd)
     CAQ ~ prop(propSd_CAQ)

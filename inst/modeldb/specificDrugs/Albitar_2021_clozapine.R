@@ -86,8 +86,6 @@ Albitar_2021_clozapine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of positive-symptoms improvement",
@@ -116,15 +114,15 @@ Albitar_2021_clozapine <- function() {
     # Final estimates: the supplement's control stream lists them as $THETA /
     # $OMEGA under $ESTIMATION MAXEVAL=0 (an evaluation run at the final
     # values), at more digits than Table 5, to which each one rounds.
-    llam_haz <- log(0.002172); label("Scale of the Weibull hazard of positive-symptoms improvement, lambda (1/week)") # Supplement control stream $THETA(1) 0.002172; Table 5 theta1 = 0.0022 (RSE 19.8%)
-    lgam_haz <- log(0.8526); label("Shape of the Weibull hazard of positive-symptoms improvement, gamma (unitless)") # Supplement control stream $THETA(2) 0.8526; Table 5 theta2 = 0.853 (RSE 8.3%)
+    lhaz_rate <- log(0.002172); label("Scale of the Weibull hazard of positive-symptoms improvement, lambda (1/week)") # Supplement control stream $THETA(1) 0.002172; Table 5 theta1 = 0.0022 (RSE 19.8%)
+    lhaz_shape <- log(0.8526); label("Shape of the Weibull hazard of positive-symptoms improvement, gamma (unitless)") # Supplement control stream $THETA(2) 0.8526; Table 5 theta2 = 0.853 (RSE 8.3%)
 
     cov_age_haz <- -0.043833; label("Log-hazard change per year of age, centred at 40.8 years (1/year)") # Supplement control stream $THETA(3) -0.043833; Table 5 theta3 = -0.0438, aHR 0.96
     cov_conmed_atypical_antipsychotic_haz <- 1.3865; label("Log-hazard shift with a concomitant second atypical antipsychotic (unitless)") # Supplement control stream $THETA(4) 1.3865; Table 5 theta4 = 1.39, aHR 4.01
     cov_dose_clozapine_cum6mo_haz <- 0.018343; label("Log-hazard change per g of six-month cumulative clozapine dose, centred at 34.15 g (1/g)") # Supplement control stream $THETA(5) 0.018343; Table 5 theta5 = 0.0183, aHR 1.02
 
     # IIV on the Weibull scale: LAM = THETA(1)*EXP(ETA(1)).
-    etallam_haz ~ 1.0236 # Supplement control stream $OMEGA 1.0236; Table 5 IIV 101% = sqrt(1.0236)
+    etalhaz_rate ~ 1.0236 # Supplement control stream $OMEGA 1.0236; Table 5 IIV 101% = sqrt(1.0236)
 
     # The source likelihood is the RTTE event density (Y = SUR or SUR*HAZNOW,
     # $ESTIMATION LIKE), so there is no observation-error model to translate.
@@ -132,8 +130,8 @@ Albitar_2021_clozapine <- function() {
   })
 
   model({
-    lam <- exp(llam_haz + etallam_haz)
-    gam <- exp(lgam_haz)
+    lam <- exp(lhaz_rate + etalhaz_rate)
+    gam <- exp(lhaz_shape)
 
     covhaz <- exp(
       cov_age_haz * (AGE - 40.8) +

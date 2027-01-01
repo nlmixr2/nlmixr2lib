@@ -67,6 +67,8 @@ Brendel_2021_irinotecan_liposomal_neutropenia_irinotecan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cov_log10cav")
+
   ini({
     # Provenance. The slope is the printed odds ratio per log10 unit of
     # Cavg,ss (Results: OR 0.33, p = 0.012 (Figure 5a: 0.0118)). No intercept is printed; it

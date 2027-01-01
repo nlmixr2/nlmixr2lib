@@ -64,7 +64,7 @@ Nayak_2026_marstacimab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "free marstacimab", units = "nmol", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total (free + marstacimab-bound) soluble TFPI",
       units = "nM",
       specimen = "plasma",
@@ -149,7 +149,7 @@ Nayak_2026_marstacimab <- function() {
 
     # Residual error (Table 5: additive on the log scale; Table 8: additive on the natural scale)
     expSd <- 0.392; label("Log-scale residual SD of total marstacimab (unitless)") # Table 5: additive residual error on marstacimab (log scale) = 0.392
-    expSd_total_target <- 0.158; label("Log-scale residual SD of total TFPI (unitless)") # Table 5: additive residual error on total TFPI (log scale) = 0.158
+    expSd_target_total <- 0.158; label("Log-scale residual SD of total TFPI (unitless)") # Table 5: additive residual error on total TFPI (log scale) = 0.158
     addSd_peak_thrombin <- 26.3; label("Additive residual SD of peak thrombin (nM)") # Table 8: additive error peak TGA = 26.3 nM
   })
 
@@ -188,34 +188,34 @@ Nayak_2026_marstacimab <- function() {
     ec50 <- exp(lec50 + etalec50)
 
     # Quasi-steady-state free drug (nM) from total drug and total target
-    ctot <- central / vc
-    qss_term <- ctot - total_target - kss
-    cfree <- 0.5 * (qss_term + sqrt(qss_term^2 + 4 * kss * ctot))
-    complex <- ctot - cfree
-    free_target <- total_target - complex
+    Cc_total <- central / vc
+    qss_term <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qss_term + sqrt(qss_term^2 + 4 * kss * Cc_total))
+    complex <- Cc_total - Cc_unbound
+    target_unbound <- target_total - complex
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      cl * cfree -
-      q * cfree + q * peripheral1 / vp -
+      cl * Cc_unbound -
+      q * Cc_unbound + q * peripheral1 / vp -
       kint * complex * vc -
-      vmax * cfree / (km + cfree) * vc
-    d/dt(peripheral1) <- q * cfree - q * peripheral1 / vp
-    d/dt(total_target) <- ksyn - kdeg * free_target - kint * complex
+      vmax * Cc_unbound / (km + Cc_unbound) * vc
+    d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
+    d/dt(target_total) <- ksyn - kdeg * target_unbound - kint * complex
 
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     f(depot) <- fdepot * nmol_per_mg
     alag(depot) <- tlag
     f(central) <- nmol_per_mg
 
     # Total marstacimab in ug/mL (nM * g/mol / 1e6)
-    Cc <- ctot * mw_marstacimab / 1e6
+    Cc <- Cc_total * mw_marstacimab / 1e6
 
-    peak_thrombin <- e0 + (rmax_peak_thrombin - e0) / (1 + (free_target / ec50)^hill)
+    peak_thrombin <- e0 + (rmax_peak_thrombin - e0) / (1 + (target_unbound / ec50)^hill)
 
     Cc ~ lnorm(expSd)
-    total_target ~ lnorm(expSd_total_target)
+    target_total ~ lnorm(expSd_target_total)
     peak_thrombin ~ add(addSd_peak_thrombin)
   })
 }

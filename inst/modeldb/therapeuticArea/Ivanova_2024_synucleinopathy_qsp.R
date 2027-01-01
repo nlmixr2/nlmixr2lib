@@ -162,6 +162,70 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_brain_isf",
+    "f_brain_cell",
+    "f_brain_microglia",
+    "f_brain_striatum_nigra",
+    "k_olig_asyn_bc",
+    "k_mat_asynfm_bc",
+    "k_gr_asynfm_bc",
+    "k_diss_asyno",
+    "sf_fibril_templating",
+    "n_monomer_fibril",
+    "k_syn_asyn_str0",
+    "bc_str_coef",
+    "k_deg_asyn_bc",
+    "k_upt_asyn_bif_bc",
+    "k_sec_asyn_bc_bif",
+    "k_upt_asyno_bif_bc",
+    "k_deg_asyno_bc",
+    "k_sec_asyno_bc_bif",
+    "k_upt_asyno_bif_mg",
+    "k_deg_asyno_mg",
+    "k_upt_asynfm_bif_mg",
+    "k_el_im",
+    "nh_asynfm_im",
+    "nh_asyno_im",
+    "nh_im_aggr",
+    "k_neurodeg_im",
+    "asyn_m",
+    "asyn_o",
+    "asynm_bc_bl",
+    "asyno_bc_bl",
+    "im_bif_bl",
+    "im_bifstr_bl",
+    "sol_asyn_bl",
+    "insol_asyn_bl",
+    "mr_bp",
+    "nm_mg",
+    "dose_ig0",
+    "sw_mab_bc_upt",
+    "sw_mab_mg_upt",
+    "sw_mab_mg_deg",
+    "sw_mab_aggr",
+    "sw_mab_im",
+    "sw_mab_neurodeg",
+    "sw_tg",
+    "sw_virus",
+    "sw_overexpr_str",
+    "sw_pff",
+    "sw_im_inh",
+    "tg_over",
+    "sf_asyn_overexpression_aav",
+    "virus_time",
+    "rate_overexpr_str",
+    "time_overexpr_str",
+    "time_pffstr",
+    "time_pff_flow_off",
+    "coef_flow",
+    "time_im_inh",
+    "im_inh_rate",
+    "dose_pffstr",
+    "pff_ug",
+    "asyn_mw"
+  )
+
   ini({
     # =================================================================
     # All values are from the Heta model export
@@ -183,11 +247,11 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # ---------------- Anatomy / compartment fractions ----------------
     bw   <- fixed(0.025);  label("Mouse body weight (kg)")                                  # Const!BW
     fvol_brain  <- fixed(0.017);  label("Brain mass fraction of body weight (unitless)")            # Const!BRC
-    bifc <- fixed(0.19);   label("Interstitial-fluid fraction of brain (unitless)")          # Const!BIFC
+    f_brain_isf <- fixed(0.19);   label("Interstitial-fluid fraction of brain (unitless)")          # Const!BIFC
     fvol_csf <- fixed(0.0017); label("CSF fraction of body weight (unitless)")                   # Const!CSFC
-    bcc  <- fixed(0.7);    label("Brain-cell fraction of brain (unitless)")                  # Const!BCC
-    mgc  <- fixed(0.03);   label("Microglia fraction of brain (unitless)")                   # Const!MGC
-    strc <- fixed(0.047);  label("Striatum + substantia nigra fraction of brain (unitless)") # Const!STRC
+    f_brain_cell  <- fixed(0.7);    label("Brain-cell fraction of brain (unitless)")                  # Const!BCC
+    f_brain_microglia  <- fixed(0.03);   label("Microglia fraction of brain (unitless)")                   # Const!MGC
+    f_brain_striatum_nigra <- fixed(0.047);  label("Striatum + substantia nigra fraction of brain (unitless)") # Const!STRC
     fvol_plasma  <- fixed(0.04);   label("Plasma fraction of body weight (unitless)")                # Const!PLC
 
     # ---------------- aSyn aggregation ----------------
@@ -195,8 +259,8 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     k_mat_asynfm_bc  <- fixed(0.000144); label("Oligomer maturation into fibril rate constant (1/h)")  # Const!k_mat_aSynFm_BC
     k_gr_asynfm_bc   <- fixed(0.0025);   label("De novo fibril growth from monomer (L/nmol/h)")        # Const!k_gr_aSynFm_BC
     k_diss_asyno     <- fixed(0.0191);   label("Oligomer dissociation rate constant (1/h)")            # Const!k_diss_aSynO
-    kd_f             <- fixed(1000);     label("Monomer binding to fibril ends, Kd (nM)")              # Const!Kd_F; AIC-selected over 40-7000 nM (Supp. methods)
-    eff              <- fixed(1000);     label("Fibril templating effect on oligomerization (unitless)")# Const!Eff
+    kd_asyn_fibril_end             <- fixed(1000);     label("Monomer binding to fibril ends, Kd (nM)")              # Const!Kd_F; AIC-selected over 40-7000 nM (Supp. methods)
+    sf_fibril_templating              <- fixed(1000);     label("Fibril templating effect on oligomerization (unitless)")# Const!Eff
     n_monomer_fibril                <- fixed(714);      label("aSyn monomers per fibril (unitless)")                  # Const!N; 10000 kDa fibril / 14 kDa monomer (Polinski 2018)
 
     # ---------------- aSyn synthesis / clearance ----------------
@@ -235,7 +299,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     nh_im_aggr     <- fixed(2);         label("Hill coefficient, IM on aggregation (unitless)")       # Const!Nh_IM_aggr
 
     # ---------------- Dopaminergic neurodegeneration ----------------
-    k0_neurodeg         <- fixed(1e-05); label("Baseline dopaminergic neurodegeneration hazard (1/h)")   # Const!k0_neurodeg
+    kdeath_dopaminergic_neuron         <- fixed(1e-05); label("Baseline dopaminergic neurodegeneration hazard (1/h)")   # Const!k0_neurodeg
     emax_asyno_neurodeg <- fixed(25.9);  label("Emax of oligomers on neurodegeneration (unitless)")      # Const!Emax_aSynO_neurodeg
     ec50_asyno_neurodeg <- fixed(10);    label("EC50 of aggregates on neurodegeneration (nM)")           # Const!EC50_aSynO_neurodeg
     k_neurodeg_im       <- fixed(67.2);  label("Microglial neurotoxicity coefficient (unitless)")        # Const!k_neurodeg_IM
@@ -296,7 +360,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     sw_im_inh        <- fixed(0); label("Switch: anti-inflammatory treatment (unitless)")                  # TimeSwitcher!evt_IM_inh
 
     tg_over            <- fixed(1.7);   label("Transgenic aSyn overexpression fold (unitless)")            # Const!Tg_over
-    aav                <- fixed(3);     label("Viral aSyn overexpression fold (unitless)")                 # Const!AAV
+    sf_asyn_overexpression_aav                <- fixed(3);     label("Viral aSyn overexpression fold (unitless)")                 # Const!AAV
     virus_time         <- fixed(2000);  label("Time of viral vector injection (h)")                        # Const!virus_time
     rate_overexpr_str  <- fixed(10);    label("Striatal viral overexpression fold (unitless)")             # Const!rate_overexpr_str
     time_overexpr_str  <- fixed(0);     label("Time of striatal viral overexpression onset (h)")           # Const!time_overexpr_str
@@ -318,12 +382,12 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     BR     <- fvol_brain * bw                                  # Record!BR
     PL     <- fvol_plasma * bw                                  # Compartment!PL
     CSF    <- fvol_csf * bw                                 # Compartment!CSF
-    BIFstr <- bifc * strc * BR                          # Compartment!BIFstr
-    STR    <- bcc * (strc * BR - BIFstr)                # Compartment!STR
-    BIF    <- bifc * (BR - STR - BIFstr)                # Compartment!BIF
-    BC     <- bcc * (BR - BIF - STR - BIFstr)           # Compartment!BC
-    MG     <- mgc * (BR - BIF - strc * BR)              # Compartment!MG
-    MGstr  <- mgc * strc * BR                           # Compartment!MGstr
+    BIFstr <- f_brain_isf * f_brain_striatum_nigra * BR                          # Compartment!BIFstr
+    STR    <- f_brain_cell * (f_brain_striatum_nigra * BR - BIFstr)                # Compartment!STR
+    BIF    <- f_brain_isf * (BR - STR - BIFstr)                # Compartment!BIF
+    BC     <- f_brain_cell * (BR - BIF - STR - BIFstr)           # Compartment!BC
+    MG     <- f_brain_microglia * (BR - BIF - f_brain_striatum_nigra * BR)              # Compartment!MG
+    MGstr  <- f_brain_microglia * f_brain_striatum_nigra * BR                           # Compartment!MGstr
 
     # =================================================================
     # 2. Derived rate constants (Heta Record sheet). Several constants are
@@ -359,7 +423,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     }
     virus_mult <- 1
     if (sw_virus > 0.5 && t >= virus_time) {
-      virus_mult <- aav                                 # TimeSwitcher!evt_virus
+      virus_mult <- sf_asyn_overexpression_aav                                 # TimeSwitcher!evt_virus
     }
     k_syn_aSyn_STR <- k_syn_asyn_str0 * tg_mult * virus_mult
 
@@ -392,24 +456,24 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     q  <- exp(lq)
 
     Ig_nM        <- nm_mg * central / vc / mr_bp        # Record!Ig_nM; plasma antibody (nM)
-    Ig_nM_ISFtot <- nm_mg * isf / BIF / mr_bp           # Record!Ig_nM_ISFtot; total brain-ISF antibody (nM)
-    mAb_tot      <- Ig_nM_ISFtot                        # Record!mAb_tot; site-of-action concentration assumed equal to BIF
+    Ig_nM_ISF_total <- nm_mg * isf / BIF / mr_bp           # Record!Ig_nM_ISFtot; total brain-ISF antibody (nM)
+    mAb_total      <- Ig_nM_ISF_total                        # Record!mAb_tot; site-of-action concentration assumed equal to BIF
 
-    AB_complex_Asyn <- -0.5 * (-kd_medi - asyn_o - mAb_tot +
-      sqrt(kd_medi^2 + 2 * kd_medi * (mAb_tot + asyn_o) + (mAb_tot - asyn_o)^2))       # Record!AB_complex_Asyn
-    Free_asyn <- 1 - AB_complex_Asyn / asyn_o                                          # Record!Free_asyn
+    AB_complex_Asyn <- -0.5 * (-kd_medi - asyn_o - mAb_total +
+      sqrt(kd_medi^2 + 2 * kd_medi * (mAb_total + asyn_o) + (mAb_total - asyn_o)^2))       # Record!AB_complex_Asyn
+    fu_asyn <- 1 - AB_complex_Asyn / asyn_o                                          # Record!Free_asyn
 
-    AB_complex_aSynM <- -0.5 * (-kd_mon - asyn_m - mAb_tot +
-      sqrt(kd_mon^2 + 2 * kd_mon * (mAb_tot + asyn_m) + (mAb_tot - asyn_m)^2))         # Record!AB_complex_aSynM
-    Free_aSynM <- 1 - AB_complex_aSynM / asyn_m                                        # Record!Free_aSynM
+    AB_complex_aSynM <- -0.5 * (-kd_mon - asyn_m - mAb_total +
+      sqrt(kd_mon^2 + 2 * kd_mon * (mAb_total + asyn_m) + (mAb_total - asyn_m)^2))         # Record!AB_complex_aSynM
+    fu_aSynM <- 1 - AB_complex_aSynM / asyn_m                                        # Record!Free_aSynM
 
-    AB_complex_AsynO_BC <- -0.5 * (-kd_medi - asyno_bc_bl - mAb_tot +
-      sqrt(kd_medi^2 + 2 * kd_medi * (mAb_tot + asyno_bc_bl) + (mAb_tot - asyno_bc_bl)^2)) # Record!AB_complex_AsynO_BC
-    Free_aSynO_BC <- 1 - sw_mab_aggr * AB_complex_AsynO_BC / asyno_bc_bl               # Record!Free_aSynO_BC
+    AB_complex_AsynO_BC <- -0.5 * (-kd_medi - asyno_bc_bl - mAb_total +
+      sqrt(kd_medi^2 + 2 * kd_medi * (mAb_total + asyno_bc_bl) + (mAb_total - asyno_bc_bl)^2)) # Record!AB_complex_AsynO_BC
+    fu_aSynO_BC <- 1 - sw_mab_aggr * AB_complex_AsynO_BC / asyno_bc_bl               # Record!Free_aSynO_BC
 
-    AB_complex_AsynM_BC <- -0.5 * (-kd_mon - asynm_bc_bl - mAb_tot +
-      sqrt(kd_mon^2 + 2 * kd_mon * (mAb_tot + asynm_bc_bl) + (mAb_tot - asynm_bc_bl)^2)) # Record!AB_complex_AsynM_BC
-    Free_aSynM_BC <- 1 - sw_mab_aggr * AB_complex_AsynM_BC / asynm_bc_bl              # Record!Free_aSynM_BC
+    AB_complex_AsynM_BC <- -0.5 * (-kd_mon - asynm_bc_bl - mAb_total +
+      sqrt(kd_mon^2 + 2 * kd_mon * (mAb_total + asynm_bc_bl) + (mAb_total - asynm_bc_bl)^2)) # Record!AB_complex_AsynM_BC
+    fu_aSynM_BC <- 1 - sw_mab_aggr * AB_complex_AsynM_BC / asynm_bc_bl              # Record!Free_aSynM_BC
 
     # =================================================================
     # 5. Inflammation and neurodegeneration feedbacks.
@@ -430,27 +494,27 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     V_tr_aSyn_BIFstr_BIF <- Q_BIFstr_BIF * (aSyn_BIFstr - aSyn_BIF)
     V_tr_aSynO_BIFstr_BIF <- Q_BIFstr_BIF * (aSynO_BIFstr - aSynO_BIF) * (1 + coef_PFFstr)
     V_tr_aSynFm_BIFstr_BIF <- Q_BIFstr_BIF * (aSynFm_BIFstr - aSynFm_BIF)
-    V_tr_aSyn_BIFstr_CSF <- q_bif_csf * strc * (aSyn_BIFstr - aSyn_CSF)
-    V_tr_aSynO_BIFstr_CSF <- q_bif_csf * strc * (aSynO_BIFstr - aSynO_CSF) * (1 + coef_PFFstr)
+    V_tr_aSyn_BIFstr_CSF <- q_bif_csf * f_brain_striatum_nigra * (aSyn_BIFstr - aSyn_CSF)
+    V_tr_aSynO_BIFstr_CSF <- q_bif_csf * f_brain_striatum_nigra * (aSynO_BIFstr - aSynO_CSF) * (1 + coef_PFFstr)
     V_el_aSynO_CSF <- q_csf_pl * aSynO_CSF * (0 + coef_PFFstr)
 
     V_syn_aSyn_BC <- BC * k_syn_aSyn_BC * aggr_coef_IM
-    V_upt_aSyn_BIF_BC <- BC * k_upt_asyn_bif_bc * aSyn_BIF * Free_aSynM^sw_mab_bc_upt
-    V_upt_aSynO_BIF_BC <- BC * (k_upt_asyno_bif_bc * aSynO_BIF * Free_asyn^sw_mab_bc_upt) /
-      (aSynO_BIF * Free_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc)
-    V_upt_aSynFm_BIF_BC <- BC * (k_upt_aSynFm_BIF_BC * aSynFm_BIF * Free_asyn^sw_mab_bc_upt /
-      (aSynFm_BIF * Free_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc))
+    V_upt_aSyn_BIF_BC <- BC * k_upt_asyn_bif_bc * aSyn_BIF * fu_aSynM^sw_mab_bc_upt
+    V_upt_aSynO_BIF_BC <- BC * (k_upt_asyno_bif_bc * aSynO_BIF * fu_asyn^sw_mab_bc_upt) /
+      (aSynO_BIF * fu_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc)
+    V_upt_aSynFm_BIF_BC <- BC * (k_upt_aSynFm_BIF_BC * aSynFm_BIF * fu_asyn^sw_mab_bc_upt /
+      (aSynFm_BIF * fu_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc))
     V_sec_aSyn_BC_BIF <- BC * k_sec_asyn_bc_bif * aSyn_BC
     V_sec_aSynO_BC_BIF <- BC * k_sec_asyno_bc_bif * aSynO_BC
     V_sec_aSynFm_BC_BIF <- BC * k_sec_aSynFm_BC_BIF * aSynFm_BC
     V_deg_aSyn_BC <- BC * k_deg_asyn_bc * aSyn_BC
     V_deg_aSynO_BC <- BC * k_deg_asyno_bc * aSynO_BC / (ec50_asynf_deg + aSynO_BC)
     V_deg_aSynFm_BC <- BC * k_deg_aSynFm_BC * aSynFm_BC / (ec50_asynf_deg + aSynFm_BC)
-    V_olig_aSyn_BC <- BC * k_olig_asyn_bc * Free_aSynM_BC^2 * aSyn_BC^2 * aggr_coef_IM *
-      (1 + Free_aSynO_BC * eff * aSynF_BC / (aSyn_BC + kd_f))
+    V_olig_aSyn_BC <- BC * k_olig_asyn_bc * fu_aSynM_BC^2 * aSyn_BC^2 * aggr_coef_IM *
+      (1 + fu_aSynO_BC * sf_fibril_templating * aSynF_BC / (aSyn_BC + kd_asyn_fibril_end))
     V_mat_aSynFm_BC <- BC * k_mat_asynfm_bc * aSynO_BC
     V_diss_aSynO_BC <- BC * k_diss_asyno * aSynO_BC
-    V_gr_aSynFm_BC <- BC * k_gr_asynfm_bc * aSyn_BC * Free_aSynM_BC * Free_aSynO_BC *
+    V_gr_aSynFm_BC <- BC * k_gr_asynfm_bc * aSyn_BC * fu_aSynM_BC * fu_aSynO_BC *
       aSynF_BC * aggr_coef_IM
     V_diss_aSynFm_BC <- BC * k_diss_aSynFm * aSynFm_BC
 
@@ -459,52 +523,52 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     V_sec_aSynO_STR_BIFstr <- STR * k_sec_asyno_bc_bif * aSynO_STR
     V_sec_aSynFm_STR_BIFstr <- STR * k_sec_aSynFm_BC_BIF * aSynFm_STR
     V_sec_aSynFm_STR_BIF <- STR * k_sec_aSynFm_STR_BIF * aSynFm_STR
-    V_upt_aSyn_BIFstr_STR <- STR * k_upt_asyn_bif_bc * aSyn_BIFstr * Free_aSynM^sw_mab_bc_upt
-    V_upt_aSynO_BIFstr_STR <- STR * (k_upt_asyno_bif_bc * aSynO_BIFstr * Free_asyn^sw_mab_bc_upt) /
-      (aSynO_BIFstr * Free_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc)
-    V_upt_aSynFm_BIFstr_STR <- STR * (k_upt_aSynFm_BIF_BC * aSynFm_BIFstr * Free_asyn^sw_mab_bc_upt /
-      (aSynFm_BIFstr * Free_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc))
+    V_upt_aSyn_BIFstr_STR <- STR * k_upt_asyn_bif_bc * aSyn_BIFstr * fu_aSynM^sw_mab_bc_upt
+    V_upt_aSynO_BIFstr_STR <- STR * (k_upt_asyno_bif_bc * aSynO_BIFstr * fu_asyn^sw_mab_bc_upt) /
+      (aSynO_BIFstr * fu_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc)
+    V_upt_aSynFm_BIFstr_STR <- STR * (k_upt_aSynFm_BIF_BC * aSynFm_BIFstr * fu_asyn^sw_mab_bc_upt /
+      (aSynFm_BIFstr * fu_asyn^sw_mab_bc_upt + ec50_asyno_upt_bc))
     V_deg_aSyn_STR <- STR * k_deg_asyn_bc * aSyn_STR * perc_TH / 100
     V_deg_aSynO_STR <- STR * k_deg_asyno_bc * aSynO_STR / (ec50_asynf_deg + aSynO_STR)
     V_deg_aSynFm_STR <- STR * k_deg_aSynFm_BC * aSynFm_STR / (ec50_asynf_deg + aSynFm_STR)
-    V_olig_aSyn_STR <- STR * k_olig_asyn_bc * Free_aSynM_BC^2 * aSyn_STR^2 * aggr_coef_IMstr *
-      (1 + Free_aSynO_BC * eff * aSynF_STR / (aSyn_STR + kd_f))
+    V_olig_aSyn_STR <- STR * k_olig_asyn_bc * fu_aSynM_BC^2 * aSyn_STR^2 * aggr_coef_IMstr *
+      (1 + fu_aSynO_BC * sf_fibril_templating * aSynF_STR / (aSyn_STR + kd_asyn_fibril_end))
     V_mat_aSynFm_STR <- STR * k_mat_asynfm_bc * aSynO_STR
-    V_gr_aSynFm_STR <- STR * k_gr_asynfm_bc * aSyn_STR * Free_aSynM_BC * Free_aSynO_BC *
+    V_gr_aSynFm_STR <- STR * k_gr_asynfm_bc * aSyn_STR * fu_aSynM_BC * fu_aSynO_BC *
       aSynF_STR * aggr_coef_IMstr
     V_diss_aSynO_STR <- STR * k_diss_asyno * aSynO_STR
     V_diss_aSynFm_STR <- STR * k_diss_aSynFm * aSynFm_STR
 
-    V_upt_aSyn_BIF_MG <- MG * k_upt_aSyn_BIF_MG * (aSyn_BIF * Free_aSynM^sw_mab_mg_upt +
+    V_upt_aSyn_BIF_MG <- MG * k_upt_aSyn_BIF_MG * (aSyn_BIF * fu_aSynM^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSyn_BIF * AB_complex_aSynM / asyn_m)
-    V_upt_aSynO_BIF_MG <- MG * k_upt_asyno_bif_mg * (aSynO_BIF * Free_asyn^sw_mab_mg_upt +
+    V_upt_aSynO_BIF_MG <- MG * k_upt_asyno_bif_mg * (aSynO_BIF * fu_asyn^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSynO_BIF * AB_complex_Asyn / asyn_o)
-    V_upt_aSynFm_BIF_MG <- MG * k_upt_asynfm_bif_mg * (aSynFm_BIF * Free_asyn^sw_mab_mg_upt +
+    V_upt_aSynFm_BIF_MG <- MG * k_upt_asynfm_bif_mg * (aSynFm_BIF * fu_asyn^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSynFm_BIF * AB_complex_Asyn / asyn_o)
     V_sec_aSyn_MG_BIF <- MG * k_sec_aSyn_MG_BIF * aSyn_MG
     V_sec_aSynO_MG_BIF <- MG * k_sec_aSynO_MG_BIF * aSynO_MG
     V_sec_aSynFm_MG_BIF <- MG * k_sec_aSynFm_MG_BIF * aSynFm_MG
-    V_deg_aSyn_MG <- MG * k_deg_aSyn_MG * (aSyn_MG * Free_aSynM^sw_mab_mg_deg +
+    V_deg_aSyn_MG <- MG * k_deg_aSyn_MG * (aSyn_MG * fu_aSynM^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSyn_MG * AB_complex_aSynM / asyn_m)
-    V_deg_aSynO_MG <- MG * k_deg_asyno_mg * (aSynO_MG * Free_asyn^sw_mab_mg_deg +
+    V_deg_aSynO_MG <- MG * k_deg_asyno_mg * (aSynO_MG * fu_asyn^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSynO_MG * AB_complex_Asyn / asyn_o)
-    V_deg_aSynFm_MG <- MG * k_deg_aSynFm_MG * (aSynFm_MG * Free_asyn^sw_mab_mg_deg +
+    V_deg_aSynFm_MG <- MG * k_deg_aSynFm_MG * (aSynFm_MG * fu_asyn^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSynFm_MG * AB_complex_Asyn / asyn_o)
 
-    V_upt_aSyn_BIFstr_MGstr <- MGstr * k_upt_aSyn_BIF_MG * (aSyn_BIFstr * Free_aSynM^sw_mab_mg_upt +
+    V_upt_aSyn_BIFstr_MGstr <- MGstr * k_upt_aSyn_BIF_MG * (aSyn_BIFstr * fu_aSynM^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSyn_BIFstr * AB_complex_aSynM / asyn_m)
-    V_upt_aSynO_BIFstr_MGstr <- MGstr * k_upt_asyno_bif_mg * (aSynO_BIFstr * Free_asyn^sw_mab_mg_upt +
+    V_upt_aSynO_BIFstr_MGstr <- MGstr * k_upt_asyno_bif_mg * (aSynO_BIFstr * fu_asyn^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSynO_BIFstr * AB_complex_Asyn / asyn_o)
-    V_upt_aSynFm_BIFstr_MGstr <- MGstr * k_upt_asynfm_bif_mg * (aSynFm_BIFstr * Free_asyn^sw_mab_mg_upt +
+    V_upt_aSynFm_BIFstr_MGstr <- MGstr * k_upt_asynfm_bif_mg * (aSynFm_BIFstr * fu_asyn^sw_mab_mg_upt +
       emax_mab_upt * sw_mab_mg_upt * aSynFm_BIFstr * AB_complex_Asyn / asyn_o)
     V_sec_aSyn_MGstr_BIFstr <- MGstr * k_sec_aSyn_MG_BIF * aSyn_MGstr
     V_sec_aSynO_MGstr_BIFstr <- MGstr * k_sec_aSynO_MG_BIF * aSynO_MGstr
     V_sec_aSynFm_MGstr_BIFstr <- MGstr * k_sec_aSynFm_MG_BIF * aSynFm_MGstr
-    V_deg_aSyn_MGstr <- MGstr * k_deg_aSyn_MG * (aSyn_MGstr * Free_aSynM^sw_mab_mg_deg +
+    V_deg_aSyn_MGstr <- MGstr * k_deg_aSyn_MG * (aSyn_MGstr * fu_aSynM^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSyn_MGstr * AB_complex_aSynM / asyn_m)
-    V_deg_aSynO_MGstr <- MGstr * k_deg_asyno_mg * (aSynO_MGstr * Free_asyn^sw_mab_mg_deg +
+    V_deg_aSynO_MGstr <- MGstr * k_deg_asyno_mg * (aSynO_MGstr * fu_asyn^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSynO_MGstr * AB_complex_Asyn / asyn_o)
-    V_deg_aSynFm_MGstr <- MGstr * k_deg_aSynFm_MG * (aSynFm_MGstr * Free_asyn^sw_mab_mg_deg +
+    V_deg_aSynFm_MGstr <- MGstr * k_deg_aSynFm_MG * (aSynFm_MGstr * fu_asyn^sw_mab_mg_deg +
       emax_mab_deg * sw_mab_mg_deg * aSynFm_MGstr * AB_complex_Asyn / asyn_o)
 
     # Process-sheet rate laws. Heta Processes contribute directly to d/dt and are
@@ -512,23 +576,23 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # the healthy-brain IM level equal 1 as stated in the Supporting Information,
     # and what keeps l_prob in a physiological range).
     V_tr_IM_BIF_CSF <- k_el_im * q_bif_csf * IM_BIF / BIF
-    V_tr_IM_BIFstr_CSF <- k_el_im * q_bif_csf * strc * IM_BIFstr / BIFstr
+    V_tr_IM_BIFstr_CSF <- k_el_im * q_bif_csf * f_brain_striatum_nigra * IM_BIFstr / BIFstr
     V_sec_IM_MG_BIF <- sw_IM * k0_IM *
-      (1 + emax_asynfm_im * ((aSynFm_BC + aSynFm_BIF) * Free_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
-         emax_asyno_im * ((aSynO_BC + aSynO_BIF) * Free_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im) /
-      (1 + ((aSynFm_BC + aSynFm_BIF) * Free_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
-         ((aSynO_BC + aSynO_BIF) * Free_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im)
+      (1 + emax_asynfm_im * ((aSynFm_BC + aSynFm_BIF) * fu_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
+         emax_asyno_im * ((aSynO_BC + aSynO_BIF) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im) /
+      (1 + ((aSynFm_BC + aSynFm_BIF) * fu_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
+         ((aSynO_BC + aSynO_BIF) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im)
     V_sec_IM_MGstr_BIFstr <- sw_IM * k0_IM *
-      (1 + emax_asynfm_im * ((aSynFm_STR + aSynFm_BIFstr) * Free_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
-         emax_asyno_im * ((aSynO_STR + aSynO_BIFstr) * Free_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im) /
-      (1 + ((aSynFm_STR + aSynFm_BIFstr) * Free_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
-         ((aSynO_STR + aSynO_BIFstr) * Free_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im)
-    V_haz_deg <- -k0_neurodeg *
-      (1 + aSynFm_STR * Free_asyn^sw_mab_neurodeg * k_neurodeg_aSynFm / ec50_asyno_neurodeg +
+      (1 + emax_asynfm_im * ((aSynFm_STR + aSynFm_BIFstr) * fu_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
+         emax_asyno_im * ((aSynO_STR + aSynO_BIFstr) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im) /
+      (1 + ((aSynFm_STR + aSynFm_BIFstr) * fu_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
+         ((aSynO_STR + aSynO_BIFstr) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im)
+    V_haz_deg <- -kdeath_dopaminergic_neuron *
+      (1 + aSynFm_STR * fu_asyn^sw_mab_neurodeg * k_neurodeg_aSynFm / ec50_asyno_neurodeg +
          k_neurodeg_im * (IM_BIFstr / ec50_neurodeg_im) +
-         emax_asyno_neurodeg * aSynO_STR * Free_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg) /
-      (1 + aSynFm_STR * Free_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg +
-         aSynO_STR * Free_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg +
+         emax_asyno_neurodeg * aSynO_STR * fu_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg) /
+      (1 + aSynFm_STR * fu_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg +
+         aSynO_STR * fu_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg +
          (IM_BIFstr / ec50_neurodeg_im))
 
     # Antibody disposition. V_PL_Ig / V_BR_Ig carry a saturable
@@ -634,7 +698,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # 9. Reported outputs (Heta Record sheet).
     # =================================================================
     Cc <- Ig_nM                                        # plasma antibody (nM)
-    Ig_nM_ISF <- Ig_nM_ISFtot - AB_complex_Asyn        # Record!Ig_nM_ISF; free brain-ISF antibody (nM)
+    Ig_nM_ISF <- Ig_nM_ISF_total - AB_complex_Asyn        # Record!Ig_nM_ISF; free brain-ISF antibody (nM)
     Ig_nM_BR  <- nm_mg * isf / BR / mr_bp              # Record!Ig_nM_BR
     Dose_Ig   <- dose_ig0 * bw                         # Record!Dose_Ig; mg per administration
 
@@ -644,7 +708,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
       aSynO_BIF * BIF + aSynO_BC * BC + aSynO_MG * MG) / BR                      # Record!aSynO_BR
     aSynFm_BR <- (aSynFm_STR * STR + aSynFm_BC * BC + aSynFm_MG * MG +
       aSynFm_BIF * BIF) / BR                                                     # Record!aSynFm_BR
-    aSyn_tot_BR <- ((aSyn_STR + aSynO_STR + aSynFm_STR) * STR +
+    aSyn_BR_total <- ((aSyn_STR + aSynO_STR + aSynFm_STR) * STR +
       (aSyn_BIF + aSynO_BIF + aSynFm_BIF) * BIF +
       (aSyn_BIFstr + aSynO_BIFstr + aSynFm_BIFstr) * BIFstr +
       (aSyn_BC + aSynO_BC + aSynFm_BC) * BC +
@@ -658,21 +722,21 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
       (aSynO_MG + aSynFm_MG) * MG + (aSynO_MGstr + aSynFm_MGstr) * MGstr) / BR   # Record!aggr_aSyn_BR
     aggr_aSyn_STR <- aSynO_STR + aSynFm_STR                                      # Record!aggr_aSyn_STR
 
-    aSyn_tot_BIF <- aSyn_BIF + aSynO_BIF + aSynFm_BIF                            # Record!aSyn_tot_BIF
-    aSyn_tot_BIFstr <- aSyn_BIFstr + aSynO_BIFstr + aSynFm_BIFstr                # Record!aSyn_tot_BIFstr
-    aSyn_tot_STR <- ((aSyn_STR + aSynO_STR + aSynFm_STR) * STR +
+    aSyn_BIF_total <- aSyn_BIF + aSynO_BIF + aSynFm_BIF                            # Record!aSyn_tot_BIF
+    aSyn_BIFstr_total <- aSyn_BIFstr + aSynO_BIFstr + aSynFm_BIFstr                # Record!aSyn_tot_BIFstr
+    aSyn_STR_total <- ((aSyn_STR + aSynO_STR + aSynFm_STR) * STR +
       (aSyn_MG + aSynO_MG + aSynFm_MG) * MG +
-      (aSyn_BIFstr + aSynO_BIFstr + aSynFm_BIFstr) * BIFstr) / (BR * strc)       # Record!aSyn_tot_STR
+      (aSyn_BIFstr + aSynO_BIFstr + aSynFm_BIFstr) * BIFstr) / (BR * f_brain_striatum_nigra)       # Record!aSyn_tot_STR
     sol_aSyn_STR <- aSyn_STR + aSynO_STR + aSyn_BIFstr + aSynO_BIFstr +
       aSyn_MGstr + aSynO_MGstr                                                   # Record!sol_aSyn_STR
-    aSyn_tot_CSF <- aSyn_CSF + aSynO_CSF                                         # Record!aSyn_tot_CSF
+    aSyn_CSF_total <- aSyn_CSF + aSynO_CSF                                         # Record!aSyn_tot_CSF
     aSynO_CSF_perc <- aSynO_CSF * 100 / (aSyn_CSF + aSynO_CSF)                   # Record!aSynO_CSF_perc
-    aSynO_BR_perc <- aSynO_BR * 100 / aSyn_tot_BR                                # Record!aSynO_BR_perc
-    aSynFm_BR_perc <- aSynFm_BR * 100 / aSyn_tot_BR                              # Record!aSynFm_BR_perc
+    aSynO_BR_perc <- aSynO_BR * 100 / aSyn_BR_total                                # Record!aSynO_BR_perc
+    aSynFm_BR_perc <- aSynFm_BR * 100 / aSyn_BR_total                              # Record!aSynFm_BR_perc
 
     # Axonal aSyn: no axonal compartment, so the average of the striatal
     # intraneuronal and striatal interstitial pools is used (Results, Figure 3c).
-    aSyn_axons <- (aSyn_tot_STR * STR + aSyn_tot_BIFstr * BIFstr) / (STR + BIFstr) # Record!aSyn_axons
+    aSyn_axons <- (aSyn_STR_total * STR + aSyn_BIFstr_total * BIFstr) / (STR + BIFstr) # Record!aSyn_axons
 
     insol_aSyn_BR <- aSynFm_STR * STR + aSynFm_BIF * BIF + aSynFm_BIFstr * BIFstr +
       aSynFm_BC * BC + aSynFm_MG * MG + aSynFm_MGstr * MGstr                     # Record!insol_aSyn_BR
@@ -682,8 +746,8 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
       (aSyn_BC + aSynO_BC) * BC + (aSyn_MG + aSynO_MG) * MG +
       (aSyn_MGstr + aSynO_MGstr) * MGstr) / sol_asyn_bl                          # Record!perc_sol_aSyn_BR
 
-    IM_BIF_tot <- IM_BIF + IM_BIFstr                                             # Record!IM_BIF_tot
-    perc_IM_tot <- 100 * (IM_BIF + IM_BIFstr) / im_bif_bl                        # Record!perc_IM_tot
+    IM_BIF_total <- IM_BIF + IM_BIFstr                                             # Record!IM_BIF_tot
+    perc_IM_total <- 100 * (IM_BIF + IM_BIFstr) / im_bif_bl                        # Record!perc_IM_tot
     perc_IM_BIFstr <- 100 * IM_BIFstr / im_bifstr_bl                             # Record!perc_IM_BIFstr
 
     Month <- t / 30 / 24                                                         # Record!Month

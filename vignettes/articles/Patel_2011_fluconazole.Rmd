@@ -89,7 +89,7 @@ collects them in one place for review.
 | `lvc` -> Vc = 31.7 L | 31.7 | Patel 2011 Table 2 |
 | `lvp` -> Vp = 21.9 L | 21.9 | Patel 2011 Table 2 |
 | `lq`  -> Q = 27.6 L/h | 27.6 | Patel 2011 Table 2 |
-| `ldur` -> D1 = 0.689 h | 0.689 | Patel 2011 Table 2 |
+| `ldur_iv` -> D1 = 0.689 h | 0.689 | Patel 2011 Table 2 |
 | `cov_filt_age_hi_cl_renal` -> ffCL_CVVHDF = 0.368 (multiplicative on CL_CVVHDF when FILT_AGE_HI = 1) | 0.368 | Patel 2011 Table 2 (bootstrap 95% CI 0.326-0.426); Results ("filters in use > 48 h considerably reduced the efficiency of dialysis to 37% of total fluconazole clearance"); Methods ("CVVHDF model": Delta-OBJ = -11.46) |
 | Filter-age binary threshold (48 h) and the n = 1 subject above the threshold | structural | Patel 2011 Methods ("Dosing and sample collection": "With the exception of patient 4, all patients had filters in use < 48 h at the start of CVVHDF treatment") |
 | BSV CL_CVVHDF | 19.8% CV -> log(1 + 0.198^2) | Patel 2011 Table 2 |

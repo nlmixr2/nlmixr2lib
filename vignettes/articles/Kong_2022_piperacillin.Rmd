@@ -1,0 +1,475 @@
+---
+title: "Piperacillin in a pooled population from infants to the elderly (Kong 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin in a pooled population from infants to the elderly (Kong 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kong et al. presented at PAGE 2022 a pooled population PK model of piperacillin
+built from the individual data of 13 published piperacillin-tazobactam studies.
+The source is the conference abstract and its poster; the poster carries the
+model equations (Eqs. 1-11) and the final parameter estimates (Table 2).
+
+- Two-compartment disposition with linear elimination. Saturable elimination,
+  alone or in parallel with linear elimination, was tested and not retained.
+- V1 and V2 scale linearly and CL and Q with exponent 0.75 on total body weight
+  (70 kg reference).
+- CL carries a sigmoidal postmenstrual-age (PMA) maturation function
+  (ME50 = 1.18 years, gamma1 = 3.10), an exponential PMA decline (half at
+  DE50 = 83.1 years), and an exponential serum creatinine (SCR) effect centred
+  on a PMA-standardised SCR.
+- Dried blood spot (DBS) concentrations are the plasma prediction times
+  (1 - theta_DBS), theta_DBS = 64.6%, and share the plasma residual error.
+
+The same group's later full paper (Kong 2025, Clin Pharmacokinet) is packaged
+as `Kong_2025b_piperacillin_tazobactam`. That model is the final joint
+piperacillin-tazobactam model with an unbound-fraction observable, a sigmoidal
+age decline and Sime 2014 study effects. This earlier piperacillin-only model
+has different typical values: V1 9.02 vs 10.4 L, V2 12.7 vs 11.6 L, Q 18.7 vs
+15.2 L/h and CL 10.8 vs 10.6 L/h. It also has plain weight allometry on Q and
+no study effects.
+
+- Citation: Kong D, Koomen JV, Su H, Eleveld DJ, Struys MMRF, Colin PJ. A
+  pooled pharmacokinetic analysis of piperacillin-tazobactam in different
+  patient populations. PAGE 30 (2022) Abstr 10193.
+- Abstract and poster: <https://www.page-meeting.org/?abstract=10193>
+
+```{r load-model}
+mod <- readModelDb("Kong_2022_piperacillin")
+ui <- rxode2::rxode(mod)
+ui$state
+```
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The poster's Table 1 summarises the 435 pooled patients (177 female, 258 male):
+PMA 0.485-94.77 years (median 39.77), body weight 0.473-200 kg (median 63),
+height 29-198 cm (median 167) and SCR 0.17-6.1 mg/dL (median 0.653). The data
+came from 13 of 58 piperacillin-tazobactam PK studies identified by a PubMed
+search (poster references 4-16), including critically ill adults and children,
+infants, and febrile patients with haematological malignancy. Plasma and DBS
+concentrations of piperacillin were modelled; DBS samples came from an infant
+study (poster reference 6).
+
+# Source trace
+
+| Model element | Source location | Value / form |
+|---|---|---|
+| `lvc`, `lcl`, `lvp`, `lq` | Poster Table 2 | 9.02 L, 10.8 L/h, 12.7 L, 18.7 L/h (70 kg) |
+| `cov_wt_vc`, `cov_wt_cl`, `cov_wt_q` | Poster Eqs. 1-4 | 1, 0.75, 0.75 (not estimated) |
+| `lhill_mat`, `ltmat50` | Poster Table 2; Eq. 6 | gamma1 = 3.10; ME50 = 1.18 years |
+| `ltdec50` | Poster Table 2; Eq. 7 | DE50 = 83.1 years |
+| `cov_creat_cl` | Poster Table 2; Eq. 9 | E_CR = 0.336 dL/mg |
+| `lratio_dried_blood_spot_plasma` | Poster Table 2; Eq. 11 | 1 - theta_DBS = 1 - 0.646 |
+| `etalvc`, `etalcl`, `etalvp`, `etalq` | Poster Table 2 IIV (%) | 36.6, 45.7, 64.6, 28.1 %CV |
+| `propSd`, `addSd` | Poster Table 2 sigma_prop, sigma_add | 0.0959, 0.0314 read as variances (see Errata) |
+| `fsize` | Poster Eq. 5 | WT / 70 |
+| `fmat`, `fmat_ref` | Poster Eq. 6 | PMA^gamma1 / (PMA^gamma1 + ME50^gamma1), normalised to the reference |
+| `fdec`, `fdec_ref` | Poster Eq. 7 | exp(-ln(2) PMA / DE50), normalised to the reference |
+| `creat_std` | Poster Eq. 8 | exp[1.45 - 1.19 (PMA/100)^-0.5 - 0.206 (PMA/100)^-0.5 ln(PMA/100)] |
+| `f_scr` | Poster Eq. 9 | exp[-E_CR (SCR - STCR)] |
+| `cl`, `vc`, `vp`, `q` | Poster Eqs. 1-4 | as printed, with the reference normalisation of `fmat` and `fdec` |
+| Reference patient | Abstract, Results | 35-year-old, 70 kg, SCR 0.83 mg/dL |
+| `Cc` | Poster Eqs. 10-11 | A1/V1, times (1 - theta_DBS) on DBS records |
+| Residual error form | Poster Eqs. 10-11 | IPRED (1 + eps_prop) + eps_add |
+
+## Published estimates reproduce from the packaged `ini()`
+
+```{r ini-gate}
+th <- ui$theta
+om <- diag(ui$omega)
+
+back <- tibble::tribble(
+  ~Parameter, ~Published, ~Recovered,
+  "theta_V1 (L/70 kg)", 9.02, exp(th[["lvc"]]),
+  "theta_CL (L/h/70 kg)", 10.8, exp(th[["lcl"]]),
+  "theta_V2 (L/70 kg)", 12.7, exp(th[["lvp"]]),
+  "theta_Q (L/h/70 kg)", 18.7, exp(th[["lq"]]),
+  "gamma1", 3.10, exp(th[["lhill_mat"]]),
+  "ME50 (years)", 1.18, exp(th[["ltmat50"]]),
+  "DE50 (years)", 83.1, exp(th[["ltdec50"]]),
+  "E_CR (dL/mg)", 0.336, th[["cov_creat_cl"]],
+  "theta_DBS (%)", 64.6, 100 * (1 - exp(th[["lratio_dried_blood_spot_plasma"]])),
+  "IIV V1 (%)", 36.6, 100 * sqrt(exp(om[["etalvc"]]) - 1),
+  "IIV CL (%)", 45.7, 100 * sqrt(exp(om[["etalcl"]]) - 1),
+  "IIV V2 (%)", 64.6, 100 * sqrt(exp(om[["etalvp"]]) - 1),
+  "IIV Q (%)", 28.1, 100 * sqrt(exp(om[["etalq"]]) - 1),
+  "sigma_prop (variance)", 0.0959, th[["propSd"]]^2,
+  "sigma_add (variance, mg2/L2)", 0.0314, th[["addSd"]]^2
+)
+back$pct_diff <- round(100 * (back$Recovered / back$Published - 1), 3)
+back |>
+  mutate(Recovered = signif(Recovered, 4)) |>
+  rename("% difference" = pct_diff) |>
+  knitr::kable(caption = "Kong 2022 poster Table 2 recovered from the packaged ini() block.")
+
+# Every entry agrees with the poster to its printed precision.
+stopifnot(all(abs(back$pct_diff) < 0.05))
+```
+
+# Typical-value checks against the source's worked numbers
+
+```{r typical-helpers}
+mod_typ <- rxode2::zeroRe(ui)
+rpma <- 35 + 40 / 52
+
+# Poster Eq. 8, used to build virtual patients whose SCR equals STCR.
+creat_std_fn <- function(pma) {
+  exp(1.45 - 1.19 * (pma / 100)^(-0.5) - 0.206 * (pma / 100)^(-0.5) * log(pma / 100))
+}
+
+# zeroRe() solves of several subjects warn that no omega is present, which is
+# the intent here.
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+}
+
+# One dose and one observation per patient; the individual parameters are read
+# from the observation row.
+typical_params <- function(pts) {
+  ev <- bind_rows(lapply(seq_len(nrow(pts)), function(i) {
+    data.frame(
+      id = i, time = c(0, 1), amt = c(1000, 0), evid = c(1L, 0L),
+      cmt = "central", PAGE = pts$pma_y[i] * 12, WT = pts$WT[i],
+      CREAT = pts$CREAT[i], SAMPLE_DBS = 0
+    )
+  }))
+  sim <- withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")),
+    warning = muffle_no_omega
+  )
+  sim <- sim[sim$time == 1, ]
+  cbind(pts, sim[, c("cl", "vc", "vp", "q", "creat_std", "fmat", "fdec")])
+}
+```
+
+The abstract quotes the parameters "for a 35-year-old, 70-kg patient with a
+serum creatinine level of 0.83 mg/dL". The standardised SCR of Eq. 8 at a
+postmenstrual age of 35 + 40/52 years (35 years after a 40-week gestation) is
+`r sprintf("%.4f", creat_std_fn(rpma))` mg/dL, which rounds to the quoted
+0.83. At 35.0 years it is `r sprintf("%.4f", creat_std_fn(35))` mg/dL, which
+does not. So the reference patient has SCR equal to STCR, and the typical
+values of Table 2 are that patient's values.
+
+```{r typical-gate}
+pts <- tibble::tribble(
+  ~patient, ~pma_y, ~WT, ~CREAT,
+  "Reference (35 y, 70 kg, SCR = STCR)", rpma, 70, NA,
+  "Reference, SCR + 1 mg/dL", rpma, 70, NA,
+  "PMA = ME50 (1.18 y), 70 kg", 1.18, 70, NA,
+  "PMA = DE50 (83.1 y), 70 kg", 83.1, 70, NA
+)
+pts$CREAT <- creat_std_fn(pts$pma_y)
+pts$CREAT[2] <- pts$CREAT[2] + 1
+typ <- typical_params(pts)
+
+typ |>
+  transmute(
+    patient,
+    "CL (L/h)" = signif(cl, 4), "V1 (L)" = signif(vc, 4),
+    "V2 (L)" = signif(vp, 4), "Q (L/h)" = signif(q, 4),
+    "STCR (mg/dL)" = signif(creat_std, 4),
+    "F_MAT" = signif(fmat, 4), "F_DEC" = signif(fdec, 4)
+  ) |>
+  knitr::kable(caption = "Typical-value parameters of the packaged model for the source's example patients.")
+
+stopifnot(
+  # Abstract: the reference patient's SCR is 0.83 mg/dL.
+  abs(typ$creat_std[1] - 0.83) < 0.005,
+  # Table 2: the reference patient's parameters are the typical values.
+  abs(typ$cl[1] / 10.8 - 1) < 1e-6,
+  abs(typ$vc[1] / 9.02 - 1) < 1e-6,
+  abs(typ$vp[1] / 12.7 - 1) < 1e-6,
+  abs(typ$q[1] / 18.7 - 1) < 1e-6,
+  # Poster: "For every 1 mg/dL rise in serum creatinine, CL decreases 28.5%."
+  abs(100 * (1 - typ$cl[2] / typ$cl[1]) - 28.5) < 0.05,
+  # Poster: CL reaches 50% of its maximum at 1.18 years ...
+  abs(typ$fmat[3] - 0.5) < 1e-9,
+  # ... and decreases to 50% of its maximum at 83.1 years.
+  abs(typ$fdec[4] - 0.5) < 1e-9
+)
+```
+
+## Observable
+
+On DBS records the observable is the plasma concentration times
+1 - 0.646 = 0.354.
+
+```{r observable-gate}
+obs_ev <- bind_rows(lapply(1:2, function(i) {
+  data.frame(
+    id = i, time = c(0, 1, 2, 4), amt = c(4000, 0, 0, 0),
+    rate = c(8000, 0, 0, 0), evid = c(1L, 0L, 0L, 0L), cmt = "central",
+    PAGE = rpma * 12, WT = 70, CREAT = creat_std_fn(rpma),
+    SAMPLE_DBS = as.numeric(i == 2)
+  )
+}))
+obs <- withCallingHandlers(
+  as.data.frame(rxode2::rxSolve(mod_typ, obs_ev, returnType = "data.frame")),
+  warning = muffle_no_omega
+)
+plasma <- obs$central / obs$vc
+stopifnot(
+  all(abs(obs$Cc[obs$id == 1] / plasma[obs$id == 1] - 1) < 1e-9),
+  all(abs(obs$Cc[obs$id == 2] / plasma[obs$id == 2] - 0.354) < 1e-9)
+)
+```
+
+# Replicate poster Figure 2
+
+Figure 2 of the poster plots the typical standardised clearance (L/h per
+70 kg) over postmenstrual age. The red typical line was read off the figure by
+the maintainers at four ages. The packaged model (SCR equal to STCR, so
+F_SCR = 1) is drawn in black. The grey dashed line evaluates Eqs. 2, 6 and 7
+literally, without dividing by the reference patient's F_MAT and F_DEC.
+
+```{r fig2}
+digitised <- data.frame(
+  pma_y = c(1, 5, 50, 85),
+  cl_fig = c(5.5, 13.8, 9.9, 7.1)
+)
+
+grid <- data.frame(pma_y = exp(seq(log(0.485), log(94.77), length.out = 120)))
+grid$WT <- 70
+grid$CREAT <- creat_std_fn(grid$pma_y)
+fig2 <- typical_params(grid)
+
+# Eqs. 2, 6 and 7 as printed, without the reference normalisation.
+hill <- exp(th[["lhill_mat"]])
+me50 <- exp(th[["ltmat50"]])
+de50 <- exp(th[["ltdec50"]])
+cl_literal <- function(pma) {
+  exp(th[["lcl"]]) * pma^hill / (pma^hill + me50^hill) * exp(-log(2) * pma / de50)
+}
+fig2$cl_literal <- cl_literal(fig2$pma_y)
+
+ggplot(fig2, aes(pma_y)) +
+  geom_line(aes(y = cl), linewidth = 1) +
+  geom_line(aes(y = cl_literal), linetype = "dashed", colour = "grey50") +
+  geom_point(data = digitised, aes(y = cl_fig), colour = "red", size = 3) +
+  scale_x_log10(breaks = c(0.5, 1, 2, 5, 10, 20, 50, 100)) +
+  labs(
+    x = "Postmenstrual age (years)", y = "CLstd (L/h/70 kg)",
+    title = "Replicates Figure 2 of Kong 2022 (typical line)",
+    caption = "Red points: typical line read off poster Figure 2."
+  ) +
+  theme_bw()
+
+chk <- digitised
+chk$cl_model <- typical_params(data.frame(
+  pma_y = chk$pma_y, WT = 70, CREAT = creat_std_fn(chk$pma_y)
+))$cl
+chk$cl_literal <- cl_literal(chk$pma_y)
+chk$pct_model <- 100 * (chk$cl_model / chk$cl_fig - 1)
+chk$pct_literal <- 100 * (chk$cl_literal / chk$cl_fig - 1)
+chk |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename(
+    "PMA (years)" = pma_y, "Figure 2" = cl_fig,
+    "Packaged model" = cl_model, "Eqs. as printed" = cl_literal,
+    "% diff, packaged" = pct_model, "% diff, as printed" = pct_literal
+  ) |>
+  knitr::kable(caption = "Typical CLstd (L/h/70 kg) read off poster Figure 2 against the two readings of Eqs. 2, 6 and 7.")
+
+# The packaged model follows the figure to the precision of reading it, and
+# the literal reading misses by more than 20% at every age.
+stopifnot(
+  all(abs(chk$pct_model) < 10),
+  all(abs(chk$pct_literal) > 20)
+)
+```
+
+# Virtual cohort and simulation
+
+Four illustrative groups are simulated, each with the covariates fixed at
+typical values and SCR equal to STCR, so subjects differ only through their
+random effects. Each group receives a single 30-minute infusion of
+piperacillin: 100 mg/kg up to 4000 mg. The poster reports no dosing
+simulations; the groups exercise the maturation, the decline and the
+allometry. Each arm has 200 subjects.
+
+```{r cohort}
+groups <- tibble::tribble(
+  ~group, ~pma_y, ~WT,
+  "Infant (PMA 1 y)", 1.0, 6,
+  "Child (PMA 6.8 y)", 6 + 40 / 52, 21,
+  "Adult (PMA 35.8 y)", rpma, 70,
+  "Elderly (PMA 80.8 y)", 80 + 40 / 52, 70
+)
+groups$dose <- pmin(100 * groups$WT, 4000)
+groups$CREAT <- creat_std_fn(groups$pma_y)
+
+n_per_arm <- 200
+obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48)
+
+events <- bind_rows(lapply(seq_len(nrow(groups)), function(g) {
+  ids <- (g - 1) * n_per_arm + seq_len(n_per_arm)
+  one <- data.frame(
+    time = c(0, obs_times),
+    amt = c(groups$dose[g], rep(0, length(obs_times))),
+    rate = c(groups$dose[g] / 0.5, rep(0, length(obs_times))),
+    evid = c(1L, rep(0L, length(obs_times))),
+    cmt = "central"
+  )
+  ev <- one[rep(seq_len(nrow(one)), n_per_arm), ]
+  ev$id <- rep(ids, each = nrow(one))
+  ev$group <- groups$group[g]
+  ev$PAGE <- groups$pma_y[g] * 12
+  ev$WT <- groups$WT[g]
+  ev$CREAT <- groups$CREAT[g]
+  ev$SAMPLE_DBS <- 0
+  ev
+})) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20221193)
+sim <- as.data.frame(rxode2::rxSolve(
+  ui, events,
+  keep = "group", returnType = "data.frame"
+))
+sim <- sim[sim$time %in% obs_times, ]
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+```{r vpc, fig.height = 5.5}
+sim$group <- factor(sim$group, levels = groups$group)
+vpc <- sim |>
+  group_by(group, time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+# The plot shows 0-12 h: the pre-dose zero has no place on a log axis, and by
+# 36-48 h the lower percentile is at the solver's numerical floor.
+vpc[vpc$time != 0 & vpc$time <= 12, ] |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the start of the infusion (h)",
+    y = "Piperacillin plasma concentration (mg/L)",
+    title = "Simulated median and 90% prediction interval, single 30-min infusion (0-12 h)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA computes AUC0-inf per subject, by group. For a linear model every
+subject's AUC0-inf must equal its dose divided by its own clearance, so the
+comparison checks the solved model against its individual parameters.
+
+```{r pknca}
+conc <- sim |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, group)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+summary(nca)
+
+indiv <- sim |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop") |>
+  left_join(select(dose_df, id, dose = amt), by = "id")
+auc_chk <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, group, auc = PPORRES) |>
+  left_join(indiv, by = "id") |>
+  mutate(pct_diff = 100 * (auc / (dose / cl) - 1))
+stopifnot(nrow(auc_chk) == nrow(groups) * n_per_arm, !anyNA(auc_chk$pct_diff))
+
+auc_chk |>
+  group_by(group) |>
+  summarise(
+    "Median AUC0-inf (mg h/L)" = signif(median(auc), 4),
+    "Median dose/CL (mg h/L)" = signif(median(dose / cl), 4),
+    "Median % diff" = signif(median(pct_diff), 3),
+    "90th pct |% diff|" = signif(quantile(abs(pct_diff), 0.9), 3),
+    .groups = "drop"
+  ) |>
+  knitr::kable(caption = "PKNCA AUC0-inf against each subject's dose / CL.")
+
+# The two sides share each subject's parameters; the difference is the
+# trapezoidal and extrapolation error of a 16-sample profile.
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 2,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+```
+
+The poster reports no NCA results, so there is no published NCA table to
+compare against.
+
+# Assumptions and deviations
+
+- **Reference normalisation of maturation and decline.** Eqs. 2, 6 and 7 of
+  the poster are printed without dividing F_MAT and F_DEC by their values in
+  the reference patient. Read literally, theta_CL = 10.8 L/h would be the
+  clearance of a fully mature patient at PMA 0, and the 35-year-old reference
+  would have a CL of about 8.0 L/h. The abstract states the typical values for
+  a 35-year-old, 70 kg patient with SCR 0.83 mg/dL. The typical line of poster
+  Figure 2 matches the normalised form at every age read off it and misses the
+  literal form by more than 20% (see the Figure 2 table). The packaged model
+  therefore divides by F_MAT and F_DEC at the reference PMA. The same
+  normalisation appears in the authors' later control stream for
+  `Kong_2025b_piperacillin_tazobactam`.
+- **Reference PMA.** The reference is taken as 35 + 40/52 postmenstrual years
+  (35 postnatal years after a 40-week gestation). The STCR of Eq. 8 at that age
+  rounds to the abstract's 0.83 mg/dL; at 35.0 years it does not.
+- **Residual error read as variances.** Poster Table 2 lists sigma_prop =
+  0.0959 and sigma_add = 0.0314 without units. They are read as NONMEM SIGMA
+  variances, giving SDs of 31.0% and 0.177 mg/L. A proportional SD of 9.6%
+  is not compatible with the spread of observed against individual predictions
+  in poster Figure 1. The authors' later model of largely the same data
+  reports SIGMA 0.0910 for an SD of 30.2%.
+- **IIV.** Poster Table 2 gives IIV as %CV. These are converted to log-normal
+  variances with omega^2 = log(1 + CV^2). No IIV correlations are reported, so
+  the four random effects are independent.
+- **Abstract against poster values.** The abstract quotes V1 9.12, V2 12.8,
+  CL 10.9 and Q 18.7, with ME50 1.12 and DE50 83.9 years. It also prints the
+  units of V and CL as "L kg-1" and "L (kg h)-1", which is a misprint: these
+  are values for a 70 kg patient. The poster's Table 2 values (V1 9.02, V2
+  12.7, CL 10.8, Q 18.7, ME50 1.18, DE50 83.1) are the final estimates and
+  are the ones packaged.
+- **Study effect not encoded.** The abstract reports that V1, V2 and CL
+  differed in the Sime 2014 haematological-malignancy study, but neither the
+  abstract nor the poster gives an estimate or a covariate term for it. The
+  packaged model has no study effect.
+- **DBS.** DBS and plasma observations share one residual error model, as in
+  poster Eqs. 10-11.
+- **Covariates.** PMA is supplied in months (`PAGE`) and converted to years.
+  How PMA was derived for patients without a recorded gestational age is not
+  stated; postnatal age plus 40 weeks is the usual convention. The simulated
+  groups and doses are illustrative; the poster reports no dosing simulation.

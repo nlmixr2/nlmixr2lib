@@ -141,6 +141,8 @@ Chou_2022_penicillinG_swine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdiss_im", "lkdiss_sc")
+
   ini({
     # ---------------------------------------------------------------
     # Swine physiology (Table 2, mean (SD); Lin 2020b except QFC and QLC,

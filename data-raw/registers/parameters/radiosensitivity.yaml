@@ -1,0 +1,69 @@
+names:
+- radiosensitivity
+type: paper-named-param
+role: 'Coefficients of the linear-quadratic model of radiation cell kill, `surviving fraction = exp(-(radiosensitivity_linear * D + radiosensitivity_quadratic * D^2))`: `radiosensitivity_linear` (1 / Gy) and `radiosensitivity_quadratic` (1 / Gy^2). Log forms `lradiosensitivity_linear`, `lradiosensitivity_quadratic`; a tissue suffix follows (`lradiosensitivity_linear_tumor`).'
+example_models:
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+- Italia_2026_lu177psma617_qsp.R
+- Kaveh_2017_nilotinib_invitro_qsp.R
+- Kletting_2019_lu177psmaIT_pbpkpd.R
+- Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp.R
+notes: 'Papers write them `alpha` and `beta`.'
+former_names:
+- name: alpha_lq
+  now: radiosensitivity_linear
+  models: 1
+  step: greek-letters
+- name: alpha_rt
+  now: radiosensitivity_linear
+  models: 1
+  step: greek-letters
+- name: beta_lq
+  now: radiosensitivity_quadratic
+  models: 1
+  step: greek-letters
+- name: lalpha
+  now: lradiosensitivity_linear
+  models: 5
+  step: greek-letters
+- name: lalpha_tumor
+  now: lradiosensitivity_linear_tumor
+  models: 1
+  step: greek-letters
+- name: lbeta
+  now: lradiosensitivity_quadratic
+  models: 1
+  step: greek-letters
+- name: la_c
+  now: lradiosensitivity_linear_cancer
+  models: 1
+  step: short-names
+- name: la_im
+  now: lradiosensitivity_linear_immune
+  models: 1
+  step: short-names
+- name: lb_c
+  now: lradiosensitivity_quadratic_cancer
+  models: 1
+  step: short-names
+- name: lb_im
+  now: lradiosensitivity_quadratic_immune
+  models: 1
+  step: short-names
+- name: alpha_radiosens
+  now: radiosensitivity_linear
+  models: 1
+  step: incoming-models
+- name: alpha_radiosens_init
+  now: radiosensitivity_linear_init
+  models: 1
+  step: incoming-models
+- name: alpha_radiosens_min
+  now: radiosensitivity_linear_min
+  models: 1
+  step: incoming-models
+gloss: canonical linear-quadratic radiosensitivity coefficients
+section: Paper-named mechanistic parameters

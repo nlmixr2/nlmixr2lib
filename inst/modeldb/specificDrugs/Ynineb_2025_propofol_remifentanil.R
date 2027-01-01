@@ -160,6 +160,18 @@ Ynineb_2025_propofol_remifentanil <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "risk_a1",
+    "risk_b1",
+    "risk_c1",
+    "risk_a2",
+    "risk_b2",
+    "risk_c2",
+    "risk_a3",
+    "risk_b3",
+    "risk_c3"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Propofol: Schnider three-compartment model. The source paper

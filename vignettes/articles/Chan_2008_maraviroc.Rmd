@@ -114,10 +114,10 @@ collects them in one place for review.
 | `ltlag` (Tlag) | log(0.198) | Chan 2008 Table 4, "Structural / T_lag" row |
 | `led50` (ED50) | log(51.2) | Chan 2008 Table 4, "Structural / ED_50" row |
 | `lhill` (g) | log(1.39) | Chan 2008 Table 4, "Structural / g" row |
-| `qka` (theta_ka dose exp) | 0.173 | Chan 2008 Table 4, "Structural / q_ka" row |
-| `thetaka1` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
-| `theta_abs_emax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
-| `theta_ed50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
+| `cov_dose_ka` (theta_ka dose exp) | 0.173 | Chan 2008 Table 4, "Structural / q_ka" row |
+| `cov_fed_ka` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
+| `cov_fed_absemax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
+| `cov_fed_ed50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
 | `cov_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |
 | `cov_race_asian_vp` | -0.637 | Chan 2008 Table 4, "Structural / V_p Race" row |
 | `cov_race_asian_q` | -0.298 | Chan 2008 Table 4, "Structural / CL_ic Race" row |
@@ -410,7 +410,7 @@ sim_vpc |>
 
 * Chan 2008 Eqs 7-8 are reproduced literally as multiplicative-
   exponential food effects on $ABSE_{max}$ and $ED_{50}$. The food
-  effect on $k_a$ (Eq 6) is encoded as `ka * thetaka1^FED` - the
+  effect on $k_a$ (Eq 6) is encoded as `ka * cov_fed_ka^FED` - the
   paper's "factorial" form - rather than as a third
   multiplicative-exponential term. Both forms give identical numeric
   behaviour at the binary FED indicator.

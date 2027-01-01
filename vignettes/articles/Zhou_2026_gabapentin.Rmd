@@ -64,8 +64,8 @@ The same information is available programmatically via
 | `lvc` | log(18.16 L) | Table 1 'V1/F' |
 | `lq` | log(6.58 L/h) | Table 1 'Q' |
 | `lvp` | log(357.67 L) | Table 1 'V2/F' (no IIV; Supplementary Data 2 `no-variability`) |
-| `lk1e` | log(0.53 1/h) | Table 1 'ke1' |
-| `cov_snp_oct2_k1e` | -2.44 | Table 1 'OCT2 on ke1'; Methods: `theta_pop * exp(beta * covariate)`, GG = 0, GT = 1 |
+| `lkin_effect` | log(0.53 1/h) | Table 1 'ke1' |
+| `cov_snp_oct2_kin_effect` | -2.44 | Table 1 'OCT2 on ke1'; Methods: `theta_pop * exp(beta * covariate)`, GG = 0, GT = 1 |
 | `lke0` | log(1 1/h), fixed | Table 1 'ke2' (fixed) |
 | `logite0` | logit(7.31 / 10.1) | Table 1 'E0'; Supplementary Data 2 `E0 = {distribution=logitNormal, max=10.1}` |
 | `lic50` | log(0.26311 mg/L), fixed | Table 1 'IC50' = 263.11 ng/mL (fixed) |
@@ -101,20 +101,20 @@ typ <- rxode2::rxSolve(mod_typ, ev_typ, keep = c("CRCL", "SNP_SLC22A2_808GT")) |
   as.data.frame()
 
 typ |>
-  dplyr::select(id, CRCL, SNP_SLC22A2_808GT, cl, k1e) |>
-  dplyr::mutate(cl = round(cl, 2), k1e = round(k1e, 3)) |>
+  dplyr::select(id, CRCL, SNP_SLC22A2_808GT, cl, kin_effect) |>
+  dplyr::mutate(cl = round(cl, 2), kin_effect = round(kin_effect, 3)) |>
   dplyr::rename(
     "eGFR (mL/min/1.73 m^2)" = CRCL,
     "OCT2 808GT" = SNP_SLC22A2_808GT,
     "CL/F (L/h)" = cl,
-    "k1e (1/h)" = k1e
+    "kin_effect (1/h)" = kin_effect
   ) |>
   knitr::kable(caption = "Typical CL/F and effect-compartment input rate constant.")
 
 # Results: 'typical CL/F values of 12.66, 8.61, and 4.34 L/h' at eGFR 100, 75, 45
 stopifnot(isTRUE(all.equal(round(typ$cl[1:3], 2), c(12.66, 8.61, 4.34))))
 # Results: 'ke1 values of 0.53 h-1 for GG and 0.05 h-1 for GT genotypes'
-stopifnot(round(typ$k1e[1], 2) == 0.53, round(typ$k1e[4], 2) == 0.05)
+stopifnot(round(typ$kin_effect[1], 2) == 0.53, round(typ$kin_effect[4], 2) == 0.05)
 ```
 
 # Single-dose profiles (Study 1 design)
@@ -465,7 +465,7 @@ ind_auc |>
 
 - **Effect-compartment rate constants.** The paper names the effect-compartment
   input and output rate constants `ke1` and `ke2`
-  (`dCe/dt = ke1 * Cc - ke2 * Ce`). In the model file they are `k1e` (input
+  (`dCe/dt = ke1 * Cc - ke2 * Ce`). In the model file they are `kin_effect` (input
   from plasma, following the NONMEM `K1E` notation used in
   `Groenendaal_2007_morphine_rat_eeg`) and `ke0` (loss from the effect
   compartment). Because `ke1` and `ke2` differ, the effect-site concentration

@@ -172,7 +172,7 @@ Onita_2026_flomoxef <- function() {
     # 65%'); it is a derived column with no residual error of its own, and
     # fT > MIC is computed from it by post-processing in the vignette.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ prop(propSd)
   })
 }

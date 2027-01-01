@@ -85,7 +85,7 @@ Patel_2014_etoposide <- function() {
     label("Baseline absolute neutrophil count Circ0 (10^9 cells/L)") # Table 2: Circ0 = 5.45 x10^9/L
     lmtt <- fixed(log(135))
     label("Mean transit time MTT through the maturation chain (h)") # Table 2: MTT = 135 h
-    gamma <- fixed(0.174)
+    pow_feedback <- fixed(0.174)
     label("Feedback exponent gamma on (Circ0/circ) (unitless)") # Table 2: gamma = 0.174
     limax <- fixed(log(1.57))
     label("Maximum inhibitory etoposide effect on proliferation Imax (unitless)") # Table 2: Imax = 1.57
@@ -123,7 +123,7 @@ Patel_2014_etoposide <- function() {
     ktr <- 4 / mtt
 
     edrug <- 1 - imax * Cc / (ic50 + Cc)
-    feed <- abs(circ0 / circ)^gamma
+    feed <- abs(circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * edrug * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

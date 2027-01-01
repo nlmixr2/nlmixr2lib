@@ -398,6 +398,8 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tm50_cl_renal")
+
   ini({
     # -----------------------------------------------------------------------
     # STRUCTURAL PARAMETERS -- Butragueno-Laiseca 2024 Table 4 (selected

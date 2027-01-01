@@ -18,13 +18,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     "damaged_col1",
     "dead"
   )
-  paper_specific_parameters <- c(
-    "alpha_col",
-    "alpha_tob",
-    "betadiff_col",
-    "betadiff_tob",
-    "bl_viable"
-  )
+  paper_specific_parameters <- c("kdiff_biofilm_col", "kdiff_biofilm_tob")
 
   compartmentData <- list(
     viable = list(
@@ -127,18 +121,18 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     bl_viable <- 0.89
     label("Initial relative biovolume of the viable biofilm state (fraction)") # Section 2.2 colistin initial condition; Figure 8B model plateaus at 0.89 (0.81 cannot reach it)
 
-    alpha_tob <- 0.0002
+    kkill_tob <- 0.0002
     label("Tobramycin rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 3.533 ((mL/ug)^3.533/h)") # Table 1, row 'alpha', TOB column
-    betadiff_tob <- 0.2088
+    kdiff_biofilm_tob <- 0.2088
     label("Tobramycin normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', TOB column
     hill_tob <- 3.5330
     label("Tobramycin cooperativity exponent on the bulk concentration, gamma (unitless)") # Table 1, row 'gamma', TOB column
     ktr_tob <- 0.5424
     label("Tobramycin transit rate through the damage cascade, k_tt (1/h)") # Table 1, row 'k_t', TOB column
 
-    alpha_col <- 0.0082
+    kkill_col <- 0.0082
     label("Colistin rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 4.4313 ((mL/ug)^4.4313/h)") # Table 1, row 'alpha', CST column
-    betadiff_col <- 0.3986
+    kdiff_biofilm_col <- 0.3986
     label("Colistin normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', CST column
     hill_col <- 4.4313
     label("Colistin cooperativity exponent on the bulk concentration, gamma (unitless)") # Table 1, row 'gamma', CST column
@@ -154,7 +148,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     # 1 + 2 * sum((-1)^n * exp(-n^2 * beta * t)), the bracket of Eq. 8,
     # evaluated by its large-time series for beta * t >= 1 and by the
     # equivalent small-time (Jacobi-transformed) series below that.
-    btd_tob <- betadiff_tob * t
+    btd_tob <- kdiff_biofilm_tob * t
     fon_tob <- 0
     if (btd_tob >= 1) {
       fon_tob <- 1 + 2 * (-exp(-btd_tob) + exp(-4 * btd_tob) - exp(-9 * btd_tob) + exp(-16 * btd_tob) - exp(-25 * btd_tob) + exp(-36 * btd_tob) - exp(-49 * btd_tob) + exp(-64 * btd_tob))
@@ -167,8 +161,8 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     # rearranged as theta3(t*) * F(t') - (8/pi) * sum_m s_m/m exp(-m^2 beta t'/4) c_m
     # with c_m = sum_n e_n n^2 / (n^2 - m^2/4), e_n = exp(-n^2 beta t*), so the
     # slowly converging part is carried in closed form by F(t').
-    bts_tob <- betadiff_tob * T_EXPOSURE_TOBRAMYCIN
-    btp_tob <- betadiff_tob * max(t - T_EXPOSURE_TOBRAMYCIN, 0)
+    bts_tob <- kdiff_biofilm_tob * T_EXPOSURE_TOBRAMYCIN
+    btp_tob <- kdiff_biofilm_tob * max(t - T_EXPOSURE_TOBRAMYCIN, 0)
     e1_tob <- exp(-1 * bts_tob)
     e2_tob <- exp(-4 * bts_tob)
     e3_tob <- exp(-9 * bts_tob)
@@ -206,7 +200,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     # 1 + 2 * sum((-1)^n * exp(-n^2 * beta * t)), the bracket of Eq. 8,
     # evaluated by its large-time series for beta * t >= 1 and by the
     # equivalent small-time (Jacobi-transformed) series below that.
-    btd_col <- betadiff_col * t
+    btd_col <- kdiff_biofilm_col * t
     fon_col <- 0
     if (btd_col >= 1) {
       fon_col <- 1 + 2 * (-exp(-btd_col) + exp(-4 * btd_col) - exp(-9 * btd_col) + exp(-16 * btd_col) - exp(-25 * btd_col) + exp(-36 * btd_col) - exp(-49 * btd_col) + exp(-64 * btd_col))
@@ -219,8 +213,8 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     # rearranged as theta3(t*) * F(t') - (8/pi) * sum_m s_m/m exp(-m^2 beta t'/4) c_m
     # with c_m = sum_n e_n n^2 / (n^2 - m^2/4), e_n = exp(-n^2 beta t*), so the
     # slowly converging part is carried in closed form by F(t').
-    bts_col <- betadiff_col * T_EXPOSURE_COLISTIN
-    btp_col <- betadiff_col * max(t - T_EXPOSURE_COLISTIN, 0)
+    bts_col <- kdiff_biofilm_col * T_EXPOSURE_COLISTIN
+    btp_col <- kdiff_biofilm_col * max(t - T_EXPOSURE_COLISTIN, 0)
     e1_col <- exp(-1 * bts_col)
     e2_col <- exp(-4 * bts_col)
     e3_col <- exp(-9 * bts_col)
@@ -262,8 +256,8 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     }
 
     # Entry rates into each damage cascade, ks(alpha, beta) * C0^gamma (Eqs. 2 and 8)
-    kill_tob <- alpha_tob * flux_tob * CONC_TOBRAMYCIN_MGL^hill_tob
-    kill_col <- alpha_col * flux_col * CONC_COLISTIN_MGL^hill_col
+    kill_tob <- kkill_tob * flux_tob * CONC_TOBRAMYCIN_MGL^hill_tob
+    kill_col <- kkill_col * flux_col * CONC_COLISTIN_MGL^hill_col
 
     viable(0) <- bl_viable
 

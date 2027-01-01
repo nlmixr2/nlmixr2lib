@@ -41,7 +41,7 @@ sex on CL/F (females have 14% lower CL/F) and on Vc/F (females have 25% lower
 Vc/F), creatinine clearance on CL/F (power exponent 0.32), and body weight
 on Vc/F (power exponent 0.50). ISV on CL/F and Vc/F is reported separately
 for the healthy and RA cohorts and is encoded here as paired structural
-means (`lcl_h` / `lcl_ra`, `lvc_h` / `lvc_ra`) with cohort-specific log-normal
+means (`lcl_healthy` / `lcl_ra`, `lvc_healthy` / `lvc_ra`) with cohort-specific log-normal
 random effects gated by the canonical `DIS_HEALTHY` indicator.
 
 # Population
@@ -82,9 +82,9 @@ from Methods "Pharmacokinetic Model Development" and the Results
 | Equation / parameter             | Value                                | Source location |
 |----------------------------------|--------------------------------------|-----------------|
 | `lka` (Ka)                       | log(12.3) -> 12.3 1/h                | Table 3 row "Ka", footnote b (theta = 2.51) |
-| `lcl_h` (CL/F healthy)           | log(39.7) -> 39.7 L/h (male / CrCL=107) | Table 3 row "CL/F", RSE 2% |
+| `lcl_healthy` (CL/F healthy)           | log(39.7) -> 39.7 L/h (male / CrCL=107) | Table 3 row "CL/F", RSE 2% |
 | `lcl_ra` (CL/F RA)               | log(39.7 * 0.76) -> 30.172 L/h       | Table 3 rows "CL/F" + "theta1 (RA/healthy ratio) = 0.76", RSE 2.9% |
-| `lvc_h` (Vc/F healthy)           | log(146) -> 146 L (male / WT=74)     | Table 3 row "Vc/F", RSE 2.2% |
+| `lvc_healthy` (Vc/F healthy)           | log(146) -> 146 L (male / WT=74)     | Table 3 row "Vc/F", RSE 2.2% |
 | `lvc_ra` (Vc/F RA)               | log(146) -> 146 L                    | Table 3: no disease-state effect on typical Vc/F (only on ISV variance) |
 | `lvp` (Vp/F)                     | log(64.3) -> 64.3 L                  | Table 3 row "Vp/F", RSE 1.1% |
 | `lq` (Q/F)                       | log(3.23) -> 3.23 L/h                | Table 3 row "Q/F", RSE 2.5% |
@@ -94,9 +94,9 @@ from Methods "Pharmacokinetic Model Development" and the Results
 | `cov_sexf_vc` (female on Vc/F)     | log(0.75)                            | Table 3 row "theta4 (female/male ratio on Vc/F) = 0.75", RSE 1.6% |
 | `cov_wt_vc` (WT on Vc/F)           | 0.50                                 | Table 3 row "theta5 (BW exponent on Vc/F) = 0.50", RSE 15.8% |
 | `etalka` variance                | 1.50^2 = 2.25                        | Table 3 "ISV Ka" = 150% |
-| `etalcl_h` variance              | 0.16^2 = 0.0256                      | Table 3 "ISV CL in healthy subjects" = 16% |
+| `etalcl_healthy` variance              | 0.16^2 = 0.0256                      | Table 3 "ISV CL in healthy subjects" = 16% |
 | `etalcl_ra` variance             | 0.26^2 = 0.0676                      | Table 3 "ISV CL in subjects with RA" = 26% |
-| `etalvc_h` variance              | 0.14^2 = 0.0196                      | Table 3 "ISV Vc in healthy subjects" = 14% |
+| `etalvc_healthy` variance              | 0.14^2 = 0.0196                      | Table 3 "ISV Vc in healthy subjects" = 14% |
 | `etalvc_ra` variance             | 0.27^2 = 0.0729                      | Table 3 "ISV Vc in subjects with RA" = 27% |
 | `addSd` (additive residual)      | 0.18 ng/mL                           | Table 3 "Additive residual error SD" = 0.18, RSE 13% |
 | `propSd` (proportional residual) | 0.31                                 | Table 3 "Proportional residual error SD" = 31%, RSE 13% |
@@ -415,8 +415,8 @@ knitr::kable(nca_summary,
   reproduced here.
 - **Disease-state-specific ISV via paired structural means.** The paper
   reports ISV on CL/F and Vc/F separately for healthy and RA cohorts. The
-  packaged model encodes this with paired structural means (`lcl_h` /
-  `lcl_ra`, `lvc_h` / `lvc_ra`) so every eta has its own fixed-effect
+  packaged model encodes this with paired structural means (`lcl_healthy` /
+  `lcl_ra`, `lvc_healthy` / `lvc_ra`) so every eta has its own fixed-effect
   partner (a `checkModelConventions()` requirement). Each subject's
   log-normal random effect is drawn from a 5-dimensional distribution but
   only one of the two CL/F etas and one of the two Vc/F etas multiplies a
@@ -430,7 +430,7 @@ knitr::kable(nca_summary,
 - **Reference covariate values are male / 74 kg / CrCL 107.** The paper's
   Table 3 reports CL/F = 39.7 L/h, Vc/F = 146 L for a typical healthy male
   with body weight 74 kg and creatinine clearance 107 mL/min; the structural
-  parameters `lcl_h`, `lvc_h`, `lcl_ra`, `lvc_ra` are anchored to this
+  parameters `lcl_healthy`, `lvc_healthy`, `lcl_ra`, `lvc_ra` are anchored to this
   reference. Body weight was tested but not retained as a covariate on CL/F;
   serum creatinine was tested but not retained (only the Cockcroft-Gault-
   derived CrCL was significant).

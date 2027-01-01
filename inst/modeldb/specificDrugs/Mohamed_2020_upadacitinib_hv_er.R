@@ -105,7 +105,7 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     label("First-order absorption rate constant Ka, ER formulation (1/h)") # Table S4 'KA ER (1/h)' = 0.100 (95% CI 0.0494-0.203)
     ltlag_er <- log(0.225)
     label("Absorption lag time of both ER input routes (h)") # Table S4 'ALAG1 ER (h)' = 0.225 (95% CI 0.183-0.278)
-    logitffo <- log(0.446 / (1 - 0.446))
+    logitf_first_order <- log(0.446 / (1 - 0.446))
     label("Logit of the fraction of the ER dose absorbed by the first-order route (unitless)") # Table S4 'Fraction of Extended-release Dose Absorbed through First-Order Process (%)' = 44.6 (95% CI 26.7-64.1)
     ld2 <- log(6.11)
     label("Duration of the zero-order ER input into the central compartment (h)") # Table S4 'Zero-Order Infusion duration D2 (h)' = 6.11 (95% CI 2.37-15.8)
@@ -123,7 +123,7 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     etaltlag ~ 0.00011236 # Table S4 'ALAG1 IR' %ISV = 1.06; 0.0106^2
     etalka_er ~ 1.2321 # Table S4 'KA ER' %ISV = 111; 1.11^2
     etaltlag_er ~ 0.218089 # Table S4 'ALAG1 ER' %ISV = 46.7; 0.467^2
-    etalogitffo ~ 1.49 # Table S4 'Variance of the ISV for the Fraction of Extended-release Dose Absorbed through First-Order Process' = 1.49
+    etalogitf_first_order ~ 1.49 # Table S4 'Variance of the ISV for the Fraction of Extended-release Dose Absorbed through First-Order Process' = 1.49
     etald2 ~ 1.4641 # Table S4 'Zero-Order Infusion duration D2' %ISV = 121; 1.21^2
     etalfrel_er ~ 0.0289 # Table S4 relative bioavailability %ISV = 17.0; 0.170^2
 
@@ -150,13 +150,13 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     tlag_ir <- exp(ltlag + etaltlag)
     ka_er <- exp(lka_er + etalka_er)
     tlag_er <- exp(ltlag_er + etaltlag_er)
-    ffo_er <- expit(logitffo + etalogitffo)
+    ffo_er <- expit(logitf_first_order + etalogitf_first_order)
     frel_er <- exp(lfrel_er + etalfrel_er)
 
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- tlag_er * FORM_UPA_ER + tlag_ir * (1 - FORM_UPA_ER)
     frel <- frel_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
-    ffo <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
     d2 <- exp(ld2 + etald2)
 
     kel <- cl / vc
@@ -169,8 +169,8 @@ Mohamed_2020_upadacitinib_hv_er <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

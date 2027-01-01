@@ -55,26 +55,16 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
   dosing <- "lv"
 
   paper_specific_parameters <- c(
-    "kd1",
-    "kd2",
-    "kd4",
-    "kd5",
-    "kd7",
-    "kp1",
-    "kp2",
-    "a23",
-    "a32",
-    "c2",
-    "c3",
-    "c4",
-    "alpha_sat",
-    "k3",
-    "kc1",
-    "kc2",
-    "r2",
-    "volb",
-    "st",
-    "vi"
+    "k_te2_te3",
+    "k_te3_te2",
+    "k_tn_te1",
+    "k_cneg_cpos",
+    "halfsat_squared_te1",
+    "k_crowding_cneg",
+    "k_te1_te2",
+    "k_te2_te1",
+    "sf_tcr_expression",
+    "floor_denominator"
   )
 
   units <- list(
@@ -189,53 +179,53 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # =====================================================================
 
     # --- Natural death / degradation rate constants (Table 1, "day^-1") ---
-    kd1 <- fixed(3.809e-3); label("Naive CD8+ T cell natural death rate constant (1/day)")       # Table 1 k_d1 = 3.809e-3
-    kd2 <- fixed(0.364)   ; label("Adenovirus antigen natural death rate constant (1/day)")      # Table 1 k_d2 = 0.364
-    kd3 <- fixed(1.80e-2) ; label("Blood effector T cell natural death rate constant (1/day)")   # Table 1 k_d3 = 1.80e-2
-    kd4 <- fixed(2.08e-6) ; label("Tumor cell natural death rate constant (1/day)")              # Table 1 k_d4 = 2.08e-6
-    kd5 <- fixed(0.800)   ; label("Tumor effector T cell natural death rate constant (1/day)")   # Table 1 k_d5 = 0.800
-    kd6 <- fixed(0.082)   ; label("Interferon-gamma natural degradation rate constant (1/day)")  # Table 1 k_d6 = 0.082
-    kd7 <- fixed(3.10e-6) ; label("TNF-alpha natural degradation rate constant (1/day)")         # Table 1 k_d7 = 3.10e-6
+    kdeath_tn <- fixed(3.809e-3); label("Naive CD8+ T cell natural death rate constant (1/day)")       # Table 1 k_d1 = 3.809e-3
+    kdeg_lv <- fixed(0.364)   ; label("Adenovirus antigen natural death rate constant (1/day)")      # Table 1 k_d2 = 0.364
+    kdeath_te2 <- fixed(1.80e-2) ; label("Blood effector T cell natural death rate constant (1/day)")   # Table 1 k_d3 = 1.80e-2
+    kdeath_tumor <- fixed(2.08e-6) ; label("Tumor cell natural death rate constant (1/day)")              # Table 1 k_d4 = 2.08e-6
+    kdeath_te3 <- fixed(0.800)   ; label("Tumor effector T cell natural death rate constant (1/day)")   # Table 1 k_d5 = 0.800
+    kdeg_ifng <- fixed(0.082)   ; label("Interferon-gamma natural degradation rate constant (1/day)")  # Table 1 k_d6 = 0.082
+    kdeg_tnfa <- fixed(3.10e-6) ; label("TNF-alpha natural degradation rate constant (1/day)")         # Table 1 k_d7 = 3.10e-6
 
     # --- Proliferation rate constants (Table 1, "day^-1") ---
-    kp1 <- fixed(12.017)  ; label("Lymph-node effector T cell proliferation rate constant from vaccination (1/day)") # Table 1 k_p1 = 12.017
-    kp2 <- fixed(0.5)     ; label("Tumor cell proliferation rate constant (1/day)")              # Table 1 k_p2 = 0.5
-    kp3 <- fixed(5.73e-6) ; label("Tumor effector T cell proliferation rate constant from tumor growth (1/day)") # Table 1 k_p3 = 5.73e-6
+    kgrow_te1 <- fixed(12.017)  ; label("Lymph-node effector T cell proliferation rate constant from vaccination (1/day)") # Table 1 k_p1 = 12.017
+    kgrow_tumor <- fixed(0.5)     ; label("Tumor cell proliferation rate constant (1/day)")              # Table 1 k_p2 = 0.5
+    kgrow_te3 <- fixed(5.73e-6) ; label("Tumor effector T cell proliferation rate constant from tumor growth (1/day)") # Table 1 k_p3 = 5.73e-6
 
     # --- T cell inter-compartment flow rate constants (Table 1, "day^-1") ---
-    a12 <- fixed(5.706)   ; label("Effector T cell flow, lymph node to blood (1/day)")           # Table 1 a_12 = 5.706
-    a21 <- fixed(3.540e-3); label("Effector T cell flow, blood to lymph node (1/day)")           # Table 1 a_21 = 3.540e-3
-    a23 <- fixed(5.546e-2); label("Effector T cell flow, blood to tumor (1/day)")                # Table 1 a_23 = 5.546e-2
-    a32 <- fixed(6.89e-18); label("Effector T cell flow, tumor to blood (1/day)")                # Table 1 a_32 = 6.89e-18
+    k_te1_te2 <- fixed(5.706)   ; label("Effector T cell flow, lymph node to blood (1/day)")           # Table 1 a_12 = 5.706
+    k_te2_te1 <- fixed(3.540e-3); label("Effector T cell flow, blood to lymph node (1/day)")           # Table 1 a_21 = 3.540e-3
+    k_te2_te3 <- fixed(5.546e-2); label("Effector T cell flow, blood to tumor (1/day)")                # Table 1 a_23 = 5.546e-2
+    k_te3_te2 <- fixed(6.89e-18); label("Effector T cell flow, tumor to blood (1/day)")                # Table 1 a_32 = 6.89e-18
 
     # --- Production / transfer rate constants ---
-    c1 <- fixed(2.719e-4) ; label("Naive T cell natural production rate (cells/mm^3/day)")       # Table 1 c_1 = 2.719e-4
-    c2 <- fixed(0.5263)   ; label("Naive T cell to lymph-node effector transfer rate constant (1/day)") # Table 1 c_2 = 0.5263
-    c3 <- fixed(0.8759)   ; label("MHC I negative to positive tumor cell transfer rate constant (1/day)") # Table 1 c_3 = 0.8759
-    c4 <- fixed(2.49e-13) ; label("MHC I positive tumor death rate from tumor effector lysis (mm^3/day)") # Table 1 c_4 = 2.49e-13
+    ksyn_tn <- fixed(2.719e-4) ; label("Naive T cell natural production rate (cells/mm^3/day)")       # Table 1 c_1 = 2.719e-4
+    k_tn_te1 <- fixed(0.5263)   ; label("Naive T cell to lymph-node effector transfer rate constant (1/day)") # Table 1 c_2 = 0.5263
+    k_cneg_cpos <- fixed(0.8759)   ; label("MHC I negative to positive tumor cell transfer rate constant (1/day)") # Table 1 c_3 = 0.8759
+    kkill_cpos <- fixed(2.49e-13) ; label("MHC I positive tumor death rate from tumor effector lysis (mm^3/day)") # Table 1 c_4 = 2.49e-13
 
     # --- Saturation constants ---
-    alpha_sat <- fixed(6.520e10); label("Lymph-node effector T cell saturation constant ((cells/mm^3)^2)") # Table 1 alpha = 6.520e10
-    k1  <- fixed(3.69e-9) ; label("Interferon-gamma saturation constant (mol/mm^3)")           # Table 1 k_1 = 3.69e-9
-    k2  <- fixed(6.924e6) ; label("TNF-alpha saturation constant (mol/mm^3)")                  # Table 1 k_2 = 6.924e6
-    gamma <- fixed(2.905e3); label("Adenovirus antigen saturation constant, RLU per mm^3 (1/mm^3)")          # Table 1 gamma = 2.905e3
+    halfsat_squared_te1 <- fixed(6.520e10); label("Lymph-node effector T cell saturation constant ((cells/mm^3)^2)") # Table 1 alpha = 6.520e10
+    ec50_ifng  <- fixed(3.69e-9) ; label("Interferon-gamma saturation constant (mol/mm^3)")           # Table 1 k_1 = 3.69e-9
+    ec50_tnfa  <- fixed(6.924e6) ; label("TNF-alpha saturation constant (mol/mm^3)")                  # Table 1 k_2 = 6.924e6
+    km_adenovirus_antigen <- fixed(2.905e3); label("Adenovirus antigen saturation constant, RLU per mm^3 (1/mm^3)")          # Table 1 gamma = 2.905e3
 
     # --- Cytokine production rate constants ---
-    k3  <- fixed(2.634e-4); label("Constitutive TNF-alpha production rate constant (mol/day/cell)") # Table 1 k_3 = 2.634e-4
-    kc1 <- fixed(7.295e8) ; label("Cellular interferon-gamma production rate constant (mol/day/cell)") # Table 1 k_c1 = 7.295e8
-    kc2 <- fixed(9.939e8) ; label("Autocrine TNF-alpha production rate constant (mol/day/cell)") # Table 1 k_c2 = 9.939e8
+    ksyn_tnfa_constitutive  <- fixed(2.634e-4); label("Constitutive TNF-alpha production rate constant (mol/day/cell)") # Table 1 k_3 = 2.634e-4
+    ksyn_ifng <- fixed(7.295e8) ; label("Cellular interferon-gamma production rate constant (mol/day/cell)") # Table 1 k_c1 = 7.295e8
+    ksyn_tnfa_autocrine <- fixed(9.939e8) ; label("Autocrine TNF-alpha production rate constant (mol/day/cell)") # Table 1 k_c2 = 9.939e8
 
     # --- Tumor logistic-growth / gene-expression constants ---
-    r2 <- fixed(3.34e-10) ; label("Tumor logistic-growth constant, (k_p2 - k_d4) / carrying capacity (1/cell/day)") # Table 1 r_2 = 3.34e-10
-    beta1 <- fixed(8.79e-6); label("Proportionality constant for TCR-alpha gene expression, arbitrary units (unitless)") # Table 1 beta_1 = 8.79e-6
+    k_crowding_cneg <- fixed(3.34e-10) ; label("Tumor logistic-growth constant, (k_p2 - k_d4) / carrying capacity (1/cell/day)") # Table 1 r_2 = 3.34e-10
+    sf_tcr_expression <- fixed(8.79e-6); label("Proportionality constant for TCR-alpha gene expression, arbitrary units (unitless)") # Table 1 beta_1 = 8.79e-6
 
     # =====================================================================
     # Fixed physiological constants (Results text, NOT Table 1).
     # =====================================================================
-    volb  <- fixed(1.4e3) ; label("Blood compartment volume (mm^3)")   # Results: Vol_b = 1.4e3 mm^3 (ref 39)
+    v_blood  <- fixed(1.4e3) ; label("Blood compartment volume (mm^3)")   # Results: Vol_b = 1.4e3 mm^3 (ref 39)
     v_lymph_node <- fixed(0.25)  ; label("Lymph-node compartment volume (mm^3)") # Results: Vol_ln = 0.25 mm^3 (ref 40)
-    st    <- fixed(6e-7)  ; label("Average size of a B16F10 tumor cell (mm^3)") # Results: s_t = 6e-7 mm^3 (ref 41)
-    vi    <- fixed(1e-7)  ; label("Average size of a T effector cell (mm^3)")   # Results: V_i = 1e-7 mm^3 (ref 42)
+    v_tumor_cell    <- fixed(6e-7)  ; label("Average size of a B16F10 tumor cell (mm^3)") # Results: s_t = 6e-7 mm^3 (ref 41)
+    v_tcell_effector    <- fixed(1e-7)  ; label("Average size of a T effector cell (mm^3)")   # Results: V_i = 1e-7 mm^3 (ref 42)
     # Small-volume regularizer epsilon. The paper describes it only as "a
     # small positive constant" and uses epsilon ~= 0 in the stability
     # analysis; it prints no numeric value. It guards the tumor-fraction
@@ -244,7 +234,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # calibrated single-vaccination simulation the tumor never approaches
     # zero, so epsilon is numerically inert; it is fixed here at a value far
     # below the operative cell / volume magnitudes. See vignette Errata.
-    eps   <- fixed(1e-6)  ; label("Small-volume regularizer epsilon, guards the cells and mm^3 denominators (not stated)") # Results: epsilon "a small positive constant", epsilon ~= 0; value assumed (see Errata)
+    floor_denominator   <- fixed(1e-6)  ; label("Small-volume regularizer epsilon, guards the cells and mm^3 denominators (not stated)") # Results: epsilon "a small positive constant", epsilon ~= 0; value assumed (see Errata)
   })
 
   model({
@@ -253,11 +243,11 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #   C(t)   = cpos + cneg             total tumor cell number
     #   Vol_t  = eps + st*C + vi*te3     tumor compartment volume (mm^3)
     # ===================================================================
-    ctot <- cpos + cneg
-    volt <- eps + st * ctot + vi * te3
+    c_total <- cpos + cneg
+    volt <- floor_denominator + v_tumor_cell * c_total + v_tcell_effector * te3
 
     # Saturable adenovirus-antigen activation term, shared by eqs (1)-(2).
-    lvsat <- lv / (lv + gamma)
+    lvsat <- lv / (lv + km_adenovirus_antigen)
 
     # ===================================================================
     # Impulsive ODE system, Results equations (1)-(9). States in the units
@@ -266,42 +256,42 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # ===================================================================
 
     # (1) Naive CD8+ T cells in blood.
-    d/dt(tn) <- c1 - kd1 * tn - c2 * tn * lvsat
+    d/dt(tn) <- ksyn_tn - kdeath_tn * tn - k_tn_te1 * tn * lvsat
 
     # (2) Effector CD8+ T cells in the lymph node. Activation influx from
     #     blood naive cells, vaccination-driven proliferation gated by the
     #     immune-checkpoint saturation term alpha_sat/(alpha_sat + te1^2),
     #     influx from blood and efflux to blood.
-    d/dt(te1) <- c2 * (tn * volb / v_lymph_node) * lvsat +
-      kp1 * te1 * lvsat * (alpha_sat / (alpha_sat + te1^2)) +
-      a21 * (te2 * volb / v_lymph_node) - a12 * te1
+    d/dt(te1) <- k_tn_te1 * (tn * v_blood / v_lymph_node) * lvsat +
+      kgrow_te1 * te1 * lvsat * (halfsat_squared_te1 / (halfsat_squared_te1 + te1^2)) +
+      k_te2_te1 * (te2 * v_blood / v_lymph_node) - k_te1_te2 * te1
 
     # (3) Adenovirus-induced antigen. Exponential decay between impulses
     #     (eq. (10) adds LV_k at each vaccination time via the event table).
-    d/dt(lv) <- -kd2 * lv
+    d/dt(lv) <- -kdeg_lv * lv
 
     # (4) Effector CD8+ T cells in blood.
-    d/dt(te2) <- -kd3 * te2 + a12 * (te1 * v_lymph_node / volb) - a21 * te2 +
-      a32 * (cneg / (eps + ctot)) * (te3 * volt / volb) - a23 * te2
+    d/dt(te2) <- -kdeath_te2 * te2 + k_te1_te2 * (te1 * v_lymph_node / v_blood) - k_te2_te1 * te2 +
+      k_te3_te2 * (cneg / (floor_denominator + c_total)) * (te3 * volt / v_blood) - k_te2_te3 * te2
 
     # (5) MHC class I positive tumor cells.
-    d/dt(cpos) <- c3 * (ifng / (k1 + ifng)) * cneg - kp2 * cpos -
-      kd4 * cpos - c4 * te3 * (cpos / (eps + ctot))
+    d/dt(cpos) <- k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kgrow_tumor * cpos -
+      kdeath_tumor * cpos - kkill_cpos * te3 * (cpos / (floor_denominator + c_total))
 
     # (6) MHC class I negative tumor cells (logistic growth in the absence of
     #     vaccination; converts to MHC I positive with IFN-gamma assistance).
-    d/dt(cneg) <- -c3 * (ifng / (k1 + ifng)) * cneg - kd4 * cneg +
-      kp2 * cneg - r2 * cneg^2 + 2 * kp2 * cpos
+    d/dt(cneg) <- -k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kdeath_tumor * cneg +
+      kgrow_tumor * cneg - k_crowding_cneg * cneg^2 + 2 * kgrow_tumor * cpos
 
     # (7) Effector CD8+ T cells in the tumor microenvironment.
-    d/dt(te3) <- a23 * (te2 * volb / volt) - a32 * te3 * (cneg / (eps + ctot)) +
-      kp3 * (cpos / (eps + ctot)) * te3 - kd5 * te3
+    d/dt(te3) <- k_te2_te3 * (te2 * v_blood / volt) - k_te3_te2 * te3 * (cneg / (floor_denominator + c_total)) +
+      kgrow_te3 * (cpos / (floor_denominator + c_total)) * te3 - kdeath_te3 * te3
 
     # (8) Interferon-gamma in the tumor.
-    d/dt(ifng) <- -kd6 * ifng + kc1 * te3
+    d/dt(ifng) <- -kdeg_ifng * ifng + ksyn_ifng * te3
 
     # (9) Tumor necrosis factor-alpha in the tumor.
-    d/dt(tnfa) <- -kd7 * tnfa + kc2 * (tnfa / (k2 + tnfa)) * te3 + k3 * te3
+    d/dt(tnfa) <- -kdeg_tnfa * tnfa + ksyn_tnfa_autocrine * (tnfa / (ec50_tnfa + tnfa)) * te3 + ksyn_tnfa_constitutive * te3
 
     # ===================================================================
     # Initial conditions (Results "Model calibration").
@@ -321,10 +311,10 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # beta1. The exact gene-expression equation is not printed; the
     # proportional reading is documented in the vignette Errata.
     # ===================================================================
-    tumor_vol <- st * ctot
-    tumor_cells <- ctot
-    tcr_ln <- beta1 * te1
-    tcr_blood <- beta1 * te2
+    tumor_vol <- v_tumor_cell * c_total
+    tumor_cells <- c_total
+    tcr_ln <- sf_tcr_expression * te1
+    tcr_blood <- sf_tcr_expression * te2
     # Deterministic mechanism model: Wang 2015 reports no inter-subject
     # variability and tabulates no residual-error magnitude, so no eta and
     # no residual-error endpoint are encoded. The states are observed

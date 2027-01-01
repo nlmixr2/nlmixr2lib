@@ -91,7 +91,7 @@ Bartels_2021_indacaterol <- function() {
     # Table 5 reports Fr, the fraction absorbed by the zero-order route. The
     # canonical logitffo is the complementary first-order fraction, so
     # logitffo = logit(1 - Fr) = -logit(Fr); see the eta line below.
-    logitffo <- qlogis(1 - 0.33); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 IND 'Fraction absorbed via zero-order absorption, Fr' 0.33 (RSE 15%)
+    logitf_first_order <- qlogis(1 - 0.33); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 IND 'Fraction absorbed via zero-order absorption, Fr' 0.33 (RSE 15%)
 
     # Covariate effects: Table 5 IND column. Continuous covariates are power
     # functions of WT / 75 kg (Sect. 2.4 Eq. 1); categorical ones are
@@ -112,7 +112,7 @@ Bartels_2021_indacaterol <- function() {
     # BSV on Fr, taken as normal on the logit scale (see vignette). Because
     # logit(1 - Fr) = -logit(Fr) and the eta is symmetric, the variance on
     # logitffo equals the variance on logit(Fr).
-    etalogitffo ~ 1.44 # Table 5 IND 'BSV on Fr' SD 1.2
+    etalogitf_first_order ~ 1.44 # Table 5 IND 'BSV on Fr' SD 1.2
 
     # Residual error: Table 5 lists only the proportional component for the
     # final IND model (the base-model additive term, Online Resource 4, was
@@ -129,7 +129,7 @@ Bartels_2021_indacaterol <- function() {
     vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -145,9 +145,9 @@ Bartels_2021_indacaterol <- function() {
     # with the same amt: one on cmt = "central" with rate = -2 (the zero-order
     # fraction Fr = 1 - ffo, infused over d1) and one on cmt = "depot" (the
     # first-order fraction ffo, which starts once the zero-order input ends).
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- d1
 
     Cc <- 1000 * central / vc

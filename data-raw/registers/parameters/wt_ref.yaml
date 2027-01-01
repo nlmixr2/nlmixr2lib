@@ -7,5 +7,14 @@ example_models:
 - AbdullahKoolmees_2024_posaconazole_pbpk.R
 - Chakravartula_2024_fentanyl_pk_pediatric.R
 - Kim_2016_piperacillin.R
+former_names:
+- name: sbw
+  now: wt_ref
+  models: 1
+  step: short-names
+- name: wt
+  now: wt_ref
+  models: 1
+  step: short-names
 gloss: canonical reference body weight
 section: Paper-named mechanistic parameters

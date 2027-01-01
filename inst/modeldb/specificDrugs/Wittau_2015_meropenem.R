@@ -14,8 +14,6 @@ Wittau_2015_meropenem <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lfsc")
-
   compartmentData <- list(
     central = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "meropenem", units = "mg", specimen = "plasma", verified = FALSE)
@@ -113,7 +111,7 @@ Wittau_2015_meropenem <- function() {
     # Ccortical / Ccancellous outputs), which uses the same ratio-scaling
     # construction.
     # =========================================================================
-    lfsc <- log(0.721); label("Subcutaneous-tissue:plasma AUC ratio FSC (unitless)")                 # Table 2 row 'Ratio of AUC values in subcutaneous tissue and plasma'
+    lkp_subcutaneous_tissue <- log(0.721); label("Subcutaneous-tissue:plasma AUC ratio FSC (unitless)")                 # Table 2 row 'Ratio of AUC values in subcutaneous tissue and plasma'
     lkp_peritoneal_fluid <- log(0.943); label("Peritoneal-fluid:plasma AUC ratio FPF (unitless)")                    # Table 2 row 'Ratio of AUC values in peritoneal fluid and plasma'
 
     # =========================================================================
@@ -140,7 +138,7 @@ Wittau_2015_meropenem <- function() {
     etalq   ~ log(1 + 1.79^2)  # CV   179%  - Table 2 'Distribution clearance' BSV
     etalvc  ~ 0.010758    # CV  10.4% -> log(0.104^2  + 1) = 0.010758 - Table 2 'Volume of distribution of central compartment' BSV
     etalvp  ~ 0.001779    # CV  4.22% -> log(0.0422^2 + 1) = 0.001779 - Table 2 'Volume of distribution of peripheral compartment' BSV
-    etalfsc ~ log(1 + 1.12^2)  # CV   112%  - Table 2 'Ratio of AUC values in subcutaneous tissue and plasma' BSV
+    etalkp_subcutaneous_tissue ~ log(1 + 1.12^2)  # CV   112%  - Table 2 'Ratio of AUC values in subcutaneous tissue and plasma' BSV
     etalkp_peritoneal_fluid ~ log(1 + 0.311^2)  # CV  31.1%  - Table 2 'Ratio of AUC values in peritoneal fluid and plasma' BSV
 
     # =========================================================================
@@ -175,7 +173,7 @@ Wittau_2015_meropenem <- function() {
     # -----------------------------------------------------------------------
     # 2. Site-to-plasma AUC ratios (no body-size dependence in the source).
     # -----------------------------------------------------------------------
-    fsc <- exp(lfsc + etalfsc)
+    kp_subcutaneous_tissue <- exp(lkp_subcutaneous_tissue + etalkp_subcutaneous_tissue)
     kp_peritoneal_fluid <- exp(lkp_peritoneal_fluid + etalkp_peritoneal_fluid)
 
     # -----------------------------------------------------------------------
@@ -198,7 +196,7 @@ Wittau_2015_meropenem <- function() {
     #    'Structural model' paragraph 1; Table 2 footnote d).
     # -----------------------------------------------------------------------
     Cc  <- central / vc
-    Csc <- fsc * Cc
+    Csc <- kp_subcutaneous_tissue * Cc
     Cpf <- kp_peritoneal_fluid * Cc
 
     Cc  ~ add(addSd)     + prop(propSd)

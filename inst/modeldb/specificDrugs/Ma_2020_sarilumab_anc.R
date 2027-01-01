@@ -245,7 +245,8 @@ Ma_2020_sarilumab_anc <- function() {
 
     kin <- kout * rbase
 
-    eff <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    eff <- emax * max(Cc, 0)^hill / (ec50^hill + max(Cc, 0)^hill)
 
     d/dt(effect) <- kin - kout * (1 + eff) * effect
     effect(0)    <- rbase

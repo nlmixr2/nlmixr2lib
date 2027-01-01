@@ -1,19 +1,21 @@
 names:
 - prob_acpr28
-role: Probability (0..1) that a malaria patient achieves PCR-adjusted adequate clinical
-  and parasitological response at day 28 (ACPR28) after treatment, in a static landmark
-  exposure-response logistic model. ACPR28 is the WHO antimalarial efficacy endpoint;
-  PCR genotyping distinguishes recrudescence (a failure) from a new infection (not
-  a failure).
+role: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is
+  documentation, not a gate. The probability that a malaria patient achieves a PCR-adjusted
+  adequate clinical and parasitological response at day 28 (ACPR28) by the WHO definition:
+  no parasitaemia on day 28, irrespective of temperature, without earlier treatment failure,
+  where recurrent parasitaemia that PCR genotyping (MSP1, MSP2, GluRP) identifies as a new
+  infection does not count as failure.'
 source_aliases:
-- alias: pACPR
-  note: '`pACPR`, `p(ACPR28)`, `probability of ACPR28` (Macintyre 2017).'
-  from: header
-example_models: Macintyre_2017_artefenomel_piperaquine_acpr28.R
-notes: A probability output in `[0, 1]`, shape-validated by `conv$probOutputRegex`;
-  this entry is its documentation. **The follow-up day and whether the response is
-  PCR-adjusted are part of the endpoint**; a day 42 or PCR-unadjusted response needs
-  its own name. Distinct from `prob_parasitological_cure`, a single test-of-cure blood
-  or stool conversion, and from the `parasites` state, a continuous parasite density.
-gloss: canonical PCR-adjusted day-28 antimalarial cure probability output
+- alias: ACPR28
+  note: '`ACPR28`, ''PCR-adjusted ACPR at Day 28'' (Adoke 2021).'
+example_models:
+- Adoke_2021_ferroquine_artefenomel_acpr28.R
+notes: 'An efficacy (cure) probability, so a higher value is better. Founding model: logistic
+  regression on the day 7 ferroquine and artefenomel concentrations, baseline parasitaemia
+  and study-site group. Distinct from the crude (PCR-unadjusted) ACPR, in which any recurrence
+  counts as failure, and from ACPR at other days (day 42, day 63), which take their own endpoint
+  tokens.'
+gloss: probability of a PCR-adjusted adequate clinical and parasitological response at day
+  28
 section: Paper-specific PD-endpoint output states

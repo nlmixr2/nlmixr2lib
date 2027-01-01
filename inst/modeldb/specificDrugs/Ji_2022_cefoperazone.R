@@ -109,7 +109,7 @@ Ji_2022_cefoperazone <- function() {
 
     # Total and unbound plasma concentrations (mg/L = ug/mL)
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

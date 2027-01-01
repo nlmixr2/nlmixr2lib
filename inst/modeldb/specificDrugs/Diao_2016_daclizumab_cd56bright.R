@@ -75,6 +75,8 @@ Diao_2016_daclizumab_cd56bright <- function() {
     baseline_cd56bright_nk_pct = list(median = 0.6, mean = 0.75)
   )
 
+  paper_specific_parameters <- c("lcd56_kin", "lcd56_smax", "lcd56_ec50", "cd56baseline")
+
   ini({
     # ----------------------------------------------------------------------
     # PK backbone (copied verbatim from Othman_2014_daclizumab.R).

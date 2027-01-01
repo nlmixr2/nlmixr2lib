@@ -12,14 +12,6 @@ Hosseini_2024_flt3lfc_cyno <- function() {
   # TMDD mechanism; the paper's CRp and CRpR. The canonical `complex` supplies
   # only one slot, so both carry explicit paper-mechanistic names.
   paper_specific_compartments <- c("complex_sb", "complex_db")
-  paper_specific_parameters <- c(
-    "clp",
-    "kd1",
-    "kd2",
-    "kon1",
-    "kon2"
-  )
-
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -73,20 +65,20 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     v_plasma     <- fixed(0.09);    label("Plasma volume (L)")                                          # Table S2 Vplasma, cyno fit from data
     v_lymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
     visf        <- fixed(0.579);   label("Total interstitial fluid volume (L)")                        # Table S2 ISF, cyno fit from data; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
-    kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
+    f_isf_available          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     q_lymph_total        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
-    clp         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
-    sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
-    sigma_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
-    sigma_l <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
+    cl_nonspecific         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
+    reflection_vascular_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
+    reflection_vascular_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
+    reflection_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
 
     # ---- FLT3 target turnover and binding (Table S2, Cyno column) ----
     rbase_target <- fixed(11.3);   label("Baseline free FLT3 receptor concentration in plasma (nM)")   # Table S2 CR,0, fit from data
     kdeg         <- fixed(0.016);  label("Turnover rate constant of FLT3 receptors and of all drug-receptor complexes (1/h)") # Table S2 kdeg, fit from data; supplement repeated assignment kint = kdeg_central
-    kon1         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
-    kd1          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
-    kon2         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
-    kd2          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
+    kon_complex_sb         <- fixed(0.1);    label("Association rate constant, drug to first FLT3 receptor (1/(nM*h))")  # Table S2 kon1, assumption
+    kd_complex_sb          <- fixed(9);      label("Equilibrium dissociation constant, drug to first FLT3 receptor (nM)") # Table S2 KD1, Verstraete 2011
+    kon_complex_db         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
+    kd_complex_db          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
 
     # ---- Expansion of the total FLT3 receptor pool (Table S2, Cyno column) ----
     vmax_prolif <- fixed(1.90e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif, fit from data
@@ -101,8 +93,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     # Off-rates from the reported affinities. The supplement writes the
     # dissociation flux as kon*KD*complex, so koff = kon * KD.
-    koff1 <- kon1 * kd1                                       # 0.9  1/h
-    koff2 <- kon2 * kd2                                       # 0.72 1/h
+    koff1 <- kon_complex_sb * kd_complex_sb                                       # 0.9  1/h
+    koff2 <- kon_complex_db * kd_complex_db                                       # 0.72 1/h
 
     # Complex internalisation equals free-receptor turnover
     # (supplement repeated assignment kint_1h = kdeg_central_1h).
@@ -121,8 +113,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     # "Vleaky_L = 0.35*ISF_L*Kp", "L_tight_Lh = 0.33*L_Lh" and
     # "L_leaky_Lh = 0.67*L_Lh" -- which is the Cao 2013 convention already used
     # by Yuan_2019_concizumab.
-    vtight <- 0.65 * visf * kp
-    vleaky <- 0.35 * visf * kp
+    vtight <- 0.65 * visf * f_isf_available
+    vleaky <- 0.35 * visf * f_isf_available
     ltight <- 0.33 * q_lymph_total
     lleaky <- 0.67 * q_lymph_total
 
@@ -134,39 +126,39 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     cp_nM      <- cp_ugL / mw_ug_nmol
 
     # Mass-action binding fluxes (nM/h)
-    bind1 <- kon1 * cp_nM * target - koff1 * complex_sb
-    bind2 <- kon2 * complex_sb * target - koff2 * complex_db
+    bind1 <- kon_complex_sb * cp_nM * target - koff1 * complex_sb
+    bind2 <- kon_complex_db * complex_sb * target - koff2 * complex_db
 
     # Receptor occupancy. Each double-bound complex sequesters two receptors,
     # so it is counted twice in the total pool (Eq 6).
-    target_tot <- target + complex_sb + 2 * complex_db
-    ro_sb <- complex_sb / max(target_tot, 1e-18) * 100                    # Eq 7
-    ro_db <- 2 * complex_db / max(target_tot, 1e-18) * 100                # Eq 5
-    ro    <- (1 - target / max(target_tot, 1e-18)) * 100                  # Eq 8
+    target_total <- target + complex_sb + 2 * complex_db
+    ro_sb <- complex_sb / max(target_total, 1e-18) * 100                    # Eq 7
+    ro_db <- 2 * complex_db / max(target_total, 1e-18) * 100                # Eq 5
+    ro    <- (1 - target / max(target_total, 1e-18)) * 100                  # Eq 8
 
     # Fractional double-bound occupancy driving expansion. Floored at zero so
     # solver round-off below zero cannot raise a negative base to a fractional
     # power (the supplement applies the same guard as real(max(0, .)) in its
     # PD block).
     rodb_frac <- max(ro_db / 100, 0)
-    expansion <- target_tot * vmax_prolif * rodb_frac^hill_prolif /
+    expansion <- target_total * vmax_prolif * rodb_frac^hill_prolif /
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- Drug disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
     d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
-      (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_leaky) * lleaky * cp_ugL +
+      (1 - reflection_vascular_tight) * ltight * cp_ugL -
+      (1 - reflection_vascular_leaky) * lleaky * cp_ugL +
       q_lymph_total * clymph_ugL -
-      clp * cp_ugL
+      cl_nonspecific * cp_ugL
 
-    d/dt(tight) <- (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_l) * ltight * ctight_ugL
+    d/dt(tight) <- (1 - reflection_vascular_tight) * ltight * cp_ugL -
+      (1 - reflection_lymph) * ltight * ctight_ugL
 
-    d/dt(leaky) <- (1 - sigma_leaky) * lleaky * cp_ugL -
-      (1 - sigma_l) * lleaky * cleaky_ugL
+    d/dt(leaky) <- (1 - reflection_vascular_leaky) * lleaky * cp_ugL -
+      (1 - reflection_lymph) * lleaky * cleaky_ugL
 
-    d/dt(lymph) <- (1 - sigma_l) * ltight * ctight_ugL +
-      (1 - sigma_l) * lleaky * cleaky_ugL -
+    d/dt(lymph) <- (1 - reflection_lymph) * ltight * ctight_ugL +
+      (1 - reflection_lymph) * lleaky * cleaky_ugL -
       q_lymph_total * clymph_ugL
 
     # ---- Target and complexes in plasma (Eq 2-4) ----
@@ -182,6 +174,6 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     RO      <- ro
     ROsb    <- ro_sb
     ROdb    <- ro_db
-    Rtot    <- target_tot
+    Ctarget_total    <- target_total
   })
 }

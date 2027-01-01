@@ -11,10 +11,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
   )
   vignette <- "Kaushal_2024_mRNA0184"
   paper_specific_compartments <- c("rel2vlk", "rel2vlk_p")
-  paper_specific_parameters <- c(
-    "lcl20",
-    "lk50"
-  )
+  paper_specific_parameters <- c("lkprot")
 
   units <- list(
     time = "h",
@@ -88,17 +85,17 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # plasma-2 (K23) and plasma-2 -> tissue (K32) directions.
     # =====================================================================
     lvc   <- fixed(log(112)); label("V1, Rel2-vlk mRNA volume of distribution in plasma, shared by both plasma compartments (mL)") # Table 1, fixed from a prior estimation run
-    lcl12 <- log(258);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 1 tvCL, SE 25.3%
-    lcl20 <- log(42.4);       label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 1 tvCL2, SE 5.85%
+    lcl_plasma_tissue <- log(258);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 1 tvCL, SE 25.3%
+    lcl_tissue <- log(42.4);       label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 1 tvCL2, SE 5.85%
     lvp   <- log(160);        label("V2, Rel2-vlk mRNA volume of distribution in tissue / target site (mL)")                        # Table 1 tvV2, SE 34.1%
-    lcl23 <- log(9.86);       label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 1 tvCL3, SE 1.22%
+    lcl_tissue_plasma_delayed <- log(9.86);       label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 1 tvCL3, SE 1.22%
 
     # IIV on the mRNA PK parameters (Table 1 eta rows). Phoenix NLME
     # reports the Omega diagonal as VARIANCES on the log scale, which is
     # the scale nlmixr2 expects here; see vignette Assumptions.
-    etalcl12 ~ 0.266   # Table 1 etaCL,  SE 0.106, shrinkage 36.8%
+    etalcl_plasma_tissue ~ 0.266   # Table 1 etaCL,  SE 0.106, shrinkage 36.8%
     etalvp   ~ 1.06    # Table 1 etaV2,  SE 0.253, shrinkage 23.9%
-    etalcl23 ~ 0.171   # Table 1 etaCL3, SE 0.034, shrinkage 16.6%
+    etalcl_tissue_plasma_delayed ~ 0.171   # Table 1 etaCL3, SE 0.034, shrinkage 16.6%
 
     # Proportional residual SD on Rel2-vlk mRNA (Table 1, SE 0.080;
     # eps-shrinkage 12.3%).
@@ -141,11 +138,11 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     lvc_prot <- fixed(log(163));   label("Vc, Rel2-vlk protein volume of distribution in plasma / central compartment (mL)")                        # Table 1 tvVc, fixed from a prior estimation run
     lvp_prot <- log(364);          label("Vp, Rel2-vlk protein volume of distribution in tissue / peripheral compartment (mL)")                     # Table 1 tvVp, SE 42.7%
     lkprot   <- log(25.5);         label("Kprot, symmetric central <-> peripheral intercompartmental clearance of Rel2-vlk protein (mL/h)")         # Table 1 tvKprot, SE 5.21%
-    lk50     <- log(4.58);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 1 tvK50, SE 0.491
+    lcl_rel2vlk     <- log(4.58);         label("K50, first-order elimination clearance of Rel2-vlk protein from the central compartment (mL/h)")          # Table 1 tvK50, SE 0.491
     lslope   <- log(0.540);        label("Slope, Rel2-vlk protein production per unit effect-compartment mRNA concentration (mL/h)")                # Table 1 tvSlope, SE 0.106
 
     # IIV on the PD parameters (Table 1 eta rows, variances as above).
-    etalk50   ~ 0.073  # Table 1 etaK50,   SE 0.065, shrinkage 14.5%
+    etalcl_rel2vlk   ~ 0.073  # Table 1 etaK50,   SE 0.065, shrinkage 14.5%
     etalslope ~ 0.417  # Table 1 etaSlope, SE 0.160, shrinkage 2.76%
 
     # Proportional residual SD on Rel2-vlk protein (Table 1, SE 0.027;
@@ -158,16 +155,16 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # Individual parameters.
     # ------------------------------------------------------------------
     vc    <- exp(lvc)
-    cl12  <- exp(lcl12 + etalcl12)
-    cl20  <- exp(lcl20)
+    cl_plasma_tissue  <- exp(lcl_plasma_tissue + etalcl_plasma_tissue)
+    cl_tissue  <- exp(lcl_tissue)
     vp    <- exp(lvp + etalvp)
-    cl23  <- exp(lcl23 + etalcl23)
+    cl_tissue_plasma_delayed  <- exp(lcl_tissue_plasma_delayed + etalcl_tissue_plasma_delayed)
 
     ke0   <- exp(lke0)
     vcp   <- exp(lvc_prot)
     vpp   <- exp(lvp_prot)
     kprot <- exp(lkprot)
-    k50   <- exp(lk50 + etalk50)
+    cl_rel2vlk   <- exp(lcl_rel2vlk + etalcl_rel2vlk)
     slope <- exp(lslope + etalslope)
 
     # ------------------------------------------------------------------
@@ -176,11 +173,11 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # Both plasma compartments share vc (= V1). State expressions are
     # written inline inside d/dt() on purpose.
     # ------------------------------------------------------------------
-    d/dt(central)     <- -cl12 * (central / vc)
-    d/dt(peripheral1) <-  cl12 * (central / vc) -
-      cl23 * (peripheral1 / vp) + cl23 * (peripheral2 / vc) -
-      cl20 * (peripheral1 / vp)
-    d/dt(peripheral2) <-  cl23 * (peripheral1 / vp) - cl23 * (peripheral2 / vc)
+    d/dt(central)     <- -cl_plasma_tissue * (central / vc)
+    d/dt(peripheral1) <-  cl_plasma_tissue * (central / vc) -
+      cl_tissue_plasma_delayed * (peripheral1 / vp) + cl_tissue_plasma_delayed * (peripheral2 / vc) -
+      cl_tissue * (peripheral1 / vp)
+    d/dt(peripheral2) <-  cl_tissue_plasma_delayed * (peripheral1 / vp) - cl_tissue_plasma_delayed * (peripheral2 / vc)
 
     # ------------------------------------------------------------------
     # Hypothetical effect compartment (carried as a CONCENTRATION, the
@@ -195,7 +192,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # first-order elimination from the central compartment.
     # ------------------------------------------------------------------
     d/dt(rel2vlk)   <- slope * effect -
-      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - k50 * (rel2vlk / vcp)
+      kprot * (rel2vlk / vcp - rel2vlk_p / vpp) - cl_rel2vlk * (rel2vlk / vcp)
     d/dt(rel2vlk_p) <- kprot * (rel2vlk / vcp - rel2vlk_p / vpp)
 
     # ------------------------------------------------------------------

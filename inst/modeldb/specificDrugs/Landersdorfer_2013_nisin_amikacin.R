@@ -27,7 +27,18 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c(
+    "lkkill_nisin_resistant",
+    "mgt_base",
+    "log10mf_is",
+    "log10mf_rs",
+    "log10mf_sr",
+    "log10mf_ir",
+    "log10mf_rr",
+    "fk12_rs_sr",
+    "fk12_ir",
+    "fk12_rr"
+  )
 
   compartmentData <- list(
     bact_susceptible_susceptible1 = list(
@@ -196,11 +207,11 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # =============================================================
     # Nisin killing -- second-order in nisin concentration
     # =============================================================
-    lk2s <- log(5.67)
+    lkkill_nisin_susceptible <- log(5.67)
     label("Second-order nisin killing rate constant, Nis-S populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2i <- log(0.0664)
+    lkkill_nisin_intermediate <- log(0.0664)
     label("Second-order nisin killing rate constant, Nis-I populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
-    lk2r <- log(0.00691)
+    lkkill_nisin_resistant <- log(0.00691)
     label("Second-order nisin killing rate constant, Nis-R populations (L/(mg*h))")  # Landersdorfer 2013 Table 1
 
     # =============================================================
@@ -230,9 +241,9 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   model({
     # 0. Back-transform log-scale parameters.
     k21    <- exp(lk21)
-    k2s    <- exp(lk2s)
-    k2i    <- exp(lk2i)
-    k2r    <- exp(lk2r)
+    kkill_nisin_susceptible    <- exp(lkkill_nisin_susceptible)
+    kkill_nisin_intermediate    <- exp(lkkill_nisin_intermediate)
+    kkill_nisin_resistant    <- exp(lkkill_nisin_resistant)
     kkill_s <- exp(lkkill_s)
     kkill_r <- exp(lkkill_r)
     kc50   <- exp(lkc50)
@@ -279,12 +290,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    killing rate applies to state 1 and state 2 of each
     #    population (Eq 4 for state 2 includes the same killing term
     #    as Eq 2 for state 1).
-    kill_ss <- k2s * CONC_NISIN_MGL + kkill_s * Fami
-    kill_is <- k2i * CONC_NISIN_MGL + kkill_s * Fami
-    kill_rs <- k2r * CONC_NISIN_MGL + kkill_s * Fami
-    kill_sr <- k2s * CONC_NISIN_MGL + kkill_r * Fami
-    kill_ir <- k2i * CONC_NISIN_MGL + kkill_r * Fami
-    kill_rr <- k2r * CONC_NISIN_MGL + kkill_r * Fami
+    kill_ss <- kkill_nisin_susceptible * CONC_NISIN_MGL + kkill_s * Fami
+    kill_is <- kkill_nisin_intermediate * CONC_NISIN_MGL + kkill_s * Fami
+    kill_rs <- kkill_nisin_resistant * CONC_NISIN_MGL + kkill_s * Fami
+    kill_sr <- kkill_nisin_susceptible * CONC_NISIN_MGL + kkill_r * Fami
+    kill_ir <- kkill_nisin_intermediate * CONC_NISIN_MGL + kkill_r * Fami
+    kill_rr <- kkill_nisin_resistant * CONC_NISIN_MGL + kkill_r * Fami
 
     # 7. Two-state life-cycle ODEs per population (Eqs 2 and 4 for SS;
     #    the analogous equations for the other 5 populations follow
@@ -312,7 +323,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    frequencies; the Nis-S/Ami-S population takes the remainder.
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid.
-    total0  <- 10^log10_cfu0
+    cfu0_total  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_rs <- 10^log10mf_rs
     frac_sr <- 10^log10mf_sr
@@ -320,12 +331,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     frac_rr <- 10^log10mf_rr
     frac_ss <- 1 - frac_is - frac_rs - frac_sr - frac_ir - frac_rr
 
-    bact_susceptible_susceptible1(0)  <- total0 * frac_ss
-    bact_intermediate_susceptible1(0) <- total0 * frac_is
-    bact_resistant_susceptible1(0)    <- total0 * frac_rs
-    bact_susceptible_resistant1(0)    <- total0 * frac_sr
-    bact_intermediate_resistant1(0)   <- total0 * frac_ir
-    bact_resistant_resistant1(0)      <- total0 * frac_rr
+    bact_susceptible_susceptible1(0)  <- cfu0_total * frac_ss
+    bact_intermediate_susceptible1(0) <- cfu0_total * frac_is
+    bact_resistant_susceptible1(0)    <- cfu0_total * frac_rs
+    bact_susceptible_resistant1(0)    <- cfu0_total * frac_sr
+    bact_intermediate_resistant1(0)   <- cfu0_total * frac_ir
+    bact_resistant_resistant1(0)      <- cfu0_total * frac_rr
 
     # 9. Observation: log10 total viable count (CFU/mL).
     #    A 1 CFU/mL floor mirrors the experimental limit of counting

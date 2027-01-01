@@ -154,12 +154,12 @@ Every `ini()` entry carries an in-file comment naming its source location.
 | `lhill` | log(0.360) | log(0.324) | Table 1 `Hill` |
 | `lkon` | log(0.406) | log(0.386) | Table 1 `kon`, mL/(ug h) = L/(mg h) |
 | `lkoff` | log(0.0139) FIXED | log(0.0139) FIXED | Table 1 `koff`; 50 h half-life from Mohamed 2012 |
-| `lar50` (AS50) | log(0.861) | log(1.18) | Table 1 `AS50` |
+| `lec50_adaptive_resistance` (AS50) | log(0.861) | log(1.18) | Table 1 `AS50` |
 | `addSd` / `addSd_log_cfu_invitro` | 0.869 | 0.877 | Table 1 `RES vitro` |
 | `addSd_log_cfu_thigh` | -- | 0.621 | Table 1 `RES vivo` |
 | `fu` | -- | 0.02 FIXED | Methods, "PK/PD model for in vivo data" |
 | `mic`, `mic_thigh` | 0.008 FIXED | 0.008 FIXED | Supplementary Table S1 (ATCC 29213); design input |
-| `linoc`, `linoc_thigh` | log(1e6) FIXED | log(1e6) FIXED | Design input; Figure 2 median starting inoculum about 6 log10 CFU/mL |
+| `linoculum`, `linoculum_thigh` | log(1e6) FIXED | log(1e6) FIXED | Design input; Figure 2 median starting inoculum about 6 log10 CFU/mL |
 
 # Checks against values stated in the text
 
@@ -301,7 +301,7 @@ ev_fig2 <- bind_rows(
   arrange(id, time, desc(evid))
 
 params_fig2 <- fig2 |>
-  transmute(id, mic, linoc = log(10^start_value))
+  transmute(id, mic, linoculum = log(10^start_value))
 
 sim_fig2 <- solve_df(mod_invitro_tv, ev_fig2, params = params_fig2) |>
   left_join(fig2 |> select(id, panel), by = "id")
@@ -376,7 +376,7 @@ ev_vpc <- bind_rows(
 
 sim_vpc <- solve_df(
   mod_invitro, ev_vpc,
-  params = c(mic = 0.008, linoc = log(10^5.5))
+  params = c(mic = 0.008, linoculum = log(10^5.5))
 )
 
 vpc_sum <- sim_vpc |>
@@ -433,7 +433,7 @@ ev_thigh <- tidyr::expand_grid(
 # growth parameters, as in the source "Prediction of in vivo efficacy" step.
 params_invitro_pred <- c(
   lemax = log(4.10), lec50_thigh = log(1), cov_mic_ec50 = 0.160,
-  lhill = log(0.360), lkon = log(0.406), lar50 = log(0.861)
+  lhill = log(0.360), lkon = log(0.406), lec50_adaptive_resistance = log(0.861)
 )
 
 sim_thigh <- bind_rows(
@@ -532,8 +532,8 @@ other articles.
   inoculum and did not estimate a typical value. Both files default to 10^6 CFU
   (per mL in vitro, per g in the thigh). That is close to the median starting
   inoculum drawn in Figure 2, and within the 1.6e5 to 2.0e7 CFU/mL in vitro and
-  8.0e4 to 1.3e7 CFU per thigh in vivo ranges. Override `linoc` /
-  `linoc_thigh`.
+  8.0e4 to 1.3e7 CFU per thigh in vivo ranges. Override `linoculum` /
+  `linoculum_thigh`.
 * **MIC is a design input.** EC50 depends on the strain MIC (Eq 6). The default
   is 0.008 mg/L (S. aureus ATCC 29213). Override `mic` / `mic_thigh` per
   simulated strain, for example with a per-id `params` data frame as above.

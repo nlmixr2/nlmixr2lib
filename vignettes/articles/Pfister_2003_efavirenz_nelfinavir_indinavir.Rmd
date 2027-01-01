@@ -73,7 +73,7 @@ collects them.
 
 | Model | Parameter / equation | Value | Source location |
 |-------|----------------------|-------|-----------------|
-| all PK | `fq` (hepatic plasma flow $Q$) | 50 L/h, fixed | Methods p. 132 |
+| all PK | `q_liver` (hepatic plasma flow $Q$) | 50 L/h, fixed | Methods p. 132 |
 | all PK | `egut` ($1 - F_{gut}$) | 0, fixed | Methods p. 132 ('Fgut was arbitrarily fixed to unity') |
 | all PK | well-stirred $CL$, $F_{hep}$; one compartment, first-order absorption | n/a | Methods p. 132 |
 | all PK | IIV $P_i = P \exp(\eta_i)$; covariates linear on the typical value | n/a | Methods p. 132 |

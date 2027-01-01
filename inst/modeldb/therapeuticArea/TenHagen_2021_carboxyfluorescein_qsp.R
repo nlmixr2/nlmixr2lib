@@ -52,11 +52,10 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
   dosing <- c("cp_sys", "cpdds_sys")
 
   paper_specific_parameters <- c(
-    "lPS",
-    "lTT",
-    "lve",
-    "VpS",
-    "VpT"
+    "lf_volume_extravascular_tumor",
+    "lk_cp_sys_ct_sys",
+    "lk_ct_sys_cp_sys",
+    "lrelease_time_liposome"
   )
 
   units <- list(
@@ -147,41 +146,41 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     # log-normal variance; the computed value is given in each comment.
     # =====================================================================
 
-    lPS <- log(0.012)
+    lps_tumor <- log(0.012)
     label("Vascular permeability-surface area product (1/s)") # Table S2 PS = 0.012 1/s; Table S4 0.012 +/- 0.005
 
-    lTT <- log(5.0)
+    lmtt_tumor <- log(5.0)
     label("Tissue transit time of tumour segment (s)") # Table S2 TT = 5.0 s; Table S4 5.0 +/- 0.5
 
     lvp <- log(0.23)
     label("Tumour plasma volume fraction, imaging window (unitless)") # Table S2 vp = 0.23; Table S4 0.23 +/- 0.07
 
-    lve <- log(0.71)
+    lf_volume_extravascular_tumor <- log(0.71)
     label("Tumour extravascular volume fraction, imaging window (unitless)") # Table S2 ve = 0.71; Table S4 0.71 +/- 0.09
 
     lvd <- log(8.99)
     label("Initial volume of distribution, free drug (mL)") # Table S2 VD = 8.99 mL; Table S4 8.99 +/- 0.58
 
-    lkp <- log(1.29e-3)
+    lk_cp_sys_ct_sys <- log(1.29e-3)
     label("Transport rate constant, systemic plasma -> tissue (1/s)") # Table S2 kp = 1.29e-3 1/s; Table S4 1.29 +/- 0.52 e-3
 
-    lkt <- log(0.90e-3)
+    lk_ct_sys_cp_sys <- log(0.90e-3)
     label("Transport rate constant, systemic tissue -> plasma (1/s)") # Table S2 kt = 0.90e-3 1/s; Table S4 0.90 +/- 0.22 e-3
 
-    lke <- log(0.80e-3)
+    lkel <- log(0.80e-3)
     label("Elimination rate constant, free drug (1/s)") # Table S2 ke = 0.80e-3 1/s; Table S4 0.80 +/- 0.30 e-3
 
     # Default is the 42 C fast-TSL release time; set trel = 63 s for slow-TSL.
-    ltrel <- log(8.2)
+    lrelease_time_liposome <- log(8.2)
     label("IV-DDS release time at 42 C (s)") # Table 2 / Table S2 trel = 8.2 s (fTSL) or 63.0 s (sTSL); Table S4 fTSL 8.2 +/- 0.8
 
     # --- Fixed systemic / tumour plasma volumes (the tumour<->systemic
     #     coupling they enter is negligible; VpS SD is <1.5% CV and VpT is
     #     derived, so both are held fixed). Units mL.
-    VpS <- fixed(1.120)
+    v_plasma_systemic <- fixed(1.120)
     label("Systemic plasma volume = IV-DDS volume of distribution (mL)") # Table S2 Vp^S = 1120 uL (20 g animal)
 
-    VpT <- fixed(1.6e-4)
+    v_plasma_tumor <- fixed(1.6e-4)
     label("Tumour plasma volume (mL)") # Table S2 Vp^T = 0.16 uL = VT * vp^T
 
     # (The injected dose ID = 60 ug for a 20 g mouse at 8 umol/kg, Table S2, is
@@ -189,30 +188,30 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     #  into cpdds_sys for IV-DDS, and so is not an ini() parameter.)
 
     # --- Parameter-uncertainty IIV (Table S4 log-normal MC inputs) ---
-    etalPS ~ 0.1601 # CV 41.7% -> log(1 + 0.4167^2)
-    etalTT ~ 0.00995 # CV 10.0%
+    etalps_tumor ~ 0.1601 # CV 41.7% -> log(1 + 0.4167^2)
+    etalmtt_tumor ~ 0.00995 # CV 10.0%
     etalvp ~ 0.08862 # CV 30.4%
-    etalve ~ 0.015943 # CV 12.7%
+    etalf_volume_extravascular_tumor ~ 0.015943 # CV 12.7%
     etalvd ~ 0.004155 # CV 6.45%
-    etalkp ~ 0.1506 # CV 40.3%
-    etalkt ~ 0.05804 # CV 24.4%
-    etalke ~ 0.1316 # CV 37.5%
-    etaltrel ~ 0.009474 # CV 9.76% (fTSL)
+    etalk_cp_sys_ct_sys ~ 0.1506 # CV 40.3%
+    etalk_ct_sys_cp_sys ~ 0.05804 # CV 24.4%
+    etalkel ~ 0.1316 # CV 37.5%
+    etalrelease_time_liposome ~ 0.009474 # CV 9.76% (fTSL)
   })
 
   model({
     # ===================================================================
     # 1. Individual parameters (log-normal; zeroRe() for typical values).
     # ===================================================================
-    PS <- exp(lPS + etalPS)
-    TT <- exp(lTT + etalTT)
+    ps_tumor <- exp(lps_tumor + etalps_tumor)
+    mtt_tumor <- exp(lmtt_tumor + etalmtt_tumor)
     vp <- exp(lvp + etalvp)
-    ve <- exp(lve + etalve)
+    f_volume_extravascular_tumor <- exp(lf_volume_extravascular_tumor + etalf_volume_extravascular_tumor)
     VD <- exp(lvd + etalvd)
-    kp <- exp(lkp + etalkp)
-    kt <- exp(lkt + etalkt)
-    ke <- exp(lke + etalke)
-    trel <- exp(ltrel + etaltrel)
+    k_cp_sys_ct_sys <- exp(lk_cp_sys_ct_sys + etalk_cp_sys_ct_sys)
+    k_ct_sys_cp_sys <- exp(lk_ct_sys_cp_sys + etalk_ct_sys_cp_sys)
+    kel <- exp(lkel + etalkel)
+    release_time_liposome <- exp(lrelease_time_liposome + etalrelease_time_liposome)
 
     # ===================================================================
     # 2. Derived transport quantities.
@@ -220,10 +219,10 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     #    a  = PS / Fp  (the permeability index P.I.; Eq 6 EF = 1 - e^-a).
     #    kexch = (VpT/VpS)*(Fp/vp) = (VpT/VpS)/TT   (Eqs 15, 17).
     # ===================================================================
-    Fp <- vp / TT
-    a <- PS / Fp
+    Fp <- vp / mtt_tumor
+    a <- ps_tumor / Fp
     EF <- 1 - exp(-a)
-    kexch <- (VpT / VpS) / TT
+    kexch <- (v_plasma_tumor / v_plasma_systemic) / mtt_tumor
 
     # ===================================================================
     # 3. Vascular gradient model (Eqs 9-11) in closed form.
@@ -235,7 +234,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     #    released over the full capillary is min(1, TT/trel), leaving
     #    cpdds_out at the outlet:
     # ===================================================================
-    ratio <- TT / trel
+    ratio <- mtt_tumor / release_time_liposome
     relfrac <- min(1, ratio)
     released <- cpdds_sys * relfrac
     cpdds_out <- cpdds_sys - released
@@ -257,15 +256,15 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     # fdistr (Eq 15): drug entering tumour plasma from EES back-diffusion or
     # release distributes into the small tumour plasma volume relative to the
     # initial distribution volume; drug flowing the other way does not.
-    fdistr <- ifelse((cpt_out - cp_sys) <= 0, 1, VpT / VD)
+    fdistr <- ifelse((cpt_out - cp_sys) <= 0, 1, v_plasma_tumor / VD)
 
     # ===================================================================
     # 4. Compartmental model (Eqs 12-15 of the main text; images Equ14-17).
     # ===================================================================
-    d/dt(ce_ees) <- (1 / ve) * Fp * cextr_out # Eq 12: tumour EES free drug
+    d/dt(ce_ees) <- (1 / f_volume_extravascular_tumor) * Fp * cextr_out # Eq 12: tumour EES free drug
     d/dt(cp_sys) <- kexch * (cpt_out - cp_sys) * fdistr -
-      ke * cp_sys - kp * cp_sys + kt * ct_sys # Eq 13: systemic plasma free
-    d/dt(ct_sys) <- kp * cp_sys - kt * ct_sys # Eq 14: systemic tissue free
+      kel * cp_sys - k_cp_sys_ct_sys * cp_sys + k_ct_sys_cp_sys * ct_sys # Eq 13: systemic plasma free
+    d/dt(ct_sys) <- k_cp_sys_ct_sys * cp_sys - k_ct_sys_cp_sys * ct_sys # Eq 14: systemic tissue free
     d/dt(cpdds_sys) <- kexch * (cpdds_out - cpdds_sys) # Eq 15: systemic encapsulated
 
     # Outputs exposed for validation: tumour EES and tumour-plasma-outlet free

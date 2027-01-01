@@ -59,7 +59,7 @@ collects them in one place for review.
 | `lq` (Q) | 5.56 mL/min | Table 1 |
 | `lvp` (V2) | 402 mL | Table 1 |
 | `lq_arterial_venous` (QAV) | 15.4 mL/min | Table 1 |
-| `lclin` (CLin) | 17.0 uL/min/g brain = 0.017 mL/min/g | Table 1; Eq. 7 |
+| `lcl_influx_brain` (CLin) | 17.0 uL/min/g brain = 0.017 mL/min/g | Table 1; Eq. 7 |
 | `lkpuu_ecf` (Kp,uu,brain) | 0.040 | Table 1; Eq. 8 |
 | `fu` (fu,p) | 1.0 (fixed) | Table 1 |
 | `lv_brain_unbound` (Vu,brain) | 0.686 mL/g brain (fixed) | Table 1; Eqs. 9--10 |
@@ -124,7 +124,7 @@ stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$Cmd_brain))
 # Replicates the concentration-time shape of Figures 3 and 5 of Chen 2017:
 # unbound S-atenolol in plasma (= arterial, since fu,p = 1) far exceeds brain ECF.
 sim_typ |>
-  transmute(time, group, Plasma = Cu_A, `Brain ECF` = Cu_ECF) |>
+  transmute(time, group, Plasma = Cc_unbound, `Brain ECF` = c_ecf_unbound) |>
   pivot_longer(c(Plasma, `Brain ECF`), names_to = "matrix", values_to = "conc") |>
   ggplot(aes(time, conc, colour = matrix)) +
   geom_line(linewidth = 0.8) +
@@ -143,8 +143,8 @@ sim_typ |>
 # Replicates Figure 4 of Chen 2017: the unbound brain/plasma ratio is stable
 # during infusion and elimination, and settles at Kp,uu,brain = 0.040.
 ratio_df <- sim_typ |>
-  filter(Cu_A > 1e-6) |>
-  transmute(time, group, ratio = Cu_ECF / Cu_A)
+  filter(Cc_unbound > 1e-6) |>
+  transmute(time, group, ratio = c_ecf_unbound / Cc_unbound)
 
 ratio_df |>
   ggplot(aes(time, ratio, colour = group)) +
@@ -159,7 +159,7 @@ ratio_df |>
 # Structural (deterministic) gate: at steady state the ratio equals Kp,uu,brain.
 ratio_ss <- sim_typ |>
   filter(group == "Group 1", time >= 90, time <= 180) |>
-  summarise(r = mean(Cu_ECF / Cu_A)) |>
+  summarise(r = mean(c_ecf_unbound / Cc_unbound)) |>
   pull(r)
 stopifnot(abs(ratio_ss - 0.040) < 0.002)
 ```
@@ -170,7 +170,7 @@ stopifnot(abs(ratio_ss - 0.040) < 0.002)
 # Group 1 steady state is the 90-180 min window (Chen 2017 Results).
 ss_g1 <- sim_typ |>
   filter(group == "Group 1", time >= 90, time <= 180) |>
-  summarise(plasma = mean(Cu_A), brain = mean(Cu_ECF))
+  summarise(plasma = mean(Cc_unbound), brain = mean(c_ecf_unbound))
 
 # Averaged over the same 90-180 min window the paper used, the 280 g model
 # reproduces the observed unbound plasma (4429 +/- 94 ng/mL) and brain ECF
@@ -273,7 +273,7 @@ thalf_plasma <- nca_tab$PPORRES[nca_tab$PPTESTCD == "half.life"]
 # Brain ECF terminal half-life (same window, brain output).
 sim_elim_brain <- sim_typ |>
   filter(group == "Group 1", time >= 180) |>
-  transmute(id = 1L, time, Cc = Cu_ECF)
+  transmute(id = 1L, time, Cc = c_ecf_unbound)
 res_brain <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   PKNCA::PKNCAconc(sim_elim_brain, Cc ~ time | id),
   intervals = data.frame(start = 180, end = 360, half.life = TRUE)

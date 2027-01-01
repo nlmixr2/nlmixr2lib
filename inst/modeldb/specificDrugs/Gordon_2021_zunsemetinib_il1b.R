@@ -72,6 +72,8 @@ Gordon_2021_zunsemetinib_il1b <- function() {
     )
   )
 
+  paper_specific_compartments <- c("il1b_lps_inhibition")
+
   ini({
     # Gordon 2021 Supplementary Table S3 ('Inhibitory Emax model
     # parameters'), IL-1beta column; fit of all SAD and MAD

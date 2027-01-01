@@ -127,6 +127,8 @@ Stricker_2013_aminocaproicAcid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lage50_pna", "lr_intraop_cl", "lr_intraop_vc")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters -- Stricker 2013 Table 4.

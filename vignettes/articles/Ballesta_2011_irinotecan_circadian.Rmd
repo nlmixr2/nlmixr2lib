@@ -64,19 +64,19 @@ renders them only as images).
 | `kupCPT`, `kupSN` | 3.64, 27.01 /h | Table 2 |
 | `VeffCPT`, `KeffCPT` | 594.35 /h, 57.72 uM | Table 2 |
 | `VeffCPTvera` | 409.3 /h | Table 2 (verapamil arm) |
-| `Vces`, `Kces` | 1.9 /h, 147.34 uM | Table 2 |
+| `vmax_activation_cpt11`, `km_activation_cpt11` | 1.9 /h, 147.34 uM | Table 2 |
 | `VeffSN`, `KeffSN` | 161.18 /h, 1.28 uM | Table 2 |
-| `Vugt`, `Kugt` | 65.59 /h, 2.69 uM | Table 2 |
-| `kf1`, `kr1` | 0.75 /(uM*h), 118.33 /h | Table 2 |
-| `kf2`, `kr2` | 2432.42 /(uM*h), 2.56 /h | Table 2 |
-| `kIrr` | 0.0035 /h | Table 2 |
+| `vmax_glucuronidation_sn38`, `km_glucuronidation_sn38` | 65.59 /h, 2.69 uM | Table 2 |
+| `kon_dna_top1`, `koff_dna_top1` | 0.75 /(uM*h), 118.33 /h | Table 2 |
+| `kon_dna_top1_sn38`, `koff_dna_top1_sn38` | 2432.42 /(uM*h), 2.56 /h | Table 2 |
+| `k_compl_icompl` | 0.0035 /h | Table 2 |
 | `kentry` | 10.42 base pairs | Table 2 (-> DNAtot via Text S1) |
 | `kftop` | 0.018 uM/h | Table 2 |
 | `ampCES`, `ampUGT`, `ampABCcpt`, `ampABCsn` | 0.9, 0.45, 0.37, 0.22 | Table 2 |
-| `Tper` | 26.833 h | Results / Table 1 (26 h 50 min) |
-| `phiCES`, `phiUGT`, `phiABCcpt`, `phiABCsn` | 16.667, 14.533, 15.967, 13.6 h | Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases) |
+| `period_circadian` | 26.833 h | Results / Table 1 (26 h 50 min) |
+| `tacro_ces`, `tacro_ugt`, `tacro_abc_cpt11`, `tacro_abc_sn38` | 16.667, 14.533, 15.967, 13.6 h | Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases) |
 | `Mprot`, `kdprot`, `kdtop` | 1, 1, 1 | Eq. 12 text (set); `kdtop` assumed = `kdprot` |
-| `Vout`, `Vin` | 2.5e-3 L, 8e-6 L | Model description |
+| `v_extracellular`, `v_intracellular` | 2.5e-3 L, 8e-6 L | Model description |
 | ODEs `d/dt(cpt11_out...icompl)` | n/a | Equations 1-11 |
 | Circadian activities (CES, UGT, ABC_CPT, ABC_SN) | n/a | Equation 12 (closed-form steady solution) |
 
@@ -277,19 +277,19 @@ At the drug-free baseline every state derivative is zero: free TOP1 production
 ```{r mass-balance}
 kftop <- 0.018
 kdtop <- 1
-kf1 <- 0.75
-kr1 <- 118.33
+kon_dna_top1 <- 0.75
+koff_dna_top1 <- 118.33
 kentry <- 10.42
-DNAtot <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6 # uM
+DNA_total <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6 # uM
 top1_ss <- kftop / kdtop
-dnatop1_ss <- kf1 * top1_ss * DNAtot / (kr1 + kf1 * top1_ss)
-DNAfree_ss <- DNAtot - dnatop1_ss
+dnatop1_ss <- kon_dna_top1 * top1_ss * DNA_total / (koff_dna_top1 + kon_dna_top1 * top1_ss)
+DNAfree_ss <- DNA_total - dnatop1_ss
 
-d_top1 <- kftop - kdtop * top1_ss - kf1 * top1_ss * DNAfree_ss + kr1 * dnatop1_ss
-d_dnatop1 <- kf1 * top1_ss * DNAfree_ss - kr1 * dnatop1_ss
+d_top1 <- kftop - kdtop * top1_ss - kon_dna_top1 * top1_ss * DNAfree_ss + koff_dna_top1 * dnatop1_ss
+d_dnatop1 <- kon_dna_top1 * top1_ss * DNAfree_ss - koff_dna_top1 * dnatop1_ss
 
 c(
-  DNAtot_uM = round(DNAtot, 2),
+  DNAtot_uM = round(DNA_total, 2),
   top1_total_uM = round(top1_ss + dnatop1_ss, 4),
   frac_bound = round(dnatop1_ss / (top1_ss + dnatop1_ss), 3),
   d_top1 = signif(d_top1, 3),

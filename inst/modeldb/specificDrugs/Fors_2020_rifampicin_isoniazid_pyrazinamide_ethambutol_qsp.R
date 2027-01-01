@@ -113,77 +113,35 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     "inf_init",
     "res_ratio",
     "res_fitness",
-    "sM",
     "w_mac",
-    "k4",
-    "s8",
-    "c9",
-    "k3",
-    "f3",
-    "s3",
-    "c8",
-    "mu_r",
-    "mu_a",
-    "k17",
-    "c4",
-    "mu_i",
-    "a8",
-    "a23",
-    "mu_il12l",
-    "sg",
-    "c10",
-    "s4",
-    "a5",
-    "c5",
-    "mu_ifn",
-    "a14",
-    "s6",
-    "f6",
-    "a16",
-    "a17",
-    "a18",
-    "d7",
-    "mu_il10",
-    "mu_il4",
-    "d6",
-    "a2",
-    "c15",
-    "mu_tp",
-    "k6",
+    "k_ma_mr",
+    "k_mr_ma",
+    "scale_il4_mr_ma_inhibition",
+    "k_burst_mi",
+    "scale_ifng_ma_il10_inhibition",
+    "k_proliferation_tp",
+    "k_tp_t1",
     "scale_il4_th1_inhibition",
-    "f7",
-    "s1",
-    "k7",
-    "f2",
-    "s2",
-    "mu_t1",
-    "mu_t2",
-    "a20",
-    "a19",
+    "scale_il10_th1_inhibition",
+    "k_tp_t2",
+    "scale_ifng_th2_inhibition",
     "n_cap",
     "ni_cap",
     "be_max",
-    "delta1",
-    "mu_il12ln",
-    "sT",
-    "delta2",
-    "mu_tln",
-    "d4",
-    "d5",
-    "rho_ln",
-    "theta_ln",
+    "k_recruitment_mdc_t_ln",
+    "k_priming_mdc_t_ln",
+    "k_proliferation_tp_ln",
+    "k_tp_ln_tp",
     "scale_dc",
-    "mu_mdc",
-    "d12",
-    "sIDC",
-    "d8",
-    "d9",
-    "d10",
-    "d11",
-    "mu_idc",
+    "k_recruitment_idc",
+    "k_idc_mdc",
     "mr_init",
     "tln_init",
-    "idc_init"
+    "idc_init",
+    "k_recruitment_mr",
+    "k_mr_mi",
+    "k_lysis_t1_mi",
+    "k_naive_t_lymph_node_out"
   )
 
   units <- list(
@@ -706,90 +664,90 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # =========================================================================
 
     # --- Macrophages (Eqs A1-A3) ---
-    sM <- fixed(5000.0); label("Resting macrophage source rate in lung (cells/(mL*day))") # Immune.txt 'sM' = 5000
-    a4 <- fixed(0.04); label("Macrophage recruitment rate by activated macrophages (1/day)") # Immune.txt 'a4' = 0.04
+    ksyn_mr <- fixed(5000.0); label("Resting macrophage source rate in lung (cells/(mL*day))") # Immune.txt 'sM' = 5000
+    k_recruitment_mr <- fixed(0.04); label("Macrophage recruitment rate by activated macrophages (1/day)") # Immune.txt 'a4' = 0.04
     w_mac <- fixed(0.14); label("Relative macrophage recruitment contribution of infected macrophages (unitless)") # Immune.txt 'w' = 0.14
-    k4 <- fixed(0.36); label("Macrophage deactivation rate by IL-10 (1/day)") # Immune.txt 'k4' = 0.36
-    s8 <- fixed(100.0); label("IL-10 half-saturation constant for macrophage deactivation (pg/mL)") # Immune.txt 's8' = 100
-    k2 <- fixed(0.4); label("Maximum resting macrophage infection rate (1/day)") # Immune.txt 'k2' = 0.4
-    c9 <- fixed(1.0e6); label("Extracellular bacteria half-saturation constant for macrophage infection (CFU/mL)") # Immune.txt 'c9' = 1e6
-    k3 <- fixed(0.4); label("Maximum resting macrophage activation rate (1/day)") # Immune.txt 'k3' = 0.4
-    f3 <- fixed(2.333); label("IL-4 inhibition scaling factor on IFN-gamma macrophage activation (unitless)") # Immune.txt 'f3' = 2.333
-    s3 <- fixed(150.0); label("IFN-gamma half-saturation constant for macrophage activation (pg/mL)") # Immune.txt 's3' = 150
-    c8 <- fixed(5.0e5); label("Total bacteria half-saturation constant for macrophage activation (CFU/mL)") # Immune.txt 'c8' = 5e5
-    mu_r <- fixed(0.01); label("Resting macrophage natural death rate (1/day)") # Immune.txt 'mu_r' = 0.01
-    mu_a <- fixed(0.01); label("Activated macrophage natural death rate (1/day)") # Immune.txt 'mu_a' = 0.01
-    k17 <- fixed(0.1); label("Maximum bursting rate of infected macrophages (1/day)") # Immune.txt 'k17' = 0.1
-    k14 <- fixed(1.6); label("Maximum Th1-mediated lysis rate of infected macrophages (1/day)") # Table T1 & Immune.txt 'k14' = 1.6 /day
-    c4 <- fixed(0.15); label("Half-saturation T1-to-Mi ratio for infected macrophage lysis (unitless)") # Immune.txt 'c4' = 0.15
-    mu_i <- fixed(0.01); label("Infected macrophage natural death rate (1/day)") # Immune.txt 'mu_i' = 0.01
+    k_ma_mr <- fixed(0.36); label("Macrophage deactivation rate by IL-10 (1/day)") # Immune.txt 'k4' = 0.36
+    ec50_il10_ma_mr <- fixed(100.0); label("IL-10 half-saturation constant for macrophage deactivation (pg/mL)") # Immune.txt 's8' = 100
+    k_mr_mi <- fixed(0.4); label("Maximum resting macrophage infection rate (1/day)") # Immune.txt 'k2' = 0.4
+    ec50_b_ex_mr_mi <- fixed(1.0e6); label("Extracellular bacteria half-saturation constant for macrophage infection (CFU/mL)") # Immune.txt 'c9' = 1e6
+    k_mr_ma <- fixed(0.4); label("Maximum resting macrophage activation rate (1/day)") # Immune.txt 'k3' = 0.4
+    scale_il4_mr_ma_inhibition <- fixed(2.333); label("IL-4 inhibition scaling factor on IFN-gamma macrophage activation (unitless)") # Immune.txt 'f3' = 2.333
+    ec50_ifng_mr_ma <- fixed(150.0); label("IFN-gamma half-saturation constant for macrophage activation (pg/mL)") # Immune.txt 's3' = 150
+    ec50_bact_mr_ma <- fixed(5.0e5); label("Total bacteria half-saturation constant for macrophage activation (CFU/mL)") # Immune.txt 'c8' = 5e5
+    kdeath_mr <- fixed(0.01); label("Resting macrophage natural death rate (1/day)") # Immune.txt 'mu_r' = 0.01
+    kdeath_ma <- fixed(0.01); label("Activated macrophage natural death rate (1/day)") # Immune.txt 'mu_a' = 0.01
+    k_burst_mi <- fixed(0.1); label("Maximum bursting rate of infected macrophages (1/day)") # Immune.txt 'k17' = 0.1
+    k_lysis_t1_mi <- fixed(1.6); label("Maximum Th1-mediated lysis rate of infected macrophages (1/day)") # Table T1 & Immune.txt 'k14' = 1.6 /day
+    ec50_lysis_t1_mi <- fixed(0.15); label("Half-saturation T1-to-Mi ratio for infected macrophage lysis (unitless)") # Immune.txt 'c4' = 0.15
+    kdeath_mi <- fixed(0.01); label("Infected macrophage natural death rate (1/day)") # Immune.txt 'mu_i' = 0.01
 
     # --- Lung cytokines (Eqs A4-A7) ---
-    a8 <- fixed(0.0008); label("Lung IL-12 production rate per activated macrophage (pg/(cell*day))") # Immune.txt 'a8' = 0.0008
-    a23 <- fixed(2.75e-6); label("Lung IL-12 production rate per resting macrophage (pg/(cell*day))") # Immune.txt 'a23' = 2.75e-6
-    mu_il12l <- fixed(1.188); label("Lung IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12L' = 1.188
-    sg <- fixed(700.0); label("Maximum innate IFN-gamma production rate (pg/(mL*day))") # Immune.txt 'sg' = 700
-    c10 <- fixed(5.0e3); label("Total bacteria half-saturation constant for innate IFN-gamma production (CFU/mL)") # Immune.txt 'c10' = 5e3
-    s4 <- fixed(50.0); label("Lung IL-12 half-saturation constant for innate IFN-gamma production (pg/mL)") # Immune.txt 's4' = 50
-    a5 <- fixed(0.02); label("Th1 IFN-gamma production rate (pg/(cell*day))") # Immune.txt 'a5' = 0.02
-    c5 <- fixed(1.0e5); label("Activated macrophage half-saturation constant for Th1 IFN-gamma production (cells/mL)") # Immune.txt 'c5' = 1e5
-    mu_ifn <- fixed(3.0); label("IFN-gamma degradation rate (1/day)") # Immune.txt 'mu_IFN' = 3.0
-    a14 <- fixed(6.0e-3); label("Activated macrophage IL-10 production rate (pg/(cell*day))") # Immune.txt 'a14' = 6e-3
-    s6 <- fixed(51.0); label("IL-10 self-inhibition half-saturation constant (pg/mL)") # Immune.txt 's6' = 51
-    f6 <- fixed(0.05); label("IFN-gamma inhibition scaling factor on macrophage IL-10 production (unitless)") # Immune.txt 'f6' = 0.05
-    a16 <- fixed(5.0e-5); label("Th1 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a16' = 5e-5
-    a17 <- fixed(1.0e-4); label("Th2 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a17' = 1e-4
-    a18 <- fixed(1.0e-4); label("Precursor Th0 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a18' = 1e-4
-    d7 <- fixed(1.0e-4); label("Infected macrophage IL-10 production rate (pg/(cell*day))") # Immune.txt 'd7' = 1e-4
-    mu_il10 <- fixed(3.6968); label("IL-10 degradation rate (1/day)") # Immune.txt 'mu_IL10' = 3.6968
-    a11 <- fixed(0.0029); label("Precursor Th0 IL-4 production rate (pg/(cell*day))") # Immune.txt 'a11' = 0.0029
-    a12 <- fixed(0.0218); label("Th2 IL-4 production rate (pg/(cell*day))") # Immune.txt 'a12' = 0.0218
-    mu_il4 <- fixed(2.77); label("IL-4 degradation rate (1/day)") # Immune.txt 'mu_IL4' = 2.77
+    ksyn_ma_il12_lung <- fixed(0.0008); label("Lung IL-12 production rate per activated macrophage (pg/(cell*day))") # Immune.txt 'a8' = 0.0008
+    ksyn_mr_il12_lung <- fixed(2.75e-6); label("Lung IL-12 production rate per resting macrophage (pg/(cell*day))") # Immune.txt 'a23' = 2.75e-6
+    kdeg_il12l <- fixed(1.188); label("Lung IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12L' = 1.188
+    kprod_max_innate_ifng <- fixed(700.0); label("Maximum innate IFN-gamma production rate (pg/(mL*day))") # Immune.txt 'sg' = 700
+    ec50_bact_ifng <- fixed(5.0e3); label("Total bacteria half-saturation constant for innate IFN-gamma production (CFU/mL)") # Immune.txt 'c10' = 5e3
+    ec50_il12_lung_ifng <- fixed(50.0); label("Lung IL-12 half-saturation constant for innate IFN-gamma production (pg/mL)") # Immune.txt 's4' = 50
+    ksyn_t1_ifng <- fixed(0.02); label("Th1 IFN-gamma production rate (pg/(cell*day))") # Immune.txt 'a5' = 0.02
+    ec50_ma_t1_ifng <- fixed(1.0e5); label("Activated macrophage half-saturation constant for Th1 IFN-gamma production (cells/mL)") # Immune.txt 'c5' = 1e5
+    kdeg_ifn <- fixed(3.0); label("IFN-gamma degradation rate (1/day)") # Immune.txt 'mu_IFN' = 3.0
+    ksyn_ma_il10 <- fixed(6.0e-3); label("Activated macrophage IL-10 production rate (pg/(cell*day))") # Immune.txt 'a14' = 6e-3
+    ic50_il10_ma_il10 <- fixed(51.0); label("IL-10 self-inhibition half-saturation constant (pg/mL)") # Immune.txt 's6' = 51
+    scale_ifng_ma_il10_inhibition <- fixed(0.05); label("IFN-gamma inhibition scaling factor on macrophage IL-10 production (unitless)") # Immune.txt 'f6' = 0.05
+    ksyn_t1_il10 <- fixed(5.0e-5); label("Th1 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a16' = 5e-5
+    ksyn_t2_il10 <- fixed(1.0e-4); label("Th2 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a17' = 1e-4
+    ksyn_tp_il10 <- fixed(1.0e-4); label("Precursor Th0 IL-10 production rate (pg/(cell*day))") # Immune.txt 'a18' = 1e-4
+    ksyn_mi_il10 <- fixed(1.0e-4); label("Infected macrophage IL-10 production rate (pg/(cell*day))") # Immune.txt 'd7' = 1e-4
+    kdeg_il10 <- fixed(3.6968); label("IL-10 degradation rate (1/day)") # Immune.txt 'mu_IL10' = 3.6968
+    ksyn_tp_il4 <- fixed(0.0029); label("Precursor Th0 IL-4 production rate (pg/(cell*day))") # Immune.txt 'a11' = 0.0029
+    ksyn_t2_il4 <- fixed(0.0218); label("Th2 IL-4 production rate (pg/(cell*day))") # Immune.txt 'a12' = 0.0218
+    kdeg_il4 <- fixed(2.77); label("IL-4 degradation rate (1/day)") # Immune.txt 'mu_IL4' = 2.77
 
     # --- Lung T cells (Eqs A8-A10) ---
-    d6 <- fixed(1.5e4); label("Activated macrophage half-saturation constant for lymph-node Tp migration (cells/mL)") # Immune.txt 'd6' = 1.5e4
-    a2 <- fixed(0.4); label("Maximum lung precursor T-cell proliferation rate (1/day)") # Immune.txt 'a2' = 0.4
-    c15 <- fixed(1.0e5); label("Activated macrophage half-saturation constant for Tp proliferation (cells/mL)") # Immune.txt 'c15' = 1e5
-    mu_tp <- fixed(0.3333); label("Lung precursor T-cell death rate (1/day)") # Immune.txt 'mu_Tp' = 0.3333
-    k6 <- fixed(1.0e-5); label("Th1 differentiation rate constant (mL/(pg*day))") # Table T1 & Immune.txt 'k6' = 1e-5 mL/pg/day
+    ec50_ma_tp_ln_tp <- fixed(1.5e4); label("Activated macrophage half-saturation constant for lymph-node Tp migration (cells/mL)") # Immune.txt 'd6' = 1.5e4
+    k_proliferation_tp <- fixed(0.4); label("Maximum lung precursor T-cell proliferation rate (1/day)") # Immune.txt 'a2' = 0.4
+    ec50_proliferation_tp_ma <- fixed(1.0e5); label("Activated macrophage half-saturation constant for Tp proliferation (cells/mL)") # Immune.txt 'c15' = 1e5
+    kdeath_tp <- fixed(0.3333); label("Lung precursor T-cell death rate (1/day)") # Immune.txt 'mu_Tp' = 0.3333
+    k_tp_t1 <- fixed(1.0e-5); label("Th1 differentiation rate constant (mL/(pg*day))") # Table T1 & Immune.txt 'k6' = 1e-5 mL/pg/day
     scale_il4_th1_inhibition <- fixed(4.1); label("IL-4 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f1' = 4.1
-    f7 <- fixed(4.8); label("IL-10 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f7' = 4.8
-    s1 <- fixed(30.0); label("Lymph-node IL-12 half-saturation constant for Th1 differentiation (pg/mL)") # Immune.txt 's1' = 30
-    k7 <- fixed(0.7); label("Th2 differentiation rate constant (1/day)") # Table T1 & Immune.txt 'k7' = 0.7 /day
-    f2 <- fixed(0.12); label("IFN-gamma inhibition scaling factor on Th2 differentiation (unitless)") # Immune.txt 'f2' = 0.12
-    s2 <- fixed(2.0); label("IL-4 half-saturation constant for Th2 differentiation (pg/mL)") # Immune.txt 's2' = 2.0
-    mu_t1 <- fixed(0.3333); label("Lung Th1 cell death rate (1/day)") # Immune.txt 'mu_T1' = 0.3333
-    mu_t2 <- fixed(0.3333); label("Lung Th2 cell death rate (1/day)") # Immune.txt 'mu_T2' = 0.3333
+    scale_il10_th1_inhibition <- fixed(4.8); label("IL-10 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f7' = 4.8
+    ec50_il12_ln_tp_t1 <- fixed(30.0); label("Lymph-node IL-12 half-saturation constant for Th1 differentiation (pg/mL)") # Immune.txt 's1' = 30
+    k_tp_t2 <- fixed(0.7); label("Th2 differentiation rate constant (1/day)") # Table T1 & Immune.txt 'k7' = 0.7 /day
+    scale_ifng_th2_inhibition <- fixed(0.12); label("IFN-gamma inhibition scaling factor on Th2 differentiation (unitless)") # Immune.txt 'f2' = 0.12
+    ec50_il4_tp_t2 <- fixed(2.0); label("IL-4 half-saturation constant for Th2 differentiation (pg/mL)") # Immune.txt 's2' = 2.0
+    kdeath_t1 <- fixed(0.3333); label("Lung Th1 cell death rate (1/day)") # Immune.txt 'mu_T1' = 0.3333
+    kdeath_t2 <- fixed(0.3333); label("Lung Th2 cell death rate (1/day)") # Immune.txt 'mu_T2' = 0.3333
 
     # --- Bacterial intrinsic growth and immune killing (Eqs A16-A17) ---
-    a20 <- fixed(0.05); label("Maximum extracellular bacterial growth rate (1/day)") # Table T1 & Immune.txt 'a20' = 0.05 (applied per day in dxTB.cpp)
-    k15 <- fixed(1.25e-7); label("Extracellular bacterial killing rate per activated macrophage (mL/(cell*day))") # Immune.txt 'k15' = 1.25e-7
-    k18 <- fixed(1.25e-8); label("Extracellular bacterial killing rate per resting macrophage (mL/(cell*day))") # Immune.txt 'k18' = 1.25e-8
-    a19 <- fixed(0.09); label("Maximum intracellular bacterial growth rate (1/day)") # Table T1 & Immune.txt 'a19' = 0.09 (applied per day in dxTB.cpp)
+    kgrow_b_ex <- fixed(0.05); label("Maximum extracellular bacterial growth rate (1/day)") # Table T1 & Immune.txt 'a20' = 0.05 (applied per day in dxTB.cpp)
+    kkill_b_ex_ma <- fixed(1.25e-7); label("Extracellular bacterial killing rate per activated macrophage (mL/(cell*day))") # Immune.txt 'k15' = 1.25e-7
+    kkill_b_ex_mr <- fixed(1.25e-8); label("Extracellular bacterial killing rate per resting macrophage (mL/(cell*day))") # Immune.txt 'k18' = 1.25e-8
+    kgrow_b_in <- fixed(0.09); label("Maximum intracellular bacterial growth rate (1/day)") # Table T1 & Immune.txt 'a19' = 0.09 (applied per day in dxTB.cpp)
     n_cap <- fixed(50.0); label("Maximum bacterial carrying capacity per infected macrophage (CFU/cell)") # Immune.txt 'N' = 50
     ni_cap <- fixed(20.0); label("Average bacteria released per Th1-lysed infected macrophage (CFU/cell)") # Immune.txt 'Ni' = 20
     be_max <- fixed(1.5e9); label("Extracellular bacterial carrying capacity in lung (CFU/mL)") # Immune.txt 'Bemax' = 1.5e9
 
     # --- Lymph node & dendritic cells (Eqs A11-A15) ---
-    delta1 <- fixed(0.0035); label("Lymph-node IL-12 production rate per mature dendritic cell (pg/(cell*day))") # Immune.txt 'd1' = 0.0035
-    mu_il12ln <- fixed(1.188); label("Lymph-node IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12LN' = 1.188
-    sT <- fixed(1000.0); label("Naive T-cell source rate in lymph node (cells/(cm^3*day))") # Immune.txt 'sT' = 1000
-    delta2 <- fixed(0.1); label("Naive T-cell recruitment rate by mature dendritic cells (1/day)") # Immune.txt 'd2' = 0.1
-    lambda1 <- fixed(0.1); label("Naive T-cell efflux rate from lymph node (1/day)") # Immune.txt 'lambda1' = 0.1
-    mu_tln <- fixed(0.002); label("Naive T-cell death rate in lymph node (1/day)") # Immune.txt 'mu_T' = 0.002
-    d4 <- fixed(0.0001); label("Naive T-cell priming rate by mature dendritic cells (cm^3/(cell*day))") # Immune.txt 'd4' = 0.0001
-    d5 <- fixed(0.9); label("Precursor T-cell proliferation rate in lymph node (1/day)") # Immune.txt 'd5' = 0.9
-    rho_ln <- fixed(3000.0); label("Precursor T-cell carrying capacity in lymph node (cells/cm^3)") # Immune.txt 'rho' = 3000
-    theta_ln <- fixed(0.9); label("Precursor T-cell migration rate from lymph node to lung (1/day)") # Immune.txt 'theta' = 0.9 (xi in Eqs A8, A13)
+    ksyn_mdc_il12_ln <- fixed(0.0035); label("Lymph-node IL-12 production rate per mature dendritic cell (pg/(cell*day))") # Immune.txt 'd1' = 0.0035
+    kdeg_il12ln <- fixed(1.188); label("Lymph-node IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12LN' = 1.188
+    kprod_naive_tcell_lymph_node <- fixed(1000.0); label("Naive T-cell source rate in lymph node (cells/(cm^3*day))") # Immune.txt 'sT' = 1000
+    k_recruitment_mdc_t_ln <- fixed(0.1); label("Naive T-cell recruitment rate by mature dendritic cells (1/day)") # Immune.txt 'd2' = 0.1
+    k_naive_t_lymph_node_out <- fixed(0.1); label("Naive T-cell efflux rate from lymph node (1/day)") # Immune.txt 'lambda1' = 0.1
+    kdeath_tln <- fixed(0.002); label("Naive T-cell death rate in lymph node (1/day)") # Immune.txt 'mu_T' = 0.002
+    k_priming_mdc_t_ln <- fixed(0.0001); label("Naive T-cell priming rate by mature dendritic cells (cm^3/(cell*day))") # Immune.txt 'd4' = 0.0001
+    k_proliferation_tp_ln <- fixed(0.9); label("Precursor T-cell proliferation rate in lymph node (1/day)") # Immune.txt 'd5' = 0.9
+    popmax_tp_ln <- fixed(3000.0); label("Precursor T-cell carrying capacity in lymph node (cells/cm^3)") # Immune.txt 'rho' = 3000
+    k_tp_ln_tp <- fixed(0.9); label("Precursor T-cell migration rate from lymph node to lung (1/day)") # Immune.txt 'theta' = 0.9 (xi in Eqs A8, A13)
     scale_dc <- fixed(1.0); label("Dendritic cell lung-to-lymph-node scaling factor (unitless)") # Immune.txt 'scale' = 1.0 (phi in Eq A14)
-    mu_mdc <- fixed(0.02); label("Mature dendritic cell death rate (1/day)") # Immune.txt 'mu_MDC' = 0.02
-    d12 <- fixed(1.0e-5); label("Extracellular bacterial uptake rate per immature dendritic cell (mL/(cell*day))") # Table T1 & Immune.txt 'd12' = 1e-5
-    sIDC <- fixed(500.0); label("Immature dendritic cell source rate in lung (cells/(cm^3*day))") # Immune.txt 'sIDC' = 500
-    d8 <- fixed(0.02); label("Maximum immature dendritic cell recruitment rate (1/day)") # Immune.txt 'd8' = 0.02
-    d9 <- fixed(1.5e5); label("Extracellular bacteria half-saturation constant for IDC recruitment (CFU/mL)") # Immune.txt 'd9' = 1.5e5
-    d10 <- fixed(0.2); label("Maximum immature dendritic cell maturation rate (1/day)") # Immune.txt 'd10' = 0.2
-    d11 <- fixed(100.0); label("Extracellular bacteria half-saturation constant for IDC maturation (CFU/mL)") # Table T1 & Immune.txt 'd11' = 100 CFU/mL
-    mu_idc <- fixed(0.01); label("Immature dendritic cell death rate (1/day)") # Immune.txt 'mu_IDC' = 0.01
+    kdeath_mdc <- fixed(0.02); label("Mature dendritic cell death rate (1/day)") # Immune.txt 'mu_MDC' = 0.02
+    kkill_b_ex_idc <- fixed(1.0e-5); label("Extracellular bacterial uptake rate per immature dendritic cell (mL/(cell*day))") # Table T1 & Immune.txt 'd12' = 1e-5
+    kprod_idc_lung <- fixed(500.0); label("Immature dendritic cell source rate in lung (cells/(cm^3*day))") # Immune.txt 'sIDC' = 500
+    k_recruitment_idc <- fixed(0.02); label("Maximum immature dendritic cell recruitment rate (1/day)") # Immune.txt 'd8' = 0.02
+    ec50_recruitment_idc <- fixed(1.5e5); label("Extracellular bacteria half-saturation constant for IDC recruitment (CFU/mL)") # Immune.txt 'd9' = 1.5e5
+    k_idc_mdc <- fixed(0.2); label("Maximum immature dendritic cell maturation rate (1/day)") # Immune.txt 'd10' = 0.2
+    ec50_b_ex_idc_mdc <- fixed(100.0); label("Extracellular bacteria half-saturation constant for IDC maturation (CFU/mL)") # Table T1 & Immune.txt 'd11' = 100 CFU/mL
+    kdeath_idc <- fixed(0.01); label("Immature dendritic cell death rate (1/day)") # Immune.txt 'mu_IDC' = 0.01
 
     # --- Initial immune cell counts (Table T2 & ODEclass.cpp) ---
     mr_init <- fixed(5.0e5); label("Initial resting macrophage density in lung (cells/mL)") # Table T2 & ODEclass.cpp 'xi[1]' = 5e5
@@ -1083,13 +1041,13 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     b4z <- max(0, b_gin_pza)
     b4e <- max(0, b_gin_emb)
 
-    b1_tot <- b1w + b1r + b1h + b1z + b1e + 1e-20
-    b2_tot <- b2w + b2r + b2h + b2z + b2e + 1e-20
-    b3_tot <- b3w + b3r + b3h + b3z + b3e + 1e-20
-    b4_tot <- b4w + b4r + b4h + b4z + b4e + 1e-20
-    b12_tot <- b1_tot + b2_tot
-    b34_tot <- b3_tot + b4_tot
-    b_all <- b12_tot + b34_tot
+    b1_total <- b1w + b1r + b1h + b1z + b1e + 1e-20
+    b2_total <- b2w + b2r + b2h + b2z + b2e + 1e-20
+    b3_total <- b3w + b3r + b3h + b3z + b3e + 1e-20
+    b4_total <- b4w + b4r + b4h + b4z + b4e + 1e-20
+    b12_total <- b1_total + b2_total
+    b34_total <- b3_total + b4_total
+    b_all <- b12_total + b34_total
 
     ma12 <- max(0, ma_lung)
     mr12 <- max(0, mr_lung)
@@ -1097,9 +1055,9 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     ma34 <- max(0, ma_gran)
     mr34 <- max(0, mr_gran)
     mi34 <- max(0, mi_gran)
-    ma_tot <- ma12 + ma34
-    mr_tot <- mr12 + mr34
-    mi_tot <- mi12 + mi34
+    ma_total <- ma12 + ma34
+    mr_total <- mr12 + mr34
+    mi_total <- mi12 + mi34
 
     il10_v <- max(0, il10)
     il12l_v <- max(0, il12_lung)
@@ -1116,41 +1074,41 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
 
     # Granuloma formation and breakup rates (GRANclass.cpp)
     gr_form <- 0
-    if (b12_tot > 1.0) gr_form <- k_gran_form * log(b12_tot)
+    if (b12_total > 1.0) gr_form <- k_gran_form * log(b12_total)
     br_gran <- k_gran_break
 
     # Macrophages in extra-granuloma lung (Comp I & II) and granuloma (Comp III & IV)
     t1_mi12 <- t1_v / (mi12 + 1e-20)
     nmi12 <- n_cap * mi12 + 1e-20
-    b2_sq <- b2_tot * b2_tot
-    dma12_loc <- -k4 * ma12 * il10_v / (il10_v + s8) +
-      k3 * mr12 * ifn_v / (ifn_v + f3 * il4_v + s3) * b12_tot / (b12_tot + c8) -
-      mu_a * ma12
-    dmr12_loc <- sM + a4 * (ma12 + w_mac * mi12) -
-      k2 * mr12 * b1_tot / (b1_tot + c9) +
-      k4 * ma12 * il10_v / (il10_v + s8) -
-      k3 * mr12 * ifn_v / (ifn_v + f3 * il4_v + s3) * b12_tot / (b12_tot + c8) -
-      mu_r * mr12
-    dmi12_loc <- -k17 * mi12 * b2_sq / (b2_sq + nmi12 * nmi12) +
-      k2 * mr12 * b1_tot / (b1_tot + c9) -
-      k14 * mi12 * t1_mi12 / (t1_mi12 + c4) -
-      mu_i * mi12
+    b2_sq <- b2_total * b2_total
+    dma12_loc <- -k_ma_mr * ma12 * il10_v / (il10_v + ec50_il10_ma_mr) +
+      k_mr_ma * mr12 * ifn_v / (ifn_v + scale_il4_mr_ma_inhibition * il4_v + ec50_ifng_mr_ma) * b12_total / (b12_total + ec50_bact_mr_ma) -
+      kdeath_ma * ma12
+    dmr12_loc <- ksyn_mr + k_recruitment_mr * (ma12 + w_mac * mi12) -
+      k_mr_mi * mr12 * b1_total / (b1_total + ec50_b_ex_mr_mi) +
+      k_ma_mr * ma12 * il10_v / (il10_v + ec50_il10_ma_mr) -
+      k_mr_ma * mr12 * ifn_v / (ifn_v + scale_il4_mr_ma_inhibition * il4_v + ec50_ifng_mr_ma) * b12_total / (b12_total + ec50_bact_mr_ma) -
+      kdeath_mr * mr12
+    dmi12_loc <- -k_burst_mi * mi12 * b2_sq / (b2_sq + nmi12 * nmi12) +
+      k_mr_mi * mr12 * b1_total / (b1_total + ec50_b_ex_mr_mi) -
+      k_lysis_t1_mi * mi12 * t1_mi12 / (t1_mi12 + ec50_lysis_t1_mi) -
+      kdeath_mi * mi12
 
     t1_mi34 <- t1_v / (mi34 + 1e-20)
     nmi34 <- n_cap * mi34 + 1e-20
-    b4_sq <- b4_tot * b4_tot
-    dma34_loc <- -k4 * ma34 * il10_v / (il10_v + s8) +
-      k3 * mr34 * ifn_v / (ifn_v + f3 * il4_v + s3) * b34_tot / (b34_tot + c8) -
-      mu_a * ma34
-    dmr34_loc <- sM + a4 * (ma34 + w_mac * mi34) -
-      k2 * mr34 * b3_tot / (b3_tot + c9) +
-      k4 * ma34 * il10_v / (il10_v + s8) -
-      k3 * mr34 * ifn_v / (ifn_v + f3 * il4_v + s3) * b34_tot / (b34_tot + c8) -
-      mu_r * mr34
-    dmi34_loc <- -k17 * mi34 * b4_sq / (b4_sq + nmi34 * nmi34) +
-      k2 * mr34 * b3_tot / (b3_tot + c9) -
-      k14 * mi34 * t1_mi34 / (t1_mi34 + c4) -
-      mu_i * mi34
+    b4_sq <- b4_total * b4_total
+    dma34_loc <- -k_ma_mr * ma34 * il10_v / (il10_v + ec50_il10_ma_mr) +
+      k_mr_ma * mr34 * ifn_v / (ifn_v + scale_il4_mr_ma_inhibition * il4_v + ec50_ifng_mr_ma) * b34_total / (b34_total + ec50_bact_mr_ma) -
+      kdeath_ma * ma34
+    dmr34_loc <- ksyn_mr + k_recruitment_mr * (ma34 + w_mac * mi34) -
+      k_mr_mi * mr34 * b3_total / (b3_total + ec50_b_ex_mr_mi) +
+      k_ma_mr * ma34 * il10_v / (il10_v + ec50_il10_ma_mr) -
+      k_mr_ma * mr34 * ifn_v / (ifn_v + scale_il4_mr_ma_inhibition * il4_v + ec50_ifng_mr_ma) * b34_total / (b34_total + ec50_bact_mr_ma) -
+      kdeath_mr * mr34
+    dmi34_loc <- -k_burst_mi * mi34 * b4_sq / (b4_sq + nmi34 * nmi34) +
+      k_mr_mi * mr34 * b3_total / (b3_total + ec50_b_ex_mr_mi) -
+      k_lysis_t1_mi * mi34 * t1_mi34 / (t1_mi34 + ec50_lysis_t1_mi) -
+      kdeath_mi * mi34
 
     dma_gran_flux <- ma34 * br_gran - ma12 * gr_form
     dmr_gran_flux <- mr34 * br_gran - mr12 * gr_form
@@ -1164,77 +1122,77 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     d/dt(mi_gran) <- dmi34_loc - dmi_gran_flux
 
     # Lung cytokines (Eqs A4-A7)
-    d/dt(il10) <- a14 * ma_tot * s6 / (il10_v + f6 * ifn_v + s6) +
-      a16 * t1_v + a17 * t2_v + a18 * tp_v + d7 * mi_tot - mu_il10 * il10_v
-    d/dt(il12_lung) <- a8 * ma_tot + a23 * mr_tot - mu_il12l * il12l_v
-    d/dt(il4) <- a11 * tp_v + a12 * t2_v - mu_il4 * il4_v
-    d/dt(ifng) <- sg * b_all / (b_all + c10) * il12l_v / (il12l_v + s4) +
-      a5 * t1_v * ma_tot / (ma_tot + c5) - mu_ifn * ifn_v
+    d/dt(il10) <- ksyn_ma_il10 * ma_total * ic50_il10_ma_il10 / (il10_v + scale_ifng_ma_il10_inhibition * ifn_v + ic50_il10_ma_il10) +
+      ksyn_t1_il10 * t1_v + ksyn_t2_il10 * t2_v + ksyn_tp_il10 * tp_v + ksyn_mi_il10 * mi_total - kdeg_il10 * il10_v
+    d/dt(il12_lung) <- ksyn_ma_il12_lung * ma_total + ksyn_mr_il12_lung * mr_total - kdeg_il12l * il12l_v
+    d/dt(il4) <- ksyn_tp_il4 * tp_v + ksyn_t2_il4 * t2_v - kdeg_il4 * il4_v
+    d/dt(ifng) <- kprod_max_innate_ifng * b_all / (b_all + ec50_bact_ifng) * il12l_v / (il12l_v + ec50_il12_lung_ifng) +
+      ksyn_t1_ifng * t1_v * ma_total / (ma_total + ec50_ma_t1_ifng) - kdeg_ifn * ifn_v
 
     # Lung T cells (Eqs A8-A10)
-    th1_diff <- k6 * il12l_v * tp_v * il12ln_v / (il12ln_v + scale_il4_th1_inhibition * il4_v + f7 * il10_v + s1)
-    th2_diff <- k7 * tp_v * il4_v / (il4_v + f2 * ifn_v + s2)
-    d/dt(tp) <- theta_ln * tpln_v * ma_tot / (ma_tot + d6) - th1_diff +
-      a2 * tp_v * ma_tot / (ma_tot + c15) - th2_diff - mu_tp * tp_v
-    d/dt(t1) <- th1_diff - mu_t1 * t1_v
-    d/dt(t2) <- th2_diff - mu_t2 * t2_v
+    th1_diff <- k_tp_t1 * il12l_v * tp_v * il12ln_v / (il12ln_v + scale_il4_th1_inhibition * il4_v + scale_il10_th1_inhibition * il10_v + ec50_il12_ln_tp_t1)
+    th2_diff <- k_tp_t2 * tp_v * il4_v / (il4_v + scale_ifng_th2_inhibition * ifn_v + ec50_il4_tp_t2)
+    d/dt(tp) <- k_tp_ln_tp * tpln_v * ma_total / (ma_total + ec50_ma_tp_ln_tp) - th1_diff +
+      k_proliferation_tp * tp_v * ma_total / (ma_total + ec50_proliferation_tp_ma) - th2_diff - kdeath_tp * tp_v
+    d/dt(t1) <- th1_diff - kdeath_t1 * t1_v
+    d/dt(t2) <- th2_diff - kdeath_t2 * t2_v
 
     # Lymph node & dendritic cells (Eqs A11-A15)
-    be_ex_all <- b1_tot + b3_tot
-    d/dt(il12_ln) <- delta1 * mdc_v - mu_il12ln * il12ln_v
-    d/dt(t_ln) <- sT + delta2 * mdc_v - lambda1 * tln_v - d4 * tln_v * mdc_v - mu_tln * tln_v
-    d/dt(tp_ln) <- d4 * tln_v * mdc_v + d5 * tpln_v * (1.0 - tpln_v / rho_ln) - theta_ln * tpln_v
-    d/dt(mdc) <- scale_dc * d10 * idc_v * be_ex_all / (be_ex_all + d11) - mu_mdc * mdc_v
-    d/dt(idc) <- sIDC + d8 * idc_v * be_ex_all / (be_ex_all + d9) -
-      d10 * idc_v * be_ex_all / (be_ex_all + d11) - mu_idc * idc_v
+    be_ex_all <- b1_total + b3_total
+    d/dt(il12_ln) <- ksyn_mdc_il12_ln * mdc_v - kdeg_il12ln * il12ln_v
+    d/dt(t_ln) <- kprod_naive_tcell_lymph_node + k_recruitment_mdc_t_ln * mdc_v - k_naive_t_lymph_node_out * tln_v - k_priming_mdc_t_ln * tln_v * mdc_v - kdeath_tln * tln_v
+    d/dt(tp_ln) <- k_priming_mdc_t_ln * tln_v * mdc_v + k_proliferation_tp_ln * tpln_v * (1.0 - tpln_v / popmax_tp_ln) - k_tp_ln_tp * tpln_v
+    d/dt(mdc) <- scale_dc * k_idc_mdc * idc_v * be_ex_all / (be_ex_all + ec50_b_ex_idc_mdc) - kdeath_mdc * mdc_v
+    d/dt(idc) <- kprod_idc_lung + k_recruitment_idc * idc_v * be_ex_all / (be_ex_all + ec50_recruitment_idc) -
+      k_idc_mdc * idc_v * be_ex_all / (be_ex_all + ec50_b_ex_idc_mdc) - kdeath_idc * idc_v
 
     # =========================================================================
     # 7. Bacterial growth, immune killing, transfer, and mutation (Eqs 1-2, 9, A16-A17)
     # =========================================================================
-    g1_base <- a20 * (1.0 - b1_tot / be_max)
-    g2_base <- a19 * (1.0 - (b2_sq + 1e-20) / (b2_sq + 1e-20 + n_cap * n_cap * mi12 * mi12))
-    g3_base <- a20 * (1.0 - b3_tot / be_max) * gran_growth
-    g4_base <- a19 * (1.0 - (b4_sq + 1e-20) / (b4_sq + 1e-20 + n_cap * n_cap * mi34 * mi34)) * gran_growth
+    g1_base <- kgrow_b_ex * (1.0 - b1_total / be_max)
+    g2_base <- kgrow_b_in * (1.0 - (b2_sq + 1e-20) / (b2_sq + 1e-20 + n_cap * n_cap * mi12 * mi12))
+    g3_base <- kgrow_b_ex * (1.0 - b3_total / be_max) * gran_growth
+    g4_base <- kgrow_b_in * (1.0 - (b4_sq + 1e-20) / (b4_sq + 1e-20 + n_cap * n_cap * mi34 * mi34)) * gran_growth
 
     # Immune bacterial killing, macrophage bursting/lysis, and phagocytosis.
     # Smooth zero-boundary factors b / (b + 1e-3) prevent unphysical negative
     # intracellular bacterial draw when drug killing depletes B_II / B_IV below
     # macrophage count (continuous analogue of TBsim's per-step non-negativity clamp).
-    macro12 <- k14 * ni_cap * mi12 * t1_mi12 / (t1_mi12 + c4)
-    burst12 <- k17 * nmi12 * b2_sq / (b2_sq + nmi12 * nmi12)
-    infec12 <- n_cap * 0.5 * k2 * mr12 * b1_tot / (b1_tot + c9) * b1_tot / (b1_tot + 1e-3)
-    bekill12 <- (-k18 * mr12 - k15 * ma12 - d12 * idc_v) * immune_status
-    bm12 <- (burst12 + macro12) * b2_tot / (b2_tot + 1e-3)
+    macro12 <- k_lysis_t1_mi * ni_cap * mi12 * t1_mi12 / (t1_mi12 + ec50_lysis_t1_mi)
+    burst12 <- k_burst_mi * nmi12 * b2_sq / (b2_sq + nmi12 * nmi12)
+    infec12 <- n_cap * 0.5 * k_mr_mi * mr12 * b1_total / (b1_total + ec50_b_ex_mr_mi) * b1_total / (b1_total + 1e-3)
+    bekill12 <- (-kkill_b_ex_mr * mr12 - kkill_b_ex_ma * ma12 - kkill_b_ex_idc * idc_v) * immune_status
+    bm12 <- (burst12 + macro12) * b2_total / (b2_total + 1e-3)
 
-    macro34 <- k14 * ni_cap * mi34 * t1_mi34 / (t1_mi34 + c4)
-    burst34 <- k17 * nmi34 * b4_sq / (b4_sq + nmi34 * nmi34)
-    infec34 <- gran_infec_rate * n_cap * 0.5 * k2 * mr34 * b3_tot / (b3_tot + c9) * b3_tot / (b3_tot + 1e-3)
-    bm34 <- (burst34 + macro34) * b4_tot / (b4_tot + 1e-3)
+    macro34 <- k_lysis_t1_mi * ni_cap * mi34 * t1_mi34 / (t1_mi34 + ec50_lysis_t1_mi)
+    burst34 <- k_burst_mi * nmi34 * b4_sq / (b4_sq + nmi34 * nmi34)
+    infec34 <- gran_infec_rate * n_cap * 0.5 * k_mr_mi * mr34 * b3_total / (b3_total + ec50_b_ex_mr_mi) * b3_total / (b3_total + 1e-3)
+    bm34 <- (burst34 + macro34) * b4_total / (b4_total + 1e-3)
 
     # Strain shares within each compartment
-    f1w <- b1w / b1_tot
-    f1r <- b1r / b1_tot
-    f1h <- b1h / b1_tot
-    f1z <- b1z / b1_tot
-    f1e <- b1e / b1_tot
+    f1w <- b1w / b1_total
+    f1r <- b1r / b1_total
+    f1h <- b1h / b1_total
+    f1z <- b1z / b1_total
+    f1e <- b1e / b1_total
 
-    f2w <- b2w / b2_tot
-    f2r <- b2r / b2_tot
-    f2h <- b2h / b2_tot
-    f2z <- b2z / b2_tot
-    f2e <- b2e / b2_tot
+    f2w <- b2w / b2_total
+    f2r <- b2r / b2_total
+    f2h <- b2h / b2_total
+    f2z <- b2z / b2_total
+    f2e <- b2e / b2_total
 
-    f3w <- b3w / b3_tot
-    f3r <- b3r / b3_tot
-    f3h <- b3h / b3_tot
-    f3z <- b3z / b3_tot
-    f3e <- b3e / b3_tot
+    f3w <- b3w / b3_total
+    f3r <- b3r / b3_total
+    f3h <- b3h / b3_total
+    f3z <- b3z / b3_total
+    f3e <- b3e / b3_total
 
-    f4w <- b4w / b4_tot
-    f4r <- b4r / b4_tot
-    f4h <- b4h / b4_tot
-    f4z <- b4z / b4_tot
-    f4e <- b4e / b4_tot
+    f4w <- b4w / b4_total
+    f4r <- b4r / b4_total
+    f4h <- b4h / b4_total
+    f4z <- b4z / b4_total
+    f4e <- b4e / b4_total
 
     # Mutation fluxes from wild-type growth (Eq 9 & SOLUTIONclass::calcMutate)
     gw1 <- gr1 * gh1 * gz1 * ge1

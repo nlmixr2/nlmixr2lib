@@ -180,7 +180,7 @@ Kuroda_2021_cefazolin_horse <- function() {
     #    dose in mg, volume in L). Cu is the unbound concentration driving
     #    the 40% fT > MIC PK/PD target (deterministic transform, no error).
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     Cc ~ prop(propSd) + add(addSd)
   })

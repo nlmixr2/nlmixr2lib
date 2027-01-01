@@ -12,7 +12,9 @@ description: 1 = race is anything other than White or Black (composite that pool
 reference_category: 0 = White or Black (the larger-N pooled reference group in the
   source paper). Pair with `RACE_BLACK` on the same model so the two indicators are
   mutually exclusive and the implicit White reference category is reproduced cleanly.
-example_models: Fisher_2008_fosamprenavir.R
+example_models:
+- Fisher_2008_fosamprenavir.R
+- MoralesRamirez_2018_GSK3532795.R
 notes: Specific scope because the composite grouping is paper-defined and is mutually
   exclusive with the decomposed `RACE_ASIAN`, `RACE_HISPANIC`, `RACE_AMIND`, `RACE_OTHER`
   indicators in the same model (do not combine the composite indicator with its constituent

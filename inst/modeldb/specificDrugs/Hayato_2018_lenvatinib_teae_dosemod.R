@@ -74,6 +74,8 @@ Hayato_2018_lenvatinib_teae_dosemod <- function() {
     )
   )
 
+  paper_specific_compartments <- c("teae_dosemod")
+
   ini({
     # Hayato 2018 Methods equations and Table 2:
     #   EFF = Emax * AUC / (EC50 + AUC) + eta

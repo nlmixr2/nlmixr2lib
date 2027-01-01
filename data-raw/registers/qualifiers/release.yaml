@@ -1,0 +1,10 @@
+names:
+- release
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: release.'
+example_models:
+- AlZubi_2020_doxorubicin_implant_qsp.R
+- Ashraf_2020_dexmedetomidine.R
+- Henin_2012_felodipine.R
+gloss: process word
+section: Processes

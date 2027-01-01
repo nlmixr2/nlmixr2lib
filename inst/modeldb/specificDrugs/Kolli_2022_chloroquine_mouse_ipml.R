@@ -30,14 +30,14 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
   paper_specific_parameters <- c(
     "logkow",
-    "delta_s",
+    "offset_logkow_diffusion",
     "d_lys",
     "w_cell",
     "l_cell",
     "ion_str",
     "cov_cyt",
     "cov_lys",
-    "beta_lys",
+    "buffer_capacity_lysosome",
     "t_muc",
     "t_tissue",
     "sa_pa",
@@ -115,7 +115,7 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
     pka1 <- fixed(9.4); label("First basic dissociation constant pKa1 (unitless)") # Table I row 'CQ' [59]
     pka2 <- fixed(8.2); label("Second basic dissociation constant pKa2 (unitless)") # Table I row 'CQ' [59]
     logkow <- fixed(4.89); label("Log octanol-water partition coefficient logKow (unitless)") # Table I row 'CQ' [59]
-    delta_s <- fixed(7.4); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'CQ', optimized to MacIntyre et al. [79]
+    offset_logkow_diffusion <- fixed(7.4); label("Relative diffusivity factor delta_s (unitless)") # Table I row 'CQ', optimized to MacIntyre et al. [79]
     mw_cq <- fixed(319.87); label("Molecular weight of chloroquine free base (g/mol)") # Standard MW matching Fig. 9 uM-to-ng/mL conversion (362 ng/mL = 1.13 uM)
 
     # Ion-trapping cell and lysosome properties (Table I)
@@ -125,7 +125,7 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
     ion_str <- fixed(0.3); label("Cytosolic and lysosomal ionic strength Io (mol/L)") # Table I rows 'Cell' and 'Lysosome' [5]
     cov_cyt <- fixed(-70); label("Cell membrane potential E_cyt (mV)") # Table I row 'Cell' [5]
     cov_lys <- fixed(100); label("Lysosomal membrane potential E_lys (mV)") # Table I row 'Lysosome' [5]
-    beta_lys <- fixed(46); label("Lysosomal buffering capacity beta (mM)") # Table I row 'Lysosome' [25]
+    buffer_capacity_lysosome <- fixed(46); label("Lysosomal buffering capacity beta (mM)") # Table I row 'Lysosome' [25]
 
     # IPML geometry, perfusate flow, pH, and P-gp kinetics (Table II)
     t_muc <- fixed(1e-5); label("Alveolar surfactant thickness T_muc (cm)") # Table II [80]
@@ -155,16 +155,16 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
     # Unit conversions: P m/s -> cm/min (x6000); d_lys m -> cm (x100); beta mM -> ng/mL
     p_scale <- 6000
     d_lys_cm <- d_lys * 100
-    beta_ngml <- beta_lys * mw_cq * 1000
+    beta_ngml <- buffer_capacity_lysosome * mw_cq * 1000
 
     # Compartment volumes (mL = cm^3) and spherical lysosomal surface area (cm^2)
     v_muc <- t_muc * sa_pa
-    v_tiss_tot <- t_tissue * sa_pa
-    v_inter <- v_tiss_tot * (v_inter_pct / 100)
-    v_vas <- v_tiss_tot * (v_vas_pct / 100)
-    v_cell_tot <- v_tiss_tot - v_inter - v_vas
-    v_lys <- v_cell_tot * (v_lys_pct / 100)
-    v_cyt <- v_cell_tot - v_lys
+    v_tiss_total <- t_tissue * sa_pa
+    v_inter <- v_tiss_total * (v_inter_pct / 100)
+    v_vas <- v_tiss_total * (v_vas_pct / 100)
+    v_cell_total <- v_tiss_total - v_inter - v_vas
+    v_lys <- v_cell_total * (v_lys_pct / 100)
+    v_cyt <- v_cell_total - v_lys
     sa_lys <- v_lys * 6 / d_lys_cm
 
     # Octanol-water partition coefficients, permeabilities (cm/min), and activity coefficients (Eqs. 6-10)
@@ -172,9 +172,9 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
     kow_d1 <- 10^(logkow - 6.5)
     kow_d2 <- 10^(logkow - 13.0)
 
-    pn <- 10^(logkow - delta_s) * p_scale
-    pd1 <- 10^(logkow - 6.5 - delta_s) * p_scale
-    pd2 <- 10^(logkow - 13.0 - delta_s) * p_scale
+    pn <- 10^(logkow - offset_logkow_diffusion) * p_scale
+    pd1 <- 10^(logkow - 6.5 - offset_logkow_diffusion) * p_scale
+    pd2 <- 10^(logkow - 13.0 - offset_logkow_diffusion) * p_scale
 
     gamma_n <- 10^(0.3 * ion_str)
     gamma_d1 <- 10^(-0.5 * 1 * (sqrt(ion_str) / (1 + sqrt(ion_str)) - 0.3 * ion_str))

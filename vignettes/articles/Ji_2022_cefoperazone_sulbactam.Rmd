@@ -232,7 +232,7 @@ We solve both models with `rxode2::rxSolve()` (`useLinCmt = FALSE` so the ODE
 path is validated directly). For the Phase I VPC we retain `sim` (simulated
 observations including residual error) alongside `Cc` (individual predicted
 total concentration); for the PK/PD PTA simulations we use individual predicted
-unbound concentrations `Cu` (matching `IPRED * fu` in the authors'
+unbound concentrations `Cc_unbound` (matching `IPRED * fu` in the authors'
 Supplementary Material R code).
 
 ```{r simulate}
@@ -427,18 +427,18 @@ sd_profiles <- dplyr::bind_rows(
   sim_cefo_sd |>
     dplyr::group_by(treatment, time) |>
     dplyr::summarise(
-      Q05 = quantile(Cu, 0.05, na.rm = TRUE),
-      Q50 = quantile(Cu, 0.50, na.rm = TRUE),
-      Q95 = quantile(Cu, 0.95, na.rm = TRUE),
+      Q05 = quantile(Cc_unbound, 0.05, na.rm = TRUE),
+      Q50 = quantile(Cc_unbound, 0.50, na.rm = TRUE),
+      Q95 = quantile(Cc_unbound, 0.95, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(analyte = "Free cefoperazone (fu = 0.1)"),
   sim_sulb_sd |>
     dplyr::group_by(treatment, time) |>
     dplyr::summarise(
-      Q05 = quantile(Cu, 0.05, na.rm = TRUE),
-      Q50 = quantile(Cu, 0.50, na.rm = TRUE),
-      Q95 = quantile(Cu, 0.95, na.rm = TRUE),
+      Q05 = quantile(Cc_unbound, 0.05, na.rm = TRUE),
+      Q50 = quantile(Cc_unbound, 0.50, na.rm = TRUE),
+      Q95 = quantile(Cc_unbound, 0.95, na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::mutate(analyte = "Free sulbactam (fu = 0.62)")
@@ -469,17 +469,17 @@ Supplementary Table S2 and main text Results.
 ```{r figure-pta, fig.width = 8, fig.height = 4.5}
 # Combine simulated unbound concentrations by (id, time, treatment)
 pk_sd <- sim_cefo_sd |>
-  dplyr::select(id, time, treatment, CEFO = Cu) |>
+  dplyr::select(id, time, treatment, CEFO = Cc_unbound) |>
   dplyr::inner_join(
-    sim_sulb_sd |> dplyr::select(id, time, treatment, SULB = Cu),
+    sim_sulb_sd |> dplyr::select(id, time, treatment, SULB = Cc_unbound),
     by = c("id", "time", "treatment")
   ) |>
   dplyr::mutate(regimen_type = "Single dose")
 
 pk_md <- sim_cefo_md |>
-  dplyr::select(id, time, treatment, CEFO = Cu) |>
+  dplyr::select(id, time, treatment, CEFO = Cc_unbound) |>
   dplyr::inner_join(
-    sim_sulb_md |> dplyr::select(id, time, treatment, SULB = Cu),
+    sim_sulb_md |> dplyr::select(id, time, treatment, SULB = Cc_unbound),
     by = c("id", "time", "treatment")
   ) |>
   dplyr::mutate(regimen_type = "Multiple dose")
@@ -730,7 +730,7 @@ and 2B of Ji et al. (2022).
   Supplementary Material R code fit eight binary `nnet::multinom` classifiers
   to discrete in vitro broth-microdilution checkerboard data (`FINH >= 90%`)
   for post-processing PTA calculations. Following the authors' workflow, these
-  static classifiers are evaluated in this vignette on simulated `Cu` profiles
+  static classifiers are evaluated in this vignette on simulated `Cc_unbound` profiles
   rather than packaged as ODE models.
 - **Literature / errata check**: No erratum or correction notice was linked in
   the EuropePMC JATS XML record for PMID 35924047 / PMC9340253 as of

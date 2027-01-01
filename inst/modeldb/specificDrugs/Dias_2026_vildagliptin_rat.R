@@ -144,14 +144,14 @@ Dias_2026_vildagliptin_rat <- function() {
 
     # Concentrations: amounts in mg/kg over volumes in L/kg give mg/L, the
     # unit of Figures 1 and 4.
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cmuscle <- muscle / v_muscle
     Cliver <- liver / v_liver
     # Total plasma: the model was fit to unbound plasma concentrations
     # derived from the measured totals with 9% protein binding (Methods
     # 'Model Building'); under log-additive error the residual SD is the
     # same on either scale.
-    Cc <- Cu / fu
+    Cc <- Cc_unbound / fu
 
     Cc ~ lnorm(expSd)
     Cmuscle ~ lnorm(expSd_Cmuscle)

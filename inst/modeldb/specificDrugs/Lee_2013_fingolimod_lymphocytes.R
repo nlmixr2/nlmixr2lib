@@ -90,6 +90,8 @@ Lee_2013_fingolimod_lymphocytes <- function() {
     )
   )
 
+  paper_specific_compartments <- c("steady_state_lymphocyte_count")
+
   ini({
     # Lee 2013 Table 2, Model 1 ('Lymphocyte-FTY720-p relationship'), and
     # the Model 1 equations. The table mixes scales: it prints the

@@ -109,7 +109,7 @@ source location in `inst/modeldb/specificDrugs/Mistry_2025_mANK101_mouse.R` and
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lktr` (`ka,1`) | `log(2.19)` 1/day (16% RSE) | Supplementary Table S4, row `ka,1 [1/day]` |
-| `lka` (`ka,2`) | `log(0.35)` 1/day (15% RSE) | Supplementary Table S4, row `ka,2 [1/day]` |
+| `lkrel_ifng` (`ka,2`) | `log(0.35)` 1/day (15% RSE) | Supplementary Table S4, row `ka,2 [1/day]` |
 | `lkel` (`ke`) | `log(4.92)` 1/day (5% RSE) | Supplementary Table S4, row `ke [1/day]` |
 | `ltlag` (depot lag time) | `fixed(log(0.1))` day | Omitted from Table S4; reconstructed from Supplement 5 `Figure5_data.csv` `PRED` |
 | `lfdepot` (dose-to-IFN-gamma scale) | `fixed(log(1000))` pg/mL/ug | Omitted from Table S4; reconstructed from Supplement 5 `Figure5_data.csv` `PRED` (1 ug / 1 L = 1000 pg/mL) |

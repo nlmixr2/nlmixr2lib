@@ -157,7 +157,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     lq <- fixed(log(2.900)); label("Intercompartmental clearance (L/day)")             # Agoram 2006 Table 3: theta_Q = 2900 mL/day, no SE and no bootstrap CI reported
 
     lfdepot <- log(0.443); label("Subcutaneous bioavailability (fraction)")            # Agoram 2006 Table 3: F = 0.443 (18.3% RSE); IIV of F not estimated (IV and SC data came from separate patients)
-    leepo   <- log(0.415); label("Endogenous-EPO contribution to measured serum concentration (ng/mL)")  # Agoram 2006 Table 3: theta_C0 = 0.415 ng/mL, SE 0.0391 (9.42% RSE)
+    lrbase_epo   <- log(0.415); label("Endogenous-EPO contribution to measured serum concentration (ng/mL)")  # Agoram 2006 Table 3: theta_C0 = 0.415 ng/mL, SE 0.0391 (9.42% RSE)
 
     # Covariate effects. Normalized power model on body weight (reference
     # 70 kg) and a multiplicative power term on the platinum-chemotherapy
@@ -174,7 +174,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     etalcl + etalvc ~ c(0.181,
                         0.134, 0.225)  # Agoram 2006 Table 3: omega^2_CL = 0.181 (21.9% RSE), omega^2_CL,V1 = 0.134 (60.4% RSE), omega^2_V1 = 0.225 (40.4% RSE)
     etalka   ~ 0.0883                  # Agoram 2006 Table 3: omega^2_Ka = 0.0883 (30.8% RSE)
-    etaleepo ~ 0.501                   # Agoram 2006 Table 3: omega^2_C0 = 0.501 (23.4% RSE)
+    etalrbase_epo ~ 0.501                   # Agoram 2006 Table 3: omega^2_C0 = 0.501 (23.4% RSE)
 
     # Residual error - log-transformed exponential model (Agoram 2006 Equation
     # 2: ln(C_ij) = ln(Chat_ij + Chat_i,eEPO) + eps_ij), i.e. log-normal on the
@@ -191,7 +191,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     vp   <- exp(lvp)
     q    <- exp(lq)
     ka   <- exp(lka + etalka)
-    eepo <- exp(leepo + etaleepo)
+    rbase_epo <- exp(lrbase_epo + etalrbase_epo)
 
     # Micro-constants for the two-compartment disposition (Agoram 2006 Figure
     # 1A: K = CL/V1, Q/V1 into and Q/V2 out of the peripheral compartment).
@@ -211,7 +211,7 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     # subject's endogenous EPO, which cross-reacts with the ELISA (Agoram 2006
     # Analytical Methods and Equation 2). Dose in ug, central in ug, vc in L
     # -> central/vc in ug/L = ng/mL; eepo also in ng/mL.
-    Cc <- central / vc + eepo
+    Cc <- central / vc + rbase_epo
     Cc ~ lnorm(expSd)
   })
 }

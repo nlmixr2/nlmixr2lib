@@ -126,9 +126,11 @@ Popot_2018_tiludronate_horse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lconc_intercept_terminal")
+
   ini({
     # Structural parameters (Popot 2018 Table 2, p. 490; Eq. 1, p. 489)
-    lc0 <- log(0.0207); label("Zero-time intercept of terminal plasma tiludronate phase after 1 mg/kg IV, Int (mg/L)") # Table 2: Intercept = 0.0207 mg/L (RSE 8.7%)
+    lconc_intercept_terminal <- log(0.0207); label("Zero-time intercept of terminal plasma tiludronate phase after 1 mg/kg IV, Int (mg/L)") # Table 2: Intercept = 0.0207 mg/L (RSE 8.7%)
     lkel <- log(log(2) / 289); label("First-order terminal elimination rate constant in resting horses; from T1/2 = 289 h (1/h)") # Table 2: T1/2 = 289 h in resting horses (RSE 12%); kel = ln(2) / T1/2
 
     # Covariate effect (Popot 2018 Eq. 4, p. 489; Table 2, p. 490)
@@ -137,7 +139,7 @@ Popot_2018_tiludronate_horse <- function() {
     # Interindividual variability (Popot 2018 Eq. 2, p. 489; Table 2, p. 490)
     # Exponential model: theta_i = theta_pop * exp(eta_i); omega^2 = log(1 + CV^2)
     # No IIV was reported on T1/2 or Beta (Table 2 shows '-' for both).
-    etalc0 ~ 0.0582925 # Table 2: IIV CV = 24.5% (RSE 14.5%) on Intercept; omega^2 = log(1 + 0.245^2)
+    etalconc_intercept_terminal ~ 0.0582925 # Table 2: IIV CV = 24.5% (RSE 14.5%) on Intercept; omega^2 = log(1 + 0.245^2)
 
     # Residual error (Popot 2018 Eq. 1, p. 489; Table 2, p. 490)
     propSd <- 0.22; label("Proportional residual error on plasma tiludronate concentration (fraction)") # Table 2: Proportional residual error = 22% (RSE 10.7%)
@@ -150,14 +152,14 @@ Popot_2018_tiludronate_horse <- function() {
     thalf_scale <- 1 + cov_exercise_kel * EXERCISE
 
     # 2. Individual PK parameters (Popot 2018 Eq. 1-2, Table 2)
-    c0 <- exp(lc0 + etalc0)
+    conc_intercept_terminal <- exp(lconc_intercept_terminal + etalconc_intercept_terminal)
     kel <- exp(lkel) / thalf_scale
 
     # 3. ODE system (Popot 2018 Eq. 1)
     # State central holds plasma tiludronate concentration (mg/L) during the
     # terminal monoexponential phase after a single 1 mg/kg IV dose; the dose
     # is encoded via the initial condition central(0) <- c0.
-    central(0) <- c0
+    central(0) <- conc_intercept_terminal
     d/dt(central) <- -kel * central
 
     # 4. Observation and residual error (Popot 2018 Eq. 1, Table 2)

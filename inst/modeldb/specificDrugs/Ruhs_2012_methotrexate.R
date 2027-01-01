@@ -77,6 +77,8 @@ Ruhs_2012_methotrexate <- function() {
     notes = "Demographics from Ruhs 2012 Table 1. The PK model was developed on the index dataset (331 patients) and externally evaluated on a separate evaluation dataset (163 patients). The paper estimated interoccasion variability (IOV) of 17.15% CV on CL and 23.83% CV on HCYBL across the window and four consolidation HDMTX administrations; that IOV is not encoded in this model file (only between-subject IIV is carried)."
   )
 
+  paper_specific_parameters <- c("lhcybl")
+
   ini({
     # ---------------------------------------------------------------
     # MTX PK structural parameters (Ruhs 2012 Table 2; per m^2 BSA).

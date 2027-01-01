@@ -78,8 +78,8 @@ below collects the structurally important choices.
 |----------------------|-----------------|
 | Full reaction network (69 reactions), species fluxes | Table S1 (supplement); deposited SBML `BRAF_I.xml` / `BRAF_II.xml` |
 | MEK phosphorylation driver (class I: `BRAF_I/km14`; class II: `BRAF_II/km15`) | Table S1 reaction 16; deposited SBML |
-| `kon_MEK`, `koff_MEK`, `km7`, `n2`, `koff_ERK` (class-specific) | deposited run script; Table S1 class I / II columns |
-| Tumour growth `umax`, death `dmax`, `km23`, `w1`, `w2`, `maxcell` | deposited run script (mouse CDX calibration) |
+| `kon_MEK`, `koff_MEK`, `km_erk_activation`, `hill_erk_activation`, `koff_ERK` (class-specific) | deposited run script; Table S1 class I / II columns |
+| Tumour growth `kgrow_tumor_max`, death `kdeath_tumor`, `km_tumor_growth`, `coef_tumor_growth_erk`, `coef_tumor_growth_mtor`, `maxcell` | deposited run script (mouse CDX calibration) |
 | Vemurafenib / trametinib two-compartment PK (`ka`, `kcl`, `Q`, `Vc`, `Vp`) | deposited run script |
 | Intratumoural drug level = 0.15 x plasma (partition `Kp`) | deposited SBML assignment rule; Methods ("tumour exposure proportional to plasma") |
 | `TumorVolume = cell / 5e8 * 1000` (mm3) | deposited SBML assignment rule |
@@ -220,14 +220,14 @@ stopifnot(
   clinical parameter columns for users who wish to extend the models.
 - **In-vivo vs clinical calibration.** The paper states that tumour growth and
   death rates differ between scales. The packaged values are the mouse-CDX
-  in-vivo calibration from the deposited run scripts (e.g. class I `umax` 0.125
-  1/day), which differ from the clinical values in Table S1 (e.g. class I `umax`
+  in-vivo calibration from the deposited run scripts (e.g. class I `kgrow_tumor_max` 0.125
+  1/day), which differ from the clinical values in Table S1 (e.g. class I `kgrow_tumor_max`
   9.8e-3 1/day). The signaling rate constants are shared. This is why several
   growth and drug-sensitivity parameters trace to the deposited code rather than
   to a number printed in the supplement.
 - **Deposited code precedence.** Where the deposited run scripts and Table S1
   disagree, the as-run script value is used (for example class I vemurafenib
-  `km25` is 3333.3 in the script versus 200 in Table S1, and `km20` is 0.952 in
+  `ic50_vemurafenib_mek` is 3333.3 in the script versus 200 in Table S1, and `coef_shp2_activation_frs2` is 0.952 in
   the script versus 0.67 in Table S1). The script is the calibration that
   produced the published figures.
 - **Intratumoural exposure.** The drug concentration driving pathway inhibition

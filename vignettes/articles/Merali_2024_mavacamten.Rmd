@@ -75,8 +75,8 @@ The same information is available programmatically via
 | `lslope` (log kMAVA, ref.) | -12.8 | Table 2, 'Log(kMAVA.REF), 1/(ng/mL)' |
 | `cov_study_explorerhcm_slope` | 4.29 | Table 2, 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' |
 | `cov_lvef_bl_slope` | 1.73 | Table 2, 'Log(kMAVA.REF) ~ log(LVEF0/74)' |
-| `pow` (qq, ref.) | 1.69 | Table 2, 'qqREF' |
-| `cov_study_explorerhcm_pow` | -0.64 | Table 2, 'qqREF ~ all studies except EXPLORER-HCM' |
+| `pow_cav` (qq, ref.) | 1.69 | Table 2, 'qqREF' |
+| `cov_study_explorerhcm_pow_cav` | -0.64 | Table 2, 'qqREF ~ all studies except EXPLORER-HCM' |
 | `etalrbase`, `etalslope` | SD 2.38 / 100; 61.6% CV; r = -0.062 | Table 2, IIV rows |
 | `expSd_lvef` | 4.80 / 100 | Table 2, 'Residual SD' |
 | Reference patient | VLVOTg 69 mmHg, NT-proBNP 736 ng/L; male EXPLORER-HCM patient with obstructive HCM, LVEF 74% | Table 2 footnote |

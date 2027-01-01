@@ -102,7 +102,7 @@ are fixed scenario values (Table 2 for `DWIBW`) that a user overrides.
 
 `etalkel` and `etalvc` are independent (the paper reports posterior R^2 between
 T_half and Vd < 0.05), so they are uncorrelated random effects. The exposure
-inputs `dwc`, `cbgd` and `lc0` carry illustrative per-PFAS scenario values.
+inputs `conc_drinking_water`, `conc_background_serum` and `lc0` carry illustrative per-PFAS scenario values.
 
 # Reproducing the posterior estimates (Table 3)
 
@@ -171,7 +171,7 @@ steady state under constant contamination.
 
 ```{r closed-form}
 scenario <- tibble::tribble(
-  ~PFAS, ~dwc, ~cbgd, ~c0,
+  ~PFAS, ~conc_drinking_water, ~conc_background_serum, ~c0,
   "PFOA", 0.1, 2.7, 2.7,
   "PFOS", 0.1, 10, 10,
   "PFNA", 0.02, 1, 1,
@@ -180,24 +180,24 @@ scenario <- tibble::tribble(
 dwibw_ly <- 12.33 / 1000 * 365.25
 times <- seq(0, 40, by = 0.2)
 
-solve_scenario <- function(m, dwc, cbgd, c0) {
+solve_scenario <- function(m, conc_drinking_water, conc_background_serum, c0) {
   ui <- mods[[m]]
   mod0 <- suppressWarnings(
     rxode2::zeroRe(ui) |>
-      rxode2::ini(dwc = dwc, cbgd = cbgd, lc0 = log(c0))
+      rxode2::ini(conc_drinking_water = conc_drinking_water, conc_background_serum = conc_background_serum, lc0 = log(c0))
   )
   ev <- as.data.frame(rxode2::et(time = times, cmt = "central"))
   sim <- rxode2::rxSolve(mod0, events = ev, returnType = "data.frame")
   kel <- exp(ui$theta[["lkel"]])
   vc <- exp(ui$theta[["lvc"]])
-  css <- dwibw_ly * dwc / (kel * vc)
-  cf <- cbgd + (c0 - cbgd) * exp(-kel * times) + css * (1 - exp(-kel * times))
+  css <- dwibw_ly * conc_drinking_water / (kel * vc)
+  cf <- conc_background_serum + (c0 - conc_background_serum) * exp(-kel * times) + css * (1 - exp(-kel * times))
   data.frame(PFAS = m, time = times, Cc = sim$Cc, closed_form = cf, css = css)
 }
 
 sims <- do.call(
   rbind,
-  Map(solve_scenario, scenario$PFAS, scenario$dwc, scenario$cbgd, scenario$c0)
+  Map(solve_scenario, scenario$PFAS, scenario$conc_drinking_water, scenario$conc_background_serum, scenario$c0)
 )
 stopifnot(!anyNA(sims$Cc))
 stopifnot(all(sims$Cc >= -1e-6 * max(sims$Cc)))
@@ -237,7 +237,7 @@ half_life_from_solve <- function(m) {
   ui <- mods[[m]]
   mod0 <- suppressWarnings(
     rxode2::zeroRe(ui) |>
-      rxode2::ini(dwc = 0, cbgd = 0, lc0 = log(100))
+      rxode2::ini(conc_drinking_water = 0, conc_background_serum = 0, lc0 = log(100))
   )
   ev <- as.data.frame(rxode2::et(time = times_decay, cmt = "central"))
   sim <- rxode2::rxSolve(mod0, events = ev, returnType = "data.frame")
@@ -317,8 +317,8 @@ stopifnot(
 # Assumptions and deviations
 
 * **Exposure inputs are fixed scenario values, not fitted parameters.** The
-  drinking-water concentration `dwc`, the background serum concentration
-  `cbgd`, and the initial serum concentration `lc0` are set to illustrative
+  drinking-water concentration `conc_drinking_water`, the background serum concentration
+  `conc_background_serum`, and the initial serum concentration `lc0` are set to illustrative
   per-PFAS values (a representative contaminated community starting at
   background). Override them in `ini()` to simulate another exposure. The
   paper assigned each a fixed population distribution that is **not** encoded
@@ -343,10 +343,10 @@ stopifnot(
   population variability (the GSDs), so a simulated cohort reproduces the
   population GM and GSD, not the wider random-individual interval.
 * **Time-varying drinking-water concentrations.** Equation 1 allows `DWC(t)`
-  to vary over time; the packaged model uses a constant `dwc`, which matches
+  to vary over time; the packaged model uses a constant `conc_drinking_water`, which matches
   the steady-state assumption used at most sites and the closed-form solution
   of Equation 2. A time-course exposure can be simulated by solving the model
-  with a time-varying `dwc` input.
+  with a time-varying `conc_drinking_water` input.
 * **Published figures not reproduced.** Chiu 2022 Figures 2-5 are
   posterior-prediction scatterplots and prior-versus-posterior density plots
   that require the individual-level MCMC output (Tables S5-S6, the project

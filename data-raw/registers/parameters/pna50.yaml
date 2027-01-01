@@ -22,5 +22,14 @@ notes: 'Ratified by the maintainers 2026-09-11 with the Kata 2025 ganciclovir ex
   age, which is a property of the subject. A model may legitimately carry both. The
   `pna` anchor in the name is what keeps this out of the bare-`t50` namespace the
   `cl_time_` family forbids.'
+former_names:
+- name: tm50_cl
+  now: lpna50_cl
+  models: 1
+  step: one-meaning
+- name: tm50_cl
+  now: pna50_cl
+  models: 1
+  step: one-meaning
 gloss: canonical postnatal age at half of a maturation span
 section: Bare structural PK parameters

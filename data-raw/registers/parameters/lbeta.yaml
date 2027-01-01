@@ -1,5 +1,13 @@
-names: lbeta
-type: log-transformed-pk
+names:
+- lbeta
+- beta
+- beta_dng
+- beta_ee
+- lbeta_dose12p8
+- lbeta_dose1p3
+- lbeta_dose2p6
+- lbeta_sf
+type: model-family-param
 role: Log of the second-fastest hybrid rate constant `beta` / `lambda2` of a two-
   or three-compartment disposition (1 / time). For a two-compartment disposition it
   is the terminal exponent, the smaller eigenvalue satisfying `alpha + beta = kel
@@ -10,10 +18,6 @@ role: Log of the second-fastest hybrid rate constant `beta` / `lambda2` of a two
 source_aliases:
 - alias: Beta
   note: '`Beta` -- Zhang 2025 Supplementary Table S2.'
-  from: bullet
-- alias: beta
-  note: '`beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset,
-    and Section 3.2 (unit impulse response).'
   from: bullet
 example_models:
 - Zhang_2025_cefiderocol.R
@@ -33,5 +37,14 @@ notes: 'Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and fro
   The slower exponent of a phenomenological bi-exponential decline of a log-scale
   response takes this name too (Watson 2022, persistence phase of the log10 viral
   load, with intercept `e0_slow`).'
+former_names:
+- name: beta1_dng
+  now: beta_dng
+  models: 1
+  step: greek-letters
+- name: beta1_ee
+  now: beta_ee
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed second hybrid disposition rate constant
 section: Log-transformed structural PK parameters

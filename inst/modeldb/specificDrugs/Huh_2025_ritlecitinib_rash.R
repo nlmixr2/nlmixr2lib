@@ -106,24 +106,26 @@ Huh_2025_ritlecitinib_rash <- function() {
     notes = "Huh 2025 Results: 1744 subjects (121 healthy volunteers, 1259 alopecia areata and 364 vitiligo patients) from phase 1 studies B7981001, B7981003, B7981008, B7981022 and B7981036, phase 2/3 alopecia areata studies B7931005, B7981015 and B7981032 and phase 2b vitiligo study B7981019 (Table 1); 434 subjects had at least one rash event (rash/dermatitis, drug eruption, urticaria, acne and other skin terms; MedDRA preferred terms in Table S1). Only the first event per subject was analysed. Fitted with glm(family = poisson) in R (Supplement 2)."
   )
 
+  paper_specific_compartments <- c("rash_count")
+
   ini({
-    lbase <- -6.02; label("Log baseline rash rate at CAV = 0 for a 34-year-old male healthy volunteer outside Asia (events/day)") # Table 2 Rash ER model: Intercept (theta 0) = -6.02 (95% CI -6.41, -5.63)
-    cov_alopecia_areata_lbase <- -2.86; label("Log-scale effect of alopecia areata (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of AA patients on theta 0 = -2.86 (95% CI -3.27, -2.46)
-    cov_vitiligo_lbase <- -2.73; label("Log-scale effect of vitiligo (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of Vitiligo patients on theta 0 = -2.73 (95% CI -3.21, -2.25)
-    cov_region_asia_lbase <- 0.632; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = 0.632 (95% CI 0.408, 0.856)
-    cov_age_lbase <- -0.0185; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = -0.0185 (95% CI -0.0258, -0.0112)
-    cov_sexf_lbase <- 0.521; label("Log-scale effect of female sex on the baseline rate (unitless)") # Table 2: Effect of female sex on theta 0 = 0.521 (95% CI 0.307, 0.734)
+    lrbase <- -6.02; label("Log baseline rash rate at CAV = 0 for a 34-year-old male healthy volunteer outside Asia (events/day)") # Table 2 Rash ER model: Intercept (theta 0) = -6.02 (95% CI -6.41, -5.63)
+    cov_alopecia_areata_lrbase <- -2.86; label("Log-scale effect of alopecia areata (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of AA patients on theta 0 = -2.86 (95% CI -3.27, -2.46)
+    cov_vitiligo_lrbase <- -2.73; label("Log-scale effect of vitiligo (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of Vitiligo patients on theta 0 = -2.73 (95% CI -3.21, -2.25)
+    cov_region_asia_lrbase <- 0.632; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = 0.632 (95% CI 0.408, 0.856)
+    cov_age_lrbase <- -0.0185; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = -0.0185 (95% CI -0.0258, -0.0112)
+    cov_sexf_lrbase <- 0.521; label("Log-scale effect of female sex on the baseline rate (unitless)") # Table 2: Effect of female sex on theta 0 = 0.521 (95% CI 0.307, 0.734)
     slope <- 0.142; label("Slope of the log rate on the square root of CAV (1/(ng/mL)^0.5)") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.142 (95% CI 0.129, 0.155); acts on sqrt(CAV), see vignette
   })
   model({
     # Huh 2025 Equation 3: log(lambda) = theta0 + log(t) + theta_Cave * f(Cave)
     # + covariates, with f = square root (selected by AIC, Supplement 2).
-    aerate <- exp(lbase +
-      cov_alopecia_areata_lbase * DIS_ALOPECIA_AREATA +
-      cov_vitiligo_lbase * DIS_VITILIGO +
-      cov_region_asia_lbase * REGION_ASIA +
-      cov_age_lbase * (AGE - 34) +
-      cov_sexf_lbase * SEXF +
+    aerate <- exp(lrbase +
+      cov_alopecia_areata_lrbase * DIS_ALOPECIA_AREATA +
+      cov_vitiligo_lrbase * DIS_VITILIGO +
+      cov_region_asia_lrbase * REGION_ASIA +
+      cov_age_lrbase * (AGE - 34) +
+      cov_sexf_lrbase * SEXF +
       slope * sqrt(CAV))
 
     # Expected number of first events over the interval from the first dose

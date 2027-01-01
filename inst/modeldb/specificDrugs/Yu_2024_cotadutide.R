@@ -79,6 +79,8 @@ Yu_2024_cotadutide <- function() {
     notes = "Daily nausea state derived from reported start and end dates; the most severe event of the day was kept. Demographics from Yu 2024 Table 2; titration schemes from Appendix S1."
   )
 
+  paper_specific_parameters <- c("slp_auc_0", "slp_auc_1", "slp_auc_2", "slp_t_0", "slp_t_1", "slp_t_2")
+
   ini({
     # Cotadutide PK: typical values of the upstream popPK printed in Yu 2024
     # Methods 'PK model'. The paper drove the nausea model with individual

@@ -47,7 +47,7 @@ Mitchell_2022_dabigatran_dTT <- function() {
         "Mitchell 2022 Methods ('plasma concentrations of total dabigatran",
         "[after alkaline cleavage of glucuronide conjugates] were obtained by",
         "HPLC tandem mass spectrometry'). This is TOTAL (not unbound) dabigatran",
-        "and the unit is ng/mL, so it is distinct from CU_DABIGATRAN_UM (the",
+        "and the unit is ng/mL, so it is distinct from CONC_DABIGATRAN_UNBOUND_UM (the",
         "unbound sum dabigatran in umol/L used by Fuhr_2020_dabigatran.R).",
         "Downstream users supply it from a dabigatran popPK model (e.g. the Cc of",
         "Yang_2024_dabigatran.R or Liesenfeld_2013_dabigatran.R) or from measured",
@@ -109,7 +109,7 @@ Mitchell_2022_dabigatran_dTT <- function() {
     # against Figure 3: at C = 600 ng/mL the children's curve reaches
     # 1 + 0.0037 * 600 = 3.22, as plotted. No age effect for dTT.
     # -------------------------------------------------------------------
-    lbase <- log(32.1)
+    lrbase <- log(32.1)
     label("Log baseline dTT (s)") # Table S2 'Baseline, s' 32.1 (RSE 0.600%)
     lslope <- log(0.0037)
     label("Log fractional dTT slope per ng/mL dabigatran (1/(ng/mL))") # Table S2 'Slope, ng/mL^-1' 0.0037 (RSE 2.46%)
@@ -122,7 +122,7 @@ Mitchell_2022_dabigatran_dTT <- function() {
     #   slope    CV 0.301 -> omega^2 = log(1 + 0.301^2) = 0.086733
     #   corr -0.646        -> cov = -0.646 * 0.066925 * 0.294505 = -0.012733
     # -------------------------------------------------------------------
-    etalbase + etalslope ~ c(
+    etalrbase + etalslope ~ c(
       0.004479, # Table S2 'IIV baseline, CV' 0.067 (RSE 14.9%)
       -0.012733, # Table S2 'Correlation' -0.646 (RSE 20.6%)
       0.086733 # Table S2 'IIV slope, CV' 0.301 (RSE 15.5%)
@@ -142,11 +142,11 @@ Mitchell_2022_dabigatran_dTT <- function() {
     conc <- CP_DABIGATRAN_NGML
 
     # 2. Typical-value parameters (no age covariate for dTT).
-    base <- exp(lbase + etalbase)
+    rbase <- exp(lrbase + etalrbase)
     slope <- exp(lslope + etalslope)
 
     # 3. dTT linear fold-increase from baseline (Supplementary Table S2).
-    dTT <- base * (1 + slope * conc)
+    dTT <- rbase * (1 + slope * conc)
     dTT ~ prop(propSd)
   })
 }

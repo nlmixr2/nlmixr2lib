@@ -79,9 +79,9 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     # Monolix final estimates, Table 1 ('Lactating goats') with the
     # standard deviations of the random effects from Table S2.
     logitfdepot <- log(0.46 / (1 - 0.46)); label("Logit of subcutaneous bioavailability (unitless)") # Table 1 F = 0.46; Table S2 F_pop = 0.46
-    lra <- log(0.53); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.53 1/h; Table S2 ka_pop = 0.53
-    cov_form_la_ra <- -1.93; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.93; Table S2 beta_ka_tFORMULATION_G_C = -1.93
-    lgam1 <- log(1.05); label("Weibull absorption shape gam1, both SC formulations (unitless)") # Table 1 gamma = 1.05; Table S2 gamma_pop = 1.05
+    lrate_weibull <- log(0.53); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.53 1/h; Table S2 ka_pop = 0.53
+    cov_form_la_rate_weibull <- -1.93; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.93; Table S2 beta_ka_tFORMULATION_G_C = -1.93
+    lshape_weibull <- log(1.05); label("Weibull absorption shape gam1, both SC formulations (unitless)") # Table 1 gamma = 1.05; Table S2 gamma_pop = 1.05
     lcl <- log(0.12); label("Clearance of unbound drug (L/h/kg)") # Table 1 Cl = 0.12 L/h/kg
     lvc <- log(0.12); label("Central volume V1, referenced to total concentration (L/kg)") # Table 1 V1 = 0.12 L/kg
     lq <- log(0.067); label("Intercompartmental clearance of unbound drug (L/h/kg)") # Table 1 Q = 0.067 L/h/kg
@@ -92,8 +92,8 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     # (SD on the logit scale for F, log scale otherwise); variance = SD^2.
     # No IIV was estimated on Q or V2 (Table 1 and Table S2).
     etalogitfdepot ~ 0.0144 # Table S2 omega_F = 0.12
-    etalra ~ 0.008649 # Table S2 omega_ka = 0.093
-    etalgam1 ~ 0.007225 # Table S2 omega_gamma = 0.085
+    etalrate_weibull ~ 0.008649 # Table S2 omega_ka = 0.093
+    etalshape_weibull ~ 0.007225 # Table S2 omega_gamma = 0.085
     etalcl ~ 0.000169 # Table S2 omega_Cl = 0.013
     etalvc ~ 0.003969 # Table S2 omega_V1 = 0.063
 
@@ -102,12 +102,12 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     etaiov_fdepot_1 ~ 0.0121 # Table S2 gamma_F = 0.11
     etaiov_fdepot_2 ~ fixed(0.0121)
     etaiov_fdepot_3 ~ fixed(0.0121)
-    etaiov_ra_1 ~ 0.0064 # Table S2 gamma_ka = 0.08
-    etaiov_ra_2 ~ fixed(0.0064)
-    etaiov_ra_3 ~ fixed(0.0064)
-    etaiov_gam1_1 ~ 0.0036 # Table S2 gamma_gamma = 0.06
-    etaiov_gam1_2 ~ fixed(0.0036)
-    etaiov_gam1_3 ~ fixed(0.0036)
+    etaiov_rate_weibull_1 ~ 0.0064 # Table S2 gamma_ka = 0.08
+    etaiov_rate_weibull_2 ~ fixed(0.0064)
+    etaiov_rate_weibull_3 ~ fixed(0.0064)
+    etaiov_shape_weibull_1 ~ 0.0036 # Table S2 gamma_gamma = 0.06
+    etaiov_shape_weibull_2 ~ fixed(0.0036)
+    etaiov_shape_weibull_3 ~ fixed(0.0036)
 
     propSd <- 0.10; label("Proportional residual error (fraction)") # Table 1 b = 0.10; Table S2 b = 0.1
   })
@@ -116,14 +116,14 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     occ2 <- (OCC == 2)
     occ3 <- (OCC == 3)
     iov_fdepot <- occ1 * etaiov_fdepot_1 + occ2 * etaiov_fdepot_2 + occ3 * etaiov_fdepot_3
-    iov_ra <- occ1 * etaiov_ra_1 + occ2 * etaiov_ra_2 + occ3 * etaiov_ra_3
-    iov_gam1 <- occ1 * etaiov_gam1_1 + occ2 * etaiov_gam1_2 + occ3 * etaiov_gam1_3
+    iov_rate_weibull <- occ1 * etaiov_rate_weibull_1 + occ2 * etaiov_rate_weibull_2 + occ3 * etaiov_rate_weibull_3
+    iov_shape_weibull <- occ1 * etaiov_shape_weibull_1 + occ2 * etaiov_shape_weibull_2 + occ3 * etaiov_shape_weibull_3
 
     # Monolix logit-normal bioavailability and Equation 6 covariate form
     logitf_ind <- logitfdepot + etalogitfdepot + iov_fdepot
     fdepot <- expit(logitf_ind)
-    ra <- exp(lra + etalra + iov_ra + cov_form_la_ra * FORM_CEFQUINOME_LA)
-    gam1 <- exp(lgam1 + etalgam1 + iov_gam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull + iov_rate_weibull + cov_form_la_rate_weibull * FORM_CEFQUINOME_LA)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull + iov_shape_weibull)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
@@ -137,7 +137,7 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     # common in goats.
     hazard <- 0
     if (tad(depot) > 0) {
-      hazard <- gam1 * ra * (ra * max(tad(depot), 1e-6))^(gam1 - 1)
+      hazard <- shape_weibull * rate_weibull * (rate_weibull * max(tad(depot), 1e-6))^(shape_weibull - 1)
     }
 
     # MLXTRAN code: C1 = fu * A1 / V1 is the unbound concentration and

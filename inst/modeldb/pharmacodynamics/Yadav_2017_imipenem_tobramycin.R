@@ -25,7 +25,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   # Declared in `depends` so the canonical-covariate register
   # check does not apply (they are documented in covariateData below
   # for provenance).
-  depends <- c("CU_IMIPENEM_MGL", "CU_TOBRAMYCIN_MGL")
+  depends <- c("CONC_IMIPENEM_UNBOUND_MGL", "CONC_TOBRAMYCIN_UNBOUND_MGL")
 
   # bact_* state names are paper-mechanistic life-cycle states for the
   # two-subpopulation Bulitta growth model (Fig. 3) and are explicitly
@@ -64,7 +64,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
   )
 
   covariateData <- list(
-    CU_IMIPENEM_MGL = list(
+    CONC_IMIPENEM_UNBOUND_MGL = list(
       description = "Unbound imipenem plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -72,7 +72,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
       notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).",
       source_name = "Imipenem concentration (paper Methods, Eqs 1-3; Fig. 1 legend)"
     ),
-    CU_TOBRAMYCIN_MGL = list(
+    CONC_TOBRAMYCIN_UNBOUND_MGL = list(
       description = "Unbound tobramycin plasma concentration",
       units = "mg/L",
       type = "continuous",
@@ -95,6 +95,8 @@ Yadav_2017_imipenem_tobramycin <- function() {
     notes = "Experiment 1 mimicked imipenem 4 g/day plus tobramycin (Log CFU0 4.93); experiment 2 mimicked imipenem 5 g/day plus tobramycin (Log CFU0 4.78). The packaged ini() uses experiment 1's Log CFU0 = 4.93 as the default; switch to 4.78 to reproduce experiment 2. The MBM was fit in S-ADAPT using importance sampling (pmethod = 4); the coefficient of correlation for observed versus population-fitted log10 viable counts was at least 0.98. Random effects (eta) are NOT estimated in the source -- the paper reports population mean parameter estimates with relative standard errors only (between-curves variability was fixed to a final small CV), so the packaged model contains no etas and is intended for typical-value simulation only. See Yadav 2017 Methods (page 8 = e01268-17 p. 8) and Table 1."
   )
 
+  paper_specific_parameters <- c("time_generation_mean")
+
   ini({
     # =============================================================
     # Bacterial life-cycle (Bulitta two-state LCGM)
@@ -111,7 +113,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Table 1 reports k12,SR^-1 = 142 (min) and k12,IR^-1 = 142 (min)
     # -- identical for the two subpopulations -- with a single SE of
     # 9.21 percent, so a single parameter is encoded.
-    mgt <- 142
+    time_generation_mean <- 142
     label("Mean generation time; shared across IPM-S/TOB-R and IPM-I/TOB-R (min)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
 
     # Initial total inoculum and carrying capacity (log10 CFU/thigh).
@@ -186,7 +188,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Slow S1 -> S2 transition rate (1/h). MGT is in minutes per
     # Table 1, so divide 60 min/h by the minutes-per-generation.
     # Shared across the two subpopulations per Table 1.
-    k12 <- 60 / mgt
+    k12 <- 60 / time_generation_mean
 
     # =============================================================
     # Plateau factor (logistic carrying-capacity attenuation)
@@ -210,7 +212,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # concentration causing 50 percent killing (KC50,IPM) of both
     # bacterial populations with increasing tobramycin
     # concentrations").
-    om_effect <- 1 - imax_om_tob * CU_TOBRAMYCIN_MGL / (CU_TOBRAMYCIN_MGL + ic50_om_tob)
+    om_effect <- 1 - imax_om_tob * CONC_TOBRAMYCIN_UNBOUND_MGL / (CONC_TOBRAMYCIN_UNBOUND_MGL + ic50_om_tob)
 
     # =============================================================
     # Per-subpopulation imipenem killing rate (1/h)
@@ -220,7 +222,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # direct killing term -- both populations are tobramycin-resistant
     # (TOB-R), so tobramycin's only contribution is the OM_effect
     # multiplier on KC50,IPM.
-    ipm_hp        <- CU_IMIPENEM_MGL ^ hill_ipm
+    ipm_hp        <- CONC_IMIPENEM_UNBOUND_MGL ^ hill_ipm
     kc50_sr_eff_h <- (om_effect * kc50_sr_ipm) ^ hill_ipm
     kc50_ir_eff_h <- (om_effect * kc50_ir_ipm) ^ hill_ipm
     kill_sr       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
@@ -256,15 +258,15 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # that a naive "all in S1" initialisation would impose during
     # the first ~1/k21 minute. Paper Methods cite the
     # previously-described implementation (refs 40, 63 in Yadav 2017).
-    total0  <- 10 ^ log10_cfu0
+    cfu0_total  <- 10 ^ log10_cfu0
     frac_ir <- 10 ^ log10_mut_ipm
     frac_sr <- 1 - frac_ir
     f_s2    <- k12 / (k12 + k21)
 
-    bact_susceptible_resistant1(0)  <- total0 * frac_sr * (1 - f_s2)
-    bact_susceptible_resistant2(0)  <- total0 * frac_sr * f_s2
-    bact_intermediate_resistant1(0) <- total0 * frac_ir * (1 - f_s2)
-    bact_intermediate_resistant2(0) <- total0 * frac_ir * f_s2
+    bact_susceptible_resistant1(0)  <- cfu0_total * frac_sr * (1 - f_s2)
+    bact_susceptible_resistant2(0)  <- cfu0_total * frac_sr * f_s2
+    bact_intermediate_resistant1(0) <- cfu0_total * frac_ir * (1 - f_s2)
+    bact_intermediate_resistant2(0) <- cfu0_total * frac_ir * f_s2
 
     # =============================================================
     # Observation: log10 total viable count (CFU/thigh)

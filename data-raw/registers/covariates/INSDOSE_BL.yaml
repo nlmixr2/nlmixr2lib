@@ -28,6 +28,7 @@ notes: 'Reference: enters via power form `(INSDOSE_BL / ref)^cov_insdose_bl_<par
   in `covariateData[[INSDOSE_BL]]$notes`. A model that uses time-varying insulin dose
   (rather than baseline only) should register a parallel canonical (e.g., `INSDOSE`).
   Companion concept to `INS_BL` (plasma insulin concentration) and to `HBA1C` (glycemic
-  control).'
+  control). The percent change of the total daily dose from this baseline at a later
+  visit is `INSDOSE_CFB_PCT`.'
 gloss: canonical for baseline total daily insulin dose per body weight
 section: Receptor-binding ligand selection and pharmacological-chain inputs

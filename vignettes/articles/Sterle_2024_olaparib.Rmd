@@ -91,7 +91,7 @@ Values are median (range) unless stated. The same information is in the
 | `lrbase` (HB0) | log(11.62) g/dL | Table 3 |
 | `lmtt` | fixed(log(120)) h | Table 3; Results 'Haemoglobin model' |
 | `lkinhib` (SLOPE_HB) | log(0.00056) L/mg | Table 3 |
-| `lgamma` | log(0.027) | Table 3 |
+| `lpow_feedback` | log(0.027) | Table 3 |
 | `etalrbase`, `etalkinhib` | log(1 + 0.0554^2), log(1 + 1.2426^2) | Table 3 (CV%) and footnote |
 | `expSd_hb` | 0.097 on log haemoglobin | Table 3; Supplemental Material 3 |
 | Transfusion = 2 g/dL bolus into `hb` | `dosing` includes `hb` | Supplemental Material 3 |

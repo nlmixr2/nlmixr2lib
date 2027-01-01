@@ -1,0 +1,28 @@
+names:
+- kgrow_lag
+- lkgrow_lag
+type: paper-named-param
+role: 'First-order rate constant of the onset of growth after a lag phase (1 / time).
+  Growth is delayed at the start of an experiment and approaches its full rate `kgrow`
+  exponentially: the growth term is multiplied by `1 - exp(-kgrow_lag * t)`, or cells
+  leave a lag state for the growing state at rate `kgrow_lag`. Inside `model` the
+  bare name is `kgrow_lag`; `lkgrow_lag` is its log form in `ini`. It qualifies the
+  registered `kgrow` and is not an absorption lag time, which is `tlag`.'
+source_aliases:
+- alias: klag
+  note: '`klag`, `k_lag` -- the usual source symbol; `klag` alone is also used by
+    other papers for a gut transfer or transit rate, which are different quantities.'
+- alias: alpha
+  note: '`alpha` -- Caballero 2023 Table 1 notation for the delay in fungal growth.'
+example_models:
+- Caballero_2023_isavuconazole_caspofungin.R
+- Franck_2021_amoxicillin_mpla_mouse.R
+- Thorsted_2023_neutrophil_invitro.R
+- Wicha_2017_linezolid_meropenem_vancomycin.R
+former_names:
+- name: lklag
+  now: lkgrow_lag
+  models: 6
+  step: one-meaning
+gloss: growth-onset rate constant after a lag phase
+section: Paper-mechanistic parameters

@@ -132,11 +132,6 @@ Valenzuela_2022_ponesimod_cual <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lrbase_ponesimod",
-    "lrbase_teriflunomide",
-    "cov_male_rbase_teriflunomide"
-  )
   paper_specific_compartments <- c("cual_count")
 
   ini({
@@ -147,7 +142,7 @@ Valenzuela_2022_ponesimod_cual <- function() {
     label("Mean annualized CUAL in the ponesimod arm at the reference covariates and AUCss 3687 ng*h/mL (lesions/year)") # Table 3 'Mean (lambda CUAL) ponesimod CUAL' = 0.874 (RSE 9.40%); THETA(1)
     lrbase_teriflunomide <- log(1.56)
     label("Mean annualized CUAL in the teriflunomide arm at the reference covariates (lesions/year)") # Table 3 'Mean (lambda CUAL) teriflunomide CUAL' = 1.56 (RSE 12.4%); THETA(2)
-    lovdp <- log(1.98)
+    loverdispersion <- log(1.98)
     label("Negative-binomial overdispersion; variance = mean + ovdp * mean^2 (unitless)") # Table 3 'Overdispersion' = 1.98 (RSE 5.91%); THETA(3)
     cov_auc_rbase <- -0.700
     label("Slope of the ponesimod mean CUAL on log(AUCss / 3687) (unitless)") # Table 3 'Log AUCSS slope' = -0.700 (RSE 38.6%); THETA(4)
@@ -162,7 +157,7 @@ Valenzuela_2022_ponesimod_cual <- function() {
   model({
     rbase_ponesimod <- exp(lrbase_ponesimod)
     rbase_teriflunomide <- exp(lrbase_teriflunomide)
-    ovdp <- exp(lovdp)
+    overdispersion <- exp(loverdispersion)
 
     # Supplementary CUAL control stream $PRED: LPCOV = LAGE * LT1B and
     # LTCOV = LAGE * LT1B * LTSEX.
@@ -182,7 +177,7 @@ Valenzuela_2022_ponesimod_cual <- function() {
     # CUALD / 365.25 as the observation time t). Place the observation
     # record at the time of the patient's last MRI in years.
     lambda <- cual_rate * t
-    size <- 1 / ovdp
+    size <- 1 / overdispersion
     cual_count ~ dnbinomMu(size, lambda)
   })
 }

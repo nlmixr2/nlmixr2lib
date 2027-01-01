@@ -33,7 +33,7 @@ Duffull_2025_mab_tmdd_qss <- function() {
       specimen = "plasma",
       verified = FALSE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "target receptor, free plus antibody-bound",
       units = "nmol",
       specimen = "plasma",
@@ -135,7 +135,7 @@ Duffull_2025_mab_tmdd_qss <- function() {
     # is a typical-value / IIV-only simulation model. See the vignette's
     # "Assumptions and deviations" section.
     propSd               <- fixed(0); label("Proportional residual error on free antibody Cc; ZERO - not reported in source (fraction)")               # Duffull 2025: no residual-error model reported for case example 1
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
+    propSd_Ctarget_total <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
   })
 
   model({
@@ -172,14 +172,14 @@ Duffull_2025_mab_tmdd_qss <- function() {
     #
     # Equation 1: dLC/dt = -(ke + k12) LC + k21 LT - kint LC Rtot / (LC + Km Vc)
     d/dt(central) <- -(ke + k12) * central + k21 * peripheral1 -
-      kint * total_target * (central / (central + kss * vc))
+      kint * target_total * (central / (central + kss * vc))
 
     # Equation 2: dLT/dt = k12 LC - k21 LT
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Equation 3: dRtot/dt = -(kint - kdeg) LC Rtot / (LC + Km Vc) - kdeg Rtot + ksyn Vc
-    d/dt(total_target) <- -(kint - kdeg) * total_target * (central / (central + kss * vc)) -
-      kdeg * total_target + ksyn * vc
+    d/dt(target_total) <- -(kint - kdeg) * target_total * (central / (central + kss * vc)) -
+      kdeg * target_total + ksyn * vc
 
     # Initial conditions (Duffull 2025, stated with Equations 4-5):
     #   LC(t = 0) = 0, LT(t = 0) = 0, Rtot(t = 0) = ksyn Vc / kdeg
@@ -187,7 +187,7 @@ Duffull_2025_mab_tmdd_qss <- function() {
     # from the event table); the total target starts at its drug-free
     # steady state, where no complex exists and the free target is
     # synthesised at ksyn*Vc and degraded at kdeg.
-    total_target(0) <- ksyn * vc / kdeg
+    target_total(0) <- ksyn * vc / kdeg
 
     # ----- Observations -----
     # Both source outputs are concentrations: "free drug concentrations"
@@ -195,9 +195,9 @@ Duffull_2025_mab_tmdd_qss <- function() {
     # drug-target complex)" (Duffull 2025 Section 2.1.1). Dividing the
     # nmol amounts by Vc (L) gives nmol/L.
     Cc             <- central      / vc
-    Ctotal_target  <- total_target / vc
+    Ctarget_total  <- target_total / vc
 
     Cc            ~ prop(propSd)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

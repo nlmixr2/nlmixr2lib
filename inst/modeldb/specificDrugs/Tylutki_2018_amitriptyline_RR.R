@@ -208,7 +208,7 @@ Tylutki_2018_amitriptyline_RR <- function() {
     # drug-free heart rate of 60000/995.3 = 60.3 beats/min. Anchors the
     # curve at C = 0.
 
-    lrmax <- log(500.8)
+    lrmax_rr <- log(500.8)
     label("Asymptotic R-R interval length at maximal amitriptyline effect (ms)")
     # Tylutki 2018 Results 'Emax model': RRmax = 500.8 ms. This is the
     # PLATEAU of the curve, not an amplitude, and it lies BELOW the
@@ -264,7 +264,7 @@ Tylutki_2018_amitriptyline_RR <- function() {
 
   model({
     e0 <- exp(le0)
-    rmax <- exp(lrmax)
+    rmax_rr <- exp(lrmax_rr)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
 
@@ -282,7 +282,7 @@ Tylutki_2018_amitriptyline_RR <- function() {
     # driven by an external concentration column, so rxSolve() must NOT
     # be given omega = NA (there are no etas to suppress).
     # ==================================================================
-    rr <- e0 + (rmax - e0) * CP_AMITRIPTYLINE_UM^hill /
+    rr <- e0 + (rmax_rr - e0) * CP_AMITRIPTYLINE_UM^hill /
       (ec50^hill + CP_AMITRIPTYLINE_UM^hill)
 
     rr ~ add(addSd)

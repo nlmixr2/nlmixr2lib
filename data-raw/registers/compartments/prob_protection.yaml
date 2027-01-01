@@ -13,6 +13,8 @@ example_models:
 - Wahl_2017_tenofovir_frt.R
 - Wahl_2017_tenofovir_frt_tfvdp.R
 - Wahl_2017_tenofovir_cvl.R
+- Huang_2018_vrc01_pe_nhp.R
+- Huang_2018_vrc01_pe_5fold.R
 notes: 'Unlike most `prob_<endpoint>` members, which are logistic (`expit(logit_<endpoint>)`),
   this one is a **fractional sigmoidal Hill (Emax)** function of the exposure metric,
   `E0 + (Emax - E0) * C^H / (EC50^H + C^H)` with `Emax` fixed to 1 (Wahl 2017 Eqn
@@ -26,6 +28,12 @@ notes: 'Unlike most `prob_<endpoint>` members, which are logistic (`expit(logit_
   as non-source-derived. **This is a protection (benefit) probability that increases
   with exposure**, the opposite sign to the toxicity / adverse-event `prob_<endpoint>`
   members; a downstream user comparing it against an efficacy target reads a higher
-  value as better.'
+  value as better. Huang 2018 (VRC01) uses the same output for per-exposure prevention
+  efficacy, `1 - P(infection | antibody) / P(infection | control)`, from a logistic
+  model in log antibody concentration and log exposing-virus IC80; with control-animal
+  infection probability 1 (the NHP challenge fit) that is the probability that one
+  challenge is prevented, and in humans it is a relative per-exposure risk reduction
+  whose average over the concentration and IC80 distributions is the overall
+  prevention efficacy.'
 gloss: probability of protection from vaginal HIV-1 acquisition under PrEP
 section: Paper-specific PD-endpoint output states

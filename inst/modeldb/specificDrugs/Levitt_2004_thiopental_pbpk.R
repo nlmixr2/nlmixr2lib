@@ -43,7 +43,10 @@ Levitt_2004_thiopental_pbpk <- function() {
   vignette <- "Levitt_2004_arterial_antecubital_pbpk"
   paper_specific_parameters <- c(
     "dn_liver",
-    "fup"
+    "f_antecubital_muscle",
+    "f_antecubital_skin",
+    "f_antecubital_adipose",
+    "f_antecubital_other"
   )
 
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
@@ -125,7 +128,7 @@ Levitt_2004_thiopental_pbpk <- function() {
     # ---- Thiopental-specific parameters (Levitt 2004 Methods, Supp 1) ------
     lclint <- log(3.5); label("Hepatic intrinsic clearance Tclr on free liver water, Barratt 1984; Stanski 1984 = 1.5 (L/min)") # Levitt 2004 Supp 1 (Tclr[liver] := 3.5 for Barratt, 1.5 for Stanski; fitted to arterial data)
     dn_liver <- fixed(0.3); label("Roberts-Rowland hepatic axial dispersion number De (unitless)") # Levitt 2004 Supp 1 (De[liver] := 0.3)
-    fup <- fixed(0.15); label("Fraction unbound in plasma freepl (fraction)") # Levitt 2004 Methods ('fraction free in plasma of 0.15') and Supp 1 (freepl := 0.15)
+    fu_plasma <- fixed(0.15); label("Fraction unbound in plasma freepl (fraction)") # Levitt 2004 Methods ('fraction free in plasma of 0.15') and Supp 1 (freepl := 0.15)
     bpr <- fixed(0.94); label("Blood-to-plasma concentration ratio rblpl (unitless)") # Levitt 2004 Supp 1 (rblpl := 0.94)
 
     # Tissue-to-plasma partition coefficients ktiss (Methods, Supp 1)
@@ -136,10 +139,10 @@ Levitt_2004_thiopental_pbpk <- function() {
     lkp_rest <- fixed(log(1.0)); label("Tissue-to-plasma partition coefficient ktiss for all other tissues (unitless)") # Levitt 2004 Methods ('1 for all other tissues') and Supp 1 (ktiss[i] := 1.0)
 
     # ---- Standard-arm antecubital vein parameters (Levitt 2004 Fig 1, Results) --
-    fr_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
-    fr_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
-    fr_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
-    fr_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
+    f_antecubital_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
+    f_antecubital_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
+    f_antecubital_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
+    f_antecubital_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
     lq_shunt_per_kg <- fixed(log(1.0)); label("Arteriovenous shunt blood flow per unit shunt tissue mass, 1/vshunt (L/min/kg)") # Levitt 2004 Results ('vshunt = 1 ml/min/gm' = 1 L/min/kg)
 
     # ---- Residual error placeholders (deterministic mean-data fit) ---------
@@ -182,7 +185,7 @@ Levitt_2004_thiopental_pbpk <- function() {
     q_adipose <- 0.044 * v_adipose
     q_lung <- q_liver + q_intestine + q_muscle + q_kidney + q_brain +
       q_heart + q_skin + q_tendon + q_other + q_adipose
-    q_liver_tot <- q_liver + q_intestine
+    q_liver_total <- q_liver + q_intestine
 
     # ---- 2. Drug-specific parameters and tissue/blood partitions -----------
     clint <- exp(lclint)
@@ -198,14 +201,14 @@ Levitt_2004_thiopental_pbpk <- function() {
     # Roberts-Rowland axial dispersion hepatic clearance (De = 0.3):
     # Intrinsic blood clearance = Tclr * (fup / watfrpl) / bpr;
     # equivalent apparent well-stirred clearance on effluent blood = Q * E / (1 - E).
-    cl_int_b <- clint * (fup / watfrpl) / bpr
-    rn_liver <- cl_int_b / q_liver_tot
+    cl_int_b <- clint * (fu_plasma / watfrpl) / bpr
+    rn_liver <- cl_int_b / q_liver_total
     a_disp <- sqrt(1 + 4 * rn_liver * dn_liver)
     e_disp <- 1 - 4 * a_disp / (
       (1 + a_disp)^2 * exp((a_disp - 1) / (2 * dn_liver)) -
         (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dn_liver))
     )
-    cl_app_liver <- q_liver_tot * e_disp / (1 - e_disp)
+    cl_app_liver <- q_liver_total * e_disp / (1 - e_disp)
 
     # ---- 3. Blood-equivalent effluent concentrations (mg/L blood) ----------
     cb_arterial <- arterial / vb_arterial
@@ -236,19 +239,19 @@ Levitt_2004_thiopental_pbpk <- function() {
     d/dt(adipose) <- q_adipose * (cb_arterial - cb_adipose)
     d/dt(intestine) <- q_intestine * (cb_arterial - cb_intestine)
     d/dt(liver) <- q_liver * cb_arterial + q_intestine * cb_intestine -
-      q_liver_tot * cb_liver - cl_app_liver * cb_liver
+      q_liver_total * cb_liver - cl_app_liver * cb_liver
     d/dt(lung) <- q_lung * (cb_venous - cb_lung)
     d/dt(arterial) <- q_lung * (cb_lung - cb_arterial)
     d/dt(venous) <- q_muscle * cb_muscle + q_kidney * cb_kidney +
       q_brain * cb_brain + q_heart * cb_heart + q_skin * cb_skin +
       q_tendon * cb_tendon + q_other * cb_other + q_adipose * cb_adipose +
-      q_liver_tot * cb_liver - q_lung * cb_venous
+      q_liver_total * cb_liver - q_lung * cb_venous
     d/dt(shunt) <- (q_shunt_per_kg * 1.0) * (cb_arterial - cb_shunt)
 
     # ---- 5. Observations: arterial (Cc) & antecubital vein (Carm) plasma ---
-    fr_shunt <- 1 - fr_muscle - fr_skin - fr_adipose - fr_other
-    cb_arm <- fr_skin * cb_skin + fr_muscle * cb_muscle + fr_other * cb_other +
-      fr_adipose * cb_adipose + fr_shunt * cb_shunt
+    fr_shunt <- 1 - f_antecubital_muscle - f_antecubital_skin - f_antecubital_adipose - f_antecubital_other
+    cb_arm <- f_antecubital_skin * cb_skin + f_antecubital_muscle * cb_muscle + f_antecubital_other * cb_other +
+      f_antecubital_adipose * cb_adipose + fr_shunt * cb_shunt
 
     # Convert whole-blood to plasma concentration (concunit = 4: Cp = Cb / bpr)
     Cc <- cb_arterial / bpr

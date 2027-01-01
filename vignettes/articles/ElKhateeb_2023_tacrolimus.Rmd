@@ -78,8 +78,8 @@ structural closed form is the Monolix script (Supplementary File 2).
 | `kel` | `(CLr,b + CLh,b) / Vss,b` | Eq. 6 |
 | `CLr,b` | `fub * eGFR` (L/h/1.73 m^2) | Eq. 7 |
 | `CLh,b` | `Qh * fub * CLint / (Qh + fub * CLint)` | Eq. 8 (well-stirred liver) |
-| `fub` | `fup / (B/P)` | Eq. 9 |
-| `fup` | `1 / (1 + (ALB/45) * (1 - 0.013)/0.013)` | Eq. 10 |
+| `fu_blood` | `fup / (B/P)` | Eq. 9 |
+| `fu_plasma` | `1 / (1 + (ALB/45) * (1 - 0.013)/0.013)` | Eq. 10 |
 | `Vss,b` | `(Vp + Ve * E:P + 10 * sum(Vt * Pt:p)) / (B/P)` | Eq. 11; scaling factor 10 in Methods |
 | `Vp`, `Ve` | `Vb * (1 - Hct)`, `Vb * Hct` | Eq. 12-13 |
 | `Vb` | sex-specific in height (m) and weight | Eq. 14-15 |
@@ -123,8 +123,8 @@ cohort <- tibble(
 bottom_up <- function(d, kp_scale = 10, clint = 5886.7) {
   hct <- d$HCT / 100
   bpr <- 77.27 * hct + 1 - hct
-  fup <- 1 / (1 + (d$ALB / 45) * (1 - 0.013) / 0.013)
-  fub <- fup / bpr
+  fu_plasma <- 1 / (1 + (d$ALB / 45) * (1 - 0.013) / 0.013)
+  fu_blood <- fu_plasma / bpr
   vb <- ifelse(d$SEXF == 1,
     0.3561 * (d$HT / 100)^3 + 0.03308 * d$WT + 0.1833,
     0.3669 * (d$HT / 100)^3 + 0.03219 * d$WT + 0.6041
@@ -136,11 +136,11 @@ bottom_up <- function(d, kp_scale = 10, clint = 5886.7) {
   vtkp <- ifelse(d$SEXF == 1, sum(mass_f / dens * kp), sum(mass_m / dens * kp))
   vss_b <- (vb * (1 - hct) + vb * hct * 77.27 + kp_scale * d$WT * vtkp) / bpr
   qh <- 0.227 * 187 * d$WT^0.81 * 0.06
-  clh <- qh * fub * clint / (qh + fub * clint)
-  clr <- fub * d$CRCL * 0.06
+  clh <- qh * fu_blood * clint / (qh + fu_blood * clint)
+  clr <- fu_blood * d$CRCL * 0.06
   fbio <- 0.14 * (1 - clh / qh)
   kel <- (clh + clr) / vss_b
-  tibble(bpr, fup, fub, vss_b, qh, clh, fbio, kel,
+  tibble(bpr, fu_plasma, fu_blood, vss_b, qh, clh, fbio, kel,
     trough = 5000 * fbio * exp(-kel * 12) / (vss_b * (1 - exp(-kel * 12)))
   )
 }

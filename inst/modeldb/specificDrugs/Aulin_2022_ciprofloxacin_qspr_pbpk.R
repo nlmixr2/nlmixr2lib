@@ -147,14 +147,14 @@ Aulin_2022_ciprofloxacin_qspr_pbpk <- function() {
     v_elf <- v_elf_total * f_lrt
     v_macrophage <- 2.42e-12
 
-    split_vol_u <- 0.25
+    split_vol_upper <- 0.25
     split_vol_m <- 0.36
     split_vol_l <- 0.39
     split_vol_right <- 0.5341
     split_vol_left <- 0.4659
 
-    split_vol_ur <- split_vol_u * split_vol_right
-    split_vol_ul <- split_vol_u * split_vol_left
+    split_vol_ur <- split_vol_upper * split_vol_right
+    split_vol_ul <- split_vol_upper * split_vol_left
     split_vol_mr <- split_vol_m * split_vol_right
     split_vol_ml <- split_vol_m * split_vol_left
     split_vol_lr <- split_vol_l * split_vol_right

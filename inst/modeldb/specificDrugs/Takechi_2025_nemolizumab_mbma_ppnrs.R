@@ -190,6 +190,8 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("edrug_nemolizumab", "edrug_dupilumab", "lkdrug_nemolizumab", "lkdrug_dupilumab")
+
   ini({
     # ========================================================================
     # All values are Takechi 2025 Table 4, 'PP-NRS' column.
@@ -218,7 +220,7 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     label("Maximum placebo effect on the logit scale (logit units); the plateau placebo PP-NRS success rate is expit(-4.38 + 2.64) = 14.9% (unitless)")
     # Table 4 PP-NRS column, row Pmax: 2.64 (%RSE 21.7).
 
-    lkp <- log(0.277)
+    lkplacebo <- log(0.277)
     label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.277 1/week, onset half-life 2.5 weeks (1/week)")
     # Table 4 PP-NRS column, row Kp (/week): 0.277 (%RSE 31.4). Note this is
     # more than twice the IGA model's 0.123 /week: the itch placebo response
@@ -318,7 +320,7 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     onDupilumab   <- (DOSE_DUPILUMAB_MG   > 0)
 
     # ---- 2. Rate constants ---------------------------------------------------
-    kp             <- exp(lkp)
+    kplacebo             <- exp(lkplacebo)
     kdNemolizumab  <- exp(lkdrug_nemolizumab)
     kdDupilumab    <- exp(lkdrug_dupilumab)
 
@@ -339,7 +341,7 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     # f0 = A + Pmax * (1 - exp(-Kp * time)); present in every arm including
     # the active arms, which is why an active arm's plateau is the sum of the
     # placebo plateau and its own drug maximum.
-    f0 <- e0 + pmax_placebo * (1 - exp(-kp * time))
+    f0 <- e0 + pmax_placebo * (1 - exp(-kplacebo * time))
 
     # fdrug = Edrug * (1 - exp(-Kd * time)); at most one term is non-zero
     # because no included trial combined the two drugs.

@@ -78,7 +78,7 @@ str(ui$population)
 | `cov_race_black_cl_ac886`, `cov_cyp3a4_inh_strong_cl_ac886` | 0.586, 0.106 (additive bracket) | Table 4; eq 9 |
 | `lvc_ac886`, `cov_cyp3a4_inh_strong_vc_ac886` | 4.95 L; 1.92 | Table 4; eq 8 |
 | `lvp_ac886`, `lq_ac886` | 70.6 L, 3.29 L/h | Table 4 |
-| `fmet` | 0.5 (fixed) | Table 4; Results "Model Building" |
+| `fm` | 0.5 (fixed) | Table 4; Results "Model Building" |
 | IIV CL, Vc, Q1, Vp1, ka, D1, F1, ALAG1 | 55.1, 27.6, 24.8, 39.7, 38.5, 69.3, 34.8, 62.0% CV | Table 3 |
 | IIV Vcm; CLm healthy / patients | 117% CV; 45.9% / 64.1% CV | Table 4 |
 | IOV F1 (occasions 1, 3); CL, Vc (occasions 1-4) | 22.6, 40.9, 20.3% CV | Table 3 |

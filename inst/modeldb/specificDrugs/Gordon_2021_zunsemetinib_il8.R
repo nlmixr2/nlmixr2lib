@@ -72,6 +72,8 @@ Gordon_2021_zunsemetinib_il8 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("il8_lps_inhibition")
+
   ini({
     # Gordon 2021 Supplementary Table S3 ('Inhibitory Emax model
     # parameters'), IL-8 column; fit of all SAD and MAD

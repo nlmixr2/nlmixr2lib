@@ -44,17 +44,8 @@ Best_2021_zika_innate_dosetau <- function() {
   vignette <- "Best_2021_zika_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "lt0",
-    "log10v0",
-    "b_inoc_v0",
-    "b_inoc_tau",
-    "lgamma_immune",
-    "ltau_immune",
-    "ls_immune",
-    "lalpha_immune"
-  )
-  paper_specific_etas <- c("etalog10v0", "etalgamma_immune", "etaltau_immune")
+  paper_specific_parameters <- c("log10v0", "b_inoc_v0", "b_inoc_tau", "ls_immune")
+  paper_specific_etas <- c("etalog10v0", "etalslope_inhibition_immune", "etaltdelay_immune")
 
   units <- list(
     time = "day",
@@ -140,15 +131,15 @@ Best_2021_zika_innate_dosetau <- function() {
     # Best 2021 S6 Table, innate immune model with dose-V0 and dose-tau
     # covariates). The 'Variability estimate' column is the random-effect SD
     # (omega); ini() takes the variance, so each eta line is omega^2.
-    lr0 <- log(3.77)
+    lreproduction_basic <- log(3.77)
     label("Basic reproductive ratio R0 (unitless)") # S6 Table: R0 = 3.77 (14%)
-    ldelta <- log(2.77)
+    lkdeath_infected <- log(2.77)
     label("Productively-infected cell death rate delta (1/day)") # S6 Table: delta = 2.77 /day (19%)
-    lp <- log(530)
+    lprod_virus <- log(530)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # S6 Table: p = 530 /day (22%)
-    lgamma_immune <- log(0.043)
+    lslope_inhibition_immune <- log(0.043)
     label("Innate immune strength on viral production gamma (unitless)") # S6 Table: gamma = 0.043 (59%)
-    ltau_immune <- log(2.02)
+    ltdelay_immune <- log(2.02)
     label("Population delay to innate immune response tau at zero inoculum (day)") # S6 Table: tau = 2.02 day (20%)
 
     # Fixed parameters (Best 2021 S6 Table footnote: k = 8, c = 10, s = 1,
@@ -157,11 +148,11 @@ Best_2021_zika_innate_dosetau <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # footnote: k = 8 /day (fixed)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # footnote: c = 10 /day (fixed)
-    lt0 <- fixed(log(1e5))
+    ltarget0 <- fixed(log(1e5))
     label("Initial target-cell density T0 (cells/mL)") # footnote: T(0) = 1e5 cells/mL (fixed)
     ls_immune <- fixed(log(1))
     label("Innate immune production coefficient s (1/day)") # footnote: s = 1 /day (fixed)
-    lalpha_immune <- fixed(log(2))
+    lkdeg_immune <- fixed(log(2))
     label("Innate immune decay rate alpha (1/day)") # footnote: alpha = 2 /day (fixed)
 
     # Initial plasma viral load on the log10 scale; intercept at INOC = 0.
@@ -173,45 +164,45 @@ Best_2021_zika_innate_dosetau <- function() {
     label("Log-linear coefficient of tau on log10 inoculum dose INOC_LOG10PFU (unitless)") # S6 Table: tau covariate coefficient = 0.178
 
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
-    etalr0 ~ 0.00117649 # S6 Table: R0 variability 0.0343 -> 0.0343^2
-    etaldelta ~ 0.010816 # S6 Table: delta variability 0.104 -> 0.104^2
-    etalp ~ 0.288369 # S6 Table: p variability 0.537 -> 0.537^2
-    etalgamma_immune ~ 0.769129 # S6 Table: gamma variability 0.877 -> 0.877^2
-    etaltau_immune ~ 0.083521 # S6 Table: tau variability 0.289 -> 0.289^2
+    etalreproduction_basic ~ 0.00117649 # S6 Table: R0 variability 0.0343 -> 0.0343^2
+    etalkdeath_infected ~ 0.010816 # S6 Table: delta variability 0.104 -> 0.104^2
+    etalprod_virus ~ 0.288369 # S6 Table: p variability 0.537 -> 0.537^2
+    etalslope_inhibition_immune ~ 0.769129 # S6 Table: gamma variability 0.877 -> 0.877^2
+    etaltdelay_immune ~ 0.083521 # S6 Table: tau variability 0.289 -> 0.289^2
     etalog10v0 ~ 0.106929 # S6 Table: log10 V0 variability 0.327 -> 0.327^2
   })
 
   model({
     # Back-transform typical values.
-    R0 <- exp(lr0 + etalr0)
-    delta <- exp(ldelta + etaldelta)
-    p <- exp(lp + etalp)
-    gamma_immune <- exp(lgamma_immune + etalgamma_immune)
+    R0 <- exp(lreproduction_basic + etalreproduction_basic)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
+    slope_inhibition_immune <- exp(lslope_inhibition_immune + etalslope_inhibition_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
     s_immune <- exp(ls_immune)
-    alpha_immune <- exp(lalpha_immune)
+    kdeg_immune <- exp(lkdeg_immune)
 
     # Immune delay with the log-linear inoculum-dose covariate
     # (Best 2021: tau = tau_pop * exp(b_inoc_tau * D)).
-    tau_immune <- exp(ltau_immune + b_inoc_tau * INOC_LOG10PFU + etaltau_immune)
+    tdelay_immune <- exp(ltdelay_immune + b_inoc_tau * INOC_LOG10PFU + etaltdelay_immune)
 
     # Initial viral load with the additive inoculum-dose covariate on log10.
     V0 <- 10^(log10v0 + b_inoc_v0 * INOC_LOG10PFU + etalog10v0)
 
     # Infection rate constant from R0 = beta * p * T0 / (delta * c).
-    beta <- R0 * delta * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (prod_virus * T0)
 
     # Immune-reduced viral production rate (p_hat = p/(1+gamma*X)).
-    p_hat <- p / (1 + gamma_immune * immune)
+    p_hat <- prod_virus / (1 + slope_inhibition_immune * immune)
 
     # Innate immune model with delayed immune production (Best 2021 Eq 2).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- p_hat * infected - kel_virus * virus
-    d/dt(immune) <- s_immune * delay(infected, tau_immune) - alpha_immune * immune
+    d/dt(immune) <- s_immune * delay(infected, tdelay_immune) - kdeg_immune * immune
 
     # Initial conditions (Best 2021 Eq 2).
     target(0) <- T0

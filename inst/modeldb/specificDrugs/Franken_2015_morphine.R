@@ -148,6 +148,8 @@ Franken_2015_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ttd_d", "ttd_rate")
+
   ini({
     # ============================================================
     # Morphine absorption (route-specific Ka, all fixed from

@@ -398,7 +398,7 @@ ggplot(ebe, aes(regimen, LNKG, fill = regimen)) +
 
 Each signalling model is the BioNetGen expansion of the deposited PySB rules:
 875 (BRAF V600E) and 881 (NRAS Q61) species. Belvarafenib and cobimetinib are
-clamped species (`rafi_free`, `meki_free`, in uM): their free concentration
+clamped species (`rafi_unbound`, `meki_unbound`, in uM): their free concentration
 stays at the applied level while the drugs bind and unbind RAF and MEK.
 Concentrations can be set from time 0 with the parameters `RAFi_0` and
 `MEKi_0`, or added later as doses into the two drug states.
@@ -488,8 +488,8 @@ qspEvents <- function(nSS, nTC, belvaTC) {
   tc <- bind_rows(lapply(seq_len(nTC), function(k) {
     id <- nSS + k
     bind_rows(
-      tibble(id = id, time = 500, amt = 0.5, evid = 1L, cmt = "meki_free"),
-      if (belvaTC[k] > 0) tibble(id = id, time = 500, amt = belvaTC[k], evid = 1L, cmt = "rafi_free"),
+      tibble(id = id, time = 500, amt = 0.5, evid = 1L, cmt = "meki_unbound"),
+      if (belvaTC[k] > 0) tibble(id = id, time = 500, amt = belvaTC[k], evid = 1L, cmt = "rafi_unbound"),
       tibble(id = id, time = 500 + tc_times, amt = NA_real_, evid = 0L, cmt = "s1")
     )
   }))

@@ -114,6 +114,20 @@ Choy_2016_T2DM_WHIG <- function() {
   #     0.0688, 0.0241) are log-scale residual SDs (not variances), with
   #     correlated log-normal IIV on FSI and FPG residual SDs (BLOCK(2)) and
   #     independent log-normal IIV on HbA1c residual SD.
+  paper_specific_parameters <- c(
+    "t_half_wgt",
+    "is0",
+    "lscaleefs",
+    "lefbmax",
+    "sefbi",
+    "sefbd",
+    "lefb50",
+    "effect_placebo_weight_input",
+    "scaleppg",
+    "logitf_beta_cell_function_lost",
+    "effect_diet_exercise"
+  )
+
   ini({
     # ----- Weight model (Choy 2016 Eq. 1-4; Table 1) -----
     t_half_wgt <- 96.9     ; label("Half-life of the weight compartment (day)")  # Choy 2016 Table 1
@@ -124,8 +138,8 @@ Choy_2016_T2DM_WHIG <- function() {
     lscaleefs <- log(0.0514) ; label("Log scaling factor of change in weight on insulin sensitivity (1/kg)")             # Choy 2016 Table 1
 
     # ----- beta-cell function and natural disease progression (Choy 2016 Eq. 7; Table 1) -----
-    b0 <- -0.446 ; label("Baseline beta-cell function, logit scale; B_baseline = expit(-b0) (unitless)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
-    rb <-  0.209 ; label("Rate of baseline beta-cell function decrease; logits (1/year)")                 # Choy 2016 Table 1
+    logitf_beta_cell_function_lost <- -0.446 ; label("Baseline beta-cell function, logit scale; B_baseline = expit(-b0) (unitless)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
+    slope_beta_cell_function <-  0.209 ; label("Rate of baseline beta-cell function decrease; logits (1/year)")                 # Choy 2016 Table 1
 
     # ----- Treatment effect on beta-cell function (Choy 2016 Eq. 8-10; Table 1) -----
     lefbmax <- log(0.171) ; label("Log maximal relative increase of beta-cell function during the EFB peak (unitless)")  # Choy 2016 Table 1
@@ -134,13 +148,13 @@ Choy_2016_T2DM_WHIG <- function() {
     lefb50  <- log(190)   ; label("Log time at half of the EFB logistic decline (day)")                                      # Choy 2016 Table 1
 
     # ----- Weight-input treatment effects (Choy 2016 Eq. 2-3; Table 1) -----
-    efde <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction; active for t > 0 (%)")     # Choy 2016 Table 1
-    efp  <- 2.28 ; label("Effect of placebo on weight input, % reduction; active for t > tTRT (%)")        # Choy 2016 Table 1
-    efup <- 2.99 ; label("Counter-effect on weight input, increase; grows linearly with t (%/year)")       # Choy 2016 Table 1
+    effect_diet_exercise <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction; active for t > 0 (%)")     # Choy 2016 Table 1
+    effect_placebo_weight_input  <- 2.28 ; label("Effect of placebo on weight input, % reduction; active for t > tTRT (%)")        # Choy 2016 Table 1
+    slope_weight_input_regain <- 2.99 ; label("Counter-effect on weight input, increase; grows linearly with t (%/year)")       # Choy 2016 Table 1
 
     # ----- HbA1c model (Choy 2016 Eq. 13-17; Table 1) -----
     lkin_hba1c <- log(0.0129) ; label("Log rate constant for HbA1c-compartment production from FPG (%/day/(mmol/L))")  # Choy 2016 Table 1
-    lppg       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/day)")                 # Choy 2016 Table 1
+    lkin_hba1c_fpg_independent       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/day)")                 # Choy 2016 Table 1
     scaleppg   <- 0.963       ; label("Scaling factor on PPG for t > 0 (unitless)")                                    # Choy 2016 Table 1
     lmtt       <- log(38.9)   ; label("Log mean transit time of the HbA1c transit chain (day)")                        # Choy 2016 Table 1
 
@@ -148,7 +162,7 @@ Choy_2016_T2DM_WHIG <- function() {
     # Row order matches NONMEM ETA(1)..ETA(10) and Appendix S2 rows 1..10:
     #   1: EFBMAX (exp), 2: B0 (add), 3: RB (add), 4: IS0 (add), 5: PPG (exp),
     #   6: SCALEIS (exp), 7: BLWT (exp), 8: EFDE (add), 9: EFP (add), 10: EFUP (add)
-    etalefbmax + etab0 + etarb + etais0 + etalppg + etalscaleefs + etalrbase_wt + etaefde + etaefp + etaefup ~ c(
+    etalefbmax + etalogitf_beta_cell_function_lost + etaslope_beta_cell_function + etais0 + etalkin_hba1c_fpg_independent + etalscaleefs + etalrbase_wt + etaeffect_diet_exercise + etaeffect_placebo_weight_input + etaslope_weight_input_regain ~ c(
       0.249,                                                                                     # Appendix S2 row 1 'EFBMAX' (exp; RSE 41.8%)
       -0.324,  1.4,                                                                              # Appendix S2 row 2 'B0' (add; RSE 15.3%)
        0.0981, -0.224,  0.21,                                                                    # Appendix S2 row 3 'RB' (add; RSE 36.6%)
@@ -207,16 +221,16 @@ Choy_2016_T2DM_WHIG <- function() {
     blwt_i       <- exp(lrbase_wt + etalrbase_wt)
     is0_i        <- is0 + etais0
     scaleefs_i   <- exp(lscaleefs + etalscaleefs)
-    b0_i         <- b0 + etab0
+    logitf_beta_cell_function_lost_i         <- logitf_beta_cell_function_lost + etalogitf_beta_cell_function_lost
     efbmax_i     <- exp(lefbmax + etalefbmax)
     efb50_i      <- exp(lefb50 + etalefb50)
-    rb_i         <- rb + etarb
+    rb_i         <- slope_beta_cell_function + etaslope_beta_cell_function
     kin_hba1c_i  <- exp(lkin_hba1c)
-    ppg_i        <- exp(lppg + etalppg)
+    ppg_i        <- exp(lkin_hba1c_fpg_independent + etalkin_hba1c_fpg_independent)
     mtt_i        <- exp(lmtt)
-    efde_i       <- efde + etaefde
-    efp_i        <- efp  + etaefp
-    efup_i       <- efup + etaefup
+    efde_i       <- effect_diet_exercise + etaeffect_diet_exercise
+    efp_i        <- effect_placebo_weight_input  + etaeffect_placebo_weight_input
+    efup_i       <- slope_weight_input_regain + etaslope_weight_input_regain
 
     # ===== Weight model (Eq. 1-4; NONMEM $PK/$DES) =====
     # EFW_t: net effect on weight input, normalised to 1 at t = 0.
@@ -248,7 +262,7 @@ Choy_2016_T2DM_WHIG <- function() {
     # ===== beta-cell function and disease progression (Eq. 7; NONMEM $PK) =====
     # Natural logistic decline of beta-cell function: with rb > 0 the logit
     # grows over time and B decreases.
-    B_logit <- b0_i + rb_i * (t / 365)
+    B_logit <- logitf_beta_cell_function_lost_i + rb_i * (t / 365)
     B       <- expit(-B_logit)
 
     # ===== Treatment effect on beta-cell function (Eq. 8-10; NONMEM $PK) =====
@@ -293,7 +307,7 @@ Choy_2016_T2DM_WHIG <- function() {
 
     # Steady-state initial conditions evaluated at t = 0 with baseline FPG
     # (EFB = 1, EFS = 1, B = expit(-b0_i)) and unscaled PPG (NONMEM A_0(4..6)).
-    B_baseline_init <- expit(-b0_i)
+    B_baseline_init <- expit(-logitf_beta_cell_function_lost_i)
     b_init <- FPG_floor * B_baseline_init * KinKoutFSI
     c_init <- -B_baseline_init * KinKoutFSI * KinKoutFPG / IS_baseline
     BLFSI  <- (-b_init + sqrt(b_init * b_init - 4 * c_init)) / 2

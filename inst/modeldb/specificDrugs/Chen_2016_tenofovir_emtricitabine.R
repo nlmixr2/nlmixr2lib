@@ -104,6 +104,8 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     notes = "Demographics from Chen 2016 Results 'Study demographics' (page 6 of the PLOS ONE PDF). Sampling on day 1 and day 30 at 1, 2, 4, 8, 24 hours post-dose; on days 3, 7, 20 pre-dose and 2, 8 hours post-dose; single samples on days 35, 45, 60. dNTP pool components (dATP, dGTP, dCTP, TTP) measured in PBMC at baseline, 1, 2, 4, 8, 24 hours post-dose on day 1, and 8 hours post-dose on subsequent visits. 34 of 40 subjects completed all visits. Below-limit-of-quantitation (BLQ) samples were treated as missing during NONMEM estimation."
   )
 
+  paper_specific_parameters <- c("r_tfvdp", "r_ftctp", "lr0_datp", "lr0_dgtp", "pow_time_dgtp", "lr0_dctp", "lr0_ttp")
+
   ini({
     # ============================================================
     # Tenofovir (TFV) plasma 2-compartment popPK. Chen 2016 Table 1A
@@ -148,7 +150,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # Concentrations: fmol per 10^6 PBMC. Saturation compartment
     # SC50 has plasma-concentration units (ng/mL).
     # ============================================================
-    lkf_tfvdp   <- log(1.4);   label("TFV-DP first-order formation rate constant Kf from plasma TFV (1/day)")   # Chen 2016 Table 1A (Kf_TFVDP = 1.4 /day)
+    lkprod_tfvdp   <- log(1.4);   label("TFV-DP first-order formation rate constant Kf from plasma TFV (1/day)")   # Chen 2016 Table 1A (Kf_TFVDP = 1.4 /day)
     lsc50_tfvdp <- log(6.55);  label("TFV-DP saturation half-effect concentration SC50; of plasma TFV (ng/mL)") # Chen 2016 Table 1A (SC50_TFV = 6.55)
     lkel_tfvdp  <- log(0.228); label("TFV-DP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1A (Kel_TFVDP = 0.228 /day)
     r_tfvdp     <- 0.0582;     label("TFV-DP recycle ratio R; range 0-1; K46 = K64 = R * Kel; K40 = (1 - R) * Kel (unitless)") # Chen 2016 Table 1A (R_TFVDP = 5.82%)
@@ -157,14 +159,14 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # Intracellular FTC-TP. Chen 2016 Table 1B (FTC-TP IC section).
     # Same hybrid first-order + saturation structure as TFV-DP.
     # ============================================================
-    lkf_ftctp   <- log(41.6);  label("FTC-TP first-order formation rate constant Kf from plasma FTC at HIV-negative reference (1/day)") # Chen 2016 Table 1B (Kf_FTCTP = 41.6 /day; HIV-negative reference)
+    lkprod_ftctp   <- log(41.6);  label("FTC-TP first-order formation rate constant Kf from plasma FTC at HIV-negative reference (1/day)") # Chen 2016 Table 1B (Kf_FTCTP = 41.6 /day; HIV-negative reference)
     lsc50_ftctp <- log(3320);  label("FTC-TP saturation half-effect concentration SC50; of plasma FTC (ng/mL)") # Chen 2016 Table 1B (SC50_FTC = 3320)
     lkel_ftctp  <- log(1.6);   label("FTC-TP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1B (Kel_FTCTP = 1.6 /day)
     r_ftctp     <- 0.160;      label("FTC-TP recycle ratio R; range 0-1 (unitless)")                          # Chen 2016 Table 1B (R_FTCTP = 16.0%)
 
     # HIV serostatus effect on FTC-TP Kf. Paper: tvKf = 41.6 + 31.3
     # * HIV with HIV-positive = 1 (Table 1B "HIV on Kf (Linear)").
-    cov_hiv_pos_kf_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive; applied as HIV_POS (1/day)") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
+    cov_hiv_pos_kprod_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive; applied as HIV_POS (1/day)") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
 
     # ============================================================
     # Endogenous deoxypurine indirect-response models driven by
@@ -182,7 +184,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
 
     lr0_dgtp   <- log(245);  label("Baseline dGTP level R0; per 10^6 PBMC (fmol/10^6 cells)")                        # Chen 2016 Table 1A (R0_dGTP = 245)
     lec50_dgtp <- log(54.6); label("EC50 of TFV-DP for 50% inhibition of dGTP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1A (EC50_TFVDP_dGTP = 54.6)
-    gamma_dgtp <- 0.928;     label("Power exponent of time (day^gamma) in the waning factor 1/(1 + t^gamma) applied to the dGTP inhibition term (unitless)") # Chen 2016 Table 1A (gamma_dGTP = 0.928)
+    pow_time_dgtp <- 0.928;     label("Power exponent of time (day^gamma) in the waning factor 1/(1 + t^gamma) applied to the dGTP inhibition term (unitless)") # Chen 2016 Table 1A (gamma_dGTP = 0.928)
 
     # ============================================================
     # Endogenous deoxypyrimidine indirect-response models driven by
@@ -212,10 +214,10 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     etalcl_ftc ~ 0.0942  # Chen 2016 Table 1B (omega^2 CL/F_FTC = 0.0942; %CV 30.7)
     etalvp_ftc ~ 0.0335  # Chen 2016 Table 1B (omega^2 Vp/F_FTC = 0.0335; %CV 18.3)
 
-    etalkf_tfvdp  ~ 0.238   # Chen 2016 Table 1A (omega^2 Kf_TFVDP = 0.238; %CV 48.8)
+    etalkprod_tfvdp  ~ 0.238   # Chen 2016 Table 1A (omega^2 Kf_TFVDP = 0.238; %CV 48.8)
     etalkel_tfvdp ~ 0.316   # Chen 2016 Table 1A (omega^2 Kel_TFVDP = 0.316; %CV 56.2)
 
-    etalkf_ftctp  ~ 0.0358  # Chen 2016 Table 1B (omega^2 Kf_FTCTP = 0.0358; %CV 18.9)
+    etalkprod_ftctp  ~ 0.0358  # Chen 2016 Table 1B (omega^2 Kf_FTCTP = 0.0358; %CV 18.9)
     etalkel_ftctp ~ 0.0561  # Chen 2016 Table 1B (omega^2 Kel_FTCTP = 0.0561; %CV 23.7)
 
     etalr0_datp   ~ 0.220   # Chen 2016 Table 1A (omega^2 R0_dATP = 0.220; %CV 46.9)
@@ -290,15 +292,15 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # ------------------------------------------------------------
     # 4. Intracellular TFV-DP / FTC-TP parameters.
     # ------------------------------------------------------------
-    kf_tfvdp   <- exp(lkf_tfvdp + etalkf_tfvdp)
+    kprod_tfvdp   <- exp(lkprod_tfvdp + etalkprod_tfvdp)
     sc50_tfvdp <- exp(lsc50_tfvdp)
     kel_tfvdp  <- exp(lkel_tfvdp + etalkel_tfvdp)
 
     # FTC-TP Kf: additive HIV effect on the typical value
     # (tvKf = 41.6 + 31.3 * HIV_POS), then multiplicative IIV on
     # the resulting typical value.
-    tv_kf_ftctp <- exp(lkf_ftctp) + cov_hiv_pos_kf_ftctp * HIV_POS
-    kf_ftctp    <- tv_kf_ftctp * exp(etalkf_ftctp)
+    tv_kf_ftctp <- exp(lkprod_ftctp) + cov_hiv_pos_kprod_ftctp * HIV_POS
+    kprod_ftctp    <- tv_kf_ftctp * exp(etalkprod_ftctp)
     sc50_ftctp  <- exp(lsc50_ftctp)
     kel_ftctp   <- exp(lkel_ftctp + etalkel_ftctp)
 
@@ -355,8 +357,8 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     Cp_tfv <- (central     / vc)     * 1000   # mg/L -> ng/mL
     Cp_ftc <- (central_ftc / vc_ftc) * 1000   # mg/L -> ng/mL
 
-    d/dt(effect_tfvdp) <- kf_tfvdp * Cp_tfv - kel     * effect_tfvdp
-    d/dt(effect_ftctp) <- kf_ftctp * Cp_ftc - kel_ftc * effect_ftctp
+    d/dt(effect_tfvdp) <- kprod_tfvdp * Cp_tfv - kel     * effect_tfvdp
+    d/dt(effect_ftctp) <- kprod_ftctp * Cp_ftc - kel_ftc * effect_ftctp
 
     # Formation-rate saturation factor for the IC central compart-
     # ments: SC50 / (SC50 + sat_concentration).
@@ -374,13 +376,13 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # is implicit (= 1 unit of PBMC pool) so state values are
     # numerically equal to per-cell concentrations.
     # ------------------------------------------------------------
-    d/dt(tfvdp)             <-  kf_tfvdp * Cp_tfv * sat_factor_tfvdp -
+    d/dt(tfvdp)             <-  kprod_tfvdp * Cp_tfv * sat_factor_tfvdp -
                                  kel_tfvdp * tfvdp +
                                  r_tfvdp * kel_tfvdp * peripheral1_tfvdp
     d/dt(peripheral1_tfvdp) <-  r_tfvdp * kel_tfvdp * tfvdp -
                                  r_tfvdp * kel_tfvdp * peripheral1_tfvdp
 
-    d/dt(ftctp)             <-  kf_ftctp * Cp_ftc * sat_factor_ftctp -
+    d/dt(ftctp)             <-  kprod_ftctp * Cp_ftc * sat_factor_ftctp -
                                  kel_ftctp * ftctp +
                                  r_ftctp * kel_ftctp * peripheral1_ftctp
     d/dt(peripheral1_ftctp) <-  r_ftctp * kel_ftctp * ftctp -
@@ -403,7 +405,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     emax_dntp <- 1.0   # Emax fixed to 1   per Chen 2016 Methods
 
     inhib_datp <- emax_dntp * tfvdp / (ec50_datp + tfvdp)
-    inhib_dgtp <- emax_dntp * tfvdp / (ec50_dgtp + tfvdp) / (1 + t ^ gamma_dgtp)
+    inhib_dgtp <- emax_dntp * tfvdp / (ec50_dgtp + tfvdp) / (1 + t ^ pow_time_dgtp)
     inhib_dctp <- emax_dntp * ftctp / (ec50_dctp + ftctp)
     inhib_ttp  <- emax_dntp * ftctp / (ec50_ttp  + ftctp)
 

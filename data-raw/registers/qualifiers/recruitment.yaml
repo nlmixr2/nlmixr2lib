@@ -1,0 +1,10 @@
+names:
+- recruitment
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: recruitment.'
+example_models:
+- Gadkar_2022_pi3kiColitis_qsp.R
+- Jenner_2026_MVBiTE_human_qsp.R
+- Wood_2025_trastuzumab_deruxtecan_qsp.R
+gloss: process word
+section: Processes

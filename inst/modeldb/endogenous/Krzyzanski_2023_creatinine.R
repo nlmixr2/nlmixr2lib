@@ -101,6 +101,8 @@ Krzyzanski_2023_creatinine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgfrmax_gfrbirth", "lpna_backflow_peak", "lqmax_uf")
+
   ini({
     # Final model, Krzyzanski 2023 Table II. Estimated typical values are
     # cell means (Eq. 7): theta = theta_COV=1 * COV + theta_COV=0 * (1 - COV).
@@ -128,11 +130,11 @@ Krzyzanski_2023_creatinine <- function() {
     # Krzyzanski 2021 Table 1 final model).
     lk_backflow <- fixed(log(0.709))
     label("Time-scale factor of the Gaussian back-flow, 1/SD (1/day)") # Table II, K = 0.709 1/day, fixed
-    lpnap <- fixed(log(2.42))
+    lpna_backflow_peak <- fixed(log(2.42))
     label("PNA at the back-flow peak at GA 34.2 weeks (day)") # Table II, PNAp = 2.42 day, fixed
     lqmax_uf <- fixed(log(0.575))
     label("Peak back-flow relative to urine flow, Qmax/UF, at GA 34.2 weeks (unitless)") # Table II, Qmax/UF = 0.575, fixed
-    cov_ga_pnap <- fixed(-0.0747)
+    cov_ga_pna_backflow_peak <- fixed(-0.0747)
     label("Fractional change in PNAp per week of GA from 34.2 weeks (1/week)") # Table II, GA_PNAp = -0.0747, fixed
     cov_ga_qmax_uf <- fixed(0.0178)
     label("Fractional change in Qmax/UF per week of GA from 34.2 weeks (1/week)") # Table II, GA_Qmax/UF = 0.0178, fixed
@@ -143,7 +145,7 @@ Krzyzanski_2023_creatinine <- function() {
     etalksyn_gfrbirth ~ 0.0180 # Table II, ksyn/GFR0 IIV 0.0180 (13.5% CV)
     etahill ~ 0.168 # Table II, gamma IIV 0.168 (42.8% CV)
     etalk_backflow ~ fixed(0.207) # Table II, K IIV 0.207 (48.0% CV), from Krzyzanski 2021
-    etalpnap ~ fixed(0.11) # Table II, PNAp IIV 0.11 (34.1% CV), from Krzyzanski 2021
+    etalpna_backflow_peak ~ fixed(0.11) # Table II, PNAp IIV 0.11 (34.1% CV), from Krzyzanski 2021
     etalqmax_uf ~ fixed(0.153) # Table II, Qmax/UF IIV 0.153 (40.7% CV), from Krzyzanski 2021
 
     # Additive error on log(sCr) (Eq. 8), sigma^2 = 0.0227.
@@ -157,7 +159,7 @@ Krzyzanski_2023_creatinine <- function() {
     ga_dev <- GA - 34.2
 
     # Eq. 6: proportional GA relationships fixed from Krzyzanski 2021.
-    pnap <- exp(lpnap + etalpnap) * (1 + cov_ga_pnap * ga_dev)
+    pna_backflow_peak <- exp(lpna_backflow_peak + etalpna_backflow_peak) * (1 + cov_ga_pna_backflow_peak * ga_dev)
     qmax_uf <- exp(lqmax_uf + etalqmax_uf) * (1 + cov_ga_qmax_uf * ga_dev)
     k_backflow <- exp(lk_backflow + etalk_backflow)
 
@@ -176,7 +178,7 @@ Krzyzanski_2023_creatinine <- function() {
     gfrmax_gfrbirth <- exp(lgfrmax_gfrbirth + etalgfrmax_gfrbirth)
 
     # Eq. 3: Gaussian tubular back-flow relative to urine flow.
-    q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (pna - pnap)^2)
+    q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (pna - pna_backflow_peak)^2)
     # Eq. 4 divided by GFR0: GFR relative to its value at birth.
     gfr_gfrbirth <- 1 +
       (gfrmax_gfrbirth - 1) * pna^hill_i / (pna50^hill_i + pna^hill_i)

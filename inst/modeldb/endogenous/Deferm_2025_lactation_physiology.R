@@ -125,6 +125,54 @@ Deferm_2025_lactation_physiology <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "milkvol_max",
+    "milkvol_t50",
+    "milkvol_hill",
+    "milkvol_a",
+    "milkvol_kdecl",
+    "milkph_amp",
+    "milkph_kfast",
+    "milkph_base",
+    "milkph_kslow",
+    "milkfat_base",
+    "milkfat_lin",
+    "milkfat_quad",
+    "milkprot_ss",
+    "milkprot_amp",
+    "milkprot_k",
+    "milkwater_mean",
+    "milkintake_max",
+    "milkintake_t50",
+    "milkintake_hill",
+    "milkintake_ss",
+    "milkintake_peak",
+    "milkintake_k",
+    "agp_kslow",
+    "agp_kfast",
+    "agp_base",
+    "agp_slope",
+    "agp_icept",
+    "hsa_base",
+    "hsa_amp",
+    "hsa_k",
+    "hsa_t50",
+    "breastvol_icept",
+    "breastvol_slope",
+    "plasmavol_ss",
+    "plasmavol_amp",
+    "plasmavol_decay",
+    "cardiacout_amp",
+    "cardiacout_kfast",
+    "cardiacout_base",
+    "cardiacout_kslow",
+    "mgfr_c0",
+    "mgfr_c1",
+    "mgfr_c2",
+    "mgfr_c3",
+    "mgfr_c4"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # All coefficients below are published point estimates of fitted

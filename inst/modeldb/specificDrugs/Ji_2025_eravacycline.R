@@ -131,6 +131,8 @@ Ji_2025_eravacycline <- function() {
     notes = "Ji 2025 Table 5 (demographics), Methods, and supplement section 'Human PK data collection'."
   )
 
+  paper_specific_parameters <- c("fucoef", "fupow")
+
   ini({
     # Structural parameters - typical values at WT = 81.4 kg (Table 1)
     lcl <- log(16.3); label("Clearance (L/h)")                                    # Table 1: CL = 16.3 L/h (RSE 5%; bootstrap 16.2, 15.0-17.4)
@@ -200,12 +202,12 @@ Ji_2025_eravacycline <- function() {
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer power is NaN.
     cc_pos <- max(Cc, 0)
-    Cu <- fucoef * cc_pos^fupow
+    Cc_unbound <- fucoef * cc_pos^fupow
 
     # Unbound ELF concentration, supplement eq. 12. Observed ELF concentrations
     # are urea-corrected BAL concentrations, taken as unbound (supplement
     # 'ELF concentration determined from BAL').
-    Celf <- kpu_elf * Cu
+    Celf <- kpu_elf * Cc_unbound
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

@@ -66,8 +66,8 @@ as inline comments. The table below collects each parameter's source location.
 | `cov_pgp_inh_f` | 1.25 | Table 3 final-model column ("P-gp inhibitors on F, phase 1" = 125%) |
 | `cov_fed_ka` | -0.690 | Table 3 final-model column ("Fractional change in ka study 6") |
 | `cov_fed_cl_nonren` | 0.204 | Table 3 final-model column (CLnr/F study 6 = 18.3 vs 15.2; 18.3/15.2 - 1) |
-| `theta_scale_cl_vc` | 1.56 | Table 3 final-model column ("Scaling parameter CL/F-Vc/F") |
-| `theta_scale_vp_q` (FIXED) | 1.00 | Table 3 final-model column (theta_Scale2 = 1.00 FIXED) |
+| `sf_iiv_cl_vc` | 1.56 | Table 3 final-model column ("Scaling parameter CL/F-Vc/F") |
+| `sf_iiv_vp_q` (FIXED) | 1.00 | Table 3 final-model column (theta_Scale2 = 1.00 FIXED) |
 | Allometric `(WT/70)^(3/4)` on CL/F | 0.75 | Table 3 footnote paragraph mark mark |
 | Allometric `(WT/70)^1` on Vc/F | 1.00 | Table 3 footnote paragraph mark mark |
 | Allometric `(WT/70)^(3/4)` on Vp/F (paper-as-printed) | 0.75 | Table 3 footnote paragraph mark mark |

@@ -109,6 +109,8 @@ Sokolov_2023_dapagliflozin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ins_glu_eff", "pbo_glu_rate")
+
   ini({
     # ---- Step 1: basal daily insulin dose ratio (Supplementary Equation 1; Table 3 step 1) ----
     # Imax_ins carries logit-scale IIV (Supplementary Equation 6), so the
@@ -138,7 +140,7 @@ Sokolov_2023_dapagliflozin <- function() {
     lauc50_glu     <- log(67.4);      label("IAUC50_glu -- dapagliflozin AUC giving half the maximal glucose reduction; log-scale (ng*h/mL)")                        # Table 3 step 2: IAUC50_glu = 67.4 ng*h/mL, RSE 28.2 %
 
     # ---- Step 3: HbA1c ratio (Supplementary Equation 3; Table 3 step 3) ----
-    lgamma_glueff  <- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio; log-scale (unitless)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)
+    lpow_glucose_hba1c  <- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio; log-scale (unitless)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)
     imax_hba1c     <- 0.0421;         label("Imax_hba1c -- maximum fractional direct (glucose-independent) dapagliflozin-mediated reduction in HbA1c (unitless)")    # Table 3 step 3: Imax_hba1c = 0.0421, RSE 6.69 %
     lauc50_hba1c   <- fixed(log(67.4)); label("IAUC50_hba1c -- dapagliflozin AUC giving half the maximal direct HbA1c reduction; log-scale (ng*h/mL)")               # Table 3 step 3: "same as IAUC50_glu", no RSE reported. Supplementary "Model development": IAUC50_hba1c "was not identifiable (RSE > 50%) and had to be fixed at the previously defined value of IAUC50_glu = 67.4 ng/mL*h".
 
@@ -149,7 +151,7 @@ Sokolov_2023_dapagliflozin <- function() {
     # Supplementary "Model development" narrative (one random effect per step).
     etalogitimax_ins ~ 1.1881    # omega_Imax_ins = 1.09 (RSE 6.43 %) on the logit scale -> variance 1.09^2
     etapbo_glu_rate  ~ 9e-06     # omega_keff = 0.003 (RSE 9.02 %), additive on the untransformed parameter (Supplementary Equation 4) -> variance 0.003^2
-    etalgamma_glueff ~ 0.546121  # omega_k2 = 0.739 (RSE 8.08 %) on the log scale -> variance 0.739^2
+    etalpow_glucose_hba1c ~ 0.546121  # omega_k2 = 0.739 (RSE 8.08 %) on the log scale -> variance 0.739^2
 
     # ---- Residual error (Table 3; one error model per modelling step) ----
     propSd_rins   <- 0.185; label("Proportional residual error on the basal insulin dose ratio (fraction)")  # Table 3 step 1: b_ins = 0.185, RSE 1.93 %
@@ -183,7 +185,7 @@ Sokolov_2023_dapagliflozin <- function() {
     #               * (1 - Imax_hba1c * AUC_i / (IAUC50_hba1c + AUC_i))
     # The second factor is the additional direct dapagliflozin effect on HbA1c
     # that the glucose pathway alone could not explain (Results, Figure 7C).
-    k2_i        <- exp(lgamma_glueff + etalgamma_glueff)
+    k2_i        <- exp(lpow_glucose_hba1c + etalpow_glucose_hba1c)
     auc50_hba1c <- exp(lauc50_hba1c)
     rhba1c      <- rglu^k2_i *
                    (1 - imax_hba1c * AUC_DAPA / (auc50_hba1c + AUC_DAPA))

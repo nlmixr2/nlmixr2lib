@@ -72,6 +72,8 @@ Gordon_2021_zunsemetinib_phsp27 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("phsp27_lps_inhibition")
+
   ini({
     # Gordon 2021 Supplementary Table S3 ('Inhibitory Emax model
     # parameters'), p-HSP27 column; fit of all SAD and MAD

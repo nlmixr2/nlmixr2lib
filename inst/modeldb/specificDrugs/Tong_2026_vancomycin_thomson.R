@@ -180,10 +180,10 @@ Tong_2026_vancomycin_thomson <- function() {
     vp <- exp(lvp + etalvp) * WT
 
     # Total elimination clearance, CLTOT = CL + CL_HEMO.
-    cltot <- cl + cl_hemo
+    cl_total <- cl + cl_hemo
 
     # 3. Micro-constants.
-    kel <- cltot / vc
+    kel <- cl_total / vc
     k12 <- q / vc
     k21 <- q / vp
 

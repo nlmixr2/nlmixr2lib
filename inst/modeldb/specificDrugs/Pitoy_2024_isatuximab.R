@@ -15,11 +15,6 @@ Pitoy_2024_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd_dexamethasone", "depot_kpd_pomalidomide")
 
-  paper_specific_parameters <- c(
-    "llambda",
-    "llambda_pfs"
-  )
-
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
@@ -216,12 +211,12 @@ Pitoy_2024_isatuximab <- function() {
     cov_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta_M0,LINE = 0.21 (RSE 33%)
     cov_nigg_rbase <- -0.26; label("Exponential coefficient of non-IgG MM on M0 (unitless)") # Table 3: beta_M0,IGGTYPE_nonIgG = -0.26 (RSE 25%)
     cov_study_ted10893_rbase <- -0.36; label("Exponential coefficient of study TED10893 on M0 (unitless)") # Table 3: beta_M0,STUD_TED10893 = -0.36 (RSE 25%)
-    lp <- log(0.003); label("Serum M-protein net tumor growth rate kg for IgG MM (1/day)") # Table 3: kg = 0.003 day-1 (RSE 12%)
-    cov_nigg_p <- 0.58; label("Exponential coefficient of non-IgG MM on kg (unitless)") # Table 3: beta_kg,IGGTYPE_nonIgG = 0.58 (RSE 33%)
+    lkgrow <- log(0.003); label("Serum M-protein net tumor growth rate kg for IgG MM (1/day)") # Table 3: kg = 0.003 day-1 (RSE 12%)
+    cov_nigg_kgrow <- 0.58; label("Exponential coefficient of non-IgG MM on kg (unitless)") # Table 3: beta_kg,IGGTYPE_nonIgG = 0.58 (RSE 33%)
     lkkill <- log(0.017); label("Serum M-protein drug-induced shrinkage rate ks for IgG MM (1/day)") # Table 3: ks = 0.017 (RSE 11%; unit is 1/day under Emax Exposure(t))
     cov_nigg_kkill <- 0.634; label("Exponential coefficient of non-IgG MM on ks (unitless)") # Table 3: beta_ks,IGGTYPE_nonIgG = 0.634 (RSE 29%)
-    llambda <- log(0.015); label("Rate constant of drug resistance appearance R for standard-risk cytogenetics (1/day)") # Table 3: R = 0.015 day-1 (RSE 12%)
-    cov_cyto_high_risk_lambda <- 1.23; label("Exponential coefficient of high-risk cytogenetics on R (unitless)") # Table 3: beta_R,CYTO_HighRisk = 1.23 (RSE 24%)
+    lk_resistance_on <- log(0.015); label("Rate constant of drug resistance appearance R for standard-risk cytogenetics (1/day)") # Table 3: R = 0.015 day-1 (RSE 12%)
+    cov_cyto_high_risk_k_resistance_on <- 1.23; label("Exponential coefficient of high-risk cytogenetics on R (unitless)") # Table 3: beta_R,CYTO_HighRisk = 1.23 (RSE 24%)
     lec50 <- log(0.516); label("Isatuximab concentration giving half-maximal shrinkage stimulation EC50 (umol/L)") # Table 3: EC50 = 0.516 (RSE 41%; umol/L per Supplement IV mlxtran CiM)
     lslope_dexamethasone <- log(9.35); label("Linear effect coefficient kDex of dexamethasone K-PD concentration on shrinkage (L/umol)") # Table 3: kDex = 9.35 (RSE 14%)
     lslope_pomalidomide <- log(5.52); label("Linear effect coefficient kPom of pomalidomide K-PD concentration on shrinkage (L/umol)") # Table 3: kPom = 5.52 (RSE 23%)
@@ -230,17 +225,17 @@ Pitoy_2024_isatuximab <- function() {
     # (Table 3 prints decimal omega values despite the column header; confirmed
     # by External validation text defining omega_M0 as SD of log M0); variance = omega^2.
     etalrbase ~ 0.4^2 # Table 3: omega_M0 = 0.4 (RSE 4%)
-    etalp ~ 1.11^2 # Table 3: omega_kg = 1.11 (RSE 8%)
+    etalkgrow ~ 1.11^2 # Table 3: omega_kg = 1.11 (RSE 8%)
     etalkkill ~ 0.92^2 # Table 3: omega_ks = 0.92 (RSE 8%)
-    etallambda ~ 1.12^2 # Table 3: omega_R = 1.12 (RSE 8%)
+    etalk_resistance_on ~ 1.12^2 # Table 3: omega_R = 1.12 (RSE 8%)
     etalec50 ~ 2.77^2 # Table 3: omega_EC50 = 2.77 (RSE 37%)
 
     addSd <- 0.46; label("Additive residual error on serum M-protein (g/L)") # Table 3: sigma_additive = 0.46 g/L (RSE 5%)
     propSd <- 0.08; label("Proportional residual error on serum M-protein (fraction)") # Table 3: sigma_proportional = 0.08 (RSE 4%)
 
     # --- PFS submodel (Pitoy 2024 Table 3, log-logistic TTE part).
-    lgamma_pfs <- log(1.86); label("Log-logistic shape parameter alpha of the baseline PFS hazard (unitless)") # Table 3: alpha = 1.86 (RSE 10%)
-    llambda_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
+    lhaz_shape_pfs <- log(1.86); label("Log-logistic shape parameter alpha of the baseline PFS hazard (unitless)") # Table 3: alpha = 1.86 (RSE 10%)
+    lhaz_time_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
     cov_mprotein_slope_pfs <- 14; label("Log-hazard coefficient beta_M of the serum M-protein slope dM/dt on PFS (day*L/g)") # Table 3: beta_M = 14 (RSE 9%)
     cov_b2m_pfs <- 0.52; label("Log-hazard coefficient beta_B2MBL of log(B2M/4.38) on PFS (unitless)") # Table 3: beta_B2MBL = 0.52 (RSE 20%)
     cov_dexamethasone_pfs <- -0.59; label("Log-hazard coefficient beta_DEX of dexamethasone co-administration on PFS (unitless)") # Table 3: beta_DEX = -0.59 (RSE 20%)
@@ -296,9 +291,9 @@ Pitoy_2024_isatuximab <- function() {
       (N_PRIOR_LINES / 4)^cov_lines_rbase *
       exp(cov_nigg_rbase * MM_NIGG) *
       exp(cov_study_ted10893_rbase * STUDY_TED10893)
-    p <- exp(lp + etalp) * exp(cov_nigg_p * MM_NIGG)
+    kgrow <- exp(lkgrow + etalkgrow) * exp(cov_nigg_kgrow * MM_NIGG)
     kkill <- exp(lkkill + etalkkill) * exp(cov_nigg_kkill * MM_NIGG)
-    lambda <- exp(llambda + etallambda) * exp(cov_cyto_high_risk_lambda * TUM_CYTOGENETIC_HIGH_RISK)
+    k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on) * exp(cov_cyto_high_risk_k_resistance_on * TUM_CYTOGENETIC_HIGH_RISK)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
     slope_pomalidomide <- exp(lslope_pomalidomide)
@@ -307,7 +302,7 @@ Pitoy_2024_isatuximab <- function() {
     # Upper cap M < 150 g/L from Supplement IV mlxtran prevents unbounded
     # exponential growth in extreme simulated subjects.
     if (mprotein < 150) {
-      dmdt <- p * mprotein - kkill * exp(-lambda * t) *
+      dmdt <- kgrow * mprotein - kkill * exp(-k_resistance_on * t) *
         (cisa_um / (ec50 + cisa_um) +
           slope_dexamethasone * cdex_um +
           slope_pomalidomide * cpom_um) * mprotein
@@ -318,10 +313,10 @@ Pitoy_2024_isatuximab <- function() {
 
     # --- PFS: log-logistic baseline hazard * exp(baseline covariates + link
     # coefficient * dM/dt), with hazard starting at t = 0 (first dose).
-    lambda_pfs <- exp(llambda_pfs)
-    gamma_pfs <- exp(lgamma_pfs)
-    tsc_pfs <- t / lambda_pfs
-    hazard0_pfs <- (gamma_pfs / lambda_pfs) * tsc_pfs^(gamma_pfs - 1) / (1 + tsc_pfs^gamma_pfs)
+    haz_time_pfs <- exp(lhaz_time_pfs)
+    haz_shape_pfs <- exp(lhaz_shape_pfs)
+    tsc_pfs <- t / haz_time_pfs
+    hazard0_pfs <- (haz_shape_pfs / haz_time_pfs) * tsc_pfs^(haz_shape_pfs - 1) / (1 + tsc_pfs^haz_shape_pfs)
     # Cap log-hazard multiplier at 50 to avoid floating-point overflow when
     # extreme IIV draws drive rapid regrowth; at the cap survival is already 0.
     linpred_pfs <- cov_dexamethasone_pfs * CONMED_DEXAMETHASONE +

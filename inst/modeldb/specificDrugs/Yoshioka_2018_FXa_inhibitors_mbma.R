@@ -47,6 +47,8 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     notes = "Summary-level MBMA: per-arm event counts and exposure-time were the modelled observations (no individual-patient data). The model predicts per-arm population-mean outcomes (probability of an event per patient-year of exposure), NOT individual concentrations or individual events. The only random effect is a between-STUDY variance on the placebo log-odds of ischemic stroke/SE (variance 0.00529; Table 2); no between-subject variability is estimated. Per-trial demographics and outcome rates are in Yoshioka 2018 Table 1."
   )
 
+  paper_specific_parameters <- c("curvature_ptr_stroke", "w_isse", "prob_death_given_major_bleeding")
+
   ini({
     # Placebo (no-anticoagulation) log-odds intercepts on the logit scale
     # (Yoshioka 2018 Table 2; both estimated).
@@ -57,16 +59,16 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     #   logit(P_ISSE) = E0_ISSE * exp((theta1 / theta2) * (exp(theta2 * (PTR - 1)) - 1))   -- Eq. 1
     #   logit(P_MB)   = E0_MB   + theta3 * log(PTR)                                         -- Eq. 2
     # At PTR = 1 both equations reduce to the placebo log-odds intercepts.
-    theta1 <-   6.96    ; label("Slope exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")        # Yoshioka 2018 Table 2 (Eq. 1)
-    theta2 <- -14.1     ; label("Steepness exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")    # Yoshioka 2018 Table 2 (Eq. 1)
-    theta3 <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio) (unitless)")           # Yoshioka 2018 Table 2 (Eq. 2)
+    slope_ptr_stroke <-   6.96    ; label("Slope exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")        # Yoshioka 2018 Table 2 (Eq. 1)
+    curvature_ptr_stroke <- -14.1     ; label("Steepness exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")    # Yoshioka 2018 Table 2 (Eq. 1)
+    slope_ptr_bleeding <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio) (unitless)")           # Yoshioka 2018 Table 2 (Eq. 2)
 
     # Mortality-conversion weights (Eq. 3): the conditional probability of death
     # given the event. Derived in the source paper from the observed trial
     # mortality rates and held fixed when computing the optimal-dose mortality
     # outputs; encoded as fixed() because they are NOT estimated.
     w_isse <- fixed(0.23) ; label("Conditional mortality probability given an ischemic-stroke/SE event (fraction)")  # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w1; "the weighting coefficient ... was set to 0.23 ... based on the mortality rates observed in the trials")
-    w_mb   <- fixed(0.07) ; label("Conditional mortality probability given a major-bleeding event (fraction)")        # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w2; "0.07 for major bleeding")
+    prob_death_given_major_bleeding   <- fixed(0.07) ; label("Conditional mortality probability given a major-bleeding event (fraction)")        # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w2; "0.07 for major bleeding")
 
     # Between-STUDY (intertrial) random effect on the placebo ISSE log-odds.
     # MBMA convention: this is study-level variance (one draw per trial), NOT
@@ -85,9 +87,9 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     plc_mb   <- e0_mb
 
     # FXa-inhibitor dose-response on the logit scale
-    fxa_mult_isse <- exp((theta1 / theta2) * (exp(theta2 * (PTR - 1)) - 1))
+    fxa_mult_isse <- exp((slope_ptr_stroke / curvature_ptr_stroke) * (exp(curvature_ptr_stroke * (PTR - 1)) - 1))
     logit_p_isse  <- plc_isse * fxa_mult_isse
-    logit_p_mb    <- plc_mb + theta3 * log(PTR)
+    logit_p_mb    <- plc_mb + slope_ptr_bleeding * log(PTR)
 
     # Event probabilities on the [0, 1] scale
     p_isse <- expit(logit_p_isse)
@@ -96,7 +98,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # Derived mortality probabilities per Yoshioka 2018 Eq. 3:
     # P_death = w_isse * P_ISSE + w_mb * P_MB
     p_death_isse <- w_isse * p_isse
-    p_death_mb   <- w_mb   * p_mb
+    p_death_mb   <- prob_death_given_major_bleeding   * p_mb
     p_death      <- p_death_isse + p_death_mb
   })
 }

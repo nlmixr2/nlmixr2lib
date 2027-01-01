@@ -23,6 +23,7 @@ source_aliases:
   from: bullet
 example_models:
 - Veinstein_2013_gentamicin.R
+- Gerhart_2026_nirmatrelvir.R
 - Dohmann_2025_piperacillin.R
 - Tsai_2023_ceftriaxone.R
 - Duke_2024_cefazolin.R

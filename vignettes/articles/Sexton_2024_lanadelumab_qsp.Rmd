@@ -93,7 +93,7 @@ well as to the corresponding supplementary table.
 | `thalf_hmwk`, `thalf_c1inh`, `thalf_fxii` | 157 / 42 / 60 h | `Param_HAE.r` lines 26, 28, 30 (Weidmann 2017) |
 | `thalf_chmwk` | 157/14 = 11.214 h | `Param_HAE.r` line 27 (calibrated) |
 | `thalf_bk` | 45 s | `Param_HAE.r` line 32 (Cyr 2001) |
-| `thalf_bound_c1inh` | 3 min | `Param_HAE.r` line 29 (Jensen 2004) |
+| `thalf_c1inh_bound` | 3 min | `Param_HAE.r` line 29 (Jensen 2004) |
 | `kd_prekal_hmwk` / `kd_kal_hmwk` | 12 / 15 nM | Table S6; `Param_HAE.r` lines 60-61 (Bock 1985) |
 | `kd_kal_chmwk` | 72 nM | Table S6; `Param_HAE.r` line 62 (Kenniston 2014) |
 | `kd_c1inh_kal` | 150 nM | Table S3/S6; `Param_HAE.r` line 63 (Harpel 1985) |
@@ -218,8 +218,8 @@ tab1 <- tibble::tribble(
   ~species,            ~model,                    ~reported, ~low,    ~high,
   "FXII (nM)",          final$fxii,                375,       133,     538,
   "FXIIa (nM)",         final$fxiia,               0.03,      0.0175,  0.0525,
-  "Total preKAL (nM)",  final$total_prekal,        365,       190,     630,
-  "Free preKAL (%)",    final$pct_free_prekal,     18,        10,      25,
+  "Total preKAL (nM)",  final$prekal_total,        365,       190,     630,
+  "Free preKAL (%)",    final$pct_prekal_unbound,     18,        10,      25,
   "C1-INH (nM)",        final$c1inh,               480,       240,     720,
   "cHMWK (nM)",         final$chmwk,               12.35,     2.45,    22.26,
   "BK (pM)",            final$bk_pm,               3.9,       0.2,     7.1

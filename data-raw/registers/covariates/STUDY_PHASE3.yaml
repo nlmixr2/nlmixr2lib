@@ -31,6 +31,8 @@ example_models:
 - Goeyvaerts_2026_canagliflozin.R
 - Beck_2022_elagolix.R
 - Chen_2019_cinacalcet.R
+- FDA_2017_cinacalcet.R
+- Willmann_2027_elinzanetant.R
 notes: Sibling of the trial-named `STUDY_<id>` members, but the id names a development
   *phase stratum* rather than one trial, which is what makes the column reusable across
   papers (hence general rather than specific scope). Prefer the trial-named indicators

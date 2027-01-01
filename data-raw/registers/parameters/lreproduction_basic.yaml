@@ -13,5 +13,10 @@ example_models:
 notes: Registered 2026-12-26 and spelled out, because R0 is the single most over-loaded
   two-character spelling in this register. Distinct from an effective or time-varying
   reproduction number, which would take its own name.
+former_names:
+- name: lr0
+  now: lreproduction_basic
+  models: 14
+  step: one-meaning
 gloss: canonical basic reproduction number
 section: Paper-named mechanistic parameters

@@ -155,6 +155,8 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
     )
   )
 
+  paper_specific_parameters <- c("edrug_nemolizumab", "lkdrug_nemolizumab", "edrug_dupilumab", "lkdrug_dupilumab")
+
   ini({
     # ========================================================================
     # All values are Takechi 2025 Table 4, 'IGA' column.
@@ -188,7 +190,7 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
     label("Maximum placebo effect on the logit scale (logit units); the plateau placebo IGA success rate is expit(-4.92 + 2.99) = 12.5% (unitless)")
     # Table 4 IGA column, row Pmax: 2.99 (%RSE 16.5).
 
-    lkp <- log(0.123)
+    lkplacebo <- log(0.123)
     label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.123 1/week, onset half-life 5.6 weeks (1/week)")
     # Table 4 IGA column, row Kp (/week): 0.123 (%RSE 8.4).
 
@@ -254,7 +256,7 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
     onDupilumab   <- (DOSE_DUPILUMAB_MG   > 0)
 
     # ---- 2. Rate constants ---------------------------------------------------
-    kp             <- exp(lkp)
+    kplacebo             <- exp(lkplacebo)
     kdNemolizumab  <- exp(lkdrug_nemolizumab)
     kdDupilumab    <- exp(lkdrug_dupilumab)
 
@@ -262,7 +264,7 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
     # f0 = A + Pmax * (1 - exp(-Kp * time)); present in every arm including
     # the active arms, which is why an active arm's plateau is the sum of the
     # placebo plateau and its own drug maximum.
-    f0 <- e0 + pmax_placebo * (1 - exp(-kp * time))
+    f0 <- e0 + pmax_placebo * (1 - exp(-kplacebo * time))
 
     # fdrug = Edrug * (1 - exp(-Kd * time)); at most one term is non-zero
     # because no included trial combined the two drugs.

@@ -311,7 +311,7 @@ Juma_2026_lumefantrine <- function() {
     # reaches 50% saturation of the absorption'. The pooled analysis is
     # reference 8 = Kloprogge 2018, whose own Table 2 value is 3.86 mg/kg;
     # this model uses the 3.84 mg/kg value printed by Juma 2026.
-    dose50 <- fixed(3.84) ; label("Per-dose amount at 50% saturation of absorption (mg/kg)")  # Juma 2026 Table 2: Dose50 (mg/kg) on F = 3.84 (fixed); Methods 2.11 and Equation 4
+    fdepot_dose50 <- fixed(3.84) ; label("Per-dose amount at 50% saturation of absorption (mg/kg)")  # Juma 2026 Table 2: Dose50 (mg/kg) on F = 3.84 (fixed); Methods 2.11 and Equation 4
 
     # Pregnancy proportional covariate effects. Table 2 note: 'Pregnancy
     # status was implemented using a proportional covariate model
@@ -421,7 +421,7 @@ Juma_2026_lumefantrine <- function() {
     #      expressed in mg/kg as DOSE / WT and Dose50 = 3.84 mg/kg. For the
     #      study's 480 mg dose in a 70 kg woman this evaluates to 0.359.
     dose_mgkg     <- DOSE / WT
-    fdose         <- 1 - dose_mgkg / (dose50 + dose_mgkg)
+    fdose         <- 1 - dose_mgkg / (fdepot_dose50 + dose_mgkg)
     eta_fdepot_bc <- (exp(boxcox_fdepot * iov_fdepot) - 1) / boxcox_fdepot
     f(depot)      <- exp(lfdepot + eta_fdepot_bc) * fdose
 

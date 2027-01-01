@@ -81,7 +81,7 @@ Nielsen_2011_moxifloxacin <- function() {
     # half-life (Table 1 dynamic-moxifloxacin column); override via
     # params = list(lke = ...) for a different half-life or to ~ 0
     # (e.g., log(1e-9)) for a static-concentration simulation.
-    lke <- fixed(log(log(2) / 12.7))
+    lkel <- fixed(log(log(2) / 12.7))
     label("Log in vitro kinetic-system elimination rate ke; default ln(2)/12.7 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for moxifloxacin = 12.7 h
 
     # =============================================================
@@ -99,7 +99,7 @@ Nielsen_2011_moxifloxacin <- function() {
     # =============================================================
     # Starting inoculum
     # =============================================================
-    lcfu0 <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
@@ -113,30 +113,30 @@ Nielsen_2011_moxifloxacin <- function() {
     kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
-    ke      <- exp(lke)
+    kel      <- exp(lkel)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
     ke0     <- exp(lke0)
-    cfu0    <- exp(lcfu0)
+    inoculum    <- exp(linoculum)
 
-    btot <- bact_sensitive + bact_resting
-    ksr <- (kgrow - kdeath) / bmax * btot
+    bact_total <- bact_sensitive + bact_resting
+    ksr <- (kgrow - kdeath) / bmax * bact_total
     # max(effect, 0): past washout, integration noise can take the effect
     # compartment slightly negative, where the non-integer Hill power is NaN.
     effect_pos <- max(effect, 0)
     drug_kill <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
-    d/dt(central) <- -ke * central - kdeg * central
+    d/dt(central) <- -kel * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect
     d/dt(bact_sensitive) <- kgrow * bact_sensitive - (kdeath + drug_kill) * bact_sensitive - ksr * bact_sensitive
     d/dt(bact_resting) <- ksr * bact_sensitive - kdeath * bact_resting
 
     f_resting_t0 <- (1 - fmix1) * fpers
-    bact_sensitive(0) <- cfu0 * (1 - f_resting_t0)
-    bact_resting(0)   <- cfu0 * f_resting_t0
+    bact_sensitive(0) <- inoculum * (1 - f_resting_t0)
+    bact_resting(0)   <- inoculum * f_resting_t0
 
-    cfu_obs_floor <- btot + 1
+    cfu_obs_floor <- bact_total + 1
     log_cfu <- log(cfu_obs_floor)
     log_cfu ~ add(addSd)
   })

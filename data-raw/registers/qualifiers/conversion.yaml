@@ -1,0 +1,10 @@
+names:
+- conversion
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: conversion.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- Brooks_2026_thiotepa.R
+- Ming_2017_alirocumab_qsp.R
+gloss: process word
+section: Processes

@@ -165,7 +165,7 @@ Stringer_2014_sipoglitazar <- function() {
     # ---- HbA1c turnover (Equation 4) ----
     lrbase_hba1c <- log(7.96);  label("Typical baseline HbA1c; NGSP (%)")                                       # Table 2 'BSL HbA1c (%)' = 7.96 (CV 0.46%)
     lkout_hba1c  <- log(0.031); label("First-order HbA1c degradation rate constant, KoutH (1/day)")             # Table 2 'KoutH (days-1)' = 0.031 (CV 6.1%)
-    lgamma       <- log(0.71);  label("Power exponent on FPG driving HbA1c production, FPG^gamma (unitless)")   # Table 2 'Gamma' = 0.71 (CV 3.9%); printed as FPG^gamma in the Methods text and as FPG^lambda in Equation (4) -- the same parameter
+    lpow_glucose_hba1c       <- log(0.71);  label("Power exponent on FPG driving HbA1c production, FPG^gamma (unitless)")   # Table 2 'Gamma' = 0.71 (CV 3.9%); printed as FPG^gamma in the Methods text and as FPG^lambda in Equation (4) -- the same parameter
 
     # ---- Sipoglitazar drug effect on KoutG (Equation 1) ----
     # DEF = Emax * AUC / (AUC50 + AUC).  Table 2 reports Emax on a PERCENT
@@ -366,11 +366,11 @@ Stringer_2014_sipoglitazar <- function() {
     #    Both are formed per subject from that subject's own baselines, so
     #    the baseline IIV propagates into the production rates.
     # ------------------------------------------------------------------
-    gamma      <- exp(lgamma)
+    pow_glucose_hba1c      <- exp(lpow_glucose_hba1c)
     kout_fpg   <- exp(lkout_fpg)
     kout_hba1c <- exp(lkout_hba1c)
     kin_fpg    <- kout_fpg * rbase_fpg
-    kin_hba1c  <- kout_hba1c * rbase_hba1c / rbase_fpg^gamma
+    kin_hba1c  <- kout_hba1c * rbase_hba1c / rbase_fpg^pow_glucose_hba1c
 
     # ------------------------------------------------------------------
     # 7. ODE system -- Stringer 2014 Equations (3) and (4).
@@ -391,7 +391,7 @@ Stringer_2014_sipoglitazar <- function() {
     # ------------------------------------------------------------------
     d/dt(glucose) <- kin_fpg * (1 + lefpg) -
                      kout_fpg * (1 + def + rote) * glucose
-    d/dt(hba1c)   <- kin_hba1c * (1 - lehb) * glucose^gamma -
+    d/dt(hba1c)   <- kin_hba1c * (1 - lehb) * glucose^pow_glucose_hba1c -
                      kout_hba1c * hba1c
 
     glucose(0) <- rbase_fpg

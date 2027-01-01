@@ -379,8 +379,8 @@ Shah_2019_cefotiam <- function() {
     #           urine as unchanged cefotiam (Section 2.6.5; Table 2 reports
     #           medians of 70.3% in CF and 66.3% in HV).
     # ---------------------------------------------------------------------
-    Cunbound <- central / vc
-    Cc <- Cunbound / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
     urinePct <- 100 * urine / DOSE_CEFOTIAM_MG
 
     Cc ~ add(addSd) + prop(propSd)

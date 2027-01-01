@@ -186,6 +186,8 @@ Centanni_2024_vincristine_mipd <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tinf_mult", "b1_occ_vipn")
+
   ini({
     # PK, Table 2 (allometric scaling to 70 kg, Table 2 footnote a)
     lcl <- log(42.3); label("Clearance at 70 kg, low-clearance mixture group (L/h)") # Results 'Pharmacokinetic Model': 42.3 L/h/70 kg for the 90% group

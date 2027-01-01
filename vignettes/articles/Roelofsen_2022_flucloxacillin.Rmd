@@ -127,7 +127,7 @@ prof <- lapply(doses, function(d) {
 }) |> dplyr::bind_rows()
 
 prof_long <- prof |>
-  select(time, dose, Total = Cc, Unbound = Cu) |>
+  select(time, dose, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "fraction", values_to = "conc")
 
 ggplot(prof_long, aes(time, conc, colour = factor(dose))) +
@@ -201,19 +201,19 @@ solve_index <- function(stem, values) {
 grid <- seq(0, 50, by = 0.25)
 curves <- iso |>
   rowwise() |>
-  reframe(organism = organism, ftmic = grid, effect = solve_index(stem, grid)) |>
+  reframe(organism = organism, t_above_mic_unbound = grid, effect = solve_index(stem, grid)) |>
   ungroup()
 
 cross_pts <- iso |>
   select(organism, stasis, log1, log2) |>
-  tidyr::pivot_longer(c(stasis, log1, log2), values_to = "ftmic") |>
+  tidyr::pivot_longer(c(stasis, log1, log2), values_to = "t_above_mic_unbound") |>
   mutate(effect = c(0, -1, -2)[match(name, c("stasis", "log1", "log2"))]) |>
-  filter(!is.na(ftmic))
+  filter(!is.na(t_above_mic_unbound))
 
-ggplot(curves, aes(ftmic, effect)) +
+ggplot(curves, aes(t_above_mic_unbound, effect)) +
   geom_hline(yintercept = c(0, -1, -2), linetype = "dashed", colour = "grey60") +
   geom_line(linewidth = 0.8, colour = "steelblue") +
-  geom_point(data = cross_pts, aes(ftmic, effect), colour = "firebrick", size = 1.3) +
+  geom_point(data = cross_pts, aes(t_above_mic_unbound, effect), colour = "firebrick", size = 1.3) +
   facet_wrap(~organism, ncol = 3) +
   labs(x = "%fT > MIC (0.25x MIC for S. aureus / S. agalactiae, 1x MIC for S. pyogenes)",
        y = "Change in log10 CFU per thigh over 24 h") +
@@ -229,18 +229,18 @@ burden (0 for stasis, -1 for a 1-log kill, -2 for a 2-log kill).
 
 ```{r crossing-gate}
 check <- iso |>
-  tidyr::pivot_longer(c(stasis, log1, log2), names_to = "target", values_to = "ftmic") |>
+  tidyr::pivot_longer(c(stasis, log1, log2), names_to = "target", values_to = "t_above_mic_unbound") |>
   mutate(want = c(stasis = 0, log1 = -1, log2 = -2)[target]) |>
-  filter(!is.na(ftmic)) |>
+  filter(!is.na(t_above_mic_unbound)) |>
   rowwise() |>
-  mutate(predicted = solve_index(stem, ftmic)) |>
+  mutate(predicted = solve_index(stem, t_above_mic_unbound)) |>
   ungroup() |>
   mutate(abs_err = abs(predicted - want))
 
 check |>
-  select(organism, target, ftmic, want, predicted, abs_err) |>
+  select(organism, target, t_above_mic_unbound, want, predicted, abs_err) |>
   mutate(predicted = round(predicted, 3), abs_err = round(abs_err, 3)) |>
-  rename("Isolate" = organism, "Target" = target, "Printed %fT" = ftmic,
+  rename("Isolate" = organism, "Target" = target, "Printed %fT" = t_above_mic_unbound,
          "Wanted change" = want, "Packaged change" = predicted, "|error|" = abs_err) |>
   knitr::kable()
 
@@ -255,7 +255,7 @@ stopifnot(max(check$abs_err) < 0.03)
 ```{r structure-gate}
 chk <- curves |>
   group_by(organism) |>
-  summarise(at_zero = effect[ftmic == 0], lowest = min(effect),
+  summarise(at_zero = effect[t_above_mic_unbound == 0], lowest = min(effect),
             monotone = all(diff(effect) <= 1e-9), .groups = "drop") |>
   left_join(iso |> select(organism, suffix), by = "organism")
 
@@ -283,25 +283,25 @@ pct_fT <- function(dose, tau = 2, tend = 24, mult, mic) {
   s <- s[s$time <= tend, ]
   thr <- mult * mic
   # fraction of the interval with unbound concentration above threshold
-  100 * mean(s$Cu > thr)
+  100 * mean(s$Cc_unbound > thr)
 }
 
 regimen <- tibble::tibble(dose = c(2, 4, 8, 16, 32, 64)) |>
   mutate(
-    ftmic = vapply(dose, pct_fT, numeric(1), tau = 2, mult = 0.25, mic = 0.25),
-    change = solve_index("Roelofsen_2022_flucloxacillin_Saureus_ATCC29213", ftmic)
+    t_above_mic_unbound = vapply(dose, pct_fT, numeric(1), tau = 2, mult = 0.25, mic = 0.25),
+    change = solve_index("Roelofsen_2022_flucloxacillin_Saureus_ATCC29213", t_above_mic_unbound)
   )
 
 regimen |>
-  mutate(ftmic = round(ftmic, 1), change = round(change, 2)) |>
-  rename("Dose q2h (mg/kg)" = dose, "%fT > 0.25x MIC" = ftmic,
+  mutate(t_above_mic_unbound = round(t_above_mic_unbound, 1), change = round(change, 2)) |>
+  rename("Dose q2h (mg/kg)" = dose, "%fT > 0.25x MIC" = t_above_mic_unbound,
          "Predicted 24 h change (log10)" = change) |>
   knitr::kable()
 
 # GATE 3: %fT rises monotonically with dose, and at the top of the range the
 # regimen clears the 2-log-kill target (19.73 %fT) and so predicts net kill.
-stopifnot(all(diff(regimen$ftmic) >= 0))
-stopifnot(regimen$ftmic[regimen$dose == 64] > 19.73)
+stopifnot(all(diff(regimen$t_above_mic_unbound) >= 0))
+stopifnot(regimen$t_above_mic_unbound[regimen$dose == 64] > 19.73)
 stopifnot(regimen$change[regimen$dose == 64] < -1)
 ```
 

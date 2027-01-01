@@ -256,6 +256,8 @@ Yu_2022_crohns_dcrp_mbma <- function() {
     notes = "MBMA at the STUDY-ARM level: 46 trials, 146 treatment arms and 12,846 patients in total (Results 'Available Data'), of which 26 trials report change from baseline in CRP (CRP sheet of the deposited dataset). Female percentage is 100 minus the Table 1 'Total' percentage of men (46.09). The model has no between-study random effect: the source absorbs between-trial differences into its non-parametric placebo, one estimate per trial and visit."
   )
 
+  paper_specific_compartments <- c("d_crp")
+
   ini({
     # ========================================================================
     # Structure (Methods 'Model Development'; DataSheet 2 Equations 1-12 and

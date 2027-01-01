@@ -100,7 +100,7 @@ Ronaghinia_2021_tylosin_Sdelphini_timekill <- function() {
     # Table 1 also lists an in vitro degradation constant Kel fixed at 0 (no
     # decay over 24 h), so the applied concentration is constant and Kel is
     # not carried.
-    linoc <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Nominal starting inoculum, all in the susceptible state (CFU/mL)") # Methods 'In vitro antimicrobial growth': ~10^8 CFU/mL, 10 uL into 1 mL broth = ~10^6 CFU/mL
 
     # Table 1: IIV Bmax = 878 CV%; Eq. 7 gives omega^2 = log(1 + 8.78^2) = 4.358
@@ -125,16 +125,16 @@ Ronaghinia_2021_tylosin_Sdelphini_timekill <- function() {
     kdrug <- emax * conc^hill / (ec50^hill + conc^hill)
 
     # Eq. 2: KSP = (kgrowth - kdeath) / Bmax * (S + P)
-    btot <- bact_s + bact_r
-    ksp <- (kgrow - kdeath) / bmax * btot
+    bact_total <- bact_s + bact_r
+    ksp <- (kgrow - kdeath) / bmax * bact_total
 
     # Eq. 1 and Eq. 3
     d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksp * bact_s
     d/dt(bact_r) <- ksp * bact_s - kdeath * bact_r
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
 
     # Figure 3: IPRED is the natural log of the bacterial concentration
-    log_cfu <- log(btot)
+    log_cfu <- log(bact_total)
     log_cfu ~ add(addSd)
   })
 }

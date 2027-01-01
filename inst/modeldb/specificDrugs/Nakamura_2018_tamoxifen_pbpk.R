@@ -122,7 +122,17 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     "intestine_ent_endox",
     "intestine_muc_endox"
   )
-  paper_specific_parameters <- c("ar")
+  paper_specific_parameters <- c(
+    "ratio_sa_apical_basolateral",
+    "fp_ndmtam",
+    "fgut_ndmtam",
+    "fp_ohtam",
+    "fgut_ohtam",
+    "fp_ohtamg",
+    "fgut_ohtamg",
+    "fp_endox",
+    "fgut_endox"
+  )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables
   # S1 and S2 is per kilogram of body weight and is multiplied by WT in
@@ -423,7 +433,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # -- Tamoxifen (Supplementary Table S2a, row ID 1).
     lv_central <- log(0.410)
     label("Tamoxifen central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2a ID 1: Vcentral 0.410
-    lsfkp <- log(5.92)
+    lsf_kp <- log(5.92)
     label("Tamoxifen Kp scaling factor SFKp (unitless)") # Suppl Table S2a ID 1: SFKp 5.92
     lka <- log(3.70)
     label("Tamoxifen lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2a ID 1: ka 3.70
@@ -455,7 +465,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    deemed negligible from a human mass-balance study).
     lv_central_ndmtam <- log(0.129)
     label("NDMT central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2b ID 1: Vcentral 0.129
-    lsfkp_ndmtam <- log(1.01)
+    lsf_kp_ndmtam <- log(1.01)
     label("NDMT Kp scaling factor SFKp (unitless)") # Suppl Table S2b ID 1: SFKp 1.01
     lka_ndmtam <- log(1.50)
     label("NDMT lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2b ID 1: ka 1.50
@@ -477,7 +487,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # -- 4-OHT (Supplementary Table S2c, row ID 1).
     lv_central_ohtam <- log(0.0876)
     label("4-OHT central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2c ID 1: Vcentral 0.0876
-    lsfkp_ohtam <- log(1.01)
+    lsf_kp_ohtam <- log(1.01)
     label("4-OHT Kp scaling factor SFKp (unitless)") # Suppl Table S2c ID 1: SFKp 1.01
     lka_ohtam <- log(0.651)
     label("4-OHT lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2c ID 1: ka 0.651
@@ -511,7 +521,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    '(0)'). kdeg is the luminal deconjugation rate 4-OHT-G -> 4-OHT.
     lv_central_ohtamg <- log(0.0812)
     label("4-OHT-G central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2d ID 1: Vcentral 0.0812
-    lsfkp_ohtamg <- log(1.45)
+    lsf_kp_ohtamg <- log(1.45)
     label("4-OHT-G Kp scaling factor SFKp (unitless)") # Suppl Table S2d ID 1: SFKp 1.45
     lka_ohtamg <- log(3.28)
     label("4-OHT-G lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2d ID 1: ka 3.28
@@ -530,7 +540,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    compound with active intestinal efflux (P-glycoprotein), PSact,ent.
     lv_central_endox <- log(0.0779)
     label("Endoxifen central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2e ID 1: Vcentral 0.0779
-    lsfkp_endox <- log(1.04)
+    lsf_kp_endox <- log(1.04)
     label("Endoxifen Kp scaling factor SFKp (unitless)") # Suppl Table S2e ID 1: SFKp 1.04
     lka_endox <- log(0.427)
     label("Endoxifen lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2e ID 1: ka 0.427
@@ -581,7 +591,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Mucosal-blood volume Vmuc,b (L/kg)") # Suppl Table S1: Vmuc,b 0.00099
     lv_serosa <- fixed(log(0.00893))
     label("Serosa volume Vser (L/kg)") # Suppl Table S1: Vser 0.00893
-    ar <- fixed(20)
+    ratio_sa_apical_basolateral <- fixed(20)
     label("Enterocyte apical-to-basolateral surface-area ratio AR (unitless)") # Suppl Table S1: AR 20
 
     # ---------------------------------------------------------------
@@ -591,9 +601,9 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    fraction. The blood unbound fraction fb = fp / RB and the liver
     #    free fraction fliver = fb / (Kp,liver * SFKp) are derived in model().
     # ---------------------------------------------------------------
-    fp <- fixed(0.0157)
+    fu_plasma <- fixed(0.0157)
     label("Tamoxifen unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0157
-    rb <- fixed(0.803)
+    bpr <- fixed(0.803)
     label("Tamoxifen blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.803
     lpc_liver <- fixed(log(5.23))
     label("Tamoxifen liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 5.23
@@ -605,11 +615,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Tamoxifen adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 36.2
     lpc_gut <- fixed(log(10.0))
     label("Tamoxifen gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 10.0
-    fgut <- fixed(0.00214)
+    fu_enterocyte <- fixed(0.00214)
     label("Tamoxifen enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00214
     fp_ndmtam <- fixed(0.0198)
     label("NDMT unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0198
-    rb_ndmtam <- fixed(0.815)
+    bpr_ndmtam <- fixed(0.815)
     label("NDMT blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.815
     lpc_liver_ndmtam <- fixed(log(9.52))
     label("NDMT liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 9.52
@@ -625,7 +635,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("NDMT enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00476
     fp_ohtam <- fixed(0.0135)
     label("4-OHT unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0135
-    rb_ohtam <- fixed(0.880)
+    bpr_ohtam <- fixed(0.880)
     label("4-OHT blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.880
     lpc_liver_ohtam <- fixed(log(11.2))
     label("4-OHT liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 11.2
@@ -641,7 +651,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("4-OHT enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00224
     fp_ohtamg <- fixed(0.0365)
     label("4-OHT-G unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0365
-    rb_ohtamg <- fixed(0.648)
+    bpr_ohtamg <- fixed(0.648)
     label("4-OHT-G blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.648
     lpc_liver_ohtamg <- fixed(log(0.185))
     label("4-OHT-G liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 0.185
@@ -657,7 +667,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("4-OHT-G enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.390
     fp_endox <- fixed(0.0200)
     label("Endoxifen unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0200
-    rb_endox <- fixed(0.897)
+    bpr_endox <- fixed(0.897)
     label("Endoxifen blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.897
     lpc_liver_endox <- fixed(log(12.3))
     label("Endoxifen liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 12.3
@@ -768,53 +778,53 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    "Optional equation"); the effective partition coefficients fold in
     #    the per-compound SFKp (every Kp appears as Kp * SFKp in the ODEs).
     # ===============================================================
-    sfkp <- exp(lsfkp)
-    fb <- fp / rb
-    kpl <- exp(lpc_liver) * sfkp
-    kpm <- exp(lpc_muscle) * sfkp
-    kps <- exp(lpc_skin) * sfkp
-    kpa <- exp(lpc_adipose) * sfkp
-    kpg <- exp(lpc_gut) * sfkp
+    sf_kp <- exp(lsf_kp)
+    fb <- fu_plasma / bpr
+    kpl <- exp(lpc_liver) * sf_kp
+    kpm <- exp(lpc_muscle) * sf_kp
+    kps <- exp(lpc_skin) * sf_kp
+    kpa <- exp(lpc_adipose) * sf_kp
+    kpg <- exp(lpc_gut) * sf_kp
     fliver <- fb / kpl
     v_central <- exp(lv_central) * WT * exp(etalv_central)
 
-    sfkp_ndmtam <- exp(lsfkp_ndmtam)
-    fb_ndmtam <- fp_ndmtam / rb_ndmtam
-    kpl_ndmtam <- exp(lpc_liver_ndmtam) * sfkp_ndmtam
-    kpm_ndmtam <- exp(lpc_muscle_ndmtam) * sfkp_ndmtam
-    kps_ndmtam <- exp(lpc_skin_ndmtam) * sfkp_ndmtam
-    kpa_ndmtam <- exp(lpc_adipose_ndmtam) * sfkp_ndmtam
-    kpg_ndmtam <- exp(lpc_gut_ndmtam) * sfkp_ndmtam
+    sf_kp_ndmtam <- exp(lsf_kp_ndmtam)
+    fb_ndmtam <- fp_ndmtam / bpr_ndmtam
+    kpl_ndmtam <- exp(lpc_liver_ndmtam) * sf_kp_ndmtam
+    kpm_ndmtam <- exp(lpc_muscle_ndmtam) * sf_kp_ndmtam
+    kps_ndmtam <- exp(lpc_skin_ndmtam) * sf_kp_ndmtam
+    kpa_ndmtam <- exp(lpc_adipose_ndmtam) * sf_kp_ndmtam
+    kpg_ndmtam <- exp(lpc_gut_ndmtam) * sf_kp_ndmtam
     fliver_ndmtam <- fb_ndmtam / kpl_ndmtam
     v_central_ndmtam <- exp(lv_central_ndmtam) * WT * exp(etalv_central)
 
-    sfkp_ohtam <- exp(lsfkp_ohtam)
-    fb_ohtam <- fp_ohtam / rb_ohtam
-    kpl_ohtam <- exp(lpc_liver_ohtam) * sfkp_ohtam
-    kpm_ohtam <- exp(lpc_muscle_ohtam) * sfkp_ohtam
-    kps_ohtam <- exp(lpc_skin_ohtam) * sfkp_ohtam
-    kpa_ohtam <- exp(lpc_adipose_ohtam) * sfkp_ohtam
-    kpg_ohtam <- exp(lpc_gut_ohtam) * sfkp_ohtam
+    sf_kp_ohtam <- exp(lsf_kp_ohtam)
+    fb_ohtam <- fp_ohtam / bpr_ohtam
+    kpl_ohtam <- exp(lpc_liver_ohtam) * sf_kp_ohtam
+    kpm_ohtam <- exp(lpc_muscle_ohtam) * sf_kp_ohtam
+    kps_ohtam <- exp(lpc_skin_ohtam) * sf_kp_ohtam
+    kpa_ohtam <- exp(lpc_adipose_ohtam) * sf_kp_ohtam
+    kpg_ohtam <- exp(lpc_gut_ohtam) * sf_kp_ohtam
     fliver_ohtam <- fb_ohtam / kpl_ohtam
     v_central_ohtam <- exp(lv_central_ohtam) * WT * exp(etalv_central)
 
-    sfkp_ohtamg <- exp(lsfkp_ohtamg)
-    fb_ohtamg <- fp_ohtamg / rb_ohtamg
-    kpl_ohtamg <- exp(lpc_liver_ohtamg) * sfkp_ohtamg
-    kpm_ohtamg <- exp(lpc_muscle_ohtamg) * sfkp_ohtamg
-    kps_ohtamg <- exp(lpc_skin_ohtamg) * sfkp_ohtamg
-    kpa_ohtamg <- exp(lpc_adipose_ohtamg) * sfkp_ohtamg
-    kpg_ohtamg <- exp(lpc_gut_ohtamg) * sfkp_ohtamg
+    sf_kp_ohtamg <- exp(lsf_kp_ohtamg)
+    fb_ohtamg <- fp_ohtamg / bpr_ohtamg
+    kpl_ohtamg <- exp(lpc_liver_ohtamg) * sf_kp_ohtamg
+    kpm_ohtamg <- exp(lpc_muscle_ohtamg) * sf_kp_ohtamg
+    kps_ohtamg <- exp(lpc_skin_ohtamg) * sf_kp_ohtamg
+    kpa_ohtamg <- exp(lpc_adipose_ohtamg) * sf_kp_ohtamg
+    kpg_ohtamg <- exp(lpc_gut_ohtamg) * sf_kp_ohtamg
     fliver_ohtamg <- fb_ohtamg / kpl_ohtamg
     v_central_ohtamg <- exp(lv_central_ohtamg) * WT * exp(etalv_central)
 
-    sfkp_endox <- exp(lsfkp_endox)
-    fb_endox <- fp_endox / rb_endox
-    kpl_endox <- exp(lpc_liver_endox) * sfkp_endox
-    kpm_endox <- exp(lpc_muscle_endox) * sfkp_endox
-    kps_endox <- exp(lpc_skin_endox) * sfkp_endox
-    kpa_endox <- exp(lpc_adipose_endox) * sfkp_endox
-    kpg_endox <- exp(lpc_gut_endox) * sfkp_endox
+    sf_kp_endox <- exp(lsf_kp_endox)
+    fb_endox <- fp_endox / bpr_endox
+    kpl_endox <- exp(lpc_liver_endox) * sf_kp_endox
+    kpm_endox <- exp(lpc_muscle_endox) * sf_kp_endox
+    kps_endox <- exp(lpc_skin_endox) * sf_kp_endox
+    kpa_endox <- exp(lpc_adipose_endox) * sf_kp_endox
+    kpg_endox <- exp(lpc_gut_endox) * sf_kp_endox
     fliver_endox <- fb_endox / kpl_endox
     v_central_endox <- exp(lv_central_endox) * WT * exp(etalv_central)
 
@@ -933,11 +943,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc2) <- kbile * (ehc1 - ehc2)
     d/dt(ehc3) <- kbile * (ehc2 - ehc3)
     d/dt(gut_lumen) <- kbile * ehc3 +
-      fgut * ar * ps_dif * intestine_ent -
+      fu_enterocyte * ratio_sa_apical_basolateral * ps_dif * intestine_ent -
       (ka + kfeces) * gut_lumen
     d/dt(intestine_ent) <- (ka * gut_lumen + fb * ps_dif * intestine_muc -
-      fgut * ((ar + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
-    d/dt(intestine_muc) <- (q_mucosa * central + fgut * ps_dif * intestine_ent -
+      fu_enterocyte * ((ratio_sa_apical_basolateral + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
+    d/dt(intestine_muc) <- (q_mucosa * central + fu_enterocyte * ps_dif * intestine_ent -
       (q_mucosa + fb * ps_dif) * intestine_muc) / v_mucb
     d/dt(a_feces) <- kfeces * gut_lumen
     d/dt(a_urine) <- cl_renal * central
@@ -973,12 +983,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc2_ndmtam) <- kbile_ndmtam * (ehc1_ndmtam - ehc2_ndmtam)
     d/dt(ehc3_ndmtam) <- kbile_ndmtam * (ehc2_ndmtam - ehc3_ndmtam)
     d/dt(gut_lumen_ndmtam) <- kbile_ndmtam * ehc3_ndmtam +
-      fgut_ndmtam * ar * ps_dif_ndmtam * intestine_ent_ndmtam -
+      fgut_ndmtam * ratio_sa_apical_basolateral * ps_dif_ndmtam * intestine_ent_ndmtam -
       (ka_ndmtam + kfeces_ndmtam) * gut_lumen_ndmtam
     d/dt(intestine_ent_ndmtam) <- (ka_ndmtam * gut_lumen_ndmtam +
       fb_ndmtam * ps_dif_ndmtam * intestine_muc_ndmtam -
-      fgut_ndmtam * ((ar + 1) * ps_dif_ndmtam + cl_met_ent_ndmtam) * intestine_ent_ndmtam +
-      fgut * cl_tam_ndmt_ent * intestine_ent) / v_ent
+      fgut_ndmtam * ((ratio_sa_apical_basolateral + 1) * ps_dif_ndmtam + cl_met_ent_ndmtam) * intestine_ent_ndmtam +
+      fu_enterocyte * cl_tam_ndmt_ent * intestine_ent) / v_ent
     d/dt(intestine_muc_ndmtam) <- (q_mucosa * central_ndmtam +
       fgut_ndmtam * ps_dif_ndmtam * intestine_ent_ndmtam -
       (q_mucosa + fb_ndmtam * ps_dif_ndmtam) * intestine_muc_ndmtam) / v_mucb
@@ -1017,12 +1027,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc3_ohtam) <- kbile_ohtam * (ehc2_ohtam - ehc3_ohtam)
     # 4-OHT additionally gains the luminal deconjugation of 4-OHT-G.
     d/dt(gut_lumen_ohtam) <- kbile_ohtam * ehc3_ohtam +
-      fgut_ohtam * ar * ps_dif_ohtam * intestine_ent_ohtam -
+      fgut_ohtam * ratio_sa_apical_basolateral * ps_dif_ohtam * intestine_ent_ohtam -
       (ka_ohtam + kfeces_ohtam) * gut_lumen_ohtam +
       kdeg * gut_lumen_ohtamg
     d/dt(intestine_ent_ohtam) <- (ka_ohtam * gut_lumen_ohtam +
       fb_ohtam * ps_dif_ohtam * intestine_muc_ohtam -
-      fgut_ohtam * ((ar + 1) * ps_dif_ohtam + cl_met_ent_ohtam) * intestine_ent_ohtam) / v_ent
+      fgut_ohtam * ((ratio_sa_apical_basolateral + 1) * ps_dif_ohtam + cl_met_ent_ohtam) * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_ohtam) <- (q_mucosa * central_ohtam +
       fgut_ohtam * ps_dif_ohtam * intestine_ent_ohtam -
       (q_mucosa + fb_ohtam * ps_dif_ohtam) * intestine_muc_ohtam) / v_mucb
@@ -1065,12 +1075,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # 4-OHT-G has kfeces fixed to zero; it loses the luminal deconjugation
     # flux to 4-OHT (gained by gut_lumen_ohtam above).
     d/dt(gut_lumen_ohtamg) <- kbile_ohtamg * ehc3_ohtamg +
-      fgut_ohtamg * ar * ps_dif_ohtamg * intestine_ent_ohtamg -
+      fgut_ohtamg * ratio_sa_apical_basolateral * ps_dif_ohtamg * intestine_ent_ohtamg -
       ka_ohtamg * gut_lumen_ohtamg -
       kdeg * gut_lumen_ohtamg
     d/dt(intestine_ent_ohtamg) <- (ka_ohtamg * gut_lumen_ohtamg +
       fb_ohtamg * ps_dif_ohtamg * intestine_muc_ohtamg -
-      fgut_ohtamg * ((ar + 1) * ps_dif_ohtamg) * intestine_ent_ohtamg +
+      fgut_ohtamg * ((ratio_sa_apical_basolateral + 1) * ps_dif_ohtamg) * intestine_ent_ohtamg +
       fgut_ohtam * cl_oht_4ohtg_ent * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_ohtamg) <- (q_mucosa * central_ohtamg +
       fgut_ohtamg * ps_dif_ohtamg * intestine_ent_ohtamg -
@@ -1117,11 +1127,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # Endoxifen has active (Pgp) apical efflux PSact,ent in addition to
     # passive diffusion.
     d/dt(gut_lumen_endox) <- kbile_endox * ehc3_endox +
-      fgut_endox * (ar * ps_dif_endox + ps_act_ent_endox) * intestine_ent_endox -
+      fgut_endox * (ratio_sa_apical_basolateral * ps_dif_endox + ps_act_ent_endox) * intestine_ent_endox -
       (ka_endox + kfeces_endox) * gut_lumen_endox
     d/dt(intestine_ent_endox) <- (ka_endox * gut_lumen_endox +
       fb_endox * ps_dif_endox * intestine_muc_endox -
-      fgut_endox * ((ar + 1) * ps_dif_endox + cl_met_ent_endox + ps_act_ent_endox) *
+      fgut_endox * ((ratio_sa_apical_basolateral + 1) * ps_dif_endox + cl_met_ent_endox + ps_act_ent_endox) *
         intestine_ent_endox +
       fgut_ohtam * cl_oht_end_ent * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_endox) <- (q_mucosa * central_endox +

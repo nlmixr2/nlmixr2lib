@@ -77,7 +77,7 @@ as the reference weight throughout (see Assumptions and deviations).
 | Linear WT scaling of all V/F and Cl/F | exponent 1 | Table 3 units (L/kg, mL/min/kg) |
 | Dose basis: mg of BTM-PA | 12 mg | Methods, Pharmacokinetic analysis |
 | `lkin`, `lkout`, `lic50` | log(16.0), log(0.325), log(0.04) | Table 6 |
-| `imax`, `gamma` | fixed(1), fixed(1) | Table 6 (set to 1 to improve fit) |
+| `imax`, `hill` | fixed(1), fixed(1) | Table 6 (set to 1 to improve fit) |
 | `etalkin`, `etalkout`, `etalic50` | 0.1349, 0.00600, 0.6242 (variances) | Table 6 BSV% column via omega^2 = log(CV^2 + 1) |
 | `propSd_cortisol`, `powExp_cortisol` | 1.59, fixed(0.5) | Table 6 Stdev0; Phoenix NLME power default |
 | Derived Ke, half-life (checks) | 3.26 1/h, 0.21 h | Table 3, Ke and HL Ke |

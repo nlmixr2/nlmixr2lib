@@ -67,52 +67,52 @@ deJong_2023_cisplatin <- function() {
 
   ini({
     lka_ip <- log(0.64); label("Absorption rate constant from the peritoneal cavity Ka (1/h)") # Supplementary Table S1: Ka = 0.64 h-1 (RSE 14.2%)
-    lv_ip <- log(2.26); label("Peritoneal volume VIP (L)") # Supplementary Table S1: VIP = 2.26 L (RSE 7.3%)
+    lv_peritoneum <- log(2.26); label("Peritoneal volume VIP (L)") # Supplementary Table S1: VIP = 2.26 L (RSE 7.3%)
     lvc <- log(27.2); label("Ultrafiltered plasma (central) volume VUF (L)") # Supplementary Table S1: VUF = 27.2 L (RSE 17.1%)
     lv_bound <- log(20.3); label("Apparent protein-bound plasma volume VB/fbp (L)") # Supplementary Table S1: VB/fbp = 20.3 L (RSE 14.2%)
     lk12 <- log(0.406); label("Central-to-peripheral rate constant; paper K24 (1/h)") # Supplementary Table S1: K24 = 0.406 h-1 (RSE 29.6%)
     lk21 <- log(0.0263); label("Peripheral-to-central rate constant; paper K42 (1/h)") # Supplementary Table S1: K42 = 0.0263 h-1 (RSE 41.4%)
-    lk23 <- log(0.394); label("Ultrafiltered-to-protein-bound conversion rate constant; paper K23 (1/h)") # Supplementary Table S1: K23 = 0.394 h-1 (RSE 9.4%)
+    lk_central_bound <- log(0.394); label("Ultrafiltered-to-protein-bound conversion rate constant; paper K23 (1/h)") # Supplementary Table S1: K23 = 0.394 h-1 (RSE 9.4%)
     lkel_bound <- log(0.033); label("Elimination rate constant of protein-bound cisplatin; paper K30 (1/h)") # Supplementary Table S1: K30 = 0.033 h-1 (RSE 17.7%)
 
     etalka_ip ~ 0.05829 # log(1 + 0.245^2); Supplementary Table S1: IIV Ka = 24.5% (RSE 31.6%, shrinkage 12.2%)
     etalk12 ~ 0.11930 # log(1 + 0.356^2); Supplementary Table S1: IIV K24 = 35.6% (RSE 28.5%, shrinkage 13.4%)
     etalk21 ~ 0.00825 # log(1 + 0.091^2); Supplementary Table S1: IIV K42 = 9.1% (RSE 68.4%, shrinkage 67.8%)
-    etalk23 ~ 0.004088 # log(1 + 0.064^2); Supplementary Table S1: IIV K23 = 6.4% (RSE 63.4%, shrinkage 60.4%)
+    etalk_central_bound ~ 0.004088 # log(1 + 0.064^2); Supplementary Table S1: IIV K23 = 6.4% (RSE 63.4%, shrinkage 60.4%)
     etalv_bound ~ 0.03259 # log(1 + 0.182^2); Supplementary Table S1: IIV VB/fbp = 18.2% (RSE 33.1%, shrinkage 17.6%)
 
     propSd_Cip <- 0.142; label("Proportional residual error, peritoneal ultrafiltered cisplatin (fraction)") # Supplementary Table S1: epsilon peritoneal = 14.2% (RSE 64.4%)
     propSd <- 0.292; label("Proportional residual error, plasma ultrafiltered cisplatin (fraction)") # Supplementary Table S1: epsilon UF plasma = 29.2% (RSE 31.2%)
-    propSd_Cbound <- 0.261; label("Proportional residual error, plasma protein-bound cisplatin (fraction)") # Supplementary Table S1: epsilon bound plasma = 26.1% (RSE 23.5%)
+    propSd_Cc_bound <- 0.261; label("Proportional residual error, plasma protein-bound cisplatin (fraction)") # Supplementary Table S1: epsilon bound plasma = 26.1% (RSE 23.5%)
   })
 
   model({
     # IIV was fixed to zero for VIP, VUF and K30 (de Jong 2023 Results).
     ka_ip <- exp(lka_ip + etalka_ip)
-    v_ip <- exp(lv_ip)
+    v_peritoneum <- exp(lv_peritoneum)
     vc <- exp(lvc)
     v_bound <- exp(lv_bound + etalv_bound)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    k23 <- exp(lk23 + etalk23)
+    k_central_bound <- exp(lk_central_bound + etalk_central_bound)
     kel_bound <- exp(lkel_bound)
 
     # Supplementary Fig S1: VIP -Ka-> VUF <-K24/K42-> peripheral; VUF -K23->
     # VB/fbp -K30->. All elimination of ultrafiltered cisplatin is through K23.
     d/dt(depot_ip) <- -ka_ip * depot_ip
-    d/dt(central) <- ka_ip * depot_ip - (k12 + k23) * central + k21 * peripheral1
-    d/dt(bound) <- k23 * central - kel_bound * bound
+    d/dt(central) <- ka_ip * depot_ip - (k12 + k_central_bound) * central + k21 * peripheral1
+    d/dt(bound) <- k_central_bound * central - kel_bound * bound
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    Cip <- depot_ip / v_ip
+    Cip <- depot_ip / v_peritoneum
     Cc <- central / vc
-    Cbound <- bound / v_bound
+    Cc_bound <- bound / v_bound
     # Total plasma cisplatin (the paper derived the bound observations as
     # total minus ultrafiltered).
-    Ctot <- Cc + Cbound
+    Cc_total <- Cc + Cc_bound
 
     Cip ~ prop(propSd_Cip)
     Cc ~ prop(propSd)
-    Cbound ~ prop(propSd_Cbound)
+    Cc_bound ~ prop(propSd_Cc_bound)
   })
 }

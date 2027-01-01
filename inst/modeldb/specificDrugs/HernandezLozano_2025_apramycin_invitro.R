@@ -43,7 +43,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     "bact_s2",
     "bact_d2"
   )
-  paper_specific_parameters <- c("gam")
+  paper_specific_parameters <- c("redukg", "kada_en591_ph6", "kada_en591_ph74", "kada_atcc")
 
   compartmentData <- list(
     apramycin = list(analyte = "apramycin", units = "mg/L", specimen = "administration site", verified = TRUE),
@@ -145,12 +145,12 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     lkgrow_en591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
     lkgrow_atcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
     redukg <- 0.63; label("Fractional reduction in growth rate for the resistant subpopulation (%)")          # Table 1: Redukg = 0.63 % (95% CI 0.05-5.51), shared by both strains
-    lkd <- fixed(log(0.179)); label("Log natural bacterial death rate constant (1/h)")                        # Table 1: kd = 0.179, Fixed. Methods: "set to a fixed value of 0.179 h-1 based on previously published data" (Nielsen 2011, reference 23)
+    lkdeath_bacteria <- fixed(log(0.179)); label("Log natural bacterial death rate constant (1/h)")                        # Table 1: kd = 0.179, Fixed. Methods: "set to a fixed value of 0.179 h-1 based on previously published data" (Nielsen 2011, reference 23)
     lbmax <- log(10^9.18); label("Log maximum bacterial density (CFU/mL)")                                    # Table 1: Bmax = 9.18 log10 CFU/mL (95% CI 8.97-9.38); carried on the natural-log scale per the library naming convention
-    linoc <- log(10^5.53); label("Log initial bacterial density (CFU/mL)")                                    # Table 1: Inoc = 5.53 log10 CFU/mL (95% CI 5.44-5.64)
+    linoculum <- log(10^5.53); label("Log initial bacterial density (CFU/mL)")                                    # Table 1: Inoc = 5.53 log10 CFU/mL (95% CI 5.44-5.64)
 
     # ---- Drug effect (Table 1, In vitro PD parameters) -------------------
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect (unitless)")                              # Table 1: gamma = 1, Fixed
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect (unitless)")                              # Table 1: gamma = 1, Fixed
     slope_s_en591_ph6 <- 1.31; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 6 (1/h)")    # Table 1: SlopeS = 1.31 (95% CI 1.18-1.45), EN591 pH 6
     slope_s_en591_ph74 <- 2.37; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: SlopeS = 2.37 (95% CI 1.89-2.85), EN591 pH 7
     slope_s_atcc <- 2.99; label("Apramycin effect on the susceptible subpopulation, ATCC 700336 (1/h)")          # Table 1: SlopeS = 2.99 (95% CI 2.38-3.80), ATCC700336 (both pH)
@@ -177,9 +177,9 @@ HernandezLozano_2025_apramycin_invitro <- function() {
 
   model({
     # ---- 1. Back-transform and select the strain-and-pH parameter set ----
-    kd <- exp(lkd)
+    kdeath_bacteria <- exp(lkdeath_bacteria)
     bmax <- exp(lbmax)
-    inoc <- exp(linoc)
+    inoculum <- exp(linoculum)
 
     # Table 1 indexes the in vitro drug-effect parameters by strain AND by
     # growth-medium pH, so the two covariates are switched on jointly. Only
@@ -221,8 +221,8 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # holds mg/L directly, so no volume term is needed.
     conc <- fu * apramycin
     cmic <- conc / mic
-    kdrug1 <- slopeS * cmic^gam
-    kdrug2 <- slopeR * cmic^gam
+    kdrug1 <- slopeS * cmic^pow_drug_effect
+    kdrug2 <- slopeR * cmic^pow_drug_effect
     # RECONSTRUCTION, NOT A PRINTED EQUATION. The source paper contains no
     # numbered equations; kada appears only in the Methods sentence "A rate
     # constant (k_ada), describing the drug-driven transfer from the
@@ -245,9 +245,9 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     kada1to2 <- kada * cmic
 
     # ---- 3. Density-dependent transfer into the dormant state -------------
-    btot <- bact_s1 + bact_d1 + bact_s2 + bact_d2
-    ksr1 <- (kg1 - kd) * btot / bmax
-    ksr2 <- (kg2 - kd) * btot / bmax
+    b_total <- bact_s1 + bact_d1 + bact_s2 + bact_d2
+    ksr1 <- (kg1 - kdeath_bacteria) * b_total / bmax
+    ksr2 <- (kg2 - kdeath_bacteria) * b_total / bmax
 
     # ---- 4. Drug in the growth medium -------------------------------------
     # Static exposure: the pH-buffered medium kept apramycin stable over the
@@ -257,21 +257,21 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # ---- 5. Bacterial system (Figure 1) -----------------------------------
     # Drug acts only on the growing S states; the dormant D states are
     # unsusceptible and only die at kd. There is no back-transfer D -> S.
-    d/dt(bact_s1) <- kg1 * bact_s1 - (kd + kdrug1) * bact_s1 -
+    d/dt(bact_s1) <- kg1 * bact_s1 - (kdeath_bacteria + kdrug1) * bact_s1 -
       ksr1 * bact_s1 - kada1to2 * bact_s1
-    d/dt(bact_d1) <- ksr1 * bact_s1 - kd * bact_d1
-    d/dt(bact_s2) <- kg2 * bact_s2 - (kd + kdrug2) * bact_s2 -
+    d/dt(bact_d1) <- ksr1 * bact_s1 - kdeath_bacteria * bact_d1
+    d/dt(bact_s2) <- kg2 * bact_s2 - (kdeath_bacteria + kdrug2) * bact_s2 -
       ksr2 * bact_s2 + kada1to2 * bact_s1
-    d/dt(bact_d2) <- ksr2 * bact_s2 - kd * bact_d2
+    d/dt(bact_d2) <- ksr2 * bact_s2 - kdeath_bacteria * bact_d2
 
     # ---- 6. Initial conditions --------------------------------------------
     # All bacteria start in the growing state of the main subpopulation.
     # Methods: kada was included "rather than assuming initial pre-existing
     # percentages of each subpopulation", so subpopulation 2 starts empty.
-    bact_s1(0) <- inoc
+    bact_s1(0) <- inoculum
 
     # ---- 7. Observation ----------------------------------------------------
-    log_cfu <- log10(btot + 1e-6)
+    log_cfu <- log10(b_total + 1e-6)
     log_cfu ~ add(addSd)
   })
 }

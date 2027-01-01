@@ -146,7 +146,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   ini({
     # --- System (tumor) parameters: Table 4 ---
     lkgrow <- log(0.44); label("Tumor growth rate kg (1/day)") # Table 4: kg = 0.44 1/day (RSE 1.3%)
-    lkk <- log(0.3); label("Natural kill (transit) rate kk (1/day)") # Table 4: kk = 0.3 1/day (RSE 1.7%)
+    lkdeath <- log(0.3); label("Natural kill (transit) rate kk (1/day)") # Table 4: kk = 0.3 1/day (RSE 1.7%)
 
     # Initial volume of the proliferating compartment, one typical value per
     # study (Eq. 14 pattern, Computational methods).
@@ -164,12 +164,12 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # at about 143 Gy at C = 0, i.e. (1 - kk/kg) / gamma3 with gamma3 = 0.0022.
     # Table 4's one-significant-figure "0.02" for study 3 is read as 0.022, the
     # value the prose (13%) and Fig. 5a both give.
-    lgamma_rad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
-    lgamma_rad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
-    lgamma_rad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
+    lslope_inhibition_rad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
+    lslope_inhibition_rad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
+    lslope_inhibition_rad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
 
     # --- Linear-quadratic radiation parameters ---
-    lalpha <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
+    lradiosensitivity_linear <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Computational methods: alpha/beta set to 10 Gy
 
     # --- Radiosensitizer potency (Table 4; linear in Cmax, Eqs. 9-10) ---
@@ -192,8 +192,8 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # population covariance matrix, so variance = (BSV / 100)^2. No
     # correlation (Computational methods). One eta per parameter, shared by the
     # study-specific typical values (Eq. 14).
-    etalalpha ~ 0.25 # Table 4: alpha BSV 50% -> 0.50^2
-    etalgammaRad ~ 0.4096 # Table 4: gamma BSV 64% -> 0.64^2
+    etalradiosensitivity_linear ~ 0.25 # Table 4: alpha BSV 50% -> 0.50^2
+    etalslope_inhibition_rad ~ 0.4096 # Table 4: gamma BSV 64% -> 0.64^2
     etalv0 ~ 0.16 # Table 4: V0 BSV 40% -> 0.40^2
 
     # --- Residual error (Table 4) ---
@@ -204,17 +204,17 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   model({
     # 1. Study-specific typical values (Eq. 14); study 1 has both indicators 0
     study1 <- 1 - STUDY_BAAZ2023_2 - STUDY_BAAZ2023_3
-    lgammaRad_typ <- lgamma_rad_study1 * study1 + lgamma_rad_study2 * STUDY_BAAZ2023_2 +
-      lgamma_rad_study3 * STUDY_BAAZ2023_3
+    lslope_inhibition_rad_typ <- lslope_inhibition_rad_study1 * study1 + lslope_inhibition_rad_study2 * STUDY_BAAZ2023_2 +
+      lslope_inhibition_rad_study3 * STUDY_BAAZ2023_3
     lv0_typ <- lv0_study1 * study1 + lv0_study2 * STUDY_BAAZ2023_2 + lv0_study3 * STUDY_BAAZ2023_3
 
     # 2. Individual parameters
     kgrow <- exp(lkgrow)
-    kk <- exp(lkk)
+    kdeath <- exp(lkdeath)
     v0 <- exp(lv0_typ + etalv0)
-    gammaRad <- exp(lgammaRad_typ + etalgammaRad)
-    alpha <- exp(lalpha + etalalpha)
-    beta <- alpha / abratio
+    slope_inhibition_rad <- exp(lslope_inhibition_rad_typ + etalslope_inhibition_rad)
+    radiosensitivity_linear <- exp(lradiosensitivity_linear + etalradiosensitivity_linear)
+    beta <- radiosensitivity_linear / abratio
 
     # 3. Radiosensitizer enhancement factors at the time of irradiation. Each
     # treatment group receives at most one radiosensitizer, so at most one Cmax
@@ -232,35 +232,35 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # input integrates to (1 + b C) D. krad is a solver device
     # (large => near-instantaneous), not a fitted parameter.
     krad <- 5000
-    lethal <- killEnh * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal <- killEnh * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     # 5. Long-term growth inhibition, linear in the accumulated effective dose
     # (Eqs. 2 and 9, linear form, selected by AIC). It is not bounded below
     # by 0: once gamma * D_Acc (1 + b C) > 1 the growth term changes sign.
-    inhib <- 1 - gammaRad * rad_dose_cum
+    inhib <- 1 - slope_inhibition_rad * rad_dose_cum
 
     d/dt(rad_depot) <- -krad * rad_depot
 
     # Eq. 1 with Eq. 4 (V1), Eq. 5 (U1, U2), Eq. 6 (V2-V4)
-    d/dt(cycling_cells) <- kgrow * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
-    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kk * irrad1
-    d/dt(irrad2) <- 2 * kgrow * irrad1 - kk * irrad2
-    d/dt(damaged_cells1) <- kk * cycling_cells + kk * irrad1 + kk * irrad2 - kk * damaged_cells1
-    d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
-    d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
+    d/dt(cycling_cells) <- kgrow * inhib * cycling_cells - kdeath * cycling_cells - killHaz * cycling_cells
+    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kdeath * irrad1
+    d/dt(irrad2) <- 2 * kgrow * irrad1 - kdeath * irrad2
+    d/dt(damaged_cells1) <- kdeath * cycling_cells + kdeath * irrad1 + kdeath * irrad2 - kdeath * damaged_cells1
+    d/dt(damaged_cells2) <- kdeath * damaged_cells1 - kdeath * damaged_cells2
+    d/dt(damaged_cells3) <- kdeath * damaged_cells2 - kdeath * damaged_cells3
     d/dt(rad_dose_cum) <- doseEnh * rad_dose * krad * rad_depot
 
     # 6. Initial conditions (Eq. 7): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0 --
     # the split that makes untreated growth strictly exponential at kg - kk.
     cycling_cells(0) <- v0
-    damaged_cells1(0) <- v0 * (kk / kgrow)
-    damaged_cells2(0) <- v0 * (kk / kgrow)^2
-    damaged_cells3(0) <- v0 * (kk / kgrow)^3
+    damaged_cells1(0) <- v0 * (kdeath / kgrow)
+    damaged_cells2(0) <- v0 * (kdeath / kgrow)^2
+    damaged_cells3(0) <- v0 * (kdeath / kgrow)^3
 
     # Long-term net growth rate of the proliferating pool (Eq. 1); TSE (Eq. 11)
     # in its analytical form (Eq. 12) is knet = 0.
-    knet <- kgrow * inhib - kk
+    knet <- kgrow * inhib - kdeath
 
     # 7. Observation: total tumor volume (Eq. 8)
     tumor_vol <- cycling_cells + irrad1 + irrad2 + damaged_cells1 + damaged_cells2 + damaged_cells3

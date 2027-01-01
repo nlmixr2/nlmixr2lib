@@ -71,6 +71,8 @@ Assmus_2026_oxfendazole <- function() {
     notes = "30 enrolled; 6 placebo recipients excluded from the PK analysis (Results 3.1). 984 post-dose samples, 328 per analyte; 8.4% below the LLOQ (2 ng/mL oxfendazole, 1 ng/mL each metabolite) and omitted. Demographics from Table S2 and Results 3.1."
   )
 
+  paper_specific_parameters <- c("dose_ref_fdepot")
+
   ini({
     # Structural parameters. Code S1 $THETA equals Table 1's population
     # estimates digit-for-digit, so these are final estimates. Clearances

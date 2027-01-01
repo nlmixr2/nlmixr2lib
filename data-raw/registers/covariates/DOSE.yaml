@@ -1,4 +1,5 @@
-names: DOSE
+names:
+- DOSE
 type: continuous
 units: mg
 description: 'Continuous covariate carrying the administered dose level (in mg) as

@@ -7,7 +7,6 @@ Leshinsky_2017_caspofungin_cat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("scale_etalvc")
 
   compartmentData <- list(
     central = list(analyte = "caspofungin cat", units = "mg", specimen = "plasma", verified = FALSE)
@@ -37,6 +36,8 @@ Leshinsky_2017_caspofungin_cat <- function() {
     scope_note = "Preclinical-only popPK fit. Filed under inst/modeldb/pharmacokinetics/ rather than specificDrugs/ because nlmixr2lib's specificDrugs tier is reserved for human drugs.",
     notes = "Baseline demographics per Leshinsky 2017 Methods 'Animals' (page on Materials and methods). 8 adult desexed domestic shorthair cats (4F/4M), mean age 3.94 +/- 1.84 years and mean body weight 4.4 +/- 0.56 kg. The multi-dose phase used a subset of 6 cats (3M/3F)."
   )
+
+  paper_specific_parameters <- c("scale_etalvc")
 
   ini({
     # Structural parameters. Leshinsky 2017 Table 1 (final FOCE estimates).

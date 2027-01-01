@@ -15,7 +15,7 @@ Lehr_2010_tesofensine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkeq")
+  paper_specific_parameters <- c("ldp_rate", "lcoef_pla")
 
   compartmentData <- list(
     depot = list(analyte = "tesofensine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -61,7 +61,7 @@ Lehr_2010_tesofensine <- function() {
     lvc_m1     <- fixed(log(553))   ; label("Apparent M1 central volume V3/F; 0.768-fold of V2/F per Lehr 2010 Table I footnote d (mouse-derived ratio, ref 17) (L)") # Lehr 2010 Table I: V3/F = 553 L FIX (Phase IIa)
 
     # PD parameters
-    lkeo       <- fixed(log(0.0001)); label("Effect-compartment equilibration rate constant keo (1/h); the upper boundary of the operator-insensitive plateau identified in the sensitivity analysis; Methods, Population PK/PD Model section (1/h)") # Lehr 2010 Table I: keo = 0.0001 1/h FIX
+    lke0       <- fixed(log(0.0001)); label("Effect-compartment equilibration rate constant keo (1/h); the upper boundary of the operator-insensitive plateau identified in the sensitivity analysis; Methods, Population PK/PD Model section (1/h)") # Lehr 2010 Table I: keo = 0.0001 1/h FIX
     lemax      <- log(1.46)         ; label("Log absolute Emax for ADAS-Cog improvement; paper Emax = -1.46 ADAS-Cog points; sign applied in model() (unitless)") # Lehr 2010 Table I: E_MAX = -1.46, RSE 29.3%
     lec50      <- log(0.0139)       ; label("Log EC50 producing 50% of |Emax|; tesofensine effect-compartment scale (M1 effect-compartment concentration is scaled by 1/5 to share this EC50, per the competitive-interaction extended Emax structure) (ng/mL)") # Lehr 2010 Table I: EC50 = 0.0139 ng/mL, RSE 49.6%
 
@@ -70,9 +70,9 @@ Lehr_2010_tesofensine <- function() {
     # paper notes the parameters could not be estimated from the sparse
     # 4-week Phase IIa placebo data (only 72 ADAS-Cog measurements from
     # 18 placebo patients).
-    lkeq       <- fixed(log(0.00183))    ; label("Log placebo onset rate constant keq; from literature placebo model; Lehr 2010 ref 34 (1/h)") # Lehr 2010 Table I: keq = 0.00183 1/h FIX
+    lkplacebo_onset       <- fixed(log(0.00183))    ; label("Log placebo onset rate constant keq; from literature placebo model; Lehr 2010 ref 34 (1/h)") # Lehr 2010 Table I: keq = 0.00183 1/h FIX
     lkel_pla   <- fixed(log(0.000473))   ; label("Log placebo offset rate constant kel_pla; paper symbol is 'kel' but renamed here to lkel_pla to avoid collision with the K-PD canonical lkel; from literature placebo model (1/h)") # Lehr 2010 Table I: kel = 0.000473 1/h FIX
-    lbeta_pla  <- fixed(log(1.42))       ; label("Log absolute placebo scaling magnitude (paper beta = -1.42 ADAS-Cog points scaling; sign applied in model); from literature placebo model (unitless)") # Lehr 2010 Table I: beta = -1.42 FIX
+    lcoef_pla  <- fixed(log(1.42))       ; label("Log absolute placebo scaling magnitude (paper beta = -1.42 ADAS-Cog points scaling; sign applied in model); from literature placebo model (unitless)") # Lehr 2010 Table I: beta = -1.42 FIX
 
     # Disease progression - linear, FIXED at the literature value used
     # by Lehr 2010 (6 ADAS-Cog points/year per Lehr 2010 ref 26).
@@ -95,7 +95,7 @@ Lehr_2010_tesofensine <- function() {
     etalcl_m1 ~ 0.0444                                    # CL_M1 CV%=21.3 -> omega^2=log(1+0.213^2)=0.0444
     etalvc_m1 ~ log(1 + 0.425^2)  # V3 CV%=42.5
     etalemax  ~ log(1 + 0.977^2)  # Emax CV%=97.7; multiplicative IIV on |Emax|, sign preserved by the lognormal form
-    etalbeta_pla ~ fixed(log(1 + 1.28^2))  # beta CV%=128 FIX; carried from the literature placebo model (Lehr 2010 ref 34)
+    etalcoef_pla ~ fixed(log(1 + 1.28^2))  # beta CV%=128 FIX; carried from the literature placebo model (Lehr 2010 ref 34)
 
     # Residual error
     propSd          <- 0.149  ; label("Proportional residual error on tesofensine plasma concentration (fraction)") # Lehr 2010 Table I: prop err tesofensine = 14.9%, RSE 23.5%
@@ -111,14 +111,14 @@ Lehr_2010_tesofensine <- function() {
     cl_m1     <- exp(lcl_m1 + etalcl_m1)
     vc        <- exp(lvc + etalvc)
     vc_m1     <- exp(lvc_m1 + etalvc_m1)
-    keo       <- exp(lkeo)
+    ke0       <- exp(lke0)
     # Sign applied here (paper Emax = -1.46); the lognormal IIV on
     # |Emax| preserves the sign across individuals.
     emax      <- -exp(lemax + etalemax)
     ec50      <- exp(lec50)
-    keq       <- exp(lkeq)
+    kplacebo_onset       <- exp(lkplacebo_onset)
     kel_pla   <- exp(lkel_pla)
-    beta_pla  <- -exp(lbeta_pla + etalbeta_pla)
+    coef_pla  <- -exp(lcoef_pla + etalcoef_pla)
     dp_rate   <- exp(ldp_rate)
 
     # Plasma concentrations (ng/mL). Dose is in mg, vc in L, so
@@ -138,8 +138,8 @@ Lehr_2010_tesofensine <- function() {
 
     # Effect compartments (concentrations directly modeled in ng/mL,
     # paired with the parent and metabolite plasma compartments).
-    d/dt(effect)    <- keo * (Cc    - effect)
-    d/dt(effect_m1) <- keo * (Cc_m1 - effect_m1)
+    d/dt(effect)    <- ke0 * (Cc    - effect)
+    d/dt(effect_m1) <- ke0 * (Cc_m1 - effect_m1)
 
     # Drug effect on ADAS-Cog (extended Emax with competitive
     # interaction; M1 potency one-fifth of tesofensine per Lehr 2010
@@ -154,8 +154,8 @@ Lehr_2010_tesofensine <- function() {
     # Numerically stable because keq (0.00183) > kel_pla (0.000473)
     # so the denominator never vanishes. At time = 0 the placebo
     # contribution is exactly 0.
-    placebo <- (beta_pla * keq) / (keq - kel_pla) *
-               (exp(-kel_pla * time) - exp(-keq * time))
+    placebo <- (coef_pla * kplacebo_onset) / (kplacebo_onset - kel_pla) *
+               (exp(-kel_pla * time) - exp(-kplacebo_onset * time))
 
     # Linear disease progression added to the overall ADAS-Cog
     # change-from-baseline. dp_rate is in ADAS-Cog points/h;

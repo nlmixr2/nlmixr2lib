@@ -73,18 +73,18 @@ The same information is available programmatically via
 | Element | Value | Source location |
 |---|---|---|
 | Structure: $df/dt = -\beta f V$, $dV/dt = \gamma f V - \delta V$ | target-cell-limited, quasi-steady-state free virus | Materials and methods, Equation 1 |
-| `lbeta` | log(5.55e-4) (TCID50/mL)^-1 day^-1 | S8 Table, beta population value |
-| `lgamma` | log(14.7) day^-1 | S8 Table, gamma population value |
-| `ldelta` | log(5.18) day^-1 | S8 Table, delta population value |
+| `lkinfect` | log(5.55e-4) (TCID50/mL)^-1 day^-1 | S8 Table, beta population value |
+| `lkgrow_virus` | log(14.7) day^-1 | S8 Table, gamma population value |
+| `lkdeath_infected` | log(5.18) day^-1 | S8 Table, delta population value |
 | `lV0` | log(0.492) TCID50/mL | S8 Table, V(0) population value |
-| `cov_influenza_b_beta` | 1.65 | S8 Table, covariate for genotype B on beta |
-| `cov_influenza_b_gamma` | -0.739 | S8 Table, covariate for genotype B on gamma |
-| `cov_influenza_b_delta` | -0.595 | S8 Table, covariate for genotype B on delta |
+| `cov_influenza_b_kinfect` | 1.65 | S8 Table, covariate for genotype B on beta |
+| `cov_influenza_b_kgrow_virus` | -0.739 | S8 Table, covariate for genotype B on gamma |
+| `cov_influenza_b_kdeath_infected` | -0.595 | S8 Table, covariate for genotype B on delta |
 | `cov_influenza_b_V0` | 0.959 | S8 Table, covariate for genotype B on V(0) |
-| `etalbeta` | 2.68^2 = 7.18 | S8 Table, 'Variance of individual parameters' read as SD (see Assumptions) |
-| `etalgamma` | 0.0955^2 = 0.00912 | as above |
-| `etaldelta` | 0.411^2 = 0.169 | as above |
-| `etalv0` | 1.96^2 = 3.84 | as above |
+| `etalkinfect` | 2.68^2 = 7.18 | S8 Table, 'Variance of individual parameters' read as SD (see Assumptions) |
+| `etalkgrow_virus` | 0.0955^2 = 0.00912 | as above |
+| `etalkdeath_infected` | 0.411^2 = 0.169 | as above |
+| `etalrbase_virus` | 1.96^2 = 3.84 | as above |
 | `addSd` | fixed(0) | not reported |
 | Initial conditions | $f(0) = 1$, $V(0)$ estimated | Materials and methods, Equation 1 and parameter estimation |
 | Time origin | days since inoculation | Materials and methods; confirmed by the S9 Table reproduction below |
@@ -112,13 +112,13 @@ indiv <- s9 |>
     id = seq_len(n()),
     INFLUENZA_B = as.integer(genotype == "B"),
     virus_type = ifelse(INFLUENZA_B == 1, "Influenza B", "Influenza A"),
-    etalbeta = beta_log - (th[["lbeta"]] + th[["cov_influenza_b_beta"]] * INFLUENZA_B),
-    etalgamma = gamma_log - (th[["lgamma"]] + th[["cov_influenza_b_gamma"]] * INFLUENZA_B),
-    etaldelta = delta_log - (th[["ldelta"]] + th[["cov_influenza_b_delta"]] * INFLUENZA_B),
-    etalv0 = v0_log - (th[["lv0"]] + th[["cov_influenza_b_V0"]] * INFLUENZA_B)
+    etalkinfect = beta_log - (th[["lkinfect"]] + th[["cov_influenza_b_kinfect"]] * INFLUENZA_B),
+    etalkgrow_virus = gamma_log - (th[["lkgrow_virus"]] + th[["cov_influenza_b_kgrow_virus"]] * INFLUENZA_B),
+    etalkdeath_infected = delta_log - (th[["lkdeath_infected"]] + th[["cov_influenza_b_kdeath_infected"]] * INFLUENZA_B),
+    etalrbase_virus = v0_log - (th[["lrbase_virus"]] + th[["cov_influenza_b_V0"]] * INFLUENZA_B)
   )
 table(indiv$virus_type)
-eta_cols <- c("id", "etalbeta", "etalgamma", "etaldelta", "etalv0")
+eta_cols <- c("id", "etalkinfect", "etalkgrow_virus", "etalkdeath_infected", "etalrbase_virus")
 ```
 
 The titre falls by up to 11 orders of magnitude by day 8. With rxode2's default
@@ -357,7 +357,7 @@ variance (that would be negative shrinkage), and it is typically smaller.
 
 ```{r omega-reading}
 eta_var <- vapply(indiv[, eta_cols[-1]], var, numeric(1))
-printed <- c(etalbeta = 2.68, etalgamma = 0.0955, etaldelta = 0.411, etalv0 = 1.96)
+printed <- c(etalkinfect = 2.68, etalkgrow_virus = 0.0955, etalkdeath_infected = 0.411, etalrbase_virus = 1.96)
 omega_tab <- data.frame(
   eta = names(printed),
   printed = printed,
@@ -376,7 +376,7 @@ omega_tab |>
   knitr::kable(digits = 3, row.names = FALSE)
 stopifnot(
   # Read as a variance, beta would have negative shrinkage.
-  eta_var[["etalbeta"]] > printed[["etalbeta"]],
+  eta_var[["etalkinfect"]] > printed[["etalkinfect"]],
   # Read as an SD, every parameter shows non-negative shrinkage.
   all(eta_var[names(printed)] < printed^2)
 )

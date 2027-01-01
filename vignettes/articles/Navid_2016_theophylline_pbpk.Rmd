@@ -152,7 +152,7 @@ cat("all six transcription checks passed\n")
 | `lkp_<organ>_<drug>` | 0.088-1.00 | Supplement Table 2 |
 | `eren_thp` / `eren_caf` / `eren_px` / `eren_cip` | 0.004 / 0.008 / 0.008 / 0.39 | Supplement Table 3 |
 | `fabs_cip` | 0.7 | Supplement Table 3 |
-| `tge` / `tsi` / `nsi` | 30 min / 199 min / 7 | Supplement Table 3 and section 1 |
+| `time_constant_gastric_emptying` / `mtt_small_intestine` / `n_transit_small_intestine` | 30 min / 199 min / 7 | Supplement Table 3 and section 1 |
 | `vmax_*` (14 reactions) | 5.2e-8 to 6e-5 M/min | Supplement Table 3 |
 | `km_*` (15 values) | 4.6e-6 to 0.046 mmol/mL | Supplement Table 3 |
 | `bp_<drug>` | 1 | Not reported; see Errata |

@@ -107,6 +107,8 @@ Breedveld_2018_etanercept_il6 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("il6cfb")
+
   ini({
     # Sigmoid Emax fitted to shifted data (Methods 'Data analysis'; Table 4
     # footnote b: 'Values were scaled prior to analysis by adding 125 to

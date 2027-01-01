@@ -62,20 +62,20 @@ started at different clock times.
 | Quantity | Model name | Value | Source |
 |---|---|---|---|
 | Steady-state glucose GSS | `lrbase_glucose` | 8.8 mmol/L, IIV 14% | Table I |
-| Central glucose volume VG | `lvg` | 9.33 L (fixed), IIV 30% (fixed) | Table I (Silber 2007) |
+| Central glucose volume VG | `lvc_glucose` | 9.33 L (fixed), IIV 30% (fixed) | Table I (Silber 2007) |
 | Peripheral glucose volume VP | `lvp` | 8.56 L (fixed), IIV 30% (fixed) | Table I (Silber 2007) |
-| Insulin-independent clearance CLG | `lclg` | 1.722 L/h (fixed), IIV 59% (fixed) | Table I (Silber 2007) |
-| Insulin-dependent clearance CLGI | `lclgi` | 0.0743 (L/h)/(pmol/L), IIV 48% | Table I |
+| Insulin-independent clearance CLG | `lcl_glucose_insulin_independent` | 1.722 L/h (fixed), IIV 59% (fixed) | Table I (Silber 2007) |
+| Insulin-dependent clearance CLGI | `lcl_glucose_insulin_dependent` | 0.0743 (L/h)/(pmol/L), IIV 48% | Table I |
 | Intercompartmental clearance Q | `lq` | 26.52 L/h (fixed), IIV 85% (fixed) | Table I (Silber 2007) |
 | Glucose effect-compartment rate kGE | `lke0_glucose` | 0.738 1/h, IIV 53% | Table I |
 | Glucose bioavailability BIOG | `lfdepot` | 77.6% | Table I |
 | Absorption rate constant ka | `lka` | 0.906 1/h, IIV 19% | Table I |
 | Incretin slope S_incr | `lsincr` | 0.0994 1/g (Table I prints 0.994), IIV 35% | Table I; see Errata |
 | Steady-state insulin ISS | `lrbase_insulin` | 60 pmol/L, IIV 49% | Table I |
-| Insulin volume VI | `lvi` | 6.09 L (fixed), IIV 41% (fixed) | Table I (Silber 2007) |
-| Insulin clearance CLI | `lcli` | 73.2 L/h (fixed), IIV 29% (fixed) | Table I (Silber 2007) |
+| Insulin volume VI | `lvc_insulin` | 6.09 L (fixed), IIV 41% (fixed) | Table I (Silber 2007) |
+| Insulin clearance CLI | `lcl_insulin` | 73.2 L/h (fixed), IIV 29% (fixed) | Table I (Silber 2007) |
 | Insulin effect-compartment rate kIE | `lke0_insulin` | 0.4638 1/h, IIV 45% | Table I |
-| Glucose power on secretion IPRG | `liprg` | 1.42 (fixed), IIV 35% (fixed) | Table I (Silber 2007) |
+| Glucose power on secretion IPRG | `lpow_glucose_insulin_secretion` | 1.42 (fixed), IIV 35% (fixed) | Table I (Silber 2007) |
 | Modulation amplitude MA | `surge_amp` | -0.24 | Table I |
 | Modulation width MW | `lsurge_width` | 2.3 h | Table I |
 | Time of maximal modulation MTmax | `ltacro` | 18.7 h after 6:30 a.m. | Table I and footnote a |

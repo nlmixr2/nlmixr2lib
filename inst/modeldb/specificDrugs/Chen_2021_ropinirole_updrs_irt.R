@@ -235,22 +235,58 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     "diff_i31_2",
     "diff_i31_3",
     "diff_i31_4",
-    "psi0_prs",
-    "psi0_ndrs",
-    "psi0_drs",
     "ldpsi_side",
     "dpsi_prs_adv",
     "dpsi_ndrs_adv",
     "dpsi_drss_adv",
     "dpsi_drsd_adv",
-    "plac_prs",
-    "plac_ndrs",
-    "plac_drss",
-    "plac_drsd",
     "drug_psi",
     "fdrug_ndrs",
     "fdrug_drss",
-    "fdrug_drsd"
+    "fdrug_drsd",
+    "f_lower_score_i1_cat1",
+    "f_lower_score_i1_cat4",
+    "f_lower_score_i2_cat0",
+    "f_lower_score_i6_cat1",
+    "f_lower_score_i6_cat3",
+    "f_lower_score_i7_cat1",
+    "f_lower_score_i7_cat3",
+    "f_lower_score_i8_cat1",
+    "f_lower_score_i12_cat3",
+    "f_lower_score_i12_cat4",
+    "f_lower_score_i15_cat1",
+    "f_lower_score_i15_cat4",
+    "f_lower_score_i18_cat4",
+    "f_lower_score_i207_cat2",
+    "f_lower_score_i207_cat4",
+    "f_lower_score_i208_cat2",
+    "f_lower_score_i208_cat4",
+    "f_lower_score_i209_cat2",
+    "f_lower_score_i209_cat4",
+    "f_lower_score_i210_cat2",
+    "f_lower_score_i210_cat4",
+    "f_lower_score_i211_cat2",
+    "f_lower_score_i211_cat4",
+    "f_lower_score_i212_cat2",
+    "f_lower_score_i212_cat3",
+    "f_lower_score_i213_cat2",
+    "f_lower_score_i213_cat3",
+    "f_lower_score_i214_cat2",
+    "f_lower_score_i214_cat3",
+    "f_lower_score_i215_cat2",
+    "f_lower_score_i215_cat3",
+    "f_lower_score_i216_cat2",
+    "f_lower_score_i216_cat3",
+    "f_lower_score_i217_cat2",
+    "f_lower_score_i217_cat3",
+    "f_lower_score_i218_cat2",
+    "f_lower_score_i218_cat3",
+    "f_lower_score_i219_cat2",
+    "f_lower_score_i219_cat3",
+    "f_lower_score_i28_cat4",
+    "f_lower_score_i29_cat4",
+    "f_lower_score_i30_cat4",
+    "prob_right_side_worse"
   )
 
   units <- list(
@@ -319,15 +355,15 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i1_2 <- fixed(2.83611); label("UPDRS item 1 (intellectual impairment): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 3 'I1DIF2GR4', FIX
     diff_i1_3 <- fixed(2.43466); label("UPDRS item 1 (intellectual impairment): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 4 'I1DIF3GR4', FIX
     diff_i1_4 <- fixed(50); label("UPDRS item 1 (intellectual impairment): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 5 'I1DIF4GR4', FIX
-    fr_i1_1 <- fixed(0.489059); label("UPDRS item 1 (intellectual impairment): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 6 'I1 - FR1', bounds (0, 1), FIX
-    fr_i1_4 <- fixed(1); label("UPDRS item 1 (intellectual impairment): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 7 'I1 - FR4', FIX
+    f_lower_score_i1_cat1 <- fixed(0.489059); label("UPDRS item 1 (intellectual impairment): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 6 'I1 - FR1', bounds (0, 1), FIX
+    f_lower_score_i1_cat4 <- fixed(1); label("UPDRS item 1 (intellectual impairment): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 7 'I1 - FR4', FIX
     # UPDRS item 2 (thought disorder)
     discr_i2 <- fixed(0.71797); label("UPDRS item 2 (thought disorder): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 8 'I2DISGR4', FIX
     diff_i2_1 <- fixed(4.44303); label("UPDRS item 2 (thought disorder): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 9 'I2DIF1GR4', FIX
     diff_i2_2 <- fixed(3.88909); label("UPDRS item 2 (thought disorder): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 10 'I2DIF2GR4', FIX
     diff_i2_3 <- fixed(50); label("UPDRS item 2 (thought disorder): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 11 'I2DIF3GR4', FIX
     diff_i2_4 <- fixed(50); label("UPDRS item 2 (thought disorder): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 12 'I2DIF4GR4', FIX
-    fr_i2_0 <- fixed(0.839851); label("UPDRS item 2 (thought disorder): fraction of the latent-category-0 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 13 'I2 - FR0', bounds (0, 1), FIX
+    f_lower_score_i2_cat0 <- fixed(0.839851); label("UPDRS item 2 (thought disorder): fraction of the latent-category-0 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 13 'I2 - FR0', bounds (0, 1), FIX
     # UPDRS item 3 (depression)
     discr_i3 <- fixed(0.761187); label("UPDRS item 3 (depression): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 14 'I3DISGR4', FIX
     diff_i3_1 <- fixed(1.60376); label("UPDRS item 3 (depression): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 15 'I3DIF1GR4', FIX
@@ -352,23 +388,23 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i6_2 <- fixed(0.972972); label("UPDRS item 6 (salivation): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 31 'I6DIF2GR4', FIX
     diff_i6_3 <- fixed(1.29208); label("UPDRS item 6 (salivation): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 32 'I6DIF3GR4', FIX
     diff_i6_4 <- fixed(2.27295); label("UPDRS item 6 (salivation): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 33 'I6DIF4GR4', FIX
-    fr_i6_1 <- fixed(1); label("UPDRS item 6 (salivation): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 34 'I6 - FR1', FIX
-    fr_i6_3 <- fixed(0.763157); label("UPDRS item 6 (salivation): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 35 'I6 - FR3', bounds (0, 1), FIX
+    f_lower_score_i6_cat1 <- fixed(1); label("UPDRS item 6 (salivation): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 34 'I6 - FR1', FIX
+    f_lower_score_i6_cat3 <- fixed(0.763157); label("UPDRS item 6 (salivation): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 35 'I6 - FR3', bounds (0, 1), FIX
     # UPDRS item 7 (swallowing)
     discr_i7 <- fixed(1.03404); label("UPDRS item 7 (swallowing): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 36 'I7DISGR4', FIX
     diff_i7_1 <- fixed(1.87628); label("UPDRS item 7 (swallowing): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 37 'I7DIF1GR4', FIX
     diff_i7_2 <- fixed(2.90417); label("UPDRS item 7 (swallowing): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 38 'I7DIF2GR4', FIX
     diff_i7_3 <- fixed(0.791996); label("UPDRS item 7 (swallowing): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 39 'I7DIF3GR4', FIX
     diff_i7_4 <- fixed(50); label("UPDRS item 7 (swallowing): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 40 'I7DIF4GR4', FIX
-    fr_i7_1 <- fixed(0.570707); label("UPDRS item 7 (swallowing): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 41 'I7 - FR1', bounds (0, 1), FIX
-    fr_i7_3 <- fixed(0); label("UPDRS item 7 (swallowing): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 42 'I7 - FR3', FIX
+    f_lower_score_i7_cat1 <- fixed(0.570707); label("UPDRS item 7 (swallowing): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 41 'I7 - FR1', bounds (0, 1), FIX
+    f_lower_score_i7_cat3 <- fixed(0); label("UPDRS item 7 (swallowing): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 42 'I7 - FR3', FIX
     # UPDRS item 8 (handwriting)
     discr_i8 <- fixed(0.897659); label("UPDRS item 8 (handwriting): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 43 'I8DISGR4', FIX
     diff_i8_1 <- fixed(-0.653523); label("UPDRS item 8 (handwriting): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 44 'I8DIF1GR4', FIX
     diff_i8_2 <- fixed(2.11213); label("UPDRS item 8 (handwriting): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 45 'I8DIF2GR4', FIX
     diff_i8_3 <- fixed(1.93243); label("UPDRS item 8 (handwriting): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 46 'I8DIF3GR4', FIX
     diff_i8_4 <- fixed(2.26932); label("UPDRS item 8 (handwriting): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 47 'I8DIF4GR4', FIX
-    fr_i8_1 <- fixed(0.637975); label("UPDRS item 8 (handwriting): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 48 'I8 - FR1', bounds (0, 1), FIX
+    f_lower_score_i8_cat1 <- fixed(0.637975); label("UPDRS item 8 (handwriting): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 48 'I8 - FR1', bounds (0, 1), FIX
     # UPDRS item 9 (cutting food and handling utensils)
     discr_i9 <- fixed(1.29642); label("UPDRS item 9 (cutting food and handling utensils): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 49 'I9DISGR4', FIX
     diff_i9_1 <- fixed(0.627478); label("UPDRS item 9 (cutting food and handling utensils): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 50 'I9DIF1GR4', FIX
@@ -393,8 +429,8 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i12_2 <- fixed(2.5981); label("UPDRS item 12 (turning in bed and adjusting bed clothes): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 66 'I12DIF2GR4', FIX
     diff_i12_3 <- fixed(2.2005); label("UPDRS item 12 (turning in bed and adjusting bed clothes): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 67 'I12DIF3GR4', FIX
     diff_i12_4 <- fixed(1.89617); label("UPDRS item 12 (turning in bed and adjusting bed clothes): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 68 'I12DIF4GR4', bounds (0, 50), FIX
-    fr_i12_3 <- fixed(0); label("UPDRS item 12 (turning in bed and adjusting bed clothes): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 69 'I12 - FR3', FIX
-    fr_i12_4 <- fixed(4.32206E-05); label("UPDRS item 12 (turning in bed and adjusting bed clothes): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 70 'I12 - FR4', bounds (0, 1), FIX
+    f_lower_score_i12_cat3 <- fixed(0); label("UPDRS item 12 (turning in bed and adjusting bed clothes): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 69 'I12 - FR3', FIX
+    f_lower_score_i12_cat4 <- fixed(4.32206E-05); label("UPDRS item 12 (turning in bed and adjusting bed clothes): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 70 'I12 - FR4', bounds (0, 1), FIX
     # UPDRS item 13 (falling unrelated to freezing)
     discr_i13 <- fixed(1.2563); label("UPDRS item 13 (falling unrelated to freezing): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 71 'I13DISGR4', bounds (0, None), FIX
     diff_i13_1 <- fixed(2.53524); label("UPDRS item 13 (falling unrelated to freezing): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 72 'I13DIF1GR4', FIX
@@ -413,8 +449,8 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i15_2 <- fixed(2.60576); label("UPDRS item 15 (walking): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 83 'I15DIF2GR4', FIX
     diff_i15_3 <- fixed(0.879622); label("UPDRS item 15 (walking): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 84 'I15DIF3GR4', FIX
     diff_i15_4 <- fixed(50); label("UPDRS item 15 (walking): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 85 'I15DIF4GR4', FIX
-    fr_i15_1 <- fixed(0.93929); label("UPDRS item 15 (walking): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 86 'I15 - FR1', bounds (0, 1), FIX
-    fr_i15_4 <- fixed(1); label("UPDRS item 15 (walking): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 87 'I15 - FR4', FIX
+    f_lower_score_i15_cat1 <- fixed(0.93929); label("UPDRS item 15 (walking): fraction of the latent-category-1 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 86 'I15 - FR1', bounds (0, 1), FIX
+    f_lower_score_i15_cat4 <- fixed(1); label("UPDRS item 15 (walking): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 87 'I15 - FR4', FIX
     # UPDRS item 16 (tremor (ADL))
     discr_i16 <- fixed(0.288752); label("UPDRS item 16 (tremor (ADL)): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 88 'I16DISGR4', FIX
     diff_i16_1 <- fixed(-6.21885); label("UPDRS item 16 (tremor (ADL)): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 89 'I16DIF1GR4', FIX
@@ -433,7 +469,7 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i18_2 <- fixed(2.93027); label("UPDRS item 18 (speech (motor examination)): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 100 'I18DIF2GR4', FIX
     diff_i18_3 <- fixed(3.0166); label("UPDRS item 18 (speech (motor examination)): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 101 'I18DIF3GR4', FIX
     diff_i18_4 <- fixed(2.90237); label("UPDRS item 18 (speech (motor examination)): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 102 'I18DIF4GR4', bounds (0, 50), FIX
-    fr_i18_4 <- fixed(0); label("UPDRS item 18 (speech (motor examination)): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 103 'I18 - FR4', FIX
+    f_lower_score_i18_cat4 <- fixed(0); label("UPDRS item 18 (speech (motor examination)): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 103 'I18 - FR4', FIX
     # UPDRS item 19 (facial expression)
     discr_i19 <- fixed(1.56729); label("UPDRS item 19 (facial expression): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 104 'I19DISGR4', FIX
     diff_i19_1 <- fixed(-1.57629); label("UPDRS item 19 (facial expression): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 105 'I19DIF1GR4', FIX
@@ -488,104 +524,104 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i207_2 <- fixed(1.6141); label("UPDRS item 207 (rigidity, neck): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 146 'I207DIF2GR4', FIX
     diff_i207_3 <- fixed(3.01527); label("UPDRS item 207 (rigidity, neck): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 147 'I207DIF3GR4', FIX
     diff_i207_4 <- fixed(3.27526); label("UPDRS item 207 (rigidity, neck): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 148 'I207DIF4GR4', FIX
-    fr_i207_2 <- fixed(0.839793); label("UPDRS item 207 (rigidity, neck): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 149 'I207 - FR2', bounds (0, 1), FIX
-    fr_i207_4 <- fixed(1); label("UPDRS item 207 (rigidity, neck): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 150 'I207 - FR4', FIX
+    f_lower_score_i207_cat2 <- fixed(0.839793); label("UPDRS item 207 (rigidity, neck): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 149 'I207 - FR2', bounds (0, 1), FIX
+    f_lower_score_i207_cat4 <- fixed(1); label("UPDRS item 207 (rigidity, neck): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 150 'I207 - FR4', FIX
     # UPDRS item 208 (rigidity, left upper extremity)
     discr_i208 <- fixed(1.22586); label("UPDRS item 208 (rigidity, left upper extremity): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 151 'I208DISGR4', FIX
     diff_i208_1 <- fixed(-1.96464); label("UPDRS item 208 (rigidity, left upper extremity): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 152 'I208DIF1GR4', FIX
     diff_i208_2 <- fixed(1.82279); label("UPDRS item 208 (rigidity, left upper extremity): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 153 'I208DIF2GR4', FIX
     diff_i208_3 <- fixed(2.74521); label("UPDRS item 208 (rigidity, left upper extremity): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 154 'I208DIF3GR4', FIX
     diff_i208_4 <- fixed(8.80468E-06); label("UPDRS item 208 (rigidity, left upper extremity): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 155 'I208DIF4GR4', bounds (0, 50), FIX
-    fr_i208_2 <- fixed(1); label("UPDRS item 208 (rigidity, left upper extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 156 'I208 - FR2', FIX
-    fr_i208_4 <- fixed(0.953493); label("UPDRS item 208 (rigidity, left upper extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 157 'I208 - FR4', bounds (0, 1), FIX
+    f_lower_score_i208_cat2 <- fixed(1); label("UPDRS item 208 (rigidity, left upper extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 156 'I208 - FR2', FIX
+    f_lower_score_i208_cat4 <- fixed(0.953493); label("UPDRS item 208 (rigidity, left upper extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 157 'I208 - FR4', bounds (0, 1), FIX
     # UPDRS item 209 (rigidity, right upper extremity)
     discr_i209 <- fixed(1.20822); label("UPDRS item 209 (rigidity, right upper extremity): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 158 'I209DISGR4', FIX
     diff_i209_1 <- fixed(-2.12428); label("UPDRS item 209 (rigidity, right upper extremity): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 159 'I209DIF1GR4', FIX
     diff_i209_2 <- fixed(1.90608); label("UPDRS item 209 (rigidity, right upper extremity): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 160 'I209DIF2GR4', FIX
     diff_i209_3 <- fixed(3.05783); label("UPDRS item 209 (rigidity, right upper extremity): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 161 'I209DIF3GR4', FIX
     diff_i209_4 <- fixed(3.23746); label("UPDRS item 209 (rigidity, right upper extremity): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 162 'I209DIF4GR4', FIX
-    fr_i209_2 <- fixed(0.815199); label("UPDRS item 209 (rigidity, right upper extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 163 'I209 - FR2', bounds (0, 1), FIX
-    fr_i209_4 <- fixed(1); label("UPDRS item 209 (rigidity, right upper extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 164 'I209 - FR4', FIX
+    f_lower_score_i209_cat2 <- fixed(0.815199); label("UPDRS item 209 (rigidity, right upper extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 163 'I209 - FR2', bounds (0, 1), FIX
+    f_lower_score_i209_cat4 <- fixed(1); label("UPDRS item 209 (rigidity, right upper extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 164 'I209 - FR4', FIX
     # UPDRS item 210 (rigidity, left lower extremity)
     discr_i210 <- fixed(0.928848); label("UPDRS item 210 (rigidity, left lower extremity): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 165 'I210DISGR4', FIX
     diff_i210_1 <- fixed(-0.728983); label("UPDRS item 210 (rigidity, left lower extremity): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 166 'I210DIF1GR4', FIX
     diff_i210_2 <- fixed(1.65765); label("UPDRS item 210 (rigidity, left lower extremity): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 167 'I210DIF2GR4', FIX
     diff_i210_3 <- fixed(2.712); label("UPDRS item 210 (rigidity, left lower extremity): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 168 'I210DIF3GR4', FIX
     diff_i210_4 <- fixed(4.51252E-07); label("UPDRS item 210 (rigidity, left lower extremity): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 169 'I210DIF4GR4', bounds (0, 50), FIX
-    fr_i210_2 <- fixed(1); label("UPDRS item 210 (rigidity, left lower extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 170 'I210 - FR2', FIX
-    fr_i210_4 <- fixed(0.870967); label("UPDRS item 210 (rigidity, left lower extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 171 'I210 - FR4', bounds (0, 1), FIX
+    f_lower_score_i210_cat2 <- fixed(1); label("UPDRS item 210 (rigidity, left lower extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 170 'I210 - FR2', FIX
+    f_lower_score_i210_cat4 <- fixed(0.870967); label("UPDRS item 210 (rigidity, left lower extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 171 'I210 - FR4', bounds (0, 1), FIX
     # UPDRS item 211 (rigidity, right lower extremity)
     discr_i211 <- fixed(0.847223); label("UPDRS item 211 (rigidity, right lower extremity): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 172 'I211DISGR4', FIX
     diff_i211_1 <- fixed(-0.700967); label("UPDRS item 211 (rigidity, right lower extremity): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 173 'I211DIF1GR4', FIX
     diff_i211_2 <- fixed(1.93385); label("UPDRS item 211 (rigidity, right lower extremity): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 174 'I211DIF2GR4', FIX
     diff_i211_3 <- fixed(3.13601); label("UPDRS item 211 (rigidity, right lower extremity): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 175 'I211DIF3GR4', FIX
     diff_i211_4 <- fixed(5.01593); label("UPDRS item 211 (rigidity, right lower extremity): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 176 'I211DIF4GR4', FIX
-    fr_i211_2 <- fixed(0.789817); label("UPDRS item 211 (rigidity, right lower extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 177 'I211 - FR2', bounds (0, 1), FIX
-    fr_i211_4 <- fixed(1); label("UPDRS item 211 (rigidity, right lower extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 178 'I211 - FR4', FIX
+    f_lower_score_i211_cat2 <- fixed(0.789817); label("UPDRS item 211 (rigidity, right lower extremity): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 177 'I211 - FR2', bounds (0, 1), FIX
+    f_lower_score_i211_cat4 <- fixed(1); label("UPDRS item 211 (rigidity, right lower extremity): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 178 'I211 - FR4', FIX
     # UPDRS item 212 (finger taps, left)
     discr_i212 <- fixed(1.77344); label("UPDRS item 212 (finger taps, left): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 179 'I212DISGR4', FIX
     diff_i212_1 <- fixed(-2.11306); label("UPDRS item 212 (finger taps, left): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 180 'I212DIF1GR4', FIX
     diff_i212_2 <- fixed(1.72031); label("UPDRS item 212 (finger taps, left): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 181 'I212DIF2GR4', FIX
     diff_i212_3 <- fixed(1.64843); label("UPDRS item 212 (finger taps, left): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 182 'I212DIF3GR4', FIX
     diff_i212_4 <- fixed(2.03188); label("UPDRS item 212 (finger taps, left): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 183 'I212DIF4GR4', FIX
-    fr_i212_2 <- fixed(0.204069); label("UPDRS item 212 (finger taps, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 184 'I212 - FR2', bounds (0, 1), FIX
-    fr_i212_3 <- fixed(0.45494); label("UPDRS item 212 (finger taps, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 185 'I212 - FR3', bounds (0, 1), FIX
+    f_lower_score_i212_cat2 <- fixed(0.204069); label("UPDRS item 212 (finger taps, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 184 'I212 - FR2', bounds (0, 1), FIX
+    f_lower_score_i212_cat3 <- fixed(0.45494); label("UPDRS item 212 (finger taps, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 185 'I212 - FR3', bounds (0, 1), FIX
     # UPDRS item 213 (finger taps, right)
     discr_i213 <- fixed(1.78511); label("UPDRS item 213 (finger taps, right): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 186 'I213DISGR4', FIX
     diff_i213_1 <- fixed(-1.82053); label("UPDRS item 213 (finger taps, right): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 187 'I213DIF1GR4', FIX
     diff_i213_2 <- fixed(1.83348); label("UPDRS item 213 (finger taps, right): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 188 'I213DIF2GR4', FIX
     diff_i213_3 <- fixed(1.55998); label("UPDRS item 213 (finger taps, right): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 189 'I213DIF3GR4', FIX
     diff_i213_4 <- fixed(2.06541); label("UPDRS item 213 (finger taps, right): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 190 'I213DIF4GR4', FIX
-    fr_i213_2 <- fixed(0.0996191); label("UPDRS item 213 (finger taps, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 191 'I213 - FR2', bounds (0, 1), FIX
-    fr_i213_3 <- fixed(0.412768); label("UPDRS item 213 (finger taps, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 192 'I213 - FR3', bounds (0, 1), FIX
+    f_lower_score_i213_cat2 <- fixed(0.0996191); label("UPDRS item 213 (finger taps, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 191 'I213 - FR2', bounds (0, 1), FIX
+    f_lower_score_i213_cat3 <- fixed(0.412768); label("UPDRS item 213 (finger taps, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 192 'I213 - FR3', bounds (0, 1), FIX
     # UPDRS item 214 (hand movements, left)
     discr_i214 <- fixed(1.74286); label("UPDRS item 214 (hand movements, left): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 193 'I214DISGR4', FIX
     diff_i214_1 <- fixed(-1.74416); label("UPDRS item 214 (hand movements, left): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 194 'I214DIF1GR4', FIX
     diff_i214_2 <- fixed(1.71019); label("UPDRS item 214 (hand movements, left): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 195 'I214DIF2GR4', FIX
     diff_i214_3 <- fixed(1.69005); label("UPDRS item 214 (hand movements, left): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 196 'I214DIF3GR4', FIX
     diff_i214_4 <- fixed(50); label("UPDRS item 214 (hand movements, left): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 197 'I214DIF4GR4', FIX
-    fr_i214_2 <- fixed(0.232096); label("UPDRS item 214 (hand movements, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 198 'I214 - FR2', bounds (0, 1), FIX
-    fr_i214_3 <- fixed(0.523686); label("UPDRS item 214 (hand movements, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 199 'I214 - FR3', bounds (0, 1), FIX
+    f_lower_score_i214_cat2 <- fixed(0.232096); label("UPDRS item 214 (hand movements, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 198 'I214 - FR2', bounds (0, 1), FIX
+    f_lower_score_i214_cat3 <- fixed(0.523686); label("UPDRS item 214 (hand movements, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 199 'I214 - FR3', bounds (0, 1), FIX
     # UPDRS item 215 (hand movements, right)
     discr_i215 <- fixed(1.8687); label("UPDRS item 215 (hand movements, right): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 200 'I215DISGR4', FIX
     diff_i215_1 <- fixed(-1.27143); label("UPDRS item 215 (hand movements, right): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 201 'I215DIF1GR4', FIX
     diff_i215_2 <- fixed(1.71903); label("UPDRS item 215 (hand movements, right): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 202 'I215DIF2GR4', FIX
     diff_i215_3 <- fixed(1.50844); label("UPDRS item 215 (hand movements, right): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 203 'I215DIF3GR4', FIX
     diff_i215_4 <- fixed(50); label("UPDRS item 215 (hand movements, right): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 204 'I215DIF4GR4', FIX
-    fr_i215_2 <- fixed(0.0660135); label("UPDRS item 215 (hand movements, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 205 'I215 - FR2', bounds (0, 1), FIX
-    fr_i215_3 <- fixed(0.554531); label("UPDRS item 215 (hand movements, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 206 'I215 - FR3', bounds (0, 1), FIX
+    f_lower_score_i215_cat2 <- fixed(0.0660135); label("UPDRS item 215 (hand movements, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 205 'I215 - FR2', bounds (0, 1), FIX
+    f_lower_score_i215_cat3 <- fixed(0.554531); label("UPDRS item 215 (hand movements, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 206 'I215 - FR3', bounds (0, 1), FIX
     # UPDRS item 216 (rapid alternating movements of hands, left)
     discr_i216 <- fixed(1.74941); label("UPDRS item 216 (rapid alternating movements of hands, left): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 207 'I216DISGR4', FIX
     diff_i216_1 <- fixed(-1.55253); label("UPDRS item 216 (rapid alternating movements of hands, left): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 208 'I216DIF1GR4', FIX
     diff_i216_2 <- fixed(1.60473); label("UPDRS item 216 (rapid alternating movements of hands, left): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 209 'I216DIF2GR4', FIX
     diff_i216_3 <- fixed(1.5204); label("UPDRS item 216 (rapid alternating movements of hands, left): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 210 'I216DIF3GR4', FIX
     diff_i216_4 <- fixed(1.94249); label("UPDRS item 216 (rapid alternating movements of hands, left): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 211 'I216DIF4GR4', FIX
-    fr_i216_2 <- fixed(0.228738); label("UPDRS item 216 (rapid alternating movements of hands, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 212 'I216 - FR2', bounds (0, 1), FIX
-    fr_i216_3 <- fixed(0.440191); label("UPDRS item 216 (rapid alternating movements of hands, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 213 'I216 - FR3', bounds (0, 1), FIX
+    f_lower_score_i216_cat2 <- fixed(0.228738); label("UPDRS item 216 (rapid alternating movements of hands, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 212 'I216 - FR2', bounds (0, 1), FIX
+    f_lower_score_i216_cat3 <- fixed(0.440191); label("UPDRS item 216 (rapid alternating movements of hands, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 213 'I216 - FR3', bounds (0, 1), FIX
     # UPDRS item 217 (rapid alternating movements of hands, right)
     discr_i217 <- fixed(1.56146); label("UPDRS item 217 (rapid alternating movements of hands, right): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 214 'I217DISGR4', FIX
     diff_i217_1 <- fixed(-1.30857); label("UPDRS item 217 (rapid alternating movements of hands, right): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 215 'I217DIF1GR4', FIX
     diff_i217_2 <- fixed(1.84053); label("UPDRS item 217 (rapid alternating movements of hands, right): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 216 'I217DIF2GR4', FIX
     diff_i217_3 <- fixed(1.83978); label("UPDRS item 217 (rapid alternating movements of hands, right): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 217 'I217DIF3GR4', FIX
     diff_i217_4 <- fixed(2.09752); label("UPDRS item 217 (rapid alternating movements of hands, right): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 218 'I217DIF4GR4', FIX
-    fr_i217_2 <- fixed(0.085318); label("UPDRS item 217 (rapid alternating movements of hands, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 219 'I217 - FR2', bounds (0, 1), FIX
-    fr_i217_3 <- fixed(0.281307); label("UPDRS item 217 (rapid alternating movements of hands, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 220 'I217 - FR3', bounds (0, 1), FIX
+    f_lower_score_i217_cat2 <- fixed(0.085318); label("UPDRS item 217 (rapid alternating movements of hands, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 219 'I217 - FR2', bounds (0, 1), FIX
+    f_lower_score_i217_cat3 <- fixed(0.281307); label("UPDRS item 217 (rapid alternating movements of hands, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 220 'I217 - FR3', bounds (0, 1), FIX
     # UPDRS item 218 (leg agility, left)
     discr_i218 <- fixed(1.2669); label("UPDRS item 218 (leg agility, left): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 221 'I218DISGR4', FIX
     diff_i218_1 <- fixed(-0.965298); label("UPDRS item 218 (leg agility, left): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 222 'I218DIF1GR4', FIX
     diff_i218_2 <- fixed(1.88115); label("UPDRS item 218 (leg agility, left): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 223 'I218DIF2GR4', FIX
     diff_i218_3 <- fixed(2.07974); label("UPDRS item 218 (leg agility, left): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 224 'I218DIF3GR4', FIX
     diff_i218_4 <- fixed(3.37931); label("UPDRS item 218 (leg agility, left): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 225 'I218DIF4GR4', FIX
-    fr_i218_2 <- fixed(3.40241E-05); label("UPDRS item 218 (leg agility, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 226 'I218 - FR2', bounds (0, 1), FIX
-    fr_i218_3 <- fixed(4.56409E-05); label("UPDRS item 218 (leg agility, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 227 'I218 - FR3', bounds (0, 1), FIX
+    f_lower_score_i218_cat2 <- fixed(3.40241E-05); label("UPDRS item 218 (leg agility, left): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 226 'I218 - FR2', bounds (0, 1), FIX
+    f_lower_score_i218_cat3 <- fixed(4.56409E-05); label("UPDRS item 218 (leg agility, left): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 227 'I218 - FR3', bounds (0, 1), FIX
     # UPDRS item 219 (leg agility, right)
     discr_i219 <- fixed(1.01247); label("UPDRS item 219 (leg agility, right): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 228 'I219DISGR4', FIX
     diff_i219_1 <- fixed(-0.432787); label("UPDRS item 219 (leg agility, right): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 229 'I219DIF1GR4', FIX
     diff_i219_2 <- fixed(2.50412); label("UPDRS item 219 (leg agility, right): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 230 'I219DIF2GR4', FIX
     diff_i219_3 <- fixed(2.41378); label("UPDRS item 219 (leg agility, right): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 231 'I219DIF3GR4', FIX
     diff_i219_4 <- fixed(2.09224); label("UPDRS item 219 (leg agility, right): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 232 'I219DIF4GR4', bounds (0, 50), FIX
-    fr_i219_2 <- fixed(0); label("UPDRS item 219 (leg agility, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 233 'I219 - FR2', FIX
-    fr_i219_3 <- fixed(0); label("UPDRS item 219 (leg agility, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 234 'I219 - FR3', FIX
+    f_lower_score_i219_cat2 <- fixed(0); label("UPDRS item 219 (leg agility, right): fraction of the latent-category-2 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 233 'I219 - FR2', FIX
+    f_lower_score_i219_cat3 <- fixed(0); label("UPDRS item 219 (leg agility, right): fraction of the latent-category-3 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 234 'I219 - FR3', FIX
     # UPDRS item 27 (arising from chair)
     discr_i27 <- fixed(1.12653); label("UPDRS item 27 (arising from chair): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 235 'I27DISGR4', FIX
     diff_i27_1 <- fixed(1.87872); label("UPDRS item 27 (arising from chair): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 236 'I27DIF1GR4', FIX
@@ -598,21 +634,21 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i28_2 <- fixed(2.3296); label("UPDRS item 28 (posture): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 242 'I28DIF2GR4', FIX
     diff_i28_3 <- fixed(2.183); label("UPDRS item 28 (posture): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 243 'I28DIF3GR4', FIX
     diff_i28_4 <- fixed(2.38394); label("UPDRS item 28 (posture): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 244 'I28DIF4GR4', FIX
-    fr_i28_4 <- fixed(0.916666); label("UPDRS item 28 (posture): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 245 'I28 - FR4', bounds (0, 1), FIX
+    f_lower_score_i28_cat4 <- fixed(0.916666); label("UPDRS item 28 (posture): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 245 'I28 - FR4', bounds (0, 1), FIX
     # UPDRS item 29 (gait)
     discr_i29 <- fixed(0.921066); label("UPDRS item 29 (gait): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 246 'I29DISGR4', FIX
     diff_i29_1 <- fixed(-0.530405); label("UPDRS item 29 (gait): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 247 'I29DIF1GR4', FIX
     diff_i29_2 <- fixed(3.9975); label("UPDRS item 29 (gait): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 248 'I29DIF2GR4', FIX
     diff_i29_3 <- fixed(2.53708); label("UPDRS item 29 (gait): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 249 'I29DIF3GR4', FIX
     diff_i29_4 <- fixed(2.35565); label("UPDRS item 29 (gait): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 250 'I29DIF4GR4', bounds (0, 50), FIX
-    fr_i29_4 <- fixed(0); label("UPDRS item 29 (gait): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 251 'I29 - FR4', FIX
+    f_lower_score_i29_cat4 <- fixed(0); label("UPDRS item 29 (gait): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 251 'I29 - FR4', FIX
     # UPDRS item 30 (postural stability)
     discr_i30 <- fixed(0.796367); label("UPDRS item 30 (postural stability): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 252 'I30DISGR4', FIX
     diff_i30_1 <- fixed(3.21117); label("UPDRS item 30 (postural stability): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 253 'I30DIF1GR4', FIX
     diff_i30_2 <- fixed(1.6323); label("UPDRS item 30 (postural stability): increment from difficulty threshold 1 to 2 (unitless)") # Supplement IRM code $THETA 254 'I30DIF2GR4', FIX
     diff_i30_3 <- fixed(1.00485); label("UPDRS item 30 (postural stability): increment from difficulty threshold 2 to 3 (unitless)") # Supplement IRM code $THETA 255 'I30DIF3GR4', FIX
     diff_i30_4 <- fixed(3.00596); label("UPDRS item 30 (postural stability): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 256 'I30DIF4GR4', bounds (0, 50), FIX
-    fr_i30_4 <- fixed(0.928572); label("UPDRS item 30 (postural stability): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 257 'I30 - FR4', bounds (0, 1), FIX
+    f_lower_score_i30_cat4 <- fixed(0.928572); label("UPDRS item 30 (postural stability): fraction of the latent-category-4 probability assigned to the lower of the two UPDRS scores it maps onto (fraction)") # Supplement IRM code $THETA 257 'I30 - FR4', bounds (0, 1), FIX
     # UPDRS item 31 (body bradykinesia and hypokinesia)
     discr_i31 <- fixed(1.81744); label("UPDRS item 31 (body bradykinesia and hypokinesia): discrimination of the graded-response item characteristic curve (unitless)") # Supplement IRM code $THETA 258 'I31DISGR4', FIX
     diff_i31_1 <- fixed(-1.47475); label("UPDRS item 31 (body bradykinesia and hypokinesia): difficulty threshold for score >= 1 on the latent scale (unitless)") # Supplement IRM code $THETA 259 'I31DIF1GR4', FIX
@@ -621,17 +657,17 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i31_4 <- fixed(3.58311); label("UPDRS item 31 (body bradykinesia and hypokinesia): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 262 'I31DIF4GR4', FIX
 
     # ---- Early-stage (EASE-PD Monotherapy) latent baselines, fixed ----
-    psi0_prs <- fixed(0.535086)
+    rbase_severity_prs <- fixed(0.535086)
     label("Latent severity baseline, patient-reported items, early-PD study (unitless)") # Supplement IRM code $THETA 263 'PRS - PSI mean for 168', FIX
-    psi0_ndrs <- fixed(0.219256)
+    rbase_severity_ndrs <- fixed(0.219256)
     label("Latent severity baseline, clinician-assessed non-sided items, early-PD study (unitless)") # Supplement IRM code $THETA 264 'NDRS - PSI mean for 168', FIX
-    psi0_drs <- fixed(0.357909)
+    rbase_severity_drs <- fixed(0.357909)
     label("Latent severity baseline, clinician-assessed sided items on the more-disabled side, early-PD study (unitless)") # Supplement IRM code $THETA 265 'DRS - PSI mean for 168', FIX
     ldpsi_side <- fixed(log(1.95523))
     label("Log decrease in sided-item latent severity on the less-disabled side (unitless)") # Supplement IRM code $THETA 266 'decrease in psi for being the unaffected side for 168' = (0, 1.95523) FIX; applied in both studies
 
     # ---- Estimated parameters (Supplement Table S2, final estimates) ----
-    p_rightworse <- 0.558
+    prob_right_side_worse <- 0.558
     label("Probability that the right side is the more disabled side at baseline (fraction)") # Table S2 THETA 267 = 0.558 (RSE 5.2%); $MIX P(1)
     dpsi_prs_adv <- 0.671
     label("Shift of the patient-reported latent baseline in the advanced-PD study (unitless)") # Table S2 THETA 268 = 0.671 (RSE 11%)
@@ -641,13 +677,13 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     label("Shift of the sided latent baseline on the more-disabled side in the advanced-PD study (unitless)") # Table S2 THETA 270 = 0.311 (RSE 22%)
     dpsi_drsd_adv <- 1.20
     label("Shift of the sided latent baseline on the less-disabled side in the advanced-PD study (unitless)") # Table S2 THETA 271 = 1.20 (RSE 6.3%)
-    plac_prs <- -0.167
+    emax_placebo_prs <- -0.167
     label("Placebo shift of the patient-reported latent severity at full onset (unitless)") # Table S2 THETA 272 = -0.167 (RSE 24%)
-    plac_ndrs <- -0.172
+    emax_placebo_ndrs <- -0.172
     label("Placebo shift of the clinician-assessed non-sided latent severity at full onset (unitless)") # Table S2 THETA 273 = -0.172 (RSE 25%)
-    plac_drss <- -0.300
+    emax_placebo_drss <- -0.300
     label("Placebo shift of the sided latent severity, more-disabled side, at full onset (unitless)") # Table S2 THETA 274 = -0.300 (RSE 15%)
-    plac_drsd <- -0.0591
+    emax_placebo_drsd <- -0.0591
     label("Placebo shift of the sided latent severity, less-disabled side, at full onset (unitless)") # Table S2 THETA 275 = -0.0591 (RSE 73%)
     lkplacebo_prs <- log(0.150)
     label("Log onset rate of the placebo and drug shifts, patient-reported latent severity (1/week)") # Table S2 THETA 276 = 0.150 (RSE 18%)
@@ -668,7 +704,7 @@ Chen_2021_ropinirole_updrs_irt <- function() {
 
     # ---- Between-subject variability ----
     # Early-PD study, fixed (Supplement IRM code $OMEGA FIX BLOCK(3), ETA 1-3).
-    etapsi0_prs + etapsi0_ndrs + etapsi0_drs ~ fix(0.772954, 0.765836, 1.23394, 0.546159, 0.79182, 0.810719)
+    etarbase_severity_prs + etarbase_severity_ndrs + etarbase_severity_drs ~ fix(0.772954, 0.765836, 1.23394, 0.546159, 0.79182, 0.810719)
     # Advanced-PD study (ETA 4-6), Table S2: SDs 1.38 (RSE 3.9%), 1.63
     # (3.7%), 1.22 (3.8%); correlations 0.790 (PRS-NDRS), 0.639 (PRS-DRS),
     # 0.755 (NDRS-DRS). Variances 1.9044, 2.6569, 1.4884; covariances
@@ -704,9 +740,9 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     # advanced-PD etas on the advanced-PD shifts (psi0 + shift + eta is the
     # code's THETA(263) + ETA(4) + THETA(268), and so on). The sided-item eta
     # ETA(6) is shared by both sides, so the less-disabled side reuses it.
-    base_prs_early <- psi0_prs + etapsi0_prs
-    base_ndrs_early <- psi0_ndrs + etapsi0_ndrs
-    base_drs_early <- psi0_drs + etapsi0_drs
+    base_prs_early <- rbase_severity_prs + etarbase_severity_prs
+    base_ndrs_early <- rbase_severity_ndrs + etarbase_severity_ndrs
+    base_drs_early <- rbase_severity_drs + etarbase_severity_drs
     shift_prs <- dpsi_prs_adv + etadpsi_prs_adv
     shift_ndrs <- dpsi_ndrs_adv + etadpsi_ndrs_adv
     shift_drss <- dpsi_drss_adv + etadpsi_drss_adv
@@ -714,17 +750,17 @@ Chen_2021_ropinirole_updrs_irt <- function() {
 
     early <- STUDY_EASE_PD_MONO
     psi_prs <- early * base_prs_early +
-      (1 - early) * (psi0_prs + shift_prs + (plac_prs + eff_prs) * (1 - exp(-kplacebo_prs * t)))
+      (1 - early) * (rbase_severity_prs + shift_prs + (emax_placebo_prs + eff_prs) * (1 - exp(-kplacebo_prs * t)))
     psi_ndrs <- early * base_ndrs_early +
-      (1 - early) * (psi0_ndrs + shift_ndrs + (plac_ndrs + eff_ndrs) * (1 - exp(-kplacebo_ndrs * t)))
+      (1 - early) * (rbase_severity_ndrs + shift_ndrs + (emax_placebo_ndrs + eff_ndrs) * (1 - exp(-kplacebo_ndrs * t)))
     psi_drss <- early * base_drs_early +
-      (1 - early) * (psi0_drs + shift_drss + (plac_drss + eff_drss) * (1 - exp(-kplacebo_drss * t)))
+      (1 - early) * (rbase_severity_drs + shift_drss + (emax_placebo_drss + eff_drss) * (1 - exp(-kplacebo_drss * t)))
     psi_drsd <- early * (base_drs_early - dpsi_side) +
-      (1 - early) * (psi0_drs + shift_drsd - dpsi_side + (plac_drsd + eff_drsd) * (1 - exp(-kplacebo_drsd * t)))
+      (1 - early) * (rbase_severity_drs + shift_drsd - dpsi_side + (emax_placebo_drsd + eff_drsd) * (1 - exp(-kplacebo_drsd * t)))
 
     # Mixture ($MIX): class 1 (probability THETA(267)) has the right side
     # more disabled (LEFTBAD = 0), class 2 the left side (LEFTBAD = 1).
-    leftworse <- mix(0, p_rightworse, 1)
+    leftworse <- mix(0, prob_right_side_worse, 1)
 
     # Item groups (code PATITEMS, NDEXITEMS, LEFTITEMS).
     grp_prs <- (ITEM_UPDRS >= 1) * (ITEM_UPDRS <= 17)
@@ -1075,15 +1111,15 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     up3 <- 0
     up4 <- 0
     if (ITEM_UPDRS == 1) {
-      up0 <- p0 + p1 * fr_i1_1
-      up1 <- p2 + p1 * (1 - fr_i1_1)
+      up0 <- p0 + p1 * f_lower_score_i1_cat1
+      up1 <- p2 + p1 * (1 - f_lower_score_i1_cat1)
       up2 <- p3
-      up3 <- p4 * fr_i1_4
-      up4 <- p4 * (1 - fr_i1_4)
+      up3 <- p4 * f_lower_score_i1_cat4
+      up4 <- p4 * (1 - f_lower_score_i1_cat4)
     }
     if (ITEM_UPDRS == 2) {
-      up0 <- p0 * fr_i2_0
-      up1 <- p0 * (1 - fr_i2_0)
+      up0 <- p0 * f_lower_score_i2_cat0
+      up1 <- p0 * (1 - f_lower_score_i2_cat0)
       up2 <- p1 + p2
       up3 <- p3
       up4 <- p4
@@ -1110,23 +1146,23 @@ Chen_2021_ropinirole_updrs_irt <- function() {
       up4 <- p4
     }
     if (ITEM_UPDRS == 6) {
-      up0 <- p0 + p1 * fr_i6_1
-      up1 <- p1 * (1 - fr_i6_1) + p2
-      up2 <- p3 * fr_i6_3
-      up3 <- p3 * (1 - fr_i6_3)
+      up0 <- p0 + p1 * f_lower_score_i6_cat1
+      up1 <- p1 * (1 - f_lower_score_i6_cat1) + p2
+      up2 <- p3 * f_lower_score_i6_cat3
+      up3 <- p3 * (1 - f_lower_score_i6_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 7) {
-      up0 <- p0 + p1 * fr_i7_1
-      up1 <- p1 * (1 - fr_i7_1) + p3 * fr_i7_3
-      up2 <- p3 * (1 - fr_i7_3)
+      up0 <- p0 + p1 * f_lower_score_i7_cat1
+      up1 <- p1 * (1 - f_lower_score_i7_cat1) + p3 * f_lower_score_i7_cat3
+      up2 <- p3 * (1 - f_lower_score_i7_cat3)
       up3 <- p2
       up4 <- p4
     }
     if (ITEM_UPDRS == 8) {
       up0 <- p0
-      up1 <- p1 * fr_i8_1
-      up2 <- p1 * (1 - fr_i8_1)
+      up1 <- p1 * f_lower_score_i8_cat1
+      up2 <- p1 * (1 - f_lower_score_i8_cat1)
       up3 <- p2 + p3
       up4 <- p4
     }
@@ -1154,9 +1190,9 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     if (ITEM_UPDRS == 12) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 + p3 * fr_i12_3
-      up3 <- p3 * (1 - fr_i12_3) + p4 * fr_i12_4
-      up4 <- p4 * (1 - fr_i12_4)
+      up2 <- p2 + p3 * f_lower_score_i12_cat3
+      up3 <- p3 * (1 - f_lower_score_i12_cat3) + p4 * f_lower_score_i12_cat4
+      up4 <- p4 * (1 - f_lower_score_i12_cat4)
     }
     if (ITEM_UPDRS == 13) {
       up0 <- p0
@@ -1174,10 +1210,10 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     }
     if (ITEM_UPDRS == 15) {
       up0 <- p0
-      up1 <- p1 * fr_i15_1
-      up2 <- p2 + p1 * (1 - fr_i15_1)
-      up3 <- p3 + p4 * fr_i15_4
-      up4 <- p4 * (1 - fr_i15_4)
+      up1 <- p1 * f_lower_score_i15_cat1
+      up2 <- p2 + p1 * (1 - f_lower_score_i15_cat1)
+      up3 <- p3 + p4 * f_lower_score_i15_cat4
+      up4 <- p4 * (1 - f_lower_score_i15_cat4)
     }
     if (ITEM_UPDRS == 16) {
       up0 <- p0
@@ -1197,8 +1233,8 @@ Chen_2021_ropinirole_updrs_irt <- function() {
       up0 <- p0
       up1 <- p1
       up2 <- p2
-      up3 <- p3 + p4 * fr_i18_4
-      up4 <- p4 * (1 - fr_i18_4)
+      up3 <- p3 + p4 * f_lower_score_i18_cat4
+      up4 <- p4 * (1 - f_lower_score_i18_cat4)
     }
     if (ITEM_UPDRS == 19) {
       up0 <- p0
@@ -1259,92 +1295,92 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     if (ITEM_UPDRS == 207) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 * fr_i207_2
-      up3 <- p2 * (1 - fr_i207_2) + p4 * fr_i207_4
-      up4 <- p3 + p4 * (1 - fr_i207_4)
+      up2 <- p2 * f_lower_score_i207_cat2
+      up3 <- p2 * (1 - f_lower_score_i207_cat2) + p4 * f_lower_score_i207_cat4
+      up4 <- p3 + p4 * (1 - f_lower_score_i207_cat4)
     }
     if (ITEM_UPDRS == 208) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 * fr_i208_2
-      up3 <- p2 * (1 - fr_i208_2) + p4 * fr_i208_4
-      up4 <- p3 + p4 * (1 - fr_i208_4)
+      up2 <- p2 * f_lower_score_i208_cat2
+      up3 <- p2 * (1 - f_lower_score_i208_cat2) + p4 * f_lower_score_i208_cat4
+      up4 <- p3 + p4 * (1 - f_lower_score_i208_cat4)
     }
     if (ITEM_UPDRS == 209) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 * fr_i209_2
-      up3 <- p2 * (1 - fr_i209_2) + p4 * fr_i209_4
-      up4 <- p3 + p4 * (1 - fr_i209_4)
+      up2 <- p2 * f_lower_score_i209_cat2
+      up3 <- p2 * (1 - f_lower_score_i209_cat2) + p4 * f_lower_score_i209_cat4
+      up4 <- p3 + p4 * (1 - f_lower_score_i209_cat4)
     }
     if (ITEM_UPDRS == 210) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 * fr_i210_2
-      up3 <- p2 * (1 - fr_i210_2) + p4 * fr_i210_4
-      up4 <- p3 + p4 * (1 - fr_i210_4)
+      up2 <- p2 * f_lower_score_i210_cat2
+      up3 <- p2 * (1 - f_lower_score_i210_cat2) + p4 * f_lower_score_i210_cat4
+      up4 <- p3 + p4 * (1 - f_lower_score_i210_cat4)
     }
     if (ITEM_UPDRS == 211) {
       up0 <- p0
       up1 <- p1
-      up2 <- p2 * fr_i211_2
-      up3 <- p2 * (1 - fr_i211_2) + p4 * fr_i211_4
-      up4 <- p3 + p4 * (1 - fr_i211_4)
+      up2 <- p2 * f_lower_score_i211_cat2
+      up3 <- p2 * (1 - f_lower_score_i211_cat2) + p4 * f_lower_score_i211_cat4
+      up4 <- p3 + p4 * (1 - f_lower_score_i211_cat4)
     }
     if (ITEM_UPDRS == 212) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i212_2
-      up2 <- p2 * (1 - fr_i212_2) + p3 * fr_i212_3
-      up3 <- p3 * (1 - fr_i212_3)
+      up1 <- p1 + p2 * f_lower_score_i212_cat2
+      up2 <- p2 * (1 - f_lower_score_i212_cat2) + p3 * f_lower_score_i212_cat3
+      up3 <- p3 * (1 - f_lower_score_i212_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 213) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i213_2
-      up2 <- p2 * (1 - fr_i213_2) + p3 * fr_i213_3
-      up3 <- p3 * (1 - fr_i213_3)
+      up1 <- p1 + p2 * f_lower_score_i213_cat2
+      up2 <- p2 * (1 - f_lower_score_i213_cat2) + p3 * f_lower_score_i213_cat3
+      up3 <- p3 * (1 - f_lower_score_i213_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 214) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i214_2
-      up2 <- p2 * (1 - fr_i214_2) + p3 * fr_i214_3
-      up3 <- p3 * (1 - fr_i214_3)
+      up1 <- p1 + p2 * f_lower_score_i214_cat2
+      up2 <- p2 * (1 - f_lower_score_i214_cat2) + p3 * f_lower_score_i214_cat3
+      up3 <- p3 * (1 - f_lower_score_i214_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 215) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i215_2
-      up2 <- p2 * (1 - fr_i215_2) + p3 * fr_i215_3
-      up3 <- p3 * (1 - fr_i215_3)
+      up1 <- p1 + p2 * f_lower_score_i215_cat2
+      up2 <- p2 * (1 - f_lower_score_i215_cat2) + p3 * f_lower_score_i215_cat3
+      up3 <- p3 * (1 - f_lower_score_i215_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 216) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i216_2
-      up2 <- p2 * (1 - fr_i216_2) + p3 * fr_i216_3
-      up3 <- p3 * (1 - fr_i216_3)
+      up1 <- p1 + p2 * f_lower_score_i216_cat2
+      up2 <- p2 * (1 - f_lower_score_i216_cat2) + p3 * f_lower_score_i216_cat3
+      up3 <- p3 * (1 - f_lower_score_i216_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 217) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i217_2
-      up2 <- p2 * (1 - fr_i217_2) + p3 * fr_i217_3
-      up3 <- p3 * (1 - fr_i217_3)
+      up1 <- p1 + p2 * f_lower_score_i217_cat2
+      up2 <- p2 * (1 - f_lower_score_i217_cat2) + p3 * f_lower_score_i217_cat3
+      up3 <- p3 * (1 - f_lower_score_i217_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 218) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i218_2
-      up2 <- p2 * (1 - fr_i218_2) + p3 * fr_i218_3
-      up3 <- p3 * (1 - fr_i218_3)
+      up1 <- p1 + p2 * f_lower_score_i218_cat2
+      up2 <- p2 * (1 - f_lower_score_i218_cat2) + p3 * f_lower_score_i218_cat3
+      up3 <- p3 * (1 - f_lower_score_i218_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 219) {
       up0 <- p0
-      up1 <- p1 + p2 * fr_i219_2
-      up2 <- p2 * (1 - fr_i219_2) + p3 * fr_i219_3
-      up3 <- p3 * (1 - fr_i219_3)
+      up1 <- p1 + p2 * f_lower_score_i219_cat2
+      up2 <- p2 * (1 - f_lower_score_i219_cat2) + p3 * f_lower_score_i219_cat3
+      up3 <- p3 * (1 - f_lower_score_i219_cat3)
       up4 <- p4
     }
     if (ITEM_UPDRS == 27) {
@@ -1358,22 +1394,22 @@ Chen_2021_ropinirole_updrs_irt <- function() {
       up0 <- p0
       up1 <- p1
       up2 <- p2 + p3
-      up3 <- p4 * fr_i28_4
-      up4 <- p4 * (1 - fr_i28_4)
+      up3 <- p4 * f_lower_score_i28_cat4
+      up4 <- p4 * (1 - f_lower_score_i28_cat4)
     }
     if (ITEM_UPDRS == 29) {
       up0 <- p0
       up1 <- p1
       up2 <- p2
-      up3 <- p3 + p4 * fr_i29_4
-      up4 <- p4 * (1 - fr_i29_4)
+      up3 <- p3 + p4 * f_lower_score_i29_cat4
+      up4 <- p4 * (1 - f_lower_score_i29_cat4)
     }
     if (ITEM_UPDRS == 30) {
       up0 <- p0
       up1 <- p1 + p2
       up2 <- p3
-      up3 <- p4 * fr_i30_4
-      up4 <- p4 * (1 - fr_i30_4)
+      up3 <- p4 * f_lower_score_i30_cat4
+      up4 <- p4 * (1 - f_lower_score_i30_cat4)
     }
     if (ITEM_UPDRS == 31) {
       up0 <- p0

@@ -1,0 +1,265 @@
+---
+title: "Renal cortical and inner-medullary perfusion by MR renography (de Boer 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Renal cortical and inner-medullary perfusion by MR renography (de Boer 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("deBoer_2025_gadoterate")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1007/s10334-025-01225-7>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC12497669/>
+
+`r ui$description`
+
+de Boer 2025 measures renal inner-medullary perfusion, which separate regulation
+of cortical and medullary blood flow makes clinically distinct, from
+dynamic contrast-enhanced MRI (MR renography). A quarter dose of gadoterate
+meglumine (0.05 mL/kg) is given intravenously and eight oblique kidney slices
+plus one aortic slice are imaged at 1.6 s resolution for 7 min. The aortic,
+cortical and inner-medullary signal-time curves drive a seven-compartment model
+of contrast passage through the kidney. The model has no dose: the kidney is
+driven by the measured aortic signal, supplied as a covariate.
+
+The seven compartments and the flows between them (Fig. 1 and supplement Theory):
+
+| nlmixr2lib name | Paper symbol | Region | Meaning |
+|---|---|---|---|
+| `CP_GADOTERATE_AU` (covariate) | `CA(t)` | aorta | Arterial input function (whole blood), a.u. |
+| `ca_plasma` | `Cp(t)` | aorta | Plasma input, `CA(t) / (1 - Hct)`, `Hct = 0.45` |
+| `renal_arterial_plasma` (state) | `V_PA C_PA` | cortex | Cortical arterial plasma contribution (Eq. 1) |
+| `renal_venous_plasma` (state) | `V_PV C_PV` | cortex | Venous plasma contribution (Eq. 2) |
+| `vasa_recta` (state) | `V_VR C_VR` | medulla | Vasa recta contribution (Eq. 3) |
+| `proximal_tubule` (state) | `V_PT C_PT` | cortex | Proximal tubules contribution (Eq. 4) |
+| `loop_of_henle` (state) | `V_LH C_LH` | medulla | Loop of Henle contribution (Eq. 5) |
+| `distal_tubule` (state) | `V_DT C_DT` | cortex | Distal tubules contribution (Eq. 7) |
+| `collecting_duct` (state) | `V_CD C_CD` | medulla | Collecting ducts contribution (Eq. 6) |
+| `Ccortex` | `C_cor(t)` | cortex | arterial + venous plasma + proximal + distal tubules (Eq. 8) |
+| `Cmedulla` | `C_med(t)` | medulla | vasa recta + loop of Henle + collecting ducts (Eq. 9) |
+
+The target parameter, inner-medullary perfusion, is
+`Fmed = Emed (1 - EFF) Fcor` (Theory), where `Fcor` is cortical perfusion, `EFF`
+the glomerular (filtration) extraction fraction and `Emed` the medullary flow
+fraction. The paper reports the derived flows `Fcor`, `FT = EFF Fcor` (tubular
+flow / GFR per tissue volume) and `Fmed` in Table 2; the two extraction
+fractions are recovered from them in `model()`.
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Twenty adults with type 2 diabetes from one recruiting site of the iBEAt
+imaging-biomarker study (eGFR above 30 mL/min/1.73 m2). The first 24 patients
+were selected and four were excluded for inflow artefacts in the arterial input
+function (supplement, Exclusion of AIFs), leaving 20 patients and 40 kidneys
+(Table S1 lists the per-kidney root-mean-square fit errors). Each kidney was
+fitted separately; the packaged values are the group means over the 40 fits
+(de Boer 2025 Table 2). Age, weight and sex were not reported.
+
+# Source trace
+
+Every `ini()` value is a Table 2 "Patient data / Fitted value" group mean; the
+units a.u. are the baseline-subtracted MR signal change (de Boer 2025 assumed a
+linear relation between signal and contrast concentration).
+
+| Element | Value | Source |
+|---|---|---|
+| Arterial plasma eq. | `d(V_PA C_PA)/dt = Fcor CA/(1-Hct) - V_PA C_PA / MTT_PA` | Supplement Eq. 1 / main Eq. 1 |
+| Vasa recta eq. | inflow `Emed (1-EFF)` of PA outflow, residue `MTT_VR` | Eqs. 2-3 |
+| Venous plasma eq. | inflow `(1-Emed)(1-EFF)` of PA outflow + vasa recta outflow | Eq. 2 |
+| Tubular chain | PT -> LH -> DT -> CD, filtered fraction `EFF` of PA outflow | Eqs. 4-7 |
+| Cortex output | `C_cor = PA + PV + PT + DT` | Eq. 8 |
+| Medulla output | `C_med = VR + LH + CD` | Eq. 9 |
+| Plasma input | `Cp = CA / (1 - Hct)`, `Hct = 0.45` | Methods, Implementation |
+| `Fcor` | 246 mL/100 mL/min | Table 2 / Table 3 |
+| `FT = EFF Fcor` | 55 mL/100 mL/min | Table 2 / Table 3 |
+| `Fmed = Emed (1-EFF) Fcor` | 37 mL/100 mL/min | Table 2 / Abstract |
+| `MTT_PA / PV / VR` | 1.3 / 11 / 140 s | Table 2 |
+| `MTT_PT / LH / DT / CD` | 52 / 80 / 36 / 30 s | Table 2 |
+| Residual error | none reported (regularised least squares); `addSd` fixed at 0 | Methods, Implementation |
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  knitr::kable(digits = 4)
+```
+
+# Derived parameters
+
+The model is parameterised by the three flows the paper reports (Table 2) and
+recovers the two extraction fractions it does not tabulate from
+`EFF = FT / Fcor` and `Emed = Fmed / ((1 - EFF) Fcor)`. Both must lie in `[0, 1]`
+for a physically valid partition of the cortical arterial outflow, and the
+identity `Emed (1 - EFF) Fcor` must reproduce the printed `Fmed`.
+
+```{r derived}
+pars <- setNames(ui$iniDf$est, ui$iniDf$name)
+Fcor <- pars[["perf_cortex"]]
+FT <- pars[["ftubular_cortex"]]
+Fmed <- pars[["perf_medulla"]]
+EFF <- FT / Fcor
+Emed <- Fmed / ((1 - EFF) * Fcor)
+cat(sprintf("EFF = %.4f   Emed = %.4f\n", EFF, Emed))
+stopifnot(
+  EFF > 0, EFF < 1, Emed > 0, Emed < 1,
+  # Fmed identity reproduces the printed value exactly.
+  abs(Emed * (1 - EFF) * Fcor - Fmed) < 1e-9
+)
+```
+
+# Steady-state known answer
+
+Each compartment obeys `dS/dt = inflow - S / MTT`, so a residue
+`exp(-t / MTT)` makes its solution the convolution of that residue with its
+inflow (supplement Theory). Holding the arterial input at a constant `C*` drives
+the chain to a closed-form steady state in which the full cortical arterial
+outflow `Fcor Cp` passes through, split by the extraction fractions:
+
+* `C_cor_ss = (Fcor/6000) Cp [ MTT_PA + (1-EFF) MTT_PV + EFF (MTT_PT + MTT_DT) ]`
+* `C_med_ss = (Fcor/6000) Cp [ Emed (1-EFF) MTT_VR + EFF (MTT_LH + MTT_CD) ]`
+
+with `Cp = C* / (1 - Hct)` and `Fcor` converted from mL/100 mL/min to 1/s by
+dividing by 6000. Solving the packaged model under a long constant input must
+match this to solver tolerance; the gate is independent of the transient and of
+the input shape.
+
+```{r steady-state}
+Hct <- pars[["hct"]]
+MTT <- c(
+  PA = pars[["mtt_renal_arterial_plasma"]], PV = pars[["mtt_renal_venous_plasma"]],
+  VR = pars[["mtt_vasa_recta"]], PT = pars[["mtt_proximal_tubule"]],
+  LH = pars[["mtt_loop_of_henle"]], DT = pars[["mtt_distal_tubule"]],
+  CD = pars[["mtt_collecting_duct"]]
+)
+Cstar <- 100
+Cp <- Cstar / (1 - Hct)
+fcor_s <- Fcor / 6000
+ccor_ss <- fcor_s * Cp * (MTT[["PA"]] + (1 - EFF) * MTT[["PV"]] + EFF * (MTT[["PT"]] + MTT[["DT"]]))
+cmed_ss <- fcor_s * Cp * (Emed * (1 - EFF) * MTT[["VR"]] + EFF * (MTT[["LH"]] + MTT[["CD"]]))
+
+# The model has two algebraic endpoints (Ccortex, Cmedulla) and no endpoint is an
+# ODE state, so observation rows carry dvid = 1 with a blank cmt; both observables
+# are returned on every solved row regardless (cf. Abouelhassan_2024 human model).
+# Hold the input constant well past the slowest transit time (MTT_VR = 140 s).
+tg_ss <- seq(0, 3000, by = 1)
+ev_ss <- data.frame(
+  id = 1L, time = tg_ss, evid = 0L, dvid = 1L, cmt = NA_character_,
+  CP_GADOTERATE_AU = Cstar
+)
+sim_ss <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_ss, returnType = "data.frame", covsInterpolation = "linear")
+stopifnot(!anyNA(sim_ss$Ccortex), !anyNA(sim_ss$Cmedulla))
+end <- sim_ss[nrow(sim_ss), ]
+cat(sprintf("cortex  closed = %.4f  solved = %.4f\n", ccor_ss, end$Ccortex))
+cat(sprintf("medulla closed = %.4f  solved = %.4f\n", cmed_ss, end$Cmedulla))
+stopifnot(
+  abs(end$Ccortex - ccor_ss) < 1e-4 * ccor_ss,
+  abs(end$Cmedulla - cmed_ss) < 1e-4 * cmed_ss
+)
+```
+
+# Transient response to an arterial input
+
+The patient curves are not published, so a representative aortic input function
+is synthesised here (a gamma-variate first pass over a 7 min acquisition) to
+exercise the model's transient. This is an illustrative input, not the paper's
+data: the numbers below describe the curves this synthetic input produces, not a
+reproduction of a specific patient fit.
+
+```{r transient}
+dt <- 0.5
+tg <- seq(0, 420, by = dt)
+t0 <- 20
+aif <- ifelse(tg > t0, ((tg - t0)^4) * exp(-(tg - t0) / 4), 0)
+aif <- aif / max(aif) * 300 # peak ~300 a.u.
+ev <- data.frame(
+  id = 1L, time = tg, evid = 0L, dvid = 1L, cmt = NA_character_,
+  CP_GADOTERATE_AU = aif
+)
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame", covsInterpolation = "linear")
+
+stopifnot(
+  !anyNA(sim$Ccortex), !anyNA(sim$Cmedulla),
+  all(sim$Ccortex >= -1e-6 * max(sim$Ccortex)),
+  all(sim$Cmedulla >= -1e-6 * max(sim$Cmedulla))
+)
+
+tmax_cor <- sim$time[which.max(sim$Ccortex)]
+tmax_med <- sim$time[which.max(sim$Cmedulla)]
+cat(sprintf("tmax cortex = %.1f s   tmax medulla = %.1f s\n", tmax_cor, tmax_med))
+# The inner medulla fills through the slow vasa recta (MTT 140 s) and the tubular
+# chain, so it peaks well after the cortex whatever the input shape.
+stopifnot(tmax_med > tmax_cor)
+```
+
+```{r transient-plot, fig.alt = "Synthetic aortic input and the resulting cortical and inner-medullary signal curves"}
+plot_df <- sim |>
+  dplyr::transmute(time, aorta = aif, cortex = Ccortex, medulla = Cmedulla) |>
+  tidyr::pivot_longer(-time, names_to = "region", values_to = "signal")
+ggplot(plot_df, aes(time, signal, colour = region)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (s)", y = "Signal change (a.u.)", colour = NULL) +
+  theme_bw()
+```
+
+# NCA
+
+No NCA is performed. The model has no dose and no plasma concentration-time
+profile of its own: the kidney is driven by a measured arterial input function,
+so Cmax, AUC and half-life would describe the input the user supplies, not the
+model. The derived-parameter check, the steady-state known answer and the
+transient structural check above replace it (compare the forcing-function model
+`modellib("Jiang_2019_iopamidol")`).
+
+# Assumptions and deviations
+
+* **Values are group means of individual fits.** Each of the 40 kidneys was
+  fitted separately with a regularised least-squares procedure (100 random
+  starts, best chi-square). The packaged parameters are the Table 2 patient
+  group means. No between-kidney random effects were estimated, so none are
+  included, and no residual-error model was reported (`addSd_Ccortex` and
+  `addSd_Cmedulla` are fixed at 0).
+* **Extraction fractions are recovered, not tabulated.** The paper reports the
+  flows `Fcor`, `FT` and `Fmed` (Table 2) but not `EFF` or `Emed` directly. The
+  model recomputes `EFF = FT / Fcor` and `Emed = Fmed / ((1 - EFF) Fcor)` from
+  the Theory definitions `FT = EFF Fcor` and `Fmed = Emed (1 - EFF) Fcor`. With
+  the packaged means this gives `EFF = 0.224` and `Emed = 0.194`.
+* **Compartments hold volume-weighted contributions.** Each state is the paper's
+  `V_X C_X`, the compartment's additive contribution to the regional signal, so
+  the cortical and inner-medullary outputs are plain sums (Eqs. 8-9) and the
+  individual fractional volumes cancel, as the paper notes.
+* **Input is a measured arterial curve.** The model needs the aortic signal
+  change as a time-varying covariate (`linear()` interpolation at the 1.6 s
+  acquisition spacing). It is converted to plasma by `CA / (1 - Hct)` with the
+  paper's fixed `Hct = 0.45`. The transient section uses a synthetic
+  gamma-variate input because the patient curves are not published; it is
+  illustrative only.
+* **Units.** Signal change is in arbitrary units (a.u.); de Boer 2025 assumed a
+  linear relation between MR signal change and gadolinium concentration and used
+  a quarter contrast dose to keep first-pass concentrations low enough for that
+  assumption. Flows are in mL/100 mL/min and transit times in seconds, as
+  printed; `Fcor` is converted to 1/s (divide by 6000) inside `model()` so the
+  convolution amplitudes are in signal units.
+* **Simplified three-compartment implementation.** The authors note that for the
+  actual fit the full seven-compartment model was simplified to an equivalent
+  three-region form; the packaged model is the full seven-compartment structure
+  of Eqs. 1-9 with the published flows and transit times, which is what those
+  equations define.

@@ -4,7 +4,7 @@ Preijers_2021_factor_viii <- function() {
   vignette <- "Preijers_2021_factor_viii"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
 
-  paper_specific_parameters <- c("theta_bdp")
+  paper_specific_parameters <- c("f_underread_bdd")
 
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE),
@@ -99,7 +99,7 @@ Preijers_2021_factor_viii <- function() {
 
     # Fractional reduction of measured FVIII for B-domain-deleted Refacto AF
     # (theta_prod in Methods Eq. 1).
-    theta_bdp <- 0.30; label("Fractional under-read of measured FVIII for B-domain-deleted Refacto AF (unitless)") # Table 2 final model: 'B-domain deleted recombinant factor VIII' = 0.30 (RSE 14%)
+    f_underread_bdd <- 0.30; label("Fractional under-read of measured FVIII for B-domain-deleted Refacto AF (unitless)") # Table 2 final model: 'B-domain deleted recombinant factor VIII' = 0.30 (RSE 14%)
 
     # Covariate effects (Table 2 final model; equation form in Table 2 footnote)
     cov_age_cl   <- -0.12; label("Power exponent of (AGE/40) on CL (unitless)")                    # Table 2 final model: CL - Age = -0.12 (RSE 26%)
@@ -146,7 +146,7 @@ Preijers_2021_factor_viii <- function() {
     # Methods Eq. 1 (read as a multiplicative BDD correction; see vignette):
     #   C_FVIII = (C_PRED + C_base) * (1 - theta_prod * RefactoAF)
     # Dose in IU and vc in L give IU/L; divide by 1000 for IU/mL.
-    Cc <- (central / vc / 1000 + FVIIIRECENT) * (1 - theta_bdp * FORM_FVIII_BDD)
+    Cc <- (central / vc / 1000 + FVIIIRECENT) * (1 - f_underread_bdd * FORM_FVIII_BDD)
 
     # Centre-group residual error; the two indicators are mutually exclusive
     # and both 0 selects centres 1, 2, 3.

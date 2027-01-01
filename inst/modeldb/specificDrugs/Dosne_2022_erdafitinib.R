@@ -178,6 +178,8 @@ Dosne_2022_erdafitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_erdafitinib_phosphate")
+
   ini({
     # PK structural parameters (FDA NDA 212018 Review Table 127, Covariance matrix Estimate)
     lcl <- log(83.2); label("Apparent clearance of free erdafitinib CLfree/F (L/h)") # FDA Table 127: 83.2 L/h (RSE 5.6%)
@@ -206,7 +208,7 @@ Dosne_2022_erdafitinib <- function() {
     # PD structural parameters (FDA NDA 212018 Review Table 130; Dosne 2022 Eqs 1-6)
     rbase <- 3.08; label("Pre-treatment serum phosphate baseline [PO4]0 in males (mg/dL)") # FDA Table 130 & Dosne 2022 Results: 3.08 mg/dL (RSE 1.4%)
     lslope <- log(0.869); label("Initial slope of free erdafitinib effect on serum phosphate m (mg/dL/(ng/mL))") # FDA Table 130: m = 0.869 mg/dL/(ng/mL) (RSE 5.5%)
-    gamma <- 0.860; label("Power exponent of free erdafitinib biophase concentration on phosphate (unitless)") # FDA Table 130 & Dosne 2022 Results: gamma = 0.860 (RSE 4.7%)
+    pow_erdafitinib_phosphate <- 0.860; label("Power exponent of free erdafitinib biophase concentration on phosphate (unitless)") # FDA Table 130 & Dosne 2022 Results: gamma = 0.860 (RSE 4.7%)
     lke0 <- log(0.0199); label("Effect-compartment equilibration rate constant ke0 (1/h)") # FDA Table 130: ke0 = 0.0199 1/h (RSE 2.9%)
     lktol <- log(0.000102); label("Rate constant of time-dependent drug-effect attenuation kin (1/h)") # FDA Table 130: kin = 0.000102 1/h (RSE 1.5%)
     cov_sexf_rbase <- 0.124; label("Fractional change in pre-treatment phosphate baseline for female sex (fraction)") # FDA Table 130 & Dosne 2022 Results: +12.4% (RSE 14.8%)
@@ -232,7 +234,7 @@ Dosne_2022_erdafitinib <- function() {
 
     # Residual unexplained variability (FDA Tables 127 and 130; additive on natural log scale)
     expSd <- 0.272; label("Log-scale residual SD for total erdafitinib plasma concentration Cc (unitless)") # FDA Table 127: RUV total = 27.2% CV (RSE 6.4%)
-    expSd_Cu <- 0.0764; label("Log-scale residual SD for free erdafitinib plasma concentration Cu (unitless)") # FDA Table 127: RUV free = 7.64% CV (RSE 14.1%)
+    expSd_Cc_unbound <- 0.0764; label("Log-scale residual SD for free erdafitinib plasma concentration Cu (unitless)") # FDA Table 127: RUV free = 7.64% CV (RSE 14.1%)
     expSd_serum_phosphorus <- 0.119; label("Log-scale residual SD for serum phosphate concentration (unitless)") # FDA Table 130 & Dosne 2022 Methods: RUV phosphate = 11.9% CV (RSE 2.7%)
   })
 
@@ -276,24 +278,24 @@ Dosne_2022_erdafitinib <- function() {
     ktol <- exp(lktol + etalktol)
 
     # 3. PK ODEs (amounts in mg, volumes in L, concentrations in mg/L internally)
-    ctot_mgl <- central / vc
-    cfree_mgl <- FU * ctot_mgl
+    Cc_total_mgl <- central / vc
+    Cc_unbound_mgl <- FU * Cc_total_mgl
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      cl * cfree_mgl -
-      q * (cfree_mgl - peripheral1 / vp) -
-      q2 * (cfree_mgl - peripheral2 / vp2)
-    d/dt(peripheral1) <- q * (cfree_mgl - peripheral1 / vp)
-    d/dt(peripheral2) <- q2 * (cfree_mgl - peripheral2 / vp2)
+      cl * Cc_unbound_mgl -
+      q * (Cc_unbound_mgl - peripheral1 / vp) -
+      q2 * (Cc_unbound_mgl - peripheral2 / vp2)
+    d/dt(peripheral1) <- q * (Cc_unbound_mgl - peripheral1 / vp)
+    d/dt(peripheral2) <- q2 * (Cc_unbound_mgl - peripheral2 / vp2)
     alag(depot) <- tlag
 
     # Total and free plasma erdafitinib concentrations (ng/mL)
-    Cc <- ctot_mgl * 1000
-    Cu <- cfree_mgl * 1000
+    Cc <- Cc_total_mgl * 1000
+    Cc_unbound <- Cc_unbound_mgl * 1000
 
     # 4. PD ODEs: effect compartment (ng/mL) and time-dependent attenuation (unitless)
-    d/dt(effect) <- ke0 * (Cu - effect)
+    d/dt(effect) <- ke0 * (Cc_unbound - effect)
     effect(0) <- 0
 
     d/dt(moderator1) <- ktol * (1 - moderator1)
@@ -311,11 +313,11 @@ Dosne_2022_erdafitinib <- function() {
     if (effect > 0) {
       ce_pos <- effect
     }
-    serum_phosphorus <- rbase_t + slope * (1 - moderator1) * (ce_pos^gamma)
+    serum_phosphorus <- rbase_t + slope * (1 - moderator1) * (ce_pos^pow_erdafitinib_phosphate)
 
     # 6. Observations and log-normal residual error
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     serum_phosphorus ~ lnorm(expSd_serum_phosphorus)
   })
 }

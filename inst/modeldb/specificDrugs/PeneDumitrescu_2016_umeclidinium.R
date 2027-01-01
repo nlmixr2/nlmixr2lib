@@ -86,7 +86,7 @@ PeneDumitrescu_2016_umeclidinium <- function() {
     # Table 3 reports F1, the fraction of the bioavailable dermal dose absorbed
     # by the zero-order process. The canonical logitffo is the complementary
     # first-order fraction: logitffo = logit(1 - F1).
-    logitffo <- qlogis(1 - 0.312); label("Logit of the fraction of the bioavailable dermal dose absorbed first-order, 1 - F1 (unitless)") # Table 3 'F1' 0.312 (bootstrap median 0.171, RSE 76.6%)
+    logitf_first_order <- qlogis(1 - 0.312); label("Logit of the fraction of the bioavailable dermal dose absorbed first-order, 1 - F1 (unitless)") # Table 3 'F1' 0.312 (bootstrap median 0.171, RSE 76.6%)
 
     # Interindividual variability: Table 3 reports CV% of exponential
     # (log-normal) random effects; omega^2 = log(1 + CV^2).
@@ -109,7 +109,7 @@ PeneDumitrescu_2016_umeclidinium <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
     fdepot <- exp(lfdepot)
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -122,9 +122,9 @@ PeneDumitrescu_2016_umeclidinium <- function() {
     # Figure 2: the dermal dose splits into F*F1 entering central zero-order and
     # F*(1-F1) entering the absorption pool, absorbed first-order after Tlag.
     # The i.v. infusion enters central with no bioavailability term.
-    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - ffo)
+    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - f_first_order)
     dur(central) <- tlag
-    f(depot) <- fdepot * ffo
+    f(depot) <- fdepot * f_first_order
     alag(depot) <- tlag
 
     Cc <- 1000 * central / vc

@@ -151,6 +151,8 @@ Li_2019_pretomanid_QTcB <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_secular")
+
   ini({
     # ==================================================================
     # Final concentration-DeltaQTcB model (Li 2019 Table 1, QTcB column,

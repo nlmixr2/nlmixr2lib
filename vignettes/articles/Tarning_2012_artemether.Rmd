@@ -80,7 +80,7 @@ subjects <- data.frame(
 )
 ```
 
-The Coartem dosing schedule: six 80 mg oral doses of artemether at 0, 8, 24, 36, 48, and 60 hours. Each dose is delivered as a zero-order release into the depot compartment over the typical duration DUR = 0.687 h (per-subject DUR varies via `etaldur` in the stochastic simulation).
+The Coartem dosing schedule: six 80 mg oral doses of artemether at 0, 8, 24, 36, 48, and 60 hours. Each dose is delivered as a zero-order release into the depot compartment over the typical duration DUR = 0.687 h (per-subject DUR varies via `etald1` in the stochastic simulation).
 
 ```{r dosing}
 dose_amt   <- 80

@@ -6,5 +6,14 @@ example_models:
 - Jenner_2026_MVBiTE_human_qsp.R
 - Salem_2023_CART_CAT19_invitro_qsp.R
 - Singh_2021_idecabtageneVicleucel_human.R
+former_names:
+- name: lr0
+  now: ltumor0
+  models: 1
+  step: one-meaning
+- name: tb0
+  now: tumor0
+  models: 2
+  step: short-names
 gloss: canonical initial tumour-cell count or concentration
 section: Paper-named mechanistic parameters

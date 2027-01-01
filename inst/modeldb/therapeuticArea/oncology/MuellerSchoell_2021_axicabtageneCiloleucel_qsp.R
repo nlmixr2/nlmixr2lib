@@ -46,8 +46,15 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
   # compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
   paper_specific_parameters <- c(
-    "kp1",
-    "kp2"
+    "lvmax1_base_ref",
+    "lvmax1_base_low",
+    "lk_tem_effector",
+    "lvmax5_2",
+    "vmax5_1",
+    "vmax5_3",
+    "vmax5_4",
+    "init_cart",
+    "lk_tcm_tem"
   )
 
   units <- list(
@@ -148,15 +155,15 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     cov_cd4cd8_vmax1 <- -0.385; label("Power exponent for day-7 CD4+/CD8+ CAR-T cell ratio on Vmax1,base,ref (unitless)")  # Table 1 'CD4/CD8 exp' = -0.385 (RSE 45%); referenced to a ratio of 1
 
     # Michaelis-Menten half-max expansion concentration (TN/TCM/TEM)
-    lkm1 <- log(1.13); label("TN/TCM/TEM concentration at half-maximum expansion (cells/uL)")  # Table 1 'KM1' = 1.13 (RSE 22%)
+    lkm_expansion <- log(1.13); label("TN/TCM/TEM concentration at half-maximum expansion (cells/uL)")  # Table 1 'KM1' = 1.13 (RSE 22%)
 
     # Differentiation rate constants (1/day)
     lk12 <- log(0.140); label("Differentiation rate constant TN -> TCM (1/day)")  # Table 1 'k12' = 0.140 (RSE 9%)
-    lk23 <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
+    lk_tcm_tem <- log(0.191); label("Differentiation rate constant TCM -> TEM (1/day)")  # Table 1 'k23' = 0.191 (RSE 11%)
     lk_tem_effector <- log(0.355); label("Differentiation rate constant TEM -> TEff (1/day)")  # Table 1 'k34' = 0.355 (RSE 13%)
 
     # Death rate constants (1/day)
-    lke4 <- log(0.518); label("Death rate constant for TEff (1/day)")  # Table 1 'ke4' = 0.518 (RSE 13%)
+    lkdeath_teff <- log(0.518); label("Death rate constant for TEff (1/day)")  # Table 1 'ke4' = 0.518 (RSE 13%)
     # ke1/ke2/ke3 fixed = 0.0104 = ke4 * 0.02, the long-lived:short-lived
     # death-rate ratio from Stein et al. 2019 [ref 21]; unidentifiable from
     # the rapid-expansion-phase data (Section 3.1.4). Table 1 rows ke1/ke2/ke3.
@@ -166,9 +173,9 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
 
     # Homeostatic proliferation rate constants (1/day), fixed to literature
     # values [ref 47]; unidentifiable during the rapid expansion phase.
-    kp1 <- fixed(0.0005); label("Homeostatic proliferation rate constant for TN (1/day)")  # Table 1 'kp1' = 0.0005 (literature [47])
-    kp2 <- fixed(0.007); label("Homeostatic proliferation rate constant for TCM (1/day)")  # Table 1 'kp2' = 0.007 (literature [47])
-    kp3 <- fixed(0.007); label("Homeostatic proliferation rate constant for TEM (1/day)")  # Table 1 'kp3' = 0.007 (literature [47])
+    kgrow_tn <- fixed(0.0005); label("Homeostatic proliferation rate constant for TN (1/day)")  # Table 1 'kp1' = 0.0005 (literature [47])
+    kgrow_tcm <- fixed(0.007); label("Homeostatic proliferation rate constant for TCM (1/day)")  # Table 1 'kp2' = 0.007 (literature [47])
+    kgrow_tem <- fixed(0.007); label("Homeostatic proliferation rate constant for TEM (1/day)")  # Table 1 'kp3' = 0.007 (literature [47])
 
     # Maximum tumour-killing rates by each phenotype
     # [mL * day^-1 * (cells/uL)^-1]. Only Vmax5,2 (TCM) was estimated; the
@@ -180,12 +187,12 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     vmax5_3 <- fixed(3.78); label("Maximum tumour-killing rate by TEM (mL/day/(cells/uL))")  # Table 1 'Vmax5,3' = 3.78 (derived from Vmax5,2)
     vmax5_4 <- fixed(4.24); label("Maximum tumour-killing rate by TEff (mL/day/(cells/uL))")  # Table 1 'Vmax5,4' = 4.24 (derived from Vmax5,2)
 
-    lkm5 <- log(276); label("Metabolic tumour volume at half-maximum killing rate (mL)")  # Table 1 'KM5' = 276 (RSE 33%)
+    lkm_kill <- log(276); label("Metabolic tumour volume at half-maximum killing rate (mL)")  # Table 1 'KM5' = 276 (RSE 33%)
 
     # Tumour logistic-growth parameters, fixed (not identifiable: data
     # contained tumour volumes only in the presence of CAR-T cells).
-    k5 <- fixed(0.0023); label("Proliferation rate constant of metabolic tumour volume (1/day)")  # Table 1 'k5' = 0.0023 (fixed)
-    k0 <- fixed(5000); label("Maximum tumour volume observable / carrying capacity (mL)")  # Table 1 'K0' = 5000 (fixed)
+    kgrow_tumor <- fixed(0.0023); label("Proliferation rate constant of metabolic tumour volume (1/day)")  # Table 1 'k5' = 0.0023 (fixed)
+    popmax_tumor <- fixed(5000); label("Maximum tumour volume observable / carrying capacity (mL)")  # Table 1 'K0' = 5000 (fixed)
 
     # Imputed initial CAR-T cell concentration per phenotype (Section 3.1.4;
     # a 10-fold change had minor impact only on Tmax, Supplementary Fig S5).
@@ -231,27 +238,27 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # -----------------------------------------------------------------
     # 3. Remaining individual parameters
     # -----------------------------------------------------------------
-    km1 <- exp(lkm1)
-    km5 <- exp(lkm5)
+    km_expansion <- exp(lkm_expansion)
+    km_kill <- exp(lkm_kill)
     k12 <- exp(lk12)
-    k23 <- exp(lk23)
+    k_tcm_tem <- exp(lk_tcm_tem)
     k_tem_effector <- exp(lk_tem_effector)
-    ke4 <- exp(lke4)
+    kdeath_teff <- exp(lkdeath_teff)
     vmax5_2i <- exp(lvmax5_2 + etalvmax5_2)
 
     # -----------------------------------------------------------------
     # 4. ODE system (Equations 5-9). Expansion of TN/TCM/TEM is limited by
     #    the RESPECTIVE T-cell concentration in the denominator.
     # -----------------------------------------------------------------
-    d/dt(tn) <- vmax1 * tumor * tn / (km1 + tn) + kp1 * tn - k12 * tn - kdeath_tn * tn
-    d/dt(tcm) <- vmax1 * tumor * tcm / (km1 + tcm) + kp2 * tcm + k12 * tn - k23 * tcm - kdeath_tcm * tcm
-    d/dt(tem) <- vmax1 * tumor * tem / (km1 + tem) + kp3 * tem + k23 * tcm - k_tem_effector * tem - kdeath_tem * tem
-    d/dt(teff) <- k_tem_effector * tem - ke4 * teff
-    d/dt(tumor) <- k5 * (1 - tumor / k0) * tumor -
-      vmax5_1 * tn * tumor / (km5 + tumor) -
-      vmax5_2i * tcm * tumor / (km5 + tumor) -
-      vmax5_3 * tem * tumor / (km5 + tumor) -
-      vmax5_4 * teff * tumor / (km5 + tumor)
+    d/dt(tn) <- vmax1 * tumor * tn / (km_expansion + tn) + kgrow_tn * tn - k12 * tn - kdeath_tn * tn
+    d/dt(tcm) <- vmax1 * tumor * tcm / (km_expansion + tcm) + kgrow_tcm * tcm + k12 * tn - k_tcm_tem * tcm - kdeath_tcm * tcm
+    d/dt(tem) <- vmax1 * tumor * tem / (km_expansion + tem) + kgrow_tem * tem + k_tcm_tem * tcm - k_tem_effector * tem - kdeath_tem * tem
+    d/dt(teff) <- k_tem_effector * tem - kdeath_teff * teff
+    d/dt(tumor) <- kgrow_tumor * (1 - tumor / popmax_tumor) * tumor -
+      vmax5_1 * tn * tumor / (km_kill + tumor) -
+      vmax5_2i * tcm * tumor / (km_kill + tumor) -
+      vmax5_3 * tem * tumor / (km_kill + tumor) -
+      vmax5_4 * teff * tumor / (km_kill + tumor)
 
     # -----------------------------------------------------------------
     # 5. Initial conditions: imputed 0.1 cells/uL per phenotype; CD19+

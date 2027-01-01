@@ -28,14 +28,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     sep = " "
   )
   vignette <- "Rowland_2017_fish_pbtk"
-  paper_specific_parameters <- c(
-    "m_body",
-    "rho_body",
-    "l_body",
-    "w_body",
-    "log_kow",
-    "c_water"
-  )
+  paper_specific_parameters <- c("m_body", "l_body", "w_body", "log_kow", "c_water")
 
   units <- list(
     time = "s",
@@ -75,7 +68,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     label("Volumetric water flow rate through gills Fgill (uL/s)") # Supplement Sec. 3.3 Table p. 16: Fgill = 14.8789577 uL/s
     m_body <- fixed(1071.7)
     label("Total fish body mass mt (mg)") # Supplement Sec. 3.3 Table p. 16: mt = 1071.7 mg
-    rho_body <- fixed(1)
+    density_body <- fixed(1)
     label("Average fish body density rho (mg/uL)") # Supplement Sec. 3.1 p. 10: rho = 1 mg/uL
     l_body <- fixed(0.050847)
     label("Whole-body lipid content LCt (fraction)") # Supplement Sec. 3.3 Table p. 16: LCt = 0.050847
@@ -105,7 +98,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     # Derived body volume (uL) and partition ratios (Additional file 1
     # Sec. 3.1 p. 12 and Sec. 3.3 p. 16).
     # =================================================================
-    v_body <- m_body / rho_body
+    v_body <- m_body / density_body
     pbw <- 10^(0.78 * log_kow - 0.82)
     kp_body <- w_body + 10^(0.74 * log_kow + log10(l_body))
 

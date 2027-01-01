@@ -28,7 +28,7 @@ versus an aqueous solution (intratracheal spray). Plasma and pulmonary
 epithelial-lining-fluid (ELF) concentrations were fitted simultaneously in
 S-ADAPT with a joint model (Methods 2.4.5, Appendix C Figure A3). The aerosol
 dose enters a lung depot (bioavailability `Faero`) and transfers first-order
-(`ka`) into an ELF compartment of fixed physiological volume (30 uL/kg). Only
+(`k_depot_elf`) into an ELF compartment of fixed physiological volume (30 uL/kg). Only
 unbound drug (`fu` = 0.45) exchanges between plasma and ELF, through a
 symmetric two-way diffusion clearance (`QELF`) and a saturable Hill-type
 influx from ELF to the central compartment, Equation (2)/(A1):
@@ -73,7 +73,7 @@ Appendix D, Table A1 unless noted). Collected here:
 | `lvc` (Vc) | 0.22 L/kg (RSE 7%) | Table A1 |
 | `lq` (Q) | 0.32 L/h/kg (RSE 1%) | Table A1 |
 | `lvp` (Vp) | 0.18 L/kg (RSE 1%) | Table A1 |
-| `lka` (ka) | 2.39 /h (RSE 1%) | Table A1 |
+| `lk_depot_elf` (ka) | 2.39 /h (RSE 1%) | Table A1 |
 | `logitfdepot` (Faero) | 64% (RSE 6%) | Table A1 |
 | `lq_elf` (QELF) | 3.0e-5 L/h/kg (RSE 1%) | Table A1 |
 | `lv_elf` (VELF) | 30e-6 L/kg, fixed | Table A1 |

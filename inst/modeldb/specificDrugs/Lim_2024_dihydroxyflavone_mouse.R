@@ -105,6 +105,8 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_kp_brain_left_right")
+
   ini({
     # Plasma PK (Table 1, 'Plasma PK'; apparent, weight-normalised values)
     lcl <- log(270.1)
@@ -126,14 +128,14 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     label("Cerebral blood flow per gram of brain (mL/min/g)") # Table 1 'Qb,R and Qb,L' = 54 mL/min/100 g brain, held constant (Ek 2015)
     lkp_brain_right <- log(0.086)
     label("Right brain hemisphere-to-plasma partition coefficient Kp,R (unitless)") # Table 1 'Kp,R' = 0.086 (RSE 5.37%)
-    lrkp <- log(1.158)
+    lratio_kp_brain_left_right <- log(1.158)
     label("Left-to-right brain partition coefficient ratio Rkp (unitless)") # Table 1 'Rkp' = 1.158 (RSE 3.17%); footnote c: Kp,L = 0.099
 
     # Interindividual variability (exponential model; Table 1 reports %CV,
     # converted with omega^2 = log(1 + CV^2))
     etalcl ~ 0.04039 # Table 1 'IIV CL (%)' = 20.3 -> log(1 + 0.203^2)
     etalkp_brain_right ~ 0.19271 # Table 1 'IIV Kp,R' = 46.1 -> log(1 + 0.461^2)
-    etalrkp ~ 0.04685 # Table 1 'IIV Rkp' = 21.9 -> log(1 + 0.219^2)
+    etalratio_kp_brain_left_right ~ 0.04685 # Table 1 'IIV Rkp' = 21.9 -> log(1 + 0.219^2)
 
     # Residual error, held at the bioanalytical QC variability (Section 2.4)
     propSd <- fixed(0.05)
@@ -154,7 +156,7 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     v_brain <- exp(lv_brain_hemi)
     q_brain <- exp(lq_brain_density) * v_brain
     kp_brain_right <- exp(lkp_brain_right + etalkp_brain_right)
-    kp_brain_left <- kp_brain_right * exp(lrkp + etalrkp)
+    kp_brain_left <- kp_brain_right * exp(lratio_kp_brain_left_right + etalratio_kp_brain_left_right)
 
     kel <- cl / vc
     k12 <- q / vc

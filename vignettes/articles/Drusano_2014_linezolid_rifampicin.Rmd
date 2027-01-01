@@ -90,9 +90,9 @@ dimensional consistency check in one place.
 | `lvc_rif` | `V2` | `log(141)` | `139 (10.9)` | `L` | Table 1 |
 | `lcl_rif` | `CL2` | `log(31.5)` | `30.8 (1.77)` | `L/h` | Table 1 |
 | `lbmax` | `POPMAX` | `log(7.24e8)` | `7.85e9 (1.75e10)` | `CFU/mL` | Table 1 |
-| `linoc_s` | `INIT3` (unlabeled) | `fixed(log(1e6))` | not tabulated | `CFU/mL` | Figures 1A, 1B, 3A, 3B (`6.0 log10` at `t = 0`) |
-| `linoc_lzd` | `INIT4` | `log(2.72)` | `1.88 (1.87)` | `CFU/mL` | Table 1 |
-| `linoc_rif` | `INIT5` | `log(1.98)` | `1.50 (1.14)` | `CFU/mL` | Table 1 |
+| `linoculum_susceptible` | `INIT3` (unlabeled) | `fixed(log(1e6))` | not tabulated | `CFU/mL` | Figures 1A, 1B, 3A, 3B (`6.0 log10` at `t = 0`) |
+| `linoculum_linezolid_resistant` | `INIT4` | `log(2.72)` | `1.88 (1.87)` | `CFU/mL` | Table 1 |
+| `linoculum_rifampicin_resistant` | `INIT5` | `log(1.98)` | `1.50 (1.14)` | `CFU/mL` | Table 1 |
 | `lkgrow` | `Kgs` | `log(0.107)` | `0.100 (0.0464)` | `1/h` | Table 1 |
 | `lemax` | `Kks` | `log(0.170)` | `0.235 (0.130)` | `1/h` | Table 1 |
 | `lec50_lzd` | `E501s` | `log(0.358)` | `0.527 (0.389)` | `mg/L` | Table 1 |

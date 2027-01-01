@@ -89,24 +89,24 @@ Karatza_2022_bevacizumab_pfs_weibull_lasso <- function() {
   ini({
     # Karatza 2022 Table 3, PFS 'Covariate model LASSO guided'
     # (OFV 521.67, condition number 6.5). Monolix 2019R2, SAEM.
-    lalfa_haz <- log(2.33); label("Weibull shape p of the PFS hazard (unitless)") # Table 3: p = 2.33 (RSE 29.3%)
-    ltime_haz <- log(321); label("Weibull characteristic time Te of the PFS hazard, VEGFA rs699947 wild type (day)") # Table 3: Te = 321 days (RSE 18.1%)
-    cov_vegfa_rs699947_time_haz <- 0.561; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.561 (RSE 44.9%); Mlxtran 'beta_Te_V2578_1*[V2578 = 1]'
+    lhaz_shape <- log(2.33); label("Weibull shape p of the PFS hazard (unitless)") # Table 3: p = 2.33 (RSE 29.3%)
+    lhaz_time <- log(321); label("Weibull characteristic time Te of the PFS hazard, VEGFA rs699947 wild type (day)") # Table 3: Te = 321 days (RSE 18.1%)
+    cov_vegfa_rs699947_haz_time <- 0.561; label("Effect of a VEGFA rs699947 variant allele on log Te (unitless)") # Table 3: 'V2578 on Te' = 0.561 (RSE 44.9%); Mlxtran 'beta_Te_V2578_1*[V2578 = 1]'
 
     # 'IIV (CV%)' converted to log-normal variance: omega^2 = log(CV^2 + 1)
-    etalalfa_haz ~ 0.19270 # Table 3: IIV p = 46.10 CV% (RSE 39.1%)
-    etaltime_haz ~ 0.24508 # Table 3: IIV Te = 52.70 CV% (RSE 23.6%)
+    etalhaz_shape ~ 0.19270 # Table 3: IIV p = 46.10 CV% (RSE 39.1%)
+    etalhaz_time ~ 0.24508 # Table 3: IIV Te = 52.70 CV% (RSE 23.6%)
   })
   model({
     # Mlxtran: log(Te) = log(Te_pop) + beta_Te_V2578_1*[V2578 = 1] + eta_Te;
     # log(p) = log(p_pop) + eta_p
-    alfa_haz <- exp(lalfa_haz + etalalfa_haz)
-    time_haz <- exp(ltime_haz + cov_vegfa_rs699947_time_haz * SNP_VEGFA_RS699947 + etaltime_haz)
+    haz_shape <- exp(lhaz_shape + etalhaz_shape)
+    haz_time <- exp(lhaz_time + cov_vegfa_rs699947_haz_time * SNP_VEGFA_RS699947 + etalhaz_time)
 
     # Mlxtran: h = p/Te * (t/Te)^(p-1). The cumulative hazard (t/Te)^p is
     # closed form, so no ODE is needed.
-    hazard <- alfa_haz / time_haz * (t / time_haz)^(alfa_haz - 1)
-    cumhaz <- (t / time_haz)^alfa_haz
+    hazard <- haz_shape / haz_time * (t / haz_time)^(haz_shape - 1)
+    cumhaz <- (t / haz_time)^haz_shape
     surv <- exp(-cumhaz)
   })
 }

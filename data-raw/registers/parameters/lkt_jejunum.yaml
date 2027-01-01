@@ -1,5 +1,6 @@
 names:
 - lkt_jejunum
+- kt_jejunum
 type: paper-named-param
 role: Log-transformed jejunal transit rate constant.
 example_models:

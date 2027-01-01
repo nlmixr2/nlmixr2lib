@@ -101,6 +101,8 @@ Rantanen_2026_methylprednisolone <- function() {
     notes = "Pooled from four prospective trials (Keski-Nisula 2013, 2015, 2016, 2020; Table 1). Arterial samples at 30 min after CPB initiation, 5 min after protamine and 6 h after CPB cessation (median 3 per patient); sampling 23-758 min post-dose. Total plasma methylprednisolone by LC-MS/MS, LLOQ 2 ng/mL; one BLQ sample excluded. Sex 53 female / 40 male (Table 1)."
   )
 
+  paper_specific_parameters <- c("cov_study_2008_007413_76_vsd_avsd_vc")
+
   ini({
     # Structural parameters at the 5.7 kg / PMA 424 day reference, neonatal
     # operation group (OPER 0). The source fits time in minutes, so CL is in

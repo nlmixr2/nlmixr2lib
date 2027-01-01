@@ -96,13 +96,25 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     notes = "Secondary analysis of the prospective observational study of Ista et al. (154 children); infants younger than 1 month and children on ECMO were excluded. 1782 NRSwithdrawal scores, 198 (11.1%) above 3; median PICU stay 16 days (IQR 10-34). Table I."
   )
 
+  paper_specific_compartments <- c("nrs_withdrawal")
+
+  paper_specific_parameters <- c(
+    "dispersion_gp",
+    "logitpin00",
+    "logitpin0x",
+    "logitpin12",
+    "kmax_bde_morphine",
+    "khal_bde_morphine",
+    "lfdepot2_morphine"
+  )
+
   ini({
     # Baseline expected NRSwithdrawal (Eq. 3), estimated on the log scale
     # (stream: BASE = EXP(MU_2 + ETA(2))).
     lrbase <- log(0.564); label("Typical baseline expected NRSwithdrawal score lambda (unitless)") # Table II 'Typical baseline' 0.564 (0.384-0.828)
 
     # Generalized Poisson dispersion (stream: DELTA = MU_1, linear scale).
-    delta_gp <- 0.428; label("Generalized Poisson coefficient of dispersion delta (unitless)") # Table II delta 0.428 (0.350-0.506)
+    dispersion_gp <- 0.428; label("Generalized Poisson coefficient of dispersion delta (unitless)") # Table II delta 0.428 (0.350-0.506)
 
     # Markov probability inflations, estimated on the logit scale
     # (stream: PIN = EXP(LGPIN)/(1 + EXP(LGPIN))).
@@ -131,7 +143,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     lq_morphine <- fixed(log(252)); label("Morphine intercompartmental clearance at 70 kg (L/h)") # SM1 morphine Table 1 Qc-p '252 x (BW/70)'
     lka_morphine <- fixed(log(6.0)); label("Morphine oral absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,oral 6.0; SM3 'K2T1 = 6'
     lfdepot_morphine <- fixed(log(0.34)); label("Morphine oral bioavailability (fraction)") # SM1 morphine Table 1 Foral 0.34; SM3 'F2 = 0.34'
-    lka2_morphine <- fixed(log(1.0)); label("Morphine rectal absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,rectal 1.0; SM3 'K3T1 = 1'
+    lka_rectal_morphine <- fixed(log(1.0)); label("Morphine rectal absorption rate constant (1/h)") # SM1 morphine Table 1 Ka,rectal 1.0; SM3 'K3T1 = 1'
     lfdepot2_morphine <- fixed(log(0.533)); label("Morphine rectal bioavailability (fraction)") # SM1 morphine Table 1 Frectal 0.533; SM3 'F3 = 0.533'
 
     # Fentanyl PK, fixed (Supplemental Material 1, fentanyl Table 1): Van
@@ -181,7 +193,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     vp_morphine <- exp(lvp_morphine) * (WT / 70)
     q_morphine <- exp(lq_morphine) * (WT / 70)
     ka_morphine <- exp(lka_morphine)
-    ka2_morphine <- exp(lka2_morphine)
+    ka_rectal_morphine <- exp(lka_rectal_morphine)
 
     # Fentanyl PK (paediatric parameters below 5 years, adult from 5 years)
     if (AGE < 5) {
@@ -221,8 +233,8 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     Cc_ketamine <- central_ketamine / vc_ketamine
 
     d/dt(depot_morphine) <- -ka_morphine * depot_morphine
-    d/dt(depot2_morphine) <- -ka2_morphine * depot2_morphine
-    d/dt(central_morphine) <- ka_morphine * depot_morphine + ka2_morphine * depot2_morphine -
+    d/dt(depot2_morphine) <- -ka_rectal_morphine * depot2_morphine
+    d/dt(central_morphine) <- ka_morphine * depot_morphine + ka_rectal_morphine * depot2_morphine -
       kel_morphine * central_morphine - k12_morphine * central_morphine + k21_morphine * peripheral1_morphine
     d/dt(peripheral1_morphine) <- k12_morphine * central_morphine - k21_morphine * peripheral1_morphine
     d/dt(central_fentanyl) <- -kel_fentanyl * central_fentanyl - k12_fentanyl * central_fentanyl +
@@ -253,18 +265,18 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     # Generalized Poisson probabilities of scores 0-10 (Supplemental
     # Material 3), P(k) = theta (theta + k delta)^(k - 1) exp(-theta - k delta) / k!
     # with theta = lambda (1 - delta), so that the untruncated mean is lambda.
-    theta_gp <- lambda_nrs * (1 - delta_gp)
+    theta_gp <- lambda_nrs * (1 - dispersion_gp)
     p0_nrs <- exp(-theta_gp)
-    p1_nrs <- theta_gp * exp(-theta_gp - delta_gp)
-    p2_nrs <- theta_gp * (theta_gp + 2 * delta_gp) * exp(-theta_gp - 2 * delta_gp) / 2
-    p3_nrs <- theta_gp * (theta_gp + 3 * delta_gp)^2 * exp(-theta_gp - 3 * delta_gp) / 6
-    p4_nrs <- theta_gp * (theta_gp + 4 * delta_gp)^3 * exp(-theta_gp - 4 * delta_gp) / 24
-    p5_nrs <- theta_gp * (theta_gp + 5 * delta_gp)^4 * exp(-theta_gp - 5 * delta_gp) / 120
-    p6_nrs <- theta_gp * (theta_gp + 6 * delta_gp)^5 * exp(-theta_gp - 6 * delta_gp) / 720
-    p7_nrs <- theta_gp * (theta_gp + 7 * delta_gp)^6 * exp(-theta_gp - 7 * delta_gp) / 5040
-    p8_nrs <- theta_gp * (theta_gp + 8 * delta_gp)^7 * exp(-theta_gp - 8 * delta_gp) / 40320
-    p9_nrs <- theta_gp * (theta_gp + 9 * delta_gp)^8 * exp(-theta_gp - 9 * delta_gp) / 362880
-    p10_nrs <- theta_gp * (theta_gp + 10 * delta_gp)^9 * exp(-theta_gp - 10 * delta_gp) / 3628800
+    p1_nrs <- theta_gp * exp(-theta_gp - dispersion_gp)
+    p2_nrs <- theta_gp * (theta_gp + 2 * dispersion_gp) * exp(-theta_gp - 2 * dispersion_gp) / 2
+    p3_nrs <- theta_gp * (theta_gp + 3 * dispersion_gp)^2 * exp(-theta_gp - 3 * dispersion_gp) / 6
+    p4_nrs <- theta_gp * (theta_gp + 4 * dispersion_gp)^3 * exp(-theta_gp - 4 * dispersion_gp) / 24
+    p5_nrs <- theta_gp * (theta_gp + 5 * dispersion_gp)^4 * exp(-theta_gp - 5 * dispersion_gp) / 120
+    p6_nrs <- theta_gp * (theta_gp + 6 * dispersion_gp)^5 * exp(-theta_gp - 6 * dispersion_gp) / 720
+    p7_nrs <- theta_gp * (theta_gp + 7 * dispersion_gp)^6 * exp(-theta_gp - 7 * dispersion_gp) / 5040
+    p8_nrs <- theta_gp * (theta_gp + 8 * dispersion_gp)^7 * exp(-theta_gp - 8 * dispersion_gp) / 40320
+    p9_nrs <- theta_gp * (theta_gp + 9 * dispersion_gp)^8 * exp(-theta_gp - 9 * dispersion_gp) / 362880
+    p10_nrs <- theta_gp * (theta_gp + 10 * dispersion_gp)^9 * exp(-theta_gp - 10 * dispersion_gp) / 3628800
     ptot_nrs <- p0_nrs + p1_nrs + p2_nrs + p3_nrs + p4_nrs + p5_nrs + p6_nrs + p7_nrs +
       p8_nrs + p9_nrs + p10_nrs
 
@@ -290,8 +302,8 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     pinfl <- pin0 + pin1d + pin2d
 
     # Likelihood of the observed score DV
-    prdv_nrs <- theta_gp * (theta_gp + DV * delta_gp)^(DV - 1) *
-      exp(-theta_gp - DV * delta_gp - lgamma(DV + 1))
+    prdv_nrs <- theta_gp * (theta_gp + DV * dispersion_gp)^(DV - 1) *
+      exp(-theta_gp - DV * dispersion_gp - lgamma(DV + 1))
     dif_nrs <- DV - PDV
     lik_nrs <- (1 - pinfl) * prdv_nrs / ptot_nrs
     if (dif_nrs == 0) lik_nrs <- lik_nrs + pin0

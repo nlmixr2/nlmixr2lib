@@ -8,16 +8,17 @@
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 #' residual error); that every `ini()` fixed effect is registered in
 #' `data-raw/registers/parameters/`, by name or by a registered stem
-#' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
-#' are listed in `inst/references/unregistered-parameter-names.txt` and are
-#' reported at severity `"info"`, any other unregistered name is an error
+#' (`lkkill_docetaxel` is a member of `lkkill`); a name that one paper alone
+#' uses is declared in the model's `paper_specific_parameters` and reported at
+#' severity `"info"`, any other unregistered name is an error
 #' (category `unregistered_parameter`); that a parameter name writes an organ,
 #' tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
 #' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
 #' labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 #' units" section of `data-raw/registers/parameters/_preamble.md`); covariates
-#' (canonical register, units,
+#' (a registered column, or an upper-case column that one paper alone uses and
+#' whose `covariateData` entry gives its description, units and type; units;
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
 #' dosing-vs-concentration unit cross-check; that every dose-history call
@@ -79,60 +80,194 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # `packageDir` is the source directory of the package whose inst/modeldb holds
 # the model, when the caller knows it; otherwise .resolveModel() finds it.
-.checkOneModel <- function(model, verbose, packageDir = NULL) {
+# The convention checks, in the order their findings are reported.
+.conventionCheckNames <- c(
+  "fileMetadata",
+  "parameterNames",
+  "parameterLabels",
+  "parameterUnits",
+  "unitSpellings",
+  "covariates",
+  "covariateReferences",
+  "templateUndeclaredSymbols",
+  "compartments",
+  "observation",
+  "units",
+  "deprecatedNames",
+  "fixedLabelAgreement",
+  "logScaleResidual",
+  "timeVaryingClearanceNames",
+  "compartmentData",
+  "fmFamily",
+  "parameterRegistration",
+  "logitBackTransform",
+  "handWrittenInverseLogit",
+  "offsetCovariateExponent",
+  "centralConcentrationName",
+  "bareStatements",
+  "doseTimingCompartments",
+  "deadStates",
+  "nestingAssertion"
+)
+
+# The checks whose verdict depends on the naming registers. They read no more
+# of a model than .modelNamingFacts() keeps, so buildModelDb() can run them
+# again when a register changes without building the model; where one of them
+# reads the equations, it reads them as parsed from the model file. Every other
+# check depends on the model file and on the checker alone. A check that starts
+# to read a register belongs here, and what it reads of the model in the facts.
+.namingCheckNames <- c(
+  "parameterNames",
+  "covariates",
+  "covariateReferences",
+  "compartments",
+  "observation",
+  "deprecatedNames",
+  "fmFamily",
+  "parameterRegistration"
+)
+
+.runConventionCheck <- function(check, ui, conv, model_name, packageDir = NULL) {
+  switch(
+    check,
+    fileMetadata = .checkFileMetadata(ui, conv),
+    parameterNames = .checkParameterNames(ui, conv),
+    parameterLabels = .checkParameterLabels(ui, conv),
+    parameterUnits = .checkParameterUnits(ui, conv),
+    unitSpellings = .checkUnitSpellings(ui, conv),
+    covariates = .checkCovariates(ui, conv, model_name),
+    covariateReferences = .checkCovariateReferences(ui, conv),
+    templateUndeclaredSymbols = .checkTemplateUndeclaredSymbols(ui, conv, model_name),
+    compartments = .checkCompartments(ui, conv),
+    observation = .checkObservation(ui, conv),
+    units = .checkUnits(ui, conv),
+    deprecatedNames = .checkDeprecatedNames(ui, conv),
+    fixedLabelAgreement = .checkFixedLabelAgreement(ui, conv),
+    logScaleResidual = .checkLogScaleResidual(ui, conv),
+    timeVaryingClearanceNames = .checkTimeVaryingClearanceNames(ui, conv),
+    compartmentData = .checkCompartmentData(ui, conv),
+    fmFamily = .checkFmFamily(ui, conv),
+    parameterRegistration = .checkParameterRegistration(ui, conv),
+    logitBackTransform = .checkLogitBackTransform(ui, conv),
+    handWrittenInverseLogit = .checkHandWrittenInverseLogit(ui, conv),
+    offsetCovariateExponent = .checkOffsetCovariateExponent(ui, conv),
+    centralConcentrationName = .checkCentralConcentrationName(ui, conv),
+    bareStatements = .checkBareStatements(ui, conv),
+    doseTimingCompartments = .checkDoseTimingCompartments(ui, conv),
+    deadStates = .checkDeadStates(ui, conv),
+    nestingAssertion = .checkNestingAssertion(ui, model_name, packageDir),
+    stop("unknown convention check: ", check, call. = FALSE)
+  )
+}
+
+# One data frame from the findings of several checks, in their order.
+.bindIssues <- function(byCheck) {
+  issues <- do.call(rbind, unname(byCheck))
+  if (is.null(issues) || nrow(issues) == 0) {
+    return(.emptyIssues())
+  }
+  issues
+}
+
+# The registers as a model reads them: the library's levels plus those its own
+# family columns give.
+.conventionsForModel <- function(conv, meta) {
+  conv$stratumLevels <- .withModelStratumLevels(conv, names(as.list(meta)$covariateData %||% list()))
+  conv
+}
+
+# The findings of every check for one model, by check, with the model's name
+# and its built ui.
+.checkOneModelParts <- function(model, packageDir = NULL) {
   # The checks walk a model's expressions recursively. A sum of several hundred
   # terms is that many calls deep, which reaches R's default nesting limit.
   oldOpts <- options(expressions = max(50000L, getOption("expressions")))
   on.exit(options(oldOpts), add = TRUE)
   resolved <- .resolveModel(model)
   ui <- resolved$ui
-  model_name <- resolved$name
-  conv <- .nlmixr2libConventions()
+  conv <- .conventionsForModel(.nlmixr2libConventions(), ui$meta)
   if (is.null(packageDir)) {
     packageDir <- resolved$packageDir
   }
-
-  checks <- list(
-    .checkFileMetadata(ui, conv),
-    .checkParameterNames(ui, conv),
-    .checkParameterLabels(ui, conv),
-    .checkParameterUnits(ui, conv),
-    .checkUnitSpellings(ui, conv),
-    .checkCovariates(ui, conv, model_name),
-    .checkCovariateReferences(ui, conv),
-    .checkTemplateUndeclaredSymbols(ui, conv, model_name),
-    .checkCompartments(ui, conv),
-    .checkObservation(ui, conv),
-    .checkUnits(ui, conv),
-    .checkDeprecatedNames(ui, conv),
-    .checkFixedLabelAgreement(ui, conv),
-    .checkLogScaleResidual(ui, conv),
-    .checkTimeVaryingClearanceNames(ui, conv),
-    .checkCompartmentData(ui, conv),
-    .checkFmFamily(ui, conv),
-    .checkParameterRegistration(ui, conv),
-    .checkLogitBackTransform(ui, conv),
-    .checkHandWrittenInverseLogit(ui, conv),
-    .checkOffsetCovariateExponent(ui, conv),
-    .checkCentralConcentrationName(ui, conv),
-    .checkBareStatements(ui, conv),
-    .checkDoseTimingCompartments(ui, conv),
-    .checkDeadStates(ui, conv),
-    .checkNestingAssertion(ui, model_name, packageDir)
+  byCheck <- lapply(
+    stats::setNames(nm = .conventionCheckNames),
+    .runConventionCheck,
+    ui = ui,
+    conv = conv,
+    model_name = resolved$name,
+    packageDir = packageDir
   )
-  issues <- do.call(rbind, checks)
-  if (is.null(issues) || nrow(issues) == 0) {
-    issues <- .emptyIssues()
-  }
+  list(ui = ui, name = resolved$name, byCheck = byCheck)
+}
+
+.checkOneModel <- function(model, verbose, packageDir = NULL) {
+  parts <- .checkOneModelParts(model, packageDir)
+  issues <- .bindIssues(parts$byCheck)
   issues <- data.frame(
-    model = rep(model_name, nrow(issues)),
+    model = rep(parts$name, nrow(issues)),
     issues,
     stringsAsFactors = FALSE
   )
   if (verbose) {
-    .printReport(model_name, issues)
+    .printReport(parts$name, issues)
   }
   issues
+}
+
+# Bumped when .modelNamingFacts() keeps something different, so that facts
+# cached by an earlier version are not read as if they were complete.
+.namingFactsVersion <- 3L
+
+# The metadata fields the naming checks read. The rest of a model's metadata
+# (description, reference, population, ...) is long text they never look at.
+.namingMetaFields <- c("covariateData", "covariatesDataExcluded", "depends")
+
+# What rxode2 worked out about a model that the naming checks (.namingCheckNames)
+# read: its parameter table, endpoints, covariates and states, and the metadata
+# fields above as rxode2 evaluated them. A plain list the checks accept in place
+# of the ui, small enough to cache for every model, which is the point: a
+# register edit is then checked against the whole library without building one
+# model. The equations are not kept: they are in the model file, and
+# .modelFileEquations() reads them from it.
+.modelNamingFacts <- function(ui, model_name) {
+  meta <- as.list(ui$meta)
+  structure(
+    list(
+      version = .namingFactsVersion,
+      modelName = model_name,
+      iniDf = ui$iniDf,
+      meta = meta[names(meta) %in% .namingMetaFields | startsWith(names(meta), "paper_specific_")],
+      predDf = ui$predDf,
+      covariates = ui$covariates,
+      props = list(cmt = ui$props$cmt)
+    ),
+    class = "nlmixr2libNamingFacts"
+  )
+}
+
+# The statements of a model file's model() block, parsed as R. This is what the
+# checks that read equations use when they have a model's facts and not its ui.
+.modelFileEquations <- function(file) {
+  block <- .modelFileBlock(parse(file, keep.source = FALSE), "model")
+  if (is.null(block)) {
+    return(list())
+  }
+  as.list(block)[-1L]
+}
+
+# The findings of the naming checks for a model known by its facts and its
+# file. `conv` is passed in so that a caller checking many models reads the
+# registers once.
+.namingIssuesFromFacts <- function(facts, file, conv = .nlmixr2libConventions()) {
+  facts$lstExpr <- .modelFileEquations(file)
+  conv <- .conventionsForModel(conv, facts$meta)
+  .bindIssues(lapply(
+    .namingCheckNames,
+    .runConventionCheck,
+    ui = facts,
+    conv = conv,
+    model_name = facts$modelName
+  ))
 }
 
 .resolveModel <- function(model) {
@@ -1032,19 +1167,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
           )
         }
       } else if (!.covariateMatchesPlaceholder(nm, conv)) {
-        issues <- rbind(
-          issues,
-          .issue(
-            "covariates",
-            "warning",
-            nm,
-            sprintf("Covariate '%s' is not in the canonical register.", nm),
-            paste(
-              "Rename to a canonical name (see `data-raw/registers/covariates/`)",
-              "or register a new canonical entry."
-            )
-          )
-        )
+        issues <- rbind(issues, .unregisteredCovariateIssues(nm, covData[[nm]], model_name))
       }
     }
     # Scope check: a canonical covariate marked `scope: specific` is only
@@ -1185,6 +1308,133 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# The paper a model belongs to: `Author_Year` of its name, or the name itself
+# for a model that is not named for a paper.
+.paperOfModel <- function(model) {
+  ay <- .modelFileAuthorYear(model)
+  if (is.null(ay)) model else paste(ay, collapse = "_")
+}
+
+# The top-level statements of the first model function assigned in `exprs` (one
+# element of .parseModelFiles()), or NULL when it assigns none.
+.modelFileStatements <- function(exprs) {
+  for (e in as.list(exprs)) {
+    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
+    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
+      return(as.list(fn[[3L]])[-1L])
+    }
+  }
+  NULL
+}
+
+# The right-hand side of `target <- ...` among .modelFileStatements(), or NULL.
+.modelFileAssignment <- function(exprs, target) {
+  for (st in .modelFileStatements(exprs)) {
+    assigns <- is.call(st) && length(st) == 3L && is.name(st[[1L]]) && as.character(st[[1L]]) %in% c("<-", "=")
+    if (assigns && identical(st[[2L]], as.name(target))) {
+      return(st[[3L]])
+    }
+  }
+  NULL
+}
+
+# The covariate columns each model declares, read from the source: column ->
+# the models whose `covariateData <- list(...)` names it. A model that builds
+# covariateData with code contributes nothing, so this under-counts and never
+# over-counts.
+.covariateUsageFromSource <- function(exprs) {
+  usage <- list()
+  for (m in names(exprs)) {
+    rhs <- .modelFileAssignment(exprs[[m]], "covariateData")
+    if (is.call(rhs) && identical(rhs[[1L]], as.name("list"))) {
+      for (nm in setdiff(names(rhs), "")) {
+        usage[[nm]] <- c(usage[[nm]], m)
+      }
+    }
+  }
+  usage
+}
+
+# .covariateUsageFromSource() of the library's own model files. Parsing ten
+# thousand model files takes about seven seconds, so the result is kept for the
+# session: every covariate of every model checked afterwards is a lookup.
+# buildModelDb() refreshes it once at the start of a build and hands it to its
+# workers.
+.covariateUsage <- function(force = FALSE, root = system.file("modeldb", package = "nlmixr2lib")) {
+  if (force || is.null(.covariateRegisterCache$covariateUsage)) {
+    if (!nzchar(root)) {
+      stop(
+        "the package has no model library (`system.file(\"modeldb\", package = \"nlmixr2lib\")` is empty), ",
+        "so which papers use a covariate column cannot be read",
+        call. = FALSE
+      )
+    }
+    .covariateRegisterCache$covariateUsage <- .covariateUsageFromSource(.parseModelFiles(root))
+  }
+  .covariateRegisterCache$covariateUsage
+}
+
+# What is wrong with a covariate column that has no register entry, if
+# anything. One paper's column needs no entry: its `covariateData` entry is its
+# definition. It needs one when another paper uses the name, because the two
+# must then mean the same thing by it. Short of that, the name must be an
+# upper-case identifier and the model's own entry must be a definition
+# (description, units and type).
+.unregisteredCovariateIssues <- function(nm, entry, model_name, usage = NULL) {
+  if (!grepl("^[A-Z][A-Z0-9_]*$", nm)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf("Covariate '%s' has no register entry and is not an upper-case column name.", nm),
+      "Rename it to an UPPER_SNAKE_CASE column name, or to a registered name (`data-raw/registers/covariates/`)."
+    ))
+  }
+  fields <- c("description", "units", "type")
+  # An old-style entry is a bare string, which defines none of them.
+  present <- vapply(
+    fields,
+    function(f) is.list(entry) && is.character(entry[[f]]) && any(nzchar(entry[[f]])),
+    logical(1)
+  )
+  if (!all(present)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf(
+        "Covariate '%s' has no register entry, so its covariateData entry is its only definition, and that lacks %s.",
+        nm,
+        paste0("`", fields[!present], "`", collapse = ", ")
+      ),
+      "Complete the covariateData entry, or use a registered name (`data-raw/registers/covariates/`)."
+    ))
+  }
+  if (is.null(usage)) {
+    usage <- .covariateUsage()
+  }
+  others <- setdiff(usage[[nm]] %||% character(), model_name)
+  others <- others[vapply(others, .paperOfModel, character(1)) != .paperOfModel(model_name)]
+  if (length(others)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf(
+        "Covariate '%s' has no register entry and %d model(s) of another paper use the name (%s).",
+        nm,
+        length(others),
+        paste(utils::head(others, 3L), collapse = ", ")
+      ),
+      paste(
+        "A name two papers share needs one definition: register it in",
+        "`data-raw/registers/covariates/`, or rename this column if it means something else."
+      )
+    ))
+  }
+  .emptyIssues()
+}
+
 # A template (reference "nlmixr2lib template") is self-contained: every
 # symbol its model() reads is assigned there, is a state or is an ini()
 # parameter. rxode2 lists anything else as a covariate. .checkCovariates()
@@ -1242,20 +1492,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #   paper_specific_compartment_pattern <- "^bact_"
   #     a single regex pattern matched against compartment names; if
   #     any element matches, the name is skipped
-  meta <- as.list(ui$meta)
-  paper_specific <- meta$paper_specific_compartments %||% character()
-  paper_specific_re <- meta$paper_specific_compartment_pattern %||% character()
   for (cm in cmts) {
-    if (.matchesCompartment(cm, conv)) {
-      next
-    }
-    if (length(paper_specific) > 0L && cm %in% paper_specific) {
-      next
-    }
-    if (
-      length(paper_specific_re) > 0L &&
-        any(sapply(paper_specific_re, function(p) grepl(p, cm)))
-    ) {
+    if (.matchesCompartment(cm, conv) || .isPaperSpecificCompartment(cm, ui)) {
       next
     }
     # Tailor the message: a capital-prefixed name is almost never
@@ -1309,6 +1547,19 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# TRUE when the model declares `name` as a state or output of its own, by name
+# in `paper_specific_compartments` or by a regex in
+# `paper_specific_compartment_pattern`.
+.isPaperSpecificCompartment <- function(name, ui) {
+  meta <- as.list(ui$meta)
+  declared <- meta$paper_specific_compartments %||% character()
+  patterns <- meta$paper_specific_compartment_pattern %||% character()
+  if (is.character(declared) && name %in% declared) {
+    return(TRUE)
+  }
+  is.character(patterns) && any(vapply(patterns, function(p) grepl(p, name), logical(1)))
+}
+
 .checkObservation <- function(ui, conv) {
   issues <- .emptyIssues()
   pred <- ui$predDf
@@ -1335,8 +1586,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # register nor the Cc/C<cmt> concentration aliases can cover them; per
     # the 2026-09-11 maintainer ruling the shape itself is canonical rather
     # than each endpoint needing a hand-added register entry.
+    # An output the model declares as its own needs no register entry, as a
+    # state does not.
     is_canon_pd <- .matchesCompartment(obs, conv) ||
       .matchesProbOutput(obs, conv) ||
+      .isPaperSpecificCompartment(obs, ui) ||
       startsWith(obs, "Cc_") ||
       (startsWith(obs, "C") && nchar(obs) > 1 && .matchesCompartment(substr(obs, 2, nchar(obs)), conv))
     if (!is_canon_pd) {
@@ -1358,10 +1612,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
             paste0(
               "Rename to '%s' for plasma-drug-concentration outputs; use ",
               "'prob_<endpoint>' (lowercase, e.g. prob_orr_central) for a ",
-              "landmark exposure-response event probability in [0, 1]; or ",
-              "register the PD output name as a canonical compartment in ",
-              "data-raw/registers/compartments/ if it is a recurring ",
-              "paper-mechanistic endpoint."
+              "landmark exposure-response event probability in [0, 1]; ",
+              "declare an output only this paper uses in ",
+              "`paper_specific_compartments`; or register the PD output name ",
+              "as a canonical compartment in data-raw/registers/compartments/ ",
+              "if another paper uses it too."
             ),
             conv$observationVar
           )
@@ -2663,12 +2918,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 # The issue for a parameter name that abbreviates a body place or numbers a
-# depot. A name in unregistered-parameter-names.txt shipped before the rule, so
-# it is reported as a warning; any other is an error.
-.abbreviatedNameIssue <- function(name, spelled, grandfathered) {
+# depot.
+.abbreviatedNameIssue <- function(name, spelled) {
   .issue(
     "abbreviated_parameter",
-    if (grandfathered) "warning" else "error",
+    "error",
     name,
     sprintf(
       "Parameter '%s' abbreviates a body place or numbers a depot; the spelled-out form is '%s'.",
@@ -2683,15 +2937,95 @@ checkModelConventions <- function(model, verbose = TRUE) {
   )
 }
 
+# The Greek letter an unregistered parameter name leads with, after an optional
+# transform prefix, or NA. A letter or its abbreviation counts when it stands
+# alone, before `_`, a digit or a capital (`betaAT`), or fused to `max`, `min`
+# or `pop` (`phimax`, `alphapop`). A letter written in full also counts fused to
+# anything (`lambdap`, `gammaent`); an abbreviation does not, since `lamp` is
+# `l` + `amp` and `gamble` is a word. `lam_x` is lambda and not `l` + `am_x`, so
+# the name is read with and without its prefix. A name that begins with one of
+# `greekLedNames` (`beta_cell_mass`) is biology's own and not a symbol.
+.greekLedName <- function(name, conv) {
+  # Longest first: `logit` before the `l` it begins with. `log10_beta` is a
+  # symbol on a log scale that the register's stems do not read as a prefix.
+  prefixes <- c(conv$transformPrefixes, "log10_", "log2_", "log_")
+  prefixes <- prefixes[order(-nchar(prefixes))]
+  prefix <- paste0("^(", paste(prefixes, collapse = "|"), ")(?=.)")
+  # `Omega` and `Delta_x` are the letter too.
+  tokens <- paste0("[", toupper(substr(conv$greekLetterTokens, 1L, 1L)), substr(conv$greekLetterTokens, 1L, 1L), "]")
+  tokens <- paste0(tokens, substring(conv$greekLetterTokens, 2L))
+  full <- tokens[nchar(conv$greekLetterTokens) >= 4L]
+  letter <- paste0(
+    "^(?:(",
+    paste(tokens, collapse = "|"),
+    ")(?:$|_|[0-9]|[A-Z]|(?:max|min|pop)$)|(",
+    paste(full, collapse = "|"),
+    ")[a-z])"
+  )
+  named <- paste0("^(", paste(conv$greekLedNames, collapse = "|"), ")s?($|_)")
+  # A registered state or analyte is a word, whatever it begins with.
+  words <- tolower(c(conv$compartments, conv$registeredMetabolites))
+  for (form in unique(c(name, sub(prefix, "", name, perl = TRUE)))) {
+    hit <- regmatches(form, regexec(letter, form, perl = TRUE))[[1L]]
+    isWord <- grepl(named, form) || tolower(sub("_.*$", "", form)) %in% words
+    if (length(hit) > 0L && !isWord) {
+      return(tolower(hit[-1L][nzchar(hit[-1L])][[1L]]))
+    }
+  }
+  NA_character_
+}
+
+# The Greek letter a random effect is named for when no fixed effect of the
+# model owns its stem, or NA. `etalcl` and the shared `etalcl` of `lcl_fed` and
+# `lcl_fasted` are read through their parameter; `etaalpha` beside a renamed
+# parameter has only the symbol left.
+.greekLedRandomEffect <- function(name, thetas, conv) {
+  # A between-study, between-arm or between-occasion effect names its level
+  # before the parameter: `eta_study_lcl`, `etaiov_lcl_2`.
+  stem <- sub("^(etaiov_|eta_(study|arm|isv|trial)_|eta_?|iov_|bsv_|bov_)", "", name)
+  # `etacl` beside `lcl` is written on the back-transformed name.
+  prefix <- paste0("^(", paste(conv$transformPrefixes, collapse = "|"), ")(?=.)")
+  known <- unique(c(thetas, sub(prefix, "", thetas, perl = TRUE)))
+  owned <- FALSE
+  for (s in unique(c(stem, sub("_[0-9]+$", "", stem)))) {
+    owned <- owned || any(known == s | startsWith(known, paste0(s, "_")))
+  }
+  if (owned || !nzchar(stem)) {
+    return(NA_character_)
+  }
+  .greekLedName(stem, conv)
+}
+
+.greekNameIssue <- function(name, letter, what = "Parameter") {
+  .issue(
+    "greek_parameter",
+    "error",
+    name,
+    sprintf(
+      "%s '%s' is named for a symbol ('%s'), which means unrelated things in different papers.",
+      what,
+      name,
+      letter
+    ),
+    paste(
+      "Name it for what the quantity is (`hill_<x>`, `pow_<x>`, `kdeath_<x>`, `kdecay_<x>`, `haz_rate`, ...),",
+      "or use the registered name for that quantity, and keep the paper's symbol in the label();",
+      "a random effect takes `eta` plus its parameter's name.",
+      "A `paper_specific_parameters` declaration does not cover a symbol. A name biology itself",
+      "writes with a letter (`beta_cell`, `mu_opioid`) is listed in `greekLedNames` in R/conventions.R."
+    )
+  )
+}
+
 # Parameter registration -------------------------------------------------------
 #
 # Every fixed effect in ini() must be covered by data-raw/registers/parameters/ (see
 # .isRegisteredParameterName() for what "covered" means). Nothing else checks
 # this: .checkParameterNames() classifies a name by its shape (log prefix, eta
-# pairing, residual grammar), so any `l<anything>` passed. Names that shipped
-# before this rule are listed in inst/references/unregistered-parameter-names.txt
-# and reported at info severity; any other unregistered name is an error, so a
-# new stem cannot reach the library without a register entry.
+# pairing, residual grammar), so any `l<anything>` passed. A name the model
+# declares in `paper_specific_parameters` is reported at info severity; any
+# other unregistered name is an error, so a new stem cannot reach the library
+# without a register entry or a declaration.
 .checkParameterRegistration <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
@@ -2707,15 +3041,21 @@ checkModelConventions <- function(model, verbose = TRUE) {
   # A retired name is reported, with its replacement, by .checkDeprecatedNames().
   thetas <- setdiff(thetas, names(conv$renamedParameters))
   stems <- .registeredParameterStems()
-  known <- .loadUnregisteredParameterNames()
   paperSpecific <- .paperSpecificParameterMatcher(ui)
+  etas <- unique(ini$name[!is.na(ini$neta1) & ini$neta1 == ini$neta2])
+  for (nm in etas) {
+    greek <- .greekLedRandomEffect(nm, thetas, conv)
+    if (!is.na(greek)) {
+      issues <- rbind(issues, .greekNameIssue(nm, greek, what = "Random effect"))
+    }
+  }
   for (nm in thetas) {
     # Asked before the registration question, because an abbreviated name can
     # pass that one: `kp_bm` is a member of the registered `kp_<tissue>`, and a
     # declaration would admit `vbc`.
     spelled <- .spelledOutParameterName(nm, stems)
     if (!is.na(spelled)) {
-      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled, nm %in% known))
+      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled))
       next
     }
     if (.isRegisteredParameterName(nm, conv, stems)) {
@@ -2736,29 +3076,22 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # produces `hint` above. That lookup is advisory and demonstrably loose --
     # it answers `vmax_peripheral1` for `tmax` and `k_backflow` for `lk` -- so
     # promoting it to an error would fail builds on names it got wrong.
-    #
-    # A name already in unregistered-parameter-names.txt shipped before this
-    # check existed, and about 270 of them collide. Failing the build on those
-    # would retire working models for a rename nobody has scheduled, so they are
-    # reported as the debt they are and the error is reserved for new names.
     collision <- .parameterNearMiss(nm, conv, stems)
     if (!is.na(collision)) {
-      grandfathered <- nm %in% known
       issues <- rbind(
         issues,
         .issue(
           "parameter_collision",
-          if (grandfathered) "warning" else "error",
+          "error",
           nm,
           sprintf(
             paste(
               "Parameter '%s' is not registered but is the registered '%s' spelled",
               "differently: the two agree once case, a `l` / `logit` / `probit` prefix",
-              "and `_` are set aside.%s"
+              "and `_` are set aside."
             ),
             nm,
-            collision,
-            if (grandfathered) " It shipped before this check existed." else ""
+            collision
           ),
           sprintf(
             paste(
@@ -2771,6 +3104,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
           )
         )
       )
+      next
+    }
+    greek <- .greekLedName(nm, conv)
+    if (!is.na(greek)) {
+      issues <- rbind(issues, .greekNameIssue(nm, greek))
       next
     }
     # The model declared this name as one its own mechanism contributes.
@@ -2797,26 +3135,6 @@ checkModelConventions <- function(model, verbose = TRUE) {
       )
       next
     }
-    if (nm %in% known) {
-      issues <- rbind(
-        issues,
-        .issue(
-          "unregistered_parameter",
-          "info",
-          nm,
-          sprintf(
-            "Parameter '%s' has no entry in data-raw/registers/parameters/; it predates the registration rule.%s",
-            nm,
-            hint
-          ),
-          paste(
-            "Register its stem in data-raw/registers/parameters/, or rename it to a",
-            "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
-          )
-        )
-      )
-      next
-    }
     issues <- rbind(
       issues,
       .issue(
@@ -2832,9 +3150,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
           hint
         ),
         paste(
-          "Use a registered name, or add an entry for the new stem to",
-          "data-raw/registers/parameters/ (canonical name, Type, Role, source",
-          "aliases, example models)."
+          "Use a registered name; declare a name only this paper uses in",
+          "`paper_specific_parameters`; or add an entry for a stem other papers",
+          "share to data-raw/registers/parameters/."
         )
       )
     )
@@ -2851,17 +3169,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
   lapply(files, parse, keep.source = FALSE)
 }
 
-# The body of the `ini` or `model` block of `model`, a function assigned in
-# `exprs` (one element of .parseModelFiles()), or NULL when it has none.
+# The body of the `ini` or `model` block among .modelFileStatements(), or NULL
+# when the model has none.
 .modelFileBlock <- function(exprs, block) {
-  for (e in exprs) {
-    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
-    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
-      for (st in as.list(fn[[3L]])) {
-        if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
-          return(st[[2L]])
-        }
-      }
+  for (st in .modelFileStatements(exprs)) {
+    if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
+      return(st[[2L]])
     }
   }
   NULL
@@ -2869,9 +3182,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Fixed-effect names assigned in the ini() block of every model of `exprs`
 # (see .parseModelFiles()), read from the source without building the model.
-# Used to keep unregistered-parameter-names.txt honest; it agrees with the
-# iniDf thetas the check above reads because ini() binds thetas only by `<-` /
-# `=`.
+# It agrees with the iniDf thetas the check above reads, because ini() binds
+# thetas only by `<-` / `=`.
 .iniAssignedNames <- function(exprs) {
   nms <- lapply(exprs, function(x) {
     unique(unlist(lapply(as.list(x), .iniBlockAssignedNames)))
@@ -2885,9 +3197,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # The parameter declarations every model of `exprs` carries, read from the
 # source as .iniAssignedNames() reads its ini() names. The check itself reads
-# the same declaration from `ui$meta`; this is for the test that keeps
-# unregistered-parameter-names.txt honest, which must be able to tell a
-# declared name from an undeclared one without building every model.
+# the same declaration from `ui$meta`; this is for the library-wide tests and
+# tools, which must be able to tell a declared name from an undeclared one
+# without building every model.
 #
 # Returns the explicit names and the patterns separately, per model, because a
 # declaration is per model: a name declared by one model says nothing about the
@@ -4063,6 +4375,17 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # The directory of the internal articles of the package source tree `packageDir`,
 # or NULL when it has none.
+# Where the article a model's `vignette` field names may be, relative to the
+# package root: these are the only files .checkNestingAssertion() reads besides
+# the model. None when the model names no article.
+.nestingArticleCandidates <- function(vignette) {
+  named <- is.character(vignette) && length(vignette) == 1L && !is.na(vignette) && nzchar(vignette)
+  if (!named) {
+    return(character())
+  }
+  file.path(c("vignettes/articles", "vignettes"), paste0(vignette, ".Rmd"))
+}
+
 .nestingArticleDir <- function(packageDir) {
   dir <- file.path(packageDir, "vignettes", "articles")
   if (dir.exists(dir)) dir else NULL
@@ -4174,12 +4497,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
     ))
   }
   vignette <- ui$meta$vignette
-  has_vignette <- is.character(vignette) && length(vignette) == 1L && !is.na(vignette) && nzchar(vignette)
-  article <- NA_character_
-  if (has_vignette) {
-    candidates <- file.path(c(articleDir, dirname(articleDir)), paste0(vignette, ".Rmd"))
-    article <- candidates[file.exists(candidates)][1L]
-  }
+  candidates <- file.path(packageDir, .nestingArticleCandidates(vignette))
+  has_vignette <- length(candidates) > 0L
+  article <- candidates[file.exists(candidates)][1L]
   suggestion <- paste(
     "In the model's article, call",
     "`nlmixr2lib:::assertDrawsPerLevel(sim, eta = \"<eta>\", by = \"<G>\")` on the",

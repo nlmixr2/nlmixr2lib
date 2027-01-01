@@ -97,16 +97,16 @@ model, e.g. `readModelDb("Kowalski_2008_SC75416_painrelief")()$population`.
 | `lkplacebo` (gamma, 1/h) | log(0.386) | log(0.579) | Table 1 |
 | `logit_placebo_t24` (theta_2) | 1.55 | -- | Table 1, equation (2) |
 | `slope_placebo` (theta_3, 1/h) | -- | 0.143 | Table 1, equation (3) |
-| `ltslope_placebo` (tau, h) | -- | log(13.2) | Table 1, equation (3) |
+| `ltlag_slope_placebo` (tau, h) | -- | log(13.2) | Table 1, equation (3) |
 | `lemax` (Emax) | log(9.69) | log(5.71) | Table 1 |
 | `lec50_sc75416` (ng/mL) | log(5500) | log(5500), fixed | Table 1 Model IA; Results, clinical trial simulations |
 | `lec50_rofecoxib` (ng/mL) | log(284) | -- | Table 1 |
 | `lec50_valdecoxib` (ng/mL) | -- | log(68.1) | Table 1 |
 | `lec50_ibuprofen` (ng/mL) | -- | log(6840) | Table 1 |
 | `etalogite0` (omega^2) | 6.51 | 6.49 | Table 1 |
-| `chi_time` (chi) | 0, fixed | 0, fixed | equation (1); not reported |
+| `pow_time_iiv` (chi) | 0, fixed | 0, fixed | equation (1); not reported |
 | `llambda_drop_pr0..4` (1/h) | log of 0.834, 0.148, 0.0275, 0.00419, 0.00273 | log of 1.31, 0.246, 0.0446, 0.00668, 0.000958 | Table 2 |
-| `kappa_drop` (1/h) | 0, fixed | 0.0470 | Table 2; Results ('k converged to zero') |
+| `slope_time_haz_drop` (1/h) | 0, fixed | 0.0470 | Table 2; Results ('k converged to zero') |
 | Rofecoxib PK for `CP_ROFECOXIB_NGML` | ka 0.781 1/h, CL/F 4.43 L/h, V/F 111 L | -- | Methods, below equation (4) |
 | SC-75416 oral-solution profile for `CP_SC75416_NGML` | digitised median, 60 mg | same | Figure 2, left panel |
 
@@ -348,7 +348,7 @@ to the random-effect exponent $\chi$, which the paper does not report.
 Equation (1) multiplies the random effect by $t^{\chi}$, "a variance scale
 parameter to allow for interpatient variability to depend on time", but
 Table 1 lists only $\omega^2$ for either model. The model files therefore hold
-`chi_time` at 0 (a time-constant variance). The unconditional TOTPAR6
+`pow_time_iiv` at 0 (a time-constant variance). The unconditional TOTPAR6
 depends on the PR model alone, so it isolates $\chi$. With $\chi = 0$,
 Model IA matches Figure 6 at every dose. Model IIA does not: it is too low on
 placebo and too high at the highest doses. A positive $\chi$ shrinks the
@@ -361,7 +361,7 @@ chi_doses <- c(0, 30, 60, 120, 180, 360)
 chi_pub <- published$iia_uncond_pub[match(chi_doses, published$dose)]
 chi_rows <- list()
 for (chi in chi_values) {
-  mod_chi <- suppressMessages(rxode2::ini(mod_iia, chi_time = chi))
+  mod_chi <- suppressMessages(rxode2::ini(mod_iia, pow_time_iiv = chi))
   u <- vapply(chi_doses, function(d) {
     cv <- no_drug_iia(times_6h)
     cv$CP_SC75416_NGML <- conc_sc75416(times_6h, d)
@@ -393,8 +393,8 @@ stopifnot(
 A value of $\chi$ near 0.25 brings Model IIA onto Figure 6 at every dose,
 which suggests that the fitted Model IIA had a non-zero $\chi$ that Table 1
 omits. The value is not published, so the packaged model keeps
-`chi_time = 0`. A user who wants the back-solved behaviour can set it with
-`rxode2::ini(mod, chi_time = 0.25)`.
+`pow_time_iiv = 0`. A user who wants the back-solved behaviour can set it with
+`rxode2::ini(mod, pow_time_iiv = 0.25)`.
 
 ## Dropout window
 
@@ -554,7 +554,7 @@ as the paper defines it.
 
 * **chi.** Equation (1) scales the random effect by $t^{\chi}$, but Table 1
   gives no value of $\chi$ for either model. The model files hold
-  `chi_time = fixed(0)`. That reproduces Model IA/IB, but it leaves
+  `pow_time_iiv = fixed(0)`. That reproduces Model IA/IB, but it leaves
   Model IIA/IIB placebo TOTPAR6 about 7% (unconditional) and 14% (LOCF) below
   the paper. A back-solved $\chi \approx 0.25$ removes most of the gap (see
   above). It is reported here but not used.

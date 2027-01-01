@@ -88,6 +88,19 @@ Wu_2025_paracetamol <- function() {
     notes = "Pooled retrospective + prospective IV/rectal PCM/propacetamol PK data; plasma observations for all datasets, urine observations also collected for datasets 1, 3, and 5. 6428 total observations. Demographics from Tables 1-2 of Wu 2025."
   )
 
+  paper_specific_parameters <- c(
+    "lvpp",
+    "lclbirth_gluc",
+    "lclbirth_sulf",
+    "lclbirth_cysmer",
+    "lfrn_pcm",
+    "lfrn_gluc",
+    "lf_gluc_adult",
+    "lfrn_sulf",
+    "lfrn_cysmer",
+    "lclbirth_gfr"
+  )
+
   ini({
     # =====================================================================
     # PCM disposition (Table 3, "Paracetamol" block).

@@ -84,10 +84,10 @@ two-stage summary), not population typical values.
 | Portal-vein curve | convolution of `C_HA` with `h(t) = beta / (beta + t)^2` | Eqs. 1-2 |
 | Dual input | `C_in = fHA * C_HA + fPV * C_PV` | Eq. 3 |
 | `fvasc_liver` (Vb) | 0.25 (fixed) | Methods, after Eq. 7 and Eq. 11 |
-| `fha`, `fpv` | 0.25, 0.75 (fixed) | Methods, after Eq. 3 |
+| `f_hepatic_artery`, `f_portal_vein` | 0.25, 0.75 (fixed) | Methods, after Eq. 3 |
 | `kinf_liver_*` (k1), `keff_liver_*` (k2), `kbile_*` (k3) | four scan-condition means per model | Tables I-IV, Mean +/- SD rows |
 | `ktr_bile_*` (k5) | four scan-condition means (4C only) | Tables II, IV |
-| `beta_pv_*` (beta) | four scan-condition means (DIF only) | Tables I-IV |
+| `thalf_portal_vein_*` (beta) | four scan-condition means (DIF only) | Tables I-IV |
 | Residual error | none reported (weighted least squares, Eqs. 21-24); fixed to 0 | Methods |
 
 # Source tables
@@ -167,7 +167,7 @@ cell by cell with the means table above.
 ```{r ini-equals-printed}
 models <- c("3c_aif", "3c_dif", "4c_aif", "4c_dif")
 stem <- function(m) paste0("HernandezLozano_2019_erlotinib_", m)
-ini_name <- c(k1 = "kinf_liver", k2 = "keff_liver", k3 = "kbile", k5 = "ktr_bile", beta = "beta_pv")
+ini_name <- c(k1 = "kinf_liver", k2 = "keff_liver", k3 = "kbile", k5 = "ktr_bile", beta = "thalf_portal_vein")
 cond_suffix <- c("erl.bl" = "erlbl", "erl.post" = "erlpost", "rif.bl" = "rifbl", "rif.post" = "rifpost")
 
 ini_check <- do.call(rbind, lapply(models, function(m) {
@@ -345,7 +345,7 @@ make_events <- function(study, erl, rif, vliver = 1650, vebdgb = 40) {
   )
 }
 mod_4c_dif <- rxode2::rxode2(readModelDb(stem("4c_dif")))
-mod_p30 <- rxode2::ini(mod_4c_dif, beta_pv_erlpost = 1.050)
+mod_p30 <- rxode2::ini(mod_4c_dif, thalf_portal_vein_erlpost = 1.050)
 sim_pv <- rxSolve(mod_p30, make_events(0, 1, 0), returnType = "data.frame",
                   atol = 1e-10, rtol = 1e-10)
 
@@ -461,11 +461,11 @@ lines were digitised from Supplemental Fig. 5c.
 p30 <- list(
   "3c_aif" = c(kinf_liver_erlpost = 2.080, keff_liver_erlpost = 0.137, kbile_erlpost = 0.0001),
   "3c_dif" = c(kinf_liver_erlpost = 3.585, keff_liver_erlpost = 0.092, kbile_erlpost = 0.0002,
-               beta_pv_erlpost = 2.154),
+               thalf_portal_vein_erlpost = 2.154),
   "4c_aif" = c(kinf_liver_erlpost = 2.606, keff_liver_erlpost = 0.189, kbile_erlpost = 0.002,
                ktr_bile_erlpost = 0.003),
   "4c_dif" = c(kinf_liver_erlpost = 4.000, keff_liver_erlpost = 0.140, kbile_erlpost = 0.006,
-               ktr_bile_erlpost = 0.002, beta_pv_erlpost = 1.050)
+               ktr_bile_erlpost = 0.002, thalf_portal_vein_erlpost = 1.050)
 )
 published_peak <- c("3c_aif" = NA, "3c_dif" = 48.4, "4c_aif" = 56.1, "4c_dif" = 55.3)
 p30_tab <- do.call(rbind, lapply(models, function(m) {

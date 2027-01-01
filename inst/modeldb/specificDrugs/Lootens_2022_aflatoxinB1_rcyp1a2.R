@@ -99,7 +99,7 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     label("Maximum velocity of aflatoxin B1 depletion in recombinant CYP1A2 bactosomes; pmol/min/pmol CYP1A2 (pmol/min/pmol)") # Discussion: Vmax = 199 pmol/min/pmol P450 (Table 3 expresses per mg protein using 52 pmol/mg: 10.4 nmol/(mg.min))
 
     # ---- Assay design and ISEF / IVIVE scaling constants ----
-    cyp_inc <- fixed(10)
+    conc_cyp_incubation <- fixed(10)
     label("Recombinant CYP1A2 concentration of the kinetic incubation (pmol/mL)") # Methods 'Sample preparation and clean-up Km-Vmax-experiments': 50 uL of 50 pmol/mL achieving 10 pmol/mL final
     abund_cyp1a2 <- fixed(52)
     label("Hepatic microsomal CYP1A2 abundance, SimCYP default; per mg protein (pmol/mg)") # Results: CYP1A2 abundance = 52 pmol/mg protein (SimCYP)
@@ -113,9 +113,9 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     label("Microsomal protein per gram of human liver (mg/g)") # Methods 'Applied formulas', Eq. 2: MPPGL = 40 mg/g (Kazmi 2015)
     liverwt <- fixed(1650)
     label("Human liver weight (g)") # Methods 'Applied formulas', Eq. 2: LW = 1,650 g (Kazmi 2015)
-    fumic <- fixed(0.9399)
+    fu_microsomes <- fixed(0.9399)
     label("Fraction of aflatoxin B1 unbound in microsomal incubation, SimCYP Eq. 3 neutral-compound estimate (unitless)") # Results, Eq. 3: fu,mic = 0.9399 (Table 5 rounds to 0.940)
-    fub <- fixed(0.160)
+    fu_blood <- fixed(0.160)
     label("Fraction of aflatoxin B1 unbound in human blood, taken from Gilbert-Sandoval 2020 (unitless)") # Results, Table 5: fu,B = 0.160 (Gilbert-Sandoval et al. 2020)
     bpr <- fixed(1.03)
     label("Blood-to-plasma concentration ratio of aflatoxin B1, SimCYP estimate (unitless)") # Table 5: B:P = 1.03 (SimCYP)
@@ -132,12 +132,12 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     #    (pmol/min/pmol) and first-order substrate depletion rate constant kdep
     #    (1/min; Figure 3F, Youdim and Dodia 2010).
     v_dep <- vmax_cyp1a2 * aflatoxinB1 / (km_cyp1a2 + aflatoxinB1)
-    kdep <- (vmax_cyp1a2 / (km_cyp1a2 + aflatoxinB1)) * cyp_inc / 1000
+    kdep <- (vmax_cyp1a2 / (km_cyp1a2 + aflatoxinB1)) * conc_cyp_incubation / 1000
 
     # 2. Volumetric depletion ODE (uM/min).
     #    vmax_cyp1a2 [pmol/(min*pmol)] * cyp_inc [pmol/mL] = pmol/(min*mL);
     #    dividing by 1000 converts to uM/min.
-    rate_dep <- v_dep * cyp_inc / 1000
+    rate_dep <- v_dep * conc_cyp_incubation / 1000
     d/dt(aflatoxinB1) <- -rate_dep
 
     # 3. Complete ISEF + IVIVE cascade (Equations 1, 2, 4, 6-8, 10; Tables 3, 5).
@@ -151,11 +151,11 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
 
     #    Whole-liver intrinsic, unbound intrinsic, and AAF-corrected clearances (L/h).
     clh_int <- clint_in_vitro_isef * mppgl * liverwt * 60 * 1e-6
-    clh_u_int <- clh_int / fumic
-    clh_u_int_aaf <- clh_u_int * aaf_cyp1a2
+    clh_int_unbound <- clh_int / fu_microsomes
+    clh_int_aaf_unbound <- clh_int_unbound * aaf_cyp1a2
 
     #    Eq. 10: Well-stirred whole-liver hepatic blood clearance (L/h).
-    clh_b <- q_hepatic * fub * clh_u_int_aaf / (q_hepatic + fub * clh_u_int_aaf)
+    clh_b <- q_hepatic * fu_blood * clh_int_aaf_unbound / (q_hepatic + fu_blood * clh_int_aaf_unbound)
 
     #    Whole-liver hepatic plasma clearance (L/h; Table 5: CLH,P = CLH,B * B:P).
     clh_p <- clh_b * bpr

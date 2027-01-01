@@ -63,13 +63,13 @@ removed. Parameter values are from Dataset EV1 (MSB-19-8838).
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(pInh)` plasma; `d/dt(bInh)` brain; `d/dt(Inh)` cytoplasm; `d/dt(nInh)` nucleus | n/a | Appendix Equation S1, "Kinetics and dynamics of PF-670462"; Table EV1 (states) |
-| `uinp` (plasma clearance rate constant) | 2 /h | Dataset EV1 |
+| `kel` (plasma clearance rate constant) | 2 /h | Dataset EV1 |
 | `nlpin` (plasma -> brain) | 1 /h | Dataset EV1 |
 | `nepin` (brain -> plasma) | 1 /h | Dataset EV1 (assumed equal to `nlpin`; Fig EV1A) |
 | `nlbin` (brain -> cytoplasm) | 0.15 /h | Dataset EV1 |
 | `nebin` (cytoplasm -> brain) | 23 /h | Dataset EV1 |
-| `nlin` (cytoplasm -> nucleus) | 0.533 /h | Dataset EV1 |
-| `nein` (nucleus -> cytoplasm) | 0.192 /h | Dataset EV1 |
+| `k_cytoplasm_nucleus` (cytoplasm -> nucleus) | 0.533 /h | Dataset EV1 |
+| `k_nucleus_cytoplasm` (nucleus -> cytoplasm) | 0.192 /h | Dataset EV1 |
 | `prodi` (10 mpk free-plasma dose concentration) | 6562.5 nM | Dataset EV1 (scales linearly with dose; entered via the event table) |
 
 # Virtual cohort

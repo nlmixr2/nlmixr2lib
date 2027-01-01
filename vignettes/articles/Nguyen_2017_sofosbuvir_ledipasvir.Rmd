@@ -88,20 +88,20 @@ The regimen enters through three indicators (all 0 = SOF + RBV):
 | Infectious virus, Model 2 | `vl_inf_m2` | Supplementary Eqs. 12-14 |
 | Cure boundary 6.7e-5 IU/mL | used in this article | Methods, Predicting SVR rates |
 | $\log_{10} V_0$ | `llog10rbase` = log(5.96) | Table 1 (5.96, RSE 1%) |
-| $c$ | `lc` = log(14.4) /day | Table 1 |
-| $\delta$ SOF + RBV or SOF + LDV + GS-9451 | `ldelta` = log(0.198) /day | Table 1 |
-| $\delta$ SOF + LDV $\pm$ GS-9669 | `cov_trt_ledipasvir_delta` = log(0.141/0.198) | Table 1 (0.141, p = 0.0025) |
-| $T_{lag}$ | `ltau` = log(0.071) day | Table 1 |
-| $\alpha$ | `lalpha_r` = log(40) /day, fixed | Table 1 |
-| $\rho$ | `lrho` = log(4.44) /day | Table 1 |
-| $\mu$ | `lmu` = log(0.87) /day | Table 1 |
-| $\kappa$ | `lkappa` = log(1), fixed | Table 1; Methods |
-| $\varepsilon_\alpha$ SOF + RBV / SOF + LDV $\pm$ DAA | `logiteps_alpha` = logit(0.9996); `cov_trt_ledipasvir_eps_alpha` = logit(0.98) - logit(0.9996) | Table 1 |
-| $\varepsilon_s$ SOF + LDV $\pm$ DAA / SOF + RBV | `logiteps_s` = logit(0.997); 0 for SOF + RBV | Table 1; Methods |
+| $c$ | `lkel_virus` = log(14.4) /day | Table 1 |
+| $\delta$ SOF + RBV or SOF + LDV + GS-9451 | `lkdeath_infected` = log(0.198) /day | Table 1 |
+| $\delta$ SOF + LDV $\pm$ GS-9669 | `cov_trt_ledipasvir_kdeath_infected` = log(0.141/0.198) | Table 1 (0.141, p = 0.0025) |
+| $T_{lag}$ | `ltlag_effect` = log(0.071) day | Table 1 |
+| $\alpha$ | `lkprod_vrna` = log(40) /day, fixed | Table 1 |
+| $\rho$ | `lk_assembly_secretion` = log(4.44) /day | Table 1 |
+| $\mu$ | `lkdeg_vrna` = log(0.87) /day | Table 1 |
+| $\kappa$ | `lsf_kdeg_vrna` = log(1), fixed | Table 1; Methods |
+| $\varepsilon_\alpha$ SOF + RBV / SOF + LDV $\pm$ DAA | `logitefficacy_rna_production` = logit(0.9996); `cov_trt_ledipasvir_efficacy_rna_production` = logit(0.98) - logit(0.9996) | Table 1 |
+| $\varepsilon_s$ SOF + LDV $\pm$ DAA / SOF + RBV | `logitefficacy_assembly_secretion` = logit(0.997); 0 for SOF + RBV | Table 1; Methods |
 | $p_0$ | `finf0` = 0.01, fixed | Methods; Table 2 |
-| $\lambda$ at $p_0$ = 1% | `llambda_finf` = log(0.166); `cov_trt_radalbuvir_lambda_finf` = log(0.247/0.166); `cov_trt_vedroprevir_lambda_finf` = log(0.217/0.166); 0 for SOF + RBV | Table 2 |
+| $\lambda$ at $p_0$ = 1% | `lkdecay_finf` = log(0.166); `cov_trt_radalbuvir_kdecay_finf` = log(0.247/0.166); `cov_trt_vedroprevir_kdecay_finf` = log(0.217/0.166); 0 for SOF + RBV | Table 2 |
 | $p_I$ (Model 2) | `lfinf_m2` = log(9.5e-7); `cov_trt_radalbuvir_finf_m2` = log(3.5e-7/9.5e-7); `cov_trt_vedroprevir_finf_m2` = log(1.2e-6/9.5e-7) | Table S3 |
-| Between-subject SDs | `etallog10rbase` 0.133, `etalc` 0.919, `etaldelta` 0.608, `etalrho` 0.75, `etalogiteps_alpha` 1.02, `etalogiteps_s` 0.852 (variances are the squares) | Table 1, Variability column |
+| Between-subject SDs | `etallog10rbase` 0.133, `etalkel_virus` 0.919, `etalkdeath_infected` 0.608, `etalk_assembly_secretion` 0.75, `etalogitefficacy_rna_production` 1.02, `etalogitefficacy_assembly_secretion` 0.852 (variances are the squares) | Table 1, Variability column |
 | Residual SD on log10 HCV RNA | `fixed(0)` | not reported (see Assumptions) |
 
 ```{r helpers}
@@ -141,9 +141,9 @@ lambda_tab2 <- tibble::tribble(
 p0_params <- function(row) {
   c(
     finf0 = row$p0,
-    llambda_finf = log(row$lam_ldv),
-    cov_trt_radalbuvir_lambda_finf = log(row$lam_rad / row$lam_ldv),
-    cov_trt_vedroprevir_lambda_finf = log(row$lam_ved / row$lam_ldv)
+    lkdecay_finf = log(row$lam_ldv),
+    cov_trt_radalbuvir_kdecay_finf = log(row$lam_rad / row$lam_ldv),
+    cov_trt_vedroprevir_kdecay_finf = log(row$lam_ved / row$lam_ldv)
   )
 }
 
@@ -578,8 +578,8 @@ proportions (Table 2) and its simulated SVR rates (Tables S2, 3, S4 and 4).
 * **Infectious proportion.** $p_0$ and $\lambda$ were not estimated from
   data: $p_0$ was fixed at 0.1-100% and $\lambda$ calibrated per regimen to
   95% SVR. The model carries the $p_0$ = 1% row of Table 2, the paper's main
-  case; the other rows are applied by overriding `finf0`, `llambda_finf`,
-  `cov_trt_radalbuvir_lambda_finf` and `cov_trt_vedroprevir_lambda_finf`, as the
+  case; the other rows are applied by overriding `finf0`, `lkdecay_finf`,
+  `cov_trt_radalbuvir_kdecay_finf` and `cov_trt_vedroprevir_kdecay_finf`, as the
   `p0_params()` helper above does. No $\lambda$ or $p_I$ was derived for
   SOF + RBV; the model uses $\lambda$ = 0 and $p_I = p_0$ for that regimen, so
   its infectious virus is a constant fraction $p_0$ of the total.

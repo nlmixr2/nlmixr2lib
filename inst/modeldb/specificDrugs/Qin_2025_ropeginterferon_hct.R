@@ -38,12 +38,12 @@ Qin_2025_ropeginterferon_hct <- function() {
     concentration = "ug/L total serum ropeg (Cc), numerically identical to the ng/mL Qin 2025 reports; hematocrit (hct) is a unitless volume FRACTION, 0-1"
   )
 
-  paper_specific_parameters <- c("lrtot0")
+  paper_specific_parameters <- c("ltarget0_total", "ltarget_ss_total", "t_start")
 
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "serum", verified = FALSE),
-    total_target = list(
+    target_total = list(
       analyte = "ropeg target (total, free plus drug-bound binding capacity)",
       units = "ug/L (= ng/mL)",
       specimen = "serum",
@@ -140,8 +140,8 @@ Qin_2025_ropeginterferon_hct <- function() {
     ltlag   <- fixed(log(0.62))    ; label("Absorption lag time on the subcutaneous depot (day)")                      # Qin 2025 Table 2: 0.62 (RSE 0.421%)
     lcl     <- fixed(log(0.753))   ; label("Linear clearance at the median BMI of 23.1 kg/m^2 (L/day)")                  # Qin 2025 Table 2: CL 0.753 (RSE 0.846%)
     lvc     <- fixed(log(3.29))    ; label("Volume of the serum compartment (L)")                                        # Qin 2025 Table 2: Vc 3.29 (RSE 1.03%)
-    lrtot0  <- fixed(log(0.317))   ; label("Baseline maximum target binding capacity (ng/mL)")                        # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
-    lrtot_ss <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing; SS (ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
+    ltarget0_total  <- fixed(log(0.317))   ; label("Baseline maximum target binding capacity (ng/mL)")                        # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
+    ltarget_ss_total <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing; SS (ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
     lkint   <- fixed(log(0.0223))  ; label("First-order elimination rate constant of the drug-target complex (1/day)") # Qin 2025 Table 2: kint 0.0223 (RSE 0.88%)
     lkdeg   <- fixed(log(0.51))    ; label("First-order degradation rate constant of free target (1/day)")             # Qin 2025 Table 2: kdeg 0.51 (RSE 0.576%)
     lkd     <- fixed(log(0.0662))  ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")          # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)
@@ -152,7 +152,7 @@ Qin_2025_ropeginterferon_hct <- function() {
     etalka    ~ fixed(0.397837) ; label("IIV variance on log Ka")     # Qin 2025 Table 2: 69.9% CV; log(0.699^2 + 1)
     etalcl    ~ fixed(0.117435) ; label("IIV variance on log CL")     # Qin 2025 Table 2: 35.3% CV; log(0.353^2 + 1)
     etalvc    ~ fixed(0.639175) ; label("IIV variance on log Vc")     # Qin 2025 Table 2: 94.6% CV; log(0.946^2 + 1)
-    etalrtot0 ~ fixed(2.128041) ; label("IIV variance on log Rtot0")  # Qin 2025 Table 2: 272% CV; log(2.72^2 + 1)
+    etaltarget0_total ~ fixed(2.128041) ; label("IIV variance on log Rtot0")  # Qin 2025 Table 2: 272% CV; log(2.72^2 + 1)
     etalkint  ~ fixed(0.940983) ; label("IIV variance on log kint")   # Qin 2025 Table 2: 125% CV; log(1.25^2 + 1)
 
     # The PK RESIDUAL error terms of Table 2 are deliberately absent.
@@ -212,30 +212,30 @@ Qin_2025_ropeginterferon_hct <- function() {
     tlag    <- exp(ltlag)
     cl      <- exp(lcl + etalcl) * (BMI / 23.1)^cov_bmi_cl
     vc      <- exp(lvc + etalvc)
-    rtot0   <- exp(lrtot0 + etalrtot0)
-    rtot_ss <- exp(lrtot_ss)
+    target0_total   <- exp(ltarget0_total + etaltarget0_total)
+    target_ss_total <- exp(ltarget_ss_total)
     kint    <- exp(lkint + etalkint)
     kdeg    <- exp(lkdeg)
     kd      <- exp(lkd)
     kdecay  <- exp(lkdecay)
 
     tdec     <- max(t - t_start, 0)
-    rtot_cap <- rtot0 + (1 - DIS_HEALTHY) * (rtot_ss - rtot0) * (1 - exp(-kdecay * tdec))
-    ksyn     <- kdeg * rtot_cap
+    target_cap_total <- target0_total + (1 - DIS_HEALTHY) * (target_ss_total - target0_total) * (1 - exp(-kdecay * tdec))
+    ksyn     <- kdeg * target_cap_total
 
-    ctot    <- central / vc
-    disc    <- ctot - total_target - kd
-    cfree   <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
-    complex <- total_target * cfree / (kd + cfree)
+    Cc_total    <- central / vc
+    disc    <- Cc_total - target_total - kd
+    Cc_unbound   <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * Cc_total))
+    complex <- target_total * Cc_unbound / (kd + Cc_unbound)
 
-    total_target(0) <- rtot0
+    target_total(0) <- target0_total
 
     d/dt(depot)        <- -ka * depot
-    d/dt(central)      <-  ka * depot - cl * cfree - kint * complex * vc
-    d/dt(total_target) <-  ksyn - kdeg * (total_target - complex) - kint * complex
+    d/dt(central)      <-  ka * depot - cl * Cc_unbound - kint * complex * vc
+    d/dt(target_total) <-  ksyn - kdeg * (target_total - complex) - kint * complex
     alag(depot)        <- tlag
 
-    Cc <- ctot
+    Cc <- Cc_total
 
     # ================= Hematocrit layer ==============================
     rbase    <- exp(lrbase + etalrbase)

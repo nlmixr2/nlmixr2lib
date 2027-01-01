@@ -94,8 +94,8 @@ str(mod_pk()$population, give.attr = FALSE)
 | `addSd` | sqrt(0.00923) = 0.0961 mg/L | Table 2 sigma^2 |
 | `fu` (both PD models) | 0.388 | Methods, 'PK exposure values' |
 | Logistic form `1 / (1 + exp(-b0 - b1 x index))`, fAUC0-24/MIC per 10 units | -- | Figure 3 '[Model]' |
-| `cov_faucmic_eradication` | log(1.48) | Figure 3 table, odds ratio 1.48 |
-| `cov_fcmaxmic_eradication` | log(1.77) | Figure 3 table, odds ratio 1.77 |
+| `cov_aucmic_unbound_eradication` | log(1.48) | Figure 3 table, odds ratio 1.48 |
+| `cov_cmaxmic_unbound_eradication` | log(1.77) | Figure 3 table, odds ratio 1.77 |
 | `logit_ref` (fAUC0-24/MIC model) | -1.05 | Not printed; digitised from Figure 3 (below) |
 | `logit_ref` (fCmax/MIC model) | -0.84 | Not printed; digitised from Figure 3 (below) |
 

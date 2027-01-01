@@ -348,9 +348,9 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     etaiov_procSd_vent_4 ~ fixed(0.001) # shared occasion variance (NONMEM SAME)
     etaiov_procSd_vent_5 ~ fixed(0.001) # shared occasion variance (NONMEM SAME)
 
-    ltau_noise <- log(28.7)
+    ltime_constant_noise <- log(28.7)
     label("Kalman-filter process noise correlation time constant tau (min)") # Table 3: tau = 28.7 +/- 2.7 min (9.3% RSE)
-    etaltau_noise ~ fixed(0.001) # Table 3: tau omega^2 = 0.001 (3.2% CV)
+    etaltime_constant_noise ~ fixed(0.001) # Table 3: tau omega^2 = 0.001 (3.2% CV)
   })
 
   model({
@@ -455,9 +455,9 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     #   [R]  = (1 - RL_op) / (1 + effect_fentanyl / ec50_fentanyl)
     #   [FR] = (1 - RL_op) * (effect_fentanyl / ec50_fentanyl) / (1 + effect_fentanyl / ec50_fentanyl)
     fent_ratio <- effect_fentanyl / ec50_fentanyl
-    r_free <- (1 - RL_op) / (1 + fent_ratio)
+    target_unbound <- (1 - RL_op) / (1 + fent_ratio)
     fr <- (1 - RL_op) * fent_ratio / (1 + fent_ratio)
-    d/dt(RL_op) <- kon * effect * r_free - koff * RL_op
+    d/dt(RL_op) <- kon * effect * target_unbound - koff * RL_op
 
     # 7. Linear transduction to isohypercapnic minute ventilation (L/min)
     # Floored at zero (apnea) as the simulation analogue of M3 censoring.
@@ -475,8 +475,8 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
       exp(etaaddSd_vent + iov_addSd_vent)
     sigma_nu_vent <- exp(lprocSd_vent + etalprocSd_vent + iov_procSd_vent) *
       (1 + (cov_occ_procSd_vent - 1) * occ_gt1)
-    tau_noise <- exp(ltau_noise + etaltau_noise)
-    sd_vent <- sqrt(sigma_vent^2 + sigma_nu_vent^2 * tau_noise / 2)
+    time_constant_noise <- exp(ltime_constant_noise + etaltime_constant_noise)
+    sd_vent <- sqrt(sigma_vent^2 + sigma_nu_vent^2 * time_constant_noise / 2)
 
     Cc ~ lnorm(expSd)
     Cc_fentanyl ~ lnorm(expSd_fentanyl)

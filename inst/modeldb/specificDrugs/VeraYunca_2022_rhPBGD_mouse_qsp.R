@@ -30,17 +30,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
   # where `vCc_phe = 0.78 L/kg` directly yields plasma concentration in mg/L.
   paper_specific_parameters <- c(
     "vCc_phe",
-    "gamma_heme",
-    "gamma_pbgd",
-    "gamma_ala",
-    "gamma_pbg",
-    "gamma_tpor",
-    "theta_phe_ala",
-    "theta_phe_heme",
-    "theta_pbgd_s",
-    "theta_pbgd_l",
-    "theta_por1_0",
-    "s_serum_liver"
+    "pow_ala",
+    "pow_pbg",
+    "pow_tpor",
+    "offset_por1_baseline",
+    "s_serum_liver",
+    "lk_urine_ala",
+    "lk_urine_pbg",
+    "lk_urine_tpor",
+    "lk_heme_pathway_turnover"
   )
 
   units <- list(
@@ -55,9 +53,9 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     "h_pbg",
     "h_tpor",
     "h_heme",
-    "u_ala",
-    "u_pbg",
-    "u_tpor"
+    "urine_ala",
+    "urine_pbg",
+    "urine_tpor"
   )
 
   compartmentData <- list(
@@ -115,19 +113,19 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    u_ala = list(
+    urine_ala = list(
       analyte = "urinary 5-aminolevulinic acid (ALA)",
       units = "pmol/mg creatinine",
       specimen = "urine",
       verified = TRUE
     ),
-    u_pbg = list(
+    urine_pbg = list(
       analyte = "urinary porphobilinogen (PBG)",
       units = "pmol/mg creatinine",
       specimen = "urine",
       verified = TRUE
     ),
-    u_tpor = list(
+    urine_tpor = list(
       analyte = "urinary total porphyrins (tPOR)",
       units = "pmol/mg creatinine",
       specimen = "urine",
@@ -256,7 +254,7 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     label("Duration of zero-order subcutaneous absorption input (h)")
     # Table 1, row 'D': 15.0 h (95% CI 13.6-16.3).
 
-    lffo <- log(0.33)
+    lf_first_order <- log(0.33)
     label("Fraction of bioavailable subcutaneous dose absorbed first-order (fraction)")
     # Table 1, row 'F1st order': 0.33 (95% CI 0.28-0.42); Results text reports 33.4%.
 
@@ -279,15 +277,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # Methods 'Model for acute porphyric attacks': V_Phe = 0.78 L * kg^-1.
 
     # ---- Unperturbed hepatic heme pathway (Table 2; Equations 1-7) ----------
-    lkenz <- log(0.47)
+    lk_heme_pathway_turnover <- log(0.47)
     label("Hepatic heme-pathway turnover rate constant Kenz (1/h)")
     # Table 2, row 'Kenz': 0.47 h^-1 (95% CI 0.37-0.59).
 
-    gamma_heme <- 8.08e-2
+    pow_feedback_heme <- 8.08e-2
     label("Exponent modulating hepatic heme negative feedback on ALA synthesis (unitless)")
     # Table 2, row 'gamma_Heme': 8.08e-2 (95% CI 2.42e-2 to 0.16).
 
-    gamma_pbgd <- 0.73
+    pow_feedback_pbgd <- 0.73
     label("Exponent modulating hepatic PBG feedback on ALA-to-PBG transit (unitless)")
     # Table 2, row 'gamma_PBGD': 0.73 (95% CI 0.64-0.85).
 
@@ -297,51 +295,51 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # identified, selected via local sensitivity analysis).
 
     # ---- Urinary excretion of heme precursors (Table 2; Equation 8) ---------
-    lku_ala <- log(12200)
+    lk_urine_ala <- log(12200)
     label("Urinary excretion rate constant for ALA (1/h)")
     # Table 2, row 'Ku,ALA': 12200 h^-1 (95% CI 10845-13655).
 
-    lku_pbg <- log(1190)
+    lk_urine_pbg <- log(1190)
     label("Urinary excretion rate constant for PBG (1/h)")
     # Table 2, row 'Ku,PBG': 1190 h^-1 (95% CI 815-1554).
 
-    lku_tpor <- log(0.23)
+    lk_urine_tpor <- log(0.23)
     label("Urinary excretion rate constant for total porphyrins (1/h)")
     # Table 2, row 'Ku,tPOR': 0.23 h^-1 (95% CI 0.20-0.26).
 
-    gamma_ala <- 1.11
+    pow_ala <- 1.11
     label("Power exponent linking systemic ALA to urinary ALA excretion (unitless)")
     # Table 2, row 'gamma_ALA': 1.11 (95% CI 1.02-1.23).
 
-    gamma_pbg <- 2.08
+    pow_pbg <- 2.08
     label("Power exponent linking systemic PBG to urinary PBG excretion (unitless)")
     # Table 2, row 'gamma_PBG': 2.08 (95% CI 1.91-2.30).
 
-    gamma_tpor <- 1.45
+    pow_tpor <- 1.45
     label("Power exponent linking systemic POR1 to urinary tPOR excretion (unitless)")
     # Table 2, row 'gamma_tPOR': 1.45 (95% CI 1.25-1.70).
 
     # ---- Phenobarbital-induced acute attacks (Table 2; Equations 9-10) ------
-    theta_phe_ala <- 2.99e-2
+    slope_phe_ala <- 2.99e-2
     label("Slope of phenobarbital stimulation of hepatic ALA synthesis (L/mg)")
     # Table 2, row 'theta_Phe,ALA': 2.99e-2 L * mg^-1 (95% CI 1.91e-2 to 4.03e-2).
 
-    theta_phe_heme <- 7.23e-2
+    slope_phe_heme <- 7.23e-2
     label("Slope of phenobarbital stimulation of hepatic heme degradation (L/mg)")
     # Table 2, row 'theta_Phe,Heme': 7.23e-2 L * mg^-1 (95% CI 1.00e-2 to 4.19e-1).
 
     # ---- Exogenous PBGD effects (Table 2; Equations 11-13; Figure S2) -------
-    theta_pbgd_s <- 1.38e-4
+    slope_conversion_pbgd_serum <- 1.38e-4
     label("Efficiency of exogenous PBGD conversion of PBG to POR1 in serum (uL*h/pmol)")
     # Table 2, row 'theta_PBGD,S': 1.38e-4 uL serum * h * pmol URO^-1
     # (95% CI 5.70e-5 to 2.38e-4).
 
-    theta_pbgd_l <- 1.03e-4
+    slope_conversion_pbgd_liver <- 1.03e-4
     label("Efficiency of exogenous PBGD conversion of PBG to tPOR in liver (uL*h/pmol)")
     # Table 2, row 'theta_PBGD,L': 1.03e-4 uL serum * h * pmol URO^-1
     # (95% CI 4.24e-5 to 1.63e-4).
 
-    theta_por1_0 <- fixed(0.10)
+    offset_por1_baseline <- fixed(0.10)
     label("Offset yielding baseline POR1 fraction of 0.909 without exogenous PBGD (unitless)")
     # Table 2, row 'theta_POR1,0': 0.10 (no CI; Methods: parameter held constant
     # so FPOR1 = 1 / (1 + 0.10) = 0.909 at baseline).
@@ -359,7 +357,7 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     etalvc ~ 0.14979871   # Table 1, row 'V1': IAV = 40.2% CV; omega^2 = log(0.402^2 + 1)
     etalk21 ~ 0.31897631  # Table 1, row 'K21': IAV = 61.3% CV; omega^2 = log(0.613^2 + 1)
     etalka ~ 0.22394538   # Table 1, row 'Ka': IAV = 50.1% CV; omega^2 = log(0.501^2 + 1)
-    etalffo ~ 0.31013577  # Table 1, row 'F1st order': IAV = 60.3% CV; omega^2 = log(0.603^2 + 1)
+    etalf_first_order ~ 0.31013577  # Table 1, row 'F1st order': IAV = 60.3% CV; omega^2 = log(0.603^2 + 1)
 
     # ---- Residual error (Tables 1-2; additive on log-transformed DV) --------
     expSd <- 0.329
@@ -367,15 +365,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # Table 1, row 'Error model (%)': 32.9% (95% CI 27-38%); Methods: additive
     # error on log-transformed observations.
 
-    expSd_u_ala <- 0.748
+    expSd_urine_ala <- 0.748
     label("Log-scale residual SD for 24 h urinary ALA amount (ln pmol/mg)")
     # Table 2, row 'ALA error model': 0.748 log(pmol/mg creatinine) (95% CI 0.708-0.792).
 
-    expSd_u_pbg <- 0.751
+    expSd_urine_pbg <- 0.751
     label("Log-scale residual SD for 24 h urinary PBG amount (ln pmol/mg)")
     # Table 2, row 'PBG error model': 0.751 log(pmol/mg creatinine) (95% CI 0.713-0.792).
 
-    expSd_u_tpor <- 0.799
+    expSd_urine_tpor <- 0.799
     label("Log-scale residual SD for 24 h urinary tPOR amount (ln pmol/mg)")
     # Table 2, row 'tPOR error model': 0.799 log(pmol/mg creatinine) (95% CI 0.751-0.854).
   })
@@ -397,21 +395,21 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     fdepot <- exp(lfdepot)
     # Clamp upper tail of exponential IAV at 1 so zero-order fraction (1 - ffo)
     # stays non-negative (~2.3% of random draws exceed 1 without clamping).
-    ffo <- min(exp(lffo + etalffo), 1)
+    f_first_order <- min(exp(lf_first_order + etalf_first_order), 1)
     ke0 <- exp(lke0)
 
-    kenz <- exp(lkenz)
+    k_heme_pathway_turnover <- exp(lk_heme_pathway_turnover)
     vmax <- exp(lvmax)
-    km <- vmax / kenz
-    ku_ala <- exp(lku_ala)
-    ku_pbg <- exp(lku_pbg)
-    ku_tpor <- exp(lku_tpor)
+    km <- vmax / k_heme_pathway_turnover
+    k_urine_ala <- exp(lk_urine_ala)
+    k_urine_pbg <- exp(lk_urine_pbg)
+    k_urine_tpor <- exp(lk_urine_tpor)
 
     # ---- 3. Baseline initial conditions (Figure S2) -------------------------
     h_ala_0 <- 1
-    h_pbg_0 <- (kenz * km) / (vmax - kenz)
+    h_pbg_0 <- (k_heme_pathway_turnover * km) / (vmax - k_heme_pathway_turnover)
     h_tpor_0 <- 1
-    h_heme_0 <- 1 - 1 / (1 + theta_por1_0)
+    h_heme_0 <- 1 - 1 / (1 + offset_por1_baseline)
 
     h_ala(0) <- h_ala_0
     h_pbg(0) <- h_pbg_0
@@ -429,8 +427,8 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # (f(central) = 1, dur ignored). SC uses two simultaneous records at each
     # dose time with ROUTE_IV = 0: bolus into `depot` (first-order fraction)
     # and rate = -2 into `central` (zero-order fraction over duration d1).
-    f(depot) <- fdepot * ffo
-    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - ffo)
+    f(depot) <- fdepot * f_first_order
+    f(central) <- ROUTE_IV + (1 - ROUTE_IV) * fdepot * (1 - f_first_order)
     dur(central) <- d1
 
     # ---- 5. Phenobarbital 1-compartment PK (Figure S2) ----------------------
@@ -438,34 +436,34 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     d/dt(central_phe) <- -(cl_phe / vCc_phe) * central_phe
 
     # ---- 6. Hepatic PBGD effects and heme precursors ODEs (Figure S2) -------
-    e_pbgd_l <- 1 + theta_pbgd_l * s_sl * (Cc + effect)
-    f_por1 <- 1 / (e_pbgd_l + theta_por1_0)
+    e_pbgd_l <- 1 + slope_conversion_pbgd_liver * s_sl * (Cc + effect)
+    f_por1 <- 1 / (e_pbgd_l + offset_por1_baseline)
 
-    fdbk_heme <- (h_heme_0 / h_heme)^gamma_heme
-    fdbk_pbg <- (h_pbg_0 / h_pbg)^gamma_pbgd
+    fdbk_heme <- (h_heme_0 / h_heme)^pow_feedback_heme
+    fdbk_pbg <- (h_pbg_0 / h_pbg)^pow_feedback_pbgd
     mm_pbgd <- vmax / (km + h_pbg)
 
-    d/dt(h_ala) <- kenz * fdbk_heme * (1 + theta_phe_ala * Cc_phe) -
-      kenz * fdbk_pbg * h_ala
-    d/dt(h_pbg) <- kenz * fdbk_pbg * h_ala -
+    d/dt(h_ala) <- k_heme_pathway_turnover * fdbk_heme * (1 + slope_phe_ala * Cc_phe) -
+      k_heme_pathway_turnover * fdbk_pbg * h_ala
+    d/dt(h_pbg) <- k_heme_pathway_turnover * fdbk_pbg * h_ala -
       mm_pbgd * e_pbgd_l * h_pbg
-    d/dt(h_tpor) <- mm_pbgd * e_pbgd_l * h_pbg - kenz * h_tpor
-    d/dt(h_heme) <- kenz * h_tpor * (1 - f_por1) -
-      kenz * (1 + theta_phe_heme * Cc_phe) * h_heme
+    d/dt(h_tpor) <- mm_pbgd * e_pbgd_l * h_pbg - k_heme_pathway_turnover * h_tpor
+    d/dt(h_heme) <- k_heme_pathway_turnover * h_tpor * (1 - f_por1) -
+      k_heme_pathway_turnover * (1 + slope_phe_heme * Cc_phe) * h_heme
 
     # ---- 7. Blood heme precursors & urinary excretion (Figure S2) -----------
     b_ala <- h_ala
     b_pbg <- h_pbg
-    b_por1 <- theta_pbgd_s * Cc * b_pbg + h_tpor * f_por1
+    b_por1 <- slope_conversion_pbgd_serum * Cc * b_pbg + h_tpor * f_por1
 
-    d/dt(u_ala) <- ku_ala * (b_ala^gamma_ala)
-    d/dt(u_pbg) <- ku_pbg * (b_pbg^gamma_pbg)
-    d/dt(u_tpor) <- ku_tpor * (b_por1^gamma_tpor)
+    d/dt(urine_ala) <- k_urine_ala * (b_ala^pow_ala)
+    d/dt(urine_pbg) <- k_urine_pbg * (b_pbg^pow_pbg)
+    d/dt(urine_tpor) <- k_urine_tpor * (b_por1^pow_tpor)
 
     # ---- 8. Observations and log-normal residual error ----------------------
     Cc ~ lnorm(expSd)
-    u_ala ~ lnorm(expSd_u_ala)
-    u_pbg ~ lnorm(expSd_u_pbg)
-    u_tpor ~ lnorm(expSd_u_tpor)
+    urine_ala ~ lnorm(expSd_urine_ala)
+    urine_pbg ~ lnorm(expSd_urine_pbg)
+    urine_tpor ~ lnorm(expSd_urine_tpor)
   })
 }

@@ -19,11 +19,21 @@ Srimani_2022_ixazomib_rash <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b02",
-    "b11",
-    "b12",
-    "b21",
-    "b22"
+    "ldlogit_grade_ge2_prev0",
+    "logit_grade_ge1_prev1",
+    "ldlogit_grade_ge2_prev1",
+    "logit_grade_ge1_prev2",
+    "ldlogit_grade_ge2_prev2",
+    "ldlogit_grade_ge3_prev0",
+    "ldlogit_grade_ge3_prev1",
+    "ldlogit_grade_ge3_prev2",
+    "logit_grade_ge1_prev3",
+    "ldlogit_grade_ge2_prev3",
+    "ldlogit_grade_ge3_prev3",
+    "lk_time_g10",
+    "lk_transient_g0",
+    "slp_aucwk_g0",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -88,18 +98,18 @@ Srimani_2022_ixazomib_rash <- function() {
     # and b<i>3 are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (main-text Equation 14). With no
     # drug, time or covariate terms these reproduce Supplementary Equation 14.
-    b01 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1 (unitless)") # Suppl. Table 5 B01 = -7.37
-    b02 <- 0.269; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Suppl. Table 5 B02 = 0.269
-    b03 <- 0.436; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Suppl. Table 5 B03 = 0.436
-    b11 <- 0.402; label("Logit of moving from rash grade 1 to grade >= 1 (unitless)") # Suppl. Table 5 B11 = 0.402
-    b12 <- 1.87; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Suppl. Table 5 B12 = 1.87
-    b13 <- -0.527; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Suppl. Table 5 B13 = -0.527
-    b21 <- 1.48; label("Logit of moving from rash grade 2 to grade >= 1 (unitless)") # Suppl. Table 5 B21 = 1.48
-    b22 <- -2.52; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Suppl. Table 5 B22 = -2.52
-    b23 <- 1.99; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Suppl. Table 5 B23 = 1.99
-    b31 <- 1.85; label("Logit of moving from rash grade 3 to grade >= 1 (unitless)") # Suppl. Table 5 B31 = 1.85
-    b32 <- -2.82; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Suppl. Table 5 B32 = -2.82
-    b33 <- -2.19; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Suppl. Table 5 B33 = -2.19
+    logit_grade_ge1_prev0 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1 (unitless)") # Suppl. Table 5 B01 = -7.37
+    ldlogit_grade_ge2_prev0 <- 0.269; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Suppl. Table 5 B02 = 0.269
+    ldlogit_grade_ge3_prev0 <- 0.436; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Suppl. Table 5 B03 = 0.436
+    logit_grade_ge1_prev1 <- 0.402; label("Logit of moving from rash grade 1 to grade >= 1 (unitless)") # Suppl. Table 5 B11 = 0.402
+    ldlogit_grade_ge2_prev1 <- 1.87; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Suppl. Table 5 B12 = 1.87
+    ldlogit_grade_ge3_prev1 <- -0.527; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Suppl. Table 5 B13 = -0.527
+    logit_grade_ge1_prev2 <- 1.48; label("Logit of moving from rash grade 2 to grade >= 1 (unitless)") # Suppl. Table 5 B21 = 1.48
+    ldlogit_grade_ge2_prev2 <- -2.52; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Suppl. Table 5 B22 = -2.52
+    ldlogit_grade_ge3_prev2 <- 1.99; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Suppl. Table 5 B23 = 1.99
+    logit_grade_ge1_prev3 <- 1.85; label("Logit of moving from rash grade 3 to grade >= 1 (unitless)") # Suppl. Table 5 B31 = 1.85
+    ldlogit_grade_ge2_prev3 <- -2.82; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Suppl. Table 5 B32 = -2.82
+    ldlogit_grade_ge3_prev3 <- -2.19; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Suppl. Table 5 B33 = -2.19
 
     # Explicit time effects. The slow effect magnitude is printed on the log
     # scale (exp(0.921) = 2.51 log OR); rate constants are in log 1/h
@@ -115,9 +125,9 @@ Srimani_2022_ixazomib_rash <- function() {
 
     # Random intercepts on b01, b11 and b21 (none on b31); Supplementary
     # Table 5 prints the variance (sqrt(1.80) = 1.342 -> 134%cv).
-    etab01 ~ 1.80 # Suppl. Table 5 eta0 = 1.80 (134%cv)
-    etab11 ~ 0.685 # Suppl. Table 5 eta1 = 0.685 (82.8%cv)
-    etab21 ~ 0.523 # Suppl. Table 5 eta2 = 0.523 (72.3%cv)
+    etalogit_grade_ge1_prev0 ~ 1.80 # Suppl. Table 5 eta0 = 1.80 (134%cv)
+    etalogit_grade_ge1_prev1 ~ 0.685 # Suppl. Table 5 eta1 = 0.685 (82.8%cv)
+    etalogit_grade_ge1_prev2 ~ 0.523 # Suppl. Table 5 eta2 = 0.523 (72.3%cv)
   })
 
   model({
@@ -162,22 +172,22 @@ Srimani_2022_ixazomib_rash <- function() {
     transient_g0 <- cov_transient_g0 * exp(-exp(lk_transient_g0) * t)
 
     # Cumulative logits by current grade (main-text Equation 14)
-    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk + cov_asian_b0 * RACE_ASIAN + transient_g0
+    lg0 <- logit_grade_ge1_prev0 + etalogit_grade_ge1_prev0 + slp_aucwk_g0 * aucwk + cov_asian_b0 * RACE_ASIAN + transient_g0
     lg0_ge1 <- lg0
-    lg0_ge2 <- lg0 - exp(b02)
-    lg0_ge3 <- lg0_ge2 - exp(b03)
+    lg0_ge2 <- lg0 - exp(ldlogit_grade_ge2_prev0)
+    lg0_ge3 <- lg0_ge2 - exp(ldlogit_grade_ge3_prev0)
 
-    lg1 <- b11 + etab11
-    lg1_ge2 <- lg1 - exp(b12)
-    lg1_ge3 <- lg1_ge2 - exp(b13)
+    lg1 <- logit_grade_ge1_prev1 + etalogit_grade_ge1_prev1
+    lg1_ge2 <- lg1 - exp(ldlogit_grade_ge2_prev1)
+    lg1_ge3 <- lg1_ge2 - exp(ldlogit_grade_ge3_prev1)
 
-    lg2 <- b21 + etab21
-    lg2_ge2 <- lg2 - exp(b22)
-    lg2_ge3 <- lg2_ge2 - exp(b23)
+    lg2 <- logit_grade_ge1_prev2 + etalogit_grade_ge1_prev2
+    lg2_ge2 <- lg2 - exp(ldlogit_grade_ge2_prev2)
+    lg2_ge3 <- lg2_ge2 - exp(ldlogit_grade_ge3_prev2)
 
-    lg3 <- b31
-    lg3_ge2 <- lg3 - exp(b32)
-    lg3_ge3 <- lg3_ge2 - exp(b33)
+    lg3 <- logit_grade_ge1_prev3
+    lg3_ge2 <- lg3 - exp(ldlogit_grade_ge2_prev3)
+    lg3_ge3 <- lg3_ge2 - exp(ldlogit_grade_ge3_prev3)
 
     # Transition probabilities p<from><to>; each row sums to 1.
     p00 <- 1 - expit(lg0_ge1)

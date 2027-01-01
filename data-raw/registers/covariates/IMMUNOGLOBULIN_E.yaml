@@ -31,7 +31,7 @@ notes: 'Reference: used with power scaling `(IMMUNOGLOBULIN_E / ref)^exponent`. 
   state initialization, not the dynamic state itself. For models that use the alternative
   reporting unit `IU/mL`, multiply by 2.42 before applying the canonical-units (ng/mL)
   reference value, or document the per-model unit choice in `covariateData[[IMMUNOGLOBULIN_E]]$units`
-  so downstream tooling can interpret the values correctly. Distinct from `IGE_FREE`
+  so downstream tooling can interpret the values correctly. Distinct from `IGE_UNBOUND`
   (the time-varying serum **free** IgE concentration used as the PD-driver input in
   PD-only IgE-FEV1 models).'
 gloss: canonical for serum total immunoglobulin E concentration

@@ -117,14 +117,14 @@ collects the load-bearing ones.
 | `kp_lysosome` from `fuLYS*fniLYS` | n/a | Supporting Information equations (S8), (S9) |
 | unbound lesion / caseum concentrations | n/a | Supporting Information equations (S16)-(S19) |
 | `pka1`, `pka2` | 8.5, 1.1 (both basic) | Table S2; Figure S8 |
-| `q_lung`, `sa_cells`, `v_pb`, `v_ew`, `v_lysosome`, `v_iw`, `ph_*` | per species | Table S3 |
+| `q_lung`, `sa_cells`, `v_pulmonary_blood`, `v_lung_extracellular_water`, `v_lysosome`, `v_lung_intracellular_water`, `ph_*` | per species | Table S3 |
 | `bpr`, `fu_plasma`, `fu_ew` | per species | Table S4 |
 | Mouse plasma model (`lka`, `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2`, `lfdepot`, omegas, `propSd`) | Table S5 |  |
 | Rat plasma model | | Table S6 |
 | Dog plasma model (incl. `addSd`) | | Table S7 |
 | `lperm_cells`, `kp_lysosome` (mouse fit) | 55.7 cm/h, 3.48e6 | Table S8 |
 | `lrate_macrophage`, `lkp_macrophage` | 1.43e5 1/h, 5.68e6 | Table S11 |
-| `lrate_foamy`, `lkp_foamy`, `lkp_caseum`, `lkcas`, `h_caseum` | 5.78e3, 1.44e6, 0.71, 0.25, 0.75 | Table S13 |
+| `lrate_foamy`, `lkp_foamy`, `lkp_caseum`, `lkdiffusion_caseum`, `h_caseum` | 5.78e3, 1.44e6, 0.71, 0.25, 0.75 | Table S13 |
 | `flys_cell` | 0.078 | Supporting Information (Ufuk 2017) |
 | `ratio_cas1`, `ratio_inner` | 1.67, 1.0 | Supporting Information |
 | `ph_lesion_iw` | 5.84 | Methods 2.3 (Kempker 2017) |
@@ -359,9 +359,9 @@ tibble(
   Compartment = c("Plasma (unbound)",
                   "Cellular lesion -- cytosol", "Cellular lesion -- lysosomes",
                   "Outer caseum -- cytosol",    "Outer caseum -- lysosomes"),
-  `Max unbound (ug/mL)` = signif(c(max(human$cu_plasma),
-                                   max(human$cu_lesion_iw), max(human$cu_lesion_lys),
-                                   max(human$cu_caseum_iw), max(human$cu_caseum_lys)), 3)
+  `Max unbound (ug/mL)` = signif(c(max(human$Cc_unbound),
+                                   max(human$c_lesion_iw_unbound), max(human$c_lesion_lys_unbound),
+                                   max(human$c_caseum_iw_unbound), max(human$c_caseum_lys_unbound)), 3)
 ) |>
   dplyr::mutate(
     `vs MIC50` = ifelse(`Max unbound (ug/mL)` > mic50, "above", "below"),
@@ -375,11 +375,11 @@ tibble(
 ```{r figure-7-plot}
 human |>
   dplyr::select(time,
-                `Plasma` = cu_plasma,
-                `Cellular lesion - cytosol` = cu_lesion_iw,
-                `Cellular lesion - lysosomes` = cu_lesion_lys,
-                `Outer caseum - cytosol` = cu_caseum_iw,
-                `Outer caseum - lysosomes` = cu_caseum_lys) |>
+                `Plasma` = Cc_unbound,
+                `Cellular lesion - cytosol` = c_lesion_iw_unbound,
+                `Cellular lesion - lysosomes` = c_lesion_lys_unbound,
+                `Outer caseum - cytosol` = c_caseum_iw_unbound,
+                `Outer caseum - lysosomes` = c_caseum_lys_unbound) |>
   tidyr::pivot_longer(-time, names_to = "compartment", values_to = "conc") |>
   dplyr::mutate(week = time / 168) |>
   ggplot(aes(week, conc, colour = compartment)) +

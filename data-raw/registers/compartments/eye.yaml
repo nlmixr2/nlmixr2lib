@@ -1,0 +1,10 @@
+names:
+- eye
+role: The eye as one lumped place, where a model does not resolve `vitreous`, `retina` or
+  `cornea`.
+example_models:
+- Assmus_2022_emodepside_eye_disorder.R
+- Billat_2023_bisphenolA_zebrafish_pbpk.R
+- Papathanasiou_2026_belantamab_bcva_2050_both_eyes.R
+gloss: 'place word: eye'
+section: Whole-organ and tissue places

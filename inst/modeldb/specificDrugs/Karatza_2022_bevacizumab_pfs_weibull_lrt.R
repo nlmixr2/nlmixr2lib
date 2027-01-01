@@ -40,7 +40,7 @@ Karatza_2022_bevacizumab_pfs_weibull_lrt <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters log Te linearly and uncentred, exp(cov_wt_time_haz * WT).",
+        "Enters log Te linearly and uncentred, exp(cov_wt_haz_time * WT).",
         "The Methods say continuous covariates were 'tested normalized to",
         "the sample median and using a power model', which would be",
         "(WT/73)^0.0115 and leaves Te at 139-146 days at the median weight,",
@@ -102,25 +102,25 @@ Karatza_2022_bevacizumab_pfs_weibull_lrt <- function() {
   ini({
     # Karatza 2022 Table 3, PFS 'Covariate model based on LRT'
     # (OFV 516.41, condition number 1200). Monolix 2019R2, SAEM.
-    lalfa_haz <- log(13.9); label("Weibull shape p of the PFS hazard (unitless)") # Table 3: p = 13.9 (RSE 66.4%)
-    ltime_haz <- log(139); label("Weibull Te intercept of the PFS hazard at WT = 0 and ICAM1 rs1799969 wild type (day)") # Table 3: Te = 139 days (RSE 67.2%)
-    cov_icam1_rs1799969_time_haz <- 0.492; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 0.492 (RSE 77.4%)
-    cov_wt_time_haz <- 0.0115; label("Effect of body weight on log Te, uncentred (1/kg)") # Table 3: 'Weight on Te' = 0.0115 (RSE 66.4%)
+    lhaz_shape <- log(13.9); label("Weibull shape p of the PFS hazard (unitless)") # Table 3: p = 13.9 (RSE 66.4%)
+    lhaz_time <- log(139); label("Weibull Te intercept of the PFS hazard at WT = 0 and ICAM1 rs1799969 wild type (day)") # Table 3: Te = 139 days (RSE 67.2%)
+    cov_icam1_rs1799969_haz_time <- 0.492; label("Effect of an ICAM1 rs1799969 variant allele on log Te (unitless)") # Table 3: 'ICAM241 on Te' = 0.492 (RSE 77.4%)
+    cov_wt_haz_time <- 0.0115; label("Effect of body weight on log Te, uncentred (1/kg)") # Table 3: 'Weight on Te' = 0.0115 (RSE 66.4%)
 
     # 'IIV (CV%)' converted to log-normal variance: omega^2 = log(CV^2 + 1)
-    etalalfa_haz ~ 1.96000 # Table 3: IIV p = 246.97 CV% (RSE 17.8%)
-    etaltime_haz ~ 0.56553 # Table 3: IIV Te = 87.20 CV% (RSE 29.6%)
+    etalhaz_shape ~ 1.96000 # Table 3: IIV p = 246.97 CV% (RSE 17.8%)
+    etalhaz_time ~ 0.56553 # Table 3: IIV Te = 87.20 CV% (RSE 29.6%)
   })
   model({
     # Monolix individual model: log(Te) = log(Te_pop) + beta_WT * WT +
     # beta_ICAM241_1 * [ICAM241 = 1] + eta_Te; log(p) = log(p_pop) + eta_p
-    alfa_haz <- exp(lalfa_haz + etalalfa_haz)
-    time_haz <- exp(ltime_haz + cov_wt_time_haz * WT + cov_icam1_rs1799969_time_haz * SNP_ICAM1_RS1799969 + etaltime_haz)
+    haz_shape <- exp(lhaz_shape + etalhaz_shape)
+    haz_time <- exp(lhaz_time + cov_wt_haz_time * WT + cov_icam1_rs1799969_haz_time * SNP_ICAM1_RS1799969 + etalhaz_time)
 
     # Mlxtran: h = p/Te * (t/Te)^(p-1). The cumulative hazard (t/Te)^p is
     # closed form, so no ODE is needed.
-    hazard <- alfa_haz / time_haz * (t / time_haz)^(alfa_haz - 1)
-    cumhaz <- (t / time_haz)^alfa_haz
+    hazard <- haz_shape / haz_time * (t / haz_time)^(haz_shape - 1)
+    cumhaz <- (t / haz_time)^haz_shape
     surv <- exp(-cumhaz)
   })
 }

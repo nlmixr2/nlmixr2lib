@@ -82,7 +82,7 @@ GB-5001A"); the model topology comes from **Figure 2**.
 |---|---|---|
 | Two-compartment disposition, three parallel absorption pathways | n/a | Figure 2 (structural diagram) |
 | `lka` (KA3, IM depot 1) | 0.00173 1/h | Table 6 |
-| `lka2` (KA4, IM depot 2) | 0.0113 1/h | Table 6 |
+| `lka_depot2` (KA4, IM depot 2) | 0.0113 1/h | Table 6 |
 | `lfdepot` (F3) | 0.657 | Table 6 |
 | `lfdepot2` (F4) | 0.195 | Table 6 |
 | zero-order fraction `1 - F3 - F4` | 0.148 | Figure 2 (arm labelled "Zero order absorption / F1"); value implied, see below |

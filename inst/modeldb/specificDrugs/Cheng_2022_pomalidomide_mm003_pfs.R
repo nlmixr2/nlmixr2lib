@@ -82,14 +82,14 @@ Cheng_2022_pomalidomide_mm003_pfs <- function() {
     # Weibull scale and p the shape (Supplementary Table S2 footnote). Omega
     # rows are random-effect standard deviations; nlmixr2 variance = omega^2.
     lte_haz <- log(12.98); label("Weibull scale Te at the reference covariates (week)") # Table 3: Te = 12.98 (RSE 9.3%)
-    lalfa_haz <- log(8.45); label("Weibull shape p (unitless)") # Table 3: P = 8.45 (RSE 17.5%)
+    lhaz_shape <- log(8.45); label("Weibull shape p (unitless)") # Table 3: P = 8.45 (RSE 17.5%)
     cov_rcfb4mprotein_te_haz <- -1.92; label("Effect of the week-4 fractional M-protein change on log(Te); per unit fraction (unitless)") # Table 3: M-protein week 4 change on Te = -1.92 (RSE 8.6%)
     cov_b2m_ge5p5_te_haz <- -0.13; label("Effect of baseline beta-2-microglobulin >= 5.5 mg/L on log(Te) (unitless)") # Table 3: B2M >= 5.5 mg/L on Te = -0.13 (RSE 79.2%)
     cov_b2m_lt3p5_te_haz <- 0.21; label("Effect of baseline beta-2-microglobulin < 3.5 mg/L on log(Te) (unitless)") # Table 3: B2M < 3.5 mg/L on Te = 0.21 (RSE 49.8%)
     cov_ecog0_te_haz <- -0.24; label("Effect of ECOG = 0 on log(Te) (unitless)") # Table 3: ECOG = 0 on Te = -0.24 (RSE 39.3%); reference ECOG > 0 (footnote e)
 
     etalte_haz ~ 0.4096 # Table 3: Omega(Te) = 0.64 (RSE 6.8%); 0.64^2
-    etalalfa_haz ~ 1.2996 # Table 3: Omega(p) = 1.14 (RSE 11.4%); 1.14^2
+    etalhaz_shape ~ 1.2996 # Table 3: Omega(p) = 1.14 (RSE 11.4%); 1.14^2
   })
   model({
     b2m_ge5p5 <- 0
@@ -102,13 +102,13 @@ Cheng_2022_pomalidomide_mm003_pfs <- function() {
     te_haz <- exp(lte_haz + cov_rcfb4mprotein_te_haz * RCFB4_MPROTEIN +
       cov_b2m_ge5p5_te_haz * b2m_ge5p5 + cov_b2m_lt3p5_te_haz * b2m_lt3p5 +
       cov_ecog0_te_haz * (1 - ECOG_GE1) + etalte_haz)
-    alfa_haz <- exp(lalfa_haz + etalalfa_haz)
+    haz_shape <- exp(lhaz_shape + etalhaz_shape)
 
     # Monolix Weibull time-to-event: h(t) = (p / Te) * (t / Te)^(p - 1),
     # cumulative hazard (t / Te)^p, survival exp(-(t / Te)^p).
-    hazard <- (alfa_haz / te_haz) * (t / te_haz)^(alfa_haz - 1)
-    cumhaz <- (t / te_haz)^alfa_haz
+    hazard <- (haz_shape / te_haz) * (t / te_haz)^(haz_shape - 1)
+    cumhaz <- (t / te_haz)^haz_shape
     surv <- exp(-cumhaz)
-    tmed <- te_haz * log(2)^(1 / alfa_haz)
+    tmed <- te_haz * log(2)^(1 / haz_shape)
   })
 }

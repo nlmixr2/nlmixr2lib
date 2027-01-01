@@ -39,7 +39,7 @@ Magnard_2021_PF03446962_qe_cyno <- function() {
       specimen = "tissue",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "ALK1 receptor (total: free + PF-03446962-bound)",
       units = "nM",
       specimen = "not applicable",
@@ -106,29 +106,28 @@ Magnard_2021_PF03446962_qe_cyno <- function() {
     ksyn <- kdeg * rbase_target
 
     # Initial condition: drug-free equilibrium total receptor concentration (nM).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # Quasi-equilibrium (QE) algebra (Monolix TMDD-QE library; Mager & Krzyzanski 2005).
     # central holds total central ligand amount (nmol/kg, free + complex);
     # vc_l = vc / 1000 is central volume in L/kg, so ltot is in nmol/L (nM).
     vc_l <- vc / 1000
-    ltot <- central / vc_l
-    rtot <- total_target
-    lfree <- 0.5 * ((ltot - rtot - kd) + sqrt((ltot - rtot - kd)^2 + 4 * kd * ltot))
-    rfree <- rtot * kd / (kd + lfree)
-    cplx <- rtot * lfree / (kd + lfree)
+    ligand_total <- central / vc_l
+    ligand_unbound <- 0.5 * ((ligand_total - target_total - kd) + sqrt((ligand_total - target_total - kd)^2 + 4 * kd * ligand_total))
+    target_unbound <- target_total * kd / (kd + ligand_unbound)
+    cplx <- target_total * ligand_unbound / (kd + ligand_unbound)
 
     # Linear elimination and tissue distribution act on free ligand; complex
     # is eliminated by internalization at rate kint (Poster QE scheme).
-    d/dt(central) <- -kel * lfree * vc_l - k12 * lfree * vc_l + k21 * peripheral1 - kint * cplx * vc_l
-    d/dt(peripheral1) <- k12 * lfree * vc_l - k21 * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * rfree - kint * cplx
+    d/dt(central) <- -kel * ligand_unbound * vc_l - k12 * ligand_unbound * vc_l + k21 * peripheral1 - kint * cplx * vc_l
+    d/dt(peripheral1) <- k12 * ligand_unbound * vc_l - k21 * peripheral1
+    d/dt(target_total) <- ksyn - kdeg * target_unbound - kint * cplx
 
     # Derived free-receptor fraction relative to baseline (surrogate PD readout).
-    free_target_frac <- rfree / rbase_target
+    frac_target_unbound <- target_unbound / rbase_target
 
     # Observed plasma concentration is free PF-03446962 (nM).
-    Cc <- lfree
+    Cc <- ligand_unbound
     Cc ~ prop(propSd)
   })
 }

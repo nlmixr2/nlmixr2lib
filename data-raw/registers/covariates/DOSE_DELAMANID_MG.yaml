@@ -14,6 +14,7 @@ source_aliases:
 example_models:
 - Sasaki_2022_delamanid.R
 - Wang_2020_delamanid.R
+- Zou_2022_delamanid.R
 notes: 'Reference: used as a level selector. In `Sasaki_2022_delamanid.R` doses above
   50 mg are the reference (F1 multiplier 1) and doses of 50 mg or less have F1 multiplied
   by 1.580. Member of the `DOSE_<drug>_<units>` auto-approve family. Carried as a

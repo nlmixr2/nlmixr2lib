@@ -198,6 +198,8 @@ Krishna_2011_anacetrapib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dose_max", "ndoseunits_50")
+
   ini({
     # =========================================================================
     # Krishna 2011 Table I (Population PK Model Parameter Estimates).

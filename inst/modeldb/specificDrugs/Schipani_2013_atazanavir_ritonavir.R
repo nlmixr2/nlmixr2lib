@@ -61,6 +61,8 @@ Schipani_2013_atazanavir_ritonavir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lalag_rtv")
+
   ini({
     # ============================================================
     # Atazanavir (parent / substrate) structural parameters

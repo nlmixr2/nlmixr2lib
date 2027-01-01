@@ -113,7 +113,7 @@ tab <- tibble::tribble(
   "CPI CLR,HV (L/h)",                4.58,      "cpi",    "lcl_renal",             "exp",
   "CPI Vc (L)",                      11,        "cpi",    "lvc",                   "exp",
   "CPI CLactive (L/h)",              1040,      "cpi",    "lps_act",               "exp",
-  "CPI Ki (umol/L)",                 0.345,     "cpi",    "lki",                   "exp",
+  "CPI Ki (umol/L)",                 0.345,     "cpi",    "lki_oatp1b_rifampicin",                   "exp",
   "CPI COV_CLR",                     1.05,      "cpi",    "cov_clr",               "none",
   "CPI COV_ksyn",                    0.225,     "cpi",    "cov_ksyn",              "none",
   "RIF CLRIF (L/h)",                 6.35,      "cpi",    "lcl_rif",               "exp",

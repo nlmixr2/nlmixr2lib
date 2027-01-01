@@ -85,7 +85,13 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
-  paper_specific_parameters <- c("gamma_ent")
+  paper_specific_parameters <- c(
+    "f_oatp1b1",
+    "ratio_km_oatp1b3_oatp1b1",
+    "k_stomach",
+    "sf_transit_intestine",
+    "ratio_oatp1b1_activity_variant_wild_type"
+  )
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -181,7 +187,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # of 2.54 printed in Figure 3A, so the medians reproduce the
     # accepted fit. Km values are unbound concentrations in nM.
     # =================================================================
-    beta_hep <- 0.658
+    f_elimination_liver <- 0.658
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)") # Table 2 beta, median 0.658
     lclint_hepatic_overall <- log(12900)
     label("Overall hepatic intrinsic clearance, unbound (L/h)") # Table 2 CLint,all, median 12,900
@@ -206,17 +212,17 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # FIXED COMPOUND CONSTANTS -- Table S1A (and the identical
     # assignments in the deposited code).
     # =================================================================
-    r_km <- fixed(0.235)
+    ratio_km_oatp1b3_oatp1b1 <- fixed(0.235)
     label("Ratio of the OATP1B3 to the OATP1B1 Michaelis-Menten constant (unitless)") # code rKm=0.235; in vitro 39.9/170 nM (Results); Table 2 footnote prints 0.236
-    gamma_hep <- fixed(0.24)
+    ps_dif_ratio_liver <- fixed(0.24)
     label("Hepatic passive influx-to-efflux clearance ratio PSdif,inf/PSeff (unitless)") # Table S1A gamma 0.24 (in silico prediction)
-    gamma_ent <- fixed(0.24)
+    ps_dif_ratio_enterocyte <- fixed(0.24)
     label("Enterocyte basolateral-to-apical passive diffusion clearance ratio (unitless)") # Table S1A gamma,ent 0.24, assumed equal to liver
     apical_ratio <- fixed(1)
     label("Enterocyte-to-lumen relative to enterocyte-to-blood passive diffusion clearance, PSdif,ent,EL/PSdif,ent,EB (unitless)") # Table S1A AR 1
-    fu_b <- fixed(0.0241)
+    fu_blood <- fixed(0.0241)
     label("Unbound fraction of grazoprevir in blood (unitless)") # Table S1A fB 0.0241
-    fu_h <- fixed(0.0173)
+    fu_hepatocyte <- fixed(0.0173)
     label("Unbound fraction of grazoprevir in hepatocytes (unitless)") # Table S1A fh 0.0173, measured in plated hepatocytes
     fu_gut <- fixed(0.0197)
     label("Unbound fraction of grazoprevir in enterocytes (unitless)") # Table S1A fgut 0.0197
@@ -232,13 +238,13 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)") # Table S1A SF_Kp 1
     cl_renal <- fixed(0)
     label("Renal clearance of grazoprevir from blood (L/h)") # Table S1A CLr 0
-    ra_oatp1b1_mt <- fixed(0.344)
+    ratio_oatp1b1_activity_variant_wild_type <- fixed(0.344)
     label("OATP1B1 activity of the c.521C variant relative to wild type (unitless)") # Table S1A RA OATP1B1_mt/wt 0.344
     vmax_ratio_cyp3a <- fixed(0.00741)
     label("Intestinal-to-hepatic CYP3A activity ratio (unitless)") # Table S1A RA CYP3A_gut/liver 0.00741
     vmax_ratio_pgp <- fixed(0.0365)
     label("Intestinal-to-hepatic P-gp activity ratio (unitless)") # Table S1A RA P-gp_gut/liver 0.0365
-    k_bile <- fixed(0.605)
+    ktr_bile <- fixed(0.605)
     label("Biliary transit rate constant (1/h)") # Table S1A kbile 0.605
     k_stomach <- fixed(2.5)
     label("Gastric emptying rate constant (1/h)") # Table S1A kstomach 2.5
@@ -248,7 +254,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Jejunal lumen transit rate constant (1/h)") # Table S1A kfeces_jejunum 1.47
     kfeces_ileum <- fixed(1.21)
     label("Ileal lumen transit rate constant to faeces (1/h)") # Table S1A kfeces_ileum 1.21
-    alpha_transit <- fixed(1)
+    sf_transit_intestine <- fixed(1)
     label("Scaling factor applied to every intestinal transit rate constant (unitless)") # deposited code Alpha=1 (not listed in Table S1)
 
     # Regional distribution of intestinal processes over duodenum,
@@ -393,23 +399,23 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    Rdif = PSdif,inf / PSact,inf follows from Kp,uu, gamma and beta;
     #    CLint,all = (PSact,inf + PSdif,inf) * beta.
     # -----------------------------------------------------------------
-    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu_liver - gamma_hep * (1 - beta_hep))
-    ps_act_inf <- clint_hepatic_overall / beta_hep / (1 + r_dif)
-    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
-    ps_dif_eff <- ps_dif_inf / gamma_hep
-    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
+    r_dif <- ps_dif_ratio_liver * (1 - f_elimination_liver) / (kpuu_liver - ps_dif_ratio_liver * (1 - f_elimination_liver))
+    ps_act_inf <- clint_hepatic_overall / f_elimination_liver / (1 + r_dif)
+    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / f_elimination_liver
+    ps_dif_eff <- ps_dif_inf / ps_dif_ratio_liver
+    cl_int_elim <- clint_hepatic_overall / (1 - f_elimination_liver) * r_dif / (1 + r_dif) / ps_dif_ratio_liver
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
-    ra_oatp1b1 <- 1 - SNP_SLCO1B1_RS4149056_HOM * (1 - ra_oatp1b1_mt)
-    km_oatp1b3 <- r_km * km_oatp1b1
+    ra_oatp1b1 <- 1 - SNP_SLCO1B1_RS4149056_HOM * (1 - ratio_oatp1b1_activity_variant_wild_type)
+    km_oatp1b3 <- ratio_km_oatp1b3_oatp1b1 * km_oatp1b1
     vmax_oatp1b1 <- ra_oatp1b1 * km_oatp1b1 * f_oatp1b1 * ps_act_inf
     vmax_oatp1b3 <- km_oatp1b3 * (1 - f_oatp1b1) * ps_act_inf
     vmax_pgp <- km_pgp * f_bile * cl_int_elim
     vmax_cyp3a <- km_cyp3a * (1 - f_bile) * cl_int_elim
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp
     vmax_cyp3a_ent <- vmax_cyp3a * vmax_ratio_cyp3a
-    ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent
+    ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte
 
     # Blood concentrations leaving the perfusion-limited tissues.
     cb_muscle <- muscle / pc_muscle / sf_kp
@@ -425,31 +431,31 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    excretion + CYP3A metabolism on the unbound hepatocyte
     #    concentration.
     # -----------------------------------------------------------------
-    uptake1 <- 0.2 * fu_b * (vmax_oatp1b1 / (km_oatp1b1 + fu_b * is_liver1) + vmax_oatp1b3 / (km_oatp1b3 + fu_b * is_liver1) + ps_dif_inf) * is_liver1
-    uptake2 <- 0.2 * fu_b * (vmax_oatp1b1 / (km_oatp1b1 + fu_b * is_liver2) + vmax_oatp1b3 / (km_oatp1b3 + fu_b * is_liver2) + ps_dif_inf) * is_liver2
-    uptake3 <- 0.2 * fu_b * (vmax_oatp1b1 / (km_oatp1b1 + fu_b * is_liver3) + vmax_oatp1b3 / (km_oatp1b3 + fu_b * is_liver3) + ps_dif_inf) * is_liver3
-    uptake4 <- 0.2 * fu_b * (vmax_oatp1b1 / (km_oatp1b1 + fu_b * is_liver4) + vmax_oatp1b3 / (km_oatp1b3 + fu_b * is_liver4) + ps_dif_inf) * is_liver4
-    uptake5 <- 0.2 * fu_b * (vmax_oatp1b1 / (km_oatp1b1 + fu_b * is_liver5) + vmax_oatp1b3 / (km_oatp1b3 + fu_b * is_liver5) + ps_dif_inf) * is_liver5
+    uptake1 <- 0.2 * fu_blood * (vmax_oatp1b1 / (km_oatp1b1 + fu_blood * is_liver1) + vmax_oatp1b3 / (km_oatp1b3 + fu_blood * is_liver1) + ps_dif_inf) * is_liver1
+    uptake2 <- 0.2 * fu_blood * (vmax_oatp1b1 / (km_oatp1b1 + fu_blood * is_liver2) + vmax_oatp1b3 / (km_oatp1b3 + fu_blood * is_liver2) + ps_dif_inf) * is_liver2
+    uptake3 <- 0.2 * fu_blood * (vmax_oatp1b1 / (km_oatp1b1 + fu_blood * is_liver3) + vmax_oatp1b3 / (km_oatp1b3 + fu_blood * is_liver3) + ps_dif_inf) * is_liver3
+    uptake4 <- 0.2 * fu_blood * (vmax_oatp1b1 / (km_oatp1b1 + fu_blood * is_liver4) + vmax_oatp1b3 / (km_oatp1b3 + fu_blood * is_liver4) + ps_dif_inf) * is_liver4
+    uptake5 <- 0.2 * fu_blood * (vmax_oatp1b1 / (km_oatp1b1 + fu_blood * is_liver5) + vmax_oatp1b3 / (km_oatp1b3 + fu_blood * is_liver5) + ps_dif_inf) * is_liver5
 
-    efflux1 <- 0.2 * fu_h * ps_dif_eff * int_liver1
-    efflux2 <- 0.2 * fu_h * ps_dif_eff * int_liver2
-    efflux3 <- 0.2 * fu_h * ps_dif_eff * int_liver3
-    efflux4 <- 0.2 * fu_h * ps_dif_eff * int_liver4
-    efflux5 <- 0.2 * fu_h * ps_dif_eff * int_liver5
+    efflux1 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver1
+    efflux2 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver2
+    efflux3 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver3
+    efflux4 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver4
+    efflux5 <- 0.2 * fu_hepatocyte * ps_dif_eff * int_liver5
 
-    elim1 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver1) + vmax_cyp3a / (km_cyp3a + fu_h * int_liver1)) * int_liver1
-    elim2 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver2) + vmax_cyp3a / (km_cyp3a + fu_h * int_liver2)) * int_liver2
-    elim3 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver3) + vmax_cyp3a / (km_cyp3a + fu_h * int_liver3)) * int_liver3
-    elim4 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver4) + vmax_cyp3a / (km_cyp3a + fu_h * int_liver4)) * int_liver4
-    elim5 <- 0.2 * fu_h * (vmax_pgp / (km_pgp + fu_h * int_liver5) + vmax_cyp3a / (km_cyp3a + fu_h * int_liver5)) * int_liver5
+    elim1 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver1) + vmax_cyp3a / (km_cyp3a + fu_hepatocyte * int_liver1)) * int_liver1
+    elim2 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver2) + vmax_cyp3a / (km_cyp3a + fu_hepatocyte * int_liver2)) * int_liver2
+    elim3 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver3) + vmax_cyp3a / (km_cyp3a + fu_hepatocyte * int_liver3)) * int_liver3
+    elim4 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver4) + vmax_cyp3a / (km_cyp3a + fu_hepatocyte * int_liver4)) * int_liver4
+    elim5 <- 0.2 * fu_hepatocyte * (vmax_pgp / (km_pgp + fu_hepatocyte * int_liver5) + vmax_cyp3a / (km_cyp3a + fu_hepatocyte * int_liver5)) * int_liver5
 
     # Hepatic P-gp biliary excretion (feeds the bile chain).
-    pgp_bile <- 0.2 * fu_h * vmax_pgp *
-      (int_liver1 / (km_pgp + fu_h * int_liver1) +
-        int_liver2 / (km_pgp + fu_h * int_liver2) +
-        int_liver3 / (km_pgp + fu_h * int_liver3) +
-        int_liver4 / (km_pgp + fu_h * int_liver4) +
-        int_liver5 / (km_pgp + fu_h * int_liver5))
+    pgp_bile <- 0.2 * fu_hepatocyte * vmax_pgp *
+      (int_liver1 / (km_pgp + fu_hepatocyte * int_liver1) +
+        int_liver2 / (km_pgp + fu_hepatocyte * int_liver2) +
+        int_liver3 / (km_pgp + fu_hepatocyte * int_liver3) +
+        int_liver4 / (km_pgp + fu_hepatocyte * int_liver4) +
+        int_liver5 / (km_pgp + fu_hepatocyte * int_liver5))
 
     # -----------------------------------------------------------------
     # 4. Enterocyte fluxes per segment (nmol/h). Apical secretion back to
@@ -494,16 +500,16 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # Small-intestinal lumen; the duodenum receives gastric emptying and
     # bile. The ileum empties directly to faeces.
     d/dt(duodenum_lumen) <- 1 / v_duodenum_lumen *
-      (k_stomach * stomach + k_bile * ehc3 -
-        (alpha_transit * kfeces_duodenum * v_duodenum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
+      (k_stomach * stomach + ktr_bile * ehc3 -
+        (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
         secr_duodenum) # GZR_12
     d/dt(jejunum_lumen) <- 1 / v_jejunum_lumen *
-      (alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
-        (alpha_transit * kfeces_jejunum * v_jejunum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
+      (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
+        (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
         secr_jejunum) # GZR_13
     d/dt(ileum_lumen) <- 1 / v_ileum_lumen *
-      (alpha_transit * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
-        (alpha_transit * kfeces_ileum * v_ileum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
+      (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
+        (sf_transit_intestine * kfeces_ileum * v_ileum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
         secr_ileum) # GZR_14
 
     # Perfusion-limited tissues.
@@ -512,35 +518,35 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     d/dt(adipose) <- 1 / v_adipose * (q_adipose * (central - cb_adipose)) # GZR_17
 
     # Bile transit chain (amounts).
-    d/dt(ehc1) <- pgp_bile - k_bile * ehc1 # GZR_18
-    d/dt(ehc2) <- k_bile * (ehc1 - ehc2) # GZR_19
-    d/dt(ehc3) <- k_bile * (ehc2 - ehc3) # GZR_20
+    d/dt(ehc1) <- pgp_bile - ktr_bile * ehc1 # GZR_18
+    d/dt(ehc2) <- ktr_bile * (ehc1 - ehc2) # GZR_19
+    d/dt(ehc3) <- ktr_bile * (ehc2 - ehc3) # GZR_20
 
     # Enterocytes and mucosal blood, per segment.
     d/dt(duodenum_ent) <- 1 / v_duodenum_ent *
       (lumen_ratio * ps_dif_ent_be * f_dif_duodenum * duodenum_lumen - secr_duodenum -
         fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent +
-        fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duodenum) # GZR_21
+        fu_blood * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duodenum) # GZR_21
     d/dt(duodenum_muc) <- 1 / v_duodenum_muc *
       (q_duodenum_muc * (central - duodenum_muc) +
         fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent -
-        fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc) # GZR_22
+        fu_blood * ps_dif_ent_be * f_dif_duodenum * duodenum_muc) # GZR_22
     d/dt(jejunum_ent) <- 1 / v_jejunum_ent *
       (lumen_ratio * ps_dif_ent_be * f_dif_jejunum * jejunum_lumen - secr_jejunum -
         fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent +
-        fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jejunum) # GZR_23
+        fu_blood * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jejunum) # GZR_23
     d/dt(jejunum_muc) <- 1 / v_jejunum_muc *
       (q_jejunum_muc * (central - jejunum_muc) +
         fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent -
-        fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc) # GZR_24
+        fu_blood * ps_dif_ent_be * f_dif_jejunum * jejunum_muc) # GZR_24
     d/dt(ileum_ent) <- 1 / v_ileum_ent *
       (lumen_ratio * ps_dif_ent_be * f_dif_ileum * ileum_lumen - secr_ileum -
         fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent +
-        fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ileum) # GZR_25
+        fu_blood * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ileum) # GZR_25
     d/dt(ileum_muc) <- 1 / v_ileum_muc *
       (q_ileum_muc * (central - ileum_muc) +
         fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent -
-        fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc) # GZR_26
+        fu_blood * ps_dif_ent_be * f_dif_ileum * ileum_muc) # GZR_26
 
     # Gut serosa (non-absorptive limb of the segregated-flow intestine).
     d/dt(serosa) <- 1 / v_serosa * (q_serosa * (central - cb_serosa)) # GZR_27
@@ -549,7 +555,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     d/dt(stomach) <- -k_stomach * stomach # GZR_28
 
     # Cumulative faecal excretion, gut CYP3A metabolism and blood AUC.
-    d/dt(a_feces) <- alpha_transit * kfeces_ileum * v_ileum_lumen * ileum_lumen # GZR_29
+    d/dt(a_feces) <- sf_transit_intestine * kfeces_ileum * v_ileum_lumen * ileum_lumen # GZR_29
     d/dt(a_metabolized_gut) <- met_duodenum + met_jejunum + met_ileum # GZR_30
     d/dt(auc_blood) <- central # GZR_AUC
 

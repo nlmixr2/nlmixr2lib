@@ -74,14 +74,14 @@ The per-parameter provenance is documented inline on every `ini()` entry of
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lkb_plasma_human` | `log(1.18)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kbp` = 1.18 [0.92, 2.85] |
-| `lkb_plasma_mouse` | `log(0.49)` (1/h) | Table 1, Joint inter-species fits (full datasets), Mouse `kbp` = 0.49 [0.06, 1.36] |
-| `lkb_plasma_rat` | `log(0.39)` (1/h) | Table 1, Joint inter-species fits (full datasets), Rat `kbp` = 0.39 [0.21, 0.62] |
-| `lkb_rbc_human` | `log(8.95)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kb` = 8.95 [2.95, 67.09] (scaled by Eq. 2: Mouse 7.70, Rat 7.76) |
-| `lku_plasma` | `log(0.14)` (1/h) | Table 1, Joint inter-species fits (full datasets), `kup` = 0.14 [0.00, 0.37] |
-| `lku_rbc` | `log(1.31)` (1/h) | Table 1, Joint inter-species fits (full datasets), `ku` = 1.31 [0.17, 5.48] |
-| `lclin_rbc_human` | `log(2.12)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kin` = 2.12 [1.35, 3.28] (scaled by Eq. 3: Mouse 2.29, Rat 1.94) |
-| `lclef_rbc_human` | `log(1.61)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kout` = 1.61 [0.11, 9.35] (scaled by Eq. 4: Mouse 1.73, Rat 1.47) |
+| `lkon_plasma_human` | `log(1.18)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kbp` = 1.18 [0.92, 2.85] |
+| `lkon_plasma_mouse` | `log(0.49)` (1/h) | Table 1, Joint inter-species fits (full datasets), Mouse `kbp` = 0.49 [0.06, 1.36] |
+| `lkon_plasma_rat` | `log(0.39)` (1/h) | Table 1, Joint inter-species fits (full datasets), Rat `kbp` = 0.39 [0.21, 0.62] |
+| `lkon_rbc_human` | `log(8.95)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kb` = 8.95 [2.95, 67.09] (scaled by Eq. 2: Mouse 7.70, Rat 7.76) |
+| `lkoff_plasma` | `log(0.14)` (1/h) | Table 1, Joint inter-species fits (full datasets), `kup` = 0.14 [0.00, 0.37] |
+| `lkoff_rbc` | `log(1.31)` (1/h) | Table 1, Joint inter-species fits (full datasets), `ku` = 1.31 [0.17, 5.48] |
+| `lcl_influx_rbc_human` | `log(2.12)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kin` = 2.12 [1.35, 3.28] (scaled by Eq. 3: Mouse 2.29, Rat 1.94) |
+| `lcl_efflux_rbc_human` | `log(1.61)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kout` = 1.61 [0.11, 9.35] (scaled by Eq. 4: Mouse 1.73, Rat 1.47) |
 | `v_blood` | `fixed(5)` (mL) | Supplement S1 Table S1, Blood volume `V` (in vitro) |
 | `hct_human`, `hct_mouse`, `hct_rat` | `fixed(0.42)`, `fixed(0.396)`, `fixed(0.36)` | Supplement S1 Table S2, Hematocrit (%) |
 | `hemoglobin_rbc_*` (human, mouse, rat) | `fixed(15.0)`, `fixed(12.9)`, `fixed(13.0)` (g/dL) | Supplement S1 Table S2, RBC hemoglobin |
@@ -96,9 +96,9 @@ The per-parameter provenance is documented inline on every `ini()` entry of
 | `lps_liver` | `log(5558.8866)` (mL/h) | Supplement S2 `invivo_plot.m` `k_lp = k_pl = 5558.88662352992` (Results p. 231 prints `5589` [4184, 7106]) |
 | `lps_other` | `log(88393.0577)` (mL/h) | Supplement S2 `invivo_plot.m` `k_po = k_op = 88393.0576669774` (Results p. 231: `88393` [87600, 91552]) |
 | `lkel` | `log(1.376324)` (1/h) | Supplement S2 `invivo_plot.m` `c_p = 1.37632445750443` (Results p. 231: `1.376` [1.375, 1.377]) |
-| `lkb_plasma`, `lku_plasma` | `fixed(log(1.45))`, `fixed(log(0.24))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
-| `lkb_tissue`, `lku_tissue` | `fixed(log(2.61))`, `fixed(log(0.39))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
-| `lclin_rbc_exvivo`, `lclef_rbc_exvivo` | `fixed(log(3.40))`, `fixed(log(3.80))` (mL/h) | Supplement S2 `ODEs_invivo.m` (scaled by `V_eryth_WB / Ve_invitro = 1020`); Table 1 Independent fits (Human all) |
+| `lkon_plasma`, `lkoff_plasma` | `fixed(log(1.45))`, `fixed(log(0.24))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
+| `lkon_tissue`, `lkoff_tissue` | `fixed(log(2.61))`, `fixed(log(0.39))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
+| `lcl_influx_rbc_exvivo`, `lcl_efflux_rbc_exvivo` | `fixed(log(3.40))`, `fixed(log(3.80))` (mL/h) | Supplement S2 `ODEs_invivo.m` (scaled by `V_eryth_WB / Ve_invitro = 1020`); Table 1 Independent fits (Human all) |
 | `v_blood`, `v_blood_exvivo`, `hct` | `fixed(5100)` mL, `fixed(5)` mL, `fixed(0.42)` | Supplement S1 Tables S1-S2 (`Vp = 2958 mL`, `Vr = 2142 mL`) |
 | `v_liver`, `v_other` | `fixed(1057)` mL, `fixed(73900)` mL | Supplement S1 Table S1; Supplement S2 `global_variables_invivo.m` |
 | `d/dt(plasma_free..urine)` | 9-state mass-balance ODEs | Supplement S1 Section 1.2; Supplement S2 `ODEs_invivo.m` |
@@ -110,7 +110,7 @@ initial Pt when dosed with `amt = 100` in the linear ex vivo system). Every
 concentration inside `model()` is `amount / volume` (`umol / mL`), transport
 clearances (`clin_rbc`, `clef_rbc`, `ps_liver`, `ps_other`) have units `mL / h`,
 so each transport flux has units `(mL / h) * (umol / mL) = umol / h`. First-order
-binding, unbinding, and renal elimination rate constants (`kb_*`, `ku_*`, `kel`)
+binding, unbinding, and renal elimination rate constants (`kon_*`, `koff_*`, `kel`)
 have units `1 / h`, so each reaction or clearance flux has units
 `(1 / h) * umol = umol / h`. Output concentrations multiply `umol / mL` by
 `1000 mL / L` to yield `umol / L` (`uM`, identical to `nmol / mL` in
@@ -133,7 +133,7 @@ make_exvivo_species <- function(id, species_label, is_mouse, is_rat) {
     time = 0,
     amt = 100,
     evid = 1L,
-    cmt = "plasma_free",
+    cmt = "plasma_unbound",
     SPECIES_MOUSE = is_mouse,
     SPECIES_RAT = is_rat,
     species = species_label
@@ -143,7 +143,7 @@ make_exvivo_species <- function(id, species_label, is_mouse, is_rat) {
     time = times_exvivo,
     amt = 0,
     evid = 0L,
-    cmt = "plasma_free",
+    cmt = "plasma_unbound",
     SPECIES_MOUSE = is_mouse,
     SPECIES_RAT = is_rat,
     species = species_label
@@ -173,8 +173,8 @@ stopifnot(
 )
 
 # Mass conservation across the 4 closed-tube compartments (total = 100%)
-mass_exvivo <- sim_exvivo$plasma_free + sim_exvivo$plasma_bound +
-  sim_exvivo$rbc_free + sim_exvivo$rbc_bound
+mass_exvivo <- sim_exvivo$plasma_unbound + sim_exvivo$plasma_bound +
+  sim_exvivo$rbc_unbound + sim_exvivo$rbc_bound
 max_mass_err_exvivo <- max(abs(mass_exvivo - 100))
 stopifnot(max_mass_err_exvivo < 1e-6)
 ```
@@ -229,20 +229,20 @@ sr2 <- match_time(sim_exvivo[sim_exvivo$species == "Rat", ], tspan_r2)
 sh <- match_time(sim_exvivo[sim_exvivo$species == "Human", ], tspan_h)
 
 em <- sum(
-  ((colMeans(Pf_rep_m) - sm$plasma_free) / sd_pop(Pf_rep_m))^2 +
+  ((colMeans(Pf_rep_m) - sm$plasma_unbound) / sd_pop(Pf_rep_m))^2 +
     ((colMeans(Ptot_rep_m) - sm$Aplasma_total) / sd_pop(Ptot_rep_m))^2 +
     ((colMeans(Etot_rep_m) - sm$Arbc_total) / sd_pop(Etot_rep_m))^2
 )
 er <- sum(
-  ((Pf_r - sr1$plasma_free) / 1.5)^2 +
+  ((Pf_r - sr1$plasma_unbound) / 1.5)^2 +
     ((Pb_r - sr1$plasma_bound) / 1.5)^2 +
     ((Etot_r - sr1$Arbc_total) / 1.5)^2
 ) + sum(
-  ((Ef_r - sr2$rbc_free) / 1.0)^2 +
+  ((Ef_r - sr2$rbc_unbound) / 1.0)^2 +
     ((Eb_r - sr2$rbc_bound) / 1.0)^2
 )
 eh <- sum(
-  ((Pf_h - sh$plasma_free) / 1.5)^2 +
+  ((Pf_h - sh$plasma_unbound) / 1.5)^2 +
     ((Pb_h - sh$plasma_bound) / 1.5)^2 +
     ((Etot_h - sh$Arbc_total) / 1.5)^2
 )
@@ -268,8 +268,8 @@ e2_tbl |>
 # Replicates Figure 4a-c of Catozzi et al. (2023): ex vivo Pt recovery (%) in
 # mouse, rat, and human whole blood under Strategy 3 hybrid PB scaling.
 exvivo_lines <- sim_exvivo |>
-  dplyr::select(species, time, Pf = plasma_free, Pb = plasma_bound,
-                Rtot = Arbc_total, Rf = rbc_free, Rb = rbc_bound) |>
+  dplyr::select(species, time, Pf = plasma_unbound, Pb = plasma_bound,
+                Rtot = Arbc_total, Rf = rbc_unbound, Rb = rbc_bound) |>
   tidyr::pivot_longer(-c(species, time), names_to = "Fraction", values_to = "Pct") |>
   dplyr::mutate(
     species = factor(species, levels = c("Mouse", "Rat", "Human")),
@@ -328,9 +328,9 @@ times_invivo <- sort(unique(c(seq(0, 4, by = 0.1), seq(4, 120, by = 0.5))))
 
 ev_invivo <- dplyr::bind_rows(
   tibble(id = 1L, time = 0, amt = tot_dose_umol, dur = 2, evid = 1L,
-         cmt = "plasma_free", treatment = "130 mg/m^2 (2-h IV)"),
+         cmt = "plasma_unbound", treatment = "130 mg/m^2 (2-h IV)"),
   tibble(id = 1L, time = times_invivo, amt = 0, dur = 0, evid = 0L,
-         cmt = "plasma_free", treatment = "130 mg/m^2 (2-h IV)")
+         cmt = "plasma_unbound", treatment = "130 mg/m^2 (2-h IV)")
 )
 
 sim_invivo <- rxode2::rxSolve(
@@ -345,17 +345,17 @@ if (is.null(sim_invivo$id)) sim_invivo$id <- 1L
 
 stopifnot(
   !anyNA(sim_invivo$Cc),
-  !anyNA(sim_invivo$Cc_free),
+  !anyNA(sim_invivo$Cc_unbound),
   all(sim_invivo$Cc >= -1e-6 * max(sim_invivo$Cc)),
-  all(sim_invivo$Cc_free >= -1e-6 * max(sim_invivo$Cc_free))
+  all(sim_invivo$Cc_unbound >= -1e-6 * max(sim_invivo$Cc_unbound))
 )
 
 # Mass conservation after infusion completion (t >= 2 h)
 post_inf <- sim_invivo[sim_invivo$time >= 2, ]
-total_mass_invivo <- post_inf$plasma_free + post_inf$plasma_bound +
-  post_inf$rbc_free + post_inf$rbc_bound +
-  post_inf$liver_free + post_inf$liver_bound +
-  post_inf$other_free + post_inf$other_bound +
+total_mass_invivo <- post_inf$plasma_unbound + post_inf$plasma_bound +
+  post_inf$rbc_unbound + post_inf$rbc_bound +
+  post_inf$liver_unbound + post_inf$liver_bound +
+  post_inf$other_unbound + post_inf$other_bound +
   post_inf$urine
 max_mass_err_invivo <- max(abs(total_mass_invivo - tot_dose_umol))
 stopifnot(max_mass_err_invivo < 1e-5)
@@ -414,14 +414,14 @@ std_Etot <- c(0.0014, 0.0013, 0.0014, 0.0015, 0.0024, 0.0013, 0.0012, 0.0013,
 
 panel_lines <- dplyr::bind_rows(
   tibble(panel = "(a) Plasma (uM)", time = sim_invivo$time, Series = "P_tot", Value = sim_invivo$Cc),
-  tibble(panel = "(a) Plasma (uM)", time = sim_invivo$time, Series = "P_f", Value = sim_invivo$Cc_free),
+  tibble(panel = "(a) Plasma (uM)", time = sim_invivo$time, Series = "P_f", Value = sim_invivo$Cc_unbound),
   tibble(panel = "(b) Erythrocytes (uM)", time = sim_invivo$time, Series = "R_tot", Value = sim_invivo$Crbc),
   tibble(panel = "(b) Erythrocytes (uM)", time = sim_invivo$time, Series = "R_b", Value = sim_invivo$Crbc_bound),
-  tibble(panel = "(b) Erythrocytes (uM)", time = sim_invivo$time, Series = "R_f", Value = sim_invivo$Crbc_free),
+  tibble(panel = "(b) Erythrocytes (uM)", time = sim_invivo$time, Series = "R_f", Value = sim_invivo$Crbc_unbound),
   tibble(panel = "(c) Liver (uM)", time = sim_invivo$time, Series = "L_b", Value = sim_invivo$Cliver_bound),
-  tibble(panel = "(c) Liver (uM)", time = sim_invivo$time, Series = "L_f", Value = sim_invivo$Cliver_free),
+  tibble(panel = "(c) Liver (uM)", time = sim_invivo$time, Series = "L_f", Value = sim_invivo$Cliver_unbound),
   tibble(panel = "(d) Organs (uM)", time = sim_invivo$time, Series = "O_b", Value = sim_invivo$Cother_bound),
-  tibble(panel = "(d) Organs (uM)", time = sim_invivo$time, Series = "O_f", Value = sim_invivo$Cother_free),
+  tibble(panel = "(d) Organs (uM)", time = sim_invivo$time, Series = "O_f", Value = sim_invivo$Cother_unbound),
   tibble(panel = "(e) Cleared Pt fraction", time = sim_invivo$time, Series = "Cleared",
          Value = sim_invivo$urine / tot_dose_umol)
 )
@@ -477,7 +477,7 @@ dataset for plasma ultrafiltrate (`P_f`), while underestimating total RBC Pt
 # PKNCA validation
 
 We run PKNCA on the simulated in vivo total plasma Pt (`Cc`) and plasma
-ultrafiltrate (`Cc_free`) profiles across two standard clinical oxaliplatin
+ultrafiltrate (`Cc_unbound`) profiles across two standard clinical oxaliplatin
 regimens (85 mg/m^2 FOLFOX = 374.42 umol and 130 mg/m^2 CAPOX = 572.64 umol,
 both 2-h IV infusions at BSA 1.75 m^2), using a 500-h horizon so terminal
 half-life and `AUC0-inf` are accurately resolved.
@@ -490,9 +490,9 @@ dose_130 <- 130e3 * 1.75 / 397.2858
 make_invivo_arm <- function(id, dose_amt, label) {
   dplyr::bind_rows(
     tibble(id = id, time = 0, amt = dose_amt, dur = 2, evid = 1L,
-           cmt = "plasma_free", treatment = label),
+           cmt = "plasma_unbound", treatment = label),
     tibble(id = id, time = times_nca, amt = 0, dur = 0, evid = 0L,
-           cmt = "plasma_free", treatment = label)
+           cmt = "plasma_unbound", treatment = label)
   )
 }
 
@@ -509,9 +509,9 @@ sim_nca <- rxode2::rxSolve(
 
 stopifnot(
   !anyNA(sim_nca$Cc),
-  !anyNA(sim_nca$Cc_free),
+  !anyNA(sim_nca$Cc_unbound),
   all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)),
-  all(sim_nca$Cc_free >= -1e-6 * max(sim_nca$Cc_free))
+  all(sim_nca$Cc_unbound >= -1e-6 * max(sim_nca$Cc_unbound))
 )
 
 run_pknca <- function(df, conc_col, dose_df) {
@@ -547,7 +547,7 @@ dose_df <- ev_nca |>
   dplyr::select(id, time, amt, treatment)
 
 nca_total <- run_pknca(sim_nca, "Cc", dose_df)
-nca_free <- run_pknca(sim_nca, "Cc_free", dose_df)
+nca_free <- run_pknca(sim_nca, "Cc_unbound", dose_df)
 
 nca_summary <- dplyr::bind_rows(
   as.data.frame(nca_total$result) |> dplyr::mutate(Analyte = "Total plasma Pt (Cc)"),

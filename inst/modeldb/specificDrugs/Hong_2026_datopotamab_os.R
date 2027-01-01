@@ -138,7 +138,7 @@ Hong_2026_datopotamab_os <- function() {
     # exp(0.00477 * (173 - 67)) = 1.66 (tumour size, printed 1.65) and
     # exp(-0.0216 * (7.38 - 15.2)) = 1.18 (AUC1, printed 1.17).
     lhaz_base <- log(0.412); label("Gompertz scale: baseline hazard of death at zero exposure and reference covariates (1/year)") # Table 2 'Baseline hazard' = 0.412 Year-1 (RSE 20.3%)
-    gomp_haz <- 0.434; label("Gompertz shape: coefficient of time on the log hazard (1/year)") # Table 2 'Shape parameter' = 0.434 Year-1 (RSE 18.9%)
+    haz_gompertz <- 0.434; label("Gompertz shape: coefficient of time on the log hazard (1/year)") # Table 2 'Shape parameter' = 0.434 Year-1 (RSE 18.9%)
     cov_auc_datodxd_haz <- -0.0216; label("Log-hazard slope per unit of Cycle-1 Dato-DXd AUC (1/(mg*h/mL))") # Table 2 'Slope for linear effect of Dato-DXd AUC1 on the baseline hazard' = -0.0216 (RSE 42.5%)
     cov_alb_haz <- -0.0612; label("Log-hazard slope per unit of baseline albumin above 38 g/L (1/(g/L))") # Table 2 'Albumin at baseline on the baseline hazard' = -0.0612 (RSE 17.5%)
     cov_ecog_ge1_haz <- 0.569; label("Log-hazard shift for ECOG performance status > 0 (unitless)") # Table 2 'ECOG > 0 on the baseline hazard' = 0.569 (RSE 20.5%)
@@ -151,7 +151,7 @@ Hong_2026_datopotamab_os <- function() {
     # Cycle-1 AUC in the paper's unit: ug*day/mL * 24 h/day / 1000 ug/mg.
     auc1_mghml <- AUC_DATODXD * 24 / 1000
 
-    hazard <- exp(lhaz_base + gomp_haz * t +
+    hazard <- exp(lhaz_base + haz_gompertz * t +
       cov_auc_datodxd_haz * auc1_mghml +
       cov_alb_haz * (ALB - 38) +
       cov_tumsz_haz * (TUMSZ - 67) +

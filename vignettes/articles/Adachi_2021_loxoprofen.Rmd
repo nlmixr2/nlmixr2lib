@@ -85,12 +85,12 @@ paragraph following the equations.
 | `lvc_m1` (V1,m)      | 11.4 L | Table 2 metabolite column, 'Volume of systemic circulation' (fitted) |
 | `lclhint_m1` (CLh,int,m) | 215 L/h | Table 2 metabolite column, 'Hepatic intrinsic clearance' (fitted) |
 | `fafg` (Fa*Fg)       | 1 | Table 2, 'Fraction absorbed x intestinal availability' |
-| `fup` / `fup_m1`     | 0.0681 / 0.0559 | Table 2, 'Plasma unbound fraction' |
-| `rb` / `rb_m1`       | 0.799 / 0.782 | Table 2, 'Blood-plasma concentration ratio' |
-| `kph` / `kph_m1`     | 1.15 / 1.49 | Table 2, 'Liver-plasma concentration ratio' |
-| `kpr` / `kpr_m1`     | 1.15 / 1.49 | not tabulated; set equal to `kph` (single in silico Kp, see Errata) |
-| `clr` / `clr_m1`     | 0.10 / 1.1 L/h | Table 2, 'Renal clearance' |
-| `vh` / `vr`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
+| `fu_plasma` / `fu_plasma_m1`     | 0.0681 / 0.0559 | Table 2, 'Plasma unbound fraction' |
+| `bpr` / `bpr_m1`       | 0.799 / 0.782 | Table 2, 'Blood-plasma concentration ratio' |
+| `kp_liver` / `kph_m1`     | 1.15 / 1.49 | Table 2, 'Liver-plasma concentration ratio' |
+| `kp_kidney` / `kpr_m1`     | 1.15 / 1.49 | not tabulated; set equal to `kp_liver` (single in silico Kp, see Errata) |
+| `cl_renal` / `clr_m1`     | 0.10 / 1.1 L/h | Table 2, 'Renal clearance' |
+| `v_liver` / `v_kidney`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
 | `q_hepatic` / `q_renal`          | 96.6 / 96.6 L/h | Methods: 'blood flow rates ... (96.6 L/h)' |
 | Eqs 1-7 (gut/liver/central/kidney, parent + metabolite) | n/a | Methods equation images 1-7 |
 
@@ -234,7 +234,7 @@ values; this is a documented inconsistency in the source (see Errata).
 
 # Assumptions and deviations
 
-* **Kidney-to-plasma ratio (`kpr`, `kpr_m1`).** Table 2 tabulates a single
+* **Kidney-to-plasma ratio (`kp_kidney`, `kpr_m1`).** Table 2 tabulates a single
   tissue-to-plasma ratio per compound (labelled "liver-plasma"). The simplified
   PBPK framework estimates one in silico tissue-to-plasma partition per compound,
   so the kidney compartment reuses the reported liver value

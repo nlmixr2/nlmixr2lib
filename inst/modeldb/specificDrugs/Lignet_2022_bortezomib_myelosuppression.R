@@ -133,7 +133,7 @@ Lignet_2022_bortezomib_myelosuppression <- function() {
     # Thrombocytopenia PD layer (myelosuppression mechanism) -- Lignet 2022
     # Table 2, 'Myelosuppression effect' / 'Bortezomib' column.
     # --------------------------------------------------------------------
-    lgamma <- log(0.38); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)")          # Lignet 2022 Table 2: gamma = 0.38 (11.5% CV)
+    lpow_feedback <- log(0.38); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)")          # Lignet 2022 Table 2: gamma = 0.38 (11.5% CV)
     lmtt   <- log(99);   label("Mean transit time MTT = 4 / Ktr (h)")                           # Lignet 2022 Table 2: MTT = 99 h (7.6% CV)
     lrbase <- log(171);  label("Initial baseline circulating platelet count Circ0 (10^9/L)")    # Lignet 2022 Table 2: Circ0 = 171 x 10^9/L (4.5% CV)
     lslope <- log(0.07); label("Linear bortezomib effect slope on progenitor proliferation (mL/ng)") # Lignet 2022 Table 2: Slope = 0.07 (11.2% CV); units mL/ng confirmed against Fig 3
@@ -172,7 +172,7 @@ Lignet_2022_bortezomib_myelosuppression <- function() {
     Cc <- 1000 * central / vc
 
     # 3. PD parameters (Lignet 2022 Table 2; Kprol = Kcirc = Ktr = 4 / MTT)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     mtt   <- exp(lmtt)
     rbase <- exp(lrbase)
     slope <- exp(lslope)
@@ -183,7 +183,7 @@ Lignet_2022_bortezomib_myelosuppression <- function() {
     edrug <- slope * Cc
 
     # 4. Five-compartment Friberg thrombocytopenia chain (Lignet 2022 Eqs. 1-6)
-    d/dt(prol)     <- ktr * prol * (1 - edrug) * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol)     <- ktr * prol * (1 - edrug) * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3

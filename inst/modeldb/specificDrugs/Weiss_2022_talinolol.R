@@ -30,7 +30,7 @@ Weiss_2022_talinolol <- function() {
   # MT_i scale (mean time) and RD_i^2 relative-dispersion (= CV^2) of the i-th
   # window, and the mixing fraction p. Specific to this two-window intestinal
   # absorption model; not reusable canonical PK parameters.
-  paper_specific_parameters <- c("lmt1", "lrd1sq", "lmt2", "lrd2sq", "lpmix")
+  paper_specific_parameters <- c("lrd1sq", "lrd2sq", "lpmix")
 
   compartmentData <- list(
     depot1 = list(analyte = "talinolol", units = "mg", specimen = "administration site", verified = TRUE),
@@ -88,11 +88,11 @@ Weiss_2022_talinolol <- function() {
     # reconstructed input rate reproduces both printed peaks and MIT).
     lfdepot <- -0.57625 # log(0.562); Table 1 Control 'F' = 56.2%
     label("Oral bioavailability F (fraction)")
-    lmt1 <- 0.274448 # log(1.31580 h); back-solved MT1 from tmax,1/Imax,1/MIT
+    lmat_invgauss_fast <- 0.274448 # log(1.31580 h); back-solved MT1 from tmax,1/Imax,1/MIT
     label("Fast-window inverse-Gaussian mean time MT1 (h)")
     lrd1sq <- -1.685938 # log(0.18527); back-solved RD1^2 (relative dispersion, fast window)
     label("Fast-window inverse-Gaussian relative dispersion RD1^2 (unitless)")
-    lmt2 <- 1.316361 # log(3.72982 h); back-solved MT2 from tmax,2/Imax,2/MIT
+    lmat_invgauss_slow <- 1.316361 # log(3.72982 h); back-solved MT2 from tmax,2/Imax,2/MIT
     label("Slow-window inverse-Gaussian mean time MT2 (h)")
     lrd2sq <- -3.066204 # log(0.04660); back-solved RD2^2 (relative dispersion, slow window)
     label("Slow-window inverse-Gaussian relative dispersion RD2^2 (unitless)")
@@ -125,9 +125,9 @@ Weiss_2022_talinolol <- function() {
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2 + etalvp2)
     fdepot <- exp(lfdepot + etalfdepot)
-    mt1 <- exp(lmt1)
+    mat_invgauss_fast <- exp(lmat_invgauss_fast)
     rd1sq <- exp(lrd1sq)
-    mt2 <- exp(lmt2)
+    mat_invgauss_slow <- exp(lmat_invgauss_slow)
     rd2sq <- exp(lrd2sq)
     pmix <- expit(lpmix)
 
@@ -137,21 +137,21 @@ Weiss_2022_talinolol <- function() {
     # density dose*f(t) exactly for a single dose (daily dosing leaves no overlap
     # because absorption is essentially complete within ~10 h). phi() is the
     # standard normal CDF; the hazard tends to lambda/(2*MT^2) in the tail.
-    lam1 <- mt1 / rd1sq
+    lam1 <- mat_invgauss_fast / rd1sq
     t1 <- max(tad0(depot1), 1e-6)
-    pdf1 <- sqrt(lam1 / (2 * pi * t1^3)) * exp(-lam1 * (t1 - mt1)^2 / (2 * mt1^2 * t1))
-    surv1 <- phi(-sqrt(lam1 / t1) * (t1 / mt1 - 1)) -
-      exp(2 * lam1 / mt1) * phi(-sqrt(lam1 / t1) * (t1 / mt1 + 1))
-    hz1 <- lam1 / (2 * mt1^2)
+    pdf1 <- sqrt(lam1 / (2 * pi * t1^3)) * exp(-lam1 * (t1 - mat_invgauss_fast)^2 / (2 * mat_invgauss_fast^2 * t1))
+    surv1 <- phi(-sqrt(lam1 / t1) * (t1 / mat_invgauss_fast - 1)) -
+      exp(2 * lam1 / mat_invgauss_fast) * phi(-sqrt(lam1 / t1) * (t1 / mat_invgauss_fast + 1))
+    hz1 <- lam1 / (2 * mat_invgauss_fast^2)
     if (surv1 > 1e-10) {
       hz1 <- pdf1 / surv1
     }
-    lam2 <- mt2 / rd2sq
+    lam2 <- mat_invgauss_slow / rd2sq
     t2 <- max(tad0(depot2), 1e-6)
-    pdf2 <- sqrt(lam2 / (2 * pi * t2^3)) * exp(-lam2 * (t2 - mt2)^2 / (2 * mt2^2 * t2))
-    surv2 <- phi(-sqrt(lam2 / t2) * (t2 / mt2 - 1)) -
-      exp(2 * lam2 / mt2) * phi(-sqrt(lam2 / t2) * (t2 / mt2 + 1))
-    hz2 <- lam2 / (2 * mt2^2)
+    pdf2 <- sqrt(lam2 / (2 * pi * t2^3)) * exp(-lam2 * (t2 - mat_invgauss_slow)^2 / (2 * mat_invgauss_slow^2 * t2))
+    surv2 <- phi(-sqrt(lam2 / t2) * (t2 / mat_invgauss_slow - 1)) -
+      exp(2 * lam2 / mat_invgauss_slow) * phi(-sqrt(lam2 / t2) * (t2 / mat_invgauss_slow + 1))
+    hz2 <- lam2 / (2 * mat_invgauss_slow^2)
     if (surv2 > 1e-10) {
       hz2 <- pdf2 / surv2
     }

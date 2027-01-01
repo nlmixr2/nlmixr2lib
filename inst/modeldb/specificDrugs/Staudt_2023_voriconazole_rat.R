@@ -173,12 +173,12 @@ Staudt_2023_voriconazole_rat <- function() {
     # Unbound plasma, unbound brain extracellular fluid (microdialysis) and
     # CSF. The CSF observations were total CSF concentrations fitted
     # directly to A4 / V4.
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cbrain_ecf <- brain_ecf / v_brain_ecf
     Cbrain_csf <- brain_csf / v_csf
     # Observed plasma concentrations are total: 'the estimates were divided
     # by 0.35, the unbound fraction of the drug' (Results after Eq 7).
-    Cc <- Cu / fu
+    Cc <- Cc_unbound / fu
 
     Cc ~ lnorm(expSd)
     Cbrain_ecf ~ lnorm(expSd_Cbrain_ecf)

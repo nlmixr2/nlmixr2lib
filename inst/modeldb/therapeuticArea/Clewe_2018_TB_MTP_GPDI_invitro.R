@@ -145,6 +145,30 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lknd_rif",
+    "lkar_fd_inh",
+    "lkar_sd_inh",
+    "lksd_emb",
+    "int_fd_rif_inh",
+    "int_fd_inh_rif",
+    "int_fd_emb_inh",
+    "int_fd_inh_emb",
+    "int_fd_rif_emb",
+    "int_fd_emb_rif",
+    "int_sd_rif_inh",
+    "int_sd_inh_rif",
+    "int_sd_emb_inh",
+    "int_sd_inh_emb",
+    "int_sd_rif_emb",
+    "int_sd_emb_rif",
+    "int_sd_rif_inh_emb",
+    "lk_fbugs_nbugs",
+    "lk_sbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_nbugs_sbugs"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # NATURAL GROWTH (Clewe 2018 Table 1). Parameters not wrapped in fixed()
@@ -162,27 +186,27 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Clewe 2018 Table 1: kFSlin = 0.166e-2, fixed^b from Clewe 2016 H37Rv MTP.
     # Used as kFS(t) = kFSlin * t in the F<->S transfer.
 
-    lkfn <- fixed(log(0.897e-6))
+    lk_fbugs_nbugs <- fixed(log(0.897e-6))
     label("kFN -- first-order F->N transfer (1/day)")
     # Clewe 2018 Table 1: kFN = 0.897e-6, fixed^b from Clewe 2016.
 
-    lksn <- fixed(log(0.186))
+    lk_sbugs_nbugs <- fixed(log(0.186))
     label("kSN -- first-order S->N transfer (1/day)")
     # Clewe 2018 Table 1: kSN = 0.186 fixed^b from Clewe 2016.
 
-    lksf <- fixed(log(0.0145))
+    lk_sbugs_fbugs <- fixed(log(0.0145))
     label("kSF -- first-order S->F transfer (1/day)")
     # Clewe 2018 Table 1: kSF = 0.0145 fixed^b from Clewe 2016.
 
-    lkns <- fixed(log(0.123e-2))
+    lk_nbugs_sbugs <- fixed(log(0.123e-2))
     label("kNS -- first-order N->S transfer (1/day)")
     # Clewe 2018 Table 1: kNS = 0.123e-2, fixed^b from Clewe 2016.
 
-    lf0 <- log(209e3)
+    lrbase_fbugs <- log(209e3)
     label("F0 -- initial fast-multiplying state count (CFU/mL)")
     # Clewe 2018 Table 1: F0 = 209e3 CFU/mL, RSE 17%.
 
-    ls0 <- log(324e3)
+    lrbase_sbugs <- log(324e3)
     label("S0 -- initial slow-multiplying state count (CFU/mL)")
     # Clewe 2018 Table 1: S0 = 324e3 CFU/mL, RSE 12%.
 
@@ -402,12 +426,12 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # ================================================================
     kgrow       <- exp(lkgrow)
     kfs_lin  <- exp(lkfs_lin)
-    kfn      <- exp(lkfn)
-    ksn      <- exp(lksn)
-    ksf      <- exp(lksf)
-    kns      <- exp(lkns)
-    f0       <- exp(lf0)
-    s0       <- exp(ls0)
+    k_fbugs_nbugs      <- exp(lk_fbugs_nbugs)
+    k_sbugs_nbugs      <- exp(lk_sbugs_nbugs)
+    k_sbugs_fbugs      <- exp(lk_sbugs_fbugs)
+    k_nbugs_sbugs      <- exp(lk_nbugs_sbugs)
+    rbase_fbugs       <- exp(lrbase_fbugs)
+    rbase_sbugs       <- exp(lrbase_sbugs)
 
     emax_fg_rif  <- exp(lemax_fg_rif)
     ec50_fg_rif  <- exp(lec50_fg_rif)
@@ -564,15 +588,15 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    starts without non-multiplying bacteria; the N pool is
     #    populated by F->N and S->N transfer over time).
     # ================================================================
-    fbugs(0) <- f0
-    sbugs(0) <- s0
+    fbugs(0) <- rbase_fbugs
+    sbugs(0) <- rbase_sbugs
     nbugs(0) <- 0
 
-    d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + ksf * sbugs -
-                   kfs * fbugs - kfn * fbugs - e_fd * fbugs
-    d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs -
-                   ksn * sbugs - e_sd * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs -
+    d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + k_sbugs_fbugs * sbugs -
+                   kfs * fbugs - k_fbugs_nbugs * fbugs - e_fd * fbugs
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs -
+                   k_sbugs_nbugs * sbugs - e_sd * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs -
                    e_nd * nbugs
 
     # ================================================================
@@ -582,9 +606,9 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    Materials and methods; the floor of 1 CFU/mL keeps the
     #    natural-log finite without biasing observations above LOQ).
     # ================================================================
-    total_bugs <- fbugs + sbugs + nbugs
-    if (total_bugs < 1) total_bugs <- 1
-    log_cfu <- log(total_bugs)
+    bugs_total <- fbugs + sbugs + nbugs
+    if (bugs_total < 1) bugs_total <- 1
+    log_cfu <- log(bugs_total)
     log_cfu ~ add(addSd)
   })
 }

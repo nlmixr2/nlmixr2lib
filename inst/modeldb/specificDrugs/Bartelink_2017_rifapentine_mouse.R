@@ -23,10 +23,6 @@ Bartelink_2017_rifapentine_mouse <- function() {
     "2017;10(5):366-379. doi:10.1111/cts.12472."
   )
   vignette <- "Bartelink_2017_tuberculosis"
-  paper_specific_parameters <- c(
-    "kdoi"
-  )
-
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/L")
 
   covariateData <- list(
@@ -105,16 +101,16 @@ Bartelink_2017_rifapentine_mouse <- function() {
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
     lbmax <- log(10^7.91)
     label("Maximum (carrying-capacity) bacterial burden Bmax (CFU)") # S1b Bmax = 7.91 log10 CFU
-    kdoi <- fixed(0.042)
+    kkill_immune <- fixed(0.042)
     label("Treated-animal immune killing at average incubation thetaKDOI.0 (1/day)") # S1b thetaKDOI.0 = 0.042/day
-    lbaseline <- log(10^7.5)
+    lrbase <- log(10^7.5)
     label("Pre-treatment bacterial burden at start of treatment (CFU)") # Fig 3e start approx 7.5 log10 CFU (grown to near carrying capacity)
 
     # Between-subject / between-study variability. PK: IIV on F 15% (S1a),
     # omega^2 = ln(1+0.15^2) = 0.0222. PD: Baseline 65% CV, Bmax 172% CV,
     # correlation 74% (S1c), omega^2 = ln(1+CV^2), covariance 0.74*0.593*1.173.
     etalfdepot ~ 0.0222 # S1a IIV on F = 15% CV
-    etalbaseline + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
+    etalrbase + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
 
     # Residual error. PK combined proportional 20% + additive 0.171 mg/L (S1a).
     # CFU additive on log10 combining shared 41% and replicate-specific 77% CV
@@ -148,10 +144,10 @@ Bartelink_2017_rifapentine_mouse <- function() {
 
     # Treated-animal immune killing (constant at average incubation time).
     immune_competent <- IMMUNE_STATE / 2
-    kimmune <- kdoi * immune_competent
+    kimmune <- kkill_immune * immune_competent
 
     d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
-    bacteria(0) <- exp(lbaseline + etalbaseline)
+    bacteria(0) <- exp(lrbase + etalrbase)
 
     log_cfu <- log10(bacteria + 1)
 

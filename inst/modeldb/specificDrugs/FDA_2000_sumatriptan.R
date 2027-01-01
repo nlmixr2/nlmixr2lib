@@ -95,7 +95,7 @@ FDA_2000_sumatriptan <- function() {
     lka <- log(8.25); label("First-order absorption rate constant (1/h)") # Table 7: Ka = THETA(3), 8.25 (90%) h^-1
     ld2 <- log(1.22); label("Duration of the zero-order absorption arm D2 (h)") # Table 7: D2 = THETA(4), 1.22 (15%) h
     ltlag <- log(0.416); label("Lag time of the zero-order absorption arm ALAG2 (h)") # Table 7: ALAG2 = THETA(5), 0.416 (35%) h
-    logitffo <- log(0.423 / (1 - 0.423)); label("Logit of the fraction of the dose absorbed by first order F1 (unitless)") # Table 7: F1 = THETA(6), 0.423 (30%)
+    logitf_first_order <- log(0.423 / (1 - 0.423)); label("Logit of the fraction of the dose absorbed by first order F1 (unitless)") # Table 7: F1 = THETA(6), 0.423 (30%)
 
     # IIV: Table 7 prints one percentage per eta and no OMEGA values or CV
     # formula. The column also covers F1, a fraction, for which a log-normal
@@ -106,7 +106,7 @@ FDA_2000_sumatriptan <- function() {
     etalcl ~ 0.24^2 # Table 7: ETA(1) 'Between subject variability on Clearance' 24%
     etalvc ~ 0.43^2 # Table 7: ETA(2) 'Between subject variability on volume' 43%
     etaltlag ~ 0.61^2 # Table 7: ETA(3) 'Between subject variability on lag time' 61%
-    etalogitffo ~ 0.53^2 # Table 7: ETA(4) 'Between subject variability on fraction of dose absorbed by first order' 53%
+    etalogitf_first_order ~ 0.53^2 # Table 7: ETA(4) 'Between subject variability on fraction of dose absorbed by first order' 53%
 
     # Residual error: Table 7 'Residual error EPS 17%', read as a proportional
     # (constant-CV) error with SD 0.17.
@@ -120,7 +120,7 @@ FDA_2000_sumatriptan <- function() {
     ka <- exp(lka)
     d2 <- exp(ld2)
     tlag <- exp(ltlag + etaltlag)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     kel <- cl / vc
 
@@ -129,8 +129,8 @@ FDA_2000_sumatriptan <- function() {
 
     # Parallel absorption: fraction ffo to the first-order arm (no lag), the
     # remainder as a zero-order input of duration d2 starting after tlag.
-    f(depot) <- ffo
-    f(central) <- 1 - ffo
+    f(depot) <- f_first_order
+    f(central) <- 1 - f_first_order
     alag(central) <- tlag
     dur(central) <- d2
 

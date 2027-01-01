@@ -103,7 +103,7 @@ tibble::tribble(
   "mixture", "cov_tumsld_lgt", "-6.72e-3 per mm", "supplementary Table 2B, beta_BASE; centering 98.15 mm from the control stream",
   "mixture", "etalkdeath", "34% CV", "Table 2, IIV KD",
   "mixture", "etalrbase_shallow / etalrbase_deep", "79.6% / 225% CV, corr 0.863", "Table 2, IIV BL1, IIV BL2, Corr BL1~BL2",
-  "mixture", "etalrv", "26.1% CV", "Table 2, ETA_EPS",
+  "mixture", "etalsd_scale_residual", "26.1% CV", "Table 2, ETA_EPS",
   "mixture", "(no eta on lkgrow)", "fixed to zero", "control stream, $OMEGA 0 FIX ; IIV_KL",
   "mixture", "propSd / addSd", "10.3% / 3.29 mm", "Table 2, residual error; combined log-scale form from the control stream",
   "consolidated", "lkgrow", "5.12e-4 /day", "supplementary Table 4C, kgrowth",
@@ -287,7 +287,7 @@ mix_u <- stats::runif(n_sub)
 mix_cohort <- data.frame(
   id = seq_len(n_sub), NTARGET = 3, WHO_PS = 0, TUM_SLD = 98.15, NNODAL = 0,
   etalkdeath = stats::rnorm(n_sub, 0, sqrt(0.109392)),
-  etalrbase_shallow = mix_e12[, 1], etalrbase_deep = mix_e12[, 2], etalrv = 0,
+  etalrbase_shallow = mix_e12[, 1], etalrbase_deep = mix_e12[, 2], etalsd_scale_residual = 0,
   MIX_MONO_SLOW = 0L, MIX_BIPHASIC = 0L, MIX_MONO_FAST = 0L
 )
 mix_cohort_ev <- rxode2::et(c(0, 28 * 7)) |> rxode2::et(id = seq_len(n_sub))

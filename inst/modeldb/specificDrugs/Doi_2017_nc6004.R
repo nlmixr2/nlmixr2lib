@@ -279,8 +279,8 @@ Doi_2017_nc6004 <- function() {
 
     # Free Pt in ng/mL drives the inhibition (IC50 is in ng/mL)
     Cc <- central / vc
-    cfree_ngml <- Cc * 1000
-    inh <- imax_t * cfree_ngml / (ic50 + cfree_ngml)
+    Cc_unbound_ngml <- Cc * 1000
+    inh <- imax_t * Cc_unbound_ngml / (ic50 + Cc_unbound_ngml)
 
     egfr(0) <- rbase
     d/dt(egfr) <- kin * (1 - inh) - kout * egfr

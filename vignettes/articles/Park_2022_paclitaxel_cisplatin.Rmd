@@ -58,7 +58,7 @@ residual errors come from Table 2 (Final model estimates) and Equations (1)-(19)
 |---|---|---|---|
 | `lrbase` (`Circ0`) | `log(5.34)` | 10^9 cells/L | Table 2 (`Circ0 = 5.34`, RSE 2.8%) |
 | `lmtt` (`MTT`) | `log(4.64)` | day | Table 2 (`MTT = 4.64 D`, RSE 3.3%) |
-| `lgamma` (`gamma`) | `log(0.188)` | unitless | Table 2 (`gamma = 0.188`, RSE 6.4%) |
+| `lpow_feedback` (`pow_feedback`) | `log(0.188)` | unitless | Table 2 (`gamma = 0.188`, RSE 6.4%) |
 | `ledk50` (`IR50`, `theta_TV`) | `log(88.9)` | mg/day | Table 2 (`IR50 theta_TV = 88.9 mg/D`, RSE 7.8%); shared `IR50,p = IR50,c` per Section 3.2 |
 | `lkel_paclitaxel` (`KDEp`) | `log(0.0326)` | 1/day | Table 2 (`KDEp = 0.0326 /D`, RSE 13.2%) |
 | `lkel_cisplatin` (`KDEc`) | `log(0.188)` | 1/day | Table 2 (`KDEc = 0.188 /D`, RSE 24.5%) |

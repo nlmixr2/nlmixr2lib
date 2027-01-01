@@ -107,7 +107,7 @@ Simons_2022_s_ketamine <- function() {
     # Swallowed (gastrointestinal) route (Simons 2022 Table 4)
     lfdepot2 <- log(1.16); label("Gastrointestinal bioavailability of the film dose into hepatic metabolism, F2 (fraction)") # Table 4: F2 = 116%, SEE 6
     ld2 <- log(29.9); label("Duration of zero-order gastrointestinal input, D2 (min)") # Table 4: D2 = 29.9 min, SEE 3.5
-    lka2 <- log(0.049); label("Gastrointestinal absorption rate constant, KA2 (1/min)") # Table 4: KA2 = 0.049 1/min, SEE 0.007
+    lka_depot2 <- log(0.049); label("Gastrointestinal absorption rate constant, KA2 (1/min)") # Table 4: KA2 = 0.049 1/min, SEE 0.007
     lmtt <- log(10.7); label("Gut-to-liver mean transit time, MTTG (min)") # Table 4: MTT GUT = 10.7 min, SEE 1.7
 
     # S-ketamine disposition, 70 kg (Simons 2022 Table 4)
@@ -162,8 +162,8 @@ Simons_2022_s_ketamine <- function() {
     etaiov_fdepot2_2 ~ fixed(0.057) # same variance on occasion 2
     etaiov_d2_1 ~ 0.611 # Table 4 D2 nu^2 = 0.611, SEE 0.120
     etaiov_d2_2 ~ fixed(0.611) # same variance on occasion 2
-    etaiov_ka2_1 ~ 0.376 # Table 4 KA2 nu^2 = 0.376, SEE 0.150
-    etaiov_ka2_2 ~ fixed(0.376) # same variance on occasion 2
+    etaiov_ka_depot2_1 ~ 0.376 # Table 4 KA2 nu^2 = 0.376, SEE 0.150
+    etaiov_ka_depot2_2 ~ fixed(0.376) # same variance on occasion 2
     etaiov_mtt_1 ~ 0.937 # Table 4 MTT GUT nu^2 = 0.937, SEE 0.312
     etaiov_mtt_2 ~ fixed(0.937) # same variance on occasion 2
     etaiov_mtt_snk_1 ~ 0.751 # Table 4 nu^2 = 0.751, SEE 0.349, printed on the S-norketamine additive-error row; assigned to MTT K->NK (vignette Assumptions)
@@ -195,7 +195,7 @@ Simons_2022_s_ketamine <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
     iov_fdepot2 <- oc1 * etaiov_fdepot2_1 + oc2 * etaiov_fdepot2_2
     iov_d2 <- oc1 * etaiov_d2_1 + oc2 * etaiov_d2_2
-    iov_ka2 <- oc1 * etaiov_ka2_1 + oc2 * etaiov_ka2_2
+    iov_ka_depot2 <- oc1 * etaiov_ka_depot2_1 + oc2 * etaiov_ka_depot2_2
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
     iov_mtt_snk <- oc1 * etaiov_mtt_snk_1 + oc2 * etaiov_mtt_snk_2
     iov_vp_shnk <- oc1 * etaiov_vp_shnk_1 + oc2 * etaiov_vp_shnk_2
@@ -211,7 +211,7 @@ Simons_2022_s_ketamine <- function() {
     ka <- exp(lka + iov_ka)
     fdepot2 <- exp(lfdepot2 + iov_fdepot2)
     d2 <- exp(ld2 + iov_d2)
-    ka2 <- exp(lka2 + iov_ka2)
+    ka_depot2 <- exp(lka_depot2 + iov_ka_depot2)
     mtt <- exp(lmtt + iov_mtt)
 
     # S-ketamine
@@ -256,8 +256,8 @@ Simons_2022_s_ketamine <- function() {
     # Oral-mucosal route into systemic S-ketamine
     d/dt(depot) <- -ka * depot
     # Swallowed route: gut depot -> gut-to-liver delay -> hepatic metabolism
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(transit1) <- ka2 * depot2 - ktr * transit1
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(transit1) <- ka_depot2 * depot2 - ktr * transit1
 
     d/dt(central) <- ka * depot - (kel + k12 + k13) * central + k21 * peripheral1 + k31 * peripheral2
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

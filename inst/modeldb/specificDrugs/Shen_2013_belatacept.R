@@ -80,7 +80,7 @@ Shen_2013_belatacept <- function() {
     # simulation; document in the vignette's Assumptions and deviations.
     # ------------------------------------------------------------------
     propSd          <- 0.10; label("Proportional residual error on belatacept Cc (fraction)")     # placeholder; Shen 2013 reports NCA CV% only
-    propSd_freeCD86 <- 0.15; label("Proportional residual error on free CD86 (fraction)")         # placeholder; Shen 2013 Section 2.6 (exponential variance, magnitude not reported)
+    propSd_CD86_unbound <- 0.15; label("Proportional residual error on free CD86 (fraction)")         # placeholder; Shen 2013 Section 2.6 (exponential variance, magnitude not reported)
   })
 
   model({
@@ -116,10 +116,10 @@ Shen_2013_belatacept <- function() {
     #               from the Emax fit: 100 * (E0 - freeCD86) / E0.
     # ------------------------------------------------------------------
     Cc       <- central / vc
-    freeCD86 <- e0 - emax * Cc / (ec50 + Cc)
-    ro86     <- 100 * (e0 - freeCD86) / e0
+    CD86_unbound <- e0 - emax * Cc / (ec50 + Cc)
+    ro86     <- 100 * (e0 - CD86_unbound) / e0
 
     Cc       ~ prop(propSd)
-    freeCD86 ~ prop(propSd_freeCD86)
+    CD86_unbound ~ prop(propSd_CD86_unbound)
   })
 }

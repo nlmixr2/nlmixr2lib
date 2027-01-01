@@ -98,7 +98,7 @@ Gombos_2026_doxorubicin_liposomal_mouse <- function() {
   ini({
     # Mouse G2-22 (tumour-triggered MTD control), Supplementary Table II.
     # Rate parameters are in 1/day; drug levels are amounts per body weight.
-    lp <- log(0.2687)
+    lkgrow <- log(0.2687)
     label("Tumour growth rate a (1/day)") # Suppl. Table II, G2-22: a = 0.2687 1/day
     lemax <- log(2.7602)
     label("Maximal drug killing rate b (1/day)") # Suppl. Table II, G2-22: b = 2.7602 1/day (Suppl. Table I gives 1/day; the Suppl. Material 1 text says kg/(mg*day), see vignette)
@@ -118,7 +118,7 @@ Gombos_2026_doxorubicin_liposomal_mouse <- function() {
     label("Initial living tumour volume x1(0) (mm^3)") # Suppl. Table II, G2-22: x1(0) = 67.3450 mm^3; the only estimated initial condition (Suppl. Material 1)
   })
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     emax <- exp(lemax)
     kdeath <- exp(lkdeath)
     kout_damaged_cells1 <- exp(lkout_damaged_cells1)
@@ -133,7 +133,7 @@ Gombos_2026_doxorubicin_liposomal_mouse <- function() {
 
     # x2(0), x3(0) and x4(0) are zero (Suppl. Material 1); only x1(0) is set.
     tumor(0) <- rbase
-    d/dt(tumor) <- (p - kdeath) * tumor - kill * tumor
+    d/dt(tumor) <- (kgrow - kdeath) * tumor - kill * tumor
     d/dt(damaged_cells1) <- kdeath * tumor + kill * tumor - kout_damaged_cells1 * damaged_cells1
     # Eq. 3 also carries a drug-consumption term -bk * x1 * x3 / (ED50 + x3);
     # the paper fixes bk = 0 for every mouse, so the term is omitted.

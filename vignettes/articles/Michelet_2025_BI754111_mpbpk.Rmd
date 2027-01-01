@@ -83,7 +83,7 @@ Every parameter carries a trailing in-file comment in `inst/modeldb/specificDrug
 | Plasma popPK | `lq` | 0.0353 L/h | Table S1 row Q (population estimate) |
 | Plasma popPK | `lvp` | 2.25 L | Table S1 row V2 (population estimate) |
 | Plasma popPK | `lclsat` | 0.0489 L/h | Table S1 row CL_SAT (population estimate) |
-| Plasma popPK | `lc50` | 14.497 nM | Table S1 row C50 = 2160 ug/L, converted with MW |
+| Plasma popPK | `lkm_elimination` | 14.497 nM | Table S1 row C50 = 2160 ug/L, converted with MW |
 | Tumor tissue | `fvol_tumor_endosomal`, `fvol_tumor_interstitial`, `fvol_tumor_vascular` | 0.005, 0.55, 0.07 | Table S1 rows V_es,per / V_is,per / V_vs,per (% of TV) |
 | Tumor tissue | `q_tumor_per_volume` | 12.7 L/h/L | Table S1 row PLQ_rel |
 | Tumor tissue | `f_lymph` | 0.002 | Table S1 row L_per = 0.20% of PLQ |
@@ -91,13 +91,13 @@ Every parameter carries a trailing in-file comment in `inst/modeldb/specificDrug
 | Tumor tissue | `kdeg_endo` | 42.9 1/h | Table S1 row K_deg |
 | Tumor tissue | `v_ref_is` | 0.2 | Table S1 row V_ref,is |
 | Tumor tissue | `fcrn_init` | 49800 nM | Table S1 row FcRni = 49.8 uM |
-| Tumor tissue | `fr_recycle` | 0.715 | Table S1 row FR |
+| Tumor tissue | `f_recycled_fcrn` | 0.715 | Table S1 row FR |
 | Tumor tissue | `kon_fcrn`, `koff_fcrn` | 0.792 1/(nM h), 23.9 1/h | Table S1 rows K_on,FcRn / K_off,FcRn |
 | Tumor tissue | `v_lnode` | 0.274 L | Table S1 row V_LN = 274,000 uL (see Errata) |
 | Two-pore | `r_pore_l`, `r_pore_s` | 22.85, 4.44 nm | Appendix S1 params `r_L`, `r_S` (Li & Shah 2019) |
-| Two-pore | `alpha_l`, `alpha_s` | 0.042, 0.958 | Appendix S1 params `alpha_L`, `alpha_S` |
-| Two-pore | `sigma_alb_l`, `sigma_alb_s` | 0.108, 0.95 | Appendix S1 params `sigma_alb_L`, `sigma_alb_S` |
-| Two-pore | `delta_p`, `st_force`, `gas_constant`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
+| Two-pore | `f_hydraulic_conductance_large_pore`, `f_hydraulic_conductance_small_pore` | 0.042, 0.958 | Appendix S1 params `alpha_L`, `alpha_S` |
+| Two-pore | `reflection_albumin_large_pore`, `reflection_albumin_small_pore` | 0.108, 0.95 | Appendix S1 params `sigma_alb_L`, `sigma_alb_S` |
+| Two-pore | `pressure_osmotic`, `st_force`, `gas_constant`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
 | Binding | `kon_lag3`, `koff_lag3` | 5.2 1/(nM h), 0.144 1/h | Table S1 rows K_on,LAG-3 / K_off,LAG-3 |
 | Binding | `kout_lag3` | 0.00246 1/h | Table S1 row K_deg,LAG-3; Appendix S3 sets K_out = K_deg,LAG-3 |
 | Final (Table 2) | `n_tcell` | 6430 | Table 2, final average two-pore model |
@@ -394,7 +394,7 @@ sim_mb <- rxode2::rxSolve(
 
 labeled_states <- grep("_zr89$", mod$state, value = TRUE)
 amount_states  <- setdiff(labeled_states,
-                          c("tumor_es_ub_zr89", "tumor_es_b_zr89", "complex_tumor_zr89",
+                          c("tumor_es_zr89_unbound", "tumor_es_zr89_bound", "complex_tumor_zr89",
                             "complex_blood_zr89"))
 total_amt <- rowSums(sim_mb[, amount_states, drop = FALSE])
 

@@ -78,6 +78,8 @@ Willmann_2021_fxiLica <- function() {
     notes = "Baseline demographics from Willmann 2021 Supplementary Information Table S1. Only active-drug subjects contribute to the FXI-LICA PK fit (48 active). Placebo subjects (18) contributed FXI-activity data to inform baseline and residual variability. The paper's Discussion notes limited FXI-LICA phase I data and that a full covariate analysis is deferred pending the phase IIb ESRD study."
   )
 
+  paper_specific_parameters <- c("lcov_esrd_effect")
+
   ini({
     # ---------------------------------------------------------------------
     # PK STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S3
@@ -193,7 +195,8 @@ Willmann_2021_fxiLica <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot + q / vp * peripheral1 - (cl + q) / vc * central
     d/dt(peripheral1) <-  q / vc * central - q / vp * peripheral1
-    d/dt(fxi)         <-  kin * (1 - imax * effect^hill / (ic50^hill + effect^hill)) - kout * fxi
+    # effect can dip just below zero in the solve, and a fractional hill then gives NaN.
+    d/dt(fxi)         <-  kin * (1 - imax * max(effect, 0)^hill / (ic50^hill + max(effect, 0)^hill)) - kout * fxi
     d/dt(effect)      <-  ke0 * (keo_esrd_factor * (central / vc) * 1000 - effect)
 
     # Initial conditions: pre-dose FXI activity sits at baseline.

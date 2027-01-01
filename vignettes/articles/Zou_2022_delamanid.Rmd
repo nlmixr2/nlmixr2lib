@@ -1,0 +1,440 @@
+---
+title: "Delamanid tablets dispersed in water (Zou 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Delamanid tablets dispersed in water (Zou 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zou 2022 studied whether the adult 50 mg delamanid tablet can be dispersed in
+water for children who cannot swallow tablets. Healthy adults received single
+doses of 25, 50 and 100 mg, both swallowed whole and dispersed, in a
+four-period crossover. A joint population PK model of delamanid and its
+metabolite DM-6705, updated from the pediatric model of Sasaki 2022
+(`Sasaki_2022_delamanid`), described the data. Dispersing shortened the mean
+transit time by half and left the bioavailability unchanged.
+
+* Citation: `r readModelDb("Zou_2022_delamanid")()$reference`
+* Source: the PAGE 2022 abstract and its poster, whose parameter table gives
+  the final estimates. The full analysis was later published as Zou Y et al.,
+  Br J Clin Pharmacol 2025;91:957-967 (doi:10.1111/bcp.15672); this model is
+  taken from the conference abstract and poster only.
+
+```{r load-model}
+mod <- readModelDb("Zou_2022_delamanid")
+
+# Molecular weights (PubChem) to convert ng/mL to the poster's nmol/L. The
+# DM-6705 output Cc_dm6705 is already in ng/mL of DM-6705.
+mw_dlm <- 534.5
+mw_m1 <- 465.5
+```
+
+# Population
+
+`r readModelDb("Zou_2022_delamanid")()$population$n_subjects` healthy adults
+(21 male, 5 female) were enrolled in Cape Town, South Africa; two withdrew and
+were replaced, and 24 completed the study. Participants were randomised 1:1:1
+to two of the three dose levels (25 + 50, 25 + 100 or 50 + 100 mg) and
+received each of their two dose levels once whole and once dispersed, after a
+meal, on days 1, 8, 15 and 22. The 25 mg dose was half a 50 mg tablet and the
+100 mg dose two tablets. The dispersed form was the tablet(s) left to disperse
+for 5-6 minutes in 5 mL of water, with 5-15 mL of sugar syrup added. Blood was
+sampled before and 1, 2, 4, 6, 8, 24 and 48 h after each dose, and 168 h after
+the fourth. The analysis included 763 delamanid and 714 DM-6705
+concentrations. Age and body weight are not reported.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment delamanid, 4 transit compartments + first-order absorption, 2-compartment DM-6705 formed from delamanid central | -- | Abstract Results |
+| KA | 0.812 1/h | Poster table |
+| MTT (whole tablets) | 1.41 h | Poster table |
+| Dispersing effect on MTT | x 0.494 | Poster table |
+| F | 1 (fixed) | Poster table |
+| Dose effect on F: 50 mg, 25 mg (vs 100 mg) | x 1.34, x 1.74 | Poster table |
+| CL/F, Vc/F, Vp/F, Q/F (60 kg) | 20.3 L/h, 258 L, 610 L, 34.3 L/h | Poster table |
+| fm | 1 (fixed) | Poster table |
+| CLM1/F/fm, VcM1/F/fm, VpM1/F/fm, QM1/F/fm | 90.9 L/h, 532 L, 20,800 L, 1,800 L/h | Poster table |
+| Reference weight | 60 kg | Poster table title |
+| Allometric exponents (clearances / volumes) | 0.75 / 1 (fixed) | Not printed; assumed (see below) |
+| IIV CL/F, Vc/F, fm, CLM1/F/fm | 11.3%, 41.1%, 13.8%, 22.0% CV | Poster table |
+| IOV KA, MTT, F | 49.8%, 52.6%, 15.5% CV | Poster table |
+| Proportional residual error delamanid / DM-6705 | 24.9% / 9.70% | Poster table |
+| Mean absorption time whole / dispersed | 2.64 / 1.93 h | Abstract Results (checked below) |
+| Molecular weights delamanid / DM-6705 | 534.5 / 465.5 g/mol | PubChem (not in the source) |
+
+# Typical-value checks against closed forms
+
+The abstract reports the mean absorption time (MAT) as 2.64 h for whole and
+1.93 h for dispersed tablets, which is MTT + 1/KA (1.41 + 1/0.812 = 2.64 h and
+1.41 x 0.494 + 1/0.812 = 1.93 h). For a linear model the mean residence time
+after an oral dose is MAT + (Vc + Vp)/CL, and the AUC is F x Dose / CL for
+delamanid and fm x F x Dose / CLM1 for DM-6705. Computing these moments from
+the solved typical profile checks the transit chain, the formation term and
+the bioavailability terms. Both sides use the same parameters, so the
+tolerance is tight.
+
+```{r typical-helpers}
+# One dose into the first transit compartment plus observation rows. The model
+# has two error endpoints, so every observation row nominates one through dvid;
+# both Cc and Cc_dm6705 are returned at every row.
+make_events <- function(id, dose, form, obs_times, wt = 60, occ = 0) {
+  ev <- dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1L, cmt = "transit1", dvid = NA_integer_),
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+  ev$WT <- wt
+  ev$DOSE_DELAMANID_MG <- dose
+  ev$FORM_CRUSHED_OR_DISPERSED <- form
+  ev$OCC <- occ
+  ev
+}
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+```
+
+```{r typical-closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+obs <- c(seq(0, 48, by = 0.02), seq(48.5, 6000, by = 0.5))
+
+arms <- tidyr::expand_grid(dose = c(25, 50, 100), form = c(0, 1))
+closed <- lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  s <- as.data.frame(rxode2::rxSolve(
+    mod_typ, make_events(1, a$dose, a$form, obs),
+    atol = 1e-12, rtol = 1e-12, maxsteps = 1e6
+  ))
+  f_dose <- c(`25` = 1.74, `50` = 1.34, `100` = 1)[[as.character(a$dose)]]
+  auc <- trap(s$time, s$Cc)
+  tibble::tibble(
+    dose = a$dose,
+    form = ifelse(a$form == 1, "dispersed", "whole"),
+    auc_sim = auc,
+    auc_closed = f_dose * a$dose * 1000 / 20.3,
+    aucm_sim = trap(s$time, s$Cc_dm6705),
+    aucm_closed = f_dose * a$dose * 1000 / 90.9 * mw_m1 / mw_dlm,
+    mat_sim = trap(s$time, s$time * s$Cc) / auc - (258 + 610) / 20.3,
+    mat_abstract = ifelse(a$form == 1, 1.93, 2.64)
+  )
+}) |> dplyr::bind_rows()
+
+knitr::kable(
+  closed,
+  digits = 3,
+  caption = "Typical 60 kg participant: AUC0-inf (ng*h/mL) of delamanid and DM-6705 and the mean absorption time (h), solve vs closed form and the abstract."
+)
+
+stopifnot(
+  all(abs(closed$auc_sim / closed$auc_closed - 1) < 1e-3),
+  # DM-6705 has a terminal half-life of about 160 h; 6000 h leaves < 0.1%.
+  all(abs(closed$aucm_sim / closed$aucm_closed - 1) < 2e-3),
+  # The abstract rounds MAT to two decimals.
+  all(abs(closed$mat_sim - closed$mat_abstract) < 0.01)
+)
+```
+
+# Virtual cohort: the crossover design
+
+The cohort reproduces the design: 100 participants in each of the three
+dose-level pairs, each receiving their two dose levels whole and dispersed in
+a random order over four periods one week apart. Every dose is its own
+occasion. Body weight is not reported; it is drawn from a normal distribution
+with mean 60 kg (the model's reference weight) and SD 10 kg, truncated to
+45-90 kg. Every record carries the dose level, form and occasion of the dose
+that opened its period, so the bioavailability and transit-time terms read
+the values of their own dose.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+set.seed(2022)
+
+n_per_pair <- 100
+pairs <- list(c(25, 50), c(25, 100), c(50, 100))
+tad_obs <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 12, 24, 36, 48, 72, 120, 166)
+
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+cohort <- tibble::tibble(
+  id = seq_len(3 * n_per_pair),
+  pair = rep(seq_along(pairs), each = n_per_pair),
+  WT = draw_trunc(3 * n_per_pair, 60, 10, 45, 90)
+)
+
+events <- lapply(seq_len(nrow(cohort)), function(i) {
+  p <- cohort[i, ]
+  trt <- tidyr::expand_grid(dose = pairs[[p$pair]], form = c(0, 1))
+  trt <- trt[sample(nrow(trt)), ]
+  lapply(1:4, function(k) {
+    t0 <- (k - 1) * 168
+    tad <- if (k == 4) c(tad_obs, 168) else tad_obs
+    ev <- dplyr::bind_rows(
+      data.frame(time = t0, amt = trt$dose[k], evid = 1L, cmt = "transit1", dvid = NA_integer_),
+      data.frame(time = t0 + tad, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+    )
+    ev$id <- p$id
+    ev$WT <- p$WT
+    ev$DOSE_DELAMANID_MG <- trt$dose[k]
+    ev$FORM_CRUSHED_OR_DISPERSED <- trt$form[k]
+    ev$OCC <- k
+    ev$period_start <- t0
+    ev
+  }) |> dplyr::bind_rows()
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("DOSE_DELAMANID_MG", "FORM_CRUSHED_OR_DISPERSED", "period_start"),
+  covsInterpolation = "locf", addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = round(time - period_start, 3),
+    dose = DOSE_DELAMANID_MG,
+    form = ifelse(FORM_CRUSHED_OR_DISPERSED == 1, "dispersed", "whole"),
+    dlm_nM = Cc / mw_dlm * 1000,
+    m1_nM = Cc_dm6705 / mw_m1 * 1000
+  )
+
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$Cc_dm6705),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_dm6705 >= -1e-6 * max(sim$Cc_dm6705))
+)
+```
+
+# Replicating the poster VPC
+
+The poster's visual predictive check plots both analytes in nmol/L against
+time after dose, pooled over the four periods, by dose level and form. Because
+DM-6705 is eliminated slowly (a 20,800 L peripheral volume), each period
+starts with DM-6705 carried over from earlier doses, which is why its observed
+median is already about 4-5 nmol/L before the dose. The points below are the
+observed medians for whole tablets, read by the maintainers from the poster
+figure at the 4 h peak and at 24 and 48 h (delamanid) and at 24 h (DM-6705);
+they are approximate.
+
+```{r vpc-digitised}
+obs_med <- tibble::tribble(
+  ~analyte, ~dose, ~tad, ~obs_nM,
+  "Delamanid", 100, 4, 416, "Delamanid", 100, 24, 95, "Delamanid", 100, 48, 63,
+  "Delamanid", 50, 4, 373, "Delamanid", 50, 24, 56, "Delamanid", 50, 48, 29,
+  "Delamanid", 25, 4, 257, "Delamanid", 25, 24, 42, "Delamanid", 25, 48, 21,
+  "DM-6705", 100, 24, 8.1, "DM-6705", 50, 24, 6.2, "DM-6705", 25, 24, 5.1
+) |>
+  dplyr::mutate(form = "whole")
+```
+
+```{r vpc, fig.width = 8, fig.height = 7}
+vpc <- sim |>
+  dplyr::filter(tad <= 60) |>
+  tidyr::pivot_longer(c(dlm_nM, m1_nM), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = ifelse(analyte == "dlm_nM", "Delamanid", "DM-6705")) |>
+  dplyr::group_by(analyte, dose, form, tad) |>
+  dplyr::summarise(
+    p025 = quantile(conc, 0.025), p50 = median(conc), p975 = quantile(conc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  geom_point(data = obs_med, aes(y = obs_nM), colour = "firebrick", size = 2) +
+  facet_grid(analyte + form ~ paste(dose, "mg"), scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Concentration (nmol/L)",
+    caption = paste(
+      "Simulated median and 95% prediction interval (200 dose occasions per panel).",
+      "Red points: observed medians read from the poster VPC (whole tablets)."
+    )
+  ) +
+  theme_bw()
+```
+
+Replicates the visual predictive check figure of the Zou 2022 poster.
+
+```{r vpc-compare}
+cmp <- vpc |>
+  dplyr::inner_join(obs_med, by = c("analyte", "dose", "form", "tad")) |>
+  dplyr::mutate(pct_diff = 100 * (p50 / obs_nM - 1))
+
+cmp |>
+  dplyr::select(analyte, dose, tad, obs_nM, p50, pct_diff) |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Dose (mg)" = dose,
+    "Time after dose (h)" = tad,
+    "Observed median, poster (nmol/L)" = obs_nM,
+    "Simulated median (nmol/L)" = p50,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Whole tablets: simulated median concentration vs the observed median read from the poster VPC.")
+
+# A mis-transcribed clearance, volume, dose effect or unit moves the whole set
+# by tens of percent. The observed medians come from about 16 participants per
+# panel and were read from a figure, so the envelope is loose.
+stopifnot(
+  abs(median(cmp$pct_diff)) < 15,
+  quantile(abs(cmp$pct_diff), 0.9) < 40
+)
+```
+
+The simulated medians follow the observed ones at 24 and 48 h and at the 100
+mg peak. At the 25 and 50 mg peaks the observed medians lie about 30% above
+the simulated ones. The poster's own simulated median band (red) at those
+peaks also sits below the observed median line, at roughly 150-220 nmol/L (25
+mg) and 200-310 nmol/L (50 mg) as read from the figure, which brackets the
+simulated medians here. The difference is therefore in the published fit, not
+in the transcription.
+
+# PKNCA: delamanid exposure by dose level and form
+
+Each dose occasion is analysed as its own profile over 0-48 h after the dose,
+the sampling window of the study. Delamanid left over from the previous
+period is 2-4% of the next peak and is ignored. The model has no form
+effect on bioavailability, so dispersed and whole tablets have the same
+expected AUC and the dispersed tablets reach a higher, earlier peak. The
+dose-normalised AUC rises at the lower doses by the bioavailability factors of
+1.34 (50 mg) and 1.74 (25 mg).
+
+```{r pknca}
+conc_nca <- sim |>
+  dplyr::filter(tad <= 48) |>
+  dplyr::mutate(
+    treatment = paste(dose, "mg", form),
+    idp = paste(id, period_start, sep = "_")
+  ) |>
+  dplyr::select(idp, treatment, dose, tad, Cc)
+
+dose_nca <- conc_nca |>
+  dplyr::distinct(idp, treatment, dose) |>
+  dplyr::mutate(tad = 0, amt = dose)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ tad | treatment + idp),
+  PKNCA::PKNCAdose(dose_nca, amt ~ tad | treatment + idp),
+  intervals = data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg.*", "", treatment)),
+    auc_per_100mg = auclast / dose * 100
+  ) |>
+  dplyr::arrange(dplyr::desc(dose), treatment)
+
+nca_summary |>
+  dplyr::select(treatment, cmax, tmax, auclast, auc_per_100mg) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-48 (ng*h/mL)" = auclast,
+    "AUC0-48 per 100 mg (ng*h/mL)" = auc_per_100mg
+  ) |>
+  knitr::kable(digits = 1, caption = "Median delamanid NCA by dose level and form (200 dose occasions per treatment).")
+
+auc_ratio <- nca_summary |>
+  dplyr::select(dose, treatment, auc_per_100mg) |>
+  dplyr::mutate(form = sub(".* mg ", "", treatment)) |>
+  dplyr::group_by(form) |>
+  dplyr::mutate(ratio_to_100mg = auc_per_100mg / auc_per_100mg[dose == 100]) |>
+  dplyr::ungroup()
+
+knitr::kable(
+  auc_ratio |> dplyr::select(form, dose, ratio_to_100mg),
+  digits = 2,
+  caption = "Dose-normalised median AUC0-48 relative to 100 mg (model: 1.34 at 50 mg, 1.74 at 25 mg)."
+)
+
+# Medians over 200 occasions with 15.5% IOV on F: a few percent of sampling
+# noise around the model's factors.
+stopifnot(
+  all(abs(auc_ratio$ratio_to_100mg[auc_ratio$dose == 50] / 1.34 - 1) < 0.1),
+  all(abs(auc_ratio$ratio_to_100mg[auc_ratio$dose == 25] / 1.74 - 1) < 0.1)
+)
+```
+
+The abstract and poster do not report NCA, so there is no published table to
+compare against; the comparison with the study data is the VPC above.
+
+# Assumptions and deviations
+
+* **Source.** The model is taken from the PAGE 2022 abstract and the parameter
+  table of its poster. The later full paper (Br J Clin Pharmacol 2025) was not
+  used; where it differs from the poster, the poster values are the ones
+  encoded here.
+* **Transit chain.** The abstract describes "four transit compartments" and the
+  poster estimates a mean transit time (MTT) and an absorption rate KA, without
+  printing the equations. The dose enters the first of four transit
+  compartments that share the rate `ktr = 4 / MTT`, followed by an absorption
+  compartment emptying into the central compartment at KA. This is the layout
+  of the same authors' pretomanid model of the same year
+  (`Zou_2022_pretomanid`). It reproduces the abstract's mean absorption times
+  of 2.64 h (whole) and 1.93 h (dispersed) exactly, as shown above. A
+  `ktr = (n + 1) / MTT` convention would give the same means and a slightly
+  sharper absorption profile.
+* **Allometric exponents.** The poster's parameters are "relative to a
+  healthy participant weighing 60 kg", and the base model was the clinical
+  trial simulation model "with allometric scaling", a pre-final version of
+  Sasaki 2022. The exponents are not printed. The model uses 0.75 for the
+  clearances and 1 for the volumes of both analytes, fixed, as in Sasaki 2022.
+  Weight is not applied to KA or MTT.
+* **Dose effect on F.** The poster gives multipliers of 1.34 (50 mg) and 1.74
+  (25 mg) relative to 100 mg. Only these three dose levels were studied; the
+  model applies the multiplier of 1 to any dose other than 25 or 50 mg, which
+  extrapolates outside the 25-100 mg range.
+* **Form effect on F.** The abstract reports the bioavailability of dispersed
+  tablets as 107% (90% CI 99.7-114%) of whole tablets, which was not
+  significant. The final model, as tabulated, has no form effect on F; the
+  dispersing effect acts on MTT only.
+* **IIV in the abstract vs the poster.** The abstract says IIV was on
+  "clearance and volume of distribution of both delamanid and DM-6705", and
+  that "all the variabilities were estimated less than 25%" CV. The poster
+  table, used here, has no IIV on any DM-6705 volume, and reports CVs above
+  25%: 41.1% IIV on Vc/F, 49.8% IOV on KA and 52.6% IOV on MTT. No
+  correlations between random effects are reported, and none are encoded.
+* **Variance scale.** The poster gives IIV and IOV as CV%; variances use
+  `omega^2 = log(1 + CV^2)`.
+* **Occasions.** Each of the four dosing periods is one occasion
+  (`OCC` 1-4), with one variance per parameter shared across occasions.
+* **Molar units and molecular weights.** The poster plots both analytes in
+  nmol/L, and the base model of Sasaki 2022 was fitted on molar
+  concentrations. The DM-6705 states hold delamanid-equivalent mass (formation
+  is mole-for-mole with fm = 1), and `Cc_dm6705` is converted to ng/mL with
+  the PubChem molecular weights of delamanid (534.5 g/mol) and DM-6705 (465.5
+  g/mol). The simulated DM-6705 levels match the poster VPC in nmol/L.
+* **Sex split.** The abstract reports 21 male and 5 female participants
+  enrolled; the poster says "24 volunteers (5 male) completed the study". The
+  model metadata follow the abstract.
+* **Virtual cohort.** Weight is not reported; the cohort uses 60 kg (SD 10 kg,
+  45-90 kg). The order of the four treatments in each participant is random,
+  as the source does not give the sequences. Each period's records carry the
+  dose level, form and occasion of that period's dose.
+* **Observed VPC medians.** The points in the VPC figure were read by the
+  maintainers from the poster figure and are approximate.

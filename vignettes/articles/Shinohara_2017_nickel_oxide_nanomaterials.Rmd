@@ -71,14 +71,14 @@ model files. The structural equations are:
 | `d/dt(lung) = -k_lung * lung` | first-order pulmonary clearance | Equation 2, Figure 1 |
 | `d/dt(lnode) = k_lung_lnode * lung` | lung-to-lymph-node translocation | Equation 3, Figure 1 |
 | `f(lung) = r` | alveolar-deposition fraction, B_Lung(0) = r*D | Equation 2 initial condition |
-| `k_lung`, `r`, `k_lung_lnode` (defaults) | NiO D 5.0 mg/kg fit | Table 6 |
+| `k_lung`, `f_deposition_alveolar`, `k_lung_lnode` (defaults) | NiO D 5.0 mg/kg fit | Table 6 |
 | `d/dt(solid) = -kdissolution*solid + k_sol*ion` | dissolution | Equation 1 |
 | `d/dt(ion)   =  kdissolution*solid - k_sol*ion` | solidification | Equation 1 |
 | `kdissolution`, `k_sol` (defaults) | NiO B, artificial lysosomal solution | Table 3 |
 
 All burdens below are expressed as a percentage of the administered dose, which
 the first-order model reproduces independently of absolute units: with a dose
-of 100 units into `lung` and deposition fraction `r`, the `lung` state is the
+of 100 units into `lung` and deposition fraction `f_deposition_alveolar`, the `lung` state is the
 percentage of dose retained in the lung and `lnode` the percentage translocated
 to the thoracic lymph nodes.
 
@@ -87,7 +87,7 @@ to the thoracic lymph nodes.
 ```{r param-tables}
 # Table 6: in vivo pulmonary clearance / translocation fits (1/day; r fraction).
 tab6 <- tibble::tribble(
-  ~particle, ~dose_mgkg, ~k_lung,  ~r,    ~k_lung_lnode, ~t_half_day,
+  ~particle, ~dose_mgkg, ~k_lung,  ~f_deposition_alveolar,    ~k_lung_lnode, ~t_half_day,
   "A",       0.57,       0.0022,   0.57,  0.00014,       310,
   "A",       1.9,        0.000,    0.58,  0.00048,       NA,
   "A",       5.8,        0.0017,   0.68,  0.00076,       410,
@@ -142,8 +142,8 @@ Each of the twelve particle/dose fits is simulated by overriding the model's
 ```{r invivo-sim}
 mod_iv <- readModelDb("Shinohara_2017_nickelOxide_rat")
 
-solve_iv <- function(k_lung, r, k_lung_lnode, times) {
-  m <- mod_iv |> rxode2::ini(k_lung = k_lung, r = r, k_lung_lnode = k_lung_lnode)
+solve_iv <- function(k_lung, f_deposition_alveolar, k_lung_lnode, times) {
+  m <- mod_iv |> rxode2::ini(k_lung = k_lung, f_deposition_alveolar = f_deposition_alveolar, k_lung_lnode = k_lung_lnode)
   ev <- rxode2::et(amt = 100, cmt = "lung") |> rxode2::et(times)
   rxode2::rxSolve(m, ev, returnType = "data.frame")
 }
@@ -153,7 +153,7 @@ traj <- tab6 |>
   rowwise() |>
   reframe(
     particle = particle, dose_mgkg = dose_mgkg,
-    solve_iv(k_lung, r, k_lung_lnode, grid)
+    solve_iv(k_lung, f_deposition_alveolar, k_lung_lnode, grid)
   )
 ```
 
@@ -189,7 +189,7 @@ pred <- tab6 |>
   rowwise() |>
   reframe(
     particle = particle, dose_mgkg = dose_mgkg,
-    solve_iv(k_lung, r, k_lung_lnode, obs_days)
+    solve_iv(k_lung, f_deposition_alveolar, k_lung_lnode, obs_days)
   ) |>
   rename(lung_pred = lung, lnode_pred = lnode) |>
   mutate(day = time) |>
@@ -326,12 +326,12 @@ the model never uses.
 #    lung(t)  = r*100*exp(-k_lung*t)
 #    lnode(t) = r*100*(k_lung_lnode/k_lung)*(1-exp(-k_lung*t)), or
 #               r*100*k_lung_lnode*t  when k_lung == 0.
-analytic <- function(k_lung, r, k_lung_lnode, t) {
-  lung <- r * 100 * exp(-k_lung * t)
+analytic <- function(k_lung, f_deposition_alveolar, k_lung_lnode, t) {
+  lung <- f_deposition_alveolar * 100 * exp(-k_lung * t)
   lnode <- if (k_lung > 0) {
-    r * 100 * (k_lung_lnode / k_lung) * (1 - exp(-k_lung * t))
+    f_deposition_alveolar * 100 * (k_lung_lnode / k_lung) * (1 - exp(-k_lung * t))
   } else {
-    r * 100 * k_lung_lnode * t
+    f_deposition_alveolar * 100 * k_lung_lnode * t
   }
   c(lung = lung, lnode = lnode)
 }
@@ -339,8 +339,8 @@ tcheck <- c(3, 28, 91)
 iv_err <- tab6 |>
   rowwise() |>
   reframe({
-    num <- solve_iv(k_lung, r, k_lung_lnode, tcheck)
-    ana <- t(vapply(tcheck, function(tt) analytic(k_lung, r, k_lung_lnode, tt), numeric(2)))
+    num <- solve_iv(k_lung, f_deposition_alveolar, k_lung_lnode, tcheck)
+    ana <- t(vapply(tcheck, function(tt) analytic(k_lung, f_deposition_alveolar, k_lung_lnode, tt), numeric(2)))
     tibble(
       lung_err = max(abs(num$lung - ana[, "lung"])),
       lnode_err = max(abs(num$lnode - ana[, "lnode"]))

@@ -24,13 +24,15 @@ example_models:
 - Liu_2026_empagliflozin_cpeptide.R
 - Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
 - Liu_2026_dorzagliatin_cpeptide.R
-- Ohashi_2018_insulinCpeptideClearance.R
 notes: 'Reference: used as a time-varying regressor. The model declares `linear(GLU)`
   so rxode2 linearly interpolates `GLU` between dataset rows. Specific scope because
   `GLU` is meaningful only for glucose-kinetics or glucose-PD models that take plasma
   glucose as an exogenous regressor. The DDMORE bundle''s hand-rolled piecewise-linear
   interpolation (`GL = (t-T1)/(TOBS-T1)*(GLU-GLU1)+GLU1` with bracketing columns `iglu
   / glun / td / tn`) is replaced in nlmixr2 by `linear(GLU)` declared in `model`;
-  the bracketing columns are not required.'
+  the bracketing columns are not required. Family members: `GLU_RATE`, and `GLU_SELF_MONITORED_AVE`
+  (24-hour average of self-monitored CAPILLARY blood glucose by home meter, mg/dL),
+  which is a different specimen and averaging from this plasma regressor and must
+  not be converted into it.'
 gloss: canonical for plasma glucose time-course regressor
 section: Drug exposure metrics

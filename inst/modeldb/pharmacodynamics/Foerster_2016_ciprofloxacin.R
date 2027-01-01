@@ -1,5 +1,5 @@
 Foerster_2016_ciprofloxacin <- function() {
-  description <- "In vitro (Neisseria gonorrhoeae DG666). Pharmacodynamic net-growth Hill model (Regoes 2004) for ciprofloxacin against the antimicrobial-susceptible N. gonorrhoeae strain DG666 in Foerster 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) drives bacterial density as d/dt(bacteria) = psi * bacteria, reproducing the paper's N(t) = N0 * exp(psi*t). psi is a natural-log net growth rate (1/h); zmic is the pharmacodynamic MIC (ug/mL) at which net growth is zero, hill (kappa) the Hill steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). Parameters are the arithmetic means of two independent experiments, Foerster 2016 Table 1 (DG666). A single in-vitro strain with no reported between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
+  description <- "In vitro (Neisseria gonorrhoeae DG666). Pharmacodynamic net-growth Hill model (Regoes 2004) for ciprofloxacin against the antimicrobial-susceptible N. gonorrhoeae strain DG666 in Foerster 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = kgrow_net_max - (kgrow_net_max - kgrow_net_min) * (a/zmic)^hill / ((a/zmic)^hill - kgrow_net_min/kgrow_net_max) drives bacterial density as d/dt(bacteria) = psi * bacteria, reproducing the paper's N(t) = N0 * exp(psi*t). psi is a natural-log net growth rate (1/h); zmic is the pharmacodynamic MIC (ug/mL) at which net growth is zero, hill (kappa) the Hill steepness, kgrow_net_max the drug-free net growth rate and kgrow_net_min the saturating net kill rate (signed negative). Parameters are the arithmetic means of two independent experiments, Foerster 2016 Table 1 (DG666). A single in-vitro strain with no reported between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
   reference <- paste(
     "Foerster S, Unemo M, Hathaway LJ, Low N, Althaus CL. (2016).",
     "Time-kill curve analysis and pharmacodynamic modelling for in vitro",
@@ -39,18 +39,18 @@ Foerster_2016_ciprofloxacin <- function() {
     dose_range = "11 doubling dilutions from 0.016x to 16x MIC plus an untreated control; drug added at t = 0 and viable CFU followed over 6 h",
     regions = "Switzerland / Sweden / UK (University of Bern; WHO Collaborating Centre Orebro; University of Bristol)",
     sampling = "Viable CFU/mL by a modified Miles and Misra method; growth rate estimated by linear regression of log colony counts over the first 6 h; limit of detection 100 CFU/mL",
-    notes = "zmic is the fitted pharmacodynamic MIC in ug/mL (Foerster 2016 Table 1), distinct from the measured Etest MIC. psimin, psimax, hill and zmic are arithmetic means of two independent experiments (Foerster 2016 Table 1; the two single-experiment fits are in supplement Table S1). Only standard deviations across the two experiments are reported, with no within-experiment residual-error magnitude, so there are no eta terms."
+    notes = "zmic is the fitted pharmacodynamic MIC in ug/mL (Foerster 2016 Table 1), distinct from the measured Etest MIC. kgrow_net_min, kgrow_net_max, hill and zmic are arithmetic means of two independent experiments (Foerster 2016 Table 1; the two single-experiment fits are in supplement Table S1). Only standard deviations across the two experiments are reported, with no within-experiment residual-error magnitude, so there are no eta terms."
   )
 
   ini({
-    zmic <- 0.002
+    mic_pharmacodynamic <- 0.002
     label("Pharmacodynamic MIC zMIC, net growth zero (ug/mL)") # Foerster 2016 Table 1, ciprofloxacin, zMIC = 0.002 +/- 0.0001 ug/mL
     hill <- 1.1
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Foerster 2016 Table 1, ciprofloxacin, k = 1.1 +/- 0.1
-    psimax <- 0.7
-    label("Drug-free net bacterial growth rate psimax = psi(0) (1/h)") # Foerster 2016 Table 1, ciprofloxacin, psi_max = 0.7 +/- 0.4 /h
-    psimin <- -8.9
-    label("Saturating net kill rate psimin = psi(Inf); negative (1/h)") # Foerster 2016 Table 1, ciprofloxacin, psi_min = -8.9 +/- 2.2 /h
+    kgrow_net_max <- 0.7
+    label("Drug-free net bacterial growth rate kgrow_net_max = psi(0) (1/h)") # Foerster 2016 Table 1, ciprofloxacin, psi_max = 0.7 +/- 0.4 /h
+    kgrow_net_min <- -8.9
+    label("Saturating net kill rate kgrow_net_min = psi(Inf); negative (1/h)") # Foerster 2016 Table 1, ciprofloxacin, psi_min = -8.9 +/- 2.2 /h
 
     log10_cfu0 <- fixed(5.4)
     label("log10 starting N. gonorrhoeae density (log10 CFU/mL)") # Foerster 2016 Methods: 0.5 McFarland (1.5e8 CFU/mL) diluted 30 uL in 15 mL then 90:100 with drug ~= 2.7e5 CFU/mL; vertical anchor only, confirmed against Fig 2f t=0 (~1e5 CFU/mL)
@@ -63,12 +63,12 @@ Foerster_2016_ciprofloxacin <- function() {
     # Antimicrobial concentration a (ug/mL), held static in the central
     # compartment (no PK in an in-vitro time-kill assay).
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Foerster 2016 Pharmacodynamic model
-    # equation): psi(a) = psimax - mu(a).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    # equation): psi(a) = kgrow_net_max - mu(a).
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Net natural-log growth / kill of the bacterial count, reproducing the

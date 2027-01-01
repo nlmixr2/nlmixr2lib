@@ -17,7 +17,8 @@ Green_2016_vitaminA_betacarotene <- function() {
     "lk_liver_plasma_pro",
     "lk_plasma_store",
     "lk_store_loss",
-    "lk_store_plasma"
+    "lk_store_plasma",
+    "lratio_gut_loss_uptake_bc_unconverted"
   )
   units <- list(time = "day", dosing = "fraction of dose")
 
@@ -111,7 +112,7 @@ Green_2016_vitaminA_betacarotene <- function() {
     label("Chylomicron-processing delay time, preformed vitamin A chain (day)") # Table 2 'DT(3)' = 0.113 d (2.7 h)
     ldt_chylo_pro <- fixed(log(0.152))
     label("Chylomicron-processing delay time, beta-carotene chain (day)") # Table 2 'DT(13)' = 0.152 d (3.6 h)
-    lp_bc_unconverted <- fixed(log(10.9))
+    lratio_gut_loss_uptake_bc_unconverted <- fixed(log(10.9))
     label("Proportionality constant for unconverted beta-carotene loss, L(0,11) = P(11) * L(12,11) (unitless)") # Table 2 'P(11)' = 10.9
   })
 
@@ -124,7 +125,7 @@ Green_2016_vitaminA_betacarotene <- function() {
     k_plasma_store <- exp(lk_plasma_store)
     k_store_plasma <- exp(lk_store_plasma)
     k_store_loss <- exp(lk_store_loss)
-    p_bc_unconverted <- exp(lp_bc_unconverted)
+    ratio_gut_loss_uptake_bc_unconverted <- exp(lratio_gut_loss_uptake_bc_unconverted)
 
     # Absorption efficiency of preformed vitamin A fixed at 75% (rat data,
     # Green 2016 Methods): the unabsorbed fraction leaves gut compartment 1 at
@@ -132,7 +133,7 @@ Green_2016_vitaminA_betacarotene <- function() {
     k_gut_loss_pfa <- 0.333 * k_gut_enterocyte
     # beta-carotene unabsorbed / unconverted loss from gut compartment 11:
     # L(0,11) = P(11) * L(12,11), with L(12,11) = k_gut_enterocyte.
-    k_gut_loss_pro <- p_bc_unconverted * k_gut_enterocyte
+    k_gut_loss_pro <- ratio_gut_loss_uptake_bc_unconverted * k_gut_enterocyte
 
     # WinSAAM delay elements (components 3 and 13) encoded as chains of 8
     # identical transit subcompartments (DN = 8, the Green/Ford-lab value for

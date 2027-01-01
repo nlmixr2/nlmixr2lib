@@ -138,7 +138,7 @@ Jager_2020_flucloxacillin <- function() {
     # a log-additive error. Cc (total) takes the suffix-free name.
     # ----------------------------------------------------------------
     expSd    <- 0.160; label("Log-scale additive residual SD on total concentration Cc (unitless)") # Table 2 final model 'proportional error, total flucloxacillin' = 0.160 [11.6%]
-    expSd_Cu <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu (unitless)") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
+    expSd_Cc_unbound <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu (unitless)") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
   })
 
   model({
@@ -170,11 +170,11 @@ Jager_2020_flucloxacillin <- function() {
     #    converted all concentrations with MW 453.9 g/mol) and reported
     #    back in mg/L.
     mw_fluclox <- 453.9
-    Cu    <- central / vc
-    Cu_mm <- Cu / mw_fluclox
-    Cc    <- (Cu_mm + bmax_pb * Cu_mm / (kd_pb + Cu_mm)) * mw_fluclox
+    Cc_unbound    <- central / vc
+    Cc_unbound_mm <- Cc_unbound / mw_fluclox
+    Cc    <- (Cc_unbound_mm + bmax_pb * Cc_unbound_mm / (kd_pb + Cc_unbound_mm)) * mw_fluclox
 
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
   })
 }

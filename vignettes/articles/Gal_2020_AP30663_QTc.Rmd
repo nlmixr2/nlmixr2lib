@@ -1,0 +1,266 @@
+---
+title: "AP30663 concentration-QTc (Gal 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AP30663 concentration-QTc (Gal 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20261229)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Gal_2020_AP30663_ddQTcF")()$reference`
+* Article: <https://doi.org/10.1111/cts.12835>
+
+Gal et al. (2020) report the first-in-human single-ascending-dose study of
+AP30663, a first-in-class inhibitor of the KCa2 (small conductance
+Ca2+-activated K+) channel in development for pharmacological conversion of
+atrial fibrillation. Forty-seven healthy adult men received a single 30-minute
+intravenous infusion of 1 to 6 mg/kg or placebo. The pharmacokinetics were
+characterised by noncompartmental analysis only; the pharmacodynamic
+electrocardiographic effect was described by a prespecified direct-effect
+linear concentration-QT model (NONMEM 7.3) fitted to the placebo-corrected
+change from baseline (double-delta) of the Fridericia-corrected QT interval and
+of three QT subintervals. The package carries one file per endpoint:
+
+| Model file | Endpoint | Output | Source |
+|---|---|---|---|
+| `Gal_2020_AP30663_ddQTcF` | placebo-corrected change in QTcF | `QTcF` | Results; Table 2 |
+| `Gal_2020_AP30663_jptpccfb` | placebo-corrected change in heart-rate-corrected J-point-to-T-peak | `jptpccfb` | Results; Table 2 |
+| `Gal_2020_AP30663_tptendcfb` | placebo-corrected change in T-peak-to-T-end | `tptendcfb` | Results; Table 2 |
+| `Gal_2020_AP30663_qrscfb` | placebo-corrected change in QRS duration | `qrscfb` | Results; Table 2 |
+
+All four share the prespecified structure (Methods, "Statistics"):
+
+$$
+\Delta \mathrm{PD}_{ijk} = \theta_0 + \theta_1\,\mathrm{TRT}
+  + \theta_2\,(\mathrm{PD}_{i,0} - \overline{\mathrm{PD}}_0)
+  + \theta_3\,\mathrm{NTIM}_j + \theta_4\,C_{ijk}
+$$
+
+where TRT is 1 for active and 0 for placebo, $\theta_4$ is the slope for
+AP30663 plasma concentration $C$, and the subject enters as an additive random
+effect on intercept and slope. For the placebo-corrected prediction (active
+minus a placebo subject at the same protocol time and baseline) this reduces to
+$\Delta\Delta\mathrm{PD} = \theta_1 + \theta_4\,C$, which is how the package
+encodes each endpoint: `output = e0 + slope * CP_AP30663_UGML`.
+
+The paper prints only the four slopes $\theta_4$. The intercepts $\theta_1$ are
+not printed and were back-solved by the maintainers from the Table 2
+predictions (see the source-trace table and Assumptions). The per-subject
+random effects and the residual error are not reported numerically, so the
+packaged models are typical-value models (no inter-individual variability, the
+residual SD fixed to zero).
+
+The output names carry two conventions on purpose. `QTcF` is the legacy
+mixed-case name of the QTc family. The three subinterval change scores take the
+lowercase `<state>cfb` convention the maintainers ratified for new
+electrocardiographic-interval outputs: `jptpccfb`, `tptendcfb`, `qrscfb`. In
+every case the quantity is a *placebo-corrected* change from baseline; the
+`cfb` suffix marks a change score but does not itself record the placebo
+correction, which is stated here and in each model file's `units`.
+
+The driving covariate `CP_AP30663_UGML` is the AP30663 plasma concentration in
+ug/mL, matching the slope units (ms per ug/mL) so no in-model rescaling is
+needed. The paper's PK tables report ng/mL, so divide by 1000. AP30663 has no
+population PK model in the registry, so a user must supply the concentration
+trajectory.
+
+# Population
+
+Forty-seven healthy adult men (mean age 23.7 years, SD 3.0; mean weight 74.2
+kg, SD 10.0; BMI 18-30 kg/m^2) were enrolled in six ascending-dose cohorts of
+eight (cohort 1 had seven after one withdrawal), randomised 6:2 (5:2 in cohort
+1) to AP30663 or placebo (0.9% NaCl). AP30663 was given as a single 30-minute
+intravenous infusion; the dose levels were 1, 2 (at three drug-product
+concentrations), 1.5, 3, 4, 5 and 6 mg/kg (Table 1, Table S2). The study ran at
+the Centre for Human Drug Research, Leiden, The Netherlands, from January to
+September 2018. The lower limit of quantification of the serum assay was 5
+ng/mL.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | direct-effect linear mixed-effects equation | Methods, "Statistics" |
+| `slope` (QTcF) | 1.201 ms/(ug/mL), SE 0.431, P = 0.003 | Results, "ECG parameters" |
+| `slope` (Jp-Tpc) | 0.799 ms/(ug/mL), SE 0.327, P = 0.007 | Results, "ECG parameters" |
+| `slope` (Tp-Tend) | 0.670 ms/(ug/mL), SE 0.221, P = 0.001 | Results, "ECG parameters" |
+| `slope` (QRS) | -0.145 ms/(ug/mL), SE 0.129, P = 0.870 | Results, "ECG parameters" |
+| `e0` (QTcF) | 6.46 ms (back-solved) | Table 2; Assumptions |
+| `e0` (Jp-Tpc) | 3.48 ms (back-solved) | Table 2; Assumptions |
+| `e0` (Tp-Tend) | -0.34 ms (back-solved) | Table 2; Assumptions |
+| `e0` (QRS) | 1.54 ms (back-solved) | Table 2; Assumptions |
+| Validation target | DeltaDelta at nine geometric-mean Cmax values | Table 2 |
+| Jp-Tpc rate correction | (J-point to T-peak) / RR^0.58 | Methods, "Holter ECGs" |
+
+# Models and the published Table 2
+
+Table 2 of Gal 2020 gives the placebo-corrected effect of AP30663 on each
+endpoint at the geometric-mean Cmax of the nine dose arms. Because the packaged
+models are the placebo-corrected form `e0 + slope * C`, a deterministic
+typical-value solve at those Cmax values must reproduce Table 2 exactly (to its
+0.1 ms rounding); there is no per-subject mechanism, so the comparison is a
+closed-form identity and a tight tolerance is correct.
+
+```{r table2}
+mods <- list(
+  QTcF = readModelDb("Gal_2020_AP30663_ddQTcF"),
+  jptpccfb = readModelDb("Gal_2020_AP30663_jptpccfb"),
+  tptendcfb = readModelDb("Gal_2020_AP30663_tptendcfb"),
+  qrscfb = readModelDb("Gal_2020_AP30663_qrscfb")
+)
+
+# Table 2: dose arm, geometric-mean Cmax (ng/mL), and published DeltaDelta (ms).
+tab2 <- data.frame(
+  arm = c(
+    "1 mg/kg @ 5", "2 mg/kg @ 10", "2 mg/kg @ 5", "1.5 mg/kg @ 1",
+    "2 mg/kg @ 1", "3 mg/kg @ 1", "4 mg/kg @ 1", "5 mg/kg @ 1", "6 mg/kg @ 1"
+  ),
+  cmax_ngml = c(3398, 7154, 6609, 4428, 4644, 7950, 7994, 7941, 10245),
+  QTcF = c(10.5, 15.1, 14.4, 11.8, 12.0, 16.0, 16.1, 16.0, 18.8),
+  jptpccfb = c(6.2, 9.2, 8.8, 7.0, 7.2, 9.8, 9.9, 9.8, 11.7),
+  tptendcfb = c(1.9, 4.5, 4.1, 2.6, 2.8, 5.0, 5.0, 5.0, 6.5),
+  qrscfb = c(1.0, 0.5, 0.6, 0.9, 0.9, 0.4, 0.4, 0.4, 0.1)
+)
+
+# PD-only algebraic models: concentration is an input column (ug/mL), no dose.
+solve_typ <- function(model, conc_ugml, out) {
+  ev <- data.frame(
+    id = 1L, time = seq_along(conc_ugml), evid = 0L, amt = 0,
+    CP_AP30663_UGML = conc_ugml
+  )
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))[[out]]
+}
+
+conc <- tab2$cmax_ngml / 1000 # ug/mL
+sim <- tab2
+for (out in names(mods)) {
+  sim[[out]] <- solve_typ(mods[[out]], conc, out)
+}
+
+# Each endpoint reproduces Table 2 to its 0.1 ms printed rounding.
+for (out in names(mods)) {
+  stopifnot(max(abs(sim[[out]] - tab2[[out]])) < 0.05)
+}
+```
+
+```{r table2-show}
+cmp <- dplyr::bind_rows(lapply(names(mods), function(out) {
+  data.frame(
+    Endpoint = out, Arm = tab2$arm, Cmax_ngml = tab2$cmax_ngml,
+    Published = tab2[[out]], Model = round(sim[[out]], 2)
+  )
+}))
+cmp |>
+  dplyr::rename(
+    "Endpoint (output)" = Endpoint,
+    "Dose arm (mg/kg @ mg/mL)" = Arm,
+    "Geometric-mean Cmax (ng/mL)" = Cmax_ngml,
+    "Published DeltaDelta (ms)" = Published,
+    "Model DeltaDelta (ms)" = Model
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Replicates Table 2 of Gal 2020 (placebo-corrected effect at the geometric-mean Cmax of each dose arm)."
+  )
+```
+
+# Structural check
+
+The prediction is linear in concentration with the published slope and the
+back-solved intercept. Checked here at machine precision across a concentration
+grid, for every endpoint.
+
+```{r structural}
+cgrid <- seq(0, 12, by = 0.5) # ug/mL
+coefs <- list(
+  QTcF = c(6.46, 1.201), jptpccfb = c(3.48, 0.799),
+  tptendcfb = c(-0.34, 0.670), qrscfb = c(1.54, -0.145)
+)
+for (out in names(mods)) {
+  got <- solve_typ(mods[[out]], cgrid, out)
+  want <- coefs[[out]][1] + coefs[[out]][2] * cgrid
+  stopifnot(isTRUE(all.equal(got, want, tolerance = 1e-12)))
+}
+```
+
+# Concentration-effect figure
+
+The model lines across the observed concentration range, with the Table 2
+points overlaid. This replicates the layout of Figure 5 of Gal 2020
+(concentration-effect analysis of QTcF and the QT subintervals).
+
+```{r fig5, fig.cap = "Typical placebo-corrected effect of AP30663 on QTcF and the QT subintervals across the observed concentration range. Replicates Figure 5 of Gal 2020; points are the Table 2 predictions at the geometric-mean Cmax of each dose arm."}
+curve_df <- dplyr::bind_rows(lapply(names(mods), function(out) {
+  data.frame(endpoint = out, conc = cgrid, value = solve_typ(mods[[out]], cgrid, out))
+}))
+pts_df <- dplyr::bind_rows(lapply(names(mods), function(out) {
+  data.frame(endpoint = out, conc = conc, value = tab2[[out]])
+}))
+lab <- c(
+  QTcF = "QTcF", jptpccfb = "Jp-Tpc", tptendcfb = "Tp-Tend", qrscfb = "QRS"
+)
+curve_df$endpoint <- lab[curve_df$endpoint]
+pts_df$endpoint <- lab[pts_df$endpoint]
+
+ggplot(curve_df, aes(conc, value)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = pts_df, size = 1.8, colour = "black") +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  facet_wrap(~endpoint) +
+  labs(
+    x = "AP30663 concentration (ug/mL)",
+    y = "Placebo-corrected change from baseline (ms)"
+  ) +
+  theme_bw()
+```
+
+# NCA
+
+These are PD-only models: AP30663 concentration is supplied as an input column
+and the models contain no dosing and no PK state, so there is no
+concentration-time profile to analyse and PKNCA does not apply. The exposure
+values the paper uses (the geometric-mean Cmax of each dose arm, Table 2) are
+the NCA summaries of the separate PK analysis (Table S3) and are used directly
+as model inputs above.
+
+# Assumptions and deviations
+
+* **Intercepts back-solved from Table 2.** Gal 2020 prints only the four slopes
+  $\theta_4$. The placebo-corrected intercept $\theta_1$ of each endpoint was
+  recovered from the Table 2 predictions (the placebo-corrected DeltaDelta at
+  the geometric-mean Cmax of the nine dose arms) using the printed slope. With
+  concentration in ug/mL, every arm agrees on an intercept interval only a few
+  thousandths of a ms wide (QTcF [6.458, 6.469]; Jp-Tpc [3.469, 3.498]; Tp-Tend
+  [-0.343, -0.327]; QRS [1.536, 1.543]); the packaged values 6.46, 3.48, -0.34
+  and 1.54 reproduce every Table 2 row to its 0.1 ms rounding (checked above).
+* **Placebo-corrected double-delta.** Each endpoint is the active-minus-placebo
+  difference of the change from baseline, so $\theta_1$ is the treatment effect
+  of the prespecified model, not an absolute baseline. The `QTcF` output and the
+  `cfb`-suffixed subinterval outputs are all this placebo-corrected change.
+* **Typical-value model.** The prespecified model included a per-subject
+  additive random effect on the intercept and the slope, and a residual error.
+  None is reported numerically, so no etas are declared and the residual SD is
+  fixed to zero. The models reproduce the paper's reported typical predictions
+  but cannot reproduce a VPC or prediction interval.
+* **QRS is a null effect.** The QRS slope is not significantly different from
+  zero (P = 0.870) and the paper reports no effect of AP30663 on QRS duration.
+  The model is packaged for completeness; its small positive predictions come
+  almost entirely from the back-solved intercept.
+* **No upstream PK.** The PK is NCA-only in the paper; there is no AP30663
+  population PK model to couple, so `CP_AP30663_UGML` must be supplied by the
+  user.
+* **Direct-effect assumption.** The hysteresis plots supported a direct (no
+  delay) effect except for QTcF and Jp-Tpc in the 4 and 5 mg/kg arms, where a
+  counterclockwise hysteresis was suggested; the authors retained the direct
+  linear model for all endpoints.

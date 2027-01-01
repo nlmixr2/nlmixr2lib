@@ -81,7 +81,7 @@ main text.
 
 | Parameter | Value | Unit | Source location |
 |---|---|---|---|
-| `ku` (APAP uptake) | 8.33e-05 | 1/s | Table S1 `k_u` (approximated); Table 2 H1 0% |
+| `kuptake_hepatocyte` (APAP uptake) | 8.33e-05 | 1/s | Table S1 `k_u` (approximated); Table 2 H1 0% |
 | `ksulf` (sulfation) | 2.62e+09 | cell/mol/s | Table S1 `k_s`; Table 2 H2 0% |
 | `kgluc` (glucuronidation) | 3.46e-05 | 1/s | Table S1 `k_G`; Table 2 H3 portal 0% |
 | `kcyp1a2` | 2.60e-06 | 1/s | Table S1 `k_CYP1A2`; Table 3 0% |
@@ -90,15 +90,15 @@ main text.
 | `krevox` (reverse oxidation) | 3.65e-07 | 1/s | Table S1 `k_N` |
 | `bpaps` (basal PAPS synthesis) | 3.07e-19 | mol/cell/s | Table S1 `b_S` |
 | `dpaps` (PAPS degradation) | 2.31e-05 | 1/s | Table S1 `d_S` |
-| `kgsh` (NAPQI-GSH conjugation) | 1.85e+13 | cell/mol/s | Table S1 `k_GSH`; Table 2 H6 0% |
-| `kcys` (NAPQI-Cys formation) | 1.27e-03 | 1/s | Table S1 `k_PSH`; Table 2 H7 0% |
-| `bgsh` (basal GSH synthesis) | 1.59e-19 | mol/cell/s | Table S1 `b_G`; Table 2 H5 production 0% |
-| `dgsh` (GSH degradation) | 2.31e-05 | 1/s | Table S1 `d_G` |
-| `dcys` (NAPQI-Cys removal) | 3.00e-05 | 1/s | Table S1 `d_C` (calibrated) |
+| `kconj_napqi_gsh` (NAPQI-GSH conjugation) | 1.85e+13 | cell/mol/s | Table S1 `k_GSH`; Table 2 H6 0% |
+| `k_napqi_napqicys` (NAPQI-Cys formation) | 1.27e-03 | 1/s | Table S1 `k_PSH`; Table 2 H7 0% |
+| `ksyn_gsh` (basal GSH synthesis) | 1.59e-19 | mol/cell/s | Table S1 `b_G`; Table 2 H5 production 0% |
+| `kdeg_gsh` (GSH degradation) | 2.31e-05 | 1/s | Table S1 `d_G` |
+| `kdeg_napqicys` (NAPQI-Cys removal) | 3.00e-05 | 1/s | Table S1 `d_C` (calibrated) |
 | `rregen` (regeneration) | 1.16e-05 | 1/s | Table S1 `r` |
 | `kdamage` (damage by adducts) | 6.02e+08 | cell/mol/s | Table S1 `eta` |
 | `klyse` (damaged -> lysed) | 5.79e-05 | 1/s | Table S1 `delta_Z` |
-| `hmax` (whole-liver hepatocytes) | 1.6e+11 | cells | Table S1 `H_max` |
+| `n_hepatocytes_liver` (whole-liver hepatocytes) | 1.6e+11 | cells | Table S1 `H_max` |
 
 The two co-substrate pools start at their synthesis / degradation turnover
 steady states: PAPS at `bpaps / dpaps` = 1.33e-14 mol/cell and GSH at

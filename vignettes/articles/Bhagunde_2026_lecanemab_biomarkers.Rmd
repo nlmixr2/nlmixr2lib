@@ -113,7 +113,7 @@ below collects the equations and parameters in one place.
 | `dGFAP/dt = KinG*(1 - SLP*(Plaque0-Plaque)/Plaque0 + DP*TIME) - KoutG*GFAP` | n/a | Bhagunde 2026 Section 2.2.2, third displayed equation |
 | `KinG = BGFAP * KoutG` at baseline | n/a | Bhagunde 2026 Section 2.2.2 text |
 | `dPlaque/dt = Kin - Plaque*Kout*(1 + DESLP*Conc)` | n/a | Bhagunde 2026 Section 2.2.2, fourth displayed equation |
-| `lrbase` (BGFAP), `lkin` (KinG), `logitslope_gfap` (SLP), `lprog` (DP) | 315 pg/mL, 5.6 pg/mL/h, 0.237, 0.0307 /year | Bhagunde 2026 Table 1 |
+| `lrbase` (BGFAP), `lkin` (KinG), `logitslope_gfap` (SLP), `lkprog` (DP) | 315 pg/mL, 5.6 pg/mL/h, 0.237, 0.0307 /year | Bhagunde 2026 Table 1 |
 | `cov_age_rbase`, `cov_wt_rbase`, `cov_mmse_rbase`, `cov_study_lec201_rbase` | 1.03, -0.66, -0.63, 0.388 | Bhagunde 2026 Table 1 |
 | `etalrbase`, `etalkin`, `etalogitslope_gfap` | 38.2 %CV, 133 %CV, SD 0.931 on logit | Bhagunde 2026 Table 1 |
 | `propSd` | 0.193 (SD) | Bhagunde 2026 Table 1 |

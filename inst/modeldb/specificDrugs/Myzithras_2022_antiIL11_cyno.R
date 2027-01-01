@@ -108,8 +108,8 @@ Myzithras_2022_antiIL11_cyno <- function() {
 
     # -- Residual error (not reported; deterministic simulation model) -------
     propSd               <- fixed(0); label("Proportional residual error on free anti-IL-11 mAb; not reported in source (fraction)")    # Not reported; deterministic forward simulation
-    propSd_Cfree_target  <- fixed(0); label("Proportional residual error on free soluble IL-11; not reported in source (fraction)")     # Not reported; deterministic forward simulation
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total soluble IL-11; not reported in source (fraction)")    # Not reported; deterministic forward simulation
+    propSd_Ctarget_unbound  <- fixed(0); label("Proportional residual error on free soluble IL-11; not reported in source (fraction)")     # Not reported; deterministic forward simulation
+    propSd_Ctarget_total <- fixed(0); label("Proportional residual error on total soluble IL-11; not reported in source (fraction)")    # Not reported; deterministic forward simulation
   })
 
   model({
@@ -147,11 +147,11 @@ Myzithras_2022_antiIL11_cyno <- function() {
 
     # 4. Observations (plasma concentrations in nM = nmol/L)
     Cc            <- central / vc
-    Cfree_target  <- target / vc
-    Ctotal_target <- (target + complex) / vc
+    Ctarget_unbound  <- target / vc
+    Ctarget_total <- (target + complex) / vc
 
     Cc            ~ prop(propSd)
-    Cfree_target  ~ prop(propSd_Cfree_target)
-    Ctotal_target ~ prop(propSd_Ctotal_target)
+    Ctarget_unbound  ~ prop(propSd_Ctarget_unbound)
+    Ctarget_total ~ prop(propSd_Ctarget_total)
   })
 }

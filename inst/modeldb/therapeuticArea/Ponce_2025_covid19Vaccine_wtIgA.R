@@ -35,7 +35,7 @@ Ponce_2025_covid19Vaccine_wtIgA <- function() {
     concentration = "% binding"
   )
 
-  paper_specific_compartments <- c("antibody")
+  paper_specific_compartments <- c("antibody", "ab_binding")
 
   compartmentData <- list(
     antibody = list(

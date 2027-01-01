@@ -24,15 +24,7 @@ Verscheijden_2019_naproxen_pbpk <- function() {
   )
   vignette <- "Verscheijden_2019_brain_pbpk"
 
-  paper_specific_parameters <- c(
-    "ep",
-    "bp_fu",
-    "psb_coef",
-    "f_psc",
-    "lpse",
-    "csf_neo_int",
-    "csf_neo_slope"
-  )
+  paper_specific_parameters <- c("bp_fu", "psb_coef", "f_psc", "csf_neo_int", "csf_neo_slope")
 
   units <- list(
     time = "h",
@@ -181,22 +173,22 @@ Verscheijden_2019_naproxen_pbpk <- function() {
     # relation 10^(1.115*logP-1.35), which reproduces the Simcyp paracetamol
     # value to four digits).
     logp <- fixed(3.18); label("Naproxen log10 octanol:water partition coefficient (unitless)") # S2 Table, logP = 3.18
-    logpvo <- fixed(2.1957); label("Naproxen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*3.18-1.35); Simcyp relation
+    logp_olive_oil <- fixed(2.1957); label("Naproxen log10 olive oil:water partition coefficient (unitless)") # Poulin-Theil 10^(1.115*3.18-1.35); Simcyp relation
     pka <- fixed(4.15); label("Naproxen acidic pKa (unitless)") # S2 Table, pKa = 4.15 (monoprotic acid)
-    ep <- fixed(1); label("Naproxen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
+    kp_rbc <- fixed(1); label("Naproxen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
     bp_fu <- fixed(1); label("Naproxen blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S2 Table, BP = 1
 
     # ---- Binding (S2 Table). The rest-of-body Kp is set in model() to the
     # mean of the ten tissue partition coefficients (not printed for this
     # drug; chosen to reproduce Fig 3; see the vignette).
     fu <- fixed(0.01); label("Naproxen fraction unbound in plasma (fraction)") # S2 Table, Fupl = 0.01
-    fu_bm <- fixed(0.497); label("Naproxen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.497
+    fu_brain <- fixed(0.497); label("Naproxen fraction unbound in brain mass (fraction)") # S2 Table, Fubm = 0.497
 
     # ---- Brain-barrier permeability-surface-area products (S2 Table). The
     # PS product is scaled to brain weight (adult brain assumed 1.36 kg).
     psb_coef <- fixed(26.4); label("Blood-brain barrier PS product coefficient, scaled by brain weight (L/h)") # S2 Table, PSb = 26.4*Vbrain/(1.36/1.04)
     f_psc <- fixed(0.5); label("Blood-CSF barrier PS product as a fraction of the blood-brain barrier PS product (fraction)") # S2 Table, PSc = 1/2*PSb
-    lpse <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
+    lps_brain_csf <- fixed(log(300)); label("Brain mass to cranial CSF PS product (L/h)") # S2 Table, PSe = 300, 'Assumed to be no barrier'
 
     # ---- CSF production (S1 Table) and relative CSF flows.
     lq_csf_prod_adult <- fixed(log(0.021)); label("CSF production rate, adults (L/h)") # S1 Table, Qproductionrate adult = 0.021
@@ -403,8 +395,8 @@ Verscheijden_2019_naproxen_pbpk <- function() {
       ((53 - ((37.4 * AGE^1.12 / (0.05^1.12 + AGE^1.12)) * (1 + (-0.80 * AGE^0.25 / (0.10^0.25 + AGE^0.25))))) / 100) * fem
     hct_a <- exp(lhct_adult_male) * (1 - fem) + exp(lhct_adult_female) * fem
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
-    bp <- 1 - hct + ep * hct
-    fu_bb <- fu / bp_fu
+    bp <- 1 - hct + kp_rbc * hct
+    fu_brain_blood <- fu / bp_fu
 
     # =====================================================================
     # Tissue composition (fractions of tissue volume): EW extracellular
@@ -473,10 +465,10 @@ Verscheijden_2019_naproxen_pbpk <- function() {
     # tissue:plasma albumin ratio (0.037 adipose, ..., 0.086 liver).
     # =====================================================================
     pow <- 10^logp
-    povo <- 10^logpvo
+    povo <- 10^logp_olive_oil
     xa74 <- 1 + 10^(7.4 - pka)
     hsa <- (33.746 + 1.1287 * log10(365 * AGE)) * (1 - adult) + 45 * adult
-    kapr <- ((1 / fu_bb) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)
+    kapr <- ((1 / fu_brain_blood) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)
     kp_adipose <- (few_ad + ((1 + 10^(7 - pka)) / xa74) * fiw_ad + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xa74 + 0.037 * hsa * kapr) * fu
     kp_lung <- (few_lu + ((1 + 10^(6.69 - pka)) / xa74) * fiw_lu + (pow * fnl_lu + (0.3 * pow + 0.7) * fnp_lu) / xa74 + 0.212 * hsa * kapr) * fu
     kp_bone <- (few_bo + ((1 + 10^(7 - pka)) / xa74) * fiw_bo + (pow * fnl_bo + (0.3 * pow + 0.7) * fnp_bo) / xa74 + 0.1 * hsa * kapr) * fu
@@ -501,7 +493,7 @@ Verscheijden_2019_naproxen_pbpk <- function() {
 
     psb <- psb_coef * v_brain / (1.36 / 1.04)
     psc <- f_psc * psb
-    pse <- exp(lpse)
+    ps_brain_csf <- exp(lps_brain_csf)
 
     # =====================================================================
     # Concentrations (mg/L). Blood compartments and brain blood hold whole-
@@ -554,10 +546,10 @@ Verscheijden_2019_naproxen_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bp + q_spleen * c_sp / kp_spleen * bp -
       q_liver * c_li / kp_liver * bp
     # Brain model (Eqs 2-5): passive BBB, BCSFB and brain-mass-to-CSF transfer.
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_bm * c_bm - fu_bb * c_bb) +
-      psc * (c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- psb * (fu_bb * c_bb - fu_bm * c_bm) + pse * (c_ccsf - fu_bm * c_bm) - q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_bm * c_bm - c_ccsf) + psc * (fu_bb * c_bb - c_ccsf) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      psc * (c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- psb * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (c_ccsf - fu_brain * c_bm) - q_bulk * c_bm
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - c_ccsf) + psc * (fu_brain_blood * c_bb - c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

@@ -177,34 +177,35 @@ McNally_2023_dehtp_pbpk <- function() {
   paper_specific_parameters <- c(
     "bellyperm",
     "bellypermlymph",
-    "cae",
+    "pow_cardiac_output",
     "dehtp_gut_half_life",
     "dehtp_half_life",
     "drinktime",
     "escape_frac_gut",
     "escape_frac_liver",
     "f_vascularized",
-    "fb_dehtp",
-    "fb_mehtp",
     "giperm1",
     "giperm2",
     "gipermlymph",
     "gutlag",
     "incub_vol",
-    "k1lymph",
+    "k_lymph_venous",
     "kemax",
     "kemin",
     "lymphlag",
     "mehtp_half_life",
     "microsome_prot",
-    "mpy",
     "mpygu",
     "mwdehtp",
     "mwmehtp",
     "mwmehtp2cx",
     "mwmehtp5cx",
     "mwmehtp5oh",
-    "t_bile_delay"
+    "t_bile_delay",
+    "f_plasma_dehtp_bound",
+    "f_plasma_mehtp_bound",
+    "k_gut_bowel_dehtp",
+    "k_gut_bowel_mehtp"
   )
 
   # The oral dose is split across three absorption routes via bioavailability.
@@ -249,7 +250,7 @@ McNally_2023_dehtp_pbpk <- function() {
     # Cardiac output and fractional tissue volumes / blood flows
     # (Table 3 baseline defaults; MCSim code for CAE and VlymphC)
     # =====================================================================
-    cae <- fixed(0.75)
+    pow_cardiac_output <- fixed(0.75)
     label("Cardiac allometric exponent (unitless)") # Supplement MCSim CAE
     lqcc <- fixed(log(14))
     label("Cardiac output allometric constant (L/h/kg^0.75)") # Table 3 default QCC = 14 (MCSim header 11.22)
@@ -332,15 +333,15 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     # Plasma-protein-bound fractions (Table 4 calibrated posterior medians)
     # =====================================================================
-    fb_dehtp <- fixed(0.858)
+    f_plasma_dehtp_bound <- fixed(0.858)
     label("Fraction of DEHTP bound to plasma proteins (unitless)") # Table 4 posterior median FB_DEHTP (Table 3 0.9998)
-    fb_mehtp <- fixed(0.858)
+    f_plasma_mehtp_bound <- fixed(0.858)
     label("Fraction of MEHTP bound to plasma proteins (unitless)") # Table 4 posterior median FB_MEHTP (Table 3 0.992)
 
     # =====================================================================
     # Microsomal metabolism, escape fractions, and metabolite splits
     # =====================================================================
-    mpy <- fixed(34)
+    mppgl <- fixed(34)
     label("Hepatic microsomal protein yield per g liver (mg/g)") # Table 3 / Table 5 prior / MCSim MPY
     mpygu <- fixed(3.34)
     label("Gut microsomal protein yield per g gut (mg/g)") # Table 3 MPYgut (Table 5 prior 3.92; MCSim 3.9)
@@ -385,7 +386,7 @@ McNally_2023_dehtp_pbpk <- function() {
     label("DEHTP absorption rate from stomach, lymphatic route (1/h)") # Table 3 / MCSim BELLYPERMlymph
     gipermlymph <- fixed(5.1)
     label("DEHTP absorption rate from GI tract, lymphatic route (1/h)") # Table 3 / MCSim GIPERMlymph
-    k1lymph <- fixed(0.2)
+    k_lymph_venous <- fixed(0.2)
     label("DEHTP transfer rate from lymph into venous blood (1/h)") # Table 3 / MCSim default K1Lymph
     kemax <- fixed(10.2)
     label("Maximum gastric emptying rate (1/h)") # Table 3 / MCSim KEMAX
@@ -402,21 +403,21 @@ McNally_2023_dehtp_pbpk <- function() {
     # First-order bile / gut / renal / urinary elimination rates
     # (urinary rates Table 4 calibrated; bile/gut Table 3/MCSim defaults)
     # =====================================================================
-    k1_dehtp_liver <- fixed(1)
+    kbile_dehtp <- fixed(1)
     label("DEHTP elimination rate from liver into bile (1/h)") # Table 3 default k1_DEHTP_liver (Table 5: 0.554, 0.196, 1.80)
-    k1_mehtp_liver <- fixed(0)
+    kbile_mehtp <- fixed(0)
     label("MEHTP elimination rate from liver into bile (1/h)") # Supplement MCSim K1_MEHTP_LIVER
-    k1_dehtp_gut <- fixed(0)
+    k_gut_bowel_dehtp <- fixed(0)
     label("DEHTP elimination rate from gut into bowel (1/h)") # Supplement MCSim K1_DEHTP_GUT
-    k1_mehtp_gut <- fixed(0)
+    k_gut_bowel_mehtp <- fixed(0)
     label("MEHTP elimination rate from gut into bowel (1/h)") # Supplement MCSim K1_MEHTP_GUT
-    k1_mehtp <- fixed(0)
+    kel_renal_mehtp <- fixed(0)
     label("MEHTP first-order renal elimination rate from kidney (1/h)") # Supplement MCSim K1_MEHTP
-    k1_moh <- fixed(2.28)
+    kurine_moh <- fixed(2.28)
     label("5OH-MEHTP first-order elimination rate from blood to urine (1/h)") # Table 4 posterior median K1_MOH
-    k1_2cx <- fixed(3.58)
+    kurine_2cx <- fixed(3.58)
     label("2cx-MMHTP first-order elimination rate from blood to urine (1/h)") # Table 4 posterior median K1_2cx
-    k1_5cx <- fixed(3.91)
+    kurine_5cx <- fixed(3.91)
     label("5cx-MEPTP first-order elimination rate from blood to urine (1/h)") # Table 4 posterior median K1_5cx
 
     # =====================================================================
@@ -437,7 +438,7 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     qcc <- exp(lqcc)
     BW <- WT
-    BWc <- BW^cae
+    BWc <- BW^pow_cardiac_output
     VplasC <- 0.55 * fvol_blood
     HEME <- 1 - VplasC / fvol_blood
     VRBC <- HEME * fvol_blood
@@ -495,9 +496,9 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     # In vivo intrinsic clearances (L/h), scaled from in vitro half-lives
     # =====================================================================
-    ClintDEHTP <- (0.693 / dehtp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintDEHTP <- (0.693 / dehtp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
     ClintDEHTPgu <- (0.693 / dehtp_gut_half_life) * (incub_vol / microsome_prot) * mpygu * Vgu * 60
-    ClintMEHTP <- (0.693 / mehtp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintMEHTP <- (0.693 / mehtp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
 
     # =====================================================================
     # Enterohepatic bile-transit delays (DDE; solve with method = 'dop853')
@@ -531,7 +532,7 @@ McNally_2023_dehtp_pbpk <- function() {
 
     GPER <- kemax / (1 + kemin * Cst)
     CV <- ((CVfa * Qfa) + (CVrpd * Qrpd) + (CVspd * Qspd) + (CVki * Qki) + (CVli * Qli)) / QCMC
-    CA_DEHTP <- (Aplasm_DEHTP * (1 - fb_dehtp)) / Vplas
+    CA_DEHTP <- (Aplasm_DEHTP * (1 - f_plasma_dehtp_bound)) / Vplas
     CRBCc_DEHTP <- ARBC_DEHTP / VRB
     rRBC_DEHTP <- CA_DEHTP - CRBCc_DEHTP / kp_rbc_dehtp
 
@@ -559,7 +560,7 @@ McNally_2023_dehtp_pbpk <- function() {
     CVrpdM <- CrpdM / pc_rapidly_perfused_mehtp
 
     CVM <- ((CVliM * Qli) + (CVfaM * Qfa) + (CVspdM * Qspd) + (CVkiM * Qki) + (CVrpdM * Qrpd)) / QCMC
-    CA_MEHTP <- (Aplasm_MEHTP * (1 - fb_mehtp)) / Vplas
+    CA_MEHTP <- (Aplasm_MEHTP * (1 - f_plasma_mehtp_bound)) / Vplas
     CRBCc_MEHTP <- ARBC_MEHTP / VRB
     rRBC_MEHTP <- CA_MEHTP - CRBCc_MEHTP / kp_rbc_mehtp
 
@@ -575,24 +576,24 @@ McNally_2023_dehtp_pbpk <- function() {
     d/dt(Ast) <- Qst * (CA_DEHTP - CVst) + bellyperm * ABellyH
     d/dt(Agu1) <- (giperm1 * AGiTractH) - rMetGutDEHTP - (gutswitch * giperm2 * Agu1)
     d/dt(Agu2) <- Qgu * (CA_DEHTP - CVgu2) + (gutswitch * giperm2 * Agu1) -
-      (lymphswitch * k1_dehtp_gut * Agu2) + (k1_dehtp_liver * Ali_lag)
+      (lymphswitch * k_gut_bowel_dehtp * Agu2) + (kbile_dehtp * Ali_lag)
     d/dt(AMgu) <- rMetGutDEHTP
     d/dt(Ali) <- (Qhepart * CA_DEHTP) + (Qst * CVst) + (Qgu * CVgu2) -
-      (Qli * CVli) - rMetHepDEHTP - (k1_dehtp_liver * Ali)
+      (Qli * CVli) - rMetHepDEHTP - (kbile_dehtp * Ali)
     d/dt(Aki) <- Qki * (CA_DEHTP - CVki)
     d/dt(AMli) <- rMetHepDEHTP
-    d/dt(ABile) <- k1_dehtp_liver * (Ali - Ali_lag)
+    d/dt(ABile) <- kbile_dehtp * (Ali - Ali_lag)
     d/dt(Afa) <- Qfa * (CA_DEHTP - CVfa)
     d/dt(Arpd) <- Qrpd * (CA_DEHTP - CVrpd)
     d/dt(Aspd) <- Qspd * (CA_DEHTP - CVspd)
     d/dt(ARBC_DEHTP) <- rRBC_DEHTP
     d/dt(Aplasm_DEHTP) <- QCMC * (CV - CA_DEHTP) - rRBC_DEHTP +
-      lymphswitch * Alymph * k1lymph
+      lymphswitch * Alymph * k_lymph_venous
     d/dt(ABellylymph) <- -(GPER * ABellylymph) - (bellypermlymph * ABellylymph)
     d/dt(AGiTractlymph) <- (GPER * ABellylymph) - (gipermlymph * AGiTractlymph)
     d/dt(Alymph) <- (bellypermlymph * ABellylymph) + (gipermlymph * AGiTractlymph) -
-      lymphswitch * Alymph * k1lymph
-    d/dt(ABowel) <- lymphswitch * k1_dehtp_gut * Agu2
+      lymphswitch * Alymph * k_lymph_venous
+    d/dt(ABowel) <- lymphswitch * k_gut_bowel_dehtp * Agu2
 
     # =====================================================================
     # MEHTP differential equations (incomplete first-pass escape into plasma)
@@ -600,16 +601,16 @@ McNally_2023_dehtp_pbpk <- function() {
     d/dt(AMliM) <- rMetHepMEHTP
     d/dt(AliM) <- (Qhepart * CA_MEHTP) + (Qst * CVstM) + (Qgu * CVguM) -
       (Qli * CVliM) + ((1 - escape_frac_liver) * rMetHepDEHTP) -
-      rMetHepMEHTP - (k1_mehtp_liver * AliM)
-    d/dt(ABileM) <- k1_mehtp_liver * (AliM - AliM_lag)
+      rMetHepMEHTP - (kbile_mehtp * AliM)
+    d/dt(ABileM) <- kbile_mehtp * (AliM - AliM_lag)
     d/dt(AstM) <- Qst * (CA_MEHTP - CVstM)
     d/dt(AguM) <- Qgu * (CA_MEHTP - CVguM) + ((1 - escape_frac_gut) * rMetGutDEHTP) -
-      (lymphswitch * k1_mehtp_gut * AguM) + (k1_mehtp_liver * AliM_lag)
-    d/dt(ABowelM) <- k1_mehtp_gut * AguM
+      (lymphswitch * k_gut_bowel_mehtp * AguM) + (kbile_mehtp * AliM_lag)
+    d/dt(ABowelM) <- k_gut_bowel_mehtp * AguM
     d/dt(AfaM) <- Qfa * (CA_MEHTP - CVfaM)
     d/dt(ArpdM) <- Qrpd * (CA_MEHTP - CVrpdM)
     d/dt(AspdM) <- Qspd * (CA_MEHTP - CVspdM)
-    d/dt(AkiM) <- Qki * (CA_MEHTP - CVkiM) - k1_mehtp * AkiM
+    d/dt(AkiM) <- Qki * (CA_MEHTP - CVkiM) - kel_renal_mehtp * AkiM
     d/dt(ARBC_MEHTP) <- rRBC_MEHTP
     d/dt(Aplasm_MEHTP) <- QCMC * (CVM - CA_MEHTP) - rRBC_MEHTP +
       (escape_frac_gut * rMetGutDEHTP) + (escape_frac_liver * rMetHepDEHTP)
@@ -618,14 +619,14 @@ McNally_2023_dehtp_pbpk <- function() {
     # Second-order urinary metabolites (5OH-MEHTP, 2cx-MMHTP, 5cx-MEPTP)
     # =====================================================================
     d/dt(AMMEHTPB_MOH) <- rMetHepMEHTP * frac_metab_moh *
-      (mwmehtp / mwdehtp) * (mwmehtp5oh / mwmehtp) - (k1_moh * AMMEHTPB_MOH)
+      (mwmehtp / mwdehtp) * (mwmehtp5oh / mwmehtp) - (kurine_moh * AMMEHTPB_MOH)
     d/dt(AMMEHTPB_2cx) <- rMetHepMEHTP * frac_metab_2cx *
-      (mwmehtp / mwdehtp) * (mwmehtp2cx / mwmehtp) - (k1_2cx * AMMEHTPB_2cx)
+      (mwmehtp / mwdehtp) * (mwmehtp2cx / mwmehtp) - (kurine_2cx * AMMEHTPB_2cx)
     d/dt(AMMEHTPB_5cx) <- rMetHepMEHTP * frac_metab_5cx *
-      (mwmehtp / mwdehtp) * (mwmehtp5cx / mwmehtp) - (k1_5cx * AMMEHTPB_5cx)
-    d/dt(AMMEHTPU_MOH) <- k1_moh * AMMEHTPB_MOH
-    d/dt(AMMEHTPU_2cx) <- k1_2cx * AMMEHTPB_2cx
-    d/dt(AMMEHTPU_5cx) <- k1_5cx * AMMEHTPB_5cx
+      (mwmehtp / mwdehtp) * (mwmehtp5cx / mwmehtp) - (kurine_5cx * AMMEHTPB_5cx)
+    d/dt(AMMEHTPU_MOH) <- kurine_moh * AMMEHTPB_MOH
+    d/dt(AMMEHTPU_2cx) <- kurine_2cx * AMMEHTPB_2cx
+    d/dt(AMMEHTPU_5cx) <- kurine_5cx * AMMEHTPB_5cx
 
     # =====================================================================
     # Bioavailability: oral dose split across the three absorption routes
@@ -643,9 +644,9 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     Cc <- Aplasm_DEHTP / Vbld
     Cc_mehtp <- (Aplasm_MEHTP / Vbld) * (mwmehtp / mwdehtp)
-    Rurine_5ohmehtp <- AMMEHTPB_MOH * k1_moh
-    Rurine_2cxmmhtp <- AMMEHTPB_2cx * k1_2cx
-    Rurine_5cxmeptp <- AMMEHTPB_5cx * k1_5cx
+    Rurine_5ohmehtp <- AMMEHTPB_MOH * kurine_moh
+    Rurine_2cxmmhtp <- AMMEHTPB_2cx * kurine_2cx
+    Rurine_5cxmeptp <- AMMEHTPB_5cx * kurine_5cx
 
     Rurine_5ohmehtp ~ add(addSd_Rurine_5ohmehtp)
     Rurine_2cxmmhtp ~ add(addSd_Rurine_2cxmmhtp)

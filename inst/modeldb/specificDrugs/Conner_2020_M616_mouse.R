@@ -77,7 +77,7 @@ Conner_2020_M616_mouse <- function() {
     # Fixed physiological, literature, and experimental parameters (Table 2)
     lvc <- fixed(log(0.000944)); label("Central volume of distribution, mouse plasma volume from Shah and Betts 2012 (L)") # Table 2, row 'V (L)' = 0.000944 (Fixed; footnote a: Shah and Betts 2012)
     lrbase_target <- fixed(log(0.794)); label("Baseline free IL-36R concentration R0, taken from Ahlberg 2019 (nmol/L)") # Table 2, row 'Ro (M)' = 7.94e-10 M = 0.794 nmol/L (Fixed; footnote b: Ahlberg et al. 2019)
-    lk2 <- fixed(log(0.00127)); label("M616-IL-36R complex dissociation rate constant koff, average mAb literature value (1/h)") # Table 2, row 'koff(h-1)' = 0.00127 (Fixed; footnote c: average mAb value)
+    lkoff <- fixed(log(0.00127)); label("M616-IL-36R complex dissociation rate constant koff, average mAb literature value (1/h)") # Table 2, row 'koff(h-1)' = 0.00127 (Fixed; footnote c: average mAb value)
     lkd <- fixed(log(0.0063)); label("Equilibrium dissociation constant KD, M616 to mouse IL-36R by KinExA (nmol/L)") # Table 2, row 'KD (M)' = 6.3e-12 M = 0.0063 nmol/L (Fixed; footnote d: experimentally determined, 6.3 +/- 0.1 pM)
   })
 
@@ -90,12 +90,12 @@ Conner_2020_M616_mouse <- function() {
     kdeg <- exp(lkdeg)
     vc <- exp(lvc)
     rbase_target <- exp(lrbase_target)
-    k2 <- exp(lk2)
+    koff <- exp(lkoff)
     kd <- exp(lkd)
 
     # Derived second-order association rate kon = koff / KD (L/(nmol*h))
     # and zero-order target synthesis rate ksyn = R0 * kdeg (nmol/(L*h))
-    k1 <- k2 / kd
+    k1 <- koff / kd
     ksyn <- kdeg * rbase_target
 
     # Free M616 serum concentration in central compartment (nmol/L = nM)
@@ -108,10 +108,10 @@ Conner_2020_M616_mouse <- function() {
     # for mass conservation: the leading minus sign on -(kel + k12) * central
     # and using total free receptor (target = R + R0) in the binding term.
     d/dt(central) <- -(kel + k12) * central + k21 * peripheral1 -
-      k1 * central * target + k2 * complex * vc
+      k1 * central * target + koff * complex * vc
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- ksyn - kdeg * target - k1 * Cc * target + k2 * complex
-    d/dt(complex) <- k1 * Cc * target - (k2 + kint) * complex
+    d/dt(target) <- ksyn - kdeg * target - k1 * Cc * target + koff * complex
+    d/dt(complex) <- k1 * Cc * target - (koff + kint) * complex
 
     target(0) <- rbase_target
   })

@@ -1,11 +1,20 @@
 names:
 - fm_125d3
+- fm_aat
+- fm_acinh
+- fm_bibf1202
+- fm_eddp
+- fm_hydroxy
+- fm_ina
+- fm_measured_metabolites
+- fm_napa
 - fm_1ohm
 - fm_25d3
 - fm_9oh
 - fm_9oh_em
 - fm_9oh_im
 - fm_9oh_pm
+- fm_6tgn
 - fm_aca
 - fm_acmpag
 - fm_afhpa
@@ -64,6 +73,10 @@ names:
 - fm_ugt1a1
 - fm_vagina
 - fm_gluc_frac
+- fm_liver_t4_t3
+- fm_other_t4_t3
+- fm_liver_ceo1
+- fm_lung_ceo1
 type: paper-named-param
 role: Fraction of a parent drug's clearance routed to one named elimination pathway,
   used when a paper splits the metabolic flux across two or more identified routes
@@ -120,5 +133,62 @@ example_models:
 notes: 'A new pathway may be added to the heading without a fresh naming ruling so
   long as `<pathway>` is lowercase and matches the enzyme or the canonical metabolite
   suffix it names. Three conventions the family fixes, each of which had already drifted:'
+former_names:
+- name: a2
+  now: fm_other_t4_t3
+  models: 1
+  step: one-meaning
+- name: a1
+  now: fm_liver_t4_t3
+  models: 1
+  step: numbered-series
+- name: lfm3
+  now: lfm_6tgn
+  models: 2
+  step: grandfathered-list
+- name: e_fm
+  now: fm_mpag
+  models: 1
+  step: short-names
+- name: form
+  now: fm_napa
+  models: 1
+  step: short-names
+- name: lclf
+  now: lfm_eddp
+  models: 2
+  step: short-names
+- name: lffm
+  now: lfm_bibf1202
+  models: 1
+  step: short-names
+- name: lfm1
+  now: lfm_hydroxy
+  models: 1
+  step: short-names
+- name: logitfm2
+  now: logitfm_measured_metabolites
+  models: 1
+  step: short-names
+- name: sel
+  now: fm_aat
+  models: 2
+  step: short-names
+- name: logitfr_acinh
+  now: logitfm_acinh
+  models: 1
+  step: short-stems
+- name: logitfr_ina
+  now: logitfm_ina
+  models: 1
+  step: short-stems
+- name: alphal
+  now: fm_liver_ceo1
+  models: 1
+  step: greek-fused
+- name: alphalu
+  now: fm_lung_ceo1
+  models: 1
+  step: greek-fused
 gloss: canonical fraction metabolised by a named pathway
 section: Paper-named mechanistic parameters

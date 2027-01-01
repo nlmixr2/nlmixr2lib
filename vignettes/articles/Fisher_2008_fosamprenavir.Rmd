@@ -56,8 +56,8 @@ one place.
 | `lq`  = log(63.5)                | 63.5 L/h        | Table 3 theta_3 |
 | `lvp` = log(1630)                | 1630 L          | Table 3 theta_4 |
 | `cov_conmed_rtv_cl` = -0.5961      | derived         | Table 3 theta_1 / theta_6: (34.1 - 84.4)/84.4 |
-| `amax_cl` = 0.789                | 0.789 (unitless)| Table 3 theta_10 |
-| `ag50_cl` = 2.05                 | 2.05 yr         | Table 3 theta_11 |
+| `emax_age_cl` = 0.789                | 0.789 (unitless)| Table 3 theta_10 |
+| `age50_cl` = 2.05                 | 2.05 yr         | Table 3 theta_11 |
 | `cov_sexf_cl` = 0.846              | 0.846           | Table 3 theta_12 |
 | `cov_race_black_cl` = 0.940        | 0.940           | Table 3 theta_13 |
 | `cov_race_nbnw_cl`  = 1.06         | 1.06            | Table 3 theta_14 |

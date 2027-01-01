@@ -44,7 +44,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull shape by 1 + cov_sexf_gam_haz.",
+      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull shape by 1 + cov_sexf_haz_shape.",
       source_name = "SEX"
     ),
     REGION_EUROPE = list(
@@ -95,8 +95,6 @@ Koomen_2020_dapagliflozin_uti <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of a urinary tract infection",
@@ -123,9 +121,9 @@ Koomen_2020_dapagliflozin_uti <- function() {
   )
 
   ini({
-    llam_haz <- log(4.14e-5 / 1000 / 24); label("Weibull scale lam of the infection hazard (1/h)") # Supplemental Table 8 theta1 'Baseline' = 4.14e-5 (RSE 35.7%); LAM = BASE/1000 per day, divided by 24 for per-hour time
-    lgam_haz <- log(0.0084); label("Weibull shape of the infection hazard for a male (unitless)") # Supplemental Table 8 theta2 'Shape' = 0.0084 (RSE 27.3%)
-    cov_sexf_gam_haz <- 9.2; label("Fractional increase of the Weibull shape for a female (unitless)") # Supplemental Table 8 theta3 'Covariate sex' = 9.2 (RSE 33.2%); SHP = THETA(2)*(1 + (SEX-1)*THETA(3))
+    lhaz_rate <- log(4.14e-5 / 1000 / 24); label("Weibull scale lam of the infection hazard (1/h)") # Supplemental Table 8 theta1 'Baseline' = 4.14e-5 (RSE 35.7%); LAM = BASE/1000 per day, divided by 24 for per-hour time
+    lhaz_shape <- log(0.0084); label("Weibull shape of the infection hazard for a male (unitless)") # Supplemental Table 8 theta2 'Shape' = 0.0084 (RSE 27.3%)
+    cov_sexf_haz_shape <- 9.2; label("Fractional increase of the Weibull shape for a female (unitless)") # Supplemental Table 8 theta3 'Covariate sex' = 9.2 (RSE 33.2%); SHP = THETA(2)*(1 + (SEX-1)*THETA(3))
     cov_n_prev_event_haz <- 0.9286; label("Log hazard ratio per previous urinary tract infection (unitless)") # Supplemental Table 8 theta4 'Covariate previous infection' = 0.9286 (RSE 20.1%)
     cov_region_europe_haz <- -1.22; label("Log hazard ratio for European versus non-European enrolment (unitless)") # Supplemental Table 8 theta5 'Covariate region' = -1.22 (RSE 23.0%)
     cov_auc_dapa_haz <- 0.6366; label("Log hazard ratio per unit of AUC_DAPA/1000 (mL/(ug*h))") # Supplemental Table 8 theta6 'Drug effect' = 0.6366 (RSE 41.9%)
@@ -143,8 +141,8 @@ Koomen_2020_dapagliflozin_uti <- function() {
 
     # Supplement 8 code. BASE = THETA(1) * EXP(ETA(1)) with the eta held at 0;
     # LAM = BASE / 1000.
-    lam <- exp(llam_haz)
-    shp <- exp(lgam_haz) * (1 + cov_sexf_gam_haz * SEXF)
+    lam <- exp(lhaz_rate)
+    shp <- exp(lhaz_shape) * (1 + cov_sexf_haz_shape * SEXF)
     loghr <- cov_n_prev_event_haz * N_PREV_EVENT +
       cov_region_europe_haz * REGION_EUROPE +
       cov_conmed_acei_haz * CONMED_ACEI +

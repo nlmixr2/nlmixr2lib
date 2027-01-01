@@ -276,7 +276,7 @@ stopifnot(min(bid_ss$gastric_ph) > 3.5)
 The esomeprazole PK is a Simcyp whole-body PBPK model built from the vendor
 reference compound file and is not reproducible from the publication, so
 `Kim_2022_esomeprazole` consumes the unbound plasma esomeprazole concentration
-as the covariate `CU_ESOMEPRAZOLE_UM`. To demonstrate the PD model we supply an
+as the covariate `CONC_ESOMEPRAZOLE_UNBOUND_UM`. To demonstrate the PD model we supply an
 *illustrative* one-compartment unbound-concentration profile for 40 mg once
 daily (peak near 0.1 umol/L, consistent with the literature total Cmax of
 1220 ng/mL at an esomeprazole unbound fraction of about 0.03); the shape, not
@@ -298,7 +298,7 @@ drv <- as.data.frame(rxode2::rxSolve(
 drv$cu_um <- drv$cu_um * 0.1 / max(drv$cu_um) # scale peak to ~0.1 umol/L
 
 ev_pd <- as.data.frame(rxode2::et(tgrid))
-ev_pd$CU_ESOMEPRAZOLE_UM <- approx(drv$time, drv$cu_um, ev_pd$time, rule = 2)$y
+ev_pd$CONC_ESOMEPRAZOLE_UNBOUND_UM <- approx(drv$time, drv$cu_um, ev_pd$time, rule = 2)$y
 eso <- as.data.frame(rxode2::rxSolve(modE_t, ev_pd))
 ```
 
@@ -352,7 +352,7 @@ stopifnot(
 * **Esomeprazole PK is not reproducible.** The esomeprazole concentration is a
   Simcyp PBPK output that the publication does not restate, so
   `Kim_2022_esomeprazole` is PD-only and consumes the unbound plasma
-  esomeprazole concentration as the covariate `CU_ESOMEPRAZOLE_UM`. The driver
+  esomeprazole concentration as the covariate `CONC_ESOMEPRAZOLE_UNBOUND_UM`. The driver
   used in the figure above is an illustrative one-compartment profile, not the
   authors' Simcyp output; a user should supply their own esomeprazole
   concentration trajectory. The esomeprazole baseline pH of 14 - kin/kout is

@@ -6,5 +6,46 @@ role: Release / liberation rate constant (e.g., drug release from a complex or d
 example_models:
 - Amrite_2008_celecoxib_rat.R
 - Ibarra_2021_enterogastric_drugA.R
+former_names:
+- name: kmem
+  now: krel_drug_reservoir
+  models: 3
+  step: short-names
+- name: lka
+  now: lkrel
+  models: 3
+  step: not-absorption
+- name: lka
+  now: lkrel_ifng
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkrel_sn38
+  models: 1
+  step: not-absorption
+- name: lka_extravascular
+  now: lkrel_extravascular
+  models: 1
+  step: not-absorption
+- name: lka_fast
+  now: lkrel_fast
+  models: 2
+  step: not-absorption
+- name: lka_fast
+  now: lkrel_sn38_fast
+  models: 1
+  step: not-absorption
+- name: lka_iv
+  now: lkrel_iv
+  models: 1
+  step: not-absorption
+- name: lka_slow
+  now: lkrel_slow
+  models: 2
+  step: not-absorption
+- name: lka_slow
+  now: lkrel_sn38_slow
+  models: 1
+  step: not-absorption
 gloss: canonical release rate
 section: Paper-named mechanistic parameters

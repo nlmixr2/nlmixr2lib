@@ -112,7 +112,7 @@ Pai_2024_treosulfan_tfs <- function() {
       notes = "Screened in Table 3 univariate Cox regression for 1-year TFS (HR 1.13, 95% CI 0.93-1.37, P = 0.21); not retained. Cohort median 10 x 10^6/kg, range 3-19 (Table 1).",
       source_name = "CD34+ cell dose"
     ),
-    HSCT_DONOR_MUD = list(
+    HCT_DONOR_MATCHED_UNRELATED = list(
       description = "Donor source (matched unrelated donor vs matched sibling donor)",
       units = "(binary)",
       type = "binary",

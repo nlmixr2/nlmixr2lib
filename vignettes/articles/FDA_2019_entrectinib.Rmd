@@ -1,0 +1,670 @@
+---
+title: "Entrectinib (FDA 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Entrectinib (FDA 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2019_entrectinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2019_entrectinib"))$description`
+* Regulatory review: [FDA NDA 212726 Multi-disciplinary Review and Evaluation (ROZLYTREK / entrectinib, decision date 2019-08-15)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/451_212726_entrectinib_multidisciplinary_BPCA.pdf)
+
+This population PK model was **fitted by the FDA pharmacometrics reviewer**
+using a full-covariate approach on the pooled dataset (`poppk.xpt`) from the
+applicant's NDA 212726 submission (Section 19.4.2, Table 78, pp. 266-267).
+Unlike the applicant's analysis (which fixed the body-weight allometric
+exponents on apparent clearance and volume of distribution to 0.75 and 1.0 and
+estimated pediatric F1 relative bioavailability at 68.9%), the FDA reviewer
+estimated both weight exponents freely (`0.348` on CL/F and `0.714` on V/F)
+and re-estimated the pediatric F1 relative bioavailability at `0.912`.
+
+# Population
+
+The pooled population PK dataset comprised 276 adult and pediatric patients
+with advanced or metastatic solid tumors across three open-label clinical
+studies: Study RXDX-101-01 (STARTRK-1, N = 57), Study RXDX-101-02 (STARTRK-2,
+N = 203), and the pediatric Study RXDX-101-03 (STARTRK-NG, N = 16) (Table 77,
+p. 265). Baseline demographics spanned a wide body-size and age range:
+median body weight 68.2 kg (range 13.3-130.2 kg), median age 55 years (range
+4-86 years; 17 pediatric patients < 18 years: 1 aged < 6 years, 9 aged
+6 to < 12 years, and 7 aged 12 to < 18 years), and median body surface area
+1.78 m^2 (range 0.59-2.58 m^2).
+
+By race and ethnicity, patients were 60.1% White (N = 166), 28.3% Asian
+(N = 78), 5.1% Black or African American (N = 14), 0.7% Other (N = 2), and
+5.8% Missing (N = 16); 3.3% were Hispanic or Latino (N = 9), 88.8% Not
+Hispanic or Latino (N = 245), and 8.0% Missing (N = 22). Hepatic function was
+normal in 234 patients, mildly impaired in 41, moderately impaired in 0, and
+severely impaired in 1. Renal function by Cockcroft-Gault creatinine clearance
+was normal (> 90 mL/min) in 156 patients, mild impairment (60-89 mL/min) in
+93, and moderate impairment (30-59 mL/min) in 26. Formulations administered
+were F1 (N = 68), F2A or F2B (N = 207), and both F1 and F2A (N = 1). Baseline
+sex counts were not reported in Table 77; in the overlapping N = 263
+exposure-safety cohort (Table 81, p. 286), 54.8% (144/263) were female.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("FDA_2019_entrectinib"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation is traced in-file next to its
+`ini()` entry in `inst/modeldb/specificDrugs/FDA_2019_entrectinib.R`. The table
+below collects the complete provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structural model: 1-cmt with sequential zero-order (`D1`) and first-order (`ka`) absorption, no lag time | `d/dt(depot) = -ka * depot`, `d/dt(central) = ka * depot - (cl/vc) * central`, `dur(depot) = d1`, `f(depot) = fdepot` | Section 19.4.2 prose (p. 265) and Figure 34 parent schematic (p. 271) |
+| Concentration conversion (`mg/L` to `nM`) | `Cc = (central / vc) * (1e6 / 560.64)` | Molecular weight 560.64 g/mol (pp. 29, 41; 560.65 g/mol in Table 82 p. 293); plasma concentration in nM (Figures 30-31, Table 18) |
+| `lcl` (`CL/F`) | `log(20.5)` (20.5 L/h) | Table 78 (p. 266), row `CL (L/h)` = 20.5 (bootstrap median 20.4, CV 5.3%, CI 18.4-22.2) |
+| `lvc` (`V/F`) | `log(549)` (549 L) | Table 78 (p. 266), row `V (L)` = 549 (bootstrap median 549, CV 3.6%, CI 519-583) |
+| `lka` (`KA`) | `log(1.08)` (1.08 1/h) | Table 78 (p. 266), row `KA` = 1.08 (bootstrap median 1.2, CV 18.2%, CI 0.917-1.65) |
+| `lfdepot` (`F1`) | `fixed(log(1))` (1) | Table 78 (p. 266), row `F1` = `1*` (structural anchor) |
+| `ld1` (`D1`) | `log(1.83)` (1.83 h) | Table 78 (p. 266), row `D1` = 1.83 (bootstrap median 2.05, CV 11.6%, CI 1.69-2.45) |
+| `cov_form_entrectinib_f1_ped_fdepot` | `0.912` | Table 78 (p. 266), row `F1 formulation on F1 in pediatrics` = 0.912 (bootstrap median 0.912, CV 4.7%, CI 0.844-0.983) |
+| `cov_wt_cl` (`WT/70` exponent on CL/F) | `0.348` | Table 78 (p. 266), row `M his` (typographical label for `CLWEIGHT`; confirmed by p. 266 prose `0.348`); `WT` reference 70 kg per p. 114 and Figure 32 (p. 270) |
+| `cov_hgb_cl` (`HGB/12.3` exponent on CL/F) | `0.162` | Table 78 (p. 266), row `CLHEMO` = 0.162 (bootstrap median 0.186, CV 87.6%, CI -0.0642 to 0.471); centering 12.3 g/dL back-solved by the maintainers from Figure 32 (p. 270) |
+| `cov_age_cl` (`AGE/55` exponent on CL/F) | `-0.0867` | Table 78 (p. 267), row `CLAGE` = -0.0867 (bootstrap median -0.0885, CV -72.9%, CI -0.195 to 0.0165); `AGE` median 55 years (Table 77 p. 265, verified against Figure 32) |
+| `cov_wt_vc` (`WT/70` exponent on V/F) | `0.714` | Table 78 (p. 267), row `VWEIGHT` = 0.714 (bootstrap median 0.721, CV 12.4%, CI 0.56-0.859) |
+| `cov_hepimp_mild_cl` | `0.0181` | Table 78 (p. 267), row `CLHEP1` = 0.0181; exponential form confirmed by Figure 32 (p. 270) |
+| `cov_hepimp_sev_cl` | `0.61` | Table 78 (p. 267), row `CLHEP2` = 0.61 (Table 77: Moderate N = 0, Severe N = 1) |
+| `cov_renalimp_mild_cl` | `-0.0255` | Table 78 (p. 267), row `CLREN1` = -0.0255; Figure 32 (p. 270) |
+| `cov_renalimp_mod_cl` | `0.0329` | Table 78 (p. 267), row `CLREN2` = 0.0329; Figure 32 (p. 270) |
+| `cov_sexf_cl` | `-0.0917` | Table 78 (p. 267), row `CLSEX` = -0.0917; direction female vs male confirmed by Figure 32 (p. 270) |
+| `cov_conmed_cyp3a4_inh_mod_cl` | `-0.168` | Table 78 (p. 267), row `CLINHIBIT` = -0.168; Figure 32 (p. 270) |
+| `cov_conmed_ara_cl` | `-0.0365` | Table 78 (p. 267), row `CLPH` = -0.0365; Figure 32 (p. 270) |
+| `cov_race_asian_cl` | `0.0206` | Table 78 (p. 267), row `CLASIA` = 0.0206; Figure 32 (p. 270) |
+| `cov_race_black_cl` | `-0.323` | Table 78 (p. 267), row `CLBLACK` = -0.323; exponential form verified by p. 269 prose (28% lower, 90% CI 10%-42%) and Figure 32 (p. 270) |
+| `cov_race_hispanic_cl` | `0.177` | Table 78 (p. 267), row `CLHISPANIC` = 0.177; Figure 32 (p. 270) |
+| `etalcl` | `0.0492` (variance) | Table 78 (p. 267), row `IIV CL` = 0.0492 (CV 22.5%) |
+| `etalvc` | `0.0686` (variance) | Table 78 (p. 267), row `IIV V` = 0.0686 (CV 26.6%) |
+| `etalka` | `0.494` (variance) | Table 78 (p. 267), row `IIV KA` = 0.494 (CV 80.0%) |
+| `etalfdepot` | `0.0938` (variance) | Table 78 (p. 267), row `IIV F1` = 0.0938 (CV 31.4%) |
+| `etald1` | `0.551` (variance) | Table 78 (p. 267), row `IIV D1` = 0.551 (CV 85.8%) |
+| `etaaddSd` | `0.687` (variance) | Table 78 (p. 267), row `IIV RV additive` = 0.687 (CV 99.4%) |
+| `addSd` | `167` nM | Table 78 (p. 266), row `ADD` = 167 (bootstrap median 169, CV 10.0%, CI 145-201) |
+| `propSd` | `0.268` (fraction) | Table 78 (p. 266), row `PROP` = 0.268 (bootstrap median 0.264, CV 4.5%, CI 0.244-0.283) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Below we construct four
+virtual cohorts of 120 subjects each matching the adult and adolescent
+BSA-based dosing strata in Table 18 (p. 123) and Figure 37 (p. 275):
+
+1. Adults (>= 18 years): 600 mg QD
+2. Adolescents (12 to < 18 years, BSA > 1.50 m^2): 600 mg QD
+3. Adolescents (12 to < 18 years, BSA 1.11-1.50 m^2): 500 mg QD
+4. Adolescents (12 to < 18 years, BSA 0.91-1.10 m^2): 400 mg QD
+
+Because entrectinib uses a sequential zero-order (`D1`) and first-order (`ka`)
+absorption model, every oral dose record carries `cmt = "depot"` and
+`rate = -2` so rxode2 applies the modeled duration `dur(depot) <- d1`.
+Observation records target `cmt = "central"`.
+
+```{r cohort}
+set.seed(20190815)
+
+make_cohort <- function(n, treatment, dose_mg, wt_med, wt_sdlog, wt_min, wt_max,
+                        age_min, age_max, bsa_med, bsa_min, bsa_max,
+                        id_offset = 0L, n_days = 14L,
+                        obs_times = sort(unique(c(
+                          seq(0, 24, by = 0.5),
+                          seq(13 * 24, 14 * 24, by = 0.5)
+                        )))) {
+  wt <- pmin(pmax(rlnorm(n, log(wt_med), wt_sdlog), wt_min), wt_max)
+  age <- runif(n, age_min, age_max)
+  hgb <- pmin(pmax(rnorm(n, mean = 12.3, sd = 1.7), 9.0), 16.0)
+  bsa <- pmin(pmax(bsa_med * (wt / wt_med)^0.45, bsa_min), bsa_max)
+
+  # Demographics matching Table 77 (p. 265) and Table 81 (p. 286)
+  sexf <- rbinom(n, 1, 0.548)
+  race_draw <- sample(c("White", "Asian", "Black", "Other"), n, replace = TRUE,
+                      prob = c(0.659, 0.283, 0.051, 0.007))
+  race_asian <- as.integer(race_draw == "Asian")
+  race_black <- as.integer(race_draw == "Black")
+  race_hispanic <- rbinom(n, 1, 0.033)
+  hep_mild <- rbinom(n, 1, 41 / 276)
+  ren_draw <- sample(c("Normal", "Mild", "Mod"), n, replace = TRUE,
+                     prob = c(156 / 275, 93 / 275, 26 / 275))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = wt,
+    HGB = hgb,
+    AGE = age,
+    BSA = bsa,
+    SEXF = sexf,
+    HEPIMP_MILD = hep_mild,
+    HEPIMP_SEV = 0L,
+    RENALIMP_MILD = as.integer(ren_draw == "Mild"),
+    RENALIMP_MOD = as.integer(ren_draw == "Mod"),
+    CONMED_CYP3A4_INH_MOD = 0L,
+    CONMED_ARA = 0L,
+    RACE_ASIAN = race_asian,
+    RACE_BLACK = race_black,
+    RACE_HISPANIC = race_hispanic,
+    FORM_ENTRECTINIB_F1_PED = 0L
+  )
+
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot", rate = -2)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", rate = 0)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 120L
+events_qd <- dplyr::bind_rows(
+  make_cohort(
+    n = n_per_arm,
+    treatment = "Adults (>=18 y, 600 mg QD)",
+    dose_mg = 600,
+    wt_med = 70.0, wt_sdlog = 0.25, wt_min = 42.0, wt_max = 130.0,
+    age_min = 18, age_max = 80,
+    bsa_med = 1.84, bsa_min = 1.30, bsa_max = 2.58,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = n_per_arm,
+    treatment = "Adolescents BSA > 1.50 m^2 (600 mg QD)",
+    dose_mg = 600,
+    wt_med = 65.0, wt_sdlog = 0.18, wt_min = 50.0, wt_max = 110.0,
+    age_min = 12, age_max = 17.9,
+    bsa_med = 1.73, bsa_min = 1.51, bsa_max = 2.50,
+    id_offset = n_per_arm
+  ),
+  make_cohort(
+    n = n_per_arm,
+    treatment = "Adolescents BSA 1.11-1.50 m^2 (500 mg QD)",
+    dose_mg = 500,
+    wt_med = 46.0, wt_sdlog = 0.12, wt_min = 35.0, wt_max = 58.0,
+    age_min = 12, age_max = 17.9,
+    bsa_med = 1.40, bsa_min = 1.15, bsa_max = 1.50,
+    id_offset = 2L * n_per_arm
+  ),
+  make_cohort(
+    n = n_per_arm,
+    treatment = "Adolescents BSA 0.91-1.10 m^2 (400 mg QD)",
+    dose_mg = 400,
+    wt_med = 32.0, wt_sdlog = 0.06, wt_min = 27.0, wt_max = 36.0,
+    age_min = 12, age_max = 17.9,
+    bsa_med = 1.07, bsa_min = 0.95, bsa_max = 1.10,
+    id_offset = 3L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_qd[, c("id", "time", "evid")])))
+
+# Single-dose adult cohort (0-120 h) for single-dose Cmax, Tmax, AUC0-inf, and half-life
+events_sd <- make_cohort(
+  n = n_per_arm,
+  treatment = "Adults 600 mg single dose",
+  dose_mg = 600,
+  wt_med = 70.0, wt_sdlog = 0.25, wt_min = 42.0, wt_max = 130.0,
+  age_min = 18, age_max = 80,
+  bsa_med = 1.84, bsa_min = 1.30, bsa_max = 2.58,
+  id_offset = 0L,
+  n_days = 1L,
+  obs_times = c(seq(0, 8, by = 0.25), 10, 12, 16, 24, 36, 48, 72, 96, 120)
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("FDA_2019_entrectinib"))
+
+sim_qd <- rxode2::rxSolve(
+  mod,
+  events = events_qd,
+  keep = c("treatment", "WT", "BSA", "AGE")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_qd$Cc),
+  all(sim_qd$Cc >= -1e-6 * max(sim_qd$Cc))
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT", "AGE")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# Typical-value (zeroRe) verification for a reference 70 kg, 55-year-old adult
+ev_typ <- make_cohort(
+  n = 1L,
+  treatment = "Reference adult (600 mg QD)",
+  dose_mg = 600,
+  wt_med = 70, wt_sdlog = 0, wt_min = 70, wt_max = 70,
+  age_min = 55, age_max = 55,
+  bsa_med = 1.80, bsa_min = 1.80, bsa_max = 1.80,
+  obs_times = sort(unique(c(seq(0, 24, by = 0.25), seq(13 * 24, 14 * 24, by = 0.25))))
+) |>
+  dplyr::mutate(
+    WT = 70, HGB = 12.3, AGE = 55, SEXF = 0L,
+    HEPIMP_MILD = 0L, HEPIMP_SEV = 0L,
+    RENALIMP_MILD = 0L, RENALIMP_MOD = 0L,
+    CONMED_CYP3A4_INH_MOD = 0L, CONMED_ARA = 0L,
+    RACE_ASIAN = 0L, RACE_BLACK = 0L, RACE_HISPANIC = 0L,
+    FORM_ENTRECTINIB_F1_PED = 0L
+  )
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+stopifnot(!anyNA(sim_typ$Cc))
+
+# Closed-form steady-state AUC_tau identity check: Dose (nmol) / CL (L/h)
+d14_typ <- sim_typ |> dplyr::filter(time >= 13 * 24, time <= 14 * 24)
+auc_ss_num <- sum(diff(d14_typ$time) * (head(d14_typ$Cc, -1) + tail(d14_typ$Cc, -1)) / 2)
+auc_ss_exact <- (600 * 1e6 / 560.64) / 20.5
+stopifnot(abs(auc_ss_num / auc_ss_exact - 1) < 1e-3)
+```
+
+For the reference 70 kg, 55-year-old male adult receiving 600 mg QD, the
+deterministic Day 14 steady-state `AUC_tau` is `r round(auc_ss_num, 0)` nM*h
+(theoretical steady-state `Dose / CL =` `r round(auc_ss_exact, 0)` nM*h;
+`Cavg,ss =` `r round(auc_ss_num / 24, 0)` nM, `Cmax,ss =`
+`r round(max(d14_typ$Cc), 0)` nM, `Cmin,ss =` `r round(min(d14_typ$Cc), 0)` nM,
+terminal half-life `ln(2) * 549 / 20.5 =` `r round(log(2) * 549 / 20.5, 1)` h).
+
+# Replicate published figures
+
+## Figure 31: Steady-state concentration-time VPC by age group
+
+```{r figure-31}
+# Replicates Figure 31 (bottom panel) of FDA NDA 212726 Review (p. 269):
+# Entrectinib concentration (nM) vs time after previous dose stratified by age group.
+vpc_df <- sim_qd |>
+  dplyr::filter(time >= 13 * 24, time <= 14 * 24) |>
+  dplyr::mutate(
+    tad = time - 13 * 24,
+    age_group = ifelse(AGE >= 18, "Adults (600 mg QD)", "Adolescents (BSA-based QD)")
+  ) |>
+  dplyr::group_by(age_group, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  facet_wrap(~age_group) +
+  labs(
+    x = "Time After Previous Dose (h)",
+    y = "Entrectinib Conc. (nM)",
+    title = "Steady-state entrectinib VPC stratified by age group",
+    subtitle = "Median (red line) and 5th-95th prediction interval (shaded)",
+    caption = "Replicates Figure 31 (bottom panel, p. 269) of FDA NDA 212726 Review."
+  ) +
+  theme_bw()
+```
+
+## Figure 32: Forest plot of covariate effects on CL/F
+
+```{r figure-32}
+# Replicates Figure 32 of FDA NDA 212726 Review (p. 270):
+# Relative CL/F across continuous (5th/95th percentile vs reference) and
+# categorical covariates, evaluated from Table 78 estimates and bootstrap CIs.
+th <- rxode2::rxode(readModelDb("FDA_2019_entrectinib"))$theta
+
+forest_df <- tibble::tribble(
+  ~label,                                 ~est_ratio,                       ~ci_lo,                          ~ci_hi,
+  "WT 5th (42.4 kg)",                     (42.4 / 70)^th[["cov_wt_cl"]],      (42.4 / 70)^0.538,               (42.4 / 70)^0.167,
+  "WT 95th (104.8 kg)",                   (104.8 / 70)^th[["cov_wt_cl"]],     (104.8 / 70)^0.167,              (104.8 / 70)^0.538,
+  "HGB 5th (9.4 g/dL)",                   (9.4 / 12.3)^th[["cov_hgb_cl"]],    (9.4 / 12.3)^0.471,              (9.4 / 12.3)^(-0.0642),
+  "HGB 95th (15.2 g/dL)",                 (15.2 / 12.3)^th[["cov_hgb_cl"]],   (15.2 / 12.3)^(-0.0642),         (15.2 / 12.3)^0.471,
+  "AGE 5th (23 yr)",                      (23 / 55)^th[["cov_age_cl"]],       (23 / 55)^0.0165,                (23 / 55)^(-0.195),
+  "AGE 95th (75 yr)",                     (75 / 55)^th[["cov_age_cl"]],       (75 / 55)^(-0.195),              (75 / 55)^0.0165,
+  "Asian vs White",                       exp(th[["cov_race_asian_cl"]]),     exp(-0.0698),                    exp(0.0991),
+  "Black vs White",                       exp(th[["cov_race_black_cl"]]),     exp(-0.544),                     exp(-0.105),
+  "Mild HI vs Normal",                    exp(th[["cov_hepimp_mild_cl"]]),    exp(-0.0921),                    exp(0.146),
+  "Hispanic vs Non-Hispanic",             exp(th[["cov_race_hispanic_cl"]]),  exp(-0.0866),                    exp(0.454),
+  "CYP3A moderate inhibitor",             exp(th[["cov_conmed_cyp3a4_inh_mod_cl"]]), exp(-0.248),              exp(-0.0431),
+  "Gastric pH modifier (ARA)",            exp(th[["cov_conmed_ara_cl"]]),     exp(-0.101),                     exp(0.0275),
+  "Mild RI vs Normal",                    exp(th[["cov_renalimp_mild_cl"]]),  exp(-0.114),                     exp(0.0634),
+  "Moderate RI vs Normal",                exp(th[["cov_renalimp_mod_cl"]]),   exp(-0.114),                     exp(0.175),
+  "Female vs Male",                       exp(th[["cov_sexf_cl"]]),           exp(-0.164),                     exp(0.00122)
+) |>
+  dplyr::mutate(label = factor(label, levels = rev(label)))
+
+# Verify Black vs White CL/F reduction (~28% lower; p. 269 prose)
+black_ratio <- forest_df$est_ratio[forest_df$label == "Black vs White"]
+stopifnot(abs((1 - black_ratio) - 0.276) < 0.005)
+
+ggplot(forest_df, aes(x = est_ratio, y = label)) +
+  geom_vline(xintercept = 1.0, linetype = "solid", color = "grey30") +
+  geom_vline(xintercept = c(0.80, 1.25), linetype = "dashed", color = "grey50") +
+  geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0.25, color = "steelblue", orientation = "y") +
+  geom_point(size = 2.5, color = "steelblue") +
+  xlim(0.50, 1.75) +
+  labs(
+    x = "CL/F Relative to Reference",
+    y = NULL,
+    title = "Covariate effects on entrectinib CL/F",
+    subtitle = "Point estimates from Table 78 with bootstrap CIs; dashed lines at 0.80 and 1.25",
+    caption = "Replicates Figure 32 (p. 270) of FDA NDA 212726 Review."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the Day 14 steady-state dosing interval (`312-336 h`) and
+Day 1 (`0-24 h`) across all four adult and adolescent BSA-based regimens, and on
+the single-dose adult cohort (`0-120 h`) for `Tmax`, `AUC0-inf`, and terminal
+half-life (`half.life`).
+
+```{r pknca}
+# 1. Steady-state (Day 14: 312-336 h) and Day 1 (0-24 h) across the 4 BSA strata
+stopifnot(
+  !anyNA(sim_qd$Cc),
+  all(sim_qd$Cc >= -1e-6 * max(sim_qd$Cc))
+)
+
+sim_qd_nca <- sim_qd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 (Cc = 0) row per (id, treatment)
+sim_qd_nca <- dplyr::bind_rows(
+  sim_qd_nca,
+  sim_qd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_qd_df <- events_qd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_qd <- PKNCA::PKNCAconc(
+  sim_qd_nca,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "h"
+)
+dose_qd <- PKNCA::PKNCAdose(
+  dose_qd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 13 * 24,
+  end     = 14 * 24,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE,
+  auclast = TRUE,
+  tmax    = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_qd, dose_qd, intervals = intervals_ss))
+
+intervals_d1 <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  auclast = TRUE,
+  tmax    = TRUE
+)
+nca_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_qd, dose_qd, intervals = intervals_d1))
+
+# 2. Single-dose adult 600 mg cohort (0-120 h) for Tmax, AUC0-inf, and half-life
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+```
+
+## Figure 37 (Panel A): Predicted steady-state exposure across adult and adolescent BSA regimens
+
+```{r figure-37}
+# Replicates Figure 37 Panel A (p. 275) of FDA NDA 212726 Review:
+# Boxplots of predicted steady-state Cavg, Cmax, and Cmin across adults and
+# adolescents receiving the approved BSA-based dosing regimen.
+ss_plot_df <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "cmax", "cmin")) |>
+  dplyr::mutate(
+    metric = factor(
+      PPTESTCD,
+      levels = c("cav", "cmax", "cmin"),
+      labels = c("Cavg", "Cmax", "Cmin")
+    ),
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Adults (>=18 y, 600 mg QD)",
+        "Adolescents BSA > 1.50 m^2 (600 mg QD)",
+        "Adolescents BSA 1.11-1.50 m^2 (500 mg QD)",
+        "Adolescents BSA 0.91-1.10 m^2 (400 mg QD)"
+      )
+    )
+  )
+
+ggplot(ss_plot_df, aes(x = PPORRES, y = treatment, fill = treatment)) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.75) +
+  facet_wrap(~metric, ncol = 1) +
+  coord_cartesian(xlim = c(0, 6000)) +
+  labs(
+    x = "Entrectinib Conc. (nM)",
+    y = NULL,
+    title = "Predicted steady-state exposure with BSA-based dosing in adolescents vs adults",
+    caption = "Replicates Figure 37 Panel A (p. 275) of FDA NDA 212726 Review."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Comparison against published exposures and NCA
+
+We compare PKNCA steady-state exposures from our four virtual arms directly
+against the FDA reviewer's PopPK-predicted geometric means in Table 18 (p. 123,
+Scenario 1) and adult STARTRK-2 Day 14 / Day 1 exposures in Table 85 (p. 298),
+and compare single-dose adult `Tmax` and terminal half-life against the
+clinical pharmacology summary (pp. 109, 114).
+
+```{r nca-compare}
+# Table 18 (p. 123, Scenario 1: estimated weight exponent on CL) steady-state
+# geometric mean exposures (nM), plus STARTRK-2 Day 14 AUC_tau (51,700 nM*h,
+# Table 85 p. 298) for the adult 600 mg QD arm.
+ref_ss <- tibble::tribble(
+  ~treatment,                                    ~cav,   ~cmax,  ~cmin,  ~auclast,
+  "Adults (>=18 y, 600 mg QD)",                  2254.0, 2945.1, 1556.4, 51700,
+  "Adolescents BSA > 1.50 m^2 (600 mg QD)",      2336.5, 3087.7, 1584.1, NA_real_,
+  "Adolescents BSA 1.11-1.50 m^2 (500 mg QD)",   2188.9, 3035.0, 1357.4, NA_real_,
+  "Adolescents BSA 0.91-1.10 m^2 (400 mg QD)",   1959.9, 2912.0, 1064.4, NA_real_
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = ref_ss,
+  by = "treatment",
+  params = c("cav", "cmax", "cmin", "auclast"),
+  units = c(cav = "nM", cmax = "nM", cmin = "nM", auclast = "nM*h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated vs. FDA-reported steady-state exposures (Table 18 Scenario 1, p. 123; adult AUCtau from Table 85 STARTRK-2 Day 14, p. 298). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Day 1 adult exposure vs STARTRK-2 Day 1 PopPK-predicted geometric means
+# (Table 85 p. 298: Cmax = 1590 nM, AUC0-24 = 27,700 nM*h) and single-dose
+# Tmax (4 h, p. 114) and terminal half-life (20 h, pp. 109 & 114).
+ref_d1 <- tibble::tribble(
+  ~treatment,                   ~cmax, ~auclast,
+  "Adults (>=18 y, 600 mg QD)", 1590,  27700
+)
+
+cmp_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_d1,
+  reference = ref_d1,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "nM", auclast = "nM*h"),
+  tolerance_pct = 20
+)
+
+ref_sd <- tibble::tribble(
+  ~treatment,                  ~tmax, ~half.life,
+  "Adults 600 mg single dose", 4.0,   20.0
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = ref_sd,
+  by = "treatment",
+  params = c("tmax", "half.life"),
+  units = c(tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+cmp_acute <- dplyr::bind_rows(cmp_d1, cmp_sd)
+
+knitr::kable(
+  cmp_acute,
+  caption = "Simulated vs. published adult Day 1 exposure (Table 85 STARTRK-2, p. 298) and single-dose Tmax / terminal half-life (pp. 109, 114). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All steady-state exposure metrics (`Cavg`, `Cmax`, `Cmin`, and adult `AUC_tau`),
+Day 1 exposure metrics (`Cmax` and `AUC0-24`), and single-dose `Tmax` (observed
+median 4 h, range 4-6 h, p. 114) and terminal half-life agree closely with the
+FDA review's reported values.
+
+# Assumptions and deviations
+
+- **Reviewer full-covariate model vs. sponsor fixed-allometry model**: The
+  packaged model implements the FDA pharmacometrics reviewer's full-covariate
+  PopPK model (Table 78, pp. 266-267), which is the only PopPK parameter table
+  printed in the review. The sponsor's fixed-allometry model (`WT^0.75` on
+  CL/F, `WT^1` on V/F, pediatric F1 relative bioavailability 68.9%) and the
+  reduced weight-only model (`WT^0.31` on CL/F) used in Table 18 / Figure 37
+  Scenario 1 do not have complete parameter tables printed in the review; minor
+  differences (< 10%) between our steady-state simulations and Table 18
+  Scenario 1 reflect this difference in weight exponent (`0.348` vs `0.31`) and
+  the inclusion of full covariates.
+- **Table 78 label typo (`M his`)**: In Table 78 (p. 266), the row for the
+  body-weight power exponent on CL/F is printed as `M his` (`0.348`, bootstrap
+  CI `0.167-0.538`). The prose directly above Table 78 (p. 266) confirms this
+  value is the weight power coefficient on clearance ("In reviewer's
+  evaluation, the estimated power coefficient of weight on CL were 0.348"),
+  and Figure 32 confirms `(WT / 70)^0.348`.
+- **Unprinted hemoglobin centering value (`12.3 g/dL`)**: Baseline hemoglobin
+  was omitted from Table 77 and its centering value is not printed in the
+  review. The maintainers back-solved `12.3 g/dL` from Figure 32 (p. 270),
+  whose plotted 5th (9.4 g/dL) and 95th (15.2 g/dL) percentile forest-plot
+  ratios (0.950 and 1.041) match `(HGB / 12.3)^0.186` at both ends (12.3 g/dL
+  is also the midpoint of 9.4 and 15.2 g/dL). Sensitivity to a round 12.0 g/dL
+  reference is 0.4% on CL/F (`(12.0 / 12.3)^0.162 = 0.996`).
+- **Severe hepatic impairment covariate (`CLHEP2 = 0.61`)**: Table 77 (p. 265)
+  lists 0 patients with moderate hepatic impairment and 1 patient with severe
+  hepatic impairment (`N = 234` normal, `N = 41` mild). `CLHEP2` is therefore
+  mapped to `HEPIMP_SEV`, and per FDA labeling conclusions (pp. 110, 121)
+  should not be extrapolated for dosing decisions in moderate or severe hepatic
+  impairment.
+- **Newly registered canonical covariates**: Two canonical covariate columns
+  were added to `data-raw/registers/covariates/` by the maintainers for this
+  extraction: `CONMED_ARA` (composite concomitant gastric acid-reducing /
+  pH-modifying agent indicator for Table 78 `CLPH`) and
+  `FORM_ENTRECTINIB_F1_PED` (pediatric Study RXDX-101-03 F1 formulation
+  indicator for Table 78 `F1 formulation on F1 in pediatrics = 0.912`).
+- **Molecular weight for `mg/L` to `nM` conversion**: The review reports
+  entrectinib molecular weight as `560.64 g/mol` (pp. 29, 41) and
+  `560.65 g/mol` (Table 82, p. 293). The model uses `560.64 g/mol` (a 0.002%
+  difference).
+- **Other models mentioned in NDA 212726 not extractable from printed values**:
+  The review also discusses a joint parent-metabolite M5 PopPK model (Section
+  19.4.2(1)(3), Figures 34-35, pp. 271-272; no parameter estimates printed),
+  exposure-safety logistic regressions for Grade 3+ AE and SAE (Figures 17-18
+  and 48-49, pp. 119-120, 287-288; probability curves and p-values only, no
+  regression coefficients), and GastroPlus / Simcyp PBPK models (Section
+  19.4.3, pp. 288-303; proprietary whole-body PBPK platforms without published
+  ODE systems).
+- **Errata check**: No published erratum or correction to the FDA NDA 212726
+  Multi-disciplinary Review (Reference ID 4476394) was identified as of
+  2026-12-30.

@@ -76,13 +76,15 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
     notes = "Table 1 baseline demographics (N = 261, 2524 post-infusion WPRE qPCR transgene observations in copies/ug genomic DNA; 394 [16%] below LOD of 5 copies/reaction flagged missing). Ethnicity: Hispanic/Latino 10%, Non-Hispanic/Latino 87%, Unknown 3%. Baseline medians (ranges): BMI 25.6 (16.8-51.6) kg/m^2, CrCL 92.2 (24.7-351) mL/min, AST 22 (9-133) U/L, ALT 17 (3-157) U/L, LDH before LDC 269 (112-11900) U/L, SPD per IRC before LDC 22.5 (0.8-419) cm^2 (2250 [80-41900] mm^2), CRP 27.3 (0.25-2160) mg/L. Tocilizumab and/or corticosteroids for CRS/NE: 73 (28%). Screened covariates not retained in the final model: body weight, BMI, sex, race, ethnicity, CrCL, AST, ALT, LVEF, CRP, LBCL subtype, secondary CNS lymphoma, ECOG PS, prior lines of systemic therapy, prior response status, prior chemotherapy response status, prior HSCT, administered liso-cel dose, and bridging therapy."
   )
 
+  paper_specific_parameters <- c("ltgrowth")
+
   ini({
     # Structural cellular kinetic parameters (Table 2, importance sampling estimates)
     ltlag <- log(3.27); label("Lag phase duration (day)") # Table 2 'Tlag, days' = 3.27 (RSE 10.8%, 95% CI 2.71-3.97)
     ltgrowth <- log(6.02); label("Growth phase duration (day)") # Table 2 'Tgro, days' = 6.02 (RSE 5.6%, 95% CI 5.27-6.53)
     lcmax <- log(23600); label("Maximum liso-cel transgene level (copies/ug)") # Table 2 'Cmax, copies/ug' = 23,600 (RSE 10.4%, 95% CI 18,900-29,900)
     ltdoubling <- log(0.755); label("Doubling time during growth phase (day)") # Table 2 'Tdbl, days' = 0.755 (RSE 5.3%, 95% CI 0.667-0.821)
-    lfb <- log(0.00659); label("Fraction of Cmax appearing in the terminal beta phase (fraction)") # Table 2 'Fbeta, fraction' = 0.00659 (RSE 12.1%, 95% CI 0.00529-0.00820)
+    lf_peak_persistent <- log(0.00659); label("Fraction of Cmax appearing in the terminal beta phase (fraction)") # Table 2 'Fbeta, fraction' = 0.00659 (RSE 12.1%, 95% CI 0.00529-0.00820)
     lthalf_alpha <- log(5.00); label("Initial alpha-phase decline half-life (day)") # Table 2 'HLalpha, days' = 5.00 (RSE 9.1%, 95% CI 4.15-5.90)
     lthalf_beta <- log(352); label("Terminal beta-phase half-life (day)") # Table 2 'HLbeta, days' = 352 (RSE 23.0%, 95% CI 241-647)
 
@@ -117,7 +119,7 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
       (1 + cov_conmed_tocilizumab_or_steroid_cmax * CONMED_TOCILIZUMAB_OR_STEROID)
     tdoubling <- exp(ltdoubling + etaltdoubling) *
       (1 + cov_age_tdoubling * (AGE - 63))
-    fb <- exp(lfb)
+    f_peak_persistent <- exp(lf_peak_persistent)
     thalf_alpha <- exp(lthalf_alpha + etalthalf_alpha) *
       (1 + cov_tumsz_thalf_alpha * (log(TUMSZ) - log(2250))) *
       (1 + cov_conmed_tocilizumab_or_steroid_thalf_alpha * CONMED_TOCILIZUMAB_OR_STEROID)
@@ -136,8 +138,8 @@ Ogasawara_2021_lisocabtageneMaraleucel <- function() {
       Cc <- c0 * 2^((t - tlag) / tdoubling)
     } else {
       Cc <- cmax *
-        ((1 - fb) * 2^(-(t - tmax_ck) / thalf_alpha) +
-          fb * 2^(-(t - tmax_ck) / thalf_beta))
+        ((1 - f_peak_persistent) * 2^(-(t - tmax_ck) / thalf_alpha) +
+          f_peak_persistent * 2^(-(t - tmax_ck) / thalf_beta))
     }
 
     Cc ~ lnorm(expSd)

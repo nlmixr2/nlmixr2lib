@@ -78,6 +78,8 @@ Tortorici_2017_a1pi <- function() {
     notes = "Population is the combined RAPID and RAPID Extension exposure-response analysis set: 164 subjects in RAPID (78 placebo, 86 active) and 134 subjects in RAPID & RAPID Extension (61 placebo, 73 active; Rogers 2016 Table 1) who had at least one post-baseline CT lung-density measurement. The dose-exposure analysis set comprised 170 subjects in RAPID (81 placebo, 89 active) and 138 in RAPID & RAPID Extension (64 placebo, 74 active; 308 subject-phases total). Trial NCT identifiers: NCT00261833 (RAPID-RCT), NCT00670007 (RAPID-OLE). Baseline demographics are from Tortorici 2017 Table 1 (RAPID-RCT ITT n=180) and Rogers 2016 Table 1."
   )
 
+  paper_specific_parameters <- c("lc_pbo", "lcslope", "dpr_pbo", "dpr_phase2")
+
   ini({
     # ============================================================
     # Dose-exposure layer (Tortorici 2017 Equation 6; Rogers 2016 Methods
@@ -137,7 +139,7 @@ Tortorici_2017_a1pi <- function() {
     # ============================================================
 
     # Pre-treatment lung density intercept (g/L)
-    bld          <-  46.8898       ; label("Pre-treatment lung density at TLC (g/L)")  # Rogers 2016 Table 3 theta1 = 46.8898 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 = 46.89
+    rbase_lung_density          <-  46.8898       ; label("Pre-treatment lung density at TLC (g/L)")  # Rogers 2016 Table 3 theta1 = 46.8898 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 = 46.89
     # Placebo-arm lung-density decline rate (g/L/year); negative = density loss
     dpr_pbo      <-  -2.1789       ; label("Placebo-arm lung-density decline rate (g/L/year)")  # Rogers 2016 Table 3 theta2 = -2.1789 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 = -2.18
     # Slope of decline rate vs A1-PI exposure (centered at typical placebo level)
@@ -160,7 +162,7 @@ Tortorici_2017_a1pi <- function() {
     #   cov13 =  0.2629*15.2815*0.0903  =  0.362781
     #   cov23 = -0.7546*1.3176*0.0903   = -0.089782
     #   var3                            = 0.0903^2               = 0.008154
-    etabld + etadpr_pbo + etacov_cc_dpr ~ c(
+    etarbase_lung_density + etadpr_pbo + etacov_cc_dpr ~ c(
       233.524242,
       -5.426357, 1.736070,
       0.362781, -0.089782, 0.008154
@@ -214,7 +216,7 @@ Tortorici_2017_a1pi <- function() {
 
     # Subject-specific intercept and slopes (each eta placed on its own
     # mu-referenced line for rxode2 / nlmixr2 mu-reference parsing).
-    Int_i      <- bld + etabld
+    Int_i      <- rbase_lung_density + etarbase_lung_density
     dpr_pbo_i  <- dpr_pbo + etadpr_pbo
     ecc_dpr_i  <- cov_cc_dpr + etacov_cc_dpr
     dpr_p2_i   <- dpr_phase2 + etadpr_phase2

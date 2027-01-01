@@ -1,4 +1,5 @@
-names: AGE
+names:
+- AGE
 type: continuous
 scope: general
 units: years
@@ -56,6 +57,9 @@ example_models:
 - Wijk_2026_rifampicin.R
 - Barnett_2022_vincristine.R
 - Zheng_2021_palbociclib_pfs.R
+- GarciaCremades_2022_hiv_iprex.R
+- GarciaCremades_2022_hiv_voice.R
+- GarciaCremades_2022_hiv_partners_prep.R
 notes: Zhu 2017 normalizes as `AGE/40`. Ekobena 2025 uses a form worth
 gloss: canonical for subject age
 section: Demographics

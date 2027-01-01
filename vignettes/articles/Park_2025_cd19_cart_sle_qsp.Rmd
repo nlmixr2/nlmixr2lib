@@ -218,7 +218,7 @@ lin <- function(nm) if (startsWith(nm, "l")) exp(p[[nm]]) else p[[nm]]
 
 WT      <- 70
 vb      <- lin("v_blood_ref") * WT / 70
-vu      <- WT * 24 / 100
+v_urine      <- WT * 24 / 100
 b0      <- lin("lrbase_cd19b")
 aab0    <- lin("lrbase_aab")
 c30     <- lin("lrbase_c3")
@@ -250,7 +250,7 @@ flux <- tibble::tribble(
   p[["kgrow_cd19b"]] * b0,
   "no - the reactive pool has no homeostatic loss term and grows at Kg in the absence of CAR-T killing",
   "ptu",
-  (p[["ksyn_ptu"]] * exp(1) * exp(1) - ptu0 * vu * (p[["ksyn_ptu"]] / (vu * ptu0))) / vu,
+  (p[["ksyn_ptu"]] * exp(1) * exp(1) - ptu0 * v_urine * (p[["ksyn_ptu"]] / (v_urine * ptu0))) / v_urine,
   "no - Appendix S2 applies the CD8+ T cell and neutrophil signals as exp(x/x0), which equals e rather than 1 at baseline"
 )
 flux |>
@@ -367,7 +367,7 @@ autoantibody and complement layers.
 base <- solve_typical(seq(0, 730, by = 1))
 
 aab_plateau <- base$aab[nrow(base)]
-c3_closed   <- c30 * (aab0 / aab_plateau)^lin("lgamma_c3")
+c3_closed   <- c30 * (aab0 / aab_plateau)^lin("lpow_c3")
 
 tibble::tibble(
   Quantity = c("aab plateau (IU/L)", "C3 plateau, simulated (mg/L)",
@@ -410,8 +410,8 @@ ptu_tab <- lapply(ptu_baselines, function(b0v) {
   tibble::tibble(
     `PTU baseline (mg/g creatinine)` = b0v,
     `Simulated day 90` = signif(s$ptu[s$time == 90], 4),
-    `Closed form day 90` = signif(b0v * exp(-p[["ksyn_ptu"]] * 90 / (vu * b0v)), 4),
-    `Ksyn.PTU = 100 mg/day` = signif(b0v * exp(-100 * 90 / (vu * b0v)), 4)
+    `Closed form day 90` = signif(b0v * exp(-p[["ksyn_ptu"]] * 90 / (v_urine * b0v)), 4),
+    `Ksyn.PTU = 100 mg/day` = signif(b0v * exp(-100 * 90 / (v_urine * b0v)), 4)
   )
 }) |>
   dplyr::bind_rows()
@@ -442,7 +442,7 @@ d90 <- solve_typical(seq(0, 90, by = 0.25))
 panels <- d90 |>
   dplyr::transmute(
     time,
-    `Total CAR-T (cells/uL)`          = totalCart,
+    `Total CAR-T (cells/uL)`          = cartTotal,
     `CD19+ B cells (cells/uL)`        = bCell,
     `Naive CAR-T (cells/L)`           = tnCart,
     `Central memory CAR-T (cells/L)`  = cmCart,
@@ -478,10 +478,10 @@ in Figure 2.
 tibble::tribble(
   ~Feature, ~`Model (typical)`, ~`Park 2025 Figure 2 / S1 (5 patients)`,
   "Total CAR-T peak (cells/uL)",
-  signif(max(d90$totalCart), 4),
+  signif(max(d90$cartTotal), 4),
   "about 30 to 1000",
   "Time of total CAR-T peak (day)",
-  d90$time[which.max(d90$totalCart)],
+  d90$time[which.max(d90$cartTotal)],
   "7 to 10",
   "Naive CAR-T peak (cells/L)",
   signif(max(d90$tnCart), 3),
@@ -505,8 +505,8 @@ tibble::tribble(
   knitr::kable()
 
 stopifnot(
-  max(d90$totalCart) > 30, max(d90$totalCart) < 1000,
-  d90$time[which.max(d90$totalCart)] >= 7, d90$time[which.max(d90$totalCart)] <= 10,
+  max(d90$cartTotal) > 30, max(d90$cartTotal) < 1000,
+  d90$time[which.max(d90$cartTotal)] >= 7, d90$time[which.max(d90$cartTotal)] <= 10,
   min(d90$cd4t) > 20, min(d90$cd4t) < 100,
   min(d90$cd8t) > 10, min(d90$cd8t) < 30,
   d90$c3[nrow(d90)] > 800, d90$c3[nrow(d90)] < 2000
@@ -530,12 +530,12 @@ sim_pop <- rxode2::rxSolve(readModelDb("Park_2025_cd19_cart_sle_qsp"), ev_pop,
 # rxSolve names the subject column sim.id when subjects are generated internally
 id_col <- if ("id" %in% names(sim_pop)) "id" else "sim.id"
 stopifnot(length(unique(sim_pop[[id_col]])) == 200L)
-stopifnot(!anyNA(sim_pop$totalCart), !anyNA(sim_pop$bCell), !anyNA(sim_pop$c3))
+stopifnot(!anyNA(sim_pop$cartTotal), !anyNA(sim_pop$bCell), !anyNA(sim_pop$c3))
 
 bands <- sim_pop |>
   dplyr::transmute(
     time,
-    `Total CAR-T (cells/uL)`        = totalCart,
+    `Total CAR-T (cells/uL)`        = cartTotal,
     `CD19+ B cells (cells/uL)`      = bCell,
     `CD4+ T cells (cells/uL)`       = cd4t,
     `Neutrophils (cells/uL)`        = nt,
@@ -566,7 +566,7 @@ ggplot(bands, aes(time, med)) +
 ```
 
 ```{r fig3check, echo = FALSE}
-peak <- tapply(sim_pop$totalCart, sim_pop[[id_col]], max)
+peak <- tapply(sim_pop$cartTotal, sim_pop[[id_col]], max)
 b730 <- sim_pop$bCell[sim_pop$time == 730]
 tibble::tibble(
   Quantity = c("Peak total CAR-T (cells/uL)", "CD19+ B cells at day 730 (cells/uL)"),
@@ -601,7 +601,7 @@ dose_sim <- lapply(dose_levels, function(f) {
 
 dose_sim |>
   dplyr::select(time, dose_label,
-                `Total CAR-T (cells/uL)` = totalCart,
+                `Total CAR-T (cells/uL)` = cartTotal,
                 `CD19+ B cells (cells/uL)` = bCell) |>
   tidyr::pivot_longer(c(-time, -dose_label), names_to = "output", values_to = "value") |>
   ggplot(aes(time, value, colour = dose_label)) +
@@ -620,8 +620,8 @@ dose_sim |>
 dose_tab <- dose_sim |>
   dplyr::group_by(dose_label) |>
   dplyr::summarise(
-    `Peak total CAR-T (cells/uL)` = signif(max(totalCart), 4),
-    `Tmax (day)` = time[which.max(totalCart)],
+    `Peak total CAR-T (cells/uL)` = signif(max(cartTotal), 4),
+    `Tmax (day)` = time[which.max(cartTotal)],
     `Days to 50% B cell depletion` = time[which(bCell < 0.5 * bCell[1])[1]],
     `CD19+ B cells at day 200 (cells/uL)` = signif(bCell[which.max(time)], 4),
     .groups = "drop"
@@ -703,7 +703,7 @@ conv <- lapply(seq_len(nrow(grid)), function(i) {
     # kable would print these as 0e+00 if left numeric
     `atol ` = format(grid$atol[i], scientific = TRUE),
     `rtol ` = format(grid$rtol[i], scientific = TRUE),
-    `Peak CAR-T (cells/uL)` = signif(max(s$totalCart), 7),
+    `Peak CAR-T (cells/uL)` = signif(max(s$cartTotal), 7),
     `C3 day 90 (mg/L)` = signif(s$c3[s$time == 90], 7),
     `Proteinuria day 90` = signif(s$ptu[s$time == 90], 7)
   )

@@ -1,0 +1,431 @@
+---
+title: "Linezolid (Resendiz-Galvan 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Resendiz-Galvan 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("ResendizGalvan_2022_linezolid"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.3389/fphar.2022.1081123> (PMCID: PMC9846493)
+
+Linezolid is an oxazolidinone used in multidrug-resistant tuberculosis (MDR-TB)
+regimens. Its efficacy is driven by the ratio of unbound AUC over 24 h to the
+MIC (fAUC~0-24~/MIC >= 100), while mitochondrial and haematological toxicity
+is associated with trough concentrations above 2 mg/L. Resendiz-Galvan 2022
+characterised linezolid PK in an Indian MDR-TB cohort receiving 600 mg or,
+after dose reduction for toxicity, 300 mg once daily.
+
+The final model is a one-compartment disposition with first-order elimination
+and Savic transit-compartment absorption. Clearance and volume are scaled
+allometrically by fat-free mass (FFM) to a 39.5 kg reference. Between-occasion
+variability (BOV) on the absorption rate constant, mean transit time and
+bioavailability is 1.86-fold larger on occasions that follow unobserved doses
+taken at home than on occasions that follow a dose observed at the clinic.
+
+# Population
+
+```{r population}
+pop <- ui$population
+tibble::tibble(Field = names(pop), Value = vapply(pop, paste, character(1), collapse = "; ")) |>
+  knitr::kable()
+```
+
+# Source trace
+
+Every value in `ini()` and every non-trivial equation in `model()`, with the
+location it came from in Resendiz-Galvan 2022.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity,                         ~Value,                   ~`Source location`,
+  "Clearance CL",                    "3.81 L/h",               "Table 2 (95% CI 3.41-4.25)",
+  "Volume of distribution V",        "31.2 L",                 "Table 2 (95% CI 29.3-33.4)",
+  "Absorption rate constant ka",     "2.31 1/h",               "Table 2 (95% CI 1.89-4.32)",
+  "Mean transit time MTT",           "0.666 h",                "Table 2 (95% CI 0.481-0.884)",
+  "Transit compartments N",          "20.5 (estimated)",       "Table 2 (95% CI 12.7-34.9)",
+  "Bioavailability F",               "1 (fixed)",              "Table 2",
+  "BSV on CL",                       "31.9 %CV",               "Table 2; footnote: approximate %CV = 100 x omega",
+  "BOV on ka",                       "104 %CV",                "Table 2",
+  "BOV on MTT",                      "80.5 %CV",               "Table 2",
+  "BOV on F",                        "18.4 %CV",               "Table 2",
+  "Unobserved-dose BOV inflation",   "1.86-fold",              "Table 2 + footnote on the unobserved-dose factor",
+  "Proportional residual error",     "5.24 %",                 "Table 2 (95% CI 3.54-6.97)",
+  "Additive residual error",         "0.362 mg/L",             "Table 2 (95% CI 0.271-0.473)",
+  "FFM reference",                   "39.5 kg",                "Table 2 footnote c; Results",
+  "Allometric size scaling on CL, V", "(FFM/39.5)^exponent",   "Methods (Anderson and Holford 2008); Results",
+  "FFM allometric exponents",        "0.75 on CL, 1 on V",     "NOT printed in the source; standard values (see Assumptions)",
+  "Transit absorption",              "ktr = (N + 1) / MTT",    "Methods (Savic et al. 2007)",
+  "BOV occasions",                   "unobserved vs observed", "Methods, 'Model building and analysis'"
+) |>
+  knitr::kable()
+```
+
+# Virtual cohort
+
+The paper's simulations used an in silico population built from the
+demographics of participants in earlier drug-susceptible and MDR-TB studies,
+which are not reported. This vignette instead builds a cohort resembling the
+study's own participants: body weight, height and sex are set to the Table 1
+marginals, and FFM is derived with the Janmahasatian formula (the usual choice
+alongside the Anderson and Holford allometry the paper cites; the paper does not
+name its FFM formula).
+
+```{r cohort}
+set.seed(20221123)
+n_per_arm <- 200 # cap: never more than 200 participants per arm
+
+# log-normal parameters from a published median and IQR
+lnpar <- function(m, q1, q3) list(meanlog = log(m), sdlog = (log(q3) - log(q1)) / (2 * qnorm(0.75)))
+p_wt <- lnpar(54.8, 45.4, 65.8) # Table 1 (sparse column) weight, kg
+p_ht <- lnpar(1.59, 1.53, 1.68) # Table 1 (sparse column) height, m
+
+# Draw each covariate at evenly-spaced quantiles and permute independently, so
+# the cohort reproduces the Table 1 medians without Monte Carlo drift.
+strat <- function(n, p) qlnorm((seq_len(n) - 0.5) / n, p$meanlog, p$sdlog)
+n_female <- round(0.665 * n_per_arm) # Table 1: 121/182 = 66.5% female
+
+subjects <- tibble::tibble(
+  subj = seq_len(n_per_arm),
+  WT   = sample(strat(n_per_arm, p_wt)),
+  HT   = sample(strat(n_per_arm, p_ht)),
+  SEXF = sample(rep(c(1L, 0L), c(n_female, n_per_arm - n_female)))
+) |>
+  dplyr::mutate(
+    BMI = WT / HT^2,
+    # Janmahasatian et al. Clin Pharmacokinet 2005;44:1051-1065
+    FFM = dplyr::if_else(SEXF == 1,
+                         9270 * WT / (8780 + 244 * BMI),
+                         9270 * WT / (6680 + 216 * BMI))
+  )
+
+tibble::tribble(
+  ~Covariate,           ~Simulated,                                                                                                  ~`Table 1`,
+  "Weight (kg)",        sprintf("%.1f (%.1f-%.1f)", median(subjects$WT), quantile(subjects$WT, .25), quantile(subjects$WT, .75)),    "54.8 (45.4-65.8)",
+  "Fat-free mass (kg)", sprintf("%.1f (%.1f-%.1f)", median(subjects$FFM), quantile(subjects$FFM, .25), quantile(subjects$FFM, .75)), "38.5 (32.7-45.8)"
+) |>
+  knitr::kable(caption = "Simulated cohort, median (IQR), against Resendiz-Galvan 2022 Table 1 (sparse-sampling column, n = 182).")
+```
+
+# Simulation
+
+The two regimens the paper evaluated, 300 mg and 600 mg once daily, are dosed
+for 14 days and observed over the final 24-hour dosing interval. `OCC = 2`
+throughout: these are prescribed, fully-observed regimens, so the 1.86-fold
+inflation of BOV that applies to unobserved home doses is not in play.
+
+```{r regimens}
+tau <- 24
+n_days <- 15
+t_ss <- tau * (n_days - 1)
+
+make_arm <- function(dose, subj_df) {
+  s <- dplyr::mutate(subj_df, id = subj)
+  dosing <- tidyr::expand_grid(dplyr::select(s, id), day = seq_len(n_days) - 1L) |>
+    dplyr::mutate(time = tau * day, amt = dose, evid = 1L, cmt = "depot") |>
+    dplyr::select(id, time, amt, evid, cmt)
+  obs <- tidyr::expand_grid(dplyr::select(s, id), time = seq(t_ss, t_ss + tau, by = 0.1)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::left_join(dplyr::select(s, id, FFM), by = "id") |>
+    dplyr::mutate(OCC = 2, treatment = paste(dose, "mg QD")) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+doses <- c(300, 600)
+arms <- lapply(doses, make_arm, subj_df = subjects)
+names(arms) <- paste(doses, "mg QD")
+events <- dplyr::bind_rows(arms)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid", "treatment")]))
+```
+
+```{r simulate}
+# useLinCmt = FALSE is required: this one-compartment oral model would
+# otherwise be converted to linCmt(), which ignores the transit() input; with
+# f(depot) <- 0 every concentration would then be zero.
+# Each arm reuses the same subject ids and is solved with the RNG reseeded, so
+# both arms receive identical random effects (common random numbers) and dose
+# is the only difference between them.
+solve_arm <- function(ev_arm) {
+  set.seed(20221123)
+  rxode2::rxSetSeed(20221123)
+  rxode2::rxSolve(ui, events = ev_arm, keep = c("treatment", "FFM"), useLinCmt = FALSE) |>
+    as.data.frame()
+}
+sim <- dplyr::bind_rows(lapply(arms, solve_arm))
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  max(sim$Cc) > 1,
+  dplyr::n_distinct(sim$treatment) == 2
+)
+
+# The common random numbers must have taken: each subject has the same CL and
+# bioavailability in both arms.
+crn <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    n_cl = dplyr::n_distinct(signif(cl, 10)),
+    n_fb = dplyr::n_distinct(signif(fbio, 10)),
+    .groups = "drop"
+  )
+stopifnot(all(crn$n_cl == 1), all(crn$n_fb == 1))
+```
+
+## Steady-state concentration-time profiles
+
+```{r fig-profiles, fig.cap = "Simulated steady-state linezolid concentration-time profiles (median and 5th-95th percentiles) over the final 24-hour dosing interval. Comparable in shape to the intensive-sampling panel of Figure 2 of Resendiz-Galvan 2022, which pools 300 mg and 600 mg visits."}
+sim |>
+  dplyr::mutate(tad = time - t_ss) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), md = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(tad, md)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  ggplot2::geom_line() +
+  ggplot2::geom_hline(yintercept = 2, linetype = "dashed", colour = "firebrick") +
+  ggplot2::facet_wrap(~treatment) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after the steady-state dose (h)", y = "Linezolid (mg/L)",
+    caption = "Dashed red line: the 2 mg/L trough toxicity threshold."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::select(id, treatment, time, Cc)
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_ss, end = t_ss + tau,
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE
+)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca <- as.data.frame(res$result)
+stopifnot(nrow(nca) > 0, !anyNA(nca$PPORRES[nca$PPTESTCD %in% c("auclast", "cmin")]))
+
+nca_wide <- nca |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "tmax")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    dplyr::across(c(auclast, cmax, cmin, tmax), ~ sprintf("%.2f (%.2f-%.2f)", median(.x), quantile(.x, 0.25), quantile(.x, 0.75))),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment, "AUC0-24 (mg*h/L)" = auclast, "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin, "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(caption = "Simulated steady-state NCA, median (IQR).")
+```
+
+## Structural identity check
+
+At steady state a linear one-compartment model satisfies
+AUC~0-24~ = F x Dose / CL for every individual. Bioavailability has a typical
+value of 1 but an 18.4% BOV, so the individual `fbio` is the numerator.
+
+```{r identity}
+indiv <- sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(cl = dplyr::first(cl), vc = dplyr::first(vc), fbio = dplyr::first(fbio), .groups = "drop") |>
+  dplyr::mutate(t_half = log(2) * vc / cl)
+
+sprintf(
+  "Individual t1/2 spans %.1f-%.1f h; the %d h run-in is >= %.1f half-lives for every subject",
+  min(indiv$t_half), max(indiv$t_half), t_ss, t_ss / max(indiv$t_half)
+)
+stopifnot(t_ss / max(indiv$t_half) >= 10)
+
+ident <- nca_wide |>
+  dplyr::inner_join(indiv, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg QD", "", treatment)),
+    predicted = fbio * dose / cl,
+    pct_err = 100 * (auclast - predicted) / predicted
+  )
+stopifnot(nrow(ident) == 2 * n_per_arm)
+sprintf("AUC0-24 vs F*Dose/CL, per subject: max |error| = %.4f%%", max(abs(ident$pct_err)))
+stopifnot(max(abs(ident$pct_err)) < 0.1)
+
+# Same drawn parameters in both arms, so dose proportionality is exact.
+dp <- ident |>
+  dplyr::select(id, treatment, auclast) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = auclast) |>
+  dplyr::mutate(pct = 100 * (`600 mg QD` / (2 * `300 mg QD`) - 1))
+stopifnot(max(abs(dp$pct)) < 0.05)
+```
+
+# Probability of target attainment and toxicity threshold
+
+The paper's efficacy target is fAUC~0-24~/MIC >= 100 with an unbound fraction
+of 70% (Methods, 'Simulations'); its toxicity threshold is a trough
+concentration above 2 mg/L. Published values are from the Results and
+Figure 3.
+
+```{r pta}
+fu <- 0.70
+mic_grid <- c(0.125, 0.25, 0.5, 1, 2, 4)
+
+pta <- tidyr::expand_grid(nca_wide, MIC = mic_grid) |>
+  dplyr::group_by(treatment, MIC) |>
+  dplyr::summarise(PTA = 100 * mean(fu * auclast / MIC >= 100), .groups = "drop")
+
+published_pta <- tibble::tribble(
+  ~treatment,  ~MIC, ~published,
+  "600 mg QD", 0.25, ">99",
+  "600 mg QD", 0.5,  "97",
+  "600 mg QD", 1,    "60",
+  "600 mg QD", 2,    "<8",
+  "300 mg QD", 0.25, ">97",
+  "300 mg QD", 0.5,  "60",
+  "300 mg QD", 1,    "8",
+  "300 mg QD", 2,    "<1"
+)
+
+pta |>
+  dplyr::inner_join(published_pta, by = c("treatment", "MIC")) |>
+  dplyr::mutate(PTA = sprintf("%.1f", PTA)) |>
+  dplyr::rename("Regimen" = treatment, "MIC (mg/L)" = MIC, "Simulated PTA (%)" = PTA, "Published PTA (%)" = published) |>
+  knitr::kable(caption = "Probability of attaining fAUC0-24/MIC >= 100 (Resendiz-Galvan 2022 Results and Figure 3).")
+
+tox <- nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim_pct = 100 * mean(cmin > 2), .groups = "drop") |>
+  dplyr::inner_join(tibble::tibble(treatment = c("300 mg QD", "600 mg QD"), published = c(9.6, 31)), by = "treatment")
+
+tox |>
+  dplyr::mutate(sim_pct = sprintf("%.1f", sim_pct)) |>
+  dplyr::rename("Regimen" = treatment, "Simulated Cmin > 2 mg/L (%)" = sim_pct, "Published (%)" = published) |>
+  knitr::kable(caption = "Fraction exceeding the 2 mg/L trough toxicity threshold (Resendiz-Galvan 2022 Results).")
+```
+
+Because the model is linear, PTA depends only on dose / MIC: 600 mg at
+MIC 1 mg/L and 300 mg at MIC 0.5 mg/L are the same exposure ratio. The paper's
+own numbers respect this (60% for both; 97% for 600 mg at 0.5 mg/L against
+>97% for 300 mg at 0.25 mg/L; 8% for 300 mg at 1 mg/L against <8% for
+600 mg at 2 mg/L), and so must the simulation, to within one subject, since
+both arms share the same random effects.
+
+```{r pta-assert}
+pta_at <- function(trt, mic) pta$PTA[pta$treatment == trt & pta$MIC == mic]
+
+# Equivalence under linearity and common random numbers. The per-subject AUC
+# ratio between arms is 2 only to within solver precision, so a subject sitting
+# exactly on the target could flip; allow at most one subject of difference.
+one_subject <- 100 / n_per_arm + 1e-9
+stopifnot(
+  abs(pta_at("600 mg QD", 1) - pta_at("300 mg QD", 0.5)) <= one_subject,
+  abs(pta_at("600 mg QD", 0.5) - pta_at("300 mg QD", 0.25)) <= one_subject,
+  abs(pta_at("600 mg QD", 2) - pta_at("300 mg QD", 1)) <= one_subject
+)
+
+# Against the published values: the two 60% points sit in the steep middle of
+# the PTA curve, where a misplaced clearance, unbound fraction or variance
+# would move them by tens of points. The 12-point band is about three binomial
+# standard errors at n = 200 and also absorbs the cohort difference described
+# under Assumptions.
+stopifnot(
+  abs(pta_at("600 mg QD", 1) - 60) < 12,
+  pta_at("600 mg QD", 0.5) > 90,
+  pta_at("300 mg QD", 1) < 20,
+  pta_at("600 mg QD", 0.25) > 97
+)
+
+# Trough toxicity: centre of the published fractions.
+stopifnot(
+  abs(tox$sim_pct[tox$treatment == "600 mg QD"] - 31) < 12,
+  abs(tox$sim_pct[tox$treatment == "300 mg QD"] - 9.6) < 8
+)
+```
+
+```{r fig-pta, fig.cap = "Simulated probability of attaining fAUC0-24/MIC >= 100 against MIC. Replicates Figure 3 of Resendiz-Galvan 2022 (solid lines)."}
+ggplot2::ggplot(pta, ggplot2::aes(MIC, PTA, colour = treatment)) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point() +
+  ggplot2::geom_hline(yintercept = 90, linetype = "dashed", colour = "darkgreen") +
+  ggplot2::scale_x_continuous(trans = "log2", breaks = mic_grid) +
+  ggplot2::labs(x = "Linezolid MIC (mg/L)", y = "Probability of target attainment (%)", colour = NULL) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Allometric exponents are not printed in the source.** The paper scales
+  clearance and volume by FFM citing Anderson and Holford 2008, but Table 2 has
+  no exponent row and the text gives none, so they were not estimated. They are
+  encoded as the standard values, `fixed(0.75)` on clearance and `fixed(1)` on
+  volume.
+* **FFM formula.** The paper does not name its FFM formula. The model takes FFM
+  as a covariate, so this matters only for the virtual cohort here, which uses
+  the Janmahasatian formula; the simulated median FFM matches Table 1.
+* **%CV convention.** Table 2 reports BSV and BOV as "approximate (%CV)" of
+  log-normal random effects, i.e. 100 x omega. Variances are encoded as
+  `(CV/100)^2`, not `log((CV/100)^2 + 1)`, matching the explicit definition
+  the same group used for cycloserine in the same cohort
+  (`ResendizGalvan_2025_cycloserine`).
+* **Unobserved-dose factor.** Table 2 prints its 95% CI as "1.44-1.15", an
+  upper bound below the 1.86 estimate; the estimate itself is used. Whether
+  the factor scales the BOV standard deviation or its variance is not stated;
+  the standard-deviation reading is implemented, as for the same group's
+  cycloserine model. The occasions are encoded as two types (`OCC = 1`
+  unobserved home doses and the pre-dose sample, `OCC = 2` the observed clinic
+  dose and later samples), the distinction the factor is defined against. This
+  vignette simulates fully-observed regimens (`OCC = 2`), where the factor is
+  inactive.
+* **Table 2 footnote labels.** The superscripts in the body of Table 2 and the
+  letters on its footnotes do not line up in the published article; the
+  footnotes are cited here by their content.
+* **Virtual population.** The paper simulated a population assembled from
+  earlier TB studies whose demographics are not reported; this vignette uses a
+  cohort built from the study's own Table 1. Weight, height and sex are drawn
+  independently, so the simulated FFM spread is somewhat narrower than in
+  reality.
+* **One BOV draw per subject.** Each simulated subject keeps one set of
+  absorption and bioavailability BOV draws for all 15 days, so the
+  bioavailability BOV acts as additional between-subject variability in the
+  steady-state AUC. The paper does not say how occasions were handled in its
+  simulations.
+* **Residual-error inflation for imputed records is not carried.** The
+  additive error was inflated by LOD/2 for records below the limit of
+  detection imputed under an M6 adaptation; that record-specific adjustment is
+  not representable as a model parameter and is omitted.
+* **`useLinCmt = FALSE` is required when solving this model.** Without it
+  rxode2 converts the one-compartment oral model to `linCmt()`, which drops the
+  `transit()` input, and because the model sets `f(depot) <- 0` every
+  concentration is then zero. The simulation chunk asserts `max(Cc) > 1`.
+* **Errata.** No erratum or correction to the article was found: the Europe PMC
+  record (PMID 36686664) lists no comment or correction (checked December 2026).

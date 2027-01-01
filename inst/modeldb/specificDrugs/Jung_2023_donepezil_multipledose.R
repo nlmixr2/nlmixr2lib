@@ -71,6 +71,8 @@ Jung_2023_donepezil_multipledose <- function() {
     )
   )
 
+  paper_specific_parameters <- c("toffset_abs")
+
   ini({
     # Structural parameters. Values are the FINAL fractal-model estimates: Code S5
     # $THETA carries the converged values (they reproduce Supplementary Table S2 to
@@ -94,7 +96,7 @@ Jung_2023_donepezil_multipledose <- function() {
     # Onset-time regulariser, fixed by the authors rather than estimated. Case 2
     # is the only one of the five cases that carries one; it keeps the release
     # rate finite at the instant of each dose, where the elapsed-time clock is 0.
-    tau_abs <- fixed(1e-7)  ; label("Onset-time regulariser tau of the fractal release rate (h)")          # Code S5 $PK "TAU = 0.0000001" (a hardcoded constant, not a $THETA)
+    toffset_abs <- fixed(1e-7)  ; label("Onset-time regulariser tau of the fractal release rate (h)")          # Code S5 $PK "TAU = 0.0000001" (a hardcoded constant, not a $THETA)
 
     # IIV. Code S5 $OMEGA holds variances of log-normal etas; the CV% printed in
     # Table S2 is recovered as sqrt(exp(omega) - 1). Note the $OMEGA order (Ka,
@@ -155,7 +157,7 @@ Jung_2023_donepezil_multipledose <- function() {
     #    (rxode2 5.1.7 has no tad0()/tafd0() zero-returning variant.)
     rel_td <- 0
     if (depot_td > 0) {
-      rel_td <- krel * depot_td / (tad(depot_td) + tau_abs)^h
+      rel_td <- krel * depot_td / (tad(depot_td) + toffset_abs)^h
     }
 
     # 4. ODE system. Code S5 $MODEL / $DES, compartments in the published order:

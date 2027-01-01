@@ -126,7 +126,7 @@ empirical systemic PK estimate.
 | `v_macrophage` (`VAM`) | `2.42e-12` | L/cell | Main text Table 1; ESM 2 scripts |
 | `v_lysosome` (`VLys`) | `1.66e-16` | L | ESM 2 scripts (`16.6e-14 * 1e-3`; Table 1 prints `0.0166e-15`) |
 | `f_cytosol`, `f_lysosome` | `0.87`, `0.093` | fraction | Main text Table 1; ESM 2 scripts |
-| `split_vol_u`, `split_vol_m`, `split_vol_l` | `0.25`, `0.36`, `0.39` | fraction | Main text Table 1; ESM 2 scripts |
+| `split_vol_upper`, `split_vol_m`, `split_vol_l` | `0.25`, `0.36`, `0.39` | fraction | Main text Table 1; ESM 2 scripts |
 | `split_vol_right`, `split_vol_left` | `0.5341`, `0.4659` | fraction | ESM 2 scripts (Table 1 rounds to `0.534`, `0.466`) |
 | `sa_alveolar`, `sa_capillary` | `13000`, `11700` | dm^2 | Main text Table 1; ESM 2 scripts |
 | `sa_lysosome` (`LSA`) | `1.46e-10` | dm^2 | Main text Table 1 (`14.6e-11`); ESM 2 scripts (`14.6e-9 * 1e-2`) |

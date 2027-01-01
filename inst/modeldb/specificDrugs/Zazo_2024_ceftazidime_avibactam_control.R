@@ -77,6 +77,18 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_kill_delay",
+    "lcli_caz",
+    "lcli_avi",
+    "lcls_caz",
+    "lcls_avi",
+    "llog10nmax",
+    "lk_growth_delay",
+    "ldegmax",
+    "lk_active_resting"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # Pharmacokinetics -- Table 5, "Control Population" columns.
@@ -112,16 +124,16 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     lemax      <- log(0.240);   label("Maximum ceftazidime kill-rate constant (1/h)")                 # Table 6 Emax: 0.240 [16.0]
     lec50_a    <- log(52.3);    label("First coefficient A of the biexponential ceftazidime EC50 function (mg/L)")   # Table 6 A: 52.3 [17.2]
     lec50_b    <- log(12.6);    label("Second coefficient B of the biexponential ceftazidime EC50 function (mg/L)")  # Table 6 B: 12.6 [26.0]
-    lalpha     <- log(2.38);    label("Exponential constant on A relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 alpha: 2.38 [119]
-    lbeta      <- log(9.67e-2); label("Exponential constant on B relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 beta: printed "9.67 E2"; negative exponent -- see erratum note above
+    lslope_ec50_a_avibactam     <- log(2.38);    label("Exponential constant on A relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 alpha: 2.38 [119]
+    lslope_ec50_b_avibactam      <- log(9.67e-2); label("Exponential constant on B relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 beta: printed "9.67 E2"; negative exponent -- see erratum note above
     lhill      <- log(2.60);    label("Hill coefficient of the sigmoidal ceftazidime kill function (unitless)")       # Table 6 gamma: 2.60 [34.23]
 
     # Delay functions, Eq 8. delta1 is reported without a CV.
     lk_growth_delay <- fixed(log(4.23e-2)); label("Exponential delay constant retarding growth of the active population (1/h)")  # Table 6 delta1: printed "4.23 E2 (fixed)"; negative exponent -- see erratum note above
-    ldelta2 <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
+    lk_kill_delay <- log(0.213);          label("Exponential delay constant slowing the initial kill of the active population (1/h)")  # Table 6 delta2: 0.213 [17.46]
 
     # Active -> resting conversion, Eqs 5 and 7. Reported without a CV.
-    lkconv <- fixed(log(5.0e-3)); label("Rate constant for conversion of bacteria from the active to the resting state (1/h)")  # Table 6 k1-2: printed "5.0 E3 (fixed)"; negative exponent -- see erratum note above
+    lk_active_resting <- fixed(log(5.0e-3)); label("Rate constant for conversion of bacteria from the active to the resting state (1/h)")  # Table 6 k1-2: printed "5.0 E3 (fixed)"; negative exponent -- see erratum note above
 
     # Bacterial degradation of ceftazidime, Eq 9.
     ldegmax   <- log(7.71e-2); label("Maximum bacterial degradation rate constant of ceftazidime (1/h)")  # Table 6 Degmax: printed "7.71 E2 [51.9]"; negative exponent -- see erratum note above
@@ -154,10 +166,10 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     etalemax      ~ 0.02527781  # Table 6 Emax     CV 16.0%;  log(0.160^2 + 1)
     etalec50_a    ~ 0.02915484  # Table 6 A        CV 17.2%;  log(0.172^2 + 1)
     etalec50_b    ~ 0.06541314  # Table 6 B        CV 26.0%;  log(0.260^2 + 1)
-    etalalpha     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
-    etalbeta      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
+    etalslope_ec50_a_avibactam     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
+    etalslope_ec50_b_avibactam      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
     etalhill      ~ 0.11079807  # Table 6 gamma    CV 34.23%; log(0.3423^2 + 1)
-    etaldelta2    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
+    etalk_kill_delay    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
     etaldegmax    ~ 0.23851362  # Table 6 Degmax   CV 51.9%;  log(0.519^2 + 1)
     etalhill_deg  ~ 0.51622144  # Table 6 phi      CV 82.2%;  log(0.822^2 + 1)
     etalic50_deg  ~ 0.29171692  # Table 6 IC50     CV 58.2%;  log(0.582^2 + 1)
@@ -167,7 +179,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # no $SIGMA to transcribe. Fixed at zero rather than invented.
     addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration; not reported by the source (mg/L)")
     addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration; not reported by the source (mg/L)")
-    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
+    addSd_bact_total <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
   })
 
   model({
@@ -198,12 +210,12 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     emax      <- exp(lemax + etalemax)
     ec50_a    <- exp(lec50_a + etalec50_a)
     ec50_b    <- exp(lec50_b + etalec50_b)
-    alpha     <- exp(lalpha + etalalpha)
-    beta      <- exp(lbeta + etalbeta)
+    slope_ec50_a_avibactam     <- exp(lslope_ec50_a_avibactam + etalslope_ec50_a_avibactam)
+    slope_ec50_b_avibactam      <- exp(lslope_ec50_b_avibactam + etalslope_ec50_b_avibactam)
     hill      <- exp(lhill + etalhill)
     k_growth_delay    <- exp(lk_growth_delay)
-    delta2    <- exp(ldelta2 + etaldelta2)
-    kconv     <- exp(lkconv)
+    k_kill_delay    <- exp(lk_kill_delay + etalk_kill_delay)
+    k_active_resting     <- exp(lk_active_resting)
     degmax    <- exp(ldegmax + etaldegmax)
     km_deg    <- exp(lkm_deg)
     hill_deg  <- exp(lhill_deg + etalhill_deg)
@@ -215,7 +227,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
 
     # ---- 4. Ceftazidime kill of the active population (Eq 6) ----
     # Avibactam lowers the ceftazidime EC50 biexponentially.
-    ec50_caz <- ec50_a * exp(-alpha * Cc_avi) + ec50_b * exp(-beta * Cc_avi)
+    ec50_caz <- ec50_a * exp(-slope_ec50_a_avibactam * Cc_avi) + ec50_b * exp(-slope_ec50_b_avibactam * Cc_avi)
     # max(Cc_caz, 0): past washout, integration noise can take Cc_caz
     # slightly negative, where the non-integer Hill power is NaN.
     Cc_caz_pos <- max(Cc_caz, 0)
@@ -225,7 +237,7 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # I = 1 in the absence of ceftazidime (the drug-free growth control);
     # otherwise I ramps up from 0 as 1 - exp(-delta_i * t).
     i1 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-k_growth_delay * t))
-    i2 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-delta2 * t))
+    i2 <- ifelse(Cc_caz <= 0, 1, 1 - exp(-k_kill_delay * t))
 
     # ---- 6. Bacterial populations (Eqs 5 and 7) ----
     # bact_active holds log10(P1); bact_resting holds P2 on the linear
@@ -237,8 +249,8 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     cap <- 1 - log10(p1 + p2) / log10nmax
 
     d/dt(bact_active)  <- i1 * kgrow * cap * bact_active -
-      (i2 * kdeath1 + kconv) * bact_active
-    d/dt(bact_resting) <- kgrow_resting * cap * p2 + kconv * p1
+      (i2 * kdeath1 + k_active_resting) * bact_active
+    d/dt(bact_resting) <- kgrow_resting * cap * p2 + k_active_resting * p1
 
     # ---- 7. Drug disposition, with bacterial degradation of CAZ (Eq 9) ----
     # Eq 9 is written on the ceftazidime CONCENTRATION; because vc_caz is
@@ -265,10 +277,10 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # ---- 9. Outputs ----
     # Total bacterial density, the quantity reported in Tables 1 and 3
     # and plotted in Figures 1-4 panel 3.
-    bactTotal <- log10(p1 + p2)
+    bact_total <- log10(p1 + p2)
 
     Cc_caz ~ add(addSd_Cc_caz)
     Cc_avi ~ add(addSd_Cc_avi)
-    bactTotal ~ add(addSd_bactTotal)
+    bact_total ~ add(addSd_bact_total)
   })
 }

@@ -1,4 +1,5 @@
-names: prob_endoimp
+names:
+- prob_endoimp
 role: Probability (0..1) that a patient with inflammatory bowel disease achieves ENDOSCOPIC
   IMPROVEMENT, defined relative to that patient's own baseline endoscopic score, in
   a static landmark exposure-response logistic model.

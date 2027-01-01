@@ -93,7 +93,33 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "mr_dap",
+    "mr_glc",
+    "cf_mg_g",
+    "cf_ml_l",
+    "ftissue_dap",
+    "dapabs_k",
+    "f_dap_abs",
+    "dapim_vmax",
+    "dapim_km_dap",
+    "d3gex_vmax",
+    "d3gex_km_d3og",
+    "d3gim_vmax",
+    "d3gim_km_d3og",
+    "dap2d3g_vmax",
+    "dap2d3g_km_dap",
+    "f_dap2d3g_ki",
+    "f_ugt1a9",
+    "dapex_k",
+    "d3gex_k",
+    "fpg_healthy",
+    "rtg_base",
+    "rtg_m_fpg",
+    "rtg_e50",
+    "rtg_gamma",
+    "rtg_max_inhib",
+    "ti_dap",
+    "kdissolution_dapagliflozin"
   )
 
   covariateData <- list(
@@ -299,7 +325,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     fvol_kidney <- fixed(0.0044);  label("Kidney fractional volume (L/kg)")                # Methods 2.2 'FV ki = 0.44%'
     fvol_liver <- fixed(0.021);   label("Liver fractional volume (L/kg)")                 # Methods 2.2 'FV li = 2.10%'
     fvol_lung <- fixed(0.0076);  label("Lung fractional volume (L/kg)")                  # Methods 2.2 'FV lu = 0.76%'
-    fvpo <- fixed(0.001);   label("Portal fractional volume (L/kg)")                # SBML FVpo
+    fvol_portal <- fixed(0.001);   label("Portal fractional volume (L/kg)")                # SBML FVpo
     fvol_venous <- fixed(0.0514);  label("Venous blood fractional volume (L/kg)")          # SBML FVve
 
     fq_gut <- fixed(0.18);   label("Gut fractional blood flow (unitless)")                     # Methods 2.2 'FQ gu = 18.00%'
@@ -321,7 +347,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     ftissue_dap <- fixed(0.01);   label("Tissue distribution rate, dapagliflozin (L/min)")                   # Table S2 ftissue_dap = 0.01
 
     # ================= Absorption ========================================
-    ka_dis_dap <- fixed(0.84842);  label("Dissolution rate of dapagliflozin in the GI tract (1/h)")  # Table S2 GU__Ka_dis_dap = 0.84842
+    kdissolution_dapagliflozin <- fixed(0.84842);  label("Dissolution rate of dapagliflozin in the GI tract (1/h)")  # Table S2 GU__Ka_dis_dap = 0.84842
     dapabs_k   <- fixed(0.05946);  label("Absorption rate of dapagliflozin in the GI tract (1/min)")  # Table S2 GU__DAPABS_k = 0.05946
     f_dap_abs  <- fixed(0.84);     label("Fraction of the dissolved dose absorbed (unitless)")        # Figure 1B / Supplementary S2: 84% absorbed, 16% excreted in feces
 
@@ -405,8 +431,8 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     # within the organ volumes.
     var_  <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vve   <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
-    vpo   <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
-    vhv   <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vpo   <- (1 - hct) * (WT * fvol_portal - (fvol_portal / (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)))
+    vhv   <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -436,7 +462,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     qpo <- qgu
 
     # ================= Absorption ========================================
-    dissolution <- (ka_dis_dap / 60) * depot / mr_dap
+    dissolution <- (kdissolution_dapagliflozin / 60) * depot / mr_dap
     absorption  <- f_absorption * dapabs_k * vgu * gut_lumen
     dapabs      <- f_dap_abs * absorption
     dapexc      <- (1 - f_dap_abs) * absorption

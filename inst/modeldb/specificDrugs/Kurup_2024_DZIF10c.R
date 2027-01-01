@@ -116,6 +116,8 @@ Kurup_2024_DZIF10c <- function() {
     )
   )
 
+  paper_specific_compartments <- c("elf_trachea")
+
   ini({
     # Structural parameters. All typical values are the Bayesian posterior
     # medians of Kurup 2024 Table 1, back-transformed from the log domain by

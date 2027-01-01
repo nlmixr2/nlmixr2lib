@@ -119,7 +119,7 @@ tables below consolidate all parameters and ODE equations for audit.
 | `s50_afbo` (`S50AFBO`) | -- | 197 | umol/L | Table 1; SI1 `S50AFBO` |
 | `hill_afbo` (`nAFBO`) | -- | 1.1 | unitless | Table 1; SI1 `nAFBO` |
 | `mw` (`MW`) | 312.27 | 312.27 | g/mol | SI1 `MW = 312.27` |
-| `fub_blood` | 0.16 | 0.16 | fraction | Methods Eq. 1; Table S7 footnote a |
+| `fu_blood` | 0.16 | 0.16 | fraction | Methods Eq. 1; Table S7 footnote a |
 
 ## Equations and dimensional analysis
 
@@ -144,7 +144,7 @@ are in `L/h`, and concentrations are in `umol/L` (`uM`).
 | `d/dt(a_fat..a_slowly_perfused)` | `q_<t> * (c_blood - cv_<t>)` | `[L/h] * [umol/L] = [umol/h]` | SI1 `AF'`, `AK'`, `AR'`, `AS'` |
 | `d/dt(a_blood)` | `sum(q_<t> * cv_<t>) - qc * c_blood` | `[L/h] * [umol/L] = [umol/h]` | SI1 `AB'` |
 | Mass concentration `Cc_ngml` | `c_blood * mw` | `[umol/L] * [g/mol] = [ug/L] = [ng/mL]` | SI1 `MW = 312.27` |
-| Unbound liver blood `Cliver_venous_free` | `cv_liver * fub_blood` | `[umol/L] * [fraction] = [umol/L]` | Eq. 1 |
+| Unbound liver blood `Cliver_venous_unbound` | `cv_liver * fub_blood` | `[umol/L] * [fraction] = [umol/L]` | Eq. 1 |
 
 # Simulation and mass-balance verification
 
@@ -489,7 +489,7 @@ eval_s7 <- function(ui, wt_kg, dose_vec, params = ui$theta) {
       id = 1L
     )
     s <- rxode2::rxSolve(ui, events = ev, params = params, atol = 1e-12, rtol = 1e-10)
-    max(s$Cliver_venous_free)
+    max(s$Cliver_venous_unbound)
   }, numeric(1))
 }
 

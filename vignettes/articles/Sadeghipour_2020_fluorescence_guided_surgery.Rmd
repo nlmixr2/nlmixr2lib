@@ -56,10 +56,10 @@ for (nm in names(mods)) {
 # Structural model
 
 For a tissue region of interest the measured signal is the fractional-plasma-volume
-(`fvp`) weighted plasma signal plus the `(1 - fvp)`-weighted tissue signal
+(`f_vascular`) weighted plasma signal plus the `(1 - fvp)`-weighted tissue signal
 (Eqs. 1-2 of the paper). The **targeted** agent distributes reversibly between a
-free interstitial space (`tracerFree`) and a specifically-bound space
-(`tracerBound`); the **control** agent occupies only a free space (`controlFree`)
+free interstitial space (`tracer_unbound`) and a specifically-bound space
+(`tracer_bound`); the **control** agent occupies only a free space (`control_unbound`)
 with the same extravasation/efflux constants (Eqs. 3-5):
 
 ```
@@ -85,7 +85,7 @@ The three agent classes differ only in their Table 1 parameter values:
 
 All values are Table 1 of Sadeghipour 2020 (preclinical simulation parameters).
 Amplitudes `frac_distribution_plasma`, `frac_elimination_plasma` are unitless; all rate constants are in 1/min except `kon`
-(1/(nM*min)); `Bavail`, `KD` in nM. `fvp`, `scaleTarget`, `scaleControl` are not
+(1/(nM*min)); `Bavail`, `KD` in nM. `f_vascular`, `scaleTarget`, `scaleControl` are not
 tabulated (see *Assumptions and deviations*).
 
 | Parameter | Peptide | Affibody | Antibody | Source |
@@ -271,7 +271,7 @@ stopifnot(abs(bp_plateau - 1) < 0.2)
   early-time-point scale (Sec 2.4), so the maintainers set both to 1. Only the
   shape of the ROI curves and the targeted-vs-control separation are validated,
   not absolute fluorescence magnitude.
-- **Fractional plasma volume `fvp`.** Not tabulated for the preclinical
+- **Fractional plasma volume `f_vascular`.** Not tabulated for the preclinical
   simulation. The maintainers set it to a small nominal value (0.05). Under the
   paper's long-time-imaging assumption (vp*Cp << free-tissue signal, Sec 2.1
   assumption 3) this intravascular term is negligible at the imaging times of

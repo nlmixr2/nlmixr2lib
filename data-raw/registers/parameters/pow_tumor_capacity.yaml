@@ -1,0 +1,17 @@
+names:
+- pow_tumor_capacity
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  pow_tumor_capacity: Exponent on tumour volume in the growth of the carrying capacity (Hahnfeldt-type models).
+example_models:
+- Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+- Ouerdani_2015_pazopanib.R
+- Ouerdani_2015_pazopanib_mouse.R
+former_names:
+- name: "n"
+  now: pow_tumor_capacity
+  models: 3
+  step: grandfathered-list
+gloss: tumour-volume exponent of carrying-capacity growth
+section: Parameters shared within one model lineage

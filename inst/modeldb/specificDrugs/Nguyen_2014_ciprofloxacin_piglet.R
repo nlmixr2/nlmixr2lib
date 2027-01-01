@@ -22,7 +22,7 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     "supplement6.doc). Final population parameter estimates: Table 1."
   )
   vignette <- "Nguyen_2014_ciprofloxacin_piglet"
-  paper_specific_parameters <- c("lg_r", "lg_s", "llog10n0")
+  paper_specific_parameters <- c("llog10n0", "lkinc_cfumax")
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/g")
 
   compartmentData <- list(
@@ -91,10 +91,10 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     lkinc_cfumax       <- log(0.002); label("Increasing rate constant of maximal enterobacteria density Nmax (1/day)") # Table 1: b = 0.02 x 10^-1 = 0.002 (RSE 38%); Eq 3 & Text S2: b
 
     # ---- Enterobacteria growth, exogenous source, and loss (Table 1; Eq 2) -
-    lalpha_s <- log(13.66); label("Replication rate constant of susceptible enterobacteria (1/day)")          # Table 1: alpha_S = 13.66 day^-1 (RSE 16%); Text S2: alpha_s
-    lalpha_r <- log(1.90);  label("Replication rate constant of resistant enterobacteria (1/day)")            # Table 1: alpha_R = 1.90 day^-1 (RSE 21%); Text S2: alpha_r
-    lg_s     <- log(14067); label("Zero-order exogenous input rate of susceptible enterobacteria (CFU/g/day)") # Table 1: g_S = 14067 CFU/g/day (RSE 82%); Text S2: g_s
-    lg_r     <- log(10);    label("Zero-order exogenous input rate of resistant enterobacteria (CFU/g/day)")   # Table 1: g_R = 10 CFU/g/day (RSE 22%); Text S2: g_r
+    lkgrow_susceptible <- log(13.66); label("Replication rate constant of susceptible enterobacteria (1/day)")          # Table 1: alpha_S = 13.66 day^-1 (RSE 16%); Text S2: alpha_s
+    lkgrow_resistant <- log(1.90);  label("Replication rate constant of resistant enterobacteria (1/day)")            # Table 1: alpha_R = 1.90 day^-1 (RSE 21%); Text S2: alpha_r
+    lkin_susceptible     <- log(14067); label("Zero-order exogenous input rate of susceptible enterobacteria (CFU/g/day)") # Table 1: g_S = 14067 CFU/g/day (RSE 82%); Text S2: g_s
+    lkin_resistant     <- log(10);    label("Zero-order exogenous input rate of resistant enterobacteria (CFU/g/day)")   # Table 1: g_R = 10 CFU/g/day (RSE 22%); Text S2: g_r
     lkdeath_bacteria     <- log(0.11);  label("Loss rate constant of enterobacteria in absence of treatment (1/day)")     # Table 1: k_T = 0.11 day^-1 (RSE 33%); Text S2: k_t
 
     # ---- Ciprofloxacin killing effect on susceptible bacteria (Table 1; Eq 2)
@@ -113,7 +113,7 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     etallog10n0 ~ 0.08^2  # Table 1: omega_log10N0 = 0.08 (RSE 21%), variance = 0.0064
     etalkdec_cfumax       ~ 0.52^2  # Table 1: omega_a = 0.52 (RSE 21%), variance = 0.2704
     etalkinc_cfumax       ~ 0.36^2  # Table 1: omega_b = 0.36 (RSE 277%), variance = 0.1296
-    etalalpha_r ~ 0.93^2  # Table 1: omega_alphaR = 0.93 (RSE 14%), variance = 0.8649
+    etalkgrow_resistant ~ 0.93^2  # Table 1: omega_alphaR = 0.93 (RSE 14%), variance = 0.8649
     etalkdeath_bacteria     ~ 1.28^2  # Table 1: omega_kT = 1.28 (RSE 29%), variance = 1.6384
     etalemax    ~ 0.19^2  # Table 1: omega_deltamax = 0.19 (RSE 84%), variance = 0.0361
 
@@ -123,7 +123,7 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     addSd          <- 0.04; label("Additive residual SD for fecal ciprofloxacin concentration (ug/g)")           # Table 1: sigma_add^CIP = 0.04 ug/g (RSE 26%)
     propSd         <- 0.84; label("Proportional residual SD for fecal ciprofloxacin concentration (fraction)")   # Table 1: sigma_prop^CIP = 0.84 (RSE 11%)
     addSd_CFUres   <- 1.04; label("Additive residual SD for log10 resistant enterobacteria count (log10 CFU/g)") # Table 1: sigma_add^RES = 1.04 log10CFU/g (RSE 6%)
-    addSd_CFUtotal <- 1.01; label("Additive residual SD for log10 total enterobacteria count (log10 CFU/g)")     # Table 1: sigma_add^TOT = 1.01 log10CFU/g (RSE 5%)
+    addSd_CFU_total <- 1.01; label("Additive residual SD for log10 total enterobacteria count (log10 CFU/g)")     # Table 1: sigma_add^TOT = 1.01 log10CFU/g (RSE 5%)
   })
 
   model({
@@ -136,10 +136,10 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     log10n0 <- exp(llog10n0 + etallog10n0)
     kdec_cfumax       <- exp(lkdec_cfumax + etalkdec_cfumax)
     kinc_cfumax       <- exp(lkinc_cfumax + etalkinc_cfumax)
-    alpha_s <- exp(lalpha_s)
-    alpha_r <- exp(lalpha_r + etalalpha_r)
-    g_s     <- exp(lg_s)
-    g_r     <- exp(lg_r)
+    kgrow_susceptible <- exp(lkgrow_susceptible)
+    kgrow_resistant <- exp(lkgrow_resistant + etalkgrow_resistant)
+    kin_susceptible     <- exp(lkin_susceptible)
+    kin_resistant     <- exp(lkin_resistant)
     kdeath_bacteria     <- exp(lkdeath_bacteria + etalkdeath_bacteria)
     emax    <- exp(lemax + etalemax)
     ec50    <- exp(lec50)
@@ -154,13 +154,13 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     # k_t - alpha_r * (1 - s0 / n0) can become non-positive; falling back to
     # the paper's Eq 5 approximation g_r / k_t keeps R(0) positive and leaves
     # all typical and >98% of stochastic subjects identical to Text S2.
-    disc  <- (kdeath_bacteria - alpha_s)^2 + 4 * alpha_s * g_s / n0
-    s0    <- n0 * (alpha_s - kdeath_bacteria + sqrt(disc)) / (2 * alpha_s)
-    denom <- kdeath_bacteria - alpha_r * (1 - s0 / n0)
+    disc  <- (kdeath_bacteria - kgrow_susceptible)^2 + 4 * kgrow_susceptible * kin_susceptible / n0
+    s0    <- n0 * (kgrow_susceptible - kdeath_bacteria + sqrt(disc)) / (2 * kgrow_susceptible)
+    denom <- kdeath_bacteria - kgrow_resistant * (1 - s0 / n0)
     if (denom > 0.01 * kdeath_bacteria) {
-      r0 <- g_r / denom
+      r0 <- kin_resistant / denom
     } else {
-      r0 <- g_r / kdeath_bacteria
+      r0 <- kin_resistant / kdeath_bacteria
     }
 
     # 4. Fecal ciprofloxacin PK (Eq 1; Text S2: C = pkmodel(V, k))
@@ -172,9 +172,9 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     kill_s <- emax * Cc_pos^hill / (Cc_pos^hill + ec50^hill)
     crowd  <- 1 - (bact_susceptible + bact_resistant) / nmax
 
-    d/dt(bact_susceptible) <- alpha_s * bact_susceptible * crowd + g_s -
+    d/dt(bact_susceptible) <- kgrow_susceptible * bact_susceptible * crowd + kin_susceptible -
       kdeath_bacteria * bact_susceptible - kill_s * bact_susceptible
-    d/dt(bact_resistant)   <- alpha_r * bact_resistant   * crowd + g_r -
+    d/dt(bact_resistant)   <- kgrow_resistant * bact_resistant   * crowd + kin_resistant -
       kdeath_bacteria * bact_resistant
 
     # 6. Initial conditions (at t = 0, corresponding to Study Day 1)
@@ -184,10 +184,10 @@ Nguyen_2014_ciprofloxacin_piglet <- function() {
     # 7. Observations and residual error (Text S2: output = {Conc, logR, logtot})
     CFUsusc  <- log10(max(bact_susceptible, eps))
     CFUres   <- log10(max(bact_resistant, eps))
-    CFUtotal <- log10(max(bact_susceptible + bact_resistant, eps))
+    CFU_total <- log10(max(bact_susceptible + bact_resistant, eps))
 
     Cc       ~ add(addSd) + prop(propSd)
     CFUres   ~ add(addSd_CFUres)
-    CFUtotal ~ add(addSd_CFUtotal)
+    CFU_total ~ add(addSd_CFU_total)
   })
 }

@@ -15,8 +15,6 @@ Otto_2023_aldosterone <- function() {
   # its normovolaemic level of 1); the two parameters below are this paper's
   # own coefficients for it.
   paper_specific_compartments <- c("signal")
-  paper_specific_parameters <- c("lthalf_signal", "lbeta_fluid_deficit")
-
   compartmentData <- list(
     signal = list(
       analyte = "upstream aldosterone-secretion signal (relative amount)",
@@ -75,13 +73,13 @@ Otto_2023_aldosterone <- function() {
 
   ini({
     lthalf_signal <- log(15.7); label("Upstream signal turnover half-life (h)") # Table 2 AM2 'Signal t1/2 = 15.7 [13]'; Appendix S1 THETA(1)
-    lbeta_fluid_deficit <- log(0.441); label("Exponential slope of fluid deficit on signal production (%^-1)") # Table 2 AM2 'beta = 0.441 [5]'; Appendix S1 THETA(2)
+    lslope_fluid_deficit <- log(0.441); label("Exponential slope of fluid deficit on signal production (%^-1)") # Table 2 AM2 'beta = 0.441 [5]'; Appendix S1 THETA(2)
     lthalf <- fixed(log(1.4)); label("Aldosterone turnover half-life (h)") # Table 2 AM2 'Aldosterone t1/2 = 1.4 FIX'; Appendix S1 THETA(3)
     lkin <- fixed(log(5049.1)); label("Reference aldosterone secretion rate (pmol/h)") # Table 2 AM2 'Aldosterone kin = 5049.1 FIX'
     lvc <- fixed(log(1.11)); label("Aldosterone volume of distribution per kg body weight (L/kg)") # Table 2 AM2 'Vd = 1.11 FIX'; Appendix S1 THETA(5)
 
     etalthalf_signal ~ 0.2476 # Table 2 AM2 IIV 53% CV; log(1 + 0.53^2)
-    etalbeta_fluid_deficit ~ 0.03189 # Table 2 AM2 IIV 18% CV; log(1 + 0.18^2)
+    etalslope_fluid_deficit ~ 0.03189 # Table 2 AM2 IIV 18% CV; log(1 + 0.18^2)
 
     propSd <- 0.36; label("Proportional residual error (fraction)") # Table 2 AM2 'Residual error 36% CV' (square root of the residual variance)
   })
@@ -114,16 +112,16 @@ Otto_2023_aldosterone <- function() {
     }
 
     thalf_signal <- exp(lthalf_signal + etalthalf_signal)
-    beta_fluid_deficit <- exp(lbeta_fluid_deficit + etalbeta_fluid_deficit)
+    slope_fluid_deficit <- exp(lslope_fluid_deficit + etalslope_fluid_deficit)
     kout_signal <- log(2) / thalf_signal
     kout <- log(2) / exp(lthalf)
     kin <- exp(lkin)
     vc <- exp(lvc) * WT
 
     # Signal production equals its loss in the normovolaemic state (signal = 1).
-    signal(0) <- exp(beta_fluid_deficit * deficit_start)
-    d/dt(signal) <- kout_signal * exp(beta_fluid_deficit * fluid_deficit) - kout_signal * signal
-    central(0) <- kin * exp(beta_fluid_deficit * deficit_start) / kout
+    signal(0) <- exp(slope_fluid_deficit * deficit_start)
+    d/dt(signal) <- kout_signal * exp(slope_fluid_deficit * fluid_deficit) - kout_signal * signal
+    central(0) <- kin * exp(slope_fluid_deficit * deficit_start) / kout
     d/dt(central) <- kin * signal - kout * central
 
     Cc <- central / vc

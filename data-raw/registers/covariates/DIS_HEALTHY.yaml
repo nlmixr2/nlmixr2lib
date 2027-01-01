@@ -1,4 +1,5 @@
-names: DIS_HEALTHY
+names:
+- DIS_HEALTHY
 type: binary
 scope: specific
 units: (binary)
@@ -147,6 +148,10 @@ example_models:
 - Watson_2022_tafenoquine.R
 - Yu_2022_polymyxinB.R
 - Chasseloup_2024_bedaquiline.R
+- FDA_2017_cinacalcet.R
+- FDA_2021_ozanimod.R
+- FDA_2021_ozanimod_CC112273.R
+- Willmann_2027_elinzanetant.R
 notes: 'Used when a population PK model pools healthy participants with patients across
   heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.
   Scope: specific because the complement reference category is paper-defined (Nikanjam

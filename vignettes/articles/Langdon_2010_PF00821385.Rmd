@@ -152,7 +152,7 @@ dog_tab <- data.frame(
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lka"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lrbase"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lamp"])),
-    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lpeak"])),
+    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "ltime_peak_neutrophil_surge"])),
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lslope"]))
   )
 )
@@ -180,7 +180,7 @@ hum_tab <- data.frame(
     sprintf("%.3f", exp(hum_ini$est[hum_ini$name == "lka"])),
     sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lrbase"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lamp"])),
-    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lpeak"])),
+    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "ltime_peak_neutrophil_surge"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lslope"]))
   )
 )
@@ -391,15 +391,15 @@ dog and SLOPE = 0.76 bpm/uM-free for human) and shown below.
 
 ```{r fig4, fig.cap = "Typical-value heart-rate change vs. free plasma concentration for the canine and human PD models. SLOPE values are reproduced from Langdon 2010 Tables 1 and 2."}
 free_grid <- tibble(
-  Cc_free_uM = seq(0, 80, by = 0.5)
+  Cc_unbound_uM = seq(0, 80, by = 0.5)
 )
 fig4 <- bind_rows(
   free_grid |> mutate(species = "Beagle dog",
-                      d_hr     = 1.76 * Cc_free_uM),
+                      d_hr     = 1.76 * Cc_unbound_uM),
   free_grid |> mutate(species = "Human",
-                      d_hr     = 0.76 * Cc_free_uM)
+                      d_hr     = 0.76 * Cc_unbound_uM)
 )
-ggplot(fig4, aes(Cc_free_uM, d_hr, colour = species)) +
+ggplot(fig4, aes(Cc_unbound_uM, d_hr, colour = species)) +
   geom_line(linewidth = 0.8) +
   scale_colour_manual(values = c("Beagle dog" = "#1f77b4",
                                  "Human"      = "#2ca02c")) +

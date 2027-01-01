@@ -181,6 +181,47 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     notes = "No subject-level data were fitted: every value is taken from an independent study. The paper simulates groups of 300 virtual patients sharing an adherence level (10-100%), a probability of taking a dose after a missed dose (PIM, 5-100% in 5% steps, weighted per adherence level by Table S1) and an infection phase (acute or chronic; 90% chronic assumed for the clinical comparison), with 1,200-12,000 virtual patients per adherence level. Setpoint viral loads follow the Rosenbloom 2012 Suppl. Fig. 2a distribution."
   )
 
+  paper_specific_parameters <- c(
+    "a_total",
+    "kl_efv",
+    "kl_tfv",
+    "kl_ftc",
+    "di_efv_tfv",
+    "di_efv_ftc",
+    "di_tfv_ftc",
+    "s_k103n",
+    "u_k103n",
+    "sf_ic50_k103n_efv",
+    "coef_hill_k103n_efv",
+    "s_y181c",
+    "u_y181c",
+    "sf_ic50_y181c_efv",
+    "coef_hill_y181c_efv",
+    "s_g190s",
+    "u_g190s",
+    "sf_ic50_g190s_efv",
+    "coef_hill_g190s_efv",
+    "s_m184v",
+    "u_m184v",
+    "sf_ic50_m184v_ftc",
+    "coef_hill_m184v_ftc",
+    "sf_ic50_m184v_tfv",
+    "coef_hill_m184v_tfv",
+    "s_k65r",
+    "u_k65r",
+    "sf_ic50_k65r_ftc",
+    "coef_hill_k65r_ftc",
+    "sf_ic50_k65r_tfv",
+    "coef_hill_k65r_tfv",
+    "lr_chronic",
+    "lrsd_chronic",
+    "lr_acute",
+    "lrsd_acute",
+    "acute_phase",
+    "cells_per_copy",
+    "start_suppressed"
+  )
+
   ini({
     # ---- Efavirenz PK: one-compartment, first-order absorption (Sanchez 2011 base model) ----
     lka <- fixed(log(0.3)); label("Efavirenz absorption rate constant ka (1/h)")  # Supplement 'Summary of parameter values': ka = 0.3 h^-1
@@ -222,28 +263,28 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     # ---- Resistance mutations (Rosenbloom 2012 Suppl. Table 3: cost s, mutation probability u, IC50 fold-change rho, slope change sigma) ----
     s_k103n <- fixed(0.3); label("Fitness cost of K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N s = 0.3
     u_k103n <- fixed(1.5e-06); label("Probability of de novo K103N per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N u = 1.5e-06
-    rho_k103n_efv <- fixed(85); label("EFV IC50 fold-change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV rho = 85
-    sigma_k103n_efv <- fixed(-0.17); label("EFV Hill-slope change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV sigma = -0.17
+    sf_ic50_k103n_efv <- fixed(85); label("EFV IC50 fold-change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV rho = 85
+    coef_hill_k103n_efv <- fixed(-0.17); label("EFV Hill-slope change for K103N (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K103N / EFV sigma = -0.17
     s_y181c <- fixed(0.26); label("Fitness cost of Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C s = 0.26
     u_y181c <- fixed(1.1e-05); label("Probability of de novo Y181C per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C u = 1.1e-05
-    rho_y181c_efv <- fixed(2.6); label("EFV IC50 fold-change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV rho = 2.6
-    sigma_y181c_efv <- fixed(-0.11); label("EFV Hill-slope change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV sigma = -0.11
+    sf_ic50_y181c_efv <- fixed(2.6); label("EFV IC50 fold-change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV rho = 2.6
+    coef_hill_y181c_efv <- fixed(-0.11); label("EFV Hill-slope change for Y181C (unitless)")  # Rosenbloom 2012 Suppl. Table 3: Y181C / EFV sigma = -0.11
     s_g190s <- fixed(0.79); label("Fitness cost of G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S s = 0.79
     u_g190s <- fixed(2.2e-05); label("Probability of de novo G190S per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S u = 2.2e-05
-    rho_g190s_efv <- fixed(70); label("EFV IC50 fold-change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV rho = 70
-    sigma_g190s_efv <- fixed(-0.40); label("EFV Hill-slope change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV sigma = -0.40
+    sf_ic50_g190s_efv <- fixed(70); label("EFV IC50 fold-change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV rho = 70
+    coef_hill_g190s_efv <- fixed(-0.40); label("EFV Hill-slope change for G190S (unitless)")  # Rosenbloom 2012 Suppl. Table 3: G190S / EFV sigma = -0.40
     s_m184v <- fixed(0.46); label("Fitness cost of M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V s = 0.46
     u_m184v <- fixed(1.1e-05); label("Probability of de novo M184V per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V u = 1.1e-05
-    rho_m184v_ftc <- fixed(1186); label("FTC IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC rho = 1186
-    sigma_m184v_ftc <- fixed(-0.49); label("FTC Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC sigma = -0.49
-    rho_m184v_tfv <- fixed(3); label("TFV IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF rho = 3
-    sigma_m184v_tfv <- fixed(-0.27); label("TFV Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF sigma = -0.27
+    sf_ic50_m184v_ftc <- fixed(1186); label("FTC IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC rho = 1186
+    coef_hill_m184v_ftc <- fixed(-0.49); label("FTC Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / FTC sigma = -0.49
+    sf_ic50_m184v_tfv <- fixed(3); label("TFV IC50 fold-change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF rho = 3
+    coef_hill_m184v_tfv <- fixed(-0.27); label("TFV Hill-slope change for M184V (unitless)")  # Rosenbloom 2012 Suppl. Table 3: M184V / TDF sigma = -0.27
     s_k65r <- fixed(0.41); label("Fitness cost of K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R s = 0.41
     u_k65r <- fixed(1.1e-05); label("Probability of de novo K65R per infection (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R u = 1.1e-05
-    rho_k65r_ftc <- fixed(29); label("FTC IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC rho = 29
-    sigma_k65r_ftc <- fixed(-0.04); label("FTC Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC sigma = -0.04
-    rho_k65r_tfv <- fixed(43); label("TFV IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF rho = 43
-    sigma_k65r_tfv <- fixed(0.00); label("TFV Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF sigma = 0.00
+    sf_ic50_k65r_ftc <- fixed(29); label("FTC IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC rho = 29
+    coef_hill_k65r_ftc <- fixed(-0.04); label("FTC Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / FTC sigma = -0.04
+    sf_ic50_k65r_tfv <- fixed(43); label("TFV IC50 fold-change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF rho = 43
+    coef_hill_k65r_tfv <- fixed(0.00); label("TFV Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF sigma = 0.00
     
     # ---- Within-host viral dynamics ----
     lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
@@ -251,9 +292,9 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
-    tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
-    dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
-    atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
+    tdelay_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
+    kdeath_infected <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
+    a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     
@@ -304,7 +345,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     lic50i_ftc <- lic50_ftc + etalic50_ftc
     # viral expansion rate r (1/day): log-normal, phase-specific mean and SD; R0 = (1 + r / dy) * exp(r * tau)
     rgrowth <- exp((1 - acute_phase) * lr_chronic + acute_phase * lr_acute + etalr * ((1 - acute_phase) * lrsd_chronic + acute_phase * lrsd_acute))
-    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tau_ecl)
+    r0 <- (1 + rgrowth / kdeath_infected) * exp(rgrowth * tdelay_ecl)
     # strain replicative fitness (1 - s); double mutants: midpoint of min and product of the single-mutant fitnesses
     fit_wt <- 1
     fit_k103n <- (1 - s_k103n)
@@ -339,54 +380,54 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     w_g190s_m184v <- u_g190s * u_m184v / (1 - fit_g190s_m184v)
     w_g190s_k65r <- u_g190s * u_k65r / (1 - fit_g190s_k65r)
     w_m184v_k65r <- u_m184v * u_k65r / (1 - fit_m184v_k65r)
-    wtot <- w_wt + w_k103n + w_y181c + w_g190s + w_m184v + w_k65r + w_k103n_y181c + w_k103n_g190s + w_k103n_m184v + w_k103n_k65r + w_y181c_g190s + w_y181c_m184v + w_y181c_k65r + w_g190s_m184v + w_g190s_k65r + w_m184v_k65r
-    f_wt <- w_wt / wtot
-    f_k103n <- w_k103n / wtot
-    f_y181c <- w_y181c / wtot
-    f_g190s <- w_g190s / wtot
-    f_m184v <- w_m184v / wtot
-    f_k65r <- w_k65r / wtot
-    f_k103n_y181c <- w_k103n_y181c / wtot
-    f_k103n_g190s <- w_k103n_g190s / wtot
-    f_k103n_m184v <- w_k103n_m184v / wtot
-    f_k103n_k65r <- w_k103n_k65r / wtot
-    f_y181c_g190s <- w_y181c_g190s / wtot
-    f_y181c_m184v <- w_y181c_m184v / wtot
-    f_y181c_k65r <- w_y181c_k65r / wtot
-    f_g190s_m184v <- w_g190s_m184v / wtot
-    f_g190s_k65r <- w_g190s_k65r / wtot
-    f_m184v_k65r <- w_m184v_k65r / wtot
+    w_total <- w_wt + w_k103n + w_y181c + w_g190s + w_m184v + w_k65r + w_k103n_y181c + w_k103n_g190s + w_k103n_m184v + w_k103n_k65r + w_y181c_g190s + w_y181c_m184v + w_y181c_k65r + w_g190s_m184v + w_g190s_k65r + w_m184v_k65r
+    f_wt <- w_wt / w_total
+    f_k103n <- w_k103n / w_total
+    f_y181c <- w_y181c / w_total
+    f_g190s <- w_g190s / w_total
+    f_m184v <- w_m184v / w_total
+    f_k65r <- w_k65r / w_total
+    f_k103n_y181c <- w_k103n_y181c / w_total
+    f_k103n_g190s <- w_k103n_g190s / w_total
+    f_k103n_m184v <- w_k103n_m184v / w_total
+    f_k103n_k65r <- w_k103n_k65r / w_total
+    f_y181c_g190s <- w_y181c_g190s / w_total
+    f_y181c_m184v <- w_y181c_m184v / w_total
+    f_y181c_k65r <- w_y181c_k65r / w_total
+    f_g190s_m184v <- w_g190s_m184v / w_total
+    f_g190s_k65r <- w_g190s_k65r / w_total
+    f_m184v_k65r <- w_m184v_k65r / w_total
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
-    lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0tot <- (1 - start_suppressed) * setpoint + start_suppressed * atot / dy
+    lambda <- setpoint * kdeath_infected * r0 / (r0 - 1)
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / kdeath_infected
 
     # ---- Delay terms: state and concentration one eclipse period (tau) earlier ----
     # delay() returns the initial condition before t = 0. Before t = tau the lagged
     # concentration is 0 for a treatment-naive start and equals the current one for a
     # start on established once-daily therapy, whose profile repeats every 24 h.
-    clag_efv <- delay(central, tau_ecl) / vc
-    clag_tfv <- delay(central_tfv, tau_ecl) / vc_tfv
-    clag_ftc <- delay(central_ftc, tau_ecl) / vc_ftc
-    c_efv_lag <- (t >= tau_ecl) * clag_efv + (t < tau_ecl) * start_suppressed * Cc
-    c_tfv_lag <- (t >= tau_ecl) * clag_tfv + (t < tau_ecl) * start_suppressed * Cc_tfv
-    c_ftc_lag <- (t >= tau_ecl) * clag_ftc + (t < tau_ecl) * start_suppressed * Cc_ftc
-    ylag_wt <- delay(inf_wt, tau_ecl)
-    ylag_k103n <- delay(inf_k103n, tau_ecl)
-    ylag_y181c <- delay(inf_y181c, tau_ecl)
-    ylag_g190s <- delay(inf_g190s, tau_ecl)
-    ylag_m184v <- delay(inf_m184v, tau_ecl)
-    ylag_k65r <- delay(inf_k65r, tau_ecl)
-    ylag_k103n_y181c <- delay(inf_k103n_y181c, tau_ecl)
-    ylag_k103n_g190s <- delay(inf_k103n_g190s, tau_ecl)
-    ylag_k103n_m184v <- delay(inf_k103n_m184v, tau_ecl)
-    ylag_k103n_k65r <- delay(inf_k103n_k65r, tau_ecl)
-    ylag_y181c_g190s <- delay(inf_y181c_g190s, tau_ecl)
-    ylag_y181c_m184v <- delay(inf_y181c_m184v, tau_ecl)
-    ylag_y181c_k65r <- delay(inf_y181c_k65r, tau_ecl)
-    ylag_g190s_m184v <- delay(inf_g190s_m184v, tau_ecl)
-    ylag_g190s_k65r <- delay(inf_g190s_k65r, tau_ecl)
-    ylag_m184v_k65r <- delay(inf_m184v_k65r, tau_ecl)
+    clag_efv <- delay(central, tdelay_ecl) / vc
+    clag_tfv <- delay(central_tfv, tdelay_ecl) / vc_tfv
+    clag_ftc <- delay(central_ftc, tdelay_ecl) / vc_ftc
+    c_efv_lag <- (t >= tdelay_ecl) * clag_efv + (t < tdelay_ecl) * start_suppressed * Cc
+    c_tfv_lag <- (t >= tdelay_ecl) * clag_tfv + (t < tdelay_ecl) * start_suppressed * Cc_tfv
+    c_ftc_lag <- (t >= tdelay_ecl) * clag_ftc + (t < tdelay_ecl) * start_suppressed * Cc_ftc
+    ylag_wt <- delay(inf_wt, tdelay_ecl)
+    ylag_k103n <- delay(inf_k103n, tdelay_ecl)
+    ylag_y181c <- delay(inf_y181c, tdelay_ecl)
+    ylag_g190s <- delay(inf_g190s, tdelay_ecl)
+    ylag_m184v <- delay(inf_m184v, tdelay_ecl)
+    ylag_k65r <- delay(inf_k65r, tdelay_ecl)
+    ylag_k103n_y181c <- delay(inf_k103n_y181c, tdelay_ecl)
+    ylag_k103n_g190s <- delay(inf_k103n_g190s, tdelay_ecl)
+    ylag_k103n_m184v <- delay(inf_k103n_m184v, tdelay_ecl)
+    ylag_k103n_k65r <- delay(inf_k103n_k65r, tdelay_ecl)
+    ylag_y181c_g190s <- delay(inf_y181c_g190s, tdelay_ecl)
+    ylag_y181c_m184v <- delay(inf_y181c_m184v, tdelay_ecl)
+    ylag_y181c_k65r <- delay(inf_y181c_k65r, tdelay_ecl)
+    ylag_g190s_m184v <- delay(inf_g190s_m184v, tdelay_ecl)
+    ylag_g190s_k65r <- delay(inf_g190s_k65r, tdelay_ecl)
+    ylag_m184v_k65r <- delay(inf_m184v_k65r, tdelay_ecl)
 
     # ---- Drug effect at the infection time t - tau ----
     # strain wt
@@ -404,7 +445,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -428,13 +469,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_wt <- expit(-uc)
     }
     rx_wt <- r0 * fit_wt * ufr_wt
     # strain k103n
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 1)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 1)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -447,7 +488,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -471,13 +512,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n <- expit(-uc)
     }
     rx_k103n <- r0 * fit_k103n * ufr_k103n
     # strain y181c
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 1)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 1)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -490,7 +531,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -514,13 +555,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c <- expit(-uc)
     }
     rx_y181c <- r0 * fit_y181c * ufr_y181c
     # strain g190s
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 1)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 1)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -533,7 +574,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -557,17 +598,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s <- expit(-uc)
     }
     rx_g190s <- r0 * fit_g190s * ufr_g190s
     # strain m184v
     n1 <- hill_efv * (1 + 0)
     if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 1)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 1)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 1)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 1)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_m184v <- 1
     } else {
@@ -576,7 +617,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -600,17 +641,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_m184v <- expit(-uc)
     }
     rx_m184v <- r0 * fit_m184v * ufr_m184v
     # strain k65r
     n1 <- hill_efv * (1 + 0)
     if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 1)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 1)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 1)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 1)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k65r <- 1
     } else {
@@ -619,7 +660,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -643,13 +684,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k65r <- expit(-uc)
     }
     rx_k65r <- r0 * fit_k65r * ufr_k65r
     # strain k103n_y181c
-    n1 <- hill_efv * (1 + (sigma_k103n_efv + sigma_y181c_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_k103n_efv * rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv + coef_hill_y181c_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_k103n_efv * sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -662,7 +703,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -686,13 +727,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_y181c <- expit(-uc)
     }
     rx_k103n_y181c <- r0 * fit_k103n_y181c * ufr_k103n_y181c
     # strain k103n_g190s
-    n1 <- hill_efv * (1 + (sigma_k103n_efv + sigma_g190s_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_k103n_efv * rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv + coef_hill_g190s_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_k103n_efv * sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -705,7 +746,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -729,17 +770,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_g190s <- expit(-uc)
     }
     rx_k103n_g190s <- r0 * fit_k103n_g190s * ufr_k103n_g190s
     # strain k103n_m184v
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k103n_m184v <- 1
     } else {
@@ -748,7 +789,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -772,17 +813,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_m184v <- expit(-uc)
     }
     rx_k103n_m184v <- r0 * fit_k103n_m184v * ufr_k103n_m184v
     # strain k103n_k65r
-    n1 <- hill_efv * (1 + (sigma_k103n_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_k103n_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_k103n_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_k103n_k65r <- 1
     } else {
@@ -791,7 +832,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -815,13 +856,13 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_k103n_k65r <- expit(-uc)
     }
     rx_k103n_k65r <- r0 * fit_k103n_k65r * ufr_k103n_k65r
     # strain y181c_g190s
-    n1 <- hill_efv * (1 + (sigma_y181c_efv + sigma_g190s_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_y181c_efv * rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv + coef_hill_g190s_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_y181c_efv * sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
     n2 <- hill_tfv * (1 + 0)
     if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(1) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
     n3 <- hill_ftc * (1 + 0)
@@ -834,7 +875,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -858,17 +899,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_g190s <- expit(-uc)
     }
     rx_y181c_g190s <- r0 * fit_y181c_g190s * ufr_y181c_g190s
     # strain y181c_m184v
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_y181c_m184v <- 1
     } else {
@@ -877,7 +918,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -901,17 +942,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_m184v <- expit(-uc)
     }
     rx_y181c_m184v <- r0 * fit_y181c_m184v * ufr_y181c_m184v
     # strain y181c_k65r
-    n1 <- hill_efv * (1 + (sigma_y181c_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_y181c_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_y181c_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_y181c_k65r <- 1
     } else {
@@ -920,7 +961,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -944,17 +985,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_y181c_k65r <- expit(-uc)
     }
     rx_y181c_k65r <- r0 * fit_y181c_k65r * ufr_y181c_k65r
     # strain g190s_m184v
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_m184v_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_m184v_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_g190s_m184v <- 1
     } else {
@@ -963,7 +1004,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -987,17 +1028,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s_m184v <- expit(-uc)
     }
     rx_g190s_m184v <- r0 * fit_g190s_m184v * ufr_g190s_m184v
     # strain g190s_k65r
-    n1 <- hill_efv * (1 + (sigma_g190s_efv) / 2)
-    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(rho_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_k65r_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_k65r_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n1 <- hill_efv * (1 + (coef_hill_g190s_efv) / 2)
+    if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(sf_ic50_g190s_efv) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_k65r_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_k65r_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_g190s_k65r <- 1
     } else {
@@ -1006,7 +1047,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1030,17 +1071,17 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_g190s_k65r <- expit(-uc)
     }
     rx_g190s_k65r <- r0 * fit_g190s_k65r * ufr_g190s_k65r
     # strain m184v_k65r
     n1 <- hill_efv * (1 + 0)
     if (c_efv_lag > 0) { p1 <- 1; z1 <- n1 * (log(c_efv_lag) - log(1) - lic50i_efv - log(kp_efv) - log(kl_efv)) } else { p1 <- 0; z1 <- 0 }
-    n2 <- hill_tfv * (1 + (sigma_m184v_tfv + sigma_k65r_tfv) / 2)
-    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(rho_m184v_tfv * rho_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
-    n3 <- hill_ftc * (1 + (sigma_m184v_ftc + sigma_k65r_ftc) / 2)
-    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(rho_m184v_ftc * rho_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
+    n2 <- hill_tfv * (1 + (coef_hill_m184v_tfv + coef_hill_k65r_tfv) / 2)
+    if (c_tfv_lag > 0) { p2 <- 1; z2 <- n2 * (log(c_tfv_lag) - log(sf_ic50_m184v_tfv * sf_ic50_k65r_tfv) - lic50i_tfv - log(kp_tfv) - log(kl_tfv)) } else { p2 <- 0; z2 <- 0 }
+    n3 <- hill_ftc * (1 + (coef_hill_m184v_ftc + coef_hill_k65r_ftc) / 2)
+    if (c_ftc_lag > 0) { p3 <- 1; z3 <- n3 * (log(c_ftc_lag) - log(sf_ic50_m184v_ftc * sf_ic50_k65r_ftc) - lic50i_ftc - log(kp_ftc) - log(kl_ftc)) } else { p3 <- 0; z3 <- 0 }
     if (p1 + p2 + p3 < 0.5) {
       ufr_m184v_k65r <- 1
     } else {
@@ -1049,7 +1090,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p1 > 0.5) { if (z1 > 30) { sb <- sb + z1 } else { sb <- sb + log1p(exp(z1)) } }
       if (p2 > 0.5) { if (z2 > 30) { sb <- sb + z2 } else { sb <- sb + log1p(exp(z2)) } }
       if (p3 > 0.5) { if (z3 > 30) { sb <- sb + z3 } else { sb <- sb + log1p(exp(z3)) } }
-      if (sb > 30) { ub <- sb } else { ub <- log(expm1(sb)) }
+      if (sb > 30) { log_odds_bliss <- sb } else { log_odds_bliss <- log(expm1(sb)) }
       # Loewe additivity: root of sum_j exp((z_j - x) / n_j) = 1 (Newton from the largest single-drug root)
       xl <- -1e10
       if (p1 > 0.5) { xl <- max(xl, z1) }
@@ -1073,65 +1114,65 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
       if (p3 > 0.5) { f3 <- expit(z3) }
       wsum <- f1 * f2 + f1 * f3 + f2 * f3
       if (wsum > 0) { dicomb <- (f1 * f2 * di_efv_tfv + f1 * f3 * di_efv_ftc + f2 * f3 * di_tfv_ftc) / wsum } else { dicomb <- 0 }
-      uc <- xl + dicomb * (ub - xl)
+      uc <- xl + dicomb * (log_odds_bliss - xl)
       ufr_m184v_k65r <- expit(-uc)
     }
     rx_m184v_k65r <- r0 * fit_m184v_k65r * ufr_m184v_k65r
 
     # ---- Productively infected cells (supplement boxed delay equation + de novo mutation transfer) ----
-    yden <- lambda + dy * (rx_wt * ylag_wt + rx_k103n * ylag_k103n + rx_y181c * ylag_y181c + rx_g190s * ylag_g190s + rx_m184v * ylag_m184v + rx_k65r * ylag_k65r + rx_k103n_y181c * ylag_k103n_y181c + rx_k103n_g190s * ylag_k103n_g190s + rx_k103n_m184v * ylag_k103n_m184v + rx_k103n_k65r * ylag_k103n_k65r + rx_y181c_g190s * ylag_y181c_g190s + rx_y181c_m184v * ylag_y181c_m184v + rx_y181c_k65r * ylag_y181c_k65r + rx_g190s_m184v * ylag_g190s_m184v + rx_g190s_k65r * ylag_g190s_k65r + rx_m184v_k65r * ylag_m184v_k65r)
-    ninf_wt <- dy * lambda * rx_wt * ylag_wt / yden
-    ninf_k103n <- dy * lambda * rx_k103n * ylag_k103n / yden
-    ninf_y181c <- dy * lambda * rx_y181c * ylag_y181c / yden
-    ninf_g190s <- dy * lambda * rx_g190s * ylag_g190s / yden
-    ninf_m184v <- dy * lambda * rx_m184v * ylag_m184v / yden
-    ninf_k65r <- dy * lambda * rx_k65r * ylag_k65r / yden
-    ninf_k103n_y181c <- dy * lambda * rx_k103n_y181c * ylag_k103n_y181c / yden
-    ninf_k103n_g190s <- dy * lambda * rx_k103n_g190s * ylag_k103n_g190s / yden
-    ninf_k103n_m184v <- dy * lambda * rx_k103n_m184v * ylag_k103n_m184v / yden
-    ninf_k103n_k65r <- dy * lambda * rx_k103n_k65r * ylag_k103n_k65r / yden
-    ninf_y181c_g190s <- dy * lambda * rx_y181c_g190s * ylag_y181c_g190s / yden
-    ninf_y181c_m184v <- dy * lambda * rx_y181c_m184v * ylag_y181c_m184v / yden
-    ninf_y181c_k65r <- dy * lambda * rx_y181c_k65r * ylag_y181c_k65r / yden
-    ninf_g190s_m184v <- dy * lambda * rx_g190s_m184v * ylag_g190s_m184v / yden
-    ninf_g190s_k65r <- dy * lambda * rx_g190s_k65r * ylag_g190s_k65r / yden
-    ninf_m184v_k65r <- dy * lambda * rx_m184v_k65r * ylag_m184v_k65r / yden
-    d/dt(inf_wt) <- atot * f_wt - dy * inf_wt + ninf_wt * (1 - (u_k103n + u_y181c + u_g190s + u_m184v + u_k65r))
-    d/dt(inf_k103n) <- atot * f_k103n - dy * inf_k103n + ninf_k103n * (1 - (u_y181c + u_g190s + u_m184v + u_k65r)) + u_k103n * ninf_wt
-    d/dt(inf_y181c) <- atot * f_y181c - dy * inf_y181c + ninf_y181c * (1 - (u_k103n + u_g190s + u_m184v + u_k65r)) + u_y181c * ninf_wt
-    d/dt(inf_g190s) <- atot * f_g190s - dy * inf_g190s + ninf_g190s * (1 - (u_k103n + u_y181c + u_m184v + u_k65r)) + u_g190s * ninf_wt
-    d/dt(inf_m184v) <- atot * f_m184v - dy * inf_m184v + ninf_m184v * (1 - (u_k103n + u_y181c + u_g190s + u_k65r)) + u_m184v * ninf_wt
-    d/dt(inf_k65r) <- atot * f_k65r - dy * inf_k65r + ninf_k65r * (1 - (u_k103n + u_y181c + u_g190s + u_m184v)) + u_k65r * ninf_wt
-    d/dt(inf_k103n_y181c) <- atot * f_k103n_y181c - dy * inf_k103n_y181c + ninf_k103n_y181c * (1 - (0)) + u_y181c * ninf_k103n + u_k103n * ninf_y181c
-    d/dt(inf_k103n_g190s) <- atot * f_k103n_g190s - dy * inf_k103n_g190s + ninf_k103n_g190s * (1 - (0)) + u_g190s * ninf_k103n + u_k103n * ninf_g190s
-    d/dt(inf_k103n_m184v) <- atot * f_k103n_m184v - dy * inf_k103n_m184v + ninf_k103n_m184v * (1 - (0)) + u_m184v * ninf_k103n + u_k103n * ninf_m184v
-    d/dt(inf_k103n_k65r) <- atot * f_k103n_k65r - dy * inf_k103n_k65r + ninf_k103n_k65r * (1 - (0)) + u_k65r * ninf_k103n + u_k103n * ninf_k65r
-    d/dt(inf_y181c_g190s) <- atot * f_y181c_g190s - dy * inf_y181c_g190s + ninf_y181c_g190s * (1 - (0)) + u_g190s * ninf_y181c + u_y181c * ninf_g190s
-    d/dt(inf_y181c_m184v) <- atot * f_y181c_m184v - dy * inf_y181c_m184v + ninf_y181c_m184v * (1 - (0)) + u_m184v * ninf_y181c + u_y181c * ninf_m184v
-    d/dt(inf_y181c_k65r) <- atot * f_y181c_k65r - dy * inf_y181c_k65r + ninf_y181c_k65r * (1 - (0)) + u_k65r * ninf_y181c + u_y181c * ninf_k65r
-    d/dt(inf_g190s_m184v) <- atot * f_g190s_m184v - dy * inf_g190s_m184v + ninf_g190s_m184v * (1 - (0)) + u_m184v * ninf_g190s + u_g190s * ninf_m184v
-    d/dt(inf_g190s_k65r) <- atot * f_g190s_k65r - dy * inf_g190s_k65r + ninf_g190s_k65r * (1 - (0)) + u_k65r * ninf_g190s + u_g190s * ninf_k65r
-    d/dt(inf_m184v_k65r) <- atot * f_m184v_k65r - dy * inf_m184v_k65r + ninf_m184v_k65r * (1 - (0)) + u_k65r * ninf_m184v + u_m184v * ninf_k65r
-    inf_wt(0) <- y0tot * f_wt
-    inf_k103n(0) <- y0tot * f_k103n
-    inf_y181c(0) <- y0tot * f_y181c
-    inf_g190s(0) <- y0tot * f_g190s
-    inf_m184v(0) <- y0tot * f_m184v
-    inf_k65r(0) <- y0tot * f_k65r
-    inf_k103n_y181c(0) <- y0tot * f_k103n_y181c
-    inf_k103n_g190s(0) <- y0tot * f_k103n_g190s
-    inf_k103n_m184v(0) <- y0tot * f_k103n_m184v
-    inf_k103n_k65r(0) <- y0tot * f_k103n_k65r
-    inf_y181c_g190s(0) <- y0tot * f_y181c_g190s
-    inf_y181c_m184v(0) <- y0tot * f_y181c_m184v
-    inf_y181c_k65r(0) <- y0tot * f_y181c_k65r
-    inf_g190s_m184v(0) <- y0tot * f_g190s_m184v
-    inf_g190s_k65r(0) <- y0tot * f_g190s_k65r
-    inf_m184v_k65r(0) <- y0tot * f_m184v_k65r
+    yden <- lambda + kdeath_infected * (rx_wt * ylag_wt + rx_k103n * ylag_k103n + rx_y181c * ylag_y181c + rx_g190s * ylag_g190s + rx_m184v * ylag_m184v + rx_k65r * ylag_k65r + rx_k103n_y181c * ylag_k103n_y181c + rx_k103n_g190s * ylag_k103n_g190s + rx_k103n_m184v * ylag_k103n_m184v + rx_k103n_k65r * ylag_k103n_k65r + rx_y181c_g190s * ylag_y181c_g190s + rx_y181c_m184v * ylag_y181c_m184v + rx_y181c_k65r * ylag_y181c_k65r + rx_g190s_m184v * ylag_g190s_m184v + rx_g190s_k65r * ylag_g190s_k65r + rx_m184v_k65r * ylag_m184v_k65r)
+    ninf_wt <- kdeath_infected * lambda * rx_wt * ylag_wt / yden
+    ninf_k103n <- kdeath_infected * lambda * rx_k103n * ylag_k103n / yden
+    ninf_y181c <- kdeath_infected * lambda * rx_y181c * ylag_y181c / yden
+    ninf_g190s <- kdeath_infected * lambda * rx_g190s * ylag_g190s / yden
+    ninf_m184v <- kdeath_infected * lambda * rx_m184v * ylag_m184v / yden
+    ninf_k65r <- kdeath_infected * lambda * rx_k65r * ylag_k65r / yden
+    ninf_k103n_y181c <- kdeath_infected * lambda * rx_k103n_y181c * ylag_k103n_y181c / yden
+    ninf_k103n_g190s <- kdeath_infected * lambda * rx_k103n_g190s * ylag_k103n_g190s / yden
+    ninf_k103n_m184v <- kdeath_infected * lambda * rx_k103n_m184v * ylag_k103n_m184v / yden
+    ninf_k103n_k65r <- kdeath_infected * lambda * rx_k103n_k65r * ylag_k103n_k65r / yden
+    ninf_y181c_g190s <- kdeath_infected * lambda * rx_y181c_g190s * ylag_y181c_g190s / yden
+    ninf_y181c_m184v <- kdeath_infected * lambda * rx_y181c_m184v * ylag_y181c_m184v / yden
+    ninf_y181c_k65r <- kdeath_infected * lambda * rx_y181c_k65r * ylag_y181c_k65r / yden
+    ninf_g190s_m184v <- kdeath_infected * lambda * rx_g190s_m184v * ylag_g190s_m184v / yden
+    ninf_g190s_k65r <- kdeath_infected * lambda * rx_g190s_k65r * ylag_g190s_k65r / yden
+    ninf_m184v_k65r <- kdeath_infected * lambda * rx_m184v_k65r * ylag_m184v_k65r / yden
+    d/dt(inf_wt) <- a_total * f_wt - kdeath_infected * inf_wt + ninf_wt * (1 - (u_k103n + u_y181c + u_g190s + u_m184v + u_k65r))
+    d/dt(inf_k103n) <- a_total * f_k103n - kdeath_infected * inf_k103n + ninf_k103n * (1 - (u_y181c + u_g190s + u_m184v + u_k65r)) + u_k103n * ninf_wt
+    d/dt(inf_y181c) <- a_total * f_y181c - kdeath_infected * inf_y181c + ninf_y181c * (1 - (u_k103n + u_g190s + u_m184v + u_k65r)) + u_y181c * ninf_wt
+    d/dt(inf_g190s) <- a_total * f_g190s - kdeath_infected * inf_g190s + ninf_g190s * (1 - (u_k103n + u_y181c + u_m184v + u_k65r)) + u_g190s * ninf_wt
+    d/dt(inf_m184v) <- a_total * f_m184v - kdeath_infected * inf_m184v + ninf_m184v * (1 - (u_k103n + u_y181c + u_g190s + u_k65r)) + u_m184v * ninf_wt
+    d/dt(inf_k65r) <- a_total * f_k65r - kdeath_infected * inf_k65r + ninf_k65r * (1 - (u_k103n + u_y181c + u_g190s + u_m184v)) + u_k65r * ninf_wt
+    d/dt(inf_k103n_y181c) <- a_total * f_k103n_y181c - kdeath_infected * inf_k103n_y181c + ninf_k103n_y181c * (1 - (0)) + u_y181c * ninf_k103n + u_k103n * ninf_y181c
+    d/dt(inf_k103n_g190s) <- a_total * f_k103n_g190s - kdeath_infected * inf_k103n_g190s + ninf_k103n_g190s * (1 - (0)) + u_g190s * ninf_k103n + u_k103n * ninf_g190s
+    d/dt(inf_k103n_m184v) <- a_total * f_k103n_m184v - kdeath_infected * inf_k103n_m184v + ninf_k103n_m184v * (1 - (0)) + u_m184v * ninf_k103n + u_k103n * ninf_m184v
+    d/dt(inf_k103n_k65r) <- a_total * f_k103n_k65r - kdeath_infected * inf_k103n_k65r + ninf_k103n_k65r * (1 - (0)) + u_k65r * ninf_k103n + u_k103n * ninf_k65r
+    d/dt(inf_y181c_g190s) <- a_total * f_y181c_g190s - kdeath_infected * inf_y181c_g190s + ninf_y181c_g190s * (1 - (0)) + u_g190s * ninf_y181c + u_y181c * ninf_g190s
+    d/dt(inf_y181c_m184v) <- a_total * f_y181c_m184v - kdeath_infected * inf_y181c_m184v + ninf_y181c_m184v * (1 - (0)) + u_m184v * ninf_y181c + u_y181c * ninf_m184v
+    d/dt(inf_y181c_k65r) <- a_total * f_y181c_k65r - kdeath_infected * inf_y181c_k65r + ninf_y181c_k65r * (1 - (0)) + u_k65r * ninf_y181c + u_y181c * ninf_k65r
+    d/dt(inf_g190s_m184v) <- a_total * f_g190s_m184v - kdeath_infected * inf_g190s_m184v + ninf_g190s_m184v * (1 - (0)) + u_m184v * ninf_g190s + u_g190s * ninf_m184v
+    d/dt(inf_g190s_k65r) <- a_total * f_g190s_k65r - kdeath_infected * inf_g190s_k65r + ninf_g190s_k65r * (1 - (0)) + u_k65r * ninf_g190s + u_g190s * ninf_k65r
+    d/dt(inf_m184v_k65r) <- a_total * f_m184v_k65r - kdeath_infected * inf_m184v_k65r + ninf_m184v_k65r * (1 - (0)) + u_k65r * ninf_m184v + u_m184v * ninf_k65r
+    inf_wt(0) <- y0_total * f_wt
+    inf_k103n(0) <- y0_total * f_k103n
+    inf_y181c(0) <- y0_total * f_y181c
+    inf_g190s(0) <- y0_total * f_g190s
+    inf_m184v(0) <- y0_total * f_m184v
+    inf_k65r(0) <- y0_total * f_k65r
+    inf_k103n_y181c(0) <- y0_total * f_k103n_y181c
+    inf_k103n_g190s(0) <- y0_total * f_k103n_g190s
+    inf_k103n_m184v(0) <- y0_total * f_k103n_m184v
+    inf_k103n_k65r(0) <- y0_total * f_k103n_k65r
+    inf_y181c_g190s(0) <- y0_total * f_y181c_g190s
+    inf_y181c_m184v(0) <- y0_total * f_y181c_m184v
+    inf_y181c_k65r(0) <- y0_total * f_y181c_k65r
+    inf_g190s_m184v(0) <- y0_total * f_g190s_m184v
+    inf_g190s_k65r(0) <- y0_total * f_g190s_k65r
+    inf_m184v_k65r(0) <- y0_total * f_m184v_k65r
 
     # ---- Outputs ----
-    ytot <- inf_wt + inf_k103n + inf_y181c + inf_g190s + inf_m184v + inf_k65r + inf_k103n_y181c + inf_k103n_g190s + inf_k103n_m184v + inf_k103n_k65r + inf_y181c_g190s + inf_y181c_m184v + inf_y181c_k65r + inf_g190s_m184v + inf_g190s_k65r + inf_m184v_k65r
-    VL <- ytot / cells_per_copy
-    fmut <- 1 - inf_wt / ytot
+    y_total <- inf_wt + inf_k103n + inf_y181c + inf_g190s + inf_m184v + inf_k65r + inf_k103n_y181c + inf_k103n_g190s + inf_k103n_m184v + inf_k103n_k65r + inf_y181c_g190s + inf_y181c_m184v + inf_y181c_k65r + inf_g190s_m184v + inf_g190s_k65r + inf_m184v_k65r
+    VL <- y_total / cells_per_copy
+    fmut <- 1 - inf_wt / y_total
   })
 }

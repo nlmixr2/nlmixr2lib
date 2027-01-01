@@ -40,7 +40,7 @@
   obs <- data.frame(id = 1L, time = dose_time + 1, evid = 0L, amt = 0, cmt = "Cc", covs)
   events <- rbind(doses, obs)
   events <- events[order(events$time, -events$evid), ]
-  lka2 <- log(log(2) / 1.06) + lka2_shift
+  lka_depot2 <- log(log(2) / 1.06) + lka2_shift
   seen <- new.env(parent = emptyenv())
   seen$warnings <- character()
   seen$error <- NULL
@@ -48,7 +48,7 @@
     tryCatch(
       {
         mod <- rxode2::rxode2(readModelDb("Standing_2008_diclofenac"))
-        rxode2::rxSolve(mod, events, omega = NA, params = c(lka2 = lka2))
+        rxode2::rxSolve(mod, events, omega = NA, params = c(lka_depot2 = lka_depot2))
       },
       error = function(e) {
         seen$error <- conditionMessage(e)

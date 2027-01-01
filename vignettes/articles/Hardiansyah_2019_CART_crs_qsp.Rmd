@@ -342,8 +342,8 @@ exactly, at every time point.
 ```{r mass-balance}
 s1 <- sim[sim$subject == "UPN1", ]
 inert <- solve_subject("UPN1", params = c(
-  lre = log(1e-12), ldcarte = log(1e-12),
-  lrm = log(1e-12), ldcartm = log(1e-12)
+  lkgrow_carte = log(1e-12), ldcarte = log(1e-12),
+  lkgrow_cartm = log(1e-12), ldcartm = log(1e-12)
 ))
 total_cart <- inert$carte_pb + inert$carte_t + inert$cartm_pb + inert$cartm_t
 infused <- ifelse(inert$time < 1, 0.11, ifelse(inert$time < 2, 0.44, 1.10))
@@ -431,22 +431,22 @@ state is identically zero forever.
 ```{r eq7-mutation}
 eq7_printed <- rxode2::rxode2({
   fb <- b_pb / (b_pb + h)
-  d/dt(b_pb) <- kgrow_cll * b_pb - db * b_pb - kbc * carte_pb * b_pb
-  d/dt(carte_pb) <- re * carte_pb * b_pb - dcarte * carte_pb -
-    kin * carte_pb + kout * carte_t -
-    ae * carte_pb * (1 - fb) + am * cartm_pb * fb
-  d/dt(carte_t) <- kin * carte_pb - kout * carte_t
+  d/dt(b_pb) <- kgrow_cll * b_pb - kdeath_cll * b_pb - kkill_cll * carte_pb * b_pb
+  d/dt(carte_pb) <- kgrow_carte * carte_pb * b_pb - dcarte * carte_pb -
+    kin_tissue * carte_pb + kout_tissue * carte_t -
+    ae * carte_pb * (1 - fb) + k_cartm_carte * cartm_pb * fb
+  d/dt(carte_t) <- kin_tissue * carte_pb - kout_tissue * carte_t
   # Eq. 7 exactly as printed in the supplement:
   d/dt(cartm_pb) <- rm_ * cartm_pb - dcartm * cartm_pb -
-    kin * cartm_pb + kout * cartm_t +
-    ae * cartm_pb * (1 - fb) - am * cartm_pb * fb
-  d/dt(cartm_t) <- kin * cartm_pb - kout * cartm_t
+    kin_tissue * cartm_pb + kout_tissue * cartm_t +
+    ae * cartm_pb * (1 - fb) - k_cartm_carte * cartm_pb * fb
+  d/dt(cartm_t) <- kin_tissue * cartm_pb - kout_tissue * cartm_t
 })
 
 pars_printed <- c(
-  kgrow_cll = 9.30e-3, db = 7.60e-3, kbc = 0.19, re = 16.16, dcarte = 23.04,
-  ae = 2.4e-2, am = 1, rm_ = 5.09e-2, dcartm = 4.08e-1,
-  kin = 76.78, kout = 1.84, h = 1e5
+  kgrow_cll = 9.30e-3, kdeath_cll = 7.60e-3, kkill_cll = 0.19, kgrow_carte = 16.16, dcarte = 23.04,
+  ae = 2.4e-2, k_cartm_carte = 1, rm_ = 5.09e-2, dcartm = 4.08e-1,
+  kin_tissue = 76.78, kout_tissue = 1.84, h = 1e5
 )
 out_printed <- rxode2::rxSolve(
   eq7_printed, pars_printed, cart_events(doses[["UPN1"]]),
@@ -526,11 +526,11 @@ disease burden**, not with **administered dose**. Figure 2b simulates 0.5x,
 mult <- c(0.5, 1, 1.5, 2)
 
 sweep_one <- function(subj, m, what) {
-  b0 <- if (what == "burden") uis[[subj]]$theta[["lb0"]] + log(m) else uis[[subj]]$theta[["lb0"]]
+  b0 <- if (what == "burden") uis[[subj]]$theta[["lrbase"]] + log(m) else uis[[subj]]$theta[["lrbase"]]
   d <- if (what == "dose") doses[[subj]] * m else doses[[subj]]
   out <- rxode2::rxSolve(
     uis[[subj]], cart_events(d, times = seq(0, 120, by = 0.1)),
-    params = c(lb0 = b0), useLinCmt = FALSE,
+    params = c(lrbase = b0), useLinCmt = FALSE,
     atol = 1e-12, rtol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
   )
   data.frame(
@@ -673,7 +673,7 @@ UPN1 IL-10 in particular.
   seven parameters per subject, so UPN1 and UPN3 are separate model files
   sharing one structure and one vignette.
 * **Baseline disease burden as a parameter.** `b_pb(0)` is encoded as a
-  fixed model parameter (`lb0`) rather than a covariate column, so no new
+  fixed model parameter (`lrbase`) rather than a covariate column, so no new
   canonical covariate name was introduced.
 * **External validation is not reproduced numerically.** Figure 2a
   (CART Cmax and AUC0-28 against Mueller 2017) and Figures S2-S3 (burden

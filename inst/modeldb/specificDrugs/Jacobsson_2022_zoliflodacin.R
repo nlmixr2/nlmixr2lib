@@ -30,13 +30,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     sep = " "
   )
   vignette <- "Jacobsson_2022_zoliflodacin"
-  paper_specific_parameters <- c(
-    "lkg_s",
-    "lc50_s",
-    "lc50_r",
-    "lic2",
-    "lic3"
-  )
+  paper_specific_parameters <- c("lc50_s", "lc50_r")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -137,7 +131,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     # Hill exponents hill_s and hill_r are kept on the natural scale per
     # convention (NPAG estimates natural-scale positive parameters).
     # -------------------------------------------------------------------------
-    lkg_s <- log(0.68)
+    lkgrow_susceptible <- log(0.68)
     label("Growth rate constant of the susceptible subpopulation Kg-s (1/h)") # Table 2, 'Kg-s (hr-1)' mean = 0.68 (median 0.117, SD 0.591)
     lkgrow_resistant <- log(0.088)
     label("Growth rate constant of the resistant subpopulation Kg-r (1/h)") # Table 2, 'Kg-r (hr-1)' mean = 0.088 (median 0.066, SD 0.050)
@@ -155,9 +149,9 @@ Jacobsson_2022_zoliflodacin <- function() {
     label("Hill constant for resistant subpopulation killing Hr (unitless)") # Table 2, 'Hr' mean = 13.86 (median 5.663, SD 12.78); natural scale in NPAG
     lpopmax <- log(0.261e11)
     label("Maximal bacterial population size POPMAX (CFU/mL)") # Table 2, 'POPMAX (CFU/ml)' mean = 0.261 x 10^11 (median 0.109 x 10^11, SD 0.337 x 10^11)
-    lic2 <- log(8.789e5)
+    lrbase_bact_susceptible <- log(8.789e5)
     label("Initial susceptible bacterial population size IC2 at therapy initiation (CFU/mL)") # Table 2, 'IC2 (CFU/ml)' mean = 8.789 x 10^5 (median 1.066 x 10^5, SD 9.209 x 10^5)
-    lic3 <- log(5.012)
+    lrbase_bact_resistant <- log(5.012)
     label("Initial resistant bacterial population size IC3 at therapy initiation (CFU/mL)") # Table 2, 'IC3 (CFU/ml)' mean = 5.012 (median 3.059, SD 3.769)
 
     # -------------------------------------------------------------------------
@@ -166,7 +160,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     # -------------------------------------------------------------------------
     etalvc ~ 0.671714 # Table 2, 'Vc' SD 1050 on mean 1073 -> log(1 + (1050/1073)^2)
     etalcl ~ 0.614986 # Table 2, 'CL' SD 107.2 on mean 116.3 -> log(1 + (107.2/116.3)^2)
-    etalkg_s ~ 0.562677 # Table 2, 'Kg-s' SD 0.591 on mean 0.68 -> log(1 + (0.591/0.68)^2)
+    etalkgrow_susceptible ~ 0.562677 # Table 2, 'Kg-s' SD 0.591 on mean 0.68 -> log(1 + (0.591/0.68)^2)
     etalkgrow_resistant ~ 0.279774 # Table 2, 'Kg-r' SD 0.050 on mean 0.088 -> log(1 + (0.050/0.088)^2)
     etalkkill_s ~ 0.182418 # Table 2, 'Kkill-s' SD 4.065 on mean 9.087 -> log(1 + (4.065/9.087)^2)
     etalkkill_r ~ 0.659637 # Table 2, 'Kkill-r' SD 1.759 on mean 1.820 -> log(1 + (1.759/1.820)^2)
@@ -175,8 +169,8 @@ Jacobsson_2022_zoliflodacin <- function() {
     etahill_s ~ 0.272139 # Table 2, 'Hs' SD 2.350 on mean 4.202 -> log(1 + (2.350/4.202)^2)
     etahill_r ~ 0.615309 # Table 2, 'Hr' SD 12.78 on mean 13.86 -> log(1 + (12.78/13.86)^2)
     etalpopmax ~ 0.981016 # Table 2, 'POPMAX' SD 0.337e11 on mean 0.261e11 -> log(1 + (0.337/0.261)^2)
-    etalic2 ~ 0.740917 # Table 2, 'IC2' SD 9.209e5 on mean 8.789e5 -> log(1 + (9.209/8.789)^2)
-    etalic3 ~ 0.448203 # Table 2, 'IC3' SD 3.769 on mean 5.012 -> log(1 + (3.769/5.012)^2)
+    etalrbase_bact_susceptible ~ 0.740917 # Table 2, 'IC2' SD 9.209e5 on mean 8.789e5 -> log(1 + (9.209/8.789)^2)
+    etalrbase_bact_resistant ~ 0.448203 # Table 2, 'IC3' SD 3.769 on mean 5.012 -> log(1 + (3.769/5.012)^2)
 
     # -------------------------------------------------------------------------
     # Residual error (not published in Jacobsson 2022).
@@ -186,7 +180,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     # -------------------------------------------------------------------------
     propSd <- fixed(0.028)
     label("Proportional residual SD for free zoliflodacin; LC-MS/MS assay CV taken from Jacobsson 2021 (fraction)") # Inherited from Jacobsson 2021 Methods ('Zoliflodacin Concentration Determination': CV 2.8% at 0.5 mg/L; cited in Jacobsson 2022 Methods)
-    addSd_logtot <- fixed(0)
+    addSd_log_total <- fixed(0)
     label("Additive residual SD on log10 total bacterial burden; not published (log10 CFU/mL)") # Residual error magnitude not published in Jacobsson 2022
     addSd_logres <- fixed(0)
     label("Additive residual SD on log10 resistant bacterial burden; not published (log10 CFU/mL)") # Residual error magnitude not published in Jacobsson 2022
@@ -196,7 +190,7 @@ Jacobsson_2022_zoliflodacin <- function() {
     # 1. Individual parameters
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl)
-    kg_s <- exp(lkg_s + etalkg_s)
+    kgrow_susceptible <- exp(lkgrow_susceptible + etalkgrow_susceptible)
     kg_r <- exp(lkgrow_resistant + etalkgrow_resistant)
     kkill_s <- exp(lkkill_s + etalkkill_s)
     kkill_r <- exp(lkkill_r + etalkkill_r)
@@ -205,8 +199,8 @@ Jacobsson_2022_zoliflodacin <- function() {
     hill_s_i <- hill_s * exp(etahill_s)
     hill_r_i <- hill_r * exp(etahill_r)
     popmax <- exp(lpopmax + etalpopmax)
-    ic2 <- exp(lic2 + etalic2)
-    ic3 <- exp(lic3 + etalic3)
+    rbase_bact_susceptible <- exp(lrbase_bact_susceptible + etalrbase_bact_susceptible)
+    rbase_bact_resistant <- exp(lrbase_bact_resistant + etalrbase_bact_resistant)
 
     # 2. Micro-constant and PK ODE (3-h zero-order infusion into central)
     kel <- cl / vc
@@ -235,18 +229,18 @@ Jacobsson_2022_zoliflodacin <- function() {
     nr <- max(bact_resistant, 0)
     cap <- 1 - (ns + nr) / popmax
 
-    d/dt(bact_susceptible) <- kg_s * ns * cap - kkill_s * ms * ns
+    d/dt(bact_susceptible) <- kgrow_susceptible * ns * cap - kkill_s * ms * ns
     d/dt(bact_resistant) <- kg_r * nr * cap - kkill_r * mr * nr
 
-    bact_susceptible(0) <- ic2
-    bact_resistant(0) <- ic3
+    bact_susceptible(0) <- rbase_bact_susceptible
+    bact_resistant(0) <- rbase_bact_resistant
 
     # 5. Three simultaneously modeled outputs (Supplementary Figure 2A-F)
-    logtot <- log10(ns + nr + 1e-30)
+    log_total <- log10(ns + nr + 1e-30)
     logres <- log10(nr + 1e-30)
 
     Cc ~ prop(propSd)
-    logtot ~ add(addSd_logtot)
+    log_total ~ add(addSd_log_total)
     logres ~ add(addSd_logres)
   })
 }

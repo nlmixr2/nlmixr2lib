@@ -95,7 +95,7 @@ therapy.
 States are integrated as **amounts** (`q_<compartment>_<species>`, in nmol,
 molecules or cells) and the declared-unit value is derived as
 `x_<compartment>_<species>`, as SimBiology does internally. Cell counts are
-molecule counts dimensionally (the platform declares the unit `cell` as
+molecule counts dimensionally (the platform declares the unit `unit_cell` as
 `molecule`), which is what makes the per-cell secretion constants consistent;
 the Avogadro constant `NAVG_nmol` bridges nanomole-denominated binding
 constants and molecule-denominated surface densities.
@@ -133,7 +133,7 @@ whether open or cleaved: every state except `aPDL1cc`.
 | Tumour volume, totals, Hill terms, T cell generations | Rules sheet, repeated assignments |
 | Initial surface densities | Rules sheet, initial assignments |
 | Initial cell counts and concentrations | Species sheet |
-| Units `cell` = molecule and `mU` = mole/litre | the platform's MATLAB code (`immune_oncology_model_NSCLC.m`, popellab QSPIO), which the export does not state |
+| Units `unit_cell` = molecule and `mU` = mole/litre | the platform's MATLAB code (`immune_oncology_model_NSCLC.m`, popellab QSPIO), which the export does not state |
 | Spherical tumour for RECIST diameters; cleavage outside the tumour at 1% | Supplementary Material 1, "Model implementation" |
 | Pre-treatment diameter 3.7 cm; 10 mg/kg every 2 weeks for 400 days | Parameters sheet (`initial_tumour_diameter`); main text, Results |
 | Antibody molar mass 145 kDa and body weight 70 kg | not reported; see Assumptions and deviations |
@@ -562,7 +562,7 @@ that panel is not replicated.
   differ, the export is encoded, as it is what produced the published
   simulations. The differences are listed below.
 * **Units the export does not state.** The platform's MATLAB code defines
-  `cell` as `molecule` and `mU` as `mole/litre`. Without the first, every
+  `unit_cell` as `molecule` and `mU` as `mole/litre`. Without the first, every
   per-cell rate is off by Avogadro's number (`k_ifng_thsec` = 80.3 "1/day" is
   4e-13/3 nmol per cell per day expressed in molecules per cell per day). Both
   are applied, and a dimensional check then passes for all retained

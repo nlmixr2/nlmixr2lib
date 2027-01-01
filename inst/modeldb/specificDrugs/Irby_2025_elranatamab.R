@@ -174,13 +174,13 @@ Irby_2025_elranatamab <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b10",
-    "dos10",
-    "ldos01",
-    "lmat01",
-    "lmet01",
-    "lmet10",
-    "logit_crs"
+    "logit_tr_crs_nocrs",
+    "dos_crs_nocrs",
+    "ldos_nocrs_crs",
+    "lmet_nocrs_crs",
+    "lmet_crs_nocrs",
+    "logitprob_crs",
+    "logit_tr_nocrs_crs"
   )
 
   population <- list(
@@ -215,26 +215,26 @@ Irby_2025_elranatamab <- function() {
     # carry one more significant figure there than Table 2 (0.721 vs 0.72,
     # 0.161 vs 0.16, 0.327 vs 0.33, 0.753 vs 0.75, 0.699 vs 0.70, 0.695 vs
     # 0.69), and every M2 value rounds to its Table 2 entry.
-    b01 <- -5.58; label("Baseline logit of the one-day 0 -> 1 (CRS onset) transition probability (unitless)") # Table 2 LGT01 = -5.58; M2 TVLGT01 = -5.58
-    b10 <- -1.58; label("Baseline logit of the one-day 1 -> 0 (CRS resolution) transition probability (unitless)") # Table 2 LGT10 = -1.58; M2 TVLGT10 = -1.58
-    lmet01 <- log(4.17); label("Mean elimination time of the 0 -> 1 response effect after the first CRS event (day)") # Table 2 MET01 = 4.17; M2 TVMET01 = 4.17
-    lmet10 <- log(0.55); label("Mean elimination time of the 1 -> 0 tolerance effect after the first CRS event (day)") # Table 2 MET10 = 0.55; M2 TVMET10 = 0.55
-    ldos01 <- log(7.4); label("Amplitude of the 0 -> 1 Bateman response effect on the logit, theta01 (unitless)") # Table 2 Theta01 = 7.40; M2 TVDOS01 = 7.4
-    dos10 <- fixed(10); label("Amplitude of the 1 -> 0 tolerance effect, subtracted from the logit, theta10 (unitless)") # Table 2 Theta10 = 10.00 (fixed, CI 10.00-10.00); M1 '$THETA' 10 FIX; M2 TVDOS10 = 10
-    lmat01 <- log(0.721); label("Mean absorption time of the 0 -> 1 response effect from the first dose (day)") # Table 2 MAT01 = 0.72; M2 TVMAT01 = 0.721
+    logit_tr_nocrs_crs <- -5.58; label("Baseline logit of the one-day 0 -> 1 (CRS onset) transition probability (unitless)") # Table 2 LGT01 = -5.58; M2 TVLGT01 = -5.58
+    logit_tr_crs_nocrs <- -1.58; label("Baseline logit of the one-day 1 -> 0 (CRS resolution) transition probability (unitless)") # Table 2 LGT10 = -1.58; M2 TVLGT10 = -1.58
+    lmet_nocrs_crs <- log(4.17); label("Mean elimination time of the 0 -> 1 response effect after the first CRS event (day)") # Table 2 MET01 = 4.17; M2 TVMET01 = 4.17
+    lmet_crs_nocrs <- log(0.55); label("Mean elimination time of the 1 -> 0 tolerance effect after the first CRS event (day)") # Table 2 MET10 = 0.55; M2 TVMET10 = 0.55
+    ldos_nocrs_crs <- log(7.4); label("Amplitude of the 0 -> 1 Bateman response effect on the logit, theta01 (unitless)") # Table 2 Theta01 = 7.40; M2 TVDOS01 = 7.4
+    dos_crs_nocrs <- fixed(10); label("Amplitude of the 1 -> 0 tolerance effect, subtracted from the logit, theta10 (unitless)") # Table 2 Theta10 = 10.00 (fixed, CI 10.00-10.00); M1 '$THETA' 10 FIX; M2 TVDOS10 = 10
+    lmat_nocrs_crs <- log(0.721); label("Mean absorption time of the 0 -> 1 response effect from the first dose (day)") # Table 2 MAT01 = 0.72; M2 TVMAT01 = 0.721
 
-    cov_cmax_d1_dos01 <- 0.161; label("Power exponent of CMAX_D1/108.78 on the 0 -> 1 Bateman amplitude (unitless)") # Table 2 'Cmax,D1 on Theta01' = 0.16; M2 PCMAXF_DOS01 = 0.161
-    cov_cmax_d1_b10 <- 0.327; label("Power exponent of CMAX_D1/108.78 in the additive term on the 1 -> 0 logit (unitless)") # Table 2 'Cmax,D1 on LGT10' = 0.33; M2 PCMAXF_LGT10 = 0.327
-    cov_cmax_d1_met10 <- 0.3; label("Power exponent of CMAX_D1/108.78 on the 1 -> 0 tolerance elimination time (unitless)") # Table 2 'Cmax,D1 on MET10' = 0.30; M2 PCMAXF_MET10 = 0.3
-    cov_il6ri_b10 <- 0.753; label("Shift of the 1 -> 0 logit with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on LGT10' = 0.75; M2 PTOCI_LGT10 = 0.753
-    cov_il6ri_mat01 <- 5.01; label("Multiplicative factor on the 0 -> 1 mean absorption time with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on MAT01' = 5.01; M2 PTOCI_MAT01 = 5.01
-    cov_dexamethasone_met10 <- 0.699; label("Multiplicative factor on the 1 -> 0 tolerance elimination time with premedication (unitless)") # Table 2 'PREMED on MET10' = 0.70; M2 PPREMED_MET10 = 0.699
-    cov_dexamethasone_dos01 <- 0.695; label("Multiplicative factor on the 0 -> 1 Bateman amplitude with premedication (unitless)") # Table 2 'PREMED on Theta01' = 0.69; M2 PPREMED_DOS01 = 0.695
+    cov_cmax_d1_dos_nocrs_crs <- 0.161; label("Power exponent of CMAX_D1/108.78 on the 0 -> 1 Bateman amplitude (unitless)") # Table 2 'Cmax,D1 on Theta01' = 0.16; M2 PCMAXF_DOS01 = 0.161
+    cov_cmax_d1_logit_tr_crs_nocrs <- 0.327; label("Power exponent of CMAX_D1/108.78 in the additive term on the 1 -> 0 logit (unitless)") # Table 2 'Cmax,D1 on LGT10' = 0.33; M2 PCMAXF_LGT10 = 0.327
+    cov_cmax_d1_met_crs_nocrs <- 0.3; label("Power exponent of CMAX_D1/108.78 on the 1 -> 0 tolerance elimination time (unitless)") # Table 2 'Cmax,D1 on MET10' = 0.30; M2 PCMAXF_MET10 = 0.3
+    cov_il6ri_logit_tr_crs_nocrs <- 0.753; label("Shift of the 1 -> 0 logit with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on LGT10' = 0.75; M2 PTOCI_LGT10 = 0.753
+    cov_il6ri_mat_nocrs_crs <- 5.01; label("Multiplicative factor on the 0 -> 1 mean absorption time with tocilizumab/siltuximab (unitless)") # Table 2 'TOCI on MAT01' = 5.01; M2 PTOCI_MAT01 = 5.01
+    cov_dexamethasone_met_crs_nocrs <- 0.699; label("Multiplicative factor on the 1 -> 0 tolerance elimination time with premedication (unitless)") # Table 2 'PREMED on MET10' = 0.70; M2 PPREMED_MET10 = 0.699
+    cov_dexamethasone_dos_nocrs_crs <- 0.695; label("Multiplicative factor on the 0 -> 1 Bateman amplitude with premedication (unitless)") # Table 2 'PREMED on Theta01' = 0.69; M2 PPREMED_DOS01 = 0.695
 
     # Part 1, incidence (mixture probability), M1 '$MIX'. M2 does not carry
     # these, so Table 2 is the only source of the final values.
-    logit_crs <- -8.82; label("Logit of the probability of any-grade CRS at CMAX = 1 ng/mL (unitless)") # Table 2 PROB = -8.82
-    cov_cmax_logit_crs <- 1.82; label("Change in the CRS-incidence logit per unit natural log of CMAX in ng/mL (unitless)") # Table 2 'Cmax,event on PROB' = 1.82 (OR 6.2)
+    logitprob_crs <- -8.82; label("Logit of the probability of any-grade CRS at CMAX = 1 ng/mL (unitless)") # Table 2 PROB = -8.82
+    cov_cmax_logitprob_crs <- 1.82; label("Change in the CRS-incidence logit per unit natural log of CMAX in ng/mL (unitless)") # Table 2 'Cmax,event on PROB' = 1.82 (OR 6.2)
 
     # No IIV ($OMEGA 0 FIX, M1) and no residual error (Bernoulli mixture /
     # Markov likelihood). The fixed additive SD lets rxode2 attach an error
@@ -245,22 +245,22 @@ Irby_2025_elranatamab <- function() {
   model({
     # Part 1: incidence (M1 '$MIX'; Eq. 1). The 0.0001 offset is in the
     # source code and keeps the log finite at CMAX = 0.
-    logit_crs_i <- logit_crs + cov_cmax_logit_crs * log(CMAX + 0.0001)
+    logit_crs_i <- logitprob_crs + cov_cmax_logitprob_crs * log(CMAX + 0.0001)
     prob_crs <- expit(logit_crs_i)
 
     # Part 2: covariate-adjusted Markov parameters (M1 '$PRED', MIXNUM = 1).
     cmaxd1_rel <- CMAX_D1 / 108.78
-    met01 <- exp(lmet01)
-    met10 <- exp(lmet10) *
-      cmaxd1_rel^cov_cmax_d1_met10 *
-      cov_dexamethasone_met10^CONMED_DEXAMETHASONE
-    dos01 <- exp(ldos01) *
-      cmaxd1_rel^cov_cmax_d1_dos01 *
-      cov_dexamethasone_dos01^CONMED_DEXAMETHASONE
-    mat01 <- exp(lmat01) * cov_il6ri_mat01^CONMED_IL6RI
-    ke01 <- 1 / met01
-    ka01 <- 1 / mat01
-    ke10 <- 1 / met10
+    met_nocrs_crs <- exp(lmet_nocrs_crs)
+    met_crs_nocrs <- exp(lmet_crs_nocrs) *
+      cmaxd1_rel^cov_cmax_d1_met_crs_nocrs *
+      cov_dexamethasone_met_crs_nocrs^CONMED_DEXAMETHASONE
+    dos_nocrs_crs <- exp(ldos_nocrs_crs) *
+      cmaxd1_rel^cov_cmax_d1_dos_nocrs_crs *
+      cov_dexamethasone_dos_nocrs_crs^CONMED_DEXAMETHASONE
+    mat_nocrs_crs <- exp(lmat_nocrs_crs) * cov_il6ri_mat_nocrs_crs^CONMED_IL6RI
+    ke_nocrs_crs <- 1 / met_nocrs_crs
+    ka_nocrs_crs <- 1 / mat_nocrs_crs
+    ke_crs_nocrs <- 1 / met_crs_nocrs
 
     # Individual change-point (Eq. 9): time after the first CRS event.
     tae <- 0
@@ -271,16 +271,16 @@ Irby_2025_elranatamab <- function() {
     # Simplified Bateman response and tolerance functions (Eqs. 8 and 10).
     # The response rises from the first dose and decays only after the
     # first event; the tolerance term starts at dos10 and decays after it.
-    teff01 <- dos01 * (exp(-ke01 * tae) - exp(-ka01 * t))
-    teff10 <- dos10 * exp(-ke10 * tae)
+    teff_nocrs_crs <- dos_nocrs_crs * (exp(-ke_nocrs_crs * tae) - exp(-ka_nocrs_crs * t))
+    teff_crs_nocrs <- dos_crs_nocrs * exp(-ke_crs_nocrs * tae)
 
     # Transition logits (Eqs. 2 and 5 as coded in M1). The CMAX_D1 term on
     # the 1 -> 0 logit is a power function ADDED to the logit, not a
     # coefficient times the covariate.
-    lgt01 <- b01 + teff01
-    lgt10 <- b10 - teff10 + cmaxd1_rel^cov_cmax_d1_b10 + cov_il6ri_b10 * CONMED_IL6RI
-    p01 <- expit(lgt01)
-    p10 <- expit(lgt10)
+    lgt_nocrs_crs <- logit_tr_nocrs_crs + teff_nocrs_crs
+    lgt_crs_nocrs <- logit_tr_crs_nocrs - teff_crs_nocrs + cmaxd1_rel^cov_cmax_d1_logit_tr_crs_nocrs + cov_il6ri_logit_tr_crs_nocrs * CONMED_IL6RI
+    p01 <- expit(lgt_nocrs_crs)
+    p10 <- expit(lgt_crs_nocrs)
 
     # Probability bounds of the source code ([1e-5, 0.99999]).
     if (p01 < 0.00001) {

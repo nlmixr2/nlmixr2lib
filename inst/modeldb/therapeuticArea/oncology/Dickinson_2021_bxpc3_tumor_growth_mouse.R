@@ -73,10 +73,10 @@ Dickinson_2021_bxpc3_tumor_growth_mouse <- function() {
     # a = 4.15, omega^2 = 0.0175, b = 0.106, omega^2 = 0.148 and residual
     # 0.128, matching this table (see vignette).
     lrbase <- log(4.15); label("Typical initial tumour radius at randomisation a (mm)") # Table S2: a Mean 4.15 mm (RSE 6.20%)
-    lp <- log(0.11); label("Typical linear tumour-radius growth rate b (mm/day)") # Table S2: b Mean 0.11 mm/day (RSE 16.70%)
+    lkgrow <- log(0.11); label("Typical linear tumour-radius growth rate b (mm/day)") # Table S2: b Mean 0.11 mm/day (RSE 16.70%)
 
     etalrbase ~ 0.017 # Table S2: a Variance 0.017 (RSE 74%)
-    etalp ~ 0.148 # Table S2: b Variance 0.148 (RSE 65%)
+    etalkgrow ~ 0.148 # Table S2: b Variance 0.148 (RSE 65%)
 
     # Table S2 labels the residual 'E Variance 0.13'; the value is the saemix
     # proportional-error standard deviation (refit gives 0.128). See vignette.
@@ -85,12 +85,12 @@ Dickinson_2021_bxpc3_tumor_growth_mouse <- function() {
 
   model({
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
 
     # Eq. 1: R_ij = (a_i + b_i * t_ij) * (1 + e_ij), written as the
     # equivalent linear ODE dR/dt = b with R(0) = a.
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p
+    d/dt(tumor_size) <- kgrow
 
     # Spherical tumour volume (inverse of the Methods radius conversion)
     tumor_vol <- 4 / 3 * pi * tumor_size^3

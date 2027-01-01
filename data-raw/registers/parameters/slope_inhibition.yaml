@@ -1,0 +1,77 @@
+names:
+- slope_inhibition
+type: paper-named-param
+role: 'Inhibition per unit of the inhibiting quantity `x`, the reciprocal of a half-maximal
+  amount: `rate / (1 + slope_inhibition_<x> * x)`, or its small-signal forms `rate
+  * (1 - slope_inhibition_<x> * x)` and `rate * exp(-slope_inhibition_<x> * x)`. Units
+  are the reciprocal of the units of `x`. Always suffixed with the inhibiting quantity
+  (`slope_inhibition_ifn`, `slope_inhibition_virus`, `slope_inhibition_rad`); log
+  form `lslope_inhibition_<x>`.'
+example_models:
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Best_2021_zika_innate.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Deng_2025_mpxv_id_macaque_qsp.R
+- Ghosh_2021_covid19_patientA_qsp.R
+- Nazari_2018_tocilizumab_mouse_qsp.R
+notes: Papers write it `gamma` or `ki` with reciprocal-concentration units. A half-maximal
+  concentration itself is `ic50_<x>`.
+former_names:
+- name: ki1
+  now: slope_inhibition_pmtorc1_insr
+  models: 1
+  step: one-meaning
+- name: ki13
+  now: slope_inhibition_tsc2_mtorc1
+  models: 1
+  step: one-meaning
+- name: ki2
+  now: slope_inhibition_ps6k1_irs
+  models: 1
+  step: one-meaning
+- name: eps_cplx
+  now: slope_inhibition_pdl1pd1
+  models: 2
+  step: greek-letters
+- name: eps_mir
+  now: slope_inhibition_mir
+  models: 2
+  step: greek-letters
+- name: kMN
+  now: slope_inhibition_nk_kill_mdsc
+  models: 1
+  step: short-names
+- name: kRN
+  now: slope_inhibition_nk_kill_treg
+  models: 1
+  step: short-names
+- name: kq
+  now: slope_inhibition_phagocytosis_quiescent
+  models: 1
+  step: short-names
+- name: p13
+  now: slope_inhibition_socs3
+  models: 1
+  step: short-names
+- name: slp1
+  now: slope_inhibition_ibrutinib
+  models: 3
+  step: short-names
+- name: ks
+  now: slope_inhibition_phagocytosis_cycling
+  models: 1
+  step: short-stems
+- name: rho_pd
+  now: slope_inhibition_pdl1_pd1
+  models: 1
+  step: incoming-models
+- name: epsIFN
+  now: slope_inhibition_ifn
+  models: 2
+  step: greek-fused
+- name: gammaT
+  now: slope_inhibition_kkill_ctl_fgfr3
+  models: 1
+  step: greek-fused
+gloss: canonical inhibition per unit of the inhibitor
+section: Paper-named mechanistic parameters

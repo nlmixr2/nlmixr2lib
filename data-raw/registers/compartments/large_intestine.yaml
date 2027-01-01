@@ -1,0 +1,10 @@
+names:
+- large_intestine
+role: The large intestine as one tissue or lumen space, where a model does not resolve cecum
+  and colon.
+example_models:
+- Aborig_2019_goldNanoparticle_mouse_pbpk.R
+- Borsos_2026_alternariol_child_pbpk.R
+- Cazer_2017_chlortetracycline_cattle_qsp.R
+gloss: 'place word: large intestine'
+section: Whole-organ and tissue places

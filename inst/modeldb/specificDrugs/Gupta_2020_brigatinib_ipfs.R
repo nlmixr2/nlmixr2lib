@@ -91,6 +91,8 @@ Gupta_2020_brigatinib_ipfs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("shape_loglogistic", "scale_loglogistic")
+
   ini({
     # Supplementary Section S2 (simulation code), mrgsolve iPFS model $PARAM
     # block: SHAPE = 1.47, SCALE = 568, LHR_AUC = -0.246. Supplementary
