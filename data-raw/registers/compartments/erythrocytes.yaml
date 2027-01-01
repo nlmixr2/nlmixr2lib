@@ -8,6 +8,8 @@ example_models:
 - Rognas_2025_bitopertin.R
 - Cao_2025_ferricCarboxymaltose_rat.R
 - Pandey_2023_hydroxyurea.R
+- Fan_2023_rHuEPO_romiplostim_rat.R
+- Singh_2015_phi1_mouse_qsp.R
 notes: This is a red-cell **count** state (cells per volume). It is NOT the state
   to use for a drug or active metabolite accumulating *inside* erythrocytes -- that
   role belongs to the `rbc_<analyte>` family (see "Intracellular red-cell analyte

@@ -502,10 +502,9 @@ stopifnot(
   category sizes and covariate distributions within category are not
   reported. Adults with baseline IgE above 700 IU/mL are excluded because
   Table 5 does not dose them. Steady state is taken at the week-24 trough.
-- **Parameter name `pow_kd_omalizumab_ige_ratio`.** The Kd concentration-ratio exponent keeps the
-  name used by `Hayashi_2007_omalizumab`, `Lowe_2009_omalizumab` and
-  `Brekkan_2018_omalizumab` for the same quantity, although the convention
-  check warns that it resembles the registered hybrid rate constant `lalpha`.
+- **Parameter name `pow_kd_omalizumab_ige_ratio`.** The Kd concentration-ratio
+  exponent, the review's `alpha`, has the name `Hayashi_2007_omalizumab` and
+  `Lowe_2009_omalizumab` use for the same quantity.
 - **Exposure-response.** The sponsor's correlation of free IgE with asthma
   symptoms, peak flow and FEV1 (review Figure 7) has no printed equation or
   estimates and is not included.

@@ -36,7 +36,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
       units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per FEV1 observation. The Zhu 2023 source paper preprocessed the IgE input as follows (Methods 'Data Used in the Population Pediatric IgE-FEV1 Model'). For omalizumab-treated subjects: total IgE at week 0 was used pretreatment (free IgE = total IgE before anti-IgE drug), assayed free IgE was used post-treatment, and the free IgE value at week 0.1 was imputed by back-extrapolation from the first post-treatment free IgE observation to capture the rapid suppression of free IgE within one day of subcutaneous omalizumab dosing. Linear (and log-linear, tested as a sensitivity analysis) interpolation between observed IgE values produced the per-FEV1-observation input value. For placebo subjects: the subject's AVERAGE total IgE over the 24-week steroid-stable period was used (constant per subject across all observation rows), because free IgE equals total IgE in the absence of anti-IgE drug. Downstream nlmixr2lib users combining this PD model with an upstream omalizumab popPK / IgE-binding model can populate IGE_UNBOUND from the freeIgE observable of Hayashi_2007_omalizumab.R or any equivalent sequential PK source.",
+      notes = "Time-varying per FEV1 observation. The Zhu 2023 source paper preprocessed the IgE input as follows (Methods 'Data Used in the Population Pediatric IgE-FEV1 Model'). For omalizumab-treated subjects: total IgE at week 0 was used pretreatment (free IgE = total IgE before anti-IgE drug), assayed free IgE was used post-treatment, and the free IgE value at week 0.1 was imputed by back-extrapolation from the first post-treatment free IgE observation to capture the rapid suppression of free IgE within one day of subcutaneous omalizumab dosing. Linear (and log-linear, tested as a sensitivity analysis) interpolation between observed IgE values produced the per-FEV1-observation input value. For placebo subjects: the subject's AVERAGE total IgE over the 24-week steroid-stable period was used (constant per subject across all observation rows), because free IgE equals total IgE in the absence of anti-IgE drug. Downstream nlmixr2lib users combining this PD model with an upstream omalizumab popPK / IgE-binding model can populate IGE_UNBOUND from the IgE_unbound observable of Hayashi_2007_omalizumab.R or any equivalent sequential PK source.",
       source_name = "C_IgE,i(t) (paper symbol in the structural-model equation; NONMEM column name not disclosed)"
     )
   )
@@ -176,7 +176,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
     # in data-raw/registers/covariates/ (founding example: this
     # model). For sequential PK-PD use, IGE_UNBOUND is populated from an
     # upstream omalizumab popPK / binding model (Hayashi_2007_omalizumab
-    # emits freeIgE in ng/mL); for standalone use, the column carries
+    # emits IgE_unbound in ng/mL); for standalone use, the column carries
     # the interpolated assayed free-IgE values per the paper's
     # preprocessing (see covariateData$IGE_UNBOUND$notes).
     inhibition <- imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill)

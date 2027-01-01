@@ -516,7 +516,7 @@ stopifnot(
   name" and "Single-output observation variable 'hb' should be
   named 'Cc'". The package's naming conventions for observation
   variables explicitly exempt paper-named non-PK outputs (e.g.
-  `tumorSize`, `freeIgE`, `totalIgE`, `Cbrain_cerebellum`, `Ccsf`)
+  `tumorSize`, `IgE_unbound`, `IgE_total`, `Cbrain_cerebellum`, `Ccsf`)
   from the `Cc` / `Cc_<metab>` naming rule, and the existing endogenous model
   `igg_kim_2006.R` triggers the same compartment warning for the
   same reason. The warnings are intentional and reflect the
