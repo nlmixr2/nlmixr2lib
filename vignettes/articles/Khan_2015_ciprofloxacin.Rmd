@@ -437,7 +437,7 @@ check used above instead.
 
 - **Observation variable is `log_cfu`, not `Cc`.** Following the
   conventions doc's exemption for non-PK paper-named outputs (e.g.,
-  `tumorSize`, `freeIgE`, `Cbrain_cerebellum`), the colony count
+  `tumorSize`, `IgE_unbound`, `Cbrain_cerebellum`), the colony count
   observation is named `log_cfu` (natural-log of CFU/mL).
   `checkModelConventions()` flags this -- it is the documented
   exemption that applies.

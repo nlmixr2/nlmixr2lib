@@ -434,7 +434,7 @@ purely a function of the additive-error noise model.
   prolactin (an endogenous hormone) rather than a drug
   concentration. `checkModelConventions()` flags this as a
   warning; the rationale is the same as for `tumorSize`,
-  `freeIgE`, and other paper-named non-PK output variables in
+  `IgE_unbound`, and other paper-named non-PK output variables in
   `data-raw/registers/covariates/`.
 - **Paper-specific covariate `STUDY_DD`.** The .mod's `STUD` data
   column is a paper-specific integer (1 = baseline-variation

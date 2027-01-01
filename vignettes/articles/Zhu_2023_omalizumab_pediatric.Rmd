@@ -24,7 +24,7 @@ library(ggplot2)
 
 This is a PD-only model. Free IgE is supplied as the exogenous time-varying
 covariate `IGE_UNBOUND` (ng/mL); the model has no PK ODE for omalizumab itself. For
-sequential PK-PD use, the `freeIgE` observable of `Hayashi_2007_omalizumab` can
+sequential PK-PD use, the `IgE_unbound` observable of `Hayashi_2007_omalizumab` can
 be fed into `IGE_UNBOUND` (both are in ng/mL).
 
 # Population
@@ -337,5 +337,5 @@ implementation is consistent with the source paper's equation.
 * **Sequential PK-PD compatibility.** `IGE_UNBOUND` is a general-scope canonical
   covariate column registered in `data-raw/registers/covariates/`. For
   joint PK + PD simulations of omalizumab dose -> free IgE -> FEV1, populate
-  `IGE_UNBOUND` from the `freeIgE` observable of `Hayashi_2007_omalizumab` (both
+  `IGE_UNBOUND` from the `IgE_unbound` observable of `Hayashi_2007_omalizumab` (both
   in ng/mL).
