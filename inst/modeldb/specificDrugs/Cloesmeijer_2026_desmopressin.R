@@ -178,8 +178,8 @@ Cloesmeijer_2026_desmopressin <- function() {
   ini({
     # Absorption (FVIII release) rate constants. The structural model estimated
     # them; they were then fixed and the SC and intranasal values pooled.
-    lka_iv <- fixed(log(53.1)); label("First-order FVIII release rate after IV DDAVP (1/h)") # Table 3 'Intravenous Ka' = 53.1 FIX
-    lka_extravascular <- fixed(log(2.89)); label("First-order FVIII release rate after SC or intranasal DDAVP (1/h)") # Table 3 'Subcutaneous and intranasal Ka', final model = 2.89 FIX
+    lkrel_iv <- fixed(log(53.1)); label("First-order FVIII release rate after IV DDAVP (1/h)") # Table 3 'Intravenous Ka' = 53.1 FIX
+    lkrel_extravascular <- fixed(log(2.89)); label("First-order FVIII release rate after SC or intranasal DDAVP (1/h)") # Table 3 'Subcutaneous and intranasal Ka', final model = 2.89 FIX
 
     lcl <- log(0.299); label("Apparent clearance CL/F at 70 kg (L/h)") # Table 3 'CL/F (L/h/70 kg)' final = 0.299 (RSE 6%)
     lvc <- log(2.48); label("Apparent volume V/F at 70 kg (L)") # Table 3 'V/F (L/70 kg)' final = 2.48 (RSE 3%)
@@ -215,7 +215,7 @@ Cloesmeijer_2026_desmopressin <- function() {
   model({
     # Pooled extravascular route indicator (SC or intranasal); IV when both are 0.
     extravascular <- ROUTE_SC + ROUTE_INTRANASAL
-    ka <- exp(lka_iv) * (1 - extravascular) + exp(lka_extravascular) * extravascular
+    ka <- exp(lkrel_iv) * (1 - extravascular) + exp(lkrel_extravascular) * extravascular
 
     cl <- exp(lcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc) * (WT / 70)^cov_wt_vc

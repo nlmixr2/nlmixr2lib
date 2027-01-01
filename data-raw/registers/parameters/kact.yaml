@@ -81,5 +81,21 @@ former_names:
   now: kact_bcell
   models: 1
   step: short-names
+- name: ka_apc
+  now: kact_apc
+  models: 1
+  step: not-absorption
+- name: ka_iec
+  now: kact_iec
+  models: 1
+  step: not-absorption
+- name: ka_iel
+  now: kact_iel
+  models: 1
+  step: not-absorption
+- name: ka_t2
+  now: kact_t2
+  models: 1
+  step: not-absorption
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

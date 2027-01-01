@@ -297,7 +297,7 @@ Li_2026_levonorgestrel_pbpk <- function() {
     k_pb_um <- fixed(3); label("Pelvic blood to uterine myometrium (1/h)") # Table S3, kUM_BtoT = 3
 
     # ---- Dosing function (mrgsolve code S2 $PARAM) --------------------------
-    lka <- fixed(log(1.5)); label("First-order release rate constant from the oral and vaginal depots (1/h)") # S2 TVka = 1.5
+    lkrel <- fixed(log(1.5)); label("First-order release rate constant from the oral and vaginal depots (1/h)") # S2 TVka = 1.5
     lfdepot <- fixed(log(1)); label("Bioavailability of the oral and vaginal doses (fraction)") # S2 F = 1.0
   })
 
@@ -305,7 +305,7 @@ Li_2026_levonorgestrel_pbpk <- function() {
     # ---- 1. Derived terms --------------------------------------------------
     cl <- exp(lcl)
     cl_lumen <- exp(lcl_lumen)
-    ka <- exp(lka)
+    krel <- exp(lkrel)
     kp_liver <- exp(lkp_liver)
     kp_kidney <- exp(lkp_kidney)
     kp_lung <- exp(lkp_lung)
@@ -379,8 +379,8 @@ Li_2026_levonorgestrel_pbpk <- function() {
 
     # ---- 2. Mass fluxes (mg/h), S2 $ODE Flux1-Flux43 ----------------------
     # Each S2 flux is k * C * V; with amount states the volume cancels.
-    rel_oral <- ka * depot
-    rel_vaginal <- ka * depot_vaginal
+    rel_oral <- krel * depot
+    rel_vaginal <- krel * depot_vaginal
 
     # Vaginal tissues (S1 dC_VL, dC_VE, dC_VS; S2 Flux1-3, 16, 17, 37, 38)
     j_vl_ve <- k_vl_ve * vaginal_lumen * fu * f_unionised_lumen -

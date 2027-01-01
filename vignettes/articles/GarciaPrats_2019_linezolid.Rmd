@@ -64,7 +64,7 @@ its source location in Garcia-Prats et al. (2019).
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lka` (`theta_Ka`, additive absorption offset) | `log(0.77)` (`0.77 1/h`, RSE 25%) | Table 2: `Ka (h^-1) = theta_Ka + (CL/V)` |
+| `lka_minus_kel` (`theta_Ka`, additive absorption offset) | `log(0.77)` (`0.77 1/h`, RSE 25%) | Table 2: `Ka (h^-1) = theta_Ka + (CL/V)` |
 | `lcl` (`theta_CL`, apparent clearance at 70 kg) | `log(4.73)` (`4.73 L/h`, RSE 8%) | Table 2: `CL/F (L/h) = theta_CL * (WT/70)^0.75` |
 | `lvc` (`theta_V`, apparent volume at 70 kg) | `log(54.8)` (`54.8 L`, RSE 8%) | Table 2: `V/F (L) = theta_V * (WT/70)` |
 | `cov_wt_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Table 2 and Results ("Pharmacokinetic model") |
@@ -76,7 +76,7 @@ its source location in Garcia-Prats et al. (2019).
 | `cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl` | n/a | Table 2; Methods ("Population pharmacokinetic model") |
 | `vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | n/a | Table 2; Methods ("Population pharmacokinetic model") |
 | `kel <- cl / vc` | n/a | One-compartment disposition (Results "Pharmacokinetic model") |
-| `ka <- exp(lka) + kel` | n/a | Table 2; Results (constrained `Ka > CL/V` to prevent flip-flop) |
+| `ka <- exp(lka_minus_kel) + kel` | n/a | Table 2; Results (constrained `Ka > CL/V` to prevent flip-flop) |
 | `d/dt(depot)`, `d/dt(central)` | n/a | One-compartment oral model (Results "Pharmacokinetic model") |
 | `Cc <- central / vc` | n/a | Plasma concentration in `mg/L` (`mg / L`) |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Table 2; Methods (combined additive + proportional error) |

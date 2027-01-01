@@ -239,5 +239,9 @@ former_names:
   now: kel_prodrug
   models: 4
   step: short-stems
+- name: ka_lipid
+  now: kel_fecal_lipid
+  models: 1
+  step: not-absorption
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

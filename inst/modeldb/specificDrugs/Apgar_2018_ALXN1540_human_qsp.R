@@ -30,7 +30,8 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "lkcleardgt",
     "ksynhigh",
     "kelsurge",
-    "dose_scale"
+    "dose_scale",
+    "lkattachment_hepatocyte"
   )
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
@@ -144,7 +145,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     lk21 <- log(2.65e-07 * 3600); label("LNP distribution peripheral to central, k21 (1/h)") # Table 1, k21 = 2.65E-07 1/s
 
     # ---- Hepatocyte uptake and endosomal escape ------------------------
-    lka <- log(1.17e-05 * 3600); label("LNP attachment to hepatocyte, ka (1/h)") # Table 1, ka = 1.17E-05 1/s
+    lkattachment_hepatocyte <- log(1.17e-05 * 3600); label("LNP attachment to hepatocyte, ka (1/h)") # Table 1, ka = 1.17E-05 1/s
     lk_lnp_attached_lnp_endosome <- log(7.70e-05 * 3600); label("LNP endocytosis, ke (1/h)") # Table 1, ke = 7.70E-05 1/s
     lkdeg_lnp_endosome <- log(9.32e-05 * 3600); label("Endosomal degradation, de (1/h)") # Table 1, de = 9.32E-05 1/s
     lk_lnp_endosome_mrna_cyto <- log(1.93e-05 * 3600); label("Escape from endosome to cytoplasm, kl (1/h)") # Table 1, kl = 1.93E-05 1/s
@@ -214,7 +215,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     kel_lnp <- exp(lkel_lnp)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    ka <- exp(lka)
+    kattachment_hepatocyte <- exp(lkattachment_hepatocyte)
     k_lnp_attached_lnp_endosome <- exp(lk_lnp_attached_lnp_endosome)
     kdeg_lnp_endosome <- exp(lkdeg_lnp_endosome)
     k_lnp_endosome_mrna_cyto <- exp(lk_lnp_endosome_mrna_cyto)
@@ -247,7 +248,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     v01_c2p <- k12 * lnp_central # (1) distribution, central to peripheral
     v01_p2c <- k21 * lnp_peripheral # (1) distribution, peripheral to central
     v01_elim_p <- kel_lnp * lnp_peripheral # (1) first-order elimination of peripheral LNP
-    v02_attach <- ka * lnp_central # (2) attachment to hepatocyte
+    v02_attach <- kattachment_hepatocyte * lnp_central # (2) attachment to hepatocyte
     v03_endo <- k_lnp_attached_lnp_endosome * lnp_attached # (3) endocytosis
     v04_edeg <- kdeg_lnp_endosome * lnp_endosome # (4) fails to escape from endosome
     v05_escape <- k_lnp_endosome_mrna_cyto * lnp_endosome # (5) escape from endosome

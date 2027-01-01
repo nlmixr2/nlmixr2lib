@@ -104,7 +104,7 @@ Tanzawa_2022_fluconazole <- function() {
     # weight: CL in L/h/kg^0.75 and V in L/kg, with WT in kg (unnormalized).
     lcl <- log(0.011); label("Clearance per kg^0.75 at PMA 29 weeks, SCr 0.64 mg/dL, ALP 958 IU/L (L/h/kg^0.75)") # Table 3 final model theta_CL = 0.011 (RSE 10.59%)
     lvc <- log(0.95); label("Volume of distribution per kg (L/kg)") # Table 3 final model theta_V = 0.95 (RSE 5.40%)
-    lka <- fixed(log(0.43)); label("Fosfluconazole-to-fluconazole conversion rate constant kc (1/h)") # Table 3 theta_kc = 0.43 in base and final model; bootstrap 95% CI 0.43 to 0.43 (zero width) -> held constant
+    lkmet_fosfluconazole_fluconazole <- fixed(log(0.43)); label("Fosfluconazole-to-fluconazole conversion rate constant kc (1/h)") # Table 3 theta_kc = 0.43 in base and final model; bootstrap 95% CI 0.43 to 0.43 (zero width) -> held constant
 
     # Allometric exponents, fixed by design (Methods: 'CL was scaled using
     # allometric weight (WT^0.75) and V was scaled using weight (WT^1.0) as a
@@ -136,15 +136,15 @@ Tanzawa_2022_fluconazole <- function() {
     alp_ratio <- ALP / 958
 
     # Individual parameters: CL in L/h and V in L after allometric weight scaling
-    ka <- exp(lka)
+    kmet_fosfluconazole_fluconazole <- exp(lkmet_fosfluconazole_fluconazole)
     cl <- exp(lcl + etalcl) * WT^cov_wt_cl * page_ratio^cov_page_cl * creat_ratio^cov_creat_cl * alp_ratio^cov_alp_cl
     vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 
     # depot: fosfluconazole as fluconazole equivalent (mg); central: fluconazole (mg)
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central
+    d/dt(depot) <- -kmet_fosfluconazole_fluconazole * depot
+    d/dt(central) <- kmet_fosfluconazole_fluconazole * depot - kel * central
 
     # Dose in mg and volume in L give mg/L = ug/mL
     Cc <- central / vc

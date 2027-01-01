@@ -279,5 +279,49 @@ former_names:
   now: ec50_osteoclast
   models: 1
   step: short-names
+- name: ka_ace2_cbc
+  now: ec50_ace2_cbc
+  models: 1
+  step: not-absorption
+- name: ka_cb_ror
+  now: ec50_cb_ror
+  models: 1
+  step: not-absorption
+- name: ka_dbp_cbc
+  now: ec50_dbp_cbc
+  models: 1
+  step: not-absorption
+- name: ka_isg_pcc
+  now: ec50_isg_pcc
+  models: 1
+  step: not-absorption
+- name: ka_pc_cbc
+  now: ec50_pc_cbc
+  models: 1
+  step: not-absorption
+- name: ka_pc_dbp
+  now: ec50_pc_dbp
+  models: 1
+  step: not-absorption
+- name: ka_pc_ror
+  now: ec50_pc_ror
+  models: 1
+  step: not-absorption
+- name: ka_rev_cbc
+  now: ec50_rev_cbc
+  models: 1
+  step: not-absorption
+- name: ka_rev_dbp
+  now: ec50_rev_dbp
+  models: 1
+  step: not-absorption
+- name: ka_ror_dbp
+  now: ec50_ror_dbp
+  models: 1
+  step: not-absorption
+- name: ka_vin_ace2
+  now: ec50_vin_ace2
+  models: 1
+  step: not-absorption
 gloss: canonical bare effect-compartment EC50
 section: Paper-named mechanistic parameters

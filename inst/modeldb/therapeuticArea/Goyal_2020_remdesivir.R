@@ -142,7 +142,7 @@ Goyal_2020_remdesivir <- function() {
     label("Plasma-to-NTP metabolic conversion rate kpa (1/day)") # Table S3: kpa = 21 1/day
     lkel <- fixed(log(29))
     label("Plasma remdesivir elimination rate kc (1/day)") # Table S3: kc = 29 1/day
-    lka <- fixed(log(1.2))
+    lkel_ntp <- fixed(log(1.2))
     label("Intracellular NTP elimination rate ka (1/day)") # Table S3: ka = 1.2 1/day
     lv_plasma_molar <- fixed(log(2.84))
     label("Plasma volume/molar-mass factor V1 (L)") # Table S3: V1 = 2.84 L
@@ -191,7 +191,7 @@ Goyal_2020_remdesivir <- function() {
   model({
     k_central_ntp <- exp(lk_central_ntp)
     kel <- exp(lkel)
-    ka <- exp(lka)
+    kel_ntp <- exp(lkel_ntp)
     V1 <- exp(lv_plasma_molar)
     V2 <- exp(lv_ntp_molar)
     EC50 <- exp(lec50)
@@ -216,7 +216,7 @@ Goyal_2020_remdesivir <- function() {
     #   dCa/dt =  kpa*CP - ka*Ca     (intracellular NTP: formed, slowly cleared)
     # =======================================================================
     d/dt(central) <- -k_central_ntp * central - kel * central
-    d/dt(ntp) <- k_central_ntp * central - ka * ntp
+    d/dt(ntp) <- k_central_ntp * central - kel_ntp * ntp
 
     Cplasma <- central / V1
     Cntp <- ntp / V2

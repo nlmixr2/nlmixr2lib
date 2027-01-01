@@ -101,7 +101,7 @@ Gibiansky_2005_fospropofol <- function() {
     # metabolism. Mechanistically analogous to a first-order absorption
     # step, hence the canonical 'ka' parameter prefix with the propofol
     # metabolite suffix.
-    lka_ppf  <- log(0.982);   label("Delay-to-propofol appearance rate K_GPI-PR (1/min)")                                   # Table 1: K_GPI-PR = 0.982 1/min, RSE 14%
+    lk_delay_central_ppf  <- log(0.982);   label("Delay-to-propofol appearance rate K_GPI-PR (1/min)")                                   # Table 1: K_GPI-PR = 0.982 1/min, RSE 14%
 
     # ---------------- Propofol (active metabolite) structural parameters ------
     # Vc_PR was held fixed at 6.91 L because the data were insufficient to
@@ -152,7 +152,7 @@ Gibiansky_2005_fospropofol <- function() {
     #   omega(K12_GPI, Vc_PR)    = -0.136 (Table 2; RSE 48%, R = -0.504)
     #   omega^2(Vc_PR)           = 0.0699 (Table 2; RSE 29%, CV 26.9%; estimated although the
     #                                      typical value of Vc_PR was fixed -- see lvc_ppf above)
-    etalvc + etalka_ppf + etalk12 + etalvc_ppf ~ c(
+    etalvc + etalk_delay_central_ppf + etalk12 + etalvc_ppf ~ c(
       0.0727,
       -0.239, 1,
       0,      0.271,  1.04,
@@ -191,7 +191,7 @@ Gibiansky_2005_fospropofol <- function() {
     kel    <- cl / vc
 
     # Delay -> propofol appearance rate (paper-faithful K_GPI-PR with IIV).
-    ka_ppf <- exp(lka_ppf + etalka_ppf)
+    k_delay_central_ppf <- exp(lk_delay_central_ppf + etalk_delay_central_ppf)
 
     # Propofol (active metabolite) -- Vc_PR fixed typical value with
     # estimated IIV, K10_PR / K12_PR / K21_PR estimated without IIV.
@@ -212,8 +212,8 @@ Gibiansky_2005_fospropofol <- function() {
     # mass-conversion factor into the apparent Vc_PR.
     d/dt(central)         <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1)     <-  k12 * central - k21 * peripheral1
-    d/dt(delay)           <-  kel * central - ka_ppf * delay
-    d/dt(central_ppf)     <-  ka_ppf * delay - k10_ppf * central_ppf - k12_ppf * central_ppf + k21_ppf * peripheral1_ppf
+    d/dt(delay)           <-  kel * central - k_delay_central_ppf * delay
+    d/dt(central_ppf)     <-  k_delay_central_ppf * delay - k10_ppf * central_ppf - k12_ppf * central_ppf + k21_ppf * peripheral1_ppf
     d/dt(peripheral1_ppf) <-  k12_ppf * central_ppf - k21_ppf * peripheral1_ppf
 
     # ----- Observations and residual error ------------------------------------

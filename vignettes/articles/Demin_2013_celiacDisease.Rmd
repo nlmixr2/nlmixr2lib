@@ -66,7 +66,7 @@ and the method of verification). Representative entries:
 |----------------------|-------|-------|-----------------|
 | `kinflux` (gluten influx) | 750000 (gluten) / 7500 (GFD) | pM/h | Table 2, reaction 1 |
 | `kd_iec` (IEC death) | 0.015462 | 1/h | Table 2, reaction 4,6 (in vitro ref 14, Fig S9) |
-| `ka_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
+| `kact_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
 | `Kact_iec`, `P`, `N` (occupancy) | 5000, 3, 10 | pM, -, - | Table 2, reaction 5 (ref 29, 30) |
 | `kdeg_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
 | `ktransport_gluten`, `ec50_zonulin_permeability`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
@@ -235,8 +235,8 @@ scenarios <- list(
   "TG-2 inhibitor"            = c(e0_tg = 0),
   "anti-IFN-gamma"            = c(kd_if21 = 1e5),
   "anti-IL-15"                = c(kdeg_il15 = 1e5),
-  "Permeability inhibitor"    = c(ka_iec = 0),
-  "DQ2-blocking peptide"      = c(ka_apc = 0)
+  "Permeability inhibitor"    = c(kact_iec = 0),
+  "DQ2-blocking peptide"      = c(kact_apc = 0)
 )
 drug_tab <- lapply(names(scenarios), function(nm) {
   s <- drug_ss(scenarios[[nm]])
@@ -251,7 +251,7 @@ knitr::kable(drug_tab, digits = 1, caption = "Candidate-therapy predictions vs F
 #  - TG-2 inhibition only modestly lowers antibodies and barely changes villous area;
 #  - DQ2-blocking peptides abolish antibodies and give the largest villous recovery.
 tg2 <- drug_ss(c(e0_tg = 0))
-dq2 <- drug_ss(c(ka_apc = 0))
+dq2 <- drug_ss(c(kact_apc = 0))
 stopifnot(
   100 * tg2$ab / ab_gluten > 60 && 100 * tg2$ab / ab_gluten < 85, # paper 70-75%
   tg2$VA < 20, # TG-2 inhibitor barely moves villous area
@@ -289,7 +289,7 @@ ggplot(data.frame(iec_total, va), aes(iec_total, va)) +
   main-text "uM" appears to be a unit slip.
 - **Drug scenarios start from the disease steady state.** Figure 4 applies each
   therapy to an established celiac patient on a gluten-containing diet. Starting
-  a therapy that blocks IEC activation (the permeability inhibitor, `ka_iec = 0`)
+  a therapy that blocks IEC activation (the permeability inhibitor, `kact_iec = 0`)
   from the healthy resting state instead would prevent disease from ever
   developing; the paper's and this vignette's drug predictions therefore
   initialize at the gluten-diet steady state, where the pre-existing epithelial
@@ -311,8 +311,8 @@ ggplot(data.frame(iec_total, va), aes(iec_total, va)) +
   IIV and only a nominal residual error; it is intended for typical-value
   simulation, not for fitting individual data.
 - **Parameter naming.** The activation-rate constants keep the paper's `k_a`
-  notation (`ka_iec`, `ka_iel`, `ka_apc`, `kact_tcell`, `ka_t2`). The convention
-  checker flags `ka_apc` as if it were a PK absorption-rate constant that should
+  notation (`kact_iec`, `kact_iel`, `kact_apc`, `kact_tcell`, `kact_t2`). The convention
+  checker flags `kact_apc` as if it were a PK absorption-rate constant that should
   be log-transformed; here it is a mechanistic activation rate held fixed, so the
   warning is a false positive and is left as a single known convention warning.
 - No correction or erratum to Demin 2013 (BMC Syst Biol 7:56) was found as of

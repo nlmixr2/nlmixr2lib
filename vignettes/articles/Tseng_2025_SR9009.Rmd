@@ -120,7 +120,7 @@ troughs <- function(t, x) {
 | Transcription, translation, complex-formation, threshold, Hill and degradation constants | Table S1 |
 | `kin_virus_extracellular` = 0.3 | File S1 (SBML global parameter `kin_Vfree`; absent from Table S1) |
 | `ace2_mrna` = 1, `isg_pre` = 1 | File S1 (boundary species `ace2_RNA`, `ISGpre`) |
-| `ka_rev_sr9009` = 0.5, 1 h per dose | File S1 (`Ka_rev_SR9009_on` = 0.5, `SP` = 1); Figure 5b right axis; Results text |
+| `slope_rev_sr9009` = 0.5, 1 h per dose | File S1 (`Ka_rev_SR9009_on` = 0.5, `SP` = 1); Figure 5b right axis; Results text |
 | `kact_pc_cortisol` = 10, `krep_rev_cortisol` = 0, 1 h pulse | Methods 'Modeling cortisol pulses'; File S1 (`kact_pc_cortisol_on`, `Krep_rev_cortisol_on`, `CP` = 1) |
 | Initial conditions of the 14 clock / infection states | File S1 (species `initialAmount`) |
 | `total_virus = vendo + vrep` | File S1 assignment rule `virus_total`; plotted as 'SARS-CoV-2' in Figure 5 and 'Total Virus' in Figure S8 |
@@ -133,8 +133,8 @@ table_s1 <- c(
   ktx_cb = 0.55, ktx_dbp = 1.24, ktx_pc = 3.9, ktx_rev = 1.15, ktx_ror = 0.29,
   ktl_cb = 0.6, ktl_dbp = 0.7, ktl_pc = 0.5, ktl_rev = 0.6, ktranslation_ror = 0.3,
   k_cb_prot_cbc = 0.3, k_pc_prot_pcc = 0.5,
-  ka_cb_ror = 0.85, ka_dbp_cbc = 1, ka_pc_cbc = 0.3, ka_pc_dbp = 0.5,
-  ka_pc_ror = 1.85, ka_rev_cbc = 0.85, ka_rev_dbp = 0.1, ka_ror_dbp = 0.33,
+  ec50_cb_ror = 0.85, ec50_dbp_cbc = 1, ec50_pc_cbc = 0.3, ec50_pc_dbp = 0.5,
+  ec50_pc_ror = 1.85, ec50_rev_cbc = 0.85, ec50_rev_dbp = 0.1, ec50_ror_dbp = 0.33,
   ki_cb_rev = 0.6, ki_dbp_pcc = 0.6, ki_pc_pcc = 1, ki_pc_rev = 4, ki_rev_pcc = 0.8,
   hill_cb_rev = 4, hill_cb_ror = 2, hill_dbp_cbc = 4, hill_dbp_pcc = 2,
   hill_pc_cbc = 2, hill_pc_dbp = 2, hill_pc_pcc = 4, hill_pc_rev = 4,
@@ -145,14 +145,14 @@ table_s1 <- c(
   kdeg_dbp_prot = 0.3, kdeg_pc_prot = 0.3, kdeg_rev_prot = 0.25,
   kdeg_ror_prot = 0.18, kdeg_cbc = 0.27, kdeg_pcc = 0.3,
   ktl_ace2 = 0.25, k_isg = 0.3, k_vendo = 0.5, k_vrep = 5,
-  ka_ace2_cbc = 0.3, ka_isg_pcc = 0.01, ka_vin_ace2 = 0.3, ki_ace2_pcc = 2.4,
+  ec50_ace2_cbc = 0.3, ec50_isg_pcc = 0.01, ec50_vin_ace2 = 0.3, ki_ace2_pcc = 2.4,
   ki_isg_cbc = 1, ki_vrep_isg = 1, hill_ace2_cbc = 4, hill_ace2_pcc = 2.01,
   hill_isg_cbc = 2, hill_isg_pcc = 2, hill_vin_ace2 = 2, hill_vrep_isg = 2,
   kdeg_ace2 = 0.3, kdeg_isg = 0.3, kdeg_vendo = 3.164
 )
 file_s1 <- c(
   kin_virus_extracellular = 0.3, ace2_mrna = 1, isg_pre = 1,
-  ka_rev_sr9009 = 0.5, kact_pc_cortisol = 10, krep_rev_cortisol = 0
+  slope_rev_sr9009 = 0.5, kact_pc_cortisol = 10, krep_rev_cortisol = 0
 )
 expected <- c(table_s1, file_s1)
 theta <- mod$theta
@@ -412,7 +412,7 @@ the day after inoculation (66 h).
 sr_on <- 66 + 24 * (0:4)
 sim_sr <- solve_events(mod, rbind(inoculate(), pulse("sr9009", sr_on), obs_grid(by = 0.05)))
 sr_long <- sim_sr |>
-  dplyr::mutate(Ka_rev_SR9009 = mod$theta[["ka_rev_sr9009"]] * sr9009) |>
+  dplyr::mutate(Ka_rev_SR9009 = mod$theta[["slope_rev_sr9009"]] * sr9009) |>
   dplyr::select(
     time, `SARS-CoV-2` = virus_total, `Per and Cry mRNAs` = pc_mrna,
     ACE2 = ace2, ISG = isg, cb_RNA = cb_mrna, rev_RNA = rev_mrna, Ka_rev_SR9009

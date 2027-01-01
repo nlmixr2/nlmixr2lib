@@ -142,7 +142,8 @@ Tensil_2026_losartan_pbpk <- function() {
     "sbp_ref",
     "dbp_ref",
     "ti_los",
-    "ti_e3174"
+    "ti_e3174",
+    "kdissolution_losartan"
   )
 
   covariateData <- list(
@@ -354,7 +355,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ftissue_los <- fixed(0.144942664253079); label("Tissue distribution rate, losartan (L/min)")                   # Table S2 ftissue_los = 0.145 ('tissue blood flow rate'); Table S7 'tissue distribution LOS'
 
     # ================= Absorption ========================================
-    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
+    kdissolution_losartan <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
     losabs_k   <- fixed(0.0361772268991116); label("Absorption rate of losartan in the GI tract (1/min)")                # Table S2 GU__LOSABS_k = 0.036
     f_losefl_k <- fixed(1.02003554075262);   label("P-glycoprotein efflux rate relative to absorption (unitless)")      # Table S2 GU__f_LOSEFL_k = 1.020
     f_los_abs  <- fixed(0.6);                label("Fraction of the luminal absorption flux entering enterocytes (unitless)")  # Table S7 GU__F_los_abs = 0.6
@@ -470,7 +471,7 @@ Tensil_2026_losartan_pbpk <- function() {
     # excreted in feces. P-gp efflux and export to gut plasma are both
     # written on the enterocyte concentration times the GUT volume, as in
     # the source.
-    dissolution <- cf_um * (ka_dis_los / 60) * depot / mr_los
+    dissolution <- cf_um * (kdissolution_losartan / 60) * depot / mr_los
     absorption  <- losabs_k * vgu * gut_lumen
     losabs      <- f_oatp2b1 * f_los_abs * absorption
     losexc      <- (1 - f_los_abs) * absorption

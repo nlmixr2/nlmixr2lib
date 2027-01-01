@@ -147,12 +147,12 @@ Yang_2026_deha_rat_pbpk <- function() {
     "kplasma_deha",
     "kmic_deha",
     "klymph_deha",
-    "kb_deha",
-    "kg_deha",
-    "kh_deha",
-    "kk_deha",
-    "klg_deha",
-    "ksp_deha",
+    "khyd_brain_deha",
+    "khyd_gut_deha",
+    "khyd_heart_deha",
+    "khyd_kidney_deha",
+    "khyd_lung_deha",
+    "khyd_spleen_deha",
     "fbnpp_a_deha",
     "fbnpp_b_deha",
     "fbnpp_g_deha",
@@ -166,12 +166,12 @@ Yang_2026_deha_rat_pbpk <- function() {
     "kplasma_meha",
     "kmic_meha",
     "klymph_meha",
-    "kb_meha",
-    "kg_meha",
-    "kh_meha",
-    "kk_meha",
-    "klg_meha",
-    "ksp_meha",
+    "khyd_brain_meha",
+    "khyd_gut_meha",
+    "khyd_heart_meha",
+    "khyd_kidney_meha",
+    "khyd_lung_meha",
+    "khyd_spleen_meha",
     "seffc_adipose",
     "seffc_bone",
     "seffc_brain",
@@ -187,7 +187,11 @@ Yang_2026_deha_rat_pbpk <- function() {
     "k_duodenum_jejunum",
     "k_jejunum_ileum",
     "k_ileum_colon",
-    "k_colon_feces"
+    "k_colon_feces",
+    "khyd_adipose_deha",
+    "khyd_muscle_deha",
+    "khyd_adipose_meha",
+    "khyd_muscle_meha"
   )
 
   ini({
@@ -230,21 +234,21 @@ Yang_2026_deha_rat_pbpk <- function() {
     # code values. All match Table 1 control k except adipose (code 0.02436 vs
     # Table 1 0.0312); the code value governs (see Errata). Adipose/brain have
     # no parenchymal metabolism (fBNPP = 0), so their k feeds vascular clearance.
-    ka_deha <- fixed(0.02436)
+    khyd_adipose_deha <- fixed(0.02436)
     label("DEHA adipose-homogenate k (1/min)") # deposited code (Table 1 adipose control 0.0312; code value used)
-    kb_deha <- fixed(0.07674)
+    khyd_brain_deha <- fixed(0.07674)
     label("DEHA brain-homogenate k (1/min)") # Table 1 brain control k = 0.0767
-    kg_deha <- fixed(0.1392)
+    khyd_gut_deha <- fixed(0.1392)
     label("DEHA gut-homogenate k (1/min)") # Table 1 gut control k = 0.139
-    kh_deha <- fixed(0.03162)
+    khyd_heart_deha <- fixed(0.03162)
     label("DEHA heart-homogenate k (1/min)") # Table 1 heart control k = 0.0316
-    kk_deha <- fixed(0.09506)
+    khyd_kidney_deha <- fixed(0.09506)
     label("DEHA kidney-homogenate k (1/min)") # Table 1 kidney control k = 0.0951
-    klg_deha <- fixed(0.03799)
+    khyd_lung_deha <- fixed(0.03799)
     label("DEHA lung-homogenate k (1/min)") # Table 1 lung control k = 0.0380
-    km_deha <- fixed(0.03216)
+    khyd_muscle_deha <- fixed(0.03216)
     label("DEHA muscle-homogenate k (1/min)") # Table 1 muscle control k = 0.0322
-    ksp_deha <- fixed(0.06294)
+    khyd_spleen_deha <- fixed(0.06294)
     label("DEHA spleen-homogenate k (1/min)") # Table 1 spleen control k = 0.0629
 
     # DEHA homogenate unbound fractions fu,T,homogenate (unitless); Table 2.
@@ -316,21 +320,21 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("MEHA mesenteric-lymph disappearance rate constant (1/min)") # Table 1 mesenteric lymph k = 0.146
 
     # MEHA tissue-homogenate disappearance rate constants (1/min); Table 1.
-    ka_meha <- fixed(2.009)
+    khyd_adipose_meha <- fixed(2.009)
     label("MEHA adipose-homogenate k (1/min)") # Table 1 adipose control k = 2.01
-    kb_meha <- fixed(0.05720)
+    khyd_brain_meha <- fixed(0.05720)
     label("MEHA brain-homogenate k (1/min)") # Table 1 brain control k = 0.0572
-    kg_meha <- fixed(8.066)
+    khyd_gut_meha <- fixed(8.066)
     label("MEHA gut-homogenate k (1/min)") # Table 1 gut control k = 8.07
-    kh_meha <- fixed(0.5530)
+    khyd_heart_meha <- fixed(0.5530)
     label("MEHA heart-homogenate k (1/min)") # Table 1 heart control k = 0.553
-    kk_meha <- fixed(4.580)
+    khyd_kidney_meha <- fixed(4.580)
     label("MEHA kidney-homogenate k (1/min)") # Table 1 kidney control k = 4.58
-    klg_meha <- fixed(2.011)
+    khyd_lung_meha <- fixed(2.011)
     label("MEHA lung-homogenate k (1/min)") # Table 1 lung control k = 2.01
-    km_meha <- fixed(0.2287)
+    khyd_muscle_meha <- fixed(0.2287)
     label("MEHA muscle-homogenate k (1/min)") # Table 1 muscle control k = 0.229
-    ksp_meha <- fixed(0.2748)
+    khyd_spleen_meha <- fixed(0.2748)
     label("MEHA spleen-homogenate k (1/min)") # Table 1 spleen control k = 0.275
 
     # MEHA homogenate unbound fractions fu,T,homogenate (unitless). Deposited
@@ -594,23 +598,23 @@ Yang_2026_deha_rat_pbpk <- function() {
     kp_spleen_me <- fu_meha / fu_spleen_me_c
 
     # Unbound tissue disappearance rate constants ku,T = k,homogenate/fu * df.
-    kua_de <- ka_deha / fu_adipose_homogenate_deha * 4
-    kub_de <- kb_deha / fu_brain_homogenate_deha * 4
-    kug_de <- kg_deha / fu_gut_homogenate_deha * 4
-    kuh_de <- kh_deha / fu_heart_homogenate_deha * 4
-    kuk_de <- kk_deha / fu_kidney_homogenate_deha * 4
-    kulg_de <- klg_deha / fu_lung_homogenate_deha * 4
-    kum_de <- km_deha / fu_muscle_homogenate_deha * 4
-    kusp_de <- ksp_deha / fu_spleen_homogenate_deha * 4
+    kua_de <- khyd_adipose_deha / fu_adipose_homogenate_deha * 4
+    kub_de <- khyd_brain_deha / fu_brain_homogenate_deha * 4
+    kug_de <- khyd_gut_deha / fu_gut_homogenate_deha * 4
+    kuh_de <- khyd_heart_deha / fu_heart_homogenate_deha * 4
+    kuk_de <- khyd_kidney_deha / fu_kidney_homogenate_deha * 4
+    kulg_de <- khyd_lung_deha / fu_lung_homogenate_deha * 4
+    kum_de <- khyd_muscle_deha / fu_muscle_homogenate_deha * 4
+    kusp_de <- khyd_spleen_deha / fu_spleen_homogenate_deha * 4
 
-    kua_me <- ka_meha / fu_adipose_homogenate_meha * 4
-    kub_me <- kb_meha / fu_brain_homogenate_meha * 4
-    kug_me <- kg_meha / fu_gut_homogenate_meha * 4
-    kuh_me <- kh_meha / fu_heart_homogenate_meha * 4
-    kuk_me <- kk_meha / fu_kidney_homogenate_meha * 4
-    kulg_me <- klg_meha / fu_lung_homogenate_meha * 4
-    kum_me <- km_meha / fu_muscle_homogenate_meha * 4
-    kusp_me <- ksp_meha / fu_spleen_homogenate_meha * 4
+    kua_me <- khyd_adipose_meha / fu_adipose_homogenate_meha * 4
+    kub_me <- khyd_brain_meha / fu_brain_homogenate_meha * 4
+    kug_me <- khyd_gut_meha / fu_gut_homogenate_meha * 4
+    kuh_me <- khyd_heart_meha / fu_heart_homogenate_meha * 4
+    kuk_me <- khyd_kidney_meha / fu_kidney_homogenate_meha * 4
+    kulg_me <- khyd_lung_meha / fu_lung_homogenate_meha * 4
+    kum_me <- khyd_muscle_meha / fu_muscle_homogenate_meha * 4
+    kusp_me <- khyd_spleen_meha / fu_spleen_homogenate_meha * 4
 
     # MEHA parenchymal rate constants acting on tissue concentration
     # (k,MEHA = ku * fu,T,corrected); full carboxylesterase metabolism.

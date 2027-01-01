@@ -48,7 +48,7 @@ time and duration:
 * the infused fluid volume in mL into `infusate_volume` (same duration).
 
 Both depots empty into the spinal CSF at the injection site, spread over a
-raised-cosine point-spread function, at a fast fixed rate (`ka` = 100/min). The
+raised-cosine point-spread function, at a fast fixed rate (`k_depot_csf` = 100/min). The
 fluid volume sets the bulk-flow velocity, so infusion volume and duration
 change the spinal and cranial distribution even at a fixed drug dose. A
 drug-free flush is a volume-only dose into `infusate_volume`. Time is in
@@ -95,7 +95,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `f_brain_amount_pons`, `f_brain_amount_hippocampus`, `f_brain_amount_cerebellum` | 0.008, 0.01, 0.123 | Table S1; phi_cort = 1 minus their sum (0.859) |
 | `D` | 0.1 cm^2/min | Table S1 and Results |
 | `x_inj`, `hw_psf` | 5 cm, 1 cm (fixed) | Not reported numerically; set by the maintainers (see Assumptions) |
-| `lka` | log(100) /min (fixed) | Numerical device of this implementation, not a model parameter |
+| `lk_depot_csf` | log(100) /min (fixed) | Numerical device of this implementation, not a model parameter |
 | A = V1 / L, A12 = A25 = 2 sqrt(pi L V2), A15 = 2 sqrt(pi L V1), A13 = A | -- | Table S1 |
 | Spinal CSF transport (advection, dispersion, k1, m12, m15) | -- | Eq. 1 |
 | Infusion-induced velocity u(x, t) = (1/A) integral of f(t, x') from 0 to x | -- | Eq. 2 |
@@ -539,9 +539,9 @@ as.data.frame(nca$result) |>
   and m56, with beta on the receiving side: m25 = U25 (C2 - beta25 C5). With
   U25 = beta25 = 1e-9 the flux is negligible either way.
 * **Infusion mechanics.** The drug and the infusate volume are dosed into two
-  depots that empty at `ka` = 100/min (time constant 0.01 min, against the
+  depots that empty at `k_depot_csf` = 100/min (time constant 0.01 min, against the
   shortest 1-min infusion), so the drug and the bulk flow enter the spinal CSF
-  with the infusion profile. `ka` is a numerical device of this
+  with the infusion profile. `k_depot_csf` is a numerical device of this
   implementation. The cranial CSF is rigid, as in the paper (deformation
   switched off), so the infused volume does not accumulate there.
 * **Flush.** All simulations here follow each dose with the 0.25 mL, 1-min

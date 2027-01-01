@@ -89,5 +89,9 @@ former_names:
   now: lka_m6
   models: 1
   step: short-names
+- name: lka
+  now: lka_minus_kel
+  models: 4
+  step: not-absorption
 gloss: canonical log-transformed absorption rate constant
 section: Log-transformed structural PK parameters

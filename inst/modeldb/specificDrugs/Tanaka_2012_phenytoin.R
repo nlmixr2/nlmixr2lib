@@ -45,7 +45,7 @@ Tanaka_2012_phenytoin <- function() {
     lvc <- log(20.8);  label("Phenytoin central volume of distribution V2 (L)")    # Table 3 theta_3: V2 = 20.8 L
     lq  <- log(53.0);  label("Phenytoin intercompartmental clearance Q (L/h)")     # Table 3 theta_4: Q  = 53.0 L/h
     lvp <- log(26.0);  label("Phenytoin peripheral volume of distribution V3 (L)") # Table 3 theta_5: V3 = 26.0 L
-    lka <- log(5.02);  label("Fosphenytoin to phenytoin conversion rate K12 (1/h)") # Table 3 theta_7: K12 = 5.02 1/h
+    lkmet_fosphenytoin_phenytoin <- log(5.02);  label("Fosphenytoin to phenytoin conversion rate K12 (1/h)") # Table 3 theta_7: K12 = 5.02 1/h
 
     # Allometric exponents on body weight (Tanaka 2012 Equation 1, p494).
     # Reference weight 60 kg (average Japanese adult male; Results p493-494).
@@ -58,7 +58,7 @@ Tanaka_2012_phenytoin <- function() {
     etalvc ~ 0.161    # Table 3 omega_{V2,V2}  = 0.161
     etalq  ~ 0.271    # Table 3 omega_{Q,Q}    = 0.271
     etalvp ~ 0.0430   # Table 3 omega_{V3,V3}  = 0.0430
-    etalka ~ 0.106    # Table 3 omega_{K12,K12} = 0.106
+    etalkmet_fosphenytoin_phenytoin ~ 0.106    # Table 3 omega_{K12,K12} = 0.106
 
     # Combined exponential + additive residual error.
     # Tanaka 2012 p491: Y_ij = F_ij * exp(eps1_ij) + eps2_ij, sigma_1^2 and sigma_2^2
@@ -75,7 +75,7 @@ Tanaka_2012_phenytoin <- function() {
     vc  <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + etalvp) * (WT / 60)^cov_wt_vp
-    ka  <- exp(lka + etalka)
+    kmet_fosphenytoin_phenytoin  <- exp(lkmet_fosphenytoin_phenytoin + etalkmet_fosphenytoin_phenytoin)
 
     # Micro-constants
     kel <- cl / vc
@@ -88,8 +88,8 @@ Tanaka_2012_phenytoin <- function() {
     #   peripheral1 = phenytoin peripheral (V3)
     # IV fosphenytoin doses enter depot; if direct IV phenytoin is dosed (Phase I
     # crossover arm only), the dataset cmt column targets central.
-    d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -kmet_fosphenytoin_phenytoin * depot
+    d/dt(central)     <-  kmet_fosphenytoin_phenytoin * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Observation: total plasma phenytoin concentration (ug/mL = mg/L)

@@ -118,7 +118,8 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     "rtg_e50",
     "rtg_gamma",
     "rtg_max_inhib",
-    "ti_dap"
+    "ti_dap",
+    "kdissolution_dapagliflozin"
   )
 
   covariateData <- list(
@@ -346,7 +347,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     ftissue_dap <- fixed(0.01);   label("Tissue distribution rate, dapagliflozin (L/min)")                   # Table S2 ftissue_dap = 0.01
 
     # ================= Absorption ========================================
-    ka_dis_dap <- fixed(0.84842);  label("Dissolution rate of dapagliflozin in the GI tract (1/h)")  # Table S2 GU__Ka_dis_dap = 0.84842
+    kdissolution_dapagliflozin <- fixed(0.84842);  label("Dissolution rate of dapagliflozin in the GI tract (1/h)")  # Table S2 GU__Ka_dis_dap = 0.84842
     dapabs_k   <- fixed(0.05946);  label("Absorption rate of dapagliflozin in the GI tract (1/min)")  # Table S2 GU__DAPABS_k = 0.05946
     f_dap_abs  <- fixed(0.84);     label("Fraction of the dissolved dose absorbed (unitless)")        # Figure 1B / Supplementary S2: 84% absorbed, 16% excreted in feces
 
@@ -461,7 +462,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     qpo <- qgu
 
     # ================= Absorption ========================================
-    dissolution <- (ka_dis_dap / 60) * depot / mr_dap
+    dissolution <- (kdissolution_dapagliflozin / 60) * depot / mr_dap
     absorption  <- f_absorption * dapabs_k * vgu * gut_lumen
     dapabs      <- f_dap_abs * absorption
     dapexc      <- (1 - f_dap_abs) * absorption

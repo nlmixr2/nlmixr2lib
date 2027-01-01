@@ -42,7 +42,7 @@ measured in-vitro release, `R = M_Released / T * exp(-t/T)` (Eqs. 12-13), of
 which a fraction `F` crosses the cornea into the aqueous humour and the rest
 enters the tears (Eqs. 10-11). That validated form is the one packaged here.
 The lens is a `depot` dosed with the released amount `M_Released`; first-order
-release from it with rate constant `ka = 1/T` reproduces Eq. 13 exactly.
+release from it with rate constant `krel = 1/T` reproduces Eq. 13 exactly.
 
 # Population
 
@@ -63,13 +63,13 @@ str(ui$population)
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `d/dt(depot)`, release `ka * depot` | n/a | Eqs. 12-13 |
+| `d/dt(depot)`, release `krel * depot` | n/a | Eqs. 12-13 |
 | `d/dt(tear)` | n/a | Eq. 10 |
 | `d/dt(sclera_choroid)` | n/a | Eq. 3 |
 | `d/dt(retina)` | n/a | Eq. 4 |
 | `d/dt(vitreous)` | n/a | Eq. 5 |
 | `d/dt(aqueous_humour)` | n/a | Eq. 11 |
-| `lka` (`1/T`) | log(1/2.55 day) | Supplementary Fig. S1, right panel, exponential fit (digitised) |
+| `lkrel` (`1/T`) | log(1/2.55 day) | Supplementary Fig. S1, right panel, exponential fit (digitised) |
 | dose `M_Released` | 1047 ug | Supplementary Fig. S1, right panel, exponential fit (digitised) |
 | `f_aqueous_humour` (`F`) | 0.0208 | Table III, 2.08 percent (Eq. 14) |
 | `perm_conjunctiva` | 2.5e-6 cm/s | Table III |

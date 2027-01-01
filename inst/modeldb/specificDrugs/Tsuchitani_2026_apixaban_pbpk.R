@@ -134,7 +134,8 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "k_feces_jejunum",
     "k_feces_ileum",
     "sf_transit_intestine",
-    "lperm_dif_renal"
+    "lperm_dif_renal",
+    "lk_gastric_emptying"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -293,7 +294,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Apical-to-basolateral ratio of enterocyte diffusion influx clearance (unitless)")                      # Table S4 LR = 1, assumed; Data S1 LR=1
     ar_ent <- fixed(1)
     label("Apical-to-basolateral ratio of enterocyte diffusion efflux clearance (unitless)")                      # Table S4 AR = 1, assumed; Data S1 AR=LR
-    lka <- fixed(log(4))
+    lk_gastric_emptying <- fixed(log(4))
     label("Gastric emptying rate constant, stomach to duodenal lumen (1/h)")                                      # Table S3C ka = 4 /h (Jamei 2009); Data S1 ka=4
     k_dose <- fixed(100)
     label("First-order rate constant approximating the intravenous bolus (1/h)")                                  # Data S1 kdose=100
@@ -464,7 +465,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     pc_muscle <- exp(lpc_muscle)
     pc_skin <- exp(lpc_skin)
     pc_gut <- exp(lpc_gut)
-    ka <- exp(lka)
+    k_gastric_emptying <- exp(lk_gastric_emptying)
 
     # -----------------------------------------------------------------
     # 2. Derived compound constants -- the header block of Data S1.
@@ -584,7 +585,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    into the duodenal lumen at ka; the intravenous dose enters
     #    blood at k_dose = 100 /h, a numerical stand-in for a bolus
     #    (half-life 25 s).
-    d/dt(depot) <- -depot * ka                            # Data S1 d/dt(XpoDose)
+    d/dt(depot) <- -depot * k_gastric_emptying                            # Data S1 d/dt(XpoDose)
     d/dt(depot_iv) <- -depot_iv * k_dose                  # Data S1 d/dt(Xdose)
 
     #    Blood. Receives hepatic venous return (is_liver5) and renal
@@ -634,7 +635,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    basolateral-direction absorption into its enterocyte, and gains
     #    apically secreted drug back from that enterocyte. The duodenum
     #    additionally receives gastric emptying and bile.
-    d/dt(duodenum_lumen) <- (depot * ka + bile_to_duodenum -
+    d/dt(duodenum_lumen) <- (depot * k_gastric_emptying + bile_to_duodenum -
       (sf_transit_intestine * k_feces_duodenum * v_duodenum_lumen +
          lr_ent * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
       sec_duo) / v_duodenum_lumen                          # Data S1 d/dt(y12)

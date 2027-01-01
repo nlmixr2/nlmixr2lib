@@ -132,7 +132,7 @@ Ying_2024_dioxin_pbpk <- function() {
     ke_hep <- 0.126
     label("Hepatic dioxin elimination rate constant ke (1/month)") # Ying 2024 Table S4 row 'ke' posterior mean = 0.126 (SD 0.06; prior log-normal GM 0.046, GSD 2.14)
 
-    ka_lipid <- 0.0066
+    kel_fecal_lipid <- 0.0066
     label("Lipid-partitioning intestinal elimination rate constant ka (1/month)") # Ying 2024 Table S4 row 'ka' posterior mean = 0.0066 (SD 0.0017; prior log-normal GM 0.0028, GSD 2.31)
 
     k_half <- 80.16
@@ -240,7 +240,7 @@ Ying_2024_dioxin_pbpk <- function() {
     # Elimination and growth-dilution fluxes (ng TEQ / kg bw / month).
     # ===================================================================
     hepatic_change <- ke_hep * cbody * hfactor
-    adipose_change <- ka_lipid * Ca * fvol_adipose
+    adipose_change <- kel_fecal_lipid * Ca * fvol_adipose
     bw_change <- (cbody / bw) * (bw - bw_old)
 
     # ===================================================================

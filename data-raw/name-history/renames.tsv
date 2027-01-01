@@ -21472,3 +21472,97 @@ same-thing		Chiesa_2020_treosulfan_mortality	covariate	HSCT_HLA_MISMATCH	HCT_HLA
 same-thing		Chiesa_2020_treosulfan_mortality	parameter	cov_hsct_hla_mismatch_haz	cov_hct_hla_mismatch_haz	HCT_ is the registered transplant prefix
 same-thing		Zhong_2026_abatacept	covariate	HSCT_URD_7OF8	HCT_URD_7OF8	HCT_ is the registered transplant prefix
 same-thing		Zhong_2026_abatacept	covariate	HSCT_URD_8OF8	HCT_URD_8OF8	HCT_ is the registered transplant prefix
+not-absorption		Babel_2026_telisotuzumab_mmae	parameter	lka	lkdec	payload deconjugation from the antibody-drug conjugate, not absorption
+not-absorption		Biesdorf_2026_cofetuzumabPelidotin_aur0101	parameter	lka	lkdec	payload deconjugation from the antibody-drug conjugate, not absorption
+not-absorption		Tanaka_2012_phenytoin	parameter	lka	lkmet_fosphenytoin_phenytoin	conversion of intravenous fosphenytoin to phenytoin, not absorption
+not-absorption		Tanzawa_2022_fluconazole	parameter	lka	lkmet_fosfluconazole_fluconazole	conversion of intravenous fosfluconazole to fluconazole, not absorption
+not-absorption		Suyagh_2012_canrenone	parameter	lka	lkmet_canrenoate_canrenone	conversion of intravenous potassium canrenoate to canrenone, not absorption
+not-absorption		Hornik_2019_methylprednisolone_il10	parameter	lka	lkmet_methylprednisolonesuccinate_methylprednisolone	formation of methylprednisolone from its intravenous succinate prodrug, not absorption
+not-absorption		Hornik_2019_methylprednisolone_il6	parameter	lka	lkmet_methylprednisolonesuccinate_methylprednisolone	formation of methylprednisolone from its intravenous succinate prodrug, not absorption
+not-absorption		FDA_2012_temsirolimus_sirolimus	parameter	lka	lkmet_temsirolimus_sirolimus	formation of sirolimus from intravenous temsirolimus, not absorption
+not-absorption		Lee_2013_colistin	parameter	lka	lkmet_colistimethate_colistin	conversion of intravenous colistimethate to colistin, not absorption
+not-absorption		Kumpulainen_2010_flurbiprofen	parameter	lka_depot2	lkmet_flurbiprofenaxetil_flurbiprofen	conversion of intravenous flurbiprofen axetil to flurbiprofen, not absorption
+not-absorption		Gibiansky_2005_fospropofol	parameter	lka_ppf	lk_delay_central_ppf	transfer from the delay state to propofol after intravenous fospropofol, not absorption
+not-absorption		Goyal_2020_remdesivir	parameter	lka	lkel_ntp	elimination of the intracellular nucleoside triphosphate, not absorption
+not-absorption		Ying_2024_dioxin_pbpk	parameter	ka_lipid	kel_fecal_lipid	elimination by lipid partitioning into faeces, not absorption
+not-absorption		Trujillo_2025_proinsulin_qsp	parameter	lka_tubglu	lcl_glucose_filtration	glomerular filtration clearance of glucose, not absorption
+not-absorption		Trujillo_2025_proinsulin_qsp	parameter	lka_uge	lkexcretion_glucose_urine	urinary excretion of tubular glucose, not absorption
+not-absorption		Trujillo_2025_proinsulin_qsp	parameter	lka_aglp	lkprod_glp1	glucose-driven intestinal GLP-1 production, not absorption
+not-absorption		Apgar_2018_ALXN1540_human_qsp	parameter	lka	lkattachment_hepatocyte	lipid-nanoparticle attachment to hepatocytes, not absorption
+not-absorption		Apgar_2018_ALXN1540_rat_qsp	parameter	lka	lkattachment_hepatocyte	lipid-nanoparticle attachment to hepatocytes, not absorption
+not-absorption		Devasia_2021_lu177dotatate	parameter	lka	lkuptake_kidney	kidney uptake after intravenous dosing, not absorption
+not-absorption		Ryu_2021_hyaluronicAcid_99fill_mouse	parameter	lka	lkswelling	filler swelling, not absorption
+not-absorption		Ryu_2021_hyaluronicAcid_juvedermVoluma_mouse	parameter	lka	lkswelling	filler swelling, not absorption
+not-absorption		Ryu_2021_hyaluronicAcid_neuramisVolume_mouse	parameter	lka	lkswelling	filler swelling, not absorption
+not-absorption		Ryu_2021_hyaluronicAcid_restylaneLyft_mouse	parameter	lka	lkswelling	filler swelling, not absorption
+not-absorption		Ryu_2021_hyaluronicAcid_yvoireContourPlus_mouse	parameter	lka	lkswelling	filler swelling, not absorption
+not-absorption		Sime_2020_ceftolozane	parameter	lka	lk_depot_csf	penetration into cerebrospinal fluid, not absorption
+not-absorption		Sime_2020_tazobactam	parameter	lka	lk_depot_csf	penetration into cerebrospinal fluid, not absorption
+not-absorption		Tewes_2020_colistin_rat	parameter	lka	lk_depot_elf	transfer of an intratracheal dose into epithelial lining fluid, not systemic absorption
+not-absorption		Linninger_2023_aso_monkey	parameter	lka	lk_depot_csf	pass-through of an intrathecal dose into spinal cerebrospinal fluid, not absorption
+not-absorption		Mead_2023_colistin_chicken	parameter	lka	lk_crop_emptying	transit from the crop into the small intestine, not absorption
+not-absorption		Tsuchitani_2026_apixaban_pbpk	parameter	lka	lk_gastric_emptying	gastric emptying into the duodenal lumen, not absorption
+not-absorption		Mistry_2025_mANK101_tgi_mouse	parameter	lka	lkrel_ifng	release of tumour interferon-gamma into plasma, not absorption
+not-absorption		Kim_2023_levonorgestrel_firstOrderRelease	parameter	lka	lkrel	in vivo release from the implant, not absorption
+not-absorption		Kim_2023_levonorgestrel_biexpRelease	parameter	lka_fast	lkrel_fast	in vivo release from the implant, fast pool, not absorption
+not-absorption		Kim_2023_levonorgestrel_biexpRelease	parameter	lka_slow	lkrel_slow	in vivo release from the implant, slow pool, not absorption
+not-absorption		Toffoletto_2023_dexamethasone_rabbit	parameter	lka	lkrel	release from the contact lens into the tear film, not absorption
+not-absorption		Hoch_2014_etirinotecanPegol_ht29_mouse	parameter	lka	lkrel_sn38	release of SN-38 from etirinotecan pegol in the tumour, not absorption
+not-absorption		Hoch_2014_etirinotecanPegol_h460_mouse	parameter	lka_fast	lkrel_sn38_fast	release of SN-38 from etirinotecan pegol in the tumour, fast route
+not-absorption		Hoch_2014_etirinotecanPegol_h460_mouse	parameter	lka_slow	lkrel_sn38_slow	release of SN-38 from etirinotecan pegol in the tumour, slow route
+not-absorption		AlZubi_2020_doxorubicin_implant_qsp	parameter	lka_fast	lkrel_fast	burst release from the implant, not absorption
+not-absorption		AlZubi_2020_doxorubicin_implant_qsp	parameter	lka_slow	lkrel_slow	sustained release from the implant, not absorption
+not-absorption		Li_2026_levonorgestrel_pbpk	parameter	lka	lkrel	release from the oral and vaginal dosage forms, not absorption
+not-absorption		Cloesmeijer_2026_desmopressin	parameter	lka_iv	lkrel_iv	release of endogenous factor VIII after intravenous desmopressin, not absorption
+not-absorption		Cloesmeijer_2026_desmopressin	parameter	lka_extravascular	lkrel_extravascular	release of endogenous factor VIII after extravascular desmopressin, not absorption
+not-absorption		Pai_2025_ceftolozane_tazobactam	parameter	lka	lk_depot_outflow	unit outflow of a dosing compartment that splits one infusion between two drugs, not absorption
+not-absorption		Elias_2025_glimepiride_pbpk	parameter	ka_dis_gli	kdissolution_glimepiride	dissolution in the gastrointestinal tract, not absorption
+not-absorption		Grzegorzewski_2022_dextromethorphan_pbpk	parameter	ka_dis_dxm	kdissolution_dextromethorphan	dissolution and stomach passage, not absorption
+not-absorption		Nemitz_2026_dapagliflozin_pbpk	parameter	ka_dis_dap	kdissolution_dapagliflozin	dissolution in the gastrointestinal tract, not absorption
+not-absorption		Tensil_2026_losartan_pbpk	parameter	ka_dis_los	kdissolution_losartan	dissolution in the gastrointestinal tract, not absorption
+not-absorption		Cruikshank_2026_estradiol_qsp	parameter	ka_cbs_gsh	kactivation_cbs_gsh	enzyme activation constant (a concentration), not absorption
+not-absorption		Cruikshank_2026_estradiol_qsp	parameter	ka_cbs_h2o2	kactivation_cbs_h2o2	enzyme activation constant (a concentration), not absorption
+not-absorption		Cruikshank_2026_estradiol_qsp	parameter	ka_ctgl_h2o2	kactivation_ctgl_h2o2	enzyme activation constant (a concentration), not absorption
+not-absorption		Cruikshank_2026_estradiol_qsp	parameter	ka_gcl_h2o2	kactivation_gcl_h2o2	enzyme activation constant (a concentration), not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_cb_ror	ec50_cb_ror	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_dbp_cbc	ec50_dbp_cbc	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_pc_cbc	ec50_pc_cbc	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_pc_dbp	ec50_pc_dbp	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_pc_ror	ec50_pc_ror	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_rev_cbc	ec50_rev_cbc	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_rev_dbp	ec50_rev_dbp	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_ror_dbp	ec50_ror_dbp	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_ace2_cbc	ec50_ace2_cbc	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_isg_pcc	ec50_isg_pcc	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_vin_ace2	ec50_vin_ace2	half-maximal activation level of a Hill term, not absorption
+not-absorption		Tseng_2025_SR9009_qsp	parameter	ka_rev_sr9009	slope_rev_sr9009	linear coefficient of SR9009 on Rev-Erb transcription, not absorption
+not-absorption		Kalra_2025_interferon_alfa_mouse_qsp	parameter	ka_socs	kactivation_socs	activation constant of SOCS1 (a concentration), not absorption
+not-absorption		Kalra_2025_interferon_alfa_mouse_qsp	parameter	ka_tx_irf9	km_tx_irf9	half-saturation constant of IRF9 transcription, not absorption
+not-absorption		Demin_2013_celiacDisease_qsp	parameter	ka_iec	kact_iec	first-order activation rate of a cell population, not absorption
+not-absorption		Demin_2013_celiacDisease_qsp	parameter	ka_iel	kact_iel	first-order activation rate of a cell population, not absorption
+not-absorption		Demin_2013_celiacDisease_qsp	parameter	ka_apc	kact_apc	first-order activation rate of a cell population, not absorption
+not-absorption		Demin_2013_celiacDisease_qsp	parameter	ka_t2	kact_t2	first-order activation rate of a cell population, not absorption
+not-absorption		Selvaggio_2021_mRNA_vaccine_QSP	parameter	ka_mean	kassociation_mean	equilibrium association constant of antibody and antigen, not absorption
+not-absorption		Selvaggio_2021_mRNA_vaccine_QSP	model variable	ka_mean_v	kassociation_mean_v	equilibrium association constant of antibody and antigen, not absorption
+not-absorption		Campbell_2023_manganese_human_pbpk	parameter	ka_bind	kon_tissue	association rate constant of manganese binding in tissue, not absorption
+not-absorption		Campbell_2023_manganese_monkey_pbpk	parameter	ka_bind	kon_tissue	association rate constant of manganese binding in tissue, not absorption
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	ka_deha	khyd_adipose_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kb_deha	khyd_brain_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kg_deha	khyd_gut_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kh_deha	khyd_heart_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kk_deha	khyd_kidney_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	klg_deha	khyd_lung_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	km_deha	khyd_muscle_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	ksp_deha	khyd_spleen_deha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	ka_meha	khyd_adipose_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kb_meha	khyd_brain_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kg_meha	khyd_gut_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kh_meha	khyd_heart_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	kk_meha	khyd_kidney_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	klg_meha	khyd_lung_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	km_meha	khyd_muscle_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		Yang_2026_deha_rat_pbpk	parameter	ksp_meha	khyd_spleen_meha	disappearance (hydrolysis) rate constant in tissue homogenate; the letter is the tissue
+not-absorption		GarciaPrats_2019_linezolid	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
+not-absorption		Hussein_2005_levocetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
+not-absorption		Liu_2024_cetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself
+not-absorption		Pitsiu_2004_cetirizine	parameter	lka	lka_minus_kel	the parameter is the excess of ka over kel (ka = value + CL/V), not ka itself

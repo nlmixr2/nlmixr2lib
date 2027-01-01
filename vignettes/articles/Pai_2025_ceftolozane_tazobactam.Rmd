@@ -58,7 +58,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| Dosing compartment A1, outflow `-F*A1 - (1-F)*A1` (`lka`) | 1 /h, fixed | Supplement Figure S1 ODEs |
+| Dosing compartment A1, outflow `-F*A1 - (1-F)*A1` (`lk_depot_outflow`) | 1 /h, fixed | Supplement Figure S1 ODEs |
 | `frac` (F, fraction to tazobactam) | 0.333, fixed | Supplement Figure S1 table and note (2:1 ratio); Table S6 F_pop = 0.33 |
 | `lvc` (V1, ceftolozane) | 32.1 L, fixed | Table S6; Methods "fixed based on prior population PK models" |
 | `lvc_taz` (V2, tazobactam) | 43.3 L, fixed | Table S6; Methods |
@@ -398,7 +398,7 @@ stopifnot(nrow(cav_chk) == 2 * n_ss, all(abs(cav_chk$pct_diff) < 0.5))
 
 * **Dosing compartment.** Supplement Figure S1 writes
   `ddt_A1 = -F*A1 - (1-F)*A1`, so the dosing compartment empties with an
-  implicit rate constant of 1/h. It is encoded as `lka = log(1)`, fixed. This
+  implicit rate constant of 1/h. It is encoded as `lk_depot_outflow = log(1)`, fixed. This
   adds a short delay after the loading dose and has no effect at steady state.
 * **Dose units.** Doses are combined ceftolozane + tazobactam amounts in mg
   into `depot`; a "3 g/1.5 g daily" regimen is 4500 mg per day. F is 0.333 as

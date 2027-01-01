@@ -80,7 +80,7 @@ table below collects them.
 | `kel_lnp` first-order LNP elimination | 2.41E-05 1/s | 2.41E-05 1/s | Table 1 (Estimated) |
 | `k12` LNP central to peripheral | 4.79E-05 1/s | 4.79E-05 1/s | Table 1 (Estimated) |
 | `k21` LNP peripheral to central | 2.65E-07 1/s | 2.65E-07 1/s | Table 1 (Estimated) |
-| `ka` hepatocyte attachment | 1.17E-05 1/s | 1.17E-05 1/s | Table 1 (Estimated) |
+| `kattachment_hepatocyte` hepatocyte attachment | 1.17E-05 1/s | 1.17E-05 1/s | Table 1 (Estimated) |
 | `k_lnp_attached_lnp_endosome` endocytosis | 7.70E-05 1/s | 7.70E-05 1/s | Table 1 (Estimated) |
 | `kdeg_lnp_endosome` endosomal degradation | 9.32E-05 1/s | 9.32E-05 1/s | Table 1 (Estimated) |
 | `k_lnp_endosome_mrna_cyto` endosomal escape | 1.93E-05 1/s | 1.93E-05 1/s | Table 1 (Estimated) |
@@ -114,7 +114,7 @@ supplement.
 | # | Reaction | Rate |
 |---|---|---|
 | 1 | `lnp_central` -> 0; `lnp_central` <-> `lnp_peripheral`; `lnp_peripheral` -> 0 | `kel_lnp`, `k12`/`k21`, `kel_lnp` |
-| 2 | `lnp_central` -> `lnp_attached` | `ka` |
+| 2 | `lnp_central` -> `lnp_attached` | `kattachment_hepatocyte` |
 | 3 | `lnp_attached` -> `lnp_endosome` | `k_lnp_attached_lnp_endosome` |
 | 4 | `lnp_endosome` -> 0 | `kdeg_lnp_endosome` |
 | 5 | `lnp_endosome` -> `mrna_cyto` | `k_lnp_endosome_mrna_cyto` |
@@ -405,14 +405,14 @@ fig2_anchors |> mutate(pct_diff = 100 * (model - figure) / figure)
 
 The initial log-linear slope of the plasma-mRNA curve is an independent check on
 three separately-reported rate constants at once: everything leaving the central
-LNP compartment is `kw + k12 + ka`.
+LNP compartment is `kw + k12 + kattachment_hepatocyte`.
 
 ```{r fig2-slope}
 early <- filter(fig2_adult, day > 0, day <= 0.5)
 slope_per_day <- coef(lm(log(plasma_mrna) ~ day, data = early))[["day"]]
 expected <- -(2.41e-05 + 4.79e-05 + 1.17e-05) * 86400
 
-c(model = slope_per_day, `kw + k12 + ka` = expected)
+c(model = slope_per_day, `kw + k12 + kattachment_hepatocyte` = expected)
 stopifnot(abs(slope_per_day / expected - 1) < 0.02)
 ```
 
@@ -715,7 +715,7 @@ recovered:
   a calibrated log axis; at `t = 0` for the 0.3 mg/kg dose it reads
   9.3E-02 nmol, i.e. **0.31 nmol per mg/kg**. This digitization is
   cross-validated two ways: the initial log-linear slope of the same curve
-  recovers `kw + k12 + ka` to within 1% (gated above), and the implied molar
+  recovers `kw + k12 + kattachment_hepatocyte` to within 1% (gated above), and the implied molar
   mass (0.075 mg into 0.093 nmol for a 250 g rat) is ~800 kDa, which is the
   right size for a ~2400-nucleotide modRNA.
 * **CN1 human (poorly determined).** The deposited KroneckerBio files initialise

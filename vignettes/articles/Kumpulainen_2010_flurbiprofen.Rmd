@@ -54,7 +54,7 @@ final-model column of Kumpulainen 2010 Table 2 unless noted.
 | Equation / parameter            | Value                | Source location |
 |---------------------------------|----------------------|-----------------|
 | `lka` (K12, oral ka)            | 5.5 1/h              | Table 2: K12 = 5.5 (RSE 0.24) |
-| `lka_depot2` (K42, axetil conversion) | 29 1/h               | Table 2: K42 = 29 (RSE 0.32), half-life ~1.4 min |
+| `lkmet_flurbiprofenaxetil_flurbiprofen` (K42, axetil conversion) | 29 1/h               | Table 2: K42 = 29 (RSE 0.32), half-life ~1.4 min |
 | `ltlag` (oral lag time)         | 0.11 h               | Table 2: lag time = 0.11 (RSE 0.16) = 6 min |
 | `lcl` (CL)                      | 0.96 L/h / 70 kg     | Table 2: CL = 0.96 (RSE 0.057) |
 | `lvc` (V_central)               | 3.6 L / 70 kg        | Table 2: V (central) = 3.6 (RSE 0.11) |

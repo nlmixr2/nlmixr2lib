@@ -131,13 +131,13 @@ document (and also annotated inline in
 | `cov_wt_vc` (WT on V2/F, theta10) | `0.477` (RSE 11.7%) | Table 11 & footnote c, p. 27 |
 | `lq` (Q/F, theta3) | `log(1.13)` L/h (RSE 32.8%) | Table 11, p. 27 |
 | `lvp` (V3/F, theta4) | `log(74.8)` L (RSE 25.4%) | Table 11, p. 27 |
-| `lka` (Ka, theta5) | `log(1.60)` 1/h (RSE 23.8%) | Table 11, p. 27 |
+| `lkmet_temsirolimus_sirolimus` (Ka, theta5) | `log(1.60)` 1/h (RSE 23.8%) | Table 11, p. 27 |
 | `etalvc` (BSV V2/F, eta1) | `0.141587` (39.0% CV, RSE 24.9%) | Table 11, p. 27; `log(0.390^2 + 1)` |
 | `etalcl` (BSV CL/F, eta2) | `0.144306` (39.4% CV, RSE 27.4%) | Table 11, p. 27; `log(0.394^2 + 1)` |
 | `cov(etalcl, etalvc)` | `0.136937` (r = 0.958) | Table 11, p. 27 |
 | BSV Q/F (eta3) | `0.0 (fixed)` (omitted from OMEGA) | Table 11, p. 27 |
 | `etalvp` (BSV V3/F, eta4) | `0.303961` (59.6% CV, RSE 65.6%) | Table 11, p. 27; `log(0.596^2 + 1)` |
-| `etalka` (BSV Ka/F, eta5) | `0.409142` (71.1% CV, RSE 20.4%) | Table 11, p. 27; `log(0.711^2 + 1)` |
+| `etalkmet_temsirolimus_sirolimus` (BSV Ka/F, eta5) | `0.409142` (71.1% CV, RSE 20.4%) | Table 11, p. 27; `log(0.711^2 + 1)` |
 | `etaiov_ka_1`, `etaiov_ka_2` (eta6, eta7) | `fixed(0.409142)` ('same as above') | Table 11, p. 27 (NONMEM SAME with eta5) |
 | `etaiov_vc_1`, `etaiov_vc_2` (eta8, eta9) | `0.0065395`, `fixed(0.0065395)` (8.1% CV, RSE 192.1%) | Table 11, p. 27; `log(0.081^2 + 1)` |
 | `etaiov_cl_1`, `etaiov_cl_2` (eta10, eta11) | `0.0059115`, `fixed(0.0059115)` (7.7% CV, RSE 82.1%) | Table 11, p. 27; `log(0.077^2 + 1)` |

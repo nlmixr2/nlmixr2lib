@@ -625,7 +625,7 @@ Campbell_2023_manganese_human_pbpk <- function() {
 
     # ---- tissue binding: association rate constants (Table 2) -----------
     # All eight tissues share one value, from Yoon et al. (2019).
-    ka_bind <- fixed(0.182)
+    kon_tissue <- fixed(0.182)
     label("Mn association rate constant for all tissues, KAST..KAOTH (1/(ug/L/h))")  # Table 2, KAST/KAOB/KACB/KAPT/KALIV/KALUNG/KABONE/KAOTH all = 0.182 (Yoon et al. 2019)
 
     # ---- tissue binding: equilibrium dissociation constants -------------
@@ -819,14 +819,14 @@ Campbell_2023_manganese_human_pbpk <- function() {
     kout_pt <- kout_pituitary * bw^-0.25
 
     # ---- dissociation RATE constants, kd = ka * KD (Figure 2) -----------
-    kdr_li <- ka_bind * kd_liver
-    kdr_lu <- ka_bind * kd_lung
-    kdr_bo <- ka_bind * kd_bone
-    kdr_ot <- ka_bind * kd_other
-    kdr_gp <- ka_bind * kd_globus_pallidus
-    kdr_cb <- ka_bind * kd_cerebellum
-    kdr_ob <- ka_bind * kd_olfactory_bulb
-    kdr_pt <- ka_bind * kd_pituitary
+    kdr_li <- kon_tissue * kd_liver
+    kdr_lu <- kon_tissue * kd_lung
+    kdr_bo <- kon_tissue * kd_bone
+    kdr_ot <- kon_tissue * kd_other
+    kdr_gp <- kon_tissue * kd_globus_pallidus
+    kdr_cb <- kon_tissue * kd_cerebellum
+    kdr_ob <- kon_tissue * kd_olfactory_bulb
+    kdr_pt <- kon_tissue * kd_pituitary
 
     # ---- absolute binding capacities (ug) -------------------------------
     bcap_li <- bmax_liver * v_liver
@@ -928,8 +928,8 @@ Campbell_2023_manganese_human_pbpk <- function() {
     d/dt(depot_lung) <- Rinh_lung - kdep_lu * depot_lung - kshal_lu * depot_lung
     d/dt(lung_vas) <- qc * (c_ven - c_lung_vas) + kout_lu * lung - kin_lu * lung_vas
     d/dt(lung) <- kin_lu * lung_vas - kout_lu * lung +
-      kdr_lu * lung_bound - ka_bind * bf_lu * c_lung + kdep_lu * depot_lung
-    d/dt(lung_bound) <- -kdr_lu * lung_bound + ka_bind * bf_lu * c_lung
+      kdr_lu * lung_bound - kon_tissue * bf_lu * c_lung + kdep_lu * depot_lung
+    d/dt(lung_bound) <- -kdr_lu * lung_bound + kon_tissue * bf_lu * c_lung
     # ---- nose ------------------------------------------------------------
     d/dt(depot_nasal) <- Rinh_nasal - kdep_nr * depot_nasal
     d/dt(nasal_respiratory) <- q_nose * (c_art - c_nasal_vas) + kdep_nr * depot_nasal
@@ -937,8 +937,8 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # ---- liver -----------------------------------------------------------
     d/dt(liver_vas) <- q_liver * (c_art - c_liver_vas) + kout_li * liver - kin_li * liver_vas
     d/dt(liver) <- kin_li * liver_vas - kout_li * liver +
-      kdr_li * liver_bound - ka_bind * bf_li * c_liver - Rbile + Rabs_liver
-    d/dt(liver_bound) <- -kdr_li * liver_bound + ka_bind * bf_li * c_liver
+      kdr_li * liver_bound - kon_tissue * bf_li * c_liver - Rbile + Rabs_liver
+    d/dt(liver_bound) <- -kdr_li * liver_bound + kon_tissue * bf_li * c_liver
     # ---- gut -------------------------------------------------------------
     d/dt(gut_lumen) <- Rdiet * diet_on * (1 - f_diet_uptake) - k_gut_lumen_emptying * gut_lumen
     d/dt(enterocyte) <- f_enterocyte * k_gut_lumen_emptying * gut_lumen - k_enterocyte_gut_lumen_lower * enterocyte
@@ -951,30 +951,30 @@ Campbell_2023_manganese_human_pbpk <- function() {
       kout_cb * brain_cerebellum + kout_pt * pituitary -
       (kin_gp + kin_ob + kin_cb + kin_pt) * brain_vascular
     d/dt(brain_globus_pallidus) <- kin_gp * brain_vascular - kout_gp * brain_globus_pallidus +
-      kdr_gp * brain_globus_pallidus_bound - ka_bind * bf_gp * c_gp
+      kdr_gp * brain_globus_pallidus_bound - kon_tissue * bf_gp * c_gp
     d/dt(brain_globus_pallidus_bound) <- -kdr_gp * brain_globus_pallidus_bound +
-      ka_bind * bf_gp * c_gp
+      kon_tissue * bf_gp * c_gp
     # Olfactory bulb uniquely also receives the direct nose-to-brain input.
     d/dt(brain_olfactory_bulb) <- kin_ob * brain_vascular - kout_ob * brain_olfactory_bulb +
-      kdr_ob * brain_olfactory_bulb_bound - ka_bind * bf_ob * c_ob + knp_ob * depot_brain
+      kdr_ob * brain_olfactory_bulb_bound - kon_tissue * bf_ob * c_ob + knp_ob * depot_brain
     d/dt(brain_olfactory_bulb_bound) <- -kdr_ob * brain_olfactory_bulb_bound +
-      ka_bind * bf_ob * c_ob
+      kon_tissue * bf_ob * c_ob
     d/dt(brain_cerebellum) <- kin_cb * brain_vascular - kout_cb * brain_cerebellum +
-      kdr_cb * brain_cerebellum_bound - ka_bind * bf_cb * c_cb
-    d/dt(brain_cerebellum_bound) <- -kdr_cb * brain_cerebellum_bound + ka_bind * bf_cb * c_cb
+      kdr_cb * brain_cerebellum_bound - kon_tissue * bf_cb * c_cb
+    d/dt(brain_cerebellum_bound) <- -kdr_cb * brain_cerebellum_bound + kon_tissue * bf_cb * c_cb
     d/dt(pituitary) <- kin_pt * brain_vascular - kout_pt * pituitary +
-      kdr_pt * pituitary_bound - ka_bind * bf_pt * c_pit
-    d/dt(pituitary_bound) <- -kdr_pt * pituitary_bound + ka_bind * bf_pt * c_pit
+      kdr_pt * pituitary_bound - kon_tissue * bf_pt * c_pit
+    d/dt(pituitary_bound) <- -kdr_pt * pituitary_bound + kon_tissue * bf_pt * c_pit
     # ---- bone ------------------------------------------------------------
     d/dt(bone_vas) <- q_bone * (c_art - c_bone_vas) + kout_bo * bone - kin_bo * bone_vas
     d/dt(bone) <- kin_bo * bone_vas - kout_bo * bone +
-      kdr_bo * bone_bound - ka_bind * bf_bo * c_bone
-    d/dt(bone_bound) <- -kdr_bo * bone_bound + ka_bind * bf_bo * c_bone
+      kdr_bo * bone_bound - kon_tissue * bf_bo * c_bone
+    d/dt(bone_bound) <- -kdr_bo * bone_bound + kon_tissue * bf_bo * c_bone
     # ---- rest of body ----------------------------------------------------
     d/dt(other_vas) <- q_other * (c_art - c_other_vas) + kout_ot * other - kin_ot * other_vas
     d/dt(other) <- kin_ot * other_vas - kout_ot * other +
-      kdr_ot * other_bound - ka_bind * bf_ot * c_other
-    d/dt(other_bound) <- -kdr_ot * other_bound + ka_bind * bf_ot * c_other
+      kdr_ot * other_bound - kon_tissue * bf_ot * c_other
+    d/dt(other_bound) <- -kdr_ot * other_bound + kon_tissue * bf_ot * c_other
     # ---- blood -----------------------------------------------------------
     d/dt(arterial) <- qc * c_lung_vas - qc * c_art + kshal_lu * depot_lung
     d/dt(venous) <- q_liver * c_liver_vas + q_brain * c_brain_vas +
@@ -993,16 +993,16 @@ Campbell_2023_manganese_human_pbpk <- function() {
     d/dt(lung_vas_mn54) <- qc * (t_c_ven - t_c_lung_vas) + kout_lu * lung_mn54 -
       kin_lu * lung_vas_mn54
     d/dt(lung_mn54) <- kin_lu * lung_vas_mn54 - kout_lu * lung_mn54 +
-      kdr_lu * lung_mn54_bound - ka_bind * bf_lu * t_c_lung + kdep_lu * depot_lung_mn54
-    d/dt(lung_mn54_bound) <- -kdr_lu * lung_mn54_bound + ka_bind * bf_lu * t_c_lung
+      kdr_lu * lung_mn54_bound - kon_tissue * bf_lu * t_c_lung + kdep_lu * depot_lung_mn54
+    d/dt(lung_mn54_bound) <- -kdr_lu * lung_mn54_bound + kon_tissue * bf_lu * t_c_lung
     d/dt(nasal_respiratory_mn54) <- q_nose * (t_c_art - t_c_nasal_vas)
     d/dt(depot_ip_mn54) <- -ka_ip * depot_ip_mn54
     d/dt(liver_vas_mn54) <- q_liver * (t_c_art - t_c_liver_vas) + kout_li * liver_mn54 -
       kin_li * liver_vas_mn54
     d/dt(liver_mn54) <- kin_li * liver_vas_mn54 - kout_li * liver_mn54 +
-      kdr_li * liver_mn54_bound - ka_bind * bf_li * t_c_liver - t_Rbile +
+      kdr_li * liver_mn54_bound - kon_tissue * bf_li * t_c_liver - t_Rbile +
       t_Rabs_liver + ka_ip * depot_ip_mn54
-    d/dt(liver_mn54_bound) <- -kdr_li * liver_mn54_bound + ka_bind * bf_li * t_c_liver
+    d/dt(liver_mn54_bound) <- -kdr_li * liver_mn54_bound + kon_tissue * bf_li * t_c_liver
     d/dt(gut_lumen_mn54) <- -k_gut_lumen_emptying * gut_lumen_mn54
     d/dt(enterocyte_mn54) <- f_enterocyte * k_gut_lumen_emptying * gut_lumen_mn54 - k_enterocyte_gut_lumen_lower * enterocyte_mn54
     d/dt(gut_lumen_lower_mn54) <- (1 - f_enterocyte) * k_gut_lumen_emptying * gut_lumen_mn54 -
@@ -1014,32 +1014,32 @@ Campbell_2023_manganese_human_pbpk <- function() {
       (kin_gp + kin_ob + kin_cb + kin_pt) * brain_vascular_mn54
     d/dt(brain_globus_pallidus_mn54) <- kin_gp * brain_vascular_mn54 -
       kout_gp * brain_globus_pallidus_mn54 +
-      kdr_gp * brain_globus_pallidus_mn54_bound - ka_bind * bf_gp * t_c_gp
+      kdr_gp * brain_globus_pallidus_mn54_bound - kon_tissue * bf_gp * t_c_gp
     d/dt(brain_globus_pallidus_mn54_bound) <- -kdr_gp * brain_globus_pallidus_mn54_bound +
-      ka_bind * bf_gp * t_c_gp
+      kon_tissue * bf_gp * t_c_gp
     d/dt(brain_olfactory_bulb_mn54) <- kin_ob * brain_vascular_mn54 -
       kout_ob * brain_olfactory_bulb_mn54 +
-      kdr_ob * brain_olfactory_bulb_mn54_bound - ka_bind * bf_ob * t_c_ob
+      kdr_ob * brain_olfactory_bulb_mn54_bound - kon_tissue * bf_ob * t_c_ob
     d/dt(brain_olfactory_bulb_mn54_bound) <- -kdr_ob * brain_olfactory_bulb_mn54_bound +
-      ka_bind * bf_ob * t_c_ob
+      kon_tissue * bf_ob * t_c_ob
     d/dt(brain_cerebellum_mn54) <- kin_cb * brain_vascular_mn54 -
       kout_cb * brain_cerebellum_mn54 +
-      kdr_cb * brain_cerebellum_mn54_bound - ka_bind * bf_cb * t_c_cb
+      kdr_cb * brain_cerebellum_mn54_bound - kon_tissue * bf_cb * t_c_cb
     d/dt(brain_cerebellum_mn54_bound) <- -kdr_cb * brain_cerebellum_mn54_bound +
-      ka_bind * bf_cb * t_c_cb
+      kon_tissue * bf_cb * t_c_cb
     d/dt(pituitary_mn54) <- kin_pt * brain_vascular_mn54 - kout_pt * pituitary_mn54 +
-      kdr_pt * pituitary_mn54_bound - ka_bind * bf_pt * t_c_pit
-    d/dt(pituitary_mn54_bound) <- -kdr_pt * pituitary_mn54_bound + ka_bind * bf_pt * t_c_pit
+      kdr_pt * pituitary_mn54_bound - kon_tissue * bf_pt * t_c_pit
+    d/dt(pituitary_mn54_bound) <- -kdr_pt * pituitary_mn54_bound + kon_tissue * bf_pt * t_c_pit
     d/dt(bone_vas_mn54) <- q_bone * (t_c_art - t_c_bone_vas) + kout_bo * bone_mn54 -
       kin_bo * bone_vas_mn54
     d/dt(bone_mn54) <- kin_bo * bone_vas_mn54 - kout_bo * bone_mn54 +
-      kdr_bo * bone_mn54_bound - ka_bind * bf_bo * t_c_bone
-    d/dt(bone_mn54_bound) <- -kdr_bo * bone_mn54_bound + ka_bind * bf_bo * t_c_bone
+      kdr_bo * bone_mn54_bound - kon_tissue * bf_bo * t_c_bone
+    d/dt(bone_mn54_bound) <- -kdr_bo * bone_mn54_bound + kon_tissue * bf_bo * t_c_bone
     d/dt(other_vas_mn54) <- q_other * (t_c_art - t_c_other_vas) + kout_ot * other_mn54 -
       kin_ot * other_vas_mn54
     d/dt(other_mn54) <- kin_ot * other_vas_mn54 - kout_ot * other_mn54 +
-      kdr_ot * other_mn54_bound - ka_bind * bf_ot * t_c_other
-    d/dt(other_mn54_bound) <- -kdr_ot * other_mn54_bound + ka_bind * bf_ot * t_c_other
+      kdr_ot * other_mn54_bound - kon_tissue * bf_ot * t_c_other
+    d/dt(other_mn54_bound) <- -kdr_ot * other_mn54_bound + kon_tissue * bf_ot * t_c_other
     d/dt(arterial_mn54) <- qc * t_c_lung_vas - qc * t_c_art + kshal_lu * depot_lung_mn54
     d/dt(venous_mn54) <- q_liver * t_c_liver_vas + q_brain * t_c_brain_vas +
       q_other * t_c_other_vas + q_bone * t_c_bone_vas + q_nose * t_c_nasal_vas -

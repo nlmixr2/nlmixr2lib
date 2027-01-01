@@ -38,5 +38,9 @@ former_names:
   now: lkdec_dar3_to_dar7
   models: 1
   step: short-names
+- name: lka
+  now: lkdec
+  models: 2
+  step: not-absorption
 gloss: canonical ADC deconjugation rate
 section: Paper-named mechanistic parameters

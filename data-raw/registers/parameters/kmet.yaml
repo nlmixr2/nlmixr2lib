@@ -43,5 +43,33 @@ former_names:
   now: lkmet_oselcarb
   models: 1
   step: short-stems
+- name: lka
+  now: lkmet_canrenoate_canrenone
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_colistimethate_colistin
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_fosfluconazole_fluconazole
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_fosphenytoin_phenytoin
+  models: 1
+  step: not-absorption
+- name: lka
+  now: lkmet_methylprednisolonesuccinate_methylprednisolone
+  models: 2
+  step: not-absorption
+- name: lka
+  now: lkmet_temsirolimus_sirolimus
+  models: 1
+  step: not-absorption
+- name: lka_depot2
+  now: lkmet_flurbiprofenaxetil_flurbiprofen
+  models: 1
+  step: not-absorption
 gloss: canonical metabolite-formation rate constant
 section: Paper-named mechanistic parameters

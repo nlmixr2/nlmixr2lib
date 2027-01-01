@@ -124,7 +124,7 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lvc <- log(8.92); label("Central volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vc/F (L, 3.2 kg)' = 8.92
     lq <- log(0.10); label("Intercompartmental clearance for a 3.2 kg neonate (L/h)") # Table 2 'Q/F (L/hour, 3.2 kg)' = 0.10
     lvp <- log(16.81); label("Peripheral volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vp/F (L, 3.2 kg)' = 16.81
-    lka <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
+    lkmet_methylprednisolonesuccinate_methylprednisolone <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
 
     cov_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
     cov_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
@@ -168,7 +168,7 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq + etalq) * allom_clq
     vp <- exp(lvp) * allom_v
-    ka <- exp(lka)
+    kmet_methylprednisolonesuccinate_methylprednisolone <- exp(lkmet_methylprednisolonesuccinate_methylprednisolone)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -176,8 +176,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
 
     # The prodrug dose (mg) enters depot and is converted to methylprednisolone
     # at rate Kf with F1 = 1 (Data S3; Discussion).
-    d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot) <- -kmet_methylprednisolonesuccinate_methylprednisolone * depot
+    d/dt(central) <- kmet_methylprednisolonesuccinate_methylprednisolone * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # mg / L -> ng/mL (Data S3 S2 = V2/1000)

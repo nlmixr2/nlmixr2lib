@@ -2902,8 +2902,8 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     # Implant release (Table 3; Eq. 20-21)
     lfdepot <- fixed(log(1)); label("Total fraction of loaded drug released at steady state W_inf (fraction)") # Table 3 W_inf = 1
     logitfrel <- fixed(logit(0.1)); label("Logit of the burst-release fraction f (unitless)") # Table 3 f = 0.1
-    lka_fast <- fixed(log(1.8)); label("Burst-release rate constant k_f (1/h)") # Table 3 k_f = 5 x 10^-4 1/s = 1.8 1/h
-    lka_slow <- fixed(log(0.018)); label("Sustained-release rate constant k_s (1/h)") # Table 3 k_s = 1-25 x 10^-6 1/s; Figure 10 / text value 5 x 10^-6 1/s = 0.018 1/h (also simulated: 0.0036 and 0.09 1/h)
+    lkrel_fast <- fixed(log(1.8)); label("Burst-release rate constant k_f (1/h)") # Table 3 k_f = 5 x 10^-4 1/s = 1.8 1/h
+    lkrel_slow <- fixed(log(0.018)); label("Sustained-release rate constant k_s (1/h)") # Table 3 k_s = 1-25 x 10^-6 1/s; Figure 10 / text value 5 x 10^-6 1/s = 0.018 1/h (also simulated: 0.0036 and 0.09 1/h)
 
     # Geometry (Model geometry section)
     f_radius_ablated <- fixed(0.9); label("Ablated fraction of the tumour radius (fraction)") # Model geometry: 90% ablated tumour (also 0.8, and 0 = no ablation)
@@ -2954,15 +2954,15 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
   model({
 
     # Implant: dual (burst + sustained) first-order release, Eq. 20-21
-    ka_fast <- exp(lka_fast)
-    ka_slow <- exp(lka_slow)
+    krel_fast <- exp(lkrel_fast)
+    krel_slow <- exp(lkrel_slow)
     frel <- expit(logitfrel)
     fdepot <- exp(lfdepot)
-    d/dt(depot) <- -ka_fast * depot
-    d/dt(depot2) <- -ka_slow * depot2
+    d/dt(depot) <- -krel_fast * depot
+    d/dt(depot2) <- -krel_slow * depot2
     f(depot) <- fdepot * frel
     f(depot2) <- fdepot * (1 - frel)
-    release <- ka_fast * depot + ka_slow * depot2
+    release <- krel_fast * depot + krel_slow * depot2
     d/dt(released) <- release
 
     # Geometry (m): implant radius 1.5 mm, tumour radius 10 mm, normal rim 5 mm

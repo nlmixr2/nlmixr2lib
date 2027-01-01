@@ -180,7 +180,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("activated-IEL term in IEC death (pM)")
     Kd_if21 <- fixed(43.39) # reaction 4,6
     label("IF-21 term in IEC death (pM)")
-    ka_iec <- fixed(0.5) # reaction 5
+    kact_iec <- fixed(0.5) # reaction 5
     label("IEC activation by gluten (1/h)")
     Kact_iec <- fixed(5000) # reaction 5 [ref 29]
     label("gluten binding constant for IEC activation (pM)")
@@ -204,7 +204,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("IEL death (1/h)")
     Kinh_il15 <- fixed(1152.5) # reaction 10,12 [ref 12, Fig S7]
     label("IL-15 inhibition of IEL death (pM)")
-    ka_iel <- fixed(1.69) # reaction 11
+    kact_iel <- fixed(1.69) # reaction 11
     label("IEL activation by IL-15 (1/h)")
     Ka_iel <- fixed(11.11) # reaction 11
     label("IL-15 half-saturation for IEL activation (pM)")
@@ -230,7 +230,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("IL-15 stimulation of APC recruitment (pM)")
     kd_apc <- fixed(0.0096) # reaction 17,19 [ref 31]
     label("APC death (1/h)")
-    ka_apc <- fixed(0.35) # reaction 18
+    kact_apc <- fixed(0.35) # reaction 18
     label("APC activation by antigen (1/h)")
 
     # === Antigen EC50s (shared by APC activation r18 and Ab synthesis r25) [ref 32,33] ===
@@ -250,7 +250,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("T-cell activation by activated APC (1/(pM*h))")
     Kstim_t <- fixed(147) # reaction 22
     label("IF-21 stimulation of T-cell activation (pM)")
-    ka_t2 <- fixed(0.01) # reaction 34 [assumed]
+    kact_t2 <- fixed(0.01) # reaction 34 [assumed]
     label("intermediate to activated T cell (1/h)")
 
     # === IF-21 (IFN-gamma + IL-21 merged), reactions 23-24 ===
@@ -337,19 +337,19 @@ Demin_2013_celiacDisease_qsp <- function() {
     v2 <- kd_gut * ggut
     v3 <- km_iec * (1 / (1 + ab / Kinh_iec))
     v4 <- kd_iec * iec * iecDeath
-    v5 <- ka_iec * iec * focc
+    v5 <- kact_iec * iec * focc
     v6 <- kd_iec * ieca * iecDeath
     v7 <- ksyn_il15_iec * ieca + ksyn_il15_apc * apca
     v8 <- kdeg_il15 * il15
     v9 <- km_iel
     v10 <- kd_iel * iel * il15Inh
-    v11 <- ka_iel * il15 * iel / (il15 + Ka_iel)
+    v11 <- kact_iel * il15 * iel / (il15 + Ka_iel)
     v12 <- kd_iel * iela * il15Inh
     v14 <- kd_muc * gmuc
     v15 <- kd_deam * gd
     v16 <- kr_apc * (1 + il15 / Kstim_apc)
     v17 <- kd_apc * apc
-    v18 <- ka_apc * apc * agLoad
+    v18 <- kact_apc * apc * agLoad
     v19 <- kd_apc * apca
     v20 <- kprod_tcell
     v21 <- kdeath_tcell * tcell
@@ -365,7 +365,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     v31 <- ksyn_zonulin * ieca
     v32 <- kdeg_zonulin * zln
     v33 <- kcat_tg * e0_tg * gmuc * tgInh / (Km_tg + gmuc)
-    v34 <- ka_t2 * ti
+    v34 <- kact_t2 * ti
 
     # --- ODE system (dx/dt = (sum of reaction fluxes)/V_compartment) ---
     d/dt(ggut) <- v1 - v2 - rr * jtrans

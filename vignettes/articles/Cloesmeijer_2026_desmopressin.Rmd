@@ -60,8 +60,8 @@ Each `ini()` value also carries an in-file comment in
 |----------------------|-------|-----------------|
 | One-compartment model with first-order input, dose fixed to 1 | n/a | Methods 'PK modeling and ML'; Figure 3B |
 | Observed FVIII:C = pre-DDAVP FVIII:C + model prediction | n/a | Methods 'PK modeling and ML' ('FVIII baseline was fixed at the level measured before DDAVP administration'); Results 'PK analysis' |
-| `lka_iv` | log(53.1 1/h), fixed | Table 3 'Intravenous Ka' |
-| `lka_extravascular` | log(2.89 1/h), fixed | Table 3 'Subcutaneous and intranasal Ka', final model |
+| `lkrel_iv` | log(53.1 1/h), fixed | Table 3 'Intravenous Ka' |
+| `lkrel_extravascular` | log(2.89 1/h), fixed | Table 3 'Subcutaneous and intranasal Ka', final model |
 | `lcl`, CL/F = theta x (WT/70)^0.75 | log(0.299 L/h) | Table 3; Eq. 2 |
 | `lvc`, V/F = theta x (WT/70) | log(2.48 L) | Table 3; Eq. 3 |
 | `lfdepot` | log(1), fixed | Table 3 'Intravenous relative amount ... (F)' = 100 FIX; Eq. 4 |
@@ -464,7 +464,7 @@ to zero; shifting `lfdepot` by the drawn eta gives the same individual F as
   `1 + theta * indicator`, which is identical for a 0/1 indicator.
 * **Route coding.** IV is the reference (both `ROUTE_SC` and
   `ROUTE_INTRANASAL` 0). Both SC and intranasal doses use the pooled
-  `lka_extravascular`; IV uses `lka_iv`.
+  `lkrel_extravascular`; IV uses `lkrel_iv`.
 * **Baseline.** The pre-DDAVP FVIII:C is a covariate (`FVIIIRECENT`) added to
   the prediction and is constant over the 24 h, as in the paper.
 * **Variant baselines in Figure 1A-B.** The paper simulated each variant at its

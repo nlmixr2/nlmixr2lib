@@ -985,5 +985,9 @@ former_names:
   now: lslope_exponential_cowa
   models: 1
   step: same-thing
+- name: ka_rev_sr9009
+  now: slope_rev_sr9009
+  models: 1
+  step: not-absorption
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

@@ -77,7 +77,7 @@ a consolidated summary organised by biological subsystem.
 | Monocytes              | `rbase_monocyte_injection_site`, `k_dt_mc`, `k_rc_mc`, `k_up_mc`, `k_exp_mc`, `k_is2ln_mc_lnp`, `k_is2ln_mc_ag`, `k_ln2bl_mc_ag`, `k_is2bl_mc` | Table S1 (mixed)                           |
 | Neutrophils            | `k_dt_np`, `k_rc_np`, `k_up_np`, `k_exp_np`, `k_is2ln_np_lnp`, `k_is2ln_np_ag`, `k_ln2bl_np_ag`, `k_is2bl_np` | Table S1 (mixed; initial number = 0 hard-coded) |
 | T cells                | `rbase_tcell_naive`, `k_dt_nt`, `k_dt_at`, `k_dt_mt`, `k_dt_ft`, `k_act_nt`, `k_act_mt`, `k_prol_at`, `f_differentiation_tcell_memory` | Table S1, ref [1]                          |
-| B cells                | `rbase_bcell_naive`, `n_bcr_per_bcell`, `ka_mean`, `kr_bcr`, `popmax_bcell_naive_per_tcell_functional`, `popmax_bcell_memory_per_tcell_functional`, `k_prol_anb`, `k_prol_amb`, `k_dt_ab_b`, `k_dt_mb`, `k_dt_lp`, `k_dt_sp`, `f_differentiation_bcell_memory`, `f_differentiation_plasma_short_lived`, `k_act_nb`, `k_act_mb` | Table S1, ref [1] (mean-affinity subgroup extraction; see Assumptions) |
+| B cells                | `rbase_bcell_naive`, `n_bcr_per_bcell`, `kassociation_mean`, `kr_bcr`, `popmax_bcell_naive_per_tcell_functional`, `popmax_bcell_memory_per_tcell_functional`, `k_prol_anb`, `k_prol_amb`, `k_dt_ab_b`, `k_dt_mb`, `k_dt_lp`, `k_dt_sp`, `f_differentiation_bcell_memory`, `f_differentiation_plasma_short_lived`, `k_act_nb`, `k_act_mb` | Table S1, ref [1] (mean-affinity subgroup extraction; see Assumptions) |
 | Antibody               | `k_prod_ab`, `k_deg_ab`                                    | Table S1, ref [1]                          |
 | Lymph-node volume      | `v_lymph_node`                                                     | Not in paper; canonical 0.5 mL default. See Assumptions. |
 
@@ -283,7 +283,7 @@ of the scope of the packaged deterministic simulator.
    `Ka_j` spanning 3.91e-1 to 2.56e-4 pM^-1. Each subclone carries its
    own `NB_i / ANB_i / AMB_i / MB_i / SP_i / LP_i / Ab_i` state. The
    packaged model uses a single mean-affinity subgroup with
-   `ka_mean = 0.010005 /pM` (geometric mean of the endpoints). Reason:
+   `kassociation_mean = 0.010005 /pM` (geometric mean of the endpoints). Reason:
    17 subclones times 7 states plus the transcendental receptor-
    competition equation for `Ag_f` are not natively expressible in
    rxode2 (see item 2), and the practical simulation cost of enumerating

@@ -445,5 +445,9 @@ former_names:
   now: kprod_rankl_pmo_max
   models: 1
   step: short-stems
+- name: lka_aglp
+  now: lkprod_glp1
+  models: 1
+  step: not-absorption
 gloss: canonical production rate
 section: Paper-named mechanistic parameters

@@ -233,7 +233,11 @@ Cruikshank_2026_estradiol_qsp <- function() {
     "k_trxred_removal_cyto",
     "k_trxox_removal_cyto",
     "k_trxred_removal_mito",
-    "k_trxox_removal_mito"
+    "k_trxox_removal_mito",
+    "kactivation_cbs_gsh",
+    "kactivation_cbs_h2o2",
+    "kactivation_ctgl_h2o2",
+    "kactivation_gcl_h2o2"
   )
 
   ini({
@@ -269,15 +273,15 @@ Cruikshank_2026_estradiol_qsp <- function() {
     f_cbs <- fixed(1); label("Fraction of healthy CBS activity; 1 = healthy; 0.025 = CBS deficiency (fraction)") # Results 'CBS Deficiency': CBSD = 2.5% of normal CBS activity
     vmax_cbs <- fixed(7042.85714285714); label("CBS Vmax (uM/h)") # SBML Vmax_CBS; Data S1 CBS table Vmax 7043
     km_cbs <- fixed(170); label("CBS Km for homocysteine (uM)") # SBML Km_CBS; Data S1 CBS table Km 170
-    ka_cbs_gsh <- fixed(6000); label("CBS activation constant for cytosolic GSH (uM)") # SBML Km_CBS_GSH; Data S1 CBS table Ka,GSH 6000
-    ka_cbs_h2o2 <- fixed(0.01); label("CBS activation constant for cytosolic H2O2 (uM)") # SBML Km_CBS_h2o2; Data S1 CBS table Ka,H2O2 0.01
+    kactivation_cbs_gsh <- fixed(6000); label("CBS activation constant for cytosolic GSH (uM)") # SBML Km_CBS_GSH; Data S1 CBS table Ka,GSH 6000
+    kactivation_cbs_h2o2 <- fixed(0.01); label("CBS activation constant for cytosolic H2O2 (uM)") # SBML Km_CBS_h2o2; Data S1 CBS table Ka,H2O2 0.01
     ve2_cbs <- fixed(1); label("CBS maximal fold-activation by estradiol (unitless)") # Data S1 CBS table V_E2 1 (implicit 1 in SBML)
     ke2_cbs <- fixed(0.67); label("Estradiol excess at half-maximal CBS activation (nM)") # SBML K_E2_CBS; Data S1 CBS table K_E2 0.67
 
     # --- CTGL (cystathionine -> cysteine) -------------------------------
     vmax_ctgl <- fixed(1200); label("CTGL Vmax (uM/h)") # SBML Vmax_CTGL; Data S1 CTGL table Vmax 1200
     km_ctgl <- fixed(500); label("CTGL Km for cystathionine (uM)") # SBML Km_CTGL; Data S1 CTGL table Km 500
-    ka_ctgl_h2o2 <- fixed(0.01); label("CTGL activation constant for cytosolic H2O2 (uM)") # SBML K_CTGL_H2O2; Data S1 CTGL table Ka 0.01
+    kactivation_ctgl_h2o2 <- fixed(0.01); label("CTGL activation constant for cytosolic H2O2 (uM)") # SBML K_CTGL_H2O2; Data S1 CTGL table Ka 0.01
 
     # --- GCL (cysteine + glutamate -> glutamyl-cysteine) ----------------
     vmax_gcl <- fixed(3600); label("GCL Vmax (uM/h)") # SBML Vmax_GCL; Data S1 GCL table Vmax 3600
@@ -286,7 +290,7 @@ Cruikshank_2026_estradiol_qsp <- function() {
     ki_gcl_cgsh <- fixed(8200); label("GCL inhibition constant for cytosolic GSH (uM)") # SBML Ki_GCL_GSH; Data S1 GCL table Ki 8200
     ke_gcl <- fixed(5597); label("GCL equilibrium constant (1/uM)") # SBML Ke_GCL_glutcys; Data S1 GCL table Ke 5597
     kp_gcl <- fixed(300); label("GCL product constant for glutamyl-cysteine (1/uM)") # SBML Kp_GCL_glutcys; Data S1 GCL table Kp 300
-    ka_gcl_h2o2 <- fixed(0.01); label("GCL activation constant for cytosolic H2O2 (uM)") # SBML Ka_GCL_H2O2; Data S1 GCL table Ka 0.01
+    kactivation_gcl_h2o2 <- fixed(0.01); label("GCL activation constant for cytosolic H2O2 (uM)") # SBML Ka_GCL_H2O2; Data S1 GCL table Ka 0.01
     ve2_gcl <- fixed(25.7716); label("GCL maximal fold-activation by estradiol (unitless)") # SBML V_E2_GCL; Data S1 GCL table V_E2 25.77
     ke2_gcl <- fixed(10.8); label("Estradiol excess at half-maximal GCL activation (nM)") # SBML K_E2_GCL; Data S1 GCL table K_E2 10.8
 
@@ -420,12 +424,12 @@ Cruikshank_2026_estradiol_qsp <- function() {
     # CBS: Data S1 CBS equation; SBML Reaction_2.
     v_cbs <- f_cbs * vmax_cbs * hcy / (km_cbs + hcy) *
       (1 + ve2_cbs * de2 / (ke2_cbs + de2)) *
-      (ka_cbs_gsh + cgsh) / (ka_cbs_gsh + ss_cgsh) *
-      (ka_cbs_h2o2 + ch2o2) / (ka_cbs_h2o2 + ss_ch2o2)
+      (kactivation_cbs_gsh + cgsh) / (kactivation_cbs_gsh + ss_cgsh) *
+      (kactivation_cbs_h2o2 + ch2o2) / (kactivation_cbs_h2o2 + ss_ch2o2)
 
     # CTGL: Data S1 CTGL equation; SBML Reaction_3.
     v_ctgl <- vmax_ctgl * cyst / (km_ctgl + cyst) *
-      (ka_ctgl_h2o2 + ch2o2) / (ka_ctgl_h2o2 + ss_ch2o2)
+      (kactivation_ctgl_h2o2 + ch2o2) / (kactivation_ctgl_h2o2 + ss_ch2o2)
 
     # GCL: Data S1 GCL equation (empty kinetic law in the SBML, Reaction_4).
     # The H2O2 factor is the activation form (Ka + cH2O2)/(Ka + sscH2O2),
@@ -435,7 +439,7 @@ Cruikshank_2026_estradiol_qsp <- function() {
       (km_gcl_ccys * km_gcl_cglu + km_gcl_ccys * conc_glutamate_cytosol +
         km_gcl_cglu * ccys * (1 + cgsh / ki_gcl_cgsh + conc_glutamate_cytosol / km_gcl_cglu) +
         glutcys / kp_gcl + cgsh / ki_gcl_cgsh) *
-      (ka_gcl_h2o2 + ch2o2) / (ka_gcl_h2o2 + ss_ch2o2) *
+      (kactivation_gcl_h2o2 + ch2o2) / (kactivation_gcl_h2o2 + ss_ch2o2) *
       (1 + ve2_gcl * de2 / (ke2_gcl + de2))
 
     # GS: SBML Reaction_5 (Data S1 prints a different denominator).

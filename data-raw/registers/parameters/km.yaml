@@ -511,5 +511,9 @@ former_names:
   now: km_shp2_activation
   models: 2
   step: short-stems
+- name: ka_tx_irf9
+  now: km_tx_irf9
+  models: 1
+  step: not-absorption
 gloss: canonical bare Michaelis-Menten constant
 section: Bare structural PK parameters

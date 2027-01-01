@@ -58,8 +58,8 @@ Amount states let each route take ordinary dose records in mg:
 
 | Route | Dose record | Release |
 |---|---|---|
-| Oral tablet | bolus into `depot` | first order, `ka`, into the GI tract |
-| Vaginal tablet | bolus into `depot_vaginal` | first order, `ka`, into the vaginal lumen (split by the solubility switch) |
+| Oral tablet | bolus into `depot` | first order, `krel`, into the GI tract |
+| Vaginal tablet | bolus into `depot_vaginal` | first order, `krel`, into the vaginal lumen (split by the solubility switch) |
 | Intrauterine system | zero-order infusion (`rate`) into `uterine_fluid` | the paper's zero-order dosing function |
 
 # Population
@@ -107,7 +107,7 @@ cervical permeation rate constants by ex vivo permeation of excised tissue
 | `lkp_spleen` | S2 `$PARAM` `P_S` | 1.1 |
 | `lkp_vaginal_stroma`, `lkp_cervical_stroma`, `lkp_uterine_myometrium` | Table S3 | 0.01 each |
 | 32 permeation rate constants `k_<from>_<to>` | Table S3 | see model file |
-| `lka` | S2 `$PARAM` `TVka` | 1.5 1/h |
+| `lkrel` | S2 `$PARAM` `TVka` | 1.5 1/h |
 | `lfdepot` | S2 `$PARAM` `F` | 1 |
 | Population variability | Table S7 | truncated normals; 30% log-normal on IUS rates |
 | IUS release phases | Figure 7 caption | Skyla, Kyleena, Mirena rates |
@@ -600,13 +600,13 @@ IUS products), which cannot be recomputed without the observed data.
   enters only the luminal-fluid fluxes, so it does not affect oral plasma
   exposure.
 * **Values only in the code.** The spleen partition coefficient (1.1), the
-  first-order dosing rate constant `ka = 1.5 1/h` and `F = 1` appear only in
+  first-order dosing rate constant `krel = 1.5 1/h` and `F = 1` appear only in
   the mrgsolve code (S2), not in the tables. The GI-tract mass fraction is
   0.0165 in the code and the rounded 0.017 in Table S1; the model uses the
   code value.
 * **Study-specific release rates.** The paper optimised release rates per
   study but reports only the IUS phase rates (Figure 7). The model applies the
-  code's single `ka` to both the oral and the vaginal depot. The vaginal
+  code's single `krel` to both the oral and the vaginal depot. The vaginal
   tablet release of the Devoto study (Figure S4) and the Nilsson IUS rate are
   therefore not reproduced; the Nilsson comparison above uses tissue-to-plasma
   ratios, which do not depend on the rate.

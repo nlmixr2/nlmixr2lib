@@ -262,5 +262,9 @@ former_names:
   now: lkel_vitreous
   models: 2
   step: short-stems
+- name: lka
+  now: lkel_ntp
+  models: 1
+  step: not-absorption
 gloss: canonical log-transformed elimination rate constant (K-PD)
 section: Log-transformed structural PK parameters

@@ -180,7 +180,8 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     "k_act_mb",
     "k_prod_ab",
     "k_deg_ab",
-    "n_bcr_per_bcell"
+    "n_bcr_per_bcell",
+    "kassociation_mean"
   )
 
   ini({
@@ -283,7 +284,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # not natively expressible in rxode2). See vignette Assumptions.
     rbase_bcell_naive        <- fixed(5200);      label("Initial number of naive B cells; single subgroup, #cells (unitless)")      # Table S1, ref [1]; per-subgroup value used for the single-subgroup extraction
     n_bcr_per_bcell        <- fixed(75e3);      label("Number of BCR per B cell; #molecules/cell (molecules/cell)")                     # Table S1, ref [1]
-    ka_mean    <- fixed(0.010005);  label("Geometric-mean association rate constant across 17 Chen 2014 B-cell subclones (1/pM)")  # sqrt(3.91e-1 * 2.56e-4) = 0.010005; Table S1 Ka_j range 3.91e-1 to 2.56e-4
+    kassociation_mean    <- fixed(0.010005);  label("Geometric-mean association rate constant across 17 Chen 2014 B-cell subclones (1/pM)")  # sqrt(3.91e-1 * 2.56e-4) = 0.010005; Table S1 Ka_j range 3.91e-1 to 2.56e-4
     kr_bcr     <- fixed(1);         label("Occupied BCR number at 50% naive-B activation (unitless)")       # Table S1 K_R, ref [1]
     popmax_bcell_naive_per_tcell_functional       <- fixed(10);        label("Carrying capacity for FT to activate a naive B target (unitless)")  # Table S1 CC_N, ref [1]
     popmax_bcell_memory_per_tcell_functional       <- fixed(100);       label("Carrying capacity for FT to activate a memory B target (unitless)") # Table S1 CC_M, ref [1]
@@ -383,7 +384,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
 
     nb0_v             <- rbase_bcell_naive
     brn_v             <- n_bcr_per_bcell
-    ka_mean_v         <- ka_mean
+    kassociation_mean_v         <- kassociation_mean
     kr_bcr_v          <- kr_bcr
     cc_n_v            <- popmax_bcell_naive_per_tcell_functional
     cc_m_v            <- popmax_bcell_memory_per_tcell_functional
@@ -531,13 +532,13 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     bcr_total  <- brn_v * (nb + anb + amb + mb)
     bcr_conc <- bcr_total / (v_ln_v * n_avog) * 1e12
 
-    denom_agf <- 1 + 2 * ka_mean_v * ab_conc + ka_mean_v * bcr_conc
+    denom_agf <- 1 + 2 * kassociation_mean_v * ab_conc + kassociation_mean_v * bcr_conc
     ag_f <- ag / denom_agf
 
     # ==========================================================================
     # 9. Receptor occupancy and B-cell activation functions
     # ==========================================================================
-    ro  <- ka_mean_v * ag_f / (1 + ka_mean_v * ag_f)
+    ro  <- kassociation_mean_v * ag_f / (1 + kassociation_mean_v * ag_f)
     r   <- ro * brn_v
     f_b <- r / (r + kr_bcr_v)
     g_b <- (1 - ro) * f_b

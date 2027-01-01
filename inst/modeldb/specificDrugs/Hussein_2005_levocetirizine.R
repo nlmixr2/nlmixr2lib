@@ -62,7 +62,7 @@ Hussein_2005_levocetirizine <- function() {
     # theta_ka is the additive offset reported in Table 3 with %CV(IIV) =
     # 105.4. CL/V contributes on average less than 5% to ka (Hussein 2005
     # Table 3 footnote a).
-    lka <- log(1.140); label("Additive offset on ka in ka = theta_ka + CL/V (1/h)") # Hussein 2005 Table 3 final-model q_ka
+    lka_minus_kel <- log(1.140); label("Additive offset on ka in ka = theta_ka + CL/V (1/h)") # Hussein 2005 Table 3 final-model q_ka
 
     # Bioavailability fixed at 1.0 for the compliant population. Hussein 2005
     # additionally estimated F_noncomp = 0.281 (Table 3, q_F1) for 12% of
@@ -78,7 +78,7 @@ Hussein_2005_levocetirizine <- function() {
     # therefore (CV/100)^2 directly.
     etalcl ~ 0.05954    # Hussein 2005 Table 3 IIV(CL/F) = 24.4% CV -> 0.244^2
     etalvc ~ 0.02161    # Hussein 2005 Table 3 IIV(V/F)  = 14.7% CV -> 0.147^2
-    etalka ~ 1.11092    # Hussein 2005 Table 3 IIV(ka)   = 105.4% CV -> 1.054^2
+    etalka_minus_kel ~ 1.11092    # Hussein 2005 Table 3 IIV(ka)   = 105.4% CV -> 1.054^2
 
     # Residual variability is additive with two concentration-dependent
     # magnitudes (Hussein 2005 Table 3): 53.5 ng/mL for Cc <= 400 ng/mL and
@@ -105,7 +105,7 @@ Hussein_2005_levocetirizine <- function() {
     # carries the log-normal IIV with 105.4% CV. The CL/V additive
     # contribution uses the same per-subject cl and vc above so the
     # flip-flop guard tracks each subject's disposition.
-    theta_ka <- exp(lka + etalka)
+    theta_ka <- exp(lka_minus_kel + etalka_minus_kel)
     ka       <- theta_ka + cl / vc
 
     # First-order elimination rate constant.

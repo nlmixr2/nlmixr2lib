@@ -2085,5 +2085,9 @@ former_names:
   now: lkon_hgf
   models: 1
   step: short-stems
+- name: ka_bind
+  now: kon_tissue
+  models: 2
+  step: not-absorption
 gloss: canonical binding association rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

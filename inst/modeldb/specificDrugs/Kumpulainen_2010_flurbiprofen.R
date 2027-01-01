@@ -63,7 +63,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
 
     # Absorption (parallel two-route)
     lka    <- log(5.5);  label("Oral absorption rate constant K12 from depot to central (1/h)")          # Table 2: K12 = 5.5 1/h (RSE 0.24)
-    lka_depot2   <- log(29);   label("IV flurbiprofen axetil conversion rate constant K42 from depot2 to central (1/h)") # Table 2: K42 = 29 1/h (RSE 0.32); half-life 1.4 min
+    lkmet_flurbiprofenaxetil_flurbiprofen   <- log(29);   label("IV flurbiprofen axetil conversion rate constant K42 from depot2 to central (1/h)") # Table 2: K42 = 29 1/h (RSE 0.32); half-life 1.4 min
     ltlag  <- log(0.11); label("Lag time for oral absorption (h)")                                       # Table 2: lag time = 0.11 h (RSE 0.16) = 6 min
 
     # Disposition
@@ -168,7 +168,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     q     <- exp(lq)
     q2    <- exp(lq2)
     ka    <- exp(lka + etalka)
-    ka_depot2   <- exp(lka_depot2)
+    kmet_flurbiprofenaxetil_flurbiprofen   <- exp(lkmet_flurbiprofenaxetil_flurbiprofen)
     tlag  <- exp(ltlag)
     cl_csf_influx  <- exp(lcl_csf_influx)
     cl_csf_efflux  <- exp(lcl_csf_efflux)
@@ -189,8 +189,8 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # fu * Cc and passive efflux clef = QCSF applied to Ccsf.
     # Elimination is first-order from central (cl).
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka_depot2 * depot2
-    d/dt(central)     <-  ka * depot + ka_depot2 * depot2 -
+    d/dt(depot2)      <- -kmet_flurbiprofenaxetil_flurbiprofen * depot2
+    d/dt(central)     <-  ka * depot + kmet_flurbiprofenaxetil_flurbiprofen * depot2 -
                           cl * Cc -
                           q * (Cc - peripheral1 / vp) -
                           q2 * (Cc - peripheral2 / vp2) -

@@ -88,12 +88,11 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     "keq_stat1",
     "keq_stat2",
     "kms_socs",
-    "koff_ifnar1",
-    "koff_ifnar2",
     "stat1c_0",
     "stat1n_0",
     "stat2c_0",
-    "stat2n_0"
+    "stat2n_0",
+    "kactivation_socs"
   )
 
   compartmentData <- list(
@@ -268,7 +267,7 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     # R4: SOCS1-catalyzed negative feedback on activated receptor complex (inherited from human model)
     vmax_socs       <- fixed(1.90736);       label("Maximum rate of SOCS1-mediated receptor deactivation (nmol/L/s)")                 # S1 Text Table B R4/M3 V (1.90736 nmol/(L*s)); Model 1.pkml SOCS Receptor degradation|V = 0.1144416 umol/(L*min) * 1000/60
     kms_socs        <- fixed(0.00180491);    label("Michaelis constant of activated receptor for SOCS1 feedback (nmol/L)")            # S1 Text Table B R4/M3 Kms (0.00180491 nmol/L); Model 1.pkml SOCS Receptor degradation|Kms = 1.80491e-6 umol/L * 1000
-    ka_socs         <- fixed(410.13);        label("Activation constant of SOCS1 for receptor deactivation (nmol/L)")                 # S1 Text Table B R4/M3 Ka (410.13 nmol/L); Model 1.pkml SOCS Receptor degradation|Ka = 0.41013 umol/L * 1000
+    kactivation_socs         <- fixed(410.13);        label("Activation constant of SOCS1 for receptor deactivation (nmol/L)")                 # S1 Text Table B R4/M3 Ka (410.13 nmol/L); Model 1.pkml SOCS Receptor degradation|Ka = 0.41013 umol/L * 1000
 
     # R5-R7: Cytoplasmic STAT2, STAT1, and IRF9 recruitment to form ISGF3c (inherited from human model)
     k_rec2          <- fixed(0.00384762);    label("Second-order association rate of activated receptor and STAT2c (L/nmol/s)")       # S1 Text Table B R5/M6 k1 (0.00384762 L/(nmol*s)); Model 1.pkml Rec2 Binding|k1_4 = 230.8572 L/(umol*min) / 60000
@@ -279,7 +278,7 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     k_tx_socs       <- fixed(0.000100026);   label("SOCS1 mRNA transcription rate constant (1/s)")                                    # S1 Text Table B R8/M9 k1 (0.000100026 1/s); Model 1.pkml Transcription SOCS|k1_14 = 0.00600156 /min / 60
     kdeg_mrna_socs  <- fixed(3.66229e-5);    label("SOCS1 mRNA degradation rate constant (1/s)")                                      # S1 Text Table B R9/M10 k1 (3.66e-5 1/s); Model 1.pkml mRNA_SOCS degradation|k_12 = 0.002197374 /min / 60
     vmax_tx_irf9    <- fixed(0.00656709);    label("Maximum rate of IRF9 mRNA transcription (nmol/L/s)")                              # S1 Text Table B R10/M11 k (0.00656709 nmol/(L*s)); Model 1.pkml Transcription|k = 0.0003940254 umol/(L*min) * 1000/60
-    ka_tx_irf9      <- fixed(0.379743);      label("Half-saturation constant for IRF9 mRNA transcription (nmol/L)")                   # S1 Text Table B R10/M11 Ka (0.379743 nmol/L); Model 1.pkml Transcription|Ka = 0.000379743 umol/L * 1000
+    km_tx_irf9      <- fixed(0.379743);      label("Half-saturation constant for IRF9 mRNA transcription (nmol/L)")                   # S1 Text Table B R10/M11 Ka (0.379743 nmol/L); Model 1.pkml Transcription|Ka = 0.000379743 umol/L * 1000
     kdeg_mrna_irf9  <- fixed(1.47614e-5);    label("IRF9 mRNA degradation rate constant (1/s)")                                       # S1 Text Table B R11/M12 k1 (1.48e-5 1/s); Model 1.pkml mRNAc degradation|k1_13 = 0.000885684 /min / 60
 
     # R12-R13: Mx2 mRNA transcription and degradation (fitted in Kalra 2025, Model 1)
@@ -344,7 +343,7 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     v_r3  <- (koff_ifnar1 / kd_ifnar1) * ifna_ifnar2 * ifnar1 - koff_ifnar1 * rec_act
 
     # R4: SOCS1-mediated receptor deactivation (Eq. 3; S1 Text Table A)
-    v_r4  <- (vmax_socs * rec_act * socs1) / ((kms_socs + rec_act) * (ka_socs + socs1))
+    v_r4  <- (vmax_socs * rec_act * socs1) / ((kms_socs + rec_act) * (kactivation_socs + socs1))
 
     # R5-R7: STAT2c, STAT1c, and IRF9c recruitment (second-order mass action per Model 1.pkml)
     v_r5  <- k_rec2 * rec_act * stat2c
@@ -355,7 +354,7 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     v_r8  <- k_tx_socs * isre_occ
     v_r9  <- kdeg_mrna_socs * mrna_socs1
     # R10: Michaelis-Menten transcription of IRF9 mRNA per Model 1.pkml (Table A print omits saturation)
-    v_r10 <- vmax_tx_irf9 * isre_occ / (isre_occ + ka_tx_irf9)
+    v_r10 <- vmax_tx_irf9 * isre_occ / (isre_occ + km_tx_irf9)
     v_r11 <- kdeg_mrna_irf9 * mrna_irf9
     v_r12 <- k_tx_mx2 * isre_occ
     v_r13 <- kdeg_mrna_mx2 * mrna_mx2

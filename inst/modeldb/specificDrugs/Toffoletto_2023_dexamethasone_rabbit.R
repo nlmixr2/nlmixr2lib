@@ -79,7 +79,7 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     # print T or M_Released; both were digitised by the maintainers from the
     # dashed exponential fit in Supplementary Fig. S1 (right panel, 'Release
     # from CL'): M_Released = 1.047e6 ng, T = 2.55 days (fit RMSE 3e3 ng).
-    lka <- log(1 / 2.55); label("Lens release rate constant, 1/T (1/day)") # Supplementary Fig. S1 right-panel fit, digitised: T = 2.55 day
+    lkrel <- log(1 / 2.55); label("Lens release rate constant, 1/T (1/day)") # Supplementary Fig. S1 right-panel fit, digitised: T = 2.55 day
     f_aqueous_humour <- 0.0208; label("Fraction of released drug entering the aqueous humour directly across the cornea, F (fraction)") # Table III 'F' = 2.08 (percent), calculated by Eq. 14
 
     # Drug-specific permeabilities (Table III, cm/s)
@@ -114,7 +114,7 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
   })
 
   model({
-    ka <- exp(lka)
+    krel <- exp(lkrel)
 
     # Barrier conductances: cm/s x cm^2 = mL/s; x 86400 s/day gives mL/day
     ps_palpebral <- perm_conjunctiva * a_palpebral * 86400
@@ -137,7 +137,7 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     c_aq <- aqueous_humour / v_aqueous_humour
 
     # Eq. 13 release rate R = ka * depot
-    release <- ka * depot
+    release <- krel * depot
 
     # Transport terms (Fig. 2 arrows): d bulbar conjunctiva, h RPE, i ILM
     flux_bulbar <- ps_bulbar * (c_tear / kp_tear - c_sc / kp_sclera_choroid)

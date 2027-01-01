@@ -48,7 +48,8 @@ Linninger_2023_aso_monkey <- function() {
     "mass_transfer_csf_cranial_brain",
     "mass_transfer_brain_blood",
     "mass_transfer_blood_peripheral",
-    "x_inj"
+    "x_inj",
+    "lk_depot_csf"
   )
 
   compartmentData <- list(
@@ -337,7 +338,7 @@ Linninger_2023_aso_monkey <- function() {
     # Injection: position and point-spread function (not reported numerically)
     x_inj <- fixed(5); label("Injection-site position from the sacral end (cm)") # maintainers' value: 'lumbar region' (Results); peak of Fig 6A
     hw_psf <- fixed(1); label("Half-width of the raised-cosine injection point-spread function (cm)") # maintainers' value: '2 cm' region (Table S1, f(t,x))
-    lka <- fixed(log(100)); label("Pass-through rate from the dosing depots into spinal CSF (1/min)") # numerical device, not a model parameter; see vignette
+    lk_depot_csf <- fixed(log(100)); label("Pass-through rate from the dosing depots into spinal CSF (1/min)") # numerical device, not a model parameter; see vignette
   })
 
   model({
@@ -354,7 +355,7 @@ Linninger_2023_aso_monkey <- function() {
     v_brain_cerebellum <- exp(lv_brain_cerebellum)
     v_brain_cortex <- v_brain - v_brain_pons - v_brain_hippocampus - v_brain_cerebellum
     phi_cort <- 1 - (f_brain_amount_pons + f_brain_amount_hippocampus + f_brain_amount_cerebellum)
-    ka <- exp(lka)
+    k_depot_csf <- exp(lk_depot_csf)
 
     ncell <- 100
     dx <- length_spinal_cord / ncell
@@ -381,8 +382,8 @@ Linninger_2023_aso_monkey <- function() {
     # fluid flow Q (mL/min) enters the spinal CSF through the point-spread
     # function w(x); the bulk flow across the rostral face of cell i is
     # Q * cw_i / wsum, with cw_i the cumulative weight (Eq. 2).
-    qinf <- ka * infusate_volume
-    rdrug <- ka * depot
+    qinf <- k_depot_csf * infusate_volume
+    rdrug <- k_depot_csf * depot
     w1 <- (abs((1 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((1 - 0.5) * dx - x_inj) / hw_psf))
     w2 <- (abs((2 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((2 - 0.5) * dx - x_inj) / hw_psf))
     w3 <- (abs((3 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((3 - 0.5) * dx - x_inj) / hw_psf))

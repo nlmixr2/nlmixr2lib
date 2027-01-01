@@ -161,7 +161,7 @@ Suyagh_2012_canrenone <- function() {
     lvc <- log(374.2)
     label("Apparent canrenone central volume V/F at WT = 70 kg (L)")           # Table 3: theta_V/F = 374.2 L 70 kg-1 (RSE 20.04%)
 
-    lka <- log(5.25)
+    lkmet_canrenoate_canrenone <- log(5.25)
     label("Apparent first-order K-canrenoate to canrenone transformation rate kf (1/h)") # Table 3: theta_kf = 5.25 h-1 (RSE 57.84%); paper symbol kf, mapped to canonical lka for the depot -> central transit
 
     # ---- Allometric exponents (fixed at canonical 0.75 / 1.0) ----
@@ -196,7 +196,7 @@ Suyagh_2012_canrenone <- function() {
     # (Suyagh 2012 Methods p. 866 + Table 3 final model).
     cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
-    ka <- exp(lka)                                # = kf (h^-1); no IIV reported in Table 3
+    kmet_canrenoate_canrenone <- exp(lkmet_canrenoate_canrenone)                                # = kf (h^-1); no IIV reported in Table 3
 
     # ---- Micro-constants ----
     kel <- cl / vc                                # canrenone elimination rate (h^-1); 0.0305 h-1 at 70 kg, 0.0621 h-1 at 4 kg
@@ -209,8 +209,8 @@ Suyagh_2012_canrenone <- function() {
     # the depot is structurally an "absorption" compartment but the
     # physical route is intravenous (the depot label reflects its
     # mathematical role, not the administration route).
-    d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - kel * central
+    d/dt(depot)   <- -kmet_canrenoate_canrenone * depot
+    d/dt(central) <-  kmet_canrenoate_canrenone * depot - kel * central
 
     # ---- Observation and residual error ----
     # Cc is canrenone plasma concentration in umol/L (paper Table 1 units).

@@ -78,7 +78,7 @@ ablated, 80% ablated, not ablated) and three sustained-release rate constants
 | Implant release | Eq. 20-21, 34 | `M(t) = M0 W_inf (1 - f e^(-k_f t) - (1 - f) e^(-k_s t))`, flux at `r_0` |
 | Flux / concentration continuity, outer no-flux | Eq. 29-33 | used at every shell face |
 | Geometry | Model geometry section | tumour radius 10 mm, normal shell 5 mm, implant radius 1.5 mm, ablated radius 0.8 or 0.9 x 10 mm |
-| `lfdepot`, `logitfrel`, `lka_fast`, `lka_slow` | Table 3 | `W_inf = 1`, `f = 0.1`, `k_f = 5e-4 1/s`, `k_s = 1-25e-6 1/s` (default 5e-6), `M0 = 5 mg` (dose) |
+| `lfdepot`, `logitfrel`, `lkrel_fast`, `lkrel_slow` | Table 3 | `W_inf = 1`, `f = 0.1`, `k_f = 5e-4 1/s`, `k_s = 1-25e-6 1/s` (default 5e-6), `M0 = 5 mg` (dose) |
 | `dfree_*`, `dbound_*` | Table 5 | 5.34e-10 / 3.40e-10 / 1.58e-10 and 13.95e-12 / 8.89e-12 / 4.17e-12 m^2/s |
 | `kbind_alb`, `kunbind_alb` | Table 5 | 0.833 and 0.278 1/s |
 | `pfree_*`, `pbound_*` | Table 5 | 1e-6 / 3.33e-7 and 7.8e-9 / 2.6e-9 m/s |
@@ -157,7 +157,7 @@ trt_levels <- sprintf("ks = %g 1/s", c(1e-6, 5e-6, 25e-6))
 
 sims <- lapply(seq_len(nrow(scen)), function(i) {
   m_i <- mod_ui |>
-    rxode2::ini(f_radius_ablated = scen$f_radius_ablated[i], lka_slow = log(scen$ks[i] * 3600))
+    rxode2::ini(f_radius_ablated = scen$f_radius_ablated[i], lkrel_slow = log(scen$ks[i] * 3600))
   s <- as.data.frame(rxode2::rxSolve(m_i, ev, atol = 1e-12, rtol = 1e-8, maxsteps = 1e6))
   s$tumour <- scen$tumour[i]
   s$treatment <- scen$treatment[i]
