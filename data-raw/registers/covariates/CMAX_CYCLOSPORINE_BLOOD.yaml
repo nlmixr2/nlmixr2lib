@@ -1,0 +1,32 @@
+names:
+- CMAX_CYCLOSPORINE_BLOOD
+type: continuous
+scope: specific
+units: nM
+description: Per-subject (time-fixed) observed maximum TOTAL whole-blood concentration
+  of cyclosporin A (ciclosporin) when it is given as the PERPETRATOR of a drug-drug
+  interaction, used as the exposure regressor of a static inhibition model that carries
+  no PK compartments. In Mochizuki 2022 it drives the reciprocal AUC ratio of the
+  OATP1B1/1B3 victims coproporphyrin I and pitavastatin through
+  `aucr_inv = imax / (1 + CMAX_CYCLOSPORINE_BLOOD / ki) + (1 - imax)`.
+source_aliases:
+- alias: Cmax,blood,CysA
+  note: '`Cmax,blood,CysA` -- Mochizuki 2022 Methods equation and Figure S5 x-axis
+    ("Maximum CysA Blood Concentration (nM)").'
+  from: bullet
+example_models:
+- Mochizuki_2022_coproporphyrin_I_cyclosporine.R
+- Mochizuki_2022_pitavastatin_cyclosporine.R
+notes: 'The matrix is load-bearing: the cyclosporin A blood-to-plasma ratio is 3.02
+  in Mochizuki 2022, and the apparent inhibition constants the column is divided
+  by (176 nM for coproporphyrin I, 109 nM for pitavastatin) are defined on the total
+  whole-blood scale, so supplying a plasma Cmax under this name gives a three-fold
+  wrong inhibition. Cyclosporin A is the perpetrator, not the modelled drug, so this
+  is not the victim''s own `CMAX`. Member of the `CMAX_<DRUG>` family with the drug
+  token first and the matrix after it (`CMAX_CEFEPIME_BRAIN_CORTEX`, `CMAX_ENROFLOXACIN_LUNG`,
+  `CMAX_TULATHROMYCIN_INVITRO`). Zero means no cyclosporin A. Mochizuki 2022 individual
+  values span about 30-95 nM after 20 mg and 220-405 nM after 75 mg orally (Neoral)
+  in healthy men.'
+gloss: canonical for the peak total whole-blood cyclosporin A concentration as a DDI
+  perpetrator
+section: Drug exposure metrics

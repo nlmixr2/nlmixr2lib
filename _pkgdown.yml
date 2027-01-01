@@ -12308,6 +12308,8 @@ navbar:
         href: articles/Kong_2025_microdose_cocktail_esrd.html
       - text: "Pitavastatin (Li 2026)"
         href: articles/Li_2026_microdose_cocktail_t2d.html
+      - text: "Pitavastatin cyclosporine (Mochizuki 2022)"
+        href: articles/Mochizuki_2022_cyclosporine_oatp1b_ddi.html
       - text: "Pitavastatin eltrombopag invitro (Carter 2020)"
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
       - text: "Pitavastatin eltrombopag pbpk (Carter 2020)"
@@ -20929,6 +20931,7 @@ articles:
   - articles/Mo_2024_shikimicAcid
   - articles/Mo_2025_everolimus
   - articles/MocWilleford_2024_rlyb212
+  - articles/Mochizuki_2022_cyclosporine_oatp1b_ddi
   - articles/Mockeliunas_2022_linezolid
   - articles/Modi_2021_PN943
   - articles/Mody_2022_cisplatin_cimetidine_cancer
