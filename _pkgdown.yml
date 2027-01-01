@@ -16820,6 +16820,8 @@ navbar:
         href: articles/Zakria_2026_voriconazole.html
       - text: "Voriconazole cypinhibition (Schulz 2022)"
         href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Voriconazole dili (Ling 2026)"
+        href: articles/Ling_2026_voriconazole_dili.html
       - text: "Voriconazole him (Schulz 2022)"
         href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "Voriconazole hlm (Schulz 2022)"
@@ -20223,7 +20225,7 @@ articles:
   - articles/Ling_2024_tnfi_biosimilars
   - articles/Ling_2024_voriconazole
   - articles/Ling_2025_ropivacaine
-  - articles/Lingas_2021_lassa_viraldynamics
+  - articles/Ling_2026_voriconazole_dili
   - articles/Linninger_2023_aso_monkey
   - articles/Lioger_2017_rituximab
   - articles/LiricRajlic_2024_mRNA6231

@@ -1,0 +1,304 @@
+---
+title: "Voriconazole-induced liver injury risk (Ling 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole-induced liver injury risk (Ling 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ling 2026 developed a risk model for voriconazole-induced drug-induced liver
+injury (DILI) in 250 Chinese adult inpatients with steady-state therapeutic drug
+monitoring. Seven variables that differed between patients with and without DILI
+in a univariate screen were passed to LASSO regression (lambda.min), which kept
+five; stepwise multivariable logistic regression then retained four independent
+predictors (Table 2):
+
+- the steady-state voriconazole trough concentration (C-VRC, ug/mL);
+- the metabolic ratio MR = C-VRC / C-VNO, where C-VNO is the voriconazole
+  N-oxide concentration in the same trough sample;
+- baseline serum albumin (ALB, g/L);
+- baseline serum creatinine (Scr, umol/L).
+
+The packaged model is
+
+`logit P(DILI) = -0.928 + 0.290 * CTROUGH + 0.155 * MR - 0.102 * ALB + 0.004 * CREAT`
+
+with `MR = CTROUGH / CP_VORICONAZOLE_NOXIDE` computed inside `model()`, so the
+two measured concentrations are supplied as data and the ratio is formed exactly
+as the paper defines it. A user who holds only the ratio can supply
+`CP_VORICONAZOLE_NOXIDE = CTROUGH / MR`. There is no PK layer and no ODE; the
+model is evaluated once per patient.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Ling_2026_voriconazole_dili"))
+```
+
+# Population
+
+The cohort comprised 250 adult inpatients who received voriconazole for more
+than 5 days for treatment or prophylaxis of fungal infection at the First
+People's Hospital of Changzhou (March 2022 to June 2025), with normal baseline
+liver function and a steady-state trough measured by LC-MS/MS. The median age
+was about 72 years, 27.2% were female, and 12.8% were CYP2C19 poor metabolisers
+(Table 1). DILI was defined as ALT >= 3 x ULN or ALP >= 2 x ULN during therapy
+with a RUCAM causality score >= 3, and occurred in 47 patients (18.8%).
+
+```{r population, eval = FALSE}
+str(readModelDb("Ling_2026_voriconazole_dili"))
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Logistic link | `P = 1 / (1 + exp(-(b0 + sum b_i x_i)))` | Methods, "Statistical analysis"; Table 2 |
+| `logit_ref` | -0.928 (SE 1.378), OR 0.396 | Table 2, row "Constant" |
+| `e_ctrough_logit` | 0.290 (SE 0.081), OR 1.336 (1.139-1.567) | Table 2, row "C-VRC" |
+| `e_metabolic_ratio_logit` | 0.155 (SE 0.063), OR 1.167 (1.032-1.321) | Table 2, row "MR" |
+| `e_alb_logit` | -0.102 (SE 0.041), OR 0.903 (0.834-0.979) | Table 2, row "ALB" |
+| `e_creat_logit` | 0.004 (SE 0.002), OR 1.004 (1.001-1.008) | Table 2, row "Scr" |
+| `metabolic_ratio` | `CTROUGH / CP_VORICONAZOLE_NOXIDE` | Table 1 footnote, "MR = C-VRC/C-VNO" |
+| Covariate units | ug/mL, ug/mL, g/L, umol/L | Table 1; Figure 1 caption (assay) |
+| Web-calculator output | 11.1% at C-VRC 4.7, MR 2.2, ALB 31, Scr 66 | Figure 7 |
+| Nomogram worked example | total 198 points, Pr = 0.735 | Figure 3 |
+| `addSd_prob_dili` | fixed 0.001 | Not from source (Bernoulli likelihood); see Assumptions |
+
+```{r helpers}
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+# One row per patient: the model has no time dimension.
+prob_dili_at <- function(ctrough, mr, alb, creat) {
+  ev <- data.frame(
+    id = seq_along(ctrough), time = 0, evid = 0L,
+    CTROUGH = ctrough,
+    CP_VORICONAZOLE_NOXIDE = ctrough / mr,
+    ALB = alb,
+    CREAT = creat
+  )
+  sim <- withCallingHandlers(
+    rxode2::rxSolve(mod, events = ev, returnType = "data.frame"),
+    warning = muffle_no_omega
+  )
+  stopifnot(nrow(sim) == length(ctrough), !anyNA(sim$prob_dili))
+  sim$prob_dili
+}
+```
+
+# Check 1 -- coefficients against the printed odds ratios
+
+Table 2 prints each coefficient and its odds ratio independently, both to three
+decimals. `exp(beta)` reproduces every printed odds ratio to within the rounding
+of the two columns, which rules out a transcription error in any coefficient.
+
+```{r check-or}
+ini_df <- as.data.frame(mod$iniDf)
+coefs <- setNames(ini_df$est, ini_df$name)
+or_check <- tibble::tibble(
+  term = c("Constant", "C-VRC", "MR", "ALB", "Scr"),
+  parameter = c("logit_ref", "e_ctrough_logit", "e_metabolic_ratio_logit", "e_alb_logit", "e_creat_logit"),
+  beta = unname(coefs[parameter]),
+  or_printed = c(0.396, 1.336, 1.167, 0.903, 1.004)
+) |>
+  mutate(or_from_beta = exp(beta), diff = or_from_beta - or_printed)
+or_check |>
+  dplyr::rename(
+    "Table 2 row" = term, "Parameter" = parameter, "beta" = beta,
+    "Printed OR" = or_printed, "exp(beta)" = or_from_beta, "Difference" = diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Packaged coefficients against the odds ratios printed in Ling 2026 Table 2.")
+# 0.0015 = half a unit in the third decimal of the OR plus the OR change from
+# half a unit in the third decimal of beta (about 0.0005 * OR).
+stopifnot(all(abs(or_check$diff) < 0.0015))
+```
+
+# Check 2 -- the authors' web calculator (Figure 7)
+
+Figure 7 shows the authors' R Shiny calculator at C-VRC 4.7 mg/L (= ug/mL),
+MR 2.2, ALB 31 g/L and Scr 66 umol/L, returning a DILI risk of 11.1% ("Low Risk"
+at the displayed 0.22 classification threshold). Its "Variable Impact Plot" shows
+the same coefficients as Table 2.
+
+```{r check-calculator}
+p_calc <- prob_dili_at(ctrough = 4.7, mr = 2.2, alb = 31, creat = 66)
+x_calc <- c(1, 4.7, 2.2, 31, 66)
+# Each coefficient is printed to 3 decimals, so the logit can move by up to
+# 0.0005 * sum(|x|) from rounding alone; convert to probability at p_calc.
+logit_envelope <- 0.0005 * sum(abs(x_calc))
+prob_envelope <- p_calc * (1 - p_calc) * logit_envelope
+data.frame(
+  quantity = c("Figure 7 calculator (%)", "Packaged model (%)", "Rounding envelope (percentage points)"),
+  value = c(11.1, 100 * p_calc, 100 * prob_envelope)
+) |>
+  knitr::kable(digits = 2, caption = "Packaged model against the Figure 7 calculator output.")
+stopifnot(
+  abs(100 * p_calc - 11.1) < 100 * prob_envelope + 0.05,
+  p_calc < 0.22
+)
+```
+
+The packaged model gives `r sprintf("%.1f", 100 * p_calc)`% against the
+calculator's 11.1%. The difference is inside what three-decimal rounding of the
+coefficients allows (`r sprintf("%.2f", 100 * prob_envelope)` percentage points)
+and closes only if the creatinine and albumin coefficients sit near the edges
+of their rounding intervals (for example 0.0045 and -0.1015). The Wald
+statistic for Scr (5.340) and the odds-ratio confidence interval
+(1.001-1.008) together put the unrounded creatinine coefficient at about
+0.0041 +/- 0.0006, consistent with that. The printed coefficients are kept.
+
+# Check 3 -- the nomogram worked example (Figure 3)
+
+Figure 3 marks one patient on the nomogram: 198 total points, predicted
+probability 0.735. The maintainers digitised the marker positions. The C-VRC
+marker sits on the 12 tick and the Scr marker on the 100 tick. The ALB marker
+reads 22.4 g/L and the MR marker 2.3 from linear axis calibrations; the C-VRC
+and ALB axes give the same pixels per logit unit (to within 1%), which confirms
+those calibrations.
+
+```{r check-nomogram}
+p_nomo <- prob_dili_at(ctrough = 12, mr = 2.3, alb = 22.4, creat = 100)
+p_nomo
+# Digitisation tolerance: +/- 0.5 g/L of albumin alone moves the logit by
+# 0.05, i.e. about 0.01 in probability at p = 0.735.
+stopifnot(abs(p_nomo - 0.735) < 0.02)
+```
+
+# Risk surface
+
+The predicted risk rises steeply with the trough and falls with albumin. The
+curves below hold MR and Scr at the overall cohort medians (about 2.2 and 66
+umol/L) and draw albumin at the DILI and non-DILI group medians and at 25 g/L,
+the severe-hypoalbuminaemia threshold the Discussion uses.
+
+```{r risk-curves, fig.cap = "Predicted probability of voriconazole-induced DILI against the steady-state trough, at three albumin levels (MR 2.2, Scr 66 umol/L)."}
+grid <- expand.grid(ctrough = seq(0.5, 15, by = 0.25), alb = c(25, 28.2, 31.7))
+grid$prob <- prob_dili_at(grid$ctrough, mr = rep(2.2, nrow(grid)), alb = grid$alb, creat = rep(66, nrow(grid)))
+ggplot(grid, aes(ctrough, prob, colour = factor(alb))) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(1, 5.5), linetype = "dotted", colour = "grey40") +
+  labs(
+    x = "Steady-state voriconazole trough (ug/mL)", y = "P(DILI)",
+    colour = "Albumin (g/L)"
+  ) +
+  theme_bw()
+stopifnot(
+  all(diff(grid$prob[grid$alb == 25]) > 0),
+  all(grid$prob[grid$alb == 25] > grid$prob[grid$alb == 31.7])
+)
+```
+
+The dotted lines mark the conventional 1-5.5 ug/mL voriconazole trough window.
+
+# Calibration-in-the-large over a virtual cohort
+
+A logistic regression fitted by maximum likelihood with an intercept reproduces
+the observed event rate exactly as the mean of its fitted probabilities in the
+data it was fitted to. The virtual cohort below redraws the four predictors from
+the Table 1 medians and interquartile ranges, separately for the DILI (47) and
+non-DILI groups. Concentrations, MR and creatinine are drawn log-normal (log
+median, log-IQR / 1.349) and albumin normal (IQR / 1.349). The non-DILI group is
+capped at 200 virtual patients and weighted back to 203. The draws are made in
+base R with a fixed seed, so they do not depend on the rxode2 build.
+
+```{r cohort}
+set.seed(20261230)
+draw_lnorm <- function(n, med, q1, q3) exp(rnorm(n, log(med), (log(q3) - log(q1)) / 1.349))
+draw_norm <- function(n, med, q1, q3) rnorm(n, med, (q3 - q1) / 1.349)
+make_group <- function(n, group, cv, mr, alb, scr) {
+  data.frame(
+    group = group,
+    CTROUGH = draw_lnorm(n, cv[1], cv[2], cv[3]),
+    MR = draw_lnorm(n, mr[1], mr[2], mr[3]),
+    ALB = draw_norm(n, alb[1], alb[2], alb[3]),
+    CREAT = draw_lnorm(n, scr[1], scr[2], scr[3])
+  )
+}
+cohort <- rbind(
+  make_group(200, "Non-DILI", c(3.79, 2.61, 5.31), c(1.99, 1.40, 2.97), c(31.70, 28.35, 35.45), c(64, 52, 82)),
+  make_group(47, "DILI", c(7.04, 4.53, 8.49), c(3.52, 2.13, 5.33), c(28.20, 25.95, 31.45), c(85, 57, 124))
+)
+cohort$prob <- prob_dili_at(cohort$CTROUGH, cohort$MR, cohort$ALB, cohort$CREAT)
+cohort$weight <- ifelse(cohort$group == "Non-DILI", 203 / 200, 1)
+
+by_group <- cohort |>
+  group_by(group) |>
+  summarise(n = n(), mean_prob = mean(prob), median_prob = median(prob), .groups = "drop")
+overall_mean <- weighted.mean(cohort$prob, cohort$weight)
+by_group |>
+  dplyr::rename("Group" = group, "Virtual patients" = n, "Mean P(DILI)" = mean_prob, "Median P(DILI)" = median_prob) |>
+  knitr::kable(digits = 3, caption = "Predicted DILI risk in the virtual cohort by observed group.")
+stopifnot(
+  # Mean predicted risk reproduces the observed 47/250 = 18.8% to within the
+  # error expected from drawing the predictors independently (the paper
+  # reports r = 0.51 between C-VRC and MR, which this cohort ignores).
+  abs(overall_mean - 47 / 250) < 0.05,
+  by_group$median_prob[by_group$group == "DILI"] > 2 * by_group$median_prob[by_group$group == "Non-DILI"]
+)
+```
+
+The weighted mean predicted risk is `r sprintf("%.3f", overall_mean)` against
+the observed 0.188.
+
+```{r cohort-plot, fig.cap = "Predicted DILI risk in the virtual cohort by observed group; the dashed line is the optimal threshold 0.206 from Ling 2026 Table 3."}
+ggplot(cohort, aes(group, prob)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.4, size = 1) +
+  geom_hline(yintercept = 0.206, linetype = "dashed") +
+  labs(x = NULL, y = "Predicted P(DILI)") +
+  theme_bw()
+```
+
+Because the predictors are drawn independently within each group, the virtual
+groups separate more cleanly than the real ones did, so a ROC curve on this
+cohort would overstate the paper's AUC of 0.818 and is not shown.
+
+# PKNCA
+
+Not applicable: the model has no PK layer and no time course. Exposure enters as
+the measured steady-state trough, so there is no simulated concentration profile
+to analyse.
+
+# Assumptions and deviations
+
+- **No residual error or between-subject variability in the source.** The
+  logistic regression has a Bernoulli likelihood. The fixed additive residual
+  `addSd_prob_dili = 0.001` exists only so that rxode2 has an error model to
+  attach to the probability; it is not a published quantity.
+- **Metabolic ratio formed inside the model.** The paper's predictor is MR =
+  C-VRC / C-VNO. The model takes the two measured concentrations as
+  `CTROUGH` and `CP_VORICONAZOLE_NOXIDE` (both ug/mL, same trough sample) and
+  forms the ratio in `model()`. `CP_VORICONAZOLE_NOXIDE` must be strictly
+  positive.
+- **Printed coefficients kept.** All coefficients are used as printed to three
+  decimals. Check 2 shows the Figure 7 calculator output is reproduced within
+  the rounding envelope; the creatinine coefficient (0.004) carries the largest
+  relative rounding error, up to 12.5%.
+- **Uncentred predictors.** All four predictors enter linearly in their Table 1
+  units, so the intercept is an extrapolated anchor at zero trough, zero ratio,
+  zero albumin and zero creatinine and has no direct clinical meaning.
+- **Excluded candidates.** Renal replacement therapy (removed by LASSO),
+  concomitant bacterial infection (kept by LASSO, dropped by stepwise
+  selection) and CYP2C19 phenotype (not significant in the univariate screen)
+  have no coefficient and are recorded in `covariatesDataExcluded`.
+- **Applicability.** The model was developed and only internally validated
+  (bootstrap) in a single-centre Chinese inpatient cohort with normal baseline
+  liver function; the authors call for external validation.
+- **Figure 3 inputs are digitised.** The nomogram example's albumin and MR
+  values were read from marker positions by the maintainers; the C-VRC and Scr
+  markers sit on labelled ticks.
+- **Errata.** No erratum or correction was found for this article as of
+  2026-12-30.

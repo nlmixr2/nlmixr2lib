@@ -28,7 +28,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Lensker 2026 imatinib ([doi:10.1007/s40262-026-01644-2](https://doi.org/10.1007/s40262-026-01644-2)) -- children and adolescents with chronic myeloid leukaemia (trough-concentration TDM model).
+- Add Ling 2026 voriconazole-induced liver injury logistic risk model ([doi:10.3389/fphar.2026.1857552](https://doi.org/10.3389/fphar.2026.1857552)) -- Chinese adult inpatients with steady-state voriconazole trough monitoring.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
