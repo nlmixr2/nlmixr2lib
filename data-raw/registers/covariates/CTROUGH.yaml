@@ -183,6 +183,8 @@ example_models:
 - Cohn_2017_ramucirumab_pfs.R
 - Cohn_2017_ramucirumab_os_quartile.R
 - Cohn_2017_ramucirumab_pfs_quartile.R
+- FDA_2014_omalizumab_iss7.R
+- FDA_2014_omalizumab_uas7.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
