@@ -345,8 +345,8 @@ Li_2018_PF04236921 <- function() {
     kout <- exp(lkout)
     kin <- kout * rbase
 
-    # Cc can dip just below zero in the solve, and a fractional gamma then gives NaN.
-    inh <- imax * max(Cc, 0)^gamma / (ic50^gamma + max(Cc, 0)^gamma)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- imax * max(Cc, 0)^hill / (ic50^hill + max(Cc, 0)^hill)
 
     d/dt(effect) <- kin * (1 - inh) - kout * effect
     effect(0)    <- rbase

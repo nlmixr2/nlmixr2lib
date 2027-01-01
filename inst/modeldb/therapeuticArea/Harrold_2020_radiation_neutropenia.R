@@ -171,8 +171,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     # follows the biologically- and Table-II-consistent interpretation
     # k_kill = +k_PD,kill * RAD^gamma; see vignette Errata for the
     # sign-convention discussion.
-    # depot_kpd can dip just below zero in the solve, and a fractional gamma then gives NaN.
-    rad_kill <- kdecay * max(depot_kpd, 0) ^ gamma
+    # depot_kpd can dip just below zero in the solve, and a fractional pow_radiation then gives NaN.
+    rad_kill <- kdecay * max(depot_kpd, 0) ^ pow_radiation
 
     # ------------------------------------------------------------------
     # Granulopoiesis chain (Eqs. 3-7).

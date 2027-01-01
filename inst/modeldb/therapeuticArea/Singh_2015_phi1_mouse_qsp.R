@@ -179,8 +179,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # Plasma drug concentration (uM) and direct-effect active-PHD2 fraction
     # PHD2tot/PHD2tot0 (Eq. 1 / S15; simulated as Fig. 4c).
     Cc <- central / vc
-    # Cc can dip just below zero in the solve, and a fractional g1 then gives NaN.
-    fPHD2 <- 1 - max(Cc, 0)^g1 / (ic50^g1 + max(Cc, 0)^g1)
+    # Cc can dip just below zero in the solve, and a fractional hill then gives NaN.
+    fPHD2 <- 1 - max(Cc, 0)^hill / (ic50^hill + max(Cc, 0)^hill)
 
     # Two-compartment oral PK
     d/dt(depot) <- -ka * depot

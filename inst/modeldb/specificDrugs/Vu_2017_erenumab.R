@@ -178,8 +178,8 @@ Vu_2017_erenumab <- function() {
     rbase_cidbf <- exp(lrbase_cidbf + etalrbase_cidbf)
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax)
-    # cfree can dip just below zero in the solve, and a fractional hill then gives NaN.
-    inh <- imax * max(cfree, 0)^hill / (ic50^hill + max(cfree, 0)^hill)
+    # Cc_unbound can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- imax * max(Cc_unbound, 0)^hill / (ic50^hill + max(Cc_unbound, 0)^hill)
     cidbf <- rbase_cidbf * (1 - inh)
 
     # ---- Observations ----

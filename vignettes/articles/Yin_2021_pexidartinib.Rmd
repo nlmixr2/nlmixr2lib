@@ -411,7 +411,7 @@ so `prob_orr_central = P(Y >= 1)` and `prob_cr_central = P(Y = 2)`.
 | `emax` | 5.85 | Table S3 Emax = 5.85 (90% CrI 2.57, 11.11) |
 | `lec50` (ng*h/mL) | log(66900) | Table S3 EC50 = 66,900 (90% CrI 4760, 911,000) |
 | `hill` (gamma) | 0.65 | Table S3 gamma = 0.65 (90% CrI 0.04, 4.95) |
-| `cov_joint_small_orr` | 0.85 | Table S3 'Joint size (large vs small)' = 0.85 (90% CrI 0.04, 1.65); Results |
+| `e_joint_small_orr` | 0.85 | Table S3 'Joint size (large vs small)' = 0.85 (90% CrI 0.04, 1.65); Results |
 | `addSd_prob_orr_central`, `addSd_prob_cr_central` | 0.001 FIXED | not from the source (placeholder; ordered-categorical likelihood) |
 
 ## Figure 3a -- probability of PR or CR by joint size
@@ -571,14 +571,14 @@ four distinct intercepts.
 | `lhaz_base_p2` (4-8 weeks) | -6.401 | Table S5 alpha 2 (90% CrI -9.208, -4.382) |
 | `lhaz_base_p3` (8-12 weeks) | -7.770 | Table S5 alpha 3 (90% CrI -10.736, -5.496) |
 | `lhaz_base_p4` (12-80 weeks) | -9.016 | Table S5 alpha 4 (90% CrI -11.901, -6.951) |
-| `cov_cav_haz` (on log(CAV + 0.01)) | 0.344 | Table S5 Log Cavg (90% CrI 0.137, 0.67) |
-| `cov_age_haz` (per year from 44) | 0.036 | Table S5 Age (90% CrI 0.013, 0.058); centre from the Figure 4 reference individual |
-| `cov_wt_haz` (per kg from 80) | -0.002 | Table S5 Weight (90% CrI -0.018, 0.014); centre from Figure 4 |
-| `cov_altr_haz` (per unit from 0.48) | 0.936 | Table S5 Baseline ALT/ULN (90% CrI 0.348, 1.512); centre from Figure 4 |
-| `cov_sexm_haz` | -0.736 | Table S5 Gender (male vs female) (90% CrI -1.447, -0.034) |
-| `cov_race_white_haz` | -0.305 | Table S5 Race (white vs non-white) (90% CrI -1.109, 0.661) |
-| `cov_tumtp_nontgct_haz` | -1.595 | Table S5 Tumor type (non-TGCT vs TGCT) (90% CrI -2.577, -0.763) |
-| `cov_placebo_crossover_haz` | -0.911 | Table S5 Placebo crossover (yes vs no) (90% CrI -1.991, -0.028) |
+| `e_cav_haz` (on log(CAV + 0.01)) | 0.344 | Table S5 Log Cavg (90% CrI 0.137, 0.67) |
+| `e_age_haz` (per year from 44) | 0.036 | Table S5 Age (90% CrI 0.013, 0.058); centre from the Figure 4 reference individual |
+| `e_wt_haz` (per kg from 80) | -0.002 | Table S5 Weight (90% CrI -0.018, 0.014); centre from Figure 4 |
+| `e_altr_haz` (per unit from 0.48) | 0.936 | Table S5 Baseline ALT/ULN (90% CrI 0.348, 1.512); centre from Figure 4 |
+| `e_sexm_haz` | -0.736 | Table S5 Gender (male vs female) (90% CrI -1.447, -0.034) |
+| `e_race_white_haz` | -0.305 | Table S5 Race (white vs non-white) (90% CrI -1.109, 0.661) |
+| `e_tumtp_nontgct_haz` | -1.595 | Table S5 Tumor type (non-TGCT vs TGCT) (90% CrI -2.577, -0.763) |
+| `e_placebo_crossover_haz` | -0.911 | Table S5 Placebo crossover (yes vs no) (90% CrI -1.991, -0.028) |
 
 ## Hazard ratios quoted in the Results
 
