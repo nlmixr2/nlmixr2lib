@@ -31,7 +31,7 @@
     tests/testthat/test-Standing_2008_diclofenac.R, and remove this entry.
 
 - id: held-models-rxode2-3282
-  title: Restore the Ohashi 2018, Rieger 2022 and Yeung 2025 models and articles
+  title: Restore the Ohashi 2018 and Rieger 2022 models and articles
   status: open
   created_at: "2027-01-01"
   revisit_by: "2027-02-01"
@@ -40,26 +40,45 @@
     issue: "https://github.com/nlmixr2/rxode2/issues/3282"
   trigger: >-
     The rxode2 build that CI installs solves across a covariate that changes
-    between records again (rxode2 issue 3282): liblsoda no longer fails or
-    returns negative amounts at the restart that rxode2 PR 3239 introduced.
-  holding_branch: hold/rxode2-3282-ohashi-rieger-yeung
+    between records again (rxode2 issue 3282): liblsoda no longer fails at
+    the restart that rxode2 PR 3239 introduced.
+  holding_branch: hold/rxode2-3282-ohashi-rieger
+  held_dois:
+    - 10.1038/s41540-018-0051-6
+    - 10.3389/fphar.2022.910789
   affected_files:
     - inst/modeldb/endogenous/Ohashi_2018_insulinCpeptideClearance.R
     - inst/modeldb/endogenous/Rieger_2022_liver_lipid_qsp.R
-    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_cmh.R
-    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_ivh.R
-    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_pda.R
-    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_uop.R
-    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_vumc.R
     - vignettes/articles/Ohashi_2018_insulinCpeptideClearance.Rmd
     - vignettes/articles/Rieger_2022_liver_lipid_qsp.Rmd
-    - vignettes/articles/Yeung_2025_indomethacin.Rmd
     - vignettes/articles/data/Ohashi_2018_clamp_glucose.csv
     - vignettes/articles/data/Ohashi_2018_clamp_measured.csv
     - vignettes/articles/data/Ohashi_2018_group_medians.csv
     - vignettes/articles/data/Ohashi_2018_subject_parameters.csv
   action_when_ready: >-
-    Merge main into the holding branch, render the three articles against the
+    Merge main into the holding branch, render the two articles against the
     fixed rxode2 build, regenerate the model database, merge the branch, and
     remove this entry. The branch also restores the register example-model
     lines these models held.
+
+- id: held-models-yeung-2025-indomethacin
+  title: Restore the Yeung 2025 indomethacin models and article
+  status: open
+  created_at: "2027-01-01"
+  revisit_by: "2027-02-01"
+  trigger: >-
+    The next consolidation of model branches into main.
+  holding_branch: fix/yeung-2025-floor-before-nca
+  held_dois:
+    - 10.1111/cts.70251
+  affected_files:
+    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_cmh.R
+    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_ivh.R
+    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_pda.R
+    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_uop.R
+    - inst/modeldb/specificDrugs/Yeung_2025_indomethacin_vumc.R
+    - vignettes/articles/Yeung_2025_indomethacin.Rmd
+  action_when_ready: >-
+    Fold the branch into the consolidation; it restores the models, the
+    article with its NCA input floored, the NEWS bullet and the register
+    example-model lines. Remove this entry in the same change.
