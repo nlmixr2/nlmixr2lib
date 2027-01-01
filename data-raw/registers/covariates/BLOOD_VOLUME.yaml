@@ -22,7 +22,7 @@ notes: 'Reference: used with power scaling `(BLOOD_VOLUME / ref)^exponent`. Refe
   2022 says only ''calculated based on body weight and sex'' -- say so, and record
   the cohort median and range so a user can check that the formula they apply reproduces
   the source distribution. Distinct from organ or tissue blood-volume fractions inside
-  a PBPK model (`frb_<organ>` in `parameter-names.md`), which are model parameters,
+  a PBPK model (`frb_<organ>` in `data-raw/registers/parameters/`), which are model parameters,
   not subject covariates.'
 gloss: canonical for estimated total blood volume
 section: Demographics

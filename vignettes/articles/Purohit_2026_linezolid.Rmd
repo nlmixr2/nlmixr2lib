@@ -63,7 +63,7 @@ table collects them.
 | `lfdepot` | fixed(log(1)) | Table 2, F relative bioavailability 1 (fixed) |
 | `lke0` (paper `kp`) | log(0.383) 1/h | Table 2, kp 0.383 (0.282-0.484) |
 | `lkp_csf` (paper `PC`) | log(0.535) | Table 2, PC 0.535 (0.458-0.612) |
-| `e_dose_rifampicin_cl` | 0.342 | Table 2, effect of 1650 or 2100 mg rifampicin on CL 34.2% (2.4-66.4) |
+| `cov_dose_rifampicin_cl` | 0.342 | Table 2, effect of 1650 or 2100 mg rifampicin on CL 34.2% (2.4-66.4) |
 | `etalcl` | log(1 + 0.177^2) | Table 2, IIV on CL 17.7% CV |
 | `etalke0` | log(1 + 0.925^2) | Table 2, IIV on kp 92.5% CV |
 | `propSd` | 0.333 | Table 2, plasma proportional error 33.3% |

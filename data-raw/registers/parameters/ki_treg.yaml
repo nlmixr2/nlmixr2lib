@@ -17,7 +17,6 @@ names:
 - m_pd1_total
 - m_sirpa
 - mdsc_max
-- n0
 - n_cd28_cd8x
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
@@ -40,7 +39,6 @@ name_notes:
   m_pd1_total: total PD-1 expression on macrophages.
   m_sirpa: SIRPa expression density on macrophages.
   mdsc_max: maximal MDSC density in the tumour.
-  n0: number of activated T-cell generations driven by TCR signalling alone.
   n_cd28_cd8x: Hill coefficient for CD28-CD80 and CD28-CD86 T-cell co-stimulation.
 example_models:
 - RuizMartinez_2022_nivolumab_qsp.R

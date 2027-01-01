@@ -53,6 +53,8 @@ Srivastava_2016_linezolid_infant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_csf_central")
+
   ini({
     # Table 1 prints the arithmetic mean of a log-normal parameter; the median
     # (the exp(theta) of this model) is mean / sqrt(1 + CV^2).

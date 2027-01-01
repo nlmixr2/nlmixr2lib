@@ -136,7 +136,7 @@ Abouelhassan_2024_sulbactam_human <- function() {
     label("ELF-to-central transfer rate constant, the paper's K21 (1/h)")
     # Results: K21 = 21.80 1/h -- the ELF pair (see the header note)
 
-    lvelf <- log(2.44)
+    lv_elf <- log(2.44)
     label("Epithelial lining fluid compartment volume VELF (L)")
     # Results: VELF = 2.44 L
 
@@ -156,7 +156,7 @@ Abouelhassan_2024_sulbactam_human <- function() {
     etalk21           ~ fixed(0.148420)
     etalk_central_elf ~ fixed(0.148420)
     etalk_elf_central ~ fixed(0.148420)
-    etalvelf          ~ fixed(0.148420)
+    etalv_elf          ~ fixed(0.148420)
 
     # Residual error was not reported -- the model was fitted to mean
     # concentrations and the paper gives no error model. Fixed at zero per the
@@ -176,7 +176,7 @@ Abouelhassan_2024_sulbactam_human <- function() {
     k21           <- exp(lk21 + etalk21)
     k_central_elf <- exp(lk_central_elf + etalk_central_elf)
     k_elf_central <- exp(lk_elf_central + etalk_elf_central)
-    velf          <- exp(lvelf + etalvelf)
+    v_elf          <- exp(lv_elf + etalv_elf)
 
     # 2. Micro-constants
     kel <- cl / vc
@@ -194,7 +194,7 @@ Abouelhassan_2024_sulbactam_human <- function() {
     #    %fT>MIC in ELF is computed directly from Celf without a protein
     #    binding correction.
     Cc   <- central / vc
-    Celf <- elf / velf
+    Celf <- elf / v_elf
 
     Cc   ~ prop(propSd)
     Celf ~ prop(propSd_Celf)

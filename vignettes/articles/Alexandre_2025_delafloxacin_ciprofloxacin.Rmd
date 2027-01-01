@@ -94,7 +94,7 @@ location in `inst/modeldb/specificDrugs/Alexandre_2025_delafloxacin.R` and
 | `kg_r` | `fr_r * kg_s` | `fraction * (1/h) = 1/h` | Methods Equation 5; Text S1 `r_R = Fr * r_S` |
 | `inhib_s` | `emax * cdrug^hill / (ec50_s^hill + cdrug^hill)` | `(1/h) * (mg/L)^h / (mg/L)^h = 1/h` | Methods Equation 2; Text S1 `inhiB_S` |
 | `inhib_r` | `emax * cdrug^hill / (ec50_r^hill + cdrug^hill)` | `(1/h) * (mg/L)^h / (mg/L)^h = 1/h` | Text S1 `inhiB_R` |
-| `pop_tot` | `bact_susceptible + bact_resistant` | `CFU/mL + CFU/mL = CFU/mL` | Methods Equation 1; Text S1 `Pop_tot = S + R` |
+| `pop_total` | `bact_susceptible + bact_resistant` | `CFU/mL + CFU/mL = CFU/mL` | Methods Equation 1; Text S1 `Pop_tot = S + R` |
 | `d/dt(bact_susceptible)` | `kg_s * (1 - pop_tot / bmax) * bact_susceptible - inhib_s * bact_susceptible` | `(1/h) * (CFU/mL) = CFU/(mL*h)` | Methods Equation 4; Text S1 `ddt_S` |
 | `d/dt(bact_resistant)` | `kg_r * (1 - pop_tot / bmax) * bact_resistant - inhib_r * bact_resistant` | `(1/h) * (CFU/mL) = CFU/(mL*h)` | Text S1 `ddt_R` |
 | Initial conditions | `bact_susceptible(0) = inoc`, `bact_resistant(0) = 1` | `CFU/mL` | Methods; Text S1 `S_0 = ini_P_S`, `R_0 = 1` |
@@ -256,7 +256,7 @@ sim_fig3_det <- dplyr::bind_rows(sim_cip_det, sim_del_det) |>
     ph_label = factor(ifelse(PH_MEDIUM < 6.15, "pH 5.0", "pH 7.3"),
                       levels = c("pH 7.3", "pH 5.0")),
     drug = factor(drug, levels = c("Ciprofloxacin", "Delafloxacin")),
-    pop_display = pmax(pop_tot, 1)
+    pop_display = pmax(pop_total, 1)
   )
 
 # Parameter-uncertainty Monte Carlo ribbons (100 draws per arm, using Table S2 %RSE).
@@ -286,10 +286,10 @@ run_mc_drug <- function(mod, ui, drug_name, dose_mg) {
       sd_log <- sqrt(log(1 + rse^2))
       lval + stats::rnorm(n_mc, 0, sd_log)
     }
-    pmat[[paste0("linoc", st_sfx)]] <- ln_draw(base_th[[paste0("linoc", st_sfx)]], rb$rse_inoc)
+    pmat[[paste0("linoculum", st_sfx)]] <- ln_draw(base_th[[paste0("linoculum", st_sfx)]], rb$rse_inoc)
     pmat[[paste0("lkgrow", st_sfx)]] <- ln_draw(base_th[[paste0("lkgrow", st_sfx)]], rb$rse_kg)
     pmat[[paste0("lbmax", st_sfx)]] <- ln_draw(base_th[[paste0("lbmax", st_sfx)]], rb$rse_bmax)
-    fr_nm <- paste0("fr", st_sfx)
+    fr_nm <- paste0("ratio_kgrow_resistant_susceptible", st_sfx)
     pmat[[fr_nm]] <- pmin(pmax(stats::rnorm(n_mc, base_th[[fr_nm]], base_th[[fr_nm]] * rb$rse_fr), 0.01), 0.999)
 
     pmat[[paste0("lemax", st_sfx, ph_sfx)]]  <- ln_draw(base_th[[paste0("lemax", st_sfx, ph_sfx)]],  rp$rse_emax)
@@ -318,9 +318,9 @@ run_mc_drug <- function(mod, ui, drug_name, dose_mg) {
     out_list[[k]] <- s |>
       dplyr::group_by(time) |>
       dplyr::summarise(
-        q05 = stats::quantile(pmax(pop_tot, 1), 0.05, na.rm = TRUE),
-        q50 = stats::quantile(pmax(pop_tot, 1), 0.50, na.rm = TRUE),
-        q95 = stats::quantile(pmax(pop_tot, 1), 0.95, na.rm = TRUE),
+        q05 = stats::quantile(pmax(pop_total, 1), 0.05, na.rm = TRUE),
+        q50 = stats::quantile(pmax(pop_total, 1), 0.50, na.rm = TRUE),
+        q95 = stats::quantile(pmax(pop_total, 1), 0.95, na.rm = TRUE),
         .groups = "drop"
       ) |>
       dplyr::mutate(drug = drug_name, BACT = bact_k, PH_MEDIUM = ph_k)
@@ -501,15 +501,15 @@ sim_gc <- rxode2::rxSolve(
 )
 gc48 <- sim_gc[sim_gc$time == 48, ]
 popmax_ref <- c(`25922` = 1.03e9, `2` = 9.67e8, `11` = 7.35e8)
-gc_rel_err <- max(abs(gc48$pop_tot / popmax_ref[as.character(gc48$BACT)] - 1))
+gc_rel_err <- max(abs(gc48$pop_total / popmax_ref[as.character(gc48$BACT)] - 1))
 
 # 3. Deterministic clinical outcomes at 120 h (Figure 3)
 end120 <- sim_fig3_det |>
   dplyr::filter(time == 120) |>
-  dplyr::select(drug, strain_label, ph_label, pop_tot)
+  dplyr::select(drug, strain_label, ph_label, pop_total)
 
 get120 <- function(dr, st, ph) {
-  v <- end120$pop_tot[end120$drug == dr & end120$strain_label == st & end120$ph_label == ph]
+  v <- end120$pop_total[end120$drug == dr & end120$strain_label == st & end120$ph_label == ph]
   stopifnot(length(v) == 1L)
   v
 }

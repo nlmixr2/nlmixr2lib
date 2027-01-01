@@ -65,8 +65,8 @@ comment naming its origin; they are collected here.
 | `lvc` (theta2, V1) | 9.01 L | Table 3 Final model |
 | `lvp` (theta3, V2) | 5.73 L | Table 3 Final model |
 | `lq` (theta4) | 0.669 L/h | Table 3 Final model |
-| `e_crcl_cl` (theta5) | 0.456 | Table 3; final-model equation |
-| `e_urine_hydration_ratio_cl` (theta6) | 0.458 | Table 3; final-model equation |
+| `cov_crcl_cl` (theta5) | 0.456 | Table 3; final-model equation |
+| `cov_urine_hydration_ratio_cl` (theta6) | 0.458 | Table 3; final-model equation |
 | `etalcl` | log(1 + 0.235^2) = 0.053755 | Table 3 IIV 23.5% |
 | `etalvp` | log(1 + 0.161^2) = 0.025590 | Table 3 IIV 16.1% |
 | `etalcl`-`etalvp` covariance | 0.27 * sqrt(0.053755 * 0.025590) = 0.010014 | Results, "Covariance ... was 27.0%" (read as the correlation; see Assumptions) |

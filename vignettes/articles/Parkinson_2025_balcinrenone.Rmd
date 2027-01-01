@@ -89,14 +89,14 @@ table below collects them for review.
 | `lka` (KA) | 0.381 1/h | Table 1 |
 | `ld1` (D1, fasted) | 0.631 h | Table 1 ("Zero-order duration, fasted state") |
 | `lfdepot` (F1) | fixed at 1 | Supplement, final control stream `$THETA` line 6: `1 FIX ; 6. F1` |
-| `e_wt_cl_q` | fixed at 0.75 | Supplement control stream `ALLOCL = (BWT/70)**0.75`; Results 3.2 |
-| `e_wt_vc_vp` | fixed at 1 | Supplement control stream `ALLOV = (BWT/70)**1`; Results 3.2 |
-| `e_crcl_cl` | 0.435 | Table 1 `CL/F~eGFR`; footnote `CL/F = TVCL/F * ((BEGFR/57.7)**CL/F~eGFR)`; centring 57.68 from the control stream `CLBEGFR` block |
-| `e_study_balcinrenone_phase1_cl` | 1.06 | Table 1 `CL/F~Study`; control stream `CLPTSFLAG = (1 + THETA(12))` on the `PTSFLAG.EQ.0` branch |
-| `e_fed_fdepot` | 0.134 | Table 1 `F1~Food`; footnote "Fed state F1 = 1 + F1~Food" |
-| `e_fed_d1` | 0.521 | Table 1 `D1~Food`; Results 3.2 ("longer duration in the fed state") |
-| `e_fed_q` | -0.790 | Table 1 `Q/F~Food`; Results 3.2 ("lower intercompartmental clearance in the fed state") |
-| `e_dose_balcinrenone_mg_ka` | -0.262 | Table 1 `KA~Dose`; footnote `Dose KA = (dose/150)**KA~Dose` |
+| `cov_wt_cl_q` | fixed at 0.75 | Supplement control stream `ALLOCL = (BWT/70)**0.75`; Results 3.2 |
+| `cov_wt_vc_vp` | fixed at 1 | Supplement control stream `ALLOV = (BWT/70)**1`; Results 3.2 |
+| `cov_crcl_cl` | 0.435 | Table 1 `CL/F~eGFR`; footnote `CL/F = TVCL/F * ((BEGFR/57.7)**CL/F~eGFR)`; centring 57.68 from the control stream `CLBEGFR` block |
+| `cov_study_balcinrenone_phase1_cl` | 1.06 | Table 1 `CL/F~Study`; control stream `CLPTSFLAG = (1 + THETA(12))` on the `PTSFLAG.EQ.0` branch |
+| `cov_fed_fdepot` | 0.134 | Table 1 `F1~Food`; footnote "Fed state F1 = 1 + F1~Food" |
+| `cov_fed_d1` | 0.521 | Table 1 `D1~Food`; Results 3.2 ("longer duration in the fed state") |
+| `cov_fed_q` | -0.790 | Table 1 `Q/F~Food`; Results 3.2 ("lower intercompartmental clearance in the fed state") |
+| `cov_dose_balcinrenone_mg_ka` | -0.262 | Table 1 `KA~Dose`; footnote `Dose KA = (dose/150)**KA~Dose` |
 | `etalcl` ... `etald1` | 0.148, 0.352, 0.525, 1.21, 0.00508, 0.0281, 1.26 | Table 1, between-subject variability (log-scale variances; the bracketed CV% reproduce via footnote `sqrt(exp(estimate) - 1) * 100`) |
 | `propSd` | sqrt(0.191) = 0.437 | Table 1 residual variability; footnote `CV% of sigma = sqrt(estimate) * 100` |
 | `addSd` | sqrt(25.5) = 5.05 nmol/L | Table 1 residual variability; footnote "Additive error estimate: variance [SD]" |

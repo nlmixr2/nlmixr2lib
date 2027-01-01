@@ -52,7 +52,7 @@ Bertin_2026_levosimendan <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the model ONLY through the binary childhood indicator that the control stream derives from it: 'IF(AGE.LE.1) Q1=1' / 'IF(AGE.GT.1) Q1=0', i.e. age 1 year or younger marks the neonate/infant group whose OR-1896 formation rate constant carries the e_child_kmet_or1896 effect. The main paper describes this covariate only as 'childhood' or 'neonates/infants vs adults' and never states the cut-off; the 1-year threshold is recoverable solely from the control stream. Age is otherwise not a covariate in the final model -- a linear age effect on V2 and on ktransit was significant in the univariate screen (ESM Supplementary 2, Step 1) but was not retained. The study's own groups are consistent with the cut-off: adults were 18-75 years and the neonates/infants 13-164 days (Table 1). Source column AGE."
+      notes = "Enters the model ONLY through the binary childhood indicator that the control stream derives from it: 'IF(AGE.LE.1) Q1=1' / 'IF(AGE.GT.1) Q1=0', i.e. age 1 year or younger marks the neonate/infant group whose OR-1896 formation rate constant carries the cov_child_kmet_or1896 effect. The main paper describes this covariate only as 'childhood' or 'neonates/infants vs adults' and never states the cut-off; the 1-year threshold is recoverable solely from the control stream. Age is otherwise not a covariate in the final model -- a linear age effect on V2 and on ktransit was significant in the univariate screen (ESM Supplementary 2, Step 1) but was not retained. The study's own groups are consistent with the cut-off: adults were 18-75 years and the neonates/infants 13-164 days (Table 1). Source column AGE."
     )
   )
 
@@ -142,6 +142,8 @@ Bertin_2026_levosimendan <- function() {
     notes = "Baseline demographics from Table 1. Sampling: adults at 1, 2, 4, 24, 25, 26, 28 and 48 h after the start of the infusion; paediatric patients at 1, 2, 4, 24, 48, 49, 52 and 72 h, a maximum of eight samples per patient and occasion (median 8, range 4-16). Assay LLOQ was 0.1 ng/mL for all three analytes by UHPLC-MS/MS. Levosimendan, OR-1855 and OR-1896 were below that limit in 5 (3%), 54 (35%) and 68 (44%) of samples respectively, handled during estimation by the M3 likelihood method. OR-1855 concentrations from one neonate were excluded from the analysis because residual drug from an earlier infusion made them decline throughout the sampling period. Because sampling stopped 24 h after the end of the infusion, metabolite elimination was never observed, which is why keM1, keM2 and kM2-M1 are fixed from the literature rather than estimated."
   )
 
+  paper_specific_parameters <- c("lk_or1896_or1855")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters. Values are the FINAL estimates read from the
@@ -193,17 +195,17 @@ Bertin_2026_levosimendan <- function() {
     lkel_or1855  <- fixed(log(0.01));  label("OR-1855 elimination rate constant keM1 at WT = 70 kg (1/h)")                             # $THETA 8 '0.01 FIX ; K40'; Table 2 'k eM1 (h -1 ) 0.01 FIX'
     lkmet_or1896 <- log(0.0722);       label("Rate constant for acetylation of OR-1855 to OR-1896 in adults, kM2 (1/h)")               # $THETA 9 '0.0722 ; K45 adult'; Table 2 'k M2 (h -1 ) 0.07 (44%)'
     lkel_or1896  <- fixed(log(0.01));  label("OR-1896 elimination rate constant keM2 (1/h)")                                           # $THETA 10 '0.01 FIX ; K50'; Table 2 'k eM2 (h -1 ) 0.01 FIX'
-    lkicv_or1855 <- fixed(log(0.012)); label("Rate constant for back conversion of OR-1896 to OR-1855, kM2-M1 (1/h)")                  # $THETA 11 '0.012 FIX ; K54'; ESM Supplementary 1 derivation; Sect. 2.3.1
+    lk_or1896_or1855 <- fixed(log(0.012)); label("Rate constant for back conversion of OR-1896 to OR-1855, kM2-M1 (1/h)")                  # $THETA 11 '0.012 FIX ; K54'; ESM Supplementary 1 derivation; Sect. 2.3.1
 
     # ------------------------------------------------------------------
     # Covariate effects. All three body-weight terms are power functions
     # on WT/70; the childhood term is the categorical form
     # Param * (1 + COV * theta) given in Sect. 2.3.1.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levosimendan clearance (unitless)")                # $THETA 2 '0.75 FIX ; WT on CL'; Table 2 'theta BW 0.75 FIX'. Sect. 3.2: fixed at the allometric-theory value because the estimate's CI contained it
-    e_wt_vc <- 0.574;       label("Exponent of body weight on the levosimendan central volume (unitless)")                  # $THETA 4 '0.574 ; WT on V1'; Table 2 'theta BW 0.57 (32%)'
-    e_wt_kel_or1855 <- -0.611; label("Exponent of body weight on the OR-1855 elimination rate constant (unitless)")         # $THETA 13 '-0.611 ; WT on K40'; Table 2 'theta BW - 0.61 (22%)'
-    e_child_kmet_or1896 <- -0.732; label("Fractional change in the OR-1855 to OR-1896 acetylation rate constant for patients aged 1 year or younger (unitless)")  # $THETA 12 '-0.732 ; K45 children'; Table 2 'theta neonates/infants - 0.73 (30%)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levosimendan clearance (unitless)")                # $THETA 2 '0.75 FIX ; WT on CL'; Table 2 'theta BW 0.75 FIX'. Sect. 3.2: fixed at the allometric-theory value because the estimate's CI contained it
+    cov_wt_vc <- 0.574;       label("Exponent of body weight on the levosimendan central volume (unitless)")                  # $THETA 4 '0.574 ; WT on V1'; Table 2 'theta BW 0.57 (32%)'
+    cov_wt_kel_or1855 <- -0.611; label("Exponent of body weight on the OR-1855 elimination rate constant (unitless)")         # $THETA 13 '-0.611 ; WT on K40'; Table 2 'theta BW - 0.61 (22%)'
+    cov_child_kmet_or1896 <- -0.732; label("Fractional change in the OR-1855 to OR-1896 acetylation rate constant for patients aged 1 year or younger (unitless)")  # $THETA 12 '-0.732 ; K45 children'; Table 2 'theta neonates/infants - 0.73 (30%)'
 
     # ------------------------------------------------------------------
     # Between-subject variability. The $OMEGA block holds VARIANCES
@@ -259,16 +261,16 @@ Bertin_2026_levosimendan <- function() {
     # ---- 2. Individual parameters -------------------------------------
     # $PK: TVCL = THETA(1)*RWT**THETA(2), CL = TVCL*EXP(ETA(1)), with
     # RWT = WT/70. Sect. 3.2 equations CLi, V1i, keM1i, kM2i.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)                                   # ETA(3) on Q is '0 FIX'
     vp <- exp(lvp + etalvp)
     ktr <- exp(lktr + etalktr)
 
-    kel_or1855  <- exp(lkel_or1855) * (WT / 70)^e_wt_kel_or1855        # ETA(6) on K40 is '0 FIX'
-    kmet_or1896 <- exp(lkmet_or1896 + etalkmet_or1896) * (1 + child * e_child_kmet_or1896)
+    kel_or1855  <- exp(lkel_or1855) * (WT / 70)^cov_wt_kel_or1855        # ETA(6) on K40 is '0 FIX'
+    kmet_or1896 <- exp(lkmet_or1896 + etalkmet_or1896) * (1 + child * cov_child_kmet_or1896)
     kel_or1896  <- exp(lkel_or1896)                                    # ETA(8) on K50 is '0 FIX'
-    kicv_or1855 <- exp(lkicv_or1855)                                   # ETA(9) on K54 is '0 FIX'
+    k_or1896_or1855 <- exp(lk_or1896_or1855)                                   # ETA(9) on K54 is '0 FIX'
 
     # ---- 3. Micro-constants -------------------------------------------
     # $PK: K10 = CL/V1-K13, K12 = Q/V1, K21 = Q/V2.
@@ -296,9 +298,9 @@ Bertin_2026_levosimendan <- function() {
     d/dt(peripheral1)    <-  k12 * central - k21 * peripheral1
     d/dt(transit1)       <-  ktr * central - ktr * transit1
     d/dt(central_or1855) <-  ktr * transit1 - kmet_or1896 * central_or1855 -
-                             kel_or1855 * central_or1855 + kicv_or1855 * central_or1896
+                             kel_or1855 * central_or1855 + k_or1896_or1855 * central_or1896
     d/dt(central_or1896) <-  kmet_or1896 * central_or1855 - kel_or1896 * central_or1896 -
-                             kicv_or1855 * central_or1896
+                             k_or1896_or1855 * central_or1896
 
     # ---- 5. Observations and error ------------------------------------
     Cc        <- central / vc

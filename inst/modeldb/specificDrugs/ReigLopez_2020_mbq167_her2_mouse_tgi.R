@@ -103,7 +103,7 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
     lrbase_tumor <- fixed(log(0.1)); label("Initial tumor volume at the start of treatment (mL)") # Table 2 'Initial tumor volume (mL)' = 0.1 (a: assumed)
     ltumor_exp_growth <- log(0.2); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.2 (c)
     ltumor_lin_growth <- log(0.12); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.12 (c); g read as mL
-    psi <- 0.7; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.7 (c)
+    pow_growth_switch <- 0.7; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.7 (c)
     ldamage_transit <- log(0.39); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.39 (c)
     lic50 <- log(0.0187); label("Total plasma MBQ-167 concentration giving half of Kmax, IC50 (umol/L)") # Table 2 'IC50 (uM)' = 0.0187 (b)
     lkkill <- log(0.3683); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.3683 (b)
@@ -136,7 +136,7 @@ ReigLopez_2020_mbq167_her2_mouse_tgi <- function() {
     # (Table 2) rather than fixed at 20. HER2+ uses three transit compartments
     # (Table 2 'Number of transit compartments' = 3; Figure 1 TS1-TS3).
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi) -
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
       killRate * cycling_cells
     d/dt(damaged_cells1) <- killRate * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

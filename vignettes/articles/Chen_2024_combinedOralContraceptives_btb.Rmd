@@ -134,15 +134,15 @@ packaged model, so this table cannot drift from the file.
 tibble::tribble(
   ~Quantity,                        ~Encoded,                                  ~Published, ~Source,
   "A (initial-phase intercept)",    exp(getpar("la_btb")),                     "0.0383",   "Table 2, fixed effects",
-  "alpha (initial decline, 1/mo)",  exp(getpar("lalpha_btb")),                 "0.922",    "Table 2, fixed effects",
+  "alpha (initial decline, 1/mo)",  exp(getpar("lkdecay_fast_btb")),                 "0.922",    "Table 2, fixed effects",
   "B (second-phase intercept)",     exp(getpar("lb_btb")),                     "0.0134",   "Table 2, fixed effects",
-  "beta (slow decline, 1/mo)",      exp(getpar("lbeta_btb")),                  "0.0524",   "Table 2, fixed effects",
-  "EE-dose exponent on B",          getpar("e_dose_ee_ug_b"),                  "-2.45",    "Table 2, 'EE dose on B'",
-  "Progestin-dose exponent on alpha", getpar("e_dose_progestin_umol_alpha"),   "0.576",    "Table 2, 'Progestin dose by MW on alpha'",
+  "beta (slow decline, 1/mo)",      exp(getpar("lkdecay_slow_btb")),                  "0.0524",   "Table 2, fixed effects",
+  "EE-dose exponent on B",          getpar("cov_dose_ee_ug_b"),                  "-2.45",    "Table 2, 'EE dose on B'",
+  "Progestin-dose exponent on alpha", getpar("cov_dose_progestin_umol_alpha"),   "0.576",    "Table 2, 'Progestin dose by MW on alpha'",
   "ISV-A (log-scale variance)",     getpar("eta_isv_a"),                       "0.824",    "Table 2, random effects",
-  "ISV-alpha (log-scale variance)", getpar("eta_isv_alpha"),                   "0.959",    "Table 2, random effects",
+  "ISV-alpha (log-scale variance)", getpar("eta_isv_kdecay_fast_btb"),                   "0.959",    "Table 2, random effects",
   "ISV-B (log-scale variance)",     getpar("eta_isv_b"),                       "0.223",    "Table 2, random effects",
-  "ISV-beta (log-scale variance)",  getpar("eta_isv_beta"),                    "0.138",    "Table 2, random effects",
+  "ISV-beta (log-scale variance)",  getpar("eta_isv_kdecay_slow_btb"),                    "0.138",    "Table 2, random effects",
   "Unit-arm residual SD",           getpar("addSd"),                           "sqrt(0.0410) = 0.2025", "Table 2, RUV"
 ) |>
   dplyr::mutate(Encoded = signif(Encoded, 5)) |>
@@ -159,11 +159,11 @@ BTB fraction) and Equation 9 (the arm-size-weighted residual variance).
 # mistyped ini() value fails the render rather than merely looking wrong.
 stopifnot(
   isTRUE(all.equal(exp(getpar("la_btb")),     0.0383, tolerance = 1e-6)),
-  isTRUE(all.equal(exp(getpar("lalpha_btb")), 0.922,  tolerance = 1e-6)),
+  isTRUE(all.equal(exp(getpar("lkdecay_fast_btb")), 0.922,  tolerance = 1e-6)),
   isTRUE(all.equal(exp(getpar("lb_btb")),     0.0134, tolerance = 1e-6)),
-  isTRUE(all.equal(exp(getpar("lbeta_btb")),  0.0524, tolerance = 1e-6)),
-  isTRUE(all.equal(getpar("e_dose_ee_ug_b"),             -2.45, tolerance = 1e-9)),
-  isTRUE(all.equal(getpar("e_dose_progestin_umol_alpha"), 0.576, tolerance = 1e-9))
+  isTRUE(all.equal(exp(getpar("lkdecay_slow_btb")),  0.0524, tolerance = 1e-6)),
+  isTRUE(all.equal(getpar("cov_dose_ee_ug_b"),             -2.45, tolerance = 1e-9)),
+  isTRUE(all.equal(getpar("cov_dose_progestin_umol_alpha"), 0.576, tolerance = 1e-9))
 )
 ```
 
@@ -290,8 +290,8 @@ stopifnot(
 # emitted alpha_btb column and check the progestin-dose power term against the
 # literal exponent. DRSP 3000 ug = 8.19 umol is 17-fold the 0.48 umol
 # reference, so its fast phase should be about 5-fold faster.
-alpha_drsp <- at0$alpha_btb[at0$regimen == "DRSP 3000/30"]
-alpha_lng  <- at0$alpha_btb[at0$regimen == "LNG 150/30"]
+alpha_drsp <- at0$kdecay_fast_btb[at0$regimen == "DRSP 3000/30"]
+alpha_lng  <- at0$kdecay_fast_btb[at0$regimen == "LNG 150/30"]
 drsp_umol  <- regimens$prog_umol[regimens$regimen == "DRSP 3000/30"]
 lng_umol   <- regimens$prog_umol[regimens$regimen == "LNG 150/30"]
 
@@ -322,9 +322,9 @@ SD would understate the spread of $A$ across studies by a wide margin.
 isv <- tibble::tribble(
   ~term,       ~name,             ~published_cv,
   "ISV-A",     "eta_isv_a",       113.0,
-  "ISV-alpha", "eta_isv_alpha",   127.0,
+  "ISV-alpha", "eta_isv_kdecay_fast_btb",   127.0,
   "ISV-B",     "eta_isv_b",        49.9,
-  "ISV-beta",  "eta_isv_beta",     38.5
+  "ISV-beta",  "eta_isv_kdecay_slow_btb",     38.5
 ) |>
   dplyr::mutate(
     variance   = vapply(name, getpar, numeric(1)),
@@ -542,7 +542,7 @@ are measured from **COC initiation**, so one month is added back.
 ```{r check-s4}
 arms <- sim |>
   dplyr::filter(time == 0) |>
-  dplyr::select(id, regimen, a_btb, alpha_btb, b_btb, beta_btb)
+  dplyr::select(id, regimen, a_btb, kdecay_fast_btb, b_btb, kdecay_slow_btb)
 
 # Equation 3, vectorised over arms.
 btb_at <- function(x, A, al, B, be) A * exp(-al * x) + B * exp(-be * x)
@@ -566,8 +566,8 @@ time_to_baseline <- function(A, al, B, be, target = baseline_btb,
   out
 }
 
-arms$ttb <- time_to_baseline(arms$a_btb, arms$alpha_btb,
-                             arms$b_btb, arms$beta_btb)
+arms$ttb <- time_to_baseline(arms$a_btb, arms$kdecay_fast_btb,
+                             arms$b_btb, arms$kdecay_slow_btb)
 stopifnot(!anyNA(arms$ttb))  # no arm should still be bleeding at 50 years
 
 published_s4 <- tibble::tribble(

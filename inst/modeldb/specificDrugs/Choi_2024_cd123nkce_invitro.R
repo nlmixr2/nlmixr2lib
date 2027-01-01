@@ -73,6 +73,8 @@ Choi_2024_cd123nkce_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nkp46_receptors", "cd123_receptors")
+
   ini({
     # Synapse-driven killing (Table 1, in vitro column; estimated)
     lkkill <- log(0.332)
@@ -130,20 +132,20 @@ Choi_2024_cd123nkce_invitro <- function() {
     # script 'TC = TA * RTdT': Appendix S1 Eq 10 prints the baseline TC0 here,
     # but only the surviving-cell form reproduces the typical fits of Figure 3
     # (see the vignette).
-    efree <- rbase_nk * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
-    tfree <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
+    nkp46_unbound <- rbase_nk * nkp46_receptors * 1e6 / navo - drug_nkp46_central - trimer
+    cd123_unbound <- cd123cell_central * cd123_receptors * 1e6 / navo - drug_cd123_central - trimer
 
     # Sequential binding (Appendix S1 Eqs 1-4). Eq 3 as printed has kon2*T*E as
     # its first term and Eq 4 a +koff1*TBE term; both are corrected to the
     # mass-balanced forms kon2*T*B and -koff1*TBE used in Table S2.
-    d/dt(central) <- -kon1 * central * efree + koff1 * drug_nkp46_central -
-      kon2 * central * tfree + koff2 * drug_cd123_central
-    d/dt(drug_nkp46_central) <- kon1 * central * efree - koff1 * drug_nkp46_central -
-      kon2 * tfree * drug_nkp46_central + koff2 * trimer
-    d/dt(drug_cd123_central) <- kon2 * tfree * central - koff2 * drug_cd123_central -
-      kon1 * drug_cd123_central * efree + koff1 * trimer
-    d/dt(trimer) <- kon2 * tfree * drug_nkp46_central - koff2 * trimer +
-      kon1 * drug_cd123_central * efree - koff1 * trimer
+    d/dt(central) <- -kon1 * central * nkp46_unbound + koff1 * drug_nkp46_central -
+      kon2 * central * cd123_unbound + koff2 * drug_cd123_central
+    d/dt(drug_nkp46_central) <- kon1 * central * nkp46_unbound - koff1 * drug_nkp46_central -
+      kon2 * cd123_unbound * drug_nkp46_central + koff2 * trimer
+    d/dt(drug_cd123_central) <- kon2 * cd123_unbound * central - koff2 * drug_cd123_central -
+      kon1 * drug_cd123_central * nkp46_unbound + koff1 * trimer
+    d/dt(trimer) <- kon2 * cd123_unbound * drug_nkp46_central - koff2 * trimer +
+      kon1 * drug_cd123_central * nkp46_unbound - koff1 * trimer
 
     # Synapse-driven killing rate (Appendix S1 Eq 8); synapse floored at 0 as
     # in Table S2 'TBE2 = max(0, TBE)'

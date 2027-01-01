@@ -186,19 +186,21 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitratio_kdeath_kgrow")
+
   ini({
     # Tumor size at baseline and its covariates (Table 3, AMEERA-1-2 column)
     lrbase <- log(37.67); label("Baseline target-lesion tumor size TS0 (mm)") # Table 3: TS0 = 37.67 mm
-    e_nmetlt3_rbase <- -0.36; label("Effect of NMET < 3 (vs >= 3) on log TS0 (unitless)") # Table 3: beta TS0 NMET<3 = -0.36
-    e_lmet_rbase <- 0.41; label("Effect of liver metastasis on log TS0 (unitless)") # Table 3: beta TS0 LIVMET yes = 0.41
+    cov_nmetlt3_rbase <- -0.36; label("Effect of NMET < 3 (vs >= 3) on log TS0 (unitless)") # Table 3: beta TS0 NMET<3 = -0.36
+    cov_lmet_rbase <- 0.41; label("Effect of liver metastasis on log TS0 (unitless)") # Table 3: beta TS0 LIVMET yes = 0.41
 
     # Tumor cell kinetics
-    lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
-    logitre <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
-    e_albr_re <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
-    e_met_lymphnode_re <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
-    e_noprior_cdk46i_re <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73
-    logitf_resistant_cells <- logit(0.714); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 71.4%
+    lkdeath <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
+    logitratio_kdeath_kgrow <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
+    cov_albr_ratio_kdeath_kgrow <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
+    cov_met_lymphnode_ratio_kdeath_kgrow <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
+    cov_noprior_cdk46i_ratio_kdeath_kgrow <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73
+    logitfres <- logit(0.714); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 71.4%
 
     # Amcenestrant effect on proliferation of sensitive cells
     limax <- fixed(log(1)); label("Maximum inhibition of sensitive-cell proliferation Imax (fraction)") # Methods: Imax was fixed to 1
@@ -206,16 +208,16 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     lke0 <- fixed(log(0.005)); label("Effect-delay transit rate constant ke0 (1/day)") # Table 3: ke0 = 0.005 (fixed by grid search, Data S1)
 
     # PFS: Weibull baseline hazard and TS-slope link
-    ltime_haz <- log(165); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 165 day
-    lalfa_haz <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
-    e_tsslope_haz <- 10.20; label("Log-hazard coefficient on the instantaneous TS slope dTS/dt (day/mm)") # Table 3: beta Slope = 10.20
-    e_alpr_haz <- 0.93; label("Effect of log(ALPR/0.89) on log PFS hazard (unitless)") # Table 3: beta E logtALKN = 0.93
+    lhaz_time <- log(165); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 165 day
+    lhaz_shape <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
+    cov_tsslope_haz <- 10.20; label("Log-hazard coefficient on the instantaneous TS slope dTS/dt (day/mm)") # Table 3: beta Slope = 10.20
+    cov_alpr_haz <- 0.93; label("Effect of log(ALPR/0.89) on log PFS hazard (unitless)") # Table 3: beta E logtALKN = 0.93
 
     # IIV: Table 3 prints omega SD x 100 (Table S2 lists the same quantities as SDs);
     # variance = (omega / 100)^2
     etalrbase ~ 0.3249 # Table 3: omega TS0 = 57 -> 0.57^2
-    etalogitre ~ 0.7744 # Table 3: omega RE = 88 -> 0.88^2 (logit-normal)
-    etalogitf_resistant_cells ~ 1.96 # Table 3: omega PR = 140 -> 1.40^2
+    etalogitratio_kdeath_kgrow ~ 0.7744 # Table 3: omega RE = 88 -> 0.88^2 (logit-normal)
+    etalogitfres ~ 1.96 # Table 3: omega PR = 140 -> 1.40^2
     etalke0 ~ 6.76 # Table 3: omega ke0 = 260 -> 2.60^2
 
     # Residual error on TS (combined additive + proportional)
@@ -229,19 +231,19 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     logt_alpr <- log(ALPR / 0.89)
 
     # Individual parameters
-    ts0 <- exp(lrbase + e_nmetlt3_rbase * nmetlt3 + e_lmet_rbase * LMET + etalrbase)
-    ks <- exp(lks)
-    re <- expit(
-      logitre + e_albr_re * logt_albr + e_met_lymphnode_re * MET_LYMPHNODE +
-        e_noprior_cdk46i_re * (1 - PRIOR_CDK46I) + etalogitre
+    ts0 <- exp(lrbase + cov_nmetlt3_rbase * nmetlt3 + cov_lmet_rbase * LMET + etalrbase)
+    kdeath <- exp(lkdeath)
+    ratio_kdeath_kgrow <- expit(
+      logitratio_kdeath_kgrow + cov_albr_ratio_kdeath_kgrow * logt_albr + cov_met_lymphnode_ratio_kdeath_kgrow * MET_LYMPHNODE +
+        cov_noprior_cdk46i_ratio_kdeath_kgrow * (1 - PRIOR_CDK46I) + etalogitratio_kdeath_kgrow
     )
-    f_resistant_cells <- expit(logitf_resistant_cells + etalogitf_resistant_cells)
+    fres <- expit(logitfres + etalogitfres)
     imax <- exp(limax)
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)
-    time_haz <- exp(ltime_haz)
-    alfa_haz <- exp(lalfa_haz)
-    e_cov_haz <- exp(e_alpr_haz * logt_alpr)
+    haz_time <- exp(lhaz_time)
+    haz_shape <- exp(lhaz_shape)
+    e_cov_haz <- exp(cov_alpr_haz * logt_alpr)
 
     # Amcenestrant PK from per-subject inputs (Data S1 Monolix model)
     ktr <- KTR_INDIV
@@ -265,11 +267,11 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     inhibition <- imax * effect2 / (effect2 + ic50)
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
-    kg <- ks / re
-    tumor_resistant(0) <- ts0 * f_resistant_cells
-    tumor_sensitive(0) <- ts0 * (1 - f_resistant_cells)
-    dres <- (kg - ks) * tumor_resistant
-    dsens <- (kg * (1 - inhibition) - ks) * tumor_sensitive
+    kg <- kdeath / ratio_kdeath_kgrow
+    tumor_resistant(0) <- ts0 * fres
+    tumor_sensitive(0) <- ts0 * (1 - fres)
+    dres <- (kg - kdeath) * tumor_resistant
+    dsens <- (kg * (1 - inhibition) - kdeath) * tumor_sensitive
     d/dt(tumor_resistant) <- dres
     d/dt(tumor_sensitive) <- dsens
     TS <- tumor_resistant + tumor_sensitive
@@ -280,8 +282,8 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # s < 1 Weibull term finite at t = 0; the link exponent is capped at 50
     # because an ODE keeps integrating past progression, and exp() of a fast
     # regrowth slope overflows while survival is already zero.
-    link <- min(e_tsslope_haz * ts_slope, 50)
-    hazard <- (alfa_haz / time_haz) * ((t + 1e-6) / time_haz)^(alfa_haz - 1) * e_cov_haz * exp(link)
+    link <- min(cov_tsslope_haz * ts_slope, 50)
+    hazard <- (haz_shape / haz_time) * ((t + 1e-6) / haz_time)^(haz_shape - 1) * e_cov_haz * exp(link)
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)
 

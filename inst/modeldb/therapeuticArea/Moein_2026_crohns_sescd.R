@@ -148,6 +148,49 @@ Moein_2026_crohns_sescd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "probitbase_ileum_ulcersize",
+    "probitbase_ileum_ulcerated",
+    "probitbase_ileum_affected",
+    "probitbase_ileum_narrowing",
+    "lsd_ileum_ulcersize",
+    "lsd_ileum_ulcerated",
+    "lsd_ileum_affected",
+    "lsd_ileum_narrowing",
+    "probitbase_rcolon_ulcersize",
+    "probitbase_rcolon_ulcerated",
+    "probitbase_rcolon_affected",
+    "probitbase_rcolon_narrowing",
+    "lsd_rcolon_ulcersize",
+    "lsd_rcolon_ulcerated",
+    "lsd_rcolon_affected",
+    "lsd_rcolon_narrowing",
+    "probitbase_tcolon_ulcersize",
+    "probitbase_tcolon_ulcerated",
+    "probitbase_tcolon_affected",
+    "probitbase_tcolon_narrowing",
+    "lsd_tcolon_ulcersize",
+    "lsd_tcolon_ulcerated",
+    "lsd_tcolon_affected",
+    "lsd_tcolon_narrowing",
+    "probitbase_lcolon_ulcersize",
+    "probitbase_lcolon_ulcerated",
+    "probitbase_lcolon_affected",
+    "probitbase_lcolon_narrowing",
+    "lsd_lcolon_ulcersize",
+    "lsd_lcolon_ulcerated",
+    "lsd_lcolon_affected",
+    "lsd_lcolon_narrowing",
+    "probitbase_rectum_ulcersize",
+    "probitbase_rectum_ulcerated",
+    "probitbase_rectum_affected",
+    "probitbase_rectum_narrowing",
+    "lsd_rectum_ulcersize",
+    "lsd_rectum_ulcerated",
+    "lsd_rectum_affected",
+    "lsd_rectum_narrowing"
+  )
+
   ini({
     # ==================================================================
     # All values are the final estimates of Moein 2026 Table 1 ('Value'
@@ -211,8 +254,8 @@ Moein_2026_crohns_sescd <- function() {
     lthalf_pbo <- log(13.8); label("Time to half of the maximum placebo response T50PL (week)")  # Table 1 'T50 PL' = 13.8 weeks (90% CI 11.32, 16.21); THETA(42)
 
     # ----- End-of-induction dropout (logistic regression) -----
-    logitp_dropout <- 4.36; label("Logit of the probability of not entering maintenance at a CDAI change of 0 from baseline (unitless)")  # Table 1 'Intercept Dropout End of Induction' = 4.36 (90% CI 3.661, 5.251); THETA(43)
-    e_score_cdai_delta_p_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
+    logite0_dropout <- 4.36; label("Logit of the probability of not entering maintenance at a CDAI change of 0 from baseline (unitless)")  # Table 1 'Intercept Dropout End of Induction' = 4.36 (90% CI 3.661, 5.251); THETA(43)
+    cov_score_cdai_delta_e0_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
 
     # ----- Interindividual variability (variances; NONMEM $OMEGA) -----
     # One baseline random effect per segment, shared by its four items.
@@ -430,7 +473,7 @@ Moein_2026_crohns_sescd <- function() {
 
     # End-of-induction dropout: probability that a subject does not
     # enter the maintenance phase, from the CDAI change at week 14.
-    prob_dropout <- expit(logitp_dropout + e_score_cdai_delta_p_dropout * SCORE_CDAI_DELTA)
+    prob_dropout <- expit(logite0_dropout + cov_score_cdai_delta_e0_dropout * SCORE_CDAI_DELTA)
     prob_continue <- 1 - prob_dropout
 
     # Ordinal endpoints. rxode2 numbers the categories 1-4; category k is

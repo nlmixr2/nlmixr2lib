@@ -54,7 +54,7 @@ collects them in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | log(7.28) L/h | Table 1 (estimated) |
 | `lkp_rest` (Kp) | log(0.796) | Table 1 (estimated) |
-| `fd` | 0.86 (fixed) | Table 1, footnote b |
+| `fq_res_tis` | 0.86 (fixed) | Table 1, footnote b |
 | `ps_ecf` (PS_ECF) | 6.4 L/h (fixed) | Table 1, footnote c; Methods 4.2 (Simcyp prediction) |
 | `ps_csf` (PS_CSF) | 3.2 L/h (fixed) | Table 1, footnote d (half of PS_ECF) |
 | `qc` | 312 L/h | Table 4 |
@@ -594,6 +594,6 @@ stopifnot(nrow(auc_med) == 3L, all(abs(auc_med$med / auc_med$auclast - 1) < 0.2)
   estimated (with Kp 0.767, CL 7.18 L/h, fd 0.823 and similar residual
   errors). The paper retains the Simcyp-predicted values as the final model
   and states that both give similar CNS profiles (Figure S2); the variant can
-  be simulated by overriding `ps_ecf`, `ps_csf`, `lkp_rest`, `lcl` and `fd`
+  be simulated by overriding `ps_ecf`, `ps_csf`, `lkp_rest`, `lcl` and `fq_res_tis`
   through `rxSolve(params = )`.
 - No correction notice for this article was found as of 2026-10-10.

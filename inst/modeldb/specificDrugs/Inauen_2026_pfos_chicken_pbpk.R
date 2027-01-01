@@ -53,16 +53,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     "urine",
     "urineex"
   )
-  paper_specific_parameters <- c(
-    "ga",
-    "gd",
-    "gku",
-    "gw0",
-    "is_gompertz",
-    "jmax",
-    "qbile",
-    "t0"
-  )
+  paper_specific_parameters <- c("dshape", "is_gompertz", "qbile", "age_study_start")
 
   compartmentData <- list(
     lumen = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -129,7 +120,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 chicken BP = 0.45 (Ehresman et al. 2007, as cattle)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 chicken fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
     cl_glomerular_filtration  <- fixed(0.15)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 chicken CLrenal = 0.15 (Gasthuys et al. 2019)
-    jmax     <- fixed(64)         ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 chicken Jmaxinvivo = 64, 'Fitted'
+    vmax_reab     <- fixed(64)         ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 chicken Jmaxinvivo = 64, 'Fitted'
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 chicken Km = 24.27 ('Cattle fitted value')
 
     # --- Tissue:plasma partition coefficients (Table 1, chicken) ---------
@@ -174,11 +165,11 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     # unified Richards curve (laying chicken). Override through
     # rxSolve(params = ...).
     is_gompertz <- fixed(1)      ; label("Growth-curve selector, 1 = Gompertz broiler / 0 = Richards laying (unitless)")  # Table 1 chicken d = 'Gompertz (Broiler)', '0.75 (Laying chicken)'
-    ga       <- fixed(5.06)    ; label("Growth asymptotic (adult) body weight A (kg)")           # Table 1 chicken A = 5.06 (Broiler) (Inauen et al. 2025)
-    gw0      <- fixed(0.04)    ; label("Growth birth weight W0 (kg)")                            # Table 1 chicken W0 = 0.04 (Broiler) (Inauen et al. 2025)
-    gku      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
-    gd       <- fixed(0.75)    ; label("Richards shape parameter d, used only when isGompertz = 0 (unitless)")  # Table 1 chicken d = 0.75 (Laying chicken)
-    t0       <- fixed(25.0)    ; label("Animal age at study start t0 (day)")                     # root of Growth(t0) = 1.5 kg (Tarazona et al. 2015 broiler; Table S5 estimated age 25 d)
+    bwmax       <- fixed(5.06)    ; label("Growth asymptotic (adult) body weight A (kg)")           # Table 1 chicken A = 5.06 (Broiler) (Inauen et al. 2025)
+    bw0      <- fixed(0.04)    ; label("Growth birth weight W0 (kg)")                            # Table 1 chicken W0 = 0.04 (Broiler) (Inauen et al. 2025)
+    kgrow_max_relative      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
+    dshape       <- fixed(0.75)    ; label("Richards shape parameter d, used only when isGompertz = 0 (unitless)")  # Table 1 chicken d = 0.75 (Laying chicken)
+    age_study_start       <- fixed(25.0)    ; label("Animal age at study start t0 (day)")                     # root of Growth(t0) = 1.5 kg (Tarazona et al. 2015 broiler; Table S5 estimated age 25 d)
   })
 
   model({
@@ -196,12 +187,12 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
 
     # Body weight (kg): broiler Gompertz or laying Richards, selected by
     # isGompertz, evaluated at absolute age t0 + t (days).
-    tday <- t0 + time / 24
+    tday <- age_study_start + time / 24
     if (is_gompertz == 1) {
-      bw <- ga * (gw0 / ga)^(exp(-exp(1) * gku * tday))
+      bw <- bwmax * (bw0 / bwmax)^(exp(-exp(1) * kgrow_max_relative * tday))
     } else {
-      bw <- ga * (1 + ((gw0 / ga)^(1 - gd) - 1) *
-        exp(-gku * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
+      bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
+        exp(-kgrow_max_relative * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
     }
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
@@ -256,7 +247,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
 
     vurine <- q_urine * 1
     curine <- urine / vurine
-    reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
+    reabs <- vmax_reab / (km + curine) * curine * (bw / 70)^0.75
 
     # Mass-balance ODE system (Table S1). Oral exposure enters lumen.
     d/dt(lumen)   <- -ka * lumen + qbileabs * cvliver

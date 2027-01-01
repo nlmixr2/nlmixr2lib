@@ -150,6 +150,8 @@ Kutumova_2024_albuminNanoparticles_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_tre")
+
   ini({
     # ------------------------------------------------------------------
     # Physiologic parameters -- inherited from the Cheng 2020 framework

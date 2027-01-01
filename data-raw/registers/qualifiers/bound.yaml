@@ -1,0 +1,11 @@
+names:
+- bound
+type_qualifier: binding-state
+role: Drug that is bound to protein or tissue at the named site. Written last, after what
+  it qualifies (`<site>_bound`).
+example_models:
+- AlZubi_2020_doxorubicin_implant_qsp.R
+- Andrean_2025_doxorubicin_invitro.R
+- Ballesta_2011_irinotecan_invitro_qsp.R
+gloss: binding-state word
+section: Binding states

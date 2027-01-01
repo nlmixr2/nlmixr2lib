@@ -59,8 +59,8 @@ The same metadata is available programmatically via
 | `lka` (= log ka)     | log(0.00625 1/h), fixed | Section 3.2 (paragraph 1); Table 3 (Reference Model column) |
 | `lcl` (= log CL/F)   | log(0.0312 L/h)   | Table 3, Final Model |
 | `lvc` (= log V/F)    | log(7.76 L)       | Table 3, Final Model |
-| `e_ada_cl` (AAA mult) | 4.5, fixed       | Section 3.2; Equation (3); Reference Model value |
-| `e_alb_cl` (ALB exp) | -2.33             | Table 3, Final Model |
+| `cov_ada_cl` (AAA mult) | 4.5, fixed       | Section 3.2; Equation (3); Reference Model value |
+| `cov_alb_cl` (ALB exp) | -2.33             | Table 3, Final Model |
 | `etalcl ~ omega^2`   | 0.667^2 = 0.4449  | Table 3, Final Model (interpreted as omega on log scale) |
 | `etalvc ~ omega^2`   | 0.477^2 = 0.2275  | Table 3, Final Model (interpreted as omega on log scale) |
 | `propSd`             | 0.547             | Table 3, Final Model |
@@ -77,12 +77,12 @@ The Discussion (Section 4, paragraph on albumin) states "CL/F increases
 12-fold as albumin rises from the lowest value (1.97 g/dL) to the highest
 value (4.96 g/dL)." This wording is internally inconsistent with the
 preceding sentence ("patients with lower albumin have a higher CL/F")
-and with the model's own `e_alb_cl = -2.33` exponent. With the negative
+and with the model's own `cov_alb_cl = -2.33` exponent. With the negative
 exponent the model predicts CL/F *decreases* as albumin rises:
 
 ```{r errata-check}
-e_alb_cl <- -2.33
-ratio_low_to_high <- (1.97 / 4.96)^e_alb_cl
+cov_alb_cl <- -2.33
+ratio_low_to_high <- (1.97 / 4.96)^cov_alb_cl
 ratio_low_to_high  # ~8.6 -- model-predicted CL/F ratio at low vs high albumin
 ```
 

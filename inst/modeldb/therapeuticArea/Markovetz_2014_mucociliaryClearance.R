@@ -13,10 +13,8 @@ Markovetz_2014_mucociliaryClearance <- function() {
     "dep_central",
     "dep_peripheral",
     "dep_trachea",
-    "ffca",
-    "kdb",
-    "klb",
-    "klt"
+    "f_large_airway_functional",
+    "k_largeFunc_trachea"
   )
   units <- list(time = "min", dosing = "normalised counts", concentration = "% of initial lung counts")
 
@@ -93,10 +91,10 @@ Markovetz_2014_mucociliaryClearance <- function() {
     # ffca are reported only graphically (Figure 7D, 7B) and are digitised.
     # Rate constants are kept un-logged so klb and kdb can be set to 0 for the
     # particle probe (Tc-99m sulfur colloid), as the paper does.
-    klt <- 0.0450; label("MCC rate constant, functional large airway to trachea (1/min)") # Table 3, NCF (0.0450 +/- 0.0085)
-    klb <- 0.0024; label("Absorption rate constant, large airway (1/min)") # Figure 7D, NCF (digitised)
-    kdb <- 0.0071; label("Absorption rate constant, distal lung (1/min)") # Table 3, NCF (0.0071 +/- 0.0005)
-    ffca <- 0.75; label("Fraction of large airway with functional MCC (fraction)") # Figure 7B, NCF (digitised)
+    k_largeFunc_trachea <- 0.0450; label("MCC rate constant, functional large airway to trachea (1/min)") # Table 3, NCF (0.0450 +/- 0.0085)
+    ka_large_airway <- 0.0024; label("Absorption rate constant, large airway (1/min)") # Figure 7D, NCF (digitised)
+    ka_distal_lung <- 0.0071; label("Absorption rate constant, distal lung (1/min)") # Table 3, NCF (0.0071 +/- 0.0005)
+    f_large_airway_functional <- 0.75; label("Fraction of large airway with functional MCC (fraction)") # Figure 7B, NCF (digitised)
 
     # Deposition inputs (fractions of the deposited dose). Per-subject data in
     # the final model (counts in the first scintigraphy frame); here set to
@@ -112,8 +110,8 @@ Markovetz_2014_mucociliaryClearance <- function() {
   model({
     # Initial deposition. The central (large airway) deposit splits into the
     # functional- and non-functional-MCC sub-compartments by FFCA (Figure 2).
-    largeFunc(0) <- ffca * dep_central
-    largeNonfunc(0) <- (1 - ffca) * dep_central
+    largeFunc(0) <- f_large_airway_functional * dep_central
+    largeNonfunc(0) <- (1 - f_large_airway_functional) * dep_central
     distal(0) <- dep_peripheral
     trachea(0) <- dep_trachea
     blood(0) <- 0
@@ -121,11 +119,11 @@ Markovetz_2014_mucociliaryClearance <- function() {
     # ODE system (Equations 1-5). MCC from the distal lung (D -> L) is
     # neglected over the 80-min timescale; kLT acts only on the functional
     # large-airway sub-compartment.
-    d/dt(distal) <- -kdb * distal
-    d/dt(largeNonfunc) <- -klb * largeNonfunc
-    d/dt(largeFunc) <- -klb * largeFunc - klt * largeFunc
-    d/dt(trachea) <- klt * largeFunc
-    d/dt(blood) <- kdb * distal + klb * (largeNonfunc + largeFunc)
+    d/dt(distal) <- -ka_distal_lung * distal
+    d/dt(largeNonfunc) <- -ka_large_airway * largeNonfunc
+    d/dt(largeFunc) <- -ka_large_airway * largeFunc - k_largeFunc_trachea * largeFunc
+    d/dt(trachea) <- k_largeFunc_trachea * largeFunc
+    d/dt(blood) <- ka_distal_lung * distal + ka_large_airway * (largeNonfunc + largeFunc)
 
     # Observables, as percentages of the initial lung counts (Figures 3-6).
     # lungRetention is the total probe remaining in the lung (the Tc-SC

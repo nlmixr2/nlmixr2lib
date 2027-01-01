@@ -159,6 +159,8 @@ Thorsted_2019_endotoxin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lprop_cont")
+
   ini({
     # Endotoxin disposition (Thorsted 2019 Table 2; structure from S1 Text)
     lvmax <- log(442000); label("Maximum ETX elimination capacity Vmax (U/h)") # Table 2 'Vmax' 442000 EU/h (RSE 1%)

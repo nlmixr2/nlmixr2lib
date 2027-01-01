@@ -172,8 +172,8 @@ Heo_2016_amlodipine_valsartan <- function() {
     # Allometric weight scaling -- fixed canonical exponents applied to
     # both drugs. Reference weight 70 kg (Heo 2016 Methods Eq 1-2).
     # ==================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Heo 2016 Eq 1 FsizeCL: (WT/70)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on V1 and V2 (unitless)")  # Heo 2016 Eq 2 FsizeV: (WT/70)^1
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Heo 2016 Eq 1 FsizeCL: (WT/70)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on V1 and V2 (unitless)")  # Heo 2016 Eq 2 FsizeV: (WT/70)^1
 
     # ==================================================================
     # PD structural parameters
@@ -209,8 +209,8 @@ Heo_2016_amlodipine_valsartan <- function() {
 
     # Proportional drug-drug interaction terms (Heo 2016 Eq 8).
     # Not log-transformed because alpha can be negative (infra-additive).
-    alpha_sbp <- -0.171;  label("Proportional PD interaction term for SBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 SBP ALPHA = -0.171 (RSE 11.6%; 95% CI -0.218 to -0.143)
-    alpha_dbp <- -0.0312; label("Proportional PD interaction term for DBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 DBP ALPHA = -0.0312 (RSE 57.8%; 95% CI -0.07739 to -0.00283)
+    interaction_amlodipine_valsartan_sbp <- -0.171;  label("Proportional PD interaction term for SBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 SBP ALPHA = -0.171 (RSE 11.6%; 95% CI -0.218 to -0.143)
+    interaction_amlodipine_valsartan_dbp <- -0.0312; label("Proportional PD interaction term for DBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 DBP ALPHA = -0.0312 (RSE 57.8%; 95% CI -0.07739 to -0.00283)
 
     # ==================================================================
     # IIV -- log-normal on the log-transformed parameters. PPV entries
@@ -272,16 +272,16 @@ Heo_2016_amlodipine_valsartan <- function() {
     #    scaling on CL, Q (exp 0.75) and V1, V2 (exp 1) at reference
     #    70 kg (Heo 2016 Eq 1-2). D1 is not weight-scaled.
     # ----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     d1 <- exp(ld1 + etald1)
 
-    cl_val <- exp(lcl_val + etalcl_val) * (WT / 70)^e_wt_cl_q
-    vc_val <- exp(lvc_val + etalvc_val) * (WT / 70)^e_wt_vc_vp
-    q_val  <- exp(lq_val)               * (WT / 70)^e_wt_cl_q
-    vp_val <- exp(lvp_val)              * (WT / 70)^e_wt_vc_vp
+    cl_val <- exp(lcl_val + etalcl_val) * (WT / 70)^cov_wt_cl_q
+    vc_val <- exp(lvc_val + etalvc_val) * (WT / 70)^cov_wt_vc_vp
+    q_val  <- exp(lq_val)               * (WT / 70)^cov_wt_cl_q
+    vp_val <- exp(lvp_val)              * (WT / 70)^cov_wt_vc_vp
     d1_val <- exp(ld1_val)
 
     # ----------------------------------------------------------------
@@ -361,11 +361,11 @@ Heo_2016_amlodipine_valsartan <- function() {
     # ----------------------------------------------------------------
     pd_amlo_sbp <- imax * ce_amlo_sbp / (ec50_sbp     + ce_amlo_sbp)
     pd_val_sbp  <- imax * ce_val_p    / (ec50_val_sbp + ce_val_p)
-    eff_sbp     <- pd_amlo_sbp + pd_val_sbp + alpha_sbp * pd_amlo_sbp * pd_val_sbp
+    eff_sbp     <- pd_amlo_sbp + pd_val_sbp + interaction_amlodipine_valsartan_sbp * pd_amlo_sbp * pd_val_sbp
 
     pd_amlo_dbp <- imax * ce_amlo_dbp / (ec50_dbp     + ce_amlo_dbp)
     pd_val_dbp  <- imax * ce_val_p    / (ec50_val_dbp + ce_val_p)
-    eff_dbp     <- pd_amlo_dbp + pd_val_dbp + alpha_dbp * pd_amlo_dbp * pd_val_dbp
+    eff_dbp     <- pd_amlo_dbp + pd_val_dbp + interaction_amlodipine_valsartan_dbp * pd_amlo_dbp * pd_val_dbp
 
     SBP <- bsl_sbp * (1 - eff_sbp)
     DBP <- bsl_dbp * (1 - eff_dbp)

@@ -23,5 +23,22 @@ notes: The constant term is carried by `e0_cortisol` (bare, fixed) rather than a
   `le0` because the source fixes it as a plain constant. Ratified with the Jaber 2021
   hydrocortisone extraction as the analyte member the `e0_glucose_fourier_cos1` entry
   anticipates.
+former_names:
+- name: a2
+  now: e0_cortisol_fourier_cos2
+  models: 1
+  step: one-meaning
+- name: b2
+  now: e0_cortisol_fourier_sin2
+  models: 1
+  step: numbered-series
+- name: lcosine_coefficient
+  now: le0_cortisol_fourier_cos1
+  models: 1
+  step: numbered-series
+- name: lsine_coefficient
+  now: le0_cortisol_fourier_sin1
+  models: 1
+  step: numbered-series
 gloss: canonical Fourier-series coefficients of a circadian cortisol baseline
 section: Paper-named mechanistic parameters

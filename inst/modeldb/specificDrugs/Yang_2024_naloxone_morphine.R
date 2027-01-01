@@ -148,7 +148,7 @@ Yang_2024_naloxone_morphine <- function() {
     label("Naloxone transit absorption rate constant (1/min)")            # (B) THETA 1 = 0.696; Table S4
     lcl_naloxone <- fixed(log(3.26))
     label("Naloxone apparent clearance at 70 kg (L/min)")                # (B) THETA 2 = 3.26; Table S4
-    e_wt_cl_naloxone <- fixed(0.538)
+    cov_wt_cl_naloxone <- fixed(0.538)
     label("Allometric exponent of body weight on naloxone CL/F (unitless)")    # (B) THETA 3 = 0.538; Table S4
     lvc_naloxone <- fixed(log(404))
     label("Naloxone apparent central volume (L)")                        # (B) THETA 4 = 404; Table S4
@@ -196,7 +196,7 @@ Yang_2024_naloxone_morphine <- function() {
     label("Naloxone competitive-displacement shape parameter (unitless)")  # (B) THETA 18 = 4.18; Table S6
 
     # --- Linear transduction function (equation 10)
-    lalpha <- fixed(log(1))
+    limax_ve <- fixed(log(1))
     label("Morphine intrinsic activity; 0-1 (unitless)")                 # Table S6: alpha = 1 (control stream (B) $ERROR writes E = E0*(1 - A(12)) with no alpha term, i.e. alpha = 1)
     le0 <- fixed(log(26.5))
     label("Baseline minute ventilation (L/min)")                           # Table S6: V0 26.5 L/min (carried as the E0 data column in control stream (B))
@@ -243,7 +243,7 @@ Yang_2024_naloxone_morphine <- function() {
   model({
     # ---- Naloxone individual parameters
     ktr_naloxone <- exp(lktr_naloxone + etalktr_naloxone)
-    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^e_wt_cl_naloxone
+    cl_naloxone <- exp(lcl_naloxone + etalcl_naloxone) * (WT / 70)^cov_wt_cl_naloxone
     vc_naloxone <- exp(lvc_naloxone + etalvc_naloxone)
     q_naloxone <- exp(lq_naloxone)
     vp_naloxone <- exp(lvp_naloxone)
@@ -261,7 +261,7 @@ Yang_2024_naloxone_morphine <- function() {
     ke0 <- exp(lke0 + etalke0)
     kon <- exp(lkon + etalkon)
     koff <- exp(lkoff + etalkoff)
-    alpha <- exp(lalpha)
+    imax_ve <- exp(limax_ve)
     e0 <- exp(le0 + etale0)
 
     # ---- Naloxone PK, control stream (B) $DES DADT(1)-DADT(6).
@@ -311,7 +311,7 @@ Yang_2024_naloxone_morphine <- function() {
     # ---- Outputs
     Cc <- central / vc
     Cc_naloxone <- central_naloxone / vc_naloxone
-    VE <- e0 * (1 - alpha * RL_op)
+    VE <- e0 * (1 - imax_ve * RL_op)
     ERATIO <- VE / e0
 
     Cc ~ prop(propSd)

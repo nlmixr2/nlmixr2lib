@@ -51,7 +51,7 @@ Nolain_2022_alirocumab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "alirocumab (free)", units = "nmol", specimen = "not applicable", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "PCSK9 (total: free + alirocumab-bound)",
       units = "nmol",
       specimen = "serum",
@@ -94,18 +94,18 @@ Nolain_2022_alirocumab <- function() {
     lkint <- log(0.127); label("Rate constant for alirocumab-PCSK9 complex clearance kclear (1/day)") # Table 4 'theta kclear' 0.127 /day
     lkdeg <- log(1.34); label("First-order degradation rate constant of free PCSK9 kdeg (1/day)") # Table 4 'theta kdeg' 1.34 /day
     lkd <- fixed(log(0.58)); label("Equilibrium dissociation constant kD = koff/kon (nM)") # Table 4 'theta kD' 0.58 nM, no RSE; Table 3 'set to 0.58 nM from in vitro experiments'
-    lk1 <- fixed(log(559)); label("Association rate constant kon of the drug-target complex (1/nM/day)") # Table 4 'theta kon' 559, no RSE; Sect. 3.2.1 'set at 559/nM/day'
+    lkon <- fixed(log(559)); label("Association rate constant kon of the drug-target complex (1/nM/day)") # Table 4 'theta kon' 559, no RSE; Sect. 3.2.1 'set at 559/nM/day'
 
     # ---- LDL-C indirect response (Table 3, Table 4) ----
     lkout <- log(0.260); label("First-order LDL-C degradation rate constant during treatment kout (1/day)") # Table 4 'theta kout' 0.260 /day
     logitimax <- logit(0.741); label("Logit of maximal inhibition of LDL-C degradation by free PCSK9 without statin; Imax = 0.741 (unitless)") # Table 4 'theta Imax' 74.1%; logit-normal (Sect. 3.2.1)
-    lki50 <- log(6.03); label("Free PCSK9 concentration giving half of Imax at the median baseline total PCSK9, IC50 (nM)") # Table 4 'theta IC50' 6.03 nM
+    lic50_pcsk9 <- log(6.03); label("Free PCSK9 concentration giving half of Imax at the median baseline total PCSK9, IC50 (nM)") # Table 4 'theta IC50' 6.03 nM
     lhill <- log(11.6); label("Hill coefficient gamma of the free-PCSK9 Imax function (unitless)") # Table 4 'theta gamma' 11.6
 
     # ---- Covariate effects (Eqs. 3, 5, 6; Table 4) ----
-    e_conmed_statin_vc <- 1.75; label("Multiplicative factor on Vc with statin co-administration, Vc = theta * factor^STATIN (unitless)") # Table 4 'theta V_STATIN' 1.75; Eq. 3
-    e_conmed_statin_imax <- 0.140; label("Additive increment in typical Imax with statin co-administration (fraction)") # Table 4 'theta Imax STATIN' 0.140; Eq. 5 (74.1% -> 88.1%)
-    e_tpcsk9_base_ki50 <- 0.930; label("Power exponent of baseline total PCSK9 (TPCSK9_BASE / 6.99 nM) on IC50 (unitless)") # Table 4 'theta IC50 TBSPCSK' 0.930; Eq. 6
+    cov_conmed_statin_vc <- 1.75; label("Multiplicative factor on Vc with statin co-administration, Vc = theta * factor^STATIN (unitless)") # Table 4 'theta V_STATIN' 1.75; Eq. 3
+    cov_conmed_statin_imax <- 0.140; label("Additive increment in typical Imax with statin co-administration (fraction)") # Table 4 'theta Imax STATIN' 0.140; Eq. 5 (74.1% -> 88.1%)
+    cov_tpcsk9_base_ic50_pcsk9 <- 0.930; label("Power exponent of baseline total PCSK9 (TPCSK9_BASE / 6.99 nM) on IC50 (unitless)") # Table 4 'theta IC50 TBSPCSK' 0.930; Eq. 6
 
     # ---- Between-subject variability (Table 4 variances; CV = sqrt(exp(omega^2) - 1)) ----
     etalcl ~ 0.270 # Table 4 omega2 CL 0.270 (55.7%)
@@ -116,13 +116,13 @@ Nolain_2022_alirocumab <- function() {
     etalogitfdepot ~ 0.626 # Table 4 omega2 F 0.626 (logit scale)
     etalkout ~ 0.256 # Table 4 omega2 kout 0.256 (54.0%)
     etalogitimax ~ 0.146 # Table 4 omega2 Imax 0.146 (logit scale)
-    etalki50 ~ 0.00578 # Table 4 omega2 IC50 0.00578 (7.61%)
+    etalic50_pcsk9 ~ 0.00578 # Table 4 omega2 IC50 0.00578 (7.61%)
 
     # ---- Residual error: combined additive + proportional per endpoint (Table 4) ----
     addSd <- 0.426; label("Additive residual error, total alirocumab (nM)") # Table 4 'ALIROCUMAB_ADD' 0.426 nM
     propSd <- 0.255; label("Proportional residual error, total alirocumab (fraction)") # Table 4 'ALIROCUMAB_PROP' 25.5%
-    addSd_Ctotal_target <- 1.07; label("Additive residual error, total PCSK9 (nM)") # Table 4 'TPCSK9_ADD' 1.07 nM
-    propSd_Ctotal_target <- 0.279; label("Proportional residual error, total PCSK9 (fraction)") # Table 4 'TPCSK9_PROP' 27.9%
+    addSd_Ctarget_total <- 1.07; label("Additive residual error, total PCSK9 (nM)") # Table 4 'TPCSK9_ADD' 1.07 nM
+    propSd_Ctarget_total <- 0.279; label("Proportional residual error, total PCSK9 (fraction)") # Table 4 'TPCSK9_PROP' 27.9%
     addSd_ldl <- 5.71; label("Additive residual error, LDL-C (mg/dL)") # Table 4 'LDLC_ADD' 5.71 mg/dL
     propSd_ldl <- 0.142; label("Proportional residual error, LDL-C (fraction)") # Table 4 'DLC_PROP' 14.2%
   })
@@ -135,7 +135,7 @@ Nolain_2022_alirocumab <- function() {
 
     # ---- Individual parameters ----
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * e_conmed_statin_vc^CONMED_STATIN
+    vc <- exp(lvc + etalvc) * cov_conmed_statin_vc^CONMED_STATIN
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
@@ -145,16 +145,16 @@ Nolain_2022_alirocumab <- function() {
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg + etalkdeg)
     kd <- exp(lkd)
-    k1 <- exp(lk1)
+    kon <- exp(lkon)
     # Table 3: kss = (koff + kclear) / kon = kD + kclear / kon
-    kss <- kd + kint / k1
+    kss <- kd + kint / kon
 
     kout <- exp(lkout + etalkout)
     # Eq. 5: statin effect is additive on the probability scale; the logit-normal
     # between-subject variability is applied around that typical value.
-    imax_typ <- expit(logitimax) + e_conmed_statin_imax * CONMED_STATIN
+    imax_typ <- expit(logitimax) + cov_conmed_statin_imax * CONMED_STATIN
     imax <- expit(logit(imax_typ) + etalogitimax)
-    ki50 <- exp(lki50 + etalki50) * (TPCSK9_BASE / 6.99)^e_tpcsk9_base_ki50
+    ic50_pcsk9 <- exp(lic50_pcsk9 + etalic50_pcsk9) * (TPCSK9_BASE / 6.99)^cov_tpcsk9_base_ic50_pcsk9
     hill <- exp(lhill)
 
     # ---- Micro-constants (Table 3) ----
@@ -164,35 +164,35 @@ Nolain_2022_alirocumab <- function() {
 
     # ---- Pre-treatment steady state (Table 3) ----
     ksyn <- kdeg * TPCSK9_BASE
-    kout0 <- kout * (1 - imax * TPCSK9_BASE^hill / (ki50^hill + TPCSK9_BASE^hill))
+    kout0 <- kout * (1 - imax * TPCSK9_BASE^hill / (ic50_pcsk9^hill + TPCSK9_BASE^hill))
     kin <- kout0 * LDLC
 
     # ---- QSS free drug (Table 3) ----
     # [Afree] = (a + sqrt(a^2 + 4 kss [Atot])) / 2 with a = [Atot] - [Ptot] - kss.
     # When a < 0 (drug below target) the printed form cancels to 0 - 0; the
     # algebraically identical 2 kss [Atot] / (sqrt(.) - a) is used there.
-    atot <- central / vc
-    ptot <- total_target / vc
-    qss_a <- atot - ptot - kss
-    qss_s <- sqrt(qss_a^2 + 4 * kss * atot)
+    Cc_total <- central / vc
+    target_conc_total <- target_total / vc
+    qss_a <- Cc_total - target_conc_total - kss
+    qss_s <- sqrt(qss_a^2 + 4 * kss * Cc_total)
     if (qss_a < 0) {
-      afree <- 2 * kss * atot / (qss_s - qss_a)
+      Cc_unbound <- 2 * kss * Cc_total / (qss_s - qss_a)
     } else {
-      afree <- (qss_a + qss_s) / 2
+      Cc_unbound <- (qss_a + qss_s) / 2
     }
     # [Complex] = [Ptot] [Afree] / (kss + [Afree]); [Pfree] = [Ptot] - [Complex]
-    fbound <- afree / (kss + afree)
-    pfree <- ptot * (1 - fbound)
-    cplx <- ptot * fbound
+    fbound_target <- Cc_unbound / (kss + Cc_unbound)
+    target_conc_unbound <- target_conc_total * (1 - fbound_target)
+    cplx <- target_conc_total * fbound_target
 
     # ---- ODEs (Table 3; amounts in nmol, LDL-C in mg/dL) ----
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - (kel + kcp) * afree * vc + kpc * peripheral1 - kint * total_target * fbound
-    d/dt(peripheral1) <- kcp * afree * vc - kpc * peripheral1
-    d/dt(total_target) <- ksyn * vc - kdeg * total_target - (kint - kdeg) * total_target * fbound
-    d/dt(ldl) <- kin - kout * (1 - imax * pfree^hill / (ki50^hill + pfree^hill)) * ldl
+    d/dt(central) <- ka * depot - (kel + kcp) * Cc_unbound * vc + kpc * peripheral1 - kint * target_total * fbound_target
+    d/dt(peripheral1) <- kcp * Cc_unbound * vc - kpc * peripheral1
+    d/dt(target_total) <- ksyn * vc - kdeg * target_total - (kint - kdeg) * target_total * fbound_target
+    d/dt(ldl) <- kin - kout * (1 - imax * target_conc_unbound^hill / (ic50_pcsk9^hill + target_conc_unbound^hill)) * ldl
 
-    total_target(0) <- TPCSK9_BASE * vc
+    target_total(0) <- TPCSK9_BASE * vc
     ldl(0) <- LDLC
 
     # SC doses in mg enter the depot (bioavailability F, lag); IV doses in mg go
@@ -202,10 +202,10 @@ Nolain_2022_alirocumab <- function() {
     f(central) <- nmol_per_mg
 
     # ---- Observations ----
-    Cc <- atot
-    Ctotal_target <- ptot
+    Cc <- Cc_total
+    Ctarget_total <- target_conc_total
     Cc ~ add(addSd) + prop(propSd)
-    Ctotal_target ~ add(addSd_Ctotal_target) + prop(propSd_Ctotal_target)
+    Ctarget_total ~ add(addSd_Ctarget_total) + prop(propSd_Ctarget_total)
     ldl ~ add(addSd_ldl) + prop(propSd_ldl)
   })
 }

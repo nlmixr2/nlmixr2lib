@@ -114,8 +114,8 @@ Martial_2021_tacrolimus <- function() {
 
     # Allometric exponents fixed a priori, reference weight 70 kg
     # (Methods 2.6; S2 $PK: CL and Q *(WT/70)**0.75, V2 and V3 *(WT/70)).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 2.6 'power exponent of 0.75'; S2 $PK
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 2.6 'power exponent of 1.0'; S2 $PK
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 2.6 'power exponent of 0.75'; S2 $PK
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 2.6 'power exponent of 1.0'; S2 $PK
 
     # IIV. Table 3 prints CV% = 100*sqrt(omega^2); the omega^2 values are the
     # S2 $OMEGA estimates (0.116 -> 34%, 1.99 -> 141%, 0.0571 -> 24%,
@@ -147,10 +147,10 @@ Martial_2021_tacrolimus <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3
 
     # Individual PK parameters (S2 $PK)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt)
     ntr <- exp(lntr)

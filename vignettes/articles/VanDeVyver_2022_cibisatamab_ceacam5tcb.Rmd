@@ -75,7 +75,7 @@ because Table S1 reports the killing-rate `EC50` in pM.
 
 The killing rate (Eq. 4) is a sigmoidal function of the drug concentration,
 `kel = kmax * C / (EC50 + C)`. It is passed through three transit compartments
-(Eqs. 5-7, transit time `tau`; `effect1`, `effect2`, `effect3`) to give a
+(Eqs. 5-7, transit time `mtt_effect`; `effect1`, `effect2`, `effect3`) to give a
 delayed drug effect, and the delayed signal `effect3` acts as a first-order
 kill rate on a logistically growing tumor-cell pool (Eq. 8):
 
@@ -99,7 +99,7 @@ fixed effects (no distributional parameters were reported).
 |-----------|-----------:|-------------:|--------------:|----------------:|--------|
 | `EC50` (pM) | 2400 | 28.0 | 15.8 | 2.1 | Table S1 |
 | `kmax` (1/h) | 0.0895 | 0.133 | 0.148 | 0.114 | Table S1 |
-| `tau` (h) | 15 | 22.8 | 12.5 | 18.5 | Table S1 |
+| `mtt_effect` (h) | 15 | 22.8 | 12.5 | 18.5 | Table S1 |
 | `kg` (1/h) | 0.128 | 0.0658 | 0.145 | 0.0686 | Table S1 |
 | `K` (cells/uL) | 295 | 367 | 258 | 414 | Table S1 |
 | `Tumor(0)` (cells/uL) | 1.03 | 5.68 | 0.80 | 5.81 | maintainer-derived (see Assumptions) |

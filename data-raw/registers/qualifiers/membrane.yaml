@@ -1,0 +1,10 @@
+names:
+- membrane
+type_qualifier: sub-place
+role: A cell or organelle membrane as the place a binding or permeation step occurs.
+example_models:
+- Gibiansky_2010_mab_two_target_tmdd_full.R
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+gloss: sub-place word
+section: Sub-places

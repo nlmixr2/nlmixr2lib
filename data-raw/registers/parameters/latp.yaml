@@ -1,0 +1,11 @@
+names:
+- latp
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  latp: Log of the intracellular ATP concentration held as a model constant (the competing substrate of a kinase inhibitor).
+example_models:
+- Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+- LHostis_2023_gefitinib_qsp.R
+gloss: log intracellular ATP concentration
+section: Parameters shared within one model lineage

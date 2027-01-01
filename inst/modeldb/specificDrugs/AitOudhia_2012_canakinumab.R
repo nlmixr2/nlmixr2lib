@@ -52,6 +52,8 @@ AitOudhia_2012_canakinumab <- function() {
     notes = "Demographics from Ait-Oudhia 2012 Results, 'Data were obtained...' paragraph (page 2). Body-weight, age, gender, and methotrexate were tested as covariates; only body weight was retained (page 2-3). Per-study breakdown is described in Supplementary Table S1 (not available when this model was built). Other covariate-effect coefficients (age, gender, methotrexate) were tested and dropped during model building and are not encoded here."
   )
 
+  paper_specific_parameters <- c("acrshift", "lpow_crp_transit", "lpow_il1b")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters -- typical 70 kg RA patient. All values from
@@ -71,16 +73,16 @@ AitOudhia_2012_canakinumab <- function() {
     # Allometric exponents on body weight, fixed at the canonical values
     # (Ait-Oudhia 2012 Methods, Data analysis paragraph, page 9).
     # ------------------------------------------------------------------
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL, CLDL, CLL, Q (unitless)")              # Ait-Oudhia 2012 Methods page 9 (fixed at 3/4)
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc, Vp (unitless)")                        # Ait-Oudhia 2012 Methods page 9 (fixed at 1)
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL, CLDL, CLL, Q (unitless)")              # Ait-Oudhia 2012 Methods page 9 (fixed at 3/4)
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc, Vp (unitless)")                        # Ait-Oudhia 2012 Methods page 9 (fixed at 1)
 
     # ------------------------------------------------------------------
     # CRP transduction parameters (Ait-Oudhia 2012 Table 2).
     # ------------------------------------------------------------------
-    lcrp0   <- log(8.44);   label("Baseline CRP concentration (mg/L)")                                         # Ait-Oudhia 2012 Table 2
+    lrbase_crp   <- log(8.44);   label("Baseline CRP concentration (mg/L)")                                         # Ait-Oudhia 2012 Table 2
     lkout   <- log(1.06);   label("First-order transit rate constant for CRP chain (1/day)")                   # Ait-Oudhia 2012 Table 2
-    lbeta   <- log(0.25);   label("Power coefficient beta for the free-IL-1beta stimulatory function (unitless)")    # Ait-Oudhia 2012 Table 2
-    lgamma  <- log(1.92);   label("Power coefficient gamma applied to the input of the third CRP transit (unitless)") # Ait-Oudhia 2012 Table 2
+    lpow_il1b   <- log(0.25);   label("Power coefficient beta for the free-IL-1beta stimulatory function (unitless)")    # Ait-Oudhia 2012 Table 2
+    lpow_crp_transit  <- log(1.92);   label("Power coefficient gamma applied to the input of the third CRP transit (unitless)") # Ait-Oudhia 2012 Table 2
 
     # ------------------------------------------------------------------
     # ACRx parameters (Ait-Oudhia 2012 Table 2). Values for the ACR
@@ -88,7 +90,7 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     lemax     <- log(0.741);          label("Maximum drug-driven effect on ACR latent variable (unitless)")    # Ait-Oudhia 2012 Table 2
     lec50     <- log(0.204);          label("Free-IL-1beta concentration inducing 50% of Emax on ACR (pg/mL)") # Ait-Oudhia 2012 Table 2
-    ltau      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
+    lmtt_acrl      <- log(55.9);           label("Mean transit time tau for ACR latent variable (day)")             # Ait-Oudhia 2012 Table 2
     lkplacebo     <- log(0.0524);         label("First-order rate constant for placebo onset on ACR (1/day)")      # Ait-Oudhia 2012 Table 2 (0.524 x 10^-1)
     pmax    <- 0.259;               label("Maximum placebo effect on ACR latent variable (unitless)")        # Ait-Oudhia 2012 Table 2 (no RSE reported)
 
@@ -111,17 +113,16 @@ AitOudhia_2012_canakinumab <- function() {
     etalq      ~ log(1 + 0.132^2)  # Ait-Oudhia 2012 Table 1 Q   CV 13.2%
     etalkd     ~ log(1 + 0.34^2)  # Ait-Oudhia 2012 Table 1 Kd  CV 34%
     etalfdepot ~ 0.001353  # log(1 + 0.0368^2); Ait-Oudhia 2012 Table 1 F  CV 3.68%
-    etalcrp0   ~ log(1 + 0.669^2)  # Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
+    etalrbase_crp   ~ log(1 + 0.669^2)  # Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
     etalkout   ~ log(1 + 0.324^2)  # Ait-Oudhia 2012 Table 2 kout  CV 32.4%
-    etalbeta   ~ log(1 + 0.753^2)  # Ait-Oudhia 2012 Table 2 beta  CV 75.3%
-    etalgamma  ~ log(1 + 0.636^2)  # Ait-Oudhia 2012 Table 2 gamma CV 63.6%
+    etalpow_il1b   ~ log(1 + 0.753^2)  # Ait-Oudhia 2012 Table 2 beta  CV 75.3%
+    etalpow_crp_transit  ~ log(1 + 0.636^2)  # Ait-Oudhia 2012 Table 2 gamma CV 63.6%
     etaacrshift ~ log(1 + 0.543^2)  # Ait-Oudhia 2012 Table 2 ACR BSV CV 54.3% (added on the logit scale of the ACRx probability)
 
     # ------------------------------------------------------------------
     # Residual error -- combined additive + proportional for total
     # canakinumab and total IL-1beta (Ait-Oudhia 2012 Eq. 14); the
-    # CRP residual is exponential (Eq. 15) and is implemented as
-    # proportional (the small-sigma equivalent in nlmixr2 linear space).
+    # CRP residual is exponential (Eq. 15), i.e. log-normal.
     #
     # NOTE on IL-1beta additive units: Table 1 reports b2 = 0.317 nmol/L
     # for the additive component on total IL-1beta. Converting via
@@ -136,9 +137,9 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     propSd            <- 0.111;     label("Proportional residual error on total canakinumab (fraction)")     # Ait-Oudhia 2012 Table 1 a1 = 11.1%
     addSd             <- 0.0326;    label("Additive residual error on total canakinumab (ug/mL)")            # Ait-Oudhia 2012 Table 1 b1 = 0.217 nmol/L -> 0.217 * 0.150 = 0.0326 ug/mL
-    propSd_totalIL1b  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
-    addSd_totalIL1b   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
-    propSd_crp        <- 0.111;     label("Proportional residual error on CRP; from exponential (fraction)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term)
+    propSd_IL1b_total  <- 0.616;     label("Proportional residual error on total IL-1beta (fraction)")        # Ait-Oudhia 2012 Table 1 a2 = 61.6%
+    addSd_IL1b_total   <- 5389;      label("Additive residual error on total IL-1beta; see Errata (pg/mL)")   # Ait-Oudhia 2012 Table 1 b2 = 0.317 nmol/L -> 0.317 * 17000 = 5389 pg/mL (apparent unit anomaly noted)
+    expSd_crp         <- 0.111;     label("Residual SD on the log scale, CRP (unitless)") # Ait-Oudhia 2012 Table 2 a = 11.1% (exponential error term, Eq. 15)
   })
 
   model({
@@ -156,11 +157,11 @@ AitOudhia_2012_canakinumab <- function() {
     #    (Ait-Oudhia 2012 Data analysis paragraph, page 9).
     # ------------------------------------------------------------------
     ka     <- exp(lka  + etalka)
-    cl     <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl_q
-    vc     <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc_vp
-    vp     <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq   + etalq)   * (WT / 70)^e_wt_cl_q
-    cll    <- exp(lcl_ligand + etalcl_ligand) * (WT / 70)^e_wt_cl_q
+    cl     <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl_q
+    vc     <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc_vp
+    vp     <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq   + etalq)   * (WT / 70)^cov_wt_cl_q
+    cll    <- exp(lcl_ligand + etalcl_ligand) * (WT / 70)^cov_wt_cl_q
     kd     <- exp(lkd  + etalkd)
     fdepot <- exp(lfdepot + etalfdepot)
     cl_dl  <- cl                   # CLDL = CL (Ait-Oudhia 2012 Results, 'During the model building process...' page 2)
@@ -170,13 +171,13 @@ AitOudhia_2012_canakinumab <- function() {
     ksyn   <- exp(lksyn) / (MWE * 1000)
 
     # CRP and ACR individual parameters
-    crp0   <- exp(lcrp0  + etalcrp0)
+    rbase_crp   <- exp(lrbase_crp  + etalrbase_crp)
     kout   <- exp(lkout  + etalkout)
-    beta   <- exp(lbeta  + etalbeta)
-    gamma  <- exp(lgamma + etalgamma)
+    pow_il1b   <- exp(lpow_il1b  + etalpow_il1b)
+    pow_crp_transit  <- exp(lpow_crp_transit + etalpow_crp_transit)
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
-    tau    <- exp(ltau)
+    mtt_acrl    <- exp(lmtt_acrl)
     kplacebo   <- exp(lkplacebo)
 
     # ------------------------------------------------------------------
@@ -193,18 +194,18 @@ AitOudhia_2012_canakinumab <- function() {
     # 2012 Eq. 5 continuation): drug-ligand complex CDL is the bound
     # fraction; free IL-1beta = total IL-1beta - CDL.
     ctl_nmol     <- central_il1b / vc
-    free_drug    <- ac / vc                          # nmol/L free canakinumab
-    cdl_nmol     <- ctl_nmol * free_drug / (kd + free_drug)
-    free_il1b    <- ctl_nmol - cdl_nmol              # nmol/L free IL-1beta
+    drug_unbound    <- ac / vc                          # nmol/L free canakinumab
+    cdl_nmol     <- ctl_nmol * drug_unbound / (kd + drug_unbound)
+    il1b_unbound_nmol    <- ctl_nmol - cdl_nmol              # nmol/L free IL-1beta
 
     # Baseline free IL-1beta (steady-state with no drug): at t=0 there
     # is no complex, so free IL-1beta = total IL-1beta = ksyn / CLL.
-    cfl_baseline <- ksyn / cll                       # nmol/L baseline free IL-1beta
+    il1b_baseline_unbound <- ksyn / cll                       # nmol/L baseline free IL-1beta
 
     # Convert free IL-1beta concentrations to pg/mL for the PD driver
     # (EC50 is reported in pg/mL).
-    free_il1b_pgmL    <- free_il1b   * MWE * 1000
-    cfl_baseline_pgmL <- cfl_baseline * MWE * 1000
+    il1b_unbound_pgmL    <- il1b_unbound_nmol   * MWE * 1000
+    il1b_baseline_unbound_pgmL <- il1b_baseline_unbound * MWE * 1000
 
     # ------------------------------------------------------------------
     # 3. ODE system.
@@ -226,21 +227,21 @@ AitOudhia_2012_canakinumab <- function() {
     # CRP0; therefore kin = (CRP0 * kout^gamma)^(1/gamma). Stimulation
     # by free IL-1beta is the normalized power form (Methods page 8):
     # S(t) = (Cf,L / Cf,L(0))^beta.
-    kin <- (crp0 * kout^gamma)^(1 / gamma)
-    s_t <- (free_il1b / cfl_baseline)^beta
+    kin <- (rbase_crp * kout^pow_crp_transit)^(1 / pow_crp_transit)
+    s_t <- (il1b_unbound_nmol / il1b_baseline_unbound)^pow_il1b
 
     d/dt(crp1) <- kin * s_t - kout * crp1
     d/dt(crp2) <- kout * (crp1 - crp2)
-    d/dt(crp3) <- kout * (crp2^gamma - crp3)
+    d/dt(crp3) <- kout * (crp2^pow_crp_transit - crp3)
 
     # ACR latent variable (Ait-Oudhia 2012 Eq. 9-11). PROD is the
     # production input shaped by the drug-driven drop in free IL-1beta
     # (Ef_L) and the first-order placebo build-up (Eplb).
-    delta_il1b <- cfl_baseline_pgmL - free_il1b_pgmL
-    ef_l       <- emax * delta_il1b / ((cfl_baseline_pgmL - ec50) + delta_il1b)
+    delta_il1b <- il1b_baseline_unbound_pgmL - il1b_unbound_pgmL
+    ef_l       <- emax * delta_il1b / ((il1b_baseline_unbound_pgmL - ec50) + delta_il1b)
     eplb       <- pmax * (1 - exp(-kplacebo * t))
     prod       <- 1 - ef_l - eplb
-    d/dt(acrl) <- (prod - acrl) / tau
+    d/dt(acrl) <- (prod - acrl) / mtt_acrl
 
     # ------------------------------------------------------------------
     # 4. Initial conditions.
@@ -252,7 +253,7 @@ AitOudhia_2012_canakinumab <- function() {
     central_il1b(0) <- ksyn * vc / cll
     crp1(0)         <- kin / kout
     crp2(0)         <- kin / kout
-    crp3(0)         <- crp0
+    crp3(0)         <- rbase_crp
     acrl(0)         <- 1
 
     # ------------------------------------------------------------------
@@ -269,8 +270,8 @@ AitOudhia_2012_canakinumab <- function() {
     #    crp (mg/L)        = crp3 directly
     # ------------------------------------------------------------------
     Cc        <- (central      / vc) * MWX / 1000
-    totalIL1b <- ctl_nmol               * MWE * 1000
-    freeIL1b  <- free_il1b_pgmL
+    IL1b_total <- ctl_nmol               * MWE * 1000
+    IL1b_unbound  <- il1b_unbound_pgmL
     crp       <- crp3
 
     # Derived ACR response probabilities (logit transform, Eq. 12).
@@ -292,7 +293,7 @@ AitOudhia_2012_canakinumab <- function() {
     prob_ACR70  <- expit(logit_acr70)
 
     Cc        ~ prop(propSd)            + add(addSd)
-    totalIL1b ~ prop(propSd_totalIL1b) + add(addSd_totalIL1b)
-    crp       ~ prop(propSd_crp)
+    IL1b_total ~ prop(propSd_IL1b_total) + add(addSd_IL1b_total)
+    crp       ~ lnorm(expSd_crp)
   })
 }

@@ -104,10 +104,10 @@ biochemical constants that appear only in the deposited code. Both were availabl
 | `mut_frac` / `wt_frac` | 0.25 / 0.75 | Table 1, `Percent_KRAS` 50 and `Percent_Mut` 50 | `concs = [.25,.75,...]` in every driver |
 | `scale_gtpase_g12c` | 49/68 = 0.7206 | Table 1, `Scalingfactor GTPase,G12C` = 72% | `mkint=(49/68)*kint*(1/changes(1))` |
 | `scale_kd_eff_g12c` | 67/56 = 1.196 | Table 1, `Scalingfactor kdissG12C` = 120% | `mKd=(67/56)*Kd` |
-| `gtp` | 1.8e-4 M | Table 1, `GTP` | `GTP=180e-6` |
-| `gdp` | 1.8e-5 M | Table 1, `GDP` | `GDP=18e-6` |
-| `gtot`, `efftot` | 4e-7 M each | not printed | `GTot=4e-7`, `EffTot=4e-7` |
-| `gef`, `gap` | 2e-10, 6e-11 M | not printed | `GEF=(2e-10)*RTKfact`, `GAP=6e-11` |
+| `conc_gtp` | 1.8e-4 M | Table 1, `GTP` | `GTP=180e-6` |
+| `conc_gdp` | 1.8e-5 M | Table 1, `GDP` | `GDP=18e-6` |
+| `g_total`, `eff_total` | 4e-7 M each | not printed | `GTot=4e-7`, `EffTot=4e-7` |
+| `conc_gef_basal`, `conc_gap_basal` | 2e-10, 6e-11 M | not printed | `GEF=(2e-10)*RTKfact`, `GAP=6e-11` |
 | `kgtpase` | 3.5e-4 /s | not printed | `kint=3.5e-4` |
 | `kdiss_gdp`, `kdiss_gtp` | 1.1e-4, 2.5e-4 /s | not printed | `kdissD`, `kdissT` |
 | `kass_gdp`, `kass_gtp` | 2.3e6, 2.2e6 1/(M*s) | not printed | `kassD`, `kassT` |
@@ -164,7 +164,7 @@ solve_scenarios <- function(pars, events = EV_SS) {
   s$scenario <- rep(seq_len(n), each = ntime)
   t0 <- s[s$time == 0, ]
   t0 <- t0[order(t0$scenario), ]
-  if (!is.null(pars$npi0)) stopifnot(isTRUE(all.equal(t0$npi, rep_len(pars$npi0, n))))
+  if (!is.null(pars$conc_nucleotide_pocket_inhibitor_total)) stopifnot(isTRUE(all.equal(t0$npi, rep_len(pars$conc_nucleotide_pocket_inhibitor_total, n))))
   if (!is.null(pars$siipi0)) stopifnot(isTRUE(all.equal(t0$siipi, rep_len(pars$siipi0, n))))
   s
 }
@@ -200,14 +200,14 @@ degrading drug-bound Ras likewise returns to the free pool -- if the `+r38`,
 dose response would be too shallow.
 
 ```{r conservation}
-cons <- steady_state(data.frame(npi0 = c(0, 3e-7, 0), siipi0 = c(0, 0, 3e-7)))
+cons <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = c(0, 3e-7, 0), siipi0 = c(0, 0, 3e-7)))
 
-wt_total <- with(cons, ras_gdp + ras_gtp + ras_free + ras_gtp_eff)
-mut_total <- with(cons, g12c_gdp + g12c_gtp + g12c_free + g12c_gtp_eff +
-  g12c_gdp_siipi + g12c_free_siipi + g12c_npi)
+wt_total <- with(cons, ras_gdp + ras_gtp + ras_nucleotide_unbound + ras_gtp_eff)
+mut_total <- with(cons, g12c_gdp + g12c_gtp + g12c_nucleotide_unbound + g12c_gtp_eff +
+  g12c_gdp_siipi + g12c_siipi_nucleotide_unbound + g12c_npi)
 eff_total <- with(cons, eff + ras_gtp_eff + g12c_gtp_eff)
 npi_total <- with(cons, npi + g12c_npi)
-siipi_total <- with(cons, siipi + g12c_gdp_siipi + g12c_free_siipi)
+siipi_total <- with(cons, siipi + g12c_gdp_siipi + g12c_siipi_nucleotide_unbound)
 
 conservation <- tibble::tibble(
   Quantity = c(
@@ -255,7 +255,7 @@ is worthwhile because it is what makes nucleotide-free Ras vanishingly rare, and
 that rarity is the paper's whole explanation for why NPIs underperform.
 
 ```{r dimensional}
-free <- steady_state(data.frame(npi0 = 0, siipi0 = 0))
+free <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = 0))
 cat(sprintf(
   "kass_gdp * [GDP] = %.1f /s and kass_gtp * [GTP] = %.1f /s, against nucleotide
 dissociation rates of 1.1e-4 and 2.5e-4 /s.\n",
@@ -264,9 +264,9 @@ dissociation rates of 1.1e-4 and 2.5e-4 /s.\n",
 cat(sprintf(
   "At the drug-free steady state nucleotide-free KRAS G12C is %.2e M, which is
 %.1e of the GDP-bound mutant pool.\n",
-  free$g12c_free, free$g12c_free / free$g12c_gdp
+  free$g12c_nucleotide_unbound, free$g12c_nucleotide_unbound / free$g12c_gdp
 ))
-stopifnot(free$g12c_free / free$g12c_gdp < 1e-5)
+stopifnot(free$g12c_nucleotide_unbound / free$g12c_gdp < 1e-5)
 ```
 
 ## Figure 1: turnover does not change drug-free signalling
@@ -318,8 +318,8 @@ stopifnot(turnover$frac_ras_active[2] / turnover$frac_ras_active[1] > 10)
 
 ```{r figure1c}
 gap_levels <- c(1, 0.75, 0.5, 0.25, 0)
-fig1c <- steady_state(data.frame(gap = 6e-11 * gap_levels))
-fig1c_nt <- steady_state(data.frame(gap = 6e-11 * gap_levels, kdeg = 0))
+fig1c <- steady_state(data.frame(conc_gap_basal = 6e-11 * gap_levels))
+fig1c_nt <- steady_state(data.frame(conc_gap_basal = 6e-11 * gap_levels, kdeg = 0))
 
 fig1c_tab <- tibble::tibble(
   `Basal GAP activity remaining` = paste0(100 * gap_levels, "%"),
@@ -349,16 +349,16 @@ on-rate. With turnover, freshly produced drug-free mutant keeps arriving, and
 the compounds separate entirely by how fast they can capture it.
 
 ```{r figure2}
-npi <- steady_state(data.frame(npi0 = DOSES, siipi0 = 0, kon_drug = 2e6))
-siipi12 <- steady_state(data.frame(npi0 = 0, siipi0 = DOSES, kon_drug = 0.12))
-ars853 <- steady_state(data.frame(npi0 = 0, siipi0 = DOSES, kon_drug = 76))
+npi <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = DOSES, siipi0 = 0, kon_drug = 2e6))
+siipi12 <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = DOSES, kon_drug = 0.12))
+ars853 <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = DOSES, kon_drug = 76))
 
 # No-turnover arm: RasG12C_inhibition_NT.m sets kdeg (and both production
 # rates) to zero and reduces the mutant pool by the drug already consumed,
 # clamped at zero -- the drug itself is then not given as a free species.
 nt <- steady_state(data.frame(
   mut_frac = pmax(0, 0.25 - DOSES / 4e-7),
-  wt_frac = 0.75, kdeg = 0, npi0 = 0, siipi0 = 0
+  wt_frac = 0.75, kdeg = 0, conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = 0
 ))
 
 fig2 <- bind_rows(
@@ -459,7 +459,7 @@ EV_TC <- rxode2::et(sort(unique(c(
 ))))
 
 tc <- solve_scenarios(
-  data.frame(npi0 = 0, siipi0 = 1e-5, kon_drug = 76, tburn = TBURN,
+  data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = 1e-5, kon_drug = 76, tburn = TBURN,
              rtkfact = c(1, 10, 0.1)),
   events = EV_TC
 )
@@ -468,7 +468,7 @@ tc_post <- tc |>
   filter(time >= TBURN) |>
   mutate(hours = (time - TBURN) / 3600, condition = tc_lab[scenario]) |>
   group_by(scenario) |>
-  mutate(signal = 100 * total_rasgtp / total_rasgtp[1]) |>
+  mutate(signal = 100 * rasgtp_total / rasgtp_total[1]) |>
   ungroup()
 
 ggplot(tc_post, aes(hours, signal, colour = condition)) +
@@ -490,7 +490,7 @@ time_to <- function(hours, signal, pct) {
 tc_summary <- tc_post |>
   group_by(condition) |>
   summarise(
-    `Pre-dose RasGTP (M)` = first(total_rasgtp),
+    `Pre-dose RasGTP (M)` = first(rasgtp_total),
     `Signal at 10 h (% of pre-dose)` = last(signal),
     `Hours to 25% inhibition` = time_to(hours, signal, 75),
     `Hours to 50% inhibition` = time_to(hours, signal, 50),
@@ -520,11 +520,11 @@ Panels (c) and (d) are the corresponding steady-state dose responses.
 rtk_levels <- c(1, 5, 0.2)
 rtk_lab <- c("basal GEF", "5x GEF (RTK activation)", "0.2x GEF (RTK inhibition)")
 fig3cd <- lapply(seq_along(rtk_levels), function(i) {
-  v <- steady_state(data.frame(npi0 = 0, siipi0 = DOSES, kon_drug = 76,
+  v <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = DOSES, kon_drug = 76,
                                rtkfact = rtk_levels[i]))
   tibble::tibble(dose = DOSES, condition = rtk_lab[i],
                  signal = pct_of_undosed(v$frac_ras_active),
-                 rasgtp = v$total_rasgtp)
+                 rasgtp = v$rasgtp_total)
 }) |> bind_rows()
 
 ggplot(filter(fig3cd, dose > 0), aes(dose, signal, colour = condition)) +
@@ -584,7 +584,7 @@ mut_grid <- list(
   list(lab = "100x faster cycling", g = 1, c = 100)
 )
 fig4 <- lapply(mut_grid, function(m) {
-  v <- steady_state(data.frame(npi0 = 0, siipi0 = DOSES, kon_drug = 76,
+  v <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = DOSES, kon_drug = 76,
                                fold_gtpase_impair = m$g, fold_cycling = m$c))
   tibble::tibble(dose = DOSES, mutant = m$lab,
                  signal = pct_of_undosed(v$frac_eff_bound))
@@ -624,7 +624,7 @@ NPI, and could Ras GEFs be recruited to load the drug into the pocket?
 ```{r figure5a}
 onrate_mult <- c(0.1, 1, 10, 100, 1000)
 fig5a <- lapply(onrate_mult, function(m) {
-  v <- steady_state(data.frame(npi0 = DOSES, siipi0 = 0, kon_drug = 2e6 * m))
+  v <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = DOSES, siipi0 = 0, kon_drug = 2e6 * m))
   tibble::tibble(dose = DOSES, on_rate = sprintf("%gx baseline", m),
                  signal = pct_of_undosed(v$frac_eff_bound))
 }) |> bind_rows() |>
@@ -645,7 +645,7 @@ gefload_levels <- c(0, 1, 10, 100)
 gefload_lab <- c("no GEF loading", "GEF loads NPI proportionally",
                  "GEF favours NPI 10x", "GEF favours NPI 100x")
 fig5b <- lapply(seq_along(gefload_levels), function(i) {
-  v <- steady_state(data.frame(npi0 = DOSES, siipi0 = 0, kon_drug = 2e6,
+  v <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = DOSES, siipi0 = 0, kon_drug = 2e6,
                                gefload = gefload_levels[i]))
   tibble::tibble(dose = DOSES, loading = gefload_lab[i],
                  signal = pct_of_undosed(v$frac_eff_bound))
@@ -715,10 +715,10 @@ fig6_cases <- list(
   list(lab = "+ 5x GEF (RTK activation)", g = 1, c = 1, r = 5)
 )
 fig6 <- lapply(fig6_cases, function(k) {
-  sii <- steady_state(data.frame(npi0 = 0, siipi0 = DOSES, kon_drug = 76,
+  sii <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = 0, siipi0 = DOSES, kon_drug = 76,
                                  gefload = 0, fold_gtpase_impair = k$g,
                                  fold_cycling = k$c, rtkfact = k$r))
-  onp <- steady_state(data.frame(npi0 = DOSES, siipi0 = 0, kon_drug = 2e6,
+  onp <- steady_state(data.frame(conc_nucleotide_pocket_inhibitor_total = DOSES, siipi0 = 0, kon_drug = 2e6,
                                  gefload = 4, fold_gtpase_impair = k$g,
                                  fold_cycling = k$c, rtkfact = k$r))
   bind_rows(
@@ -862,7 +862,7 @@ shows the last eight Ras half-lives move the answer by less than one part in
 deposited code computes the two GEF-loading maximal velocities once, from the
 scalar total NPI concentration passed into the driver (`k(33)` and `k(34)` are
 set from `DrugConcNPI`, not from the time-varying state `y(13)`). The model
-reproduces this by deriving `vmaxd_npi` and `vmaxt_npi` from the `npi0`
+reproduces this by deriving `vmaxd_npi` and `vmaxt_npi` from the `conc_nucleotide_pocket_inhibitor_total`
 parameter. At the doses simulated the free and total NPI differ by at most a few
 percent, because total Ras is 4e-7 M against drug concentrations up to 1e-5 M.
 
@@ -870,7 +870,7 @@ percent, because total Ras is 4e-7 M against drug concentrations up to 1e-5 M.
 `k(32) = kaDrug`, which the ODE file uses for NPI binding *and* for both SIIPI
 binding reactions. Every published scenario gives only one of the two drugs, so
 the shared constant is always the on-rate of whichever compound is present. Do
-not set `npi0` and `siipi0` non-zero at once unless the two compounds genuinely
+not set `conc_nucleotide_pocket_inhibitor_total` and `siipi0` non-zero at once unless the two compounds genuinely
 share an on-rate.
 
 **No variability and no residual error.** The paper fits nothing and estimates

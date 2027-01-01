@@ -29,29 +29,27 @@ Linninger_2023_aso_monkey <- function() {
   dosing <- c("depot", "infusate_volume")
 
   paper_specific_parameters <- c(
-    "beta12",
-    "beta15",
-    "beta25",
-    "beta34",
-    "beta45",
-    "beta56",
+    "stickiness_csf_spinal_spinal_cord",
+    "stickiness_csf_spinal_blood",
+    "stickiness_spinal_cord_blood",
+    "stickiness_csf_cranial_brain",
+    "stickiness_brain_blood",
+    "stickiness_blood_peripheral",
     "dispersion_csf",
     "hw_psf",
-    "k3",
-    "k4",
-    "k6",
-    "l",
-    "phi_cerebellum",
-    "phi_hippocampus",
-    "phi_pons",
-    "u12",
-    "u13",
-    "u15",
-    "u25",
-    "u34",
-    "u45",
-    "u56",
-    "x_inj"
+    "length_spinal_cord",
+    "f_brain_amount_cerebellum",
+    "f_brain_amount_hippocampus",
+    "f_brain_amount_pons",
+    "mass_transfer_csf_spinal_spinal_cord",
+    "mass_transfer_csf_spinal_csf_cranial",
+    "mass_transfer_csf_spinal_blood",
+    "mass_transfer_spinal_cord_blood",
+    "mass_transfer_csf_cranial_brain",
+    "mass_transfer_brain_blood",
+    "mass_transfer_blood_peripheral",
+    "x_inj",
+    "lk_depot_csf"
   )
 
   compartmentData <- list(
@@ -287,6 +285,8 @@ Linninger_2023_aso_monkey <- function() {
     )
   )
 
+  paper_specific_compartments <- c("infusate_volume")
+
   ini({
     # Anatomy (Supplementary Table S1; literature-derived, not calibrated)
     lv_csf_spinal <- fixed(log(8)); label("Spinal CSF volume, V1 (mL)") # Table S1 V1 = 8 cm3
@@ -298,39 +298,39 @@ Linninger_2023_aso_monkey <- function() {
     lv_brain_pons <- fixed(log(1.5)); label("Pons volume, Vpons (mL)") # Table S1 Vpons = 1.5 cm3
     lv_brain_hippocampus <- fixed(log(1.5)); label("Hippocampus volume, Vhipp (mL)") # Table S1 Vhipp = 1.5 cm3
     lv_brain_cerebellum <- fixed(log(8)); label("Cerebellum volume, Vcerb (mL)") # Table S1 Vcerb = 8 cm3
-    l <- fixed(20); label("Length of the spinal CSF channel and spinal-cord rod (cm)") # Table S1 L = 20 cm
+    length_spinal_cord <- fixed(20); label("Length of the spinal CSF channel and spinal-cord rod (cm)") # Table S1 L = 20 cm
 
     # First-order clearance rate constants (Table S1, calibrated)
-    k1 <- 1e-9; label("First-order clearance in spinal CSF, k1 (1/min)") # Table S1 k1 = 10-9 min-1
-    k2 <- 8e-6; label("First-order clearance in spinal tissue, k2 (1/min)") # Table S1 k2 = 8x10-6 min-1
-    k3 <- 1e-9; label("First-order clearance in cranial CSF, k3 (1/min)") # Table S1 k3 = 10-9 min-1
-    k4 <- 1.3e-5; label("First-order clearance in cranial tissue, k4 (1/min)") # Table S1 k4 = 1.3x10-5 min-1
-    k5 <- 1.5e-2; label("First-order clearance in blood, k5 (1/min)") # Table S1 k5 = 1.5x10-2 min-1
-    k6 <- 1e-9; label("First-order clearance in peripheral tissue, k6 (1/min)") # Table S1 k6 = 10-9 min-1
+    kel_brain_csf_sas_spinal <- 1e-9; label("First-order clearance in spinal CSF, k1 (1/min)") # Table S1 k1 = 10-9 min-1
+    kel_spinal_cord <- 8e-6; label("First-order clearance in spinal tissue, k2 (1/min)") # Table S1 k2 = 8x10-6 min-1
+    kel_brain_csf <- 1e-9; label("First-order clearance in cranial CSF, k3 (1/min)") # Table S1 k3 = 10-9 min-1
+    kel_brain <- 1.3e-5; label("First-order clearance in cranial tissue, k4 (1/min)") # Table S1 k4 = 1.3x10-5 min-1
+    kel_central <- 1.5e-2; label("First-order clearance in blood, k5 (1/min)") # Table S1 k5 = 1.5x10-2 min-1
+    kel_peripheral1 <- 1e-9; label("First-order clearance in peripheral tissue, k6 (1/min)") # Table S1 k6 = 10-9 min-1
 
     # Mass-transfer coefficients (Table S1, calibrated). A34 = A45 = A56 = 1 cm2
     # (Table S1 footnote g: area lumped into U).
-    u12 <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
-    u13 <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
-    u15 <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
-    u25 <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
-    u34 <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
-    u45 <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
-    u56 <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
+    mass_transfer_csf_spinal_spinal_cord <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
+    mass_transfer_csf_spinal_csf_cranial <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
+    mass_transfer_csf_spinal_blood <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
+    mass_transfer_spinal_cord_blood <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
+    mass_transfer_csf_cranial_brain <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
+    mass_transfer_brain_blood <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
+    mass_transfer_blood_peripheral <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
 
     # Stickiness (trapping) constants (Table S1, calibrated; 0 <= beta <= 1)
-    beta12 <- 0.004; label("Stickiness constant spinal CSF / spinal tissue, beta12 (unitless)") # Table S1 beta12 = 0.004
-    beta25 <- 1e-9; label("Stickiness constant spinal tissue / blood, beta25 (unitless)") # Table S1 beta25 = 10-9
-    beta45 <- 1; label("Stickiness constant brain / blood, beta45 (unitless)") # Table S1 beta45 = 1
-    beta56 <- 2e-3; label("Stickiness constant blood / peripheral, beta56 (unitless)") # Table S1 beta56 = 2x10-3
-    beta15 <- fixed(1); label("Stickiness constant spinal CSF / blood, beta15 (unitless)") # not in Table S1; maintainers' value, see vignette (Fig 2B CSF plateau)
-    beta34 <- fixed(0); label("Stickiness constant cranial CSF / brain, beta34 (unitless)") # not in Table S1; maintainers' value, see vignette (Figs 4 and 6B)
+    stickiness_csf_spinal_spinal_cord <- 0.004; label("Stickiness constant spinal CSF / spinal tissue, beta12 (unitless)") # Table S1 beta12 = 0.004
+    stickiness_spinal_cord_blood <- 1e-9; label("Stickiness constant spinal tissue / blood, beta25 (unitless)") # Table S1 beta25 = 10-9
+    stickiness_brain_blood <- 1; label("Stickiness constant brain / blood, beta45 (unitless)") # Table S1 beta45 = 1
+    stickiness_blood_peripheral <- 2e-3; label("Stickiness constant blood / peripheral, beta56 (unitless)") # Table S1 beta56 = 2x10-3
+    stickiness_csf_spinal_blood <- fixed(1); label("Stickiness constant spinal CSF / blood, beta15 (unitless)") # not in Table S1; maintainers' value, see vignette (Fig 2B CSF plateau)
+    stickiness_csf_cranial_brain <- fixed(0); label("Stickiness constant cranial CSF / brain, beta34 (unitless)") # not in Table S1; maintainers' value, see vignette (Figs 4 and 6B)
 
     # Brain sub-region partition coefficients (Table S1, calibrated);
     # phi_cort = 1 - (phi_pons + phi_hipp + phi_cerb) is derived in model()
-    phi_pons <- 0.008; label("Brain partition coefficient for pons (fraction)") # Table S1 phi_pons = 0.008
-    phi_hippocampus <- 0.01; label("Brain partition coefficient for hippocampus (fraction)") # Table S1 phi_hipp = 0.01
-    phi_cerebellum <- 0.123; label("Brain partition coefficient for cerebellum (fraction)") # Table S1 phi_cerb = 0.123
+    f_brain_amount_pons <- 0.008; label("Brain partition coefficient for pons (fraction)") # Table S1 phi_pons = 0.008
+    f_brain_amount_hippocampus <- 0.01; label("Brain partition coefficient for hippocampus (fraction)") # Table S1 phi_hipp = 0.01
+    f_brain_amount_cerebellum <- 0.123; label("Brain partition coefficient for cerebellum (fraction)") # Table S1 phi_cerb = 0.123
 
     # Transport in spinal CSF
     dispersion_csf <- 0.1; label("Effective ASO dispersion coefficient in spinal CSF (cm^2/min)") # Table S1 D = 0.1 cm2/min; Results 'D ~ 0.1 cm2/min'
@@ -338,7 +338,7 @@ Linninger_2023_aso_monkey <- function() {
     # Injection: position and point-spread function (not reported numerically)
     x_inj <- fixed(5); label("Injection-site position from the sacral end (cm)") # maintainers' value: 'lumbar region' (Results); peak of Fig 6A
     hw_psf <- fixed(1); label("Half-width of the raised-cosine injection point-spread function (cm)") # maintainers' value: '2 cm' region (Table S1, f(t,x))
-    lka <- fixed(log(100)); label("Pass-through rate from the dosing depots into spinal CSF (1/min)") # numerical device, not a model parameter; see vignette
+    lk_depot_csf <- fixed(log(100)); label("Pass-through rate from the dosing depots into spinal CSF (1/min)") # numerical device, not a model parameter; see vignette
   })
 
   model({
@@ -354,22 +354,22 @@ Linninger_2023_aso_monkey <- function() {
     v_brain_hippocampus <- exp(lv_brain_hippocampus)
     v_brain_cerebellum <- exp(lv_brain_cerebellum)
     v_brain_cortex <- v_brain - v_brain_pons - v_brain_hippocampus - v_brain_cerebellum
-    phi_cort <- 1 - (phi_pons + phi_hippocampus + phi_cerebellum)
-    ka <- exp(lka)
+    phi_cort <- 1 - (f_brain_amount_pons + f_brain_amount_hippocampus + f_brain_amount_cerebellum)
+    k_depot_csf <- exp(lk_depot_csf)
 
     ncell <- 100
-    dx <- l / ncell
-    area_csf <- v_csf_spinal / l
-    a12 <- 2 * sqrt(pi * l * v_spinal_cord)
-    a15 <- 2 * sqrt(pi * l * v_csf_spinal)
-    a25 <- 2 * sqrt(pi * l * v_spinal_cord)
+    dx <- length_spinal_cord / ncell
+    area_csf <- v_csf_spinal / length_spinal_cord
+    a12 <- 2 * sqrt(pi * length_spinal_cord * v_spinal_cord)
+    a15 <- 2 * sqrt(pi * length_spinal_cord * v_csf_spinal)
+    a25 <- 2 * sqrt(pi * length_spinal_cord * v_spinal_cord)
     a13 <- area_csf
     vcell_csf <- v_csf_spinal / ncell
     vcell_sc <- v_spinal_cord / ncell
     # Per-cell exchange conductances (mL/min): each cell owns 1/N of the area
-    g12 <- u12 * a12 / ncell
-    g15 <- u15 * a15 / ncell
-    g25 <- u25 * a25 / ncell
+    g12 <- mass_transfer_csf_spinal_spinal_cord * a12 / ncell
+    g15 <- mass_transfer_csf_spinal_blood * a15 / ncell
+    g25 <- mass_transfer_spinal_cord_blood * a25 / ncell
     gdisp <- dispersion_csf * area_csf / dx
 
     # Lumped-compartment concentrations (mg/mL)
@@ -382,8 +382,8 @@ Linninger_2023_aso_monkey <- function() {
     # fluid flow Q (mL/min) enters the spinal CSF through the point-spread
     # function w(x); the bulk flow across the rostral face of cell i is
     # Q * cw_i / wsum, with cw_i the cumulative weight (Eq. 2).
-    qinf <- ka * infusate_volume
-    rdrug <- ka * depot
+    qinf <- k_depot_csf * infusate_volume
+    rdrug <- k_depot_csf * depot
     w1 <- (abs((1 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((1 - 0.5) * dx - x_inj) / hw_psf))
     w2 <- (abs((2 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((2 - 0.5) * dx - x_inj) / hw_psf))
     w3 <- (abs((3 - 0.5) * dx - x_inj) < hw_psf) * 0.5 * (1 + cos(pi * ((3 - 0.5) * dx - x_inj) / hw_psf))
@@ -790,213 +790,213 @@ Linninger_2023_aso_monkey <- function() {
     c_sc99 <- spinal_cord_slab99 / vcell_sc
     c_sc100 <- spinal_cord_slab100 / vcell_sc
     # Cervical cell to cranial CSF exchange (m13, Eq. 4)
-    m13 <- u13 * a13 * (c_csf100 - cbrain_csf)
+    m13 <- mass_transfer_csf_spinal_csf_cranial * a13 * (c_csf100 - cbrain_csf)
 
     # Spinal CSF (Eq. 1): upwind advection, dispersion, first-order loss,
     # exchange with spinal tissue (m12) and blood (m15); the cervical cell
     # also exchanges with cranial CSF (m13) and carries the bulk flow into it
-    d/dt(brain_csf_sas_spinal_slab1) <- - qn * cw1 * c_csf1 + gdisp * (c_csf2 - c_csf1) + rn * w1 - k1 * brain_csf_sas_spinal_slab1 - g12 * (c_csf1 - beta12 * c_sc1) - g15 * (c_csf1 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab2) <- qn * cw1 * c_csf1 - qn * cw2 * c_csf2 + gdisp * (c_csf1 - c_csf2) + gdisp * (c_csf3 - c_csf2) + rn * w2 - k1 * brain_csf_sas_spinal_slab2 - g12 * (c_csf2 - beta12 * c_sc2) - g15 * (c_csf2 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab3) <- qn * cw2 * c_csf2 - qn * cw3 * c_csf3 + gdisp * (c_csf2 - c_csf3) + gdisp * (c_csf4 - c_csf3) + rn * w3 - k1 * brain_csf_sas_spinal_slab3 - g12 * (c_csf3 - beta12 * c_sc3) - g15 * (c_csf3 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab4) <- qn * cw3 * c_csf3 - qn * cw4 * c_csf4 + gdisp * (c_csf3 - c_csf4) + gdisp * (c_csf5 - c_csf4) + rn * w4 - k1 * brain_csf_sas_spinal_slab4 - g12 * (c_csf4 - beta12 * c_sc4) - g15 * (c_csf4 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab5) <- qn * cw4 * c_csf4 - qn * cw5 * c_csf5 + gdisp * (c_csf4 - c_csf5) + gdisp * (c_csf6 - c_csf5) + rn * w5 - k1 * brain_csf_sas_spinal_slab5 - g12 * (c_csf5 - beta12 * c_sc5) - g15 * (c_csf5 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab6) <- qn * cw5 * c_csf5 - qn * cw6 * c_csf6 + gdisp * (c_csf5 - c_csf6) + gdisp * (c_csf7 - c_csf6) + rn * w6 - k1 * brain_csf_sas_spinal_slab6 - g12 * (c_csf6 - beta12 * c_sc6) - g15 * (c_csf6 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab7) <- qn * cw6 * c_csf6 - qn * cw7 * c_csf7 + gdisp * (c_csf6 - c_csf7) + gdisp * (c_csf8 - c_csf7) + rn * w7 - k1 * brain_csf_sas_spinal_slab7 - g12 * (c_csf7 - beta12 * c_sc7) - g15 * (c_csf7 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab8) <- qn * cw7 * c_csf7 - qn * cw8 * c_csf8 + gdisp * (c_csf7 - c_csf8) + gdisp * (c_csf9 - c_csf8) + rn * w8 - k1 * brain_csf_sas_spinal_slab8 - g12 * (c_csf8 - beta12 * c_sc8) - g15 * (c_csf8 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab9) <- qn * cw8 * c_csf8 - qn * cw9 * c_csf9 + gdisp * (c_csf8 - c_csf9) + gdisp * (c_csf10 - c_csf9) + rn * w9 - k1 * brain_csf_sas_spinal_slab9 - g12 * (c_csf9 - beta12 * c_sc9) - g15 * (c_csf9 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab10) <- qn * cw9 * c_csf9 - qn * cw10 * c_csf10 + gdisp * (c_csf9 - c_csf10) + gdisp * (c_csf11 - c_csf10) + rn * w10 - k1 * brain_csf_sas_spinal_slab10 - g12 * (c_csf10 - beta12 * c_sc10) - g15 * (c_csf10 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab11) <- qn * cw10 * c_csf10 - qn * cw11 * c_csf11 + gdisp * (c_csf10 - c_csf11) + gdisp * (c_csf12 - c_csf11) + rn * w11 - k1 * brain_csf_sas_spinal_slab11 - g12 * (c_csf11 - beta12 * c_sc11) - g15 * (c_csf11 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab12) <- qn * cw11 * c_csf11 - qn * cw12 * c_csf12 + gdisp * (c_csf11 - c_csf12) + gdisp * (c_csf13 - c_csf12) + rn * w12 - k1 * brain_csf_sas_spinal_slab12 - g12 * (c_csf12 - beta12 * c_sc12) - g15 * (c_csf12 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab13) <- qn * cw12 * c_csf12 - qn * cw13 * c_csf13 + gdisp * (c_csf12 - c_csf13) + gdisp * (c_csf14 - c_csf13) + rn * w13 - k1 * brain_csf_sas_spinal_slab13 - g12 * (c_csf13 - beta12 * c_sc13) - g15 * (c_csf13 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab14) <- qn * cw13 * c_csf13 - qn * cw14 * c_csf14 + gdisp * (c_csf13 - c_csf14) + gdisp * (c_csf15 - c_csf14) + rn * w14 - k1 * brain_csf_sas_spinal_slab14 - g12 * (c_csf14 - beta12 * c_sc14) - g15 * (c_csf14 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab15) <- qn * cw14 * c_csf14 - qn * cw15 * c_csf15 + gdisp * (c_csf14 - c_csf15) + gdisp * (c_csf16 - c_csf15) + rn * w15 - k1 * brain_csf_sas_spinal_slab15 - g12 * (c_csf15 - beta12 * c_sc15) - g15 * (c_csf15 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab16) <- qn * cw15 * c_csf15 - qn * cw16 * c_csf16 + gdisp * (c_csf15 - c_csf16) + gdisp * (c_csf17 - c_csf16) + rn * w16 - k1 * brain_csf_sas_spinal_slab16 - g12 * (c_csf16 - beta12 * c_sc16) - g15 * (c_csf16 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab17) <- qn * cw16 * c_csf16 - qn * cw17 * c_csf17 + gdisp * (c_csf16 - c_csf17) + gdisp * (c_csf18 - c_csf17) + rn * w17 - k1 * brain_csf_sas_spinal_slab17 - g12 * (c_csf17 - beta12 * c_sc17) - g15 * (c_csf17 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab18) <- qn * cw17 * c_csf17 - qn * cw18 * c_csf18 + gdisp * (c_csf17 - c_csf18) + gdisp * (c_csf19 - c_csf18) + rn * w18 - k1 * brain_csf_sas_spinal_slab18 - g12 * (c_csf18 - beta12 * c_sc18) - g15 * (c_csf18 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab19) <- qn * cw18 * c_csf18 - qn * cw19 * c_csf19 + gdisp * (c_csf18 - c_csf19) + gdisp * (c_csf20 - c_csf19) + rn * w19 - k1 * brain_csf_sas_spinal_slab19 - g12 * (c_csf19 - beta12 * c_sc19) - g15 * (c_csf19 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab20) <- qn * cw19 * c_csf19 - qn * cw20 * c_csf20 + gdisp * (c_csf19 - c_csf20) + gdisp * (c_csf21 - c_csf20) + rn * w20 - k1 * brain_csf_sas_spinal_slab20 - g12 * (c_csf20 - beta12 * c_sc20) - g15 * (c_csf20 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab21) <- qn * cw20 * c_csf20 - qn * cw21 * c_csf21 + gdisp * (c_csf20 - c_csf21) + gdisp * (c_csf22 - c_csf21) + rn * w21 - k1 * brain_csf_sas_spinal_slab21 - g12 * (c_csf21 - beta12 * c_sc21) - g15 * (c_csf21 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab22) <- qn * cw21 * c_csf21 - qn * cw22 * c_csf22 + gdisp * (c_csf21 - c_csf22) + gdisp * (c_csf23 - c_csf22) + rn * w22 - k1 * brain_csf_sas_spinal_slab22 - g12 * (c_csf22 - beta12 * c_sc22) - g15 * (c_csf22 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab23) <- qn * cw22 * c_csf22 - qn * cw23 * c_csf23 + gdisp * (c_csf22 - c_csf23) + gdisp * (c_csf24 - c_csf23) + rn * w23 - k1 * brain_csf_sas_spinal_slab23 - g12 * (c_csf23 - beta12 * c_sc23) - g15 * (c_csf23 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab24) <- qn * cw23 * c_csf23 - qn * cw24 * c_csf24 + gdisp * (c_csf23 - c_csf24) + gdisp * (c_csf25 - c_csf24) + rn * w24 - k1 * brain_csf_sas_spinal_slab24 - g12 * (c_csf24 - beta12 * c_sc24) - g15 * (c_csf24 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab25) <- qn * cw24 * c_csf24 - qn * cw25 * c_csf25 + gdisp * (c_csf24 - c_csf25) + gdisp * (c_csf26 - c_csf25) + rn * w25 - k1 * brain_csf_sas_spinal_slab25 - g12 * (c_csf25 - beta12 * c_sc25) - g15 * (c_csf25 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab26) <- qn * cw25 * c_csf25 - qn * cw26 * c_csf26 + gdisp * (c_csf25 - c_csf26) + gdisp * (c_csf27 - c_csf26) + rn * w26 - k1 * brain_csf_sas_spinal_slab26 - g12 * (c_csf26 - beta12 * c_sc26) - g15 * (c_csf26 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab27) <- qn * cw26 * c_csf26 - qn * cw27 * c_csf27 + gdisp * (c_csf26 - c_csf27) + gdisp * (c_csf28 - c_csf27) + rn * w27 - k1 * brain_csf_sas_spinal_slab27 - g12 * (c_csf27 - beta12 * c_sc27) - g15 * (c_csf27 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab28) <- qn * cw27 * c_csf27 - qn * cw28 * c_csf28 + gdisp * (c_csf27 - c_csf28) + gdisp * (c_csf29 - c_csf28) + rn * w28 - k1 * brain_csf_sas_spinal_slab28 - g12 * (c_csf28 - beta12 * c_sc28) - g15 * (c_csf28 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab29) <- qn * cw28 * c_csf28 - qn * cw29 * c_csf29 + gdisp * (c_csf28 - c_csf29) + gdisp * (c_csf30 - c_csf29) + rn * w29 - k1 * brain_csf_sas_spinal_slab29 - g12 * (c_csf29 - beta12 * c_sc29) - g15 * (c_csf29 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab30) <- qn * cw29 * c_csf29 - qn * cw30 * c_csf30 + gdisp * (c_csf29 - c_csf30) + gdisp * (c_csf31 - c_csf30) + rn * w30 - k1 * brain_csf_sas_spinal_slab30 - g12 * (c_csf30 - beta12 * c_sc30) - g15 * (c_csf30 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab31) <- qn * cw30 * c_csf30 - qn * cw31 * c_csf31 + gdisp * (c_csf30 - c_csf31) + gdisp * (c_csf32 - c_csf31) + rn * w31 - k1 * brain_csf_sas_spinal_slab31 - g12 * (c_csf31 - beta12 * c_sc31) - g15 * (c_csf31 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab32) <- qn * cw31 * c_csf31 - qn * cw32 * c_csf32 + gdisp * (c_csf31 - c_csf32) + gdisp * (c_csf33 - c_csf32) + rn * w32 - k1 * brain_csf_sas_spinal_slab32 - g12 * (c_csf32 - beta12 * c_sc32) - g15 * (c_csf32 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab33) <- qn * cw32 * c_csf32 - qn * cw33 * c_csf33 + gdisp * (c_csf32 - c_csf33) + gdisp * (c_csf34 - c_csf33) + rn * w33 - k1 * brain_csf_sas_spinal_slab33 - g12 * (c_csf33 - beta12 * c_sc33) - g15 * (c_csf33 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab34) <- qn * cw33 * c_csf33 - qn * cw34 * c_csf34 + gdisp * (c_csf33 - c_csf34) + gdisp * (c_csf35 - c_csf34) + rn * w34 - k1 * brain_csf_sas_spinal_slab34 - g12 * (c_csf34 - beta12 * c_sc34) - g15 * (c_csf34 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab35) <- qn * cw34 * c_csf34 - qn * cw35 * c_csf35 + gdisp * (c_csf34 - c_csf35) + gdisp * (c_csf36 - c_csf35) + rn * w35 - k1 * brain_csf_sas_spinal_slab35 - g12 * (c_csf35 - beta12 * c_sc35) - g15 * (c_csf35 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab36) <- qn * cw35 * c_csf35 - qn * cw36 * c_csf36 + gdisp * (c_csf35 - c_csf36) + gdisp * (c_csf37 - c_csf36) + rn * w36 - k1 * brain_csf_sas_spinal_slab36 - g12 * (c_csf36 - beta12 * c_sc36) - g15 * (c_csf36 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab37) <- qn * cw36 * c_csf36 - qn * cw37 * c_csf37 + gdisp * (c_csf36 - c_csf37) + gdisp * (c_csf38 - c_csf37) + rn * w37 - k1 * brain_csf_sas_spinal_slab37 - g12 * (c_csf37 - beta12 * c_sc37) - g15 * (c_csf37 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab38) <- qn * cw37 * c_csf37 - qn * cw38 * c_csf38 + gdisp * (c_csf37 - c_csf38) + gdisp * (c_csf39 - c_csf38) + rn * w38 - k1 * brain_csf_sas_spinal_slab38 - g12 * (c_csf38 - beta12 * c_sc38) - g15 * (c_csf38 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab39) <- qn * cw38 * c_csf38 - qn * cw39 * c_csf39 + gdisp * (c_csf38 - c_csf39) + gdisp * (c_csf40 - c_csf39) + rn * w39 - k1 * brain_csf_sas_spinal_slab39 - g12 * (c_csf39 - beta12 * c_sc39) - g15 * (c_csf39 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab40) <- qn * cw39 * c_csf39 - qn * cw40 * c_csf40 + gdisp * (c_csf39 - c_csf40) + gdisp * (c_csf41 - c_csf40) + rn * w40 - k1 * brain_csf_sas_spinal_slab40 - g12 * (c_csf40 - beta12 * c_sc40) - g15 * (c_csf40 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab41) <- qn * cw40 * c_csf40 - qn * cw41 * c_csf41 + gdisp * (c_csf40 - c_csf41) + gdisp * (c_csf42 - c_csf41) + rn * w41 - k1 * brain_csf_sas_spinal_slab41 - g12 * (c_csf41 - beta12 * c_sc41) - g15 * (c_csf41 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab42) <- qn * cw41 * c_csf41 - qn * cw42 * c_csf42 + gdisp * (c_csf41 - c_csf42) + gdisp * (c_csf43 - c_csf42) + rn * w42 - k1 * brain_csf_sas_spinal_slab42 - g12 * (c_csf42 - beta12 * c_sc42) - g15 * (c_csf42 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab43) <- qn * cw42 * c_csf42 - qn * cw43 * c_csf43 + gdisp * (c_csf42 - c_csf43) + gdisp * (c_csf44 - c_csf43) + rn * w43 - k1 * brain_csf_sas_spinal_slab43 - g12 * (c_csf43 - beta12 * c_sc43) - g15 * (c_csf43 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab44) <- qn * cw43 * c_csf43 - qn * cw44 * c_csf44 + gdisp * (c_csf43 - c_csf44) + gdisp * (c_csf45 - c_csf44) + rn * w44 - k1 * brain_csf_sas_spinal_slab44 - g12 * (c_csf44 - beta12 * c_sc44) - g15 * (c_csf44 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab45) <- qn * cw44 * c_csf44 - qn * cw45 * c_csf45 + gdisp * (c_csf44 - c_csf45) + gdisp * (c_csf46 - c_csf45) + rn * w45 - k1 * brain_csf_sas_spinal_slab45 - g12 * (c_csf45 - beta12 * c_sc45) - g15 * (c_csf45 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab46) <- qn * cw45 * c_csf45 - qn * cw46 * c_csf46 + gdisp * (c_csf45 - c_csf46) + gdisp * (c_csf47 - c_csf46) + rn * w46 - k1 * brain_csf_sas_spinal_slab46 - g12 * (c_csf46 - beta12 * c_sc46) - g15 * (c_csf46 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab47) <- qn * cw46 * c_csf46 - qn * cw47 * c_csf47 + gdisp * (c_csf46 - c_csf47) + gdisp * (c_csf48 - c_csf47) + rn * w47 - k1 * brain_csf_sas_spinal_slab47 - g12 * (c_csf47 - beta12 * c_sc47) - g15 * (c_csf47 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab48) <- qn * cw47 * c_csf47 - qn * cw48 * c_csf48 + gdisp * (c_csf47 - c_csf48) + gdisp * (c_csf49 - c_csf48) + rn * w48 - k1 * brain_csf_sas_spinal_slab48 - g12 * (c_csf48 - beta12 * c_sc48) - g15 * (c_csf48 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab49) <- qn * cw48 * c_csf48 - qn * cw49 * c_csf49 + gdisp * (c_csf48 - c_csf49) + gdisp * (c_csf50 - c_csf49) + rn * w49 - k1 * brain_csf_sas_spinal_slab49 - g12 * (c_csf49 - beta12 * c_sc49) - g15 * (c_csf49 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab50) <- qn * cw49 * c_csf49 - qn * cw50 * c_csf50 + gdisp * (c_csf49 - c_csf50) + gdisp * (c_csf51 - c_csf50) + rn * w50 - k1 * brain_csf_sas_spinal_slab50 - g12 * (c_csf50 - beta12 * c_sc50) - g15 * (c_csf50 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab51) <- qn * cw50 * c_csf50 - qn * cw51 * c_csf51 + gdisp * (c_csf50 - c_csf51) + gdisp * (c_csf52 - c_csf51) + rn * w51 - k1 * brain_csf_sas_spinal_slab51 - g12 * (c_csf51 - beta12 * c_sc51) - g15 * (c_csf51 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab52) <- qn * cw51 * c_csf51 - qn * cw52 * c_csf52 + gdisp * (c_csf51 - c_csf52) + gdisp * (c_csf53 - c_csf52) + rn * w52 - k1 * brain_csf_sas_spinal_slab52 - g12 * (c_csf52 - beta12 * c_sc52) - g15 * (c_csf52 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab53) <- qn * cw52 * c_csf52 - qn * cw53 * c_csf53 + gdisp * (c_csf52 - c_csf53) + gdisp * (c_csf54 - c_csf53) + rn * w53 - k1 * brain_csf_sas_spinal_slab53 - g12 * (c_csf53 - beta12 * c_sc53) - g15 * (c_csf53 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab54) <- qn * cw53 * c_csf53 - qn * cw54 * c_csf54 + gdisp * (c_csf53 - c_csf54) + gdisp * (c_csf55 - c_csf54) + rn * w54 - k1 * brain_csf_sas_spinal_slab54 - g12 * (c_csf54 - beta12 * c_sc54) - g15 * (c_csf54 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab55) <- qn * cw54 * c_csf54 - qn * cw55 * c_csf55 + gdisp * (c_csf54 - c_csf55) + gdisp * (c_csf56 - c_csf55) + rn * w55 - k1 * brain_csf_sas_spinal_slab55 - g12 * (c_csf55 - beta12 * c_sc55) - g15 * (c_csf55 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab56) <- qn * cw55 * c_csf55 - qn * cw56 * c_csf56 + gdisp * (c_csf55 - c_csf56) + gdisp * (c_csf57 - c_csf56) + rn * w56 - k1 * brain_csf_sas_spinal_slab56 - g12 * (c_csf56 - beta12 * c_sc56) - g15 * (c_csf56 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab57) <- qn * cw56 * c_csf56 - qn * cw57 * c_csf57 + gdisp * (c_csf56 - c_csf57) + gdisp * (c_csf58 - c_csf57) + rn * w57 - k1 * brain_csf_sas_spinal_slab57 - g12 * (c_csf57 - beta12 * c_sc57) - g15 * (c_csf57 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab58) <- qn * cw57 * c_csf57 - qn * cw58 * c_csf58 + gdisp * (c_csf57 - c_csf58) + gdisp * (c_csf59 - c_csf58) + rn * w58 - k1 * brain_csf_sas_spinal_slab58 - g12 * (c_csf58 - beta12 * c_sc58) - g15 * (c_csf58 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab59) <- qn * cw58 * c_csf58 - qn * cw59 * c_csf59 + gdisp * (c_csf58 - c_csf59) + gdisp * (c_csf60 - c_csf59) + rn * w59 - k1 * brain_csf_sas_spinal_slab59 - g12 * (c_csf59 - beta12 * c_sc59) - g15 * (c_csf59 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab60) <- qn * cw59 * c_csf59 - qn * cw60 * c_csf60 + gdisp * (c_csf59 - c_csf60) + gdisp * (c_csf61 - c_csf60) + rn * w60 - k1 * brain_csf_sas_spinal_slab60 - g12 * (c_csf60 - beta12 * c_sc60) - g15 * (c_csf60 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab61) <- qn * cw60 * c_csf60 - qn * cw61 * c_csf61 + gdisp * (c_csf60 - c_csf61) + gdisp * (c_csf62 - c_csf61) + rn * w61 - k1 * brain_csf_sas_spinal_slab61 - g12 * (c_csf61 - beta12 * c_sc61) - g15 * (c_csf61 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab62) <- qn * cw61 * c_csf61 - qn * cw62 * c_csf62 + gdisp * (c_csf61 - c_csf62) + gdisp * (c_csf63 - c_csf62) + rn * w62 - k1 * brain_csf_sas_spinal_slab62 - g12 * (c_csf62 - beta12 * c_sc62) - g15 * (c_csf62 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab63) <- qn * cw62 * c_csf62 - qn * cw63 * c_csf63 + gdisp * (c_csf62 - c_csf63) + gdisp * (c_csf64 - c_csf63) + rn * w63 - k1 * brain_csf_sas_spinal_slab63 - g12 * (c_csf63 - beta12 * c_sc63) - g15 * (c_csf63 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab64) <- qn * cw63 * c_csf63 - qn * cw64 * c_csf64 + gdisp * (c_csf63 - c_csf64) + gdisp * (c_csf65 - c_csf64) + rn * w64 - k1 * brain_csf_sas_spinal_slab64 - g12 * (c_csf64 - beta12 * c_sc64) - g15 * (c_csf64 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab65) <- qn * cw64 * c_csf64 - qn * cw65 * c_csf65 + gdisp * (c_csf64 - c_csf65) + gdisp * (c_csf66 - c_csf65) + rn * w65 - k1 * brain_csf_sas_spinal_slab65 - g12 * (c_csf65 - beta12 * c_sc65) - g15 * (c_csf65 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab66) <- qn * cw65 * c_csf65 - qn * cw66 * c_csf66 + gdisp * (c_csf65 - c_csf66) + gdisp * (c_csf67 - c_csf66) + rn * w66 - k1 * brain_csf_sas_spinal_slab66 - g12 * (c_csf66 - beta12 * c_sc66) - g15 * (c_csf66 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab67) <- qn * cw66 * c_csf66 - qn * cw67 * c_csf67 + gdisp * (c_csf66 - c_csf67) + gdisp * (c_csf68 - c_csf67) + rn * w67 - k1 * brain_csf_sas_spinal_slab67 - g12 * (c_csf67 - beta12 * c_sc67) - g15 * (c_csf67 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab68) <- qn * cw67 * c_csf67 - qn * cw68 * c_csf68 + gdisp * (c_csf67 - c_csf68) + gdisp * (c_csf69 - c_csf68) + rn * w68 - k1 * brain_csf_sas_spinal_slab68 - g12 * (c_csf68 - beta12 * c_sc68) - g15 * (c_csf68 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab69) <- qn * cw68 * c_csf68 - qn * cw69 * c_csf69 + gdisp * (c_csf68 - c_csf69) + gdisp * (c_csf70 - c_csf69) + rn * w69 - k1 * brain_csf_sas_spinal_slab69 - g12 * (c_csf69 - beta12 * c_sc69) - g15 * (c_csf69 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab70) <- qn * cw69 * c_csf69 - qn * cw70 * c_csf70 + gdisp * (c_csf69 - c_csf70) + gdisp * (c_csf71 - c_csf70) + rn * w70 - k1 * brain_csf_sas_spinal_slab70 - g12 * (c_csf70 - beta12 * c_sc70) - g15 * (c_csf70 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab71) <- qn * cw70 * c_csf70 - qn * cw71 * c_csf71 + gdisp * (c_csf70 - c_csf71) + gdisp * (c_csf72 - c_csf71) + rn * w71 - k1 * brain_csf_sas_spinal_slab71 - g12 * (c_csf71 - beta12 * c_sc71) - g15 * (c_csf71 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab72) <- qn * cw71 * c_csf71 - qn * cw72 * c_csf72 + gdisp * (c_csf71 - c_csf72) + gdisp * (c_csf73 - c_csf72) + rn * w72 - k1 * brain_csf_sas_spinal_slab72 - g12 * (c_csf72 - beta12 * c_sc72) - g15 * (c_csf72 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab73) <- qn * cw72 * c_csf72 - qn * cw73 * c_csf73 + gdisp * (c_csf72 - c_csf73) + gdisp * (c_csf74 - c_csf73) + rn * w73 - k1 * brain_csf_sas_spinal_slab73 - g12 * (c_csf73 - beta12 * c_sc73) - g15 * (c_csf73 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab74) <- qn * cw73 * c_csf73 - qn * cw74 * c_csf74 + gdisp * (c_csf73 - c_csf74) + gdisp * (c_csf75 - c_csf74) + rn * w74 - k1 * brain_csf_sas_spinal_slab74 - g12 * (c_csf74 - beta12 * c_sc74) - g15 * (c_csf74 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab75) <- qn * cw74 * c_csf74 - qn * cw75 * c_csf75 + gdisp * (c_csf74 - c_csf75) + gdisp * (c_csf76 - c_csf75) + rn * w75 - k1 * brain_csf_sas_spinal_slab75 - g12 * (c_csf75 - beta12 * c_sc75) - g15 * (c_csf75 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab76) <- qn * cw75 * c_csf75 - qn * cw76 * c_csf76 + gdisp * (c_csf75 - c_csf76) + gdisp * (c_csf77 - c_csf76) + rn * w76 - k1 * brain_csf_sas_spinal_slab76 - g12 * (c_csf76 - beta12 * c_sc76) - g15 * (c_csf76 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab77) <- qn * cw76 * c_csf76 - qn * cw77 * c_csf77 + gdisp * (c_csf76 - c_csf77) + gdisp * (c_csf78 - c_csf77) + rn * w77 - k1 * brain_csf_sas_spinal_slab77 - g12 * (c_csf77 - beta12 * c_sc77) - g15 * (c_csf77 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab78) <- qn * cw77 * c_csf77 - qn * cw78 * c_csf78 + gdisp * (c_csf77 - c_csf78) + gdisp * (c_csf79 - c_csf78) + rn * w78 - k1 * brain_csf_sas_spinal_slab78 - g12 * (c_csf78 - beta12 * c_sc78) - g15 * (c_csf78 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab79) <- qn * cw78 * c_csf78 - qn * cw79 * c_csf79 + gdisp * (c_csf78 - c_csf79) + gdisp * (c_csf80 - c_csf79) + rn * w79 - k1 * brain_csf_sas_spinal_slab79 - g12 * (c_csf79 - beta12 * c_sc79) - g15 * (c_csf79 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab80) <- qn * cw79 * c_csf79 - qn * cw80 * c_csf80 + gdisp * (c_csf79 - c_csf80) + gdisp * (c_csf81 - c_csf80) + rn * w80 - k1 * brain_csf_sas_spinal_slab80 - g12 * (c_csf80 - beta12 * c_sc80) - g15 * (c_csf80 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab81) <- qn * cw80 * c_csf80 - qn * cw81 * c_csf81 + gdisp * (c_csf80 - c_csf81) + gdisp * (c_csf82 - c_csf81) + rn * w81 - k1 * brain_csf_sas_spinal_slab81 - g12 * (c_csf81 - beta12 * c_sc81) - g15 * (c_csf81 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab82) <- qn * cw81 * c_csf81 - qn * cw82 * c_csf82 + gdisp * (c_csf81 - c_csf82) + gdisp * (c_csf83 - c_csf82) + rn * w82 - k1 * brain_csf_sas_spinal_slab82 - g12 * (c_csf82 - beta12 * c_sc82) - g15 * (c_csf82 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab83) <- qn * cw82 * c_csf82 - qn * cw83 * c_csf83 + gdisp * (c_csf82 - c_csf83) + gdisp * (c_csf84 - c_csf83) + rn * w83 - k1 * brain_csf_sas_spinal_slab83 - g12 * (c_csf83 - beta12 * c_sc83) - g15 * (c_csf83 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab84) <- qn * cw83 * c_csf83 - qn * cw84 * c_csf84 + gdisp * (c_csf83 - c_csf84) + gdisp * (c_csf85 - c_csf84) + rn * w84 - k1 * brain_csf_sas_spinal_slab84 - g12 * (c_csf84 - beta12 * c_sc84) - g15 * (c_csf84 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab85) <- qn * cw84 * c_csf84 - qn * cw85 * c_csf85 + gdisp * (c_csf84 - c_csf85) + gdisp * (c_csf86 - c_csf85) + rn * w85 - k1 * brain_csf_sas_spinal_slab85 - g12 * (c_csf85 - beta12 * c_sc85) - g15 * (c_csf85 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab86) <- qn * cw85 * c_csf85 - qn * cw86 * c_csf86 + gdisp * (c_csf85 - c_csf86) + gdisp * (c_csf87 - c_csf86) + rn * w86 - k1 * brain_csf_sas_spinal_slab86 - g12 * (c_csf86 - beta12 * c_sc86) - g15 * (c_csf86 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab87) <- qn * cw86 * c_csf86 - qn * cw87 * c_csf87 + gdisp * (c_csf86 - c_csf87) + gdisp * (c_csf88 - c_csf87) + rn * w87 - k1 * brain_csf_sas_spinal_slab87 - g12 * (c_csf87 - beta12 * c_sc87) - g15 * (c_csf87 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab88) <- qn * cw87 * c_csf87 - qn * cw88 * c_csf88 + gdisp * (c_csf87 - c_csf88) + gdisp * (c_csf89 - c_csf88) + rn * w88 - k1 * brain_csf_sas_spinal_slab88 - g12 * (c_csf88 - beta12 * c_sc88) - g15 * (c_csf88 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab89) <- qn * cw88 * c_csf88 - qn * cw89 * c_csf89 + gdisp * (c_csf88 - c_csf89) + gdisp * (c_csf90 - c_csf89) + rn * w89 - k1 * brain_csf_sas_spinal_slab89 - g12 * (c_csf89 - beta12 * c_sc89) - g15 * (c_csf89 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab90) <- qn * cw89 * c_csf89 - qn * cw90 * c_csf90 + gdisp * (c_csf89 - c_csf90) + gdisp * (c_csf91 - c_csf90) + rn * w90 - k1 * brain_csf_sas_spinal_slab90 - g12 * (c_csf90 - beta12 * c_sc90) - g15 * (c_csf90 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab91) <- qn * cw90 * c_csf90 - qn * cw91 * c_csf91 + gdisp * (c_csf90 - c_csf91) + gdisp * (c_csf92 - c_csf91) + rn * w91 - k1 * brain_csf_sas_spinal_slab91 - g12 * (c_csf91 - beta12 * c_sc91) - g15 * (c_csf91 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab92) <- qn * cw91 * c_csf91 - qn * cw92 * c_csf92 + gdisp * (c_csf91 - c_csf92) + gdisp * (c_csf93 - c_csf92) + rn * w92 - k1 * brain_csf_sas_spinal_slab92 - g12 * (c_csf92 - beta12 * c_sc92) - g15 * (c_csf92 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab93) <- qn * cw92 * c_csf92 - qn * cw93 * c_csf93 + gdisp * (c_csf92 - c_csf93) + gdisp * (c_csf94 - c_csf93) + rn * w93 - k1 * brain_csf_sas_spinal_slab93 - g12 * (c_csf93 - beta12 * c_sc93) - g15 * (c_csf93 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab94) <- qn * cw93 * c_csf93 - qn * cw94 * c_csf94 + gdisp * (c_csf93 - c_csf94) + gdisp * (c_csf95 - c_csf94) + rn * w94 - k1 * brain_csf_sas_spinal_slab94 - g12 * (c_csf94 - beta12 * c_sc94) - g15 * (c_csf94 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab95) <- qn * cw94 * c_csf94 - qn * cw95 * c_csf95 + gdisp * (c_csf94 - c_csf95) + gdisp * (c_csf96 - c_csf95) + rn * w95 - k1 * brain_csf_sas_spinal_slab95 - g12 * (c_csf95 - beta12 * c_sc95) - g15 * (c_csf95 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab96) <- qn * cw95 * c_csf95 - qn * cw96 * c_csf96 + gdisp * (c_csf95 - c_csf96) + gdisp * (c_csf97 - c_csf96) + rn * w96 - k1 * brain_csf_sas_spinal_slab96 - g12 * (c_csf96 - beta12 * c_sc96) - g15 * (c_csf96 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab97) <- qn * cw96 * c_csf96 - qn * cw97 * c_csf97 + gdisp * (c_csf96 - c_csf97) + gdisp * (c_csf98 - c_csf97) + rn * w97 - k1 * brain_csf_sas_spinal_slab97 - g12 * (c_csf97 - beta12 * c_sc97) - g15 * (c_csf97 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab98) <- qn * cw97 * c_csf97 - qn * cw98 * c_csf98 + gdisp * (c_csf97 - c_csf98) + gdisp * (c_csf99 - c_csf98) + rn * w98 - k1 * brain_csf_sas_spinal_slab98 - g12 * (c_csf98 - beta12 * c_sc98) - g15 * (c_csf98 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab99) <- qn * cw98 * c_csf98 - qn * cw99 * c_csf99 + gdisp * (c_csf98 - c_csf99) + gdisp * (c_csf100 - c_csf99) + rn * w99 - k1 * brain_csf_sas_spinal_slab99 - g12 * (c_csf99 - beta12 * c_sc99) - g15 * (c_csf99 - beta15 * cblood)
-    d/dt(brain_csf_sas_spinal_slab100) <- qn * cw99 * c_csf99 - qn * cw100 * c_csf100 + gdisp * (c_csf99 - c_csf100) - m13 + rn * w100 - k1 * brain_csf_sas_spinal_slab100 - g12 * (c_csf100 - beta12 * c_sc100) - g15 * (c_csf100 - beta15 * cblood)
+    d/dt(brain_csf_sas_spinal_slab1) <- - qn * cw1 * c_csf1 + gdisp * (c_csf2 - c_csf1) + rn * w1 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab1 - g12 * (c_csf1 - stickiness_csf_spinal_spinal_cord * c_sc1) - g15 * (c_csf1 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab2) <- qn * cw1 * c_csf1 - qn * cw2 * c_csf2 + gdisp * (c_csf1 - c_csf2) + gdisp * (c_csf3 - c_csf2) + rn * w2 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab2 - g12 * (c_csf2 - stickiness_csf_spinal_spinal_cord * c_sc2) - g15 * (c_csf2 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab3) <- qn * cw2 * c_csf2 - qn * cw3 * c_csf3 + gdisp * (c_csf2 - c_csf3) + gdisp * (c_csf4 - c_csf3) + rn * w3 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab3 - g12 * (c_csf3 - stickiness_csf_spinal_spinal_cord * c_sc3) - g15 * (c_csf3 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab4) <- qn * cw3 * c_csf3 - qn * cw4 * c_csf4 + gdisp * (c_csf3 - c_csf4) + gdisp * (c_csf5 - c_csf4) + rn * w4 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab4 - g12 * (c_csf4 - stickiness_csf_spinal_spinal_cord * c_sc4) - g15 * (c_csf4 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab5) <- qn * cw4 * c_csf4 - qn * cw5 * c_csf5 + gdisp * (c_csf4 - c_csf5) + gdisp * (c_csf6 - c_csf5) + rn * w5 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab5 - g12 * (c_csf5 - stickiness_csf_spinal_spinal_cord * c_sc5) - g15 * (c_csf5 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab6) <- qn * cw5 * c_csf5 - qn * cw6 * c_csf6 + gdisp * (c_csf5 - c_csf6) + gdisp * (c_csf7 - c_csf6) + rn * w6 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab6 - g12 * (c_csf6 - stickiness_csf_spinal_spinal_cord * c_sc6) - g15 * (c_csf6 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab7) <- qn * cw6 * c_csf6 - qn * cw7 * c_csf7 + gdisp * (c_csf6 - c_csf7) + gdisp * (c_csf8 - c_csf7) + rn * w7 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab7 - g12 * (c_csf7 - stickiness_csf_spinal_spinal_cord * c_sc7) - g15 * (c_csf7 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab8) <- qn * cw7 * c_csf7 - qn * cw8 * c_csf8 + gdisp * (c_csf7 - c_csf8) + gdisp * (c_csf9 - c_csf8) + rn * w8 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab8 - g12 * (c_csf8 - stickiness_csf_spinal_spinal_cord * c_sc8) - g15 * (c_csf8 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab9) <- qn * cw8 * c_csf8 - qn * cw9 * c_csf9 + gdisp * (c_csf8 - c_csf9) + gdisp * (c_csf10 - c_csf9) + rn * w9 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab9 - g12 * (c_csf9 - stickiness_csf_spinal_spinal_cord * c_sc9) - g15 * (c_csf9 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab10) <- qn * cw9 * c_csf9 - qn * cw10 * c_csf10 + gdisp * (c_csf9 - c_csf10) + gdisp * (c_csf11 - c_csf10) + rn * w10 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab10 - g12 * (c_csf10 - stickiness_csf_spinal_spinal_cord * c_sc10) - g15 * (c_csf10 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab11) <- qn * cw10 * c_csf10 - qn * cw11 * c_csf11 + gdisp * (c_csf10 - c_csf11) + gdisp * (c_csf12 - c_csf11) + rn * w11 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab11 - g12 * (c_csf11 - stickiness_csf_spinal_spinal_cord * c_sc11) - g15 * (c_csf11 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab12) <- qn * cw11 * c_csf11 - qn * cw12 * c_csf12 + gdisp * (c_csf11 - c_csf12) + gdisp * (c_csf13 - c_csf12) + rn * w12 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab12 - g12 * (c_csf12 - stickiness_csf_spinal_spinal_cord * c_sc12) - g15 * (c_csf12 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab13) <- qn * cw12 * c_csf12 - qn * cw13 * c_csf13 + gdisp * (c_csf12 - c_csf13) + gdisp * (c_csf14 - c_csf13) + rn * w13 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab13 - g12 * (c_csf13 - stickiness_csf_spinal_spinal_cord * c_sc13) - g15 * (c_csf13 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab14) <- qn * cw13 * c_csf13 - qn * cw14 * c_csf14 + gdisp * (c_csf13 - c_csf14) + gdisp * (c_csf15 - c_csf14) + rn * w14 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab14 - g12 * (c_csf14 - stickiness_csf_spinal_spinal_cord * c_sc14) - g15 * (c_csf14 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab15) <- qn * cw14 * c_csf14 - qn * cw15 * c_csf15 + gdisp * (c_csf14 - c_csf15) + gdisp * (c_csf16 - c_csf15) + rn * w15 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab15 - g12 * (c_csf15 - stickiness_csf_spinal_spinal_cord * c_sc15) - g15 * (c_csf15 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab16) <- qn * cw15 * c_csf15 - qn * cw16 * c_csf16 + gdisp * (c_csf15 - c_csf16) + gdisp * (c_csf17 - c_csf16) + rn * w16 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab16 - g12 * (c_csf16 - stickiness_csf_spinal_spinal_cord * c_sc16) - g15 * (c_csf16 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab17) <- qn * cw16 * c_csf16 - qn * cw17 * c_csf17 + gdisp * (c_csf16 - c_csf17) + gdisp * (c_csf18 - c_csf17) + rn * w17 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab17 - g12 * (c_csf17 - stickiness_csf_spinal_spinal_cord * c_sc17) - g15 * (c_csf17 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab18) <- qn * cw17 * c_csf17 - qn * cw18 * c_csf18 + gdisp * (c_csf17 - c_csf18) + gdisp * (c_csf19 - c_csf18) + rn * w18 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab18 - g12 * (c_csf18 - stickiness_csf_spinal_spinal_cord * c_sc18) - g15 * (c_csf18 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab19) <- qn * cw18 * c_csf18 - qn * cw19 * c_csf19 + gdisp * (c_csf18 - c_csf19) + gdisp * (c_csf20 - c_csf19) + rn * w19 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab19 - g12 * (c_csf19 - stickiness_csf_spinal_spinal_cord * c_sc19) - g15 * (c_csf19 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab20) <- qn * cw19 * c_csf19 - qn * cw20 * c_csf20 + gdisp * (c_csf19 - c_csf20) + gdisp * (c_csf21 - c_csf20) + rn * w20 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab20 - g12 * (c_csf20 - stickiness_csf_spinal_spinal_cord * c_sc20) - g15 * (c_csf20 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab21) <- qn * cw20 * c_csf20 - qn * cw21 * c_csf21 + gdisp * (c_csf20 - c_csf21) + gdisp * (c_csf22 - c_csf21) + rn * w21 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab21 - g12 * (c_csf21 - stickiness_csf_spinal_spinal_cord * c_sc21) - g15 * (c_csf21 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab22) <- qn * cw21 * c_csf21 - qn * cw22 * c_csf22 + gdisp * (c_csf21 - c_csf22) + gdisp * (c_csf23 - c_csf22) + rn * w22 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab22 - g12 * (c_csf22 - stickiness_csf_spinal_spinal_cord * c_sc22) - g15 * (c_csf22 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab23) <- qn * cw22 * c_csf22 - qn * cw23 * c_csf23 + gdisp * (c_csf22 - c_csf23) + gdisp * (c_csf24 - c_csf23) + rn * w23 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab23 - g12 * (c_csf23 - stickiness_csf_spinal_spinal_cord * c_sc23) - g15 * (c_csf23 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab24) <- qn * cw23 * c_csf23 - qn * cw24 * c_csf24 + gdisp * (c_csf23 - c_csf24) + gdisp * (c_csf25 - c_csf24) + rn * w24 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab24 - g12 * (c_csf24 - stickiness_csf_spinal_spinal_cord * c_sc24) - g15 * (c_csf24 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab25) <- qn * cw24 * c_csf24 - qn * cw25 * c_csf25 + gdisp * (c_csf24 - c_csf25) + gdisp * (c_csf26 - c_csf25) + rn * w25 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab25 - g12 * (c_csf25 - stickiness_csf_spinal_spinal_cord * c_sc25) - g15 * (c_csf25 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab26) <- qn * cw25 * c_csf25 - qn * cw26 * c_csf26 + gdisp * (c_csf25 - c_csf26) + gdisp * (c_csf27 - c_csf26) + rn * w26 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab26 - g12 * (c_csf26 - stickiness_csf_spinal_spinal_cord * c_sc26) - g15 * (c_csf26 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab27) <- qn * cw26 * c_csf26 - qn * cw27 * c_csf27 + gdisp * (c_csf26 - c_csf27) + gdisp * (c_csf28 - c_csf27) + rn * w27 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab27 - g12 * (c_csf27 - stickiness_csf_spinal_spinal_cord * c_sc27) - g15 * (c_csf27 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab28) <- qn * cw27 * c_csf27 - qn * cw28 * c_csf28 + gdisp * (c_csf27 - c_csf28) + gdisp * (c_csf29 - c_csf28) + rn * w28 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab28 - g12 * (c_csf28 - stickiness_csf_spinal_spinal_cord * c_sc28) - g15 * (c_csf28 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab29) <- qn * cw28 * c_csf28 - qn * cw29 * c_csf29 + gdisp * (c_csf28 - c_csf29) + gdisp * (c_csf30 - c_csf29) + rn * w29 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab29 - g12 * (c_csf29 - stickiness_csf_spinal_spinal_cord * c_sc29) - g15 * (c_csf29 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab30) <- qn * cw29 * c_csf29 - qn * cw30 * c_csf30 + gdisp * (c_csf29 - c_csf30) + gdisp * (c_csf31 - c_csf30) + rn * w30 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab30 - g12 * (c_csf30 - stickiness_csf_spinal_spinal_cord * c_sc30) - g15 * (c_csf30 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab31) <- qn * cw30 * c_csf30 - qn * cw31 * c_csf31 + gdisp * (c_csf30 - c_csf31) + gdisp * (c_csf32 - c_csf31) + rn * w31 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab31 - g12 * (c_csf31 - stickiness_csf_spinal_spinal_cord * c_sc31) - g15 * (c_csf31 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab32) <- qn * cw31 * c_csf31 - qn * cw32 * c_csf32 + gdisp * (c_csf31 - c_csf32) + gdisp * (c_csf33 - c_csf32) + rn * w32 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab32 - g12 * (c_csf32 - stickiness_csf_spinal_spinal_cord * c_sc32) - g15 * (c_csf32 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab33) <- qn * cw32 * c_csf32 - qn * cw33 * c_csf33 + gdisp * (c_csf32 - c_csf33) + gdisp * (c_csf34 - c_csf33) + rn * w33 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab33 - g12 * (c_csf33 - stickiness_csf_spinal_spinal_cord * c_sc33) - g15 * (c_csf33 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab34) <- qn * cw33 * c_csf33 - qn * cw34 * c_csf34 + gdisp * (c_csf33 - c_csf34) + gdisp * (c_csf35 - c_csf34) + rn * w34 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab34 - g12 * (c_csf34 - stickiness_csf_spinal_spinal_cord * c_sc34) - g15 * (c_csf34 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab35) <- qn * cw34 * c_csf34 - qn * cw35 * c_csf35 + gdisp * (c_csf34 - c_csf35) + gdisp * (c_csf36 - c_csf35) + rn * w35 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab35 - g12 * (c_csf35 - stickiness_csf_spinal_spinal_cord * c_sc35) - g15 * (c_csf35 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab36) <- qn * cw35 * c_csf35 - qn * cw36 * c_csf36 + gdisp * (c_csf35 - c_csf36) + gdisp * (c_csf37 - c_csf36) + rn * w36 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab36 - g12 * (c_csf36 - stickiness_csf_spinal_spinal_cord * c_sc36) - g15 * (c_csf36 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab37) <- qn * cw36 * c_csf36 - qn * cw37 * c_csf37 + gdisp * (c_csf36 - c_csf37) + gdisp * (c_csf38 - c_csf37) + rn * w37 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab37 - g12 * (c_csf37 - stickiness_csf_spinal_spinal_cord * c_sc37) - g15 * (c_csf37 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab38) <- qn * cw37 * c_csf37 - qn * cw38 * c_csf38 + gdisp * (c_csf37 - c_csf38) + gdisp * (c_csf39 - c_csf38) + rn * w38 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab38 - g12 * (c_csf38 - stickiness_csf_spinal_spinal_cord * c_sc38) - g15 * (c_csf38 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab39) <- qn * cw38 * c_csf38 - qn * cw39 * c_csf39 + gdisp * (c_csf38 - c_csf39) + gdisp * (c_csf40 - c_csf39) + rn * w39 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab39 - g12 * (c_csf39 - stickiness_csf_spinal_spinal_cord * c_sc39) - g15 * (c_csf39 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab40) <- qn * cw39 * c_csf39 - qn * cw40 * c_csf40 + gdisp * (c_csf39 - c_csf40) + gdisp * (c_csf41 - c_csf40) + rn * w40 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab40 - g12 * (c_csf40 - stickiness_csf_spinal_spinal_cord * c_sc40) - g15 * (c_csf40 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab41) <- qn * cw40 * c_csf40 - qn * cw41 * c_csf41 + gdisp * (c_csf40 - c_csf41) + gdisp * (c_csf42 - c_csf41) + rn * w41 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab41 - g12 * (c_csf41 - stickiness_csf_spinal_spinal_cord * c_sc41) - g15 * (c_csf41 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab42) <- qn * cw41 * c_csf41 - qn * cw42 * c_csf42 + gdisp * (c_csf41 - c_csf42) + gdisp * (c_csf43 - c_csf42) + rn * w42 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab42 - g12 * (c_csf42 - stickiness_csf_spinal_spinal_cord * c_sc42) - g15 * (c_csf42 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab43) <- qn * cw42 * c_csf42 - qn * cw43 * c_csf43 + gdisp * (c_csf42 - c_csf43) + gdisp * (c_csf44 - c_csf43) + rn * w43 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab43 - g12 * (c_csf43 - stickiness_csf_spinal_spinal_cord * c_sc43) - g15 * (c_csf43 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab44) <- qn * cw43 * c_csf43 - qn * cw44 * c_csf44 + gdisp * (c_csf43 - c_csf44) + gdisp * (c_csf45 - c_csf44) + rn * w44 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab44 - g12 * (c_csf44 - stickiness_csf_spinal_spinal_cord * c_sc44) - g15 * (c_csf44 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab45) <- qn * cw44 * c_csf44 - qn * cw45 * c_csf45 + gdisp * (c_csf44 - c_csf45) + gdisp * (c_csf46 - c_csf45) + rn * w45 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab45 - g12 * (c_csf45 - stickiness_csf_spinal_spinal_cord * c_sc45) - g15 * (c_csf45 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab46) <- qn * cw45 * c_csf45 - qn * cw46 * c_csf46 + gdisp * (c_csf45 - c_csf46) + gdisp * (c_csf47 - c_csf46) + rn * w46 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab46 - g12 * (c_csf46 - stickiness_csf_spinal_spinal_cord * c_sc46) - g15 * (c_csf46 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab47) <- qn * cw46 * c_csf46 - qn * cw47 * c_csf47 + gdisp * (c_csf46 - c_csf47) + gdisp * (c_csf48 - c_csf47) + rn * w47 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab47 - g12 * (c_csf47 - stickiness_csf_spinal_spinal_cord * c_sc47) - g15 * (c_csf47 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab48) <- qn * cw47 * c_csf47 - qn * cw48 * c_csf48 + gdisp * (c_csf47 - c_csf48) + gdisp * (c_csf49 - c_csf48) + rn * w48 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab48 - g12 * (c_csf48 - stickiness_csf_spinal_spinal_cord * c_sc48) - g15 * (c_csf48 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab49) <- qn * cw48 * c_csf48 - qn * cw49 * c_csf49 + gdisp * (c_csf48 - c_csf49) + gdisp * (c_csf50 - c_csf49) + rn * w49 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab49 - g12 * (c_csf49 - stickiness_csf_spinal_spinal_cord * c_sc49) - g15 * (c_csf49 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab50) <- qn * cw49 * c_csf49 - qn * cw50 * c_csf50 + gdisp * (c_csf49 - c_csf50) + gdisp * (c_csf51 - c_csf50) + rn * w50 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab50 - g12 * (c_csf50 - stickiness_csf_spinal_spinal_cord * c_sc50) - g15 * (c_csf50 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab51) <- qn * cw50 * c_csf50 - qn * cw51 * c_csf51 + gdisp * (c_csf50 - c_csf51) + gdisp * (c_csf52 - c_csf51) + rn * w51 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab51 - g12 * (c_csf51 - stickiness_csf_spinal_spinal_cord * c_sc51) - g15 * (c_csf51 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab52) <- qn * cw51 * c_csf51 - qn * cw52 * c_csf52 + gdisp * (c_csf51 - c_csf52) + gdisp * (c_csf53 - c_csf52) + rn * w52 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab52 - g12 * (c_csf52 - stickiness_csf_spinal_spinal_cord * c_sc52) - g15 * (c_csf52 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab53) <- qn * cw52 * c_csf52 - qn * cw53 * c_csf53 + gdisp * (c_csf52 - c_csf53) + gdisp * (c_csf54 - c_csf53) + rn * w53 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab53 - g12 * (c_csf53 - stickiness_csf_spinal_spinal_cord * c_sc53) - g15 * (c_csf53 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab54) <- qn * cw53 * c_csf53 - qn * cw54 * c_csf54 + gdisp * (c_csf53 - c_csf54) + gdisp * (c_csf55 - c_csf54) + rn * w54 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab54 - g12 * (c_csf54 - stickiness_csf_spinal_spinal_cord * c_sc54) - g15 * (c_csf54 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab55) <- qn * cw54 * c_csf54 - qn * cw55 * c_csf55 + gdisp * (c_csf54 - c_csf55) + gdisp * (c_csf56 - c_csf55) + rn * w55 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab55 - g12 * (c_csf55 - stickiness_csf_spinal_spinal_cord * c_sc55) - g15 * (c_csf55 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab56) <- qn * cw55 * c_csf55 - qn * cw56 * c_csf56 + gdisp * (c_csf55 - c_csf56) + gdisp * (c_csf57 - c_csf56) + rn * w56 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab56 - g12 * (c_csf56 - stickiness_csf_spinal_spinal_cord * c_sc56) - g15 * (c_csf56 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab57) <- qn * cw56 * c_csf56 - qn * cw57 * c_csf57 + gdisp * (c_csf56 - c_csf57) + gdisp * (c_csf58 - c_csf57) + rn * w57 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab57 - g12 * (c_csf57 - stickiness_csf_spinal_spinal_cord * c_sc57) - g15 * (c_csf57 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab58) <- qn * cw57 * c_csf57 - qn * cw58 * c_csf58 + gdisp * (c_csf57 - c_csf58) + gdisp * (c_csf59 - c_csf58) + rn * w58 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab58 - g12 * (c_csf58 - stickiness_csf_spinal_spinal_cord * c_sc58) - g15 * (c_csf58 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab59) <- qn * cw58 * c_csf58 - qn * cw59 * c_csf59 + gdisp * (c_csf58 - c_csf59) + gdisp * (c_csf60 - c_csf59) + rn * w59 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab59 - g12 * (c_csf59 - stickiness_csf_spinal_spinal_cord * c_sc59) - g15 * (c_csf59 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab60) <- qn * cw59 * c_csf59 - qn * cw60 * c_csf60 + gdisp * (c_csf59 - c_csf60) + gdisp * (c_csf61 - c_csf60) + rn * w60 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab60 - g12 * (c_csf60 - stickiness_csf_spinal_spinal_cord * c_sc60) - g15 * (c_csf60 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab61) <- qn * cw60 * c_csf60 - qn * cw61 * c_csf61 + gdisp * (c_csf60 - c_csf61) + gdisp * (c_csf62 - c_csf61) + rn * w61 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab61 - g12 * (c_csf61 - stickiness_csf_spinal_spinal_cord * c_sc61) - g15 * (c_csf61 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab62) <- qn * cw61 * c_csf61 - qn * cw62 * c_csf62 + gdisp * (c_csf61 - c_csf62) + gdisp * (c_csf63 - c_csf62) + rn * w62 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab62 - g12 * (c_csf62 - stickiness_csf_spinal_spinal_cord * c_sc62) - g15 * (c_csf62 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab63) <- qn * cw62 * c_csf62 - qn * cw63 * c_csf63 + gdisp * (c_csf62 - c_csf63) + gdisp * (c_csf64 - c_csf63) + rn * w63 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab63 - g12 * (c_csf63 - stickiness_csf_spinal_spinal_cord * c_sc63) - g15 * (c_csf63 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab64) <- qn * cw63 * c_csf63 - qn * cw64 * c_csf64 + gdisp * (c_csf63 - c_csf64) + gdisp * (c_csf65 - c_csf64) + rn * w64 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab64 - g12 * (c_csf64 - stickiness_csf_spinal_spinal_cord * c_sc64) - g15 * (c_csf64 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab65) <- qn * cw64 * c_csf64 - qn * cw65 * c_csf65 + gdisp * (c_csf64 - c_csf65) + gdisp * (c_csf66 - c_csf65) + rn * w65 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab65 - g12 * (c_csf65 - stickiness_csf_spinal_spinal_cord * c_sc65) - g15 * (c_csf65 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab66) <- qn * cw65 * c_csf65 - qn * cw66 * c_csf66 + gdisp * (c_csf65 - c_csf66) + gdisp * (c_csf67 - c_csf66) + rn * w66 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab66 - g12 * (c_csf66 - stickiness_csf_spinal_spinal_cord * c_sc66) - g15 * (c_csf66 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab67) <- qn * cw66 * c_csf66 - qn * cw67 * c_csf67 + gdisp * (c_csf66 - c_csf67) + gdisp * (c_csf68 - c_csf67) + rn * w67 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab67 - g12 * (c_csf67 - stickiness_csf_spinal_spinal_cord * c_sc67) - g15 * (c_csf67 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab68) <- qn * cw67 * c_csf67 - qn * cw68 * c_csf68 + gdisp * (c_csf67 - c_csf68) + gdisp * (c_csf69 - c_csf68) + rn * w68 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab68 - g12 * (c_csf68 - stickiness_csf_spinal_spinal_cord * c_sc68) - g15 * (c_csf68 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab69) <- qn * cw68 * c_csf68 - qn * cw69 * c_csf69 + gdisp * (c_csf68 - c_csf69) + gdisp * (c_csf70 - c_csf69) + rn * w69 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab69 - g12 * (c_csf69 - stickiness_csf_spinal_spinal_cord * c_sc69) - g15 * (c_csf69 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab70) <- qn * cw69 * c_csf69 - qn * cw70 * c_csf70 + gdisp * (c_csf69 - c_csf70) + gdisp * (c_csf71 - c_csf70) + rn * w70 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab70 - g12 * (c_csf70 - stickiness_csf_spinal_spinal_cord * c_sc70) - g15 * (c_csf70 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab71) <- qn * cw70 * c_csf70 - qn * cw71 * c_csf71 + gdisp * (c_csf70 - c_csf71) + gdisp * (c_csf72 - c_csf71) + rn * w71 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab71 - g12 * (c_csf71 - stickiness_csf_spinal_spinal_cord * c_sc71) - g15 * (c_csf71 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab72) <- qn * cw71 * c_csf71 - qn * cw72 * c_csf72 + gdisp * (c_csf71 - c_csf72) + gdisp * (c_csf73 - c_csf72) + rn * w72 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab72 - g12 * (c_csf72 - stickiness_csf_spinal_spinal_cord * c_sc72) - g15 * (c_csf72 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab73) <- qn * cw72 * c_csf72 - qn * cw73 * c_csf73 + gdisp * (c_csf72 - c_csf73) + gdisp * (c_csf74 - c_csf73) + rn * w73 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab73 - g12 * (c_csf73 - stickiness_csf_spinal_spinal_cord * c_sc73) - g15 * (c_csf73 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab74) <- qn * cw73 * c_csf73 - qn * cw74 * c_csf74 + gdisp * (c_csf73 - c_csf74) + gdisp * (c_csf75 - c_csf74) + rn * w74 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab74 - g12 * (c_csf74 - stickiness_csf_spinal_spinal_cord * c_sc74) - g15 * (c_csf74 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab75) <- qn * cw74 * c_csf74 - qn * cw75 * c_csf75 + gdisp * (c_csf74 - c_csf75) + gdisp * (c_csf76 - c_csf75) + rn * w75 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab75 - g12 * (c_csf75 - stickiness_csf_spinal_spinal_cord * c_sc75) - g15 * (c_csf75 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab76) <- qn * cw75 * c_csf75 - qn * cw76 * c_csf76 + gdisp * (c_csf75 - c_csf76) + gdisp * (c_csf77 - c_csf76) + rn * w76 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab76 - g12 * (c_csf76 - stickiness_csf_spinal_spinal_cord * c_sc76) - g15 * (c_csf76 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab77) <- qn * cw76 * c_csf76 - qn * cw77 * c_csf77 + gdisp * (c_csf76 - c_csf77) + gdisp * (c_csf78 - c_csf77) + rn * w77 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab77 - g12 * (c_csf77 - stickiness_csf_spinal_spinal_cord * c_sc77) - g15 * (c_csf77 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab78) <- qn * cw77 * c_csf77 - qn * cw78 * c_csf78 + gdisp * (c_csf77 - c_csf78) + gdisp * (c_csf79 - c_csf78) + rn * w78 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab78 - g12 * (c_csf78 - stickiness_csf_spinal_spinal_cord * c_sc78) - g15 * (c_csf78 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab79) <- qn * cw78 * c_csf78 - qn * cw79 * c_csf79 + gdisp * (c_csf78 - c_csf79) + gdisp * (c_csf80 - c_csf79) + rn * w79 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab79 - g12 * (c_csf79 - stickiness_csf_spinal_spinal_cord * c_sc79) - g15 * (c_csf79 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab80) <- qn * cw79 * c_csf79 - qn * cw80 * c_csf80 + gdisp * (c_csf79 - c_csf80) + gdisp * (c_csf81 - c_csf80) + rn * w80 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab80 - g12 * (c_csf80 - stickiness_csf_spinal_spinal_cord * c_sc80) - g15 * (c_csf80 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab81) <- qn * cw80 * c_csf80 - qn * cw81 * c_csf81 + gdisp * (c_csf80 - c_csf81) + gdisp * (c_csf82 - c_csf81) + rn * w81 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab81 - g12 * (c_csf81 - stickiness_csf_spinal_spinal_cord * c_sc81) - g15 * (c_csf81 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab82) <- qn * cw81 * c_csf81 - qn * cw82 * c_csf82 + gdisp * (c_csf81 - c_csf82) + gdisp * (c_csf83 - c_csf82) + rn * w82 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab82 - g12 * (c_csf82 - stickiness_csf_spinal_spinal_cord * c_sc82) - g15 * (c_csf82 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab83) <- qn * cw82 * c_csf82 - qn * cw83 * c_csf83 + gdisp * (c_csf82 - c_csf83) + gdisp * (c_csf84 - c_csf83) + rn * w83 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab83 - g12 * (c_csf83 - stickiness_csf_spinal_spinal_cord * c_sc83) - g15 * (c_csf83 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab84) <- qn * cw83 * c_csf83 - qn * cw84 * c_csf84 + gdisp * (c_csf83 - c_csf84) + gdisp * (c_csf85 - c_csf84) + rn * w84 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab84 - g12 * (c_csf84 - stickiness_csf_spinal_spinal_cord * c_sc84) - g15 * (c_csf84 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab85) <- qn * cw84 * c_csf84 - qn * cw85 * c_csf85 + gdisp * (c_csf84 - c_csf85) + gdisp * (c_csf86 - c_csf85) + rn * w85 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab85 - g12 * (c_csf85 - stickiness_csf_spinal_spinal_cord * c_sc85) - g15 * (c_csf85 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab86) <- qn * cw85 * c_csf85 - qn * cw86 * c_csf86 + gdisp * (c_csf85 - c_csf86) + gdisp * (c_csf87 - c_csf86) + rn * w86 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab86 - g12 * (c_csf86 - stickiness_csf_spinal_spinal_cord * c_sc86) - g15 * (c_csf86 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab87) <- qn * cw86 * c_csf86 - qn * cw87 * c_csf87 + gdisp * (c_csf86 - c_csf87) + gdisp * (c_csf88 - c_csf87) + rn * w87 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab87 - g12 * (c_csf87 - stickiness_csf_spinal_spinal_cord * c_sc87) - g15 * (c_csf87 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab88) <- qn * cw87 * c_csf87 - qn * cw88 * c_csf88 + gdisp * (c_csf87 - c_csf88) + gdisp * (c_csf89 - c_csf88) + rn * w88 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab88 - g12 * (c_csf88 - stickiness_csf_spinal_spinal_cord * c_sc88) - g15 * (c_csf88 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab89) <- qn * cw88 * c_csf88 - qn * cw89 * c_csf89 + gdisp * (c_csf88 - c_csf89) + gdisp * (c_csf90 - c_csf89) + rn * w89 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab89 - g12 * (c_csf89 - stickiness_csf_spinal_spinal_cord * c_sc89) - g15 * (c_csf89 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab90) <- qn * cw89 * c_csf89 - qn * cw90 * c_csf90 + gdisp * (c_csf89 - c_csf90) + gdisp * (c_csf91 - c_csf90) + rn * w90 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab90 - g12 * (c_csf90 - stickiness_csf_spinal_spinal_cord * c_sc90) - g15 * (c_csf90 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab91) <- qn * cw90 * c_csf90 - qn * cw91 * c_csf91 + gdisp * (c_csf90 - c_csf91) + gdisp * (c_csf92 - c_csf91) + rn * w91 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab91 - g12 * (c_csf91 - stickiness_csf_spinal_spinal_cord * c_sc91) - g15 * (c_csf91 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab92) <- qn * cw91 * c_csf91 - qn * cw92 * c_csf92 + gdisp * (c_csf91 - c_csf92) + gdisp * (c_csf93 - c_csf92) + rn * w92 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab92 - g12 * (c_csf92 - stickiness_csf_spinal_spinal_cord * c_sc92) - g15 * (c_csf92 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab93) <- qn * cw92 * c_csf92 - qn * cw93 * c_csf93 + gdisp * (c_csf92 - c_csf93) + gdisp * (c_csf94 - c_csf93) + rn * w93 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab93 - g12 * (c_csf93 - stickiness_csf_spinal_spinal_cord * c_sc93) - g15 * (c_csf93 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab94) <- qn * cw93 * c_csf93 - qn * cw94 * c_csf94 + gdisp * (c_csf93 - c_csf94) + gdisp * (c_csf95 - c_csf94) + rn * w94 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab94 - g12 * (c_csf94 - stickiness_csf_spinal_spinal_cord * c_sc94) - g15 * (c_csf94 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab95) <- qn * cw94 * c_csf94 - qn * cw95 * c_csf95 + gdisp * (c_csf94 - c_csf95) + gdisp * (c_csf96 - c_csf95) + rn * w95 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab95 - g12 * (c_csf95 - stickiness_csf_spinal_spinal_cord * c_sc95) - g15 * (c_csf95 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab96) <- qn * cw95 * c_csf95 - qn * cw96 * c_csf96 + gdisp * (c_csf95 - c_csf96) + gdisp * (c_csf97 - c_csf96) + rn * w96 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab96 - g12 * (c_csf96 - stickiness_csf_spinal_spinal_cord * c_sc96) - g15 * (c_csf96 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab97) <- qn * cw96 * c_csf96 - qn * cw97 * c_csf97 + gdisp * (c_csf96 - c_csf97) + gdisp * (c_csf98 - c_csf97) + rn * w97 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab97 - g12 * (c_csf97 - stickiness_csf_spinal_spinal_cord * c_sc97) - g15 * (c_csf97 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab98) <- qn * cw97 * c_csf97 - qn * cw98 * c_csf98 + gdisp * (c_csf97 - c_csf98) + gdisp * (c_csf99 - c_csf98) + rn * w98 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab98 - g12 * (c_csf98 - stickiness_csf_spinal_spinal_cord * c_sc98) - g15 * (c_csf98 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab99) <- qn * cw98 * c_csf98 - qn * cw99 * c_csf99 + gdisp * (c_csf98 - c_csf99) + gdisp * (c_csf100 - c_csf99) + rn * w99 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab99 - g12 * (c_csf99 - stickiness_csf_spinal_spinal_cord * c_sc99) - g15 * (c_csf99 - stickiness_csf_spinal_blood * cblood)
+    d/dt(brain_csf_sas_spinal_slab100) <- qn * cw99 * c_csf99 - qn * cw100 * c_csf100 + gdisp * (c_csf99 - c_csf100) - m13 + rn * w100 - kel_brain_csf_sas_spinal * brain_csf_sas_spinal_slab100 - g12 * (c_csf100 - stickiness_csf_spinal_spinal_cord * c_sc100) - g15 * (c_csf100 - stickiness_csf_spinal_blood * cblood)
 
     # Spinal tissue (Eq. 3)
-    d/dt(spinal_cord_slab1) <- -k2 * spinal_cord_slab1 + g12 * (c_csf1 - beta12 * c_sc1) - g25 * (c_sc1 - beta25 * cblood)
-    d/dt(spinal_cord_slab2) <- -k2 * spinal_cord_slab2 + g12 * (c_csf2 - beta12 * c_sc2) - g25 * (c_sc2 - beta25 * cblood)
-    d/dt(spinal_cord_slab3) <- -k2 * spinal_cord_slab3 + g12 * (c_csf3 - beta12 * c_sc3) - g25 * (c_sc3 - beta25 * cblood)
-    d/dt(spinal_cord_slab4) <- -k2 * spinal_cord_slab4 + g12 * (c_csf4 - beta12 * c_sc4) - g25 * (c_sc4 - beta25 * cblood)
-    d/dt(spinal_cord_slab5) <- -k2 * spinal_cord_slab5 + g12 * (c_csf5 - beta12 * c_sc5) - g25 * (c_sc5 - beta25 * cblood)
-    d/dt(spinal_cord_slab6) <- -k2 * spinal_cord_slab6 + g12 * (c_csf6 - beta12 * c_sc6) - g25 * (c_sc6 - beta25 * cblood)
-    d/dt(spinal_cord_slab7) <- -k2 * spinal_cord_slab7 + g12 * (c_csf7 - beta12 * c_sc7) - g25 * (c_sc7 - beta25 * cblood)
-    d/dt(spinal_cord_slab8) <- -k2 * spinal_cord_slab8 + g12 * (c_csf8 - beta12 * c_sc8) - g25 * (c_sc8 - beta25 * cblood)
-    d/dt(spinal_cord_slab9) <- -k2 * spinal_cord_slab9 + g12 * (c_csf9 - beta12 * c_sc9) - g25 * (c_sc9 - beta25 * cblood)
-    d/dt(spinal_cord_slab10) <- -k2 * spinal_cord_slab10 + g12 * (c_csf10 - beta12 * c_sc10) - g25 * (c_sc10 - beta25 * cblood)
-    d/dt(spinal_cord_slab11) <- -k2 * spinal_cord_slab11 + g12 * (c_csf11 - beta12 * c_sc11) - g25 * (c_sc11 - beta25 * cblood)
-    d/dt(spinal_cord_slab12) <- -k2 * spinal_cord_slab12 + g12 * (c_csf12 - beta12 * c_sc12) - g25 * (c_sc12 - beta25 * cblood)
-    d/dt(spinal_cord_slab13) <- -k2 * spinal_cord_slab13 + g12 * (c_csf13 - beta12 * c_sc13) - g25 * (c_sc13 - beta25 * cblood)
-    d/dt(spinal_cord_slab14) <- -k2 * spinal_cord_slab14 + g12 * (c_csf14 - beta12 * c_sc14) - g25 * (c_sc14 - beta25 * cblood)
-    d/dt(spinal_cord_slab15) <- -k2 * spinal_cord_slab15 + g12 * (c_csf15 - beta12 * c_sc15) - g25 * (c_sc15 - beta25 * cblood)
-    d/dt(spinal_cord_slab16) <- -k2 * spinal_cord_slab16 + g12 * (c_csf16 - beta12 * c_sc16) - g25 * (c_sc16 - beta25 * cblood)
-    d/dt(spinal_cord_slab17) <- -k2 * spinal_cord_slab17 + g12 * (c_csf17 - beta12 * c_sc17) - g25 * (c_sc17 - beta25 * cblood)
-    d/dt(spinal_cord_slab18) <- -k2 * spinal_cord_slab18 + g12 * (c_csf18 - beta12 * c_sc18) - g25 * (c_sc18 - beta25 * cblood)
-    d/dt(spinal_cord_slab19) <- -k2 * spinal_cord_slab19 + g12 * (c_csf19 - beta12 * c_sc19) - g25 * (c_sc19 - beta25 * cblood)
-    d/dt(spinal_cord_slab20) <- -k2 * spinal_cord_slab20 + g12 * (c_csf20 - beta12 * c_sc20) - g25 * (c_sc20 - beta25 * cblood)
-    d/dt(spinal_cord_slab21) <- -k2 * spinal_cord_slab21 + g12 * (c_csf21 - beta12 * c_sc21) - g25 * (c_sc21 - beta25 * cblood)
-    d/dt(spinal_cord_slab22) <- -k2 * spinal_cord_slab22 + g12 * (c_csf22 - beta12 * c_sc22) - g25 * (c_sc22 - beta25 * cblood)
-    d/dt(spinal_cord_slab23) <- -k2 * spinal_cord_slab23 + g12 * (c_csf23 - beta12 * c_sc23) - g25 * (c_sc23 - beta25 * cblood)
-    d/dt(spinal_cord_slab24) <- -k2 * spinal_cord_slab24 + g12 * (c_csf24 - beta12 * c_sc24) - g25 * (c_sc24 - beta25 * cblood)
-    d/dt(spinal_cord_slab25) <- -k2 * spinal_cord_slab25 + g12 * (c_csf25 - beta12 * c_sc25) - g25 * (c_sc25 - beta25 * cblood)
-    d/dt(spinal_cord_slab26) <- -k2 * spinal_cord_slab26 + g12 * (c_csf26 - beta12 * c_sc26) - g25 * (c_sc26 - beta25 * cblood)
-    d/dt(spinal_cord_slab27) <- -k2 * spinal_cord_slab27 + g12 * (c_csf27 - beta12 * c_sc27) - g25 * (c_sc27 - beta25 * cblood)
-    d/dt(spinal_cord_slab28) <- -k2 * spinal_cord_slab28 + g12 * (c_csf28 - beta12 * c_sc28) - g25 * (c_sc28 - beta25 * cblood)
-    d/dt(spinal_cord_slab29) <- -k2 * spinal_cord_slab29 + g12 * (c_csf29 - beta12 * c_sc29) - g25 * (c_sc29 - beta25 * cblood)
-    d/dt(spinal_cord_slab30) <- -k2 * spinal_cord_slab30 + g12 * (c_csf30 - beta12 * c_sc30) - g25 * (c_sc30 - beta25 * cblood)
-    d/dt(spinal_cord_slab31) <- -k2 * spinal_cord_slab31 + g12 * (c_csf31 - beta12 * c_sc31) - g25 * (c_sc31 - beta25 * cblood)
-    d/dt(spinal_cord_slab32) <- -k2 * spinal_cord_slab32 + g12 * (c_csf32 - beta12 * c_sc32) - g25 * (c_sc32 - beta25 * cblood)
-    d/dt(spinal_cord_slab33) <- -k2 * spinal_cord_slab33 + g12 * (c_csf33 - beta12 * c_sc33) - g25 * (c_sc33 - beta25 * cblood)
-    d/dt(spinal_cord_slab34) <- -k2 * spinal_cord_slab34 + g12 * (c_csf34 - beta12 * c_sc34) - g25 * (c_sc34 - beta25 * cblood)
-    d/dt(spinal_cord_slab35) <- -k2 * spinal_cord_slab35 + g12 * (c_csf35 - beta12 * c_sc35) - g25 * (c_sc35 - beta25 * cblood)
-    d/dt(spinal_cord_slab36) <- -k2 * spinal_cord_slab36 + g12 * (c_csf36 - beta12 * c_sc36) - g25 * (c_sc36 - beta25 * cblood)
-    d/dt(spinal_cord_slab37) <- -k2 * spinal_cord_slab37 + g12 * (c_csf37 - beta12 * c_sc37) - g25 * (c_sc37 - beta25 * cblood)
-    d/dt(spinal_cord_slab38) <- -k2 * spinal_cord_slab38 + g12 * (c_csf38 - beta12 * c_sc38) - g25 * (c_sc38 - beta25 * cblood)
-    d/dt(spinal_cord_slab39) <- -k2 * spinal_cord_slab39 + g12 * (c_csf39 - beta12 * c_sc39) - g25 * (c_sc39 - beta25 * cblood)
-    d/dt(spinal_cord_slab40) <- -k2 * spinal_cord_slab40 + g12 * (c_csf40 - beta12 * c_sc40) - g25 * (c_sc40 - beta25 * cblood)
-    d/dt(spinal_cord_slab41) <- -k2 * spinal_cord_slab41 + g12 * (c_csf41 - beta12 * c_sc41) - g25 * (c_sc41 - beta25 * cblood)
-    d/dt(spinal_cord_slab42) <- -k2 * spinal_cord_slab42 + g12 * (c_csf42 - beta12 * c_sc42) - g25 * (c_sc42 - beta25 * cblood)
-    d/dt(spinal_cord_slab43) <- -k2 * spinal_cord_slab43 + g12 * (c_csf43 - beta12 * c_sc43) - g25 * (c_sc43 - beta25 * cblood)
-    d/dt(spinal_cord_slab44) <- -k2 * spinal_cord_slab44 + g12 * (c_csf44 - beta12 * c_sc44) - g25 * (c_sc44 - beta25 * cblood)
-    d/dt(spinal_cord_slab45) <- -k2 * spinal_cord_slab45 + g12 * (c_csf45 - beta12 * c_sc45) - g25 * (c_sc45 - beta25 * cblood)
-    d/dt(spinal_cord_slab46) <- -k2 * spinal_cord_slab46 + g12 * (c_csf46 - beta12 * c_sc46) - g25 * (c_sc46 - beta25 * cblood)
-    d/dt(spinal_cord_slab47) <- -k2 * spinal_cord_slab47 + g12 * (c_csf47 - beta12 * c_sc47) - g25 * (c_sc47 - beta25 * cblood)
-    d/dt(spinal_cord_slab48) <- -k2 * spinal_cord_slab48 + g12 * (c_csf48 - beta12 * c_sc48) - g25 * (c_sc48 - beta25 * cblood)
-    d/dt(spinal_cord_slab49) <- -k2 * spinal_cord_slab49 + g12 * (c_csf49 - beta12 * c_sc49) - g25 * (c_sc49 - beta25 * cblood)
-    d/dt(spinal_cord_slab50) <- -k2 * spinal_cord_slab50 + g12 * (c_csf50 - beta12 * c_sc50) - g25 * (c_sc50 - beta25 * cblood)
-    d/dt(spinal_cord_slab51) <- -k2 * spinal_cord_slab51 + g12 * (c_csf51 - beta12 * c_sc51) - g25 * (c_sc51 - beta25 * cblood)
-    d/dt(spinal_cord_slab52) <- -k2 * spinal_cord_slab52 + g12 * (c_csf52 - beta12 * c_sc52) - g25 * (c_sc52 - beta25 * cblood)
-    d/dt(spinal_cord_slab53) <- -k2 * spinal_cord_slab53 + g12 * (c_csf53 - beta12 * c_sc53) - g25 * (c_sc53 - beta25 * cblood)
-    d/dt(spinal_cord_slab54) <- -k2 * spinal_cord_slab54 + g12 * (c_csf54 - beta12 * c_sc54) - g25 * (c_sc54 - beta25 * cblood)
-    d/dt(spinal_cord_slab55) <- -k2 * spinal_cord_slab55 + g12 * (c_csf55 - beta12 * c_sc55) - g25 * (c_sc55 - beta25 * cblood)
-    d/dt(spinal_cord_slab56) <- -k2 * spinal_cord_slab56 + g12 * (c_csf56 - beta12 * c_sc56) - g25 * (c_sc56 - beta25 * cblood)
-    d/dt(spinal_cord_slab57) <- -k2 * spinal_cord_slab57 + g12 * (c_csf57 - beta12 * c_sc57) - g25 * (c_sc57 - beta25 * cblood)
-    d/dt(spinal_cord_slab58) <- -k2 * spinal_cord_slab58 + g12 * (c_csf58 - beta12 * c_sc58) - g25 * (c_sc58 - beta25 * cblood)
-    d/dt(spinal_cord_slab59) <- -k2 * spinal_cord_slab59 + g12 * (c_csf59 - beta12 * c_sc59) - g25 * (c_sc59 - beta25 * cblood)
-    d/dt(spinal_cord_slab60) <- -k2 * spinal_cord_slab60 + g12 * (c_csf60 - beta12 * c_sc60) - g25 * (c_sc60 - beta25 * cblood)
-    d/dt(spinal_cord_slab61) <- -k2 * spinal_cord_slab61 + g12 * (c_csf61 - beta12 * c_sc61) - g25 * (c_sc61 - beta25 * cblood)
-    d/dt(spinal_cord_slab62) <- -k2 * spinal_cord_slab62 + g12 * (c_csf62 - beta12 * c_sc62) - g25 * (c_sc62 - beta25 * cblood)
-    d/dt(spinal_cord_slab63) <- -k2 * spinal_cord_slab63 + g12 * (c_csf63 - beta12 * c_sc63) - g25 * (c_sc63 - beta25 * cblood)
-    d/dt(spinal_cord_slab64) <- -k2 * spinal_cord_slab64 + g12 * (c_csf64 - beta12 * c_sc64) - g25 * (c_sc64 - beta25 * cblood)
-    d/dt(spinal_cord_slab65) <- -k2 * spinal_cord_slab65 + g12 * (c_csf65 - beta12 * c_sc65) - g25 * (c_sc65 - beta25 * cblood)
-    d/dt(spinal_cord_slab66) <- -k2 * spinal_cord_slab66 + g12 * (c_csf66 - beta12 * c_sc66) - g25 * (c_sc66 - beta25 * cblood)
-    d/dt(spinal_cord_slab67) <- -k2 * spinal_cord_slab67 + g12 * (c_csf67 - beta12 * c_sc67) - g25 * (c_sc67 - beta25 * cblood)
-    d/dt(spinal_cord_slab68) <- -k2 * spinal_cord_slab68 + g12 * (c_csf68 - beta12 * c_sc68) - g25 * (c_sc68 - beta25 * cblood)
-    d/dt(spinal_cord_slab69) <- -k2 * spinal_cord_slab69 + g12 * (c_csf69 - beta12 * c_sc69) - g25 * (c_sc69 - beta25 * cblood)
-    d/dt(spinal_cord_slab70) <- -k2 * spinal_cord_slab70 + g12 * (c_csf70 - beta12 * c_sc70) - g25 * (c_sc70 - beta25 * cblood)
-    d/dt(spinal_cord_slab71) <- -k2 * spinal_cord_slab71 + g12 * (c_csf71 - beta12 * c_sc71) - g25 * (c_sc71 - beta25 * cblood)
-    d/dt(spinal_cord_slab72) <- -k2 * spinal_cord_slab72 + g12 * (c_csf72 - beta12 * c_sc72) - g25 * (c_sc72 - beta25 * cblood)
-    d/dt(spinal_cord_slab73) <- -k2 * spinal_cord_slab73 + g12 * (c_csf73 - beta12 * c_sc73) - g25 * (c_sc73 - beta25 * cblood)
-    d/dt(spinal_cord_slab74) <- -k2 * spinal_cord_slab74 + g12 * (c_csf74 - beta12 * c_sc74) - g25 * (c_sc74 - beta25 * cblood)
-    d/dt(spinal_cord_slab75) <- -k2 * spinal_cord_slab75 + g12 * (c_csf75 - beta12 * c_sc75) - g25 * (c_sc75 - beta25 * cblood)
-    d/dt(spinal_cord_slab76) <- -k2 * spinal_cord_slab76 + g12 * (c_csf76 - beta12 * c_sc76) - g25 * (c_sc76 - beta25 * cblood)
-    d/dt(spinal_cord_slab77) <- -k2 * spinal_cord_slab77 + g12 * (c_csf77 - beta12 * c_sc77) - g25 * (c_sc77 - beta25 * cblood)
-    d/dt(spinal_cord_slab78) <- -k2 * spinal_cord_slab78 + g12 * (c_csf78 - beta12 * c_sc78) - g25 * (c_sc78 - beta25 * cblood)
-    d/dt(spinal_cord_slab79) <- -k2 * spinal_cord_slab79 + g12 * (c_csf79 - beta12 * c_sc79) - g25 * (c_sc79 - beta25 * cblood)
-    d/dt(spinal_cord_slab80) <- -k2 * spinal_cord_slab80 + g12 * (c_csf80 - beta12 * c_sc80) - g25 * (c_sc80 - beta25 * cblood)
-    d/dt(spinal_cord_slab81) <- -k2 * spinal_cord_slab81 + g12 * (c_csf81 - beta12 * c_sc81) - g25 * (c_sc81 - beta25 * cblood)
-    d/dt(spinal_cord_slab82) <- -k2 * spinal_cord_slab82 + g12 * (c_csf82 - beta12 * c_sc82) - g25 * (c_sc82 - beta25 * cblood)
-    d/dt(spinal_cord_slab83) <- -k2 * spinal_cord_slab83 + g12 * (c_csf83 - beta12 * c_sc83) - g25 * (c_sc83 - beta25 * cblood)
-    d/dt(spinal_cord_slab84) <- -k2 * spinal_cord_slab84 + g12 * (c_csf84 - beta12 * c_sc84) - g25 * (c_sc84 - beta25 * cblood)
-    d/dt(spinal_cord_slab85) <- -k2 * spinal_cord_slab85 + g12 * (c_csf85 - beta12 * c_sc85) - g25 * (c_sc85 - beta25 * cblood)
-    d/dt(spinal_cord_slab86) <- -k2 * spinal_cord_slab86 + g12 * (c_csf86 - beta12 * c_sc86) - g25 * (c_sc86 - beta25 * cblood)
-    d/dt(spinal_cord_slab87) <- -k2 * spinal_cord_slab87 + g12 * (c_csf87 - beta12 * c_sc87) - g25 * (c_sc87 - beta25 * cblood)
-    d/dt(spinal_cord_slab88) <- -k2 * spinal_cord_slab88 + g12 * (c_csf88 - beta12 * c_sc88) - g25 * (c_sc88 - beta25 * cblood)
-    d/dt(spinal_cord_slab89) <- -k2 * spinal_cord_slab89 + g12 * (c_csf89 - beta12 * c_sc89) - g25 * (c_sc89 - beta25 * cblood)
-    d/dt(spinal_cord_slab90) <- -k2 * spinal_cord_slab90 + g12 * (c_csf90 - beta12 * c_sc90) - g25 * (c_sc90 - beta25 * cblood)
-    d/dt(spinal_cord_slab91) <- -k2 * spinal_cord_slab91 + g12 * (c_csf91 - beta12 * c_sc91) - g25 * (c_sc91 - beta25 * cblood)
-    d/dt(spinal_cord_slab92) <- -k2 * spinal_cord_slab92 + g12 * (c_csf92 - beta12 * c_sc92) - g25 * (c_sc92 - beta25 * cblood)
-    d/dt(spinal_cord_slab93) <- -k2 * spinal_cord_slab93 + g12 * (c_csf93 - beta12 * c_sc93) - g25 * (c_sc93 - beta25 * cblood)
-    d/dt(spinal_cord_slab94) <- -k2 * spinal_cord_slab94 + g12 * (c_csf94 - beta12 * c_sc94) - g25 * (c_sc94 - beta25 * cblood)
-    d/dt(spinal_cord_slab95) <- -k2 * spinal_cord_slab95 + g12 * (c_csf95 - beta12 * c_sc95) - g25 * (c_sc95 - beta25 * cblood)
-    d/dt(spinal_cord_slab96) <- -k2 * spinal_cord_slab96 + g12 * (c_csf96 - beta12 * c_sc96) - g25 * (c_sc96 - beta25 * cblood)
-    d/dt(spinal_cord_slab97) <- -k2 * spinal_cord_slab97 + g12 * (c_csf97 - beta12 * c_sc97) - g25 * (c_sc97 - beta25 * cblood)
-    d/dt(spinal_cord_slab98) <- -k2 * spinal_cord_slab98 + g12 * (c_csf98 - beta12 * c_sc98) - g25 * (c_sc98 - beta25 * cblood)
-    d/dt(spinal_cord_slab99) <- -k2 * spinal_cord_slab99 + g12 * (c_csf99 - beta12 * c_sc99) - g25 * (c_sc99 - beta25 * cblood)
-    d/dt(spinal_cord_slab100) <- -k2 * spinal_cord_slab100 + g12 * (c_csf100 - beta12 * c_sc100) - g25 * (c_sc100 - beta25 * cblood)
+    d/dt(spinal_cord_slab1) <- -kel_spinal_cord * spinal_cord_slab1 + g12 * (c_csf1 - stickiness_csf_spinal_spinal_cord * c_sc1) - g25 * (c_sc1 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab2) <- -kel_spinal_cord * spinal_cord_slab2 + g12 * (c_csf2 - stickiness_csf_spinal_spinal_cord * c_sc2) - g25 * (c_sc2 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab3) <- -kel_spinal_cord * spinal_cord_slab3 + g12 * (c_csf3 - stickiness_csf_spinal_spinal_cord * c_sc3) - g25 * (c_sc3 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab4) <- -kel_spinal_cord * spinal_cord_slab4 + g12 * (c_csf4 - stickiness_csf_spinal_spinal_cord * c_sc4) - g25 * (c_sc4 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab5) <- -kel_spinal_cord * spinal_cord_slab5 + g12 * (c_csf5 - stickiness_csf_spinal_spinal_cord * c_sc5) - g25 * (c_sc5 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab6) <- -kel_spinal_cord * spinal_cord_slab6 + g12 * (c_csf6 - stickiness_csf_spinal_spinal_cord * c_sc6) - g25 * (c_sc6 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab7) <- -kel_spinal_cord * spinal_cord_slab7 + g12 * (c_csf7 - stickiness_csf_spinal_spinal_cord * c_sc7) - g25 * (c_sc7 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab8) <- -kel_spinal_cord * spinal_cord_slab8 + g12 * (c_csf8 - stickiness_csf_spinal_spinal_cord * c_sc8) - g25 * (c_sc8 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab9) <- -kel_spinal_cord * spinal_cord_slab9 + g12 * (c_csf9 - stickiness_csf_spinal_spinal_cord * c_sc9) - g25 * (c_sc9 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab10) <- -kel_spinal_cord * spinal_cord_slab10 + g12 * (c_csf10 - stickiness_csf_spinal_spinal_cord * c_sc10) - g25 * (c_sc10 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab11) <- -kel_spinal_cord * spinal_cord_slab11 + g12 * (c_csf11 - stickiness_csf_spinal_spinal_cord * c_sc11) - g25 * (c_sc11 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab12) <- -kel_spinal_cord * spinal_cord_slab12 + g12 * (c_csf12 - stickiness_csf_spinal_spinal_cord * c_sc12) - g25 * (c_sc12 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab13) <- -kel_spinal_cord * spinal_cord_slab13 + g12 * (c_csf13 - stickiness_csf_spinal_spinal_cord * c_sc13) - g25 * (c_sc13 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab14) <- -kel_spinal_cord * spinal_cord_slab14 + g12 * (c_csf14 - stickiness_csf_spinal_spinal_cord * c_sc14) - g25 * (c_sc14 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab15) <- -kel_spinal_cord * spinal_cord_slab15 + g12 * (c_csf15 - stickiness_csf_spinal_spinal_cord * c_sc15) - g25 * (c_sc15 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab16) <- -kel_spinal_cord * spinal_cord_slab16 + g12 * (c_csf16 - stickiness_csf_spinal_spinal_cord * c_sc16) - g25 * (c_sc16 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab17) <- -kel_spinal_cord * spinal_cord_slab17 + g12 * (c_csf17 - stickiness_csf_spinal_spinal_cord * c_sc17) - g25 * (c_sc17 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab18) <- -kel_spinal_cord * spinal_cord_slab18 + g12 * (c_csf18 - stickiness_csf_spinal_spinal_cord * c_sc18) - g25 * (c_sc18 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab19) <- -kel_spinal_cord * spinal_cord_slab19 + g12 * (c_csf19 - stickiness_csf_spinal_spinal_cord * c_sc19) - g25 * (c_sc19 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab20) <- -kel_spinal_cord * spinal_cord_slab20 + g12 * (c_csf20 - stickiness_csf_spinal_spinal_cord * c_sc20) - g25 * (c_sc20 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab21) <- -kel_spinal_cord * spinal_cord_slab21 + g12 * (c_csf21 - stickiness_csf_spinal_spinal_cord * c_sc21) - g25 * (c_sc21 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab22) <- -kel_spinal_cord * spinal_cord_slab22 + g12 * (c_csf22 - stickiness_csf_spinal_spinal_cord * c_sc22) - g25 * (c_sc22 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab23) <- -kel_spinal_cord * spinal_cord_slab23 + g12 * (c_csf23 - stickiness_csf_spinal_spinal_cord * c_sc23) - g25 * (c_sc23 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab24) <- -kel_spinal_cord * spinal_cord_slab24 + g12 * (c_csf24 - stickiness_csf_spinal_spinal_cord * c_sc24) - g25 * (c_sc24 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab25) <- -kel_spinal_cord * spinal_cord_slab25 + g12 * (c_csf25 - stickiness_csf_spinal_spinal_cord * c_sc25) - g25 * (c_sc25 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab26) <- -kel_spinal_cord * spinal_cord_slab26 + g12 * (c_csf26 - stickiness_csf_spinal_spinal_cord * c_sc26) - g25 * (c_sc26 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab27) <- -kel_spinal_cord * spinal_cord_slab27 + g12 * (c_csf27 - stickiness_csf_spinal_spinal_cord * c_sc27) - g25 * (c_sc27 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab28) <- -kel_spinal_cord * spinal_cord_slab28 + g12 * (c_csf28 - stickiness_csf_spinal_spinal_cord * c_sc28) - g25 * (c_sc28 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab29) <- -kel_spinal_cord * spinal_cord_slab29 + g12 * (c_csf29 - stickiness_csf_spinal_spinal_cord * c_sc29) - g25 * (c_sc29 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab30) <- -kel_spinal_cord * spinal_cord_slab30 + g12 * (c_csf30 - stickiness_csf_spinal_spinal_cord * c_sc30) - g25 * (c_sc30 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab31) <- -kel_spinal_cord * spinal_cord_slab31 + g12 * (c_csf31 - stickiness_csf_spinal_spinal_cord * c_sc31) - g25 * (c_sc31 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab32) <- -kel_spinal_cord * spinal_cord_slab32 + g12 * (c_csf32 - stickiness_csf_spinal_spinal_cord * c_sc32) - g25 * (c_sc32 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab33) <- -kel_spinal_cord * spinal_cord_slab33 + g12 * (c_csf33 - stickiness_csf_spinal_spinal_cord * c_sc33) - g25 * (c_sc33 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab34) <- -kel_spinal_cord * spinal_cord_slab34 + g12 * (c_csf34 - stickiness_csf_spinal_spinal_cord * c_sc34) - g25 * (c_sc34 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab35) <- -kel_spinal_cord * spinal_cord_slab35 + g12 * (c_csf35 - stickiness_csf_spinal_spinal_cord * c_sc35) - g25 * (c_sc35 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab36) <- -kel_spinal_cord * spinal_cord_slab36 + g12 * (c_csf36 - stickiness_csf_spinal_spinal_cord * c_sc36) - g25 * (c_sc36 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab37) <- -kel_spinal_cord * spinal_cord_slab37 + g12 * (c_csf37 - stickiness_csf_spinal_spinal_cord * c_sc37) - g25 * (c_sc37 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab38) <- -kel_spinal_cord * spinal_cord_slab38 + g12 * (c_csf38 - stickiness_csf_spinal_spinal_cord * c_sc38) - g25 * (c_sc38 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab39) <- -kel_spinal_cord * spinal_cord_slab39 + g12 * (c_csf39 - stickiness_csf_spinal_spinal_cord * c_sc39) - g25 * (c_sc39 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab40) <- -kel_spinal_cord * spinal_cord_slab40 + g12 * (c_csf40 - stickiness_csf_spinal_spinal_cord * c_sc40) - g25 * (c_sc40 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab41) <- -kel_spinal_cord * spinal_cord_slab41 + g12 * (c_csf41 - stickiness_csf_spinal_spinal_cord * c_sc41) - g25 * (c_sc41 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab42) <- -kel_spinal_cord * spinal_cord_slab42 + g12 * (c_csf42 - stickiness_csf_spinal_spinal_cord * c_sc42) - g25 * (c_sc42 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab43) <- -kel_spinal_cord * spinal_cord_slab43 + g12 * (c_csf43 - stickiness_csf_spinal_spinal_cord * c_sc43) - g25 * (c_sc43 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab44) <- -kel_spinal_cord * spinal_cord_slab44 + g12 * (c_csf44 - stickiness_csf_spinal_spinal_cord * c_sc44) - g25 * (c_sc44 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab45) <- -kel_spinal_cord * spinal_cord_slab45 + g12 * (c_csf45 - stickiness_csf_spinal_spinal_cord * c_sc45) - g25 * (c_sc45 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab46) <- -kel_spinal_cord * spinal_cord_slab46 + g12 * (c_csf46 - stickiness_csf_spinal_spinal_cord * c_sc46) - g25 * (c_sc46 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab47) <- -kel_spinal_cord * spinal_cord_slab47 + g12 * (c_csf47 - stickiness_csf_spinal_spinal_cord * c_sc47) - g25 * (c_sc47 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab48) <- -kel_spinal_cord * spinal_cord_slab48 + g12 * (c_csf48 - stickiness_csf_spinal_spinal_cord * c_sc48) - g25 * (c_sc48 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab49) <- -kel_spinal_cord * spinal_cord_slab49 + g12 * (c_csf49 - stickiness_csf_spinal_spinal_cord * c_sc49) - g25 * (c_sc49 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab50) <- -kel_spinal_cord * spinal_cord_slab50 + g12 * (c_csf50 - stickiness_csf_spinal_spinal_cord * c_sc50) - g25 * (c_sc50 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab51) <- -kel_spinal_cord * spinal_cord_slab51 + g12 * (c_csf51 - stickiness_csf_spinal_spinal_cord * c_sc51) - g25 * (c_sc51 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab52) <- -kel_spinal_cord * spinal_cord_slab52 + g12 * (c_csf52 - stickiness_csf_spinal_spinal_cord * c_sc52) - g25 * (c_sc52 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab53) <- -kel_spinal_cord * spinal_cord_slab53 + g12 * (c_csf53 - stickiness_csf_spinal_spinal_cord * c_sc53) - g25 * (c_sc53 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab54) <- -kel_spinal_cord * spinal_cord_slab54 + g12 * (c_csf54 - stickiness_csf_spinal_spinal_cord * c_sc54) - g25 * (c_sc54 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab55) <- -kel_spinal_cord * spinal_cord_slab55 + g12 * (c_csf55 - stickiness_csf_spinal_spinal_cord * c_sc55) - g25 * (c_sc55 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab56) <- -kel_spinal_cord * spinal_cord_slab56 + g12 * (c_csf56 - stickiness_csf_spinal_spinal_cord * c_sc56) - g25 * (c_sc56 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab57) <- -kel_spinal_cord * spinal_cord_slab57 + g12 * (c_csf57 - stickiness_csf_spinal_spinal_cord * c_sc57) - g25 * (c_sc57 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab58) <- -kel_spinal_cord * spinal_cord_slab58 + g12 * (c_csf58 - stickiness_csf_spinal_spinal_cord * c_sc58) - g25 * (c_sc58 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab59) <- -kel_spinal_cord * spinal_cord_slab59 + g12 * (c_csf59 - stickiness_csf_spinal_spinal_cord * c_sc59) - g25 * (c_sc59 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab60) <- -kel_spinal_cord * spinal_cord_slab60 + g12 * (c_csf60 - stickiness_csf_spinal_spinal_cord * c_sc60) - g25 * (c_sc60 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab61) <- -kel_spinal_cord * spinal_cord_slab61 + g12 * (c_csf61 - stickiness_csf_spinal_spinal_cord * c_sc61) - g25 * (c_sc61 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab62) <- -kel_spinal_cord * spinal_cord_slab62 + g12 * (c_csf62 - stickiness_csf_spinal_spinal_cord * c_sc62) - g25 * (c_sc62 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab63) <- -kel_spinal_cord * spinal_cord_slab63 + g12 * (c_csf63 - stickiness_csf_spinal_spinal_cord * c_sc63) - g25 * (c_sc63 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab64) <- -kel_spinal_cord * spinal_cord_slab64 + g12 * (c_csf64 - stickiness_csf_spinal_spinal_cord * c_sc64) - g25 * (c_sc64 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab65) <- -kel_spinal_cord * spinal_cord_slab65 + g12 * (c_csf65 - stickiness_csf_spinal_spinal_cord * c_sc65) - g25 * (c_sc65 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab66) <- -kel_spinal_cord * spinal_cord_slab66 + g12 * (c_csf66 - stickiness_csf_spinal_spinal_cord * c_sc66) - g25 * (c_sc66 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab67) <- -kel_spinal_cord * spinal_cord_slab67 + g12 * (c_csf67 - stickiness_csf_spinal_spinal_cord * c_sc67) - g25 * (c_sc67 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab68) <- -kel_spinal_cord * spinal_cord_slab68 + g12 * (c_csf68 - stickiness_csf_spinal_spinal_cord * c_sc68) - g25 * (c_sc68 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab69) <- -kel_spinal_cord * spinal_cord_slab69 + g12 * (c_csf69 - stickiness_csf_spinal_spinal_cord * c_sc69) - g25 * (c_sc69 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab70) <- -kel_spinal_cord * spinal_cord_slab70 + g12 * (c_csf70 - stickiness_csf_spinal_spinal_cord * c_sc70) - g25 * (c_sc70 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab71) <- -kel_spinal_cord * spinal_cord_slab71 + g12 * (c_csf71 - stickiness_csf_spinal_spinal_cord * c_sc71) - g25 * (c_sc71 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab72) <- -kel_spinal_cord * spinal_cord_slab72 + g12 * (c_csf72 - stickiness_csf_spinal_spinal_cord * c_sc72) - g25 * (c_sc72 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab73) <- -kel_spinal_cord * spinal_cord_slab73 + g12 * (c_csf73 - stickiness_csf_spinal_spinal_cord * c_sc73) - g25 * (c_sc73 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab74) <- -kel_spinal_cord * spinal_cord_slab74 + g12 * (c_csf74 - stickiness_csf_spinal_spinal_cord * c_sc74) - g25 * (c_sc74 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab75) <- -kel_spinal_cord * spinal_cord_slab75 + g12 * (c_csf75 - stickiness_csf_spinal_spinal_cord * c_sc75) - g25 * (c_sc75 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab76) <- -kel_spinal_cord * spinal_cord_slab76 + g12 * (c_csf76 - stickiness_csf_spinal_spinal_cord * c_sc76) - g25 * (c_sc76 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab77) <- -kel_spinal_cord * spinal_cord_slab77 + g12 * (c_csf77 - stickiness_csf_spinal_spinal_cord * c_sc77) - g25 * (c_sc77 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab78) <- -kel_spinal_cord * spinal_cord_slab78 + g12 * (c_csf78 - stickiness_csf_spinal_spinal_cord * c_sc78) - g25 * (c_sc78 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab79) <- -kel_spinal_cord * spinal_cord_slab79 + g12 * (c_csf79 - stickiness_csf_spinal_spinal_cord * c_sc79) - g25 * (c_sc79 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab80) <- -kel_spinal_cord * spinal_cord_slab80 + g12 * (c_csf80 - stickiness_csf_spinal_spinal_cord * c_sc80) - g25 * (c_sc80 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab81) <- -kel_spinal_cord * spinal_cord_slab81 + g12 * (c_csf81 - stickiness_csf_spinal_spinal_cord * c_sc81) - g25 * (c_sc81 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab82) <- -kel_spinal_cord * spinal_cord_slab82 + g12 * (c_csf82 - stickiness_csf_spinal_spinal_cord * c_sc82) - g25 * (c_sc82 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab83) <- -kel_spinal_cord * spinal_cord_slab83 + g12 * (c_csf83 - stickiness_csf_spinal_spinal_cord * c_sc83) - g25 * (c_sc83 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab84) <- -kel_spinal_cord * spinal_cord_slab84 + g12 * (c_csf84 - stickiness_csf_spinal_spinal_cord * c_sc84) - g25 * (c_sc84 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab85) <- -kel_spinal_cord * spinal_cord_slab85 + g12 * (c_csf85 - stickiness_csf_spinal_spinal_cord * c_sc85) - g25 * (c_sc85 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab86) <- -kel_spinal_cord * spinal_cord_slab86 + g12 * (c_csf86 - stickiness_csf_spinal_spinal_cord * c_sc86) - g25 * (c_sc86 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab87) <- -kel_spinal_cord * spinal_cord_slab87 + g12 * (c_csf87 - stickiness_csf_spinal_spinal_cord * c_sc87) - g25 * (c_sc87 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab88) <- -kel_spinal_cord * spinal_cord_slab88 + g12 * (c_csf88 - stickiness_csf_spinal_spinal_cord * c_sc88) - g25 * (c_sc88 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab89) <- -kel_spinal_cord * spinal_cord_slab89 + g12 * (c_csf89 - stickiness_csf_spinal_spinal_cord * c_sc89) - g25 * (c_sc89 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab90) <- -kel_spinal_cord * spinal_cord_slab90 + g12 * (c_csf90 - stickiness_csf_spinal_spinal_cord * c_sc90) - g25 * (c_sc90 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab91) <- -kel_spinal_cord * spinal_cord_slab91 + g12 * (c_csf91 - stickiness_csf_spinal_spinal_cord * c_sc91) - g25 * (c_sc91 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab92) <- -kel_spinal_cord * spinal_cord_slab92 + g12 * (c_csf92 - stickiness_csf_spinal_spinal_cord * c_sc92) - g25 * (c_sc92 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab93) <- -kel_spinal_cord * spinal_cord_slab93 + g12 * (c_csf93 - stickiness_csf_spinal_spinal_cord * c_sc93) - g25 * (c_sc93 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab94) <- -kel_spinal_cord * spinal_cord_slab94 + g12 * (c_csf94 - stickiness_csf_spinal_spinal_cord * c_sc94) - g25 * (c_sc94 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab95) <- -kel_spinal_cord * spinal_cord_slab95 + g12 * (c_csf95 - stickiness_csf_spinal_spinal_cord * c_sc95) - g25 * (c_sc95 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab96) <- -kel_spinal_cord * spinal_cord_slab96 + g12 * (c_csf96 - stickiness_csf_spinal_spinal_cord * c_sc96) - g25 * (c_sc96 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab97) <- -kel_spinal_cord * spinal_cord_slab97 + g12 * (c_csf97 - stickiness_csf_spinal_spinal_cord * c_sc97) - g25 * (c_sc97 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab98) <- -kel_spinal_cord * spinal_cord_slab98 + g12 * (c_csf98 - stickiness_csf_spinal_spinal_cord * c_sc98) - g25 * (c_sc98 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab99) <- -kel_spinal_cord * spinal_cord_slab99 + g12 * (c_csf99 - stickiness_csf_spinal_spinal_cord * c_sc99) - g25 * (c_sc99 - stickiness_spinal_cord_blood * cblood)
+    d/dt(spinal_cord_slab100) <- -kel_spinal_cord * spinal_cord_slab100 + g12 * (c_csf100 - stickiness_csf_spinal_spinal_cord * c_sc100) - g25 * (c_sc100 - stickiness_spinal_cord_blood * cblood)
 
     # Fluxes from the spatial chains into blood (sum over cells)
     sum_csf <- c_csf1 + c_csf2 + c_csf3 + c_csf4 + c_csf5
@@ -1039,28 +1039,28 @@ Linninger_2023_aso_monkey <- function() {
     sum_sc <- sum_sc + c_sc86 + c_sc87 + c_sc88 + c_sc89 + c_sc90
     sum_sc <- sum_sc + c_sc91 + c_sc92 + c_sc93 + c_sc94 + c_sc95
     sum_sc <- sum_sc + c_sc96 + c_sc97 + c_sc98 + c_sc99 + c_sc100
-    m15 <- g15 * (sum_csf - ncell * beta15 * cblood)
-    m25 <- g25 * (sum_sc - ncell * beta25 * cblood)
-    m34 <- u34 * (cbrain_csf - beta34 * cbrain)
-    m45 <- u45 * (beta45 * cbrain - cblood)
-    m56 <- u56 * (cblood - beta56 * cperiph)
+    m15 <- g15 * (sum_csf - ncell * stickiness_csf_spinal_blood * cblood)
+    m25 <- g25 * (sum_sc - ncell * stickiness_spinal_cord_blood * cblood)
+    m34 <- mass_transfer_csf_cranial_brain * (cbrain_csf - stickiness_csf_cranial_brain * cbrain)
+    m45 <- mass_transfer_brain_blood * (stickiness_brain_blood * cbrain - cblood)
+    m56 <- mass_transfer_blood_peripheral * (cblood - stickiness_blood_peripheral * cperiph)
 
     d/dt(depot) <- -rdrug
     d/dt(infusate_volume) <- -qinf
     # Cranial CSF (Eq. 4), brain (Eq. 5), blood (Eq. 6), peripheral (Eq. 7)
-    d/dt(brain_csf) <- -k3 * brain_csf + m13 + qn * cw100 * c_csf100 - m34
-    d/dt(brain) <- -k4 * brain + m34 - m45
-    d/dt(central) <- -k5 * central + m15 + m25 + m45 - m56
-    d/dt(peripheral1) <- -k6 * peripheral1 + m56
+    d/dt(brain_csf) <- -kel_brain_csf * brain_csf + m13 + qn * cw100 * c_csf100 - m34
+    d/dt(brain) <- -kel_brain * brain + m34 - m45
+    d/dt(central) <- -kel_central * central + m15 + m25 + m45 - m56
+    d/dt(peripheral1) <- -kel_peripheral1 * peripheral1 + m56
 
     # Outputs (ng/mL = 1e6 * mg/mL)
     Cc <- 1e6 * cblood
     Cbrain_csf <- 1e6 * cbrain_csf
     Cbrain <- 1e6 * cbrain
     # Brain sub-regions (Eq. 8): C_i = phi_i * V4 * C4 / V_i
-    Cbrain_pons <- phi_pons * v_brain / v_brain_pons * Cbrain
-    Cbrain_hippocampus <- phi_hippocampus * v_brain / v_brain_hippocampus * Cbrain
-    Cbrain_cerebellum <- phi_cerebellum * v_brain / v_brain_cerebellum * Cbrain
+    Cbrain_pons <- f_brain_amount_pons * v_brain / v_brain_pons * Cbrain
+    Cbrain_hippocampus <- f_brain_amount_hippocampus * v_brain / v_brain_hippocampus * Cbrain
+    Cbrain_cerebellum <- f_brain_amount_cerebellum * v_brain / v_brain_cerebellum * Cbrain
     Cbrain_cortex <- phi_cort * v_brain / v_brain_cortex * Cbrain
     # Segment means over equal thirds of the neuraxis (cells 1-33, 34-67, 68-100)
     s_csf_lumbar <- c_csf1 + c_csf2 + c_csf3 + c_csf4 + c_csf5

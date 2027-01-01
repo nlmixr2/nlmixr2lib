@@ -66,8 +66,8 @@ equations are collected here.
 | `lps_le` (lung-ELF clearance `PSLE`) | 0.00095 L/hr | Table 2, Parameter estimates |
 | `adj_partition_liver` / `kp_sp_adj` / `adj_partition_kidney` / `adj_partition_lung` | 0.66 / 0.65 / 0.44 / 0.38 | Table 2, Parameter estimates |
 | `kp_rest` (rest-of-body partition) | 3.34 | Table 2, Parameter estimates |
-| `fu_lu` (lung unbound fraction) | 0.33 | Table 2, Parameter estimates |
-| `fipa` (IPA bioavailability `FIPA`) | 0.43 | Table 2, Parameter estimates |
+| `fu_lung` (lung unbound fraction) | 0.33 | Table 2, Parameter estimates |
+| `f_intrapulmonary_aerosol` (IPA bioavailability `FIPA`) | 0.43 | Table 2, Parameter estimates |
 | Proportional error (plasma/lung/kidney/spleen/liver/ELF) | 0.65 / 0.90 / 0.86 / 0.68 / 0.89 / 1.0 | Table 2, lower block |
 | Organ volumes and blood flows (mouse) | - | Supplementary Table S1, mouse column |
 | Rodgers-Rowland `Kpu` values | - | Supplementary Mlxtran (RR method) |

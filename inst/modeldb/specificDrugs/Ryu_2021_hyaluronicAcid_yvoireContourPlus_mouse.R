@@ -61,25 +61,27 @@ Ryu_2021_hyaluronicAcid_yvoireContourPlus_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkswelling")
+
   ini({
     # Table 1 prints Kswell in 'day^-1', but the deposited Supplementary Text S1
     # stream initialises KSWELL at 0.0036 and only Kswell x 10^-3 reproduces the Table 2 Tcd and
     # the Figure 4 volume peaks (see the vignette). Kswell is the depot ->
     # subcutaneous first-order transfer, i.e. the canonical absorption rate.
-    lka <- log(1.82e-3); label("Swelling rate constant Kswell (1/day)") # Table 1 'YVOIRE Contour plus' 'Kswell' = 1.82 (RSE 10.2%), read as 1.82 x 10^-3 / day
+    lkswelling <- log(1.82e-3); label("Swelling rate constant Kswell (1/day)") # Table 1 'YVOIRE Contour plus' 'Kswell' = 1.82 (RSE 10.2%), read as 1.82 x 10^-3 / day
     lkdeg <- log(1.47); label("Degradation rate constant Kdeg (1/day)") # Table 1 'YVOIRE Contour plus' 'Kdeg' = 1.47 (RSE 10.7%)
     kdeg_eta_scale <- 1.16; label("Slope scaling the Kswell random effect onto Kdeg (unitless)") # Table 1 'YVOIRE Contour plus' 'Slope' = 1.16 (RSE 14.5%); Equation 2 KDEG = THETA(2)*EXP(THETA(3)*ETA(1))
 
-    etalka ~ 0.060625 # Table 1 'YVOIRE Contour plus' IIV 25% (RSE 38.5%); omega^2 = log(1 + 0.25^2)
+    etalkswelling ~ 0.060625 # Table 1 'YVOIRE Contour plus' IIV 25% (RSE 38.5%); omega^2 = log(1 + 0.25^2)
 
     propSd <- 0.112; label("Proportional residual error (fraction)") # Table 1 'YVOIRE Contour plus' 'Proportional residual variability CV%' = 11.2% (RSE 10.8%)
   })
   model({
-    ka <- exp(lka + etalka)
-    kdeg <- exp(lkdeg + kdeg_eta_scale * etalka)
+    kswelling <- exp(lkswelling + etalkswelling)
+    kdeg <- exp(lkdeg + kdeg_eta_scale * etalkswelling)
 
-    d / dt(depot) <- -ka * depot
-    d / dt(central) <- ka * depot - kdeg * central
+    d / dt(depot) <- -kswelling * depot
+    d / dt(central) <- kswelling * depot - kdeg * central
 
     # Supplementary Text S1 $ERROR: IPRED = A(2), Y = IPRED + IPRED * EPS(1);
     # the subcutaneous amount is the observed filler volume (cm3).

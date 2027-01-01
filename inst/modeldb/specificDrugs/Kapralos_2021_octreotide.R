@@ -34,7 +34,7 @@ Kapralos_2021_octreotide <- function() {
   # the dose amount through podo(depot).
   dosing <- c("depot")
 
-  paper_specific_parameters <- c("logitfburst")
+  paper_specific_parameters <- c("logitfburst", "logitfdel1", "logitfdel2", "mtt1max", "ldmtt2", "ldmtt3")
 
   compartmentData <- list(
     depot = list(analyte = "octreotide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -121,7 +121,7 @@ Kapralos_2021_octreotide <- function() {
     lka <- log(0.27); label("First-order absorption rate constant from the absorption compartment ka (1/h)") # Table 2 ka = 0.27 (RSE 2.2%)
     lcl <- log(32.7); label("Apparent clearance CL/F, cluster 1 (L/h)") # Table 2 CL = 32.7 (RSE 5.8%)
     lvc <- log(15.3); label("Apparent volume of distribution V/F (L)") # Table 2 V = 15.3 (RSE 7.7%)
-    e_mix_early_rel_cl <- -8.61; label("Additive shift in CL/F for the early-release cluster (L/h)") # Table 2 CL 'Cluster effect' = -8.61 (RSE 34%); Equation 7
+    cov_mix_early_rel_cl <- -8.61; label("Additive shift in CL/F for the early-release cluster (L/h)") # Table 2 CL 'Cluster effect' = -8.61 (RSE 34%); Equation 7
 
     # Release fractions: additive log-ratio (multivariate logistic-normal)
     # coordinates u1..u3 of Equation 5, with the fourth (slowest) delayed
@@ -129,19 +129,19 @@ Kapralos_2021_octreotide <- function() {
     logitfburst <- -5.18; label("Log-ratio u1 of the burst fraction to the third-delayed-release fraction (unitless)") # Table 2 YF1 = -5.18 (RSE 1.8%)
     logitfdel1 <- -3.36; label("Log-ratio u2 of the first-delayed-release fraction to the third-delayed-release fraction, cluster 1 (unitless)") # Table 2 YF2 = -3.36 (RSE 7.9%)
     logitfdel2 <- -1.54; label("Log-ratio u3 of the second-delayed-release fraction to the third-delayed-release fraction, cluster 1 (unitless)") # Table 2 YF3 = -1.54 (RSE 2.8%)
-    e_mix_early_rel_logitfdel1 <- 3.06; label("Additive shift in u2 for the early-release cluster (unitless)") # Table 2 YF2 'Cluster effect' = 3.06 (RSE 33%); Equation 7
-    e_mix_early_rel_logitfdel2 <- -0.523; label("Additive shift in u3 for the early-release cluster (unitless)") # Table 2 YF3 'Cluster effect' = -0.523 (RSE 26.8%); Equation 7
+    cov_mix_early_rel_logitfdel1 <- 3.06; label("Additive shift in u2 for the early-release cluster (unitless)") # Table 2 YF2 'Cluster effect' = 3.06 (RSE 33%); Equation 7
+    cov_mix_early_rel_logitfdel2 <- -0.523; label("Additive shift in u3 for the early-release cluster (unitless)") # Table 2 YF3 'Cluster effect' = -0.523 (RSE 26.8%); Equation 7
 
     # Mean transit times (Equations 3 and 4)
     mtt1max <- fixed(300); label("Upper bound of the first delayed-release mean transit time MTT1 (h)") # Section 2.2.4 and Equation 4: 'MTT1 was constrained to 300 h'
-    logitmtt1 <- -0.421; label("Logit of MTT1 / 300 h, YMTT1 (unitless)") # Table 2 YMTT1 = -0.421 (RSE 21.8%); Equation 4
+    logitmtt_release_first <- -0.421; label("Logit of MTT1 / 300 h, YMTT1 (unitless)") # Table 2 YMTT1 = -0.421 (RSE 21.8%); Equation 4
     ldmtt2 <- log(181); label("Increment of MTT2 over MTT1, theta_2 of Equation 3 (h)") # Table 2 'MTT2' = 181 (RSE 3.3%); Equation 3 MTT_j = MTT_(j-1) + theta_j * exp(eta_j)
     ldmtt3 <- log(506); label("Increment of MTT3 over MTT2, theta_3 of Equation 3 (h)") # Table 2 'MTT3' = 506 (RSE 3.8%); Equation 3
 
     # Transit counts of the three delayed releases (Equation 2)
-    lnn1 <- log(3.42); label("Number of transit compartments N1 of the first delayed release (unitless)") # Table 2 N1 = 3.42 (RSE 15%)
-    lnn2 <- log(17.9); label("Number of transit compartments N2 of the second delayed release (unitless)") # Table 2 N2 = 17.9 (RSE 6%)
-    lnn3 <- log(5.08); label("Number of transit compartments N3 of the third delayed release (unitless)") # Table 2 N3 = 5.08 (RSE 5%)
+    lntr_release_first <- log(3.42); label("Number of transit compartments N1 of the first delayed release (unitless)") # Table 2 N1 = 3.42 (RSE 15%)
+    lntr_release_second <- log(17.9); label("Number of transit compartments N2 of the second delayed release (unitless)") # Table 2 N2 = 17.9 (RSE 6%)
+    lntr_release_third <- log(5.08); label("Number of transit compartments N3 of the third delayed release (unitless)") # Table 2 N3 = 5.08 (RSE 5%)
 
     # IIV. Table 2 reports IIV as CV% = sqrt(omega^2) * 100 (Section 2.2.4),
     # i.e. the SD of eta times 100, so omega^2 = (CV/100)^2. No IIV on ka
@@ -152,12 +152,12 @@ Kapralos_2021_octreotide <- function() {
     etalogitfburst ~ 0.083521 # Table 2 IIV YF1 = 28.9% -> 0.289^2 [shrinkage 3.4%]
     etalogitfdel1 ~ 1.658944 # Table 2 IIV YF2 = 128.8% -> 1.288^2 [shrinkage 4%]
     etalogitfdel2 ~ 0.042025 # Table 2 IIV YF3 = 20.5% -> 0.205^2 [shrinkage 30.3%]
-    etalogitmtt1 ~ 0.361201 # Table 2 IIV YMTT1 = 60.1% -> 0.601^2 [shrinkage 12%]
+    etalogitmtt_release_first ~ 0.361201 # Table 2 IIV YMTT1 = 60.1% -> 0.601^2 [shrinkage 12%]
     etaldmtt2 ~ 0.029929 # Table 2 IIV MTT2 = 17.3% -> 0.173^2 [shrinkage 17.6%]
     etaldmtt3 ~ 0.040804 # Table 2 IIV MTT3 = 20.2% -> 0.202^2 [shrinkage 1.7%]
-    etalnn1 ~ 0.506944 # Table 2 IIV N1 = 71.2% -> 0.712^2 [shrinkage 22%]
-    etalnn2 ~ 0.068644 # Table 2 IIV N2 = 26.2% -> 0.262^2 [shrinkage 31.2%]
-    etalnn3 ~ 0.098596 # Table 2 IIV N3 = 31.4% -> 0.314^2 [shrinkage 9.3%]
+    etalntr_release_first ~ 0.506944 # Table 2 IIV N1 = 71.2% -> 0.712^2 [shrinkage 22%]
+    etalntr_release_second ~ 0.068644 # Table 2 IIV N2 = 26.2% -> 0.262^2 [shrinkage 31.2%]
+    etalntr_release_third ~ 0.098596 # Table 2 IIV N3 = 31.4% -> 0.314^2 [shrinkage 9.3%]
 
     # Residual error (combined proportional + additive)
     propSd <- 0.143; label("Proportional residual error (fraction)") # Table 2 'Proportional Residual Error' = 0.143 (RSE 1.3%)
@@ -167,7 +167,7 @@ Kapralos_2021_octreotide <- function() {
     # 1. Disposition. Equation 7 puts the cluster effect on the linear scale of
     #    the typical value; Equation 6 then applies the log-normal eta.
     ka <- exp(lka)
-    cl <- (exp(lcl) + e_mix_early_rel_cl * MIX_EARLY_REL) * exp(etalcl)
+    cl <- (exp(lcl) + cov_mix_early_rel_cl * MIX_EARLY_REL) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
@@ -176,8 +176,8 @@ Kapralos_2021_octreotide <- function() {
     #    (Figure 1); fdel3 is the reference category, so all four lie in (0, 1)
     #    and sum to one.
     u1 <- logitfburst + etalogitfburst
-    u2 <- logitfdel1 + e_mix_early_rel_logitfdel1 * MIX_EARLY_REL + etalogitfdel1
-    u3 <- logitfdel2 + e_mix_early_rel_logitfdel2 * MIX_EARLY_REL + etalogitfdel2
+    u2 <- logitfdel1 + cov_mix_early_rel_logitfdel1 * MIX_EARLY_REL + etalogitfdel1
+    u3 <- logitfdel2 + cov_mix_early_rel_logitfdel2 * MIX_EARLY_REL + etalogitfdel2
     fden <- exp(u1) + exp(u2) + exp(u3) + 1
     fburst <- exp(u1) / fden
     fdel1 <- exp(u2) / fden
@@ -187,20 +187,20 @@ Kapralos_2021_octreotide <- function() {
     # 3. Mean transit times. Equation 4: MTT1 = 300 * e^y / (e^y + 1), y ~ N.
     #    Equation 3: each later MTT is the previous one plus a positive
     #    log-normal increment, which keeps the three releases in order.
-    ymtt1 <- logitmtt1 + etalogitmtt1
-    mtt1 <- mtt1max * exp(ymtt1) / (exp(ymtt1) + 1)
+    ymtt1 <- logitmtt_release_first + etalogitmtt_release_first
+    mtt_release_first <- mtt1max * exp(ymtt1) / (exp(ymtt1) + 1)
     dmtt2 <- exp(ldmtt2 + etaldmtt2)
     dmtt3 <- exp(ldmtt3 + etaldmtt3)
-    mtt2 <- mtt1 + dmtt2
+    mtt2 <- mtt_release_first + dmtt2
     mtt3 <- mtt2 + dmtt3
 
     # 4. Transit counts and rate constants. Figure 1: MTT_i = (n_i + 1) / ktr_i.
-    nn1 <- exp(lnn1 + etalnn1)
-    nn2 <- exp(lnn2 + etalnn2)
-    nn3 <- exp(lnn3 + etalnn3)
-    ktr1 <- (nn1 + 1) / mtt1
-    ktr2 <- (nn2 + 1) / mtt2
-    ktr3 <- (nn3 + 1) / mtt3
+    ntr_release_first <- exp(lntr_release_first + etalntr_release_first)
+    ntr_release_second <- exp(lntr_release_second + etalntr_release_second)
+    ntr_release_third <- exp(lntr_release_third + etalntr_release_third)
+    ktr1 <- (ntr_release_first + 1) / mtt_release_first
+    ktr2 <- (ntr_release_second + 1) / mtt2
+    ktr3 <- (ntr_release_third + 1) / mtt3
 
     # 5. Equation 2, the Savic closed-form transit density with n! replaced by
     #    Stirling's approximation sqrt(2 * pi) * n^(n + 0.5) * exp(-n), kept in
@@ -210,12 +210,12 @@ Kapralos_2021_octreotide <- function() {
     #    is time after the most recent dose; the paper is single-dose.
     tdose <- tad(depot)
     doseamt <- podo(depot)
-    lstir1 <- 0.5 * log(2 * pi) + (nn1 + 0.5) * log(nn1) - nn1
-    lstir2 <- 0.5 * log(2 * pi) + (nn2 + 0.5) * log(nn2) - nn2
-    lstir3 <- 0.5 * log(2 * pi) + (nn3 + 0.5) * log(nn3) - nn3
-    rin1 <- exp(log(ktr1) + nn1 * log(ktr1 * tdose) - ktr1 * tdose - lstir1)
-    rin2 <- exp(log(ktr2) + nn2 * log(ktr2 * tdose) - ktr2 * tdose - lstir2)
-    rin3 <- exp(log(ktr3) + nn3 * log(ktr3 * tdose) - ktr3 * tdose - lstir3)
+    lstir1 <- 0.5 * log(2 * pi) + (ntr_release_first + 0.5) * log(ntr_release_first) - ntr_release_first
+    lstir2 <- 0.5 * log(2 * pi) + (ntr_release_second + 0.5) * log(ntr_release_second) - ntr_release_second
+    lstir3 <- 0.5 * log(2 * pi) + (ntr_release_third + 0.5) * log(ntr_release_third) - ntr_release_third
+    rin1 <- exp(log(ktr1) + ntr_release_first * log(ktr1 * tdose) - ktr1 * tdose - lstir1)
+    rin2 <- exp(log(ktr2) + ntr_release_second * log(ktr2 * tdose) - ktr2 * tdose - lstir2)
+    rin3 <- exp(log(ktr3) + ntr_release_third * log(ktr3 * tdose) - ktr3 * tdose - lstir3)
 
     # 6. ODEs. Equation 1: the absorption compartment receives the weighted
     #    transit inputs and is drained at ka; the burst fraction is the dose

@@ -66,6 +66,8 @@ Smart_2020_emactuzumab_csf1r <- function() {
     )
   )
 
+  paper_specific_compartments <- c("skin_csf1r_macrophagescfb")
+
   ini({
     # Smart 2020 Figure 2b, lower panel ('CSF1R+ macrophage') inset table.
     # Supplement Table S2 is titled for both CD163+ (A) and CSF1R+ (B) but

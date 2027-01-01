@@ -125,9 +125,9 @@ Jun_2020_phenytoin_winterTozer <- function() {
     # model's Eq. 6, so the four binding models of the paper share one
     # parameterisation. CF = 0.276 is kept literally in the expression below.
     lkns      <- log(10 * 0.276 * 2.7); label("Binding proportionality constant Cbound/Cfree at albumin 2.7 g/dL, = 10 x CF x 2.7 (unitless)") # Table 3: CF = 0.276 (RSE 4.69%)
-    e_alb_kns <- fixed(1);              label("Power exponent of (albumin/2.7 g/dL) on Cbound/Cfree, exactly 1 in the Winter-Tozer form (unitless)") # Eq. 1: binding proportional to albumin
+    cov_alb_kns <- fixed(1);              label("Power exponent of (albumin/2.7 g/dL) on Cbound/Cfree, exactly 1 in the Winter-Tozer form (unitless)") # Eq. 1: binding proportional to albumin
 
-    e_wt_vmax <- 2.11; label("Power exponent of (WT/70) on Vmax (unitless)") # Table 3: beta_weight_Vmax = 2.11 (RSE 37.4%); supplement Eq. S4
+    cov_wt_vmax <- 2.11; label("Power exponent of (WT/70) on Vmax (unitless)") # Table 3: beta_weight_Vmax = 2.11 (RSE 37.4%); supplement Eq. S4
 
     # IIV -- Monolix omega is the SD of the log-normal random effect; squared.
     # Because kns = 10 x CF x albumin, the log-normal IIV on CF is the same
@@ -146,9 +146,9 @@ Jun_2020_phenytoin_winterTozer <- function() {
 
     ka   <- exp(lka)
     vc   <- exp(lvc + etalvc)
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm + etalkm)
-    kns  <- exp(lkns + etalkns) * (alb_gdL / 2.7)^e_alb_kns
+    kns  <- exp(lkns + etalkns) * (alb_gdL / 2.7)^cov_alb_kns
 
     # Unbound concentration (central / Vd; see Jun_2020_phenytoin).
     Cc <- central / vc

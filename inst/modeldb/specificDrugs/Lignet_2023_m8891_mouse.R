@@ -15,7 +15,7 @@ Lignet_2023_m8891_mouse <- function() {
   # Met-EF1a is the paper's target-engagement biomarker (uncleaved
   # methionine-elongation-factor-1-alpha in tumour tissue, ug per mg total
   # protein). It is a genuinely paper-mechanistic state with no canonical
-  # analogue in inst/references/compartment-names.md, so it is declared here
+  # analogue in data-raw/registers/compartments/, so it is declared here
   # rather than forced onto a canonical compartment name. The canonical
   # `effect` compartment is already used for the paper's effect compartment
   # Ce (Lignet 2023 Eq. 5 / Fig. 1).

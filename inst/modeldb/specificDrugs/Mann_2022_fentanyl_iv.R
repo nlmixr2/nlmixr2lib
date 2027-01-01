@@ -139,13 +139,13 @@ Mann_2022_fentanyl_iv <- function() {
     label("Inter-compartmental clearance Q2, central <-> peripheral1 (L/min)") # Table S1: Q2 = 0.034 L/s = 2.04 L/min
     lq2  <- log(2.28)
     label("Inter-compartmental clearance Q3, central <-> peripheral2 (L/min)") # Table S1: Q3 = 0.038 L/s = 2.28 L/min
-    lk1  <- fixed(log(0.18))
+    lke0  <- fixed(log(0.18))
     label("Biophase equilibration rate k1; no IIV reported (1/min)") # Table S1: k1 = 0.003 1/s = 0.18/min; reported with omega^2 = 0 (no IIV)
 
     # Fixed allometric exponents (a priori, Algera 2021 / Mann 2022)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL and Q (unitless)")  # Supplement 1 Pharmacokinetic Component: CL = CL_TV * (WT/70)^0.75
-    e_wt_vc  <- fixed(1)
+    cov_wt_vc  <- fixed(1)
     label("Body-weight allometric exponent on V1, V2, V3 (unitless)") # Supplement 1 Pharmacokinetic Component: V = V_TV * (WT/70)
 
     # IIV -- Table S1 reports log-scale variances omega^2 directly. The
@@ -169,13 +169,13 @@ Mann_2022_fentanyl_iv <- function() {
     wt_ratio <- WT / 70
 
     # Individual structural parameters
-    cl  <- exp(lcl  + etalcl)  * wt_ratio^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * wt_ratio^e_wt_vc
-    vp  <- exp(lvp  + etalvp)  * wt_ratio^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc
-    q   <- exp(lq   + etalq)   * wt_ratio^e_wt_cl
-    q2  <- exp(lq2  + etalq2)  * wt_ratio^e_wt_cl
-    k1  <- exp(lk1)
+    cl  <- exp(lcl  + etalcl)  * wt_ratio^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * wt_ratio^cov_wt_vc
+    vp  <- exp(lvp  + etalvp)  * wt_ratio^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
+    q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
+    q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
+    ke0  <- exp(lke0)
 
     # Molecular weight constant for plasma -> molar conversion. Fentanyl
     # free base 336.47 g/mol; the FDA reference implementation uses 336.4
@@ -206,7 +206,7 @@ Mann_2022_fentanyl_iv <- function() {
                           q2 / vp2 * peripheral2
     d/dt(peripheral1) <-  q  / vc * central - q  / vp  * peripheral1
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
 
     # Outputs
     Cc    <- (central / vc) * 1000                                          # plasma fentanyl (ng/mL) = (mg/L) * 1000

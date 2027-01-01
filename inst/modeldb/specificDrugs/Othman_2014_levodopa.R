@@ -86,7 +86,7 @@ Othman_2014_levodopa <- function() {
     lq <- log(6.8); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 2 'Q/F (l h-1) 6.8 (22)'
     lvp <- log(72.9); label("Apparent peripheral volume Vp/F (L)") # Table 2 'Vp/F (l) 72.9 (49)'
     lfdepot <- log(0.97); label("Bioavailability of LCIG relative to oral levodopa-carbidopa (unitless)") # Table 2 'Frel LCIG 0.97 (1)'; 'LC-oral 1 Fixed' is the reference (depot_oral, f = 1)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 2 'WT(kg)/70' on Vc/F; Results 'allometric model with a fixed exponent of 1'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 2 'WT(kg)/70' on Vc/F; Results 'allometric model with a fixed exponent of 1'
 
     # Table 2 footnote: ISV = omega * 100, so omega^2 = (ISV/100)^2;
     # cov(CL, Ktr) = -0.47 * 0.32 * 0.88 = -0.132352
@@ -102,7 +102,7 @@ Othman_2014_levodopa <- function() {
   model({
     ktr <- exp(lktr_oral * ROUTE_ORAL + lktr_intrajejunal * (1 - ROUTE_ORAL) + etalktr)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

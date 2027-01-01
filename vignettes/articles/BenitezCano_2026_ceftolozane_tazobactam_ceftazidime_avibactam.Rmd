@@ -100,7 +100,7 @@ model equations in one place for review.
 |---|---|---|---|---|---|
 | `lvc` (`V1`, L) | `log(13.88)` (RSE 12%) | `log(24.66)` (RSE 12%) | `log(15.53)` (RSE 6%) | `log(24.9)` (RSE 7%) | Table 2, `V1 (L)` |
 | `lcl` (`CL`, L/h) | `log(2.86)` (RSE 6%) | `log(6.08)` (RSE 6%) | `log(3.79)` (RSE 20%) | `log(12.12)` (RSE 11%) | Table 2, `CL (L/h)` |
-| `lrelf` (`EPR`, unitless) | `log(0.51)` (RSE 10%) | `log(0.6)` (RSE 12%) | `log(0.62)` (RSE 10%) | `log(0.43)` (RSE 11%) | Table 2, `EPR`; Equation 2 |
+| `lratio_elf_plasma` (`EPR`, unitless) | `log(0.51)` (RSE 10%) | `log(0.6)` (RSE 12%) | `log(0.62)` (RSE 10%) | `log(0.43)` (RSE 11%) | Table 2, `EPR`; Equation 2 |
 | `etalcl` (variance = `omega^2`) | `0.35^2` = 0.1225 (RSE 26%) | `0.28^2` = 0.0784 (RSE printed `0.28`) | `0.73^2` = 0.5329 (RSE 19%) | `0.42^2` = 0.1764 (RSE 19%) | Table 2, `Omega CL` (Monolix log-scale SD) |
 | `propSd` (plasma prop error) | `0.27` (RSE 10%) | `0.32` (RSE 10%) | `0.25` (RSE 10%) | `0.36` (RSE 10%) | Table 2, `Proportional error` |
 | `propSd_Celf` (ELF prop error) | `fixed(0.27)` | `fixed(0.32)` | `fixed(0.25)` | `fixed(0.36)` | Methods ('Population pharmacokinetic modeling'): ELF RUV fixed to plasma value |

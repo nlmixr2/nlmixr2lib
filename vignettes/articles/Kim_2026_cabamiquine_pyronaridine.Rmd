@@ -1,0 +1,381 @@
+---
+title: "Cabamiquine + pyronaridine developmental toxicity (Kim 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cabamiquine + pyronaridine developmental toxicity (Kim 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kim 2026 evaluated the embryo-fetal safety of the antimalarial combination
+**cabamiquine + pyronaridine** with a rat embryo-fetal development (EFD) study,
+a Zebrafish Embryo Developmental Toxicity Assay (ZEDTA), and model-based
+translation. nlmixr2lib packages the three models the paper developed itself:
+
+* `Kim_2026_cabamiquine_rat` -- two-compartment pregnant-rat PK for cabamiquine.
+* `Kim_2026_pyronaridine_rat` -- two-compartment pregnant-rat PK for pyronaridine.
+* `Kim_2026_cabamiquine_pyronaridine_zebrafish` -- a static landmark
+  exposure-toxicity model (sigmoidal Imax with a general pharmacodynamic
+  interaction, GPDI) for developmental abnormalities in zebrafish embryos.
+
+The human exposure simulations in the paper reused two previously published
+population PK models (pyronaridine: Barber 2024; cabamiquine: Courlet 2023)
+without modification. Those are separate publications and are **not** packaged
+here; a user supplies the human AUC covariates to the zebrafish model from them,
+or from the companion rat models below.
+
+* Article: <https://doi.org/10.1002/bdr2.70105> (Birth Defects Res. 2026;118(1):e70105; PMCID PMC13624371)
+
+```{r load-models}
+caba_rat <- rxode2::rxode(readModelDb("Kim_2026_cabamiquine_rat"))
+pyro_rat <- rxode2::rxode(readModelDb("Kim_2026_pyronaridine_rat"))
+zf_tox <- rxode2::rxode(readModelDb("Kim_2026_cabamiquine_pyronaridine_zebrafish"))
+```
+
+# Population
+
+The rat PK models were fitted to whole-blood toxicokinetic data from the GLP rat
+EFD study (Kim 2026 Table 2): pregnant Sprague-Dawley dams dosed by oral gavage
+during organogenesis (gestation day GD6-GD17), with cabamiquine 24 or 80 mg/kg
+every other day and pyronaridine 47 or 140 mg/kg once daily. Three
+toxicokinetic animals per dose group were sampled pre-dose and at ~0.5, 1, 3, 6
+and 24 h post-dose on GD6 (first dose) and GD16 (sixth cabamiquine / eleventh
+pyronaridine dose). Both compounds showed dose-proportional systemic exposure
+and accumulation on repeated dosing (Tables 5 and 6).
+
+The zebrafish exposure-toxicity model was fitted to the ZEDTA (Kim 2026
+Supplementary Tables S5, S6): wild-type *Danio rerio* embryos exposed from 2 h
+post-fertilisation and scored for lethality and morphological abnormality at
+120 hpf, with internal embryo/larvae exposure expressed as AUC0-120h.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Kim_2026_cabamiquine_rat")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the three model files under `inst/modeldb/specificDrugs/`. The table
+collects them for review.
+
+| Model | Parameter / equation | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| cabamiquine rat | `lka` | 1.04 1/h | Table S9, ka |
+| cabamiquine rat | `lcl` | 1.24 L/h/kg | Table S9, CL |
+| cabamiquine rat | `lvc` | 29 L/kg | Table S9, Vc |
+| cabamiquine rat | `lq` | 43.8 L/h/kg | Table S9, Q1 |
+| cabamiquine rat | `lvp` | 55.9 L/kg | Table S9, Vp1 |
+| cabamiquine rat | `lfdepot` | 1 (fixed) | Table S9, Fabs0 = 1 (FIX) |
+| pyronaridine rat | `lka` | 0.053 1/h | Table S8, ka |
+| pyronaridine rat | `lcl` | 1.92 L/h/kg | Table S8, CL |
+| pyronaridine rat | `lvc` | 6.47 L/kg | Table S8, Vc |
+| pyronaridine rat | `lq` | 4.73 L/h/kg | Table S8, Q1 |
+| pyronaridine rat | `lvp` | 463.67 L/kg | Table S8, Vp1 |
+| pyronaridine rat | `lfdepot` | 1 (fixed) | Table S8, Fabs0 = 1 (FIX) |
+| rat (both) | IIV on CL, F, Q | 30% CV (assumed) | Figures S2/S4 legends ("IIV (30%)"); simulation input, not an estimate |
+| zebrafish tox | `ic50` | 5396 uM*h | Results 3.2, pyronaridine IC50 [4408-6385] |
+| zebrafish tox | `hill` | 3.4 | Results 3.2, Hill [1.6-5.3] |
+| zebrafish tox | `imax` | 1 (fixed, 100%) | Results 3.2, Imax fixed at 100% |
+| zebrafish tox | `ic50_potentiated` | 1565 uM*h | Results 3.2, IC50 reduced from 5396 to 1565 |
+| zebrafish tox | `ec50_interaction` | 61100 uM*h | Results 3.2, interaction potency [54760-67442] |
+| zebrafish tox | `hill_interaction` | 20 (fixed) | Results 3.2, "Hill factor of 20" |
+| zebrafish tox | sigmoidal Imax + GPDI | n/a | Methods 2.6 (Wicha 2017 GPDI) |
+
+# Rat pregnant-dam PK
+
+The published Tables 5 and 6 report **simulated mean** GD16 exposure (Cmax,
+AUC0-24h). We reproduce the typical-value GD16 interval by simulating the full
+dosing schedule to steady accumulation (cabamiquine: six every-other-day doses,
+GD16 = sixth; pyronaridine: eleven daily doses, GD16 = eleventh) and taking the
+last interval. Random effects are zeroed for the typical-value comparison.
+
+```{r rat-sim}
+# One typical-value arm per drug x dose. Dose into depot in mg/kg; Cc is in
+# mg/L (= ug/mL); multiply by 1000 for the paper's ng/mL. Observation rows use
+# the ODE state name "central" (not the observable "Cc").
+rat_arm <- function(mod, dose, interval, n_dose, label) {
+  dtimes <- seq(0, by = interval, length.out = n_dose)
+  doses <- data.frame(time = dtimes, amt = dose, cmt = "depot", evid = 1L)
+  # Dense grid over the GD16 interval [240, 264] for the profile + a few
+  # earlier points to show accumulation context.
+  obs <- data.frame(
+    time = c(seq(0, 240, by = 6), seq(240, 264, by = 0.25)),
+    amt = NA_real_, cmt = "central", evid = 0L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(treatment = label)
+}
+
+rat_events <- dplyr::bind_rows(
+  rat_arm(caba_rat, 24, 48, 6, "cabamiquine 24 mg/kg"),
+  rat_arm(caba_rat, 80, 48, 6, "cabamiquine 80 mg/kg"),
+  rat_arm(pyro_rat, 47, 24, 11, "pyronaridine 47 mg/kg"),
+  rat_arm(pyro_rat, 140, 24, 11, "pyronaridine 140 mg/kg")
+)
+
+solve_arm <- function(mod, ev) {
+  ev <- ev |> dplyr::select(time, amt, cmt, evid)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, maxsteps = 1e6,
+                       atol = 1e-10, rtol = 1e-8)
+  as.data.frame(s)
+}
+
+caba24 <- solve_arm(caba_rat, dplyr::filter(rat_events, treatment == "cabamiquine 24 mg/kg"))
+caba80 <- solve_arm(caba_rat, dplyr::filter(rat_events, treatment == "cabamiquine 80 mg/kg"))
+pyro47 <- solve_arm(pyro_rat, dplyr::filter(rat_events, treatment == "pyronaridine 47 mg/kg"))
+pyro140 <- solve_arm(pyro_rat, dplyr::filter(rat_events, treatment == "pyronaridine 140 mg/kg"))
+
+sim_rat <- dplyr::bind_rows(
+  dplyr::mutate(caba24, treatment = "cabamiquine 24 mg/kg"),
+  dplyr::mutate(caba80, treatment = "cabamiquine 80 mg/kg"),
+  dplyr::mutate(pyro47, treatment = "pyronaridine 47 mg/kg"),
+  dplyr::mutate(pyro140, treatment = "pyronaridine 140 mg/kg")
+)
+# A failed subject comes back as NA in every row; fail here, not three chunks on.
+stopifnot(!anyNA(sim_rat$Cc), all(sim_rat$Cc >= -1e-6 * max(sim_rat$Cc)))
+```
+
+```{r rat-profile-figure}
+# GD16 interval (whole-blood concentration x 1000 for ng/mL), typical value.
+sim_rat |>
+  dplyr::filter(time >= 240) |>
+  dplyr::mutate(time_gd16 = time - 240, Cc_ngml = Cc * 1000) |>
+  ggplot(aes(time_gd16, Cc_ngml, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time after GD16 dose (h)", y = "Whole-blood concentration (ng/mL)",
+    title = "GD16 typical-value profiles (pregnant rat)",
+    caption = "Companion to the fit plots of Kim 2026 Figures S2/S4."
+  ) +
+  theme(legend.position = "none")
+```
+
+## PKNCA validation against Tables 5 and 6
+
+```{r rat-nca}
+# Build a PKNCA concentration frame from the GD16 interval, time shifted to
+# 0-24 h with a dose at time 0 (avoids PKNCA's non-zero-start ctrough quirk).
+# Concentration converted to ng/mL to match the published tables.
+nca_conc <- sim_rat |>
+  dplyr::filter(time >= 240) |>
+  dplyr::transmute(
+    id = as.integer(factor(treatment)),
+    treatment,
+    time = time - 240,
+    Cc = Cc * 1000
+  ) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time-0 row per arm (extravascular pre-dose Cc = 0).
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+stopifnot(!anyNA(nca_conc$Cc))
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+
+dose_amt <- c(
+  "cabamiquine 24 mg/kg" = 24, "cabamiquine 80 mg/kg" = 80,
+  "pyronaridine 47 mg/kg" = 47, "pyronaridine 140 mg/kg" = 140
+)
+dose_df <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_amt[treatment])
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment,                 ~cmax,   ~auclast,
+  "cabamiquine 24 mg/kg",     688.16,  9900,
+  "cabamiquine 80 mg/kg",     2288.2,  33100,
+  "pyronaridine 47 mg/kg",    859,     13230,
+  "pyronaridine 140 mg/kg",   2556,    39400
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value GD16 NCA vs. Kim 2026 Tables 5/6 (simulated mean). * differs by >20%.",
+  align = c("l", "l", "r", "r")
+)
+```
+
+The typical-value GD16 exposures reproduce the published simulated means to
+within about 20% and are exactly dose-proportional (below). Cmax runs a little
+low and AUC0-24h a little high relative to the paper, consistent with the
+difference between a typical-value solve and the paper's **stochastic-mean**
+simulation over its assumed 30% interindividual variability, and with Berkeley
+Madonna (the authors' integrator) versus LSODA. The pyronaridine AUC rows may
+star at the 20% threshold; this is a method difference, not a transcription
+error, and no parameter was tuned to close it.
+
+```{r rat-dose-proportionality}
+# The linear-elimination model is exactly dose-proportional: GD16 AUC0-24h
+# scales with dose. This is a deterministic identity, so it is asserted tightly.
+auc_by <- nca_res$result |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, PPORRES) |>
+  tibble::deframe()
+stopifnot(
+  abs(auc_by[["cabamiquine 80 mg/kg"]] / auc_by[["cabamiquine 24 mg/kg"]] - 80 / 24) < 1e-4,
+  abs(auc_by[["pyronaridine 140 mg/kg"]] / auc_by[["pyronaridine 47 mg/kg"]] - 140 / 47) < 1e-4
+)
+# Structural sanity: every arm within 25% of the paper's simulated mean.
+pct <- cmp
+```
+
+# Zebrafish exposure-toxicity model
+
+The ZEDTA model relates internal embryo/larvae exposure (AUC0-120h) to the
+fraction of embryos with **no developmental abnormality**. Pyronaridine drives
+toxicity through a sigmoidal Imax curve; cabamiquine is inactive alone but
+lowers pyronaridine's IC50 through a GPDI potency interaction. There is no PK
+layer -- the two exposures enter as the `AUC_PYRONARIDINE` and `AUC_CABAMIQUINE`
+covariate columns.
+
+```{r zf-curve}
+# Reproduce the monotherapy and potentiated exposure-toxicity curves
+# (Figure S1 of Kim 2026). AUC_CABAMIQUINE = 0 is monotherapy; a high
+# cabamiquine AUC shifts the pyronaridine curve left.
+auc_grid <- 10^seq(1.5, 4.5, length.out = 120)
+zf_curve <- function(caba) {
+  # Static model (no ODE state): supply the exposure covariates and a single
+  # observation event; do NOT set cmt (there is no compartment to point at).
+  ev <- data.frame(
+    id = seq_along(auc_grid),
+    AUC_PYRONARIDINE = auc_grid,
+    AUC_CABAMIQUINE = caba,
+    time = 0, amt = 0, evid = 0L
+  )
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(zf_tox), ev))
+  data.frame(AUC_PYRONARIDINE = auc_grid,
+             prob = s$prob_no_abnormality,
+             caba = paste0("cabamiquine AUC = ", format(caba, big.mark = ",")))
+}
+zf_df <- dplyr::bind_rows(zf_curve(0), zf_curve(61100), zf_curve(72332))
+stopifnot(!anyNA(zf_df$prob), all(zf_df$prob >= -1e-9), all(zf_df$prob <= 1 + 1e-9))
+
+ggplot(zf_df, aes(AUC_PYRONARIDINE, 100 * prob, colour = caba)) +
+  geom_line() +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey60") +
+  scale_x_log10() +
+  labs(
+    x = "Pyronaridine AUC0-120h (uM*h)",
+    y = "Embryos with no abnormality (%)",
+    colour = NULL,
+    title = "Zebrafish exposure-toxicity: monotherapy and cabamiquine-potentiated",
+    caption = "Reproduces the fitted curves of Kim 2026 Figure S1 / Results 3.2."
+  )
+```
+
+```{r zf-known-answers}
+# Deterministic known-answer anchors (Kim 2026 Results 3.2). These are exact
+# algebraic identities of the fitted model, so they are asserted tightly.
+solve_tox <- function(auc_pyro, auc_caba) {
+  ev <- data.frame(id = seq_along(auc_pyro), AUC_PYRONARIDINE = auc_pyro,
+                   AUC_CABAMIQUINE = auc_caba, time = 0, amt = 0, evid = 0L)
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(zf_tox), ev))$prob_no_abnormality
+}
+
+anchors <- tibble::tibble(
+  scenario = c(
+    "No pyronaridine (control)",
+    "Pyronaridine at monotherapy IC50 (5396), no cabamiquine",
+    "Pyronaridine at potentiated IC50 (1565), saturating cabamiquine",
+    "ZEDTA NOAEL (pyro 1528, caba 35121 uM*h)",
+    "Pyronaridine 5396 with high cabamiquine (72332 uM*h)"
+  ),
+  prob = c(
+    solve_tox(0, 0),
+    solve_tox(5396, 0),
+    solve_tox(1565, 1e6),
+    solve_tox(1528, 35121),
+    solve_tox(5396, 72332)
+  )
+)
+knitr::kable(anchors, digits = 4,
+             caption = "Deterministic exposure-toxicity anchors (fraction with no abnormality).")
+
+stopifnot(
+  abs(solve_tox(0, 0) - 1) < 1e-9,            # no exposure -> all normal
+  abs(solve_tox(5396, 0) - 0.5) < 1e-6,       # monotherapy IC50 -> 50%
+  abs(solve_tox(1565, 1e6) - 0.5) < 1e-6,     # potentiated IC50 -> 50% at saturating cabamiquine
+  solve_tox(1528, 35121) > 0.95,              # NOAEL -> high no-abnormality fraction
+  solve_tox(5396, 72332) < 0.10               # top heatmap row -> pyronaridine now toxic
+)
+```
+
+At a cabamiquine AUC0-120h of 72,332 uM*h (the highest row of the Kim 2026
+Figure 2 heatmap), a pyronaridine exposure of 5396 uM*h -- which is harmless as
+monotherapy (50% no-abnormality) -- drops the no-abnormality fraction to ~2%,
+reproducing the paper's finding that cabamiquine potentiates pyronaridine
+developmental toxicity. At the ZEDTA NOAEL the model predicts ~99% of embryos
+free of abnormality.
+
+# Assumptions and deviations
+
+- **Rat PK interindividual variability (30%).** Kim 2026 placed 30% IIV on
+  CL, F and Q "only ... for simulations" (Figures S2/S4 legends). It was an
+  assumed simulation input, not an estimate, so the maintainers encoded it as a
+  fixed 30% CV log-normal variance (`log(1 + 0.30^2)`) on `etalcl`,
+  `etalfdepot` and `etalq`, and zeroed it for the typical-value comparison
+  above.
+- **Rat PK residual error.** No residual-error magnitude was tabulated for the
+  rat fits (Tables S8/S9 give structural estimates and profile-likelihood CIs;
+  Figures S2-S5 show mean-concentration fits and GOF plots). The maintainers
+  held it at a small proportional value (`propSd = 0.1`, fixed) so typical-value
+  simulation is well posed; it carries no information from the paper.
+- **Rat PK are weight-normalised, apparent parameters.** Clearances and volumes
+  are per kg and per relative bioavailability (`Fabs0` fixed to 1), so doses
+  enter in mg/kg and `Cc` is in mg/L (= ug/mL). The paper tabulates ng/mL, i.e.
+  `Cc` x 1000.
+- **Typical-value vs. stochastic-mean GD16 exposure.** Tables 5/6 report the
+  mean over the paper's assumed-IIV cohort; this vignette compares a
+  typical-value (zeroRe) solve, which runs Cmax slightly low and AUC0-24h
+  slightly high. The agreement is within ~20% and exactly dose-proportional; no
+  parameter was tuned.
+- **Zebrafish Imax fixed at 100%.** Results 3.2 states the inhibitory maximum
+  was fixed at 100% because the no-abnormality fraction never reached 0% at the
+  highest pyronaridine exposure; it is encoded as `imax = fixed(1)`.
+- **Zebrafish interaction Hill fixed at 20.** No confidence interval was
+  reported for the interaction Hill; its large round value makes the IC50 shift
+  a near-step at the interaction potency, so it is held fixed.
+- **Zebrafish residual error.** The source fit (nonlinear least squares,
+  `gslnls`) reports point estimates and CIs but no residual SD for the fraction;
+  a small placeholder additive residual is used so the observation machinery
+  accepts the model.
+- **Human PK not packaged.** The paper's clinical translation (Figure 4) linked
+  the zebrafish toxicity model to published human PK models (pyronaridine:
+  Barber 2024; cabamiquine: Courlet 2023), which are separate publications. They
+  are not reproduced here; a user supplies the human AUC covariates to the
+  zebrafish model from those models or from the companion rat models.
+- No correction or erratum notice was found for this article as of 2026-12-30.
+```

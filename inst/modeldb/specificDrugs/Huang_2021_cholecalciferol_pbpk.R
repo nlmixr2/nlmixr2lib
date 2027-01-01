@@ -34,8 +34,6 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     concentration = "nmol/L"
   )
 
-  paper_specific_parameters <- c("lmclh")
-
   compartmentData <- list(
     depot = list(
       analyte = "cholecalciferol",
@@ -167,9 +165,9 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     label("Vitamin D3 liver:plasma partition coefficient Kpl (unitless)") # Huang 2021 Table 1: Kpl = 1 (fixed)
     lkp_other <- log(0.09)
     label("Vitamin D3 rest-of-body:plasma partition coefficient Kprb (unitless)") # Huang 2021 Table 1: Kprb posterior 0.09 (0.02)
-    lsclh <- log(0.32)
+    lcl_hepatic_single_dose <- log(0.32)
     label("Vitamin D3 hepatic clearance after a single dose SCLH (L/h)") # Huang 2021 Table 1: SCLH posterior 0.32 (0.06); table unit 'h-1', but the ODE multiplies it by a concentration (see vignette)
-    lmclh <- log(0.21)
+    lcl_hepatic_repeated_dose <- log(0.21)
     label("Vitamin D3 hepatic clearance under repeated daily dosing MCLH (L/h)") # Huang 2021 Table 1: MCLH posterior 0.21 (0.004); table unit 'h-1', see vignette
 
     # ---------------------------------------------------------------
@@ -183,7 +181,7 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     label("25(OH)D3 liver:plasma partition coefficient Kp25l (unitless)") # Huang 2021 supplement Final Model ODEs carry Kp25l; value 1 from the deposited Final_model.R (Kp25l=1); not estimated (Table S7 Run009b fits only Kp25rb, C50, gamma, CLmax)
     lkp_other_25d3 <- log(0.54)
     label("25(OH)D3 rest-of-body:plasma partition coefficient Kp25rb (unitless)") # Huang 2021 Table 1: Kp25rb posterior 0.54 (0.15); prior 0.19
-    lc50 <- log(86.3)
+    lec50_cl <- log(86.3)
     label("25(OH)D3 concentration at half-maximal clearance C50 (nmol/L)") # Huang 2021 Table 1: C50 posterior 86.3 (4.23) nmol/L
     lhill <- log(5.64)
     label("Hill exponent of the sigmoidal 25(OH)D3 clearance (unitless)") # Huang 2021 Table 1: gamma posterior 5.64 (1.28)
@@ -213,17 +211,17 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     ka <- exp(lka)
     kp_liver <- exp(lkp_liver)
     kp_other <- exp(lkp_other)
-    sclh <- exp(lsclh)
-    mclh <- exp(lmclh)
+    cl_hepatic_single_dose <- exp(lcl_hepatic_single_dose)
+    cl_hepatic_repeated_dose <- exp(lcl_hepatic_repeated_dose)
     kp_liver_25d3 <- exp(lkp_liver_25d3)
     kp_other_25d3 <- exp(lkp_other_25d3)
-    c50 <- exp(lc50)
+    ec50_cl <- exp(lec50_cl)
     hill <- exp(lhill)
     clmax <- exp(lclmax)
 
     # Supplement: 'For single dose: CLH = SCLH. For repeated dose:
     # CLH = MCLH.'
-    clh <- REGI_QD * mclh + (1 - REGI_QD) * sclh
+    clh <- REGI_QD * cl_hepatic_repeated_dose + (1 - REGI_QD) * cl_hepatic_single_dose
 
     # =================================================================
     # 3. ENDOGENOUS VITAMIN D3 INPUT (supplement Final Model, first
@@ -231,7 +229,7 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     #    25(OH)D3 formation from ENDOG balances 25(OH)D3 clearance at the
     #    baseline concentration.
     # =================================================================
-    endog <- clmax * D25OH_BL^hill / (c50^hill + D25OH_BL^hill) *
+    endog <- clmax * D25OH_BL^hill / (ec50_cl^hill + D25OH_BL^hill) *
       D25OH_BL / fm_25d3
 
     # =================================================================
@@ -260,7 +258,7 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     c25_venous <- venous_25d3 / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
-    cl_25d3 <- clmax * c25_liver^hill / (c50^hill + c25_liver^hill)
+    cl_25d3 <- clmax * c25_liver^hill / (ec50_cl^hill + c25_liver^hill)
 
     d/dt(venous_25d3) <- q_liver * c25_liver + q_other * c25_other -
       q_co * c25_venous

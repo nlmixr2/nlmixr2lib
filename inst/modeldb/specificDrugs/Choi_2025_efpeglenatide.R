@@ -241,7 +241,7 @@ Choi_2025_efpeglenatide <- function() {
     # ---- Dual absorption pathway. Choi 2025 Eq. 7 holds the bolus
     # fraction on the logit scale so it stays in (0, 1) and can carry IIV:
     # BIOA1 = exp(BIOF)/(1 + exp(BIOF)), BIOA2 = 1 - BIOA1.
-    logitffo <- -1.11;   label("Logit of BIOA1, the dose fraction absorbed via the first-order bolus pathway (unitless)")  # Table 3 BIOF = -1.11 (RSE 27.59%); expit(-1.11) = 0.2479, matching the Table 3 derived row 'BIO A1 = 0.248' and its footnote a. The complement BIOA2 = 0.752 (Table 3 footnote b) is the transit-chain fraction.
+    logitf_first_order <- -1.11;   label("Logit of BIOA1, the dose fraction absorbed via the first-order bolus pathway (unitless)")  # Table 3 BIOF = -1.11 (RSE 27.59%); expit(-1.11) = 0.2479, matching the Table 3 derived row 'BIO A1 = 0.248' and its footnote a. The complement BIOA2 = 0.752 (Table 3 footnote b) is the transit-chain fraction.
     lmtt     <- log(2.680); label("Mean transit time of the delayed-absorption transit chain (h)")                            # Table 3 MTT = 2.680 h (RSE 13.47%)
     lntr      <- log(5.520); label("Number of transit compartments N; continuous (unitless)")                                  # Table 3 N = 5.520 (RSE 22.28%); estimated as a continuous quantity via the analytical Savic 2007 input form, so a non-integer value is expected
 
@@ -250,9 +250,9 @@ Choi_2025_efpeglenatide <- function() {
     # the categorical disease-status effect is the ratio of the two typical
     # CL/F values Choi 2025 reports (Eq. 12 switches between them, which is
     # numerically identical to a multiplier for a binary covariate).
-    e_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
-    e_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
-    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
+    cov_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
+    cov_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
+    cov_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
 
     # ---- Inter-individual variability. Choi 2025 Table 3 reports IIV as
     # %CV (table footnote) computed with Eq. 9,
@@ -265,7 +265,7 @@ Choi_2025_efpeglenatide <- function() {
     etalvc       ~ 0.382964  # log(1 + 0.6831^2) -- Table 3 Vc/F IIV 68.31% CV (RSE 18.28%)
     etalvp       ~ 0.060484  # log(1 + 0.2497^2) -- Table 3 Vp/F IIV 24.97% CV (RSE 27.11%)
     etalmtt      ~ 0.193996  # log(1 + 0.4627^2) -- Table 3 MTT IIV 46.27% CV (RSE 37.14% per Table 3; Results 3.1 prints 35.88% for the same term)
-    etalogitffo  ~ 0.370157  # log(1 + 0.6693^2) -- Table 3 'BIO A1' IIV 66.93% CV (RSE 14.6%); additive on the logit scale, which is the stated purpose of the Eq. 7 transformation ('to allow implementation of interindividual variability')
+    etalogitf_first_order  ~ 0.370157  # log(1 + 0.6693^2) -- Table 3 'BIO A1' IIV 66.93% CV (RSE 14.6%); additive on the logit scale, which is the stated purpose of the Eq. 7 transformation ('to allow implementation of interindividual variability')
 
     # ---- Residual error. Choi 2025 Eq. 10 is purely proportional,
     # Y = IPRED*(1 + eps_prop), and Table 3 reports eps_prop = 0.15.
@@ -282,8 +282,8 @@ Choi_2025_efpeglenatide <- function() {
     # ---- Individual parameters. Covariate forms per Choi 2025 Eq. 11
     # (continuous, power, median-normalized) and Eq. 12 (categorical).
     # Reference weight 92 kg per Table 3 and the Discussion.
-    ka  <- exp(lka + etalka) * (WT / 92)^e_wt_ka
-    cl  <- exp(lcl + etalcl) * (WT / 92)^e_wt_cl * e_diab_cl^DIS_DIAB
+    ka  <- exp(lka + etalka) * (WT / 92)^cov_wt_ka
+    cl  <- exp(lcl + etalcl) * (WT / 92)^cov_wt_cl * cov_diab_cl^DIS_DIAB
     vc  <- exp(lvc + etalvc)
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq)
@@ -292,7 +292,7 @@ Choi_2025_efpeglenatide <- function() {
 
     # Bolus (first-order) dose fraction BIOA1; the transit chain carries
     # the complement BIOA2 = 1 - ffo (Choi 2025 Eq. 7).
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     # ---- Micro-constants
     kel <- cl / vc
@@ -306,7 +306,7 @@ Choi_2025_efpeglenatide <- function() {
     #   drains into central at the shared rate ka.
     # central / peripheral1: two-compartment linear disposition with
     #   first-order elimination.
-    d/dt(depot)       <- transit(ntr, mtt, 1 - ffo) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, 1 - f_first_order) - ka * depot
     d/dt(central)     <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
@@ -314,7 +314,7 @@ Choi_2025_efpeglenatide <- function() {
     # administered amount; f(depot) admits only the bolus fraction as a
     # bolus, and transit() supplies (1 - ffo) of the same record amount
     # through the chain. The two arms sum to the whole dose.
-    f(depot) <- ffo
+    f(depot) <- f_first_order
 
     # ---- Observation. central is in mg and vc in L, giving mg/L; x1000
     # converts to the ng/mL of Choi 2025 Figures 2-3 and Methods 2.2.

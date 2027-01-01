@@ -20,7 +20,7 @@ Bian_2026_cd19cart_il6kd <- function() {
       units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Measured on the manufactured CAR-T cell product (not on patient blood), one value per patient. Enters Tmax as a median-normalised power term (CD4CD8_RATIO / 1.95)^e_cd4cd8_tmax; 1.95 is the cohort median of Bian 2026 Table 1 (range 0.05-25.17). Methods state that continuous covariates were centred at their median value; the power form is the Phoenix NLME default for a centred continuous covariate and is the form consistent with the Figure 2 Tmax-eta trend (see vignette Assumptions and deviations).",
+      notes = "Measured on the manufactured CAR-T cell product (not on patient blood), one value per patient. Enters Tmax as a median-normalised power term (CD4CD8_RATIO / 1.95)^cov_cd4cd8_tmax; 1.95 is the cohort median of Bian 2026 Table 1 (range 0.05-25.17). Methods state that continuous covariates were centred at their median value; the power form is the Phoenix NLME default for a centred continuous covariate and is the form consistent with the Figure 2 Tmax-eta trend (see vignette Assumptions and deviations).",
       source_name = "CD4+/CD8+ T Cell ratio"
     )
   )
@@ -52,8 +52,6 @@ Bian_2026_cd19cart_il6kd <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfb")
-
   population <- list(
     species = "human",
     n_subjects = 131,
@@ -76,20 +74,20 @@ Bian_2026_cd19cart_il6kd <- function() {
     # column). Each parameter is constrained positive and carries exponential
     # (log-normal) IIV in Phoenix NLME, so it is held on the log scale here.
     lcmax <- log(46960); label("Maximum CAR transgene level at Tmax (copies/ug)") # Table 2, Cmax = 4.696 x 10^4 copies/ug
-    ltmax <- log(12.950); label("Time to maximal expansion at CD4CD8_RATIO = 1.95 (day)") # Table 2, Tmax = 12.950 days
+    ltpeak_expansion <- log(12.950); label("Time to maximal expansion at CD4CD8_RATIO = 1.95 (day)") # Table 2, Tmax = 12.950 days
     lfoldx <- log(127.480); label("Fold expansion from baseline to Cmax (unitless)") # Table 2, Foldx = 127.480
     lalpha <- log(0.225); label("Rapid contraction rate constant after Tmax (1/day)") # Table 2, Alpha = 0.225 1/day
     lbeta <- fixed(log(0.001)); label("Slow persistence rate constant after Tmax (1/day)") # Table 2, Beta = 0.001 1/day, fixed (Results, CAR-T cellular kinetics)
-    lfb <- log(0.050); label("Fraction of Cmax declining at the slow rate beta (unitless)") # Table 2, FB = 0.050
+    lf_peak_persistent <- log(0.050); label("Fraction of Cmax declining at the slow rate beta (unitless)") # Table 2, FB = 0.050
 
-    e_cd4cd8_tmax <- 0.092; label("Power exponent of product CD4+/CD8+ ratio on Tmax (unitless)") # Table 2, 'Covariate effect on Tmax' CD4+/CD8+ T Cell ratio = 0.092
+    cov_cd4cd8_tpeak_expansion <- 0.092; label("Power exponent of product CD4+/CD8+ ratio on Tmax (unitless)") # Table 2, 'Covariate effect on Tmax' CD4+/CD8+ T Cell ratio = 0.092
 
     # IIV: Table 2 omega values are standard deviations of the exponential
     # random effects (squared here to variances); see vignette for the
     # Figure 2 eta-range check that settles the scale. No IIV on alpha,
     # beta or FB (Results: shrinkage > 0.5).
     etalcmax ~ 1.327104 # Table 2, omega Cmax = 1.152 (SD); 1.152^2
-    etaltmax ~ 0.085264 # Table 2, omega Tmax = 0.292 (SD); 0.292^2
+    etaltpeak_expansion ~ 0.085264 # Table 2, omega Tmax = 0.292 (SD); 0.292^2
     etalfoldx ~ 3.268864 # Table 2, omega Foldx = 1.808 (SD); 1.808^2
 
     # Additive error on natural-log-transformed copies (Equation 7,
@@ -100,24 +98,24 @@ Bian_2026_cd19cart_il6kd <- function() {
   model({
     # Individual parameters (Phoenix exponential random effects)
     cmax <- exp(lcmax + etalcmax)
-    tmax <- exp(ltmax + etaltmax) * (CD4CD8_RATIO / 1.95)^e_cd4cd8_tmax
+    tpeak_expansion <- exp(ltpeak_expansion + etaltpeak_expansion) * (CD4CD8_RATIO / 1.95)^cov_cd4cd8_tpeak_expansion
     foldx <- exp(lfoldx + etalfoldx)
     alpha <- exp(lalpha)
     beta <- exp(lbeta)
-    FB <- exp(lfb)
+    FB <- exp(lf_peak_persistent)
 
     # Derived quantities (Bian 2026 Equations 2-5)
-    rho <- log(foldx) / tmax # Equation 5: Foldx = exp(rho * Tmax)
+    rho <- log(foldx) / tpeak_expansion # Equation 5: Foldx = exp(rho * Tmax)
     R0 <- cmax / foldx # Equation 2: R0 = Cmax / exp(rho * Tmax)
     AA <- cmax * (1 - FB) # Equation 3
     BB <- cmax * FB # Equation 4
 
     # Equation 1: exponential expansion until Tmax, biexponential decline after.
     # t is the time after CAR-T infusion used by the paper (TAD).
-    if (t < tmax) {
+    if (t < tpeak_expansion) {
       Cc <- R0 * exp(rho * t)
     } else {
-      Cc <- AA * exp(-alpha * (t - tmax)) + BB * exp(-beta * (t - tmax))
+      Cc <- AA * exp(-alpha * (t - tpeak_expansion)) + BB * exp(-beta * (t - tpeak_expansion))
     }
 
     Cc ~ lnorm(expSd)

@@ -4,5 +4,9 @@ role: Tumour volume output state in TGI models.
 example_models:
 - oncology_sdm_lobo_2002.R
 - oncology_xenograft_simeoni_2004.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Xia_2025_atovaquone_radiation_mouse.R
+- Xia_2025_atovaquone_radiation_human.R
+- Prokopiou_2015_radiation_nsclc.R
 gloss: canonical TGI tumour-volume output state
 section: Paper-specific PD-endpoint output states

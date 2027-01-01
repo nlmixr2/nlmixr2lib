@@ -86,7 +86,7 @@ Liu_2026_venetoclax_orr <- function() {
     # p = 0.0239. Neither coefficient is printed anywhere in the paper or
     # its supplement.
     #
-    #   logit(p) = logit_ref + e_cav_logit * CAV
+    #   logit(p) = logit_ref + cov_cav_logit * CAV
     #
     # Digitised by the maintainers from the publisher's native-resolution
     # Figure 4 raster: x and y calibrated from the axis ticks, the orange
@@ -100,7 +100,7 @@ Liu_2026_venetoclax_orr <- function() {
 
     logit_ref <- -0.9055; label("Logit of the overall-response probability at zero venetoclax Cave (unitless)")  # Figure 4B fitted curve, digitised; intercept -0.905465 (not printed)
 
-    e_cav_logit <- 0.0006443; label("Log-odds of overall response per 1 ng/mL increase in venetoclax Cave (1/(ng/mL))")  # Figure 4B fitted curve, digitised; slope 0.000644271 per ng/mL (not printed; p = 0.0239 printed in the panel)
+    cov_cav_logit <- 0.0006443; label("Log-odds of overall response per 1 ng/mL increase in venetoclax Cave (1/(ng/mL))")  # Figure 4B fitted curve, digitised; slope 0.000644271 per ng/mL (not printed; p = 0.0239 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -108,7 +108,7 @@ Liu_2026_venetoclax_orr <- function() {
   })
 
   model({
-    logit_orr <- logit_ref + e_cav_logit * CAV
+    logit_orr <- logit_ref + cov_cav_logit * CAV
 
     prob_orr_investigator <- expit(logit_orr)
 

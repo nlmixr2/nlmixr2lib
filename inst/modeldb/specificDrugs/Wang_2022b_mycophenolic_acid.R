@@ -55,12 +55,12 @@ Wang_2022b_mycophenolic_acid <- function() {
     # Results 3.2 final-model equations. CL and V are apparent (CL/F, V/F).
     lka <- log(0.123); label("First-order absorption rate constant ka1 (1/h)") # Table 2: theta_ka1 = 0.123 (RSE 20.5%)
     ld2 <- log(2.90); label("Duration of the zero-order absorption arm Tk02 (h)") # Table 2: theta_Tk02 = 2.90 (RSE 42.1%)
-    lffo <- log(0.553); label("Fraction F of the MPA dose absorbed by the first-order arm (fraction)") # Table 2: theta_F = 0.553 (RSE 6.30%)
+    lf_first_order <- log(0.553); label("Fraction F of the MPA dose absorbed by the first-order arm (fraction)") # Table 2: theta_F = 0.553 (RSE 6.30%)
     ltlag <- log(8.45); label("Lag time of the first-order arm Tlag1 (h)") # Table 2: theta_Tlag1 = 8.45 (RSE 9.30%)
     ldtlag2 <- log(5.78); label("Increment of the zero-order arm lag time over Tlag1, diffTlag2 (h)") # Table 2: theta_diffTlag2 = 5.78 (RSE 18.0%)
     lvc <- log(3.73); label("Apparent volume of distribution V/F (L)") # Table 2: theta_V = 3.73 (RSE 13.0%)
     lcl <- log(4.28); label("Apparent clearance CL/F at BSA = 1.23 m^2 (L/h)") # Table 2: theta_CL = 4.28 (RSE 6.53%)
-    e_bsa_cl <- 1.30; label("Power exponent of BSA / 1.23 on CL/F (unitless)") # Table 2: theta_CL-BSA = 1.30 (RSE 20.4%)
+    cov_bsa_cl <- 1.30; label("Power exponent of BSA / 1.23 on CL/F (unitless)") # Table 2: theta_CL-BSA = 1.30 (RSE 20.4%)
 
     # IIV: Table 2 reports the SD (omega) of each log-normal random effect
     # (Methods 2.2, ln(Pi) = ln(Ppop) + eta_pi with SD omega); the variance
@@ -76,7 +76,7 @@ Wang_2022b_mycophenolic_acid <- function() {
     # (capped), 28.8% lower, and the mean falls 6.4% (0.6308 to 0.5905). The
     # simulated F distribution therefore differs from the fitted log-normal;
     # the total absorbed fraction is fmpa for every child either way.
-    etalffo ~ 0.263169 # Table 2: omega_F1 = 0.513 (SD)
+    etalf_first_order ~ 0.263169 # Table 2: omega_F1 = 0.513 (SD)
     etaltlag ~ 0.331776 # Table 2: omega_Tlag1 = 0.576 (SD)
     etaldtlag2 ~ 0.885481 # Table 2: omega_diffTlag2 = 0.941 (SD)
     etalvc ~ 0.113569 # Table 2: omega_V = 0.337 (SD)
@@ -97,13 +97,13 @@ Wang_2022b_mycophenolic_acid <- function() {
     # F is log-normal as stated in Methods 2.2, kept mu-referenced; the dose
     # split uses the value capped at 1 (see the bound note on etalffo in
     # ini()). The total absorbed fraction is fmpa for every subject.
-    ffo <- exp(lffo + etalffo)
-    ffo_capped <- min(ffo, 1)
+    f_first_order <- exp(lf_first_order + etalf_first_order)
+    ffo_capped <- min(f_first_order, 1)
     tlag <- exp(ltlag + etaltlag)
     dtlag2 <- exp(ldtlag2 + etaldtlag2)
     tlag2 <- tlag + dtlag2
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (BSA / 1.23)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.23)^cov_bsa_cl
 
     kel <- cl / vc
 

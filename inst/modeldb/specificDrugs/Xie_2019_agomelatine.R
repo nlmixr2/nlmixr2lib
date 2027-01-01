@@ -41,7 +41,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
       source_name = "ooc1"
     ),
     OOC2 = list(
@@ -49,7 +49,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc2"
     ),
     OOC3 = list(
@@ -57,7 +57,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc3"
     ),
     OOC4 = list(
@@ -65,7 +65,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc4"
     )
   )
@@ -85,18 +85,34 @@ Xie_2019_agomelatine <- function() {
     notes = "Four-period crossover design (occasions OOC1..OOC4) with IOV on multiple PK parameters. TODO: fill exact demographics from Table 1 of Xie 2019."
   )
 
+  paper_specific_parameters <- c(
+    "ltvk13",
+    "ltvclint",
+    "lratio_pathway_3oh_other",
+    "lratio_pathway_7dm_other",
+    "ltvcl3oh",
+    "ltvcl7dm",
+    "ltvalag",
+    "ltvk23",
+    "ltvalag2",
+    "lvq7dm",
+    "lvv7dm",
+    "lvqalmt",
+    "lvvalmt"
+  )
+
   ini({
     ltvk13 <- log(4.54); label("K13 (1/h)")
-    ltvv4 <- log(64.6); label("V4 (L)")
+    lvc <- log(64.6); label("V4 (L)")
     ltvclint <- log(111000); label("CLint (L/h)")
-    lba3 <- log(exp(-1.78)); label("BA3 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
-    lba4 <- log(exp(-3.95)); label("BA4 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
+    lratio_pathway_3oh_other <- log(exp(-1.78)); label("BA3 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
+    lratio_pathway_7dm_other <- log(exp(-3.95)); label("BA4 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
     ltvcl3oh <- log(44.9); label("CL3OH (L/h)")
     ltvcl7dm <- log(52.9); label("CL7DM (L/h)")
     ltvalag <- log(0.185); label("ALAG1 (h)")
     ltvk23 <- log(4.23); label("K23 (1/h)")
     ltvalag2 <- log(0.305); label("ALAG2 (h)")
-    fpop <- 0.681; label("Typical population fraction of dose absorbed via the primary depot; F1 (unitless)")
+    fdepot <- 0.681; label("Typical population fraction of dose absorbed via the primary depot; F1 (unitless)")
     lvq7dm <- log(28.1); label("Q7DM (L/h)")
     lvv7dm <- log(536); label("V7DM (L)")
     lvqalmt <- log(4.36); label("QALMT (L/h)")
@@ -105,16 +121,16 @@ Xie_2019_agomelatine <- function() {
     addSd_lc3oh  <- 0.228; label("Additive residual SD of log-3-hydroxy-agomelatine plasma concentration (unitless)")
     addSd_lc7dm  <- 0.297; label("Additive residual SD of log-7-desmethyl-agomelatine plasma concentration (unitless)")
     etaltvk13 ~ 0.101
-    etaltvv4 ~ 0.0374
+    etalvc ~ 0.0374
     etaltvclint ~ 0.998
-    etalba3 ~ 0.175
-    etalba4 ~ c(0.153, 0.231)
+    etalratio_pathway_3oh_other ~ 0.175
+    etalratio_pathway_7dm_other ~ c(0.153, 0.231)
     etaltvcl3oh ~ 0.0414
     etaltvcl7dm ~ c(0.0492, 0.0774)
     etaltvalag ~ 0.0628
     etaltvk23 ~ 3.78
     etaltvalag2 ~ 3.3
-    etafpop ~ 0.526
+    etafdepot ~ 0.526
     etalvq7dm ~ fix(0.001)
     etalvv7dm ~ fix(0.001)
     etalvqalmt ~ 1.46
@@ -140,27 +156,27 @@ Xie_2019_agomelatine <- function() {
     etaiov_clint_2 ~ fix(0.0779)
     etaiov_clint_3 ~ fix(0.0779)
     etaiov_clint_4 ~ fix(0.0779)
-    etaiov_fpop_1 ~ 2.32
-    etaiov_fpop_2 ~ fix(2.32)
-    etaiov_fpop_3 ~ fix(2.32)
-    etaiov_fpop_4 ~ fix(2.32)
+    etaiov_fdepot_1 ~ 2.32
+    etaiov_fdepot_2 ~ fix(2.32)
+    etaiov_fdepot_3 ~ fix(2.32)
+    etaiov_fdepot_4 ~ fix(2.32)
   })
   model({
     iov_k13   <- OOC1 * etaiov_k13_1   + OOC2 * etaiov_k13_2   + OOC3 * etaiov_k13_3   + OOC4 * etaiov_k13_4
     iov_alag2 <- OOC1 * etaiov_alag2_1 + OOC2 * etaiov_alag2_2 + OOC3 * etaiov_alag2_3 + OOC4 * etaiov_alag2_4
     iov_k23   <- OOC1 * etaiov_k23_1   + OOC2 * etaiov_k23_2   + OOC3 * etaiov_k23_3   + OOC4 * etaiov_k23_4
     iov_clint <- OOC1 * etaiov_clint_1 + OOC2 * etaiov_clint_2 + OOC3 * etaiov_clint_3 + OOC4 * etaiov_clint_4
-    iov_fpop    <- OOC1 * etaiov_fpop_1    + OOC2 * etaiov_fpop_2    + OOC3 * etaiov_fpop_3    + OOC4 * etaiov_fpop_4
+    iov_fdepot    <- OOC1 * etaiov_fdepot_1    + OOC2 * etaiov_fdepot_2    + OOC3 * etaiov_fdepot_3    + OOC4 * etaiov_fdepot_4
 
     k13 <- exp(ltvk13 + etaltvk13) * exp(iov_k13)
-    v4 <- exp(ltvv4 + etaltvv4)
+    v4 <- exp(lvc + etalvc)
     clint <- exp(ltvclint + etaltvclint + iov_clint)
     alag <- exp(ltvalag + etaltvalag)
     k23 <- exp(ltvk23 + etaltvk23) * exp(iov_k23)
     alag2 <- exp(ltvalag2 + etaltvalag2 + iov_alag2)
 
-    expp <- log(fpop/(1 - fpop)) + etafpop
-    fDepot <- expit(expp + iov_fpop)
+    expp <- log(fdepot/(1 - fdepot)) + etafdepot
+    fDepot <- expit(expp + iov_fdepot)
     fDepot2 <- 1 - fDepot
     lv <- 0.05012 * WT^0.78
     v3 <- lv
@@ -171,10 +187,10 @@ Xie_2019_agomelatine <- function() {
     fh <- 1 - eh
     clh <- qh * eh/pbr
     cl <- clh
-    ba3 <- exp(lba3 + etalba3)
-    ba4 <- exp(lba4 + etalba4)
-    fm3oh <- ba3/(1 + ba3 + ba4)
-    fm7dm <- ba4/(1 + ba3 + ba4)
+    ratio_pathway_3oh_other <- exp(lratio_pathway_3oh_other + etalratio_pathway_3oh_other)
+    ratio_pathway_7dm_other <- exp(lratio_pathway_7dm_other + etalratio_pathway_7dm_other)
+    fm3oh <- ratio_pathway_3oh_other/(1 + ratio_pathway_3oh_other + ratio_pathway_7dm_other)
+    fm7dm <- ratio_pathway_7dm_other/(1 + ratio_pathway_3oh_other + ratio_pathway_7dm_other)
     cl3oh <- exp(ltvcl3oh + etaltvcl3oh)
     cl7dm <- exp(ltvcl7dm + etaltvcl7dm)
     q7dm <- exp(lvq7dm + etalvq7dm)

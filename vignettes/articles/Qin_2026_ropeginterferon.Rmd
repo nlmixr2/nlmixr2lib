@@ -218,7 +218,7 @@ typ_ss <- function(fold) {
     rxode2::et(seq((n_dose - 1) * tau, n_dose * tau, by = 2), cmt = "central")
   s <- rxode2::rxSolve(
     rxode2::zeroRe(mod_pk), ev,
-    params = c(e_et_vc = log(fold)),
+    params = c(cov_et_vc = log(fold)),
     iCov = data.frame(id = 1, BMI = 24, DIS_HEALTHY = 0)
   )
   c(cav = mean(s$Cc), cmax = max(s$Cc), cmin = min(s$Cc))

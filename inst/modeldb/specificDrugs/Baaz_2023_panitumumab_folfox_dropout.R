@@ -4,8 +4,8 @@ Baaz_2023_panitumumab_folfox_dropout <- function() {
     "metastatic colorectal cancer on FOLFOX with or without panitumumab",
     "(Baaz 2023, PRIME study, n = 248). Dropout (censoring without target or",
     "non-target progression) is independent of tumor response and of",
-    "treatment; the hazard is h = (alfa_haz / te_haz) *",
-    "(t / te_haz)^(alfa_haz - 1) with shape alfa_haz and characteristic",
+    "treatment; the hazard is h = (haz_shape / te_haz) *",
+    "(t / te_haz)^(haz_shape - 1) with shape haz_shape and characteristic",
     "time te_haz. Time is in months",
     "from the start of treatment. No random effects. Calibrated separately",
     "from the joint TGI / non-target-progression model",
@@ -58,17 +58,17 @@ Baaz_2023_panitumumab_folfox_dropout <- function() {
   ini({
     # Baaz 2023 Table 1, TTE section; Data S1 Monolix code
     # 'h = p/Te * (t/Te)^(p-1)'. No BSV was estimated.
-    lalfa_haz <- log(1.50)
+    lhaz_shape <- log(1.50)
     label("Weibull dropout shape k (unitless)") # Table 1: k = 1.50 (RSE 11%); Monolix p
-    ltime_haz <- log(36)
+    lhaz_time <- log(36)
     label("Weibull dropout scale lambda, characteristic time (month)") # Table 1: lambda = 36 month (RSE 14%); Monolix Te
   })
   model({
-    alfa_haz <- exp(lalfa_haz)
-    time_haz <- exp(ltime_haz)
+    haz_shape <- exp(lhaz_shape)
+    haz_time <- exp(lhaz_time)
 
     # Weibull hazard h2(t) = (k/lambda) * (t/lambda)^(k-1) (Methods).
-    haz_drop <- alfa_haz / time_haz * (t / time_haz)^(alfa_haz - 1)
+    haz_drop <- haz_shape / haz_time * (t / haz_time)^(haz_shape - 1)
     d/dt(cumhaz) <- haz_drop
     sur <- exp(-cumhaz)
   })

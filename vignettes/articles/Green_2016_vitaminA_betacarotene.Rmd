@@ -74,7 +74,7 @@ dimensionless fraction of dose.
 | `lk_store_loss` | L(10,6) = L(20,16) | 0.0599 | 1/day | Table 2 |
 | `ldt_chylo_pfa` | DT(3) | 0.113 | day | Table 2 |
 | `ldt_chylo_pro` | DT(13) | 0.152 | day | Table 2 |
-| `lp_bc_unconverted` | P(11) | 10.9 | unitless | Table 2 |
+| `lratio_gut_loss_uptake_bc_unconverted` | P(11) | 10.9 | unitless | Table 2 |
 | gut loss (preformed) | L(0,1) = 0.333 * L(2,1) | n/a (derived) | 1/day | Methods (75% absorption) |
 | gut loss (beta-carotene) | L(0,11) = P(11) * L(12,11) | n/a (derived) | 1/day | Figure 1 / Table 2 note |
 | delay subcompartments | DN(3) = DN(13) | 8 | count | Ford 2020 WinSAAM deck (see Assumptions) |

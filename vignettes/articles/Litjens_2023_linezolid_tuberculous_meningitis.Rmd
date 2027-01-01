@@ -108,7 +108,7 @@ computed inside `model()`.
 | `lcl` | 3.95 L/h | Suppl. Table S2, Alffenaar 2010 adult MDR-TB arms ("Cl 3.95"); entered in Simcyp as "enzyme kinetics - additional clearance" |
 | `bpr` | 0.603 | Suppl. Table S1, "Blood binding properties", blood-to-plasma ratio |
 | `fu` | 0.69 | Suppl. Table S1, fraction unbound in plasma |
-| `fu_br` | 0.81 | Suppl. Table S1, "Brain model / BBB", fu,br (footnote c: predicted by Simcyp) |
+| `fu_brain` | 0.81 | Suppl. Table S1, "Brain model / BBB", fu,br (footnote c: predicted by Simcyp) |
 | `fu_csf` | 1 | Suppl. Table S1, "Blood-cranial CSF barrier", fuCSF |
 | `lps_bbb` | 1.0 L/h | Suppl. Table S1, "Brain model / BBB", PSB "1.0, optimized" on Viaggi 2011 |
 | `lps_blood_csf_barrier` | 0.5 L/h | Suppl. Table S1, "Blood-cranial CSF barrier", PSC "0.5 Assumed to be half of PSB" |
@@ -130,7 +130,7 @@ computed inside `model()`.
 | `q_bulk`, `q_ssink`, `q_sout`, `q_sin`, `q_csink` | 0.25, 0.38, 0.9 and residual relations of q_csf_prod | Verscheijden 2019 S1 Table, fluid flow rates |
 | `q_co` | BSA x 60 x (3 - 0.01(AGE-20)) adult | Verscheijden 2019 S1 Table, Qcarout adult column |
 | `q_brain` | 0.12 x q_co adult | Verscheijden 2019 S1 Table, Qbrain adult column |
-| `fu_bb` = `fu`/`bpr` | 1.144 | Verscheijden 2019 S1 File, `Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)` |
+| `fu_brain_blood` = `fu`/`bpr` | 1.144 | Verscheijden 2019 S1 File, `Fubb = Fupl/1.09  # Fraction unbound blood (Fupl/BP)` |
 | `ps_scale` (paediatric) | v_brain / (1.36/1.04) | Verscheijden 2019 S2 Table, paediatric PSb / PSc columns |
 
 # Virtual cohort

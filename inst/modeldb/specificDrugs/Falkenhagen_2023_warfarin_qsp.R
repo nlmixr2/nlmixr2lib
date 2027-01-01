@@ -139,6 +139,8 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_inr_coagulation_factor")
+
   ini({
     # =================================================================
     # Warfarin PK. Reference parameterization from the Wajima 2009 QSP
@@ -203,7 +205,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     # over the clinically relevant INR range 2-3 (Figure 4). It is
     # negative, so it is NOT log-transformed.
     # =================================================================
-    gamma <- fixed(-0.1975); label("Power-law exponent linking the relative coagulation-factor product to the INR (unitless)")  # Falkenhagen 2023 Equation (13) / Figure 4
+    pow_inr_coagulation_factor <- fixed(-0.1975); label("Power-law exponent linking the relative coagulation-factor product to the INR (unitless)")  # Falkenhagen 2023 Equation (13) / Figure 4
     le0   <- fixed(log(1));  label("Pre-treatment (drug-free) baseline INR (unitless)")  # INR is defined as PT/PT_ref (Equation 1), so the untreated reference individual has INR = 1; Figure 6 INR-time profiles start at 1
 
     # =================================================================
@@ -219,7 +221,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     bl_vkh2 <- fixed(0.1);    label("Pre-stimulus vitamin K hydroquinone concentration VKH2(0) (unitless)")  # Wajima 2009 reference initial value X0(VKH2) = 0.1 (Zenodo code archive)
     bl_ii   <- fixed(1394.4); label("Pre-stimulus Factor II concentration II(0) (nmol/L)")   # Wajima 2009 reference initial value X0(II) = 1394.4 nmol/L (Zenodo code archive)
     bl_vii  <- fixed(10.0);   label("Pre-stimulus Factor VII concentration VII(0) (nmol/L)")  # Wajima 2009 reference initial value X0(VII) = 10.0 nmol/L (Zenodo code archive)
-    bl_x    <- fixed(174.3);  label("Pre-stimulus Factor X concentration X(0) (nmol/L)")     # Wajima 2009 reference initial value X0(X) = 174.3 nmol/L (Zenodo code archive)
+    rbase_factor_x    <- fixed(174.3);  label("Pre-stimulus Factor X concentration X(0) (nmol/L)")     # Wajima 2009 reference initial value X0(X) = 174.3 nmol/L (Zenodo code archive)
 
     # =================================================================
     # Assumed (not estimated) inter-individual variability. Equation (3)
@@ -245,7 +247,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     etabl_vkh2   ~ fixed(0.16)
     etabl_ii     ~ fixed(0.16)
     etabl_vii    ~ fixed(0.16)
-    etabl_x      ~ fixed(0.16)
+    etarbase_factor_x      ~ fixed(0.16)
 
     # No residual error is reported: the model was never fitted to
     # observed INR data. Fixed at 0 per the standing convention for
@@ -293,7 +295,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     vkh2_base <- bl_vkh2 * exp(etabl_vkh2)
     ii_base   <- bl_ii * exp(etabl_ii)
     vii_base  <- bl_vii * exp(etabl_vii)
-    x_base    <- bl_x * exp(etabl_x)
+    x_base    <- rbase_factor_x * exp(etarbase_factor_x)
 
     # deg_VKH2 is NOT a free parameter: Supplementary Section S2 fixes it
     # by the requirement that the vitamin K cycle be at steady state
@@ -350,7 +352,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     rel_vii <- factor_vii / vii_base
     rel_x   <- factor_x / x_base
 
-    INR <- exp(le0) * (rel_ii * rel_vii * rel_x)^gamma
+    INR <- exp(le0) * (rel_ii * rel_vii * rel_x)^pow_inr_coagulation_factor
     INR ~ add(addSd)
   })
 }

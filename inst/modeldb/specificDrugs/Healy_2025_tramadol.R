@@ -123,6 +123,8 @@ Healy_2025_tramadol <- function() {
     notes = "Neonatal subset (n = 46 of 52 genotyped neonates; 122 patients in the original studies, refs 19-20) with 247 tramadol and 223 M1 concentrations in the final dataset; GC with nitrogen-selective detection, LLOQ 2.0 ng/mL tramadol and 2.5 ng/mL M1. Table 1 reports 32 male / 14 female. The paper's clinical-trial simulations extrapolate the model to oral dosing in a virtual cohort of 3 months to 18 years (PMA 51-976 weeks, 4.7-73.4 kg; Table 3)."
   )
 
+  paper_specific_parameters <- c("ltm50_cl_form_m1", "ltm50_cl_m1")
+
   ini({
     # -----------------------------------------------------------------------
     # Tramadol disposition. Healy 2025 Table 5 point estimates (final
@@ -171,8 +173,8 @@ Healy_2025_tramadol <- function() {
 
     # Allometric exponents (Eq. 1 and the Methods text: 0.75 for clearance,
     # 1 for volume of distribution).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearances (unitless)") # Eq. 1 PWR = 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volumes (unitless)") # Eq. 1 PWR = 1 for volume of distribution
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearances (unitless)") # Eq. 1 PWR = 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volumes (unitless)") # Eq. 1 PWR = 1 for volume of distribution
 
     # Oral absorption for the simulation scenarios (Methods: 'population value
     # of 1.28 h-1 obtained from a bioavailability study of tramadol capsules').
@@ -214,8 +216,8 @@ Healy_2025_tramadol <- function() {
     oct1_asg0 <- 1 - OCT1_ASG1 - OCT1_ASG2
 
     # --- Size (Eq. 1) and maturation (Eq. 2) ---------------------------------
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_v <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_v <- (WT / 70)^cov_wt_vc
     fmat_cl <- 1 / (1 + (PAGE / exp(ltmat50))^(-exp(lhill_cl)))
     fmat_cl_form_m1 <- 1 / (1 + (PAGE / exp(ltm50_cl_form_m1))^(-exp(lhill_cl_form_m1)))
     fmat_cl_m1 <- 1 / (1 + (PAGE / exp(ltm50_cl_m1))^(-exp(lhill_cl_m1)))

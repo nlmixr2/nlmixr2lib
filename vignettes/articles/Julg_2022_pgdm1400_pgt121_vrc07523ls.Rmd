@@ -1,0 +1,594 @@
+---
+title: "PGDM1400, PGT121, and VRC07-523LS (Julg 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PGDM1400, PGT121, and VRC07-523LS (Julg 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta-load, include = FALSE}
+ui_pgdm_uninf <- rxode2::rxode(readModelDb("Julg_2022_pgdm1400_hivUninfected"))
+ui_pgdm_inf   <- rxode2::rxode(readModelDb("Julg_2022_pgdm1400_hivInfected"))
+ui_pgt_inf    <- rxode2::rxode(readModelDb("Julg_2022_pgt121_hivInfected"))
+ui_vrc_inf    <- rxode2::rxode(readModelDb("Julg_2022_vrc07523ls_hivInfected"))
+```
+
+* Citation: `r ui_pgdm_uninf$reference`
+* Article: [Nat Med 2022;28(6):1288-1296](https://doi.org/10.1038/s41591-022-01815-1) ([PMC9205771](https://pmc.ncbi.nlm.nih.gov/articles/PMC9205771/))
+* Packaged models: Julg et al. (2022) fitted standard two-compartment population
+  pharmacokinetic (popPK) models separately by antibody analyte and HIV-1
+  infection status using SAEM in Monolix (version 2019R1). All four models with
+  published parameter tables (Supplemental Tables 5 and 6) are packaged as
+  independent files sharing this validation article:
+  * `Julg_2022_pgdm1400_hivUninfected` -- PGDM1400 in HIV-uninfected adults
+    (Supplemental Table 5).
+  * `Julg_2022_pgdm1400_hivInfected` -- PGDM1400 in viremic HIV-1-infected
+    adults not on antiretroviral therapy (ART) (Supplemental Table 6).
+  * `Julg_2022_pgt121_hivInfected` -- PGT121 in viremic HIV-1-infected adults
+    not on ART (Supplemental Table 6).
+  * `Julg_2022_vrc07523ls_hivInfected` -- VRC07-523LS in viremic HIV-1-infected
+    adults not on ART (Supplemental Table 6).
+
+# Population
+
+NCT03205917 was a two-part phase 1 clinical trial evaluating single intravenous
+(IV) infusions (~60 minutes per antibody) of three HIV-1 broadly neutralizing
+monoclonal antibodies (bNAbs): the V2-apex antibody PGDM1400, the V3-glycan
+antibody PGT121, and the half-life-extended CD4-binding-site antibody
+VRC07-523LS. Baseline demographics are reported in Table 1 of Julg et al. (2022)
+and baseline CD4+ T cell counts by subgroup in Supplemental Table 4:
+
+* **Part 1 (HIV-uninfected adults, Groups 1 and 2; n = 24 total: 18 active,
+  6 placebo)**: Single-center, randomized, double-blind, dose-escalation,
+  placebo-controlled trial at Beth Israel Deaconess Medical Center (Boston, MA).
+  Active participants received a single IV infusion of 3, 10, or 30 mg/kg
+  PGDM1400 alone (Group 1, n = 9 active, 3 per dose) or sequentially with
+  matching doses of PGT121 (Group 2, n = 9 active, 3 per dose). Among the 18
+  active HIV-uninfected participants, mean age was 27.1 years (range 20-49),
+  55.6% were male (44.4% female), race was 44.4% White, 16.7% Black or African
+  American, 27.8% Asian, 5.6% White Slavic, and 5.6% Unknown, and 11.1% were
+  Hispanic or Latino. Eligibility required BMI > 18 and < 35 kg/m^2.
+* **Part 2 (viremic adults living with HIV-1 not on ART, Group 3; n = 5)**:
+  Multi-center, open-label trial at three US sites (BIDMC Boston, OIC Orlando,
+  HART Houston). Group 3A (n = 4) received a single sequential IV infusion of
+  20 mg/kg each of PGDM1400, PGT121, and VRC07-523LS; Group 3B (n = 1) received
+  30 mg/kg each of PGDM1400 and PGT121. All 5 participants were male (0%
+  female), mean age 38 years (range 24-59), 60% White and 40% Black or African
+  American, 40% Hispanic or Latino, with mean baseline CD4+ T cell count 505
+  cells/uL (range 392-575) and geometric mean baseline HIV-1 RNA 16,066
+  copies/mL (range 2,770-163,130). One Group 3A participant (693-2290) was lost
+  to follow-up at day 28 and excluded from virological analyses.
+
+Serum concentrations of each antibody were measured using anti-idiotype-specific
+Binding Antibody Multiplex Assays (BAMA) through study day 168. The same
+population metadata are available programmatically via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Each `ini()` parameter and structural equation in the four model files carries
+an inline source-location comment. The table below collects the complete
+provenance across all four models (Supplemental Tables 5 and 6, pages 8-9 of the
+Supplementary Information, and Methods, Sample size and statistical analysis).
+
+| Model / component | Parameter or equation | Value | 95% CI (% RSE) | Source location |
+|---|---|---|---|---|
+| All 4 models | `kel <- cl / vc`, `k12 <- q / vc`, `k21 <- q / vp` | Standard 2-cmt IV | n/a | Methods (Sample size and statistical analysis); Supp. Tables 5-6 |
+| All 4 models | `d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1` | 2-cmt central ODE | n/a | Methods; Monolix 2019R1 standard 2-cmt IV model |
+| All 4 models | `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | 2-cmt peripheral ODE | n/a | Methods; Monolix 2019R1 standard 2-cmt IV model |
+| All 4 models | `Cc <- central / vc` | mg / L = ug/mL | n/a | Methods (BAMA serum levels in ug/mL) |
+| `pgdm1400_hivUninfected` | `lcl` (`CL`) | `log(0.191)` L/day | (0.177, 0.206) (3.799%) | Supplemental Table 5, row `CL` |
+| `pgdm1400_hivUninfected` | `lvc` (`Vc`) | `log(2.577)` L | (2.232, 2.922) (6.826%) | Supplemental Table 5, row `Vc` |
+| `pgdm1400_hivUninfected` | `lq` (`Q`) | `log(0.243)` L/day | (0.113, 0.373) (27.265%) | Supplemental Table 5, row `Q` |
+| `pgdm1400_hivUninfected` | `lvp` (`Vp`) | `log(1.736)` L | (1.438, 2.034) (8.770%) | Supplemental Table 5, row `Vp` |
+| `pgdm1400_hivUninfected` | `etalcl` (variance = `omega_CL^2`) | `0.156^2` = 0.024336 | omega (0.104, 0.208) (17.054%) | Supplemental Table 5, row `omega CL` |
+| `pgdm1400_hivUninfected` | `etalvc` (variance = `omega_Vc^2`) | `0.282^2` = 0.079524 | omega (0.188, 0.377) (17.116%) | Supplemental Table 5, row `omega Vc` |
+| `pgdm1400_hivUninfected` | `cov(etalcl, etalvc)` | `0.781 * 0.156 * 0.282` | rho (0.592, 0.971) (12.372%) | Supplemental Table 5, row `rho VcCl` |
+| `pgdm1400_hivUninfected` | `etalq` (variance = `omega_Q^2`) | `1.072^2` = 1.149184 | omega (0.637, 1.508) (20.723%) | Supplemental Table 5, row `omega Q` |
+| `pgdm1400_hivUninfected` | `etalvp` (variance = `omega_Vp^2`) | `0.311^2` = 0.096721 | omega (0.16, 0.462) (24.822%) | Supplemental Table 5, row `omega Vp` |
+| `pgdm1400_hivUninfected` | `cov(etalq, etalvp)` | `0.855 * 1.072 * 0.311` | rho (0.66, 1.05) (11.638%) | Supplemental Table 5, row `rho VpQ` |
+| `pgdm1400_hivUninfected` | `addSd` (`sigma constant`) | `0.227` ug/mL | (0.142, 0.313) (19.263%) | Supplemental Table 5, row `sigma (constant)` |
+| `pgdm1400_hivUninfected` | `propSd` (`sigma proportional`) | `0.114` fraction | (0.102, 0.127) (5.716%) | Supplemental Table 5, row `sigma (proportional)` |
+| `pgdm1400_hivInfected` | `lcl` (`CL`) | `log(0.254)` L/day | (0.207, 0.3) (9.370%) | Supplemental Table 6, PGDM1400 col, row `CL` |
+| `pgdm1400_hivInfected` | `lvc` (`Vc`) | `log(2.054)` L | (1.676, 2.431) (9.385%) | Supplemental Table 6, PGDM1400 col, row `Vc` |
+| `pgdm1400_hivInfected` | `lq` (`Q`) | `log(0.107)` L/day | (0.053, 0.161) (25.692%) | Supplemental Table 6, PGDM1400 col, row `Q` |
+| `pgdm1400_hivInfected` | `lvp` (`Vp`) | `log(0.995)` L | (0.835, 1.155) (8.195%) | Supplemental Table 6, PGDM1400 col, row `Vp` |
+| `pgdm1400_hivInfected` | `etalcl` (`omega_CL^2`) | `0.204^2` = 0.041616 | omega (0.075, 0.333) (32.340%) | Supplemental Table 6, PGDM1400 col, row `omega CL` |
+| `pgdm1400_hivInfected` | `etalvc` (`omega_Vc^2`) | `0.201^2` = 0.040401 | omega (0.07, 0.333) (33.290%) | Supplemental Table 6, PGDM1400 col, row `omega Vc` |
+| `pgdm1400_hivInfected` | `propSd` (`sigma proportional`) | `0.142` fraction | (0.116, 0.168) (9.258%) | Supplemental Table 6, PGDM1400 col, row `sigma (proportional)` |
+| `pgt121_hivInfected` | `lcl` (`CL`) | `log(0.421)` L/day | (0.341, 0.501) (9.706%) | Supplemental Table 6, PGT121 col, row `CL` |
+| `pgt121_hivInfected` | `lvc` (`Vc`) | `log(2.581)` L | (2.362, 2.799) (4.314%) | Supplemental Table 6, PGT121 col, row `Vc` |
+| `pgt121_hivInfected` | `lq` (`Q`) | `log(0.442)` L/day | (0.284, 0.6) (18.235%) | Supplemental Table 6, PGT121 col, row `Q` |
+| `pgt121_hivInfected` | `lvp` (`Vp`) | `log(3.146)` L | (2.379, 3.914) (12.448%) | Supplemental Table 6, PGT121 col, row `Vp` |
+| `pgt121_hivInfected` | `etalcl` (`omega_CL^2`) | `0.206^2` = 0.042436 | omega (0.072, 0.34) (33.243%) | Supplemental Table 6, PGT121 col, row `omega CL` |
+| `pgt121_hivInfected` | `etalvc` (`omega_Vc^2`) | `0.208^2` = 0.043264 | omega (0.033, 0.384) (42.934%) | Supplemental Table 6, PGT121 col, row `omega Vc` |
+| `pgt121_hivInfected` | `propSd` (`sigma proportional`) | `0.197` fraction | (0.16, 0.234) (9.685%) | Supplemental Table 6, PGT121 col, row `sigma (proportional)` |
+| `vrc07523ls_hivInfected` | `lcl` (`CL`) | `log(0.163)` L/day | (0.126, 0.199) (11.419%) | Supplemental Table 6, VRC07-523LS col, row `CL` |
+| `vrc07523ls_hivInfected` | `lvc` (`Vc`) | `log(2.040)` L | (1.518, 2.562) (13.048%) | Supplemental Table 6, VRC07-523LS col, row `Vc` |
+| `vrc07523ls_hivInfected` | `lq` (`Q`) | `log(0.410)` L/day | (0.277, 0.544) (16.610%) | Supplemental Table 6, VRC07-523LS col, row `Q` |
+| `vrc07523ls_hivInfected` | `lvp` (`Vp`) | `log(4.012)` L | (3.549, 4.476) (5.897%) | Supplemental Table 6, VRC07-523LS col, row `Vp` |
+| `vrc07523ls_hivInfected` | `etalcl` (`omega_CL^2`) | `0.213^2` = 0.045369 | omega (0.05, 0.377) (39.026%) | Supplemental Table 6, VRC07-523LS col, row `omega CL` |
+| `vrc07523ls_hivInfected` | `etalvc` (`omega_Vc^2`) | `0.238^2` = 0.056644 | omega (0.049, 0.428) (40.600%) | Supplemental Table 6, VRC07-523LS col, row `omega Vc` |
+| `vrc07523ls_hivInfected` | `propSd` (`sigma proportional`) | `0.173` fraction | (0.138, 0.208) (10.410%) | Supplemental Table 6, VRC07-523LS col, row `sigma (proportional)` |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. None of
+the four published models include covariates; doses in the trial were
+administered per kilogram of body weight (3, 10, 20, or 30 mg/kg as a single
+60-minute IV infusion). Because individual participant body weights were not
+tabulated, the virtual cohorts below use a standard 70 kg reference adult body
+weight to convert mg/kg doses into absolute mg (`210`, `700`, `1400`, and `2100`
+mg) with `n = 100` virtual participants per dosing arm and disjoint subject IDs
+across arms.
+
+```{r cohort}
+set.seed(20220512)
+
+ref_wt_kg <- 70
+n_per_arm <- 100L
+infusion_dur_day <- 1 / 24  # 60-minute IV infusion (Julg 2022 Methods, IPs)
+
+# Observation grid spanning the 168-day trial follow-up (Figure 1), with dense
+# early sampling to capture Cmax at end of infusion and the distribution phase.
+obs_times <- c(
+  0, infusion_dur_day, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14,
+  21, 28, 42, 56, 70, 84, 112, 140, 168
+)
+
+make_iv_cohort <- function(n, dose_mg_kg, treatment_label, id_offset = 0L) {
+  amt_mg <- dose_mg_kg * ref_wt_kg
+  ids <- id_offset + seq_len(n)
+
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt_mg,
+    dur       = infusion_dur_day,
+    evid      = 1L,
+    cmt       = "central",
+    treatment = treatment_label
+  )
+
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt       = 0,
+      dur       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Part 1: HIV-uninfected PGDM1400 (3, 10, and 30 mg/kg IV; Figure 1a-b)
+ev_pgdm_uninf <- dplyr::bind_rows(
+  make_iv_cohort(n_per_arm,  3, "PGDM1400 HIV-uninfected 3 mg/kg",  id_offset =   0L),
+  make_iv_cohort(n_per_arm, 10, "PGDM1400 HIV-uninfected 10 mg/kg", id_offset = 100L),
+  make_iv_cohort(n_per_arm, 30, "PGDM1400 HIV-uninfected 30 mg/kg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_pgdm_uninf[, c("id", "time", "evid")])))
+
+# Part 2, Group 3A (20 mg/kg IV) and Group 3B (30 mg/kg IV) in HIV-infected adults
+ev_pgdm_inf <- dplyr::bind_rows(
+  make_iv_cohort(n_per_arm, 20, "PGDM1400 HIV-infected 20 mg/kg", id_offset = 300L),
+  make_iv_cohort(n_per_arm, 30, "PGDM1400 HIV-infected 30 mg/kg", id_offset = 400L)
+)
+ev_pgt_inf <- dplyr::bind_rows(
+  make_iv_cohort(n_per_arm, 20, "PGT121 HIV-infected 20 mg/kg",   id_offset = 500L),
+  make_iv_cohort(n_per_arm, 30, "PGT121 HIV-infected 30 mg/kg",   id_offset = 600L)
+)
+ev_vrc_inf <- make_iv_cohort(
+  n_per_arm, 20, "VRC07-523LS HIV-infected 20 mg/kg", id_offset = 700L
+)
+
+all_events <- dplyr::bind_rows(ev_pgdm_uninf, ev_pgdm_inf, ev_pgt_inf, ev_vrc_inf)
+stopifnot(!anyDuplicated(unique(all_events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both stochastic population simulations (with published IIV from
+Supplemental Tables 5 and 6) and deterministic typical-value profiles
+(`rxode2::zeroRe()`) for all four models.
+
+```{r simulate}
+sim_pgdm_uninf <- rxode2::rxSolve(
+  ui_pgdm_uninf, events = ev_pgdm_uninf, keep = "treatment"
+) |> as.data.frame()
+sim_pgdm_inf <- rxode2::rxSolve(
+  ui_pgdm_inf, events = ev_pgdm_inf, keep = "treatment"
+) |> as.data.frame()
+sim_pgt_inf <- rxode2::rxSolve(
+  ui_pgt_inf, events = ev_pgt_inf, keep = "treatment"
+) |> as.data.frame()
+sim_vrc_inf <- rxode2::rxSolve(
+  ui_vrc_inf, events = ev_vrc_inf, keep = "treatment"
+) |> as.data.frame()
+
+sim_all <- dplyr::bind_rows(
+  sim_pgdm_uninf |> dplyr::mutate(analyte = "PGDM1400",    status = "HIV-uninfected"),
+  sim_pgdm_inf   |> dplyr::mutate(analyte = "PGDM1400",    status = "HIV-infected"),
+  sim_pgt_inf    |> dplyr::mutate(analyte = "PGT121",      status = "HIV-infected"),
+  sim_vrc_inf    |> dplyr::mutate(analyte = "VRC07-523LS", status = "HIV-infected")
+)
+
+# Verify numerical non-negativity across all solves (allowing integrator atol).
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value analytical check of distribution and elimination
+# half-lives (alpha and beta macro-constants) against Supplemental Table 7.
+calc_2cmt_t12 <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q  / vc
+  k21 <- q  / vp
+  b   <- k10 + k12 + k21
+  cc  <- k10 * k21
+  alpha <- 0.5 * (b + sqrt(b^2 - 4 * cc))
+  beta  <- 0.5 * (b - sqrt(b^2 - 4 * cc))
+  tibble::tibble(
+    t12_dist_typ = log(2) / alpha,
+    t12_elim_typ = log(2) / beta,
+    vz_typ       = cl / beta
+  )
+}
+
+typ_summary <- dplyr::bind_rows(
+  calc_2cmt_t12(0.191, 2.577, 0.243, 1.736) |>
+    dplyr::mutate(model = "PGDM1400 (HIV-uninfected)", pub_dist = 2.2, pub_elim = 19.4),
+  calc_2cmt_t12(0.254, 2.054, 0.107, 0.995) |>
+    dplyr::mutate(model = "PGDM1400 (HIV-infected)",   pub_dist = 3.1, pub_elim = 11.0),
+  calc_2cmt_t12(0.421, 2.581, 0.442, 3.146) |>
+    dplyr::mutate(model = "PGT121 (HIV-infected)",     pub_dist = 1.6, pub_elim = 11.8),
+  calc_2cmt_t12(0.163, 2.040, 0.410, 4.012) |>
+    dplyr::mutate(model = "VRC07-523LS (HIV-infected)", pub_dist = 1.9, pub_elim = 29.3)
+) |>
+  dplyr::mutate(
+    elim_pct_diff = 100 * (t12_elim_typ - pub_elim) / pub_elim
+  )
+
+# Every model's typical-value elimination half-life agrees within 10% of the
+# published individual median in Supplemental Table 7.
+stopifnot(all(abs(typ_summary$elim_pct_diff) < 10))
+
+typ_summary |>
+  dplyr::select(model, pub_dist, t12_dist_typ, pub_elim, t12_elim_typ, elim_pct_diff) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Model"                           = model,
+    "Published t1/2 dist (day)"       = pub_dist,
+    "Typical-value t1/2 dist (day)"   = t12_dist_typ,
+    "Published t1/2 elim (day)"       = pub_elim,
+    "Typical-value t1/2 elim (day)"   = t12_elim_typ,
+    "Elim. t1/2 diff (%)"             = elim_pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Typical-value two-compartment half-lives vs. published medians (Julg 2022 Supplemental Table 7)."
+  )
+```
+
+# Replicate published figures
+
+```{r figure-1ab, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1a-b of Julg 2022: PGDM1400 serum concentrations in
+# HIV-uninfected adults after 3, 10, or 30 mg/kg single IV infusion.
+fig1ab_df <- sim_pgdm_uninf |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(
+    dose = factor(
+      gsub("PGDM1400 HIV-uninfected ", "", treatment),
+      levels = c("3 mg/kg", "10 mg/kg", "30 mg/kg")
+    )
+  ) |>
+  dplyr::group_by(time, dose) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig1ab_df, aes(x = time, y = Q50, color = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.240, linetype = "dotted", color = "steelblue4") +
+  scale_y_log10(limits = c(0.1, 10000), breaks = c(0.1, 1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(limits = c(0, 175), breaks = seq(0, 175, by = 25)) +
+  scale_color_manual(values = c("3 mg/kg" = "#8ecae6", "10 mg/kg" = "#219ebc", "30 mg/kg" = "#023047")) +
+  scale_fill_manual(values  = c("3 mg/kg" = "#8ecae6", "10 mg/kg" = "#219ebc", "30 mg/kg" = "#023047")) +
+  labs(
+    x = "Days after infusion",
+    y = "PGDM1400 concentration (ug/mL)",
+    color = "Dose",
+    fill = "Dose",
+    title = "Figure 1a-b replication: PGDM1400 in HIV-uninfected adults",
+    subtitle = "Median and 5th-95th percentile VPC (n = 100/arm, 70 kg reference); dotted line = LLoQ (0.240 ug/mL)",
+    caption = "Replicates Figure 1a-b of Julg 2022."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1c, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1c of Julg 2022: Group 3A triple bNAb (PGDM1400, PGT121,
+# VRC07-523LS at 20 mg/kg IV each) in viremic HIV-1-infected adults.
+fig1c_df <- sim_all |>
+  dplyr::filter(
+    status == "HIV-infected",
+    grepl("20 mg/kg", treatment),
+    time > 0
+  ) |>
+  dplyr::group_by(time, analyte) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+lloq_3a <- tibble::tibble(
+  analyte = c("PGDM1400", "PGT121", "VRC07-523LS"),
+  lloq    = c(0.107, 0.310, 0.088)
+)
+
+ggplot(fig1c_df, aes(x = time, y = Q50, color = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.01), ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(
+    data = lloq_3a,
+    aes(yintercept = lloq, color = analyte),
+    linetype = "dotted",
+    show.legend = FALSE
+  ) +
+  scale_y_log10(limits = c(0.01, 10000), breaks = c(0.01, 0.1, 1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(limits = c(0, 175), breaks = seq(0, 175, by = 25)) +
+  scale_color_manual(values = c("PGDM1400" = "#3a86ff", "PGT121" = "#e63946", "VRC07-523LS" = "#2a9d8f")) +
+  scale_fill_manual(values  = c("PGDM1400" = "#3a86ff", "PGT121" = "#e63946", "VRC07-523LS" = "#2a9d8f")) +
+  labs(
+    x = "Days after infusion",
+    y = "Antibody concentration (ug/mL)",
+    color = "Antibody",
+    fill = "Antibody",
+    title = "Figure 1c replication: Group 3A (20 mg/kg each) in HIV-infected adults",
+    subtitle = "Median and 5th-95th percentile VPC (n = 100/arm, 70 kg reference); dotted lines = assay LLoQs",
+    caption = "Replicates Figure 1c of Julg 2022."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1d, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1d of Julg 2022: Group 3B dual bNAb (PGDM1400 and PGT121
+# at 30 mg/kg IV each) in viremic HIV-1-infected adults.
+fig1d_df <- sim_all |>
+  dplyr::filter(
+    status == "HIV-infected",
+    grepl("30 mg/kg", treatment),
+    time > 0
+  ) |>
+  dplyr::group_by(time, analyte) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+lloq_3b <- tibble::tibble(
+  analyte = c("PGDM1400", "PGT121"),
+  lloq    = c(0.270, 0.710)
+)
+
+ggplot(fig1d_df, aes(x = time, y = Q50, color = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.01), ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(
+    data = lloq_3b,
+    aes(yintercept = lloq, color = analyte),
+    linetype = "dotted",
+    show.legend = FALSE
+  ) +
+  scale_y_log10(limits = c(0.01, 10000), breaks = c(0.01, 0.1, 1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(limits = c(0, 175), breaks = seq(0, 175, by = 25)) +
+  scale_color_manual(values = c("PGDM1400" = "#3a86ff", "PGT121" = "#e63946")) +
+  scale_fill_manual(values  = c("PGDM1400" = "#3a86ff", "PGT121" = "#e63946")) +
+  labs(
+    x = "Days after infusion",
+    y = "Antibody concentration (ug/mL)",
+    color = "Antibody",
+    fill = "Antibody",
+    title = "Figure 1d replication: Group 3B (30 mg/kg each) in HIV-infected adults",
+    subtitle = "Median and 5th-95th percentile VPC (n = 100/arm, 70 kg reference); dotted lines = assay LLoQs",
+    caption = "Replicates Figure 1d of Julg 2022."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` across all simulated arms
+using the dosing and concentration units of the models (`mg`, `ug/mL`, `day`).
+Pre-infusion (`time = 0`) concentrations are `0 ug/mL` for a 60-minute IV
+infusion starting at `t = 0`.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a pre-infusion time = 0 row per (id, treatment).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- all_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  auclast    = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vz.obs     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life", "cl.obs", "vz.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life, cl.obs, vz.obs) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+nca_wide |>
+  dplyr::rename(
+    "Treatment arm"           = treatment,
+    "Cmax (ug/mL)"            = cmax,
+    "AUClast (ug*day/mL)"     = auclast,
+    "AUC0-inf (ug*day/mL)"    = aucinf.obs,
+    "t1/2 (day)"              = half.life,
+    "CL (L/day)"              = cl.obs,
+    "Vz (L)"                  = vz.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated median NCA parameters across all four models and dose levels (n = 100/arm, 70 kg reference)."
+  )
+```
+
+## Comparison against published NCA
+
+Julg et al. (2022) report individual elimination half-life medians for all four
+model populations in Supplemental Table 7 (`19.4` days for PGDM1400 in
+HIV-uninfected adults; `11.0`, `11.8`, and `29.3` days for PGDM1400, PGT121, and
+VRC07-523LS in HIV-infected adults), and also report `CL`, `Vz`, dose- and
+weight-adjusted `AUC` (`AUC_ADJ`, ug*day/mL per mg/kg), and elimination
+half-life for PGDM1400 in HIV-uninfected adults in Supplemental Table 8
+(Group 1 vs Group 2 medians: `CL` 0.19 and 0.20 L/day, `Vz` 5.72 and 5.62 L,
+`AUC_ADJ` 398.07 and 362.40 ug*day/mL per mg/kg, `t1/2` 20.77 and 17.43 days).
+The table below compares the PKNCA medians directly against the published
+medians from Supplemental Tables 7 and 8.
+
+```{r nca_compare}
+# Compare all four models against Supplemental Table 7 elimination half-lives,
+# plus PGDM1400 HIV-uninfected CL and Vz against Supplemental Table 8 (using
+# Group 2 median CL = 0.20 L/day, Vz = 5.62 L, and pooled Supp. Table 7
+# half-life = 19.4 days; note Group 1 medians are 0.19 L/day and 5.72 L).
+published <- tibble::tribble(
+  ~treatment,                         ~PPTESTCD,   ~PPORRES,
+  "PGDM1400 HIV-uninfected 10 mg/kg", "half.life", 19.4,
+  "PGDM1400 HIV-uninfected 10 mg/kg", "cl.obs",    0.195,
+  "PGDM1400 HIV-uninfected 10 mg/kg", "vz.obs",    5.67,
+  "PGDM1400 HIV-infected 20 mg/kg",   "half.life", 11.0,
+  "PGT121 HIV-infected 20 mg/kg",     "half.life", 11.8,
+  "VRC07-523LS HIV-infected 20 mg/kg","half.life", 29.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  params        = c("half.life", "cl.obs", "vz.obs"),
+  units         = c(half.life = "day", cl.obs = "L/day", vz.obs = "L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published PK summary parameters (Julg 2022 Supplemental Tables 7 and 8; PGDM1400 HIV-uninfected CL and Vz references are the midpoints of Group 1 and Group 2 medians in Supplemental Table 8). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Verify simulated medians stay within 20% of published values (headroom
+# accounts for Monte Carlo variation across solver thread counts).
+pct_vals <- suppressWarnings(as.numeric(gsub("[*%+ ]", "", cmp[["% diff"]])))
+stopifnot(length(pct_vals) == 6L, all(!is.na(pct_vals)), all(abs(pct_vals) < 20))
+```
+
+All four models reproduce the published elimination half-lives within ~10%, and
+the PGDM1400 HIV-uninfected model reproduces the published clearance (`CL`) and
+terminal volume (`Vz`) from Supplemental Table 8 within ~15%. For a 70 kg adult
+dosed at 10 mg/kg (`700 mg`), the simulated PGDM1400 HIV-uninfected median
+`AUC0-inf` divided by 10 mg/kg is approximately `365 ug*day/mL` per mg/kg,
+closely matching the published dose- and weight-adjusted `AUC_ADJ` medians of
+`398.07` (Group 1) and `362.40` (Group 2) in Supplemental Table 8.
+
+# Assumptions and deviations
+
+- **Units inferred from cross-table consistency**: Supplemental Tables 5 and 6
+  do not print column unit headers. Units (`L/day` for `CL` and `Q`, `L` for
+  `Vc` and `Vp`, and `ug/mL` for additive residual error `sigma (constant)`)
+  were confirmed by exact analytical agreement with the published distribution
+  and elimination half-lives in Supplemental Table 7 (in days), clearance and
+  terminal volume in Supplemental Table 8, and serum concentration profiles in
+  Figure 1 (in `ug/mL` over `0-168` days).
+- **Monolix random-effect parameterization**: Monolix 2019R1 reports random-effect
+  dispersion `omega` as the log-scale standard deviation of log-normal
+  individual parameters, and pairwise dependencies `rho` as correlations. These
+  are converted to variances (`omega^2`) and covariances (`rho * omega_1 * omega_2`)
+  in `ini()`.
+- **Combined residual error form for `Julg_2022_pgdm1400_hivUninfected`**:
+  Supplemental Table 5 reports additive (`sigma constant = 0.227`) and
+  proportional (`sigma proportional = 0.114`) error parameters without stating
+  whether Monolix `combined1` (`SD = a + b*f`) or `combined2`
+  (`SD = sqrt(a^2 + (b*f)^2)`) was used. The rxode2 default `combined2` form
+  (`Cc ~ add(addSd) + prop(propSd)`) is encoded here; across the serum
+  concentration range of clinical interest (`>> 2 ug/mL`), the proportional term
+  dominates and both forms give nearly identical variance.
+- **PGT121 HIV-uninfected model not published**: Although HIV-uninfected
+  participants in Group 2 (n = 9) received PGT121 and Supplemental Table 7
+  summarizes their individual half-lives (median distribution 1.1 days,
+  elimination 20.2 days), Julg et al. (2022) did not publish a population PK
+  parameter table for PGT121 in HIV-uninfected participants. Only the four
+  models with complete published parameter tables (Supplemental Tables 5 and 6)
+  are packaged.
+- **Reference body weight in simulations**: Trial doses were weight-based
+  (`3, 10, 20, 30 mg/kg`), but none of the four popPK models includes body
+  weight as a covariate and individual participant weights were not reported.
+  Vignette simulations use a 70 kg reference adult weight to convert `mg/kg`
+  doses to `mg`; in a linear two-compartment model, `t1/2`, `CL`, and `Vz` are
+  invariant to the assumed dose and body weight.
+- **Errata check**: No published erratum or corrigendum is recorded in the
+  source publication metadata (PMC9205771 / DOI `10.1038/s41591-022-01815-1`) as
+  of 2026-12-27.

@@ -3,5 +3,34 @@ names:
 type: bare-pk
 role: Apparent volume of central compartment (volume).
 notes: Replaces the deprecated bare-volume names `v`, `v1` (see `deprecatedVolumeNames`).
+former_names:
+- name: v
+  now: vc
+  models: 6
+  step: short-names
+- name: v_g
+  now: vc_glucose
+  models: 2
+  step: short-names
+- name: v_i
+  now: vc_insulin
+  models: 2
+  step: short-names
+- name: vcih
+  now: vc_1he
+  models: 1
+  step: short-names
+- name: vctd
+  now: vc_tdm1
+  models: 1
+  step: short-names
+- name: vdrg
+  now: vc_rg7652
+  models: 1
+  step: short-names
+- name: vpac
+  now: vc_pac1
+  models: 1
+  step: short-names
 gloss: canonical bare central volume
 section: Bare structural PK parameters

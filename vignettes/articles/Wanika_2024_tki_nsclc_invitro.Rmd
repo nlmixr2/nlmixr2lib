@@ -64,7 +64,7 @@ $$
 
 where $k_\mathrm{in}$ and $k_\mathrm{out}$ are the paper's $K_\mathrm{DRUGIN}$
 and $K_\mathrm{DRUGOUT}$ (`k_medium_intracellular` and
-`k_intracellular_medium` in the model files) and $V_R$ is `vr`. Substituting
+`k_intracellular_medium` in the model files) and $V_R$ is `ratio_v_medium_cell`. Substituting
 Eq 5 into Eqs 1-2 gives $V_M / V_C(t) = V_R\,\mathrm{viability}(0) /
 \mathrm{viability}(t)$, so the absolute initial cell volume $V_C(0)$ cancels and
 is not needed as an input, although the paper tabulates it per curve. Because
@@ -108,7 +108,7 @@ The same information is stored in each model's `population` metadata.
 | Residual error | constant (additive), $Y = f + a\,\varepsilon$ | Eq 9, Table 2 |
 | `lk_medium_intracellular` (KDRUGIN) | 0.745 / 0.672 / 0.987 / 0.856 1/h | Table 2 |
 | `lk_intracellular_medium` (KDRUGOUT) | 0.096 / 0.298 / 0.051 / 0.313 1/h | Table 2 |
-| `lvr` (VR) | 4.051 / 4.234 / 3.739 / 3.192 | Table 2 |
+| `lratio_v_medium_cell` (VR) | 4.051 / 4.234 / 3.739 / 3.192 | Table 2 |
 | `lkin` (KIN) | 1.061 / 1.126 / 2.925 / 0.941 %/h | Table 2 |
 | `lkout` (KOUT) | 0.021 / 0.026 / 0.033 / 0.034 1/h | Table 2 |
 | IIV variances (KDRUGIN, KDRUGOUT, VR, KIN, KOUT) | alectinib 0.231, 0.112, 0.0348, 0.411, 0.082 | Table 2 |
@@ -738,7 +738,7 @@ from 100% over the 72 h; the published estimates imply this for every fit.
 ```{r time-course}
 one <- curves |> filter(drug == "alectinib", ID == 6)
 tc <- solve_typ(mods_typ$alectinib, make_events(one, seq(0, 72, by = 0.02)))
-vr_typ <- exp(mods$alectinib$theta[["lvr"]])
+vr_typ <- exp(mods$alectinib$theta[["lratio_v_medium_cell"]])
 tc <- tc |>
   mutate(
     vc_rel = viability / 100,

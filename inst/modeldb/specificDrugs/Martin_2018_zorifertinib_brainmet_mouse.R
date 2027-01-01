@@ -72,6 +72,8 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitfsens")
+
   ini({
     lkgrow_sens <- log(0.108)
     label("Proliferation rate constant of sensitive cells lambda_S (1/day)") # Table 2 Hypothesis 1: lambda_S = 0.108 (RSE 8.2%); printed unit '10^6 (p/s)/day' is a misprint, Results compare it with lambda = 0.0855 1/day

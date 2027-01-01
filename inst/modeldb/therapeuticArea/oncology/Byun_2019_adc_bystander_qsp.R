@@ -35,7 +35,7 @@ Byun_2019_adc_bystander_qsp <- function() {
     "tumor_neg"
   )
 
-  paper_specific_parameters <- c("beta_agpos", "c_growth", "tumor_max")
+  paper_specific_parameters <- c("f_agpos", "c_growth", "tumor_max")
   units <- list(
     time = "day",
     dosing = "nM (initial intracellular payload concentration c0 in cint_p at t = 0; set c0 = 0 for untreated control or to dose via event table)",
@@ -98,7 +98,7 @@ Byun_2019_adc_bystander_qsp <- function() {
     label("Payload cellular influx rate constant kin (1/day)") # Results: scaled to kin = 1/day (literature Khera 2018 [16]: 8.46e-2/min = 121.824/day)
     kout <- fixed(2)
     label("Payload cellular efflux rate constant kout; 0 turns off bystander killing (1/day)") # Results: k = kout/kin = 2 with kin = 1/day (swept k = 1, 2, 3; kout = 0 for no bystander killing in Fig. 4a)
-    beta_agpos <- fixed(0.5)
+    f_agpos <- fixed(0.5)
     label("Proportion of target-positive Ag+ tumor cells beta (fraction)") # Methods & Results: beta in (0, 1]; default 0.5 (Fig. 2a-b); swept 0.1 to 1.0 in Figs. 2c, 3, 4
     c0 <- fixed(200)
     label("Initial intracellular payload concentration in Ag+ cells C0 (nM)") # Methods: Cint,p(0) = 200 nM (swept 0, 10, 100, 200 nM in Results)
@@ -131,12 +131,12 @@ Byun_2019_adc_bystander_qsp <- function() {
     cint_p(0) <- c0
     cint_n(0) <- 0
     cext_p(0) <- 0
-    tumor_pos(0) <- beta_agpos * rbase
-    tumor_neg(0) <- (1 - beta_agpos) * rbase
+    tumor_pos(0) <- f_agpos * rbase
+    tumor_neg(0) <- (1 - f_agpos) * rbase
 
     # Eq. 2: Intracellular and extracellular payload exchange (closed in vitro system)
-    d/dt(cint_p) <- beta_agpos * kin * cext_p - kout * cint_p
-    d/dt(cint_n) <- (1 - beta_agpos) * kin * cext_p - kout * cint_n
+    d/dt(cint_p) <- f_agpos * kin * cext_p - kout * cint_p
+    d/dt(cint_n) <- (1 - f_agpos) * kin * cext_p - kout * cint_n
     d/dt(cext_p) <- -kin * cext_p + kout * cint_p + kout * cint_n
 
     # Independent Emax inhibition functions for Ag+ and Ag- tumor subpopulations (Methods)
@@ -150,6 +150,6 @@ Byun_2019_adc_bystander_qsp <- function() {
     # Derived observables (Figs. 2-4)
     cint_total <- cint_p + cint_n
     tumor_total <- tumor_pos + tumor_neg
-    tumor_total_pct <- 100 * (tumor_total / rbase - 1)
+    tumor_pct_total <- 100 * (tumor_total / rbase - 1)
   })
 }

@@ -1,0 +1,476 @@
+---
+title: "Pretargeted radioimmunotherapy: TF2 bispecific antibody and IMP288 hapten (Bodet-Milin 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pretargeted radioimmunotherapy: TF2 bispecific antibody and IMP288 hapten (Bodet-Milin 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bodet-Milin et al. ran a phase I two-step *pretargeted* radioimmunotherapy
+(pRAIT) trial in advanced CEA-expressing lung cancer. Each patient first
+receives the trivalent anti-CEA x anti-HSG bispecific antibody **TF2**, and
+24-48 h later the bivalent HSG hapten peptide **IMP288**, radiolabelled with
+111In (imaging session S1) or 177Lu (therapy session S2). TF2 pre-localises on
+the tumour and clears from blood; the small hapten then either binds the
+tumour-bound TF2 or is excreted. The paper reports three population PK analyses,
+packaged here as three model functions:
+
+* `BodetMilin_2015_tf2` -- TF2 serum PK (two-compartment, central volume
+  proportional to body surface area; Table 4).
+* `BodetMilin_2015_imp288` -- IMP288 serum activity PK (two-compartment;
+  clearance a power function of the molar ratio MR of injected hapten to
+  circulating TF2; Table 5).
+* `BodetMilin_2015_imp288_wholebody` -- IMP288 whole-body image activity PK
+  (two-compartment; whole-body elimination a power function of MR; Table 6).
+
+```{r cite}
+tf2 <- readModelDb("BodetMilin_2015_tf2")
+imp <- readModelDb("BodetMilin_2015_imp288")
+wb <- readModelDb("BodetMilin_2015_imp288_wholebody")
+rxode2::rxode(tf2)$reference
+```
+
+* Article: [Front Med (Lausanne) 2015;2:84](https://doi.org/10.3389/fmed.2015.00084)
+
+# Population
+
+Nine patients with CEA-expressing metastatic lung cancer (6 small-cell, 3
+non-small-cell) were treated between June 2011 and September 2014 across French
+centres (NCT01221675); eight completed both the imaging and therapy sessions and
+contribute to the PK. Median age 65 years (range 53-80), 7 male / 2 female,
+median CEA 79 ng/mL (Bodet-Milin 2015 Table 3). TF2 and IMP288 doses were scaled
+by body surface area; the three cohorts differed in TF2 molar dose and in the
+pretargeting delay (Table 1):
+
+| Cohort | S1 TF2 | S2 TF2 | IMP288 (S1 / S2) | Delay TF2 -> IMP288 |
+|--------|--------|--------|------------------|---------------------|
+| I   | 44 nmol/m^2 | 240 nmol/m^2 | 4.4 / 24 nmol/m^2 | 48 h |
+| II  | 88 nmol/m^2 | 480 nmol/m^2 | 4.4 / 24 nmol/m^2 | 48 h |
+| III | 88 nmol/m^2 | 480 nmol/m^2 | 4.4 / 24 nmol/m^2 | 24 h |
+
+The S2 177Lu activity was 1.1 GBq/m^2 (median 2147 MBq, range 1641-3026 MBq).
+
+```{r population}
+tf2()$population$disease_state
+```
+
+# Source trace
+
+The per-parameter origin is an in-file comment next to each `ini()` entry in the
+three model files under `inst/modeldb/specificDrugs/`. Collected here:
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| TF2 | `kel` | 0.182 1/h | Table 4, population estimate |
+| TF2 | `k12` (central->peripheral) | 0.0075 1/h | Table 4 `k1,2` |
+| TF2 | `k21` (peripheral->central) | 0.034 1/h | Table 4 `k2,1` |
+| TF2 | `vc` per m^2 | 1.86 L/m^2 | Table 4 `Volume/m2`; `Vc = vc * BSA` (footnote a) |
+| TF2 | `cl` | `Vc * kel` | Table 4 footnote a |
+| IMP288 serum | `cl` | `1.42 * MR^0.182` L/h | Table 5 `AS`, `BS`; footnote a |
+| IMP288 serum | `k12` / `k21` | 0.019 / 0.027 1/h | Table 5 `k1,2` / `k2,1` |
+| IMP288 serum | `vc` per m^2 | 6.38 L/m^2 | Table 5 `Volume/m2`; `Vc = vc * BSA` |
+| IMP288 serum | `kel` | `cl / Vc` | Table 5 footnote a |
+| IMP288 WB | `kel` | `0.105 * MR^0.14` 1/h | Table 6 `AWB`, `BWB`; footnote a |
+| IMP288 WB | `k12` (central->peripheral) | 0.0163 1/h | Table 6 `k2,1` (see below) |
+| IMP288 WB | `k21` (peripheral->central) | 0.0096 1/h | Table 6 `k1,2` (see below) |
+| IMP288 WB | `Awb` | `central + peripheral1` | Table 6 footnote a (sum of both compartments) |
+| all | MR | hapten mol / (TF2 conc at hapten time x TF2 Vc) | Methods 'Pharmacokinetics' |
+
+The `k2,1` / `k1,2` labels are orientation-ambiguous as printed. The reported
+alpha and beta half-lives pin the orientation: for the serum models (Tables 4-5)
+`k2,1` is the peripheral-to-central constant, while for the whole-body model
+(Table 6) `k2,1` is the central-to-peripheral constant. Each packaged value is
+the one that reproduces the paper's reported half-lives (checked below).
+
+# The eight evaluable patients
+
+The models are deterministic typical-value predictors: the paper reports neither
+between-subject nor residual variances (the population software fitted one
+parameter set with estimation-uncertainty SDs), so no random effects are
+simulated. Each of the eight evaluable patients is simulated with the population
+parameters and that patient's own covariates:
+
+* body surface area back-computed from Table 4 as `Vc / (Volume/m2)` (the
+  individual TF2 fits, where `Vc = Volume/m2 x BSA`);
+* the molar ratio MR from the Table 5 lutetium row;
+* the cohort from the figure captions (patient 1 cohort I, patient 4 cohort II)
+  and the MR pattern of Table 5 (patients 1-3 cohort I, 4-6 cohort II, 7-8
+  cohort III);
+* the S2 start time from Figure 1 (TF2 re-infused 192 h after the first infusion
+  for patients 1-3, 336 h for patient 5 and 168 h otherwise).
+
+```{r patients}
+patients <- tibble::tribble(
+  ~id, ~cohort, ~vc_tf2, ~vc_per_m2_tf2, ~MR_lu, ~s2_start,
+  1,   "I",     4.01,    2.00,           125.5,  192,
+  2,   "I",     2.71,    1.82,           40.1,   192,
+  3,   "I",     4.93,    1.83,           37.8,   192,
+  4,   "II",    3.33,    1.80,           22.0,   168,
+  5,   "II",    3.05,    1.81,           31.1,   336,
+  6,   "II",    3.20,    1.84,           18.8,   168,
+  7,   "III",   3.73,    1.92,           3.2,    168,
+  8,   "III",   3.45,    1.77,           2.5,    168
+) |>
+  dplyr::mutate(
+    BSA = vc_tf2 / vc_per_m2_tf2,
+    tf2_s1_nmol_m2 = ifelse(cohort == "I", 44, 88),
+    tf2_s2_nmol_m2 = ifelse(cohort == "I", 240, 480),
+    delay_h = ifelse(cohort == "III", 24, 48)
+  )
+patients |> dplyr::select(id, cohort, BSA, MR_lu, delay_h) |> knitr::kable(digits = 2)
+```
+
+# TF2 serum PK (Table 4)
+
+TF2 was infused over 30-60 min; a 1-h infusion is used here.
+
+```{r tf2-sim}
+tf2_grid <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 36, 48, 72, 96, 120, 144)
+tf2_events <- patients |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id, cohort = cohort, BSA = BSA,
+    tbl = list(dplyr::bind_rows(
+      tibble::tibble(time = c(0, s2_start), amt = c(tf2_s1_nmol_m2, tf2_s2_nmol_m2) * BSA,
+                     evid = 1, dur = 1),
+      tibble::tibble(time = sort(unique(c(tf2_grid, s2_start + tf2_grid, s2_start + 168, s2_start + 240, s2_start + 336))),
+                     amt = 0, evid = 0, dur = 0)
+    ))
+  ) |>
+  tidyr::unnest(tbl) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+tf2_sim <- rxode2::rxSolve(tf2, events = tf2_events, keep = c("cohort", "BSA")) |>
+  as.data.frame()
+stopifnot(!anyNA(tf2_sim$Cc), all(tf2_sim$Cc >= -1e-6 * max(tf2_sim$Cc)))
+```
+
+```{r tf2-figure, fig.width = 7, fig.height = 7}
+tf2_plot <- tf2_sim[tf2_sim$Cc > 0.01, ]
+ggplot(tf2_plot, aes(time, Cc)) +
+  geom_line(linetype = "dashed", colour = "steelblue") +
+  facet_wrap(~ paste0("Patient ", id, " (cohort ", cohort, ")"), ncol = 2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "TF2 concentration (nM)",
+       caption = "Replicates the population (dashed) curves of Figure 1 of Bodet-Milin 2015.")
+```
+
+## Closed-form half-lives and clearance
+
+The reported mean TF2 half-lives are alpha 3.7 h and beta 21.3 h. Clearance is
+`1.86 x 0.182 = 0.339` L/h/m^2 (the abstract quotes 0.33 L/h/m^2).
+
+```{r tf2-check}
+# Half-lives of a two-compartment system from its micro-constants.
+halflives <- function(kel, k12, k21) {
+  s <- kel + k12 + k21
+  p <- kel * k21
+  lam <- c((s + sqrt(s^2 - 4 * p)) / 2, (s - sqrt(s^2 - 4 * p)) / 2)
+  log(2) / lam # c(alpha, beta)
+}
+tf2_row <- tf2_sim[1, ]
+tf2_hl <- halflives(tf2_row$kel, tf2_row$k12, tf2_row$k21)
+tf2_cl_per_m2 <- tf2_row$cl / tf2_row$BSA
+tibble::tibble(quantity = c("alpha t1/2 (h)", "beta t1/2 (h)", "CL (L/h/m^2)"),
+               model = round(c(tf2_hl, tf2_cl_per_m2), 3),
+               paper = c(3.7, 21.3, 0.33))
+
+stopifnot(
+  abs(tf2_hl[1] - 3.7) < 0.4,
+  abs(tf2_hl[2] - 21.3) < 1.0,
+  abs(tf2_cl_per_m2 - 0.339) < 0.005
+)
+```
+
+## Molar ratio at hapten injection, from the TF2 model
+
+MR is defined from the TF2 fit: injected IMP288 (24 nmol/m^2 in S2) divided by
+the TF2 still circulating at the hapten-injection time (TF2 concentration x TF2
+`Vc`). Because both doses and `Vc` scale with BSA, MR depends only on the
+cohort's regimen. Computing it from the packaged TF2 model and comparing it with
+the per-patient MR values of Table 5 checks the TF2 model and the definition of
+the covariate the hapten models depend on.
+
+```{r mr-check}
+mr_events <- tibble::tibble(
+  cohort = c("I", "II", "III"),
+  dose = c(240, 480, 480),
+  delay_h = c(48, 48, 24)
+) |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = match(cohort, c("I", "II", "III")), cohort = cohort, delay_h = delay_h,
+    time = c(0, delay_h), amt = c(dose, 0), evid = c(1, 0), dur = c(1, 0)
+  ) |>
+  dplyr::mutate(cmt = "central", BSA = 1)
+mr_sim <- rxode2::rxSolve(tf2, events = mr_events, keep = c("cohort", "delay_h")) |>
+  as.data.frame() |>
+  dplyr::filter(time == delay_h) |>
+  dplyr::mutate(MR_model = 24 / (Cc * vc))
+
+# Table 5 MR, both sessions (the S1 and S2 regimens share the TF2/IMP288 molar ratio).
+mr_table5 <- tibble::tibble(
+  cohort = rep(c("I", "II", "III"), times = c(6, 6, 4)),
+  MR = c(124.2, 125.5, 40.7, 40.1, 35.7, 37.8,
+         22.6, 22.0, 22.5, 31.1, 109.0, 18.8,
+         3.3, 3.2, 2.3, 2.5)
+) |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(MR_table5_median = median(MR), MR_table5_range = paste(range(MR), collapse = "-"))
+mr_cmp <- dplyr::left_join(mr_sim[, c("cohort", "Cc", "MR_model")], mr_table5, by = "cohort")
+mr_cmp |>
+  dplyr::rename("TF2 at hapten time (nM)" = Cc, "MR, TF2 model" = MR_model,
+                "MR, Table 5 median" = MR_table5_median, "MR, Table 5 range" = MR_table5_range) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(log(mr_cmp$MR_model / mr_cmp$MR_table5_median)) < log(1.25)))
+```
+
+The typical TF2 profile reproduces the cohort medians of the observed molar
+ratios to within 25%. Patient 1 (MR about 125) is the exception in cohort I: its
+observed TF2 concentrations in Figure 1 are about half the population curve.
+
+# IMP288 serum PK (Table 5)
+
+The 177Lu-IMP288 activity (1.1 GBq/m^2, 30-min infusion) of the therapy session
+is simulated for each patient with that patient's BSA and MR.
+
+```{r imp-sim}
+imp_grid <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 144)
+imp_events <- patients |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id, cohort = cohort, BSA = BSA, PRETARGET_MOLAR_RATIO = MR_lu,
+    time = c(0, imp_grid), amt = c(1100 * BSA, rep(0, length(imp_grid))),
+    evid = c(1, rep(0, length(imp_grid))), dur = c(0.5, rep(0, length(imp_grid)))
+  ) |>
+  dplyr::mutate(cmt = "central")
+
+imp_sim <- rxode2::rxSolve(imp, events = imp_events,
+                           keep = c("cohort", "BSA", "PRETARGET_MOLAR_RATIO")) |>
+  as.data.frame()
+stopifnot(!anyNA(imp_sim$Cc), all(imp_sim$Cc >= -1e-6 * max(imp_sim$Cc)))
+```
+
+The population (dashed) curves of the lutetium panels of Figure 2 for patients
+1-4 were digitised by the maintainers at 24 h and at the last plotted time.
+
+```{r imp-figure, fig.width = 7, fig.height = 5}
+fig2_digitised <- tibble::tribble(
+  ~id, ~time, ~Cc_fig2,
+  1,   24,    0.8,
+  1,   144,   0.035,
+  2,   24,    0.65,
+  2,   144,   0.03,
+  3,   24,    3.5,
+  3,   144,   0.1,
+  4,   24,    2.0,
+  4,   120,   0.13
+)
+imp_plot <- imp_sim[imp_sim$id %in% 1:4 & imp_sim$Cc > 0, ]
+ggplot(imp_plot, aes(time, Cc)) +
+  geom_line(linetype = "dashed", colour = "steelblue") +
+  geom_point(data = fig2_digitised, aes(time, Cc_fig2), shape = 4, size = 3) +
+  facet_wrap(~ paste0("Patient ", id, " - lutetium"), ncol = 2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "IMP288 activity (MBq/L)",
+       caption = paste("Replicates the population (dashed) curves of the lutetium panels of",
+                       "Figure 2 of Bodet-Milin 2015; crosses are digitised from that figure."))
+
+fig2_cmp <- dplyr::inner_join(fig2_digitised, imp_sim[, c("id", "time", "Cc")], by = c("id", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / Cc_fig2 - 1))
+knitr::kable(fig2_cmp, digits = 3)
+stopifnot(
+  nrow(fig2_cmp) == nrow(fig2_digitised),
+  abs(median(fig2_cmp$pct_diff)) < 15,
+  all(abs(fig2_cmp$pct_diff) < 35)
+)
+```
+
+## Clearance vs molar ratio and half-lives
+
+Clearance follows `CL = 1.42 * MR^0.182` (Table 5). Reported mean half-lives are
+alpha 3.4 h and beta 28.9 h.
+
+```{r imp-check}
+imp_first <- imp_sim |> dplyr::group_by(id) |> dplyr::slice(1) |> dplyr::ungroup()
+stopifnot(all(abs(imp_first$cl - 1.42 * imp_first$PRETARGET_MOLAR_RATIO^0.182) < 1e-6))
+imp_hl <- t(mapply(halflives, imp_first$kel, imp_first$k12, imp_first$k21))
+imp_first |>
+  dplyr::transmute(id, cohort, MR = PRETARGET_MOLAR_RATIO, cl,
+                   alpha_h = imp_hl[, 1], beta_h = imp_hl[, 2]) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  abs(median(imp_hl[, 1]) - 3.4) < 0.8,
+  abs(median(imp_hl[, 2]) - 28.9) < 2.5
+)
+```
+
+# PKNCA and comparison with the published estimates
+
+One PKNCA run per analyte: TF2 after the S2 infusion (the S1 residue at S2 is
+below 0.01% of the S2 peak) and IMP288 after the 177Lu infusion. The paper
+reports compartmental half-lives and clearances rather than NCA, so the NCA
+terminal half-life is compared with the beta half-life and the NCA clearance with
+the mean of the individual clearances (Tables 4 and 5).
+
+```{r pknca}
+tf2_s2 <- tf2_sim |>
+  dplyr::inner_join(patients[, c("id", "s2_start")], by = "id") |>
+  dplyr::filter(time >= s2_start) |>
+  dplyr::mutate(time = time - s2_start, analyte = "TF2") |>
+  dplyr::select(id, cohort, analyte, time, Cc)
+imp_conc <- imp_sim |>
+  dplyr::mutate(analyte = "IMP288") |>
+  dplyr::select(id, cohort, analyte, time, Cc)
+nca_conc <- dplyr::bind_rows(tf2_s2, imp_conc)
+stopifnot(!anyNA(nca_conc$Cc), all(nca_conc$time[!duplicated(nca_conc[, c("id", "analyte")])] == 0))
+
+nca_dose <- dplyr::bind_rows(
+  patients |> dplyr::transmute(id, cohort, analyte = "TF2", time = 0, amt = tf2_s2_nmol_m2 * BSA),
+  patients |> dplyr::transmute(id, cohort, analyte = "IMP288", time = 0, amt = 1100 * BSA)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | analyte + cohort + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | analyte + cohort + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+))
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "half.life")) |>
+  dplyr::select(analyte, cohort, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# AUCinf x CL must equal the administered dose for a linear model (CL from the model).
+model_cl <- dplyr::bind_rows(
+  tf2_sim |> dplyr::distinct(id, cl) |> dplyr::mutate(analyte = "TF2"),
+  imp_first |> dplyr::select(id, cl) |> dplyr::mutate(analyte = "IMP288")
+)
+mass_check <- nca_wide |>
+  dplyr::inner_join(model_cl, by = c("analyte", "id")) |>
+  dplyr::inner_join(nca_dose[, c("analyte", "id", "amt")], by = c("analyte", "id"))
+stopifnot(nrow(mass_check) == 16, all(abs(mass_check$aucinf.obs * mass_check$cl / mass_check$amt - 1) < 0.02))
+
+sim_summary <- nca_wide |>
+  dplyr::group_by(analyte) |>
+  dplyr::summarise(half.life = median(half.life), cl.obs = median(cl.obs))
+ref_summary <- tibble::tibble(
+  analyte = c("TF2", "IMP288"),
+  half.life = c(21.3, 28.9), # beta half-lives, Results text
+  cl.obs = c(0.64, 2.37)     # mean individual clearance, Tables 4 and 5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = ref_summary,
+  by = "analyte",
+  units = c(half.life = "h", cl.obs = "L/h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median simulated NCA over the eight patients against the published beta half-lives and mean clearances.")
+```
+
+```{r pknca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r pknca-gate}
+gate <- dplyr::inner_join(sim_summary, ref_summary, by = "analyte", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(gate$half.life_sim / gate$half.life_ref - 1) < 0.1),
+  all(abs(gate$cl.obs_sim / gate$cl.obs_ref - 1) < 0.15)
+)
+```
+
+# IMP288 whole-body activity (Table 6)
+
+The whole-body model tracks total body activity (the sum of the central and the
+distribution compartments), so its output is the activity `Awb` (MBq) rather
+than a concentration and NCA clearance does not apply. Reported mean half-lives
+are alpha 4.3 h and beta 80 h.
+
+```{r wb-sim, fig.width = 6, fig.height = 4}
+wb_grid <- c(0, 1, 4, 24, 48, 72, 96, 120, 168, 192)
+wb_events <- patients |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    id = id, cohort = cohort, PRETARGET_MOLAR_RATIO = MR_lu,
+    time = c(0, wb_grid), amt = c(1100 * BSA, rep(0, length(wb_grid))),
+    evid = c(1, rep(0, length(wb_grid))), dur = c(0.5, rep(0, length(wb_grid)))
+  ) |>
+  dplyr::mutate(cmt = "central")
+
+wb_sim <- rxode2::rxSolve(wb, events = wb_events, keep = c("cohort", "PRETARGET_MOLAR_RATIO")) |>
+  as.data.frame()
+stopifnot(!anyNA(wb_sim$Awb))
+
+wb_plot <- wb_sim[wb_sim$Awb > 0, ]
+ggplot(wb_plot, aes(time, Awb, group = id, colour = cohort)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Whole-body activity (MBq)",
+       caption = "Whole-body IMP288 activity, population parameters (Table 6).")
+```
+
+```{r wb-check}
+wb_first <- wb_sim |> dplyr::group_by(id) |> dplyr::slice(1) |> dplyr::ungroup()
+wb_hl <- t(mapply(halflives, wb_first$kel, wb_first$k12, wb_first$k21))
+wb_first |>
+  dplyr::transmute(id, cohort, MR = PRETARGET_MOLAR_RATIO, kel,
+                   alpha_h = wb_hl[, 1], beta_h = wb_hl[, 2]) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  abs(median(wb_hl[, 1]) - 4.3) < 1.0,
+  abs(median(wb_hl[, 2]) - 80) < 8
+)
+```
+
+# Assumptions and deviations
+
+- The three models are deterministic typical-value predictors. The paper's
+  population software reported each parameter with an estimation-uncertainty SD,
+  not a between-subject or residual-error model, so no IIV or residual error is
+  encoded (`propSd` fixed at 0).
+- The two-compartment micro-constant orientation (`k2,1` vs `k1,2`) is
+  ambiguous as printed in Tables 4-6. The maintainers resolved it by the
+  reported alpha/beta half-lives: `k2,1` is the peripheral-to-central constant in
+  the serum tables (4 and 5) and the central-to-peripheral constant in the
+  whole-body table (6). The alternative orientation gives a whole-body beta
+  half-life of about 45 h instead of the reported 80 h.
+- IMP288 activities were fitted on the 177Lu scale (111In counts were
+  decay-corrected and converted to 177Lu-equivalent counts), so the fitted rate
+  constants are effective rates for 177Lu activity: predictions are 177Lu
+  activities, not decay-corrected amounts.
+- The molar ratio `PRETARGET_MOLAR_RATIO` is a per-session covariate computed
+  from the companion TF2 model (`BodetMilin_2015_tf2`): injected IMP288 divided
+  by the TF2 amount still circulating at the hapten-injection time. Supply it as
+  a data column. The patient simulations above use the Table 5 lutetium values;
+  the TF2 model reproduces the cohort medians (see "Molar ratio at hapten
+  injection").
+- Body surface area is not tabulated per patient; it is back-computed from the
+  individual Table 4 TF2 fits as `Vc / (Volume/m2)`. The assignment of patients
+  to cohorts is not tabulated; it follows the figure captions and the Table 5 MR
+  pattern.
+- TF2 was infused over 30-60 min; a 1-h infusion is assumed.
+- The paper's **organ biodistribution** sub-model (Table 7: lung, liver, kidney,
+  spleen, heart and aorta uptake with per-organ `kon`, `koff` and an activity
+  fraction, using the whole-body central compartment as the input function) is
+  **not packaged here**. Its compartment structure and unit convention are
+  defined by reference to Lammertsma et al. 1996 (the paper's reference 27),
+  which the maintainers have not yet obtained, and the tabulated `fraction`
+  units cannot be reconciled with the whole-body activity input from the paper
+  alone. The whole-body model (`BodetMilin_2015_imp288_wholebody`), which is the
+  input function of that analysis, is packaged; the organ layer is deferred until
+  the structural reference is obtained.
+- No correction notice or erratum for this article was found as of 2026-12-30.

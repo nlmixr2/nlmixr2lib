@@ -17,8 +17,6 @@ Mohamed_2012_gentamicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("emax0")
-
   compartmentData <- list(
     bact_growing = list(
       analyte = "Escherichia coli ATCC 25922 (drug-susceptible)",
@@ -58,24 +56,26 @@ Mohamed_2012_gentamicin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bact_total_breakpoint")
+
   ini({
     # --- Bacterial population dynamics (Table 1) -----------------------------
     kgrow <- 2.00          ; label("Rate constant of bacterial growth (1/h)")                              # Table 1: k_growth = 2.00 (95% CI 1.89-2.27)
     kdeath  <- fixed(0.179)  ; label("Rate constant of natural bacterial death (1/h)")               # Table 1: k_death = 0.179 (fix; from Nielsen 2007 / ref 36)
-    bpr      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
-    bmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
+    bact_total_breakpoint      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
+    popmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
 
     # --- Gentamicin Emax model on the susceptible compartment (Table 1) ------
-    emax0   <- 51.0          ; label("Maximum gentamicin kill rate constant at zero adaptive resistance (1/h)") # Table 1: E_max(0) = 51.0 (95% CI 44.6-61.6)
+    emax_kill_unadapted   <- 51.0          ; label("Maximum gentamicin kill rate constant at zero adaptive resistance (1/h)") # Table 1: E_max(0) = 51.0 (95% CI 44.6-61.6)
     ec50    <- 9.93          ; label("Gentamicin concentration for 50% of E_max(0) (mg/L)")                 # Table 1: EC_50 = 9.93 (95% CI 8.45-12.1)
 
     # --- Adaptive-resistance binding model (Table 1) -------------------------
-    ar50    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
+    ic50_adaptive_resistance    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
     k_resistance_on     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
     k_resistance_off    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
     # --- Initial bacterial inoculum (typical value used in the paper's predictions) ---
-    s0      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
+    inoculum      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
 
     # --- In-vitro flask gentamicin elimination (input, not estimated) --------
     # The paper used three values depending on experimental setting:
@@ -99,7 +99,7 @@ Mohamed_2012_gentamicin <- function() {
     #    fraction is ar_50/(ar_50 + ar_on). Mass balance keeps
     #    ar_off + ar_on = 1, so ar_on saturates at 1 and the maximum
     #    inhibition is 1/(1 + ar_50) = 0.898 (~ 90%; paper Results).
-    emax <- emax0 * ar50 / (ar50 + ar_on)
+    emax <- emax_kill_unadapted * ic50_adaptive_resistance / (ic50_adaptive_resistance + ar_on)
 
     # 2. Gentamicin killing rate constant on the susceptible compartment
     #    (Eq 3; Hill = 1 -- paper showed no improvement from estimating gamma).
@@ -109,9 +109,9 @@ Mohamed_2012_gentamicin <- function() {
     #    k_SR = beta * (S + R) when total bacteria exceed the breakpoint,
     #    else 0. beta is derived from the steady-state identity
     #    B_max = (k_growth - k_death) / beta.
-    total_bact <- bact_growing + bact_resting
-    beta <- (kgrow - kdeath) / bmax
-    ksr  <- beta * total_bact * (total_bact > bpr)
+    bact_total <- bact_growing + bact_resting
+    beta <- (kgrow - kdeath) / popmax
+    ksr  <- beta * bact_total * (bact_total > bact_total_breakpoint)
 
     # 4. Bacterial population ODEs (Eqs 1 + 5: drug acts only on S; no
     #    transfer R -> S, paper fixed k_RS = 0).
@@ -134,7 +134,7 @@ Mohamed_2012_gentamicin <- function() {
     # 7. Initial conditions: all bacteria start in the susceptible/growing
     #    compartment at the typical inoculum; adaptive resistance starts
     #    in the off state (paper Methods: ar_off(0) = 1, ar_on(0) = 0).
-    bact_growing(0) <- s0
+    bact_growing(0) <- inoculum
     bact_resting(0) <- 0
     ar_off(0)       <- 1
     ar_on(0)        <- 0

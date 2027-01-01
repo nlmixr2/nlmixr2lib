@@ -57,6 +57,10 @@ Zhang_2011_nutlin3a <- function() {
     notes = "Study 1: 145 mice (128 male + 17 female) split into oral 100 mg/kg, oral 200 mg/kg, and IV 10 mg/kg arms with destructive sampling for tissue distribution. Study 2: 210 adult male mice in oral 50, 100 mg/kg and IV 10, 20 mg/kg arms with serial plasma sampling. Tissues sampled: plasma, liver, spleen, intestine, muscle, lung, adipose, bone marrow, adrenal gland, brain, retina, vitreous (the union across the two studies)."
   )
 
+  paper_specific_compartments <- c("res_vasc")
+
+  paper_specific_parameters <- c("lpa_res")
+
   ini({
     # Estimated structural PBPK parameters (Table 2). Units are not stated in
     # the paper; the values are encoded in mass-based units (mg, mg/L, L/h)
@@ -112,10 +116,9 @@ Zhang_2011_nutlin3a <- function() {
     etalkel   ~ log(1 + 0.064^2)  # Table 2 (IIV kel =  6.4%)
     etalvmax ~ 0.153    # log(0.406^2 + 1); Table 2 (IIV Vmax = 40.6%)
 
-    # Residual error (Table 2): 35.6% -- encoded as proportional SD on the
-    # linear scale. The paper does not state whether this is additive on
-    # log-scale (= proportional on linear scale) or strictly proportional;
-    # 35.6% is consistent with either interpretation for a fitted model.
+    # Residual error (Table 2): 35.6%. The paper does not state whether it is
+    # additive on log-transformed concentrations or proportional. Encoded as
+    # proportional.
     propSd   <- 0.356   ; label("Proportional residual error (fraction)")  # Table 2 (Residual error = 35.6%)
   })
 
@@ -299,11 +302,11 @@ Zhang_2011_nutlin3a <- function() {
     # units; convert plasma concentration mg/L -> uM via mw (g/mol).
     # ------------------------------------------------------------------
     Cc_uM   <- (c_ven / bpr) * 1000 / mw
-    cpu_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
+    Cc_unbound_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
                   sqrt((1 + bmax - ka_bind * Cc_uM) ^ 2 + 4 * ka_bind * Cc_uM)) /
                  (2 * ka_bind)
-    fub     <- cpu_uM / (Cc_uM + 1e-12)
-    Cc_unbound <- (c_ven / bpr) * fub
+    fu_plasma     <- Cc_unbound_uM / (Cc_uM + 1e-12)
+    Cc_unbound <- (c_ven / bpr) * fu_plasma
 
     # ------------------------------------------------------------------
     # Observation -- plasma concentration in mg/L. C_plasma = C_venous_blood

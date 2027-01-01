@@ -52,7 +52,7 @@ Yang_2013_losmapimod <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; Yang 2013 Table 3 footnote c 'Sex = male as reference').",
-      notes = "Log-linear effect on CL/F: log(CL/F_female) - log(CL/F_male) = -0.238 (Yang 2013 Table 3). Encoded via lcl + e_sex_cl * SEXF so that SEXF = 0 recovers exp(3.44) = 31.19 L/h for males and SEXF = 1 recovers exp(3.44 - 0.238) = 24.60 L/h for females (paper reports 31.2 L/h for males and 24.6 L/h for females in Section 3). Sex was tested but not retained on V1, Q, V2, XKA1, or XKA2. Time-fixed at baseline.",
+      notes = "Log-linear effect on CL/F: log(CL/F_female) - log(CL/F_male) = -0.238 (Yang 2013 Table 3). Encoded via lcl + cov_sex_cl * SEXF so that SEXF = 0 recovers exp(3.44) = 31.19 L/h for males and SEXF = 1 recovers exp(3.44 - 0.238) = 24.60 L/h for females (paper reports 31.2 L/h for males and 24.6 L/h for females in Section 3). Sex was tested but not retained on V1, Q, V2, XKA1, or XKA2. Time-fixed at baseline.",
       source_name = "Sex"
     ),
     DIS_COPD = list(
@@ -106,11 +106,11 @@ Yang_2013_losmapimod <- function() {
     label("Log apparent inter-compartmental clearance Q (L/h)")                  # Yang 2013 Table 3: theta_pop,3 = 2.42 (Q = exp(2.42) = 11.25 L/h)
     lvp    <- 4.80
     label("Log apparent peripheral volume of distribution V2 (L)")               # Yang 2013 Table 3: theta_pop,4 = 4.80 (V2 = exp(4.80) = 121.51 L)
-    lka1   <- -2.02
+    lka_early   <- -2.02
     label("Log slow-phase absorption rate constant XKA1 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,5 = -2.02 (XKA1 at reference = exp(-2.02) = 0.133 1/h; slow phase before MTIME)
-    lka2   <- -1.62
+    lka_late   <- -1.62
     label("Log fast-phase absorption rate constant XKA2 at median weight 74 kg (1/h)")  # Yang 2013 Table 3: theta_pop,6 = -1.62 (XKA2 at reference = exp(-1.62) = 0.198 1/h; fast phase after MTIME)
-    lmtime <- log(0.811)
+    ltkacut <- log(0.811)
     label("Log time of absorption ka change-point relative to dose (h)")         # Yang 2013 Table 3: MTIME = 0.811 h (fixed effect only, no IIV reported)
     ltlag  <- log(0.233)
     label("Log absorption lag time ALAG1 (h)")                                    # Yang 2013 Table 3: ALAG1 = 0.233 h (fixed effect only, no IIV reported)
@@ -121,13 +121,13 @@ Yang_2013_losmapimod <- function() {
     # log(CL/F_male) = -0.238, i.e. female CL/F = exp(-0.238) = 0.788 x
     # male CL/F. Paper reports 31.2 L/h for males and 24.6 L/h for
     # females (24.6 / 31.2 = 0.789).
-    e_sex_cl <- -0.238
+    cov_sex_cl <- -0.238
     label("Log-linear coefficient of SEXF on CL/F; female shift on log(CL/F) (unitless)")  # Yang 2013 Table 3: Sex coefficient on CL/F row = -0.238 (%RSE 34)
 
     # Age on V1: continuous power (Yang 2013 Section 2.6 Eq. 2) with
     # reference median age = 54 years (Table 3 footnote d).
     # V1 = exp(theta_pop,2) * (AGE/54)^-0.881.
-    e_age_vc <- -0.881
+    cov_age_vc <- -0.881
     label("Power exponent of (AGE/54) on V1 (unitless)")                                   # Yang 2013 Table 3: Age coefficient on V1 row = -0.881 (%RSE 40.3)
 
     # Bodyweight on ka: continuous power (Yang 2013 Section 2.6 Eq. 2)
@@ -135,7 +135,7 @@ Yang_2013_losmapimod <- function() {
     # single "Bodyweight" row in Table 3 sits within the block that
     # defines both XKA1 = exp(theta_pop,5) and XKA2 = exp(theta_pop,6),
     # so the same exponent applies to both absorption rate constants.
-    e_wt_ka <- -0.787
+    cov_wt_ka <- -0.787
     label("Power exponent of (WT/74) shared by XKA1 and XKA2 (unitless)")                  # Yang 2013 Table 3: Bodyweight coefficient in ka block = -0.787 (%RSE 28.6)
 
     # ---------------- Between-subject variability (Table 3 IIV rows) ----------------
@@ -147,8 +147,8 @@ Yang_2013_losmapimod <- function() {
     etalvc  ~ 0.167                                                                        # Yang 2013 Table 3: omega^2(V1) = 0.167 (40.9%)
     etalq   ~ 0.257                                                                        # Yang 2013 Table 3: omega^2(Q) = 0.257 (50.7%)
     etalvp  ~ 0.230                                                                        # Yang 2013 Table 3: omega^2(V2) = 0.230 (48%)
-    etalka1 ~ 1.44                                                                         # Yang 2013 Table 3: omega^2(XKA1) = 1.44 (120% -- large by design for the slow-phase absorption)
-    etalka2 ~ 0.0268                                                                       # Yang 2013 Table 3: omega^2(XKA2) = 0.0268 (16.4%)
+    etalka_early ~ 1.44                                                                         # Yang 2013 Table 3: omega^2(XKA1) = 1.44 (120% -- large by design for the slow-phase absorption)
+    etalka_late ~ 0.0268                                                                       # Yang 2013 Table 3: omega^2(XKA2) = 0.0268 (16.4%)
 
     # ---------------- Residual variability (Table 3 residual rows) ----------------
     # Two proportional residual variances estimated jointly, mutually
@@ -185,18 +185,18 @@ Yang_2013_losmapimod <- function() {
     #     V1 = 34.12 L, Q = 11.25 L/h, V2 = 121.51 L,
     #     XKA1 = 0.133 h^-1, XKA2 = 0.198 h^-1.
     # ------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl + e_sex_cl * SEXF)
-    vc  <- exp(lvc + etalvc) * (AGE / ref_age)^e_age_vc
+    cl  <- exp(lcl + etalcl + cov_sex_cl * SEXF)
+    vc  <- exp(lvc + etalvc) * (AGE / ref_age)^cov_age_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + etalvp)
-    ka1 <- exp(lka1 + etalka1) * (WT / ref_wt)^e_wt_ka
-    ka2 <- exp(lka2 + etalka2) * (WT / ref_wt)^e_wt_ka
+    ka_early <- exp(lka_early + etalka_early) * (WT / ref_wt)^cov_wt_ka
+    ka_late <- exp(lka_late + etalka_late) * (WT / ref_wt)^cov_wt_ka
 
     # Change-point time and absorption lag (typical-value only per Table 3).
     # The published parameter name MTIME collides with an rxode2 internal
     # symbol (same shadowing as Hajjar 2018 DMD 6MWT), so the change-point
     # time is carried here as `t_change`.
-    t_change <- exp(lmtime)
+    t_change <- exp(ltkacut)
     tlag     <- exp(ltlag)
 
     # ------------------------------------------------------------------
@@ -209,7 +209,7 @@ Yang_2013_losmapimod <- function() {
     # time MTIME). In rxode2 the equivalent indicator is (time >= t_change)
     # on the simulation clock.
     # ------------------------------------------------------------------
-    ka <- ka1 * (time < t_change) + ka2 * (time >= t_change)
+    ka <- ka_early * (time < t_change) + ka_late * (time >= t_change)
 
     # ------------------------------------------------------------------
     # Two-compartment ODE system parameterised in CL/V terms (paper

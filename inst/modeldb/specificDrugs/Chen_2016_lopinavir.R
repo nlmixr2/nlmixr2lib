@@ -24,7 +24,7 @@ Chen_2016_lopinavir <- function() {
         "reference at which the typical CLu/F of 167 L/h applies.",
         "Study visits were at 20-24 weeks (visit 1), 30 weeks (visit 2),",
         "32 weeks (visit 3) and about 8 weeks postpartum (visit 4).",
-        "Enters CLu/F as exp(e_ega_cl * EGA) (paper Eq 14; control",
+        "Enters CLu/F as exp(cov_ega_cl * EGA) (paper Eq 14; control",
         "stream CL = THETA(1)*EXP(ETA(1))*EXP(COEF*WEEK)*EXP(ETA(OCC_CL))).",
         "Time-varying across visits, constant within a visit.",
         sep = " "
@@ -139,7 +139,7 @@ Chen_2016_lopinavir <- function() {
 
     # Gestational-week effect on CLu/F, paper Eq 14:
     # CLu/F = theta * exp(coef * WEEK); control stream COEF = THETA(6).
-    e_ega_cl <- 0.0148; label("Exponential coefficient of gestational week on CLu/F (1/week)") # Table 2 LPV 'Coefficient of gestational week impact on CLu/F' = 0.0148; bootstrap 0.0148 (0.00835, 0.0223)
+    cov_ega_cl <- 0.0148; label("Exponential coefficient of gestational week on CLu/F (1/week)") # Table 2 LPV 'Coefficient of gestational week impact on CLu/F' = 0.0148; bootstrap 0.0148 (0.00835, 0.0223)
 
     # ==================================================================
     # Interindividual variability - Table 2 LPV 'Interindividual
@@ -183,7 +183,7 @@ Chen_2016_lopinavir <- function() {
     # two nlmixr2 endpoints and is dropped (see the vignette).
     # ==================================================================
     propSd <- 0.184; label("Proportional residual error on total plasma lopinavir Cc (fraction)") # Table 2 LPV residual error Total = 18.4 %CV; bootstrap 18.1 (14.0, 23.2)
-    propSd_Cu <- 0.244; label("Proportional residual error on unbound plasma lopinavir Cu (fraction)") # Table 2 LPV residual error Unbound = 24.4 %CV; bootstrap 24.0 (21.1, 27.8)
+    propSd_Cc_unbound <- 0.244; label("Proportional residual error on unbound plasma lopinavir Cu (fraction)") # Table 2 LPV residual error Unbound = 24.4 %CV; bootstrap 24.0 (21.1, 27.8)
   })
 
   model({
@@ -202,7 +202,7 @@ Chen_2016_lopinavir <- function() {
     #   KA = THETA(3)*EXP(ETA(OCC_KA))
     #   FU = THETA(4)*EXP(ETA(2))*EXP(ETA(OCC_FU))
     #   ALAG1 = THETA(5)
-    cl <- exp(lcl + etalcl + iov_cl + e_ega_cl * EGA)
+    cl <- exp(lcl + etalcl + iov_cl + cov_ega_cl * EGA)
     vc <- exp(lvc)
     ka <- exp(lka + iov_ka)
     fu <- exp(lfu + etalfu + iov_fu)
@@ -216,10 +216,10 @@ Chen_2016_lopinavir <- function() {
 
     # ---- Concentrations (control stream $ERROR) ----------------------
     # CU = A(2)/V; CTOTAL = CU/FU. mg / L = mg/L (= ug/mL).
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

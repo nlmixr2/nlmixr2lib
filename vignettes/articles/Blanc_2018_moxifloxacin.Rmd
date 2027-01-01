@@ -1,0 +1,358 @@
+---
+title: "Moxifloxacin distribution in TB lesions (Blanc 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Moxifloxacin distribution in TB lesions (Blanc 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Blanc 2018 combined high-resolution MALDI mass-spectrometry imaging (MSI) with
+co-registered haematoxylin-and-eosin (H&E) histology to map the fluoroquinolone
+moxifloxacin (MXF) inside a tuberculosis lung lesion of an *M. tuberculosis*
+HN878-infected New Zealand White rabbit given a single 100 mg/kg oral dose.
+Within a single necrotic granuloma, 35 regions of interest (ROIs) were scored
+by a blinded veterinary pathologist for cellular composition and distance across
+the cellular rim, and the relative MXF abundance (drug MSI ion counts normalised
+to a deuterated internal standard) was measured in each ROI.
+
+The packaged model is the paper's nonlinear mixed-effects covariate model
+(fitted in NONMEM FOCE-I on 5053 pixel observations). It has **no PK axis** --
+no time, no dose and no ODE: the response is a spatial, relative imaging signal.
+The typical ROI abundance is a baseline multiplied by covariate effects,
+
+$$\mathrm{abund} = \theta_1 \; e^{\theta_{\mathrm{his}}(\mathrm{HIS}-0.35)}
+\; e^{\theta_{\mathrm{rat}}(\mathrm{RAT}-0.65)} \; (1 + \theta_{\mathrm{nec}}),$$
+
+with a log-normal between-ROI random effect on the baseline and a proportional
+within-ROI residual.
+
+* Article (open access): <https://doi.org/10.7554/eLife.41115>
+* Model: `r rxode2::rxode(readModelDb("Blanc_2018_moxifloxacin"))$description`
+
+# Population
+
+A single female New Zealand White rabbit (2.2-2.6 kg at infection), infected by
+nose-only aerosol with *M. tuberculosis* HN878 and dosed at 16-20 weeks
+post-infection once mature necrotic granulomas had formed. One cavitating
+necrotic granuloma was imaged; the modelling dataset is 5053 MXF MSI pixel
+observations across 35 ROIs of that lesion (48-429 pixels per ROI), with
+below-limit-of-quantitation pixels set to zero (Blanc 2018 Methods, Nonlinear
+Mixed Effect Modeling). The covariates are ROI area fractions of histiocytes
+(macrophages and foamy macrophages), lymphocytes, necrotic tissue, neutrophils
+and epithelial/stromal cells, plus a relative distance of the ROI across the
+cellular rim (a vascular-efficiency surrogate; 0 at the outer granuloma edge, 1
+at the cellular/caseum interface). The same information is available
+programmatically via `readModelDb("Blanc_2018_moxifloxacin")$population`.
+
+# Source trace
+
+Per-parameter origin is recorded as in-file comments beside each `ini()` entry
+in `inst/modeldb/specificDrugs/Blanc_2018_moxifloxacin.R`. Final estimates are
+from Blanc 2018 Supplementary file 1B ("Full model", full dataset); the NONMEM
+control stream in supplement 3 carries initial values only.
+
+| Equation / parameter | Value | Source location |
+|----------------------|------:|-----------------|
+| `labund` = log(typical baseline abundance) | log(0.0104) | Suppl file 1B, Theta1 = 0.0104 (RSE 4%) |
+| `cov_histiocyte_abund` (exp. coeff., centred 0.35) | 0.8886 | Suppl file 1B, % Histiocytes (RSE 12.2%) |
+| `cov_dist_ratio_abund` (exp. coeff., centred 0.65) | -0.9864 | Suppl file 1B, Distance Ratio (RSE 9%) |
+| `cov_necrosis_low_abund` (necrosis 0 < f <= 0.05) | 0.0722 | Suppl file 1B, necrosis <= 0.05 (RSE 94%) |
+| `cov_necrosis_med_abund` (necrosis 0.05 < f < 0.9) | 0.2232 | Suppl file 1B, necrosis 0.05-0.9 (RSE 54%) |
+| `cov_necrosis_high_abund` (necrosis f >= 0.9) | 0.2965 | Suppl file 1B, necrosis >= 0.9 (RSE 82%) |
+| `etalabund` between-ROI variability (omega^2) | 0.0351 | Suppl file 1B, between-ROI 18.9% (RSE 15%); log(1 + 0.189^2) |
+| `propSd` within-ROI proportional residual SD | 0.494 | Suppl file 1B, within-ROI 49.4% (RSE 8%) |
+| Model form: `abund = theta1 * exp(...)  * (1 + nec)` | n/a | Methods / Figure 4 / supplement 3 $PRED |
+
+# Errata
+
+No published erratum or corrigendum was located for this paper as of the model
+extraction date (2026-12-29). The final-model necrosis coefficients differ
+between the printed supplement-3 NONMEM control stream (initial estimates,
+`THETA(4) = THETA(5) = 0.10305`) and Supplementary file 1B (final estimates
+0.2232 and 0.2965); per the standing initial-vs-final rule the final table is
+used. The source Methods define the necrosis categories by fraction thresholds
+(no / <5% / 5-90% / >=90%); the model derives them from the continuous
+`FRAC_NECROSIS` column, which additionally covers an intermediate fraction such
+as 0.95 that the control stream's per-value `IF` branches did not enumerate.
+
+# Reference ROI dataset
+
+The paper's full 35-ROI covariate and abundance table (Figure 3-source data 1 /
+Supplementary file, histology area fractions, relative distance ratio and mean
+MXF abundance per ROI) is reproduced here to validate the packaged model against
+the authors' own observations.
+
+```{r roi-data}
+roi <- tibble::tribble(
+  ~ROI, ~HIS,  ~LYM,  ~NEC,  ~NEU,  ~EPI,  ~RAT,     ~abund_obs,
+  1L,   0.00,  0.00,  1.00,  0.00,  0.00,  1.0000000, 0.004026026,
+  2L,   0.00,  0.00,  1.00,  0.00,  0.00,  1.0000000, 0.004026419,
+  3L,   0.20,  0.40,  0.05,  0.05,  0.30,  0.6235712, 0.009843856,
+  4L,   0.40,  0.50,  0.00,  0.00,  0.10,  0.2395385, 0.021910032,
+  5L,   0.70,  0.25,  0.00,  0.00,  0.05,  0.2482696, 0.022492711,
+  6L,   0.40,  0.10,  0.00,  0.00,  0.50,  0.0973105, 0.022360580,
+  7L,   0.15,  0.00,  0.80,  0.05,  0.00,  0.6648988, 0.005727121,
+  8L,   0.35,  0.50,  0.00,  0.00,  0.15,  0.7803218, 0.009948702,
+  9L,   0.70,  0.10,  0.05,  0.05,  0.10,  0.7952020, 0.011236815,
+  10L,  0.90,  0.00,  0.00,  0.05,  0.05,  0.5627627, 0.022844474,
+  11L,  0.95,  0.00,  0.00,  0.00,  0.05,  0.2790196, 0.031069776,
+  12L,  0.20,  0.00,  0.75,  0.05,  0.00,  0.4177464, 0.004746904,
+  13L,  0.25,  0.70,  0.00,  0.00,  0.05,  0.4630786, 0.012081264,
+  14L,  0.10,  0.65,  0.00,  0.05,  0.20,  0.7582173, 0.007597832,
+  15L,  0.15,  0.70,  0.00,  0.00,  0.15,  0.7906770, 0.007093793,
+  16L,  0.75,  0.10,  0.05,  0.10,  0.00,  0.9615609, 0.011445938,
+  17L,  0.00,  0.00,  1.00,  0.00,  0.00,  1.0000000, 0.003614754,
+  18L,  0.00,  0.00,  1.00,  0.00,  0.00,  1.0000000, 0.004718088,
+  19L,  0.60,  0.20,  0.05,  0.05,  0.10,  0.8869758, 0.014294288,
+  20L,  0.15,  0.70,  0.00,  0.00,  0.15,  0.7906165, 0.008202655,
+  21L,  0.60,  0.35,  0.00,  0.00,  0.05,  0.3055722, 0.026982515,
+  22L,  0.30,  0.60,  0.00,  0.00,  0.10,  0.0794966, 0.021210654,
+  23L,  0.70,  0.15,  0.00,  0.00,  0.15,  0.2022185, 0.022802092,
+  24L,  0.05,  0.40,  0.05,  0.00,  0.50,  0.6304089, 0.010932566,
+  25L,  0.40,  0.30,  0.30,  0.00,  0.00,  0.8637769, 0.009765436,
+  26L,  0.50,  0.20,  0.00,  0.00,  0.30,  0.0926528, 0.021410231,
+  27L,  0.10,  0.80,  0.00,  0.00,  0.10,  0.5207367, 0.009445179,
+  28L,  0.35,  0.05,  0.50,  0.10,  0.00,  0.7272670, 0.010683714,
+  29L,  0.50,  0.15,  0.05,  0.00,  0.30,  0.7518204, 0.010525036,
+  30L,  0.90,  0.10,  0.00,  0.00,  0.00,  0.3049645, 0.018085284,
+  31L,  0.10,  0.00,  0.90,  0.00,  0.00,  0.8452190, 0.008346746,
+  32L,  0.20,  0.30,  0.00,  0.00,  0.50,  0.3394405, 0.009802974,
+  33L,  0.80,  0.05,  0.00,  0.05,  0.10,  0.7222324, 0.015464500,
+  34L,  0.25,  0.25,  0.05,  0.05,  0.40,  0.6517999, 0.010261015,
+  35L,  0.60,  0.20,  0.00,  0.00,  0.20,  0.2652229, 0.019363213
+)
+stopifnot(nrow(roi) == 35L, !anyDuplicated(roi$ROI))
+```
+
+# Typical-value prediction per ROI
+
+The model is evaluated at its typical value (`zeroRe()` removes the between-ROI
+eta) for each ROI's measured covariates. The model columns are the canonical
+covariate names `FRAC_HISTIOCYTE`, `DIST_RATIO_LESION` and `FRAC_NECROSIS`.
+
+```{r typical-pred}
+mod <- readModelDb("Blanc_2018_moxifloxacin")
+mod_typ <- rxode2::zeroRe(mod)
+
+ev <- roi |>
+  dplyr::transmute(
+    id = ROI,
+    time = 1,
+    amt = 0,
+    evid = 0L,
+    FRAC_HISTIOCYTE = HIS,
+    DIST_RATIO_LESION = RAT,
+    FRAC_NECROSIS = NEC
+  )
+stopifnot(!anyDuplicated(ev[, c("id", "time")]))
+
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
+pred <- roi |>
+  dplyr::mutate(abund_pred = sim_typ$abund[match(ROI, sim_typ$id)])
+
+# Closed-form cross-check of the model equation for every ROI.
+cf <- function(his, rat, nec) {
+  s0nec <- 1 +
+    (nec > 0 & nec <= 0.05) * 0.0722 +
+    (nec > 0.05 & nec < 0.9) * 0.2232 +
+    (nec >= 0.9) * 0.2965
+  0.0104 * exp(0.8886 * (his - 0.35)) * exp(-0.9864 * (rat - 0.65)) * s0nec
+}
+pred <- pred |>
+  dplyr::mutate(abund_cf = cf(HIS, RAT, NEC))
+stopifnot(max(abs(pred$abund_pred - pred$abund_cf)) < 1e-6)
+```
+
+The solved model reproduces the closed-form equation exactly (maximum absolute
+difference below 1e-6), confirming the packaged encoding.
+
+```{r pred-obs-plot, fig.cap = "Typical-value predicted vs observed MXF abundance across the 35 ROIs. Replicates the internal validation of Blanc 2018 Figure 3-figure supplement 4D/E and Figure 4B."}
+ggplot(pred, aes(abund_pred, abund_obs)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey50") +
+  geom_point(size = 2, alpha = 0.8) +
+  labs(
+    x = "Typical-value predicted abundance (ion/IS)",
+    y = "Observed mean abundance (ion/IS)"
+  ) +
+  theme_bw()
+```
+
+```{r pred-obs-metrics}
+# Structural checks on the CENTRE of the distribution, robust to the single
+# lesion's between-ROI scatter (18.9% between-ROI + 49.4% within-ROI). A
+# mis-transcribed baseline, coefficient or centring constant moves the whole
+# predicted distribution and breaks these immediately.
+rho <- suppressWarnings(cor(pred$abund_pred, pred$abund_obs, method = "spearman"))
+rel_med <- median(pred$abund_pred) / median(pred$abund_obs)
+stopifnot(
+  # Positive rank agreement between predicted and observed abundance.
+  rho > 0.6,
+  # The predicted median sits within 25% of the observed median.
+  abs(rel_med - 1) < 0.25
+)
+cat(sprintf("Spearman rho (pred vs obs) = %.3f\n", rho))
+cat(sprintf("median(pred)/median(obs)   = %.3f\n", rel_med))
+```
+
+# Covariate effects
+
+The three retained covariate effects are shown over their observed ranges,
+holding the other covariates at the model's centring values. These reproduce the
+directions reported by Blanc 2018 (Figure 4A and the Spearman analysis): a
+positive association with histiocyte content, a negative association with
+relative distance toward the caseum, and a modest positive necrosis effect.
+
+```{r cov-effects, fig.cap = "Typical-value MXF abundance versus each retained covariate (others held at their centring values). Replicates the covariate directions of Blanc 2018 Figure 4A."}
+grid_his <- tibble::tibble(
+  id = seq_len(41), time = 1, amt = 0, evid = 0L,
+  FRAC_HISTIOCYTE = seq(0, 1, length.out = 41),
+  DIST_RATIO_LESION = 0.65, FRAC_NECROSIS = 0
+)
+grid_rat <- tibble::tibble(
+  id = seq_len(41), time = 1, amt = 0, evid = 0L,
+  FRAC_HISTIOCYTE = 0.35,
+  DIST_RATIO_LESION = seq(0, 1, length.out = 41), FRAC_NECROSIS = 0
+)
+sol <- function(ev) as.data.frame(rxode2::rxSolve(mod_typ, events = ev))
+
+eff <- dplyr::bind_rows(
+  sol(grid_his) |> dplyr::transmute(x = FRAC_HISTIOCYTE, abund, covariate = "Histiocyte fraction"),
+  sol(grid_rat) |> dplyr::transmute(x = DIST_RATIO_LESION, abund, covariate = "Relative distance (rim)")
+)
+
+# Monotonic directions: abundance rises with histiocyte fraction and falls with
+# relative distance to the caseum.
+his_line <- dplyr::filter(eff, covariate == "Histiocyte fraction")
+rat_line <- dplyr::filter(eff, covariate == "Relative distance (rim)")
+stopifnot(
+  all(diff(his_line$abund) > 0),
+  all(diff(rat_line$abund) < 0)
+)
+
+ggplot(eff, aes(x, abund)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~covariate, scales = "free_x") +
+  labs(x = "Covariate value (fraction)", y = "Typical-value abundance (ion/IS)") +
+  theme_bw()
+```
+
+```{r necrosis-effect}
+# The four-level necrosis multiplier (1 + coef) at the reference histiocyte and
+# distance values, pinned exactly against the published coefficients.
+nec_grid <- tibble::tibble(
+  id = 1:4, time = 1, amt = 0, evid = 0L,
+  FRAC_HISTIOCYTE = 0.35, DIST_RATIO_LESION = 0.65,
+  FRAC_NECROSIS = c(0, 0.03, 0.5, 0.95)
+)
+nec_sol <- sol(nec_grid)
+nec_mult <- nec_sol$abund / 0.0104
+stopifnot(
+  abs(nec_mult[1] - 1.0000) < 1e-6,
+  abs(nec_mult[2] - 1.0722) < 1e-6,
+  abs(nec_mult[3] - 1.2232) < 1e-6,
+  abs(nec_mult[4] - 1.2965) < 1e-6
+)
+knitr::kable(
+  tibble::tibble(
+    `Necrosis category` = c("none", "low (<=0.05)", "medium (0.05-0.9)", "high (>=0.9)"),
+    `Fraction tested` = nec_grid$FRAC_NECROSIS,
+    `Multiplier (1 + coef)` = round(nec_mult, 4)
+  ),
+  caption = "Necrosis categorical effect, reproducing Blanc 2018 Supplementary file 1B."
+)
+```
+
+# Between-ROI variability (stochastic simulation)
+
+A stochastic simulation of the full model (between-ROI eta + within-ROI
+proportional residual) over the 35 observed ROIs gives a visual predictive check
+analogous to Blanc 2018 Figure 3-figure supplement 4D/E: the observed per-ROI
+means fall within the model's simulated prediction interval.
+
+```{r vpc, fig.cap = "Simulated 5th-95th percentile band of MXF abundance per ROI (200 replicates) against the observed ROI mean. Replicates the VPC of Blanc 2018 Figure 3-figure supplement 4D/E."}
+rxode2::rxSetSeed(20261229)
+n_rep <- 200L
+
+ev_vpc <- tidyr::expand_grid(rep = seq_len(n_rep), roi) |>
+  dplyr::mutate(
+    id = (rep - 1L) * 35L + ROI,
+    time = 1, amt = 0, evid = 0L,
+    FRAC_HISTIOCYTE = HIS,
+    DIST_RATIO_LESION = RAT,
+    FRAC_NECROSIS = NEC
+  )
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time")]))
+
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, events = ev_vpc)) |>
+  dplyr::mutate(ROI = ((id - 1L) %% 35L) + 1L)
+
+band <- sim_vpc |>
+  dplyr::group_by(ROI) |>
+  dplyr::summarise(
+    lo = quantile(abund, 0.05),
+    med = quantile(abund, 0.5),
+    hi = quantile(abund, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(dplyr::select(roi, ROI, abund_obs), by = "ROI")
+
+# Coverage: most observed ROI means should fall inside the simulated 5-95% band.
+coverage <- mean(band$abund_obs >= band$lo & band$abund_obs <= band$hi)
+stopifnot(coverage >= 0.75)
+cat(sprintf("Observed-in-band coverage = %.0f%% of 35 ROIs\n", 100 * coverage))
+
+ggplot(band, aes(ROI)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "steelblue") +
+  geom_point(aes(y = abund_obs), size = 1.8) +
+  labs(x = "Region of interest (ROI)", y = "MXF abundance (ion/IS)") +
+  theme_bw()
+```
+
+# NCA validation
+
+Not applicable. This is a spatial tissue-distribution model with no
+concentration-time profile, dose or time axis, so non-compartmental analysis
+(PKNCA) does not apply. Validation is by reproduction of the published model
+equation, the covariate directions, and the internal VPC against the authors'
+own 35-ROI observations (above).
+
+# Assumptions and deviations
+
+* **Response is a relative imaging signal, not a concentration.** The modelled
+  quantity is the MALDI MSI ion-count ratio of MXF to its deuterated internal
+  standard per ROI, as fitted by the authors; it is not an absolute tissue
+  concentration and carries no volume or dose scaling.
+* **Single lesion, single animal.** The fit is from one necrotic granuloma of
+  one rabbit (35 ROIs, 5053 pixels). The between-ROI variability therefore
+  describes spatial heterogeneity within that lesion, not between-animal
+  variability.
+* **Final vs initial estimates.** Parameter values are the final estimates from
+  Supplementary file 1B; the supplement-3 control stream lists initial values
+  (and different necrosis thetas), which are not used.
+* **Necrosis categories from the continuous fraction.** The model derives the
+  four necrosis categories from `FRAC_NECROSIS` by the Methods thresholds
+  (none / <5% / 5-90% / >=90%). This continuous-threshold form reproduces the
+  control stream's discrete per-value mapping and additionally handles
+  intermediate fractions (e.g. 0.95) the control stream's `IF` branches did not
+  enumerate.
+* **Between-ROI variability as a log-normal CV.** The paper reports between-ROI
+  variability as 18.9%; this is encoded as a log-normal variance
+  `omega^2 = log(1 + 0.189^2) = 0.0351` on the baseline. The within-ROI 49.4%
+  is the proportional residual SD directly.
+* **Screened-but-unretained covariates.** `FRAC_LYMPHOCYTE`, `FRAC_NEUTROPHIL`
+  and `FRAC_EPITHELIAL`, plus the absolute distance to the lesion edge, were
+  screened in the covariate search but not retained; they are documented in the
+  model file's `covariatesDataExcluded` and are not part of the fitted model.

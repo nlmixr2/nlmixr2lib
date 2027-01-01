@@ -223,7 +223,7 @@ BenitezCano_2020_meropenem <- function() {
     lk_elf_central <- log(25.614)
     label("ELF-to-central first-order transfer rate constant, paper K31 (1/h)") # Table 2: K31 median 25.614 (mean 24.451, 95% CL 23.575-28.602, SD 5.892) 1/h
 
-    lvelf <- log(19.424)
+    lv_elf <- log(19.424)
     label("Epithelial lining fluid compartment volume VELF (L)") # Table 2: VELF median 19.424 (mean 25.319, 95% CL 19.321-28.525, SD 10.735) L
 
     # Interindividual variability -- Pmetrics NPAG estimates a discrete joint
@@ -243,7 +243,7 @@ BenitezCano_2020_meropenem <- function() {
     etalk21           ~ 0.524209 # Table 2 K21: SD 9.730, mean 11.721 -> log(1 + (9.730/11.721)^2)
     etalk_central_elf ~ 0.099834 # Table 2 K13: SD 5.611, mean 17.317 -> log(1 + (5.611/17.317)^2)
     etalk_elf_central ~ 0.056444 # Table 2 K31: SD 5.892, mean 24.451 -> log(1 + (5.892/24.451)^2)
-    etalvelf          ~ 0.165317 # Table 2 VELF: SD 10.735, mean 25.319 -> log(1 + (10.735/25.319)^2)
+    etalv_elf          ~ 0.165317 # Table 2 VELF: SD 10.735, mean 25.319 -> log(1 + (10.735/25.319)^2)
 
     # Residual error -- Methods ('Population pharmacokinetic model'): 'Data were
     # weighted using the inverse of the estimated assay variance, and additional
@@ -265,7 +265,7 @@ BenitezCano_2020_meropenem <- function() {
     k21           <- exp(lk21           + etalk21)
     k_central_elf <- exp(lk_central_elf + etalk_central_elf)
     k_elf_central <- exp(lk_elf_central + etalk_elf_central)
-    velf          <- exp(lvelf          + etalvelf)
+    v_elf          <- exp(lv_elf          + etalv_elf)
 
     # 2. Micro-constants
     kel <- cl / vc
@@ -284,7 +284,7 @@ BenitezCano_2020_meropenem <- function() {
     #    Plasma is total meropenem (fu = 0.98 used in PTA calculations); ELF
     #    concentrations are urea-corrected BAL and treated as unbound (fu = 1).
     Cc   <- central / vc
-    Celf <- elf / velf
+    Celf <- elf / v_elf
 
     Cc   ~ prop(propSd)
     Celf ~ prop(propSd_Celf)

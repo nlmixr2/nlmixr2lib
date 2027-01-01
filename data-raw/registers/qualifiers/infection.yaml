@@ -1,0 +1,10 @@
+names:
+- infection
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: infection.'
+example_models:
+- Badawi_2024_venetoclax_infection_grade3.R
+- Chen_2026_oncolyticVirotherapy_alleeGompertz.R
+- Dogra_2023_covid19vaccine.R
+gloss: process word
+section: Processes

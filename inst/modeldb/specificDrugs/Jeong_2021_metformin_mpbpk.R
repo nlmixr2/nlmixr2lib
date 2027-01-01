@@ -189,7 +189,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     # Permeability-limited: fd1 + fd2 = fd,total <= 1 (Eq. 7), and a single
     # Kp for Tissues 1 and 2. fd2 is a secondary parameter, fd,total - fd1.
     # ---------------------------------------------------------------------
-    lkp <- log(1.29); label("Tissue-to-plasma partition coefficient Kp, both tissues, all species (unitless)") # Table 2 Kp = 1.29 (CV% 9.67)
+    lkp_tissue <- log(1.29); label("Tissue-to-plasma partition coefficient Kp, both tissues, all species (unitless)") # Table 2 Kp = 1.29 (CV% 9.67)
     fd_total <- 0.0457; label("Sum of the fractional distribution parameters, fd,total (unitless)") # Table 2 fd,total = 0.0457 (CV% 8.12)
     frac_qco_tissue1 <- 0.0390; label("Fractional distribution parameter for tissue 1, fd1, as a fraction of cardiac output (unitless)") # Table 2 fd1 = 0.0390 (CV% 8.91); fd2 = fd,total - fd1 = 0.00677 (CV% 7.59)
     frac_tissue1 <- 0.172; label("Fraction of the non-blood body volume assigned to tissue 1, ft (unitless)") # Table 2 ft = 0.172 (CV% 8.87)
@@ -235,7 +235,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     v_blood_dog <- fixed(2520); label("Blood volume VB, dog (mL)") # Supplementary Table S2 Dog VB = 2520 mL
     v_blood_horse <- fixed(39800); label("Blood volume VB, horse (mL)") # Supplementary Table S2 Horse VB = 39800 mL
 
-    q_co <- fixed(5690); label("Cardiac output QCO, human (mL/min)") # Supplementary Table S2 Man QCO = 5690 mL/min
+    q_cardiac_output <- fixed(5690); label("Cardiac output QCO, human (mL/min)") # Supplementary Table S2 Man QCO = 5690 mL/min
     q_co_mouse <- fixed(14.0); label("Cardiac output QCO, mouse (mL/min)") # Supplementary Table S2 Mouse QCO = 14.0 mL/min
     q_co_rat <- fixed(80.0); label("Cardiac output QCO, rat (mL/min)") # Supplementary Table S2 Rat QCO = 80.0 mL/min
     q_co_rabbit <- fixed(395); label("Cardiac output QCO, rabbit (mL/min)") # Supplementary Table S2 Rabbit QCO = 395 mL/min
@@ -280,7 +280,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     qcoMin <-
       isMouse * q_co_mouse + isRat * q_co_rat + isRabbit * q_co_rabbit + isCat * q_co_cat +
       isMonkey * q_co_monkey + isMinipig * q_co_minipig + isDog * q_co_dog +
-      isHorse * q_co_horse + isHuman * q_co
+      isHorse * q_co_horse + isHuman * q_cardiac_output
     clPerKg <-
       isMouse * exp(lcl_mouse) + isRat * exp(lcl_rat) + isRabbit * exp(lcl_rabbit) +
       isCat * exp(lcl_cat) + isMonkey * exp(lcl_monkey) + isMinipig * exp(lcl_minipig) +
@@ -290,7 +290,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     #    converted to mL/h (x 60) because model time is in hours. Tissue
     #    volumes follow Eqs. 5-6 with unit tissue density, so body weight in kg
     #    becomes mL by x 1000.
-    kp <- exp(lkp)
+    kp_tissue <- exp(lkp_tissue)
     cl <- clPerKg * bwSpecies * 60
     qco <- qcoMin * 60
     fd1 <- frac_qco_tissue1
@@ -305,9 +305,9 @@ Jeong_2021_metformin_mpbpk <- function() {
     c1 <- peripheral1 / v1
     c2 <- peripheral2 / v2
 
-    d/dt(central) <- qco * fd1 * bpr * (c1 / kp - cp) + qco * fd2 * bpr * (c2 / kp - cp) - cl * cp
-    d/dt(peripheral1) <- qco * fd1 * bpr * (cp - c1 / kp)
-    d/dt(peripheral2) <- qco * fd2 * bpr * (cp - c2 / kp)
+    d/dt(central) <- qco * fd1 * bpr * (c1 / kp_tissue - cp) + qco * fd2 * bpr * (c2 / kp_tissue - cp) - cl * cp
+    d/dt(peripheral1) <- qco * fd1 * bpr * (cp - c1 / kp_tissue)
+    d/dt(peripheral2) <- qco * fd2 * bpr * (cp - c2 / kp_tissue)
 
     # Plasma concentration in ug/mL (dose in mg, volumes in mL: 1 mg/mL = 1000 ug/mL).
     Cc <- cp * 1000

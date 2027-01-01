@@ -133,7 +133,7 @@ Winzenborg_2020_elagolix <- function() {
     "logitp01_nmpp",
     "logitp02_dys",
     "logitp02_nmpp",
-    "logitp03",
+    "logitprob_dropout_month7",
     "logitp10_dys",
     "logitp10_nmpp",
     "logitp12_nmpp"
@@ -161,23 +161,23 @@ Winzenborg_2020_elagolix <- function() {
     logitp01_dys <- logit(0.0995); label("Placebo probability of the DYS nonresponder -> responder transition at DYSMENORRHEA_PAIN_BL 2.17, logit scale; Pla01D (fraction)") # Table 2 'Pla01D' = 0.0995 (estimated on the logit scale, back-transformed for the table)
     emax_01_dys <- 2.42; label("Maximum elagolix effect on the DYS nonresponder -> responder logit, 150 mg QD; Emax,01D (unitless)") # Table 2 'Emax,01D' = 2.42
     lec50_01_dys <- log(36.1); label("CAV giving half of emax_01_dys; EC50,01D (ng/mL)") # Table 2 'EC50,01D' = 36.1 ng/mL (estimated as log10, back-transformed for the table)
-    e_dysmenorrhea_pain_bl_logitp01_dys <- -0.282; label("Proportional change in the Pla01D logit per score unit of DYSMENORRHEA_PAIN_BL above 2.17 (unitless)") # Table 2 'BLDYS on logit Pla01D' = -0.282
+    cov_dysmenorrhea_pain_bl_logitp01_dys <- -0.282; label("Proportional change in the Pla01D logit per score unit of DYSMENORRHEA_PAIN_BL above 2.17 (unitless)") # Table 2 'BLDYS on logit Pla01D' = -0.282
 
     # ---- DYS: responder -> nonresponder (Table 2; control stream THETA 2, 9, 10, 25)
     logitp10_dys <- logit(0.402); label("Placebo probability of the DYS responder -> nonresponder transition at DYSMENORRHEA_PAIN_BL 2.17, logit scale; Pla10D (fraction)") # Table 2 'Pla10D' = 0.402 (logit scale, back-transformed for the table)
     emax_10_dys <- -3.03; label("Maximum elagolix effect on the DYS responder -> nonresponder logit, 150 mg QD; Emax,10D (unitless)") # Table 2 'Emax,10D' = -3.03
     lec50_10_dys <- log(134); label("CAV giving half of emax_10_dys; EC50,10D (ng/mL)") # Table 2 'EC50,10D' = 134 ng/mL (log10 scale, back-transformed for the table)
-    e_dysmenorrhea_pain_bl_logitp10_dys <- 0.826; label("Proportional change in the Pla10D logit per score unit of DYSMENORRHEA_PAIN_BL above 2.17 (unitless)") # Table 2 'BLDYS on logit Pla10D' = 0.826
+    cov_dysmenorrhea_pain_bl_logitp10_dys <- 0.826; label("Proportional change in the Pla10D logit per score unit of DYSMENORRHEA_PAIN_BL above 2.17 (unitless)") # Table 2 'BLDYS on logit Pla10D' = 0.826
 
     # ---- DYS regimen effect (Table 2; control stream THETA 21)
-    e_regi_bid_emax_dys <- 1.30; label("Multiplier on emax_01_dys and emax_10_dys for 200 mg BID vs 150 mg QD; REGEFF (unitless)") # Table 2 'REGEFF on Emax,01D and Emax,10D' = 1.30
+    cov_regi_bid_emax_dys <- 1.30; label("Multiplier on emax_01_dys and emax_10_dys for 200 mg BID vs 150 mg QD; REGEFF (unitless)") # Table 2 'REGEFF on Emax,01D and Emax,10D' = 1.30
 
     # ---- NMPP: nonresponder -> responder (Table 2; control stream THETA 11, 17, 18, 22, 24)
     logitp01_nmpp <- logit(0.168); label("Placebo probability of the NMPP nonresponder -> responder transition at NONMENSTRUAL_PELVIC_PAIN_BL 1.54, logit scale; Pla01N (fraction)") # Table 2 'Pla01N' = 0.168 (logit scale, back-transformed for the table)
     emax_01_nmpp <- 1.23; label("Maximum elagolix effect on the NMPP nonresponder -> responder logit; Emax,01N (unitless)") # Table 2 'Emax,01N' = 1.23
     lec50_nmpp <- log(53.8); label("CAV giving half of the NMPP Emax terms at age 32 years, shared by both NMPP transitions; EC50,01N = EC50,10N (ng/mL)") # Table 2 'EC50,01N = EC50,10N' = 53.8 ng/mL (log10 scale, back-transformed for the table)
-    e_age_lec50_nmpp <- -0.0234; label("Proportional change in log EC50 of the NMPP transitions per year of age above 32 (1/year)") # Table 2 'Age on EC50,01N = EC50,10N' = -0.0234
-    e_nonmenstrual_pelvic_pain_bl_logitp01_nmpp <- -0.422; label("Proportional change in the Pla01N logit per score unit of NONMENSTRUAL_PELVIC_PAIN_BL above 1.54 (unitless)") # Table 2 'BLNMPP on logit Pla01N' = -0.422
+    cov_age_lec50_nmpp <- -0.0234; label("Proportional change in log EC50 of the NMPP transitions per year of age above 32 (1/year)") # Table 2 'Age on EC50,01N = EC50,10N' = -0.0234
+    cov_nonmenstrual_pelvic_pain_bl_logitp01_nmpp <- -0.422; label("Proportional change in the Pla01N logit per score unit of NONMENSTRUAL_PELVIC_PAIN_BL above 1.54 (unitless)") # Table 2 'BLNMPP on logit Pla01N' = -0.422
 
     # ---- NMPP: responder -> nonresponder (Table 2; control stream THETA 12, 19)
     logitp10_nmpp <- logit(0.195); label("Placebo probability of the NMPP responder -> nonresponder transition, logit scale; Pla10N (fraction)") # Table 2 'Pla10N' = 0.195 (logit scale, back-transformed for the table)
@@ -187,7 +187,7 @@ Winzenborg_2020_elagolix <- function() {
     logitp02_dys <- logit(0.0459); label("Monthly DYS dropout probability from either state, months 1-6 and 8 onward, logit scale; P02D = P12D (fraction)") # Table 2 'P 02D/P 12D' = 0.0459 (logit scale, back-transformed for the table)
     logitp02_nmpp <- logit(0.0522); label("Monthly NMPP dropout probability from the nonresponder state, months 1-6 and 8 onward, logit scale; P02N (fraction)") # Table 2 'P 02N' = 0.0522 (logit scale, back-transformed for the table)
     logitp12_nmpp <- logit(0.0375); label("Monthly NMPP dropout probability from the responder state, months 1-6 and 8 onward, logit scale; P12N (fraction)") # Table 2 'P 12N' = 0.0375 (logit scale, back-transformed for the table)
-    logitp03 <- logit(0.242); label("Month-7 dropout probability from either state, both endpoints, logit scale; P03D = P13D = P03N = P13N (fraction)") # Table 2 'P 03D = P 13D = P 03N = P 13N' = 0.242 (logit scale, back-transformed for the table)
+    logitprob_dropout_month7 <- logit(0.242); label("Month-7 dropout probability from either state, both endpoints, logit scale; P03D = P13D = P03N = P13N (fraction)") # Table 2 'P 03D = P 13D = P 03N = P 13N' = 0.242 (logit scale, back-transformed for the table)
 
     # ---- Between-subject variability (Table 2; $OMEGA BLOCK(2)). Additive on
     # the nonresponder -> responder logits. Table 2 lists the two diagonal
@@ -200,23 +200,23 @@ Winzenborg_2020_elagolix <- function() {
     # are proportional on the logit, e.g. PLA01D = THETA(1) *
     # (1 + THETA(23) * (BLDYS - 2.17)).
     # REGEFF = 1, or THETA(21) for 200 mg BID (TRT = 2).
-    regeff <- e_regi_bid_emax_dys^REGI_BID
+    regeff <- cov_regi_bid_emax_dys^REGI_BID
 
     # EC50s are estimated on the log10 scale; the age effect is proportional on
     # log10(EC50), which is the same as on log(EC50): 10^(a * f) = exp(ln(10^a) * f).
     ec50_01_dys <- exp(lec50_01_dys)
     ec50_10_dys <- exp(lec50_10_dys)
-    ec50_nmpp <- exp(lec50_nmpp * (1 + e_age_lec50_nmpp * (AGE - 32)))
+    ec50_nmpp <- exp(lec50_nmpp * (1 + cov_age_lec50_nmpp * (AGE - 32)))
 
     eff01_dys <- emax_01_dys * regeff * CAV / (ec50_01_dys + CAV)
     eff10_dys <- emax_10_dys * regeff * CAV / (ec50_10_dys + CAV)
     eff01_nmpp <- emax_01_nmpp * CAV / (ec50_nmpp + CAV)
     eff10_nmpp <- emax_10_nmpp * CAV / (ec50_nmpp + CAV)
 
-    lgt01_dys <- logitp01_dys * (1 + e_dysmenorrhea_pain_bl_logitp01_dys * (DYSMENORRHEA_PAIN_BL - 2.17)) +
+    lgt01_dys <- logitp01_dys * (1 + cov_dysmenorrhea_pain_bl_logitp01_dys * (DYSMENORRHEA_PAIN_BL - 2.17)) +
       etalogitp01_dys + eff01_dys
-    lgt10_dys <- logitp10_dys * (1 + e_dysmenorrhea_pain_bl_logitp10_dys * (DYSMENORRHEA_PAIN_BL - 2.17)) + eff10_dys
-    lgt01_nmpp <- logitp01_nmpp * (1 + e_nonmenstrual_pelvic_pain_bl_logitp01_nmpp * (NONMENSTRUAL_PELVIC_PAIN_BL - 1.54)) +
+    lgt10_dys <- logitp10_dys * (1 + cov_dysmenorrhea_pain_bl_logitp10_dys * (DYSMENORRHEA_PAIN_BL - 2.17)) + eff10_dys
+    lgt01_nmpp <- logitp01_nmpp * (1 + cov_nonmenstrual_pelvic_pain_bl_logitp01_nmpp * (NONMENSTRUAL_PELVIC_PAIN_BL - 1.54)) +
       etalogitp01_nmpp + eff01_nmpp
     lgt10_nmpp <- logitp10_nmpp + eff10_nmpp
 
@@ -232,10 +232,10 @@ Winzenborg_2020_elagolix <- function() {
     pd0_nmpp <- expit(logitp02_nmpp)
     pd1_nmpp <- expit(logitp12_nmpp)
     if (time > 6.5 & time < 7.5) {
-      pd0_dys <- expit(logitp03)
-      pd1_dys <- expit(logitp03)
-      pd0_nmpp <- expit(logitp03)
-      pd1_nmpp <- expit(logitp03)
+      pd0_dys <- expit(logitprob_dropout_month7)
+      pd1_dys <- expit(logitprob_dropout_month7)
+      pd0_nmpp <- expit(logitprob_dropout_month7)
+      pd1_nmpp <- expit(logitprob_dropout_month7)
     }
 
     # Full one-month transition matrices (S2 likelihood): dropout is resolved

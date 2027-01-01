@@ -54,98 +54,31 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
   dosing <- c("plasma", "is_lung")
 
   paper_specific_parameters <- c(
-    "clex",
-
     "clex_lung",
-
-    "clp",
-
     "clph_liver",
-
     "clph_lung",
-
     "clph_spleen",
-
-    "clup",
-
     "kdegr",
-
     "kdegr_lung",
-
-    "lliv",
-
-    "llun",
-
-    "llym",
-
-    "lrem",
-
-    "lspl",
-
-    "nliv",
-
-    "nlun",
-
-    "nspl",
-
-    "q_liver",
-
-    "q_lung",
-
-    "q_spleen",
-
-    "qrem",
-
+    "n_macrophages_liver",
+    "n_macrophages_lung",
+    "n_macrophages_spleen",
     "scalar_clp_it",
-
     "scalar_kdegr_it",
-
     "scalar_kdegr_lung_it",
-
-    "sigma_lym",
-
-    "sigma_vas",
-
-    "v_liver",
-
-    "v_liver_cellular",
-
-    "v_lung",
-
-    "v_lung_cellular",
-
-    "v_spleen",
-
-    "v_spleen_cellular",
-
     "vlive",
-
     "vlivi",
-
     "vlivv",
-
     "vlune",
-
     "vluni",
-
     "vlunv",
-
-    "vlym",
-
     "vplas",
-
     "vremc",
-
     "vreme",
-
     "vremi",
-
     "vremv",
-
     "vsple",
-
     "vspli",
-
     "vsplv"
   )
   units <- list(
@@ -246,18 +179,18 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     q_lung <- fixed(373)  ; label("Lung plasma flow (mL/h)")       # Suppl Table 2, Q lun, Mice
     q_spleen <- fixed(8.18) ; label("Spleen plasma flow (mL/h)")     # Suppl Table 2, Q spl, Mice
     q_liver <- fixed(10.3) ; label("Liver (hepatic artery) plasma flow (mL/h)")  # Suppl Table 2, Q liv, Mice
-    qrem <- fixed(353)  ; label("Remainder plasma flow (mL/h)")  # Suppl Table 2, Q rem, Mice
+    q_remainder <- fixed(353)  ; label("Remainder plasma flow (mL/h)")  # Suppl Table 2, Q rem, Mice
 
     # Lymph flows (mL/h), each 2% of the corresponding plasma flow
-    llun <- fixed(0.75) ; label("Lung lymph flow (mL/h)")        # Suppl Table 2, L lun, Mice
-    lspl <- fixed(0.02) ; label("Spleen lymph flow (mL/h)")      # Suppl Table 2, L spl, Mice
-    lliv <- fixed(0.02) ; label("Liver lymph flow (mL/h)")       # Suppl Table 2, L liv, Mice
-    lrem <- fixed(0.71) ; label("Remainder lymph flow (mL/h)")   # Suppl Table 2, L rem, Mice
-    llym <- fixed(1.49) ; label("Lymph-node outflow to plasma (mL/h)")  # Suppl Table 2, L lym, Mice
+    q_lymph_lung <- fixed(0.75) ; label("Lung lymph flow (mL/h)")        # Suppl Table 2, L lun, Mice
+    q_lymph_spleen <- fixed(0.02) ; label("Spleen lymph flow (mL/h)")      # Suppl Table 2, L spl, Mice
+    q_lymph_liver <- fixed(0.02) ; label("Liver lymph flow (mL/h)")       # Suppl Table 2, L liv, Mice
+    q_lymph_remainder <- fixed(0.71) ; label("Remainder lymph flow (mL/h)")   # Suppl Table 2, L rem, Mice
+    q_lymph_total <- fixed(1.49) ; label("Lymph-node outflow to plasma (mL/h)")  # Suppl Table 2, L lym, Mice
 
     # Volumes (mL)
     vplas   <- fixed(0.94) ; label("Plasma volume (mL)")            # Suppl Table 2, V p, Mice
-    vlym <- fixed(0.11) ; label("Lymph-node volume (mL)")        # Suppl Table 2, V lym, Mice
+    v_lymph_node <- fixed(0.11) ; label("Lymph-node volume (mL)")        # Suppl Table 2, V lym, Mice
 
     v_lung  <- fixed(0.20)  ; label("Total lung volume (mL)")           # Suppl Table 2, V lun, Mice
     vlunv <- fixed(0.03)  ; label("Lung vascular volume (mL)")        # Suppl Table 2, V lun vas, Mice
@@ -287,28 +220,28 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     # the host-cell count N, so density is multiplied by the organ mass (total
     # organ volume in mL, tissue density 1 g/mL): lung 3e7 * 0.20, spleen
     # 4.5e6 * 0.13, liver 1e7 * 1.93. See the vignette Assumptions and deviations.
-    nlun <- fixed(6.0e6)  ; label("Lung macrophage count (cells)")    # Suppl Table 2, N Lun HR 3e7 cells/g * 0.20 g
-    nspl <- fixed(5.85e5) ; label("Spleen macrophage count (cells)")  # Suppl Table 2, N Spl HR 4.5e6 cells/g * 0.13 g
-    nliv <- fixed(1.93e7) ; label("Liver macrophage count (cells)")   # Suppl Table 2, N Liv HR 1e7 cells/g * 1.93 g
+    n_macrophages_lung <- fixed(6.0e6)  ; label("Lung macrophage count (cells)")    # Suppl Table 2, N Lun HR 3e7 cells/g * 0.20 g
+    n_macrophages_spleen <- fixed(5.85e5) ; label("Spleen macrophage count (cells)")  # Suppl Table 2, N Spl HR 4.5e6 cells/g * 0.13 g
+    n_macrophages_liver <- fixed(1.93e7) ; label("Liver macrophage count (cells)")   # Suppl Table 2, N Liv HR 1e7 cells/g * 1.93 g
 
     # Two-pore reflection coefficients (unitless) -- Results, PBPK Modeling
-    sigma_vas <- fixed(0.99) ; label("Vascular reflection coefficient (unitless)")    # Results: 'vascular reflection coefficient (sigma_vas = 0.99)'
-    sigma_lym <- fixed(0.2)  ; label("Lymphatic reflection coefficient (unitless)")   # Results: 'lymphatic reflection coefficient (sigma_lym = 0.2)'
+    reflection_vascular <- fixed(0.99) ; label("Vascular reflection coefficient (unitless)")    # Results: 'vascular reflection coefficient (sigma_vas = 0.99)'
+    reflection_lymph <- fixed(0.2)  ; label("Lymphatic reflection coefficient (unitless)")   # Results: 'lymphatic reflection coefficient (sigma_lym = 0.2)'
 
     # ==================================================================
     # Estimated structural parameters -- Supplementary Table 4 (final estimates).
     # The fit was naive-pooled, so these are fixed typical values with no IIV.
     # ==================================================================
-    clup        <- fixed(2.37) ; label("Endocytosis uptake rate constant, vascular to cellular (mL/h)")  # Suppl Table 4, Cl up, 2.37 (CV 15.3%)
+    cl_endocytosis        <- fixed(2.37) ; label("Endocytosis uptake rate constant, vascular to cellular (mL/h)")  # Suppl Table 4, Cl up, 2.37 (CV 15.3%)
     clph_lung   <- fixed(3.00) ; label("Maximum host-response uptake rate constant, lung (1/h)")          # Suppl Table 4, Cl ph lun, 3.00 (CV 18.2%)
     clph_spleen <- fixed(38.0) ; label("Maximum host-response uptake rate constant, spleen (1/h)")        # Suppl Table 4, Cl ph spl, 38.0 (CV 13.9%)
     clph_liver  <- fixed(5.17) ; label("Maximum host-response uptake rate constant, liver (1/h)")         # Suppl Table 4, Cl ph liv, 5.17 (CV 16.3%)
-    clex        <- fixed(4.99) ; label("Exocytosis rate constant, liver/spleen/remainder cellular to vascular (mL/h)")  # Suppl Table 4, Cl ex liv,spl, 4.99 (CV 9.99%)
+    cl_exocytosis        <- fixed(4.99) ; label("Exocytosis rate constant, liver/spleen/remainder cellular to vascular (mL/h)")  # Suppl Table 4, Cl ex liv,spl, 4.99 (CV 9.99%)
     clex_lung   <- fixed(1.92) ; label("Exocytosis rate constant, lung cellular to vascular (mL/h)")      # Suppl Table 4, Cl ex lun, 1.92 (CV 7.14%)
     kdegr       <- fixed(1.54) ; label("Phage degradation rate constant (1/h)")                           # Suppl Table 4, K degr, 1.54 (CV 5.91%)
     kdegr_lung  <- fixed(0.071); label("Phage degradation rate constant, lung host response (1/h)")       # Suppl Table 4, K degr lun, 0.071 (CV 4.93%)
     km_hrcap    <- fixed(3.85) ; label("Host-cell phage uptake capacity (log10 PFU/cell)")                # Suppl Table 4, KM HR cap, 3.85 (CV 26.3%)
-    clp         <- fixed(10.9) ; label("Phage plasma clearance (mL/h)")                                   # Suppl Table 4, Cl p, 10.9 (CV 7.19%)
+    cl_plasma         <- fixed(10.9) ; label("Phage plasma clearance (mL/h)")                                   # Suppl Table 4, Cl p, 10.9 (CV 7.19%)
 
     # Route scalars: ParameterIT = ParameterIV * ScalarIT (Suppl Table 4 fn b)
     scalar_kdegr_it      <- fixed(0.075) ; label("IT scalar on phage degradation rate constant (unitless)")                 # Suppl Table 4, Scalar Kdegr,IT, 0.075 (CV 5.97%)
@@ -336,13 +269,13 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     # Route-adjusted parameters: ParameterIT = ParameterIV * ScalarIT. ROUTE_INTRATRACHEAL
     # is 1 for an IT dose and 0 for an IV dose, so each expression collapses to
     # the IV value when ROUTE_INTRATRACHEAL = 0.
-    clp_e      <- clp        * (1 + (scalar_clp_it - 1)        * ROUTE_INTRATRACHEAL)
+    clp_e      <- cl_plasma        * (1 + (scalar_clp_it - 1)        * ROUTE_INTRATRACHEAL)
     kdegr_e    <- kdegr      * (1 + (scalar_kdegr_it - 1)      * ROUTE_INTRATRACHEAL)
     kdegrlun_e <- kdegr_lung * (1 + (scalar_kdegr_lung_it - 1) * ROUTE_INTRATRACHEAL)
 
     # Subcompartment concentrations (PFU/mL)
     cpl  <- plasma / vplas
-    clym <- lymph / vlym
+    clym <- lymph / v_lymph_node
 
     clunv <- vp_lung / vlunv
     cluni <- is_lung / vluni
@@ -364,9 +297,9 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     # printed; not clamped at 0 (the relation is self-correcting and the pools
     # do not in fact exceed capacity -- same rationale as the Echterhof phage
     # PBPK).
-    satlun <- 1 - int_lung / (cap * nlun)
-    satspl <- 1 - int_spleen / (cap * nspl)
-    satliv <- 1 - int_liver / (cap * nliv)
+    satlun <- 1 - int_lung / (cap * n_macrophages_lung)
+    satspl <- 1 - int_spleen / (cap * n_macrophages_spleen)
+    satliv <- 1 - int_liver / (cap * n_macrophages_liver)
 
     # ================================================================
     # ODE system (17 states, all amounts in PFU). Supporting Information,
@@ -375,58 +308,58 @@ Sharma_2026_mycobacteriophage_mouse_pbpk <- function() {
     # ================================================================
     # --- Plasma: fed by liver and remainder venous return and by lymph; drained
     #     to the lung and by plasma clearance. The IV bolus lands here.
-    d/dt(plasma) <- ((q_liver - lliv) + (q_spleen - lspl)) * clivv +
-      (qrem - lrem) * cremv - (q_lung + llun) * cpl + llym * clym - clp_e * cpl
+    d/dt(plasma) <- ((q_liver - q_lymph_liver) + (q_spleen - q_lymph_spleen)) * clivv +
+      (q_remainder - q_lymph_remainder) * cremv - (q_lung + q_lymph_lung) * cpl + q_lymph_total * clym - clp_e * cpl
 
     # --- Lung (in series, takes the whole cardiac output from plasma)
-    d/dt(vp_lung) <- (q_lung + llun) * cpl - q_lung * clunv -
-      (1 - sigma_vas) * llun * clunv - clup * vlune * clunv + clex_lung * vlune * cluni
+    d/dt(vp_lung) <- (q_lung + q_lymph_lung) * cpl - q_lung * clunv -
+      (1 - reflection_vascular) * q_lymph_lung * clunv - cl_endocytosis * vlune * clunv + clex_lung * vlune * cluni
     # The IT dose lands in the lung interstitial space.
-    d/dt(is_lung) <- (1 - sigma_vas) * llun * clunv - (1 - sigma_lym) * llun * cluni +
-      clup * vlune * clunv - clph_lung * satlun * is_lung -
-      clup * v_lung_cellular * cluni + clex_lung * v_lung_cellular * clunc - clex_lung * vlune * cluni
-    d/dt(cell_lung) <- clup * v_lung_cellular * cluni - clex_lung * v_lung_cellular * clunc -
+    d/dt(is_lung) <- (1 - reflection_vascular) * q_lymph_lung * clunv - (1 - reflection_lymph) * q_lymph_lung * cluni +
+      cl_endocytosis * vlune * clunv - clph_lung * satlun * is_lung -
+      cl_endocytosis * v_lung_cellular * cluni + clex_lung * v_lung_cellular * clunc - clex_lung * vlune * cluni
+    d/dt(cell_lung) <- cl_endocytosis * v_lung_cellular * cluni - clex_lung * v_lung_cellular * clunc -
       kdegr_e * v_lung_cellular * clunc
     d/dt(int_lung) <- clph_lung * satlun * is_lung - kdegrlun_e * int_lung
 
     # --- Spleen (arterial inflow from lung; drains to liver via the portal vein)
-    d/dt(vp_spleen) <- q_spleen * clunv - (q_spleen - lspl) * csplv -
-      (1 - sigma_vas) * lspl * csplv - clph_spleen * satspl * vp_spleen -
-      clup * vsple * csplv + clex * vsple * cspli
+    d/dt(vp_spleen) <- q_spleen * clunv - (q_spleen - q_lymph_spleen) * csplv -
+      (1 - reflection_vascular) * q_lymph_spleen * csplv - clph_spleen * satspl * vp_spleen -
+      cl_endocytosis * vsple * csplv + cl_exocytosis * vsple * cspli
     # The Clup * vsple * csplv term is printed with a minus sign in the spleen
     # interstitial equation, which would make that endocytic flux a sink in both
     # the vascular AND interstitial space (not mass-conserving); it is taken as
     # a gain here to match the liver, lung and remainder interstitial equations.
     # See the vignette Assumptions and deviations.
-    d/dt(is_spleen) <- (1 - sigma_vas) * lspl * csplv - (1 - sigma_lym) * lspl * cspli +
-      clup * vsple * csplv - clup * v_spleen_cellular * cspli + clex * v_spleen_cellular * csplc -
-      clex * vsple * cspli
-    d/dt(cell_spleen) <- clup * v_spleen_cellular * cspli - clex * v_spleen_cellular * csplc -
+    d/dt(is_spleen) <- (1 - reflection_vascular) * q_lymph_spleen * csplv - (1 - reflection_lymph) * q_lymph_spleen * cspli +
+      cl_endocytosis * vsple * csplv - cl_endocytosis * v_spleen_cellular * cspli + cl_exocytosis * v_spleen_cellular * csplc -
+      cl_exocytosis * vsple * cspli
+    d/dt(cell_spleen) <- cl_endocytosis * v_spleen_cellular * cspli - cl_exocytosis * v_spleen_cellular * csplc -
       kdegr_e * v_spleen_cellular * csplc
     d/dt(int_spleen) <- clph_spleen * satspl * vp_spleen - kdegr_e * int_spleen
 
     # --- Liver (dual input: hepatic artery from lung and portal vein from spleen)
-    d/dt(vp_liver) <- q_liver * clunv + (q_spleen - lspl) * csplv -
-      ((q_liver - lliv) + (q_spleen - lspl)) * clivv - (1 - sigma_vas) * lliv * clivv -
-      clph_liver * satliv * vp_liver - clup * vlive * clivv + clex * vlive * clivi
-    d/dt(is_liver) <- (1 - sigma_vas) * lliv * clivv - (1 - sigma_lym) * lliv * clivi +
-      clup * vlive * clivv - clup * v_liver_cellular * clivi + clex * v_liver_cellular * clivc -
-      clex * vlive * clivi
-    d/dt(cell_liver) <- clup * v_liver_cellular * clivi - clex * v_liver_cellular * clivc -
+    d/dt(vp_liver) <- q_liver * clunv + (q_spleen - q_lymph_spleen) * csplv -
+      ((q_liver - q_lymph_liver) + (q_spleen - q_lymph_spleen)) * clivv - (1 - reflection_vascular) * q_lymph_liver * clivv -
+      clph_liver * satliv * vp_liver - cl_endocytosis * vlive * clivv + cl_exocytosis * vlive * clivi
+    d/dt(is_liver) <- (1 - reflection_vascular) * q_lymph_liver * clivv - (1 - reflection_lymph) * q_lymph_liver * clivi +
+      cl_endocytosis * vlive * clivv - cl_endocytosis * v_liver_cellular * clivi + cl_exocytosis * v_liver_cellular * clivc -
+      cl_exocytosis * vlive * clivi
+    d/dt(cell_liver) <- cl_endocytosis * v_liver_cellular * clivi - cl_exocytosis * v_liver_cellular * clivc -
       kdegr_e * v_liver_cellular * clivc
     d/dt(int_liver) <- clph_liver * satliv * vp_liver - kdegr_e * int_liver
 
     # --- Remainder (lumped other organs; no host-response pool)
-    d/dt(vp_remainder) <- qrem * clunv - (qrem - lrem) * cremv -
-      (1 - sigma_vas) * lrem * cremv - clup * vreme * cremv + clex * vreme * cremi
-    d/dt(is_remainder) <- (1 - sigma_vas) * lrem * cremv - (1 - sigma_lym) * lrem * cremi +
-      clup * vreme * cremv - clup * vremc * cremi + clex * vremc * cremc -
-      clex * vreme * cremi
-    d/dt(cell_remainder) <- clup * vremc * cremi - clex * vremc * cremc
+    d/dt(vp_remainder) <- q_remainder * clunv - (q_remainder - q_lymph_remainder) * cremv -
+      (1 - reflection_vascular) * q_lymph_remainder * cremv - cl_endocytosis * vreme * cremv + cl_exocytosis * vreme * cremi
+    d/dt(is_remainder) <- (1 - reflection_vascular) * q_lymph_remainder * cremv - (1 - reflection_lymph) * q_lymph_remainder * cremi +
+      cl_endocytosis * vreme * cremv - cl_endocytosis * vremc * cremi + cl_exocytosis * vremc * cremc -
+      cl_exocytosis * vreme * cremi
+    d/dt(cell_remainder) <- cl_endocytosis * vremc * cremi - cl_exocytosis * vremc * cremc
 
     # --- Lymph node: collects interstitial drainage, returns to plasma
-    d/dt(lymph) <- (1 - sigma_lym) * llun * cluni + (1 - sigma_lym) * lspl * cspli +
-      (1 - sigma_lym) * lliv * clivi + (1 - sigma_lym) * lrem * cremi - llym * clym
+    d/dt(lymph) <- (1 - reflection_lymph) * q_lymph_lung * cluni + (1 - reflection_lymph) * q_lymph_spleen * cspli +
+      (1 - reflection_lymph) * q_lymph_liver * clivi + (1 - reflection_lymph) * q_lymph_remainder * cremi - q_lymph_total * clym
 
     # ================================================================
     # Observations. Tissue titres are whole-organ homogenates (PFU/g), i.e. the

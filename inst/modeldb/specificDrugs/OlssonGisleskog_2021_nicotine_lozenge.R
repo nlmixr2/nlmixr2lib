@@ -110,6 +110,8 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (lozenge row) and Table 2 (Lozenge column)."
   )
 
+  paper_specific_parameters <- c("logitf_swallowed")
+
   ini({
     # Disposition fixed to the IV model (ESM lozenge control stream
     # $THETA ... FIX; Table 3).
@@ -125,9 +127,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Release and absorption (Table 5, Lozenge column).
@@ -137,11 +139,11 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Lag time of release from the lozenge into the buccal cavity (h)") # Table 5 'Lag time (h)' 0.0437
     lka <- log(11.6)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 11.6
-    logitfsw <- logit(0.688)
+    logitf_swallowed <- logit(0.688)
     label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
-    e_form_nicotine_nicorette_lozenge_fsw <- 0.412
+    cov_form_nicotine_nicorette_lozenge_f_swallowed <- 0.412
     label("Nicorette-lozenge shift in the logit of the fraction swallowed (unitless)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
-    e_dose2mg_fsw <- -0.217
+    cov_dose2mg_f_swallowed <- -0.217
     label("2-mg-lozenge shift in the logit of the fraction swallowed (unitless)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
     lktr <- log(3.54)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 3.54
@@ -187,11 +189,11 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     etaiov_fcentral_3 ~ fixed(0.171) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_4 ~ fixed(0.171) # $OMEGA BLOCK(1) SAME
     etaiov_fcentral_5 ~ fixed(0.171) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_1 ~ 0.245 # Table 5 'IOV Frsw' 0.245 (logit scale); ESM output OMEGA(17,17) 2.45E-01
-    etaiov_fsw_2 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_3 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_4 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
-    etaiov_fsw_5 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_1 ~ 0.245 # Table 5 'IOV Frsw' 0.245 (logit scale); ESM output OMEGA(17,17) 2.45E-01
+    etaiov_f_swallowed_2 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_3 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_4 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
+    etaiov_f_swallowed_5 ~ fixed(0.245) # $OMEGA BLOCK(1) SAME
     etaiov_krel_1 ~ 0.387 # Table 5 'IOV Krel' 68.7% CV; ESM output OMEGA(22,22) 3.87E-01
     etaiov_krel_2 ~ fixed(0.387) # $OMEGA BLOCK(1) SAME
     etaiov_krel_3 ~ fixed(0.387) # $OMEGA BLOCK(1) SAME
@@ -218,16 +220,16 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     iov_fcentral <- oc1 * etaiov_fcentral_1 + oc2 * etaiov_fcentral_2 +
       oc3 * etaiov_fcentral_3 + oc4 * etaiov_fcentral_4 +
       oc5 * etaiov_fcentral_5
-    iov_fsw <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
-      oc4 * etaiov_fsw_4 + oc5 * etaiov_fsw_5
+    iov_f_swallowed <- oc1 * etaiov_f_swallowed_1 + oc2 * etaiov_f_swallowed_2 + oc3 * etaiov_f_swallowed_3 +
+      oc4 * etaiov_f_swallowed_4 + oc5 * etaiov_f_swallowed_5
     iov_krel <- oc1 * etaiov_krel_1 + oc2 * etaiov_krel_2 +
       oc3 * etaiov_krel_3 + oc4 * etaiov_krel_4 + oc5 * etaiov_krel_5
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2 + oc3 * etaiov_ktr_3 +
       oc4 * etaiov_ktr_4 + oc5 * etaiov_ktr_5
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Time-dependent clearance change, Eq. 2, with T the time since the
     #    first dose of the period (ESM TSSP), taken as the time after the
@@ -258,9 +260,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     # Fraction swallowed, logit-normal; reference NiQuitin 4 mg (ESM
     # EFF_FRSW1, EFF_FRSW2, LFRSW).
     dose2mg <- (DOSE_NICOTINE_MG == 2)
-    logit_fsw <- logitfsw + e_form_nicotine_nicorette_lozenge_fsw * FORM_NICOTINE_NICORETTE_LOZENGE +
-      e_dose2mg_fsw * dose2mg + iov_fsw
-    fsw <- expit(logit_fsw)
+    logit_fsw <- logitf_swallowed + cov_form_nicotine_nicorette_lozenge_f_swallowed * FORM_NICOTINE_NICORETTE_LOZENGE +
+      cov_dose2mg_f_swallowed * dose2mg + iov_f_swallowed
+    f_swallowed <- expit(logit_fsw)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -290,8 +292,8 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     #    enters central.
     fdepot_buccal <- exp(lfdepot_buccal + etalfdepot_buccal)
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral)
-    f(depot) <- fdepot_buccal * (1 - fsw)
-    f(depot_oral) <- fdepot_oral * fsw
+    f(depot) <- fdepot_buccal * (1 - f_swallowed)
+    f(depot_oral) <- fdepot_oral * f_swallowed
     alag(depot) <- tlag
     fcentral <- exp(lfcentral + etalfcentral + iov_fcentral)
     f(central) <- fcentral

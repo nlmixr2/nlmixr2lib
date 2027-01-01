@@ -66,14 +66,14 @@ Materials and Methods; the parameter values are the Model C column of Table 1.
 | Parameter | Value | r.s.e. (%) | Source |
 |-----------|-------|-----------|--------|
 | `R0`    | 4.96   | 13 | estimated |
-| `delta` | 0.60 /day | 16 | estimated |
-| `p`     | 1.82 FFU/day | 22 | estimated |
-| `alpha` | 18.0e-4 | 15 | estimated |
-| `sx`    | 66.80 U/L/day | 6 | estimated |
+| `kdeath_infected` | 0.60 /day | 16 | estimated |
+| `prod_virus`     | 1.82 FFU/day | 22 | estimated |
+| `yield_ast_infected` | 18.0e-4 | 15 | estimated |
+| `ksyn_ast`    | 66.80 U/L/day | 6 | estimated |
 | `ED50F` | 3.9 mg/kg | 49 | estimated |
 | `ED50R` | 6.71 mg/kg | 37 | estimated |
-| `c`     | 20 /day | -- | fixed |
-| `cA`    | 1 /day | -- | fixed |
+| `kel_virus`     | 20 /day | -- | fixed |
+| `kel_ast`    | 1 /day | -- | fixed |
 | `T0`    | 1e6 cells/mL | -- | fixed |
 | `V0`    | 10 FFU/mL | -- | fixed |
 | `sigma_a` (additive, log10 VL) | 0.71 | 7 | estimated |
@@ -87,7 +87,7 @@ Materials and Methods; the parameter values are the Model C column of Table 1.
 | `delta * infected` | (1/day)(cells/mL) | cells/mL/day |
 | `p * infected` | (FFU/day per cell/mL)(cells/mL) | FFU/mL/day |
 | `c * virus` | (1/day)(FFU/mL) | FFU/mL/day |
-| `sx` | U/L/day | U/L/day |
+| `ksyn_ast` | U/L/day | U/L/day |
 | `alpha * delta * infected` | (U*mL/L/cells)(1/day)(cells/mL) | U/L/day |
 | `cA * ast` | (1/day)(U/L) | U/L/day |
 
@@ -129,9 +129,9 @@ balance `sx / cA`. The model initialises `ast(0)` to exactly this value, so at
 cancel there.
 
 ```{r steady-state}
-sx <- exp(mod$theta[["lsx"]])
-cA <- exp(mod$theta[["lcA"]])
-baseline_ast <- sx / cA
+ksyn_ast <- exp(mod$theta[["lksyn_ast"]])
+kel_ast <- exp(mod$theta[["lkel_ast"]])
+baseline_ast <- ksyn_ast / kel_ast
 baseline_ast
 
 # The model's AST initial condition is the pre-infection baseline.
@@ -144,7 +144,7 @@ stopifnot(
   # AST starts at sx/cA.
   isTRUE(all.equal(s0$ast[1], baseline_ast, tolerance = 1e-6)),
   # Flux balance at baseline: source sx == clearance cA * A.
-  isTRUE(all.equal(sx, cA * baseline_ast, tolerance = 1e-10)),
+  isTRUE(all.equal(ksyn_ast, kel_ast * baseline_ast, tolerance = 1e-10)),
   # Target-cell pool starts undepleted at T0.
   isTRUE(all.equal(s0$target[1], 1e6, tolerance = 1e-3))
 )
@@ -155,18 +155,18 @@ stopifnot(
 ```{r structural}
 th <- mod$theta
 reproduction_basic <- exp(th[["lreproduction_basic"]])
-delta <- exp(th[["ldelta"]])
+kdeath_infected <- exp(th[["lkdeath_infected"]])
 # Infected-cell half-life (Methods: ln(2)/delta_I).
-infected_half_life <- log(2) / delta
+infected_half_life <- log(2) / kdeath_infected
 infected_half_life # ~1.16 days; Methods reports ~1.3 days
 
 # beta recovered from R0 and vice versa (Methods: beta = R0 c delta / (p T0)).
-p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); target0 <- exp(th[["ltarget0"]])
-beta <- reproduction_basic * cc * delta / (p * target0)
-R0_check <- beta * p * target0 / (cc * delta)
+prod_virus <- exp(th[["lprod_virus"]]); cc <- exp(th[["lkel_virus"]]); target0 <- exp(th[["ltarget0"]])
+beta <- reproduction_basic * cc * kdeath_infected / (prod_virus * target0)
+R0_check <- beta * prod_virus * target0 / (cc * kdeath_infected)
 stopifnot(isTRUE(all.equal(R0_check, reproduction_basic, tolerance = 1e-8)))
 
-c(reproduction_basic = reproduction_basic, delta = delta, infected_half_life = infected_half_life, beta = beta)
+c(reproduction_basic = reproduction_basic, kdeath_infected = kdeath_infected, infected_half_life = infected_half_life, beta = beta)
 ```
 
 # Natural history and mono-therapy (Figures 1, 3, 4)
@@ -310,16 +310,16 @@ stopifnot(all(combi_peak$peak_ast < pl_ast))
   instead.
 - **Fixed design constants.** `c = 20 /day`, `cA = 1 /day`, `T0 = 1e6 cells/mL`
   and `V0 = 10 FFU/mL` were fixed by the authors (Methods, Parameter estimation;
-  `c` and `cA` are unidentifiable, `T0`/`V0` are design choices profiled in the
+  `kel_virus` and `kel_ast` are unidentifiable, `T0`/`V0` are design choices profiled in the
   sensitivity analyses of Tables 2-3). They are wrapped in `fixed()`.
 - **Treatment window.** Drug effect enters only during `[t_treat_start,
   t_treat_end]` (day 4 to day 11 by default, matching the mono-therapy fits).
   `t_treat_end` is exposed so the longer day-4-15 combi window of Figure 5c can be
   reproduced by overriding it.
 - **AST baseline scaling.** The paper notes a 2.8-fold difference between the
-  mono-therapy baseline AST (`sx` ~ 69 U/L) and the lower combi-therapy baseline
+  mono-therapy baseline AST (`ksyn_ast` ~ 69 U/L) and the lower combi-therapy baseline
   (26.5 U/L), and scales the observed combi data to compare with model
-  predictions. The packaged model uses the fitted mono-therapy `sx`; users
+  predictions. The packaged model uses the fitted mono-therapy `ksyn_ast`; users
   comparing against raw combi-therapy AST data should apply the same scaling the
   authors describe.
 - **Dose covariates.** `DOSE_FAVIPIRAVIR_MGKG` and `DOSE_RIBAVIRIN_MGKG` are the

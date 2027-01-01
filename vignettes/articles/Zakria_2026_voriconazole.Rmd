@@ -67,7 +67,7 @@ The table below collects the entries in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL in the age <= 65 y reference group) | 6.46 L/h | Table 2 row `CL(L/h)` (final estimate); Eq 1 |
 | `lvc` (Vd) | 97.1 L | Table 2 row `Vd (L)` (final estimate); Results, "Covariate analysis" |
-| `e_agegt65_cl` (age > 65 y vs <= 65 y on CL) | -0.519 | Table 2 row `CL-AGE_GROUP 2`; Eq 2 |
+| `cov_agegt65_cl` (age > 65 y vs <= 65 y on CL) | -0.519 | Table 2 row `CL-AGE_GROUP 2`; Eq 2 |
 | Implied CL for age > 65 y | 6.46 * (1 - 0.519) = 3.11 L/h | Eq 2; Abstract; Results; Discussion |
 | IIV CL (CV%) | 23.7% | Table 2 row `IIV-CL (%)`; Results, "Covariate analysis" |
 | Proportional residual error | 0.519 | Table 2 row `Proportional error` |
@@ -342,7 +342,7 @@ parameters exactly:
 * `cmax` = Dose / Vd
 
 These identities turn the published CL and Vd into an exact answer key. Any
-transcription error in `lcl`, `lvc` or `e_agegt65_cl` breaks them.
+transcription error in `lcl`, `lvc` or `cov_agegt65_cl` breaks them.
 
 ```{r pknca-typical}
 nca_conc <- sim_typical |>

@@ -142,9 +142,9 @@ Zhang_2023_brazikumab <- function() {
 
     # Covariate effects (Zhang 2023 Table 2 with the parameterisation given in
     # footnotes a and b).
-    e_alb_cl         <- -1.32;  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2: effect of baseline albumin on CL = -1.32 (RSE 40%)
-    e_dis_healthy_cl <- -0.362; label("Healthy-participant fractional change in CL (fraction)")                   # Table 2: effect of health status on CL = -0.362 (RSE 10%)
-    e_male_vc        <-  0.214; label("Male fractional change in Vc vs. the female reference (fraction)")         # Table 2: effect of male gender on Vc = 0.214 (RSE 37%)
+    cov_alb_cl         <- -1.32;  label("Power exponent of baseline albumin on CL; centred at 39 g/L (unitless)")  # Table 2: effect of baseline albumin on CL = -1.32 (RSE 40%)
+    cov_dis_healthy_cl <- -0.362; label("Healthy-participant fractional change in CL (fraction)")                   # Table 2: effect of health status on CL = -0.362 (RSE 10%)
+    cov_male_vc        <-  0.214; label("Male fractional change in Vc vs. the female reference (fraction)")         # Table 2: effect of male gender on Vc = 0.214 (RSE 37%)
 
     # Inter-individual variability. Zhang 2023 Methods state the PK IIVs are
     # log-normal (theta_ij = theta_TVj * exp(eta_ij)), so the Table 2 IIV column
@@ -164,12 +164,12 @@ Zhang_2023_brazikumab <- function() {
   model({
     # 1. Covariate-effect terms.
     # Power-form albumin effect on CL, centred at the 39 g/L cohort median.
-    alb_cl <- (ALB / 39)^e_alb_cl
+    alb_cl <- (ALB / 39)^cov_alb_cl
     # Linear fractional health-status effect on CL (reference: patient with CD).
-    dis_cl <- 1 + e_dis_healthy_cl * DIS_HEALTHY
+    dis_cl <- 1 + cov_dis_healthy_cl * DIS_HEALTHY
     # Linear fractional sex effect on Vc. The published coefficient is the MALE
     # effect and the canonical column is SEXF, so it is applied to (1 - SEXF).
-    sex_vc <- 1 + e_male_vc * (1 - SEXF)
+    sex_vc <- 1 + cov_male_vc * (1 - SEXF)
 
     # 2. Individual PK parameters.
     cl <- exp(lcl + etalcl) * alb_cl * dis_cl

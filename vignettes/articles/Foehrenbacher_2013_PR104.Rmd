@@ -98,8 +98,8 @@ equations need no conversion.
 
 | Parameter | SiHa (default) | HCT116/WT | Units | Source location |
 |---|---|---|---|---|
-| `phicell` | 0.313 | 0.465 | unitless | Table S1 `phi_i` |
-| `ko2` | 0.126 | 0.126 | uM | Table S1 `KO2` |
+| `f_volume_intracellular` | 0.313 | 0.465 | unitless | Table S1 `phi_i` |
+| `ic50_oxygen` | 0.126 | 0.126 | uM | Table S1 `KO2` |
 | `kmetamax` | 0.0159 | 9.00e-4 | 1/s | Table S1 `kmetA,max` (HCT116/sPOR#6 = 1.8e-2) |
 | `kmetamin` | 9.70e-4 | 2.07e-5 | 1/s | Table S1 `kmetA,min` (SiHa = 0.061 x `kmetA,max`) |
 | `kmeth` | 5.17e-3 | 1.5e-2 | 1/s | Table S1 `kmetH` |
@@ -110,7 +110,7 @@ equations need no conversion.
 | `kmemin_pr104a` / `kmemout_pr104a` | 0.0348 / 0.0348 | 5.0e-2 / 1.0e-2 | 1/s | Table S1 `keiA` / `kieA` |
 | `kmemin_pr104h` / `kmemout_pr104h` | 0.0160 / 0.0160 | 1.5e-2 / 5.0e-3 | 1/s | Table S1 `keiH` / `kieH` |
 | `kmemin_pr104m` / `kmemout_pr104m` | 0.0160 / 0.0160 | 1.5e-2 / 5.0e-3 | 1/s | Table S1 `keiM` / `kieM` |
-| `auc10_metab` | 9.20 | 7.64 | uM*h | Table S1 `AUC10 H+M` (equation 4) |
+| `auc10_metabolite` | 9.20 | 7.64 | uM*h | Table S1 `AUC10 H+M` (equation 4) |
 | `auc10_pr104a` | 9.67 | 76.9 | uM*h | Table S1 `AUC10 A` (equation 5) |
 | Extracellular mass balance | n/a | n/a | n/a | Equation (1) |
 | Intracellular mass balance | n/a | n/a | n/a | Equation (2) |
@@ -122,12 +122,12 @@ equations need no conversion.
 # The HCT116/WT alternate parameter set, for the cell-line comparisons below.
 # HCT116/sPOR#6 is this set with kmetamax raised 20.4-fold to 1.8e-2 (main text).
 hct116 <- list(
-  phicell = 0.465, kmetamax = 9.00e-4, kmetamin = 2.07e-5,
+  f_volume_intracellular = 0.465, kmetamax = 9.00e-4, kmetamin = 2.07e-5,
   kmeth = 1.5e-2, kmetm = 3.0e-3,
   kmemin_pr104a = 5.0e-2, kmemout_pr104a = 1.0e-2,
   kmemin_pr104h = 1.5e-2, kmemout_pr104h = 5.0e-3,
   kmemin_pr104m = 1.5e-2, kmemout_pr104m = 5.0e-3,
-  auc10_metab = 7.64, auc10_pr104a = 76.9
+  auc10_metabolite = 7.64, auc10_pr104a = 76.9
 )
 ```
 
@@ -241,15 +241,15 @@ stopifnot(abs(insensitive_fraction - 0.061) < 5e-4)
 ```
 
 ```{r o2curve, fig.cap = "Oxygen inhibition of PR-104A bioreductive activation, equation (3), for the SiHa parameter set. The dashed line marks the source's 1 uM definition of the tumour hypoxic fraction; the dotted line marks KO2 = 0.126 uM."}
-ko2 <- 0.126
+ic50_oxygen <- 0.126
 kmetamax <- 0.0159
 kmetamin <- 9.70e-4
 o2_grid <- 10^seq(-3, 2.5, length.out = 400)
-frac <- (kmetamin + (kmetamax - kmetamin) * ko2 / (ko2 + o2_grid)) / kmetamax
+frac <- (kmetamin + (kmetamax - kmetamin) * ic50_oxygen / (ic50_oxygen + o2_grid)) / kmetamax
 ggplot(data.frame(o2 = o2_grid, frac = frac), aes(o2, frac)) +
   geom_line(linewidth = 0.9) +
   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
-  geom_vline(xintercept = ko2, linetype = "dotted", colour = "grey40") +
+  geom_vline(xintercept = ic50_oxygen, linetype = "dotted", colour = "grey40") +
   scale_x_log10() +
   labs(x = "Oxygen concentration (uM)",
        y = "kmetA / kmetamax (fraction of anoxic activation)") +
@@ -260,19 +260,19 @@ ggplot(data.frame(o2 = o2_grid, frac = frac), aes(o2, frac)) +
 
 `AUC10` is defined as the intracellular exposure giving 10% clonogenic survival.
 Equations (4) and (5) express log cell kill as `AUC / AUC10`, so when the
-accumulated intracellular PR-104H + PR-104M exposure reaches `auc10_metab` the
+accumulated intracellular PR-104H + PR-104M exposure reaches `auc10_metabolite` the
 model must report exactly 1 log of kill and a surviving fraction of exactly 0.1.
 This catches a reciprocal, a base-10 / base-e confusion, or the two `AUC10`
 values being swapped between the bystander and no-bystander readouts.
 
 ```{r pd-definition}
 anox <- simulate_cells(o2 = 0, amt = 300, tmax = 6, by = 0.002)
-auc10_metab <- 9.20
+auc10_metabolite <- 9.20
 
 # Log cell kill is LINEAR in accumulated AUC, so interpolating it to the exact
 # crossing is exact; the surviving fraction is recovered from the interpolated
 # log kill rather than interpolated directly.
-lck_at <- approx(anox$auc_metab_ic, anox$lck_bystander, xout = auc10_metab)$y
+lck_at <- approx(anox$auc_metab_ic, anox$lck_bystander, xout = auc10_metabolite)$y
 sf_at <- 10^(-lck_at)
 c(lck_at_AUC10 = round(lck_at, 8), sf_at_AUC10 = round(sf_at, 8))
 
@@ -378,7 +378,7 @@ single-cell and MCL datasets.
 ```{r trapping}
 phi_levels <- c(0.313, 0.03, 0.01, 0.003, 0.001)
 trap <- lapply(phi_levels, function(p) {
-  s <- simulate_cells(o2 = 0, pars = list(phicell = p), amt = 60, tmax = 3, by = 0.005)
+  s <- simulate_cells(o2 = 0, pars = list(f_volume_intracellular = p), amt = 60, tmax = 3, by = 0.005)
   w <- s$time >= 0.5 # the 30-180 min steady-state window of the source
   data.frame(phi_i = p,
              PR104H = mean(s$pr104h_ic[w] / s$pr104h_ec[w]),
@@ -502,7 +502,7 @@ stopifnot(
   computed per experiment from cell number and median cell volume and not
   reported. Section 5 therefore validates the trapping qualitatively (direction
   and order of magnitude) rather than reproducing the exact ratios; the packaged
-  `phicell` is the tumour/MCL value of 0.313 from Table S1.
+  `f_volume_intracellular` is the tumour/MCL value of 0.313 from Table S1.
 * **No IIV and no residual error.** The cellular PK parameters were fitted by
   NONMEM with between- and within-experiment variability (reported RUV 24% SiHa,
   16.5% HCT116), but the source propagated only the population means into the

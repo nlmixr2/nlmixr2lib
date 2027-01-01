@@ -11,8 +11,11 @@ Jeon_2025_efineptakin_alfa <- function() {
 
   paper_specific_parameters <- c(
     "lc_il7r_t",
-    "lkrec",
-    "lkup"
+    "lk_recycling_fcrn",
+    "lvabs_im",
+    "lvabs_sc",
+    "c_fcrn_t",
+    "f_recycling_central"
   )
 
   compartmentData <- list(
@@ -94,7 +97,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     lvc <- log(39); label("Central volume of distribution (L)") # Text S1 $THETA 2 (0, 39); Table 1 V_C = 39 L (RSE 20.2%)
     lq <- log(5.46); label("Inter-compartmental clearance between injection-site space and central (L/h)") # Text S1 $THETA 3 (0, 5.46); Table 1 Q = 5.46 L/h (RSE 34.4%)
     lvendosome <- log(0.138); label("Apparent volume of the FcRn-recycling endosomal space V_D (L)") # Text S1 $THETA 5 (0, 0.138); Table 1 V_D = 0.138 L (RSE 66.2%)
-    lkrec <- log(0.00107); label("Exit rate constant of the drug-FcRn complex from the endosome, k_recycle (1/h)") # Text S1 $THETA 6 (0, 0.00107); Table 1 K_rec = 0.00107 1/h (RSE 21.6%)
+    lk_recycling_fcrn <- log(0.00107); label("Exit rate constant of the drug-FcRn complex from the endosome, k_recycle (1/h)") # Text S1 $THETA 6 (0, 0.00107); Table 1 K_rec = 0.00107 1/h (RSE 21.6%)
     lkint <- log(0.375); label("Internalisation rate constant of the drug-IL-7R complex in central (1/h)") # Text S1 $THETA 7 (0, 0.375), estimated (not FIX); Table 1 K_int = 0.375 1/h (RSE 43.2%)
     lvabs_im <- log(442); label("Apparent injection-site volume V_I after IM injection (L)") # Text S1 $THETA 11 (0, 442) 'VIIM'; Table 1 V_I_IM = 442 L (RSE 29%)
     lvabs_sc <- log(1680); label("Apparent injection-site volume V_I after SC injection (L)") # Text S1 $THETA 12 (0, 1680) 'VISC'; Table 1 V_I_SC = 1680 L (RSE 17.5%)
@@ -107,7 +110,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     # Jeon 2025 Methods 2.1 and Table S1. Binding rate constants were measured by
     # Genexine by biolayer interferometry.
     c_fcrn_t <- fixed(91950000); label("Total endosomal FcRn concentration (pmol/L)") # Text S1 $PK 'FcRn = 91950000'; Table S1 FcRn = 91,950,000 pmol/L (Barber 2023)
-    fr_recycle <- fixed(0.715); label("Fraction of the FcRn-bound drug recycled to central; the rest returns to the injection site (unitless)") # Text S1 $PK 'FR = 0.715'; Table S1 FR = 0.715 (Zhao 2013, Garg 2007)
+    f_recycling_central <- fixed(0.715); label("Fraction of the FcRn-bound drug recycled to central; the rest returns to the injection site (unitless)") # Text S1 $PK 'FR = 0.715'; Table S1 FR = 0.715 (Zhao 2013, Garg 2007)
     koff_fcrn <- fixed(12.132); label("Drug-FcRn dissociation rate constant (1/h)") # Text S1 $PK 'KOFF1 = 12.132'
     kon_fcrn <- fixed(0.0004068); label("Drug-FcRn association rate constant (L/pmol/h)") # Text S1 $PK 'KON1 = 4.068/10000'
     koff_il7r <- fixed(59.76); label("Drug-IL-7R dissociation rate constant (1/h)") # Text S1 $PK 'KOFF2 = 59.76'
@@ -133,7 +136,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     vc <- exp(lvc)
     q <- exp(lq + etalq)
     vendosome <- exp(lvendosome)
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
     kint <- exp(lkint)
     kup <- exp(lkup)
     c_il7r_t <- exp(lc_il7r_t)
@@ -146,33 +149,33 @@ Jeon_2025_efineptakin_alfa <- function() {
     k21 <- q / vc
 
     # QSS constants, Jeon 2025 Eqs. (1) and (2)
-    kss_fcrn <- (krec + koff_fcrn) / kon_fcrn
+    kss_fcrn <- (k_recycling_fcrn + koff_fcrn) / kon_fcrn
     kss_il7r <- (kint + koff_il7r) / kon_il7r
 
     # Free concentrations from the totals by the QSS quadratic. The control stream
     # writes free = 0.5 * (D + sqrt(D^2 + 4 * KSS * Ctot)); the form below is the
     # same root rationalised, which avoids the cancellation of two ~1e8 numbers in
     # the endosome (FcRn is 92 uM). D < 0 whenever Ctot = 0, so it never divides by 0.
-    a_tot <- endosome / vendosome
-    dif_fcrn <- a_tot - c_fcrn_t - kss_fcrn
-    a_free <- 2 * kss_fcrn * a_tot / (sqrt(dif_fcrn^2 + 4 * kss_fcrn * a_tot) - dif_fcrn)
-    a_cpx <- c_fcrn_t * a_free / (kss_fcrn + a_free)
+    a_total <- endosome / vendosome
+    dif_fcrn <- a_total - c_fcrn_t - kss_fcrn
+    a_unbound <- 2 * kss_fcrn * a_total / (sqrt(dif_fcrn^2 + 4 * kss_fcrn * a_total) - dif_fcrn)
+    a_cpx <- c_fcrn_t * a_unbound / (kss_fcrn + a_unbound)
 
-    c_tot <- central / vc
-    dif_il7r <- c_tot - c_il7r_t - kss_il7r
-    c_free <- 2 * kss_il7r * c_tot / (sqrt(dif_il7r^2 + 4 * kss_il7r * c_tot) - dif_il7r)
-    c_cpx <- c_il7r_t * c_free / (kss_il7r + c_free)
+    Cc_total <- central / vc
+    dif_il7r <- Cc_total - c_il7r_t - kss_il7r
+    Cc_unbound <- 2 * kss_il7r * Cc_total / (sqrt(dif_il7r^2 + 4 * kss_il7r * Cc_total) - dif_il7r)
+    c_cpx <- c_il7r_t * Cc_unbound / (kss_il7r + Cc_unbound)
 
     # Text S1 $DES: A(1) injection site, A(2) central, A(3) FcRn-recycling endosome
-    d/dt(abs_site) <- -kup * abs_site + krec * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * c_free * vc
-    d/dt(central) <- k12 * abs_site - k21 * c_free * vc + krec * a_cpx * vendosome * fr_recycle - kel * c_free * vc - kint * c_cpx * vc
-    d/dt(endosome) <- kup * abs_site - krec * a_cpx * vendosome
+    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - f_recycling_central) - k12 * abs_site + k21 * Cc_unbound * vc
+    d/dt(central) <- k12 * abs_site - k21 * Cc_unbound * vc + k_recycling_fcrn * a_cpx * vendosome * f_recycling_central - kel * Cc_unbound * vc - kint * c_cpx * vc
+    d/dt(endosome) <- kup * abs_site - k_recycling_fcrn * a_cpx * vendosome
 
     f(abs_site) <- n_il7
     f(central) <- n_il7
 
     # Observation: free IL-7 concentration in central (Text S1 $ERROR IPRED)
-    Cc <- c_free
+    Cc <- Cc_unbound
     Cc ~ prop(propSd) + add(addSd)
   })
 }

@@ -57,7 +57,7 @@ str(readModelDb("Soto_2020_abrocitinib")()$population)
 | `lslope` | 0.00231 1/mg | Table 1 'Slope, mg-1' |
 | `lrbase` (BASE = CircP0) | 272 x 1000/uL | Table 1 'BASE' |
 | `lmtt` | 197 h | Table 1 'MTT, hour' |
-| `lgamma` | 0.314 | Table 1 'gamma' |
+| `lpow_feedback` | 0.314 | Table 1 'gamma' |
 | `etalrbase` variance | 0.212^2 = 0.044944 | Table 1 'IIV on BASE, %' = 21.2; %CV = sqrt(omega^2) x 100 (Methods) |
 | `etalslope` variance | 0.60^2 = 0.36 | Table 1 'IIV on slope, %' = 60 |
 | `etalrbase`-`etalslope` covariance | -0.0258 x 0.212 x 0.60 = -0.00328 | Table 1 'Correlation' |

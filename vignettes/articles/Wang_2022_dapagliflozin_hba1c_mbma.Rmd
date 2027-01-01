@@ -1,0 +1,378 @@
+---
+title: "Dapagliflozin HbA1c MBMA in type 1 diabetes (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin HbA1c MBMA in type 1 diabetes (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Wang DD, Zhang C, Hu K, He SM, Zhu P, Chen X. *Therapeutic effect and rebound
+evaluation of dapagliflozin on glycated hemoglobin (HbA1c) in type 1 diabetes
+mellitus patients.* Front Pharmacol. 2022;13:972878.
+[doi:10.3389/fphar.2022.972878](https://doi.org/10.3389/fphar.2022.972878)
+(PMC9845776, open access).
+
+Wang 2022 is a model-based meta-analysis (MBMA) of the HbA1c response to
+dapagliflozin added to insulin in adults with type 1 diabetes mellitus (T1DM).
+Arm-level mean HbA1c values were taken from three published randomised
+controlled trials. Each arm's change from baseline was expressed as a
+percentage of its baseline HbA1c (Equation 1), the concurrent control arm's
+percentage change was subtracted (Equation 2), and the resulting
+placebo-corrected time course was described by an Emax-in-time curve
+multiplied by an exponential rebound term (Equation 3):
+
+$$E = \frac{E_{max} \cdot t}{ET_{50} + t} \cdot e^{\tau t}, \qquad \tau < 0.$$
+
+The paper prints the rebound rate as a negative number, `tau = -0.0145` per
+week. The package stores its positive counterpart `kdecay = -tau`, so the
+model's factor `exp(-kdecay * time)` is the same factor as the paper's
+`exp(tau * Time)`.
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Wang_2022_dapagliflozin_hba1c_mbma"))
+ui$theta
+```
+
+The output `hba1c_pctcfb` is the placebo-corrected percentage change in HbA1c
+relative to baseline (negative = improvement); time is the duration of
+treatment in weeks. There is no dose event and no drug concentration: the
+model is an algebraic function of time.
+
+# Population
+
+The analysis pooled 1,594 adults with T1DM from three randomised controlled
+trials (Kuhadiya 2016, Dandona 2018, Mathieu 2020) containing five
+dapagliflozin arms: two at 5 mg/day and three at 10 mg/day. Treatment lasted
+12-52 weeks, arm-mean ages were 41.9-55.0 years, arm-mean baseline HbA1c was
+7.40-8.53%, arm-mean duration of T1DM was 18.98-30 years and the arm-mean
+total baseline insulin dose was 44.7-63.1 IU (Wang 2022 Results 4.1). The
+per-arm data are said to be in the paper's Supplementary Data, which is not
+part of the open-access deposit, so arm sizes are not reproduced here.
+
+```{r population}
+str(ui$population[c("n_subjects", "n_studies", "n_arms", "dose_range", "treatment_duration")])
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `emax` (%) | -8.08 | Table 1 'Emax, %'; Results 4.2; Equation 13 |
+| `let50` | log(1.23 week) | Table 1 'ET50, week'; Results 4.2; Equation 13 |
+| `lkdecay` | log(0.0145 1/week) = log(-tau) | Table 1 'tau, week-1' = -0.0145; Results 4.2; Equation 13 |
+| `eta_study_emax` (variance) | 0.189^2 | Table 1 'omega Emax' (an SD; see below) |
+| `eta_study_let50` (variance) | 0.742^2 | Table 1 'omega ET50' (an SD; see below) |
+| `addSd` (%, arm of 100) | 0.301 | Table 1 'epsilon'; weighting from Equation 3 |
+| `hba1c_pctcfb <- emaxArm * time / (et50 + time) * exp(-kdecay * time)` | | Equations 1-3 and 13 |
+| `emaxArm <- emax * exp(eta_study_emax)`, `et50 <- exp(let50 + eta_study_let50)` | | Methods Equations 7-8 (exponential form) |
+| endpoint definition (percent of baseline, control-arm change subtracted) | | Equations 1-2 |
+
+# Typical-value time course: replicating Figure 5
+
+Figure 5 and Results 4.4 report three points on the typical curve: the actual
+maximal efficacy (AEmax) of -6.24% at week 9, -4.70% at week 35 (26 weeks after
+AEmax) and -3.27% at week 61 (52 weeks after AEmax). The typical curve is
+solved through rxode2 and checked against Equation 13 evaluated directly (both
+sides use the same parameter values, so a tight bound is correct) and against
+the three printed points (rounded to two decimals in the paper).
+
+```{r typical}
+grid <- seq(0, 80, by = 0.25)
+typ <- rxode2::rxSolve(rxode2::zeroRe(ui),
+  events = data.frame(id = 1L, time = grid, evid = 0L, amt = 0),
+  returnType = "data.frame"
+)
+eq13 <- function(t) -8.08 * t / (1.23 + t) * exp(-0.0145 * t)
+stopifnot(
+  nrow(typ) == length(grid),
+  !anyNA(typ$hba1c_pctcfb),
+  max(abs(typ$hba1c_pctcfb - eq13(typ$time))) < 1e-8,
+  typ$hba1c_pctcfb[typ$time == 0] == 0
+)
+
+fig5 <- tibble(
+  point = c("a (AEmax)", "b", "c"),
+  week = c(9, 35, 61),
+  paper = c(-6.24, -4.70, -3.27)
+)
+fig5$model <- typ$hba1c_pctcfb[match(fig5$week, typ$time)]
+fig5$diff <- fig5$model - fig5$paper
+knitr::kable(dplyr::rename(fig5,
+  "Figure 5 point" = point, "Week" = week, "Paper (%)" = paper,
+  "Model (%)" = model, "Difference (pp)" = diff
+), digits = 3)
+
+# Minimum of the typical curve. Setting the time derivative of Equation 13 to
+# zero gives kdecay * t^2 + kdecay * ET50 * t - ET50 = 0, whose positive root
+# is the continuous minimum; the paper reports the minimum over whole weeks.
+k <- 0.0145
+a <- 1.23
+tMin <- (-k * a + sqrt((k * a)^2 + 4 * k * a)) / (2 * k)
+wholeWeeks <- typ[typ$time == round(typ$time), ]
+stopifnot(
+  max(abs(fig5$diff)) < 0.006,
+  abs(tMin - typ$time[which.min(typ$hba1c_pctcfb)]) <= 0.125,
+  wholeWeeks$time[which.min(wholeWeeks$hba1c_pctcfb)] == 9
+)
+
+ggplot(typ, aes(time, hba1c_pctcfb)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = fig5, aes(week, paper), colour = "red", size = 2.5) +
+  geom_text(
+    data = fig5, aes(week, paper, label = sprintf("(%g weeks, %.2f%%)", week, paper)),
+    vjust = 1.8, size = 3.2
+  ) +
+  labs(
+    x = "Time (weeks)", y = "Change from baseline (%)",
+    title = "Replicates Figure 5 of Wang 2022",
+    caption = "Line: model typical value. Points: values printed in Figure 5."
+  ) +
+  theme_bw()
+```
+
+The continuous minimum of the typical curve sits at week `r round(tMin, 2)`;
+over whole weeks the deepest value is at week 9, which is how the paper
+reports it. The curve's floor (-6.24%) is shallower than the
+theoretical Emax (-8.08%) because by week 9 the Emax-in-time term has reached
+88% of Emax and the rebound term `exp(-0.0145 * 9)` has removed a further 12%.
+
+# Replicating Figure 4: visual predictive check
+
+## Simulated study arms
+
+Each simulated `id` is one study arm. 200 arms are drawn with their
+between-study random effects, and the 2.5th, 50th and 97.5th percentiles of the
+arm-level curve are plotted over the 52-week window the paper plots. The
+residual error at the arm sizes of these trials is small next to the
+between-study spread, so the percentiles use the individual predictions.
+
+```{r vpc}
+rxode2::rxSetSeed(20221216)
+nArm <- 200
+ev <- expand.grid(time = seq(0, 52, 1), id = seq_len(nArm))
+ev$evid <- 0L
+ev$amt <- 0
+sims <- rxode2::rxSolve(ui,
+  events = ev[, c("id", "time", "evid", "amt")],
+  returnType = "data.frame"
+)
+stopifnot(
+  nrow(sims) == nrow(ev),
+  !anyNA(sims$hba1c_pctcfb)
+)
+
+bands <- sims |>
+  group_by(time) |>
+  summarise(
+    lo = quantile(hba1c_pctcfb, 0.025), med = median(hba1c_pctcfb),
+    hi = quantile(hba1c_pctcfb, 0.975), .groups = "drop"
+  )
+
+ggplot(bands, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(y = med), colour = "red", linewidth = 0.9, linetype = "dashed") +
+  coord_cartesian(ylim = c(-10, 0)) +
+  labs(
+    x = "Time (weeks)", y = "Change from baseline (%)",
+    title = "Replicates Figure 4 of Wang 2022 (simulated median and 95% interval)",
+    caption = "200 simulated study arms; observed arm data are not reproduced."
+  ) +
+  theme_bw()
+```
+
+The simulated median should sit on the typical-value curve. Because the
+median of the arm-level curve is robust to the arms that draw an extreme
+ET50, it is asserted on the median at weeks 9, 26 and 52, with a tolerance
+that admits the sampling spread of a 200-arm median (roughly 2.5% of the
+typical value).
+
+```{r vpc-centre}
+centre <- bands |>
+  filter(time %in% c(9, 26, 52)) |>
+  mutate(typical = eq13(time), rel = (med - typical) / typical)
+knitr::kable(dplyr::rename(
+  dplyr::select(centre, time, med, typical, rel),
+  "Week" = time, "Simulated median (%)" = med,
+  "Typical value (%)" = typical, "Relative difference" = rel
+), digits = 3)
+stopifnot(max(abs(centre$rel)) < 0.08)
+```
+
+## Form and scale of the printed omegas
+
+The Methods list additive (Equations 4-6) and exponential (Equations 7-9)
+forms for the between-study random effects without naming the one kept, and
+Table 1 labels them `omega Emax` and `omega ET50` without saying whether they
+are standard deviations or variances. Figure 4 settles both. Its 2.5th, 50th
+and 97.5th percentile curves were read off the published figure by pixel
+position at the weeks below, and the same percentiles are computed for four
+readings of the printed omegas from a deterministic quantile grid over the two
+independent normal random effects (no simulation draw, so the result is the
+same on every machine). Figure 4 is a prediction-corrected VPC; with no
+covariates every arm shares one typical curve, so prediction correction does
+not move the percentiles.
+
+```{r omega-scale}
+# Percentile curves read from Wang 2022 Figure 4 by pixel position (about
+# +/- 0.1 percentage points). The 2.5% and 97.5% legend labels refer to the
+# simulated change, so the "2.5%" curve is the more negative one.
+fig4 <- tribble(
+  ~week, ~p025, ~p50, ~p975,
+  4, -8.68, -5.75, -2.90,
+  8, -8.99, -6.16, -3.70,
+  12, -8.72, -6.14, -3.90,
+  20, -8.02, -5.72, -3.78,
+  30, -7.11, -5.06, -3.43,
+  40, -6.18, -4.42, -3.00,
+  52, -5.27, -3.76, -2.54
+)
+
+# Equally weighted normal quantile grid: deterministic stand-in for a large
+# Monte Carlo sample of the two independent normal random effects.
+quantileGridSize <- 400L
+z <- qnorm(ppoints(quantileGridSize))
+zE <- rep(z, each = length(z))
+zT <- rep(z, times = length(z))
+emaxTv <- ui$theta[["emax"]]
+et50Tv <- exp(ui$theta[["let50"]])
+kdecayTv <- exp(ui$theta[["lkdecay"]])
+printedOmega <- c(emax = 0.189, et50 = 0.742)
+readings <- list(
+  "exponential, SD" = list(form = "exp", sd = printedOmega),
+  "exponential, variance" = list(form = "exp", sd = sqrt(printedOmega)),
+  "additive, SD" = list(form = "add", sd = printedOmega),
+  "additive, variance" = list(form = "add", sd = sqrt(printedOmega))
+)
+bandFor <- function(reading, t, p) {
+  r <- readings[[reading]]
+  if (r$form == "exp") {
+    em <- emaxTv * exp(r$sd[["emax"]] * zE)
+    et <- et50Tv * exp(r$sd[["et50"]] * zT)
+  } else {
+    em <- emaxTv + r$sd[["emax"]] * zE
+    et <- et50Tv + r$sd[["et50"]] * zT
+  }
+  unname(quantile(em * t / (et + t) * exp(-kdecayTv * t), p))
+}
+fig4Long <- fig4 |>
+  pivot_longer(-week, names_to = "percentile", values_to = "figure4") |>
+  mutate(p = c(p025 = 0.025, p50 = 0.5, p975 = 0.975)[percentile])
+scaleChk <- fig4Long
+for (nm in names(readings)) {
+  scaleChk[[nm]] <- mapply(function(t, p) bandFor(nm, t, p), scaleChk$week, scaleChk$p)
+}
+knitr::kable(dplyr::rename(
+  dplyr::select(scaleChk, -p),
+  "Week" = week, "Percentile" = percentile, "Figure 4 (%)" = figure4
+), digits = 2)
+
+maxMiss <- vapply(names(readings), function(nm) {
+  max(abs(scaleChk[[nm]] - scaleChk$figure4))
+}, numeric(1))
+knitr::kable(tibble(Reading = names(maxMiss), "Largest miss (pp)" = maxMiss), digits = 2)
+
+stopifnot(
+  # The exponential-SD reading reproduces every digitised percentile.
+  maxMiss[["exponential, SD"]] < 0.4,
+  # Every other reading misses at least one point by more than 1 pp.
+  all(maxMiss[names(maxMiss) != "exponential, SD"] > 1)
+)
+```
+
+Late in the curve, ET50 (about a week) no longer matters and the width of the
+band is set by the Emax random effect alone: at week 52 the Figure 4 band runs
+from about 1.4 times to 0.68 times the typical value, which is
+`exp(+/- 1.96 * 0.189)`. An additive Emax effect of 0.189 or 0.435 percentage
+points gives a band 0.4-0.8 points wide against the published 2.7, and an
+exponential variance of 0.189 (SD 0.435) a band more than twice as wide as
+published. Early
+in the curve the ET50 effect dominates, and only the exponential form with an
+SD of 0.742 reproduces the band at weeks 4-12; the additive readings put
+its upper edge 1.3-1.7 points too deep. The model therefore stores `omega^2` of the
+printed values, with exponential random effects.
+
+# Residual error and arm weighting
+
+Equation 3 adds `epsilon / sqrt(N / 100)` to the prediction, so the residual
+SD of an arm of `N` patients is the tabulated value scaled by
+`sqrt(100 / N)`. `add(addSd)` in the model holds the value for an arm of 100;
+to simulate an arm of a different size, scale the residual by
+`sqrt(100 / N)` outside the model.
+
+```{r residual}
+armSd <- function(addSd, n) addSd * sqrt(100 / n)
+# For an arm of 270 patients the residual SD is about 0.18 percentage
+# points, small next to the between-study spread at every time point.
+stopifnot(isTRUE(all.equal(armSd(ui$theta[["addSd"]], 270), 0.301 * sqrt(100 / 270))))
+armSd(ui$theta[["addSd"]], c(25, 100, 270))
+```
+
+# Comparison against published NCA
+
+Not applicable. This is an arm-level time-course model of an HbA1c endpoint;
+the paper reports no pharmacokinetic quantity. The published values the model
+is checked against are Equation 13, the three Figure 5 points and the Figure 4
+percentile curves above.
+
+# Assumptions and deviations
+
+* **Exponential between-study random effects; omega read as an SD.** The
+  Methods list additive (Equations 4-6) and exponential (Equations 7-9) forms
+  without naming the final one, and Table 1 does not state the scale of
+  omega. The Figure 4 percentile curves are reproduced only by the
+  exponential form with omega as an SD (see "Form and scale of the printed
+  omegas"). The model holds `omega^2`. Table 1 prints no random effect on tau,
+  so the rebound rate has none.
+* **Rebound rate stored with its sign flipped.** The paper's `tau = -0.0145`
+  per week enters as `exp(tau * Time)`. The model stores
+  `lkdecay = log(0.0145)` and uses `exp(-kdecay * time)`; the two are the same
+  factor, and with no random effect on tau the change of variable has no
+  effect on any simulation.
+* **ET50 log-transformed.** With an exponential random effect,
+  `ET50 * exp(eta)` and `exp(log(ET50) + eta)` are identical; the package
+  convention stores the log.
+* **Residual epsilon read as an SD.** Table 1 'epsilon' is taken on the same
+  scale as the omegas of the same table. The residual is small next to the
+  between-study spread, so Figure 4 cannot settle its scale independently.
+* **Between-study versus between-arm.** The paper calls the random effects
+  inter-study variability and Figure 2 labels each of the five arms as its own
+  ID, so the random effects vary by arm. The model names them `eta_study_*`;
+  one simulated `id` is one arm.
+* **Placebo correction is outside the model.** The endpoint is already the
+  drug-arm change minus the control-arm change (Equation 2); the control arm's
+  own time course was not modelled and cannot be recovered.
+* **Relative, not absolute, HbA1c change.** The endpoint is a percentage of
+  baseline HbA1c (Equation 1). A -6.24% relative change at a baseline HbA1c of
+  8.0% is a fall of about 0.5 percentage points.
+* **No dose effect.** Dose (5 versus 10 mg/day) was tested and not retained
+  (Results 4.2); the model applies to both doses.
+* **Covariates.** Dose and, "when available", other arm-level
+  characteristics (age, duration of T1DM, baseline HbA1c, baseline insulin
+  dose, all collected per Methods 3.1) were candidates on Emax, ET50 and tau
+  (Equations 10-12). None was retained and no estimate is printed, so they
+  are described in `population$notes` rather than declared as covariates.
+* **Supplementary Data not available.** The paper places the per-arm data
+  (arm sizes, time points, baseline values) in its Supplementary Data, which
+  is not in the PubMed Central deposit (the Europe PMC supplementary-file
+  bundle holds only the figures). The paper describes it as holding the
+  study data, not parameter values, equations or model code, and every
+  parameter is printed in Table 1 and Equation 13, so the model is complete
+  without it; Figures 1-3, which plot
+  the observed arm data, are not reproduced.
+* **Errata.** No erratum or correction was found on Crossref or Europe PMC
+  (checked 2026-12-29).

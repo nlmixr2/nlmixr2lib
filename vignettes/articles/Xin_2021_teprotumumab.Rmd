@@ -72,13 +72,13 @@ str(rxode2::rxode(readModelDb("Xin_2021_teprotumumab"))$population)
 | `lvc` | Vc = 3.94 L (males) | Table 2 |
 | `lq` | Q = 0.859 L/day | Table 2 |
 | `lvp` | Vp = 4.21 L | Table 2 |
-| `e_sexf_vc` | -0.191, exponential: `Vc = 3.94 * exp(-0.191 * SEXF)` | Table 2; form fixed by the Results' female Vc of 3.25 L |
+| `cov_sexf_vc` | -0.191, exponential: `Vc = 3.94 * exp(-0.191 * SEXF)` | Table 2; form fixed by the Results' female Vc of 3.25 L |
 | `etalcl`, `etalvc` | 43.0% and 27.7%, covariance 0.0763 | Table 2 |
 | `etalq` | 47.8% | Table 2 |
 | `etalvp` | 25.4% | Table 2 |
 | `expSd` | 18.0% additive on log concentration | Table 2; Methods ('Log-transformed teprotumumab concentration data were used') |
 | `logit_ref_proptosis` | -8.015 | Digitised from Figure 2 |
-| `e_logctrough_proptosis` | 1.880 per e-fold of Cmin,ss (ug/mL) | Digitised from Figure 2 |
+| `cov_logctrough_proptosis` | 1.880 per e-fold of Cmin,ss (ug/mL) | Digitised from Figure 2 |
 | Phase I structure | Two compartments, parallel linear and Michaelis-Menten elimination from the central compartment | Results, Dose Selection for Thyroid Eye Disease |
 | Phase I `lcl` | Linear CL = 0.34 L/day | Results, Dose Selection for Thyroid Eye Disease |
 | Phase I `lvmax`, `lkm` | Vmax = 3.02 mg/day, Km = 1.5 ug/mL | Results, Dose Selection for Thyroid Eye Disease |
@@ -436,7 +436,7 @@ Cmin,ss does not).
 mod_er <- readModelDb("Xin_2021_teprotumumab_proptosis")
 er_ini <- rxode2::rxode(mod_er)$theta
 p_resp <- function(cmin) {
-  stats::plogis(er_ini[["logit_ref_proptosis"]] + er_ini[["e_logctrough_proptosis"]] * log(cmin))
+  stats::plogis(er_ini[["logit_ref_proptosis"]] + er_ini[["cov_logctrough_proptosis"]] * log(cmin))
 }
 
 # Observed quartile points of Figure 2: x positions digitised by the

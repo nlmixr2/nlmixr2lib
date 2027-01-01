@@ -21,7 +21,7 @@ Barter_2025_ketamine_rabbit <- function() {
       units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying; the independent variable of the Barter 2025 PD model. Maintained at pseudo-steady state by a target-controlled infusion and quantified by LC-MS/MS (Barter 2025 Methods 'Plasma drug analysis'). Six targeted concentrations (0.5, 1, 2, 4, 8, 12 ug/mL) with measured means 0.53, 1.25, 2.64, 5.11, 8.96 and 18.07 ug/mL. Set to 0 for the drug-free baseline MAC. New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
+      notes = "Time-varying; the independent variable of the Barter 2025 PD model. Maintained at pseudo-steady state by a target-controlled infusion and quantified by LC-MS/MS (Barter 2025 Methods 'Plasma drug analysis'). Six targeted concentrations (0.5, 1, 2, 4, 8, 12 ug/mL) with measured means 0.53, 1.25, 2.64, 5.11, 8.96 and 18.07 ug/mL. Set to 0 for the drug-free baseline MAC. New canonical entry registered in data-raw/registers/covariates/ alongside this model.",
       source_name = "C"
     )
   )
@@ -38,6 +38,8 @@ Barter_2025_ketamine_rabbit <- function() {
     regions = "United States (University of California, Davis)",
     notes = "Each rabbit anaesthetised on two occasions >= 7 days apart, three targets per day in ascending order. Drug-free isoflurane MAC was 1.83 +/- 0.12 % atm (Barter 2025 Results, from Barter 2024). MAC by the bracketing electrical-stimulus method (supramaximal 50 Hz, 6.5 ms, 15 V)."
   )
+
+  paper_specific_compartments <- c("inhalant_mac")
 
   ini({
     # Fixed-effect estimates from Barter 2025 Results (paragraph beginning

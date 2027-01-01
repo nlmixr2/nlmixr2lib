@@ -209,10 +209,10 @@ Pohl_2022_linzagolix_e2 <- function() {
     limax <- fixed(log(1)); label("Maximum fractional suppression of oestradiol, Imax (unitless)")
 
     # ---- Covariate effects on baseline oestradiol (Table 5) ------------------
-    e_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol; 58 kg reference (unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
-    e_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol; 35 y reference (unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
-    e_nonwhite_bl_e2 <-  0.804;  label("Multiplicative factor on baseline oestradiol for non-Caucasian subjects (unitless)")  # Table 5: "Baseline E2 ~ non-Caucasian" 0.804 (95% CI 0.702-0.907); enters as theta_7^ASIAN
-    e_bl_e2_drug     <- -0.120;  label("Exponent relating the observed baseline oestradiol to the linzagolix drug effect (unitless)")  # Table 5: "Baseline E2 ~ linzagolix drug effect" -0.120 (95% CI -0.212 to -0.0279)
+    cov_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol; 58 kg reference (unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
+    cov_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol; 35 y reference (unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
+    cov_nonwhite_bl_e2 <-  0.804;  label("Multiplicative factor on baseline oestradiol for non-Caucasian subjects (unitless)")  # Table 5: "Baseline E2 ~ non-Caucasian" 0.804 (95% CI 0.702-0.907); enters as theta_7^ASIAN
+    cov_bl_e2_drug     <- -0.120;  label("Exponent relating the observed baseline oestradiol to the linzagolix drug effect (unitless)")  # Table 5: "Baseline E2 ~ linzagolix drug effect" -0.120 (95% CI -0.212 to -0.0279)
 
     # ---- Apparent placebo-arm oestradiol rise (Table 5) ---------------------
     # Supporting Information 3.2: treatment started during menses, at the nadir
@@ -222,7 +222,7 @@ Pohl_2022_linzagolix_e2 <- function() {
     lkp_e2 <- fixed(log(0.231));     label("Rate constant of the apparent placebo oestradiol process (1/week)")      # Table 5: "Placebo effect rate constant" 0.231 FIXED; Supporting Information 3.2 "fixed so that the maximum increase happened at week 12" -- 1-exp(-0.231*12) = 0.94
 
     # ---- Hormonal add-back therapy (Table 5) --------------------------------
-    e_abt_e2 <- 1.58; label("Rate of oestradiol increase on hormonal add-back therapy (pg/mL/week)")  # Table 5: "E2 increase rate on add-back therapy" 1.58 (95% CI 0.990-2.16). Functional form NOT printed by the source; see covariateData$T_ABT
+    cov_abt_e2 <- 1.58; label("Rate of oestradiol increase on hormonal add-back therapy (pg/mL/week)")  # Table 5: "E2 increase rate on add-back therapy" 1.58 (95% CI 0.990-2.16). Functional form NOT printed by the source; see covariateData$T_ABT
 
     # ---- Interindividual variability ----------------------------------------
     # Table 5 heading "Interindividual variability (additive on log-scale)";
@@ -248,9 +248,9 @@ Pohl_2022_linzagolix_e2 <- function() {
     lrbase_e2 <- lrbase_e2_patient * (1 - DIS_HEALTHY) + lrbase_e2_healthy * DIS_HEALTHY
 
     bl_e2 <- exp(lrbase_e2 + etalrbase_e2) *
-      (WT  / 58)^e_wt_bl_e2 *
-      (AGE / 35)^e_age_bl_e2 *
-      e_nonwhite_bl_e2^(1 - RACE_WHITE)
+      (WT  / 58)^cov_wt_bl_e2 *
+      (AGE / 35)^cov_age_bl_e2 *
+      cov_nonwhite_bl_e2^(1 - RACE_WHITE)
 
     # 2. Sigmoid inhibitory Emax drug effect on the individual daily AUC.
     #    The Supporting Information equation prints the inhibition as
@@ -283,9 +283,9 @@ Pohl_2022_linzagolix_e2 <- function() {
     #    plus the add-back therapy increment, whose form is inferred from its
     #    published pg/mL/week unit (the source equation omits the term).
     e2 <- bl_e2 * (1 - inhib) *
-      (BL_E2 / 52)^e_bl_e2_drug *
+      (BL_E2 / 52)^cov_bl_e2_drug *
       (1 + e2_placebo) +
-      e_abt_e2 * T_ABT
+      cov_abt_e2 * T_ABT
 
     # 5. Log-transform-both-sides residual error, magnitude switched by cohort.
     expSd <- expSd_e2_patient * (1 - DIS_HEALTHY) + expSd_e2_hv * DIS_HEALTHY

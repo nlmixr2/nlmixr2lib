@@ -37,8 +37,6 @@ Sluka_2016_acetaminophen_pbpk <- function() {
   # AGutlumen); the lumen is modelled as the depot.
   dosing <- "depot"
 
-  paper_specific_parameters <- c("qgfr")
-
   compartmentData <- list(
     depot = list(analyte = "acetaminophen", units = "mg", specimen = "administration site", verified = TRUE),
     gut = list(analyte = "acetaminophen", units = "mg", specimen = "tissue", verified = TRUE),
@@ -114,7 +112,7 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     lkp_liver <- fixed(log(1)); label("Liver-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kl2p' 1 (standalone value; replaced by the sinusoid model in the multiscale model)
     lkp_kidney <- fixed(log(1)); label("Kidney-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kk2p' 1; S1 File Table 10 REFSIM
     lkp_other <- fixed(log(1.6)); label("Rest-of-body-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kr2p' 1.6; S1 File Table 10 REFSIM
-    qgfr <- fixed(0.714); label("Effective glomerular filtration rate of APAP, net of tubular reabsorption (L/h)") # Table 2 'pbpk_Qgfr' 0.714 L/h; S1 File Table 10 REFSIM 7.14E-1
+    cl_glomerular_filtration <- fixed(0.714); label("Effective glomerular filtration rate of APAP, net of tubular reabsorption (L/h)") # Table 2 'pbpk_Qgfr' 0.714 L/h; S1 File Table 10 REFSIM 7.14E-1
     kmet <- fixed(9.5); label("First-order hepatic metabolism rate constant applied to liver amount / (kp_liver * fup) (1/h)") # deposited SBML parameter CLmetabolism = 9.5 (units first_order_rate_constant, per hour); Table 1 'CLiver -> CMetabolized' rate law
   })
 
@@ -153,7 +151,7 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     r_liver_ven <- (q_liver + q_gut) * liver * bpr / (kp_liver * fu * v_liver) # CLiver -> CVen
     r_metab <- kmet * liver / (kp_liver * fu) # CLiver -> CMetabolized
     r_kidney_ven <- q_kidney * kidney * bpr / (kp_kidney * fu * v_kidney) # CKidney -> CVen
-    r_filtration <- qgfr * kidney / (kp_kidney * v_kidney) # CKidney -> CTubules
+    r_filtration <- cl_glomerular_filtration * kidney / (kp_kidney * v_kidney) # CKidney -> CTubules
     r_other_ven <- q_other * other * bpr / (kp_other * fu * v_other) # CRest -> CVen
     r_ven_lung <- qc * venous / v_venous # CVen -> CLung
     r_lung_art <- qc * lung / v_lung # CLung -> CArt

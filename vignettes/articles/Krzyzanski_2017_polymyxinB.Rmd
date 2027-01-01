@@ -96,7 +96,7 @@ trace_df <- tibble::tribble(
   "lkgrow (lambda0, 1/h)", "log(3.27) [RSE 22%, 95% CI 1.80-4.74]", "log(2.02) [RSE 9%, 95% CI 1.63-2.41]", "Estimated", "Table 1; unit 1/h per PB_data_2.txt, PB_data_4.txt, resis_13.m, Figs 2 & 5 (Table 1 prints day-1)",
   "lkdeath (mu0, 1/h)", "fixed(log(0.3))", "fixed(log(0.3))", "Fixed", "Table 1 (*); res_15.mlxtran.txt pop_mu0 = 0.3 [method=FIXED]; ref 17 (Meagher 2004, 1/h)",
   "lemax (kappa*rtot0^gamma, unitless)", "log(61.2) [RSE 35%, 95% CI 18.4-104.0]", "log(10.1) [RSE 8%, 95% CI 8.34-11.6]", "Estimated", "Table 1; Eq 34; resis_13.m parameter bth",
-  "lgam_occ (gamma, unitless)", "log(0.186) [RSE 32%, 95% CI 0.0657-0.306]", "log(0.831) [RSE 29%, 95% CI 0.335-1.33]", "Estimated", "Table 1; Eqs 14 & 34; resis_13.m parameter gam",
+  "lpow_occupancy (gamma, unitless)", "log(0.186) [RSE 32%, 95% CI 0.0657-0.306]", "log(0.831) [RSE 29%, 95% CI 0.335-1.33]", "Estimated", "Table 1; Eqs 14 & 34; resis_13.m parameter gam",
   "log10_cfu0 (log10 N0, log10 CFU/mL)", "5.92 [RSE 5%, 95% CI 5.35-6.49]", "6.07 [RSE 1%, 95% CI 5.93-6.21]", "Estimated", "Table 1; Eq 20; resis_13.m parameter log10N0",
   "lkd (alpha, nM)", "fixed(log(380))", "fixed(log(380))", "Fixed", "Table 1 (*); res_15.mlxtran.txt pop_ak = 380 [method=FIXED]; ref 18 (Moore 1986 LPS K_D)",
   "lwshape_kd (beta, unitless)", "log(0.211) [RSE 13%, 95% CI 0.154-0.268]", "log(0.404) [RSE 9%, 95% CI 0.334-0.474]", "Estimated", "Table 1; Eq 20; resis_13.m parameter bk",
@@ -205,7 +205,7 @@ get_params <- function(ui) {
     kgrow      = exp(th[["lkgrow"]]),
     kdeath     = exp(th[["lkdeath"]]),
     emax       = exp(th[["lemax"]]),
-    gam_occ    = exp(th[["lgam_occ"]]),
+    pow_occupancy    = exp(th[["lpow_occupancy"]]),
     log10_cfu0 = th[["log10_cfu0"]],
     kd_scale   = exp(th[["lkd"]]),
     wshape_kd  = exp(th[["lwshape_kd"]])
@@ -234,12 +234,12 @@ exact_eq24 <- function(t_h, C_mgL, p) {
   }
   s_grid <- seq(1e-6, 150, length.out = 2000)
   lp <- -s_grid - p$kdeath * t_h * p$emax *
-    (C_nM / (p$kd_scale * (s_grid^(1 / p$wshape_kd)) + C_nM))^p$gam_occ
+    (C_nM / (p$kd_scale * (s_grid^(1 / p$wshape_kd)) + C_nM))^p$pow_occupancy
   m <- max(lp)
   integrand <- function(s) {
     kd_s <- p$kd_scale * (s^(1 / p$wshape_kd))
     y <- C_nM / (kd_s + C_nM)
-    exp(-s - p$kdeath * t_h * p$emax * (y^p$gam_occ) - m)
+    exp(-s - p$kdeath * t_h * p$emax * (y^p$pow_occupancy) - m)
   }
   val <- stats::integrate(integrand, lower = 0, upper = 300,
                           rel.tol = 1e-11, abs.tol = 1e-14,
@@ -475,7 +475,7 @@ calc_hazard <- function(p, strain_label) {
   tidyr::crossing(kd_nM = kd_haz, conc_mgL = haz_concs) |>
     dplyr::mutate(
       c_nM = 768.3 * conc_mgL,
-      hazard = p$kdeath * (1 + p$emax * (c_nM / (kd_nM + c_nM))^p$gam_occ),
+      hazard = p$kdeath * (1 + p$emax * (c_nM / (kd_nM + c_nM))^p$pow_occupancy),
       strain = strain_label,
       series = paste0(strain_label, ", C = ", conc_mgL, " mg/L")
     )
@@ -511,14 +511,14 @@ $K_D > K_{D,\text{crit}}$ expand exponentially.
 # Replicates Figure 5 of Krzyzanski and Rao (2017): density n(K_D, t) at
 # t = 0, 2, 4, 8, and 10 h for KP619 exposed to C = 8 mg/L polymyxin B.
 c8_nM <- 768.3 * 8
-kd_crit_kp8 <- c8_nM * (((p_kp$kdeath * p_kp$emax) / (p_kp$kgrow - p_kp$kdeath))^(1 / p_kp$gam_occ) - 1)
+kd_crit_kp8 <- c8_nM * (((p_kp$kdeath * p_kp$emax) / (p_kp$kgrow - p_kp$kdeath))^(1 / p_kp$pow_occupancy) - 1)
 
 kd_fig5 <- 10^seq(-1, 6, length.out = 600)
 fig5_times <- c(0, 2, 4, 8, 10)
 fig5_df <- tidyr::crossing(time_h = fig5_times, kd_nM = kd_fig5) |>
   dplyr::mutate(
     n0 = (10^p_kp$log10_cfu0) * stats::dweibull(kd_nM, shape = p_kp$wshape_kd, scale = p_kp$kd_scale),
-    hazard = p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_nM + c8_nM))^p_kp$gam_occ),
+    hazard = p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_nM + c8_nM))^p_kp$pow_occupancy),
     n_kd_t = n0 * exp((p_kp$kgrow - hazard) * time_h),
     panel = factor(paste0("t = ", time_h, " h"), levels = paste0("t = ", fig5_times, " h"))
   )
@@ -576,7 +576,7 @@ res_frac_kp8 <- vapply(c(0, 2, 4, 8), function(tt) {
   s_crit <- (kd_crit_kp8 / p_kp$kd_scale)^p_kp$wshape_kd
   f_s <- function(s) {
     kd_s <- p_kp$kd_scale * (s^(1 / p_kp$wshape_kd))
-    exp(-s - p_kp$kdeath * tt * p_kp$emax * (c8_nM / (kd_s + c8_nM))^p_kp$gam_occ)
+    exp(-s - p_kp$kdeath * tt * p_kp$emax * (c8_nM / (kd_s + c8_nM))^p_kp$pow_occupancy)
   }
   tot <- stats::integrate(f_s, lower = 0, upper = Inf, rel.tol = 1e-10, abs.tol = 1e-14)$value
   res <- stats::integrate(f_s, lower = s_crit, upper = Inf, rel.tol = 1e-10, abs.tol = 1e-14)$value
@@ -588,7 +588,7 @@ mode_kp8 <- vapply(c(8, 10), function(tt) {
   log_n <- function(kd_val) {
     (p_kp$wshape_kd - 1) * log(kd_val / p_kp$kd_scale) -
       (kd_val / p_kp$kd_scale)^p_kp$wshape_kd +
-      (p_kp$kgrow - p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_val + c8_nM))^p_kp$gam_occ)) * tt
+      (p_kp$kgrow - p_kp$kdeath * (1 + p_kp$emax * (c8_nM / (kd_val + c8_nM))^p_kp$pow_occupancy)) * tt
   }
   stats::optimize(log_n, interval = c(1e3, 2e5), maximum = TRUE)$maximum
 }, numeric(1))

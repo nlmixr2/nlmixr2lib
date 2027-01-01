@@ -1,0 +1,10 @@
+names:
+- elimination
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: elimination.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- Grisic_2020_cetuximab_lcl_zo.R
+- Ming_2017_alirocumab_qsp.R
+gloss: process word
+section: Processes

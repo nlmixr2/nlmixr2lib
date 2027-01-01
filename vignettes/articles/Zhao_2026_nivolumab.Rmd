@@ -104,8 +104,8 @@ in days.
 data.frame(
   Parameter = c(
     "lcl", "lvc", "lq", "lvp", "lka", "logitfdepot",
-    "e_wt_cl", "e_crcl_cl", "e_sex_cl", "e_ecog_ge1_cl",
-    "e_wt_vc", "e_sex_vc", "e_sex_fdepot", "e_ecog_ge1_fdepot",
+    "cov_wt_cl", "cov_crcl_cl", "cov_sex_cl", "cov_ecog_ge1_cl",
+    "cov_wt_vc", "cov_sex_vc", "cov_sex_fdepot", "cov_ecog_ge1_fdepot",
     "cl_time_max", "lcl_t50", "cl_time_hill",
     "etalcl, etalvc (block)", "etalvp", "etacl_time_max",
     "etalka, etalogitfdepot (block)", "propSd"
@@ -545,7 +545,7 @@ ggplot(stage_cmp, aes(time, Cc, colour = model)) +
   printed parameters are implemented.
 * **`F1_PS` held at 1.00.** Both tables list a performance-status factor
   on bioavailability marked as not estimated with value 1.00. It is
-  carried as `e_ecog_ge1_fdepot <- fixed(1)` so the provenance is kept;
+  carried as `cov_ecog_ge1_fdepot <- fixed(1)` so the provenance is kept;
   it has no effect.
 * **Residual error is an SD.** The proportional residual error is reported
   as theta10 rather than as a sigma, i.e. as the proportional standard

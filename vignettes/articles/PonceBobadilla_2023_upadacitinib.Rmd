@@ -102,18 +102,18 @@ collected here.
 | `lvp` (Vp/F) | 61.6 L | OSM Table 6 |
 | `lka_er` | 0.114 1/h | OSM Table 6 'Extended-Release KA' |
 | `ltlag_er` | 0.159 h | OSM Table 6 'Extended-Release Absorption Lag Time' |
-| `logitffo` | first-order share 27.5% | OSM Table 6 'Fraction ... Absorbed through Zero-Order Process' = 72.5% |
+| `logitf_first_order` | first-order share 27.5% | OSM Table 6 'Fraction ... Absorbed through Zero-Order Process' = 72.5% |
 | `ld2` | 3.39 h | OSM Table 6 'Zero-Order Absorption Duration' |
 | `lfrel_er` | 79.8% | OSM Table 6 'Bioavailability of the Extended-Release ...' |
 | `lka_ir` | 1.85 1/h | OSM Table 6 'Immediate-Release KA' |
 | `ltlag_ir` | 0.237 h | OSM Table 6 'Immediate-Release Absorption Lag Time' |
-| `e_crcl_cl` | 0.213 | OSM Table 6 |
-| `e_ast_cl` | -0.0810 | OSM Table 6 |
-| `e_sexf_cl` | log(0.874) | OSM Table 6 'CL/F Ratio of Females Compared to Males' |
-| `e_dis_healthy_cl` | log(1.22) | OSM Table 6 'CL/F Ratio of Healthy Patients ...' |
-| `e_dis_ra_cl` | log(0.929) | OSM Table 6 'CL/F Ratio of RA Patients ...' |
-| `e_wt_vc` | 0.493 | OSM Table 6 |
-| `e_sexf_vc` | log(0.811) | OSM Table 6 'Vc/F Ratio of Females Compared to Males' |
+| `cov_crcl_cl` | 0.213 | OSM Table 6 |
+| `cov_ast_cl` | -0.0810 | OSM Table 6 |
+| `cov_sexf_cl` | log(0.874) | OSM Table 6 'CL/F Ratio of Females Compared to Males' |
+| `cov_dis_healthy_cl` | log(1.22) | OSM Table 6 'CL/F Ratio of Healthy Patients ...' |
+| `cov_dis_ra_cl` | log(0.929) | OSM Table 6 'CL/F Ratio of RA Patients ...' |
+| `cov_wt_vc` | 0.493 | OSM Table 6 |
+| `cov_sexf_vc` | log(0.811) | OSM Table 6 'Vc/F Ratio of Females Compared to Males' |
 | `etalcl`, `etalvc` | 34.5%, 27.0% | OSM Table 6 ISV, as 100 * sqrt(omega^2) |
 | `etalka_er`, `etalka_ir` | 94.3%, 71.4% | OSM Table 6 ISV |
 | `propSd_Cc_phase1`, `propSd_Cc_phase23` | 0.261, 0.456 | OSM Table 6 |

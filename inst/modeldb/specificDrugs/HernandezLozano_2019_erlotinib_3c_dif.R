@@ -152,6 +152,8 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_portal_vein")
+
   ini({
     # Mean of the six per-subject estimates printed in Hernandez Lozano 2019 Table I / Table III,
     # 3C model, 'Dual input function' columns, 'Mean +/- SD' rows. The per-subject fits are a
@@ -165,7 +167,7 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     label("Liver-tissue-to-blood transfer rate constant k2; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.012 +/- 0.012 1/min
     kbile_erlbl <- fixed(0.007)
     label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; erlotinib-study baseline scan (1/min)") # Table I 'Baseline scan' Mean +/- SD = 0.007 +/- 0.003 1/min
-    beta_pv_erlbl <- fixed(1.283)
+    thalf_portal_vein_erlbl <- fixed(1.283)
     label("Portal-vein impulse-response parameter beta; erlotinib-study baseline scan (min)") # Table I 'Baseline scan' Mean +/- SD = 1.283 +/- 0.490 min
 
     # [11C]erlotinib + erlotinib study, second scan 3 h after 300 mg oral erlotinib
@@ -175,7 +177,7 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     label("Liver-tissue-to-blood transfer rate constant k2; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.107 +/- 0.038 1/min
     kbile_erlpost <- fixed(0.003)
     label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after oral erlotinib (1/min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 0.003 +/- 0.002 1/min
-    beta_pv_erlpost <- fixed(1.311)
+    thalf_portal_vein_erlpost <- fixed(1.311)
     label("Portal-vein impulse-response parameter beta; scan after oral erlotinib (min)") # Table I 'Second scan (after oral erlotinib)' Mean +/- SD = 1.311 +/- 0.561 min
 
     # [11C]erlotinib + rifampicin study, baseline scan
@@ -185,7 +187,7 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     label("Liver-tissue-to-blood transfer rate constant k2; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.007 +/- 0.009 1/min
     kbile_rifbl <- fixed(0.010)
     label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; rifampicin-study baseline scan (1/min)") # Table III 'Baseline scan' Mean +/- SD = 0.010 +/- 0.004 1/min
-    beta_pv_rifbl <- fixed(1.080)
+    thalf_portal_vein_rifbl <- fixed(1.080)
     label("Portal-vein impulse-response parameter beta; rifampicin-study baseline scan (min)") # Table III 'Baseline scan' Mean +/- SD = 1.080 +/- 0.590 min
 
     # [11C]erlotinib + rifampicin study, second scan after 600 mg i.v. rifampicin
@@ -195,15 +197,15 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
     label("Liver-tissue-to-blood transfer rate constant k2; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.005 1/min
     kbile_rifpost <- fixed(0.009)
     label("Liver-tissue-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k3; scan after i.v. rifampicin (1/min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.009 +/- 0.004 1/min
-    beta_pv_rifpost <- fixed(0.971)
+    thalf_portal_vein_rifpost <- fixed(0.971)
     label("Portal-vein impulse-response parameter beta; scan after i.v. rifampicin (min)") # Table III 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.971 +/- 0.569 min
 
     # Fixed physiological constants (not estimated)
     fvasc_liver <- fixed(0.25)
     label("Blood volume fraction of the liver, Vb; mL blood / mL liver (fraction)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
-    fha <- fixed(0.25)
+    f_hepatic_artery <- fixed(0.25)
     label("Hepatic-artery fraction of liver blood supply, fHA (fraction)") # Methods Eq. 3: fHA fixed at 0.25
-    fpv <- fixed(0.75)
+    f_portal_vein <- fixed(0.75)
     label("Portal-vein fraction of liver blood supply, fPV (fraction)") # Methods Eq. 3: fPV fixed at 0.75
 
     # No residual-error model is reported (weighted least squares with frame-length and
@@ -233,15 +235,15 @@ HernandezLozano_2019_erlotinib_3c_dif <- function() {
       sel_erlbl * kbile_erlbl + sel_erlpost * kbile_erlpost +
       sel_rifbl * kbile_rifbl + sel_rifpost * kbile_rifpost
     beta_pv <-
-      sel_erlbl * beta_pv_erlbl + sel_erlpost * beta_pv_erlpost +
-      sel_rifbl * beta_pv_rifbl + sel_rifpost * beta_pv_rifpost
+      sel_erlbl * thalf_portal_vein_erlbl + sel_erlpost * thalf_portal_vein_erlpost +
+      sel_rifbl * thalf_portal_vein_rifbl + sel_rifpost * thalf_portal_vein_rifpost
 
     # Portal-vein input C_PV (Eqs. 1-2), the sum of the pvconv quadrature states solved below.
     cpv <- pvconv1 + pvconv2 + pvconv3 + pvconv4 + pvconv5 + pvconv6 + pvconv7 +
       pvconv8 + pvconv9 + pvconv10 + pvconv11 + pvconv12 + pvconv13 + pvconv14
 
     # Dual input function, Eq. 3.
-    cin <- fha * CP_ERLOTINIB_KBQML + fpv * cpv
+    cin <- f_hepatic_artery * CP_ERLOTINIB_KBQML + f_portal_vein * cpv
 
     # Amount of tracer in the hepatic blood space, Eq. 7: X_blood = V_blood * C_in with
     # V_blood = Vb * V_liver.

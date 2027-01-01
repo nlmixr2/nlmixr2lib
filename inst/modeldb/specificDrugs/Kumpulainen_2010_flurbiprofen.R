@@ -63,7 +63,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
 
     # Absorption (parallel two-route)
     lka    <- log(5.5);  label("Oral absorption rate constant K12 from depot to central (1/h)")          # Table 2: K12 = 5.5 1/h (RSE 0.24)
-    lka2   <- log(29);   label("IV flurbiprofen axetil conversion rate constant K42 from depot2 to central (1/h)") # Table 2: K42 = 29 1/h (RSE 0.32); half-life 1.4 min
+    lkmet_flurbiprofenaxetil_flurbiprofen   <- log(29);   label("IV flurbiprofen axetil conversion rate constant K42 from depot2 to central (1/h)") # Table 2: K42 = 29 1/h (RSE 0.32); half-life 1.4 min
     ltlag  <- log(0.11); label("Lag time for oral absorption (h)")                                       # Table 2: lag time = 0.11 h (RSE 0.16) = 6 min
 
     # Disposition
@@ -108,8 +108,8 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # intercompartmental clearances Q2, Q and QCSF carry no WT
     # scaling in Table 2 and are encoded the same way here.
     # ============================================================
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF (unitless)") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent on CL (unitless)")                                # Table 2: CL (l/h) * (WT/70)^0.75; Discussion: "the exponents were fixed to 1 and 0.75 in this study"
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared across all volumes V_central / V_shallow / V_deep / V_CSF (unitless)") # Table 2: V_central / V_shallow / V_deep all * (WT/70); Results: V_CSF "also scaled by weight"
 
     # ============================================================
     # Inter-individual variability - Kumpulainen 2010 Table 2.
@@ -147,7 +147,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # (unbound Cu) carry the same source value.
     # ============================================================
     propSd      <- 0.13; label("Proportional residual SD on total plasma Cc (fraction)")            # Table 2: sigma_plasma = 0.13 (RSE 0.065; bootstrap 0.11-0.14); shared between total and unbound plasma observations in the source
-    propSd_Cu   <- 0.13; label("Proportional residual SD on unbound plasma Cu (fraction)")          # Table 2: sigma_plasma = 0.13 applied to unbound plasma observations per Methods modelling strategy
+    propSd_Cc_unbound   <- 0.13; label("Proportional residual SD on unbound plasma Cu (fraction)")          # Table 2: sigma_plasma = 0.13 applied to unbound plasma observations per Methods modelling strategy
     propSd_Ccsf <- 0.50; label("Proportional residual SD on CSF concentration Ccsf (fraction)")     # Table 2: sigma_CSF = 0.50 (RSE 0.091; bootstrap 0.43-0.60)
   })
 
@@ -160,15 +160,15 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # weight in Table 2; the (WT/70) factor appears only on the CL
     # and V rows in the source table, so it is applied here only
     # to cl and all volumes.
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp    <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    vp2   <- exp(lvp2)         * (WT / 70)^e_wt_vc_vp
-    v_csf  <- exp(lv_csf)        * (WT / 70)^e_wt_vc_vp
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp    <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    vp2   <- exp(lvp2)         * (WT / 70)^cov_wt_vc_vp
+    v_csf  <- exp(lv_csf)        * (WT / 70)^cov_wt_vc_vp
     q     <- exp(lq)
     q2    <- exp(lq2)
     ka    <- exp(lka + etalka)
-    ka2   <- exp(lka2)
+    kmet_flurbiprofenaxetil_flurbiprofen   <- exp(lkmet_flurbiprofenaxetil_flurbiprofen)
     tlag  <- exp(ltlag)
     cl_csf_influx  <- exp(lcl_csf_influx)
     cl_csf_efflux  <- exp(lcl_csf_efflux)
@@ -176,7 +176,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
 
     # ---- Concentrations -------------------------------------------
     Cc    <- central / vc       # total plasma concentration (mg/L)
-    Cu    <- fu * Cc            # unbound plasma concentration (mg/L)
+    Cc_unbound    <- fu * Cc            # unbound plasma concentration (mg/L)
     Ccsf  <- csf / v_csf         # CSF concentration (mg/L)
 
     # ---- ODE system (Figure 1 + Methods 'Modelling strategy') -----
@@ -189,8 +189,8 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # fu * Cc and passive efflux clef = QCSF applied to Ccsf.
     # Elimination is first-order from central (cl).
     d/dt(depot)       <- -ka * depot
-    d/dt(depot2)      <- -ka2 * depot2
-    d/dt(central)     <-  ka * depot + ka2 * depot2 -
+    d/dt(depot2)      <- -kmet_flurbiprofenaxetil_flurbiprofen * depot2
+    d/dt(central)     <-  ka * depot + kmet_flurbiprofenaxetil_flurbiprofen * depot2 -
                           cl * Cc -
                           q * (Cc - peripheral1 / vp) -
                           q2 * (Cc - peripheral2 / vp2) -
@@ -211,7 +211,7 @@ Kumpulainen_2010_flurbiprofen <- function() {
     # Plasma sigma applied to both total and unbound plasma
     # observations (shared source value); CSF sigma applied to CSF.
     Cc   ~ prop(propSd)
-    Cu   ~ prop(propSd_Cu)
+    Cc_unbound   ~ prop(propSd_Cc_unbound)
     Ccsf ~ prop(propSd_Ccsf)
   })
 }

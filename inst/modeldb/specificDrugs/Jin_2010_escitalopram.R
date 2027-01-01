@@ -78,7 +78,7 @@ Jin_2010_escitalopram <- function() {
         "follow Rudberg et al.: RM = *17/*17; EM = *1/*1 or *1/*17; IM = *1/*2, *1/*3, *17/*2 or",
         "*17/*3; PM = *2/*2, *2/*3 or *3/*3. The rapid metabolizers (CYP2C19 *17/*17) are pooled",
         "into the extensive-metabolizer reference, so CYP2C19_RM is not used. IM and PM share one",
-        "estimate, so e_cyp2c19_im_cl and e_cyp2c19_pm_cl carry the same value. Cohort: 43 IM",
+        "estimate, so cov_cyp2c19_im_cl and cov_cyp2c19_pm_cl carry the same value. Cohort: 43 IM",
         "of 172 (Table 1).",
         sep = " "
       ),
@@ -170,18 +170,18 @@ Jin_2010_escitalopram <- function() {
 
     # CYP2C19: Table 3 estimates one typical CL/F per group; encoded as ratios
     # to the RM/EM value.
-    e_cyp2c19_im_cl <- 19.8 / 26
+    cov_cyp2c19_im_cl <- 19.8 / 26
     label("CL/F ratio, CYP2C19 IM vs RM/EM (unitless)") # Table 3, row 'CL for 2C19 IM and PM (L/Hr)' = 19.8 (SE 8.5%) / 26
-    e_cyp2c19_pm_cl <- 19.8 / 26
+    cov_cyp2c19_pm_cl <- 19.8 / 26
     label("CL/F ratio, CYP2C19 PM vs RM/EM (unitless)") # Table 3, same pooled IM/PM estimate 19.8 / 26
-    e_cyp2c19_missing_cl <- 21.5 / 26
+    cov_cyp2c19_missing_cl <- 21.5 / 26
     label("CL/F ratio, CYP2C19 genotype missing vs RM/EM (unitless)") # Table 3, row 'CL for 2C19 missing (L/Hr)' = 21.5 (SE 7.8%) / 26
 
-    e_age_cl <- -0.336
+    cov_age_cl <- -0.336
     label("Power exponent of (AGE/40) on CL/F (unitless)") # Table 3, row 'Age on Clearance' CL1 = CL0*(Age/40)^-0.336 (SE 42.0%)
-    e_wt_cl <- 0.333
+    cov_wt_cl <- 0.333
     label("Power exponent of (WT/76) on CL/F (unitless)") # Table 3, row 'Weight on Clearance' CL2 = CL1*(Wgt/76)^0.333 (SE 54.1%)
-    e_bmi_vc <- 1.11
+    cov_bmi_vc <- 1.11
     label("Power exponent of (BMI/27) on V/F (unitless)") # Table 3, row 'BMI on V' V*(BMI/27)^1.11 (SE 49.5%)
 
     # IIV, full 3x3 block on CL, V and Ka (Table 3). The diagonal rows are
@@ -210,14 +210,14 @@ Jin_2010_escitalopram <- function() {
   model({
     # 1. Covariate terms on CL/F. The CYP2C19 groups are mutually exclusive,
     #    so at most one indicator is 1 and the product picks one ratio.
-    cyp2c19_cl <- e_cyp2c19_im_cl^CYP2C19_IM *
-      e_cyp2c19_pm_cl^CYP2C19_PM *
-      e_cyp2c19_missing_cl^CYP2C19_MISSING
+    cyp2c19_cl <- cov_cyp2c19_im_cl^CYP2C19_IM *
+      cov_cyp2c19_pm_cl^CYP2C19_PM *
+      cov_cyp2c19_missing_cl^CYP2C19_MISSING
 
     # 2. Individual parameters (Table 3 covariate equations)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * cyp2c19_cl * (AGE / 40)^e_age_cl * (WT / 76)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (BMI / 27)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * cyp2c19_cl * (AGE / 40)^cov_age_cl * (WT / 76)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (BMI / 27)^cov_bmi_vc
 
     # 3. Micro-constant
     kel <- cl / vc

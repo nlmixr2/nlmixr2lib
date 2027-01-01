@@ -76,16 +76,16 @@ $\varepsilon_s$.
 | ALT solution $A(t)$, $A_N = s/c_A$ | `alt`, `alt_n` | S1_Text eq 4 |
 | Phase durations $D_1$, $D_2$ (checked below) | computed in this article | S1_Text, after eq 2 |
 | $V_0$ | `lrbase` = log(10^6.48) IU/mL | Table 3 (6.48 log10 IU/mL, RSE 0.79%) |
-| $\delta$ | `ldelta` = log(0.269) /day | Table 2, model B24 (0.269); Table 3 rounds to 0.27 |
+| $\delta$ | `lkdeath_infected` = log(0.269) /day | Table 2, model B24 (0.269); Table 3 rounds to 0.27 |
 | $c$ | `lkel_virus` = log(19.62) /day | Table 3 |
-| $\tau_v$ | `ltau` = log(1.8/24) day | Table 3 (1.8 h) |
-| $\alpha_R$ | `lalpha_r` = log(40), fixed | Table 3; Methods |
-| $\rho$ | `lrho` = log(8.18) /day, fixed | Table 3; Methods |
-| $\mu$ | `lmu` = log(1) /day, fixed | Table 3; Methods |
-| $\varepsilon_\alpha$ F0-F3 / F4 | `logiteps_alpha` = logit(0.9859); `e_dis_cirrhosis_eps_alpha` = logit(0.9935) - logit(0.9859) | Table 3; Table 2 B24; Table S5 B24 |
-| $\varepsilon_s$ F0-F3 / F4 | `logiteps_s` = logit(0.9978); `e_dis_cirrhosis_eps_s` = logit(0.9904) - logit(0.9978) | Table 3; Table 2 B24; Table S5 B24 |
-| $\kappa$ | `lkappa` = log(1.705) | Table S5 B24 (1.705); Table 3 rounds to 1.70 |
-| $\gamma$ | `gamma_rc` = 0, fixed | Table 3; S1_Text (B24 fixes $\gamma$ = 0) |
+| $\tau_v$ | `ltlag_effect` = log(1.8/24) day | Table 3 (1.8 h) |
+| $\alpha_R$ | `lkprod_vrna` = log(40), fixed | Table 3; Methods |
+| $\rho$ | `lk_assembly_secretion` = log(8.18) /day, fixed | Table 3; Methods |
+| $\mu$ | `lkdeg_vrna` = log(1) /day, fixed | Table 3; Methods |
+| $\varepsilon_\alpha$ F0-F3 / F4 | `logitefficacy_rna_production` = logit(0.9859); `cov_dis_cirrhosis_efficacy_rna_production` = logit(0.9935) - logit(0.9859) | Table 3; Table 2 B24; Table S5 B24 |
+| $\varepsilon_s$ F0-F3 / F4 | `logitefficacy_assembly_secretion` = logit(0.9978); `cov_dis_cirrhosis_efficacy_assembly_secretion` = logit(0.9904) - logit(0.9978) | Table 3; Table 2 B24; Table S5 B24 |
+| $\kappa$ | `lsf_kdeg_vrna` = log(1.705) | Table S5 B24 (1.705); Table 3 rounds to 1.70 |
+| $\gamma$ | `kdeg_rc_drug` = 0, fixed | Table 3; S1_Text (B24 fixes $\gamma$ = 0) |
 | $s$ | `lkin_alt` = log(5.23) U/L/day | Table 3 |
 | $c_A$ | `lkout_alt` = log(0.30) /day | Table 3 |
 | $A_0$ | `lrbase_alt` = log(31.57) U/L | Table 3 |
@@ -157,9 +157,9 @@ phase <- sim_typ |>
   slice(1) |>
   ungroup() |>
   mutate(
-    second_phase_rate = kappa * mu + delta,
-    D1_h = log(c1_vl / c2_vl) / (kel_virus - (b_rna + delta)) * 24,
-    D2_h = log(c2_vl / c3_vl) / (b_rna + gamma) * 24
+    second_phase_rate = sf_kdeg_vrna * kdeg_vrna + kdeath_infected,
+    D1_h = log(c1_vl / c2_vl) / (kel_virus - (b_rna + kdeath_infected)) * 24,
+    D2_h = log(c2_vl / c3_vl) / (b_rna + kdeg_rc) * 24
   )
 
 # log10 decline attributed to each phase: the phase's exponential rate times
@@ -167,7 +167,7 @@ phase <- sim_typ |>
 phase <- phase |>
   mutate(
     drop1_log10 = kel_virus * D1_h / 24 / log(10),
-    drop2_log10 = (b_rna + delta) * D2_h / 24 / log(10)
+    drop2_log10 = (b_rna + kdeath_infected) * D2_h / 24 / log(10)
   )
 
 phase_cmp <- tibble::tibble(
@@ -233,12 +233,12 @@ params_ind <- ind |>
   transmute(
     id,
     lrbase = log(10^log10V0),
-    ldelta = log(delta),
+    lkdeath_infected = log(delta),
     lkel_virus = log(c),
-    ltau = log(tau),
-    logiteps_alpha = qlogis(eps_alpha),
-    logiteps_s = qlogis(eps_s),
-    lkappa = log(kappa),
+    ltlag_effect = log(tau),
+    logitefficacy_rna_production = qlogis(eps_alpha),
+    logitefficacy_assembly_secretion = qlogis(eps_s),
+    lsf_kdeg_vrna = log(kappa),
     lkin_alt = log(s),
     lkout_alt = log(cA),
     lrbase_alt = log(A0)

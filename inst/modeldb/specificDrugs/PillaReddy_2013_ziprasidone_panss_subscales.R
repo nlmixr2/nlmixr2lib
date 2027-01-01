@@ -112,6 +112,21 @@ PillaReddy_2013_ziprasidone_panss_subscales <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "basl_pos",
+    "td_pos",
+    "pow_pos",
+    "basl_neg",
+    "td_neg",
+    "pow_neg",
+    "basl_gen",
+    "td_gen",
+    "pow_gen",
+    "kt_pos",
+    "kt_neg",
+    "kt_gen"
+  )
+
   ini({
     # =============== Pharmacokinetic structural parameters ===================
     lka <- fixed(log(0.07));  label("Log first-order absorption rate constant (1/h)")              # Part I Table 2: Ka ziprasidone = 0.07 1/h (95% CI 0.05-0.08)

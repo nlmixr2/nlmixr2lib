@@ -90,6 +90,8 @@ Tan_2021_cefadroxil_human_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("reproductive_organ")
+
   ini({
     # Tissue volumes (mL) -- Table 1, 'Human' 'Volume (ml)' column.
     v_lung <- fixed(1125.5); label("Volume of lung (mL)") # Table 1 row 'Lung'

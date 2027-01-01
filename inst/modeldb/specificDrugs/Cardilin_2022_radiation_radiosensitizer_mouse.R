@@ -107,14 +107,14 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
 
   ini({
     # --- System (tumor) parameters: Table 2 ---
-    lp <- log(0.50); label("Proliferation rate of the proliferating compartment kg (1/day)") # Table 2: kg = 0.50 /day (RSE 5%)
+    lkgrow <- log(0.50); label("Proliferation rate of the proliferating compartment kg (1/day)") # Table 2: kg = 0.50 /day (RSE 5%)
     lkdeath <- log(0.34); label("Natural kill (damage-chain transit) rate kk (1/day)") # Table 2: kk = 0.34 /day (RSE 5%)
     lrbase <- log(26.0); label("Initial volume of the proliferating compartment V0 (mm^3)") # Table 2: V0 = 26.0 mm^3 (RSE 8%)
 
     # --- Linear-quadratic radiation parameters: Table 2 ---
     # alpha/beta was fixed to 10 (Methods, Computational methods), so beta is
     # derived as alpha/abratio; Table 2 beta = 0.011 /Gy^2 = 0.11 / 10.
-    lalpha <- log(0.11); label("LQ linear radiation parameter alpha (1/Gy)") # Table 2: alpha = 0.11 /Gy (RSE 6%)
+    lradiosensitivity_linear <- log(0.11); label("LQ linear radiation parameter alpha (1/Gy)") # Table 2: alpha = 0.11 /Gy (RSE 6%)
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: ratio between alpha and beta set to 10
 
     # --- Radiosensitizer potency a_j (Eq. 3): Table 2 ---
@@ -147,7 +147,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     # Information S1, Fig. 10) shows every band growing, a day-0 10th-90th
     # percentile range of about 30-130 mm^3 and a day-7 90th percentile of
     # about 400 mm^3 -- which 7% on kg and 53% on V0 reproduce (see vignette).
-    etalp ~ 0.0049 # Table 2 'kg' BSV printed 53%; 7% used (printed V0 value): 0.07^2
+    etalkgrow ~ 0.0049 # Table 2 'kg' BSV printed 53%; 7% used (printed V0 value): 0.07^2
     etalrbase ~ 0.2809 # Table 2 'V0' BSV printed 7%; 53% used (printed kg value): 0.53^2
     etalkel_compounda1 ~ 0.3969 # Table 1: ke A1 BSV 63% -> 0.63^2
     etalvc_compounda1 ~ 0.0676 # Table 1: V A1 BSV 26% -> 0.26^2
@@ -165,11 +165,11 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
 
   model({
     # 1. Individual parameters
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath)
     rbase <- exp(lrbase + etalrbase)
-    alpha <- exp(lalpha)
-    beta <- alpha / abratio
+    radiosensitivity_linear <- exp(lradiosensitivity_linear)
+    beta <- radiosensitivity_linear / abratio
     bRad_compounda1 <- exp(lb_rad_compounda1)
     bRad_compounda2 <- exp(lb_rad_compounda2)
     bRad_compounda3 <- exp(lb_rad_compounda3)
@@ -198,25 +198,25 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     # parameter.
     krad <- 5000
     sens <- 1 + bRad_compounda1 * Cc_compounda1 + bRad_compounda2 * Cc_compounda2 + bRad_compounda3 * Cc_compounda3
-    lethal <- sens * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal <- sens * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     d/dt(rad_depot) <- -krad * rad_depot
 
     # 4. Tumor dynamics (Eq. 1)
-    d/dt(cycling_cells) <- p * cycling_cells - kdeath * cycling_cells - killHaz * cycling_cells
+    d/dt(cycling_cells) <- kgrow * cycling_cells - kdeath * cycling_cells - killHaz * cycling_cells
     d/dt(damaged_cells1) <- kdeath * cycling_cells + kdeath * irrad1 + kdeath * irrad2 - kdeath * damaged_cells1
     d/dt(damaged_cells2) <- kdeath * damaged_cells1 - kdeath * damaged_cells2
     d/dt(damaged_cells3) <- kdeath * damaged_cells2 - kdeath * damaged_cells3
-    d/dt(irrad1) <- killHaz * cycling_cells - p * irrad1 - kdeath * irrad1
-    d/dt(irrad2) <- 2 * p * irrad1 - kdeath * irrad2
+    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kdeath * irrad1
+    d/dt(irrad2) <- 2 * kgrow * irrad1 - kdeath * irrad2
 
     # 5. Initial conditions (Eq. 4): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0, the
     # split that makes untreated growth exponential at kg - kk from time zero.
     cycling_cells(0) <- rbase
-    damaged_cells1(0) <- rbase * (kdeath / p)
-    damaged_cells2(0) <- rbase * (kdeath / p)^2
-    damaged_cells3(0) <- rbase * (kdeath / p)^3
+    damaged_cells1(0) <- rbase * (kdeath / kgrow)
+    damaged_cells2(0) <- rbase * (kdeath / kgrow)^2
+    damaged_cells3(0) <- rbase * (kdeath / kgrow)^3
 
     # 6. Observations: total tumor volume (Eq. 5) and the three plasma
     # concentrations

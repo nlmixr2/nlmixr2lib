@@ -160,7 +160,7 @@ Faisal_2019_enalapril_reference <- function() {
     # ================================================================
     # Covariate effect.
     # ================================================================
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight exponent on the enalapril central volume (unitless)")
     # Methods, 'Covariate Modeling Analysis', Equation 6: theta 'was tested
     # with a fixed value of 1 for the volume of distribution'.
@@ -225,7 +225,7 @@ Faisal_2019_enalapril_reference <- function() {
     n_transit_enaat <- 2
 
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     fdepot <- exp(lfdepot + etalfdepot)
     mtt <- exp(lmtt + etalmtt)
     kurine <- exp(lkurine + etalkurine)

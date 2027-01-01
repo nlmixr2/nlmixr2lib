@@ -75,15 +75,15 @@ str(ui$population)
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcmax` | log(46960) copies/ug | Table 2, final model, Cmax = 4.696 x 10^4 |
-| `ltmax` | log(12.950) day | Table 2, final model, Tmax = 12.950 |
+| `ltpeak_expansion` | log(12.950) day | Table 2, final model, Tmax = 12.950 |
 | `lfoldx` | log(127.480) | Table 2, final model, Foldx = 127.480 |
 | `lalpha` | log(0.225) 1/day | Table 2, final model, Alpha = 0.225 |
 | `lbeta` | log(0.001) 1/day, fixed | Table 2 (Beta 0.001, no CV); Results text: beta fixed at 0.001 |
-| `lfb` | log(0.050) | Table 2, final model, FB = 0.050 |
-| `e_cd4cd8_tmax` | 0.092 | Table 2, 'Covariate effect on Tmax' |
+| `lf_peak_persistent` | log(0.050) | Table 2, final model, FB = 0.050 |
+| `cov_cd4cd8_tpeak_expansion` | 0.092 | Table 2, 'Covariate effect on Tmax' |
 | centring value 1.95 | median CD4+/CD8+ ratio | Table 1; Methods: continuous covariates centred at the median |
 | `etalcmax` | 1.152^2 = 1.327 | Table 2, omega Cmax = 1.152 (SD) |
-| `etaltmax` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |
+| `etaltpeak_expansion` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |
 | `etalfoldx` | 1.808^2 = 3.269 | Table 2, omega Foldx = 1.808 (SD) |
 | `expSd` | 1.295 | Table 2, Epsilon; Equation 7 `Eobs = E * exp(EEps)` |
 | Piecewise curve | - | Equation 1 |
@@ -97,18 +97,18 @@ contraction half-life `ln2/alpha = 3.077 days`, and that the typical
 closed form from the Table 2 estimates.
 
 ```{r derived}
-th <- exp(ui$theta[c("lcmax", "ltmax", "lfoldx", "lalpha", "lbeta", "lfb")])
+th <- exp(ui$theta[c("lcmax", "ltpeak_expansion", "lfoldx", "lalpha", "lbeta", "lf_peak_persistent")])
 names(th) <- sub("^l", "", names(th))
-rho <- log(th[["foldx"]]) / th[["tmax"]]
+rho <- log(th[["foldx"]]) / th[["tpeak_expansion"]]
 R0 <- th[["cmax"]] / th[["foldx"]]
-A <- th[["cmax"]] * (1 - th[["fb"]])
-B <- th[["cmax"]] * th[["fb"]]
+A <- th[["cmax"]] * (1 - th[["f_peak_persistent"]])
+B <- th[["cmax"]] * th[["f_peak_persistent"]]
 
 auc_closed <- function(tend) {
-  te <- min(tend, th[["tmax"]])
+  te <- min(tend, th[["tpeak_expansion"]])
   out <- R0 / rho * (exp(rho * te) - 1)
-  if (tend > th[["tmax"]]) {
-    d <- tend - th[["tmax"]]
+  if (tend > th[["tpeak_expansion"]]) {
+    d <- tend - th[["tpeak_expansion"]]
     out <- out + A / th[["alpha"]] * (1 - exp(-th[["alpha"]] * d)) +
       B / th[["beta"]] * (1 - exp(-th[["beta"]] * d))
   }
@@ -146,7 +146,7 @@ CAR-T infusion. The typical patient has the cohort-median product ratio
 
 ```{r typical, fig.width = 6, fig.height = 4}
 ui0 <- rxode2::zeroRe(ui)
-grid <- sort(unique(c(seq(0, 90, by = 0.05), th[["tmax"]])))
+grid <- sort(unique(c(seq(0, 90, by = 0.05), th[["tpeak_expansion"]])))
 ev_typ <- data.frame(
   id = 1L, time = grid, evid = 0L, amt = 0,
   CD4CD8_RATIO = 1.95
@@ -157,7 +157,7 @@ sim_typ$treatment <- "typical (CD4CD8_RATIO = 1.95)"
 
 ggplot(sim_typ, aes(time, Cc)) +
   geom_line(linewidth = 0.8, colour = "steelblue") +
-  geom_vline(xintercept = th[["tmax"]], linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = th[["tpeak_expansion"]], linetype = "dashed", colour = "grey40") +
   scale_y_log10() +
   labs(
     x = "Time after infusion (days)",

@@ -43,7 +43,27 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     "bact_s2b",
     "bact_d2b"
   )
-  paper_specific_parameters <- c("gam")
+  paper_specific_parameters <- c(
+    "powka",
+    "lkg1ken591",
+    "lkg1k_atcc",
+    "redukgk_en591",
+    "redukgk_atcc",
+    "lkdk_en591",
+    "lkdk_atcc",
+    "kadak",
+    "lbmaxk",
+    "linock",
+    "lkg1ben591",
+    "lkg1batcc",
+    "redukgb_en591",
+    "redukgb_atcc",
+    "lkdb_en591",
+    "lkdb_atcc",
+    "kadab",
+    "lbmaxb",
+    "linocb"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "apramycin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -155,10 +175,10 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # upstream model, so every PK parameter is fixed here.
     lcl <- fixed(log(8.49)); label("Log apramycin clearance for a 70 kg reference body weight (L/h)")            # Sou 2021 Table 1, mouse: CL/F = 8.49 L/hour/70 kg
     lvc <- fixed(log(6.55)); label("Log apramycin volume of distribution for a 70 kg reference body weight (L)") # Sou 2021 Table 1, mouse: V/F = 6.55 L/70 kg
-    lka30 <- fixed(log(2.17)); label("Log subcutaneous absorption rate constant at the 30 mg/kg dose level (1/h)") # Sou 2021 Table 1, mouse: ka30 = 2.17 /hour
+    lka_dose30 <- fixed(log(2.17)); label("Log subcutaneous absorption rate constant at the 30 mg/kg dose level (1/h)") # Sou 2021 Table 1, mouse: ka30 = 2.17 /hour
     powka <- fixed(-0.160); label("Power of the dose level on the absorption rate constant (unitless)")          # Sou 2021 Table 1, mouse: pow = -0.160; Eq. 3: ka = ka30 * (Dose/30)^pow
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")                  # Sou 2021 Eq. 1: CL_i = CL * (WT/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume of distribution (unitless)")        # Sou 2021 Eq. 2: V_i = V * (WT/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")                  # Sou 2021 Eq. 1: CL_i = CL * (WT/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume of distribution (unitless)")        # Sou 2021 Eq. 2: V_i = V * (WT/70)^1
     lfdepot <- fixed(log(1)); label("Log subcutaneous bioavailability (unitless)")                               # Sou 2021: "Because only s.c. data were available for mice, rats, and guinea pigs, bioavailability (F) was set to 1"
     fu <- fixed(0.916); label("Fraction of apramycin unbound in mouse plasma (unitless)")                        # Methods, PKPD modelling: "using an unbound fraction of apramycin in plasma of 91.6%"
 
@@ -196,7 +216,7 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
     linocb <- log(10^4.42); label("Log initial bacterial density in bladder at 6 h post-inoculation; per organ (CFU)")          # Table 1: Inocb = 4.42 log10 CFU/organ (95% CI 3.77-4.96)
 
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
 
     # ---- Residual error ---------------------------------------------------
     propSd <- fixed(0.49); label("Proportional residual error on the mouse plasma concentration (fraction)")               # Sou 2021 Table 1, mouse: ERR = 49%. Not re-estimated in Hernandez-Lozano 2025
@@ -236,9 +256,9 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     bmaxb <- exp(lbmaxb)
 
     # ---- 2. Mouse PK (Sou 2021 Eqs. 1-3) ---------------------------------
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    ka <- exp(lka30) * (DOSE_APRAMYCIN_MGKG / 30)^powka
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka_dose30) * (DOSE_APRAMYCIN_MGKG / 30)^powka
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
@@ -250,30 +270,30 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # central compartment corresponds to the site-of-action concentration in
     # both organs; a PBPK cross-check showed kidney interstitial and plasma
     # profiles to be comparable (Results, Figure S4a).
-    cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # ---- 3. Drug effect, kidney (pH 7.4) ---------------------------------
-    cmick <- cu / micKidney
-    kdrug1k <- slope_sk * cmick^gam
-    kdrug2k <- slope_rk * cmick^gam
+    cmick <- Cc_unbound / micKidney
+    kdrug1k <- slope_sk * cmick^pow_drug_effect
+    kdrug2k <- slope_rk * cmick^pow_drug_effect
     # kada carries units of 1/h (Table 1), so the multiplier must be the
     # dimensionless MIC-normalized concentration for the transfer to be
     # "drug-driven" as the Methods describe it.
     kada1to2k <- kadak * cmick
 
-    btotk <- bact_s1k + bact_d1k + bact_s2k + bact_d2k
-    ksr1k <- (kg1k - kdk) * btotk / bmaxk
-    ksr2k <- (kg2k - kdk) * btotk / bmaxk
+    b_kidney_total <- bact_s1k + bact_d1k + bact_s2k + bact_d2k
+    ksr1k <- (kg1k - kdk) * b_kidney_total / bmaxk
+    ksr2k <- (kg2k - kdk) * b_kidney_total / bmaxk
 
     # ---- 4. Drug effect, bladder (pH 6) ----------------------------------
-    cmicb <- cu / micBladder
-    kdrug1b <- slope_sb * cmicb^gam
-    kdrug2b <- slope_rb * cmicb^gam
+    cmicb <- Cc_unbound / micBladder
+    kdrug1b <- slope_sb * cmicb^pow_drug_effect
+    kdrug2b <- slope_rb * cmicb^pow_drug_effect
     kada1to2b <- kadab * cmicb
 
-    btotb <- bact_s1b + bact_d1b + bact_s2b + bact_d2b
-    ksr1b <- (kg1b - kdb) * btotb / bmaxb
-    ksr2b <- (kg2b - kdb) * btotb / bmaxb
+    b_bladder_total <- bact_s1b + bact_d1b + bact_s2b + bact_d2b
+    ksr1b <- (kg1b - kdb) * b_bladder_total / bmaxb
+    ksr2b <- (kg2b - kdb) * b_bladder_total / bmaxb
 
     # ---- 5. Bacterial system in the kidneys (Figure 1) -------------------
     d/dt(bact_s1k) <- kg1k * bact_s1k - (kdk + kdrug1k) * bact_s1k -
@@ -300,8 +320,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     bact_s1b(0) <- exp(linocb)
 
     # ---- 8. Observations --------------------------------------------------
-    cfuKidney <- log10(btotk + 1e-6)
-    cfuBladder <- log10(btotb + 1e-6)
+    cfuKidney <- log10(b_kidney_total + 1e-6)
+    cfuBladder <- log10(b_bladder_total + 1e-6)
 
     Cc ~ prop(propSd)
     cfuKidney ~ add(addSd_cfuKidney)

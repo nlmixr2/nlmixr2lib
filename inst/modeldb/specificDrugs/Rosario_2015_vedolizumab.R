@@ -153,27 +153,27 @@ Rosario_2015_vedolizumab <- function() {
     lkm    <- log(0.964);  label("Michaelis-Menten constant (ug/mL)")                       # Table 2: Km = 0.964 ug/mL
 
     # Continuous covariate effects (power-form; Table S4 "NULL effect = 0" entries).
-    e_wt_cl     <-  0.362;  label("Weight exponent on CLL; reference 70 kg (unitless)")          # Table S4: weight on CLL = 0.362
-    e_alb_cl    <- -1.18;   label("Albumin exponent on CLL; reference 4 g/dL (unitless)")        # Table S4: albumin on CLL = -1.18
-    e_calpro_cl <-  0.0310; label("Faecal calprotectin exponent on CLL; reference 700 mg/kg (unitless)")  # Table S4: calprotectin on CLL = 0.0310
-    e_cdai_cl   <- -0.0515; label("SCORE_CDAI exponent on CLL, CD patients only; reference 300 (unitless)")      # Table S4: SCORE_CDAI on CLL = -0.0515
-    e_pmayo_cl  <-  0.0408; label("Partial Mayo exponent on CLL, UC patients only; reference 6 (unitless)")  # Table S4: pMayo on CLL = 0.0408
-    e_age_cl    <- -0.0346; label("Age exponent on CLL; reference 40 years (unitless)")          # Table S4: age on CLL = -0.0346
-    e_wt_vc     <-  0.467;  label("Weight exponent on Vc; reference 70 kg (unitless)")           # Table S4: weight on Vc = 0.467
+    cov_wt_cl     <-  0.362;  label("Weight exponent on CLL; reference 70 kg (unitless)")          # Table S4: weight on CLL = 0.362
+    cov_alb_cl    <- -1.18;   label("Albumin exponent on CLL; reference 4 g/dL (unitless)")        # Table S4: albumin on CLL = -1.18
+    cov_calpro_cl <-  0.0310; label("Faecal calprotectin exponent on CLL; reference 700 mg/kg (unitless)")  # Table S4: calprotectin on CLL = 0.0310
+    cov_cdai_cl   <- -0.0515; label("SCORE_CDAI exponent on CLL, CD patients only; reference 300 (unitless)")      # Table S4: SCORE_CDAI on CLL = -0.0515
+    cov_pmayo_cl  <-  0.0408; label("Partial Mayo exponent on CLL, UC patients only; reference 6 (unitless)")  # Table S4: pMayo on CLL = 0.0408
+    cov_age_cl    <- -0.0346; label("Age exponent on CLL; reference 40 years (unitless)")          # Table S4: age on CLL = -0.0346
+    cov_wt_vc     <-  0.467;  label("Weight exponent on Vc; reference 70 kg (unitless)")           # Table S4: weight on Vc = 0.467
 
     # Fixed allometric exponents (Table S4: "1 Fixed", "0.75 Fixed").
-    e_wt_vp   <- fixed(1);    label("Allometric exponent of WT on Vp (unitless)")                # Table S4: weight on Vp = 1 Fixed
-    e_wt_vmax <- fixed(0.75); label("Allometric exponent of WT on Vmax (unitless)")              # Table S4: weight on Vmax = 0.75 Fixed
-    e_wt_q    <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")                 # Table S4: weight on Q = 0.75 Fixed
+    cov_wt_vp   <- fixed(1);    label("Allometric exponent of WT on Vp (unitless)")                # Table S4: weight on Vp = 1 Fixed
+    cov_wt_vmax <- fixed(0.75); label("Allometric exponent of WT on Vmax (unitless)")              # Table S4: weight on Vmax = 0.75 Fixed
+    cov_wt_q    <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")                 # Table S4: weight on Q = 0.75 Fixed
 
     # Categorical covariate multipliers (Table S4 "NULL effect = 1").
-    e_priortnf_cl   <- 1.04;  label("Prior TNF-alpha antagonist multiplier on CLL, power form CLL * 1.04^PRIOR_TNF (unitless)")   # Table S4
-    e_ada_cl        <- 1.12;  label("ADA-positive multiplier on CLL, power form CLL * 1.12^ADA_POS (unitless)")                    # Table S4
-    e_conmed_aza_cl <- 0.998; label("Concomitant azathioprine multiplier on CLL, power form CLL * 0.998^CONMED_AZA (unitless)")    # Table S4
-    e_conmed_mp_cl  <- 1.04;  label("Concomitant 6-MP multiplier on CLL, power form CLL * 1.04^CONMED_MP (unitless)")              # Table S4
-    e_conmed_mtx_cl <- 0.983; label("Concomitant methotrexate multiplier on CLL, power form CLL * 0.983^CONMED_MTX (unitless)")    # Table S4
-    e_conmed_amino_cl <- 1.02; label("Concomitant aminosalicylate multiplier on CLL, power form CLL * 1.02^CONMED_AMINO (unitless)")  # Table S4
-    e_ibd_cd_vc     <- 1.01;  label("Crohn's-vs-UC multiplier on Vc, power form Vc * 1.01^IBD_CD (unitless)")                      # Table S4
+    cov_priortnf_cl   <- 1.04;  label("Prior TNF-alpha antagonist multiplier on CLL, power form CLL * 1.04^PRIOR_TNF (unitless)")   # Table S4
+    cov_ada_cl        <- 1.12;  label("ADA-positive multiplier on CLL, power form CLL * 1.12^ADA_POS (unitless)")                    # Table S4
+    cov_conmed_aza_cl <- 0.998; label("Concomitant azathioprine multiplier on CLL, power form CLL * 0.998^CONMED_AZA (unitless)")    # Table S4
+    cov_conmed_mp_cl  <- 1.04;  label("Concomitant 6-MP multiplier on CLL, power form CLL * 1.04^CONMED_MP (unitless)")              # Table S4
+    cov_conmed_mtx_cl <- 0.983; label("Concomitant methotrexate multiplier on CLL, power form CLL * 0.983^CONMED_MTX (unitless)")    # Table S4
+    cov_conmed_amino_cl <- 1.02; label("Concomitant aminosalicylate multiplier on CLL, power form CLL * 1.02^CONMED_AMINO (unitless)")  # Table S4
+    cov_ibd_cd_vc     <- 1.01;  label("Crohn's-vs-UC multiplier on Vc, power form Vc * 1.01^IBD_CD (unitless)")                      # Table S4
 
     # Interindividual variability -- Rosario 2015 Table S2 and Table S3.
     # Table S2 reports %CV = 100 * omega (lognormal SD); therefore:
@@ -207,23 +207,23 @@ Rosario_2015_vedolizumab <- function() {
     # reference 4 g/dL for alb_gdL; reference 700 mg/kg for SCORE_CALPRO; reference 300 for SCORE_CDAI
     # (CD only); reference 6 for SCORE_PMAYO (UC only); reference 40 y for AGE.
     cl <- cl_typ * exp(etalcl) *
-      (WT  / 70  )^e_wt_cl *
-      (alb_gdL / 4   )^e_alb_cl *
-      (SCORE_CALPRO / 700)^e_calpro_cl *
-      (SCORE_CDAI   / 300)^(e_cdai_cl  *      IBD_CD ) *
-      (SCORE_PMAYO  / 6  )^(e_pmayo_cl * (1 - IBD_CD)) *
-      (AGE / 40  )^e_age_cl *
-      e_priortnf_cl^PRIOR_TNF *
-      e_ada_cl^ADA_POS *
-      e_conmed_aza_cl^CONMED_AZA *
-      e_conmed_mp_cl^CONMED_MP *
-      e_conmed_mtx_cl^CONMED_MTX *
-      e_conmed_amino_cl^CONMED_AMINO
+      (WT  / 70  )^cov_wt_cl *
+      (alb_gdL / 4   )^cov_alb_cl *
+      (SCORE_CALPRO / 700)^cov_calpro_cl *
+      (SCORE_CDAI   / 300)^(cov_cdai_cl  *      IBD_CD ) *
+      (SCORE_PMAYO  / 6  )^(cov_pmayo_cl * (1 - IBD_CD)) *
+      (AGE / 40  )^cov_age_cl *
+      cov_priortnf_cl^PRIOR_TNF *
+      cov_ada_cl^ADA_POS *
+      cov_conmed_aza_cl^CONMED_AZA *
+      cov_conmed_mp_cl^CONMED_MP *
+      cov_conmed_mtx_cl^CONMED_MTX *
+      cov_conmed_amino_cl^CONMED_AMINO
 
-    vc   <- exp(lvc   + etalvc)   * (WT / 70)^e_wt_vc * e_ibd_cd_vc^IBD_CD
-    vp   <- exp(lvp)              * (WT / 70)^e_wt_vp
-    q    <- exp(lq)               * (WT / 70)^e_wt_q
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax
+    vc   <- exp(lvc   + etalvc)   * (WT / 70)^cov_wt_vc * cov_ibd_cd_vc^IBD_CD
+    vp   <- exp(lvp)              * (WT / 70)^cov_wt_vp
+    q    <- exp(lq)               * (WT / 70)^cov_wt_q
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
 
     kel <- cl / vc

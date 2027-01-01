@@ -128,23 +128,23 @@ by treatment period:
 
 | Parameter (model) | Empagliflozin | Empagliflozin + dorzagliatin | Dorzagliatin | Source |
 |---|---|---|---|---|
-| `lfvg` F/VG (kg/dL) | 0.858 | 0.601 | 0.76 (bootstrap median; see deviations) | Table S1 'VG' |
-| `lsg` SG (1/min) | 0.0177 | 0.0072 | 0.0105 | Table S1 'SG' |
-| `lp2` P2 (log, 1/min) | -4.41 fixed | -4.41 fixed | -4.41 fixed | Table S1 'P2' '(FIX)' |
-| `lp3` P3 (1/min^2 per uU/mL) | 2.69e-6 | 4.65e-6 | 4.58e-6 | Table S1 'P3' (x 1e-6, code divides by 1e6) |
+| `lratio_fdepot_v_glucose` F/VG (kg/dL) | 0.858 | 0.601 | 0.76 (bootstrap median; see deviations) | Table S1 'VG' |
+| `lglucose_effectiveness` SG (1/min) | 0.0177 | 0.0072 | 0.0105 | Table S1 'SG' |
+| `lkdecay_insulin_action` P2 (log, 1/min) | -4.41 fixed | -4.41 fixed | -4.41 fixed | Table S1 'P2' '(FIX)' |
+| `lkprod_insulin_action` P3 (1/min^2 per uU/mL) | 2.69e-6 | 4.65e-6 | 4.58e-6 | Table S1 'P3' (x 1e-6, code divides by 1e6) |
 | `ld1` Tabs (min) | 140 | 144 | 144 | Table S1 'Tabs' |
 | `lka` ka (1/min) | 0.0345 | 0.0527 | 0.043 | Table S1 'kel' |
-| `etalsg` | 0.106 | 0.668 | 0.394 | Table S1 'IIVSG' |
-| `etalp2` | none (0) | 0.01 fixed | 0.01 fixed | Table S1 'IIVP2' |
-| `etalp3` | 0.341 | 0.169 | 0.0441 | Table S1 'IIVP3' |
+| `etalglucose_effectiveness` | 0.106 | 0.668 | 0.394 | Table S1 'IIVSG' |
+| `etalkdecay_insulin_action` | none (0) | 0.01 fixed | 0.01 fixed | Table S1 'IIVP2' |
+| `etalkprod_insulin_action` | 0.341 | 0.169 | 0.0441 | Table S1 'IIVP3' |
 | `etalka` | 0.333 | 1.4 | 0.548 | Table S1 'IIVkel' |
 | `propSd` (glucose) | sqrt(0.00618) | sqrt(0.0122) | sqrt(0.00434) | Table S1 'S1' (variance); 'S2' = 0 |
-| `lkdyn` Kd (pmol/L per mg/dL) | 3.22 | 11 | 7.87 | Table S2 'KD_0' |
-| `lbeta` beta (pmol/L/min per mg/dL) | 0.527 | 1.14 | 0.715 | Table S2 'BETA' |
-| `lalpha` alpha (1/min) | 0.043 | 0.0238 | 0.0291 | Table S2 'ALPHA' |
-| `etalkdyn` | 0.939 | 1.02 | 1.15 | Table S2 'IIKD_0' |
-| `etalbeta` | 0.296 | 0.557 | 0.522 | Table S2 'IIVBETA' |
-| `etalalpha` | 0.109 | 0.136 | 0.189 | Table S2 'IIVALPHA' |
+| `lresponsivity_dynamic_glucose` Kd (pmol/L per mg/dL) | 3.22 | 11 | 7.87 | Table S2 'KD_0' |
+| `lresponsivity_static_glucose` beta (pmol/L/min per mg/dL) | 0.527 | 1.14 | 0.715 | Table S2 'BETA' |
+| `lkout_provision` alpha (1/min) | 0.043 | 0.0238 | 0.0291 | Table S2 'ALPHA' |
+| `etalresponsivity_dynamic_glucose` | 0.939 | 1.02 | 1.15 | Table S2 'IIKD_0' |
+| `etalresponsivity_static_glucose` | 0.296 | 0.557 | 0.522 | Table S2 'IIVBETA' |
+| `etalkout_provision` | 0.109 | 0.136 | 0.189 | Table S2 'IIVALPHA' |
 | `propSd` (C-peptide) | sqrt(0.0105) | sqrt(0.0114) | sqrt(0.0157) | Table S2 'S1' (variance) |
 | `addSd` (C-peptide, pmol/L) | sqrt(0.1) fixed | sqrt(0.1) fixed | sqrt(0.1) fixed | Table S2 'S2' (variance) |
 | glucose and X ODEs, Ra(t) | | | | Eq. 2-4; Appendix B.2 `$PK`/`$DES` |
@@ -253,7 +253,7 @@ The printed dorzagliatin-period F/VG of 0.0433 cannot be what produced those
 predictions:
 
 ```{r vg-misprint, message = FALSE, warning = FALSE}
-dorz_printed <- uis$Liu_2026_dorzagliatin_glucose |> rxode2::ini(lfvg = log(0.0433))
+dorz_printed <- uis$Liu_2026_dorzagliatin_glucose |> rxode2::ini(lratio_fdepot_v_glucose = log(0.0433))
 misprint <- as.data.frame(rxode2::rxSolve(
   rxode2::zeroRe(dorz_printed),
   events_all[events_all$arm_key == "dorzagliatin", ],
@@ -274,7 +274,7 @@ peripheral equation:
 ```{r code-as-printed, message = FALSE, warning = FALSE}
 cp_code <- uis$Liu_2026_empagliflozin_cpeptide |>
   rxode2::model(
-    d/dt(central) <- -(k01 + k12) * central + k21 * peripheral1 + provision + kdyn * glu_rise
+    d/dt(central) <- -(k01 + k12) * central + k21 * peripheral1 + provision + responsivity_dynamic_glucose * glu_rise
   )
 code_sol <- as.data.frame(rxode2::rxSolve(
   rxode2::zeroRe(cp_code),
@@ -368,7 +368,7 @@ vpc_sum <- vpc |>
 vpc_sum |>
   mutate(endpoint = ifelse(endpoint == "glucose", "Glucose (mg/dL)", "C-peptide (pmol/L)")) |>
   ggplot(aes(time)) +
-  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), kout_provision = 0.2) +
   geom_line(aes(y = q50)) +
   geom_line(aes(y = o50), colour = "firebrick", linetype = 2) +
   geom_line(aes(y = o05), colour = "firebrick", linetype = 3) +
@@ -411,10 +411,10 @@ indices <- arms |>
   mutate(
     IS = lnmean(
       uis[[paste0("Liu_2026_", arm_key, "_glucose")]],
-      quote(exp(lp3) / exp(lp2) * 1.45 * 10000), c("etalp3", "etalp2")
+      quote(exp(lkprod_insulin_action) / exp(lkdecay_insulin_action) * 1.45 * 10000), c("etalkprod_insulin_action", "etalkdecay_insulin_action")
     ),
-    phi_d = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lkdyn)), "etalkdyn"),
-    phi_s = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lbeta)), "etalbeta")
+    phi_d = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lresponsivity_dynamic_glucose)), "etalresponsivity_dynamic_glucose"),
+    phi_s = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lresponsivity_static_glucose)), "etalresponsivity_static_glucose")
   ) |>
   ungroup()
 

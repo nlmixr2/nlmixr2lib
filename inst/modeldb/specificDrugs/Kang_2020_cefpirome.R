@@ -73,9 +73,9 @@ Kang_2020_cefpirome <- function() {
     #   V1  = exp(lvc + etalvc) * theta_ecmovc^ECMO_STATUS
     # The exponents are themselves estimated parameters (not fixed), so they are
     # encoded as bare `ini()` entries and read from Table 2.
-    theta_screatcl <- 0.487; label("Multiplicative factor for (CREAT / 1.6 mg/dL) exponent on CL (unitless)")     # Kang 2020 Table 2: theta_SCr/1.6 on CL = 0.487
-    theta_ecmocl   <- 1.41;  label("Multiplicative factor for ECMO_STATUS exponent on CL (unitless)")             # Kang 2020 Table 2: theta_ECMO on CL  = 1.41
-    theta_ecmovc   <- 4.22;  label("Multiplicative factor for ECMO_STATUS exponent on V1 (unitless)")             # Kang 2020 Table 2: theta_ECMO on V1  = 4.22
+    cov_creat_cl <- 0.487; label("Multiplicative factor for (CREAT / 1.6 mg/dL) exponent on CL (unitless)")     # Kang 2020 Table 2: theta_SCr/1.6 on CL = 0.487
+    cov_ecmo_status_cl   <- 1.41;  label("Multiplicative factor for ECMO_STATUS exponent on CL (unitless)")             # Kang 2020 Table 2: theta_ECMO on CL  = 1.41
+    cov_ecmo_status_vc   <- 4.22;  label("Multiplicative factor for ECMO_STATUS exponent on V1 (unitless)")             # Kang 2020 Table 2: theta_ECMO on V1  = 4.22
 
     # Inter-individual variability (Kang 2020 Table 2 final-model %CV);
     # omega^2 = log(CV^2 + 1) for log-normal etas (exponential variance model
@@ -92,8 +92,8 @@ Kang_2020_cefpirome <- function() {
   })
   model({
     # Individual PK parameters.
-    cl <- exp(lcl + etalcl) * theta_screatcl^(CREAT / 1.6) * theta_ecmocl^ECMO_STATUS
-    vc <- exp(lvc + etalvc) * theta_ecmovc^ECMO_STATUS
+    cl <- exp(lcl + etalcl) * cov_creat_cl^(CREAT / 1.6) * cov_ecmo_status_cl^ECMO_STATUS
+    vc <- exp(lvc + etalvc) * cov_ecmo_status_vc^ECMO_STATUS
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

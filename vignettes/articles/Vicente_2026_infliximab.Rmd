@@ -70,8 +70,8 @@ observation coded as suspected immunogenicity.
 | `lcl` | log(0.0170) L/h | Table 3 final model |
 | `lvc` | log(9.14) L | Table 3 final model |
 | `logitfdepot` | logit(0.750) | Table 3 F_SC; logit scale per Methods 2.3 |
-| `e_wt_cl` | 0.00888 per kg from 73 kg, linear | Table 3 CLTBW; Eq. 1 |
-| `e_ada_suspected_cl` | 0.700, proportional | Table 3 CLSUSP; Eq. 1 |
+| `cov_wt_cl` | 0.00888 per kg from 73 kg, linear | Table 3 CLTBW; Eq. 1 |
+| `cov_ada_suspected_cl` | 0.700, proportional | Table 3 CLSUSP; Eq. 1 |
 | `etalcl` | log(1 + 0.257^2) = 0.06393 | Table 3 IIV_CL 25.7% |
 | `etalvc`, `etalogitfdepot` | 0, held constant | Table 3 IIV_V, IIV_F_SC; Results 3.2.1 |
 | `propSd` | 0.391 | Table 3 RUV 39.1%; proportional per Results 3.2.1 |

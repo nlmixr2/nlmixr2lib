@@ -158,11 +158,11 @@ Xiang_2021_bemarituzumab <- function() {
     lkm <- log(4.45); label("Michaelis-Menten constant (ug/mL)") # Table 2, row 'K m (ug/mL)' final = 4.45 (8.32%)
 
     # Covariate effects (Equations 5-8).
-    e_wt_cl <- 0.695; label("Power exponent of WT/64 kg on CL (unitless)") # Table 2, row 'Influence of body weight on CL' (theta7) = 0.695 (6.46%)
-    e_alb_cl <- -0.657; label("Power exponent of ALB/38 g/L on CL (unitless)") # Table 2, row 'Influence of albumin on CL' (theta9) = -0.657 (15.2%)
-    e_conmed_chemo_cl <- -0.200; label("Log-scale shift in CL with mFOLFOX6 combination therapy (unitless)") # Table 2, row 'Influence of combotherapy/study on CL' (theta10) = -0.200 (23.2%)
-    e_wt_vc <- 0.369; label("Power exponent of WT/64 kg on Vc (unitless)") # Table 2, row 'Influence of body weight on V c' (theta8) = 0.369 (13.7%)
-    e_sexf_vc <- -0.164; label("Log-scale shift in Vc for females (unitless)") # Table 2, row 'Influence of gender on V c' (theta11) = -0.164 (15.9%)
+    cov_wt_cl <- 0.695; label("Power exponent of WT/64 kg on CL (unitless)") # Table 2, row 'Influence of body weight on CL' (theta7) = 0.695 (6.46%)
+    cov_alb_cl <- -0.657; label("Power exponent of ALB/38 g/L on CL (unitless)") # Table 2, row 'Influence of albumin on CL' (theta9) = -0.657 (15.2%)
+    cov_conmed_chemo_cl <- -0.200; label("Log-scale shift in CL with mFOLFOX6 combination therapy (unitless)") # Table 2, row 'Influence of combotherapy/study on CL' (theta10) = -0.200 (23.2%)
+    cov_wt_vc <- 0.369; label("Power exponent of WT/64 kg on Vc (unitless)") # Table 2, row 'Influence of body weight on V c' (theta8) = 0.369 (13.7%)
+    cov_sexf_vc <- -0.164; label("Log-scale shift in Vc for females (unitless)") # Table 2, row 'Influence of gender on V c' (theta11) = -0.164 (15.9%)
 
     # IIV. Table 2 gives IIV as CV% = 100 * sqrt(OMEGA): the Results give
     # OMEGA(CL) = 0.0854 and OMEGA(Vc) = 0.0221, whose square roots are the
@@ -180,8 +180,8 @@ Xiang_2021_bemarituzumab <- function() {
   })
   model({
     # Equations 7-8 (power form of Equation 5; indicator form of Equation 6).
-    cl <- exp(lcl + e_wt_cl * log(WT / 64) + e_alb_cl * log(ALB / 38) + e_conmed_chemo_cl * CONMED_CHEMO + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / 64) + e_sexf_vc * SEXF + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 64) + cov_alb_cl * log(ALB / 38) + cov_conmed_chemo_cl * CONMED_CHEMO + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 64) + cov_sexf_vc * SEXF + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     vmax <- exp(lvmax + etalvmax)

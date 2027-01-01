@@ -123,7 +123,7 @@ Arora_2021_letrozole_rat <- function() {
     # Absorption. Table 1 'Ka (1/h) 0.29 (males); 0.49 (females)' (from
     # reference 16, first-order absorption model).
     lka <- fixed(log(0.29)); label("First-order absorption rate, males (1/h)") # Table 1 Ka 0.29 (males)
-    e_sexf_ka <- fixed(log(0.49) - log(0.29)); label("Log-scale effect of female sex on ka (unitless)") # Table 1 Ka 0.49 (females) vs 0.29 (males)
+    cov_sexf_ka <- fixed(log(0.49) - log(0.29)); label("Log-scale effect of female sex on ka (unitless)") # Table 1 Ka 0.49 (females) vs 0.29 (males)
 
     # Fraction absorbed. Table 1 'Fa 0.99'. Gut and hepatic first-pass
     # fractions are Simcyp-internal and unprinted; the reduction takes
@@ -135,7 +135,7 @@ Arora_2021_letrozole_rat <- function() {
     # on CL = 0.185 (males) and 0.051 (females) L/h/kg assuming a 250 g rat.
     # Stored per kg: 0.77 mL/min * 0.06 / 0.25 kg = 0.1848 L/h/kg.
     lcl <- fixed(log(0.77 * 0.06 / 0.25)); label("Apparent oral clearance CL/F per kg body weight, males (L/h/kg)") # Table 1 CLpo 0.77 mL/min at 250 g (footnote a)
-    e_sexf_cl <- fixed(log(0.21) - log(0.77)); label("Log-scale effect of female sex on CL/F (unitless)") # Table 1 CLpo 0.21 (females) vs 0.77 (males) mL/min
+    cov_sexf_cl <- fixed(log(0.21) - log(0.77)); label("Log-scale effect of female sex on CL/F (unitless)") # Table 1 CLpo 0.21 (females) vs 0.77 (males) mL/min
 
     # Volume. Table 1 'Vss (L/kg) 3.29', predicted by Rodgers and Rowland
     # (Method 2), Kp scalar 1. Used as the single volume of the reduction.
@@ -159,8 +159,8 @@ Arora_2021_letrozole_rat <- function() {
 
   model({
     # Sex-specific absorption and clearance (Table 1).
-    ka <- exp(lka + e_sexf_ka * SEXF)
-    clpo <- exp(lcl + e_sexf_cl * SEXF) * WT
+    ka <- exp(lka + cov_sexf_ka * SEXF)
+    clpo <- exp(lcl + cov_sexf_cl * SEXF) * WT
     vc <- exp(lvc) * WT
     fdepot <- exp(lfdepot)
 
@@ -173,18 +173,18 @@ Arora_2021_letrozole_rat <- function() {
 
     # Unbound plasma and brain concentrations (mg/L); passive exchange
     # across the blood-brain barrier is driven by their difference.
-    Cp_u <- fu_plasma * central / vc
-    Cbrain_u <- fu_brain * brain / vbrain
+    Cc_unbound <- fu_plasma * central / vc
+    c_brain_unbound <- fu_brain * brain / vbrain
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kel * central - ps_bbb * (Cp_u - Cbrain_u)
-    d/dt(brain) <- ps_bbb * (Cp_u - Cbrain_u)
+    d/dt(central) <- ka * depot - kel * central - ps_bbb * (Cc_unbound - c_brain_unbound)
+    d/dt(brain) <- ps_bbb * (Cc_unbound - c_brain_unbound)
 
     f(depot) <- fdepot
 
     # Plasma (total) and brain ECF (= fu,brain x total brain) in ng/mL.
     Cc <- central / vc * 1000
-    Cecf <- Cbrain_u * 1000
+    Cecf <- c_brain_unbound * 1000
 
     Cc ~ add(addSd) + prop(propSd)
     Cecf ~ add(addSd_Cecf) + prop(propSd_Cecf)

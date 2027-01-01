@@ -152,7 +152,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     lka_small_intestine <- log(0.007)
     label("Remaining small intestinal absorption rate constant Ka2 (1/h)")                  # Sun 2026 Table 2 (Ka2 = 0.007 /h, estimated); SI code `Ka2 = 0.007`
 
-    lkf <- log(0.05)
+    lkfeces <- log(0.05)
     label("Fecal excretion rate constant Kf, large intestine to feces (1/h)")               # Sun 2026 Table 2 (Kf = 0.05 /h, estimated, described in the Figure 1 legend as the "fecal excretion rate"); SI code `Kf = 0.05`
 
     # ---------------------------------------------------------------
@@ -210,7 +210,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     lk_tissue_isf <- log(9.645148)
     label("Lung tissue to pulmonary interstitial fluid transfer K3 (1/h)")                  # Sun 2026 eq 4 slot K3 (tissue -> PIF) carrying the SI code's declared value `K3 = 9.645148`; Table 2 prints 0.30 for this direction. Errata E1
 
-    lfb_lung <- log(0.200)
+    lf_lung_bound <- log(0.200)
     label("Fraction of tilmicosin bound to pulmonary tissue protein Pt (unitless)")         # Sun 2026 Table 2 (Pt = 0.200, "pulmonary tissue protein binding"); SI code `Pt = 0.2`. The SI lung equations call this quantity `PBtissue`, which is never assigned in the code; see vignette Errata E5
 
     # ---------------------------------------------------------------
@@ -366,7 +366,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     kt_ileocolic <- exp(lkt_ileocolic)
     ka_duodenum <- exp(lka_duodenum + etalka_duodenum)
     ka_small_intestine <- exp(lka_small_intestine)
-    kf <- exp(lkf)
+    kfeces <- exp(lkfeces)
 
     kp_liver <- exp(lkp_liver + etalkp_liver)
     kp_kidney <- exp(lkp_kidney + etalkp_kidney)
@@ -378,7 +378,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     k_isf_blood <- exp(lk_isf_blood)
     k_isf_tissue <- exp(lk_isf_tissue)
     k_tissue_isf <- exp(lk_tissue_isf)
-    fb_lung <- exp(lfb_lung)
+    f_lung_bound <- exp(lf_lung_bound)
 
     # Per-kg clearances scaled to the individual (L/h). SI code
     # `Kbile = KbileC * BW` and `Kurine = KurineC * BW`.
@@ -422,7 +422,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # than removed from the system.
     r_bile <- cl_nonrenal * cv_liver
     r_renal <- cl_renal * cv_kidney                   # SI code `Rurine = Kurine * CVK`
-    r_feces <- kf * a_large_intestine                 # SI code `Rf = Kf * ALI`
+    r_feces <- kfeces * a_large_intestine                 # SI code `Rf = Kf * ALI`
 
     # Lung permeability fluxes, SI code RLUB / RLUE / RLUT and main-text
     # equations 3-5. NOTE the dimensional asymmetry, printed identically
@@ -440,7 +440,7 @@ Sun_2026_tilmicosin_pbpk <- function() {
     # SI code `KEB*ALUE`; main text eq 3 `K1 x ALUE`
     r_isf_tissue <- k_isf_tissue * is_lung
     # SI code `KET*ALUE`; main text eq 4 `K4 x ALUE`
-    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - fb_lung) / v_int_lung)
+    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - f_lung_bound) / v_int_lung)
     # SI code `KTE*(ALUT*(1-PBtissue)/VLUT)`; main text eq 4 `K3 x (ALUT x (1-Pt)/VLUT)`
 
     # =================================================================

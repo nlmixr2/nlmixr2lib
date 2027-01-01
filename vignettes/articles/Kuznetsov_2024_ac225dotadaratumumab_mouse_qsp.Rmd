@@ -1,0 +1,834 @@
+---
+title: "225Ac-DOTA-daratumumab targeted radionuclide therapy QSP (Kuznetsov 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{225Ac-DOTA-daratumumab targeted radionuclide therapy QSP (Kuznetsov 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two mechanistic quantitative systems
+pharmacology (QSP) models of targeted alpha radionuclide therapy (TRT) with
+225Ac-DOTA-daratumumab in a disseminated multiple myeloma mouse model from
+Kuznetsov et al. (2024):
+
+1. `Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp` -- the primary
+   homogeneous-cancer model (main text Methods, Table 1, Figures 1--5, and
+   Supplementary Sections S.1--S.3 and S.5).
+2. `Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp` -- the augmented
+   heterogeneous-cancer model (main text Methods and Results, Supplementary
+   Section S.4, Eq. S.14, Table S.2, and Supplementary Figures S.19--S.22),
+   which captures intrapopulation heterogeneity via radiation-driven depletion
+   of the cancer cell proliferation rate and radiosensitivity and fits all five
+   experimental 225Ac-DOTA-daratumumab dose cohorts simultaneously.
+
+```{r metadata, include = FALSE}
+ui_hom <- rxode2::rxode(readModelDb("Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp"))
+ui_het <- rxode2::rxode(readModelDb("Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp"))
+```
+
+* Citation (homogeneous model): `r ui_hom$reference`
+* Description (homogeneous model): `r ui_hom$description`
+* Description (heterogeneous model): `r ui_het$description`
+* Article: [Cancer Res Commun 2024;4(11):2955-2967](https://doi.org/10.1158/2767-9764.CRC-24-0306)
+* Open-access full text (PMC): [PMC11562018](https://pmc.ncbi.nlm.nih.gov/articles/PMC11562018/)
+
+# Population and experimental context
+
+The models are parameterized using preclinical data from 6- to 10-week-old
+immunodeficient NSG mice (`NOD.Cg-PrkdcscidIl2rgtm1Wjl/SzJ`) bearing
+disseminated GFP-luciferase-positive human MM.1S multiple myeloma xenografts
+(5 x 10^6 cells injected intravenously; originally published by Minnix et al.,
+*J Nucl Med* 2021;62(6):795-801, and reproduced in Supplementary Fig. S.1 and
+notebook `01-Fitting-data.nb`). Nine days after tumor inoculation (day 1
+relative to baseline bioluminescence imaging on day 0), 38 mice were randomized
+across seven single-dose IV treatment arms: vehicle control (saline, n = 8),
+untargeted control 225Ac-DOTA-trastuzumab at 22.2 kBq / 600 nCi (n = 4), and
+CD38-targeted 225Ac-DOTA-daratumumab at 0.925, 1.85, 3.7, 11.1, or 22.2 kBq
+(25, 50, 100, 300, or 600 nCi; n = 6, 6, 6, 4, 4). All radioconjugate doses
+were brought to a constant total antibody mass of 30 ug (~202.7 pmol), yielding
+dose-specific impurity ratios `eta` from 4,444 to 106,683 (Supplementary
+Table S.1). For theoretical optimization studies, the authors evaluate both
+pure radioconjugates (`eta = 0`) and the experimental labeling ratio of
+1.85 kBq/ug (`eta = 1,780`).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp"))$population`
+and
+`rxode2::rxode(readModelDb("Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter provenance
+
+Every `ini()` parameter carries an inline source-location comment in
+`inst/modeldb/specificDrugs/Kuznetsov_2024_ac225dotadaratumumab_mouse_qsp.R`
+and
+`inst/modeldb/specificDrugs/Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp.R`.
+The tables below summarize all parameter values, units, estimation status, and
+source locations.
+
+| Model parameter | Paper symbol | Value | Units | Status | Source location |
+|---|---|---|---|---|---|
+| `kdecay_physical` | lambda | 0.07 | 1/day | Fixed (literature) | Table 1 (225Ac half-life ~9.9 days, ref. 26) |
+| `lkon` | kon | log(11.15) | L/(nmol*day) | Fixed (literature) | Table 1 (1.3e5 M^-1 s^-1, ref. 32) |
+| `lkel` | kappa_c | log(0.1) | 1/day | Fixed (literature) | Table 1 & Supp S.1.2.1 (half-life ~6.9 days, ref. 33) |
+| `lkel_fragment` | kappa_p | log(1) | 1/day | Fixed (literature) | Table 1 & Supp S.1.2.1 (half-life ~16.6 h) |
+| `receptor_per_tumor` | gamma | 2.1 | pmol / (10^7 cells) | Fixed (literature) | Table 1 & Supp S.1.2.1 (~126,000 CD38/cell, refs. 34-36) |
+| `lvc` | V | log(1) | mL | Fixed (literature) | Table 1 & Supp S.1.2.1 (mouse plasma volume 0.75-1.5 mL) |
+| `lesion_volume_per_tumor` | nu | 0.015 | mL / (10^7 cells) | Fixed (literature) | Table 1 & Supp S.1.2.1 (ref. 37) |
+| `frac_self_damage` | ks | 0.3 | fraction | Fixed (baseline) | Table 1 (range 0-1) |
+| `ltumor_exp_growth` | rho (or rho0) | log(0.34) | 1/day | Estimated (hom); fixed/transferred (het) | Table 1, Table S.2, Supp S.1.2.3 Fig. S.2 |
+| `lkdeath` | omega | log(0.05) | 1/day | Estimated (hom); fixed/transferred (het) | Table 1, Supp S.1.2.5 Fig. S.4 |
+| `radiosensitivity_linear` | alpha | 500 | L/nmol | Estimated (hom only) | Table 1, Supp S.1.2.5 Fig. S.5 (~0.2 Gy^-1) |
+| `weight_unanchored` | kf | 0.05 | unitless | Estimated (hom); fixed/transferred (het) | Table 1, Supp S.1.2.4-S.1.2.5 Fig. S.3 (kf*alpha = 150) |
+| `tumor0` | N0 | 3 | 10^7 cells | Fixed (initial burden) | Table 1, Supp S.1.2.3 (3 x 10^7 cells at injection) |
+| `eta_impurity` | eta | 1780 | unitless | Fixed (formulation) | Table 1, Supp S.1.2.2 (1.85 kBq/ug labeling ratio) |
+| `k_heterogeneity` | kD | 0.6 | unitless | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+| `ltumor_exp_growth_min` | rhom | log(0.2) | 1/day | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+| `radiosensitivity_linear_init` | alpha0 | 2400 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+| `radiosensitivity_linear_min` | alpham | 90 | L/nmol | Estimated (het only) | Table S.2, Supp S.4.1 Eq. S.14, Fig. S.19 |
+
+## ODE equations and dimensional analysis
+
+In the main text, plasma antibody equations are written in concentrations
+(`a`, `b`, `p` in `nmol/L = pmol/mL`) and damaged-cell receptor equations are
+written in fractions (`fFD`, `fAD`) carrying a `N/D` ratio that is singular at
+`D(0) = 0`. Following the authors' published Mathematica code (`02-Pure-drug.nb`
+and `04-Impure-drug-Hetero.nb`) and Supplementary Section S.1.1 (p. 2), the
+packaged models multiply the three plasma equations by `V` (so `central`,
+`inert_antibody`, and `active_fragment` hold amounts in `pmol` matching
+`units$dosing = "pmol"`) and integrate the algebraically equivalent,
+non-singular damaged-cell receptor variables `d_free_damaged = fFD * D` and
+`d_active_damaged = fAD * D`. The table below confirms dimensional consistency
+for every state equation (`1 nmol/L == 1 pmol/mL`).
+
+| State (`d/dt`) | State units | LHS units | RHS term-by-term units | Source |
+|---|---|---|---|---|
+| `central` (`a * V`) | pmol | pmol/day | `(1/day)*pmol`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)*pmol = pmol/day` | Main text `a'` x V; `02-Pure-drug.nb` |
+| `inert_antibody` (`b * V`) | pmol | pmol/day | `(1/day)*pmol`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)*pmol = pmol/day` | Main text `b'` x V; `02-Pure-drug.nb` |
+| `active_fragment` (`p * V`) | pmol | pmol/day | `(1/day)*(pmol/10^7 cells)*(10^7 cells) = pmol/day`; `(1/day)*pmol` | Main text `p'` x V; `02-Pure-drug.nb` |
+| `viable_cells` (`N`) | 10^7 cells | 10^7 cells/day | `(1/day)*(10^7 cells)` (`rd` has units `(mL/pmol)*(1/day)*(pmol/mL) = 1/day`) | Main text `N'` |
+| `damaged_cells` (`D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(10^7 cells)` | Main text `D'` |
+| `f_receptor_viable_unbound` (`fFN`) | fraction | 1/day | `(fraction)*(1/day)`, `[mL/(pmol*day)]*(pmol/mL)*(fraction) = 1/day` | Main text `fFN'` |
+| `f_active_viable` (`fAN`) | fraction | 1/day | `[mL/(pmol*day)]*(pmol/mL)*(fraction) = 1/day`, `(1/day)*(fraction)` | Main text `fAN'` |
+| `d_receptor_damaged_unbound` (`dF = fFD * D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(fraction)*(10^7 cells)`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)` | Supp S.1.1 p. 2; `02-Pure-drug.nb` `FdF` |
+| `d_active_damaged` (`dA = fAD * D`) | 10^7 cells | 10^7 cells/day | `(1/day)*(fraction)*(10^7 cells)`, `[mL/(pmol*day)]*(pmol/mL)*(10^7 cells)` | Supp S.1.1 p. 2; `02-Pure-drug.nb` `FdA` |
+| `cum_blood_decay` (`ActBlood`) | pmol | pmol/day | `(1/day)*(pmol + pmol) = pmol/day` | `02-Pure-drug.nb` `ActBlood'`; Table 1 `Ablcr` |
+| `tumor_growth_rate` (`rho(t)`, het only) | 1/day | 1/day^2 | `(unitless)*(1/day)*(unitless)*(1/day) = 1/day^2` | Supp S.4.1 Eq. S.14; `04-Impure-drug-Hetero.nb` |
+
+Note on radioactivity conversion: across all supplementary notebooks, the
+conversion factor from activity in nCi to molar amount of 225Ac in pmol is
+`nCpm = 0.000076 pmol/nCi` (corresponding to `1.85 kBq = 50 nCi = 0.0038 pmol`,
+Supplementary Table S.1), and the lethal toxicity threshold is
+`Ablcr = 0.0175 pmol` (`~230 nCi*day`, Table 1 and Supplementary Section S.4.1).
+
+# Mechanistic integrity checks
+
+Because this is a mechanistic QSP model with deterministic dynamics (no IIV),
+we first verify exact mathematical invariants before replicating published
+figures:
+
+1. **Untreated exponential growth baseline**: With zero drug dose, viable cells
+   must follow `N(t) = N0 * exp(rho * t)` with zero damaged cells, 100% free
+   receptors (`f_free_viable = 1`), and zero drug/decay accumulation.
+2. **Radioactivity conservation (mass balance)**: At any time `t` after a bolus
+   of `A0` pmol of active 225Ac-DOTA-daratumumab, the total radionuclide in
+   plasma (`central`), fragments (`active_fragment`), and anchored on cancer
+   cells (`gamma * (f_active_viable * viable_cells + d_active_damaged)`) plus
+   cumulative physical decays in blood (`cum_blood_decay`), cumulative physical
+   decays on tumor, and cumulative clearance from blood must equal `A0`.
+3. **Receptor fraction conservation**: At every time point,
+   `f_free_viable + f_active_viable + f_inert_viable == 1` and
+   `f_free_damaged + f_active_damaged + f_inert_damaged == 1`, and all
+   non-negative states remain non-negative within solver tolerance.
+
+```{r mechanistic-checks}
+nCpm <- 0.000076 # pmol per nCi (Supplementary Table S.1 & notebooks)
+
+# 1. Untreated baseline check (homogeneous & heterogeneous models)
+ev_zero <- rxode2::et(time = seq(0, 20, by = 0.5), cmt = "central")
+
+sim_zero_hom <- rxode2::rxSolve(ui_hom, events = ev_zero, atol = 1e-14, rtol = 1e-10) |>
+  as.data.frame()
+sim_zero_het <- rxode2::rxSolve(ui_het, events = ev_zero, atol = 1e-14, rtol = 1e-10) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_zero_hom$viable_cells), !anyNA(sim_zero_het$viable_cells))
+
+expected_N <- 3 * exp(0.34 * sim_zero_hom$time)
+rel_err_hom <- max(abs(sim_zero_hom$viable_cells / expected_N - 1))
+rel_err_het <- max(abs(sim_zero_het$viable_cells / expected_N - 1))
+
+stopifnot(
+  rel_err_hom < 1e-7,
+  rel_err_het < 1e-7,
+  max(abs(sim_zero_hom$damaged_cells)) < 1e-12,
+  max(abs(sim_zero_hom$f_receptor_viable_unbound - 1)) < 1e-12,
+  max(abs(sim_zero_het$tumor_growth_rate - 0.34)) < 1e-12
+)
+
+# 2. Radioactivity mass balance check (pure drug, Acur = 63.0859 nCi)
+# Fine early grid resolves rapid target binding (t1/2 ~ 0.01 day = 14 min)
+A0_pmol <- 63.0859 * nCpm
+mb_grid <- sort(unique(c(seq(0, 0.25, by = 0.001), seq(0.3, 90, by = 0.05))))
+ev_mb <- rxode2::et(amt = A0_pmol, time = 0, cmt = "central") |>
+  rxode2::et(amt = A0_pmol, time = 0, cmt = "inert_antibody") |>
+  rxode2::et(time = mb_grid, cmt = "central")
+
+sim_mb <- rxode2::rxSolve(
+  ui_hom,
+  events = ev_mb,
+  params = c(eta_impurity = 0),
+  atol = 1e-14,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_mb$Cc), !anyNA(sim_mb$viable_cells))
+
+# Integrate tumor decays and intact/fragment clearance by fine trapezoidal rule
+dt_vec <- diff(sim_mb$time)
+trapz_cum <- function(y) c(0, cumsum(0.5 * (y[-length(y)] + y[-1]) * dt_vec))
+
+lambda_val <- 0.07
+gamma_val <- 2.1
+kel_val <- 0.1
+kel_frag_val <- 1.0
+
+anchored_active <- gamma_val * (sim_mb$f_active_viable * sim_mb$viable_cells + sim_mb$d_active_damaged)
+cum_tumor_decay <- trapz_cum(lambda_val * anchored_active)
+cum_clearance <- trapz_cum(kel_val * sim_mb$central + kel_frag_val * sim_mb$active_fragment)
+
+total_accounted <- sim_mb$central + sim_mb$active_fragment + anchored_active +
+  sim_mb$cum_blood_decay + cum_tumor_decay + cum_clearance
+mb_rel_err <- max(abs(total_accounted / A0_pmol - 1))
+
+# Receptor fraction sums and non-negativity
+rec_sum_viable <- sim_mb$f_receptor_viable_unbound + sim_mb$f_active_viable + sim_mb$f_inert_viable
+rec_sum_damaged <- sim_mb$f_receptor_damaged_unbound + sim_mb$f_active_damaged + sim_mb$f_inert_damaged
+
+stopifnot(
+  mb_rel_err < 1e-3,
+  max(abs(rec_sum_viable - 1)) < 1e-10,
+  max(abs(rec_sum_damaged - 1)) < 1e-10,
+  all(sim_mb$Cc >= -1e-6 * max(sim_mb$Cc)),
+  all(sim_mb$viable_cells >= -1e-6 * max(sim_mb$viable_cells))
+)
+
+checks_tbl <- tibble::tibble(
+  check = c(
+    "Untreated exponential growth (homogeneous)",
+    "Untreated exponential growth (heterogeneous)",
+    "225Ac radioactivity mass balance (0-90 days)",
+    "Viable-cell receptor fraction sum == 1",
+    "Damaged-cell receptor fraction sum == 1"
+  ),
+  max_error = c(
+    signif(rel_err_hom, 3),
+    signif(rel_err_het, 3),
+    signif(mb_rel_err, 3),
+    signif(max(abs(rec_sum_viable - 1)), 3),
+    signif(max(abs(rec_sum_damaged - 1)), 3)
+  ),
+  status = "Pass"
+)
+
+checks_tbl |>
+  dplyr::rename(
+    "Mechanistic check" = check,
+    "Maximum relative/absolute error" = max_error,
+    "Status" = status
+  ) |>
+  knitr::kable(caption = "Mechanistic integrity verification of the packaged QSP models.")
+```
+
+# Replicate published figures and quantitative benchmarks
+
+## Figure 2 (A, B, D, E) -- Single-dose treatment by pure radioconjugates
+
+Figure 2 of Kuznetsov et al. (2024) simulates the homogeneous model for pure
+radioconjugates (`eta = 0`) at the basic Table 1 parameter set with the minimal
+single curative dose `Acur = 63.0859 nCi` (`0.0047945 pmol`, notebook
+`02-Pure-drug.nb`), defined as the dose yielding a minimum viable cancer cell
+count of `Nm = 0.01` cells.
+
+```{r figure-2-abde, fig.height = 4.5}
+# Replicates Figure 2A, B, D, E of Kuznetsov 2024
+ev_fig2_pk <- rxode2::et(amt = A0_pmol, time = 0, cmt = "central") |>
+  rxode2::et(time = seq(0, 0.5, by = 0.005), cmt = "central")
+
+sim_fig2_pk <- rxode2::rxSolve(
+  ui_hom,
+  events = ev_fig2_pk,
+  params = c(eta_impurity = 0),
+  atol = 1e-14,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_fig2_pk$Cc))
+
+# Verify published Figure 2 benchmark: min(viable_cells) * 1e7 == 0.01 cells
+min_viable_cells <- min(sim_mb$viable_cells) * 1e7
+t_min_viable <- sim_mb$time[which.min(sim_mb$viable_cells)]
+stopifnot(abs(min_viable_cells / 0.01 - 1) < 0.02)
+
+# Verify fraction of blood decays coming from fragments (~97% in Results text)
+cum_blood_intact <- trapz_cum(lambda_val * sim_mb$central)
+cum_blood_frag <- trapz_cum(lambda_val * sim_mb$active_fragment)
+frag_share_blood <- tail(cum_blood_frag, 1) / tail(cum_blood_intact + cum_blood_frag, 1)
+stopifnot(frag_share_blood > 0.94 && frag_share_blood < 0.99)
+
+# Panel A: Active intact antibodies and fragments in plasma over 0-12 hours
+p2a <- sim_fig2_pk |>
+  dplyr::transmute(
+    hours = time * 24,
+    `Intact active antibody (a)` = Cc,
+    `Active fragments (p)` = Cc_fragment
+  ) |>
+  tidyr::pivot_longer(-hours, names_to = "species", values_to = "conc") |>
+  dplyr::filter(conc > 1e-7) |>
+  ggplot(aes(x = hours, y = conc, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (hours)",
+    y = "Plasma concentration (nmol/L)",
+    colour = NULL,
+    title = "Figure 2A: Active antibodies and fragments in plasma",
+    caption = "Replicates Figure 2A of Kuznetsov 2024 (eta = 0, Acur = 63.09 nCi)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Panel B: Viable and total alive cancer cells over 0-90 days
+p2b <- sim_mb |>
+  dplyr::transmute(
+    time = time,
+    `Viable cells (N)` = viable_cells * 1e7,
+    `Total alive cells (N + D)` = total_cells * 1e7
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "population", values_to = "cells") |>
+  ggplot(aes(x = time, y = cells, colour = population)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.01, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Cancer cells",
+    colour = NULL,
+    title = "Figure 2B: Cancer cell dynamics at minimal curative dose",
+    caption = sprintf(
+      "Replicates Figure 2B of Kuznetsov 2024 (nadir %.4f viable cells at day %.1f).",
+      min_viable_cells,
+      t_min_viable
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Panels D & E: Occupied receptors on viable vs damaged cells (0-35 days)
+p2de <- sim_mb |>
+  dplyr::filter(time <= 35) |>
+  dplyr::transmute(
+    time = time,
+    `Viable: active (fAN)` = f_active_viable,
+    `Viable: inert (fBN)` = f_inert_viable,
+    `Damaged: active (fAD)` = f_active_damaged,
+    `Damaged: inert (fBD)` = f_inert_damaged
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "receptor", values_to = "fraction") |>
+  dplyr::mutate(
+    cell_type = ifelse(grepl("^Viable", receptor), "Viable cells (Fig. 2D)", "Damaged cells (Fig. 2E)")
+  ) |>
+  ggplot(aes(x = time, y = fraction * 100, colour = receptor)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~cell_type, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Occupied receptors (%)",
+    colour = NULL,
+    title = "Figures 2D-E: Receptor occupancy on viable and damaged cancer cells",
+    caption = "Replicates Figures 2D and 2E of Kuznetsov 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p2a)
+print(p2b)
+print(p2de)
+```
+
+At `Acur = 63.0859 nCi`, viable cells drop to `r sprintf("%.4f", min_viable_cells)`
+cells at day `r sprintf("%.1f", t_min_viable)` (matching the paper's `0.01`-cell
+curative threshold), and `r sprintf("%.1f%%", 100 * frag_share_blood)` of total
+decays in blood arise from radioactive antibody fragments released from dying
+damaged cells (matching the `~97%` reported in the Results section).
+
+## Figure 2C -- Curative dose vs. self-damage fraction (`ks`)
+
+We replicate Figure 2C by finding `Acur` via root-finding across
+`ks in {0, 0.2, 0.3, 0.5, 0.75, 1.0}` and comparing directly against the exact
+published numerical array in `02-Pure-drug.nb`.
+
+```{r figure-2c}
+# Replicates Figure 2C of Kuznetsov 2024
+find_acur <- function(mod, ks_val = 0.3, eta_val = 0, lower_nCi = 20, upper_nCi = 500, t_max = 45) {
+  obj <- function(dose_nCi) {
+    amt_pmol <- dose_nCi * nCpm
+    ev <- rxode2::et(amt = amt_pmol, time = 0, cmt = "central") |>
+      rxode2::et(amt = amt_pmol, time = 0, cmt = "inert_antibody") |>
+      rxode2::et(time = seq(0, t_max, by = 0.25), cmt = "central")
+    s <- rxode2::rxSolve(
+      mod,
+      events = ev,
+      params = c(frac_self_damage = ks_val, eta_impurity = eta_val),
+      atol = 1e-12,
+      rtol = 1e-8,
+      maxsteps = 1e6
+    )
+    log10(max(min(s$viable_cells) * 1e7, 1e-30)) - log10(0.01)
+  }
+  uniroot(obj, interval = c(lower_nCi, upper_nCi), tol = 0.05)$root
+}
+
+published_fig2c <- tibble::tribble(
+  ~ks,   ~acur_published,
+  0.00,  49.824,
+  0.20,  57.835,
+  0.30,  63.086,
+  0.50,  77.702,
+  0.75,  111.415,
+  1.00,  178.025
+)
+
+fig2c_df <- published_fig2c |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    acur_simulated = find_acur(ui_hom, ks_val = ks, eta_val = 0, lower_nCi = 20, upper_nCi = 250),
+    pct_diff = 100 * (acur_simulated / acur_published - 1)
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(max(abs(fig2c_df$pct_diff)) < 0.5)
+
+fig2c_df |>
+  dplyr::mutate(
+    acur_published = round(acur_published, 2),
+    acur_simulated = round(acur_simulated, 2),
+    pct_diff = round(pct_diff, 3)
+  ) |>
+  dplyr::rename(
+    "Self-damage fraction (ks)" = ks,
+    "Published Acur (nCi)" = acur_published,
+    "Simulated Acur (nCi)" = acur_simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Figure 2C benchmark: minimal single curative dose vs. self-damage weight ks (published values from 02-Pure-drug.nb).")
+
+ggplot(fig2c_df, aes(x = ks)) +
+  geom_line(aes(y = acur_simulated, colour = "Simulated (rxode2)"), linewidth = 0.9) +
+  geom_point(aes(y = acur_published, colour = "Published (Kuznetsov 2024)"), size = 2.8) +
+  labs(
+    x = "Relative significance of self-damage (ks)",
+    y = "Minimal single curative dose, Acur (nCi)",
+    colour = NULL,
+    title = "Figure 2C: Dependence of minimal single curative dose on particle range (ks)",
+    caption = "Replicates Figure 2C of Kuznetsov 2024 (eta = 0)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3 -- Impact of radioconjugate impurity (`eta`)
+
+Figure 3 of Kuznetsov et al. (2024) demonstrates how dilution by unlabeled
+antibodies (`eta`) alters `Acur` across `ks = 0`, `0.3`, and `1.0`. Under pure
+self-damage (`ks = 1`), moderate impurity initially *lowers* `Acur` by
+saturating damaged-cell receptors and redirecting active antibodies toward
+proliferating viable cells that continue generating new free receptors. Once
+total injected antibodies `(eta + 1) * Acur` exceed cancer-binding capacity
+(`gamma * N0 = 6.3 pmol`), `Acur` rises steeply and blood decays cross the
+lethal toxicity threshold (`230 nCi*day`).
+
+```{r figure-3}
+# Replicates Figure 3A of Kuznetsov 2024
+eta_grid <- c(0, 200, 400, 600, 800, 1000, 1200, 1600)
+ks_levels <- c(0, 0.3, 1.0)
+
+fig3_rows <- list()
+for (ks_v in ks_levels) {
+  for (eta_v in eta_grid) {
+    hi <- if (eta_v <= 1200) 400 else 1500
+    ac <- find_acur(ui_hom, ks_val = ks_v, eta_val = eta_v, lower_nCi = 20, upper_nCi = hi, t_max = 45)
+    ev <- rxode2::et(amt = ac * nCpm, time = 0, cmt = "central") |>
+      rxode2::et(amt = ac * nCpm, time = 0, cmt = "inert_antibody") |>
+      rxode2::et(time = seq(0, 80, by = 0.5), cmt = "central")
+    s <- rxode2::rxSolve(
+      ui_hom,
+      events = ev,
+      params = c(frac_self_damage = ks_v, eta_impurity = eta_v),
+      atol = 1e-12,
+      rtol = 1e-8,
+      maxsteps = 1e6
+    )
+    abl_nCi <- tail(s$cum_blood_decay, 1) / nCpm
+    fig3_rows[[length(fig3_rows) + 1L]] <- tibble::tibble(
+      ks = paste0("ks = ", ks_v),
+      ks_num = ks_v,
+      eta = eta_v,
+      acur_nCi = ac,
+      blood_decay_nCi = abl_nCi
+    )
+  }
+}
+fig3_df <- dplyr::bind_rows(fig3_rows)
+
+# Confirm the defining qualitative hallmark of Figure 3A:
+# for ks = 1, Acur dips below the pure-drug value at moderate impurity (eta ~ 400-800)
+ks1_pure <- fig3_df$acur_nCi[fig3_df$ks_num == 1 & fig3_df$eta == 0]
+ks1_mod <- min(fig3_df$acur_nCi[fig3_df$ks_num == 1 & fig3_df$eta %in% c(400, 600, 800)])
+stopifnot(ks1_mod < ks1_pure)
+
+ggplot(fig3_df, aes(x = eta, y = acur_nCi, colour = ks)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 2) +
+  labs(
+    x = "Coefficient of drug impurity (eta)",
+    y = "Minimal single curative dose, Acur (nCi)",
+    colour = NULL,
+    title = "Figure 3A: Effect of unlabeled antibody impurity on minimal curative dose",
+    caption = "Replicates Figure 3A of Kuznetsov 2024; ks = 1 exhibits a non-monotonic dip before receptor saturation."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Supplementary Figure S.19 -- Heterogeneous cancer model fit across experimental cohorts
+
+The homogeneous model requires a >10-fold drop in radiosensitivity `alpha` from
+25 nCi to 600 nCi to match individual experimental arms (Supplementary Fig. S.5).
+The augmented heterogeneous model
+(`Kuznetsov_2024_ac225dotadaratumumab_hetero_mouse_qsp`, Eq. S.14, Table S.2)
+simultaneously captures all five experimental 225Ac-DOTA-daratumumab cohorts
+(25, 50, 100, 300, and 600 nCi; total antibody fixed at 30 ug = 202.7 pmol,
+injected on day 1 after day-0 BLI imaging) using a single parameter set.
+
+We verify both the published heterogeneous benchmarks from Supplementary
+Section S.4.1 (p. 23) -- (i) pure-drug `Acur = 220 nCi` yields `~0.01` viable
+cells, and (ii) the 600 nCi experimental dose produces `~39%` of injected
+activity decaying in blood (`~230 nCi*day`, setting the lethal toxicity
+threshold) -- and replicate Supplementary Figure S.19 against the published
+cohort-mean BLI observations from `01-Fitting-data.nb`.
+
+```{r figure-s19, fig.height = 5.5}
+# Replicates Supplementary Figure S.19 of Kuznetsov 2024 (heterogeneous model)
+# Benchmark 1: Pure-drug Acur = 220 nCi (Supplement Section S.4.1, p. 23)
+acur_het_pure <- find_acur(ui_het, ks_val = 0.3, eta_val = 0, lower_nCi = 120, upper_nCi = 350, t_max = 50)
+stopifnot(abs(acur_het_pure / 220 - 1) < 0.02)
+
+# Experimental cohort means (log10 BLI radiance) from authors' notebook 01-Fitting-data.nb
+exp_bli <- tibble::tribble(
+  ~dose_nCi, ~time, ~log10_bli,
+  25,   0,  6.762,
+  25,   8,  7.039,
+  25,  14,  7.669,
+  25,  21,  8.771,
+  25,  31,  9.354,
+  25,  37, 10.443,
+  50,   0,  6.798,
+  50,   8,  7.125,
+  50,  14,  7.772,
+  50,  21,  8.698,
+  50,  31,  9.707,
+  50,  37, 10.362,
+  100,  0,  6.695,
+  100,  8,  6.615,
+  100, 14,  6.584,
+  100, 21,  6.875,
+  100, 31,  7.717,
+  100, 37,  8.055,
+  100, 44,  8.952,
+  100, 51,  9.358,
+  100, 58,  9.724,
+  300,  0,  6.721,
+  300,  7,  6.632,
+  300, 22,  6.924,
+  300, 28,  6.890,
+  300, 35,  7.527,
+  300, 42,  8.348,
+  300, 56, 10.175,
+  600,  0,  6.723,
+  600,  7,  6.434,
+  600, 22,  6.463,
+  600, 28,  6.463,
+  600, 35,  6.513,
+  600, 42,  7.547,
+  600, 56,  8.172
+)
+
+# Table S.1 dose-specific impurity coefficients (30 ug = 202.7 pmol total antibody)
+dara_arms <- tibble::tribble(
+  ~dose_nCi, ~eta_arm, ~t_end, ~bli0,
+   25,       106683,   38,     6.762,
+   50,        53341,   38,     6.798,
+  100,        26670,   60,     6.695,
+  300,         8889,   58,     6.721,
+  600,         4444,   58,     6.723
+)
+
+sim_s19_list <- list()
+blood_frac_600 <- NA_real_
+
+for (i in seq_len(nrow(dara_arms))) {
+  d_nCi <- dara_arms$dose_nCi[i]
+  eta_i <- dara_arms$eta_arm[i]
+  t_end <- dara_arms$t_end[i]
+  kNR <- (10^dara_arms$bli0[i]) / 3 # radiance per 10^7 cells (04-Impure-drug-Hetero.nb)
+
+  # Dose administered on day 1 (day 9 post-inoculation; day 0 = first BLI)
+  ev_i <- rxode2::et(amt = d_nCi * nCpm, time = 1, cmt = "central") |>
+    rxode2::et(amt = d_nCi * nCpm, time = 1, cmt = "inert_antibody") |>
+    rxode2::et(time = seq(0, max(t_end, 100), by = 0.2), cmt = "central")
+
+  s_i <- rxode2::rxSolve(
+    ui_het,
+    events = ev_i,
+    params = c(eta_impurity = eta_i),
+    atol = 1e-12,
+    rtol = 1e-8,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  stopifnot(!anyNA(s_i$total_cells))
+
+  if (d_nCi == 600) {
+    blood_frac_600 <- tail(s_i$cum_blood_decay, 1) / (600 * nCpm)
+  }
+
+  sim_s19_list[[i]] <- s_i |>
+    dplyr::filter(time <= t_end) |>
+    dplyr::transmute(
+      dose_label = factor(
+        paste0(d_nCi, " nCi"),
+        levels = paste0(dara_arms$dose_nCi, " nCi")
+      ),
+      time = time,
+      `Total alive (N + D)` = log10(kNR * total_cells),
+      `Viable only (N)` = log10(kNR * viable_cells)
+    )
+}
+
+# Benchmark 2: 600 nCi experimental arm ~39% of injected activity decays in blood
+stopifnot(abs(blood_frac_600 - 0.39) < 0.03)
+
+sim_s19_df <- dplyr::bind_rows(sim_s19_list) |>
+  tidyr::pivot_longer(c(`Total alive (N + D)`, `Viable only (N)`), names_to = "curve", values_to = "log10_bli")
+
+exp_bli_plot <- exp_bli |>
+  dplyr::mutate(
+    dose_label = factor(
+      paste0(dose_nCi, " nCi"),
+      levels = paste0(dara_arms$dose_nCi, " nCi")
+    )
+  )
+
+ggplot(sim_s19_df, aes(x = time, y = log10_bli, linetype = curve)) +
+  geom_line(colour = "#2b5c8f", linewidth = 0.8) +
+  geom_point(
+    data = exp_bli_plot,
+    aes(x = time, y = log10_bli),
+    inherit.aes = FALSE,
+    colour = "#c0392b",
+    size = 1.9
+  ) +
+  facet_wrap(~dose_label, scales = "free_x") +
+  coord_cartesian(ylim = c(5, 11)) +
+  labs(
+    x = "Time (days)",
+    y = "log10(BLI radiance)",
+    linetype = NULL,
+    title = "Supplementary Figure S.19: Heterogeneous model fit across five dose cohorts",
+    caption = sprintf(
+      "Replicates Supplementary Fig. S.19 of Kuznetsov 2024 (het pure Acur = %.1f nCi vs. 220 nCi; 600 nCi blood decay = %.1f%% vs. ~39%%).",
+      acur_het_pure,
+      100 * blood_frac_600
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA summary of active antibody plasma pharmacokinetics
+
+Although Kuznetsov et al. (2024) do not tabulate classical plasma NCA metrics,
+computing PKNCA summaries for active plasma antibody (`Cc`, `nmol/L`) across
+three representative single-dose regimes illustrates the model's strong
+target-mediated disposition:
+
+1. **Pure curative dose (`63.09 nCi`, `eta = 0`)**: total injected antibody
+   (`0.00479 pmol`) is far below initial CD38 binding capacity (`6.3 pmol`), so
+   target binding clears plasma activity within hours (`t1/2` << 1 day).
+2. **Labeling-ratio dose (`63.09 nCi`, `eta = 1,780`)**: total injected
+   antibody (`8.54 pmol`) exceeds initial CD38 binding capacity (`6.3 pmol`),
+   saturating receptors and leaving excess antibody in plasma with a terminal
+   half-life governed by intact IgG clearance plus 225Ac physical decay
+   (`ln(2) / (kappa_c + lambda) = ln(2) / 0.17 = 4.08 days`).
+3. **Experimental high dose (`600 nCi`, `eta = 4,444`, 30 ug total antibody)**:
+   heavy receptor saturation (`202.7 pmol` >> `6.3 pmol`) yields nearly linear
+   mono-exponential plasma PK with `t1/2 ~= 4.08 days` and `Cmax = A0 / V`.
+
+```{r pknca}
+pk_scenarios <- tibble::tribble(
+  ~id, ~treatment,                         ~dose_nCi, ~eta_val,
+  1L,  "63.09 nCi pure (eta = 0)",         63.0859,       0,
+  2L,  "63.09 nCi impure (eta = 1780)",    63.0859,    1780,
+  3L,  "600 nCi experimental (eta = 4444)", 600.0,     4444
+)
+
+pk_grid <- sort(unique(c(
+  0,
+  seq(0.005, 0.25, by = 0.005),
+  seq(0.3, 2, by = 0.1),
+  seq(2.5, 40, by = 0.5)
+)))
+
+sim_pk_list <- list()
+dose_pk_list <- list()
+
+for (i in seq_len(nrow(pk_scenarios))) {
+  amt_i <- pk_scenarios$dose_nCi[i] * nCpm
+  ev_i <- rxode2::et(amt = amt_i, time = 0, cmt = "central") |>
+    rxode2::et(amt = amt_i, time = 0, cmt = "inert_antibody") |>
+    rxode2::et(time = pk_grid, cmt = "central")
+  s_i <- rxode2::rxSolve(
+    ui_hom,
+    events = ev_i,
+    params = c(eta_impurity = pk_scenarios$eta_val[i]),
+    atol = 1e-12,
+    rtol = 1e-8,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  s_i$id <- pk_scenarios$id[i]
+  s_i$treatment <- pk_scenarios$treatment[i]
+  sim_pk_list[[i]] <- s_i
+  dose_pk_list[[i]] <- tibble::tibble(
+    id = pk_scenarios$id[i],
+    treatment = pk_scenarios$treatment[i],
+    time = 0,
+    amt = amt_i
+  )
+}
+
+sim_pk <- dplyr::bind_rows(sim_pk_list)
+dose_pk <- dplyr::bind_rows(dose_pk_list)
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+
+sim_nca <- sim_pk |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# High-dose receptor-saturated terminal half-life must match ln(2)/(kappa_c + lambda) = 4.08 days
+t_half_sat <- nca_wide$half.life[nca_wide$treatment == "600 nCi experimental (eta = 4444)"]
+stopifnot(abs(t_half_sat / (log(2) / (0.1 + 0.07)) - 1) < 0.05)
+
+nca_wide |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Treatment scenario" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "AUClast (nmol*day/L)" = auclast,
+    "AUCinf (nmol*day/L)" = aucinf.obs,
+    "Terminal t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(caption = "Simulated active 225Ac-DOTA-daratumumab plasma NCA metrics demonstrating target-mediated vs. receptor-saturated disposition.")
+```
+
+# Assumptions and deviations
+
+- **Non-singular damaged-cell receptor equations (code vs. main text)**: The
+  main-text equations for `fFD'` and `fAD'` contain the ratio `N / D`, which is
+  singular at `D(0) = 0`. Both packaged models implement the algebraically
+  equivalent, non-singular renormalized equations for `dF = fFD * D` and
+  `dA = fAD * D` derived in Supplementary Section S.1.1 (p. 2) and used in the
+  authors' published Mathematica notebooks (`02-Pure-drug.nb`,
+  `04-Impure-drug-Hetero.nb`), with `f_receptor_damaged_unbound` and `f_active_damaged`
+  recovered algebraically when `damaged_cells > 1e-15`.
+- **Amount-based plasma states and dual-bolus dosing**: To match standard
+  `nlmixr2lib` bolus dosing (`units$dosing = "pmol"`), the plasma ODEs are
+  written in amounts (`central = a * V`, `inert_antibody = b * V`,
+  `active_fragment = p * V`) rather than concentrations (`a`, `b`, `p`), with
+  concentrations computed as `Cc = central / vc`, etc. Co-injected inert
+  antibodies are handled via `f(inert_antibody) <- eta_impurity`; passing equal
+  `amt = A_i` (pmol active 225Ac) boluses to `central` and `inert_antibody`
+  automatically injects `A_i` pmol active and `eta_impurity * A_i` pmol inert
+  antibody. Setting `eta_impurity = 0` (or dosing `central` alone) simulates
+  pure radioconjugates.
+- **Omitted decoupled state (`pb`)**: The notebooks define an optional state
+  `pb` for decayed (inert) antibody fragments in plasma that does not appear in
+  the main-text equations and does not feed back into any other state; it is
+  omitted from the packaged ODEs.
+- **Bookkeeping toxicity state (`cum_blood_decay`)**: Cumulative unanchored
+  225Ac decays in blood (`d/dt(cum_blood_decay) = lambda_phy * (central + active_fragment)`,
+  matching `ActBlood` in `02-Pure-drug.nb`) are included directly as an ODE
+  state so bone-marrow toxicity (`Ablcr = 0.0175 pmol` = `230 nCi*day`) can be
+  inspected directly from `rxSolve()` output.
+- **Deterministic model (no IIV or residual error)**: Kuznetsov et al. (2024)
+  fitted parameters by minimizing sum of squared deviations on `log10` BLI
+  radiance and explored inter-mouse variability via uniform/log-uniform global
+  parameter sweeps across Table 1 and Table S.2 ranges rather than a mixed-effects
+  distribution. No IIV or residual-error parameters are fabricated.
+- **Numerical safeguards**: `total_cells_safe <- max(total_cells, 1e-30)` guards
+  the cross-fire denominator at extreme long-time underflow, and
+  `rho_ratio <- max(tumor_growth_rate / tumor_exp_growth_min, 1)` guards
+  `log(rho / rhom)` in the heterogeneous model against floating-point undershoot
+  below `rhom`. Neither alters trajectories in the physical domain.
+- **Literature currency**: Verified against the PMC Version of Record
+  (`PMC11562018.1`, published 2024-11-14) and all 34 supplementary files
+  including the authors' five Wolfram Mathematica notebooks.

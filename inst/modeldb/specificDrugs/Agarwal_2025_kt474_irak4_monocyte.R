@@ -46,6 +46,8 @@ Agarwal_2025_kt474_irak4_monocyte <- function() {
     notes = "Agarwal 2025 Results 'Subject Characteristics': 132 subjects dosed (72 in Part A, 40 female; 60 in Part B, 14 female), 101 received KT-474 and 31 placebo. The PD population was all treated subjects (N = 132). The PK-PD analysis set (paired concentration and IRAK4 records) is not tabulated; Figure 6 shows several hundred pooled points. Sex percentage is pooled over both parts (54 of 132)."
   )
 
+  paper_specific_compartments <- c("irak4_monocytecfb")
+
   ini({
     # IC50 is printed (Results 'PK-PD Relationship for IRAK4 Degradation in
     # Blood'); E0 is not. Under the printed equation the concentration that

@@ -26,5 +26,14 @@ example_models: TarnokiZach_2023_tb501_invitro.R
 notes: The basolateral volume is the well-mixed medium of the transport model; a separate
   sampling sub-volume (Tarnoki-Zach 2023 Equation 17, 110 uL) belongs to a sampling
   model and is not this parameter.
+former_names:
+- name: vao
+  now: v_apical_outer_leaflet
+  models: 1
+  step: short-names
+- name: vbo
+  now: v_basolateral_outer_leaflet
+  models: 1
+  step: short-names
 gloss: canonical transwell media volumes
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

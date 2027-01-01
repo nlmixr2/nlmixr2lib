@@ -19,11 +19,20 @@ Srimani_2022_ixazomib_diarrhea <- function() {
   )
 
   paper_specific_parameters <- c(
-    "b02",
-    "b11",
-    "b12",
-    "b21",
-    "b22"
+    "ldlogit_grade_ge2_prev0",
+    "logit_grade_ge1_prev1",
+    "ldlogit_grade_ge2_prev1",
+    "logit_grade_ge1_prev2",
+    "ldlogit_grade_ge2_prev2",
+    "ldlogit_grade_ge3_prev0",
+    "ldlogit_grade_ge3_prev1",
+    "ldlogit_grade_ge3_prev2",
+    "logit_grade_ge1_prev3",
+    "ldlogit_grade_ge2_prev3",
+    "ldlogit_grade_ge3_prev3",
+    "lk_time_g10",
+    "slp_aucwk_g0",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -79,7 +88,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
 
@@ -88,36 +97,36 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (Equation 14). With no drug,
     # time or covariate terms these reproduce Supplementary Equation S3.
-    b01 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
-    b02 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Table 3 B02 = 0.211
-    b03 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Table 3 B03 = 0.657
-    b11 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1 (unitless)") # Table 3 B11 = 0.677
-    b12 <- 1.99; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Table 3 B12 = 1.99
-    b13 <- 0.541; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Table 3 B13 = 0.541
-    b21 <- 1.94; label("Logit of moving from diarrhea grade 2 to grade >= 1 (unitless)") # Table 3 B21 = 1.94
-    b22 <- -1.92; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Table 3 B22 = -1.92
-    b23 <- 2.21; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Table 3 B23 = 2.21
-    b31 <- 3.63; label("Logit of moving from diarrhea grade 3 to grade >= 1; IMiD-exposed (unitless)") # Table 3 B31 = 3.63
-    b32 <- -2.15; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Table 3 B32 = -2.15
-    b33 <- -1.78; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Table 3 B33 = -1.78
+    logit_grade_ge1_prev0 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
+    ldlogit_grade_ge2_prev0 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Table 3 B02 = 0.211
+    ldlogit_grade_ge3_prev0 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Table 3 B03 = 0.657
+    logit_grade_ge1_prev1 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1 (unitless)") # Table 3 B11 = 0.677
+    ldlogit_grade_ge2_prev1 <- 1.99; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Table 3 B12 = 1.99
+    ldlogit_grade_ge3_prev1 <- 0.541; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Table 3 B13 = 0.541
+    logit_grade_ge1_prev2 <- 1.94; label("Logit of moving from diarrhea grade 2 to grade >= 1 (unitless)") # Table 3 B21 = 1.94
+    ldlogit_grade_ge2_prev2 <- -1.92; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Table 3 B22 = -1.92
+    ldlogit_grade_ge3_prev2 <- 2.21; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Table 3 B23 = 2.21
+    logit_grade_ge1_prev3 <- 3.63; label("Logit of moving from diarrhea grade 3 to grade >= 1; IMiD-exposed (unitless)") # Table 3 B31 = 3.63
+    ldlogit_grade_ge2_prev3 <- -2.15; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Table 3 B32 = -2.15
+    ldlogit_grade_ge3_prev3 <- -1.78; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Table 3 B33 = -1.78
 
     # Explicit time effects. Table 3 prints the slow
     # time-effect magnitude on the log scale (exp(2.25) = 9.49 log OR) and
     # the rate constant in log 1/h (exp(-10.4) * 168 = 0.0051/week).
     lemax_time_g10 <- 2.25; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0; log of log-odds units (unitless)") # Table 3 P1|0T = 2.25 (9.52 log OR)
     lk_time_g10 <- -10.4; label("Log rate constant of the slow time effect on recovery from grade 1 (1/h)") # Table 3 K1|0T = -10.4 (0.00532/week)
-    e_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (unitless)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
+    cov_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (unitless)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
 
     # Ixazomib exposure and covariate effects.
     slp_aucwk_g0 <- 0.000715; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (1/(ng*h/mL))") # Table 3 SLP0 = 0.000715 (0.715 per ug*h/mL)
-    e_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (unitless)") # Table 3 B3x (PIMID) = -2.87
+    cov_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (unitless)") # Table 3 B3x (PIMID) = -2.87
 
     # Random intercepts on b<i>1, diagonal; Table 3 prints the variance
     # (sqrt(1.86) = 1.364 -> 136%CV).
-    etab01 ~ 1.86 # Table 3 eta0 = 1.86 (136%CV)
-    etab11 ~ 3.72 # Table 3 eta1 = 3.72 (193%CV)
-    etab21 ~ 3.24 # Table 3 eta2 = 3.24 (180%CV)
-    etab31 ~ 2.74 # Table 3 eta3 = 2.74 (165%CV)
+    etalogit_grade_ge1_prev0 ~ 1.86 # Table 3 eta0 = 1.86 (136%CV)
+    etalogit_grade_ge1_prev1 ~ 3.72 # Table 3 eta1 = 3.72 (193%CV)
+    etalogit_grade_ge1_prev2 ~ 3.24 # Table 3 eta2 = 3.24 (180%CV)
+    etalogit_grade_ge1_prev3 ~ 2.74 # Table 3 eta3 = 2.74 (165%CV)
   })
 
   model({
@@ -128,7 +137,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -159,25 +168,25 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # this placement it reproduces the paper's 1-year prevalences (see the
     # vignette).
     time_g10 <- exp(lemax_time_g10) * (1 - exp(-exp(lk_time_g10) * t))
-    week1_g01 <- e_week1_g01 * (t <= 168)
+    week1_g01 <- cov_week1_g01 * (t <= 168)
 
     # Cumulative logits by current grade (Equation 14)
-    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk
+    lg0 <- logit_grade_ge1_prev0 + etalogit_grade_ge1_prev0 + slp_aucwk_g0 * aucwk
     lg0_ge1 <- lg0 + week1_g01
-    lg0_ge2 <- lg0 - exp(b02)
-    lg0_ge3 <- lg0_ge2 - exp(b03)
+    lg0_ge2 <- lg0 - exp(ldlogit_grade_ge2_prev0)
+    lg0_ge3 <- lg0_ge2 - exp(ldlogit_grade_ge3_prev0)
 
-    lg1 <- b11 + etab11
-    lg1_ge2 <- lg1 - exp(b12)
-    lg1_ge3 <- lg1_ge2 - exp(b13)
+    lg1 <- logit_grade_ge1_prev1 + etalogit_grade_ge1_prev1
+    lg1_ge2 <- lg1 - exp(ldlogit_grade_ge2_prev1)
+    lg1_ge3 <- lg1_ge2 - exp(ldlogit_grade_ge3_prev1)
 
-    lg2 <- b21 + etab21
-    lg2_ge2 <- lg2 - exp(b22)
-    lg2_ge3 <- lg2_ge2 - exp(b23)
+    lg2 <- logit_grade_ge1_prev2 + etalogit_grade_ge1_prev2
+    lg2_ge2 <- lg2 - exp(ldlogit_grade_ge2_prev2)
+    lg2_ge3 <- lg2_ge2 - exp(ldlogit_grade_ge3_prev2)
 
-    lg3 <- b31 + etab31 + e_imidnaive_b3 * (1 - PRIOR_IMMUNOMODULATORY_DRUG)
-    lg3_ge2 <- lg3 - exp(b32)
-    lg3_ge3 <- lg3_ge2 - exp(b33)
+    lg3 <- logit_grade_ge1_prev3 + etalogit_grade_ge1_prev3 + cov_imidnaive_b3 * (1 - PRIOR_IMMUNOMODULATORY_DRUG)
+    lg3_ge2 <- lg3 - exp(ldlogit_grade_ge2_prev3)
+    lg3_ge3 <- lg3_ge2 - exp(ldlogit_grade_ge3_prev3)
 
     # Transition probabilities p<from><to>; each row sums to 1.
     p00 <- 1 - expit(lg0_ge1)

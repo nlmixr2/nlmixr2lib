@@ -1,0 +1,16 @@
+names:
+- k_nteff_dteff
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_nteff_dteff: Differentiation rate constant of non-dividing into dividing effector T cells.
+example_models:
+- Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp.R
+- Yamada_2025_oncolyticVirus_mouse_qsp.R
+former_names:
+- name: kdif
+  now: k_nteff_dteff
+  models: 2
+  step: grandfathered-list
+gloss: effector T-cell differentiation rate constant
+section: Parameters shared within one model lineage

@@ -89,6 +89,8 @@ Bustion_2025_tbaj876_rabbit <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmaxpc", "lmaxpc_m3")
+
   ini({
     # Rabbit plasma PK (Bustion 2025 Table 1, TBAJ-876 column; footnote c: two
     # compartments, saturated elimination, 2 transit compartments, metabolite

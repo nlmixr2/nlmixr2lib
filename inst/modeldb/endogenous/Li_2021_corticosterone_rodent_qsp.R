@@ -60,72 +60,34 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     "cort_gr_nuc"
   )
   paper_specific_parameters <- c(
-    "ce",
-    "cm",
-    "k1be",
-    "k1bm",
-    "k1de",
-    "k1dm",
-    "k1ie",
-    "k1im",
-    "k2be",
-    "k2bm",
-    "k2de",
-    "k2dm",
-    "k2te",
-    "k2tm",
-    "k3de",
-    "k3dm",
-    "k3te",
-    "k3tm",
-    "k4be",
-    "k4bm",
-    "k4de",
-    "k4dm",
-    "k5be",
-    "k5bm",
-    "k5de",
-    "k5dm",
-    "k5te",
-    "k5tm",
-    "k6de",
-    "k6dm",
-    "k6pe",
-    "k6pm",
-    "k6te",
-    "k6tm",
-    "k7de",
-    "k7dm",
-    "k7pe",
-    "k7pm",
-    "kdv1",
-    "kdv2",
+    "ki_transcription_per_cry_shell",
+    "ki_transcription_per_cry_core",
+    "k_per_cry_shell_nuc_per_cry_shell",
+    "k_per_cry_core_nuc_per_cry_core",
+    "k_nuc_per_cry_shell_per_cry_shell",
+    "k_nuc_per_cry_core_per_cry_core",
+    "k_bmal1_shell_nuc_bmal1_shell",
+    "k_bmal1_core_nuc_bmal1_core",
+    "k_nuc_bmal1_shell_clock_bmal1_shell",
+    "k_nuc_bmal1_core_clock_bmal1_core",
+    "k_nuc_bmal1_shell_bmal1_shell",
+    "k_nuc_bmal1_core_bmal1_core",
+    "k_clock_bmal1_shell_nuc_bmal1_shell",
+    "k_clock_bmal1_core_nuc_bmal1_core",
     "kinh_acth",
     "kinh_crh",
-    "kl",
-    "kvs1",
-    "kvs2",
     "light_sensitivity",
     "n_subunits_core",
     "n_subunits_shell",
-    "pe",
-    "pm",
-    "re",
-    "rm",
-    "sc1",
-    "sc2",
-    "sc3",
-    "sc4",
-    "sc5",
-    "sc6",
-    "sc7",
-    "v1be",
-    "v1bm",
-    "v4be",
-    "v4bm",
-    "vc1",
-    "vc2",
-    "vcoe"
+    "sf_time_per_cry_mrna_shell",
+    "sf_time_per_cry_shell",
+    "sf_time_nuc_per_cry_shell",
+    "sf_time_bmal1_mrna_shell",
+    "sf_time_bmal1_shell",
+    "sf_time_nuc_bmal1_shell",
+    "sf_time_clock_bmal1_shell",
+    "coef_vip_coupling_core",
+    "coef_vip_coupling_shell"
   )
 
   units <- list(
@@ -320,41 +282,41 @@ Li_2021_corticosterone_rodent_qsp <- function() {
 
     # --- Light input and VIP coupling into the SCN core (Eq. 2, 9).
     light_sensitivity <- fixed(0.25) ; label("Light sensitivity of the SCN core, coupling strength (unitless)")  # Table 1 #8 vl(*) = 0.25; code link(1) = 0.25
-    kl <- fixed(50) ; label("Michaelis constant of the light input, relative to daytime LIGHT = 1 (unitless)")  # Table 1 #9 Kl(*) = 50; code K_l = 2 with lis = 0.04 is the same saturation (0.04/2.04 = 1/51)
-    vc1 <- fixed(0.1) ; label("VIP coupling strength in the core (unitless)")  # Table 1 #4 vc1(*) = 0.1; code pin3(4)
-    cm <- fixed(1) ; label("Hill coefficient of the VIP activation in the core (unitless)")  # Table 1 #5 cm(*) = 1; code pin3(5)
-    kvs1 <- fixed(1.5) ; label("VIP synthesis rate (1/h)")  # Table 1 #28 kvs1(*) = 1.5; code pin3(6)
-    kdv1 <- fixed(1.5) ; label("VIP degradation rate (1/h)")  # Table 1 #29 kdv1(*) = 1.5; code pin3(7)
+    km_light <- fixed(50) ; label("Michaelis constant of the light input, relative to daytime LIGHT = 1 (unitless)")  # Table 1 #9 Kl(*) = 50; code K_l = 2 with lis = 0.04 is the same saturation (0.04/2.04 = 1/51)
+    coef_vip_coupling_core <- fixed(0.1) ; label("VIP coupling strength in the core (unitless)")  # Table 1 #4 vc1(*) = 0.1; code pin3(4)
+    hill_vip_core <- fixed(1) ; label("Hill coefficient of the VIP activation in the core (unitless)")  # Table 1 #5 cm(*) = 1; code pin3(5)
+    ksyn_vip <- fixed(1.5) ; label("VIP synthesis rate (1/h)")  # Table 1 #28 kvs1(*) = 1.5; code pin3(6)
+    kdeg_vip <- fixed(1.5) ; label("VIP degradation rate (1/h)")  # Table 1 #29 kdv1(*) = 1.5; code pin3(7)
 
     # --- SCN core clock (Eqs. 2-8). Code: Becker-Weimann 2004 constant x f,
     #     f = 1.02; Table 1 prints the product rounded.
-    v1bm <- fixed(9.18) ; label("Core maximal rate of Per/Cry transcription (nM/h)")  # Table 1 #1 v1bm = 9.18; code 9 x 1.02
-    k1bm <- fixed(1.02) ; label("Core Michaelis constant of Per/Cry transcription (nM)")  # Table 1 #2 k1bm = 1.02; code 1 x 1.02
-    k1im <- fixed(0.5712) ; label("Core inhibition constant of Per/Cry transcription (nM)")  # Table 1 #3 k1im = 0.57; code 0.56 x 1.02 = 0.5712
-    pm <- fixed(8) ; label("Core Hill coefficient of Per/Cry transcription inhibition (unitless)")  # Table 1 #6 pm = 8; code po = 8
-    k1dm <- fixed(0.1224) ; label("Core Per/Cry mRNA degradation rate (1/h)")  # Table 1 #7 k1dm = 0.12; code 0.12 x 1.02 = 0.1224
-    k2bm <- fixed(0.306) ; label("Core PER/CRY complex formation rate (1/(nM*h))")  # Table 1 #10 k2bm = 0.31; code 0.3 x 1.02 = 0.306
+    vmax_transcription_per_cry_core <- fixed(9.18) ; label("Core maximal rate of Per/Cry transcription (nM/h)")  # Table 1 #1 v1bm = 9.18; code 9 x 1.02
+    km_transcription_per_cry_core <- fixed(1.02) ; label("Core Michaelis constant of Per/Cry transcription (nM)")  # Table 1 #2 k1bm = 1.02; code 1 x 1.02
+    ki_transcription_per_cry_core <- fixed(0.5712) ; label("Core inhibition constant of Per/Cry transcription (nM)")  # Table 1 #3 k1im = 0.57; code 0.56 x 1.02 = 0.5712
+    hill_inhibition_core_per_cry <- fixed(8) ; label("Core Hill coefficient of Per/Cry transcription inhibition (unitless)")  # Table 1 #6 pm = 8; code po = 8
+    kdeg_per_cry_mrna_core <- fixed(0.1224) ; label("Core Per/Cry mRNA degradation rate (1/h)")  # Table 1 #7 k1dm = 0.12; code 0.12 x 1.02 = 0.1224
+    ksyn_per_cry_core <- fixed(0.306) ; label("Core PER/CRY complex formation rate (1/(nM*h))")  # Table 1 #10 k2bm = 0.31; code 0.3 x 1.02 = 0.306
     n_subunits_core <- fixed(2) ; label("Core number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #11 qm = 2; code qo = 2
-    k2dm <- fixed(0.051) ; label("Core cytoplasmic PER/CRY degradation rate (1/h)")  # Table 1 #12 k2dm = 0.05; code 0.05 x 1.02 = 0.051
-    k2tm <- fixed(0.2448) ; label("Core PER/CRY nuclear import rate (1/h)")  # Table 1 #13 k2tm = 0.24; code 0.24 x 1.02 = 0.2448
-    k3tm <- fixed(0.0204) ; label("Core PER/CRY nuclear export rate (1/h)")  # Table 1 #14 k3tm = 0.02; code 0.02 x 1.02 = 0.0204
-    k3dm <- fixed(0.1224) ; label("Core nuclear PER/CRY degradation rate (1/h)")  # Table 1 #15 k3dm = 0.12; code 0.12 x 1.02 = 0.1224
-    v4bm <- fixed(3.672) ; label("Core maximal rate of Bmal1 transcription (nM/h)")  # Table 1 #16 v4bm = 3.67; code 3.6 x 1.02 = 3.672
-    k4bm <- fixed(2.2032) ; label("Core Michaelis constant of Bmal1 transcription (nM^3)")  # Table 1 #17 k4bm = 2.2; code 2.16 x 1.02 = 2.2032
-    rm <- fixed(3) ; label("Core Hill coefficient of Bmal1 transcription activation (unitless)")  # Table 1 #18 rm = 3; code ro = 3
-    k4dm <- fixed(0.765) ; label("Core Bmal1 mRNA degradation rate (1/h)")  # Table 1 #19 k4dm = 0.77; code 0.75 x 1.02 = 0.765
-    k5bm <- fixed(0.2448) ; label("Core BMAL1 translation rate (1/h)")  # Table 1 #20 k5bm = 0.24; code 0.24 x 1.02 = 0.2448
-    k5dm <- fixed(0.0612) ; label("Core cytoplasmic BMAL1 degradation rate (1/h)")  # Table 1 #21 k5dm = 0.06; code 0.06 x 1.02 = 0.0612
-    k5tm <- fixed(0.459) ; label("Core BMAL1 nuclear import rate (1/h)")  # Table 1 #22 k5tm = 0.46; code 0.45 x 1.02 = 0.459
-    k6tm <- fixed(0.0612) ; label("Core BMAL1 nuclear export rate (1/h)")  # Table 1 #23 k6tm = 0.06; code 0.06 x 1.02 = 0.0612
-    k6dm <- fixed(0.1224) ; label("Core nuclear BMAL1 degradation rate (1/h)")  # Table 1 #24 k6dm = 0.12; code 0.12 x 1.02 = 0.1224
-    k6pm <- fixed(0.0918) ; label("Core CLOCK/BMAL1 activation rate (1/h)")  # Table 1 #25 k6pm = 0.09; code 0.09 x 1.02 = 0.0918
-    k7pm <- fixed(0.00306) ; label("Core CLOCK/BMAL1 deactivation rate (1/h)")  # Table 1 #26 k7pm = 0.003; code 0.003 x 1.02 = 0.00306
-    k7dm <- fixed(0.00918) ; label("Core CLOCK/BMAL1 degradation rate (1/h)")  # Table 1 #27 k7dm = 0.01; code 0.009 x 1.02 = 0.00918
+    kdeg_per_cry_core <- fixed(0.051) ; label("Core cytoplasmic PER/CRY degradation rate (1/h)")  # Table 1 #12 k2dm = 0.05; code 0.05 x 1.02 = 0.051
+    k_per_cry_core_nuc_per_cry_core <- fixed(0.2448) ; label("Core PER/CRY nuclear import rate (1/h)")  # Table 1 #13 k2tm = 0.24; code 0.24 x 1.02 = 0.2448
+    k_nuc_per_cry_core_per_cry_core <- fixed(0.0204) ; label("Core PER/CRY nuclear export rate (1/h)")  # Table 1 #14 k3tm = 0.02; code 0.02 x 1.02 = 0.0204
+    kdeg_nuc_per_cry_core <- fixed(0.1224) ; label("Core nuclear PER/CRY degradation rate (1/h)")  # Table 1 #15 k3dm = 0.12; code 0.12 x 1.02 = 0.1224
+    vmax_transcription_bmal1_core <- fixed(3.672) ; label("Core maximal rate of Bmal1 transcription (nM/h)")  # Table 1 #16 v4bm = 3.67; code 3.6 x 1.02 = 3.672
+    km_transcription_bmal1_core <- fixed(2.2032) ; label("Core Michaelis constant of Bmal1 transcription (nM^3)")  # Table 1 #17 k4bm = 2.2; code 2.16 x 1.02 = 2.2032
+    hill_transcription_bmal1_core <- fixed(3) ; label("Core Hill coefficient of Bmal1 transcription activation (unitless)")  # Table 1 #18 rm = 3; code ro = 3
+    kdeg_bmal1_mrna_core <- fixed(0.765) ; label("Core Bmal1 mRNA degradation rate (1/h)")  # Table 1 #19 k4dm = 0.77; code 0.75 x 1.02 = 0.765
+    ksyn_bmal1_core <- fixed(0.2448) ; label("Core BMAL1 translation rate (1/h)")  # Table 1 #20 k5bm = 0.24; code 0.24 x 1.02 = 0.2448
+    kdeg_bmal1_core <- fixed(0.0612) ; label("Core cytoplasmic BMAL1 degradation rate (1/h)")  # Table 1 #21 k5dm = 0.06; code 0.06 x 1.02 = 0.0612
+    k_bmal1_core_nuc_bmal1_core <- fixed(0.459) ; label("Core BMAL1 nuclear import rate (1/h)")  # Table 1 #22 k5tm = 0.46; code 0.45 x 1.02 = 0.459
+    k_nuc_bmal1_core_bmal1_core <- fixed(0.0612) ; label("Core BMAL1 nuclear export rate (1/h)")  # Table 1 #23 k6tm = 0.06; code 0.06 x 1.02 = 0.0612
+    kdeg_nuc_bmal1_core <- fixed(0.1224) ; label("Core nuclear BMAL1 degradation rate (1/h)")  # Table 1 #24 k6dm = 0.12; code 0.12 x 1.02 = 0.1224
+    k_nuc_bmal1_core_clock_bmal1_core <- fixed(0.0918) ; label("Core CLOCK/BMAL1 activation rate (1/h)")  # Table 1 #25 k6pm = 0.09; code 0.09 x 1.02 = 0.0918
+    k_clock_bmal1_core_nuc_bmal1_core <- fixed(0.00306) ; label("Core CLOCK/BMAL1 deactivation rate (1/h)")  # Table 1 #26 k7pm = 0.003; code 0.003 x 1.02 = 0.00306
+    kdeg_clock_bmal1_core <- fixed(0.00918) ; label("Core CLOCK/BMAL1 degradation rate (1/h)")  # Table 1 #27 k7dm = 0.01; code 0.009 x 1.02 = 0.00918
 
     # --- VIP coupling into the SCN shell (Eq. 10).
-    vc2 <- fixed(1.0126) ; label("VIP coupling strength in the shell (1/nM^2)")  # Table 1 #33 vc2(*) = 1.01; code link(2) = 1.0126
-    ce <- fixed(3.0919) ; label("Hill coefficient of the VIP activation in the shell (unitless)")  # Table 1 #34 ce(*) = 3; code pin3(9) = 3.0919
+    coef_vip_coupling_shell <- fixed(1.0126) ; label("VIP coupling strength in the shell (1/nM^2)")  # Table 1 #33 vc2(*) = 1.01; code link(2) = 1.0126
+    hill_vip_shell <- fixed(3.0919) ; label("Hill coefficient of the VIP activation in the shell (unitless)")  # Table 1 #34 ce(*) = 3; code pin3(9) = 3.0919
 
     # --- SCN shell clock (Eqs. 10-16). Code: Becker-Weimann 2004 constant x
     #     g, g = 1.036, and each right-hand side multiplied by its own time
@@ -362,42 +324,42 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     #     rounded; that fold cannot represent the code because k2te and
     #     k3te appear in Eqs. 11 and 12 with different factors and k1be,
     #     k1ie, k4be sit inside saturable terms. The code form is used.
-    v1be <- fixed(9.324) ; label("Shell maximal rate of Per/Cry transcription, before the time scale sc1 (nM/h)")  # code 9 x 1.036 = 9.324; Table 1 #30 v1be = 10.26 = 9.324 x sc1 1.1
-    k1be <- fixed(1.036) ; label("Shell Michaelis constant of Per/Cry transcription (nM)")  # code 1 x 1.036; Table 1 #31 k1be = 1.14 (x 1.1 folded)
-    k1ie <- fixed(0.58016) ; label("Shell inhibition constant of Per/Cry transcription (nM)")  # code 0.56 x 1.036 = 0.58016; Table 1 #32 k1ie = 0.64 (x 1.1 folded)
-    pe <- fixed(8) ; label("Shell Hill coefficient of Per/Cry transcription inhibition (unitless)")  # code pe = po = 8; Table 1 #35 prints pe = 9 (see vignette)
-    k1de <- fixed(0.12432) ; label("Shell Per/Cry mRNA degradation rate, before the time scale sc1 (1/h)")  # code 0.12 x 1.036; Table 1 #36 k1de = 0.14 (x sc1)
-    k2be <- fixed(0.3108) ; label("Shell PER/CRY complex formation rate, before the time scale sc2 (1/(nM*h))")  # code 0.3 x 1.036; Table 1 #37 k2be = 0.34 (x sc2)
+    vmax_transcription_per_cry_shell <- fixed(9.324) ; label("Shell maximal rate of Per/Cry transcription, before the time scale sc1 (nM/h)")  # code 9 x 1.036 = 9.324; Table 1 #30 v1be = 10.26 = 9.324 x sc1 1.1
+    km_transcription_per_cry_shell <- fixed(1.036) ; label("Shell Michaelis constant of Per/Cry transcription (nM)")  # code 1 x 1.036; Table 1 #31 k1be = 1.14 (x 1.1 folded)
+    ki_transcription_per_cry_shell <- fixed(0.58016) ; label("Shell inhibition constant of Per/Cry transcription (nM)")  # code 0.56 x 1.036 = 0.58016; Table 1 #32 k1ie = 0.64 (x 1.1 folded)
+    hill_inhibition_shell_per_cry <- fixed(8) ; label("Shell Hill coefficient of Per/Cry transcription inhibition (unitless)")  # code pe = po = 8; Table 1 #35 prints pe = 9 (see vignette)
+    kdeg_per_cry_mrna_shell <- fixed(0.12432) ; label("Shell Per/Cry mRNA degradation rate, before the time scale sc1 (1/h)")  # code 0.12 x 1.036; Table 1 #36 k1de = 0.14 (x sc1)
+    ksyn_per_cry_shell <- fixed(0.3108) ; label("Shell PER/CRY complex formation rate, before the time scale sc2 (1/(nM*h))")  # code 0.3 x 1.036; Table 1 #37 k2be = 0.34 (x sc2)
     n_subunits_shell <- fixed(2) ; label("Shell number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #38 qe = 2; code qo = 2
-    k2de <- fixed(0.0518) ; label("Shell cytoplasmic PER/CRY degradation rate, before the time scale sc2 (1/h)")  # code 0.05 x 1.036; Table 1 #39 k2de = 0.06 (x sc2)
-    k2te <- fixed(0.24864) ; label("Shell PER/CRY nuclear import rate, before the time scale sc2/sc3 (1/h)")  # code 0.24 x 1.036; Table 1 #40 k2te = 0.27 (x sc2)
-    k3te <- fixed(0.02072) ; label("Shell PER/CRY nuclear export rate, before the time scale sc2/sc3 (1/h)")  # code 0.02 x 1.036; Table 1 #41 k3te = 0.02
-    k3de <- fixed(0.12432) ; label("Shell nuclear PER/CRY degradation rate, before the time scale sc3 (1/h)")  # code 0.12 x 1.036; Table 1 #42 k3de = 0.13 (x sc3 1.05)
-    v4be <- fixed(3.7296) ; label("Shell maximal rate of Bmal1 transcription, before the time scale sc4 (nM/h)")  # code 3.6 x 1.036; Table 1 #43 v4be = 4.1 (x sc4)
-    k4be <- fixed(2.23776) ; label("Shell Michaelis constant of Bmal1 transcription (nM^3)")  # code 2.16 x 1.036; Table 1 #44 k4be = 2.46 (x 1.1 folded)
-    re <- fixed(3) ; label("Shell Hill coefficient of Bmal1 transcription activation (unitless)")  # Table 1 #45 re = 3; code ro = 3
-    k4de <- fixed(0.777) ; label("Shell Bmal1 mRNA degradation rate, before the time scale sc4 (1/h)")  # code 0.75 x 1.036; Table 1 #46 k4de = 0.85 (x sc4)
-    k5be <- fixed(0.24864) ; label("Shell BMAL1 translation rate, before the time scale sc5 (1/h)")  # code 0.24 x 1.036; Table 1 #47 k5be = 0.27 (x sc5)
-    k5de <- fixed(0.06216) ; label("Shell cytoplasmic BMAL1 degradation rate, before the time scale sc5 (1/h)")  # code 0.06 x 1.036; Table 1 #48 k5de = 0.07 (x sc5)
-    k5te <- fixed(0.4662) ; label("Shell BMAL1 nuclear import rate, before the time scale sc5/sc6 (1/h)")  # code 0.45 x 1.036; Table 1 #49 k5te = 0.51 (x sc5)
-    k6te <- fixed(0.06216) ; label("Shell BMAL1 nuclear export rate, before the time scale sc5/sc6 (1/h)")  # code 0.06 x 1.036; Table 1 #50 k6te = 0.07 (x sc5)
-    k6de <- fixed(0.12432) ; label("Shell nuclear BMAL1 degradation rate, before the time scale sc6 (1/h)")  # code 0.12 x 1.036; Table 1 #51 k6de = 0.14 (x sc6)
-    k6pe <- fixed(0.09324) ; label("Shell CLOCK/BMAL1 activation rate, before the time scale sc6/sc7 (1/h)")  # code 0.09 x 1.036; Table 1 #52 k6pe = 0.1 (x sc6)
-    k7pe <- fixed(0.003108) ; label("Shell CLOCK/BMAL1 deactivation rate, before the time scale sc6/sc7 (1/h)")  # code 0.003 x 1.036; Table 1 #53 k7pe = 0.003
-    k7de <- fixed(0.009324) ; label("Shell CLOCK/BMAL1 degradation rate, before the time scale sc7 (1/h)")  # code 0.009 x 1.036; Table 1 #54 k7de = 0.01 (x sc7)
-    sc1 <- fixed(1.1) ; label("Time scale of the shell Per/Cry mRNA equation (unitless)")  # code pin3(10) = 1.1 (not printed in the paper)
-    sc2 <- fixed(1.1) ; label("Time scale of the shell PER/CRY equation (unitless)")  # code pin3(11) = 1.1 (not printed in the paper)
-    sc3 <- fixed(1.05) ; label("Time scale of the shell nuclear PER/CRY equation (unitless)")  # code pin3(12) = 1.05 (not printed in the paper)
-    sc4 <- fixed(1.1) ; label("Time scale of the shell Bmal1 mRNA equation (unitless)")  # code pin3(13) = 1.1 (not printed in the paper)
-    sc5 <- fixed(1.1) ; label("Time scale of the shell BMAL1 equation (unitless)")  # code pin3(14) = 1.1 (not printed in the paper)
-    sc6 <- fixed(1.1) ; label("Time scale of the shell nuclear BMAL1 equation (unitless)")  # code pin3(15) = 1.1 (not printed in the paper)
-    sc7 <- fixed(1.1) ; label("Time scale of the shell CLOCK/BMAL1 equation (unitless)")  # code pin3(16) = 1.1 (not printed in the paper)
+    kdeg_per_cry_shell <- fixed(0.0518) ; label("Shell cytoplasmic PER/CRY degradation rate, before the time scale sc2 (1/h)")  # code 0.05 x 1.036; Table 1 #39 k2de = 0.06 (x sc2)
+    k_per_cry_shell_nuc_per_cry_shell <- fixed(0.24864) ; label("Shell PER/CRY nuclear import rate, before the time scale sc2/sc3 (1/h)")  # code 0.24 x 1.036; Table 1 #40 k2te = 0.27 (x sc2)
+    k_nuc_per_cry_shell_per_cry_shell <- fixed(0.02072) ; label("Shell PER/CRY nuclear export rate, before the time scale sc2/sc3 (1/h)")  # code 0.02 x 1.036; Table 1 #41 k3te = 0.02
+    kdeg_nuc_per_cry_shell <- fixed(0.12432) ; label("Shell nuclear PER/CRY degradation rate, before the time scale sc3 (1/h)")  # code 0.12 x 1.036; Table 1 #42 k3de = 0.13 (x sc3 1.05)
+    vmax_transcription_bmal1_shell <- fixed(3.7296) ; label("Shell maximal rate of Bmal1 transcription, before the time scale sc4 (nM/h)")  # code 3.6 x 1.036; Table 1 #43 v4be = 4.1 (x sc4)
+    km_transcription_bmal1_shell <- fixed(2.23776) ; label("Shell Michaelis constant of Bmal1 transcription (nM^3)")  # code 2.16 x 1.036; Table 1 #44 k4be = 2.46 (x 1.1 folded)
+    hill_transcription_bmal1_shell <- fixed(3) ; label("Shell Hill coefficient of Bmal1 transcription activation (unitless)")  # Table 1 #45 re = 3; code ro = 3
+    kdeg_bmal1_mrna_shell <- fixed(0.777) ; label("Shell Bmal1 mRNA degradation rate, before the time scale sc4 (1/h)")  # code 0.75 x 1.036; Table 1 #46 k4de = 0.85 (x sc4)
+    ksyn_bmal1_shell <- fixed(0.24864) ; label("Shell BMAL1 translation rate, before the time scale sc5 (1/h)")  # code 0.24 x 1.036; Table 1 #47 k5be = 0.27 (x sc5)
+    kdeg_bmal1_shell <- fixed(0.06216) ; label("Shell cytoplasmic BMAL1 degradation rate, before the time scale sc5 (1/h)")  # code 0.06 x 1.036; Table 1 #48 k5de = 0.07 (x sc5)
+    k_bmal1_shell_nuc_bmal1_shell <- fixed(0.4662) ; label("Shell BMAL1 nuclear import rate, before the time scale sc5/sc6 (1/h)")  # code 0.45 x 1.036; Table 1 #49 k5te = 0.51 (x sc5)
+    k_nuc_bmal1_shell_bmal1_shell <- fixed(0.06216) ; label("Shell BMAL1 nuclear export rate, before the time scale sc5/sc6 (1/h)")  # code 0.06 x 1.036; Table 1 #50 k6te = 0.07 (x sc5)
+    kdeg_nuc_bmal1_shell <- fixed(0.12432) ; label("Shell nuclear BMAL1 degradation rate, before the time scale sc6 (1/h)")  # code 0.12 x 1.036; Table 1 #51 k6de = 0.14 (x sc6)
+    k_nuc_bmal1_shell_clock_bmal1_shell <- fixed(0.09324) ; label("Shell CLOCK/BMAL1 activation rate, before the time scale sc6/sc7 (1/h)")  # code 0.09 x 1.036; Table 1 #52 k6pe = 0.1 (x sc6)
+    k_clock_bmal1_shell_nuc_bmal1_shell <- fixed(0.003108) ; label("Shell CLOCK/BMAL1 deactivation rate, before the time scale sc6/sc7 (1/h)")  # code 0.003 x 1.036; Table 1 #53 k7pe = 0.003
+    kdeg_clock_bmal1_shell <- fixed(0.009324) ; label("Shell CLOCK/BMAL1 degradation rate, before the time scale sc7 (1/h)")  # code 0.009 x 1.036; Table 1 #54 k7de = 0.01 (x sc7)
+    sf_time_per_cry_mrna_shell <- fixed(1.1) ; label("Time scale of the shell Per/Cry mRNA equation (unitless)")  # code pin3(10) = 1.1 (not printed in the paper)
+    sf_time_per_cry_shell <- fixed(1.1) ; label("Time scale of the shell PER/CRY equation (unitless)")  # code pin3(11) = 1.1 (not printed in the paper)
+    sf_time_nuc_per_cry_shell <- fixed(1.05) ; label("Time scale of the shell nuclear PER/CRY equation (unitless)")  # code pin3(12) = 1.05 (not printed in the paper)
+    sf_time_bmal1_mrna_shell <- fixed(1.1) ; label("Time scale of the shell Bmal1 mRNA equation (unitless)")  # code pin3(13) = 1.1 (not printed in the paper)
+    sf_time_bmal1_shell <- fixed(1.1) ; label("Time scale of the shell BMAL1 equation (unitless)")  # code pin3(14) = 1.1 (not printed in the paper)
+    sf_time_nuc_bmal1_shell <- fixed(1.1) ; label("Time scale of the shell nuclear BMAL1 equation (unitless)")  # code pin3(15) = 1.1 (not printed in the paper)
+    sf_time_clock_bmal1_shell <- fixed(1.1) ; label("Time scale of the shell CLOCK/BMAL1 equation (unitless)")  # code pin3(16) = 1.1 (not printed in the paper)
 
     # --- AVP release by the shell and its coupling into the HPA axis
     #     (Eqs. 17-18).
-    kvs2 <- fixed(1) ; label("AVP synthesis rate (1/h)")  # Table 1 #55 kvs2(*) = 1; code 'z(10) - AVP'
-    kdv2 <- fixed(1) ; label("AVP degradation rate (1/h)")  # Table 1 #56 kdv2(*) = 1; code 'z(10) - AVP'
-    vcoe <- fixed(0.85) ; label("AVP coupling strength of the HPA axis (unitless)")  # Table 1 #61 vcoe(*) = 0.85; code link(3) = 0.85
+    ksyn_avp <- fixed(1) ; label("AVP synthesis rate (1/h)")  # Table 1 #55 kvs2(*) = 1; code 'z(10) - AVP'
+    kdeg_avp <- fixed(1) ; label("AVP degradation rate (1/h)")  # Table 1 #56 kdv2(*) = 1; code 'z(10) - AVP'
+    emax_avp_crh_degradation <- fixed(0.85) ; label("AVP coupling strength of the HPA axis (unitless)")  # Table 1 #61 vcoe(*) = 0.85; code link(3) = 0.85
     hill_avp <- fixed(3) ; label("Hill coefficient of the AVP activation of CRH degradation (unitless)")  # Table 1 #62 s(*) = 3; code AVP.^3
 
     # --- HPA axis (Eqs. 18-20), Rao and Androulakis 2019 constants.
@@ -428,42 +390,42 @@ Li_2021_corticosterone_rodent_qsp <- function() {
 
   model({
     # Light input (Eq. 1 and the saturable photoreceptor term of Eq. 2).
-    light_drive <- light_sensitivity * LIGHT / (LIGHT + kl)
+    light_drive <- light_sensitivity * LIGHT / (LIGHT + km_light)
 
     # SCN core clock (Eqs. 2-8) and VIP release (Eq. 9).
-    d/dt(per_cry_mrna_core) <- v1bm * (clock_bmal1_core + vc1 * vip^cm) /
-      (k1bm * (1 + (nuc_per_cry_core / k1im)^pm) + clock_bmal1_core + vc1 * vip^cm) -
-      k1dm * per_cry_mrna_core + light_drive
-    d/dt(per_cry_core) <- k2bm * per_cry_mrna_core^n_subunits_core - k2dm * per_cry_core -
-      k2tm * per_cry_core + k3tm * nuc_per_cry_core
-    d/dt(nuc_per_cry_core) <- k2tm * per_cry_core - k3tm * nuc_per_cry_core - k3dm * nuc_per_cry_core
-    d/dt(bmal1_mrna_core) <- v4bm * nuc_per_cry_core^rm / (k4bm + nuc_per_cry_core^rm) - k4dm * bmal1_mrna_core
-    d/dt(bmal1_core) <- k5bm * bmal1_mrna_core - k5dm * bmal1_core - k5tm * bmal1_core + k6tm * nuc_bmal1_core
-    d/dt(nuc_bmal1_core) <- k5tm * bmal1_core - k6tm * nuc_bmal1_core - k6dm * nuc_bmal1_core +
-      k7pm * clock_bmal1_core - k6pm * nuc_bmal1_core
-    d/dt(clock_bmal1_core) <- k6pm * nuc_bmal1_core - k7pm * clock_bmal1_core - k7dm * clock_bmal1_core
-    d/dt(vip) <- kvs1 * per_cry_core - kdv1 * vip
+    d/dt(per_cry_mrna_core) <- vmax_transcription_per_cry_core * (clock_bmal1_core + coef_vip_coupling_core * vip^hill_vip_core) /
+      (km_transcription_per_cry_core * (1 + (nuc_per_cry_core / ki_transcription_per_cry_core)^hill_inhibition_core_per_cry) + clock_bmal1_core + coef_vip_coupling_core * vip^hill_vip_core) -
+      kdeg_per_cry_mrna_core * per_cry_mrna_core + light_drive
+    d/dt(per_cry_core) <- ksyn_per_cry_core * per_cry_mrna_core^n_subunits_core - kdeg_per_cry_core * per_cry_core -
+      k_per_cry_core_nuc_per_cry_core * per_cry_core + k_nuc_per_cry_core_per_cry_core * nuc_per_cry_core
+    d/dt(nuc_per_cry_core) <- k_per_cry_core_nuc_per_cry_core * per_cry_core - k_nuc_per_cry_core_per_cry_core * nuc_per_cry_core - kdeg_nuc_per_cry_core * nuc_per_cry_core
+    d/dt(bmal1_mrna_core) <- vmax_transcription_bmal1_core * nuc_per_cry_core^hill_transcription_bmal1_core / (km_transcription_bmal1_core + nuc_per_cry_core^hill_transcription_bmal1_core) - kdeg_bmal1_mrna_core * bmal1_mrna_core
+    d/dt(bmal1_core) <- ksyn_bmal1_core * bmal1_mrna_core - kdeg_bmal1_core * bmal1_core - k_bmal1_core_nuc_bmal1_core * bmal1_core + k_nuc_bmal1_core_bmal1_core * nuc_bmal1_core
+    d/dt(nuc_bmal1_core) <- k_bmal1_core_nuc_bmal1_core * bmal1_core - k_nuc_bmal1_core_bmal1_core * nuc_bmal1_core - kdeg_nuc_bmal1_core * nuc_bmal1_core +
+      k_clock_bmal1_core_nuc_bmal1_core * clock_bmal1_core - k_nuc_bmal1_core_clock_bmal1_core * nuc_bmal1_core
+    d/dt(clock_bmal1_core) <- k_nuc_bmal1_core_clock_bmal1_core * nuc_bmal1_core - k_clock_bmal1_core_nuc_bmal1_core * clock_bmal1_core - kdeg_clock_bmal1_core * clock_bmal1_core
+    d/dt(vip) <- ksyn_vip * per_cry_core - kdeg_vip * vip
 
     # SCN shell clock (Eqs. 10-16, each right-hand side times its code time
     # scale sc1..sc7) and AVP release (Eq. 17).
-    d/dt(per_cry_mrna_shell) <- sc1 * (v1be * (clock_bmal1_shell + vc2 * vip^ce) /
-      (k1be * (1 + (nuc_per_cry_shell / k1ie)^pe) + clock_bmal1_shell + vc2 * vip^ce) -
-      k1de * per_cry_mrna_shell)
-    d/dt(per_cry_shell) <- sc2 * (k2be * per_cry_mrna_shell^n_subunits_shell - k2de * per_cry_shell -
-      k2te * per_cry_shell + k3te * nuc_per_cry_shell)
-    d/dt(nuc_per_cry_shell) <- sc3 * (k2te * per_cry_shell - k3te * nuc_per_cry_shell - k3de * nuc_per_cry_shell)
-    d/dt(bmal1_mrna_shell) <- sc4 * (v4be * nuc_per_cry_shell^re / (k4be + nuc_per_cry_shell^re) -
-      k4de * bmal1_mrna_shell)
-    d/dt(bmal1_shell) <- sc5 * (k5be * bmal1_mrna_shell - k5de * bmal1_shell - k5te * bmal1_shell +
-      k6te * nuc_bmal1_shell)
-    d/dt(nuc_bmal1_shell) <- sc6 * (k5te * bmal1_shell - k6te * nuc_bmal1_shell - k6de * nuc_bmal1_shell +
-      k7pe * clock_bmal1_shell - k6pe * nuc_bmal1_shell)
-    d/dt(clock_bmal1_shell) <- sc7 * (k6pe * nuc_bmal1_shell - k7pe * clock_bmal1_shell - k7de * clock_bmal1_shell)
-    d/dt(avp) <- kvs2 * per_cry_shell - kdv2 * avp
+    d/dt(per_cry_mrna_shell) <- sf_time_per_cry_mrna_shell * (vmax_transcription_per_cry_shell * (clock_bmal1_shell + coef_vip_coupling_shell * vip^hill_vip_shell) /
+      (km_transcription_per_cry_shell * (1 + (nuc_per_cry_shell / ki_transcription_per_cry_shell)^hill_inhibition_shell_per_cry) + clock_bmal1_shell + coef_vip_coupling_shell * vip^hill_vip_shell) -
+      kdeg_per_cry_mrna_shell * per_cry_mrna_shell)
+    d/dt(per_cry_shell) <- sf_time_per_cry_shell * (ksyn_per_cry_shell * per_cry_mrna_shell^n_subunits_shell - kdeg_per_cry_shell * per_cry_shell -
+      k_per_cry_shell_nuc_per_cry_shell * per_cry_shell + k_nuc_per_cry_shell_per_cry_shell * nuc_per_cry_shell)
+    d/dt(nuc_per_cry_shell) <- sf_time_nuc_per_cry_shell * (k_per_cry_shell_nuc_per_cry_shell * per_cry_shell - k_nuc_per_cry_shell_per_cry_shell * nuc_per_cry_shell - kdeg_nuc_per_cry_shell * nuc_per_cry_shell)
+    d/dt(bmal1_mrna_shell) <- sf_time_bmal1_mrna_shell * (vmax_transcription_bmal1_shell * nuc_per_cry_shell^hill_transcription_bmal1_shell / (km_transcription_bmal1_shell + nuc_per_cry_shell^hill_transcription_bmal1_shell) -
+      kdeg_bmal1_mrna_shell * bmal1_mrna_shell)
+    d/dt(bmal1_shell) <- sf_time_bmal1_shell * (ksyn_bmal1_shell * bmal1_mrna_shell - kdeg_bmal1_shell * bmal1_shell - k_bmal1_shell_nuc_bmal1_shell * bmal1_shell +
+      k_nuc_bmal1_shell_bmal1_shell * nuc_bmal1_shell)
+    d/dt(nuc_bmal1_shell) <- sf_time_nuc_bmal1_shell * (k_bmal1_shell_nuc_bmal1_shell * bmal1_shell - k_nuc_bmal1_shell_bmal1_shell * nuc_bmal1_shell - kdeg_nuc_bmal1_shell * nuc_bmal1_shell +
+      k_clock_bmal1_shell_nuc_bmal1_shell * clock_bmal1_shell - k_nuc_bmal1_shell_clock_bmal1_shell * nuc_bmal1_shell)
+    d/dt(clock_bmal1_shell) <- sf_time_clock_bmal1_shell * (k_nuc_bmal1_shell_clock_bmal1_shell * nuc_bmal1_shell - k_clock_bmal1_shell_nuc_bmal1_shell * clock_bmal1_shell - kdeg_clock_bmal1_shell * clock_bmal1_shell)
+    d/dt(avp) <- ksyn_avp * per_cry_shell - kdeg_avp * avp
 
     # HPA axis (Eqs. 18-20): AVP raises CRH degradation; nuclear CORT-GR
     # inhibits CRH and ACTH synthesis.
-    avp_effect <- 1 + vcoe * avp^hill_avp / (1 + avp^hill_avp)
+    avp_effect <- 1 + emax_avp_crh_degradation * avp^hill_avp / (1 + avp^hill_avp)
     d/dt(crh) <- ksyn_crh * kinh_crh / (kinh_crh + cort_gr_nuc) -
       vmax_crh * crh / (km_crh + crh) * avp_effect
     d/dt(acth) <- ksyn_acth * kinh_acth * crh / (kinh_acth + cort_gr_nuc) - vmax_acth * acth / (km_acth + acth)

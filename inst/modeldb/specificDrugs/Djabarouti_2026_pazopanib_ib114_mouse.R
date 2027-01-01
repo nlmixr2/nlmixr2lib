@@ -80,22 +80,22 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
   ini({
     # Gompertz fixed effects and covariate effects (Djabarouti 2026 Table S5,
     # IB114 block, and its footnotes a and b; Monolix SAEM, MonolixSuite 2020R1).
-    lalpha <- log(0.28)
+    lkgrow_gompertz <- log(0.28)
     label("Gompertz initial tumour growth rate alpha, control cohort 1 (1/day)") # Table S5 IB114 'alpha (day-1)' fixed effect = 0.28 (RSE 5.95%)
-    e_study_exp2_alpha <- -0.012
+    cov_study_exp2_kgrow_gompertz <- -0.012
     label("Log-scale shift in alpha for control cohort 2 (unitless)") # Table S5 IB114 'theta alpha, group' alpha-group control 2 = -0.012 (RSE 57.9%)
-    e_dose40_alpha <- -0.14
+    cov_dose40_kgrow_gompertz <- -0.14
     label("Log-scale shift in alpha for pazopanib 40 mg/kg BID (unitless)") # Table S5 IB114 'theta alpha, group' pazopanib 40 mg/kg BID = -0.14 (RSE 40%)
-    e_dose80_alpha <- -0.029
+    cov_dose80_kgrow_gompertz <- -0.029
     label("Log-scale shift in alpha for pazopanib 80 mg/kg BID (unitless)") # Table S5 IB114 'theta alpha, group' pazopanib 80 mg/kg BID = -0.029 (RSE 59.9%)
-    lbeta <- log(0.024)
+    lkdecay_growth <- log(0.024)
     label("Gompertz decay rate of the growth rate beta at a tumour-to-blood ratio of 0 (1/day)") # Table S5 IB114 'beta (day -1)' fixed effect = 0.024 (RSE 16.8%)
-    e_tbr_beta <- 1.06
+    cov_tbr_kdecay_growth <- 1.06
     label("Log-linear effect of the tumour-to-blood concentration ratio on beta, per unit of ratio (unitless)") # Table S5 IB114 'theta beta, tumor-to-blood ratio' = 1.06 (RSE 36.7%)
 
     # IIV: Table S5 omega = SD of the log-normal random effect; variance = omega^2.
-    etalalpha ~ 0.009409 # Table S5 IB114 omega alpha = 0.097 (SD)
-    etalbeta ~ 0.0625 # Table S5 IB114 omega beta = 0.25 (SD)
+    etalkgrow_gompertz ~ 0.009409 # Table S5 IB114 omega alpha = 0.097 (SD)
+    etalkdecay_growth ~ 0.0625 # Table S5 IB114 omega beta = 0.25 (SD)
 
     # Residual error: Vj = V_hat_j * (1 + e), proportional (Methods).
     propSd <- 0.26
@@ -112,13 +112,13 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
     grp_dose80 <- 0
     if (DOSE_PAZOPANIB_MGKG == 80) grp_dose80 <- 1
 
-    alpha <- exp(lalpha + e_study_exp2_alpha * grp_ctrl2 + e_dose40_alpha * grp_dose40 + e_dose80_alpha * grp_dose80 + etalalpha)
-    beta <- exp(lbeta + e_tbr_beta * TUMOR_TO_BLOOD_RATIO + etalbeta)
+    kgrow_gompertz <- exp(lkgrow_gompertz + cov_study_exp2_kgrow_gompertz * grp_ctrl2 + cov_dose40_kgrow_gompertz * grp_dose40 + cov_dose80_kgrow_gompertz * grp_dose80 + etalkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth + cov_tbr_kdecay_growth * TUMOR_TO_BLOOD_RATIO + etalkdecay_growth)
 
     # Gompertz growth; the ODE form of V(t) = V0 * exp((alpha / beta) *
     # (1 - exp(-beta * t))) with t = time since treatment initiation.
     tumor_size(0) <- TUM_VOL
-    d/dt(tumor_size) <- alpha * exp(-beta * t) * tumor_size
+    d/dt(tumor_size) <- kgrow_gompertz * exp(-kdecay_growth * t) * tumor_size
 
     tumor_size ~ prop(propSd)
   })

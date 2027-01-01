@@ -105,7 +105,7 @@ structural equations and the parameters whose values drive the figures.
 | Whole-body circulation ODEs, organ volumes, blood flows, blood-pool corrections | Zenodo 7025683 `dextromethorphan_body_flat.xml`; summarised in Table 2 and Figure 1 |
 | Partition coefficients `kp_*`, tissue rates `ftissue_*` (fitted) | Table 2 (flag F) |
 | Absorption `ka_abs_dxm`, fraction absorbed `f_dxm_abs` = 0.55 | Table 2; Schadel 1995 |
-| Dissolution `ka_dis_dxm` (unit reinterpreted, see Errata) | Table 2 `Ka_dis_dxm` |
+| Dissolution `kdissolution_dextromethorphan` (unit reinterpreted, see Errata) | Table 2 `Ka_dis_dxm` |
 | Hepatic CYP2D6 Vmax / Km, `lambda_1` = -0.4 | Table 2; Figure 2B; Storelli 2019a, Yang 2012 |
 | Hepatic CYP3A4 Vmax / Km | Table 2; Yu 2001 |
 | UGT Vmax / Km | Table 2; Lutz 2012 |

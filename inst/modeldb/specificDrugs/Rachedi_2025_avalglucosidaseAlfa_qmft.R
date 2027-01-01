@@ -125,27 +125,29 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     notes = "Visits at weeks 13, 25, 37, 49, (61,) 73 and 97 (Table 1). One Mini-COMET patient without post-baseline motor data was excluded."
   )
 
+  paper_specific_parameters <- c("lrate_uhex4", "int_iopd", "lmax_iopd", "int_lopd", "lmax_lopd")
+
   ini({
     # Shared between IOPD and LOPD (Table 3 / Table S4 footnote a)
-    lrate <- -1.19
+    lrate_uhex4 <- -1.19
     label("Mean of the log random rate on the uHex4 fractional decrease; meanr (unitless)") # Table 3 'Log rate (meanr)' = -1.19
     # Table 3 'Log error of the log rate logsigma_r' = 0.52; variance = exp(0.52)^2 = exp(1.04)
-    etalrate ~ 2.82922
+    etalrate_uhex4 ~ 2.82922
     addSd <- 2.77319
     label("Additive residual SD of the QMFT change (unitless)") # Table 3 'Log residual error logsigma_e' = 1.02; exp(1.02)
 
     # IOPD (Table 3)
     int_iopd <- 1.51
     label("IOPD intercept of the QMFT change (unitless)") # Table 3 'Intercept' = 1.51
-    e_score_qmft_int_iopd <- -0.03
+    cov_score_qmft_int_iopd <- -0.03
     label("IOPD effect of baseline QMFT minus median; points per point (unitless)") # Table 3 'QMFT score at baseline' = -0.03
-    e_urinary_hexose_tetrasaccharide_base_int_iopd <- -3.34
+    cov_urinary_hexose_tetrasaccharide_base_int_iopd <- -3.34
     label("IOPD effect of log baseline uHex4 minus log median (unitless)") # Table 3 'uHex4 (mmol/mol) at baseline (log)' = -3.34
-    e_age_diagnosis_int_iopd <- 1.66
+    cov_age_diagnosis_int_iopd <- 1.66
     label("IOPD effect of log age at diagnosis minus log median (unitless)") # Table 3 'Age at diagnosis in years (log)' = 1.66
-    e_t_prior_alglucosidase_alfa_int_iopd <- -0.45
+    cov_t_prior_alglucosidase_alfa_int_iopd <- -0.45
     label("IOPD effect of prior alglucosidase alfa duration minus median (1/year)") # Table 3 'Duration of previous ALGLU experience in years' = -0.45
-    e_sexf_int_iopd <- 2.81
+    cov_sexf_int_iopd <- 2.81
     label("IOPD effect of female sex (unitless)") # Table 3 'Gender (female vs. male)' = 2.81
     lmax_iopd <- 1.69
     label("IOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table 3 'Max0 (log)' = 1.69
@@ -153,15 +155,15 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     # LOPD (Table S4)
     int_lopd <- 0.06
     label("LOPD intercept of the QMFT change (unitless)") # Table S4 'Intercept' = 0.06
-    e_score_qmft_int_lopd <- -0.10
+    cov_score_qmft_int_lopd <- -0.10
     label("LOPD effect of baseline QMFT minus median; points per point (unitless)") # Table S4 'QMFT score at baseline' = -0.10
-    e_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.35
+    cov_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.35
     label("LOPD effect of log baseline uHex4 minus log median (unitless)") # Table S4 'uHex4 (mmol/mol) at baseline (log)' = 0.35
-    e_age_int_lopd <- -3.78
+    cov_age_int_lopd <- -3.78
     label("LOPD effect of log age at first infusion minus log median (unitless)") # Table S4 'Age at first ... infusion in years (log)' = -3.78
-    e_bmi_int_lopd <- -2.18
+    cov_bmi_int_lopd <- -2.18
     label("LOPD effect of log baseline BMI minus log median (unitless)") # Table S4 'BMI at baseline (log)' = -2.18
-    e_cpk_int_lopd <- -0.79
+    cov_cpk_int_lopd <- -0.79
     label("LOPD effect of log baseline creatine kinase minus log median (unitless)") # Table S4 'Creatine kinase (IU/L) at baseline (log)' = -0.79
     lmax_lopd <- 2.35
     label("LOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table S4 'Max0' = 2.35 (log scale per Methods)
@@ -170,22 +172,22 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
   model({
     # Covariate centring values: population medians annotated on Figure S2,
     # except the prior-ALGLU duration (see covariateData notes).
-    rate_uhex4 <- exp(lrate + etalrate)
+    rate_uhex4 <- exp(lrate_uhex4 + etalrate_uhex4)
     if (DIS_INFANTILE_ONSET_POMPE == 1) {
       shift <- int_iopd +
-        e_score_qmft_int_iopd * (SCORE_QMFT - 24) +
-        e_urinary_hexose_tetrasaccharide_base_int_iopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(53.81)) +
-        e_age_diagnosis_int_iopd * (log(AGE_DIAGNOSIS) - log(0.26)) +
-        e_t_prior_alglucosidase_alfa_int_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7) +
-        e_sexf_int_iopd * SEXF
+        cov_score_qmft_int_iopd * (SCORE_QMFT - 24) +
+        cov_urinary_hexose_tetrasaccharide_base_int_iopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(53.81)) +
+        cov_age_diagnosis_int_iopd * (log(AGE_DIAGNOSIS) - log(0.26)) +
+        cov_t_prior_alglucosidase_alfa_int_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7) +
+        cov_sexf_int_iopd * SEXF
       qmftmax <- exp(lmax_iopd)
     } else {
       shift <- int_lopd +
-        e_score_qmft_int_lopd * (SCORE_QMFT - 41) +
-        e_urinary_hexose_tetrasaccharide_base_int_lopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(8.03)) +
-        e_age_int_lopd * (log(AGE) - log(47.84)) +
-        e_bmi_int_lopd * (log(BMI) - log(26.3)) +
-        e_cpk_int_lopd * (log(CPK) - log(550))
+        cov_score_qmft_int_lopd * (SCORE_QMFT - 41) +
+        cov_urinary_hexose_tetrasaccharide_base_int_lopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(8.03)) +
+        cov_age_int_lopd * (log(AGE) - log(47.84)) +
+        cov_bmi_int_lopd * (log(BMI) - log(26.3)) +
+        cov_cpk_int_lopd * (log(CPK) - log(550))
       qmftmax <- exp(lmax_lopd)
     }
     # -%dUHex4 * 0.01 = -URINARY_HEXOSE_TETRASACCHARIDE_REL: positive when uHex4 falls below baseline.

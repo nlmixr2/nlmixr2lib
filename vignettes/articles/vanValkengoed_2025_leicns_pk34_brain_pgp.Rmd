@@ -123,10 +123,10 @@ sim <- sim[order(sim$time), ]
 ```{r profile, fig.height = 4.5}
 plot_dat <- sim |>
   filter(time > 0) |>
-  select(time, Ccu, Cbrain_ecf) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  select(time, Cc_unbound, Cbrain_ecf) |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(conc > 0) |>
-  mutate(analyte = factor(analyte, levels = c("Ccu", "Cbrain_ecf"),
+  mutate(analyte = factor(analyte, levels = c("Cc_unbound", "Cbrain_ecf"),
                           labels = c("unbound plasma", "brain ECF (unbound)")))
 
 ggplot(plot_dat, aes(time, conc, colour = analyte)) +
@@ -197,13 +197,13 @@ all morphine predictions at the average Caco-2 expression.
 # sub-system (membrane/ICF/lysosome) carries no net flux, so the brainECF
 # balance reduces to BBB influx = BBB efflux + the ECF bulk flow q_brain_ecf:
 #   Kp,uu,BBB = CLpassive / (CLpassive + CLPgp + Q_ECF).
-papp <- 2.08e-6; sa_bbb <- 155; erc <- 1.6; ref <- 19.4 / 4.7; q_brain_ecf <- 0.0002
+papp <- 2.08e-6; sa_bbb <- 155; ratio_efflux_corrected <- 1.6; ref <- 19.4 / 4.7; q_brain_ecf <- 0.0002
 cl_passive <- papp * sa_bbb * 60
-cl_pgp <- (erc - 1) * 2 * papp * (0.998 * sa_bbb) * ref * 60
+cl_pgp <- (ratio_efflux_corrected - 1) * 2 * papp * (0.998 * sa_bbb) * ref * 60
 kpuu_closed <- cl_passive / (cl_passive + cl_pgp + q_brain_ecf)
 
 # Steady-state infusion recovery.
-kpuu_sim <- z$Cbrain_ecf / z$Ccu
+kpuu_sim <- z$Cbrain_ecf / z$Cc_unbound
 kpuu_obs <- 0.23
 
 gate2 <- tibble::tibble(
@@ -234,11 +234,11 @@ s2 <- rxode2::rxSolve(mod, ev2, atol = 1e-13, rtol = 1e-11, returnType = "data.f
 s2 <- s2[order(s2$time), ]
 clamp <- function(y) pmax(y, 0)
 conc_long <- tibble::tibble(time = s2$time,
-                            Ccu = clamp(s2$Ccu),
+                            Cc_unbound = clamp(s2$Cc_unbound),
                             Cbrain_ecf = clamp(s2$Cbrain_ecf)) |>
-  pivot_longer(c(Ccu, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
+  pivot_longer(c(Cc_unbound, Cbrain_ecf), names_to = "analyte", values_to = "conc") |>
   filter(!is.na(conc))
-dose_long <- tibble::tibble(analyte = c("Ccu", "Cbrain_ecf"), time = 0, dose = amt_ng)
+dose_long <- tibble::tibble(analyte = c("Cc_unbound", "Cbrain_ecf"), time = 0, dose = amt_ng)
 
 o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_long), conc ~ time | analyte)
 o_dose <- PKNCA::PKNCAdose(as.data.frame(dose_long), dose ~ time | analyte)
@@ -251,7 +251,7 @@ auc <- nca_res |>
   filter(PPTESTCD == "aucinf.obs") |>
   select(analyte, PPORRES) |>
   tidyr::pivot_wider(names_from = analyte, values_from = PPORRES)
-auc_ratio <- auc$Cbrain_ecf / auc$Ccu
+auc_ratio <- auc$Cbrain_ecf / auc$Cc_unbound
 gate3 <- tibble::tibble(
   Quantity = c("AUCinf brain ECF / AUCinf unbound plasma", "Kp,uu,BBB closed form"),
   Value = c(auc_ratio, kpuu_closed)
@@ -269,8 +269,8 @@ Descriptive NCA of the empirical morphine plasma model that drives the CNS model
 
 ```{r plasma-nca}
 plasma_nca <- nca_res |>
-  filter(analyte == "Cc" | analyte == "Ccu") |>
-  filter(analyte == "Ccu", PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  filter(analyte == "Cc" | analyte == "Cc_unbound") |>
+  filter(analyte == "Cc_unbound", PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
   select(PPTESTCD, PPORRES) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   dplyr::rename("Cmax (ng/mL)" = cmax, "Tmax (min)" = tmax,
@@ -316,6 +316,25 @@ governed by the efflux ratio.
 
 # Assumptions and deviations
 
+* **Brain-cell-membrane binding (`CL_wo` / `CL_ow`) and lysosome (`Q_LYSO`)
+  kinetics are an unverified reconstruction -- a source limitation, not an
+  extraction gap.** The *computational form* of these inherited LeiCNS-PK3.0
+  clearances is printed in no available source (checked: this paper and its
+  supplement, the LeiCNS-PK3.0 definition paper Saleh 2021, Saleh 2022, and the
+  LeiCNS-PK1.0 paper Yamamoto 2017 whose binding model PK3.0 replaced). This paper
+  prints the ECF ODE *structure* (Eq. 4) but not the magnitudes; only the
+  steady-state ratio `CL_wo / CL_ow = 10^logP` and the permeability x surface-area
+  convention are printed anywhere. The package reconstructs the magnitudes as
+  `CL_wo = P0 x SA_BCM`, `CL_ow = CL_wo / 10^logP`, `Q_LYSO = P0 x SA_LYSO` (`P0`
+  the computed passive permeability). The authors' code -- the only source of the
+  actual form -- has been requested and the dependent Saleh 2022 extraction is held
+  for it (`AUTHOR_CODE_NEEDED`), so this form is provisional. It reproduces
+  hydrophilic drugs' brain-ECF profiles but is shown (Saleh 2022 donepezil, logP
+  4.14) to mispredict lipophilic drugs' brain-ICF and lysosome troughs 15-50x and
+  to be structurally untunable there. Morphine (logP 0.99) is hydrophilic, so this
+  path is negligible for this model; the P-gp transcellular BBB clearance derived
+  here from in-vitro `Papp` is a separate, printed mechanism (Eqs. 1-3) and is
+  unaffected. See the Saleh 2021 and Saleh 2023 vignettes for the full account.
 * **Only the brainECF ODE (Eq. 4) is printed in the paper.** The surrounding
   compartments (brain microvasculature, brain cell membrane, brain ICF, lysosome,
   four CSF compartments) and their clearances are the inherited LeiCNS-PK3.0

@@ -1,0 +1,15 @@
+names:
+- lymph_node
+role: 'Lymph node tissue: one node or the lumped nodes, as a compartment or as the place a
+  parameter refers to. Distinct from `lymph`, which is the fluid.'
+source_aliases:
+- alias: ln
+  note: '`ln` -- abbreviated or fused spelling; write `lymph_node`.'
+- alias: lnode
+  note: '`lnode` -- abbreviated or fused spelling; write `lymph_node`.'
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+gloss: 'place word: lymph node'
+section: Whole-organ and tissue places

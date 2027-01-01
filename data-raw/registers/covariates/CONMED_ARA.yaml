@@ -1,0 +1,27 @@
+names:
+- CONMED_ARA
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient receiving any concomitant gastric acid-reducing or gastric
+  pH-modifying agent (pooled proton-pump inhibitors, H2-receptor antagonists, and/or
+  antacids), 0 = no concomitant gastric acid-reducing / pH-modifying agent. Composite
+  indicator used by analyses that pool gastric pH modifiers rather than testing
+  `CONMED_PPI`, `CONMED_H2RA`, and `CONMED_ANTACID` as separate covariates.
+reference_category: 0 (no concomitant gastric acid-reducing / pH-modifying agent).
+source_aliases:
+- alias: PH
+  note: '`CLPH` / "PH modifier administered" -- used in `FDA_2019_entrectinib.R`
+    (FDA NDA 212726 Multi-disciplinary Review, Section 19.4.2, Table 78 p. 267 and
+    Figure 32 p. 270; pooled gastric pH-modifying agents evaluated on apparent
+    clearance).'
+  from: bullet
+example_models:
+- FDA_2019_entrectinib.R
+notes: Use when the source analysis pools multiple classes of gastric acid-reducing
+  or pH-modifying co-medications (PPIs, H2RAs, antacids) into a single binary flag.
+  When a paper tests a single drug class, prefer the class-specific canonical
+  (`CONMED_PPI`, `CONMED_H2RA`, or `CONMED_ANTACID`). Document the operational
+  definition and included drug classes in per-model `covariateData[[CONMED_ARA]]$notes`.
+gloss: canonical for composite concomitant gastric acid-reducing / pH-modifying agent use
+section: Concomitant / prior medication

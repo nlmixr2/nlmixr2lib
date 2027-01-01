@@ -139,12 +139,12 @@ entry. Collected here for review.
 | `lka` | 8.27 /h | Suppl. Material 1, "Absorption rate constant (ka /h)" (RSE 21.7%) |
 | `lktr` | 13.7 /h | Suppl. Material 1, "Transit rate between compartments" (RSE 5.66%) |
 | `lmtt` | 0.21 h | Suppl. Material 1, "Mean transit time (MTT, h)" (RSE 11.6%) |
-| `lkbm` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
+| `lk_central_gallbladder` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
 | `lkehc` (kg1) | 15 /h, fixed | Suppl. Material 1, "Depot to absorption transfer rate constant (kg1 /h)"; footnote "Fixed to a high number; transfer is near-instant" |
-| `lmtime` (MTIME) | 25.05 h | Suppl. Material 1, "Depot emptying time (h)" (RSE 13.0%) |
-| `e_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
-| `e_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
-| `e_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
+| `lt_ehc` (MTIME) | 25.05 h | Suppl. Material 1, "Depot emptying time (h)" (RSE 13.0%) |
+| `cov_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
+| `cov_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
+| `cov_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
 | IIV CL/F, V2/F, ka, k2g, ktr, MTT, F | 27, 25, 340, 82, 25, 110, 23 %CV | Suppl. Material 1, "IIV on ..." rows; footnote "reported as coefficient of variation (%)" |
 | `propSd` | 17% | Suppl. Material 1, "Residual error (%)" (RSE 1.88%) |
 
@@ -152,26 +152,26 @@ entry. Collected here for review.
 
 | Parameter / equation | Value | Source location |
 |---|---|---|
-| `lp0` (P0) | 0.03 parasites/mL, fixed | Table 1, "Baseline parasitemia", footnote a |
+| `lrbase_parasite_blood` (P0) | 0.03 parasites/mL, fixed | Table 1, "Baseline parasitemia", footnote a |
 | `lemax` (kki) | 0.21 /h, fixed | Table 1, "Parasite killing rate", footnote a |
 | `lec50` (EC50,b,IBSM) | 7.60 ng/mL | Table 1 (RSE 10.2%) |
-| `e_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
+| `cov_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
 | `lec50_liver` (EC50,l) | 0.66 ng/mL | Table 1 (RSE 19.9%) |
 | `lkgrow` (kgr,b) | 0.064 /h, fixed | Table 1, footnote a |
 | `lkgrow_liver` (kgr,l) | 0.072 /h, fixed | Table 1, footnote b; Fig. 2 "kgr,l fixed to ln(30000)/(6x24) = 0.072 h^-1" |
 | `lhill` (gamma) | 19, fixed | Table 1, footnote a |
-| `lkt` (kt) | 0.030 /h, fixed | Table 1, footnote a; Results "typical half-life of 23.1 h before maximal killing" |
-| `lklb` (klb) | 6 /h, fixed | Table 1, footnote b |
-| `lt50` (T50) | 144 h, fixed | Table 1, footnote b; Fig. 2 "with T50 fixed to 6 days" |
-| `lsigma_lb` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
-| `lfinc` (Finc) | 0.0012, fixed | Table 1, footnote b |
+| `lkdelay` (kt) | 0.030 /h, fixed | Table 1, footnote a; Results "typical half-life of 23.1 h before maximal killing" |
+| `lk_liver_blood` (klb) | 6 /h, fixed | Table 1, footnote b |
+| `lt50_release_liver` (T50) | 144 h, fixed | Table 1, footnote b; Fig. 2 "with T50 fixed to 6 days" |
+| `lscale_release_liver` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
+| `lf_invasion_sporozoite` (Finc) | 0.0012, fixed | Table 1, footnote b |
 | `linoculum` | 3200 sporozoites | Methods "Data set" |
 | `lv_blood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
 | IIV P0, kki, EC50,b,IBSM, kgr,b, kgr,l, Finc | 197, 19, 45, 12, 11, 14 %CV | Table 1 "IIV on ..." rows |
 | corr(kgr,b, kgr,l) | 1, fixed | Table 1 |
 | `expSd_parasitemia` | 1.68 log(/mL) | Table 1, "Residual error [parasitemia, log(/mL)]" (RSE 3.30%) |
 | Killing rate | `kki * (1 - exp(-kt * t)) * Ccab^g / (Ccab^g + EC50^g)` | Figure 2, right panel (both stages) |
-| Liver-to-blood transfer | `Tr_lb(t) = 1 / (1 + exp(-(t - T50) / sigma_lb))` | Figure 2, right panel |
+| Liver-to-blood transfer | `Tr_lb(t) = 1 / (1 + exp(-(t - T50) / scale_release_liver))` | Figure 2, right panel |
 | MIC / MPC90 | `MIC = EC50 * (kgr / (kki - kgr))^(1/g)`, `MPC90 = 9^(1/g) * EC50` | Methods "Derivation of key efficacy parameters" |
 
 ## Internal consistency of the fixed system parameters
@@ -650,7 +650,7 @@ volumes but never states the reference weight. The packaged models use 70 kg. Al
 simulations here use WT = 70 kg, so the choice does not affect any result shown.
 
 **Reference dose of the dose-on-V2/F term (maintainer decision).** The empirical
-power effect `V2/F = 2363 * (WT/70)^1 * DOSE^e_dose_vc` has no reported centering
+power effect `V2/F = 2363 * (WT/70)^1 * DOSE^cov_dose_vc` has no reported centering
 dose. The packaged model uses the **uncentred** dose in mg, i.e. an implicit
 reference dose of 1 mg, giving V2/F = 167 L at 200 mg. The alternative -- centring
 on a typical study dose, leaving V2/F = 2363 L -- implies a steady-state volume of

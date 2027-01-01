@@ -69,13 +69,13 @@ collected here.
 | `lcl` (CL/fm) | log(0.541) mL/min | log(26.3) mL/min | Table 2 |
 | `lvc` (V/fm) | log(23.0) mL | log(67.4) L | Table 2 (V in mL for ELF, L for plasma, per the table footnote) |
 | `lkamax` (KAMAX) | log(0.531) 1/h | log(1.20) 1/h | Table 2 |
-| `lra` (RA) | fixed(log(2.16)) | fixed(log(2.70)) | Table 2, held constant (asterisk) |
-| `lgam1` (GAM) | fixed(log(2.92)) | fixed(log(1.79)) | Table 2, held constant (asterisk) |
+| `lrate_weibull` (RA) | fixed(log(2.16)) | fixed(log(2.70)) | Table 2, held constant (asterisk) |
+| `lshape_weibull` (GAM) | fixed(log(2.92)) | fixed(log(1.79)) | Table 2, held constant (asterisk) |
 | `lfdepot` (F) | fixed(log(0.09)) | fixed(log(0.09)) | Section 4.5 and Discussion: bioavailability assumed 9% (Boisson 2014) |
 | `etalcl` | 1.24^2 = 1.5376 | 1.96^2 = 3.8416 | Table 2 IIV CL/fm 124% / 196% |
 | `etalvc` | 0.597^2 = 0.356409 | 1.11^2 = 1.2321 | Table 2 IIV V/fm 59.7% / 111% |
 | `etalkamax` | 0.843^2 = 0.710649 | 0.643^2 = 0.413449 | Table 2 IIV KAMAX 84.3% / 64.3% |
-| `etalra` | fixed(0.83^2) | fixed(0.83^2) | Table 2 IIV RA 83.0%, held constant |
+| `etalrate_weibull` | fixed(0.83^2) | fixed(0.83^2) | Table 2 IIV RA 83.0%, held constant |
 | (IIV on GAM) | none | none | Table 2 IIV GAM 0, held constant |
 | `propSd` | 0.271 | 0.185 | Table 2 proportional error 27.1% / 18.5% |
 | `d/dt(depot)`, `d/dt(central)` | | | Section 2.3, Eqs. (1) and (3) |

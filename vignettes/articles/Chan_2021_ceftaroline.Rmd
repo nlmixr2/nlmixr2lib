@@ -75,15 +75,15 @@ patients with cSSTI or CAP.
 | `lq_ceftaroline` (Qc) | 5.59 L/h | Table S3 |
 | `lvp_ceftaroline` (Vpc) | 9.23 L | Table S3 |
 | `lcl_hemodialysis_ceftaroline` (CLdial) | 11.1 L/h | Table S3; code `LNCLL = THETA(14)` when DIAL = 2 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1, fixed; 70 kg | NONMEM code CLWT, VWT; Methods |
-| `e_crcl_cl_ceftaroline` | 0.468 on (nCrCL/80) | Table S3; code COV3 (DIAL = 0, NCRL < 80, AGE > 2) |
-| `e_age_cl_ceftaroline` | -0.733 on (AGE/50) | Table S3; code COV5 (AGE > 50) |
-| `e_rrt_hemodial_status_cl_ceftaroline` | 0.305 | Table S3 'ESRD'; code COV4 (DIAL = 1) |
-| `e_dis_healthy_cl_ceftaroline` | 3.17 / e = 1.166 | Table S3 'PAT' on CLc; Results 'overall ... effect on CLc was 1.16' |
-| `e_dis_healthy_vc_ceftaroline` | 4.69 / e = 1.725 | Table S3 'PAT' on Vcc; Results 'overall 1.73' |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1, fixed; 70 kg | NONMEM code CLWT, VWT; Methods |
+| `cov_crcl_cl_ceftaroline` | 0.468 on (nCrCL/80) | Table S3; code COV3 (DIAL = 0, NCRL < 80, AGE > 2) |
+| `cov_age_cl_ceftaroline` | -0.733 on (AGE/50) | Table S3; code COV5 (AGE > 50) |
+| `cov_rrt_hemodial_status_cl_ceftaroline` | 0.305 | Table S3 'ESRD'; code COV4 (DIAL = 1) |
+| `cov_dis_healthy_cl_ceftaroline` | 3.17 / e = 1.166 | Table S3 'PAT' on CLc; Results 'overall ... effect on CLc was 1.16' |
+| `cov_dis_healthy_vc_ceftaroline` | 4.69 / e = 1.725 | Table S3 'PAT' on Vcc; Results 'overall 1.73' |
 | `tmat50` | 47.7 weeks, fixed | NONMEM code TM50 = 47.7 |
 | `lhill_mat` | 0.467 (Hill 1.60), fixed | NONMEM code THETA(17) FIX; Table S3 |
-| `e_page_vc_ceftaroline` (Bvol) | exp(0.534) = 1.71, fixed | NONMEM code THETA(18) FIX; Table S3 |
+| `cov_page_vc_ceftaroline` (Bvol) | exp(0.534) = 1.71, fixed | NONMEM code THETA(18) FIX; Table S3 |
 | `thalf_vc_ceftaroline` (Tvol) | exp(1.71) = 5.53 weeks, fixed | NONMEM code THETA(19) FIX; Table S3 |
 | Maturation gates (AGE <= 2), 33-week pivot | structure | NONMEM code COV8, COV9, VMAT |
 | `etalcl`, `etalvc` block | 1.70, 1.88, 2.39 | Table S3 Omega1.1, 2.1, 2.2 |

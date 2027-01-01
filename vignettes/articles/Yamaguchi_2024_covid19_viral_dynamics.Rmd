@@ -29,7 +29,7 @@ and an immune-effector compartment so that it describes SARS-CoV-2 **viral
 load** (viral RNA, log10 copies/mL) and **viral titer** (infectious virus,
 log10 TCID50/mL) at the same time. The distinguishing feature is that
 productively infected cells produce only infectious virus `virus_inf` (Vi),
-which then loses infectivity at rate `kia` to become non-infectious virus
+which then loses infectivity at rate `kinactivate_virus` to become non-infectious virus
 `virus_noninf` (Vni); viral load is `log10(Vi + Vni)` and viral titer is
 `log10(Vi)`. The immune effector `immune` (F), produced by productively infected
 cells, promotes their loss through the power function
@@ -40,11 +40,11 @@ mod <- readModelDb("Yamaguchi_2024_covid19_viral_dynamics")
 ```
 
 The model is expressed in **days since infection**. Each patient's time from
-infection to symptom onset `tinf` (3.04 days unvaccinated, 3.58 days vaccinated)
+infection to symptom onset `time_infection_to_symptom_onset` (3.04 days unvaccinated, 3.58 days vaccinated)
 is estimated and exposed as a model variable so simulations can place a
 symptom-onset reference on the trajectory. There is no drug: the data are the
 placebo arms of the ensitrelvir programme, and `SARS_VACCINATED` is the only
-retained covariate, acting on `tinf` and on the immune power exponent `immpow`.
+retained covariate, acting on `time_infection_to_symptom_onset` and on the immune power exponent `immpow`.
 
 # Population
 
@@ -73,17 +73,17 @@ str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state
 | `dF/dt = 24 I2 - dF F` | structural | Eq. 6; Data S1 DADT(9) (see deviations) |
 | `T(0)=T0, I1(0)=0, I2(0)=1/30, Vi(0)=Vni(0)=0, F(0)=0` | initial conditions | Methods; Data S1 `A_0()` |
 | viral load `log10(Vi + Vni)`, viral titer `log10(Vi)` | outputs | Eqs. 7-8; Data S1 `$ERROR` |
-| `tinf` unvaccinated / vaccinated | 73 h / 86 h | Table 2 |
-| `beta` (mL/virion/day) | 1.78e-3 | Table 2 |
-| `p` (virions/cell/day) | 2.89e3 | Table 2 |
-| `delta` (1/day) | 0.0266 | Table 2 |
+| `time_infection_to_symptom_onset` unvaccinated / vaccinated | 73 h / 86 h | Table 2 |
+| `kinfect` (mL/virion/day) | 1.78e-3 | Table 2 |
+| `prod_virus` (virions/cell/day) | 2.89e3 | Table 2 |
+| `kdeath_infected` (1/day) | 0.0266 | Table 2 |
 | `c` (1/day) | 3.92 | Table 2 |
-| `kia` (1/day) | 9.32e4 | Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations) |
+| `kinactivate_virus` (1/day) | 9.32e4 | Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations) |
 | `immpow` (theta) unvaccinated / vaccinated | 0.295 / 0.318 | Table 2 |
 | `k` (1/day) | 3 fixed | Table 2 |
 | `dF` (1/day) | 0.4 fixed | Table 2 |
 | `T0` (cells/mL) | 1.33e5 fixed | Methods |
-| IIV CV% on `tinf`, `p`, `immpow` | 19.3, 15.9, 9.5 | Table 2 |
+| IIV CV% on `time_infection_to_symptom_onset`, `prod_virus`, `immpow` | 19.3, 15.9, 9.5 | Table 2 |
 | Additive residual SD, viral load / titer | 0.676 / 0.902 | Table 2 |
 
 # Deterministic typical-value dynamics
@@ -91,7 +91,7 @@ str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state
 Solve the typical-value model (IIV and residual error set to zero) from
 infection, for a vaccinated and an unvaccinated patient. The two-endpoint model
 is observed on the `viral_load` endpoint; `rxSolve()` returns every model
-variable, including `viral_titer`, the six states and `tinf`, as columns.
+variable, including `viral_titer`, the six states and `time_infection_to_symptom_onset`, as columns.
 
 ```{r typical}
 grid <- data.frame(time = seq(0, 25, by = 0.02), evid = 0L, dvid = 1L)
@@ -106,7 +106,7 @@ typ <- bind_rows(solve_typ(0L), solve_typ(1L)) |>
 summary_typ <- typ |>
   group_by(vaccinated) |>
   summarise(
-    tinf_days = tinf[1],
+    tinf_days = time_infection_to_symptom_onset[1],
     load_peak = max(viral_load),
     titer_peak = max(viral_titer),
     Vi_max = max(virus_inf),
@@ -130,7 +130,7 @@ vac <- summary_typ[summary_typ$vaccinated == 1L, ]
 
 # Discussion: the observed and simulated median Vi/Vni ratios were about
 # 0.000021 and 0.000043; at quasi-steady state the ratio is c/kia.
-ck <- exp(mod()$theta[["lkel_virus"]]) / exp(mod()$theta[["lkia"]])
+ck <- exp(mod()$theta[["lkel_virus"]]) / exp(mod()$theta[["lkinactivate_virus"]])
 stopifnot(
   # Vi/Vni ratio matches the paper's simulated ~4.3e-5 and the c/kia identity;
   # had kia been the Table's 0.0932 rather than 0.0932e6 the ratio would be ~42.
@@ -231,7 +231,7 @@ ggplot(fig5, aes(time, promotion, colour = status)) +
 
 Simulate 150 patients per vaccination stratum (the paper used 1000 per
 covariate; 150 is ample for the mean and 90% interval and keeps the vignette
-within its time budget). The IIV acts on `tinf`, `p` and `immpow`.
+within its time budget). The IIV acts on `time_infection_to_symptom_onset`, `prod_virus` and `immpow`.
 
 ```{r cohort, fig.width = 8, fig.height = 3.5}
 rxode2::rxSetSeed(20240524)
@@ -278,10 +278,10 @@ stopifnot(
 
 # Assumptions and deviations
 
-* **`kia` is `0.0932 x 10^6 = 9.32e4` /day, not the `0.0932` printed in Table
+* **`kinactivate_virus` is `0.0932 x 10^6 = 9.32e4` /day, not the `0.0932` printed in Table
   2.** The NONMEM control stream (Data S1, `MU_7 = LOG(THETA(7)*10**6)`) applies
   a `x 10^6` scaling that Table 2 omits for this parameter (it keeps the
-  scalings for `beta`, `x 10^-3`, and `p`, `x 10^4`). The paper's own
+  scalings for `kinfect`, `x 10^-3`, and `prod_virus`, `x 10^4`). The paper's own
   quasi-steady-state identity fixes it: the simulated Vi/Vni ratio of about
   `4.3e-5` equals `c / kia = 3.92 / 9.32e4`, whereas the printed `0.0932` would
   give a ratio of about 42 (Vi larger than Vni), contradicting both the figures
@@ -296,15 +296,15 @@ stopifnot(
   from the printed Eq. 6 (which writes the coefficient as 1 per day); the as-run
   form is reproduced because the published figures come from it.
 * **IIV reported as CV% was converted to log-normal variance** by
-  `omega^2 = log(1 + CV^2)`: `tinf` 19.3% -> 0.0366, `p` 15.9% -> 0.0250,
+  `omega^2 = log(1 + CV^2)`: `time_infection_to_symptom_onset` 19.3% -> 0.0366, `prod_virus` 15.9% -> 0.0250,
   `immpow` 9.5% -> 0.0090 (Table 2 footnote: CV%). The control stream's
   `$OMEGA` carries only the 0.1 initial variances, not the final estimates.
-* **Time from infection to symptom onset.** The control stream estimates `tinf`
+* **Time from infection to symptom onset.** The control stream estimates `time_infection_to_symptom_onset`
   as a model-event time anchored to a fixed data clock (`tinf = 240 h - MTIME`)
   so that each patient's dynamics start at their own infection time; here the
-  dynamics simply start at infection (model time 0) and `tinf` is exposed as a
+  dynamics simply start at infection (model time 0) and `time_infection_to_symptom_onset` is exposed as a
   model variable (73 h unvaccinated, 86 h vaccinated) for aligning a
-  symptom-onset reference. The reported IIV CV is applied to `tinf` directly.
+  symptom-onset reference. The reported IIV CV is applied to `time_infection_to_symptom_onset` directly.
 * **No dosing / no PKNCA.** The data are the placebo cohort; the model has no
   drug and no concentration-time PK, so NCA is not applicable and the validation
   is the deterministic structural checks and figure replication above. The three
@@ -313,7 +313,7 @@ stopifnot(
   of the viral dynamic model and are omitted.
 * **Covariate screen.** Age, body weight, sex, race, number of vaccinations,
   variant and enrolled country were tested and not retained (Discussion); only
-  vaccination status was significant, on `tinf` and `immpow`.
+  vaccination status was significant, on `time_infection_to_symptom_onset` and `immpow`.
 * **`k = 3` /day and `dF = 0.4` /day are fixed** to literature values and
   `T0 = 1.33e5` cells/mL and `I2(0) = 1/30` cells/mL to assumed initial
   conditions, exactly as in the paper.

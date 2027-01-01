@@ -1,0 +1,13 @@
+names:
+- production
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: production.'
+source_aliases:
+- alias: prod
+  note: '`prod` -- short spelling; write `production`.'
+example_models:
+- Augustin_2023_warfarin_qsp.R
+- ElMessaoudi_2024_bulevirtide.R
+- Gadkar_2022_pi3kiColitis_qsp.R
+gloss: process word
+section: Processes

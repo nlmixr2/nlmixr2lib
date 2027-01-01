@@ -161,9 +161,9 @@ Rockwood_2016_pyrazinamide <- function() {
     label("Oral bioavailability F, the reference (fraction)") # Table 4 'Bioavailability (F)' = 1 (fixed)
 
     # Allometric exponents (Methods: 'as suggested by Anderson and Holford').
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of FFM on CL/F (unitless)") # Anderson and Holford, Methods ref. 29
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on V/F (unitless)") # Anderson and Holford, Methods ref. 29
 
     # Monolix reports omega, the SD of the log-normal eta; Table 4 prints it
@@ -191,8 +191,8 @@ Rockwood_2016_pyrazinamide <- function() {
     ntr <- exp(lntr)
     ka <- exp(lka)
     fdepot <- exp(lfdepot + iov_fdepot)
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
 
     kel <- cl / vc
 

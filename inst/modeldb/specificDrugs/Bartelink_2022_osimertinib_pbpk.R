@@ -44,7 +44,7 @@ Bartelink_2022_osimertinib_pbpk <- function() {
     )
   )
   covariateData <- list()
-  paper_specific_parameters <- c("ph_bc")
+  paper_specific_parameters <- c("ph_bc", "fperf_tumor")
 
   population <- list(
     species = "human",

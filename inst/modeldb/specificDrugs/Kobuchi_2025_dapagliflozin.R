@@ -36,7 +36,7 @@ Kobuchi_2025_dapagliflozin <- function() {
   # turnover pool. Precedent: Baron_2016_empagliflozin.R declares the same
   # state as a paper-specific compartment.
   paper_specific_compartments <- c("hba1c")
-  paper_specific_parameters <- c("lthalfrec")
+  paper_specific_parameters <- c("lthalf_turnover_hba1c")
 
   units <- list(
     time = "day",
@@ -158,7 +158,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # bootstrap median 229.6, 2.5-97.5th 222.6-236.4). Results text:
     # "The estimated population mean CL/F was 229.3 L/day (1.5% CV)".
 
-    e_wt_cl <- 0.41
+    cov_wt_cl <- 0.41
     label("Power exponent of (WT / 77.0) on CL/F (unitless)")
     # Kobuchi 2025 Table 2: theta_BW = 0.41 (CV% 21.3; bootstrap median
     # 0.40, 2.5-97.5th 0.22-0.58). Results text: "0.41 (2.5%-97.5%CI:
@@ -176,7 +176,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # 2-5. Structure inherited from de Winter 2017 (canagliflozin).
     # -----------------------------------------------------------------
 
-    lthalfrec <- log(16.1)
+    lthalf_turnover_hba1c <- log(16.1)
     label("HbA1c half-life t1/2HbA1c (day)")
     # Kobuchi 2025 Table 3: t1/2HbA1c = 16.1 day (CV% 4.1; bootstrap
     # median 16.0, 2.5-97.5th 15.3-16.5). Equation 5 defines the
@@ -215,7 +215,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # Kobuchi 2025 Table 2: omega CL/F = 13.9% (CV% 21.3; bootstrap
     # median 13.7, 2.5-97.5th 11.2-16.2). 0.139^2 = 0.019321.
 
-    etalthalfrec ~ 1.079521
+    etalthalf_turnover_hba1c ~ 1.079521
     # Kobuchi 2025 Table 3: omega t1/2HbA1c = 103.9% (CV% 11.2;
     # bootstrap median 104.1, 2.5-97.5th 101.7-106.4). 1.039^2 =
     # 1.079521. Results text: "The inter-individual variability of
@@ -256,7 +256,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     ref_wt <- 77.0
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
     vc <- exp(lvc)
 
     kel <- cl / vc
@@ -302,8 +302,8 @@ Kobuchi_2025_dapagliflozin <- function() {
     hba1c_floor <- 5.0
     hba1c_ref   <- 8.0
 
-    thalfrec <- exp(lthalfrec + etalthalfrec)
-    kout     <- log(2) / thalfrec
+    thalf_turnover_hba1c <- exp(lthalf_turnover_hba1c + etalthalf_turnover_hba1c)
+    kout     <- log(2) / thalf_turnover_hba1c
     kin      <- HBA1C * kout
 
     emax <- exp(lemax)

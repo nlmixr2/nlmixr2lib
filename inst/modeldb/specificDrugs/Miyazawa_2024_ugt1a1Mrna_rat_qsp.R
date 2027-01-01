@@ -122,13 +122,10 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
   paper_specific_parameters <- c(
     "bil_ic",
     "f_ibil0",
-    "f_p",
-    "jin",
+    "sf_recycled_lnp_uptake",
     "kescape",
-    "koff_bil",
     "krecycle_base",
     "ktranslate",
-    "kup",
     "l_ln_ref",
     "l_po_ref",
     "liver_mass_ref"
@@ -564,7 +561,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     #    and DataSheet2.xlsx Sheet 'Parameters'). Fitted sequentially on
     #    natural scale via MATLAB fminunc; no random effects were estimated.
     # ========================================================================
-    jin <- 0.0017 ; label("LNP vascular-to-interstitial transfer rate (L/h)")                    # Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx Jin
+    cl_lnp_vascular_isf <- 0.0017 ; label("LNP vascular-to-interstitial transfer rate (L/h)")                    # Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx Jin
     kup <- 0.9063 ; label("Cellular LNP uptake rate constant per cell volume (1/h)")             # Table S5, Table S6 (SE 0.1), DataSheet2.xlsx kup (Table 1: 0.91)
     kescape <- 0.0056 ; label("Endosomal mRNA escape rate constant (1/h)")                       # Table 1, Table S5, Table S6 (SE 0.012), DataSheet2.xlsx kescape
     kdeg_endo <- 1.6486 ; label("Endosomal LNP degradation rate constant (1/h)")                 # Table S5, Table S6 (SE 0.82), DataSheet2.xlsx kdeg_Endo (Table 1: 1.65)
@@ -578,7 +575,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 2. Literature-fixed kinetic, recycling, and bilirubin-pathway constants
     #    (Table S5 and DataSheet2.xlsx Sheet 'Parameters').
     # ========================================================================
-    sigma_l <- fixed(0.2) ; label("Interstitial lymphatic reflection coefficient (unitless)")    # Table S5 Sigma_i, DataSheet2.xlsx sigma_i (Shah and Betts 2012)
+    reflection_lymph <- fixed(0.2) ; label("Interstitial lymphatic reflection coefficient (unitless)")    # Table S5 Sigma_i, DataSheet2.xlsx sigma_i (Shah and Betts 2012)
     kdeg_mrna_other <- fixed(0.0385) ; label("Escaped mRNA degradation rate in non-hepatocyte/non-venous cells (1/h)") # DataSheet2.xlsx kdeg_mRNA_Lung/Arterial/PO/OO/Kupffer/LN
     kdeg_endop <- fixed(1.6486) ; label("Endosomal degradation rate constant of recycled LNPp (1/h)") # DataSheet2.xlsx kdeg_Endop
     kdeg_lnpp_sys <- fixed(0) ; label("Systemic vascular degradation rate constant of recycled LNPp (1/h)") # DataSheet2.xlsx kdeg_LNPp_sys
@@ -589,15 +586,15 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     bil_ic <- fixed(500) ; label("Initial total bilirubin amount in hepatocytes (nmol)")         # DataSheet2.xlsx Bil_IC (adult baseline; 310 juvenile Fig. 3D, 647 Fig. S3)
     f_ibil0 <- fixed(0.85) ; label("Initial indirect bilirubin fraction of total baseline bilirubin (fraction)") # Methods p. 4 and DataSheet2.xlsx Rules R46/R77 (15% direct)
     krecycle_base <- fixed(5) ; label("Endosomal recycling and exocytosis rate constant; set to 0 to disable recycling (1/h)") # DataSheet2.xlsx krecycle_base; Figs. 7C and 8 (0 in Figs. 3-6)
-    f_p <- fixed(0.05) ; label("Transport and uptake scaling factor for recycled LNPp (unitless)") # DataSheet2.xlsx f_p; Figs. 7C and 8
+    sf_recycled_lnp_uptake <- fixed(0.05) ; label("Transport and uptake scaling factor for recycled LNPp (unitless)") # DataSheet2.xlsx f_p; Figs. 7C and 8
 
     # ========================================================================
     # 3. Body-weight scaling anchors and 280 g reference rat physiology
     #    (Methods 'Body weight scaling', Tables S1-S4, DataSheet2.xlsx).
     # ========================================================================
     bw_ref <- fixed(280) ; label("Reference rat body weight for physiological scaling (g)")      # Methods p. 4 and DataSheet2.xlsx Rule R47 (Shah and Betts 2012)
-    e_wt_vol <- fixed(1) ; label("Body-weight scaling exponent for organ volumes (unitless)")    # Methods p. 4, V_new = V * (BW / 280)
-    e_wt_flow <- fixed(0.75) ; label("Body-weight scaling exponent for plasma and lymph flows (unitless)") # Methods p. 4, Q_new = Q * (BW / 280)^0.75
+    cov_wt_vol <- fixed(1) ; label("Body-weight scaling exponent for organ volumes (unitless)")    # Methods p. 4, V_new = V * (BW / 280)
+    cov_wt_flow <- fixed(0.75) ; label("Body-weight scaling exponent for plasma and lymph flows (unitless)") # Methods p. 4, Q_new = Q * (BW / 280)^0.75
     liver_mass_ref <- fixed(15.7) ; label("Reference 280 g rat liver mass for liver mRNA readout (g)") # DataSheet2.xlsx Rule R29 (15.7 * BW / 280)
 
     # Reference compartment volumes (L) at 280 g rat (DataSheet2.xlsx Parameters R52-R70)
@@ -639,8 +636,8 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     #    Rules R47-R75). WT is supplied in kg and converted to grams.
     # ========================================================================
     sf <- (WT * 1000) / bw_ref
-    sf_vol <- sf^e_wt_vol
-    sf_flow <- sf^e_wt_flow
+    sf_vol <- sf^cov_wt_vol
+    sf_flow <- sf^cov_wt_flow
 
     v_venous <- v_venous_ref * sf_vol
     v_venous_mac <- v_venous_mac_ref * sf_vol
@@ -676,8 +673,8 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 2. Derived transport, uptake, and recycling rates (DataSheet2.xlsx
     #    Rules R97-R100, R111-R114, R116-R117, R126).
     # ========================================================================
-    jinp <- jin * f_p
-    kupp <- kup * f_p
+    jinp <- cl_lnp_vascular_isf * sf_recycled_lnp_uptake
+    kupp <- kup * sf_recycled_lnp_uptake
     krecycle <- krecycle_base
     krecycle_endo <- krecycle_base
 
@@ -717,29 +714,29 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # ========================================================================
     # Intact LNP cellular uptake and transvascular transport (R1-R11)
     r1 <- kup * v_venous_mac * c_lnp_venous
-    r2 <- jin * c_lnp_lung_vas
+    r2 <- cl_lnp_vascular_isf * c_lnp_lung_vas
     r3 <- kup * v_lung_mac * c_lnp_lung_isf
     r4 <- kup * v_arterial_mac * c_lnp_arterial
-    r5 <- jin * c_lnp_po_vas
+    r5 <- cl_lnp_vascular_isf * c_lnp_po_vas
     r6 <- kup * v_po_mac * c_lnp_po_isf
-    r7 <- jin * c_lnp_liver_vas
+    r7 <- cl_lnp_vascular_isf * c_lnp_liver_vas
     r8 <- kup * v_liver_kupffer * c_lnp_liver_vas
     r9 <- kup * v_liver_hep * c_lnp_liver_isf
-    r10 <- jin * c_lnp_oo_vas
+    r10 <- cl_lnp_vascular_isf * c_lnp_oo_vas
     r11 <- kup * v_oo_mac * c_lnp_oo_isf
 
     # Intact LNP vascular convective and lymphatic flows (R12-R25)
     r12 <- q_lung * c_lnp_venous
-    r13 <- l_lung * (1 - sigma_l) * c_lnp_lung_isf
+    r13 <- l_lung * (1 - reflection_lymph) * c_lnp_lung_isf
     r14 <- (q_lung - l_lung) * c_lnp_lung_vas
     r15 <- q_po * c_lnp_arterial
-    r16 <- l_po * (1 - sigma_l) * c_lnp_po_isf
+    r16 <- l_po * (1 - reflection_lymph) * c_lnp_po_isf
     r17 <- q_liver * c_lnp_arterial
-    r18 <- l_liver * (1 - sigma_l) * c_lnp_liver_isf
+    r18 <- l_liver * (1 - reflection_lymph) * c_lnp_liver_isf
     r19 <- (q_po - l_po) * c_lnp_po_vas
     r20 <- (q_liver - l_liver + q_po - l_po) * c_lnp_liver_vas
     r21 <- q_oo * c_lnp_arterial
-    r22 <- l_oo * (1 - sigma_l) * c_lnp_oo_isf
+    r22 <- l_oo * (1 - reflection_lymph) * c_lnp_oo_isf
     r23 <- (q_oo - l_oo) * c_lnp_oo_vas
     r24 <- kup * v_ln_mac * c_lnp_ln
     r25 <- l_ln * c_lnp_ln
@@ -822,7 +819,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     r93 <- kescape * lnpp_po_mac
     r95 <- kupp * v_oo_mac * c_lnpp_oo_isf
     r96 <- kescape * lnpp_oo_mac
-    r97 <- l_liver * (1 - sigma_l) * c_lnpp_liver_isf
+    r97 <- l_liver * (1 - reflection_lymph) * c_lnpp_liver_isf
     r98 <- l_ln * c_lnpp_ln
     r99 <- q_lung * c_lnpp_venous
     r100 <- jinp * c_lnpp_lung_vas
@@ -838,9 +835,9 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     r111 <- jinp * c_lnpp_oo_vas
     r112 <- q_oo * c_lnpp_arterial
     r113 <- (q_oo - l_oo) * c_lnpp_oo_vas
-    r114 <- l_po * (1 - sigma_l) * c_lnpp_po_isf
-    r115 <- l_oo * (1 - sigma_l) * c_lnpp_oo_isf
-    r116 <- l_lung * (1 - sigma_l) * c_lnpp_lung_isf
+    r114 <- l_po * (1 - reflection_lymph) * c_lnpp_po_isf
+    r115 <- l_oo * (1 - reflection_lymph) * c_lnpp_oo_isf
+    r116 <- l_lung * (1 - reflection_lymph) * c_lnpp_lung_isf
     r117 <- jinp * c_lnpp_po_vas
     r118 <- kdeg_endop * lnpp_hep
     r119 <- kdeg_endop * lnpp_venous_mac
@@ -965,23 +962,23 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 6. Readout observables (DataSheet2.xlsx Rules R29, R30, R44, R45,
     #    R76, R78, R115, R118) and cumulative AUC integrators (R69, R70).
     # ========================================================================
-    totalHepUgt <- ugt_hep + ugt_bil + ugt_bil_mg
-    totalHepMrna <- lnp_liver_hep + mrna_hep + lnpp_hep
-    d/dt(ugt_auc) <- totalHepUgt
-    d/dt(mrna_auc) <- totalHepMrna
+    hepUgt_total <- ugt_hep + ugt_bil + ugt_bil_mg
+    hepMrna_total <- lnp_liver_hep + mrna_hep + lnpp_hep
+    d/dt(ugt_auc) <- hepUgt_total
+    d/dt(mrna_auc) <- hepMrna_total
 
     # Venous plasma total LNP-mRNA concentration (nmol/L = nM)
     Cc <- c_lnp_venous + c_lnpp_venous
 
     # Published figure readouts (exact DataSheet2.xlsx algebraic rules)
     plasmaMrna <- lnp_venous + lnp_venous_mac + mrna_venous + lnpp_venous + lnpp_venous_mac
-    totalLiverMrna <- (
+    liverMrna_total <- (
       lnp_liver_vas + lnp_liver_kupffer + mrna_kupffer +
         lnp_liver_isf + lnp_liver_hep + mrna_hep + lnpp_endo_hep
     ) / (liver_mass_ref * sf)
-    totalUgt <- totalHepUgt + ugt_kupffer
-    totalBil <- bil + ugt_bil + bil_mg + ugt_bil_mg + bil_dg
-    totalIbil <- bil + ugt_bil
-    totalDbil <- totalBil - totalIbil
+    ugt_total <- hepUgt_total + ugt_kupffer
+    bil_total <- bil + ugt_bil + bil_mg + ugt_bil_mg + bil_dg
+    ibil_total <- bil + ugt_bil
+    dbil_total <- bil_total - ibil_total
   })
 }

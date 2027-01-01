@@ -80,7 +80,7 @@ Gao_2012_exenatide_rat <- function() {
     lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
     lkoff <- log(0.0153)  ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 2: koff = 0.0153 (CV 206%)
     lkint <- log(0.0966)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 2: kint = 0.0966 (CV 38%)
-    lrtot <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
+    ltarget_total <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
 
     # ------------------------------------------------------------------
     # Subcutaneous absorption. Gao 2012 estimated a SEPARATE ka for each
@@ -120,7 +120,7 @@ Gao_2012_exenatide_rat <- function() {
     kon  <- exp(lkon)
     koff <- exp(lkoff)
     kint <- exp(lkint)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
     ka   <- exp(lka)
 
     # 2. Free (unoccupied) receptor concentration. Gao 2012 eq. 3 writes
@@ -129,7 +129,7 @@ Gao_2012_exenatide_rat <- function() {
     # and the occupied fraction. RC is a CONCENTRATION in the source; the
     # `complex` state below is the corresponding AMOUNT, so it is divided
     # by vc here.
-    rfree <- rtot - complex / vc
+    target_unbound <- target_total - complex / vc
 
     # 3. ODE system -- Gao 2012 eqs. 1-4, rewritten from the published
     # concentration form (dC/dt) to the amount form used by rxode2 by
@@ -140,9 +140,9 @@ Gao_2012_exenatide_rat <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot -
                           (kel + k12) * central + k21 * peripheral1 -
-                          kon * rfree * central + koff * complex
+                          kon * target_unbound * central + koff * complex
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    d/dt(complex)     <-  kon * rfree * central - (koff + kint) * complex
+    d/dt(complex)     <-  kon * target_unbound * central - (koff + kint) * complex
 
     # 4. Bioavailability on the subcutaneous depot (F in eq. 4).
     f(depot) <- exp(lfdepot)

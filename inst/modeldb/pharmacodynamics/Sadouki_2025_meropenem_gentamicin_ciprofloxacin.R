@@ -25,7 +25,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (meropenem absent)",
-      notes = "1 if the regimen includes meropenem, 0 otherwise. Drives the combination categorical effect on BETA and the proportional MER-presence effect on Cip IC50 (Sadouki 2025 Table 1, Drug interactions section). In-vitro experimental indicator -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "1 if the regimen includes meropenem, 0 otherwise. Drives the combination categorical effect on BETA and the proportional MER-presence effect on Cip IC50 (Sadouki 2025 Table 1, Drug interactions section). In-vitro experimental indicator -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Mer regimen flag (paper Methods)"
     ),
     CONMED_GEN = list(
@@ -85,11 +85,20 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. Random effects (eta) in the structural model represent variability *between experimental replicates*, not between-subject IIV. CFU were enumerated on Mueller-Hinton agar (and on 2x and 8x MIC supplemented agar at 24 h to detect resistant subpopulations). See Sadouki 2025 Methods (page 2) and Figure 1 for the experimental design."
   )
 
+  paper_specific_parameters <- c(
+    "cat_b0_lowinoc",
+    "cat_bmax_lowinoc",
+    "coef_taumer_mer",
+    "combo_beta",
+    "mer_on_ic50cip",
+    "gen_on_ic50cip"
+  )
+
   ini({
     # ---- Growth model (logistic with carrying capacity) ----
     lknet <- log(1.35)
     label("Net bacterial growth rate (1/h)")  # Sadouki 2025 Table 1, Growth model parameters
-    b0    <- 5.29
+    rbase_bacteria_log10    <- 5.29
     label("Baseline bacterial concentration (log10 CFU/mL)")  # Sadouki 2025 Table 1
     bmax  <- 10
     label("Maximum carrying capacity (log10 CFU/mL)")  # Sadouki 2025 Table 1
@@ -117,9 +126,9 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     label("Meropenem chemical degradation rate; derived from Sadouki 2025 Discussion: 10% loss in 8 h (1/h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
 
     # ---- Meropenem -- regrowth dynamics ----
-    beta_mer <- 0.922
+    imax_effect_loss_mer <- 0.922
     label("Meropenem max loss of antimicrobial effect (unitless)")  # Sadouki 2025 Table 1, Meropenem regrowth
-    ltau_mer <- fixed(log(0.570))
+    lkdecay_effect_mer <- fixed(log(0.570))
     label("Meropenem time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
     coef_taumer_mer <- 0.00155
     label("Proportional Mer concentration effect on TAU_Mer (1/(mg/L))")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
@@ -133,9 +142,9 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     label("Gentamicin Hill exponent (unitless)")  # Sadouki 2025 Table 1
 
     # ---- Gentamicin -- regrowth dynamics ----
-    beta_gen <- fixed(0.829)
+    imax_effect_loss_gen <- fixed(0.829)
     label("Gentamicin max loss of antimicrobial effect (unitless)")  # Sadouki 2025 Table 1 (FIXED)
-    ltau_gen <- fixed(log(0.517))
+    lkdecay_effect_gen <- fixed(log(0.517))
     label("Gentamicin time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
 
     # ---- Gentamicin -- concentration-dependent shift of BETA_Gen (Emax-on-BETA) ----
@@ -155,9 +164,9 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     label("Ciprofloxacin Hill exponent (unitless)")  # Sadouki 2025 Table 1
 
     # ---- Ciprofloxacin -- regrowth dynamics ----
-    beta_cip <- fixed(0.674)
+    imax_effect_loss_cip <- fixed(0.674)
     label("Ciprofloxacin max loss of antimicrobial effect (unitless)")  # Sadouki 2025 Table 1 (FIXED)
-    ltau_cip <- fixed(log(0.359))
+    lkdecay_effect_cip <- fixed(log(0.359))
     label("Ciprofloxacin time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
 
     # ---- Ciprofloxacin -- concentration-dependent shift of BETA_Cip ----
@@ -184,7 +193,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     etalemax_mer ~ 0.00294  # 5.43% CV: log(1 + 0.0543^2) = 0.00294; Sadouki 2025 Table 1
     etalic50_mer ~ log(1 + 0.723^2)  # 72.3% CV; Sadouki 2025 Table 1
     etalhill_mer ~ log(1 + 0.264^2)  # 26.4% CV; Sadouki 2025 Table 1
-    etabeta_mer  ~ 1.58     # additive eta variance on BETA_Mer (linear scale); Sadouki 2025 Table 1, footnote
+    etaimax_effect_loss_mer  ~ 1.58     # additive eta variance on BETA_Mer (linear scale); Sadouki 2025 Table 1, footnote
     etalemax_gen ~ log(1 + 0.255^2)  # 25.5% CV; Sadouki 2025 Table 1 (Gen Emax BSV)
     etalhill_gen ~ log(1 + 0.128^2)  # 12.8% CV; Sadouki 2025 Table 1
     etalemax_cip ~ log(1 + 0.376^2)  # 37.6% CV; Sadouki 2025 Table 1
@@ -205,24 +214,24 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     ic50_mer <- exp(lic50_mer + etalic50_mer)
     hill_mer <- exp(lhill_mer + etalhill_mer)
     kdeg_mer <- exp(lkdeg_mer)
-    tau_mer  <- exp(ltau_mer)
+    kdecay_effect_mer  <- exp(lkdecay_effect_mer)
     emax_gen <- exp(lemax_gen + etalemax_gen)
     ic50_gen <- exp(lic50_gen)
     hill_gen <- exp(lhill_gen + etalhill_gen)
-    tau_gen  <- exp(ltau_gen)
+    kdecay_effect_gen  <- exp(lkdecay_effect_gen)
     ic50_betagen <- exp(lic50_betagen)
     hill_betagen <- exp(lhill_betagen)
     emax_cip <- exp(lemax_cip + etalemax_cip)
     ic50_cip_base <- exp(lic50_cip + etalic50_cip)
     hill_cip <- exp(lhill_cip + etalhill_cip)
-    tau_cip  <- exp(ltau_cip)
+    kdecay_effect_cip  <- exp(lkdecay_effect_cip)
     ic50_betacip <- exp(lic50_betacip)
     hill_betacip <- exp(lhill_betacip)
 
     # ---- Inoculum-adjusted growth parameters ----
     # B0 and Bmax shift by additive categorical effects when LOWINOC = 1
     # (10^3 CFU/mL inoculum). Reference category is 10^5 CFU/mL.
-    b0_eff   <- b0   + cat_b0_lowinoc   * LOWINOC
+    rbase_bacteria_log10_eff   <- rbase_bacteria_log10   + cat_b0_lowinoc   * LOWINOC
     bmax_eff <- bmax + cat_bmax_lowinoc * LOWINOC
 
     # ---- Combination-presence indicator (1 if 2- or 3-way regimen) ----
@@ -231,22 +240,22 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
 
     # ---- BETA modifiers per drug ----
     # Mer BETA is shifted by combo only.
-    beta_mer_eff <- beta_mer + etabeta_mer + combo_beta * i_combo
+    beta_mer_eff <- imax_effect_loss_mer + etaimax_effect_loss_mer + combo_beta * i_combo
 
     # Gen BETA is shifted by gentamicin concentration (Emax on BETA) and combo.
-    beta_gen_eff <- beta_gen +
+    beta_gen_eff <- imax_effect_loss_gen +
       emax_betagen * (CONMED_GEN_CC ^ hill_betagen) /
         (ic50_betagen ^ hill_betagen + CONMED_GEN_CC ^ hill_betagen) +
       combo_beta * i_combo
 
     # Cip BETA is shifted by ciprofloxacin concentration and combo.
-    beta_cip_eff <- beta_cip +
+    beta_cip_eff <- imax_effect_loss_cip +
       emax_betacip * (CONMED_CIP_CC ^ hill_betacip) /
         (ic50_betacip ^ hill_betacip + CONMED_CIP_CC ^ hill_betacip) +
       combo_beta * i_combo
 
     # ---- Mer TAU shifted by Mer concentration (proportional) ----
-    tau_mer_eff <- tau_mer * (1 + coef_taumer_mer * mer)
+    tau_mer_eff <- kdecay_effect_mer * (1 + coef_taumer_mer * mer)
 
     # ---- Cip IC50 shifted by Mer or Gen presence (proportional, multiplicative) ----
     ic50_cip_eff <- ic50_cip_base *
@@ -260,11 +269,11 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
 
     eff_gen <- emax_gen * (CONMED_GEN_CC ^ hill_gen) /
       (ic50_gen ^ hill_gen + CONMED_GEN_CC ^ hill_gen) *
-      (1 - beta_gen_eff * (1 - exp(-t * tau_gen)))
+      (1 - beta_gen_eff * (1 - exp(-t * kdecay_effect_gen)))
 
     eff_cip <- emax_cip * (CONMED_CIP_CC ^ hill_cip) /
       (ic50_cip_eff ^ hill_cip + CONMED_CIP_CC ^ hill_cip) *
-      (1 - beta_cip_eff * (1 - exp(-t * tau_cip)))
+      (1 - beta_cip_eff * (1 - exp(-t * kdecay_effect_cip)))
 
     # ---- ODE system ----
     # State `mer` -- meropenem solution concentration (mg/L), first-order chemical
@@ -276,7 +285,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
                          (eff_mer + eff_gen + eff_cip)) * bacteria
 
     # ---- Initial conditions ----
-    bacteria(0) <- 10 ^ b0_eff
+    bacteria(0) <- 10 ^ rbase_bacteria_log10_eff
 
     # ---- Observation: log(bacteria) (natural log of CFU/mL) with additive error
     log_cfu <- log(bacteria)

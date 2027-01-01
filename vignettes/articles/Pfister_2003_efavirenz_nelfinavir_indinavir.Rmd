@@ -73,7 +73,7 @@ collects them.
 
 | Model | Parameter / equation | Value | Source location |
 |-------|----------------------|-------|-----------------|
-| all PK | `fq` (hepatic plasma flow $Q$) | 50 L/h, fixed | Methods p. 132 |
+| all PK | `q_liver` (hepatic plasma flow $Q$) | 50 L/h, fixed | Methods p. 132 |
 | all PK | `egut` ($1 - F_{gut}$) | 0, fixed | Methods p. 132 ('Fgut was arbitrarily fixed to unity') |
 | all PK | well-stirred $CL$, $F_{hep}$; one compartment, first-order absorption | n/a | Methods p. 132 |
 | all PK | IIV $P_i = P \exp(\eta_i)$; covariates linear on the typical value | n/a | Methods p. 132 |
@@ -81,15 +81,15 @@ collects them.
 | EFV | `lclint` | log(9.0) L/h | Table 2 'CLint' 9.0 (5.9% SE) |
 | EFV | `lvc` | log(282) L | Table 2 'V/F' 282 (7.2% SE) |
 | EFV | `lka` | log(1.39) 1/h | Table 2 'Ka' 1.39 (10% SE) |
-| EFV | `e_race_white_clint` | 0.28 | Results p. 132, Abstract |
-| EFV | `e_adherence_mems_fdepot` | 0.043 / 0.14 per unit of MEMS fraction | Results p. 132 |
+| EFV | `cov_race_white_clint` | 0.28 | Results p. 132, Abstract |
+| EFV | `cov_adherence_mems_fdepot` | 0.043 / 0.14 per unit of MEMS fraction | Results p. 132 |
 | EFV | `etalclint`, `etalvc`, `etalka` | CV 42%, 7.9%, 93% | Table 2 |
 | IDV | `lclint`, `lvc`, `lka`, `ltlag` | log(123), log(101), log(1.5), log(0.54) | Table 2 |
 | IDV | `etalclint`, `etalvc`, `etalka` | CV 40%, 88%, 144% | Table 2 |
 | NFV | `lclint`, `lvc`, `lka` | log(41), log(120), log(0.4) | Table 2 |
 | NFV | `etalclint`, `etalvc`, `etalka` | CV 9%, 2%, 50% | Table 2 |
-| Cox | `e_prior_nnrti_haz` | log(8) | Results p. 133 |
-| Cox | `e_cli_haz` | log(2.65) per 100% of mean CL/F, NNRTI-naive only | Results p. 133 |
+| Cox | `cov_prior_nnrti_haz` | log(8) | Results p. 133 |
+| Cox | `cov_cli_haz` | log(2.65) per 100% of mean CL/F, NNRTI-naive only | Results p. 133 |
 | Cox | CL/F reference 10.8 L/h | 10.8 | Table 2 'CL/F' (EFV) |
 
 # Efavirenz: cohort-average CL/F

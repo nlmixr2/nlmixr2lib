@@ -74,7 +74,7 @@ covariate values.
 | `lkint` (Kint)| 0.092 1/h    | PAGE 29 abstract Results |
 | `lkss`  (Kss) | 1.79 mg/L    | PAGE 29 abstract Results (printed unit "1/h" treated as typo; QSS Kss is a concentration) |
 | Residual error (proportional) | 22.7% | PAGE 29 abstract Results: RUV 22.7% |
-| QSS algebra (Eq. for `complex`, `cfree`, `tfree`) | n/a | Gibiansky 2008 J Pharmacokinet Pharmacodyn 35(5):573-591 (Eq. 7) |
+| QSS algebra (Eq. for `complex`, `Cc_unbound`, `target_unbound`) | n/a | Gibiansky 2008 J Pharmacokinet Pharmacodyn 35(5):573-591 (Eq. 7) |
 | ODE structure (`d/dt(central)`, `d/dt(peripheral1)`, `d/dt(total_target)`) | n/a | PAGE 29 abstract Methods + Gibiansky 2008 QSS form |
 | Statistically significant covariates | WT, ALB, MM type, sex (CL); WT, sex (V1) | PAGE 29 abstract Results (coefficient values not in source) |
 
@@ -171,7 +171,7 @@ sim |>
 ```{r figure-target}
 sim |>
   filter(!is.na(Cc)) |>
-  ggplot(aes(time / (7 * 24), total_target)) +
+  ggplot(aes(time / (7 * 24), target_total)) +
   geom_line(linewidth = 0.8) +
   labs(x = "Time (weeks)", y = "Total CD38 target (mg/L)",
        title = "Typical-value total CD38 target concentration",

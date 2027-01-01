@@ -33,6 +33,8 @@ Steichert_2025_enalaprilat_angiotensin_pediatric <- function() {
     notes = "Demographics from Table 1 (per-observation summaries) and Sections 2.2 and 3.2. Angiotensin I and II by multiplex LC-HRMS."
   )
 
+  paper_specific_compartments <- c("ang2_ang1_ratio")
+
   ini({
     le0 <- log(0.19); label("Baseline angiotensin II / angiotensin I ratio E0 (unitless)") # Table 3: E0 = 0.19 (RSE 8.2%)
     lic50 <- log(1.19); label("Enalaprilat concentration giving half-maximal inhibition IC50 (ug/L)") # Table 3: IC50 = 1.19 ug/L (RSE 17.9%)

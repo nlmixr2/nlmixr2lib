@@ -93,6 +93,8 @@ Frey_2013_tocilizumab <- function() {
     notes = "Baseline demographics from Frey 2013 Supplementary Table S1 (OPTION + TOWARD; OPTION N = 572 in the demographics table per the male+female totals of 105 + 467, TOWARD N = 1131 per 200 + 931 -- the paper's PKPD analysis subset n = 1703 reflects the union after restricting to subjects with at least one DAS28 observation and available individual PK estimates). Approximately 80% female and predominantly White; the smaller race groups (Asian, American Indian/Alaska Native, Other) are pooled by the paper into the Asian-and-others composite that drives the RACE_ASIAN_AMIND_OTH covariate. The PD analysis used DAS28-ESR (not DAS28-CRP); the residual error of 0.68 DAS28 units is consistent with the published DAS28 measurement error of 0.60."
   )
 
+  paper_specific_parameters <- c("ldmard")
+
   ini({
     # ------------------------------------------------------------------
     # PK backbone (Frey 2010 Table II final-model estimates) - reused
@@ -133,14 +135,14 @@ Frey_2013_tocilizumab <- function() {
     # ------------------------------------------------------------------
     # Covariate effects on PD parameters (Frey 2013 Table 2 formulas).
     # ------------------------------------------------------------------
-    e_lil6_ec50    <- -4.4;   label("Power exponent of (log(IL6 * 1000)/9.9) on ec50 (unitless)")           # Frey 2013 Table 2 ec50 row
-    e_sexm_emax    <-  0.11;  label("Fractional increase in emax for males (unitless)")                    # Frey 2013 Table 2 SEX row (+11% male)
-    e_race_amind_oth_kout    <- -0.25;  label("Fractional change in kout for RACE_ASIAN_AMIND_OTH = 1 (unitless)")         # Frey 2013 Table 2 RACE row (-25%). Estimated, not fixed -- -0.25 is the rounded reported percentage, see issue #479.
-    e_blhaq_base   <-  0.043; label("Power exponent of (BLHAQ/1.6) on BASE (unitless)")                    # Frey 2013 Table 2 HAQ row
-    e_lil6_base    <-  0.13;  label("Power exponent of (log(IL6 * 1000)/9.9) on BASE (unitless)")          # Frey 2013 Table 2 log-IL-6 on BASE row
-    e_pain_base    <-  0.062; label("Power exponent of (PAIN/60) on BASE (unitless)")                      # Frey 2013 Table 2 PAIN row
-    e_blphyvas_base <- 0.13;  label("Power exponent of (BLPHYVAS/65) on BASE (unitless)")                  # Frey 2013 Table 2 VASP row
-    e_lil6_dmard   <- -6.4;   label("Power exponent of (log(IL6 * 1000)/9.9) on DMARD effect (unitless)")  # Frey 2013 Table 2 log-IL-6 on DMARD row
+    cov_lil6_ec50    <- -4.4;   label("Power exponent of (log(IL6 * 1000)/9.9) on ec50 (unitless)")           # Frey 2013 Table 2 ec50 row
+    cov_sexm_emax    <-  0.11;  label("Fractional increase in emax for males (unitless)")                    # Frey 2013 Table 2 SEX row (+11% male)
+    cov_race_amind_oth_kout    <- -0.25;  label("Fractional change in kout for RACE_ASIAN_AMIND_OTH = 1 (unitless)")         # Frey 2013 Table 2 RACE row (-25%). Estimated, not fixed -- -0.25 is the rounded reported percentage, see issue #479.
+    cov_blhaq_base   <-  0.043; label("Power exponent of (BLHAQ/1.6) on BASE (unitless)")                    # Frey 2013 Table 2 HAQ row
+    cov_lil6_base    <-  0.13;  label("Power exponent of (log(IL6 * 1000)/9.9) on BASE (unitless)")          # Frey 2013 Table 2 log-IL-6 on BASE row
+    cov_pain_base    <-  0.062; label("Power exponent of (PAIN/60) on BASE (unitless)")                      # Frey 2013 Table 2 PAIN row
+    cov_blphyvas_base <- 0.13;  label("Power exponent of (BLPHYVAS/65) on BASE (unitless)")                  # Frey 2013 Table 2 VASP row
+    cov_lil6_dmard   <- -6.4;   label("Power exponent of (log(IL6 * 1000)/9.9) on DMARD effect (unitless)")  # Frey 2013 Table 2 log-IL-6 on DMARD row
 
     # ------------------------------------------------------------------
     # IIV - PD parameters (Frey 2013 Table 1 CV%).
@@ -191,16 +193,16 @@ Frey_2013_tocilizumab <- function() {
     haq_floored  <- max(0.010, BLHAQ) / 1.6     # Frey 2013 Table 2: HAQ floored at 0.010 to keep the power form well-defined when HAQ = 0
     pain_floored <- max(0.010, PAIN ) / 60      # Frey 2013 Table 2: PAIN floored at 0.010 to keep the power form well-defined when PAIN = 0
 
-    ec50  <- exp(lec50  + etalec50 ) * lil6_ratio^e_lil6_ec50
-    emax  <- exp(lemax  + etalemax ) * (1 + e_sexm_emax * (1 - SEXF))
-    kout  <- exp(lkout  + etalkout ) * (1 + e_race_amind_oth_kout * RACE_ASIAN_AMIND_OTH)
+    ec50  <- exp(lec50  + etalec50 ) * lil6_ratio^cov_lil6_ec50
+    emax  <- exp(lemax  + etalemax ) * (1 + cov_sexm_emax * (1 - SEXF))
+    kout  <- exp(lkout  + etalkout ) * (1 + cov_race_amind_oth_kout * RACE_ASIAN_AMIND_OTH)
     hill <- exp(lhill)
     rbase  <- exp(lrbase  + etalrbase ) *
-             haq_floored^e_blhaq_base *
-             lil6_ratio^e_lil6_base *
-             pain_floored^e_pain_base *
-             (BLPHYVAS / 65)^e_blphyvas_base
-    DMARD <- exp(ldmard + etaldmard) * lil6_ratio^e_lil6_dmard
+             haq_floored^cov_blhaq_base *
+             lil6_ratio^cov_lil6_base *
+             pain_floored^cov_pain_base *
+             (BLPHYVAS / 65)^cov_blphyvas_base
+    DMARD <- exp(ldmard + etaldmard) * lil6_ratio^cov_lil6_dmard
     kin   <- kout * rbase
 
     # ------------------------------------------------------------------

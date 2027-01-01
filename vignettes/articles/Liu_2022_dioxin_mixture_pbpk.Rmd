@@ -157,8 +157,8 @@ names(ref_bin) <- c("year", "CA1", "CF1", "CRB1", "CL1", "CA2", "CF2", "CRB2", "
 tgrid <- seq(0, 24 * 365 * 70, by = 24 * 365 / 2)
 ev <- rxode2::et(tgrid)
 
-solve_tcdd <- function(mod, mstot) {
-  s <- rxode2::rxSolve(mod, ev, params = c(mstot = mstot),
+solve_tcdd <- function(mod, ms_total) {
+  s <- rxode2::rxSolve(mod, ev, params = c(ms_total = ms_total),
     atol = 1e-12, rtol = 1e-10, method = "lsoda")
   s$year <- s$time / 24 / 365
   s
@@ -195,8 +195,8 @@ sb <- rxode2::rxSolve(mix, ev,
   atol = 1e-12, rtol = 1e-10, method = "lsoda")
 sb$year <- sb$time / 24 / 365
 
-cols_t <- c(CA1 = "Cc_tcdd", CF1 = "Cfat_tcdd", CRB1 = "Crest_tcdd", CL1 = "Cliver_total_tcdd")
-cols_p <- c(CA2 = "Cc_pecdf", CF2 = "Cfat_pecdf", CRB2 = "Crest_pecdf", CL2 = "Cliver_total_pecdf")
+cols_t <- c(CA1 = "Cc_tcdd", CF1 = "Cfat_tcdd", CRB1 = "Crest_tcdd", CL1 = "Cliver_tcdd_total")
+cols_p <- c(CA2 = "Cc_pecdf", CF2 = "Cfat_pecdf", CRB2 = "Crest_pecdf", CL2 = "Cliver_pecdf_total")
 err_bt <- rel_err_at_ages(sb, ref_bin, cols_t)
 err_bp <- rel_err_at_ages(sb, ref_bin, cols_p)
 err_bc <- rel_err_at_ages(sb, ref_bin, c(CYP = "Ccyp1a2"))
@@ -259,7 +259,7 @@ ratios_tcdd <- c(
   CA = ratio("Cc_tcdd", "Cc"),
   CF = ratio("Cfat_tcdd", "Cfat"),
   CRB = ratio("Crest_tcdd", "Crest"),
-  CL = ratio("Cliver_total_tcdd", "Cliver_total")
+  CL = ratio("Cliver_tcdd_total", "Cliver_total")
 )
 print(round(ratios_tcdd, 3))
 ```
@@ -284,7 +284,7 @@ cmp <- bind_rows(
   data.frame(year = s_tcdd_single$year, CA = s_tcdd_single$Cc,
     CL = s_tcdd_single$Cliver_total, exposure = "TCDD single"),
   data.frame(year = sb$year, CA = sb$Cc_tcdd,
-    CL = sb$Cliver_total_tcdd, exposure = "TCDD in mixture")
+    CL = sb$Cliver_tcdd_total, exposure = "TCDD in mixture")
 ) |>
   pivot_longer(c(CA, CL), names_to = "tissue", values_to = "conc")
 

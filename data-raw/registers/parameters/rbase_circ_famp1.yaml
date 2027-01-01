@@ -37,6 +37,15 @@ notes: Numbered in the source's harmonic order (1 = 24 h, 2 = 12 h, 3 = 6 h in A
   random effect on an amplitude is carried as `rbase_circ_famp<n> * exp(etarbase_circ_famp<n>)`
   in `model()`. The third acrophase of the founding model is `tacro3`, the next member
   of [[tacro1]].
+former_names:
+- name: lam24
+  now: lrbase_circ_famp1
+  models: 1
+  step: short-names
+- name: lam6
+  now: lrbase_circ_famp2
+  models: 1
+  step: short-names
 gloss: canonical fractional amplitudes of a multi-harmonic cosine rhythm on a baseline
   level
 section: Paper-named mechanistic parameters

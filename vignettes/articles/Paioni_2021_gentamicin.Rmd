@@ -61,11 +61,11 @@ The same information is available programmatically via
 | `lvparea` (V2') | -0.174 (ln L) | Table 3, q2 |
 | `lalpha` (lambda1) | 3.644 (ln 1/d) | Table 3, q3 |
 | `lvc` (V1) | 0.204 (ln L) | Table 3, q4 |
-| `e_wt_cl` | 1.219 | Table 3, q5 (reference ln(4 kg)) |
-| `e_creat_cl` | -0.964 | Table 3, q6 (reference ln(27 uM)) |
-| `e_bun_cl` | -0.168 | Table 3, q7 (reference ln(3 mM)) |
-| `e_wt_vparea` | 0.974 | Table 3, q8 (reference ln(4 kg)) |
-| `e_wt_vc` | 0.688 | Table 3, q9 (reference ln(4 kg)) |
+| `cov_wt_cl` | 1.219 | Table 3, q5 (reference ln(4 kg)) |
+| `cov_creat_cl` | -0.964 | Table 3, q6 (reference ln(27 uM)) |
+| `cov_bun_cl` | -0.168 | Table 3, q7 (reference ln(3 mM)) |
+| `cov_wt_vparea` | 0.974 | Table 3, q8 (reference ln(4 kg)) |
+| `cov_wt_vc` | 0.688 | Table 3, q9 (reference ln(4 kg)) |
 | `etalcl` | 0.107 (variance) | Table 3, variance of random effects ln(CL) |
 | `etalvparea` | 0.291 (variance) | Table 3, variance of random effects ln(V2') |
 | `etalvc` | 0.0391 (variance) | Table 3, variance of random effects ln(V1) |

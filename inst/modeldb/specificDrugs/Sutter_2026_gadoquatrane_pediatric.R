@@ -21,7 +21,7 @@ Sutter_2026_gadoquatrane_pediatric <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on CL and Q (shared exponent e_lbm_cl) and on Vc and Vp (shared exponent e_lbm_vc), centred on the ADULT median LBM 51.0 kg (Sutter 2026 Table 1 footnote 'at median population LBM for adults (REFLBM)'; the adult analysis-population median is 51.0 kg, Table S8). Recentring on the pediatric median (Table S7 model K) changed nothing and was not retained. The formula used for children is not stated; the adult analysis cites Hallynck et al. 1981 (James formulae).",
+      notes = "Power scaling on CL and Q (shared exponent cov_lbm_cl) and on Vc and Vp (shared exponent cov_lbm_vc), centred on the ADULT median LBM 51.0 kg (Sutter 2026 Table 1 footnote 'at median population LBM for adults (REFLBM)'; the adult analysis-population median is 51.0 kg, Table S8). Recentring on the pediatric median (Table S7 model K) changed nothing and was not retained. The formula used for children is not stated; the adult analysis cites Hallynck et al. 1981 (James formulae).",
       source_name = "LBM"
     ),
     PAGE = list(
@@ -85,8 +85,8 @@ Sutter_2026_gadoquatrane_pediatric <- function() {
     ltmat50 <- log(462); label("Postmenstrual age at 50% of mature CL, TM50 (day)") # Table 1 pediatric: TM50 = 462 PMA days
     hill_cl <- 1.34; label("Hill coefficient of the CL maturation function (unitless)") # Table 1 pediatric: Hill = 1.34
 
-    e_lbm_cl <- 0.656; label("Power exponent of LBM on CL and Q2 (unitless)") # Table 1 pediatric: 'LBM on CL/Q2' = 0.656
-    e_lbm_vc <- 0.939; label("Power exponent of LBM on V1 and V2 (unitless)") # Table 1 pediatric: 'LBM on V1/V2' = 0.939
+    cov_lbm_cl <- 0.656; label("Power exponent of LBM on CL and Q2 (unitless)") # Table 1 pediatric: 'LBM on CL/Q2' = 0.656
+    cov_lbm_vc <- 0.939; label("Power exponent of LBM on V1 and V2 (unitless)") # Table 1 pediatric: 'LBM on V1/V2' = 0.939
 
     etalcl ~ 0.0178 # Table 1 pediatric: omega^2 CL = 0.0178 (CV 13.4%)
 
@@ -98,10 +98,10 @@ Sutter_2026_gadoquatrane_pediatric <- function() {
     tm50_cl <- exp(ltmat50)
     fmat_cl <- PAGE^hill_cl / (PAGE^hill_cl + tm50_cl^hill_cl)
 
-    cl <- exp(lcl + etalcl) * lbm_ratio^e_lbm_cl * fmat_cl
-    vc <- exp(lvc) * lbm_ratio^e_lbm_vc
-    q <- exp(lq) * lbm_ratio^e_lbm_cl
-    vp <- exp(lvp) * lbm_ratio^e_lbm_vc
+    cl <- exp(lcl + etalcl) * lbm_ratio^cov_lbm_cl * fmat_cl
+    vc <- exp(lvc) * lbm_ratio^cov_lbm_vc
+    q <- exp(lq) * lbm_ratio^cov_lbm_cl
+    vp <- exp(lvp) * lbm_ratio^cov_lbm_vc
 
     kel <- cl / vc
     k12 <- q / vc

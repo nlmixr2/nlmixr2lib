@@ -54,7 +54,7 @@ Aston_2017_efalizumab_qsp <- function() {
     depot = list(analyte = "efalizumab", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "efalizumab", units = "ug", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "efalizumab", units = "ug", specimen = "serum", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "CD11a on the T-cell surface, total (free + bound), as a percentage of baseline",
       units = "percent of baseline",
       specimen = "whole blood",
@@ -97,6 +97,8 @@ Aston_2017_efalizumab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("kmax_target_total", "kinmax")
+
   ini({
     # ---- PK disposition (the dX_sc, dX_1, dX_2 equations of Sect. 7.2) --------
     # All rates are first-order constants, as the source parameterises them; the
@@ -135,7 +137,7 @@ Aston_2017_efalizumab_qsp <- function() {
     # (-Vm2 * X3 * occupancy), so it is a maximal rate CONSTANT, not a
     # Michaelis-Menten Vmax; per the parameter register, such a quantity takes a
     # kmax-style name rather than vmax.
-    kmax_total_target <- fixed(2.16); label("Maximum drug-driven first-order CD11a loss rate Vm2 (1/day)") # Sect. 7.2 (Ng 2005 Tables II-III): Vm2 = 2.16 /day
+    kmax_target_total <- fixed(2.16); label("Maximum drug-driven first-order CD11a loss rate Vm2 (1/day)") # Sect. 7.2 (Ng 2005 Tables II-III): Vm2 = 2.16 /day
     kinmax <- fixed(334); label("Maximum zero-order CD11a production rate k03max; % of baseline per day (%)") # Sect. 7.2 (Ng 2005 Tables II-III): k03max = 334 %CD11a/day
 
     # ---- Feedback moderator ---------------------------------------------------
@@ -161,7 +163,7 @@ Aston_2017_efalizumab_qsp <- function() {
     # The derived value, 15.33 %CD11a, is corroborated independently: it is the
     # only value that reproduces the paper's printed slowest feedback-block
     # eigenvalue of -1.37e-2. See the vignette Errata.
-    bl_total_target <- fixed(100); label("Baseline total CD11a on the T-cell surface; % of baseline, = 100 by definition (%)") # Fig. 11 axis '%CD11a/baseline'; CD11a is reported as a percentage of its own baseline
+    bl_target_total <- fixed(100); label("Baseline total CD11a on the T-cell surface; % of baseline, = 100 by definition (%)") # Fig. 11 axis '%CD11a/baseline'; CD11a is reported as a percentage of its own baseline
 
     # The source is a deterministic mathematical analysis and reports no
     # residual-error model and no inter-individual variability.
@@ -180,11 +182,11 @@ Aston_2017_efalizumab_qsp <- function() {
     # Drug-free steady state of the CD11a / feedback pair. Writing F = X4/k03max
     # as Aston does, Eq. (72) is k03max * F^2 + k30 * Kmc03 * F - k30 * Kmc03 = 0
     # and the baseline is X3 = k03max * F0 / k30. Inverting on the baseline:
-    f0 <- kdeg * bl_total_target / kinmax
+    f0 <- kdeg * bl_target_total / kinmax
     km_moderator1 <- kinmax * f0 * f0 / (kdeg * (1 - f0))
 
-    total_target(0) <- bl_total_target
-    moderator1(0) <- kdeg * bl_total_target
+    target_total(0) <- bl_target_total
+    moderator1(0) <- kdeg * bl_target_total
 
     # Fractional saturation of the drug-binding site, X1 / (Kmc * Vc + X1).
     # Kmc is a concentration and Vc a volume per kg, so Kmc * Vc is an amount
@@ -203,20 +205,20 @@ Aston_2017_efalizumab_qsp <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # dX_3/dt = X_4 - k30 * X_3 - Vm2 * X_3 * X_1 / (Kmc * Vc + X_1)
-    d/dt(total_target) <- moderator1 - kdeg * total_target -
-      kmax_total_target * total_target * occ
+    d/dt(target_total) <- moderator1 - kdeg * target_total -
+      kmax_target_total * target_total * occ
 
     # dX_4/dt = koff * (k03max * Kmc03 / (Kmc03 + X_3) - X_4)
     d/dt(moderator1) <- ktol *
-      (kinmax * km_moderator1 / (km_moderator1 + total_target) - moderator1)
+      (kinmax * km_moderator1 / (km_moderator1 + target_total) - moderator1)
 
     # Efalizumab serum concentration (ug/mL) from the per-kg central amount.
     Cc <- central / vc
 
     # Total CD11a is the state itself; the FREE CD11a that Fig. 11 also plots is
     # Kmc * Vc * X_3 / (Kmc * Vc + X_1) (final paragraph of Sect. 7.2).
-    totalCD11a <- total_target
-    freeCD11a <- km * vc * total_target / (km * vc + central)
+    CD11a_total <- target_total
+    CD11a_unbound <- km * vc * target_total / (km * vc + central)
 
     Cc ~ prop(propSd)
   })

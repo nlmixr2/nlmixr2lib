@@ -158,7 +158,7 @@ Wu_2021_SPI_62 <- function() {
     # nmol, so Kon * C * (Rtotal - RC) is in nmol/h. Wu 2021 Eqs. 5 and 7.
     lkon <- log(7.1); label("Second-order association rate constant Kon (1/(nM*h))") # Wu 2021 Table 2 (Kon = 7.1 nM^-1 h^-1, RSE 7%)
     lkoff <- log(0.249); label("First-order dissociation rate constant Koff (1/h)") # Wu 2021 Table 2 (Koff = 0.249 1/h, RSE 24%); Discussion: Kd = Koff/Kon = 35.1 pM
-    lrtot <- log(6070); label("Total amount of target binding sites Rtotal (nmol)") # Wu 2021 Table 2 (Rtotal = 6070 nmol, RSE 9%)
+    ltarget_total <- log(6070); label("Total amount of target binding sites Rtotal (nmol)") # Wu 2021 Table 2 (Rtotal = 6070 nmol, RSE 9%)
 
     # Inter-individual variability, exponential model (Wu 2021 Eq. 8). Table 2
     # reports each IIV as a percent; it is read as a coefficient of variation
@@ -173,7 +173,7 @@ Wu_2021_SPI_62 <- function() {
     etalcl ~ 0.041560 # Wu 2021 Table 2 (IIV CL = 20.6%, RSE 59%, shrinkage 22%)
     etalktr ~ 0.227961 # Wu 2021 Table 2 (IIV Ktr = 50.6%, RSE 29%, shrinkage 8%)
     etalkoff ~ 0.852541 # Wu 2021 Table 2 (IIV Koff = 116%, RSE 50%, shrinkage 15%)
-    etalrtot ~ 0.120592 # Wu 2021 Table 2 (IIV Rtotal = 35.8%, RSE 38%, shrinkage 12%)
+    etaltarget_total ~ 0.120592 # Wu 2021 Table 2 (IIV Rtotal = 35.8%, RSE 38%, shrinkage 12%)
 
     # Proportional residual error, Wu 2021 Eq. 9 (C = Cpred * (1 + eps)).
     propSd <- 0.268; label("Proportional residual error (fraction)") # Wu 2021 Table 2 (proportional residual variability = 26.8%, RSE 2%, shrinkage 7%)
@@ -193,7 +193,7 @@ Wu_2021_SPI_62 <- function() {
 
     kon <- exp(lkon)
     koff <- exp(lkoff + etalkoff)
-    rtot <- exp(lrtot + etalrtot)
+    target_total <- exp(ltarget_total + etaltarget_total)
 
     # Central-compartment SPI-62 concentration (nM).
     Cc <- central / vc
@@ -201,7 +201,7 @@ Wu_2021_SPI_62 <- function() {
     # Target binding flux (nmol/h). Free target is Rtotal - RC because the
     # total number of binding sites is constant and kint = 0 (Wu 2021
     # Methods, 'Structural model').
-    bind_rate <- kon * Cc * (rtot - complex)
+    bind_rate <- kon * Cc * (target_total - complex)
     unbind_rate <- koff * complex
 
     # ODE system, Wu 2021 Eqs. 1-7. All initial conditions are 0 except the

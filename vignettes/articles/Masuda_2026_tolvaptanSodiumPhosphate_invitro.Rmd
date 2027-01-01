@@ -1,0 +1,555 @@
+---
+title: "Tolvaptan sodium phosphate (OPC-61815) in vitro OATP1B1/1B3 uptake and CYP induction (Masuda 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tolvaptan sodium phosphate (OPC-61815) in vitro OATP1B1/1B3 uptake and CYP induction (Masuda 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Masuda M, Matsunaga M, Kaneko Y, Takahashi H, Yamasaki Y, Kim S,
+  Kawai Y. Physiologically Based Pharmacokinetic Modeling of OPC-61815, A
+  Prodrug of Tolvaptan, for Prediction of Drug-Drug Interaction. *CPT
+  Pharmacometrics Syst Pharmacol*. 2026;15(12):e70390.
+* Article: <https://doi.org/10.1002/psp4.70390>
+* PubMed Central open-access copy: <https://pmc.ncbi.nlm.nih.gov/articles/PMC13844762/>
+
+Tolvaptan sodium phosphate (development code OPC-61815) is an intravenous
+prodrug of tolvaptan that is taken up into hepatocytes by OATP1B1 and OATP1B3
+and converted to tolvaptan by hepatic and extrahepatic phosphatases. Masuda
+2026 contributes three packaged in vitro model files, reflecting the authors'
+independent nonlinear-regression fits:
+
+1. `Masuda_2026_tolvaptanSodiumPhosphate_oatp1b1_invitro` -- Michaelis-Menten
+   active uptake of OPC-61815 in HEK293 cells expressing human OATP1B1, paired
+   with HEK293 control passive diffusion clearance.
+2. `Masuda_2026_tolvaptanSodiumPhosphate_oatp1b3_invitro` -- Michaelis-Menten
+   active uptake of OPC-61815 in HEK293 cells expressing human OATP1B3, paired
+   with HEK293 control passive diffusion clearance.
+3. `Masuda_2026_tolvaptanSodiumPhosphate_cyp_invitro` -- Parallel three-endpoint
+   Emax concentration-response model for CYP2B6, CYP2C9, and CYP3A4 mRNA
+   induction by OPC-61815 in cryopreserved human hepatocytes (donor lot THM,
+   selected by the authors as the most sensitive lot for DDI risk assessment).
+
+```{r models}
+mod_1b1 <- rxode2::rxode(readModelDb("Masuda_2026_tolvaptanSodiumPhosphate_oatp1b1_invitro"))
+mod_1b3 <- rxode2::rxode(readModelDb("Masuda_2026_tolvaptanSodiumPhosphate_oatp1b3_invitro"))
+mod_cyp <- rxode2::rxode(readModelDb("Masuda_2026_tolvaptanSodiumPhosphate_cyp_invitro"))
+
+ini_val <- function(ui, nm) {
+  stopifnot(nm %in% ui$iniDf$name)
+  ui$iniDf$est[ui$iniDf$name == nm]
+}
+```
+
+# Scope: what this paper does and does not contribute
+
+Masuda 2026 has two distinct modeling layers:
+
+1. **In vitro transporter uptake and CYP induction kinetics (packaged).**
+   The authors conducted HEK293 OATP1B1/OATP1B3 uptake assays (1 to 101 uM) and
+   fitted Michaelis-Menten curves in R version 3.5.1 (Table S7, Figure S1), and
+   measured CYP2B6, CYP2C9, and CYP3A4 mRNA induction by RT-qPCR in three
+   cryopreserved human hepatocyte lots (ACB, COR, THM) over 0.02 to 50 uM with
+   medium refreshed every 4 h (12 exchanges over 48 h) to keep tolvaptan
+   formation at or below 20%, fitting Emax and EC50 per lot (Table S8). All
+   parameters for these three models are completely reported and reproducible.
+2. **Simcyp v19 full-PBPK models (not packaged).** The authors linked a
+   13-compartment full-PBPK model of OPC-61815 (permeability-limited liver,
+   Simcyp Method 2 Kp prediction with Kp scalar 0.7, liver/kidney phosphatase
+   S9 CLint with kidney tissue scalar 40, optimized OATP1B3 CLuptake 20
+   uL/min/10^6 cells) to a 13-compartment full-PBPK model of tolvaptan (ADAM
+   absorption for oral doses; Simcyp Method 2 with Kp scalar 0.04; CYP3A4
+   CLint 1.585 uL/min/pmol) and Simcyp v19 default library files for rifampicin
+   (with CYP3A4 Ki excluded), ketoconazole, fluconazole, bupropion, and
+   S-warfarin. No whole-body ODEs, tissue partition coefficients, organ volumes
+   or blood flows, hepatocellularity (HPGL), liver or kidney S9 protein scaling
+   (S9PPGL, S9PPGK), CYP abundances, hepatic intracellular/extracellular
+   unbound fractions (fuIW, fuEW) for OPC-61815, or CYP degradation rate
+   constants (kdeg) are reported, and no Simcyp workspace was deposited. That
+   platform-internal PBPK layer is therefore not packaged here and is summarized
+   only as context.
+
+# In vitro systems
+
+```{r population}
+str(mod_1b1$population)
+str(mod_1b3$population)
+str(mod_cyp$population)
+```
+
+For the uptake assays, HEK293 control cells and HEK293 cells expressing human
+OATP1B1 or OATP1B3 were incubated with OPC-61815 across 1 to 101 uM (five
+concentrations visible in Figure S1: approximately 1, 4, 11, 31, and 101 uM).
+For the CYP induction assays, three lots of cryopreserved human hepatocytes
+(ACB, COR, THM) were incubated with OPC-61815 (0.02 to 50 uM), phenobarbital
+(50 to 1000 uM, CYP2B6 positive control; parameters not calculable across all
+three lots), or rifampicin (0.005 to 10 uM, CYP2C9 and CYP3A4 positive control)
+with medium exchanged 12 times every 4 h, and CYP2B6, CYP2C9, and CYP3A4 mRNA
+levels were measured by RT-qPCR.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The table below consolidates every equation and
+parameter across all three files.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| OATP1B1 | `uptake = vmax * C / (km + C)` | Michaelis-Menten | Methods, 'In Vitro OATP1B1/1B3 Uptake'; Supp 1 Figure S1 |
+| OATP1B1 | `lvmax` (`Jmax`) | `log(49.5)` pmol/min/10^6 cells (SE 12.3) | Results; Supp 1 Table S7 (OATP1B1 row) |
+| OATP1B1 | `lkm` (`Km`) | `log(51.4)` uM (SE 27.7) | Results; Supp 1 Table S7 (OATP1B1 row) |
+| OATP1B1 | `lcl_passive` (`CLpd`) | `fixed(log(0.49))` uL/min/10^6 cells | Table 1 ('CLpd', HEK293 control cells) |
+| OATP1B1 | `addSd` | `fixed(0)` pmol/min/10^6 cells | Not reported for R nonlinear regression fit |
+| OATP1B3 | `uptake = vmax * C / (km + C)` | Michaelis-Menten | Methods, 'In Vitro OATP1B1/1B3 Uptake'; Supp 1 Figure S1 |
+| OATP1B3 | `lvmax` (`Jmax`) | `log(124)` pmol/min/10^6 cells (SE 7.90) | Results; Supp 1 Table S7 (OATP1B3 row) |
+| OATP1B3 | `lkm` (`Km`) | `log(24.3)` uM (SE 4.19) | Results; Supp 1 Table S7 (OATP1B3 row) |
+| OATP1B3 | `lcl_passive` (`CLpd`) | `fixed(log(0.49))` uL/min/10^6 cells | Table 1 ('CLpd', HEK293 control cells) |
+| OATP1B3 | `addSd` | `fixed(0)` pmol/min/10^6 cells | Not reported for R nonlinear regression fit |
+| CYP mRNA | `fold = 1 + emax * C / (ec50 + C)` | Baseline-1 Emax | Methods, 'In Vitro CYP Induction'; Supp 1 Table S8 |
+| CYP mRNA | `lemax_cyp2b6` | `log(2.24)` unitless (lot THM) | Supp 1 Table S8 (CYP2B6, OPC-61815, THM) |
+| CYP mRNA | `lec50_cyp2b6` | `log(3.54)` uM (lot THM) | Supp 1 Table S8 (CYP2B6, OPC-61815, THM) |
+| CYP mRNA | `lemax_cyp2c9` | `log(1.24)` unitless (lot THM) | Supp 1 Table S8 (CYP2C9, OPC-61815, THM) |
+| CYP mRNA | `lec50_cyp2c9` | `log(2.87)` uM (lot THM) | Supp 1 Table S8 (CYP2C9, OPC-61815, THM) |
+| CYP mRNA | `lemax_cyp3a4` | `log(24.3)` unitless (lot THM) | Supp 1 Table S8 (CYP3A4, OPC-61815, THM) |
+| CYP mRNA | `lec50_cyp3a4` | `log(2.37)` uM (lot THM) | Supp 1 Table S8 (CYP3A4, OPC-61815, THM) |
+| CYP mRNA | `addSd_foldCyp2b6/2c9/3a4` | `fixed(0)` unitless | Not reported for per-lot nonlinear regression fits |
+
+## Dimensional analysis
+
+* **OATP1B1 / OATP1B3 uptake:** `vmax` is in `pmol/(min * 10^6 cells)` and both
+  `km` and `CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM` are in `uM = umol/L = pmol/uL`.
+  Therefore `uptake = vmax * C / (km + C)` has units `pmol/(min * 10^6 cells)`.
+  The ratio `clint_uptake = vmax / km` has units `(pmol/(min * 10^6 cells)) /
+  (pmol/uL) = uL/(min * 10^6 cells)`, matching Table S7 and Table 1. Passive
+  diffusion velocity `cl_passive * C` has units `(uL/(min * 10^6 cells)) *
+  (pmol/uL) = pmol/(min * 10^6 cells)`, dimensionally identical to `uptake`.
+* **CYP mRNA induction:** `CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM` and `ec50_*` are
+  in `uM`, so `C / (ec50 + C)` is dimensionless; `emax_*` is the dimensionless
+  fractional mRNA increase over vehicle control, giving `foldCyp*` as a
+  dimensionless fold-over-vehicle ratio (`1` at `C = 0`). The derived
+  efficiency ratio `emax / ec50` has units `fold/uM`, matching Table S8.
+
+# Simulation and OATP1B1/1B3 uptake validation
+
+```{r simulate-oatp}
+solve_conc <- function(ui, conc_vec) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc_vec) - 1,
+    evid = 0L,
+    amt = 0,
+    CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM = conc_vec
+  )
+  out <- as.data.frame(rxode2::rxSolve(ui, ev))
+  stopifnot(nrow(out) == length(conc_vec))
+  out
+}
+
+conc_grid <- c(0, seq(1, 105, by = 1))
+sim_1b1 <- solve_conc(mod_1b1, conc_grid) |>
+  dplyr::mutate(transporter = "OATP1B1")
+sim_1b3 <- solve_conc(mod_1b3, conc_grid) |>
+  dplyr::mutate(transporter = "OATP1B3")
+sim_oatp <- dplyr::bind_rows(sim_1b1, sim_1b3)
+
+stopifnot(
+  !anyNA(sim_oatp$uptake),
+  all(sim_oatp$uptake >= 0)
+)
+```
+
+## Structural identities and Table S7 / Table 1 clearance audit
+
+We check exact Michaelis-Menten identities (`v(0) = 0`, `v(Km) = Jmax / 2`)
+plus the three quantitative cross-checks stated in the paper:
+
+1. Table S7 `Jmax/Km`: `0.963` (OATP1B1) and `5.10` (OATP1B3) uL/min/10^6 cells.
+2. Results prose: OATP1B3 uptake clearance is approximately 5-fold higher than
+   OATP1B1 (`5.10 / 0.963 = 5.30`).
+3. Table 1: initial combined uptake clearance `Jmax/Km(OATP1B1) +
+   Jmax/Km(OATP1B3)` rounded to `6 uL/min/10^6 cells` (`6.07` exact), and
+   active hepatic uptake share in the clinical-DDI-optimized PBPK model
+   (`20 / (20 + 0.49) = 97.6%`, matching Abstract and Discussion's 98%).
+
+```{r check-oatp-identities}
+km_1b1 <- exp(ini_val(mod_1b1, "lkm"))
+jm_1b1 <- exp(ini_val(mod_1b1, "lvmax"))
+km_1b3 <- exp(ini_val(mod_1b3, "lkm"))
+jm_1b3 <- exp(ini_val(mod_1b3, "lvmax"))
+cl_pd  <- exp(ini_val(mod_1b1, "lcl_passive"))
+
+chk_1b1 <- solve_conc(mod_1b1, c(0, km_1b1, 1e6))
+chk_1b3 <- solve_conc(mod_1b3, c(0, km_1b3, 1e6))
+
+stopifnot(
+  abs(chk_1b1$uptake[1]) < 1e-12,
+  abs(chk_1b3$uptake[1]) < 1e-12,
+  abs(chk_1b1$uptake[2] / jm_1b1 - 0.5) < 1e-8,
+  abs(chk_1b3$uptake[2] / jm_1b3 - 0.5) < 1e-8,
+  abs(chk_1b1$uptake[3] / jm_1b1 - 1) < 1e-4,
+  abs(chk_1b3$uptake[3] / jm_1b3 - 1) < 1e-4
+)
+
+cl_1b1 <- chk_1b1$clint_uptake[1]
+cl_1b3 <- chk_1b3$clint_uptake[1]
+cl_sum <- cl_1b1 + cl_1b3
+ratio_3_to_1 <- cl_1b3 / cl_1b1
+f_active_invitro <- cl_sum / (cl_sum + cl_pd)
+f_active_opt <- 20 / (20 + cl_pd)
+
+oatp_audit <- tibble::tibble(
+  metric = c(
+    "OATP1B1 Jmax/Km (uL/min/10^6 cells)",
+    "OATP1B3 Jmax/Km (uL/min/10^6 cells)",
+    "Combined OATP1B1 + OATP1B3 Jmax/Km (uL/min/10^6 cells)",
+    "OATP1B3 / OATP1B1 uptake clearance ratio",
+    "In vitro combined active uptake fraction (CLuptake / (CLuptake + CLpd))",
+    "Optimized PBPK active uptake fraction (20 / (20 + CLpd))"
+  ),
+  model_value = c(cl_1b1, cl_1b3, cl_sum, ratio_3_to_1, f_active_invitro, f_active_opt),
+  published = c("0.963 (Table S7)", "5.10 (Table S7)", "6 (Table 1 initial)", "5-fold (Results)", "--", "98% (Abstract/Discussion)")
+)
+
+oatp_audit |>
+  dplyr::rename(
+    "Metric" = metric,
+    "Model value" = model_value,
+    "Published reference" = published
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  abs(cl_1b1 - 0.963) < 0.001,
+  abs(cl_1b3 - 5.10) < 0.005,
+  abs(cl_sum - 6.066) < 0.01,
+  ratio_3_to_1 > 5 && ratio_3_to_1 < 5.5,
+  abs(100 * f_active_opt - 98) < 1
+)
+```
+
+## Replicating Supplementary Figure S1
+
+The maintainers digitised the five plotted mean uptake rates per transporter
+directly from the native PNG of Supplementary Information 1 Figure S1 using
+pixel calibration on the five major axis ticks (0, 25, 50, 75, and 100 on both
+axes; linear calibration R^2 > 0.999999). The digitised points are used strictly
+for plotting and independent re-fit verification, never to set model
+parameters.
+
+```{r fig-s1, fig.cap = "Active uptake velocity of tolvaptan sodium phosphate (OPC-61815) in OATP1B1- and OATP1B3-expressing HEK293 cells. Replicates Figure S1 of Masuda 2026 (Supplementary Information 1). Points: digitised published values from Figure S1; solid lines: packaged models."}
+digitised_s1 <- tibble::tribble(
+  ~transporter, ~conc_uM, ~rate,
+  "OATP1B1",     1.07,     1.85,
+  "OATP1B1",     3.99,     6.21,
+  "OATP1B1",    11.00,    11.93,
+  "OATP1B1",    30.98,    14.91,
+  "OATP1B1",   100.94,    33.69,
+  "OATP1B3",     1.03,     6.37,
+  "OATP1B3",     4.16,    21.22,
+  "OATP1B3",    11.07,    40.43,
+  "OATP1B3",    30.99,    64.75,
+  "OATP1B3",   100.99,   102.11
+)
+
+ggplot(sim_oatp, aes(CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM, uptake, colour = transporter)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = digitised_s1, aes(conc_uM, rate, colour = transporter), size = 2.4) +
+  scale_colour_manual(values = c(OATP1B1 = "#D62728", OATP1B3 = "#00008B")) +
+  labs(
+    x = "OPC-61815 concentration (uM)",
+    y = "Uptake activity (pmol/min/10^6 cells)",
+    colour = "Transporter",
+    title = "Figure S1 -- HEK293 OATP1B1 and OATP1B3 active uptake kinetics",
+    caption = "Replicates Figure S1 of Masuda 2026 (Supplementary Information 1)."
+  ) +
+  theme_bw()
+```
+
+Re-fitting the Michaelis-Menten equation (`stats::nls()`) to the digitised
+Figure S1 points recovers both Table S7 parameter pairs and their standard
+errors within ~2%:
+
+```{r check-s1-refit}
+published_s7 <- tibble::tribble(
+  ~transporter, ~jmax_pub, ~jmax_se_pub, ~km_pub, ~km_se_pub,
+  "OATP1B1",     49.5,      12.3,         51.4,    27.7,
+  "OATP1B3",    124.0,       7.90,        24.3,     4.19
+)
+
+refit_s1 <- digitised_s1 |>
+  dplyr::group_by(transporter) |>
+  dplyr::group_modify(function(d, key) {
+    fit <- stats::nls(
+      rate ~ jm * conc_uM / (km + conc_uM),
+      data = d,
+      start = list(jm = 80, km = 30)
+    )
+    sm <- summary(fit)$coefficients
+    tibble::tibble(
+      jmax_refit = sm["jm", "Estimate"],
+      jmax_se_refit = sm["jm", "Std. Error"],
+      km_refit = sm["km", "Estimate"],
+      km_se_refit = sm["km", "Std. Error"]
+    )
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(published_s7, by = "transporter") |>
+  dplyr::mutate(
+    jmax_pct_diff = 100 * (jmax_refit - jmax_pub) / jmax_pub,
+    km_pct_diff = 100 * (km_refit - km_pub) / km_pub
+  )
+
+refit_s1 |>
+  dplyr::select(
+    transporter, jmax_pub, jmax_refit, jmax_pct_diff,
+    km_pub, km_refit, km_pct_diff
+  ) |>
+  dplyr::rename(
+    "Transporter" = transporter,
+    "Jmax Table S7" = jmax_pub,
+    "Jmax re-fit" = jmax_refit,
+    "Jmax diff (%)" = jmax_pct_diff,
+    "Km Table S7 (uM)" = km_pub,
+    "Km re-fit (uM)" = km_refit,
+    "Km diff (%)" = km_pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(refit_s1$jmax_pct_diff) < 3),
+  all(abs(refit_s1$km_pct_diff) < 3)
+)
+```
+
+# CYP2B6, CYP2C9, and CYP3A4 mRNA induction validation
+
+We simulate `Masuda_2026_tolvaptanSodiumPhosphate_cyp_invitro` over the assayed
+concentration range (0 and 0.02 to 50 uM) and verify all structural Emax
+identities (`fold(0) = 1`, `fold(EC50) = 1 + Emax / 2`, `fold(Inf) -> 1 + Emax`)
+and Table S8 `Emax/EC50` induction efficiency ratios for lot THM.
+
+```{r simulate-cyp}
+cyp_grid <- c(0, 10^seq(log10(0.02), log10(50), length.out = 120))
+sim_cyp <- solve_conc(mod_cyp, cyp_grid)
+
+stopifnot(
+  !anyNA(sim_cyp$foldCyp2b6),
+  !anyNA(sim_cyp$foldCyp2c9),
+  !anyNA(sim_cyp$foldCyp3a4),
+  all(sim_cyp$foldCyp2b6 >= 1),
+  all(sim_cyp$foldCyp2c9 >= 1),
+  all(sim_cyp$foldCyp3a4 >= 1)
+)
+
+# Structural identity checks for all three enzymes
+cyp_meta <- tibble::tribble(
+  ~enzyme,  ~out_col,     ~eff_col,         ~emax_nm,       ~ec50_nm,       ~eff_pub,
+  "CYP2B6", "foldCyp2b6", "ind_eff_cyp2b6", "lemax_cyp2b6", "lec50_cyp2b6", 0.633,
+  "CYP2C9", "foldCyp2c9", "ind_eff_cyp2c9", "lemax_cyp2c9", "lec50_cyp2c9", 0.432,
+  "CYP3A4", "foldCyp3a4", "ind_eff_cyp3a4", "lemax_cyp3a4", "lec50_cyp3a4", 10.2
+)
+
+cyp_checks <- purrr::pmap_dfr(cyp_meta, function(enzyme, out_col, eff_col, emax_nm, ec50_nm, eff_pub) {
+  em <- exp(ini_val(mod_cyp, emax_nm))
+  ec <- exp(ini_val(mod_cyp, ec50_nm))
+  sol <- solve_conc(mod_cyp, c(0, ec, 1e6))
+  tibble::tibble(
+    enzyme = enzyme,
+    emax = em,
+    ec50 = ec,
+    fold_0 = sol[[out_col]][1],
+    fold_at_ec50 = sol[[out_col]][2],
+    expected_at_ec50 = 1 + em / 2,
+    fold_high = sol[[out_col]][3],
+    ind_eff = sol[[eff_col]][1],
+    ind_eff_table_s8 = eff_pub
+  )
+})
+
+cyp_checks |>
+  dplyr::select(enzyme, emax, ec50, fold_0, fold_at_ec50, fold_high, ind_eff, ind_eff_table_s8) |>
+  dplyr::rename(
+    "Enzyme" = enzyme,
+    "Emax (fold)" = emax,
+    "EC50 (uM)" = ec50,
+    "Fold at 0 uM" = fold_0,
+    "Fold at EC50" = fold_at_ec50,
+    "Fold at 1e6 uM" = fold_high,
+    "Emax/EC50 (model)" = ind_eff,
+    "Emax/EC50 (Table S8)" = ind_eff_table_s8
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  all(abs(cyp_checks$fold_0 - 1) < 1e-12),
+  all(abs(cyp_checks$fold_at_ec50 - cyp_checks$expected_at_ec50) < 1e-8),
+  all(abs(cyp_checks$fold_high - (1 + cyp_checks$emax)) < 1e-2),
+  all(abs(cyp_checks$ind_eff - cyp_checks$ind_eff_table_s8) / cyp_checks$ind_eff_table_s8 < 0.01)
+)
+```
+
+```{r fig-cyp, fig.cap = "Predicted CYP2B6, CYP2C9, and CYP3A4 mRNA fold induction over vehicle control across the assayed 0.02 to 50 uM tolvaptan sodium phosphate (OPC-61815) concentration range in hepatocyte lot THM (Masuda 2026 Table S8). Vertical dashed lines mark each isoform's EC50."}
+cyp_long <- sim_cyp |>
+  dplyr::filter(CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM > 0) |>
+  dplyr::select(
+    conc = CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM,
+    CYP2B6 = foldCyp2b6,
+    CYP2C9 = foldCyp2c9,
+    CYP3A4 = foldCyp3a4
+  ) |>
+  tidyr::pivot_longer(-conc, names_to = "enzyme", values_to = "fold")
+
+ggplot(cyp_long, aes(conc, fold)) +
+  geom_line(linewidth = 0.9, colour = "#1F77B4") +
+  geom_vline(data = cyp_checks, aes(xintercept = ec50), linetype = "dashed", colour = "grey45") +
+  scale_x_log10() +
+  facet_wrap(~enzyme, scales = "free_y") +
+  labs(
+    x = "OPC-61815 concentration (uM, log scale)",
+    y = "mRNA fold induction over vehicle",
+    title = "OPC-61815 hepatocyte mRNA induction curves (lot THM, Table S8)"
+  ) +
+  theme_bw()
+```
+
+## Full Table S8 cross-lot and positive-control verification
+
+Table S8 reports all three hepatocyte lots (ACB, COR, THM) for OPC-61815 and
+for the positive control rifampicin (phenobarbital was not calculable for
+CYP2B6). Checking all 15 reported `Emax/EC50` ratios simultaneously verifies
+that `Emax` in Table S8 is the baseline-subtracted increment (ratio equals
+`Emax / EC50`, not `(Emax - 1) / EC50`) and confirms that lot THM has the
+highest `Emax/EC50` for OPC-61815 across all three CYP isoforms.
+
+```{r check-table-s8-all}
+table_s8 <- tibble::tribble(
+  ~enzyme,  ~compound,    ~lot,  ~ec50,  ~emax,  ~ratio_pub,
+  "CYP2B6", "OPC-61815",  "ACB",  5.83,   1.11,   0.19,
+  "CYP2B6", "OPC-61815",  "COR",  5.12,   2.01,   0.393,
+  "CYP2B6", "OPC-61815",  "THM",  3.54,   2.24,   0.633,
+  "CYP2C9", "OPC-61815",  "ACB",  8.47,   2.56,   0.302,
+  "CYP2C9", "OPC-61815",  "COR",  6.40,   2.37,   0.370,
+  "CYP2C9", "OPC-61815",  "THM",  2.87,   1.24,   0.432,
+  "CYP2C9", "Rifampicin", "ACB",  2.29,   2.27,   0.991,
+  "CYP2C9", "Rifampicin", "COR", 15.9,    5.19,   0.326,
+  "CYP2C9", "Rifampicin", "THM",  1.58,   1.85,   1.17,
+  "CYP3A4", "OPC-61815",  "ACB", 11.2,   50.4,    4.51,
+  "CYP3A4", "OPC-61815",  "COR",  4.65,  22.3,    4.79,
+  "CYP3A4", "OPC-61815",  "THM",  2.37,  24.3,   10.2,
+  "CYP3A4", "Rifampicin", "ACB",  6.59, 207.0,   31.5,
+  "CYP3A4", "Rifampicin", "COR", 10.6,  174.0,   16.5,
+  "CYP3A4", "Rifampicin", "THM",  2.83,  72.3,   25.6
+) |>
+  dplyr::mutate(
+    ratio_calc = emax / ec50,
+    pct_diff = 100 * (ratio_calc - ratio_pub) / ratio_pub
+  )
+
+table_s8 |>
+  dplyr::rename(
+    "CYP" = enzyme,
+    "Compound" = compound,
+    "Lot" = lot,
+    "EC50 (uM)" = ec50,
+    "Emax (fold)" = emax,
+    "Emax/EC50 (Table S8)" = ratio_pub,
+    "Emax/EC50 (calc)" = ratio_calc,
+    "Diff (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(all(abs(table_s8$pct_diff) < 1.0))
+
+# Confirm lot THM is the highest-sensitivity lot for OPC-61815 on every CYP
+thm_max <- table_s8 |>
+  dplyr::filter(compound == "OPC-61815") |>
+  dplyr::group_by(enzyme) |>
+  dplyr::summarise(top_lot = lot[which.max(ratio_calc)], .groups = "drop")
+stopifnot(all(thm_max$top_lot == "THM"))
+```
+
+# Published results not reproduced here
+
+All in vivo clinical simulations in Masuda 2026 are outputs of the proprietary
+Simcyp v19 full-PBPK models and are not reproduced by these in vitro models:
+
+* **Tolvaptan PBPK verification (Figure 2, Figures S2-S3, Tables S9-S10,
+  Supplementary Information 3):** 1 mg IV infusion and 7.5, 15, 30, and 240 mg
+  oral doses alone and with ketoconazole, fluconazole, and rifampicin.
+* **Linked OPC-61815 / tolvaptan PBPK development and verification (Table 2,
+  Figures 3-4, Figures S4-S9, Tables S11-S12):** 4 mg IV infusion with and
+  without 600 mg oral rifampicin (OPC-61815 AUCinf ratio 1.92 observed vs 2.06
+  predicted; tolvaptan AUCinf ratio 1.01 observed vs 1.06 predicted), single
+  doses from 7.5 to 32 mg over 1 min to 2 h, and 7-day repeated dosing at 5 and
+  20 mg.
+* **CYP2B6 and CYP2C9 DDI sensitivity analysis (Figure 5, Table S2):** 16 mg
+  daily OPC-61815 with bupropion (150 mg HCl) or S-warfarin (10 mg), and
+  coadministration with ketoconazole (200 mg QD).
+* **Rifampicin PBPK verification (Table S1, Supplementary Information 4):**
+  rosuvastatin DDI and hepatic extracellular unbound rifampicin profile.
+
+Because these packaged models are static in vitro uptake-velocity and
+fold-induction models with no plasma concentration-time profile, no PKNCA
+non-compartmental analysis applies.
+
+# Assumptions and deviations
+
+* **Simcyp v19 full-PBPK layer omitted.** The whole-body Simcyp PBPK models for
+  OPC-61815, tolvaptan, rifampicin, and CYP probe substrates cannot be
+  reconstructed from published inputs because the platform ODEs, tissue
+  partition coefficients, organ volumes and blood flows, S9/hepatocyte IVIVE
+  scalars, and CYP turnover constants (`kdeg`) are not printed.
+* **Single-output observation name `uptake` on the OATP files.**
+  `checkModelConventions()` emits one warning on each of the two OATP models
+  because the single observation variable is named `uptake` rather than `Cc`.
+  This warning is intentionally retained: the observed quantity is a cellular
+  uptake velocity (`pmol/min/10^6 cells`), and renaming it to `Cc` would
+  misstate both its physical meaning and its units.
+* **Static concentration-response encoding for OATP uptake.** Unlike hepatocyte
+  assays that report an explicit incubation window in minutes, Masuda 2026
+  reports only uptake velocity (`pmol/min/10^6 cells`) against nominal medium
+  concentration (`uM`) in Table S7 and Figure S1. Encoding the model
+  algebraically against `CP_TOLVAPTAN_SODIUM_PHOSPHATE_UM` avoids inventing an
+  unreported incubation duration while preserving exact dimensional fidelity
+  with Figure S1.
+* **`Emax` convention in Table S8.** The paper does not print the induction
+  equation explicitly, but three internal checks establish that Table S8 `Emax`
+  is the baseline-subtracted maximal increase (`fold = 1 + emax * C / (ec50 + C)`):
+  (1) Table S8 prints `Emax/EC50` directly without subtracting 1 across all 15
+  lot-isoform rows (including lot ACB CYP2B6 `1.11 / 5.83 = 0.19` and lot THM
+  CYP2C9 `1.24 / 2.87 = 0.432`), (2) Model Application scales induction potency
+  100-fold via `10 * Emax` and `EC50 / 10`, and (3) every reported OPC-61815
+  `Emax` exceeds `1.0` (i.e., > 2-fold total mRNA induction over vehicle).
+* **Lot THM selected for the packaged CYP induction model.** Table S8 reports
+  individual per-lot fits (ACB, COR, THM) without a pooled mean or SD, and
+  Results states that lot THM (most sensitive across all three CYPs) was
+  selected for the DDI risk assessment. The packaged model carries the exact
+  lot THM estimates without inventing a between-donor variance across three
+  lots; all three lots and the rifampicin positive control are audited in the
+  table above.
+* **Positive-control inducers not packaged separately.** Rifampicin (CYP2C9 and
+  CYP3A4 positive control in Table S8) and phenobarbital (CYP2B6 positive
+  control, all NC) served as assay validation controls; rifampicin's Table S8
+  parameters are verified above rather than packaged as a separate model file.
+* **Zero fixed residual error.** None of the in vitro nonlinear-regression fits
+  report a residual-error SD; `addSd` / `addSd_foldCyp*` are fixed to 0 so the
+  models return deterministic curves. The Table S7 standard errors on `Jmax`
+  and `Km` are parameter estimation SEs, not inter-individual variability.
+* **Digitised Figure S1 points.** The 10 points plotted and re-fitted above
+  were digitised by the maintainers from the native PNG of Supplementary
+  Information 1 Figure S1 and used solely to validate the published constants.
+* **Errata check.** As of 2026-12-30, neither Europe PMC
+  (`commentCorrectionList`) nor Crossref (`updated-by`) lists any erratum or
+  corrigendum for `doi:10.1002/psp4.70390`.

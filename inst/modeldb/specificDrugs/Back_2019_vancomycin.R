@@ -51,8 +51,8 @@ Back_2019_vancomycin <- function() {
     tmat50 <- fixed(33.3); label("Postmenstrual age at half-maximal CL maturation (week)") # Back 2019 Table 3 VAN: TM50 = 33.3 week, footnote '*: Fixed parameter'; reference values per Results 3.3 (ref 2, Holford 2013)
     hill_mat <- fixed(3.68); label("Hill coefficient of the CL maturation function (unitless)") # Back 2019 Table 3 VAN: Hill coefficient = 3.68, footnote '*: Fixed parameter'
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.01076 # Back 2019 Table 3 VAN: IIV CL 10.4% CV
@@ -65,8 +65,8 @@ Back_2019_vancomycin <- function() {
     # Back 2019 Eq 5 / Eq 8: sigmoidal maturation on CL only
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

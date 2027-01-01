@@ -45,13 +45,8 @@ Menon_2024_parkinsonPathogenesis <- function() {
     sep = " "
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
-  paper_specific_compartments <- c("alpha_syn", "fagg", "pfree", "pcomplex", "ros")
-  paper_specific_parameters <- c(
-    "k3",
-    "k4",
-    "nu",
-    "sigma"
-  )
+  paper_specific_compartments <- c("alpha_syn", "fagg", "proteasome_unbound", "pcomplex", "ros")
+  paper_specific_parameters <- c("k_alpha_syn_fagg", "d_asyn", "k_asyn")
 
   units <- list(
     time = "h",
@@ -76,7 +71,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
       specimen = "administration site",
       verified = FALSE
     ),
-    pfree = list(
+    proteasome_unbound = list(
       analyte = "free proteasome components",
       units = NA_character_,
       specimen = "administration site",
@@ -136,40 +131,40 @@ Menon_2024_parkinsonPathogenesis <- function() {
     # non-dimensionalised (scale factor 50 pM per Supinfo2 Sec 1.4).
     # ------------------------------------------------------------------
 
-    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette 'Bifurcation input k0' (unitless)")
+    ksyn_ros_basal     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette 'Bifurcation input k0' (unitless)")
     # Supinfo2 Eq (5): k1*(k0 + d_asyn*(alpha_syn^4/(1+alpha_syn^4))) is the total ROS production term; k0 is the alpha_syn-independent component. Supinfo3 does not tabulate a specific k0 -- it is the bifurcation-input parameter varied per figure. Default 0.001 chosen small enough to hold the system in the healthy attractor.
 
-    m      <- 0.00042; label("Basal misfolded alpha-synuclein formation rate (h^-1)")
+    ksyn_alpha_syn      <- 0.00042; label("Basal misfolded alpha-synuclein formation rate (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' m = 0.00042 h^-1. Supinfo2 Eq (4): d[alpha_syn]/dt has +m as constant basal formation.
 
-    k1     <- 35;      label("Cytoplasmic ROS input scaling rate constant (h^-1)")
+    ksyn_ros     <- 35;      label("Cytoplasmic ROS input scaling rate constant (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' k1 = 35 h^-1. Constant across all scenarios (Cloutier 2012 module inheritance).
 
-    k2     <- 35;      label("Cytoplasmic ROS removal rate constant (h^-1)")
+    kdeg_ros     <- 35;      label("Cytoplasmic ROS removal rate constant (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' k2 = 35 h^-1. Constant across all scenarios.
 
-    k3     <- 0.0087;  label("Rate constant of alpha-synuclein misfolding driven by cytoplasmic ROS (h^-1)")
+    ksyn_ros_alpha_syn     <- 0.0087;  label("Rate constant of alpha-synuclein misfolding driven by cytoplasmic ROS (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' k3 = 0.0087 h^-1. Varies across scenarios (0.0047-0.0087) as the ROS-driven misfolding strength that modulates bistable/oscillatory regimes.
 
-    k4     <- 0.0042;  label("Rate constant of misfolded alpha-synuclein removal by proteolysis (h^-1)")
+    kdeg_alpha_syn     <- 0.0042;  label("Rate constant of misfolded alpha-synuclein removal by proteolysis (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' k4 = 0.0042 h^-1. Supinfo2 Eq (4): -k4*[P]*[alpha_syn] is the proteolytic removal term. NOTE the isolated ROS module in Fig 1(B) uses k4 = 0.0087 (h^-1) instead; see vignette 'ROS module in isolation' for the isolated-module reproduction.
 
-    kagg   <- 0.0042;  label("Rate constant of formation of larger alpha-synuclein aggregates (h^-1)")
+    k_alpha_syn_fagg   <- 0.0042;  label("Rate constant of formation of larger alpha-synuclein aggregates (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' kagg = 0.0042 h^-1. Supinfo2 Eq (1)/(4): kagg*[alpha_syn] transfers monomer into the aggregate compartment F.
 
-    krem   <- 0.0045;  label("Background removal rate of misfolded alpha-synuclein by other mechanisms (h^-1)")
+    kdeg_alpha_syn_nonproteasomal   <- 0.0045;  label("Background removal rate of misfolded alpha-synuclein by other mechanisms (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' krem = 0.0045 h^-1. Supinfo2 Eq (4): -krem*[alpha_syn] is a lumped removal term for lysosomal degradation, cell leakage, and any non-proteasomal pathway.
 
-    sigma  <- 0.0042;  label("Background production rate of free proteasome components (h^-1)")
+    ksyn_proteasome  <- 0.0042;  label("Background production rate of free proteasome components (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' sigma = 0.0042 h^-1. Supinfo2 Eq (3): +sigma is the constant zeroth-order proteasome-input term. Increased sigma models proteasome-availability therapy (Fig 2(I): sigma = 0.0416).
 
     kdeg_proteasome     <- 0.0042;  label("Background degradation rate of free proteasome components; INFERRED - see vignette Assumptions and deviations (h^-1)")
     # Supinfo2 Eq (3): -kP*[P] is the linear background degradation term. NOT tabulated in Supinfo3 for any figure. Inferred here from the steady-state balance at F=CP~0: [P]_ss = sigma/kP; the paper's bifurcation diagrams (Fig 2) show healthy-state [P] ~ 1 (dimensionless), which requires kP = sigma = 0.0042. See vignette 'Assumptions and deviations' for the derivation. Under this inference the Fig 2(I) 'increased proteasome availability' scenario (sigma = 0.0416, kP unchanged) yields [P]_ss = 0.0416/0.0042 ~ 9.9 -- an ~10-fold rise consistent with the paper's Fig 2(I) description.
 
-    gamma  <- 0.0042;  label("Rate constant of proteasome binding to larger alpha-synuclein aggregates (h^-1)")
+    kon_fagg_proteasome  <- 0.0042;  label("Rate constant of proteasome binding to larger alpha-synuclein aggregates (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' gamma = 0.0042 h^-1. Supinfo2 Eq (1)/(2)/(3): gamma*[F]*[P] is the bimolecular binding rate producing CP.
 
-    nu     <- 0.0042;  label("Rate constant of proteolysis of the proteasome-aggregate complex (h^-1)")
+    kdeg_pcomplex     <- 0.0042;  label("Rate constant of proteolysis of the proteasome-aggregate complex (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' nu = 0.0042 h^-1. Supinfo2 Eq (2)/(3): -nu*[CP] releases proteasome back to free pool while removing the aggregate.
 
     d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (unitless)")
@@ -194,7 +189,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     bl_fagg      <- 0.1;   label("Initial alpha-synuclein larger-aggregate concentration F (unitless)")
     # As above; equilibrates via Eq (1) balance kagg*[alpha_syn] = gamma*[F]*[P].
 
-    bl_pfree     <- 1.0;   label("Initial free proteasome component concentration P (unitless)")
+    bl_proteasome_unbound     <- 1.0;   label("Initial free proteasome component concentration P (unitless)")
     # Matches the paper's healthy [P]_ss ~ 1 (visible on Fig 2 bifurcation diagrams at low k0). Under the inferred kP = sigma this is exactly sigma/kP = 1.
 
     bl_pcomplex  <- 0.0;   label("Initial proteasome-aggregate complex CP (unitless)")
@@ -224,26 +219,26 @@ Menon_2024_parkinsonPathogenesis <- function() {
     hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (1): d[F]/dt = kagg*[alpha_syn] - gamma*[F]*[P]
-    d/dt(fagg)     <- kagg * alpha_syn - gamma * fagg * pfree
+    d/dt(fagg)     <- k_alpha_syn_fagg * alpha_syn - kon_fagg_proteasome * fagg * proteasome_unbound
 
     # Eq (2): d[CP]/dt = gamma*[F]*[P] - nu*[CP]
-    d/dt(pcomplex) <- gamma * fagg * pfree - nu * pcomplex
+    d/dt(pcomplex) <- kon_fagg_proteasome * fagg * proteasome_unbound - kdeg_pcomplex * pcomplex
 
     # Eq (3): d[P]/dt = sigma - kP*[P] - gamma*[F]*[P] + nu*[CP]
-    d/dt(pfree)    <- sigma - kdeg_proteasome * pfree - gamma * fagg * pfree + nu * pcomplex
+    d/dt(proteasome_unbound)    <- ksyn_proteasome - kdeg_proteasome * proteasome_unbound - kon_fagg_proteasome * fagg * proteasome_unbound + kdeg_pcomplex * pcomplex
 
     # Eq (4): d[alpha_syn]/dt = m + k3*[ROS] - kagg*[alpha_syn]
     #                           - k4*[P]*[alpha_syn] - krem*[alpha_syn]
-    d/dt(alpha_syn) <- m + k3 * ros - kagg * alpha_syn -
-                       k4 * pfree * alpha_syn - krem * alpha_syn
+    d/dt(alpha_syn) <- ksyn_alpha_syn + ksyn_ros_alpha_syn * ros - k_alpha_syn_fagg * alpha_syn -
+                       kdeg_alpha_syn * proteasome_unbound * alpha_syn - kdeg_alpha_syn_nonproteasomal * alpha_syn
 
     # Eq (5): d[ROS]/dt = k1*(k0 + d_asyn * hill_asyn) - k2*[ROS]
-    d/dt(ros)       <- k1 * (k0 + d_asyn * hill_asyn) - k2 * ros
+    d/dt(ros)       <- ksyn_ros * (ksyn_ros_basal + d_asyn * hill_asyn) - kdeg_ros * ros
 
     # Initial conditions from the bl_* ini() parameters.
     alpha_syn(0)  <- bl_alpha_syn
     fagg(0)       <- bl_fagg
-    pfree(0)      <- bl_pfree
+    proteasome_unbound(0)      <- bl_proteasome_unbound
     pcomplex(0)   <- bl_pcomplex
     ros(0)        <- bl_ros
   })

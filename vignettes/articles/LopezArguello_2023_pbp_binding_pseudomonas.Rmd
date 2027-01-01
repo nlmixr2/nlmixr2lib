@@ -132,7 +132,7 @@ tibble::tribble(
   "rate_influx_scaled (per drug)", "Table 1, column 'Rate_Influx/access,scaled (SE%)'",
   "CONC_<CODE>_MGL covariate (per drug)", "Table 1, column 'Studied extracellular drug conc. in PBP binding assays'",
   "CELLS_INTACT covariate", "Fig. S8 line 66 `IF (INTACT.EQ.1)`; canonical name ratified by the maintainers",
-  "k2_1a ... k2_5 (per drug); `fixed()` where footnote a applies", "Table S1 (footnote a = fixed after sensitivity analysis; footnote b = relebactam PBP2 shared with avibactam)",
+  "kacyl_pbp1a ... kacyl_pbp5 (per drug); `fixed()` where footnote a applies", "Table S1 (footnote a = fixed after sensitivity analysis; footnote b = relebactam PBP2 shared with avibactam)",
   "km_pbp = 1000 drug molecules (fixed)", "Main text, Materials and Methods: \"The Km was fixed to 1,000 drug molecules\"",
   "n_pbp1a_0 = 153, 1b = 118, 2 = 50, 3 = 79, 4 = 99, 5/6 = 1232", "Main text, Materials and Methods, Mass balance equations (1,731 total PBP molecules per cell borrowed from E. coli; split by P. aeruginosa relative band intensity, Table S3)",
   "noise_*, fini_*, addSd_*, propSd_*", "Table S2, per estimation dataset"
@@ -636,7 +636,7 @@ sim_peri |>
   intact-versus-lysed contrast is a standard target-site-penetration design
   rather than something specific to this paper.
   It is structural rather than a coefficient multiplier: it gates both the influx
-  term and the periplasmic initial condition, so it has no `e_<cov>_<param>`
+  term and the periplasmic initial condition, so it has no `cov_<cov>_<param>`
   coefficient. The concentration covariates are well-formed members of the
   existing `CONC_<DRUG>_MGL` family (`CONC_IMIPENEM_MGL` was already registered for
   Landersdorfer 2018); the other fourteen were added alongside this extraction.

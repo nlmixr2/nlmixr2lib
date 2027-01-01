@@ -1,0 +1,10 @@
+names:
+- apoptosis
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: apoptosis.'
+example_models:
+- Gadkar_2022_pi3kiColitis_qsp.R
+- Palmer_2014_anakinra_qsp.R
+- Shmarov_2022_psoriasis_uvb_qsp.R
+gloss: process word
+section: Processes

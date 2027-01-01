@@ -116,7 +116,7 @@ Terranova_2013_drugC2_fluorouracil_mouse <- function() {
     ltumor_lin_growth <- log(0.0459); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment d: lambda1 = 0.0459 g/day
     # Terranova 2013 keeps the Simeoni 2004 growth equation (Methods, Pharmacodynamic
     # model) without printing psi; Simeoni 2004 sets psi = 20 for a sharp switch.
-    psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
+    pow_growth_switch <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
     lrbase_tumor <- log(0.0884); label("Tumor weight at implantation w0 (g)") # Supplementary Table 2 Experiment d: w0 = 0.0884 g
     ldamage_transit_drugc2 <- log(2.46); label("Drug C2 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment d: k1A = 2.46 1/day
     ldrug_slope_drugc2 <- log(0.241); label("Drug C2 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment d: k2A = 0.241 1/(uM*day)
@@ -188,7 +188,7 @@ Terranova_2013_drugC2_fluorouracil_mouse <- function() {
       damaged_cells_a3_b3
 
     # Simeoni growth f_p(w) acting on the proliferating cells.
-    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^psi)^(1 / psi)
+    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^pow_growth_switch)^(1 / pow_growth_switch)
 
     # Equation 1; the interaction flux v_11 = gamma * Ca * Cb * x00 leaves x00 and enters x11.
     d/dt(cycling_cells) <- growth - (killRate_drugc2 + killRate_5fu + killRate_interaction) * cycling_cells

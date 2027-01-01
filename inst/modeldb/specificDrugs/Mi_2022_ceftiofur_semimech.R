@@ -110,7 +110,7 @@ Mi_2022_ceftiofur_semimech <- function() {
     # log10 CFU/mL scale, as in Nielsen 2007. See the vignette Errata.
     lbmax <- log(10^8.48)
     label("Maximum bacterial concentration in the system Bmax (CFU/mL)") # Mi 2022 Table 5: Bmax = 8.48 (SE 0.28), read as log10 CFU/mL
-    linoc <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Initial bacterial density, all in the growing state (CFU/mL)") # Mi 2022 Section 4.8.2: bacteria (10^6 CFU/mL) cultured with ceftiofur
 
     # ---- PD: drug effect (Table 5) ------------------------------------------
@@ -133,7 +133,7 @@ Mi_2022_ceftiofur_semimech <- function() {
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
-    inoc <- exp(linoc)
+    inoculum <- exp(linoculum)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
@@ -154,16 +154,16 @@ Mi_2022_ceftiofur_semimech <- function() {
     # kGR = (kgrowth - kdeath) * (G + R) / Bmax -- main-text form. The
     # supplement prints (1 - (G + R) / Bmax), which has no carrying
     # capacity; see the vignette Errata.
-    btot <- bact_s + bact_r
-    kgr <- (kgrow - kdeath) * btot / bmax
+    bact_total <- bact_s + bact_r
+    kgr <- (kgrow - kdeath) * bact_total / bmax
 
     # dG/dt = kgrowth*G - EFFECT*G - kdeath*G - kGR*G
     d/dt(bact_s) <- kgrow * bact_s - effect * bact_s - kdeath * bact_s - kgr * bact_s
     # dR/dt = kGR*G - kdeath*R
     d/dt(bact_r) <- kgr * bact_s - kdeath * bact_r
-    bact_s(0) <- inoc
+    bact_s(0) <- inoculum
 
-    log_cfu <- log10(btot + 1e-6)
+    log_cfu <- log10(bact_total + 1e-6)
     log_cfu ~ add(addSd)
   })
 }

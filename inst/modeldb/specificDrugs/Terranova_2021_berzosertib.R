@@ -195,80 +195,80 @@ Terranova_2021_berzosertib <- function() {
     # back-solved from the two Figure 2 forest-plot ratios at the 2.5th and
     # 97.5th covariate percentiles as theta = log(r_high / r_low) /
     # log(x_high / x_low), which does not depend on the centring median.
-    e_wt_cl <- 0.257
+    cov_wt_cl <- 0.257
     label("Power exponent of WT/72.8 on CL (unitless)") # Fig 2A: Weight 51 kg 0.911, 114 kg 1.12 -> log(1.12/0.911)/log(114/51)
-    e_age_cl <- -0.0929
+    cov_age_cl <- -0.0929
     label("Power exponent of AGE/60 on CL (unitless)") # Fig 2A: Age 35 y 1.05, 76 y 0.977
-    e_alb_cl <- 0.213
+    cov_alb_cl <- 0.213
     label("Power exponent of ALB/38 on CL (unitless)") # Fig 2A: Albumin 26 g/L 0.921, 46 g/L 1.04
-    e_plt_cl <- -0.132
+    cov_plt_cl <- -0.132
     label("Power exponent of PLT/274 on CL (unitless)") # Fig 2A: Platelets 132 x10^9/L 1.1, 551 x10^9/L 0.911
-    e_tumsz_cl <- 0.00122
+    cov_tumsz_cl <- 0.00122
     label("Power exponent of TUMSZ/75 on CL (unitless)") # Fig 2A: Tumor size 17.0 mm 0.997, 201 mm 1
-    e_wt_vc <- -0.128
+    cov_wt_vc <- -0.128
     label("Power exponent of WT/72.8 on V1 (unitless)") # Fig 2B: Weight 51 kg 1.05, 114 kg 0.947
-    e_age_vc <- 0.0402
+    cov_age_vc <- 0.0402
     label("Power exponent of AGE/60 on V1 (unitless)") # Fig 2B: Age 35 y 0.979, 76 y 1.01
-    e_alb_vc <- 0.881
+    cov_alb_vc <- 0.881
     label("Power exponent of ALB/38 on V1 (unitless)") # Fig 2B: Albumin 26 g/L 0.714, 46 g/L 1.18
-    e_plt_vc <- -0.149
+    cov_plt_vc <- -0.149
     label("Power exponent of PLT/274 on V1 (unitless)") # Fig 2B: Platelets 115 x10^9/L 1.13, 565 x10^9/L 0.891
-    e_tumsz_vc <- 0.216
+    cov_tumsz_vc <- 0.216
     label("Power exponent of TUMSZ/75 on V1 (unitless)") # Fig 2B: Tumor size 17.0 mm 0.727, 201 mm 1.24
-    e_wt_vp <- 0.111
+    cov_wt_vp <- 0.111
     label("Power exponent of WT/72.8 on V2 (unitless)") # Fig 2C: Weight 51 kg 0.96, 114 kg 1.05
-    e_age_vp <- 0.335
+    cov_age_vp <- 0.335
     label("Power exponent of AGE/60 on V2 (unitless)") # Fig 2C: Age 35 y 0.833, 76 y 1.08
-    e_alb_vp <- 0.259
+    cov_alb_vp <- 0.259
     label("Power exponent of ALB/38 on V2 (unitless)") # Fig 2C: Albumin 26 g/L 0.906, 46 g/L 1.05
-    e_plt_vp <- -0.0477
+    cov_plt_vp <- -0.0477
     label("Power exponent of PLT/274 on V2 (unitless)") # Fig 2C: Platelets 115 x10^9/L 1.04, 565 x10^9/L 0.964
-    e_tumsz_vp <- 0.00810
+    cov_tumsz_vp <- 0.00810
     label("Power exponent of TUMSZ/75 on V2 (unitless)") # Fig 2C: Tumor size 17.0 mm 0.99, 201 mm 1.01
 
     # Categorical covariates, linear form P = TV * (1 + theta * CAT). The
     # Figure 2 ratio for the indicator category is 1 + theta.
-    e_sexf_cl <- -0.121
+    cov_sexf_cl <- -0.121
     label("Fractional change in CL, female vs male (unitless)") # Fig 2A: Sex: Female 0.879
-    e_hepimp_cl <- -0.034
+    cov_hepimp_cl <- -0.034
     label("Fractional change in CL, mild/severe hepatic impairment (unitless)") # Fig 2A: Hepatic impairment Mild/Severe 0.966
-    e_renalimp_cl <- -0.026
+    cov_renalimp_cl <- -0.026
     label("Fractional change in CL, mild/moderate renal impairment (unitless)") # Fig 2A: Renal impairment Mild/Moderate 0.974
-    e_ecog0_cl <- 0.02
+    cov_ecog0_cl <- 0.02
     label("Fractional change in CL, ECOG 0 vs ECOG >= 1 (unitless)") # Fig 2A: ECOG: 0 1.02
-    e_tumtp_nsclc_cl <- -0.12
+    cov_tumtp_nsclc_cl <- -0.12
     label("Fractional change in CL, NSCLC vs other tumor types (unitless)") # Fig 2A: Tumor type: NSCLC 0.88
-    e_tumtp_tnbc_cl <- 0.42
+    cov_tumtp_tnbc_cl <- 0.42
     label("Fractional change in CL, TNBC vs other tumor types (unitless)") # Fig 2A: Tumor type: TNBC 1.42; text: TNBC had 42% higher CL
-    e_tumtp_crc_cl <- -0.057
+    cov_tumtp_crc_cl <- -0.057
     label("Fractional change in CL, CRC vs other tumor types (unitless)") # Fig 2A: Tumor type: CRC 0.943
-    e_sexf_vc <- -0.158
+    cov_sexf_vc <- -0.158
     label("Fractional change in V1, female vs male (unitless)") # Fig 2B: Sex: Female 0.842; text: V1 15.8% lower in females
-    e_hepimp_vc <- 0.17
+    cov_hepimp_vc <- 0.17
     label("Fractional change in V1, mild/severe hepatic impairment (unitless)") # Fig 2B: Hepatic impairment Mild/Severe 1.17
-    e_renalimp_vc <- 0.12
+    cov_renalimp_vc <- 0.12
     label("Fractional change in V1, mild/moderate renal impairment (unitless)") # Fig 2B: Renal impairment Mild/Moderate 1.12
-    e_ecog0_vc <- -0.044
+    cov_ecog0_vc <- -0.044
     label("Fractional change in V1, ECOG 0 vs ECOG >= 1 (unitless)") # Fig 2B: ECOG: 0 0.956
-    e_tumtp_nsclc_vc <- -0.11
+    cov_tumtp_nsclc_vc <- -0.11
     label("Fractional change in V1, NSCLC vs other tumor types (unitless)") # Fig 2B: Tumor type: NSCLC 0.89
-    e_tumtp_tnbc_vc <- 0.29
+    cov_tumtp_tnbc_vc <- 0.29
     label("Fractional change in V1, TNBC vs other tumor types (unitless)") # Fig 2B: Tumor type: TNBC 1.29
-    e_tumtp_crc_vc <- 0.15
+    cov_tumtp_crc_vc <- 0.15
     label("Fractional change in V1, CRC vs other tumor types (unitless)") # Fig 2B: Tumor type: CRC 1.15
-    e_sexf_vp <- -0.139
+    cov_sexf_vp <- -0.139
     label("Fractional change in V2, female vs male (unitless)") # Fig 2C: Sex: Female 0.861
-    e_hepimp_vp <- -0.039
+    cov_hepimp_vp <- -0.039
     label("Fractional change in V2, mild/severe hepatic impairment (unitless)") # Fig 2C: Hepatic impairment Mild/Severe 0.961
-    e_renalimp_vp <- -0.042
+    cov_renalimp_vp <- -0.042
     label("Fractional change in V2, mild/moderate renal impairment (unitless)") # Fig 2C: Renal impairment Mild/Moderate 0.958
-    e_ecog0_vp <- 0
+    cov_ecog0_vp <- 0
     label("Fractional change in V2, ECOG 0 vs ECOG >= 1 (unitless)") # Fig 2C: ECOG: 0 1 (95% CI 0.943-1.06)
-    e_tumtp_nsclc_vp <- -0.109
+    cov_tumtp_nsclc_vp <- -0.109
     label("Fractional change in V2, NSCLC vs other tumor types (unitless)") # Fig 2C: Tumor type: NSCLC 0.891
-    e_tumtp_tnbc_vp <- -0.307
+    cov_tumtp_tnbc_vp <- -0.307
     label("Fractional change in V2, TNBC vs other tumor types (unitless)") # Fig 2C: Tumor type: TNBC 0.693
-    e_tumtp_crc_vp <- -0.052
+    cov_tumtp_crc_vp <- -0.052
     label("Fractional change in V2, CRC vs other tumor types (unitless)") # Fig 2C: Tumor type: CRC 0.948
 
     # IIV: full 4x4 block, Table 3 (variances and covariances on the log scale).
@@ -291,46 +291,46 @@ Terranova_2021_berzosertib <- function() {
     # power for continuous covariates centred on the Table 2 medians, linear
     # for categorical covariates; effects combine multiplicatively).
     cl <- exp(lcl + etalcl) *
-      (WT / 72.8)^e_wt_cl *
-      (AGE / 60)^e_age_cl *
-      (ALB / 38)^e_alb_cl *
-      (PLT / 274)^e_plt_cl *
-      (TUMSZ / 75)^e_tumsz_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_hepimp_cl * HEPIMP) *
-      (1 + e_renalimp_cl * RENALIMP) *
-      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
-      (1 + e_tumtp_nsclc_cl * TUMTP_NSCLC) *
-      (1 + e_tumtp_tnbc_cl * TUMTP_TNBC) *
-      (1 + e_tumtp_crc_cl * TUMTP_CRC)
+      (WT / 72.8)^cov_wt_cl *
+      (AGE / 60)^cov_age_cl *
+      (ALB / 38)^cov_alb_cl *
+      (PLT / 274)^cov_plt_cl *
+      (TUMSZ / 75)^cov_tumsz_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_hepimp_cl * HEPIMP) *
+      (1 + cov_renalimp_cl * RENALIMP) *
+      (1 + cov_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + cov_tumtp_nsclc_cl * TUMTP_NSCLC) *
+      (1 + cov_tumtp_tnbc_cl * TUMTP_TNBC) *
+      (1 + cov_tumtp_crc_cl * TUMTP_CRC)
     vc <- exp(lvc + etalvc) *
-      (WT / 72.8)^e_wt_vc *
-      (AGE / 60)^e_age_vc *
-      (ALB / 38)^e_alb_vc *
-      (PLT / 274)^e_plt_vc *
-      (TUMSZ / 75)^e_tumsz_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_hepimp_vc * HEPIMP) *
-      (1 + e_renalimp_vc * RENALIMP) *
-      (1 + e_ecog0_vc * (1 - ECOG_GE1)) *
-      (1 + e_tumtp_nsclc_vc * TUMTP_NSCLC) *
-      (1 + e_tumtp_tnbc_vc * TUMTP_TNBC) *
-      (1 + e_tumtp_crc_vc * TUMTP_CRC)
+      (WT / 72.8)^cov_wt_vc *
+      (AGE / 60)^cov_age_vc *
+      (ALB / 38)^cov_alb_vc *
+      (PLT / 274)^cov_plt_vc *
+      (TUMSZ / 75)^cov_tumsz_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_hepimp_vc * HEPIMP) *
+      (1 + cov_renalimp_vc * RENALIMP) *
+      (1 + cov_ecog0_vc * (1 - ECOG_GE1)) *
+      (1 + cov_tumtp_nsclc_vc * TUMTP_NSCLC) *
+      (1 + cov_tumtp_tnbc_vc * TUMTP_TNBC) *
+      (1 + cov_tumtp_crc_vc * TUMTP_CRC)
     # No covariates were tested on Q (Terranova 2021 Results).
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp) *
-      (WT / 72.8)^e_wt_vp *
-      (AGE / 60)^e_age_vp *
-      (ALB / 38)^e_alb_vp *
-      (PLT / 274)^e_plt_vp *
-      (TUMSZ / 75)^e_tumsz_vp *
-      (1 + e_sexf_vp * SEXF) *
-      (1 + e_hepimp_vp * HEPIMP) *
-      (1 + e_renalimp_vp * RENALIMP) *
-      (1 + e_ecog0_vp * (1 - ECOG_GE1)) *
-      (1 + e_tumtp_nsclc_vp * TUMTP_NSCLC) *
-      (1 + e_tumtp_tnbc_vp * TUMTP_TNBC) *
-      (1 + e_tumtp_crc_vp * TUMTP_CRC)
+      (WT / 72.8)^cov_wt_vp *
+      (AGE / 60)^cov_age_vp *
+      (ALB / 38)^cov_alb_vp *
+      (PLT / 274)^cov_plt_vp *
+      (TUMSZ / 75)^cov_tumsz_vp *
+      (1 + cov_sexf_vp * SEXF) *
+      (1 + cov_hepimp_vp * HEPIMP) *
+      (1 + cov_renalimp_vp * RENALIMP) *
+      (1 + cov_ecog0_vp * (1 - ECOG_GE1)) *
+      (1 + cov_tumtp_nsclc_vp * TUMTP_NSCLC) *
+      (1 + cov_tumtp_tnbc_vp * TUMTP_TNBC) *
+      (1 + cov_tumtp_crc_vp * TUMTP_CRC)
 
     kel <- cl / vc
     k12 <- q / vc

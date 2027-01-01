@@ -36,7 +36,7 @@ Rodjun_2023_colistin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the model as a linear multiplier on BOTH the renal clearance of CMS (Rodjun 2023 Table 1: CLR = 0.0340 L/h per mL/min of CrCL) and the renal clearance of formed colistin (CLRC = 0.00834 L/h per mL/min of CrCL). No centering or normalization is applied - the Table 1 units 'L/h/CrCL' make the slope a clearance per mL/min, so CRCL is used in raw mL/min. Rodjun 2023 simulated the four discrete values 90, 50, 30 and 10 mL/min (Materials and methods, Simulated dosage regimens); the underlying Nation 2017 estimation cohort spanned 0-236 mL/min (Materials and methods, Pharmacokinetic model / Colistin). Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts raw mL/min when the source paper does not apply BSA normalization (same convention as Karaiskos_2015_colistin.R).",
+      notes = "Enters the model as a linear multiplier on BOTH the renal clearance of CMS (Rodjun 2023 Table 1: CLR = 0.0340 L/h per mL/min of CrCL) and the renal clearance of formed colistin (CLRC = 0.00834 L/h per mL/min of CrCL). No centering or normalization is applied - the Table 1 units 'L/h/CrCL' make the slope a clearance per mL/min, so CRCL is used in raw mL/min. Rodjun 2023 simulated the four discrete values 90, 50, 30 and 10 mL/min (Materials and methods, Simulated dosage regimens); the underlying Nation 2017 estimation cohort spanned 0-236 mL/min (Materials and methods, Pharmacokinetic model / Colistin). Stored under canonical CRCL per data-raw/registers/covariates/, which accepts raw mL/min when the source paper does not apply BSA normalization (same convention as Karaiskos_2015_colistin.R).",
       source_name = "CrCL"
     )
   )
@@ -181,7 +181,7 @@ Rodjun_2023_colistin <- function() {
     #    paper's fAUC/MIC >= 7.4 target.
     Cc     <- central / vc
     Cc_col <- central_col / vc_col
-    Ccu_col <- Cc_col * fu_col
+    Cc_col_unbound <- Cc_col * fu_col
 
     Cc     ~ prop(propSd)
     Cc_col ~ prop(propSd_col)

@@ -68,8 +68,8 @@ separate fit to each rat (Tables 6 and 8).
 | Contributions `eta1 = alpha / (alpha + beta)`, `eta2 = beta / (alpha + beta)` | -- | Eq. 6 |
 | `lkel` (k1, HSYA) | 1.570177 1/h | Table 2 |
 | `lkel_calycosin` (k2) | 1.413132 1/h | Table 2 |
-| `ks` (k~1, calycosin on HSYA) | 47.406980 mL/ug/h | Table 2 |
-| `ks_calycosin` (k~2, HSYA on calycosin) | 0.573247 mL/ug/h | Table 2 |
+| `slope_kel_hsya_per_calycosin` (k~1, calycosin on HSYA) | 47.406980 mL/ug/h | Table 2 |
+| `slope_kel_calycosin_per_hsya` (k~2, HSYA on calycosin) | 0.573247 mL/ug/h | Table 2 |
 | `lc0` (C10) | 4.441699 ug/mL | Table 2 |
 | `lc0_calycosin` (C20) | 0.150838 ug/mL | Table 2 |
 | `lke0_<marker>`, `lke0_<marker>_calycosin` (ke1, ke2) | see `ini()` | Table 4 rows 1-2 |
@@ -210,17 +210,17 @@ imply for two readings of it.
 trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
 kel <- 1.570177
 kel_cal <- 1.413132
-ks <- 47.406980
+slope_kel_hsya_per_calycosin <- 47.406980
 ks_cal <- 0.573247
 ratio <- data.frame(
   quantity = c("HSYA: k~1 * mean(C2) / k1", "Calycosin: k~2 * mean(C1) / k2"),
   paper_pct = c(30.2590, 27.7680),
   mean_over_samples_pct = 100 * c(
-    ks * mean(sim_obs$Cc_calycosin) / kel,
+    slope_kel_hsya_per_calycosin * mean(sim_obs$Cc_calycosin) / kel,
     ks_cal * mean(sim_obs$Cc) / kel_cal
   ),
   time_average_0_24_pct = 100 * c(
-    ks * trap(sim$time, sim$Cc_calycosin) / 24 / kel,
+    slope_kel_hsya_per_calycosin * trap(sim$time, sim$Cc_calycosin) / 24 / kel,
     ks_cal * trap(sim$time, sim$Cc) / 24 / kel_cal
   )
 )
@@ -462,7 +462,7 @@ stopifnot(
 * **Sign of the coupling constants.** The supplementary stability analysis
   requires `k~1, k~2 < 0`, but Table 2 prints them positive and the text
   concludes that the compounds enhance each other's metabolism. The printed
-  positive values are used; `ks` and `ks_calycosin` are kept on the linear
+  positive values are used; `slope_kel_hsya_per_calycosin` and `slope_kel_calycosin_per_hsya` are kept on the linear
   scale so a user can test the other sign.
 * **No dose input.** The model has concentration states initialised at `C10`
   and `C20`; it describes only the studied 2 + 1 mg/kg co-injection. Scaling to

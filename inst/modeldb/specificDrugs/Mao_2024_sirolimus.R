@@ -176,7 +176,7 @@ Mao_2024_sirolimus <- function() {
     #   P_i = TV(P) * (COV_i / COV_median)^theta,
     # instantiated in Eq. 8 as CL/F = 7.09 * (HCT/38)^-0.901. HCT is in
     # percent and 38 is the Table 1 median hematocrit.
-    e_hct_cl <- -0.901; label("Power exponent for HCT (percent) on CL/F, normalized to 38 percent (unitless)")  # Eq. 8 / Table 2: HCT on CL/F = -0.901 (RSE 17 percent)
+    cov_hct_cl <- -0.901; label("Power exponent for HCT (percent) on CL/F, normalized to 38 percent (unitless)")  # Eq. 8 / Table 2: HCT on CL/F = -0.901 (RSE 17 percent)
 
     # Between-subject variability. Eq. 1 is the exponential BSV model
     #   P_i = TV(P) * exp(eta_i),  eta ~ N(0, omega^2),
@@ -244,7 +244,7 @@ Mao_2024_sirolimus <- function() {
     # Individual parameters. ka carries no eta -- Table 2 reports no
     # between-subject variability for ka, consistent with it being fixed.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (HCT / ref_hct)^e_hct_cl   # Eq. 8
+    cl <- exp(lcl + etalcl) * (HCT / ref_hct)^cov_hct_cl   # Eq. 8
     vc <- exp(lvc + etalvc)                              # Eq. 9
 
     kel <- cl / vc

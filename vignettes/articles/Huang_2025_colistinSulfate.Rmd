@@ -76,8 +76,8 @@ comment naming its origin. Collected here for review:
 | `lvc` (V1)           | 20.50 L | Table 3 (RSE 10.1%); Results equation |
 | `lvp` (V2)           | 33.20 L | Table 3 (RSE 17.3%); Results equation |
 | `lq`  (Q)            | 25.30 L/h | Table 3 (RSE 26.5%); Results equation |
-| `e_cysc_cl`          | -0.626 | Table 3 `theta_CysC` (RSE 16.8%) |
-| `e_wt_cl`            | 1.03 | Table 3 `theta_wt` (RSE 21.7%) |
+| `cov_cysc_cl`          | -0.626 | Table 3 `theta_CysC` (RSE 16.8%) |
+| `cov_wt_cl`            | 1.03 | Table 3 `theta_wt` (RSE 21.7%) |
 | CYSC centring        | 2.31 mg/L | Results text: "The values 2.31 and 65 were the medians for CYSC and WT" |
 | WT centring          | 65 kg | Results text, same sentence |
 | `etalcl`             | 0.31^2 | Table 3 `IIV_CL` 31% as an omega SD (bootstrap median 0.311) |

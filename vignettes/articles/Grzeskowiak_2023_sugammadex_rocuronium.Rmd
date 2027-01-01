@@ -60,7 +60,7 @@ table consolidates them.
 | Rocuronium V1 (VR1), 70 kg | 5.00 L | Table S1A, posterior thetaP |
 | Rocuronium Q (CLR2), 70 kg | 0.284 L/min | Table S1A, posterior thetaP |
 | Rocuronium V2 (VR2), 70 kg | 7.17 L | Table S1A, posterior thetaP |
-| Complex dissociation rate kOFF (`k2`) | 0.022 1/min | Table S1A, posterior thetaP |
+| Complex dissociation rate kOFF (`koff_rocuronium_sugammadex`) | 0.022 1/min | Table S1A, posterior thetaP |
 | Equilibrium dissociation constant Kd (fixed) | 0.0559 uM | Methods 2.3; S2 `$PK` (KD = 0.0559) |
 | Association rate kON = kOFF / Kd (`k1`) | derived | S2 `$PK` (KON = KOFF/KD) |
 | Biophase equilibration kEO, 70 kg | 0.185 1/min | Table S1A, posterior thetaP |

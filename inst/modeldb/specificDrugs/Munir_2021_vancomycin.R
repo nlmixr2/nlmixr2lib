@@ -16,7 +16,7 @@ Munir_2021_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Munir 2021 Methods (Patient selection and sampling): 'creatinine clearance (CRCL) was calculated using the Cockcroft and Gault equation'; no BSA normalization is mentioned, so values are raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize; precedents Zhou_2019_vancomycin.R, Delattre_2010_amikacin.R). Table 1 cohort median 101.15 mL/min (range 15.9-177.2); the same 101.15 is the centring value in Eq. 2.",
+      notes = "Munir 2021 Methods (Patient selection and sampling): 'creatinine clearance (CRCL) was calculated using the Cockcroft and Gault equation'; no BSA normalization is mentioned, so values are raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source does not BSA-normalize; precedents Zhou_2019_vancomycin.R, Delattre_2010_amikacin.R). Table 1 cohort median 101.15 mL/min (range 15.9-177.2); the same 101.15 is the centring value in Eq. 2.",
       source_name = "CRCL"
     ),
     WT = list(
@@ -83,9 +83,9 @@ Munir_2021_vancomycin <- function() {
     # Table 2 prints the weight coefficient as 0.011 ('proportional change in
     # CL with weight', footnote d); the minus sign lives in Eq. 3 (confirmed in
     # the JATS MathML), so the signed slope is -0.011 per kg.
-    e_crcl_cl <- 0.0046
+    cov_crcl_cl <- 0.0046
     label("Linear coefficient for centred CRCL on CL (1/(mL/min))") # Munir 2021 Table 2: CL-CRCL = 0.0046 (RSE 13%); bootstrap 0.0045 (0.0033-0.0063); Eq. 2
-    e_wt_cl <- -0.011
+    cov_wt_cl <- -0.011
     label("Linear coefficient for centred WT on CL (1/kg)") # Munir 2021 Table 2: CL-WT = 0.011 (RSE 10%); bootstrap 0.0107 (0.0087-0.013); sign from Eq. 3 '1 - 0.011 x (WT - 75)'
 
     # Between-subject variability, exponential (Methods). Table 2 footnote e:
@@ -105,8 +105,8 @@ Munir_2021_vancomycin <- function() {
   model({
     # Individual PK parameters (Munir 2021 Eqs. 1-3). Both covariate factors
     # are linear and centred on the cohort medians.
-    crcl_factor <- 1 + e_crcl_cl * (CRCL - 101.15)
-    wt_factor <- 1 + e_wt_cl * (WT - 75)
+    crcl_factor <- 1 + cov_crcl_cl * (CRCL - 101.15)
+    wt_factor <- 1 + cov_wt_cl * (WT - 75)
     cl <- exp(lcl + etalcl) * crcl_factor * wt_factor
     vc <- exp(lvc + etalvc)
 

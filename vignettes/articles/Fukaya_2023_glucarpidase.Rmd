@@ -66,22 +66,22 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Phase 1 `lcl` (tvCL at BSA = 1) | log(0.0590) L/h | Table 4, phase 1 |
-| Phase 1 `e_bsa_cl` | 3.227 | Table 4, phase 1 (theta1) |
+| Phase 1 `cov_bsa_cl` | 3.227 | Table 4, phase 1 (theta1) |
 | Phase 1 `lvc` (tvV at BSA = 1) | log(0.957) L | Table 4, phase 1 |
-| Phase 1 `e_bsa_vc` | 2.251 | Table 4, phase 1 (theta2) |
+| Phase 1 `cov_bsa_vc` | 2.251 | Table 4, phase 1 (theta2) |
 | Phase 1 `etalcl`, `etalvc` | CV 3.2 %, 6.4 % | Table 4, phase 1 |
 | Phase 1 `addSd` | 0.170 mg/L | Table 4, phase 1; Section 2.5 additive error |
-| Phase 2 `lcl_cpg2`, `e_bsa_cl_cpg2` | log(0.238) L/h, 1.440 | Table 4, phase 2 |
-| Phase 2 `lvc_cpg2`, `e_bsa_vc_cpg2` | log(1.200) L, 1.561 | Table 4, phase 2 |
+| Phase 2 `lcl_cpg2`, `cov_bsa_cl_cpg2` | log(0.238) L/h, 1.440 | Table 4, phase 2 |
+| Phase 2 `lvc_cpg2`, `cov_bsa_vc_cpg2` | log(1.200) L, 1.561 | Table 4, phase 2 |
 | Phase 2 `etalcl_cpg2`, `etalvc_cpg2` | CV 17.4 %, 22.1 % | Table 4, phase 2 |
 | Phase 2 `addSd_cpg2` | 0.100 mg/L | Table 4, phase 2 |
 | `lcl_renal`: CLr = tvCLr x WT / Scr / 60 | log(3.248) L/h | Table 4; Section 3.2.2 equation |
 | `lvc`: Vc = tvVc x WT / BSA | log(0.386) L | Table 4; Section 3.2.2 equation |
 | `lvp`: Vp = tvVp x WT / 60 | log(3.052) L | Table 4; Section 3.2.2 equation |
 | `lq` | log(0.0778) L/h, held constant | Table 4; Section 3.2.2 (Fukuhara 2008 value) |
-| `lalpha` | log(6.545e5) | Table 4 (reported as L/h) |
+| `lslope_vmax_cpg2` | log(6.545e5) | Table 4 (reported as L/h) |
 | `km_cpg2` | 86 umol/L, held constant | Table 4; Section 3.2.2 equation; EMA assessment report |
-| `etalcl_renal`, `etalvc`, `etalvp`, `etalalpha` | CV 33.5 %, 29.1 %, 90.6 %, 79.8 % | Table 4 |
+| `etalcl_renal`, `etalvc`, `etalvp`, `etalslope_vmax_cpg2` | CV 33.5 %, 29.1 %, 90.6 %, 79.8 % | Table 4 |
 | `propSd` | 1.414 | Table 4; Section 2.6 `Cij = Cij* x (1 + eps)` |
 | MTX ODEs | `dXc/dt = -(Kr + K12) Xc + K21 Xp - alpha [CPG2] [Xc]/(Km + [Xc])`, `dXp/dt = K12 Xc - K21 Xp` | Section 2.6 and Section 3.2.2 equations; Figure 2 |
 | CPG2 ODE | one compartment, first-order elimination, IV infusion | Section 2.5, Section 3.2.1, Figure 2 |
@@ -177,7 +177,7 @@ p1_sim |>
     .groups = "drop"
   ) |>
   ggplot(aes(time, p50)) +
-  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", slope_vmax_cpg2 = 0.3) +
   geom_line() +
   facet_wrap(~treatment) +
   labs(x = "Time after first CPG2 dose (h)", y = "Plasma CPG2 (mg/L)")
@@ -432,7 +432,7 @@ p2_sim |>
   ) |>
   ggplot(aes(time - t_cpg2, p50)) +
   geom_ribbon(aes(ymin = pmax(p05, 1e-4), ymax = p95), fill = "steelblue",
-              alpha = 0.3) +
+              slope_vmax_cpg2 = 0.3) +
   geom_line() +
   geom_hline(yintercept = c(0.1, 1), linetype = "dashed") +
   scale_y_log10() +

@@ -131,8 +131,8 @@ Sheiner_1979_tubocurarine <- function() {
     # Linear weight scaling. Fixed structural constants, not estimates: the
     # paper dosed exclusively in mg/kg and reported no weights, so exponent 1
     # is the encoding that reproduces its per-kg parameterisation.
-    e_wt_cl <- fixed(1); label("Weight exponent on clearance terms (unitless)")  # Sheiner 1979 p. 362 (all dosing in mg/kg); see covariateData$WT
-    e_wt_vc  <- fixed(1); label("Weight exponent on volume terms (vc and vp) (unitless)")     # Sheiner 1979 p. 362 (all dosing in mg/kg); see covariateData$WT
+    cov_wt_cl <- fixed(1); label("Weight exponent on clearance terms (unitless)")  # Sheiner 1979 p. 362 (all dosing in mg/kg); see covariateData$WT
+    cov_wt_vc  <- fixed(1); label("Weight exponent on volume terms (vc and vp) (unitless)")     # Sheiner 1979 p. 362 (all dosing in mg/kg); see covariateData$WT
 
     # --- Pharmacodynamics --------------------------------------------------
     # Table II, group 3 (N = 20) column - the simultaneous PK/PD nonlinear
@@ -163,8 +163,8 @@ Sheiner_1979_tubocurarine <- function() {
     # and changes nothing else - Sheiner 1979 p. 363: "the baseline model
     # chosen was one in which the only distinction between N and RF patients
     # was the absence of a renal elimination rate constant in the RF patients."
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v  <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v  <- (WT / 70)^cov_wt_vc
 
     cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * (1 - RENALIMP_SEV)) * wt_cl
     q  <- exp(lq)  * wt_cl

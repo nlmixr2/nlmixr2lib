@@ -37,8 +37,8 @@ Lee_2024_colistin_plasma <- function() {
 
     # Weibull absorption, WB = KAMAX * (1 - exp(-(RA * tad)^GAM)); see model().
     lkamax <- log(1.20); label("Weibull-absorption maximum rate constant, KAMAX (1/h)") # Table 2 plasma: KAMAX = 1.20 (RSE 17.2%)
-    lra <- fixed(log(2.70)); label("Weibull-absorption rate-scaling parameter, RA (1/h)") # Table 2 plasma: RA = 2.70, footnote '*, fixed value'
-    lgam1 <- fixed(log(1.79)); label("Weibull-absorption shape parameter, GAM (unitless)") # Table 2 plasma: GAM = 1.79, footnote '*, fixed value'
+    lrate_weibull <- fixed(log(2.70)); label("Weibull-absorption rate-scaling parameter, RA (1/h)") # Table 2 plasma: RA = 2.70, footnote '*, fixed value'
+    lshape_weibull <- fixed(log(1.79)); label("Weibull-absorption shape parameter, GAM (unitless)") # Table 2 plasma: GAM = 1.79, footnote '*, fixed value'
 
     # Nebulized-dose bioavailability. Section 4.5: 'The bioavailability of
     # colistin was assumed to be 9% [24]' (Boisson 2014). It is applied inside
@@ -56,7 +56,7 @@ Lee_2024_colistin_plasma <- function() {
     etalcl ~ 3.8416 # Table 2 plasma: IIV CL/fm = 196%; omega^2 = 1.96^2
     etalvc ~ 1.2321 # Table 2 plasma: IIV V/fm = 111%; omega^2 = 1.11^2
     etalkamax ~ 0.413449 # Table 2 plasma: IIV KAMAX = 64.3%; omega^2 = 0.643^2
-    etalra ~ fixed(0.6889) # Table 2 plasma: IIV RA = 83.0%, held constant per the table footnote; omega^2 = 0.83^2
+    etalrate_weibull ~ fixed(0.6889) # Table 2 plasma: IIV RA = 83.0%, held constant per the table footnote; omega^2 = 0.83^2
 
     propSd <- 0.185; label("Proportional residual error (fraction)") # Table 2 plasma: proportional error = 18.5% (RSE 11.3%)
   })
@@ -67,8 +67,8 @@ Lee_2024_colistin_plasma <- function() {
     cl <- exp(lcl + etalcl) * 60 / 1000
     vc <- exp(lvc + etalvc)
     kamax <- exp(lkamax + etalkamax)
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
 
     kel <- cl / vc
 
@@ -79,7 +79,7 @@ Lee_2024_colistin_plasma <- function() {
     # isavuconazole model (ref. 15, Desai 2016) is used, as in the ELF model.
     # tad(depot) is NA before the first dose, which the guard maps to zero.
     wb <- 0.0
-    if (tad(depot) >= 0.0) wb <- kamax * (1 - exp(-(ra * tad(depot))^gam1))
+    if (tad(depot) >= 0.0) wb <- kamax * (1 - exp(-(rate_weibull * tad(depot))^shape_weibull))
 
     # Lee 2024 Eqs. (1) and (3).
     d/dt(depot) <- -wb * depot

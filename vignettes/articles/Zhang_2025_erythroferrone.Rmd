@@ -99,7 +99,7 @@ tables below collect them, together with the equations.
 | `kIN0`, initial conditions of the CKD chain | derived in `model()` | Methods, inline expressions after Eq 11 |
 | CIA initial conditions (all states = `RBC0`) | `precursor1(0)` ... `erythrocytes(0)` | Methods, text after Eq 17 |
 | `kprol = kcirc = ktr = (N + 1) / MTT`, `N = 3` | `ktr_rbc <- (ntr + 1) / mtt` | Methods, text after Eq 17 |
-| `AMPN = AMPC = 2^5` | `ampn`, `ampc` `fixed(32)` | Methods, text after Eq 11 |
+| `AMPN = AMPC = 2^5` | `amplification_bfue_cfue`, `amplification_cfue_erythroblast` `fixed(32)` | Methods, text after Eq 11 |
 | `kin = kel = ktr` for the ERFE chain | reuse of `ktr` in Eqs 19-22 | Methods, text after Eq 21 |
 
 ## Parameters
@@ -151,7 +151,7 @@ recorded in the Errata.
 | `slope` (CIA, paper `Kcarb`) | mL/ug | `slope * Cc_carb` must be dimensionless inside `(1 - slope * Cc_carb)`; Table 2 prints "h-1", which cannot be right |
 | `precursor1` ... `erythrocytes` | 1e12 cells/L | same scale as `RBC0` |
 | `t_precursor_lifespan`, `mtt_rbc`, `mtt` | h | lifespans / mean transit time |
-| `gamma` | unitless | exponent on `(rbc0 / erythrocytes)` |
+| `pow_feedback` | unitless | exponent on `(rbc0 / erythrocytes)` |
 | `mch` | pg/cell | `hb = mch * erythrocytes / 10` gives g/dL |
 | `erfe_base`, `erfe_induced`, `transit1`, `transit2`, `erfe` | ng/mL | ERFE concentration scale |
 | `kout`, `ktr` | 1/h | first-order rate constants |
@@ -276,19 +276,19 @@ and the choice `kel = ktr` simultaneously.
 ```{r circadian-mass-balance}
 cosinor_check <- function(mod, label) {
   th <- mod$theta
-  rm <- exp(th[["lrm"]]); ra <- exp(th[["lra"]])
+  rbase_erfe <- exp(th[["lrbase_erfe"]]); amp_erfe <- exp(th[["lamp_erfe"]])
   tac <- exp(th[["ltacro"]]); kout <- exp(th[["lkout"]]); ktr <- exp(th[["lktr"]])
   # third circadian cycle, well past the initial-condition transient
   s <- solve_det(mod, obs_at(no_dose, seq(48, 96, by = 0.1)))
   data.frame(
     model = label,
     base_mesor_num = signif((max(s$erfe_base) + min(s$erfe_base)) / 2, 5),
-    base_mesor_ana = signif(rm, 5),
+    base_mesor_ana = signif(rbase_erfe, 5),
     base_amp_num = signif((max(s$erfe_base) - min(s$erfe_base)) / 2, 5),
-    base_amp_ana = signif(ra, 5),
+    base_amp_ana = signif(amp_erfe, 5),
     gain = signif(kout / ktr, 4),
     erfe_mesor_num = signif((max(s$erfe) + min(s$erfe)) / 2, 5),
-    erfe_mesor_ana = signif(rm * kout / ktr, 5),
+    erfe_mesor_ana = signif(rbase_erfe * kout / ktr, 5),
     erfe_peak_h = (s$time[which.max(s$erfe)]) %% 24,
     tacro_h = tac
   )
@@ -335,19 +335,19 @@ th <- ckd$theta
 t_precursor_lifespan   <- exp(th[["lt_precursor_lifespan"]])
 mtt_rbc <- exp(th[["lmtt_rbc"]])
 rbc0 <- exp(th[["lrbase_rbc"]])
-ampn <- th[["ampn"]]
-ampc <- th[["ampc"]]
+amplification_bfue_cfue <- th[["amplification_bfue_cfue"]]
+amplification_cfue_erythroblast <- th[["amplification_cfue_erythroblast"]]
 
-kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
-p1   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
-p2   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
+kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * amplification_bfue_cfue * amplification_cfue_erythroblast)
+p1   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast * amplification_bfue_cfue)
+p2   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast)
 p3   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 p4   <- p3
 rbc  <- rbc0 - p3
 
 flux <- data.frame(
   pool = c("precursor1", "precursor2", "precursor3", "precursor4", "erythrocytes"),
-  flux_in  = c(kin0,          ampn * p1 / t_precursor_lifespan, ampc * p2 / t_precursor_lifespan, p3 / t_precursor_lifespan, p4 / t_precursor_lifespan),
+  flux_in  = c(kin0,          amplification_bfue_cfue * p1 / t_precursor_lifespan, amplification_cfue_erythroblast * p2 / t_precursor_lifespan, p3 / t_precursor_lifespan, p4 / t_precursor_lifespan),
   flux_out = c(p1 / t_precursor_lifespan,       p2 / t_precursor_lifespan,        p3 / t_precursor_lifespan,        p4 / t_precursor_lifespan, rbc / mtt_rbc)
 )
 flux$imbalance <- flux$flux_in - flux$flux_out
@@ -834,6 +834,6 @@ the maintainer's consideration and deliberately **not** made here:
 Everything else uses existing canonical names: `central` / `peripheral1`
 (rHuEPO), `precursor1` ... `precursor4`, `erythrocytes`, `transit1` /
 `transit2`, `hb`, and the parameter canonicals `lvmax` / `lkm` / `lvc` /
-`lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lgamma` / `lrbase_rbc` /
+`lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lpow_feedback` / `lrbase_rbc` /
 `lslope` / `lkin`-family `lkout` / `lktr` / `lemax` / `lec50` and the circadian
-trio `lrm` / `lra` / `ltacro`.
+trio `lrbase_erfe` / `lamp_erfe` / `ltacro`.

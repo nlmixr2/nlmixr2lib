@@ -141,7 +141,7 @@ Qian_2025_tetrahydrocannabinol <- function() {
     # reports no standard errors.
     # ------------------------------------------------------------------
 
-    lk1e_thc <- log(4)
+    lkin_effect_thc <- log(4)
     label("THC transfer rate constant from the heart compartment into its effect compartment k1e (1/h)")
     # Table 1, 'k1e (/h)', THC column = 4 (Optimized); Lua 'k1e1' = 4
 
@@ -180,13 +180,13 @@ Qian_2025_tetrahydrocannabinol <- function() {
   })
 
   model({
-    k1e_thc <- exp(lk1e_thc)
+    kin_effect_thc <- exp(lkin_effect_thc)
     ke0_thc <- exp(lke0_thc)
     ke0_11oh <- exp(lke0_11oh)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
 
-    d/dt(effect) <- k1e_thc * CHEART_TETRAHYDROCANNABINOL_UM - ke0_thc * effect
+    d/dt(effect) <- kin_effect_thc * CHEART_TETRAHYDROCANNABINOL_UM - ke0_thc * effect
     d/dt(effect_11oh) <- ke0_11oh * (CHEART_11OH_TETRAHYDROCANNABINOL_UM - effect_11oh)
 
     ce_sum <- effect + effect_11oh

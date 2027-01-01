@@ -100,7 +100,7 @@ model from Table 1 (matching `MOESM3_ESM.txt`).
 | Cortisol | `lic50_dex`, `lic50_bet` | 0.0549, 0.153 ng/mL | 0.892, 0.297 | | Table 1 (units ng/mL per Table 7 & `MOESM1`) |
 | Cortisol | `imax`, `lcort0` | 1 (fixed), 3.93 ng/mL | --, 0.0616 | | Results p. 415, Table 1 |
 | Basophils | `lrbase` (`BASO0`) | 31.4 cells/uL | 0.148 | `addSd_blood_basophils = sqrt(71.9)` | Table 2, Eqs. 8-12 |
-| Basophils | `lkpout` (`kp`), `lkout` | 0.0463, 0.137 1/h | 0, 0 (omitted) | | Table 2 |
+| Basophils | `lkout_precursor` (`kp`), `lkout` | 0.0463, 0.137 1/h | 0, 0 (omitted) | | Table 2 |
 | Basophils | `lic50_dex`, `lic50_bet` | 4.34, 6.66 ng/mL | 0.820, 0.373 | | Table 2 (units ng/mL per Table 7) |
 | Basophils | `imax` | 1 (fixed) | -- | | Table 2 (`ImaxBASODEX`, `ICmaxBASOBET`) |
 | Neutrophils | `la0` (`a0ANC`) | 4900 cells/uL | 0.0277 (BOV 0.134) | `expSd_anc = sqrt(0.0271)` | Table 3, Eqs. 13-18 |
@@ -125,7 +125,7 @@ model from Table 1 (matching `MOESM3_ESM.txt`).
 |--------------|---------|-------|
 | Drug PK (`Cc`) | `1000 * central / vc` | `1000 * mg / L = ng/mL` |
 | Cortisol (`d/dt(cortisol_adrenal)`) | `kin_cort * (1 - Imax*Cc/(IC50+Cc)) - kout * cortisol_adrenal` | `(ng/mL/h) - (1/h)*(ng/mL) = ng/mL/h` |
-| Basophils (`d/dt(blood_basophils)`) | `kpout * (1 - Imax*Cc/(IC50+Cc)) * precursor - kout * blood_basophils` | `(1/h)*(cells/uL) = cells/uL/h` |
+| Basophils (`d/dt(blood_basophils)`) | `kout_precursor * (1 - Imax*Cc/(IC50+Cc)) * precursor - kout * blood_basophils` | `(1/h)*(cells/uL) = cells/uL/h` |
 | Neutrophils (`d/dt(anc)`) | `kin_anc * (1 + Smax*Cc/(SC50+Cc)) - kout * anc` | `(cells/uL/h) - (1/h)*(cells/uL) = cells/uL/h` |
 | T-helper / T-cytotoxic (`d/dt(th1)`) | `kin * it_joint - kout * blood_cd4_tcells` | `(cells/uL/h) - (1/h)*(cells/uL) = cells/uL/h` |
 | Glucose (`d/dt(glucose)`) | `ka_i * (gut_i / v_i) + kin_gluc * (1 + Smax*Cc/(SC50+Cc)) - kout * glucose` | `(1/h)*(mg/dL) + (mg/dL/h) = mg/dL/h` (75 g meal = 75,000 mg) |

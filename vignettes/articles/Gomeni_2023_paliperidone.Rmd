@@ -365,7 +365,7 @@ compares 1600 mg eq. once a year with PP3M 350 mg eq. every 13 weeks over
 ```{r pp12m}
 mod_pp12m <- rxode2::zeroRe(mod_pp3m) |>
   rxode2::ini(
-    lra = log(1 / 22), lgam1 = log(1.6), lra2 = log(1 / 180), lgam2 = log(2.13),
+    lrate_weibull = log(1 / 22), lshape_weibull = log(1.6), lrate_weibull_depot2 = log(1 / 180), lshape_weibull_depot2 = log(2.13),
     logitfrel = log(0.2768 / (1 - 0.2768))
   )
 times_3y <- seq(0, 154 * 7, by = 1)

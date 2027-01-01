@@ -78,6 +78,8 @@ Bulitta_2009_cefuroxime_axetil <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgtemax")
+
   ini({
     # =============================================================
     # Structural parameters. Population means (typical values) from

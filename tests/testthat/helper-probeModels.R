@@ -92,14 +92,14 @@
   ini({
     lcl <- 1; label("Clearance (CL, L/h)")
     lvc <- 3; label("Central volume (Vc, L)")
-    e_pna_cl <- 0.1; label("Effect of postnatal age on CL (1/month)")
-    e_ga_vc <- 0.01; label("Effect of gestational age on Vc (1/week)")
+    cov_pna_cl <- 0.1; label("Effect of postnatal age on CL (1/month)")
+    cov_ga_vc <- 0.01; label("Effect of gestational age on Vc (1/week)")
     etalcl ~ 0.1
     propSd <- 0.1; label("Proportional residual error (fraction)")
   })
   model({
-    cl <- exp(lcl + etalcl + e_pna_cl * PNA) * (1 - HCT)
-    vc <- exp(lvc + e_ga_vc * GA)
+    cl <- exp(lcl + etalcl + cov_pna_cl * PNA) * (1 - HCT)
+    vc <- exp(lvc + cov_ga_vc * GA)
     d/dt(central) <- -cl / vc * central
     alag(central) <- T_INFUSION_LAG
     Cc <- central / vc

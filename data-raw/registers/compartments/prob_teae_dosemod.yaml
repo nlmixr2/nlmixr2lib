@@ -12,6 +12,7 @@ example_models:
 - Hayato_2018_lenvatinib_teae_dosemod.R
 - Shahraz_2026_savolitinib_safety_auc.R
 - Shahraz_2026_savolitinib_safety_cmax.R
+- Zheng_2027_golcadomide_teae_dosemod.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
   the window and the action set per model** -- they are the whole definition. The
   action-defined endpoint is a different construct from the severity-defined `prob_teae_grade3`:

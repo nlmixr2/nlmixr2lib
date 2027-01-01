@@ -61,7 +61,7 @@ Lodise_2018_iclaprim <- function() {
         "CL: theta7 = +2.78 L/h additive shift in males. To store under the",
         "canonical SEXF (1 = female, 0 = male) while preserving Lodise's literal",
         "+2.78 male-indicator coefficient, the effect is applied in model() as",
-        "e_sex_cl * (1 - SEXF) -- a male (SEXF = 0) adds 2.78 L/h to CL and a",
+        "cov_sex_cl * (1 - SEXF) -- a male (SEXF = 0) adds 2.78 L/h to CL and a",
         "female (SEXF = 1) does not. Follows the Bajaj_2017_nivolumab convention."
       ),
       source_name = "SEX (1 = male, 0 = female)"
@@ -155,11 +155,11 @@ Lodise_2018_iclaprim <- function() {
     # Effects are applied in model() as (intercept + slope * covariate), not as
     # multiplicative (1 + slope * covariate) factors, matching the published
     # NONMEM theta-sum form verbatim.
-    e_age_cl  <- -0.210; label("Additive slope of age on CL (L/h/year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
-    e_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L/kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
-    e_sex_cl  <-  2.78;  label("Additive shift in CL for male sex; applied as e_sex_cl * (1 - SEXF) (L/h)") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
-    e_occ_cl  <-  3.97;  label("Additive shift in CL for day-4 sampling occasion (L/h)")                    # Lodise 2018 Table 1: theta9 =  3.97  (SE 0.694; 95% CI  2.58  to  5.36)
-    e_infect_csssi_sev_q <- 13.5; label("Additive shift in Q for severe cSSSI (L/h)")                       # Lodise 2018 Table 1: theta8 = 13.5  (SE 2.29;  95% CI  8.92  to 18.08)
+    cov_age_cl  <- -0.210; label("Additive slope of age on CL (L/h/year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
+    cov_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L/kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
+    cov_sex_cl  <-  2.78;  label("Additive shift in CL for male sex; applied as cov_sex_cl * (1 - SEXF) (L/h)") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
+    cov_occ_cl  <-  3.97;  label("Additive shift in CL for day-4 sampling occasion (L/h)")                    # Lodise 2018 Table 1: theta9 =  3.97  (SE 0.694; 95% CI  2.58  to  5.36)
+    cov_infect_csssi_sev_q <- 13.5; label("Additive shift in Q for severe cSSSI (L/h)")                       # Lodise 2018 Table 1: theta8 = 13.5  (SE 2.29;  95% CI  8.92  to 18.08)
 
     # Inter-individual variability (log-normal exponential IIV on CL, V1, V2;
     # no IIV on Q in the final model). Lodise 2018 Table 1 reports CV% with 95%
@@ -182,7 +182,7 @@ Lodise_2018_iclaprim <- function() {
     # ----- Source-paper covariate decompositions -----
     # Lodise 2018 encodes sex as a male-indicator (1 = male, 0 = female). The
     # canonical SEXF stores 1 = female / 0 = male, so the paper's male effect
-    # is recovered by computing (1 - SEXF) and applying e_sex_cl to it. This
+    # is recovered by computing (1 - SEXF) and applying cov_sex_cl to it. This
     # preserves the Lodise 2018 theta7 = +2.78 literal coefficient and the
     # female-as-reference baseline (CL intercept theta2 = 36.1 is the female
     # value, matching the published equation).
@@ -200,10 +200,10 @@ Lodise_2018_iclaprim <- function() {
     # WT = 0), cl_typ = exp(lcl) = 36.1 and vc_typ = exp(lvc) = 48.2 and
     # q_typ = exp(lq) = 1.85, matching Lodise 2018 Table 1's theta1, theta2,
     # theta3, theta4 verbatim.
-    cl_typ <- exp(lcl) + e_age_cl * AGE + e_sex_cl * sex_male + e_occ_cl * occ_day4
-    vc_typ <- exp(lvc) + e_wt_vc * WT
+    cl_typ <- exp(lcl) + cov_age_cl * AGE + cov_sex_cl * sex_male + cov_occ_cl * occ_day4
+    vc_typ <- exp(lvc) + cov_wt_vc * WT
     vp_typ <- exp(lvp)
-    q_typ  <- exp(lq)  + e_infect_csssi_sev_q * DIS_INFECT_CSSSI_SEV
+    q_typ  <- exp(lq)  + cov_infect_csssi_sev_q * DIS_INFECT_CSSSI_SEV
 
     # ----- Individual PK parameters -----
     # Multiplicative log-normal IIV applied to typical values (CL, V1, V2);

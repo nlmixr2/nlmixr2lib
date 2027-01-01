@@ -43,18 +43,31 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "a2",
+    "coef_activation_exponent_deg2",
     "c_max",
     "cea_cd3_50",
     "k_c_btreg",
     "k_cl_cibis",
-    "koff_cea_cibis",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "n_cea_cd3",
-    "sa_cell",
+    "a_cancer_cell_tcesyn",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "coef_activation_exponent_deg4",
+    "coef_activation_exponent_deg0",
+    "coef_activation_exponent_deg1",
+    "coef_activation_exponent_deg3",
+    "vol_syn_t1_c1",
+    "vol_syn_t1_apc",
+    "conc_anti_pd1",
+    "k_cl_atezolizumab",
+    "c_pdl1_total",
+    "r_pdl2c",
+    "dt_syn",
+    "k_pd1_pdlx",
+    "k_m1p1_tcr_nonsignal",
+    "sf_pd1_pdl2",
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   compartmentData <- list(
@@ -527,16 +540,16 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_il2_sec <- fixed(433594223280); label("rate of IL2 secretion from T cells (Han 2012, Thurley 2015, Liu 2001) (1/day)")  # SBML k_IL2_sec = 3e-05 nanomole/cell/hour
     il2_50 <- fixed(1.9270854368e+14); label("T cell activation half-maximal IL2 concentration (Marchingo 2014) (count/L)")  # SBML IL2_50 = 0.32 nanomolarity
     il2_50_treg <- fixed(1.9270854368e+12); label("Treg activation half-maximal IL2 concentration (Wang Smith 1987) (count/L)")  # SBML IL2_50_Treg = 0.0032 nanomolarity
-    n0 <- fixed(5); label("Number of activated T cell generations without IL-2 (unitless)")  # SBML N0 = 5 dimensionless
+    n_generations_tcr <- fixed(5); label("Number of activated T cell generations without IL-2 (unitless)")  # SBML N0 = 5 dimensionless
     n_il2 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014) (unitless)")  # SBML N_IL2 = 11 dimensionless
-    k_t1 <- fixed(0.1); label("Rate of Teff exhaustion by cancer cells (1/day)")  # SBML k_T1 = 0.1 1/day
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of Teff exhaustion by cancer cells (1/day)")  # SBML k_T1 = 0.1 1/day
     k_c_t1 <- fixed(3); label("Rate of cancer cell death by Teff (1/day)")  # SBML k_C_T1 = 3 1/day
     k_treg <- fixed(1); label("Rate of Teff inhibition by Treg (1/day)")  # Table S3 'Rate of Teff inhibition by Treg' = 1 1/day (range 0.1-1); SBML deposit carries 2
-    a0 <- fixed(0.692556926728); label("Coefficient a0 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a0 = 0.6925569267 dimensionless
-    a1 <- fixed(-0.0961148357298); label("Coefficient a1 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a1 = -0.09611483573 dimensionless
-    a2 <- fixed(0.00863812431352); label("Coefficient a2 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a2 = 0.008638124314 dimensionless
-    a3 <- fixed(-0.000403990701606); label("Coefficient a3 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a3 = -0.0004039907016 dimensionless
-    a4 <- fixed(7.59161205e-06); label("Coefficient a4 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a4 = 7.59161205e-06 dimensionless
+    coef_activation_exponent_deg0 <- fixed(0.692556926728); label("Coefficient a0 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a0 = 0.6925569267 dimensionless
+    coef_activation_exponent_deg1 <- fixed(-0.0961148357298); label("Coefficient a1 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a1 = -0.09611483573 dimensionless
+    coef_activation_exponent_deg2 <- fixed(0.00863812431352); label("Coefficient a2 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a2 = 0.008638124314 dimensionless
+    coef_activation_exponent_deg3 <- fixed(-0.000403990701606); label("Coefficient a3 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a3 = -0.0004039907016 dimensionless
+    coef_activation_exponent_deg4 <- fixed(7.59161205e-06); label("Coefficient a4 of the polynomial m(N_aT) in the T cell activation fraction (unitless)")  # SBML a4 = 7.59161205e-06 dimensionless
     n_t0_clones <- fixed(100); label("Number of self-antigen-specific Treg clones (unitless)")  # SBML n_T0_clones = 100 dimensionless
     q_t0_in <- fixed(356.645243594); label("Rate of naive Treg entry into the lymph node per clone (count/day)")  # SBML Q_T0_in = 356.6452436 cell/day
     q_t0_out <- fixed(1.13); label("Rate of naive T cell transport out of the LN (Germain 2012) (1/day)")  # SBML Q_T0_out = 1.13 1/day
@@ -553,13 +566,13 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death (1/day)")  # SBML k_mAPC_death = 0.02 1/day
     apc0_t <- fixed(400000000); label("APC density in the tumour (count/L)")  # SBML APC0_T = 400000 cell/milliliter
     apc0_ln <- fixed(1200000000); label("APC density in the LN (count/L)")  # SBML APC0_LN = 1200000 cell/milliliter
-    k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # SBML k_c = 2 1/day
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (1/day)")  # SBML k_c = 2 1/day
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # SBML c0 = 1e-09 molarity
-    c50 <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # SBML c50 = 1e-09 molarity
+    ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # SBML c50 = 1e-09 molarity
     damps <- fixed(8069670266.6); label("Cytokine released per dying cancer cell (unitless)")  # SBML DAMPs = 1.34e-14 mole/cell
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with Maximum Number of T Cells an APC can Interact with (unitless)")  # SBML n_sites_APC = 10 dimensionless
-    kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # SBML kin = 14.4 1/day
-    kout <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # SBML kout = 28.8 1/day
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # SBML kin = 14.4 1/day
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # SBML kout = 28.8 1/day
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs Rate of Antigen Uptake (1/(count*day))")  # SBML k_P0_up = 14.4 1/day/cell
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation Rate of Antigen Degradation in the Extracellular Space (1/day)")  # SBML k_xP0_deg = 2 1/day
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Rate of Antigen Degradation in Endosomes (1/day)")  # SBML k_P0_deg = 17.28 1/day
@@ -573,7 +586,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     a_apc <- fixed(9e-08); label("Surface area of the APC APC Surface Area (dm^2)")  # SBML A_APC = 900 micrometer^2
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex Rate of TCR Binding (dm^2/(count*day))")  # SBML k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2)
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex Rate of TCR Unbinding (1/day)")  # SBML k_M1p0_TCR_off = 1 1/second
-    tcr_p0_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p0_tot = 103.8130807 molecule/micrometer^2
+    tcr_p0_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p0_tot = 103.8130807 molecule/micrometer^2
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs Rate of Antigen Uptake (1/(count*day))")  # SBML k_P1_up = 14.4 1/day/cell
     k_xp1_deg <- fixed(2); label("Rate of extracellular antigen degradation Rate of Antigen Degradation in the Extracellular Space (1/day)")  # SBML k_xP1_deg = 2 1/day
     k_antigen1_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Rate of Antigen Degradation in Endosomes (1/day)")  # SBML k_P1_deg = 17.28 1/day
@@ -585,20 +598,20 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex Rate of TCR Binding (dm^2/(count*day))")  # SBML k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2)
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex Rate of TCR Unbinding (1/day)")  # SBML k_M1p1_TCR_off = 1 1/second
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (1/day)")  # SBML k_M1p1_TCR_p = 1 1/second
-    phi_m1p1_tcr <- fixed(7776); label("Rate at which a maximally modified MHC-peptide-TCR complex becomes non-signalling (1/day)")  # SBML phi_M1p1_TCR = 0.09 1/second
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate at which a maximally modified MHC-peptide-TCR complex becomes non-signalling (1/day)")  # SBML phi_M1p1_TCR = 0.09 1/second
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex Number of Intermediate Steps (unitless)")  # SBML N_M1p1_TCR = 10 dimensionless
-    tcr_p1_tot <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p1_tot = 103.8130807 molecule/micrometer^2
+    tcr_p1_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell Number of TCR Molecules on Naive T Cells per Unit ... (count/dm^2)")  # SBML TCR_p1_tot = 103.8130807 molecule/micrometer^2
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("2D kon of PD-1-PD-L1 binding (dm^2/(count*day))")  # SBML kon_PD1_PDL1 = 0.05833333333 1/(micromolarity*nanometer*second)
-    apd1 <- fixed(0); label("Anti-PD-1 antibody concentration (not dosed) (count/L)")  # SBML aPD1 = 0 molarity
+    conc_anti_pd1 <- fixed(0); label("Anti-PD-1 antibody concentration (not dosed) (count/L)")  # SBML aPD1 = 0 molarity
     q_P_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-peripheral volumetric flow (L/day)")  # SBML q_P_atezolizumab = 6.97743585e-08 milliliter/second
     q_T_atezolizumab <- fixed(0.736128); label("Atezolizumab central-tumour transport rate (1/day)")  # SBML q_T_atezolizumab = 8.52e-06 1/second
     q_lymph_node_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-lymph node volumetric flow (L/day)")  # SBML q_LN_atezolizumab = 6.97743585e-08 milliliter/second
     q_LD_atezolizumab <- fixed(2.16); label("Atezolizumab lymphatic drainage rate (1/day)")  # SBML q_LD_atezolizumab = 0.0015 1/minute
     k_cl_atezolizumab <- fixed(0.072); label("Atezolizumab elimination rate from the central compartment (1/day)")  # SBML k_cl_atezolizumab = 0.003 1/hour
-    gamma_c_atezolizumab <- fixed(0.3643); label("Fraction of the central volume available to atezolizumab (unitless)")  # SBML gamma_C_atezolizumab = 0.3643 dimensionless
-    gamma_p_atezolizumab <- fixed(0.0405); label("Fraction of the peripheral volume available to atezolizumab (unitless)")  # SBML gamma_P_atezolizumab = 0.0405 dimensionless
-    gamma_t_atezolizumab <- fixed(0.522); label("Fraction of the tumour volume available to atezolizumab (unitless)")  # SBML gamma_T_atezolizumab = 0.522 dimensionless
-    gamma_ln_atezolizumab <- fixed(0.2); label("Fraction of the lymph node volume available to atezolizumab (unitless)")  # SBML gamma_LN_atezolizumab = 0.2 dimensionless
+    f_volume_available_c_atezolizumab <- fixed(0.3643); label("Fraction of the central volume available to atezolizumab (unitless)")  # SBML gamma_C_atezolizumab = 0.3643 dimensionless
+    f_volume_available_p_atezolizumab <- fixed(0.0405); label("Fraction of the peripheral volume available to atezolizumab (unitless)")  # SBML gamma_P_atezolizumab = 0.0405 dimensionless
+    f_volume_available_t_atezolizumab <- fixed(0.522); label("Fraction of the tumour volume available to atezolizumab (unitless)")  # SBML gamma_T_atezolizumab = 0.522 dimensionless
+    f_volume_available_ln_atezolizumab <- fixed(0.2); label("Fraction of the lymph node volume available to atezolizumab (unitless)")  # SBML gamma_LN_atezolizumab = 0.2 dimensionless
     kon_pd1_pdl2 <- fixed(1.09994085344e-06); label("2D kon of PD-1-PD-L2 binding (dm^2/(count*day))")  # SBML kon_PD1_PDL2 = 0.07666666667 1/(micromolarity*nanometer*second)
     kon_pd1_apd1 <- fixed(1.86511709931e-13); label("kon of PD-1-anti-PD-1 binding (anti-PD-1 not dosed) (L/(count*day))")  # SBML kon_PD1_aPD1 = 1300000 1/(molarity*second)
     kon_pdl1_apdl1 <- fixed(6.16923348232e-14); label("kon of PD-L1-atezolizumab binding (L/(count*day))")  # SBML kon_PDL1_aPDL1 = 430000 1/(molarity*second)
@@ -606,8 +619,8 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     koff_pd1_pdl2 <- fixed(45705.6); label("koff of PD-1-PD-L2 binding (1/day)")  # SBML koff_PD1_PDL2 = 0.529 1/second
     koff_pd1_apd1 <- fixed(292.032); label("koff of PD-1-anti-PD-1 binding (anti-PD-1 not dosed) (1/day)")  # SBML koff_PD1_aPD1 = 0.00338 1/second
     koff_pdl1_apdl1 <- fixed(14.8608); label("koff of PD-L1-atezolizumab binding (1/day)")  # SBML koff_PDL1_aPDL1 = 0.000172 1/second
-    chi_pd1 <- fixed(333333333.333); label("Anti-PD-1 cross-arm binding efficiency divided by the synapse gap (anti-PD-1 not dosed) (1/dm)")  # SBML Chi_PD1 = 3.333333333 1/nanometer
-    chi_pdl1 <- fixed(3333333333.33); label("Atezolizumab cross-arm binding efficiency chi divided by the synapse gap (1/dm)")  # SBML Chi_PDL1 = 33.33333333 1/nanometer
+    crossarm_efficiency_pd1_apd1 <- fixed(333333333.333); label("Anti-PD-1 cross-arm binding efficiency divided by the synapse gap (anti-PD-1 not dosed) (1/dm)")  # SBML Chi_PD1 = 3.333333333 1/nanometer
+    crossarm_efficiency_pdl1_apdl1 <- fixed(3333333333.33); label("Atezolizumab cross-arm binding efficiency chi divided by the synapse gap (1/dm)")  # SBML Chi_PDL1 = 33.33333333 1/nanometer
     n_pd1 <- fixed(2); label("Hill coefficient for PD-1 complex inhibition of T cells (unitless)")  # SBML n_PD1 = 2 dimensionless
     t_pd1_total <- fixed(60000); label("Number of PD-1 molecules per Teff cell (count)")  # SBML T_PD1_total = 60000 molecule
     c_pdl1_total <- fixed(160000); label("Number of PD-L1 molecules per cancer cell (count)")  # Table S2 C_PDL1_total = 160000 sites/cell, Table S3 'Total PD-L1 on tumor cell' = 160000 (range 1-160000); SBML deposit carries 400000
@@ -619,25 +632,25 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_lymph_node_cibis <- fixed(2.38032e-05); label("Cibisatamab central-lymph node volumetric flow (L/day)")  # SBML q_LN_cibis = 2.755e-07 milliliter/second
     q_LD_cibis <- fixed(2.16); label("Cibisatamab lymphatic drainage rate (1/day)")  # SBML q_LD_cibis = 0.0015 1/minute
     k_cl_cibis <- fixed(0.6); label("Cibisatamab elimination rate from the central compartment (1/day)")  # SBML k_cl_cibis = 0.025 1/hour
-    gamma_c_cibis <- fixed(0.46); label("Fraction of the central volume available to cibisatamab (unitless)")  # SBML gamma_C_cibis = 0.46 dimensionless
-    gamma_p_cibis <- fixed(0.067); label("Fraction of the peripheral volume available to cibisatamab (unitless)")  # SBML gamma_P_cibis = 0.067 dimensionless
-    gamma_t_cibis <- fixed(0.522); label("Fraction of the tumour volume available to cibisatamab (unitless)")  # SBML gamma_T_cibis = 0.522 dimensionless
-    gamma_ln_cibis <- fixed(0.2); label("Fraction of the lymph node volume available to cibisatamab (unitless)")  # SBML gamma_LN_cibis = 0.2 dimensionless
+    f_volume_available_c_cibis <- fixed(0.46); label("Fraction of the central volume available to cibisatamab (unitless)")  # SBML gamma_C_cibis = 0.46 dimensionless
+    f_volume_available_p_cibis <- fixed(0.067); label("Fraction of the peripheral volume available to cibisatamab (unitless)")  # SBML gamma_P_cibis = 0.067 dimensionless
+    f_volume_available_t_cibis <- fixed(0.522); label("Fraction of the tumour volume available to cibisatamab (unitless)")  # SBML gamma_T_cibis = 0.522 dimensionless
+    f_volume_available_ln_cibis <- fixed(0.2); label("Fraction of the lymph node volume available to cibisatamab (unitless)")  # SBML gamma_LN_cibis = 0.2 dimensionless
     dt_syn <- fixed(3e-08); label("Gap between the two cell membranes in the TCE synapse (dm)")  # SBML dT_syn = 3 nanometer
     sa_tcell <- fixed(1.5131041193e-08); label("T cell surface area (dm^2)")  # SBML SA_Tcell = 151.3104119 micrometer^2
-    sa_cell <- fixed(1.0636176088e-07); label("Cancer cell surface area (dm^2)")  # SBML SA_cell = 1063.617609 micrometer^2
+    a_cancer_cell_tcesyn <- fixed(1.0636176088e-07); label("Cancer cell surface area (dm^2)")  # SBML SA_cell = 1063.617609 micrometer^2
     kon_cd3_cibis <- fixed(1.434705461e-15); label("kon of CD3-cibisatamab binding (L/(count*day))")  # SBML kon_CD3_cibis = 10000 1/(molarity*second)
     kon_cea_cibis <- fixed(1.434705461e-16); label("kon of CEA-cibisatamab binding (L/(count*day))")  # SBML kon_CEA_cibis = 1000 1/(molarity*second)
     koff_cd3_cibis <- fixed(64.8); label("koff of CD3-cibisatamab binding (1/day)")  # SBML koff_CD3_cibis = 0.00075 1/second
     koff_cea_cibis <- fixed(11.232); label("koff of CEA-cibisatamab binding (1/day)")  # SBML koff_CEA_cibis = 0.00013 1/second
-    chi_cea_cibis <- fixed(33333333333.3); label("Cibisatamab cross-arm binding efficiency lambda divided by the synapse gap (1/dm)")  # Table S3 lambda = 1000 (range 0.001-1e5), divided by the synapse gap dT_syn = 3 nm as in the SBML rate laws; SBML deposit carries 0.3333333 1/nm, i.e. lambda = 1
+    crossarm_efficiency_cea_cibis <- fixed(33333333333.3); label("Cibisatamab cross-arm binding efficiency lambda divided by the synapse gap (1/dm)")  # Table S3 lambda = 1000 (range 0.001-1e5), divided by the synapse gap dT_syn = 3 nm as in the SBML rate laws; SBML deposit carries 0.3333333 1/nm, i.e. lambda = 1
     cea_cd3_50 <- fixed(80000000000); label("Density of CEA-cibisatamab-CD3 trimers for half-maximal TCE-driven killing (count/dm^2)")  # SBML CEA_CD3_50 = 8 molecule/micrometer^2
     n_cea_cd3 <- fixed(3); label("Hill coefficient for TCE-driven killing (unitless)")  # SBML n_CEA_CD3 = 3 dimensionless
     t1_cd3_total <- fixed(61000); label("Number of CD3 molecules per Teff cell (count)")  # Table S3 CD3 expression = 61000 molecule (range 30000-90000; also Ma 2020a Table S2 Teff_CD3_total); SBML deposit carries 62000
     c1_cea_total <- fixed(20000); label("Number of CEA molecules per cancer cell (count)")  # SBML C1_CEA_total = 20000 molecule
     t0_cd3_total <- fixed(61000); label("Number of CD3 molecules per Treg cell (count)")  # Table S3 CD3 expression = 61000 molecule (range 30000-90000; also Ma 2020a Table S2 Treg_CD3_total); SBML deposit carries 62000
     k_pd1_pdlx <- fixed(250); label("Number of PD-1/PD-L1 (PD-L2) complexes for half-maximal inhibition of T cell killing (count)")  # Table S2 K_PD1_PDLX_CC = K_PD1_PDLX_APC = 250 molecule; SBML PD1_50 = 6 molecule/micrometer^2 over the 37.8 micrometer^2 synapse = 226.8
-    delta_pdl2 <- fixed(1); label("Weight of PD-1/PD-L2 complexes in the checkpoint Hill functions (unitless)")  # Supplementary Eqs 10-11 (range 0-1); the SBML Hill rules carry no weight, i.e. delta = 1
+    sf_pd1_pdl2 <- fixed(1); label("Weight of PD-1/PD-L2 complexes in the checkpoint Hill functions (unitless)")  # Supplementary Eqs 10-11 (range 0-1); the SBML Hill rules carry no weight, i.e. delta = 1
   })
   model({
     # molecules per nmol (1 molecule = 1.66053872801495e-24 mol in the export)
@@ -650,7 +663,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     a_k_C1_therapy <- k_c1_therapy
     a_k_M1p1_TCR_off <- k_m1p1_tcr_off
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---- initial-assignment parameters ----
     k_ratio_1 <- k_t1_pro/k_t1_act
@@ -748,24 +761,24 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     # ---- repeated-assignment rules ----
     C_total <- x_V_T_C1
     T_total <- x_V_T_T1+x_V_T_T0
-    T_total_LN <- x_V_LN_T1
-    N_aT <- n0+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))
+    T_LN_total <- x_V_LN_T1
+    N_aT <- n_generations_tcr+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))
     Tregs_ <- x_V_T_T0
-    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_total_LN+1)
-    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_total_LN+1)
-    pTCR_p0_MHC_tot <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_tot*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_tot+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_tot))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_tot)))))
-    H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot+p0_50)
-    pTCR_p1_MHC_tot <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_tot*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_tot+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_tot))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_tot)))))
-    H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot+p1_50)
+    H_APC <- (n_sites_apc*x_V_LN_APC)/((n_sites_apc*x_V_LN_APC)+T_LN_total+1)
+    H_mAPC <- (n_sites_apc*x_V_LN_mAPC)/((n_sites_apc*x_V_LN_mAPC)+T_LN_total+1)
+    pTCR_p0_MHC_total <- 0.5*(((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total+(k_m1p0_tcr_off/k_m1p0_tcr_on))/tcr_p0_total))^2-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))
+    H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50)
+    pTCR_p1_MHC_total <- (a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^n_m1p1_tcr*0.5*(((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^2-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))
+    H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total+p1_50)
     aPDL1 <- x_V_T_atezolizumab
-    PD1_PDLX_syn_T1_C1 <- q_syn_T1_C1_PD1_PDL1 + delta_pdl2*q_syn_T1_C1_PD1_PDL2   # Supplementary Eqs 8 and 10: complexes in the synapse
+    PD1_PDLX_syn_T1_C1 <- q_syn_T1_C1_PD1_PDL1 + sf_pd1_pdl2*q_syn_T1_C1_PD1_PDL2   # Supplementary Eqs 8 and 10: complexes in the synapse
     H_PD1_C1 <- (PD1_PDLX_syn_T1_C1/k_pd1_pdlx)^n_pd1/((PD1_PDLX_syn_T1_C1/k_pd1_pdlx)^n_pd1 + 1)
-    PD1_PDLX_syn_T1_APC <- q_syn_T1_APC_PD1_PDL1 + delta_pdl2*q_syn_T1_APC_PD1_PDL2   # Supplementary Eqs 9 and 11: complexes in the synapse
+    PD1_PDLX_syn_T1_APC <- q_syn_T1_APC_PD1_PDL1 + sf_pd1_pdl2*q_syn_T1_APC_PD1_PDL2   # Supplementary Eqs 9 and 11: complexes in the synapse
     H_PD1_APC <- (PD1_PDLX_syn_T1_APC/k_pd1_pdlx)^n_pd1/((PD1_PDLX_syn_T1_APC/k_pd1_pdlx)^n_pd1 + 1)
     H_CEA_C1_T1 <- ((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3/(((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3+1)
     H_CEA_C1_T0 <- ((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3/(((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^n_cea_cd3+1)
     R_Tcell <- (((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1))+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T1)+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T0)
-    m <- a0+(a1*N_aT)+(a2*(N_aT)^2)+(a3*(N_aT)^3)+(a4*(N_aT)^4)
+    m <- coef_activation_exponent_deg0+(coef_activation_exponent_deg1*N_aT)+(coef_activation_exponent_deg2*(N_aT)^2)+(coef_activation_exponent_deg3*(N_aT)^3)+(coef_activation_exponent_deg4*(N_aT)^4)
     k <- -log((((exp(N_aT)-1)/((2*exp(N_aT))-1))/(1-exp((-N_aT)))))
     F_T1_act <- x_V_LN_aT1*(1-((1-exp((-N_aT)))*exp(((-k)*((((k_ratio_1*x_V_LN_aT1)/((H_mAPC*x_V_LN_nT1)+1e-09))/((2*exp(N_aT))-1)))^m))))
     F_T0_act <- x_V_LN_aT0*(1-((1-exp((-N_aT)))*exp(((-k)*((((k_ratio_0*x_V_LN_aT0)/((H_APC*x_V_LN_nT0)+1e-09))/((2*exp(N_aT))-1)))^m))))
@@ -792,13 +805,13 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v13 <- k_t1_death*x_V_LN_T1   # R13: V_LN.T1 -> null
     v14 <- (k_treg*x_V_T_T1*Tregs_)/(C_total+T_total+1)   # R14: V_T.T1 -> V_T.T_exh
     v15 <- ((k_treg_tce*x_V_T_T1*Tregs_)/(C_total+T_total+1))*H_CEA_C1_T0   # R15: V_T.T1 -> V_T.T_exh
-    v16 <- ((k_t1*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R16: V_T.T1 -> V_T.T_exh
+    v16 <- ((kdeath_tcell_exhaustion*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R16: V_T.T1 -> V_T.T_exh
     v17 <- q_T1_P_in*x_V_C_T1   # R17: V_C.T1 -> V_P.T1
     v18 <- q_T1_P_out*x_V_P_T1   # R18: V_P.T1 -> V_C.T1
     v19 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R19: V_C.T1 -> V_T.T1
     v20 <- k_t1_lymph_node_out*x_V_LN_T1   # R20: V_LN.T1 -> V_C.T1
     v21 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R21: V_LN.IL2 -> null
-    v22 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R22: V_LN.IL2 -> null
+    v22 <- (k_il2_cons*T_LN_total*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R22: V_LN.IL2 -> null
     v23 <- k_il2_sec*x_V_LN_aT1   # R23: null -> V_LN.IL2
     v24 <- (((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1))+(((k_c_btcell*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T1)+(((k_c_btreg*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*H_CEA_C1_T0)   # R24: V_T.C1 -> V_T.C_x
     v25 <- q_t0_in*n_t0_clones   # R25: null -> V_LN.nT0
@@ -817,13 +830,13 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v38 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R38: V_LN.IL2 -> null
     v39 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R39: null -> V_T.APC
     v40 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R40: null -> V_LN.APC
-    v41 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+c50))*x_V_T_APC   # R41: V_T.APC -> V_T.mAPC
+    v41 <- ((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC   # R41: V_T.APC -> V_T.mAPC
     v42 <- k_apc_mig*x_V_T_mAPC   # R42: V_T.mAPC -> V_LN.mAPC
     v43 <- k_mapc_death*x_V_T_mAPC   # R43: V_T.mAPC -> null
     v44 <- k_mapc_death*x_V_LN_mAPC   # R44: V_LN.mAPC -> null
-    v45 <- k_c*(c0-x_V_T_c)*vol_V_T   # R45: null -> V_T.c
+    v45 <- kdeg_cytokine*(c0-x_V_T_c)*vol_V_T   # R45: null -> V_T.c
     v46 <- R_Tcell*damps   # R46: null -> V_T.c
-    v47 <- (kout*x_A_e_M1*m_A_e)-(kin*x_A_s_M1*m_A_s)   # R47: A_e.M1 -> A_s.M1
+    v47 <- (kexternalization_mhc*x_A_e_M1*m_A_e)-(kint_mhc*x_A_s_M1*m_A_s)   # R47: A_e.M1 -> A_s.M1
     v48 <- n_t0_clones*p0_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R48: null -> V_LN.P0
     v49 <- k_xp0_deg*x_V_LN_P0*m_V_LN   # R49: V_LN.P0 -> null
     v50 <- k_p0_up*x_V_LN_mAPC*x_V_LN_P0*m_V_LN   # R50: V_LN.P0 -> null
@@ -833,7 +846,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v54 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R54: V_e.p0 + A_e.M1 -> A_e.M1p0
     v55 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R55: A_e.M1p0 -> V_e.p0 + A_e.M1
     v56 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R56: A_s.M1p0 -> A_s.M1
-    v57 <- kout*x_A_e_M1p0*m_A_e   # R57: A_e.M1p0 -> A_s.M1p0
+    v57 <- kexternalization_mhc*x_A_e_M1p0*m_A_e   # R57: A_e.M1p0 -> A_s.M1p0
     v58 <- n_t1_clones*p1_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R58: null -> V_LN.P1
     v59 <- k_xp1_deg*x_V_LN_P1*m_V_LN   # R59: V_LN.P1 -> null
     v60 <- k_p1_up*x_V_LN_mAPC*x_V_LN_P1*m_V_LN   # R60: V_LN.P1 -> null
@@ -843,45 +856,45 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v64 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R64: V_e.p1 + A_e.M1 -> A_e.M1p1
     v65 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R65: A_e.M1p1 -> V_e.p1 + A_e.M1
     v66 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R66: A_s.M1p1 -> A_s.M1
-    v67 <- kout*x_A_e_M1p1*m_A_e   # R67: A_e.M1p1 -> A_s.M1p1
-    v68 <- q_P_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_P_atezolizumab/gamma_p_atezolizumab))   # R68: V_C.atezolizumab -> V_P.atezolizumab
-    v69 <- q_T_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_T_atezolizumab/gamma_t_atezolizumab))*m_V_C   # R69: V_C.atezolizumab -> V_T.atezolizumab
-    v70 <- q_lymph_node_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_LN_atezolizumab/gamma_ln_atezolizumab))   # R70: V_C.atezolizumab -> V_LN.atezolizumab
-    v71 <- ((q_LD_atezolizumab*x_V_T_atezolizumab)/gamma_t_atezolizumab)*vol_V_T   # R71: V_T.atezolizumab -> V_LN.atezolizumab
-    v72 <- ((q_LD_atezolizumab*x_V_LN_atezolizumab)/gamma_ln_atezolizumab)*m_V_LN   # R72: V_LN.atezolizumab -> V_C.atezolizumab
+    v67 <- kexternalization_mhc*x_A_e_M1p1*m_A_e   # R67: A_e.M1p1 -> A_s.M1p1
+    v68 <- q_P_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_P_atezolizumab/f_volume_available_p_atezolizumab))   # R68: V_C.atezolizumab -> V_P.atezolizumab
+    v69 <- q_T_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_T_atezolizumab/f_volume_available_t_atezolizumab))*m_V_C   # R69: V_C.atezolizumab -> V_T.atezolizumab
+    v70 <- q_lymph_node_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_LN_atezolizumab/f_volume_available_ln_atezolizumab))   # R70: V_C.atezolizumab -> V_LN.atezolizumab
+    v71 <- ((q_LD_atezolizumab*x_V_T_atezolizumab)/f_volume_available_t_atezolizumab)*vol_V_T   # R71: V_T.atezolizumab -> V_LN.atezolizumab
+    v72 <- ((q_LD_atezolizumab*x_V_LN_atezolizumab)/f_volume_available_ln_atezolizumab)*m_V_LN   # R72: V_LN.atezolizumab -> V_C.atezolizumab
     v73 <- k_cl_atezolizumab*x_V_C_atezolizumab*m_V_C   # R73: V_C.atezolizumab -> null
     v74 <- ((kon_pd1_pdl1*x_syn_T1_C1_PD1*x_syn_T1_C1_PDL1)-(koff_pd1_pdl1*x_syn_T1_C1_PD1_PDL1))*m_syn_T1_C1   # R74: syn_T1_C1.PD1 + syn_T1_C1.PDL1 -> syn_T1_C1.PD1_PDL1
     v75 <- ((kon_pd1_pdl2*x_syn_T1_C1_PD1*x_syn_T1_C1_PDL2)-(koff_pd1_pdl2*x_syn_T1_C1_PD1_PDL2))*m_syn_T1_C1   # R75: syn_T1_C1.PD1 + syn_T1_C1.PDL2 -> syn_T1_C1.PD1_PDL2
-    v76 <- ((2*kon_pd1_apd1*((x_syn_T1_C1_PD1*apd1)/1))-(koff_pd1_apd1*x_syn_T1_C1_PD1_aPD1))*m_syn_T1_C1   # R76: syn_T1_C1.PD1 -> syn_T1_C1.PD1_aPD1
-    v77 <- ((chi_pd1*kon_pd1_apd1*x_syn_T1_C1_PD1*x_syn_T1_C1_PD1_aPD1)-(2*koff_pd1_apd1*x_syn_T1_C1_PD1_aPD1_PD1))*m_syn_T1_C1   # R77: syn_T1_C1.PD1_aPD1 + syn_T1_C1.PD1 -> syn_T1_C1.PD1_aPD1_PD1
-    v78 <- ((2*kon_pdl1_apdl1*((x_syn_T1_C1_PDL1*aPDL1)/gamma_c_atezolizumab))-(koff_pdl1_apdl1*x_syn_T1_C1_PDL1_aPDL1))*m_syn_T1_C1   # R78: syn_T1_C1.PDL1 -> syn_T1_C1.PDL1_aPDL1
-    v79 <- ((chi_pdl1*kon_pdl1_apdl1*x_syn_T1_C1_PDL1*x_syn_T1_C1_PDL1_aPDL1)-(2*koff_pdl1_apdl1*x_syn_T1_C1_PDL1_aPDL1_PDL1))*m_syn_T1_C1   # R79: syn_T1_C1.PDL1_aPDL1 + syn_T1_C1.PDL1 -> syn_T1_C1.PDL1_aPDL1_PDL1
+    v76 <- ((2*kon_pd1_apd1*((x_syn_T1_C1_PD1*conc_anti_pd1)/1))-(koff_pd1_apd1*x_syn_T1_C1_PD1_aPD1))*m_syn_T1_C1   # R76: syn_T1_C1.PD1 -> syn_T1_C1.PD1_aPD1
+    v77 <- ((crossarm_efficiency_pd1_apd1*kon_pd1_apd1*x_syn_T1_C1_PD1*x_syn_T1_C1_PD1_aPD1)-(2*koff_pd1_apd1*x_syn_T1_C1_PD1_aPD1_PD1))*m_syn_T1_C1   # R77: syn_T1_C1.PD1_aPD1 + syn_T1_C1.PD1 -> syn_T1_C1.PD1_aPD1_PD1
+    v78 <- ((2*kon_pdl1_apdl1*((x_syn_T1_C1_PDL1*aPDL1)/f_volume_available_c_atezolizumab))-(koff_pdl1_apdl1*x_syn_T1_C1_PDL1_aPDL1))*m_syn_T1_C1   # R78: syn_T1_C1.PDL1 -> syn_T1_C1.PDL1_aPDL1
+    v79 <- ((crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*x_syn_T1_C1_PDL1*x_syn_T1_C1_PDL1_aPDL1)-(2*koff_pdl1_apdl1*x_syn_T1_C1_PDL1_aPDL1_PDL1))*m_syn_T1_C1   # R79: syn_T1_C1.PDL1_aPDL1 + syn_T1_C1.PDL1 -> syn_T1_C1.PDL1_aPDL1_PDL1
     v80 <- ((kon_pd1_pdl1*x_syn_T1_APC_PD1*x_syn_T1_APC_PDL1)-(koff_pd1_pdl1*x_syn_T1_APC_PD1_PDL1))*m_syn_T1_APC   # R80: syn_T1_APC.PD1 + syn_T1_APC.PDL1 -> syn_T1_APC.PD1_PDL1
     v81 <- ((kon_pd1_pdl2*x_syn_T1_APC_PD1*x_syn_T1_APC_PDL2)-(koff_pd1_pdl2*x_syn_T1_APC_PD1_PDL2))*m_syn_T1_APC   # R81: syn_T1_APC.PD1 + syn_T1_APC.PDL2 -> syn_T1_APC.PD1_PDL2
-    v82 <- ((2*kon_pd1_apd1*((x_syn_T1_APC_PD1*apd1)/gamma_ln_cibis))-(koff_pd1_apd1*x_syn_T1_APC_PD1_aPD1))*m_syn_T1_APC   # R82: syn_T1_APC.PD1 -> syn_T1_APC.PD1_aPD1
-    v83 <- ((chi_pd1*kon_pd1_apd1*x_syn_T1_APC_PD1*x_syn_T1_APC_PD1_aPD1)-(2*koff_pd1_apd1*x_syn_T1_APC_PD1_aPD1_PD1))*m_syn_T1_APC   # R83: syn_T1_APC.PD1_aPD1 + syn_T1_APC.PD1 -> syn_T1_APC.PD1_aPD1_PD1
-    v84 <- ((2*kon_pdl1_apdl1*((x_syn_T1_APC_PDL1*aPDL1)/gamma_ln_cibis))-(koff_pdl1_apdl1*x_syn_T1_APC_PDL1_aPDL1))*m_syn_T1_APC   # R84: syn_T1_APC.PDL1 -> syn_T1_APC.PDL1_aPDL1
-    v85 <- ((chi_pdl1*kon_pdl1_apdl1*x_syn_T1_APC_PDL1*x_syn_T1_APC_PDL1_aPDL1)-(2*koff_pdl1_apdl1*x_syn_T1_APC_PDL1_aPDL1_PDL1))*m_syn_T1_APC   # R85: syn_T1_APC.PDL1_aPDL1 + syn_T1_APC.PDL1 -> syn_T1_APC.PDL1_aPDL1_PDL1
-    v86 <- q_P_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_P_cibis/gamma_p_cibis))   # R86: V_C.cibis -> V_P.cibis
-    v87 <- q_T_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_T_cibis/gamma_t_cibis))*m_V_C   # R87: V_C.cibis -> V_T.cibis
-    v88 <- q_lymph_node_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis))   # R88: V_C.cibis -> V_LN.cibis
-    v89 <- ((q_LD_cibis*x_V_T_cibis)/gamma_t_cibis)*vol_V_T   # R89: V_T.cibis -> V_LN.cibis
-    v90 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)*m_V_LN   # R90: V_LN.cibis -> V_C.cibis
+    v82 <- ((2*kon_pd1_apd1*((x_syn_T1_APC_PD1*conc_anti_pd1)/f_volume_available_ln_cibis))-(koff_pd1_apd1*x_syn_T1_APC_PD1_aPD1))*m_syn_T1_APC   # R82: syn_T1_APC.PD1 -> syn_T1_APC.PD1_aPD1
+    v83 <- ((crossarm_efficiency_pd1_apd1*kon_pd1_apd1*x_syn_T1_APC_PD1*x_syn_T1_APC_PD1_aPD1)-(2*koff_pd1_apd1*x_syn_T1_APC_PD1_aPD1_PD1))*m_syn_T1_APC   # R83: syn_T1_APC.PD1_aPD1 + syn_T1_APC.PD1 -> syn_T1_APC.PD1_aPD1_PD1
+    v84 <- ((2*kon_pdl1_apdl1*((x_syn_T1_APC_PDL1*aPDL1)/f_volume_available_ln_cibis))-(koff_pdl1_apdl1*x_syn_T1_APC_PDL1_aPDL1))*m_syn_T1_APC   # R84: syn_T1_APC.PDL1 -> syn_T1_APC.PDL1_aPDL1
+    v85 <- ((crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*x_syn_T1_APC_PDL1*x_syn_T1_APC_PDL1_aPDL1)-(2*koff_pdl1_apdl1*x_syn_T1_APC_PDL1_aPDL1_PDL1))*m_syn_T1_APC   # R85: syn_T1_APC.PDL1_aPDL1 + syn_T1_APC.PDL1 -> syn_T1_APC.PDL1_aPDL1_PDL1
+    v86 <- q_P_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_P_cibis/f_volume_available_p_cibis))   # R86: V_C.cibis -> V_P.cibis
+    v87 <- q_T_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_T_cibis/f_volume_available_t_cibis))*m_V_C   # R87: V_C.cibis -> V_T.cibis
+    v88 <- q_lymph_node_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_LN_cibis/f_volume_available_ln_cibis))   # R88: V_C.cibis -> V_LN.cibis
+    v89 <- ((q_LD_cibis*x_V_T_cibis)/f_volume_available_t_cibis)*vol_V_T   # R89: V_T.cibis -> V_LN.cibis
+    v90 <- ((q_LD_cibis*x_V_LN_cibis)/f_volume_available_ln_cibis)*m_V_LN   # R90: V_LN.cibis -> V_C.cibis
     v91 <- k_cl_cibis*x_V_C_cibis*m_V_C   # R91: V_C.cibis -> null
-    v92 <- ((2*kon_cea_cibis*((x_TCEsyn_T1_C1_CEA*x_V_T_cibis)/gamma_t_cibis))-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis))*m_TCEsyn_T1_C1   # R92: TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis
-    v93 <- ((chi_cea_cibis*kon_cea_cibis*x_TCEsyn_T1_C1_CEA*x_TCEsyn_T1_C1_CEA_cibis)-(2*koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA))*m_TCEsyn_T1_C1   # R93: TCEsyn_T1_C1.CEA_cibis + TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis_CEA
+    v92 <- ((2*kon_cea_cibis*((x_TCEsyn_T1_C1_CEA*x_V_T_cibis)/f_volume_available_t_cibis))-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis))*m_TCEsyn_T1_C1   # R92: TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis
+    v93 <- ((crossarm_efficiency_cea_cibis*kon_cea_cibis*x_TCEsyn_T1_C1_CEA*x_TCEsyn_T1_C1_CEA_cibis)-(2*koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA))*m_TCEsyn_T1_C1   # R93: TCEsyn_T1_C1.CEA_cibis + TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis_CEA
     v94 <- (((kon_cd3_cibis*x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis)/dt_syn)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CD3))*m_TCEsyn_T1_C1   # R94: TCEsyn_T1_C1.CEA_cibis + TCEsyn_T1_C1.CD3 -> TCEsyn_T1_C1.CEA_cibis_CD3
     v95 <- (((kon_cd3_cibis*x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis_CEA)/dt_syn)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T1_C1   # R95: TCEsyn_T1_C1.CEA_cibis_CEA + TCEsyn_T1_C1.CD3 -> TCEsyn_T1_C1.CEA_cibis_CEA_CD3
-    v96 <- ((kon_cd3_cibis*((x_TCEsyn_T1_C1_CD3*x_V_T_cibis)/gamma_t_cibis))-(koff_cd3_cibis*x_TCEsyn_T1_C1_CD3_cibis))*m_TCEsyn_T1_C1   # R96: TCEsyn_T1_C1.CD3 -> TCEsyn_T1_C1.CD3_cibis
+    v96 <- ((kon_cd3_cibis*((x_TCEsyn_T1_C1_CD3*x_V_T_cibis)/f_volume_available_t_cibis))-(koff_cd3_cibis*x_TCEsyn_T1_C1_CD3_cibis))*m_TCEsyn_T1_C1   # R96: TCEsyn_T1_C1.CD3 -> TCEsyn_T1_C1.CD3_cibis
     v97 <- (((2*kon_cea_cibis*x_TCEsyn_T1_C1_CD3_cibis*x_TCEsyn_T1_C1_CEA)/dt_syn)-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CD3))*m_TCEsyn_T1_C1   # R97: TCEsyn_T1_C1.CD3_cibis + TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis_CD3
-    v98 <- ((chi_cea_cibis*kon_cea_cibis*x_TCEsyn_T1_C1_CEA*x_TCEsyn_T1_C1_CEA_cibis_CD3)-(2*koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T1_C1   # R98: TCEsyn_T1_C1.CEA_cibis_CD3 + TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis_CEA_CD3
-    v99 <- ((2*kon_cea_cibis*((x_TCEsyn_T0_C1_CEA*x_V_T_cibis)/gamma_t_cibis))-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis))*m_TCEsyn_T0_C1   # R99: TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis
-    v100 <- ((chi_cea_cibis*kon_cea_cibis*x_TCEsyn_T0_C1_CEA*x_TCEsyn_T0_C1_CEA_cibis)-(2*koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA))*m_TCEsyn_T0_C1   # R100: TCEsyn_T0_C1.CEA_cibis + TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis_CEA
+    v98 <- ((crossarm_efficiency_cea_cibis*kon_cea_cibis*x_TCEsyn_T1_C1_CEA*x_TCEsyn_T1_C1_CEA_cibis_CD3)-(2*koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T1_C1   # R98: TCEsyn_T1_C1.CEA_cibis_CD3 + TCEsyn_T1_C1.CEA -> TCEsyn_T1_C1.CEA_cibis_CEA_CD3
+    v99 <- ((2*kon_cea_cibis*((x_TCEsyn_T0_C1_CEA*x_V_T_cibis)/f_volume_available_t_cibis))-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis))*m_TCEsyn_T0_C1   # R99: TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis
+    v100 <- ((crossarm_efficiency_cea_cibis*kon_cea_cibis*x_TCEsyn_T0_C1_CEA*x_TCEsyn_T0_C1_CEA_cibis)-(2*koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA))*m_TCEsyn_T0_C1   # R100: TCEsyn_T0_C1.CEA_cibis + TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis_CEA
     v101 <- (((kon_cd3_cibis*x_TCEsyn_T0_C1_CD3*x_TCEsyn_T0_C1_CEA_cibis)/dt_syn)-(koff_cd3_cibis*x_TCEsyn_T0_C1_CEA_cibis_CD3))*m_TCEsyn_T0_C1   # R101: TCEsyn_T0_C1.CEA_cibis + TCEsyn_T0_C1.CD3 -> TCEsyn_T0_C1.CEA_cibis_CD3
     v102 <- (((kon_cd3_cibis*x_TCEsyn_T0_C1_CD3*x_TCEsyn_T0_C1_CEA_cibis_CEA)/dt_syn)-(koff_cd3_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T0_C1   # R102: TCEsyn_T0_C1.CEA_cibis_CEA + TCEsyn_T0_C1.CD3 -> TCEsyn_T0_C1.CEA_cibis_CEA_CD3
-    v103 <- ((kon_cd3_cibis*((x_TCEsyn_T0_C1_CD3*x_V_T_cibis)/gamma_t_cibis))-(koff_cd3_cibis*x_TCEsyn_T0_C1_CD3_cibis))*m_TCEsyn_T0_C1   # R103: TCEsyn_T0_C1.CD3 -> TCEsyn_T0_C1.CD3_cibis
+    v103 <- ((kon_cd3_cibis*((x_TCEsyn_T0_C1_CD3*x_V_T_cibis)/f_volume_available_t_cibis))-(koff_cd3_cibis*x_TCEsyn_T0_C1_CD3_cibis))*m_TCEsyn_T0_C1   # R103: TCEsyn_T0_C1.CD3 -> TCEsyn_T0_C1.CD3_cibis
     v104 <- (((2*kon_cea_cibis*x_TCEsyn_T0_C1_CD3_cibis*x_TCEsyn_T0_C1_CEA)/dt_syn)-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CD3))*m_TCEsyn_T0_C1   # R104: TCEsyn_T0_C1.CD3_cibis + TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis_CD3
-    v105 <- ((chi_cea_cibis*kon_cea_cibis*x_TCEsyn_T0_C1_CEA*x_TCEsyn_T0_C1_CEA_cibis_CD3)-(2*koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T0_C1   # R105: TCEsyn_T0_C1.CEA_cibis_CD3 + TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis_CEA_CD3
+    v105 <- ((crossarm_efficiency_cea_cibis*kon_cea_cibis*x_TCEsyn_T0_C1_CEA*x_TCEsyn_T0_C1_CEA_cibis_CD3)-(2*koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))*m_TCEsyn_T0_C1   # R105: TCEsyn_T0_C1.CEA_cibis_CD3 + TCEsyn_T0_C1.CEA -> TCEsyn_T0_C1.CEA_cibis_CEA_CD3
 
     # ---- ODEs ----
     d/dt(q_V_C_T1) <- -v10-v17+v18-v19+v20
@@ -979,9 +992,9 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_syn_T1_APC_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T1_APC
     q_syn_T1_APC_PDL1(0) <- (apc_pdl1_total/a_apc)*m_syn_T1_APC
     q_syn_T1_APC_PDL2(0) <- ((apc_pdl1_total*r_pdl2apc)/a_apc)*m_syn_T1_APC
-    q_TCEsyn_T1_C1_CEA(0) <- (c1_cea_total/sa_cell)*m_TCEsyn_T1_C1
+    q_TCEsyn_T1_C1_CEA(0) <- (c1_cea_total/a_cancer_cell_tcesyn)*m_TCEsyn_T1_C1
     q_TCEsyn_T1_C1_CD3(0) <- (t1_cd3_total/sa_tcell)*m_TCEsyn_T1_C1
-    q_TCEsyn_T0_C1_CEA(0) <- (c1_cea_total/sa_cell)*m_TCEsyn_T0_C1
+    q_TCEsyn_T0_C1_CEA(0) <- (c1_cea_total/a_cancer_cell_tcesyn)*m_TCEsyn_T0_C1
     q_TCEsyn_T0_C1_CD3(0) <- (t0_cd3_total/sa_tcell)*m_TCEsyn_T0_C1
 
     # ---- outputs ----

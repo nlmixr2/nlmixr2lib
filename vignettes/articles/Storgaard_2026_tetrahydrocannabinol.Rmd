@@ -641,7 +641,7 @@ subject and the split collapses to 100%/0%.
   supported by the data behind it.
 * **The `11oh` metabolite suffix is used, not re-registered.** It was registered
   for 11-hydroxy-delta-9-tetrahydrocannabinol in
-  `inst/references/compartment-names.md` when the Wolowich 2025 model was
+  `data-raw/registers/compartments/` when the Wolowich 2025 model was
   added, which lists `THC-OH` (this paper's abbreviation) among its source aliases.
   See `modellib("Wolowich_2025_thc_11oh")` for the sibling model of the same
   metabolite.

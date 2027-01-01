@@ -86,6 +86,8 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     notes = "Each patient's record begins with the first paired E-TGN / E-MTX measurement taken 28 days after the last high-dose intravenous methotrexate course, so the high-dose-MTX period is excluded and the record starts mid-therapy. Patients were dropped when parameter estimation would have been impossible: fewer than two E-TGN or E-MTX observations, no 6MP or MTX dose, or no height, weight or ANC observation. Estimation used NONMEM 7.5 with IMP followed by SAEM for this full PKPD model. Population-prediction ANC errors for this model (Table 4): median RMSE 1.12 G/L, mean RMSE 1.27 G/L, median MAE 0.90 G/L -- roughly half those of the PKPD_Jost reference model (median RMSE 2.12 G/L)."
   )
 
+  paper_specific_parameters <- c("linieff")
+
   ini({
     # =========================================================================
     # Plasma layer -- FIXED one-compartment model, Gebhard 2023 Supplementary
@@ -124,7 +126,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     lrbase  <- log(2.17); label("base: drug-free baseline absolute neutrophil count (10^9 cells/L)")                       # Gebhard 2023 Table 5: base = 2.17 G/L (RSE 3%)
     lktr    <- log(0.15); label("k_tr: transit rate constant through the maturation chain (1/day)")               # Gebhard 2023 Table 5: k_tr = 0.15 1/day (RSE 2%); k_prol is fixed equal to k_tr per the main text
     lslope  <- log(0.16); label("slope: linear drug-effect coefficient on red-cell TGN (L/umol)")                 # Gebhard 2023 Table 5: slope^6MP = 0.16 L/umol (RSE 4%)
-    lgamma  <- log(0.79); label("gamma: exponent of the (base / ANC) rebound-feedback term (unitless)")      # Gebhard 2023 Table 5: gamma = 0.79 (RSE 5%)
+    lpow_feedback  <- log(0.79); label("gamma: exponent of the (base / ANC) rebound-feedback term (unitless)")      # Gebhard 2023 Table 5: gamma = 0.79 (RSE 5%)
     linieff <- log(0.87); label("inieff: fraction of baseline at which the chain is initialised (unitless)") # Gebhard 2023 Table 5: inieff = 0.87 (RSE 22%)
 
     # IIV. Table 5 reports the coefficient of variation, and its footnote gives
@@ -138,7 +140,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     etalrbase    ~ log(0.27^2 + 1)  # Gebhard 2023 Table 5: CV(base)      = 27% [24, 31], eta-shrinkage 22% -> omega^2 = 0.07037
     etalktr      ~ log(0.72^2 + 1)  # Gebhard 2023 Table 5: CV(k_tr)      = 72% [60, 82], eta-shrinkage 35% -> omega^2 = 0.41769
     etalslope    ~ log(0.81^2 + 1)  # Gebhard 2023 Table 5: CV(slope^6MP) = 81% [65, 97], eta-shrinkage 40% -> omega^2 = 0.50447
-    etalgamma    ~ log(0.11^2 + 1)  # Gebhard 2023 Table 5: CV(gamma)     = 11% [8, 12],  eta-shrinkage 49% -> omega^2 = 0.01203
+    etalpow_feedback    ~ log(0.11^2 + 1)  # Gebhard 2023 Table 5: CV(gamma)     = 11% [8, 12],  eta-shrinkage 49% -> omega^2 = 0.01203
     etalinieff   ~ log(0.54^2 + 1)  # Gebhard 2023 Table 5: CV(inieff)    = 54% [48, 59], eta-shrinkage 20% -> omega^2 = 0.25581
 
     # -------------------------------------------------------------------------
@@ -178,7 +180,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     rbase  <- exp(lrbase  + etalrbase)
     ktr    <- exp(lktr    + etalktr)
     slope  <- exp(lslope  + etalslope)
-    gamma  <- exp(lgamma  + etalgamma)
+    pow_feedback  <- exp(lpow_feedback  + etalpow_feedback)
     inieff <- exp(linieff + etalinieff)
     kout   <- exp(lkout)                        # k_circ, fixed at 2.3765 1/day
 
@@ -214,7 +216,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     #   X_ma        -> circ (mature circulating neutrophils, observed as ANC)
     # k_prol is fixed equal to k_tr by the authors (main text, following Jost
     # et al.), so a single ktr drives both the proliferation and transit terms.
-    fb <- (rbase / circ)^gamma                                          # PKPD6
+    fb <- (rbase / circ)^pow_feedback                                          # PKPD6
     d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * fb - ktr * precursor1 # PKPD1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)                 # PKPD2
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)                 # PKPD3

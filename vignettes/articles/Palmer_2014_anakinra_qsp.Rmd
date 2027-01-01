@@ -75,29 +75,29 @@ param_trace <- tibble::tribble(
   "lka",           "kab",         "log(3.94)",              "1/day",           "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
   "lcl",           "CL",          "log(432)",               "L/day",           "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
   "lvc",           "Vp",          "log(48)",                "L",               "Table S2; Suppl. 5 paramsAnakinra (Yang 2003; Chang 2004)",
-  "tgl",           "Tgl",         "0.025405",               "mM/min",          "Table S2 (0.0254); Suppl. 5 exact non-diseased SS",
-  "kxg",           "Kxg",         "0.000016",               "1/min",           "Table S2; Suppl. 5 (Topp 2000)",
-  "kxgi",          "Kxgi",        "2.24047285936624e-5",    "1/(pM*min)",      "Table S2 diseased (0.0000224; healthy 0.0001); Suppl. 5 dParamsCalc",
-  "kxi",           "Kxi",         "0.05",                   "1/min",           "Table S2; Suppl. 5 (de Gaetano 2008)",
-  "gh",            "Gh",          "9",                      "mM",              "Table S2; Suppl. 5 (de Gaetano 2008)",
-  "vh",            "vh",          "4",                      "unitless",        "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "kprod_glucose",           "Tgl",         "0.025405",               "mM/min",          "Table S2 (0.0254); Suppl. 5 exact non-diseased SS",
+  "k_uptake_glucose_insulin_independent",           "Kxg",         "0.000016",               "1/min",           "Table S2; Suppl. 5 (Topp 2000)",
+  "k_uptake_glucose_insulin_dependent",          "Kxgi",        "2.24047285936624e-5",    "1/(pM*min)",      "Table S2 diseased (0.0000224; healthy 0.0001); Suppl. 5 dParamsCalc",
+  "kel_insulin",           "Kxi",         "0.05",                   "1/min",           "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "ec50_glucose_insulin_secretion",            "Gh",          "9",                      "mM",              "Table S2; Suppl. 5 (de Gaetano 2008)",
+  "hill_insulin_secretion",            "hill_insulin_secretion",          "4",                      "unitless",        "Table S2; Suppl. 5 (de Gaetano 2008)",
   "ktr_rbc",       "Ktr",         "12/100 = 0.12",          "1/day",           "Suppl. 4 Step 1 (100-day RBC lifespan); Suppl. 5 paramsHbA1C",
   "kin_rbc",       "Kin",         "1.05",                   "not stated",      "Suppl. 5 paramsHbA1C (Hamren 2008; cancels in HbA1c %)",
-  "lambda_a1c",    "lambda",      "0.743",                  "unitless",        "Suppl. 5 paramsHbA1C (Hamren 2008)",
+  "pow_glucose_glycation",    "lambda",      "0.743",                  "unitless",        "Suppl. 5 paramsHbA1C (Hamren 2008)",
   "kglucose",      "Kglucose",    "0.000292",               "1/(mM^0.743*day)","Suppl. 5 paramsHbA1C (Hamren 2008)",
   "km_il1b",       "kmi / km",    "8.5",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
   "ki_il1ra",      "kii / ki",    "1.7",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
-  "ks_isc",        "ks",          "0.291008087106099",      "pM/(min*%)",      "Table S2 (0.291); Suppl. 5 exact non-diseased SS",
+  "sf_insulin_secretion_max",        "ks",          "0.291008087106099",      "pM/(min*%)",      "Table S2 (0.291); Suppl. 5 exact non-diseased SS",
   "vs_isc",        "vs",          "0.7",                    "unitless",        "Table S2; Suppl. 5 (Maedler 2002, 2006)",
   "kms_isc",       "kms",         "0.021",                  "unitless",        "Table S2; Suppl. 4 p. 3; Suppl. 5",
-  "tau_isc",       "taus",        "0.5",                    "1/day",           "Table S2; Suppl. 5",
-  "kf_pi",         "kf",          "0.00957753808779191",    "unitless",        "Table S2 (0.00958); Suppl. 5 exact non-diseased SS",
+  "kequil_isc",       "taus",        "0.5",                    "1/day",           "Table S2; Suppl. 5",
+  "sf_proinsulin_secretion_basal",         "kf",          "0.00957753808779191",    "unitless",        "Table S2 (0.00958); Suppl. 5 exact non-diseased SS",
   "vf_pi",         "vf",          "0.4",                    "unitless",        "Table S2; Suppl. 5 (Hostens 1999)",
   "kmf_pi",        "kmf",         "0.021",                  "unitless",        "Table S2 (assumed equal to kms); Suppl. 5",
   "vfg_pi",        "vfg",         "4",                      "unitless",        "Table S2; Suppl. 5 (Borjesson 2007)",
   "kmfg_pi",       "kmfg",        "9",                      "mM",              "Table S2 (assumed equal to Gh); Suppl. 5",
   "xfg_pi",        "xfg",         "4",                      "unitless",        "Table S2 (assumed equal to vh); Suppl. 5",
-  "tau_pi",        "tauf",        "0.5",                    "1/day",           "Table S2 (assumed equal to taus); Suppl. 5",
+  "kequil_pi",        "tauf",        "0.5",                    "1/day",           "Table S2 (assumed equal to taus); Suppl. 5",
   "k_apop_beta_cell",        "ka",          "0.000552021517102881",   "1/day",           "Table S2 (0.000552); Suppl. 5 exact non-diseased SS (10%/yr)",
   "vla, kmla, xla","vla,kmla,xla","0.65, 0.00018, 3",       "unitless",        "Table S2; Suppl. 5 paramsTurnover (fitted to Maedler 2006)",
   "vha, kmha, xha","vha,kmha,xha","4.6, 0.155, 2/3",        "unitless",        "Table S2 (xha 0.66); Suppl. 5 exact 2/3 (fitted to Maedler 2006)",
@@ -108,8 +108,8 @@ param_trace <- tibble::tribble(
   "bl_il1b",       "il1b0",       "4.834255667607401",      "ng/mL",           "Table S1 (~5); Suppl. 5 initConds / paramsIl1b",
   "bl_il1ra",      "il1ra(0)",    "40",                     "ng/mL",           "Table S1 (healthy 25); Suppl. 5 dState",
   "slope_placebo",     "kplacebo",    "0.00137",                "ng/mL/day",       "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
-  "k1_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
-  "k2_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
+  "ksuppression_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
+  "krebound_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
   "bl_beta_cell",  "b(0)",        "40",                     "%",               "Table S1 (healthy 100); Suppl. 5 dState",
   "bl_isc",        "isc(0)",      "0.18528163580246915",    "pM/(min*%)",      "Suppl. 5 initConds (63.7% of ks)",
   "bl_f_pi",       "f(0)",        "0.04277755700003506",    "unitless",        "Suppl. 5 initConds (PI/I = 10*f = 0.428)",
@@ -329,7 +329,7 @@ f_nd    <- 6.5 / (10 * 50)  # PI/I = 0.13 -> f = 0.013
 
 mod_nd <- ui |>
   rxode2::ini(
-    kxgi = 0.0001,
+    k_uptake_glucose_insulin_dependent = 0.0001,
     bl_beta_cell = 100,
     bl_isc = isc_nd,
     bl_f_pi = f_nd,
@@ -486,18 +486,18 @@ il1r_grid <- 10^seq(log10(0.00005), log10(1), length.out = 300)
 il1r_pct_grid <- 100 * il1r_grid
 
 # Parameters from Palmer_2014_anakinra_qsp
-k_apop_beta_cell <- 0.000552021517102881; vla <- 0.65; kmla <- 0.00018; xla <- 3
-vha <- 4.6; kmha <- 0.155; xha <- 2 / 3
-k_rep <- 0.000376392848101598; vlr <- 1.8; kmlr <- 0.0011; xlr <- 3
-vhr <- 2.7; kmhr <- 0.018; xhr <- 0.5
+k_apop_beta_cell <- 0.000552021517102881; emax_il1r_antiapoptotic <- 0.65; ec50_il1r_antiapoptotic <- 0.00018; hill_il1r_antiapoptotic <- 3
+emax_il1r_proapoptotic <- 4.6; ec50_il1r_proapoptotic <- 0.155; hill_il1r_proapoptotic <- 2 / 3
+k_rep <- 0.000376392848101598; emax_il1r_proreplicative <- 1.8; ec50_il1r_proreplicative <- 0.0011; hill_il1r_proreplicative <- 3
+emax_il1r_antireplicative <- 2.7; ec50_il1r_antireplicative <- 0.018; hill_il1r_antireplicative <- 0.5
 vs_isc <- 0.7; kms_isc <- 0.021
-kf_pi <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
+sf_proinsulin_secretion_basal <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
 vfg_pi <- 4; kmfg_pi <- 9; xfg_pi <- 4
 
-apop_g <- k_apop_beta_cell * (1 - vla * il1r_grid^xla / (kmla^xla + il1r_grid^xla) +
-                      vha * il1r_grid^xha / (kmha^xha + il1r_grid^xha))
-rep_g  <- k_rep  * (1 + vlr * il1r_grid^xlr / (kmlr^xlr + il1r_grid^xlr) -
-                      vhr * il1r_grid^xhr / (kmhr^xhr + il1r_grid^xhr))
+apop_g <- k_apop_beta_cell * (1 - emax_il1r_antiapoptotic * il1r_grid^hill_il1r_antiapoptotic / (ec50_il1r_antiapoptotic^hill_il1r_antiapoptotic + il1r_grid^hill_il1r_antiapoptotic) +
+                      emax_il1r_proapoptotic * il1r_grid^hill_il1r_proapoptotic / (ec50_il1r_proapoptotic^hill_il1r_proapoptotic + il1r_grid^hill_il1r_proapoptotic))
+rep_g  <- k_rep  * (1 + emax_il1r_proreplicative * il1r_grid^hill_il1r_proreplicative / (ec50_il1r_proreplicative^hill_il1r_proreplicative + il1r_grid^hill_il1r_proreplicative) -
+                      emax_il1r_antireplicative * il1r_grid^hill_il1r_antireplicative / (ec50_il1r_antireplicative^hill_il1r_antireplicative + il1r_grid^hill_il1r_antireplicative))
 
 fig2_ab <- tibble::tibble(
   il1r_pct = il1r_pct_grid,
@@ -529,7 +529,7 @@ fig2_c <- tidyr::crossing(
 ) |>
   dplyr::mutate(
     il1r_pct = 100 * il1r,
-    f_ratio = kf_pi * (1 + vf_pi * il1r / (kmf_pi + il1r)) *
+    f_ratio = sf_proinsulin_secretion_basal * (1 + vf_pi * il1r / (kmf_pi + il1r)) *
       (1 + vfg_pi * glucose^xfg_pi / (kmfg_pi^xfg_pi + glucose^xfg_pi)),
     Glucose = factor(paste0(glucose, " mmol/L"), levels = paste0(c(5, 10, 15, 20), " mmol/L"))
   )
@@ -763,15 +763,15 @@ sim_2yr <- rxode2::rxSolve(
 # Combine (beta_cell, isc, f_pi) trajectories from Treatment and Placebo and
 # integrate the exact 12-transit HbA1c chain from those counterfactual glucose series.
 solve_g_vec <- function(b_v, isc_v, f_v) {
-  tgl <- 0.025405; kxg <- 0.000016; kxgi <- 0.0000224047285936624
-  kxi <- 0.05; gh <- 9; vh <- 4
-  A <- kxgi * (1 + f_v) * (b_v * isc_v / kxi)
+  kprod_glucose <- 0.025405; k_uptake_glucose_insulin_independent <- 0.000016; k_uptake_glucose_insulin_dependent <- 0.0000224047285936624
+  kel_insulin <- 0.05; ec50_glucose_insulin_secretion <- 9; hill_insulin_secretion <- 4
+  A <- k_uptake_glucose_insulin_dependent * (1 + f_v) * (b_v * isc_v / kel_insulin)
   g <- rep(10.8, length(b_v))
   for (iter in 1:8) {
-    r <- (g / gh)^vh
+    r <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion
     h <- r / (1 + r)
-    dh <- vh * r / (g * (1 + r)^2)
-    g <- pmax(0.01, g - (g * (kxg + A * h) - tgl) / (kxg + A * (h + g * dh)))
+    dh <- hill_insulin_secretion * r / (g * (1 + r)^2)
+    g <- pmax(0.01, g - (g * (k_uptake_glucose_insulin_independent + A * h) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A * (h + g * dh)))
   }
   g
 }

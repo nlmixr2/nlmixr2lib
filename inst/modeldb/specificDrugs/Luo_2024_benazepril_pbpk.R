@@ -153,7 +153,7 @@ Luo_2024_benazepril_pbpk <- function() {
     kp_gut               <- fixed(0.122);             label("benazepril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(0.088);             label("benazepril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("benazepril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p                 <- fixed(0.03);              label("benazepril fraction unbound in plasma (unitless)")  # Section 3.1.2 free fraction in plasma 0.03 [ref 47]; Table 2 fu,b 0.03 with Rb 1 via Eq S8
+    fu_plasma                 <- fixed(0.03);              label("benazepril fraction unbound in plasma (unitless)")  # Section 3.1.2 free fraction in plasma 0.03 [ref 47]; Table 2 fu,b 0.03 with Rb 1 via Eq S8
 
     # ================= BENAZEPRILAT (active metabolite) =================
     # Luo 2024 Table 2, benazeprilat row.
@@ -165,7 +165,7 @@ Luo_2024_benazepril_pbpk <- function() {
     kp_gut_benat         <- fixed(0.088);             label("benazeprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_benat      <- fixed(0.101);             label("benazeprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_benat            <- fixed(1);                 label("benazeprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p_benat           <- fixed(0.05);              label("benazeprilat fraction unbound in plasma (unitless)")  # Section 3.1.2 free fraction in plasma 0.05 [ref 47]; Table 2 fu,b 0.05 with Rb 1 via Eq S8
+    fu_plasma_benat           <- fixed(0.05);              label("benazeprilat fraction unbound in plasma (unitless)")  # Section 3.1.2 free fraction in plasma 0.05 [ref 47]; Table 2 fu,b 0.05 with Rb 1 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -236,9 +236,9 @@ Luo_2024_benazepril_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    benazepril binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
     k12 <- exp(lk12)
@@ -250,9 +250,9 @@ Luo_2024_benazepril_pbpk <- function() {
     ka_jej <- 2 * peff * 60 / r_jej
     ka_ile <- 2 * peff * 60 / r_ile
 
-    fu_p_i_benat  <- 1 / (1 + (1 - fu_p_benat) * r_alb / fu_p_benat)
-    fu_b_i_benat  <- fu_p_i_benat / bpr_benat
-    v_sys_benat   <- exp(lvc_benat) * (fu_p_i_benat / fu_p_benat)
+    fu_plasma_i_benat  <- 1 / (1 + (1 - fu_plasma_benat) * r_alb / fu_plasma_benat)
+    fu_blood_i_benat  <- fu_plasma_i_benat / bpr_benat
+    v_sys_benat   <- exp(lvc_benat) * (fu_plasma_i_benat / fu_plasma_benat)
     clint_renal_benat <- exp(lclint_renal_benat) * r_gfr
     k12_benat <- exp(lk12_benat)
     k21_benat <- exp(lk21_benat)
@@ -289,7 +289,7 @@ Luo_2024_benazepril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -311,7 +311,7 @@ Luo_2024_benazepril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +
@@ -330,7 +330,7 @@ Luo_2024_benazepril_pbpk <- function() {
                       q_liver * eff_liver_benat
 
     d/dt(kidney_benat) <- q_kid * c_sys_benat -
-                       (q_kid + fu_b_i_benat * clint_renal_benat) * eff_kid_benat
+                       (q_kid + fu_blood_i_benat * clint_renal_benat) * eff_kid_benat
 
     d/dt(central_benat) <- q_liver * eff_liver_benat + q_kid * eff_kid_benat -
                         (q_ha + q_kid) * c_sys_benat - q_gut * c_sys_benat +

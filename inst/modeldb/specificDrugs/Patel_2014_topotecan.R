@@ -82,7 +82,7 @@ Patel_2014_topotecan <- function() {
     label("Baseline absolute neutrophil count Circ0 (10^9 cells/L)") # Table 2: Circ0 = 5.02 x10^9/L
     lmtt <- fixed(log(137))
     label("Mean transit time MTT through the maturation chain (h)") # Table 2: MTT = 137 h
-    gamma <- fixed(0.101)
+    pow_feedback <- fixed(0.101)
     label("Feedback exponent gamma on (Circ0/circ) (unitless)") # Table 2: gamma = 0.101
     lslope <- fixed(log(60.8))
     label("Linear topotecan effect Slope on proliferation (L/umol)") # Table 2: Slope = 60.8 uM^-1
@@ -117,7 +117,7 @@ Patel_2014_topotecan <- function() {
     ktr <- 4 / mtt
 
     edrug <- 1 - slope * Cc
-    feed <- abs(circ0 / circ)^gamma
+    feed <- abs(circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * edrug * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

@@ -6,6 +6,11 @@ example_models:
 - Kolodkin_2013_cortisol_qsp.R
 - MethvenJeknic_2026_attrcm_fpe_invitro.R
 - Ulaszek_2026_tafamidis_qsp.R
+former_names:
+- name: lk1
+  now: lkon_alb
+  models: 2
+  step: short-stems
 gloss: canonical association rate constant for reversible drug or ligand binding to
   albumin
 section: Paper-named mechanistic parameters

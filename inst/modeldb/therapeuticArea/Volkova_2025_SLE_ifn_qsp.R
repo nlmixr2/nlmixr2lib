@@ -180,6 +180,15 @@ Volkova_2025_SLE_ifn_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ifna_fraction",
+    "ifngs_ll",
+    "logitfbio_anifrolumab",
+    "fsc_anifrolumab",
+    "lvm_anifrolumab",
+    "lvm_litifilimab"
+  )
+
   ini({
     # ---- Systemic IFN1 / IFNGS parameters (Table S2, first block) ----------
     bl_ifna <- fixed(6.35); label("Baseline plasma IFN-alpha (pg/mL)") # Table S3 typical IFNa_BL = 6.35 pg/mL; Table S2 lists it as an individual per-subject covariate (code: log-normal individual parameter, variance not reported)
@@ -197,9 +206,9 @@ Volkova_2025_SLE_ifn_qsp <- function() {
     kout_ifna <- fixed(8.3); label("Free IFN-alpha elimination rate constant (1/day)") # Table S2 kout_IFNa = 8.3; code kdeg_IFNa = 8.3
     kout_ifnb <- fixed(4.16); label("Free IFN-beta elimination rate constant (1/day)") # Table S2 kout_IFNb = 4.16; code kdeg_IFNb = 4.16
     lkin_ifngs <- log(2.7); label("IFNGS synthesis rate constant, IFNGS-high patients (1/day)") # Table S2 kin_IFNGS = 2.7 (CV 20.7), RSE 5.65, estimated
-    e_bgene21_low_kin_ifngs <- -1.57; label("IFNGS-low status effect on log kin_IFNGS (unitless)") # Table S2 beta_kin_IFNGS = -1.57, RSE 8.23, estimated; Results: exp(1.57) = 4.8-fold lower response in IFNGS-low patients
+    cov_bgene21_low_kin_ifngs <- -1.57; label("IFNGS-low status effect on log kin_IFNGS (unitless)") # Table S2 beta_kin_IFNGS = -1.57, RSE 8.23, estimated; Results: exp(1.57) = 4.8-fold lower response in IFNGS-low patients
     kout_ifngs <- fixed(1.92); label("IFNGS elimination rate constant (1/day)") # Table S2 kout_IFNGS = 1.92 (ref 1)
-    kn <- fixed(1); label("Slope of IFNGS stimulation by IFN1-IFNAR1 complexes (1/(nmol*1e8))") # Table S2 k_n = 1 (assumed); Equation 7 and code multiply the complex amount by 10^8
+    slope_ifngs <- fixed(1); label("Slope of IFNGS stimulation by IFN1-IFNAR1 complexes (1/(nmol*1e8))") # Table S2 k_n = 1 (assumed); Equation 7 and code multiply the complex amount by 10^8
     ifngs_ll <- fixed(0.764); label("Residual IFNGS in the absence of IFN1 signalling (unitless)") # Table S2 IFNGS_LL = min(IFNGS, 0.764) per subject; code lowIFNGS = 0.764
     lvc <- fixed(log(2.75)); label("Plasma volume shared by all four drugs and the IFN1 species (L)") # Table S2 Vc = 2.75 L (ref 10); code Vc = 2.75
     bl_ic <- fixed(1e7); label("Baseline IFN1-producing immune cells (cell)") # Table S2 IC_BL = 10^7 cells (ref 11); code pDC_BL = 10000000
@@ -260,7 +269,7 @@ Volkova_2025_SLE_ifn_qsp <- function() {
   })
   model({
     # ---- Individual parameters --------------------------------------------
-    kin_ifngs <- exp(lkin_ifngs + etalkin_ifngs + e_bgene21_low_kin_ifngs * (1 - BGENE21_HIGH)) # code kin_IFNGS_t = kin_IFNGS * exp(beta_gr * GRNUM), GRNUM = 1 for IFNGS-low
+    kin_ifngs <- exp(lkin_ifngs + etalkin_ifngs + cov_bgene21_low_kin_ifngs * (1 - BGENE21_HIGH)) # code kin_IFNGS_t = kin_IFNGS * exp(beta_gr * GRNUM), GRNUM = 1 for IFNGS-low
     vc <- exp(lvc)
 
     ka_anifrolumab <- exp(lka_anifrolumab)
@@ -316,7 +325,7 @@ Volkova_2025_SLE_ifn_qsp <- function() {
     ksyn_ifnar1 <- kout_ifnar1 * ifnar1_bl_amt +
       kon_ifna * ifna_bl_amt * ifnar1_bl_amt / vc - koff_ifna * ifna_ifnar1_bl +
       kon_ifnb * ifnb_bl_amt * ifnar1_bl_amt / vc - koff_ifnb * ifnb_ifnar1_bl # Equation 22
-    ifngs_bl <- (kin_ifngs * log(1 + kn * (ifna_ifnar1_bl + ifnb_ifnar1_bl) * 1e8) + kout_ifngs * ifngs_ll) /
+    ifngs_bl <- (kin_ifngs * log(1 + slope_ifngs * (ifna_ifnar1_bl + ifnb_ifnar1_bl) * 1e8) + kout_ifngs * ifngs_ll) /
       kout_ifngs # Equation 25
     kin_ic <- kout_ic * bl_ic # Equation 23
 
@@ -330,8 +339,9 @@ Volkova_2025_SLE_ifn_qsp <- function() {
 
     # Feedback from IFNGS on IFN1 production and IC loss; drug effects
     fb_ifngs <- ifngs / ifngs_bl
-    inh_litifilimab <- imax_litifilimab * cc_litifilimab_ugl^hill_litifilimab /
-      (ic50_litifilimab^hill_litifilimab + cc_litifilimab_ugl^hill_litifilimab)
+    # cc_litifilimab_ugl can dip just below zero in the solve, and a fractional hill_litifilimab then gives NaN.
+    inh_litifilimab <- imax_litifilimab * max(cc_litifilimab_ugl, 0)^hill_litifilimab /
+      (ic50_litifilimab^hill_litifilimab + max(cc_litifilimab_ugl, 0)^hill_litifilimab)
     stim_daxdilimab <- emax_daxdilimab * cc_daxdilimab_nm / (ec50_daxdilimab + cc_daxdilimab_nm)
 
     # ---- Drug PK (Equations 8-10, 12-14, 16-17, 18-20) --------------------
@@ -377,7 +387,7 @@ Volkova_2025_SLE_ifn_qsp <- function() {
       koff_anifrolumab * anifrolumab_ifnar1 - kint_anifrolumab * anifrolumab_ifnar1 # Equation 11
     d/dt(sifalimumab_ifna) <- kon_sifalimumab * cc_sifalimumab_nm * ifna -
       koff_sifalimumab * sifalimumab_ifna - kout_sifalimumab_ifna * sifalimumab_ifna # Equation 15
-    d/dt(ifngs) <- kin_ifngs * log(1 + kn * (ifna_ifnar1 + ifnb_ifnar1) * 1e8) -
+    d/dt(ifngs) <- kin_ifngs * log(1 + slope_ifngs * (ifna_ifnar1 + ifnb_ifnar1) * 1e8) -
       kout_ifngs * (ifngs - ifngs_ll) # Equation 7
     d/dt(ic) <- kin_ic - kout_ic * fb_ifngs * (1 + stim_daxdilimab) * ic # Equation 1
 

@@ -156,7 +156,7 @@ Luo_2024_perindopril_pbpk <- function() {
     kp_gut               <- fixed(0.633);             label("perindopril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(0.742);             label("perindopril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("perindopril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p                 <- fixed(0.4);               label("perindopril fraction unbound in plasma (unitless)")  # Section 3.1.4 percent binding 60% -> fu,p 0.40 [ref 72]; Table 2 fu,b 0.4 with Rb 1 via Eq S8
+    fu_plasma                 <- fixed(0.4);               label("perindopril fraction unbound in plasma (unitless)")  # Section 3.1.4 percent binding 60% -> fu,p 0.40 [ref 72]; Table 2 fu,b 0.4 with Rb 1 via Eq S8
     lclint_hepatic_ugt          <- fixed(log(0.15647));      label("perindopril hepatic UGT intrinsic clearance (L/min)")  # Table 2: 156.47 mL/min (footnotes c and j, UGT intrinsic clearance of perindopril) [ref 69]
 
     # ================= PERINDOPRILAT (active metabolite) =================
@@ -169,7 +169,7 @@ Luo_2024_perindopril_pbpk <- function() {
     kp_gut_perat         <- fixed(1.38);              label("perindoprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_perat      <- fixed(1.61);              label("perindoprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_perat            <- fixed(1);                 label("perindoprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p_perat           <- fixed(0.85);              label("perindoprilat fraction unbound in plasma (unitless)")  # Section 3.1.4 mean percent binding 15% -> fu,p 0.85 [ref 72]; Table 2 fu,b 0.85 with Rb 1 via Eq S8
+    fu_plasma_perat           <- fixed(0.85);              label("perindoprilat fraction unbound in plasma (unitless)")  # Section 3.1.4 mean percent binding 15% -> fu,p 0.85 [ref 72]; Table 2 fu,b 0.85 with Rb 1 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -244,9 +244,9 @@ Luo_2024_perindopril_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    perindopril binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic_ces1 <- exp(lclint_hepatic_ces1) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
     clint_hepatic_ugt <- exp(lclint_hepatic_ugt) * f_other * f_liver          # Eq 2 (non-CES1 hepatic route)
@@ -259,9 +259,9 @@ Luo_2024_perindopril_pbpk <- function() {
     ka_jej <- 2 * peff * 60 / r_jej
     ka_ile <- 2 * peff * 60 / r_ile
 
-    fu_p_i_perat  <- 1 / (1 + (1 - fu_p_perat) * r_alb / fu_p_perat)
-    fu_b_i_perat  <- fu_p_i_perat / bpr_perat
-    v_sys_perat   <- exp(lvc_perat) * (fu_p_i_perat / fu_p_perat)
+    fu_plasma_i_perat  <- 1 / (1 + (1 - fu_plasma_perat) * r_alb / fu_plasma_perat)
+    fu_blood_i_perat  <- fu_plasma_i_perat / bpr_perat
+    v_sys_perat   <- exp(lvc_perat) * (fu_plasma_i_perat / fu_plasma_perat)
     clint_renal_perat <- exp(lclint_renal_perat) * r_gfr
     k12_perat <- exp(lk12_perat)
     k21_perat <- exp(lk21_perat)
@@ -298,9 +298,9 @@ Luo_2024_perindopril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic_ces1 * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic_ces1 * fu_blood_i * eff_liver
     # Parallel UGT glucuronidation removes parent WITHOUT forming perindoprilat.
-    ugt_loss   <- clint_hepatic_ugt * fu_b_i * eff_liver
+    ugt_loss   <- clint_hepatic_ugt * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -322,7 +322,7 @@ Luo_2024_perindopril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis - ugt_loss
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +
@@ -341,7 +341,7 @@ Luo_2024_perindopril_pbpk <- function() {
                       q_liver * eff_liver_perat
 
     d/dt(kidney_perat) <- q_kid * c_sys_perat -
-                       (q_kid + fu_b_i_perat * clint_renal_perat) * eff_kid_perat
+                       (q_kid + fu_blood_i_perat * clint_renal_perat) * eff_kid_perat
 
     d/dt(central_perat) <- q_liver * eff_liver_perat + q_kid * eff_kid_perat -
                         (q_ha + q_kid) * c_sys_perat - q_gut * c_sys_perat +

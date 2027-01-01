@@ -35,7 +35,7 @@ Dubois_2016_moxifloxacin_monkey <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
-  paper_specific_parameters <- c("lbrr")
+  paper_specific_parameters <- c("lpow_rr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external moxifloxacin plasma-concentration covariate)",
@@ -115,10 +115,10 @@ Dubois_2016_moxifloxacin_monkey <- function() {
     # is the QT at RR = 1 s (see vignette Errata on the Table I 'ms' RR
     # label).
     # ================================================================
-    lqtb <- log(341)
+    lrbase_qt <- log(341)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Monkeys moxifloxacin: QTc0 = 341 ms (337-347)
 
-    lbrr <- log(0.48)
+    lpow_rr <- log(0.48)
     label("QT-RR correction exponent alpha (unitless)") # Table IV: alpha = 0.48 (0.36-0.64)
 
     lamp <- log(14.9)
@@ -135,8 +135,8 @@ Dubois_2016_moxifloxacin_monkey <- function() {
     # system parameters give omega^2 = log(1 + (CV/100)^2), the
     # additive-eta slope gives variance (CV/100 * slope)^2).
     # ================================================================
-    etalqtb ~ 0.0029225 # Table IV BSV(QT0) = 5.41% -> log(1 + 0.0541^2)
-    etalbrr ~ 0.2311911 # Table IV BSV(alpha) = 51% -> log(1 + 0.51^2)
+    etalrbase_qt ~ 0.0029225 # Table IV BSV(QT0) = 5.41% -> log(1 + 0.0541^2)
+    etalpow_rr ~ 0.2311911 # Table IV BSV(alpha) = 51% -> log(1 + 0.51^2)
     etalamp ~ 0.0107579 # Table IV BSV(A) = 10.4% -> log(1 + 0.104^2)
     etaltacro ~ 0.0038366 # Table IV BSV(phi) = 6.2% -> log(1 + 0.062^2)
     etaslope ~ 3.31776e-07 # Table IV BSV(slope) = 36% -> (0.36 * 0.0016)^2
@@ -149,8 +149,8 @@ Dubois_2016_moxifloxacin_monkey <- function() {
   })
 
   model({
-    qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr + etalbrr)
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt)
+    pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
     slope_i <- slope + etaslope
@@ -161,7 +161,7 @@ Dubois_2016_moxifloxacin_monkey <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^brr +
+    qt <- rbase_qt * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_MOXIFLOXACIN_NM
 

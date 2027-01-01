@@ -61,7 +61,7 @@ Kamal_2013_oseltamivir <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on OC CLm/F (exponent 0.487) centered at the 95 mL/min/1.73 m^2 cohort median per Kamal 2013 Methods page 3471 and Table 2 final-estimate row 'CL m /F (liters/h) = 20.7(WT/70) 0.560 (CL CR /95) 0.487'. In adults >=18 years the source paper computed CrCl via Cockcroft-Gault using ideal body weight when actual weight exceeded IBW, normalized to a BSA of 1.73 m^2; SCr was capped at a lower bound of 0.7 mg/dL. In pediatric subjects 1-17 years the revised Schwartz equation was used (CRCL = 0.413*HTCM/SCr) with SCr capped at a lower bound of 0.2 mg/dL. Both forms yield mL/min/1.73 m^2 in this column. Note: the source column name CLCR is the same canonical concept as Delattre 2010 amikacin's raw-mL/min CLCR alias, but Kamal 2013 normalizes to BSA -- hence mapped to canonical CRCL (BSA-normalized) per inst/references/covariate-columns.md rather than the raw CLCR alias.",
+      notes = "Power scaling on OC CLm/F (exponent 0.487) centered at the 95 mL/min/1.73 m^2 cohort median per Kamal 2013 Methods page 3471 and Table 2 final-estimate row 'CL m /F (liters/h) = 20.7(WT/70) 0.560 (CL CR /95) 0.487'. In adults >=18 years the source paper computed CrCl via Cockcroft-Gault using ideal body weight when actual weight exceeded IBW, normalized to a BSA of 1.73 m^2; SCr was capped at a lower bound of 0.7 mg/dL. In pediatric subjects 1-17 years the revised Schwartz equation was used (CRCL = 0.413*HTCM/SCr) with SCr capped at a lower bound of 0.2 mg/dL. Both forms yield mL/min/1.73 m^2 in this column. Note: the source column name CLCR is the same canonical concept as Delattre 2010 amikacin's raw-mL/min CLCR alias, but Kamal 2013 normalizes to BSA -- hence mapped to canonical CRCL (BSA-normalized) per data-raw/registers/covariates/ rather than the raw CLCR alias.",
       source_name = "CLCR"
     )
   )
@@ -109,12 +109,12 @@ Kamal_2013_oseltamivir <- function() {
 
     # Covariate effects on apparent OP CLp/F.
 
-    e_wt_cl <- 0.838; label("Power exponent of (WT/70) on OP CLp/F (unitless)")  # Kamal 2013 Table 2: power of WT on CLp/F = 0.838, %SEM 4.67
+    cov_wt_cl <- 0.838; label("Power exponent of (WT/70) on OP CLp/F (unitless)")  # Kamal 2013 Table 2: power of WT on CLp/F = 0.838, %SEM 4.67
 
     # Covariate effects on apparent OC CLm/F.
 
-    e_wt_cl_oselcarb   <- 0.560; label("Power exponent of (WT/70) on OC CLm/F (unitless)")     # Kamal 2013 Table 2: power of WT on CLm/F = 0.560, %SEM 6.63
-    e_crcl_cl_oselcarb <- 0.487; label("Power exponent of (CRCL/95) on OC CLm/F (unitless)")    # Kamal 2013 Table 2: power of CLCR on CLm/F = 0.487, %SEM 9.01
+    cov_wt_cl_oselcarb   <- 0.560; label("Power exponent of (WT/70) on OC CLm/F (unitless)")     # Kamal 2013 Table 2: power of WT on CLm/F = 0.560, %SEM 6.63
+    cov_crcl_cl_oselcarb <- 0.487; label("Power exponent of (CRCL/95) on OC CLm/F (unitless)")    # Kamal 2013 Table 2: power of CLCR on CLm/F = 0.487, %SEM 9.01
 
     # Covariate effects on apparent OC Vcm/F.
     # The Vcm/F equation is ADDITIVE in age (paper text and Table 2):
@@ -124,8 +124,8 @@ Kamal_2013_oseltamivir <- function() {
     # Assumptions / deviations for caution about negative Vcm/F at
     # extreme low-weight elderly covariate combinations.
 
-    e_wt_vc_oselcarb  <- 0.830; label("Power exponent of (WT/70) on OC Vcm/F (unitless)")              # Kamal 2013 Table 2: power of WT on Vcm/F = 0.830, %SEM 18.7
-    e_age_vc_oselcarb <- -2.25; label("Linear additive slope of (AGE - 21) on OC Vcm/F (L/year)")       # Kamal 2013 Table 2: slope of age on Vcm/F = -2.25 L/year, %SEM 31.2
+    cov_wt_vc_oselcarb  <- 0.830; label("Power exponent of (WT/70) on OC Vcm/F (unitless)")              # Kamal 2013 Table 2: power of WT on Vcm/F = 0.830, %SEM 18.7
+    cov_age_vc_oselcarb <- -2.25; label("Linear additive slope of (AGE - 21) on OC Vcm/F (L/year)")       # Kamal 2013 Table 2: slope of age on Vcm/F = -2.25 L/year, %SEM 31.2
 
     # Inter-individual variability. Paper reports diagonal omega^2 as
     # lognormal % CV; the canonical conversion omega^2 = log(CV^2 + 1)
@@ -168,7 +168,7 @@ Kamal_2013_oseltamivir <- function() {
 
     # Individual parameters (OP, parent).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
@@ -178,10 +178,10 @@ Kamal_2013_oseltamivir <- function() {
     # 2.25*(AGE - 21). IIV is applied via exp(etalvc_oselcarb) on the entire
     # covariate-adjusted typical value.
     cl_oselcarb <- exp(lcl_oselcarb + etalcl_oselcarb) *
-             (WT / ref_wt)^e_wt_cl_oselcarb *
-             (CRCL / ref_crcl)^e_crcl_cl_oselcarb
-    vc_oselcarb <- (exp(lvc_oselcarb) * (WT / ref_wt)^e_wt_vc_oselcarb +
-              e_age_vc_oselcarb * (AGE - ref_age)) * exp(etalvc_oselcarb)
+             (WT / ref_wt)^cov_wt_cl_oselcarb *
+             (CRCL / ref_crcl)^cov_crcl_cl_oselcarb
+    vc_oselcarb <- (exp(lvc_oselcarb) * (WT / ref_wt)^cov_wt_vc_oselcarb +
+              cov_age_vc_oselcarb * (AGE - ref_age)) * exp(etalvc_oselcarb)
 
     # Micro-constants. kel (= cl/vc) is the OP-to-OC first-order
     # conversion rate constant; OP elimination as unchanged prodrug

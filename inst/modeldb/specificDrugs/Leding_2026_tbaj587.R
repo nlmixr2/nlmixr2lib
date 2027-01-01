@@ -206,16 +206,16 @@ Leding_2026_tbaj587 <- function() {
     lntr <- log(2.36)
     label("Number of absorption transit compartments; non-integer (unitless)")  # Table 1 'NN' = 2.36, RSE 8%, CI 2.14-2.64; Code S1 $THETA(10)
 
-    e_fed_highfat_fdepot <- 0.688
+    cov_fed_highfat_fdepot <- 0.688
     label("Fractional change in relative bioavailability with a high-fat meal (unitless)")  # Table 1 'Fed state on F fasted' = 0.688, RSE 18.6%, CI 0.392-0.965; applied as F*(1 + 0.688) per Table 1 footnote d; Code S1 $THETA(11)
 
-    e_dose_cl <- 0.298
+    cov_dose_cl <- 0.298
     label("Power exponent on (dose/200 mg) for apparent oral clearance of TBAJ-587 (unitless)")  # Table 1 'Dose covariate on CL TBAJ-587' = 0.298, RSE 28.8%, CI 0.144-0.466; power form per Table 1 footnote e; Code S1 $THETA(12)
 
-    e_dose_ka <- -0.000462
+    cov_dose_ka <- -0.000462
     label("Exponential coefficient on (dose - 200 mg) for the absorption rate constant (1/mg)")  # Code S1 $THETA(13) '(-0.008, -0.000462, 0.008) FIX ; KADOSE1' -- Table 1 'Dose covariate on ka' prints the same value rounded to -0.00046 (RSE 32.0%, CI -0.000669 to -0.000277); exponential form per Table 1 footnote f
 
-    e_fed_highfat_mtt <- 0.958
+    cov_fed_highfat_mtt <- 0.958
     label("Fractional change in mean absorption transit time with a high-fat meal (unitless)")  # Table 1 'Fed state on MTT fasted' = 0.958, RSE 14.0%, CI 0.643-1.29; applied as MTT*(1 + 0.958) per Table 1 footnote d; Code S1 $THETA(14)
 
     # ---- M3 sub-model ----------------------------------------------------
@@ -242,10 +242,10 @@ Leding_2026_tbaj587 <- function() {
     lq2_m3 <- log(99.6)
     label("Apparent inter-compartmental clearance to the second M3 peripheral compartment (L/h)")  # Table 1 'Q P2,M3 (L)' = 99.6, RSE 6.4%, CI 90.9-108 (Code S1 $THETA(21) Q4 = 93.6415 is the INITIAL estimate)
 
-    e_dose_fm_m3 <- -0.418
+    cov_dose_fm_m3 <- -0.418
     label("Power exponent on (dose/200 mg) for the relative fraction metabolised to M3 (unitless)")  # Table 1 'Dose covariate on f m,M3' = -0.418, RSE 14.3%, CI -0.489 to -0.346; power form per Table 1 footnote e (Code S1 $THETA(22) -0.408881 is the INITIAL estimate)
 
-    e_fed_highfat_fm_m3 <- -0.479
+    cov_fed_highfat_fm_m3 <- -0.479
     label("Fractional change in the relative fraction metabolised to M3 with a high-fat meal (unitless)")  # Table 1 'Fed state on f m,M3' = -0.479, RSE 24.8%, CI -0.595 to -0.341, i.e. 47.1% lower fed (Results 3.2); applied as fm,M3*(1 - 0.479) per Table 1 footnote d (Code S1 $THETA(23) -0.472581 is the INITIAL estimate)
 
     # ---- M2 sub-model ----------------------------------------------------
@@ -264,13 +264,13 @@ Leding_2026_tbaj587 <- function() {
     lq_m2 <- log(174)
     label("Apparent inter-compartmental clearance to the first M2 peripheral compartment (L/h)")  # Table 1 'Q P1,M2 (L/h)' = 174, RSE 5.0%, CI 131-189 (Code S1 $THETA(28) Q5 = 181.293 is the INITIAL estimate)
 
-    e_dose_fm_m2 <- -0.373
+    cov_dose_fm_m2 <- -0.373
     label("Power exponent on (dose/200 mg) for the relative fraction metabolised to M2 (unitless)")  # Table 1 'Dose covariate on f m,M2' = -0.373, RSE 16.5%, CI -0.451 to -0.294; power form per Table 1 footnote e (Code S1 $THETA(29) -0.377743 is the INITIAL estimate)
 
-    e_fed_highfat_fm_m2 <- -0.547
+    cov_fed_highfat_fm_m2 <- -0.547
     label("Fractional change in the relative fraction metabolised to M2 with a high-fat meal (unitless)")  # Table 1 'Fed state on f m,M2' = -0.547, RSE 20.8%, CI -0.657 to -0.0424, i.e. 54.7% lower fed (Results 3.2); applied as fm,M2*(1 - 0.547) per Table 1 footnote d (Code S1 $THETA(30) -0.543959 is the INITIAL estimate)
 
-    e_dose_cl_m2 <- 0.146
+    cov_dose_cl_m2 <- 0.146
     label("Power exponent on (dose/200 mg) for apparent M2 clearance (unitless)")  # Table 1 'Dose covariate on CL M2' = 0.146, RSE 31.2%, CI 0.0666-0.217; power form per Table 1 footnote e (Code S1 $THETA(31) 0.144014 is the INITIAL estimate)
 
     # ---- Interindividual variability -------------------------------------
@@ -318,19 +318,19 @@ Leding_2026_tbaj587 <- function() {
     #    (DOSE/200)**THETA and the ka form is EXP(THETA*(DOSE - 200)).
     #    DOSE_TBAJ587_MG is the mg dose label of the record, NOT the nmol
     #    dosing amount.
-    dosefac_cl    <- (DOSE_TBAJ587_MG / 200)^e_dose_cl
-    dosefac_ka    <- exp(e_dose_ka * (DOSE_TBAJ587_MG - 200))
-    dosefac_cl_m2 <- (DOSE_TBAJ587_MG / 200)^e_dose_cl_m2
-    dosefac_fm_m3 <- (DOSE_TBAJ587_MG / 200)^e_dose_fm_m3
-    dosefac_fm_m2 <- (DOSE_TBAJ587_MG / 200)^e_dose_fm_m2
+    dosefac_cl    <- (DOSE_TBAJ587_MG / 200)^cov_dose_cl
+    dosefac_ka    <- exp(cov_dose_ka * (DOSE_TBAJ587_MG - 200))
+    dosefac_cl_m2 <- (DOSE_TBAJ587_MG / 200)^cov_dose_cl_m2
+    dosefac_fm_m3 <- (DOSE_TBAJ587_MG / 200)^cov_dose_fm_m3
+    dosefac_fm_m2 <- (DOSE_TBAJ587_MG / 200)^cov_dose_fm_m2
 
     # 2. High-fat-meal factors, each the linear-deviation form
     #    P_fed = P_fasted * (1 + Covariate_Fed) of Table 1 footnote d
     #    (Code S1 'IF(FED.EQ.1) XFED = (1 + THETA(i))').
-    fedfac_fdepot <- 1 + e_fed_highfat_fdepot * FED_HIGHFAT
-    fedfac_mtt    <- 1 + e_fed_highfat_mtt    * FED_HIGHFAT
-    fedfac_fm_m3  <- 1 + e_fed_highfat_fm_m3  * FED_HIGHFAT
-    fedfac_fm_m2  <- 1 + e_fed_highfat_fm_m2  * FED_HIGHFAT
+    fedfac_fdepot <- 1 + cov_fed_highfat_fdepot * FED_HIGHFAT
+    fedfac_mtt    <- 1 + cov_fed_highfat_mtt    * FED_HIGHFAT
+    fedfac_fm_m3  <- 1 + cov_fed_highfat_fm_m3  * FED_HIGHFAT
+    fedfac_fm_m2  <- 1 + cov_fed_highfat_fm_m2  * FED_HIGHFAT
 
     # 3. Individual parameters. Code S1 applies the covariate factor to the
     #    typical value and the eta on top of that (TVKA = KACOV*TVKA then

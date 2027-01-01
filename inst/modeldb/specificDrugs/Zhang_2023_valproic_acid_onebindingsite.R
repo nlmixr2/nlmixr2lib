@@ -79,6 +79,8 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     notes = "255 total plasma valproic acid trough concentrations in 202 children (139 male / 63 female), measured by gas chromatography (LOQ 1 mg/L, calibration range 12.5-150 mg/L, CV < 10%). Observed concentrations 22.60-118.50 mg/L (median 50.40). All samples were troughs collected under steady-state conditions, so absorption and distribution parameters are only weakly identified. The authors caution that the one-binding-site constants come from an ADULT population and that age is positively correlated with the valproate free fraction, so this strategy may be poorly suited to children - it was nonetheless the third-best of the five on prediction-based metrics (MDPE 3.48%, MAPE 19.38%). Baseline demographics: Zhang 2023 Table 2."
   )
 
+  paper_specific_parameters <- c("lnsite_pb", "lkassoc_pb")
+
   ini({
     # ----------------------------------------------------------------
     # Absorption - FIXED to the literature Ka set the authors adopted.
@@ -87,8 +89,8 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    cov_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -143,7 +145,7 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Syrup is the
     #    reference (both indicators 0).
-    ka <- exp(lka + e_form_tablet_ka * FORM_TABLET + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_tablet_ka * FORM_TABLET + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Individual PK parameters (unbound-referenced; no covariates)
     cl <- exp(lcl + etalcl)
@@ -166,9 +168,9 @@ Zhang_2023_valproic_acid_onebindingsite <- function() {
     # 6. Observation. Cu is the unbound plasma concentration; Cb is the
     #    albumin-bound concentration from the one-binding-site isotherm
     #    (Zhang 2023 Eq. 3); the measured quantity is their sum.
-    Cu <- central / vc
-    Cb <- nsite_pb * kassoc_pb * Cu * ALB / (1 + kassoc_pb * Cu)
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cc_bound <- nsite_pb * kassoc_pb * Cc_unbound * ALB / (1 + kassoc_pb * Cc_unbound)
+    Cc <- Cc_unbound + Cc_bound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

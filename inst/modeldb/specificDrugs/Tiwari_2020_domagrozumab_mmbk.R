@@ -20,7 +20,7 @@ Tiwari_2020_domagrozumab_mmbk <- function() {
     depot = list(analyte = "domagrozumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "domagrozumab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "domagrozumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "myostatin (total: free + domagrozumab-bound)",
       units = "nmol/L",
       specimen = "serum",
@@ -109,15 +109,15 @@ Tiwari_2020_domagrozumab_mmbk <- function() {
 
     # Eq. 7: total myostatin; the drug-bound fraction Cc/(kss + Cc) is
     # cleared at kint instead of kdeg. Binding does not feed back on the PK.
-    d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * total_target * Cc_nM / (kss + Cc_nM)
-    total_target(0) <- rbase
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * target_total * Cc_nM / (kss + Cc_nM)
+    target_total(0) <- rbase
 
     # Eq. 10: free myostatin and target coverage (% of myostatin bound)
-    free_target <- total_target * kss / (kss + Cc_nM)
-    coverage <- (1 - free_target / rbase) * 100
+    target_unbound <- target_total * kss / (kss + Cc_nM)
+    coverage <- (1 - target_unbound / rbase) * 100
 
     Cc <- Cc_nM
-    Myo <- total_target
+    Myo <- target_total
     Cc ~ lnorm(expSd)
     Myo ~ prop(propSd_Myo)
   })

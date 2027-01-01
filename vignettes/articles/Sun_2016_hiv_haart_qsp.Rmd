@@ -1,0 +1,498 @@
+---
+title: "HIV-1 disease progression and HAART timing (Sun 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 disease progression and HAART timing (Sun 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sun_2016_hiv_haart_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sun_2016_hiv_haart_qsp"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0150513> (open access,
+  PMC4773120)
+
+Sun, Xiao, Peng and Wang (2016) couple two layers to ask whether starting
+highly active antiretroviral therapy (HAART) earlier lowers HIV transmission
+among men who have sex with men in China:
+
+1. a **within-host** model of uninfected CD4+ T cells, infected cells and free
+   virus (Eq. 1) in which the infection rate `k(t)` and the per-cell virion
+   production `lambda(t)` change over the infection age through a Weibull
+   term (Eqs. 2-4). One deterministic solve runs through the primary stage,
+   the asymptomatic set point and the AIDS stage up to the maximum life span
+   `Tm`. HAART, started when CD4+ counts fall to a baseline level `BCD4`,
+   lowers both rates, shortens the Weibull scale of `k(t)`, and extends the
+   life span through a drug-efficacy-driven term `tau(t)` (Eq. 5) that
+   switches parameters when drug resistance emerges;
+2. an individual-based, tau-leap **between-host** transmission model, in
+   which each infected person's viral load from layer 1 sets their
+   per-contact transmission probability (Wilson et al.: 2.45-fold per log10
+   copies) and new infections are Poisson draws each day (Eq. 7).
+
+The packaged model is layer 1. Layer 2 is a stochastic simulation of a
+population of people (an epidemic model), not a pharmacometric model, and is
+not included; see "Assumptions and deviations".
+
+# Population
+
+There is no study population. The within-host constants `s`, `d`, `delta`
+and `c` come from Tang et al. (as cited), `k` and `lambda` are fixed, and each
+simulated individual draws the Weibull scale and shape parameters from
+uniform ranges and `Tm` from a Weibull distribution with mean 11 years and
+SD 0.5 years (S2 File Table A). The HAART parameters are uniform ranges for
+two "situations" (drug efficacy stays high, or drops, after resistance) and
+two initiation thresholds, `BCD4` = 500 or 350 cells/uL (S2 File Table B).
+The time from HAART initiation to resistance, `rt`, is exponential with rate
+2 per year (`BCD4` = 500) or 0.4482 per year (`BCD4` = 350; mean 2.23 years,
+fitted by the authors to a six-year cohort in rural Henan).
+
+The packaged defaults are the single typical-course set the authors use for
+S1 File Figures A and E-G (`beta_k` = 3400, `alpha_k` = 1.1,
+`beta_lambda` = 5000, `alpha_lambda` = 0.04, `Tm` = 11 years,
+`tau_m` = 35 years). The other HAART defaults are the midpoints of the
+Situation 1, `BCD4` = 350 ranges. HAART is off by default (`haart_on = 0`).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| ODEs for `target`, `infected`, `virus` | Eq. (1) | Methods, Eq. (1) |
+| Weibull term `W(t, L, beta, alpha) = 1 - exp(-((L - t)/beta)^alpha)` | Eq. (2) and the line above it | Methods |
+| Rates divided by `W` (`k / W`, `lambda / W`) | as run | S1 File Figure A (see "Printed and as-run rate equations" below) |
+| Before / after resistance rates and scales (`l1`, `l2`, `k1`, `k2`) | Eqs. (3)-(4) and the line after | Methods; S2 Table A |
+| `tau(t)`, `tau_Tr`, `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance` | Eq. (5) and the two lines after | Methods |
+| `kprod_tcell_uninfected` (s) | 15 cells/uL/day | S2 Table A |
+| `kdeath_tcell_uninfected` (d) | 0.02 /day | S2 Table A |
+| `kdeath_infected_tcell` (delta) | 0.45 /day | S2 Table A |
+| `kel_virus` (c) | 2.4 /day | S2 Table A |
+| `kinfect_tcell` (k) | 2.1818e-7 | S2 Table A |
+| `prod_virus_tcell` (lambda) | 3928.6 | S2 Table A |
+| `wscale_infect`, `wshape_infect` | 3400 days, 1.1 | S1 Figure A caption (S2 Table A ranges U[3300,3500], U[0.8,1.1]) |
+| `wscale_prod`, `wshape_prod` | 5000 days, 0.04 | S1 Figure A caption (S2 Table A ranges U[4000,6000], U[0.01,1]) |
+| `tm_life` (Tm) | 11 years | S1 Figure A caption (11 x 365 days); Methods, mean 11 years |
+| `emax_lifespan_extension` (tau_m) | 35 years | S1 Figures E-G captions (S2 Table A range U[30,40]) |
+| `et50_lifespan_extension_pre_resistance` | 40 years | S2 Table B, Situation 1, `BCD4` = 350, U(30, 50) midpoint |
+| `ratio_et50_post_pre_resistance` (r) | 2.5 | S2 Table B, Situation 1, U(2, 3) midpoint |
+| `eff_b` (eta_b) | 0.9 | S2 Table A, U[0.8, 1] midpoint |
+| `eff_a` (eta_a) | 0.7 | S2 Table B, Situation 1, U(0.6, 0.8) midpoint |
+| `frate_b`, `frate_a` (l1, l2) | 0.9375 | S2 Table B, Situation 1, U(0.935, 0.940) midpoints |
+| `fscale_b`, `fscale_a` (k1, k2) | 0.25 | S2 Table B, Situation 1, `BCD4` = 350, U(0.2, 0.3) midpoints |
+| `t_resist` (rt) | 2.2311 years | Table 3 / S2 Table A, Exp(0.4482): mean 1 / 0.4482 |
+| `t_haart` (Tt) | 1897 days | Determined by `BCD4` (S2 Table A); computed below from the packaged untreated course at `BCD4` = 350 |
+| `init_target` | 1200 cells/uL | S1 Figure A, first CD4+ marker |
+| `init_virus` | 1 copy/uL | Not printed; chosen by the maintainers (see "Assumptions and deviations") |
+
+# Untreated course (S1 File Figure A)
+
+```{r untreated}
+mod <- readModelDb("Sun_2016_hiv_haart_qsp")
+
+solve_course <- function(params = NULL, years = 30, by = 2) {
+  ev <- rxode2::et(seq(0, years * 365, by = by))
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod,
+    params = params,
+    events = ev,
+    atol = 1e-8,
+    rtol = 1e-8,
+    returnType = "data.frame"
+  ))
+  stopifnot(!anyNA(sim$cd4_count), !anyNA(sim$viral_load))
+  sim
+}
+
+untreated <- solve_course(years = 11, by = 1)
+death_day_untreated <- untreated$time[which(untreated$life_left <= 0)[1]]
+death_day_untreated
+```
+
+The untreated individual dies when the infection age reaches `Tm` = 11 years
+(day `r 11 * 365`); the CD4+ count falls to zero there because `k / W`
+diverges.
+
+```{r figA, fig.width = 7, fig.height = 4, fig.cap = "Replicates S1 File Figure A of Sun 2016: typical course of untreated HIV infection (CD4+ cells/uL, left; viral load scaled to the right-hand axis of the source, 1,400 cells/uL = 3e5 copies)."}
+untreated_plot <- untreated |>
+  filter(time < 11 * 365) |>
+  mutate(years = time / 365, `Viral load (scaled)` = viral_load / 3e5 * 1400) |>
+  select(years, `CD4+ T cells` = cd4_count, `Viral load (scaled)`) |>
+  pivot_longer(-years)
+
+ggplot(untreated_plot, aes(years, value, linetype = name)) +
+  geom_line() +
+  scale_y_continuous(
+    "CD4+ T cells (cells/uL)",
+    sec.axis = sec_axis(~ . / 1400 * 3e5, name = "Viral load (copies/uL)")
+  ) +
+  labs(x = "Infection age (years)", linetype = NULL) +
+  theme_bw()
+```
+
+The source figure has no tabulated values. The maintainers read these
+features from S1 File Figure A and compare them with the solve. The
+primary-stage features depend on the unprinted initial virus (see
+"Assumptions and deviations"). The features from the first year onwards do
+not.
+
+```{r figA-check}
+acute <- untreated |> filter(time <= 250)
+nadir_i <- which.min(acute$cd4_count)
+rebound <- acute |> filter(time > acute$time[nadir_i])
+crossing <- untreated |>
+  filter(time > 365, time < 11 * 365) |>
+  mutate(gap = cd4_count / 1400 - viral_load / 3e5)
+cross_day <- crossing$time[which(crossing$gap <= 0)[1]]
+at_end <- untreated |> filter(time == 4010)
+
+figA <- tibble::tribble(
+  ~feature, ~figure_A, ~simulated,
+  "Peak viral load in the primary stage (copies/uL)", 2.65e5, max(acute$viral_load),
+  "CD4+ nadir in the primary stage (cells/uL)", 365, acute$cd4_count[nadir_i],
+  "CD4+ peak after the primary stage (cells/uL)", 590, max(rebound$cd4_count),
+  "Infection age where the two curves cross (years)", 6.6, cross_day / 365,
+  "CD4+ at the crossing (cells/uL)", 270, crossing$cd4_count[crossing$time == cross_day],
+  "Viral load at 11 years (copies/uL)", 1.07e5, at_end$viral_load
+) |>
+  mutate(pct_diff = 100 * (simulated - figure_A) / figure_A)
+
+figA |>
+  mutate(across(c(figure_A, simulated), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Feature = feature,
+    `S1 Figure A (read)` = figure_A,
+    Simulated = simulated,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+
+# Rows 4-6 (from the first year on) do not depend on the initial virus.
+stopifnot(all(abs(figA$pct_diff[4:6]) < 10))
+```
+
+The primary-stage peak is `r round(-figA$pct_diff[1])` % below the figure
+with the chosen initial virus of 1 copy/uL. A larger inoculum gives a higher and earlier
+peak, and the later course is unchanged.
+
+# Printed and as-run rate equations
+
+Eq. (2) prints the rates as `k(t) = k W` and `lambda(t) = lambda W`, with
+`W` between 0 and 1. Then the within-host reproduction ratio
+`k lambda s / (d delta c)` can never exceed its value with `W = 1`:
+
+```{r r0-printed}
+p <- c(kinfect_tcell = 2.1818e-7, prod_virus_tcell = 3928.6, kprod_tcell_uninfected = 15, kdeath_tcell_uninfected = 0.02, kdeath_infected_tcell = 0.45, kel_virus = 2.4)
+r_max_printed <- with(as.list(p), kinfect_tcell * prod_virus_tcell * kprod_tcell_uninfected / (kdeath_tcell_uninfected * kdeath_infected_tcell * kel_virus))
+r_max_printed
+stopifnot(r_max_printed < 1)
+```
+
+So with the printed form the infection dies out and there is no Figure A.
+With the rates divided by `W` the typical course above reproduces Figure A.
+The rates rise towards the end of life, as the text says ("a sudden rise in
+viral load during AIDS stage"), and the CD4+ count reaches zero at `Tm`. The
+packaged model uses the divided form.
+
+# HAART: the life-span extension `tau(t)`
+
+`tau(t)` (Eq. 5) is a hyperbola in the time on HAART with maximum `tau_m`. Its
+second branch prints `et50_lifespan_extension_pre_resistance` in the denominator. The constant `tau_Tr`
+that the source defines to keep `tau(t)` continuous at the resistance time
+works only with `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance`
+there, so the packaged model uses
+`tau50_a`.
+
+```{r tau-continuity}
+tt <- 1897
+rt <- 2.2311
+tr_day <- tt + rt * 365
+around <- as.data.frame(rxode2::rxSolve(
+  mod,
+  params = c(haart_on = 1),
+  events = rxode2::et(c(0, tr_day - 1e-3, tr_day + 1e-3)),
+  returnType = "data.frame"
+))
+around[, c("time", "resistant", "tau_ext")]
+jump_asrun <- diff(around$tau_ext[2:3])
+stopifnot(abs(jump_asrun) < 1e-4)
+
+# The same step with tau50_b in the second branch, as printed:
+tau_branch <- function(eff, tau50, x) 35 * eff * x / (tau50 + eff * x)
+tau_tr <- tau_branch(0.9, 40, rt) - tau_branch(0.7, 2.5 * 40, rt)
+jump_printed <- (tau_branch(0.7, 40, rt) + tau_tr) - tau_branch(0.9, 40, rt)
+c(as_run = jump_asrun, printed = jump_printed)
+```
+
+With `et50_lifespan_extension_pre_resistance` in the second branch, the life span would jump by about
+`r round(jump_printed, 1)` years at the moment resistance emerges.
+
+`tau(t)` is in years, with the time on HAART also in years. With the time
+on HAART in days, `tau(t)` would approach `tau_m` within weeks:
+
+```{r tau-units}
+c(
+  tau_after_1y_in_years = tau_branch(0.9, 40, 1),
+  tau_after_1y_if_days = tau_branch(0.9, 40, 365)
+)
+```
+
+Every treated person would then live to about 11 + 31 = 42 years or more.
+That contradicts S1 Figures E-G, whose axes end at 15 to 25 years, and the
+statement that "few individuals can survive more than 25 years".
+
+# HAART initiation time from `BCD4`
+
+`Tt` is the infection age at which the CD4+ count falls to `BCD4`. The CD4+
+count already passes 500 cells/uL briefly during the primary stage, so the
+threshold is applied after it:
+
+```{r bcd4}
+after_primary <- untreated |> filter(time > 150)
+tt_500 <- after_primary$time[which(after_primary$cd4_count <= 500)[1]]
+tt_350 <- after_primary$time[which(after_primary$cd4_count <= 350)[1]]
+c(tt_500 = tt_500, tt_350 = tt_350, years_500 = tt_500 / 365, years_350 = tt_350 / 365)
+stopifnot(tt_350 == 1897)
+```
+
+# HAART situations (S2 File Table B)
+
+Each situation x threshold x resistance-rate combination of Table 3 is
+solved here for a typical individual, with every uniform range of S2 File
+Table B replaced by its midpoint. The source's numbers are means over 200
+stochastic individuals (and Table 3 reports the between-host quantity
+`Ra`). These typical solves show the within-host mechanism and are not a
+reproduction of Table 3.
+
+```{r situations}
+mid <- function(a, b) (a + b) / 2
+situations <- tibble::tribble(
+  ~situation, ~bcd4, ~frate_a, ~et50_lifespan_extension_pre_resistance, ~ratio_et50_post_pre_resistance, ~eff_a, ~fscale_a,
+  1, 350, mid(0.935, 0.940), mid(30, 50), mid(2, 3), mid(0.6, 0.8), mid(0.2, 0.3),
+  1, 500, mid(0.935, 0.940), mid(20, 30), mid(2, 3), mid(0.6, 0.8), mid(0.3, 0.4),
+  2, 350, 1, mid(50, 60), mid(4, 5), mid(0.2, 0.5), mid(0.3, 0.4),
+  2, 500, 1, mid(20, 30), mid(4, 5), mid(0.2, 0.5), mid(0.8, 1)
+) |>
+  tidyr::crossing(resistance_rate = c(2, 0.4482))
+
+run_scenario <- function(row) {
+  tt <- if (row$bcd4 == 500) tt_500 else tt_350
+  params <- c(
+    haart_on = 1, t_haart = tt, t_resist = 1 / row$resistance_rate,
+    frate_a = row$frate_a, et50_lifespan_extension_pre_resistance = row$et50_lifespan_extension_pre_resistance, ratio_et50_post_pre_resistance = row$ratio_et50_post_pre_resistance,
+    eff_a = row$eff_a, fscale_a = row$fscale_a
+  )
+  sim <- solve_course(params)
+  death <- sim$time[which(sim$life_left <= 0)[1]]
+  stopifnot(!is.na(death))
+  alive <- sim |> filter(time > tt + 60, time < death)
+  rebound <- alive$time[which(alive$viral_load > 1000)[1]]
+  tibble::tibble(
+    death_years = death / 365,
+    suppressed_years = (rebound - tt) / 365,
+    t_haart_years = tt / 365,
+    cd4_on_haart = alive$cd4_count[which.max(alive$cd4_count)]
+  )
+}
+
+scenario_results <- bind_cols(
+  situations,
+  bind_rows(lapply(seq_len(nrow(situations)), function(i) run_scenario(situations[i, ])))
+)
+
+scenario_results |>
+  transmute(
+    Situation = situation,
+    BCD4 = bcd4,
+    `rt rate (1/year)` = resistance_rate,
+    `Death (years after infection)` = round(death_years, 1),
+    `Years on HAART before viral load exceeds 1000 copies/uL` = round(suppressed_years, 1),
+    `Infection age at that rebound (years)` = round(suppressed_years + t_haart_years, 1),
+    `Peak CD4+ on HAART (cells/uL)` = round(cd4_on_haart)
+  ) |>
+  knitr::kable()
+```
+
+These match what the paper says about the within-host side of its results:
+
+* while drug efficacy stays high (Situation 1), early treatment
+  (`BCD4` = 500) keeps the viral load low for years, and the viral-load
+  rebound comes 10 to 20 years after infection (Fig. 4a-b);
+* survival is longer in Situation 1 than in Situation 2 ("people can
+  survive for a much longer period in situation 1");
+* when the virus is suppressed, CD4+ counts recover to the uninfected
+  equilibrium `s / d` = 750 cells/uL (S1 Figures E-G).
+
+```{r situations-check}
+s1 <- scenario_results |> filter(situation == 1)
+s2 <- scenario_results |> filter(situation == 2)
+stopifnot(
+  all(s1$death_years > s2$death_years[match(paste(s1$bcd4, s1$resistance_rate), paste(s2$bcd4, s2$resistance_rate))]),
+  all(abs(scenario_results$cd4_on_haart - 15 / 0.02) < 5),
+  all(s1$suppressed_years[s1$bcd4 == 500] > 5),
+  all(dplyr::between((s1$suppressed_years + s1$t_haart_years)[s1$bcd4 == 500], 10, 20))
+)
+```
+
+For `BCD4` = 350 in Situation 1 the paper reports that HAART suppresses the
+viral load for "about one year" (Fig. 4c-d). The typical solve suppresses it
+for `r round(min(s1$suppressed_years[s1$bcd4 == 350]), 1)` to
+`r round(max(s1$suppressed_years[s1$bcd4 == 350]), 1)` years. The paper's
+statement describes the histogram of infection ages at transmission, pooled
+over individuals whose parameters are drawn from the full ranges. It is not
+a typical-individual time course, so it is shown here and not asserted.
+
+# Sensitivity of survival (S1 File Figures E-G)
+
+The S1 File text states the direction of each HAART parameter's effect on
+survival: later resistance, higher efficacy, stronger drug sensitivity
+(smaller `tau50`), smaller `r`, and earlier initiation (higher `BCD4`) all
+lengthen life. Death is where the infection age reaches the extended life
+span `Tm + tau(t)`.
+
+```{r sensitivity}
+death_for <- function(params) {
+  sim <- solve_course(c(haart_on = 1, params), years = 40, by = 5)
+  sim$time[which(sim$life_left <= 0)[1]] / 365
+}
+sens <- list(
+  `tau50_b (Fig. F a-b; r = 1)` = lapply(c(30, 40, 60), \(x) c(et50_lifespan_extension_pre_resistance = x, ratio_et50_post_pre_resistance = 1)),
+  `r (Fig. F c-d; tau50_b = 30)` = lapply(c(1, 1.5, 3), \(x) c(ratio_et50_post_pre_resistance = x, et50_lifespan_extension_pre_resistance = 30)),
+  `eta_b = eta_a (Fig. G a-b)` = lapply(c(0.5, 0.7, 0.9), \(x) c(eff_b = x, eff_a = x)),
+  `eta_a (Fig. G c-d; eta_b = 0.9)` = lapply(c(0.3, 0.5, 0.7), \(x) c(eff_a = x)),
+  `rt, years (Fig. G e-f)` = lapply(c(0.5, 1.5, 3), \(x) c(t_resist = x)),
+  `Tt, days (BCD4 = 350, 500; Fig. E a-b)` = lapply(c(tt_350, tt_500), \(x) c(t_haart = x))
+)
+sens_table <- bind_rows(lapply(names(sens), function(name) {
+  sets <- sens[[name]]
+  tibble::tibble(
+    parameter = name,
+    value = vapply(sets, \(s) unname(s[[1]]), numeric(1)),
+    death_years = vapply(sets, death_for, numeric(1))
+  )
+}))
+sens_table |>
+  mutate(death_years = round(death_years, 1)) |>
+  rename(Parameter = parameter, Value = value, `Death (years after infection)` = death_years) |>
+  knitr::kable()
+
+direction <- sens_table |>
+  group_by(parameter) |>
+  summarise(increasing = all(diff(death_years) > 0), decreasing = all(diff(death_years) < 0))
+direction
+stopifnot(
+  direction$decreasing[direction$parameter %in% c("tau50_b (Fig. F a-b; r = 1)", "r (Fig. F c-d; tau50_b = 30)")],
+  direction$increasing[direction$parameter %in% c(
+    "eta_b = eta_a (Fig. G a-b)", "eta_a (Fig. G c-d; eta_b = 0.9)", "rt, years (Fig. G e-f)"
+  )],
+  # t_haart listed as (350 threshold, 500 threshold): earlier initiation lives longer
+  direction$increasing[direction$parameter == "Tt, days (BCD4 = 350, 500; Fig. E a-b)"]
+)
+```
+
+S1 Figure F gives the most complete scenario in the S1 File: HAART started
+at about 6.1 years (read from the figure), `tau_m` = 35 years and
+`et50_lifespan_extension_pre_resistance` = 30 years, with `r` = 1, 1.5 and 3. Its caption does not give
+`eta_b`, `eta_a`, `rt`, `l1`, `l2`, `k1` or `k2`; the packaged defaults are
+used for these.
+
+```{r figF, fig.width = 7, fig.height = 4, fig.cap = "Compare S1 File Figure F c-d of Sun 2016: CD4+ count and viral load with HAART from 6.1 years, tau50_b = 30 years and r = 1, 1.5, 3 (the other HAART parameters at the packaged defaults)."}
+figF <- bind_rows(lapply(c(1, 1.5, 3), function(r) {
+  solve_course(c(haart_on = 1, t_haart = 6.1 * 365, et50_lifespan_extension_pre_resistance = 30, ratio_et50_post_pre_resistance = r), years = 25, by = 5) |>
+    filter(life_left > 0) |>
+    mutate(r = factor(r))
+}))
+figF |>
+  mutate(years = time / 365) |>
+  select(years, r, `CD4+ T cells (cells/uL)` = cd4_count, `Viral load (copies/uL)` = viral_load) |>
+  pivot_longer(-c(years, r)) |>
+  ggplot(aes(years, value, colour = r)) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Infection age (years)", y = NULL) +
+  theme_bw()
+
+figF_death <- figF |>
+  group_by(r) |>
+  summarise(simulated = max(time) / 365) |>
+  mutate(figure_F = c(22.8, 18.8, 15.3), pct_diff = 100 * (simulated - figure_F) / figure_F)
+figF_death |>
+  mutate(simulated = round(simulated, 1)) |>
+  mutate(pct_diff = round(pct_diff, 1)) |>
+  rename(
+    `Death, simulated (years)` = simulated,
+    `Death, S1 Figure F (read)` = figure_F,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+stopifnot(
+  all(diff(figF_death$simulated) < 0),
+  all(figF_death$pct_diff < 0 & figF_death$pct_diff > -15)
+)
+```
+
+The simulated deaths fall
+`r round(-max(figF_death$pct_diff))` % to `r round(-min(figF_death$pct_diff))` %
+earlier than the figure's, and the ordering matches. The caption does not
+give the parameters listed above, and the packaged defaults stand in for
+them. Values of `eta_b` and `eta_a` nearer 1 make the extension grow faster.
+These parameters are not tuned here.
+
+# Assumptions and deviations
+
+* **Rates divided by the Weibull term.** Eq. (2) prints `k(t) = k W` and
+  `lambda(t) = lambda W`. With `W <= 1` and the S2 File Table A constants,
+  the reproduction ratio cannot exceed `r signif(r_max_printed, 2)`, so no
+  infection establishes. The divided form `k / W`, `lambda / W` reproduces
+  S1 File Figure A from the first year on within 10 % and gives the AIDS-stage
+  rise the text describes. The packaged model uses the divided form.
+* **`tau50_a` in the second branch of Eq. (5).** The printed second branch
+  uses `et50_lifespan_extension_pre_resistance`. The source's continuity constant `tau_Tr` requires
+  `tau50_a = ratio_et50_post_pre_resistance * et50_lifespan_extension_pre_resistance`, which is used.
+* **Eqs. (3)-(4) print the scale twice** (`W(Tm + tau, beta_kb, beta_kb)`).
+  The shapes are taken from S2 Table A, where the shapes are unchanged by
+  treatment (`alpha_k^b = alpha_k^a = alpha_k`, and likewise for
+  `lambda`); only the infection-rate scale changes (`k1 beta_k`,
+  `k2 beta_k`).
+* **Units of `tau(t)`.** Years, with the time on HAART converted from days.
+  The other choice cannot reproduce S1 Figures E-G (see above).
+* **HAART initiation is a parameter.** The source sets `Tt` when the CD4+
+  count first reaches `BCD4`, after the primary stage. The model takes `Tt`
+  (`t_haart`, days) as a parameter, and the article computes it from the
+  untreated course. The default, 1897 days, is the `BCD4` = 350 value for
+  the packaged typical course. HAART is off unless `haart_on = 1`.
+* **Typical values instead of distributions.** The source draws the Weibull
+  scales and shapes, `Tm`, `tau_m`, `eta_b` and every Table B parameter from
+  uniform (or Weibull / exponential) distributions per individual. Those
+  distributions are not log-normal random effects, so the model carries no
+  IIV. The defaults are the S1 Figure A-G typical-course set, and the
+  midpoints of the Situation 1, `BCD4` = 350 ranges for HAART.
+* **Initial conditions.** `T(0)` = 1,200 cells/uL is read from S1 Figure A;
+  `T*(0)` = 0. The initial virus is not printed. The maintainers use
+  1 copy/uL. With it, the first post-peak viral-load trough falls at about
+  3.5 months, at the upper end of the 2.5-3.5-month primary stage of
+  S1 Figure D. From the first year on, the course does not depend on this
+  choice.
+* **Death and the solution after it.** The rates diverge when the infection
+  age reaches `Tm + tau(t)`. The remaining life (`life_left`, days) is output,
+  and the remaining time inside `W` is floored at 1 day so the solver can
+  continue. Output after `life_left` reaches 0 is not meaningful.
+* **Units of virus.** The text reports viral loads in copies/uL and the S1
+  Figure C axis in copies/mL; the model is labelled per uL. Only `k * V`
+  enters the cell equations, so the dynamics do not depend on this label.
+* **Not included:** the between-host individual-based transmission model
+  (Eqs. 6-8), the actual reproduction number `Ra` (Tables 2-3), and the
+  prevalence, incidence and mortality simulations (Figs. 1-7). These are
+  population epidemic simulations whose inputs are this model's viral loads.
+* **No NCA.** The model has no drug concentration; HAART is an effect on the
+  disease rates, so the checks above replace a PKNCA section.

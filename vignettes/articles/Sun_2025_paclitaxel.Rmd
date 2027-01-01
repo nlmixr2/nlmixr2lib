@@ -583,7 +583,7 @@ median contrast asserted above, not the absolute tail incidence.
   registered canonical `ke0` is retained because the paper uses that symbol and
   the parameter plays the effect-compartment linkage role; the divergence from
   the usual `ke0 * (Cc - Ce)` equilibration form is recorded in the `ke0` entry
-  of `inst/references/parameter-names.md`.
+  of `data-raw/registers/parameters/`.
 * **`kout` units are inferred.** Table 2 prints `kout_pop = 0.0027` with no
   unit. The PK panel of the same table is in L/hour and the PD model shares that
   time axis, so `kout` is taken as 1/h. This gives a CIPN8 resolution half-life
@@ -595,7 +595,7 @@ median contrast asserted above, not the absolute tail incidence.
   register: `thres` is scoped to receptor occupancy (a percent) and `mic` is a
   measured pathogen susceptibility, not an estimated PD parameter. `cthres` was
   ratified as an explicit sibling of `thres`, with the leading `c` marking that
-  the gated quantity is a concentration. See `inst/references/parameter-names.md`.
+  the gated quantity is a concentration. See `data-raw/registers/parameters/`.
 * **`powExp_cipn8 = 0.74` is treated as fixed.** The exponent appears only
   inside Table 2's printed error expression and is absent from the table's
   estimated-parameter rows, each of which carries an SE and RSE. It is therefore

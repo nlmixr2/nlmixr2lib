@@ -52,7 +52,19 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfdepot2")
+  paper_specific_parameters <- c(
+    "lfdepot2",
+    "lkic_lung",
+    "lkci_lung",
+    "lkic_spleen",
+    "lkci_spleen",
+    "lkic_liver",
+    "lkci_liver",
+    "lkic_kidney",
+    "lkci_kidney",
+    "lkic_other",
+    "lkci_other"
+  )
 
   compartmentData <- list(
     venous = list(analyte = "Spectinamide 1599", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -227,7 +239,7 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
     label("Subcutaneous bioavailability F (fraction)")
     # Parmar 2023 Table 4 Subcutaneous: F = 0.86 (RSE 6.15%).
 
-    lka2 <- log(5.03)
+    lka_depot2 <- log(5.03)
     label("Intrapulmonary-aerosol first-order absorption rate constant Ka (1/h)")
     # Parmar 2023 Table 4 Intratracheal: Ka = 5.03 (RSE 4.53%).
 
@@ -390,7 +402,7 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
     kic_other  <- exp(lkic_other + etalkic_other)
     kci_other  <- exp(lkci_other)
     ka         <- exp(lka)
-    ka2        <- exp(lka2)
+    ka_depot2        <- exp(lka_depot2)
 
     # ELF transfer constants for the intrapulmonary-aerosol route
     # (supplement S23-S25). Their numeric values are never tabulated, but
@@ -407,7 +419,7 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
     # The identification is checked empirically in the vignette against the
     # authors' published intrapulmonary predicted AUCinf (Table 5).
     kelfc      <- kic_lung  # K(ELF->C) = K_Lung(I->C), Figure 2 "K_B2C"
-    kelfb      <- ka2       # K(ELF->B) = intrapulmonary Ka, Figure 2 "Ka"
+    kelfb      <- ka_depot2       # K(ELF->B) = intrapulmonary Ka, Figure 2 "Ka"
     kcelf_lung <- kci_lung  # cellular -> ELF back flux, supplement S23
 
     # -----------------------------------------------------------------------
@@ -492,7 +504,7 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
     # This restores mass balance without inventing a number; the alternative
     # reading (split the single printed efflux between the two destinations
     # with an invented fraction) is recorded in the vignette Errata.
-    d/dt(elf) <- ka2 * depot2 +
+    d/dt(elf) <- ka_depot2 * depot2 +
       kcelf_lung * lung_cellular -
       kelfc * fu_elf * elf -
       kelfb * fu_elf * elf +
@@ -556,7 +568,7 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
     #     amount-based form used here.
     # -----------------------------------------------------------------------
     d/dt(depot)  <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
+    d/dt(depot2) <- -ka_depot2 * depot2
 
     f(depot)  <- exp(lfdepot)
     f(depot2) <- exp(lfdepot2)

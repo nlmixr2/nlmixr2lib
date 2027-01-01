@@ -62,20 +62,20 @@ The same information is available programmatically via
 | `lec50` EC50 | 0.0705 mg/L | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lkenz` kENZ | 0.00369 /h = 0.0886 /day | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lfdepot` F | 1.00 | Svensson 2016 Table 2 |
-| `e_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
-| `e_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
+| `cov_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
+| `cov_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lkgrow` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lkfn` kFN | 8.97e-7 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lksn` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lksf` kSF | 0.0145 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lkns` kNS | 0.00123 /day | Svensson 2016 Table 2; Clewe 2016 |
-| `lkfslin` kFSlin | 0.00166 /day^2 | Svensson 2016 Table 2; Clewe 2016 |
-| `lf0` F0 (initial fast) | 4.10 /mL | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_fast_nonm` kFN | 8.97e-7 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_slow_nonm` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_slow_fast` kSF | 0.0145 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_nonm_slow` kNS | 0.00123 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lk_fast_slow_time_slope` kFSlin | 0.00166 /day^2 | Svensson 2016 Table 2; Clewe 2016 |
+| `lrbase_fast` F0 (initial fast) | 4.10 /mL | Svensson 2016 Table 2; Clewe 2016 |
 | `ls0` S0 (initial slow) | 9770 /mL | Svensson 2016 Table 2; Clewe 2016 |
 | `lbmax` Bmax (carrying capacity) | 2.61e9 /mL | Svensson 2016 Table 2 (estimated) |
 | `fg_on_off` FG inhibition | 1.00 (on/off) | Svensson 2016 Table 2 (fixed at 1) |
-| `lsdk` SDk | 0.200 L/mg/day | Svensson 2016 Table 2 (estimated) |
-| `lndk` NDk | 0.106 L/mg/day | Svensson 2016 Table 2 (estimated) |
+| `lkkill_slow_multiplying` SDk | 0.200 L/mg/day | Svensson 2016 Table 2 (estimated) |
+| `lkkill_nonmultiplying` NDk | 0.106 L/mg/day | Svensson 2016 Table 2 (estimated) |
 | `etalbmax` IIV Bmax | 152% CV (omega^2 = 1.197) | Svensson 2016 Table 2 |
 | `addSd` residual error (combined) | 1.124 | Svensson 2016 Table 2 (e = 1.10 and e_repl = 0.231 folded) |
 | MTP ODEs (3 bacterial states with time-dependent kFS) | n/a | Svensson 2016 Methods 'The Multistate Tuberculosis Pharmacometric model' |

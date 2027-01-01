@@ -1,0 +1,406 @@
+---
+title: "Ertugliflozin dose proportionality and UGT1A9 genotype (Marshall 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ertugliflozin dose proportionality and UGT1A9 genotype (Marshall 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Marshall et al. (2021) pooled noncompartmental ertugliflozin exposures from 25
+phase 1 studies and fitted three independent NONMEM 7.3 (FOCE-I) regressions of
+exposure on dose. Each is packaged as its own model:
+
+| Model | Endpoint | Data | Structure |
+|---|---|---|---|
+| `Marshall_2021_ertugliflozin_auc` | AUC (AUCinf or AUCtau) | 309 subjects, 344 records, 17 studies | `AUC = e0 + slope * DOSE`, formulation and food on the slope |
+| `Marshall_2021_ertugliflozin_cmax` | Cmax after the first dose | 260 subjects, 307 records, 17 studies | `Cmax = slope * DOSE`, formulation and food on the slope |
+| `Marshall_2021_ertugliflozin_ugt1a9_auc` | AUC, fasted tablet | 417 subjects, one record each, 20 studies | `AUC = e0 + slope * DOSE`, UGT1A9 genotype on the slope |
+
+* Citation: `r rxode2::rxode(readModelDb("Marshall_2021_ertugliflozin_auc"))$reference`
+* Article: <https://doi.org/10.1002/jcph.1866> (open access, PMC8453771)
+
+These models have no time dimension and no dose events: each record carries its
+dose in the `DOSE` covariate and the model returns the exposure for that dose.
+They describe exposure summaries, not concentration-time profiles, so they are
+not a substitute for the population PK model of the same programme
+(`Fediuk_2021_ertugliflozin`).
+
+# Population
+
+All three data sets came from phase 1 studies in healthy adults; the
+renal-impairment study (NCT01948986) contributed only its participants with
+normal renal function, who had type 2 diabetes (Supplementary Table S1). The
+paper does not tabulate demographics of the pooled data sets.
+
+* **Dose proportionality** (Table 1): oral doses 0.5-300 mg. AUC records were
+  259 tablet, 61 suspension and 24 solution; 306 fasted and 38 with a light
+  meal; 256 single-dose (AUCinf) and 88 steady-state (AUCtau). Cmax records
+  (all after the first dose) were 222 tablet, 61 suspension and 24 solution.
+* **UGT1A9 genotype** (Table 3): fasted tablet doses of 2.5-100 mg, one AUC per
+  subject. 100 subjects were wild type at all three loci, 33 carried
+  UGT1A9-2152 (rs17868320) heterozygous, 74 UGT1A9\*3 (rs72551330)
+  heterozygous, and 264 UGT1A9\*1b (rs3832043) homozygous or heterozygous
+  variants, alone or in combination.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| AUC structural model | `AUC = INT + SLP * DOSE` | Methods, Structural Model |
+| Cmax structural model (no intercept, dOFV < 3.841) | `Cmax = SLP * DOSE` | Methods, Structural Model |
+| Random effect on slope | `SLPi = thetaSlope * exp(eta1,i)` | Methods, Random-Effects Model |
+| Covariates on slope, dose proportionality | `thetaSusp^FLG1 * thetaSolu^FLG2 * thetaFood^Food` | Methods, Full Model |
+| Covariates on slope, UGT1A9 | multiplicative fold change per variant indicator | Methods, Model Development for the UGT1A9 Genotype Analysis |
+| AUC model: `lslope`, `e0` | 94.1 ng\*h/mL/mg, -33.7 ng\*h/mL | Table 2, AUC full model |
+| AUC model: suspension, solution, light meal | 1.04, 1.16, 0.896 | Table 2, AUC full model |
+| AUC model: `addSd` | 44.5 ng\*h/mL | Table 2 footnote c |
+| Cmax model: `lslope` | 17.7 ng/mL/mg | Table 2, Cmax full model |
+| Cmax model: suspension, solution, light meal | 0.897, 0.821, 0.539 | Table 2, Cmax full model |
+| Cmax model: `addSd` | 24.5 ng/mL | Table 2 footnote d |
+| UGT1A9 model: `lslope`, `e0` | 97.1 ng\*h/mL/mg, -50.1 ng\*h/mL | Table 4, full model |
+| UGT1A9 model: -2152 het, \*3 het, \*1b hom, \*1b het | 0.988, 1.10, 0.945, 0.938 | Table 4, full model |
+| UGT1A9 model: `propSd` | 0.238 | Table 4 footnote (see Assumptions) |
+| `etalslope` (all three) | fixed at 0 | variance not reported (see Assumptions) |
+
+Only the full models are packaged. The base-model estimates (Table 2: AUC slope
+93.2, intercept -26.5, residual 44.9; Cmax slope 16.2, residual 25.2. Table 4:
+slope 96.7, intercept -63.9, residual 0.244) are the intermediate step of the
+same fits.
+
+# Typical-value predictions at the approved doses
+
+The paper reports bootstrap mean predictions for the 5 and 15 mg tablets given
+fasted (Results, Modeled Data). The packaged models give the point-estimate
+predictions, which should agree with the bootstrap means to within rounding and
+bootstrap noise.
+
+```{r dp-typical}
+mod_auc <- readModelDb("Marshall_2021_ertugliflozin_auc")
+mod_cmax <- readModelDb("Marshall_2021_ertugliflozin_cmax")
+mod_ugt <- readModelDb("Marshall_2021_ertugliflozin_ugt1a9_auc")
+
+dp_events <- function(dose, susp = 0, sol = 0, fed = 0) {
+  data.frame(
+    id = seq_along(dose), time = 0, evid = 0L, DOSE = dose,
+    FORM_ERTUGLIFLOZIN_SUSP = susp, FORM_SOLUTION = sol, FED = fed
+  )
+}
+# The only random effect (etalslope) is held at zero, so rxode2 warns that a
+# multi-subject solve has no between-subject variability; that warning alone
+# is muffled.
+solve_quiet <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(..., returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+solve_typical <- function(mod, ev) {
+  solve_quiet(rxode2::zeroRe(mod), ev)
+}
+
+typ_auc <- solve_typical(mod_auc, dp_events(c(5, 15)))
+typ_cmax <- solve_typical(mod_cmax, dp_events(c(5, 15)))
+stopifnot(!anyNA(typ_auc$AUC), !anyNA(typ_cmax$Cmax))
+
+dp_check <- tibble(
+  Metric = c("AUC (ng*h/mL)", "AUC (ng*h/mL)", "Cmax (ng/mL)", "Cmax (ng/mL)"),
+  Dose = c(5, 15, 5, 15),
+  Packaged = c(typ_auc$AUC, typ_cmax$Cmax),
+  Published = c(437, 1380, 88.7, 266)
+) |>
+  mutate(`Difference (%)` = 100 * (Packaged - Published) / Published)
+stopifnot(all(abs(dp_check$`Difference (%)`) < 1))
+
+dp_check |>
+  rename("Dose (mg)" = Dose, "Packaged model" = Packaged, "Marshall 2021" = Published) |>
+  knitr::kable(digits = 1, caption = "Predicted mean exposure, 5 and 15 mg tablets, fasted (Results, Modeled Data).")
+```
+
+The formulation and food effects in the Results text are the slope multipliers
+themselves, and the packaged models reproduce them at any dose for Cmax (no
+intercept) and at doses where the AUC intercept is small relative to the slope
+term:
+
+```{r dp-effects}
+eff <- bind_rows(
+  tibble(Metric = "AUC", Condition = c("tablet fasted", "solution", "light meal"),
+         value = solve_typical(mod_auc, dp_events(rep(100, 3), sol = c(0, 1, 0), fed = c(0, 0, 1)))$AUC),
+  tibble(Metric = "Cmax", Condition = c("tablet fasted", "solution", "light meal"),
+         value = solve_typical(mod_cmax, dp_events(rep(100, 3), sol = c(0, 1, 0), fed = c(0, 0, 1)))$Cmax)
+) |>
+  group_by(Metric) |>
+  mutate(`Change vs tablet fasted (%)` = 100 * (value / value[Condition == "tablet fasted"] - 1)) |>
+  ungroup() |>
+  filter(Condition != "tablet fasted") |>
+  mutate(`Marshall 2021 (%)` = c(16, -10, -18, -46))
+stopifnot(all(abs(eff$`Change vs tablet fasted (%)` - eff$`Marshall 2021 (%)`) < 1))
+eff |>
+  select(-value) |>
+  knitr::kable(digits = 1, caption = "Effects at 100 mg (Results, Modeled Data: solution AUC +16%, Cmax -18%; light meal AUC -10%, Cmax -46%).")
+```
+
+# Figure 2: population prediction against dose
+
+```{r figure-2, fig.width = 7, fig.height = 5.5}
+grid_full <- seq(0.5, 300, length.out = 200)
+grid_low <- seq(0.5, 15, length.out = 100)
+fig2 <- bind_rows(
+  tibble(panel = "A: AUC, 0.5-300 mg", dose = grid_full,
+         value = solve_typical(mod_auc, dp_events(grid_full))$AUC),
+  tibble(panel = "B: AUC, 0.5-15 mg", dose = grid_low,
+         value = solve_typical(mod_auc, dp_events(grid_low))$AUC),
+  tibble(panel = "C: Cmax, 0.5-300 mg", dose = grid_full,
+         value = solve_typical(mod_cmax, dp_events(grid_full))$Cmax),
+  tibble(panel = "D: Cmax, 0.5-15 mg", dose = grid_low,
+         value = solve_typical(mod_cmax, dp_events(grid_low))$Cmax)
+)
+# The 300 mg cohort received the suspension, fasted (Table 1), so the
+# published population prediction at 300 mg includes the suspension factor.
+pred300 <- c(
+  AUC = solve_typical(mod_auc, dp_events(300, susp = 1))$AUC,
+  Cmax = solve_typical(mod_cmax, dp_events(300, susp = 1))$Cmax
+)
+pts300 <- tibble(
+  panel = c("A: AUC, 0.5-300 mg", "C: Cmax, 0.5-300 mg"),
+  dose = 300, value = unname(pred300)
+)
+ggplot(fig2, aes(dose, value)) +
+  geom_line(colour = "red") +
+  geom_point(data = pts300, colour = "red", shape = 17, size = 2.5) +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Dose (mg)", y = "AUC (ng*h/mL) or Cmax (ng/mL)",
+    caption = paste(
+      "Replicates the population-prediction lines of Figure 2 of Marshall 2021.",
+      "Lines: tablet, fasted; triangles: 300 mg suspension, fasted (the 300 mg cohort).",
+      sep = "\n"
+    )
+  )
+```
+
+The published prediction lines follow each record's own covariates. At 300 mg,
+where the cohort received the suspension, the packaged models give
+`r format(round(pred300[["AUC"]], -2), big.mark = ",")` ng\*h/mL and
+`r format(round(pred300[["Cmax"]], -1), big.mark = ",")` ng/mL, matching the end
+points of the published lines (about 29,000 ng\*h/mL in Figure 2A and
+4,800 ng/mL in Figure 2C). The tablet line alone would end at
+`r format(round(max(fig2$value[fig2$panel == "C: Cmax, 0.5-300 mg"]), -1), big.mark = ",")` ng/mL
+for Cmax, above the published end point.
+
+```{r figure-2-check}
+# End points read from Figure 2A and 2C; reading precision is a few percent.
+stopifnot(
+  abs(pred300[["AUC"]] - 29000) / 29000 < 0.05,
+  abs(pred300[["Cmax"]] - 4800) / 4800 < 0.05
+)
+```
+
+# UGT1A9 genotype: Supplementary Table S2
+
+```{r ugt-typical}
+geno <- tribble(
+  ~genotype,            ~SNP_UGT1A9_RS17868320_HET, ~SNP_UGT1A9_RS72551330_HET, ~SNP_UGT1A9_RS3832043_HOM, ~SNP_UGT1A9_RS3832043_HET,
+  "Wild type",          0, 0, 0, 0,
+  "UGT1A9-2152 het",    1, 0, 0, 0,
+  "UGT1A9*3 het",       0, 1, 0, 0,
+  "UGT1A9*1b hom",      0, 0, 1, 0,
+  "UGT1A9*1b het",      0, 0, 0, 1
+)
+ev_ugt_typ <- tidyr::crossing(geno, DOSE = c(5, 15)) |>
+  mutate(id = row_number(), time = 0, evid = 0L)
+typ_ugt <- solve_typical(mod_ugt, ev_ugt_typ)
+stopifnot(!anyNA(typ_ugt$AUC))
+
+s2 <- ev_ugt_typ |>
+  select(genotype, DOSE) |>
+  mutate(Packaged = typ_ugt$AUC) |>
+  left_join(
+    tribble(
+      ~genotype, ~DOSE, ~Published,
+      "Wild type", 5, 436, "Wild type", 15, 1410,
+      "UGT1A9-2152 het", 5, 429, "UGT1A9-2152 het", 15, 1390,
+      "UGT1A9*3 het", 5, 485, "UGT1A9*3 het", 15, 1560,
+      "UGT1A9*1b hom", 5, 409, "UGT1A9*1b hom", 15, 1330,
+      "UGT1A9*1b het", 5, 405, "UGT1A9*1b het", 15, 1320
+    ),
+    by = c("genotype", "DOSE")
+  ) |>
+  mutate(`Difference (%)` = 100 * (Packaged - Published) / Published)
+stopifnot(all(abs(s2$`Difference (%)`) < 1))
+
+s2 |>
+  rename("Genotype" = genotype, "Dose (mg)" = DOSE, "Packaged model" = Packaged, "Marshall 2021 Table S2" = Published) |>
+  knitr::kable(digits = 1, caption = "Predicted mean AUC (ng*h/mL) by UGT1A9 genotype, fasted tablet.")
+```
+
+The paper combines variants by multiplying their fold changes; for the
+UGT1A9-2152 plus UGT1A9\*1b double heterozygote it reports
+0.988 x 0.938 = 0.927, a 7.3% decrease. The packaged slope multiplies the same
+way:
+
+```{r ugt-combined}
+combo <- solve_typical(mod_ugt, data.frame(
+  id = 1:2, time = 0, evid = 0L, DOSE = 15,
+  SNP_UGT1A9_RS17868320_HET = c(0, 1), SNP_UGT1A9_RS72551330_HET = 0,
+  SNP_UGT1A9_RS3832043_HOM = 0, SNP_UGT1A9_RS3832043_HET = c(0, 1)
+))
+slope_ratio <- combo$slope[2] / combo$slope[1]
+stopifnot(abs(slope_ratio - 0.927) < 0.001)
+slope_ratio
+```
+
+# Figure 3B: dose-normalised AUC by genotype
+
+A virtual cohort with the composition of Table 3 (417 subjects, each genotype
+group at its own published dose mix) is simulated with the proportional
+residual error, and the dose-normalised AUC is summarised by genotype group as
+in Figure 3B.
+
+```{r ugt-cohort}
+table3 <- tribble(
+  ~group,                          ~rs20, ~rs30, ~rs43hom, ~rs43het, ~d2.5, ~d5, ~d7.5, ~d15, ~d100,
+  "WT",                            0, 0, 0, 0,  7, 14, 24, 51,  4,
+  "UGT1A9-2152_het",               1, 0, 0, 0,  1,  5,  4,  6,  0,
+  "UGT1A9*3_het",                  0, 1, 0, 0,  0,  2,  1, 15, 13,
+  "UGT1A9*1b_hom",                 0, 0, 1, 0, 10, 10, 17, 33,  0,
+  "UGT1A9*1b_het",                 0, 0, 0, 1, 12, 26, 47, 62,  0,
+  "UGT1A9-2152_het, *1b_het",      1, 0, 0, 1,  2,  1,  2,  5,  0,
+  "UGT1A9*3_het, *1b_het",         0, 1, 0, 1,  0,  0,  2, 15, 16,
+  "UGT1A9*3_het, *1b_hom",         0, 1, 1, 0,  0,  0,  0,  3,  0,
+  "UGT1A9-2152_het, *3_het",       1, 1, 0, 0,  0,  0,  0,  0,  6,
+  "UGT1A9-2152_het, *3_het, *1b_het", 1, 1, 0, 1, 0, 0, 0, 0, 1
+)
+cohort <- table3 |>
+  pivot_longer(starts_with("d"), names_to = "dose_lab", values_to = "n") |>
+  mutate(DOSE = as.numeric(sub("^d", "", dose_lab))) |>
+  filter(n > 0) |>
+  tidyr::uncount(n) |>
+  transmute(
+    id = row_number(), time = 0, evid = 0L, group, DOSE,
+    SNP_UGT1A9_RS17868320_HET = rs20, SNP_UGT1A9_RS72551330_HET = rs30,
+    SNP_UGT1A9_RS3832043_HOM = rs43hom, SNP_UGT1A9_RS3832043_HET = rs43het
+  )
+stopifnot(nrow(cohort) == 417L, max(table(cohort$group)) <= 200)
+
+rxode2::rxSetSeed(20210619)
+sim_ugt <- solve_quiet(mod_ugt, cohort, keep = "group") |>
+  mutate(dn_auc = sim / DOSE)
+stopifnot(!anyNA(sim_ugt$sim), nrow(sim_ugt) == 417L)
+```
+
+```{r figure-3b, fig.width = 7, fig.height = 4.5}
+sim_ugt$group <- factor(sim_ugt$group, levels = table3$group)
+ggplot(sim_ugt, aes(group, dn_auc)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, shape = 1, alpha = 0.6) +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1)) +
+  labs(
+    x = "UGT1A9 genotype", y = "Dose-normalized AUC (ng*h/mL/mg)",
+    caption = "Replicates Figure 3B of Marshall 2021 with a simulated cohort of the Table 3 composition."
+  )
+```
+
+```{r figure-3b-check}
+wt_summary <- sim_ugt |>
+  filter(group %in% c("WT", "UGT1A9*1b_het")) |>
+  group_by(group) |>
+  summarise(
+    n = n(),
+    median = median(dn_auc),
+    q25 = quantile(dn_auc, 0.25),
+    q75 = quantile(dn_auc, 0.75),
+    .groups = "drop"
+  )
+knitr::kable(wt_summary, digits = 1, caption = "Simulated dose-normalized AUC (ng*h/mL/mg) in the two largest groups.")
+
+# Figure 3B (read from the plot): wild-type median about 89 and interquartile
+# range about 76-104 ng*h/mL/mg. The simulated median moves with the cohort
+# draw by about 3% (n = 100), so the check allows 10%; a wrong slope,
+# intercept or residual-error scale moves it by far more.
+wt_med <- wt_summary$median[wt_summary$group == "WT"]
+stopifnot(abs(wt_med - 89) / 89 < 0.10)
+```
+
+The simulated wild-type median of `r round(wt_med, 1)` ng\*h/mL/mg and its
+interquartile range sit on the published box (median about 89, quartiles
+about 76 and 104 in Figure 3B). That agreement is the evidence that the
+residual error of 0.238 is a fraction of the prediction (about 24% CV) and not
+an additive 0.238 ng\*h/mL, which would collapse every group onto its typical
+value.
+
+# Noncompartmental analysis
+
+There is no concentration-time output to analyse: the models take a dose and
+return a noncompartmental exposure directly, so the PKNCA step used for the
+time-course models in this library does not apply. The comparisons above set
+the packaged exposures against the published ones instead.
+
+# Assumptions and deviations
+
+* **Table 4 residual-error unit.** The Table 4 footnote prints the residual
+  error as "0.238 ng\*h/mL (square root sigma)" while the Methods describe an
+  additive error. An additive SD of 0.238 ng\*h/mL is about 0.02% of the 15 mg
+  AUC and roughly 10,000-fold smaller than the scatter the paper itself shows
+  (about 24% CV in Figure 3B and Supplementary Figure 2, one record per
+  subject). The maintainers read the unit label as a misprint carried over
+  from Table 2 and encode the value as a proportional error
+  (`propSd = 0.238`); a proportional error on the natural scale keeps the
+  paper's linear structural model with its intercept. The Figure 3B
+  replication above supports that reading. A query to the authors would
+  settle it.
+* **Between-subject variance on the slope.** All three models carry an
+  exponential random effect on the slope (Methods, Random-Effects Model), but
+  the paper does not report omega squared for any of them. `etalslope` is held
+  at zero. For the two dose-proportionality models this matters: their
+  individual predictions in Figure 2 lie far from the population line, so most
+  of the between-record spread was in the slope random effect and only a small
+  additive residual (44.5 ng\*h/mL, 24.5 ng/mL) remains. A stochastic
+  simulation from those two models therefore understates the spread of AUC
+  and Cmax across subjects; use them for typical values. In the UGT1A9 model
+  (one record per subject) the random effect and the residual cannot be
+  separated, and the 0.238 proportional error carries the total scatter.
+* **UGT1A9\*1b indicators.** The printed covariate equation raises both the
+  homozygous and heterozygous \*1b multipliers to the power `RS43`, where `RS43`
+  is coded 0 (9/9), 1 (10/10) and 2 (9/10). Read literally, a heterozygote
+  would receive both multipliers squared. The maintainers encode the intended
+  model with two indicators, `SNP_UGT1A9_RS3832043_HOM = (RS43 == 1)` and
+  `SNP_UGT1A9_RS3832043_HET = (RS43 == 2)`; with that encoding the packaged
+  model reproduces all ten Table S2 values.
+* **Suspension indicator.** The paper's FLG1 (suspension) and FLG2 (solution)
+  flags become `FORM_ERTUGLIFLOZIN_SUSP` and `FORM_SOLUTION`, with both 0 for the
+  tablet.
+* **Light meal only.** `FED = 1` means a light meal, the only fed condition in
+  the dose-proportionality data set; it does not describe a high-fat meal.
+* **AUCinf and AUCtau pooled.** The AUC data sets combine AUCinf after single
+  doses and AUCtau at steady state with no regimen covariate, which is
+  equivalent under linear PK. The models return one AUC for a given dose.
+* **Range of use.** The AUC intercepts are negative, so the AUC models return
+  negative values below about 0.36 mg (dose proportionality) and 0.52 mg
+  (UGT1A9). Use them within the fitted dose ranges, 0.5-300 mg and
+  2.5-100 mg.
+* **Output names.** The models return noncompartmental exposures, so their
+  outputs are named `AUC` and `Cmax` rather than `Cc`, which in this library
+  names a concentration-time output. The library has no registered name for a
+  noncompartmental-exposure output, and these names are specific to these
+  models.
+* **Bootstrap versus point estimates.** The published predicted means are
+  bootstrap means, so they differ from the point-estimate predictions by a
+  fraction of a percent (tables above).
+* **Errata.** No erratum or correction for this article was found (checked
+  2026-12-28).

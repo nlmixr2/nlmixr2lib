@@ -14,7 +14,7 @@ Lawson_2022_busulfan <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("tm50_mat")
+  paper_specific_parameters <- c("tm50_mat", "ffat_q", "ffat_v2")
 
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = FALSE),

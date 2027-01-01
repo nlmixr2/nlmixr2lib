@@ -1,0 +1,379 @@
+---
+title: "Amoxicillin and clindamycin in haemodialysis (Solli 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin and clindamycin in haemodialysis (Solli 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Solli_2023_amoxicillin"))$reference`
+* Article: <https://doi.org/10.1093/jac/dkad002>
+
+Solli 2023 is the pilot pharmacokinetic study for the PANTHEM trial
+(NCT05248620), which tests oral antibiotic prophylaxis before each
+haemodialysis (HD) session. Adults on chronic HD took a single tablet of
+amoxicillin/clavulanic acid 500/125 mg and, at least a week later, a single
+600 mg dose of clindamycin, 30, 60 or 120 min before the start of dialysis.
+Plasma was sampled at the start, midpoint and end of HD.
+
+The authors fitted one population PK model per drug in MATLAB SimBiology
+(Appendix S1): one compartment, first-order absorption and elimination,
+correlated log-normal inter-individual variability (IIV) on CL/F and V/F, no
+IIV on ka, and an additive residual error. Body weight (power function,
+reference 70 kg) and HD blood flow (on CL, reference 300 mL/min) were tested
+and not retained. The two models are independent fits and are packaged as two
+files:
+
+```{r models}
+mod_amx <- readModelDb("Solli_2023_amoxicillin")
+mod_cli <- readModelDb("Solli_2023_clindamycin")
+ui_amx <- rxode2::rxode(mod_amx)
+ui_cli <- rxode2::rxode(mod_cli)
+ui_amx$description
+ui_cli$description
+```
+
+# Population
+
+42 patients from two dialysis centres in Eastern Denmark were randomised
+(12 to the 30-min, 15 to the 60-min and 15 to the 120-min group; median age
+63.5 years, IQR 58-76; 62% male; Table 1). 71% dialysed through a central
+venous catheter and 29% through an arteriovenous fistula; HD blood flow was
+219-395 mL/min. The population PK analysis used every available
+concentration: 119 amoxicillin concentrations from 41 patients and 108
+clindamycin concentrations from 38 patients. Body weight is not tabulated.
+
+```{r population}
+str(ui_amx$population)
+str(ui_cli$population)
+```
+
+# Source trace
+
+Every value is from Table 2 of the article (reproduced as Table S2 of
+Appendix S1). IIV is reported as %CV, which Appendix S1 defines as
+`%CV = sqrt(exp(omega^2) - 1) * 100`, so `omega^2 = log(1 + CV^2)`; the
+covariance is the printed correlation times `sqrt(omega_CL^2 * omega_V^2)`.
+
+| Quantity | Amoxicillin | Clindamycin | Source |
+|---|---|---|---|
+| Structure: 1-cmt, first-order absorption and elimination | yes | yes | Methods, Appendix S1 |
+| ka (1/h) | 0.97 | 1.92 | Table 2 |
+| CL/F (L/h) | 10.3 | 14.2 | Table 2 |
+| V/F (L) | 20.6 | 57.7 | Table 2 |
+| IIV CL/F (%CV -> omega^2) | 55.1 -> 0.2651 | 64.8 -> 0.3506 | Table 2; Appendix S1 %CV formula |
+| IIV V/F (%CV -> omega^2) | 90.1 -> 0.5943 | 61.4 -> 0.3199 | Table 2; Appendix S1 %CV formula |
+| Correlation eta_V, eta_CL (-> covariance) | 0.67 -> 0.2660 | 0.60 -> 0.2009 | Table 2 |
+| IIV ka | not estimated | not estimated | Table 2 'NE' |
+| Additive residual SD (mg/L) | 1.91 | 1.50 | Table 2 |
+| Dose (mg) | 500 | 600 | Methods, Antibiotic administration |
+
+```{r omega-check}
+omega_from_cv <- function(cv_cl, cv_v, r) {
+  w_cl <- log(1 + cv_cl^2)
+  w_v <- log(1 + cv_v^2)
+  matrix(c(w_cl, r * sqrt(w_cl * w_v), r * sqrt(w_cl * w_v), w_v), 2)
+}
+stopifnot(
+  max(abs(ui_amx$omega - omega_from_cv(0.551, 0.901, 0.67))) < 1e-4,
+  max(abs(ui_cli$omega - omega_from_cv(0.648, 0.614, 0.60))) < 1e-4
+)
+```
+
+# Typical-value profiles
+
+```{r typical}
+drugs <- tibble(
+  drug = c("amoxicillin", "clindamycin"),
+  dose = c(500, 600),
+  threshold = c(2, 1)
+)
+mods <- list(amoxicillin = mod_amx, clindamycin = mod_cli)
+uis <- list(amoxicillin = ui_amx, clindamycin = ui_cli)
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.05), seq(12, 48, by = 0.5))))
+typ <- bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
+  ev <- rxode2::et(amt = drugs$dose[i], cmt = "depot") |>
+    rxode2::et(obs_times, cmt = "central")
+  s <- rxode2::rxSolve(rxode2::zeroRe(mods[[drugs$drug[i]]]), events = ev)
+  as.data.frame(s) |>
+    transmute(id = 1L, time, Cc, drug = drugs$drug[i])
+}))
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+
+# The time-zero row (Cc = 0) is kept for PKNCA below but cannot go on a log axis.
+ggplot(filter(typ, time >= 0.05, time <= 8), aes(time, Cc, colour = drug)) +
+  geom_line() +
+  geom_hline(
+    data = drugs, aes(yintercept = threshold, colour = drug),
+    linetype = "dashed"
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time after oral dose (h)", y = "Plasma concentration (mg/L)",
+    colour = NULL,
+    title = "Typical-value profiles with the prophylactic thresholds"
+  )
+```
+
+The packaged ODE solve matches the closed-form one-compartment oral solution
+`C(t) = D ka / (V (ka - k)) (exp(-k t) - exp(-ka t))`, `k = CL / V`, which the
+probability-of-target-attainment section below uses:
+
+```{r closed-form}
+conc_1cmt_oral <- function(t, dose, ka, cl, v) {
+  k <- cl / v
+  dose * ka / (v * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+}
+typ_par <- function(ui) exp(ui$theta[c("lka", "lcl", "lvc")])
+typ_cf <- typ |>
+  group_by(drug) |>
+  mutate(Cc_cf = {
+    p <- typ_par(uis[[drug[1]]])
+    conc_1cmt_oral(time, drugs$dose[drugs$drug == drug[1]], p[[1]], p[[2]], p[[3]])
+  }) |>
+  ungroup()
+stopifnot(max(abs(typ_cf$Cc - typ_cf$Cc_cf)) < 1e-4)
+```
+
+# NCA of the typical-value profiles
+
+The paper reports no NCA. For a one-compartment model with complete absorption
+of the apparent dose, `AUC(0-inf) = Dose / (CL/F)` exactly, which pins the
+clearance and dose transcription.
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(typ, Cc ~ time | drug + id)
+dose_df <- drugs |> transmute(drug, id = 1L, time = 0, amt = dose)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  select(drug, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(drugs, by = "drug") |>
+  mutate(
+    dose_over_cl = dose / vapply(drug, function(d) typ_par(uis[[d]])[[2]], numeric(1)),
+    thalf_theory = log(2) * vapply(drug, function(d) {
+      p <- typ_par(uis[[d]])
+      p[[3]] / p[[2]]
+    }, numeric(1))
+  )
+nca_tab |>
+  select(drug, cmax, tmax, aucinf.obs, dose_over_cl, half.life, thalf_theory) |>
+  rename(
+    "Drug" = drug, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (mg h/L)" = aucinf.obs, "Dose / CL (mg h/L)" = dose_over_cl,
+    "t1/2 (h)" = half.life, "log(2) V / CL (h)" = thalf_theory
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  max(abs(nca_tab$aucinf.obs / nca_tab$dose_over_cl - 1)) < 0.01,
+  max(abs(nca_tab$half.life / nca_tab$thalf_theory - 1)) < 0.01
+)
+```
+
+# Visual predictive check (Figure S5)
+
+Appendix S1 Figure S5 shows the 5th, 50th and 95th percentiles of 10,000
+simulations at 0.5, 1, 2, 3, 4, 5 and 6 h after the dose. Here 200 virtual
+patients per drug are simulated with IIV and residual error.
+
+```{r vpc}
+n_sub <- 200
+vpc_times <- c(0.5, 1, 2, 3, 4, 5, 6)
+rxode2::rxSetSeed(2023)
+vpc <- bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
+  ev <- rxode2::et(amt = drugs$dose[i], cmt = "depot") |>
+    rxode2::et(vpc_times, cmt = "central") |>
+    rxode2::et(id = seq_len(n_sub))
+  s <- rxode2::rxSolve(mods[[drugs$drug[i]]], events = ev)
+  as.data.frame(s) |>
+    transmute(id, time, Cc, sim, drug = drugs$drug[i])
+}))
+stopifnot(!anyNA(vpc$sim))
+vpc_sum <- vpc |>
+  group_by(drug, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Plasma concentration (mg/L)",
+    title = "Simulated 5th, 50th and 95th percentiles",
+    caption = "Replicates the prediction intervals of Figure S5 of Solli 2023."
+  )
+```
+
+The additive residual error is applied on the linear scale, so the lower
+percentile of the simulated observations can fall below zero, as the
+additive-error model of the paper implies.
+
+# Probability of target attainment (Tables 3 and 4)
+
+The paper sampled CL/F and V/F for 10,000 patients, computed each patient's
+concentration-time curve without residual error and counted a patient as
+attaining the target when the plasma concentration stayed above 2 mg/L
+(amoxicillin) or 1 mg/L (clindamycin) for the entire HD period, for HD starting
+30, 60 or 120 min after the dose and lasting 3, 4 or 5 h.
+
+A one-compartment oral profile rises to a single peak and then falls, so its
+minimum over the HD window is the smaller of the concentrations at the start
+and at the end of the window, and the closed form gives the exact value. The
+parameters are drawn in base R from the packaged model's typical values and
+omega matrix, which keeps the draw identical on every machine; 100,000 draws
+keep the Monte-Carlo standard error near 0.15 percentage points.
+
+```{r pta}
+pta_grid <- expand.grid(offset_min = c(30, 60, 120), hd_h = c(3, 4, 5))
+pta_drug <- function(drug, n = 1e5, seed = 20230114) {
+  ui <- uis[[drug]]
+  p <- typ_par(ui)
+  set.seed(seed)
+  eta <- matrix(rnorm(2 * n), n) %*% chol(ui$omega)
+  cl_i <- p[[2]] * exp(eta[, which(colnames(ui$omega) == "etalcl")])
+  v_i <- p[[3]] * exp(eta[, which(colnames(ui$omega) == "etalvc")])
+  dose <- drugs$dose[drugs$drug == drug]
+  thr <- drugs$threshold[drugs$drug == drug]
+  vapply(seq_len(nrow(pta_grid)), function(j) {
+    t_start <- pta_grid$offset_min[j] / 60
+    t_end <- t_start + pta_grid$hd_h[j]
+    c_min <- pmin(
+      conc_1cmt_oral(t_start, dose, p[[1]], cl_i, v_i),
+      conc_1cmt_oral(t_end, dose, p[[1]], cl_i, v_i)
+    )
+    100 * mean(c_min > thr)
+  }, numeric(1))
+}
+pta_paper <- bind_rows(
+  pta_grid |> mutate(drug = "amoxicillin", paper = c(96.0, 94.0, 75.7, 85.5, 75.7, 52.2, 62.9, 52.2, 31.9)),
+  pta_grid |> mutate(drug = "clindamycin", paper = c(99.2, 98.2, 93.7, 96.3, 93.7, 86.6, 90.4, 86.6, 77.6))
+)
+pta_cmp <- pta_paper |>
+  group_by(drug) |>
+  mutate(simulated = pta_drug(drug[1])) |>
+  ungroup() |>
+  mutate(diff = simulated - paper)
+pta_cmp |>
+  arrange(drug, offset_min, hd_h) |>
+  select(drug, offset_min, hd_h, paper, simulated, diff) |>
+  rename(
+    "Drug" = drug, "Dose-to-HD interval (min)" = offset_min,
+    "HD duration (h)" = hd_h, "PTA, paper (%)" = paper,
+    "PTA, this model (%)" = simulated, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(max(abs(pta_cmp$diff)) < 2)
+```
+
+The packaged model reproduces all 18 cells of Tables 3 and 4 to within
+`r sprintf("%.1f", max(abs(pta_cmp$diff)))` percentage points; the paper's own
+10,000-patient estimate carries a Monte-Carlo standard error of about 0.5
+points. The same sampled parameters, passed to `rxSolve()` as event-data
+columns with the random effects switched off, give the closed-form
+concentrations:
+
+```{r pta-rxsolve}
+n_chk <- 50
+set.seed(7)
+eta_chk <- matrix(rnorm(2 * n_chk), n_chk) %*% chol(ui_amx$omega)
+colnames(eta_chk) <- colnames(ui_amx$omega)
+ev_chk <- rxode2::et(amt = 500, cmt = "depot") |>
+  rxode2::et(c(0.5, 3.5, 6), cmt = "central") |>
+  rxode2::et(id = seq_len(n_chk)) |>
+  as.data.frame() |>
+  left_join(
+    data.frame(id = seq_len(n_chk), etalcl = eta_chk[, "etalcl"], etalvc = eta_chk[, "etalvc"]),
+    by = "id"
+  )
+s_chk <- rxode2::rxSolve(mod_amx, events = ev_chk, omega = NA, sigma = NA) |>
+  as.data.frame()
+p_amx <- typ_par(ui_amx)
+cf_chk <- conc_1cmt_oral(
+  s_chk$time, 500, p_amx[[1]],
+  p_amx[[2]] * exp(eta_chk[s_chk$id, "etalcl"]),
+  p_amx[[3]] * exp(eta_chk[s_chk$id, "etalvc"])
+)
+stopifnot(!anyNA(s_chk$Cc), max(abs(s_chk$Cc - cf_chk)) < 1e-4)
+```
+
+# Observed geometric mean concentrations (Figure 4)
+
+The Results report the geometric mean plasma concentration across the three
+HD samples for each randomisation group. The table sets them beside the
+typical-value model concentration averaged over the same three nominal times
+(start, midpoint and end of a 4 h session). The observed means pool patients
+whose sessions lasted 3-5 h and whose individual parameters differ from the
+typical values, so the comparison is descriptive only. The observed
+amoxicillin geometric mean is highest in the 120-min group, whereas the
+typical-value profile, which peaks about 1.4 h after the dose, gives the
+lowest mean for that group; the paper reports the observed means and the
+model separately and does not compare them.
+
+```{r geomean}
+obs_gm <- tibble(
+  drug = rep(c("amoxicillin", "clindamycin"), each = 3),
+  offset_min = rep(c(30, 60, 120), 2),
+  observed = c(5.21, 6.33, 6.92, 5.26, 4.36, 5.41)
+)
+obs_gm |>
+  rowwise() |>
+  mutate(typical = {
+    p <- typ_par(uis[[drug]])
+    tt <- offset_min / 60 + c(0, 2, 4)
+    exp(mean(log(conc_1cmt_oral(tt, drugs$dose[drugs$drug == drug], p[[1]], p[[2]], p[[3]]))))
+  }) |>
+  ungroup() |>
+  rename(
+    "Drug" = drug, "Dose-to-HD interval (min)" = offset_min,
+    "Observed geometric mean (mg/L)" = observed,
+    "Typical-value geometric mean (mg/L)" = typical
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+* **Haemodialysis is not a model element.** The paper's models have a single
+  first-order elimination; CL/F is the apparent clearance over the sampled
+  peri-dialytic window (all samples were taken during HD). The model does not
+  separate intradialytic from interdialytic clearance and should not be used
+  to predict concentrations between sessions.
+* **Covariates.** Body weight and HD blood flow were screened and not
+  retained; they are listed in `covariatesDataExcluded` for provenance
+  (`RRT_HEMODIAL_BLOOD_FLOW` is a documentation-only name, not a model input).
+* **No absorption lag.** None was estimated; the paper's Limitations note that
+  slower absorption would lower PTA for the 30-min group and raise it for the
+  120-min group.
+* **Target-attainment window.** The PTA reproduction takes the HD window to
+  start exactly 30, 60 or 120 min after the dose, as in Tables 3 and 4, and
+  excludes residual error, as the paper's Monte-Carlo description implies.
+* **Clavulanic acid** was co-administered with amoxicillin but was not
+  measured or modelled.
+* **Population.** Sex and age are reported for the 42 randomised patients;
+  the per-drug PK subsets (41 and 38 patients) are not described separately,
+  and body weight is not reported.
+* No erratum or correction to the article was found in a Europe PMC search
+  (checked 2026-12-29).

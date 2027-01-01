@@ -16,7 +16,7 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
   dosing <- c("depot", "depot_amantadine")
 
   # Viral life-cycle state with no canonical analogue in
-  # inst/references/compartment-names.md (`target`, `infected` and `virus` are
+  # data-raw/registers/compartments/ (`target`, `infected` and `virus` are
   # canonical); the amantadine PK states carry a sibling-drug suffix that is
   # not registered as a metabolite suffix.
   paper_specific_compartments <- c(
@@ -95,7 +95,7 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     label("OP dissolution (delay) rate constant from depot to transit1, K1a (1/h)") # Table S2: K1a = 6.412
     lka <- log(0.3652)
     label("OP absorption rate constant from transit1 to central, K1b (1/h)") # Table S2: K1b = 0.3652
-    lkm <- log(1.768)
+    lk_central_central_oselcarb <- log(1.768)
     label("OP to OC first-order conversion rate constant, K2 (1/h)") # Table S2: K2 = 1.768
     lcl <- log(78060)
     label("Apparent OP clearance, CLOP (mL/h)") # Table S2: CLOP = 78060
@@ -126,13 +126,13 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     # ==================================================================
     # Virus life-cycle module -- Li 2014 Supplementary Table S2, -IM value.
     # ==================================================================
-    lbeta <- log(4.74e-6)
+    lkinfect <- log(4.74e-6)
     label("Epithelial cell infection rate constant, K11 (1/(TCID50/mL)/h)") # Table S2: K11 = 4.74*10-6 (-IM)
     lktr_eclipse <- log(0.11661)
     label("Eclipse-phase transition rate constant to virus-producing cells, K13 (1/h)") # Table S2: K13 = 0.11661 (-IM)
-    ldelta <- log(0.35438)
+    lkdeath_infected <- log(0.35438)
     label("Death rate constant of virus-producing cells, K14 (1/h)") # Table S2: K14 = 0.35438 (-IM)
-    lp_virus <- log(0.000933)
+    lprod_virus <- log(0.000933)
     label("Virus release rate per virus-producing cell, K16 ((TCID50/mL)/cell/h)") # Table S2: K16 = 0.000933 (-IM)
     lkel_virus <- log(0.31658)
     label("Free-virus elimination rate constant, K18 (1/h)") # Table S2: K18 = 0.31658 (-IM)
@@ -152,7 +152,7 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
   model({
     ktr <- exp(lktr)
     ka <- exp(lka)
-    km <- exp(lkm)
+    k_central_central_oselcarb <- exp(lk_central_central_oselcarb)
     cl <- exp(lcl)
     vc <- exp(lvc)
     cl_oselcarb <- exp(lcl_oselcarb)
@@ -163,10 +163,10 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     vc_amantadine <- exp(lvc_amantadine)
     ic50_oselcarb <- exp(lic50_oselcarb)
     ic50_amantadine <- exp(lic50_amantadine)
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     ktr_eclipse <- exp(lktr_eclipse)
-    delta <- exp(ldelta)
-    p_virus <- exp(lp_virus)
+    kdeath_infected <- exp(lkdeath_infected)
+    prod_virus <- exp(lprod_virus)
     kel_virus <- exp(lkel_virus)
 
     # ------------------------------------------------------------------
@@ -175,8 +175,8 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     # ------------------------------------------------------------------
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ka * transit1
-    d/dt(central) <- ka * transit1 - km * central - cl / vc * central
-    d/dt(central_oselcarb) <- km * central - cl_oselcarb / vc_oselcarb * central_oselcarb
+    d/dt(central) <- ka * transit1 - k_central_central_oselcarb * central - cl / vc * central
+    d/dt(central_oselcarb) <- k_central_central_oselcarb * central - cl_oselcarb / vc_oselcarb * central_oselcarb
     d/dt(depot_amantadine) <- -ktr_amantadine * depot_amantadine
     d/dt(transit1_amantadine) <- ktr_amantadine * depot_amantadine - ka_amantadine * transit1_amantadine
     d/dt(central_amantadine) <- ka_amantadine * transit1_amantadine - cl_amantadine / vc_amantadine * central_amantadine
@@ -193,10 +193,10 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     # ------------------------------------------------------------------
     # Virus life-cycle module -- Table S1 (model without immune systems).
     # ------------------------------------------------------------------
-    d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - inh_replication * ktr_eclipse * eclipse
-    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- inh_release * p_virus * infected - kel_virus * virus
+    d/dt(target) <- -kinfect * virus * target
+    d/dt(eclipse) <- kinfect * virus * target - inh_replication * ktr_eclipse * eclipse
+    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- inh_release * prod_virus * infected - kel_virus * virus
 
     target(0) <- target0
     virus(0) <- virus0

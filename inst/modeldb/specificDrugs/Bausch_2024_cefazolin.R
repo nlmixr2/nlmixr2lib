@@ -114,9 +114,9 @@ Bausch_2024_cefazolin <- function() {
     # legend gloss is a leftover from the earlier kd-only variant that
     # Table S3 shows the authors tried and rejected.
     # ----------------------------------------------------------------
-    e_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance (unitless)")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
-    e_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution (unitless)")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
-    e_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS (unitless)") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
+    cov_crcl_cl <- 1.2;        label("Exponent on (CRCL / 80.1634) for unbound clearance (unitless)")            # Table S2 GFR_CL = 1.2 [5.0% RSE]; bootstrap median 1.2, 95% CI 0.9-1.4
+    cov_wt_vc   <- fixed(1.0); label("Exponent on (WT / 70) for unbound volume of distribution (unitless)")      # Table S2 "Weight_V (fixed)" = 1.0; no RSE, bootstrap n/a
+    cov_alb_ns  <- 2.4;        label("Exponent on (ALB / 24.0844) for the non-saturable constant NS (unitless)") # Table S2 Albumin_NS = 2.4 [12.0% RSE]; bootstrap median 2.8, 95% CI 1.8-3.9
 
     # ----------------------------------------------------------------
     # Inter-individual variability (Bausch 2024 Supplementary Table S2,
@@ -168,7 +168,7 @@ Bausch_2024_cefazolin <- function() {
     # suffix-free name; Cu (unbound) takes the per-output suffix.
     # ----------------------------------------------------------------
     propSd    <- 0.2; label("Proportional residual SD on total concentration Cc (fraction)")    # Table S2 Residual error, Proportional (b), Total = 0.2 [8.33% RSE]; bootstrap 95% CI 0.1-0.2
-    propSd_Cu <- 0.2; label("Proportional residual SD on unbound concentration Cu (fraction)")  # Table S2 Residual error, Proportional (b), Unbound = 0.2 [7.79% RSE]; bootstrap 95% CI 0.2-0.3
+    propSd_Cc_unbound <- 0.2; label("Proportional residual SD on unbound concentration Cu (fraction)")  # Table S2 Residual error, Proportional (b), Unbound = 0.2 [7.79% RSE]; bootstrap 95% CI 0.2-0.3
   })
 
   model({
@@ -187,15 +187,15 @@ Bausch_2024_cefazolin <- function() {
     #    creatinine-clearance power term and its occasion-specific IOV
     #    eta but no IIV eta; V carries the weight power term (exponent
     #    fixed at 1) and its IIV eta.
-    cl <- exp(lcl + iov_cl) * (CRCL / 80.1634)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + iov_cl) * (CRCL / 80.1634)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 3. Albumin-binding constants. Bmax carries IIV; NS carries the
     #    albumin power term and its occasion-specific IOV eta; kd is a
     #    typical value with no random effect and no covariate.
     bmax_pb <- exp(lbmax_pb + etalbmax_pb)
     kd_pb   <- exp(lkd_pb)
-    ns_pb   <- exp(lns_pb + iov_ns) * (ALB / 24.0844)^e_alb_ns
+    ns_pb   <- exp(lns_pb + iov_ns) * (ALB / 24.0844)^cov_alb_ns
 
     # 4. Micro-constant. Elimination acts on the unbound concentration,
     #    CL * Cu = (CL / V) * central, so the amount kinetics stay
@@ -214,11 +214,11 @@ Bausch_2024_cefazolin <- function() {
     #       Ctotal = Cunbound + Cbound
     #    Both Cc and Cu are measured endpoints in the joint model, each
     #    with its own proportional residual error.
-    Cu <- central / vc
-    Cb <- bmax_pb * Cu / (kd_pb + Cu) + ns_pb * Cu
-    Cc <- Cu + Cb
+    Cc_unbound <- central / vc
+    Cb <- bmax_pb * Cc_unbound / (kd_pb + Cc_unbound) + ns_pb * Cc_unbound
+    Cc <- Cc_unbound + Cb
 
     Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

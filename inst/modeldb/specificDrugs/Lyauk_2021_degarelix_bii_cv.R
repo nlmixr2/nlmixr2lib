@@ -57,7 +57,7 @@ Lyauk_2021_degarelix_bii_cv <- function() {
     label("Baseline BII (unitless)") # Table III BII-A 'Baseline' = 6.7 (RSE 2.1%)
     pmax <- -1.5
     label("Placebo effect, constant from day 0 (unitless)") # Table III BII-A 'Placebo effect' = -1.5 (RSE 19.2%)
-    e_on_treatment_bii <- -0.577
+    cov_on_treatment_bii <- -0.577
     label("Offset degarelix effect from day 0 (unitless)") # Table III BII-A 'Drug effect' = -0.577 (RSE 56%)
     addSd <- 1.47
     label("Additive residual error SD (unitless)") # Table III BII-A residual 'Additive' = 147% -> SD 1.47
@@ -76,7 +76,7 @@ Lyauk_2021_degarelix_bii_cv <- function() {
     pl <- 0
     drug <- 0
     if (t > 0) pl <- pmax_i
-    if (ON_TREATMENT == 1 && t > 0) drug <- e_on_treatment_bii
+    if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_bii
 
     bii <- rbase_i + pl + drug
     bii ~ add(addSd)

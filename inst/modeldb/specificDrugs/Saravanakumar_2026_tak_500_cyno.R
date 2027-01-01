@@ -61,6 +61,8 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     mdar = "Mean drug-to-antibody ratio fixed at 4.6 (Table 2)."
   )
 
+  paper_specific_parameters <- c("lpow_receptor_occupancy")
+
   ini({
     # PK parameters -- Saravanakumar 2026 Table 2 'NLME estimates'.
     lvc <- log(0.113); label("Central volume of distribution (L)") # Table 2 'TV (Vc), L' 0.113 (%CV 4)
@@ -79,7 +81,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     lrbase_ro <- log(7); label("Baseline (assay background) CCR2 receptor occupancy, RO0 (%)") # Table 2 'TV (RO_base), %' 7 (%CV 8)
     lemax_ro <- log(59); label("Maximal drug-induced CCR2 receptor occupancy above baseline, ROmax (%)") # Table 2 'TV (ROmax), %' 59 (%CV 6)
     lec50 <- log(5.31); label("Total-antibody concentration giving half of ROmax, EC50 (nM)") # Table 2 'TV (EC50), nM' 5.31 (%CV 20)
-    lgamma <- log(1.24); label("Power exponent r on the drug-induced receptor-occupancy fraction driving monocyte exit (unitless)") # Table 2 'TV (r)' 1.24 (%CV 35)
+    lpow_receptor_occupancy <- log(1.24); label("Power exponent r on the drug-induced receptor-occupancy fraction driving monocyte exit (unitless)") # Table 2 'TV (r)' 1.24 (%CV 35)
 
     # IIV -- Table 2 'Intersubject variability, eta' column, read as the
     # Phoenix Omega variance x 100 (see the vignette for the evidence).
@@ -108,7 +110,7 @@ Saravanakumar_2026_tak_500_cyno <- function() {
     rbase_ro <- exp(lrbase_ro)
     emax_ro <- exp(lemax_ro)
     ec50 <- exp(lec50)
-    gamma <- exp(lgamma)
+    pow_receptor_occupancy <- exp(lpow_receptor_occupancy)
 
     # Equations 1-4: Michaelis-Menten elimination of each antibody species,
     # saturated by the SUM of conjugated and deconjugated antibody (amounts).
@@ -129,8 +131,8 @@ Saravanakumar_2026_tak_500_cyno <- function() {
 
     # Equations 11-12: monocyte trafficking out of and back into the
     # circulation. The periphery holds no drug-displaced monocytes at baseline.
-    d/dt(mono) <- k21_mono * mono_periph - k12_mono * ro_frac^gamma * mono
-    d/dt(mono_periph) <- k12_mono * ro_frac^gamma * mono - k21_mono * mono_periph
+    d/dt(mono) <- k21_mono * mono_periph - k12_mono * ro_frac^pow_receptor_occupancy * mono
+    d/dt(mono_periph) <- k12_mono * ro_frac^pow_receptor_occupancy * mono - k21_mono * mono_periph
     mono(0) <- rbase_mono
     mono_periph(0) <- 0
 

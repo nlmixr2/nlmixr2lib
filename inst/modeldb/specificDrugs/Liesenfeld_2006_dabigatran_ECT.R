@@ -142,7 +142,7 @@ Liesenfeld_2006_dabigatran_ECT <- function() {
     lslope_inf <- log(0.268);           label("Final slope of the ECT-concentration line at time infinity, SLO_F (s/(ng/mL))")               # Liesenfeld 2006 Table 3 (RSE 1.49%)
     lkm        <- log(0.617 / 24);      label("Exponential decay rate constant of the slope, KM (1/h)")                                        # Liesenfeld 2006 Table 3 (KM = 0.617 day^-1; table-unit transcription error -- see file comment, RSE 13.55%)
     let50      <- log(2.86 * 24);       label("Time at which baseline ECT decreases by 50%, ET50 (h)")                                         # Liesenfeld 2006 Table 3 (ET50 = 2.86 days, RSE 13.50%)
-    emba       <- 0.175;                label("Maximum fractional decrease in baseline ECT over time, EM_BA (unitless)")                       # Liesenfeld 2006 Table 3 (RSE 6.46%)
+    imax_time_rbase       <- 0.175;                label("Maximum fractional decrease in baseline ECT over time, EM_BA (unitless)")                       # Liesenfeld 2006 Table 3 (RSE 6.46%)
 
     # =================================================================
     # Inter-individual variability (Liesenfeld 2006 Table 3). Per the
@@ -203,7 +203,7 @@ Liesenfeld_2006_dabigatran_ECT <- function() {
     km        <- exp(lkm)
     et50      <- exp(let50)
 
-    rbase_t <- rbase * (1 - emba * t / (et50 + t))                       # Eq. 3
+    rbase_t <- rbase * (1 - imax_time_rbase * t / (et50 + t))                       # Eq. 3
     slope_t <- slope_inf + (slope0 - slope_inf) * exp(-km * t)           # Eq. 5
 
     ECT <- rbase_t + slope_t * Cc                                        # Eq. 2

@@ -3,14 +3,14 @@
 #' Internal register of canonical parameter, compartment, covariate, and
 #' residual-error names used by [checkModelConventions()]. The canonical
 #' covariate, parameter, and compartment / metabolite-suffix lists are parsed
-#' at runtime from `inst/references/covariate-columns.md`,
-#' `inst/references/parameter-names.md`, and
-#' `inst/references/compartment-names.md`
+#' at runtime from `data-raw/registers/covariates/`,
+#' `data-raw/registers/parameters/`, and
+#' `data-raw/registers/compartments/`
 #' (installed as `system.file("references", "<file>.md", package = "nlmixr2lib")`),
 #' so the markdown registers remain the single authoritative sources.
 #' The static list below retains only structural regex constants and the
 #' deprecation lists. Remaining fields mirror
-#' `vignettes/create-model-library.Rmd` and the `inst/references/*.md` registers.
+#' `vignettes/create-model-library.Rmd` and the `data-raw/registers/` registers.
 #'
 #' @keywords internal
 #' @noRd
@@ -258,7 +258,7 @@
   # bact_intermediate_resistant1/2), and
   # Mahadevan_2026_polymyxinB_meropenem_fosfomycin_* (three-drug, e.g.
   # bact_intermediate_resistant_resistant1/2). The scheme is documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
   bacterialSubpopRegex = "^bact_(susceptible|intermediate|resistant)(_(susceptible|intermediate|resistant))*[0-9]*$",
   # Intracellular drug / active-metabolite pools inside red blood cells,
   # carried as ODE states in concentration units (e.g. umol/L). Named
@@ -272,7 +272,7 @@
   # COUNT pool (cells/L), not an intracellular drug concentration.
   # Founding examples: Gebhard_2023_methotrexate,
   # Gebhard_2023_mercaptopurine, Gebhard_2023_mercaptopurine_anc.
-  # Documented in inst/references/compartment-names.md.
+  # Documented in data-raw/registers/compartments/_preamble.md.
   rbcCompartmentRegex = "^rbc_[a-z0-9]+$",
   # Method-of-lines spatial discretisation slabs of a single tissue.
   # rxode2 solves ODEs only, so a paper that writes transport through a
@@ -287,7 +287,7 @@
   # the slab count is a per-model numerical choice. Founding example:
   # Salehi_2025_nicotine_pbpk (buccal_slab1..buccal_slab20 across a
   # 1.75 mm effective buccal epithelium). Documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/_preamble.md.
   slabCompartmentRegex = "^[a-z][a-z_]*_slab[0-9]+$",
   # Vessel-branching generations of an organ's vasculature. A PBPK model
   # that resolves each organ's vascular tree into the N generations of a
@@ -299,7 +299,7 @@
   # by regex because the generation count is a per-model choice of tree
   # depth. Founding example: Glass_2022_icam1Nanoparticle_branched_mouse
   # (32 generations x 7 organs). Documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/_preamble.md.
   vascularGenerationRegex = "^[a-z][a-z_]*_(vas|ec)_gen[0-9]+$",
   observationVar = "Cc",
   # Canonical PD-output form for a landmark exposure-response model whose
@@ -314,10 +314,10 @@
   # slabCompartmentRegex precedent above, because the endpoint token is a
   # per-paper clinical definition rather than a member of a closed set.
   # Enumerating it drifted in practice: 31 names had been registered
-  # one-per-paper in compartment-names.md while 9 more were in use
+  # one-per-paper in data-raw/registers/compartments/ while 9 more were in use
   # unregistered, so every new landmark-ER extraction carried a spurious
   # "not canonical" warning until someone hand-added its endpoint.
-  # Per-endpoint H3 entries in inst/references/compartment-names.md remain
+  # Per-endpoint H3 entries in data-raw/registers/compartments/ remain
   # the place to document what an endpoint MEANS (and how it differs from
   # a same-named concentration state); the checker simply no longer gates
   # on that documentation existing.
@@ -327,7 +327,7 @@
   # not one -- renaming would also break the units$concentration metadata
   # these models rely on. Maintainer ruling 2026-09-11.
   # Founding example: Shin_2014_sevoflurane (prob_roc, the entry that
-  # founded the shape). Documented in inst/references/compartment-names.md.
+  # founded the shape). Documented in data-raw/registers/compartments/_preamble.md.
   # Each underscore must separate non-empty lowercase tokens, so a trailing
   # underscore or a doubled `__` is rejected rather than quietly canonical.
   probOutputRegex = "^prob_[a-z](_?[a-z0-9]+)*$",
@@ -340,12 +340,76 @@
   # not a deviant SD name.
   residualError = c("propSd", "addSd", "expSd", "powExp"),
   transformPrefixes = c("l", "logit", "probit"),
-  # Covariate-effect names match e_<cov>(_<continuation>)+_<param>.
+  # A Greek letter, or the abbreviation papers and control streams write for
+  # it, is a paper's symbol and not a name: see .greekLedName().
+  greekLetterTokens = c(
+    "alpha",
+    "alfa",
+    "beta",
+    "gamma",
+    "gam",
+    "delta",
+    "epsilon",
+    "eps",
+    "zeta",
+    "theta",
+    "kappa",
+    "lambda",
+    "lam",
+    "mu",
+    "rho",
+    "sigma",
+    "tau",
+    "phi",
+    "psi",
+    "omega"
+  ),
+  # Names biology itself writes with a leading Greek letter: an analyte, a
+  # cell, a receptor, a protein chain. Matched whole or before `_`.
+  greekLedNames = c(
+    "alfacalcidol",
+    "alpha_agonist",
+    "alpha_blocker",
+    "alpha_fetoprotein",
+    "alpha_glucosidase",
+    "alpha_secretase",
+    "alpha_synuclein",
+    "alpha_toxin",
+    "alpha1_acid",
+    "alpha1_antitrypsin",
+    "alpha2_agonist",
+    "beta_agonist",
+    "beta_amyloid",
+    "beta_blocker",
+    "beta_catenin",
+    "beta_cell",
+    "beta_glucuronidase",
+    "beta_hcg",
+    "beta_lactam",
+    "beta_lactamase",
+    "beta_secretase",
+    "beta2_agonist",
+    "beta2_microglobulin",
+    "betaine",
+    "delta_opioid",
+    "delta9_thc",
+    "deltamethrin",
+    "gamma_globulin",
+    "gamma_gt",
+    "gamma_secretase",
+    "kappa_light",
+    "kappa_opioid",
+    "lambda_light",
+    "mu_opioid",
+    "sigma_receptor",
+    "tau_protein"
+  ),
+  # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.
   # The pattern accepts up to 6 underscore-separated tokens after the
-  # leading "e_" to accommodate compound covariates (RACE_BLACK,
+  # leading "cov_" to accommodate compound covariates (RACE_BLACK,
   # ADA_POSITIVE, FORM_CHO_PHASE2). Semantic interpretation of the
   # trailing tokens is handled by .classifyCovEffect().
-  covEffectPattern = "^e_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$",
+  covEffectPattern = "^cov_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$",
   # Lowercase paper / payload names allowed as a third-token suffix on
   # parameters and compartments for a non-parent species. The set is
   # extended whenever a new ADC payload, target binding partner, or
@@ -742,26 +806,28 @@
   # Third-token suffixes for the two coefficients of a power-function
   # body-weight-dependent exponent (BDE) on a covariate effect, where the
   # exponent itself varies with the covariate:
-  #   cl <- tvcl * (WT / ref)^((e_wt_cl_bdecoef * WT)^e_wt_cl_bdeexp)
+  #   cl <- tvcl * (WT / ref)^((cov_wt_cl_bdecoef * WT)^cov_wt_cl_bdeexp)
   # `bdecoef` is the coefficient a (1 / covariate units) and `bdeexp` the
   # power b (unitless) of Admiraal 2019 alemtuzumab Eq. 7. Distinct from a
-  # fixed exponent `e_wt_cl`, and from the sigmoidal Emax-type BDE of
+  # fixed exponent `cov_wt_cl`, and from the sigmoidal Emax-type BDE of
   # Wang 2013 morphine, which has four parameters (`lkmin`, `lkdec`,
   # `lkhal`, `lhill`). Maintainer ruling.
   bdeShapeTokens = c("bdecoef", "bdeexp"),
   # Stratum levels of a subgroup-stratified typical value (`lcl_female`,
   # `lvc_iv`, `lcl_hcc`) or residual error (`propSd_Cc_iv`); see the
-  # "Stratum-suffixed parameters" section of parameter-names.md. Besides the
+  # "Stratum-suffixed parameters" section of data-raw/registers/parameters/_preamble.md. Besides the
   # `stratum-level` entries of that register, a level is the lower-cased
   # remainder of a registered indicator covariate in one of these families
   # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`,
-  # CONMED_AZITHROMYCIN -> `azithromycin`), so a ratified tumour type, route,
-  # study or comedication is a level without a second entry.
+  # CONMED_AZITHROMYCIN -> `azithromycin`, STUDYARM_ESKD -> `eskd`), so a
+  # ratified tumour type, route, study, comedication or trial arm is a level
+  # without a second entry.
   stratumCovariateFamilies = c(
     route = "ROUTE_",
     tumour = "TUMTP_",
     study = "STUDY_",
-    comedication = "CONMED_"
+    comedication = "CONMED_",
+    studyarm = "STUDYARM_"
   ),
   # Levels that are indices rather than names: paper-local studies `study1`,
   # `study34`, `study2b`, pooled phases `phase1`, `phase12`, the latent
@@ -794,30 +860,30 @@
 
   # Exact parameter names retired by issues #474-#477, mapped to their
   # replacement. Each was a spelling that defeated name-based discovery:
-  # a consumer looking for allometric exponents by `e_wt_*`, for logit-scale
+  # a consumer looking for allometric exponents by `cov_wt_*`, for logit-scale
   # bioavailability, or for TMDD constants by case-normalised stems would
   # silently miss these models. Keeping the map here (rather than in prose)
   # means `checkModelConventions()` reports an error-severity issue if one
   # reappears, and `buildModelDb()` aborts on it (see
   # `.conventionErrorsStopIfAny`) rather than merely printing a count.
   renamedParameters = c(
-    # #474 allometric exponents -> e_wt_<param>
-    allo_cl = "e_wt_cl",
-    allo_q = "e_wt_q",
-    allo_vc = "e_wt_vc",
-    allovc = "e_wt_vc",
-    allovp = "e_wt_vp",
+    # #474 allometric exponents -> cov_wt_<param>
+    allo_cl = "cov_wt_cl",
+    allo_q = "cov_wt_q",
+    allo_vc = "cov_wt_vc",
+    allovc = "cov_wt_vc",
+    allovp = "cov_wt_vp",
     # `allo_v` survived the #474 sweep because it is spelled with a bare `v`
     # rather than `vc` / `vp`. Retired 2026-09-09. The replacement depends on
-    # what the exponent actually drives: `e_<cov>_vc` for a single volume,
-    # `e_<cov>_vc_vp` for a shared one (the established name even when three
+    # what the exponent actually drives: `cov_<cov>_vc` for a single volume,
+    # `cov_<cov>_vc_vp` for a shared one (the established name even when three
     # volumes share it), and the covariate is not always WT -- the retired uses
     # included FFM and LBM. A model() DERIVED MULTIPLIER that merely raises a
     # ratio to an already-canonical exponent is not this parameter at all and
     # takes `allom_v`.
-    allo_v = "e_wt_vc / e_wt_vc_vp (or e_ffm_/e_lbm_ per the driving covariate); a derived multiplier is allom_v",
-    dCLdWT = "e_wt_cl",
-    dVdWT = "e_wt_vc",
+    allo_v = "cov_wt_vc / cov_wt_vc_vp (or cov_ffm_/cov_lbm_ per the driving covariate); a derived multiplier is allom_v",
+    dCLdWT = "cov_wt_cl",
+    dVdWT = "cov_wt_vc",
     # #475 logit-scale fractions: F vs absorption-pathway split
     logitf1 = "logitfdepot (bioavailability) or logitffo/logitfburst (pathway split)",
     logitfr = "logitffo (first-order arm) or logitfburst (burst/rapid-release)",
@@ -888,6 +954,12 @@
     # assayed matrix with its own cross-validated assay. Founding example:
     # Shenje_2019_prednisolone_pericardial.R.
     "pericardial fluid",
+    # Airway secretions recovered by endotracheal suctioning in intubated
+    # patients, weighed and homogenised before assay (concentration per gram
+    # of aspirate). Distinct from epithelial lining fluid and from lavage: no
+    # liquid is instilled, and the source papers treat it as a separate matrix.
+    # Founding example: Gregoire_2026_amikacin_tracheal.R.
+    "tracheal aspirate",
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
@@ -951,7 +1023,7 @@
   # A covariateData `units` value is a unit alone, or one of these tokens
   # for a dimensionless quantity. Ranges, scale definitions, coding
   # conventions and provenance belong in `notes`. The set is documented in
-  # the "Units" section of inst/references/covariate-columns.md, and a test
+  # the "Units" section of data-raw/registers/covariates/_preamble.md, and a test
   # holds the two lists equal.
   covariateUnitTokens = c(
     "(binary)",
@@ -1040,7 +1112,7 @@
 
   # Vocabulary of the unit slot that ends every ini() label (R/labelUnits.R).
   # The grammar and the reasons behind each list are in the "Parameter label
-  # units" section of inst/references/parameter-names.md.
+  # units" section of data-raw/registers/parameters/_preamble.md.
   #
   # The written value when the source does not give a unit.
   labelUnitNotStated = "not stated",
@@ -1066,6 +1138,7 @@
     "V",
     "A",
     "Pa",
+    "N",
     "Hz",
     "cal",
     "J",
@@ -1118,6 +1191,8 @@
     "particles",
     "organism",
     "organisms",
+    "punch",
+    "punches",
     "genome",
     "genomes",
     "vg",
@@ -1150,231 +1225,11 @@
 # .nlmixr2libConventionsStatic above; they are parsed at runtime from
 # the markdown registers in inst/references and merged into the
 # returned object by .nlmixr2libConventions(): pkParams, pkBareParams,
-# and paperNamedParams come from parameter-names.md; compartments and
-# registeredMetabolites come from compartment-names.md; and
-# canonicalCovariates comes from covariate-columns.md.
-
-# The `- **Type:**` field of every inst/references/*.md register is a bare
-# routing token optionally followed by a parenthetical that QUALIFIES it:
-# `continuous (semantically ordinal but treated as continuous in the covariate
-# model)` is a `continuous` covariate. The token is what the canonical lists
-# are keyed on and it is matched with identical() everywhere it is consumed --
-# .namesByType(), and the `name \r type` duplicate key in
-# checkModelConventions.R -- so a qualifier left attached does not merely look
-# untidy, it drops the entry out of the canonical list with no warning
-# anywhere.
-#
-# Four functions read this field: .parseCovariateColumns() and
-# .parseTypedNamesMd() below, checkNamingRegisters.R::.parseRegister(), and
-# checkModelConventions.R::.referenceRegisterBlocks(). They are kept honest by
-# all calling this one splitter rather than by four copies of the same regex
-# agreeing -- three of them had already drifted apart once.
-.splitRegisterType <- function(x) {
-  if (length(x) != 1L || is.na(x)) {
-    return(list(type = NA_character_, qualifier = ""))
-  }
-  raw <- trimws(x)
-  m <- regmatches(raw, regexec("\\((.*)\\)\\s*$", raw))[[1]]
-  list(
-    type = trimws(sub("\\s*\\(.*$", "", raw)),
-    qualifier = if (length(m) == 2) trimws(m[[2]]) else ""
-  )
-}
+# and paperNamedParams come from data-raw/registers/parameters/; compartments and
+# registeredMetabolites come from data-raw/registers/compartments/; and
+# canonicalCovariates comes from data-raw/registers/covariates/.
 
 .covariateRegisterCache <- new.env(parent = emptyenv())
-
-.covariateColumnsPath <- function() {
-  p <- system.file("references", "covariate-columns.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/covariate-columns.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-#' Parse the canonical covariate register from covariate-columns.md.
-#'
-#' Walks the Markdown register and extracts one entry per H3 heading
-#' (`### NAME (**...**)`). For each entry, captures the `Units`, `Type`,
-#' `Scope`, `Source aliases`, and `Example models` fields. Aliases whose
-#' backticked content is not a bare R identifier (e.g. `DVID = "study1"`)
-#' are skipped. Example-model tokens are accepted as backticked file names
-#' ending in `.R`; the `.R` suffix is stripped so the value matches the
-#' bare model function name used throughout the rest of the package.
-#'
-#' A `Type` written with a trailing parenthetical is split: the leading token
-#' becomes `type` and the parenthetical text becomes `typeQualifier`. All four
-#' readers of that field split it the same way -- this function,
-#' `.parseTypedNamesMd()`, `checkNamingRegisters.R::.parseRegister()` and
-#' `checkModelConventions.R::.referenceRegisterBlocks()` -- so they cannot
-#' drift apart on it.
-#'
-#' @param path Path to the markdown file.
-#' @return A named list keyed by canonical name. Each entry is a list with
-#'   `units`, `type` (a bare routing token such as `"continuous"`),
-#'   `typeQualifier` (the trailing parenthetical of the `Type` field, or `""`
-#'   when there is none), `scope` (one of `"general"` / `"specific"` / `NA`),
-#'   `aliases` (character vector of alias names), and `example_models`
-#'   (character vector of model function names).
-#' @keywords internal
-#' @noRd
-.parseCovariateColumns <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  # Accumulate into an explicit environment rather than using `<<-` from the
-  # inner flush() closure: environments have reference semantics, so a plain
-  # `<-` into `acc` mutates the shared accumulator. `<<-` walks the lexical
-  # scope chain at run time, which is hard to review and easy to break by
-  # moving code between scopes (lintr assignment_linter flags it).
-  acc <- new.env(parent = emptyenv())
-  acc$entries <- list()
-  current <- NULL
-  state <- "idle"
-
-  flush <- function() {
-    if (is.null(current)) {
-      return(invisible())
-    }
-    for (nm in current$names) {
-      acc$entries[[nm]] <- list(
-        units = current$units %||% "",
-        type = current$type %||% "",
-        typeQualifier = current$typeQualifier %||% "",
-        scope = current$scope %||% NA_character_,
-        aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character(),
-        titre = isTRUE(current$titre)
-      )
-    }
-  }
-
-  aliasRegex <- "^\\s*-\\s*`([^`]+)`"
-  identRegex <- "^[A-Za-z_][A-Za-z0-9_]*$"
-  modelFileRegex <- "^[A-Za-z_][A-Za-z0-9_-]*\\.R$"
-
-  extractBacktickedModels <- function(text) {
-    toks <- regmatches(text, gregexpr("`([^`]+)`", text))[[1]]
-    models <- character()
-    for (tok in toks) {
-      inner <- gsub("`", "", tok)
-      if (grepl(modelFileRegex, inner)) {
-        models <- c(models, sub("\\.R$", "", inner))
-      }
-    }
-    models
-  }
-
-  for (line in lines) {
-    if (startsWith(line, "## ") && !startsWith(line, "### ")) {
-      flush()
-      current <- NULL
-      state <- "idle"
-      next
-    }
-    if (startsWith(line, "### ")) {
-      flush()
-      heading <- sub("^###\\s+", "", line)
-      heading <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", heading)
-      nms <- trimws(strsplit(heading, ",")[[1]])
-      nms <- nms[grepl(identRegex, nms)]
-      current <- list(names = nms, aliases = character(), example_models = character())
-      state <- "header"
-      next
-    }
-    if (is.null(current)) {
-      next
-    }
-
-    m <- regmatches(line, regexec("^- \\*\\*Units:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      current$units <- trimws(m[[2]])
-      state <- "header"
-      next
-    }
-    m <- regmatches(line, regexec("^- \\*\\*Type:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      # `WHO_PS` is written `continuous (semantically ordinal but treated as
-      # continuous in the covariate model)` and is a `continuous` covariate;
-      # see .splitRegisterType() for why the token has to stand alone.
-      sp <- .splitRegisterType(m[[2]])
-      current$type <- sp$type
-      current$typeQualifier <- sp$qualifier
-      state <- "header"
-      next
-    }
-    m <- regmatches(line, regexec("^- \\*\\*Scope:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      scope_raw <- tolower(trimws(sub("\\.$", "", m[[2]])))
-      if (scope_raw %in% c("general", "specific")) {
-        current$scope <- scope_raw
-      }
-      state <- "header"
-      next
-    }
-    # `Titre: yes` marks a dilution-titre covariate; each model using it must
-    # state the value an antibody-negative record carries
-    # (`covariateData[[...]]$negative_value`).
-    m <- regmatches(line, regexec("^- \\*\\*Titre:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      current$titre <- grepl("^yes\\b", tolower(trimws(m[[2]])))
-      state <- "header"
-      next
-    }
-    if (grepl("^- \\*\\*Source aliases:\\*\\*", line)) {
-      state <- "aliases"
-      after <- sub("^- \\*\\*Source aliases:\\*\\*\\s*", "", line)
-      # "none", "none known", "none;"-style declarations have no aliases.
-      if (grepl("^none\\b", after, ignore.case = TRUE)) {
-        next
-      }
-      # Capture inline aliases up to the first em-dash prose separator.
-      after <- strsplit(after, "\\s+\u2014\\s+", perl = TRUE)[[1]][1]
-      inline <- regmatches(after, gregexpr("`([^`]+)`", after))[[1]]
-      for (tok in inline) {
-        inner <- gsub("`", "", tok)
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-      }
-      next
-    }
-    if (grepl("^- \\*\\*Example models:\\*\\*", line)) {
-      state <- "example_models"
-      after <- sub("^- \\*\\*Example models:\\*\\*\\s*", "", line)
-      current$example_models <- c(current$example_models, extractBacktickedModels(after))
-      next
-    }
-
-    if (state == "aliases") {
-      m <- regmatches(line, regexec(aliasRegex, line))[[1]]
-      if (length(m) == 2) {
-        inner <- m[[2]]
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-
-    if (state == "example_models") {
-      # Continuation bullet lines in a multi-line Example-models list.
-      if (grepl("^\\s+-\\s", line)) {
-        current$example_models <- c(current$example_models, extractBacktickedModels(line))
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-  }
-  flush()
-  acc$entries
-}
 
 .loadCanonicalCovariates <- function(force = FALSE) {
   if (!force && !is.null(.covariateRegisterCache$canonical)) {
@@ -1385,166 +1240,6 @@
   # The alias map is derived from these entries, so it goes stale with them.
   .covariateRegisterCache$aliasMap <- NULL
   entries
-}
-
-.parameterNamesPath <- function() {
-  p <- system.file("references", "parameter-names.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/parameter-names.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-.compartmentNamesPath <- function() {
-  p <- system.file("references", "compartment-names.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/compartment-names.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-#' Parse a canonical-name markdown register from inst/references/.
-#'
-#' Walks the markdown file and extracts one entry per H3 heading
-#' (`### NAME (**...**)`). For each entry, captures `Type`, `Source aliases`,
-#' and `Example models`. A single canonical name may appear under more than
-#' one H3 entry (with distinct Type values); each appearance is returned as
-#' a separate list element so the caller can route by Type without losing
-#' duplicates.
-#'
-#' @param path Path to the markdown file.
-#' @return A list of entries; each entry is a list with `name`, `type`,
-#'   `aliases` (character vector), and `example_models` (character vector).
-#' @keywords internal
-#' @noRd
-.parseTypedNamesMd <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  # Explicit environment accumulator; see .parseCovariateColumns for why this
-  # avoids a superassign from the inner flush() closure.
-  acc <- new.env(parent = emptyenv())
-  acc$entries <- list()
-  current <- NULL
-  state <- "idle"
-
-  identRegex <- "^[A-Za-z_0-9][A-Za-z0-9_]*$"
-  modelFileRegex <- "^[A-Za-z_][A-Za-z0-9_-]*\\.R$"
-
-  extractBacktickedModels <- function(text) {
-    toks <- regmatches(text, gregexpr("`([^`]+)`", text))[[1]]
-    models <- character()
-    for (tok in toks) {
-      inner <- gsub("`", "", tok)
-      if (grepl(modelFileRegex, inner)) {
-        models <- c(models, sub("\\.R$", "", inner))
-      }
-    }
-    models
-  }
-
-  flush <- function() {
-    if (is.null(current)) {
-      return(invisible())
-    }
-    if (is.null(current$type) || !nzchar(current$type)) {
-      return(invisible())
-    }
-    for (nm in current$names) {
-      acc$entries[[length(acc$entries) + 1]] <- list(
-        name = nm,
-        type = current$type,
-        typeQualifier = current$typeQualifier %||% "",
-        aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character()
-      )
-    }
-  }
-
-  for (line in lines) {
-    if (startsWith(line, "## ") && !startsWith(line, "### ")) {
-      flush()
-      current <- NULL
-      state <- "idle"
-      next
-    }
-    if (startsWith(line, "### ")) {
-      flush()
-      heading <- sub("^###\\s+", "", line)
-      heading <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", heading)
-      nms <- trimws(strsplit(heading, ",")[[1]])
-      nms <- nms[grepl(identRegex, nms)]
-      current <- list(names = nms, aliases = character(), example_models = character())
-      state <- "header"
-      next
-    }
-    if (is.null(current)) {
-      next
-    }
-
-    m <- regmatches(line, regexec("^- \\*\\*Type:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      sp <- .splitRegisterType(m[[2]])
-      current$type <- sp$type
-      current$typeQualifier <- sp$qualifier
-      state <- "header"
-      next
-    }
-    if (grepl("^- \\*\\*Source aliases:\\*\\*", line)) {
-      state <- "aliases"
-      after <- sub("^- \\*\\*Source aliases:\\*\\*\\s*", "", line)
-      if (grepl("^none\\b", after, ignore.case = TRUE)) {
-        next
-      }
-      after <- strsplit(after, "\\s+\u2014\\s+", perl = TRUE)[[1]][1]
-      inline <- regmatches(after, gregexpr("`([^`]+)`", after))[[1]]
-      for (tok in inline) {
-        inner <- gsub("`", "", tok)
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-      }
-      next
-    }
-    if (grepl("^- \\*\\*Example models:\\*\\*", line)) {
-      state <- "example_models"
-      after <- sub("^- \\*\\*Example models:\\*\\*\\s*", "", line)
-      current$example_models <- c(current$example_models, extractBacktickedModels(after))
-      next
-    }
-
-    if (state == "aliases") {
-      m <- regmatches(line, regexec("^\\s*-\\s*`([^`]+)`", line))[[1]]
-      if (length(m) == 2) {
-        inner <- m[[2]]
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-
-    if (state == "example_models") {
-      if (grepl("^\\s+-\\s", line)) {
-        current$example_models <- c(current$example_models, extractBacktickedModels(line))
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-  }
-  flush()
-  acc$entries
 }
 
 .namesByType <- function(entries, type) {
@@ -1601,14 +1296,7 @@
 # be a name suffix and is dropped, as is one that is already a metabolite
 # suffix or CL component.
 .stratumLevels <- function(paramEntries, covariateNames, conv) {
-  derived <- character()
-  for (strat in names(conv$stratumCovariateFamilies)) {
-    pre <- conv$stratumCovariateFamilies[[strat]]
-    hits <- covariateNames[startsWith(covariateNames, pre)]
-    toks <- tolower(substring(hits, nchar(pre) + 1L))
-    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
-    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
-  }
+  derived <- .derivedStratumLevels(covariateNames, conv)
   explicit <- character()
   for (e in paramEntries) {
     if (identical(e$type, "stratum-level")) {
@@ -1620,6 +1308,31 @@
   taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
   derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
   c(explicit, derived)
+}
+
+# Level tokens the family columns among `covariateNames` give: `TUMTP_NPC` is
+# the level `npc` of the stratifier `tumour`.
+.derivedStratumLevels <- function(covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  derived
+}
+
+# The registered levels plus those of a model's own family columns. A column
+# one paper uses has no register entry, so its level is known only from the
+# model that declares it; a registered meaning of the same token wins.
+.withModelStratumLevels <- function(conv, covariateNames) {
+  # `names()` of a model with no covariateData is NULL.
+  own <- .derivedStratumLevels(as.character(covariateNames), conv)
+  taken <- c(names(conv$stratumLevels), conv$registeredMetabolites, conv$clComponents)
+  own <- own[!duplicated(names(own)) & !(names(own) %in% taken)]
+  c(conv$stratumLevels, own)
 }
 
 # Stratifier of a level token, or NA when the token is not a registered level.
@@ -1658,7 +1371,7 @@
 
 # TRUE when `stem` can carry a stratum suffix: a registered parameter name of
 # any Type (also with a metabolite suffix, or as the `l` / `logit` transform of
-# a registered bare or paper-named name), or a covariate effect `e_<cov>_<param>`.
+# a registered bare or paper-named name), or a covariate effect `cov_<cov>_<param>`.
 .isStratumStem <- function(stem, conv) {
   reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
   if (stem %in% reg || .isPkParam(stem, conv) || .isPkBareParam(stem, conv)) {
@@ -1669,13 +1382,13 @@
       return(TRUE)
     }
   }
-  startsWith(stem, "e_") && grepl(conv$covEffectPattern, stem)
+  startsWith(stem, "cov_") && grepl(conv$covEffectPattern, stem)
 }
 
 # Parse a subgroup-stratified name. Returns NULL, or a list with `kind`
 # ("parameter" or "residual"), `stem`, `output` (residual only; NA otherwise),
 # `level` and `stratifier`.
-#   <stem>_<level>                   lcl_female, cl_time_max_mono, e_wt_cl_iv
+#   <stem>_<level>                   lcl_female, cl_time_max_mono, cov_wt_cl_iv
 #   <err>_<output>_<level>           propSd_Cc_iv, expSd_m1_phase3
 # A name that is itself registered is never stratified (`lka_brain` is the
 # nose-to-brain rate constant, not ka in brain cancer). The longest stem wins,
@@ -1726,7 +1439,7 @@
 # Registered parameter stems --------------------------------------------------
 #
 # A fixed-effect name is registered when it, or a leading run of its
-# `_`-separated tokens (its stem), is a canonical name in parameter-names.md.
+# `_`-separated tokens (its stem), is a canonical name in data-raw/registers/parameters/.
 # The stem rule is what lets a family entry cover its members: `lkkill`
 # registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
 # written with a placeholder (`rpg0_<sub>`, `lcl_<tissue>_influx`, `kpu<n>`)
@@ -1849,9 +1562,9 @@
 # transform prefix and `_` are set aside. This is what stops a model reinventing
 # a registered concept under a new spelling -- `CLrenal` for `lcl_renal`,
 # `f_max` for `Fmax`, `k_pc` for `Kpc` -- which is the drift the register exists
-# to prevent. It is deliberately independent of whether the name is
-# grandfathered or declared mechanism-local: neither is a reason to admit a
-# second spelling of a registered concept.
+# to prevent. It is deliberately independent of whether the name is declared
+# mechanism-local: that is no reason to admit a second spelling of a registered
+# concept.
 #
 # Comparison is exact after normalisation, never approximate. An edit-distance
 # test was measured against the 1,120 unregistered names of the 2026-12-20
@@ -2002,6 +1715,12 @@
   fvasc = "fvasc"
 )
 
+# The stems a place can be fused to, longest first, so that `kpubr` is read as
+# `kpu` + `br`. The rate constants are left out: `kte` or `kmu` is a name of
+# its own.
+.fusedPlaceStems <- setdiff(names(.placeStems), c("k", "kt", "ktr"))
+.fusedPlaceStems <- .fusedPlaceStems[order(nchar(.fusedPlaceStems), decreasing = TRUE)]
+
 # The place a token of a name stands for, spelled out, or NULL. `fused` is TRUE
 # for the rest of a token whose start is the stem (`bc` of `vbc`): only there is
 # a trailing `c` the mark of a per-kg constant, and only there can a place that
@@ -2034,7 +1753,7 @@
 #
 # This recognises spellings, not meanings: "or" in the answer means that the
 # label decides. With `registered = FALSE` a name that is itself a heading in
-# parameter-names.md is a ruling and is not reported, which is what keeps
+# data-raw/registers/parameters/ is a ruling and is not reported, which is what keeps
 # `lvp2` and `ld1` valid; the check of the register's own headings passes TRUE.
 .spelledOutParameterName <- function(name, stems = .registeredParameterStems(), registered = FALSE) {
   parts <- regmatches(tolower(name), regexec("^(logit|probit|l)?(.+)$", tolower(name)))[[1]]
@@ -2059,10 +1778,7 @@
     rest[short] <- unlist(places[short])
     return(.joinPlaceName(prefix, first, rest))
   }
-  # Longest stem first, so that `kpubr` is read as `kpu` + `br`.
-  # The rate constants are left out: `kte` or `kmu` is a name of its own.
-  fusedStems <- Filter(function(s) startsWith(first, s) && first != s, setdiff(names(.placeStems), c("k", "kt", "ktr")))
-  for (s in fusedStems[order(nchar(fusedStems), decreasing = TRUE)]) {
+  for (s in .fusedPlaceStems[startsWith(first, .fusedPlaceStems) & first != .fusedPlaceStems]) {
     place <- .spelledOutPlace(substring(first, nchar(s) + 1L), stem = s, fused = TRUE)
     if (!is.null(place)) {
       return(.joinPlaceName(prefix, s, c(place, rest)))
@@ -2155,14 +1871,14 @@
   FALSE
 }
 
-# TRUE when a fixed-effect name is covered by parameter-names.md: a registered
+# TRUE when a fixed-effect name is covered by data-raw/registers/parameters/: a registered
 # name, a member of a registered family (its stem is registered), a name of a
-# model lineage, or a covariate effect `e_<cov>_<param>`.
+# model lineage, or a covariate effect `cov_<cov>_<param>`.
 .isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {
   if (name %in% stems$exact || .isRegisteredStem(name, stems, conv)) {
     return(TRUE)
   }
-  if (startsWith(name, "e_") && grepl(conv$covEffectPattern, name)) {
+  if (startsWith(name, "cov_") && grepl(conv$covEffectPattern, name)) {
     return(TRUE)
   }
   # Stratum-suffixed (`lcl_female`) and metabolite-suffixed (`lcl_m1`) names
@@ -2192,34 +1908,6 @@
     return(NA_character_)
   }
   unname(stems$aliases[[hit[[1L]]]])
-}
-
-.unregisteredParameterNamesPath <- function() {
-  p <- system.file("references", "unregistered-parameter-names.txt", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/unregistered-parameter-names.txt in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-# Fixed-effect names that shipped before the registration rule existed. One
-# name per line; `#` starts a comment.
-.readUnregisteredParameterNames <- function(path = .unregisteredParameterNamesPath()) {
-  x <- trimws(sub("#.*$", "", readLines(path, warn = FALSE)))
-  x[nzchar(x)]
-}
-
-.loadUnregisteredParameterNames <- function(force = FALSE) {
-  if (!force && !is.null(.covariateRegisterCache$unregisteredParameterNames)) {
-    return(.covariateRegisterCache$unregisteredParameterNames)
-  }
-  out <- .readUnregisteredParameterNames()
-  .covariateRegisterCache$unregisteredParameterNames <- out
-  out
 }
 
 .nlmixr2libCovariateAliasMap <- function() {
@@ -2398,7 +2086,7 @@
 }
 
 # TRUE when `name` ends with `_<param>` for any bare PK parameter.
-# Used to detect shared-exponent covariate effects like e_wt_cl_q.
+# Used to detect shared-exponent covariate effects like cov_wt_cl_q.
 .endsWithBarePkParam <- function(name, conv) {
   for (p in conv$pkBareParams) {
     if (endsWith(name, paste0("_", p))) return(TRUE)
@@ -2407,27 +2095,27 @@
 }
 
 # Classify a covariate-effect name by its trailing suffix. Returns one of:
-#   "two_token"  - matches e_<cov>_<param> with no third-token suffix
-#   "metabolite" - matches e_<cov>_<param>_<metab>
-#   "shared"     - matches e_<cov>_<param>_<param2> (shared exponent)
-#   "component"  - matches e_<cov>_<param>_<component> (multi-CL arm)
-#   "bde"        - matches e_<cov>_<param>_bdecoef / _bdeexp (coefficient
+#   "two_token"  - matches cov_<cov>_<param> with no third-token suffix
+#   "metabolite" - matches cov_<cov>_<param>_<metab>
+#   "shared"     - matches cov_<cov>_<param>_<param2> (shared exponent)
+#   "component"  - matches cov_<cov>_<param>_<component> (multi-CL arm)
+#   "bde"        - matches cov_<cov>_<param>_bdecoef / _bdeexp (coefficient
 #                  or power of a body-weight-dependent exponent)
-#   "stratum"    - matches e_<cov>_<param>_<level> for a registered stratum
+#   "stratum"    - matches cov_<cov>_<param>_<level> for a registered stratum
 #                  level (one estimate of the effect per subgroup)
 #   "unknown"    - has a third-token suffix that doesn't match any
 #                  registered category
 .classifyCovEffect <- function(name, conv) {
-  if (!startsWith(name, "e_")) {
+  if (!startsWith(name, "cov_")) {
     return(NA_character_)
   }
   if (!grepl(conv$covEffectPattern, name)) {
     return(NA_character_)
   }
-  # A single `<cov>_<param>` pair after the leading `e_` has no third-token
+  # A single `<cov>_<param>` pair after the leading `cov_` has no third-token
   # suffix. Test this first: its final token is itself a bare PK parameter,
   # so the suffix checks below would otherwise call it "shared".
-  rest <- substr(name, 3, nchar(name))
+  rest <- substring(name, nchar("cov_") + 1L)
   parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
   if (length(parts) == 2) {
     return("two_token")

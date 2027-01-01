@@ -1,0 +1,502 @@
+---
+title: "Hybrid-systems tumor growth inhibition and dosing interval (Li 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hybrid-systems tumor growth inhibition and dosing interval (Li 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width = 7,
+  fig.height = 4.2
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Drug effects on tumor growth for different dosing regimens (Li 2012)
+
+Li, Qian, Bittner and Dougherty (2012) recast the Simeoni / Magni xenograft
+tumor growth inhibition model as a *hybrid system*: continuous ODEs whose
+right-hand sides switch between discrete modes when a state crosses a
+threshold. Two switches are used:
+
+* **Growth mode.** Unperturbed growth of the proliferating cells is
+  exponential (rate `beta1`) while the total tumor weight `wp` is below a
+  threshold `theta_w`, and linear (`beta0 * x1 / wp`) above it (Eqs. 1-3).
+* **Drug-effect mode.** The drug-effect coefficient `gamma1u` is a
+  piecewise-linear approximation of a sigmoidal Emax curve: zero below a
+  minimum effective concentration (lower threshold), linear with slope `q1u`
+  in between, and saturated at `q1u * (upper - lower)` above a maximum
+  effective concentration (upper threshold) (Eq. 12).
+
+Drug-affected cells leave the proliferating pool `x1` and pass through a
+chain of damaged-cell stages (`x2 ... xn`, rate `k1`) before dying
+(Eqs. 3-10). The effect-site concentration decays exponentially after each
+periodic intake, `u(t) = zeta * exp(-lambda_d * (t - k*tau))` (Eq. 15).
+
+For tumor weight below `theta_w` the authors derive the per-period log
+change of the proliferating cells in closed form (Eqs. 30-31 and 39-40),
+`x1((k+1)tau) = x1(k tau) * exp(Psi)`, and prove that the per-period change
+is a strictly convex function of the dosing interval `tau` (Theorem 2): for a
+fixed dose intensity `alpha = zeta / tau` there is an optimal interval.
+
+This is a **theoretical / proof-of-concept paper** with a generic drug and
+arbitrary units. The packaged model carries the parameter set the authors
+"predefined" for the simulations of Figures 5-9; every parameter is
+therefore `fixed()`, and there is no inter-individual variability and no
+residual-error model. Validation is a known-answer check of the
+numerically integrated ODEs against the paper's own closed-form `Psi`, plus
+replication of the published `Psi` values and the shape of Figures 5-9.
+
+## Population
+
+There is no study population: `population$species` is *not applicable
+(theoretical illustration; no subjects, no data fitted)* and `n_subjects` /
+`n_studies` are 0. The tumor dynamics follow the xenograft tumor-weight
+model of Magni et al. (2006) / Simeoni et al. (2004), but every quantity in
+the predefined-parameter simulations is in arbitrary units: time in
+`time_unit`, concentration (and therefore dose, which is the concentration
+produced at intake) in `conc_unit`, and tumor weight in arbitrary weight
+units.
+
+## Source trace
+
+Every model equation and every `ini()` value, with its location in the
+source. "Results" means the section "Simulations using predefined
+parameters".
+
+```{r source-trace, echo = FALSE}
+tribble(
+  ~Item, ~Value, ~Source,
+  "Unperturbed growth dwu/dt = beta1*wu*s-(wu,theta_w) + beta0*s+(wu,theta_w)", "structure", "Eq. 1-2",
+  "Proliferating cells dx1/dt = beta1*x1*s- + beta0*(x1/wp)*s+ - gamma1u*x1", "structure", "Eq. 3",
+  "Damaged stages dx2/dt = gamma1u*x1 - k1*x2; dxi/dt = k1*(x(i-1) - xi)", "structure", "Eq. 4-7",
+  "Total weight wp = sum(xi); x1(0) = w0; x2(0) = ... = 0", "structure", "Eq. 8-10",
+  "n = 4 stages (x1-x4) in the simulations", "4", "Results, first paragraph",
+  "Piecewise-linear gamma1u(u)", "structure", "Eq. 12",
+  "Effect-site concentration u = zeta*exp(-lambda_d*(t - k*tau))", "structure", "Eq. 15",
+  "Psi, trajectory starting in D5 (zeta > upper)", "known-answer target", "Eq. 30-31",
+  "Psi, trajectory starting in D3 (lower < zeta < upper)", "known-answer target", "Eq. 39-40",
+  "beta1 (ltumor_exp_growth)", "1.0", "Results; repeated in the Figures 5-7 paragraph",
+  "beta0 (ltumor_lin_growth)", "0.2", "Results; Figures 5-7 paragraph",
+  "theta_w (ltumor_switch)", "40", "Results; Figures 5-7 paragraph",
+  "k1 (ldamage_transit)", "1.0", "Results; Figures 5-7 paragraph",
+  "q1u (ldrug_slope)", "0.21", "Results; Figures 5-7 paragraph",
+  "lower threshold, MinED (lcthres)", "1.0", "Results; Figures 5-7 paragraph",
+  "upper threshold, MaxED (lcsat)", "21", "Results; Figures 5-7 paragraph",
+  "lambda_d (lkel)", "0.5 (Figure 9: 0.42-0.50)", "Results; Figures 5-7 paragraph; Figure 9",
+  "Regimens (zeta, tau) = (15, 5), (24, 8), (45, 15)", "alpha = 3.0", "Observation 1; Figures 5-7 captions",
+  "Published Psi = 0.7, -0.24, 1.5", "targets", "Figures 5-7 captions",
+  "alpha = 2.8, 2.9, 3.0, 3.1, 3.2", "Figure 8", "Observation 2",
+  "w0 (tumor_vol0)", "not reported; model input", "Eq. 9"
+) |>
+  knitr::kable()
+```
+
+## Load the model
+
+```{r load-model}
+mod <- readModelDb("Li_2012_tgi_hybrid")
+mod
+```
+
+`tumor_vol0` (the paper's `w0`) is a required input because the paper does
+not report the initial tumor weight used for its simulations. Below the
+switch threshold `theta_w = 40` the model is linear in the tumor states, so
+`Psi` and the percentage changes of Figures 8-9 do not depend on it; the
+time-course figures use `w0 = 1` (the maintainers' choice).
+
+### Dosing: per-period reset versus superposition
+
+Eq. 15 defines the concentration in each period as `zeta * exp(-lambda_d *
+(t - k*tau))`, i.e. it is *reset* to `zeta` at every intake, and Figure 1
+explicitly omits "leftover" drug from the previous dose. The closed-form
+`Psi` (Eqs. 31 and 40) relies on this. In rxode2 a reset is a replace-type
+dose event (`evid = 5`), which sets the `central` state to `zeta`. Ordinary
+bolus doses (`evid = 1`) instead add to whatever is left, which is the more
+realistic pharmacokinetics; both are shown below.
+
+```{r sim-helper}
+w0 <- 1
+
+dose_events <- function(zeta, tau, n_doses, evid = 5, obs_by = 0.05,
+                        init = w0) {
+  rxode2::et(amt = zeta, cmt = "central", evid = evid,
+             ii = if (n_doses > 1) tau else 0, addl = n_doses - 1) |>
+    rxode2::et(sort(unique(c(seq(0, n_doses * tau, by = obs_by),
+                             seq(0, n_doses * tau, by = tau))))) |>
+    as.data.frame() |>
+    mutate(tumor_vol0 = init)
+}
+
+simulate_regimen <- function(zeta, tau, n_doses, evid = 5, params = NULL,
+                             obs_by = 0.05, init = w0, tol = 1e-6) {
+  ev <- dose_events(zeta, tau, n_doses, evid, obs_by, init)
+  args <- list(object = mod, events = ev, atol = tol, rtol = tol,
+               maxsteps = 1e6, returnType = "data.frame")
+  if (!is.null(params)) args$params <- params
+  s <- do.call(rxode2::rxSolve, args)
+  stopifnot(!anyNA(s$cycling_cells), !anyNA(s$tumor_vol))
+  # At a dosing time keep the post-dose record.
+  s[!duplicated(s$time, fromLast = TRUE), ]
+}
+
+## Log change of x1 over the first dosing period. A small initial weight
+## keeps the tumor below theta_w for the whole period, where the model is
+## linear in the tumor states and Psi does not depend on w0.
+psi_ode <- function(zeta, tau, lambda_d = 0.5, evid = 5, init = 1e-3) {
+  p <- c(lkel = log(lambda_d))
+  s <- simulate_regimen(zeta, tau, 1, evid, params = p, obs_by = tau,
+                        init = init, tol = 1e-12)
+  stopifnot(max(s$tumor_vol) < 40)
+  log(s$cycling_cells[s$time == tau] / init)
+}
+```
+
+## Known-answer check: closed-form Psi
+
+The paper's closed forms are
+
+* trajectory starting in domain D5 (`zeta > upper`), Eq. 31:
+  `Psi = beta1*tau + (q1u/lambda_d) * [upper*ln(upper) - lower*ln(lower) - (1 + ln(zeta))*(upper - lower)]`
+* trajectory starting in domain D3 (`lower < zeta < upper`), Eq. 40:
+  `Psi = beta1*tau + (q1u/lambda_d) * [zeta*ln(zeta) - lower*ln(lower) - (1 + ln(zeta))*(zeta - lower)]`
+
+Both assume that the concentration falls below the lower threshold within the
+period (`tau >= ln(zeta/lower)/lambda_d`). The general expression, valid for
+any `tau`, integrates Eq. 12 piecewise over the period.
+
+```{r psi-analytic}
+pars <- list(beta1 = 1.0, q = 0.21, lower = 1.0, upper = 21)
+
+psi_paper <- function(zeta, tau, lambda_d = 0.5, p = pars) {
+  with(p, {
+    if (zeta > upper) {
+      beta1 * tau + q / lambda_d *
+        (upper * log(upper) - lower * log(lower) -
+           (1 + log(zeta)) * (upper - lower))
+    } else {
+      beta1 * tau + q / lambda_d *
+        (zeta * log(zeta) - lower * log(lower) -
+           (1 + log(zeta)) * (zeta - lower))
+    }
+  })
+}
+
+psi_general <- function(zeta, tau, lambda_d = 0.5, p = pars) {
+  with(p, {
+    t_hi <- min(max(log(zeta / upper) / lambda_d, 0), tau)
+    t_lo <- min(max(log(zeta / lower) / lambda_d, 0), tau)
+    u <- function(t) zeta * exp(-lambda_d * t)
+    effect <- q * (upper - lower) * t_hi +
+      q * ((u(t_hi) - u(t_lo)) / lambda_d - lower * (t_lo - t_hi))
+    beta1 * tau - effect
+  })
+}
+
+grid <- expand_grid(alpha = c(2.8, 3.0, 3.2), tau = c(4, 6, 8, 10, 12, 15)) |>
+  mutate(zeta = alpha * tau) |>
+  rowwise() |>
+  mutate(
+    full_period = tau >= log(zeta / pars$lower) / 0.5,
+    psi_ode = psi_ode(zeta, tau),
+    psi_general = psi_general(zeta, tau),
+    psi_paper = psi_paper(zeta, tau)
+  ) |>
+  ungroup()
+
+## The ODE reproduces the general closed form everywhere, and the paper's
+## Eq. 31 / Eq. 40 wherever their full-period assumption holds.
+stopifnot(max(abs(grid$psi_ode - grid$psi_general)) < 1e-4)
+stopifnot(with(subset(grid, full_period),
+               max(abs(psi_ode - psi_paper))) < 1e-4)
+
+grid |>
+  rename("Dose intensity alpha" = alpha, "Interval tau" = tau,
+         "Dose zeta" = zeta, "Eq. 31/40 assumption holds" = full_period,
+         "Psi (ODE)" = psi_ode, "Psi (general closed form)" = psi_general,
+         "Psi (paper Eq. 31/40)" = psi_paper) |>
+  knitr::kable(digits = 4)
+```
+
+## Replicates the Psi values of Figures 5-7
+
+```{r psi-figures}
+fig_psi <- tibble(
+  Figure = c("Figure 5", "Figure 6", "Figure 7"),
+  zeta = c(15, 24, 45),
+  tau = c(5, 8, 15),
+  published = c(0.7, -0.24, 1.5)
+) |>
+  rowwise() |>
+  mutate(
+    ode_reset = psi_ode(zeta, tau),
+    eq31 = pars$beta1 * tau + pars$q / 0.5 *
+      (pars$upper * log(pars$upper) - (1 + log(zeta)) * (pars$upper - pars$lower)),
+    eq40_or_31 = psi_paper(zeta, tau)
+  ) |>
+  ungroup()
+
+stopifnot(abs(fig_psi$ode_reset[2] - (-0.24)) < 0.01)
+stopifnot(abs(fig_psi$ode_reset[3] - 1.5) < 0.05)
+
+fig_psi |>
+  rename("Dose zeta" = zeta, "Interval tau" = tau,
+         "Published Psi" = published, "Psi (ODE, reset dosing)" = ode_reset,
+         "Eq. 31 (D5 formula)" = eq31,
+         "Eq. 31 or 40 by starting domain" = eq40_or_31) |>
+  knitr::kable(digits = 3)
+```
+
+Figures 6 and 7 are reproduced. For Figure 5 (`zeta = 15`, below the upper
+threshold of 21, so the trajectory starts in domain D3) the published
+`Psi = 0.7` equals the domain-D5 formula (Eq. 31) evaluated at `zeta = 15`;
+the domain-D3 expression (Eq. 40) and the ODE give 0.26-0.27. Both are
+positive, so the paper's conclusion that the small frequent regimen does not
+shrink the tumor stands. See Errata.
+
+## Replicates Figures 5-7: time courses at alpha = 3
+
+```{r fig5-7, fig.height = 6, fig.cap = "Replicates Figures 5-7 of Li 2012: proliferating cells x1, damaged stages x2-x4 and total tumor weight wp under (zeta, tau) = (15, 5), (24, 8) and (45, 15), reset dosing, w0 = 1."}
+regimens <- tibble(zeta = c(15, 24, 45), tau = c(5, 8, 15))
+horizon <- 60
+
+tc <- regimens |>
+  rowwise() |>
+  reframe({
+    s <- simulate_regimen(zeta, tau, ceiling(horizon / tau))
+    s |>
+      filter(time <= horizon) |>
+      transmute(time, x1 = cycling_cells, x2 = damaged_cells1,
+                x3 = damaged_cells2, x4 = damaged_cells3, wp = tumor_vol) |>
+      mutate(regimen = sprintf("zeta = %g, tau = %g", zeta, tau))
+  }) |>
+  pivot_longer(c(x1, x2, x3, x4, wp), names_to = "state", values_to = "weight")
+
+ggplot(tc, aes(time, weight, colour = state)) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~regimen, ncol = 1, scales = "free_y") +
+  labs(x = "Time (time_unit)", y = "Tumor weight (arbitrary units)",
+       colour = NULL) +
+  theme_bw()
+```
+
+As in the paper, only the intermediate regimen (`tau = 8`) reduces both the
+proliferating cells and the total tumor weight; `wp` follows `x1` (Theorem 1).
+
+With `w0 = 1` the large infrequent regimen (`tau = 15`) reaches the growth
+switch `theta_w = 40` within four periods. Because the printed `theta_w` is
+not `beta0 / beta1` (see Errata), the growth rate drops discontinuously from
+`beta1 * x1` (about 40 per time unit) to `beta0 * x1 / wp` (at most 0.2) at
+the switch, and the tumor then hovers at the threshold. This plateau is a
+property of the published parameter set, not of the solver; the closed-form
+analysis of the paper is restricted to `wp < theta_w`.
+
+## Replicates Figure 8: per-period change versus tau and dose intensity
+
+```{r fig8, fig.cap = "Replicates Figure 8 of Li 2012: percentage change of proliferating tumor weight over one dosing period versus tau for alpha = 2.8-3.2 (lambda_d = 0.5)."}
+tau_grid <- seq(2, 20, by = 0.5)
+
+fig8 <- expand_grid(alpha = c(2.8, 2.9, 3.0, 3.1, 3.2), tau = tau_grid) |>
+  rowwise() |>
+  mutate(pct = 100 * (exp(psi_ode(alpha * tau, tau)) - 1)) |>
+  ungroup()
+
+ggplot(fig8, aes(tau, pct, colour = factor(alpha))) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  labs(x = "Dosing interval tau (time_unit)",
+       y = "Change of x1 per period (%)", colour = "alpha") +
+  theme_bw()
+
+## Convexity (Theorem 2) and the efficacy region at alpha = 3.
+a3 <- filter(fig8, alpha == 3.0)
+efficacy_region <- range(a3$tau[a3$pct < 0])
+stopifnot(8 >= efficacy_region[1], 8 <= efficacy_region[2])
+stopifnot(!(5 >= efficacy_region[1] & 5 <= efficacy_region[2]))
+stopifnot(!(15 >= efficacy_region[1] & 15 <= efficacy_region[2]))
+efficacy_region
+```
+
+The curves are U-shaped with a single minimum, the "drug efficacy region"
+(`Psi < 0`) at `alpha = 3` contains `tau = 8` but not `tau = 5` or `tau = 15`,
+and the region widens as `alpha` increases, as the paper reports.
+
+## Replicates Figure 9: effect of the PK decay rate
+
+```{r fig9, fig.cap = "Replicates Figure 9 of Li 2012: percentage change of proliferating tumor weight per period versus tau for lambda_d = 0.42-0.50 at alpha = 3."}
+fig9 <- expand_grid(lambda_d = c(0.42, 0.44, 0.46, 0.48, 0.50), tau = tau_grid) |>
+  rowwise() |>
+  mutate(pct = 100 * (exp(psi_ode(3 * tau, tau, lambda_d)) - 1)) |>
+  ungroup()
+
+ggplot(fig9, aes(tau, pct, colour = factor(lambda_d))) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  labs(x = "Dosing interval tau (time_unit)",
+       y = "Change of x1 per period (%)", colour = "lambda_d") +
+  theme_bw()
+
+stopifnot(min(fig9$pct[fig9$lambda_d == 0.42]) < min(fig9$pct[fig9$lambda_d == 0.50]))
+```
+
+Slower decay (`lambda_d = 0.42`) gives a much larger tumor reduction than
+faster decay (`lambda_d = 0.50`), as in the paper.
+
+## Reset versus superposed doses
+
+With ordinary bolus doses, drug left over from the previous intake raises the
+concentration at the start of every period after the first. For the small
+frequent regimen this matters: the residual concentration at the next dose is
+`15 * exp(-2.5) = 1.2`, above the lower threshold.
+
+```{r superposition}
+superpose <- regimens |>
+  rowwise() |>
+  reframe({
+    per_regimen <- lapply(c(5, 1), function(ev_type) {
+      s <- simulate_regimen(zeta, tau, 6, evid = ev_type, obs_by = tau,
+                            init = 1e-6, tol = 1e-12)
+      x <- s$cycling_cells[match(seq(0, 6 * tau, by = tau), s$time)]
+      tibble(dosing = if (ev_type == 5) "reset (Eq. 15)" else "superposed bolus",
+             period = 1:6, psi = diff(log(x)))
+    })
+    bind_rows(per_regimen) |>
+      mutate(regimen = sprintf("zeta = %g, tau = %g", zeta, tau))
+  }) |>
+  filter(period %in% c(1, 6)) |>
+  pivot_wider(names_from = period, values_from = psi, names_prefix = "Psi, period ")
+
+knitr::kable(superpose, digits = 3)
+```
+
+Under superposition the `tau = 5` regimen becomes effective from the second
+period on, whereas the paper's reset assumption makes it ineffective; the
+`tau = 8` and `tau = 15` conclusions are unchanged. The optimal-interval
+result of the paper is therefore specific to the no-carry-over
+pharmacokinetics of Eq. 15.
+
+## PKNCA check on the pharmacokinetic layer
+
+The concentration after a single intake is `zeta * exp(-lambda_d * t)`, so
+`Cmax = zeta`, `AUC0-inf = zeta / lambda_d` and `t1/2 = ln(2) / lambda_d`.
+
+```{r pknca}
+pk_doses <- c(15, 24, 45)
+
+conc <- lapply(pk_doses, function(z) {
+  ev <- rxode2::et(amt = z, cmt = "central") |>
+    rxode2::et(seq(0, 40, by = 0.25)) |>
+    as.data.frame() |>
+    mutate(tumor_vol0 = w0)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    mutate(id = 1L, treatment = sprintf("zeta = %g", z))
+}) |>
+  bind_rows()
+stopifnot(!anyNA(conc$Cc), all(conc$Cc >= -1e-6 * max(conc$Cc)))
+
+dose_df <- tibble(id = 1L, treatment = sprintf("zeta = %g", pk_doses),
+                  time = 0, amt = pk_doses)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             route = "intravascular")
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+
+nca <- as.data.frame(res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(dose_df, treatment, amt), by = "treatment") |>
+  mutate(cmax_pred = amt, auc_pred = amt / 0.5, thalf_pred = log(2) / 0.5)
+
+stopifnot(all(abs(nca$cmax - nca$cmax_pred) / nca$cmax_pred < 1e-3))
+stopifnot(all(abs(nca$aucinf.obs - nca$auc_pred) / nca$auc_pred < 1e-3))
+stopifnot(all(abs(nca$half.life - nca$thalf_pred) / nca$thalf_pred < 1e-3))
+
+nca |>
+  select(treatment, cmax, cmax_pred, aucinf.obs, auc_pred, half.life, thalf_pred) |>
+  rename("Regimen" = treatment, "Cmax (simulated)" = cmax,
+         "Cmax (zeta)" = cmax_pred, "AUC0-inf (simulated)" = aucinf.obs,
+         "AUC0-inf (zeta/lambda_d)" = auc_pred,
+         "t1/2 (simulated)" = half.life, "t1/2 (ln2/lambda_d)" = thalf_pred) |>
+  knitr::kable(digits = 3)
+```
+
+The paper reports no NCA quantities, so there is no published NCA table to
+compare against; the check confirms the pharmacokinetic layer is Eq. 15.
+
+## Assumptions and deviations
+
+* **No data were fitted.** Every parameter is a "predefined" value from the
+  Results section and is encoded with `fixed()`. There is no
+  inter-individual variability and no residual-error model; none is reported
+  and none is invented.
+* **Initial tumor weight.** `w0` is not reported for the Figures 5-9
+  simulations, so it is a model input (`tumor_vol0`). The time courses above
+  use `w0 = 1`; `Psi` and the Figure 8-9 percentages are independent of it
+  while the tumor stays below `theta_w`.
+* **Number of damaged-cell stages.** The general model has `n` stages; the
+  simulations use four (`x1` proliferating plus three damaged), which is what
+  the model file encodes.
+* **Dose as a concentration.** The paper writes doses directly as the
+  effect-site concentration produced at intake (`u(k tau) = zeta`), so the
+  `central` state is a concentration with implicit unit volume and `Cc` is
+  that state.
+* **Reset dosing.** Eq. 15 resets the concentration at every intake. Use
+  replace-type dose events (`evid = 5`) to reproduce the paper; ordinary
+  bolus doses superpose leftover drug (see above).
+* **Hard switches.** Both the growth switch (Eq. 2) and the drug-effect
+  thresholds (Eq. 12) are encoded as hard `if` switches, as published, not
+  smoothed. This makes the right-hand side discontinuous; a larger
+  `maxsteps` may be needed in long simulations that cross `theta_w`.
+* **Second simulation study not packaged.** The section "Simulations using
+  synthetic data generated from experimental study" (Figures 10-19)
+  generates data from the Magni et al. (2006) model with that paper's Table 2
+  parameters plus a sigmoidal Emax term whose parameters are not reported,
+  and refits only `beta1` (true 0.349, mean estimate 0.344) and `k1` (true
+  0.405, mean estimate 0.616) with an averaged `gamma1u` whose value is not
+  reported. That study is a demonstration of parameter estimation on someone
+  else's model rather than a further parameterisation of this one, and the
+  values needed to rebuild it are not in this paper.
+
+## Errata
+
+* **Figure 5 Psi.** The caption gives `Psi = 0.7` for `zeta = 15, tau = 5`.
+  Because `zeta = 15` is below the upper threshold (21), the trajectory starts
+  in domain D3 and Eq. 40 applies, giving 0.26 (0.27 from the ODE, since the
+  concentration does not fall below the lower threshold within the period).
+  The published 0.7 is what the domain-D5 formula (Eq. 31) returns at
+  `zeta = 15`. The sign, and the paper's conclusion, are unchanged.
+* **Growth-switch threshold.** The text states that continuity of the growth
+  rate at the switch requires `theta_w = beta0 / beta1`, which would be 0.2
+  for the predefined values, but the simulations use `theta_w = 40` (printed
+  twice). The model encodes the printed simulation value 40 as a separate
+  parameter; set `ltumor_switch` to `log(beta0/beta1)` to obtain the
+  continuous variant.
+* **No erratum or corrigendum** was found for this article; the PubMed
+  Central record carries no correction notice (checked 2026-12-25).
+
+## Reference
+
+Li X, Qian L, Bittner ML, Dougherty ER. A Systems Biology Approach in
+Therapeutic Response Study for Different Dosing Regimens - a Modeling Study
+of Drug Effects on Tumor Growth using Hybrid Systems. *Cancer Inform.*
+2012;11:41-60. [doi:10.4137/CIN.S8185](https://doi.org/10.4137/CIN.S8185)

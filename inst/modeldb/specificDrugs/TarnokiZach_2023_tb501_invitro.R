@@ -35,10 +35,7 @@ TarnokiZach_2023_tb501_invitro <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "ldmonolayer",
-    "lmetflux"
-  )
+  paper_specific_parameters <- c("ldmonolayer", "lmetflux", "perminsert", "thmonolayer")
 
   compartmentData <- c(
     list(

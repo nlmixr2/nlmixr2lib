@@ -84,7 +84,7 @@ variability and no residual error.
 | Anti-proliferation rule `kpro = kpro0 * (1 - min(1, EmaxT) * C/(EC50 + C))` | 12 cell types | S1 Text rules 5-16; Methods Eq 2 |
 | Cell-kill rule `max(0, EmaxT - 1) * C/(EC50 + C)` (1/day) | 13 cell types | S1 Text rules 17-29 and fluxes 25-38; Methods Eq 3 |
 | Neutrophil quiescent split `QF_Neutrophil * initNeutrophil` | at t = 0.01 day | S1 Text, "Events" |
-| `totalViableCells`, `viability`, `Neutrophil-lin` | sums | S1 Text, "Repeated Assignments" |
+| `viableCells_total`, `viability`, `Neutrophil-lin` | sums | S1 Text, "Repeated Assignments" |
 | `kpro0_*` (12), `renew_*` (7), `kbranch_*` (4), `kdeath`, `kdiff_lym`, `qf_neut` | 26 values | S1 Text, "Parameters (Model Scoped)" |
 | `bl_*` (14 initial counts) | cells/mL | S1 Text, "Species - InVitro" (1 mL compartment) |
 | `emaxt_*` = 0, `lec50_*` = 1 (drug-free defaults) | 26 values | S1 Text, "Parameters (Model Scoped)" |
@@ -98,7 +98,7 @@ variability and no residual error.
 
 S1 Text lists the initial `viability` as 0.785724947286575. It is a function
 of the fitted initial counts alone, so it checks the 14 `bl_*` values and the
-`totalViableCells` sum.
+`viableCells_total` sum.
 
 ```{r control-sim}
 evCtl <- et(amt = 0, cmt = "drug", time = 0) |>
@@ -176,7 +176,7 @@ evExact <- et(amt = 0, cmt = "drug", time = 0) |>
   et(c(2, 3, 4, 5, 6))
 simExact <- as.data.frame(rxSolve(ui, evExact, params = c(qf_neut = 0)))
 simT0 <- as.data.frame(rxSolve(ui, et(amt = 0, cmt = "drug", time = 0) |> et(c(2, 3, 4, 5, 6))))
-relDiff <- sapply(c(unname(cellCols), "totalViableCells"), function(k) {
+relDiff <- sapply(c(unname(cellCols), "viableCells_total"), function(k) {
   max(abs(simT0[[k]] / simExact[[k]] - 1))
 })
 signif(relDiff[relDiff > 0], 2)
@@ -356,7 +356,7 @@ thalidomide,2500,1.132,0.915,0.990,1.089,1.022,1.039,0.973,0.969,1.363,0.937,1.0
 obsCols <- c(HSCs = "hsc", MPPs = "mpp", GMPs = "gmp", GranPs = "gran_prog",
              Gran = "gran", MonoPs = "mono_prog", Mon = "mono", Neut = "neut",
              ErythI = "eryth1", ErythII = "eryth2", MK = "mk", LymP = "lym_prog",
-             Blin = "bcell", total_live = "totalViableCells",
+             Blin = "bcell", total_live = "viableCells_total",
              total_dead = "dead_cells")
 simDay6 <- function(drug, conc) {
   ev <- et(amt = conc, cmt = "drug", time = 0) |> et(6)
@@ -431,7 +431,7 @@ With every EmaxT at zero, the drug state has no effect at any concentration:
 ```{r inert}
 simHigh <- as.data.frame(rxSolve(ui, et(amt = 2500, cmt = "drug", time = 0) |> et(6)))
 simZero <- as.data.frame(rxSolve(ui, et(amt = 0, cmt = "drug", time = 0) |> et(6)))
-stopifnot(isTRUE(all.equal(simHigh$totalViableCells, simZero$totalViableCells)),
+stopifnot(isTRUE(all.equal(simHigh$viableCells_total, simZero$viableCells_total)),
           isTRUE(all.equal(simHigh$dead_cells, simZero$dead_cells)))
 ```
 

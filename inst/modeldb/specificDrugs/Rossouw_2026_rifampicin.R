@@ -62,7 +62,7 @@ Rossouw_2026_rifampicin <- function() {
         "twice daily to week 12, taken together with the fixed-dose TB",
         "combination; all PK sampling was at week 5, so the indicator is",
         "time-fixed within the modelled period. Multiplies the",
-        "bioavailability by (1 + e_conmed_metformin_fdepot) (control stream",
+        "bioavailability by (1 + cov_conmed_metformin_fdepot) (control stream",
         "MET_BIO = 1 + THETA(7)). dOFV -7.26."
       ),
       source_name = "METFORMIN"
@@ -159,12 +159,12 @@ Rossouw_2026_rifampicin <- function() {
     label("First-order absorption rate constant (1/h)") # Table 3 ka = 1.03 1/h (0.774-1.48); control stream THETA(3)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability without metformin (unitless)") # Table 3 bioavailability = 1 fixed; control stream THETA(4) = 1 FIX
-    e_conmed_metformin_fdepot <- -0.240
+    cov_conmed_metformin_fdepot <- -0.240
     label("Fractional change in bioavailability with concomitant metformin (unitless)") # Table 3 metformin effect on bioavailability = -24.0% (-7.83 to -36.3); control stream THETA(7) = -0.240
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)") # Methods 'fixed allometric exponents (0.75 for clearances and 1 for volumes)'; control stream ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)") # Methods; control stream ALLMV_FFM
 
     # Table 3 percentages are sqrt(exp(omega^2) - 1) of the control stream
@@ -191,11 +191,11 @@ Rossouw_2026_rifampicin <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
 
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_conmed_metformin_fdepot * CONMED_METFORMIN)
+      (1 + cov_conmed_metformin_fdepot * CONMED_METFORMIN)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

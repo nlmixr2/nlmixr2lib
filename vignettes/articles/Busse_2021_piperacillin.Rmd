@@ -88,13 +88,13 @@ function.
 | Three-compartment mammillary structure, ISF on the shallow compartment | -- | Supplementary Table S1 step 1; Figure 1; Results 3.2 |
 | Parameterisation on unbound concentration | -- | Supplementary Table S2 title |
 | `lcl` | log(16.4) L/h at CLCRCG_ABW 110 mL/min | Supplementary Table S2, CL; footnote 3 |
-| `e_crcl_cl` | 0.583 L/h per 10 mL/min (additive) | Supplementary Table S2, 'Impact CLCRCG_ABW on CL'; Results 3.2 |
+| `cov_crcl_cl` | 0.583 L/h per 10 mL/min (additive) | Supplementary Table S2, 'Impact CLCRCG_ABW on CL'; Results 3.2 |
 | `lvc` | log(11.8) L at LBW 55.6 kg | Supplementary Table S2, V1 |
 | `lq` | log(6.47) L/h at LBW 55.6 kg | Supplementary Table S2, Q1 |
 | `lvp` | log(3.58) L at LBW 55.6 kg, FM 39.3 kg | Supplementary Table S2, V2 |
 | `lq2` | log(5.80) L/h at LBW 55.6 kg | Supplementary Table S2, Q2 |
 | `lvp2` | log(4.91) L at LBW 55.6 kg | Supplementary Table S2, V3 |
-| `e_ffm_vc_vp2`, `e_ffm_q_q2` | 1 and 0.75 (fixed) | Supplementary Table S2 footnote 4 |
+| `cov_ffm_vc_vp2`, `cov_ffm_q_q2` | 1 and 0.75 (fixed) | Supplementary Table S2 footnote 4 |
 | `f_ffm_vp` | 0.684 | Supplementary Table S2, R; Supplementary 'Model Development' |
 | LBW/FM equation for V2 | -- | Supplementary 'Model Development' equation |
 | `fu` | 0.899 | Supplementary Table S2, Fu |
@@ -193,8 +193,8 @@ sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame", 
 typ_ext <- sim_typ |>
   group_by(id) |>
   summarise(
-    cmax_plasma = max(Cu),
-    cmin_plasma = min(Cu[time > 0.5]),
+    cmax_plasma = max(Cc_unbound),
+    cmin_plasma = min(Cc_unbound[time > 0.5]),
     cmax_isf = max(Cisf),
     cmin_isf = min(Cisf[time > 1]),
     .groups = "drop"
@@ -251,7 +251,7 @@ patient are larger than published (see Assumptions and deviations).
 sim_typ |>
   filter(time <= 8) |>
   mutate(patient = ref_pts$patient[id]) |>
-  select(time, patient, Plasma = Cu, ISF = Cisf) |>
+  select(time, patient, Plasma = Cc_unbound, ISF = Cisf) |>
   tidyr::pivot_longer(c(Plasma, ISF), names_to = "matrix", values_to = "conc") |>
   mutate(matrix = factor(matrix, levels = c("Plasma", "ISF"))) |>
   ggplot(aes(time, conc, colour = patient)) +
@@ -291,13 +291,13 @@ ev_ci_typ <- bind_rows(
 
 ss_ratio <- rxode2::rxSolve(mod_typ, events = ev_ci_typ, returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
   filter(time == 24) |>
-  mutate(patient = ref_pts$patient[id], ratio = Cu / Cisf) |>
-  select(patient, Cu, Cisf, ratio)
+  mutate(patient = ref_pts$patient[id], ratio = Cc_unbound / Cisf) |>
+  select(patient, Cc_unbound, Cisf, ratio)
 
 ss_ratio |>
   dplyr::rename(
     "Reference patient" = patient,
-    "Unbound plasma at 24 h (mg/L)" = Cu,
+    "Unbound plasma at 24 h (mg/L)" = Cc_unbound,
     "ISF at 24 h (mg/L)" = Cisf,
     "Plasma:ISF ratio" = ratio
   ) |>
@@ -353,9 +353,9 @@ run_pta <- function(model, seed) {
     filter(time > 0, time <= 24) |>
     group_by(pt, regimen, id) |>
     summarise(
-      ft1 = 100 * mean(Cu > 16),
-      ft2 = 100 * mean(Cu > 32),
-      ft4 = 100 * mean(Cu > 64),
+      ft1 = 100 * mean(Cc_unbound > 16),
+      ft2 = 100 * mean(Cc_unbound > 32),
+      ft4 = 100 * mean(Cc_unbound > 64),
       .groups = "drop"
     )
   list(sim = sim, ft = ft)
@@ -423,7 +423,7 @@ estimated model (see Assumptions and deviations).
 # The variant moves the clearance eta onto the renal-function term only;
 # rxode2 notes that the eta is then no longer mu-referenced.
 mod_renal_eta <- suppressWarnings(
-  rxode2::model(ui, cl <- exp(lcl) + e_crcl_cl * (CRCL - 110) / 10 * exp(etalcl))
+  rxode2::model(ui, cl <- exp(lcl) + cov_crcl_cl * (CRCL - 110) / 10 * exp(etalcl))
 )
 pta_variant <- run_pta(mod_renal_eta, 2021)
 cmp_variant <- pta_of(pta_variant$ft)
@@ -529,13 +529,13 @@ sim_nca <- rxode2::rxSolve(mod_typ, events = ev_nca, returnType = "data.frame", 
 
 ```{r pknca}
 nca_conc <- sim_nca |>
-  filter(!is.na(Cu)) |>
-  select(id, time, Cu, Cc) |>
-  tidyr::pivot_longer(c(Cu, Cc), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(Cc_unbound)) |>
+  select(id, time, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "analyte", values_to = "conc") |>
   mutate(treatment = paste0("(", id, ") ", analyte)) |>
   distinct(id, treatment, time, .keep_all = TRUE)
 
-nca_dose <- tidyr::crossing(id = ref_pts$pt, analyte = c("Cu", "Cc")) |>
+nca_dose <- tidyr::crossing(id = ref_pts$pt, analyte = c("Cc_unbound", "Cc")) |>
   mutate(time = 0, amt = 4000, treatment = paste0("(", id, ") ", analyte))
 
 conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id)
@@ -571,7 +571,7 @@ closed <- sim_nca |>
 nca_chk <- nca_tbl |>
   left_join(closed, by = "id") |>
   mutate(
-    auc_closed = ifelse(grepl("Cu$", treatment), auc_u_closed, auc_u_closed / 0.899),
+    auc_closed = ifelse(grepl("Cc_unbound$", treatment), auc_u_closed, auc_u_closed / 0.899),
     auc_ratio = aucinf.obs / auc_closed,
     hl_ratio = half.life / t_half_closed
   )
@@ -683,7 +683,7 @@ ev_md <- bind_rows(
 ) |>
   mutate(
     cmt = "central",
-    endpoint = c("Cc", "Cu", "Cmd", "Crd_ratio")[dvid],
+    endpoint = c("Cc", "Cc_unbound", "Cmd", "Crd_ratio")[dvid],
     catheter = MD_CATHETER,
     sample = MD_SAMPLE
   ) |>

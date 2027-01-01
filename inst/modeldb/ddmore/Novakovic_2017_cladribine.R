@@ -68,6 +68,67 @@ Novakovic_2017_cladribine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "prog_slope",
+    "prog_power",
+    "prot_eff",
+    "age_mean",
+    "msd_mean",
+    "exnb_mean",
+    "b_pyr_1",
+    "b_pyr_2",
+    "b_pyr_3",
+    "b_pyr_4",
+    "b_pyr_5",
+    "a_pyr",
+    "b_cer_1",
+    "b_cer_2",
+    "b_cer_3",
+    "b_cer_4",
+    "b_cer_5",
+    "a_cer",
+    "b_bs_1",
+    "b_bs_2",
+    "b_bs_3",
+    "b_bs_4",
+    "discrimination_brainstem",
+    "b_sen_1",
+    "b_sen_2",
+    "b_sen_3",
+    "b_sen_4",
+    "b_sen_5",
+    "b_sen_6",
+    "a_sen",
+    "b_bb_1",
+    "b_bb_2",
+    "b_bb_3",
+    "b_bb_4",
+    "b_bb_5",
+    "discrimination_bowel_bladder",
+    "b_vis_1",
+    "b_vis_2",
+    "b_vis_3",
+    "b_vis_4",
+    "b_vis_5",
+    "b_vis_6",
+    "a_vis",
+    "b_men_1",
+    "b_men_2",
+    "b_men_3",
+    "b_men_4",
+    "a_men",
+    "b_amb_1",
+    "b_amb_2",
+    "b_amb_3",
+    "b_amb_4",
+    "b_amb_5",
+    "b_amb_6",
+    "b_amb_7",
+    "b_amb_8",
+    "b_amb_9",
+    "a_amb"
+  )
+
   ini({
     # ----------------------------------------------------------------------------------------------
     # All values are FINAL ESTIMATES from the
@@ -128,7 +189,7 @@ Novakovic_2017_cladribine <- function() {
     b_bs_2  <-  1.74 ; label("Brainstem item: incremental threshold from 1 to 2 (unitless)")        # TH 37
     b_bs_3  <-  2.02 ; label("Brainstem item: incremental threshold from 2 to 3 (unitless)")        # TH 38
     b_bs_4  <-  2.81 ; label("Brainstem item: incremental threshold from 3 to 4 (unitless)")        # TH 39
-    a_bs    <-  1.02 ; label("Brainstem item: discrimination slope (unitless)")                    # TH 40
+    discrimination_brainstem    <-  1.02 ; label("Brainstem item: discrimination slope (unitless)")                    # TH 40
 
     # Item 4: Sensory (EDSS scale 0-6). Source THETA(41)..THETA(47).
     b_sen_1 <- -0.799; label("Sensory item: cumulative-logit threshold for score 1 (unitless)")  # TH 41
@@ -145,7 +206,7 @@ Novakovic_2017_cladribine <- function() {
     b_bb_3  <-  1.54 ; label("Bowel/Bladder item: incremental threshold from 2 to 3 (unitless)")        # TH 50
     b_bb_4  <-  3.03 ; label("Bowel/Bladder item: incremental threshold from 3 to 4 (unitless)")        # TH 51
     b_bb_5  <-  0.962; label("Bowel/Bladder item: incremental threshold from 4 to 5 (unitless)")        # TH 52
-    a_bb    <-  1.25 ; label("Bowel/Bladder item: discrimination slope (unitless)")                    # TH 53
+    discrimination_bowel_bladder    <-  1.25 ; label("Bowel/Bladder item: discrimination slope (unitless)")                    # TH 53
 
     # Item 6: Visual (EDSS scale 0-6). Source THETA(54)..THETA(60).
     b_vis_1 <-  0.0351; label("Visual item: cumulative-logit threshold for score 1 (unitless)")  # TH 54
@@ -283,10 +344,10 @@ Novakovic_2017_cladribine <- function() {
     bs_cum2  <- bs_cum1 + b_bs_2
     bs_cum3  <- bs_cum2 + b_bs_3
     bs_cum4  <- bs_cum3 + b_bs_4
-    pge_bs_1 <- expit(a_bs * (pd - bs_cum1))
-    pge_bs_2 <- expit(a_bs * (pd - bs_cum2))
-    pge_bs_3 <- expit(a_bs * (pd - bs_cum3))
-    pge_bs_4 <- expit(a_bs * (pd - bs_cum4))
+    pge_bs_1 <- expit(discrimination_brainstem * (pd - bs_cum1))
+    pge_bs_2 <- expit(discrimination_brainstem * (pd - bs_cum2))
+    pge_bs_3 <- expit(discrimination_brainstem * (pd - bs_cum3))
+    pge_bs_4 <- expit(discrimination_brainstem * (pd - bs_cum4))
     brainstem <- pge_bs_1 + pge_bs_2 + pge_bs_3 + pge_bs_4
 
     # Item 4: Sensory (0-6)
@@ -310,11 +371,11 @@ Novakovic_2017_cladribine <- function() {
     bb_cum3  <- bb_cum2 + b_bb_3
     bb_cum4  <- bb_cum3 + b_bb_4
     bb_cum5  <- bb_cum4 + b_bb_5
-    pge_bb_1 <- expit(a_bb * (pd - bb_cum1))
-    pge_bb_2 <- expit(a_bb * (pd - bb_cum2))
-    pge_bb_3 <- expit(a_bb * (pd - bb_cum3))
-    pge_bb_4 <- expit(a_bb * (pd - bb_cum4))
-    pge_bb_5 <- expit(a_bb * (pd - bb_cum5))
+    pge_bb_1 <- expit(discrimination_bowel_bladder * (pd - bb_cum1))
+    pge_bb_2 <- expit(discrimination_bowel_bladder * (pd - bb_cum2))
+    pge_bb_3 <- expit(discrimination_bowel_bladder * (pd - bb_cum3))
+    pge_bb_4 <- expit(discrimination_bowel_bladder * (pd - bb_cum4))
+    pge_bb_5 <- expit(discrimination_bowel_bladder * (pd - bb_cum5))
     bowel_bladder <- pge_bb_1 + pge_bb_2 + pge_bb_3 + pge_bb_4 + pge_bb_5
 
     # Item 6: Visual (0-6)

@@ -14,7 +14,7 @@ Lee_2015_sumatriptan <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lalag1")
+  paper_specific_parameters <- c("lalag1", "lf_transit")
 
   compartmentData <- list(
     depot = list(analyte = "sumatriptan", units = "mg", specimen = "administration site", verified = FALSE),
@@ -88,12 +88,12 @@ Lee_2015_sumatriptan <- function() {
     # here (per nlmixr2lib parameter-naming convention).
     lcl    <- log(418);  label("Apparent clearance CL/F (L/h)")                                # Table 3 final estimate CL/F = 418 L/h (RSE 4%)
     lvc    <- log(56.9); label("Apparent central volume of distribution V/F (L)")              # Table 3 final estimate V/F = 56.9 L (RSE 35.4%)
-    lka1   <- log(0.62); label("First-order absorption rate constant from depot1 (1/h)")       # Table 3 final estimate ka1 = 0.62 1/h (RSE 9.13%)
-    lka2   <- log(0.29); label("Absorption rate constant from final transit cmt -> central (1/h)") # Table 3 final estimate ka2 = 0.29 1/h (RSE 6.89%)
+    lka   <- log(0.62); label("First-order absorption rate constant from depot1 (1/h)")       # Table 3 final estimate ka1 = 0.62 1/h (RSE 9.13%)
+    lka_depot2   <- log(0.29); label("Absorption rate constant from final transit cmt -> central (1/h)") # Table 3 final estimate ka2 = 0.29 1/h (RSE 6.89%)
     lmtt   <- log(1.94); label("Mean transit time of the transit-compartment chain (h)")       # Table 3 final estimate MTT = 1.94 h (RSE 9.89%)
     lntr     <- log(11);   label("Number of transit compartments before depot2; continuous (unitless)")     # Table 3 final estimate n = 11 (RSE 23.2%); estimated as a continuous quantity via the Stirling/gamma analytical input form
     lalag1 <- log(0.24); label("Lag time for first-order absorption from depot1 (h)")          # Table 3 final estimate ALAG1 = 0.24 h (RSE 1.32%)
-    lfr    <- log(0.56); label("Fraction of dose routed through the transit-compartment arm (unitless)") # Table 3 final estimate f = 0.56 (RSE 6.18%); the remaining (1 - fr) goes via depot1 first-order absorption
+    lf_transit    <- log(0.56); label("Fraction of dose routed through the transit-compartment arm (unitless)") # Table 3 final estimate f = 0.56 (RSE 6.18%); the remaining (1 - fr) goes via depot1 first-order absorption
 
     # Inter-individual variability. Lee 2015 reports BSV as CV% on a
     # log-normal scale (NONMEM exponential ETA pattern); the internal
@@ -103,9 +103,9 @@ Lee_2015_sumatriptan <- function() {
     # 74), so the etas are independent (diagonal omega).
     etalcl ~ 0.0337   # log(1 + 0.185^2) = log(1.0342) -- Table 3 BSV(CL/F) = 18.5% CV (RSE 25.9%, shrinkage 6.41%)
     etalvc ~ log(1 + 0.709^2)  # -- Table 3 BSV(V/F) = 70.9% CV (RSE 28.9%, shrinkage 2.16%)
-    etalka2 ~ log(1 + 0.246^2)  # -- Table 3 BSV(ka2) = 24.6% CV (RSE 39.3%, shrinkage 14.2%)
+    etalka_depot2 ~ log(1 + 0.246^2)  # -- Table 3 BSV(ka2) = 24.6% CV (RSE 39.3%, shrinkage 14.2%)
     etalmtt ~ 0.1193  # log(1 + 0.356^2) = log(1.1267) -- Table 3 BSV(MTT) = 35.6% CV (RSE 29.6%, shrinkage 7.1%)
-    etalfr  ~ 0.0205  # log(1 + 0.144^2) = log(1.0207) -- Table 3 BSV(f)  = 14.4% CV (RSE 40.7%, shrinkage 18.6%)
+    etalf_transit  ~ 0.0205  # log(1 + 0.144^2) = log(1.0207) -- Table 3 BSV(f)  = 14.4% CV (RSE 40.7%, shrinkage 18.6%)
 
     # Residual error - combined additive plus proportional in linear
     # concentration space. The supplement's $ERROR block writes
@@ -123,12 +123,12 @@ Lee_2015_sumatriptan <- function() {
     # scale, with eta where applicable).
     cl    <- exp(lcl   + etalcl)
     vc    <- exp(lvc   + etalvc)
-    ka1   <- exp(lka1)
-    ka2   <- exp(lka2  + etalka2)
+    ka   <- exp(lka)
+    ka_depot2   <- exp(lka_depot2  + etalka_depot2)
     mtt   <- exp(lmtt  + etalmtt)
     ntr     <- exp(lntr)
     alag1 <- exp(lalag1)
-    fr    <- exp(lfr   + etalfr)
+    f_transit    <- exp(lf_transit   + etalf_transit)
 
     kel <- cl / vc
 
@@ -143,9 +143,9 @@ Lee_2015_sumatriptan <- function() {
     #   directly so that all transit-arm input arrives via the
     #   analytical kernel.
     # central: linear elimination at rate kel = cl/vc.
-    d/dt(depot)   <- -ka1 * depot
-    d/dt(depot2)  <-  transit(ntr, mtt, fr) - ka2 * depot2
-    d/dt(central) <-  ka1 * depot + ka2 * depot2 - kel * central
+    d/dt(depot)   <- -ka * depot
+    d/dt(depot2)  <-  transit(ntr, mtt, f_transit) - ka_depot2 * depot2
+    d/dt(central) <-  ka * depot + ka_depot2 * depot2 - kel * central
 
     # Dose-routing bookkeeping. The user dose record targets depot; with
     # f(depot) = 1 - fr only the first-order fraction (1 - fr) of AMT
@@ -153,7 +153,7 @@ Lee_2015_sumatriptan <- function() {
     # deposition into depot2 so the transit-arm input arrives solely
     # through transit(). alag(depot) applies the lag only to the
     # first-order arm (Lee 2015 supplement: ALAG1 on COMP 1 only).
-    f(depot)    <- 1 - fr
+    f(depot)    <- 1 - f_transit
     f(depot2)   <- 0
     alag(depot) <- alag1
 

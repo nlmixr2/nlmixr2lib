@@ -74,18 +74,18 @@ unless stated otherwise. The same trace is recorded as a comment next to each
 | `lq` (Qu/F) | 2040 L/h | Table 3 |
 | `lvp` (Vpu/F) | 19,400 L | Table 3 |
 | `lkns` (theta_pb) | 56.5 | Table 3 |
-| `lclin` (CLin/F) | 1200 L/h | Table 3 |
-| `lclef` (CLout/F) | 43.8 L/h | Table 3 |
+| `lcl_influx_pbmc` (CLin/F) | 1200 L/h | Table 3 |
+| `lcl_efflux_pbmc` (CLout/F) | 43.8 L/h | Table 3 |
 | `lv_pbmc` (Vcell/F) | 1980 L | Table 3 |
-| `e_crcl_cl` | 0.38 | Table 3; power form Eq. 5 |
-| `e_crcl_vp` | -1.03 | Table 3; power form Eq. 5 |
-| `e_alb_kns` | 1.46 | Table 3; power form Eq. 5 |
-| `e_snp_abcb1_rs1045642_hom_clef` | -0.64 | Table 3; recessive model, Results section 3.2.2; Eq. 6 (see Assumptions) |
+| `cov_crcl_cl` | 0.38 | Table 3; power form Eq. 5 |
+| `cov_crcl_vp` | -1.03 | Table 3; power form Eq. 5 |
+| `cov_alb_kns` | 1.46 | Table 3; power form Eq. 5 |
+| `cov_snp_abcb1_rs1045642_hom_cl_efflux_pbmc` | -0.64 | Table 3; recessive model, Results section 3.2.2; Eq. 6 (see Assumptions) |
 | CrCL reference | 54.81 mL/min | Results section 3.1 (study median) |
 | Albumin reference | 37 g/L | Back-solved from Results section 3.2.2 (see Assumptions) |
 | IIV Tk0 / CLu / Vpu / theta_pb / CLout | 44 / 30 / 70 / 16 / 70 % | Table 3; `omega^2 = log(CV^2 + 1)` |
 | IOV Tk0 / CLu / Qu / Vpu / CLout / Vcell | 60 / 23 / 153 / 89 / 91 / 33 % | Table 3; `omega^2 = log(CV^2 + 1)` |
-| `propSd` (total), `propSd_Cu`, `propSd_Cpbmc` | 0.29, 0.28, 0.39 | Table 3 sigma_t, sigma_u, sigma_cell |
+| `propSd` (total), `propSd_Cc_unbound`, `propSd_Cpbmc` | 0.29, 0.28, 0.39 | Table 3 sigma_t, sigma_u, sigma_cell |
 | Unbound-central structure, PBMC exchange | n/a | Figure 2; Methods section 2.4.1 |
 | `Cc <- (1 + kns) * Cu` | n/a | Eq. 1 |
 | `phi = mu * exp(eta) * exp(kappa)` | n/a | Eq. 4 |
@@ -108,8 +108,8 @@ ini_df <- rxode2::rxode(mod)$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 p <- list(
   cl = exp(th[["lcl"]]), kns = exp(th[["lkns"]]),
-  clin = exp(th[["lclin"]]), clef = exp(th[["lclef"]]),
-  e_alb = th[["e_alb_kns"]], e_tt = th[["e_snp_abcb1_rs1045642_hom_clef"]]
+  cl_influx_pbmc = exp(th[["lcl_influx_pbmc"]]), cl_efflux_pbmc = exp(th[["lcl_efflux_pbmc"]]),
+  e_alb = th[["cov_alb_kns"]], e_tt = th[["cov_snp_abcb1_rs1045642_hom_cl_efflux_pbmc"]]
 )
 ```
 
@@ -122,7 +122,7 @@ derived <- tibble::tribble(
   "CLt/F = CLu/F / (1 + theta_pb) (L/h), Discussion", 15.65, p$cl / (1 + p$kns),
   "fu (%) at albumin 45.8 g/L, Results 3.2.2", 1.3, 100 * fu_at_alb(45.8),
   "fu (%) at albumin 24.7 g/L, Results 3.2.2", 3.1, 100 * fu_at_alb(24.7),
-  "CLin/F / CLout/F, Discussion ('30-fold')", 30, p$clin / p$clef
+  "CLin/F / CLout/F, Discussion ('30-fold')", 30, p$cl_influx_pbmc / p$cl_efflux_pbmc
 )
 knitr::kable(derived, digits = 3, caption = "Derived quantities stated in the text of Riglet 2020.")
 
@@ -162,12 +162,12 @@ typ <- rxode2::rxSolve(
   rtol = 1e-10, atol = 1e-12, maxsteps = 1e6, returnType = "data.frame"
 )
 ss_auc <- c(
-  u = trap(typ$time, typ$Cu), t = trap(typ$time, typ$Cc),
+  u = trap(typ$time, typ$Cc_unbound), t = trap(typ$time, typ$Cc),
   cell = trap(typ$time, typ$Cpbmc)
 )
 ss_expected <- c(
   u = dose_mpa / p$cl, t = (1 + p$kns) * dose_mpa / p$cl,
-  cell = p$clin / p$clef * dose_mpa / p$cl
+  cell = p$cl_influx_pbmc / p$cl_efflux_pbmc * dose_mpa / p$cl
 )
 rel_err <- ss_auc / ss_expected - 1
 print(signif(rbind(simulated = ss_auc, closed_form = ss_expected, rel_err = rel_err), 5))
@@ -194,10 +194,10 @@ table4 <- tibble::tribble(
   "M2",  59.0, 54.6, 1.0, 24.2,
   "M6",  60.7, 40.2, 0.7, 18.9
 )
-e_crcl_cl <- th[["e_crcl_cl"]]
+cov_crcl_cl <- th[["cov_crcl_cl"]]
 dose_unit <- table4 |>
   mutate(
-    cl_occ = p$cl * (crcl_med / 54.81)^e_crcl_cl,
+    cl_occ = p$cl * (crcl_med / 54.81)^cov_crcl_cl,
     u_739 = dose_mpa / cl_occ, u_1000 = 1000 / cl_occ,
     t_739 = (1 + p$kns) * u_739, t_1000 = (1 + p$kns) * u_1000
   )
@@ -310,10 +310,10 @@ sim <- rxode2::rxSolve(
     occasion = factor(c("D15", "M1", "M2", "M6")[OCC], levels = c("D15", "M1", "M2", "M6")),
     tad = time - (OCC * block - 2 * tau)
   )
-stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cu), !anyNA(sim$Cpbmc))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_unbound), !anyNA(sim$Cpbmc))
 ```
 
-The observation rows carry all three model predictions (`Cc`, `Cu`, `Cpbmc`)
+The observation rows carry all three model predictions (`Cc`, `Cc_unbound`, `Cpbmc`)
 for every subject. They are individual predictions including inter-individual
 and inter-occasion variability but not residual error.
 
@@ -324,9 +324,9 @@ and inter-occasion variability but not residual error.
 # three MPA concentrations against time after dose), with all four visits
 # pooled.
 sim |>
-  select(id, occasion, tad, Cc, Cu, Cpbmc) |>
-  pivot_longer(c(Cc, Cu, Cpbmc), names_to = "analyte", values_to = "conc") |>
-  mutate(analyte = factor(analyte, levels = c("Cc", "Cu", "Cpbmc"),
+  select(id, occasion, tad, Cc, Cc_unbound, Cpbmc) |>
+  pivot_longer(c(Cc, Cc_unbound, Cpbmc), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = factor(analyte, levels = c("Cc", "Cc_unbound", "Cpbmc"),
                           labels = c("Total plasma MPA", "Unbound plasma MPA", "PBMC MPA"))) |>
   group_by(analyte, tad) |>
   summarise(
@@ -369,7 +369,7 @@ nca_one <- function(col) {
   ))
   as.data.frame(res) |> mutate(analyte = col)
 }
-nca_long <- bind_rows(nca_one("Cc"), nca_one("Cu"), nca_one("Cpbmc"))
+nca_long <- bind_rows(nca_one("Cc"), nca_one("Cc_unbound"), nca_one("Cpbmc"))
 
 sim_summary <- nca_long |>
   filter(PPTESTCD == "auclast") |>
@@ -377,7 +377,7 @@ sim_summary <- nca_long |>
   summarise(PPORRES = median(PPORRES), .groups = "drop")
 
 published <- table4 |>
-  select(occasion, Cc = t_pub, Cu = u_pub, Cpbmc = cell_pub) |>
+  select(occasion, Cc = t_pub, Cc_unbound = u_pub, Cpbmc = cell_pub) |>
   pivot_longer(-occasion, names_to = "analyte", values_to = "auclast")
 
 cmp <- nlmixr2lib::ncaComparisonTable(
@@ -425,11 +425,11 @@ simulated median ratio is compared below with the Results section 3.2.4 medians
 
 ```{r ratio}
 nca_long |>
-  filter(PPTESTCD == "auclast", analyte %in% c("Cu", "Cpbmc")) |>
+  filter(PPTESTCD == "auclast", analyte %in% c("Cc_unbound", "Cpbmc")) |>
   select(id, occasion, analyte, PPORRES) |>
   pivot_wider(names_from = analyte, values_from = PPORRES) |>
   group_by(occasion) |>
-  summarise(simulated_median_ratio = median(Cpbmc / Cu), .groups = "drop") |>
+  summarise(simulated_median_ratio = median(Cpbmc / Cc_unbound), .groups = "drop") |>
   mutate(published_median_ratio = c(30.2, 19.4, 27.1, 26.8)) |>
   dplyr::rename(
     "Visit" = occasion,

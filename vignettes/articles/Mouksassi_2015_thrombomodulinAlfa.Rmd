@@ -84,9 +84,9 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL at WT 68 kg, CRCL 72.6 mL/min) | 0.14 L/h (2.01% SE) | Table 2, CL row |
 | `lvc` (V at WT 68 kg) | 5.47 L (2.71% SE) | Table 2, V row |
-| `e_wt_cl` | 0.56 (14.15% SE) | Table 2, CL row exponent; added at Table S2 step 1 |
-| `e_crcl_cl` | 0.27 (12.56% SE) | Table 2, CL row exponent; added at Table S2 step 2 |
-| `e_wt_vc` | 0.50 (21.14% SE) | Table 2, V row exponent; added at Table S2 step 3 |
+| `cov_wt_cl` | 0.56 (14.15% SE) | Table 2, CL row exponent; added at Table S2 step 1 |
+| `cov_crcl_cl` | 0.27 (12.56% SE) | Table 2, CL row exponent; added at Table S2 step 2 |
+| `cov_wt_vc` | 0.50 (21.14% SE) | Table 2, V row exponent; added at Table S2 step 3 |
 | `etalcl` variance | 0.11 (10.59% SE) | Table 2, BSV column; scale confirmed by Figure 3A ("BSV = 33 %", = sqrt(0.11)) |
 | `etalvc` variance | 0.15 (14.21% SE) | Table 2, BSV column; scale confirmed by Figure 3B ("BSV = 39 %", = sqrt(0.15)) |
 | `etalcl`/`etalvc` covariance | 0.0732 | Table 2 footnote a, reconstructed from the printed correlation 0.57 (see Errata) |

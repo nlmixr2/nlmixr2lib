@@ -1,0 +1,272 @@
+---
+title: "Copeptin and aldosterone in pediatric DKA rehydration (Otto 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Copeptin and aldosterone in pediatric DKA rehydration (Otto 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Otto et al. (2023) developed two independent semimechanistic turnover models of
+water-regulating hormones in children with type 1 diabetes undergoing
+intravenous rehydration for diabetic ketoacidosis (DKA):
+
+* `Otto_2023_copeptin` -- Copeptin Model 3 (CM3): a one-compartment turnover model
+  whose zero-order secretion rate is stimulated exponentially by the difference
+  between the (linearly interpolated) observed plasma osmolality and an
+  individual reference osmolality; the stimulation switches off once the
+  calculated fluid deficit reaches 0%.
+* `Otto_2023_aldosterone` -- Aldosterone Model 2 (AM2): an extended turnover model
+  in which the calculated fluid deficit stimulates production of a slow unitless
+  upstream signal (possibly CYP11B2 expression), and aldosterone secretion is
+  proportional to the relative signal amount.
+
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2023;12(2):207-220](https://doi.org/10.1002/psp4.12891)
+* Supplement (Appendix S1, with both NONMEM control streams): bundled with the
+  open-access article.
+
+```{r models}
+copeptin <- readModelDb("Otto_2023_copeptin")
+aldosterone <- readModelDb("Otto_2023_aldosterone")
+copeptin()$description
+aldosterone()$description
+```
+
+# Population
+
+The models were fit to data from a prospective, observational, multicentre study
+(University Children's Hospital Basel, Switzerland; Perth Children's Hospital,
+Australia; 2015-2019). Twenty-eight children (median age 11.5 years, median
+weight 35.5 kg) treated for DKA contributed 299 copeptin and 299 osmolality
+samples over 72 h of rehydration; 20 of them also contributed 92 aldosterone
+samples. DKA severity was mild / moderate / severe in 3 / 13 / 12 patients
+(copeptin cohort) and 1 / 9 / 10 (aldosterone cohort). No drug is administered in
+either model -- the "input" is the rehydration protocol, which drives the
+calculated fluid deficit (Otto 2023, Results "Patient characteristics and
+measurements"; Table S1).
+
+The population metadata are available programmatically, e.g.
+`readModelDb("Otto_2023_copeptin")()$population`.
+
+# Fluid deficit and osmolality forcing functions
+
+Both models share the calculated fluid deficit (Eq. 1), which the authors coded
+in the `$PK` block of each Appendix S1 control stream from body weight, DKA
+severity and a Holliday-Segar rehydration schedule (10 mL/kg in the first hour,
+then two days of maintenance plus the starting deficit spread evenly over the
+next 48 h). The starting deficit is 5% (mild DKA), 6% (moderate) or 8.5%
+(severe). We reproduce the control-stream arithmetic to confirm the in-model
+deficit trajectory, which should fall from its start toward 0% and stay there.
+
+```{r deficit}
+deficit_fun <- function(time, WT, deficit_start) {
+  maintenance_day <- if (WT <= 10) {
+    100 * WT
+  } else if (WT <= 20) {
+    1000 + 50 * (WT - 10)
+  } else if (WT <= 50) {
+    1500 + 20 * (WT - 20)
+  } else {
+    2500
+  }
+  vol_1h <- 10 * WT
+  vol_48h <- 2 * maintenance_day + deficit_start / 100 * WT * 1000 - vol_1h
+  infused <- ifelse(time <= 1, vol_1h * time, vol_1h + vol_48h / 48 * (time - 1))
+  pmax(deficit_start - infused / 1000 / WT * 100, 0)
+}
+tt <- c(0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 30, 36, 48, 72)
+data.frame(time = tt, deficit_pct = round(deficit_fun(tt, 35.5, 6), 2))
+```
+
+The mean starting deficit over the cohort was 6.9% (copeptin) / 7.2%
+(aldosterone) with a mean time to correction of ~22-28 h, consistent with the
+~20 h correction time for a 35.5 kg moderate-DKA child above (Otto 2023 Results;
+Table S1).
+
+# Source trace
+
+Parameter origins are recorded as in-file comments beside each `ini()` entry.
+Copeptin (CM3) values are from Table 1 and the Appendix S1 copeptin control
+stream; aldosterone (AM2) values are from Table 2 and the Appendix S1 aldosterone
+control stream.
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| copeptin | `lthalf` (t1/2) | 0.1 h (fixed) | Table 1 CM3; literature (peptide) |
+| copeptin | `lkin` | 783 pmol/h | Table 1 CM3 |
+| copeptin | `lslope_osmolality` (beta) | 0.0461 (mOsm/kg)^-1 | Table 1 CM3 |
+| copeptin | `losmolality_ref` (Osmref) | 285 mOsm/kg | Table 1 CM3 |
+| copeptin | `vc` (ECF) | 0.0215*WT^0.647*HT^0.724 | Eq. 6 |
+| copeptin | `propSd` | 0.38 | Table 1 CM3 residual error |
+| aldosterone | `lthalf_signal` | 15.7 h | Table 2 AM2 |
+| aldosterone | `lslope_fluid_deficit` (beta) | 0.441 %^-1 | Table 2 AM2 |
+| aldosterone | `lthalf` (aldosterone t1/2) | 1.4 h (fixed) | Table 2 AM2; fludrocortisone |
+| aldosterone | `lkin` | 5049.1 pmol/h (fixed) | Table 2 AM2 footnote |
+| aldosterone | `lvc` | 1.11 L/kg (fixed) | Table 2 AM2; fludrocortisone |
+| aldosterone | `propSd` | 0.36 | Table 2 AM2 residual error |
+
+Units check of the copeptin ODE `d/dt(central) = kin_t - kout*central`:
+`kin_t` is pmol/h, `kout*central` is (1/h)*pmol = pmol/h, so both terms are
+pmol/h, matching `d/dt(central)` = pmol/h. The observation `Cc = central / vc`
+is pmol / L = pmol/L. For aldosterone the `signal` state is unitless; its ODE
+terms are `kout_signal*exp(beta*deficit)` = (1/h)*(unitless) and `kout_signal*signal`
+= (1/h)*(unitless), both 1/h, matching `d/dt(signal)` = (unitless)/h. The
+aldosterone secretion `kin*signal` is (pmol/h)*(unitless) = pmol/h.
+
+# Typical-individual trajectories (replicates Figure 1)
+
+Figure 1 of Otto 2023 shows VPCs of (a) copeptin vs time, (b) copeptin vs
+osmolality, (c) aldosterone vs time and (d) aldosterone vs fluid deficit. The
+published figures are VPCs over the full cohort; here we reproduce the
+*typical-individual* trajectory (random effects zeroed) for a median moderate-DKA
+child, which should trace the centre of the published VPC envelope.
+
+For the copeptin model the osmolality driver is a covariate. We use the typical
+osmolality decline of the authors' first approach -- the empirical Burckhardt 2020
+model, `Osm(t) = 294 + (321 - 294)*exp(-0.16*t)` (supplement: initial 321,
+asymptote 294, slope 0.16 h^-1) -- evaluated on the observation grid and
+interpolated linearly, exactly as the CM3 model expects.
+
+```{r sim-copeptin}
+osm_typical <- function(time) 294 + (321 - 294) * exp(-0.16 * time)
+grid <- seq(0, 72, by = 0.5)
+ev_cop <- data.frame(
+  id = 1L, time = grid, evid = 0, cmt = "central",
+  WT = 35.5, HT = 152, OSMOLALITY = osm_typical(grid),
+  DIS_DKA_MOD = 1, DIS_DKA_SEV = 0
+)
+sim_cop <- rxode2::rxSolve(
+  zeroRe(rxode2::rxode2(copeptin)), ev_cop,
+  covsInterpolation = "linear", returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_cop$Cc), all(sim_cop$Cc >= -1e-6 * max(sim_cop$Cc)))
+# Structural checks against Figure 1a/b: the elevated DKA copeptin is several
+# fold the normo-osmolar baseline, and the trajectory relaxes to that baseline
+# (kin/kout/vc) once the deficit is corrected and osmolality is near Osmref.
+baseline_cop <- 783 / (log(2) / 0.1) / (0.0215 * 35.5^0.647 * 152^0.724)
+stopifnot(
+  abs(sim_cop$Cc[sim_cop$time == 0] / baseline_cop - 5.25) < 0.5, # ~5x at start
+  abs(tail(sim_cop$Cc, 1) - baseline_cop) < 0.1 * baseline_cop     # back to baseline
+)
+round(baseline_cop, 2)
+```
+
+```{r fig-copeptin, fig.cap = "Typical copeptin trajectory (CM3). Replicates the centre of Figure 1a of Otto 2023."}
+ggplot(sim_cop, aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time after start of treatment (h)", y = "Copeptin (pmol/L)")
+```
+
+```{r fig-copeptin-osm, fig.cap = "Typical copeptin vs osmolality (CM3). Replicates the centre of Figure 1b of Otto 2023."}
+ggplot(sim_cop, aes(OSMOLALITY, Cc)) +
+  geom_path(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Osmolality (mOsm/kg)", y = "Copeptin (pmol/L)")
+```
+
+```{r sim-aldosterone}
+ev_ald <- data.frame(
+  id = 1L, time = grid, evid = 0, cmt = "central",
+  WT = 35.5, DIS_DKA_MOD = 1, DIS_DKA_SEV = 0
+)
+sim_ald <- rxode2::rxSolve(
+  zeroRe(rxode2::rxode2(aldosterone)), ev_ald,
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_ald$Cc), all(sim_ald$Cc >= -1e-6 * max(sim_ald$Cc)))
+sim_ald$fluid_deficit <- deficit_fun(sim_ald$time, 35.5, 6)
+# Structural checks against Figure 1c/d: aldosterone is elevated (thousands of
+# pmol/L) at the start and declines monotonically as the deficit corrects, but
+# has NOT yet reached its normovolaemic reference by 72 h (slow signal turnover).
+ald_ref <- 5049.1 / (log(2) / 1.4) / (1.11 * 35.5)
+stopifnot(
+  sim_ald$Cc[sim_ald$time == 0] > 3000,
+  all(diff(sim_ald$Cc) < 1e-6),            # monotone non-increasing
+  tail(sim_ald$Cc, 1) > ald_ref            # not yet back to reference
+)
+round(c(reference = ald_ref, start = sim_ald$Cc[1], h72 = tail(sim_ald$Cc, 1)), 1)
+```
+
+```{r fig-aldosterone, fig.cap = "Typical aldosterone trajectory (AM2). Replicates the centre of Figure 1c of Otto 2023."}
+ggplot(sim_ald, aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time after start of treatment (h)", y = "Aldosterone (pmol/L)")
+```
+
+```{r fig-aldosterone-def, fig.cap = "Typical aldosterone vs fluid deficit (AM2). Replicates the centre of Figure 1d of Otto 2023."}
+ggplot(sim_ald, aes(fluid_deficit, Cc)) +
+  geom_path(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Calculated fluid deficit (%)", y = "Aldosterone (pmol/L)")
+```
+
+# Steady-state check
+
+With osmolality held at the reference value and the fluid deficit already
+corrected (a normovolaemic child), each model must hold at its reference
+baseline with no drift, confirming the initial conditions and rate constants are
+self-consistent.
+
+```{r steady-state}
+grid_ss <- seq(0, 72, by = 1)
+# Copeptin: osmolality == Osmref (285), deficit already 0 (large weight reaches
+# 0% almost immediately is not needed; mild DKA with osmolality at reference and
+# the slope gated off gives the baseline).
+ev_cop_ss <- data.frame(
+  id = 1L, time = grid_ss, evid = 0, cmt = "central",
+  WT = 35.5, HT = 152, OSMOLALITY = 285, DIS_DKA_MOD = 0, DIS_DKA_SEV = 0
+)
+# Advance a mild-DKA child far enough that the deficit is corrected, then the
+# only forcing is osmolality == Osmref, so kin_t == kin and Cc holds at baseline.
+sim_cop_ss <- rxode2::rxSolve(
+  zeroRe(rxode2::rxode2(copeptin)), ev_cop_ss,
+  covsInterpolation = "linear", returnType = "data.frame"
+)
+# After the deficit corrects (slope gated to 0) and osmolality == Osmref, the
+# tail is flat at the baseline.
+tail_cop <- sim_cop_ss$Cc[sim_cop_ss$time >= 30]
+stopifnot(diff(range(tail_cop)) < 1e-6 * baseline_cop)
+```
+
+# Assumptions and deviations
+
+- **Published code over Methods prose.** The Methods text gives the moderate-DKA
+  starting deficit as 6.5%, but both Appendix S1 control streams code
+  `IF (DKA.EQ.2) THEN DEF_s=6` and `DEF = ((HYDR/1000)/WGHT)*100 - 6`. The models
+  follow the code (6%), which reproduces the paper's reported mean starting
+  deficits (195/28 = 6.96% ~ 6.9% copeptin; 144/20 = 7.20% aldosterone; Table S1).
+- **Osmolality driver for CM3.** The packaged copeptin model takes observed
+  plasma osmolality as the time-varying covariate `OSMOLALITY`, linearly
+  interpolated (`covsInterpolation = "linear"`) between samples exactly as the
+  Appendix S1 ODE interpolation does. The validation above uses the authors'
+  typical osmolality decline (empirical Burckhardt 2020 model, supplement:
+  321 -> 294 mOsm/kg, slope 0.16 h^-1) as a representative driver; a user's own
+  observed-osmolality series is supplied the same way.
+- **Individual-covariate rather than population solve.** Both models carry
+  log-normal IIV on their estimated parameters (copeptin: kin, beta, Osmref;
+  aldosterone: signal t1/2, beta), encoded as `eta...` terms. The validation figures
+  zero these (`zeroRe()`) to trace the typical individual against the centre of
+  the published VPCs.
+- **Fixed literature parameters.** Copeptin and aldosterone distribution volumes
+  and half-lives were unidentifiable in the study and were fixed to literature
+  values (copeptin t1/2 = 0.1 h, ECF volume from weight and height; aldosterone
+  t1/2 = 1.4 h and Vd = 1.11 L/kg from fludrocortisone), and aldosterone `kin` was
+  fixed to 5049.1 pmol/h (the value reproducing the median of the laboratory
+  reference range for the average 35.5 kg patient). These are `fixed()` in
+  `ini()`.
+- **No correction notice.** No erratum or correction for this article was found
+  on EuropePMC or PubMed as of 2026-12-29.
+```

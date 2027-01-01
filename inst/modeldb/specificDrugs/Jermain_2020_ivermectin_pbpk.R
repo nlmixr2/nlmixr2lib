@@ -88,7 +88,7 @@ Jermain_2020_ivermectin_pbpk <- function() {
     label("Lung volume VL (L)")                                                    # Table 1 'VL' = 1.3 L (ref 14)
     lv_other <- fixed(log(65.7))
     label("Remaining (rest-of-body) volume VOther (L)")                            # Table 1 'VOther' = 65.7 L
-    q_co <- fixed(282)
+    q_cardiac_output <- fixed(282)
     label("Cardiac output Qco (L/h)")                                              # Table 1 'Qco' = 282 L/h (ref 15)
 
     # The model was fitted to a noise-free typical-value profile, so no
@@ -119,14 +119,14 @@ Jermain_2020_ivermectin_pbpk <- function() {
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ka * transit1
     d/dt(central) <- ka * transit1 +
-      lung / v_lung * q_co / kp_lung -
+      lung / v_lung * q_cardiac_output / kp_lung -
       central / vc * cl -
-      central / vc * q_co +
-      other / v_other * q_co * fq_other / kp_other -
-      central / vc * q_co * fq_other
-    d/dt(lung) <- central / vc * q_co - lung / v_lung * q_co / kp_lung
-    d/dt(other) <- central / vc * q_co * fq_other -
-      other / v_other * q_co * fq_other / kp_other
+      central / vc * q_cardiac_output +
+      other / v_other * q_cardiac_output * fq_other / kp_other -
+      central / vc * q_cardiac_output * fq_other
+    d/dt(lung) <- central / vc * q_cardiac_output - lung / v_lung * q_cardiac_output / kp_lung
+    d/dt(other) <- central / vc * q_cardiac_output * fq_other -
+      other / v_other * q_cardiac_output * fq_other / kp_other
 
     # mg/L -> ng/mL
     Cc <- 1000 * central / vc

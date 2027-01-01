@@ -66,7 +66,7 @@ Bi_2018_testosteroneCypionate_sperm <- function() {
     lhill_sperm <- log(11.3); label("Hill coefficient for inhibition of sperm production (unitless)") # Table 3, 'Lambda; k' 11.3
 
     # --- Covariate effect ---
-    e_bwt_ic50_sperm <- -1.27; label("Power exponent of (WT_BASE / 85) on the inhibitory potency (unitless)") # Table 3, 'h Bwt-Cavg50' -1.27
+    cov_bwt_ic50_sperm <- -1.27; label("Power exponent of (WT_BASE / 85) on the inhibitory potency (unitless)") # Table 3, 'h Bwt-Cavg50' -1.27
 
     # --- Inter-individual variability ---
     # Table 3 reports IIV as 100 * sqrt(omega), so omega is the squared percentage.
@@ -85,7 +85,7 @@ Bi_2018_testosteroneCypionate_sperm <- function() {
     # --- Individual parameters ------------------------------------------------
     kin_sperm <- exp(lkin_sperm + etalkin_sperm)
     kout_sperm <- exp(lkout_sperm)
-    ic50_sperm <- exp(lic50_sperm + etalic50_sperm) * (WT_BASE / 85)^e_bwt_ic50_sperm
+    ic50_sperm <- exp(lic50_sperm + etalic50_sperm) * (WT_BASE / 85)^cov_bwt_ic50_sperm
     hill_sperm <- exp(lhill_sperm + etalhill_sperm)
     # Logistic transformation constraining the maximum inhibition to (0, 1).
     phi_sperm <- logitemax_sperm + etalogitemax_sperm

@@ -108,12 +108,12 @@ Osawa_2018_asunaprevir <- function() {
     # FORM'), so CL/F_FORM and V/F_FORM above are the same number: a
     # bioavailability effect is not separately identifiable from oral data and
     # enters CL/F and V/F identically. That is why it is named with the shared-
-    # exponent form `e_<cov>_<param1>_<param2>`.
+    # exponent form `cov_<cov>_<param1>_<param2>`.
     # =========================================================================
-    e_ast_base_cl <- -0.598; label("Power exponent of baseline AST on CL/F, normalised to 52 U/L (unitless)") # Table 2 asunaprevir theta7 = -0.598 (RSE 9.45%, bootstrap 95% CI -0.707 to -0.486)
-    e_ast_cl <- -0.382; label("Power exponent of time-varying AST on CL/F, normalised to 52 U/L (unitless)") # Table 2 asunaprevir theta8 = -0.382 (RSE 11.6%, bootstrap 95% CI -0.458 to -0.303)
-    e_dis_cirrhosis_cl <- -0.428; label("Exponential effect of compensated cirrhosis on CL/F, no-cirrhosis reference (unitless)") # Table 2 asunaprevir theta11 = -0.428 (RSE 32.7%, bootstrap 95% CI -0.753 to -0.146)
-    e_form_asv_softgel_cl_vc <- -0.314; label("Exponential effect of the phase-3 soft-gel capsule on both CL/F and V/F, phase-2 tablet reference (unitless)") # Table 2 asunaprevir theta10 = -0.314 (RSE 45.9%, bootstrap 95% CI -0.551 to -0.0922); single tabulated parameter labelled 'F ~ FORM'
+    cov_ast_base_cl <- -0.598; label("Power exponent of baseline AST on CL/F, normalised to 52 U/L (unitless)") # Table 2 asunaprevir theta7 = -0.598 (RSE 9.45%, bootstrap 95% CI -0.707 to -0.486)
+    cov_ast_cl <- -0.382; label("Power exponent of time-varying AST on CL/F, normalised to 52 U/L (unitless)") # Table 2 asunaprevir theta8 = -0.382 (RSE 11.6%, bootstrap 95% CI -0.458 to -0.303)
+    cov_dis_cirrhosis_cl <- -0.428; label("Exponential effect of compensated cirrhosis on CL/F, no-cirrhosis reference (unitless)") # Table 2 asunaprevir theta11 = -0.428 (RSE 32.7%, bootstrap 95% CI -0.753 to -0.146)
+    cov_form_asv_softgel_cl_vc <- -0.314; label("Exponential effect of the phase-3 soft-gel capsule on both CL/F and V/F, phase-2 tablet reference (unitless)") # Table 2 asunaprevir theta10 = -0.314 (RSE 45.9%, bootstrap 95% CI -0.551 to -0.0922); single tabulated parameter labelled 'F ~ FORM'
 
     # =========================================================================
     # Inter-individual variability -- Osawa 2018 Table 2 'Random effects'.
@@ -161,7 +161,7 @@ Osawa_2018_asunaprevir <- function() {
     # moves: concentrations scale by 1 / exp(-0.314) = 1.369 for the soft-gel
     # capsule relative to the tablet.
     # -----------------------------------------------------------------------
-    frel_form <- exp(e_form_asv_softgel_cl_vc * FORM_ASV_SOFTGEL)
+    frel_form <- exp(cov_form_asv_softgel_cl_vc * FORM_ASV_SOFTGEL)
 
     # -----------------------------------------------------------------------
     # 2. Individual PK parameters. The covariate equations are transcribed
@@ -170,9 +170,9 @@ Osawa_2018_asunaprevir <- function() {
     # used by BOTH AST terms.
     # -----------------------------------------------------------------------
     cl <- exp(lcl + etalcl) *
-      (AST_BASE / 52)^e_ast_base_cl *
-      (AST / 52)^e_ast_cl *
-      exp(e_dis_cirrhosis_cl * DIS_CIRRHOSIS) *
+      (AST_BASE / 52)^cov_ast_base_cl *
+      (AST / 52)^cov_ast_cl *
+      exp(cov_dis_cirrhosis_cl * DIS_CIRRHOSIS) *
       frel_form
     vc <- exp(lvc + etalvc) * frel_form
     ka <- exp(lka)

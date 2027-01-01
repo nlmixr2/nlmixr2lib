@@ -194,6 +194,8 @@ PonceBobadilla_2023_upadacitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ruv_early")
+
   ini({
     # All values are OSM Table 6 ('Summary Statistics of Pharmacokinetic
     # Parameter Estimates (Upadacitinib Population PK Final Model)'); each row
@@ -215,7 +217,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("First-order absorption rate constant of the extended-release tablet (1/h)") # OSM Table 6 'Extended-Release KA (1/h)' = 0.114 (95% CI 0.102-0.128)
     ltlag_er <- log(0.159)
     label("First-order absorption lag time of the extended-release tablet (h)") # OSM Table 6 'Extended-Release Absorption Lag Time (h)' = 0.159 (95% CI 0.150-0.169)
-    logitffo <- log(0.275 / 0.725)
+    logitf_first_order <- log(0.275 / 0.725)
     label("Logit of the fraction of the extended-release dose taking the first-order depot route (unitless)") # OSM Table 6 'Fraction of Extended-Release Dose Absorbed through Zero-Order Process (%)' = 72.5 (95% CI 71.8-73.2); first-order share 1 - 0.725 = 0.275
     ld2 <- log(3.39)
     label("Duration of the zero-order extended-release input into the central compartment (h)") # OSM Table 6 'Zero-Order Absorption Duration (h)' = 3.39 (95% CI 3.32-3.45)
@@ -229,19 +231,19 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("Absorption lag time of the immediate-release capsule (h)") # OSM Table 6 'Immediate-Release Absorption Lag Time (h)' = 0.237 (95% CI 0.233-0.240)
 
     # ---------------- Covariate effects -------------------------------------
-    e_crcl_cl <- 0.213
+    cov_crcl_cl <- 0.213
     label("Power exponent of creatinine clearance on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Creatinine Clearance on CL/F' = 0.213 (95% CI 0.158-0.268)
-    e_ast_cl <- -0.0810
+    cov_ast_cl <- -0.0810
     label("Power exponent of aspartate aminotransferase on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Aspartate Amino Transferase on CL/F' = -0.0810 (95% CI -0.122 to -0.0402)
-    e_sexf_cl <- log(0.874)
+    cov_sexf_cl <- log(0.874)
     label("Log ratio of CL/F in females relative to males (unitless)") # OSM Table 6 'CL/F Ratio of Females Compared to Males' = 0.874 (95% CI 0.837-0.913)
-    e_dis_healthy_cl <- log(1.22)
+    cov_dis_healthy_cl <- log(1.22)
     label("Log ratio of CL/F in healthy volunteers relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of Healthy Patients Compared to Patients with AD, UC, or CD' = 1.22 (95% CI 1.13-1.32)
-    e_dis_ra_cl <- log(0.929)
+    cov_dis_ra_cl <- log(0.929)
     label("Log ratio of CL/F in rheumatoid arthritis patients relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of RA Patients Compared to Patients with AD, UC, or CD' = 0.929 (95% CI 0.888-0.972)
-    e_wt_vc <- 0.493
+    cov_wt_vc <- 0.493
     label("Power exponent of body weight on Vc/F (unitless)") # OSM Table 6 'Covariate Exponent of Body Weight on Vc/F' = 0.493 (95% CI 0.379-0.607)
-    e_sexf_vc <- log(0.811)
+    cov_sexf_vc <- log(0.811)
     label("Log ratio of Vc/F in females relative to males (unitless)") # OSM Table 6 'Vc/F Ratio of Females Compared to Males' = 0.811 (95% CI 0.766-0.858)
 
     # ---------------- Inter-subject variability -----------------------------
@@ -286,19 +288,19 @@ PonceBobadilla_2023_upadacitinib <- function() {
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # Individual parameters (OSM Methods: power functions of median-normalized
     # continuous covariates and exp(cov * theta) for binary covariates).
     cl <- exp(
       lcl + etalcl +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_ast_cl * log(AST / ref_ast) +
-        e_sexf_cl * SEXF +
-        e_dis_healthy_cl * DIS_HEALTHY +
-        e_dis_ra_cl * DIS_RA
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_ast_cl * log(AST / ref_ast) +
+        cov_sexf_cl * SEXF +
+        cov_dis_healthy_cl * DIS_HEALTHY +
+        cov_dis_ra_cl * DIS_RA
     )
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / ref_wt) + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / ref_wt) + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)
@@ -316,8 +318,8 @@ PonceBobadilla_2023_upadacitinib <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     # The paper describes the lag time as applying to the first-order
     # absorption, so the zero-order arm starts at the dose time.

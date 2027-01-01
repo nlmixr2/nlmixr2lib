@@ -109,8 +109,8 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     lvc <- log(60.0);  label("Central volume of distribution at the 70 kg reference (dL)") # Table 2: V1 = 60.0 dL (RSE 3%)
     lq  <- log(0.354); label("Intercompartmental clearance (dL/h)")                        # Table 2: Q = 0.354 dL/h (RSE 19%)
     lvp <- log(33.3);  label("Peripheral volume of distribution at the 70 kg reference (dL)") # Table 2: V2 = 33.3 dL (RSE 12%)
-    e_wt_cl    <- 0.588; label("Power exponent of (WT / 70) on CL (unitless)")             # Table 2: WT exponent on CL = 0.588 (RSE 5%)
-    e_wt_vc_vp <- 0.780; label("Shared power exponent of (WT / 70) on V1 and V2 (unitless)") # Table 2: WT exponent on V1 (and V2) = 0.780 (RSE 4%)
+    cov_wt_cl    <- 0.588; label("Power exponent of (WT / 70) on CL (unitless)")             # Table 2: WT exponent on CL = 0.588 (RSE 5%)
+    cov_wt_vc_vp <- 0.780; label("Shared power exponent of (WT / 70) on V1 and V2 (unitless)") # Table 2: WT exponent on V1 (and V2) = 0.780 (RSE 4%)
 
     etalcl + etalvc + etalvp ~ c(
       0.034011,
@@ -124,12 +124,12 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     # the published 1/year units and converted to 1/h inside model() by
     # dividing by 8760 (24 * 365 h/year) to match the PK time unit (h).
     # ------------------------------------------------------------------
-    llam_haz <- log(7.34); label("Baseline exponential hazard of any bleed at zero FIX activity, lambda (1/year)") # Table 3 'All bleeds': Scale, lambda = 7.34 year^-1 (RSE 24%)
+    lhaz_rate <- log(7.34); label("Baseline exponential hazard of any bleed at zero FIX activity, lambda (1/year)") # Table 3 'All bleeds': Scale, lambda = 7.34 year^-1 (RSE 24%)
     lic50    <- log(12.0); label("Central FIX activity halving the all-bleed hazard, IC50 (IU/dL)")                # Table 3 'All bleeds': IC50 = 12.0 IU/dL (RSE 30%)
 
     # IIV on bleeding hazard (Table 3 'All bleeds': 182 CV%, RSE 10%, Shr 20%).
     # Log-normal variance omega^2 = log(1.82^2 + 1) = 1.461493 (Table 2 note a).
-    etallam_haz ~ 1.461493 # Table 3 'All bleeds': IIV Hazard = 182 CV% (RSE 10%) [Shr 20%]; log(1.82^2 + 1)
+    etalhaz_rate ~ 1.461493 # Table 3 'All bleeds': IIV Hazard = 182 CV% (RSE 10%) [Shr 20%]; log(1.82^2 + 1)
 
     # The source fits the RTTE survival likelihood directly, so there is no
     # observation-error model to translate. This placeholder additive residual
@@ -141,10 +141,10 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
   model({
     # --- embedded PopPK -------------------------------------------------
     ws <- WT / 70
-    cl <- exp(lcl + etalcl) * ws^e_wt_cl
-    vc <- exp(lvc + etalvc) * ws^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * ws^cov_wt_cl
+    vc <- exp(lvc + etalvc) * ws^cov_wt_vc_vp
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * ws^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * ws^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -158,7 +158,7 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     Cc    <- central / vc + rbase
 
     # --- bleeding hazard (Eq. 2) ----------------------------------------
-    lam  <- exp(llam_haz + etallam_haz)
+    lam  <- exp(lhaz_rate + etalhaz_rate)
     ic50 <- exp(lic50)
 
     # Convert instantaneous hazard from 1/year to 1/h to match PK time (h).

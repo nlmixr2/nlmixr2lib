@@ -91,21 +91,21 @@ Table S1 of the 2020 corrigendum.
 |---------|-----------|------|-----|-----|--------|
 | Model structure | Eq. 9 | Eq. 10 | Eq. 11 | Eq. 12 | Eqs. 2-8; heart-rate code in Data S1 |
 | `rbase` (male, White, 30 y, 70 kg) | 60.7 bpm | 400 ms | 123 mmHg | 78.3 mmHg | Table 2 |
-| `e_sexf_rbase` | 6.8 | 14.7 | -8.3 | -4.7 | Table 2 |
-| `e_race_black_rbase` | NS | -3.4 | 3.8 | 2.1 | Table 2 |
-| `e_race_asian_rbase` | NS | NS | NS | -1.5 | Table 2 |
-| `e_age_rbase` (power, /30 y) | NS | 0.031 | NS | 0.08 | Table 2 |
-| `e_wt_rbase` (power, /70 kg) | NS | NS | 0.09 | NS | Table 2 |
-| `amp_24h`, `acrophase_24h` | 2.2, 17.6 h | 2.6, 2.2 h | 1.0, 19.3 h | 1.6, 2.3 h | Table 2 |
-| `amp_12h`, `acrophase_12h` | 0.5, 0 (held) | 2.0, 3.6 h | -- | -- | Table 2; Data S1 `PHI12 0 FIX` |
-| `amp_6h`, `acrophase_6h` | 2.7, 2.8 h | 1.2, 1.7 h | -- | -- | Table 2 |
+| `cov_sexf_rbase` | 6.8 | 14.7 | -8.3 | -4.7 | Table 2 |
+| `cov_race_black_rbase` | NS | -3.4 | 3.8 | 2.1 | Table 2 |
+| `cov_race_asian_rbase` | NS | NS | NS | -1.5 | Table 2 |
+| `cov_age_rbase` (power, /30 y) | NS | 0.031 | NS | 0.08 | Table 2 |
+| `cov_wt_rbase` (power, /70 kg) | NS | NS | 0.09 | NS | Table 2 |
+| `amp_24h`, `tacro1` | 2.2, 17.6 h | 2.6, 2.2 h | 1.0, 19.3 h | 1.6, 2.3 h | Table 2 |
+| `amp_12h`, `tacro2` | 0.5, 0 (held) | 2.0, 3.6 h | -- | -- | Table 2; Data S1 `PHI12 0 FIX` |
+| `amp_6h`, `tacro4` | 2.7, 2.8 h | 1.2, 1.7 h | -- | -- | Table 2 |
 | Drift | `slope_drift` 0.15 /day | `drift_max` 5.0, k 1.4 /day | 7.6, 1.2 /day | 4.8, 1.6 /day | Table 2; Eqs. 5-6 |
 | `etarbase` (variance) | 7.1^2 | 13.9^2 | 7.4^2 | 6.0^2 | Table 2 scaling factor, omega^2 = 1 |
 | `etaamp_24h` | 3.52 | -- | 3.44 | 0.93 | S1 |
-| `etaacrophase_24h` | 3.12 | 8.09 | -- | 6.12 | S1 |
+| `etatacro1` | 3.12 | 8.09 | -- | 6.12 | S1 |
 | `etaamp_12h` | 1.27 | -- | -- | -- | S1 |
-| `etaacrophase_12h` | -- | 2.24 | -- | -- | S1 |
-| `etaacrophase_6h` | 0.638 | 0.967 | -- | -- | S1 |
+| `etatacro2` | -- | 2.24 | -- | -- | S1 |
+| `etatacro4` | 0.638 | 0.967 | -- | -- | S1 |
 | `etaslope_drift` | 0.204 | -- | -- | -- | S1 (Results: SD 0.45 bpm/day) |
 | Residual error | `propSd` sqrt(0.004) | `addSd` 5.7 ms | 7.5 mmHg | 5.2 mmHg | Table 2 (footnote c: proportional for heart rate) |
 
@@ -520,7 +520,7 @@ trough clock times, drift half-lives, and covariate-stratified distributions
 * **Heart-rate 12-h phase shift.** Table 2 lists it as 'NS'; the Results explain
   that it was not estimated because the estimate was close to 12 h, and Data S1
   holds `PHI12` at 0. With a 12-h period a phase of 0 and of 12 h are the same,
-  so `acrophase_12h` is held at 0.
+  so `tacro2` is held at 0.
 * **The constant 3.14.** Eq. 4 and the authors' control stream both use
   `2 * 3.14` rather than `2 * pi`; the packaged models keep 3.14 because that is
   the form that was fitted. Over three weeks the difference shifts the cosines

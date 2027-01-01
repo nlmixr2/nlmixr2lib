@@ -110,7 +110,7 @@ Shemesh_2020_atezolizumab_aeg34_auc <- function() {
     # supported by the source.
     # ==================================================================
     logit_ref <- 0.4644; label("Logit of the probability of a grade 3/4 adverse event at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3C (exact curve end points; see comment block above)
-    e_auc_atezo_logit <- -0.06491; label("Log-odds of a grade 3/4 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3C; printed exploratory P = .812 (not significant)
+    cov_auc_atezo_logit <- -0.06491; label("Log-odds of a grade 3/4 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3C; printed exploratory P = .812 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -123,7 +123,7 @@ Shemesh_2020_atezolizumab_aeg34_auc <- function() {
     # Linear predictor, linear and uncentred in the exposure metric. The
     # divisor 1000 converts the ug*day/mL data column into the per-1000
     # unit in which the slope is expressed.
-    logit_aeg34 <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_aeg34 <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_aeg34 <- expit(logit_aeg34)
 

@@ -1,0 +1,390 @@
+---
+title: "PFAA gill toxicokinetics in freshwater fish (Hu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFAA gill toxicokinetics in freshwater fish (Hu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hu_2026_pfaa_fish_pbtk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hu_2026_pfaa_fish_pbtk"))$description`
+* Article: [Environ Sci Process Impacts (2026)](https://doi.org/10.1039/d6em00160b)
+* Deposited model code: <https://github.com/SunderlandLab/PFAAatGill>
+
+Hu and colleagues built a mechanistic toxicokinetic (PBTK) model for the
+bioconcentration of terminal perfluoroalkyl acids (PFAA) in a small freshwater
+fish exposed through water. The model is deliberately compact: a blood
+compartment and a single lumped tissue compartment exchange freely dissolved
+PFAA across the secondary gill lamellae, with the effective gill permeability
+built from a series combination of the aqueous-boundary-layer (ABL) and gill
+epithelial-membrane resistances. Reversible sorption to blood colloids and to
+dissolved organic carbon (DOC) in water is a fast first-order process; tissue
+retention is an equilibrium partition assembled from the sorption of each PFAA
+to six tissue phases. The single structure is applied to nine PFAA that span
+four to ten perfluorinated carbons.
+
+This is **not** a population fit. There is no between-subject variability and no
+residual-error model. The paper's uncertainty bands come from a Monte-Carlo draw
+of the log10 partition coefficients from their reported standard deviations
+(SI Table S3); that propagation is reproduced below in base R. Where the printed
+SI Table S1 and the authors' deposited deSolve code disagree, the code -- the
+implementation that produced the published results -- governs (see *Assumptions
+and deviations*).
+
+# Population and exposure
+
+The reference organism is an 8 g juvenile rainbow trout (*Oncorhynchus
+mykiss*), growing linearly at 4.9 x 10^-3 g/day. Tissue volumes, six-phase
+(neutral lipid, phospholipid, functional protein, structural protein, non-lipid
+organic matter, water) compositions and gill morphology are compiled for this
+fish from Ng and Hungerbuhler (2013) with gaps filled from *Labeo rohita* and
+other species (SI Tables S4-S5). Exposure is a 28-day aqueous uptake phase
+followed by a 28-day depuration phase in a 45 L flow-through tank, at a nominal
+total water concentration of 1 x 10^-3 ug/cm^3.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hu_2026_pfaa_fish_pbtk")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to every
+`ini()` entry in `inst/modeldb/endogenous/Hu_2026_pfaa_fish_pbtk.R`. The model
+equations are the text Eqs. 1-5 and the definitions in SI Table S1.
+
+| Equation / quantity | Form | Source |
+|---|---|---|
+| `d/dt(c_free_blood)` etc. | gill influx + colloid desorption - tissue flux - renal loss | Eq. 1, SI Table S1 |
+| `d/dt(c_tissue)` | tissue permeability flux, growth dilution | Eq. 2 |
+| `d/dt(c_doc_water)`, `d/dt(c_bound_blood)` | first-order desorption toward equilibrium | Eq. 4 |
+| whole-body `c_fish` | volume-weighted blood + tissue, growth-corrected | Eq. 5 |
+| `p_gill` | series of ABL and membrane permeabilities | SI Table S1 Eq. 1 |
+| `p_abl` | (Dfree + DDOC x KDOC/w x CDOC) / xABL | SI Table S1 Eq. 1.1 |
+| `diffusivity_aqueous_unbound` | 1.52e-4 x (MW/density)^(-0.64) | SI Table S1 Eq. 1.1.1 |
+| `k_tissue_water` | volume-weighted organ partition coefficients | SI Table S1 Eq. 8 |
+| per-organ `k_*` | sum over six phases x log10 K's | SI Table S1 Eq. 8.1 |
+| log10 K's, MW, density, `kel_renal` | per chemical | SI Table S2 / `PFAA_inputs.xlsx` |
+| log10 K standard deviations | per chemical (Monte Carlo) | SI Table S3 |
+| tissue / blood compositions | six-phase volume fractions | SI Table S5 |
+| fish volumes, areas, growth | 8 g rainbow trout | SI Tables S1, S4 |
+
+All five ODE states are **concentrations** (ug/cm^3), as in the deposited code,
+not amounts. Every flux `m_*` is in ug/s; dividing by the relevant volume
+(cm^3) gives (ug/cm^3)/s, which the right-hand sides multiply by `sec_per_day`
+(86400) to put the model on a per-day time axis. The growth-dilution term
+`growth / fw_t` is per day. The bioconcentration factor `c_fish / cwater` is
+unitless.
+
+# Chemical parameters
+
+The nine PFAA share one structure and differ only in six log10 partition
+coefficients, molecular weight, density and the renal elimination rate constant
+`kel_renal`. These are the values in `PFAA_inputs.xlsx` (SI Table S2); the
+standard deviations driving the Monte Carlo are SI Table S3.
+
+```{r chem-table}
+pfaa <- tibble::tribble(
+  ~chem,   ~npfc, ~log10_kp_octanol_water, ~log10_kp_phospholipid_water, ~log10_kp_protein_functional_water, ~log10_kp_protein_structural_water, ~lknlomw, ~log10_kp_organic_carbon_water,  ~mw,     ~pfaa_density, ~kel_renal,   ~log10bcf_paper,
+  "PFBS",  4,     0.80,  2.63,   3.34,   0.74,   0.80,     1.505,  300.100, 1.830,         3.879630e-5,  0.92,
+  "PFHxA", 5,     0.96,  2.31,   3.56,   0.64,   0.96,     1.705,  314.054, 1.757,         3.879630e-5,  1.10,
+  "PFHpA", 6,     1.57,  2.87,   4.16,   1.30,   1.57,     1.865,  364.060, 1.759,         3.645833e-6,  1.70,
+  "PFHxS", 6,     2.10,  3.82,   4.94,   1.73,   2.10,     2.875,  400.120, 1.841,         3.645833e-6,  2.40,
+  "PFOA",  7,     2.20,  3.51,   4.33,   1.61,   2.20,     2.695,  414.070, 1.800,         7.986111e-7,  1.90,
+  "PFOS",  8,     3.33,  4.88,   4.81,   2.94,   3.33,     3.200,  500.130, 1.800,         1.620370e-7,  2.70,
+  "PFNA",  8,     2.82,  4.04,   4.46,   2.17,   2.82,     3.180,  464.080, 1.800,         1.620370e-7,  2.20,
+  "PFDA",  9,     3.40,  4.63,   4.86,   2.96,   3.40,     3.780,  514.080, 1.707,         8.101852e-8,  2.70,
+  "PFUDA", 10,    4.05,  5.22,   4.74,   3.42,   4.05,     4.200,  564.090, 1.800,         0.000000e+0,  2.80
+)
+# log10-K standard deviations (SI Table S3); a single generic 0.05 where the
+# study reported none. PFUDA's phospholipid/protein SDs are the only large ones.
+pfaa_sd <- tibble::tribble(
+  ~chem,   ~log10_kp_octanol_water, ~log10_kp_phospholipid_water, ~log10_kp_protein_functional_water, ~log10_kp_protein_structural_water, ~lknlomw, ~log10_kp_organic_carbon_water,
+  "PFBS",  0.05,  0.05,   0.06,   0.10,   0.05,     0.05,
+  "PFHxA", 0.05,  0.03,   0.02,   0.18,   0.05,     0.05,
+  "PFHpA", 0.05,  0.04,   0.05,   0.11,   0.05,     0.05,
+  "PFHxS", 0.05,  0.03,   0.04,   0.17,   0.05,     0.05,
+  "PFOA",  0.05,  0.03,   0.03,   0.15,   0.05,     0.05,
+  "PFOS",  0.05,  0.05,   0.05,   0.15,   0.05,     0.05,
+  "PFNA",  0.05,  0.03,   0.05,   0.06,   0.05,     0.05,
+  "PFDA",  0.05,  0.04,   0.03,   0.16,   0.05,     0.05,
+  "PFUDA", 0.05,  0.30,   0.10,   0.14,   0.05,     0.05
+)
+knitr::kable(pfaa, caption = "PFAA inputs (SI Table S2) and the paper's reported log10 BCFaq.")
+```
+
+```{r model}
+mod <- readModelDb("Hu_2026_pfaa_fish_pbtk")
+defaults <- rxode2::as.rxUi(mod)$theta
+chem_cols <- c("log10_kp_octanol_water", "log10_kp_phospholipid_water", "log10_kp_protein_functional_water", "log10_kp_protein_structural_water", "lknlomw", "log10_kp_organic_carbon_water", "mw", "pfaa_density", "kel_renal")
+
+# Build a full parameter vector for one chemical by overriding the model's
+# PFOS defaults with that chemical's inputs.
+params_for <- function(row, clamp = 1, t0 = 0) {
+  p <- defaults
+  for (k in chem_cols) p[k] <- row[[k]]
+  p["water_clamp"] <- clamp
+  p["time_offset_growth"] <- t0
+  p
+}
+```
+
+# Steady-state aqueous BCF (deterministic)
+
+The aqueous-exposure bioconcentration factor BCFaq is the whole-body-to-water
+concentration ratio at the end of a 28-day uptake under the modified test
+setting (constant aqueous influx, `water_clamp = 1`), solved to steady state.
+With the log10 partition coefficients held at their means this is a
+deterministic known-answer check against the values in the Results section.
+
+```{r bcf-deterministic}
+tgrid <- rxode2::et(seq(0, 28, length.out = 200))
+
+bcf_one <- function(row) {
+  s <- rxode2::rxSolve(mod,
+    params = params_for(row, clamp = 1),
+    tgrid, atol = 1e-12, rtol = 1e-10, returnType = "data.frame"
+  )
+  log10(tail(s$c_fish, 1) / defaults[["cwater"]])
+}
+
+det <- pfaa |>
+  rowwise() |>
+  mutate(log10bcf_model = bcf_one(cur_data())) |>
+  ungroup() |>
+  mutate(abs_diff = abs(log10bcf_model - log10bcf_paper))
+
+det |>
+  transmute(
+    Chemical = chem, `n(pfc)` = npfc,
+    `log10 BCFaq (model)` = round(log10bcf_model, 3),
+    `log10 BCFaq (Hu 2026)` = log10bcf_paper,
+    `|diff|` = round(abs_diff, 3)
+  ) |>
+  knitr::kable(caption = "Deterministic steady-state BCFaq vs. Hu 2026 Results.")
+
+# Structural known-answer gate. A mis-transcribed log10 K, MW or renal rate
+# would move a chemical's log10 BCFaq by far more than 0.15; the paper rounds
+# its reported values to 1-2 significant figures, so a tolerance of 0.15 log10
+# units is well below any transcription error yet above the rounding noise.
+stopifnot(all(det$abs_diff < 0.15))
+# The whole chain-length trend must be reproduced, monotone increasing with the
+# number of perfluorinated carbons across the sulfonates+carboxylates ordering
+# the paper reports (PFBS < ... < PFUDA by their log10 BCFaq).
+stopifnot(cor(det$log10bcf_model, det$log10bcf_paper) > 0.98)
+```
+
+# Monte-Carlo uncertainty (reproduces the Fig. 2 bands)
+
+The paper propagates the log10-K uncertainty (SI Table S3) through 10,000
+Monte-Carlo draws and reports the median and 95% CI of log10 BCFaq. Here each
+"subject" is one draw whose six log10 K's are sampled in base R (machine
+independent) and passed to `rxSolve` as per-id parameters; the per-draw `kp_organic_carbon_water`
+sets that draw's water split through the model's initial conditions. We use 200
+draws per chemical -- ample for the median and the 95% interval.
+
+```{r bcf-mc}
+set.seed(20261230)
+n_draw <- 200
+
+mc_one <- function(row, sdrow) {
+  pdf <- data.frame(id = seq_len(n_draw))
+  for (k in c("log10_kp_octanol_water", "log10_kp_phospholipid_water", "log10_kp_protein_functional_water", "log10_kp_protein_structural_water", "lknlomw", "log10_kp_organic_carbon_water")) {
+    pdf[[k]] <- stats::rnorm(n_draw, mean = row[[k]], sd = sdrow[[k]])
+  }
+  for (k in c("mw", "pfaa_density", "kel_renal")) pdf[[k]] <- row[[k]]
+  # fill the remaining physiology/environment parameters from the defaults
+  for (k in names(defaults)) if (!k %in% names(pdf)) pdf[[k]] <- unname(defaults[k])
+  pdf$water_clamp <- 1
+  pdf$time_offset_growth <- 0
+  # A small fraction of extreme draws (mainly the longest chain, whose
+  # phospholipid-K SD is the largest) make the system too stiff for LSODA and
+  # fail to solve -- exactly as in the authors' Monte-Carlo code, which drops
+  # them (na.omit). Allow and count the failures rather than let the solve
+  # gate stop the render.
+  old_opts <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+  s <- rxode2::rxSolve(mod,
+    params = pdf,
+    rxode2::et(seq(0, 28, length.out = 50)),
+    atol = 1e-10, rtol = 1e-8, returnType = "data.frame"
+  )
+  options(old_opts)
+  last <- s |>
+    dplyr::group_by(sim.id) |>
+    dplyr::slice_tail(n = 1) |>
+    dplyr::ungroup()
+  fail_frac <- mean(is.na(last$c_fish))
+  # Observed 0-4.5% across the nine PFAA; the bound is well above that and far
+  # below a rate that would bias the median/CI.
+  stopifnot(fail_frac < 0.1)
+  log10(last$c_fish[!is.na(last$c_fish)] / defaults[["cwater"]])
+}
+
+mc <- pfaa |>
+  rowwise() |>
+  group_split() |>
+  lapply(function(row) {
+    sdrow <- pfaa_sd[pfaa_sd$chem == row$chem, ]
+    v <- mc_one(row, sdrow)
+    tibble(
+      chem = row$chem, npfc = row$npfc, log10bcf_paper = row$log10bcf_paper,
+      median = median(v), lo = quantile(v, 0.025), hi = quantile(v, 0.975)
+    )
+  }) |>
+  bind_rows() |>
+  mutate(chem = factor(chem, levels = pfaa$chem[order(pfaa$npfc, pfaa$log10bcf_paper)]))
+
+mc |>
+  transmute(
+    Chemical = chem,
+    `median log10 BCFaq` = round(median, 3),
+    `2.5%` = round(lo, 3), `97.5%` = round(hi, 3),
+    `Hu 2026 median` = log10bcf_paper
+  ) |>
+  knitr::kable(caption = "Monte-Carlo log10 BCFaq (200 draws) vs. Hu 2026 medians.")
+
+# The Monte-Carlo median must track the paper's reported median; the draws are
+# base-R and reproducible across machines, so this is a fair gate.
+stopifnot(all(abs(mc$median - mc$log10bcf_paper) < 0.2))
+```
+
+```{r fig-bcf, fig.cap = "Modeled log10 BCFaq (median and 95% CI, 200 Monte-Carlo draws) against Hu 2026 reported values. Replicates the modeled-value series of Figure 2."}
+ggplot(mc, aes(x = chem)) +
+  geom_pointrange(aes(y = median, ymin = lo, ymax = hi), colour = "#d95f02") +
+  geom_point(aes(y = log10bcf_paper), colour = "#1b9e77", shape = 4, size = 3, stroke = 1.1) +
+  labs(
+    x = "PFAA (ordered by perfluorinated carbon number)",
+    y = "log10 aqueous BCF",
+    title = "Modeled vs. reported aqueous bioconcentration factors",
+    subtitle = "orange = model median +/- 95% CI; green x = Hu 2026 reported"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# Uptake and depuration time course (PFOS)
+
+Under the standard laboratory test setting (`water_clamp = 0`) the tank water
+is allowed to deplete. A 28-day uptake solve is followed by a 28-day depuration
+solve seeded with the uptake end-state and clean water (`cwater = 0`), with the
+growth curve continued (`t0_day = 28`). This reproduces the shape of the PFOS
+panel of Figure 2: whole-body concentration rises toward a plateau during
+uptake and declines during depuration.
+
+```{r fig-timecourse, fig.cap = "PFOS whole-body (c_fish) and water concentrations over a 28-day uptake + 28-day depuration cycle (standard laboratory test setting). Replicates the PFOS panel of Figure 2."}
+pfos <- pfaa[pfaa$chem == "PFOS", ]
+
+up <- rxode2::rxSolve(mod,
+  params = params_for(pfos, clamp = 0, t0 = 0),
+  rxode2::et(seq(0, 28, length.out = 200)),
+  atol = 1e-12, rtol = 1e-10, returnType = "data.frame"
+)
+end <- up[nrow(up), ]
+
+dep_params <- params_for(pfos, clamp = 0, t0 = 28)
+dep_params["cwater"] <- 0 # clean water during depuration
+dep <- rxode2::rxSolve(mod,
+  params = dep_params,
+  rxode2::et(seq(0, 28, length.out = 200)),
+  inits = c(
+    c_free_blood = end$c_free_blood,
+    c_bound_blood = end$c_bound_blood,
+    c_tissue = end$c_tissue
+  ),
+  atol = 1e-12, rtol = 1e-10, returnType = "data.frame"
+)
+
+tc <- bind_rows(
+  up |> transmute(day = time, c_fish, c_water_total, phase = "uptake"),
+  dep |> transmute(day = 28 + time, c_fish, c_water_total, phase = "depuration")
+)
+stopifnot(!anyNA(tc$c_fish), all(tc$c_fish >= -1e-6 * max(tc$c_fish)))
+
+# Uptake reaches a near-plateau (paper: < 3% change over the final 48 h of
+# uptake) and depuration removes PFAA from the fish.
+peak <- max(up$c_fish)
+stopifnot(
+  tail(up$c_fish, 1) > 0.9 * peak, # near steady state by day 28
+  tail(dep$c_fish, 1) < 0.5 * peak # substantial depuration by day 56
+)
+
+tc |>
+  tidyr::pivot_longer(c(c_fish, c_water_total), names_to = "compartment", values_to = "conc") |>
+  mutate(compartment = recode(compartment, c_fish = "whole body", c_water_total = "water")) |>
+  ggplot(aes(day, conc * 1000, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 28, linetype = "dashed", alpha = 0.5) +
+  scale_colour_manual(values = c("whole body" = "#d95f02", "water" = "#1b9e77")) +
+  labs(
+    x = "Time (days)", y = "Concentration (ng/mL)",
+    title = "PFOS uptake and depuration",
+    subtitle = "standard laboratory test; dashed line = end of uptake"
+  ) +
+  theme_minimal()
+```
+
+# Mass balance and dimensional check
+
+At steady state under constant aqueous influx the whole-body concentration is
+flat, so the net flux into the fish is zero: gill influx balances renal loss
+(the tissue-permeability flux is internal and cancels between blood and tissue,
+exactly as Eq. 3 states). The deterministic solve above confirms the plateau
+numerically (`c_fish` constant to the final time point). Each ODE term carries
+`ug/cm^3` per day: a permeability (`cm/s`) times an area (`cm^2`) times a
+concentration difference (`ug/cm^3`) is `ug/s`, divided by a volume (`cm^3`)
+and multiplied by `sec_per_day` gives `(ug/cm^3)/day`; the renal term
+`kel_renal` (`1/s`) times a water volume (`cm^3`) times a concentration carries
+the same units.
+
+# Assumptions and deviations
+
+- **Concentration states.** The five ODE states are concentrations (ug/cm^3),
+  following the authors' deposited deSolve code, rather than the masses that
+  the text Eqs. 1-5 are written in. The two formulations are equivalent; the
+  code's is used because it is the fitted implementation.
+- **`A_tissue` = 166 cm^2, not the printed 95.** SI Table S1 (Eq. 6) prints a
+  total capillary surface area of 95 cm^2, but the deposited code and the
+  surface-area list in SI Section S-3 (gill 71 + liver 16 + kidney 22 +
+  muscle 34 + adipose 23) sum to 166 cm^2. The code value is used; the printed
+  95 omits the gill term. The parameter has only a minor influence on the
+  outputs.
+- **`d_mem` membrane diffusivity.** SI Table S1 (Eq. 1.2.1) prints the membrane
+  diffusivity as `10^(-4.13 - 0.453 x log10(MW)) x 1.348^-1`, while the
+  deposited code computes `10^(-4.13 - 0.453 x log10(MW)) x 1.348 / 10`. The
+  code form is used. Gill-membrane diffusion has a normalized sensitivity
+  coefficient below +/-0.01% in the paper (the ABL dominates gill transport),
+  so the choice does not affect the results.
+- **Renal elimination returns to the tank.** As in the deposited code, the
+  renal-elimination flux is added back to the freely dissolved water
+  concentration (a closed tank), not removed from the system. Under the
+  modified (constant-influx) setting this term is inactive.
+- **`kel_renal` kept on the linear scale.** The renal elimination rate constant
+  is a fixed literature input that is exactly zero for PFUDA (no measurable
+  renal clearance for the longest chain), so it cannot be log-transformed; it
+  is held on the linear scale. The convention checker's suggestion to use
+  `lkel_renal` does not apply to a fixed input that can be zero.
+- **Deterministic model; uncertainty is parameter Monte Carlo.** The packaged
+  model has no between-subject variability and no residual error. The published
+  uncertainty bands are a Monte-Carlo draw of the six log10 partition
+  coefficients from SI Table S3, reproduced here in base R rather than as model
+  random effects, so the result is reproducible across machines.
+- **A few Monte-Carlo draws are dropped.** A small fraction of extreme
+  partition-coefficient draws (up to about 4.5%, almost all for PFUDA, whose
+  phospholipid-K standard deviation is the largest) make the system too stiff
+  for the LSODA solver and fail to integrate. These are dropped before the
+  median and 95% CI are taken, exactly as the authors' Monte-Carlo code does
+  (`na.omit`); the remaining draws are ample for the summary.
+- **Chemical defaults are PFOS.** The `ini()` block defaults to PFOS; the other
+  eight PFAA are simulated by overriding the nine chemical-specific parameters
+  with the values tabulated above (SI Table S2 / `PFAA_inputs.xlsx`).
+- No correction or erratum notice was found for this article as of 2026-12-30.

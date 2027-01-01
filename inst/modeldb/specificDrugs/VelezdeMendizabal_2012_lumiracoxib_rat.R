@@ -98,6 +98,8 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsf_cox2_local", "lsf_cox2_cns")
+
   ini({
     # ---------------------------------------------------------------------
     # Lumiracoxib virtual-compartment decay rates. Drug concentrations
@@ -118,16 +120,16 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # the proportionality constants for upregulated COX-2 in the
     # injured paw and in the spinal cord.
     # ---------------------------------------------------------------------
-    ltheta_cox2_local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L; flinches (count)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
-    ltheta_cox2_cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS; flinches (count)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
+    lsf_cox2_local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L; flinches (count)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
+    lsf_cox2_cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS; flinches (count)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
 
     # ---------------------------------------------------------------------
     # First-phase pain. PN1 is a monoexponential decay (Eq. 1) from
     # an initial pain load PN1_0 at the time of formalin injection
     # (t = 0). The first phase is reported as insensitive to lumiracoxib.
     # ---------------------------------------------------------------------
-    lpn10           <- log(18.7)  ; label("Initial first-phase pain load PN1_0; flinches (count)")              # Table I: PN1,0 = 18.7 (CV 3.14%); IAV 22.4% (CV 20.51%)
-    lkpn1           <- log(0.279) ; label("First-phase pain decay rate K_PN1 (1/min)")                   # Table I: K_PN1 = 0.279 (CV 6.37%)
+    lrbase_pain_first_phase           <- log(18.7)  ; label("Initial first-phase pain load PN1_0; flinches (count)")              # Table I: PN1,0 = 18.7 (CV 3.14%); IAV 22.4% (CV 20.51%)
+    lkdecay_pain_first_phase           <- log(0.279) ; label("First-phase pain decay rate K_PN1 (1/min)")                   # Table I: K_PN1 = 0.279 (CV 6.37%)
 
     # ---------------------------------------------------------------------
     # Second-phase pain-mediator transit kernel (Eq. 2). MED is the
@@ -136,9 +138,9 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # (6.5) and the Erlang factorial NC! is implemented as the gamma
     # function Gamma(NC+1) via lgammafn() in the model() block so that
     # non-integer NC is handled smoothly. K_TR is the canonical
-    # transit-rate name from parameter-names.md (ktr).
+    # transit-rate name from data-raw/registers/parameters/ (ktr).
     # ---------------------------------------------------------------------
-    lnc             <- log(6.5)   ; label("Erlang transit-chain length NC (count)")                      # Table I: NC = 6.5 (CV 4.92%); IAV 11.09% (CV 21.13%)
+    lntr             <- log(6.5)   ; label("Erlang transit-chain length NC (count)")                      # Table I: NC = 6.5 (CV 4.92%); IAV 11.09% (CV 21.13%)
     lktr            <- log(0.233) ; label("Transit-chain rate K_TR (1/min)")                             # Table I: K_TR = 0.233 (CV 4.20%)
 
     # ---------------------------------------------------------------------
@@ -147,9 +149,9 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # carry an eta). omega^2 = log(CV^2 + 1) is the log-scale variance
     # for an exponential IIV with the reported IAV CV%.
     # ---------------------------------------------------------------------
-    etalpn10           ~ log(0.224^2 + 1)   # Table I: PN1,0 IAV = 22.4% CV -> var = log(1.05018) = 0.04895
-    etaltheta_cox2_local ~ log(0.1587^2 + 1)  # Table I: theta_COX-2_L IAV = 15.87% CV -> var = log(1.02518) = 0.02486
-    etalnc             ~ log(0.1109^2 + 1)  # Table I: NC IAV = 11.09% CV -> var = log(1.01230) = 0.01223
+    etalrbase_pain_first_phase           ~ log(0.224^2 + 1)   # Table I: PN1,0 IAV = 22.4% CV -> var = log(1.05018) = 0.04895
+    etalsf_cox2_local ~ log(0.1587^2 + 1)  # Table I: theta_COX-2_L IAV = 15.87% CV -> var = log(1.02518) = 0.02486
+    etalntr             ~ log(0.1109^2 + 1)  # Table I: NC IAV = 11.09% CV -> var = log(1.01230) = 0.01223
 
     # ---------------------------------------------------------------------
     # Residual error. "Residual error was modeled using an additive
@@ -165,11 +167,11 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # Table I).
     kdLocal         <- exp(lkd_local)
     kdCns           <- exp(lkd_cns)
-    thetaCox2Local  <- exp(ltheta_cox2_local + etaltheta_cox2_local)
-    thetaCox2Cns    <- exp(ltheta_cox2_cns)
-    pn10            <- exp(lpn10 + etalpn10)
-    kpn1            <- exp(lkpn1)
-    nc              <- exp(lnc + etalnc)
+    thetaCox2Local  <- exp(lsf_cox2_local + etalsf_cox2_local)
+    thetaCox2Cns    <- exp(lsf_cox2_cns)
+    rbase_pain_first_phase            <- exp(lrbase_pain_first_phase + etalrbase_pain_first_phase)
+    kdecay_pain_first_phase            <- exp(lkdecay_pain_first_phase)
+    ntr              <- exp(lntr + etalntr)
     ktr             <- exp(lktr)
 
     # ---------------------------------------------------------------------
@@ -186,12 +188,12 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     tSafe           <- post * t + (1 - post) * 1e-12
 
     # Eq. 1 (analytical form): PN1(t) = PN1_0 * exp(-K_PN1 * t), t > 0.
-    pn1             <- post * pn10 * exp(-kpn1 * t)
+    pn1             <- post * rbase_pain_first_phase * exp(-kdecay_pain_first_phase * t)
 
     # Eq. 2: MED(t) = (K_TR * t)^NC * exp(-K_TR * t) / Gamma(NC+1),
     # MED0 = 1, for t > 0. Implemented in log space via lgammafn()
     # so that non-integer NC works smoothly.
-    med             <- post * exp(nc * log(ktr * tSafe) - ktr * tSafe - lgammafn(nc + 1))
+    med             <- post * exp(ntr * log(ktr * tSafe) - ktr * tSafe - lgammafn(ntr + 1))
 
     # Eqs. 7-8: virtual-lumiracoxib monoexponential decay. LUMXLocal
     # and LUMXCNS are dosed in ug via bolus events at the time of

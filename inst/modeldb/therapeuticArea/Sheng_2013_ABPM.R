@@ -19,12 +19,12 @@ Sheng_2013_ABPM <- function() {
   # which is incompatible with the bootstrap CIs the paper reports. See the
   # vignette Assumptions and deviations section for the full reconciliation.
   paper_specific_etas <- c(
-    "etaa11",
-    "etaa21",
-    "etaa12",
-    "etaa22",
-    "etaphs1",
-    "etaphs2"
+    "etaamp1_sbp",
+    "etaamp2_sbp",
+    "etaamp1_dbp",
+    "etaamp2_dbp",
+    "etatacro_12h",
+    "etatacro_24h"
   )
 
   units <- list(
@@ -128,10 +128,10 @@ Sheng_2013_ABPM <- function() {
     # transform) because Sheng 2013 reports the IIV variances on the linear
     # additive scale -- see paper_specific_etas comment at the top of the
     # function body.
-    a11 <- 7.52              ; label("Amplitude of 12-h-harmonic cosine, SBP (mmHg)")  # Sheng 2013 Table 2, row A11 (estimate 7.52, SEM 8.7%; bootstrap median 7.52, 95% CI 6.37-8.79)
-    a21 <- 8.64              ; label("Amplitude of 24-h-harmonic cosine, SBP (mmHg)")  # Sheng 2013 Table 2, row A21 (estimate 8.64, SEM 9.1%; bootstrap median 8.58, 95% CI 6.89-10.19)
-    a12 <- 5.61              ; label("Amplitude of 12-h-harmonic cosine, DBP (mmHg)")  # Sheng 2013 Table 2, row A12 (estimate 5.61, SEM 7.6%; bootstrap median 5.60, 95% CI 4.70-6.50)
-    a22 <- 6.27              ; label("Amplitude of 24-h-harmonic cosine, DBP (mmHg)")  # Sheng 2013 Table 2, row A22 (estimate 6.27, SEM 9.3%; bootstrap median 6.32, 95% CI 5.21-7.50)
+    amp1_sbp <- 7.52              ; label("Amplitude of 12-h-harmonic cosine, SBP (mmHg)")  # Sheng 2013 Table 2, row A11 (estimate 7.52, SEM 8.7%; bootstrap median 7.52, 95% CI 6.37-8.79)
+    amp2_sbp <- 8.64              ; label("Amplitude of 24-h-harmonic cosine, SBP (mmHg)")  # Sheng 2013 Table 2, row A21 (estimate 8.64, SEM 9.1%; bootstrap median 8.58, 95% CI 6.89-10.19)
+    amp1_dbp <- 5.61              ; label("Amplitude of 12-h-harmonic cosine, DBP (mmHg)")  # Sheng 2013 Table 2, row A12 (estimate 5.61, SEM 7.6%; bootstrap median 5.60, 95% CI 4.70-6.50)
+    amp2_dbp <- 6.27              ; label("Amplitude of 24-h-harmonic cosine, DBP (mmHg)")  # Sheng 2013 Table 2, row A22 (estimate 6.27, SEM 9.3%; bootstrap median 6.32, 95% CI 5.21-7.50)
 
     # ---- Shared phase shifts (days). Linear (un-transformed) because
     # phase shifts can be of either sign; PHS1 (-0.652) is the 12-h-harmonic
@@ -139,8 +139,8 @@ Sheng_2013_ABPM <- function() {
     # paper's time-unit-is-day convention; cosines are 2*pi-periodic so
     # equivalent phase shifts differ by multiples of the corresponding
     # period (0.5 day for PHS1, 1 day for PHS2).
-    phs1 <- -0.652           ; label("Phase shift of 12-h-harmonic cosine, shared SBP/DBP (day)")  # Sheng 2013 Table 2, row PHS1 (estimate -0.652, SEM 1.3%; bootstrap median -0.651, 95% CI -0.668 to 0.862)
-    phs2 <-  3.61            ; label("Phase shift of 24-h-harmonic cosine, shared SBP/DBP (day)")  # Sheng 2013 Table 2, row PHS2 (estimate 3.61, SEM 0.8%; bootstrap median 3.61, 95% CI 3.50-3.69)
+    tacro_12h <- -0.652           ; label("Phase shift of 12-h-harmonic cosine, shared SBP/DBP (day)")  # Sheng 2013 Table 2, row PHS1 (estimate -0.652, SEM 1.3%; bootstrap median -0.651, 95% CI -0.668 to 0.862)
+    tacro_24h <-  3.61            ; label("Phase shift of 24-h-harmonic cosine, shared SBP/DBP (day)")  # Sheng 2013 Table 2, row PHS2 (estimate 3.61, SEM 0.8%; bootstrap median 3.61, 95% CI 3.50-3.69)
 
     # ---- IIV. Sheng 2013 states 'log-normally distributed' IIV with
     # P_i = P_tv * exp(eta_i), eta_i ~ N(0, omega^2) ('Statistical models',
@@ -156,12 +156,12 @@ Sheng_2013_ABPM <- function() {
     # (mmHg^2 or day^2). This is the encoding used in model() below.
     etalrbase_SBP ~ 0.079    # Sheng 2013 Table 2, row omega_Base1 (estimate 0.079, SEM 20.6%; bootstrap median 0.079, 95% CI 0.061-0.094)
     etalrbase_DBP ~ 0.12     # Sheng 2013 Table 2, row omega_Base2 (estimate 0.12, SEM 21.3%; bootstrap median 0.12, 95% CI 0.094-0.146)
-    etaa11        ~ 5.63     # Sheng 2013 Table 2, row omega_A11 (estimate 5.63 mmHg^2, SEM 31.8%; bootstrap median 5.47, 95% CI 3.42-7.14); additive IIV on linear scale -- see narrative above
-    etaa21        ~ 4.73     # Sheng 2013 Table 2, row omega_A21 (estimate 4.73 mmHg^2, SEM 33.0%; bootstrap median 4.74, 95% CI 3.12-6.91); additive IIV on linear scale
-    etaa12        ~ 6.58     # Sheng 2013 Table 2, row omega_A12 (estimate 6.58 mmHg^2, SEM 37.6%; bootstrap median 6.39, 95% CI 3.20-8.70); additive IIV on linear scale
-    etaa22        ~ 6.71     # Sheng 2013 Table 2, row omega_A22 (estimate 6.71 mmHg^2, SEM 35.6%; bootstrap median 6.36, 95% CI 4.05-8.83); additive IIV on linear scale
-    etaphs1       ~ 10.9     # Sheng 2013 Table 2, row omega_PHS1 (estimate 10.9 day^2, SEM 27.5%; bootstrap median 10.05, 95% CI 7.0-13.3); additive IIV on linear scale (cosine is 2*pi-periodic so any draw is valid)
-    etaphs2       ~ 1.24     # Sheng 2013 Table 2, row omega_PHS2 (estimate 1.24 day^2, SEM 37.6%; bootstrap median 1.17, 95% CI 0.59-1.6); additive IIV on linear scale
+    etaamp1_sbp        ~ 5.63     # Sheng 2013 Table 2, row omega_A11 (estimate 5.63 mmHg^2, SEM 31.8%; bootstrap median 5.47, 95% CI 3.42-7.14); additive IIV on linear scale -- see narrative above
+    etaamp2_sbp        ~ 4.73     # Sheng 2013 Table 2, row omega_A21 (estimate 4.73 mmHg^2, SEM 33.0%; bootstrap median 4.74, 95% CI 3.12-6.91); additive IIV on linear scale
+    etaamp1_dbp        ~ 6.58     # Sheng 2013 Table 2, row omega_A12 (estimate 6.58 mmHg^2, SEM 37.6%; bootstrap median 6.39, 95% CI 3.20-8.70); additive IIV on linear scale
+    etaamp2_dbp        ~ 6.71     # Sheng 2013 Table 2, row omega_A22 (estimate 6.71 mmHg^2, SEM 35.6%; bootstrap median 6.36, 95% CI 4.05-8.83); additive IIV on linear scale
+    etatacro_12h       ~ 10.9     # Sheng 2013 Table 2, row omega_PHS1 (estimate 10.9 day^2, SEM 27.5%; bootstrap median 10.05, 95% CI 7.0-13.3); additive IIV on linear scale (cosine is 2*pi-periodic so any draw is valid)
+    etatacro_24h       ~ 1.24     # Sheng 2013 Table 2, row omega_PHS2 (estimate 1.24 day^2, SEM 37.6%; bootstrap median 1.17, 95% CI 0.59-1.6); additive IIV on linear scale
 
     # ---- Residual error. Sheng 2013 ('Statistical models') describes an
     # additive normal residual Y_ij = IPRE_ij + epsilon, epsilon ~ N(0,
@@ -180,13 +180,13 @@ Sheng_2013_ABPM <- function() {
     rbase_SBP <- exp(lrbase_SBP + etalrbase_SBP)
     rbase_DBP <- exp(lrbase_DBP + etalrbase_DBP)
     # Amplitudes: additive IIV on linear scale (see ini() comment).
-    a11i <- a11 + etaa11
-    a21i <- a21 + etaa21
-    a12i <- a12 + etaa12
-    a22i <- a22 + etaa22
+    a11i <- amp1_sbp + etaamp1_sbp
+    a21i <- amp2_sbp + etaamp2_sbp
+    a12i <- amp1_dbp + etaamp1_dbp
+    a22i <- amp2_dbp + etaamp2_dbp
     # Phase shifts: additive IIV on linear scale (cosine is periodic).
-    phs1i <- phs1 + etaphs1
-    phs2i <- phs2 + etaphs2
+    phs1i <- tacro_12h + etatacro_12h
+    phs2i <- tacro_24h + etatacro_24h
 
     # 2. Cosine arguments. The denominator 0.5 in the paper's published
     # equation makes the first cosine the 12-h harmonic (period 0.5 day)

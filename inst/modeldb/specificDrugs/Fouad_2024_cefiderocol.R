@@ -198,7 +198,7 @@ Fouad_2024_cefiderocol <- function() {
     # Free (unbound) concentration, the quantity the paper's %fT > MIC
     # analysis uses. Only total prefilter plasma cefiderocol was fitted, so the
     # residual error attaches to Cc.
-    Cfree <- FU * Cc
+    Cc_unbound <- FU * Cc
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
   })

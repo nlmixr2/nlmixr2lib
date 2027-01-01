@@ -10,6 +10,7 @@ description: '1 = a therapeutic dose of unlabelled erlotinib was given before th
   partially saturates erlotinib''s own hepatic uptake and canalicular efflux transporters.'
 reference_category: 0 (tracer only).
 example_models:
+- Bauer_2018_erlotinib.R
 - HernandezLozano_2019_erlotinib_3c_aif.R
 - HernandezLozano_2019_erlotinib_3c_dif.R
 - HernandezLozano_2019_erlotinib_4c_aif.R

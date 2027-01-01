@@ -160,8 +160,8 @@ Yao_2021_chloroquine <- function() {
     ltlag <- log(0.149); label("Absorption lag time ALAG1 (h)") # Table 4 'ALAG1 (h) 0.149'
 
     # Allometric exponents, fixed (Table 4; supplement $THETA 'FIX').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4 'Weight on CL/F 0.75 FIX'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Table 4 'Weight on V2/F 1 FIX'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4 'Weight on CL/F 0.75 FIX'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Table 4 'Weight on V2/F 1 FIX'
 
     # IIV: Table 4 reports omega^2 'expressed as coefficients of variation
     # (%)' with no further definition; converted with the log-normal
@@ -181,8 +181,8 @@ Yao_2021_chloroquine <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 65.5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 65.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 65.5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 65.5)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     tlag <- exp(ltlag)

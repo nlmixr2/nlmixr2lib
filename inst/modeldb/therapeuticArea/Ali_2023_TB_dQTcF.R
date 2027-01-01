@@ -37,7 +37,7 @@ Ali_2023_TB_dQTcF <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the intercept linearly as e_age_e0 * (AGE - 2.83), centred at 2.83 years (Ali 2023 Table 3 footnote equations). The cohort median at enrolment was 3.9 years (Table 1); the paper does not say what 2.83 years is the median of.",
+      notes = "Enters the intercept linearly as cov_age_e0 * (AGE - 2.83), centred at 2.83 years (Ali 2023 Table 3 footnote equations). The cohort median at enrolment was 3.9 years (Table 1); the paper does not say what 2.83 years is the median of.",
       source_name = "age"
     ),
     QTC_BL = list(
@@ -45,7 +45,7 @@ Ali_2023_TB_dQTcF <- function() {
       units = "ms",
       type = "continuous",
       reference_category = NULL,
-      notes = "Fridericia correction (QT / RR^(1/3)). The pre-dose QTcF of the ECG visit, not a pre-treatment baseline: children had been on treatment for 2 to 16 weeks at enrolment and no pre-treatment ECG was taken (Ali 2023 Discussion). It is therefore visit-specific; supply the value of each visit on its rows. Enters as e_qtc_bl_e0 * (QTC_BL - 363) / 10, i.e. the coefficient is per 10 ms (Table 3 footnote equations).",
+      notes = "Fridericia correction (QT / RR^(1/3)). The pre-dose QTcF of the ECG visit, not a pre-treatment baseline: children had been on treatment for 2 to 16 weeks at enrolment and no pre-treatment ECG was taken (Ali 2023 Discussion). It is therefore visit-specific; supply the value of each visit on its rows. Enters as cov_qtc_bl_e0 * (QTC_BL - 363) / 10, i.e. the coefficient is per 10 ms (Table 3 footnote equations).",
       source_name = "QTcF0"
     ),
     CONMED_CLOFAZIMINE = list(
@@ -134,11 +134,11 @@ Ali_2023_TB_dQTcF <- function() {
     # Ali 2023 Table 3 (final model of the change in QTcF after dose).
     e0 <- 3.7
     label("Typical DeltaQTcF at 2.83 years and pre-dose QTcF 363 ms, without clofazimine+moxifloxacin (ms)") # Table 3 'Typical DeltaQTcF in all participants, thetaTYP (ms)' = 3.7 (RSE 44.6%)
-    e_clofazimine_moxifloxacin_e0 <- 13.0
+    cov_clofazimine_moxifloxacin_e0 <- 13.0
     label("Additive increase in DeltaQTcF with clofazimine and moxifloxacin together (ms)") # Table 3 'Effect of taking both clofazimine and moxifloxacin on DeltaQTcF, thetaCFZ+MFX (ms)' = 13.0 (RSE 55.4%)
-    e_age_e0 <- 1.3
+    cov_age_e0 <- 1.3
     label("Additive effect of age on DeltaQTcF, per year from 2.83 years (ms/year)") # Table 3 'Effect of age on DeltaQTcF, thetaage (ms/yr)' = 1.3 (RSE 24.6%)
-    e_qtc_bl_e0 <- -3.4
+    cov_qtc_bl_e0 <- -3.4
     label("Additive effect of pre-dose QTcF on DeltaQTcF, per 10 ms from 363 ms (ms/(10 ms))") # Table 3 'Effect of predose QTcF on DeltaQTcF, thetaQTcF0 (ms/10 ms)' = -3.4 (RSE 14.0%)
 
     # Variability is additive on the ms scale (Methods). Table 3 reports the
@@ -174,9 +174,9 @@ Ali_2023_TB_dQTcF <- function() {
     # equation 'thetaCFZ+MFX x CFZ+MFX' make it an additive 13.0 ms increase
     # gated by the indicator; 13.0 / 3.7 = 3.5 is the fold change.
     QTcF <- e0 + etae0 + iov_e0 +
-      e_clofazimine_moxifloxacin_e0 * cfz_mfx +
-      e_age_e0 * (AGE - age_ref) +
-      e_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) / 10
+      cov_clofazimine_moxifloxacin_e0 * cfz_mfx +
+      cov_age_e0 * (AGE - age_ref) +
+      cov_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) / 10
     QTcF ~ add(addSd)
   })
 }

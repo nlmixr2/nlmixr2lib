@@ -81,7 +81,7 @@ column is the relative standard error of each estimate.
 | `lk_inos_lp` | log(23.41) 1/h | Table 1 'kiNOSlp' |
 | `lkout_inosp` | log(1.92) 1/h | Table 1 'koutiNOSp' |
 | `lkin_nopre` | log(772.17) 1/h | Table 1 'kiNOSNO' |
-| `ldelta` | log(1.23) | Table 1 'Delta'; exponent in Eq 9 |
+| `lpow_inos_plasma` | log(1.23) | Table 1 'Delta'; exponent in Eq 9 |
 | `lkin_no` | log(354.68) 1/h | Table 1 'kinNO' |
 | `lkout_no` | log(3.46) 1/h | Table 1 'koutNO' |
 | `addSd*` (6 outputs) | fixed(0) | Methods: additive residual model, variances not reported |

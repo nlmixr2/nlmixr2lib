@@ -45,6 +45,8 @@ Solans_2023_TB_ttp <- function() {
     regions = "South Africa (Nix-TB, NCT02333799)",
     notes = "Solans 2023 Results 'Patient Population' and Table 1: 93 of the 109 Nix-TB participants (85%) had a positive baseline culture and were analysed. Sputum cultured in MGIT at baseline, weeks 1, 2, 4, 6 and 8, then monthly to week 26; TTP censored at 42 days (negative culture). Risk groups are quartiles of the cohort's risk score, so about 25% low, 50% moderate and 25% high."
   )
+  paper_specific_parameters <- c("lttp_slope_risk_low", "lttp_slope_risk_moderate", "lttp_slope_risk_high")
+
   ini({
     # Table 2, 'TTP model'. Time in days, TTP in days. Each risk group has its
     # own starting TTP and slope; the IIV is shared across groups.

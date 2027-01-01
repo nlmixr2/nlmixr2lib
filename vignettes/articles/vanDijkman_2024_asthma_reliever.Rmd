@@ -1,0 +1,429 @@
+---
+title: "Reliever use in asthma on fluticasone, fluticasone/salmeterol and budesonide/formoterol (van Dijkman 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reliever use in asthma on fluticasone, fluticasone/salmeterol and budesonide/formoterol (van Dijkman 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("vanDijkman_2024_asthma_reliever")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1007/s12325-023-02774-w> (open access; the
+  electronic supplementary material holds the NONMEM control stream)
+
+van Dijkman 2024 pooled daily diary records of as-needed reliever use
+(albuterol/salbutamol 100 ug) from GSK phase III trials in moderate-to-severe
+asthma and described them with a Poisson model. Two endpoints were recorded,
+never in the same study: the number of reliever **puffs over 24 hours** and the
+number of **overnight occasions** of reliever use. Both share one log-linear
+predictor:
+
+$$\log \lambda = \lambda_\text{base,endpoint} + \lambda_\text{ACQ5} + \lambda_\text{BMI}
++ \lambda_\text{ASTHDUR} + \lambda_\text{smoking} + E_\text{total}(t) + \eta_{bc,\text{endpoint}}$$
+
+where the treatment effect is an Emax dose-response for fluticasone propionate
+(FP), a categorical effect for salmeterol (SAL, the LABA in FP/SAL) and a
+categorical effect for budesonide/formoterol (BUD/FOR). The FP and BUD/FOR
+effects grow over time through a hyperbolic "hysteresis" term, and the single
+random effect is Box-Cox transformed. The packaged model follows the authors'
+NONMEM control stream (supplement Appendix I).
+
+# Population
+
+The model was built on four studies (ADA109055, ADA109057, SAM40027 [GOAL] and
+SAM40040 [EXCEL]; 5524 patients, about 1.55 million daily records); SAM40056
+(CONCEPT) was held out for internal validation and SAS115359 (AUSTRI) for
+external validation. Across the pooled 6212 adults of the five studies
+(Table 2), the median age was 44 years (5th-95th percentile 21-68), median BMI
+25.8 kg/m^2 (19.4-36.2), median baseline ACQ-5 1.8 (0.6-3.4), 60.3% were women,
+7.1% current and 21.9% former smokers, and 76.7% had had asthma for 5 years or
+more. Maintenance therapy was FP 100-500 ug BID, FP/SAL 100/50-500/50 ug BID,
+or BUD/FOR 160/4.5 ug two inhalations BID, for 24 to 52 weeks.
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lrbase_reliever_occasions_night` | -0.55 | Table 3, theta1 |
+| `lrbase_reliever_puffs_24h` | 1.28 | Table 3, theta2 |
+| `emax_fluticasone` | -1.12 | Table 3, theta3 |
+| `led50_fluticasone` | log(54.8 ug BID) | Table 3, theta4 |
+| `cov_trt_fluticasone_salmeterol_lrbase` | -0.48 | Table 3, theta5 |
+| `cov_trt_budesonide_formoterol_lrbase` | -1.18 | Table 3, theta6 |
+| `emax_time` | 0.826 | Table 3, theta7 |
+| `let50` | log(0.308 year) | Table 3, theta8 |
+| `cov_acq5_bl_lrbase` | 0.565 | Table 3, theta9 |
+| `cov_bmi_lrbase` | 0.0252 | Table 3, theta10 |
+| `cov_t_diag_asthma_lrbase` | 0.0275 | Table 3, theta11 |
+| `cov_smoke_current_lrbase` | 0.585 | Table 3, theta12 |
+| `cov_smoke_former_lrbase` | 0.358 | Table 3, theta13 |
+| `etalrbase` | 3.71 (variance) | Table 3, Omega base |
+| `boxcox_lrbase` | -0.192 | Table 3, Box-Cox transform |
+| `sd_ratio_lrbase_reliever_puffs_24h` | 0.666 | Table 3, scaling factor |
+| Covariate centring (ACQ-5 1.8, BMI 26, asthma duration 8.4 y) | n/a | Methods, lambda equations; Appendix I |
+| FP Emax dose-response | n/a | Methods equation 2; Appendix I `EFF_FP` |
+| Hysteresis `EMAX_T * TIMY / (ET50 + TIMY)`, time in years | n/a | Methods equation 3; Appendix I `EFF_T`, `TIMY` |
+| `(1 + EFF_T)` on the FP Emax and the BUD/FOR effect, not on SAL | n/a | Appendix I `EMAX_FP`, `EFF_SYMB`, `EFF_SALM` |
+| Box-Cox transform of the shared eta, scaled for 24-h puffs | n/a | Methods equation 5; Appendix I `ET1TR`, `ET2TR` |
+| `Y = exp(...)`, Poisson likelihood | n/a | Methods equation 6; Appendix I `LAMB`, `LPOI` |
+
+# Known-answer checks against Table 4 and the Discussion
+
+Table 4 and the Discussion translate the log-scale estimates into percentage
+changes in reliever use. These are deterministic functions of the typical
+values, so a typical-value solve (`omega = NA`) for a reference patient (never
+smoker, ACQ-5 1.8, BMI 26 kg/m^2, 8.4 years since diagnosis) must reproduce
+them to the printed rounding.
+
+```{r ref-helper}
+ref_row <- function(id, time = 0, fp = 0, sal = 0, budfor = 0, acq5 = 1.8,
+                    bmi = 26, tdiag = 8.4, smoke_current = 0, smoke_former = 0,
+                    dvid = 2L) {
+  data.frame(
+    id = id, time = time, evid = 0L, amt = 0, dvid = dvid,
+    ACQ5_BL = acq5, BMI = bmi, T_DIAG_ASTHMA = tdiag,
+    SMOKE_CURRENT = smoke_current, SMOKE_FORMER = smoke_former,
+    DOSE_FLUTICASONE_UG = fp, TRT_FLUTICASONE_SALMETEROL = sal,
+    TRT_BUDESONIDE_FORMOTEROL = budfor
+  )
+}
+scen <- tibble::tribble(
+  ~scenario,                          ~fp, ~sal, ~budfor, ~acq5, ~bmi, ~tdiag, ~smoke_current, ~smoke_former, ~time,
+  "No maintenance therapy",             0,    0,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "FP 100 ug BID",                    100,    0,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "FP 250 ug BID",                    250,    0,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "FP 500 ug BID",                    500,    0,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "SAL effect alone",                   0,    1,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "BUD/FOR 160/4.5 ug BID",             0,    0,       1,   1.8,   26,    8.4,              0,             0,     0,
+  "FP/SAL 250/50 ug BID",             250,    1,       0,   1.8,   26,    8.4,              0,             0,     0,
+  "FP/SAL 250/50 ug BID, 1 year",     250,    1,       0,   1.8,   26,    8.4,              0,             0,   365,
+  "ACQ-5 2.8",                          0,    0,       0,   2.8,   26,    8.4,              0,             0,     0,
+  "Former smoker",                      0,    0,       0,   1.8,   26,    8.4,              0,             1,     0,
+  "Current smoker",                     0,    0,       0,   1.8,   26,    8.4,              1,             0,     0,
+  "BMI 27",                             0,    0,       0,   1.8,   27,    8.4,              0,             0,     0,
+  "BMI 34",                             0,    0,       0,   1.8,   34,    8.4,              0,             0,     0,
+  "Asthma duration +5 years",           0,    0,       0,   1.8,   26,   13.4,              0,             0,     0,
+  "Asthma duration +10 years",          0,    0,       0,   1.8,   26,   18.4,              0,             0,     0
+)
+ev_ref <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  with(scen[i, ], ref_row(i, time, fp, sal, budfor, acq5, bmi, tdiag, smoke_current, smoke_former))
+}))
+typ <- rxode2::rxSolve(mod, ev_ref, omega = NA, returnType = "data.frame")
+stopifnot(nrow(typ) == nrow(scen), !anyNA(typ$lambda_puffs), !anyNA(typ$lambda_night))
+ref <- typ$lambda_puffs[1]
+chk <- scen |>
+  mutate(
+    puffs_24h = typ$lambda_puffs,
+    occasions_night = typ$lambda_night,
+    pct_change = 100 * (puffs_24h / ref - 1),
+    published = c(NA, -51.5, -60.1, -63.5, -38.1, -69.3, -75.3, NA, 75.9, 43.0, 73.5, 2.6, 22.3, 14.7, 31.7)
+  )
+chk |>
+  select(scenario, puffs_24h, occasions_night, pct_change, published) |>
+  dplyr::rename(
+    "Scenario" = scenario, "24-h puffs" = puffs_24h,
+    "Overnight occasions" = occasions_night,
+    "Change vs no therapy (%)" = pct_change,
+    "Published (%)" = published
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r known-answer-asserts}
+# Table 4 base rates: 'Base 24h puffs' 3.60 and 'Base overnight occasions' 0.58.
+stopifnot(abs(typ$lambda_puffs[1] - 3.60) < 0.005, abs(typ$lambda_night[1] - 0.58) < 0.005)
+# Every printed percentage except current smoking reproduces to the printed 0.1%
+# (FP 500 ug is -63.55% exactly, printed -63.5).
+rows <- setdiff(which(!is.na(chk$published)), which(chk$scenario == "Current smoker"))
+stopifnot(all(abs(chk$pct_change[rows] - chk$published[rows]) < 0.06))
+# Current smoking: Table 3 theta12 = 0.585 gives +79.5%, not the printed 73.5%
+# (see Assumptions and deviations).
+stopifnot(abs(chk$pct_change[chk$scenario == "Current smoker"] - 79.5) < 0.05)
+# Discussion: 3.6 puffs/24 h is about 6.6 canisters (200 puffs) a year, falling
+# to about 0.9 canisters a year after the first year of FP/SAL 250/50 ug BID.
+canisters <- chk$puffs_24h * 365 / 200
+stopifnot(
+  abs(canisters[1] - 6.6) < 0.05,
+  abs(canisters[chk$scenario == "FP/SAL 250/50 ug BID, 1 year"] - 0.9) < 0.05
+)
+```
+
+The 0.9 canisters per year after one year of FP/SAL also pins the form of the
+time-dependent term: it is reproduced only when, as in the control stream, the
+hysteresis scales the fluticasone propionate Emax by `(1 + EFF_T)` and leaves
+the salmeterol effect unscaled. Scaling the whole treatment effect, as Methods
+equation 4 is printed, would give 0.67 canisters.
+
+```{r hysteresis-check}
+emax_t <- 0.826
+et50 <- 0.308
+eff_t <- function(yr) emax_t * yr / (et50 + yr)
+alt_whole <- 3.6 * exp((-1.12 * 250 / (54.8 + 250) - 0.48) * (1 + eff_t(1))) * 365 / 200
+stopifnot(abs(alt_whole - 0.67) < 0.01)
+
+hyst <- tibble::tibble(
+  time_months = c(3, 12),
+  multiplier_as_run = 1 + eff_t(time_months / 12),
+  exp_eff_t = exp(eff_t(time_months / 12)),
+  table4 = c(1.45, 1.88)
+)
+knitr::kable(
+  dplyr::rename(hyst,
+    "Months on treatment" = time_months,
+    "(1 + EFF_T), as run" = multiplier_as_run,
+    "exp(EFF_T)" = exp_eff_t,
+    "Table 4 'Hysteresis effect'" = table4
+  ),
+  digits = 3
+)
+# Table 4's hysteresis rows equal exp(EFF_T); the model multiplier is 1 + EFF_T.
+stopifnot(all(abs(hyst$exp_eff_t - hyst$table4) < 0.005))
+# Table 4: 50% of the time-dependent increase at 3.7 months; 80% needs about 1.2 years.
+stopifnot(abs(et50 * 12 - 3.7) < 0.01, abs(0.8 * et50 / 0.2 - 1.2) < 0.04)
+```
+
+# Typical-value time course
+
+Typical reliever use over the first year for the reference patient on the
+three regimens of the EXCEL and CONCEPT comparisons and on FP alone. The fast
+drop at treatment start is the immediate treatment effect; the slow further
+decline over months is the hysteresis term (compare the shape with Figures 3,
+4 and 7 of the paper).
+
+```{r typical-course}
+days <- seq(0, 364, by = 7)
+regimens <- tibble::tribble(
+  ~regimen,                  ~fp, ~sal, ~budfor,
+  "FP 250 ug BID",           250,    0,       0,
+  "FP/SAL 250/50 ug BID",    250,    1,       0,
+  "BUD/FOR 160/4.5 ug BID",    0,    0,       1
+)
+ev_course <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) {
+  d <- with(regimens[i, ], ref_row(i, days, fp, sal, budfor))
+  d$regimen <- regimens$regimen[i]
+  d
+}))
+course <- rxode2::rxSolve(mod, ev_course, omega = NA, keep = "regimen", returnType = "data.frame")
+stopifnot(!anyNA(course$lambda_puffs))
+course |>
+  select(time, regimen, `24-h puffs` = lambda_puffs, `Overnight occasions` = lambda_night) |>
+  pivot_longer(-c(time, regimen), names_to = "endpoint", values_to = "lambda") |>
+  ggplot(aes(time / 7, lambda, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Weeks since start of treatment", y = "Typical daily reliever use (count)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# The FP/SAL vs BUD/FOR ordering of the Abstract (75.3% vs 69.3% reduction at
+# treatment start) holds over the whole year.
+wide <- course |> select(time, regimen, lambda_puffs) |> pivot_wider(names_from = regimen, values_from = lambda_puffs)
+stopifnot(all(wide$`FP/SAL 250/50 ug BID` < wide$`BUD/FOR 160/4.5 ug BID`),
+          all(wide$`BUD/FOR 160/4.5 ug BID` < wide$`FP 250 ug BID`))
+```
+
+# Virtual cohort and stochastic simulation
+
+Observed data are not available. The cohort below draws baseline covariates to
+match the Table 2 summaries: ACQ-5 (median 1.8, 5th-95th percentile 0.6-3.4)
+and BMI (median 25.8, 19.4-36.2 kg/m^2) as log-normal variables, asthma
+duration log-normal with median 8.4 years and 23.3% under 5 years, and smoking
+status with 7.1% current and 21.9% former smokers. As in the studies, each
+virtual subject reports one endpoint only: one cohort reports 24-hour puffs
+and one reports overnight occasions, 200 subjects per regimen in each.
+
+The individual random effects are drawn in base R and passed in as an
+event-data column with `omega = NA`, and the daily counts are then drawn in
+base R from the solved Poisson means. The whole simulation therefore follows
+R's random-number stream and is the same on every machine.
+
+```{r cohort}
+set.seed(20240130)
+n_per_arm <- 200
+lnorm_q <- function(n, med, p05, p95, upper = Inf) {
+  sdlog <- (log(p95) - log(p05)) / (2 * qnorm(0.95))
+  x <- exp(rnorm(n, log(med), sdlog))
+  # Values above the scale maximum are redrawn, not clamped.
+  while (any(x > upper)) {
+    bad <- x > upper
+    x[bad] <- exp(rnorm(sum(bad), log(med), sdlog))
+  }
+  x
+}
+make_cohort <- function(n, regimen, fp, sal, budfor, dvid, id_offset) {
+  smoke <- sample(c("never", "former", "current"), n, replace = TRUE, prob = c(0.71, 0.219, 0.071))
+  subj <- data.frame(
+    id = id_offset + seq_len(n),
+    ACQ5_BL = lnorm_q(n, 1.8, 0.6, 3.4, upper = 6),
+    BMI = lnorm_q(n, 25.8, 19.4, 36.2),
+    T_DIAG_ASTHMA = exp(rnorm(n, log(8.4), log(8.4 / 5) / -qnorm(0.233))),
+    SMOKE_CURRENT = as.integer(smoke == "current"),
+    SMOKE_FORMER = as.integer(smoke == "former"),
+    etalrbase = rnorm(n, 0, sqrt(3.71))
+  )
+  obs <- expand.grid(id = subj$id, time = seq(0, 364, by = 7))
+  merge(obs, subj, by = "id") |>
+    mutate(
+      evid = 0L, amt = 0, dvid = dvid,
+      DOSE_FLUTICASONE_UG = fp, TRT_FLUTICASONE_SALMETEROL = sal,
+      TRT_BUDESONIDE_FORMOTEROL = budfor, regimen = regimen,
+      endpoint = c("Overnight occasions", "24-h puffs")[dvid]
+    ) |>
+    arrange(id, time)
+}
+arms <- expand.grid(arm = seq_len(nrow(regimens)), dvid = 1:2)
+events <- do.call(rbind, lapply(seq_len(nrow(arms)), function(k) {
+  r <- regimens[arms$arm[k], ]
+  make_cohort(n_per_arm, r$regimen, r$fp, r$sal, r$budfor, arms$dvid[k], id_offset = (k - 1L) * n_per_arm)
+}))
+events <- events[, c("id", "time", "evid", "amt", "dvid", setdiff(names(events), c("id", "time", "evid", "amt", "dvid")))]
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, omega = NA, keep = c("regimen", "endpoint", "etalrbase"),
+                       returnType = "data.frame")
+sim$lambda <- ifelse(sim$endpoint == "24-h puffs", sim$lambda_puffs, sim$lambda_night)
+stopifnot(nrow(sim) == nrow(events), !anyNA(sim$lambda), all(sim$lambda > 0))
+# Daily counts: one Poisson draw per record from its individual mean.
+sim$count <- rpois(nrow(sim), sim$lambda)
+```
+
+Solid lines are the mean simulated daily counts and dashed lines the mean of
+the individual Poisson rates they are drawn from. Because the random effect is
+large (variance 3.71), individual rates span orders of magnitude and a few heavy
+reliever users dominate each cohort mean, which therefore lies above the
+typical-value curves of the previous section and differs between cohorts with
+the draw. The regimen comparison is made on the typical values above.
+
+```{r vpc}
+summ <- sim |>
+  group_by(endpoint, regimen, time) |>
+  summarise(mean_count = mean(count),
+            mean_lambda = mean(lambda), .groups = "drop")
+summ |>
+  ggplot(aes(time / 7, mean_count, colour = regimen)) +
+  geom_line() +
+  geom_line(aes(y = mean_lambda), linetype = "dashed") +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Weeks since start of treatment",
+       y = "Mean daily count (solid: simulated counts; dashed: mean Poisson rate)",
+       colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r vpc-asserts}
+# The Poisson draws are centred on their own rates: over the 53 weekly days,
+# the median relative difference between the mean simulated count and the
+# mean rate is small in every arm (Poisson noise only; robust to the tails).
+rel <- summ |>
+  group_by(endpoint, regimen) |>
+  summarise(med_rel = median((mean_count - mean_lambda) / mean_lambda), .groups = "drop")
+stopifnot(all(abs(rel$med_rel) < 0.1))
+# The individual rates at time 0 for a subject with eta = 0 and reference
+# covariates are the typical values: the per-subject log rate is linear in the
+# covariates and the Box-Cox term is 0 at eta = 0 (a deterministic check, the
+# etas being drawn in base R).
+z <- sim |> filter(time == 0, endpoint == "24-h puffs", regimen == "FP 250 ug BID")
+pred <- with(z, 1.28 + 0.565 * (ACQ5_BL - 1.8) + 0.0252 * (BMI - 26) + 0.0275 * (T_DIAG_ASTHMA - 8.4) +
+  0.585 * SMOKE_CURRENT + 0.358 * SMOKE_FORMER - 1.12 * 250 / (54.8 + 250) +
+  ((exp(etalrbase * 0.666))^-0.192 - 1) / -0.192)
+stopifnot(max(abs(log(z$lambda) - pred)) < 1e-8)
+```
+
+# NCA
+
+The model has no drug concentrations and no dose events (the maintenance dose
+enters as a covariate), so non-compartmental analysis does not apply; the
+deterministic checks against Table 4 and the Discussion above take its place.
+
+# Assumptions and deviations
+
+* **Model structure follows the authors' control stream.** Where Methods
+  equations 4 and 5 and the supplement Appendix I control stream differ, the
+  control stream (what was fitted) is used:
+  * Equation 4 prints `E_total = (E_FP + E_SAL + E_BUD/FOR) * E_hysteresis`.
+    The control stream scales only the FP Emax and the BUD/FOR effect, by
+    `(1 + EFF_T)`, and leaves the salmeterol effect unscaled, so the
+    treatment effect at the start of treatment is the full Table 4 effect.
+    The Discussion's 0.9 canisters per year after a year of FP/SAL is
+    reproduced only by this form (above).
+  * Equation 5 applies the scaling factor (theta14) to the random effect of
+    the overnight endpoint. The control stream applies it to the 24-hour-puff
+    endpoint (`ET2 = ETA(1) * THETA(14)` with `FLG.EQ.4`, the endpoint of
+    theta2, which Table 3 labels 24-h puffs), and its THETA and OMEGA comments
+    label the unscaled random effect as that of the overnight endpoint
+    ('BASE SABAOCC1'), consistent with Table 3's 'Scaling factor (overnight
+    occs to 24-h puffs)'. The control stream is followed: overnight occasions
+    carry the eta with variance 3.71 and 24-hour puffs carry 0.666 times it.
+* **Table 4 hysteresis rows.** Table 4 lists the time-dependent increase as
+  1.45 at 3 months and 1.88 at 12 months, and the Discussion says the maximum
+  reduction is 1.9-fold higher at 12 months. These are `exp(EFF_T)`; the
+  multiplier on the log-scale FP and BUD/FOR effects in the model is
+  `1 + EFF_T`, 1.37 and 1.63 (table above).
+* **Current smoking.** Table 4 and the Results print a 73.5% increase for
+  current smokers, but Table 3 theta12 = 0.585 gives 79.5%. Table 3 is
+  internally consistent (its 95% CI 0.437-0.733 is centred on 0.585 with SE
+  0.0754, RSE 12.9%), so 0.585 is used and the 73.5% is taken to be a
+  misprint.
+* **BMI example in the Discussion.** The Discussion says a BMI of 34 kg/m^2
+  needs 22.3% more puffs, 4.3 puffs instead of 3.6; 22.3% is reproduced, and
+  3.6 x 1.223 is 4.4 puffs.
+* **Study-specific overnight baseline.** The control stream adds a study
+  offset `+theta15` (SAM40027) or `-theta15` (SAM40040) to the overnight
+  baseline; its final estimate is not printed. Table 3 footnote 3 says theta1
+  'can be taken as a generic value'; being the midpoint of the symmetric
+  offset, it is used for every subject.
+* **Which study reported which endpoint.** In the control stream the
+  24-hour-puff endpoint (`FLG = 4`, theta2) carries the ACT-to-ACQ-5
+  conversion that the Methods apply to ADA109055/ADA109057, and the study
+  offset for SAM40027/SAM40040 is on the overnight baseline, as is Table 3
+  footnote 3; the internal-validation study SAM40056 (the same design as
+  SAM40040) is shown for overnight use (Fig. S5). One Results sentence and
+  the caption of Fig. S4 instead name 24-hour puffs for SAM40027 and SAM40040.
+  The model is defined per endpoint, so this affects only which data each
+  endpoint was fitted to.
+* **Time.** Model time is in days from the start of randomised treatment
+  and is converted to years for the hysteresis term (`TIMY = TIM1/(24*365)`
+  in the control stream, with `TIM1` in hours). For SAM40040 the authors
+  added the 2-week run-in (`TIMY + 14/365`); to reproduce that study, start
+  the clock 14 days before randomisation.
+* **Covariates.** The authors imputed missing ACQ-5, BMI and asthma duration
+  to 1.8, 26 kg/m^2 and 8.4 years, and derived ACQ-5 from the ACT score where
+  only the ACT was recorded, `ACQ5 = 6 - 1.53932 * (ACT - 5)^0.45235`
+  (control stream). The virtual cohort's covariate distributions are
+  log-normal approximations to the Table 2 medians and percentiles; ACQ-5
+  draws above the scale maximum of 6 are redrawn.
+* **Dose.** `DOSE_FLUTICASONE_UG` is the FP dose per twice-daily
+  administration (the ED50 is printed in ug BID), including the FP component
+  of FP/SAL. Only one salmeterol and one BUD/FOR regimen were in the data, so
+  those effects are categorical and the model does not extrapolate to other
+  doses of either.
+* **Random effects.** The `$OMEGA` value 3.71 is a NONMEM variance. No other
+  parameter carries a random effect (all other OMEGAs are `0 FIX`).
+* **Likelihood.** The control stream codes the Poisson log-likelihood with a
+  Stirling approximation of `log(DV!)`; the packaged model uses the exact
+  Poisson distribution, which makes no difference to simulation.

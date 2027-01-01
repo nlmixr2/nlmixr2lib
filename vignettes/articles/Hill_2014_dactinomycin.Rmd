@@ -74,8 +74,8 @@ collects every equation and parameter in one place for review.
 | `lvc` (V1 at 70 kg) | `log(7.50)` L | Hill 2014 Table 2 & Supplementary Table S2: V1 = 7.50 L/70 kg (bootstrap median 7.6, 95% CI 5.3-10.0) |
 | `lvp` (V2 at 70 kg) | `log(17.1)` L | Hill 2014 Table 2 & Supplementary Table S2: V2 = 17.1 L/70 kg (bootstrap median 17.1, 95% CI 12.2-25.0) |
 | `lvp2` (V3 at 70 kg) | `log(388)` L | Hill 2014 Table 2 & Supplementary Table S2: V3 = 388 L/70 kg (bootstrap median 388, 95% CI 344-441) |
-| `e_wt_cl` | `fixed(0.75)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 0.75 for clearances (CL, Q2, Q3) |
-| `e_wt_vc` | `fixed(1.0)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 1.0 for volumes (V1, V2, V3) |
+| `cov_wt_cl` | `fixed(0.75)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 0.75 for clearances (CL, Q2, Q3) |
+| `cov_wt_vc` | `fixed(1.0)` | Hill 2014 Methods (Pharmacokinetic Analysis): allometric exponent fixed to 1.0 for volumes (V1, V2, V3) |
 | `etalcl` variance | `0.077043` | Hill 2014 Table 2: CL IIV = 28.3% CV (`log(0.283^2 + 1) = 0.077043`) |
 | `etalq2` variance | `0.114935` | Hill 2014 Table 2: Q3 IIV = 34.9% CV (`log(0.349^2 + 1) = 0.114935`) |
 | `etalvp2` variance | `0.156081` | Hill 2014 Table 2: V3 IIV = 41.1% CV (`log(0.411^2 + 1) = 0.156081`) |

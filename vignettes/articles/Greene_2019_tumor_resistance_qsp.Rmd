@@ -270,7 +270,7 @@ stopifnot(
 )
 
 # 2. Steady-state hold and flux check for reversible untreated model (Eq. A9)
-ui_rev <- ui |> rxode2::ini(krev = 49e-6)
+ui_rev <- ui |> rxode2::ini(k_tumor_resistant_tumor_sensitive = 49e-6)
 ui_rev_ss <- ui_rev |> rxode2::ini(lrbase = log(0.98), rbase_resistant = 0.02)
 ev_ss <- data.frame(
   id = 1L,
@@ -460,8 +460,8 @@ Figure 2 because $\epsilon$ and $\gamma$ are small on the timescale of tumor
 progression.
 
 ```{r figure-a1}
-ui_rev_a0 <- ui_a0 |> rxode2::ini(krev = 49e-6)
-ui_rev_ai <- ui |> rxode2::ini(krev = 49e-6)
+ui_rev_a0 <- ui_a0 |> rxode2::ini(k_tumor_resistant_tumor_sensitive = 49e-6)
+ui_rev_ai <- ui |> rxode2::ini(k_tumor_resistant_tumor_sensitive = 49e-6)
 
 fa1_a0_c <- run_regimen(ui_rev_a0, det$td, u_on = 1.5, pulsed = FALSE, tmax = 100)
 fa1_a0_p <- run_regimen(ui_rev_a0, det$td, u_on = 1.5, pulsed = TRUE, dt_on = 1, dt_off = 3, tmax = 30)
@@ -718,7 +718,7 @@ p_a4
 * **Unified model for nonreversible and reversible forms**: Equations 4-5
   ($\gamma = 0$) and Appendix Equations A4-A5 ($\gamma > 0$) share identical
   structure except for the resensitization flux $\pm \gamma R$. The packaged
-  model carries `krev` on the linear scale with default `fixed(0)` (Eqs. 4-5)
+  model carries `k_tumor_resistant_tumor_sensitive` on the linear scale with default `fixed(0)` (Eqs. 4-5)
   and `kmut_drug` on the linear scale with default `fixed(0.01)` (the
   resistance-inducing drug of Figs. 2C-D, 3, A3, and A4), so users can switch
   between phenotype-preserving (`kmut_drug = 0`), resistance-inducing

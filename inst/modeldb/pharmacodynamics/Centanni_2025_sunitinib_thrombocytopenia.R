@@ -178,7 +178,7 @@ Centanni_2025_sunitinib_thrombocytopenia <- function() {
     # the thrombocytopenia events the paper reports. Encoded at 0.0923, which
     # is stable and is the same order as the sibling ANC model's gamma of
     # 0.362 (Hansson 2013 Table 2).
-    lgamma <- log(0.0923); label("Feedback exponent gamma on (Circ0 / circ) driving compensatory progenitor proliferation (unitless)")  # Table S2 'gamma' printed 92.3 (RSE 8.6%); encoded 0.0923 -- suspected 1000x scale erratum, see block comment above
+    lpow_feedback <- log(0.0923); label("Feedback exponent gamma on (Circ0 / circ) driving compensatory progenitor proliferation (unitless)")  # Table S2 'gamma' printed 92.3 (RSE 8.6%); encoded 0.0923 -- suspected 1000x scale erratum, see block comment above
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table S2 reports IIV as CV%, with the
@@ -228,13 +228,13 @@ Centanni_2025_sunitinib_thrombocytopenia <- function() {
     mtt   <- exp(lmtt + etalmtt)
     emax  <- exp(lemax)
     ec50  <- exp(lec50 + etalec50)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # ---- 3. Emax drug effect on proliferation, and the feedback term ----
     # Online Resource 1: "An Emax function described the relationship
     # between AUC and thrombocytes."
     edrug <- emax * auc / (ec50 + auc)
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # ---- 4. Friberg myelosuppression chain with FIVE transit compartments ----
     # ktr = (n_transit + 1) / MTT with n_transit = 5 per Online Resource 1

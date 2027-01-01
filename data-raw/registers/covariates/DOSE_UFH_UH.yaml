@@ -19,7 +19,7 @@ source_aliases:
   from: bullet
 example_models: Moffett_2017_antithrombin.R
 notes: 'Reference: enters as an additive linear increment on clearance in the source
-  paper''s final model: `CL = CL_base * (WT / 70)^0.75 + e_ufh_cl * (DOSE_UFH_UH /
+  paper''s final model: `CL = CL_base * (WT / 70)^0.75 + cov_ufh_cl * (DOSE_UFH_UH /
   ref)`. Reference values observed: 173 units/h (Moffett 2017 cohort median absolute
   UFH infusion rate). The additive form (rather than multiplicative) reflects the
   observed clinical mechanism -- UFH binds to and potentiates antithrombin activity,

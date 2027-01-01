@@ -113,9 +113,9 @@ Table S2 "Final joint model" column except where noted.
 | `lbmax_pb` (Bmax)    | 55.2 mg/L | Table S2, `Bmax_pop` [10.7% RSE]; bootstrap 33.5-80.1 |
 | `lkd_pb` (kd)        | 12.7 mg/L | Table S2, `kd_pop` [10.1% RSE]; bootstrap 7.1-21.2 |
 | `lns_pb` (NS)        | 0.5 | Table S2, `NS_pop` [18.6% RSE]; bootstrap 0.4-1.0 |
-| `e_crcl_cl`          | 1.2 | Table S2, `GFR_CL` [5.0% RSE]; bootstrap 0.9-1.4 |
-| `e_wt_vc`            | 1.0 (fixed) | Table S2, `Weight_V (fixed)`; no RSE, bootstrap n/a |
-| `e_alb_ns`           | 2.4 | Table S2, `Albumin_NS` [12.0% RSE]; bootstrap 1.8-3.9 |
+| `cov_crcl_cl`          | 1.2 | Table S2, `GFR_CL` [5.0% RSE]; bootstrap 0.9-1.4 |
+| `cov_wt_vc`            | 1.0 (fixed) | Table S2, `Weight_V (fixed)`; no RSE, bootstrap n/a |
+| `cov_alb_ns`           | 2.4 | Table S2, `Albumin_NS` [12.0% RSE]; bootstrap 1.8-3.9 |
 | CRCL reference       | 80.1634 mL/min | Table S2 legend, `GFR_mean` (weighted mean eGFR-CG) |
 | WT reference         | 70 kg | Table S2 Covariate Relationships, literal denominator of the V equation |
 | ALB reference        | 24.0844 g/L | Table S2 legend, `Albumin_mean` (weighted mean albumin) |
@@ -124,7 +124,7 @@ Table S2 "Final joint model" column except where noted.
 | `etaiov_cl_*`        | 0.16 (= 0.4^2) | Table S2, `CL_IOV` = 0.4 [7.12% RSE] (Monolix SD) |
 | `etaiov_ns_*`        | 0.04 (= 0.2^2) | Table S2, `NS_IOV` = 0.2 [31.0% RSE] (Monolix SD) |
 | `propSd` (total)     | 0.2 | Table S2, Residual error, Proportional (b), Total [8.33% RSE] |
-| `propSd_Cu` (unbound)| 0.2 | Table S2, Residual error, Proportional (b), Unbound [7.79% RSE] |
+| `propSd_Cc_unbound` (unbound)| 0.2 | Table S2, Residual error, Proportional (b), Unbound [7.79% RSE] |
 | Binding equation     | n/a | Results Sect. 2.5 display equation |
 | `CL = CL_pop * (GFR/GFR_mean)^GFR_CL` | n/a | Table S2, Covariate Relationships, row `CL` |
 | `V = V_pop * (Weight/70)^Weight_V` | n/a | Table S2, Covariate Relationships, row `V` |
@@ -173,8 +173,8 @@ chk <- tibble::tribble(
   ~analyte,  ~timepoint,  ~simulated,  ~published,
   "Total",   "Mid-dose",  md$Cc,       51.6,
   "Total",   "Trough",    tr$Cc,       26.4,
-  "Unbound", "Mid-dose",  md$Cu,       12.1,
-  "Unbound", "Trough",    tr$Cu,       5.4
+  "Unbound", "Mid-dose",  md$Cc_unbound,       12.1,
+  "Unbound", "Trough",    tr$Cc_unbound,       5.4
 ) |>
   dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
 
@@ -218,7 +218,7 @@ stopifnot(
 
 # The unbound fraction the model produces must sit inside the range the paper
 # reports for the cohort (mean 27.0%, SD 13.4, observed 8.9%-79.7%).
-fu_sim <- 100 * c(md$Cu / md$Cc, tr$Cu / tr$Cc)
+fu_sim <- 100 * c(md$Cc_unbound / md$Cc, tr$Cc_unbound / tr$Cc)
 stopifnot(all(fu_sim > 8.9), all(fu_sim < 79.7))
 round(fu_sim, 1)
 ```
@@ -260,10 +260,10 @@ sim_nca_raw <- rxode2::rxSolve(mod_typical, ev_nca, omega = NA, sigma = NA,
 # PKNCA on the UNBOUND profile over the final steady-state interval.
 # Filter on !is.na() only -- never on time > 0 or Cc > 0.
 conc_df <- sim_nca_raw |>
-  dplyr::filter(!is.na(Cu)) |>
-  dplyr::select(id, time, Cu, treatment)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(id, time, Cc_unbound, treatment)
 
-conc_obj <- PKNCA::PKNCAconc(conc_df, Cu ~ time | treatment + id)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc_unbound ~ time | treatment + id)
 
 dose_df <- ev_nca |>
   dplyr::filter(evid == 1) |>
@@ -362,7 +362,7 @@ make_cont_arm <- function(gfr, id, mg_per_day) {
 cmin_of <- function(ev) {
   s <- rxode2::rxSolve(mod_typical, ev, omega = NA, sigma = NA,
                        returnType = "data.frame")
-  min(s$Cu[s$time >= 240], na.rm = TRUE)
+  min(s$Cc_unbound[s$time >= 240], na.rm = TRUE)
 }
 
 regimen_cmp <- lapply(seq_along(gfr_levels), function(i) {
@@ -479,7 +479,7 @@ pta_for <- function(gfr, regimen) {
   if (!"id" %in% names(s)) s$id <- s[["sim.id"]]
   cmin <- s |>
     dplyr::group_by(id) |>
-    dplyr::summarise(cmin = min(Cu), .groups = "drop")
+    dplyr::summarise(cmin = min(Cc_unbound), .groups = "drop")
   tibble::tibble(
     CRCL    = gfr,
     regimen = regimen,

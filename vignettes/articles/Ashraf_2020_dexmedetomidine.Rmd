@@ -1,0 +1,362 @@
+---
+title: "Dexmedetomidine IV/SC PK and haemodynamics (Ashraf 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine IV/SC PK and haemodynamics (Ashraf 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ashraf_2020_dexmedetomidine"))$reference`
+* Article: <https://doi.org/10.1007/s40262-020-00900-3>
+
+Ashraf and colleagues re-analysed a two-period crossover trial of
+dexmedetomidine given intravenously (IV) or subcutaneously (SC), building a
+single sequential population PK-PD model: two-compartment dexmedetomidine
+disposition, a semi-mechanistic biphasic SC absorption model (a depot plus a
+subcutaneous-fat reservoir), an indirect-response norepinephrine (NE) model
+whose synthesis is inhibited by central dexmedetomidine, biphasic systolic
+(SAP) and diastolic (DAP) blood-pressure models that combine an NE-mediated
+hypotensive arm with a dexmedetomidine-mediated hypertensive arm, and a
+heart-rate (HR) model combining an NE arm with a central-nervous-system (CNS)
+baroreflex turnover arm.
+
+# Population
+
+Ten healthy men aged 19-27 years (median 22) and weighing 71-90 kg (median 80)
+received a single 1 ug/kg dexmedetomidine dose as a 10-min IV or SC infusion in
+a randomised crossover design with a three-week washout; eight completed the IV
+phase (ESM section 1; main text Methods). The population metadata are available
+programmatically via `readModelDb("Ashraf_2020_dexmedetomidine")()$population`.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Ashraf_2020_dexmedetomidine.R` carries an in-file
+comment pointing to its source table; the structural equations are transcribed
+verbatim from the Electronic Supplementary Material (ESM). The table below
+summarises the provenance.
+
+| Component | Source |
+|-----------|--------|
+| Dexmedetomidine CL1, V1, Cl2, V2; ka,FAST, ka,SLOW, kFAT, FDEPOT, FFAT | Table 2 (DEX block) |
+| PK differential equations (depot / fat / central / peripheral) | ESM section 2.1, p. 5 |
+| NE EC50, CE0, kOUT,R, fSPILL, kOUT,P; NE ODEs and baselines | Table 2 (NE block); ESM section 2.2, pp. 6-7 |
+| SAP ke0,HPN/HTN, EC50,NE, EC50,DEX, Hill, EMIN,SAP, E0,SAP | Table 3 (SAP); ESM section 2.4, pp. 8-9 |
+| DAP ke0,HPN/HTN, EC50,NE, EC50,DEX, Hill, EMIN,DAP, E0,DAP | Table 3 (DAP); ESM section 2.4, pp. 8-9 |
+| HR ke0,HR_NE, EC50,NE, Hill, EMIN,HR, E0,HR; CNS reflex kOUT,NR, ke0,NR, Hill,NR and the fixed 1e-4 anchors | Table 3 (HR); ESM section 2.5, pp. 10-12 |
+| Between-subject variances (reported as SDs) and residual errors | Tables 2-3 |
+
+# Assumptions and deviations
+
+The packaged model encodes the **printed ESM equations verbatim**. A number of
+the printed equations are not internally consistent with the paper's stated
+summary numbers; the maintainers followed the equations (the fitted model) and
+record each discrepancy here.
+
+1. **Subcutaneous bioavailability.** The printed fast-absorption ODE
+   (ESM p. 5) loses mass from the depot at rate `ka,FAST * FDEPOT + kFAT` but
+   delivers to the central compartment at rate `ka,FAST` (no `FDEPOT` factor on
+   the gain), so it is not mass-balanced. With the Table 2 values the effective
+   SC bioavailability it produces is about **0.69**, not the 0.89 stated in the
+   ESM formula `F = (1-FFAT)*FDEPOT + FFAT`, the model-computed AUC ratio 0.905,
+   or the simulated NCA ratio 0.918. No single printed constant or single-symbol
+   edit reconciles the two, and no published erratum exists (checked via Europe
+   PMC, 2026-12). The maintainers ship the printed equations; the packaged
+   SC/IV AUC ratio is therefore ~0.69.
+2. **NE-release EC50 units.** Table 2 labels the dexmedetomidine EC50 for
+   NE-release inhibition as `nM`, but the driver `C1 = central / V1` is in
+   ng/mL and the text quotes "~0.33 ng/mL"; the label `nM` is treated as a
+   misprint and the value (0.334) is used in ng/mL.
+3. **Variance scale.** Table 2 omega values are demonstrably SDs (each estimate
+   squared falls inside its variance-scale SIR interval); Table 3 omegas are
+   taken on the same convention. The `ini()` entries store SD^2.
+4. **Baseline switching.** At `t = 0` the observed SAP / DAP / HR equal the
+   separately estimated `E0` parameters; for `t > 0` the mechanistic
+   expressions apply (ESM pp. 9-11). For SAP and DAP the mechanistic baseline
+   reproduces `E0` to within 0.1%; for HR the mechanistic baseline (~56.5) is
+   below `E0,HR` (62), so a small step occurs just after `t = 0`, as in the
+   published model.
+5. **CNS reflex arm.** The fixed anchors EC50,SAP = E0,NR = EC50,NR = 1e-4 make
+   the CNS build-up input ~0 at any physiological SAP, so the arm decays from
+   its small initial value regardless of drug; this is a property of the
+   published model. The arm's Hill base is floored at zero so a solver-noise
+   negative value cannot make the fractional power `NaN` (the limit is the
+   printed one). The IPRED_SAP sigmoid exponent is taken as 1 (not separately
+   tabulated; numerically inert given EC50,SAP = 1e-4).
+6. **HR between-subject variability** is placed on the NE EC50 (ESM: "BSV on
+   C50,NE only"); the Table 3 row label `EC50,NR / EC50,CNS` is treated as a
+   mis-label.
+7. **Residual error** is reported separately for the IV and SC phases; the
+   packaged single residual per output uses the SC-phase SD (the IV-phase value
+   is noted in each `ini()` comment).
+8. **Epinephrine** was not modelled by the authors (data too sparse) and is
+   excluded.
+
+```{r model}
+mod <- readModelDb("Ashraf_2020_dexmedetomidine")
+modt <- rxode2::zeroRe(mod) # typical-value (deterministic) model
+```
+
+# Baseline reproduction and typical-value profiles
+
+A single 1 ug/kg (80 ug for the median 80 kg subject) 10-min infusion is
+simulated by each route. Observation rows carry `cmt = "central", dvid = 1L`;
+the solve returns every endpoint column.
+
+```{r typical-profiles}
+solve_route <- function(m, cmt, amt = 80, dmin = 10, tmax = 10, by = 0.02) {
+  tg <- seq(0, tmax, by = by)
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = amt,
+    rate = amt / (dmin / 60), cmt = cmt, dvid = 1L
+  )
+  obs <- data.frame(
+    id = 1L, time = tg, evid = 0L, amt = 0, rate = 0,
+    cmt = "central", dvid = 1L
+  )
+  out <- as.data.frame(rxode2::rxSolve(m, rbind(dose, obs)))
+  out$route <- if (cmt == "central") "IV" else "SC"
+  out
+}
+
+iv <- solve_route(modt, "central")
+sc <- solve_route(modt, "depot")
+both <- dplyr::bind_rows(iv, sc)
+
+base <- iv[iv$time == 0, ]
+base
+```
+
+At `t = 0` the model returns the published baselines exactly: SAP 136 mmHg, DAP
+83.5 mmHg, HR 62 beats/min, plasma NE 0.814 nM (Tables 2-3).
+
+```{r baseline-assert}
+stopifnot(
+  abs(base$SAP - 136) < 0.5,
+  abs(base$DAP - 83.5) < 0.5,
+  abs(base$HR - 62.0) < 0.5,
+  abs(base$NEp - 0.814) < 0.01
+)
+```
+
+```{r profile-plots}
+long <- both |>
+  dplyr::select(time, route, Cc, NEp, SAP, DAP, HR) |>
+  tidyr::pivot_longer(c(Cc, NEp, SAP, DAP, HR), names_to = "endpoint") |>
+  dplyr::mutate(endpoint = factor(
+    endpoint,
+    levels = c("Cc", "NEp", "SAP", "DAP", "HR"),
+    labels = c("DEX (ng/mL)", "NE (nM)", "SAP (mmHg)", "DAP (mmHg)", "HR (bpm)")
+  ))
+
+ggplot(long, aes(time, value, colour = route)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = NULL, colour = "Route",
+    title = "Typical-value dexmedetomidine PK-PD after 1 ug/kg",
+    caption = "Reproduces the IV/SC time courses of Figures 2-3 of Ashraf 2020."
+  )
+```
+
+The model shows the published mechanisms: rapid NE suppression (sympatholysis),
+a brief dexmedetomidine-driven hypertensive rise in DAP/SAP immediately after
+dosing followed by NE-mediated hypotension, and bradycardia with recovery.
+
+# Bioavailability (printed equations)
+
+The IV AUC(0-inf) of a linear two-compartment model equals dose / CL. The SC/IV
+AUC ratio is the effective bioavailability produced by the printed absorption
+ODEs.
+
+```{r bioavailability}
+iv72 <- solve_route(modt, "central", tmax = 72, by = 0.05)
+sc72 <- solve_route(modt, "depot", tmax = 72, by = 0.05)
+trap <- function(s) sum((s$Cc[-1] + s$Cc[-nrow(s)]) / 2 * diff(s$time))
+auc_iv <- trap(iv72)
+auc_sc <- trap(sc72)
+f_printed <- auc_sc / auc_iv
+c(
+  AUC_IV = auc_iv, dose_over_CL = 80 / 31.1,
+  AUC_SC = auc_sc, F_printed = f_printed
+)
+```
+
+```{r bioavailability-assert}
+stopifnot(
+  # IV AUC reproduces dose / CL (mass balance of the linear disposition).
+  abs(auc_iv - 80 / 31.1) / (80 / 31.1) < 0.02,
+  # Printed-ODE bioavailability (~0.69), NOT the stated 0.89; see Assumptions.
+  abs(f_printed - 0.69) < 0.03
+)
+```
+
+As recorded in the Assumptions, this ~0.69 is the bioavailability implied by the
+printed (non-mass-balanced) fast-absorption equation, not the paper's stated
+0.89.
+
+# Dose-dependent norepinephrine suppression (Figure 5)
+
+Increasing continuous infusions drive norepinephrine release toward zero.
+
+```{r figure-5}
+# Constant-rate infusion of `rate_ugph` for `inf_dur` h, observed over `tmax` h.
+# rxode2 infuses the total amount `rate * inf_dur` at the given rate.
+infuse <- function(m, cmt, rate_ugph, inf_dur = 8, tmax = 10, by = 0.1) {
+  tg <- seq(0, tmax, by = by)
+  dose <- data.frame(
+    id = 1L, time = 0, evid = 1L, amt = rate_ugph * inf_dur,
+    rate = rate_ugph, cmt = cmt, dvid = 1L
+  )
+  obs <- data.frame(
+    id = 1L, time = tg, evid = 0L, amt = 0, rate = 0,
+    cmt = "central", dvid = 1L
+  )
+  as.data.frame(rxode2::rxSolve(m, rbind(dose, obs)))
+}
+
+# 0.25-4 ug/kg/h for an 80 kg subject -> 20-320 ug/h, IV, 10-h infusion
+doses_ugkgph <- c(0.25, 0.5, 1, 2, 3, 4)
+ne_grid <- lapply(doses_ugkgph, function(d) {
+  s <- infuse(modt, "central", rate_ugph = d * 80, inf_dur = 10, tmax = 10)
+  data.frame(time = s$time, release = s$release, dose = d)
+}) |> dplyr::bind_rows()
+
+ggplot(ne_grid, aes(time, release, colour = factor(dose))) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "NE release-compartment (nM)", colour = "ug/kg/h",
+    title = "NE release suppression over increasing dexmedetomidine infusions",
+    caption = "Replicates Figure 5 of Ashraf 2020."
+  )
+
+# Near-complete cessation of NE release at the highest dose.
+ne_hi <- ne_grid[ne_grid$dose == 4 & ne_grid$time >= 8, "release"]
+stopifnot(min(ne_grid$release) >= 0, mean(ne_hi) < 0.5)
+```
+
+# Steady-state infusion profiles (Figure 4)
+
+Clinically relevant 8-h infusions of several doses, both routes.
+
+```{r figure-4}
+inf_profiles <- lapply(c(0.5, 1, 2), function(d) {
+  rbind(
+    transform(infuse(modt, "central", d * 80, inf_dur = 8, tmax = 12),
+      dose = d, route = "IV"
+    )[, c("time", "Cc", "dose", "route")],
+    transform(infuse(modt, "depot", d * 80, inf_dur = 8, tmax = 12),
+      dose = d, route = "SC"
+    )[, c("time", "Cc", "dose", "route")]
+  )
+}) |> dplyr::bind_rows()
+
+ggplot(inf_profiles, aes(time, Cc, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~route) +
+  labs(
+    x = "Time (h)", y = "DEX plasma (ng/mL)", colour = "ug/kg/h",
+    title = "8-h continuous dexmedetomidine infusions",
+    caption = "Replicates Figure 4 (8-h panels) of Ashraf 2020."
+  )
+
+stopifnot(!anyNA(inf_profiles$Cc))
+```
+
+# Stochastic VPC (Figure 2)
+
+A modest virtual cohort (100 subjects per route) illustrates the predictive
+spread of the dexmedetomidine and NE concentrations.
+
+```{r vpc-cohort}
+set.seed(20201107)
+n_arm <- 100L
+make_arm <- function(cmt, id_offset) {
+  tg <- c(0, 0.0833, 0.167, 0.25, 0.33, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10)
+  ids <- id_offset + seq_len(n_arm)
+  dose <- data.frame(
+    id = ids, time = 0, evid = 1L, amt = 80,
+    rate = 80 / (10 / 60), cmt = cmt, dvid = 1L
+  )
+  obs <- expand.grid(id = ids, time = tg)
+  obs <- transform(obs, evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L)
+  rbind(dose, obs[, names(dose)])
+}
+ev_iv <- make_arm("central", 0L)
+ev_sc <- make_arm("depot", 1000L)
+
+sim_iv <- as.data.frame(rxode2::rxSolve(mod, ev_iv)) |> dplyr::mutate(route = "IV")
+sim_sc <- as.data.frame(rxode2::rxSolve(mod, ev_sc)) |> dplyr::mutate(route = "SC")
+vpc <- dplyr::bind_rows(sim_iv, sim_sc) |> dplyr::filter(time > 0)
+
+vpc_sum <- vpc |>
+  dplyr::group_by(route, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.1, na.rm = TRUE),
+    md = quantile(Cc, 0.5, na.rm = TRUE),
+    hi = quantile(Cc, 0.9, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~route) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "DEX plasma (ng/mL)",
+    title = "Dexmedetomidine VPC (10th-50th-90th)",
+    caption = "Reproduces the dexmedetomidine panels of Figure 2 of Ashraf 2020."
+  )
+```
+
+# PKNCA validation of the dexmedetomidine disposition
+
+Non-compartmental AUC and Cmax of the typical-value dexmedetomidine profiles.
+
+```{r pknca}
+nca_in <- both |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(time, Cc, arm = route)
+
+nca_in <- dplyr::bind_rows(
+  nca_in,
+  nca_in |> dplyr::distinct(arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | arm)
+dose_df <- data.frame(time = 0, amt = 80, arm = c("IV", "SC"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm)
+intervals <- data.frame(
+  start = 0, end = 10,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(as.data.frame(nca_res), digits = 3)
+```
+
+The non-compartmental AUC(0-10 h) ratio between the SC and IV typical profiles
+matches the trapezoidal bioavailability computed above, and reflects the
+printed-ODE bioavailability (~0.69) discussed in the Assumptions rather than the
+paper's stated 0.89.
+
+# Session info
+
+```{r session}
+sessionInfo()
+```

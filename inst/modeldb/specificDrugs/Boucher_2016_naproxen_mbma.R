@@ -186,7 +186,7 @@ Boucher_2016_naproxen_mbma <- function() {
     # is -0.88; REML shrinks toward the unweighted mean (-1.02), landing at
     # -0.92.
 
-    e_flare_e0 <- -0.14
+    cov_flare_e0 <- -0.14
     label("Additional naproxen-minus-placebo difference in a FLARE-design trial; WOMAC units; the flare-design mean difference is -0.92 + -0.14 = -1.06 (unitless)")
     # PSP4-5-54-s002.txt, printed metafor meta-regression output:
     # '# FLARE: -0.14 (-0.47, 0.18)'; also quoted in the main text 'WOMAC
@@ -248,7 +248,7 @@ Boucher_2016_naproxen_mbma <- function() {
     # (R/conventions.R observationVar); it is a WOMAC pain DIFFERENCE on the
     # 0-20 scale, NOT a concentration - same naming convention as the
     # sibling Boucher_2018_naproxen_mbma. Negative values are a benefit.
-    Cc <- e0 + e_flare_e0 * FLARE + eta_study_e0
+    Cc <- e0 + cov_flare_e0 * FLARE + eta_study_e0
 
     Cc ~ add(addSd)
   })

@@ -26,12 +26,13 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
   paper_specific_parameters <- c(
     "lc_fcrn_t",
     "lc_il7r_t",
-    "lkd1",
-    "lkoff2",
-    "lkon1",
-    "lkon2",
-    "lkrec",
-    "lkup"
+    "lkd_fcrn",
+    "lkoff_il7r",
+    "lkon_fcrn",
+    "lkon_il7r",
+    "lk_recycling_fcrn",
+    "lkup",
+    "f_recycling_central"
   )
 
   compartmentData <- list(
@@ -107,7 +108,7 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     lka_sc <- log(0.697); label("Absorption rate from the subcutaneous depot (1/h)") # Table 4 case 2 qTMDD Ka = 0.697 (sc); S1 Text (g) THETA(4) KASC 0.672
     lq <- log(1.21); label("Inter-compartmental clearance between central and the absorption space (L/h)") # Table 4 case 2 qTMDD Q = 1.21; S1 Text (g) THETA(5)
     lv_endosome <- log(28.2); label("Apparent volume of the endosomal FcRn space (L)") # Table 4 case 2 qTMDD Vd = 28.2; S1 Text (g) THETA(7) VD 28.1
-    lkrec <- log(0.000602); label("Recycling rate of the drug-FcRn complex (1/h)") # Table 4 case 2 qTMDD Krecycle = 0.000602; S1 Text (g) THETA(8) 0.000603
+    lk_recycling_fcrn <- log(0.000602); label("Recycling rate of the drug-FcRn complex (1/h)") # Table 4 case 2 qTMDD Krecycle = 0.000602; S1 Text (g) THETA(8) 0.000603
     lv_isf_im <- log(340); label("Volume of the absorption space, intramuscular cohort (L)") # S1 Text (g) THETA(13) VIIM = 340 (not in Table 4)
     lv_isf_sc <- log(962); label("Volume of the absorption space, subcutaneous cohorts (L)") # S1 Text (g) THETA(14) VISC = 962 (not in Table 4)
 
@@ -117,12 +118,12 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     lkint <- fixed(log(0.642)); label("Internalisation rate of the IL-7R-drug complex (1/h)") # Table 4 case 2 Kint = 0.642 (literature); S1 Text (g) THETA(9) FIX
     lc_il7r_t <- fixed(log(1060)); label("Total IL-7R concentration in central (pmol/L)") # Table 4 case 2 Rtot = 1060 (literature); S1 Text (g) THETA(10) FIX
     lkup <- fixed(log(0.00952)); label("Uptake rate from the absorption space into the endosomal space (1/h)") # Table 4 case 2 Kuptake = 0.00952; S1 Text (g) $PK Kup = 0.00952
-    lkon1 <- fixed(log(4.068e-4)); label("Drug-FcRn association rate constant (L/pmol/h)") # S1 Text (g) $PK KON1 = 4.068/10000
-    lkd1 <- fixed(log(29823)); label("Drug-FcRn equilibrium dissociation constant (pmol/L)") # S1 Text (g) $PK KD = 29823
+    lkon_fcrn <- fixed(log(4.068e-4)); label("Drug-FcRn association rate constant (L/pmol/h)") # S1 Text (g) $PK KON1 = 4.068/10000
+    lkd_fcrn <- fixed(log(29823)); label("Drug-FcRn equilibrium dissociation constant (pmol/L)") # S1 Text (g) $PK KD = 29823
     lc_fcrn_t <- fixed(log(4e7)); label("Total FcRn concentration in the endosomal space (pmol/L)") # S1 Text (g) $PK FcRn = 40000000
-    fr <- fixed(0.715); label("Fraction of recycled drug-FcRn complex returned to central (fraction)") # S1 Text (g) $PK FR = 0.715
-    lkon2 <- fixed(log(2.0196e-3)); label("Drug-IL-7R association rate constant (L/pmol/h)") # S1 Text (g) $PK KON2 = 20.196/10000
-    lkoff2 <- fixed(log(59.76)); label("Drug-IL-7R dissociation rate constant (1/h)") # S1 Text (g) $PK KOFF2 = 59.76
+    f_recycling_central <- fixed(0.715); label("Fraction of recycled drug-FcRn complex returned to central (fraction)") # S1 Text (g) $PK FR = 0.715
+    lkon_il7r <- fixed(log(2.0196e-3)); label("Drug-IL-7R association rate constant (L/pmol/h)") # S1 Text (g) $PK KON2 = 20.196/10000
+    lkoff_il7r <- fixed(log(59.76)); label("Drug-IL-7R dissociation rate constant (1/h)") # S1 Text (g) $PK KOFF2 = 59.76
 
     etalq ~ 0.292 # Table 4 case 2 qTMDD IIV Q = 0.292; S1 Text (g) OMEGA 1 = 0.295
 
@@ -138,22 +139,22 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     ka_sc <- exp(lka_sc)
     q <- exp(lq + etalq)
     v_endosome <- exp(lv_endosome)
-    krec <- exp(lkrec)
+    k_recycling_fcrn <- exp(lk_recycling_fcrn)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     c_il7r_t <- exp(lc_il7r_t)
     c_fcrn_t <- exp(lc_fcrn_t)
-    kon1 <- exp(lkon1)
-    kd1 <- exp(lkd1)
-    kon2 <- exp(lkon2)
-    koff2 <- exp(lkoff2)
+    kon_fcrn <- exp(lkon_fcrn)
+    kd_fcrn <- exp(lkd_fcrn)
+    kon_il7r <- exp(lkon_il7r)
+    koff_il7r <- exp(lkoff_il7r)
     # S1 Text (g) also sets 'IF(TIME.EQ.0) Kup=0', which acts only on the empty
     # interval up to time 0 under NONMEM's end-of-interval convention.
     kup <- exp(lkup)
 
     # S1 Text (g) $PK: KSS1 = KD + Krec/KON1; KSS2 = (Kint + KOFF2)/KON2.
-    kss1 <- kd1 + krec / kon1
-    kss2 <- (kint + koff2) / kon2
+    kss1 <- kd_fcrn + k_recycling_fcrn / kon_fcrn
+    kss2 <- (kint + koff_il7r) / kon_il7r
 
     v_isf <- ROUTE_SC * exp(lv_isf_sc) + (1 - ROUTE_SC) * exp(lv_isf_im)
     kel <- cl / vc
@@ -163,33 +164,33 @@ Byun_2024_efineptakin_alfa_qtmdd <- function() {
     # S1 Text (g) $DES, total QSSA (concentrations). Endosomal space:
     # Atot = A(5)/VD; DF = Atot-FcRn-KSS1; Afree = 0.5*(DF+SQRT(DF^2+4*KSS1*Atot));
     # Acpx = FcRn*Afree/(KSS1+Afree).
-    c_endo_tot <- endosome / v_endosome
-    dfe <- c_endo_tot - c_fcrn_t - kss1
-    c_endo_free <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endo_tot))
-    c_fcrn_d <- c_fcrn_t * c_endo_free / (kss1 + c_endo_free)
+    c_endosome_total <- endosome / v_endosome
+    dfe <- c_endosome_total - c_fcrn_t - kss1
+    c_endosome_unbound <- 0.5 * (dfe + sqrt(dfe * dfe + 4 * kss1 * c_endosome_total))
+    c_fcrn_d <- c_fcrn_t * c_endosome_unbound / (kss1 + c_endosome_unbound)
     # Central: Ctot = A(3)/VC; D = Ctot-Rtot-KSS2; Cfree = 0.5*(D+SQRT(D^2+4*KSS2*Ctot));
     # Ccpx = Rtot*Cfree/(KSS2+Cfree).
-    c_tot <- central / vc
-    dcen <- c_tot - c_il7r_t - kss2
-    c_free <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * c_tot))
-    c_cpx <- c_il7r_t * c_free / (kss2 + c_free)
+    Cc_total <- central / vc
+    dcen <- Cc_total - c_il7r_t - kss2
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * Cc_total))
+    c_cpx <- c_il7r_t * Cc_unbound / (kss2 + Cc_unbound)
 
     # States in the S1 Text (g) $MODEL order: IMDEPOT, SCDEPOT, CENTRAL,
     # DISTRIBUTION1, DISTRIBUTION2.
     d/dt(depot) <- -ka_im * depot
     d/dt(depot2) <- -ka_sc * depot2
-    d/dt(central) <- k43 * isf - k34 * c_free * vc + krec * c_fcrn_d * fr * v_endosome -
-      kel * c_free * vc - kint * c_cpx * vc
-    d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + krec * c_fcrn_d * (1 - fr) * v_endosome -
-      k43 * isf + k34 * c_free * vc
-    d/dt(endosome) <- kup * isf - krec * c_fcrn_d * fr * v_endosome - krec * c_fcrn_d * (1 - fr) * v_endosome -
-      kdeg * c_endo_free * v_endosome
+    d/dt(central) <- k43 * isf - k34 * Cc_unbound * vc + k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome -
+      kel * Cc_unbound * vc - kint * c_cpx * vc
+    d/dt(isf) <- ka_im * depot + ka_sc * depot2 - kup * isf + k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
+      k43 * isf + k34 * Cc_unbound * vc
+    d/dt(endosome) <- kup * isf - k_recycling_fcrn * c_fcrn_d * f_recycling_central * v_endosome - k_recycling_fcrn * c_fcrn_d * (1 - f_recycling_central) * v_endosome -
+      kdeg * c_endosome_unbound * v_endosome
 
     f(depot) <- 2
     f(depot2) <- 2
 
     # S1 Text (g) $ERROR: Cf = free concentration from the same quadratic; IPRED = BASE + Cf.
-    Cc <- BL_IL7 + c_free
+    Cc <- BL_IL7 + Cc_unbound
     Cc ~ add(addSd) + prop(propSd)
   })
 }

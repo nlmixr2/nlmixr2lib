@@ -205,15 +205,17 @@ Cheng_2026_levamisole_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("qco_ref")
+
   ini({
     # ---------------------------------------------------------------------
     # Distribution parameters (Table 3). Perfusion-limited: the assumption of
     # low tissue permeability gave unsuitable fits, so fd1 + fd2 was fixed at
     # its upper bound of 1 (Eq. 11, Results, Minimal PBPK model fitting).
     # ---------------------------------------------------------------------
-    lkp             <- log(1.41) ; label("Tissue-to-plasma partition coefficient, all species except pig and chicken (unitless)") # Table 3 Kp = 1.41 (CV% 2.40)
-    lkp_pig         <- log(5.62) ; label("Tissue-to-plasma partition coefficient, pig (unitless)")     # Table 3 Kp,pig = 5.62 (CV% 7.71); the Results text prints the rounded 5.61, see vignette Errata
-    lkp_chicken     <- log(3.38) ; label("Tissue-to-plasma partition coefficient, chicken (unitless)") # Table 3 Kp,chicken = 3.38 (CV% 4.47)
+    lkp_tissue             <- log(1.41) ; label("Tissue-to-plasma partition coefficient, all species except pig and chicken (unitless)") # Table 3 Kp = 1.41 (CV% 2.40)
+    lkp_tissue_pig         <- log(5.62) ; label("Tissue-to-plasma partition coefficient, pig (unitless)")     # Table 3 Kp,pig = 5.62 (CV% 7.71); the Results text prints the rounded 5.61, see vignette Errata
+    lkp_tissue_chicken     <- log(3.38) ; label("Tissue-to-plasma partition coefficient, chicken (unitless)") # Table 3 Kp,chicken = 3.38 (CV% 4.47)
     frac_tissue1    <- 0.497     ; label("Fraction of the total tissue volume assigned to tissue 1, ft (unitless)") # Table 3 ft = 0.497 (CV% 2.71)
     frac_qco_tissue1 <- 0.038    ; label("Fraction of cardiac output distributed to tissue 1, fd1 (unitless)")      # Table 3 fd1 = 0.038 (CV% 5.75)
     fd_total        <- fixed(1)  ; label("Sum of the fractional distribution parameters, fd,total (unitless)")      # Table 3 fd,total = 1.0; Eq. 11 upper bound, perfusion-limited distribution. fd2 = fd_total - fd1 = 0.962 (Table 3)
@@ -223,7 +225,7 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # ---------------------------------------------------------------------
     lbpr      <- fixed(log(1))  ; label("Blood-to-plasma partition coefficient, Rb (unitless)")    # Methods, Calculation of basic PK parameters: "Rb ... was assumed to be 1"
     qco_ref  <- fixed(14.1)    ; label("Cardiac output at 1 kg body weight (L/h)")                # Eq. 8: Qco (L/h) = 14.1 * BW(kg)^0.75 (Brown 1997)
-    e_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
+    cov_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
 
     # ---------------------------------------------------------------------
     # Species blood volume as a fraction of body weight, from the literature
@@ -298,10 +300,10 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # 2. Species-selected parameters. Only pig and chicken carry their own
     #    partition coefficient; every other species uses the shared Kp.
     # -------------------------------------------------------------------
-    kp <-
-      isPig     * exp(lkp_pig) +
-      isChicken * exp(lkp_chicken) +
-      (1 - isPig - isChicken) * exp(lkp)
+    kp_tissue <-
+      isPig     * exp(lkp_tissue_pig) +
+      isChicken * exp(lkp_tissue_chicken) +
+      (1 - isPig - isChicken) * exp(lkp_tissue)
 
     fvbSpecies <-
       isDuck    * fvol_blood_duck +
@@ -330,7 +332,7 @@ Cheng_2026_levamisole_mpbpk <- function() {
     #    for the split of cardiac output between them.
     # -------------------------------------------------------------------
     bpr   <- exp(lbpr)
-    qco  <- qco_ref * WT^e_wt_qco
+    qco  <- qco_ref * WT^cov_wt_qco
     vb   <- fvbSpecies * WT
     ft   <- frac_tissue1
     fd1  <- frac_qco_tissue1
@@ -355,12 +357,12 @@ Cheng_2026_levamisole_mpbpk <- function() {
     d/dt(depot) <- -ka * depot
 
     d/dt(central) <- ka * depot +
-      qco * fd1 * bpr * (C1 / kp - Cc) +
-      qco * fd2 * bpr * (C2 / kp - Cc) -
+      qco * fd1 * bpr * (C1 / kp_tissue - Cc) +
+      qco * fd2 * bpr * (C2 / kp_tissue - Cc) -
       cl * Cc
 
-    d/dt(peripheral1) <- qco * fd1 * bpr * (Cc - C1 / kp)
-    d/dt(peripheral2) <- qco * fd2 * bpr * (Cc - C2 / kp)
+    d/dt(peripheral1) <- qco * fd1 * bpr * (Cc - C1 / kp_tissue)
+    d/dt(peripheral2) <- qco * fd2 * bpr * (Cc - C2 / kp_tissue)
 
     f(depot) <- exp(lfdepot)
 

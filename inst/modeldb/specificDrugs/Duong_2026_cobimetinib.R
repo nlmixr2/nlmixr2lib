@@ -78,11 +78,11 @@ Duong_2026_cobimetinib <- function() {
 
     Cc <- central / vc
     # Free plasma concentration drives transmembrane uptake
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
 
     # Deterministic drift of the paper's SDE dC_i = (k_in T_i C_p,u - k_met C_i) dt + sigma_C dW_i;
     # the sigma_C = 0.01 diffusion term is omitted (see vignette).
-    d/dt(int_tumor) <- kin_int_tumor * Cu - kout_int_tumor * int_tumor
+    d/dt(int_tumor) <- kin_int_tumor * Cc_unbound - kout_int_tumor * int_tumor
 
     # Sigmoid-Emax death rate in 1/day; the hazard integrates on the hour scale.
     # Past washout, integration noise can take int_tumor slightly negative,

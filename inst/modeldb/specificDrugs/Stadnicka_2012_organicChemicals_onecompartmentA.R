@@ -32,7 +32,13 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
   # Time in days: kin, kout and kG are all per-day. The exposure is a constant
   # waterborne concentration (no discrete dose), so there is no dosing
   # compartment; central(0) = 0 (clean fish at the start of exposure).
-  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow")
+  paper_specific_parameters <- c(
+    "conc_dissolved_oxygen_water",
+    "conc_water",
+    "flipid",
+    "logKow",
+    "sf_sorption_nonlipid_organic_matter"
+  )
   units <- list(
     time = "day",
     dosing = "none (constant waterborne exposure via the Cw input)",
@@ -125,9 +131,9 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     # ---------------------------------------------------------------
     logKow <- fixed(4.4)
     label("log10 octanol-water partition coefficient of the chemical (unitless)") # Figure 4 sensitivity-analysis value (log KOW = 4.4)
-    Cw <- fixed(100)
+    conc_water <- fixed(100)
     label("Chemical concentration in water, Cw; constant exposure (ug/L)") # Figure 4 ('chemical concentration in inspired water: 100 ug/L')
-    Cox <- fixed(8.87)
+    conc_dissolved_oxygen_water <- fixed(8.87)
     label("Dissolved oxygen concentration in water, Cox (mg/L)") # SI Table S2 typical rainbow-trout value; eq. S5 gives Cox from oxygen saturation S and T
     flipid <- fixed(0.12)
     label("Lipid fraction of fish body weight, f_lipid (fraction)") # Figure 4 ('lipid fraction of body weight: 0.12 for rainbow trout')
@@ -135,7 +141,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     # ---------------------------------------------------------------
     # Model constant (Arnot and Gobas 2004; Stadnicka 2012 SI Table S4).
     # ---------------------------------------------------------------
-    beta <- fixed(0.035)
+    sf_sorption_nonlipid_organic_matter <- fixed(0.035)
     label("Sorption capacity of non-lipid organic matter relative to octanol, beta (unitless)") # Table S4 (beta = 0.035; footnote notes later work suggests ~0.05)
 
     addSd <- fixed(0)
@@ -156,11 +162,11 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     f_water <- (ww - d_w) / ww # eq. S3 (f_water = (w_w - d_w) / w_w)
 
     # Fish-water partition coefficient (eq. S4)
-    kbw <- f_lipid * kow + f_nlom * beta * kow + f_water
+    kbw <- f_lipid * kow + f_nlom * sf_sorption_nonlipid_organic_matter * kow + f_water
 
     # Gill ventilation rate (eq. S6, L/d). Cox is the dissolved oxygen
     # concentration; eq. S5 derives it from oxygen saturation when needed.
-    gv <- 1400 * ww^0.65 / Cox
+    gv <- 1400 * ww^0.65 / conc_dissolved_oxygen_water
 
     # Gill chemical uptake efficiency (eq. S7)
     ew <- 1 / (1.85 + 155 / kow)
@@ -180,7 +186,7 @@ Stadnicka_2012_organicChemicals_onecompartmentA <- function() {
     # Whole-body internal concentration (eq. S11, ug/g). kin*Cw is ug/kg/d;
     # the /1000 converts to ug/g/d. The fish starts clean at exposure onset.
     central(0) <- 0
-    d/dt(central) <- (kin / 1000) * Cw - (kout + kg) * central
+    d/dt(central) <- (kin / 1000) * conc_water - (kout + kg) * central
 
     Cc <- central
     Cc ~ add(addSd)

@@ -173,12 +173,12 @@ Zwart_2021_everolimus_model1 <- function() {
     lvp <- log(583); label("Peripheral plasma volume V4 at FFM 57.18 kg (L)") # Table S1 VP 583 L (RSE 3%); ESM 5 THETA(5) 583
     lq_liver <- fixed(log(90)); label("Hepatic blood flow QH at FFM 57.18 kg (L/h)") # Table S1 QH 90 L/h (FIX); ESM 5 'QH=90*ALLOCL'
     lfu <- fixed(log(0.27)); label("Unbound plasma fraction fu (fraction)") # ESM 5 'FU=0.27*EXP(ETA(5))'
-    e_pred_dose_high_clint <- 0.28; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 28% (RSE 8%); ESM 5 THETA(6) 1.28 = 1 + 0.28
+    cov_pred_dose_high_clint <- 0.28; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 28% (RSE 8%); ESM 5 THETA(6) 1.28 = 1 + 0.28
 
     # Erythrocyte binding constants, hardcoded in the ESM 5 code as
     # 'DERIVED MG/L'; converted to ug/L here (x 1000).
     lbmax <- fixed(log(964.25)); label("Maximal specific erythrocyte-bound concentration Bmax (ug/L)") # ESM 5 'BMAX=0.96425 ; DERIVED MG/L'
-    kd <- fixed(91.95); label("Dissociation constant of specific erythrocyte binding Kd (ug/L)") # ESM 5 'KD=0.09195 ; DERIVED MG/L'
+    kd_rbc <- fixed(91.95); label("Dissociation constant of specific erythrocyte binding Kd (ug/L)") # ESM 5 'KD=0.09195 ; DERIVED MG/L'
     kns <- fixed(0.15336); label("Non-specific erythrocyte binding constant Kns (unitless)") # ESM 5 'KNS=0.15336'; dimensionless in Eq. 1
 
     # Between-subject variability: ESM 5 $OMEGA variances; Table S1 prints
@@ -221,7 +221,7 @@ Zwart_2021_everolimus_model1 <- function() {
     fu <- exp(lfu + etalfu)
     q_liver <- exp(lq_liver) * allo_flow
     qhp <- q_liver * (1 - hct_frac)
-    clint <- exp(lclint + etalclint) * allo_flow * (1 + e_pred_dose_high_clint * pred_high)
+    clint <- exp(lclint + etalclint) * allo_flow * (1 + cov_pred_dose_high_clint * pred_high)
     vc <- exp(lvc + etalvc) * allo_vol
     q <- exp(lq) * allo_flow
     vp <- exp(lvp) * allo_vol
@@ -249,7 +249,7 @@ Zwart_2021_everolimus_model1 <- function() {
     # Erythrocyte concentration (Eq. 1) and whole blood at the observed
     # haematocrit (Eq. 2) and normalised to a haematocrit of 0.38 (Eq. 3).
     bmax <- exp(lbmax)
-    Crb <- bmax * Cc / (kd + Cc) + kns * Cc
+    Crb <- bmax * Cc / (kd_rbc + Cc) + kns * Cc
     Cblood <- hct_frac * Crb + (1 - hct_frac) * Cc
     Cblood_corr <- 0.38 * Crb + (1 - 0.38) * Cc
 

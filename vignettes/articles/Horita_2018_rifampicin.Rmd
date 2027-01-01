@@ -207,7 +207,7 @@ construction per-band; the pooled comparison is informational only.
   arms are encoded via `mtime(tk_switch) <- tk0` and `tad(depot)`-gated
   rate terms (the same idiom used in `Cirincione_2017_exenatide.R`).
   The dose enters `depot`, the zero-order arm withdraws at rate
-  `fr_zo * podo(depot) / tk0` during the first `tk0` hours after dose,
+  `fr_zo * podo(depot) / tk0` during the first `d1` hours after dose,
   and the first-order absorption (rate `ka`) begins thereafter.
 - **Simulated cohort.** The virtual cohort uses the WHO weight-band
   median weights (Table 1) and per-band doses from Horita 2018 Table 3,

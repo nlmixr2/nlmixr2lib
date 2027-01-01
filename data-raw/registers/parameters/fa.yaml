@@ -21,5 +21,26 @@ notes: 'Distinct from `lfdepot` / `fdepot`, which carry RELATIVE bioavailability
   loss is carried by the gut compartment''s own ODE rather than by an extraction ratio.
   Reserve `fa` for the lumen-to-enterocyte step of the three-factor bioavailability
   product.'
+former_names:
+- name: fabs
+  now: fa
+  models: 4
+  step: one-meaning
+- name: fg
+  now: fa
+  models: 1
+  step: one-meaning
+- name: foral
+  now: fa
+  models: 1
+  step: one-meaning
+- name: ea
+  now: fa
+  models: 1
+  step: short-names
+- name: f_ab
+  now: fa_diet
+  models: 1
+  step: short-names
 gloss: canonical fraction of the oral dose absorbed from the gut lumen
 section: Paper-named mechanistic parameters

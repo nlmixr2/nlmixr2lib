@@ -36,15 +36,15 @@ Stites_2018_kras_g12c_qsp <- function() {
   paper_specific_compartments <- c(
     "ras_gdp",
     "ras_gtp",
-    "ras_free",
+    "ras_nucleotide_unbound",
     "eff",
     "ras_gtp_eff",
     "g12c_gdp",
     "g12c_gtp",
-    "g12c_free",
+    "g12c_nucleotide_unbound",
     "g12c_gtp_eff",
     "g12c_gdp_siipi",
-    "g12c_free_siipi",
+    "g12c_siipi_nucleotide_unbound",
     "g12c_npi",
     "npi",
     "siipi"
@@ -63,7 +63,7 @@ Stites_2018_kras_g12c_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    ras_free = list(
+    ras_nucleotide_unbound = list(
       analyte = "wild-type Ras with an empty nucleotide pocket",
       units = "M",
       specimen = "not applicable",
@@ -93,7 +93,7 @@ Stites_2018_kras_g12c_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    g12c_free = list(
+    g12c_nucleotide_unbound = list(
       analyte = "KRAS G12C mutant with an empty nucleotide pocket",
       units = "M",
       specimen = "not applicable",
@@ -111,7 +111,7 @@ Stites_2018_kras_g12c_qsp <- function() {
       specimen = "not applicable",
       verified = TRUE
     ),
-    g12c_free_siipi = list(
+    g12c_siipi_nucleotide_unbound = list(
       analyte = "switch-II-pocket inhibitor covalently bound to nucleotide-free KRAS G12C",
       units = "M",
       specimen = "not applicable",
@@ -147,13 +147,39 @@ Stites_2018_kras_g12c_qsp <- function() {
     notes = "No subjects were studied. This is a purely mechanistic model: the paper fits nothing and estimates nothing, and every constant is a biochemical rate taken from the literature or from the authors' earlier Ras network model (Stites 2007 Science). The default cellular composition is the one used throughout the paper: 50 percent of total Ras is KRAS and one of the two KRAS alleles is mutated (Table 1, Percent_KRAS = 50 and Percent_Mut = 50), giving 25 percent of total Ras as KRAS G12C and 75 percent as wild-type Ras. Validation targets are the reported cell-culture potencies of ARS-853: roughly 50 percent inhibition of Ras signal near 1 micromolar and roughly 95 percent inhibition at 10 micromolar (Lito 2016 Science; Patricelli 2016 Cancer Discov reports IC50 of 1 to 2 micromolar)."
   )
 
+  paper_specific_parameters <- c(
+    "g_total",
+    "eff_total",
+    "conc_nucleotide_pocket_inhibitor_total",
+    "siipi0",
+    "mut_frac",
+    "wt_frac",
+    "gefload",
+    "rtkfact",
+    "fold_gtpase_impair",
+    "fold_cycling",
+    "conc_gef_basal",
+    "conc_gap_basal",
+    "conc_gtp",
+    "conc_gdp",
+    "volscale",
+    "kgtpase",
+    "kdiss_gdp",
+    "kdiss_gtp",
+    "kass_gdp",
+    "kass_gtp",
+    "kass_eff",
+    "scale_gtpase_g12c",
+    "scale_kd_eff_g12c"
+  )
+
   ini({
     # =====================================================================
     # 1. Scenario inputs. These are the knobs the authors' driver scripts
     #    pass to RasG12C_inhibition.m; they are the intended user-varying
     #    inputs and are deliberately NOT wrapped in fixed().
     # =====================================================================
-    npi0 <- 0
+    conc_nucleotide_pocket_inhibitor_total <- 0
     label("Total nucleotide-pocket-inhibitor concentration (M)")
     # RasG12C_inhibition.m argument concs(3); swept over the Figure 2 / 5 / 6 dose grid
 
@@ -200,27 +226,27 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    Values are hardcoded at the top of RasG12C_inhibition.m; GTP and
     #    GDP are also printed in Table 1.
     # =====================================================================
-    gtot <- fixed(4e-7)
+    g_total <- fixed(4e-7)
     label("Total cellular Ras concentration, wild-type plus mutant (M)")
     # RasG12C_inhibition.m: GTot = 4e-7
 
-    efftot <- fixed(4e-7)
+    eff_total <- fixed(4e-7)
     label("Total cellular Ras effector protein concentration (M)")
     # RasG12C_inhibition.m: EffTot = 4e-7
 
-    gef <- fixed(2e-10)
+    conc_gef_basal <- fixed(2e-10)
     label("Basally active Ras GEF concentration (M)")
     # RasG12C_inhibition.m: GEF = 2e-10, 'fit parameter from original Ras model'
 
-    gap <- fixed(6e-11)
+    conc_gap_basal <- fixed(6e-11)
     label("Basally active Ras GAP concentration (M)")
     # RasG12C_inhibition.m: GAP = 6e-11, 'fit parameter from original Ras model'
 
-    gtp <- fixed(1.8e-4)
+    conc_gtp <- fixed(1.8e-4)
     label("Cellular GTP concentration (M)")
     # Table 1 GTP = 1.8e-4; RasG12C_inhibition.m: GTP = 180e-6
 
-    gdp <- fixed(1.8e-5)
+    conc_gdp <- fixed(1.8e-5)
     label("Cellular GDP concentration (M)")
     # Table 1 GDP = 1.8e-5; RasG12C_inhibition.m: GDP = 18e-6
 
@@ -301,8 +327,8 @@ Stites_2018_kras_g12c_qsp <- function() {
     # 1. Cellular Ras pools. RasG12C_inhibition.m lines
     #    MutTot = Mutconc*GTot and WTRasTot = WTconc*GTot.
     # -------------------------------------------------------------------
-    wt_tot <- wt_frac * gtot
-    mut_tot <- mut_frac * gtot
+    wt_total <- wt_frac * g_total
+    mut_total <- mut_frac * g_total
 
     # -------------------------------------------------------------------
     # 2. Wild-type Ras rate constants. The nucleotide association rates are
@@ -313,8 +339,8 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    independent constant: it is fixed by the Haldane relationship for
     #    the intrinsic nucleotide reactions.
     # -------------------------------------------------------------------
-    kassd <- kass_gdp * gdp
-    kasst <- kass_gtp * gtp
+    kassd <- kass_gdp * conc_gdp
+    kasst <- kass_gtp * conc_gtp
     haldane <- (kassd * kdiss_gtp) / (kdiss_gdp * kasst)
 
     kmd <- km_gef_gdp / volscale
@@ -322,9 +348,9 @@ Stites_2018_kras_g12c_qsp <- function() {
     kmg <- km_gap / volscale
     kcat_gef_gtp <- kcat_gef_gdp * kmt * haldane / kmd
 
-    vmaxd <- gef * rtkfact * kcat_gef_gdp
-    vmaxt <- gef * rtkfact * kcat_gef_gtp
-    vmax_gap <- gap * kcat_gap
+    vmaxd <- conc_gef_basal * rtkfact * kcat_gef_gdp
+    vmaxt <- conc_gef_basal * rtkfact * kcat_gef_gtp
+    vmax_gap <- conc_gap_basal * kcat_gap
     kdiss_eff <- kass_eff * kd_eff
 
     # -------------------------------------------------------------------
@@ -351,9 +377,9 @@ Stites_2018_kras_g12c_qsp <- function() {
     mkmt <- km_gef_gtp / volscale
     mkcat_gef_gtp <- kcat_gef_gdp * mkmt * mhaldane / mkmd
 
-    vmaxdv <- gef * rtkfact * kcat_gef_gdp
-    vmaxtv <- gef * rtkfact * mkcat_gef_gtp
-    vmax_gap_v <- gap * mkgtpase
+    vmaxdv <- conc_gef_basal * rtkfact * kcat_gef_gdp
+    vmaxtv <- conc_gef_basal * rtkfact * mkcat_gef_gtp
+    vmax_gap_v <- conc_gap_basal * mkgtpase
     kmgv <- km_gap / volscale
 
     # -------------------------------------------------------------------
@@ -364,8 +390,8 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    against in Figure 2 (RasG12C_inhibition_NT.m sets k(29), k(30) and
     #    k(31) all to 0).
     # -------------------------------------------------------------------
-    kpro_wt <- kdeg * wt_tot
-    kpro_mut <- kdeg * mut_tot
+    kpro_wt <- kdeg * wt_total
+    kpro_mut <- kdeg * mut_total
 
     # -------------------------------------------------------------------
     # 5. GEF loading of the nucleotide-pocket inhibitor. The deposited code
@@ -374,18 +400,18 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    from the scalar DrugConcNPI, not from the time-varying free-drug
     #    state), so they are held constant here as well.
     # -------------------------------------------------------------------
-    vmaxd_npi <- vmaxdv * npi0 / gtp * gefload
-    vmaxt_npi <- vmaxtv * npi0 / gdp * gefload
+    vmaxd_npi <- vmaxdv * conc_nucleotide_pocket_inhibitor_total / conc_gtp * gefload
+    vmaxt_npi <- vmaxtv * conc_nucleotide_pocket_inhibitor_total / conc_gdp * gefload
 
     # -------------------------------------------------------------------
     # 6. Initial conditions (RasG12C_inhibition.m y(1) through y(14)). All
     #    Ras starts GDP-bound, all effector free, and the inhibitor pools
     #    start at their total concentrations.
     # -------------------------------------------------------------------
-    ras_gdp(0) <- wt_tot
-    eff(0) <- efftot
-    g12c_gdp(0) <- mut_tot
-    npi(0) <- npi0
+    ras_gdp(0) <- wt_total
+    eff(0) <- eff_total
+    g12c_gdp(0) <- mut_total
+    npi(0) <- conc_nucleotide_pocket_inhibitor_total
     siipi(0) <- siipi0
 
     # -------------------------------------------------------------------
@@ -404,34 +430,34 @@ Stites_2018_kras_g12c_qsp <- function() {
     r1 <- (vmaxd * ras_gdp / kmd - vmaxt * ras_gtp / kmt) / gef_denom
     r2 <- vmax_gap * ras_gtp / (kmg * (1 + g12c_gtp / kmgv) + ras_gtp)
     r3 <- kgtpase * ras_gtp
-    r4 <- kdiss_gdp * ras_gdp - kassd * ras_free
-    r5 <- kdiss_gtp * ras_gtp - kasst * ras_free
+    r4 <- kdiss_gdp * ras_gdp - kassd * ras_nucleotide_unbound
+    r5 <- kdiss_gtp * ras_gtp - kasst * ras_nucleotide_unbound
     r6 <- kass_eff * ras_gtp * eff - kdiss_eff * ras_gtp_eff
     r7 <- kgtpase * ras_gtp_eff
 
     r8 <- (vmaxdv * g12c_gdp / mkmd - vmaxtv * g12c_gtp / mkmt) / gef_denom
     r9 <- vmax_gap_v * g12c_gtp / (kmgv * (1 + ras_gtp / kmg) + g12c_gtp)
     r10 <- mkgtpase * g12c_gtp
-    r11 <- mkdissd * g12c_gdp - mkassd * g12c_free
-    r12 <- mkdisst * g12c_gtp - mkasst * g12c_free
+    r11 <- mkdissd * g12c_gdp - mkassd * g12c_nucleotide_unbound
+    r12 <- mkdisst * g12c_gtp - mkasst * g12c_nucleotide_unbound
     r13 <- kass_eff * g12c_gtp * eff - mkdiss_eff * g12c_gtp_eff
     r14 <- mkgtpase * g12c_gtp_eff
 
     # Nucleotide exchange on SIIPI-bound G12C: GDP may still leave and
     # rebind (k(27) = k(21) and k(28) = k(23)), but GTP may not load.
-    r18 <- mkdissd * g12c_gdp_siipi - mkassd * g12c_free_siipi
+    r18 <- mkdissd * g12c_gdp_siipi - mkassd * g12c_siipi_nucleotide_unbound
 
     # Degradation of every Ras-containing species
     r22 <- kdeg * ras_gdp
     r23 <- kdeg * ras_gtp
-    r24 <- kdeg * ras_free
+    r24 <- kdeg * ras_nucleotide_unbound
     r25 <- kdeg * ras_gtp_eff
     r26 <- kdeg * g12c_gdp
     r27 <- kdeg * g12c_gtp
-    r28 <- kdeg * g12c_free
+    r28 <- kdeg * g12c_nucleotide_unbound
     r29 <- kdeg * g12c_gtp_eff
     r30 <- kdeg * g12c_gdp_siipi
-    r32 <- kdeg * g12c_free_siipi
+    r32 <- kdeg * g12c_siipi_nucleotide_unbound
     r38 <- kdeg * g12c_npi
 
     # Zero-order Ras production into the nucleotide-free pools
@@ -440,9 +466,9 @@ Stites_2018_kras_g12c_qsp <- function() {
 
     # Covalent binding. The NPI binds nucleotide-free G12C only; the SIIPI
     # binds both the GDP-bound and the nucleotide-free forms.
-    r37 <- kon_drug * g12c_free * npi * drug_engaged
+    r37 <- kon_drug * g12c_nucleotide_unbound * npi * drug_engaged
     r39 <- kon_drug * g12c_gdp * siipi * drug_engaged
-    r41 <- kon_drug * g12c_free * siipi * drug_engaged
+    r41 <- kon_drug * g12c_nucleotide_unbound * siipi * drug_engaged
 
     # GEF-mediated loading of the NPI, in competition with nucleotide
     r42 <- (vmaxd_npi * g12c_gdp / mkmd) / gef_denom * drug_engaged
@@ -459,17 +485,17 @@ Stites_2018_kras_g12c_qsp <- function() {
     # -------------------------------------------------------------------
     d/dt(ras_gdp) <- -r1 + r2 + r3 - r4 + r7 - r22
     d/dt(ras_gtp) <- r1 - r2 - r3 - r5 - r6 - r23
-    d/dt(ras_free) <- r4 + r5 - r24 + r34
+    d/dt(ras_nucleotide_unbound) <- r4 + r5 - r24 + r34
     d/dt(eff) <- -r6 + r7 - r13 + r14 + r25 + r29
     d/dt(ras_gtp_eff) <- r6 - r7 - r25
 
     d/dt(g12c_gdp) <- -r8 + r9 + r10 - r11 + r14 - r26 - r39 - r42
     d/dt(g12c_gtp) <- r8 - r9 - r10 - r12 - r13 - r27 - r43
-    d/dt(g12c_free) <- r11 + r12 - r28 - r37 + r35 - r41
+    d/dt(g12c_nucleotide_unbound) <- r11 + r12 - r28 - r37 + r35 - r41
     d/dt(g12c_gtp_eff) <- r13 - r14 - r29
 
     d/dt(g12c_gdp_siipi) <- -r18 - r30 + r39
-    d/dt(g12c_free_siipi) <- r18 - r32 + r41
+    d/dt(g12c_siipi_nucleotide_unbound) <- r18 - r32 + r41
     d/dt(g12c_npi) <- r37 - r38 + r42 + r43
 
     d/dt(npi) <- -r37 + r38 - r42 - r43
@@ -484,11 +510,11 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    value; total_rasgtp is the un-normalised molar quantity plotted in
     #    Figure 3b and Figure 3d.
     # -------------------------------------------------------------------
-    total_rasgtp <- ras_gtp + g12c_gtp + ras_gtp_eff + g12c_gtp_eff
-    total_ras <- wt_tot + mut_tot
-    frac_ras_active <- total_rasgtp / total_ras
-    frac_eff_bound <- (ras_gtp_eff + g12c_gtp_eff) / efftot
-    frac_eff_bound_wt <- ras_gtp_eff / efftot
-    frac_eff_bound_mut <- g12c_gtp_eff / efftot
+    rasgtp_total <- ras_gtp + g12c_gtp + ras_gtp_eff + g12c_gtp_eff
+    ras_total <- wt_total + mut_total
+    frac_ras_active <- rasgtp_total / ras_total
+    frac_eff_bound <- (ras_gtp_eff + g12c_gtp_eff) / eff_total
+    frac_eff_wt_bound <- ras_gtp_eff / eff_total
+    frac_eff_mut_bound <- g12c_gtp_eff / eff_total
   })
 }

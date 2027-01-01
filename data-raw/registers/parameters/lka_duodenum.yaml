@@ -13,5 +13,10 @@ example_models: Sun_2026_tilmicosin_pbpk.R
 notes: Use the segment-suffixed `lka_<segment>` form only when the model resolves
   more than one absorbing luminal segment with distinct rate constants; a single-site
   oral model keeps the plain `lka`.
+former_names:
+- name: lkad
+  now: lka_duodenum
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed duodenal absorption rate constant
 section: Log-transformed structural PK parameters

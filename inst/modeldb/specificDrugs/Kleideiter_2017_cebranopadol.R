@@ -12,7 +12,7 @@ Kleideiter_2017_cebranopadol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lklag")
+  paper_specific_parameters <- c("lk_transit2_central")
 
   compartmentData <- list(
     depot = list(analyte = "cebranopadol", units = "ug", specimen = "administration site", verified = FALSE),
@@ -44,7 +44,7 @@ Kleideiter_2017_cebranopadol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; the paper's reference category was female and the canonical reference is male, so the model carries a derived `male` indicator and applies the male effect when SEXF = 0)",
-      notes = "Kleideiter 2017 uses female sex as the typical-value reference (CL_ref = 74.3 L/h) and reports a male CL of 87.4 L/h. The model derives a male indicator as (1 - SEXF) and applies `e_male_lcl = log(87.4 / 74.3) = 0.162` to it.",
+      notes = "Kleideiter 2017 uses female sex as the typical-value reference (CL_ref = 74.3 L/h) and reports a male CL of 87.4 L/h. The model derives a male indicator as (1 - SEXF) and applies `cov_male_lcl = log(87.4 / 74.3) = 0.162` to it.",
       source_name = "SEX"
     ),
     CRCL = list(
@@ -140,61 +140,61 @@ Kleideiter_2017_cebranopadol <- function() {
   ini({
     # Structural parameters (typical-value tablet reference; Table 13)
     lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain; tablet reference (1/h)")  # Table 13 row "Absorption rate constant - Reference value"
-    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
+    lk_transit2_central     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
     lcl       <- log(74.3)  ; label("Apparent clearance CL/F at the typical female / unknown-CYP2C9 / LBP-OA reference subject (L/h)")  # Table 13 row "Clearance - Reference value"
     lvc       <- log(225)   ; label("Apparent central volume of distribution Vc/F at reference age 55 y (L)")  # Table 13 row "Volume central compartment - Reference value"
     lvp       <- log(6750)  ; label("Apparent peripheral volume of distribution Vp/F at reference body weight 82 kg (L)")  # Table 13 row "Volume peripheral compartment - Reference value"
     lq        <- log(84.2)  ; label("Apparent inter-compartmental clearance Q/F (L/h)")  # Table 13 row "Intercompartmental clearance"
 
     # Covariate effects on log(CL) - categorical (additive on log scale)
-    e_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3) (unitless)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
-    e_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3) (unitless)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
-    e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3) (unitless)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
+    cov_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3) (unitless)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
+    cov_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3) (unitless)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
+    cov_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3) (unitless)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
 
     # Covariate exponents on CL (continuous, power form on (cov / reference))
-    e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F; reference ALT = 19 U/L (unitless)")    # Table 13 "Effect of ALT (exponential)"
-    e_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F; reference CrCl = 106.4 mL/min (unitless)") # Table 13 "Effect of CrCl (exponential)"
+    cov_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F; reference ALT = 19 U/L (unitless)")    # Table 13 "Effect of ALT (exponential)"
+    cov_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F; reference CrCl = 106.4 mL/min (unitless)") # Table 13 "Effect of CrCl (exponential)"
 
     # Covariate exponent on Vc (continuous, power form on (cov / reference))
-    e_age_lvc  <- -0.446 ; label("Age exponent on Vc/F; reference age = 55 y (unitless)")     # Table 13 "Effect of age (exponential)"
+    cov_age_lvc  <- -0.446 ; label("Age exponent on Vc/F; reference age = 55 y (unitless)")     # Table 13 "Effect of age (exponential)"
 
     # Covariate exponent on Vp (continuous, power form on (cov / reference))
-    e_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F; reference weight = 82 kg (unitless)") # Table 13 "Effect of body weight (exponential)"
+    cov_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F; reference weight = 82 kg (unitless)") # Table 13 "Effect of body weight (exponential)"
 
     # Formulation effects on absorption parameters (categorical; additive on log scale)
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
-    e_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
-    e_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
-    e_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
-    e_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
+    cov_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
+    cov_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
+    cov_form_sol_lk_transit2_central  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
+    cov_form_cap_lk_transit2_central  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
 
     # Bioavailability multipliers (categorical; multiplicative on F).
     # Reference is tablet + LBP/OA patient (F = 1.0).
-    e_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier; relative to tablet (unitless)")    # Table 13 "Oral solution 1.045"
-    e_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier; relative to tablet (unitless)")          # Table 13 "Capsules 1.174"
-    e_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier; relative to LBP/OA (unitless)") # Table 13 "Healthy volunteers 0.837"
-    e_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
-    e_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
+    cov_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier; relative to tablet (unitless)")    # Table 13 "Oral solution 1.045"
+    cov_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier; relative to tablet (unitless)")          # Table 13 "Capsules 1.174"
+    cov_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier; relative to LBP/OA (unitless)") # Table 13 "Healthy volunteers 0.837"
+    cov_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
+    cov_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
 
     # Inter-individual variability (variances on log-scale parameters; Table 13 IIV column)
     etalcl   ~ 0.412   # Table 13 IIV for Clearance (variance on log CL, RSE 10.1%)
     etalvc   ~ 0.559   # Table 13 IIV for Volume central compartment (RSE 20.6%)
     etalka   ~ 0.519   # Table 13 IIV for Absorption rate constant (RSE 11.2%)
-    etalklag ~ 0.0626  # Table 13 IIV for k_lag (RSE 18.8%)
+    etalk_transit2_central ~ 0.0626  # Table 13 IIV for k_lag (RSE 18.8%)
 
     # Residual error placeholder.
     # NOT reported in Kleideiter 2017: the paper states (Eq. 2) that the residual error
     # is additive on log-transformed concentration with variance sigma^2, but the
     # numerical sigma value is not given in Table 13 or anywhere in the main text or
-    # 2018 correction. Set to 0.20 (~20% CV in linear space) as a documented placeholder;
+    # 2018 correction. Set to 0.20 (log-scale SD, ~20% CV) as a documented placeholder;
     # see vignette Errata and tracking/operator_followups.md for the gap.
-    propSd   <- 0.20 ; label("Proportional residual error; placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata (fraction)")
+    expSd <- 0.20; label("Residual SD on the log scale; placeholder, sigma not reported in Kleideiter 2017 - see vignette Errata (unitless)")
   })
 
   model({
     # 1. Derived covariate terms
 
-    # Sex: paper reference is female (SEXF = 1 -> e_male_lcl * 0 = 0).
+    # Sex: paper reference is female (SEXF = 1 -> cov_male_lcl * 0 = 0).
     # The canonical SEXF reference is 0 = male, so the male-effect indicator is (1 - SEXF).
     male_indicator <- 1 - SEXF
 
@@ -207,20 +207,20 @@ Kleideiter_2017_cebranopadol <- function() {
 
     # Bioavailability: multiplicative formulation x disease (Table 13 footnote
     # "For bioavailability the reference value was set to 1").
-    f_form    <- FORM_TABLET * 1 + is_solution * e_form_sol_f + FORM_CAPSULE * e_form_cap_f
-    f_disease <- dis_lbp_oa * 1 + DIS_HEALTHY * e_dis_healthy_f + DIS_DPN * e_dis_dpn_f + DIS_BUNIONECTOMY * e_dis_buni_f
+    f_form    <- FORM_TABLET * 1 + is_solution * cov_form_sol_f + FORM_CAPSULE * cov_form_cap_f
+    f_disease <- dis_lbp_oa * 1 + DIS_HEALTHY * cov_dis_healthy_f + DIS_DPN * cov_dis_dpn_f + DIS_BUNIONECTOMY * cov_dis_buni_f
     f_total   <- f_form * f_disease
 
     # 2. Individual PK parameters
-    ka   <- exp(lka + e_form_sol_lka * is_solution + e_form_cap_lka * FORM_CAPSULE + etalka)
-    klag <- exp(lklag + e_form_sol_lklag * is_solution + e_form_cap_lklag * FORM_CAPSULE + etalklag)
-    cl   <- exp(lcl + e_male_lcl * male_indicator +
-                 e_cyp2c9em_lcl * CYP2C9_EM + e_cyp2c9pmim_lcl * CYP2C9_PM_IM +
+    ka   <- exp(lka + cov_form_sol_lka * is_solution + cov_form_cap_lka * FORM_CAPSULE + etalka)
+    k_transit2_central <- exp(lk_transit2_central + cov_form_sol_lk_transit2_central * is_solution + cov_form_cap_lk_transit2_central * FORM_CAPSULE + etalk_transit2_central)
+    cl   <- exp(lcl + cov_male_lcl * male_indicator +
+                 cov_cyp2c9em_lcl * CYP2C9_EM + cov_cyp2c9pmim_lcl * CYP2C9_PM_IM +
                  etalcl) *
-            (ALT / 19)^e_alt_lcl *
-            (CRCL / 106.4)^e_crcl_lcl
-    vc   <- exp(lvc + etalvc) * (AGE / 55)^e_age_lvc
-    vp   <- exp(lvp)          * (WT / 82)^e_wt_lvp
+            (ALT / 19)^cov_alt_lcl *
+            (CRCL / 106.4)^cov_crcl_lcl
+    vc   <- exp(lvc + etalvc) * (AGE / 55)^cov_age_lvc
+    vp   <- exp(lvp)          * (WT / 82)^cov_wt_lvp
     q    <- exp(lq)
 
     # 3. Micro-constants
@@ -237,8 +237,8 @@ Kleideiter_2017_cebranopadol <- function() {
     # rationale and an enumeration of alternative interpretations.
     d/dt(depot)       <- -ka * depot
     d/dt(transit1)    <-  ka * depot   - ka   * transit1
-    d/dt(transit2)    <-  ka * transit1 - klag * transit2
-    d/dt(central)     <-  klag * transit2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(transit2)    <-  ka * transit1 - k_transit2_central * transit2
+    d/dt(central)     <-  k_transit2_central * transit2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Bioavailability (paper bioavailability multipliers apply to the dose via depot F)
@@ -248,6 +248,6 @@ Kleideiter_2017_cebranopadol <- function() {
     # Dose is in ug, volumes are in L: central/vc gives ug/L = ng/mL.
     # The paper reports concentrations in pg/mL, so multiply by 1000 to match.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

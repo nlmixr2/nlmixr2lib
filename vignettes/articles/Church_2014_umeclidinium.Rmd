@@ -1,0 +1,409 @@
+---
+title: "Umeclidinium trough FEV1 dose-response in COPD (Church 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Umeclidinium trough FEV1 dose-response in COPD (Church 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Church_2014_umeclidinium_fev1"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Church_2014_umeclidinium_fev1"))$description`
+* Article (open access): <https://doi.org/10.1186/1471-2466-14-2>
+* Trial: GSK AC4115321 / <https://clinicaltrials.gov/study/NCT01372410>
+
+Umeclidinium bromide is an inhaled long-acting muscarinic antagonist
+delivered by the ELLIPTA dry-powder inhaler. Church 2014 characterised its
+dose-response for day-8 trough FEV1 with a population Emax model fitted in
+NONMEM. The final parameter estimates are in Additional file 1 (Table S1)
+and the model equation in Additional file 2. The article also reports
+sparse plasma PK (median tmax 5-15 min; 46% of samples below the
+10 pg/mL limit of quantification), which was summarised descriptively and
+not modelled; a population PK model for inhaled umeclidinium is available
+as `modellib("Mehta_2020_umeclidinium")`.
+
+# Population
+
+Church 2014 randomised 163 patients with COPD (the mITT population) at 15
+centres in the United States into a double-blind, placebo-controlled,
+three-period, incomplete-block cross-over study: each patient received
+three of eight 7-day treatments (umeclidinium 15.6, 31.25, 62.5 or 125 ug
+once daily; 15.6 or 31.25 ug twice daily; placebo; open-label tiotropium
+18 ug once daily) separated by 10-14 day washouts. Patients were 40-80
+years old, current or former smokers with at least 10 pack-years, with a
+post-salbutamol FEV1/FVC below 0.70 and a post-salbutamol FEV1 of 35-70%
+of predicted. Table 1 of the source reports a mean age of 59.5 years
+(SD 9.21), 52% female, 89% White and 10% African American, a mean weight
+of 79.55 kg (SD 17.539), a pre-salbutamol FEV1 of 1.429 L (SD 0.5179;
+47.0% of predicted), and a mean baseline FEV1 of 1.408 L (SD 0.5282).
+
+The modelled endpoint is trough FEV1 on Day 8, the mean of the FEV1 values
+23 and 24 hours after the Day 7 morning dose.
+
+# Source trace
+
+| Element | Value in the model | Source location |
+|---|---|---|
+| Structural equation `FEV1 = E0 * exp(eta1) + Emax * Dose / (Dose + ED50 * Theta(BID)) * (1 + eta2) + eps` | `FEV1 <- e0 + emax_ind * DOSE / (DOSE + ed50)` | Additional file 2, equation (image) and definitions |
+| `le0` (S0, zero-dose trough FEV1) | log(1.24) L | Table S1, 'S0 (L) placebo' = 1.24 (95% CI 1.21-1.27, RSE 1%) |
+| `cov_fev1_bl_e0` (mean-baseline FEV1 effect on S0) | 0.691 per L, form `exp(0.691 * (FEV1_BL - 1.4))` | Table S1, 'beta-FEV1 MB-S0' = 0.691 (95% CI 0.65-0.73, RSE 3%); form and centring: see Assumptions |
+| `emax` | 0.185 L | Table S1, 'Emax (L)' = 0.185 (95% CI 0.154-0.216, RSE 9%); Results; Figure 2a inset |
+| `led50` | log(37.4) ug/day | Table S1, 'ED50 (C50 - mcg)' = 37.4 (95% CI 17.8-57.0, RSE 28%); Abstract; Figure 2a inset |
+| `etale0` | log(1 + 0.34^2) = 0.1094 | Table S1, 'eta S0' 34% |
+| `etaemax` (enters as `1 + eta`) | 0.47^2 = 0.2209 | Table S1, 'eta Emax' 47%; Additional file 2 `(1 + eta2)` |
+| `etaled50` | log(1 + 0.50^2) = 0.2231 | Table S1, 'eta ED50' 50%; Additional file 2 'log normal distribution for ... ED50' |
+| `propSd_FEV1` | 0.33 | Table S1, 'Residual (eps)' = 'Proportional 33%' |
+| Theta(BID) | not encoded (= 1) | absent from Table S1; Discussion 'did not find dose regimen (QD versus BID) to be an important factor' |
+| `DOSE_UMECLIDINIUM_UGD` | total daily dose | Additional file 2 'Dose'; Table 2 (15.6 ug BID behaves like 31.25 ug QD) |
+| `FEV1_BL` | mean baseline FEV1 | Table 1 'Mean baseline FEV1 (L)' 1.408 (SD 0.5282) and footnote |
+
+# Virtual cohort
+
+Each of 200 virtual patients is evaluated at every total daily dose of the
+study (0, 15.6, 31.25, 62.5 and 125 ug/day), as in a complete cross-over:
+the random effects are per patient, so the difference between a patient's
+active and placebo predictions is that patient's placebo-adjusted drug
+effect. Mean baseline FEV1 is drawn from a log-normal distribution with
+the Table 1 mean and SD (1.408 and 0.5282 L).
+
+```{r cohort}
+mod <- readModelDb("Church_2014_umeclidinium_fev1")
+mod_typ <- rxode2::zeroRe(mod)
+
+doses <- c(0, 15.6, 31.25, 62.5, 125)
+n_pat <- 200L
+
+set.seed(20140102)
+bl_mean <- 1.408
+bl_sd <- 0.5282
+bl_sdlog <- sqrt(log(1 + (bl_sd / bl_mean)^2))
+bl_meanlog <- log(bl_mean) - bl_sdlog^2 / 2
+patients <- data.frame(
+  id = seq_len(n_pat),
+  FEV1_BL = rlnorm(n_pat, bl_meanlog, bl_sdlog)
+)
+
+# One observation row per dose level per patient; the landmark model has no
+# time course, so `time` only orders the rows.
+events <- tidyr::expand_grid(patients, DOSE_UMECLIDINIUM_UGD = doses) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(time = seq_along(DOSE_UMECLIDINIUM_UGD)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(amt = 0, evid = 0L) |>
+  dplyr::select(id, time, amt, evid, dplyr::everything()) |>
+  as.data.frame()
+
+rxode2::rxSetSeed(20140102)
+sim <- rxode2::rxSolve(mod, events = events,
+                       keep = c("DOSE_UMECLIDINIUM_UGD", "FEV1_BL")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$FEV1), nrow(sim) == n_pat * length(doses))
+
+summary(patients$FEV1_BL)
+```
+
+# Replicate Figure 2a and Table S1: the typical dose-response
+
+```{r typical}
+dose_grid <- c(doses, 37.4, seq(1, 200, by = 1))
+ev_typ <- data.frame(
+  id = seq_along(dose_grid), time = 0, amt = 0, evid = 0L,
+  DOSE_UMECLIDINIUM_UGD = dose_grid,
+  FEV1_BL = 1.4
+)
+typ <- rxode2::rxSolve(mod_typ, events = ev_typ,
+                       keep = "DOSE_UMECLIDINIUM_UGD") |>
+  as.data.frame()
+e0_typ <- typ$FEV1[typ$DOSE_UMECLIDINIUM_UGD == 0][1]
+typ$effect <- typ$FEV1 - e0_typ
+
+effect_at <- function(d) {
+  v <- unique(typ$effect[typ$DOSE_UMECLIDINIUM_UGD == d])
+  if (length(v) != 1L) stop("no unique typical-value row at ", d, " ug/day")
+  v
+}
+
+# Deterministic typical-value quantities: tight tolerances are correct.
+stopifnot(
+  abs(e0_typ - 1.24) < 1e-8,                 # Table S1 S0 at FEV1_BL = 1.4 L
+  abs(effect_at(37.4) - 0.185 / 2) < 1e-8,   # half of Emax at ED50
+  abs(effect_at(125) - 0.185 * 125 / (125 + 37.4)) < 1e-8
+)
+```
+
+Figure 2a of the source overlays two things on the four once-daily doses:
+the observed LS mean trough FEV1 difference from placebo (the ANCOVA
+estimates, also printed in Figure 3a) and the median with the 5th-95th
+percentiles of trough FEV1 simulated from the population model. The
+simulated medians below were read by eye from Figure 2a.
+
+```{r figure-2a, fig.cap = "Replicates Figure 2a of Church 2014. Line: typical placebo-adjusted day-8 trough FEV1 of the packaged model; ribbon: 5th-95th percentiles of the individual placebo-adjusted effect in the virtual cohort; squares: observed LS mean differences from placebo (Figure 3a); triangles: the simulated medians of Figure 2a, read by eye."}
+indiv <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(effect = FEV1 - FEV1[DOSE_UMECLIDINIUM_UGD == 0]) |>
+  dplyr::ungroup() |>
+  dplyr::filter(DOSE_UMECLIDINIUM_UGD > 0)
+
+band <- indiv |>
+  dplyr::group_by(DOSE_UMECLIDINIUM_UGD) |>
+  dplyr::summarise(
+    p05 = quantile(effect, 0.05),
+    p50 = median(effect),
+    p95 = quantile(effect, 0.95),
+    .groups = "drop"
+  )
+
+published <- data.frame(
+  DOSE_UMECLIDINIUM_UGD = c(15.6, 31.25, 62.5, 125),
+  obs_ls = c(0.113, 0.101, 0.124, 0.183),       # Figure 3a, mITT
+  fig2a_median = c(0.07, 0.127, 0.153, 0.215)   # Figure 2a, read by eye
+)
+
+ggplot() +
+  geom_ribbon(data = band, aes(DOSE_UMECLIDINIUM_UGD, ymin = p05, ymax = p95),
+              fill = "grey80") +
+  geom_line(data = dplyr::filter(typ, DOSE_UMECLIDINIUM_UGD > 0) |>
+              dplyr::arrange(DOSE_UMECLIDINIUM_UGD),
+            aes(DOSE_UMECLIDINIUM_UGD, effect), linewidth = 0.8) +
+  geom_point(data = published, aes(DOSE_UMECLIDINIUM_UGD, obs_ls),
+             shape = 15, size = 2.5) +
+  geom_point(data = published, aes(DOSE_UMECLIDINIUM_UGD, fig2a_median),
+             shape = 17, size = 2.5, colour = "firebrick") +
+  scale_x_log10() +
+  labs(x = "Total daily dose (ug)",
+       y = "Trough FEV1 difference from placebo (L)",
+       caption = "Replicates Figure 2a of Church 2014.")
+```
+
+```{r figure-2a-table}
+cmp <- published |>
+  dplyr::mutate(typical = sapply(DOSE_UMECLIDINIUM_UGD, effect_at)) |>
+  dplyr::left_join(band, by = "DOSE_UMECLIDINIUM_UGD")
+
+cmp |>
+  dplyr::select(DOSE_UMECLIDINIUM_UGD, obs_ls, fig2a_median, typical, p50, p05, p95) |>
+  dplyr::rename(
+    "Dose (ug/day)" = DOSE_UMECLIDINIUM_UGD,
+    "Observed LS mean (L)" = obs_ls,
+    "Figure 2a simulated median (L)" = fig2a_median,
+    "Packaged model, typical (L)" = typical,
+    "Packaged model, cohort median (L)" = p50,
+    "Packaged model, 5th pct (L)" = p05,
+    "Packaged model, 95th pct (L)" = p95
+  ) |>
+  knitr::kable(digits = 3,
+               caption = "Placebo-adjusted day-8 trough FEV1 by once-daily dose.")
+
+# The cohort median of the individual effect follows the typical curve: ED50
+# enters monotonically and (1 + eta) has median 1. A robust centre check that
+# fails on a mis-transcribed Emax or ED50 but not on the cohort draw.
+stopifnot(all(abs(cmp$p50 / cmp$typical - 1) < 0.2))
+```
+
+The typical curve from Table S1 (`r paste(sprintf("%.3f", cmp$typical), collapse = ", ")` L
+at 15.6, 31.25, 62.5 and 125 ug) lies below both the observed LS means and
+the simulated medians of Figure 2a, most clearly at 125 ug, where Figure 2a
+places its simulated median near 0.215 L, above the Table S1 Emax of
+0.185 L. No combination of the printed Emax and ED50 can produce a median
+above Emax, so the Figure 2a simulation contains something the printed
+parameter table does not (see Assumptions and deviations). The model is
+packaged with the printed Table S1 values.
+
+# Replicate Table 2: probability of exceeding a target response
+
+Table 2 of the source gives, for each dose, the probability that the
+placebo-adjusted change in trough FEV1 exceeds a target, from 1000 sets of
+individual parameters simulated with parameter uncertainty and random
+effects. The packaged model reproduces the random-effects part only.
+
+```{r table-2}
+targets <- c(0.075, 0.100, 0.120, 0.150)
+prob <- indiv |>
+  dplyr::group_by(DOSE_UMECLIDINIUM_UGD) |>
+  dplyr::summarise(
+    p075 = 100 * mean(effect > 0.075),
+    p100 = 100 * mean(effect > 0.100),
+    p120 = 100 * mean(effect > 0.120),
+    p150 = 100 * mean(effect > 0.150),
+    .groups = "drop"
+  )
+
+table2 <- data.frame(
+  DOSE_UMECLIDINIUM_UGD = c(15.6, 31.25, 62.5, 125),
+  t075 = c(43, 88, 95, 99),
+  t100 = c(21, 74, 87, 100),
+  t120 = c(11, 56, 77, 99),
+  t150 = c(3, 30, 52, 92)
+)
+
+dplyr::left_join(table2, prob, by = "DOSE_UMECLIDINIUM_UGD") |>
+  dplyr::transmute(
+    DOSE_UMECLIDINIUM_UGD,
+    `> 0.075 L` = sprintf("%d / %.0f", t075, p075),
+    `> 0.100 L` = sprintf("%d / %.0f", t100, p100),
+    `> 0.120 L` = sprintf("%d / %.0f", t120, p120),
+    `> 0.150 L` = sprintf("%d / %.0f", t150, p150)
+  ) |>
+  dplyr::rename("Once-daily dose (ug)" = DOSE_UMECLIDINIUM_UGD) |>
+  knitr::kable(caption = "Probability (%) of a placebo-adjusted trough FEV1 change above each target: Church 2014 Table 2 / packaged model (virtual cohort, random effects only).")
+```
+
+The packaged model gives lower probabilities than Table 2, consistent with
+its lower typical curve and with the wider individual spread implied by
+the Table S1 inter-individual variability on Emax and ED50. Table 2 is
+also internally inconsistent with a regimen-free model: it gives
+15.6 ug twice daily nearly the same probabilities as 31.25 ug once daily
+(89/75/59/33 against 88/74/56/30), as a common total-daily-dose axis
+implies, but gives 31.25 ug twice daily markedly lower probabilities than
+62.5 ug once daily (78/60/44/21 against 95/87/77/52), which no single
+regimen factor on ED50 can reproduce at the same time.
+
+# Placebo trough FEV1 and the mean-baseline covariate
+
+The zero-dose trough FEV1 of a patient is
+`1.24 * exp(0.691 * (FEV1_BL - 1.4)) * exp(eta)`. Its population mean over
+a log-normal baseline distribution with the Table 1 mean and SD is
+computed below by quadrature (no simulation) and compared with the Day 7
+placebo LS mean trough FEV1 of 1.401 L (Table 4; the Day 8 value is not
+printed).
+
+```{r placebo-mean}
+dens <- function(x) dlnorm(x, bl_meanlog, bl_sdlog)
+omega_e0 <- 0.10942
+placebo_mean <- function(shape) {
+  1.24 * exp(omega_e0 / 2) *
+    integrate(function(x) shape(x) * dens(x), 1e-6, 20)$value
+}
+forms <- data.frame(
+  Form = c("exponential, exp(0.691 * (FEV1_BL - 1.4)) (packaged)",
+           "power, (FEV1_BL / 1.4)^0.691",
+           "linear, 1 + 0.691 * (FEV1_BL - 1.4) / 1.24"),
+  Mean = c(placebo_mean(function(x) exp(0.691 * (x - 1.4))),
+           placebo_mean(function(x) (x / 1.4)^0.691),
+           placebo_mean(function(x) 1 + 0.691 * (x - 1.4) / 1.24))
+)
+forms |>
+  dplyr::rename("Covariate form" = Form, "Population-mean placebo trough FEV1 (L)" = Mean) |>
+  knitr::kable(digits = 3, caption = "Implied population-mean placebo trough FEV1 under three readings of the Table S1 covariate, against 1.401 L observed (Table 4).")
+
+# Deterministic quadrature: the packaged form must reproduce the observed
+# placebo LS mean to within 0.05 L.
+stopifnot(abs(forms$Mean[1] - 1.401) < 0.05)
+```
+
+```{r placebo-vs-baseline, fig.cap = "Simulated placebo trough FEV1 (individual predictions) against mean baseline FEV1 in the virtual cohort, with the typical-value curve; the dotted line is identity."}
+pbo <- dplyr::filter(sim, DOSE_UMECLIDINIUM_UGD == 0)
+bl_grid <- data.frame(FEV1_BL = seq(0.4, 3.5, by = 0.05))
+bl_grid$typical <- 1.24 * exp(0.691 * (bl_grid$FEV1_BL - 1.4))
+ggplot(pbo, aes(FEV1_BL, FEV1)) +
+  geom_point(alpha = 0.5) +
+  geom_line(data = bl_grid, aes(FEV1_BL, typical), linewidth = 0.8) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dotted") +
+  labs(x = "Mean baseline FEV1 (L)", y = "Placebo day-8 trough FEV1 (L)")
+```
+
+# Variability
+
+With residual error added, the ratio of an observation to the population
+prediction (the subject's own mean baseline, no random effects) shows how
+much spread the Table S1 variance terms imply.
+
+```{r variability}
+set.seed(20140103)
+pred <- rxode2::rxSolve(mod_typ, events = events,
+                        keep = c("DOSE_UMECLIDINIUM_UGD")) |>
+  as.data.frame()
+stopifnot(nrow(pred) == nrow(sim))
+ratio <- sim$FEV1 * (1 + rnorm(nrow(sim), 0, 0.33)) / pred$FEV1
+quantile(ratio, c(0.01, 0.05, 0.5, 0.95, 0.99))
+```
+
+Read by eye, the observed-versus-population-prediction plot of the source
+(Additional file 3, Figure S1) keeps its roughly 300 observations within
+about 0.5 to 1.6 times the population prediction. The Table S1 variance
+terms taken at face value (34% on S0 and a 33% proportional residual)
+spread the ratio more widely, as the quantiles above show. The model is
+packaged with the printed values; see Assumptions and deviations.
+
+# PKNCA
+
+No noncompartmental analysis applies: the model is a landmark
+dose-response with no concentration-time course, and the source does not
+model the umeclidinium PK. The checks above (closed-form typical values,
+the placebo-mean quadrature, the cohort-median dose-response) take its
+place.
+
+# Assumptions and deviations
+
+- **Covariate form and centring for mean baseline FEV1.** Table S1 prints
+  the coefficient `beta-FEV1 MB-S0 = 0.691` but not the equation it enters
+  or the value it is centred on. It is encoded as
+  `S0 * exp(0.691 * (FEV1_BL - 1.4))`, the MU-referenced linear-in-log
+  form of a log-normal S0, for three reasons: the text states S0 is
+  log-normal; the population predictions in Figure S1 span about
+  0.75-3.5 L, as wide as the observations, and lie above them at the top
+  of the range, which an exponential (convex) covariate produces and a
+  linear or power covariate with a coefficient below 1 does not; and the
+  implied population-mean placebo trough reproduces the observed placebo
+  LS mean (table above). The centring value, 1.4 L, is the Table 1 mean
+  of the mean baseline FEV1 (1.408 L), rounded; the median is not
+  reported.
+- **Mean baseline FEV1** is the mean over a patient's treatment periods of
+  the period baselines (each the mean of the FEV1 values 30 and 5 minutes
+  before the Day 1 morning dose). In the virtual cohort it is log-normal
+  with the Table 1 mean and SD; the source does not give its distribution.
+- **Emax random effect.** The equation of Additional file 2 applies the
+  drug-response random effect as `(1 + eta2)`, while the text says Emax
+  is log-normal. The equation is followed: `emax` is kept on its natural
+  scale and multiplied by `(1 + etaemax)` with SD 0.47. About 1.7% of
+  individuals then have a negative Emax, as in the source parameterisation.
+- **ED50 random effect.** Table S1 reports a 50% inter-individual
+  variability on ED50 that the Additional file 2 equation does not show;
+  the final parameter table is followed, with the log-normal form the text
+  states.
+- **Percentages in Table S1** are read as coefficients of variation
+  (`omega^2 = log(1 + CV^2)` for the exponential random effects) and the
+  residual as a proportional SD of 0.33. The equation writes an additive
+  `eps` and the text mentions a combined exponential and additive error,
+  but the final table names a single proportional term. Taken at face
+  value, the S0 and residual terms imply more spread around the population
+  prediction than Figure S1 shows (section Variability); no alternative
+  reading of the percentages fits Figure S1 better without changing the
+  printed numbers, so the printed values are kept.
+- **Inter-occasion variability** in baseline FEV1 across treatment periods
+  was in the fitted model (Additional file 2), but its magnitude is not
+  reported, so it is not encoded. A simulation therefore carries a
+  patient's S0 unchanged across periods.
+- **Period covariate.** The Methods say period was included as a
+  covariate, but Table S1 lists no period effect and no estimate is
+  printed, so none is encoded; predictions correspond to an unspecified
+  reference period.
+- **Twice-daily regimen.** The fractional change in potency for twice-daily
+  dosing, `Theta(BID)`, is absent from Table S1 and the Discussion reports
+  that regimen was not an important factor, so it is not encoded and a
+  twice-daily arm enters as its total daily dose (15.6 ug twice daily as
+  31.25 ug/day). Table 2's probabilities for 31.25 ug twice daily cannot be
+  reproduced by this or by any single regimen factor (section Table 2).
+- **Figure 2a simulated medians** are above the curve implied by Table S1
+  (0.215 L at 125 ug against a typical 0.142 L and an Emax of 0.185 L).
+  The source does not describe its simulation in enough detail to find
+  the cause; the parameters were not adjusted to match the figure.
+- **Sensitivity analyses not packaged.** The pooled Day 7 and Day 8
+  analysis (ED50 38 ug, Emax 0.156 L) and the analysis excluding one
+  investigator site (Figure 2b: ED50 27.9 ug, Emax 0.162 L) report only
+  Emax and ED50, not the remaining parameters, and are not packaged.
+- **Errata.** Europe PMC lists no correction or erratum linked to Church
+  2014 (PMID 24393134), and a search for an umeclidinium erratum by the
+  first author returned none (checked 30 December 2026).

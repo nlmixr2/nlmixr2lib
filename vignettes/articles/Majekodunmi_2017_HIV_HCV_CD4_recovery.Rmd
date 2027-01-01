@@ -61,8 +61,8 @@ pre-ART z score, $\mathrm{asy}_{i}$ the long-term z score, $c_{i}$ the
 per-subject recovery-rate constant, and $\varepsilon_{ij}$ an additive
 residual error. The half-recovery time from $\mathrm{int}_{i}$ to
 $\mathrm{asy}_{i}$ is $\ln(2)/c_{i}$. In the packaged model the symbol
-$c$ is renamed `krec` to avoid shadowing R's built-in `c()` combine
-function; the symbol $\mathrm{int}$ is renamed `intercept` to avoid the
+$c$ is renamed `k_recovery_cd4` to avoid shadowing R's built-in `c()` combine
+function; the symbol $\mathrm{int}$ is renamed `e0_cd4` to avoid the
 C reserved word `int` (rxode2 transpiles to C).
 
 The per-parameter origin is recorded as an in-file comment next to each
@@ -70,19 +70,19 @@ The per-parameter origin is recorded as an in-file comment next to each
 
 | Equation / parameter | Value (SE)     | Source location          |
 |----------------------|---------------:|--------------------------|
-| `asy` (typical long-term z score, Ukraine ref, AGE = 4.3 y) | -1.07 (0.08) | Table 2 row Asy |
-| `e_age_asy`          | -0.11 (0.03)   | Table 2 row Asy:age      |
-| `intercept` (typical pre-ART z score, Ukraine ref, AGE = 4.3 y) | -2.42 (0.28) | Table 2 row Int |
-| `e_age_intercept`    | -0.29 (0.09)   | Table 2 row Int:age      |
-| `e_region_poland_intercept`      | +0.44 (0.29) | Table 2 row Int:Poland      |
-| `e_region_russia_intercept`      | +0.69 (0.57) | Table 2 row Int:Russia      |
-| `e_region_switzerland_intercept` | +0.02 (0.77) | Table 2 row Int:Switzerland |
-| `e_region_uk_intercept`          | -17.5 (0.93) | Table 2 row Int: United Kingdom |
-| `e_region_spain_intercept`       | +2.89 (0.71) | Table 2 row Int:Spain       |
-| `e_region_germany_intercept`     | +0.34 (0.29) | Table 2 row Int:Germany     |
-| `e_region_italy_intercept`       | -3.63 (1.50) | Table 2 row Int:Italy       |
-| `krec` (typical recovery rate, 1/y; paper's `c`) | 1.55 (0.63) | Table 2 row c |
-| `e_hcv_pos_krec`     | -0.77 (0.09)   | Table 2 row C:Coinf      |
+| `asymptote_cd4` (typical long-term z score, Ukraine ref, AGE = 4.3 y) | -1.07 (0.08) | Table 2 row Asy |
+| `cov_age_asymptote_cd4`          | -0.11 (0.03)   | Table 2 row Asy:age      |
+| `e0_cd4` (typical pre-ART z score, Ukraine ref, AGE = 4.3 y) | -2.42 (0.28) | Table 2 row Int |
+| `cov_age_e0_cd4`    | -0.29 (0.09)   | Table 2 row Int:age      |
+| `cov_region_poland_e0_cd4`      | +0.44 (0.29) | Table 2 row Int:Poland      |
+| `cov_region_russia_e0_cd4`      | +0.69 (0.57) | Table 2 row Int:Russia      |
+| `cov_region_switzerland_e0_cd4` | +0.02 (0.77) | Table 2 row Int:Switzerland |
+| `cov_region_uk_e0_cd4`          | -17.5 (0.93) | Table 2 row Int: United Kingdom |
+| `cov_region_spain_e0_cd4`       | +2.89 (0.71) | Table 2 row Int:Spain       |
+| `cov_region_germany_e0_cd4`     | +0.34 (0.29) | Table 2 row Int:Germany     |
+| `cov_region_italy_e0_cd4`       | -3.63 (1.50) | Table 2 row Int:Italy       |
+| `k_recovery_cd4` (typical recovery rate, 1/y; paper's `c`) | 1.55 (0.63) | Table 2 row c |
+| `cov_hcv_pos_k_recovery_cd4`     | -0.77 (0.09)   | Table 2 row C:Coinf      |
 | `addSd` (residual SD on z-score) | 1.43 (0.16) | Table 2 row 'Residual error' |
 | Variance of REs: asy       | 1.83  | Table 2 column 'Variance of REs', Asy row |
 | Variance of REs: intercept | 4.78  | Table 2 column 'Variance of REs', Int row |
@@ -92,8 +92,8 @@ The per-parameter origin is recorded as an in-file comment next to each
 | Asymptotic-recovery functional form | n/a | Methods 'Mixed-effects Modeling' and Equation 1 |
 
 Variances of random effects are encoded as **additive normal** on the
-natural (z-score) scale for `asy` and `intercept`, and additive normal
-on the linear (1/year) scale for `krec`, matching the source paper's
+natural (z-score) scale for `asymptote_cd4` and `e0_cd4`, and additive normal
+on the linear (1/year) scale for `k_recovery_cd4`, matching the source paper's
 "Variance of REs" column (which reports raw variances, not %CV).
 
 # Errata
@@ -201,8 +201,8 @@ ggplot(sim_3a, aes(x = time, y = Cc, colour = age_label, linetype = age_label)) 
 Figure 3B compares the typical-value trajectories for an 8-year-old
 monoinfected child (solid line) versus an 8-year-old HIV/HCV
 coinfected child (long-dashed line). Both share the same intercept
-and asymptote (HCV coinfection does not affect `intercept` or `asy`),
-but coinfection slows the recovery rate by a factor of `1 + e_hcv_pos_krec =
+and asymptote (HCV coinfection does not affect `e0_cd4` or `asymptote_cd4`),
+but coinfection slows the recovery rate by a factor of `1 + cov_hcv_pos_krec =
 0.23`, taking ~2 years to reach half-recovery instead of ~5 months.
 
 ```{r fig3b-mono-coinf-8y, fig.cap = "Typical-value CD4 z-score recovery trajectories for an 8-year-old child: HIV monoinfected vs HIV/HCV coinfected (reproducing Majekodunmi 2017 Figure 3B)."}
@@ -248,14 +248,14 @@ asy_pop  <- -1.07
 int_pop  <- -2.42
 krec_pop <- 1.55
 ref_age  <- 4.3
-e_age_asy       <- -0.11
-e_age_intercept <- -0.29
-e_hcv_pos_krec  <- -0.77
+cov_age_asymptote_cd4       <- -0.11
+cov_age_e0_cd4 <- -0.29
+cov_hcv_pos_k_recovery_cd4  <- -0.77
 
 closed_form <- function(t, age, hcv) {
-  asy_i <- asy_pop + e_age_asy       * (age - ref_age)
-  int_i <- int_pop + e_age_intercept * (age - ref_age)
-  k_i   <- krec_pop * (1 + e_hcv_pos_krec * hcv)
+  asy_i <- asy_pop + cov_age_asymptote_cd4       * (age - ref_age)
+  int_i <- int_pop + cov_age_e0_cd4 * (age - ref_age)
+  k_i   <- krec_pop * (1 + cov_hcv_pos_k_recovery_cd4 * hcv)
   asy_i + (int_i - asy_i) * exp(-k_i * t)
 }
 
@@ -305,11 +305,11 @@ half-recovery time is $\ln(2)/c$. The packaged model reproduces both
 numbers.
 
 ```{r half-time}
-half_time <- function(hcv) log(2) / (krec_pop * (1 + e_hcv_pos_krec * hcv))
+half_time <- function(hcv) log(2) / (krec_pop * (1 + cov_hcv_pos_k_recovery_cd4 * hcv))
 cat(sprintf("Mono  krec   = %.3f /year, half-recovery = %.3f years (%.2f months)\n",
             krec_pop, half_time(0L), half_time(0L) * 12))
 cat(sprintf("Coinf krec   = %.3f /year, half-recovery = %.3f years (%.2f months)\n",
-            krec_pop * (1 + e_hcv_pos_krec), half_time(1L), half_time(1L) * 12))
+            krec_pop * (1 + cov_hcv_pos_k_recovery_cd4), half_time(1L), half_time(1L) * 12))
 cat(sprintf("Ratio (coinf / mono half-time) = %.2f (paper text: 'more than 4 times')\n",
             half_time(1L) / half_time(0L)))
 ```
@@ -321,10 +321,10 @@ cat(sprintf("Ratio (coinf / mono half-time) = %.2f (paper text: 'more than 4 tim
 | Reference-case pre-ART z (Ukraine, 4.3 y)  | -2.42 (Table 2 Int)      | `r round(int_pop, 3)` |
 | Reference-case long-term z (Ukraine, 4.3 y) | -1.07 (Table 2 Asy)     | `r round(asy_pop, 3)` |
 | Mono recovery rate c                  | 1.55 /year (paper text)  | `r round(krec_pop, 3)` |
-| Coinf recovery rate c                 | 0.357 /year (paper text) | `r round(krec_pop * (1 + e_hcv_pos_krec), 3)` |
+| Coinf recovery rate c                 | 0.357 /year (paper text) | `r round(krec_pop * (1 + cov_hcv_pos_k_recovery_cd4), 3)` |
 | Mono half-recovery time               | ~0.45 year (5 months)    | `r round(log(2)/krec_pop, 3)` |
-| Coinf half-recovery time              | ~2 years                 | `r round(log(2)/(krec_pop * (1 + e_hcv_pos_krec)), 3)` |
-| Ratio coinf/mono half-time            | "more than 4 times"      | `r round(log(2)/(krec_pop*(1+e_hcv_pos_krec)) / (log(2)/krec_pop), 2)` |
+| Coinf half-recovery time              | ~2 years                 | `r round(log(2)/(krec_pop * (1 + cov_hcv_pos_k_recovery_cd4)), 3)` |
+| Ratio coinf/mono half-time            | "more than 4 times"      | `r round(log(2)/(krec_pop*(1+cov_hcv_pos_k_recovery_cd4)) / (log(2)/krec_pop), 2)` |
 | Long-term z drop per year of age      | -0.11 per year           | -0.11 |
 | Pre-ART z drop per year of age        | -0.29 per year (Table 2) | -0.29 |
 
@@ -379,7 +379,7 @@ The model carries 7 EPPICC enrollment-country indicators on the
 pre-ART intercept. Switching them on one at a time (with Ukraine as
 the reference) shows the country-stratified typical-value pre-ART z
 scores reported in Table 2; the long-term z score and recovery rate
-are unaffected because the country effects act only on `intercept`.
+are unaffected because the country effects act only on `e0_cd4`.
 
 ```{r country-stratified, fig.cap = "Country-stratified typical-value pre-ART CD4 z score (intercept) for a 4-year-old monoinfected child; Ukraine is the implicit reference."}
 country_specs <- list(
@@ -446,36 +446,36 @@ unaffected by country.
 
 * **Additive normal IIV on krec (the recovery-rate constant).** Table
   2's "Variance of REs" column reports raw variances (not %CV), so
-  the random effects on `asy`, `intercept`, and `krec` are encoded as
-  additive normal etas on the natural (z-score) scale for `asy` and
-  `intercept`, and additive normal on the linear (1/year) scale for
-  `krec`. The latter is unusual for a positive rate constant -- with
+  the random effects on `asymptote_cd4`, `e0_cd4`, and `k_recovery_cd4` are encoded as
+  additive normal etas on the natural (z-score) scale for `asymptote_cd4` and
+  `e0_cd4`, and additive normal on the linear (1/year) scale for
+  `k_recovery_cd4`. The latter is unusual for a positive rate constant -- with
   SD = 0.62 around a typical value of 1.55 (mono) or 0.357 (coinf),
   occasional simulated subjects will have `krec < 0`, which is
   biologically meaningless (CD4 going backwards). The typical-value
   trajectory is unaffected; consumers wanting purely positive
-  simulated rates should truncate `krec` at a small positive value
+  simulated rates should truncate `k_recovery_cd4` at a small positive value
   (e.g., 0.05 /year) after `rxSolve`, or rederive the model with a
-  log-normal IIV on `krec`. The packaged encoding reproduces the
+  log-normal IIV on `k_recovery_cd4`. The packaged encoding reproduces the
   paper's reported variance scale faithfully.
 
-* **Recovery-rate parameter renamed `c` to `krec`.** The paper uses
+* **Recovery-rate parameter renamed `c` to `k_recovery_cd4`.** The paper uses
   the symbol $c$ for the recovery-rate constant. In R, `c` is the
   built-in combine function; shadowing it inside `ini()` and
   `model()` is technically permitted but risks confusion for any
   downstream code that uses `c()` in proximity to the model block.
-  The packaged model renames the parameter to `krec` (recovery rate
+  The packaged model renames the parameter to `k_recovery_cd4` (recovery rate
   constant), consistent with the endogenous-model rate-constant
   convention (`kpro`, `kdeg`, `kcat`, etc.). The covariate effect
-  symbol is renamed accordingly to `e_hcv_pos_krec`; the eta is
-  `etakrec`.
+  symbol is renamed accordingly to `cov_hcv_pos_k_recovery_cd4`; the eta is
+  `etak_recovery_cd4`.
 
-* **Intercept parameter renamed `int` to `intercept`.** rxode2
+* **Intercept parameter renamed `int` to `e0_cd4`.** rxode2
   transpiles the `model()` block to C, and `int` is a C reserved
   word. The packaged model renames the typical-value intercept to
-  `intercept` (matching the existing `Hamuro_2017_DMD_6MWT.R`
+  `e0_cd4` (matching the existing `Hamuro_2017_DMD_6MWT.R`
   intercept naming). The eta and covariate-effect names follow:
-  `etaintercept`, `e_age_intercept`, `e_region_<country>_intercept`.
+  `etae0_cd4`, `cov_age_e0_cd4`, `cov_region_<country>_intercept`.
 
 * **Observation variable `Cc` denotes a CD4 z-score, not a drug
   concentration.** The single observation endpoint is named `Cc` per
@@ -498,8 +498,8 @@ unaffected by country.
 
 * **Age covariate is time-fixed at ART initiation.** Although a child
   ages during the follow-up window, the source model uses the age at
-  ART initiation as a time-fixed baseline covariate on `intercept`
-  and `asy`. The packaged model expects the same AGE column on every
+  ART initiation as a time-fixed baseline covariate on `e0_cd4`
+  and `asymptote_cd4`. The packaged model expects the same AGE column on every
   observation row for a given subject; the rxode2 `time` column
   carries duration on ART (in years).
 

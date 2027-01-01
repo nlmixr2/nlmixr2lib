@@ -4,6 +4,9 @@ names:
 - MTOR_INHIBITED
 - P38_INHIBITED
 - IKK_INHIBITED
+- BRAF_INHIBITED
+- TAK1_INHIBITED
+- TBK1_INHIBITED
 type: binary
 scope: specific
 units: (binary)
@@ -17,7 +20,22 @@ description: 1 = the culture was treated with a small-molecule inhibitor of the 
   intermediate value is a partial inhibition and a value of 1 pins the node at its
   initial (basal) activity.
 reference_category: 0 (no inhibitor of that node).
-example_models: Traynard_2017_prostateSignaling_qsp.R
+example_models:
+- Traynard_2017_prostateSignaling_qsp.R
+- Eduati_2017_crcSignaling_car1_qsp.R
+- Eduati_2017_crcSignaling_cck81_qsp.R
+- Eduati_2017_crcSignaling_colo320hsr_qsp.R
+- Eduati_2017_crcSignaling_difi_qsp.R
+- Eduati_2017_crcSignaling_hct116_qsp.R
+- Eduati_2017_crcSignaling_ht115_qsp.R
+- Eduati_2017_crcSignaling_ht29_qsp.R
+- Eduati_2017_crcSignaling_skco1_qsp.R
+- Eduati_2017_crcSignaling_snuc2b_qsp.R
+- Eduati_2017_crcSignaling_snuc5_qsp.R
+- Eduati_2017_crcSignaling_sw1116_qsp.R
+- Eduati_2017_crcSignaling_sw1463_qsp.R
+- Eduati_2017_crcSignaling_sw620_qsp.R
+- Eduati_2017_crcSignaling_sw837_qsp.R
 notes: Registered by target node rather than by compound because signaling-network
   perturbation panels routinely identify their inhibitors only by target class ("PI3K
   inhibitor"), with the compound identity and concentration living in the upstream

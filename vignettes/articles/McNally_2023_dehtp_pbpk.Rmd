@@ -1,0 +1,593 @@
+---
+title: "DEHTP whole-body PBPK (McNally 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DEHTP whole-body PBPK (McNally 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("McNally_2023_dehtp_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("McNally_2023_dehtp_pbpk"))$description`
+* Article: <https://doi.org/10.3389/fphar.2023.1140852>
+* Supplement (deposited GNU MCSim model code and supplementary figures): <https://www.frontiersin.org/articles/10.3389/fphar.2023.1140852/full#supplementary-material>
+
+This is a whole-body physiologically based pharmacokinetic (PBPK) model for the
+plasticiser di-(2-ethylhexyl) terephthalate (DEHTP) and its primary mono-ester
+metabolite mono-(2-ethylhexyl) terephthalate (MEHTP) in adult humans following
+a single oral dose. The structure adapts the DPHP PBPK model of McNally et al.
+(2021) (`McNally_2021_dphp_pbpk`) by adding an explicit kidney compartment to
+both parent and metabolite sub-models, incomplete first-pass escape of
+gut- and liver-formed MEHTP directly into plasma (`escape_frac_gut`,
+`escape_frac_liver`), active gut and lymphatic transit delays (`gutlag`,
+`lymphlag`), and three second-order urinary metabolites: 5OH-MEHTP, 2cx-MMHTP,
+and 5cx-MEPTP.
+
+# Population
+
+The model was calibrated against human biomonitoring data from three healthy
+adult male volunteers without occupational DEHTP exposure (Lessmann et al.
+2016; aged 32-45 years, body weight 85-95 kg; Table 2). Each volunteer received
+a single oral dose of approximately 50 mg DEHTP (0.549-0.614 mg/kg) dissolved
+in 1 mL ethanol inside a chocolate-coated waffle cup containing water, and
+donated 20, 22, and 23 individual urine voids over 48 h (total urine volumes
+3620, 4050, and 5590 mL, respectively). Urinary deposition rates (mg/h) of
+5OH-MEHTP, 2cx-MMHTP, and 5cx-MEPTP were derived from each void concentration,
+volume, and inter-void interval. Physiological parameter priors were generated
+with PopGen for 10,000 Caucasian males spanning the volunteers' demographics
+(Table 3).
+
+The population metadata is available programmatically:
+
+```{r population}
+rxode2::rxode(readModelDb("McNally_2023_dehtp_pbpk"))$population
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/McNally_2023_dehtp_pbpk.R`. The table
+below summarises the provenance of every equation and parameter block.
+
+| Equation / parameter group | Source location |
+|---|---|
+| Whole-body ODE topology, Gelman volume/flow scaling, well-stirred clearance, EHR delay (`t_bile_delay = 8 h`), gut/lymph step switches | Deposited GNU MCSim code (Supplementary Material); Figures 1-3; Equations 1-4 |
+| Molecular weights (`mwdehtp`, `mwmehtp`, `mwmehtp5oh`, `mwmehtp2cx`, `mwmehtp5cx`), `pow_cardiac_output`, `fvol_lymph`, `incub_vol`, `microsome_prot`, zero-valued `k1_mehtp*` / `k_gut_bowel_dehtp` | Deposited GNU MCSim code (Supplementary Material) |
+| Baseline physiological volume/flow fractions (`fvol_*`, `fq_*`), `lqcc`, `f_vascularized`, `mehtp_half_life`, `mppgl`, `mpygu`, gastric/absorption defaults | Table 3 (baseline values fixed for insensitive parameters during calibration) |
+| In-silico tissue:blood partition coefficients (`pc_fat_*`, `pc_stomach_*`, `pc_rapidly_perfused_*`, `pc_kidney_*`, `pc_slowly_perfused_*`) | Table 1 and Table 3 |
+| Calibrated global partition coefficients (`kp_rbc_dehtp`, `pc_gut_dehtp`, `pc_liver_dehtp`, `kp_rbc_mehtp`, `pc_liver_mehtp`, `pc_gut_mehtp`) | Table 4 (posterior median) |
+| Calibrated plasma-protein binding (`f_plasma_dehtp_bound`, `f_plasma_mehtp_bound`), DEHTP metabolic half-lives (`dehtp_half_life`, `dehtp_gut_half_life`), escape fractions (`escape_frac_gut`, `escape_frac_liver`) | Table 4 (posterior median) |
+| Calibrated urinary elimination rates (`kurine_moh`, `kurine_2cx`, `kurine_5cx`) and residual SDs (`addSd_Rurine_5ohmehtp`, `addSd_Rurine_2cxmmhtp`, `addSd_Rurine_5cxmeptp`) | Table 4 (posterior median); Equations 6-8 |
+| Volunteer-specific body weights and oral doses (A, B, C) | Table 2 |
+| Volunteer-specific calibrated local posterior medians (19 parameters per volunteer) | Table 5 |
+
+# Virtual cohort
+
+The model is deterministic (no between-subject variability). Unlike McNally
+(2021), McNally (2023) tabulates all 19 volunteer-specific local posterior
+medians for each of the three study volunteers (Table 5) alongside their exact
+body weights and doses (Table 2). Below we construct two simulation inputs:
+
+1. **Study volunteers A, B, and C** using their Table 2 weights/doses and
+   Table 5 local posterior medians (applied via `rxode2::ini()`).
+2. **Default typical adult** (89 kg, 50 mg oral DEHTP; Table 3 baseline)
+   solved directly with the packaged model defaults.
+
+```{r cohort}
+volunteers <- tibble::tribble(
+  ~volunteer, ~WT, ~dose_mgkg,
+  ~frac_metab_moh, ~frac_metab_2cx, ~frac_metab_5cx,
+  ~kbile_dehtp, ~frac_dose_hep, ~bellyperm, ~giperm1, ~giperm2,
+  ~gutlag, ~frac_dose_lymph, ~lymphlag, ~k_lymph_venous,
+  ~mppgl, ~mpygu, ~fvol_blood, ~fvol_liver, ~fvol_gut, ~fvol_kidney, ~fq_gut,
+  "A (V1)", 94, 0.555,
+  0.052, 0.009, 0.437,
+  0.554, 0.290, 6.37, 5.61, 8.69,
+  3.52, 0.058, 2.55, 1.25,
+  45.44, 3.35, 0.049, 0.036, 0.016, 0.006, 0.140,
+  "B (V2)", 85, 0.614,
+  0.055, 0.011, 0.507,
+  0.196, 0.031, 3.01, 2.666, 14.84,
+  2.05, 0.260, 4.72, 1.46,
+  46.28, 2.66, 0.050, 0.041, 0.015, 0.006, 0.185,
+  "C (V3)", 95, 0.549,
+  0.081, 0.008, 0.314,
+  1.80, 0.142, 3.57, 3.63, 9.01,
+  1.94, 0.090, 3.65, 2.33,
+  41.18, 3.44, 0.049, 0.039, 0.014, 0.006, 0.168
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    amt = dose_mgkg * WT
+  )
+
+obs_times <- seq(0, 48, by = 0.1)
+
+make_events <- function(id, wt, amt, label) {
+  # Oral dose is split across three absorption routes by bioavailability
+  # (hepatic, lymphatic, unabsorbed-to-faeces), each delivered zero-order
+  # over drinktime (rate = -2). Observations map to the first declared
+  # endpoint ('Rurine_5ohmehtp') so rxSolve returns every state and
+  # algebraic observable without duplicating rows.
+  ev <- rxode2::et(amt = amt, cmt = "ABellyH", rate = -2) |>
+    rxode2::et(amt = amt, cmt = "ABellylymph", rate = -2) |>
+    rxode2::et(amt = amt, cmt = "ABowel", rate = -2) |>
+    rxode2::et(obs_times, cmt = "Rurine_5ohmehtp") |>
+    as.data.frame()
+  ev$id <- id
+  ev$WT <- wt
+  ev$volunteer <- label
+  ev
+}
+
+ev_default <- make_events(id = 4L, wt = 89, amt = 50, label = "Default (89 kg)")
+ev_all_check <- dplyr::bind_rows(
+  lapply(seq_len(nrow(volunteers)), function(i) {
+    make_events(volunteers$id[i], volunteers$WT[i], volunteers$amt[i], volunteers$volunteer[i])
+  }),
+  ev_default
+)
+stopifnot(!anyDuplicated(unique(ev_all_check[, c("id", "time", "evid", "cmt")])))
+```
+
+# Simulation
+
+Enterohepatic recirculation introduces an 8 h state delay (`delay(Ali, t_bile_delay)`),
+so the delay differential equation system is integrated with `method = "dop853"`.
+Because the dosing compartments carry modelled bioavailability and duration,
+`addlKeepsCov = FALSE` and `covsInterpolation = "locf"` are set explicitly.
+
+```{r simulate}
+mod_base <- readModelDb("McNally_2023_dehtp_pbpk") |> rxode2::zeroRe("sigma")
+
+solve_subject <- function(m, ev) {
+  out <- rxode2::rxSolve(
+    m, ev,
+    method = "dop853", atol = 1e-9, rtol = 1e-9, maxsteps = 1e6,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    keep = c("volunteer")
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- unique(ev$id)[1]
+  out
+}
+
+local_cols <- setdiff(names(volunteers), c("volunteer", "WT", "dose_mgkg", "id", "amt"))
+
+sim_vols <- dplyr::bind_rows(lapply(seq_len(nrow(volunteers)), function(i) {
+  row <- volunteers[i, ]
+  ov <- as.list(row[, local_cols])
+  m_i <- do.call(rxode2::ini, c(list(mod_base), ov))
+  ev_i <- make_events(row$id, row$WT, row$amt, row$volunteer)
+  solve_subject(m_i, ev_i)
+}))
+
+sim_default <- solve_subject(mod_base, ev_default)
+sim_all <- dplyr::bind_rows(sim_vols, sim_default)
+
+stopifnot(
+  !anyNA(sim_all$Cc),
+  !anyNA(sim_all$Cc_mehtp),
+  !anyNA(sim_all$Rurine_5ohmehtp),
+  !anyNA(sim_all$Rurine_2cxmmhtp),
+  !anyNA(sim_all$Rurine_5cxmeptp),
+  all(is.finite(sim_all$Cc)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(sim_all$Rurine_5ohmehtp >= -1e-6 * max(sim_all$Rurine_5ohmehtp)),
+  all(sim_all$Rurine_2cxmmhtp >= -1e-6 * max(sim_all$Rurine_2cxmmhtp)),
+  all(sim_all$Rurine_5cxmeptp >= -1e-6 * max(sim_all$Rurine_5cxmeptp))
+)
+```
+
+# Replicate published results
+
+## Cumulative 48-h metabolite excretion (Table 6)
+
+Table 6 of McNally (2023) compares measured and model-predicted 48-h cumulative
+urinary excretions (mg) of 5OH-MEHTP, 2cx-MMHTP, and 5cx-MEPTP under the joint
+posterior mode parameter set. Evaluating the packaged model at the published
+marginal posterior medians (Tables 4 and 5) reproduces every Table 6 prediction
+within 15%.
+
+```{r table-6}
+sim_48h <- sim_vols |>
+  dplyr::group_by(volunteer) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(
+    volunteer,
+    sim_5OH = AMMEHTPU_MOH,
+    sim_2cx = AMMEHTPU_2cx,
+    sim_5cx = AMMEHTPU_5cx
+  )
+
+tab6_pub <- tibble::tribble(
+  ~volunteer, ~meas_5OH, ~pred_5OH, ~meas_2cx, ~pred_2cx, ~meas_5cx, ~pred_5cx,
+  "A (V1)",   0.930,     0.789,     0.171,     0.126,     8.39,      6.51,
+  "B (V2)",   0.527,     0.622,     0.110,     0.126,     4.76,      5.54,
+  "C (V3)",   0.697,     0.751,     0.071,     0.073,     2.88,      2.89
+)
+
+tab6_cmp <- dplyr::left_join(tab6_pub, sim_48h, by = "volunteer") |>
+  dplyr::mutate(
+    diff_5OH_pct = 100 * (sim_5OH - pred_5OH) / pred_5OH,
+    diff_2cx_pct = 100 * (sim_2cx - pred_2cx) / pred_2cx,
+    diff_5cx_pct = 100 * (sim_5cx - pred_5cx) / pred_5cx
+  )
+
+tab6_cmp |>
+  dplyr::transmute(
+    Volunteer = volunteer,
+    `5OH Measured (mg)` = round(meas_5OH, 3),
+    `5OH Paper Pred (mg)` = round(pred_5OH, 3),
+    `5OH Sim (mg)` = round(sim_5OH, 3),
+    `2cx Measured (mg)` = round(meas_2cx, 3),
+    `2cx Paper Pred (mg)` = round(pred_2cx, 3),
+    `2cx Sim (mg)` = round(sim_2cx, 3),
+    `5cx Measured (mg)` = round(meas_5cx, 2),
+    `5cx Paper Pred (mg)` = round(pred_5cx, 2),
+    `5cx Sim (mg)` = round(sim_5cx, 2)
+  ) |>
+  knitr::kable(caption = "Simulated (marginal posterior medians, Tables 4-5) vs published (Table 6 posterior mode and measured) 48-h cumulative urinary metabolite excretions.")
+
+# Deterministic solve: all 9 simulated 48-h cumulative excretions agree within
+# 15% of the Table 6 posterior-mode predictions (observed max abs diff ~13.3%).
+stopifnot(
+  all(abs(tab6_cmp$diff_5OH_pct) < 15),
+  all(abs(tab6_cmp$diff_2cx_pct) < 15),
+  all(abs(tab6_cmp$diff_5cx_pct) < 15)
+)
+```
+
+## Urinary metabolite deposition rates (Figures 4-6)
+
+Figures 4, 5, and 6 of McNally (2023) display simulated urinary deposition rates
+(mg/h) of 5OH-MEHTP, 2cx-MMHTP, and 5cx-MEPTP over 0-48 h for Volunteers A, B,
+and C, respectively. The dual hepatic and lymphatic uptake pathways produce
+distinct double peaks in Volunteers B and C (for Volunteer B: hepatic peak near
+3 h and dominant lymphatic peak near 6.5 h; for Volunteer C: hepatic peak near
+3 h, lymphatic peak near 6 h, and an enterohepatic recirculation shoulder near
+11-12 h).
+
+```{r figures-4to6, fig.height = 6.5}
+urine_long <- sim_vols |>
+  dplyr::select(time, volunteer, Rurine_5ohmehtp, Rurine_2cxmmhtp, Rurine_5cxmeptp) |>
+  tidyr::pivot_longer(
+    c(Rurine_5ohmehtp, Rurine_2cxmmhtp, Rurine_5cxmeptp),
+    names_to = "metabolite", values_to = "rate_mgh"
+  ) |>
+  dplyr::mutate(
+    metabolite = factor(
+      metabolite,
+      levels = c("Rurine_5ohmehtp", "Rurine_2cxmmhtp", "Rurine_5cxmeptp"),
+      labels = c("5OH-MEHTP (mg/h)", "2cx-MMHTP (mg/h)", "5cx-MEPTP (mg/h)")
+    )
+  )
+
+ggplot(urine_long, aes(time, rate_mgh, colour = volunteer)) +
+  geom_line() +
+  facet_grid(metabolite ~ volunteer, scales = "free_y") +
+  labs(
+    x = "Time (hours)",
+    y = "Deposition rate in urine (mg/h)",
+    colour = "Volunteer",
+    title = "Urinary metabolite deposition rates for Volunteers A, B, and C",
+    caption = "Replicates Figures 4-6 of McNally 2023 (evaluated at Tables 4-5 posterior medians)."
+  ) +
+  theme(legend.position = "none")
+
+# Deterministic checks against published peak magnitudes in Figures 5 and 6:
+# Fig 5 (V2): 5OH ~0.10, 2cx ~0.022, 5cx ~1.00 mg/h around 6.5 h.
+# Fig 6 (V3): 5OH ~0.13, 2cx ~0.014, 5cx ~0.55 mg/h around 3 h.
+v2_sim <- sim_vols[sim_vols$volunteer == "B (V2)", ]
+v3_sim <- sim_vols[sim_vols$volunteer == "C (V3)", ]
+stopifnot(
+  max(v2_sim$Rurine_5ohmehtp) > 0.07 & max(v2_sim$Rurine_5ohmehtp) < 0.14,
+  max(v2_sim$Rurine_5cxmeptp) > 0.70 & max(v2_sim$Rurine_5cxmeptp) < 1.30,
+  v2_sim$time[which.max(v2_sim$Rurine_5cxmeptp)] > 5.0 & v2_sim$time[which.max(v2_sim$Rurine_5cxmeptp)] < 8.0,
+  max(v3_sim$Rurine_5ohmehtp) > 0.09 & max(v3_sim$Rurine_5ohmehtp) < 0.16,
+  max(v3_sim$Rurine_5cxmeptp) > 0.40 & max(v3_sim$Rurine_5cxmeptp) < 0.70,
+  v3_sim$time[which.max(v3_sim$Rurine_5cxmeptp)] > 2.0 & v3_sim$time[which.max(v3_sim$Rurine_5cxmeptp)] < 4.5
+)
+```
+
+## Simulated blood DEHTP and MEHTP for Volunteer B (Figure 7)
+
+Figure 7 of McNally (2023) shows simulated DEHTP and MEHTP concentrations (mg/L)
+for Volunteer B across posterior draws. Consistent with Figure 7, parent DEHTP
+remains near zero until lymphatic emptying begins at `lymphlag = 4.72 h`, then
+rises sharply to a peak above 0.2 mg/L, whereas circulating MEHTP concentrations
+are more than an order of magnitude lower.
+
+```{r figure-7}
+v2_blood <- v2_sim |>
+  dplyr::select(time, Cc, Cc_mehtp) |>
+  tidyr::pivot_longer(c(Cc, Cc_mehtp), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Cc", "Cc_mehtp"),
+      labels = c("Blood DEHTP (mg/L)", "Blood MEHTP (mg/L)")
+    )
+  )
+
+ggplot(v2_blood, aes(time, conc)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (hours)",
+    y = "Concentration (mg/L)",
+    title = "Simulated blood DEHTP and MEHTP in Volunteer B",
+    caption = "Replicates Figure 7 of McNally 2023 (evaluated at Tables 4-5 posterior medians)."
+  )
+
+# Parent DEHTP blood Cmax is much higher than blood MEHTP Cmax (Figure 7).
+stopifnot(
+  max(v2_sim$Cc) > 0.15 & max(v2_sim$Cc) < 0.80,
+  max(v2_sim$Cc_mehtp) > 0.001 & max(v2_sim$Cc_mehtp) < 0.03,
+  max(v2_sim$Cc) > 10 * max(v2_sim$Cc_mehtp)
+)
+```
+
+## Lymphatic uptake and enterohepatic recirculation ablation (Supplementary Figures S3-S5)
+
+Supplementary Figures S3-S5 illustrate the mechanistic roles of lymphatic uptake
+and enterohepatic recirculation (EHR) in Volunteer C by first setting
+`frac_dose_lymph = 0` and then additionally setting `k1_dehtp_liver = 0`.
+Removing lymphatic uptake abolishes the second peak around 6 h; additionally
+removing EHR removes the delayed recirculation shoulder after ~10 h and lowers
+cumulative metabolite excretion.
+
+```{r supp-figs-s3to5}
+v3_row <- volunteers[volunteers$volunteer == "C (V3)", ]
+v3_ov <- as.list(v3_row[, local_cols])
+v3_ev <- make_events(v3_row$id, v3_row$WT, v3_row$amt, "C (V3)")
+
+run_v3_variant <- function(extra_ov, scenario) {
+  ov <- utils::modifyList(v3_ov, extra_ov)
+  m_var <- do.call(rxode2::ini, c(list(mod_base), ov))
+  solve_subject(m_var, v3_ev) |>
+    dplyr::transmute(time, Rurine_5cxmeptp, AMMEHTPU_5cx, scenario = scenario)
+}
+
+s3_5 <- dplyr::bind_rows(
+  run_v3_variant(list(), "Calibrated model"),
+  run_v3_variant(list(frac_dose_lymph = 0), "No lymphatic uptake"),
+  run_v3_variant(list(frac_dose_lymph = 0, kbile_dehtp = 0), "No lymphatic uptake or EHR")
+) |>
+  dplyr::mutate(
+    scenario = factor(
+      scenario,
+      levels = c("Calibrated model", "No lymphatic uptake", "No lymphatic uptake or EHR")
+    )
+  )
+
+ggplot(s3_5, aes(time, Rurine_5cxmeptp, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~scenario, nrow = 1) +
+  labs(
+    x = "Time (hours)",
+    y = "5cx-MEPTP deposition rate (mg/h)",
+    title = "Effect of removing lymphatic uptake and EHR in Volunteer C",
+    caption = "Replicates Supplementary Figure S5 of McNally 2023."
+  ) +
+  theme(legend.position = "none")
+
+# Removing lymphatic uptake lowers the 5-8 h rate; removing EHR removes the
+# 10-14 h recirculation bump.
+rate_6h_cal <- max(s3_5$Rurine_5cxmeptp[s3_5$scenario == "Calibrated model" & s3_5$time >= 5 & s3_5$time <= 8])
+rate_6h_nolymph <- max(s3_5$Rurine_5cxmeptp[s3_5$scenario == "No lymphatic uptake" & s3_5$time >= 5 & s3_5$time <= 8])
+rate_12h_nolymph <- max(s3_5$Rurine_5cxmeptp[s3_5$scenario == "No lymphatic uptake" & s3_5$time >= 10.5 & s3_5$time <= 14])
+rate_12h_noehr <- max(s3_5$Rurine_5cxmeptp[s3_5$scenario == "No lymphatic uptake or EHR" & s3_5$time >= 10.5 & s3_5$time <= 14])
+stopifnot(
+  rate_6h_cal > 2 * rate_6h_nolymph,
+  rate_12h_nolymph > 1.3 * rate_12h_noehr
+)
+```
+
+# Mass balance validation
+
+For a whole-body PBPK system, exact conservation of mass is the strongest
+structural audit. At 48 h, total DEHTP in all 17 DEHTP states plus cumulative
+metabolised DEHTP (`AMli + AMgu`) must equal the administered oral dose (`amt`),
+and total MEHTP across all 11 MEHTP states plus cumulative metabolised MEHTP
+(`AMliM`) must equal `AMli + AMgu` (in DEHTP-mass equivalents).
+
+```{r mass-balance}
+dehtp_cmts <- c(
+  "Afa", "Agu1", "Agu2", "Ast", "Arpd", "Aspd", "Ali", "Aki", "ABile",
+  "Alymph", "ARBC_DEHTP", "Aplasm_DEHTP", "ABellyH", "AGiTractH", "ABowel",
+  "ABellylymph", "AGiTractlymph"
+)
+mehtp_cmts <- c(
+  "AfaM", "AstM", "AguM", "AliM", "AkiM", "ABileM", "ABowelM",
+  "AspdM", "ArpdM", "Aplasm_MEHTP", "ARBC_MEHTP"
+)
+
+dose_lookup <- dplyr::bind_rows(
+  volunteers[, c("volunteer", "amt")],
+  tibble::tibble(volunteer = "Default (89 kg)", amt = 50)
+)
+
+mb <- sim_all |>
+  dplyr::group_by(volunteer) |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(dose_lookup, by = "volunteer") |>
+  dplyr::mutate(
+    dehtp_pool = rowSums(dplyr::across(dplyr::all_of(dehtp_cmts))),
+    dehtp_metab = AMli + AMgu,
+    dehtp_accounted = dehtp_pool + dehtp_metab,
+    dehtp_rel_err = abs(dehtp_accounted - amt) / amt,
+    mehtp_pool = rowSums(dplyr::across(dplyr::all_of(mehtp_cmts))),
+    mehtp_accounted = mehtp_pool + AMliM,
+    mehtp_rel_err = abs(mehtp_accounted - dehtp_metab) / pmax(dehtp_metab, 1e-12),
+    frac_faeces = ABowel / amt
+  )
+
+mb |>
+  dplyr::transmute(
+    Subject = volunteer,
+    `Dose (mg)` = round(amt, 2),
+    `DEHTP accounted (mg)` = round(dehtp_accounted, 2),
+    `DEHTP rel. err` = signif(dehtp_rel_err, 3),
+    `MEHTP rel. err` = signif(mehtp_rel_err, 3),
+    `Unabsorbed (faeces)` = round(frac_faeces, 3)
+  ) |>
+  knitr::kable(caption = "DEHTP and MEHTP mass balance at 48 h.")
+
+# Mass is conserved across all 37 coupled DDE states, and the unabsorbed faecal
+# fraction matches the paper's 64-77% range across Volunteers A-C (85% default).
+stopifnot(
+  all(mb$dehtp_rel_err < 1e-5),
+  all(mb$mehtp_rel_err < 1e-5),
+  all(mb$frac_faeces > 0.60 & mb$frac_faeces < 0.90)
+)
+```
+
+# PKNCA validation
+
+PKNCA is used to compute non-compartmental exposure metrics (`Cmax`, `Tmax`,
+`AUC0-48`, `AUC0-inf`, apparent terminal half-life) for simulated blood DEHTP
+(`Cc`) across all three calibrated volunteers and the default 89 kg adult. The
+publication reports no measured blood NCA table because blood samples were not
+collected in Lessmann et al. (2016); this summary confirms well-formed blood
+concentration-time profiles and orders of magnitude consistent with Figure 7.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_all$Cc),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc))
+)
+
+sim_nca <- sim_all |>
+  dplyr::select(id, time, Cc, volunteer) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, volunteer) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a pre-dose time = 0 row per subject (Cc = 0 before oral dosing).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, volunteer) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, volunteer, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, volunteer, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | volunteer + id)
+
+dose_df <- dose_lookup |>
+  dplyr::mutate(id = c(volunteers$id, 4L), time = 0) |>
+  dplyr::select(id, time, amt, volunteer)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | volunteer + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 48,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(volunteer, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(volunteer, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_wide |>
+  dplyr::rename(
+    "Subject" = volunteer,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-48 (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated blood DEHTP NCA (0-48 h), by subject.")
+
+stopifnot(
+  all(is.finite(nca_wide$cmax)),
+  all(nca_wide$cmax > 0.005 & nca_wide$cmax < 1.0),
+  all(nca_wide$auclast > 0)
+)
+```
+
+# Assumptions and deviations
+
+- **Default parameter set vs volunteer-specific posteriors.** The packaged model
+  uses the calibrated global posterior medians from Table 4 for all 15 global
+  parameters and 3 residual error SDs, Table 3 baseline defaults for insensitive
+  physiological/kinetic parameters and the 19 local parameters, and the
+  deposited GNU MCSim script for structural constants not tabulated in the main
+  text (`cae = 0.75`, `fvol_lymph = 0.0036`, molecular weights, `incub_vol`,
+  `microsome_prot`, `t_bile_delay = 8 h`, and zero-valued bile/gut/renal rate
+  constants for MEHTP and gut-to-bowel DEHTP). Volunteer-specific local
+  posterior medians from Table 5 can be applied via `rxode2::ini()`, as
+  demonstrated above.
+- **Marginal posterior medians vs joint posterior mode.** Tables 4 and 5 report
+  marginal posterior medians and 95% credible intervals, whereas Figures 4-6 and
+  Table 6 plot/tabulate the single joint posterior mode parameter vector, which
+  is not listed separately. Because parameters are correlated in the posterior,
+  evaluating the model at the marginal medians reproduces all 9 cumulative 48-h
+  metabolite excretions within 13.3% of Table 6 and reproduces the double-peaked
+  dynamics of Volunteers B and C closely, while Volunteer A shows an earlier
+  initial stomach-absorption shoulder than the posterior mode in Figure 4.
+- **Differences between the paper tables and the deposited MCSim code.**
+  1. *Uncalibrated physiological and physicochemical defaults*: Table 3 states
+     that insensitive parameters were fixed at Table 3 baseline values during
+     calibration, and Table 5 prior medians confirm the Table 3 physiological
+     values (`fvol_liver`, `fvol_gut`, `fvol_kidney`, `fq_gut`). The deposited
+     MCSim `.model` header retained several older DPHP placeholder values
+     (`Pfab = 63.38` vs Table 1/3 DEHTP `47.2`; `VstC = 0.0158` vs `0.0022`;
+     `VspdC = 0.4714` vs `0.607`; `VrpdC = 0.0305` vs `0.0371`; `QCC = 11.22`
+     vs `14`; `MEHTP_half_life = 66.316` vs Table 3 `30.54` min). The packaged
+     model uses the Table 3 DEHTP baselines for tabulated parameters, except for
+     `pc_stomach_dehtp = 7.4`, where Table 1 (gut surrogate) and the MCSim code
+     agree against a typographical `3.7` in Table 3.
+  2. *MEHTP molecular weight in the deposited MCSim code*: The deposited MCSim
+     script sets `MWMEHTP = 101.97` g/mol (the true chemical molecular weight of
+     MEHTP, C16H22O4, is 278.34 g/mol). Because `(MWMEHTP / MWDEHTP) *
+     (MWMEHTP* / MWMEHTP)` cancels `MWMEHTP` algebraically in all three
+     second-order urinary metabolite ODEs, this constant has zero effect on any
+     calibrated urinary output and only scales the derived `Cc_mehtp` blood
+     concentration. The packaged model preserves the deposited code's `101.97`
+     value verbatim so `Cc_mehtp` reproduces the code's `Blood_MEHTP` output
+     (Figure 7B).
+  3. *Unused declarations in the MCSim code*: `Prbcb`, `PrbcM`, `KA_MEHTP`,
+     `RUrine`, `Creat`, and state `VBladder` are declared in the MCSim header
+     but never feed any PBPK dynamic equation or calibration output; they are
+     omitted. As in `McNally_2021_dphp_pbpk`, RBC-plasma partitioning in the
+     ODEs uses `Pbab` / `PbaM` (`kp_rbc_dehtp` / `kp_rbc_mehtp`), and the
+     in-dynamics RBC concentration is named `CRBCc_DEHTP` / `CRBCc_MEHTP`.
+- **Step switches for `gutlag` and `lymphlag`.** In GNU MCSim, `Gutswitch` and
+  `Lymphswitch` are discrete input events flipping from 0 to 1 at `t = Gutlag`
+  and `t = Lymphlag`. The packaged model encodes these directly as
+  `ifelse(t >= gutlag, 1, 0)` and `ifelse(t >= lymphlag, 1, 0)`, which works
+  cleanly for single oral dosing at `t = 0`.
+- **Error model.** Equations 6-8 specify normal distributions truncated at zero
+  around the three urinary deposition rates; nlmixr2 encodes these as standard
+  additive residual errors (`add(addSd_Rurine_*)`) with the Table 4 posterior
+  median SDs.
+- **Solver and covariate interpolation.** All solves use `method = "dop853"`
+  (required for `delay()`), `addlKeepsCov = FALSE`, and
+  `covsInterpolation = "locf"` (all event records carry each subject's constant
+  `WT`).
+- **Errata check.** No correction notice or erratum was attached to PMC9986446
+  as of 2026-12-29.

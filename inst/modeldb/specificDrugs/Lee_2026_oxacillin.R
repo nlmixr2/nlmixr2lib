@@ -61,7 +61,7 @@ Lee_2026_oxacillin <- function() {
         "Lee 2026 reports postnatal age in DAYS (cohort median 32 days, IQR 12-46, Table ",
         "1; raw range 4-82 days in Supplemental Table S2) and normalises the clearance ",
         "covariate to 36 days. The canonical PNA column carries MONTHS ",
-        "(inst/references/covariate-columns.md), so model() converts back with ",
+        "(data-raw/registers/covariates/), so model() converts back with ",
         "1 month = 30.4375 days before forming the age ratio -- the same reparameterisation ",
         "used by Zhao_2018_omeprazole.R (days) and Bardhi_2026_ampicillin_foal.R (hours). ",
         "The reference 36 days therefore corresponds to 1.18275 months. Treated as ",
@@ -260,10 +260,10 @@ Lee_2026_oxacillin <- function() {
     # weight, not a power function. Both are therefore fixed, not
     # estimated.
     # -----------------------------------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance (unitless)")  # Lee 2026 Table 2 footnote b: (WT_Kg / 3.4)^0.75; a-priori allometric value, not estimated
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of body weight on central volume (unitless)")  # Lee 2026 Table 2 footnote b: Vd = 1.87 * WT_Kg / 3.4, i.e. linear in weight
 
     # -----------------------------------------------------------------
@@ -272,7 +272,7 @@ Lee_2026_oxacillin <- function() {
     # in CL (weight adjusted) from 14 to 90 days of age', which the
     # exponent reproduces: (90/14)^0.433 = 2.22.
     # -----------------------------------------------------------------
-    e_pna_cl <- 0.433
+    cov_pna_cl <- 0.433
     label("Power exponent of postnatal age on clearance (unitless)")  # Lee 2026 Table 2, 'Effect of PNA on CL (Theta3)' = 0.433 (bootstrap 95% CI 0.133-0.709, bootstrap median 0.422)
 
     # -----------------------------------------------------------------
@@ -367,8 +367,8 @@ Lee_2026_oxacillin <- function() {
     # 2. Individual parameters.
     #      CL = 1.01 * (WT/3.4)^0.75 * (PNA_days/36)^0.433
     #      Vd = 1.87 * (WT/3.4)
-    cl <- exp(lcl + etalcl) * (WT / 3.4)^e_wt_cl * ageRatio^e_pna_cl
-    vc <- exp(lvc) * (WT / 3.4)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 3.4)^cov_wt_cl * ageRatio^cov_pna_cl
+    vc <- exp(lvc) * (WT / 3.4)^cov_wt_vc
 
     # 3. Micro-constant.
     kel <- cl / vc
@@ -383,7 +383,7 @@ Lee_2026_oxacillin <- function() {
     #    assay measured; Cu is the unbound concentration that drives the
     #    paper's fT > MIC target, taken as a fixed 10% of total.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

@@ -62,8 +62,8 @@ theta <- function(ui, nm) {
 }
 p6 <- vapply(
   c("lcl", "lvc", "lq", "lvp", "lka_fast", "lka_slow", "lka_slope",
-    "logitfrel", "lfdepot", "agonist_kd_ratio", "ldr50", "hill_dr", "lkd",
-    "lkout_tt", "lrbase_tt", "lrbase_rt", "lcpa", "lrbase_psa", "lkout_psa",
+    "logitfrel", "lfdepot", "agonist_kd_ratio", "lic50_downregulation", "hill_downregulation", "lkd",
+    "lkout_tt", "lrbase_tt", "lrbase_rt", "lslope_inhibition_cyproterone", "lrbase_psa", "lkout_psa",
     "lemax", "lec50", "hill_psa", "boxcox_lrbase_psa"),
   function(nm) theta(ui_6m, nm), numeric(1)
 )
@@ -129,13 +129,13 @@ its source location. The tables below collect them.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `agonist_kd_ratio` | 1, fixed | Methods 2.5 (GnRH "arbitrarily fixed to 1") |
-| `ldr50` | 0.0486 | Table 3, DR50 (RSE 22.6%) |
-| `hill_dr` | 2.05 | Table 3, nHT (RSE 9.90%) |
+| `lic50_downregulation` | 0.0486 | Table 3, DR50 (RSE 22.6%) |
+| `hill_downregulation` | 2.05 | Table 3, nHT (RSE 9.90%) |
 | `lkd` | 4.36 pg/mL | Table 3, Kd (RSE 36.5%) |
 | `lkout_tt` | 0.0164 1/h | Table 3, KoutT (RSE 4.02%) |
 | `lrbase_tt` | 449 ng/dL | Table 3, BSLT (RSE 4.68%) |
 | `lrbase_rt` | 1, fixed | Methods 2.5 (baseline receptor concentration set to 1) |
-| `lcpa` | 4.13 | Table 3, CPA (RSE 17.1%) |
+| `lslope_inhibition_cyproterone` | 4.13 | Table 3, CPA (RSE 17.1%) |
 | 6x6 IIV block (DR50, Kd, KoutT, BSLT, CPA, nHT) | 6 variances, 15 covariances | Table 3, random effects |
 | `propSd_TT` | sqrt(0.0761) = 0.2759 | Table 3, sigma^2 prop |
 | `FRAC_0`, `FRAC`, `DRR`, `dRT/dt`, `RAC`, `dT/dt` | n/a | Equation 1 (Methods 2.5) |
@@ -188,7 +188,7 @@ transcription error.
 
 ```{r closed-form}
 agn    <- p6[["agonist_kd_ratio"]]
-cpa    <- exp(p6[["lcpa"]])
+slope_inhibition_cyproterone    <- exp(p6[["lslope_inhibition_cyproterone"]])
 bslt   <- exp(p6[["lrbase_tt"]])
 bslp   <- exp(p6[["lrbase_psa"]])
 emax   <- exp(p6[["lemax"]])
@@ -204,7 +204,7 @@ frac0 <- agn / (1 + agn)
 # consequences: "The CPA effect resulted in an 80.5% reduction in endogenous
 # GnRH levels and, consequently, in a 67.3% reduction in endogenous T
 # concentrations."
-agn_cpa   <- agn / (1 + cpa)
+agn_cpa   <- agn / (1 + slope_inhibition_cyproterone)
 frac_cpa  <- agn_cpa / (1 + agn_cpa)
 gnrh_drop <- 100 * (1 - agn_cpa / agn)
 t_drop    <- 100 * (1 - frac_cpa / frac0)

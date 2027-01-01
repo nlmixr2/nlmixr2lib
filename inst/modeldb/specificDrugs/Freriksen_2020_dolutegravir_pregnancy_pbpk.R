@@ -99,6 +99,8 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sf_liver", "clapp_cot_mf", "clapp_cot_fm", "n_cotyledon", "sf_amniotic")
+
   ini({
     # Every value is a fixed input of the deposited Berkeley Madonna script
     # (Supplementary File S2); nothing was estimated except SF and A_SF,
@@ -125,23 +127,23 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
 
     # Binding (Table S1; pregnant-woman and fetal values at 34 weeks)
     fu <- fixed(0.0049); label("Maternal fraction unbound in plasma at 34 weeks (unitless)") # Table S1 'Pregnant women 0.0049'; File S2 fup_m
-    fu_fet <- fixed(0.0036); label("Fetal fraction unbound in plasma (unitless)") # Table S1 'Fetus 0.0036'; File S2 fup_f
+    fu_fetal <- fixed(0.0036); label("Fetal fraction unbound in plasma (unitless)") # Table S1 'Fetus 0.0036'; File S2 fup_f
     bpr <- fixed(0.535); label("Maternal blood:plasma concentration ratio (unitless)") # Table S1 'Pregnant women 0.535'; File S2 BP
     bpr_fet <- fixed(0.441); label("Fetal blood:plasma concentration ratio (unitless)") # Table S1 'Fetus 0.441'; File S2 BP_f
 
     # Hepatic clearance (IVIVE from recombinant enzymes, Reese 2013)
     clint_ugt1a1 <- fixed(2.7); label("Apparent in vitro UGT1A1 intrinsic clearance (uL/min/mg)") # Table S1 CLint_met_appUGT1A1 2.7
     clint_cyp3a4 <- fixed(0.56); label("Apparent in vitro CYP3A4 intrinsic clearance (uL/min/mg)") # Table S1 CLint_met_appCYP3A4 0.56
-    fumic <- fixed(0.817); label("Fraction unbound in the in vitro incubation (unitless)") # Table S1 fumic 0.817
+    fu_microsomes <- fixed(0.817); label("Fraction unbound in the in vitro incubation (unitless)") # Table S1 fumic 0.817
     mppgl <- fixed(39.79067); label("Microsomal protein per gram liver (mg/g)") # File S2 MPPGL = 39.79067 (Simcyp v17 healthy volunteers)
     sf_liver <- fixed(65); label("Empirical liver clearance scaling factor, SF (unitless)") # Table S1 'SF 65, empirically determined'
 
     # Placental transfer (ex vivo cotyledon perfusion; Table 1)
     clapp_cot_mf <- fixed(1.03); label("Apparent ex vivo maternal-to-fetal cotyledon clearance; per cotyledon (mL/min)") # Table 1 'CL app cot mf 1.03 +/- 0.06'
     clapp_cot_fm <- fixed(1.03); label("Apparent ex vivo fetal-to-maternal cotyledon clearance; per cotyledon (mL/min)") # Table 1 'CL app cot fm 1.03 +/- 0.23'
-    fu_perf_m <- fixed(0.048); label("Fraction unbound in maternal perfusion buffer (unitless)") # Table 1 'fu mf 0.048'
-    fu_perf_f <- fixed(0.043); label("Fraction unbound in fetal perfusion buffer (unitless)") # Table 1 'fu fm 0.043'
-    ncot <- fixed(30); label("Number of cotyledons per placenta (count)") # Table 1 'Ncot 30'
+    fu_perfusion_maternal <- fixed(0.048); label("Fraction unbound in maternal perfusion buffer (unitless)") # Table 1 'fu mf 0.048'
+    fu_perfusion_fetal <- fixed(0.043); label("Fraction unbound in fetal perfusion buffer (unitless)") # Table 1 'fu fm 0.043'
+    n_cotyledon <- fixed(30); label("Number of cotyledons per placenta (count)") # Table 1 'Ncot 30'
 
     # Amniotic-fluid exchange (Underwood 2005 flows scaled by A_SF)
     sf_amniotic <- fixed(3); label("Amniotic-fluid exchange scaling factor, A_SF (unitless)") # File S2 A_SF = 3 (fitted to one amniotic-fluid value, Discussion)
@@ -164,8 +166,8 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     kp_rest <- exp(lkp_rest)
     kp_rest_fet <- exp(lkp_rest_fet)
 
-    fub <- fu / bpr # File S2 fub_m = fup_m/BP
-    fub_fet <- fu_fet / bpr_fet # File S2 fub_f = fup_f/BP_f
+    fu_blood <- fu / bpr # File S2 fub_m = fup_m/BP
+    fu_blood_fetal <- fu_fetal / bpr_fet # File S2 fub_f = fup_f/BP_f
 
     # ---- Maternal physiology (Table S2; File S2 'POPULATION SPECIFIC') ----
     bw <- 61.1 + 0.24098 * GA + 0.0038 * GA^2 # body weight (kg); 73.7 at GA 34
@@ -204,11 +206,11 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     q_rest <- 0.090 * co
 
     # ---- Fetal physiology (Table S2; File S2) ----
-    v_tot_fet <- 0.01 * exp((0.955 / 0.0702) * (1 - exp(-0.0702 * GA))) / 1000 # fetal volume (L); 2.32 at GA 34
+    v_fet_total <- 0.01 * exp((0.955 / 0.0702) * (1 - exp(-0.0702 * GA))) / 1000 # fetal volume (L); 2.32 at GA 34
     v_blood_fet <- (11.2 * GA - 209.4) / 1000 # fetal blood (L); 0.171 at GA 34
-    v_rest_fet <- v_tot_fet - v_blood_fet
+    v_rest_fet <- v_fet_total - v_blood_fet
     v_amniotic <- (1.9648 * GA - 1.2056 * GA^2 + 0.2064 * GA^3 - 0.0061 * GA^4 + 0.00005 * GA^5) / 1000 # amniotic fluid (L); 0.906 at GA 34
-    co_fet <- 553 * v_tot_fet * (60 / 1000) # fetal cardiac output (L/h)
+    co_fet <- 553 * v_fet_total * (60 / 1000) # fetal cardiac output (L/h)
     fr_qpla_fet <- exp(3.35420863 + 0.000060601 * GA^3 - 0.000018693 * GA^3 * log(GA)) / 100 # fraction of fetal CO to placenta; 0.232 at GA 34
     q_rest_fet <- co_fet * (1 - fr_qpla_fet)
 
@@ -219,12 +221,12 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
 
     # ---- Hepatic clearance (File S2 'Hepatic clearance') ----
     enz_increase <- (100 + 2.9826 * GA - 0.0741 * GA^2) / 100 # CYP3A4 induction, UGT1A1 assumed equal
-    clint_hep <- ((clint_ugt1a1 + clint_cyp3a4) / fumic) * mppgl * (lw * 1000) * (60 / 1e6) * enz_increase # L/h
+    clint_hep <- ((clint_ugt1a1 + clint_cyp3a4) / fu_microsomes) * mppgl * (lw * 1000) * (60 / 1e6) * enz_increase # L/h
     cl_liver <- clint_hep * sf_liver
 
     # ---- Placental clearance (Methods Eqs; File S2 'Cotyledon clearance') ----
-    cl_plac_mf <- clapp_cot_mf / fu_perf_m * (60 / 1000) * fub * ncot # L/h
-    cl_plac_fm <- clapp_cot_fm / fu_perf_f * (60 / 1000) * fub_fet * ncot # L/h
+    cl_plac_mf <- clapp_cot_mf / fu_perfusion_maternal * (60 / 1000) * fu_blood * n_cotyledon # L/h
+    cl_plac_fm <- clapp_cot_fm / fu_perfusion_fetal * (60 / 1000) * fu_blood_fetal * n_cotyledon # L/h
 
     # ---- Concentrations (mg/L) ----
     c_gut <- gut / v_gut
@@ -244,7 +246,7 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     c_blood_fet <- blood_fet / v_blood_fet
     c_rest_fet <- rest_fet / v_rest_fet
     c_amniotic <- amniotic / v_amniotic
-    cu_liver <- c_liver * fu # File S2 Cu_liv = Cliver * fup_m
+    c_liver_unbound <- c_liver * fu # File S2 Cu_liv = Cliver * fup_m
 
     # ---- Maternal ODEs (File S2 'DIFFERENTIAL EQUATIONS', mg/h) ----
     d/dt(depot) <- -ka * depot
@@ -260,7 +262,7 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     d/dt(skin) <- q_skin * (c_art - c_skin / kp_skin * bpr)
     d/dt(spleen) <- q_spleen * (c_art - c_spleen / kp_spleen * bpr)
     d/dt(liver) <- q_ha * c_art + q_gut * (c_gut / kp_gut * bpr) + q_spleen * (c_spleen / kp_spleen * bpr) -
-      q_liver * (c_liver / kp_liver * bpr) - cl_liver * cu_liver
+      q_liver * (c_liver / kp_liver * bpr) - cl_liver * c_liver_unbound
     d/dt(rest) <- q_rest * (c_art - c_rest / kp_rest * bpr)
     d/dt(arterial) <- q_lung * (c_lung / kp_lung * bpr) - q_lung * c_art - cl_plac_mf * c_art
     d/dt(venous) <- q_adipose * (c_adipose / kp_adipose * bpr) + q_bone * (c_bone / kp_bone * bpr) +

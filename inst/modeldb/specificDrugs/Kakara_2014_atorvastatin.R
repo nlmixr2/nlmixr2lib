@@ -68,7 +68,7 @@ Kakara_2014_atorvastatin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "K-PD-style usage (covariate-columns.md DOSE 'use case (b)'):",
+        "K-PD-style usage (data-raw/registers/covariates/ DOSE 'use case (b)'):",
         "the daily dose drives the inhibition function INH = Imax * DOSE",
         "/ (ID50 + DOSE) directly without a PK ODE. The Kakara 2014 study",
         "observed atorvastatin daily doses of 5, 10, 15, or 20 mg",
@@ -147,14 +147,14 @@ Kakara_2014_atorvastatin <- function() {
     lrbase  <- log(152);   label("Baseline LDL-C at reference age 62 y (mg/dL)")               # Kakara 2014 Table 2 (Baseline = 152, RSE 1.06%)
     lkin   <- log(32.8);  label("LDL-C synthesis rate constant Kin (mg/dL/day)")              # Kakara 2014 Table 2 (Kin = 32.8, RSE 8.81%)
     limax  <- log(0.567); label("Maximum statin-driven inhibition of Kin Imax (fraction)")    # Kakara 2014 Table 2 (Imax = 0.567, RSE 7.72%)
-    lid50  <- log(2.22);  label("Atorvastatin daily dose at 50% of Imax ID50,atorva (mg/day)") # Kakara 2014 Table 2 (ID50,Atorvastatin = 2.22, RSE 32.3%)
+    led50  <- log(2.22);  label("Atorvastatin daily dose at 50% of Imax ID50,atorva (mg/day)") # Kakara 2014 Table 2 (ID50,Atorvastatin = 2.22, RSE 32.3%)
 
     # ---------------------------------------------------------------
     # Covariate effects. Both shared across statins in the paper's
     # joint model.
     # ---------------------------------------------------------------
-    e_age_base       <- -0.240; label("Power exponent of (AGE/62) on Baseline (unitless)")           # Kakara 2014 Table 2 (PW age for Baseline = -0.240, RSE 29.8%)
-    e_conmed_eze_kin <-  0.109; label("Additive contribution of ezetimibe coadministration to INH (fraction)")  # Kakara 2014 Table 2 (INH_EZT = 0.109, RSE 18.9%)
+    cov_age_base       <- -0.240; label("Power exponent of (AGE/62) on Baseline (unitless)")           # Kakara 2014 Table 2 (PW age for Baseline = -0.240, RSE 29.8%)
+    cov_conmed_eze_kin <-  0.109; label("Additive contribution of ezetimibe coadministration to INH (fraction)")  # Kakara 2014 Table 2 (INH_EZT = 0.109, RSE 18.9%)
 
     # ---------------------------------------------------------------
     # IIV -- exponential (log-normal multiplicative). The paper
@@ -166,7 +166,7 @@ Kakara_2014_atorvastatin <- function() {
     # ---------------------------------------------------------------
     etalrbase ~ 0.02225  # log(1 + 0.150^2);  Kakara 2014 Table 2 Baseline IIV  CV 15.0%
     etalimax ~ log(1 + 0.414^2)  # Kakara 2014 Table 2 Imax     IIV  CV 41.4%
-    etalid50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
+    etaled50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
 
     # ---------------------------------------------------------------
     # Residual error -- proportional (Kakara 2014 Discussion: "...
@@ -183,18 +183,18 @@ Kakara_2014_atorvastatin <- function() {
     # ---------------------------------------------------------------
     # 1. Derived covariate terms.
     #    Baseline LDL-C scales with age via a power function with
-    #    reference age 62 years and exponent e_age_base = -0.240
+    #    reference age 62 years and exponent cov_age_base = -0.240
     #    (Kakara 2014 Results: "Baseline (mg dl-1) = 152 * (age/62)^
     #    -0.240").
     # ---------------------------------------------------------------
-    age_factor <- (AGE / 62)^e_age_base
+    age_factor <- (AGE / 62)^cov_age_base
 
     # ---------------------------------------------------------------
     # 2. Individual structural parameters.
     # ---------------------------------------------------------------
     base_i <- exp(lrbase + etalrbase) * age_factor
     imax_i <- exp(limax + etalimax)
-    id50_i <- exp(lid50 + etalid50)
+    id50_i <- exp(led50 + etaled50)
     kin    <- exp(lkin)
 
     # Kout follows from the steady-state relation Kin = Baseline *
@@ -210,13 +210,13 @@ Kakara_2014_atorvastatin <- function() {
     #    dose; the ezetimibe contribution is additive and non-zero
     #    only when ezetimibe is coadministered.
     # ---------------------------------------------------------------
-    inh <- imax_i * DOSE / (id50_i + DOSE) + e_conmed_eze_kin * CONMED_EZE
+    inh <- imax_i * DOSE / (id50_i + DOSE) + cov_conmed_eze_kin * CONMED_EZE
 
     # ---------------------------------------------------------------
     # 4. ODE -- single LDL-C compartment, zero-order synthesis Kin
     #    inhibited by INH and first-order elimination at Kout
     #    (Kakara 2014 Methods, indirect response model). Canonical
-    #    compartment `ldl` per inst/references/compartment-names.md.
+    #    compartment `ldl` per data-raw/registers/compartments/.
     # ---------------------------------------------------------------
     d/dt(ldl) <- kin * (1 - inh) - kout * ldl
 

@@ -1,0 +1,825 @@
+---
+title: "Marbofloxacin PK/PD in goat mastitis (Lorenzutti 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Marbofloxacin PK/PD in goat mastitis (Lorenzutti 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lorenzutti et al. (2021) developed three independent nonlinear mixed-effects
+models in Monolix Suite 2020R1 to evaluate an intramuscular five-day
+marbofloxacin regimen (10 mg/kg/24 h) for coagulase-negative staphylococci
+(CNS) mastitis in lactating goats. Following the authors' structure, the three
+models are packaged separately and share this validation article:
+
+1. **`Lorenzutti_2021_marbofloxacin_goat_pk`** (five-compartment goat serum
+   and paired healthy/infected mammary-gland milk population PK model):
+   * Citation: `r rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_goat_pk"))$reference`
+   * Description: `r rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_goat_pk"))$description`
+2. **`Lorenzutti_2021_marbofloxacin_invitro_tkc`** (in vitro semi-mechanistic
+   static time-kill curve PD model in CAMHB and goat milk):
+   * Description: `r rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_invitro_tkc"))$description`
+3. **`Lorenzutti_2021_marbofloxacin_pkpd_index`** (exposure-response sigmoid
+   Imax model relating 24 h fAUC/MIC to 0-24 h bacterial count change):
+   * Description: `r rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_pkpd_index"))$description`
+
+Links to the primary source and supplementary tables:
+
+* Article: [Animals (Basel). 2021;11(11):3098](https://doi.org/10.3390/ani11113098)
+* Supplement (Tables S1 and S2): [MDPI Supplementary Materials](https://www.mdpi.com/article/10.3390/ani11113098/s1)
+
+# Population
+
+**Pharmacokinetic study (Section 2.1 and Table 1).** Seven female,
+non-pregnant, lactating Anglo-Nubian goats with unilateral subclinical mastitis
+caused by coagulase-negative staphylococci (CNS; California Mastitis Test >= 2
+and positive culture in one mammary gland, with the contralateral gland serving
+as a healthy control) were enrolled at the Catholic University of Cordoba,
+Argentina. Baseline demographics (mean +/- SD) were body weight 39.46 +/- 5.43
+kg, age 3.79 +/- 0.76 years, total daily milk yield 0.38 +/- 0.23 L/day,
+healthy-gland milk yield 0.26 +/- 0.15 L/day (somatic cell count 541 +/- 126
+x 10^3/mL; pH 6.57 +/- 0.03), and infected-gland milk yield 0.12 +/- 0.15 L/day
+(somatic cell count 1389 +/- 173 x 10^3/mL; pH 6.72 +/- 0.04). Goats received
+marbofloxacin 10 mg/kg/24 h intramuscularly for five consecutive days and were
+milked every 24 h. Free marbofloxacin concentrations in serum (unbound fraction
+0.73) and milk from each gland (unbound fraction 0.71) were measured by HPLC-UV
+(LLOQ 0.025 ug/mL; Section 2.2).
+
+**Pharmacodynamic and PK/PD-index studies (Sections 2.4-2.6).** Thirteen
+regional CNS strains isolated from goat mastitis with marbofloxacin MIC values
+of 0.4 ug/mL (regional MIC90) or 0.8 ug/mL were evaluated in 24 h static
+time-kill assays in cation-adjusted Mueller-Hinton broth (CAMHB; unbound
+fraction 0.923) and 100 mM HEPES-buffered goat milk (unbound fraction 0.71) at
+nominal concentrations of 0, 0.5, 1, 2, 4, and 8 x MIC. The fitted time-kill
+model was then used to simulate 2000 curves (1000 per medium), whose 0-24 h
+bacterial count differences and 24 h fAUC/MIC exposures informed the sigmoid
+Imax model of Supplementary Table S1.
+
+The same metadata are stored programmatically in each model's `population`
+list (`rxode2::rxode(readModelDb("<model>"))$population`).
+
+# Source trace
+
+Every structural equation and `ini()` parameter carries an in-file trailing
+comment citing its location in Lorenzutti et al. (2021). The tables below
+collect all three models' provenance in one place.
+
+## Model 1: Goat serum and milk population PK (`Lorenzutti_2021_marbofloxacin_goat_pk`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| 5-compartment ODE (`depot`, `central`, `peripheral1`, `milk_healthy`, `milk_infected`) | Bidirectional `q`, `q_milk_healthy`, `q_milk_infected`; first-order `ka` and `cl` | Section 2.3 and Figure 1 |
+| `lka` | `log(10.8)` (1/h; RSE 14.9%) | Table 2 (`Kapop`) |
+| `lcl` | `log(0.237)` (L/h/kg; RSE 10.1%; Table 2 prints `mL*kg^-1*h^-1`, see Deviations) | Table 2 (`Clpop`) |
+| `lvc` | `log(0.953)` (L/kg; RSE 22.3%) | Table 2 (`V1pop`) |
+| `lq` | `log(0.0412)` (L/h/kg; RSE 28.3%; Table 2 prints `mL*kg^-1*h^-1`, see Deviations) | Table 2 (`Qpop`) |
+| `lvp` | `log(1.53)` (L/kg; RSE 20.1%) | Table 2 (`V2pop`) |
+| `lq_milk_healthy` | `log(0.0239)` (L/h/kg; RSE 31.8%; Table 2 prints `mL*kg^-1*h^-1`) | Table 2 (`QMHpop`) |
+| `lv_milk_healthy` | `log(0.0436)` (L/kg; RSE 32%) | Table 2 (`VMHpop`) |
+| `lq_milk_infected` | `log(0.0211)` (L/h/kg; RSE 19.8%; Table 2 prints `mL*kg^-1*h^-1`) | Table 2 (`QMIpop`) |
+| `lv_milk_infected` | `log(0.05)` (L/kg; RSE 17%) | Table 2 (`VMIpop`) |
+| `cov_occ2_ka` .. `cov_occ5_ka` | `1.45`, `-0.224`, `-1.21`, `-0.44` | Table 2 (`beta_ka_DAY_2..5`) |
+| `cov_occ2_cl` .. `cov_occ5_cl` | `-0.117`, `0.0702`, `0.166`, `0.29` | Table 2 (`beta_Cl_DAY_2..5`) |
+| `cov_milk_production_rate_healthy_vc` | `0.543` (day/L; RSE 36.9%) | Table 2 (`beta_V1_VOL_HEALTHY`) |
+| `cov_occ2_q` .. `cov_occ5_q` | `-0.976`, `-1.01`, `-0.561`, `-0.467` | Table 2 (`beta_Q_DAY_2..5`) |
+| `cov_occ2_q_milk_healthy` .. `cov_occ5_q_milk_healthy` | `0.306`, `-0.409`, `0.781`, `0.864` | Table 2 (`beta_QMH_DAY_2..5`) |
+| `cov_occ2_v_milk_healthy` .. `cov_occ5_v_milk_healthy` | `0.102`, `0.311`, `0.84`, `1.15` | Table 2 (`beta_VMH_DAY_2..5`) |
+| IIV variances (`etalka` .. `etalv_milk_infected`) | `0.253^2`, `0.235^2`, `0.547^2`, `0.1^2`, `0.526^2`, `0.498^2`, `0.569^2`, `0.494^2`, `0.437^2` | Table 2 (`IIV` SDs squared) |
+| IOV variances (`etaiov_*_1..5`) | `0.24^2`, `0.0758^2`, `0.071^2`, `0.182^2`, `0.151^2`, `0.33^2`, `0.0256^2`, `0.318^2`, `0.0215^2` | Table 2 (`IOV` SDs squared; shared across 5 daily occasions) |
+| `propSd`, `propSd_Cmilk_healthy`, `propSd_Cmilk_infected` | `0.253`, `0.233`, `0.201` | Section 2.3 and Table 2 (`b2`, `b3`, `b4`) |
+
+## Model 2: In vitro static time-kill curve PD (`Lorenzutti_2021_marbofloxacin_invitro_tkc`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Bacterial ODE `d/dt(bacteria)` | `kg*(1 - N/Nmax)*N - Kmax*C^gamma/(C^gamma + EC50^gamma)*N` on log10 CFU/mL scale | Section 2.5 and Figure 2 |
+| `lbmax`, `lkgrow`, `lrbase` | `log(7.51)`, `log(0.351)`, `log(6)` | Table 4 (`Nmaxpop`, `kgpop`, `N0pop`) |
+| `hill`, `lemax`, `lec50` | `3.78`, `log(0.283)`, `log(0.165)` | Table 4 (`gammapop`, `Kmaxpop`, `EC50pop`) |
+| `cov_mic_rbase`, `cov_medium_milk_ec50`, `cov_mic_ec50` | `-0.129`, `0.453`, `2.13` | Table 4 (`beta_N0_MIC`, `beta_EC50_MILK`, `beta_EC50_MIC`) |
+| IIV variances and `kg`-`Kmax` correlation | SDs `0.0297`, `0.533`, `0.0201`, `0.715`, `0.515`, `0.0842`; `r(kg, Kmax) = 0.988` | Table 4 (`IIV` and `Corr_kg_Kmax`) |
+| `addSd` | `0.512` (log10 CFU/mL) | Section 2.5 and Table 4 (`a`) |
+
+## Model 3: Exposure-response sigmoid Imax (`Lorenzutti_2021_marbofloxacin_pkpd_index`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Sigmoid Imax equation `delta_log_cfu` | `E0 - Imax * (fAUC/MIC)^gamma / ((fAUC/MIC)^gamma + IC50^gamma)` | Section 2.6 |
+| `le0`, `hill`, `limax`, `lic50` | `log(1.46)`, `4.59`, `log(5.59)`, `log(19.4)` | Supplementary Table S1 (`E0pop`, `gammapop`, `Imaxpop`, `IC50pop`) |
+| `cov_mic_e0`, `cov_medium_milk_ic50`, `cov_mic_ic50` | `0.391`, `0.451`, `0.386` | Supplementary Table S1 (`beta_E0_MIC`, `beta_IC50_MILK`, `beta_IC50_MIC`) |
+| 4x4 correlated IIV block | SDs `0.16`, `0.087`, `0.0988`, `0.756`; pairwise correlations `0.163`, `0.401`, `0.0905`, `0.0807`, `0.255`, `-0.186` | Supplementary Table S1 |
+| `propSd` | `0.0147` (fraction) | Section 2.6 and Supplementary Table S1 (`b`) |
+
+# Virtual cohort and simulations
+
+Original animal-level and plate-level observations are not publicly available.
+Each simulation below draws a virtual cohort (capped at <= 200 subjects per
+arm) matching the published baseline distributions and experimental designs.
+
+## Part 1: Goat population PK simulation (5-day IM regimen with 24 h milking)
+
+Per Section 2.3, goats received 10 mg/kg intramuscularly every 24 h for five
+days (doses at 0, 24, 48, 72, and 96 h) and were milked every 24 h. Instantaneous
+emptying of both mammary gland compartments (`milk_healthy` and `milk_infected`)
+is encoded directly in the event table using rxode2 replacement events
+(`evid = 5, amt = 0`) at 24, 48, 72, 96, and 120 h, leaving systemic
+compartments (`central`, `peripheral1`) undisturbed. Covariate values follow
+last-observation-carried-forward (`covsInterpolation = "locf"`), with `OCC`
+taking values 1 through 5 across the five 24 h dosing intervals.
+
+```{r sim-pk}
+set.seed(202101L)
+
+mod_pk <- rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_goat_pk"))
+
+n_goats <- 150L
+goat_cov <- tibble::tibble(
+  id = seq_len(n_goats),
+  MILK_PRODUCTION_RATE_HEALTHY = pmax(0.05, rnorm(n_goats, mean = 0.26, sd = 0.15)),
+  regimen = "10 mg/kg IM q24h x 5d"
+)
+
+# Observation grid covering the sampling design of Section 2.1 plus pre-milking
+# troughs (at 23.99, 47.99, ..., 119.99 h) and 36 h post-final-dose (132 h).
+t_day <- c(0, 10 / 60, 20 / 60, 0.5, 0.75, 1, 1.5, 2, 4, 6, 8, 10, 12, 18, 23.99)
+obs_times <- sort(unique(c(
+  unlist(lapply(0:4, function(k) k * 24 + t_day)),
+  24, 48, 72, 96, 120, 126, 132
+)))
+
+make_pk_events <- function(cov_df) {
+  doses <- tidyr::crossing(cov_df, time = c(0, 24, 48, 72, 96)) |>
+    dplyr::mutate(amt = 10, cmt = "depot", evid = 1L, dvid = NA_integer_)
+  milk_empty_h <- tidyr::crossing(cov_df, time = c(24, 48, 72, 96, 120)) |>
+    dplyr::mutate(amt = 0, cmt = "milk_healthy", evid = 5L, dvid = NA_integer_)
+  milk_empty_i <- tidyr::crossing(cov_df, time = c(24, 48, 72, 96, 120)) |>
+    dplyr::mutate(amt = 0, cmt = "milk_infected", evid = 5L, dvid = NA_integer_)
+  obs <- tidyr::crossing(cov_df, time = obs_times) |>
+    dplyr::mutate(amt = 0, cmt = NA_character_, evid = 0L, dvid = 1L)
+
+  # At each 24 h boundary: milk emptying (evid = 5) and next dose (evid = 1)
+  # happen before the time-boundary observation (evid = 0), while the 23.99 h
+  # observation captures the pre-milking trough of the closing occasion.
+  dplyr::bind_rows(doses, milk_empty_h, milk_empty_i, obs) |>
+    dplyr::mutate(OCC = pmin(floor(time / 24) + 1L, 5L)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), cmt)
+}
+
+events_pk <- make_pk_events(goat_cov)
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid", "cmt")]))
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  covsInterpolation = "locf",
+  keep = c("regimen", "OCC", "MILK_PRODUCTION_RATE_HEALTHY")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  !anyNA(sim_pk$Cmilk_healthy),
+  !anyNA(sim_pk$Cmilk_infected),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc)),
+  all(sim_pk$Cmilk_healthy >= -1e-6 * max(sim_pk$Cmilk_healthy)),
+  all(sim_pk$Cmilk_infected >= -1e-6 * max(sim_pk$Cmilk_infected))
+)
+
+# Verify per-compartment milking emptying on a deterministic typical goat:
+# at t = 24.00 h milk compartments reset to 0 while serum remains continuous.
+typ_cov <- tibble::tibble(
+  id = 1L,
+  MILK_PRODUCTION_RATE_HEALTHY = 0.26,
+  regimen = "10 mg/kg IM q24h x 5d"
+)
+sim_pk_typ <- rxode2::rxSolve(
+  mod_pk |> rxode2::zeroRe(),
+  events = make_pk_events(typ_cov),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+row_pre <- sim_pk_typ[abs(sim_pk_typ$time - 23.99) < 1e-6, ]
+row_at  <- sim_pk_typ[abs(sim_pk_typ$time - 24.00) < 1e-6, ]
+stopifnot(
+  nrow(row_pre) == 1L, nrow(row_at) == 1L,
+  row_pre$Cmilk_healthy > 0.1,
+  row_pre$Cmilk_infected > 0.1,
+  row_at$Cmilk_healthy == 0,
+  row_at$Cmilk_infected == 0,
+  abs(row_at$Cc - row_pre$Cc) / row_pre$Cc < 0.01
+)
+```
+
+# Replicate published figures
+
+## Figure 5: Simulated 5-day free marbofloxacin profiles in serum and milk
+
+```{r figure-5}
+# Replicates Figure 5 of Lorenzutti et al. (2021): 90% prediction interval
+# (5th-95th percentiles) and median of free marbofloxacin in serum, healthy
+# mammary gland milk, and infected mammary gland milk during 10 mg/kg/24 h IM
+# dosing for 5 days with 24 h milking.
+fig5_df <- sim_pk |>
+  dplyr::select(time, Cc, Cmilk_healthy, Cmilk_infected) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cmilk_healthy, Cmilk_infected),
+    names_to = "matrix",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    matrix = factor(
+      matrix,
+      levels = c("Cc", "Cmilk_healthy", "Cmilk_infected"),
+      labels = c(
+        "Serum (free MFX)",
+        "Milk - healthy gland (free MFX)",
+        "Milk - infected gland (free MFX)"
+      )
+    )
+  ) |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    Q05 = quantile(conc, 0.05),
+    Q50 = quantile(conc, 0.50),
+    Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig5_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95, fill = matrix), alpha = 0.25) +
+  geom_line(aes(color = matrix), linewidth = 0.7) +
+  facet_wrap(~matrix, scales = "free_y", ncol = 3) +
+  scale_fill_manual(values = c("#C0392B", "#2980B9", "#6C3483")) +
+  scale_color_manual(values = c("#922B21", "#1F618D", "#4A235A")) +
+  guides(fill = "none", color = "none") +
+  labs(
+    x = "Time (h)",
+    y = "Free marbofloxacin concentration (ug/mL)",
+    title = "Figure 5 -- Simulated serum and milk free MFX profiles (10 mg/kg IM q24h x 5d)",
+    caption = "Replicates Figure 5 of Lorenzutti et al. (2021); shaded band is 5th-95th percentile (n = 150 virtual goats)."
+  ) +
+  theme_bw()
+```
+
+At 36 h after the fifth administration (`t = 132 h`, 12 h after the 120 h
+milking), typical free milk concentrations re-equilibrate from systemic tissue
+stores to `r sprintf("%.3f ug/mL", sim_pk_typ$Cmilk_healthy[abs(sim_pk_typ$time - 132) < 1e-6])`
+(healthy gland) and `r sprintf("%.3f ug/mL", sim_pk_typ$Cmilk_infected[abs(sim_pk_typ$time - 132) < 1e-6])`
+(infected gland), consistent with the observed 36 h post-last-dose means of
+0.091 +/- 0.052 ug/mL (healthy) and 0.110 +/- 0.065 ug/mL (infected) reported
+in Section 4.1.
+
+## Figure 6: In vitro static time-kill curves in CAMHB and goat milk
+
+```{r figure-6}
+# Replicates Figure 6 of Lorenzutti et al. (2021): 24 h static time-kill
+# trajectories of CNS isolates (MIC = 0.4 and 0.8 ug/mL) across 0 to 8 x MIC
+# nominal concentrations (adjusted by fu = 0.923 in CAMHB and fu = 0.71 in milk).
+set.seed(202102L)
+mod_tkc <- rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_invitro_tkc"))
+
+tkc_grid <- tidyr::crossing(
+  MEDIUM_MILK = c(0L, 1L),
+  MIC = c(0.4, 0.8),
+  mic_mult = c(0, 0.5, 1, 2, 4, 8)
+) |>
+  dplyr::mutate(
+    fu = ifelse(MEDIUM_MILK == 0L, 0.923, 0.71),
+    CONC_MARBOFLOXACIN_MGL = mic_mult * MIC * fu,
+    medium_label = ifelse(MEDIUM_MILK == 0L, "CAMHB", "Goat milk"),
+    panel = sprintf("%s (MIC %.1f ug/mL)", medium_label, MIC),
+    arm_id = dplyr::row_number()
+  )
+
+# Typical-value curves (zeroRe) across all 24 arms plus stochastic VPC across
+# 40 simulated replicates per arm (240 curves per medium/MIC panel).
+tkc_typ_ev <- tidyr::crossing(
+  tkc_grid |> dplyr::mutate(id = arm_id),
+  time = seq(0, 24, by = 0.5)
+) |>
+  dplyr::mutate(amt = 0, cmt = "bacteria", evid = 0L)
+
+sim_tkc_typ <- rxode2::rxSolve(
+  mod_tkc |> rxode2::zeroRe(),
+  events = tkc_typ_ev,
+  keep = c("panel", "medium_label", "MIC", "mic_mult")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_tkc_typ$log_cfu))
+
+# Stochastic simulation for the Figure 6 right-hand VPC summary (30 replicates per arm)
+n_rep_tkc <- 30L
+tkc_mc_arms <- tidyr::crossing(tkc_grid, rep = seq_len(n_rep_tkc)) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+tkc_mc_ev <- tidyr::crossing(
+  tkc_mc_arms,
+  time = c(0, 2, 5, 8, 12, 24)
+) |>
+  dplyr::mutate(amt = 0, cmt = "bacteria", evid = 0L)
+
+sim_tkc_mc <- rxode2::rxSolve(
+  mod_tkc,
+  events = tkc_mc_ev,
+  keep = c("panel", "medium_label", "MIC", "mic_mult")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_tkc_mc$log_cfu))
+
+ggplot(
+  sim_tkc_typ,
+  aes(x = time, y = log_cfu, color = factor(mic_mult))
+) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, ncol = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Bacterial count (log10 CFU/mL)",
+    color = "Nominal\nconc (x MIC)",
+    title = "Figure 6 -- Simulated CNS time-kill curves in CAMHB and goat milk",
+    caption = "Replicates Figure 6 of Lorenzutti et al. (2021): typical-value trajectories across 0-8 x MIC (unbound concentration)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Exposure-response sigmoid Imax curves and PK/PD cutoffs
+
+```{r figure-7}
+# Replicates Figure 7 of Lorenzutti et al. (2021): 90% prediction intervals
+# (5th-95th percentiles) of 0-24 h bacterial count change versus fAUC/MIC
+# in CAMHB and goat milk for MIC = 0.4 and 0.8 ug/mL.
+set.seed(202103L)
+mod_imax <- rxode2::rxode(readModelDb("Lorenzutti_2021_marbofloxacin_pkpd_index"))
+
+aucmic_grid <- seq(0, 180, by = 2)
+n_er <- 150L
+
+er_arms <- tidyr::crossing(
+  MEDIUM_MILK = c(0L, 1L),
+  MIC = c(0.4, 0.8)
+) |>
+  dplyr::mutate(
+    medium_label = ifelse(MEDIUM_MILK == 0L, "CAMHB", "Goat milk"),
+    panel = sprintf("%s MIC %.1f ug/mL", medium_label, MIC),
+    arm_idx = dplyr::row_number()
+  )
+
+er_subj <- tidyr::crossing(er_arms, subj = seq_len(n_er)) |>
+  dplyr::mutate(id = (arm_idx - 1L) * n_er + subj)
+
+er_ev <- tidyr::crossing(er_subj, aucmic_val = aucmic_grid) |>
+  dplyr::mutate(
+    time = aucmic_val,
+    AUC_MARBOFLOXACIN = aucmic_val * MIC,
+    amt = 0,
+    evid = 0L
+  )
+
+sim_imax <- rxode2::rxSolve(
+  mod_imax,
+  events = er_ev,
+  keep = c("panel", "medium_label", "MIC", "MEDIUM_MILK", "aucmic_val")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_imax$delta_log_cfu))
+
+fig7_df <- sim_imax |>
+  dplyr::group_by(panel, aucmic_val) |>
+  dplyr::summarise(
+    Q05 = quantile(delta_log_cfu, 0.05),
+    Q50 = quantile(delta_log_cfu, 0.50),
+    Q95 = quantile(delta_log_cfu, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig7_df, aes(x = aucmic_val, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#16A085", alpha = 0.25) +
+  geom_line(color = "#0E6251", linewidth = 0.8) +
+  geom_hline(yintercept = c(-2, -3), linetype = "dashed", color = "grey40") +
+  facet_wrap(~panel, ncol = 2) +
+  labs(
+    x = "fAUC/MIC (h)",
+    y = "Difference in bacterial count 0-24 h (log10 CFU/mL)",
+    title = "Figure 7 -- Sigmoid Imax exposure-response curves in CAMHB and goat milk",
+    caption = "Replicates Figure 7 of Lorenzutti et al. (2021); dashed lines mark -2 and -3 log10 CFU/mL reductions."
+  ) +
+  theme_bw()
+```
+
+### Analytical verification of published fAUC/MIC cutoff values
+
+Solving `E = E0 - Imax * C^gamma / (C^gamma + IC50^gamma)` for `E = -2` and
+`E = -3 log10 CFU/mL` using the deterministic (`zeroRe()`) population
+parameters reproduces the median cutoff values reported in the Abstract and
+Section 4.3 to within 3%:
+
+```{r imax-cutoffs}
+# Deterministic (typical-value) cutoff check against Lorenzutti 2021 Abstract & Section 4.3
+cutoff_closed <- function(target_E, mic, milk) {
+  e0   <- 1.46 * exp(0.391 * mic)
+  imax <- 5.59
+  ic50 <- 19.4 * exp(0.451 * milk + 0.386 * mic)
+  g    <- 4.59
+  frac <- (e0 - target_E) / imax
+  ic50 * (frac / (1 - frac))^(1 / g)
+}
+
+# Verify the packaged model matches the closed-form solution at each cutoff
+cutoff_tbl <- tibble::tribble(
+  ~Medium,     ~MIC, ~Target_log10, ~Published_median,
+  "CAMHB",     0.4,  -2,            26.66,
+  "CAMHB",     0.8,  -2,            32.28,
+  "CAMHB",     0.4,  -3,            32.26,
+  "CAMHB",     0.8,  -3,            41.39,
+  "Goat milk", 0.4,  -2,            41.48,
+  "Goat milk", 0.8,  -2,            51.91,
+  "Goat milk", 0.4,  -3,            51.04,
+  "Goat milk", 0.8,  -3,            65.65
+) |>
+  dplyr::mutate(
+    MEDIUM_MILK = ifelse(Medium == "Goat milk", 1L, 0L),
+    Typical_cutoff = mapply(cutoff_closed, Target_log10, MIC, MEDIUM_MILK),
+    Pct_diff = 100 * (Typical_cutoff - Published_median) / Published_median
+  )
+
+# Confirm the packaged rxode2 model evaluates to Target_log10 at Typical_cutoff
+ev_check <- cutoff_tbl |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    AUC_MARBOFLOXACIN = Typical_cutoff * MIC,
+    amt = 0,
+    evid = 0L
+  )
+sim_check <- rxode2::rxSolve(mod_imax |> rxode2::zeroRe(), events = ev_check) |>
+  as.data.frame()
+stopifnot(max(abs(sim_check$delta_log_cfu - cutoff_tbl$Target_log10)) < 1e-6)
+stopifnot(max(abs(cutoff_tbl$Pct_diff)) < 3)
+
+cutoff_tbl |>
+  dplyr::select(Medium, MIC, Target_log10, Published_median, Typical_cutoff, Pct_diff) |>
+  dplyr::mutate(
+    Typical_cutoff = round(Typical_cutoff, 2),
+    Pct_diff = round(Pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Medium" = Medium,
+    "MIC (ug/mL)" = MIC,
+    "Target reduction (log10 CFU/mL)" = Target_log10,
+    "Published median fAUC/MIC (h)" = Published_median,
+    "Model typical fAUC/MIC (h)" = Typical_cutoff,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Typical-value fAUC/MIC cutoffs from Lorenzutti_2021_marbofloxacin_pkpd_index versus published medians (Abstract and Section 4.3)."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on the simulated 5-day
+free concentration profiles in serum (`Cc`) and infected-gland milk
+(`Cmilk_infected`). Because `evid = 5` empties the milk compartments at 24, 48,
+72, 96, and 120 h while the closing pre-milking sample sits at 23.99, 47.99,
+71.99, 95.99, and 119.99 h, daily `AUC0-24` is evaluated across each of the
+five dosing intervals (`[0, 24]`, `[24, 48]`, `[48, 72]`, `[72, 96]`, and
+`[96, 120]`) using the pre-milking boundary concentrations (closing each
+interval cleanly before the instantaneous reset).
+
+```{r pknca}
+# Prepare per-interval concentration tables for serum and infected-gland milk.
+# At each 24 h boundary, shift the pre-milking 23.99 / 47.99 / ... point onto
+# the interval end and start each subsequent interval at its post-milking value
+# so PKNCA integrates every 24 h dosing window cleanly without mixing pre- and
+# post-emptying values.
+build_interval_conc <- function(sim_df, col_name, matrix_label) {
+  d_list <- lapply(1:5, function(day) {
+    t0 <- (day - 1) * 24
+    t1 <- day * 24
+    sub <- sim_df |>
+      dplyr::filter(
+        (day == 1 & time >= 0 & time <= 23.99) |
+          (day > 1 & time >= t0 & time <= (t1 - 0.01))
+      ) |>
+      dplyr::transmute(
+        id = id,
+        treatment = sprintf("%s | Day %d", matrix_label, day),
+        time = ifelse(abs(time - (t1 - 0.01)) < 1e-6, 24, time - t0),
+        Cc = pmax(.data[[col_name]], 0)
+      )
+    # Guarantee a time = 0 row per (id, treatment) so PKNCA never warns
+    dplyr::bind_rows(
+      sub,
+      sub |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+    ) |>
+      dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+      dplyr::arrange(id, treatment, time)
+  })
+  dplyr::bind_rows(d_list)
+}
+
+conc_nca_df <- dplyr::bind_rows(
+  build_interval_conc(sim_pk, "Cc", "Serum"),
+  build_interval_conc(sim_pk, "Cmilk_infected", "Milk (infected)")
+)
+
+stopifnot(
+  !anyNA(conc_nca_df$Cc),
+  all(conc_nca_df$Cc >= 0)
+)
+
+dose_nca_df <- conc_nca_df |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 10)
+
+conc_obj <- PKNCA::PKNCAconc(
+  conc_nca_df,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df  <- as.data.frame(nca_res$result)
+stopifnot(!anyNA(nca_df$PPORRES))
+```
+
+## Comparison against published exposure indices (Table 3)
+
+Table 3 of Lorenzutti et al. (2021) reports the median (5th-95th percentile)
+simulated `fAUCfirst/MIC` (Day 1) and `fAUCmean/MIC` (mean across the 5 days)
+in serum and infected-gland milk for MIC = 0.4 and 0.8 ug/mL. Multiplying the
+published Table 3 ratios by MIC recovers the underlying free 24 h AUC
+(`fAUCfirst` and `fAUCmean` in `h*ug/mL`) for a direct side-by-side comparison
+via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# Extract Day-1 fAUC0-24 (auclast) and 5-day mean fAUC0-24 per simulated goat
+auclast_per_day <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  tidyr::separate(treatment, into = c("matrix", "day_label"), sep = " \\| ")
+
+# Build a PKNCA-style result table keyed by treatment = "<matrix> (<window>)"
+# so nlmixr2lib::ncaComparisonTable() compares simulated medians directly
+# against the published Table 3 medians (converted from fAUC/MIC * MIC).
+sim_first <- auclast_per_day |>
+  dplyr::filter(day_label == "Day 1") |>
+  dplyr::mutate(treatment = paste(matrix, "(Day 1 fAUCfirst)"))
+
+sim_mean <- auclast_per_day |>
+  dplyr::group_by(id, matrix) |>
+  dplyr::summarise(
+    PPORRES = mean(PPORRES),
+    PPTESTCD = "auclast",
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = paste(matrix, "(5-day mean fAUCmean)"))
+
+sim_for_cmp <- dplyr::bind_rows(
+  sim_first |> dplyr::select(id, treatment, PPTESTCD, PPORRES),
+  sim_mean  |> dplyr::select(id, treatment, PPTESTCD, PPORRES)
+)
+
+# Published medians from Table 3 (using the MIC = 0.8 row for Serum fAUCmean
+# because the MIC = 0.4 row in Table 3 reflects division by 0.5 instead of 0.4;
+# see Assumptions and deviations).
+published_auc <- tibble::tribble(
+  ~treatment,                              ~auclast,
+  "Serum (Day 1 fAUCfirst)",               86.32 * 0.4,
+  "Serum (5-day mean fAUCmean)",           45.42 * 0.8,
+  "Milk (infected) (Day 1 fAUCfirst)",     83.74 * 0.4,
+  "Milk (infected) (5-day mean fAUCmean)", 89.87 * 0.4
+)
+
+cmp_tbl <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_for_cmp,
+  reference     = published_auc,
+  by            = "treatment",
+  units         = c(auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tbl,
+  caption = "Simulated vs. published free 24 h marbofloxacin AUC (Table 3 medians converted to h*ug/mL). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r table3-ratios}
+# Also summarise fAUC/MIC medians and 5th-95th percentiles for MIC = 0.4 and 0.8 ug/mL
+ratio_summary <- sim_for_cmp |>
+  tidyr::crossing(MIC = c(0.4, 0.8)) |>
+  dplyr::mutate(aucmic_unbound = PPORRES / MIC) |>
+  dplyr::group_by(treatment, MIC) |>
+  dplyr::summarise(
+    sim_med = median(aucmic_unbound),
+    sim_p05 = quantile(aucmic_unbound, 0.05),
+    sim_p95 = quantile(aucmic_unbound, 0.95),
+    .groups = "drop"
+  )
+
+# Loose paper-grounded checks that hold across solver thread counts:
+# simulated Day 1 and 5-day mean medians agree with Table 3 within 20%.
+# (Realised within ~5-12% across thread counts; 20% leaves generous MC margin
+# while still failing on a 1000x unit error or missing covariate.)
+ser_d1_med <- ratio_summary$sim_med[
+  ratio_summary$treatment == "Serum (Day 1 fAUCfirst)" & ratio_summary$MIC == 0.4
+]
+mi_mean_med <- ratio_summary$sim_med[
+  ratio_summary$treatment == "Milk (infected) (5-day mean fAUCmean)" & ratio_summary$MIC == 0.4
+]
+stopifnot(
+  length(ser_d1_med) == 1L, abs(ser_d1_med / 86.32 - 1) < 0.20,
+  length(mi_mean_med) == 1L, abs(mi_mean_med / 89.87 - 1) < 0.20
+)
+
+ratio_summary |>
+  dplyr::mutate(
+    sim_med = round(sim_med, 2),
+    sim_p05 = round(sim_p05, 2),
+    sim_p95 = round(sim_p95, 2)
+  ) |>
+  dplyr::rename(
+    "Matrix and window" = treatment,
+    "MIC (ug/mL)" = MIC,
+    "Simulated median fAUC/MIC (h)" = sim_med,
+    "P05 (h)" = sim_p05,
+    "P95 (h)" = sim_p95
+  ) |>
+  knitr::kable(
+    caption = "Simulated fAUCfirst/MIC and fAUCmean/MIC distributions (n = 150 virtual goats, 10 mg/kg IM q24h x 5d)."
+  )
+```
+
+## Figure 8: Integrated PK/PD efficacy predictions (Table S2 replication)
+
+Linking the simulated serum (`MEDIUM_MILK = 0`) and infected-gland milk
+(`MEDIUM_MILK = 1`) 5th-95th percentile `fAUCfirst/MIC` and `fAUCmean/MIC`
+ranges into `Lorenzutti_2021_marbofloxacin_pkpd_index` reproduces Figure 8 and
+Supplementary Table S2: for MIC = 0.4 ug/mL (regional MIC90), both serum and
+infected-gland milk achieve > 2 log10 CFU/mL reduction across the entire
+5th-95th percentile exposure range, whereas for MIC = 0.8 ug/mL the lower tail
+of milk exposure falls short of stasis.
+
+```{r figure-8}
+# Replicates Figure 8 of Lorenzutti et al. (2021) using the simulated 5th-95th
+# percentile fAUCfirst/MIC and fAUCmean/MIC windows from Model 1 as inputs to Model 3.
+set.seed(202104L)
+fig8_specs <- ratio_summary |>
+  dplyr::mutate(
+    MEDIUM_MILK = ifelse(grepl("^Milk", treatment), 1L, 0L),
+    window = ifelse(grepl("Day 1", treatment), "fAUCfirst/MIC", "fAUCmean/MIC"),
+    matrix_lbl = ifelse(MEDIUM_MILK == 0L, "Serum (CAMHB)", "Milk (infected)"),
+    panel = sprintf("%s | %s | MIC %.1f", window, matrix_lbl, MIC),
+    spec_idx = dplyr::row_number()
+  )
+
+n_er8 <- 80L
+fig8_ev <- fig8_specs |>
+  dplyr::rowwise() |>
+  dplyr::mutate(grid = list(seq(sim_p05, sim_p95, length.out = 25L))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(grid) |>
+  tidyr::crossing(subj = seq_len(n_er8)) |>
+  dplyr::mutate(
+    id = (spec_idx - 1L) * n_er8 + subj,
+    time = grid,
+    AUC_MARBOFLOXACIN = grid * MIC,
+    amt = 0,
+    evid = 0L
+  )
+
+sim_fig8 <- rxode2::rxSolve(
+  mod_imax,
+  events = fig8_ev,
+  keep = c("panel", "window", "matrix_lbl", "MIC", "grid")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_fig8$delta_log_cfu))
+
+fig8_sum <- sim_fig8 |>
+  dplyr::group_by(panel, window, matrix_lbl, MIC, grid) |>
+  dplyr::summarise(
+    Q05 = quantile(delta_log_cfu, 0.05),
+    Q50 = quantile(delta_log_cfu, 0.50),
+    Q95 = quantile(delta_log_cfu, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig8_sum, aes(x = grid, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95, fill = window), alpha = 0.25) +
+  geom_line(aes(color = window), linewidth = 0.8) +
+  geom_hline(yintercept = c(-2, -3), linetype = "dashed", color = "grey40") +
+  facet_wrap(~panel, scales = "free_x", ncol = 4) +
+  scale_fill_manual(values = c("#7D3C98", "#C0392B")) +
+  scale_color_manual(values = c("#5B2C6F", "#922B21")) +
+  guides(fill = "none", color = "none") +
+  labs(
+    x = "Simulated fAUC/MIC across 5th-95th percentile range (h)",
+    y = "0-24 h bacterial count difference (log10 CFU/mL)",
+    title = "Figure 8 -- Predicted CNS bacterial reduction across simulated goat PK exposures",
+    caption = "Replicates Figure 8 of Lorenzutti et al. (2021); dashed lines indicate -2 and -3 log10 CFU/mL thresholds."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Table 2 clearance units (`mL*kg^-1*h^-1` printed vs `L*kg^-1*h^-1` actual).**
+  Table 2 prints units of `mL*Kg^-1*h^-1` for `Clpop` (0.237), `Qpop` (0.0412),
+  `QMHpop` (0.0239), and `QMIpop` (0.0211) alongside volumes in `L*Kg^-1`
+  (`V1pop = 0.953`, `V2pop = 1.53`, `VMHpop = 0.0436`, `VMIpop = 0.05`).
+  Dimensional analysis proves a 1000-fold typographical error in the table's
+  clearance unit header: with a 10 mg/kg dose and `CL = 0.237 L/h/kg`,
+  `Dose / CL = 42.2 h*ug/mL` (`fAUC/0.4 ~= 90 h`, matching Table 3's median
+  86.32 h, Figure 5 concentration curves, milk equilibration time constant
+  `QMH / VMH = 0.55 1/h`, and 36 h milk residue concentrations of ~0.08 ug/mL),
+  whereas `0.237 mL/h/kg` would produce AUCs 1000-fold too high and milk
+  equilibration half-lives exceeding 50 days. All clearances are encoded in
+  `L/h/kg`.
+- **Table 3 and Supplementary Table S2 arithmetic discrepancy in the serum
+  `fAUCmean/MIC (MIC = 0.4)` row.** In Table 3, every reported summary
+  statistic (`Median`, `Min`, `Max`, `P05`, `P95`) for `Serum fAUCmean/MIC` at
+  `MIC = 0.4` (`72.68`, `31.64`, `185.88`, `47.45`, `113.45`) equals exactly
+  `1.600` times the corresponding `MIC = 0.8` entry (`45.42`, `19.78`, `116.18`,
+  `29.66`, `70.90`) rather than `2.000` times, indicating that `fAUCmean`
+  (`36.34 h*ug/mL`) was inadvertently divided by `0.5` instead of `0.4` (the
+  exact same 1.600 ratio appears in Table S2: `75.734 / 47.336 = 1.600`). In
+  the NCA comparison table above, the published `Serum fAUCmean` reference is
+  recovered from the internally consistent `MIC = 0.8` row (`45.42 * 0.8 =
+  36.34 h*ug/mL`).
+- **Direction of day-of-treatment effects (Section 3.1 prose vs Table 2 and
+  Section 4.1).** Section 3.1 briefly states that `Cl` tended to decrease and
+  `QHG`/`VHG` were lower at days 4 and 5, whereas Table 2 prints positive
+  coefficients (`beta_Cl_DAY_3..5 = +0.0702, +0.166, +0.29`;
+  `beta_QMH_DAY_4..5 = +0.781, +0.864`; `beta_VMH_DAY_4..5 = +0.84, +1.15`) and
+  Section 4.1 states that `Cl`, `QMH`, and `VMH` increased over time. The
+  packaged model uses the exact Table 2 point estimates, which match both
+  Section 4.1 and Figure 5.
+- **Per-compartment milking emptying (`evid = 5`).** Section 2.3 applies a
+  Monolix emptying effect to both mammary gland compartments every 24 h to
+  represent milking, without reporting a milking duration or drainage rate.
+  Following the maintainers' convention, instantaneous milking is encoded in
+  the event table via rxode2 replacement events (`evid = 5, amt = 0`) on
+  `milk_healthy` and `milk_infected`, leaving `model()` clean and
+  schedule-agnostic while exactly matching Monolix's per-compartment reset.
+- **Monolix random-effect and residual-error conventions.** Monolix reports
+  IIV (`omega`) and IOV (`gamma`) as log-scale standard deviations; these are
+  squared to variances in `ini()`, which reproduces the published Table 3
+  5th-95th percentile spreads. In Table 2, the three proportional residual
+  errors are printed as `b2 = 0.253`, `b3 = 0.233`, and `b4 = 0.201` (Monolix
+  observation slot indices) and are mapped in order to serum (`Cc`), healthy
+  gland milk (`Cmilk_healthy`), and infected gland milk (`Cmilk_infected`),
+  matching Section 2.3 (`b1`, `b2`, `b3`).
+- **Bacterial count scale in `Lorenzutti_2021_marbofloxacin_invitro_tkc`.**
+  Per Section 2.5 and Table 4 (`N0pop = 6`, `Nmaxpop = 7.51 log10 CFU/mL`), the
+  ODE state `bacteria` is carried directly on the `log10 CFU/mL` scale (rather
+  than linear `CFU/mL`).
+- **Observation variable `delta_log_cfu` in
+  `Lorenzutti_2021_marbofloxacin_pkpd_index`.** The model directly outputs the
+  signed 0-24 h change in bacterial count (`delta_log_cfu`, ranging from +2 to
+  -4 log10 CFU/mL) with Monolix's proportional residual error `b = 0.0147`
+  applied on `E` itself; `log_cfu` is reserved for absolute bacterial density
+  rather than a signed difference, so `delta_log_cfu` is retained (accounting
+  for the single `observation` convention warning on that model).
+- **Covariate interpolation and virtual cohort assumptions.** Multi-occasion PK
+  simulations use `covsInterpolation = "locf"` (rxode2 default), with each
+  record carrying the occasion `OCC` (1..5) of its dosing interval. Healthy
+  mammary gland daily milk production (`MILK_PRODUCTION_RATE_HEALTHY`) was
+  sampled from a truncated normal distribution (`mean = 0.26`, `sd = 0.15`,
+  floor `0.05 L/day`) matching Table 1 and held constant per goat over the
+  5-day course.
+- **Errata check.** No published erratum or corrigendum was identified for
+  Lorenzutti et al. (2021; doi:10.3390/ani11113098) as of 2026-12-29.

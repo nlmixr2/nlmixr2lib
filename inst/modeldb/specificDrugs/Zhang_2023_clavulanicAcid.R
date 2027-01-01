@@ -108,7 +108,7 @@ Zhang_2023_clavulanicAcid <- function() {
     fu   <- fixed(0.75); label("Fraction of clavulanic acid unbound in plasma (unitless)")
     # Section 2.4: clavulanate is approximately 25% protein bound, so fu = 1 - 0.25
 
-    relf <- fixed(0.30); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
+    ratio_elf_plasma <- fixed(0.30); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
     # Sections 2.4 and 3.4 both give a 30% ELF penetration rate for
     # amoxicillin/clavulanate. As for aztreonam, the ratio is applied to TOTAL
     # (not unbound) plasma concentration; see the vignette Errata.
@@ -149,8 +149,8 @@ Zhang_2023_clavulanicAcid <- function() {
     # as entirely unbound, because Section 2.4 assumed no mucin binding in the
     # ELF.
     Cc     <- central / vc
-    Ccfree <- Cc * fu
-    Celf   <- Cc * relf
+    Cc_unbound <- Cc * fu
+    Celf   <- Cc * ratio_elf_plasma
 
     Cc ~ prop(propSd)
   })

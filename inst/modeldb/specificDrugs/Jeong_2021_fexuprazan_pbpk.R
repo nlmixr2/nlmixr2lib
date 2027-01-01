@@ -176,7 +176,7 @@ Jeong_2021_fexuprazan_pbpk <- function() {
     label("Fraction of fexuprazan unbound in plasma, fup (unitless)") # Table 3 'fup' = 0.0645 (Determined, ref 16)
     bpr <- fixed(0.8)
     label("Blood-to-plasma concentration ratio R (unitless)") # Table 3 'B/P ratio (R)' = 0.8; Section 2.3 'R = 0.8'
-    fumic <- fixed(0.904)
+    fu_microsomes <- fixed(0.904)
     label("Fraction of fexuprazan unbound in human liver microsomes, fu,mic (unitless)") # Table 3 'fu,mic' = 0.904 (Predicted in silico, ref 21)
     mw <- fixed(410.4)
     label("Fexuprazan molecular weight (g/mol)")
@@ -277,10 +277,10 @@ Jeong_2021_fexuprazan_pbpk <- function() {
     # liver concentration. That concentration is converted to uM for the
     # Km terms: mg/mL * 1e6 = ng/mL, and ng/mL / MW (g/mol) = nmol/mL = uM.
     # Vmax (nmol/min) / uM (nmol/mL) gives mL/min, the unit of CLu,add.
-    cu_liver <- c_liver * fu / kp_liver
-    cu_liver_um <- cu_liver * 1e6 / mw
-    clint_u <- vmax_m14 / (km_m14 * fumic + cu_liver_um) +
-      vmax_m11 / (km_m11 * fumic + cu_liver_um) +
+    c_liver_unbound <- c_liver * fu / kp_liver
+    c_liver_unbound_um <- c_liver_unbound * 1e6 / mw
+    clint_unbound <- vmax_m14 / (km_m14 * fu_microsomes + c_liver_unbound_um) +
+      vmax_m11 / (km_m11 * fu_microsomes + c_liver_unbound_um) +
       clint_add
 
     d/dt(depot) <- -ka * depot
@@ -310,7 +310,7 @@ Jeong_2021_fexuprazan_pbpk <- function() {
       q_small_intestine * c_small_intestine * bpr / kp_small_intestine +
       q_large_intestine * c_large_intestine * bpr / kp_large_intestine -
       q_liver * c_liver * bpr / kp_liver -
-      clint_u * cu_liver
+      clint_unbound * c_liver_unbound
 
     # Venous blood, Equation 11.
     d/dt(venous) <- q_adrenal * c_adrenal * bpr / kp_adrenal +

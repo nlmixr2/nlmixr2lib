@@ -71,6 +71,8 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_napqi_gsh", "gshmax")
+
   ini({
     v_hepatocyte <- fixed(1); label("Volume of the hepatocyte reaction compartment (L)") # deposited SBML compartment 'Hepatocyte' size = 1 litre
 
@@ -82,7 +84,7 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     lkm_cyp2e1 <- fixed(log(1.29)); label("Michaelis constant of CYP2E1 oxidation of APAP (mmol/L)") # Table 6 'sc_Km_2E1_APAP' 1.29 mmol/L
     k_napqi_gsh <- fixed(0.1); label("Second-order rate constant of NAPQI-GSH conjugation (L/mmol/s)") # Table 6 'sc_kNAPQIGSH' 0.1 (printed unit mmol/L/s); SBML kNapqiGsh units second_order_rate_constant
     ksyn_gsh <- fixed(0.0001); label("First-order rate constant of GSH resynthesis towards its ceiling (1/s)") # Table 6 'sc_kGsh' 0.0001 (printed unit mmol/L/s); SBML kGsh units first_order_rate_constant
-    gsh0 <- fixed(9.9); label("Initial cellular GSH concentration (mmol/L)") # Table 6 'GSH0' 9.9 mmol/L
+    rbase_gsh <- fixed(9.9); label("Initial cellular GSH concentration (mmol/L)") # Table 6 'GSH0' 9.9 mmol/L
     gshmax <- fixed(10); label("Maximum cellular GSH concentration (mmol/L)") # Table 6 'GSHmax' 10 mmol/L
   })
 
@@ -111,7 +113,7 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     d/dt(hep_napqi) <- v_hepatocyte * (r_cyp2e1 - r_conj)
     d/dt(hep_gsh) <- v_hepatocyte * (r_gsh - r_conj)
     d/dt(hep_napqigsh) <- v_hepatocyte * r_conj
-    hep_gsh(0) <- gsh0 * v_hepatocyte
+    hep_gsh(0) <- rbase_gsh * v_hepatocyte
 
     # Intracellular concentrations (mmol/L), the quantities plotted in Fig 6.
     Cc <- c_apap

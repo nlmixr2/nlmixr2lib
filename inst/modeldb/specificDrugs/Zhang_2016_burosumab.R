@@ -161,13 +161,13 @@ Zhang_2016_burosumab <- function() {
     # fixed at the theoretical monoclonal-antibody values rather than estimated
     # (Zhang 2016 Methods: allometric functions "as proposed for monoclonal
     # antibodies", reference 19). ----
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")              # Zhang 2016 Table 2: (WT/70)^0.75 on CL/F
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F (unitless)")              # Zhang 2016 Table 2: (WT/70)^1 on Vc/F
 
     # ---- Dose-level effect on CL/F ----
-    e_dose_low_cl <- 1.15
+    cov_dose_low_cl <- 1.15
     label("Fold-increase in CL/F at the 0.05 mg/kg dose level (unitless)")      # Zhang 2016 Table 2: CL/F = 0.321 * (WT/70)^0.75 at 0.05 mg/kg = 1.15 * typical (90%CI 1.109-1.194, RSE 1.9%); 0.279 * 1.15 = 0.321
 
     # ---- PK between-subject variability ----
@@ -219,8 +219,8 @@ Zhang_2016_burosumab <- function() {
     # ---- 1. Individual PK parameters ----
     # DOSE_LOW is a per-dose-record indicator (1 only for 0.05 mg/kg records).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_dose_low_cl^DOSE_LOW
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_dose_low_cl^DOSE_LOW
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

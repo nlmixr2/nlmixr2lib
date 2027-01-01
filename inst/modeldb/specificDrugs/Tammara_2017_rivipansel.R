@@ -163,11 +163,11 @@ Tammara_2017_rivipansel <- function() {
     # Covariate effects -- Tammara 2017 Table 1 "Covariate model"
     # rows.
     # ============================================================
-    e_study_riv201_cl <- 0.234
+    cov_study_riv201_cl <- 0.234
     label("Additive phase II SCD study effect on CL; 1 + e * STUDY_RIV201 (fraction)")  # Table 1: study effect on CL = 23.4% (SIR %RSE 21.2, 95% CI 14.2-33.9); paper interprets as SCD-hyperfiltration component
-    e_crcl_cl         <- 0.468
+    cov_crcl_cl         <- 0.468
     label("Power exponent for CRCL on CL (unitless)")                       # Table 1: exponent for CRCL on CL = 0.468 (SIR %RSE 15.9, 95% CI 0.325-0.619)
-    e_wt_vc_vp_vp2    <- 0.569
+    cov_wt_vc_vp_vp2    <- 0.569
     label("Body-weight exponent shared across V1, V2, V3 (unitless)")       # Table 1: exponent for WT on V1, V2, V3 = 0.569 (SIR %RSE 15.1, 95% CI 0.406-0.740)
 
     # ============================================================
@@ -206,13 +206,13 @@ Tammara_2017_rivipansel <- function() {
     # CRCL with an additive phase II SCD shift; the three volumes
     # share a single body-weight exponent.
     # ------------------------------------------------------------
-    cl  <- exp(lcl  + etalcl)  * (CRCL / 150)^e_crcl_cl *
-           (1 + e_study_riv201_cl * STUDY_RIV201)
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc_vp_vp2
+    cl  <- exp(lcl  + etalcl)  * (CRCL / 150)^cov_crcl_cl *
+           (1 + cov_study_riv201_cl * STUDY_RIV201)
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc_vp_vp2
     q   <- exp(lq   + etalq)
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vc_vp_vp2
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vc_vp_vp2
     q2  <- exp(lq2  + etalq2)
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc_vp_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc_vp_vp2
 
     # ------------------------------------------------------------
     # Three-compartment IV disposition. Dose enters central (IV

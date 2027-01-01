@@ -50,7 +50,7 @@ only unbound *and* unionized drug, so its driving concentration is
 `lam<region> * fu<region> * C<region>`; transporter-mediated clearances act on
 unbound drug whether ionized or not, so theirs is `fu<region> * C<region>`. The
 model reports both: the vignette uses the total concentrations `Cbb` ... `Cscsf`
-(the app's "Total" output tabs) and the model also returns `Cbbu` ... `Cccsfu`
+(the app's "Total" output tabs) and the model also returns `Cbb_unbound` ... `Cccsf_unbound`
 (the "Unbound" tabs).
 
 # Population
@@ -90,8 +90,8 @@ in `inst/modeldb/specificDrugs/Wickramasinghe_2025_abemaciclib_cns_pbpk.R`. All
 | Passive permeability clearances `PSB*`, `PST*`, `PSV`, `PSC`, `PSE*` | Table 2 (definitions), Equation 1 (`PSB = Papp,A-B * SA / lambda`); Table S2 `Sim1` |
 | Transporter clearances `CLeff*`, `CLup*` | Table 2 (definitions and the RAF scaling footnote); Table S2 `Sim1` |
 | Brain metabolism `CLmet1`, `CLmet2` | Table 2; Table S2 `Sim1` (both 0 for abemaciclib) |
-| Unbound fractions `fubb` ... `fuccsf` | Table 2; Table S2 `Sim1` |
-| Unionization fractions `lambb` ... `lamccsf` | Table 2 and its Henderson-Hasselbalch footnote; Table S2 `Sim1` |
+| Unbound fractions `fu_brain_blood` ... `fu_cranial_subarachnoid_space` | Table 2; Table S2 `Sim1` |
+| Unionization fractions `f_unionized_brain_blood` ... `f_unionized_cranial_subarachnoid_space` | Table 2 and its Henderson-Hasselbalch footnote; Table S2 `Sim1` |
 | Interindividual variability (20% CV on every parameter) | Table S2 column `IIV1`; lognormal form identified from Table S3 (see Errata) |
 | Driving plasma profile `CP_ABEMACICLIB_UM` | Table S2 columns `Time1` / `Plasma1` |
 | Observed tumor and CSF concentrations | Table S2 columns `Ob*_T` / `Tumor*` |
@@ -391,7 +391,7 @@ the check below confirms the simulated cohort returns the 20% CV.
 ```{r iiv-check}
 sim_par <- sim_cohort |>
   dplyr::distinct(id, .keep_all = TRUE) |>
-  dplyr::select(PSB2, CLeffbbb2, fubb, VT2, lamT1)
+  dplyr::select(PSB2, CLeffbbb2, fu_brain_blood, VT2, lamT1)
 
 cv <- vapply(sim_par, function(x) stats::sd(x) / mean(x), numeric(1))
 tibble::tibble(
@@ -637,9 +637,9 @@ stopifnot(
 
 - **The unionization fraction of the tumor core does not match its stated pH.**
   The `lam` values are internally consistent with a single monobasic pKa of
-  7.94 for every compartment: `lambb` = 0.2238 at pH 7.4, `lambm1` / `lambm2` =
+  7.94 for every compartment: `f_unionized_brain_blood` = 0.2238 at pH 7.4, `f_unionized_brain_adjacent` / `f_unionized_brain_deep` =
   0.154 at pH 7.2, `lamT1` = 0.0676 at pH 6.8, `lamT2` = 0.035 at pH 6.5 and
-  `lamvcsf` / `lamccsf` = 0.1864 at pH 7.3 all reproduce to four significant
+  `f_unionized_ventricle` / `f_unionized_cranial_subarachnoid_space` = 0.1864 at pH 7.3 all reproduce to four significant
   figures. The exception is `lamT3` = 0.0114, which corresponds to pH 6.00
   rather than the tumor-core pH of 6.2 stated in the main text (pH 6.2 would
   give 0.0179). The **published value 0.0114 is used as-is** - it is the value
@@ -658,7 +658,7 @@ stopifnot(
 
 - **`fuscsf` is defined but never used.** Table 2 lists the unbound fraction in
   the cranial *and* spinal subarachnoid CSF as a single row, but Table S2
-  supplies only `fuccsf` and the spinal-CSF differential equation in Data S1
+  supplies only `fu_cranial_subarachnoid_space` and the spinal-CSF differential equation in Data S1
   contains no binding term at all - only flow terms. No `fuscsf` parameter is
   therefore encoded, and no unbound spinal-CSF observable is reported.
 

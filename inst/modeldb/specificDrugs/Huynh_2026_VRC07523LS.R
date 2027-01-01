@@ -15,8 +15,6 @@ Huynh_2026_VRC07523LS <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "VRC07523LS", units = "mg", specimen = "plasma", verified = FALSE),
@@ -37,7 +35,7 @@ Huynh_2026_VRC07523LS <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (adult)",
-      notes = "Time-fixed per subject. Encodes the IMPAACT P1112 infant cohort (median post-natal age 2.5 days) as CHILD = 1 and the VRC 605 adult cohort (median 29.4 years) as CHILD = 0. The published structural CL (47.76 mL/d/70 kg) and D1 (36 h) are reported with infants as the reference category, so the model file applies the effect via (1 + e_child_cl * (1 - CHILD)) (and analogously on D1) with a positive coefficient to preserve the paper's verbatim values; adults carry CL/F = 158.4 x (WTKG/70)^0.85 x 1.69 and D1 = 36 x 2.79 hours per Huynh 2026 Table 2 footnote.",
+      notes = "Time-fixed per subject. Encodes the IMPAACT P1112 infant cohort (median post-natal age 2.5 days) as CHILD = 1 and the VRC 605 adult cohort (median 29.4 years) as CHILD = 0. The published structural CL (47.76 mL/d/70 kg) and D1 (36 h) are reported with infants as the reference category, so the model file applies the effect via (1 + cov_child_cl * (1 - CHILD)) (and analogously on D1) with a positive coefficient to preserve the paper's verbatim values; adults carry CL/F = 158.4 x (WTKG/70)^0.85 x 1.69 and D1 = 36 x 2.79 hours per Huynh 2026 Table 2 footnote.",
       source_name = "AGEGRP (1 = infant, 0 = adult)"
     ),
     CYCLE = list(
@@ -77,20 +75,20 @@ Huynh_2026_VRC07523LS <- function() {
     lcl     <- log(47.76 / 1000);  label("Clearance CL for a 70 kg infant; paper reports 47.76 mL/d/70 kg (L/day)")                 # Huynh 2026 Table 2: theta3 (CL; mL/d/70 kg) = 47.76
     lq      <- log(0.0243 * 24);   label("Inter-compartmental clearance Q for a 70 kg subject; paper reports 0.0243 L/h/70 kg (L/day)")  # Huynh 2026 Table 2: theta4 (Q; L/h/70 kg) = 0.0243
     lfdepot <- log(0.30);          label("SC bioavailability F (fraction)")                                                          # Huynh 2026 Table 2: theta6 (F) = 0.30
-    ldur    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant; paper reports 36 hours (day)")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
+    ld1    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant; paper reports 36 hours (day)")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
 
     # Allometric exponents - shared between CL and Q, and between Vc and Vp.
-    e_wt_cl_q  <- fixed(0.85); label("Shared allometric exponent of WT on CL and Q (unitless)")                                              # Huynh 2026 Methods: "CL and Q by weight (WT^0.85)"
-    e_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent of WT on Vc and Vp (unitless)")                                             # Huynh 2026 Methods: "V_ss by weight (WT^1.0)"
+    cov_wt_cl_q  <- fixed(0.85); label("Shared allometric exponent of WT on CL and Q (unitless)")                                              # Huynh 2026 Methods: "CL and Q by weight (WT^0.85)"
+    cov_wt_vc_vp <- fixed(1.0);  label("Shared allometric exponent of WT on Vc and Vp (unitless)")                                             # Huynh 2026 Methods: "V_ss by weight (WT^1.0)"
 
     # Binary covariate effects. Paper's reference category for CL and D1 is the
     # infant cohort (CHILD = 1); to preserve the published structural values,
     # the effects are applied with (1 - CHILD) so the contrast multiplies the
     # adult cohort (CHILD = 0) by 1 + coefficient. The repeat-dose effect on
     # the volumes is applied with (CYCLE > 1).
-    e_child_cl      <- 0.69; label("Adult-vs-infant fractional effect on CL, adult CL is 1.69x infant (fraction)")                              # Huynh 2026 Table 2: theta9 (adult factor CL) = 1.69
-    e_child_dur     <- 1.79; label("Adult-vs-infant fractional effect on D1, adult D1 is 2.79x infant (fraction)")                              # Huynh 2026 Table 2: theta10 (adult factor D1) = 2.79
-    e_repdose_vc_vp <- 0.49; label("Repeat-dose fractional effect on Vc and Vp, Vss is 1.49x for second and later doses (fraction)")            # Huynh 2026 Table 2: theta8 (repeat dose factor Vc + Vp) = 1.49
+    cov_child_cl      <- 0.69; label("Adult-vs-infant fractional effect on CL, adult CL is 1.69x infant (fraction)")                              # Huynh 2026 Table 2: theta9 (adult factor CL) = 1.69
+    cov_child_d1     <- 1.79; label("Adult-vs-infant fractional effect on D1, adult D1 is 2.79x infant (fraction)")                              # Huynh 2026 Table 2: theta10 (adult factor D1) = 2.79
+    cov_repdose_vc_vp <- 0.49; label("Repeat-dose fractional effect on Vc and Vp, Vss is 1.49x for second and later doses (fraction)")            # Huynh 2026 Table 2: theta8 (repeat dose factor Vc + Vp) = 1.49
 
     # Inter-individual variability (Huynh 2026 Table 2 BSV section).
     # Paper reports IIV as percent CV; convert to internal log-scale variance
@@ -104,7 +102,7 @@ Huynh_2026_VRC07523LS <- function() {
     # IIV on D1 = 10.0% -> omega^2 = log(0.100^2 + 1) = 0.00995.
     etalvc  ~ log(1 + 0.357^2)  # Huynh 2026 Table 2: IIV on Vc + Vp = 35.7% (CV%); shared between vc and vp
     etalcl  ~ log(1 + 0.293^2)  # Huynh 2026 Table 2: IIV on CL = 29.3% (CV%)
-    etaldur ~ 0.00995  # Huynh 2026 Table 2: IIV on D1 = 10.0% (CV%)
+    etald1 ~ 0.00995  # Huynh 2026 Table 2: IIV on D1 = 10.0% (CV%)
 
     # Combined additive + proportional residual error (Huynh 2026 Methods,
     # Population pharmacokinetic analysis; Table 2 epsilon block).
@@ -114,17 +112,17 @@ Huynh_2026_VRC07523LS <- function() {
 
   model({
     # Categorical-covariate multipliers.
-    age_cl      <- 1 + e_child_cl      * (1 - CHILD)
-    age_dur     <- 1 + e_child_dur     * (1 - CHILD)
-    repdose_vss <- 1 + e_repdose_vc_vp * (CYCLE > 1)
+    age_cl      <- 1 + cov_child_cl      * (1 - CHILD)
+    age_dur     <- 1 + cov_child_d1     * (1 - CHILD)
+    repdose_vss <- 1 + cov_repdose_vc_vp * (CYCLE > 1)
 
     # Individual PK parameters with allometric WT scaling and categorical effects.
-    cl     <- exp(lcl + etalcl)  * (WT / 70)^e_wt_cl_q  * age_cl
-    vc     <- exp(lvc + etalvc)  * (WT / 70)^e_wt_vc_vp * repdose_vss
-    vp     <- exp(lvp + etalvc)  * (WT / 70)^e_wt_vc_vp * repdose_vss
-    q      <- exp(lq)            * (WT / 70)^e_wt_cl_q
+    cl     <- exp(lcl + etalcl)  * (WT / 70)^cov_wt_cl_q  * age_cl
+    vc     <- exp(lvc + etalvc)  * (WT / 70)^cov_wt_vc_vp * repdose_vss
+    vp     <- exp(lvp + etalvc)  * (WT / 70)^cov_wt_vc_vp * repdose_vss
+    q      <- exp(lq)            * (WT / 70)^cov_wt_cl_q
     fdepot <- exp(lfdepot)
-    dur1   <- exp(ldur + etaldur) * age_dur
+    dur1   <- exp(ld1 + etald1) * age_dur
 
     kel <- cl / vc
     k12 <- q  / vc

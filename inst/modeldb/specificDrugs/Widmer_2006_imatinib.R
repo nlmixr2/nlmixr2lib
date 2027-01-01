@@ -168,8 +168,8 @@ Widmer_2006_imatinib <- function() {
     # ----- Covariate slopes on CLu/F (Appendix IV, n = 51, p. 109) -----
     # Linear AGP slope on Vd (Eq. 5, Delta OF = -11.7) is not printed in the
     # paper and remains unencoded.
-    e_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
-    e_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
+    cov_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
+    cov_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
 
     # ----- Inter-individual variability (Table 2, p. 103, AGP; Eq. 14 log-normal) -----
     # Exact log-normal variance omega^2 = log(CV^2 + 1). CLu-Vd covariance
@@ -186,8 +186,8 @@ Widmer_2006_imatinib <- function() {
     ka <- exp(lka)
     cl <- (
       exp(lcl) +
-        e_wt_cl * (WT - 70) / 70 +
-        e_tumtp_gist_cl * TUMTP_GIST - e_tumtp_gist_cl * (1 - TUMTP_GIST)
+        cov_wt_cl * (WT - 70) / 70 +
+        cov_tumtp_gist_cl * TUMTP_GIST - cov_tumtp_gist_cl * (1 - TUMTP_GIST)
     ) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     kd <- exp(lkd)
@@ -197,28 +197,28 @@ Widmer_2006_imatinib <- function() {
     # required by Eq. 11 per Br J Clin Pharmacol. 2010;70(2):316 (PMC2911563).
     # L = 11.7 mg/L per g/L AGP (Methods p. 100-101: 1000 * 493.6 / 42000 ~= 11.75,
     # fixed to 11.7 by the authors).
-    ctot_mg_l <- ifelse(central > 0, central / vc, 0)
+    Cc_total_mg_l <- ifelse(central > 0, central / vc, 0)
     l_agp <- 11.7
-    b_bind <- ctot_mg_l - kd - l_agp * AAG
-    disc_bind <- sqrt(b_bind * b_bind + 4 * kd * ctot_mg_l)
+    b_bind <- Cc_total_mg_l - kd - l_agp * AAG
+    disc_bind <- sqrt(b_bind * b_bind + 4 * kd * Cc_total_mg_l)
     # Algebraically identical to Eq. 11: 0.5 * (b + sqrt(b^2 + 4*kd*Ctot));
     # rationalized branch avoids catastrophic cancellation when b < 0.
-    cu_mg_l <- ifelse(
+    Cc_unbound_mg_l <- ifelse(
       b_bind >= 0,
       0.5 * (b_bind + disc_bind),
-      (2 * kd * ctot_mg_l) / (disc_bind - b_bind)
+      (2 * kd * Cc_total_mg_l) / (disc_bind - b_bind)
     )
 
     # ----- 3. ODE system (Eqs. 1 and 10, p. 100) -----
     # cl (CLu, L/h) * cu_mg_l (mg/L) = mg/h, matching d/dt(central).
     d/dt(depot)   <- -ka * depot
-    d/dt(central) <-  ka * depot - cl * cu_mg_l
+    d/dt(central) <-  ka * depot - cl * Cc_unbound_mg_l
 
     # ----- 4. Observation and error -----
     # Convert mg/L -> ng/mL (ug/L) by multiplying by 1000.
     Cc <- 1000 * central / vc
-    CcUnbound <- 1000 * cu_mg_l
-    fu <- ifelse(ctot_mg_l > 0, cu_mg_l / ctot_mg_l, kd / (kd + l_agp * AAG))
+    Cc_unbound <- 1000 * Cc_unbound_mg_l
+    fu <- ifelse(Cc_total_mg_l > 0, Cc_unbound_mg_l / Cc_total_mg_l, kd / (kd + l_agp * AAG))
     Cc ~ prop(propSd)
   })
 }

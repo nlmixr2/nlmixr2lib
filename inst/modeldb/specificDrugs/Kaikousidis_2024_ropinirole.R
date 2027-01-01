@@ -66,7 +66,7 @@ Kaikousidis_2024_ropinirole <- function() {
     # population parameter values for Model 1). CL and V are apparent values;
     # the total fraction absorbed over the two arms is 1.
     lka <- log(0.09886); label("Absorption rate constant of the transit arm, ka1 (1/h)") # Table S2: ka1_pop = 0.09886 h-1 (RSE 13.1%)
-    lka2 <- log(0.2501); label("Absorption rate constant of the lagged arm, ka2 (1/h)") # Table S2: ka2_pop = 0.2501 h-1 (RSE 31.6%)
+    lka_depot2 <- log(0.2501); label("Absorption rate constant of the lagged arm, ka2 (1/h)") # Table S2: ka2_pop = 0.2501 h-1 (RSE 31.6%)
     logitfdepot <- logit(0.8071); label("Logit of the fraction of the dose absorbed through the transit arm, F1 (unitless)") # Table S2: F1_pop = 0.8071 (RSE 3.85%)
     lmtt <- log(0.5545); label("Mean transit time of the transit arm, Mtt1 (h)") # Table S2: Mtt1_pop = 0.5545 h (RSE 64.4%)
     lktr <- log(1.8352); label("Transit rate constant of the transit arm, Ktr1 (1/h)") # Table S2: Ktr1_pop = 1.8352 h-1 (RSE 162%)
@@ -78,7 +78,7 @@ Kaikousidis_2024_ropinirole <- function() {
     # transformed scale (log for the positive parameters, logit for F1); the
     # variances below are omega^2.
     etalka ~ 0.04309776 # Table S2: omega_ka1 = 0.2076 (SD)
-    etalka2 ~ 0.02745649 # Table S2: omega_ka2 = 0.1657 (SD)
+    etalka_depot2 ~ 0.02745649 # Table S2: omega_ka2 = 0.1657 (SD)
     etalogitfdepot ~ 0.25867396 # Table S2: omega_F1 = 0.5086 (SD, logit scale)
     etalmtt ~ 0.295936 # Table S2: omega_Mtt1 = 0.544 (SD)
     etalktr ~ 3.49503025 # Table S2: omega_Ktr1 = 1.8695 (SD)
@@ -91,7 +91,7 @@ Kaikousidis_2024_ropinirole <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    ka2 <- exp(lka2 + etalka2)
+    ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     fdepot <- expit(logitfdepot + etalogitfdepot)
     mtt <- exp(lmtt + etalmtt)
     ktr <- exp(lktr + etalktr)
@@ -125,8 +125,8 @@ Kaikousidis_2024_ropinirole <- function() {
     abs_cmt <- depot - chain
 
     d/dt(depot) <- -ka * abs_cmt
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * abs_cmt + ka2 * depot2 - kel * central
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * abs_cmt + ka_depot2 * depot2 - kel * central
 
     f(depot) <- fdepot
     f(depot2) <- 1 - fdepot

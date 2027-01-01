@@ -42,11 +42,11 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
   # error model since these parameters do not need to be constrained to
   # positivity"), so the canonical `etal<name>` + `l<name>` log-normal pairing
   # does not apply. Same pattern as `Huh_2024_ritlecitinib`'s `etapmax`.
-  paper_specific_etas <- c("etab1", "etapmax")
+  paper_specific_etas <- c("etacut_score_le2", "etapmax")
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("cut_score_le2", "lcut_score_le1_gap", "lcut_score_le0_gap")
 
   compartmentData <- list(
     effect = list(
@@ -118,6 +118,8 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     notes = "Participants with a normal EBA score (= 3) at baseline were excluded from the analysis. EBA was assessed at pre-dose and weeks 4, 8, 12, 18, 24, 28, 34, 40 and 48 (Table S1)."
   )
 
+  paper_specific_compartments <- c("eyebrow_assessment")
+
   ini({
     # ================================================================
     # Cumulative-probit ordinal regression -- Wang 2025 Eq 1-5 and the
@@ -137,15 +139,15 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # the half-life with log(2)/(168 * THETA(6)).
     # ================================================================
 
-    b1 <- 6.05
+    cut_score_le2 <- 6.05
     label("Probit-scale cut-off of P(EBA <= 2), the baseline parameter B1 (unitless)")
     # Table 3 'Baseline (B1)' = 6.05 (95% CI 5.70, 6.40; SIR median 6.04).
 
-    lb2 <- 1.01
+    lcut_score_le1_gap <- 1.01
     label("Log of the probit-scale gap between the P(EBA <= 2) and P(EBA <= 1) cut-offs; B2 = exp(lb2) = 2.75 (unitless)")
     # Table 3 'Difference in baselines for score 3 and score 2 (B2)' = 1.01 (95% CI 0.948, 1.07; SIR median 1.01); control stream B2 = EXP(THETA(2)).
 
-    lb3 <- 1.11
+    lcut_score_le0_gap <- 1.11
     label("Log of the probit-scale gap between the P(EBA <= 1) and P(EBA <= 0) cut-offs; B3 = exp(lb3) = 3.03 (unitless)")
     # Table 3 'Difference in baselines for score 2 and score 1 (B3)' = 1.11 (95% CI 1.06, 1.16; SIR median 1.11); control stream B3 = EXP(THETA(3)).
 
@@ -165,7 +167,7 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     label("Log of the drug-effect onset half-life; kin = kout = log(2)/thalfrec_drug, shared by the placebo effect (week)")
     # Table 3 'Half-Life of Drug Onset (weeks, kin,drug)' = 34.1 (95% CI 25.1, 43.2; SIR median 33.9); Table 3 note: kin,drug = log(2)/(168 * half-time) per hour.
 
-    e_race_asian_emax <- 0.487
+    cov_race_asian_emax <- 0.487
     label("Fractional change in Emax for Asian participants (unitless)")
     # Table 3 'Effect of Asian on Emax' = 0.487 (95% CI 0.195, 0.778; SIR median 0.490); control stream COVASIAN = 1 + THETA(7).
 
@@ -173,18 +175,18 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # Inter-individual variability (Table 3; variances). B1 and Pmax are
     # additive on the probit scale, Emax is exponential.
     # ================================================================
-    etab1 ~ 6.53 # Table 3 'omega2 B1' = 6.53 (95% CI 5.36, 7.69); shrinkage 15.8%
+    etacut_score_le2 ~ 6.53 # Table 3 'omega2 B1' = 6.53 (95% CI 5.36, 7.69); shrinkage 15.8%
     etalemax ~ 0.409 # Table 3 'omega2 Emax' = 0.409 (95% CI 0.285, 0.533); shrinkage 40.9%
     etapmax ~ 21.8 # Table 3 'omega2 Pmax' = 21.8 (95% CI 11.6, 31.9); shrinkage 37.5%
   })
 
   model({
     # --- Individual parameters ----------------------------------------
-    b1_i <- b1 + etab1
-    b2 <- exp(lb2)
-    b3 <- exp(lb3)
+    cut_score_le2_i <- cut_score_le2 + etacut_score_le2
+    cut_score_le1_gap <- exp(lcut_score_le1_gap)
+    cut_score_le0_gap <- exp(lcut_score_le0_gap)
     pmax_i <- pmax + etapmax
-    emax_i <- exp(lemax + etalemax) * (1 + e_race_asian_emax * RACE_ASIAN)
+    emax_i <- exp(lemax + etalemax) * (1 + cov_race_asian_emax * RACE_ASIAN)
     ec50 <- exp(lec50)
 
     # kin,drug = kout,drug (Section 3.2), and the placebo onset rate equals
@@ -204,10 +206,10 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     placebo_effect <- pmax_i * (1 - exp(-kout * t))
 
     # --- Cumulative probit and per-score probabilities (Eq 4-5) -------
-    lp <- b1_i + placebo_effect - drug_effect
+    lp <- cut_score_le2_i + placebo_effect - drug_effect
     pcum2 <- phi(lp)
-    pcum1 <- phi(lp - b2)
-    pcum0 <- phi(lp - b2 - b3)
+    pcum1 <- phi(lp - cut_score_le1_gap)
+    pcum0 <- phi(lp - cut_score_le1_gap - cut_score_le0_gap)
     p0 <- pcum0
     p1 <- pcum1 - pcum0
     p2 <- pcum2 - pcum1

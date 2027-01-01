@@ -95,6 +95,8 @@ McKnite_2026_midazolam_crrt <- function() {
     )
   )
 
+  paper_specific_parameters <- c("safilter", "thfilter", "dfilter", "permrbc", "satovrbc", "vmaxcrrt", "kmcrrt")
+
   ini({
     # ------------------------------------------------------------------
     # CRRT prescription (Methods 2.5, the ex vivo circuit). Flows are
@@ -102,10 +104,10 @@ McKnite_2026_midazolam_crrt <- function() {
     # mL/min and the rest in mL/h.
     # ------------------------------------------------------------------
     q_blood_circuit <- fixed(4.8); label("Blood flow rate through the circuit, Q_BFR (L/h)")               # Methods 2.5: "blood flow rate, 80 mL/min" = 4.8 L/h
-    qdia <- fixed(0.4); label("Dialysate flow rate, Q_DIA (L/h)")                               # Methods 2.5: "dialysate flow rate, 400 mL/min". The printed "mL/min" is a unit typo -- 400 mL/min = 24 L/h exceeds the PrisMax maximum dialysate rate and would be 5x the blood flow, every other flow in the same sentence is mL/h, and the deposited MoBi project stores the patient Q_DIA at mL/h scale. Read as 400 mL/h = 0.4 L/h; see the vignette Errata
+    q_dialysate <- fixed(0.4); label("Dialysate flow rate, Q_DIA (L/h)")                               # Methods 2.5: "dialysate flow rate, 400 mL/min". The printed "mL/min" is a unit typo -- 400 mL/min = 24 L/h exceeds the PrisMax maximum dialysate rate and would be 5x the blood flow, every other flow in the same sentence is mL/h, and the deposited MoBi project stores the patient Q_DIA at mL/h scale. Read as 400 mL/h = 0.4 L/h; see the vignette Errata
     q_pre_blood_pump <- fixed(0.3); label("Pre-blood pump flow rate, Q_PBP (L/h)")                          # Methods 2.5: "pre-blood pump, 300 mL/h"
-    qrep <- fixed(0.1); label("Total replacement fluid flow rate, Q_REP (L/h)")                 # Methods 2.5: "replacement fluids, 100 mL/h"
-    qpfr <- fixed(0); label("Patient fluid removal rate, Q_PFR (L/h)")                          # Methods 2.5: "patient fluid removal, 0 mL/h"
+    q_replacement_fluid <- fixed(0.1); label("Total replacement fluid flow rate, Q_REP (L/h)")                 # Methods 2.5: "replacement fluids, 100 mL/h"
+    q_fluid_removal <- fixed(0); label("Patient fluid removal rate, Q_PFR (L/h)")                          # Methods 2.5: "patient fluid removal, 0 mL/h"
     hct <- fixed(0.30); label("Hematocrit of the circulating blood (fraction)")                 # Methods 2.5: "a reservoir volume of 600 mL and hematocrit of 0.30 were used, representing the average values obtained across three replicates of ex vivo experiments"
 
     # ------------------------------------------------------------------
@@ -157,9 +159,9 @@ McKnite_2026_midazolam_crrt <- function() {
 
   model({
     # ---- 1. Derived circuit flows (Appendix S1, Equations 1-4) --------
-    qfil <- q_pre_blood_pump + qrep + qpfr                    # Eq 1: blood-to-dialysate filtration flow
-    qeff <- qdia + qfil                           # Eq 2: effluent waste flow off the machine
-    qret <- q_blood_circuit - qrep - qpfr                    # Eq 4: return-line blood flow
+    qfil <- q_pre_blood_pump + q_replacement_fluid + q_fluid_removal                    # Eq 1: blood-to-dialysate filtration flow
+    qeff <- q_dialysate + qfil                           # Eq 2: effluent waste flow off the machine
+    qret <- q_blood_circuit - q_replacement_fluid - q_fluid_removal                    # Eq 4: return-line blood flow
     # Eq 3 (Q_PR, the total fluid removal rate) is a reporting quantity that
     # does not enter any mass transfer and is therefore not carried here.
 

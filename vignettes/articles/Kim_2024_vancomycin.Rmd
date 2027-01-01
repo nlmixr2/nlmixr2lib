@@ -59,13 +59,13 @@ str(rxode2::rxode(readModelDb("Kim_2024_vancomycin"))$population)
 | `Q = theta5 * (WT/69.45)^theta6` | -- | Table 2 |
 | `V2 = theta7 * (BSA/1.80)^theta8` | -- | Table 2 |
 | `lcl` (theta1) | log(8.83 L/h) | Table 2 |
-| `e_wt_cl` (theta2) | 1.28 | Table 2 |
-| `e_age_cl` (theta3) | -0.377 | Table 2 |
+| `cov_wt_cl` (theta2) | 1.28 | Table 2 |
+| `cov_age_cl` (theta3) | -0.377 | Table 2 |
 | `lvc` (theta4) | log(12.9 L) | Table 2 |
 | `lq` (theta5) | log(20.2 L/h) | Table 2 |
-| `e_wt_q` (theta6) | 2.38 | Table 2 |
+| `cov_wt_q` (theta6) | 2.38 | Table 2 |
 | `lvp` (theta7) | log(27.4 L) | Table 2 |
-| `e_bsa_vp` (theta8) | 3.09 | Table 2 |
+| `cov_bsa_vp` (theta8) | 3.09 | Table 2 |
 | `etalcl` | log(0.0798^2 + 1) = 0.006348 | Table 2 (IIV CL 7.98%); exponential IIV model, Section 4.4 |
 | `etalvc` | fixed(log(0.474^2 + 1) = 0.2028) | Table 2 (IIV V1 47.4%, fixed); Section 2.2 |
 | `propSd` | 0.0694 | Table 2 (proportional error 6.94%) |

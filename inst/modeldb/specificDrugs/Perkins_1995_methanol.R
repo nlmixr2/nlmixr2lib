@@ -42,12 +42,7 @@ Perkins_1995_methanol <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "bl_meoh",
-    "cinh",
-    "texp",
-    "vvent"
-  )
+  paper_specific_parameters <- c("conc_inhaled_methanol", "dur_exposure", "vvent", "f_absorption_lung")
 
   compartmentData <- list(
     depot = list(analyte = "methanol", units = "mg", specimen = "administration site", verified = TRUE),
@@ -97,17 +92,17 @@ Perkins_1995_methanol <- function() {
     # Results: Ka = 2.15/h (Leaf & Zatman reanalysis, Equation 3 fit)
 
     # --- Inhalation exposure scenario (override per simulation) ---
-    phi <- fixed(0.75)
+    f_absorption_lung <- fixed(0.75)
     label("Fraction of inhaled methanol absorbed systemically (fraction)")
     # Table 2 / Discussion: phi 0.64-0.80 resting, ~0.50 exercise; 0.75 used
     # for all low/medium-dose predictions (Table 3)
     vvent <- fixed(10.5)
     label("Minute ventilation (L/min)")
     # Methods: V = 10.5 L/min for 70-kg non-exercising volunteers (refs 21,22)
-    cinh <- fixed(0)
+    conc_inhaled_methanol <- fixed(0)
     label("Inhaled methanol vapour concentration (ppm)")
     # Exposure-scenario input; 0 = no inhalation (use oral/IV dosing instead)
-    texp <- fixed(8)
+    dur_exposure <- fixed(8)
     label("Daily inhalation exposure duration (h)")
     # Methods/Results: 8-h workday exposures (Tables 2-3)
     bl_meoh <- fixed(1)
@@ -130,14 +125,14 @@ Perkins_1995_methanol <- function() {
     # Inhaled vapour concentration ppm -> mg/L of air. Ideal-gas molar volume
     # 24.45 L/mol at 25 C, 1 atm; methanol molar mass 32.04 g/mol. Validated
     # against Figure 2 and Table 3 (human column).
-    cinhAir <- cinh * 32.04 / 24.45 / 1000
+    cinhAir <- conc_inhaled_methanol * 32.04 / 24.45 / 1000
     vmin <- vvent * 60 # L/min -> L/h
 
     # Daily on/off exposure window driven by model time (handles single-day
     # and repeated 'work-week' exposures).
     tDay <- t - 24 * floor(t / 24)
-    onExp <- (tDay < texp)
-    rateInh <- phi * vmin * cinhAir * onExp # mg/h absorbed during exposure
+    onExp <- (tDay < dur_exposure)
+    rateInh <- f_absorption_lung * vmin * cinhAir * onExp # mg/h absorbed during exposure
 
     # --- States (methanol amounts, mg) ---
     central(0) <- bl_meoh * vc # start at endogenous background

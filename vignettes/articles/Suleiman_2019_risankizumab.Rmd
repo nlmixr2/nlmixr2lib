@@ -79,7 +79,7 @@ file; the table below collects them in one place.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `WT` (kg) | `WT` (kg; per `covariate-columns.md`) |
+| `WT` (kg) | `WT` (kg; per `data-raw/registers/covariates/`) |
 | `ALB` (g/L) | `ALB` (g/L) |
 | `CREAT` (umol/L) | `CREAT` (umol/L; canonical) |
 | `hs-CRP` (mg/L) | `CRP` (mg/L; canonical general-scope; hs-CRP assay documented in `covariateData[[CRP]]`) |

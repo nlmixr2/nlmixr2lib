@@ -152,7 +152,7 @@ Courlet_2022_palbociclib_anc <- function() {
     # Section 3.2.2: the estimate (8.8 ng/mL) was unreliable, so EC50 was fixed
     # to the literature value of reference 19.
     lec50 <- fixed(log(40.1)); label("EC50: palbociclib concentration giving half of Emax (ng/mL)") # Table 2: EC50 = 40.1 ng/mL, FIX
-    lgamma <- log(0.13); label("gamma: feedback exponent on (Base / ANC) (unitless)") # Table 2: gamma = 0.13 (RSE 9%)
+    lpow_feedback <- log(0.13); label("gamma: feedback exponent on (Base / ANC) (unitless)") # Table 2: gamma = 0.13 (RSE 9%)
 
     # ---- IIV: exponential (Section 2.3.1); CV% converted with omega^2 = log(CV^2 + 1) ----
     etalka ~ 0.94098 # Table 2: omega ka = 125% CV -> log(1.25^2 + 1) = 0.94098
@@ -198,7 +198,7 @@ Courlet_2022_palbociclib_anc <- function() {
     mtt <- exp(lmtt + etalmtt)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     # Section 2.3.2 and Figure 1: ktr = (n + 1) / MTT with n = 3 transit
     # compartments, and kprol = ktr = kcirc.
     ktr <- 4 / mtt
@@ -207,7 +207,7 @@ Courlet_2022_palbociclib_anc <- function() {
     # Equation 2: E_palbo = Emax * C / (EC50 + C), acting on the proliferation
     # compartment; feedback (Base / Circ_t)^gamma.
     edrug <- emax * Cc / (ec50 + Cc)
-    feed <- (circ0 / circ)^gamma
+    feed <- (circ0 / circ)^pow_feedback
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

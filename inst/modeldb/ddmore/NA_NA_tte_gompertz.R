@@ -72,9 +72,9 @@ NA_NA_tte_gompertz <- function() {
     # rescalings (lam/1000, coef_neut/10000, coef_age/100); the rescalings
     # are kept inside model() so that ini() values match the .lst FINAL
     # THETA values one-to-one.
-    llam_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda; .mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard (1e-3/day)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
-    e_neut_ev1 <- -1.56;     label("Event 1 hazard log-linear coefficient on (NEUT - 4133)/mm^3; .mod TH2; rescaled to coef/10000 inside model() (1e-4*mm^3)")        # Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00
-    e_age_ev1  <- 3.20;      label("Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/100 inside model() (1e-2/year)")           # Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00
+    lhaz_base_ev1   <- log(2.80); label("Event 1 baseline-rate scale parameter, lambda; .mod TH1; rescaled to lam/1000 inside model() to give a 1/day hazard (1e-3/day)")  # Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00
+    cov_neut_ev1 <- -1.56;     label("Event 1 hazard log-linear coefficient on (NEUT - 4133)/mm^3; .mod TH2; rescaled to coef/10000 inside model() (1e-4*mm^3)")        # Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00
+    cov_age_ev1  <- 3.20;      label("Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/100 inside model() (1e-2/year)")           # Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00
 
     # No IIV. Source NONMEM run wires ETA(1) on lam with `$OMEGA 0 FIX`
     # (Output_simulated_runEV1_201.res FINAL OMEGA(1,1) = 0 FIXED); the
@@ -93,12 +93,12 @@ NA_NA_tte_gompertz <- function() {
     # $PK / $DES blocks (`LamC = Lam/1000`, `EXP((TH2/10000)*(NEUT-4133))`,
     # `EXP((TH3/100)*(AGE-55))`). Preserved here so ini() values match the
     # .lst FINAL THETA values directly.
-    lam   <- exp(llam_ev1)
+    lam   <- exp(lhaz_base_ev1)
     lam_c <- lam / 1000
 
     # Covariate effect on the hazard (centred-deviation form, multiplicative).
-    val <- exp((e_neut_ev1 / 10000) * (NEUT - 4133)) *
-      exp((e_age_ev1 / 100) * (AGE - 55))
+    val <- exp((cov_neut_ev1 / 10000) * (NEUT - 4133)) *
+      exp((cov_age_ev1 / 100) * (AGE - 55))
 
     # Effective hazard. The .mod $PROBLEM names this "Gompertz" but the
     # equation has no `exp(alpha*t)` factor, so the realised hazard is

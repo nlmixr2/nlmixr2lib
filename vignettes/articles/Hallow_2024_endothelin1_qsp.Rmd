@@ -98,13 +98,13 @@ parameter and equation provenance, including units.
 | `ece_hunter` (`[ECE]`, Hunter) | `98` | `nmol/L` | Estimated (4.6% RSE) | Table 1; default reference study |
 | `ece_parker` (`[ECE]`, Parker) | `162.6` | `nmol/L` | Estimated (2.5% RSE) | Table 1; selected via `STUDY_PARKER1999 = 1` |
 | `ece_kaasjager` (`[ECE]`, Kaasjager) | `27` | `nmol/L` | Estimated (10.7% RSE) | Table 1; selected via `STUDY_KAASJAGER1997 = 1` |
-| `rtot_p` (`Rtot,p`) | `460` | `pmol/L` | Estimated (1.2% RSE) | Table 1 (`Rtot_cent` in RxODE code) |
-| `fb_t` (`fB,t`) | `0.65` | `fraction` | Estimated (11% RSE) | Table 1 (`ETB_internalization_fraction`) |
-| `fb_p` (`fB,c`) | `0.8` | `fraction` | Estimated (15% RSE) | Table 1 (`ETB_internalization_fraction_cent`) |
-| `kia` (`Kia`) | `1` | `nmol/L` | Fixed (default) | Section 3.3.1 & RxODE code; override per drug |
-| `kib` (`Kib`) | `1` | `nmol/L` | Fixed (default) | RxODE code default; override per drug |
+| `receptor_p_total` (`Rtot,p`) | `460` | `pmol/L` | Estimated (1.2% RSE) | Table 1 (`Rtot_cent` in RxODE code) |
+| `f_etb_receptor_tissue` (`fB,t`) | `0.65` | `fraction` | Estimated (11% RSE) | Table 1 (`ETB_internalization_fraction`) |
+| `f_etb_receptor_plasma` (`fB,c`) | `0.8` | `fraction` | Estimated (15% RSE) | Table 1 (`ETB_internalization_fraction_cent`) |
+| `ki_antagonist_eta_receptor` (`Kia`) | `1` | `nmol/L` | Fixed (default) | Section 3.3.1 & RxODE code; override per drug |
+| `ki_antagonist_etb_receptor` (`Kib`) | `1` | `nmol/L` | Fixed (default) | RxODE code default; override per drug |
 | `k_era_t` (`C_Ib_peri`) | `1` | `1/min` | Fixed (default) | RxODE code default (`0.05 /min` for delayed BQ788 arm in Figure 3A) |
-| `prod_biget`, `et1_t0`, `rtot_t` | Derived | `pmol/min`, `pmol/L`, `pmol/L` | Steady-state constraints | Equations 10-12 and authors' `calcNomParams.R` |
+| `prod_biget`, `et1_t0`, `receptor_t_total` | Derived | `pmol/min`, `pmol/L`, `pmol/L` | Steady-state constraints | Equations 10-12 and authors' `calcNomParams.R` |
 | Cubic free `[ET1]` solution | Algebraic | `pmol/L` | Quasi-equilibrium | Equations 19-23; Supplement 1 Equations A1-A16; `modelfile.R` |
 | `d/dt(big_et)`, `d/dt(et1_tot_t)`, `d/dt(et1_tot_p)` | ODE | `pmol/min` | Mass balance | Equations 1, 17, 18 and `modelfile.R` |
 | `d/dt(et1_tot_p_lab)`, `d/dt(et1_tot_t_lab)` | ODE | `pmol/min` | Tracer mass balance | Section 2.2 (Parker 1999) and `modelfile.R` |
@@ -147,19 +147,19 @@ without drift over 24 hours (1440 min).
 ss_events <- dplyr::bind_rows(
   tibble::tibble(
     id = 1L, study = "Hunter 2017 (default)",
-    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   ),
   tibble::tibble(
     id = 2L, study = "Parker 1999",
-    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
   ),
   tibble::tibble(
     id = 3L, study = "Kaasjager 1997",
-    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
   )
@@ -177,7 +177,7 @@ ss_summary <- ss_sim |>
   dplyr::summarise(
     ece_nm = first(ece_nm),
     prod_biget = first(prod_biget),
-    rtot_t = first(rtot_t),
+    receptor_t_total = first(receptor_t_total),
     max_drift_cc = max(abs(Cc - 3.2)),
     max_drift_et1_t = max(abs(et1_t - et1_t[1])),
     max_drift_biget = max(abs(c_biget - 0.93)),
@@ -196,7 +196,7 @@ ss_summary |>
     "Study switch" = study,
     "[ECE] (nmol/L)" = ece_nm,
     "Prod_BigET (pmol/min)" = prod_biget,
-    "Rtot,t (pmol/L)" = rtot_t,
+    "Rtot,t (pmol/L)" = receptor_t_total,
     "Max |Cc - 3.2| (pmol/L)" = max_drift_cc,
     "Max |ET1t - ET1t0| (pmol/L)" = max_drift_et1_t,
     "Max |BigET - 0.93| (pmol/L)" = max_drift_biget
@@ -208,9 +208,9 @@ ss_summary |>
 ## 2. Perturbation-recovery check
 
 Displacing the system away from equilibrium -- either upward via an acute IV
-bolus of unlabeled ET-1 into `et1_tot_p` (`+500 pmol`, nearly doubling total
+bolus of unlabeled ET-1 into `et1_p_total` (`+500 pmol`, nearly doubling total
 plasma ET-1) or via an acute Big ET-1 bolus into `big_et` (`+500 pmol`), or
-downward by initializing `et1_tot_p` at half its baseline amount -- must return
+downward by initializing `et1_p_total` at half its baseline amount -- must return
 smoothly to the unique baseline steady state (`Cc = 3.20 pmol/L`,
 `et1_t = 88.90 pmol/L`).
 
@@ -220,13 +220,13 @@ t_rec <- c(seq(0, 60, by = 1), seq(70, 1440, by = 20))
 ev_up_et1 <- dplyr::bind_rows(
   tibble::tibble(
     id = 1L, scenario = "Plasma ET-1 bolus (+500 pmol)",
-    time = 0, evid = 1L, amt = 500, cmt = "et1_tot_p",
+    time = 0, evid = 1L, amt = 500, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   ),
   tibble::tibble(
     id = 1L, scenario = "Plasma ET-1 bolus (+500 pmol)",
-    time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = t_rec, evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   ),
@@ -238,7 +238,7 @@ ev_up_et1 <- dplyr::bind_rows(
   ),
   tibble::tibble(
     id = 2L, scenario = "Big ET-1 bolus (+500 pmol)",
-    time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = t_rec, evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
@@ -254,12 +254,12 @@ sim_up <- rxode2::rxSolve(
 # Downward perturbation: scale baseline plasma and tissue ET-1 states to 50%
 ui_low <- ui |>
   rxode2::model({
-    et1_tot_p(0) <- 0.5 * et1_tot_p0 * vc
-    et1_tot_t(0) <- 0.5 * et1_tot_t0 * vp
+    et1_p_total(0) <- 0.5 * et1_p_total0 * vc
+    et1_t_total(0) <- 0.5 * et1_t_total0 * vp
   })
 ev_low <- tibble::tibble(
   id = 3L, scenario = "50% initial ET-1 depletion",
-  time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+  time = t_rec, evid = 0L, amt = 0, cmt = "et1_p_total",
   CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
   STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
 )
@@ -324,8 +324,8 @@ flux_tbl <- tibble::tibble(
     b0$et1_prod_from_biget,
     b0$q_tp * b0$et1_t + b0$et1_etb_int_t + b0$et1_eta_int_t,
     b0$q_pt * b0$Cc + b0$et1_etb_int_p + b0$et1_eta_int_p,
-    b0$c_et1_tot_p,
-    b0$c_et1_tot_t
+    b0$c_et1_p_total,
+    b0$c_et1_t_total
   ),
   Residual = Inflow_or_LHS - Outflow_or_RHS,
   Units = c("pmol/min", "pmol/min", "pmol/min", "pmol/L", "pmol/L")
@@ -348,11 +348,11 @@ flux_tbl |>
 
 Panel A simulates the Parker et al. (1999) radiolabeled ET-1 bolus infusion
 (`STUDY_PARKER1999 = 1`, trace `0.0001 pmol` infused over 5 min into
-`et1_tot_p_lab`, normalized to peak). Panel B simulates the Hunter et al.
+`et1_p_lab_total`, normalized to peak). Panel B simulates the Hunter et al.
 (2017) graded Big ET-1 infusion (`0.75`, `15`, and `300 pmol/min` for 30 min
 each into `big_et`). Panel C simulates the Kaasjager et al. (1997) ascending
 ET-1 infusion (`STUDY_KAASJAGER1997 = 1`, `0.5`, `1.0`, and `2.0 ng/kg/min` for
-60 min each into `et1_tot_p`, using `MW = 2491.9 g/mol` and `77 kg` body
+60 min each into `et1_p_total`, using `MW = 2491.9 g/mol` and `77 kg` body
 weight as in the authors' script).
 
 ```{r figure-2, fig.height = 8.5}
@@ -361,13 +361,13 @@ dose_parker <- 0.0001
 ev_parker <- dplyr::bind_rows(
   tibble::tibble(
     id = 1L, time = 0, evid = 1L, amt = dose_parker, rate = dose_parker / 5,
-    cmt = "et1_tot_p_lab",
+    cmt = "et1_p_lab_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
   ),
   tibble::tibble(
     id = 1L, time = seq(0, 100, by = 0.5), evid = 0L, amt = 0, rate = 0,
-    cmt = "et1_tot_p",
+    cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
   )
@@ -391,7 +391,7 @@ ev_hunter <- dplyr::bind_rows(
   ),
   tibble::tibble(
     id = 2L, time = seq(0, 180, by = 1), evid = 0L, amt = 0, rate = 0,
-    cmt = "et1_tot_p",
+    cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
@@ -410,13 +410,13 @@ ev_kaas <- dplyr::bind_rows(
   tibble::tibble(
     id = 3L, time = c(0, 60, 120), evid = 1L,
     amt = c(r_kaas, 2 * r_kaas, 4 * r_kaas) * 60,
-    rate = c(r_kaas, 2 * r_kaas, 4 * r_kaas), cmt = "et1_tot_p",
+    rate = c(r_kaas, 2 * r_kaas, 4 * r_kaas), cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
   ),
   tibble::tibble(
     id = 3L, time = seq(0, 240, by = 1), evid = 0L, amt = 0, rate = 0,
-    cmt = "et1_tot_p",
+    cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
   )
@@ -474,13 +474,13 @@ t_bohm <- seq(0, 50, by = 0.5)
 make_bohm_ev <- function(arm_label, id_val, i_vec) {
   obs <- tibble::tibble(
     id = id_val, arm = arm_label, time = t_bohm, evid = 0L, amt = 0, rate = 0,
-    cmt = "et1_tot_p",
+    cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = i_vec,
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
   dose <- tibble::tibble(
     id = id_val, arm = arm_label, time = 30, evid = 1L, amt = 4 * 77 * 20,
-    rate = 4 * 77, cmt = "et1_tot_p",
+    rate = 4 * 77, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = i_vec[t_bohm == 30],
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
@@ -501,21 +501,21 @@ sim_pbo <- rxode2::rxSolve(
 if (is.null(sim_pbo$id)) sim_pbo$id <- 1L
 
 sim_bq123 <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 0.78, kib = 24300),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 0.78, ki_antagonist_etb_receptor = 24300),
   make_bohm_ev("BQ123 (ETA antagonist)", 2L, i_bq123),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 if (is.null(sim_bq123$id)) sim_bq123$id <- 2L
 
 sim_bq788 <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1000, kib = 9.8),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1000, ki_antagonist_etb_receptor = 9.8),
   make_bohm_ev("BQ788 (ETB antagonist)", 3L, i_bq788),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 if (is.null(sim_bq788$id)) sim_bq788$id <- 3L
 
 sim_bq788_del <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1000, kib = 9.8, k_era_t = 0.05),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1000, ki_antagonist_etb_receptor = 9.8, k_era_t = 0.05),
   make_bohm_ev("BQ788 delayed (k_era_t = 0.05/min)", 4L, i_bq788),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
@@ -589,7 +589,7 @@ concs_f4 <- 10^seq(-3, 5, length.out = 33)
 ev_f4 <- dplyr::bind_rows(lapply(seq_along(concs_f4), function(i) {
   tibble::tibble(
     id = i, conc_ratio = concs_f4[i],
-    time = c(0, 1440), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = c(0, 1440), evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = concs_f4[i],
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
@@ -597,7 +597,7 @@ ev_f4 <- dplyr::bind_rows(lapply(seq_along(concs_f4), function(i) {
 stopifnot(!anyDuplicated(unique(ev_f4[, c("id", "time", "evid")])))
 
 s4a <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1, kib = 1e20),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = 1e20),
   events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
 ) |>
   as.data.frame() |>
@@ -605,7 +605,7 @@ s4a <- rxode2::rxSolve(
   dplyr::mutate(panel = "A: Selective ETA Antagonism (Kia = 1, Kib = 1e20 nM)")
 
 s4b <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1e20, kib = 1),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1e20, ki_antagonist_etb_receptor = 1),
   events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
 ) |>
   as.data.frame() |>
@@ -681,7 +681,7 @@ sels_f5 <- 10^seq(-4, 4, by = 1)
 ev_sweep <- dplyr::bind_rows(lapply(seq_along(concs_f5), function(i) {
   tibble::tibble(
     id = i, conc_kia = concs_f5[i],
-    time = c(0, 120), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    time = c(0, 120), evid = 0L, amt = 0, cmt = "et1_p_total",
     CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = concs_f5[i],
     STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
   )
@@ -690,7 +690,7 @@ stopifnot(!anyDuplicated(unique(ev_sweep[, c("id", "time", "evid")])))
 
 f5_df <- dplyr::bind_rows(lapply(sels_f5, function(sel) {
   rxode2::rxSolve(
-    ui |> rxode2::ini(kia = 1, kib = sel),
+    ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = sel),
     events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
   ) |>
     as.data.frame() |>
@@ -726,7 +726,7 @@ era_table <- tibble::tibble(
 
 f6_df <- dplyr::bind_rows(lapply(seq_len(nrow(era_table)), function(k) {
   rxode2::rxSolve(
-    ui |> rxode2::ini(kia = 1, kib = era_table$sel[k]),
+    ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = era_table$sel[k]),
     events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
   ) |>
     as.data.frame() |>
@@ -776,7 +776,7 @@ ggplot(f6_df, aes(x = conc_kia, y = et1_etb_p, colour = drug)) +
   (0.6x Hunter). Following the authors' code structure, the packaged model
   encodes all three fitted `[ECE]` values (Hunter 98 nmol/L as default, Parker
   and Kaasjager via `STUDY_PARKER1999` and `STUDY_KAASJAGER1997`) and derives
-  `prod_biget`, `et1_t0`, and `rtot_t` dynamically from steady state.
+  `prod_biget`, `et1_t0`, and `receptor_t_total` dynamically from steady state.
 - **Table 1 `[ET1]t(0)` label:** Table 1 describes `[ET1]t(0) = 88.3 pmol/L` as
   "Total (bound and unbound) concentration of ET-1, initial condition".
   Equation 11 and `calcNomParams.R` show that `88.9 pmol/L` is the baseline

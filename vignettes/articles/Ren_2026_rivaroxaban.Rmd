@@ -64,11 +64,11 @@ tibble::tribble(
   "`lka`",         "1.25 1/h", "Table 2, Ka (estimated, CV 13.5%)",
   "`lvc`",         "53.0 L",   "Table 2, V/F (CV 3.91%)",
   "`lcl`",         "6.13 L/h", "Table 2, CL/F (CV 3.18%)",
-  "`e_age_vc`",    "-0.231",   "Table 2 and Equation 13 (bootstrap -0.391 to -0.070)",
-  "`e_crcl_cl`",   "0.270",    "Table 2 and Equation 14 (bootstrap 0.142 to 0.391)",
+  "`cov_age_vc`",    "-0.231",   "Table 2 and Equation 13 (bootstrap -0.391 to -0.070)",
+  "`cov_crcl_cl`",   "0.270",    "Table 2 and Equation 14 (bootstrap 0.142 to 0.391)",
   "`lrbase`",      "11.3 s",   "Table 3, Baseline (CV 0.711%)",
   "`lslope`",      "0.0184 s per ug/L", "Table 3, Equation 15 and Table 5 (see Errata)",
-  "`e_alt_slope`", "-0.201",   "Table 3 and Equation 15 (bootstrap -0.305 to -0.100)",
+  "`cov_alt_slope`", "-0.201",   "Table 3 and Equation 15 (bootstrap -0.305 to -0.100)",
   "`etalvc`",      "CV 12.5%", "Table 2, interindividual variability on V/F",
   "`etalcl`",      "CV 14.6%", "Table 2, interindividual variability on CL/F",
   "`etalrbase`",   "CV 0.242%", "Table 3, interindividual variability on Baseline",
@@ -640,7 +640,7 @@ than at a transcription error in `CL/F`. No parameter was tuned to close it.
   published slopes for other cohorts in Table 5.
 
 * **Two covariate exponents are negative, and the minus signs are easy to
-  lose.** `e_age_vc = -0.231` and `e_alt_slope = -0.201` are printed with a
+  lose.** `cov_age_vc = -0.231` and `cov_alt_slope = -0.201` are printed with a
   U+2212 minus in the Elsevier PDF, which some text extractors drop (a
   plain-text extraction of the PDF renders both Table 2 and Table 3 with bare
   positive values). The signs are confirmed three ways in

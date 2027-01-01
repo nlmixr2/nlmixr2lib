@@ -17,5 +17,14 @@ notes: Destination-compartment member of the `vmax_<process>` / `km_<process>` d
   model with saturable distribution into a second peripheral compartment extends cleanly
   to `lvmax_peripheral2` / `lkm_peripheral2`. Distinct from bare `lvmax` (Michaelis-Menten
   elimination from central) and `ltmax_abs` (saturable absorption from depot).
+former_names:
+- name: ltmax
+  now: lvmax_peripheral1
+  models: 1
+  step: one-meaning
+- name: lvmtr
+  now: lvmax_peripheral1
+  models: 3
+  step: grandfathered-list
 gloss: canonical maximum rate of saturable central-to-peripheral1 distribution
 section: Paper-named mechanistic parameters

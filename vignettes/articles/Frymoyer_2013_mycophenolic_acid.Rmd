@@ -66,7 +66,7 @@ below collects them in one place for review.
 | `lq` (Q intercompartmental clearance) | 541 L/h | Table 3 (RSE 13.1 %) |
 | `lvp` (V_peripheral) | 6140 L | Table 3 (RSE 21.0 %) |
 | `lfdepot` (F oral bioavailability) | 0.560 | Table 3 (RSE 7.4 %) |
-| `e_crcl_cl` (CRCL power exponent on CL) | 0.207 | Table 3 d (RSE 39.3 %); Results "Final population PK model" CL = 1610 * (CLcr/86)^0.207 |
+| `cov_crcl_cl` (CRCL power exponent on CL) | 0.207 | Table 3 d (RSE 39.3 %); Results "Final population PK model" CL = 1610 * (CLcr/86)^0.207 |
 | Absorption mixture: P1 (no delay) 0.91, P2 (delayed) 0.09 | structural | Methods "Population PK model building" paragraph 2; Table 3 P1, P2 |
 | `ltlag` (lag time for Group 2 / P2) | 1.96 h | Table 3 ALAG_P2 (RSE 1.4 %) |
 | Lag time for Group 1 / P1 | 0 (fixed) | Table 3 "ALAG_P1, lag time for population without delayed absorption (h) -- 0, fixed" |

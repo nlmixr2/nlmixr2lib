@@ -54,15 +54,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     "urine",
     "urineex"
   )
-  paper_specific_parameters <- c(
-    "ga",
-    "gd",
-    "gku",
-    "gw0",
-    "jmax",
-    "qbile",
-    "t0"
-  )
+  paper_specific_parameters <- c("dshape", "qbile", "age_study_start")
 
   compartmentData <- list(
     lumen = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -127,7 +119,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 cattle BP = 0.45 (Ehresman et al. 2007)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 cattle fup = 0.006 (Lobell and Sivarajah 2003)
     cl_glomerular_filtration  <- fixed(0.13)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 cattle CLrenal = 0.13 (Murayama et al. 2014)
-    jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 cattle Jmaxinvivo = 4163, 'Fitted'
+    vmax_reab     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 cattle Jmaxinvivo = 4163, 'Fitted'
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 cattle Km = 24.27, 'Fitted'
 
     # --- Tissue:plasma partition coefficients (Table 1, beef cattle) -----
@@ -170,11 +162,11 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # the age t0 (days) chosen externally so Growth(t0) equals the study-start
     # body weight (root of Growth(t0) - BWstudy). Override t0 per study
     # through rxSolve(params = ...).
-    ga       <- fixed(714)    ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 cattle A = 714 (Inauen et al. 2025)
-    gw0      <- fixed(38)     ; label("Richards birth weight W0 (kg)")                           # Table 1 cattle W0 = 38 (Inauen et al. 2025)
-    gku      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
-    gd       <- fixed(0.67)   ; label("Richards shape parameter d (unitless)")                   # Table 1 cattle d = 0.67 (Inauen et al. 2025)
-    t0       <- fixed(320.30) ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 329 kg (Lupton et al. 2014 study start; Table S5 estimated age 320 d)
+    bwmax       <- fixed(714)    ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 cattle A = 714 (Inauen et al. 2025)
+    bw0      <- fixed(38)     ; label("Richards birth weight W0 (kg)")                           # Table 1 cattle W0 = 38 (Inauen et al. 2025)
+    kgrow_max_relative      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
+    dshape       <- fixed(0.67)   ; label("Richards shape parameter d (unitless)")                   # Table 1 cattle d = 0.67 (Inauen et al. 2025)
+    age_study_start       <- fixed(320.30) ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 329 kg (Lupton et al. 2014 study start; Table S5 estimated age 320 d)
   })
 
   model({
@@ -193,9 +185,9 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # Body weight (kg) along the unified Richards curve, evaluated at the
     # animal's absolute age t0 + t (days). Table S1 defines all physiological
     # quantities as fixed fractions of this time-varying body weight.
-    tday <- t0 + time / 24
-    bw <- ga * (1 + ((gw0 / ga)^(1 - gd) - 1) *
-      exp(-gku * tday / gd^(gd / (1 - gd))))^(1 / (1 - gd))
+    tday <- age_study_start + time / 24
+    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
+      exp(-kgrow_max_relative * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw
@@ -252,7 +244,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
 
     vurine <- q_urine * 1
     curine <- urine / vurine
-    reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
+    reabs <- vmax_reab / (km + curine) * curine * (bw / 70)^0.75
 
     # Mass-balance ODE system (Table S1). Oral exposure enters lumen.
     d/dt(lumen)   <- -ka * lumen + qbileabs * cvliver

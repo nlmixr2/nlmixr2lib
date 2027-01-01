@@ -1,5 +1,5 @@
 Zhu_2023_omalizumab_pediatric <- function() {
-  description <- "Population pharmacodynamic indirect-response (IDR Type IV) model for forced expiratory volume in 1 second (FEV1, percent predicted on a 0-1 fractional scale) driven by serum free IgE in pediatric patients (6-11 years) with moderate to severe persistent inadequately controlled allergic asthma treated with omalizumab (Zhu 2023). PD-only -- free IgE concentration enters as the exogenous time-varying covariate IGE_FREE (per-FEV1-observation interpolated value, ng/mL). Adapted from the adult/adolescent IgE-FEV1 model (Lowe et al. 2009) with simplifications for the sparser pediatric data: observed baseline FEV1 per subject, common IIV magnitude on Imax and FEV1max, and Hill coefficient gamma fixed at 9. The estimated IC50 in pediatrics (39.4 ng/mL) is higher than in adults/adolescents (19.8 ng/mL); the model still supports the 25 ng/mL free IgE target underpinning the Xolair dosing table."
+  description <- "Population pharmacodynamic indirect-response (IDR Type IV) model for forced expiratory volume in 1 second (FEV1, percent predicted on a 0-1 fractional scale) driven by serum free IgE in pediatric patients (6-11 years) with moderate to severe persistent inadequately controlled allergic asthma treated with omalizumab (Zhu 2023). PD-only -- free IgE concentration enters as the exogenous time-varying covariate IGE_UNBOUND (per-FEV1-observation interpolated value, ng/mL). Adapted from the adult/adolescent IgE-FEV1 model (Lowe et al. 2009) with simplifications for the sparser pediatric data: observed baseline FEV1 per subject, common IIV magnitude on Imax and FEV1max, and Hill coefficient gamma fixed at 9. The estimated IC50 in pediatrics (39.4 ng/mL) is higher than in adults/adolescents (19.8 ng/mL); the model still supports the 25 ng/mL free IgE target underpinning the Xolair dosing table."
 
   reference <- paste(
     "Zhu R, Wang X, Anderson E, Deng M, Pivirotto S, Jin J, Kassir N, Owen R.",
@@ -13,7 +13,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
 
   units <- list(
     time = "week",
-    dosing = "n/a (PD-only model; omalizumab and free IgE PK provided externally via the IGE_FREE covariate)",
+    dosing = "n/a (PD-only model; omalizumab and free IgE PK provided externally via the IGE_UNBOUND covariate)",
     concentration = "fraction predicted (FEV1 percent predicted on the 0-1 fractional scale; multiply by 100 to display on the conventional 0-100 percent scale)"
   )
 
@@ -31,12 +31,12 @@ Zhu_2023_omalizumab_pediatric <- function() {
   )
 
   covariateData <- list(
-    IGE_FREE = list(
-      description = "Serum free IgE concentration at the FEV1 observation time. The exogenous time-varying PD driver: it enters the inhibition Hill term imax * IGE_FREE^hill / (ec50^hill + IGE_FREE^hill) to suppress steady-state FEV1pp.",
+    IGE_UNBOUND = list(
+      description = "Serum free IgE concentration at the FEV1 observation time. The exogenous time-varying PD driver: it enters the inhibition Hill term imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill) to suppress steady-state FEV1pp.",
       units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per FEV1 observation. The Zhu 2023 source paper preprocessed the IgE input as follows (Methods 'Data Used in the Population Pediatric IgE-FEV1 Model'). For omalizumab-treated subjects: total IgE at week 0 was used pretreatment (free IgE = total IgE before anti-IgE drug), assayed free IgE was used post-treatment, and the free IgE value at week 0.1 was imputed by back-extrapolation from the first post-treatment free IgE observation to capture the rapid suppression of free IgE within one day of subcutaneous omalizumab dosing. Linear (and log-linear, tested as a sensitivity analysis) interpolation between observed IgE values produced the per-FEV1-observation input value. For placebo subjects: the subject's AVERAGE total IgE over the 24-week steroid-stable period was used (constant per subject across all observation rows), because free IgE equals total IgE in the absence of anti-IgE drug. Downstream nlmixr2lib users combining this PD model with an upstream omalizumab popPK / IgE-binding model can populate IGE_FREE from the freeIgE observable of Hayashi_2007_omalizumab.R or any equivalent sequential PK source.",
+      notes = "Time-varying per FEV1 observation. The Zhu 2023 source paper preprocessed the IgE input as follows (Methods 'Data Used in the Population Pediatric IgE-FEV1 Model'). For omalizumab-treated subjects: total IgE at week 0 was used pretreatment (free IgE = total IgE before anti-IgE drug), assayed free IgE was used post-treatment, and the free IgE value at week 0.1 was imputed by back-extrapolation from the first post-treatment free IgE observation to capture the rapid suppression of free IgE within one day of subcutaneous omalizumab dosing. Linear (and log-linear, tested as a sensitivity analysis) interpolation between observed IgE values produced the per-FEV1-observation input value. For placebo subjects: the subject's AVERAGE total IgE over the 24-week steroid-stable period was used (constant per subject across all observation rows), because free IgE equals total IgE in the absence of anti-IgE drug. Downstream nlmixr2lib users combining this PD model with an upstream omalizumab popPK / IgE-binding model can populate IGE_UNBOUND from the IgE_unbound observable of Hayashi_2007_omalizumab.R or any equivalent sequential PK source.",
       source_name = "C_IgE,i(t) (paper symbol in the structural-model equation; NONMEM column name not disclosed)"
     )
   )
@@ -171,15 +171,15 @@ Zhu_2023_omalizumab_pediatric <- function() {
     # ----- Sigmoid Imax inhibition driven by serum free IgE -----
     # Paper Eq. PDF page 2 (inside the parentheses):
     #   inhibition fraction = Imax * C_IgE(t)^gamma / (IC50^gamma + C_IgE(t)^gamma)
-    # IGE_FREE is the time-varying free-IgE covariate column (ng/mL)
+    # IGE_UNBOUND is the time-varying free-IgE covariate column (ng/mL)
     # supplied per-observation by the dataset; canonical name registered
-    # in inst/references/covariate-columns.md (founding example: this
-    # model). For sequential PK-PD use, IGE_FREE is populated from an
+    # in data-raw/registers/covariates/ (founding example: this
+    # model). For sequential PK-PD use, IGE_UNBOUND is populated from an
     # upstream omalizumab popPK / binding model (Hayashi_2007_omalizumab
-    # emits freeIgE in ng/mL); for standalone use, the column carries
+    # emits IgE_unbound in ng/mL); for standalone use, the column carries
     # the interpolated assayed free-IgE values per the paper's
-    # preprocessing (see covariateData$IGE_FREE$notes).
-    inhibition <- imax * IGE_FREE^hill / (ec50^hill + IGE_FREE^hill)
+    # preprocessing (see covariateData$IGE_UNBOUND$notes).
+    inhibition <- imax * IGE_UNBOUND^hill / (ec50^hill + IGE_UNBOUND^hill)
 
     # ----- IDR Type IV ODE -----
     # Paper Eq. PDF page 2 (verbatim form):

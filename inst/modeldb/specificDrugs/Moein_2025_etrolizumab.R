@@ -209,7 +209,7 @@ Moein_2025_etrolizumab <- function() {
         "pools extensive/pancolitis with the small 'other' UC extent ",
         "group into a single 'UC not left-sided colitis' category ",
         "carrying ONE coefficient, so DISEXT_EP and DISEXT_OTHER share ",
-        "the estimate e_ucother_fdepot; expit(logit(0.743) - 0.244) = ",
+        "the estimate cov_ucother_fdepot; expit(logit(0.743) - 0.244) = ",
         "0.693, the paper's printed value. This differs from the ",
         "predecessor Moein_2022_etrolizumab, which estimated the two ",
         "extents separately (and on CL); here they are deliberately ",
@@ -357,19 +357,19 @@ Moein_2025_etrolizumab <- function() {
     # Vp. The Results prose transposes them; the table does not. See the
     # WT covariateData note and the vignette Errata.
     # ------------------------------------------------------------------
-    e_wt_cl_q  <- 0.819; label("Allometric exponent of WT on CL and Q (unitless)")                                               # Table 1 row 'Body weight on CL and Q' + footnote a: 0.819 (RSE 4.16%)
-    e_wt_vc_vp <- 0.752; label("Allometric exponent of WT on Vc and Vp (unitless)")                                              # Table 1 row 'Body weight on Vc and Vp' + footnote b: 0.752 (RSE 5.90%)
+    cov_wt_cl_q  <- 0.819; label("Allometric exponent of WT on CL and Q (unitless)")                                               # Table 1 row 'Body weight on CL and Q' + footnote a: 0.819 (RSE 4.16%)
+    cov_wt_vc_vp <- 0.752; label("Allometric exponent of WT on Vc and Vp (unitless)")                                              # Table 1 row 'Body weight on Vc and Vp' + footnote b: 0.752 (RSE 5.90%)
 
     # ------------------------------------------------------------------
     # Continuous covariate effects on CL. Table 1 footnote d gives the
     # single exponential form for all of them:
     #   CovEff = exp(theta * (Cov - Cov_ref))
     # ------------------------------------------------------------------
-    e_alb_cl   <- -0.0260;  label("Albumin effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                            # Table 1: Albumin on CL = -0.0260 (RSE 7.46%); Results '2.6% per g/L'
-    e_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))); per natural-log unit CRP (unitless)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
-    e_crcl_cl  <-  0.00202; label("GFR effect on CL, exp(theta * (CRCL - 94.9)) (1/(mL/min/1.73 m^2))")                 # Table 1: GFR on CL = 0.00202 (RSE 15.2%); Results '0.2% per mL/min/1.73 m2'
-    e_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)); per score point (unitless)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
-    e_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER); per titer unit (unitless)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
+    cov_alb_cl   <- -0.0260;  label("Albumin effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                            # Table 1: Albumin on CL = -0.0260 (RSE 7.46%); Results '2.6% per g/L'
+    cov_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))); per natural-log unit CRP (unitless)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
+    cov_crcl_cl  <-  0.00202; label("GFR effect on CL, exp(theta * (CRCL - 94.9)) (1/(mL/min/1.73 m^2))")                 # Table 1: GFR on CL = 0.00202 (RSE 15.2%); Results '0.2% per mL/min/1.73 m2'
+    cov_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)); per score point (unitless)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
+    cov_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER); per titer unit (unitless)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
 
     # ------------------------------------------------------------------
     # Categorical covariate effect on CL. Table 1 footnote g reports a
@@ -377,7 +377,7 @@ Moein_2025_etrolizumab <- function() {
     # (1 + theta) reading -- not exp(theta) -- is what reproduces the
     # printed Figure 1 ratio of 0.925 for a prior-anti-TNF patient.
     # ------------------------------------------------------------------
-    e_priortnf_cl <- 0.0586; label("Prior anti-TNF fractional change in CL vs no prior anti-TNF (fraction)")                      # Table 1: Prior anti-TNF on CL = 0.0586 (RSE 24.2%); Results 'was 5.9% higher in TNF-experienced patients'
+    cov_priortnf_cl <- 0.0586; label("Prior anti-TNF fractional change in CL vs no prior anti-TNF (fraction)")                      # Table 1: Prior anti-TNF on CL = 0.0586 (RSE 24.2%); Results 'was 5.9% higher in TNF-experienced patients'
 
     # ------------------------------------------------------------------
     # Bioavailability covariates. Table 1 footnote g: "Since covariates
@@ -386,8 +386,8 @@ Moein_2025_etrolizumab <- function() {
     #   expit(logit(0.743) - 0.244) = 0.693  (UC, not left-sided)
     #   expit(logit(0.743) - 0.314) = 0.678  (CD)
     # ------------------------------------------------------------------
-    e_ucother_fdepot <- -0.244; label("UC-not-left-sided-colitis shift in logit(F) vs UC left-sided colitis (unitless)")          # Table 1: UC not left-sided colitis on F = -0.244 (RSE 33.8%); yields F = 0.693
-    e_cd_fdepot      <- -0.314; label("Crohn's disease shift in logit(F) vs UC left-sided colitis (unitless)")                    # Table 1: CD indication on F = -0.314 (RSE 24.2%); yields F = 0.678
+    cov_ucother_fdepot <- -0.244; label("UC-not-left-sided-colitis shift in logit(F) vs UC left-sided colitis (unitless)")          # Table 1: UC not left-sided colitis on F = -0.244 (RSE 33.8%); yields F = 0.693
+    cov_cd_fdepot      <- -0.314; label("Crohn's disease shift in logit(F) vs UC left-sided colitis (unitless)")                    # Table 1: CD indication on F = -0.314 (RSE 24.2%); yields F = 0.678
 
     # NOTE: Table 1's fourth covariate family -- the phase I/II
     # fractional change of -0.230 on the OVERALL residual error -- has
@@ -435,7 +435,7 @@ Moein_2025_etrolizumab <- function() {
     # ==================================================================
     # Residual error, combined additive + proportional. These are the
     # PHASE 3 (reference-stratum) magnitudes; the phase I/II stratum
-    # scales both by (1 + e_phase12_ruv), applied in model().
+    # scales both by (1 + cov_phase12_ruv), applied in model().
     # ==================================================================
     propSd <- 0.201; label("Proportional residual error in the phase 3 stratum, reported as a CV (fraction)")                        # Table 1: Proportional residual error CV = 0.201 (RSE 2.79%)
     addSd  <- 0.426; label("Additive residual error in the phase 3 stratum (ug/mL)")                                   # Table 1: Additive residual error SD = 0.426 ug/mL (RSE 10.6%)
@@ -472,22 +472,22 @@ Moein_2025_etrolizumab <- function() {
     # Covariate effects on CL: exponential for the continuous set
     # (Table 1 footnote d), fractional for the categorical one
     # (footnote g).
-    alb_cl      <- exp(e_alb_cl   * (ALB - 41))
-    crp_cl      <- exp(e_crp_cl   * (log(CRP) - log(5.47)))
-    crcl_cl     <- exp(e_crcl_cl  * (CRCL - 94.9))
-    sescd_cl    <- exp(e_sescd_cl * (SCORE_SESCD - 12))
-    adat_cl     <- exp(e_adat_cl  * ADA_TITER)
-    priortnf_cl <- 1 + e_priortnf_cl * PRIOR_TNF
+    alb_cl      <- exp(cov_alb_cl   * (ALB - 41))
+    crp_cl      <- exp(cov_crp_cl   * (log(CRP) - log(5.47)))
+    crcl_cl     <- exp(cov_crcl_cl  * (CRCL - 94.9))
+    sescd_cl    <- exp(cov_sescd_cl * (SCORE_SESCD - 12))
+    adat_cl     <- exp(cov_adat_cl  * ADA_TITER)
+    priortnf_cl <- 1 + cov_priortnf_cl * PRIOR_TNF
 
     # Individual PK parameters. Note the two distinct allometric
     # exponents and the single shared volume eta.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
       td_cl_factor * alb_cl * crp_cl * crcl_cl * sescd_cl *
       adat_cl * priortnf_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -503,8 +503,8 @@ Moein_2025_etrolizumab <- function() {
     # applies to any subject.
     f(depot) <- expit(
       logitfdepot + etalogitfdepot +
-        e_ucother_fdepot * (DISEXT_EP + DISEXT_OTHER) +
-        e_cd_fdepot * IBD_CD
+        cov_ucother_fdepot * (DISEXT_EP + DISEXT_OTHER) +
+        cov_cd_fdepot * IBD_CD
     )
 
     # Concentration: dose in mg / volume in L = mg/L = ug/mL.

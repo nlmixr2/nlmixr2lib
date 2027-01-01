@@ -89,7 +89,7 @@ Cuffari_2016_mesalamine <- function() {
     # depot 1 and depot 3 (NONMEM compartments 1 and 3, Figure S1) are depot and
     # depot2 here.
     lka <- log(0.0334); label("Absorption rate constant from depot 1, ka1 (1/h)") # Table S2: Ka1 = 0.0334 1/h (RSE 7.26%)
-    lka2 <- log(0.273); label("Absorption rate constant from depot 2 (paper depot 3), ka3 (1/h)") # Table S2: Ka3 = 0.273 1/h (RSE 19.5%)
+    lka_depot2 <- log(0.273); label("Absorption rate constant from depot 2 (paper depot 3), ka3 (1/h)") # Table S2: Ka3 = 0.273 1/h (RSE 19.5%)
     ltlag <- log(5.10); label("Absorption lag time of depot 1, ALAG1 (h)") # Table S2: ALAG1 = 5.10 h (RSE 5.34%)
     ldtlag2 <- log(15.0); label("Additional lag of depot 2 beyond ALAG1, ALAG3 (h)") # Table S2: ALAG3 = 15.0 h (RSE 1.23%); footnote 'absorption lag time from depot 3 in addition to the lag time from depot 1'
     logitfrel <- log(0.734 / (1 - 0.734)); label("Logit of the fraction of the dose absorbed from depot 1, F1 (unitless)") # Table S2: F1 = 0.734 (RSE 22.3%); logit(0.734) = 1.0157
@@ -106,8 +106,8 @@ Cuffari_2016_mesalamine <- function() {
 
     # Allometric exponents (Table S2: every clearance ~WT 0.75 FIX, both
     # volumes ~WT 1 FIX)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on every apparent clearance (unitless)") # Table S2: CLR/F, CLM/F, CLRM/F, CLNRM/F ~WT = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on both apparent central volumes (unitless)") # Table S2: Vc/F, VcM/F ~WT = 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on every apparent clearance (unitless)") # Table S2: CLR/F, CLM/F, CLRM/F, CLNRM/F ~WT = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on both apparent central volumes (unitless)") # Table S2: Vc/F, VcM/F ~WT = 1 FIX
 
     # Inter-individual variability: Table S2 omega^2 column (the CV% column is
     # sqrt(omega^2) x 100 for every row).
@@ -118,7 +118,7 @@ Cuffari_2016_mesalamine <- function() {
     etalcl_nonrenal_ac5asa ~ 0.0823 # Table S2: omega2 CLNRM = 0.0823 (CV 28.7%)
     etalvc_ac5asa ~ fixed(0.0225) # Table S2: omega2 VcM = 0.0225 FIX (CV 15.0%)
     etalka ~ 2.72 # Table S2: omega2 Ka1 = 2.72 (CV 165%)
-    etalka2 ~ 1.87 # Table S2: omega2 Ka3 = 1.87 (CV 137%)
+    etalka_depot2 ~ 1.87 # Table S2: omega2 Ka3 = 1.87 (CV 137%)
     etaltlag ~ 0.256 # Table S2: omega2 ALAG1 = 0.256 (CV 50.6%)
     etaldtlag2 ~ fixed(0.0225) # Table S2: omega2 ALAG3 = 0.0225 FIX (CV 15.0%)
     etalogitfrel ~ 0.662 # Table S2: omega2 F1 = 0.662 (CV 81.4%); applied on the logit scale, see vignette Assumptions
@@ -133,7 +133,7 @@ Cuffari_2016_mesalamine <- function() {
   model({
     # ---- Absorption ------------------------------------------------
     ka <- exp(lka + etalka)
-    ka2 <- exp(lka2 + etalka2)
+    ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     tlag <- exp(ltlag + etaltlag)
     dtlag2 <- exp(ldtlag2 + etaldtlag2)
     tlag2 <- tlag + dtlag2
@@ -141,12 +141,12 @@ Cuffari_2016_mesalamine <- function() {
     frel <- expit(logitfrel_ind)
 
     # ---- Disposition (allometric, 70 kg reference) -----------------
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^e_wt_cl
-    cl_met <- exp(lcl_met + etalcl_met) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl_renal_ac5asa <- exp(lcl_renal_ac5asa + etalcl_renal_ac5asa) * (WT / 70)^e_wt_cl
-    cl_nonrenal_ac5asa <- exp(lcl_nonrenal_ac5asa + etalcl_nonrenal_ac5asa) * (WT / 70)^e_wt_cl
-    vc_ac5asa <- exp(lvc_ac5asa + etalvc_ac5asa) * (WT / 70)^e_wt_vc
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^cov_wt_cl
+    cl_met <- exp(lcl_met + etalcl_met) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl_renal_ac5asa <- exp(lcl_renal_ac5asa + etalcl_renal_ac5asa) * (WT / 70)^cov_wt_cl
+    cl_nonrenal_ac5asa <- exp(lcl_nonrenal_ac5asa + etalcl_nonrenal_ac5asa) * (WT / 70)^cov_wt_cl
+    vc_ac5asa <- exp(lvc_ac5asa + etalvc_ac5asa) * (WT / 70)^cov_wt_vc
 
     # Ac-5-ASA states are carried in mg of Ac-5-ASA. Each mg of 5-ASA
     # acetylated forms 195.15 / 153.14 mg of Ac-5-ASA (molecular weights from
@@ -160,8 +160,8 @@ Cuffari_2016_mesalamine <- function() {
 
     # ---- ODE system (Figure S1) ------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- -ka2 * depot2
-    d/dt(central) <- ka * depot + ka2 * depot2 - (kel_renal + kel_met) * central
+    d/dt(depot2) <- -ka_depot2 * depot2
+    d/dt(central) <- ka * depot + ka_depot2 * depot2 - (kel_renal + kel_met) * central
     d/dt(urine) <- kel_renal * central
     d/dt(central_ac5asa) <- mwr_ac5asa * kel_met * central -
       (kel_renal_ac5asa + kel_nonren_ac5asa) * central_ac5asa

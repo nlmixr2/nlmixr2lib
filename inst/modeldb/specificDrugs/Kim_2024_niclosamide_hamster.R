@@ -30,7 +30,7 @@ Kim_2024_niclosamide_hamster <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot", "depot2")
 
-  paper_specific_parameters <- c("lfdepot2")
+  paper_specific_parameters <- c("lfdepot2", "lpow_lung")
 
   compartmentData <- list(
     depot = list(analyte = "niclosamide", units = "mg", specimen = "plasma", verified = TRUE),
@@ -84,8 +84,8 @@ Kim_2024_niclosamide_hamster <- function() {
     # WB = 1 - exp(-(time / lambda)^gamma)).
     lka <- log(0.042); label("Fast first-order absorption rate constant (1/h)") # Table 2: K A1 = 0.042 1/h (RSE 2.89%)
     lkamax <- log(0.002); label("Slow absorption rate constant reached once the Weibull switch is fully on (1/h)") # Table 2: K A2 = 0.002 1/h (RSE 16.0%)
-    lra <- log(1 / 155.80); label("Weibull time-scale of the slow-absorption switch, 1/lambda (1/h)") # Table 2: Lambda = 155.80 h (RSE 4.93%); ra = 1/lambda
-    lgam1 <- log(7.199); label("Weibull shape of the slow-absorption switch (unitless)") # Table 2: Gamma = 7.199 (RSE 5.70%)
+    lrate_weibull <- log(1 / 155.80); label("Weibull time-scale of the slow-absorption switch, 1/lambda (1/h)") # Table 2: Lambda = 155.80 h (RSE 4.93%); ra = 1/lambda
+    lshape_weibull <- log(7.199); label("Weibull shape of the slow-absorption switch (unitless)") # Table 2: Gamma = 7.199 (RSE 5.70%)
     lfdepot2 <- log(0.430); label("Fraction of the dose entering the slow (Weibull) depot (fraction)") # Table 2: F = 0.430 (RSE 39%)
 
     # IIV: Table 2 'Interindividual variability', read as exponential-model
@@ -111,8 +111,8 @@ Kim_2024_niclosamide_hamster <- function() {
     pow_lung <- exp(lpow_lung)
     ka <- exp(lka)
     kamax <- exp(lkamax)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     # Exponential IIV on a fraction can exceed 1 (about 2% of animals at
     # omega^2 = 0.169); capped at 1 so the fast-depot fraction never goes
     # negative.
@@ -124,7 +124,7 @@ Kim_2024_niclosamide_hamster <- function() {
 
     # Weibull switch on the slow depot, a function of time since the dose
     # (Figure 1, WB = 1 - exp(-(time / lambda)^gamma)).
-    ka2 <- kamax * (1 - exp(-(ra * t)^gam1))
+    ka2 <- kamax * (1 - exp(-(rate_weibull * t)^shape_weibull))
 
     # Concentrations in ng/mL (= ug/L) from amounts in mg and volumes in L.
     Cc <- 1000 * central / vc

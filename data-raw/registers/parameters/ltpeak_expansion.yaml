@@ -1,0 +1,17 @@
+names:
+- ltpeak_expansion
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ltpeak_expansion: Log scale. Time of maximal cell expansion (CAR-T cellular kinetics).
+example_models:
+- Bian_2026_cd19cart_il6kd.R
+- Mu_2022_equecabtageneAutoleucel.R
+- Mu_2022_equecabtageneAutoleucel_comedication.R
+former_names:
+- name: ltmax
+  now: ltpeak_expansion
+  models: 3
+  step: grandfathered-list
+gloss: time of peak cell expansion
+section: Parameters shared within one model lineage

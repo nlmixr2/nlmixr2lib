@@ -14,7 +14,7 @@ Fuhr_2020_dabigatran <- function() {
     "coefficients that the paper does not print, so they are not reproduced",
     "(see the vignette 'Assumptions and deviations'). The unbound sum",
     "dabigatran concentration is therefore supplied by the user as the",
-    "time-varying covariate CU_DABIGATRAN_UM. No inter-individual variability",
+    "time-varying covariate CONC_DABIGATRAN_UNBOUND_UM. No inter-individual variability",
     "and no residual-error model are reported (the PD data were digitised",
     "study-arm means), so both are encoded as zero.",
     sep = " "
@@ -31,12 +31,12 @@ Fuhr_2020_dabigatran <- function() {
   vignette <- "Fuhr_2020_dabigatran"
   units <- list(
     time = "h",
-    dosing = "(not applicable; the unbound sum dabigatran concentration is supplied as the CU_DABIGATRAN_UM covariate, not as a dose record)",
-    concentration = "umol/L (unbound sum dabigatran via CU_DABIGATRAN_UM); the PD outputs aPTT, dTT, ECT and TT are in seconds"
+    dosing = "(not applicable; the unbound sum dabigatran concentration is supplied as the CONC_DABIGATRAN_UNBOUND_UM covariate, not as a dose record)",
+    concentration = "umol/L (unbound sum dabigatran via CONC_DABIGATRAN_UNBOUND_UM); the PD outputs aPTT, dTT, ECT and TT are in seconds"
   )
 
   covariateData <- list(
-    CU_DABIGATRAN_UM = list(
+    CONC_DABIGATRAN_UNBOUND_UM = list(
       description = "Unbound sum dabigatran plasma concentration (unbound dabigatran plus unbound dabigatran acyl-glucuronide), umol/L, supplied as the time-varying driver of the four coagulation-time equations",
       units = "umol/L",
       type = "continuous",
@@ -172,7 +172,7 @@ Fuhr_2020_dabigatran <- function() {
     #    links the coagulation assays to the instantaneous plasma
     #    concentration ('The PD effect of dabigatran is directly correlated
     #    to its plasma concentration', Introduction).
-    conc <- CU_DABIGATRAN_UM
+    conc <- CONC_DABIGATRAN_UNBOUND_UM
 
     # 2. Typical-value parameters (no IIV reported).
     rbase_aPTT <- exp(lrbase_aPTT)

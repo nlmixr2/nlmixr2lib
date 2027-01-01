@@ -1,0 +1,682 @@
+---
+title: "Rifampicin (Petermann 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Petermann 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Petermann_2025_rifampicin"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Abstract: [PAGE 33 (2025) Abstr 11625](https://www.page-meeting.org/?abstract=11625)
+* Poster: [PAGE 2025 Poster PDF (11625)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11625.pdf)
+
+Petermann et al. (PAGE 2025) developed a one-compartment population PK model for
+oral standard- and high-dose rifampicin in Tanzanian (TuberXpert / KIDH) and
+South African (HIGHRIF1 / HR1) tuberculosis patients using MonolixSuite 2024R1.
+Oral absorption is first-order with a lag time ($T_{\text{lag}}$, $k_a$), and
+elimination combines saturable Michaelis-Menten kinetics ($V_m$, $K_m$) with a
+time-dependent $E_{\max}$ autoinduction factor (Poster Figure 1):
+
+$$
+\text{elimination rate}(t) = \frac{V_m \cdot C_p}{K_m + C_p}\left(1 + \frac{E_{\max} \cdot t}{t_{50} + t}\right)
+$$
+
+where $t$ is the time since the first rifampicin dose and $V_m$ is in mg/h.
+The model includes study effects on both $V_m$ (124 mg/h in HR1 vs 420 mg/h in
+TuberXpert; 419 mg/h in the abstract) and $E_{\max}$ (3.31 in HR1 vs 0.46 in
+TuberXpert; 0.461 in the abstract), log-normal IIV on all seven structural
+parameters with an 83% $V_m$-$K_m$ correlation, two-occasion IOV on
+$T_{\text{lag}}$, and distinct proportional residual errors per study (23% HR1,
+25% TuberXpert).
+
+## Relation to `Petermann_2026_rifampicin`
+
+This PAGE 2025 conference model is the earlier analysis preceding the full
+journal publication packaged as `Petermann_2026_rifampicin` (Petermann et al.,
+*Clin Pharmacokinet* 2026, doi:10.1007/s40262-026-01674-w, PMC13744557). Both
+models share the same dataset and reuse the canonical `STUDY_KIDH` and `OCC`
+covariates and `hr1`/`kidh` stratum levels, but differ in parameterisation and
+estimates: the 2025 PAGE model estimates separate study-specific values for both
+$V_m$ (124 vs 420 mg/h) and $E_{\max}$ (3.31 vs 0.46) with single-depot
+first-order absorption ($T_{\text{lag}} = 0.32\text{ h}$, $k_a = 2.64\text{ h}^{-1}$,
+$K_m = 27.5\text{ mg/L}$, $t_{50} = 157\text{ h}$), whereas
+`Petermann_2026_rifampicin` estimates a single shared $E_{\max} = 1.3$
+($t_{50} = 165\text{ h}$, $K_m = 29.0\text{ mg/L}$, $T_{\text{lag}} = 0.36\text{ h}$,
+$k_a = 2.7\text{ h}^{-1}$), a study effect on $V_m$ only (199 mg/h HR1,
+$\exp(0.65) = 1.92$-fold higher in KIDH), and two sequential first-order
+absorption steps following the 2026 paper's published Monolix code.
+
+# Population
+
+The analysis pooled 2223 rifampicin plasma concentrations from 134 adults with
+tuberculosis across two studies (Abstract Results and Poster Table 1). Overall
+daily oral doses ranged from 450 to 3000 mg (median 1200 mg; 10-50 mg/kg):
+
+* **TuberXpert / KIDH (Tanzania), 42 patients, 278 samples.** Prospective
+  cohort at Kibong'oto Infectious Diseases Hospital receiving first-line
+  anti-TB combination therapy. Median age 44 years (range 25-65), median body
+  weight 49 kg (31-65), median BMI 17.35 kg/m^2 (12.10-24.70), median fat-free
+  mass 42.51 kg (19.94-50.44), 11 female patients (26.2%; see *Assumptions and
+  deviations*), 20 (48%) HIV-positive, and 6 (14%) with diabetes mellitus.
+  Weight-based dosing was 10 mg/kg (38 patients, 90%), 25 mg/kg (1 patient,
+  2%), and 30 mg/kg (3 patients, 7%). Sampled on days 1-3 (occasion 1) and
+  days 12-16 (occasion 2) at 1-3, 4-6, 9-15, and 24 h post-dose (LOQ 1 mg/L).
+* **HIGHRIF1 / HR1 (South Africa), 92 patients, 1945 samples.** Retrospective
+  dose-ranging data across 10 (n = 8), 20 (n = 15), 25 (n = 15), 30 (n = 15),
+  35 (n = 14), 40 (n = 15), and 50 mg/kg (n = 10). Median fat-free mass was
+  44.09 kg (range 28.50-57.86); other HR1 baseline demographics were not
+  reported on the poster. Sampled on day 7 (occasion 1) and day 14 (occasion 2)
+  at 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, and 24 h post-dose (LOQ 0.13 mg/L).
+
+The same summary is stored in `readModelDb("Petermann_2025_rifampicin")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Petermann_2025_rifampicin.R` and collected below.
+Monolix reports log-normal IIV and IOV as $\text{CV} = \sqrt{\exp(\omega^2) - 1}$,
+so $\omega^2 = \log(\text{CV}^2 + 1)$.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 1-compartment, lag, first-order absorption | `depot -> central`, `alag(depot) <- tlag` | Abstract Results; Poster Figure 1 |
+| Saturable elimination with time-dependent autoinduction | `vmax * Cc / (km + Cc) * (1 + cl_time_max_i * t / (cl_t50 + t))` | Abstract Results; Poster Figure 1 |
+| `ltlag` | `log(0.32)` (0.32 h, RSE 12%) | Abstract Results; Poster Table 2 `'Tlag [h]'` |
+| `lka` | `log(2.64)` (2.64 1/h, RSE 6%) | Abstract Results; Poster Table 2 `'ka [h-1]'` |
+| `lvc` | `log(41)` (41 L, RSE 3%) | Abstract Results; Poster Table 2 `'V [L]'` |
+| `lvmax_hr1` | `log(124)` (124 mg/h, RSE 13%) | Abstract Results; Poster Table 2 `'Vm-HR1 [mg/h]'` |
+| `lvmax_kidh` | `log(420)` (420 mg/h, RSE 10%; Abstract: 419 mg/h) | Poster Table 2 `'Vm-TuberXpert [mg/h]'` |
+| `lkm` | `log(27.5)` (27.5 mg/L, RSE 12%) | Abstract Results; Poster Table 2 `'Km [mg/L]'` |
+| `cl_time_max_hr1` | `3.31` (RSE 15%) | Abstract Results; Poster Table 2 `'Emax-HR1'` |
+| `cl_time_max_kidh` | `0.46` (RSE 16%; Abstract: 0.461) | Poster Table 2 `'Emax-TuberXpert'` |
+| `lcl_t50` | `log(157)` (157 h, RSE 20%) | Abstract Results; Poster Table 2 `'t50 [h]'` |
+| `etaltlag` | `0.446287` (75% CV, RSE 22%) | Poster Table 2 `'omega Tlag [CV%]'` |
+| `etaiov_tlag_1`, `etaiov_tlag_2` | `0.653159` (96% CV, RSE 17%; shared variance) | Poster Table 2 `'gamma Tlag [CV%]'` |
+| `etalka` | `0.134880` (38% CV, RSE 12%) | Poster Table 2 `'omega ka [CV%]'` |
+| `etalvc` | `0.031886` (18% CV, RSE 12%) | Poster Table 2 `'omega Vc [CV%]'` |
+| `etalvmax`, `etalkm` | `0.134880` (38% CV), `0.191944` (46% CV), cov `0.133548` (r = 83%) | Poster Table 2 `'omega Vm'`, `'omega Km'`, `'Correlation Vm-Km'` |
+| `etacl_time_max` | `0.056002` (24% CV, RSE 30%) | Poster Table 2 `'omega Emax [CV%]'` |
+| `etalcl_t50` | `0.352417` (65% CV, RSE 23%) | Poster Table 2 `'omega t50 [CV%]'` |
+| `propSd_Cc_kidh` | `0.25` (25%, RSE 10%) | Abstract Results; Poster Table 2 `'sigma prop-TuberXpert [%]'` |
+| `propSd_Cc_hr1` | `0.23` (23%, RSE 5%) | Abstract Results; Poster Table 2 `'sigma prop-HR1 [%]'` |
+
+# Deterministic checks of autoinduction and study effects
+
+The abstract and poster state that autoinduction reaches steady state after
+roughly one month (five autoinduction half-lives, $5 \times t_{50} = 785\text{ h}
+\approx 32.7\text{ days}$) with a **3.76-fold** increase in elimination in HR1
+and a **1.38-fold** increase in TuberXpert. The chunk below verifies both
+quantities analytically and from the solved model's `td_cl` output, and checks
+the study-specific typical $V_{\max}$ values.
+
+```{r deterministic-checks}
+p <- mod$theta
+t_5hl <- 5 * exp(p[["lcl_t50"]])
+fold_hr1 <- 1 + p[["cl_time_max_hr1"]] * t_5hl / (exp(p[["lcl_t50"]]) + t_5hl)
+fold_kidh <- 1 + p[["cl_time_max_kidh"]] * t_5hl / (exp(p[["lcl_t50"]]) + t_5hl)
+
+ev_det <- dplyr::bind_rows(
+  data.frame(id = 1L, time = c(0, seq(0, 42 * 24, by = 24), t_5hl),
+             evid = c(1L, rep(0L, 44L)), amt = c(600, rep(0, 44L)),
+             cmt = c("depot", rep("central", 44L)),
+             STUDY_KIDH = 0, OCC = 1, study = "HR1"),
+  data.frame(id = 2L, time = c(0, seq(0, 42 * 24, by = 24), t_5hl),
+             evid = c(1L, rep(0L, 44L)), amt = c(600, rep(0, 44L)),
+             cmt = c("depot", rep("central", 44L)),
+             STUDY_KIDH = 1, OCC = 1, study = "TuberXpert")
+)
+ev_det <- ev_det[order(ev_det$id, ev_det$time, -ev_det$evid), ]
+
+sim_det <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_det,
+  keep = c("STUDY_KIDH", "study"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_det$Cc))
+
+td_hr1_5hl <- sim_det$td_cl[sim_det$study == "HR1" & abs(sim_det$time - t_5hl) < 1e-6][1]
+td_kidh_5hl <- sim_det$td_cl[sim_det$study == "TuberXpert" & abs(sim_det$time - t_5hl) < 1e-6][1]
+vmax_hr1_sol <- sim_det$vmax[sim_det$study == "HR1"][1]
+vmax_kidh_sol <- sim_det$vmax[sim_det$study == "TuberXpert"][1]
+
+data.frame(
+  Quantity = c(
+    "HR1 autoinduction fold increase at 5 * t50 (785 h / 32.7 days)",
+    "TuberXpert autoinduction fold increase at 5 * t50 (785 h / 32.7 days)",
+    "Typical Vmax in HR1 (mg/h)",
+    "Typical Vmax in TuberXpert (mg/h)"
+  ),
+  Reported = c("3.76", "1.38", "124", "420 (abstract: 419)"),
+  Model = c(
+    sprintf("%.3f", td_hr1_5hl),
+    sprintf("%.3f", td_kidh_5hl),
+    sprintf("%.1f", vmax_hr1_sol),
+    sprintf("%.1f", vmax_kidh_sol)
+  )
+) |>
+  knitr::kable(caption = "Deterministic checks against reported autoinduction fold-changes and cohort Vmax values.")
+
+stopifnot(
+  abs(fold_hr1 - 3.76) < 0.005,
+  abs(fold_kidh - 1.38) < 0.005,
+  abs(td_hr1_5hl - fold_hr1) < 1e-8,
+  abs(td_kidh_5hl - fold_kidh) < 1e-8,
+  abs(vmax_hr1_sol - 124) < 1e-6,
+  abs(vmax_kidh_sol - 420) < 1e-6
+)
+```
+
+```{r autoinduction-plot}
+sim_det |>
+  dplyr::mutate(day = time / 24) |>
+  ggplot(aes(day, td_cl, colour = study)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = t_5hl / 24, linetype = "dashed", colour = "grey40") +
+  scale_colour_manual(values = c("HR1" = "#A0401A", "TuberXpert" = "#1F4E80")) +
+  labs(
+    x = "Treatment duration (days)",
+    y = "Autoinduction multiplier on elimination rate",
+    colour = "Cohort",
+    title = "Time-dependent Emax autoinduction factor by cohort",
+    caption = "Dashed line marks 5 * t50 (785 h, ~32.7 days): 3.76-fold in HR1 and 1.38-fold in TuberXpert."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. To replicate
+the Poster Figure 2 VPC design, we construct a virtual cohort of 150 subjects
+per study (within the 200-per-arm cap) matching the Poster Table 1 dosing-level
+proportions:
+
+* **TuberXpert (n = 150):** 90% at 10 mg/kg, 2% at 25 mg/kg, and 8% at
+  30 mg/kg, with log-normal body weight centered on 49 kg and bounded to
+  31-65 kg (Poster Table 1).
+* **HR1 (n = 150):** distributed across 10, 20, 25, 30, 35, 40, and 50 mg/kg in
+  the exact proportions of Poster Table 1 (8, 15, 15, 15, 14, 15, 10 of 92).
+  Because Poster Table 1 lists `NA` for HR1 body weight (reporting only FFM
+  median 44.09 kg, range 28.50-57.86 kg), HR1 body weight is approximated from
+  FFM (median 54 kg, range 40-75 kg) so overall doses span the 450-3000 mg
+  range reported in the abstract.
+
+Random effects for the VPC and NCA cohorts are drawn in base R from the model's
+own `omega` matrix (`set.seed()` + `chol(mod$omega)`), ensuring identical
+results across solver thread counts. We also verify direct stochastic sampling
+in `rxode2::rxSolve(mod, ...)` on a small smoke cohort.
+
+```{r cohort}
+set.seed(202511625)
+
+draw_wt <- function(n, med, lo, hi) {
+  sdlog <- log(hi / lo) / 4
+  x <- exp(rnorm(n, log(med), sdlog))
+  out <- x < lo | x > hi
+  while (any(out)) {
+    x[out] <- exp(rnorm(sum(out), log(med), sdlog))
+    out <- x < lo | x > hi
+  }
+  x
+}
+
+n_per_study <- 150L
+hr1_counts <- c(8, 15, 15, 15, 14, 15, 10)
+hr1_mgkg_levels <- c(10, 20, 25, 30, 35, 40, 50)
+hr1_n <- round(n_per_study * hr1_counts / sum(hr1_counts))
+hr1_n[1] <- hr1_n[1] + (n_per_study - sum(hr1_n))
+
+kidh_counts <- c(38, 1, 3)
+kidh_mgkg_levels <- c(10, 25, 30)
+kidh_n <- round(n_per_study * kidh_counts / sum(kidh_counts))
+kidh_n[1] <- kidh_n[1] + (n_per_study - sum(kidh_n))
+
+cohort_vpc <- dplyr::bind_rows(
+  data.frame(
+    id = seq_len(n_per_study),
+    STUDY_KIDH = 0,
+    study = "HR1",
+    mgkg = rep(hr1_mgkg_levels, times = hr1_n),
+    WT = draw_wt(n_per_study, med = 54, lo = 40, hi = 75)
+  ),
+  data.frame(
+    id = n_per_study + seq_len(n_per_study),
+    STUDY_KIDH = 1,
+    study = "TuberXpert",
+    mgkg = rep(kidh_mgkg_levels, times = kidh_n),
+    WT = draw_wt(n_per_study, med = 49, lo = 31, hi = 65)
+  )
+) |>
+  dplyr::mutate(dose = round(mgkg * WT))
+
+omega <- mod$omega
+etas_vpc <- matrix(rnorm(nrow(cohort_vpc) * ncol(omega)), nrow(cohort_vpc)) %*% chol(omega)
+colnames(etas_vpc) <- colnames(omega)
+etas_vpc <- cbind(data.frame(id = cohort_vpc$id), as.data.frame(etas_vpc))
+
+cohort_vpc |>
+  dplyr::group_by(study) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    wt_med = round(median(WT), 1),
+    dose_med = round(median(dose)),
+    dose_min = min(dose),
+    dose_max = max(dose),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Cohort" = study,
+    "Subjects" = n,
+    "Median WT (kg)" = wt_med,
+    "Median dose (mg)" = dose_med,
+    "Min dose (mg)" = dose_min,
+    "Max dose (mg)" = dose_max
+  ) |>
+  knitr::kable(caption = "Virtual VPC cohort summary by study.")
+```
+
+# Simulation and replication of Poster Figure 2 (VPC by study)
+
+Poster Figure 2 presents separate VPC panels for HR1 (left, days 7 and 14
+pooled, LOQ 0.13 mg/L) and TuberXpert (right, days 1-3 and 12-16 pooled, LOQ
+1 mg/L). Each solve below assigns a single `OCC` value (`1` for the first
+sampling occasion, `2` for day 14) across all records of a subject, starts
+dosing at `t = 0` (treatment initiation), and uses named compartments
+(`cmt = "depot"` for doses, `cmt = "central"` for observations) with
+`addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+
+```{r simulate-vpc, fig.height = 5}
+tad_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 6, 8, 10,
+              12, 16, 20, 24)
+
+make_events <- function(coh, obs_day, occ) {
+  last_dose <- (obs_day - 1) * 24
+  dose_rows <- do.call(rbind, lapply(seq_len(nrow(coh)), function(i) {
+    data.frame(
+      id = coh$id[i],
+      time = seq(0, last_dose, by = 24),
+      evid = 1L,
+      amt = coh$dose[i],
+      cmt = "depot",
+      STUDY_KIDH = coh$STUDY_KIDH[i],
+      OCC = occ,
+      study = coh$study[i],
+      stringsAsFactors = FALSE
+    )
+  }))
+  obs_rows <- do.call(rbind, lapply(seq_len(nrow(coh)), function(i) {
+    data.frame(
+      id = coh$id[i],
+      time = last_dose + tad_grid,
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      STUDY_KIDH = coh$STUDY_KIDH[i],
+      OCC = occ,
+      study = coh$study[i],
+      stringsAsFactors = FALSE
+    )
+  }))
+  ev <- rbind(dose_rows, obs_rows)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+# Smoke check of native rxode2 stochastic IIV/IOV sampling (verifies omega PD)
+ev_smoke <- make_events(cohort_vpc[c(1:10, 151:160), ], obs_day = 14, occ = 2)
+sim_smoke <- rxode2::rxSolve(
+  mod, ev_smoke,
+  keep = c("study"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_smoke$Cc), all(sim_smoke$Cc >= -1e-6 * max(sim_smoke$Cc)))
+
+# Replicate Poster Figure 2 design: HR1 days 7 & 14; TuberXpert days 2 & 14
+vpc_list <- list()
+for (spec in list(
+  list(study = "HR1", day = 7, occ = 1),
+  list(study = "HR1", day = 14, occ = 2),
+  list(study = "TuberXpert", day = 2, occ = 1),
+  list(study = "TuberXpert", day = 14, occ = 2)
+)) {
+  coh <- cohort_vpc[cohort_vpc$study == spec$study, ]
+  ev <- make_events(coh, obs_day = spec$day, occ = spec$occ)
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    params = etas_vpc[etas_vpc$id %in% coh$id, ],
+    keep = c("STUDY_KIDH", "study"),
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    returnType = "data.frame"
+  )
+  stopifnot(!anyNA(s$Cc), all(s$Cc >= -1e-6 * max(s$Cc)))
+  s$tad <- s$time - (spec$day - 1) * 24
+  s$occasion <- paste("Occasion", spec$occ)
+  vpc_list[[length(vpc_list) + 1L]] <- s
+}
+vpc_sim <- do.call(rbind, vpc_list)
+
+set.seed(11625)
+prop_sd <- ifelse(vpc_sim$STUDY_KIDH == 1, 0.25, 0.23)
+vpc_sim$DV <- pmax(vpc_sim$Cc * (1 + prop_sd * rnorm(nrow(vpc_sim))), 1e-6)
+
+loq_df <- data.frame(
+  study = c("HR1", "TuberXpert"),
+  loq = c(0.13, 1.0)
+)
+
+vpc_sum <- vpc_sim |>
+  dplyr::group_by(study, tad) |>
+  dplyr::summarise(
+    p05 = quantile(DV, 0.05),
+    p50 = median(DV),
+    p95 = quantile(DV, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(tad)) +
+  geom_ribbon(aes(ymin = pmax(p05, 1e-4), ymax = p95, fill = study), alpha = 0.28) +
+  geom_line(aes(y = p50, colour = study), linewidth = 0.9) +
+  geom_hline(data = loq_df, aes(yintercept = loq), linetype = "dotted", colour = "grey30") +
+  scale_y_log10(limits = c(1e-4, 200)) +
+  facet_wrap(~study) +
+  scale_fill_manual(values = c("HR1" = "#E07B39", "TuberXpert" = "#3A7DBF")) +
+  scale_colour_manual(values = c("HR1" = "#A0401A", "TuberXpert" = "#1F4E80")) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Rifampicin concentration (mg/L)",
+    title = "Simulated 5th, 50th, and 95th percentiles by study (occasions pooled)",
+    caption = "Replicates Figure 2 of Petermann 2025 (HR1 LOQ 0.13 mg/L, TuberXpert LOQ 1 mg/L)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r vpc-checks}
+hr1_peak <- max(vpc_sum$p50[vpc_sum$study == "HR1"])
+kidh_peak <- max(vpc_sum$p50[vpc_sum$study == "TuberXpert"])
+hr1_24 <- vpc_sum$p50[vpc_sum$study == "HR1" & vpc_sum$tad == 24]
+kidh_24 <- vpc_sum$p50[vpc_sum$study == "TuberXpert" & vpc_sum$tad == 24]
+
+# Visual comparison against Poster Figure 2:
+# HR1 median peaks around 15-35 mg/L and falls to ~0.05-0.5 mg/L at 24 h;
+# TuberXpert median peaks around 4-12 mg/L and falls below 0.1 mg/L by 24 h.
+stopifnot(
+  hr1_peak > 12 && hr1_peak < 40,
+  kidh_peak > 3 && kidh_peak < 12,
+  hr1_peak > 2 * kidh_peak,
+  hr1_24 > 0.01 && hr1_24 < 1.0,
+  kidh_24 < 0.05
+)
+```
+
+The simulated VPC matches the visual profile of Poster Figure 2: in HR1, the
+median peaks at `r sprintf("%.1f mg/L", hr1_peak)` near 2 h and declines to
+`r sprintf("%.2f mg/L", hr1_24)` at 24 h; in TuberXpert, the median peaks at
+`r sprintf("%.1f mg/L", kidh_peak)` (below the 8-24 mg/L therapeutic target
+cited in the abstract Introduction) and clears rapidly below the 1 mg/L LOQ by
+mid-interval (`r sprintf("%.4f mg/L", kidh_24)` at 24 h).
+
+# PKNCA validation
+
+Neither the PAGE 2025 abstract nor the poster tabulates observed NCA summary
+statistics. We therefore use `PKNCA` on standardized dose arms (100 virtual
+subjects per arm, fixed 55 kg reference body weight for direct cross-arm
+comparison) on day 1 (pre-induction, occasion 1) and day 14 (induced,
+occasion 2) to verify three core pharmacometric behaviors of the model:
+
+1. **Autoinduction attenuation** between day 1 and day 14, substantially larger
+   in HR1 ($E_{\max} = 3.31$) than in TuberXpert ($E_{\max} = 0.46$).
+2. **Inter-study exposure gap** at identical 10 mg/kg dosing (lower exposure in
+   TuberXpert due to higher $V_{\max}$, 420 vs 124 mg/h).
+3. **Greater-than-dose-proportional exposure** in HR1 across 10, 20, 35, and
+   50 mg/kg due to Michaelis-Menten saturation ($K_m = 27.5\text{ mg/L}$).
+
+```{r pknca}
+set.seed(202506)
+n_arm <- 100L
+arms <- data.frame(
+  treatment = c(
+    "TuberXpert 10 mg/kg (550 mg)",
+    "HR1 10 mg/kg (550 mg)",
+    "HR1 20 mg/kg (1100 mg)",
+    "HR1 35 mg/kg (1925 mg)",
+    "HR1 50 mg/kg (2750 mg)"
+  ),
+  STUDY_KIDH = c(1, 0, 0, 0, 0),
+  dose = c(550, 550, 1100, 1925, 2750),
+  stringsAsFactors = FALSE
+)
+
+coh_nca <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  data.frame(
+    id = (i - 1L) * n_arm + seq_len(n_arm),
+    treatment = arms$treatment[i],
+    STUDY_KIDH = arms$STUDY_KIDH[i],
+    study = ifelse(arms$STUDY_KIDH[i] == 1, "TuberXpert", "HR1"),
+    dose = arms$dose[i],
+    stringsAsFactors = FALSE
+  )
+}))
+
+etas_nca <- matrix(rnorm(nrow(coh_nca) * ncol(omega)), nrow(coh_nca)) %*% chol(omega)
+colnames(etas_nca) <- colnames(omega)
+etas_nca <- cbind(data.frame(id = coh_nca$id), as.data.frame(etas_nca))
+
+run_day_nca <- function(obs_day, occ) {
+  last_dose <- (obs_day - 1) * 24
+  dose_rows <- do.call(rbind, lapply(seq_len(nrow(coh_nca)), function(i) {
+    data.frame(
+      id = coh_nca$id[i],
+      time = seq(0, last_dose, by = 24),
+      evid = 1L,
+      amt = coh_nca$dose[i],
+      cmt = "depot",
+      STUDY_KIDH = coh_nca$STUDY_KIDH[i],
+      OCC = occ,
+      treatment = coh_nca$treatment[i],
+      stringsAsFactors = FALSE
+    )
+  }))
+  obs_rows <- do.call(rbind, lapply(seq_len(nrow(coh_nca)), function(i) {
+    data.frame(
+      id = coh_nca$id[i],
+      time = last_dose + tad_grid,
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      STUDY_KIDH = coh_nca$STUDY_KIDH[i],
+      OCC = occ,
+      treatment = coh_nca$treatment[i],
+      stringsAsFactors = FALSE
+    )
+  }))
+  ev <- rbind(dose_rows, obs_rows)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    params = etas_nca,
+    keep = c("treatment"),
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    returnType = "data.frame"
+  )
+  stopifnot(
+    !anyNA(sim$Cc),
+    all(sim$Cc >= -1e-6 * max(sim$Cc))
+  )
+
+  conc_df <- sim |>
+    dplyr::mutate(
+      tad = time - last_dose,
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::select(id, treatment, tad, Cc)
+
+  # Guarantee a tad = 0 row per subject/treatment for PKNCA
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(tad = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, tad, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, tad)
+
+  dose_df <- coh_nca |>
+    dplyr::transmute(id, treatment, tad = 0, amt = dose)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start = 0, end = 24,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE
+  )
+  nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(nca_res) |>
+    dplyr::mutate(day = paste("Day", obs_day))
+}
+
+nca_d1 <- run_day_nca(obs_day = 1, occ = 1)
+nca_d14 <- run_day_nca(obs_day = 14, occ = 2)
+nca_all <- dplyr::bind_rows(nca_d1, nca_d14)
+
+nca_tbl <- nca_all |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(day, treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms$treatment)) |>
+  dplyr::arrange(day, treatment) |>
+  dplyr::select(day, treatment, cmax, tmax, auclast)
+
+nca_tbl |>
+  dplyr::rename(
+    "Study day" = day,
+    "Regimen" = treatment,
+    "Median Cmax (mg/L)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated day-1 and day-14 PKNCA medians (n = 100 per arm, 55 kg reference weight)."
+  )
+```
+
+```{r pknca-assert}
+get_val <- function(d, trt, col) {
+  v <- nca_tbl[[col]][nca_tbl$day == d & as.character(nca_tbl$treatment) == trt]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# 1. Autoinduction reduces day-14 AUC vs day-1 AUC, more strongly in HR1 than TuberXpert
+ratio_hr1_10 <- get_val("Day 14", "HR1 10 mg/kg (550 mg)", "auclast") /
+  get_val("Day 1", "HR1 10 mg/kg (550 mg)", "auclast")
+ratio_kidh_10 <- get_val("Day 14", "TuberXpert 10 mg/kg (550 mg)", "auclast") /
+  get_val("Day 1", "TuberXpert 10 mg/kg (550 mg)", "auclast")
+
+# 2. At 10 mg/kg on day 14, TuberXpert exposure is substantially lower than HR1
+auc_kidh_10_d14 <- get_val("Day 14", "TuberXpert 10 mg/kg (550 mg)", "auclast")
+auc_hr1_10_d14 <- get_val("Day 14", "HR1 10 mg/kg (550 mg)", "auclast")
+
+# 3. Michaelis-Menten saturation: 5x dose (10 -> 50 mg/kg in HR1) yields > 5x AUC0-24
+auc_hr1_50_d14 <- get_val("Day 14", "HR1 50 mg/kg (2750 mg)", "auclast")
+dose_norm_ratio_50_vs_10 <- (auc_hr1_50_d14 / 2750) / (auc_hr1_10_d14 / 550)
+
+stopifnot(
+  ratio_hr1_10 < 0.55,
+  ratio_kidh_10 < 0.90 && ratio_kidh_10 > ratio_hr1_10,
+  auc_kidh_10_d14 < 0.75 * auc_hr1_10_d14,
+  dose_norm_ratio_50_vs_10 > 1.3
+)
+```
+
+On day 14 at 10 mg/kg (550 mg), median AUC<sub>0-24</sub> drops to
+`r sprintf("%.0f%%", 100 * ratio_hr1_10)` of day-1 exposure in HR1 and
+`r sprintf("%.0f%%", 100 * ratio_kidh_10)` in TuberXpert, reflecting the
+stronger autoinduction amplitude in HR1 ($E_{\max} = 3.31$ vs $0.46$). Increasing
+the HR1 dose 5-fold from 10 to 50 mg/kg increases day-14 dose-normalized
+AUC<sub>0-24</sub> by `r sprintf("%.2f", dose_norm_ratio_50_vs_10)`-fold,
+confirming saturable Michaelis-Menten elimination.
+
+# Assumptions and deviations
+
+* **Minor differences between abstract text and poster Table 2.** The abstract
+  text prints $V_{m,\text{TuberXpert}} = 419\text{ mg/h}$ and
+  $E_{\max,\text{TuberXpert}} = 0.461$, whereas Poster Table 2 prints
+  $420\text{ mg/h}$ (RSE 10%) and $0.46$ (RSE 16%). All other typical values
+  are identical. The packaged model uses Poster Table 2 so every structural
+  estimate, RSE, IIV, IOV, correlation, and residual error comes from one
+  consistent final-model table; the differences are 0.24% and 0.22%,
+  respectively, and both values yield the same 1.38-fold steady-state
+  autoinduction in TuberXpert.
+* **Absorption structure vs. `Petermann_2026_rifampicin`.** The PAGE 2025
+  abstract and poster do not include Monolix model code and depict single-depot
+  first-order absorption with lag time (Poster Figure 1). The packaged 2025
+  model implements that single-depot structure (`depot -> central`). In the
+  subsequent full paper (`Petermann_2026_rifampicin`), Supplementary Material 3
+  published the authors' Monolix code, revealing two sequential first-order
+  absorption steps sharing $k_a$.
+* **No unreported IIV or residual error.** Although the abstract text does not
+  tabulate IIV magnitudes, Poster Table 2 reports all seven IIV variances, the
+  $T_{\text{lag}}$ IOV, the $V_m$-$K_m$ correlation, and both per-study
+  proportional residual errors; no `fixed(0)` placeholder was needed. Only
+  `etaiov_tlag_2` is wrapped in `fixed()` so occasion 2 shares occasion 1's
+  single Monolix IOV variance.
+* **Proportional residual error scale.** Unlike the 2026 journal paper's Table 2
+  footnote, Poster Table 2 does not apply $\text{CV} = \sqrt{\exp(\sigma^2) - 1}$
+  to the proportional residual error. The packaged model encodes `propSd_Cc_kidh
+  = 0.25` and `propSd_Cc_hr1 = 0.23` directly as fractional proportional SDs
+  (the log-scale conversion would give 0.2462 and 0.2270, a ~1.5% difference).
+* **Elimination rate notation in Poster Figure 1.** Poster Figure 1 writes
+  $k_e = \frac{V_m C_p}{K_m + C_p}(1 + \frac{E_{\max} t}{t_{50} + t})$. Because
+  $V_m$ is reported in mg/h, this expression is a mass elimination rate (mg/h)
+  subtracted directly from `d/dt(central)`, not a first-order rate constant in
+  1/h.
+* **Poster Table 1 errata.** Poster Table 1 reports `Female: 11 (74)` for the
+  42-patient TuberXpert cohort; `11 / 42 = 26.2%` female (73.8% male), so the
+  parenthetical `74` is the male percentage (`population$sex_female_pct` records
+  26.2). The six malnutrition rows in Poster Table 1 sum to 54 patients rather
+  than 42.
+* **Poster Figure 2 caption LOQ order.** The Figure 2 caption writes
+  `0.13 mg/L and 1 mg/L for respectively TuberXpert and HR1`, but the plotted
+  dotted lines and red BLQ points show `0.13 mg/L` on the HR1 panel (left) and
+  `1 mg/L` on the TuberXpert panel (right), matching `Petermann_2026_rifampicin`.
+* **Poster Table 2 bootstrap CI for $V_m$-$K_m$ correlation.** Poster Table 2
+  lists `105 (67-161)`% for the bootstrap correlation, which exceeds 100% and
+  likely reflects an unconstrained or normal-approximation display; the final
+  model estimate of 83% ($r = 0.83$) defines a positive-definite covariance
+  block.
+* **Time origin, occasions, and covariate interpolation.** Time `t` is measured
+  from the first rifampicin dose, so all event tables start at `t = 0`. Each
+  solve assigns a single `OCC` value (`1` for early sampling, `2` for day 14)
+  across all records of a subject and passes `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+* **Virtual HR1 body weights.** Poster Table 1 lists `NA` for HR1 body weight
+  and reports only fat-free mass (median 44.09 kg, range 28.50-57.86 kg); the
+  virtual HR1 cohort uses log-normal weights (median 54 kg, range 40-75 kg)
+  consistent with the reported FFM and overall 450-3000 mg daily dose range.

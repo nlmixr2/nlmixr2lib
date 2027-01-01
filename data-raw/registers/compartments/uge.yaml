@@ -1,0 +1,20 @@
+names:
+- uge
+role: 'Absolute amount of glucose excreted in urine over 24 h, in g/24 h: the pre-treatment
+  value plus the drug-induced increase. The primary pharmacodynamic endpoint of SGLT2-inhibitor
+  trials when it is modelled on the absolute rather than the change-from-baseline
+  scale. Algebraic output in the founding model (no ODE state); the per-subject baseline
+  is the covariate `UGE_BL`.'
+example_models:
+- Sokolov_2019_dapagliflozin.R
+- Riggs_2014_empagliflozin.R
+notes: Sibling of `ugecfb`, the change from baseline. The two differ by the baseline,
+  so one may not be substituted for the other; a residual-error model written on the
+  absolute scale (as the combined additive-plus-proportional error of `Sokolov_2019_dapagliflozin.R`,
+  whose proportional part scales with the total including baseline) is not the same
+  model on the change-from-baseline scale. In `Riggs_2014_empagliflozin.R` the output
+  is one of several (multi-output model) and is driven by fasting plasma glucose rather
+  than a baseline covariate. Units are g/24 h; papers that report mg or mmol per 24
+  h must be converted (glucose 180.16 g/mol).
+gloss: canonical absolute 24-hour urinary glucose excretion output
+section: Depression-severity clinical scores

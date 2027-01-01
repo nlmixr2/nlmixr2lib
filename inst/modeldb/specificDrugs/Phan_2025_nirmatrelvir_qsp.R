@@ -41,15 +41,12 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
   paper_specific_compartments <- c("refractory", "eclipse")
   paper_specific_parameters <- c(
-    "delta0",
-    "delta_max_fold",
+    "sf_kdeath_infected_max",
     "eclipse_cells_0",
-    "lkrho",
     "nlbeta",
     "nlphi",
-    "rho_pop",
-    "sigma",
-    "t0",
+    "k_refractory_target_pop",
+    "k_immune_on",
     "t_adaptive_immunity"
   )
 
@@ -147,38 +144,38 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Materials and Methods 'Data fitting' and reproduced in that code.
     nlbeta <- 8.06
     label("Negative log10 infection-rate constant -log10(beta), logit-normal on [7.5, 9] (unitless)") # Pop_est(1) = 8.06; beta = 10^-nlbeta
-    lp <- 2.65
+    lprod_virus <- 2.65
     label("log10 viral production rate per infected cell log10(p), log-normal (unitless)") # Pop_est(2) = 2.65; p = 10^lp copies/cell/day
-    rho_pop <- 0.17
+    k_refractory_target_pop <- 0.17
     label("Maximum return rate of refractory cells to susceptible rho, logit-normal on [0, 1] (1/day)") # Pop_est(3) = 0.17
     nlphi <- 6.49
     label("Negative log10 rate of entry into refractory state -log10(phi), logit-normal on [5, 12] (unitless)") # Pop_est(4) = 6.49; phi = 10^-nlphi
-    delta0 <- 1.85
+    kdeath_infected_base <- 1.85
     label("Baseline infected-cell death rate delta0, log-normal (1/day)") # Pop_est(5) = 1.85
     t_adaptive_immunity <- 13.1
     label("Onset time of the adaptive immune response t*, logit-normal on [7, 28] (day)") # Pop_est(6) = 13.1 days post infection
-    lkrho <- 0.67
+    lic50_infected_refractory_reversion <- 0.67
     label("log10 half-saturation infected-cell density for refractory return log10(Krho), log-normal (unitless)") # Pop_est(8) = 0.67; Krho = 10^lKrho
 
     ktr_eclipse <- fixed(4)
     label("Eclipse-to-productive transition rate k (1/day)") # model(): k = 4
     kel_virus <- fixed(10)
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
-    sigma <- fixed(0.5)
+    k_immune_on <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
-    delta_max_fold <- fixed(10)
+    sf_kdeath_infected_max <- fixed(10)
     label("Fold increase of infected-cell death at full adaptive response deltam/delta0 (unitless)") # model(): delta_max = 10*delta0
     hill <- fixed(1)
     label("Hill coefficient of the refractory-return saturation n (unitless)") # model(): n = 1
     lka <- fixed(log(17.53))
     label("Nirmatrelvir first-order absorption rate ka (1/day)") # mAb() PK: ka = 17.53 (from tmax and ke)
-    lke <- fixed(log(2.77))
+    lkel <- fixed(log(2.77))
     label("Nirmatrelvir first-order elimination rate ke (1/day)") # mAb() PK: ke = 2.77 (6.05 h half-life)
     emax <- fixed(1)
     label("Maximum nirmatrelvir effectiveness emax (unitless)") # model(): eps = 1
     ec50 <- fixed(62)
     label("Nirmatrelvir concentration for half-maximal effect EC50 (nM)") # Methods and model(): EC50 = 62 nM (FDA EUA in-vitro value)
-    t0 <- fixed(8e7)
+    target0 <- fixed(8e7)
     label("Target cells at infection T(0) (cells)") # Methods: T0 = 8 x 10^7 cells
     eclipse_cells_0 <- fixed(1)
     label("Eclipse-phase cells at infection E(0) (cells)") # Methods: E0 = 1 cell
@@ -186,12 +183,12 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Between-subject variances = SD_RE^2 (SD_RE is the reported random-effect
     # SD; see Errata on the code applying it as SD_RE^2 in simulation).
     etanlbeta ~ 0.2704 # SD_RE(1) = 0.52; 0.52^2
-    etalp ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
-    etarho ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
+    etalprod_virus ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
+    etak_refractory_target ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
-    etadelta0 ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
+    etakdeath_infected_base ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
     etat_adaptive_immunity ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
-    etalkrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
+    etalic50_infected_refractory_reversion ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
 
     # Monolix residual error on the log viral load (supplementary Table S1) is
     # not in any on-disk source, so it is held at zero.
@@ -209,10 +206,10 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     beta <- 10^(-nlbeta_i)
 
     # p: log10(p) carries multiplicative log-normal IIV (authors' code).
-    p <- 10^(lp * exp(etalp))
+    prod_virus <- 10^(lprod_virus * exp(etalprod_virus))
 
     # rho: logit-normal on [0, 1].
-    rho <- expit(log(rho_pop / (1 - rho_pop)) + etarho)
+    rho <- expit(log(k_refractory_target_pop / (1 - k_refractory_target_pop)) + etak_refractory_target)
 
     # phi: -log10(phi) is logit-normal on [5, 12].
     nlphi_lo <- 5
@@ -222,8 +219,8 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     phi <- 10^(-nlphi_i)
 
     # delta0: log-normal.
-    delta0i <- delta0 * exp(etadelta0)
-    deltam <- delta_max_fold * delta0i
+    delta0i <- kdeath_infected_base * exp(etakdeath_infected_base)
+    deltam <- sf_kdeath_infected_max * delta0i
 
     # t*: logit-normal on [7, 28].
     tstar_lo <- 7
@@ -232,17 +229,17 @@ Phan_2025_nirmatrelvir_qsp <- function() {
       expit(log((t_adaptive_immunity - tstar_lo) / (tstar_hi - t_adaptive_immunity)) + etat_adaptive_immunity)
 
     # Krho: log10(Krho) carries multiplicative log-normal IIV.
-    Krho <- 10^(lkrho * exp(etalkrho))
+    Krho <- 10^(lic50_infected_refractory_reversion * exp(etalic50_infected_refractory_reversion))
 
     ka <- exp(lka)
-    ke <- exp(lke)
+    kel <- exp(lkel)
 
     # Adaptive immune response: infected-cell death rises from delta0 to deltam
     # with onset t* and rate sigma (Eq. for delta(t); Pawelek form).
     if (t < tstari) {
       delta <- delta0i
     } else {
-      delta <- deltam - (deltam - delta0i) * exp(-sigma * (t - tstari))
+      delta <- deltam - (deltam - delta0i) * exp(-k_immune_on * (t - tstari))
     }
 
     # Nirmatrelvir Emax effect on viral production. central is the drug
@@ -256,16 +253,16 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
     # Nirmatrelvir PK (oral, superposition of twice-daily doses of Chat).
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - ke * central
+    d/dt(central) <- ka * depot - kel * central
 
     # Viral dynamics (Materials and Methods ODEs; authors' model()).
     d/dt(target) <- -beta * target * virus - phi * infected * target + rhoI * refractory
     d/dt(refractory) <- phi * infected * target - rhoI * refractory
     d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- (1 - eff) * p * infected - kel_virus * virus
+    d/dt(virus) <- (1 - eff) * prod_virus * infected - kel_virus * virus
 
-    target(0) <- t0
+    target(0) <- target0
     refractory(0) <- 0
     eclipse(0) <- eclipse_cells_0
     infected(0) <- 0

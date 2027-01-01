@@ -19,7 +19,7 @@ Vu_2017_erenumab <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "unbound erenumab", units = "mg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "total (free + erenumab-bound) CGRP receptor, in erenumab-mass-equivalent concentration",
       units = "ng/mL",
       specimen = "serum",
@@ -98,8 +98,8 @@ Vu_2017_erenumab <- function() {
     lkss <- log(18.8); label("Quasi-steady-state binding constant Kss (ng/mL)") # Table III: Kss = 18.8 ng/mL
     lkint <- log(0.0345); label("Erenumab-receptor complex internalization rate constant kint (1/day)") # Table III: kint = 0.0345 1/day
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table III footnote a and Results: exponent fixed to 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table III footnote a and Results: exponent fixed to 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table III footnote a and Results: exponent fixed to 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table III footnote a and Results: exponent fixed to 1
 
     # ---------------- PD: direct sigmoid Imax on CIDBF (Table IV, Eq. 7) ----------------
     lrbase_cidbf <- log(398); label("Capsaicin-induced change in dermal blood flow in the absence of erenumab, dDBF0; PU (unitless)") # Table IV: baseline dermal blood flow = 398 PU
@@ -136,8 +136,8 @@ Vu_2017_erenumab <- function() {
 
   model({
     # ---- Individual PK parameters (Table III) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
@@ -155,22 +155,21 @@ Vu_2017_erenumab <- function() {
     # ---- QSS algebra (Eq. 2) ----
     # Doses are mg and volumes L, so central/vc is mg/L = ug/mL; x 1000 gives
     # ng/mL, the units of Rtot, Kss and ksyn.
-    ctot <- 1000 * central / vc
-    rtot <- total_target
-    qss <- ctot - rtot - kss
-    cfree <- 0.5 * (qss + sqrt(qss * qss + 4 * kss * ctot))
+    Cc_total <- 1000 * central / vc
+    qss <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qss + sqrt(qss * qss + 4 * kss * Cc_total))
 
     # ---- ODEs (Eqs. 1, 3, 4 and the Rtot equation under Eq. 2) ----
     # Unbound erenumab amount in central (mg) is cfree * vc / 1000; the bound
     # (complex) amount is central minus that.
-    afree <- cfree * vc / 1000
+    central_unbound <- Cc_unbound * vc / 1000
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + k21 * peripheral1 - kint * central - (k12 + kel - kint) * afree
-    d/dt(peripheral1) <- k12 * afree - k21 * peripheral1
-    d/dt(total_target) <- ksyn - kdeg * rtot - (kint - kdeg) * (ctot - cfree)
+    d/dt(central) <- ka * depot + k21 * peripheral1 - kint * central - (k12 + kel - kint) * central_unbound
+    d/dt(peripheral1) <- k12 * central_unbound - k21 * peripheral1
+    d/dt(target_total) <- ksyn - kdeg * target_total - (kint - kdeg) * (Cc_total - Cc_unbound)
 
     # Rtot(0) = ksyn / kdeg (text under Eq. 2)
-    total_target(0) <- ksyn / kdeg
+    target_total(0) <- ksyn / kdeg
 
     # Eq. 1: ASC(0) = F * DoseSC
     f(depot) <- fdepot
@@ -179,14 +178,15 @@ Vu_2017_erenumab <- function() {
     rbase_cidbf <- exp(lrbase_cidbf + etalrbase_cidbf)
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax)
-    inh <- imax * cfree^hill / (ic50^hill + cfree^hill)
+    # Cc_unbound can dip just below zero in the solve, and a fractional hill then gives NaN.
+    inh <- imax * max(Cc_unbound, 0)^hill / (ic50^hill + max(Cc_unbound, 0)^hill)
     cidbf <- rbase_cidbf * (1 - inh)
 
     # ---- Observations ----
     # The measured serum erenumab concentration is the unbound concentration
     # of Eq. 2 ('Kss was estimated directly from the available unbound serum
     # erenumab concentration data').
-    Cc <- cfree
+    Cc <- Cc_unbound
     addSdi_cidbf <- addSd_cidbf * exp(etaRUV_cidbf)
     propSdi_cidbf <- propSd_cidbf * exp(etaRUV_cidbf)
 

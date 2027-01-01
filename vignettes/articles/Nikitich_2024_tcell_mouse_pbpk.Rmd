@@ -63,29 +63,29 @@ str(mod()$population)
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(t_blood)` ... `d/dt(tex_del_regln)` | n/a | Equations 1-16 (Methods, 'Mathematical model') |
-| `lmu12` (mu12) | log(2.66) 1/h | Table 1 (RSE 1.32) |
-| `lmu13` (mu13) | log(0.92) 1/h | Table 1 (RSE 1.42) |
-| `lmu14` (mu14) | log(1.05) 1/h | Table 1 (RSE 1.30) |
-| `lmu15` (mu15) | log(2.4) 1/h | Table 1 (RSE 1.42) |
-| `lmu16` (mu16) | log(0.048) 1/h | Table 1 (RSE 1.42) |
-| `lmu25` (mu25) | log(0.51) 1/h | Table 1 (RSE 1.70) |
-| `lmu45` (mu45) | log(0.54) 1/h | Table 1 (RSE 1.71) |
-| `lkapo` (kapo) | log(0.004) 1/h | Table 1 (RSE 1.00) |
+| `lk_blood_lung` (mu12) | log(2.66) 1/h | Table 1 (RSE 1.32) |
+| `lk_blood_spleen` (mu13) | log(0.92) 1/h | Table 1 (RSE 1.42) |
+| `lk_blood_liver` (mu14) | log(1.05) 1/h | Table 1 (RSE 1.30) |
+| `lk_blood_ln` (mu15) | log(2.4) 1/h | Table 1 (RSE 1.42) |
+| `lk_blood_regln` (mu16) | log(0.048) 1/h | Table 1 (RSE 1.42) |
+| `lk_lung_ln` (mu25) | log(0.51) 1/h | Table 1 (RSE 1.70) |
+| `lk_liver_ln` (mu45) | log(0.54) 1/h | Table 1 (RSE 1.71) |
+| `lkdeath_tcell_blood` (kapo) | log(0.004) 1/h | Table 1 (RSE 1.00) |
 | `lvmax_pro` (Vmaxpro) | log(12281) cells/h | Table 1 (RSE 1.77); unit inferred from Eq. 8 |
-| `lmu21`, `lmu31`, `lmu41` | log(2.31), log(0.17), log(0.63) 1/h, fixed | Table 1, from organ half-lives (ref 20) |
-| `lmu51` (mu51) | log(0.20) 1/h, fixed | Table 1, thoracic-duct flow |
-| `lmu65` (mu65) | log(0.077) 1/h, fixed | Table 1, lymph-node half-life |
+| `lk_lung_blood`, `lk_spleen_blood`, `lk_liver_blood` | log(2.31), log(0.17), log(0.63) 1/h, fixed | Table 1, from organ half-lives (ref 20) |
+| `lk_ln_blood` (mu51) | log(0.20) 1/h, fixed | Table 1, thoracic-duct flow |
+| `lk_regln_ln` (mu65) | log(0.077) 1/h, fixed | Table 1, lymph-node half-life |
 | `lvinf_thymus` (Vinf_thymus) | log(3130) cells/h, fixed | Table 1; Supplement 'Calculation of T cell influx from the thymus' |
 | `lec50_pro` (EC50pro) | log(10^6) cells, fixed | Table 1; Supplement 'Modeling of homeostatic proliferation' |
 | `fccr7`, `fccr7_ex` | 0.75, 0.75, fixed | Table 1 |
-| `lmu12ex` (mu12ex) | log(3.99) 1/h | Table 1 (RSE 2.19) |
-| `lmu13ex` (mu13ex) | log(0.064) 1/h | Table 1 (RSE 10.7) |
-| `lmu16ex` (mu16ex) | log(0.000086) 1/h | Table 1 (RSE 13.7) |
-| `lkdel3` (kdel3 = kdel5 = kdel6) | log(3.55) 1/h | Table 1 (RSE 24.8); Results: one shared value |
-| `lkdel4` (kdel4) | log(72.06) 1/h | Table 1 (RSE 22.2) |
+| `lk_blood_lung_exogenous` (mu12ex) | log(3.99) 1/h | Table 1 (RSE 2.19) |
+| `lk_blood_spleen_exogenous` (mu13ex) | log(0.064) 1/h | Table 1 (RSE 10.7) |
+| `lk_blood_regln_exogenous` (mu16ex) | log(0.000086) 1/h | Table 1 (RSE 13.7) |
+| `lk_lymphoid_delay_exogenous` (kdel3 = kdel5 = kdel6) | log(3.55) 1/h | Table 1 (RSE 24.8); Results: one shared value |
+| `lk_liver_delay_exogenous` (kdel4) | log(72.06) 1/h | Table 1 (RSE 22.2) |
 | `koff3`, `koff4`, `koff5`, `koff6` | = mu31, mu41, mu51, mu65 | Table 1 ('Assumed the same as ...') |
 | `lkdeg` (kdeg) | log(0.84) 1/h, fixed | Table 1 (Khot et al. Table 2) |
-| `lmu15ex` (mu15ex) | log(0.065) 1/h, fixed | **Not printed**; back-solved from Table 2 (see below) |
+| `lk_blood_ln_exogenous` (mu15ex) | log(0.065) 1/h, fixed | **Not printed**; back-solved from Table 2 (see below) |
 | `lv_blood`, `lv_lung`, `lv_spleen`, `lv_liver`, `lv_lnode` | log(2.15), log(0.204), log(0.127), log(1.93), log(0.113) mL | Table 1 (ref 45) |
 | `lv_lymph_node` | log(0.00512) mL, fixed | **Not printed**; back-solved from Table 2 (see below) |
 | Endogenous initial conditions | analytical steady state | Results ('Concentrations of endogenous T cells were at steady-state') |
@@ -518,7 +518,7 @@ Results state.
   equations; the regional-to-generalized LN outflow is mu65 (Eqs. 12-14), and
   both are 0.077 1/h. `koff6` is set equal to mu65.
 - **Delay-rate and outflow equalities.** `kdel5` and `kdel6` are set equal to
-  `kdel3`, and each `koff` to its organ's outflow rate constant, as Table 1 and
+  `k_lymphoid_delay_exogenous`, and each `koff` to its organ's outflow rate constant, as Table 1 and
   the Results state, rather than carried as separate fixed numbers.
 - **Delay compartments count toward the organ.** The exogenous organ outputs
   include the delay compartment. With the delay excluded, the spleen and liver

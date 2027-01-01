@@ -155,6 +155,8 @@ Jeong_2023_rabeprazole <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_depot_transit1", "lk_transit1_transit2")
+
   ini({
     # ========================================================================
     # PK. Two-compartment disposition fed by three sequential first-order
@@ -170,9 +172,9 @@ Jeong_2023_rabeprazole <- function() {
     # The three rate constants are estimated separately, so this is a
     # sequential absorption chain rather than a Savic equal-ktr transit chain.
     # ========================================================================
-    lka1  <- log(1.91);  label("First sequential absorption rate constant Ka1, depot to transit1 (1/h)")            # Jeong 2023 Table 5: tvKa1 = 1.91 1/h (SE 0.40, CV 21.17%; bootstrap median 1.89, 95% CI 1.37-3.11)
-    lka2  <- log(2.43);  label("Second sequential absorption rate constant Ka2, transit1 to transit2 (1/h)")        # Jeong 2023 Table 5: tvKa2 = 2.43 1/h (SE 0.93, CV 38.40%; bootstrap median 2.03, 95% CI 1.66-4.59)
-    lka3  <- log(3.34);  label("Third sequential absorption rate constant Ka3, transit2 to central (1/h)")          # Jeong 2023 Table 5: tvKa3 = 3.34 1/h (SE 0.82, CV 24.44%; bootstrap median 3.26, 95% CI 1.97-5.16)
+    lk_depot_transit1  <- log(1.91);  label("First sequential absorption rate constant Ka1, depot to transit1 (1/h)")            # Jeong 2023 Table 5: tvKa1 = 1.91 1/h (SE 0.40, CV 21.17%; bootstrap median 1.89, 95% CI 1.37-3.11)
+    lk_transit1_transit2  <- log(2.43);  label("Second sequential absorption rate constant Ka2, transit1 to transit2 (1/h)")        # Jeong 2023 Table 5: tvKa2 = 2.43 1/h (SE 0.93, CV 38.40%; bootstrap median 2.03, 95% CI 1.66-4.59)
+    lk_transit2_central  <- log(3.34);  label("Third sequential absorption rate constant Ka3, transit2 to central (1/h)")          # Jeong 2023 Table 5: tvKa3 = 3.34 1/h (SE 0.82, CV 24.44%; bootstrap median 3.26, 95% CI 1.97-5.16)
     ltlag <- log(1.56);  label("Absorption lag time Tlag in men (h)")                                               # Jeong 2023 Table 5: tvTlag = 1.56 h (SE 0.21, CV 13.37%; bootstrap median 1.55, 95% CI 1.18-1.98)
     lvc   <- log(10.31); label("Apparent central volume of distribution Vc/F (L)")                                  # Jeong 2023 Table 5: tvVc/F = 10.31 L (SE 1.85, CV 17.90%; bootstrap median 10.06, 95% CI 6.83-14.37)
     lcl   <- log(25.65); label("Apparent central clearance CLc/F (L/h)")                                            # Jeong 2023 Table 5: tvCLc/F = 25.65 L/h (SE 1.36, CV 5.30%; bootstrap median 25.46, 95% CI 23.26-28.03)
@@ -186,8 +188,8 @@ Jeong_2023_rabeprazole <- function() {
     # Note the two forms differ: BSA is a power effect on the median-normalised
     # covariate, while sex is a LINEAR fractional effect. Writing the sex term
     # as exp(0.73 * SEXF) would give a female Tlag of 3.24 h instead of 2.70 h.
-    e_bsa_ka3   <- -1.11; label("Power exponent on (BSA / 1.75 m^2) for Ka3 (unitless)")           # Jeong 2023 Table 5: dKa3dBSA = -1.11 (SE 0.48, CV 43.24%; bootstrap median -0.95, 95% CI -1.89 to -0.01)
-    e_sexf_tlag <-  0.73; label("Fractional increase in Tlag for women, applied as 1 + e * SEXF (unitless)")  # Jeong 2023 Table 5: dTlagdGender = 0.73 (SE 0.25, CV 34.57%; bootstrap median 0.67, 95% CI 0.32-1.24)
+    cov_bsa_k_transit2_central   <- -1.11; label("Power exponent on (BSA / 1.75 m^2) for Ka3 (unitless)")           # Jeong 2023 Table 5: dKa3dBSA = -1.11 (SE 0.48, CV 43.24%; bootstrap median -0.95, 95% CI -1.89 to -0.01)
+    cov_sexf_tlag <-  0.73; label("Fractional increase in Tlag for women, applied as 1 + e * SEXF (unitless)")  # Jeong 2023 Table 5: dTlagdGender = 0.73 (SE 0.25, CV 34.57%; bootstrap median 0.67, 95% CI 0.32-1.24)
 
     # ========================================================================
     # PD. Direct-response sigmoid Emax model with baseline for intragastric pH
@@ -216,9 +218,9 @@ Jeong_2023_rabeprazole <- function() {
     # ========================================================================
     etalvc   ~ 2.04         # Jeong 2023 Table 5: omega^2 Vc/F  = 2.04 (SE 0.61, CV 30.01%; bootstrap median 1.55, 95% CI 0.35-2.75)
     etalcl   ~ 0.14         # Jeong 2023 Table 5: omega^2 CLc/F = 0.14 (SE 0.04, CV 25.16%; bootstrap median 0.14, 95% CI 0.07-0.20)
-    etalka1  ~ fixed(0)     # Jeong 2023 Table 5: omega^2 Ka1 reported as 0.00 (SE 0.00; bootstrap median 0.00, 95% CI 0.00-0.00). Retained in the model (Table 3 model 02-03-02-05: removing it worsened -2LL by 24.18) but estimated below the two-decimal reporting precision, so it is carried as an explicitly zero variance rather than invented.
-    etalka2  ~ fixed(0)     # Jeong 2023 Table 5: omega^2 Ka2 reported as 0.00 (SE 0.00; bootstrap median 0.00, 95% CI 0.00-0.00). Retained in the model (Table 3 model 02-03-02-06: removing it worsened -2LL by 24.97) but estimated below the two-decimal reporting precision.
-    etalka3  ~ 1.74         # Jeong 2023 Table 5: omega^2 Ka3  = 1.74 (SE 0.78, CV 44.67%; bootstrap median 1.82, 95% CI 0.30-3.34)
+    etalk_depot_transit1  ~ fixed(0)     # Jeong 2023 Table 5: omega^2 Ka1 reported as 0.00 (SE 0.00; bootstrap median 0.00, 95% CI 0.00-0.00). Retained in the model (Table 3 model 02-03-02-05: removing it worsened -2LL by 24.18) but estimated below the two-decimal reporting precision, so it is carried as an explicitly zero variance rather than invented.
+    etalk_transit1_transit2  ~ fixed(0)     # Jeong 2023 Table 5: omega^2 Ka2 reported as 0.00 (SE 0.00; bootstrap median 0.00, 95% CI 0.00-0.00). Retained in the model (Table 3 model 02-03-02-06: removing it worsened -2LL by 24.97) but estimated below the two-decimal reporting precision.
+    etalk_transit2_central  ~ 1.74         # Jeong 2023 Table 5: omega^2 Ka3  = 1.74 (SE 0.78, CV 44.67%; bootstrap median 1.82, 95% CI 0.30-3.34)
     etaltlag ~ 0.23         # Jeong 2023 Table 5: omega^2 Tlag = 0.23 (SE 0.07, CV 32.12%; bootstrap median 0.23, 95% CI 0.08-0.38)
 
     # ========================================================================
@@ -239,10 +241,10 @@ Jeong_2023_rabeprazole <- function() {
     # ---- 1. Individual PK parameters ---------------------------------------
     # Supplementary Information S7 covariate forms; see the ini() note on why
     # the BSA effect is a power model and the sex effect is linear.
-    ka1  <- exp(lka1 + etalka1)
-    ka2  <- exp(lka2 + etalka2)
-    ka3  <- exp(lka3 + etalka3) * (BSA / 1.75)^e_bsa_ka3
-    tlag <- exp(ltlag + etaltlag) * (1 + e_sexf_tlag * SEXF)
+    k_depot_transit1  <- exp(lk_depot_transit1 + etalk_depot_transit1)
+    k_transit1_transit2  <- exp(lk_transit1_transit2 + etalk_transit1_transit2)
+    k_transit2_central  <- exp(lk_transit2_central + etalk_transit2_central) * (BSA / 1.75)^cov_bsa_k_transit2_central
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_sexf_tlag * SEXF)
     vc   <- exp(lvc + etalvc)
     cl   <- exp(lcl + etalcl)
     vp   <- exp(lvp)
@@ -258,10 +260,10 @@ Jeong_2023_rabeprazole <- function() {
     # reaches the absorption window until the lag time has elapsed; the three
     # sequential compartments then describe the drawn-out 3-5 h absorption
     # phase seen in Figure 1.
-    d/dt(depot)       <- -ka1 * depot
-    d/dt(transit1)    <-  ka1 * depot    - ka2 * transit1
-    d/dt(transit2)    <-  ka2 * transit1 - ka3 * transit2
-    d/dt(central)     <-  ka3 * transit2 - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -k_depot_transit1 * depot
+    d/dt(transit1)    <-  k_depot_transit1 * depot    - k_transit1_transit2 * transit1
+    d/dt(transit2)    <-  k_transit1_transit2 * transit1 - k_transit2_central * transit2
+    d/dt(central)     <-  k_transit2_central * transit2 - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                                   k12 * central - k21 * peripheral1
 
     # ---- 4. Lag time -------------------------------------------------------

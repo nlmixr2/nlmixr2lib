@@ -142,8 +142,8 @@ Hill_2014_dactinomycin <- function() {
     lvp2 <- log(388); label("Second peripheral volume V3 at 70 kg (L)") # Table 2, V3 = 388 L/70 kg (95% CI 344-441)
 
     # Allometric scaling exponents (Hill 2014 Methods, Pharmacokinetic Analysis)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (unitless)") # Methods: exponents fixed to 0.75 for clearances
-    e_wt_vc <- fixed(1.0); label("Allometric exponent on volumes (unitless)") # Methods: exponents fixed to 1.0 for volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances (unitless)") # Methods: exponents fixed to 0.75 for clearances
+    cov_wt_vc <- fixed(1.0); label("Allometric exponent on volumes (unitless)") # Methods: exponents fixed to 1.0 for volumes
 
     # Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1))
     # Table 2 (Model 2):
@@ -168,8 +168,8 @@ Hill_2014_dactinomycin <- function() {
 
   model({
     # 1. Allometric size scaling (Hill 2014 Methods, Eq. 1-2)
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v <- (WT / 70)^cov_wt_vc
 
     # 2. Individual disposition parameters
     cl <- exp(lcl + etalcl) * wt_cl

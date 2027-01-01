@@ -29,7 +29,7 @@ example_models:
 - Stachanow_2023_hydrocortisone.R
 - Guan_2020_oxitriptan.R
 notes: 'Reference: in the founding model it is a STRUCTURAL binding-capacity input
-  (no reference value, no `e_transcortin_*` coefficient). A future covariate-effect
+  (no reference value, no `cov_transcortin_*` coefficient). A future covariate-effect
   use should document its reference value per model. Spelled out rather than abbreviated:
   `CBG` also commonly means capillary blood glucose. CBG has a circadian rhythm (about
   23% peak-to-trough, maximum in the evening, minimum in the early morning), is raised

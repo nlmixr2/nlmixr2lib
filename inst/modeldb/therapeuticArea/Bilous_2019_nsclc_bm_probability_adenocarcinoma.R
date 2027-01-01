@@ -83,6 +83,8 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_formation_metastases", "tdouble", "diam_ref", "pow_tumor_dissemination")
+
   ini({
     ltsmax <- fixed(log(1e12))
     label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
@@ -92,7 +94,7 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
     label("Cohort reference primary tumor diameter for the Gompertz calibration (mm)") # Results: 'an adenocarcinoma with diameter 35 mm (median value from ref.50)'
     cell_density <- fixed(1e6)
     label("Tumor cell density (cells/mm^3)") # Methods: '1 mm3 = 10^6 cells'
-    gamma <- fixed(1)
+    pow_tumor_dissemination <- fixed(1)
     label("Exponent of the primary tumor size in the dissemination rate gamma (unitless)") # Methods, Population level: 'set gamma = 1'
 
     # Figure 1A: mu_pop = 1.39e-11 and mu_sigma = 1.24e-9 cell-1 day-1.
@@ -100,9 +102,9 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
     # 1.24e-9 / 1.39e-11 = 8921%), so mu_pop and mu_sigma are the mean and
     # SD of the log-normal mu; only this reading reproduces Figure 1A.
     # omega^2 = log(1 + CV^2) = 8.982; median = mean * exp(-omega^2 / 2).
-    lmu <- log(1.39e-11) - 0.5 * log(1 + (1.24e-9 / 1.39e-11)^2)
+    lk_formation_metastases <- log(1.39e-11) - 0.5 * log(1 + (1.24e-9 / 1.39e-11)^2)
     label("Median cellular metastatic potential mu (1/(cell*day))") # Figure 1A legend mu_pop = 1.39e-11 and mu_sigma = 1.24e-9 cell-1 day-1 (mean and SD)
-    etalmu ~ 8.982 # log(1 + (1.24e-9 / 1.39e-11)^2) from the Figure 1A legend mu_sigma and mu_pop
+    etalk_formation_metastases ~ 8.982 # log(1 + (1.24e-9 / 1.39e-11)^2) from the Figure 1A legend mu_sigma and mu_pop
   })
   model({
     # Cohort Gompertz parameters: closed-form solution of the Methods
@@ -116,12 +118,12 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
     s_diag <- cell_density * pi / 6 * TUMSZ^3
     td <- -log(1 - log(s_diag) / ltsmax) / beta_gomp
 
-    mu <- exp(lmu + etalmu)
+    k_formation_metastases <- exp(lk_formation_metastases + etalk_formation_metastases)
 
     tumor(0) <- 1
     d/dt(tumor) <- (alpha_gomp - beta_gomp * log(tumor)) * tumor
     # Equations 2 and 4: N(t) = integral of mu * Sp^gamma.
-    d/dt(metastases) <- mu * tumor^gamma
+    d/dt(metastases) <- k_formation_metastases * tumor^pow_tumor_dissemination
 
     # Brain metastasis present when N > 1; read at t = td for the
     # probability at diagnosis (Methods, P(N(Td) > 1)).

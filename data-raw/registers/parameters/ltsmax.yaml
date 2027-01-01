@@ -28,5 +28,18 @@ notes: Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel 
   such as `lpmax`, which already names unrelated placebo maxima. Distinct from `lrmax_<output>`,
   which is the plateau level reached under maximal *drug* effect, not the ceiling
   of untreated growth.
+former_names:
+- name: kc
+  now: tsmax_bacteria
+  models: 4
+  step: one-meaning
+- name: ki
+  now: tsmax_immune
+  models: 4
+  step: one-meaning
+- name: ltmax
+  now: ltsmax
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed carrying capacity of a saturable growth state
 section: Paper-named mechanistic parameters

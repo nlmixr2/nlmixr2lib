@@ -12,8 +12,6 @@ Sheng_2020_mycophenolic_acid <- function() {
   vignette <- "Sheng_2020_mycophenolic_acid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("lehcp")
-
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF), plus recycled MPA expressed as MMF-mass equivalents",
@@ -132,7 +130,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     lvc    <- log(718);    label("Apparent central volume of unbound MPA (L)")        # Table 2 VCuMPA/F = 718 L (RSE 18.5%)
     lq     <- log(857);    label("Apparent inter-compartmental clearance of unbound MPA at 70 kg (L/h)")  # Table 2 QuMPA/F = 857 L/h (RSE 11.0%)
     lvp    <- fixed(log(34300)); label("Apparent peripheral volume of unbound MPA (L)")  # Results: VPuMPA/F held at the de Winter 2009 value 34,300 L; Table 3 '34,300 FIXED'
-    e_wt_q <- 2.11;        label("Power exponent of body weight on Q/F of unbound MPA (unitless)")  # Table 2 exponent BW on QuMPA/F = 2.11 (RSE 24.2%); footnote c reference 70 kg
+    cov_wt_q <- 2.11;        label("Power exponent of body weight on Q/F of unbound MPA (unitless)")  # Table 2 exponent BW on QuMPA/F = 2.11 (RSE 24.2%); footnote c reference 70 kg
 
     # ---- Metabolic branch (Methods assumption 2; Figure 1) ----
     fm     <- fixed(0.87); label("Fraction of unbound MPA elimination forming MPAG (fraction)")  # Methods: conversion ratio MPA to MPAG held at 87% (FDA CellCept label); Figure 1 k24 87%, k20 13%
@@ -141,19 +139,19 @@ Sheng_2020_mycophenolic_acid <- function() {
     # tMPA = uMPA + kB * uMPA, so kB is the bound:unbound ratio
     # (dimensionless in Eq 1 although Table 2 prints the unit '/h').
     lkns       <- log(53.4); label("Linear protein-binding constant kB at albumin 40 g/L (unitless)")  # Table 2 kB = 53.4 (RSE 2.3%); footnote d reference ALB 40 g/L
-    e_alb_kns  <- fixed(1);  label("Power exponent of serum albumin on kB (unitless)")                 # Results: exponent 'fixed at 1'; footnote d
+    cov_alb_kns  <- fixed(1);  label("Power exponent of serum albumin on kB (unitless)")                 # Results: exponent 'fixed at 1'; footnote d
 
     # ---- Unbound MPAG disposition (Table 2) ----
     lcl_mpag   <- log(5.71); label("Apparent clearance of unbound MPAG at GFR 80 mL/min (L/h)")  # Table 2 CLuMPAG/F = 5.71 L/h (RSE 4.4%); footnote e reference GFR 80 mL/min
     lvc_mpag   <- log(29.9); label("Apparent central volume of unbound MPAG (L)")               # Table 2 VCuMPAG/F = 29.9 L (RSE 7.7%)
-    e_crcl_cl_mpag <- 0.865; label("Power exponent of GFR on CL/F of unbound MPAG (unitless)")   # Table 2 exponent GFR on CLuMPAG/F = 0.865 (RSE 11.6%)
+    cov_crcl_cl_mpag <- 0.865; label("Power exponent of GFR on CL/F of unbound MPAG (unitless)")   # Table 2 exponent GFR on CLuMPAG/F = 0.865 (RSE 11.6%)
     fu_mpag    <- fixed(0.18); label("Unbound fraction of MPAG (fraction)")                     # Methods: FUMPAG held at 18% (FDA CellCept label); Figure 1
 
     # ---- Intermittent enterohepatic circulation (Methods Eq 4; Table 2) ----
     # %EHC = kGG / (kGG + ke0) * 100, estimated; kGG (kbm here) is derived.
-    lehcp  <- log(0.0553);  label("Fraction of MPAG recycled via the gallbladder (fraction)")  # Table 2 %EHC = 5.53 (RSE 26.2%)
+    lf_ehc  <- log(0.0553);  label("Fraction of MPAG recycled via the gallbladder (fraction)")  # Table 2 %EHC = 5.53 (RSE 26.2%)
     lkehc  <- fixed(log(3.708)); label("Gallbladder emptying rate constant (1/h)")           # Methods: kGB held at 3.708 /h (Guiastrennec 2016); Figure 1
-    dge    <- fixed(0.5);   label("Duration of gallbladder emptying after each meal (h)")      # Methods: DGB held at 0.5 h; Figure 1
+    dur_gallbladder_emptying    <- fixed(0.5);   label("Duration of gallbladder emptying after each meal (h)")      # Methods: DGB held at 0.5 h; Figure 1
     tmeal1 <- fixed(4);     label("First meal time after each dose (h)")                      # Methods: low-fat meals after the 4 and 10 h samples (study 1)
     tmeal2 <- fixed(10);    label("Second meal time after each dose (h)")                     # Methods: low-fat meals after the 4 and 10 h samples (study 1)
 
@@ -167,11 +165,11 @@ Sheng_2020_mycophenolic_acid <- function() {
     etaltlag ~ 1.1600        # Table 2 BSV Tlag = 107.7% -> 1.077^2
     etalkns  ~ fixed(0.01)   # Table 2 BSV kB = 10.0% held by the authors; Results variance 0.01
     etalcl_mpag + etalvc_mpag ~ c(0.1011, 0.08835, 0.2343)  # Table 2 BSV CLuMPAG/F 31.8%, VCuMPAG/F 48.4%, correlation 0.574 -> cov 0.574*0.318*0.484
-    etalehcp ~ 0.3795        # Table 2 BSV %EHC = 61.6% -> 0.616^2
+    etalf_ehc ~ 0.3795        # Table 2 BSV %EHC = 61.6% -> 0.616^2
 
     # ---- Residual error: exponential (Results), log-scale SD = Table 2 %CV / 100 ----
     expSd          <- 0.459; label("Log-scale residual SD of total MPA (unitless)")     # Table 2 RUV tMPA = 45.9%
-    expSd_Cunbound <- 0.470; label("Log-scale residual SD of unbound MPA (unitless)")   # Table 2 RUV uMPA = 47.0%
+    expSd_Cc_unbound <- 0.470; label("Log-scale residual SD of unbound MPA (unitless)")   # Table 2 RUV uMPA = 47.0%
     expSd_mpag     <- 0.220; label("Log-scale residual SD of MPAG (unitless)")          # Table 2 RUV uMPAG = 22.0%
   })
 
@@ -187,12 +185,12 @@ Sheng_2020_mycophenolic_acid <- function() {
     tlag    <- exp(ltlag + etaltlag)
     cl      <- exp(lcl + etalcl)
     vc      <- exp(lvc + etalvc)
-    q       <- exp(lq + etalq) * (WT / 70)^e_wt_q
+    q       <- exp(lq + etalq) * (WT / 70)^cov_wt_q
     vp      <- exp(lvp)
-    kns     <- exp(lkns + etalkns) * (ALB / 40)^e_alb_kns
-    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 80)^e_crcl_cl_mpag
+    kns     <- exp(lkns + etalkns) * (ALB / 40)^cov_alb_kns
+    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 80)^cov_crcl_cl_mpag
     vc_mpag <- exp(lvc_mpag + etalvc_mpag)
-    ehcp    <- exp(lehcp + etalehcp)
+    f_ehc    <- exp(lf_ehc + etalf_ehc)
     kehc    <- exp(lkehc)
 
     # ---- Micro-constants (Figure 1) ----
@@ -202,13 +200,13 @@ Sheng_2020_mycophenolic_acid <- function() {
     k23  <- q / vc
     k32  <- q / vp
     ke0  <- cl_mpag / vc_mpag    # uMPAG elimination
-    kbm  <- ke0 * ehcp / (1 - ehcp)  # kGG from %EHC = kGG / (kGG + ke0) (Eq 4)
+    kbm  <- ke0 * f_ehc / (1 - f_ehc)  # kGG from %EHC = kGG / (kGG + ke0) (Eq 4)
 
     # ---- Meal-triggered gallbladder emptying ----
     # The gate opens for dge hours at tmeal1 and tmeal2 after every dose.
     tdose   <- tad()
-    meal    <- (tdose >= tmeal1) * (tdose < tmeal1 + dge) +
-      (tdose >= tmeal2) * (tdose < tmeal2 + dge)
+    meal    <- (tdose >= tmeal1) * (tdose < tmeal1 + dur_gallbladder_emptying) +
+      (tdose >= tmeal2) * (tdose < tmeal2 + dur_gallbladder_emptying)
     kgb_act <- kehc * meal
 
     # ---- ODEs ----
@@ -225,14 +223,14 @@ Sheng_2020_mycophenolic_acid <- function() {
     alag(depot) <- tlag
 
     # ---- Observations (mg/L) ----
-    Cunbound      <- central / vc * mw_mpa / 1000                 # uMPA
-    Cc            <- Cunbound * (1 + kns)                         # tMPA, Eq 1
+    Cc_unbound      <- central / vc * mw_mpa / 1000                 # uMPA
+    Cc            <- Cc_unbound * (1 + kns)                         # tMPA, Eq 1
     fu            <- 1 / (1 + kns)                                # FUMPA, Eq 2
-    Cunbound_mpag <- central_mpag / vc_mpag * mw_mpag / 1000      # uMPAG
-    Cc_mpag       <- Cunbound_mpag / fu_mpag                      # total MPAG
+    Cc_mpag_unbound <- central_mpag / vc_mpag * mw_mpag / 1000      # uMPAG
+    Cc_mpag       <- Cc_mpag_unbound / fu_mpag                      # total MPAG
 
     Cc       ~ lnorm(expSd)
-    Cunbound ~ lnorm(expSd_Cunbound)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
     Cc_mpag  ~ lnorm(expSd_mpag)
   })
 }

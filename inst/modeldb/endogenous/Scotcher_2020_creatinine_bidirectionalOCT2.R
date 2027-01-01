@@ -178,16 +178,18 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_clint_oct2_oat2", "ratio_clint_mate1_oat2", "ratio_clint_mate2k_oat2")
+
   ini({
     # ---------------------------------------------------------------
     # Creatinine system parameters (Table 1; exact values from the deposited
     # CreatinineModelsWorkspace.mat 'system' vector)
-    rsyn <- fixed(70.8); label("Endogenous creatinine synthesis rate (mg/h)") # Table 1 R_syn 70.8; .mat system(1) 'G' 70.8
+    ksyn_creatinine <- fixed(70.8); label("Endogenous creatinine synthesis rate (mg/h)") # Table 1 R_syn 70.8; .mat system(1) 'G' 70.8
     lvc_creatinine <- fixed(log(43.498635)); label("Creatinine central (reservoir) volume (L)") # Table 1 V_2 43.5; Table S-2 Vc 43.499; .mat system(2) 'Volc' 43.498635
     cl_nonrenal_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # Table 1 CLnonrenal 0.17; .mat system(3)
     gfr <- fixed(7.5); label("Glomerular filtration rate (L/h)") # Table 1 GFR 7.5; .mat system(4)
     v_ptbi <- fixed(0.08176); label("Proximal tubule blood and interstitium water volume (L)") # Table 1 V_3 0.0818; Table S-2 V_PT,bi 0.08176; .mat system(5)
-    q_pt <- fixed(58.449); label("Blood flow rate to the proximal tubule (L/h)") # Table 1 Q_PT,blood 58.45; Table S-2 58.449; .mat system(6)
+    q_proximal_tubule_blood <- fixed(58.449); label("Blood flow rate to the proximal tubule (L/h)") # Table 1 Q_PT,blood 58.45; Table S-2 58.449; .mat system(6)
     v_ptc <- fixed(0.066076); label("Proximal tubule intracellular water volume (L)") # Table 1 V_4 0.0661; Table S-2 V_PT,cell 0.066076; .mat system(7)
     v_ptfilt <- fixed(0.053529); label("Proximal tubule filtrate (luminal) volume (L)") # Table 1 V_5 0.0535; Table S-2 V_PT,filt 0.053529; .mat system(8)
     q_ptdt <- fixed(2.7); label("Filtrate flow rate exiting the proximal tubule (L/h)") # Table 1 Q_PT-U,filt 2.7; .mat system(9)
@@ -211,17 +213,17 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     sa_dt <- fixed(2073.45115); label("Distal tubule surface area (cm^2)") # reabivive.m 'Papp/1000000*60*2073.45115'
     sa_cd <- fixed(453.48631793); label("Collecting duct surface area (cm^2)") # reabivive.m 'Papp/1000000*60*453.48631793'
     q_loh <- fixed(35); label("Filtrate flow in the loop of Henle (mL/min)") # reabivive.m 'CLintLoH/(CLintLoH+35)'
-    q_dt <- fixed(17.8); label("Filtrate flow in the distal tubule (mL/min)") # reabivive.m 'CLintDT/(CLintDT+17.8)'
-    q_cd <- fixed(6.3); label("Filtrate flow in the collecting duct (mL/min)") # reabivive.m 'CLintCD/(CLintCD+6.3)'
+    q_distal_tubule <- fixed(17.8); label("Filtrate flow in the distal tubule (mL/min)") # reabivive.m 'CLintDT/(CLintDT+17.8)'
+    q_collecting_duct <- fixed(6.3); label("Filtrate flow in the collecting duct (mL/min)") # reabivive.m 'CLintCD/(CLintCD+6.3)'
 
     # Transporter intrinsic clearances: OAT2 fitted, the others at fixed ratios
     # to OAT2 (Eq 22, .mat 'optimList.Rel' row 2). The OCT2 ratio applies to
     # CL_int,OCT2,preMP (Eqs 8, 11), which acts on the cationic fraction only;
     # times that fraction at pH 7.4 (0.002183) it is the 8.75 L/h of Table 3.
     clint_oat2 <- 21.4857307826; label("OAT2 intrinsic clearance (L/h)") # Table 3 section 3 'bidirectional OCT2 model' OAT2 21.5; .mat globalMin(2).Theta(2) 21.4857307826
-    ft_oct2 <- fixed(186.60706353); label("Ratio of OCT2 (without membrane-potential effect) to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,1) 186.60706353; x clint_oat2 x cationic fraction = Table 3 OCT2 8.75
-    ft_mate1 <- fixed(0.0075373907893); label("Ratio of MATE1 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,2); x clint_oat2 = Table 3 MATE1 0.162
-    ft_mate2k <- fixed(0.024526136532); label("Ratio of MATE2-K to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,3); x clint_oat2 = Table 3 MATE2-K 0.527
+    ratio_clint_oct2_oat2 <- fixed(186.60706353); label("Ratio of OCT2 (without membrane-potential effect) to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,1) 186.60706353; x clint_oat2 x cationic fraction = Table 3 OCT2 8.75
+    ratio_clint_mate1_oat2 <- fixed(0.0075373907893); label("Ratio of MATE1 to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,2); x clint_oat2 = Table 3 MATE1 0.162
+    ratio_clint_mate2k_oat2 <- fixed(0.024526136532); label("Ratio of MATE2-K to OAT2 intrinsic clearance (unitless)") # .mat optimList.Rel(2,3); x clint_oat2 = Table 3 MATE2-K 0.527
 
     # ---------------------------------------------------------------
     # Perpetrator PK (Table S-3; Supplementary Material Section 5, Models 1-3
@@ -377,13 +379,13 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     clint_dt <- papp_creatinine / 1e6 * 60 * sa_dt
     clint_cd <- papp_creatinine / 1e6 * 60 * sa_cd
     f_reab_dt <- 1 - (1 - clint_loh / (clint_loh + q_loh)) *
-      (1 - clint_dt / (clint_dt + q_dt)) *
-      (1 - clint_cd / (clint_cd + q_cd))
+      (1 - clint_dt / (clint_dt + q_distal_tubule)) *
+      (1 - clint_cd / (clint_cd + q_collecting_duct))
 
     # --- Transporter intrinsic clearances (Eq 22) ---
-    clint_oct2 <- clint_oat2 * ft_oct2
-    clint_mate1 <- clint_oat2 * ft_mate1
-    clint_mate2k <- clint_oat2 * ft_mate2k
+    clint_oct2 <- clint_oat2 * ratio_clint_oct2_oat2
+    clint_mate1 <- clint_oat2 * ratio_clint_mate1_oat2
+    clint_mate2k <- clint_oat2 * ratio_clint_mate2k_oat2
 
     # --- OCT2: bidirectional transport of cationic creatinine driven by the
     # membrane potential (Eqs 7, 9, 11; Goldman-Hodgkin-Katz form wired in
@@ -399,7 +401,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     # Blood, cell and filtrate concentrations per unit central concentration
     # (Cramer's rule), then the central concentration from the whole-body
     # balance rsyn = cl_nr * C + urinary excretion rate.
-    ss_m11 <- -(clpd_para + q_pt + clpd_mem + clint_oat2 + oct2_in)
+    ss_m11 <- -(clpd_para + q_proximal_tubule_blood + clpd_mem + clint_oat2 + oct2_in)
     ss_m12 <- clpd_mem + oct2_out
     ss_m13 <- clpd_para
     ss_m21 <- clint_oat2 + oct2_in + clpd_mem
@@ -408,7 +410,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     ss_m31 <- clpd_para
     ss_m32 <- clint_mate1 + clint_mate2k + clpd_mem
     ss_m33 <- -(q_ptdt + clpd_mem + clpd_para)
-    ss_r1 <- -q_pt
+    ss_r1 <- -q_proximal_tubule_blood
     ss_r3 <- -gfr
     ss_det <- ss_m11 * (ss_m22 * ss_m33 - ss_m23 * ss_m32) -
       ss_m12 * (ss_m21 * ss_m33 - ss_m23 * ss_m31) +
@@ -422,7 +424,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     ss_xf <- (ss_m11 * (ss_m22 * ss_r3) -
       ss_m12 * (ss_m21 * ss_r3) +
       ss_r1 * (ss_m21 * ss_m32 - ss_m22 * ss_m31)) / ss_det
-    css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
+    css_creatinine <- ksyn_creatinine / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Creatinine and perpetrator PK ---
     vc_creatinine <- exp(lvc_creatinine)
@@ -486,17 +488,17 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     Cc_ranitidine <- central_ranitidine / vc_ranitidine
 
     # Unbound plasma concentrations (uM = mg/L / (g/mol) * 1000)
-    cu_trimethoprim <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
-    cu_cimetidine <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
-    cu_dx619 <- fu_dx619 * Cc_dx619 / mw_dx619 * 1000
-    cu_cobicistat <- fu_cobicistat * Cc_cobicistat / mw_cobicistat * 1000
-    cu_dolutegravir <- fu_dolutegravir * Cc_dolutegravir / mw_dolutegravir * 1000
-    cu_indomethacin <- fu_indomethacin * Cc_indomethacin / mw_indomethacin * 1000
-    cu_pyrimethamine <- fu_pyrimethamine * Cc_pyrimethamine / mw_pyrimethamine * 1000
-    cu_famotidine <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
-    cu_ranolazine <- fu_ranolazine * Cc_ranolazine / mw_ranolazine * 1000
-    cu_rilpivirine <- fu_rilpivirine * Cc_rilpivirine / mw_rilpivirine * 1000
-    cu_ranitidine <- fu_ranitidine * Cc_ranitidine / mw_ranitidine * 1000
+    Cc_trimethoprim_unbound <- fu_trimethoprim * Cc_trimethoprim / mw_trimethoprim * 1000
+    Cc_cimetidine_unbound <- fu_cimetidine * Cc_cimetidine / mw_cimetidine * 1000
+    Cc_dx619_unbound <- fu_dx619 * Cc_dx619 / mw_dx619 * 1000
+    Cc_cobicistat_unbound <- fu_cobicistat * Cc_cobicistat / mw_cobicistat * 1000
+    Cc_dolutegravir_unbound <- fu_dolutegravir * Cc_dolutegravir / mw_dolutegravir * 1000
+    Cc_indomethacin_unbound <- fu_indomethacin * Cc_indomethacin / mw_indomethacin * 1000
+    Cc_pyrimethamine_unbound <- fu_pyrimethamine * Cc_pyrimethamine / mw_pyrimethamine * 1000
+    Cc_famotidine_unbound <- fu_famotidine * Cc_famotidine / mw_famotidine * 1000
+    Cc_ranolazine_unbound <- fu_ranolazine * Cc_ranolazine / mw_ranolazine * 1000
+    Cc_rilpivirine_unbound <- fu_rilpivirine * Cc_rilpivirine / mw_rilpivirine * 1000
+    Cc_ranitidine_unbound <- fu_ranitidine * Cc_ranitidine / mw_ranitidine * 1000
 
     # Ranolazine saturable elimination: Vmax (umol/h) at a total plasma
     # concentration in uM, converted to mg/h
@@ -506,30 +508,30 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     # --- Fraction of transporter activity remaining (Eq 23) ---
     # Competitive inhibition; the inhibitor terms add when more than one
     # perpetrator is dosed (the source simulated one perpetrator at a time).
-    finh_oat2 <- 1 / (1 + cu_trimethoprim / ic50_oat2_trimethoprim +
-      cu_cimetidine / ic50_oat2_cimetidine + cu_dx619 / ic50_oat2_dx619 +
-      cu_cobicistat / ic50_oat2_cobicistat + cu_dolutegravir / ic50_oat2_dolutegravir +
-      cu_indomethacin / ic50_oat2_indomethacin + cu_pyrimethamine / ic50_oat2_pyrimethamine +
-      cu_famotidine / ic50_oat2_famotidine + cu_ranolazine / ic50_oat2_ranolazine +
-      cu_rilpivirine / ic50_oat2_rilpivirine + cu_ranitidine / ic50_oat2_ranitidine)
-    finh_oct2 <- 1 / (1 + cu_trimethoprim / ic50_oct2_trimethoprim +
-      cu_cimetidine / ic50_oct2_cimetidine + cu_dx619 / ic50_oct2_dx619 +
-      cu_cobicistat / ic50_oct2_cobicistat + cu_dolutegravir / ic50_oct2_dolutegravir +
-      cu_indomethacin / ic50_oct2_indomethacin + cu_pyrimethamine / ic50_oct2_pyrimethamine +
-      cu_famotidine / ic50_oct2_famotidine + cu_ranolazine / ic50_oct2_ranolazine +
-      cu_rilpivirine / ic50_oct2_rilpivirine + cu_ranitidine / ic50_oct2_ranitidine)
-    finh_mate1 <- 1 / (1 + cu_trimethoprim / ic50_mate1_trimethoprim +
-      cu_cimetidine / ic50_mate1_cimetidine + cu_dx619 / ic50_mate1_dx619 +
-      cu_cobicistat / ic50_mate1_cobicistat + cu_dolutegravir / ic50_mate1_dolutegravir +
-      cu_indomethacin / ic50_mate1_indomethacin + cu_pyrimethamine / ic50_mate1_pyrimethamine +
-      cu_famotidine / ic50_mate1_famotidine + cu_ranolazine / ic50_mate1_ranolazine +
-      cu_rilpivirine / ic50_mate1_rilpivirine + cu_ranitidine / ic50_mate1_ranitidine)
-    finh_mate2k <- 1 / (1 + cu_trimethoprim / ic50_mate2k_trimethoprim +
-      cu_cimetidine / ic50_mate2k_cimetidine + cu_dx619 / ic50_mate2k_dx619 +
-      cu_cobicistat / ic50_mate2k_cobicistat + cu_dolutegravir / ic50_mate2k_dolutegravir +
-      cu_indomethacin / ic50_mate2k_indomethacin + cu_pyrimethamine / ic50_mate2k_pyrimethamine +
-      cu_famotidine / ic50_mate2k_famotidine + cu_ranolazine / ic50_mate2k_ranolazine +
-      cu_rilpivirine / ic50_mate2k_rilpivirine + cu_ranitidine / ic50_mate2k_ranitidine)
+    finh_oat2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oat2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oat2_cimetidine + Cc_dx619_unbound / ic50_oat2_dx619 +
+      Cc_cobicistat_unbound / ic50_oat2_cobicistat + Cc_dolutegravir_unbound / ic50_oat2_dolutegravir +
+      Cc_indomethacin_unbound / ic50_oat2_indomethacin + Cc_pyrimethamine_unbound / ic50_oat2_pyrimethamine +
+      Cc_famotidine_unbound / ic50_oat2_famotidine + Cc_ranolazine_unbound / ic50_oat2_ranolazine +
+      Cc_rilpivirine_unbound / ic50_oat2_rilpivirine + Cc_ranitidine_unbound / ic50_oat2_ranitidine)
+    finh_oct2 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_oct2_trimethoprim +
+      Cc_cimetidine_unbound / ic50_oct2_cimetidine + Cc_dx619_unbound / ic50_oct2_dx619 +
+      Cc_cobicistat_unbound / ic50_oct2_cobicistat + Cc_dolutegravir_unbound / ic50_oct2_dolutegravir +
+      Cc_indomethacin_unbound / ic50_oct2_indomethacin + Cc_pyrimethamine_unbound / ic50_oct2_pyrimethamine +
+      Cc_famotidine_unbound / ic50_oct2_famotidine + Cc_ranolazine_unbound / ic50_oct2_ranolazine +
+      Cc_rilpivirine_unbound / ic50_oct2_rilpivirine + Cc_ranitidine_unbound / ic50_oct2_ranitidine)
+    finh_mate1 <- 1 / (1 + Cc_trimethoprim_unbound / ic50_mate1_trimethoprim +
+      Cc_cimetidine_unbound / ic50_mate1_cimetidine + Cc_dx619_unbound / ic50_mate1_dx619 +
+      Cc_cobicistat_unbound / ic50_mate1_cobicistat + Cc_dolutegravir_unbound / ic50_mate1_dolutegravir +
+      Cc_indomethacin_unbound / ic50_mate1_indomethacin + Cc_pyrimethamine_unbound / ic50_mate1_pyrimethamine +
+      Cc_famotidine_unbound / ic50_mate1_famotidine + Cc_ranolazine_unbound / ic50_mate1_ranolazine +
+      Cc_rilpivirine_unbound / ic50_mate1_rilpivirine + Cc_ranitidine_unbound / ic50_mate1_ranitidine)
+    finh_mate2k <- 1 / (1 + Cc_trimethoprim_unbound / ic50_mate2k_trimethoprim +
+      Cc_cimetidine_unbound / ic50_mate2k_cimetidine + Cc_dx619_unbound / ic50_mate2k_dx619 +
+      Cc_cobicistat_unbound / ic50_mate2k_cobicistat + Cc_dolutegravir_unbound / ic50_mate2k_dolutegravir +
+      Cc_indomethacin_unbound / ic50_mate2k_indomethacin + Cc_pyrimethamine_unbound / ic50_mate2k_pyrimethamine +
+      Cc_famotidine_unbound / ic50_mate2k_famotidine + Cc_ranolazine_unbound / ic50_mate2k_ranolazine +
+      Cc_rilpivirine_unbound / ic50_mate2k_rilpivirine + Cc_ranitidine_unbound / ic50_mate2k_ranitidine)
 
     # --- Creatinine fluxes (mg/h), Creatinine_Inh_model_bidirectional.slx ---
     c_cent <- central_creatinine / vc_creatinine
@@ -543,11 +545,11 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
 
     # Eqs 12-17
     d/dt(depot_creatinine) <- -ka_creatinine * depot_creatinine
-    d/dt(central_creatinine) <- rsyn + ka_creatinine * depot_creatinine +
-      j_out_pt * f_reab_dt + q_pt * c_blood -
-      (cl_nonrenal_creatinine + gfr + q_pt) * c_cent
-    d/dt(pt_blood) <- q_pt * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
-      (clpd_para + q_pt + clpd_mem) * c_blood - j_oct2 - j_oat2
+    d/dt(central_creatinine) <- ksyn_creatinine + ka_creatinine * depot_creatinine +
+      j_out_pt * f_reab_dt + q_proximal_tubule_blood * c_blood -
+      (cl_nonrenal_creatinine + gfr + q_proximal_tubule_blood) * c_cent
+    d/dt(pt_blood) <- q_proximal_tubule_blood * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
+      (clpd_para + q_proximal_tubule_blood + clpd_mem) * c_blood - j_oct2 - j_oat2
     d/dt(pt_cell) <- j_oat2 + j_oct2 + clpd_mem * c_blood + clpd_mem * c_filt -
       2 * clpd_mem * c_cell - j_mate
     d/dt(pt_filtrate) <- j_mate + clpd_mem * c_cell + gfr * c_cent + clpd_para * c_blood -

@@ -127,6 +127,8 @@ Swierczek_2021_GRMS55_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_tnf_alt", "pow_ifng_alt")
+
   ini({
     # PK -- Table 1(a). ADAPT 5 WLS on naive-pooled 50 + 100 mg/kg IP data.
     lka <- log(1.49)
@@ -137,7 +139,7 @@ Swierczek_2021_GRMS55_mouse <- function() {
     label("First-order elimination rate constant ke (1/h)") # Table 1(a), ke = 4.59 1/h (CV 30%)
 
     # PD -- Table 1(b)
-    ltau <- log(0.405)
+    lmtt_signal <- log(0.405)
     label("Transit time of each precursor compartment tau (h)") # Table 1(b), tau = 0.405 h (CV 9%)
     lkout_tnf <- log(0.209)
     label("First-order TNF-alpha loss rate constant kout_TNF (1/h)") # Table 1(b), kout_TNF-alpha = 0.209 1/h (CV 17%)
@@ -228,7 +230,7 @@ Swierczek_2021_GRMS55_mouse <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     kel <- exp(lkel)
-    tau <- exp(ltau)
+    mtt_signal <- exp(lmtt_signal)
 
     kout_tnf <- exp(lkout_tnf)
     kout_ifng <- exp(lkout_ifng)
@@ -296,33 +298,33 @@ Swierczek_2021_GRMS55_mouse <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     # Eq. 3: T1 = 1 at the ConA dose, then first-order loss
-    d/dt(signal) <- -signal / tau
+    d/dt(signal) <- -signal / mtt_signal
 
     # TNF-alpha pathway, Eqs. 4-5
-    d/dt(tnf_transit1) <- (signal * inh_tnf - tnf_transit1) / tau
+    d/dt(tnf_transit1) <- (signal * inh_tnf - tnf_transit1) / mtt_signal
     d/dt(tnf) <- (1 + tnf_transit1 * sstim_signal_tnf) * kin_tnf - kout_tnf * tnf
 
     # IFN-gamma pathway, Eqs. 6-8
-    d/dt(ifng_transit1) <- (signal * inh_ifng - ifng_transit1) / tau
-    d/dt(ifng_transit2) <- (ifng_transit1 - ifng_transit2) / tau
-    d/dt(ifng_transit3) <- (ifng_transit2 - ifng_transit3) / tau
-    d/dt(ifng_transit4) <- (ifng_transit3 - ifng_transit4) / tau
-    d/dt(ifng_transit5) <- (ifng_transit4 - ifng_transit5) / tau
-    d/dt(ifng_transit6) <- (ifng_transit5 - ifng_transit6) / tau
-    d/dt(ifng_transit7) <- (ifng_transit6 - ifng_transit7) / tau
+    d/dt(ifng_transit1) <- (signal * inh_ifng - ifng_transit1) / mtt_signal
+    d/dt(ifng_transit2) <- (ifng_transit1 - ifng_transit2) / mtt_signal
+    d/dt(ifng_transit3) <- (ifng_transit2 - ifng_transit3) / mtt_signal
+    d/dt(ifng_transit4) <- (ifng_transit3 - ifng_transit4) / mtt_signal
+    d/dt(ifng_transit5) <- (ifng_transit4 - ifng_transit5) / mtt_signal
+    d/dt(ifng_transit6) <- (ifng_transit5 - ifng_transit6) / mtt_signal
+    d/dt(ifng_transit7) <- (ifng_transit6 - ifng_transit7) / mtt_signal
     d/dt(ifng) <- (1 + ifng_transit7 * sstim_signal_ifng) * kin_ifng - kout_ifng * ifng
 
     # IL-6 pathway, Eqs. 9-11
-    d/dt(il6_transit1) <- (signal * inh_il6 - il6_transit1) / tau
-    d/dt(il6_transit2) <- (il6_transit1 - il6_transit2) / tau
-    d/dt(il6_transit3) <- (il6_transit2 - il6_transit3) / tau
-    d/dt(il6_transit4) <- (il6_transit3 - il6_transit4) / tau
-    d/dt(il6_transit5) <- (il6_transit4 - il6_transit5) / tau
-    d/dt(il6_transit6) <- (il6_transit5 - il6_transit6) / tau
+    d/dt(il6_transit1) <- (signal * inh_il6 - il6_transit1) / mtt_signal
+    d/dt(il6_transit2) <- (il6_transit1 - il6_transit2) / mtt_signal
+    d/dt(il6_transit3) <- (il6_transit2 - il6_transit3) / mtt_signal
+    d/dt(il6_transit4) <- (il6_transit3 - il6_transit4) / mtt_signal
+    d/dt(il6_transit5) <- (il6_transit4 - il6_transit5) / mtt_signal
+    d/dt(il6_transit6) <- (il6_transit5 - il6_transit6) / mtt_signal
     d/dt(il6) <- (1 + il6_transit6 * sstim_signal_il6) * kin_il6 - kout_il6 * il6
 
     # IL-10 pathway, Eqs. 12-14 (no GRMS-55 effect)
-    d/dt(il10_transit1) <- (signal - il10_transit1) / tau
+    d/dt(il10_transit1) <- (signal - il10_transit1) / mtt_signal
     d/dt(il10) <- kin_il10 + cona_on * f_il10 * kin_il10_dis - kout_il10 * il10
 
     # Disease progression, Eqs. 15-18

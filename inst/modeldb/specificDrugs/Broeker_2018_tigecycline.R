@@ -305,7 +305,7 @@ Broeker_2018_tigecycline <- function() {
     # Table 1 median row). The exponent is negative: higher bilirubin gives
     # lower clearance.
     # -----------------------------------------------------------------------
-    e_tbili_cl <- -0.29
+    cov_tbili_cl <- -0.29
     label("Power exponent of median-normalised total bilirubin on body clearance (unitless)") # Table 2: theta_2 = -0.29 (RSE 33.1%, 95% CI -0.68, -0.10)
 
     # -----------------------------------------------------------------------
@@ -366,7 +366,7 @@ Broeker_2018_tigecycline <- function() {
     # -------------------------------------------------------------------
     tbili_mgdL <- TBILI / 17.1 # SI umol/L -> US-convention mg/dL (1 mg/dL = 17.1 umol/L)
 
-    cl_body <- exp(lcl + etalcl) * (tbili_mgdL / 2.3)^e_tbili_cl
+    cl_body <- exp(lcl + etalcl) * (tbili_mgdL / 2.3)^cov_tbili_cl
 
     # -------------------------------------------------------------------
     # 2. Dialysis clearance arm -- Table 2 gives one estimate per modality.

@@ -15,13 +15,13 @@ source_aliases:
     orientation, no value transformation.'
   from: bullet
 example_models: Hansson_2013_sunitinib_os.R
-notes: 'Reference: enters a log-linear hazard term `exp(e_dbprel_haz * DBP_REL)`.
+notes: 'Reference: enters a log-linear hazard term `exp(cov_dbprel_haz * DBP_REL)`.
   Specific scope because the value semantics are tied to the upstream Hansson 2013
   indirect-response dBP model''s relative-change definition; a future model needing
   the same relative-dBP-change driver should add itself to the Example models list
   (and consider promotion) rather than reuse the name with different semantics. Structurally
   analogous to `RCFB1MAX` (relative change from baseline in SUVmax driving the Schindler
-  2016 OS hazard). The related raw-state PD output is the `dbp` compartment in `compartment-names.md`;
+  2016 OS hazard). The related raw-state PD output is the `dbp` compartment in `data-raw/registers/compartments/`;
   the placebo-arm indicator paired with that model family is `PLACEBO`.'
 gloss: canonical for relative change in diastolic blood pressure from baseline
 section: Vital signs

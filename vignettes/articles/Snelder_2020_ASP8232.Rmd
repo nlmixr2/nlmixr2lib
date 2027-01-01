@@ -85,13 +85,13 @@ Snelder 2020 Table 4 unless noted.
 | `f_mvap1c`                          | 2.13                         | 2.13                                        | Table 4                         |
 | `f_mvap1p1`                         | 52                           | 52                                          | Table 4                         |
 | `f_mvap1p2`                         | fixed at 1                   | fixed(1)                                    | Table 4 footnote a,d            |
-| `lsl` (SL)                          | 851 1/h                      | log(851)                                    | Table 4                         |
+| `lslope_vap1_activity` (SL)                          | 851 1/h                      | log(851)                                    | Table 4                         |
 | `pow_act` (POW)                     | 0.851                        | 0.851                                       | Table 4                         |
 | `emax_egfr_cl` (Emax eGFR on CL)    | 1.3                          | 1.3                                         | Table 4                         |
 | `lec50_egfr_cl` (EC50 eGFR on CL)   | 77 mL/min/1.73 m^2           | log(77)                                     | Table 4                         |
 | `hill_egfr_cl` (POW eGFR on CL)     | fixed at 10                  | fixed(10)                                   | Table 4                         |
-| `e_egfr_fdepot` (eGFR on F1)        | -0.257                       | -0.257 (centered at 90 mL/min/1.73 m^2)     | Table 4; centering assumed      |
-| `e_sexf_vap1` (SEX on VAP-1)        | 0.125                        | 0.125                                       | Table 4                         |
+| `cov_egfr_fdepot` (eGFR on F1)        | -0.257                       | -0.257 (centered at 90 mL/min/1.73 m^2)     | Table 4; centering assumed      |
+| `cov_sexf_vap1` (SEX on VAP-1)        | 0.125                        | 0.125                                       | Table 4                         |
 | `factor_res_phase2`                 | 1.88                         | 1.88                                        | Table 4                         |
 | omega^2 CL/F1                       | 0.128                        | 0.128                                       | Table 4                         |
 | omega CL/F1, sVAP1c                 | 0.0213                       | 0.0213                                      | Table 4                         |

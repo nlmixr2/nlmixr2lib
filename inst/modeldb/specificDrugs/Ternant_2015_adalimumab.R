@@ -43,7 +43,7 @@ Ternant_2015_adalimumab <- function() {
     lcl <- log(0.42); label("Apparent clearance CL/F in AAA-negative patients (L/day)") # Ternant 2015 p.1 'CL/F = 0.42 L/day (9 %)'
     lvc <- log(13.5); label("Apparent volume of distribution V/F (L)") # Ternant 2015 p.1 'V/F = 13.5 L (10 %)'
 
-    e_ada_cl <- log(5.5); label("Log of the CL/F ratio AAA-positive vs AAA-negative (unitless)") # Ternant 2015 p.2 'Apparent clearance was 5.5 times higher in presence of AAA (95 % confidence interval = [2.3-13.5])'
+    cov_ada_cl <- log(5.5); label("Log of the CL/F ratio AAA-positive vs AAA-negative (unitless)") # Ternant 2015 p.2 'Apparent clearance was 5.5 times higher in presence of AAA (95 % confidence interval = [2.3-13.5])'
 
     # Monolix reports omega as the SD of the normally distributed eta; the
     # variance passed to nlmixr2 is its square. IIV on ka was fixed to 0
@@ -59,7 +59,7 @@ Ternant_2015_adalimumab <- function() {
     ka <- exp(lka)
     # Monolix categorical covariate on a log-normal parameter: the AAA effect
     # enters the log of CL/F, so CL/F(AAA+) = 5.5 * CL/F(AAA-).
-    cl <- exp(lcl + etalcl + e_ada_cl * ADA_POS)
+    cl <- exp(lcl + etalcl + cov_ada_cl * ADA_POS)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

@@ -141,6 +141,8 @@ Kervezee_2014_quinidine_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcle_p", "lcle_g")
+
   ini({
     # ----------------------------------------------------------------------
     # Structural parameters -- Kervezee 2014 Table II (page 1035).

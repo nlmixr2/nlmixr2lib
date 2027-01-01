@@ -70,22 +70,22 @@ evaluated inside `model()`.
 | `lka` | 4.16 1/h (fixed) | Table I `K_a`; Model Development ("could not be estimated, and was therefore fixed at 4.16 h-1") |
 | `fa` | 1 (fixed) | Table I `F_a`; eq. 7 |
 | `lclint_hepatic` | 527.0 L/h at 16 kg | Table II `CL_H,int,16kg` (RSE 7%) |
-| `e_wt_clint_hepatic` | 0.472 | Table II `k1` (RSE 16%) |
+| `cov_wt_clint_hepatic` | 0.472 | Table II `k1` (RSE 16%) |
 | `lclint_gut` | 5.08 L/h at 16 kg | Table II `CL_G,int,16kg` (RSE 10%) |
-| `e_wt_clint_gut` | 0.807 | Table II `k2` (RSE 10%) |
+| `cov_wt_clint_gut` | 0.807 | Table II `k2` (RSE 10%) |
 | `lvc` | 20.4 L at 76 kg (fixed) | Table II `V_c,76kg` (from Frechen 2013) |
 | `lvp` | 55.2 L at 76 kg (fixed) | Table II `V_p1,76kg` |
 | `lvp2` | 79.1 L at 76 kg (fixed) | Table II `V_p2,76kg` |
-| `e_wt_vc` | 1 (fixed) | Table II `k3` |
+| `cov_wt_vc` | 1 (fixed) | Table II `k3` |
 | `lq` | 14.9 L/h at 16 kg | Table II `Q_cp1` (RSE 19%) |
-| `e_wt_q` | 0.92 | Table II `k4` (RSE 21%) |
+| `cov_wt_q` | 0.92 | Table II `k4` (RSE 21%) |
 | `lq2` | 7.5 L/h | Table II `Q_cp2` (RSE 10%); no covariate identified |
 | `fm` | 1 (fixed) | Table II `f_M`; Structural Model ("assumed 100%") |
 | `lclint_hepatic_1ohm` | 235.0 L/h at 16 kg | Table II `CL_H,int,M,16kg` (RSE 6%) |
-| `e_wt_clint_hepatic_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
+| `cov_wt_clint_hepatic_1ohm` | 0.651 | Table II `k5` (RSE 9%) |
 | `ratio_cl_int_g_1ohm` | 18.4 | Table II `k6` (RSE 12%); `CL_G,int,M,i = k6 * CL_G,int,i` |
 | `lvc_1ohm` | 65.7 L at 76 kg (fixed) | Table II `V_M,76kg` |
-| `e_wt_vc_1ohm` | 1 (fixed) | Table II `k7` |
+| `cov_wt_vc_1ohm` | 1 (fixed) | Table II `k7` |
 | `etalclint_hepatic` | 0.25 (variance) | Table II `omega^2 CL_H,int` (RSE 13%, shrinkage 25%) |
 | `etalclint_gut` | 1.20 (variance) | Table II `omega^2 CL_G,int` (RSE 13%, shrinkage 13%) |
 | `etalq` | 1.05 (variance) | Table II `omega^2 Q_cp1` (RSE 35%, shrinkage 42%) |
@@ -264,7 +264,7 @@ typical_subject <- typical |>
 If the compartment structure is right, the bioavailability that *emerges* from
 integrating the ODEs must equal the algebraic `Fa * Fg * Fh` of eq. 7. Solving a
 single typical child to effective completion and comparing
-`AUC_blood * CL_blood / Dose` against `ftotal` tests exactly that, with no
+`AUC_blood * CL_blood / Dose` against `f_total` tests exactly that, with no
 tuning anywhere.
 
 ```{r closed-form-gate}
@@ -292,12 +292,12 @@ f_emergent <- auc_blood * cl_blood / dose_nmol
 
 cat(sprintf(
   "emergent F (AUC * CLblood / dose) = %.6f\nalgebraic F (eq. 7, Fa*Fg*Fh)     = %.6f\nrelative difference               = %.2e\n",
-  f_emergent, gate$ftotal[1], abs(f_emergent / gate$ftotal[1] - 1)
+  f_emergent, gate$f_total[1], abs(f_emergent / gate$f_total[1] - 1)
 ))
 
 # Numerical identity, not a cohort statistic: both sides use the same drawn
 # parameters and differ only by integration error, so a tight bound is correct.
-stopifnot(abs(f_emergent / gate$ftotal[1] - 1) < 1e-4)
+stopifnot(abs(f_emergent / gate$f_total[1] - 1) < 1e-4)
 ```
 
 ## Table II reference individuals
@@ -508,7 +508,7 @@ knitr::kable(cl_band, digits = 1,
 
 ```{r figure-4, fig.cap = "Replicates Figure 4 of Brussee 2018: bioavailability in the gut wall, the liver, and overall, by age category."}
 bioav <- per_subject |>
-  dplyr::select(ageband, `F gut wall` = fg, `F hepatic` = fh, `F total` = ftotal) |>
+  dplyr::select(ageband, `F gut wall` = fg, `F hepatic` = fh, `F total` = f_total) |>
   tidyr::pivot_longer(-ageband, names_to = "Term", values_to = "value")
 
 ggplot2::ggplot(bioav, ggplot2::aes(ageband, value, fill = ageband)) +
@@ -524,7 +524,7 @@ band_medians <- function(df, suffix) {
     dplyr::group_by(ageband) |>
     dplyr::summarise(
       n = dplyr::n(),
-      Fg = median(fg), Fh = median(fh), Ftotal = median(ftotal),
+      Fg = median(fg), Fh = median(fh), Ftotal = median(f_total),
       .groups = "drop"
     ) |>
     dplyr::rename_with(~paste0(.x, suffix), c(Fg, Fh, Ftotal))
@@ -644,9 +644,9 @@ comparison <- tibble::tribble(
   ~Quantity, ~Reference, ~Simulated,
   "Median gut wall bioavailability Fg", 0.34, median(per_subject$fg),
   "Median hepatic bioavailability Fh", 0.66, median(per_subject$fh),
-  "Median total bioavailability Ftotal", 0.208, median(per_subject$ftotal),
-  "Mean total bioavailability Ftotal", 0.227, mean(per_subject$ftotal),
-  "SD of total bioavailability Ftotal", 0.124, sd(per_subject$ftotal),
+  "Median total bioavailability Ftotal", 0.208, median(per_subject$f_total),
+  "Mean total bioavailability Ftotal", 0.227, mean(per_subject$f_total),
+  "SD of total bioavailability Ftotal", 0.124, sd(per_subject$f_total),
   "CL_H,int / CL_G,int at 16 kg", 105, ref16$clint_hepatic / ref16$clint_gut
 ) |>
   dplyr::mutate(`% diff` = 100 * (Simulated / Reference - 1))
@@ -667,7 +667,7 @@ ranges <- tibble::tibble(
   `Simulated range` = c(
     sprintf("%.3f-%.3f", min(per_subject$fg), max(per_subject$fg)),
     sprintf("%.3f-%.3f", min(per_subject$fh), max(per_subject$fh)),
-    sprintf("%.3f-%.3f", min(per_subject$ftotal), max(per_subject$ftotal))
+    sprintf("%.3f-%.3f", min(per_subject$f_total), max(per_subject$f_total))
   )
 )
 knitr::kable(ranges, caption = "Published versus simulated spread of the first-pass terms (display only, not asserted).")
@@ -678,7 +678,7 @@ knitr::kable(ranges, caption = "Published versus simulated spread of the first-p
 # product of the two first-pass terms, so it gets the tighter bound; Fg and Fh
 # individually are each within about 10%.
 stopifnot(
-  abs(median(per_subject$ftotal) / 0.208 - 1) < 0.15,
+  abs(median(per_subject$f_total) / 0.208 - 1) < 0.15,
   abs(median(per_subject$fg) / 0.34 - 1) < 0.20,
   abs(median(per_subject$fh) / 0.66 - 1) < 0.20
 )

@@ -82,9 +82,9 @@ Wang_2020_lanadelumab_attackrate <- function() {
     # with t the month index reproduces every typical-value attack rate the
     # main text quotes (0.583 / 0.473 / 0.411 attacks/month at month 1 and
     # 0.105 / 0.0673 / 0.0499 at month 6) to three significant figures.
-    lbase <- log(2.01)
+    lrbase <- log(2.01)
     label("Monthly HAE attack rate at baseline rate 3/month with no time or drug effect (events/month)") # Table S18 'Intercept' = 2.01
-    e_haerate_bl_base <- 0.697
+    cov_haerate_bl_rbase <- 0.697
     label("Power exponent of HAERATE_BL/3 on the intercept (unitless)") # Table S18 'Effect HAE Frequency at Baseline on Intercept' = 0.697
     slope_pbo <- -0.0824
     label("Placebo (time) effect on the log attack rate (1/month)") # Table S18 'Placebo Effect' = -0.0824
@@ -98,18 +98,18 @@ Wang_2020_lanadelumab_attackrate <- function() {
     # IIV printed as %CV; variances are log(1 + CV^2), the conversion the paper
     # defines in the Table S17 footnote. IIV on placebo, EC50 and delay was
     # fixed to 0 in the source.
-    etalbase ~ 0.3057 # Table S18 Intercept IIV 59.8% -> log(1 + 0.598^2)
+    etalrbase ~ 0.3057 # Table S18 Intercept IIV 59.8% -> log(1 + 0.598^2)
     etaemax ~ 1.704 # Table S18 Emax IIV 212.0% -> log(1 + 2.12^2)
   })
 
   model({
-    base <- exp(lbase + etalbase) * (HAERATE_BL / 3)^e_haerate_bl_base
+    rbase <- exp(lrbase + etalrbase) * (HAERATE_BL / 3)^cov_haerate_bl_rbase
     emax_i <- emax * exp(etaemax)
     ec50 <- exp(lec50)
     kdelay <- exp(lkdelay)
 
     drugeff <- emax_i * CAV / (ec50 + CAV) * (1 - exp(-kdelay * t))
-    attack_rate <- base * exp(slope_pbo * t + drugeff)
+    attack_rate <- rbase * exp(slope_pbo * t + drugeff)
 
     # One observation per month, placed at the month index t = 1, 2, ...;
     # the count is the number of attacks in that month.

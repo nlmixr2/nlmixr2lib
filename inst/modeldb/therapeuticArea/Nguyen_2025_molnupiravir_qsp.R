@@ -46,26 +46,23 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "bage_phi",
     "bmale_alpha1",
     "bmale_epsa",
-    "la90",
+    "lec90_antibody",
     "lantibody_max",
-    "ldelta0",
-    "leps_mp",
-    "lepsa",
-    "lepsp",
     "lgompertz_asymptote",
     "lgompertz_production",
     "lk_mutation_growth",
-    "lkappa",
-    "lkdrug",
+    "lk_eclipse_infected",
     "logit_eps_mv",
     "logit_mutation_0",
-    "lorv",
-    "lt0",
-    "lta",
-    "lti",
-    "mu0",
-    "tend",
-    "tstart"
+    "coef_viral_load_culture_positive",
+    "ltime_inflection_antibody",
+    "f_virus_infectious",
+    "time_treatment_stop",
+    "tstart",
+    "lk_target_refractory",
+    "lk_refractory_target",
+    "lk_production_virus",
+    "intercept_logit_culture_positive"
   )
 
   units <- list(
@@ -192,15 +189,15 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Viral-kinetic parameters (Table 1; log-normal IIV unless noted). beta,
     # delta0, tA, A90 and P0 were estimated without IIV ('...' in Table 1).
     # =========================================================================
-    lbeta <- log(1.2e-5)
+    lkinfect <- log(1.2e-5)
     label("Viral infectivity beta (mL/copy/day)") # Table 1: beta = 1.2e-5 copy^-1.mL.d^-1 (RSE 14%), no IIV
-    lphi <- log(3.2e-5)
+    lk_target_refractory <- log(3.2e-5)
     label("Conversion rate from target to refractory cells phi (1/cell/day)") # Table 1: phi = 3.2e-5 cell^-1.d^-1 (RSE 142%)
-    lrho <- log(2.2e-3)
+    lk_refractory_target <- log(2.2e-3)
     label("Reversion rate from refractory to target cells rho (1/day)") # Table 1: rho = 2.2e-3 d^-1 (RSE 40%)
-    ldelta0 <- log(0.64)
+    lkdeath_infected_initial <- log(0.64)
     label("Initial loss rate of productively infected cells delta0 (1/day)") # Table 1: delta0 = 0.64 d^-1 (RSE 5%), no IIV
-    lp0 <- log(4.8e4)
+    lk_production_virus <- log(4.8e4)
     label("Initial viral production rate per infected cell pi0 (copies/cell/day)") # Table 1: pi0 = 4.8e4 copies.cell^-1.d^-1 (RSE 30%)
 
     # Molnupiravir direct effect on viral production (bounded 0-1: logit-normal)
@@ -209,15 +206,15 @@ Nguyen_2025_molnupiravir_qsp <- function() {
 
     # Viral-kinetic constants fixed for identifiability (Methods, 'Assumption on
     # Parameter Values'; T0, mu0, kappa, c per Neant 2021 [ref 14])
-    lkappa <- fixed(log(4))
+    lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate kappa (1/day)") # Methods: kappa = 4 d^-1 (mean eclipse phase 6 h)
     lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c = 10 d^-1
-    mu0 <- fixed(1e-4)
+    f_virus_infectious <- fixed(1e-4)
     label("Proportion of produced virions that are infectious (fraction)") # Methods: mu0 = 10^-4
-    lt0 <- fixed(log(4e6))
+    ltarget0 <- fixed(log(4e6))
     label("Initial target-cell density T0 (cells/mL)") # Methods: T0 = 4e6 cells/mL for a 30 mL URT [ref 14]
-    lti <- fixed(log(3))
+    ltdelay_symptom_onset <- fixed(log(3))
     label("Delay from infection to symptom onset tI (day)") # Methods: infection fixed 3 days before symptom onset
 
     # =========================================================================
@@ -230,11 +227,11 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Gompertz asymptote coefficient alpha1 (unitless)") # Table 1: alpha1 = 0.56 (RSE 9%); female (reference)
     lgompertz_production <- log(0.05)
     label("Gompertz inherent production rate alpha2 (1/day)") # Table 1: alpha2 = 0.05 (RSE 6%)
-    lta <- log(9.31)
+    ltime_inflection_antibody <- log(9.31)
     label("Time of Gompertz inflexion from infection tA (day)") # Table 1: tA = 9.31 d (RSE 5%), no IIV
-    lepsa <- log(1.08)
+    lemax_antibody <- log(1.08)
     label("Maximal antibody effect on infected-cell elimination epsA (unitless)") # Table 1: epsA = 1.08 (RSE 14%); female (reference)
-    la90 <- log(1.7e4)
+    lec90_antibody <- log(1.7e4)
     label("Spike antibodies giving 90% of maximal antibody effect A90 (IU/mL)") # Table 1: A90 = 1.7e4 IU.mL^-1 (RSE 33%), no IIV
 
     # =========================================================================
@@ -247,13 +244,13 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Natural growth rate of the transition mutation proportion kP (1/day)") # Table 1: kP = 0.02 d^-1 (RSE 8%)
     lke0 <- log(0.50)
     label("Transfer rate between molnupiravir plasma and effect compartments ke0 (1/day)") # Table 1: ke0 = 0.50 d^-1 (RSE 45%)
-    leps_mp <- log(3.09)
+    lslope_mutation_effect <- log(3.09)
     label("Effect size of molnupiravir on the transition mutation proportion epsMP (unitless)") # Table 1: epsMP = 3.09 (RSE 9%)
-    lepsp <- log(1.09)
+    lslope_mutation_production <- log(1.09)
     label("Effect size of the transition mutation proportion on viral production epsP (unitless)") # Table 1: epsP = 1.09 (RSE 15%)
 
     # Molnupiravir intracellular elimination rate (fixed; Methods)
-    lkdrug <- fixed(log(2.5))
+    lkel_molnupiravir <- fixed(log(2.5))
     label("Molnupiravir intracellular elimination rate k (1/day)") # Methods: k = 2.5 d^-1 (6 h intracellular half-life) [ref 17]
 
     # Treatment window (days since infection). Defaults give no treatment; a
@@ -261,7 +258,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # and tend = tstart + treatment duration (5 days in PANORAMIC).
     tstart <- fixed(1e6)
     label("Molnupiravir start time, days since infection (day)") # model input; 1e6 = untreated
-    tend <- fixed(1e6)
+    time_treatment_stop <- fixed(1e6)
     label("Molnupiravir stop time, days since infection (day)") # model input; 1e6 = untreated
 
     # =========================================================================
@@ -270,9 +267,9 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # log(ORv) * log10(virus). la0 IS the logit intercept, lORv the per-log10
     # slope.
     # =========================================================================
-    la0 <- log(3.06e-4)
+    intercept_logit_culture_positive <- log(3.06e-4)
     label("Logit intercept of the culture-positivity model, log(a0) (unitless)") # Supp Table 5: a0 = 3.06e-4 (RSE 18%)
-    lorv <- log(5.07)
+    coef_viral_load_culture_positive <- log(5.07)
     label("Log odds ratio per log10 infectious viral load, log(ORv) (unitless)") # Supp Table 5: ORv = 5.07 (RSE 2%)
 
     # =========================================================================
@@ -292,19 +289,19 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # the variances below are their squares. Parameters with '...' in Table 1
     # (beta, delta0, tA, A90, P0) carry no IIV.
     # =========================================================================
-    etalphi ~ 10.0489 # Table 1: SD 3.17 (RSE 7%); 3.17^2
-    etalrho ~ 3.2041 # Table 1: SD 1.79 (RSE 17%); 1.79^2
-    etalp0 ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
+    etalk_target_refractory ~ 10.0489 # Table 1: SD 3.17 (RSE 7%); 3.17^2
+    etalk_refractory_target ~ 3.2041 # Table 1: SD 1.79 (RSE 17%); 1.79^2
+    etalk_production_virus ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
     etalogit_eps_mv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
     etalantibody_max ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
     etalgompertz_asymptote ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
     etalgompertz_production ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
-    etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
+    etalemax_antibody ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
     etalk_mutation_growth ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
-    etaleps_mp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
-    etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
-    etala0 ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
+    etalslope_mutation_effect ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
+    etalslope_mutation_production ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
+    etaintercept_logit_culture_positive ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
 
     # =========================================================================
     # Residual error (Table 1). Additive on each transformed output scale.
@@ -325,34 +322,34 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     AGEref <- 50
 
-    beta <- exp(lbeta)
-    phi <- exp(lphi + bage_phi * (AGE - AGEref) + etalphi)
-    rho <- exp(lrho + etalrho)
-    delta0 <- exp(ldelta0)
-    p0 <- exp(lp0 + etalp0)
+    kinfect <- exp(lkinfect)
+    k_target_refractory <- exp(lk_target_refractory + bage_phi * (AGE - AGEref) + etalk_target_refractory)
+    k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
+    kdeath_infected_initial <- exp(lkdeath_infected_initial)
+    k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     epsMV <- expit(logit_eps_mv + etalogit_eps_mv)
 
-    kappa <- exp(lkappa)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     kel_virus <- exp(lkel_virus)
-    T0 <- exp(lt0)
+    T0 <- exp(ltarget0)
 
     antibody_max <- exp(lantibody_max + etalantibody_max)
     gompertz_asymptote <- exp(lgompertz_asymptote + bmale_alpha1 * (1 - SEXF) + etalgompertz_asymptote)
     gompertz_production <- exp(lgompertz_production + etalgompertz_production)
-    tA <- exp(lta)
-    epsA <- exp(lepsa + bmale_epsa * (1 - SEXF) + etalepsa)
-    A90 <- exp(la90)
+    tA <- exp(ltime_inflection_antibody)
+    epsA <- exp(lemax_antibody + bmale_epsa * (1 - SEXF) + etalemax_antibody)
+    A90 <- exp(lec90_antibody)
     A50 <- A90 / 9 # EA = epsA * A/(A + A50); 90% effect at A90 implies A50 = A90/9
 
     P0logit <- logit_mutation_0
     k_mutation_growth <- exp(lk_mutation_growth + etalk_mutation_growth)
     ke0 <- exp(lke0 + bage_ke0 * (AGE - AGEref) + etalke0)
-    epsMP <- exp(leps_mp + etaleps_mp)
-    epsP <- exp(lepsp + etalepsp)
-    kdrug <- exp(lkdrug)
+    epsMP <- exp(lslope_mutation_effect + etalslope_mutation_effect)
+    epsP <- exp(lslope_mutation_production + etalslope_mutation_production)
+    kel_molnupiravir <- exp(lkel_molnupiravir)
 
-    a0logit <- la0 + etala0
-    ORvlog <- lorv
+    a0logit <- intercept_logit_culture_positive + etaintercept_logit_culture_positive
+    ORvlog <- coef_viral_load_culture_positive
 
     # =========================================================================
     # Molnupiravir time course (Supplementary Text 1, Equation 1). The
@@ -361,18 +358,18 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Time arguments are floored at 0 so the exponentials stay finite outside
     # the branch each indicator selects.
     # =========================================================================
-    during <- (t >= tstart) * (t <= tend)
-    after <- (t > tend)
+    during <- (t >= tstart) * (t <= time_treatment_stop)
+    after <- (t > time_treatment_stop)
     ad <- max(t - tstart, 0) # time since start, floored at 0
-    aa <- max(t - tend, 0) # time since end, floored at 0
-    trtdur <- tend - tstart # treatment duration (constant)
-    expd <- exp(-kdrug * ad)
-    plateau <- 1 - exp(-kdrug * trtdur) # on-treatment plateau reached at tend
+    aa <- max(t - time_treatment_stop, 0) # time since end, floored at 0
+    trtdur <- time_treatment_stop - tstart # treatment duration (constant)
+    expd <- exp(-kel_molnupiravir * ad)
+    plateau <- 1 - exp(-kel_molnupiravir * trtdur) # on-treatment plateau reached at tend
 
-    Cpk <- during * (1 - expd) + after * plateau * exp(-kdrug * aa)
+    Cpk <- during * (1 - expd) + after * plateau * exp(-kel_molnupiravir * aa)
 
     EMV_during <- epsMV * (1 - expd) / (1 - epsMV * expd)
-    EMV_after <- epsMV * plateau / (epsMV * plateau + (1 - epsMV) * exp(kdrug * aa))
+    EMV_after <- epsMV * plateau / (epsMV * plateau + (1 - epsMV) * exp(kel_molnupiravir * aa))
     EMV <- during * EMV_during + after * EMV_after
 
     # =========================================================================
@@ -385,7 +382,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
 
     # Time-varying viral production (Results): pi(t) = pi0 * (1 - EMV) *
     # exp(-epsP * [kP*t + EMP]).
-    pit <- p0 * (1 - EMV) * exp(-epsP * mutLoad)
+    pit <- k_production_virus * (1 - EMV) * exp(-epsP * mutLoad)
 
     # =========================================================================
     # Spike antibody (Gompertz) and its Emax effect raising infected-cell loss
@@ -393,19 +390,19 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     Ab <- antibody_max * exp(-exp(gompertz_asymptote - gompertz_production * (t - tA)))
     EA <- epsA * Ab / (Ab + A50)
-    deltat <- delta0 * (1 + EA)
+    deltat <- kdeath_infected_initial * (1 + EA)
 
     # =========================================================================
     # Refractory target-cell model with eclipse phase and an infectious /
     # noninfectious virion split (Methods / Results). Time is days since
     # infection.
     # =========================================================================
-    d/dt(target) <- -beta * virus * target - phi * infected * target + rho * refractory
-    d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * virus * target - kappa * eclipse
-    d/dt(infected) <- kappa * eclipse - deltat * infected
-    d/dt(virus) <- mu0 * pit * infected - kel_virus * virus
-    d/dt(virus_ni) <- (1 - mu0) * pit * infected - kel_virus * virus_ni
+    d/dt(target) <- -kinfect * virus * target - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
+    d/dt(eclipse) <- kinfect * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - deltat * infected
+    d/dt(virus) <- f_virus_infectious * pit * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * pit * infected - kel_virus * virus_ni
     d/dt(effect) <- ke0 * Cpk - ke0 * effect
 
     # Initial conditions at infection (Neant 2021): T = T0, one productively
@@ -417,7 +414,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     # Outputs. tsymptom maps model time to days since symptom onset.
     # =========================================================================
-    tsymptom <- t - exp(lti)
+    tsymptom <- t - exp(ltdelay_symptom_onset)
 
     # max() floors keep the log finite before virus appears and guard against a
     # marginally negative state undershoot under extreme random-effect draws.

@@ -58,21 +58,21 @@ GonzalezAlvarez_2024_valsartan_gis <- function() {
   )
   paper_specific_parameters <- c(
     "cend_stomach",
-    "lkpre",
+    "lkprecip_stomach",
     "lkpre_low",
     "lkpre_supra",
-    "lzd",
+    "lcoef_dissolution_duodenum",
     "lzd_low",
     "lzd_supra",
-    "lzj",
+    "lcoef_dissolution_jejunum",
     "lzj_low",
     "lzj_supra",
-    "lzs",
+    "lcoef_dissolution_stomach",
     "lzs_low",
     "lzs_supra",
     "sol_intestine",
     "sol_stomach",
-    "tcap"
+    "time_stop_gastric_emptying"
   )
 
   compartmentData <- list(
@@ -121,22 +121,22 @@ GonzalezAlvarez_2024_valsartan_gis <- function() {
     v_stomach0 <- fixed(300); label("Initial stomach volume Vs,0 (mL)") # Table 3 Vs '300 to 5' mL; Table 2 50 mL SGF + 250 mL water
     v_duodenum <- fixed(50); label("Duodenal volume Vd (mL)") # Table 3 Vd = 50 mL
     q_stomach_duodenum_secretion <- fixed(1); label("Gastric and duodenal secretion flow ksec,s = ksec,d (mL/min)") # Table 3 ksec_s = ksec_d = 1 mL/min; supplement 0.001 L/min
-    tcap <- fixed(45); label("Time after which gastric emptying and secretion stop (min)") # supplement '(if t > 45 min, t = 45)' and '(if t > 45 min, ksec = 0)'
+    time_stop_gastric_emptying <- fixed(45); label("Time after which gastric emptying and secretion stop (min)") # supplement '(if t > 45 min, t = 45)' and '(if t > 45 min, ksec = 0)'
     sol_stomach <- fixed(0.08); label("Valsartan solubility in the stomach, pH 2.0 Cs(s) (mg/mL)") # Table 3 Cs at pH 2.0 = 0.08 mg/mL
     sol_intestine <- fixed(9.21); label("Valsartan solubility in duodenum and jejunum, pH 6.8 Cs(d) = Cs(j) (mg/mL)") # Table 3 Cs at pH 6.8 = 9.21 mg/mL; Table 2 duodenal buffer pH 6.8
     cend_stomach <- fixed(0.08); label("Final dissolved concentration in the stomach Cend(s) (mg/mL)") # not printed; set to Cs(s) at pH 2.0, Table 3 (see vignette)
 
     # Table 4 fitted coefficients, one column per product.
-    lkpre <- log(1.99e-3); label("Stomach precipitation rate constant kpre_s, Co-Diovan Forte (1/min)") # Table 4 CoDiovan kpre_s = 1.99 x 10^-3 1/min
+    lkprecip_stomach <- log(1.99e-3); label("Stomach precipitation rate constant kpre_s, Co-Diovan Forte (1/min)") # Table 4 CoDiovan kpre_s = 1.99 x 10^-3 1/min
     lkpre_low <- log(2.41e-3); label("Stomach precipitation rate constant kpre_s, VALS_BE/HCTZ_Low (1/min)") # Table 4 VALS_BE/HCTZ_Low kpre_s = 2.41 x 10^-3 1/min
     lkpre_supra <- log(5.92e-7); label("Stomach precipitation rate constant kpre_s, VALS_Supra/HCTZ_BE (1/min)") # Table 4 VALS_Supra/HCTZ_BE kpre_s = 5.92 x 10^-7 1/min
-    lzs <- log(2.42e-5); label("Stomach dissolution coefficient Zs, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zs = 2.42 x 10^-5 mL/mg/min
+    lcoef_dissolution_stomach <- log(2.42e-5); label("Stomach dissolution coefficient Zs, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zs = 2.42 x 10^-5 mL/mg/min
     lzs_low <- log(3.26e-5); label("Stomach dissolution coefficient Zs, VALS_BE/HCTZ_Low (mL/mg/min)") # Table 4 VALS_BE/HCTZ_Low Zs = 3.26 x 10^-5 mL/mg/min
     lzs_supra <- log(2.87e-1); label("Stomach dissolution coefficient Zs, VALS_Supra/HCTZ_BE (mL/mg/min)") # Table 4 VALS_Supra/HCTZ_BE Zs = 2.87 x 10^-1 mL/mg/min
-    lzd <- log(2.35e-4); label("Duodenal dissolution coefficient Zd, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zd = 2.35 x 10^-4 mL/mg/min
+    lcoef_dissolution_duodenum <- log(2.35e-4); label("Duodenal dissolution coefficient Zd, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zd = 2.35 x 10^-4 mL/mg/min
     lzd_low <- log(1.94e-4); label("Duodenal dissolution coefficient Zd, VALS_BE/HCTZ_Low (mL/mg/min)") # Table 4 VALS_BE/HCTZ_Low Zd = 1.94 x 10^-4 mL/mg/min
     lzd_supra <- log(2.87e-4); label("Duodenal dissolution coefficient Zd, VALS_Supra/HCTZ_BE (mL/mg/min)") # Table 4 VALS_Supra/HCTZ_BE Zd = 2.87 x 10^-4 mL/mg/min
-    lzj <- log(4.20e-10); label("Jejunal dissolution coefficient Zj, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zj = 4.20 x 10^-10 mL/mg/min
+    lcoef_dissolution_jejunum <- log(4.20e-10); label("Jejunal dissolution coefficient Zj, Co-Diovan Forte (mL/mg/min)") # Table 4 CoDiovan Zj = 4.20 x 10^-10 mL/mg/min
     lzj_low <- log(3.75e-9); label("Jejunal dissolution coefficient Zj, VALS_BE/HCTZ_Low (mL/mg/min)") # Table 4 VALS_BE/HCTZ_Low Zj = 3.75 x 10^-9 mL/mg/min
     lzj_supra <- log(2.30e-13); label("Jejunal dissolution coefficient Zj, VALS_Supra/HCTZ_BE (mL/mg/min)") # Table 4 VALS_Supra/HCTZ_BE Zj = 2.30 x 10^-13 mL/mg/min
   })
@@ -144,20 +144,20 @@ GonzalezAlvarez_2024_valsartan_gis <- function() {
   model({
     # Product selection; Co-Diovan Forte when both indicators are 0.
     form_ref <- 1 - FORM_VALSARTAN_LOW - FORM_VALSARTAN_SUPRA
-    kpre <- form_ref * exp(lkpre) + FORM_VALSARTAN_LOW * exp(lkpre_low) + FORM_VALSARTAN_SUPRA * exp(lkpre_supra)
-    zs <- form_ref * exp(lzs) + FORM_VALSARTAN_LOW * exp(lzs_low) + FORM_VALSARTAN_SUPRA * exp(lzs_supra)
-    zd <- form_ref * exp(lzd) + FORM_VALSARTAN_LOW * exp(lzd_low) + FORM_VALSARTAN_SUPRA * exp(lzd_supra)
-    zj <- form_ref * exp(lzj) + FORM_VALSARTAN_LOW * exp(lzj_low) + FORM_VALSARTAN_SUPRA * exp(lzj_supra)
+    kprecip_stomach <- form_ref * exp(lkprecip_stomach) + FORM_VALSARTAN_LOW * exp(lkpre_low) + FORM_VALSARTAN_SUPRA * exp(lkpre_supra)
+    coef_dissolution_stomach <- form_ref * exp(lcoef_dissolution_stomach) + FORM_VALSARTAN_LOW * exp(lzs_low) + FORM_VALSARTAN_SUPRA * exp(lzs_supra)
+    coef_dissolution_duodenum <- form_ref * exp(lcoef_dissolution_duodenum) + FORM_VALSARTAN_LOW * exp(lzd_low) + FORM_VALSARTAN_SUPRA * exp(lzd_supra)
+    coef_dissolution_jejunum <- form_ref * exp(lcoef_dissolution_jejunum) + FORM_VALSARTAN_LOW * exp(lzj_low) + FORM_VALSARTAN_SUPRA * exp(lzj_supra)
 
     # Volumes and flows (supplement): time frozen at tcap for the gastric
     # and jejunal volumes; emptying and secretion stop after tcap.
     kge <- log(2) / thalf_ge
     tc <- t
-    if (t > tcap) tc <- tcap
+    if (t > time_stop_gastric_emptying) tc <- time_stop_gastric_emptying
     v_stomach <- v_stomach0 * exp(-kge * tc)
     dv_stomach <- -kge * v_stomach
     ksec_t <- q_stomach_duodenum_secretion
-    if (t > tcap) {
+    if (t > time_stop_gastric_emptying) {
       dv_stomach <- 0
       ksec_t <- 0
     }
@@ -171,12 +171,12 @@ GonzalezAlvarez_2024_valsartan_gis <- function() {
     xuj <- max(jejunum_undissolved, 0)
     cjej <- 0
     if (v_jejunum > 0) cjej <- jejunum / v_jejunum
-    diss_s <- zs * (stomach + xus)^(1 / 3) * xus^(2 / 3) * (sol_stomach - stomach / v_stomach)
-    diss_d <- zd * (duodenum + xud)^(1 / 3) * xud^(2 / 3) * (sol_intestine - duodenum / v_duodenum)
-    diss_j <- zj * (jejunum + xuj)^(1 / 3) * xuj^(2 / 3) * (sol_intestine - cjej)
+    diss_s <- coef_dissolution_stomach * (stomach + xus)^(1 / 3) * xus^(2 / 3) * (sol_stomach - stomach / v_stomach)
+    diss_d <- coef_dissolution_duodenum * (duodenum + xud)^(1 / 3) * xud^(2 / 3) * (sol_intestine - duodenum / v_duodenum)
+    diss_j <- coef_dissolution_jejunum * (jejunum + xuj)^(1 / 3) * xuj^(2 / 3) * (sol_intestine - cjej)
     # Precipitation leaves the dissolved pool (mass-conserving sign of the
     # in vivo equations; the GIS dissolved-stomach equation prints '+').
-    prec_s <- kpre * (stomach - cend_stomach * v_stomach)
+    prec_s <- kprecip_stomach * (stomach - cend_stomach * v_stomach)
 
     d/dt(stomach_undissolved) <- -diss_s - q_stomach * stomach_undissolved / v_stomach + prec_s
     d/dt(stomach) <- diss_s - q_stomach * stomach / v_stomach - prec_s

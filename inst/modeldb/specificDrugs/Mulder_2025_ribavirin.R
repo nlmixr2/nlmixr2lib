@@ -111,7 +111,7 @@ Mulder_2025_ribavirin <- function() {
         "1.32 (estimated, RSE 14%); the effect is centred on (and",
         "capped at) an estimated threshold of 57 mL/min/1.73 m^2 above",
         "which CL is held at its typical value. Renamed from source",
-        "column eGFR to the canonical CRCL per covariate-columns.md",
+        "column eGFR to the canonical CRCL per data-raw/registers/covariates/",
         "(MDRD eGFR is a registered CRCL alias)."
       ),
       source_name = "eGFR"
@@ -145,7 +145,7 @@ Mulder_2025_ribavirin <- function() {
         "HEV_VLOAD / rho so all viral compartments start at baseline",
         "steady state. Cohort median 1.886e6 IU/mL (Mulder 2025 Table",
         "1; range 527-1.68e8). Renamed from source column VLBASE to",
-        "the canonical HEV_VLOAD per covariate-columns.md."
+        "the canonical HEV_VLOAD per data-raw/registers/covariates/."
       ),
       source_name = "VLBASE"
     )
@@ -191,6 +191,8 @@ Mulder_2025_ribavirin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_infected_baseline", "lfactor")
+
   ini({
     # ================================================================
     # Population PK model (Mulder 2025 Table 2 - "Population
@@ -216,7 +218,7 @@ Mulder_2025_ribavirin <- function() {
     # the very low RSE makes the value effectively deterministic; the
     # discrepancy with the wide bootstrap CI is documented in the
     # validation vignette Errata.
-    e_crcl_cl  <- 1.32;        label("Power exponent of capped CRCL on CL (unitless)")  # Table 2 row 'eGFR on Cl': 1.32 (RSE 14%, bootstrap median 1.22, 95% CI 0.89-1.7)
+    cov_crcl_cl  <- 1.32;        label("Power exponent of capped CRCL on CL (unitless)")  # Table 2 row 'eGFR on Cl': 1.32 (RSE 14%, bootstrap median 1.22, 95% CI 0.89-1.7)
     crcl_ref   <- fixed(57);   label("CRCL reference / capping threshold (mL/min/1.73 m^2)")  # Table 2 row 'Cut-off value on kidney function (mL/min)': 57 (RSE 0.1%, bootstrap median 57.4)
 
     # Body-weight allometric exponents and female sex factor on Vp:
@@ -224,9 +226,9 @@ Mulder_2025_ribavirin <- function() {
     # 79 kg per Wu 2015 Table 2 (Vc/F = 756 * (WT/79)^1.29; Mulder
     # 2025 uses a slightly different fixed Vc point estimate of 769
     # but the same covariate equation form).
-    e_wt_vc    <- fixed(1.29);   label("Allometric exponent of WT on Vc (unitless)")   # Table 2 row 'WGT on V2': 1.29 (fixed) - Wu 2015
-    e_wt_vp    <- fixed(0.725);  label("Allometric exponent of WT on Vp (unitless)")   # Table 2 row 'WGT on V3': 0.725 (fixed) - Wu 2015
-    e_sexf_vp  <- fixed(0.732);  label("Female (SEXF = 1) multiplicative factor on Vp (unitless)")  # Table 2 row 'Sex on V3': 0.732 (fixed) - Wu 2015 form 0.732^SEX with SEX = 1 for female
+    cov_wt_vc    <- fixed(1.29);   label("Allometric exponent of WT on Vc (unitless)")   # Table 2 row 'WGT on V2': 1.29 (fixed) - Wu 2015
+    cov_wt_vp    <- fixed(0.725);  label("Allometric exponent of WT on Vp (unitless)")   # Table 2 row 'WGT on V3': 0.725 (fixed) - Wu 2015
+    cov_sexf_vp  <- fixed(0.732);  label("Female (SEXF = 1) multiplicative factor on Vp (unitless)")  # Table 2 row 'Sex on V3': 0.732 (fixed) - Wu 2015 form 0.732^SEX with SEX = 1 for female
 
     # IIV on CL only (Mulder 2025 Table 2 "IIV CL (%CV)" = 50.5%).
     # Variance on the log-CL eta: omega^2 = log(CV^2 + 1).
@@ -282,14 +284,14 @@ Mulder_2025_ribavirin <- function() {
     # extraction uses Hill = 1 (basic Emax / Imax form) - see the
     # vignette Assumptions and deviations section.
     # ================================================================
-    ltdeg    <- fixed(log(6398));            label("Half-life of healthy hepatocytes TDEG (h)")  # Table 2 row 'TDEG (h)': 6398 (fixed) - Dahari 2007
+    lthalf_healthy_hepatocytes    <- fixed(log(6398));            label("Half-life of healthy hepatocytes TDEG (h)")  # Table 2 row 'TDEG (h)': 6398 (fixed) - Dahari 2007
     lfactor  <- fixed(log(100));             label("Ratio kloss/kdeg; factor for infected hepatocyte half-life (unitless)")  # Table 2 row 'Factor (factor for half-life of infected hepatocytes)': 100 (fixed) - Dahari 2007
-    lelim    <- log(0.0123);                  label("Viral elimination rate elim (1/h)")           # Table 2 row 'Elimination rate of virions (h-1)': 0.0123 (RSE 7%, bootstrap median 0.0126, 95% CI 0.0090-0.0171)
+    lkel_virus    <- log(0.0123);                  label("Viral elimination rate elim (1/h)")           # Table 2 row 'Elimination rate of virions (h-1)': 0.0123 (RSE 7%, bootstrap median 0.0126, 95% CI 0.0090-0.0171)
     lic50    <- fixed(log(1000 / 1e6));      label("IC50 of RBV on viral replication; = 1000 ng/L (mg/L)")  # Table 2 row 'IC50 (ng/L)': 1000 (fixed); inline conversion 1000 ng/L = 1 ug/L = 1e-3 mg/L (Cc units)
     imax_vl  <- fixed(0.999);                label("Maximum inhibition of viral replication by RBV Imax (fraction)")  # Table 2 row 'Imax': 0.999 (fixed)
-    rho      <- fixed(0.001);                label("Fraction of infected hepatocytes at baseline rho (unitless)")  # Table 2 row 'Rho': 0.001 (fixed)
+    f_infected_baseline      <- fixed(0.001);                label("Fraction of infected hepatocytes at baseline rho (unitless)")  # Table 2 row 'Rho': 0.001 (fixed)
 
-    etalelim ~ log(0.717^2 + 1)              # Table 2 row 'IIV on elimination rate (%CV)': 71.7 -> omega^2 = log(0.5141 + 1) = 0.415 (shrinkage < 30%)
+    etalkel_virus ~ log(0.717^2 + 1)              # Table 2 row 'IIV on elimination rate (%CV)': 71.7 -> omega^2 = log(0.5141 + 1) = 0.415 (shrinkage < 30%)
 
     addSd_vload <- 2.01;        label("Additive residual error on log(viral load) (unitless)")  # Table 2 row 'Standard deviation additive error': 2.01 (RSE 16.8%); applied to log-transformed viral load via the lvload <- log(virus) output
   })
@@ -307,9 +309,9 @@ Mulder_2025_ribavirin <- function() {
     #    Vp and the female factor on Vp are inherited verbatim.
     # ================================================================
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * crcl_eff^e_crcl_cl
-    vc <- exp(lvc) * (WT / 79)^e_wt_vc
-    vp <- exp(lvp) * (WT / 79)^e_wt_vp * e_sexf_vp^SEXF
+    cl <- exp(lcl + etalcl) * crcl_eff^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 79)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 79)^cov_wt_vp * cov_sexf_vp^SEXF
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -353,12 +355,12 @@ Mulder_2025_ribavirin <- function() {
     #    pre-treatment steady state and only diverge once RBV begins
     #    inhibiting viral replication.
     # ================================================================
-    elim   <- exp(lelim + etalelim)
-    tdeg   <- exp(ltdeg)
+    kel_virus   <- exp(lkel_virus + etalkel_virus)
+    thalf_healthy_hepatocytes   <- exp(lthalf_healthy_hepatocytes)
     factor <- exp(lfactor)
     ic50   <- exp(lic50)
 
-    kdeg   <- log(2) / tdeg          # healthy-hepatocyte first-order death rate (1/h)
+    kdeg   <- log(2) / thalf_healthy_hepatocytes          # healthy-hepatocyte first-order death rate (1/h)
     kloss  <- factor * kdeg          # infected-hepatocyte first-order death rate (1/h)
 
     # Baseline steady-state derivations (Mulder 2025 Methods,
@@ -372,9 +374,9 @@ Mulder_2025_ribavirin <- function() {
     #     -> p = elim * HEV_VLOAD / rho
     #   d/dt(H)|t=0 = 0 -> ksyn_h = kdeg * H(0) + beta * H(0) * V(0)
     #                            = kdeg + kloss * rho
-    beta_h <- kloss * rho / HEV_VLOAD
-    p_v    <- elim  * HEV_VLOAD / rho
-    ksyn_h <- kdeg + kloss * rho
+    beta_h <- kloss * f_infected_baseline / HEV_VLOAD
+    p_v    <- kel_virus  * HEV_VLOAD / f_infected_baseline
+    ksyn_h <- kdeg + kloss * f_infected_baseline
 
     # Inhibitory effect of RBV on viral replication (Imax / IC50
     # sigmoidal Emax form, Hill = 1; the paper reports IC50 in ng/L
@@ -384,10 +386,10 @@ Mulder_2025_ribavirin <- function() {
 
     d/dt(healthy)  <- ksyn_h - kdeg * healthy - beta_h * healthy * virus
     d/dt(infected) <- beta_h * healthy * virus - kloss * infected
-    d/dt(virus)    <- p_v * (1 - eff_vl) * infected - elim * virus
+    d/dt(virus)    <- p_v * (1 - eff_vl) * infected - kel_virus * virus
 
     healthy(0)  <- 1
-    infected(0) <- rho
+    infected(0) <- f_infected_baseline
     virus(0)    <- HEV_VLOAD
 
     # Log-transformed viral load observation (1e-30 floor to keep

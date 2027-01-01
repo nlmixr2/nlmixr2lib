@@ -74,7 +74,7 @@ PD control streams.
 | `lka` (s.c. and i.m.) | log(6.53 1/h) | Table 2 'KA ketamine'; one $THETA for both routes |
 | `lfdepot` (s.c. and i.m.) | log(0.644) | Table 2 'F extravascular'; F2 = F3 in Supplement S1 |
 | `lcl`, `lvc`, `lq`, `lvp` | log(69.6 L/h), log(79.3 L), log(121 L/h), log(87.4 L) | Table 2 ketamine rows |
-| `lcl_nk`, `lvc_nk`, `lq_nk`, `lvp_nk` | log(30.3 L/h), log(73.6 L), log(54.2 L/h), log(339 L) | Table 2 norketamine/fm rows |
+| `lcl_nk`, `lvc_nk`, `lq_norketamine`, `lvp_nk` | log(30.3 L/h), log(73.6 L), log(54.2 L/h), log(339 L) | Table 2 norketamine/fm rows |
 | Allometric exponents | 0.75 (clearances), 1 (volumes), reference 70 kg | Methods 'General modeling approach'; Supplement S1 $PK |
 | `etalcl`, `etalvc`, `etalvp`, `etalcl_nk`, `etalvc_nk` | 0.0341, 0.219, 0.182, 0.424, 0.217 | Supplement S1 $OMEGA; Table 2 BSV 18.5, 46.8, 42.7, 65.1, 46.6 %CV |
 | `propSd`, `addSd` (ketamine) | 0.294, 0.00001 ng/mL (fixed) | Table 2 RUVPROP / RUVADD ketamine |
@@ -181,8 +181,10 @@ observed median in Figure 2b.
 # PKNCA validation
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 pk_nca_conc <- sim_pk |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, admin)
 pk_nca_dose <- ev_pk |>
   dplyr::filter(evid == 1L) |>

@@ -316,7 +316,7 @@ excreted <- sum(vapply(
 # flux has to be integrated from the hepatocyte profile. fh is a fixed effect
 # rather than a computed quantity, so it is read from the model rather than
 # from the solve output.
-fhIri <- ui$theta[["fh"]]
+fhIri <- ui$theta[["fu_hepatocyte"]]
 othersFlux <- fhIri * 0.2 * mb$cl_others_h * WT70 *
   (mb$int_liver1 + mb$int_liver2 + mb$int_liver3 + mb$int_liver4 + mb$int_liver5)
 trapz <- function(y, x) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
@@ -447,8 +447,8 @@ genoScenario <- function(label, ...) {
   tibble::tibble(
     Genotype = label,
     `SN-38 C(90 min) (nmol/L)` = 1000 * s$Cc_sn38[which.min(abs(s$time - 1.5))],
-    `Unbound plasma SN-38 AUC (nmol*h/L)` = 1000 * e$auc_u_sn38,
-    `Unbound enterocyte SN-38 AUC (nmol*h/L)` = 1000 * e$auc_u_ent_sn38
+    `Unbound plasma SN-38 AUC (nmol*h/L)` = 1000 * e$auc_sn38_unbound,
+    `Unbound enterocyte SN-38 AUC (nmol*h/L)` = 1000 * e$auc_ent_sn38_unbound
   )
 }
 
@@ -553,8 +553,8 @@ vcsSummary <- vcs |>
   dplyr::group_by(id) |>
   dplyr::summarise(
     c90 = 1000 * Cc_sn38[which.min(abs(time - 1.5))],
-    aucPlasma = 1000 * max(auc_u_sn38),
-    aucEnt = 1000 * max(auc_u_ent_sn38),
+    aucPlasma = 1000 * max(auc_sn38_unbound),
+    aucEnt = 1000 * max(auc_ent_sn38_unbound),
     .groups = "drop"
   ) |>
   dplyr::left_join(vpop, by = "id") |>
@@ -675,7 +675,7 @@ stopifnot(plasmaMedian > 0.5 * 26.35, plasmaMedian < 2 * 26.35)
 
 # The enterocyte gap is a pure fb/fgut factor, not a shape difference; assert
 # that reading explicitly so it cannot drift unnoticed.
-fbOverFgut <- ui$theta[["fb_sn38"]] / ui$theta[["fgut_sn38"]]
+fbOverFgut <- ui$theta[["fu_blood_sn38"]] / ui$theta[["fu_enterocyte_sn38"]]
 typicalEntRescaled <- geno$`Unbound enterocyte SN-38 AUC (nmol*h/L)`[1] * fbOverFgut
 stopifnot(abs(typicalEntRescaled / 53.60 - 1) < 0.10)
 ```
@@ -692,7 +692,7 @@ stopifnot(abs(typicalEntRescaled / 53.60 - 1) < 0.10)
    here.
 2. **Missing unbound fractions and dispersion weight in the formation terms.**
    The metabolite formation terms `Xi(t)` and `Z(t)` are printed without the
-   unbound fraction (`fh` in the liver, `fgut` in the enterocyte) and, in the
+   unbound fraction (`fu_hepatocyte` in the liver, `fu_enterocyte` in the enterocyte) and, in the
    liver, without the one-fifth dispersion weight, even though the matching loss
    term in the parent's own equation carries both. They are restored here, so
    what leaves the parent is exactly what arrives in the metabolite. Without
@@ -747,7 +747,7 @@ few percent by which the plasma threshold agrees.
 
 The most economical reading is that the authors applied the **blood** unbound
 fraction when post-processing the enterocyte AUC. This model does not follow
-that: `auc_u_ent_sn38` integrates `fgut_sn38 * intestine_ent_sn38`, which is what
+that: `auc_ent_sn38_unbound` integrates `fgut_sn38 * intestine_ent_sn38`, which is what
 "unbound concentration in the enterocyte" means and what every efflux and
 metabolism term in the published enterocyte ODE uses. Users comparing against the
 paper's 53.60 nM\*h should scale by `fb/fgut` for SN-38.
@@ -766,8 +766,8 @@ it.
   published Supplementary Table 1B value and carries no random effect.
 * **Per-subject protein binding, tissue partitioning and renal clearance.** The
   virtual-population generator redraws `n[Pt]/Kd` (Equation 8), recomputes `fp`,
-  `fb` and `fr` (Equations 8 to 10), and then recomputes every `Kp`, `fh` and
-  `fgut` by the in-silico Rodgers and Rowland method. That method needs tissue
+  `fu_blood` and `fr` (Equations 8 to 10), and then recomputes every `Kp`, `fu_hepatocyte` and
+  `fu_enterocyte` by the in-silico Rodgers and Rowland method. That method needs tissue
   composition tables that Toshimoto 2017 cites but does not reproduce, so those
   quantities are held at their published typical values. This is the main reason
   the cohort spread here is narrower than the paper's.

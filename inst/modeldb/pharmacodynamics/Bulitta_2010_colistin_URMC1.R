@@ -17,7 +17,19 @@ Bulitta_2010_colistin_URMC1 <- function() {
 
   depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
-  paper_specific_parameters <- c("lk2r")
+  paper_specific_parameters <- c(
+    "t12_kg_low_s",
+    "t12_kg_low_i",
+    "t12_kg_low_r",
+    "log10_popmax",
+    "log10_fr_i",
+    "log10_fr_r",
+    "log10_fr_sig",
+    "log10_ic50_sig",
+    "t12_kdeg",
+    "kdiss_cation",
+    "kdiss_colistin"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -62,7 +74,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment. URMC1 was studied at 9 colistin concentrations up to 64 mg/L (64x the LB-broth MIC of 1 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment. URMC1 was studied at 9 colistin concentrations up to 64 mg/L (64x the LB-broth MIC of 1 mg/L). In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Ccolistin (Bulitta 2010 Methods, Time-kill experiments)"
     ),
     CONC_DIVALENT_CATION_UM = list(
@@ -103,7 +115,7 @@ Bulitta_2010_colistin_URMC1 <- function() {
     kd_nat <- fixed(0.3)
     label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
-    t12_klag <- 1.36
+    thalf_grow_lag <- 1.36
     label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, URMC1
 
     log10_popmax <- 9.68
@@ -148,11 +160,11 @@ Bulitta_2010_colistin_URMC1 <- function() {
     mw_colistin <- fixed(1.163)
     label("Mean colistin A+B molar mass; equivalent to 1163 g/mol (mg/umol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
 
-    lk2s <- log(7.88)
+    lkkill_bact_s <- log(7.88)
     label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
-    lk2i <- log(0.627)
+    lkkill_bact_i <- log(0.627)
     label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
-    lk2r <- log(0.00573)
+    lkkill_bact_r <- log(0.00573)
     label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, URMC1
 
     # =============================================================
@@ -168,15 +180,15 @@ Bulitta_2010_colistin_URMC1 <- function() {
 
   model({
     # ---- exponentiate log-transformed structural parameters ----
-    k2s <- exp(lk2s)
-    k2i <- exp(lk2i)
-    k2r <- exp(lk2r)
+    kkill_bact_s <- exp(lkkill_bact_s)
+    kkill_bact_i <- exp(lkkill_bact_i)
+    kkill_bact_r <- exp(lkkill_bact_r)
 
     # ---- rate-constant derivations from half-lives ----
     kg_low_s <- log(2) * 60 / t12_kg_low_s
     kg_low_i <- log(2) * 60 / t12_kg_low_i
     kg_low_r <- log(2) * 60 / t12_kg_low_r
-    klag <- log(2) / t12_klag
+    kgrow_lag <- log(2) / thalf_grow_lag
     kdeg <- log(2) / t12_kdeg
 
     # ---- linear-scale population parameters ----
@@ -217,13 +229,13 @@ Bulitta_2010_colistin_URMC1 <- function() {
     growth_i <- inh_rep * vgmax_i * growth_factor
     growth_r <- inh_rep * vgmax_r * growth_factor
 
-    kill_s <- inh_kill * k2s * ccolistin_eff
-    kill_i <- inh_kill * k2i * ccolistin_eff
-    kill_r <- inh_kill * k2r * ccolistin_eff
+    kill_s <- inh_kill * kkill_bact_s * ccolistin_eff
+    kill_i <- inh_kill * kkill_bact_i * ccolistin_eff
+    kill_r <- inh_kill * kkill_bact_r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----
-    d/dt(bact_slag) <- (-klag - kill_s) * bact_slag
-    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + klag * bact_slag
+    d/dt(bact_slag) <- (-kgrow_lag - kill_s) * bact_slag
+    d/dt(bact_s)    <- (growth_s - kd_nat - kill_s) * bact_s + kgrow_lag * bact_slag
     d/dt(bact_i)    <- (growth_i - kd_nat - kill_i) * bact_i
     d/dt(bact_r)    <- (growth_r - kd_nat - kill_r) * bact_r
     d/dt(signal)    <- kdeg * (cfu_all - signal)

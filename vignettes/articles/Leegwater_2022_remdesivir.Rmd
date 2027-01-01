@@ -61,7 +61,7 @@ Supplement 2.
 | `clrat_gs441524` (metabolic / renal CL) | 10, fixed | S2 `CL = 0.1 * CLtoM`; Table 2 'Renal CL 20.7 fixed' |
 | `lcl_gs441524` (GS-441524 CL at eGFR 94) | log(27.6) L/h | Table 2; S2 `$THETA(3)` |
 | `lvc_gs441524` (GS-441524 V) | log(1060) L | Table 2; S2 `$THETA(4)` |
-| `e_crcl_cl_gs441524` | 1.76 | Table 2 'eGFR on CL'; S2 `$THETA(7)`, `(GFR/94)**THETA(7)` |
+| `cov_crcl_cl_gs441524` | 1.76 | Table 2 'eGFR on CL'; S2 `$THETA(7)`, `(GFR/94)**THETA(7)` |
 | `etalcl_met` | 0.151 | S2 `$OMEGA(1)`; Table 2 38.9% = sqrt(0.151) |
 | `etalvc` | 0.229 | S2 `$OMEGA(2)`; Table 2 47.9% = sqrt(0.229) |
 | `etalcl_gs441524` | 0.225 | S2 `$OMEGA(3)`; Table 2 47.4% = sqrt(0.225) |

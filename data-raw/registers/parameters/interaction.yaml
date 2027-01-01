@@ -1,0 +1,85 @@
+names:
+- interaction
+type: paper-named-param
+role: 'Coefficient of the product term of two drug effects in a combination dose-response
+  model, `E = E_a + E_b + interaction_<a>_<b> * E_a * E_b` or a rearrangement of it.
+  Unitless unless the effects carry units. Always suffixed with the pair it couples
+  (`interaction_statin_ezetimibe`, `interaction_biologic_methotrexate`), or with the
+  reference model when the pair is generic (`interaction_bliss`).'
+example_models:
+- Jadhav_2022_bempedoicAcid_atorvastatin.R
+- Lill_2022_oral2cmt_malariaBliss.R
+- Mandema_2005_gemcabene_mbma.R
+- Mandema_2011_biologicDMARDs_mbma.R
+- Sethi_2024_acetaminophen_diclofenac_mbma.R
+- Vargo_2014_statins_ezetimibe_mbma.R
+notes: Papers write it `gamma`. The value that means no interaction depends on how
+  the model writes the product term (0 for an added product, 1 for a Bliss product),
+  so the `label()` states it.
+former_names:
+- name: gamma_ad
+  now: interaction_acetaminophen_diclofenac
+  models: 1
+  step: gamma-x
+- name: gamma_bliss
+  now: interaction_bliss
+  models: 1
+  step: gamma-x
+- name: gamma_ezt
+  now: interaction_statin_ezetimibe
+  models: 1
+  step: gamma-x
+- name: gamma_gem
+  now: interaction_statin_gemcabene
+  models: 1
+  step: gamma-x
+- name: gamma_mtx
+  now: interaction_biologic_methotrexate
+  models: 1
+  step: gamma-x
+- name: gamma_se
+  now: interaction_statin_ezetimibe
+  models: 1
+  step: gamma-x
+- name: gamma_statin_ba
+  now: interaction_statin_bempedoic_acid
+  models: 4
+  step: gamma-x
+- name: alpha_dbp
+  now: interaction_amlodipine_valsartan_dbp
+  models: 1
+  step: greek-letters
+- name: alpha_sbp
+  now: interaction_amlodipine_valsartan_sbp
+  models: 1
+  step: greek-letters
+- name: beta2_u50
+  now: interaction_remimazolam_fentanyl
+  models: 2
+  step: greek-letters
+- name: psi
+  now: interaction_fav_rbv
+  models: 1
+  step: greek-letters
+- name: q_14
+  now: interaction_venetoclax_tedizolid_cmyc_decay
+  models: 1
+  step: short-names
+- name: q_21
+  now: interaction_venetoclax_tedizolid_chop_production
+  models: 1
+  step: short-names
+- name: syn
+  now: interaction_paclitaxel_trastuzumab
+  models: 1
+  step: short-names
+- name: beta2_u50
+  now: interaction_rocuronium_cisatracurium
+  models: 2
+  step: incoming-models
+- name: lint_caz_fof_r
+  now: linteraction_caz_fof_r
+  models: 1
+  step: incoming-models
+gloss: canonical interaction coefficient of a two-drug combination model
+section: Paper-named mechanistic parameters

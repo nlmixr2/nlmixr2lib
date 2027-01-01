@@ -1,0 +1,839 @@
+---
+title: "SARS-CoV-2 within-host infection and reinfection dynamics (Schuh 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 within-host infection and reinfection dynamics (Schuh 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schuh_2024_covid19_reinfection_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Schuh_2024_covid19_reinfection_qsp"))$description`
+* Article: [Math Biosci 2024;371:109178](https://doi.org/10.1016/j.mbs.2024.109178)
+  (open access, [PMC11636724](https://pmc.ncbi.nlm.nih.gov/articles/PMC11636724/)).
+* Supplement: Supplementary material MMC S1 (Table 1 of all 56 individual MLE
+  parameter estimates, Figure 1 individual fits, and Figure 2 profile-likelihood
+  sensitivity analysis), linked from the article DOI above.
+
+Schuh et al. (2024) formulate a four-state within-host ordinary differential
+equation (ODE) model of human SARS-CoV-2 infection that captures both acute
+viral kinetics and long-term post-acute dynamics: restoration of susceptible
+upper-respiratory epithelial cells (`target`, paper `S`) to homeostasis,
+permanent clearance of infected cells (`infected`, `I`) and free virus (`virus`,
+`V`), and waning of a normalized host immune capacity (`immune`, `B` in `[0, 1]`)
+toward a minimal protective immune threshold `b_thres` (`Bthres`). Because
+`Bthres` is defined analytically as the immune capacity at which the effective
+reproduction number `R(B)` equals 1, the post-infection equilibrium
+`(S0, 0, 0, Bthres)` prevents chronic viral persistence while permitting
+reinfection by variants with higher infectivity (`beta0`) or partial immune
+escape (`B(0) < B(90)`).
+
+# Population and biological context
+
+The model was calibrated to longitudinal nasal-swab RT-qPCR cycle-number (`CN`,
+stored in the model as canonical `pcr_ct`) measurements collected by Ke et al.
+(2022) from faculty, staff, and students of the University of Illinois at
+Urbana-Champaign during Fall 2020 and Spring 2021 (early SARS-CoV-2 variants, no
+antiviral therapy). Daily nasal swabs were collected for up to 14 days from 60
+individuals; 4 individuals with very low or undetectable viral loads were
+excluded, leaving `N = 56` individuals. Because sampling times were recorded
+relative to peak viral load, the authors shifted times assuming viral load peaks
+6 days post infection and mapped viral load to cycle number via the Ke et al.
+calibration `CN = -(log10(V) - 11.35) / 0.25` (detection threshold `CN = 42`,
+corresponding to `log10(V) = 0.85`). Age, weight, sex, and race/ethnicity were
+not reported.
+
+Five structural parameters (`S0`, `dS`, `beta0`, `dI`, `dV`) and the initial
+conditions were fixed from the literature across all individuals (Table 2).
+Three rate constants (`pV`, `pB`, `dB`) and an individual additive Gaussian
+measurement noise SD (`sigma`) were estimated per individual by multi-start
+maximum likelihood in `log10` space (Supplementary Table 1). For the population
+simulation study (Figure 3 and Table 1), 14 individuals whose standardized
+`log10(pV)`, `log10(pB)`, or `log10(dB)` lay outside `+/- 2 SD` were excluded,
+leaving `N = 42` individuals whose standardized `log10` estimates pass
+one-sample Kolmogorov-Smirnov normality tests (`p = 0.48`, `0.99`, `0.19`). The
+packaged model encodes that 42-individual multivariate log-normal distribution
+as its typical values and correlated 3x3 IIV block.
+
+The same metadata is available programmatically from the model object:
+
+```{r population}
+mod <- readModelDb("Schuh_2024_covid19_reinfection_qsp")
+ui <- rxode2::rxode(mod)
+str(ui$population)
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded inline next to every `ini()` entry in
+`inst/modeldb/therapeuticArea/Schuh_2024_covid19_reinfection_qsp.R`. The table
+below collects every equation and parameter with its source location and units.
+
+| Model symbol | Paper symbol | Value / form | Units | Source location |
+|---|---|---|---|---|
+| `d/dt(target)` | `dS/dt` | `pS - dS*S - beta0*(1-B)*S*V` | `cells/day` | Eq. 1, Section 2.1 |
+| `d/dt(infected)` | `dI/dt` | `beta0*(1-B)*S*V - dI*I` | `cells/day` | Eq. 1, Section 2.1 |
+| `d/dt(virus)` | `dV/dt` | `pV*I - dV*V - beta0*(1-B)*S*V` | `particles/day` | Eq. 1, Section 2.1 |
+| `d/dt(immune)` | `dB/dt` | `pB*(1-B)*V - dB*(B - Bthres)*B` | `1/day` | Eq. 1, Section 2.1 |
+| `b_thres` | `Bthres` | `1 - dI*dV / (beta0*S0*(pV - dI))` | `unitless` | Eq. 2 & Eq. 4 |
+| `R_eff` | `R(t)` | `pV*beta0*(1-B)*S0 / (dI*(dV + beta0*(1-B)*S0))` | `unitless` | Eq. 3, Methods |
+| `pcr_ct` | `CN` | `-(log10(V) - 11.35) / 0.25` | `unitless` | Eq. 6, Methods |
+| `target0` | `S0` | `8e7` (fixed) | `cells` | Table 2 (Ke et al. [8]) |
+| `infected0` | `I0` | `1` (fixed) | `cells` | Table 2 |
+| `virus0` | `V0` | `0` (fixed) | `particles` | Table 2 |
+| `immune0` | `B0` | `0` (fixed) | `unitless` | Table 2 |
+| `ld_target` | `dS` | `log(0.091)` (fixed); `pS = S0*dS` | `1/day` | Table 2 (Ref [12], [36]) |
+| `lkinfect` | `beta0` | `log(4.92e-9)` (fixed) | `1/(particles*day)` | Table 2 (Ke et al. [8]) |
+| `lkdeath_infected` | `dI` | `log(2.45)` (fixed) | `1/day` | Table 2 (Ke et al. [8]) |
+| `lkel_virus` | `dV` | `log(10)` (fixed) | `1/day` | Table 2 (Ref [37], [38]) |
+| `lprod_virus` | `pV` | `5.27154` (geom. mean `194.72`) | `particles/(cells*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e2, 1e3]` |
+| `lkact_immune` | `pB` | `-16.19311` (geom. mean `9.277e-8`) | `1/(particles*day)` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e-10, 1e-4]` |
+| `ld_immune` | `dB` | `-2.68891` (geom. mean `0.06795`) | `1/day` | Supp Table 1 (`N = 42` retained); Table 2 bounds `[1e-4, 1]` |
+| `etalprod_virus`, `etalkact_immune`, `etald_immune` | 3x3 MVN cov (`ln` scale) | `var = (0.05591, 3.4292, 0.7904)`, `cor = (-0.6611, 0.2578, -0.0618)` | `unitless` | Supp Table 1 (`N = 42` retained), Methods 'Numerical results' |
+| `addSd` | `sigma` | `3.0` | `unitless` | Supp Table 1 (median `3.0` for `N = 56` and `N = 42`, mean `3.005`) |
+
+## Dimensional analysis of every ODE term
+
+Table 2 of Schuh et al. reports all rate constants simply as `/day` because
+`S`, `I`, and `V` are formulated as dimensionless counts (with `V`, `pV`, `dV`,
+`pB`, and `beta0` implicitly rescaled by the nasal-swab sampling factor,
+Section 2.2) and one free viral particle is consumed per newly infected cell
+(1:1 stoichiometry, `1 particle <-> 1 cell`). Making those count dimensions
+explicit confirms every term in Eq. 1-4 is consistent:
+
+| Term | Expression | Dimensions | Matches LHS? |
+|---|---|---|---|
+| Target production | `p_target = target0 * d_target` | `cells * (1/day) = cells/day` | `d/dt(target)` = `cells/day` |
+| Target natural death | `d_target * target` | `(1/day) * cells = cells/day` | `d/dt(target)` = `cells/day` |
+| Infection flux | `beta * (1 - immune) * target * virus` | `1/(particles*day) * 1 * cells * particles = cells/day` | `d/dt(target)` and `d/dt(infected)` = `cells/day` |
+| Infected death | `delta * infected` | `(1/day) * cells = cells/day` | `d/dt(infected)` = `cells/day` |
+| Viral production | `p_virus * infected` | `(particles/(cells*day)) * cells = particles/day` | `d/dt(virus)` = `particles/day` |
+| Viral clearance | `kel_virus * virus` | `(1/day) * particles = particles/day` | `d/dt(virus)` = `particles/day` |
+| Viral entry loss | `beta * (1 - immune) * target * virus` | `1 particle/cell * cells/day = particles/day` | `d/dt(virus)` = `particles/day` |
+| Immune activation | `p_immune * (1 - immune) * virus` | `1/(particles*day) * 1 * particles = 1/day` | `d/dt(immune)` = `1/day` |
+| Immune waning | `d_immune * (immune - b_thres) * immune` | `(1/day) * 1 * 1 = 1/day` | `d/dt(immune)` = `1/day` |
+| Immune threshold | `1 - (delta * kel_virus) / (beta * target0 * (p_virus - delta))` | `(1/day^2) / (1/day^2) = unitless` (using 1:1 particle/cell stoichiometry in `p_virus - delta`) | `unitless` |
+
+# Verification of Supplementary Table 1 and population distribution
+
+We transcribe all 56 individual MLE parameter estimates from Supplementary
+material MMC S1 Table 1, verify the paper's summary statistics (median burst
+size `pV / dI = 75`, IQR `[66, 98]`; `N = 42` individuals retained within
+`+/- 2 SD` in `log10` space; one-sample KS normality `p = 0.48`, `0.99`,
+`0.19`), and confirm that the packaged `ini()` typical values and 3x3 IIV
+covariance matrix match them exactly.
+
+```{r supp-table-1}
+supp_tab1 <- tibble::tribble(
+  ~idx, ~subj_id, ~pV, ~pB_e6, ~dB, ~sigma,
+   1L, 432192L, 163.67,  0.2406, 0.0434, 3.2,
+   2L, 432568L, 146.42,  0.8943, 0.0495, 2.7,
+   3L, 432662L, 178.93,  0.2669, 0.0645, 3.0,
+   4L, 432686L, 241.87,  0.1656, 0.1433, 3.2,
+   5L, 432864L, 197.69,  0.0158, 0.0897, 2.1,
+   6L, 432870L, 151.97,  0.8226, 0.0269, 3.2,
+   7L, 433227L, 151.99,  0.1547, 0.0378, 2.9,
+   8L, 433409L, 208.53,  0.0628, 0.0001, 2.2,
+   9L, 435729L, 214.57,  0.1231, 0.1661, 2.2,
+  10L, 435772L, 164.04,  0.1034, 0.0001, 4.5,
+  11L, 435786L, 237.78,  0.0329, 0.1788, 6.0,
+  12L, 435794L, 250.43,  0.0061, 0.1187, 3.3,
+  13L, 435805L, 323.89,  0.0005, 0.6095, 2.7,
+  14L, 435933L, 166.97,  0.6042, 0.0001, 3.3,
+  15L, 435985L, 190.03,  0.0699, 0.0755, 3.9,
+  16L, 437388L, 150.92,  1.3975, 0.0869, 2.4,
+  17L, 438577L, 285.62,  0.0136, 0.0919, 2.4,
+  18L, 441582L, 171.69,  0.3965, 0.0696, 3.0,
+  19L, 441736L, 192.95,  0.0637, 0.0714, 1.5,
+  20L, 441925L, 176.88,  0.0541, 0.0784, 1.6,
+  21L, 442978L, 528.77,  0.0004, 0.4909, 2.7,
+  22L, 443108L, 175.14,  0.0280, 0.0304, 1.7,
+  23L, 443176L, 153.30,  2.7744, 0.1153, 2.3,
+  24L, 444316L, 184.89,  1.0057, 0.1430, 4.4,
+  25L, 444332L, 154.01,  0.0814, 0.2218, 5.7,
+  26L, 444349L, 175.90,  0.2507, 0.0001, 3.0,
+  27L, 444391L, 178.30,  0.0090, 0.0575, 2.0,
+  28L, 444446L, 325.59,  0.0058, 0.1441, 3.0,
+  29L, 444633L, 215.72,  0.0753, 0.0937, 3.1,
+  30L, 445534L, 999.98,  0.3653, 0.1574, 5.1,
+  31L, 445535L, 158.03,  0.0080, 0.0001, 2.4,
+  32L, 445602L, 177.54,  0.3006, 0.0920, 3.2,
+  33L, 446645L, 114.72,  1.7813, 0.0001, 3.9,
+  34L, 449507L, 138.31,  1.2784, 0.0001, 2.8,
+  35L, 449527L, 190.15, 42.3557, 0.4875, 3.4,
+  36L, 449614L, 248.00,  0.9939, 0.1576, 3.4,
+  37L, 450241L, 166.84,  0.0070, 0.0670, 2.7,
+  38L, 450253L, 192.31,  0.6982, 0.0501, 3.9,
+  39L, 451152L, 149.94,  0.2499, 0.0454, 3.4,
+  40L, 451231L, 199.43,  0.1399, 0.0724, 3.2,
+  41L, 451346L, 184.99,  0.1617, 0.1194, 2.4,
+  42L, 451479L, 312.83,  0.0492, 0.1156, 3.2,
+  43L, 451709L, 138.77,  1.2140, 0.2014, 2.1,
+  44L, 453058L, 268.18,  0.0008, 0.0001, 1.7,
+  45L, 459589L, 177.92,  0.0977, 0.0227, 2.2,
+  46L, 459597L, 197.89,  0.1648, 0.0049, 3.6,
+  47L, 461379L, 209.06,  0.0208, 0.0036, 3.3,
+  48L, 461764L, 308.60,  0.0019, 0.0978, 2.7,
+  49L, 461771L, 168.71,  0.0499, 0.0646, 2.5,
+  50L, 469115L, 151.03,  0.4112, 0.0574, 3.0,
+  51L, 470855L, 122.27,  4.9885, 0.0001, 5.2,
+  52L, 471467L, 147.32,  0.6441, 0.0099, 3.2,
+  53L, 471588L, 207.15,  0.0218, 0.1701, 3.6,
+  54L, 471890L, 485.69,  0.0005, 0.2597, 3.4,
+  55L, 473097L, 321.73,  0.0026, 0.1003, 1.9,
+  56L, 473107L, 266.48,  0.0085, 0.0636, 3.9
+) |>
+  mutate(pB = pB_e6 * 1e-6)
+
+# Check burst size (pV / dI) reported in Section 2.2: median 75, IQR [66, 98]
+burst <- supp_tab1$pV / 2.45
+burst_q <- quantile(burst, c(0.25, 0.50, 0.75), type = 5) # MATLAB prctile convention
+stopifnot(
+  round(burst_q[["50%"]]) == 75,
+  round(burst_q[["25%"]]) == 66,
+  round(burst_q[["75%"]]) == 98
+)
+
+# Apply the paper's +/- 2 SD outlier filter in log10 space (Methods 'Numerical results')
+X10 <- cbind(log10(supp_tab1$pV), log10(supp_tab1$pB), log10(supp_tab1$dB))
+Z10 <- scale(X10)
+keep42 <- apply(abs(Z10) <= 2, 1, all)
+supp_42 <- supp_tab1[keep42, ]
+stopifnot(nrow(supp_42) == 42L, sum(!keep42) == 14L)
+
+# Check Kolmogorov-Smirnov normality p-values reported in Methods: 0.48, 0.99, 0.19
+Z42 <- scale(X10[keep42, ])
+ks_p <- vapply(1:3, function(j) suppressWarnings(ks.test(Z42[, j], "pnorm")$p.value), numeric(1))
+stopifnot(
+  abs(ks_p[1] - 0.48) < 0.01,
+  abs(ks_p[2] - 0.99) < 0.01,
+  abs(ks_p[3] - 0.19) < 0.01
+)
+
+# Verify the packaged model's ini() typical values and 3x3 OMEGA block match supp_42
+Xln_42 <- log(cbind(supp_42$pV, supp_42$pB, supp_42$dB))
+mu_ln <- colMeans(Xln_42)
+cov_ln <- cov(Xln_42)
+theta_vec <- ui$theta
+stopifnot(
+  abs(theta_vec[["lprod_virus"]] - mu_ln[1]) < 1e-8,
+  abs(theta_vec[["lkact_immune"]] - mu_ln[2]) < 1e-8,
+  abs(theta_vec[["ld_immune"]] - mu_ln[3]) < 1e-8,
+  max(abs(ui$omega - cov_ln)) < 1e-8
+)
+
+tibble::tibble(
+  metric = c(
+    "Burst size pV/dI median (N = 56)",
+    "Burst size pV/dI IQR (N = 56)",
+    "Retained individuals (|Z| <= 2 in log10 space)",
+    "KS normality p-value: log10(pV)",
+    "KS normality p-value: log10(pB)",
+    "KS normality p-value: log10(dB)"
+  ),
+  published = c("75", "[66, 98]", "42 (14 excluded)", "0.48", "0.99", "0.19"),
+  computed = c(
+    sprintf("%.2f", burst_q[["50%"]]),
+    sprintf("[%.2f, %.2f]", burst_q[["25%"]], burst_q[["75%"]]),
+    sprintf("%d (%d excluded)", nrow(supp_42), sum(!keep42)),
+    sprintf("%.4f", ks_p[1]),
+    sprintf("%.4f", ks_p[2]),
+    sprintf("%.4f", ks_p[3])
+  )
+) |>
+  dplyr::rename(
+    "Paper check" = metric,
+    "Published" = published,
+    "Reconstructed from Supp Table 1" = computed
+  ) |>
+  knitr::kable(caption = "Verification of the 42-individual population distribution against Schuh et al. (2024).")
+```
+
+# Mechanistic consistency checks
+
+Because this is an untreated natural-history mechanistic model with no drug
+dosing, pharmacokinetic NCA is not applicable. Instead, we verify the model's
+two biologically relevant equilibria, perturbation recovery, and symbolic/numeric
+flux cancellation.
+
+## Steady-state hold
+
+The ODE system (Eq. 1) admits two steady states in the non-negative orthant:
+the pre-infection disease-free state `(S0, 0, 0, 0)` and the post-infection
+immune-memory state `(S0, 0, 0, Bthres)`. Both must hold without drift when
+initialized there with zero infected cells and zero free virus.
+
+```{r steady-state-check}
+mod_typ <- rxode2::zeroRe(mod)
+b_thres_typ <- with(as.list(ui$theta), {
+  1 - (exp(lkdeath_infected) * exp(lkel_virus)) /
+    (exp(lkinfect) * target0 * (exp(lprod_virus) - exp(lkdeath_infected)))
+})
+
+ev_ss <- data.frame(id = 1L, time = seq(0, 180, by = 1), evid = 0L, cmt = "virus")
+
+# 1. Pre-infection steady state: (S0, 0, 0, 0)
+ss_pre <- rxode2::rxSolve(
+  mod_typ, events = ev_ss,
+  params = c(infected0 = 0, virus0 = 0, immune0 = 0),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(ss_pre$target),
+  max(abs(ss_pre$target / 8e7 - 1)) < 1e-10,
+  max(abs(ss_pre$infected)) < 1e-12,
+  max(abs(ss_pre$virus)) < 1e-12,
+  max(abs(ss_pre$immune)) < 1e-12
+)
+
+# 2. Post-infection steady state: (S0, 0, 0, Bthres)
+ss_post <- rxode2::rxSolve(
+  mod_typ, events = ev_ss,
+  params = c(infected0 = 0, virus0 = 0, immune0 = b_thres_typ),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(ss_post$immune),
+  max(abs(ss_post$target / 8e7 - 1)) < 1e-10,
+  max(abs(ss_post$infected)) < 1e-12,
+  max(abs(ss_post$virus)) < 1e-12,
+  max(abs(ss_post$immune - b_thres_typ)) < 1e-10,
+  # At B = Bthres, R_eff == 1 identically (Eq. 3-4)
+  max(abs(ss_post$R_eff - 1)) < 1e-10
+)
+
+c(
+  pre_max_rel_drift_S = max(abs(ss_pre$target / 8e7 - 1)),
+  post_max_abs_drift_B = max(abs(ss_post$immune - b_thres_typ)),
+  post_R_eff = ss_post$R_eff[nrow(ss_post)]
+)
+```
+
+## Perturbation recovery
+
+In the absence of virus (`I = 0, V = 0`), displacing the immune capacity above
+or below `Bthres` (e.g., `B(0) = 0.25` and `B(0) = 0.99`) must monotonically
+converge to `Bthres` via `-dB * (B - Bthres) * B`, while `target` remains at
+homeostasis `S0`.
+
+```{r perturbation-recovery, fig.width = 6.5, fig.height = 3.5}
+ev_pert <- tidyr::expand_grid(
+  id = 1:2,
+  time = seq(0, 180, by = 1)
+) |>
+  mutate(
+    evid = 0L,
+    cmt = "virus",
+    infected0 = 0,
+    virus0 = 0,
+    immune0 = ifelse(id == 1L, 0.25, 0.99),
+    scenario = ifelse(id == 1L, "B(0) = 0.25 (below Bthres)", "B(0) = 0.99 (above Bthres)")
+  )
+
+sim_pert <- rxode2::rxSolve(
+  mod_typ, events = ev_pert, keep = c("scenario"),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_pert$immune))
+
+end_pert <- sim_pert |> filter(time == 180)
+stopifnot(max(abs(end_pert$immune - b_thres_typ)) < 1e-3)
+
+ggplot(sim_pert, aes(time, immune, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = b_thres_typ, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Immune capacity B(t)",
+    colour = NULL,
+    title = "Virus-free immune-capacity perturbation recovery toward Bthres"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Mass-balance and flux check
+
+At `(S0, 0, 0, Bthres)`, every ODE right-hand side cancels symbolically:
+
+* `dS/dt = S0 * dS - dS * S0 - 0 = 0`
+* `dI/dt = 0 - 0 = 0`
+* `dV/dt = 0 - 0 - 0 = 0`
+* `dB/dt = 0 - dB * (Bthres - Bthres) * Bthres = 0`
+
+Furthermore, during acute infection, the infection term `beta0 * (1 - B) * S * V`
+moves 1 cell from `target` to `infected` while consuming 1 viral particle from
+`virus`, so `d(target + infected)/dt = pS - dS*S - dI*I` with exact cancellation
+of the infection flux.
+
+```{r flux-check}
+th <- as.list(ui$theta)
+S0 <- th$target0
+dS <- exp(th$ld_target)
+pS <- S0 * dS
+dI <- exp(th$lkdeath_infected)
+dV <- exp(th$lkel_virus)
+beta0 <- exp(th$lkinfect)
+pV <- exp(th$lprod_virus)
+dB <- exp(th$ld_immune)
+
+# Evaluate all four ODE fluxes at the post-infection equilibrium (S0, 0, 0, Bthres)
+flux_S <- pS - dS * S0 - beta0 * (1 - b_thres_typ) * S0 * 0
+flux_I <- beta0 * (1 - b_thres_typ) * S0 * 0 - dI * 0
+flux_V <- pV * 0 - dV * 0 - beta0 * (1 - b_thres_typ) * S0 * 0
+flux_B <- exp(th$lkact_immune) * (1 - b_thres_typ) * 0 -
+  dB * (b_thres_typ - b_thres_typ) * b_thres_typ
+R_at_Bthres <- (pV * beta0 * (1 - b_thres_typ) * S0) /
+  (dI * (dV + beta0 * (1 - b_thres_typ) * S0))
+
+stopifnot(
+  abs(flux_S) < 1e-12,
+  abs(flux_I) < 1e-12,
+  abs(flux_V) < 1e-12,
+  abs(flux_B) < 1e-12,
+  abs(R_at_Bthres - 1) < 1e-12
+)
+c(flux_S = flux_S, flux_I = flux_I, flux_V = flux_V, flux_B = flux_B, R_at_Bthres = R_at_Bthres)
+```
+
+# Replicating Figure 3 and Table 1: acute infection dynamics
+
+We compare (1) deterministic trajectories of the `N = 42` retained individual
+fits from Supplementary Table 1 and (2) a stochastic virtual cohort of `N = 200`
+subjects simulated directly from the packaged model
+`Schuh_2024_covid19_reinfection_qsp` (which draws `(pV, pB, dB)` from the
+42-individual correlated multivariate log-normal distribution).
+
+```{r fig3-and-table1}
+# Helper to compute the five Table 1 key features per subject over [0, 20] days
+compute_key_features <- function(sim_df) {
+  sim_df |>
+    group_by(id) |>
+    summarise(
+      log10_peak_vl = {
+        imax <- which.max(virus)
+        log10(virus[imax])
+      },
+      b_thres = b_thres[1],
+      days_to_peak = time[which.max(virus)],
+      days_peak_to_undet = {
+        tpeak <- time[which.max(virus)]
+        idx <- which(time > tpeak & pcr_ct > 42)
+        if (length(idx) > 0L) time[idx[1]] - tpeak else 20
+      },
+      days_to_bthres = {
+        idx <- which(immune >= b_thres[1])
+        if (length(idx) > 0L) time[idx[1]] else 20
+      },
+      .groups = "drop"
+    )
+}
+
+# 1. Exact 42 retained individual fits (zero IIV, individual parameters passed via event table)
+ev_42 <- tidyr::expand_grid(
+  idx_row = seq_len(nrow(supp_42)),
+  time = seq(0, 20, by = 0.05)
+) |>
+  mutate(
+    id = supp_42$subj_id[idx_row],
+    evid = 0L,
+    cmt = "virus",
+    lprod_virus = log(supp_42$pV[idx_row]),
+    lkact_immune = log(supp_42$pB[idx_row]),
+    ld_immune = log(supp_42$dB[idx_row])
+  ) |>
+  select(-idx_row)
+stopifnot(!anyDuplicated(ev_42[, c("id", "time", "evid")]))
+
+sim_42 <- rxode2::rxSolve(
+  mod_typ, events = ev_42,
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_42$virus), !anyNA(sim_42$pcr_ct))
+feat_42 <- compute_key_features(sim_42)
+
+# 2. Stochastic virtual cohort (N = 200 <= 200 cap) from packaged model's MVN IIV
+ev_pop <- tidyr::expand_grid(
+  id = seq_len(200L),
+  time = seq(0, 20, by = 0.05)
+) |>
+  mutate(evid = 0L, cmt = "virus")
+stopifnot(!anyDuplicated(ev_pop[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20240501)
+sim_pop <- rxode2::rxSolve(
+  mod, events = ev_pop,
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_pop$virus), !anyNA(sim_pop$pcr_ct))
+feat_pop <- compute_key_features(sim_pop)
+
+# Table 1 comparison
+tab1_cmp <- tibble::tibble(
+  feature = c(
+    "(i) log10 peak VL",
+    "(ii) Bthres",
+    "(iii) Days from infection to peak VL",
+    "(iv) Days from peak to undetectable VL (CN > 42)",
+    "(v) Days from infection to B >= Bthres"
+  ),
+  paper_fits = c(7.2, 0.66, 5.2, 12.0, 5.2),
+  model_fits_42 = c(
+    median(feat_42$log10_peak_vl),
+    median(feat_42$b_thres),
+    median(feat_42$days_to_peak),
+    median(feat_42$days_peak_to_undet),
+    median(feat_42$days_to_bthres)
+  ),
+  paper_sims_50 = c(7.5, 0.68, 4.9, 12.0, 5.0),
+  model_sims_200 = c(
+    median(feat_pop$log10_peak_vl),
+    median(feat_pop$b_thres),
+    median(feat_pop$days_to_peak),
+    median(feat_pop$days_peak_to_undet),
+    median(feat_pop$days_to_bthres)
+  )
+)
+
+tab1_cmp |>
+  dplyr::rename(
+    "Key feature" = feature,
+    "Published fits (N = 42)" = paper_fits,
+    "Model fits (N = 42)" = model_fits_42,
+    "Published sims (N = 50)" = paper_sims_50,
+    "Model sims (N = 200)" = model_sims_200
+  ) |>
+  knitr::kable(digits = 2, caption = "Comparison of median acute-infection features against Table 1 of Schuh et al. (2024).")
+
+# Deterministic gates on the 42 individual fits (exact against Table 1)
+stopifnot(
+  abs(median(feat_42$log10_peak_vl) - 7.2) < 0.05,
+  abs(median(feat_42$b_thres) - 0.66) < 0.01,
+  abs(median(feat_42$days_to_peak) - 5.2) < 0.1,
+  abs(median(feat_42$days_peak_to_undet) - 12.0) < 0.2,
+  abs(median(feat_42$days_to_bthres) - 5.2) < 0.1
+)
+
+# Thread-count-robust gates on the N = 200 stochastic cohort: bounds sit well
+# outside Monte-Carlo spread across solver thread counts (realized across 1/2/4/16
+# threads: peak VL 7.2-7.5, Bthres 0.66-0.70, t_peak 4.7-5.1, t_undet 10.5-12.5,
+# t_bthres 4.7-5.2) while still catching mis-transcribed rate constants.
+stopifnot(
+  abs(median(feat_pop$log10_peak_vl) - 7.35) < 0.5,
+  abs(median(feat_pop$b_thres) - 0.68) < 0.06,
+  abs(median(feat_pop$days_to_peak) - 4.95) < 0.6,
+  abs(median(feat_pop$days_peak_to_undet) - 11.7) < 2.0,
+  abs(median(feat_pop$days_to_bthres) - 5.0) < 0.6
+)
+```
+
+```{r fig3-plot, fig.width = 7, fig.height = 4}
+# Replicates Figure 3A of Schuh 2024: median and 10th-90th percentile CN trajectories
+summ_cn <- function(df, label) {
+  df |>
+    mutate(cn_plot = pmin(pcr_ct, 42)) |>
+    group_by(time) |>
+    summarise(
+      q10 = quantile(cn_plot, 0.10),
+      q50 = quantile(cn_plot, 0.50),
+      q90 = quantile(cn_plot, 0.90),
+      .groups = "drop"
+    ) |>
+    mutate(group = label)
+}
+
+cn_ribbon <- bind_rows(
+  summ_cn(sim_42, "42 individual fits"),
+  summ_cn(sim_pop, "200 stochastic simulations")
+)
+
+ggplot(cn_ribbon, aes(time, q50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 42, linetype = "dashed", colour = "grey40") +
+  scale_y_reverse(limits = c(44, 10)) +
+  scale_colour_manual(values = c("42 individual fits" = "#D95F02", "200 stochastic simulations" = "#7570B3")) +
+  scale_fill_manual(values = c("42 individual fits" = "#D95F02", "200 stochastic simulations" = "#7570B3")) +
+  labs(
+    x = "Days since infection",
+    y = "Nasal swab CN (pcr_ct)",
+    colour = NULL, fill = NULL,
+    title = "Figure 3A replication: acute nasal-swab CN dynamics (median, 10th-90th percentiles)",
+    caption = "Replicates Figure 3A of Schuh et al. (2024). Dashed line: RT-qPCR detection threshold CN = 42."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# Replicating Figure 4: post-acute 90-day recovery across all 56 individuals
+
+Figure 4 of Schuh et al. extends all 56 individual fits to 90 days post
+infection. The authors report that for all but one individual (55 of 56),
+susceptible epithelial cells return to their pre-infection homeostatic level
+(`S / S0 = 1`), infected cells and free virus are permanently cleared, and
+immune capacity `B` converges toward each individual's `Bthres`.
+
+```{r fig4-post-acute, fig.width = 7.5, fig.height = 5}
+ev_56 <- tidyr::expand_grid(
+  idx_row = seq_len(nrow(supp_tab1)),
+  time = seq(0, 90, by = 0.5)
+) |>
+  mutate(
+    id = supp_tab1$subj_id[idx_row],
+    evid = 0L,
+    cmt = "virus",
+    lprod_virus = log(supp_tab1$pV[idx_row]),
+    lkact_immune = log(supp_tab1$pB[idx_row]),
+    ld_immune = log(supp_tab1$dB[idx_row])
+  ) |>
+  select(-idx_row)
+stopifnot(!anyDuplicated(ev_56[, c("id", "time", "evid")]))
+
+sim_56 <- rxode2::rxSolve(
+  mod_typ, events = ev_56,
+  rtol = 1e-9, atol = 1e-11, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_56$virus))
+
+sim_56_norm <- sim_56 |>
+  group_by(id) |>
+  mutate(
+    S_norm = target / 8e7,
+    I_norm = infected / max(infected),
+    V_norm = pmax(virus, 0) / max(virus)
+  ) |>
+  ungroup()
+
+day90 <- sim_56_norm |> filter(time == 90)
+n_recovered <- sum(day90$S_norm >= 0.99)
+unrecovered_id <- day90$id[day90$S_norm < 0.99]
+
+# Paper Section 2.4: 'For all but one individual, the susceptible cells S
+# re-establish their initial pre-infection levels... at 90 days since infection.'
+stopifnot(n_recovered == 55L, length(unrecovered_id) == 1L, unrecovered_id == 453058L)
+c(n_recovered_at_day90 = n_recovered, sole_unrecovered_id = unrecovered_id)
+
+fig4_long <- sim_56_norm |>
+  select(id, time, S_norm, I_norm, V_norm, immune) |>
+  pivot_longer(
+    cols = c(S_norm, I_norm, V_norm, immune),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  mutate(
+    state = factor(
+      state,
+      levels = c("S_norm", "I_norm", "V_norm", "immune"),
+      labels = c("Susceptible S / S0", "Infected I / max(I)", "Free virus V / max(V)", "Immune capacity B")
+    )
+  )
+
+ggplot(fig4_long, aes(time, value, group = id)) +
+  geom_line(alpha = 0.35, linewidth = 0.4, colour = "#2B5C8F") +
+  facet_wrap(~state, ncol = 2) +
+  labs(
+    x = "Days since infection",
+    y = "Normalized state",
+    title = "Figure 4 replication: 90-day post-acute trajectories (all 56 individuals)",
+    caption = "Replicates Figure 4 of Schuh et al. (2024). Individual #453058 is the sole curve with S/S0 < 0.99 at day 90."
+  ) +
+  theme_minimal()
+```
+
+# Replicating Figure 5: variant reinfection dynamics (individual #432192)
+
+In Section 2.4 and Methods ('Reinfection'), Schuh et al. simulate a primary
+infection in representative individual #432192 (`pV = 163.67 /day`,
+`pB = 0.2406e-6 /day`, `dB = 0.0434 /day`) for 90 days, then introduce a new
+variant (`I(0) = 1`) for another 60 days under two distinct scenarios:
+
+1. **Increased infectivity (Figure 5A):** `beta0_tilde = 2 * beta0`, which
+   raises `Bthres` above `B(90)` via Eq. 7 (`Btilde_thres > Bthres`).
+2. **Immune escape (Figure 5B):** `B_tilde(0) = 0.5 * B(90)` with unchanged
+   `beta0` (`Btilde_thres = Bthres`).
+
+```{r fig5-reinfection, fig.width = 7.5, fig.height = 5}
+ind1 <- supp_tab1 |> filter(subj_id == 432192L)
+
+# Primary infection (days 0 to 90)
+ev_prim <- data.frame(
+  id = 1L, time = seq(0, 90, by = 0.1), evid = 0L, cmt = "virus",
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB)
+)
+sim_prim <- rxode2::rxSolve(
+  mod_typ, events = ev_prim, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_prim$virus))
+st90 <- sim_prim[nrow(sim_prim), ]
+
+# Reinfection A: increased infectivity (2 * beta0), starting from B(90)
+ev_re_inf <- data.frame(
+  id = 1L, time = seq(0, 60, by = 0.1), evid = 0L, cmt = "virus",
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB),
+  lkinfect = log(2 * 4.92e-9),
+  immune0 = st90$immune,
+  infected0 = 1,
+  virus0 = max(st90$virus, 0)
+)
+sim_re_inf <- rxode2::rxSolve(
+  mod_typ, events = ev_re_inf, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  mutate(time = time + 90, phase = "Reinfection: increased infectivity (2x beta0)")
+
+# Reinfection B: 50% immune escape (B(0) = 0.5 * B(90)), unchanged beta0
+ev_re_esc <- data.frame(
+  id = 1L, time = seq(0, 60, by = 0.1), evid = 0L, cmt = "virus",
+  lprod_virus = log(ind1$pV), lkact_immune = log(ind1$pB), ld_immune = log(ind1$dB),
+  lkinfect = log(4.92e-9),
+  immune0 = 0.5 * st90$immune,
+  infected0 = 1,
+  virus0 = max(st90$virus, 0)
+)
+sim_re_esc <- rxode2::rxSolve(
+  mod_typ, events = ev_re_esc, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  mutate(time = time + 90, phase = "Reinfection: 50% immune escape (0.5x B(90))")
+
+stopifnot(!anyNA(sim_re_inf$virus), !anyNA(sim_re_esc$virus))
+
+# Assertions matching Section 2.4 prose: both variants produce a detectable
+# viral-load surge with peak lower than the primary peak, and both are cleared
+# after B rises above the variant-specific Bthres.
+prim_peak_v <- max(sim_prim$virus)
+re_inf_peak_v <- max(sim_re_inf$virus)
+re_esc_peak_v <- max(sim_re_esc$virus)
+stopifnot(
+  sim_re_inf$b_thres[1] > sim_prim$b_thres[1],
+  abs(sim_re_esc$b_thres[1] - sim_prim$b_thres[1]) < 1e-12,
+  re_inf_peak_v > 1e3 && re_inf_peak_v < prim_peak_v,
+  re_esc_peak_v > 1e3 && re_esc_peak_v < prim_peak_v,
+  sim_re_inf$virus[nrow(sim_re_inf)] < 1,
+  sim_re_esc$virus[nrow(sim_re_esc)] < 1
+)
+
+tibble::tibble(
+  scenario = c("Primary infection", "Increased infectivity (2x beta0)", "Immune escape (0.5x B(90))"),
+  b_thres = c(sim_prim$b_thres[1], sim_re_inf$b_thres[1], sim_re_esc$b_thres[1]),
+  b_start = c(0, st90$immune, 0.5 * st90$immune),
+  peak_log10_vl = log10(c(prim_peak_v, re_inf_peak_v, re_esc_peak_v)),
+  min_cn = c(min(sim_prim$pcr_ct), min(sim_re_inf$pcr_ct), min(sim_re_esc$pcr_ct))
+) |>
+  dplyr::rename(
+    "Scenario (#432192)" = scenario,
+    "Bthres" = b_thres,
+    "Initial B" = b_start,
+    "Peak log10(V)" = peak_log10_vl,
+    "Nadir CN" = min_cn
+  ) |>
+  knitr::kable(digits = 3, caption = "Primary vs. variant reinfection outcomes for individual #432192 (Figure 5).")
+
+fig5_df <- bind_rows(
+  sim_prim |> mutate(phase = "Primary infection", panel = "A: Increased infectivity (2x beta0)"),
+  sim_re_inf |> mutate(panel = "A: Increased infectivity (2x beta0)"),
+  sim_prim |> mutate(phase = "Primary infection", panel = "B: Immune escape (0.5x B(90))"),
+  sim_re_esc |> mutate(panel = "B: Immune escape (0.5x B(90))")
+)
+
+ggplot(fig5_df, aes(time, pmax(log10_viral_load, 0), colour = phase)) +
+  geom_line(linewidth = 0.85) +
+  geom_vline(xintercept = 90, linetype = "dotted", colour = "grey30") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_colour_manual(values = c(
+    "Primary infection" = "#D95F02",
+    "Reinfection: increased infectivity (2x beta0)" = "#1F78B4",
+    "Reinfection: 50% immune escape (0.5x B(90))" = "#E6AB02"
+  )) +
+  labs(
+    x = "Time since primary infection (days)",
+    y = "log10 viral load (particles)",
+    colour = NULL,
+    title = "Figure 5 replication: primary infection and variant reinfection (#432192)",
+    caption = "Replicates Figure 5A-B of Schuh et al. (2024). Dotted line: reinfection challenge at day 90."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# Replicating Figure 6: effective reproduction number R(t)
+
+Figure 6B of Schuh et al. plots the time-dependent effective reproduction number
+`R(t)` (Eq. 3) for a simulated infection using Table 2 fixed parameters together
+with `pV = 200 /day`, `pB = 10^-8 /day`, and `dB = 10^-2 /day`. Initially
+`R(0) = R0 > 1`, driving viral expansion; once `B(t)` crosses `Bthres`, `R(t)`
+falls below 1 and the infection is cleared.
+
+```{r fig6-reproduction, fig.width = 6.5, fig.height = 3.5}
+ev_fig6 <- data.frame(
+  id = 1L, time = seq(0, 30, by = 0.05), evid = 0L, cmt = "virus",
+  lprod_virus = log(200), lkact_immune = log(1e-8), ld_immune = log(1e-2)
+)
+sim_fig6 <- rxode2::rxSolve(
+  mod_typ, events = ev_fig6, rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_fig6$R_eff),
+  sim_fig6$R_eff[1] > 3.0 && sim_fig6$R_eff[1] < 3.2,
+  min(sim_fig6$R_eff) < 0.5
+)
+
+ggplot(sim_fig6, aes(time, R_eff)) +
+  geom_line(linewidth = 0.9, colour = "#2B5C8F") +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Days since infection",
+    y = "Effective reproduction number R(t)",
+    title = "Figure 6B replication: time-dependent reproduction number R(t)",
+    caption = "Replicates Figure 6B of Schuh et al. (2024) with pV = 200, pB = 1e-8, dB = 1e-2 /day."
+  ) +
+  theme_minimal()
+```
+
+# Assumptions and deviations
+
+* **Population parameterisation from Supplementary Table 1.** Schuh et al.
+  estimated `(pV, pB, dB, sigma)` separately per individual for all 56
+  participants in Ke et al. (2022) and tabulated every individual estimate in
+  Supplementary material MMC S1 Table 1 rather than printing the 42-individual
+  multivariate normal mean vector and covariance matrix in a separate table.
+  Following the exact procedure described in Methods ('Numerical results'), the
+  maintainers standardized `(log10 pV, log10 pB, log10 dB)` across all 56 rows,
+  removed the 14 individuals outside `+/- 2 SD`, verified exact reproduction of
+  the published KS p-values (`0.48`, `0.99`, `0.19`) and Table 1 medians, and
+  stored the resulting natural-log mean vector (`lprod_virus`, `lkact_immune`,
+  `ld_immune`) and 3x3 covariance matrix in `ini()`.
+* **Measurement noise SD (`addSd`).** Individual measurement noise estimates
+  `sigma` span `1.5` to `6.0` CN units in Supplementary Table 1 (median `3.0`
+  across both `N = 56` and `N = 42`, mean `3.005` across `N = 42`). The model
+  uses the cohort median `addSd = 3.0` on `pcr_ct`.
+* **Canonical naming.** The four ODE states use the canonical viral-dynamics
+  names `target` (`S`), `infected` (`I`), and `virus` (`V`), plus the
+  paper-specific `immune` (`B`). The RT-qPCR cycle-number observable (`CN`,
+  Eq. 6) uses the canonical output name `pcr_ct`.
+* **Numerical safeguards.** `virus_pos <- max(virus, 0)` prevents tiny negative
+  ODE-solver round-off in `virus` after viral clearance from entering the
+  infection or immune-activation fluxes, and `log10(max(virus, 1e-12))` keeps
+  `pcr_ct` finite at `t = 0` (`V(0) = 0`) and after clearance. Neither alters
+  any trajectory where `virus >= 1e-12`.
+* **Reinfection initial target-cell count.** In Figure 5, individual #432192 has
+  `S(90) = 79,999,327` (`99.9992%` of `S0 = 8e7`) at day 90. Because `target0`
+  enters both `pS = target0 * d_target` and `b_thres`, keeping `target0 = 8e7`
+  during reinfection matches the paper's Eq. 7 definition of `Btilde_thres`
+  while differing from `S(90)` by `< 0.001%`.
+* **Code deposit and errata.** The article Data Availability statement notes
+  that MATLAB analysis scripts were to be posted on GitHub upon acceptance; the
+  model here was transcribed directly from the published equations (Eq. 1-7),
+  Table 2, and Supplementary Table 1, which reproduce all published numerical
+  checks (Table 1, KS p-values, and Figures 3-6). The PMC JATS XML record
+  (last-change timestamp 2026-03-17) contains no correction notice or erratum
+  link; publisher web feeds were not queried from this offline environment.

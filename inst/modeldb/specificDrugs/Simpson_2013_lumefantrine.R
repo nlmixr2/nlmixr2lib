@@ -21,7 +21,7 @@ Simpson_2013_lumefantrine <- function() {
       units = "nM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper used a doubling-dilution series from 235.8 nM down to 2.40 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in inst/references/covariate-columns.md.",
+      notes = "Source paper used a doubling-dilution series from 235.8 nM down to 2.40 nM (Methods, In vitro Drug Assay), plus drug-free controls. New canonical entry registered alongside this model in data-raw/registers/covariates/.",
       source_name = "C"
     ),
     PFMDR1_86Y = list(
@@ -81,7 +81,7 @@ Simpson_2013_lumefantrine <- function() {
     # Emax and E0 fixed per Table 3 footnote (#Emax fixed to 0.98;
     # #E0 fixed to 0.01).
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -93,22 +93,22 @@ Simpson_2013_lumefantrine <- function() {
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
     lec50  <- log(35.7); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Lumefantrine Genotype 1 reference
-    lgamma <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row lumefantrine
+    lhill <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row lumefantrine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Table 3 percent-change row
     # converted to fractions).
     # ---------------------------------------------------------------------
-    e_pfmdr1_86y_ec50     <- -0.31;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Lumefantrine Genotype 2 percent change -31 (-62, 0)
-    e_pfmdr1_1042d_ec50   <- -0.57;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Lumefantrine Genotype 3 percent change -57 (-76, -37)
-    e_pfmdr1_cn2_ec50     <-  0.82;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Lumefantrine Genotype 4 percent change 82 (46, 119)
-    e_pfmdr1_cn3plus_ec50 <-  0.75;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Lumefantrine Genotype 5 percent change 75 (28, 122)
+    cov_pfmdr1_86y_ec50     <- -0.31;  label("Proportional effect of single-copy 86Y mutant on EC50 (fraction)")  # Table 3 Lumefantrine Genotype 2 percent change -31 (-62, 0)
+    cov_pfmdr1_1042d_ec50   <- -0.57;  label("Proportional effect of single-copy 1042D mutant on EC50 (fraction)") # Table 3 Lumefantrine Genotype 3 percent change -57 (-76, -37)
+    cov_pfmdr1_cn2_ec50     <-  0.82;  label("Proportional effect of double-copy WT on EC50 (fraction)")           # Table 3 Lumefantrine Genotype 4 percent change 82 (46, 119)
+    cov_pfmdr1_cn3plus_ec50 <-  0.75;  label("Proportional effect of triple-or-more-copy WT on EC50 (fraction)")   # Table 3 Lumefantrine Genotype 5 percent change 75 (28, 122)
 
     # ---------------------------------------------------------------------
     # Between-isolate variances.
     # ---------------------------------------------------------------------
     etalec50  ~ 0.63;    # Table 3 footnote: Between-isolate variance for EC50 lumefantrine = 0.63 (SE 0.050)
-    etalgamma ~ 0.1681;  # Table 1 NLME lumefantrine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
+    etalhill ~ 0.1681;  # Table 1 NLME lumefantrine slope SD = 0.41 log_e units; variance = 0.41^2 = 0.1681
 
     # ---------------------------------------------------------------------
     # Residual error.
@@ -127,21 +127,21 @@ Simpson_2013_lumefantrine <- function() {
     # ---------------------------------------------------------------------
     # Genotype multiplier on EC50.
     # ---------------------------------------------------------------------
-    ec50_geno <- 1 + e_pfmdr1_86y_ec50     * PFMDR1_86Y +
-                     e_pfmdr1_1042d_ec50   * PFMDR1_1042D +
-                     e_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
-                     e_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
+    ec50_geno <- 1 + cov_pfmdr1_86y_ec50     * PFMDR1_86Y +
+                     cov_pfmdr1_1042d_ec50   * PFMDR1_1042D +
+                     cov_pfmdr1_cn2_ec50     * PFMDR1_CN2 +
+                     cov_pfmdr1_cn3plus_ec50 * PFMDR1_CN3PLUS
 
     # ---------------------------------------------------------------------
     # Individual structural parameters.
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model.

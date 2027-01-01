@@ -1,0 +1,10 @@
+names:
+- excretion
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: excretion.'
+example_models:
+- Albrecht_2022_dabrafenib_qsp.R
+- Hallow_2017_renal_bp_qsp.R
+- Meid_2024_spironolactone_qsp.R
+gloss: process word
+section: Processes

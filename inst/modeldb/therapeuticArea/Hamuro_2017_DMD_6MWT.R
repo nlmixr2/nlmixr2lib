@@ -38,7 +38,7 @@ Hamuro_2017_DMD_6MWT <- function() {
     )
   )
 
-  paper_specific_parameters <- c("intercept")
+  paper_specific_parameters <- c("e0_development")
 
   population <- list(
     species = "human",
@@ -71,7 +71,7 @@ Hamuro_2017_DMD_6MWT <- function() {
     # ============================================================
 
     # ---------------- Developmental line ----------------
-    intercept    <- 270             ; label("Developmental intercept at age 0 (m)")                   # Hamuro 2017 Table 2 (Estimate 270 m, 95% CI 197-344)
+    e0_development    <- 270             ; label("Developmental intercept at age 0 (m)")                   # Hamuro 2017 Table 2 (Estimate 270 m, 95% CI 197-344)
     lslope_dev   <- log(19.6)       ; label("Log developmental slope magnitude (m/year)")             # Hamuro 2017 Table 2 (Estimate 19.6 m/year, 95% CI 9.4-29.8)
 
     # ---------------- Disease-induced line ----------------
@@ -79,7 +79,7 @@ Hamuro_2017_DMD_6MWT <- function() {
     # applied in model() so that slope_decl < 0 matches Table 2's
     # signed -84.9 m/year, and exponential IIV multiplies the
     # magnitude rather than introducing a sign change.
-    intercept2   <- 1298            ; label("Disease-induced intercept at age 0 (m)")                 # Hamuro 2017 Table 2 (Estimate 1298 m, 95% CI 1158-1437)
+    e0_decline   <- 1298            ; label("Disease-induced intercept at age 0 (m)")                 # Hamuro 2017 Table 2 (Estimate 1298 m, 95% CI 1158-1437)
     lslope_decl  <- log(84.9)       ; label("Log disease-induced slope magnitude (m/year)")           # Hamuro 2017 Table 2 (Estimate -84.9 m/year, 95% CI -97.6 to -72.2; magnitude stored)
 
     # ---------------- Between-subject variability ----------------
@@ -104,8 +104,8 @@ Hamuro_2017_DMD_6MWT <- function() {
     slope_decl <- -exp(lslope_decl + etalslope_decl)
 
     # ----- Two linear lines in age -----
-    walk_dev  <- intercept  + slope_dev  * AGE
-    walk_decl <- intercept2 + slope_decl * AGE
+    walk_dev  <- e0_development  + slope_dev  * AGE
+    walk_decl <- e0_decline + slope_decl * AGE
 
     # ----- Simultaneous minimum (Hamuro 2017 Methods, Model 4) -----
     # 6MWT = min(walk_dev, walk_decl). The minimum is realised here

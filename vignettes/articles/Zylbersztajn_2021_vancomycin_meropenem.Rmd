@@ -164,8 +164,8 @@ Per-parameter origins are also recorded inline in
 | `etalvc` | log(0.610^2 + 1) = 0.3163 | log(0.720^2 + 1) = 0.4177 | Tables 6, 5: Vc CV% |
 | `etalk12` | log(0.630^2 + 1) = 0.3343 | log(0.726^2 + 1) = 0.4234 | Tables 6, 5: Kcp CV% |
 | `etalk21` | log(0.458^2 + 1) = 0.1904 | log(0.790^2 + 1) = 0.4850 | Tables 6, 5: Kpc CV% |
-| `addSd` | 3 x 2 = 6 mg/L | 1 x 0.2 = 0.2 mg/L | Tables 4, 3: G x C0 |
-| `propSd` | 3 x 1 = 3 | 1 x 0.1 = 0.1 | Tables 4, 3: G x C1 |
+| `addSd` | C0 = 2 mg/L | C0 = 0.2 mg/L | Tables 4, 3: assay polynomial C0, gamma = 1 |
+| `propSd` | C1 = 1 | C1 = 0.1 | Tables 4, 3: assay polynomial C1, gamma = 1 |
 
 The Table 5/6 derived rows (Vp, Vd) are means of individual ratios and are not
 used by the model. Under the medians, the typical Vp is 0.289 x 1.30 / 1.34 =
@@ -473,12 +473,20 @@ The model parameters were not adjusted to match Table 7.
   (exponent 1). If the 0.56 were instead an exponent lost in typesetting,
   (0.34/crea)^0.56, the creatinine effect would be weaker and the predicted
   AUC24 at median creatinine would be about 693 rather than 573 mg.h/L.
-* **Residual error as printed.** Pmetrics gives SD = G x (C0 + C1 x Y),
-  combined linearly (`combined1()`). The vancomycin values (G = 3, C0 = 2,
-  C1 = 1) give an additive 6 mg/L plus a 300% proportional error, which is
-  implausibly wide for a validated immunoassay; it is shipped as printed. The
-  Pmetrics polynomial is in the observed concentration Y, whereas nlmixr2
-  evaluates it at the prediction.
+* **Residual error: final gamma unreported.** Pmetrics weights each
+  observation by gamma x (C0 + C1 x Y), the two terms combined linearly
+  (`combined1()`). Tables 3 and 4 are the Pmetrics model files, and their
+  error lines `G=1` (meropenem) and `G=3` (vancomycin) carry no trailing `!`.
+  In a Pmetrics model file that makes them the starting values of an
+  estimated gamma, not results: the Pmetrics user manual gives 1 and 3 as its
+  suggested starting values for high- and medium-quality data. The converged
+  gamma is not reported anywhere in the paper, so both models use the
+  published assay polynomials unscaled (gamma = 1): additive 2 mg/L plus 100%
+  proportional for vancomycin, and additive 0.2 mg/L plus 10% for meropenem.
+  If a fit converged above 1, these values understate its residual error.
+  The vancomycin C1 of 1 (a 100% CV) is itself wide for a validated
+  immunoassay. The Pmetrics polynomial is in the observed concentration Y,
+  whereas nlmixr2 evaluates it at the prediction.
 * **Non-parametric to parametric.** NPAG estimates a discrete joint density.
   It is represented by independent log-normal random effects whose variances
   reproduce the Table 5/6 CV% (omega^2 = log(CV^2 + 1)). Correlations are

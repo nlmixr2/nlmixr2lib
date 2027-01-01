@@ -34,11 +34,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lcap",
-    "lv0",
-    "lvf"
-  )
+  paper_specific_parameters <- c("la_death")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -81,13 +77,13 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   ini({
     # --- Tumor model (Table 1 of the reference) ---
     lkgrow    <- log(0.50)   ; label("Tumor natural growth rate kg (1/day)")              # Table 1
-    lkk    <- log(0.28)   ; label("Tumor natural kill rate kk (1/day)")                # Table 1
-    lcap   <- log(2200)   ; label("Tumor capacity K (mm^3)")                           # Table 1
-    lv0    <- log(40.0)   ; label("Initial volume of the proliferating compartment V0 (mm^3)")  # Table 1
+    lkdeath    <- log(0.28)   ; label("Tumor natural kill rate kk (1/day)")                # Table 1
+    lpopmax_tumor   <- log(2200)   ; label("Tumor capacity K (mm^3)")                           # Table 1
+    lrbase_cycling_cells    <- log(40.0)   ; label("Initial volume of the proliferating compartment V0 (mm^3)")  # Table 1
 
     # Linear-quadratic radiation parameters. alpha/beta was FIXED to 10
     # (Methods; Table 1 footnote), so beta is derived as alpha/abratio.
-    lalpha  <- log(0.08)  ; label("LQ linear radiation parameter alpha (1/Gy)")        # Table 1
+    lradiosensitivity_linear  <- log(0.08)  ; label("LQ linear radiation parameter alpha (1/Gy)")        # Table 1
     abratio <- fixed(10)  ; label("LQ alpha/beta ratio (Gy)")                  # Methods (fixed at 10)
 
     # Radiosensitizer pharmacodynamic coefficients. The Table 1 letters and the
@@ -108,8 +104,8 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # reported average plasma concentrations (25 mg/kg -> 0.52 ug/mL,
     # 48 mg/kg -> 0.9 ug/mL, 400 mg/kg -> 8.2 ug/mL) and the combination kill
     # fractions above.
-    lke    <- log(0.21011834 * 24) ; label("RS1 elimination rate ke (1/day)")          # Suppl. Table SI (0.21/h x 24)
-    lvf    <- log(9.506615)        ; label("RS1 apparent volume of distribution V/F (L/kg)")  # Suppl. Table SI
+    lkel    <- log(0.21011834 * 24) ; label("RS1 elimination rate ke (1/day)")          # Suppl. Table SI (0.21/h x 24)
+    lvc    <- log(9.506615)        ; label("RS1 apparent volume of distribution V/F (L/kg)")  # Suppl. Table SI
 
     # Radiation dose per fraction (Gy). An experimental input, not a fitted
     # parameter: fixed to the primary-experiment value of 2 Gy and overridable
@@ -119,10 +115,10 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # --- Between-subject variability ---
     # Reported as BSV% = sqrt(omega^2) x 100 (Table 1 / Table SI footnotes), so
     # the log-scale variance is (BSV%/100)^2.
-    etalv0  ~ 0.0441   # V0  BSV 21% (Table 1):    0.21^2
-    etalcap ~ 0.1024   # K   BSV 32% (Table 1):    0.32^2
-    etalvf  ~ 0.7744   # V/F BSV 88% (Table SI):   0.88^2
-    etalke  ~ 0.0225   # ke  BSV 15% (Table SI):   0.15^2
+    etalrbase_cycling_cells  ~ 0.0441   # V0  BSV 21% (Table 1):    0.21^2
+    etalpopmax_tumor ~ 0.1024   # K   BSV 32% (Table 1):    0.32^2
+    etalvc  ~ 0.7744   # V/F BSV 88% (Table SI):   0.88^2
+    etalkel  ~ 0.0225   # ke  BSV 15% (Table SI):   0.15^2
 
     # --- Residual error ---
     propSd <- 0.23 ; label("Proportional residual error on tumor volume (fraction)")  # Table 1 (sigma 23%)
@@ -131,15 +127,15 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   model({
     # 1. Individual parameters
     kgrow     <- exp(lkgrow)
-    kk     <- exp(lkk)
-    cap    <- exp(lcap + etalcap)
-    v0     <- exp(lv0 + etalv0)
-    alpha  <- exp(lalpha)
-    beta   <- alpha / abratio
+    kdeath     <- exp(lkdeath)
+    popmax_tumor    <- exp(lpopmax_tumor + etalpopmax_tumor)
+    rbase_cycling_cells     <- exp(lrbase_cycling_cells + etalrbase_cycling_cells)
+    radiosensitivity_linear  <- exp(lradiosensitivity_linear)
+    beta   <- radiosensitivity_linear / abratio
     aDeath <- exp(la_death)
     bRad   <- exp(lb_rad)
-    ke     <- exp(lke + etalke)
-    vf     <- exp(lvf + etalvf)
+    kel     <- exp(lkel + etalkel)
+    vc     <- exp(lvc + etalvc)
 
     # 2. Numerical device for the (Dirac-delta) instantaneous radiation kill.
     # Radiation is delivered as a unit bolus (amt = 1) into `rad_depot`, which
@@ -151,33 +147,33 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     krad <- 500
 
     # 3. Radiosensitizer plasma concentration (one-compartment, oral bolus input)
-    Cc <- central / vf                       # ug/mL
+    Cc <- central / vc                       # ug/mL
 
     # 4. Tumor dynamics
     Vtot <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3 + irrad1 + irrad2
-    logi <- 1 - Vtot / cap                    # logistic capacity factor
+    logi <- 1 - Vtot / popmax_tumor                    # logistic capacity factor
 
-    lethal  <- (1 + bRad * Cc) * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal  <- (1 + bRad * Cc) * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot       # near-instantaneous LQ kill at each fraction
 
-    d/dt(central)  <- -ke * central           # RS1 PK (mg/kg)
+    d/dt(central)  <- -kel * central           # RS1 PK (mg/kg)
     d/dt(rad_depot) <- -krad * rad_depot        # radiation timing trigger (unit area / fraction)
 
-    d/dt(cycling_cells)  <- kgrow * cycling_cells * logi - (1 + aDeath * Cc) * kk * cycling_cells - killHaz * cycling_cells
-    d/dt(damaged_cells1) <- (1 + aDeath * Cc) * kk * cycling_cells - kk * damaged_cells1
-    d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
-    d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
-    d/dt(irrad1)  <- killHaz * cycling_cells - kk * irrad1 - kgrow * irrad1 * logi
-    d/dt(irrad2)  <- 2 * kgrow * irrad1 * logi - kk * irrad2   # factor 2: one more division before death
+    d/dt(cycling_cells)  <- kgrow * cycling_cells * logi - (1 + aDeath * Cc) * kdeath * cycling_cells - killHaz * cycling_cells
+    d/dt(damaged_cells1) <- (1 + aDeath * Cc) * kdeath * cycling_cells - kdeath * damaged_cells1
+    d/dt(damaged_cells2) <- kdeath * damaged_cells1 - kdeath * damaged_cells2
+    d/dt(damaged_cells3) <- kdeath * damaged_cells2 - kdeath * damaged_cells3
+    d/dt(irrad1)  <- killHaz * cycling_cells - kdeath * irrad1 - kgrow * irrad1 * logi
+    d/dt(irrad2)  <- 2 * kgrow * irrad1 * logi - kdeath * irrad2   # factor 2: one more division before death
 
     # 5. Initial conditions (Eq. 7; Mathematica supplement). The damage chain
     # starts at the pseudo-steady-state ratios (kk/kg)^n relative to the
     # proliferating compartment so that an untreated tumor grows exponentially at
     # rate kg - kk.
-    cycling_cells(0)  <- v0
-    damaged_cells1(0) <- v0 * (kk / kgrow)
-    damaged_cells2(0) <- v0 * (kk / kgrow)^2
-    damaged_cells3(0) <- v0 * (kk / kgrow)^3
+    cycling_cells(0)  <- rbase_cycling_cells
+    damaged_cells1(0) <- rbase_cycling_cells * (kdeath / kgrow)
+    damaged_cells2(0) <- rbase_cycling_cells * (kdeath / kgrow)^2
+    damaged_cells3(0) <- rbase_cycling_cells * (kdeath / kgrow)^3
 
     # 6. Observation: total tumor volume (sum of all six compartments)
     tumor_vol <- Vtot

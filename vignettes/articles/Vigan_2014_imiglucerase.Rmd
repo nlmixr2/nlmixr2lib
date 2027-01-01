@@ -1,0 +1,479 @@
+---
+title: "Gaucher disease biomarkers on imiglucerase (Vigan 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gaucher disease biomarkers on imiglucerase (Vigan 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Vigan_2014_imiglucerase"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Vigan_2014_imiglucerase"))$description`
+* Article (open access): <https://doi.org/10.1186/1750-1172-9-95>
+
+Vigan et al. analysed four routinely monitored blood biomarkers of Gaucher
+disease -- serum ferritin, chitotriosidase activity, hemoglobin and platelet
+count -- in patients of the French Gaucher Disease Registry treated with enzyme
+replacement therapy (ERT; alglucerase until 1996, imiglucerase thereafter). The
+model is pathophysiological rather than pharmacokinetic: ERT lowers the
+production of the storage substrate glucosylceramide exponentially, and each
+biomarker, eliminated much faster than that, follows its production
+(Additional file 1). Every biomarker therefore moves exponentially from its
+baseline at ERT initiation `C0` towards an on-therapy steady state `C0 * r`:
+
+    C(t) = C0 * (r + (1 - r) * exp(-k * t))
+
+with `t` the time since ERT initiation in years. In the final joint model the
+rate constant `k` is shared by all four biomarkers. Dose was tested and not
+retained, so the model has no dose input.
+
+# Population
+
+The registry cohort was 233 patients with a visit in 2009-2010 (Table 1):
+50.6% female, median age at ERT initiation 34.3 years (range 1.0-76.0; 17.6%
+under 15 years), 97% type 1 Gaucher disease, 26.2% splenectomized before ERT,
+and a median initial dose of 120 IU/kg/month. The joint four-biomarker model
+was fitted to 197 of them (Table 3), with 586 ferritin, 596 chitotriosidase,
+1287 hemoglobin and 1336 platelet observations taken from 2 years before ERT
+initiation to the end of ERT or of follow-up (December 2010). Parameters were
+estimated with SAEM in Monolix 4.2.0.
+
+The same information is available programmatically via
+`readModelDb("Vigan_2014_imiglucerase")()$population`.
+
+# Source trace
+
+All values come from Table 4 (final joint model with significant covariates).
+Table 4 prints each covariate effect as the multiplier `exp(beta)`; the model
+stores `beta = log(multiplier)`. Variabilities `omega` and residual errors
+`sigma` are printed multiplied by 100.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `C(t) = C0 * (r + (1 - r) * exp(-k t))` | -- | Methods equations; Additional file 1 |
+| `lrbase_ferritin` (C0F) | log(603) ug/L | Table 4 |
+| `lrbase_chitotriosidase` (C0C) | log(8140) nmol/h/mL | Table 4 |
+| `lrbase_hb` (C0H) | log(11.6) g/dL | Table 4 |
+| `lrbase_plt` (C0P) | log(68400) /mm^3 | Table 4 |
+| `lratio_ss_ferritin` (rF) | log(0.3) | Table 4 |
+| `lratio_ss_chitotriosidase` (rC) | log(0.1) | Table 4 |
+| `lratio_ss_hb` (rH) | log(1.2) | Table 4 |
+| `lratio_ss_plt` (rP) | log(2.2) | Table 4 |
+| `lk_norm` (k) | log(1.4) 1/year | Table 4 |
+| `cov_prior_splen_rbase_ferritin` | log(1.9) | Table 4, C0F `exp(beta_splen)` |
+| `cov_age_lt15_rbase_ferritin` | log(0.3) | Table 4, C0F `exp(beta_<15)` |
+| `cov_sex_rbase_hb` | log(1.1), on `1 - SEXF` | Table 4, C0H `exp(beta_man)` |
+| `cov_age_lt15_rbase_hb` | log(0.9) | Table 4, C0H `exp(beta_<15)` |
+| `cov_prior_splen_rbase_plt` | log(2.7) | Table 4, C0P `exp(beta_splen)` |
+| `cov_age_lt15_rbase_plt` | log(1.4) | Table 4, C0P `exp(beta_<15)` |
+| `cov_prior_splen_ratio_ss_ferritin` | log(0.5) | Table 4, rF `exp(beta_splen)` |
+| `cov_sex_ratio_ss_ferritin` | log(1.7), on `1 - SEXF` | Table 4, rF `exp(beta_man)` |
+| `cov_prior_splen_ratio_ss_hb` | log(0.9) | Table 4, rH `exp(beta_splen)` |
+| `cov_prior_splen_ratio_ss_plt` | log(0.7) | Table 4, rP `exp(beta_splen)` |
+| IIV variances | (omega/100)^2: 0.63, 1.22, 0.12, 0.40 (C0); 0.70, 1.13, 0.09, 0.31 (r); 0.97 (k) | Table 4 |
+| `propSd_ferritin`, `_chitotriosidase`, `_hb`, `_PLT` | 0.29, 0.61, 0.07, 0.20 | Table 4 |
+
+# Typical-value curves (Figure 4)
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Vigan_2014_imiglucerase"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+Figure 4 shows the typical response of each biomarker for the eight
+combinations of age at ERT initiation (< 15 or >= 15 years), sex and prior
+splenectomy. The event table observes the ferritin state; rxode2 returns all
+four biomarker states on every row.
+
+```{r fig4-sim}
+groups <- tidyr::expand_grid(
+  age_group = c("< 15 years", ">= 15 years"),
+  PRIOR_SPLEN = c(0, 1),
+  SEXF = c(1, 0)
+) |>
+  mutate(
+    id = row_number(),
+    AGE = ifelse(age_group == "< 15 years", 10, 35)
+  )
+
+ev_typ <- groups |>
+  tidyr::crossing(time = seq(0, 10, by = 0.05)) |>
+  mutate(evid = 0, cmt = "ferritin") |>
+  arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("age_group", "PRIOR_SPLEN", "SEXF")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_typ[, c("ferritin", "chitotriosidase", "hb", "PLT")]))
+```
+
+The ODE states must reproduce the paper's closed form exactly; both sides use
+the same parameters, so the only difference is integration error.
+
+```{r closed-form}
+closed <- sim_typ |>
+  mutate(
+    ferritin_cf = rbase_ferritin * (ratio_ss_ferritin + (1 - ratio_ss_ferritin) * exp(-k_norm * time)),
+    hb_cf = rbase_hb * (1 + (ratio_ss_hb - 1) * (1 - exp(-k_norm * time))),
+    PLT_cf = rbase_plt * (1 + (ratio_ss_plt - 1) * (1 - exp(-k_norm * time))),
+    chitotriosidase_cf = rbase_chitotriosidase * (ratio_ss_chitotriosidase + (1 - ratio_ss_chitotriosidase) * exp(-k_norm * time))
+  )
+rel_err <- with(closed, c(
+  abs(ferritin / ferritin_cf - 1),
+  abs(chitotriosidase / chitotriosidase_cf - 1),
+  abs(hb / hb_cf - 1),
+  abs(PLT / PLT_cf - 1)
+))
+max(rel_err)
+stopifnot(max(rel_err) < 1e-5)
+```
+
+```{r fig4-plot, fig.width = 8, fig.height = 9, fig.cap = "Replicates Figure 4 of Vigan 2014: typical biomarker response by age at ERT initiation (columns), prior splenectomy (colour) and sex (line type). Before time 0 (ERT initiation) each biomarker stays at its baseline."}
+pre <- sim_typ |>
+  filter(time == 0) |>
+  tidyr::crossing(t_pre = c(-2, 0)) |>
+  mutate(time = t_pre) |>
+  select(-t_pre)
+plot_df <- bind_rows(pre, filter(sim_typ, time > 0)) |>
+  select(id, time, age_group, PRIOR_SPLEN, SEXF, ferritin, chitotriosidase, hb, PLT) |>
+  tidyr::pivot_longer(c(ferritin, chitotriosidase, hb, PLT), names_to = "biomarker", values_to = "value") |>
+  mutate(
+    biomarker = factor(
+      biomarker,
+      levels = c("ferritin", "chitotriosidase", "hb", "PLT"),
+      labels = c("Ferritin (ug/L)", "Chitotriosidase (nmol/h/mL)", "Hemoglobin (g/dL)", "Platelets (/mm^3)")
+    ),
+    Splenectomy = ifelse(PRIOR_SPLEN == 1, "splenectomized", "spleen intact"),
+    Sex = ifelse(SEXF == 1, "woman", "man")
+  )
+ggplot(plot_df, aes(time, value, colour = Splenectomy, linetype = Sex, group = id)) +
+  geom_line() +
+  geom_vline(xintercept = 0, colour = "grey60") +
+  facet_grid(biomarker ~ age_group, scales = "free_y") +
+  scale_colour_manual(values = c("spleen intact" = "forestgreen", "splenectomized" = "red")) +
+  labs(x = "Years since ERT initiation", y = NULL) +
+  theme_bw()
+```
+
+## Comparison with the values printed in Figure 4
+
+Figure 4 prints the baseline and the 10-year (steady-state) value beside each
+curve. The table compares the packaged model's typical values with those
+labels. Two ferritin labels in the < 15 years panel (women, spleen intact; men,
+splenectomized) overprint each other and are left out. The platelet labels are
+clipped by the panel edges -- a leading digit of each baseline and the last
+digit of each steady state are cut off -- so the missing leading digit is
+taken from where the curve sits against the axis and the steady-state values
+are compared on their five printed digits.
+
+```{r fig4-table}
+fig4 <- tibble::tribble(
+  ~biomarker, ~age_group, ~PRIOR_SPLEN, ~SEXF, ~time, ~published, ~half_unit,
+  "ferritin", ">= 15 years", 0, 1, 0, 603, 0.5,
+  "ferritin", ">= 15 years", 1, 1, 0, 1130, 0.5,
+  "ferritin", ">= 15 years", 0, 1, 10, 200, 0.5,
+  "ferritin", ">= 15 years", 0, 0, 10, 330, 0.5,
+  "ferritin", ">= 15 years", 1, 1, 10, 194, 0.5,
+  "ferritin", ">= 15 years", 1, 0, 10, 322, 0.5,
+  "ferritin", "< 15 years", 0, 1, 0, 182, 0.5,
+  "ferritin", "< 15 years", 1, 1, 0, 339, 0.5,
+  "ferritin", "< 15 years", 0, 0, 10, 100, 0.5,
+  "ferritin", "< 15 years", 1, 1, 10, 58, 0.5,
+  "chitotriosidase", ">= 15 years", 0, 1, 0, 8140, 0.5,
+  "chitotriosidase", ">= 15 years", 0, 1, 10, 822, 0.5,
+  "hb", ">= 15 years", 0, 1, 0, 11.6, 0.05,
+  "hb", ">= 15 years", 0, 0, 0, 12.2, 0.05,
+  "hb", ">= 15 years", 0, 1, 10, 13.8, 0.05,
+  "hb", ">= 15 years", 0, 0, 10, 14.5, 0.05,
+  "hb", ">= 15 years", 1, 1, 10, 12.8, 0.05,
+  "hb", ">= 15 years", 1, 0, 10, 13.4, 0.05,
+  "hb", "< 15 years", 0, 1, 0, 10.2, 0.05,
+  "hb", "< 15 years", 0, 0, 0, 10.7, 0.05,
+  "hb", "< 15 years", 0, 1, 10, 12.1, 0.05,
+  "hb", "< 15 years", 0, 0, 10, 12.7, 0.05,
+  "hb", "< 15 years", 1, 1, 10, 11.2, 0.05,
+  "hb", "< 15 years", 1, 0, 10, 11.8, 0.05,
+  "PLT", ">= 15 years", 0, 1, 0, 68400, 50,
+  "PLT", ">= 15 years", 1, 1, 0, 183000, 50,
+  "PLT", ">= 15 years", 0, 1, 10, 147745, 5,
+  "PLT", ">= 15 years", 1, 1, 10, 281825, 5,
+  "PLT", "< 15 years", 0, 1, 0, 96100, 50,
+  "PLT", "< 15 years", 1, 1, 0, 256000, 50,
+  "PLT", "< 15 years", 0, 1, 10, 207575, 5,
+  "PLT", "< 15 years", 1, 1, 10, 394245, 5
+)
+
+model_long <- sim_typ |>
+  filter(time %in% c(0, 10)) |>
+  select(age_group, PRIOR_SPLEN, SEXF, time, ferritin, chitotriosidase, hb, PLT) |>
+  tidyr::pivot_longer(c(ferritin, chitotriosidase, hb, PLT), names_to = "biomarker", values_to = "model")
+
+cmp <- fig4 |>
+  left_join(model_long, by = c("biomarker", "age_group", "PRIOR_SPLEN", "SEXF", "time")) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+stopifnot(nrow(cmp) == nrow(fig4), !anyNA(cmp$model))
+
+cmp |>
+  mutate(
+    Sex = ifelse(SEXF == 1, "woman", "man"),
+    Splenectomy = ifelse(PRIOR_SPLEN == 1, "yes", "no"),
+    model = signif(model, 4),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  select(biomarker, age_group, Splenectomy, Sex, time, published, model, pct_diff) |>
+  rename(
+    "Biomarker" = biomarker,
+    "Age at ERT" = age_group,
+    "Years on ERT" = time,
+    "Figure 4" = published,
+    "Model" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+The packaged model reproduces every Figure 4 label to within about 12%. The
+remaining differences are not transcription errors: Figure 4 was drawn from
+the unrounded estimates, whereas Table 4 prints each estimate to one decimal
+place, and a ratio such as `rF = 0.3` stands for anything from 0.25 to 0.35.
+The labels identify the unrounded values -- `rF` is about 0.33 (200 / 603) and
+the male multiplier on `C0H` about 1.05 (12.2 / 11.6) -- which is why the
+ferritin steady states and the male hemoglobin values carry the largest
+differences.
+
+```{r fig4-gate}
+# Typical values with no random effect: the comparison is deterministic. The
+# largest differences come from Table 4's one-decimal rounding (rF 0.3 for
+# about 0.33: -9.5% on the woman / spleen-intact ferritin steady state; the
+# splenectomy multiplier 0.5 for about 0.52 adds -2%). A wrong baseline,
+# ratio or covariate direction moves a value by 25% or more.
+stopifnot(max(abs(cmp$pct_diff)) < 12)
+```
+
+The stronger check is the other way round: back-solve each Table 4 estimate
+from the Figure 4 labels and confirm it rounds to the printed value. Each
+label is known only to its last printed digit, so the implied value is an
+interval; the check passes when that interval overlaps the interval the
+printed estimate stands for (plus or minus half its last digit).
+
+```{r backsolve}
+lab <- function(v, h) c(v - h, v + h)
+ratio_iv <- function(num, den) c(num[1] / den[2], num[2] / den[1])
+f <- list(
+  c0f = lab(603, 0.5), c0f_splen = lab(1130, 0.5), c0f_lt15 = lab(182, 0.5),
+  ssf = lab(200, 0.5), ssf_man = lab(330, 0.5), ssf_splen = lab(194, 0.5), ssf_splen_man = lab(322, 0.5),
+  c0c = lab(8140, 0.5), ssc = lab(822, 0.5),
+  c0h = lab(11.6, 0.05), c0h_man = lab(12.2, 0.05), c0h_lt15 = lab(10.2, 0.05),
+  ssh = lab(13.8, 0.05), ssh_splen = lab(12.8, 0.05),
+  c0p = lab(68400, 50), c0p_splen = lab(183000, 50), c0p_lt15 = lab(96100, 50),
+  ssp = lab(147745, 5), ssp_splen = lab(281825, 5)
+)
+rF_iv <- ratio_iv(f$ssf, f$c0f)
+rH_iv <- ratio_iv(f$ssh, f$c0h)
+rP_iv <- ratio_iv(f$ssp, f$c0p)
+backsolved <- tibble::tribble(
+  ~parameter, ~printed, ~half_digit, ~lo, ~hi,
+  "C0F splenectomy multiplier", 1.9, 0.05, ratio_iv(f$c0f_splen, f$c0f)[1], ratio_iv(f$c0f_splen, f$c0f)[2],
+  "C0F age < 15 multiplier", 0.3, 0.05, ratio_iv(f$c0f_lt15, f$c0f)[1], ratio_iv(f$c0f_lt15, f$c0f)[2],
+  "rF", 0.3, 0.05, rF_iv[1], rF_iv[2],
+  "rF male multiplier", 1.7, 0.05, ratio_iv(f$ssf_splen_man, f$ssf_splen)[1], ratio_iv(f$ssf_splen_man, f$ssf_splen)[2],
+  "rF splenectomy multiplier", 0.5, 0.05,
+  ratio_iv(f$ssf_splen, f$c0f_splen)[1] / rF_iv[2], ratio_iv(f$ssf_splen, f$c0f_splen)[2] / rF_iv[1],
+  "rC", 0.1, 0.05, ratio_iv(f$ssc, f$c0c)[1], ratio_iv(f$ssc, f$c0c)[2],
+  "C0H male multiplier", 1.1, 0.05, ratio_iv(f$c0h_man, f$c0h)[1], ratio_iv(f$c0h_man, f$c0h)[2],
+  "C0H age < 15 multiplier", 0.9, 0.05, ratio_iv(f$c0h_lt15, f$c0h)[1], ratio_iv(f$c0h_lt15, f$c0h)[2],
+  "rH", 1.2, 0.05, rH_iv[1], rH_iv[2],
+  "rH splenectomy multiplier", 0.9, 0.05, ratio_iv(f$ssh_splen, f$ssh)[1], ratio_iv(f$ssh_splen, f$ssh)[2],
+  "C0P splenectomy multiplier", 2.7, 0.05, ratio_iv(f$c0p_splen, f$c0p)[1], ratio_iv(f$c0p_splen, f$c0p)[2],
+  "C0P age < 15 multiplier", 1.4, 0.05, ratio_iv(f$c0p_lt15, f$c0p)[1], ratio_iv(f$c0p_lt15, f$c0p)[2],
+  "rP", 2.2, 0.05, rP_iv[1], rP_iv[2],
+  "rP splenectomy multiplier", 0.7, 0.05,
+  ratio_iv(f$ssp_splen, f$c0p_splen)[1] / rP_iv[2], ratio_iv(f$ssp_splen, f$c0p_splen)[2] / rP_iv[1]
+) |>
+  mutate(consistent = hi >= printed - half_digit & lo <= printed + half_digit)
+backsolved |>
+  mutate(lo = signif(lo, 4), hi = signif(hi, 4)) |>
+  rename(
+    "Parameter" = parameter,
+    "Table 4" = printed,
+    "Implied by Figure 4 (low)" = lo,
+    "Implied by Figure 4 (high)" = hi,
+    "Consistent" = consistent
+  ) |>
+  select(-half_digit) |>
+  knitr::kable()
+stopifnot(all(backsolved$consistent))
+```
+
+Every Table 4 estimate is consistent with the curves the authors drew, and
+`k` and the shared structure are confirmed by the closed-form check above.
+
+# Simulated cohort against Table 3
+
+Table 3 summarises the individual (empirical Bayes) parameters of the 197
+patients. A virtual cohort of 200 patients is drawn with the Table 1 covariate
+frequencies (17.6% under 15 years at ERT initiation, 50.6% women, 26.2%
+splenectomized), sampled independently because the paper does not report
+their joint distribution.
+
+```{r cohort}
+set.seed(20140701) # covariate draws (R RNG)
+rxode2::rxSetSeed(20140701) # random effects (rxode2 RNG)
+n_sub <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = ifelse(runif(n_sub) < 0.176, 10, 35),
+  SEXF = as.integer(runif(n_sub) < 0.506),
+  PRIOR_SPLEN = as.integer(runif(n_sub) < 0.262)
+)
+ev_cohort <- cohort |>
+  tidyr::crossing(time = c(0, 0.5, 1, 2, 3, 5, 10)) |>
+  mutate(evid = 0, cmt = "ferritin") |>
+  arrange(id, time)
+sim <- rxode2::rxSolve(mod, events = ev_cohort, keep = c("AGE", "SEXF", "PRIOR_SPLEN")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim[, c("ferritin", "chitotriosidase", "hb", "PLT")]))
+
+indiv <- sim |>
+  filter(time == 0) |>
+  mutate(
+    half_life = log(2) / k_norm,
+    t95 = log(20) / k_norm,
+    ss_ferritin = rbase_ferritin * ratio_ss_ferritin,
+    ss_chitotriosidase = rbase_chitotriosidase * ratio_ss_chitotriosidase,
+    ss_hb = rbase_hb * ratio_ss_hb,
+    ss_plt = rbase_plt * ratio_ss_plt
+  )
+
+tab3 <- tibble::tribble(
+  ~quantity, ~published, ~simulated,
+  "Half-life of response (years)", 0.5, median(indiv$half_life),
+  "Time to 95% of response (years)", 2.1, median(indiv$t95),
+  "Ferritin ratio (%)", 38.1, 100 * median(indiv$ratio_ss_ferritin),
+  "Chitotriosidase ratio (%)", 10.1, 100 * median(indiv$ratio_ss_chitotriosidase),
+  "Hemoglobin ratio (%)", 117.3, 100 * median(indiv$ratio_ss_hb),
+  "Platelet ratio (%)", 200.4, 100 * median(indiv$ratio_ss_plt),
+  "Ferritin at steady state (ug/L)", 202.0, median(indiv$ss_ferritin),
+  "Chitotriosidase at steady state (nmol/h/mL)", 820, median(indiv$ss_chitotriosidase),
+  "Hemoglobin at steady state (g/dL)", 13.5, median(indiv$ss_hb),
+  "Platelets at steady state (/mm^3)", 172000, median(indiv$ss_plt),
+  "Ferritin normalized, < 250 ug/L (%)", 58.4, 100 * mean(indiv$ss_ferritin < 250),
+  "Chitotriosidase normalized, < 100 nmol/h/mL (%)", 66.5, 100 * mean(indiv$ss_chitotriosidase < 100),
+  "Hemoglobin normalized, > 12 g/dL (%)", 88.3, 100 * mean(indiv$ss_hb > 12),
+  "Platelets normalized, > 150000 /mm^3 (%)", 64.0, 100 * mean(indiv$ss_plt > 150000)
+)
+tab3 |>
+  mutate(simulated = formatC(simulated, digits = 3, format = "fg", big.mark = ",")) |>
+  rename("Quantity (median or %)" = quantity, "Table 3" = published, "Simulated" = simulated) |>
+  knitr::kable()
+```
+
+The simulated medians sit close to Table 3. Ferritin is usually the furthest off,
+10-20% low for both the ratio and the steady state; about 10 points of that
+is Table 4's rounding of `rF` (0.3 printed for about 0.33, see Figure 4
+above), and the rest is within the sampling error of a 200-patient median. The
+chitotriosidase normalization
+rate is the exception: the model puts the typical steady state at 814
+nmol/h/mL, eight times the 100 nmol/h/mL limit, and with its large IIV
+(omega 1.22 on `C0C` and 1.13 on `rC`) only the lower tail normalizes, far
+fewer than the 66.5% of patients Table 3 reports from the empirical Bayes
+estimates. Table 3 itself is internally inconsistent here -- a median
+steady state of 820 nmol/h/mL cannot coexist with two thirds of patients
+below 100 -- so the published normalization percentage for chitotriosidase is
+not used as a check.
+
+```{r cohort-gate}
+# Medians of a 200-subject cohort. Each row's tolerance is three standard
+# errors of a sample median on the log scale (1.2533 * SD / sqrt(n), with SD
+# from the IIV of the parameters behind that row) plus 0.15 for Table 4's
+# one-decimal rounding and the shrinkage of Table 3's empirical Bayes
+# estimates. A row with little IIV (hemoglobin) keeps a tight bound; the
+# chitotriosidase steady state (SD 1.66) gets a loose one, and still fails on
+# a tenfold error in C0C or rC.
+om <- diag(mod$omega)
+sd_row <- sqrt(c(
+  om["etalk_norm"], om["etalk_norm"],
+  om["etalratio_ss_ferritin"], om["etalratio_ss_chitotriosidase"],
+  om["etalratio_ss_hb"], om["etalratio_ss_plt"],
+  om["etalrbase_ferritin"] + om["etalratio_ss_ferritin"],
+  om["etalrbase_chitotriosidase"] + om["etalratio_ss_chitotriosidase"],
+  om["etalrbase_hb"] + om["etalratio_ss_hb"],
+  om["etalrbase_plt"] + om["etalratio_ss_plt"]
+))
+med_rows <- tab3[1:10, ] |>
+  mutate(
+    log_diff = log(simulated / published),
+    tolerance = 3 * 1.2533 * sd_row / sqrt(n_sub) + 0.15
+  )
+stopifnot(
+  all(abs(med_rows$log_diff) < med_rows$tolerance),
+  # Centre across the ten quantities: a systematic error in the shared rate or
+  # in the baselines would shift most rows the same way.
+  abs(median(med_rows$log_diff)) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **Values.** All parameters are the Table 4 estimates as printed. Table 4
+  rounds every fixed effect to one decimal place; Figure 4, drawn from the
+  unrounded estimates, shows that `rF` is nearer 0.33 and the male multiplier
+  on `C0H` nearer 1.05. The packaged model keeps the printed values; its
+  typical steady-state ferritin is therefore about 10% below Figure 4 and its
+  male hemoglobin about 5% above.
+* **Variability scale.** Table 4 gives `omega` and `sigma` as numbers such as
+  63 or 29. They are read as the Monolix standard deviations of the log-normal
+  random effects (and of the proportional error) multiplied by 100, so the
+  IIV variance is `(omega / 100)^2`. The Methods define `omega` as the
+  standard deviation of the random effect, and the spread of the individual
+  estimates in Table 3 (for example a half-life range of 0.01-3.1 years around
+  a median of 0.5) matches these standard deviations rather than the
+  narrower spread a coefficient of variation of the same size would give.
+* **Time origin.** Time 0 is ERT initiation. The paper also fitted data from
+  the 2 years before ERT, during which each biomarker is constant at `C0`; a
+  simulation starts at ERT initiation, so the pre-treatment plateau is simply
+  the initial condition.
+* **Model form.** The paper writes the hemoglobin and platelet equation as
+  `C0 * (1 + (r - 1) * (1 - exp(-k t)))`, which is algebraically identical to
+  the ferritin and chitotriosidase form. The packaged model solves the
+  equivalent first-order ODE `dC/dt = k * (C0 * r - C)` from `C(0) = C0`; the
+  closed-form check above confirms the two agree. Additional file 1 obtains
+  the exponential form by letting the biomarker elimination rate exceed `k`
+  by far (its last steps write `R_T / k` where `R_T / lambda` is meant).
+* **Age covariate.** The covariate is age under 15 years at ERT initiation,
+  derived in the model as `AGE < 15`. `AGE` must be the age at ERT initiation,
+  held constant within a subject.
+* **Sex covariate.** Table 4 estimates male effects relative to women; they are
+  applied to `1 - SEXF`, keeping the printed female-reference typical values.
+* **Results text versus Table 4.** The Results describe women and
+  non-splenectomized patients as having "a lower amplitude of variation in
+  ferritin". With the Table 4 multipliers (male 1.7 and splenectomy 0.5 on
+  `rF`), women and splenectomized patients reach the lower ratio of steady
+  state to baseline. The table and Figure 4 agree with each other, so the
+  model follows them.
+* **Figure 4 drawing.** In the hemoglobin panels the splenectomized curves run
+  about 0.1-0.15 g/dL below their printed end labels, while the other curves
+  meet their labels; the labels are used for the comparison.
+* **Chitotriosidase specimen.** The paper calls the four biomarkers blood
+  biomarkers without naming the matrix for chitotriosidase; plasma, as in the
+  chitotriosidase literature it cites, is assumed.
+* **Covariates not retained.** Genotype (N370S/N370S) and ERT dose class were
+  tested and not retained; the model has no dose term and applies to patients
+  on the registry's usual dosing (median 120 IU/kg/month).
+* **No NCA.** The model has no dose and no drug concentration, so PKNCA does
+  not apply; the checks above (closed form, Figure 4 labels, back-solved
+  estimates and Table 3 medians) replace it.

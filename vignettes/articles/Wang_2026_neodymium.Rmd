@@ -1,0 +1,792 @@
+---
+title: "Neodymium nitrate PBPK (Wang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Neodymium nitrate PBPK (Wang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the five-compartment, perfusion-limited
+whole-body physiologically based pharmacokinetic (PBPK) model for neodymium
+(administered as neodymium nitrate, $\text{Nd(NO}_3)_3$) from Wang et al.
+(2026), packaged as two sibling models:
+
+* **Mouse model (`Wang_2026_neodymium_mouse_pbpk`):**
+  `r rxode2::rxode(readModelDb("Wang_2026_neodymium_mouse_pbpk"))$description`
+* **Human-scaled projection (`Wang_2026_neodymium_human_pbpk`):**
+  `r rxode2::rxode(readModelDb("Wang_2026_neodymium_human_pbpk"))$description`
+* **Citation:** `r rxode2::rxode(readModelDb("Wang_2026_neodymium_mouse_pbpk"))$reference`
+* **Article:** [Chem Res Toxicol 2026;39(5):993-1001 (doi:10.1021/acs.chemrestox.6c00103)](https://doi.org/10.1021/acs.chemrestox.6c00103)
+* **Open-access archive:** [PMC13188159](https://pmc.ncbi.nlm.nih.gov/articles/PMC13188159/)
+
+Wang et al. (2026) embed this PBPK model inside a broader computational
+toxicology workflow (AIVIVE conditional GAN transcriptomics, QIVIVE reverse
+dosimetry, Latin Hypercube Monte Carlo uncertainty propagation, and Sobol
+sensitivity analysis). The non-ODE machine-learning and reverse-dosimetry
+workflow layers are outside the scope of `nlmixr2lib`; the ODE-based mouse
+PBPK model and its allometrically scaled 70 kg human projection are packaged
+here.
+
+## Important notice: unreported rest-of-body partition coefficient (`kp_other`)
+
+> **WARNING -- Maintainer-chosen neutral value for `kp_other` (`Kprob`)**
+>
+> The rest-of-body tissue-to-plasma partition coefficient (`kp_other`, denoted
+> `Kprob` in Supporting Information Section S1.7 of Wang et al. 2026) is **NOT
+> reported** anywhere in Wang et al. (2026) or any of its Supporting
+> Information files (absent from the main text, Table 1, Table S3, Table S4,
+> Table S10, Table S13, and all figures). It cannot be back-solved from the
+> animal study because the lumped rest-of-body compartment was not measured,
+> and the previously published mouse PBPK model cited in Section S1.1 is an
+> unidentifiable literal placeholder (`"(reference)"`) while the stated code
+> repository is explicitly marked as a placeholder link.
+>
+> Both `Wang_2026_neodymium_mouse_pbpk` and `Wang_2026_neodymium_human_pbpk`
+> therefore set **`kp_other <- fixed(1)`** -- a **maintainer-chosen neutral
+> assumption** (1:1 equilibrium between rest-of-body tissue and plasma) and
+> **NOT** an author-reported parameter.
+>
+> This choice is **load-bearing rather than cosmetic**: `kp_other` enters the
+> plasma mass balance directly through the venous-return term
+> `q_other * (Cother / kp_other - Cpl)` and the rest-of-body ODE
+> `d/dt(other) = q_other * (Cpl - Cother / kp_other)`. Because the lumped
+> rest-of-body compartment accounts for the majority of total body volume
+> (0.0216 L of 0.025 L in mouse; 63.5 L of 70 L in human), changing `kp_other`
+> materially alters the apparent volume of distribution, plasma and tissue
+> concentrations, and terminal half-life (quantified in the sensitivity
+> analysis below).
+>
+> **User guidance:** `kp_other` is exposed in `ini()` specifically so users
+> can override it at simulation time via
+> `rxode2::rxSolve(mod, events, params = c(kp_other = <value>))` or propagate
+> uncertainty across a range of plausible values. **Rest-of-body exposure
+> predictions (`Cc_other`) in particular should not be trusted
+> quantitatively** until the authors supply the original value. The
+> maintainers have recorded an open author query requesting the true `Kprob`
+> and the unreferenced upstream mouse PBPK citation.
+
+# Population
+
+The mouse tissue-distribution study used to parameterize and validate the
+PBPK model (Supporting Information Section S1.1) enrolled healthy male
+C57BL/6J mice aged 8-10 weeks weighing 22-25 g (reference body weight
+0.025 kg; Shanghai SLAC Laboratory Animal Co., Ltd.). Mice were fasted for
+12 h and administered a single oral gavage dose of neodymium nitrate
+dissolved in deionized water at 344, 688, or 1375 mg/kg (`n = 6` animals per
+dose per time point across nine sampling times: 0.083, 0.25, 0.5, 1, 2, 4,
+8, 12, and 24 h post-dose). Plasma, liver, kidney, brain, and heart
+concentrations of neodymium were measured by ICP-MS (LOQ 0.01 ug/L). The
+688 mg/kg and 1375 mg/kg doses were used for PBPK validation (Figures S4
+and S8) because 688 mg/kg was the lowest dose yielding tissue concentrations
+consistently above the analytical limit of detection.
+
+The human model (`Wang_2026_neodymium_human_pbpk`) is a forward allometric
+projection to a standard 70 kg reference adult (`n_subjects = 0`; no human
+kinetic data were fitted). Human organ volumes and blood flows come from
+Table S13 (citing Brown et al. 1997), mouse renal and hepatic clearances
+are scaled allometrically by body weight to the 0.75 power (Section S1.7),
+and chemical-specific partition coefficients and plasma protein binding
+parameters are carried over from the mouse.
+
+The same metadata are available programmatically via
+`readModelDb("Wang_2026_neodymium_mouse_pbpk")()$population` and
+`readModelDb("Wang_2026_neodymium_human_pbpk")()$population`.
+
+# Source trace
+
+Per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Wang_2026_neodymium_mouse_pbpk.R` and
+`inst/modeldb/specificDrugs/Wang_2026_neodymium_human_pbpk.R`. The table
+below consolidates every equation and `ini()` parameter across both models.
+
+| Equation / parameter | Mouse value | Human value | Source location |
+|---|---|---|---|
+| `bw` | `0.025 kg` | `70 kg` | Table S13 (also Table S4: `BW_mouse` Normal `0.025 +/- 0.003 kg`, `BW_human` fixed `70 kg`) |
+| `v_plasma` | `0.0012 L` | `3.0 L` | Table S13 (Brown et al. 1997) |
+| `v_liver` | `0.0014 L` | `1.8 L` | Table S13 (Brown et al. 1997) |
+| `v_kidney` | `0.0004 L` | `0.3 L` | Table S13 (Brown et al. 1997) |
+| `v_brain` | `0.0004 L` | `1.4 L` | Table S13 (Brown et al. 1997) |
+| `v_other` (derived) | `0.0216 L` | `63.5 L` | Mass balance `bw - (v_plasma + v_liver + v_kidney + v_brain)` (density 1 kg/L; Section S1.7) |
+| `qc` | `0.35 L/h` | `105 L/h` | Table S13 (Brown et al. 1997) |
+| `q_liver` | `0.088 L/h` | `25 L/h` | Table S13 (~25% of cardiac output) |
+| `q_kidney` | `0.067 L/h` | `19 L/h` | Table S13 (~19% of cardiac output) |
+| `q_brain` | `0.018 L/h` | `12 L/h` | Table S13 (~5.1% of mouse QC; ~11.4% of human QC) |
+| `q_other` (derived) | `0.177 L/h` | `49 L/h` | Flow balance `qc - (q_liver + q_kidney + q_brain)` (Section S1.7) |
+| `kp_liver` | `8.2` | `8.2` | Table 1 / Table S10 (`8.2 +/- 1.2`, experimental mouse steady-state ratio) |
+| `kp_kidney` | `5.6` | `5.6` | Table 1 / Table S10 (`5.6 +/- 0.9`, experimental mouse steady-state ratio) |
+| `kp_brain` | `0.12` | `0.12` | Table 1 / Table S10 (`0.12 +/- 0.03`, experimental mouse steady-state ratio) |
+| `kp_other` | `1` (unreported) | `1` (unreported) | **Not reported in paper or supplements**; maintainer-chosen neutral value (1:1 plasma equilibrium; override via `params`) |
+| `lcl_renal` | `log(0.15)` (`0.15 L/h/kg`) | `log(0.15)` (mouse basis, scaled by `BW^0.75`) | Table 1 / Table S10 experimental mean `0.15 +/- 0.05 L/h/kg` (Table S4 MC Uniform `0.08-0.25 L/h/kg`) |
+| `lcl_hepatic` | `log(0.10)` (`0.10 L/h/kg`) | `log(0.10)` (mouse basis, scaled by `BW^0.75`) | Table S4 midpoint of assumed MC Uniform `0.05-0.15 L/h/kg` |
+| `bw_mouse_ref` | n/a | `0.025 kg` | Table S13 mouse reference body weight for allometric scaling |
+| `cov_wt_cl` | n/a | `0.75` | Section S1.7 ("body weight^0.75 for clearances") |
+| `lfdepot` | `log(0.8)` (`0.8`) | `log(0.8)` (`0.8`) | Table S4 `F_abs` Triangular(min 0.6, mode 0.8, max 1.0); mode selected |
+| `bmax_fu` | `150.2 mg/L` | `150.2 mg/L` | Section S1.5 / Table S3A (`150.2 +/- 18.5`; labelled `uM`, matches Figure S2 on `ug/mL = mg/L` scale) |
+| `kd_fu` | `12.5 mg/L` | `12.5 mg/L` | Section S1.5 / Table S3A (`12.5 +/- 2.1`; labelled `uM`, matches Figure S2 on `ug/mL = mg/L` scale) |
+| `fu(C)` equation | `1 / (1 + bmax_fu / (kd_fu + Cpl))` | same | Section S1.5 (p. 12 equation image) |
+| `d/dt(central)` | `sum_i q_i * (C_i / kp_i - Cpl) - cl_renal * Cpl * fu` | same | Section S1.7 (p. 13 equation image, converted from concentration to amount form) |
+| `d/dt(liver)` | `q_liver * (Cpl - Cliv / kp_liver) - cl_hepatic * Cliv * fu / kp_liver` | same | Section S1.7 (p. 13 equation image, amount form) |
+| `d/dt(kidney)`, `d/dt(brain)`, `d/dt(other)` | `q_i * (Cpl - C_i / kp_i)` | same | Section S1.7 (p. 14 equation images, amount form) |
+| Initial condition / oral input | `Cpl(0) = Dose * F / Vpl` via `f(central) <- fdepot` | same | Section S1.7 (p. 14 equation image) |
+
+# Virtual cohort and simulation
+
+Both packaged models are deterministic typical-value PBPK models (Wang et al.
+2026 report no inter-individual variability or residual error model; their
+uncertainty analysis is an external Monte Carlo wrapper over Table S4). We
+construct clean single-dose event tables for:
+
+1. **Mouse validation doses:** 344, 688, and 1375 mg/kg oral neodymium
+   nitrate in a 0.025 kg mouse (`amt = dose_mgkg * 0.025` mg into
+   `cmt = "central"`), sampled densely over 0-48 h including the exact
+   experimental sampling times (`0.083, 0.25, 0.5, 1, 2, 4, 8, 12, 24 h`).
+2. **Human projection doses:** 0.032 mg/kg (reported median HED), 0.25 mg/kg
+   (preliminary RfD), and 10 mg/kg (higher-dose nonlinearity probe) in a 70 kg
+   adult (`amt = dose_mgkg * 70` mg into `cmt = "central"`), sampled over
+   0-168 h.
+
+```{r cohort-and-simulate}
+mod_mouse <- readModelDb("Wang_2026_neodymium_mouse_pbpk")
+mod_human <- readModelDb("Wang_2026_neodymium_human_pbpk")
+
+# Dense observation grid including the exact experimental times from S1.1
+times_mouse <- sort(unique(c(
+  0, 0.01, 0.02, 0.05, 0.083, 0.15, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24,
+  30, 36, 48
+)))
+times_human <- sort(unique(c(
+  0, 0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 36, 48, 72, 96, 120, 144, 168
+)))
+
+make_single_dose_events <- function(dose_table, bw_kg, obs_times) {
+  doses <- dose_table |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      cmt = "central",
+      amt = dose_mgkg * bw_kg
+    )
+  obs <- dose_table |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = 0
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+mouse_doses <- tibble::tibble(
+  id = 1:3,
+  dose_mgkg = c(344, 688, 1375),
+  treatment = factor(
+    c("344 mg/kg", "688 mg/kg", "1375 mg/kg"),
+    levels = c("344 mg/kg", "688 mg/kg", "1375 mg/kg")
+  )
+)
+ev_mouse <- make_single_dose_events(mouse_doses, bw_kg = 0.025, obs_times = times_mouse)
+stopifnot(!anyDuplicated(ev_mouse[, c("id", "time", "evid")]))
+
+human_doses <- tibble::tibble(
+  id = 1:3,
+  dose_mgkg = c(0.032, 0.25, 10),
+  treatment = factor(
+    c("0.032 mg/kg (median HED)", "0.25 mg/kg (RfD)", "10 mg/kg (high dose)"),
+    levels = c("0.032 mg/kg (median HED)", "0.25 mg/kg (RfD)", "10 mg/kg (high dose)")
+  )
+)
+ev_human <- make_single_dose_events(human_doses, bw_kg = 70, obs_times = times_human)
+stopifnot(!anyDuplicated(ev_human[, c("id", "time", "evid")]))
+
+sim_mouse <- rxode2::rxSolve(
+  mod_mouse,
+  events = ev_mouse,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+sim_human <- rxode2::rxSolve(
+  mod_human,
+  events = ev_human,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+# Assert solver integrity and relative non-negativity across all outputs
+for (col in c("Cc", "Cc_liver", "Cc_kidney", "Cc_brain", "Cc_other")) {
+  stopifnot(
+    !anyNA(sim_mouse[[col]]),
+    all(sim_mouse[[col]] >= -1e-6 * max(sim_mouse[[col]])),
+    !anyNA(sim_human[[col]]),
+    all(sim_human[[col]] >= -1e-6 * max(sim_human[[col]]))
+  )
+}
+```
+
+## Structural mass-balance verification
+
+When renal and hepatic clearances are switched off (via tiny `lcl_renal = -50`,
+`lcl_hepatic = -50`), total neodymium mass summed across all five compartments
+must equal `Dose * F` identically at every time point, and tissue:plasma
+concentration ratios at equilibrium must equal `kp_liver = 8.2`,
+`kp_kidney = 5.6`, `kp_brain = 0.12`, and `kp_other = 1.0`.
+
+```{r mass-balance-check}
+ev_mb <- ev_mouse |> dplyr::filter(id == 2L)
+sim_mb <- rxode2::rxSolve(
+  mod_mouse,
+  events = ev_mb,
+  params = c(lcl_renal = -50, lcl_hepatic = -50),
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+total_mass <- sim_mb$central + sim_mb$liver + sim_mb$kidney + sim_mb$brain + sim_mb$other
+expected_mass <- 688 * 0.025 * 0.8
+max_rel_mb_err <- max(abs(total_mass - expected_mass) / expected_mass)
+stopifnot(max_rel_mb_err < 1e-6)
+
+eq_row <- sim_mb[nrow(sim_mb), ]
+eq_ratios <- c(
+  liver  = eq_row$Cc_liver  / eq_row$Cc,
+  kidney = eq_row$Cc_kidney / eq_row$Cc,
+  brain  = eq_row$Cc_brain  / eq_row$Cc,
+  other  = eq_row$Cc_other  / eq_row$Cc
+)
+stopifnot(
+  abs(eq_ratios[["liver"]]  - 8.2)  < 1e-3,
+  abs(eq_ratios[["kidney"]] - 5.6)  < 1e-3,
+  abs(eq_ratios[["brain"]]  - 0.12) < 1e-4,
+  abs(eq_ratios[["other"]]  - 1.0)  < 1e-3
+)
+
+tibble::tibble(
+  check = c(
+    "Max relative mass-balance error (zero clearance)",
+    "Equilibrium liver:plasma ratio (target 8.2)",
+    "Equilibrium kidney:plasma ratio (target 5.6)",
+    "Equilibrium brain:plasma ratio (target 0.12)",
+    "Equilibrium rest-of-body:plasma ratio (target 1.0)"
+  ),
+  value = c(
+    signif(max_rel_mb_err, 3),
+    round(eq_ratios[["liver"]], 4),
+    round(eq_ratios[["kidney"]], 4),
+    round(eq_ratios[["brain"]], 4),
+    round(eq_ratios[["other"]], 4)
+  )
+) |>
+  dplyr::rename(
+    "Structural check" = check,
+    "Observed value" = value
+  ) |>
+  knitr::kable(caption = "Mass-balance and partition-equilibrium verification for the mouse PBPK model.")
+```
+
+# Replicate published figures
+
+## Figures 2A, 3A, and S2 -- Concentration-dependent plasma unbound fraction `fu(C)`
+
+Supporting Information Section S1.5 prints the pragmatic empirical binding
+model `fu(C) = 1 / (1 + Bmax / (Kd + C))` with `Bmax = 150.2` and `Kd = 12.5`
+(Table S3A). Although Table S3A labels `Bmax` and `Kd` in `uM`, plotting the
+formula with `C` in `ug/mL` (= `mg/L`) reproduces the solid curve in Figures
+2A, 3A, and S2 (`fu ~ 0.077` at 0.1 ug/mL, `0.082` at 1 ug/mL, `0.130` at
+10 ug/mL, and `0.428` at 100 ug/mL). As visible in the published figures, the
+single-site empirical formula is strictly monotonic in `C` and does not
+produce the U-shaped dip claimed in the prose.
+
+```{r figure-2A-3A-S2, fig.width = 7, fig.height = 4.2}
+# Replicates Figures 2A, 3A, and S2 of Wang et al. (2026)
+ui_mouse <- rxode2::rxode(mod_mouse)
+bmax_val <- unname(ui_mouse$theta["bmax_fu"])
+kd_val   <- unname(ui_mouse$theta["kd_fu"])
+
+fu_curve <- tibble::tibble(
+  conc_ug_ml = 10^seq(-1.3, 2.15, length.out = 200)
+) |>
+  dplyr::mutate(
+    fu_model = 1 / (1 + bmax_val / (kd_val + conc_ug_ml))
+  )
+
+fu_obs <- tibble::tibble(
+  conc_ug_ml = c(1, 10, 100),
+  fu_mean    = c(0.556, 0.176, 0.965),
+  fu_sd      = c(0.02, 0.01, 0.03)
+)
+
+ggplot() +
+  geom_hline(yintercept = 0.012, linetype = "dashed", color = "#D95F02", linewidth = 0.7) +
+  geom_line(data = fu_curve, aes(x = conc_ug_ml, y = fu_model),
+            color = "#386CB0", linewidth = 1) +
+  geom_errorbar(data = fu_obs,
+                aes(x = conc_ug_ml, ymin = fu_mean - fu_sd, ymax = fu_mean + fu_sd),
+                width = 0.08, color = "#1B9E77") +
+  geom_point(data = fu_obs, aes(x = conc_ug_ml, y = fu_mean),
+             size = 2.8, color = "#1B9E77") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 1.08)) +
+  labs(
+    x = "Total plasma concentration (ug/mL = mg/L)",
+    y = "Unbound fraction in plasma (fu)",
+    title = "Figures 2A / 3A / S2 -- Published fu(C) curve vs. experimental points",
+    subtitle = "Blue line: 1 / (1 + 150.2 / (12.5 + C)); orange dashed: default HTTK (0.012); green points: Table S8 mean +/- SD",
+    caption = "Replicates Figures 2A, 3A, and S2 of Wang et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Figures S4 and S8 -- Mouse tissue concentration-time profiles (688 and 1375 mg/kg)
+
+After oral dosing directly into plasma (`Cpl(0) = Dose * F / Vpl`), the
+perfusion-limited tissues equilibrate with plasma within the first 5 minutes
+(`0.083 h`, the first experimental sampling point), followed by parallel
+multi-exponential elimination driven by renal and hepatic unbound clearance
+and concentration-dependent `fu(C)`.
+
+Note an important scale discrepancy documented in detail under *Assumptions
+and deviations*: with the published parameters (`Dose = 688 mg/kg * 0.025 kg
+= 17.2 mg`, `F = 0.8`, `Vpl = 0.0012 L`), the ODE system produces post-equilibration
+concentrations in **`mg/L`** (`Cc ~ 383 -> 53 mg/L`, `Cc_liver ~ 2909 -> 436 mg/L`,
+`Cc_kidney ~ 2024 -> 299 mg/L`, `Cc_brain ~ 46 -> 6.4 mg/L` over `0.083-24 h`)
+whose numeric magnitudes match the **`ug/L`** curves shown in Figure S4
+(plasma `~530 -> 20 ug/L`, liver `~1600 -> 120 ug/L`, kidney `~820 -> 30 ug/L`,
+brain `~52 -> 5 ug/L`) -- a 1000-fold unit discrepancy relative to Figure S4's
+y-axis label.
+
+```{r figure-S4-S8, fig.width = 7.5, fig.height = 5.5}
+# Replicates Figures S4 (688 mg/kg) and S8 (1375 mg/kg) of Wang et al. (2026)
+mouse_tissues <- sim_mouse |>
+  dplyr::filter(time >= 0.083, time <= 24, dose_mgkg %in% c(688, 1375)) |>
+  dplyr::select(time, treatment, Cc, Cc_liver, Cc_kidney, Cc_brain) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_liver, Cc_kidney, Cc_brain),
+    names_to = "tissue",
+    values_to = "conc_mg_L"
+  ) |>
+  dplyr::mutate(
+    tissue = factor(
+      tissue,
+      levels = c("Cc", "Cc_liver", "Cc_kidney", "Cc_brain"),
+      labels = c("Plasma (Cc)", "Liver (Cc_liver)", "Kidney (Cc_kidney)", "Brain (Cc_brain)")
+    )
+  )
+
+ggplot(mouse_tissues, aes(x = time, y = conc_mg_L, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~tissue, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Simulated concentration (mg/L)",
+    color = "Oral dose",
+    title = "Figures S4 and S8 -- Mouse PBPK tissue profiles (0.083-24 h, kp_other = 1)",
+    subtitle = "Post-equilibration trajectories across plasma, liver, kidney, and brain (note 1000x unit offset vs. Fig S4 ug/L axis)",
+    caption = "Replicates tissue kinetics of Figures S4 (688 mg/kg) and S8 (1375 mg/kg) of Wang et al. (2026)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Sensitivity to the unreported rest-of-body partition coefficient (`kp_other`)
+
+Because `kp_other` is not reported in Wang et al. (2026) and enters the
+plasma mass balance directly, we sweep `kp_other` across a 25-fold range
+(`0.2, 0.5, 1.0, 2.0, 5.0`) at the 688 mg/kg mouse dose and the 0.25 mg/kg
+human dose. Larger `kp_other` values sequester more neodymium into the large
+rest-of-body compartment (`0.0216 L` in mouse; `63.5 L` in human), lowering
+peak plasma and liver concentrations while prolonging elimination half-life
+and scaling `Cc_other` directly.
+
+```{r kp-other-sensitivity, fig.width = 7.5, fig.height = 4.6}
+kp_grid <- c(0.2, 0.5, 1.0, 2.0, 5.0)
+ev_m688 <- ev_mouse |> dplyr::filter(id == 2L, time <= 24)
+
+sens_list <- lapply(kp_grid, function(kp_val) {
+  out <- rxode2::rxSolve(
+    mod_mouse,
+    events = ev_m688,
+    params = c(kp_other = kp_val),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |> as.data.frame()
+  out$kp_other <- kp_val
+  out
+})
+sim_sens <- dplyr::bind_rows(sens_list)
+stopifnot(!anyNA(sim_sens$Cc), !anyNA(sim_sens$Cc_other))
+
+sens_plot_df <- sim_sens |>
+  dplyr::filter(time >= 0.083) |>
+  dplyr::select(time, kp_other, Cc, Cc_liver, Cc_other) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_liver, Cc_other),
+    names_to = "compartment",
+    values_to = "conc_mg_L"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cc_liver", "Cc_other"),
+      labels = c("Plasma (Cc)", "Liver (Cc_liver)", "Rest of body (Cc_other)")
+    ),
+    kp_label = factor(paste0("kp_other = ", kp_other),
+                      levels = paste0("kp_other = ", kp_grid))
+  )
+
+ggplot(sens_plot_df, aes(x = time, y = conc_mg_L, color = kp_label)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~compartment, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (mg/L)",
+    color = "Assumed kp_other",
+    title = "Sensitivity of mouse 688 mg/kg profiles to the unreported kp_other",
+    subtitle = "Default packaged value kp_other = 1 is a maintainer-chosen neutral assumption; override via params = c(kp_other = ...)",
+    caption = "Sensitivity analysis for Wang_2026_neodymium_mouse_pbpk (688 mg/kg oral dose)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r kp-other-sensitivity-table}
+# Quantify how kp_other moves post-equilibration (0.083 h) and 24 h concentrations
+sens_summary <- sim_sens |>
+  dplyr::group_by(kp_other) |>
+  dplyr::summarise(
+    Cpl_0.083h   = Cc[which.min(abs(time - 0.083))],
+    Cpl_24h      = Cc[which.min(abs(time - 24))],
+    Cliv_0.25h   = Cc_liver[which.min(abs(time - 0.25))],
+    Cother_0.25h = Cc_other[which.min(abs(time - 0.25))],
+    .groups = "drop"
+  )
+
+# Confirm monotonic decrease in initial post-equilibration plasma concentration as kp_other increases
+stopifnot(all(diff(sens_summary$Cpl_0.083h) < 0))
+
+sens_summary |>
+  dplyr::mutate(dplyr::across(-kp_other, \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Assumed kp_other"     = kp_other,
+    "Plasma at 5 min (mg/L)" = Cpl_0.083h,
+    "Plasma at 24 h (mg/L)"  = Cpl_24h,
+    "Liver at 15 min (mg/L)" = Cliv_0.25h,
+    "Rest of body at 15 min (mg/L)" = Cother_0.25h
+  ) |>
+  knitr::kable(caption = "Sensitivity of mouse 688 mg/kg concentrations to the unreported rest-of-body partition coefficient kp_other.")
+```
+
+## Human 70 kg allometric projection
+
+In `Wang_2026_neodymium_human_pbpk`, human physiological volumes and blood
+flows (Table S13) are combined with `BW^0.75`-scaled clearances
+(`CL_renal = 1.443 L/h`, `CL_hepatic = 0.962 L/h` for a 70 kg adult). At the
+low environmental / risk-assessment doses (`0.032 mg/kg` median HED and
+`0.25 mg/kg` RfD), plasma concentrations remain well below `Kd = 12.5 mg/L`,
+so `fu(C)` stays near its low-concentration floor (`~0.077`) and elimination
+is substantially slower than at high experimental mouse doses where `fu(C)`
+approaches 0.5-0.7.
+
+```{r human-projection-plot, fig.width = 7.5, fig.height = 4.8}
+human_long <- sim_human |>
+  dplyr::filter(time >= 0.05) |>
+  dplyr::select(time, treatment, Cc, Cc_liver, Cc_kidney, Cc_brain) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_liver, Cc_kidney, Cc_brain),
+    names_to = "tissue",
+    values_to = "conc_mg_L"
+  ) |>
+  dplyr::mutate(
+    tissue = factor(
+      tissue,
+      levels = c("Cc", "Cc_liver", "Cc_kidney", "Cc_brain"),
+      labels = c("Plasma (Cc)", "Liver (Cc_liver)", "Kidney (Cc_kidney)", "Brain (Cc_brain)")
+    )
+  )
+
+ggplot(human_long, aes(x = time, y = conc_mg_L, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~tissue, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Simulated concentration (mg/L, log scale)",
+    color = "Human oral dose",
+    title = "Human 70 kg PBPK projection across HED, RfD, and high-dose scenarios",
+    subtitle = "Allometric clearance scaling (BW^0.75) with human physiology (Table S13) and kp_other = 1",
+    caption = "Forward projection using Wang_2026_neodymium_human_pbpk."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Wang et al. (2026) do not tabulate numerical NCA metrics (Cmax, AUC, or
+half-life) for their mouse study or human projection. We compute PKNCA
+parameters for both models across all simulated doses and verify mechanistic
+perfusion-limited PBPK AUC identities: for non-eliminating tissues (`kidney`
+and `brain`), the ratio `AUC0-inf(tissue) / AUC0-inf(plasma)` must equal the
+tissue:plasma partition coefficient (`kp_kidney = 5.6`, `kp_brain = 0.12`),
+whereas for the eliminating `liver` compartment `AUC0-inf(liver) /
+AUC0-inf(plasma)` must be slightly below `kp_liver = 8.2` by the hepatic
+extraction factor `Q_liver / (Q_liver + CL_hepatic * fu)`.
+
+```{r pknca-mouse}
+# Note: in S1.7 the oral dose enters central plasma instantaneously at t = 0
+# (Cpl(0) = Dose * F / Vpl), so time = 0 is already present in sim_mouse with
+# positive Cc(0) and zero tissue concentrations.
+run_pbpk_nca <- function(sim_df, ev_df, conc_col, end_time) {
+  df <- sim_df |>
+    dplyr::transmute(
+      id = id,
+      time = time,
+      Cc = .data[[conc_col]],
+      treatment = as.character(treatment)
+    )
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  df <- df |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::transmute(id = id, time = time, amt = amt, treatment = as.character(treatment))
+
+  conc_obj <- PKNCA::PKNCAconc(df, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start      = 0,
+    end        = c(end_time, Inf),
+    cmax       = c(TRUE, FALSE),
+    tmax       = c(TRUE, FALSE),
+    auclast    = c(TRUE, FALSE),
+    aucinf.obs = c(FALSE, TRUE),
+    half.life  = c(FALSE, TRUE)
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Extend simulation horizon to 120 h (mouse) and 720 h (human) for clean AUC0-inf
+times_mouse_nca <- sort(unique(c(times_mouse, seq(60, 120, by = 12))))
+times_human_nca <- sort(unique(c(times_human, seq(192, 720, by = 24))))
+
+ev_mouse_nca <- make_single_dose_events(mouse_doses, bw_kg = 0.025, obs_times = times_mouse_nca)
+sim_mouse_nca <- rxode2::rxSolve(
+  mod_mouse, events = ev_mouse_nca,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+ev_human_nca <- make_single_dose_events(human_doses, bw_kg = 70, obs_times = times_human_nca)
+sim_human_nca <- rxode2::rxSolve(
+  mod_human, events = ev_human_nca,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+nca_mouse_plasma <- run_pbpk_nca(sim_mouse_nca, ev_mouse_nca, "Cc", end_time = 24)
+nca_mouse_liver  <- run_pbpk_nca(sim_mouse_nca, ev_mouse_nca, "Cc_liver", end_time = 24)
+nca_mouse_kidney <- run_pbpk_nca(sim_mouse_nca, ev_mouse_nca, "Cc_kidney", end_time = 24)
+nca_mouse_brain  <- run_pbpk_nca(sim_mouse_nca, ev_mouse_nca, "Cc_brain", end_time = 24)
+nca_human_plasma <- run_pbpk_nca(sim_human_nca, ev_human_nca, "Cc", end_time = 168)
+
+extract_nca_wide <- function(nca_obj, species_label, matrix_label) {
+  res_df <- as.data.frame(nca_obj$result)
+  # Take cmax/tmax/auclast from the finite window (0-24 h or 0-168 h) and
+  # aucinf.obs/half.life from the 0-Inf window so each (treatment, PPTESTCD) is unique.
+  dplyr::bind_rows(
+    res_df |> dplyr::filter(is.finite(end),   PPTESTCD %in% c("cmax", "tmax", "auclast")),
+    res_df |> dplyr::filter(is.infinite(end), PPTESTCD %in% c("aucinf.obs", "half.life"))
+  ) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::mutate(species = species_label, matrix = matrix_label)
+}
+
+mouse_nca_tbl <- dplyr::bind_rows(
+  extract_nca_wide(nca_mouse_plasma, "Mouse", "Plasma (Cc)"),
+  extract_nca_wide(nca_mouse_liver,  "Mouse", "Liver (Cc_liver)"),
+  extract_nca_wide(nca_mouse_kidney, "Mouse", "Kidney (Cc_kidney)"),
+  extract_nca_wide(nca_mouse_brain,  "Mouse", "Brain (Cc_brain)")
+)
+
+# Verify non-eliminating tissue:plasma AUC0-inf ratios match Kp (within 3% for trapezoidal integration)
+auc_check <- mouse_nca_tbl |>
+  dplyr::select(treatment, matrix, aucinf.obs) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = aucinf.obs) |>
+  dplyr::mutate(
+    ratio_liver  = `Liver (Cc_liver)` / `Plasma (Cc)`,
+    ratio_kidney = `Kidney (Cc_kidney)` / `Plasma (Cc)`,
+    ratio_brain  = `Brain (Cc_brain)` / `Plasma (Cc)`
+  )
+stopifnot(
+  all(abs(auc_check$ratio_kidney / 5.6  - 1) < 0.03),
+  all(abs(auc_check$ratio_brain  / 0.12 - 1) < 0.03),
+  all(auc_check$ratio_liver > 7.5 & auc_check$ratio_liver < 8.2)
+)
+
+mouse_nca_tbl |>
+  dplyr::filter(treatment == "688 mg/kg") |>
+  dplyr::select(matrix, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 3),
+    auclast = round(auclast, 1),
+    aucinf.obs = round(aucinf.obs, 1),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Matrix"              = matrix,
+    "Cmax (mg/L)"         = cmax,
+    "Tmax (h)"            = tmax,
+    "AUC0-24 (mg*h/L)"    = auclast,
+    "AUC0-inf (mg*h/L)"   = aucinf.obs,
+    "Terminal t1/2 (h)"   = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated mouse PKNCA summary at 688 mg/kg oral dose (kp_other = 1). Note: plasma Cmax occurs at t = 0 h because Section S1.7 places Dose*F/Vpl directly into plasma."
+  )
+```
+
+```{r pknca-species-table}
+plasma_nca_tbl <- dplyr::bind_rows(
+  extract_nca_wide(nca_mouse_plasma, "Mouse (0.025 kg)", "Plasma"),
+  extract_nca_wide(nca_human_plasma, "Human (70 kg)",    "Plasma")
+)
+
+plasma_nca_tbl |>
+  dplyr::select(species, treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    cmax       = signif(cmax, 4),
+    auclast    = signif(auclast, 4),
+    aucinf.obs = signif(aucinf.obs, 4),
+    half.life  = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Species"           = species,
+    "Oral dose"         = treatment,
+    "Cmax at t=0 (mg/L)" = cmax,
+    "AUClast (mg*h/L)"  = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated plasma PKNCA metrics across mouse (AUClast 0-24 h) and human (AUClast 0-168 h) dose levels (kp_other = 1). Faster mouse clearance at higher doses reflects increasing fu(C) with concentration."
+  )
+```
+
+```{r pknca-auc-ratio-table}
+auc_check |>
+  dplyr::select(treatment, ratio_liver, ratio_kidney, ratio_brain) |>
+  dplyr::mutate(
+    ratio_liver  = round(ratio_liver, 3),
+    ratio_kidney = round(ratio_kidney, 3),
+    ratio_brain  = round(ratio_brain, 4)
+  ) |>
+  dplyr::rename(
+    "Mouse dose"                  = treatment,
+    "AUC_liver / AUC_plasma (Kp = 8.2)"   = ratio_liver,
+    "AUC_kidney / AUC_plasma (Kp = 5.6)"  = ratio_kidney,
+    "AUC_brain / AUC_plasma (Kp = 0.12)"  = ratio_brain
+  ) |>
+  knitr::kable(
+    caption = "Verification of perfusion-limited PBPK tissue:plasma AUC0-inf ratios against partition coefficients. Non-eliminating tissues (kidney, brain) match Kp within 3%; liver sits slightly below 8.2 due to hepatic clearance."
+  )
+```
+
+# Assumptions and deviations
+
+1. **Unreported rest-of-body partition coefficient (`kp_other`, denoted `Kprob`
+   in Section S1.7):** As flagged prominently at the top of this article,
+   `Kprob` is not reported anywhere in Wang et al. (2026) or its Supporting
+   Information, cannot be back-solved because rest-of-body was not measured,
+   and its cited upstream mouse PBPK model is a literal `"(reference)"`
+   placeholder (with a placeholder GitHub link in Section S3). Both models
+   set `kp_other <- fixed(1)` as a maintainer-chosen neutral value (1:1
+   plasma equilibrium), exposed in `ini()` so users can override it via
+   `params = c(kp_other = ...)`. Rest-of-body predictions (`Cc_other`) should
+   not be trusted quantitatively, and an open author query has been logged.
+2. **Unit discrepancy and monotonic shape of `fu(C)` (Section S1.5 / Table S3A
+   / Figures 2A, 3A, and S2):** Table S3A prints `Bmax1 = 150.2 uM` and
+   `Kd1 = 12.5 uM`, whereas Figures 2A, 3A, and S2 plot plasma concentration
+   in `ug/mL` (`= mg/L`) and their plotted solid curve equals
+   `1 / (1 + 150.2 / (12.5 + C))` with `C` in `ug/mL` (`= mg/L`), not `uM`.
+   Furthermore, this single-site empirical formula is strictly monotonically
+   increasing in `C` and cannot produce the U-shape described in the prose
+   (as visible in Figure S2, it passes below the 1 ug/mL point `0.556` and
+   the 100 ug/mL point `0.965`). The packaged models implement the exact
+   published equation with `C = Cpl` in `mg/L` (`= ug/mL`) so that `fu(C)`
+   reproduces the published curve.
+3. **1000-fold concentration-scale discrepancy relative to Figure S4 / Figure
+   S8:** With the published mouse physiology (Table S13), clearances (Table
+   S4), and oral bioavailability (`F_abs = 0.8`, Table S4), administering
+   `688 mg/kg * 0.025 kg = 17.2 mg` via `Cpl(0) = Dose * F / Vpl` yields
+   post-equilibration concentrations in `mg/L` (`~383 mg/L` plasma,
+   `~2909 mg/L` liver, `~2024 mg/L` kidney, `~46 mg/L` brain) that are
+   numerically similar to the `ug/L` curves plotted in Figure S4 (`~530 ug/L`
+   plasma, `~1600 ug/L` liver, `~820 ug/L` kidney, `~52 ug/L` brain). True
+   in vivo oral bioavailability of lanthanide salts is typically <0.1%, which
+   differs by ~1000-fold from the conservative `F_abs = 0.8` tabulated in
+   Table S4 for QIVIVE risk assessment. No parameter was rescaled or tuned to
+   force agreement with Figure S4; both models encode the published equations
+   and Table S4 / S10 / S13 values faithfully.
+4. **Central values selected from Table S4 Monte Carlo distributions:** Wang
+   et al. (2026) specify Monte Carlo distributions in Table S4 rather than
+   single fixed estimates for hepatic clearance and oral absorption. The
+   packaged models use the experimental mean `cl_renal = 0.15 L/h/kg`
+   (Table 1 / Table S10; Table S4 Uniform 0.08-0.25), the midpoint
+   `cl_hepatic = 0.10 L/h/kg` of Table S4's assumed Uniform(0.05, 0.15), and
+   the mode `fdepot = 0.8` of Table S4's Triangular(0.6, 0.8, 1.0). All three
+   are exposed in `ini()` for Monte Carlo sampling or override.
+5. **Mass-balance derivation of `v_other` and `q_other`:** Table S13 lists
+   plasma, liver, kidney, and brain volumes and flows plus body weight and
+   cardiac output, but not `Vrob` or `Qrob` explicitly. Both models derive
+   `v_other = bw - (v_plasma + v_liver + v_kidney + v_brain)` (0.0216 L mouse,
+   63.5 L human, assuming unit tissue density 1 kg/L) and
+   `q_other = qc - (q_liver + q_kidney + q_brain)` (0.177 L/h mouse, 49 L/h
+   human) by standard mass and flow conservation. Note also that Table S13's
+   source note labels brain blood flow as "12% of cardiac output", which
+   approximates the human value (`12 / 105 = 11.4%`) rather than the mouse
+   value (`0.018 / 0.35 = 5.1%`); the exact tabulated flows (`0.018` and
+   `12 L/h`) are used.
+6. **Human clearance allometric scaling:** Section S1.7 states that human
+   physiological volumes scale as `BW^1` and clearances scale as `BW^0.75`,
+   while Table S4 reports clearances only on a mouse per-kg basis.
+   `Wang_2026_neodymium_human_pbpk` therefore computes absolute human
+   clearances as `CL_mouse_per_kg * BW_mouse * (BW_human / BW_mouse)^0.75`
+   (`1.443 L/h` renal, `0.962 L/h` hepatic at 70 kg), matching the paper's
+   allometric scaling statement.
+7. **Deterministic encoding (no IIV, no residual error):** The paper does not
+   report between-subject random effects or a residual-error model, so
+   neither model includes `eta` terms or residual-error statements.
+8. **Other minor discrepancies noted in the source:** The main text and
+   Figure 2C report HepG2 `EC50 = 50.0 uM`, whereas Figure S7A reports
+   `3.16 uM` (and Figure 2C's legend prints `EC50 = 14.0 uM`); `EC50` enters
+   only the external QIVIVE calculation and does not appear in the PBPK ODEs.
+   Table numbering in the Supporting Information differs slightly between the
+   Table of Contents and the body (Tables S10 and S11). No published erratum
+   or corrigendum was present in the PMC archive (PMC13188159, version 1) as
+   of 2026-12-29.

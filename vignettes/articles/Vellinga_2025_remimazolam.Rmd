@@ -96,7 +96,7 @@ control streams), and "T1" is Table 1 of the main text.
 | PK | `fm` | 0.8 (fixed) | S5 Table 2 and footnote (Byfavo EPAR) |
 | PK | `lktr`, `lcl_cns7054`, `lvc_cns7054` | log(0.27) 1/min, log(0.05) L/min, log(7.77) L | S5 Tables 1 and 2 |
 | PK | `lic50_remifentanil`, `lhill_remifentanil` | log(8.0) ng/mL, log(0.61) | S5 Tables 1 and 2; main text equation 1 |
-| PK | `lvc_remifentanil` ... `e_wt_vp2_remifentanil` | Eleveld 2017 values | S5 control stream `$THETA` 1-12 (all FIX) |
+| PK | `lvc_remifentanil` ... `cov_wt_vp2_remifentanil` | Eleveld 2017 values | S5 control stream `$THETA` 1-12 (all FIX) |
 | PK | IIV `etalcl`, `etalq2`, `etalcl_cns7054`, `etalktr` | 19.8%, 57.5%, 30.3%, 67.0% CV | S5 Table 2; omega^2 = log(1 + CV^2) per its footnote |
 | PK | IIV `eta*_remifentanil` | Eleveld 2017 variances | S5 control stream `$OMEGA` 1-6 (all FIX) |
 | PK | `propSd`, `propSd_cns7054`, `addSd_cns7054` | 0.242, 0.116, 25.28 ng/mL | S5 Tables 1 and 2 |

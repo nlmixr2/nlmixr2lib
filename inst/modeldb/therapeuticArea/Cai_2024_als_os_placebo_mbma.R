@@ -88,7 +88,7 @@ Cai_2024_als_os_placebo_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lmu_logt")
+  paper_specific_parameters <- c("lmean_log_time")
 
   population <- list(
     species = "human",
@@ -110,21 +110,21 @@ Cai_2024_als_os_placebo_mbma <- function() {
     # log-normal distribution; Equation 5 and the magnitudes (exp(3.04) =
     # 20.9 months) identify MU as the location (mean of log OS time) and
     # SIGM as the scale (SD of log OS time).
-    lmu_logt <- log(3.04)
+    lmean_log_time <- log(3.04)
     label("Log of the location mu of the log-normal base survival distribution; back-transform 3.04 = mean of log OS time in months (unitless)") # Table 2 'MU' = 3.04 (RSE 2.80%)
     lsd_log_time <- log(0.916)
     label("Log of the scale sigma of the log-normal base survival distribution; back-transform 0.916 = SD of log OS time (unitless)") # Table 2 'SIGM' = 0.916 (RSE 5.80%)
 
     # Proportional-hazards covariate model (main-text Equation 1;
     # Additional file 1 Equations 10 and 13).
-    e_t_sympt_als_haz <- 0.0317
+    cov_t_sympt_als_haz <- 0.0317
     label("Log hazard ratio per month of symptom duration above 17.8 months (1/month)") # Table 2 'theta Duration' = 0.0317 (RSE 28.3%); Equation 1
-    e_conmed_riluzole_pct_haz <- -0.228
+    cov_conmed_riluzole_pct_haz <- -0.228
     label("Log hazard ratio for an arm fully on riluzole vs none; applied to the riluzole fraction (unitless)") # Table 2 'theta Riluzole' = -0.228 (RSE 57.5%); Equation 1
 
     # Between-STUDY random effects, exponential (Additional file 1 Equation
     # 7). Table 2 reports them as percentages, read as 100 * omega.
-    eta_study_lmu_logt ~ 0.005184 # Table 2 'eta (MU), %' = 7.20 (RSE 19.4%), read as 100 * omega; variance = 0.072^2
+    eta_study_lmean_log_time ~ 0.005184 # Table 2 'eta (MU), %' = 7.20 (RSE 19.4%), read as 100 * omega; variance = 0.072^2
     eta_study_lsdlogt ~ 0.063504 # Table 2 'eta (SIGM), %' = 25.2 (RSE 15.6%), read as 100 * omega; variance = 0.252^2
 
     # Residual (Additional file 1 Equations 8-9): Obs = Pred + eps / sqrt(N).
@@ -134,20 +134,20 @@ Cai_2024_als_os_placebo_mbma <- function() {
 
   model({
     # Additional file 1 Equation 7: P_i = P_pop * exp(eta_i).
-    mu_logt <- exp(lmu_logt + eta_study_lmu_logt)
+    mean_log_time <- exp(lmean_log_time + eta_study_lmean_log_time)
     sd_log_time <- exp(lsd_log_time + eta_study_lsdlogt)
 
     # Main-text Equation 1: hazard multiplier. RILUZOLE is a proportion.
     hr_cov <- exp(
-      e_t_sympt_als_haz * (T_SYMPT_ALS - 17.8) +
-        e_conmed_riluzole_pct_haz * CONMED_RILUZOLE_PCT / 100
+      cov_t_sympt_als_haz * (T_SYMPT_ALS - 17.8) +
+        cov_conmed_riluzole_pct_haz * CONMED_RILUZOLE_PCT / 100
     )
 
     # Additional file 1 Equation 1: S(t) = exp(-integral of h). The
     # integral of the log-normal hazard is -log(1 - Phi(z)), so the
     # proportional-hazards survival is the base survival raised to hr_cov.
     # The 1e-6 month offset keeps log() finite at t = 0, where sur = 1.
-    z_os <- (log(t + 1e-6) - mu_logt) / sd_log_time
+    z_os <- (log(t + 1e-6) - mean_log_time) / sd_log_time
     cumhaz <- -log(1 - pnorm(z_os)) * hr_cov
     sur <- exp(-cumhaz)
 

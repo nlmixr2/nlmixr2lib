@@ -150,34 +150,34 @@ supplement `AAC01382-24-s0001.pdf`.
 | `lcl_renal` | 1.04 L/h | Table 2, CL block, CL_R,max |
 | `crcl50_cl_renal` | 68.3 mL/min/1.73 m^2 | Table 2, CL block, Baseline CLcr50 |
 | `hill_cl_renal` | 1.88 | Table 2, CL block, Hill coefficient |
-| `e_wt_cl` | 0.532 | Table 2, CL-TBW power |
-| `e_age_cl` | 0.0921 | Table 2, CL-age power |
-| `e_bacteremia_habp_vabp_cl` | 0.418 | Table 2, CL-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_cl` | 0.228 | Table 2, CL-proportional increase for cSSSI patients |
+| `cov_wt_cl` | 0.532 | Table 2, CL-TBW power |
+| `cov_age_cl` | 0.0921 | Table 2, CL-age power |
+| `cov_bacteremia_habp_vabp_cl` | 0.418 | Table 2, CL-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_cl` | 0.228 | Table 2, CL-proportional increase for cSSSI patients |
 | `lcl_hemodialysis` | 1.77 L/h | Table 2, CL_DL |
 | `lvc` | 5.75 L | Table 2, Vc block, Coefficient (L) |
-| `e_wt_vc` | 0.469 | Table 2, Vc-TBW power |
-| `e_age_vc` | 0.188 | Table 2, Vc-age power |
-| `e_sexf_vc` | -0.0584 | Table 2, Vc-proportional increase for females |
-| `e_bacteremia_habp_vabp_vc` | 0.578 | Table 2, Vc-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_vc` | 0.313 | Table 2, Vc-proportional increase for cSSSI patients |
-| `e_t_post_hemodial_vc` | 1.55 L, fixed | Table 2, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions; held fixed per Results |
+| `cov_wt_vc` | 0.469 | Table 2, Vc-TBW power |
+| `cov_age_vc` | 0.188 | Table 2, Vc-age power |
+| `cov_sexf_vc` | -0.0584 | Table 2, Vc-proportional increase for females |
+| `cov_bacteremia_habp_vabp_vc` | 0.578 | Table 2, Vc-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_vc` | 0.313 | Table 2, Vc-proportional increase for cSSSI patients |
+| `cov_t_post_hemodial_vc` | 1.55 L, fixed | Table 2, Vc-increase for CKD5 subjects after >48 hours has elapsed between IHD sessions; held fixed per Results |
 | `lq` (CLd) | 3.73 L/h | Table 2, CLd block, Coefficient (L/hour) |
-| `e_wt_q` | 0.772 | Table 2, CLd block, row printed "Vc-CLd-TBW power" (see Errata) |
+| `cov_wt_q` | 0.772 | Table 2, CLd block, row printed "Vc-CLd-TBW power" (see Errata) |
 | `lvp` | 5.52 L | Table 2, Vp block, Coefficient (L) |
-| `e_wt_vp` | 0.976 | Table 2, Vp-TBW power |
-| `e_age_vp` | 0.272 | Table 2, Vp-age power |
-| `e_bmi_vp` | -0.308 | Table 2, Vp-BMI power |
-| `e_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
-| `e_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
-| `ldur` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
-| `lk13` | 0.0107 /h | Table S4, k13 |
-| `lk30` | 0.154 /h | Table S4, k30 |
+| `cov_wt_vp` | 0.976 | Table 2, Vp-TBW power |
+| `cov_age_vp` | 0.272 | Table 2, Vp-age power |
+| `cov_bmi_vp` | -0.308 | Table 2, Vp-BMI power |
+| `cov_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
+| `cov_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
+| `ldur_iv` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
+| `lk_central_elf` | 0.0107 /h | Table S4, k13 |
+| `lkel_elf` | 0.154 /h | Table S4, k30 |
 | `etalcl`, `etalvc`, covariance | 0.0810, 0.0783, 0.0622 | Table 2, omega^2 for CL / Vc, Covariance between CL and Vc |
 | `etalq`, `etalvp`, covariance | 0.128, 0.0477, 0.0565 | Table 2, omega^2 for CLd / Vp, Covariance between CLd and Vp |
-| `etaldur` | 0.0793 | Table 2, omega^2 for D1 |
+| `etaldur_iv` | 0.0793 | Table 2, omega^2 for D1 |
 | `etalcl_hemodialysis` | 0.0651 | Table 2, omega^2 for CL_DL |
-| `etalk30` | 0.113 | Table S4, omega^2 for k30 |
+| `etalkel_elf` | 0.113 | Table S4, omega^2 for k30 |
 | `addSd` | sqrt(0.326) = 0.571 mg/L | Table 2, Residual variability, Additive component |
 | `propSd_Cc_phase14` | sqrt(0.00984) = 9.92% | Table 2, CCV component for Phase 1 and 4 studies |
 | `propSd_Cc_phase2` | sqrt(0.0169) = 13.0% | Table 2, CCV component for Phase 2 studies |
@@ -387,7 +387,7 @@ Day 3 plasma and ELF data from Study I6424-108a. The published median plasma
 curve peaks near 100 mg/L at the end of the 1-h infusion and falls to roughly
 2-3 mg/L at 24 h; the published median ELF curve rises to a broad peak of about
 2.7 mg/L between 4 and 8 h and declines to about 1 mg/L by 24 h. The ELF peak
-is later and much flatter than the plasma peak because `k30` corresponds to a
+is later and much flatter than the plasma peak because `kel_elf` corresponds to a
 4.5 h half-life.
 
 ```{r figure-3}
@@ -627,7 +627,7 @@ stopifnot(abs(mean(ratios$ratio_total)   - 0.0730) / 0.0730 < 0.10)
 
 Note that the exact structural identity `AUC_ELF / AUC_plasma = k13 / k30` is a
 property of the typical-value model at true steady state, not of a finite
-sample: `k30` carries IIV (`omega^2` = 0.113) while `k13` does not, so
+sample: `kel_elf` carries IIV (`omega^2` = 0.113) while `k_central_elf` does not, so
 individual ratios are spread around `k13/k30` and a 200-subject median carries
 a few percent of sampling noise. The identity itself is asserted to machine
 precision in the next section. What this table shows is the separate and
@@ -961,7 +961,7 @@ almost entirely the 0.407 L/h non-renal arm.
   printed; the word "increase" in the label is not.
 - **No typical infusion duration is reported.** Table 2 gives `omega^2` for D1
   but no point estimate, because D1 came from recorded infusion start and stop
-  times. `ldur` is anchored at the paper's documented default of 1 h (Methods,
+  times. `ldur_iv` is anchored at the paper's documented default of 1 h (Methods,
   Data handling) and marked fixed, with the published IIV around it. Event
   tables must therefore use `rate = -2` on dose rows so rxode2 takes the
   duration from `dur(central)`.

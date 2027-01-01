@@ -178,9 +178,9 @@ stopifnot(isTRUE(all.equal(unname(phys[["q_total"]]), 5.6)),
 fub_check <- lapply(drugs, function(d) {
   p <- read_physiology(mods[[d]])
   th <- mods[[d]]$theta
-  tibble::tibble(Drug = d, fu_p = unname(th[["fu_p"]]), Rb = unname(th[["bpr"]]),
-                 fu_b_model = unname(p[["fu_b"]]),
-                 fu_b_expected = unname(th[["fu_p"]] / th[["bpr"]]))
+  tibble::tibble(Drug = d, fu_plasma = unname(th[["fu_plasma"]]), Rb = unname(th[["bpr"]]),
+                 fu_b_model = unname(p[["fu_blood"]]),
+                 fu_b_expected = unname(th[["fu_plasma"]] / th[["bpr"]]))
 }) |> bind_rows()
 stopifnot(isTRUE(all.equal(fub_check$fu_b_model, fub_check$fu_b_expected)))
 knitr::kable(fub_check, digits = 5, caption = "Eq S6 holds for every drug.")
@@ -710,7 +710,7 @@ draw_population <- function(n) {
     id        = seq_len(n),
     lcl_renal = log(exp(digoxin_theta[["lcl_renal"]]) * u()),
     lcl_liver = log(exp(digoxin_theta[["lcl_liver"]]) * u()),
-    fu_p      = digoxin_theta[["fu_p"]] * u(),
+    fu_plasma      = digoxin_theta[["fu_plasma"]] * u(),
     lpeff     = log(exp(digoxin_theta[["lpeff"]]) * u())
   )
 }
@@ -894,7 +894,7 @@ stopifnot(any(bid$`Cmax > 2.0 ng/mL (%)` > 0))
     the other three extend that same family.
 
 9.  **New covariate canonicals.** `DIS_CHF_NYHA2`, `DIS_CHF_NYHA3` and
-    `DIS_CHF_NYHA4` were added to `inst/references/covariate-columns.md` in the
+    `DIS_CHF_NYHA4` were added to `data-raw/registers/covariates/` in the
     exact form the existing `DIS_CHF` entry prescribes for papers that retain
     NYHA strata.
 

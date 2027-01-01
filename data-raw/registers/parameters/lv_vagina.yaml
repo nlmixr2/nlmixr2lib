@@ -32,7 +32,7 @@ example_models:
 notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258),
   together with the `vagina` / `cervix` / `rectum` compartments and the `lcl_<tissue>`
   / `lfcl_<tissue>` / `fm_<tissue>` parameters. Use the metabolite token registered
-  in `compartment-names.md` (`tfvdp`, `ftctp`); another anabolite takes its own registered
+  in `data-raw/registers/compartments/` (`tfvdp`, `ftctp`); another anabolite takes its own registered
   suffix.
 gloss: canonical log-transformed mucosal-tissue volumes for a parent drug and its
   intracellular metabolite

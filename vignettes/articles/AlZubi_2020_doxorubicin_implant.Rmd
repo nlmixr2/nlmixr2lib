@@ -78,15 +78,15 @@ ablated, 80% ablated, not ablated) and three sustained-release rate constants
 | Implant release | Eq. 20-21, 34 | `M(t) = M0 W_inf (1 - f e^(-k_f t) - (1 - f) e^(-k_s t))`, flux at `r_0` |
 | Flux / concentration continuity, outer no-flux | Eq. 29-33 | used at every shell face |
 | Geometry | Model geometry section | tumour radius 10 mm, normal shell 5 mm, implant radius 1.5 mm, ablated radius 0.8 or 0.9 x 10 mm |
-| `lfdepot`, `logitfrel`, `lka_fast`, `lka_slow` | Table 3 | `W_inf = 1`, `f = 0.1`, `k_f = 5e-4 1/s`, `k_s = 1-25e-6 1/s` (default 5e-6), `M0 = 5 mg` (dose) |
+| `lfdepot`, `logitfrel`, `lkrel_fast`, `lkrel_slow` | Table 3 | `W_inf = 1`, `f = 0.1`, `k_f = 5e-4 1/s`, `k_s = 1-25e-6 1/s` (default 5e-6), `M0 = 5 mg` (dose) |
 | `dfree_*`, `dbound_*` | Table 5 | 5.34e-10 / 3.40e-10 / 1.58e-10 and 13.95e-12 / 8.89e-12 / 4.17e-12 m^2/s |
 | `kbind_alb`, `kunbind_alb` | Table 5 | 0.833 and 0.278 1/s |
 | `pfree_*`, `pbound_*` | Table 5 | 1e-6 / 3.33e-7 and 7.8e-9 / 2.6e-9 m/s |
 | `sv_*`, `lp_*`, `lsv_nor`, `khyd_*` | Table 4 | 10000 / 7000 1/m; 2.1e-11 / 2.7e-12 m/(Pa s); 4.17e-7 1/(Pa s); 3.1e-14 / 6.4e-15 m^2/(Pa s) |
-| `pv`, `pi_vas`, `pi_tum`, `pi_nor`, `sigma_*`, `plym` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
-| `pinf` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
-| `vmax_cell`, `ke_cell`, `kc_cell`, `phie` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
-| `dc0`, `kgrow`, `kdeath`, `kcrowd`, `kkill`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
+| `pressure_microvascular`, `oncotic_pressure_plasma`, `oncotic_pressure_interstitium_tumor`, `oncotic_pressure_interstitium_normal`, `sigma_*`, `pressure_lymphatic` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
+| `pressure_interstitial_boundary` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
+| `vmax_cell`, `ke_cell`, `kc_cell`, `f_volume_extracellular` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
+| `rbase_tumor_cell_density`, `kgrow`, `kdeath`, `kcrowd`, `kkill`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
 
 # Discretisation
 
@@ -97,7 +97,7 @@ resolved: the free-drug penetration length into perfused tissue,
 `sqrt(D/gamma)`, is only about 0.2 mm (`sqrt(3.4e-10 / 0.01)` m in the
 tumour), while the drug crosses the 6-7 mm ablated zone over tens of hours.
 Pressure varies over a similar 0.1-0.4 mm layer at the tumour boundary. The
-ablation boundary must fall on a shell face, so `fabl` can be 0 or a multiple
+ablation boundary must fall on a shell face, so `f_radius_ablated` can be 0 or a multiple
 of 0.005 from 0.75 to 1.
 
 The steady-state pressure has a closed form in each region: `u = r (P - P_e)`
@@ -137,7 +137,7 @@ stopifnot(n_shell == 133)
 
 Each scenario is one deterministic solve: 5 mg doxorubicin given as two
 simultaneous records into `depot` (burst fraction) and `depot2` (sustained
-fraction). Observations sit on the first tissue shell, `free_slab1`; every
+fraction). Observations sit on the first tissue shell, `slab1_unbound`; every
 output column (risk-region means, survival, pressures) is returned on those
 rows.
 
@@ -145,11 +145,11 @@ rows.
 obs_times <- sort(unique(c(seq(0, 96, by = 1), 0.25, 0.5)))
 ev <- rxode2::et(amt = 5, cmt = "depot") |>
   rxode2::et(amt = 5, cmt = "depot2") |>
-  rxode2::et(time = obs_times, cmt = "free_slab1")
+  rxode2::et(time = obs_times, cmt = "slab1_unbound")
 
-scen <- expand.grid(fabl = c(0.9, 0.8, 0), ks = c(1e-6, 5e-6, 25e-6))
+scen <- expand.grid(f_radius_ablated = c(0.9, 0.8, 0), ks = c(1e-6, 5e-6, 25e-6))
 scen$tumour <- factor(
-  c("0.9" = "90% ablated", "0.8" = "80% ablated", "0" = "Not ablated")[as.character(scen$fabl)],
+  c("0.9" = "90% ablated", "0.8" = "80% ablated", "0" = "Not ablated")[as.character(scen$f_radius_ablated)],
   levels = c("90% ablated", "80% ablated", "Not ablated")
 )
 scen$treatment <- sprintf("ks = %g 1/s", scen$ks)
@@ -157,7 +157,7 @@ trt_levels <- sprintf("ks = %g 1/s", c(1e-6, 5e-6, 25e-6))
 
 sims <- lapply(seq_len(nrow(scen)), function(i) {
   m_i <- mod_ui |>
-    rxode2::ini(fabl = scen$fabl[i], lka_slow = log(scen$ks[i] * 3600))
+    rxode2::ini(f_radius_ablated = scen$f_radius_ablated[i], lkrel_slow = log(scen$ks[i] * 3600))
   s <- as.data.frame(rxode2::rxSolve(m_i, ev, atol = 1e-12, rtol = 1e-8, maxsteps = 1e6))
   s$tumour <- scen$tumour[i]
   s$treatment <- scen$treatment[i]
@@ -168,8 +168,8 @@ sim_wide <- dplyr::bind_rows(sims)
 
 sim <- sim_wide |>
   dplyr::select(
-    scenario, tumour, treatment, time, released, cfree_risk, cbound_risk,
-    cintra_risk, surv_frac, cfree_normal, cbound_normal,
+    scenario, tumour, treatment, time, released, c_risk_unbound, c_risk_bound,
+    cintra_risk, surv_frac, c_normal_unbound, c_normal_bound,
     ifp_mean_tumor, ifp_mean_normal
   )
 ```
@@ -235,10 +235,10 @@ ggplot(pd, aes(r, value)) +
 ```{r fig5}
 ts <- sim |>
   dplyr::filter(tumour == "90% ablated") |>
-  dplyr::select(treatment, time, cfree_risk, cbound_risk, cintra_risk) |>
-  tidyr::pivot_longer(c(cfree_risk, cbound_risk, cintra_risk)) |>
+  dplyr::select(treatment, time, c_risk_unbound, c_risk_bound, cintra_risk) |>
+  tidyr::pivot_longer(c(c_risk_unbound, c_risk_bound, cintra_risk)) |>
   dplyr::mutate(name = factor(name,
-    levels = c("cfree_risk", "cbound_risk", "cintra_risk"),
+    levels = c("c_risk_unbound", "c_risk_bound", "cintra_risk"),
     labels = c("Free, extracellular (kg/m^3)", "Bound, extracellular (kg/m^3)", "Intracellular (ng/10^5 cells)")
   ))
 ggplot(ts, aes(time, value, colour = factor(treatment, trt_levels))) +
@@ -259,15 +259,17 @@ PKNCA section below reads the curves with the labels corrected.
 ## Spatial profiles (Figures 6, 7b and 8)
 
 ```{r profiles}
-prof_at <- function(scenarios, t, prefix) {
+# A shell column is `<prefix><k><suffix>`: `slab3_unbound`, `intracell_slab3`.
+prof_at <- function(scenarios, t, prefix, suffix = "") {
+  shell_name <- paste0("^", prefix, "[0-9]+", suffix, "$")
   sim_wide |>
     dplyr::filter(scenario %in% scenarios, time == t) |>
-    dplyr::select(tumour, treatment, dplyr::starts_with(prefix)) |>
-    tidyr::pivot_longer(dplyr::starts_with(prefix), names_to = "shell", values_to = "value") |>
-    dplyr::mutate(k = as.integer(sub(prefix, "", shell)), r = r_mid[k])
+    dplyr::select(tumour, treatment, dplyr::matches(shell_name)) |>
+    tidyr::pivot_longer(dplyr::matches(shell_name), names_to = "shell", values_to = "value") |>
+    dplyr::mutate(k = as.integer(gsub("[^0-9]", "", sub(prefix, "", shell))), r = r_mid[k])
 }
 # Figure 6: free doxorubicin at 96 h; ks = 25e-6 1/s
-p6 <- prof_at(7:9, 96, "free_slab")
+p6 <- prof_at(7:9, 96, "slab", "_unbound")
 ggplot(p6, aes(r - 1.5, value, linetype = tumour)) +
   geom_line() +
   coord_cartesian(xlim = c(0, 13.5), ylim = c(0, 0.01)) +
@@ -374,7 +376,7 @@ tab1 <- tibble::tribble(
 peak_n <- sim |>
   dplyr::mutate(tumour = as.character(tumour)) |>
   dplyr::group_by(tumour, treatment) |>
-  dplyr::summarise(free_model = max(cfree_normal), bound_model = max(cbound_normal), .groups = "drop") |>
+  dplyr::summarise(free_model = max(c_normal_unbound), bound_model = max(c_normal_bound), .groups = "drop") |>
   dplyr::left_join(tab1, by = c("tumour", "treatment")) |>
   dplyr::mutate(free_ratio = free_model / free_paper, bound_ratio = bound_model / bound_paper)
 abl_n <- peak_n |> dplyr::filter(tumour == "90% ablated")
@@ -416,9 +418,9 @@ by the maintainers from Figures 5a, 5b and 7a, with the legend labels of the
 ```{r pknca}
 nca_in <- sim |>
   dplyr::filter(tumour == "90% ablated") |>
-  dplyr::select(scenario, treatment, time, cfree_risk, cbound_risk, cintra_risk) |>
-  tidyr::pivot_longer(c(cfree_risk, cbound_risk, cintra_risk), names_to = "analyte", values_to = "conc") |>
-  dplyr::mutate(analyte = c(cfree_risk = "free", cbound_risk = "bound", cintra_risk = "intracellular")[analyte]) |>
+  dplyr::select(scenario, treatment, time, c_risk_unbound, c_risk_bound, cintra_risk) |>
+  tidyr::pivot_longer(c(c_risk_unbound, c_risk_bound, cintra_risk), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = c(c_risk_unbound = "free", c_risk_bound = "bound", cintra_risk = "intracellular")[analyte]) |>
   dplyr::rename(id = scenario) |>
   dplyr::filter(!is.na(conc))
 

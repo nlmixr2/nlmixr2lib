@@ -1,0 +1,9 @@
+names:
+- icf
+role: Intracellular fluid. The registered short form, beside `ecf` and `isf`.
+example_models:
+- Clegg_2024_sodiumZirconiumCyclosilicate.R
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+gloss: 'place word: icf'
+section: Body fluids, matrices and excreta

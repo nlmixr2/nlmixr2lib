@@ -857,7 +857,7 @@ used with the reading given.
   printed numbers, and `model()` renormalises the BSA factor to 1 at BSA = 1 m^2
   so that they mean exactly what the table says.
 * **New covariate canonical.** No anti-PEG antibody column existed in
-  `inst/references/covariate-columns.md` before this extraction. The
+  `data-raw/registers/covariates/` before this extraction. The
   pre-existing anti-PEG antibody level is genuinely distinct from every
   registered anti-drug-antibody canonical: it targets the polyethylene-glycol
   moiety rather than the drug, it is present before any exposure (which is why

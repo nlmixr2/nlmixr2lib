@@ -22,8 +22,8 @@ indirect_prec_1cpt_stim_CLV <- function() {
     lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site; ec50 (conc_unit)")
     lkin <- 0.48; label("First-order rate constant for production of drug response (1/day)")
     lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
-    lkpin <- 0.45 ; label("Zero order rate constant for production of precursor; kpin (not stated)")
-    lkpout <- 0.45 ; label("First order rate constant for loss of precursor; kpout (1/time_unit)")
+    lkprod_precursor <- 0.45 ; label("Zero order rate constant for production of precursor; kpin (not stated)")
+    lkout_precursor <- 0.45 ; label("First order rate constant for loss of precursor; kpout (1/time_unit)")
     lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
@@ -35,8 +35,8 @@ indirect_prec_1cpt_stim_CLV <- function() {
     emax<- exp(lemax)
     kin <- exp(lkin)
     kout <- exp(lkout)
-    kpin <- exp(lkpin)
-    kpout <- exp(lkpout)
+    kprod_precursor <- exp(lkprod_precursor)
+    kout_precursor <- exp(lkout_precursor)
     fdepot   <- exp(lfdepot)
     
     kel <- cl/vc
@@ -45,9 +45,9 @@ indirect_prec_1cpt_stim_CLV <- function() {
     d/dt(depot)      <- -ka*depot
     f(depot)         <- fdepot
     d/dt(central)    <- ka*depot-kel*central
-    precursor1(0) <- kpin/(kin + kpout)
-    d/dt(precursor1)  <- kpin -(kin + kpout)*(1+emax*Cc/(Cc + ec50))*precursor1
-    effect(0) <- kin*kpin/(kout*(kin + kpout))
+    precursor1(0) <- kprod_precursor/(kin + kout_precursor)
+    d/dt(precursor1)  <- kprod_precursor -(kin + kout_precursor)*(1+emax*Cc/(Cc + ec50))*precursor1
+    effect(0) <- kin*kprod_precursor/(kout*(kin + kout_precursor))
     d/dt(effect)   <- kin*(1+emax*Cc/(Cc + ec50))*precursor1-kout*effect
     
     Cc ~ prop(propSd)

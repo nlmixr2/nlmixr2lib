@@ -25,7 +25,7 @@ library(ggplot2)
 
 Fornari 2020 is a methods paper about the *stability* of the Friberg
 semi-mechanistic myelosuppression model. Its message is that the feedback
-exponent `gamma` controls whether the homeostatic equilibrium is stable: for the
+exponent `pow_feedback` controls whether the homeostatic equilibrium is stable: for the
 classical three-transit-compartment Friberg model the equilibrium is stable only
 when `gamma <= gamma* = -56 + 40 * sqrt(2) = 0.5685`, a supercritical Hopf
 bifurcation point. Above it, a perturbed system does not return to baseline but
@@ -80,7 +80,7 @@ one-compartment oral model (Collins 2017 Supplement S4 control stream).
 | `fu`                 | 0.05 (fixed)      | 0.05 (fixed)      | Collins 2017 Methods (rat plasma fu) |
 | `lcirc0` (Circ0)     | 562.4 10^9/L      | 549.3 10^9/L      | Fornari 2020 Table 2 |
 | `lmtt` (MTT)         | 57.1 h            | 66.3 h            | Fornari 2020 Table 2 |
-| `gamma`              | 0.4 (fixed)       | 0.72              | Fornari 2020 Table 2 / Figure 4 |
+| `pow_feedback`              | 0.4 (fixed)       | 0.72              | Fornari 2020 Table 2 / Figure 4 |
 | `lslope` (Slope)     | 1.7 L/umol        | 1.8 L/umol        | Fornari 2020 Table 2 |
 | `d/dt(prol)` etc.    | n/a               | n/a               | Fornari 2020 Eq. 1 |
 | `gamma* = 0.5685`    | n/a               | n/a               | Fornari 2020 Eq. 17 |
@@ -92,28 +92,28 @@ classical Friberg model the homeostatic equilibrium is stable iff
 `gamma <= gamma*`, independent of the baseline, the transit time and the type of
 perturbation. Take a drug-free model (slope set to zero), start the circulating
 pool displaced to 20% of baseline -- the initial condition Fornari 2020 Figure 2
-uses -- and watch it recover (or not) for a range of `gamma`.
+uses -- and watch it recover (or not) for a range of `pow_feedback`.
 
 ```{r stability}
 gstar <- -56 + 40 * sqrt(2)
 mod0 <- readModelDb("Fornari_2020_azd5153_rat_stable") |>
   rxode2::zeroRe()
 
-perturb_recover <- function(gamma, circ0 = 1, mtt = 125, days = 120) {
+perturb_recover <- function(pow_feedback, circ0 = 1, mtt = 125, days = 120) {
   ev <- rxode2::et(amt = -0.8 * circ0, cmt = "circ", time = 0) |>
     rxode2::et(seq(0, days * 24, by = 2))
   s <- rxode2::rxSolve(
     mod0, ev,
-    params = c(lcirc0 = log(circ0), lmtt = log(mtt), gamma = gamma, lslope = log(1e-12)),
+    params = c(lcirc0 = log(circ0), lmtt = log(mtt), pow_feedback = pow_feedback, lslope = log(1e-12)),
     returnType = "data.frame"
   )
-  s$gamma <- gamma
+  s$pow_feedback <- pow_feedback
   s
 }
 
 stab <- bind_rows(lapply(c(0.3, gstar, 0.7), perturb_recover))
 stab$label <- factor(
-  round(stab$gamma, 4),
+  round(stab$pow_feedback, 4),
   labels = c("gamma = 0.3 (stable)", "gamma = 0.5685 (gamma*)", "gamma = 0.7 (unstable)")
 )
 
@@ -135,15 +135,15 @@ being captured by a large-amplitude limit cycle. The numbers confirm it:
 ```{r stability-check}
 settle <- stab |>
   filter(time > 100 * 24) |>
-  group_by(gamma) |>
+  group_by(pow_feedback) |>
   summarise(span = diff(range(circ)), .groups = "drop")
 settle
 
 stopifnot(
   # Below gamma*: recovers to baseline (negligible residual oscillation).
-  settle$span[settle$gamma < gstar] < 0.02,
+  settle$span[settle$pow_feedback < gstar] < 0.02,
   # Above gamma*: a sustained, large-amplitude limit cycle remains.
-  settle$span[settle$gamma > gstar] > 1
+  settle$span[settle$pow_feedback > gstar] > 1
 )
 ```
 

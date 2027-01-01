@@ -69,7 +69,7 @@ changes with its transport fluxes divided by the medium volume `v_med`
 (2 mL); each intracellular state with its transport fluxes divided by the cell
 volume `v_cell` (0.0142 mL, the total volume of all hepatocytes), plus the
 intracellular reactions, which are written directly in concentration-rate form
-(the maximal rates `rmax` and the binding rate constant `kdis` already carry the
+(the maximal rates `rmax` and the binding rate constant `k_unspecific_binding_relaxation` already carry the
 `/v_cell` factor relative to the deposited substance-flux parameters).
 
 # Source trace
@@ -100,7 +100,7 @@ The deposited SBML (Additional file 7) stores the as-run substance-flux
 parameters; each reconciles exactly with the printed tables once scaled by the
 relevant compartment volume, e.g. CYP3A4 `Vmax` 15.7336 / `v_cell` 0.0142 =
 1108 = Table 3 `rmax,3A4,ASpOH`, and binding `Prot_k1` 8.52 / `v_cell` = 600 =
-Table 2 `kdis`.
+Table 2 `k_unspecific_binding_relaxation`.
 
 ## Dimensional analysis
 

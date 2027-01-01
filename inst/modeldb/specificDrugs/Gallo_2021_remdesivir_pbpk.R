@@ -213,6 +213,17 @@ Gallo_2021_remdesivir_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_gs704277_form",
+    "lk_gs441524_form",
+    "lk_rdva_pbmc",
+    "lk_amp_pbmc",
+    "lk_mpn_pbmc",
+    "lk_nmp_pbmc",
+    "lk_mptn_pbmc",
+    "lk_tn_pbmc"
+  )
+
   ini({
     # =================================================================
     # FORCING FUNCTION -- Table S1. Fitted by maximum likelihood with an
@@ -245,9 +256,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # fraction of RDV in human plasma has been reported as 0.12 and N within
     # the range of 1'). The paper assumes the extracellular unbound fraction
     # equals the plasma unbound fraction.
-    fu_p <- fixed(0.12)
+    fu_plasma <- fixed(0.12)
     label("Unbound fraction of remdesivir in plasma and extracellular fluid (unitless)") # Table S2 footnote: fu RDV = 0.12
-    fu_p_gs441524 <- fixed(1)
+    fu_plasma_gs441524 <- fixed(1)
     label("Unbound fraction of GS-441524 in plasma and extracellular fluid (unitless)") # Table S2 footnote: fu N = 1
 
     # =================================================================
@@ -293,9 +304,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Adipose intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 12.2
     lkp_adipose_gs441524 <- fixed(log(0.17))
     label("Adipose intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.17
-    lclin_adipose <- fixed(log(156.4))
+    lps_adipose_ew_iw <- fixed(log(156.4))
     label("Adipose extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 156.4
-    lclin_adipose_gs441524 <- fixed(log(17.38))
+    lps_adipose_ew_iw_gs441524 <- fixed(log(17.38))
     label("Adipose extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 17.38
     lcl_adipose_rdva <- fixed(log(173.8))
     label("Adipose metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 173.8
@@ -315,9 +326,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Bone intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 4.23
     lkp_bone_gs441524 <- fixed(log(0.51))
     label("Bone intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.51
-    lclin_bone <- fixed(log(93.1))
+    lps_bone_ew_iw <- fixed(log(93.1))
     label("Bone extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 93.1
-    lclin_bone_gs441524 <- fixed(log(10.3))
+    lps_bone_ew_iw_gs441524 <- fixed(log(10.3))
     label("Bone extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 10.3
     lcl_bone_rdva <- fixed(log(100.3))
     label("Bone metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 100.3
@@ -337,9 +348,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Brain intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.8
     lkp_brain_gs441524 <- fixed(log(0.82))
     label("Brain intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.82
-    lclin_brain <- fixed(log(13.1))
+    lps_brain_ew_iw <- fixed(log(13.1))
     label("Brain extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 13.1
-    lclin_brain_gs441524 <- fixed(log(1.45))
+    lps_brain_ew_iw_gs441524 <- fixed(log(1.45))
     label("Brain extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 1.45
     lcl_brain_rdva <- fixed(log(14.5))
     label("Brain metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 14.5
@@ -359,9 +370,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("GI intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.09
     lkp_gut_gs441524 <- fixed(log(0.81))
     label("GI intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.81
-    lclin_gut <- fixed(log(10.3))
+    lps_gut_ew_iw <- fixed(log(10.3))
     label("GI extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 10.3
-    lclin_gut_gs441524 <- fixed(log(1.14))
+    lps_gut_ew_iw_gs441524 <- fixed(log(1.14))
     label("GI extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 1.14
     lcl_gut_rdva <- fixed(log(11.4))
     label("GI metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 11.4
@@ -381,9 +392,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Heart intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 2.88
     lkp_heart_gs441524 <- fixed(log(0.76))
     label("Heart intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.76
-    lclin_heart <- fixed(log(2.56))
+    lps_heart_ew_iw <- fixed(log(2.56))
     label("Heart extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 2.56
-    lclin_heart_gs441524 <- fixed(log(0.32))
+    lps_heart_ew_iw_gs441524 <- fixed(log(0.32))
     label("Heart extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 0.32
     lcl_heart_rdva <- fixed(log(3.2))
     label("Heart metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 3.2
@@ -403,9 +414,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Kidney intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 0.95
     lkp_kidney_gs441524 <- fixed(log(0.8))
     label("Kidney intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.8
-    lclin_kidney <- fixed(log(2.3))
+    lps_kidney_ew_iw <- fixed(log(2.3))
     label("Kidney extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 2.3
-    lclin_kidney_gs441524 <- fixed(log(0.25))
+    lps_kidney_ew_iw_gs441524 <- fixed(log(0.25))
     label("Kidney extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 0.25
     lcl_kidney_rdva <- fixed(log(2.5))
     label("Kidney metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 2.5
@@ -425,9 +436,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Liver intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.21
     lkp_liver_gs441524 <- fixed(log(0.78))
     label("Liver intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.78
-    lclin_liver <- fixed(log(14.3))
+    lps_liver_ew_iw <- fixed(log(14.3))
     label("Liver extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 14.3
-    lclin_liver_gs441524 <- fixed(log(1.59))
+    lps_liver_ew_iw_gs441524 <- fixed(log(1.59))
     label("Liver extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 1.59
     lcl_liver_rdva <- fixed(log(15.9))
     label("Liver metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 15.9
@@ -447,9 +458,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Lung intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 0.32
     lkp_lung_gs441524 <- fixed(log(0.84))
     label("Lung intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.84
-    lclin_lung <- fixed(log(2.5))
+    lps_lung_ew_iw <- fixed(log(2.5))
     label("Lung extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 2.5
-    lclin_lung_gs441524 <- fixed(log(0.28))
+    lps_lung_ew_iw_gs441524 <- fixed(log(0.28))
     label("Lung extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 0.28
     lcl_lung_rdva <- fixed(log(2.8))
     label("Lung metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 2.8
@@ -469,9 +480,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Muscle intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.35
     lkp_muscle_gs441524 <- fixed(log(0.84))
     label("Muscle intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.84
-    lclin_muscle <- fixed(log(246.2))
+    lps_muscle_ew_iw <- fixed(log(246.2))
     label("Muscle extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 246.2
-    lclin_muscle_gs441524 <- fixed(log(27.36))
+    lps_muscle_ew_iw_gs441524 <- fixed(log(27.36))
     label("Muscle extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 27.36
     lcl_muscle_rdva <- fixed(log(273.6))
     label("Muscle metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 273.6
@@ -491,9 +502,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Rest of Body intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.9
     lkp_remainder_gs441524 <- fixed(log(0.74))
     label("Rest of Body intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.74
-    lclin_remainder <- fixed(log(9))
+    lps_remainder_ew_iw <- fixed(log(9))
     label("Rest of Body extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 9
-    lclin_remainder_gs441524 <- fixed(log(1))
+    lps_remainder_ew_iw_gs441524 <- fixed(log(1))
     label("Rest of Body extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 1
     lcl_remainder_rdva <- fixed(log(10))
     label("Rest of Body metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 10
@@ -513,9 +524,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Skin intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 1.7
     lkp_skin_gs441524 <- fixed(log(0.81))
     label("Skin intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.81
-    lclin_skin <- fixed(log(22.2))
+    lps_skin_ew_iw <- fixed(log(22.2))
     label("Skin extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 22.2
-    lclin_skin_gs441524 <- fixed(log(2.47))
+    lps_skin_ew_iw_gs441524 <- fixed(log(2.47))
     label("Skin extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 2.47
     lcl_skin_rdva <- fixed(log(24.7))
     label("Skin metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 24.7
@@ -535,9 +546,9 @@ Gallo_2021_remdesivir_pbpk <- function() {
     label("Spleen intracellular:plasma partition coefficient of remdesivir (unitless)") # Table S2 Partition Coefficient RDV = 0.41
     lkp_spleen_gs441524 <- fixed(log(0.81))
     label("Spleen intracellular:plasma partition coefficient of GS-441524 (unitless)") # Table S2 Partition Coefficient N = 0.81
-    lclin_spleen <- fixed(log(1))
+    lps_spleen_ew_iw <- fixed(log(1))
     label("Spleen extracellular-intracellular transport clearance of remdesivir (L/h)") # Table S2 Transport Clearance RDV = 1
-    lclin_spleen_gs441524 <- fixed(log(0.11))
+    lps_spleen_ew_iw_gs441524 <- fixed(log(0.11))
     label("Spleen extracellular-intracellular transport clearance of GS-441524 (L/h)") # Table S2 Transport Clearance N = 0.11
     lcl_spleen_rdva <- fixed(log(1.1))
     label("Spleen metabolic clearance, remdesivir to GS-704277 (L/h)") # Table S3 mCLrdva = 1.1
@@ -575,7 +586,7 @@ Gallo_2021_remdesivir_pbpk <- function() {
     etalkel_gs441524 ~ fixed(0.0392207)
     etalkin_pbmc ~ fixed(0.0392207)
     etalk_tn_pbmc ~ fixed(0.0392207)
-    etalclin_lung ~ fixed(0.0392207)
+    etalps_lung_ew_iw ~ fixed(0.0392207)
     etalcl_lung_tn ~ fixed(0.0392207)
 
     # Residual error: the forcing function was fitted with an additive
@@ -659,8 +670,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # Back-transformed tissue parameters
     kp_adipose <- exp(lkp_adipose)
     kp_adipose_gs441524 <- exp(lkp_adipose_gs441524)
-    clin_adipose <- exp(lclin_adipose)
-    clin_adipose_gs441524 <- exp(lclin_adipose_gs441524)
+    ps_adipose_ew_iw <- exp(lps_adipose_ew_iw)
+    ps_adipose_ew_iw_gs441524 <- exp(lps_adipose_ew_iw_gs441524)
     cl_adipose_rdva <- exp(lcl_adipose_rdva)
     cl_adipose_amp <- exp(lcl_adipose_amp)
     cl_adipose_mpn <- exp(lcl_adipose_mpn)
@@ -669,8 +680,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_adipose_tn <- exp(lcl_adipose_tn)
     kp_bone <- exp(lkp_bone)
     kp_bone_gs441524 <- exp(lkp_bone_gs441524)
-    clin_bone <- exp(lclin_bone)
-    clin_bone_gs441524 <- exp(lclin_bone_gs441524)
+    ps_bone_ew_iw <- exp(lps_bone_ew_iw)
+    ps_bone_ew_iw_gs441524 <- exp(lps_bone_ew_iw_gs441524)
     cl_bone_rdva <- exp(lcl_bone_rdva)
     cl_bone_amp <- exp(lcl_bone_amp)
     cl_bone_mpn <- exp(lcl_bone_mpn)
@@ -679,8 +690,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_bone_tn <- exp(lcl_bone_tn)
     kp_brain <- exp(lkp_brain)
     kp_brain_gs441524 <- exp(lkp_brain_gs441524)
-    clin_brain <- exp(lclin_brain)
-    clin_brain_gs441524 <- exp(lclin_brain_gs441524)
+    ps_brain_ew_iw <- exp(lps_brain_ew_iw)
+    ps_brain_ew_iw_gs441524 <- exp(lps_brain_ew_iw_gs441524)
     cl_brain_rdva <- exp(lcl_brain_rdva)
     cl_brain_amp <- exp(lcl_brain_amp)
     cl_brain_mpn <- exp(lcl_brain_mpn)
@@ -689,8 +700,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_brain_tn <- exp(lcl_brain_tn)
     kp_gut <- exp(lkp_gut)
     kp_gut_gs441524 <- exp(lkp_gut_gs441524)
-    clin_gut <- exp(lclin_gut)
-    clin_gut_gs441524 <- exp(lclin_gut_gs441524)
+    ps_gut_ew_iw <- exp(lps_gut_ew_iw)
+    ps_gut_ew_iw_gs441524 <- exp(lps_gut_ew_iw_gs441524)
     cl_gut_rdva <- exp(lcl_gut_rdva)
     cl_gut_amp <- exp(lcl_gut_amp)
     cl_gut_mpn <- exp(lcl_gut_mpn)
@@ -699,8 +710,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_gut_tn <- exp(lcl_gut_tn)
     kp_heart <- exp(lkp_heart)
     kp_heart_gs441524 <- exp(lkp_heart_gs441524)
-    clin_heart <- exp(lclin_heart)
-    clin_heart_gs441524 <- exp(lclin_heart_gs441524)
+    ps_heart_ew_iw <- exp(lps_heart_ew_iw)
+    ps_heart_ew_iw_gs441524 <- exp(lps_heart_ew_iw_gs441524)
     cl_heart_rdva <- exp(lcl_heart_rdva)
     cl_heart_amp <- exp(lcl_heart_amp)
     cl_heart_mpn <- exp(lcl_heart_mpn)
@@ -709,8 +720,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_heart_tn <- exp(lcl_heart_tn)
     kp_kidney <- exp(lkp_kidney)
     kp_kidney_gs441524 <- exp(lkp_kidney_gs441524)
-    clin_kidney <- exp(lclin_kidney)
-    clin_kidney_gs441524 <- exp(lclin_kidney_gs441524)
+    ps_kidney_ew_iw <- exp(lps_kidney_ew_iw)
+    ps_kidney_ew_iw_gs441524 <- exp(lps_kidney_ew_iw_gs441524)
     cl_kidney_rdva <- exp(lcl_kidney_rdva)
     cl_kidney_amp <- exp(lcl_kidney_amp)
     cl_kidney_mpn <- exp(lcl_kidney_mpn)
@@ -719,8 +730,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_kidney_tn <- exp(lcl_kidney_tn)
     kp_liver <- exp(lkp_liver)
     kp_liver_gs441524 <- exp(lkp_liver_gs441524)
-    clin_liver <- exp(lclin_liver)
-    clin_liver_gs441524 <- exp(lclin_liver_gs441524)
+    ps_liver_ew_iw <- exp(lps_liver_ew_iw)
+    ps_liver_ew_iw_gs441524 <- exp(lps_liver_ew_iw_gs441524)
     cl_liver_rdva <- exp(lcl_liver_rdva)
     cl_liver_amp <- exp(lcl_liver_amp)
     cl_liver_mpn <- exp(lcl_liver_mpn)
@@ -729,8 +740,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_liver_tn <- exp(lcl_liver_tn)
     kp_lung <- exp(lkp_lung)
     kp_lung_gs441524 <- exp(lkp_lung_gs441524)
-    clin_lung <- exp(lclin_lung + etalclin_lung)
-    clin_lung_gs441524 <- exp(lclin_lung_gs441524)
+    ps_lung_ew_iw <- exp(lps_lung_ew_iw + etalps_lung_ew_iw)
+    ps_lung_ew_iw_gs441524 <- exp(lps_lung_ew_iw_gs441524)
     cl_lung_rdva <- exp(lcl_lung_rdva)
     cl_lung_amp <- exp(lcl_lung_amp)
     cl_lung_mpn <- exp(lcl_lung_mpn)
@@ -739,8 +750,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_lung_tn <- exp(lcl_lung_tn + etalcl_lung_tn)
     kp_muscle <- exp(lkp_muscle)
     kp_muscle_gs441524 <- exp(lkp_muscle_gs441524)
-    clin_muscle <- exp(lclin_muscle)
-    clin_muscle_gs441524 <- exp(lclin_muscle_gs441524)
+    ps_muscle_ew_iw <- exp(lps_muscle_ew_iw)
+    ps_muscle_ew_iw_gs441524 <- exp(lps_muscle_ew_iw_gs441524)
     cl_muscle_rdva <- exp(lcl_muscle_rdva)
     cl_muscle_amp <- exp(lcl_muscle_amp)
     cl_muscle_mpn <- exp(lcl_muscle_mpn)
@@ -749,8 +760,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_muscle_tn <- exp(lcl_muscle_tn)
     kp_remainder <- exp(lkp_remainder)
     kp_remainder_gs441524 <- exp(lkp_remainder_gs441524)
-    clin_remainder <- exp(lclin_remainder)
-    clin_remainder_gs441524 <- exp(lclin_remainder_gs441524)
+    ps_remainder_ew_iw <- exp(lps_remainder_ew_iw)
+    ps_remainder_ew_iw_gs441524 <- exp(lps_remainder_ew_iw_gs441524)
     cl_remainder_rdva <- exp(lcl_remainder_rdva)
     cl_remainder_amp <- exp(lcl_remainder_amp)
     cl_remainder_mpn <- exp(lcl_remainder_mpn)
@@ -759,8 +770,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_remainder_tn <- exp(lcl_remainder_tn)
     kp_skin <- exp(lkp_skin)
     kp_skin_gs441524 <- exp(lkp_skin_gs441524)
-    clin_skin <- exp(lclin_skin)
-    clin_skin_gs441524 <- exp(lclin_skin_gs441524)
+    ps_skin_ew_iw <- exp(lps_skin_ew_iw)
+    ps_skin_ew_iw_gs441524 <- exp(lps_skin_ew_iw_gs441524)
     cl_skin_rdva <- exp(lcl_skin_rdva)
     cl_skin_amp <- exp(lcl_skin_amp)
     cl_skin_mpn <- exp(lcl_skin_mpn)
@@ -769,8 +780,8 @@ Gallo_2021_remdesivir_pbpk <- function() {
     cl_skin_tn <- exp(lcl_skin_tn)
     kp_spleen <- exp(lkp_spleen)
     kp_spleen_gs441524 <- exp(lkp_spleen_gs441524)
-    clin_spleen <- exp(lclin_spleen)
-    clin_spleen_gs441524 <- exp(lclin_spleen_gs441524)
+    ps_spleen_ew_iw <- exp(lps_spleen_ew_iw)
+    ps_spleen_ew_iw_gs441524 <- exp(lps_spleen_ew_iw_gs441524)
     cl_spleen_rdva <- exp(lcl_spleen_rdva)
     cl_spleen_amp <- exp(lcl_spleen_amp)
     cl_spleen_mpn <- exp(lcl_spleen_mpn)
@@ -893,10 +904,10 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # ---------------- ODEs: PBMC (concentrations, mg/L) ----------------
     # Driven by venous plasma; uptake does not deplete the forcing
     # function. Only remdesivir and GS-441524 cross the PBMC membrane.
-    d/dt(pbmc) <- kin_pbmc * fu_p * (Cc - pbmc / kp_pbmc) - k_rdva_pbmc * pbmc
+    d/dt(pbmc) <- kin_pbmc * fu_plasma * (Cc - pbmc / kp_pbmc) - k_rdva_pbmc * pbmc
     d/dt(pbmc_gs704277) <- k_rdva_pbmc * pbmc - k_amp_pbmc * pbmc_gs704277
     d/dt(pbmc_gs441524mp) <- k_amp_pbmc * pbmc_gs704277 + k_nmp_pbmc * pbmc_gs441524 - (k_mpn_pbmc + k_mptn_pbmc) * pbmc_gs441524mp
-    d/dt(pbmc_gs441524) <- kin_pbmc_gs441524 * fu_p_gs441524 * (Cc_gs441524 - pbmc_gs441524 / kp_pbmc_gs441524) + k_mpn_pbmc * pbmc_gs441524mp - k_nmp_pbmc * pbmc_gs441524
+    d/dt(pbmc_gs441524) <- kin_pbmc_gs441524 * fu_plasma_gs441524 * (Cc_gs441524 - pbmc_gs441524 / kp_pbmc_gs441524) + k_mpn_pbmc * pbmc_gs441524mp - k_nmp_pbmc * pbmc_gs441524
     d/dt(pbmc_gs443902) <- k_mptn_pbmc * pbmc_gs441524mp - k_tn_pbmc * pbmc_gs443902
 
     # ---------------- ODEs: tissues ----------------
@@ -907,118 +918,118 @@ Gallo_2021_remdesivir_pbpk <- function() {
     # intracellular concentration.
 
     # ---- Adipose ----
-    d/dt(is_adipose) <- q_adipose * Carterial - q_adipose * Cis_adipose - clin_adipose * fu_p * (Cis_adipose - Cint_adipose / kp_adipose)
-    d/dt(int_adipose) <- clin_adipose * fu_p * (Cis_adipose - Cint_adipose / kp_adipose) - cl_adipose_rdva * Cint_adipose
+    d/dt(is_adipose) <- q_adipose * Carterial - q_adipose * Cis_adipose - ps_adipose_ew_iw * fu_plasma * (Cis_adipose - Cint_adipose / kp_adipose)
+    d/dt(int_adipose) <- ps_adipose_ew_iw * fu_plasma * (Cis_adipose - Cint_adipose / kp_adipose) - cl_adipose_rdva * Cint_adipose
     d/dt(int_adipose_gs704277) <- cl_adipose_rdva * Cint_adipose - cl_adipose_amp * Cint_adipose_gs704277
     d/dt(int_adipose_gs441524mp) <- cl_adipose_amp * Cint_adipose_gs704277 + cl_adipose_nmp * Cint_adipose_gs441524 - (cl_adipose_mpn + cl_adipose_mptn) * Cint_adipose_gs441524mp
-    d/dt(is_adipose_gs441524) <- q_adipose * Carterial_gs441524 - q_adipose * Cis_adipose_gs441524 - clin_adipose_gs441524 * fu_p_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524)
-    d/dt(int_adipose_gs441524) <- clin_adipose_gs441524 * fu_p_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524) + cl_adipose_mpn * Cint_adipose_gs441524mp - cl_adipose_nmp * Cint_adipose_gs441524
+    d/dt(is_adipose_gs441524) <- q_adipose * Carterial_gs441524 - q_adipose * Cis_adipose_gs441524 - ps_adipose_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524)
+    d/dt(int_adipose_gs441524) <- ps_adipose_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_adipose_gs441524 - Cint_adipose_gs441524 / kp_adipose_gs441524) + cl_adipose_mpn * Cint_adipose_gs441524mp - cl_adipose_nmp * Cint_adipose_gs441524
     d/dt(int_adipose_gs443902) <- cl_adipose_mptn * Cint_adipose_gs441524mp - cl_adipose_tn * Cint_adipose_gs443902
 
     # ---- Bone ----
-    d/dt(is_bone) <- q_bone * Carterial - q_bone * Cis_bone - clin_bone * fu_p * (Cis_bone - Cint_bone / kp_bone)
-    d/dt(int_bone) <- clin_bone * fu_p * (Cis_bone - Cint_bone / kp_bone) - cl_bone_rdva * Cint_bone
+    d/dt(is_bone) <- q_bone * Carterial - q_bone * Cis_bone - ps_bone_ew_iw * fu_plasma * (Cis_bone - Cint_bone / kp_bone)
+    d/dt(int_bone) <- ps_bone_ew_iw * fu_plasma * (Cis_bone - Cint_bone / kp_bone) - cl_bone_rdva * Cint_bone
     d/dt(int_bone_gs704277) <- cl_bone_rdva * Cint_bone - cl_bone_amp * Cint_bone_gs704277
     d/dt(int_bone_gs441524mp) <- cl_bone_amp * Cint_bone_gs704277 + cl_bone_nmp * Cint_bone_gs441524 - (cl_bone_mpn + cl_bone_mptn) * Cint_bone_gs441524mp
-    d/dt(is_bone_gs441524) <- q_bone * Carterial_gs441524 - q_bone * Cis_bone_gs441524 - clin_bone_gs441524 * fu_p_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524)
-    d/dt(int_bone_gs441524) <- clin_bone_gs441524 * fu_p_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524) + cl_bone_mpn * Cint_bone_gs441524mp - cl_bone_nmp * Cint_bone_gs441524
+    d/dt(is_bone_gs441524) <- q_bone * Carterial_gs441524 - q_bone * Cis_bone_gs441524 - ps_bone_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524)
+    d/dt(int_bone_gs441524) <- ps_bone_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_bone_gs441524 - Cint_bone_gs441524 / kp_bone_gs441524) + cl_bone_mpn * Cint_bone_gs441524mp - cl_bone_nmp * Cint_bone_gs441524
     d/dt(int_bone_gs443902) <- cl_bone_mptn * Cint_bone_gs441524mp - cl_bone_tn * Cint_bone_gs443902
 
     # ---- Brain ----
-    d/dt(is_brain) <- q_brain * Carterial - q_brain * Cis_brain - clin_brain * fu_p * (Cis_brain - Cint_brain / kp_brain)
-    d/dt(int_brain) <- clin_brain * fu_p * (Cis_brain - Cint_brain / kp_brain) - cl_brain_rdva * Cint_brain
+    d/dt(is_brain) <- q_brain * Carterial - q_brain * Cis_brain - ps_brain_ew_iw * fu_plasma * (Cis_brain - Cint_brain / kp_brain)
+    d/dt(int_brain) <- ps_brain_ew_iw * fu_plasma * (Cis_brain - Cint_brain / kp_brain) - cl_brain_rdva * Cint_brain
     d/dt(int_brain_gs704277) <- cl_brain_rdva * Cint_brain - cl_brain_amp * Cint_brain_gs704277
     d/dt(int_brain_gs441524mp) <- cl_brain_amp * Cint_brain_gs704277 + cl_brain_nmp * Cint_brain_gs441524 - (cl_brain_mpn + cl_brain_mptn) * Cint_brain_gs441524mp
-    d/dt(is_brain_gs441524) <- q_brain * Carterial_gs441524 - q_brain * Cis_brain_gs441524 - clin_brain_gs441524 * fu_p_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524)
-    d/dt(int_brain_gs441524) <- clin_brain_gs441524 * fu_p_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524) + cl_brain_mpn * Cint_brain_gs441524mp - cl_brain_nmp * Cint_brain_gs441524
+    d/dt(is_brain_gs441524) <- q_brain * Carterial_gs441524 - q_brain * Cis_brain_gs441524 - ps_brain_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524)
+    d/dt(int_brain_gs441524) <- ps_brain_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_brain_gs441524 - Cint_brain_gs441524 / kp_brain_gs441524) + cl_brain_mpn * Cint_brain_gs441524mp - cl_brain_nmp * Cint_brain_gs441524
     d/dt(int_brain_gs443902) <- cl_brain_mptn * Cint_brain_gs441524mp - cl_brain_tn * Cint_brain_gs443902
 
     # ---- GI ----
-    d/dt(is_gut) <- q_gut * Carterial - q_gut * Cis_gut - clin_gut * fu_p * (Cis_gut - Cint_gut / kp_gut)
-    d/dt(int_gut) <- clin_gut * fu_p * (Cis_gut - Cint_gut / kp_gut) - cl_gut_rdva * Cint_gut
+    d/dt(is_gut) <- q_gut * Carterial - q_gut * Cis_gut - ps_gut_ew_iw * fu_plasma * (Cis_gut - Cint_gut / kp_gut)
+    d/dt(int_gut) <- ps_gut_ew_iw * fu_plasma * (Cis_gut - Cint_gut / kp_gut) - cl_gut_rdva * Cint_gut
     d/dt(int_gut_gs704277) <- cl_gut_rdva * Cint_gut - cl_gut_amp * Cint_gut_gs704277
     d/dt(int_gut_gs441524mp) <- cl_gut_amp * Cint_gut_gs704277 + cl_gut_nmp * Cint_gut_gs441524 - (cl_gut_mpn + cl_gut_mptn) * Cint_gut_gs441524mp
-    d/dt(is_gut_gs441524) <- q_gut * Carterial_gs441524 - q_gut * Cis_gut_gs441524 - clin_gut_gs441524 * fu_p_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524)
-    d/dt(int_gut_gs441524) <- clin_gut_gs441524 * fu_p_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524) + cl_gut_mpn * Cint_gut_gs441524mp - cl_gut_nmp * Cint_gut_gs441524
+    d/dt(is_gut_gs441524) <- q_gut * Carterial_gs441524 - q_gut * Cis_gut_gs441524 - ps_gut_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524)
+    d/dt(int_gut_gs441524) <- ps_gut_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_gut_gs441524 - Cint_gut_gs441524 / kp_gut_gs441524) + cl_gut_mpn * Cint_gut_gs441524mp - cl_gut_nmp * Cint_gut_gs441524
     d/dt(int_gut_gs443902) <- cl_gut_mptn * Cint_gut_gs441524mp - cl_gut_tn * Cint_gut_gs443902
 
     # ---- Heart ----
-    d/dt(is_heart) <- q_heart * Carterial - q_heart * Cis_heart - clin_heart * fu_p * (Cis_heart - Cint_heart / kp_heart)
-    d/dt(int_heart) <- clin_heart * fu_p * (Cis_heart - Cint_heart / kp_heart) - cl_heart_rdva * Cint_heart
+    d/dt(is_heart) <- q_heart * Carterial - q_heart * Cis_heart - ps_heart_ew_iw * fu_plasma * (Cis_heart - Cint_heart / kp_heart)
+    d/dt(int_heart) <- ps_heart_ew_iw * fu_plasma * (Cis_heart - Cint_heart / kp_heart) - cl_heart_rdva * Cint_heart
     d/dt(int_heart_gs704277) <- cl_heart_rdva * Cint_heart - cl_heart_amp * Cint_heart_gs704277
     d/dt(int_heart_gs441524mp) <- cl_heart_amp * Cint_heart_gs704277 + cl_heart_nmp * Cint_heart_gs441524 - (cl_heart_mpn + cl_heart_mptn) * Cint_heart_gs441524mp
-    d/dt(is_heart_gs441524) <- q_heart * Carterial_gs441524 - q_heart * Cis_heart_gs441524 - clin_heart_gs441524 * fu_p_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524)
-    d/dt(int_heart_gs441524) <- clin_heart_gs441524 * fu_p_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524) + cl_heart_mpn * Cint_heart_gs441524mp - cl_heart_nmp * Cint_heart_gs441524
+    d/dt(is_heart_gs441524) <- q_heart * Carterial_gs441524 - q_heart * Cis_heart_gs441524 - ps_heart_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524)
+    d/dt(int_heart_gs441524) <- ps_heart_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_heart_gs441524 - Cint_heart_gs441524 / kp_heart_gs441524) + cl_heart_mpn * Cint_heart_gs441524mp - cl_heart_nmp * Cint_heart_gs441524
     d/dt(int_heart_gs443902) <- cl_heart_mptn * Cint_heart_gs441524mp - cl_heart_tn * Cint_heart_gs443902
 
     # ---- Kidney ----
-    d/dt(is_kidney) <- q_kidney * Carterial - q_kidney * Cis_kidney - clin_kidney * fu_p * (Cis_kidney - Cint_kidney / kp_kidney)
-    d/dt(int_kidney) <- clin_kidney * fu_p * (Cis_kidney - Cint_kidney / kp_kidney) - cl_kidney_rdva * Cint_kidney
+    d/dt(is_kidney) <- q_kidney * Carterial - q_kidney * Cis_kidney - ps_kidney_ew_iw * fu_plasma * (Cis_kidney - Cint_kidney / kp_kidney)
+    d/dt(int_kidney) <- ps_kidney_ew_iw * fu_plasma * (Cis_kidney - Cint_kidney / kp_kidney) - cl_kidney_rdva * Cint_kidney
     d/dt(int_kidney_gs704277) <- cl_kidney_rdva * Cint_kidney - cl_kidney_amp * Cint_kidney_gs704277
     d/dt(int_kidney_gs441524mp) <- cl_kidney_amp * Cint_kidney_gs704277 + cl_kidney_nmp * Cint_kidney_gs441524 - (cl_kidney_mpn + cl_kidney_mptn) * Cint_kidney_gs441524mp
-    d/dt(is_kidney_gs441524) <- q_kidney * Carterial_gs441524 - q_kidney * Cis_kidney_gs441524 - clin_kidney_gs441524 * fu_p_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524)
-    d/dt(int_kidney_gs441524) <- clin_kidney_gs441524 * fu_p_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524) + cl_kidney_mpn * Cint_kidney_gs441524mp - cl_kidney_nmp * Cint_kidney_gs441524
+    d/dt(is_kidney_gs441524) <- q_kidney * Carterial_gs441524 - q_kidney * Cis_kidney_gs441524 - ps_kidney_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524)
+    d/dt(int_kidney_gs441524) <- ps_kidney_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_kidney_gs441524 - Cint_kidney_gs441524 / kp_kidney_gs441524) + cl_kidney_mpn * Cint_kidney_gs441524mp - cl_kidney_nmp * Cint_kidney_gs441524
     d/dt(int_kidney_gs443902) <- cl_kidney_mptn * Cint_kidney_gs441524mp - cl_kidney_tn * Cint_kidney_gs443902
 
     # ---- Liver ----
     # Hepatic artery plus the gut and spleen outflows; the liver drains
     # (q_liver + q_gut + q_spleen).
-    d/dt(is_liver) <- q_liver * Carterial + q_gut * Cis_gut + q_spleen * Cis_spleen - (q_liver + q_gut + q_spleen) * Cis_liver - clin_liver * fu_p * (Cis_liver - Cint_liver / kp_liver)
-    d/dt(int_liver) <- clin_liver * fu_p * (Cis_liver - Cint_liver / kp_liver) - cl_liver_rdva * Cint_liver
+    d/dt(is_liver) <- q_liver * Carterial + q_gut * Cis_gut + q_spleen * Cis_spleen - (q_liver + q_gut + q_spleen) * Cis_liver - ps_liver_ew_iw * fu_plasma * (Cis_liver - Cint_liver / kp_liver)
+    d/dt(int_liver) <- ps_liver_ew_iw * fu_plasma * (Cis_liver - Cint_liver / kp_liver) - cl_liver_rdva * Cint_liver
     d/dt(int_liver_gs704277) <- cl_liver_rdva * Cint_liver - cl_liver_amp * Cint_liver_gs704277
     d/dt(int_liver_gs441524mp) <- cl_liver_amp * Cint_liver_gs704277 + cl_liver_nmp * Cint_liver_gs441524 - (cl_liver_mpn + cl_liver_mptn) * Cint_liver_gs441524mp
-    d/dt(is_liver_gs441524) <- q_liver * Carterial_gs441524 + q_gut * Cis_gut_gs441524 + q_spleen * Cis_spleen_gs441524 - (q_liver + q_gut + q_spleen) * Cis_liver_gs441524 - clin_liver_gs441524 * fu_p_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524)
-    d/dt(int_liver_gs441524) <- clin_liver_gs441524 * fu_p_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524) + cl_liver_mpn * Cint_liver_gs441524mp - cl_liver_nmp * Cint_liver_gs441524
+    d/dt(is_liver_gs441524) <- q_liver * Carterial_gs441524 + q_gut * Cis_gut_gs441524 + q_spleen * Cis_spleen_gs441524 - (q_liver + q_gut + q_spleen) * Cis_liver_gs441524 - ps_liver_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524)
+    d/dt(int_liver_gs441524) <- ps_liver_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_liver_gs441524 - Cint_liver_gs441524 / kp_liver_gs441524) + cl_liver_mpn * Cint_liver_gs441524mp - cl_liver_nmp * Cint_liver_gs441524
     d/dt(int_liver_gs443902) <- cl_liver_mptn * Cint_liver_gs441524mp - cl_liver_tn * Cint_liver_gs443902
 
     # ---- Lung ----
     # Venous plasma (the forcing function) enters the lung extracellular
     # space at the cardiac output and leaves it to arterial plasma.
-    d/dt(is_lung) <- qc * Cc - qc * Cis_lung - clin_lung * fu_p * (Cis_lung - Cint_lung / kp_lung)
-    d/dt(int_lung) <- clin_lung * fu_p * (Cis_lung - Cint_lung / kp_lung) - cl_lung_rdva * Cint_lung
+    d/dt(is_lung) <- qc * Cc - qc * Cis_lung - ps_lung_ew_iw * fu_plasma * (Cis_lung - Cint_lung / kp_lung)
+    d/dt(int_lung) <- ps_lung_ew_iw * fu_plasma * (Cis_lung - Cint_lung / kp_lung) - cl_lung_rdva * Cint_lung
     d/dt(int_lung_gs704277) <- cl_lung_rdva * Cint_lung - cl_lung_amp * Cint_lung_gs704277
     d/dt(int_lung_gs441524mp) <- cl_lung_amp * Cint_lung_gs704277 + cl_lung_nmp * Cint_lung_gs441524 - (cl_lung_mpn + cl_lung_mptn) * Cint_lung_gs441524mp
-    d/dt(is_lung_gs441524) <- qc * Cc_gs441524 - qc * Cis_lung_gs441524 - clin_lung_gs441524 * fu_p_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524)
-    d/dt(int_lung_gs441524) <- clin_lung_gs441524 * fu_p_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524) + cl_lung_mpn * Cint_lung_gs441524mp - cl_lung_nmp * Cint_lung_gs441524
+    d/dt(is_lung_gs441524) <- qc * Cc_gs441524 - qc * Cis_lung_gs441524 - ps_lung_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524)
+    d/dt(int_lung_gs441524) <- ps_lung_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_lung_gs441524 - Cint_lung_gs441524 / kp_lung_gs441524) + cl_lung_mpn * Cint_lung_gs441524mp - cl_lung_nmp * Cint_lung_gs441524
     d/dt(int_lung_gs443902) <- cl_lung_mptn * Cint_lung_gs441524mp - cl_lung_tn * Cint_lung_gs443902
     # GS-704277 in the lung extracellular space only relays venous
     # GS-704277 to arterial plasma; it has no transport into lung cells.
     d/dt(is_lung_gs704277) <- qc * Cc_gs704277 - qc * Cis_lung_gs704277
 
     # ---- Muscle ----
-    d/dt(is_muscle) <- q_muscle * Carterial - q_muscle * Cis_muscle - clin_muscle * fu_p * (Cis_muscle - Cint_muscle / kp_muscle)
-    d/dt(int_muscle) <- clin_muscle * fu_p * (Cis_muscle - Cint_muscle / kp_muscle) - cl_muscle_rdva * Cint_muscle
+    d/dt(is_muscle) <- q_muscle * Carterial - q_muscle * Cis_muscle - ps_muscle_ew_iw * fu_plasma * (Cis_muscle - Cint_muscle / kp_muscle)
+    d/dt(int_muscle) <- ps_muscle_ew_iw * fu_plasma * (Cis_muscle - Cint_muscle / kp_muscle) - cl_muscle_rdva * Cint_muscle
     d/dt(int_muscle_gs704277) <- cl_muscle_rdva * Cint_muscle - cl_muscle_amp * Cint_muscle_gs704277
     d/dt(int_muscle_gs441524mp) <- cl_muscle_amp * Cint_muscle_gs704277 + cl_muscle_nmp * Cint_muscle_gs441524 - (cl_muscle_mpn + cl_muscle_mptn) * Cint_muscle_gs441524mp
-    d/dt(is_muscle_gs441524) <- q_muscle * Carterial_gs441524 - q_muscle * Cis_muscle_gs441524 - clin_muscle_gs441524 * fu_p_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524)
-    d/dt(int_muscle_gs441524) <- clin_muscle_gs441524 * fu_p_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524) + cl_muscle_mpn * Cint_muscle_gs441524mp - cl_muscle_nmp * Cint_muscle_gs441524
+    d/dt(is_muscle_gs441524) <- q_muscle * Carterial_gs441524 - q_muscle * Cis_muscle_gs441524 - ps_muscle_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524)
+    d/dt(int_muscle_gs441524) <- ps_muscle_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_muscle_gs441524 - Cint_muscle_gs441524 / kp_muscle_gs441524) + cl_muscle_mpn * Cint_muscle_gs441524mp - cl_muscle_nmp * Cint_muscle_gs441524
     d/dt(int_muscle_gs443902) <- cl_muscle_mptn * Cint_muscle_gs441524mp - cl_muscle_tn * Cint_muscle_gs443902
 
     # ---- Rest of Body ----
-    d/dt(is_remainder) <- q_remainder * Carterial - q_remainder * Cis_remainder - clin_remainder * fu_p * (Cis_remainder - Cint_remainder / kp_remainder)
-    d/dt(int_remainder) <- clin_remainder * fu_p * (Cis_remainder - Cint_remainder / kp_remainder) - cl_remainder_rdva * Cint_remainder
+    d/dt(is_remainder) <- q_remainder * Carterial - q_remainder * Cis_remainder - ps_remainder_ew_iw * fu_plasma * (Cis_remainder - Cint_remainder / kp_remainder)
+    d/dt(int_remainder) <- ps_remainder_ew_iw * fu_plasma * (Cis_remainder - Cint_remainder / kp_remainder) - cl_remainder_rdva * Cint_remainder
     d/dt(int_remainder_gs704277) <- cl_remainder_rdva * Cint_remainder - cl_remainder_amp * Cint_remainder_gs704277
     d/dt(int_remainder_gs441524mp) <- cl_remainder_amp * Cint_remainder_gs704277 + cl_remainder_nmp * Cint_remainder_gs441524 - (cl_remainder_mpn + cl_remainder_mptn) * Cint_remainder_gs441524mp
-    d/dt(is_remainder_gs441524) <- q_remainder * Carterial_gs441524 - q_remainder * Cis_remainder_gs441524 - clin_remainder_gs441524 * fu_p_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524)
-    d/dt(int_remainder_gs441524) <- clin_remainder_gs441524 * fu_p_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524) + cl_remainder_mpn * Cint_remainder_gs441524mp - cl_remainder_nmp * Cint_remainder_gs441524
+    d/dt(is_remainder_gs441524) <- q_remainder * Carterial_gs441524 - q_remainder * Cis_remainder_gs441524 - ps_remainder_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524)
+    d/dt(int_remainder_gs441524) <- ps_remainder_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_remainder_gs441524 - Cint_remainder_gs441524 / kp_remainder_gs441524) + cl_remainder_mpn * Cint_remainder_gs441524mp - cl_remainder_nmp * Cint_remainder_gs441524
     d/dt(int_remainder_gs443902) <- cl_remainder_mptn * Cint_remainder_gs441524mp - cl_remainder_tn * Cint_remainder_gs443902
 
     # ---- Skin ----
-    d/dt(is_skin) <- q_skin * Carterial - q_skin * Cis_skin - clin_skin * fu_p * (Cis_skin - Cint_skin / kp_skin)
-    d/dt(int_skin) <- clin_skin * fu_p * (Cis_skin - Cint_skin / kp_skin) - cl_skin_rdva * Cint_skin
+    d/dt(is_skin) <- q_skin * Carterial - q_skin * Cis_skin - ps_skin_ew_iw * fu_plasma * (Cis_skin - Cint_skin / kp_skin)
+    d/dt(int_skin) <- ps_skin_ew_iw * fu_plasma * (Cis_skin - Cint_skin / kp_skin) - cl_skin_rdva * Cint_skin
     d/dt(int_skin_gs704277) <- cl_skin_rdva * Cint_skin - cl_skin_amp * Cint_skin_gs704277
     d/dt(int_skin_gs441524mp) <- cl_skin_amp * Cint_skin_gs704277 + cl_skin_nmp * Cint_skin_gs441524 - (cl_skin_mpn + cl_skin_mptn) * Cint_skin_gs441524mp
-    d/dt(is_skin_gs441524) <- q_skin * Carterial_gs441524 - q_skin * Cis_skin_gs441524 - clin_skin_gs441524 * fu_p_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524)
-    d/dt(int_skin_gs441524) <- clin_skin_gs441524 * fu_p_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524) + cl_skin_mpn * Cint_skin_gs441524mp - cl_skin_nmp * Cint_skin_gs441524
+    d/dt(is_skin_gs441524) <- q_skin * Carterial_gs441524 - q_skin * Cis_skin_gs441524 - ps_skin_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524)
+    d/dt(int_skin_gs441524) <- ps_skin_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_skin_gs441524 - Cint_skin_gs441524 / kp_skin_gs441524) + cl_skin_mpn * Cint_skin_gs441524mp - cl_skin_nmp * Cint_skin_gs441524
     d/dt(int_skin_gs443902) <- cl_skin_mptn * Cint_skin_gs441524mp - cl_skin_tn * Cint_skin_gs443902
 
     # ---- Spleen ----
-    d/dt(is_spleen) <- q_spleen * Carterial - q_spleen * Cis_spleen - clin_spleen * fu_p * (Cis_spleen - Cint_spleen / kp_spleen)
-    d/dt(int_spleen) <- clin_spleen * fu_p * (Cis_spleen - Cint_spleen / kp_spleen) - cl_spleen_rdva * Cint_spleen
+    d/dt(is_spleen) <- q_spleen * Carterial - q_spleen * Cis_spleen - ps_spleen_ew_iw * fu_plasma * (Cis_spleen - Cint_spleen / kp_spleen)
+    d/dt(int_spleen) <- ps_spleen_ew_iw * fu_plasma * (Cis_spleen - Cint_spleen / kp_spleen) - cl_spleen_rdva * Cint_spleen
     d/dt(int_spleen_gs704277) <- cl_spleen_rdva * Cint_spleen - cl_spleen_amp * Cint_spleen_gs704277
     d/dt(int_spleen_gs441524mp) <- cl_spleen_amp * Cint_spleen_gs704277 + cl_spleen_nmp * Cint_spleen_gs441524 - (cl_spleen_mpn + cl_spleen_mptn) * Cint_spleen_gs441524mp
-    d/dt(is_spleen_gs441524) <- q_spleen * Carterial_gs441524 - q_spleen * Cis_spleen_gs441524 - clin_spleen_gs441524 * fu_p_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524)
-    d/dt(int_spleen_gs441524) <- clin_spleen_gs441524 * fu_p_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524) + cl_spleen_mpn * Cint_spleen_gs441524mp - cl_spleen_nmp * Cint_spleen_gs441524
+    d/dt(is_spleen_gs441524) <- q_spleen * Carterial_gs441524 - q_spleen * Cis_spleen_gs441524 - ps_spleen_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524)
+    d/dt(int_spleen_gs441524) <- ps_spleen_ew_iw_gs441524 * fu_plasma_gs441524 * (Cis_spleen_gs441524 - Cint_spleen_gs441524 / kp_spleen_gs441524) + cl_spleen_mpn * Cint_spleen_gs441524mp - cl_spleen_nmp * Cint_spleen_gs441524
     d/dt(int_spleen_gs443902) <- cl_spleen_mptn * Cint_spleen_gs441524mp - cl_spleen_tn * Cint_spleen_gs443902
 
     # ---------------- Micromolar outputs ----------------

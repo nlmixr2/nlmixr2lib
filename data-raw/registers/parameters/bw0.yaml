@@ -14,5 +14,10 @@ example_models:
 notes: 'Bare, linear-scale name for the same reason the register keeps a bare `emax`
   for signed estimates. Distinct from a baseline covariate column such as `WT`: `bw0`
   is an estimated curve parameter, not a measured property of the subject.'
+former_names:
+- name: gw0
+  now: bw0
+  models: 3
+  step: short-names
 gloss: canonical body weight at age 0 of a growth curve
 section: Paper-named mechanistic parameters

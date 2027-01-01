@@ -106,6 +106,8 @@ Kemal_2026_nemtabrutinib_hypertension <- function() {
     notes = "Hypertension is a recognised class effect of BTK inhibitors and was one of the treatment-related events leading to discontinuation in BELLWAVE-001 (1.5%). Kemal 2026 found a significant exposure trend for any-grade hypertension but explicitly NO trend for Grade 3+ hypertension, so only the any-grade endpoint has a published curve and only it is packaged here."
   )
 
+  paper_specific_parameters <- c("logitprob_hypertension")
+
   ini({
     # BOTH values below are DIGITIZED from the fitted curve in the RIGHT
     # panel of Figure 4 (600 dpi trace, 1091 points, tick-mark axis
@@ -117,9 +119,9 @@ Kemal_2026_nemtabrutinib_hypertension <- function() {
     #
     # No random effects and no residual-error parameter: the source fits
     # a fixed-effects logistic regression with glm, one row per patient.
-    logithtn <- -2.3463; label("Logit of the probability of an any-grade hypertension event at Cavg = 0 (unitless)")  # digitized from Figure 4 right panel; intercept of the logit-scale trace
+    logitprob_hypertension <- -2.3463; label("Logit of the probability of an any-grade hypertension event at Cavg = 0 (unitless)")  # digitized from Figure 4 right panel; intercept of the logit-scale trace
 
-    e_css_nemta_logithtn <- 0.0007645; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade hypertension), per ng/mL (1/(ng/mL))")  # digitized from Figure 4 right panel; slope of the logit-scale trace
+    cov_css_nemta_logitprob_hypertension <- 0.0007645; label("Effect of average on-treatment nemtabrutinib concentration on logit(any-grade hypertension), per ng/mL (1/(ng/mL))")  # digitized from Figure 4 right panel; slope of the logit-scale trace
   })
 
   model({
@@ -128,12 +130,12 @@ Kemal_2026_nemtabrutinib_hypertension <- function() {
     # is deliberately no time-on-treatment term - Results 3.5 reports it
     # was not a significant covariate for this endpoint.
     # ----------------------------------------------------------------
-    lphtn <- logithtn + e_css_nemta_logithtn * CSS_NEMTA
+    lphtn <- logitprob_hypertension + cov_css_nemta_logitprob_hypertension * CSS_NEMTA
 
     # phtn is exposed as an output column so the fitted probabilities can
     # be compared against Figure 4 directly, without simulating draws.
     phtn <- expit(lphtn)
 
-    htn ~ dbinom(1, phtn)
+    prob_hypertension ~ dbinom(1, phtn)
   })
 }

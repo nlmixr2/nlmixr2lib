@@ -79,24 +79,24 @@ text.
 | `lq2` (CLd2, L/h) | 199 | 421 | theta5, S1 / S2 |
 | `lvp2` (Vp2, L) | 259 | 449 | theta6, S1 / S2 |
 | `lka` (1/h) | 1.2 | 0.686 | theta7, S1 / S2 |
-| `lka2` (1/h) | 2.12 | 1.34 | theta8, S1 / S2 |
+| `lktr_depot2` (1/h) | 2.12 | 1.34 | theta8, S1 / S2 |
 | `logitfdepot` (Ftot) | 0.244 | 0.293 | theta9, S1 / S2; Equations 9, 10 |
 | `logitfrac` (FS) | 0.802 | 0.622 | theta10, S1 / S2; Equations 11, 12 |
 | `ltlag` (ALAG, h) | 0.15 | 0.124 | theta11, S1 / S2; Equation 15 |
 | `fumin` (fixed) | 0.0997 | 0.0260 | theta12, S1 / S2; Equations 16, 17 |
 | `fumax` (fixed) | 0.259 | 0.194 | theta13, S1 / S2; Equations 16, 18 |
 | `cup50` (mg/L, fixed) | 1.35 | 0.814 | theta14, S1 / S2; Equations 16, 19 |
-| `e_fed_ka2` | 0.445 | 0.513 | theta17, S1 / S2; Equation 8 |
-| `e_fed_fdepot` | 0.763 | 0.802 | theta18, S1 / S2; Equation 9 |
-| `e_fed_ka` | 0.0541 | 0.0525 | theta19, S1 / S2; Equation 7 |
-| `e_alb_cl` (per g/dL) | 0.214 | 0.2 | theta20, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase2_cl` | 0.827 | 0.707 | theta21, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase1_cl` | 0.766 | 0.710 | theta22, S1 / S2 printed as 1 + theta; Equation 1 |
-| `e_phase2_q` | 0.44 | 0.192 | theta23, S1 / S2 printed as 1 + theta; Equation 3 |
-| `e_phase1_q` | 1.12 | 0.788 | theta24, S1 / S2 printed as 1 + theta; Equation 3 |
-| `e_phase2_vp` | 0.985 | 0.28 | theta25, S1 / S2 printed as 1 + theta; Equation 4 |
-| `e_phase1_vp` | 1.75 | 0.889 | theta26, S1 / S2 printed as 1 + theta; Equation 4 |
-| `e_wt_vp` (per kg) | 0.0129 | 0.00637 | theta27, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_fed_ktr_depot2` | 0.445 | 0.513 | theta17, S1 / S2; Equation 8 |
+| `cov_fed_fdepot` | 0.763 | 0.802 | theta18, S1 / S2; Equation 9 |
+| `cov_fed_ka` | 0.0541 | 0.0525 | theta19, S1 / S2; Equation 7 |
+| `cov_alb_cl` (per g/dL) | 0.214 | 0.2 | theta20, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase2_cl` | 0.827 | 0.707 | theta21, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase1_cl` | 0.766 | 0.710 | theta22, S1 / S2 printed as 1 + theta; Equation 1 |
+| `cov_phase2_q` | 0.44 | 0.192 | theta23, S1 / S2 printed as 1 + theta; Equation 3 |
+| `cov_phase1_q` | 1.12 | 0.788 | theta24, S1 / S2 printed as 1 + theta; Equation 3 |
+| `cov_phase2_vp` | 0.985 | 0.28 | theta25, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_phase1_vp` | 1.75 | 0.889 | theta26, S1 / S2 printed as 1 + theta; Equation 4 |
+| `cov_wt_vp` (per kg) | 0.0129 | 0.00637 | theta27, S1 / S2 printed as 1 + theta; Equation 4 |
 | `lkin_elf` (1/h) | 2.71 | n/a | theta28 KELF,in, S1; Figure 2 |
 | `lkout_elf` (1/h) | 0.51 | n/a | theta29 KELF,out, S1; Figure 2 |
 | `lpenratio_elf` | n/a | 3.45 | **back-solved from Table S6** -- S2 prints 2.71; see Errata |
@@ -216,7 +216,7 @@ block below solves the typical Chinese CABP patient (weight 69.38 kg, albumin
 (48-72 h) window on a fine grid.
 
 ```{r typical}
-etas <- c("etalcl", "etalvc", "etalq", "etalvp", "etalka", "etalka2",
+etas <- c("etalcl", "etalvc", "etalq", "etalvp", "etalka", "etalktr_depot2",
           "etalogitfdepot", "etalogitfrac")
 
 typical_events <- events |>
@@ -235,7 +235,7 @@ typical_exposure <- function(mod, label) {
     group_by(arm) |>
     summarise(
       ppb        = label,
-      fAUC_24    = trapz(time, Cu),
+      fAUC_24    = trapz(time, Cc_unbound),
       AUC_ELF_24 = trapz(time, Celf),
       .groups    = "drop"
     )
@@ -350,7 +350,7 @@ bind_rows(
   filter(time >= 48, time <= 72) |>
   group_by(ppb, arm, id) |>
   summarise(
-    `fAUC0-24h,plasma` = trapz(time, Cu),
+    `fAUC0-24h,plasma` = trapz(time, Cc_unbound),
     `AUC0-24h,ELF`     = trapz(time, Celf),
     .groups = "drop"
   ) |>
@@ -371,7 +371,7 @@ bind_rows(
 # PKNCA validation
 
 The model has three outputs of interest -- total plasma (`Cc`, the measured
-quantity), free plasma (`Cu`, the PK/PD driver in plasma) and ELF (`Celf`) --
+quantity), free plasma (`Cc_unbound`, the PK/PD driver in plasma) and ELF (`Celf`) --
 so PKNCA is run once per output. Day 1 is the 0-24 h interval and Day 3 the
 48-72 h interval, matching Supplementary Table S6.
 
@@ -414,10 +414,10 @@ dose_df <- events |>
 
 nca <- list(
   orig_Cc     = nca_for(sim_orig,   "Cc",   dose_df),
-  orig_Cu     = nca_for(sim_orig,   "Cu",   dose_df),
+  orig_Cu     = nca_for(sim_orig,   "Cc_unbound",   dose_df),
   orig_Celf   = nca_for(sim_orig,   "Celf", dose_df),
   higher_Cc   = nca_for(sim_higher, "Cc",   dose_df),
-  higher_Cu   = nca_for(sim_higher, "Cu",   dose_df),
+  higher_Cu   = nca_for(sim_higher, "Cc_unbound",   dose_df),
   higher_Celf = nca_for(sim_higher, "Celf", dose_df)
 )
 ```
@@ -748,7 +748,7 @@ c(
   constants, but Equations 7-9 write each as
   `theta * FAST + theta * theta_fed * FEDD`, i.e. a multiplier on the fasted
   value. The equation form is used. For `ka` the two readings are numerically
-  almost indistinguishable (`1.2 * 0.0541 = 0.065` vs `0.0541`), but for `ka2`
+  almost indistinguishable (`1.2 * 0.0541 = 0.065` vs `0.0541`), but for `ktr_depot2`
   they differ two-fold; steady-state AUC is unaffected either way because food
   enters exposure only through `theta18`.
 - **`kin_elf` / `kout_elf` are not wrapped in `fixed()`.** Bian 2024's Methods

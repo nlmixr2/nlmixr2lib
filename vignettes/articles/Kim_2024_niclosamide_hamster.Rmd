@@ -65,8 +65,8 @@ The same information is available programmatically via
 | `lkp_lung` (Kp) | -- | 0.27 | Equation 1 |
 | `lka` (K A1, 1/h) | 0.042 | 0.04 | fast depot |
 | `lkamax` (K A2, 1/h) | 0.002 | 0.002 | Table S3 prints 0.00; bootstrap median 0.002 used |
-| `lra` (1 / Lambda, 1/h) | 1 / 155.80 | 1 / 164.60 | Weibull time scale |
-| `lgam1` (Gamma) | 7.199 | 22.08 | Weibull shape |
+| `lrate_weibull` (1 / Lambda, 1/h) | 1 / 155.80 | 1 / 164.60 | Weibull time scale |
+| `lshape_weibull` (Gamma) | 7.199 | 22.08 | Weibull shape |
 | `lfdepot2` (F) | 0.430 | 0.42 | fraction to slow depot |
 | `etalvc` | 0.299 | 0.53 | omega^2 |
 | `etalcl` | 0.0233 | 0.16 | omega^2 |
@@ -259,7 +259,8 @@ nominal <- c(0, 0.25, 0.5, 1, 2, 4, 8, 24, 48, 96, 168, 240, 336, 504, 672)
 run_nca <- function(df, conc_col, end_time) {
   conc_df <- df |>
     filter(time %in% nominal, time <= end_time) |>
-    mutate(conc = .data[[conc_col]]) |>
+    # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+    mutate(conc = pmax(.data[[conc_col]], 0)) |>
     filter(!is.na(conc)) |>
     select(id, time, conc, dose_group)
   conc_df <- bind_rows(

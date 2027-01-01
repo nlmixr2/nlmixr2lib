@@ -73,26 +73,34 @@ Clewe_2020_TB_MTP_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs",
+    "lk_fbugs_sbugs_time_slope"
+  )
+
   ini({
     lkgrow <- log(2.61529)
     label("Exponential growth rate of the fast-multiplying state kG (1/day)") # S3 NMcode THETA(1) = 2.61529; Table 2 kG (CFU + MPN) = 2.62, RSE 8
 
-    lkfslin <- log(0.316054)
+    lk_fbugs_sbugs_time_slope <- log(0.316054)
     label("Slope of the time-dependent F->S transfer rate kFSlin (1/day^2)") # S3 NMcode THETA(2) = 0.316054; Table 2 kFSLin (CFU + MPN) = 0.316, RSE 22
 
-    lkfn <- log(1.74671)
+    lk_fbugs_nbugs <- log(1.74671)
     label("First-order F->N transfer rate kFN (1/day)") # S3 NMcode THETA(3) = 1.74671; Table 2 kFN (CFU + MPN) = 1.75, RSE 12
 
-    lksf <- fixed(log(1.81892))
+    lk_sbugs_fbugs <- fixed(log(1.81892))
     label("First-order S->F transfer rate kSF (1/day)") # S3 NMcode THETA(4) = 1.81892 FIX; Table 2 kSF (CFU + MPN) = 1.82, carried from the CFU-only fit
 
-    lksn <- log(0.183026)
+    lk_sbugs_nbugs <- log(0.183026)
     label("First-order S->N transfer rate kSN (1/day)") # S3 NMcode THETA(5) = 0.183026; Table 2 kSN (CFU + MPN) = 0.183, RSE 18
 
-    lkns <- log(0.490188 / 100)
+    lk_nbugs_sbugs <- log(0.490188 / 100)
     label("First-order N->S transfer rate kNS (1/day)") # S3 NMcode THETA(6) = 0.490188, KNS = THETA(6)/100; Table 2 kNS (CFU + MPN) = 0.49 x 10^-2, RSE 16
 
-    lf0 <- fixed(log(558.008))
+    lrbase_fbugs <- fixed(log(558.008))
     label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S3 NMcode THETA(7) = 558.008 FIX; Table 2 F0 = 558, footnote c (from the CFU-only fit)
 
     lrbase <- fixed(log(22528))
@@ -105,36 +113,36 @@ Clewe_2020_TB_MTP_mouse <- function() {
     addSd_log_cfu <- sqrt(0.136238)
     label("Additive residual SD on natural-log CFU, shared with MPN in the source (ln CFU/mL)") # S3 NMcode SIGMA = 0.136238 (variance); sqrt = 0.369 = Table 2 epsilon (CFU + MPN) 36.9
 
-    addSd_log_total_bacteria <- sqrt(0.136238)
+    addSd_log_bacteria_total <- sqrt(0.136238)
     label("Additive residual SD on natural-log total bacterial number (MPN), shared with CFU in the source (ln cells/mL)") # S3 NMcode SIGMA = 0.136238 (variance); same EPS(1) as the CFU observations
   })
 
   model({
     kgrow <- exp(lkgrow)
-    kfslin <- exp(lkfslin)
-    kfn <- exp(lkfn)
-    ksf <- exp(lksf)
-    ksn <- exp(lksn)
-    kns <- exp(lkns)
-    f0 <- exp(lf0)
+    k_fbugs_sbugs_time_slope <- exp(lk_fbugs_sbugs_time_slope)
+    k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
+    k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
+    k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
+    k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
+    rbase_fbugs <- exp(lrbase_fbugs)
     s0 <- exp(lrbase)
 
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- s0
     nbugs(0) <- 0.00001
 
     # Linearly time-dependent F->S transfer, time in days since infection.
-    kfs <- kfslin * t
+    k_fbugs_sbugs <- k_fbugs_sbugs_time_slope * t
 
     # Eqs. 9-11 as coded in S3 NMcode: exponential growth of F
     # (GROWTHFUNC = KG); no N->F transfer.
-    d/dt(fbugs) <- fbugs * kgrow + ksf * sbugs - kfs * fbugs - kfn * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - ksn * sbugs - ksf * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
+    d/dt(fbugs) <- fbugs * kgrow + k_sbugs_fbugs * sbugs - k_fbugs_sbugs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- k_fbugs_sbugs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     log_cfu <- log(fbugs + sbugs)
-    log_total_bacteria <- log(fbugs + sbugs + nbugs)
+    log_bacteria_total <- log(fbugs + sbugs + nbugs)
     log_cfu ~ add(addSd_log_cfu)
-    log_total_bacteria ~ add(addSd_log_total_bacteria)
+    log_bacteria_total ~ add(addSd_log_bacteria_total)
   })
 }

@@ -94,8 +94,8 @@ likewise commented.
 | `Dk` kidney:blood | 40 | 40 | Table 3 |
 | `Hair` blood:air | 20.0 | 20.0 | Table 3 |
 | `kel` metabolism (1/h) | 9 | 728 | Table 3 (human = 9 x (70/0.20)^0.75) |
-| `kon_plasma_protein` / `kso` strong binding (1/h) | 0.4 / 0.07 | - | Table 3 (human Vstrong = 0) |
-| `kwi` / `kwo` weak binding (1/h) | 0.2 / 1.0 | 0.2 / 1.0 | Table 3 |
+| `kon_plasma_protein` / `koff_plasma_protein` strong binding (1/h) | 0.4 / 0.07 | - | Table 3 (human Vstrong = 0) |
+| `kon_plasma_protein_weak` / `koff_plasma_protein_weak` weak binding (1/h) | 0.2 / 1.0 | 0.2 / 1.0 | Table 3 |
 | `Vweak` / `Vstrong` (mL) | 1.0 / 1.0 | 10.4 / 0 | Table 3 |
 | `Qf2/Qf1`, `Vf2/Vf1` | 0.059, 0.73 | 0.059, 0.73 | Table 3 |
 | preload fraction to `Cwk` | 0.05 | 0.008 | Appendix |
@@ -115,7 +115,7 @@ expected conserved total is `1.05 x 1400 = 1470` ug.
 V <- c(Vlung = 14, Vr = 146, Vf1 = 14.2, Vf2 = 0.73 * 14.2, Vl = 8,
        Vgi = 6, Vk = 1.9, Vblood = 8.5, Vweak = 1, Vstrong = 1)
 s_mb <- rxode2::rxSolve(rat, rxode2::et(seq(0, 72, by = 0.5)),
-                        c(DOSE = 1400, dur_iv = 0.1)) |> as.data.frame()
+                        c(dose_d4 = 1400, dur_iv = 0.1)) |> as.data.frame()
 parent <- with(s_mb, Clung * V["Vlung"] + Cr * V["Vr"] + Cf1 * V["Vf1"] +
   Cf2 * V["Vf2"] + Cl * V["Vl"] + Cgi * V["Vgi"] + Ck * V["Vk"] +
   Cai * V["Vblood"] + Cwk * V["Vweak"] + Cstr * V["Vstrong"])
@@ -135,7 +135,7 @@ depot.
 
 ```{r rat-sim}
 tgrid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 72, by = 0.25))))
-rat_sim <- rxode2::rxSolve(rat, rxode2::et(tgrid), c(DOSE = 1400, dur_iv = 0.1)) |>
+rat_sim <- rxode2::rxSolve(rat, rxode2::et(tgrid), c(dose_d4 = 1400, dur_iv = 0.1)) |>
   as.data.frame()
 ```
 
@@ -195,7 +195,7 @@ weakly-bound blood pool. Concentrations are reported in ng/mL.
 
 ```{r human-sim}
 hgrid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 48, by = 0.1))))
-hum_sim <- rxode2::rxSolve(hum, rxode2::et(hgrid), c(DOSE = 11100, inhale_time = 1.0)) |>
+hum_sim <- rxode2::rxSolve(hum, rxode2::et(hgrid), c(dose_d4 = 11100, inhale_time = 1.0)) |>
   as.data.frame()
 ```
 

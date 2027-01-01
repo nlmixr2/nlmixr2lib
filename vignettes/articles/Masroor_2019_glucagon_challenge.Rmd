@@ -115,8 +115,8 @@ Per-parameter provenance is recorded as an in-file comment next to each
 | `lv_liver_interstitial` | Vh (L) | 4.65 | 4.96 | Table 4 |
 | `lkon` | kon (1/pmol/h) | 0.0036 (fixed) | 0.0036 (fixed) | Table 2; Methods; supplement Table 7 footnote |
 | `lkoff` | koff (1/h) | 14.4 (fixed) | 14.4 (fixed) | Table 2; Methods (0.24 1/min) |
-| `lkrec` | krec (1/h) | 0.18 (fixed) | 0.18 (fixed) | Table 2; Methods (0.003 1/min) |
-| `kint_free` | kin' (1/h) | 0 (fixed) | 0 (fixed) | Table 2; Methods (collapsed to zero) |
+| `lk_recycling_gcgr` | krec (1/h) | 0.18 (fixed) | 0.18 (fixed) | Table 2; Methods (0.003 1/min) |
+| `kint_unbound` | kin' (1/h) | 0 (fixed) | 0 (fixed) | Table 2; Methods (collapsed to zero) |
 | `lv_glucose` | VG (L) | 4.44 (fixed) | 4.44 (fixed) | Table 3 |
 | `lv_insulin` | VI (L) | 1.52 (fixed) | 1.52 (fixed) | Table 3 |
 | `lv_glucagon` | VE (L) | 19.6 (fixed) | 19.6 (fixed) | Table 3 (Table 2 prints 9.6; see below) |
@@ -142,7 +142,7 @@ Per-parameter provenance is recorded as an in-file comment next to each
 | `fhgp`, `hgp_base`, `vmax_hgp`, `vmax_ii` | g/L/h |
 | `vmax_id * Ic * Gc / (km_id + Gc)` | g/L/h, so `vmax_id` is 1/h per mU/L |
 | `kon * v_liver_interstitial * GNc` | (1/pmol/h) x L x pmol/L = 1/h |
-| `koff`, `kint`, `krec`, `kint_free`, `kdeg_*` | 1/h |
+| `koff`, `kint`, `k_recycling_gcgr`, `kint_unbound`, `kdeg_*` | 1/h |
 | `d/dt(glucose)` = `v_glucose` x (g/L/h) | g/h |
 | `d/dt(target_gcgr_liver)`, `d/dt(complex_gcgr_liver)` | fraction/h |
 
@@ -161,7 +161,7 @@ challenge_events <- function() {
     rxode2::et(seq(0, 3, by = 0.05), cmt = "glucose")
 }
 
-out_cols <- c("time", "Gc", "Ic", "GNc", "r_free", "r_bound", "r_internal", "fhgp")
+out_cols <- c("time", "Gc", "Ic", "GNc", "r_unbound", "r_bound", "r_internal", "fhgp")
 sim_pre <- rxode2::rxSolve(mod_pre, challenge_events())
 sim_post <- rxode2::rxSolve(mod_post, challenge_events())
 
@@ -185,18 +185,18 @@ sim_6h <- bind_rows(baseline, sim |> select(-time)) |>
 ```{r figure-5, fig.cap = "Replicates Figure 5 of Masroor 2019: model solution with the average before- and after-treatment parameters (Table 4). The dashed line marks the start of the challenge."}
 sim_6h |>
   mutate(re_x10 = 10 * r_bound) |>
-  select(treatment, test_time, Gc, Ic, GNc, r_free, re_x10, r_internal, fhgp) |>
+  select(treatment, test_time, Gc, Ic, GNc, r_unbound, re_x10, r_internal, fhgp) |>
   pivot_longer(-c(treatment, test_time)) |>
   mutate(
     panel = case_when(
       name == "Gc" ~ "G (g/L)",
       name == "Ic" ~ "I (mU/L)",
       name == "GNc" ~ "E (pmol/L)",
-      name %in% c("r_free", "re_x10", "r_internal") ~ "R / Rtot",
+      name %in% c("r_unbound", "re_x10", "r_internal") ~ "R / Rtot",
       name == "fhgp" ~ "Fhgp (g/L/h)"
     ),
     panel = factor(panel, c("G (g/L)", "I (mU/L)", "E (pmol/L)", "R / Rtot", "Fhgp (g/L/h)")),
-    series = recode(name, r_free = "r", re_x10 = "10 re", r_internal = "ri", .default = "model")
+    series = recode(name, r_unbound = "r", re_x10 = "10 re", r_internal = "ri", .default = "model")
   ) |>
   ggplot(aes(test_time, value, colour = series)) +
   geom_line() +
@@ -215,7 +215,7 @@ and the same parameters, so the remaining differences are digitisation error
 
 ```{r figure-5-digitised}
 fig5 <- tribble(
-  ~treatment, ~test_time, ~Gc, ~GNc, ~r_free, ~fhgp,
+  ~treatment, ~test_time, ~Gc, ~GNc, ~r_unbound, ~fhgp,
   "Before treatment", 3.5, 1.660, 35.8, 0.479, 4.15,
   "Before treatment", 4.0, 2.128, 36.8, 0.447, 4.02,
   "Before treatment", 4.5, 2.340, 37.4, 0.415, 3.86,
@@ -227,12 +227,12 @@ fig5 <- tribble(
   "After treatment (400 mg)", 5.0, 1.766, 36.8, 0.415, 3.39,
   "After treatment (400 mg)", 5.5, 1.766, 36.8, 0.404, 3.29
 ) |>
-  pivot_longer(c(Gc, GNc, r_free, fhgp), names_to = "output", values_to = "figure_5")
+  pivot_longer(c(Gc, GNc, r_unbound, fhgp), names_to = "output", values_to = "figure_5")
 
 cmp_fig5 <- sim_6h |>
   mutate(test_time = round(test_time, 2), treatment = as.character(treatment)) |>
-  select(treatment, test_time, Gc, GNc, r_free, fhgp) |>
-  pivot_longer(c(Gc, GNc, r_free, fhgp), names_to = "output", values_to = "model") |>
+  select(treatment, test_time, Gc, GNc, r_unbound, fhgp) |>
+  pivot_longer(c(Gc, GNc, r_unbound, fhgp), names_to = "output", values_to = "model") |>
   inner_join(fig5, by = c("treatment", "test_time", "output")) |>
   mutate(pct_diff = 100 * (model - figure_5) / figure_5)
 
@@ -263,14 +263,14 @@ ss_check <- function(sim, ui) {
   e0 <- s0$GNc
   kon <- exp(p[["lkon"]])
   koff <- exp(p[["lkoff"]])
-  krec <- exp(p[["lkrec"]])
+  k_recycling_gcgr <- exp(p[["lk_recycling_gcgr"]])
   kint <- exp(p[["lkint"]])
   v_liver_interstitial <- exp(p[["lv_liver_interstitial"]])
   consumption <- exp(p[["lvmax_ii"]]) * s0$Gc / (p[["km_ii"]] + s0$Gc) +
     exp(p[["lvmax_id"]]) * s0$Ic * s0$Gc / (exp(p[["lkm_id"]]) + s0$Gc)
-  dr <- -kon * v_liver_interstitial * e0 * s0$r_free + koff * s0$r_bound - p[["kint_free"]] * s0$r_free +
-    krec * (1 - s0$r_free - s0$r_bound)
-  dre <- kon * v_liver_interstitial * e0 * s0$r_free - (koff + kint) * s0$r_bound
+  dr <- -kon * v_liver_interstitial * e0 * s0$r_unbound + koff * s0$r_bound - p[["kint_unbound"]] * s0$r_unbound +
+    k_recycling_gcgr * (1 - s0$r_unbound - s0$r_bound)
+  dre <- kon * v_liver_interstitial * e0 * s0$r_unbound - (koff + kint) * s0$r_bound
   data.frame(
     G0 = s0$Gc, HGP = s0$fhgp, consumption = consumption,
     dr_dt = dr, dre_dt = dre
@@ -348,7 +348,7 @@ receptor fraction falls during the challenge by about 15% before treatment and
 ```{r free-receptor-drop}
 drop_r <- sim |>
   group_by(treatment) |>
-  summarise(r_start = first(r_free), r_end = last(r_free), drop = r_start - r_end)
+  summarise(r_start = first(r_unbound), r_end = last(r_unbound), drop = r_start - r_end)
 knitr::kable(drop_r, digits = 3)
 stopifnot(
   abs(drop_r$drop[drop_r$treatment == "Before treatment"] - 0.15) < 0.02,

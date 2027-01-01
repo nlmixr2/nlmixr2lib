@@ -39,7 +39,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
   # formation (SI1 AMAFQ1 and AMAFBO); all other 16 states are canonical.
   paper_specific_compartments <- c("a_afq1", "a_afbo")
 
-  paper_specific_parameters <- c("fub_blood", "s50_afbo", "s50_afq1")
+  paper_specific_parameters <- c("fu_blood", "s50_afbo", "s50_afq1")
   units <- list(
     time = "h",
     dosing = "umol",
@@ -147,7 +147,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     fvol_blood            <- fixed(0.079)   ; label("Blood volume, fraction of body weight (fraction)")                 # Table S1 (7.9%) / SI1 'VBc = 0.079'
 
     qc_per_kg           <- fixed(15)      ; label("Cardiac output allometric coefficient (L/h/kg^0.74)")              # Table S1 (15) / SI1 'QC = 15*BW^0.74'
-    e_wt_flow           <- fixed(0.74)    ; label("Allometric exponent on cardiac output (unitless)")                 # Table S1 / SI1 'BW^0.74'
+    cov_wt_flow           <- fixed(0.74)    ; label("Allometric exponent on cardiac output (unitless)")                 # Table S1 / SI1 'BW^0.74'
     fq_liver            <- fixed(0.227)   ; label("Liver blood flow, fraction of cardiac output (fraction)")          # Table S1 (22.7%) / SI1 'QLc = 0.227'
     fq_fat              <- fixed(0.052)   ; label("Fat blood flow, fraction of cardiac output (fraction)")            # Table S1 (5.2%) / SI1 'QFc = 0.052'
     fq_kidney           <- fixed(0.175)   ; label("Kidney blood flow, fraction of cardiac output (fraction)")         # Table S1 (17.5%) / SI1 'QKc = 0.175'
@@ -189,7 +189,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     # Physicochemical conversion and protein binding -- Methods Eq. 1 & SI1
     # =====================================================================
     mw            <- fixed(312.27)    ; label("Molecular weight of aflatoxin B1 (g/mol)")                             # SI1 'MW = 312.27'
-    fub_blood     <- fixed(0.16)      ; label("Fraction unbound of AFB1 in blood (fraction)")                         # Methods Eq. 1 'fub,blood = 0.16' (fu,p Predictor)
+    fu_blood     <- fixed(0.16)      ; label("Fraction unbound of AFB1 in blood (fraction)")                         # Methods Eq. 1 'fub,blood = 0.16' (fu,p Predictor)
 
     # No IIV and no residual error: Gilbert-Sandoval et al. (2020) is a
     # deterministic in vitro-in silico PBK model and reports neither.
@@ -206,7 +206,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     v_slowly_perfused  <- fvol_slowly_perfused  * WT
     v_blood            <- fvol_blood            * WT
 
-    qc                 <- qc_per_kg * WT^e_wt_flow
+    qc                 <- qc_per_kg * WT^cov_wt_flow
     q_liver            <- fq_liver            * qc
     q_fat              <- fq_fat              * qc
     q_kidney           <- fq_kidney           * qc
@@ -313,7 +313,7 @@ GilbertSandoval_2020_aflatoxinB1_human_pbpk <- function() {
     Cc_pgml            <- c_blood * mw * 1000
     Cliver             <- c_liver
     Cliver_venous      <- cv_liver
-    Cliver_venous_free <- cv_liver * fub_blood
+    Cliver_venous_unbound <- cv_liver * fu_blood
     Cfat               <- c_fat
     Ckidney            <- c_kidney
     Crapid             <- c_rapidly_perfused

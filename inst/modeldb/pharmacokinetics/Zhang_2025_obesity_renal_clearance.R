@@ -119,8 +119,11 @@ Zhang_2025_obesity_renal_clearance <- function() {
   )
 
   paper_specific_parameters <- c(
-    "hr",
-    "ptcpgk"
+    "heart_rate",
+    "ptcpgk",
+    "bmi_nw",
+    "bind_aag",
+    "ratio_transporter_activity_obese_normal"
   )
 
   population <- list(
@@ -153,7 +156,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # CLint_ATS * PTCPGK * KW is in mL/min, which reproduces Table S2.
     ptcpgk <- fixed(99.4)
     label("Proximal tubule cells per gram kidney, PTCPGK; as printed; see the vignette (cells/g)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
-    hr <- fixed(80)
+    heart_rate <- fixed(80)
     label("Heart rate (beats/min)") # Berton 2022 Table 1: HR truncated normal, mu = 80 (min 60, max 100); heart rate does not change with obesity
     bmi_nw <- fixed(20)
     label("BMI of the normal-weight reference subject for the fu scaling (kg/m^2)") # Methods: normal-weight subject BMI 20 kg/m2; Supplement Eq. 1 PP normal weight
@@ -169,7 +172,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     label("Intrinsic active tubular secretion clearance, CLint_ATS; per mg protein (uL/min/mg)") # Methods: 2 to 500 uL/min/mg protein, 32 equidistant values; 50 is the Fig. 3 intermediate value
     bind_aag <- fixed(0)
     label("Binding protein: 0 = human serum albumin, 1 = alpha-1 acid glycoprotein (unitless)") # Methods: drugs bind exclusively to either HSA or AAG
-    rta <- fixed(1)
+    ratio_transporter_activity_obese_normal <- fixed(1)
     label("Relative transporter activity versus normal weight, rTA (fraction)") # Methods: rTA 20, 50, 100, 150, 200 or 250 percent; Supplement section 2: integrated as fractions
   })
 
@@ -187,7 +190,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # fraction as a fraction, as in the printed GFR equation; this gives
     # the printed cardiac outputs (5.86 to 8.96 L/min).
     blood_wt <- 2.58 + 0.057 * bw - 0.061 * ffat
-    co <- hr * (43.13 + 12.96 * blood_wt) * (0.65 - 0.0018 * BMI) / 1000
+    co <- heart_rate * (43.13 + 12.96 * blood_wt) * (0.65 - 0.0018 * BMI) / 1000
     # Renal blood flow (L/min); the renal share of cardiac output is in percent.
     qr <- (20.57 - 1.76 * SEXF) * co / 100
     hsa <- 47.58 - 0.16 * BMI
@@ -206,7 +209,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     fu <- 1 / (1 + (1 - fu_nw) * pp / (fu_nw * pp_nw))
     bpr <- 1 + hct * (fu * kp_rbc - 1)
     # CLint_sec (mL/min): uL/min/mg protein x PTCPGK x kidney weight in kg.
-    clint_sec <- clint_ats * ptcpgk * kw * rta
+    clint_sec <- clint_ats * ptcpgk * kw * ratio_transporter_activity_obese_normal
 
     # ---- Renal clearance (main text Eqs. 1-5), mL/min ----
     qr_ml <- qr * 1000

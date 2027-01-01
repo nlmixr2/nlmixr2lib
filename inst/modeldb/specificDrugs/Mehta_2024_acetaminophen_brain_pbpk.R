@@ -146,7 +146,7 @@ Mehta_2024_acetaminophen_brain_pbpk <- function() {
     pka <- fixed(9.38); label("Acetaminophen acidic pKa (unitless)") # Table S3, Pka acetaminophen = 9.38 (monoprotic acid)
     bpr <- fixed(1.09); label("Blood:plasma concentration ratio (unitless)") # Table S3, BP Humans acetaminophen = 1.09
     fu <- fixed(0.855); label("Fraction unbound in plasma (fraction)") # Table S3, Fupl Humans acetaminophen = 0.855
-    fu_br <- fixed(0.747); label("Fraction unbound in brain mass (fraction)") # Table S3, Fubm Humans acetaminophen = 0.747
+    fu_brain <- fixed(0.747); label("Fraction unbound in brain mass (fraction)") # Table S3, Fubm Humans acetaminophen = 0.747
     fu_csf <- fixed(1); label("Fraction unbound in cranial CSF (fraction)") # Table S3, Fuccsf acetaminophen = 1 (assumed)
 
     # ---- Brain barrier permeability-surface-area products (Table 3, Table S3).
@@ -274,7 +274,7 @@ Mehta_2024_acetaminophen_brain_pbpk <- function() {
     # Clearance and brain transfer.
     # =====================================================================
     cl <- exp(lcl + etalcl)
-    fu_bb <- fu / bpr
+    fu_brain_blood <- fu / bpr
     ps_bbb <- exp(lps_bbb)
     psc <- f_ps_blood_csf_barrier * ps_bbb
     ps_brain_csf <- exp(lps_brain_csf)
@@ -327,11 +327,11 @@ Mehta_2024_acetaminophen_brain_pbpk <- function() {
     d/dt(liver) <- q_ha * c_art + q_gut * c_gu / kp_gut * bpr + q_spleen * c_sp / kp_spleen * bpr -
       q_liver * c_li / kp_liver * bpr
     # 4Brain model (Fig 3): brain blood, brain mass, cranial and spinal CSF
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb * (fu_br * c_bm - fu_bb * c_bb) +
-      psc * (fu_csf * c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
-    d/dt(brain) <- ps_bbb * (fu_bb * c_bb - fu_br * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_br * c_bm) -
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb * (fu_brain * c_bm - fu_brain_blood * c_bb) +
+      psc * (fu_csf * c_ccsf - fu_brain_blood * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf
+    d/dt(brain) <- ps_bbb * (fu_brain_blood * c_bb - fu_brain * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_brain * c_bm) -
       q_bulk * c_bm
-    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_brain * c_bm - fu_csf * c_ccsf) + psc * (fu_brain_blood * c_bb - fu_csf * c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 

@@ -34,7 +34,7 @@ Bertrand_2011_S33138 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("logitfp")
+  paper_specific_parameters <- c("logitf_absorbed_parent")
 
   compartmentData <- list(
     depot = list(analyte = "S33138", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -121,14 +121,14 @@ Bertrand_2011_S33138 <- function() {
     # population typical value is fixed.
     lfdepot      <- fixed(log(1.00));        label("Bioavailability f (fraction)")                                    # Table IV f = 1.00 (fixed, no RSE)
 
-    # Linear dose effect on f (Eq. 1): f(Dose) = f_pop * exp(e_dose_fdepot *
+    # Linear dose effect on f (Eq. 1): f(Dose) = f_pop * exp(cov_dose_fdepot *
     # (DOSE - 10)), with DOSE in mg and 10 mg the reference. Source-paper
     # Table IV labels the units of beta_f,D as 'nmol-1' but the Results
     # numerical predictions ('f* was 10% higher for a 5 mg dose and 19% lower
     # for a 20 mg dose') match beta_f,D = -0.02 mg-1 to within rounding; the
     # 'nmol-1' label is interpreted as a paper typo for 'mg-1'. See vignette
     # Errata for the unit-correction rationale.
-    e_dose_fdepot <- -0.02;                  label("Linear dose effect on log(f) per mg (1/mg)")                                # Table IV beta_f,D = -0.02 (RSE 24%); unit corrected from 'nmol-1' to 'mg-1'
+    cov_dose_fdepot <- -0.02;                  label("Linear dose effect on log(f) per mg (1/mg)")                                # Table IV beta_f,D = -0.02 (RSE 24%); unit corrected from 'nmol-1' to 'mg-1'
 
     # Logit-transformed parent presystemic fraction Fp ('fraction of parent
     # reaching systemic circulation after absorption'). Methods 'a logit
@@ -136,18 +136,18 @@ Bertrand_2011_S33138 <- function() {
     # (paper Results: 'between-subject variance was found to improve BIC for
     # all parameters except the fraction of dose that escaped first-pass
     # effect (Fp*), CLmp*, and CLpm*').
-    logitfp      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (unitless)")                  # Table IV Fp = 0.87 (RSE 2%)
+    logitf_absorbed_parent      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (unitless)")                  # Table IV Fp = 0.87 (RSE 2%)
 
     # Linear dose effect on logit(Fp) (Eq. 2): logit(Fp(Dose)) = logit(Fp_pop)
-    # + e_dose_fp * (DOSE - 10). Same unit interpretation (mg-1, not nmol-1
-    # as labelled in Table IV) as e_dose_fdepot. The paper Results predict
+    # + cov_dose_fp * (DOSE - 10). Same unit interpretation (mg-1, not nmol-1
+    # as labelled in Table IV) as cov_dose_fdepot. The paper Results predict
     # 'Fp* was 22% higher for a 5 mg dose and 33% lower for a 20 mg dose';
     # the logit-additive form encoded here produces a smaller change
     # (~3.4% at 5 mg) than the Results paragraph implies, suggesting the
     # paper computed the Results percentages from a multiplicative-
     # exponential form (Fp = Fp_pop * exp(beta * (Dose-10))) that violates
     # the Fp <= 1 constraint at the 5 mg dose. See vignette Errata.
-    e_dose_fp    <- -0.06;                   label("Linear dose effect on logit(Fp) per mg (1/mg)")                            # Table IV beta_Fp,D = -0.06 (RSE 27%); unit corrected from 'nmol-1' to 'mg-1'
+    cov_dose_f_absorbed_parent    <- -0.06;                   label("Linear dose effect on logit(Fp) per mg (1/mg)")                            # Table IV beta_Fp,D = -0.06 (RSE 27%); unit corrected from 'nmol-1' to 'mg-1'
 
     # Parent S33138 clearance via other pathways (CLpo). Paper-mechanistic
     # clearance distinct from canonical `lcl` because the parent has two
@@ -168,12 +168,12 @@ Bertrand_2011_S33138 <- function() {
     # Results 'The genetic effect analysis indicated that CLmo* was decreased
     # by 34% (p value = 0.015, Wald test by permutation) in CYP2D6 PM
     # patients.'
-    e_cyp2d6_pm_cl_other_metabolite <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (unitless)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
+    cov_cyp2d6_pm_cl_other_metabolite <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (unitless)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
 
     # Metabolite S35424 back-transformation to parent clearance (CLmp). The
     # back-transformation flux is the mechanism that drives the long
     # terminal half-life of the parent observed in this study (Discussion).
-    lclmp        <- log(0.09);               label("Metabolite back-transformation clearance CLmp (L/h)")                       # Table IV CLmp = 0.09 (RSE 12%)
+    lcl_s35424_to_parent        <- log(0.09);               label("Metabolite back-transformation clearance CLmp (L/h)")                       # Table IV CLmp = 0.09 (RSE 12%)
 
     # Between-subject variability. Source paper reports the standard
     # deviation of the log-normal (exponential / logit) random effect;
@@ -207,7 +207,7 @@ Bertrand_2011_S33138 <- function() {
     # externally when building the dosing dataset (see vignette).
     # ---------------------------------------------------------------
     dose_eff <- DOSE - 10
-    cyp_eff  <- e_cyp2d6_pm_cl_other_metabolite * CYP2D6_PM
+    cyp_eff  <- cov_cyp2d6_pm_cl_other_metabolite * CYP2D6_PM
 
     # ---------------------------------------------------------------
     # Individual parameters. Exponential / logit transforms match the
@@ -218,12 +218,12 @@ Bertrand_2011_S33138 <- function() {
     # ---------------------------------------------------------------
     ka        <- exp(lka     + etalka)
     vc        <- exp(lvc     + etalvc)
-    f_bio     <- exp(lfdepot + etalfdepot + e_dose_fdepot * dose_eff)
-    fp        <- expit(logitfp           + e_dose_fp     * dose_eff)
+    f_bio     <- exp(lfdepot + etalfdepot + cov_dose_fdepot * dose_eff)
+    f_absorbed_parent        <- expit(logitf_absorbed_parent           + cov_dose_f_absorbed_parent     * dose_eff)
     cl_other_parent      <- exp(lcl_other_parent   + etalcl_other_parent)
     cl_form      <- exp(lcl_form)
     cl_other_metabolite      <- exp(lcl_other_metabolite   + etalcl_other_metabolite  + cyp_eff)
-    clmp      <- exp(lclmp)
+    cl_s35424_to_parent      <- exp(lcl_s35424_to_parent)
 
     # ---------------------------------------------------------------
     # First-order rate constants. With Vm = Vp = V, the four
@@ -233,7 +233,7 @@ Bertrand_2011_S33138 <- function() {
     kpo <- cl_other_parent / vc
     kpm <- cl_form / vc
     kmo <- cl_other_metabolite / vc
-    kmp <- clmp / vc
+    kmp <- cl_s35424_to_parent / vc
 
     # ---------------------------------------------------------------
     # ODE system. The final selected model (Fig. 2 right-most panel)
@@ -248,8 +248,8 @@ Bertrand_2011_S33138 <- function() {
     # bioavailability hook); central and central_s35424 in nmol.
     # ---------------------------------------------------------------
     d/dt(depot)           <- -ka * depot
-    d/dt(central)         <-  ka * fp       * depot - (kpo + kpm) * central       + kmp * central_s35424
-    d/dt(central_s35424)  <-  ka * (1 - fp) * depot - (kmo + kmp) * central_s35424 + kpm * central
+    d/dt(central)         <-  ka * f_absorbed_parent       * depot - (kpo + kpm) * central       + kmp * central_s35424
+    d/dt(central_s35424)  <-  ka * (1 - f_absorbed_parent) * depot - (kmo + kmp) * central_s35424 + kpm * central
 
     # Bioavailability hook. f_bio is the paper's `f` (population typical
     # value fixed at 1, with exponential IIV and a linear dose effect).

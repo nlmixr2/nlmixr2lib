@@ -63,7 +63,7 @@ every Table 3 CV% as `100 * sqrt(variance)`.
 | `lmtt` | log(3.39) h | Table 3 'MTT'; S2 `$THETA(7)` |
 | `lntr` | log(1.58) | Table 3 'Ntrans'; S2 `$THETA(8)` |
 | `lfdepot` | fixed(log(0.23)) | Table 3 'F (fixed)'; S2 `$THETA(6)` FIX |
-| `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, fixed 1 | Methods 2.6; S2 `$PK` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | fixed 0.75, fixed 1 | Methods 2.6; S2 `$PK` |
 | `etalcl` | 0.116 | Table 3 34%; S2 `$OMEGA` |
 | `etalvc` | 1.99 | Table 3 141%; S2 `$OMEGA` |
 | `etalq` | 0.0571 | Table 3 24%; S2 `$OMEGA` |

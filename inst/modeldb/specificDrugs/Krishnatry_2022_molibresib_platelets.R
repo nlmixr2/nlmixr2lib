@@ -202,9 +202,9 @@ Krishnatry_2022_molibresib_platelets <- function() {
     label("GSK3529246 intercompartmental clearance mQ1 (L/h)") # Krishnatry 2021 Table 3 mQ1 5.63 L/h
     lvp_gsk3529246 <- fixed(log(140))
     label("GSK3529246 peripheral volume mV2/F (L)") # Krishnatry 2021 Table 3 mV2/F 140 L
-    e_wt_vc <- fixed(0.717)
+    cov_wt_vc <- fixed(0.717)
     label("Power exponent of body weight on V1/F and mV1/F, normalised at 70 kg (unitless)") # Krishnatry 2021 Table 3 'WT on V1/F and mV1/F' 0.717
-    e_ast_cl_gsk3529246 <- fixed(-0.194)
+    cov_ast_cl_gsk3529246 <- fixed(-0.194)
     label("Power exponent of AST on GSK3529246 clearance, normalised at 28 U/L (unitless)") # Krishnatry 2021 Table 3 'AST on mCL/F' -0.194; Krishnatry 2022 Text S1 POWAST=-0.194
 
     etalka ~ fixed(1.65) # Krishnatry 2021 Table 3 omega2 ka 1.65
@@ -224,21 +224,21 @@ Krishnatry_2022_molibresib_platelets <- function() {
     label("Baseline platelet count BASE (10^9/L)") # Table 3b 'Baseline platelets' BSLN 257 (95% CI 244-271)
     lktr <- log(0.0347)
     label("Platelet maturation rate constant ktr = kprol (1/h)") # Table 3b 'Maturation rate' ktr 0.0347 /h (95% CI 0.0331-0.0365); MTT = 4/ktr = 115 h (Results)
-    lgamma <- log(0.157)
+    lpow_feedback <- log(0.157)
     label("Feedback power gamma on (BASE / circ) for the reference tumour types (unitless)") # Table 3b 'Feedback power term' gamma 0.157 (95% CI 0.137-0.179)
     lec50 <- log(4.85)
     label("Total active moiety concentration at half-maximal inhibition of proliferation EC50 (umol/L)") # Table 3b 'Drug effect EC50' 4.85 uM (95% CI 4.22-5.56); Text S1 '$THETA (-15,1.57) ; EC50; nM; LOG' -- the unit tag 'nM' contradicts Table 3 and the umol/L PK, see vignette
     lemax <- fixed(-0.001)
     label("Maximal fractional inhibition of proliferation Emax, log scale (unitless)") # Text S1 '$THETA -0.001 FIX ; EMAX; -; LOG', EMAX = EXP(-0.001) = 0.999; Table 2a Run 209 'Emax fixed to 1'
-    e_tumtp_gist_gamma <- 0.370
+    cov_tumtp_gist_pow_feedback <- 0.370
     label("Fractional change in gamma for gastrointestinal stromal tumour (unitless)") # Table 3b 'Feedback GIST' 0.370 (RSE 41.3%, 95% CI 0.0707-0.67); Text S1 COVCAN_FB = (1+THETA(6))
-    e_tumtp_nut_hrpc_gamma <- -0.306
+    cov_tumtp_nut_hrpc_pow_feedback <- -0.306
     label("Fractional change in gamma for NUT carcinoma or prostate cancer (unitless)") # Table 3b 'Feedback NC, prostate' -0.306 (RSE 24.7%, 95% CI -0.454 to -0.158); Text S1 COVCAN_FB = (1+THETA(7))
 
     # Table 3b reports omega^2; CV% = 100*sqrt(omega^2) per its footnote.
     etalrbase ~ 0.121 # Table 3b omega2 baseline 0.121 (CV 34.8%)
     etalktr ~ 0.0171 # Table 3b omega2 ktr 0.0171 (CV 13.1%)
-    etalgamma ~ 0.218 # Table 3b omega2 gamma 0.218 (CV 46.7%)
+    etalpow_feedback ~ 0.218 # Table 3b omega2 gamma 0.218 (CV 46.7%)
     etalec50 ~ 0.383 # Table 3b omega2 EC50 0.383 (CV 61.9%)
 
     # Text S1 $ERROR: IPRED = LOG(A(13)), Y = IPRED + EPS(1), so sigma is
@@ -249,12 +249,12 @@ Krishnatry_2022_molibresib_platelets <- function() {
 
   model({
     # ---------------- PK layer (Krishnatry 2021) ----------------
-    cov_wt_vc <- (WT / 70)^e_wt_vc
-    cov_ast_cl_gsk3529246 <- (AST / 28)^e_ast_cl_gsk3529246
+    mult_wt_vc <- (WT / 70)^cov_wt_vc
+    mult_ast_cl_gsk3529246 <- (AST / 28)^cov_ast_cl_gsk3529246
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * cov_wt_vc
+    vc <- exp(lvc + etalvc) * mult_wt_vc
     q_liver <- exp(lq_liver)
     v_liver <- exp(lv_liver)
     q <- exp(lq)
@@ -265,8 +265,8 @@ Krishnatry_2022_molibresib_platelets <- function() {
     kout <- kin
 
     ktr_gsk3529246 <- exp(lktr_gsk3529246 + etalktr_gsk3529246)
-    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * cov_ast_cl_gsk3529246
-    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * cov_wt_vc
+    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * mult_ast_cl_gsk3529246
+    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * mult_wt_vc
     q_gsk3529246 <- exp(lq_gsk3529246)
     vp_gsk3529246 <- exp(lvp_gsk3529246)
 
@@ -305,18 +305,18 @@ Krishnatry_2022_molibresib_platelets <- function() {
     # Text S1: COVCAN_FB = 1, (1+THETA(6)) if CANCER = 3 (GIST),
     # (1+THETA(7)) if CANCER >= 7 (NUT carcinoma, prostate).
     tumtp_nut_hrpc <- TUMTP_NUT + TUMTP_HRPC
-    cov_tumtp_gamma <- 1 + e_tumtp_gist_gamma * TUMTP_GIST + e_tumtp_nut_hrpc_gamma * tumtp_nut_hrpc
+    cov_tumtp_pow_feedback <- 1 + cov_tumtp_gist_pow_feedback * TUMTP_GIST + cov_tumtp_nut_hrpc_pow_feedback * tumtp_nut_hrpc
 
     rbase <- exp(lrbase + etalrbase)
     ktr <- exp(lktr + etalktr)
-    gamma <- cov_tumtp_gamma * exp(lgamma + etalgamma)
+    pow_feedback <- cov_tumtp_pow_feedback * exp(lpow_feedback + etalpow_feedback)
     ec50 <- exp(lec50 + etalec50)
     emax <- exp(lemax)
 
     # Total active moiety (umol/L): EFFCONC = A(4)/V + A(7)/MV
     ctam <- Cc + Cc_gsk3529246
     edrug <- emax * ctam / (ec50 + ctam)
-    feedback <- (rbase / circ)^gamma
+    feedback <- (rbase / circ)^pow_feedback
 
     prol(0) <- rbase
     transit1(0) <- rbase

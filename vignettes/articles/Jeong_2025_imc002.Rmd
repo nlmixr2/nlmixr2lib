@@ -91,13 +91,13 @@ in `inst/modeldb/specificDrugs/Jeong_2025_imc002.R`. Collected here for review.
 | `lksyn` (Ksyn) | 0.0027 umol/L/h | Table 2, RSE 8%; Data S1 `$THETA` 2 |
 | `lkdeg` (Kdeg) | 0.0213 1/h, fixed | Table 2 (starred); sec. 3.2, from CD47 half-life (ref. 14); Data S1 `$THETA` 3 FIX |
 | `lkd` (KD,CD47) | 0.046 umol/L, fixed | Table 2 (starred); sec. 3.2, in-house binding; Data S1 `$THETA` 4 FIX |
-| `lk2` (Koff) | 90.4 1/h, fixed | Table 2 (starred); sec. 3.2, in-house binding; Data S1 `$THETA` 5 FIX |
+| `lkoff` (Koff) | 90.4 1/h, fixed | Table 2 (starred); sec. 3.2, in-house binding; Data S1 `$THETA` 5 FIX |
 | `lcl` (CL) | 0.0115 L/h | Table 2, RSE 12%; Data S1 `$THETA` 6 |
 | `lvp` (Vp) | 85.1 L | Table 2, RSE 18%; Data S1 `$THETA` 7 |
 | `lkup` (Kup) | 0.0097 1/h | Table 2, RSE 5%; Data S1 `$THETA` 8 |
 | `lkss` (KD,FcRn) | 0.117 umol/L, fixed | Table 2 (starred); Data S1 `$THETA` 9 FIX ("KSS1") |
 | `lc_fcrn_t` (Rtot,FcRn) | 0.291 umol/L, fixed | Table 2 (starred); sec. 3.2, from Li 2018 (ref. 15); Data S1 `$THETA` 10 FIX |
-| `lkrec` (Krec) | 0.0142 1/h | Table 2, RSE 11%; Data S1 `$THETA` 11 |
+| `lk_recycling_fcrn` (Krec) | 0.0142 1/h | Table 2, RSE 11%; Data S1 `$THETA` 11 |
 | `lkint` (Kel,D-R complex) | 0.0188 1/h | Table 2, RSE 13%; Data S1 `$THETA` 12 |
 | `expSd` | 0.119 log units | Table 2 row "Proportional error", RSE 9%; Data S1 `$THETA` 13 |
 | IIV variances | 0.037 (Vc), 0.319 (CL) | Table 2 "Interindividual variability" rows |

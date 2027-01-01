@@ -71,7 +71,7 @@ Courlet_2023_cabamiquine_pk <- function() {
       notes = paste(
         "Per-subject single oral dose. Enters the model as an empirical",
         "power effect on the apparent central volume,",
-        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^e_dose_vc, which the",
+        "V2/F = 2363 * (WT/70)^1 * DOSE_CABAMIQUINE_MG^cov_dose_vc, which the",
         "authors introduced to describe the observed greater-than-dose-",
         "proportional exposure (Results 'Population PK modeling': 'it was",
         "ultimately necessary to include an empirical covariate effect of",
@@ -156,9 +156,9 @@ Courlet_2023_cabamiquine_pk <- function() {
     # drug from central into the recycling (bile) compartment continuously;
     # kg1 releases it back into the absorption depot, gated on the depot
     # emptying time MTIME. Both rate constants were fixed during estimation.
-    lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
+    lk_central_gallbladder   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
     lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
-    lmtime <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
+    lt_ehc <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
 
     # Relative oral bioavailability is anchored at F = 1 because CL and the
     # volumes are reported as apparent (CL/F, V/F) values; only its IIV was
@@ -172,15 +172,15 @@ Courlet_2023_cabamiquine_pk <- function() {
     # Fixed allometric exponents, applied to the apparent clearances and the
     # apparent volumes. The paper does not state the reference weight; the
     # conventional 70 kg is used (see vignette Assumptions and deviations).
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
-    e_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL/F, Q2/F and Q3/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on CL/F = 0.75 Fixed', 'Weight on Q2/F = 0.75 Fixed', 'Weight on Q3/F = 0.75 Fixed'
+    cov_wt_vc   <- fixed(1);    label("Allometric exponent on V2/F, V3/F and V4/F with body weight (unitless)")     # Suppl. Material 1 rows 'Weight on V2/F = 1 Fixed', 'Weight on V3/F = 1 Fixed', 'Weight on V4/F = 1 Fixed'
 
     # Empirical dose effect on the apparent central volume. The main text
     # quotes -0.530 for this coefficient; Supplementary Material 1 -- the
     # parameter table of record, and the artefact the main text points the
     # reader to -- reports -0.50 with RSE 5.18%. The supplement value is
     # used; the conflict is recorded in the vignette Errata.
-    e_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
+    cov_dose_vc <- -0.50;       label("Power exponent of administered dose on V2/F (unitless)")                     # Suppl. Material 1 row 'Dose on V2/F = -0.50 (RSE 5.18%)'
 
     # =========================================================================
     # Inter-individual variability. Supplementary Material 1 reports IIV as
@@ -191,7 +191,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     etalcl     ~ log(1 + 0.27^2)  # Suppl. Material 1 'IIV on CL/F = 27%'
     etalvc     ~ 0.06062  # Suppl. Material 1 'IIV on V2/F = 25%'  -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalka     ~ log(1 + 3.4^2)  # Suppl. Material 1 'IIV on ka = 340%'
-    etalkbm    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
+    etalk_central_gallbladder    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
     etalktr    ~ 0.06062  # Suppl. Material 1 'IIV on ktr = 25%'   -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalmtt    ~ log(1 + 1.1^2)  # Suppl. Material 1 'IIV on MTT = 110%'
     etalfdepot ~ log(1 + 0.23^2)  # Suppl. Material 1 'IIV on F = 23%'
@@ -210,24 +210,24 @@ Courlet_2023_cabamiquine_pk <- function() {
     #    apparent clearances (exponent 0.75) and the apparent volumes
     #    (exponent 1); the empirical dose power term applies to V2/F only.
     # =========================================================================
-    allcl <- (WT / 70)^e_wt_cl
-    allv  <- (WT / 70)^e_wt_vc
+    allcl <- (WT / 70)^cov_wt_cl
+    allv  <- (WT / 70)^cov_wt_vc
 
     cl    <- exp(lcl + etalcl) * allcl
     q     <- exp(lq)           * allcl
     q2    <- exp(lq2)          * allcl
-    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^e_dose_vc
+    vc    <- exp(lvc + etalvc) * allv * DOSE_CABAMIQUINE_MG^cov_dose_vc
     vp    <- exp(lvp)          * allv
     vp2   <- exp(lvp2)         * allv
 
     ka     <- exp(lka  + etalka)
     ktr    <- exp(lktr + etalktr)
     mtt    <- exp(lmtt + etalmtt)
-    kbm    <- exp(lkbm + etalkbm)
+    k_central_gallbladder    <- exp(lk_central_gallbladder + etalk_central_gallbladder)
     kehc   <- exp(lkehc)
     # Bare name is tmtime, not mtime: `mtime` is a reserved rxode2 keyword
     # (the modeled-event-time function) and cannot be used as a variable.
-    tmtime <- exp(lmtime)
+    tmtime <- exp(lt_ehc)
     fdepot <- exp(lfdepot + etalfdepot)
 
     # Number of transit compartments implied by the Savic parameterisation,
@@ -291,10 +291,10 @@ Courlet_2023_cabamiquine_pk <- function() {
                             cl * central / vc -
                             q  * central / vc + q  * peripheral1 / vp -
                             q2 * central / vc + q2 * peripheral2 / vp2 -
-                            kbm * central
+                            k_central_gallbladder * central
     d/dt(peripheral1) <-  q  * central / vc - q  * peripheral1 / vp
     d/dt(peripheral2) <-  q2 * central / vc - q2 * peripheral2 / vp2
-    d/dt(gallbladder) <-  kbm * central - gate * kehc * gallbladder
+    d/dt(gallbladder) <-  k_central_gallbladder * central - gate * kehc * gallbladder
 
     # 4. The bolus into depot is suppressed; the transit chain above delivers
     #    the whole dose (scaled by the individual bioavailability fdepot).

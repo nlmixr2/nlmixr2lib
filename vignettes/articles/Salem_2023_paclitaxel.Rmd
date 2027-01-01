@@ -60,17 +60,17 @@ more digits than Table S1.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` (paclitaxel Vc) | 12.8 L, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvp2`, `e_bsa_vp2` (paclitaxel Vp) | 252 L x (BSA/1.8)^1.17, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lq2`, `e_bsa_q2` (paclitaxel Q) | 20.1 L/h x (BSA/1.8)^0.724, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvmax`, `e_sexm_vmax`, `e_bsa_vmax`, `e_tbili_vmax`, `e_age_vmax` (VMEL) | 37.4 umol/h x 1.2^SEX x (BSA/1.8)^0.842 x (BILI/7)^-0.167 x (AGE/56)^-0.352, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvp2`, `cov_bsa_vp2` (paclitaxel Vp) | 252 L x (BSA/1.8)^1.17, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lq2`, `cov_bsa_q2` (paclitaxel Q) | 20.1 L/h x (BSA/1.8)^0.724, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvmax`, `cov_sexm_vmax`, `cov_bsa_vmax`, `cov_tbili_vmax`, `cov_age_vmax` (VMEL) | 37.4 umol/h x 1.2^SEX x (BSA/1.8)^0.842 x (BILI/7)^-0.167 x (AGE/56)^-0.352, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lkm` (KMEL) | 0.53 umol/L, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvmtr`, `e_sexm_vmtr`, `e_bsa_vmtr` (VMTR) | 169 umol/h x 1.2^SEX x (BSA/1.8)^0.911, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lkmtr`, `e_sexm_kmtr` (KMTR) | 0.83 umol/L x 2.11^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lk21`, `e_sexm_k21` (K21) | 1.15 1/h x 0.893^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvmax_peripheral1`, `cov_sexm_vmax_peripheral1`, `cov_bsa_vmax_peripheral1` (VMTR) | 169 umol/h x 1.2^SEX x (BSA/1.8)^0.911, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lkm_peripheral1`, `cov_sexm_km_peripheral1` (KMTR) | 0.83 umol/L x 2.11^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lk21`, `cov_sexm_k21` (K21) | 1.15 1/h x 0.893^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lcl_carboplatin`, `lvc_carboplatin`, `lq_carboplatin`, `lvp_carboplatin` | 7.38 L/h, 11.9 L, 90.5 L/h, 8.23 L, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lcirc0` | 6.2787 x 10^9/L | Appendix S1 estimate; Table S1 (6.3, RSE 3%) |
 | `lmtt` | 143.71 h | Appendix S1 estimate; Table S1 (143.7, RSE 3%) |
-| `gamma` | 0.19585 | Appendix S1 estimate; Table S1 (0.2, RSE 6%) |
+| `pow_feedback` | 0.19585 | Appendix S1 estimate; Table S1 (0.2, RSE 6%) |
 | `lslope` | 5.8194 L/umol | Appendix S1 estimate; Table S1 (5.8, RSE 5.1%) |
 | `lslope_carboplatin` | 0.0058817 L/mg | Appendix S1 estimate; Table S1 (0.006, RSE 34.2%); unit see Assumptions |
 | `etalcirc0`, `etalmtt`, `etalslope` | 0.23317, 0.031576, 0.11131 | Appendix S1 Omega_1 (variances); Table S1 48.3, 17.7, 33.3 %CV |
@@ -411,7 +411,7 @@ was used. The typical nadirs under both parameter sets:
 ```{r literature-pd, message = FALSE}
 mod_lit <- mod_typ |>
   rxode2::ini(
-    lcirc0 = log(4.35), lmtt = log(141), gamma = 0.26,
+    lcirc0 = log(4.35), lmtt = log(141), pow_feedback = 0.26,
     lslope = log(2.08), lslope_carboplatin = log(0.00162)
   )
 lit_tab <- tibble(

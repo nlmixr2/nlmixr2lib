@@ -80,7 +80,70 @@ Lin_2022_aducanumab_qsp <- function() {
     "mab_aolig_fcr_bisf",
     "mab_aplaq_fcr_bisf"
   )
-  paper_specific_parameters <- c("lkcleave")
+  paper_specific_parameters <- c(
+    "lk_cleavage_bace",
+    "lkclearapp",
+    "lksynthapp_plasma",
+    "lksynthapp_bisf",
+    "lkclearbace",
+    "lksynthbace_plasma",
+    "lksynthbace_bisf",
+    "lkclearbaces",
+    "lkcleargamma",
+    "lksynthgamma_plasma",
+    "lksynthgamma_bisf",
+    "lkonpp",
+    "lkoffbace",
+    "lkcatbace",
+    "lkoffgamma",
+    "lkcatgamma",
+    "lkclearabeta_plasma",
+    "lkclearaolig_plasma",
+    "lkclearabeta_bisf",
+    "lkclearaolig_bisf",
+    "lkclearaplaq",
+    "lk_abeta_aolig",
+    "lkg2m_plasma",
+    "lkg2m_csf",
+    "lkg2m_bisf",
+    "lk_aolig_aplaq",
+    "lkp2g_bisf",
+    "lk13abeta",
+    "lk31abeta",
+    "lk13aolig",
+    "lk31aolig",
+    "lk13bace",
+    "lk31bace",
+    "lk13mab",
+    "lk31mab",
+    "lk13mix",
+    "lk31mix",
+    "lk14abeta",
+    "lk41abeta",
+    "lk14aolig",
+    "lk41aolig",
+    "lk14bace",
+    "lk41bace",
+    "lk14mab",
+    "lk41mab",
+    "lk14mix",
+    "lk41mix",
+    "lk43abeta",
+    "lk43aolig",
+    "lk43bace",
+    "lk43mab",
+    "lk43mix",
+    "lkclearmab",
+    "lkoffma0",
+    "lkoffma1",
+    "lkonpd",
+    "lkoffma2",
+    "lkclearfcr",
+    "lksynthfcr_bisf",
+    "lkonpf",
+    "lkoffpf",
+    "lkcatadcp"
+  )
 
   units <- list(
     time = "day",
@@ -354,7 +417,7 @@ Lin_2022_aducanumab_qsp <- function() {
     # gives (kclearBACE + kcleave) * BACE = 1.08306e-3.
     lksynthbace_plasma <- log(1.08306e-03 * 86400); label("BACE synthesis rate in plasma ksynthBACE_plasma (nmol/day)") # Code 0.0011 nmol/s (display-rounded); Table S2 1.10e-3 'Fitted'; value back-solved from S3 steady state
     lksynthbace_bisf <- log(1.0365e-04 * 86400); label("BACE synthesis rate in brain ISF ksynthBACE_bisf (nmol/day)") # Code 1.0365e-04 nmol/s; Table S2 1.04e-04 'Fitted'
-    lkcleave <- log(2.0e-07 * 86400); label("Cleavage of BACE to soluble BACE kcleave (1/day)") # Code 2.0000e-07 /s; Table S2 2.00e-7 'Fitted to BACEs data'
+    lk_cleavage_bace <- log(2.0e-07 * 86400); label("Cleavage of BACE to soluble BACE kcleave (1/day)") # Code 2.0000e-07 /s; Table S2 2.00e-7 'Fitted to BACEs data'
     lkclearbaces <- log(6.4180e-05 * 86400); label("Soluble BACE clearance rate constant kclearBACEs (1/day)") # Code 6.4180e-05 /s; Table S2 6.42e-5 'Fitted to BACEs data'
 
     # ---- Gamma-secretase synthesis and degradation ----------------------
@@ -377,11 +440,11 @@ Lin_2022_aducanumab_qsp <- function() {
     lkclearaplaq <- fixed(log(4.4080e-09 * 86400)); label("Endogenous plaque degradation in brain ISF kclearAplaq (1/day)") # Code 4.4080e-09 /s; Table S2 4.41e-09 (ref 28)
 
     # ---- Aggregation ----------------------------------------------------
-    lkm2g <- fixed(log(1.4e-05 * 86400)); label("Monomer-to-oligomer rate constant kM2G (1/day)") # Code 1.4000e-05 /s; Table S2 1.40e-5 (refs 21,22)
+    lk_abeta_aolig <- fixed(log(1.4e-05 * 86400)); label("Monomer-to-oligomer rate constant kM2G (1/day)") # Code 1.4000e-05 /s; Table S2 1.40e-5 (refs 21,22)
     lkg2m_plasma <- fixed(log(140000 * 86400)); label("Oligomer-to-monomer rate constant in plasma kG2M_plasma (1/day)") # Code 140000 /s; Table S2 1.40E+05, assumed large
     lkg2m_csf <- log(0.0028 * 86400); label("Oligomer-to-monomer rate constant in CSF kG2M_csf (1/day)") # Code 0.0028 /s; Table S2 2.80e-03 'Fit A-beta baseline data in CSF'
     lkg2m_bisf <- log(1.4e-08 * 86400); label("Oligomer-to-monomer rate constant in brain ISF kG2M_bisf (1/day)") # Code 1.4000e-08 /s (matches S3 steady state); Table S2 prints 1.48e-08
-    lkg2p <- log(7.0e-08 * 86400); label("Oligomer-to-plaque rate constant kG2P (1/day)") # Code 7.0000e-08 /s; Table S2 7.00e-08 'Fit A-beta baseline data in brain'
+    lk_aolig_aplaq <- log(7.0e-08 * 86400); label("Oligomer-to-plaque rate constant kG2P (1/day)") # Code 7.0000e-08 /s; Table S2 7.00e-08 'Fit A-beta baseline data in brain'
     lkp2g_bisf <- fixed(log(7.0e-11 * 86400)); label("Plaque-to-oligomer rate constant kP2G_bisf (1/day)") # Code 7.0000e-11 /s; Table S2 7.00e-11, assumed
 
     # ---- Transport plasma <-> CSF (index 1 = plasma, 3 = CSF) -----------
@@ -454,7 +517,7 @@ Lin_2022_aducanumab_qsp <- function() {
     kclearbace <- exp(lkclearbace)
     ksynthbace_plasma <- exp(lksynthbace_plasma)
     ksynthbace_bisf <- exp(lksynthbace_bisf)
-    kcleave <- exp(lkcleave)
+    k_cleavage_bace <- exp(lk_cleavage_bace)
     kclearbaces <- exp(lkclearbaces)
     kcleargamma <- exp(lkcleargamma)
     ksynthgamma_plasma <- exp(lksynthgamma_plasma)
@@ -469,11 +532,11 @@ Lin_2022_aducanumab_qsp <- function() {
     kclearabeta_bisf <- exp(lkclearabeta_bisf)
     kclearaolig_bisf <- exp(lkclearaolig_bisf)
     kclearaplaq <- exp(lkclearaplaq)
-    km2g <- exp(lkm2g)
+    k_abeta_aolig <- exp(lk_abeta_aolig)
     kg2m_plasma <- exp(lkg2m_plasma)
     kg2m_csf <- exp(lkg2m_csf)
     kg2m_bisf <- exp(lkg2m_bisf)
-    kg2p <- exp(lkg2p)
+    k_aolig_aplaq <- exp(lk_aolig_aplaq)
     kp2g_bisf <- exp(lkp2g_bisf)
     k13abeta <- exp(lk13abeta)
     k31abeta <- exp(lk31abeta)
@@ -525,7 +588,7 @@ Lin_2022_aducanumab_qsp <- function() {
     # SILK labelling calibration, so it is written here as the constant rate.
     r_app_bace_p <- konpp * app_plasma * bace_plasma / vc - koffbace * app_bace_plasma
     r_ctfb_gamma_p <- konpp * ctfb_plasma * gamma_plasma / vc - koffgamma * ctfb_gamma_plasma
-    r_m2g_p <- km2g * abeta_plasma - kg2m_plasma * aolig_plasma
+    r_m2g_p <- k_abeta_aolig * abeta_plasma - kg2m_plasma * aolig_plasma
     r_mab_abeta_p <- konpp * central * abeta_plasma / vc - koffma0 * mab_abeta_plasma
     r_mab_aolig_p <- konpp * central * aolig_plasma / vc - koffma1 * mab_aolig_plasma
     # -- Plasma <-> CSF ---------------------------------------------------
@@ -543,14 +606,14 @@ Lin_2022_aducanumab_qsp <- function() {
     t_mab_aolig_pb <- k14mix * mab_aolig_plasma - k41mix * mab_aolig_bisf
     t_baces_pb <- k14bace * baces_plasma - k41bace * baces_bisf
     # -- CSF ---------------------------------------------------------------
-    r_m2g_c <- km2g * abeta_csf - kg2m_csf * aolig_csf
+    r_m2g_c <- k_abeta_aolig * abeta_csf - kg2m_csf * aolig_csf
     r_mab_abeta_c <- konpp * mab_csf * abeta_csf / v_csf - koffma0 * mab_abeta_csf
     r_mab_aolig_c <- konpp * mab_csf * aolig_csf / v_csf - koffma1 * mab_aolig_csf
     # -- Brain ISF ---------------------------------------------------------
     r_app_bace_b <- konpp * app_bisf * bace_bisf / v_brain_interstitial - koffbace * app_bace_bisf
     r_ctfb_gamma_b <- konpp * ctfb_bisf * gamma_bisf / v_brain_interstitial - koffgamma * ctfb_gamma_bisf
-    r_m2g_b <- km2g * abeta_bisf - kg2m_bisf * aolig_bisf
-    r_g2p_b <- kg2p * aolig_bisf - kp2g_bisf * aplaq_bisf
+    r_m2g_b <- k_abeta_aolig * abeta_bisf - kg2m_bisf * aolig_bisf
+    r_g2p_b <- k_aolig_aplaq * aolig_bisf - kp2g_bisf * aplaq_bisf
     r_mab_abeta_b <- konpp * mab_bisf * abeta_bisf / v_brain_interstitial - koffma0 * mab_abeta_bisf
     r_mab_aolig_b <- konpp * mab_bisf * aolig_bisf / v_brain_interstitial - koffma1 * mab_aolig_bisf
     r_mab_aplaq_b <- konpd * mab_bisf * aplaq_bisf / v_brain_interstitial - koffma2 * mab_aplaq_bisf
@@ -575,14 +638,14 @@ Lin_2022_aducanumab_qsp <- function() {
     d/dt(central) <- -kclearmab * central - r_mab_abeta_p - r_mab_aolig_p -
       k12 * central + k21 * peripheral1 - t_mab_pc - t_mab_pb
     d/dt(app_plasma) <- ksynthapp_plasma - kclearapp * app_plasma - r_app_bace_p
-    d/dt(bace_plasma) <- ksynthbace_plasma - kclearbace * bace_plasma - kcleave * bace_plasma -
+    d/dt(bace_plasma) <- ksynthbace_plasma - kclearbace * bace_plasma - k_cleavage_bace * bace_plasma -
       r_app_bace_p + kcatbace * app_bace_plasma
     d/dt(app_bace_plasma) <- r_app_bace_p - kcatbace * app_bace_plasma
     d/dt(ctfb_plasma) <- kcatbace * app_bace_plasma - r_ctfb_gamma_p
     d/dt(gamma_plasma) <- ksynthgamma_plasma - kcleargamma * gamma_plasma - r_ctfb_gamma_p +
       kcatgamma * ctfb_gamma_plasma
     d/dt(ctfb_gamma_plasma) <- r_ctfb_gamma_p - kcatgamma * ctfb_gamma_plasma
-    d/dt(baces_plasma) <- kcleave * bace_plasma - kclearbaces * baces_plasma - t_baces_pc - t_baces_pb
+    d/dt(baces_plasma) <- k_cleavage_bace * bace_plasma - kclearbaces * baces_plasma - t_baces_pc - t_baces_pb
     d/dt(abeta_plasma) <- kcatgamma * ctfb_gamma_plasma - kclearabeta_plasma * abeta_plasma -
       r_m2g_p - t_abeta_pc - t_abeta_pb - r_mab_abeta_p
     d/dt(aolig_plasma) <- -kclearaolig_plasma * aolig_plasma + r_m2g_p - t_aolig_pc -
@@ -602,14 +665,14 @@ Lin_2022_aducanumab_qsp <- function() {
     # -- Brain ISF ---------------------------------------------------------
     d/dt(mab_bisf) <- t_mab_pb - t_mab_bc - r_mab_abeta_b - r_mab_aolig_b - r_mab_aplaq_b
     d/dt(app_bisf) <- ksynthapp_bisf - kclearapp * app_bisf - r_app_bace_b
-    d/dt(bace_bisf) <- ksynthbace_bisf - kclearbace * bace_bisf - kcleave * bace_bisf -
+    d/dt(bace_bisf) <- ksynthbace_bisf - kclearbace * bace_bisf - k_cleavage_bace * bace_bisf -
       r_app_bace_b + kcatbace * app_bace_bisf
     d/dt(app_bace_bisf) <- r_app_bace_b - kcatbace * app_bace_bisf
     d/dt(ctfb_bisf) <- kcatbace * app_bace_bisf - r_ctfb_gamma_b
     d/dt(gamma_bisf) <- ksynthgamma_bisf - kcleargamma * gamma_bisf - r_ctfb_gamma_b +
       kcatgamma * ctfb_gamma_bisf
     d/dt(ctfb_gamma_bisf) <- r_ctfb_gamma_b - kcatgamma * ctfb_gamma_bisf
-    d/dt(baces_bisf) <- kcleave * bace_bisf - kclearbaces * baces_bisf + t_baces_pb - t_baces_bc
+    d/dt(baces_bisf) <- k_cleavage_bace * bace_bisf - kclearbaces * baces_bisf + t_baces_pb - t_baces_bc
     d/dt(abeta_bisf) <- kcatgamma * ctfb_gamma_bisf - kclearabeta_bisf * abeta_bisf - r_m2g_b +
       t_abeta_pb - t_abeta_bc - r_mab_abeta_b
     d/dt(aolig_bisf) <- -kclearaolig_bisf * aolig_bisf + r_m2g_b - r_g2p_b + t_aolig_pb -
@@ -683,8 +746,8 @@ Lin_2022_aducanumab_qsp <- function() {
     pct_plaque <- 100 * ((aplaq_bisf + mab_aplaq_bisf + mab_aplaq_fcr_bisf) / 1502.537143 - 1)
     # Free (unbound) soluble oligomer in brain ISF (nM) and its percent
     # change from the S3 steady state (96.12773625 nmol); Figure 5.
-    aolig_free_bisf <- aolig_bisf / v_brain_interstitial
-    pct_aolig_free <- 100 * (aolig_bisf / 96.12773625 - 1)
+    aolig_bisf_unbound <- aolig_bisf / v_brain_interstitial
+    pct_aolig_unbound <- 100 * (aolig_bisf / 96.12773625 - 1)
 
     # Deterministic QSP: the paper reports no between-subject variability
     # and no residual-error model, so none is attached.

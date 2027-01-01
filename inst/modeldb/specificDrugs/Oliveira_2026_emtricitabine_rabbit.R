@@ -85,10 +85,10 @@ Oliveira_2026_emtricitabine_rabbit <- function() {
     # ra2 = 1 / MDT2, gam2 = b2 and frel = F1.
     lfdepot <- log(0.613557); label("Asymptotic fraction of the loaded implant mass absorbed, Finf (unitless)") # Table S1 FTC Double Weibull FINF = 0.613557 (SE 0.001919)
     logitfrel <- log(0.432891 / (1 - 0.432891)); label("Logit of the fraction of Finf absorbed by the first Weibull process, F1 (unitless)") # Table S1 FTC Double Weibull F1 = 0.432891 (SE 0.047613)
-    lra <- log(1 / 4616.781); label("Weibull rate-scaling parameter of the first process, ra = 1/MDT1 (1/h)") # Table S1 FTC Double Weibull MDT1 = 4616.781 h (SE 162.8111)
-    lgam1 <- log(2.397683); label("Weibull shape of the first process, b1 (unitless)") # Table S1 FTC Double Weibull B1 = 2.397683 (SE 0.197402)
-    lra2 <- log(1 / 1095.531); label("Weibull rate-scaling parameter of the second process, ra2 = 1/MDT2 (1/h)") # Table S1 FTC Double Weibull MDT2 = 1095.531 h (SE 112.6986)
-    lgam2 <- log(1.127737); label("Weibull shape of the second process, b2 (unitless)") # Table S1 FTC Double Weibull B2 = 1.127737 (SE 0.036545)
+    lrate_weibull <- log(1 / 4616.781); label("Weibull rate-scaling parameter of the first process, ra = 1/MDT1 (1/h)") # Table S1 FTC Double Weibull MDT1 = 4616.781 h (SE 162.8111)
+    lshape_weibull <- log(2.397683); label("Weibull shape of the first process, b1 (unitless)") # Table S1 FTC Double Weibull B1 = 2.397683 (SE 0.197402)
+    lrate_weibull_depot2 <- log(1 / 1095.531); label("Weibull rate-scaling parameter of the second process, ra2 = 1/MDT2 (1/h)") # Table S1 FTC Double Weibull MDT2 = 1095.531 h (SE 112.6986)
+    lshape_weibull_depot2 <- log(1.127737); label("Weibull shape of the second process, b2 (unitless)") # Table S1 FTC Double Weibull B2 = 1.127737 (SE 0.036545)
 
     # Naive-pooled fit: no between-animal variability (Results), so no etas.
 
@@ -123,14 +123,14 @@ Oliveira_2026_emtricitabine_rabbit <- function() {
     #    would keep growing the hazard of an empty depot.
     fdepot <- exp(lfdepot)
     frel <- expit(logitfrel)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
-    ra2 <- exp(lra2)
-    gam2 <- exp(lgam2)
-    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / gam1) / ra)
-    tr2 <- min(max(tad0(depot2), 1e-6), 40^(1 / gam2) / ra2)
-    h1 <- gam1 * ra * (ra * tr1)^(gam1 - 1)
-    h2 <- gam2 * ra2 * (ra2 * tr2)^(gam2 - 1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    rate_weibull_depot2 <- exp(lrate_weibull_depot2)
+    shape_weibull_depot2 <- exp(lshape_weibull_depot2)
+    tr1 <- min(max(tad0(depot), 1e-6), 40^(1 / shape_weibull) / rate_weibull)
+    tr2 <- min(max(tad0(depot2), 1e-6), 40^(1 / shape_weibull_depot2) / rate_weibull_depot2)
+    h1 <- shape_weibull * rate_weibull * (rate_weibull * tr1)^(shape_weibull - 1)
+    h2 <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * tr2)^(shape_weibull_depot2 - 1)
 
     # 4. ODE system
     d/dt(depot) <- -h1 * depot

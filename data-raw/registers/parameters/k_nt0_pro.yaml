@@ -18,7 +18,6 @@ names:
 - k_t0_act
 - k_t0_death
 - k_t0_pro
-- k_t1
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -42,7 +41,6 @@ name_notes:
   k_t0_act: T0 cell activation rate.
   k_t0_death: T0 cell death rate.
   k_t0_pro: T0 cell proliferation rate.
-  k_t1: effector T cell exhaustion rate by cancer cells.
 example_models:
 - Anbari_2023_atezolizumab_cibisatamab_qsp.R
 - Anbari_2024_tebentafusp_qsp.R

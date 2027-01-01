@@ -68,11 +68,12 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     "bact_co",
     "bact_si1",
     "eeq_tmm",
-    "k_ct",
+    "k_colon_transit",
     "k_gastric_emptying",
     "vol_co1",
     "vol_co2",
-    "vol_co3"
+    "vol_co3",
+    "k_small_intestine_transit"
   )
 
   compartmentData <- list(
@@ -200,7 +201,7 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     # ---- Gastrointestinal transit rate constants (Table 1) ----------------
     k_gastric_emptying <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79, Siegel et al. 1988)
     k_small_intestine_transit <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33, Yu & Amidon 1999)
-    k_ct <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1 & Methods 'Extending BCAT to the colon', N = 3, <Tco> = 35 h (ref 64, Metcalf et al. 1987)
+    k_colon_transit <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1 & Methods 'Extending BCAT to the colon', N = 3, <Tco> = 35 h (ref 64, Metcalf et al. 1987)
 
     # ---- Intestinal absorption rate constants (Table 1) -------------------
     ka_choline_si <- fixed(0.14); label("Choline absorption rate constant in small intestine, Kac (1/h)") # Table 1, row Kac = 0.14 h^-1 (ref 80, Crowe et al. 2002)
@@ -306,25 +307,25 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     phi_co1_uM <- max(tma_co1, 0) / vol_co1
     g_co1 <- vol_co1 * vmax_bact * bact_co * c_co1_uM / (km_bact + c_co1_uM)
     f_co1 <- vmax_tmm_cell * max(probiotic_co1, 0) * phi_co1_uM / (km_tmm + phi_co1_uM)
-    d/dt(choline_co1) <- k_small_intestine_transit * choline_si7 - (k_ct + ka_choline_co) * choline_co1 - g_co1
-    d/dt(tma_co1) <- k_small_intestine_transit * tma_si7 - (k_ct + ka_tma_co) * tma_co1 + g_co1 - f_co1
-    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_ct * probiotic_co1
+    d/dt(choline_co1) <- k_small_intestine_transit * choline_si7 - (k_colon_transit + ka_choline_co) * choline_co1 - g_co1
+    d/dt(tma_co1) <- k_small_intestine_transit * tma_si7 - (k_colon_transit + ka_tma_co) * tma_co1 + g_co1 - f_co1
+    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_colon_transit * probiotic_co1
 
     c_co2_uM <- max(choline_co2, 0) / vol_co2
     phi_co2_uM <- max(tma_co2, 0) / vol_co2
     g_co2 <- vol_co2 * vmax_bact * bact_co * c_co2_uM / (km_bact + c_co2_uM)
     f_co2 <- vmax_tmm_cell * max(probiotic_co2, 0) * phi_co2_uM / (km_tmm + phi_co2_uM)
-    d/dt(choline_co2) <- k_ct * (choline_co1 - choline_co2) - ka_choline_co * choline_co2 - g_co2
-    d/dt(tma_co2) <- k_ct * (tma_co1 - tma_co2) + g_co2 - f_co2 - ka_tma_co * tma_co2
-    d/dt(probiotic_co2) <- k_ct * (probiotic_co1 - probiotic_co2)
+    d/dt(choline_co2) <- k_colon_transit * (choline_co1 - choline_co2) - ka_choline_co * choline_co2 - g_co2
+    d/dt(tma_co2) <- k_colon_transit * (tma_co1 - tma_co2) + g_co2 - f_co2 - ka_tma_co * tma_co2
+    d/dt(probiotic_co2) <- k_colon_transit * (probiotic_co1 - probiotic_co2)
 
     c_co3_uM <- max(choline_co3, 0) / vol_co3
     phi_co3_uM <- max(tma_co3, 0) / vol_co3
     g_co3 <- vol_co3 * vmax_bact * bact_co * c_co3_uM / (km_bact + c_co3_uM)
     f_co3 <- vmax_tmm_cell * max(probiotic_co3, 0) * phi_co3_uM / (km_tmm + phi_co3_uM)
-    d/dt(choline_co3) <- k_ct * (choline_co2 - choline_co3) - ka_choline_co * choline_co3 - g_co3
-    d/dt(tma_co3) <- k_ct * (tma_co2 - tma_co3) + g_co3 - f_co3 - ka_tma_co * tma_co3
-    d/dt(probiotic_co3) <- k_ct * (probiotic_co2 - probiotic_co3)
+    d/dt(choline_co3) <- k_colon_transit * (choline_co2 - choline_co3) - ka_choline_co * choline_co3 - g_co3
+    d/dt(tma_co3) <- k_colon_transit * (tma_co2 - tma_co3) + g_co3 - f_co3 - ka_tma_co * tma_co3
+    d/dt(probiotic_co3) <- k_colon_transit * (probiotic_co2 - probiotic_co3)
 
     # ---- Cumulative plasma absorption (Eq. 7; Tables 2 and 6) -------------
     # Eq. 7 defines instantaneous TMA absorption flux J_phi(t) with distinct SI

@@ -110,6 +110,8 @@ Goulooze_2022_finerenone_uacr <- function() {
     notes = "37,296 UACR observations from 5,674 patients (full analysis set). 528 patients used an SGLT2 inhibitor at some point during the treatment period. Baseline demographics from Goulooze 2022 Table 1; the four columns of that table are placebo without SGLT2i (N = 2553), placebo with SGLT2i (N = 288), finerenone without SGLT2i (N = 2593) and finerenone with SGLT2i (N = 240), and the ranges quoted here span those four groups. Sex percentage is the pooled female fraction across all four groups."
   )
 
+  paper_specific_parameters <- c("cslope1", "cslope2", "eslope", "eslope2")
+
   ini({
     # -------------------------------------------------------------------------
     # Upstream PK (van den Berg 2022 popPK fit on FIDELIO-DKD; reference [10])
@@ -130,7 +132,7 @@ Goulooze_2022_finerenone_uacr <- function() {
     # 0.137) and is NOT used for values, only for the equation forms.
     # -------------------------------------------------------------------------
     lrbase   <- log(866);      label("Typical baseline UACR (mg/g)")                                       # ESM Table S1: theta_pop,BSLUACR = 866 mg/g (RSE 0.429%)
-    prog     <- 0.137;         label("Typical UACR progression rate (1/year)")                             # ESM Table S1: theta_pop,PROG = 0.137 /year (RSE 9.10%)
+    kprog_uacr     <- 0.137;         label("Typical UACR progression rate (1/year)")                             # ESM Table S1: theta_pop,PROG = 0.137 /year (RSE 9.10%)
     cslope1  <- 0.0000720;     label("Correction of progression by model-predicted UACR (g/mg/year)")      # ESM Table S1: theta_pop,CSLOPE1 = 7.20e-5 g/mg/year (RSE 8.39%)
     cslope2  <- 0.182;         label("Correction of progression by log UACR over baseline (1/year)")       # ESM Table S1: theta_pop,CSLOPE2 = 0.182 /year (RSE 21.2%)
 
@@ -140,7 +142,7 @@ Goulooze_2022_finerenone_uacr <- function() {
     # EFFECT = ESLOPE * AUCEFF**EPOW * EXP((A(1) - 850) * ESLOPE2)).
     # -------------------------------------------------------------------------
     eslope   <- -1.42;         label("Slope of the finerenone effect on log UACR (L/mg/h)")                # ESM Table S1: theta_pop,ESLOPE = -1.42 (RSE 6.61%)
-    epow     <- 0.613;         label("Power of the finerenone exposure in the UACR effect (unitless)")     # ESM Table S1: theta_pop,EPOW = 0.613 (RSE 3.99%)
+    pow_drug_effect_uacr     <- 0.613;         label("Power of the finerenone exposure in the UACR effect (unitless)")     # ESM Table S1: theta_pop,EPOW = 0.613 (RSE 3.99%)
     eslope2  <- -0.000166;     label("Attenuation of the finerenone UACR effect by current UACR (g/mg)")   # ESM Table S1: theta_pop,ESLOPE2 = -1.66e-4 g/mg (RSE 34.5%)
     lke0     <- log(0.000136); label("Equilibration rate of the finerenone UACR effect compartment (1/h)") # ESM Table S1: theta_pop,KE0,UACR = 1.36e-4 /h (RSE 16.1%)
 
@@ -150,14 +152,14 @@ Goulooze_2022_finerenone_uacr <- function() {
     #   - centred linear form on the progression rate;
     #   - proportional (1 + theta * IND) form for the binary indicators.
     # -------------------------------------------------------------------------
-    e_uacr_rbase           <- 0.877;    label("Power exponent of (UACR / 850) on baseline UACR (unitless)")                  # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
-    e_crcl_rbase           <- -0.124;   label("Power exponent of (CRCL / 43) on baseline UACR (unitless)")                   # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
-    e_hepimp_mod_rbase     <- 0.0943;   label("Proportional effect of Child-Pugh B on baseline UACR (unitless)")             # ESM Table S1: theta_CHILDPUGH,BSLUACR = 0.0943 (RSE 17.4%)
-    e_crcl_prog            <- -0.00257; label("Linear effect of (CRCL - 43) on the progression rate (1/year/(mL/min/1.73 m^2))")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
-    e_race_asian_prog      <- 0.0634;   label("Additive effect of Asian race on the progression rate (1/year)")   # ESM Table S1: theta_ASIAN,PROG = 0.0634 /year (RSE 25.8%)
-    e_age_eslope           <- 0.864;    label("Power exponent of (AGE / 63) on the drug-effect slope (unitless)")            # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
-    e_race_japanese_eslope <- -0.261;   label("Proportional effect of Japanese race on the drug-effect slope (unitless)")    # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
-    e_conmed_sglt2i_uacr   <- -0.212;   label("Effect of current SGLT2 inhibitor use on log UACR (unitless)")                # ESM Table S1: theta_SGLT2i,UACR = -0.212 (RSE 13.7%)
+    cov_uacr_rbase           <- 0.877;    label("Power exponent of (UACR / 850) on baseline UACR (unitless)")                  # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
+    cov_crcl_rbase           <- -0.124;   label("Power exponent of (CRCL / 43) on baseline UACR (unitless)")                   # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
+    cov_hepimp_mod_rbase     <- 0.0943;   label("Proportional effect of Child-Pugh B on baseline UACR (unitless)")             # ESM Table S1: theta_CHILDPUGH,BSLUACR = 0.0943 (RSE 17.4%)
+    cov_crcl_kprog_uacr            <- -0.00257; label("Linear effect of (CRCL - 43) on the progression rate (1/year/(mL/min/1.73 m^2))")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
+    cov_race_asian_kprog_uacr      <- 0.0634;   label("Additive effect of Asian race on the progression rate (1/year)")   # ESM Table S1: theta_ASIAN,PROG = 0.0634 /year (RSE 25.8%)
+    cov_age_eslope           <- 0.864;    label("Power exponent of (AGE / 63) on the drug-effect slope (unitless)")            # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
+    cov_race_japanese_eslope <- -0.261;   label("Proportional effect of Japanese race on the drug-effect slope (unitless)")    # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
+    cov_conmed_sglt2i_uacr   <- -0.212;   label("Effect of current SGLT2 inhibitor use on log UACR (unitless)")                # ESM Table S1: theta_SGLT2i,UACR = -0.212 (RSE 13.7%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability
@@ -178,7 +180,7 @@ Goulooze_2022_finerenone_uacr <- function() {
     boxcox_prog   <- -0.545; label("Box-Cox shape parameter for the IIV on the progression rate (unitless)")   # ESM Table S1: BOXCOX PROG = -0.545 (RSE 10.2%)
     boxcox_eslope <- -0.955; label("Box-Cox shape parameter for the IIV on the drug-effect slope (unitless)")  # ESM Table S1: BOXCOX ESLOPE = -0.955 (RSE 14.6%)
 
-    etalrbase + etaprog + etaeslope ~ c(0.0166,
+    etalrbase + etakprog_uacr + etaeslope ~ c(0.0166,
                                         -0.00315, 0.235,
                                         -0.0354,  0.133, 1.03)  # ESM Table S1: omega^2 BSLUACR = 0.0166 (RSE 12.6%); omega^2 PROG = 0.235 (RSE 12.0%); omega^2 ESLOPE = 1.03 (RSE 11.9%); cov BSL/PROG = -0.00315 (RSE 114%); cov BSL/ESLOPE = -0.0354 (RSE 28.7%); cov PROG/ESLOPE = 0.133 (RSE 18.3%)
 
@@ -224,9 +226,9 @@ Goulooze_2022_finerenone_uacr <- function() {
     #   BSL = THETA(1) * EXP(ETA(1)) * CV2 * CV6 * (1 + ECPGH)
     # -----------------------------------------------------------------------
     rbase <- exp(lrbase + etalrbase) *
-      (UACR / 850)^e_uacr_rbase *
-      (CRCL / 43)^e_crcl_rbase *
-      (1 + e_hepimp_mod_rbase * HEPIMP_MOD)
+      (UACR / 850)^cov_uacr_rbase *
+      (CRCL / 43)^cov_crcl_rbase *
+      (1 + cov_hepimp_mod_rbase * HEPIMP_MOD)
 
     # -----------------------------------------------------------------------
     # Individual progression rate, per hour.
@@ -238,10 +240,10 @@ Goulooze_2022_finerenone_uacr <- function() {
     # The eta enters ADDITIVELY on the annual rate, which may therefore be
     # negative (a subject whose UACR falls under standard of care).
     # -----------------------------------------------------------------------
-    etatrProg <- (exp(etaprog)^boxcox_prog - 1) / boxcox_prog
-    progRate  <- (prog +
-                    e_crcl_prog * (CRCL - 43) +
-                    e_race_asian_prog * RACE_ASIAN +
+    etatrProg <- (exp(etakprog_uacr)^boxcox_prog - 1) / boxcox_prog
+    progRate  <- (kprog_uacr +
+                    cov_crcl_kprog_uacr * (CRCL - 43) +
+                    cov_race_asian_kprog_uacr * RACE_ASIAN +
                     etatrProg) / hoursPerYear
 
     cslope1Hr <- cslope1 / hoursPerYear
@@ -256,8 +258,8 @@ Goulooze_2022_finerenone_uacr <- function() {
     # -----------------------------------------------------------------------
     etatrEslope <- (exp(etaeslope)^boxcox_eslope - 1) / boxcox_eslope
     eslopeInd   <- eslope *
-      (AGE / 63)^e_age_eslope *
-      (1 + e_race_japanese_eslope * RACE_JAPANESE) *
+      (AGE / 63)^cov_age_eslope *
+      (1 + cov_race_japanese_eslope * RACE_JAPANESE) *
       exp(etatrEslope)
 
     ke0 <- exp(lke0)
@@ -277,7 +279,8 @@ Goulooze_2022_finerenone_uacr <- function() {
     # -----------------------------------------------------------------------
     # Drug effect on log UACR (control stream $DES / $ERROR).
     # -----------------------------------------------------------------------
-    drugEff <- eslopeInd * effect^epow * exp((uacr - 850) * eslope2)
+    # effect can dip just below zero in the solve, and a fractional pow_drug_effect_uacr then gives NaN.
+    drugEff <- eslopeInd * max(effect, 0)^pow_drug_effect_uacr * exp((uacr - 850) * eslope2)
     if (effect <= 0) drugEff <- 0
 
     # -----------------------------------------------------------------------
@@ -306,7 +309,7 @@ Goulooze_2022_finerenone_uacr <- function() {
     #   IPRED = LOG(A(1)) + EFFECT + SGLTEFF*(FLAGSGLT - SGLTSTART)).
     # -----------------------------------------------------------------------
     uacrObs <- uacrDrug *
-      exp(e_conmed_sglt2i_uacr * (CONMED_SGLT2I - CONMED_SGLT2I_BASE))
+      exp(cov_conmed_sglt2i_uacr * (CONMED_SGLT2I - CONMED_SGLT2I_BASE))
 
     uacrObs ~ lnorm(expSd)
   })

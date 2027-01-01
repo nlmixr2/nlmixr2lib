@@ -79,10 +79,10 @@ Table 1.
 
 | Parameter (paper symbol) | File name | Value | Units | Source |
 |-------------------------|-----------|------:|-------|--------|
-| CFU0                    | `cfu0`         | 6.06  | log10 CFU/mL | Table 1 |
+| CFU0                    | `log10_cfu0`         | 6.06  | log10 CFU/mL | Table 1 |
 | CFUmax                  | `log10_cfumax`       | 9.43  | log10 CFU/mL | Table 1 |
-| klag                    | `lklag`        | 0.88  | 1/h          | Table 1 |
-| krep                    | `lkrep`        | 1.56  | 1/h          | Table 1 |
+| klag                    | `lkgrow_lag`        | 0.88  | 1/h          | Table 1 |
+| krep                    | `lk_gro_repl`        | 1.56  | 1/h          | Table 1 |
 | kdoub (FIXED)           | `lkdoub`       | 100   | 1/h          | Table 1 |
 | kdeath,per              | `lkdeath_per`  | 0.23  | 1/h          | Table 1 |
 | EC50,LZD                | `lec50_lzd`    | 0.68  | mg/L         | Table 1 |
@@ -340,7 +340,7 @@ ggplot(ari, aes(time, log_cfu, color = scenario)) +
 - **External-validation scenarios not packaged.** The cross-strain
   (MV13391, MV13488) and cross-combination (penicillin + erythromycin,
   ampicillin + chloramphenicol) evaluations described in the paper
-  require re-estimating `cfu0`, `log10_cfumax`, and `krep` from the
+  require re-estimating `log10_cfu0`, `log10_cfumax`, and `k_gro_repl` from the
   external time-kill control curves and setting `EC50` of the
   external drugs to their respective MICs (page 3). These are extension
   use-cases of the same model and are not pre-packaged as separate

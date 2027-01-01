@@ -53,7 +53,7 @@ one without degradation of unbound antibody (B); model A had an Akaike weight of
 
 Ten parameters were fitted per patient -- the antigen number in each of the five
 organs, the red-marrow and splenic plasma flows, the effective dissociation
-constant `K_D`, the degradation rate of bound antibody `lambda_db` and the total
+constant `K_D`, the degradation rate of bound antibody `kdeg_antibody_bound` and the total
 plasma volume -- and the association rate `k_on` was fitted jointly to all
 patients. The model file ships the means of Table 3 as typical values; this
 vignette runs each patient with their own Table 3 estimates.
@@ -128,7 +128,7 @@ patients <- tibble::tibble(
   ag0_spleen = c(56.8, 12.3, 21.1, 37.9, 41.2),
   ag0_lymph = c(80.1, 0.0, 54.8, 36.8, 20.0),
   kd = c(0.03, 0.31, 0.04, 0.02, 0.02),
-  lambda_db = c(6.7, 6.6, 5.7, 4.7, 2.8) * 1e-5,
+  kdeg_antibody_bound = c(6.7, 6.6, 5.7, 4.7, 2.8) * 1e-5,
   v_plasma = c(3.10, 3.62, 2.76, 3.19, 3.95)
 )
 table1 <- tibble::tibble(
@@ -137,8 +137,8 @@ table1 <- tibble::tibble(
   delay_min = c(30, 22, 30, 34, 16)
 )
 dplyr::left_join(table1, patients, by = "id") |>
-  dplyr::mutate(lambda_db = lambda_db * 1e5) |>
-  dplyr::rename("lambdaDb (1e-5 /min)" = lambda_db) |>
+  dplyr::mutate(kdeg_antibody_bound = kdeg_antibody_bound * 1e5) |>
+  dplyr::rename("lambdaDb (1e-5 /min)" = kdeg_antibody_bound) |>
   knitr::kable(digits = 3)
 ```
 
@@ -246,7 +246,7 @@ simActual |>
 
 ## 1. Mass balance
 
-The only route out of the body is `lambda_cl`; the `cleared_*` bookkeeping
+The only route out of the body is `kel_degradation_product`; the `cleared_*` bookkeeping
 states make the total antibody-derived amount exactly conserved.
 
 ```{r mass_balance}
@@ -479,9 +479,9 @@ structure or parameters.
   applying to the free-antibody equations, which have their own L and P forms;
   the bound-antibody equation applies to all five antigen sites.
 * **Decay terms in the liver equations.** The printed `d/dt Ab_L` and
-  `d/dt Ab*_L` carry `lambda_phy Ab*_i`; the liver's own labelled state
+  `d/dt Ab*_L` carry `kdecay_physical Ab*_i`; the liver's own labelled state
   `Ab*_L` is encoded.
-* **Degradation-product inflow from bound antibody** sums `lambda_db AgAb_i` over
+* **Degradation-product inflow from bound antibody** sums `kdeg_antibody_bound AgAb_i` over
   all five antigen sites, including plasma and liver, which keeps mass
   conserved.
 * **Organ readouts.** The paper does not print how model states map to the
@@ -520,9 +520,9 @@ structure or parameters.
   error is encoded.
 * **Units.** Supplemental Table A gives volumes in mL and flows in mL/min; the
   model uses L and L/min, which leaves every flow/volume ratio unchanged and
-  matches `k_on` in L/nmol/min. Table 2 prints `lambda_phy` as
+  matches `k_on` in L/nmol/min. Table 2 prints `kdecay_physical` as
   "1.72 x 10^4"; Supplemental Table A's 1.72e-4 /min (the `111In` half-life of
   2.8 days) is used.
 * **90Y therapy.** The model was fitted to `111In` data. For the `90Y` therapy
   the physical decay constant is about 1.80e-4 /min
-  (`rxode2::ini(mod, lambda_phy = 1.80e-4)`).
+  (`rxode2::ini(mod, kdecay_physical = 1.80e-4)`).

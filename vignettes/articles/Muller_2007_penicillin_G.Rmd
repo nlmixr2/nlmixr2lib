@@ -94,7 +94,7 @@ Table 2 (page 3723).
 | `lvc`  (V1, central volume)                   | log(0.359)           | Table 2: V1 = 0.359 L (SE 0.0558)                              |
 | `lvp`  (V2, peripheral volume)                | log(0.152)           | Table 2: V2 = 0.152 L (SE 0.0312)                              |
 | `lq`   (Q, intercompartmental clearance)      | log(0.774)           | Table 2: Q = 0.774 L/h (SE 0.277)                              |
-| `e_wt_cl` (exponent of WT/1.195 on CL)        | fixed(1.0)           | Imputed (maintainer decision); see Errata                      |
+| `cov_wt_cl` (exponent of WT/1.195 on CL)        | fixed(1.0)           | Imputed (maintainer decision); see Errata                      |
 | `etalcl` (IIV omega^2 on CL)                  | 0.164                | Table 2 "Variance model parameters": omega^2(CL) = 0.164 (SE 0.0865) |
 | `etalvc` (IIV omega^2 on V; see Errata)       | 0.39                 | Table 2: omega^2(V1) = 0.39 (SE 0.126); see Errata for V1-vs-V2 |
 | `propSd` (proportional residual SD)           | sqrt(0.104)=0.3225   | Table 2: variance sigma^2_prop = 0.104 (SE 0.0316)             |

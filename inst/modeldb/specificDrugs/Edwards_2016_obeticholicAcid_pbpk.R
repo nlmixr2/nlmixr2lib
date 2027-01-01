@@ -113,14 +113,34 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     notes = "Sex percentage is derived from the two model-development cohorts, which were 59% and 72% male. The 22 structural parameters were estimated on the healthy-volunteer data and then held fixed while only the hepatic-impairment parameters were estimated. Population fit in Phoenix NLME v1.3 with Lindstrom-Bates FOCE. BLQ samples (38.2% / 9.4% / 24.4% for OCA / glyco-OCA / tauro-OCA in Study 1) were imputed to LLOQ/2."
   )
 
+  paper_specific_parameters <- c(
+    "lf_bileduct_gb",
+    "lf_bileduct_gut",
+    "lt_liv_bileduct_goca",
+    "lt_liv_bileduct_toca",
+    "lk_gb_gut",
+    "lt_sin_liv_oca",
+    "lt_sin_liv_goca",
+    "lt_sin_liv_toca",
+    "lt_liv_sin_oca",
+    "lt_liv_sin_conj",
+    "lt_gut_por_oca",
+    "lt_gut_por_goca",
+    "lt_gut_por_toca",
+    "lb_conj_gly",
+    "lb_conj_tau",
+    "lb_deconj_goca",
+    "lb_deconj_toca"
+  )
+
   ini({
     # ---- Blood, bile and gastrointestinal flows (L/h) --------------------
     # Supplemental Table 3 reports f3 and f4 as "Fixed"; they are inherited
     # physiological values from the base CDCA model (Molino 1986, reference 18).
     lq_portal_sinusoidal  <- fixed(log(39.6));  label("Hepatic portal flow, portal -> sinusoidal, f3 (L/h)")     # Suppl Table 3
     lq_systemic_sinusoidal  <- fixed(log(14.4));  label("Hepatic arterial flow, systemic -> sinusoidal, f4 (L/h)") # Suppl Table 3
-    lf_bd_gb    <- log(0.856);        label("Flow from bile duct to gallbladder, f22 (L/h)")           # Suppl Table 3
-    lf_bd_gut   <- log(7.29);         label("Flow from bile duct to gut, f24 (L/h)")                   # Suppl Table 3
+    lf_bileduct_gb    <- log(0.856);        label("Flow from bile duct to gallbladder, f22 (L/h)")           # Suppl Table 3
+    lf_bileduct_gut   <- log(7.29);         label("Flow from bile duct to gut, f24 (L/h)")                   # Suppl Table 3
     lk_gb_gut   <- fixed(log(1.2));   label("Rate of output from gallbladder to gut, f23 (1/h)")       # Suppl Table 3
     lkout       <- log(0.612);        label("Rate of fecal elimination of OCA, Kout (L/h)")            # Suppl Table 3
 
@@ -134,8 +154,8 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # ---- Biliary secretion of the conjugates (1/h) ----------------------
     # There is no OCA counterpart: Figure 1 has no liver -> bile duct arrow in
     # the OCA column, so unconjugated OCA is not secreted into bile.
-    lt_liv_bd_goca <- log(7.44); label("Glyco-OCA transport rate, liver -> bile duct, t19 (1/h)") # Suppl Table 3
-    lt_liv_bd_toca <- log(9.28); label("Tauro-OCA transport rate, liver -> bile duct, t21 (1/h)") # Suppl Table 3
+    lt_liv_bileduct_goca <- log(7.44); label("Glyco-OCA transport rate, liver -> bile duct, t19 (1/h)") # Suppl Table 3
+    lt_liv_bileduct_toca <- log(9.28); label("Tauro-OCA transport rate, liver -> bile duct, t21 (1/h)") # Suppl Table 3
 
     # ---- Intestinal absorption into the portal space (1/h) --------------
     lt_gut_por_oca  <- log(0.857); label("OCA rate of absorption, gut -> portal, t34 (1/h)")       # Suppl Table 3
@@ -156,12 +176,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # Log-scale multiplicative deviations, applied as exp(effect) per the
     # Supplemental Table 2 equations. Estimated on Study 2 while the 22
     # healthy-volunteer structural parameters were held fixed.
-    e_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
-    e_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
 
     # ---- Between-subject variability ------------------------------------
     # Supplemental Table 3 reports BSV on only two parameters, as %CV from
@@ -169,7 +189,7 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     #   Ka  195%  -> log(1.95^2 + 1)  = 1.5691
     #   f22  78.1% -> log(0.781^2 + 1) = 0.4762
     etalka    ~ log(1 + 1.95^2)  # Suppl Table 3, BSV 195% CV on Ka
-    etalf_bd_gb ~ 0.4762 # Suppl Table 3, BSV 78.1% CV on flow from bile duct to gallbladder
+    etalf_bileduct_gb ~ 0.4762 # Suppl Table 3, BSV 78.1% CV on flow from bile duct to gallbladder
 
     # ---- Residual error ---------------------------------------------------
     # Healthy-volunteer values (Supplemental Table 3). The hepatic-impairment
@@ -194,7 +214,7 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     v_por <- 0.42 # Portal circulation    -- Figure 1 legend
     v_sin <- 0.12 # Sinusoidal circulation -- Figure 1 legend
     v_liv <- 0.95 # Liver                 -- Figure 1 legend
-    v_bd  <- 0.02 # Bile duct             -- Figure 1 legend
+    v_bileduct  <- 0.02 # Bile duct             -- Figure 1 legend
     v_gb  <- 0.02 # Gallbladder           -- Figure 1 legend
     v_gut <- 0.90 # Intestine (gut)       -- Figure 1 legend
 
@@ -207,12 +227,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     f3_mult <- 1 + HEPIMP_MILD * (0.910 - 1) + HEPIMP_MOD * (0.635 - 1) + HEPIMP_SEV * (0.554 - 1)
     vl_mult <- 1 + HEPIMP_MILD * (0.891 - 1) + HEPIMP_MOD * (0.710 - 1) + HEPIMP_SEV * (0.610 - 1)
 
-    uptake_eff <- HEPIMP_MILD * e_hepimp_mild_uptake +
-      HEPIMP_MOD * e_hepimp_mod_uptake +
-      HEPIMP_SEV * e_hepimp_sev_uptake
-    tauro_eff <- HEPIMP_MILD * e_hepimp_mild_tauro +
-      HEPIMP_MOD * e_hepimp_mod_tauro +
-      HEPIMP_SEV * e_hepimp_sev_tauro
+    uptake_eff <- HEPIMP_MILD * cov_hepimp_mild_uptake +
+      HEPIMP_MOD * cov_hepimp_mod_uptake +
+      HEPIMP_SEV * cov_hepimp_sev_uptake
+    tauro_eff <- HEPIMP_MILD * cov_hepimp_mild_tauro +
+      HEPIMP_MOD * cov_hepimp_mod_tauro +
+      HEPIMP_SEV * cov_hepimp_sev_tauro
 
     # ===================== Individual parameters =========================
     f3   <- exp(lq_portal_sinusoidal) * f3_mult   # portal -> sinusoidal
@@ -230,8 +250,8 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     #   sinusoidal: f5 = f3 + f4
     f1   <- f2 + f3
     f5   <- f3 + f4
-    f22  <- exp(lf_bd_gb + etalf_bd_gb)
-    f24  <- exp(lf_bd_gut)
+    f22  <- exp(lf_bileduct_gb + etalf_bileduct_gb)
+    f24  <- exp(lf_bileduct_gut)
     f23  <- exp(lk_gb_gut)
     kout <- exp(lkout)
 
@@ -242,8 +262,8 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     t13 <- exp(lt_liv_sin_oca)
     t12 <- exp(lt_liv_sin_conj)
 
-    t19 <- exp(lt_liv_bd_goca)
-    t21 <- exp(lt_liv_bd_toca)
+    t19 <- exp(lt_liv_bileduct_goca)
+    t21 <- exp(lt_liv_bileduct_toca)
     t34 <- exp(lt_gut_por_oca)
     t33 <- exp(lt_gut_por_goca)
     t35 <- exp(lt_gut_por_toca)
@@ -273,12 +293,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     c_sys_goca <- systemic_goca / v_sys
     c_por_goca <- portal_goca / v_por
     c_sin_goca <- sinusoidal_goca / v_sin
-    c_bd_goca  <- bileduct_goca / v_bd
+    c_bileduct_goca  <- bileduct_goca / v_bileduct
 
     c_sys_toca <- systemic_toca / v_sys
     c_por_toca <- portal_toca / v_por
     c_sin_toca <- sinusoidal_toca / v_sin
-    c_bd_toca  <- bileduct_toca / v_bd
+    c_bileduct_toca  <- bileduct_toca / v_bileduct
 
     # ========================= ODE system =================================
     # Amounts in nmol. Flows f (L/h) act on the source-space concentration;
@@ -307,9 +327,9 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
       t9 * sinusoidal_goca + t12 * liver_goca
     d/dt(liver_goca) <- t9 * sinusoidal_goca - t12 * liver_goca +
       b15 * liver_oca - t19 * liver_goca
-    d/dt(bileduct_goca) <- t19 * liver_goca - f22 * c_bd_goca - f24 * c_bd_goca
-    d/dt(gallbladder_goca) <- f22 * c_bd_goca - gb_out * gallbladder_goca
-    d/dt(gut_goca) <- f24 * c_bd_goca + gb_out * gallbladder_goca -
+    d/dt(bileduct_goca) <- t19 * liver_goca - f22 * c_bileduct_goca - f24 * c_bileduct_goca
+    d/dt(gallbladder_goca) <- f22 * c_bileduct_goca - gb_out * gallbladder_goca
+    d/dt(gut_goca) <- f24 * c_bileduct_goca + gb_out * gallbladder_goca -
       t33 * gut_goca - b36 * gut_goca
 
     # ---- Tauro-OCA -------------------------------------------------------
@@ -321,9 +341,9 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
       t11 * sinusoidal_toca + t12 * liver_toca
     d/dt(liver_toca) <- t11 * sinusoidal_toca - t12 * liver_toca +
       b16 * liver_oca - t21 * liver_toca
-    d/dt(bileduct_toca) <- t21 * liver_toca - f22 * c_bd_toca - f24 * c_bd_toca
-    d/dt(gallbladder_toca) <- f22 * c_bd_toca - gb_out * gallbladder_toca
-    d/dt(gut_toca) <- f24 * c_bd_toca + gb_out * gallbladder_toca -
+    d/dt(bileduct_toca) <- t21 * liver_toca - f22 * c_bileduct_toca - f24 * c_bileduct_toca
+    d/dt(gallbladder_toca) <- f22 * c_bileduct_toca - gb_out * gallbladder_toca
+    d/dt(gut_toca) <- f24 * c_bileduct_toca + gb_out * gallbladder_toca -
       t35 * gut_toca - b37 * gut_toca
 
     # ======================== Observations ================================

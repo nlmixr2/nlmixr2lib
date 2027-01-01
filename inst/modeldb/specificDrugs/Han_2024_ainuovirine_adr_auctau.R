@@ -150,7 +150,7 @@ Han_2024_ainuovirine_adr_auctau <- function() {
     # Printed as "0.14x10 -3" in Table 5, i.e. 0.14e-3 = 0.00014. The
     # odds of an ADR are multiplied by exp(0.00014) per ng*h/mL, i.e. by
     # exp(0.14) = 1.15 per 1000 ng*h/mL.
-    e_auc_anv_logit <- 0.00014; label("Log-odds of an adverse drug reaction per 1 ng*h/mL increase in steady-state ainuovirine AUCtau (unitless)")  # Han 2024 Table 5, beta 1 (Slope) = 0.14x10^-3, SD 5.69x10^-5, P = 0.015 -- significant
+    cov_auc_anv_logit <- 0.00014; label("Log-odds of an adverse drug reaction per 1 ng*h/mL increase in steady-state ainuovirine AUCtau (unitless)")  # Han 2024 Table 5, beta 1 (Slope) = 0.14x10^-3, SD 5.69x10^-5, P = 0.015 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -162,7 +162,7 @@ Han_2024_ainuovirine_adr_auctau <- function() {
   })
 
   model({
-    logit_adr <- logit_ref + e_auc_anv_logit * AUC_ANV
+    logit_adr <- logit_ref + cov_auc_anv_logit * AUC_ANV
 
     prob_adr <- expit(logit_adr)
 

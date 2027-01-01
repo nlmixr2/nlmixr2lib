@@ -20,5 +20,22 @@ example_models:
 - Lv_2025_melatonin.R
 notes: Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still
   carries the older `lsurge_sw`; renaming it is separate maintenance.
+former_names:
+- name: lnsw
+  now: lsurge_width
+  models: 1
+  step: short-names
+- name: lsw1
+  now: lsurge_width_morning
+  models: 1
+  step: short-names
+- name: lsw12
+  now: lsurge_width_activeTb_converted
+  models: 1
+  step: short-names
+- name: lsw2
+  now: lsurge_width_midday
+  models: 1
+  step: short-names
 gloss: canonical log-transformed surge-function width
 section: Log-transformed structural PK parameters

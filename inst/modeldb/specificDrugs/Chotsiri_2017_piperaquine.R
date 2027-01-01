@@ -299,11 +299,11 @@ Chotsiri_2017_piperaquine <- function() {
     # centred on the median body weight (64 kg) of the study population'
     # (Equations 3 and 4). Fixed, not estimated, and reported without
     # uncertainty.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F, referenced to 64 kg (unitless)")
     # Chotsiri 2017 Methods, Equation 3: clearance exponent 3/4
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp1/F and Vp2/F, referenced to 64 kg (unitless)")
     # Chotsiri 2017 Methods, Equation 4: volume exponent 1
 
@@ -384,8 +384,8 @@ Chotsiri_2017_piperaquine <- function() {
     iov_mtt <- (OCC == 1) * etaiov_mtt_1 + (OCC == 2) * etaiov_mtt_2
 
     # ---- Allometric scaling on the study-median 64 kg ---------------
-    allom_cl <- (WT / 64)^e_wt_cl
-    allom_v <- (WT / 64)^e_wt_vc
+    allom_cl <- (WT / 64)^cov_wt_cl
+    allom_v <- (WT / 64)^cov_wt_vc
 
     # ---- Individual parameters --------------------------------------
     mtt <- exp(lmtt + iov_mtt)

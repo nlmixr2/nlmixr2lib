@@ -1,0 +1,844 @@
+---
+title: "Thrombopoiesis after ASCT (Zhu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thrombopoiesis after ASCT (Zhu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhu_2026_thrombopoiesis_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhu_2026_thrombopoiesis_qsp"))$description`
+* Article: [Zhu et al. (2026) iScience 29(12):118191](https://doi.org/10.1016/j.isci.2026.118191) (PMC: [PMC13814531](https://pmc.ncbi.nlm.nih.gov/articles/PMC13814531/))
+* Published simulation and optimization code: [github.com/Shelly9018/asct_plt](https://github.com/Shelly9018/asct_plt)
+
+# Population and biological context
+
+Zhu et al. (2026) analyzed retrospective longitudinal platelet counts from 53
+adult patients who underwent autologous peripheral blood hematopoietic stem cell
+transplantation (ASCT) at RWTH Aachen University Hospital (Germany) between 2014
+and 2021 (STAR Methods, *Experimental model and study participant details*).
+Diagnoses comprised multiple myeloma (n = 27), non-Hodgkin lymphoma (n = 22),
+and Hodgkin lymphoma (n = 4). The cohort included 28 male (53%) and 25 female
+(47%) patients with a median age of 58 years (range 26-73 years). Longitudinal
+platelet measurements spanned day -30 prior to ASCT through day +100 after ASCT
+(day 0 = day of stem cell infusion), and transfused mobilized peripheral blood
+CD34+ graft doses ranged from 1e6 to 8e6 cells/kg (mean 3.46e6 cells/kg printed
+in text; 3.47e6 cells/kg in the authors' `Simulation_fit.py`; no patients
+received 6e6-7e6 cells/kg). All patients received standard post-transplant G-CSF
+per institutional protocol. None of the individually fitted model parameters
+differed significantly between male and female patients (two-sided Mann-Whitney
+U test, all p > 0.05).
+
+Because bone marrow progenitor counts cannot be sampled longitudinally after
+ASCT, steady-state marrow compartment sizes were anchored to healthy human
+literature references (Table 2 and Supplementary Table S3), assuming an average
+human body weight of 70 kg, blood volume of 5 L (5e9 nL), and bone marrow
+mononuclear cell content of 1e10 cells/kg. Individual-patient parameter sets
+were fitted for 42 of 53 patients with sufficient follow-up to identify a
+platelet plateau (clustered into 14 fast-engrafting and 28 slow-engrafting
+phenotypes; Tables S1-S2 and `config/params.yaml`).
+
+The same metadata are stored programmatically in the model's `population` list:
+
+```{r population-meta}
+ui <- rxode2::rxode(readModelDb("Zhu_2026_thrombopoiesis_qsp"))
+pop <- ui$population
+data.frame(
+  Field = c("Species", "Subjects", "Age (median, range)", "Female (%)", "Regions"),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    paste0(pop$age_median, " (", pop$age_range, ")"),
+    paste0(pop$sex_female_pct, "%"),
+    pop$regions
+  ),
+  stringsAsFactors = FALSE
+) |>
+  knitr::kable(caption = "Clinical cohort metadata stored in model$population.")
+```
+
+# Source trace
+
+The model consists of eight nonlinear ordinary differential equations (Equations
+1-8) regulated by two first-order Hill negative-feedback signals (Equations
+9-10) inspired by thrombopoietin (TPO) consumption by circulating platelets.
+Every parameter and equation in
+`inst/modeldb/endogenous/Zhu_2026_thrombopoiesis_qsp.R` is traced below to its
+source location in the main paper, Supplement Document S1, and the authors'
+published repository (`PlateletsModel.py`, `Simulation_fit.py`,
+`config/params.yaml`).
+
+## Equations and unit consistency
+
+All eight ODE states (`hsc`, `mpp`, `cmp`, `mep`, `mkb`, `mk`, `plt_new`,
+`plt_res`) are expressed in `cells/kg` body weight, and time is in `day`. The
+paper denotes cell counts per kg as `1/kg` (treating cell number as
+dimensionless) and therefore prints feedback constants `kp` and `ka` with unit
+`kg` (`kg/cell` explicitly).
+
+| Symbol / Equation | Paper symbol | Expression | Units | Source |
+|---|---|---|---|---|
+| `plt_total` | `c7 + c8` | `plt_new + plt_res` | `cells/kg` | STAR Methods, Eqs. 9-10 |
+| `sp` | `s_p` | `1 / (1 + kfb_prolif * plt_total)` | `unitless` | Eq. 9; Table S4 |
+| `sa` | `s_a` | `1 / (1 + kfb_renew * plt_total)` | `unitless` | Eq. 10; Table S4 |
+| `d/dt(hsc)` | `dc1/dt` | `(2 * renew_hsc * sa - 1) * prolif_hsc * sp * hsc` | `cells/kg/day` | Eq. 1; `PlateletsModel.py` |
+| `d/dt(mpp)` | `dc2/dt` | `(2 * renew_mpp * sa - 1) * prolif_mpp * sp * mpp + 2 * (1 - renew_hsc * sa) * prolif_hsc * sp * hsc` | `cells/kg/day` | Eq. 2; `PlateletsModel.py` |
+| `d/dt(cmp)` | `dc3/dt` | `(2 * renew_cmp * sa - 1) * prolif_cmp * sp * cmp + 2 * (1 - renew_mpp * sa) * prolif_mpp * sp * mpp` | `cells/kg/day` | Eq. 3; `PlateletsModel.py` |
+| `d/dt(mep)` | `dc4/dt` | `(2 * renew_mep * sa - 1) * prolif_mep * sp * mep + 2 * (1 - renew_cmp * sa) * prolif_cmp * sp * cmp` | `cells/kg/day` | Eq. 4; `PlateletsModel.py` |
+| `d/dt(mkb)` | `dc5/dt` | `2 * (1 - renew_mep * sa) * prolif_mep * sp * mep - kendo_mkb * mkb` | `cells/kg/day` | Eq. 5; `PlateletsModel.py` |
+| `d/dt(mk)` | `dc6/dt` | `kendo_mkb * mkb - kendo_mk * mk` | `cells/kg/day` | Eq. 6; `PlateletsModel.py` |
+| `d/dt(plt_new)` | `dc7/dt` | `kshed_mk * kendo_mk * mk - kclear_plt * plt_new` | `cells/kg/day` | Eq. 7; `PlateletsModel.py` |
+| `d/dt(plt_res)` | `dc8/dt` | `-kdecline_plt * plt_res` | `cells/kg/day` | Eq. 8; `PlateletsModel.py` |
+| `PLT` | `(c7 + c8) * 70 / 5e9` | `plt_total * 70 / 5e9` | `cells/nL` | Table S3; `Simulation_fit.py` |
+| `PLT_new` | `c7 * 70 / 5e9` | `plt_new * 70 / 5e9` | `cells/nL` | `Simulation_cd34_average.py` |
+
+## Parameter table (paper vs. packaged model)
+
+Per STAR Methods (*Parameter identifiability analysis*) and Table S6, seven
+parameters (`p1`, `p2`, `a1`, `kp`, `ka`, `d7`, `kshed`) were fixed to prior
+literature values or equilibrium identities for practical identifiability and
+are wrapped in `fixed()` in `ini()`. The remaining eight (`p3`, `p4`, `e5`,
+`e6`, `a2`, `a3`, `a4`, `kdecline`) were estimated in the optimization. Initial
+conditions at day 0 (`init_*`) are wrapped in `fixed()` so they remain
+overridable via `rxSolve(..., params = ...)` while clearly distinguished from
+fitted kinetic parameters.
+
+```{r param-table}
+ini_df <- ui$iniDf
+param_src <- tibble::tribble(
+  ~name, ~paper_symbol, ~paper_value, ~source_location,
+  "prolif_hsc", "p1", "0.027 /day", "Table 1, Table S6 (fixed; Stiehl et al.)",
+  "prolif_mpp", "p2", "0.035 /day", "Table 1, Table S6 (fixed; Stiehl et al.)",
+  "prolif_cmp", "p3", "0.808 /day", "Table 1, params_avg (estimated)",
+  "prolif_mep", "p4", "1.52 /day", "Table 1, params_avg (estimated)",
+  "kendo_mkb", "e5", "0.16 /day", "Table 1, params_avg (estimated)",
+  "kendo_mk", "e6", "0.16 /day", "Table 1, params_avg (estimated)",
+  "renew_hsc", "a1", "0.877", "Table 1, Table S6 (fixed; Stiehl et al.)",
+  "renew_mpp", "a2", "0.854", "Table 1, params_avg (estimated)",
+  "renew_cmp", "a3", "0.853", "Table 1, params_avg (estimated)",
+  "renew_mep", "a4", "0.688", "Table 1, params_avg (estimated)",
+  "kfb_prolif", "kp", "1.4e-9 kg", "Table 1, Table S6 (fixed; ~20-fold stress increase)",
+  "kfb_renew", "ka", "5.4e-11 kg", "Table 1, Table S6 (fixed; (2*a1 - 1) / c7_eq)",
+  "kclear_plt", "d7", "0.19 /day", "Table 1, Table S6 (fixed; Harker et al.)",
+  "kdecline_plt", "kdecline", "0.345 /day", "Table 1, params_avg (estimated)",
+  "kshed_mk", "kshed", "1037", "Table 1, Table S6 (fixed; Harker et al.)",
+  "init_hsc", "c1(0)", "1.41e5 /kg (3.47e6 * 0.0408)", "STAR Methods, Table S5, Simulation_fit.py",
+  "init_mpp", "c2(0)", "2.49e5 /kg (3.47e6 * 0.0719)", "STAR Methods, Table S5, Simulation_fit.py",
+  "init_cmp", "c3(0)", "9.84e5 /kg (3.47e6 * 0.2839)", "STAR Methods, Table S5, Simulation_fit.py",
+  "init_mep", "c4(0)", "5.15e5 /kg (3.47e6 * 0.1484)", "STAR Methods, Table S5, Simulation_fit.py",
+  "init_mkb", "c5(0)", "0 /kg", "STAR Methods, Table S5",
+  "init_mk", "c6(0)", "0 /kg", "STAR Methods, Table S5",
+  "init_plt_new", "c7(0)", "0 /kg", "STAR Methods, Table S5",
+  "init_plt_res", "c8(0)", "1.4e10 /kg (196.81 /nL)", "STAR Methods, data_average.csv day 0, Simulation_fit.py"
+)
+
+param_tbl <- param_src |>
+  dplyr::left_join(
+    ini_df |> dplyr::select(name, est, fix),
+    by = "name"
+  ) |>
+  dplyr::mutate(
+    model_value = signif(est, 5),
+    status = ifelse(fix, "fixed", "estimated")
+  ) |>
+  dplyr::select(name, paper_symbol, paper_value, model_value, status, source_location)
+
+stopifnot(nrow(param_tbl) == nrow(ini_df), !anyNA(param_tbl$model_value))
+
+param_tbl |>
+  dplyr::rename(
+    "Model parameter" = name,
+    "Paper symbol" = paper_symbol,
+    "Paper value" = paper_value,
+    "Model value" = model_value,
+    "Status" = status,
+    "Source location" = source_location
+  ) |>
+  knitr::kable(caption = "Side-by-side comparison of published and packaged parameter values.")
+```
+
+# Endogenous validation
+
+Because this model describes endogenous thrombopoiesis and post-ASCT
+reconstitution without drug dosing or pharmacokinetics, noncompartmental
+analysis (PKNCA) is not applicable. Instead, we verify the model using the four
+mechanistic checks: steady-state hold against Table 2, perturbation recovery,
+symbolic and numerical mass-balance / flux cancellation, and dimensional
+analysis.
+
+## 1. Steady-state check (Table 2 and Equations 11-17)
+
+Setting `d/dt(c1) = ... = d/dt(c8) = 0` gives the analytical healthy homeostatic
+equilibrium in Equations 11-17 (`c8_eq = 0`, `sa_eq = 1 / (2 * a1)`, and
+`c7_eq = (2 * a1 - 1) / ka`). We compute the exact analytical equilibrium from
+the packaged `ini()` parameters, compare it against the printed values in Table
+2 of Zhu et al. (2026), and verify that simulating the ODEs from this
+equilibrium holds constant over 1,000 days without drift.
+
+```{r steady-state-check}
+p <- ui$theta
+a1 <- p[["renew_hsc"]]
+a2 <- p[["renew_mpp"]]
+a3 <- p[["renew_cmp"]]
+a4 <- p[["renew_mep"]]
+p1 <- p[["prolif_hsc"]]
+p2 <- p[["prolif_mpp"]]
+p3 <- p[["prolif_cmp"]]
+p4 <- p[["prolif_mep"]]
+e5 <- p[["kendo_mkb"]]
+e6 <- p[["kendo_mk"]]
+kp <- p[["kfb_prolif"]]
+ka <- p[["kfb_renew"]]
+d7 <- p[["kclear_plt"]]
+kshed <- p[["kshed_mk"]]
+
+# Analytical healthy equilibrium (Equations 11-17)
+c7_eq <- (2 * a1 - 1) / ka
+sp_eq <- 1 / (1 + kp * c7_eq)
+sa_eq <- 1 / (1 + ka * c7_eq)
+c6_eq <- (d7 * c7_eq) / (kshed * e6)
+c5_eq <- (d7 * c7_eq) / (kshed * e5)
+c4_eq <- (a1 / ((2 * a1 - a4) * p4)) * (d7 * c7_eq / kshed) * (1 + kp * c7_eq)
+c3_eq <- ((a1 - a4) / (2 * a1 - a3)) *
+  (a1 / ((2 * a1 - a4) * p3)) * (d7 * c7_eq / kshed) * (1 + kp * c7_eq)
+c2_eq <- ((a1 - a3) / (2 * a1 - a2)) * ((a1 - a4) / (2 * a1 - a3)) *
+  (a1 / ((2 * a1 - a4) * p2)) * (d7 * c7_eq / kshed) * (1 + kp * c7_eq)
+c1_eq <- ((a1 - a3) / (2 * a1 - a2)) * ((a1 - a4) / (2 * a1 - a3)) *
+  ((a1 - a2) / ((2 * a1 - a4) * p1)) * (d7 * c7_eq / kshed) * (1 + kp * c7_eq)
+
+eq_vec <- c(
+  hsc = c1_eq,
+  mpp = c2_eq,
+  cmp = c3_eq,
+  mep = c4_eq,
+  mkb = c5_eq,
+  mk = c6_eq,
+  plt_new = c7_eq
+)
+
+# Simulate 1,000 days starting at analytical equilibrium (plt_res = 0)
+ev_ss <- rxode2::et(seq(0, 1000, by = 10))
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  params = c(
+    init_hsc = c1_eq,
+    init_mpp = c2_eq,
+    init_cmp = c3_eq,
+    init_mep = c4_eq,
+    init_mkb = c5_eq,
+    init_mk = c6_eq,
+    init_plt_new = c7_eq,
+    init_plt_res = 0
+  ),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_ss$PLT), !anyNA(sim_ss$hsc))
+
+# Compare analytical equilibrium, simulated 1000-day hold, and Table 2 values
+table2_ref <- c(
+  hsc = 2.35e5,
+  mpp = 6.91e6,
+  cmp = 1.12e7,
+  mep = 2.85e7,
+  mkb = 1.60e7,
+  mk = 1.60e7,
+  plt_new = 1.40e10
+)
+
+ss_summary <- tibble::tibble(
+  state = names(eq_vec),
+  paper_table2 = unname(table2_ref),
+  analytical_eq = unname(eq_vec),
+  sim_day1000 = vapply(names(eq_vec), function(nm) sim_ss[[nm]][nrow(sim_ss)], numeric(1)),
+  max_rel_drift = vapply(
+    names(eq_vec),
+    function(nm) max(abs(sim_ss[[nm]] / eq_vec[[nm]] - 1)),
+    numeric(1)
+  ),
+  pct_diff_table2 = 100 * (analytical_eq / paper_table2 - 1)
+)
+
+# Assert zero drift over 1,000 days and exact reproduction of Table 2 (to 3 sig figs)
+stopifnot(
+  all(ss_summary$max_rel_drift < 1e-8),
+  all(abs(ss_summary$pct_diff_table2) < 0.5),
+  abs(sp_eq - 0.049) < 0.001,
+  abs(sa_eq - 0.57) < 0.001
+)
+
+ss_summary |>
+  dplyr::mutate(
+    paper_table2 = formatC(paper_table2, format = "e", digits = 2),
+    analytical_eq = formatC(analytical_eq, format = "e", digits = 3),
+    sim_day1000 = formatC(sim_day1000, format = "e", digits = 3),
+    max_rel_drift = formatC(max_rel_drift, format = "e", digits = 2),
+    pct_diff_table2 = round(pct_diff_table2, 2)
+  ) |>
+  dplyr::rename(
+    "State" = state,
+    "Table 2 (cells/kg)" = paper_table2,
+    "Analytical Eq. 11-17" = analytical_eq,
+    "Simulated day 1000" = sim_day1000,
+    "Max rel. drift" = max_rel_drift,
+    "Diff vs Table 2 (%)" = pct_diff_table2
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Healthy steady-state verification against Table 2 of Zhu et al. (2026).",
+      "Homeostatic feedback signals: sp_eq =", round(sp_eq, 4),
+      "(Table 1: 0.049), sa_eq =", round(sa_eq, 4), "(Table 1: 0.57)."
+    )
+  )
+```
+
+Every compartment reproduces Table 2 to within 0.3% (limited only by the 3
+significant digits printed in Table 2) and holds steady over 1,000 days with
+relative drift below `1e-8`. Homeostatic proliferation periods (`log(2) / (p_i *
+sp_eq)`) also match Table 1 exactly: HSC 527.5 days, MPP 406.9 days, CMP 17.6
+days, MEP 9.4 days, and platelet half-life `log(2) / d7` = 3.65 days.
+
+## 2. Perturbation-recovery check
+
+We test local stability of the healthy equilibrium under two perturbations
+(both with `plt_res = 0`):
+
+1. **Circulating-platelet perturbation** (0.5x and 2.0x `c7_eq`, with marrow
+   progenitors held at equilibrium -- representing acute platelet depletion or
+   transfusion): platelets rapidly converge back to `195.5 /nL`.
+2. **Global seven-compartment perturbation** (all seven states scaled to 0.5x
+   or 2.0x equilibrium): platelets and committed progenitors (`cmp`, `mep`,
+   `mkb`, `mk`) recover strongly toward equilibrium within 100-365 days, while
+   `hsc` relaxes slowly over years because its homeostatic division time is
+   527.5 days (matching Figure S2).
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(seq(0, 365, by = 1))
+
+run_pert <- function(factor, mode = c("platelets_only", "all_states")) {
+  mode <- match.arg(mode)
+  m_fac <- if (mode == "all_states") factor else 1
+  rxode2::rxSolve(
+    ui,
+    events = ev_pert,
+    params = c(
+      init_hsc = m_fac * c1_eq,
+      init_mpp = m_fac * c2_eq,
+      init_cmp = m_fac * c3_eq,
+      init_mep = m_fac * c4_eq,
+      init_mkb = m_fac * c5_eq,
+      init_mk = m_fac * c6_eq,
+      init_plt_new = factor * c7_eq,
+      init_plt_res = 0
+    ),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      perturbation = paste0(factor, "x equilibrium"),
+      scenario = ifelse(
+        mode == "platelets_only",
+        "Acute platelet perturbation (0.5x / 2x c7)",
+        "Global 7-state perturbation (0.5x / 2x c1-c7)"
+      )
+    )
+}
+
+pert_df <- dplyr::bind_rows(
+  run_pert(0.5, "platelets_only"),
+  run_pert(2.0, "platelets_only"),
+  run_pert(0.5, "all_states"),
+  run_pert(2.0, "all_states")
+)
+
+stopifnot(
+  !anyNA(pert_df$PLT),
+  all(pert_df$PLT >= -1e-6 * max(pert_df$PLT))
+)
+
+# Verify convergence toward equilibrium PLT_eq = c7_eq * 70 / 5e9
+plt_eq_nl <- c7_eq * 70 / 5e9
+end_check <- pert_df |>
+  dplyr::filter(time == 365) |>
+  dplyr::mutate(rel_err = abs(PLT / plt_eq_nl - 1))
+
+# Platelets-only perturbation recovers within 1%; global 7-state within 6% by day 365
+stopifnot(
+  all(end_check$rel_err[grepl("Acute", end_check$scenario)] < 0.01),
+  all(end_check$rel_err[grepl("Global", end_check$scenario)] < 0.06)
+)
+
+ggplot(pert_df, aes(x = time, y = PLT, colour = perturbation)) +
+  geom_hline(yintercept = plt_eq_nl, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~scenario) +
+  labs(
+    x = "Time (days)",
+    y = "Circulating platelet count (cells/nL)",
+    colour = "Initial state",
+    title = "Perturbation recovery around healthy thrombopoietic equilibrium",
+    caption = paste(
+      "Dashed line marks healthy equilibrium PLT =",
+      round(plt_eq_nl, 1), "cells/nL (1.40e10 cells/kg)."
+    )
+  ) +
+  theme_bw()
+```
+
+## 3. Mass-balance and flux check
+
+At the healthy equilibrium (`c1_eq` ... `c7_eq`, `c8_eq = 0`), every state's
+net rate of change must vanish identically. Symbolically, `sa_eq = 1 / (2 * a1)`
+makes `(2 * a1 * sa_eq - 1) = 0`, so `d/dt(hsc) = 0`. For each downstream
+progenitor (`i = 2, 3, 4`), differentiation influx `2 * (1 - a_{i-1} * sa_eq) *
+p_{i-1} * sp_eq * c_{i-1}` balances net self-renewal outflow `(1 - 2 * a_i *
+sa_eq) * p_i * sp_eq * c_i`; megakaryoblast influx balances endomitotic
+maturation (`e5 * c5_eq = e6 * c6_eq`); and platelet shedding `kshed * e6 *
+c6_eq` balances clearance `d7 * c7_eq`.
+
+```{r flux-balance}
+flux_tbl <- tibble::tibble(
+  state = c("hsc", "mpp", "cmp", "mep", "mkb", "mk", "plt_new", "plt_res"),
+  inflow = c(
+    0,
+    2 * (1 - a1 * sa_eq) * p1 * sp_eq * c1_eq,
+    2 * (1 - a2 * sa_eq) * p2 * sp_eq * c2_eq,
+    2 * (1 - a3 * sa_eq) * p3 * sp_eq * c3_eq,
+    2 * (1 - a4 * sa_eq) * p4 * sp_eq * c4_eq,
+    e5 * c5_eq,
+    kshed * e6 * c6_eq,
+    0
+  ),
+  outflow = c(
+    -(2 * a1 * sa_eq - 1) * p1 * sp_eq * c1_eq,
+    -(2 * a2 * sa_eq - 1) * p2 * sp_eq * c2_eq,
+    -(2 * a3 * sa_eq - 1) * p3 * sp_eq * c3_eq,
+    -(2 * a4 * sa_eq - 1) * p4 * sp_eq * c4_eq,
+    e5 * c5_eq,
+    e6 * c6_eq,
+    d7 * c7_eq,
+    0
+  )
+) |>
+  dplyr::mutate(
+    net_rate = inflow - outflow,
+    rel_residual = ifelse(inflow > 0, abs(net_rate) / inflow, abs(net_rate))
+  )
+
+stopifnot(all(flux_tbl$rel_residual < 1e-12))
+
+flux_tbl |>
+  dplyr::mutate(
+    inflow = formatC(inflow, format = "e", digits = 3),
+    outflow = formatC(outflow, format = "e", digits = 3),
+    net_rate = formatC(net_rate, format = "e", digits = 2),
+    rel_residual = formatC(rel_residual, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "State" = state,
+    "Inflow (cells/kg/day)" = inflow,
+    "Outflow (cells/kg/day)" = outflow,
+    "Net d/dt (cells/kg/day)" = net_rate,
+    "Relative residual" = rel_residual
+  ) |>
+  knitr::kable(caption = "Equilibrium flux balance across all eight model states.")
+```
+
+## 4. Dimensional analysis
+
+| Quantity / Term | Factor breakdown | Resulting units | Target units |
+|---|---|---|---|
+| `kfb_prolif * plt_total` | `(kg/cell) * (cells/kg)` | `unitless` | `unitless` |
+| `kfb_renew * plt_total` | `(kg/cell) * (cells/kg)` | `unitless` | `unitless` |
+| `(2 * renew_i * sa - 1) * prolif_i * sp * c_i` | `unitless * (1/day) * unitless * (cells/kg)` | `cells/kg/day` | `d/dt(c_i)` |
+| `2 * (1 - renew_i * sa) * prolif_i * sp * c_i` | `unitless * (1/day) * unitless * (cells/kg)` | `cells/kg/day` | `d/dt(c_{i+1})` |
+| `kendo_mkb * mkb`, `kendo_mk * mk` | `(1/day) * (cells/kg)` | `cells/kg/day` | `d/dt(mkb), d/dt(mk)` |
+| `kshed_mk * kendo_mk * mk` | `(cells/cell) * (1/day) * (cells/kg)` | `cells/kg/day` | `d/dt(plt_new)` |
+| `kclear_plt * plt_new`, `kdecline_plt * plt_res` | `(1/day) * (cells/kg)` | `cells/kg/day` | `d/dt(plt_new), d/dt(plt_res)` |
+| `PLT = plt_total * 70 / 5e9` | `(cells/kg) * (70 kg) / (5e9 nL)` | `cells/nL` | clinical count (`cells/nL`) |
+
+All eight ODEs and both derived clinical outputs are dimensionally consistent
+(note `5 L = 5e9 nL`, so multiplying `cells/kg` by `70 kg / 5e9 nL` yields
+`cells/nL`, equivalent to `10^9 cells/L`).
+
+# Replicate published figures
+
+## Figure 2B and Figure S2: Average-patient ASCT recovery
+
+Simulating the packaged model with its default `ini()` parameters reproduces
+the average-patient post-ASCT platelet curve (Figure 2B of Zhu et al. 2026) and
+the 1,000-day bone marrow progenitor reconstitution trajectories (Figure S2).
+
+```{r figure-2b}
+# Replicates Figure 2B of Zhu et al. (2026): average platelet trajectory after ASCT.
+ev_asct <- rxode2::et(seq(0, 100, by = 0.25))
+sim_avg <- rxode2::rxSolve(ui, events = ev_asct, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_avg$PLT),
+  all(sim_avg$PLT >= -1e-6 * max(sim_avg$PLT))
+)
+
+nadir_idx <- which.min(sim_avg$PLT)
+t_engraft_20 <- sim_avg$time[which(sim_avg$PLT_new >= 20)[1]]
+t_engraft_50 <- sim_avg$time[which(sim_avg$PLT_new >= 50)[1]]
+
+# Verify key features of the average ASCT trajectory
+stopifnot(
+  abs(sim_avg$PLT[1] - 196.81) < 0.1,
+  sim_avg$PLT[nadir_idx] > 5 && sim_avg$PLT[nadir_idx] < 15,
+  sim_avg$time[nadir_idx] >= 8 && sim_avg$time[nadir_idx] <= 13,
+  t_engraft_20 >= 12 && t_engraft_20 <= 17,
+  t_engraft_50 >= 15 && t_engraft_50 <= 20,
+  abs(sim_avg$PLT[nrow(sim_avg)] - plt_eq_nl) < 5
+)
+
+plt_long <- sim_avg |>
+  dplyr::mutate(
+    PLT_res = plt_res * 70 / 5e9
+  ) |>
+  dplyr::select(time, Total = PLT, `Newly produced (c7)` = PLT_new, `Residual pre-ASCT (c8)` = PLT_res) |>
+  tidyr::pivot_longer(-time, names_to = "Component", values_to = "Count")
+
+ggplot(plt_long, aes(x = time, y = Count, colour = Component, linetype = Component)) +
+  geom_hline(yintercept = c(20, 50), linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  labs(
+    x = "Time after ASCT (days)",
+    y = "Platelet count (cells/nL)",
+    title = "Figure 2B -- Average-patient platelet engraftment after ASCT",
+    caption = paste(
+      "Replicates Figure 2B of Zhu et al. (2026). Nadir =",
+      round(sim_avg$PLT[nadir_idx], 1), "/nL on day", sim_avg$time[nadir_idx],
+      "; newly produced platelets reach 20/nL on day", t_engraft_20,
+      "and 50/nL on day", t_engraft_50, "."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-s2, fig.height = 5.5}
+# Replicates Figure S2 of Zhu et al. (2026): immature bone marrow cell recovery over 1,000 days.
+ev_long <- rxode2::et(seq(0, 1000, by = 2))
+sim_s2 <- rxode2::rxSolve(ui, events = ev_long, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_s2$hsc), !anyNA(sim_s2$mk))
+
+# Check Figure S2 qualitative claim: CMP, MEP, MKb, MK recover near equilibrium by ~100 days,
+# whereas HSC and MPP remain below equilibrium even after 1,000 days.
+day100 <- sim_s2 |> dplyr::filter(time == 100)
+day1000 <- sim_s2 |> dplyr::filter(time == 1000)
+stopifnot(
+  day100$cmp / c3_eq > 0.85,
+  day100$mep / c4_eq > 0.90,
+  day100$mkb / c5_eq > 0.95,
+  day100$mk / c6_eq > 0.95,
+  day1000$hsc / c1_eq < 0.80
+)
+
+eq_df <- tibble::tibble(
+  Cell = factor(
+    c("HSC (c1)", "MPP (c2)", "CMP (c3)", "MEP (c4)", "MKb (c5)", "MK (c6)"),
+    levels = c("HSC (c1)", "MPP (c2)", "CMP (c3)", "MEP (c4)", "MKb (c5)", "MK (c6)")
+  ),
+  eq_val = c(c1_eq, c2_eq, c3_eq, c4_eq, c5_eq, c6_eq)
+)
+
+s2_long <- sim_s2 |>
+  dplyr::select(time, hsc, mpp, cmp, mep, mkb, mk) |>
+  tidyr::pivot_longer(-time, names_to = "state", values_to = "count") |>
+  dplyr::mutate(
+    Cell = factor(
+      dplyr::recode(
+        state,
+        hsc = "HSC (c1)",
+        mpp = "MPP (c2)",
+        cmp = "CMP (c3)",
+        mep = "MEP (c4)",
+        mkb = "MKb (c5)",
+        mk = "MK (c6)"
+      ),
+      levels = levels(eq_df$Cell)
+    )
+  )
+
+ggplot(s2_long, aes(x = time, y = count)) +
+  geom_hline(data = eq_df, aes(yintercept = eq_val), linetype = "dashed", colour = "grey45") +
+  geom_line(colour = "#1f77b4", linewidth = 0.85) +
+  facet_wrap(~Cell, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time after ASCT (days)",
+    y = "Cell count (cells/kg)",
+    title = "Figure S2 -- Simulated immature marrow compartment reconstitution",
+    caption = "Replicates Figure S2 of Zhu et al. (2026). Dashed lines indicate Table 2 healthy equilibria."
+  ) +
+  theme_bw()
+```
+
+## Figure 4A-D: Virtual CD34+ graft subset trial
+
+Following `Simulation_cd34_average.py` and Figure 4 of Zhu et al. (2026), we
+vary the fold-change (`alpha` from 0.1 to 10) of each immature CD34+ subset in
+the graft on the average virtual patient under two scenarios:
+
+* **Scenario 1 (Figures 4A-4B)**: scale the absolute abundance of one subset
+  (or all four subsets together) while holding the other subsets fixed.
+* **Scenario 2 (Figures 4C-4D)**: scale the relative abundance of one subset
+  while rescaling all four subsets so total CD34+ progenitor dose stays
+  constant.
+
+In agreement with `Simulation_cd34_average.py`, engraftment time is defined as
+the first day on which newly produced platelets (`PLT_new`) exceed `20 /nL` or
+`50 /nL`.
+
+```{r figure-4, fig.height = 6}
+# Replicates Figure 4A-D of Zhu et al. (2026): impact of graft CD34+ subset abundance on engraftment time.
+alphas <- c(0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7, 10)
+ev_f4 <- rxode2::et(seq(0, 60, by = 0.1))
+
+hsc0 <- p[["init_hsc"]]
+mpp0 <- p[["init_mpp"]]
+cmp0 <- p[["init_cmp"]]
+mep0 <- p[["init_mep"]]
+tot0 <- hsc0 + mpp0 + cmp0 + mep0
+
+engraft_times <- function(h, m, c_cmp, c_mep) {
+  s <- rxode2::rxSolve(
+    ui,
+    events = ev_f4,
+    params = c(init_hsc = h, init_mpp = m, init_cmp = c_cmp, init_mep = c_mep),
+    rtol = 1e-8,
+    atol = 1e-10
+  )
+  stopifnot(!anyNA(s$PLT_new))
+  t20 <- s$time[which(s$PLT_new >= 20)[1]]
+  t50 <- s$time[which(s$PLT_new >= 50)[1]]
+  c(t20 = t20, t50 = t50)
+}
+
+rows <- list()
+k <- 1L
+for (a in alphas) {
+  # Scenario 1: absolute change
+  scen1 <- list(
+    HSC = c(hsc0 * a, mpp0, cmp0, mep0),
+    MPP = c(hsc0, mpp0 * a, cmp0, mep0),
+    CMP = c(hsc0, mpp0, cmp0 * a, mep0),
+    MEP = c(hsc0, mpp0, cmp0, mep0 * a),
+    `All CD34+` = c(hsc0 * a, mpp0 * a, cmp0 * a, mep0 * a)
+  )
+  for (nm in names(scen1)) {
+    v <- scen1[[nm]]
+    tt <- engraft_times(v[1], v[2], v[3], v[4])
+    rows[[k]] <- tibble::tibble(
+      scenario = "Scenario 1: Absolute abundance",
+      subset = nm,
+      alpha = a,
+      t20 = tt[["t20"]],
+      t50 = tt[["t50"]]
+    )
+    k <- k + 1L
+  }
+  # Scenario 2: relative change at constant total progenitor count
+  scen2 <- list(
+    HSC = c(hsc0 * a, mpp0, cmp0, mep0),
+    MPP = c(hsc0, mpp0 * a, cmp0, mep0),
+    CMP = c(hsc0, mpp0, cmp0 * a, mep0),
+    MEP = c(hsc0, mpp0, cmp0, mep0 * a)
+  )
+  for (nm in names(scen2)) {
+    v <- scen2[[nm]] * (tot0 / sum(scen2[[nm]]))
+    tt <- engraft_times(v[1], v[2], v[3], v[4])
+    rows[[k]] <- tibble::tibble(
+      scenario = "Scenario 2: Relative abundance (constant total)",
+      subset = nm,
+      alpha = a,
+      t20 = tt[["t20"]],
+      t50 = tt[["t50"]]
+    )
+    k <- k + 1L
+  }
+}
+
+f4_df <- dplyr::bind_rows(rows)
+stopifnot(!anyNA(f4_df$t20), !anyNA(f4_df$t50))
+
+# Verify paper's main mechanistic finding:
+# (1) Higher total CD34+ shortens engraftment time.
+# (2) Under constant total dose (Scenario 2), increasing CMP shortens engraftment
+#     more strongly than any other subset.
+s1_all <- f4_df |> dplyr::filter(scenario == "Scenario 1: Absolute abundance", subset == "All CD34+")
+s2_delta <- f4_df |>
+  dplyr::filter(scenario == "Scenario 2: Relative abundance (constant total)", alpha %in% c(0.1, 10)) |>
+  dplyr::group_by(subset) |>
+  dplyr::summarise(delta_t20 = t20[alpha == 10] - t20[alpha == 0.1], .groups = "drop")
+
+stopifnot(
+  s1_all$t20[s1_all$alpha == 10] < s1_all$t20[s1_all$alpha == 0.1],
+  s2_delta$subset[which.min(s2_delta$delta_t20)] == "CMP"
+)
+
+f4_plot <- f4_df |>
+  tidyr::pivot_longer(c(t20, t50), names_to = "threshold", values_to = "days") |>
+  dplyr::mutate(
+    threshold = ifelse(threshold == "t20", "Threshold: 20/nL", "Threshold: 50/nL"),
+    subset = factor(subset, levels = c("HSC", "MPP", "CMP", "MEP", "All CD34+"))
+  )
+
+ggplot(f4_plot, aes(x = alpha, y = days, colour = subset)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 1.5) +
+  facet_grid(threshold ~ scenario, scales = "free_y") +
+  scale_colour_manual(
+    values = c(HSC = "#d62728", MPP = "#1f77b4", CMP = "#2ca02c", MEP = "#e6ab02", `All CD34+` = "black")
+  ) +
+  labs(
+    x = "Fold change of subset abundance in graft",
+    y = "Time to platelet engraftment (days)",
+    colour = "Altered subset",
+    title = "Figure 4A-D -- Graft CD34+ subset composition and time to engraftment",
+    caption = "Replicates Figure 4A-D of Zhu et al. (2026)."
+  ) +
+  theme_bw()
+```
+
+## Figures 5 and 6 (Tables S1 and S2): Slow vs. fast engrafting patients
+
+Supplementary Tables S1 and S2 list the individually fitted parameter sets for
+the four slowest-engrafting patients (Nos. 1, 7, 13, 17; Figure 5) and four
+fastest-engrafting patients (Nos. 15, 36, 37, 49; Figure 6). Simulating all
+eight patients with the mean graft initial conditions illustrates the paper's
+finding that higher intrinsic CMP/MEP proliferation (`p3`, `p4`) and CMP
+self-renewal (`a3`) drive rapid platelet engraftment.
+
+```{r figures-5-6}
+# Replicates the slow vs. fast engraftment phenotypes of Figures 5-6 (Tables S1-S2).
+ind_params <- tibble::tribble(
+  ~patient, ~group, ~prolif_cmp, ~prolif_mep, ~kendo_mkb, ~kendo_mk, ~renew_mpp, ~renew_cmp, ~renew_mep, ~kfb_renew, ~kdecline_plt,
+  "Pat 1", "Slow (Table S1)", 0.322, 1.024, 0.160, 0.160, 0.853, 0.848, 0.734, 9.28e-11, 0.624,
+  "Pat 7", "Slow (Table S1)", 0.229, 0.365, 0.160, 0.160, 0.853, 0.813, 0.716, 2.45e-10, 0.371,
+  "Pat 13", "Slow (Table S1)", 0.502, 1.496, 0.160, 0.160, 0.853, 0.865, 0.532, 7.50e-11, 0.357,
+  "Pat 17", "Slow (Table S1)", 0.123, 0.874, 0.160, 0.160, 0.853, 0.836, 0.666, 1.95e-10, 1.044,
+  "Pat 15", "Fast (Table S2)", 1.140, 1.986, 0.160, 0.160, 0.853, 0.863, 0.754, 3.84e-11, 0.317,
+  "Pat 36", "Fast (Table S2)", 1.138, 1.989, 0.160, 0.160, 0.853, 0.870, 0.546, 4.25e-11, 0.978,
+  "Pat 37", "Fast (Table S2)", 1.516, 1.520, 1.083, 0.144, 0.853, 0.873, 0.306, 3.68e-11, 0.546,
+  "Pat 49", "Fast (Table S2)", 1.126, 1.990, 0.165, 0.165, 0.853, 0.865, 0.736, 4.17e-11, 0.465
+)
+
+ev_ind <- rxode2::et(seq(0, 100, by = 0.5))
+sim_ind <- lapply(seq_len(nrow(ind_params)), function(i) {
+  row <- ind_params[i, ]
+  s <- rxode2::rxSolve(
+    ui,
+    events = ev_ind,
+    params = c(
+      prolif_cmp = row$prolif_cmp,
+      prolif_mep = row$prolif_mep,
+      kendo_mkb = row$kendo_mkb,
+      kendo_mk = row$kendo_mk,
+      renew_mpp = row$renew_mpp,
+      renew_cmp = row$renew_cmp,
+      renew_mep = row$renew_mep,
+      kfb_renew = row$kfb_renew,
+      kdecline_plt = row$kdecline_plt
+    ),
+    rtol = 1e-8,
+    atol = 1e-10
+  ) |>
+    as.data.frame()
+  s$patient <- row$patient
+  s$group <- row$group
+  s
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyNA(sim_ind$PLT))
+
+ind_t20 <- sim_ind |>
+  dplyr::group_by(group, patient) |>
+  dplyr::summarise(
+    t20_days = time[which(PLT_new >= 20)[1]],
+    day100_plt = PLT[time == 100],
+    .groups = "drop"
+  )
+
+stopifnot(
+  !anyNA(ind_t20$t20_days),
+  max(ind_t20$t20_days[ind_t20$group == "Fast (Table S2)"]) <
+    min(ind_t20$t20_days[ind_t20$group == "Slow (Table S1)"])
+)
+
+ggplot(sim_ind, aes(x = time, y = PLT, group = patient, colour = group)) +
+  geom_hline(yintercept = 20, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~group) +
+  scale_colour_manual(values = c("Fast (Table S2)" = "#d62728", "Slow (Table S1)" = "#1f77b4")) +
+  labs(
+    x = "Time after ASCT (days)",
+    y = "Circulating platelet count (cells/nL)",
+    colour = "Phenotype",
+    title = "Figures 5-6 -- Slow (Table S1) vs. fast (Table S2) engrafting patients",
+    caption = "Simulated with mean CD34+ graft dose and patient-specific kinetic parameters from Tables S1-S2."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Published code vs. rounded paper text for initial conditions**: In STAR
+  Methods (*Model simulations and initial values*), the paper reports mean
+  CD34+ graft dose `3.46e6/kg` and residual day-0 platelets `197/nL`, rounded
+  to `c1 = 1.41e5/kg`, `c2 = 2.49e5/kg`, `c3 = 9.84e5/kg`, `c4 = 5.15e5/kg`,
+  and `c8 = 1.4e10/kg`. The authors' published `Simulation_fit.py` uses
+  `cd34 = 3.47e6/kg` multiplied by the Table S5 fractions (`0.0408`, `0.0719`,
+  `0.2839`, `0.1484`) and the day-0 mean platelet count `196.8107065/nL` from
+  `data/data_average.csv` converted via `5e9 nL / 70 kg`. Following the
+  published simulation code preserves exact reproducibility of `Simulation_fit.py`
+  while differing from the rounded text values by <0.5%.
+- **Minor typographical errors in the published text**:
+  1. In STAR Methods (*Model simulations and initial values*), MEP is labeled
+     `c3 = 5.15e5/kg` in prose; Equations 4-5, Table 2, and `PlateletsModel.py`
+     confirm that CMP is `c3` and MEP is `c4`.
+  2. In Table 1, the explanation for `a4` prints `a~3 = a4 * s~a = 0.392`
+     instead of `a~4 = a4 * s~a = 0.392`.
+  3. In `Simulation_cd34_average.py` (line 41), the Scenario 2 total-progenitor
+     normalization sum uses `0.04048` instead of `0.0408` for the HSC fraction
+     (0.06% difference); this vignette uses the Table S5 value `0.0408`.
+- **Niche-feedback sensitivity variant excluded**: The authors also tested an
+  exploratory bone-marrow-niche feedback factor `sniche` on HSC and MPP
+  (`PlateletsModel.py::Plt_7_nichefeedback`, Figure S6) and explicitly dropped
+  it from the final model because platelet engraftment kinetics had negligible
+  sensitivity to it. Accordingly, only the final eight-state model (`Plt_7`) is
+  packaged.
+- **Individual patient parameter sets**: The packaged model ships the
+  average-patient parameter set (`Table 1` / `params_avg`, where `a2 = 0.854`;
+  note that individual fits in Tables S1-S2 and Table S6 held `a2 = 0.853`).
+  Because individual patients' graft doses and baseline platelet counts are not
+  publicly deposited, Figures 5-6 above apply the Table S1-S2 parameter sets to
+  the mean graft initial conditions.
+- **Errata check**: Crossref metadata for `10.1016/j.isci.2026.118191` showed
+  no published errata or corrigenda as of 2026-12-30.

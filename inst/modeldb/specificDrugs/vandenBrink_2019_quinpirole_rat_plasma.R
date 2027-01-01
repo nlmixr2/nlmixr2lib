@@ -138,8 +138,8 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     # Supporting Information Equation S3). Clearances are reported in L/h and
     # converted to L/min in model() because the PD time unit is minutes.
     lcl <- log(0.71); label("Elimination clearance from plasma CL_PL,o (L/h)") # vdB 2018 Table 1: CL_PL,o = 0.71 L/h (RSE 9%)
-    lqin <- log(2.5); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
-    lqout <- log(0.52); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
+    lcl_brain_influx <- log(2.5); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
+    lcl_brain_efflux <- log(0.52); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
     lvc <- log(1.0); label("Plasma (central) volume V_CENTRAL (L)") # vdB 2018 Table 1: V_CENTRAL = 1.0 L (RSE 6%)
     lv_brain_ecf <- log(0.12); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
 
@@ -212,8 +212,8 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
 
     # Individual PK parameters; clearances converted from L/h to L/min
     cl <- exp(lcl + etalcl) / 60
-    qin <- exp(lqin) / 60
-    qout <- exp(lqout) / 60
+    cl_brain_influx <- exp(lcl_brain_influx) / 60
+    cl_brain_efflux <- exp(lcl_brain_efflux) / 60
     vc <- exp(lvc)
     v_brain_ecf <- exp(lv_brain_ecf)
 
@@ -272,8 +272,8 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     eff_c7 <- 1 - imax_c7 * cnm / (ec50_c37 + cnm)
 
     # Quinpirole PK (van den Brink 2018 Supporting Information Eq. S3a-b)
-    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / v_brain_ecf * brain_striatum
-    d/dt(brain_striatum) <- qin / vc * central - qout / v_brain_ecf * brain_striatum
+    d/dt(central) <- -cl / vc * central - cl_brain_influx / vc * central + cl_brain_efflux / v_brain_ecf * brain_striatum
+    d/dt(brain_striatum) <- cl_brain_influx / vc * central - cl_brain_efflux / v_brain_ecf * brain_striatum
 
     # Turnover clusters: kin = rbase * kout, so the pre-dose steady state is rbase
     d/dt(resp_c1) <- rbase * kout_c1 * eff_c1 - kout_c1 * resp_c1

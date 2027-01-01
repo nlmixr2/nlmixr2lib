@@ -75,14 +75,14 @@ collects them in one place for review.
 | `lka_slow` (log ka_slow) | log(0.0318 1/h) | Borghardt 2016 Table 2 (ka_slow = 0.0318 1/h, 5.23% RSE) |
 | `lka_int` (log ka_int) | log(0.347 1/h) | Borghardt 2016 Table 2 (ka_int = 0.347 1/h, 7.04% RSE) |
 | `lka_fast` (log ka_fast) | log(2.59 1/h) | Borghardt 2016 Table 2 (ka_fast = 2.59 1/h, 9.97% RSE) |
-| `logitpbio` (logit PBIO) | logit(0.494) = -0.024 | Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE) |
-| `logitff1` (logit FF1) | logit(0.701) = 0.852 | Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE) |
-| `logitff2` (logit FF2) | logit(0.889) = 2.080 | Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE) |
-| `e_smoke_ka_slow` | -0.380 | Borghardt 2016 Table 2 (smoking impact on ka_slow = -0.380, 10.2% RSE) |
-| `e_smoke_ka_fast` | 1.08 | Borghardt 2016 Table 2 (smoking impact on ka_fast = 1.08, 18.0% RSE) |
+| `logitfdepot_pulmonary` (logit PBIO) | logit(0.494) = -0.024 | Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE) |
+| `logitf_absorption_slow` (logit FF1) | logit(0.701) = 0.852 | Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE) |
+| `logitf_absorption_intermediate_remaining` (logit FF2) | logit(0.889) = 2.080 | Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE) |
+| `cov_smoke_ka_slow` | -0.380 | Borghardt 2016 Table 2 (smoking impact on ka_slow = -0.380, 10.2% RSE) |
+| `cov_smoke_ka_fast` | 1.08 | Borghardt 2016 Table 2 (smoking impact on ka_fast = 1.08, 18.0% RSE) |
 | `etalvc`, `etalq`, `etalq2`, `etalcl_nonrenal` | log(1 + CV^2) for CV = 26.2 / 25.7 / 16.8 / 26.8% | Borghardt 2016 Table 2 (BSV column for VC / Q2 / Q3 / CL_NR) |
-| `etalogitff1`, `etalogitff2` | log(1 + CV^2) for CV = 11.4 / 9.33% | Borghardt 2016 Table 2 (BSV column for FF1 / FF2) |
-| `etalogitpbio` | log(1 + 0.322^2) = 0.0987 | Borghardt 2016 Table 2 (BOV column for PBIO = 32.2% CV; encoded as BSV-equivalent here, see Assumptions and deviations) |
+| `etalogitf_absorption_slow`, `etalogitf_absorption_intermediate_remaining` | log(1 + CV^2) for CV = 11.4 / 9.33% | Borghardt 2016 Table 2 (BSV column for FF1 / FF2) |
+| `etalogitfdepot_pulmonary` | log(1 + 0.322^2) = 0.0987 | Borghardt 2016 Table 2 (BOV column for PBIO = 32.2% CV; encoded as BSV-equivalent here, see Assumptions and deviations) |
 | `propSd` (plasma proportional residual) | 0.158 | Borghardt 2016 Table 2 (plasma proportional RSV = 15.8% CV, 1.66% RSE) |
 | `addSd` (plasma additive residual, fixed) | 0.00001 pg/mL | Borghardt 2016 Table 2 (plasma additive RSV = 0.00001 pg/mL, fixed) |
 | Three parallel-absorption depots (slow / int / fast) into central | n/a | Borghardt 2016 Figure 2 (top box) and Methods, Structural model |
@@ -488,10 +488,10 @@ finite observation window of this validation cohort.
   on PBIO rather than between-subject variability. The rxode2 forward-
   simulation pipeline draws a single random effect per subject and does
   not distinguish BSV from BOV without a per-record occasion column.
-  The 32.2% magnitude is encoded as BSV-equivalent (`etalogitpbio`) in
+  The 32.2% magnitude is encoded as BSV-equivalent (`etalogitfdepot_pulmonary`) in
   the model file. For multi-dose / multi-occasion simulations a user
   who needs to mimic the per-occasion variability should override
-  `etalogitpbio` by occasion in the event table (cf. the IOV pattern in
+  `etalogitfdepot_pulmonary` by occasion in the event table (cf. the IOV pattern in
   `Wilkins_2008_rifampicin`).
 - **Urine residual error is not declared in the model.** Borghardt 2016
   Table 2 reports a separate proportional residual variability of 37.7%

@@ -235,11 +235,11 @@ Ulldemolins_2026_vancomycin <- function() {
     # Covariate exponents: Table 2 and Supplement 5 'Equations for the final
     # covariate model': CLRRT = 1.2 * (intensity / 6)^0.64,
     # Vc = 19.6 * (WT / 86.3)^1.2, Vp = 31.3 * (WT / 86.3)^0.97.
-    e_effluent_cl_crrt <- 0.64
+    cov_effluent_cl_crrt <- 0.64
     label("Power exponent of RRT intensity on CLRRT (unitless)") # Table 2 'theta INTENSITY_CL_RRT = 0.64 (18.4)'; bootstrap 0.57 (0.37-0.88)
-    e_wt_vc <- 1.2
+    cov_wt_vc <- 1.2
     label("Power exponent of body weight on Vc (unitless)") # Table 2 'theta WEIGHT_Vc = 1.2 (25.6)'; bootstrap 1.2 (0.64-1.7)
-    e_wt_vp <- 0.97
+    cov_wt_vp <- 0.97
     label("Power exponent of body weight on Vp (unitless)") # Table 2 'theta WEIGHT_Vp = 0.97 (23.9)'; bootstrap 0.94 (0.45-1.6)
 
     # IIV: Table 2 footnote 'IIV ... reported as standard deviation of the
@@ -254,9 +254,9 @@ Ulldemolins_2026_vancomycin <- function() {
     label("Proportional residual error, pre-filter total plasma (fraction)") # Table 2 'Proportional error Cpre = 0.17 (3.3)'
     propSd_Cpostfilter <- 0.10
     label("Proportional residual error, post-filter total plasma (fraction)") # Table 2 'Proportional error Cpost = 0.10 (7.3)'
-    propSd_Cu <- 0.14
+    propSd_Cc_unbound <- 0.14
     label("Proportional residual error, pre-filter unbound plasma (fraction)") # Table 2 'Proportional error Cpre, unbound = 0.14 (7.3)'
-    propSd_Cu_postfilter <- 0.11
+    propSd_Cpostfilter_unbound <- 0.11
     label("Proportional residual error, post-filter unbound plasma (fraction)") # Table 2 'Proportional error Cpost, unbound = 0.11 (7.7)'
     propSd_Ceffluent <- 9.5
     label("Proportional residual error, effluent, transcribed as printed (fraction)") # Table 2 'Proportional error Ceffl = 9.5 (7.8)'; bootstrap 8.4 (4.5-12.3); transcribed as printed
@@ -267,11 +267,11 @@ Ulldemolins_2026_vancomycin <- function() {
     # model'). RRT intensity is supplied in mL/h; the paper's 6 L/h reference
     # is 6000 mL/h.
     cl_crrt <- exp(lcl_crrt + etalcl_crrt) *
-      (RRT_CRRT_EFFLUENT_FLOW / 6000)^e_effluent_cl_crrt *
+      (RRT_CRRT_EFFLUENT_FLOW / 6000)^cov_effluent_cl_crrt *
       RRT_CRRT_ACTIVE
     cl <- exp(lcl) + cl_crrt
-    vc <- exp(lvc + etalvc) * (WT / 86.3)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 86.3)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 86.3)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 86.3)^cov_wt_vp
     q <- exp(lq + etalq)
     fu <- expit(logitfu)
     fu_postfilter <- expit(logitfu_postfilter)
@@ -302,13 +302,13 @@ Ulldemolins_2026_vancomycin <- function() {
 
     # Unbound concentrations: constant unbound fractions (Supplement 5,
     # 'Equations to predict unbound concentrations from total').
-    Cu <- fu * Cc
-    Cu_postfilter <- fu_postfilter * Cpostfilter
+    Cc_unbound <- fu * Cc
+    Cpostfilter_unbound <- fu_postfilter * Cpostfilter
 
     Cc ~ prop(propSd)
     Cpostfilter ~ prop(propSd_Cpostfilter)
-    Cu ~ prop(propSd_Cu)
-    Cu_postfilter ~ prop(propSd_Cu_postfilter)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
+    Cpostfilter_unbound ~ prop(propSd_Cpostfilter_unbound)
     Ceffluent ~ prop(propSd_Ceffluent)
   })
 }

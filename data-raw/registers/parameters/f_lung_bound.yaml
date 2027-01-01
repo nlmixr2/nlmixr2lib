@@ -1,0 +1,14 @@
+names:
+- f_lung_bound
+type: paper-named-param
+role: Fraction of drug bound to lung tissue protein; `lf_lung_bound` is its log.
+example_models:
+- Mi_2023_cefquinome_pbpk.R
+- Sun_2026_tilmicosin_pbpk.R
+former_names:
+- name: lfb_lung
+  now: lf_lung_bound
+  models: 2
+  step: short-stems
+gloss: canonical fraction of drug bound to lung tissue protein
+section: Paper-named mechanistic parameters

@@ -1,0 +1,486 @@
+---
+title: "Nebulised amikacin in tracheal aspirates and plasma (Gregoire 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nebulised amikacin in tracheal aspirates and plasma (Gregoire 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gregoire_2026_amikacin_tracheal"))$reference`
+* Tracheal-aspirate model: `r rxode2::rxode(readModelDb("Gregoire_2026_amikacin_tracheal"))$description`
+* Plasma model: `r rxode2::rxode(readModelDb("Gregoire_2026_amikacin_plasma"))$description`
+* Article: <https://doi.org/10.1186/s13054-026-05965-3>
+
+Gregoire et al. analysed amikacin concentrations from the pharmacokinetic
+ancillary study of the AMIKINHAL trial (inhaled amikacin to prevent
+ventilator-associated pneumonia). Intubated ICU adults received
+20 mg/kg ideal body weight (protocol maximum 2 g) by vibrating-mesh
+nebuliser once daily for three days. The authors found the tracheal-aspirate
+and plasma concentrations to be independent: no absorption model linking the
+two matrices described the data without bias (Additional File 1, Results).
+They therefore fitted **two separate models**, which are packaged here as two
+model files:
+
+* `Gregoire_2026_amikacin_tracheal`: a two-compartment model. The nebulised dose
+  enters a tracheal-aspirate (central) compartment, with its volume in grams of
+  aspirate. Concentrations are in ug/g.
+* `Gregoire_2026_amikacin_plasma`: a one-compartment model with first-order
+  absorption from a depot. Concentrations are in mg/L. V/F depends on age and
+  body weight, and ke on serum creatinine.
+
+Both models carry log-normal inter-individual variability (IIV) and
+inter-occasion variability (IOV, one occasion per nebulisation).
+
+# Population
+
+```{r population}
+str(readModelDb("Gregoire_2026_amikacin_plasma")()$population)
+```
+
+261 patients from 9 French ICUs contributed 498 tracheal-aspirate and 602
+plasma concentrations over 730 nebulisations (main text, Table 1). Median
+age was 65 years (IQR 54-73) and median weight 79 kg (IQR 68-95); 67% were
+male. Median serum creatinine at inclusion was 68 umol/L (IQR 52-106). The
+median administered dose was 1625 mg (range 625-2500 mg) and the median
+nebulisation lasted 49 min (IQR 40-56). Patients on renal replacement therapy
+were excluded.
+
+# Source trace
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| Tracheal model structure: 2 compartments, dose into the tracheal-aspirate compartment, first-order ke, k12, k21; volume in g | -- | Additional File 1, Results ('final model for analysis of tracheal aspirates') |
+| Tracheal `lvc` (Vd) | 168 g | Table S2 |
+| Tracheal `lkel` (Ke) | 0.29 1/h | Table S2 |
+| Tracheal `lk12` (K12) | 0.18 1/h | Table S2 |
+| Tracheal `lk21` (K21) | 0.21 1/h | Table S2 |
+| Tracheal IIV Vd / Ke / K12 / K21 | 67 / 54 / 10367 / 2532 %CV | Table S2 |
+| Tracheal IOV Vd / Ke / K12 / K21 | 36 / 82 / 2020 / 327 %CV | Table S2 ('Intra-individual variability') |
+| Tracheal `propSd` | 0.34 | Table S2 |
+| Plasma model structure: depot + 1 compartment, first-order ka and ke, apparent V/F | -- | Additional File 1, Results ('final model for analyzing plasma') |
+| Plasma `lka` (Ka) | 4.13 1/h | Table S3 |
+| Plasma `lvc` (Vpop/F) | 533 L | Table S3 |
+| Plasma `lkel` (Kepop) | 0.2 1/h | Table S3 |
+| `cov_age_vc`, `cov_wt_vc` and V/F = Vpop/F (age/64)^b_age (weight/79)^b_wt | -0.81, 0.88 | Table S3 and the equation under it |
+| `cov_creat_kel` and Ke = Kepop exp(b_creat Creat) | -0.011 per umol/L | Table S3 and the equation image under it |
+| Plasma IIV Ka / V/F / Ke | 23877 / 61 / 57 %CV | Table S3 |
+| Plasma IOV Ka / V/F | 886 / 38 %CV | Table S3 |
+| Plasma `propSd` | 0.32 | Table S3 |
+| Variance conversion omega^2 = log(CV^2 + 1) | -- | log-normal parameters (Methods) |
+
+# Typical-value checks
+
+These checks use the typical-value models (`zeroRe()`): each is a single
+deterministic solve, so the assertions can be tight.
+
+```{r typical-models}
+mod_tr <- readModelDb("Gregoire_2026_amikacin_tracheal")
+mod_pl <- readModelDb("Gregoire_2026_amikacin_plasma")
+tr_typ <- rxode2::zeroRe(mod_tr)
+pl_typ <- rxode2::zeroRe(mod_pl)
+
+neb_dur <- 49 / 60 # median nebulisation duration (Table 1), h
+dose <- 1625 # median administered dose (Table 1), mg
+```
+
+**Plasma half-life.** The paper reports a typical plasma half-life of 7.3 h
+"calculated from the model parameters". The creatinine effect on ke is not
+centred, so Kepop = 0.2 1/h is ke at creatinine = 0. At the median creatinine
+of 68 umol/L, ke = 0.2 exp(-0.011 x 68):
+
+```{r plasma-half-life}
+kel_typ <- 0.2 * exp(-0.011 * 68)
+thalf_pl <- log(2) / kel_typ
+c(kel = kel_typ, thalf_h = thalf_pl)
+stopifnot(abs(thalf_pl / 7.3 - 1) < 0.01)
+```
+
+A centred reading, with ke = 0.2 at the median creatinine, would give a
+half-life of 3.5 h. The reported 7.3 h therefore confirms the uncentred
+equation printed under Table S3.
+
+**Tracheal decline below 10 ug/g.** The paper reports that, according to the
+model, the typical time for the tracheal-aspirate concentration to fall below
+10 ug/g after a single 1625 mg dose was 52 h (main text, Results). Additional
+File 1 also gives 74 h to fall below 1 (printed in mg/L, which equals ug/g
+at unit density):
+
+```{r tracheal-decline}
+ev_tr <- data.frame(
+  id = 1, time = c(0, seq(0, 120, by = 0.01)), amt = c(dose, rep(0, 12001)),
+  evid = c(1, rep(0, 12001)), cmt = "central",
+  dur = c(neb_dur, rep(0, 12001)), OCC = 1
+)
+s_tr <- as.data.frame(rxode2::rxSolve(tr_typ, ev_tr, returnType = "data.frame"))
+stopifnot(!anyNA(s_tr$Cc))
+t_below <- function(thr) min(s_tr$time[s_tr$time > 2 & s_tr$Cc < thr])
+decline <- data.frame(
+  threshold_ug_g = c(10, 1),
+  simulated_h = c(t_below(10), t_below(1)),
+  published_h = c(52, 74)
+)
+decline$pct_diff <- 100 * (decline$simulated_h / decline$published_h - 1)
+knitr::kable(decline, digits = 1)
+stopifnot(all(abs(decline$pct_diff) < 5))
+```
+
+Both decline times are within 5% of the published values: 51 h against 52 h
+and about 73 h against 74 h. The remaining gap is the rounding of the
+printed parameters. It is also the same whether the 49-minute nebulisation
+is treated as a bolus or as an infusion (51.0 h vs 50.6 h).
+
+# Virtual cohort
+
+Age, weight and serum creatinine are drawn to match the medians and IQRs of
+Table 1. Weight and creatinine are log-normal; age is normal. Values outside
+adult ranges are redrawn rather than clamped. Every subject receives the
+regimen the paper uses for its own simulations: 1625 mg every 24 h for three
+nebulisations. Each nebulisation is a 49-minute zero-order input, and each is
+its own occasion (`OCC` = 1, 2, 3).
+
+```{r cohort}
+rxode2::rxSetSeed(20261225)
+set.seed(20261225)
+n_sub <- 200
+
+draw_in <- function(n, gen, lo, hi) {
+  x <- gen(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- gen(sum(bad))
+  x
+}
+cov <- data.frame(
+  id = seq_len(n_sub),
+  AGE = draw_in(n_sub, function(n) rnorm(n, 65, (73 - 54) / 1.349), 18, 95),
+  WT = draw_in(n_sub, function(n) rlnorm(n, log(79), log(95 / 68) / 1.349), 40, 180),
+  CREAT = draw_in(n_sub, function(n) rlnorm(n, log(68), log(106 / 52) / 1.349), 20, 400)
+)
+summary(cov[, -1])
+```
+
+```{r events}
+obs_times <- sort(unique(c(seq(0, 72, by = 0.25), 0.5 + 0:2 * 24)))
+dose_times <- c(0, 24, 48)
+make_events <- function(dose_cmt) {
+  doses <- tidyr::expand_grid(id = cov$id, time = dose_times) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = dose_cmt, dur = neb_dur)
+  obs <- tidyr::expand_grid(id = cov$id, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dur = 0)
+  dplyr::bind_rows(doses, obs) |>
+    # Doses first at a shared time; OCC is the nebulisation that opened the
+    # interval, so a record at 24 h already belongs to occasion 2.
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(OCC = pmin(3L, as.integer(floor(time / 24)) + 1L)) |>
+    dplyr::left_join(cov, by = "id")
+}
+ev_tr_cohort <- make_events("central")
+ev_pl_cohort <- make_events("depot")
+```
+
+```{r simulate}
+sim_tr <- as.data.frame(rxode2::rxSolve(mod_tr, ev_tr_cohort, returnType = "data.frame"))
+sim_pl <- as.data.frame(rxode2::rxSolve(mod_pl, ev_pl_cohort, returnType = "data.frame"))
+stopifnot(
+  !anyNA(sim_tr$Cc), !anyNA(sim_pl$Cc),
+  all(sim_tr$Cc >= -1e-6 * max(sim_tr$Cc)),
+  all(sim_pl$Cc >= -1e-6 * max(sim_pl$Cc))
+)
+```
+
+The simulated `Cc` column is the model prediction without residual error
+(`ipredSim`), so the percentiles below describe the spread from IIV and IOV.
+
+# Replicating Figures 1 and 4
+
+Figures 1 and 4 of the paper overlay the observed concentrations with the
+model's interquartile prediction interval (25th, 50th and 75th percentiles)
+against time. The same percentiles of the simulated cohort are shown below,
+with each matrix's lower limit of quantification marked.
+
+```{r fig1-fig4, fig.width = 7.5, fig.height = 6}
+pct <- dplyr::bind_rows(
+  sim_tr |> dplyr::mutate(matrix = "Tracheal aspirate (ug/g)"),
+  sim_pl |> dplyr::mutate(matrix = "Plasma (mg/L)")
+) |>
+  # log axis: start at the first observation after the start of dosing
+  dplyr::filter(time >= 0.25) |>
+  dplyr::group_by(matrix, time) |>
+  dplyr::summarise(
+    p25 = quantile(ipredSim, 0.25), p50 = median(ipredSim), p75 = quantile(ipredSim, 0.75),
+    .groups = "drop"
+  )
+lloq <- data.frame(
+  matrix = c("Tracheal aspirate (ug/g)", "Plasma (mg/L)"),
+  lloq = c(10, 0.05)
+)
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "grey75") +
+  geom_line(aes(y = p50)) +
+  geom_hline(data = lloq, aes(yintercept = lloq), linetype = "dashed") +
+  facet_wrap(~matrix, ncol = 1, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after the start of the first nebulisation (h)",
+    y = "Amikacin concentration",
+    caption = paste(
+      "Replicates the prediction intervals of Figures 1 and 4 of Gregoire 2026:",
+      "simulated median (line) and IQR (band); dashed line = LLOQ."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA: first-nebulisation exposure
+
+PKNCA is run on the first dosing interval (0-24 h) for both matrices.
+
+```{r pknca}
+conc_df <- dplyr::bind_rows(
+  sim_tr |> dplyr::mutate(matrix = "Tracheal aspirate"),
+  sim_pl |> dplyr::mutate(matrix = "Plasma")
+) |>
+  dplyr::filter(time <= 24) |>
+  dplyr::select(matrix, id, time, Cc)
+stopifnot(!anyNA(conc_df$Cc), all(conc_df$Cc >= -1e-6 * max(conc_df$Cc)))
+conc_df <- conc_df |>
+  dplyr::group_by(matrix, id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_df <- tidyr::expand_grid(
+  matrix = c("Tracheal aspirate", "Plasma"), id = cov$id
+) |>
+  dplyr::mutate(time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | matrix + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | matrix + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+```
+
+The paper reports, "according to the model", median Cmax and Tmax after
+nebulisation (main text, Results): tracheal Cmax 7269 ug/g; plasma Cmax
+2.5 mg/L with Tmax 1.2 h after the start of nebulisation.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~matrix,             ~cmax, ~tmax,
+  "Tracheal aspirate", 7269,  NA,
+  "Plasma",            2.5,   1.2
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "matrix",
+  units = c(cmax = "ug/g or mg/L", tmax = "h", auclast = "(ug/g or mg/L)*h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA median, n = 200, first 24 h) vs. published model-derived",
+    "medians (Gregoire 2026 Results). * differs from reference by >20%."
+  )
+)
+
+nca_med <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  dplyr::group_by(matrix, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop")
+med_of <- function(m, p) nca_med$med[nca_med$matrix == m & nca_med$PPTESTCD == p]
+nca_q <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax")) |>
+  dplyr::group_by(matrix, PPTESTCD) |>
+  dplyr::summarise(
+    q25 = quantile(PPORRES, 0.25), median = median(PPORRES), q75 = quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(published = dplyr::case_when(
+    matrix == "Tracheal aspirate" & PPTESTCD == "cmax" ~ "7269 (4935-9846)",
+    matrix == "Plasma" & PPTESTCD == "cmax" ~ "2.5 (1.7-3.6); abstract 1.9 (1.3-3.0)",
+    matrix == "Plasma" & PPTESTCD == "tmax" ~ "1.2 (1.0-2.9)",
+    TRUE ~ "not reported"
+  ))
+knitr::kable(nca_q, digits = 2, caption = "Simulated median and IQR vs. published median (IQR).")
+
+stopifnot(
+  abs(med_of("Tracheal aspirate", "cmax") / 7269 - 1) < 0.35,
+  abs(med_of("Plasma", "cmax") / 2.5 - 1) < 0.35,
+  abs(med_of("Plasma", "tmax") / 1.2 - 1) < 0.40
+)
+```
+
+The tracheal Cmax is within 20% of the published median. The plasma Cmax and
+Tmax are flagged at the 20% level. The simulated plasma median Cmax is below
+the Results value of 2.5 mg/L but close to the 1.9 mg/L (IQR 1.3-3.0) in the
+abstract. The published plasma figures are summaries of the patients'
+individual estimates, which sit nearer the typical value than population
+draws do (see the next section). The typical patient's Cmax is 2.8 mg/L.
+The plasma Tmax also depends on how the nebulisation is represented. The
+simulation treats it as a 49-minute zero-order input, and the paper does not
+say how the dose was entered in Monolix (see Assumptions). These cohort
+assertions use 35-40% bounds. A mis-transcribed volume, rate constant or dose
+unit moves these medians by much more than that, and the tight gates are the
+typical-value checks above.
+
+# Half-lives and concentrations at 24 h
+
+The paper gives a median tracheal terminal half-life of 7.6 h (IQR 5.3-44.2 h),
+"calculated from individual parameter estimates". For plasma it gives 7.3 h
+(IQR 5.3-10.4 h) "from the model parameters". Below, the same quantities are
+computed from the simulated subjects' first-occasion parameters: the terminal
+(beta) half-life for the two-compartment tracheal model, and ln(2)/ke for
+plasma.
+
+```{r half-lives}
+first_occ <- function(sim) sim |> dplyr::filter(time == 0.5)
+p_tr <- first_occ(sim_tr) |>
+  dplyr::mutate(
+    a = kel + k12 + k21,
+    beta = (a - sqrt(a^2 - 4 * kel * k21)) / 2,
+    thalf = log(2) / beta
+  )
+p_pl <- first_occ(sim_pl) |> dplyr::mutate(thalf = log(2) / kel)
+c24 <- function(sim) sim$Cc[sim$time == 24 - 0.25]
+hl <- data.frame(
+  quantity = c(
+    "Tracheal terminal t1/2 (h)", "Plasma t1/2 (h)",
+    "Tracheal C at 24 h (ug/g)"
+  ),
+  sim_median = c(median(p_tr$thalf), median(p_pl$thalf), median(c24(sim_tr))),
+  sim_q25 = c(quantile(p_tr$thalf, 0.25), quantile(p_pl$thalf, 0.25), quantile(c24(sim_tr), 0.25)),
+  sim_q75 = c(quantile(p_tr$thalf, 0.75), quantile(p_pl$thalf, 0.75), quantile(c24(sim_tr), 0.75)),
+  published = c("7.6 (5.3-44.2)", "7.3 (5.3-10.4)", "182 (39-298)")
+)
+knitr::kable(hl, digits = 2)
+stopifnot(abs(median(p_pl$thalf) / 7.3 - 1) < 0.25)
+```
+
+The tracheal "24 h" value uses the last record before the second nebulisation
+(23.75 h).
+
+The plasma half-life distribution agrees with the paper. The tracheal
+quantities do not agree as closely: the simulated terminal half-life is longer
+and more dispersed, and the simulated median concentration at 24 h is lower.
+The cause is how the two sets of numbers are made, not the parameters. The
+paper summarises the *individual (empirical Bayes) estimates* of its 261
+patients, each informed by one to four aspirates. Those estimates are pulled
+toward the typical value, and the pull is strongest for poorly informed
+parameters such as K12 and K21. The simulation instead draws from the full
+population distribution. With an IIV of 10367% CV on K12 and 2532% on K21,
+that distribution has very long tails in both directions. For the *typical*
+patient the model reproduces the paper: the decline times above, a terminal
+half-life of `r signif(log(2) / ((0.68 - sqrt(0.68^2 - 4 * 0.29 * 0.21)) / 2), 2)` h,
+and a 24 h concentration of about 170 ug/g against the published median
+of 182 ug/g. So only the plasma half-life is asserted on the cohort.
+
+# Accumulation and systemic safety
+
+The paper predicts median ratios of the third- to the first-nebulisation
+concentration of 1.0 in tracheal aspirate (IQR 0.48-1.35) and 1.1 in plasma
+(IQR 1.0-1.3). It also predicts that fewer than 1% of patients would have a
+plasma concentration above 10 mg/L 24 h after the third nebulisation. The
+paper does not say at which time after the dose the ratio was taken. The
+ratio of each subject's peak after nebulisation 3 to the peak after
+nebulisation 1 is used here.
+
+```{r accumulation}
+peak_ratio <- function(sim) {
+  sim |>
+    dplyr::mutate(occ = pmin(3L, as.integer(floor(time / 24)) + 1L)) |>
+    dplyr::filter(occ %in% c(1L, 3L), time < 72) |>
+    dplyr::group_by(id, occ) |>
+    dplyr::summarise(cmax = max(Cc), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = occ, values_from = cmax, names_prefix = "occ") |>
+    dplyr::mutate(ratio = occ3 / occ1)
+}
+r_tr <- peak_ratio(sim_tr)
+r_pl <- peak_ratio(sim_pl)
+acc <- data.frame(
+  matrix = c("Tracheal aspirate", "Plasma"),
+  sim_median = c(median(r_tr$ratio), median(r_pl$ratio)),
+  sim_q25 = c(quantile(r_tr$ratio, 0.25), quantile(r_pl$ratio, 0.25)),
+  sim_q75 = c(quantile(r_tr$ratio, 0.75), quantile(r_pl$ratio, 0.75)),
+  published = c("1.0 (0.48-1.35)", "1.1 (1.0-1.3)")
+)
+knitr::kable(acc, digits = 2)
+
+c72 <- sim_pl$Cc[sim_pl$time == 72]
+frac_tox <- mean(c72 > 10)
+c(median_C72_mg_L = median(c72), fraction_above_10 = frac_tox)
+stopifnot(
+  abs(median(r_tr$ratio) - 1) < 0.25,
+  median(r_pl$ratio) > 1, median(r_pl$ratio) < 2,
+  frac_tox < 0.05
+)
+```
+
+In tracheal aspirate the median peak ratio is close to the published 1.0, so
+there is no accumulation. In plasma the simulated median ratio is above the
+published 1.1. A typical patient accumulates by a factor of about
+1 + exp(-24 ke) + exp(-48 ke) = 1.11. The population draws, however, include
+many subjects whose absorption is slower than their elimination (Ka IIV
+23877% CV, plus 886% IOV). Absorption then limits elimination, and the
+amount left from earlier doses is larger. The paper's figure, again a summary
+of individual estimates, sits nearer the typical value. The assertion
+therefore checks only the direction and order of magnitude.
+
+The fraction of subjects above 10 mg/L 24 h after the third nebulisation
+(`r round(100 * frac_tox, 1)`% here, against the paper's "less than 1%") is
+a tail count. With 200 subjects, 1% is two subjects, and which subjects land
+in the tail of the creatinine and ke distributions differs between rxode2
+builds. The 5% bound is deliberately loose for that reason.
+
+# Assumptions and deviations
+
+* **Two independent models.** The paper fitted tracheal-aspirate and plasma
+  data separately because a joint absorption model was biased. The two files
+  share no parameters, and a tracheal-aspirate dose and a plasma dose are
+  separate inputs. Simulating both for one patient means dosing each model
+  with the full nebulised amount.
+* **Variance scale.** Tables S2 and S3 report IIV and IOV as %CV of
+  log-normal parameters. They are converted with omega^2 = log(CV^2 + 1). The
+  very large values (K12 IIV 10367%, Ka IIV 23877%) are as printed. Reading
+  them as omega x 100 instead would give an omega above 100, which is not
+  plausible. The paper notes that this variability was precisely estimated
+  (RSE < 25%) with low shrinkage (< 4%).
+* **Occasions.** "Intra-individual variability" in Tables S2-S3 is the
+  inter-occasion variability named in the Methods. Each daily nebulisation is
+  taken as one occasion, giving three occasions, with occasions 2 and 3 sharing
+  occasion 1's variance. The Monolix occasion definition is not printed.
+* **Dose input.** Neither model states how the nebulised dose entered the
+  compartment in Monolix: as a bolus at the start of nebulisation, or as an
+  infusion over the recorded nebulisation time. Table 1 does record the
+  duration. This article uses a 49-minute zero-order input, the median
+  duration. The typical tracheal decline time is insensitive to the choice
+  (51.0 vs 50.6 h). The plasma typical Tmax is 1.45 h with the infusion and
+  0.94 h with a bolus, against the paper's model-derived median of 1.2 h.
+* **Creatinine effect.** The Ke equation under Table S3 appears only as an
+  image: Ke = Kepop x exp(beta_ke_creat x Creat), uncentred, with Creat in
+  umol/L. The published typical half-life of 7.3 h at the median creatinine
+  confirms this reading (see Typical-value checks).
+* **Age reference.** The V/F equation normalises age to 64 years, although
+  Table 1 gives a cohort median of 65 years. The printed 64 is used.
+* **Tracheal concentration units.** The Additional File 1 Results print some
+  tracheal values in mg/L ("median Cmax was 7269 mg/L", "below 1 mg/L ... 74
+  h"), whereas the main text uses ug/g. Aspirate was weighed and homogenised
+  before assay, so ug/g is the analysed unit. The model returns ug/g.
+* **Plasma Cmax.** The abstract gives a median peak plasma concentration of
+  1.9 mg/L (IQR 1.3-3.0), but the Results give a model-derived median Cmax
+  of 2.5 mg/L (IQR 1.7-3.6). The model-derived Results value is the one
+  compared here.
+* **Virtual cohort.** Sex is not a model covariate. Dose is fixed at the
+  1625 mg median, as in the paper's own simulations. In the trial the dose
+  was 20 mg/kg ideal body weight.

@@ -139,11 +139,11 @@ Chen_2020b_tacrolimus <- function() {
     lvc <- log(77.6); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 3 V/F = 77.6 L (SE 1.198); Eq. 8
     lka <- fixed(log(4.48)); label("Absorption rate constant ka (1/h)") # Table 3 Ka = 4.48 (fixed); Methods 'The value of Ka was fixed to 4.48/h (23,25)'
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 3, POWER = 0.75 for CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 3, POWER = 1 for V/F
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 3, POWER = 0.75 for CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 3, POWER = 1 for V/F
 
-    e_cyp3a5_expr_cl <- 1.61; label("CYP3A5 expresser multiplicative factor on CL/F (unitless)") # Table 3 theta CYP3A5 = 1.61 (SE 0.341); Eq. 4 and Eq. 7
-    e_conmed_wuzhi_cl <- -0.108; label("Fractional change in CL/F with Wuzhi capsule (unitless)") # Table 3 theta WZ = -0.108 (SE 0.615); Eq. 6 and Eq. 7
+    cov_cyp3a5_expr_cl <- 1.61; label("CYP3A5 expresser multiplicative factor on CL/F (unitless)") # Table 3 theta CYP3A5 = 1.61 (SE 0.341); Eq. 4 and Eq. 7
+    cov_conmed_wuzhi_cl <- -0.108; label("Fractional change in CL/F with Wuzhi capsule (unitless)") # Table 3 theta WZ = -0.108 (SE 0.615); Eq. 6 and Eq. 7
 
     # Table 3 omega V/F = 0.396 is read as the SD of eta (variance
     # 0.396^2 = 0.156816). Deterministic replication of the Figure 3 Monte
@@ -162,11 +162,11 @@ Chen_2020b_tacrolimus <- function() {
     ka <- exp(lka)
     # Eq. 7: CYP3A5 as theta^CYP3A5 (Eq. 4); Wuzhi capsule as (1 + theta * WZ)
     # (Eq. 6). No IIV on CL/F is reported (Table 3 lists omega V/F only).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl *
-      e_cyp3a5_expr_cl^CYP3A5_EXPR *
-      (1 + e_conmed_wuzhi_cl * CONMED_WUZHI)
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl *
+      cov_cyp3a5_expr_cl^CYP3A5_EXPR *
+      (1 + cov_conmed_wuzhi_cl * CONMED_WUZHI)
     # Eq. 8
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

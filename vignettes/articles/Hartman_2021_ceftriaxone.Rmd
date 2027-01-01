@@ -66,14 +66,14 @@ except `BMAXpop` (see *Assumptions and deviations*).
 | `lvc` (V1pop) | log(2.8 L) | Table 2; stream `THETA(2)` |
 | `lq` (Qpop) | log(1.77 L/h) | Table 2; stream `THETA(3)` |
 | `lvp` (V2pop) | log(2.9 L) | Table 2; stream `THETA(4)` |
-| `e_wt_cl` | 0.67 | Table 2 Theta1; stream `THETA(5)` |
-| `e_crcl_cl` | 0.575 | Table 2 Theta2; stream `THETA(7)` |
-| `e_wt_vc` | 1.28 | Table 2 Theta3; stream `THETA(6)` |
+| `cov_wt_cl` | 0.67 | Table 2 Theta1; stream `THETA(5)` |
+| `cov_crcl_cl` | 0.575 | Table 2 Theta2; stream `THETA(7)` |
+| `cov_wt_vc` | 1.28 | Table 2 Theta3; stream `THETA(6)` |
 | `lbmax_pb` (BMAXpop) | log(223 mg/L) | Table 2 (stream `THETA(9)` prints 228) |
 | `lkd_pb` (Kd) | log(30.3 mg/L) | Table 2; stream `THETA(10)` |
-| `e_alb_bmax_pb` | 1 (fixed) | Table 2 BMAX equation; stream `(1) FIX` |
+| `cov_alb_bmax_pb` | 1 (fixed) | Table 2 BMAX equation; stream `(1) FIX` |
 | `etalcl`, `etalvc` block | 0.135, 0.178, 0.427 | Table 2 IIV rows; stream `$OMEGA BLOCK(2)` |
-| `propSd`, `propSd_Cu` | sqrt(0.0596) = 0.2441 | Table 2 proportional error; stream `$SIGMA` |
+| `propSd`, `propSd_Cc_unbound` | sqrt(0.0596) = 0.2441 | Table 2 proportional error; stream `$SIGMA` |
 | CL = CLpop (WT/14)^Theta1 (eGFR/85.22)^Theta2 | n/a | Table 2 equation; stream `$PK` (`EGFR_KREAT_popmedian = 85.21937`) |
 | V1 = V1pop (WT/14)^Theta3 | n/a | Table 2 equation; stream `$PK` |
 | BMAX = BMAXpop (ALB/27)^1 | n/a | Table 2 equation; stream `$PK` |
@@ -140,7 +140,7 @@ parameters, so the check is exact up to floating-point error.
 bmax_typ <- 223
 kd_typ <- 30.3
 chk <- sim_typ[sim_typ$Cc > 0, ]
-rebuilt <- chk$Cu + bmax_typ * chk$Cu / (kd_typ + chk$Cu)
+rebuilt <- chk$Cc_unbound + bmax_typ * chk$Cc_unbound / (kd_typ + chk$Cc_unbound)
 stopifnot(max(abs(rebuilt / chk$Cc - 1)) < 1e-8)
 ```
 
@@ -252,8 +252,8 @@ prof_times <- sort(unique(c(
 sim_prof <- solve_regimen(1, cohort, prof_times)
 
 sim_prof |>
-  dplyr::select(time, Cc, Cu) |>
-  tidyr::pivot_longer(c(Cc, Cu), names_to = "analyte", values_to = "conc") |>
+  dplyr::select(time, Cc, Cc_unbound) |>
+  tidyr::pivot_longer(c(Cc, Cc_unbound), names_to = "analyte", values_to = "conc") |>
   dplyr::group_by(time, analyte) |>
   dplyr::summarise(
     Q05 = quantile(conc, 0.05), Q50 = median(conc), Q95 = quantile(conc, 0.95),
@@ -281,12 +281,12 @@ exceeds the MIC (100% fT > MIC). Figure 3 reports it at the primary target of
 troughs <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
   solve_regimen(i, cohort, 72)
 }))
-stopifnot(nrow(troughs) == 4 * n_sub, !anyNA(troughs$Cu))
+stopifnot(nrow(troughs) == 4 * n_sub, !anyNA(troughs$Cc_unbound))
 
 mic_grid <- 2^seq(-9, 7, by = 0.25)
 pta_curve <- tidyr::expand_grid(regimen = regimens$regimen, mic = mic_grid) |>
   dplyr::rowwise() |>
-  dplyr::mutate(pta = 100 * mean(troughs$Cu[troughs$regimen == regimen] > mic)) |>
+  dplyr::mutate(pta = 100 * mean(troughs$Cc_unbound[troughs$regimen == regimen] > mic)) |>
   dplyr::ungroup()
 
 ggplot(pta_curve, aes(mic, pta, colour = regimen)) +
@@ -309,7 +309,7 @@ published_pta <- data.frame(
 )
 pta_cmp <- published_pta |>
   dplyr::rowwise() |>
-  dplyr::mutate(model = 100 * mean(troughs$Cu[troughs$regimen == regimen] > mic)) |>
+  dplyr::mutate(model = 100 * mean(troughs$Cc_unbound[troughs$regimen == regimen] > mic)) |>
   dplyr::ungroup() |>
   dplyr::mutate(diff = model - paper)
 
@@ -359,7 +359,7 @@ strata <- dplyr::bind_rows(lapply(c(30, 80, 120), function(egfr) {
 
 pta_strata <- strata |>
   dplyr::group_by(regimen, CRCL, wt_group) |>
-  dplyr::summarise(n = dplyr::n(), pta_05 = 100 * mean(Cu > 0.5), pta_2 = 100 * mean(Cu > 2), .groups = "drop")
+  dplyr::summarise(n = dplyr::n(), pta_05 = 100 * mean(Cc_unbound > 0.5), pta_2 = 100 * mean(Cc_unbound > 2), .groups = "drop")
 
 pta_strata |>
   dplyr::rename(
@@ -390,13 +390,13 @@ stopifnot(
 Hartman 2021 reports no NCA parameters, so the non-compartmental check here is
 internal. Total-drug disposition is linear, so at steady state the AUC over
 one dosing interval must equal dose / CL for every child. The unbound AUC is
-also carried as the `auc_free` state (the control stream's `COMP(FREE)`), which
-must agree with PKNCA's trapezoidal AUC of `Cu`.
+also carried as the `auc_unbound` state (the control stream's `COMP(FREE)`), which
+must agree with PKNCA's trapezoidal AUC of `Cc_unbound`.
 
 ```{r pknca}
 sim_nca <- sim_prof |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc, Cu, regimen, cl, auc_free)
+  dplyr::select(id, time, Cc, Cc_unbound, regimen, cl, auc_unbound)
 
 # Numerical path: tiny negative undershoots are integrator noise.
 stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
@@ -412,7 +412,7 @@ intervals <- data.frame(
 )
 
 conc_tot <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | regimen + id)
-conc_unb <- PKNCA::PKNCAconc(sim_nca, Cu ~ time | regimen + id)
+conc_unb <- PKNCA::PKNCAconc(sim_nca, Cc_unbound ~ time | regimen + id)
 dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
 
 nca_tot <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tot, dose_obj, intervals = intervals)))
@@ -442,7 +442,7 @@ ss_chk <- nca_tot |>
 auc_state <- sim_nca |>
   dplyr::filter(time %in% c(48, 72)) |>
   dplyr::group_by(id) |>
-  dplyr::summarise(auc_state = diff(auc_free), .groups = "drop")
+  dplyr::summarise(auc_state = diff(auc_unbound), .groups = "drop")
 unb_chk <- nca_unb |>
   dplyr::filter(PPTESTCD == "auclast", start == 48) |>
   dplyr::left_join(auc_state, by = "id") |>
@@ -477,7 +477,7 @@ troughs_228 <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
 }))
 pta_228 <- published_pta |>
   dplyr::rowwise() |>
-  dplyr::mutate(pta_228 = 100 * mean(troughs_228$Cu[troughs_228$regimen == regimen] > mic)) |>
+  dplyr::mutate(pta_228 = 100 * mean(troughs_228$Cc_unbound[troughs_228$regimen == regimen] > mic)) |>
   dplyr::ungroup()
 max_shift <- max(abs(pta_228$pta_228 - pta_cmp$model))
 max_shift
@@ -498,7 +498,7 @@ stopifnot(max_shift < 3)
 - **Shared residual error.** The source applies one proportional epsilon
   (`ERR(1)`, variance 0.0596) to both total and unbound observations. rxode2
   does not allow one parameter to serve two endpoints, so it is written twice
-  (`propSd` for `Cc`, `propSd_Cu` for `Cu`) with the same value. Simulation is
+  (`propSd` for `Cc`, `propSd_Cc_unbound` for `Cc_unbound`) with the same value. Simulation is
   unaffected, because epsilon is drawn per observation in both programs; a
   re-estimation would treat the two as separate parameters.
 - **Omitted zero variances.** The stream declares IIV on V2, Q and Kd fixed to
@@ -515,7 +515,7 @@ stopifnot(max_shift < 3)
   not reproduced; supply 27 g/L for a child without an albumin value to get
   the same behaviour.
 - **Unbound AUC state.** The stream's third compartment accumulates the unbound
-  concentration. It is kept as `auc_free` and feeds nothing else.
+  concentration. It is kept as `auc_unbound` and feeds nothing else.
 - **Virtual cohort.** The paper resampled its own 45 patients; this vignette
   uses a log-normal weight distribution matched to the reported median and
   IQR. No maximum-dose cap (2 g prophylactic, 4 g therapeutic per day) is

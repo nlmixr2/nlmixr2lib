@@ -1,0 +1,268 @@
+---
+title: "Glucose-insulin homeostasis and insulin clearance (Ohashi 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glucose-insulin homeostasis and insulin clearance (Ohashi 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Ohashi K, Komada H, Uda S, Kubota H, Iwaki T, Fukuzawa H, Komori Y, Fujii M, Toyoshima Y, Sakaguchi K, Ogawa W, Kuroda S. Glucose Homeostatic Law: Insulin Clearance Predicts the Progression of Glucose Intolerance in Humans. *PLoS One* 2015;10(12):e0143880.
+* DOI: <https://doi.org/10.1371/journal.pone.0143880>
+* PubMed: PMID 26623647; PMCID PMC4666631.
+
+Ohashi 2015 builds a four-state feedback model of glucose-insulin homeostasis and fits it, one subject at a time, to the time courses of blood glucose and insulin recorded during consecutive hyperglycemic and hyperinsulinemic-euglycemic clamps in 113 subjects (47 normal glucose tolerance [NGT], 16 impaired glucose tolerance [IGT], 50 type 2 diabetes mellitus [T2DM]; eight further subjects were excluded as parameter outliers). The study's central finding is that the rate constant of insulin clearance (`k7`) declines monotonically from NGT to IGT to T2DM and is tightly related to the product of the rate constants of insulin sensitivity (`k4`) and insulin secretion (`k5`) through an approximately square-law relation conserved across the three groups.
+
+The feedback model has two observed states, blood glucose (`glucose`, G) and blood insulin (`insulin`, I), and two latent intermediates, effective glucose for insulin secretion (`glucose_effective`, Y) and pancreatic secreted insulin (`insulin_pancreas`, X). The system (Materials and Methods, "Mathematical model") is
+
+$$\frac{dG}{dt}=k_1 Y-k_2 G+\frac{k_3}{1+I}-k_4 G I,\quad \frac{dI}{dt}=k_6 X-k_7 I,$$
+$$\frac{dY}{dt}=-k_1 Y+k_2 G+\text{influx}_G,\quad \frac{dX}{dt}=k_5 Y-k_6 X+\text{influx}_I,$$
+
+where glucose returns to the pancreatic sensing pool (`k2`) and back (`k1`), insulin suppresses glucose production (`k3/(1+I)`) and facilitates glucose uptake (`k4 G I`, insulin sensitivity), effective glucose drives insulin secretion (`k5`, insulin secretion), secreted insulin reaches the circulation (`k6`), and insulin is cleared (`k7`, insulin clearance). All blood concentrations are normalized to each subject's own time-course maximum, so the states are dimensionless. The clamp glucose and insulin infusions enter Y and X as external rate inputs (the paper's best-fit influx pattern, pattern A).
+
+Each subject was fit individually; the paper reports the between-subject behaviour as the group medians of the per-subject estimates (Figure 2) and reports no population random-effect or residual-error model. Following the package convention of replicating the authors' structure, this paper contributes three model files -- one per glucose-tolerance group, each carrying that group's median estimates -- and one shared vignette:
+
+* `Ohashi_2015_glucoseInsulin_ngt.R`
+* `Ohashi_2015_glucoseInsulin_igt.R`
+* `Ohashi_2015_glucoseInsulin_t2dm.R`
+
+```{r paper-symbol-map, echo = FALSE}
+knitr::kable(
+  data.frame(
+    `Paper symbol` = c("k1", "k2", "k3", "k4", "k5", "k6", "k7", "Y0", "X0", "G", "I", "Y", "X"),
+    `Canonical name` = c(
+      "lk_gcirc", "lk_gpanc", "lk_gprod", "lksens", "lksec", "lk_iappear", "lkclin",
+      "ly0", "lx0", "glucose", "insulin", "glucose_effective", "insulin_pancreas"
+    ),
+    Role = c(
+      "effective glucose -> blood glucose circulation",
+      "blood glucose -> effective glucose (pancreatic sensing)",
+      "insulin-suppressible glucose production",
+      "insulin sensitivity (glucose + insulin facilitated uptake)",
+      "insulin secretion",
+      "pancreatic -> systemic insulin appearance",
+      "insulin clearance",
+      "initial effective glucose", "initial pancreatic insulin",
+      "blood glucose state", "blood insulin state",
+      "effective-glucose intermediate", "pancreatic-insulin intermediate"
+    ),
+    check.names = FALSE
+  )
+)
+```
+
+# Population
+
+Subjects were recruited at Kobe University Hospital (2008-2014) and underwent consecutive hyperglycemic (0-90 min) and hyperinsulinemic-euglycemic (100-220 min) clamps plus a 75-g OGTT. In the hyperglycemic clamp a 15-min glucose bolus (9622 mg/m^2) was followed by a variable glucose infusion clamping plasma glucose at 200 mg/dL; in the hyperinsulinemic-euglycemic clamp human regular insulin was infused at 40 mU/m^2/min with glucose clamped at 90 mg/dL. The three groups' included sizes are 47 NGT, 16 IGT and 50 T2DM; median ages are 28, 39.5 and 59.5 years. Blood glucose was averaged over 5-min windows during the clamps and insulin was sampled at 0, 5, 10, 15, 60, 75, 90, 100, 190 and 220 min.
+
+# Source trace
+
+The per-parameter origin is recorded in the in-file comments next to each `ini()` entry in the three model files. The structural equations come from Materials and Methods, "Mathematical model". Each parameter value is the median of the per-subject estimates in **S7 Table** ("bestIndvs") for that group's included subjects. The normalized initial blood-glucose and blood-insulin conditions (`lg0`, `li0`) are data-derived group medians of fasting value / time-course maximum from **S6 Table** and are held fixed. The additive residual SDs are not reported by the paper; they are derived here as the group median of the per-subject root-mean-square normalized residual implied by the S7 fits (the paper reports only the combined RSS).
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "dG/dt, dI/dt, dY/dt, dX/dt", "k1..k7 (per group)", "Y0, X0 (per group)",
+      "G(0), I(0) (per group)", "influx into Y, X", "addSd_Gc, addSd_Ic"
+    ),
+    Source = c(
+      "Materials and Methods, 'Mathematical model'",
+      "S7 Table 'bestIndvs', group median",
+      "S7 Table 'bestIndvs', group median",
+      "S6 Table, group median of fasting / maximum (fixed)",
+      "S6 Table clamp GIR / IIR, converted to normalized rate inputs",
+      "Derived from the per-subject RMS normalized residuals of the S7 fits"
+    )
+  )
+)
+```
+
+# The three group-median models
+
+```{r load-models}
+# readModelDb() returns the parsed model; zeroRe() removes the residual-error
+# terms for the deterministic typical-value reproduction below.
+mod_ngt <- rxode2::zeroRe(readModelDb("Ohashi_2015_glucoseInsulin_ngt"))
+mod_igt <- rxode2::zeroRe(readModelDb("Ohashi_2015_glucoseInsulin_igt"))
+mod_t2dm <- rxode2::zeroRe(readModelDb("Ohashi_2015_glucoseInsulin_t2dm"))
+stopifnot(
+  identical(mod_ngt$state, c("glucose", "insulin", "glucose_effective", "insulin_pancreas"))
+)
+```
+
+# Known-answer reproduction of Figure 1B
+
+Figure 1B of the paper overlays the model fit (blue) on the measured normalized glucose and insulin (red) for one representative subject per group: #7 (NGT), #54 (IGT) and #84 (T2DM). We reproduce those fits here using each subject's **own** published parameters (S7 Table) and the subject's measured clamp infusions (S6 Table), converted to the model's normalized rate inputs. This is a known-answer test: a mis-transcribed equation, flux target or sign moves the whole trajectory and fails the residual bounds below.
+
+```{r exemplar-data}
+# Representative subjects from Figure 1B. Vectors gir/iir are the measured
+# glucose/insulin infusion rates already converted to blood-concentration rate
+# (GIR mg/kg/min * BW / (BW*BV) * 100; IIR mU/kg/min * ... * 1000, BV = 75/65
+# mL/kg for men/women); gobs/iobs are the measured glucose/insulin; k holds the
+# subject's S7 estimates (k1..k7, Y0, X0). tg = clamp 5-min grid, ti = insulin
+# sampling times.
+exemplars <- list(
+  list(id = 7L, grp = "NGT", gmax = 198, imax = 89.9, g0 = 82, i0 = 6,
+    k = c(0.36696, 0.038039, 0.0062419, 0.20185, 0.62707, 7232.4, 0.42302, 0.045023, 3.9037e-06),
+    tg = c(seq(5, 90, 5), seq(105, 220, 5)),
+    gir = c(52, 20.708, 11.938, 17.585, 18.477, 16.923, 16.908, 16.692, 16.815, 19.277, 18.338, 14.923, 16.554, 17.923, 18.569, 17.277, 18.954, 136.92, 2.1538, 4.6154, 7.5231, 5.7077, 5.4462, 8.8615, 9.6, 9.5231, 12.462, 11.892, 11.169, 12.662, 13.831, 12.2, 15.831, 16.738, 13.615, 14.723, 15.708, 20.538, 14.815, 15.585, 19.585, 14.338),
+    iir = c(rep(0, 18), 57.231, 32, rep(22.462, 22)),
+    gobs = c(86, 154, 184, 174, 178, 184, 185, 186, 185, 180, 189, 198, 189, 191, 188, 192, 188, 186, 87, 73, 71, 78, 76, 64, 69, 66, 60, 66, 67, 63, 63, 59, 60, 58, 70, 67, 66, 52, 71, 70, 59, 76),
+    ti = c(0, 5, 10, 15, 60, 75, 90, 100, 190, 220),
+    iobs = c(6, 85.5, 61, 48.8, 39, 36, 49.8, 26.7, 89.9, 89), rss = 0.12561),
+  list(id = 54L, grp = "IGT", gmax = 204, imax = 155, g0 = 105, i0 = 18,
+    k = c(0.012647, 0.0080722, 0.0047194, 0.056701, 0.085547, 0.027027, 0.30193, 0.40986, 1.2973),
+    tg = c(seq(5, 90, 5), seq(105, 220, 5)),
+    gir = c(36.677, 15.292, 8.8308, 9.7692, 8.7077, 7.0462, 9.0769, 7.2615, 6.2462, 6.1846, 7.5692, 7.1846, 6.9538, 7.2308, 8.9231, 9.3846, 9.7538, 9.9077, rep(0, 10), 1.4923, 3.3846, 2.8462, 2.7692, 3.9385, 5.7692, 6.0154, 6.2, 5.9846, 7.0308, 7.2462, 7.8769, 7.8308, 7.6923),
+    iir = c(rep(0, 18), 57.231, 32, rep(22.462, 22)),
+    gobs = c(131, 177, 193, 192, 197, 202, 195, 203, 203, 204, 200, 201, 201, 201, 195, 193, 194, 194, 175, 173, 150, 143, 131, 121, 112, 103, 97, 93, 84, 79, 83, 83, 81, 75, 76, 77, 78, 77, 77, 76, 78, 79),
+    ti = c(0, 5, 10, 15, 60, 75, 90, 100, 190, 220),
+    iobs = c(18, 33, 27, 37, 78, 88, 103, 117, 150, 155), rss = 0.028075),
+  list(id = 84L, grp = "T2DM", gmax = 213, imax = 87, g0 = 119, i0 = 3,
+    k = c(0.35706, 2.3666, 0.0032848, 0.15818, 0.0020701, 0.03696, 0.23164, 3.8585, 0.21611),
+    tg = c(seq(5, 90, 5), seq(105, 220, 5)),
+    gir = c(53.387, 21.413, 11.6, 9.2133, 6.8267, 6.6533, 6.64, 6.2267, 5.6267, 4.9733, 4.4133, 4.2267, 2.7867, 3.5867, 3.1067, 4.1467, 3.5733, 3.48, rep(0, 10), 0.28, 1.6, 3.4933, 4.3067, 4.92, 7.3067, 9, 9.76, 10.453, 9.6533, 10.067, 12.053, 10.853, 11.76),
+    iir = c(rep(0, 18), 49.6, 27.733, rep(19.467, 22)),
+    gobs = c(124, 188, 197, 200, 208, 207, 207, 207, 210, 210, 212, 211, 213, 210, 209, 206, 210, 208, 207, 202, 194, 187, 177, 166, 154, 142, 127, 115, 100, 89, 83, 81, 80, 73, 69, 69, 69, 74, 74, 69, 76, 74),
+    ti = c(0, 5, 10, 15, 60, 75, 90, 100, 190, 220),
+    iobs = c(3, 7, 5, 5, 4, 4, 4, NA, 87, 83), rss = 0.015834)
+)
+
+# S6 tabulates subject #7's 90-min glucose infusion rate (C-GIR90) as
+# 89 mg/kg/min, roughly seven times its neighbours (~12-13); this is a
+# tabulation artifact at the hyperglycemic-clamp boundary. Replace that single
+# point with its predecessor (see Assumptions and deviations).
+exemplars[[1]]$gir[18] <- exemplars[[1]]$gir[17]
+```
+
+```{r reproduce-fig1b, fig.width = 7, fig.height = 7}
+pn <- c("lk_gcirc", "lk_gpanc", "lk_gprod", "lksens", "lksec", "lk_iappear", "lkclin")
+
+solve_exemplar <- function(mod, e) {
+  # Override the group-median rate constants and latent initial conditions with
+  # this subject's own S7 estimates; set the measured blood-glucose and -insulin
+  # initial conditions (data, not parameters) via inits.
+  pars <- c(
+    setNames(log(e$k[1:7]), pn),
+    ly0 = log(e$k[8]), lx0 = log(max(e$k[9], 1e-8))
+  )
+  init_states <- c(glucose = e$g0 / e$gmax, insulin = e$i0 / e$imax)
+  gir <- e$gir / e$gmax
+  iir <- e$iir / e$imax
+  dose_y <- data.frame(time = e$tg - 5, cmt = "glucose_effective", amt = 5 * gir, rate = gir, evid = 1L)
+  dose_x <- data.frame(time = e$tg - 5, cmt = "insulin_pancreas", amt = 5 * iir, rate = iir, evid = 1L)
+  dose_y <- dose_y[!is.na(gir) & gir > 0, ]
+  dose_x <- dose_x[!is.na(iir) & iir > 0, ]
+  obs <- data.frame(time = 0:220, cmt = "glucose", amt = 0, rate = 0, evid = 0L)
+  ev <- rbind(dose_y, dose_x, obs)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  s <- rxode2::rxSolve(mod, pars, ev, inits = init_states, returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
+  s[!duplicated(s$time, fromLast = TRUE), ]
+}
+
+mods <- list(NGT = mod_ngt, IGT = mod_igt, T2DM = mod_t2dm)
+sim_rows <- list()
+obs_rows <- list()
+metrics <- list()
+for (e in exemplars) {
+  s <- solve_exemplar(mods[[e$grp]], e)
+  gsim <- vapply(e$tg, function(tt) mean(s$Gc[match((tt - 4):tt, s$time)]), numeric(1))
+  isim <- s$Ic[match(e$ti, s$time)]
+  gn <- e$gobs / e$gmax
+  inn <- e$iobs / e$imax
+  rg <- (gn - gsim)[!is.na(gn)]
+  ri <- (inn - isim)[!is.na(inn)]
+  metrics[[e$grp]] <- c(rmseG = sqrt(mean(rg^2)), rmseI = sqrt(mean(ri^2)))
+  grp <- factor(e$grp, levels = c("NGT", "IGT", "T2DM"))
+  sim_rows[[e$grp]] <- rbind(
+    data.frame(grp = grp, analyte = "Glucose", time = s$time, value = s$Gc),
+    data.frame(grp = grp, analyte = "Insulin", time = s$time, value = s$Ic)
+  )
+  obs_rows[[e$grp]] <- rbind(
+    data.frame(grp = grp, analyte = "Glucose", time = e$tg, value = gn),
+    data.frame(grp = grp, analyte = "Insulin", time = e$ti, value = inn)
+  )
+}
+sim_df <- do.call(rbind, sim_rows)
+obs_df <- do.call(rbind, obs_rows)
+
+ggplot(sim_df, aes(time, value)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = obs_df, colour = "firebrick", size = 1.2) +
+  facet_grid(analyte ~ grp, scales = "free_y") +
+  labs(
+    title = "Reproduction of Ohashi 2015 Figure 1B",
+    subtitle = "Blue: model (individual S7 estimates); red: measured, normalized to each subject's maximum",
+    x = "Time (min)", y = "Normalized concentration"
+  ) +
+  theme_bw()
+```
+
+```{r fig1b-gate}
+metric_tbl <- do.call(rbind, lapply(names(metrics), function(g) {
+  data.frame(Group = g, rmseG = metrics[[g]]["rmseG"], rmseI = metrics[[g]]["rmseI"])
+}))
+rownames(metric_tbl) <- NULL
+metric_tbl |>
+  dplyr::rename("Glucose RMSE" = rmseG, "Insulin RMSE" = rmseI) |>
+  knitr::kable(digits = 3, caption = "Per-subject normalized root-mean-square residual")
+
+# Known-answer bounds: all three individual reproductions sit well under these;
+# a mis-transcribed equation, flux target, or sign would blow them out.
+stopifnot(
+  all(vapply(metrics, function(m) m["rmseG"], numeric(1)) < 0.15),
+  all(vapply(metrics, function(m) m["rmseI"], numeric(1)) < 0.20)
+)
+```
+
+# Insulin clearance declines with glucose intolerance
+
+The paper's headline result is that the rate constant of insulin clearance (`k7` -> `lkclin`) falls from NGT to IGT to T2DM, tracking the fall in the disposition-index analogue `k4 * k5` (insulin sensitivity times secretion). We read the group-median rate constants straight out of the three packaged models.
+
+```{r k7-progression}
+get_k <- function(mod) {
+  ini <- mod$iniDf
+  v <- setNames(ini$est, ini$name)
+  c(
+    k4 = exp(v["lksens"]), k5 = exp(v["lksec"]), k7 = exp(v["lkclin"]),
+    DI = exp(v["lksens"]) * exp(v["lksec"])
+  )
+}
+ktab <- rbind(NGT = get_k(mod_ngt), IGT = get_k(mod_igt), T2DM = get_k(mod_t2dm))
+ktab <- as.data.frame(ktab)
+names(ktab) <- c("k4 (sensitivity)", "k5 (secretion)", "k7 (clearance)", "k4*k5 (DI)")
+knitr::kable(ktab, digits = 5, caption = "Group-median rate constants (S7 Table medians)")
+
+# The progression is monotone decreasing in both insulin clearance and the
+# disposition-index analogue -- the paper's central qualitative claim.
+stopifnot(
+  ktab[["k7 (clearance)"]][1] > ktab[["k7 (clearance)"]][2],
+  ktab[["k7 (clearance)"]][2] > ktab[["k7 (clearance)"]][3],
+  ktab[["k4*k5 (DI)"]][1] > ktab[["k4*k5 (DI)"]][2],
+  ktab[["k4*k5 (DI)"]][2] > ktab[["k4*k5 (DI)"]][3]
+)
+```
+
+Noncompartmental analysis (PKNCA) is not applicable here: there is no administered drug, the states are dimensionless normalized concentrations, and the validation target is the clamp time course and the conserved relation among rate constants rather than an exposure metric. The known-answer reproduction above is the structural check.
+
+# Assumptions and deviations
+
+* **Normalization.** Every blood concentration in the model is normalized to each subject's own time-course maximum, exactly as the paper fitted it, so all states and the residual SDs are dimensionless. A simulation in absolute units would rescale by the subject's maximum glucose and insulin.
+* **Group medians as typical values.** The paper fits each subject individually and reports no population or residual model. Each model file carries the median of its group's per-subject S7 estimates (Figure 2 shows these distributions). The known-answer reproduction above instead uses each exemplar's own estimates, which is the only way to reproduce an individual Figure 1B fit.
+* **Infusion reconstruction.** The clamp glucose and insulin infusions enter the Y and X states as external normalized rate inputs. We supply them as piecewise-constant 5-min infusions built from the measured GIR/IIR (S6 Table); the paper instead fitted smooth analytic forcing functions (`f1`, `f2`) per subject, so the reproduced residuals are close to but not identical with the published per-subject RSS.
+* **Subject #7 GIR artifact.** S6 Table lists subject #7's 90-min glucose infusion rate (C-GIR90) as 89 mg/kg/min, about seven times its neighbours (~12-13 mg/kg/min) and inconsistent with a maintained hyperglycemic clamp; it is a tabulation artifact at the clamp boundary and is replaced by its preceding 5-min value in the reproduction.
+* **Derived residual SDs.** `addSd_Gc` and `addSd_Ic` are not reported. They are the group medians of the per-subject root-mean-square normalized residuals implied by the S7 fits, mirroring the way the paper summarises fit quality by RSS. They are the model's nominal residual scale, not an estimated error model.
+* **`k6` identifiability.** The pancreatic-to-systemic insulin appearance constant `k6` (`lk_iappear`) is poorly identified; its per-subject estimates span several orders of magnitude. For the NGT and IGT medians `k6` is large, so the X state is at quasi-steady state; for the T2DM median it is small. The group median is retained for faithfulness.
+* **No between-subject or between-occasion variability** was estimated by the paper, so none is encoded (`omega` is absent); the models are deterministic typical-value systems.
+```

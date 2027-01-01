@@ -42,7 +42,7 @@ Ozawa_2007_docetaxel <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Multiplicative power-form effect on the drug-effect slope: SLOPE = theta_SLOPE * (AAG / 0.94)^e_aag_slope (Ozawa 2007 Equation 11). Reference value 0.94 g/L (= 94 mg/dL) is the population-median constant used inside the published NONMEM control stream (Appendix I, `AGPm = 94`); Table 1 reports the cohort median as 90 mg/dL but the model fit was carried out with AGPm = 94. Source NM-TRAN column `AGP1` (Appendix I $INPUT) is reported in mg/dL; conversion to canonical g/L is `AAG_g_per_L = AGP_mg_per_dL / 100`. Cohort range 0.51-2.41 g/L (Table 1 `51-241 mg/dL`). Time-fixed per subject.",
+      notes = "Multiplicative power-form effect on the drug-effect slope: SLOPE = theta_SLOPE * (AAG / 0.94)^cov_aag_slope (Ozawa 2007 Equation 11). Reference value 0.94 g/L (= 94 mg/dL) is the population-median constant used inside the published NONMEM control stream (Appendix I, `AGPm = 94`); Table 1 reports the cohort median as 90 mg/dL but the model fit was carried out with AGPm = 94. Source NM-TRAN column `AGP1` (Appendix I $INPUT) is reported in mg/dL; conversion to canonical g/L is `AAG_g_per_L = AGP_mg_per_dL / 100`. Cohort range 0.51-2.41 g/L (Table 1 `51-241 mg/dL`). Time-fixed per subject.",
       source_name = "AGP1"
     ),
     NEUT = list(
@@ -98,16 +98,16 @@ Ozawa_2007_docetaxel <- function() {
     # DELAY1..3, INPUT2, OBS) and the constraint kprol = ktr = kcirc = 4/MTT (Methods).
     lmtt        <- log(113);   label("MTT: mean transit time through proliferation -> circulation chain (h)")    # Table 3: theta_MTT    = 113   (SE 4.62)
     lslope      <- log(17.9);  label("SLOPE: linear drug-effect slope on proliferation (1/(mg/L))")              # Table 3: theta_SLOPE  = 17.9  (SE 1.75)
-    lgamma1     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
-    lmit        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
-    lip0        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
-    e_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
+    lpow_feedback     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
+    lmtt_input        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
+    lrbase_input        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
+    cov_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
 
     # PD IIV (Table 3). Reported as CV%; converted to log-eta variance via log(1 + CV^2).
     # Appendix I $OMEGA fixes ETA(3) on gamma1 and ETA(4) on MIT to 0, so no IIV on those.
     etalmtt   ~ 0.01225  # log(1 + 0.111^2) = 0.01225; Table 3 omega_MTT   = 11.1% CV
     etalslope ~ log(1 + 0.682^2)  # Table 3 omega_SLOPE = 68.2% CV
-    etalip0   ~ 0.7930   # log(1 + 1.10^2)  = 0.7930;  Table 3 omega_IP0   = 110% CV
+    etalrbase_input   ~ 0.7930   # log(1 + 1.10^2)  = 0.7930;  Table 3 omega_IP0   = 110% CV
 
     # PD residual error: Appendix I $ERROR Y = F * EXP(ERR(1)) -- log-normal residual.
     # Table 3 reports sigma as CV%; mapped to lnorm() addSd on the log scale via the
@@ -137,19 +137,19 @@ Ozawa_2007_docetaxel <- function() {
     # MTT, SLOPE, IP0 carry IIV (Table 3); gamma1 and MIT typical-only (Appendix I $OMEGA fixes
     # their etas to 0).
     mtt    <- exp(lmtt + etalmtt)
-    gamma1 <- exp(lgamma1)
-    mit    <- exp(lmit)
-    ip0    <- exp(lip0 + etalip0)
+    pow_feedback <- exp(lpow_feedback)
+    mtt_input    <- exp(lmtt_input)
+    rbase_input    <- exp(lrbase_input + etalrbase_input)
 
     # AGP covariate effect on SLOPE (Equation 11). The published model normalises by AGPm = 94 mg/dL
     # (= 0.94 g/L) per Appendix I; Table 1 reports the cohort median as 90 mg/dL, but the fit was
     # carried out with AGPm = 94 -- value 0.94 g/L is therefore the source-of-truth here.
-    slope <- exp(lslope + etalslope) * (AAG / 0.94)^e_aag_slope
+    slope <- exp(lslope + etalslope) * (AAG / 0.94)^cov_aag_slope
 
     # KTR = (n + 1) / MTT with n = 3 transits (Appendix I `KTR = 4/MTT`; Methods text)
     ktr <- 4 / mtt
     # KIN = 1 / MIT (Methods: MIT = 1/kin)
-    kin <- 1 / mit
+    kin <- 1 / mtt_input
 
     # Concentration in central compartment (mg/L, since dose is in mg and Vc in L)
     Cc <- central / vc
@@ -178,7 +178,7 @@ Ozawa_2007_docetaxel <- function() {
     # `NEUT` covariate). Self-renewing proliferation rate kprol = ktr per the steady-state
     # assumption (Methods); clearance rate from the circulating pool kcirc = ktr per the
     # parameter-reduction assumption (Methods).
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (NEUT / circ)^gamma1 - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (NEUT / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4
@@ -196,7 +196,7 @@ Ozawa_2007_docetaxel <- function() {
     precursor3(0) <- NEUT
     precursor4(0) <- NEUT
     circ(0)       <- NEUT
-    input(0)      <- ip0
+    input(0)      <- rbase_input
 
     # ---- Observations ----
     Cc  ~ prop(propSd)

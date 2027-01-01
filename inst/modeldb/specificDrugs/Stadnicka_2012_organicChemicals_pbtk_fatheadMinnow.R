@@ -36,7 +36,15 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
 
   # Time in hours: cardiac output and blood flows are in L/h. Constant
   # waterborne exposure (no discrete dose); all tissue amounts start at 0.
-  paper_specific_parameters <- c("Cox", "Cw", "flipid", "logKow", "o2_k", "o2_m", "o2_n")
+  paper_specific_parameters <- c(
+    "conc_dissolved_oxygen_water",
+    "conc_water",
+    "flipid",
+    "logKow",
+    "coef_oxygen_consumption",
+    "pow_oxygen_consumption_body_weight",
+    "pow_oxygen_consumption_temperature"
+  )
   units <- list(
     time = "h",
     dosing = "none (constant waterborne exposure via the Cw input)",
@@ -124,9 +132,9 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
     # ---------------------------------------------------------------
     logKow <- fixed(4.4)
     label("log10 octanol-water partition coefficient of the chemical (unitless)") # Figure 4 sensitivity-analysis value (log KOW = 4.4)
-    Cw <- fixed(100)
+    conc_water <- fixed(100)
     label("Chemical concentration in inspired water, Cw; constant exposure (ug/L)") # Figure 4 ('chemical concentration in inspired water: 100 ug/L')
-    Cox <- fixed(7.4)
+    conc_dissolved_oxygen_water <- fixed(7.4)
     label("Dissolved oxygen concentration in water, Cox (mg/L)") # SI Table S3 typical fathead-minnow value
     flipid <- fixed(0.05)
     label("Lipid content of fish, whole-body lipid fraction (fraction)") # Figure 4 ('lipid fraction of body weight: 0.05 for fathead minnow')
@@ -135,11 +143,11 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
     # Oxygen-consumption allometry constants (eq. S18), for T > 10 degC
     # (Stadnicka 2012 SI Table S6, Soderberg 1994).
     # ---------------------------------------------------------------
-    o2_k <- fixed(3.05e-4)
+    coef_oxygen_consumption <- fixed(3.05e-4)
     label("Oxygen-consumption constant K in eq. S18 (T > 10 degC) (unitless)") # Table S6 (K = 3.05e-4 for T > 10 degC)
-    o2_n <- fixed(1.855)
+    pow_oxygen_consumption_temperature <- fixed(1.855)
     label("Oxygen-consumption exponent n in eq. S18 (T > 10 degC) (unitless)") # Table S6 (n = 1.855 for T > 10 degC)
-    o2_m <- fixed(-0.138)
+    pow_oxygen_consumption_body_weight <- fixed(-0.138)
     label("Oxygen-consumption exponent m in eq. S18 (T > 10 degC) (unitless)") # Table S6 (m = -0.138 for T > 10 degC)
 
     addSd <- fixed(0)
@@ -155,8 +163,8 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
     # Blood flows and respiration (Table S6, eqs. S17-S19).
     # ---------------------------------------------------------------
     qc <- (0.23 * temp - 0.78) * (1000 * ww / 500)^(-0.1) * ww^0.75 # eq. S17 (L/h)
-    vo2 <- o2_k * (32 + temp * 9 / 5)^o2_n * (ww / 0.4536)^o2_m * 10000 / 24 # eq. S18 (mg O2/h)
-    qw <- vo2 / (Cox - 0.2 * Cox) * ww^0.75 # eq. S19 (L/h)
+    vo2 <- coef_oxygen_consumption * (32 + temp * 9 / 5)^pow_oxygen_consumption_temperature * (ww / 0.4536)^pow_oxygen_consumption_body_weight * 10000 / 24 # eq. S18 (mg O2/h)
+    qw <- vo2 / (conc_dissolved_oxygen_water - 0.2 * conc_dissolved_oxygen_water) * ww^0.75 # eq. S19 (L/h)
 
     # Blood flows as fractions of cardiac output (Table S6, fathead minnow)
     ql <- 0.024 * qc # liver
@@ -215,7 +223,7 @@ Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow <- function() {
     cven <- (qf * a_fat / (vf * pf) +
       qm * a_slowly_perfused / (vm * pm) +
       (qr + ql) * a_liver / (vl * pl)) / qc
-    cart <- min(qw, qc * pbw) * (Cw - cven / pbw) / qc + cven
+    cart <- min(qw, qc * pbw) * (conc_water - cven / pbw) / qc + cven
 
     # ---------------------------------------------------------------
     # Tissue amount ODEs (ug/h). Fat, richly and poorly perfused are standard

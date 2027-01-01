@@ -32,8 +32,25 @@ Yamaguchi_2026_s531011_human <- function() {
     "complex2_tumor"
   )
   paper_specific_parameters <- c(
-    "dens",
-    "lpdist"
+    "ul_per_mm3_tissue",
+    "lf_interstitial_tumor",
+    "sf_kd_in_vitro",
+    "exp_treg_cen",
+    "exp_tconv_cen",
+    "exp_cd8_cen",
+    "exp_treg_per",
+    "exp_tconv_per",
+    "exp_cd8_per",
+    "exp_treg_tum",
+    "exp_tconv_tum",
+    "exp_cd8_tum",
+    "n_cd4_cen",
+    "n_cd8_cen",
+    "f_treg_cd4_cen",
+    "n_treg_tum",
+    "f_treg_cd4_tum",
+    "r_cd4_cd8_tum",
+    "funit"
   )
 
   compartmentData <- list(
@@ -99,13 +116,13 @@ Yamaguchi_2026_s531011_human <- function() {
 
     # --- Tumor distribution (literature and mouse values) ---
     lv_tumor <- fixed(log(0.01)); label("Volume of the tumor compartment (L)") # Table 1 Vtum 0.01 L; Methods 'assumed to be a typical value [16]'
-    lpdist <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Data S1 parameter 29 Pdist 0.61
-    lfint <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'; Data S1 parameter 30 fint 0.55
+    lkp_tumor <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Data S1 parameter 29 Pdist 0.61
+    lf_interstitial_tumor <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'; Data S1 parameter 30 fint 0.55
 
     # --- Binding and turnover (in vitro) ---
     lkon <- fixed(log(11.85)); label("Association rate constant of S-531011 and CCR8 (L/nmol/h)") # Table 1 kon 11.85; Table S4 kon mean 11.85 L/nmol/hr
     lkd <- fixed(log(0.01862)); label("In vitro equilibrium dissociation constant of S-531011 for CCR8 (nmol/L)") # Table S4 Kd mean 18.62 pmol/L; Data S1 parameter 31 Kd 0.01862 nanomole/liter
-    fadj <- fixed(30); label("Multiplier on the in vitro Kd, refined against mouse tumor RO (unitless)") # Results 'optimal value for Kd was ... 558.6 pmol/L, which was 30 times the initial value'; Data S1 parameter 70 Fadj 30
+    sf_kd_in_vitro <- fixed(30); label("Multiplier on the in vitro Kd, refined against mouse tumor RO (unitless)") # Results 'optimal value for Kd was ... 558.6 pmol/L, which was 30 times the initial value'; Data S1 parameter 70 Fadj 30
     lthalf_cpx <- fixed(log(1.71)); label("Half-life of cell-surface CCR8-bound S-531011, Thalf,CPX (h)") # Table S4 Thalf,CPX 1.71 hr; Data S1 parameter 47
     mw <- fixed(148653.5); label("Molecular weight of S-531011 (g/mol)") # Data S1 parameter 67 MW 148653.5 gram/mole
 
@@ -128,7 +145,7 @@ Yamaguchi_2026_s531011_human <- function() {
     f_treg_cd4_tum <- fixed(0.189); label("Fraction of Tregs among CD4 T cells, tumor compartment (unitless)") # Data S1 parameter 45 f_Treg_CD4_tum 0.189
     r_cd4_cd8_tum <- fixed(1.56); label("Ratio of CD4 to CD8 T cells, tumor compartment (unitless)") # Data S1 parameter 46 r_CD4_CD8_tum 1.56
     funit <- fixed(0.707); label("Tissue volume per unit section area, funit (mm^3/mm^2)") # Data S1 parameter 62 Funit 0.707 millimeter^3/millimeter^2
-    dens <- fixed(1); label("Volume conversion of the peripheral and tumor tissue, fvol (uL/mm^3)") # Data S1 parameter 63 DENS 1 microliter/millimeter^3; Methods 'fvol which was assumed to be 1 uL/mm3'
+    ul_per_mm3_tissue <- fixed(1); label("Volume conversion of the peripheral and tumor tissue, fvol (uL/mm^3)") # Data S1 parameter 63 DENS 1 microliter/millimeter^3; Methods 'fvol which was assumed to be 1 uL/mm3'
 
     # --- Between-subject variability assumed for the simulations ---
     # Methods (Simulation): '30% (coefficient of variation; CV) variabilities
@@ -138,8 +155,8 @@ Yamaguchi_2026_s531011_human <- function() {
     etalkel ~ fixed(0.0862) # Methods Simulation: 30 percent CV on kel
     etalvc ~ fixed(0.0862) # Methods Simulation: 30 percent CV on Vcen
     etalkon ~ fixed(0.2231) # Methods Simulation: 50 percent CV on kon
-    etalpdist ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Pdist
-    etalfint ~ fixed(0.2231) # Methods Simulation: 50 percent CV on fint
+    etalkp_tumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Pdist
+    etalf_interstitial_tumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on fint
     etalkd ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Kd
     etalthalf_cpx ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Thalf,CPX
     etalv_tumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Vtum
@@ -160,17 +177,17 @@ Yamaguchi_2026_s531011_human <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     v_tumor <- exp(lv_tumor + etalv_tumor)
-    pdist <- exp(lpdist + etalpdist)
-    fint <- exp(lfint + etalfint)
+    kp_tumor <- exp(lkp_tumor + etalkp_tumor)
+    f_interstitial_tumor <- exp(lf_interstitial_tumor + etalf_interstitial_tumor)
     kon <- exp(lkon + etalkon)
     kd <- exp(lkd + etalkd)
     thalf_cpx <- exp(lthalf_cpx + etalthalf_cpx)
 
     # Derived constants (Table S2; Data S1 initial assignments 1-19)
     tdist <- ln2c / k12
-    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * v_tumor))
-    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * v_tumor) / vc)
-    koff <- kd * fadj * kon
+    k13 <- (ln2c / tdist) * (kp_tumor / f_interstitial_tumor) / ((kp_tumor / f_interstitial_tumor) + vc / (f_interstitial_tumor * v_tumor))
+    k31 <- (ln2c / tdist) / (1 + (kp_tumor / f_interstitial_tumor) * (f_interstitial_tumor * v_tumor) / vc)
+    koff <- kd * sf_kd_in_vitro * kon
     kdeg <- ln2c / thalf_cpx
 
     n_treg_cen <- f_treg_cd4_cen * n_cd4_cen
@@ -189,9 +206,9 @@ Yamaguchi_2026_s531011_human <- function() {
     ccr8_cen_int <- (exp_treg_cen * n_treg_cen + exp_tconv_cen * n_tconv_cen + exp_cd8_cen * n_cd8_cen) *
       (vc * 1e6) / avogadro * 1e9
     ccr8_per_int <- (exp_treg_per * n_treg_per + exp_tconv_per * n_tconv_per + exp_cd8_per * n_cd8_per) *
-      (1 / (funit * dens)) * (vp * 1e6) / avogadro * 1e9
+      (1 / (funit * ul_per_mm3_tissue)) * (vp * 1e6) / avogadro * 1e9
     ccr8_tum_int <- (exp_treg_tum * n_treg_tum + exp_tconv_tum * n_tconv_tum + exp_cd8_tum * n_cd8_tum) *
-      (1 / (funit * dens)) * (v_tumor * 1e6) / avogadro * 1e9
+      (1 / (funit * ul_per_mm3_tissue)) * (v_tumor * 1e6) / avogadro * 1e9
 
     # CCR8 is at steady state before dosing
     ksyn_cen <- kdeg * ccr8_cen_int

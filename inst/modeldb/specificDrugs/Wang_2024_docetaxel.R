@@ -36,10 +36,10 @@ Wang_2024_docetaxel <- function() {
     "addSd_Cc_iv",
     "propSd_Cc_oral",
     "addSd_Cc_oral",
-    "propSd_Cunbound_iv",
-    "addSd_Cunbound_iv",
-    "propSd_Cunbound_oral",
-    "addSd_Cunbound_oral"
+    "propSd_Cc_unbound_iv",
+    "addSd_Cc_unbound_iv",
+    "propSd_Cc_unbound_oral",
+    "addSd_Cc_unbound_oral"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -141,10 +141,10 @@ Wang_2024_docetaxel <- function() {
     propSd_Cc_iv <- 0.143; label("Proportional residual SD, total docetaxel after IV (fraction)") # Supplement 1, Tot IV prop = 0.143 (RSE 12%)
     addSd_Cc_oral <- 0.199; label("Additive residual SD, total docetaxel after oDox + E (ng/mL)") # Supplement 1, Tot PO add = 0.199 ng/mL (RSE 181%)
     propSd_Cc_oral <- 0.322; label("Proportional residual SD, total docetaxel after oDox + E (fraction)") # Supplement 1, Tot PO prop = 0.322 (RSE 14%)
-    addSd_Cunbound_iv <- 0.005; label("Additive residual SD, unbound docetaxel after IV (ng/mL)") # Supplement 1, UF IV add = 0.005 ng/mL (RSE 139%)
-    propSd_Cunbound_iv <- 0.538; label("Proportional residual SD, unbound docetaxel after IV (fraction)") # Supplement 1, UF IV prop = 0.538 (RSE 36%)
-    addSd_Cunbound_oral <- 0.003; label("Additive residual SD, unbound docetaxel after oDox + E (ng/mL)") # Supplement 1, UF PO add = 0.003 ng/mL (RSE 99%)
-    propSd_Cunbound_oral <- 0.337; label("Proportional residual SD, unbound docetaxel after oDox + E (fraction)") # Supplement 1, UF PO prop = 0.337 (RSE 18%)
+    addSd_Cc_unbound_iv <- 0.005; label("Additive residual SD, unbound docetaxel after IV (ng/mL)") # Supplement 1, UF IV add = 0.005 ng/mL (RSE 139%)
+    propSd_Cc_unbound_iv <- 0.538; label("Proportional residual SD, unbound docetaxel after IV (fraction)") # Supplement 1, UF IV prop = 0.538 (RSE 36%)
+    addSd_Cc_unbound_oral <- 0.003; label("Additive residual SD, unbound docetaxel after oDox + E (ng/mL)") # Supplement 1, UF PO add = 0.003 ng/mL (RSE 99%)
+    propSd_Cc_unbound_oral <- 0.337; label("Proportional residual SD, unbound docetaxel after oDox + E (fraction)") # Supplement 1, UF PO prop = 0.337 (RSE 18%)
   })
   model({
     cl <- exp(lcl + etalcl)
@@ -180,15 +180,15 @@ Wang_2024_docetaxel <- function() {
     # Supplement 2: the central compartment holds plasma unbound docetaxel
     # in equilibrium with the plasma-bound pool through B_IV or B_PO.
     # mg/L -> ng/mL.
-    Cunbound <- central / vc * 1000
-    Cc <- Cunbound / fu
+    Cc_unbound <- central / vc * 1000
+    Cc <- Cc_unbound / fu
 
     propSd <- ROUTE_IV * propSd_Cc_iv + (1 - ROUTE_IV) * propSd_Cc_oral
     addSd <- ROUTE_IV * addSd_Cc_iv + (1 - ROUTE_IV) * addSd_Cc_oral
-    propSd_Cunbound <- ROUTE_IV * propSd_Cunbound_iv + (1 - ROUTE_IV) * propSd_Cunbound_oral
-    addSd_Cunbound <- ROUTE_IV * addSd_Cunbound_iv + (1 - ROUTE_IV) * addSd_Cunbound_oral
+    propSd_Cc_unbound <- ROUTE_IV * propSd_Cc_unbound_iv + (1 - ROUTE_IV) * propSd_Cc_unbound_oral
+    addSd_Cc_unbound <- ROUTE_IV * addSd_Cc_unbound_iv + (1 - ROUTE_IV) * addSd_Cc_unbound_oral
 
     Cc ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

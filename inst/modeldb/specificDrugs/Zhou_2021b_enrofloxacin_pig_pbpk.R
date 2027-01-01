@@ -307,7 +307,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # arterial `CAfree = CA*(1-PB)`; each organ `C = A/V`, `CV = C/P`.
     # =================================================================
     c_venous <- venous / v_venous
-    c_arterial_free <- fu * arterial / v_arterial
+    c_arterial_unbound <- fu * arterial / v_arterial
     c_lung <- lung / v_lung
     cv_lung <- c_lung / pc_lung
     c_liver <- liver / v_liver
@@ -332,7 +332,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # coded (`CVLu1 = CLu1/PLu`).
     # =================================================================
     c_venous_cipro <- venous_cipro / v_venous
-    c_arterial_free_cipro <- fu_cipro * arterial_cipro / v_arterial
+    c_arterial_cipro_unbound <- fu_cipro * arterial_cipro / v_arterial
     c_lung_cipro <- lung_cipro / v_lung
     cv_lung_cipro <- c_lung_cipro / pc_lung
     c_liver_cipro <- liver_cipro / v_liver
@@ -356,13 +356,13 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     d/dt(intestine) <- kst * stomach - r_absorb - r_feces             # File S2 `RAI = Kst*AST-Ka*AI-Kfeces*AI`
     d/dt(venous) <- q_liver * cv_liver + q_kidney * cv_kidney + q_muscle * cv_muscle +
       q_adipose * cv_adipose + q_other * cv_other - q_co * c_venous   # File S2 `RV` (IV/IM/SC inputs are zero in this study)
-    d/dt(arterial) <- q_co * cv_lung - q_co * c_arterial_free        # File S2 `RA = QC*CVLu-QC*CAfree`
+    d/dt(arterial) <- q_co * cv_lung - q_co * c_arterial_unbound        # File S2 `RA = QC*CVLu-QC*CAfree`
     d/dt(lung) <- q_co * (c_venous - cv_lung)                         # File S2 `RALu = QC*(CV-CVLu)`
-    d/dt(liver) <- q_liver * (c_arterial_free - cv_liver) + r_absorb - r_met   # File S2 `RL`
-    d/dt(kidney) <- q_kidney * (c_arterial_free - cv_kidney) - r_urine          # File S2 `RK`
-    d/dt(muscle) <- q_muscle * (c_arterial_free - cv_muscle)                    # File S2 `RM`
-    d/dt(adipose) <- q_adipose * (c_arterial_free - cv_adipose)                 # File S2 `RF`
-    d/dt(other) <- q_other * (c_arterial_free - cv_other)                       # File S2 `Rrest`
+    d/dt(liver) <- q_liver * (c_arterial_unbound - cv_liver) + r_absorb - r_met   # File S2 `RL`
+    d/dt(kidney) <- q_kidney * (c_arterial_unbound - cv_kidney) - r_urine          # File S2 `RK`
+    d/dt(muscle) <- q_muscle * (c_arterial_unbound - cv_muscle)                    # File S2 `RM`
+    d/dt(adipose) <- q_adipose * (c_arterial_unbound - cv_adipose)                 # File S2 `RF`
+    d/dt(other) <- q_other * (c_arterial_unbound - cv_other)                       # File S2 `Rrest`
 
     # =================================================================
     # Ciprofloxacin ODEs (File S2). Formed in the liver at
@@ -371,13 +371,13 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     d/dt(venous_cipro) <- q_liver * cv_liver_cipro + q_kidney * cv_kidney_cipro +
       q_muscle * cv_muscle_cipro + q_adipose * cv_adipose_cipro +
       q_other * cv_other_cipro - q_co * c_venous_cipro                           # File S2 `RV1`
-    d/dt(arterial_cipro) <- q_co * cv_lung_cipro - q_co * c_arterial_free_cipro  # File S2 `RA1`
+    d/dt(arterial_cipro) <- q_co * cv_lung_cipro - q_co * c_arterial_cipro_unbound  # File S2 `RA1`
     d/dt(lung_cipro) <- q_co * (c_venous_cipro - cv_lung_cipro)                  # File S2 `RALu1`
-    d/dt(liver_cipro) <- q_liver * (c_arterial_free_cipro - cv_liver_cipro) + fcip * r_met   # File S2 `RL1`
-    d/dt(kidney_cipro) <- q_kidney * (c_arterial_free_cipro - cv_kidney_cipro) - r_urine_cipro   # File S2 `RK1`
-    d/dt(muscle_cipro) <- q_muscle * (c_arterial_free_cipro - cv_muscle_cipro)   # File S2 `RM1`
-    d/dt(adipose_cipro) <- q_adipose * (c_arterial_free_cipro - cv_adipose_cipro)   # File S2 `RF1`
-    d/dt(other_cipro) <- q_other * (c_arterial_free_cipro - cv_other_cipro)      # File S2 `Rrest1`
+    d/dt(liver_cipro) <- q_liver * (c_arterial_cipro_unbound - cv_liver_cipro) + fcip * r_met   # File S2 `RL1`
+    d/dt(kidney_cipro) <- q_kidney * (c_arterial_cipro_unbound - cv_kidney_cipro) - r_urine_cipro   # File S2 `RK1`
+    d/dt(muscle_cipro) <- q_muscle * (c_arterial_cipro_unbound - cv_muscle_cipro)   # File S2 `RM1`
+    d/dt(adipose_cipro) <- q_adipose * (c_arterial_cipro_unbound - cv_adipose_cipro)   # File S2 `RF1`
+    d/dt(other_cipro) <- q_other * (c_arterial_cipro_unbound - cv_other_cipro)      # File S2 `Rrest1`
 
     # Cumulative accumulators for the File S2 mass balances
     # `Bal = AAO - Tmass` and `Bal1 = Amet1 - Tmass1`.

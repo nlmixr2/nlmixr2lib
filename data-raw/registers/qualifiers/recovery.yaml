@@ -1,0 +1,10 @@
+names:
+- recovery
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: recovery.'
+example_models:
+- Chu_2024_allopurinol.R
+- Gibson_2024_amikacin_hfim_aucmic_dgr.R
+- Gomeni_2020_indomethacin_recovery.R
+gloss: process word
+section: Processes

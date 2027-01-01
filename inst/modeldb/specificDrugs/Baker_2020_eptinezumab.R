@@ -61,7 +61,7 @@ Baker_2020_eptinezumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Source coefficient is for male sex relative to female; applied as exp(e_male_vc * (1 - SEXF)) so females (the reference) have factor 1.",
+      notes = "Source coefficient is for male sex relative to female; applied as exp(cov_male_vc * (1 - SEXF)) so females (the reference) have factor 1.",
       source_name = "SEX (Male)"
     )
   )
@@ -99,19 +99,19 @@ Baker_2020_eptinezumab <- function() {
     lvp <- log(2.012); label("Peripheral volume of distribution (L)") # FDA review Table 12 'Vd (L)' = 2.012 (peripheral volume per table footnote)
 
     # Body weight, power model (WT/70)^theta; exponents shared per EMA EPAR Table 6
-    e_wt_cl_q <- 0.709; label("Body-weight exponent shared by CL and Q (unitless)") # FDA review Table 12 'x (WT/70)^theta' on CL = 0.709
-    e_wt_vc_vp <- 0.544; label("Body-weight exponent shared by Vc and Vp (unitless)") # FDA review Table 12 'x (WT/70)^theta' on Vc = 0.544
+    cov_wt_cl_q <- 0.709; label("Body-weight exponent shared by CL and Q (unitless)") # FDA review Table 12 'x (WT/70)^theta' on CL = 0.709
+    cov_wt_vc_vp <- 0.544; label("Body-weight exponent shared by Vc and Vp (unitless)") # FDA review Table 12 'x (WT/70)^theta' on Vc = 0.544
 
     # Other covariate effects on CL
-    e_dis_migraine_episodic_cl <- -0.231; label("Episodic migraine effect on CL, exponentiated (unitless)") # FDA review Table 12 'x theta if EM' on CL = -0.231
-    e_dis_migraine_chronic_cl <- -0.272; label("Chronic migraine effect on CL, exponentiated (unitless)") # FDA review Table 12 'x theta if CM' on CL = -0.272
-    e_migraine_days_bl_cl <- 0.044; label("Baseline monthly migraine days exponent on CL (unitless)") # FDA review Table 12 'x (MDBASE/13.0)^theta' = 0.044
-    e_crcl_cl <- 0.162; label("Capped creatinine clearance exponent on CL (unitless)") # FDA review Table 12 'x (CLcr_cap/118)^theta' = 0.162
+    cov_dis_migraine_episodic_cl <- -0.231; label("Episodic migraine effect on CL, exponentiated (unitless)") # FDA review Table 12 'x theta if EM' on CL = -0.231
+    cov_dis_migraine_chronic_cl <- -0.272; label("Chronic migraine effect on CL, exponentiated (unitless)") # FDA review Table 12 'x theta if CM' on CL = -0.272
+    cov_migraine_days_bl_cl <- 0.044; label("Baseline monthly migraine days exponent on CL (unitless)") # FDA review Table 12 'x (MDBASE/13.0)^theta' = 0.044
+    cov_crcl_cl <- 0.162; label("Capped creatinine clearance exponent on CL (unitless)") # FDA review Table 12 'x (CLcr_cap/118)^theta' = 0.162
 
     # Other covariate effects on Vc
-    e_dis_migraine_episodic_vc <- -0.311; label("Episodic migraine effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if EM' on Vc = -0.311
-    e_dis_migraine_chronic_vc <- -0.422; label("Chronic migraine effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if CM' on Vc = -0.422
-    e_male_vc <- 0.091; label("Male sex effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if Male' on Vc = 0.091
+    cov_dis_migraine_episodic_vc <- -0.311; label("Episodic migraine effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if EM' on Vc = -0.311
+    cov_dis_migraine_chronic_vc <- -0.422; label("Chronic migraine effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if CM' on Vc = -0.422
+    cov_male_vc <- 0.091; label("Male sex effect on Vc, exponentiated (unitless)") # FDA review Table 12 'x theta if Male' on Vc = 0.091
 
     # Between-subject variability. Table 12 Note 1: CV% = sqrt(exp(omega) - 1),
     # so omega = log(CV^2 + 1). EPAR Table 6 base model has a CLp-Vp eta block;
@@ -130,13 +130,13 @@ Baker_2020_eptinezumab <- function() {
     # by the median for continuous covariates; exponentiated factors for
     # categorical covariates relative to the reference category)
     crcl_cap <- min(CRCL, 150)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
-    dis_cl <- exp(e_dis_migraine_episodic_cl * DIS_MIGRAINE_EPISODIC + e_dis_migraine_chronic_cl * DIS_MIGRAINE_CHRONIC)
-    dis_vc <- exp(e_dis_migraine_episodic_vc * DIS_MIGRAINE_EPISODIC + e_dis_migraine_chronic_vc * DIS_MIGRAINE_CHRONIC)
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
+    dis_cl <- exp(cov_dis_migraine_episodic_cl * DIS_MIGRAINE_EPISODIC + cov_dis_migraine_chronic_cl * DIS_MIGRAINE_CHRONIC)
+    dis_vc <- exp(cov_dis_migraine_episodic_vc * DIS_MIGRAINE_EPISODIC + cov_dis_migraine_chronic_vc * DIS_MIGRAINE_CHRONIC)
 
-    cl <- exp(lcl + etalcl) * wt_cl * dis_cl * (MIGRAINE_DAYS_BL / 13)^e_migraine_days_bl_cl * (crcl_cap / 118)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * wt_v * dis_vc * exp(e_male_vc * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * wt_cl * dis_cl * (MIGRAINE_DAYS_BL / 13)^cov_migraine_days_bl_cl * (crcl_cap / 118)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * wt_v * dis_vc * exp(cov_male_vc * (1 - SEXF))
     q <- exp(lq + etalq) * wt_cl
     vp <- exp(lvp + etalvp) * wt_v
 

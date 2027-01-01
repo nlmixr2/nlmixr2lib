@@ -31,6 +31,7 @@ example_models:
 - Gao_2026_trastuzumabRezetecan.R
 - vanderWalt_2025_avelumab.R
 - FDA_2024_trastuzumabDeruxtecan_pk.R
+- FDA_2018_nivolumab.R
 notes: Follows the `RACE_<GROUP>` indicator-decomposition pattern. New oncology tumor
   types should be added as additional `TUMTP_<GROUP>` entries so the reference set
   stays explicit. "Advanced gastric cancer" (AGC), "gastric cancer" (GC), and "GC

@@ -126,10 +126,10 @@ Gueorguieva_2025_donanemab <- function() {
 
     # Allometric exponents, fixed (Methods 'Population PK model': 'a fixed
     # exponent of 0.8 for clearances and a fixed exponent of 1 for volumes').
-    e_wt_cl_q <- fixed(0.8); label("Allometric exponent on (WT/72) for CL and Q (unitless)") # Supplementary Table 1 footnotes a and d
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/72) for V1 and V2 (unitless)") # Supplementary Table 1 footnotes b and c
+    cov_wt_cl_q <- fixed(0.8); label("Allometric exponent on (WT/72) for CL and Q (unitless)") # Supplementary Table 1 footnotes a and d
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/72) for V1 and V2 (unitless)") # Supplementary Table 1 footnotes b and c
 
-    e_ada_titer_cl <- 0.0487; label("Fractional increase in CL per unit natural log of the ADA titer (unitless)") # Supplementary Table 1: 'Effect of titer' = 0.0487 (95% CI 0.0436, 0.0552); footnote e
+    cov_ada_titer_cl <- 0.0487; label("Fractional increase in CL per unit natural log of the ADA titer (unitless)") # Supplementary Table 1: 'Effect of titer' = 0.0487 (95% CI 0.0436, 0.0552); footnote e
 
     # IIV: CV% = 100 * sqrt(exp(OMEGA) - 1) (Supplementary Table 1 footnote
     # g), so omega^2 = log(1 + (CV/100)^2).
@@ -145,13 +145,13 @@ Gueorguieva_2025_donanemab <- function() {
     # Footnote e: ln(titer(t)); a titer below 1 is held at 1 so that ADA-negative
     # records coded 0 give no effect instead of log(0).
     ada_titer_use <- max(ADA_TITER, 1)
-    ada_cl <- 1 + e_ada_titer_cl * log(ada_titer_use)
+    ada_cl <- 1 + cov_ada_titer_cl * log(ada_titer_use)
 
     # Supplementary Table 1 footnotes a-e
-    cl <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl_q * ada_cl
-    vc <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 72)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 72)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl_q * ada_cl
+    vc <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 72)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 72)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

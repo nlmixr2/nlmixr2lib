@@ -83,13 +83,13 @@ no-systematic-shift and QTcF with-systematic-shift columns of Table 2.
 | Secular half-life (`lrbase_exp_thalf`) | log(18) wk | log(7.35) wk | Table 2 'Half-life QTmax' |
 | 24 h amplitude / acrophase (`amp1` / `tacro1`) | 1.73 ms / 5.68 h | 2.78 ms / 4.88 h | Table 2 'A 24' / 'phi 24' |
 | 12 h amplitude / acrophase (`amp2` / `tacro2`) | 1.18 ms / 4.1 h | 1.45 ms / 4.49 h | Table 2 'A 12' / 'phi 12' |
-| Clofazimine on baseline (`e_conmed_clofazimine_rbase`) | 10.2 ms | 10.8 ms | Table 2 'Clofazimine' |
-| Moxifloxacin on baseline (`e_conmed_moxifloxacin_rbase`) | 2.06 ms | 3.06 ms | Table 2 'Moxifloxacin' |
-| Calcium on baseline (`e_calcium_rbase`), centred 2.440 | -4.79 | -9.37 ms per mmol/L | Table 2 'Serum calcium'; centring S1 |
-| Potassium on baseline (`e_pot_rbase`), centred 4.200 | -1.46 | -1.27 ms per mmol/L | Table 2 'Serum potassium'; centring S1 |
-| Female sex on baseline (`e_sexf_rbase`) | 8.52 ms | 6.81 ms | Table 2 'Sex' |
-| Black race on baseline (`e_race_black_rbase`) | -6.51 ms | -7.25 ms | Table 2 'Race' |
-| Age on baseline (`e_age_rbase`), centred 33 y | 0.346 | 0.335 ms/y | Table 2 'Age'; centring S1 |
+| Clofazimine on baseline (`cov_conmed_clofazimine_rbase`) | 10.2 ms | 10.8 ms | Table 2 'Clofazimine' |
+| Moxifloxacin on baseline (`cov_conmed_moxifloxacin_rbase`) | 2.06 ms | 3.06 ms | Table 2 'Moxifloxacin' |
+| Calcium on baseline (`cov_calcium_rbase`), centred 2.440 | -4.79 | -9.37 ms per mmol/L | Table 2 'Serum calcium'; centring S1 |
+| Potassium on baseline (`cov_pot_rbase`), centred 4.200 | -1.46 | -1.27 ms per mmol/L | Table 2 'Serum potassium'; centring S1 |
+| Female sex on baseline (`cov_sexf_rbase`) | 8.52 ms | 6.81 ms | Table 2 'Sex' |
+| Black race on baseline (`cov_race_black_rbase`) | -6.51 ms | -7.25 ms | Table 2 'Race' |
+| Age on baseline (`cov_age_rbase`), centred 33 y | 0.346 | 0.335 ms/y | Table 2 'Age'; centring S1 |
 | IIV baseline, log-normal (`etalrbase`) | 0.0011553 | 0.0012952 | Table 2 3.4% / 3.6% CV |
 | IIV secular, additive (`eta_rbase_exp_max`) | 16.28^2 | 9.92^2 | Table 2 'QTmax' SD |
 | IIV EC50, log-normal (`etalec50`) | 1.6397 | 1.5299 | Table 2 203.8% / 190.2% CV |

@@ -1,0 +1,270 @@
+---
+title: "Hemoglobin consumption by intracellular P. falciparum (Perko 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hemoglobin consumption by intracellular P. falciparum (Perko 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Perko_2026_malaria_hb_consumption"))
+mod$state
+```
+
+* Citation: Perko JR, Singh A, Lopez SI, Estrada A, Singh S, Moser JM,
+  Haupfear K, Klarmann GJ, Tuson SJ, Ho VB, Luckhart S, Vasdekis AE.
+  Non-genetic red blood cell variability can modulate hemoglobin consumption
+  by intracellular *Plasmodium falciparum*. *mSystems*. 2026.
+* Article (open access): <https://doi.org/10.1128/msystems.00554-26>
+  (PMCID PMC13712753).
+
+Perko and colleagues measured cytosolic hemoglobin (Hb) in thousands of
+uninfected and *P. falciparum*-infected human red blood cells (strain NF54,
+single O+ donor lot) by spatial-light-interferometric quantitative-phase
+imaging across the 48-h asexual cycle. Uninfected cells already carry a wide,
+non-genetic spread in Hb concentration (coefficient of variation, CV, 17.1%).
+After invasion this spread is not merely preserved but amplified: the CV of
+host-cell Hb rises from ~17% in uninfected cells to ~31% in rings, plateaus
+near ~30% through the trophozoite stage, then jumps to ~131% at the schizont
+stage.
+
+To explain this, the authors adapt a minimal Lotka-Volterra predator-prey
+system, with intracellular Hb as the prey `y` and parasite biomass as the
+predator `x`:
+
+* **Equation 4:** `dy/dt = -c y x`
+* **Equation 5:** `dx/dt =  d y x`
+
+Here `c` is the per-capita Hb-consumption rate and `d/c` the conversion of
+consumed Hb into parasite biomass. Writing the lumped parameters `g = c x0`
+(effective consumption) and `a = d / (c x0)` (conversion yield; equations 6-7),
+the single-rate system has the closed-form solution (equation 3)
+
+`y(t) = y0 (1 + a y0) / ( exp(g (1 + a y0) t) + a y0 )`.
+
+Fitting the stage-ordered mean Hb trajectory gave an excellent fit
+(R^2 = 0.987). Because a single consumption rate under-predicted the early
+rise in variability, the authors extended the model to a **bimodal** effective
+consumption rate (equation 8): a fraction `f = 0.9` of cells with a low rate
+`g_low` and the remaining `1 - f` with a roughly threefold-higher rate
+`g_high`. The between-cell variability in the pre-infection Hb (`y0`), sampled
+from the uninfected distribution, is what the dynamics then amplify.
+
+This library packages the predator-prey **ODE** system (equations 4-5, the
+model the closed form 3/8 solves), with the effective consumption rate drawn
+per cell from the bimodal mixture via `mix()` and the initial Hb carrying the
+uninfected-cell spread as log-normal between-cell variability. No drug is
+modelled and there is no residual-error model (the fit is to the mean
+trajectory). On the normalised scale the mean uninfected Hb is 1 and the
+initial parasite biomass is 1.
+
+```{r params}
+print(mod)
+```
+
+# Source trace
+
+Every structural value is from the paragraph following equation 9 of Materials
+and Methods; the variability inputs are from the Results.
+
+| Quantity | Model entry | Value | Source |
+|---|---|---|---|
+| `dy/dt = -c y x` | `d/dt(hb)` | -- | Eq. 4 |
+| `dx/dt = d y x` | `d/dt(parasites)` | -- | Eq. 5 |
+| Low effective rate `g_low` | `gcons_low` | 3.5e-6 /h | Text after eq. 9 |
+| High effective rate `g_high` | `gcons_high` | 1.1e-5 /h | Text after eq. 9 (~3x `g_low`) |
+| Mixture fraction `f` (low) | `p_cohort1` | 0.9 | Text after eq. 9 |
+| Conversion `a` (with `a y0 ~ 90820`, `y0 = 1`) | `aconv` | 90820 | Eqs. 6-7; text after eq. 9 |
+| Initial Hb `y0` (normalised) | `exp(le0)` | 1 | Fig. 4a y-axis (`[Hb]/[Hb](t=0)`) |
+| Between-cell Hb spread | `etale0` | CV 17.1% | Results ("CV ~17% in uninfected RBCs") |
+| Stage-to-age map (R, LR-ET, T, Sch) | observation grid | 13, 26, 32, 43 h | Methods / Fig. 4 |
+
+The printed unit "day^-1" on `g_low` in the paper is read as a typo for
+"h^-1": the paper states `g_high` is ~threefold `g_low`
+(1.1e-5 / 3.5e-6 = 3.1), which holds only if both are in the same units, and
+the fit is against the hour time axis of Figure 4.
+
+# Virtual cohort
+
+A cohort of single infected cells. Each cell is assigned to the low- or
+high-consumption subpopulation through a `mixest` column (1 = low, 2 = high),
+with the 90 / 10 split of the fitted mixture; `rxSolve()` draws the initial Hb
+from the log-normal between-cell distribution. The paper used 350 in-silico
+trajectories; 200 is ample here and stays within the per-arm cap.
+
+```{r cohort}
+n_cells <- 200L
+set.seed(20261230)
+mixest <- ifelse(runif(n_cells) < 0.9, 1L, 2L)
+# Stage-to-age grid plus a fine grid for smooth trajectories.
+tgrid <- sort(unique(c(seq(0, 43, by = 1), c(13, 26, 32, 43))))
+cohort <- do.call(rbind, lapply(seq_len(n_cells), function(i) {
+  data.frame(id = i, time = tgrid, evid = 0L, amt = 0, mixest = mixest[i])
+}))
+table(c("low", "high")[mixest])
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20261230)
+sim <- rxode2::rxSolve(mod, cohort, returnType = "data.frame")
+# No subject should fail to solve.
+stopifnot(!anyNA(sim$hb))
+stopifnot(all(sim$hb >= -1e-6 * max(sim$hb)))
+```
+
+# Mean Hb decay (replicates Figure 4a)
+
+The stage-ordered mean of the normalised host-cell Hb falls from 1 to near 0
+across the cycle. Observed means (digitised from Figure 4a of Perko 2026) are
+overlaid.
+
+```{r fig4a}
+mean_norm <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(hb_norm = mean(hb_norm), .groups = "drop")
+
+obs_4a <- data.frame(
+  time = c(0, 13, 26, 32, 43),
+  hb_norm = c(1.00, 0.96, 0.84, 0.71, 0.15)
+)
+
+ggplot(mean_norm, aes(time, hb_norm)) +
+  geom_line(colour = "firebrick", linewidth = 1) +
+  geom_point(data = obs_4a, colour = "steelblue", size = 2.5) +
+  labs(
+    x = "time (h)", y = expression("[Hb] / [Hb]"[t == 0]),
+    title = "Mean host-cell Hb decay (line = model, points = Perko 2026 Fig. 4a)"
+  ) +
+  ylim(0, 1.1)
+```
+
+```{r fig4a-check}
+# Structural check: the simulated mean at each measured stage is close to the
+# digitised observed mean. A mis-encoded rate or conversion constant would move
+# the whole trajectory by tens of percent.
+chk_a <- mean_norm |>
+  dplyr::filter(time %in% obs_4a$time) |>
+  dplyr::arrange(time) |>
+  dplyr::mutate(obs = obs_4a$hb_norm[match(time, obs_4a$time)],
+                abs_diff = abs(hb_norm - obs))
+knitr::kable(chk_a, digits = 3)
+stopifnot(max(chk_a$abs_diff) < 0.12)
+```
+
+# Amplification of cell-to-cell variability (replicates Figure 4b)
+
+The paper's central result: the CV of host-cell Hb across cells rises modestly
+early, plateaus mid-cycle, then amplifies sharply at the schizont stage. The
+model generates this from host heterogeneity (the spread in `y0`) amplified by
+the non-linear dynamics, plus the bimodal consumption rate.
+
+```{r fig4b}
+cv_by_t <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(cv = sd(hb) / mean(hb), .groups = "drop")
+
+obs_4b <- data.frame(
+  time = c(0, 13, 26, 32, 43),
+  cv = c(0.17, 0.31, 0.30, 0.30, 1.31)
+)
+
+ggplot(cv_by_t, aes(time, cv)) +
+  geom_line(colour = "firebrick", linewidth = 1) +
+  geom_point(data = obs_4b, colour = "steelblue", size = 2.5) +
+  labs(
+    x = "time (h)", y = "cell-to-cell variability (CV)",
+    title = "Hb CV amplification (line = model, points = Perko 2026 Fig. 4b)"
+  )
+```
+
+```{r fig4b-check}
+cv_stage <- cv_by_t |>
+  dplyr::filter(time %in% obs_4b$time) |>
+  dplyr::arrange(time) |>
+  dplyr::mutate(obs = obs_4b$cv[match(time, obs_4b$time)])
+knitr::kable(cv_stage, digits = 3)
+# The qualitative pattern must hold: CV starts at the uninfected spread (~0.17),
+# rises through the ring stage, and amplifies strongly by the schizont stage.
+stopifnot(
+  abs(cv_stage$cv[cv_stage$time == 0] - 0.17) < 0.03,  # starts at host CV
+  cv_stage$cv[cv_stage$time == 13] > cv_stage$cv[cv_stage$time == 0],  # rises
+  cv_stage$cv[cv_stage$time == 43] > 3 * cv_stage$cv[cv_stage$time == 0]  # amplifies
+)
+```
+
+# Mechanistic validation
+
+No drug is given, so there is no non-compartmental analysis. Instead two exact
+properties of the predator-prey system pin the implementation.
+
+**Closed-form agreement.** With the random effects removed and the
+subpopulation pinned, each state must equal the analytical solution of
+equation 3. The agreement is to solver tolerance.
+
+```{r closed-form}
+a_val <- 90820
+g_low <- 3.5e-6
+g_high <- 1.1e-5
+closed <- function(t, y0, g) y0 * (1 + a_val * y0) / (exp(g * (1 + a_val * y0) * t) + a_val * y0)
+
+tg <- seq(0, 43, by = 0.5)
+ev_typ <- data.frame(
+  id = rep(1:2, each = length(tg)), time = rep(tg, 2),
+  evid = 0L, amt = 0, mixest = rep(c(1L, 2L), each = length(tg))
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame")
+err_low <- max(abs(typ$hb[typ$id == 1] - closed(tg, 1, g_low)))
+err_high <- max(abs(typ$hb[typ$id == 2] - closed(tg, 1, g_high)))
+c(err_low = err_low, err_high = err_high)
+stopifnot(err_low < 1e-4, err_high < 1e-4)
+```
+
+**Conservation.** The system conserves `c x + d y`, i.e.
+`parasites + a hb` is constant and equal to its initial value `x0 + a y0`.
+
+```{r conservation}
+cons <- typ$parasites + a_val * typ$hb
+cons_err <- max(abs(cons - (1 + a_val * 1)))
+cons_err
+stopifnot(cons_err < 1e-3)
+```
+
+# Assumptions and deviations
+
+* **ODE vs. closed form.** The paper fits and simulates with the analytical
+  solution (equations 3 / 8); this library packages the equivalent ODE system
+  (equations 4-5) it solves, verified above to agree to solver tolerance. The
+  conserved quantity `parasites + a hb` makes the initial parasite biomass
+  `x0 = 1` a normalising constant: only `g = c x0` and the dimensionless
+  `a y0` are identified from the data, so `c = g` and `d = a c` on the
+  `x0 = 1` scale.
+* **Units of `g_low`.** The paper prints `g_low ~ 3.5e-6 day^-1` but
+  `g_high ~ 1.1e-5 h^-1`; both are taken as `h^-1`, because the paper states
+  `g_high` is ~threefold `g_low` (true only in matching units) and the fit is
+  against the hour time axis of Figure 4. Recorded as a likely typo.
+* **Between-cell variability.** The initial-Hb spread is encoded as log-normal
+  IIV with CV 17.1% (the uninfected-cell [Hb] CV). The paper instead resampled
+  the empirical uninfected distribution; a log-normal of matching CV reproduces
+  Figure 4b to within the digitising and sampling noise.
+* **Observed points** in the figures were digitised by the maintainers from
+  Figure 4 of Perko 2026 (means in panel a; CV in panel b); the schizont-stage
+  CV carried a wide bootstrap interval (109%-151%) in the paper.
+* **No residual error, no drug.** The model is deterministic given the drawn
+  `y0` and subpopulation; there is no measurement-error model and no dosing
+  input.

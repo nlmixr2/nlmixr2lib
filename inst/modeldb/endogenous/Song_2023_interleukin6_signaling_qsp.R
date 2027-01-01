@@ -135,34 +135,18 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     "k_fpip3",
     "k_fpip3pdk1",
     "k_fpp2a",
-    "ked",
-    "ked2",
-    "ked3",
+    "k_dephosphorylation_raf",
+    "k_dephosphorylation_mek",
+    "k_dephosphorylation_erk",
     "ked_erkmekpp",
     "ked_erkpmekpp",
     "ked_mekraf",
     "ked_mekraf2",
-    "kf35",
-    "kf36",
-    "kr35",
-    "kr36",
-    "p10",
-    "p11",
-    "p12",
-    "p13",
-    "p1cl",
-    "p1tr",
-    "p2cl",
-    "p2tr",
-    "p3cl",
-    "p3tr",
-    "p4cl",
-    "p4tr",
-    "p5",
-    "p6",
-    "p7",
-    "p8",
-    "p9",
+    "k_release_ras_gtp",
+    "k_Rcomplex_Rcomplex_a",
+    "k_Rcomplex_a_Rcomplex",
+    "k_phosphorylation_stat3",
+    "k_dephosphorylation_stat3",
     "pakt_basal",
     "pdelay1",
     "pdelay2",
@@ -221,33 +205,33 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     # Supplementary Table 6 (lowest weighted error, 26.53).
 
     # --- IL-6 / receptor / gp130 binding (Reeh 2019) ---
-    p1cl <- fixed(0.125416666666667); label("IL-6 + IL-6R association, R1 (1/(nM*s))") # Supp Table 3 row 1
-    p2cl <- 57.5841862440543; label("IL-6:IL-6R dissociation, R1 (1/s)") # Supp Table 6 set 1 'p2cl'
-    p3cl <- fixed(0.0841666666666667); label("2 IL-6:IL-6R + 2 gp130 association, R2 (1/(nM^3*s))") # Supp Table 3 row 3
-    p4cl <- fixed(0.004175); label("Rcomplex dissociation to IL-6:IL-6R, R2 (1/s)") # Supp Table 3 row 4
-    p1tr <- fixed(0.125416666666667); label("IL-6 + sIL-6R association, R3 (1/(nM*s))") # Supp Table 3 row 5
-    p2tr <- fixed(2.25002083333333); label("IL-6:sIL-6R dissociation, R3 (1/s)") # Supp Table 3 row 6
-    p3tr <- fixed(0.005275); label("2 IL-6:sIL-6R + 2 gp130 association, R4 (1/(nM^3*s))") # Supp Table 3 row 7
-    p4tr <- fixed(9.15833333333333e-5); label("Rcomplex dissociation to IL-6:sIL-6R, R4 (1/s)") # Supp Table 3 row 8
+    kon_il6_il6r <- fixed(0.125416666666667); label("IL-6 + IL-6R association, R1 (1/(nM*s))") # Supp Table 3 row 1
+    koff_il6_il6r <- 57.5841862440543; label("IL-6:IL-6R dissociation, R1 (1/s)") # Supp Table 6 set 1 'p2cl'
+    kon_il6_il6r_gp130 <- fixed(0.0841666666666667); label("2 IL-6:IL-6R + 2 gp130 association, R2 (1/(nM^3*s))") # Supp Table 3 row 3
+    koff_il6_il6r_gp130 <- fixed(0.004175); label("Rcomplex dissociation to IL-6:IL-6R, R2 (1/s)") # Supp Table 3 row 4
+    kon_il6_sil6r <- fixed(0.125416666666667); label("IL-6 + sIL-6R association, R3 (1/(nM*s))") # Supp Table 3 row 5
+    koff_il6_sil6r <- fixed(2.25002083333333); label("IL-6:sIL-6R dissociation, R3 (1/s)") # Supp Table 3 row 6
+    kon_il6_sil6r_gp130 <- fixed(0.005275); label("2 IL-6:sIL-6R + 2 gp130 association, R4 (1/(nM^3*s))") # Supp Table 3 row 7
+    koff_il6_sil6r_gp130 <- fixed(9.15833333333333e-5); label("Rcomplex dissociation to IL-6:sIL-6R, R4 (1/s)") # Supp Table 3 row 8
 
     # --- Rcomplex activation, STAT3, SOCS3 feedback (Reeh 2019) ---
-    p5 <- fixed(0.041675); label("Rcomplex activation, R48 (1/s)") # Supp Table 3 row 9
-    p13 <- 4051.05998554777; label("SOCS3 inhibition of Rcomplex activation, R48 (1/nM)") # Supp Table 6 set 1 'p13'
-    p6 <- 0.0159282770878098; label("Rcomplex deactivation, R49 (1/s)") # Supp Table 6 set 1 'p6'
-    p7 <- fixed(0.0445833333333333); label("STAT3 phosphorylation, R50 (1/(nM*s))") # Supp Table 3 row 12
-    p8 <- 0.000394668883019857; label("pSTAT3 dephosphorylation, R50 (1/s)") # Supp Table 6 set 1 'p8'
-    p9 <- 0.731229606852497; label("SOCS3 transcription, R5 (1/(nM^3*s))") # Supp Table 6 set 1 'p9'
-    p10 <- fixed(0.126666666666667); label("SOCS3 mRNA degradation, R8 (1/s)") # Supp Table 3 row 15
-    p11 <- 0.00206289607661848; label("SOCS3 translation, R9 (1/s)") # Supp Table 6 set 1 'p11'
+    k_Rcomplex_Rcomplex_a <- fixed(0.041675); label("Rcomplex activation, R48 (1/s)") # Supp Table 3 row 9
+    slope_inhibition_socs3 <- 4051.05998554777; label("SOCS3 inhibition of Rcomplex activation, R48 (1/nM)") # Supp Table 6 set 1 'p13'
+    k_Rcomplex_a_Rcomplex <- 0.0159282770878098; label("Rcomplex deactivation, R49 (1/s)") # Supp Table 6 set 1 'p6'
+    k_phosphorylation_stat3 <- fixed(0.0445833333333333); label("STAT3 phosphorylation, R50 (1/(nM*s))") # Supp Table 3 row 12
+    k_dephosphorylation_stat3 <- 0.000394668883019857; label("pSTAT3 dephosphorylation, R50 (1/s)") # Supp Table 6 set 1 'p8'
+    ksyn_socs3_mrna <- 0.731229606852497; label("SOCS3 transcription, R5 (1/(nM^3*s))") # Supp Table 6 set 1 'p9'
+    kdeg_socs3_mrna <- fixed(0.126666666666667); label("SOCS3 mRNA degradation, R8 (1/s)") # Supp Table 3 row 15
+    ksyn_socs3 <- 0.00206289607661848; label("SOCS3 translation, R9 (1/s)") # Supp Table 6 set 1 'p11'
     pdelay1 <- fixed(0.00283333333333333); label("Transcriptional delay rate, R6-R7 (1/s)") # Supp Table 3 row 17
     pdelay2 <- fixed(0.00316666666666667); label("Translational delay rate, R10-R11 (1/s)") # Supp Table 3 row 18
-    p12 <- 0.996212917620227; label("SOCS3 protein degradation, R12 (1/s)") # Supp Table 6 set 1 'p12'
+    kdeg_socs3 <- 0.996212917620227; label("SOCS3 protein degradation, R12 (1/s)") # Supp Table 6 set 1 'p12'
 
     # --- Ras activation by the activated complex (Singh 2006) ---
-    kf35 <- 1.28285315303545e-05; label("Activated complex + Ras-GDP association, R51 (1/(nM*s))") # Supp Table 6 set 1 'kf35'
-    kr35 <- fixed(1.3); label("Activated complex:Ras-GDP dissociation, R51 (1/s)") # Supp Table 3 row 21
-    kf36 <- fixed(0.5); label("Ras-GTP formation, R52 (1/s)") # Supp Table 3 row 22
-    kr36 <- fixed(1e-4); label("Ras-GTP reverse reaction, R52 (1/(nM*s))") # Supp Table 3 row 23
+    kon_rcomplex_ras_gdp <- 1.28285315303545e-05; label("Activated complex + Ras-GDP association, R51 (1/(nM*s))") # Supp Table 6 set 1 'kf35'
+    koff_rcomplex_ras_gdp <- fixed(1.3); label("Activated complex:Ras-GDP dissociation, R51 (1/s)") # Supp Table 3 row 21
+    k_release_ras_gtp <- fixed(0.5); label("Ras-GTP formation, R52 (1/s)") # Supp Table 3 row 22
+    kon_rcomplex_ras_gtp <- fixed(1e-4); label("Ras-GTP reverse reaction, R52 (1/(nM*s))") # Supp Table 3 row 23
 
     # --- Raf / MEK / ERK module (Song and Finley 2020) ---
     k_a_raf_ras_gtp <- fixed(0.000999); label("Raf + Ras-GTP association, R13 (1/(nM*s))") # Supp Table 3 row 24
@@ -256,14 +240,14 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     kd_rRafRasGTP <- fixed(0.000698); label("Raf reverse activation, R14 (1/(nM*s))") # Supp Table 3 row 27
     k_dp_raf <- 1.93034075857076e-05; label("Active Raf + Ptase1 association, R15; Supp Table 3 prints s-1 for this bimolecular constant (1/(nM*s))") # Supp Table 6 set 1 'k_dpRaf'
     kd_dpRaf <- fixed(0.2); label("Active Raf:Ptase1 dissociation, R15 (1/s)") # Supp Table 3 row 29
-    ked <- fixed(1); label("Active Raf deactivation, R16 (1/s)") # Supp Table 3 row 30
+    k_dephosphorylation_raf <- fixed(1); label("Active Raf deactivation, R16 (1/s)") # Supp Table 3 row 30
     k_amekraf <- 0.0368859388069379; label("MEK or pMEK + active Raf association, R17/R19 (1/(nM*s))") # Supp Table 6 set 1 'k_aMEKRaf'
     kd_aMEKRaf <- fixed(0.183); label("MEK:active Raf dissociation, R17/R19 (1/s)") # Supp Table 3 row 32
     ked_mekraf <- fixed(35); label("MEK phosphorylation, R18 (1/s)") # Supp Table 3 row 33
     ked_mekraf2 <- fixed(0.29); label("pMEK phosphorylation, R20 (1/s)") # Supp Table 3 row 34
     k_dpmek_pp <- fixed(0.143); label("ppMEK + Ptase2 association, R21 (1/(nM*s))") # Supp Table 3 row 35
     kd_dpMEK_pp <- fixed(0.383); label("ppMEK:Ptase2 dissociation, R21 (1/s)") # Supp Table 3 row 36
-    ked2 <- fixed(0.0058); label("ppMEK / pMEK dephosphorylation, R22/R24 (1/s)") # Supp Table 3 row 37
+    k_dephosphorylation_mek <- fixed(0.0058); label("ppMEK / pMEK dephosphorylation, R22/R24 (1/s)") # Supp Table 3 row 37
     k_dpmek_p <- fixed(0.0025); label("pMEK + Ptase2 association, R23 (1/(nM*s))") # Supp Table 3 row 38
     kd_dpMEK_p <- fixed(0.05); label("pMEK:Ptase2 dissociation, R23 (1/s)") # Supp Table 3 row 39
     k_aerkmek <- 2.70464874062787e-07; label("ERK or pERK + ppMEK association, R25/R27 (1/(nM*s))") # Supp Table 6 set 1 'k_aERKMEK'
@@ -272,7 +256,7 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     ked_erkpmekpp <- fixed(0.57); label("pERK phosphorylation, R28 (1/s)") # Supp Table 3 row 43
     k_dperkpp <- fixed(0.00825); label("ppERK + Ptase3 association, R29 (1/(nM*s))") # Supp Table 3 row 44
     kd_dpERKpp <- fixed(5.76); label("ppERK:Ptase3 dissociation, R29 (1/s)") # Supp Table 3 row 45
-    ked3 <- 0.00204137788213056; label("ppERK / pERK dephosphorylation, R30/R32 (1/s)") # Supp Table 6 set 1 'ked3'
+    k_dephosphorylation_erk <- 0.00204137788213056; label("ppERK / pERK dephosphorylation, R30/R32 (1/s)") # Supp Table 6 set 1 'ked3'
     k_dperkp <- 0.00125899471651097; label("pERK + Ptase3 association, R31 (1/(nM*s))") # Supp Table 6 set 1 'k_dpERKp'
     kd_dpERKp <- fixed(5); label("pERK:Ptase3 dissociation, R31 (1/s)") # Supp Table 3 row 48
 
@@ -343,38 +327,38 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     pERK(0) <- perk_basal
 
     # Reaction rates R1-R55 (Supplementary Table 1; coreFile_IL6)
-    R1 <- p1cl * IL6 * IL6R - p2cl * IL6_IL6R
-    R2 <- p3cl * IL6_IL6R^2 * gp130^2 - p4cl * Rcomplex
-    R3 <- p1tr * IL6 * sIL6R - p2tr * IL6_sIL6R
-    R4 <- p3tr * IL6_sIL6R^2 * gp130^2 - p4tr * Rcomplex
-    R5 <- p9 * pSTAT3^2 * (1 + pSTAT3)
+    R1 <- kon_il6_il6r * IL6 * IL6R - koff_il6_il6r * IL6_IL6R
+    R2 <- kon_il6_il6r_gp130 * IL6_IL6R^2 * gp130^2 - koff_il6_il6r_gp130 * Rcomplex
+    R3 <- kon_il6_sil6r * IL6 * sIL6R - koff_il6_sil6r * IL6_sIL6R
+    R4 <- kon_il6_sil6r_gp130 * IL6_sIL6R^2 * gp130^2 - koff_il6_sil6r_gp130 * Rcomplex
+    R5 <- ksyn_socs3_mrna * pSTAT3^2 * (1 + pSTAT3)
     R6 <- pdelay1 * SOCS3mRNA_1
     R7 <- pdelay1 * SOCS3mRNA_2
-    R8 <- p10 * SOCS3mRNA
-    R9 <- p11 * SOCS3mRNA
+    R8 <- kdeg_socs3_mrna * SOCS3mRNA
+    R9 <- ksyn_socs3 * SOCS3mRNA
     R10 <- pdelay2 * SOCS3_1
     R11 <- pdelay2 * SOCS3_2
-    R12 <- p12 * SOCS3
+    R12 <- kdeg_socs3 * SOCS3
     R13 <- k_a_raf_ras_gtp * Raf * Ras_GTP - kd_aRafRasGTP * Raf_Ras_GTP
     R14 <- kd_RafRasGTP * Raf_Ras_GTP - kd_rRafRasGTP * aRaf * aRas_GTP
     R15 <- k_dp_raf * aRaf * Ptase1 - kd_dpRaf * aRaf_Ptase1
-    R16 <- ked * aRaf_Ptase1
+    R16 <- k_dephosphorylation_raf * aRaf_Ptase1
     R17 <- k_amekraf * MEK * aRaf - kd_aMEKRaf * MEK_aRaf
     R18 <- ked_mekraf * MEK_aRaf
     R19 <- k_amekraf * pMEK * aRaf - kd_aMEKRaf * pMEK_aRaf
     R20 <- ked_mekraf2 * pMEK_aRaf
     R21 <- k_dpmek_pp * MEKpp * Ptase2 - kd_dpMEK_pp * ppMEK_Ptase2
-    R22 <- ked2 * ppMEK_Ptase2
+    R22 <- k_dephosphorylation_mek * ppMEK_Ptase2
     R23 <- k_dpmek_p * pMEK * Ptase2 - kd_dpMEK_p * pMEK_Ptase2
-    R24 <- ked2 * pMEK_Ptase2
+    R24 <- k_dephosphorylation_mek * pMEK_Ptase2
     R25 <- k_aerkmek * MEKpp * ERK - kd_aERKMEK * MEKpp_ERK
     R26 <- ked_erkmekpp * MEKpp_ERK
     R27 <- k_aerkmek * pERK * MEKpp - kd_aERKMEK * pERK_ppMEK
     R28 <- ked_erkpmekpp * pERK_ppMEK
     R29 <- k_dperkpp * ERKpp * Ptase3 - kd_dpERKpp * ppERK_Ptase3
-    R30 <- ked3 * ppERK_Ptase3
+    R30 <- k_dephosphorylation_erk * ppERK_Ptase3
     R31 <- k_dperkp * pERK * Ptase3 - kd_dpERKp * pERK_Ptase3
-    R32 <- ked3 * pERK_Ptase3
+    R32 <- k_dephosphorylation_erk * pERK_Ptase3
     R33 <- k_apten * PIP3 * PTEN - kd_aPTEN * PIP3_PTEN
     R34 <- k_fpip2 * PIP3_PTEN
     R35 <- k_aakt * PIP3 * Akt - kd_aAkt * PIP3_Akt
@@ -390,11 +374,11 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     R45 <- k_f_akt_p_pp2a * pAkt_PP2A
     R46 <- k_app2aoff * ppAkt * PP2Aoff - kd_aPP2Aoff * ppAkt_PP2Aoff
     R47 <- k_fpp2a * ppAkt_PP2Aoff
-    R48 <- p5 * Rcomplex / (1 + p13 * SOCS3)
-    R49 <- p6 * Rcomplex_a
-    R50 <- p7 * Rcomplex_a * STAT3 - p8 * pSTAT3
-    R51 <- kf35 * Rcomplex_a * Ras_GDP - kr35 * Rcomplex_a_Ras_GDP
-    R52 <- kf36 * Rcomplex_a_Ras_GDP - kr36 * Rcomplex_a * Ras_GTP
+    R48 <- k_Rcomplex_Rcomplex_a * Rcomplex / (1 + slope_inhibition_socs3 * SOCS3)
+    R49 <- k_Rcomplex_a_Rcomplex * Rcomplex_a
+    R50 <- k_phosphorylation_stat3 * Rcomplex_a * STAT3 - k_dephosphorylation_stat3 * pSTAT3
+    R51 <- kon_rcomplex_ras_gdp * Rcomplex_a * Ras_GDP - koff_rcomplex_ras_gdp * Rcomplex_a_Ras_GDP
+    R52 <- k_release_ras_gtp * Rcomplex_a_Ras_GDP - kon_rcomplex_ras_gtp * Rcomplex_a * Ras_GTP
     R53 <- k_1pi3k * Rcomplex_a * PI3K - kd_1PI3K * Rcomplex_a_pPI3K
     R54 <- k_apip2 * Rcomplex_a_pPI3K * PIP2 - kd_aPIP2 * Rcomplex_a_pPI3K_PIP2
     R55 <- k_fpip3 * Rcomplex_a_pPI3K_PIP2

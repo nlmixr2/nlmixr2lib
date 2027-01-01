@@ -381,10 +381,10 @@ eq <- rxode2::rxSolve(
   dplyr::distinct(id, time, .keep_all = TRUE)
 
 unbound_spread <- eq |>
-  dplyr::filter(!is.na(Cunbound), Cunbound > 0) |>
+  dplyr::filter(!is.na(Cc_unbound), Cc_unbound > 0) |>
   dplyr::group_by(time) |>
   dplyr::summarise(
-    rel_range = (max(Cunbound) - min(Cunbound)) / stats::median(Cunbound),
+    rel_range = (max(Cc_unbound) - min(Cc_unbound)) / stats::median(Cc_unbound),
     .groups = "drop"
   )
 
@@ -476,7 +476,7 @@ superimpose completely on unbound concentration.
 ```{r figure-mechanism, fig.width = 7, fig.height = 4}
 eq |>
   dplyr::filter(time > 0, time <= 8, !is.na(Cc)) |>
-  dplyr::select(cohort, time, Total = Cc, Unbound = Cunbound) |>
+  dplyr::select(cohort, time, Total = Cc, Unbound = Cc_unbound) |>
   tidyr::pivot_longer(c(Total, Unbound), names_to = "scale", values_to = "conc") |>
   ggplot2::ggplot(ggplot2::aes(time, conc, colour = cohort)) +
   ggplot2::geom_line(linewidth = 0.8) +

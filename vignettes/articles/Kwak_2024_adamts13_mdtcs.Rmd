@@ -66,13 +66,13 @@ supplement is multiplied by its compartment volume.
 | V3, interstitial fluid volume (`lvisf`) | 4.35 mL | 4.35 mL | Table 1 (Zhao 2015), fixed |
 | V4, lymph volume (`lv_lymph`) | 1.6 mL | 1.6 mL | Table 1 (Zhao 2015), fixed |
 | L, lymph flow (`lq_lymph`) | 0.12 mL/h | 0.12 mL/h | Table 1 (Zhao 2015), fixed |
-| krc, endosomal recycling (`lkrec`) | 5.1975 1/h | 5.1975 1/h | Table 1 (Yuan 2018), fixed |
+| krc, endosomal recycling (`lk_recycling_fcrn`) | 5.1975 1/h | 5.1975 1/h | Table 1 (Yuan 2018), fixed |
 | ke, endosome to lysosome (`lkdeg`) | 0.5396 1/h | 0.5396 1/h | Table 1 (Yuan 2018), fixed |
 | KD, FcRn at pH 6.0 (`lkd_fcrn`) | -- | 0.144 nM | Table 1; Results (BLI), fixed |
 | Total FcRn (`lc_fcrn_t`) | -- | 40 uM | Table 1 (Ferl 2005), fixed |
 | kup, endosomal uptake (`lkup`) | 4.012 1/h | 0.5296 1/h | Table 3, rank 1 |
 | kpi, plasma to ISF (`lk_central_isf`) | 2.126e-9 1/h | 1.191 1/h | Table 3, rank 1 |
-| FR, fraction recycled to plasma (`fr_recycle`) | 0.3061 | 0.8497 | Table 3, rank 1 |
+| FR, fraction recycled to plasma (`f_recycling_vascular`) | 0.3061 | 0.8497 | Table 3, rank 1 |
 | kon, FcRn association (`lkon_fcrn`) | -- | 6.729e-5 1/nM/h | Table 3, rank 1 |
 | koff = KD x kon (derived) | -- | 9.690e-6 1/h | Table 3 footnote a |
 | Residual error (`expSd`) | not reported | not reported | Methods (SSR of log10 concentrations); fixed to 0 |

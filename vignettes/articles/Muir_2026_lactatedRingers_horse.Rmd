@@ -66,8 +66,8 @@ str(mod()$population)
 | `lkel` (k10) | log(2.11e-3 /min) | Table 1 |
 | `lk12` | log(51.4e-3 /min) | Table 1 |
 | `lk21` | log(4.15e-3 /min) | Table 1 |
-| `k10 = 2.11e-3 * (SBP / 112.5)^-4.58` | `e_sbp_kel = -4.58` | Table 1 and footnote; centre 112.5 mmHg from Discussion, 'Simulations' |
-| `k12 = 51.4e-3 * (recruited Hb / 152)^0.71` | `e_hgb_recruited_mass_k12 = 0.71` | Table 1 and footnote |
+| `k10 = 2.11e-3 * (SBP / 112.5)^-4.58` | `cov_sbp_kel = -4.58` | Table 1 and footnote; centre 112.5 mmHg from Discussion, 'Simulations' |
+| `k12 = 51.4e-3 * (recruited Hb / 152)^0.71` | `cov_hgb_recruited_mass_k12 = 0.71` | Table 1 and footnote |
 | `etalvc`, `etalkel`, `etalk12`, `etalk21` | 0.02389, 0.82471, 0.13558, 0.59101 (fixed) | Code S1 `ranef(diag(nV, nKe, nK12, nK21))`, base 2-VOFS model |
 | `addSd` (plasma dilution) | 0.037263 (fixed) | Code S1 `error(CEps)` |
 | `addSd_urine` (mL) | 184.888 (fixed) | Code S1 `error(A0Eps)` |

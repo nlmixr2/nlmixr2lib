@@ -85,11 +85,11 @@ Tsai_2023_ceftriaxone <- function() {
     label("Central volume of distribution Vc (L)")
     # Tsai 2023 Table 2: Vc mean 2.25, SD 1.71, CV 75.81%, median 1.91 L
 
-    lk1 <- log(1.18)
+    lkon_alb <- log(1.18)
     label("Second-order ceftriaxone-albumin association rate constant Kon (L/mg/h)")
     # Tsai 2023 Table 2: Kon mean 1.18, SD 0.33, CV 27.76%, median 1.18 L/mg/h
 
-    lk2 <- log(206.37)
+    lkoff_alb <- log(206.37)
     label("First-order ceftriaxone-albumin dissociation rate constant Koff (1/h)")
     # Tsai 2023 Table 2: Koff mean 206.37, SD 48.38, CV 23.44%, median 202.36 1/h
 
@@ -104,7 +104,7 @@ Tsai_2023_ceftriaxone <- function() {
     # Bilirubin effect on the interdialytic clearance arm. The exponent is
     # hard-coded in the Table S2 model file rather than reported as an
     # estimated THETA in Table 2, so it is encoded as fixed().
-    e_tbili_cl <- fixed(0.5)
+    cov_tbili_cl <- fixed(0.5)
     label("Inverse-power exponent of total bilirubin on interdialytic CL (unitless)")
     # Tsai 2023 Table S2 secondary variables: CL=CL_nHD*(14.1/Bili)**0.5;
     # same form printed in Results ('When dialysis is off'). Equivalent to
@@ -130,8 +130,8 @@ Tsai_2023_ceftriaxone <- function() {
     etalcl              ~ 0.105341  # Tsai 2023 Table 2 (CLnHD, CV 33.33%)
     etalcl_hemodialysis ~ 0.043558  # Tsai 2023 Table 2 (CLHD,  CV 21.10%)
     etalvc              ~ 0.454075  # Tsai 2023 Table 2 (Vc,    CV 75.81%)
-    etalk1              ~ 0.074237  # Tsai 2023 Table 2 (Kon,   CV 27.76%)
-    etalk2              ~ 0.053487  # Tsai 2023 Table 2 (Koff,  CV 23.44%)
+    etalkon_alb              ~ 0.074237  # Tsai 2023 Table 2 (Kon,   CV 27.76%)
+    etalkoff_alb              ~ 0.053487  # Tsai 2023 Table 2 (Koff,  CV 23.44%)
     etalk12             ~ 0.200359  # Tsai 2023 Table 2 (Kcp,   CV 47.10%)
     etalk21             ~ 0.343760  # Tsai 2023 Table 2 (Kpc,   CV 64.05%)
 
@@ -154,10 +154,10 @@ Tsai_2023_ceftriaxone <- function() {
     propSd <- 0.1
     label("Proportional residual error on total Cc (fraction)")
     # Tsai 2023 Table S2 #Error, output 2 (total): C1 = 0.1
-    addSd_Cunbound <- 0.3
+    addSd_Cc_unbound <- 0.3
     label("Additive residual error on unbound Cunbound (mg/L)")
     # Tsai 2023 Table S2 #Error, output 1 (unbound): C0 = 0.3
-    propSd_Cunbound <- 0.1
+    propSd_Cc_unbound <- 0.1
     label("Proportional residual error on unbound Cunbound (fraction)")
     # Tsai 2023 Table S2 #Error, output 1 (unbound): C1 = 0.1
   })
@@ -178,11 +178,11 @@ Tsai_2023_ceftriaxone <- function() {
     tbili_ref <- 14.1
 
     # Individual parameters.
-    cl              <- exp(lcl + etalcl) * (tbili_ref / TBILI)^e_tbili_cl
+    cl              <- exp(lcl + etalcl) * (tbili_ref / TBILI)^cov_tbili_cl
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis)
     vc              <- exp(lvc + etalvc)
-    k1              <- exp(lk1 + etalk1)
-    k2              <- exp(lk2 + etalk2)
+    kon_alb              <- exp(lkon_alb + etalkon_alb)
+    koff_alb              <- exp(lkoff_alb + etalkoff_alb)
     k12             <- exp(lk12 + etalk12)
     k21             <- exp(lk21 + etalk21)
 
@@ -209,18 +209,18 @@ Tsai_2023_ceftriaxone <- function() {
     #   XP(3) =  Kcp*X(1) - Kpc*X(3)
     # The dose enters 'central' (Pmetrics RATEIV(1)) via the event table.
     d/dt(central) <- -(kel + k12) * central -
-      (k1 / vc) * (bmax - complex) * central + k2 * complex + k21 * peripheral1
+      (kon_alb / vc) * (bmax - complex) * central + koff_alb * complex + k21 * peripheral1
     d/dt(complex) <-
-      (k1 / vc) * (bmax - complex) * central - k2 * complex
+      (kon_alb / vc) * (bmax - complex) * central - koff_alb * complex
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Output equations (Table S2 '#Output equations').
     #   Y(1) = X(1)/Vc          -> unbound plasma concentration
     #   Y(2) = (X(2)+X(1))/Vc   -> total plasma concentration
-    Cunbound <- central / vc
+    Cc_unbound <- central / vc
     Cc       <- (complex + central) / vc
 
     Cc       ~ add(addSd) + prop(propSd)
-    Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

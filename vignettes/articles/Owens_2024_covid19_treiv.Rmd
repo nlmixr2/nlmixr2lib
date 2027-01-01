@@ -37,7 +37,7 @@ with time-dependent clearance of infected cells") has susceptible target cells
 that become refractory to infection in proportion to the number of productively
 infected cells (an innate response), an eclipse phase, and an acquired cytolytic
 response that adds a clearance rate `m` once the time since detection passes
-`tau`. Infecting lineage and vaccination enter as covariates on `phi` and `tau`.
+`tdelay_adapt`. Infecting lineage and vaccination enter as covariates on `k_target_refractory` and `tdelay_adapt`.
 
 ```{r load-model}
 mod <- rxode2::rxode(readModelDb("Owens_2024_covid19_treiv"))
@@ -46,7 +46,7 @@ mod <- rxode2::rxode(readModelDb("Owens_2024_covid19_treiv"))
 The model's time axis is days since infection. Detection happens `tdet` days
 later (the paper's `t0`, a per-infection random parameter), and the output
 `time_detect = t - tdet` is the clock on which the paper plots its data and on
-which `tau` is measured.
+which `tdelay_adapt` is measured.
 
 # Population
 
@@ -67,18 +67,18 @@ second vaccine dose or a booster before infection.
 |------|-------|--------|
 | Structure (ODEs for S, R, IE, IP, V) | M7 | Methods eq. 1a-1f with h = 0; Supplemental Table S1 eq. S7a-S7e; `deriv()` in the authors' Python notebooks |
 | Production switched off when IP < 1 | -- | Methods ("viral production was zero when IP was less than 1"); `deriv()` |
-| `m` acts once time since detection > `tau` | -- | Table S4 ("onset of acquired immunity relative to detection"); `Simulate()` / `deriv()` integrate from `-tzero` and test `t > tau` |
-| `lbeta` | log10 beta = -7.31 | Table S4; `log10beta_pop` |
-| `lp` | log10 pi = 2.74 | Table S4; `log10pi_pop` |
-| `lrho` | log10 rho = -1.62 | Table S4; `log10rho_pop` |
-| `lphi` | log10 phi = -5.29 | Table S4; `log10phi_pop` |
-| `ldelta` | delta = 1.38 /day | Table S4; `delta_pop` |
+| `m` acts once time since detection > `tdelay_adapt` | -- | Table S4 ("onset of acquired immunity relative to detection"); `Simulate()` / `deriv()` integrate from `-tzero` and test `t > tau` |
+| `lkinfect` | log10 beta = -7.31 | Table S4; `log10beta_pop` |
+| `lprod_virus` | log10 pi = 2.74 | Table S4; `log10pi_pop` |
+| `lk_refractory_target` | log10 rho = -1.62 | Table S4; `log10rho_pop` |
+| `lk_target_refractory` | log10 phi = -5.29 | Table S4; `log10phi_pop` |
+| `lkdeath_infected` | delta = 1.38 /day | Table S4; `delta_pop` |
 | `lm_adapt` | m = 16.4 /day | Table S4; `m_pop` |
-| `ltau` | tau = 15.9 day | Table S4; `tau_pop` |
+| `ltdelay_adapt` | tau = 15.9 day | Table S4; `tau_pop` |
 | `logitt_detection` | t0 = 2.08 day, logit on [0, 20] | Table S4; `tzero_pop`; Methods (0-20 day bounds) |
-| `e_omicron_lphi`, `e_variant_unknown_lphi` | 0.324, 1.53 (log10 scale) | Table S4; `beta_log10phi_tCat_LineageBroad_G_Omicron` / `_G_None` |
-| `e_omicron_ltau`, `e_variant_unknown_ltau` | -0.364, -0.422 (log scale) | Table S4; `beta_tau_tCat_LineageBroad_G_Omicron` / `_G_None` |
-| `e_vaccine_ge2doses_ltau` | -0.141 (log scale) | Table S4; `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose` |
+| `cov_omicron_lk_target_refractory`, `cov_variant_unknown_lk_target_refractory` | 0.324, 1.53 (log10 scale) | Table S4; `beta_log10phi_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `cov_omicron_ltdelay_adapt`, `cov_variant_unknown_ltdelay_adapt` | -0.364, -0.422 (log scale) | Table S4; `beta_tau_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `cov_vaccine_ge2doses_ltdelay_adapt` | -0.141 (log scale) | Table S4; `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose` |
 | `lktr_eclipse`, `lkel_virus` | k = 4 /day, gamma = 15 /day (fixed) | Methods; Table S4 Source column |
 | `lV0`, `lT0` | V0 = 97 copies/mL, S0 = 1e7 cells (fixed) | Methods; Table S4 caption |
 | IIV SDs | 0.0469, 0.316, 0.972, 1.20 (log10); 0.565, 0.461, 0.502 (log); 0.463 (logit) | Table S4; `omega_*` |
@@ -106,7 +106,7 @@ equals the individual value) must give the same numbers up to solver error.
 
 ```{r known-answer-data}
 ka_ref <- tibble::tribble(
-  ~id, ~log10beta, ~log10pi, ~log10rho, ~log10phi, ~delta, ~m, ~tau, ~tzero, ~lv0, ~lv2, ~lv4, ~lv7, ~lv10, ~lv14, ~lv21, ~peak, ~tpeak,
+  ~id, ~log10beta, ~log10pi, ~log10rho, ~log10phi, ~kdeath_infected, ~m, ~tdelay_adapt, ~tzero, ~lv0, ~lv2, ~lv4, ~lv7, ~lv10, ~lv14, ~lv21, ~peak, ~tpeak,
   "668_1", -7.30122, 2.6763, -2.31884, -4.73498, 0.945953, 15.8679, 28.0498, 1.34388, 3.7652, 7.0385, 6.4486, 5.3302, 4.4380, 3.6581, 3.2842, 7.0573, 2.162,
   "1050_1", -7.31001, 2.58294, -2.35461, -5.80967, 1.59916, 16.6377, 19.2991, 2.41709, 4.8815, 7.5532, 6.7212, 4.7828, 3.0209, -5.1675, -50.7603, 7.5998, 2.248,
   "543_1", -7.30758, 2.72893, -2.17244, -4.1939, 0.941701, 17.9173, 19.8919, 1.35896, 3.9826, 6.6060, 5.8746, 4.8526, 4.1710, 3.8191, 1.8218, 6.6376, 1.748,
@@ -131,9 +131,9 @@ mod_typ <- rxode2::zeroRe(mod)
 ka_params <- ka_ref |>
   dplyr::transmute(
     id = seq_len(dplyr::n()),
-    lbeta = log10beta * log(10), lp = log10pi * log(10),
-    lrho = log10rho * log(10), lphi = log10phi * log(10),
-    ldelta = log(delta), lm_adapt = log(m), ltau = log(tau),
+    lkinfect = log10beta * log(10), lprod_virus = log10pi * log(10),
+    lk_refractory_target = log10rho * log(10), lk_target_refractory = log10phi * log(10),
+    lkdeath_infected = log(kdeath_infected), lm_adapt = log(m), ltdelay_adapt = log(tdelay_adapt),
     logitt_detection = log(tzero / (20 - tzero))
   )
 ka_events <- ka_ref |>
@@ -217,9 +217,9 @@ ka_sim |>
 # Typical trajectories by covariate group
 
 Typical-value trajectories (all random effects at zero) for the six
-combinations of lineage group and vaccination. Omicron raises `phi` (faster
-conversion to refractory cells) and brings `tau` forward; vaccination with two
-or more doses brings `tau` forward by 13% (`exp(-0.141)`).
+combinations of lineage group and vaccination. Omicron raises `k_target_refractory` (faster
+conversion to refractory cells) and brings `tdelay_adapt` forward; vaccination with two
+or more doses brings `tdelay_adapt` forward by 13% (`exp(-0.141)`).
 
 ```{r typical}
 typ_cov <- tidyr::expand_grid(
@@ -260,7 +260,7 @@ typ_summary <- typ_sim |>
   dplyr::group_by(lineage, SARS_VACCINE_GE2DOSES) |>
   dplyr::summarise(
     t_detection = dplyr::first(t_detection),
-    tau = dplyr::first(tau),
+    tdelay_adapt = dplyr::first(tdelay_adapt),
     peak = max(log10_viral_load),
     peak_day = time_detect[which.max(log10_viral_load)],
     clear_day = max(time_detect[log10_viral_load > log10(454)]),
@@ -270,7 +270,7 @@ typ_summary |>
   dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
   dplyr::rename(
     "Lineage" = lineage, ">= 2 vaccine doses" = SARS_VACCINE_GE2DOSES,
-    "Detection delay (day)" = t_detection, "tau (day after detection)" = tau,
+    "Detection delay (day)" = t_detection, "tau (day after detection)" = tdelay_adapt,
     "Peak log10 VL" = peak, "Peak day" = peak_day,
     "Last day above 454 copies/mL" = clear_day
   ) |>
@@ -278,7 +278,7 @@ typ_summary |>
 ref_row <- typ_summary$lineage == "pre-VOC/Alpha/Delta" & typ_summary$SARS_VACCINE_GE2DOSES == 0
 stopifnot(
   abs(typ_summary$t_detection[ref_row] - 2.0753) < 1e-3,
-  abs(typ_summary$tau[ref_row] - 15.949) < 1e-2,
+  abs(typ_summary$tdelay_adapt[ref_row] - 15.949) < 1e-2,
   # Deterministic typical-value solve: the Omicron typical peak is lower than
   # the reference lineage's (higher phi), as the paper reports for Omicron.
   typ_summary$peak[typ_summary$lineage == "Omicron" & typ_summary$SARS_VACCINE_GE2DOSES == 0] <
@@ -491,4 +491,4 @@ validation.
   `LIMIT` columns.
 * **Density-dependent clearance.** The general model has a term `delta * IP^h`.
   The selected model has `h = 0`, so infected-cell clearance is first-order in
-  `delta`.
+  `kdeath_infected`.

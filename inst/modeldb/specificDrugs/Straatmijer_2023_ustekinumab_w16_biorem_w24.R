@@ -69,13 +69,13 @@ Straatmijer_2023_ustekinumab_w16_biorem_w24 <- function() {
     # Straatmijer 2023 Results and Figure 3 bottom-left: univariate logistic regression
     # logit(P) = b0 + b1 * C. Only the odds ratio exp(b1) is printed.
     logite0 <- -1.62; label("Logit of biochemical remission at week 24 at zero week-16 trough (unitless)") # not printed; digitised from Figure 3 bottom-left: least-squares fit of 251 curve pixels with the slope fixed at log(1.19) gives b0 = -1.62 (P = 0.165 at 0 ug/mL); a free two-parameter fit returns OR 1.192
-    e_ctrough_biorem <- log(1.19); label("Log-odds of biochemical remission at week 24 per ug/mL of week-16 trough (mL/ug)") # Results and Figure 3 bottom-left: OR 1.19, 95% CI 1.02-1.40, P < 0.01
+    cov_ctrough_biorem <- log(1.19); label("Log-odds of biochemical remission at week 24 per ug/mL of week-16 trough (mL/ug)") # Results and Figure 3 bottom-left: OR 1.19, 95% CI 1.02-1.40, P < 0.01
 
     addSd_prob_biorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_biorem <- logite0 + e_ctrough_biorem * CTROUGH
+    logit_biorem <- logite0 + cov_ctrough_biorem * CTROUGH
     prob_biorem <- expit(logit_biorem)
     prob_biorem ~ add(addSd_prob_biorem)
   })

@@ -75,7 +75,7 @@ are cited alongside.
 | Vmax = k3*[CYP2E1]total; Km = (k2+k3)/k1 | checked below | Equations 10-11 |
 | Body / tissue volumes, flow fractions, CYP2E1 content | `bodyv`, `v_*`, `pct_flow_*`, `cyp2e1_total` | Table 1 |
 | Tissue:blood partition coefficients | `pc_fat/liver/wp/pp_*` | Table 2 |
-| Calibrated k1/k2/k3, blood:air PC, V_fat, ventilation, cardiac output | `k1_*`, `k2_*`, `k3_*`, `pc_blood_air_*`, `v_fat`, `flow_alv`, `flow_tot` | Table 3 (modes); MPV deposit (full precision) |
+| Calibrated k1/k2/k3, blood:air PC, V_fat, ventilation, cardiac output | `k1_*`, `k2_*`, `k3_*`, `pc_blood_air_*`, `v_fat`, `flow_alv`, `flow_total` | Table 3 (modes); MPV deposit (full precision) |
 | Exposure concentrations (ppm to mmol/L) | `cinh_*` | MCSim deposit: 0.00208 / 0.00416 / 0.00832 = 50 / 100 / 200 ppm |
 
 ## Units table (mechanistic ODE terms)

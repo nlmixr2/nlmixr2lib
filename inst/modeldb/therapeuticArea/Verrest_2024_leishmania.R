@@ -298,6 +298,8 @@ Verrest_2024_leishmania <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lt50_immune")
+
   ini({
     # ==================================================================
     # Baseline and parasite proliferation -- Verrest 2024 Table 2.
@@ -379,7 +381,7 @@ Verrest_2024_leishmania <- function() {
     # ==================================================================
     limax <- fixed(log(0.037))
     label("Maximum immune-driven parasite elimination rate Imax (1/h)")   # Table 2 row 'I max (h -1)': 0.037 (fixed), footnote b 'Fixed to ten times kGR'
-    lt50 <- log(33.7 * 24)
+    lt50_immune <- log(33.7 * 24)
     label("Time after start of treatment at half-maximal immune effect IT50 (h)")  # Table 2 row 'IT 50 (days)': 33.7 (RSE 0.1%), converted from days to hours
     lhill <- fixed(log(5))
     label("Steepness of the time-effect relationship gamma (unitless)")   # Fig 2 legend: 'gamma, the steepness of the time-effect relationship, which was empirically fixed to 5'; Results 3.2.2
@@ -406,7 +408,7 @@ Verrest_2024_leishmania <- function() {
     # Table 2 'lambda MF' BSV 42 CV% (RSE 21%, shrinkage 5%) -> omega^2 = log(1 + 0.42^2) = 0.1626
     etalimax ~ log(1 + 2.98^2)
     # Table 2 'I max' BSV 298 CV% (RSE 16%, shrinkage 52%) -> omega^2 = log(1 + 2.98^2) = 2.290
-    etalt50 ~ log(1 + 2.30^2)
+    etalt50_immune ~ log(1 + 2.30^2)
     # Table 2 'IT 50' BSV 230 CV% (RSE 12%, shrinkage 40%) -> omega^2 = log(1 + 2.30^2) = 1.839
 
     # ==================================================================
@@ -440,7 +442,7 @@ Verrest_2024_leishmania <- function() {
     kel_ssg           <- exp(lkel_ssg)
 
     imax <- exp(limax + etalimax)
-    t50  <- exp(lt50 + etalt50)
+    t50_immune  <- exp(lt50_immune + etalt50_immune)
     hill <- exp(lhill)
 
     # ------------------------------------------------------------------
@@ -483,7 +485,7 @@ Verrest_2024_leishmania <- function() {
     #    during the 10-28 day treatment period and rises steeply
     #    afterwards.
     # ------------------------------------------------------------------
-    kimm <- imax * t^hill / (t50^hill + t^hill)
+    kimm <- imax * t^hill / (t50_immune^hill + t^hill)
 
     # ------------------------------------------------------------------
     # 5. Blood parasite load. Net first-order rate is growth minus drug

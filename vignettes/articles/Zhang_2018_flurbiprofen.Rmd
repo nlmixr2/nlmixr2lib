@@ -81,12 +81,12 @@ below collects them for review.
 | Covariate model form | Linear-multiplicative `[1 + theta2 * (cov - median)]` on Ke | Zhang 2018 Methods Eq. 3 + Results final-model `Ke` equation, p. 3064 |
 | `lcl` (CL) | `log(1.55)` L/h | Table 2 final model: theta_CL = 1.55 L/h |
 | `lvc` (Vd) | `log(7.91)` L | Table 2 final model: theta_Vd = 7.91 L |
-| `lkeo` (Ke / ke0) | `log(0.0015)` 1/h | Table 2 final model: theta_Ke = 0.0015 /h |
-| `e_wt_keo` | -0.0080 (1/kg) | Table 2 final model: theta_weight = -0.0080 |
-| `e_ht_keo` | -0.0162 (1/cm) | Table 2 final model: theta_height = -0.0162 |
+| `lke0` (Ke / ke0) | `log(0.0015)` 1/h | Table 2 final model: theta_Ke = 0.0015 /h |
+| `cov_wt_ke0` | -0.0080 (1/kg) | Table 2 final model: theta_weight = -0.0080 |
+| `cov_ht_ke0` | -0.0162 (1/cm) | Table 2 final model: theta_height = -0.0162 |
 | `etalcl`  IIV variance | 0.5216 | omega_CL = 82.75% (Table 2) -> omega^2 = log(1 + 0.8275^2) |
 | `etalvc`  IIV variance | 0.00789 | omega_Vd = 8.90% (Table 2) -> omega^2 = log(1 + 0.089^2) |
-| `etalkeo` IIV variance | 0.000484 | omega_Ke = 2.20% (Table 2) -> omega^2 = log(1 + 0.022^2) |
+| `etalke0` IIV variance | 0.000484 | omega_Ke = 2.20% (Table 2) -> omega^2 = log(1 + 0.022^2) |
 | `addSd` (plasma residual) | 0.0023 mg/L | Table 2 final model: sigma = 0.0023 mg/L |
 | `addSd_Ccsf` (CSF residual) | 0.0023 mg/L | Same source sigma; replicated for the per-endpoint nlmixr2 convention |
 | Reference median weight | 68.5 kg | Table 1 median body weight |
@@ -491,7 +491,7 @@ the available samples.
   equilibration the paper aims to capture (CSF concentrations rise from
   near-zero at 5 min to roughly 9 ng/mL at 45 min, i.e. CSF stays in
   the linear-buildup phase across the entire observation window).
-  The library names the parameter `lkeo` per the Park 2001 ketoprofen
+  The library names the parameter `lke0` per the Park 2001 ketoprofen
   precedent (`Park_2001_ketoprofen.R`).
 - **Single residual error split across two endpoints.** Zhang 2018 Eq. 2
   defines a single additive sigma = 0.0023 mg/L on the 'serum

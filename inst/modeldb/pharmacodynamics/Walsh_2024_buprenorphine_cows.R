@@ -90,6 +90,8 @@ Walsh_2024_buprenorphine_cows <- function() {
     notes = "Baseline demographics from Supplementary Table S1; observation counts from Supplementary Table S2 (COWS: 598 PD records, 284 + 314 across the 24 mg and 32 mg arms). Study NCT02611752. No covariate analysis is reported for this endpoint. Estimation used Monte Carlo importance sampling (IMP) in NONMEM 7.5 with MATRIX=R standard errors."
   )
 
+  paper_specific_parameters <- c("probitbase_low", "lec90_cows")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Supplementary Table S4 ("Parameter
@@ -138,7 +140,7 @@ Walsh_2024_buprenorphine_cows <- function() {
 
     # Buprenorphine plasma concentration producing 90% of the maximum
     # decrease. Estimated in place of IC50 by the authors.
-    lec90 <- log(0.109)
+    lec90_cows <- log(0.109)
     label("IC90: BPN plasma concentration giving 90% of the maximal COWS decrease (ng/mL)")
     # Walsh 2024 Table S4: IC90 = 0.109 ng/mL (RSE 43.1%).
 
@@ -193,8 +195,8 @@ Walsh_2024_buprenorphine_cows <- function() {
     # identity IC90 = IC50 * 9^(1/gamma). With gamma fixed to 1 this is
     # simply IC50 = IC90 / 9 = 0.0121 ng/mL (Table S4's derived value).
     # -------------------------------------------------------------------
-    ec90 <- exp(lec90)
-    ic50 <- ec90 / 9^(1 / hill)
+    ec90_cows <- exp(lec90_cows)
+    ic50 <- ec90_cows / 9^(1 / hill)
 
     # -------------------------------------------------------------------
     # Imax exposure-response between the two probit-scale asymptotes. This

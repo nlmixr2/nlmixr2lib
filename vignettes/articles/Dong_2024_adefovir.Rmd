@@ -63,8 +63,8 @@ Every value is also traced by an in-file comment in
 | `vmax * (CRCL / 105)` | -- | Results 'Final model with demographic and physiological covariates' (TVVmax equation) |
 | `lfdepot` | fixed(log(0.590)) | Table 3, FR (fixed to the published value) |
 | `lka` | log(5.18 1/h) | Table 3, KaR |
-| `e_conmed_..._fdepot` | log(0.736 / 0.590) | Table 3, FT vs FR |
-| `e_conmed_..._ka` | log(2.29 / 5.18) | Table 3, KaT vs KaR |
+| `cov_conmed_..._fdepot` | log(0.736 / 0.590) | Table 3, FT vs FR |
+| `cov_conmed_..._ka` | log(2.29 / 5.18) | Table 3, KaT vs KaR |
 | `etalvc`, `etalvmax` | 0.028822, 0.035831 | Table 3 IIV 17.1%, 19.1% CV; omega^2 = log(CV^2 + 1) (Table 3 footnote) |
 | `etaiov_fdepot_*`, `etaiov_ka_*`, `etaiov_tlag_*`, `etaiov_vc_*` | 0.078095, 0.73314, 0.46459, 0.0068654 | Table 3 IOV 28.5%, 104%, 76.9%, 8.30% CV |
 | `propSd` | 0.094787 | Table 3 plasma 9.50% CV; sigma = sqrt(log(CV^2 + 1)) |

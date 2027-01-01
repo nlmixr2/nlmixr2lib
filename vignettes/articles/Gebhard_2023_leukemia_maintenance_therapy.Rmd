@@ -103,7 +103,7 @@ entry. The table below collects them in one place.
 | `lrbase` (`base`) | 2.17 G/L | Table 5 |
 | `lktr` (`k_tr`; `k_prol` fixed equal to it) | 0.15 1/day | Table 5 + main text |
 | `lslope` | 0.16 L/umol | Table 5 |
-| `lgamma` | 0.79 | Table 5 |
+| `lpow_feedback` | 0.79 | Table 5 |
 | `linieff` | 0.87 | Table 5 |
 | `lkout` (`k_circ`, fixed) | 2.3765 1/day | Suppl. Table S11 (Jost et al.) |
 | IIV on the seven PKPD parameters | CV 56 / 54 / 27 / 72 / 81 / 11 / 54 % | Table 5 |

@@ -116,8 +116,8 @@ Jager_2020_flucloxacillin <- function() {
     # ----------------------------------------------------------------
     # Covariate exponents (main-text Equations 4-5; Table 2 'Covariates')
     # ----------------------------------------------------------------
-    e_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax (unitless)")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
-    e_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL (unitless)") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
+    cov_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax (unitless)")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
+    cov_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL (unitless)") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
 
     # ----------------------------------------------------------------
     # Between-patient variability (Table 2 'BPV', %CV; exponential per
@@ -138,21 +138,21 @@ Jager_2020_flucloxacillin <- function() {
     # a log-additive error. Cc (total) takes the suffix-free name.
     # ----------------------------------------------------------------
     expSd    <- 0.160; label("Log-scale additive residual SD on total concentration Cc (unitless)") # Table 2 final model 'proportional error, total flucloxacillin' = 0.160 [11.6%]
-    expSd_Cu <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu (unitless)") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
+    expSd_Cc_unbound <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu (unitless)") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
   })
 
   model({
     # 1. Individual unbound disposition parameters. CL carries the
     #    CKD-EPI eGFR power term (Equation 5); V1, V2 and Q are typical
     #    values only.
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- exp(lvc)
     vp <- exp(lvp)
     q  <- exp(lq)
 
     # 2. Binding capacity with the albumin power term (Equation 4) and
     #    the dissociation constant, both in mmol/L.
-    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 20)^e_alb_bmax_pb
+    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 20)^cov_alb_bmax_pb
     kd_pb   <- exp(lkd_pb)
 
     # 3. Micro-constants
@@ -170,11 +170,11 @@ Jager_2020_flucloxacillin <- function() {
     #    converted all concentrations with MW 453.9 g/mol) and reported
     #    back in mg/L.
     mw_fluclox <- 453.9
-    Cu    <- central / vc
-    Cu_mm <- Cu / mw_fluclox
-    Cc    <- (Cu_mm + bmax_pb * Cu_mm / (kd_pb + Cu_mm)) * mw_fluclox
+    Cc_unbound    <- central / vc
+    Cc_unbound_mm <- Cc_unbound / mw_fluclox
+    Cc    <- (Cc_unbound_mm + bmax_pb * Cc_unbound_mm / (kd_pb + Cc_unbound_mm)) * mw_fluclox
 
     Cc ~ lnorm(expSd)
-    Cu ~ lnorm(expSd_Cu)
+    Cc_unbound ~ lnorm(expSd_Cc_unbound)
   })
 }

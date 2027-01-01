@@ -13,7 +13,7 @@ example_models:
 - Ulldemolins_2015_meropenem.R
 - Huppe_2023_fosfomycin.R
 - Yu_2023_vancomycin.R
-notes: 'Reference: used with an additive linear effect `CL = CL_base + e_URINE_VOL_24H_cl
+notes: 'Reference: used with an additive linear effect `CL = CL_base + cov_URINE_VOL_24H_cl
   * (URINE_VOL_24H / 100)` centered at 100 mL/24h (the anuria cutoff), or as a binary
   preserved-diuresis gate `(URINE_VOL_24H > 100)` multiplying a renal-clearance arm.
   Clinical cutoffs used in the founding example: anuria < 100 mL/24h, oliguria 100-500

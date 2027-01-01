@@ -93,7 +93,7 @@ $$C_c = \tfrac{1}{2}\left[\left(\tfrac{A_3}{V_3} - A_4 - K_M\right) +
 
 Free drug is cleared linearly at `CL`; the complex, whose amount is
 `central - Cc * vc`, is internalized at `kint`. Total CD4 receptor
-(`total_target`, expressed as a drug-equivalent concentration) turns over with
+(`target_total`, expressed as a drug-equivalent concentration) turns over with
 zero-order synthesis and first-order degradation. The authors fixed
 `kdeg = kint` to avoid over-parameterization, which makes total receptor
 constant at `RTOT0` and pins `ksyn = kint * RTOT0`.
@@ -162,18 +162,18 @@ table below collects them.
 | `lvc` | 0.73 mL | 0.54 mL | Table 1, row `V 3 (mL)` |
 | `lq` | not applicable | 1.86 mL/h | Table 1, row `Q (mL/h)` |
 | `lvp` | not applicable | 0.12 mL | Table 1, row `V 4 (mL)` |
-| `lkm` | 0.14 ug/mL | 12.73 ug/mL | Table 1, row `K M (ug/mL)` |
-| `lrbase_total_target` | 174.7 ug/mL | 11.73 ug/mL | Table 1, row `RTOT 0 (ug/mL)` |
+| `lkd` | 0.14 ug/mL | 12.73 ug/mL | Table 1, row `K M (ug/mL)` |
+| `lrbase_target_total` | 174.7 ug/mL | 11.73 ug/mL | Table 1, row `RTOT 0 (ug/mL)` |
 | `lkint` (= `kdeg`) | 0.0027 /h | 0.0036 /h | Table 1, row `k int (1/h)`; equality with `kdeg` from the text after eq 5 |
 | `ksyn` | derived | derived | `kdeg * RTOT0`, implied by the eq 4 initial condition `A4(0) = RTOT0` |
 | `etalcl` | 0.87 | 0.29 | Table 1, row `omega CL` (variance; footnote a) |
 | `etalvc` | 0.082 | 0.68 | Table 1, row `omega V3` (variance; footnote a) |
 | `propSd` | `sqrt(0.82)` | `sqrt(0.053)` | Table 1, row `sigma 1` (variance; footnote a) |
 | `addSd` | `sqrt(0.04)` | not reported | Table 1, row `sigma 2` (variance; footnote a) |
-| `lkpv` | 0.041 /h | 0.027 /h | Table 2, row `k PV (1/h)` |
-| `lkcv` | 0.025 /h | 0.0072 /h | Table 2, row `k CV (1/h)` |
-| `lbeta_virus` | 8.12e-7 /h | 2.09e-7 /h | Table 2, row `beta (1/h)` |
-| `llambda_virus` | 0.81 | 2.001 | Table 2, row `lambda` |
+| `lkgrow_infected` | 0.041 /h | 0.027 /h | Table 2, row `k PV (1/h)` |
+| `lkdeath_infected` | 0.025 /h | 0.0072 /h | Table 2, row `k CV (1/h)` |
+| `lkel_virus` | 8.12e-7 /h | 2.09e-7 /h | Table 2, row `beta (1/h)` |
+| `lratio_virus_infected` | 0.81 | 2.001 | Table 2, row `lambda` |
 | `lrbase_infected` | 814.2 cells/mL | 1225 cells/mL | Table 2, row `BASE T` |
 | `limax` | 1.963 | 0.42 | Table 2, row `I max` |
 | `lic50` (fixed) | 0.0341 ug/mL | 0.1449 ug/mL | Table 2, rows `IC 50` / `SC 50`, footnote c |
@@ -181,7 +181,7 @@ table below collects them.
 | Human `lcl` | 10.21 mL/h/kg | 0.35 mL/h/kg | Results, "Extrapolation of the PK/PD Model to Humans" |
 | Human `lvc` | 36.26 mL/kg | 26.9 mL/kg | Results, "Extrapolation of the PK/PD Model to Humans" |
 | Human `lq`, `lvp` | not applicable | derived | Table 1 murine values scaled with the published exponents (see Errata) |
-| `e_wt_cl` / `e_wt_vc` | 0.85 / 1 (fixed) | 0.85 / 1 (fixed) | Methods, "Extrapolation of the mouse model to humans" |
+| `cov_wt_cl` / `cov_wt_vc` | 0.85 / 1 (fixed) | 0.85 / 1 (fixed) | Methods, "Extrapolation of the mouse model to humans" |
 | eqs 1-5 (QE-TMDD) | | | p. 3 |
 | eqs 6-7 (viral dynamics) | | | p. 4 |
 
@@ -198,9 +198,9 @@ ev  <- evt(0, 400, "depot_ip", seq(0, 240, by = 0.5))
 chk <- solveIt(zNb, ev)
 
 rtot0 <- 174.7
-km    <- 0.14
-maxReceptorDrift <- max(abs(chk$total_target - rtot0))
-bound     <- chk$total_target * chk$Cc / (km + chk$Cc)
+kd    <- 0.14
+maxReceptorDrift <- max(abs(chk$target_total - rtot0))
+bound     <- chk$target_total * chk$Cc / (kd + chk$Cc)
 ctotModel <- chk$central / 0.73   # vc, Table 1 Nb457 row "V 3 (mL)"
 maxMassBalanceError <- max(abs(ctotModel - (chk$Cc + bound)) / pmax(ctotModel, 1e-12))
 
@@ -629,7 +629,7 @@ and were **not** adjusted to close this gap.
   `CL` of 0.69 mL/h by `(70 / 0.02)^0.85` and dividing by 70 kg reproduces the
   published 10.21 mL/h/kg to 0.6%, and the same operation on ibalizumab
   reproduces 0.35 mL/h/kg exactly. The human files anchor at 70 kg with the
-  published exponents as fixed `e_wt_*` terms.
+  published exponents as fixed `cov_wt_*` terms.
 * **Ibalizumab human `Q` and `V4`** are not printed. They are derived by
   applying the published exponents (0.85 on clearances, 1 on volumes) to the
   murine Table 1 values, giving 1.915 L/h and 0.420 L. The paper says only that

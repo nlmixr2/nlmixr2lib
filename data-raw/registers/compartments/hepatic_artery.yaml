@@ -1,0 +1,9 @@
+names:
+- hepatic_artery
+role: The hepatic artery, as the arterial supply of the liver in a PBPK flow scheme (`q_hepatic_artery`).
+example_models:
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Boger_2018_inhaled_pbpk.R
+gloss: 'place word: hepatic artery'
+section: Whole-organ and tissue places

@@ -92,7 +92,7 @@ IrurzunArana_2020_interferon_alfa_2b_anc <- function() {
     lrbase <- log(3.41); label("ANC0: baseline absolute neutrophil count (10^9/L)") # Table 3: ANC0 = 3.41 10^9/L (90% CI 3.134-3.737)
     slope <- 0.0425; label("Slope: linear inhibition of progenitor proliferation per 100 MU in the K-PD compartment (1/(100 MU))") # Table 3: Slope = 0.0425 U*10^-4 (90% CI 0.0392-0.055)
     lkel <- log(0.389); label("Ke: first-order elimination rate of the K-PD virtual amount (1/week)") # Table 3: Ke = 0.389 1/week (90% CI 0.344-0.566)
-    lgamma <- fixed(log(0.161)); label("gamma: feedback exponent on (ANC0 / ANC) (unitless)") # Table 3: gamma = 0.161, no CI (fixed from Friberg 2002)
+    lpow_feedback <- fixed(log(0.161)); label("gamma: feedback exponent on (ANC0 / ANC) (unitless)") # Table 3: gamma = 0.161, no CI (fixed from Friberg 2002)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
     etalrbase ~ log(1 + 0.324^2) # Table 3: BSV ANC0 = 32.4% CV
@@ -108,7 +108,7 @@ IrurzunArana_2020_interferon_alfa_2b_anc <- function() {
     mtt <- exp(lmtt)
     rbase <- exp(lrbase + etalrbase)
     kel <- exp(lkel + etalkel)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     # Methods: ktr = (n + 1) / MTT_ANC with n = 3 transit compartments, and
     # kprol = ktr = kcirc (supplementary code Friberg.txt: Ktr = 4 / MTT).
     ktr <- 4 / mtt
@@ -120,7 +120,7 @@ IrurzunArana_2020_interferon_alfa_2b_anc <- function() {
     # Linear drug effect on progenitor proliferation; the division by 100
     # is in the supplementary code (Drug_eff = slope * (A1 / 100)).
     edrug <- slope * depot_kpd / 100
-    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol) <- ktr * prol * (1 - edrug) * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3

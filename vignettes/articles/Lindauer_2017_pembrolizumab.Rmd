@@ -72,18 +72,18 @@ Every parameter has a trailing in-file comment in `inst/modeldb/specificDrugs/Li
 | Tumor PBPK       | `kdeg_endo`          | 1029.6 /day            | Lindauer 2017 Table 1, "Value in mouse" row Kdeg = 42.9 1/h     |
 | Tumor PBPK       | `v_ref`, `v_ref_is`  | 0.842, 0.2             | Lindauer 2017 Table 1, "Value in mouse" rows v_ref / v_ref_is   |
 | Tumor PBPK       | `fcrn_init`          | 49800 nM (= 49.8 uM)   | Lindauer 2017 Table 1, "Value in mouse" row FcRni               |
-| Tumor PBPK       | `fr_recycle`         | 0.715                  | Lindauer 2017 Table 1, "Value in mouse" row FR                  |
+| Tumor PBPK       | `f_recycling_vascular`         | 0.715                  | Lindauer 2017 Table 1, "Value in mouse" row FR                  |
 | FcRn binding     | `kon_fcrn`, `koff_fcrn` | 19.008 /(nM*day), 573.6 /day | Lindauer 2017 Table 1, human row Kon_FcRn (= Shah & Betts) |
 | PD-1 binding     | `kon_pd1`, `koff_pd1` | 69.12 /(nM*day), 3.456 /day | Lindauer 2017 Table 1, human row Kon_PD-1 / Koff_PD-1 (Merck data on file) |
 | PD-1 expression  | `n_tcell`, `n_pd1_tc` | 792 /uL, 10000 /cell  | Lindauer 2017 Table 1, "Value in man" row N_Tcell (Merck Manuals normal) and assumed N_PD-1_TC |
 | Feedback         | `tmulti`, `emax_tp`, `ec50_tp` | 4.32, 94.7, 1.46 nM | Lindauer 2017 Table S2 mouse PK/PD estimates (constant across species per Table 1 source row) |
 | Complex degr.    | `kdeg_pd1`           | 0.0590 /day            | Lindauer 2017 Table 1, "Value in man" row KdegPD-1 = 0.00246 1/h (allometric -0.25 from mouse) |
-| Tumor growth     | `ll0` (L0)           | 0.0036 /day            | Lindauer 2017 Table S3 "Medium growth" scenario                  |
+| Tumor growth     | `lkgrow_exponential` (L0)           | 0.0036 /day            | Lindauer 2017 Table S3 "Medium growth" scenario                  |
 | Tumor growth     | `lrbase` (W0)        | 41.5 mL                | Lindauer 2017 Table S3 "Baseline volume" = 41.5 mL (= 64 mm SLD per Chiu/Ouellet) |
-| Tumor growth     | `lsltg` (SLtg)       | 2.575E-6 /day          | Lindauer 2017 Table S3 medium/allometric SLtg                    |
-| Tumor growth     | `lgamma`             | 2.28                   | Lindauer 2017 Table S2 mouse PK/PD gamma (kept for human)        |
-| Tumor growth     | `psi`                | 20                     | Simeoni 2004 standard PSI = 20 (cited by Lindauer 2017)          |
-| IIV              | `etall0`             | omega^2 = 0.30220      | Lindauer 2017 Table S2 IIV L0 = 59.4% CV (mouse fit)            |
+| Tumor growth     | `lslope_drug_effect` (SLtg)       | 2.575E-6 /day          | Lindauer 2017 Table S3 medium/allometric SLtg                    |
+| Tumor growth     | `lpow_drug_effect`             | 2.28                   | Lindauer 2017 Table S2 mouse PK/PD gamma (kept for human)        |
+| Tumor growth     | `pow_growth_switch`                | 20                     | Simeoni 2004 standard PSI = 20 (cited by Lindauer 2017)          |
+| IIV              | `etalkgrow_exponential`             | omega^2 = 0.30220      | Lindauer 2017 Table S2 IIV L0 = 59.4% CV (mouse fit)            |
 | IIV              | `etalrbase`          | omega^2 = 0.13158      | Lindauer 2017 Table S2 IIV W0 = 37.5% CV (mouse fit)            |
 | Residual error   | `propSd`, `addSd`    | 0.197 fraction; 0.0658 ug/mL | Lindauer 2017 Table S2 mouse PK residuals (placeholders for human) |
 | Residual error   | `expSd_R0_blood`, `expSd_R0_tumor` | 0.627, 0.508 CV | Lindauer 2017 Table S2 mouse RO residuals (placeholders for human) |
@@ -257,13 +257,13 @@ The paper considered six scenarios crossing three growth rates (slow / medium / 
 
 ```{r scenario-sweep}
 scenarios <- tibble::tribble(
-  ~name,                ~l0,     ~sltg,
+  ~name,                ~kgrow_exponential,     ~slope_drug_effect,
   "slow / allometric",  0.0017,  2.575e-6,
   "medium / allometric (default)", 0.0036, 2.575e-6,
   "fast / allometric",  0.0088,  2.575e-6
 )
 
-sim_scenario <- function(name, l0, sltg) {
+sim_scenario <- function(name, kgrow_exponential, slope_drug_effect) {
   d <- data.frame(
     id = 1L,
     time = seq(0, 7 * 21, by = 21),
@@ -282,7 +282,7 @@ sim_scenario <- function(name, l0, sltg) {
   out <- as.data.frame(
     rxode2::rxSolve(
       mod_typ, e, atol = 1e-8, rtol = 1e-6,
-      params = c(ll0 = log(l0), lsltg = log(sltg))
+      params = c(lkgrow_exponential = log(kgrow_exponential), lslope_drug_effect = log(slope_drug_effect))
     )
   )
   out$scenario <- name
@@ -290,7 +290,7 @@ sim_scenario <- function(name, l0, sltg) {
 }
 
 scen_df <- dplyr::bind_rows(
-  do.call(rbind, Map(function(...) sim_scenario(...), scenarios$name, scenarios$l0, scenarios$sltg))
+  do.call(rbind, Map(function(...) sim_scenario(...), scenarios$name, scenarios$kgrow_exponential, scenarios$slope_drug_effect))
 )
 scen_df <- scen_df |>
   dplyr::mutate(
@@ -379,8 +379,8 @@ typos. The implementation here documents and corrects them:
   crossing three growth rates with two kill-rate scaling methods. This file
   encodes the central reference (medium growth + allometric kill scaling)
   as the default; the dose-response and scenario-sensitivity sections of
-  this vignette evaluate the other five scenarios by overriding `ll0` and
-  `lsltg` at simulate time.
+  this vignette evaluate the other five scenarios by overriding `lkgrow_exponential` and
+  `lslope_drug_effect` at simulate time.
 
 - **Residual error placeholders.** The paper fits residual errors on mouse
   data only and does not refit them for the human translation. The

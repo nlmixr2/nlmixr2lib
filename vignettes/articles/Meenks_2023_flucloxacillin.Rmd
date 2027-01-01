@@ -83,16 +83,16 @@ unbound concentrations.
 | `fu = 0.217 * (Alb/21.2)^-ex` | -- | Results, Population PK model development |
 | `CL = fr * CLcr` | -- | Results, Population PK model development |
 | V per 70 kg, linear in weight | -- | Table 2 units; Additional file 1, Base model |
-| `e_crcl_cl` (fr) | 19 | Table 2, final model |
+| `cov_crcl_cl` (fr) | 19 | Table 2, final model |
 | `lvc` (V) | 330 L/70 kg | Table 2, final model |
 | `lfu` (fu at 21.2 g/L albumin) | 0.217 | Results equation and text (Table 2 prints 25%; see Assumptions) |
-| `e_alb_fu` (-ex) | -0.67 | Table 2, final model; sign from the printed equation |
-| `etae_crcl_cl` | 71 %CV -> 0.408195 | Table 2, final model IIV fr |
+| `cov_alb_fu` (-ex) | -0.67 | Table 2, final model; sign from the printed equation |
+| `etacov_crcl_cl` | 71 %CV -> 0.408195 | Table 2, final model IIV fr |
 | `etalvc` | 84 %CV -> 0.533917 | Table 2, final model IIV V |
 | `etalfu` | 26 %CV -> 0.065413 | Table 2, final model IIV fu |
-| `etae_alb_fu` | 88 %CV -> 0.573462 | Table 2, final model IIV ex |
+| `etacov_alb_fu` | 88 %CV -> 0.573462 | Table 2, final model IIV ex |
 | `propSd` (total) | 0.42 | Table 2, final model proportional error, total |
-| `propSd_Cu` (unbound) | 0.35 | Table 2, final model proportional error, unbound |
+| `propSd_Cc_unbound` (unbound) | 0.35 | Table 2, final model proportional error, unbound |
 
 # Typical-value checks
 
@@ -134,7 +134,7 @@ cl_ref <- 19 * 66 * 60 / 1000
 check_ref <- data.frame(
   quantity = c("fu at albumin 21.2 g/L", "Unbound CL at CLcr 66 (L/h)",
                "Css unbound, 12 g/24 h (mg/L)", "Css total, 12 g/24 h (mg/L)"),
-  model = c(sim_ref$fu[1], sim_ref$cl[1], sim_ref$Cu[1], sim_ref$Cc[1]),
+  model = c(sim_ref$fu[1], sim_ref$cl[1], sim_ref$Cc_unbound[1], sim_ref$Cc[1]),
   closed_form = c(0.217, cl_ref, 500 / cl_ref, 500 / cl_ref / 0.217)
 )
 knitr::kable(check_ref, digits = 4,
@@ -171,15 +171,15 @@ sim_alb <- dplyr::bind_rows(lapply(c(12, 21.2, 35), function(alb) {
     dplyr::mutate(ALB = alb)
 }))
 sim_alb |>
-  dplyr::select(ALB, fu, Cu, Cc) |>
+  dplyr::select(ALB, fu, Cc_unbound, Cc) |>
   dplyr::rename("Albumin (g/L)" = ALB, "fu" = fu,
-                "Unbound Css (mg/L)" = Cu, "Total Css (mg/L)" = Cc) |>
+                "Unbound Css (mg/L)" = Cc_unbound, "Total Css (mg/L)" = Cc) |>
   knitr::kable(digits = 3, caption = "Typical steady state for 12 g/24 h continuous infusion across albumin.")
 
 stopifnot(
-  max(abs(sim_alb$Cu / sim_alb$Cu[2] - 1)) < 1e-6,
+  max(abs(sim_alb$Cc_unbound / sim_alb$Cc_unbound[2] - 1)) < 1e-6,
   max(abs(sim_alb$fu / (0.217 * (sim_alb$ALB / 21.2)^-0.67) - 1)) < 1e-12,
-  max(abs(sim_alb$Cc * sim_alb$fu / sim_alb$Cu - 1)) < 1e-12
+  max(abs(sim_alb$Cc * sim_alb$fu / sim_alb$Cc_unbound - 1)) < 1e-12
 )
 ```
 
@@ -280,7 +280,7 @@ sim_ss <- dplyr::bind_rows(lapply(levels(regimens$regimen), function(reg) {
     dplyr::mutate(regimen = factor(reg, levels = levels(regimens$regimen)))
 }))
 stopifnot(
-  !anyNA(sim_ss$Cu),
+  !anyNA(sim_ss$Cc_unbound),
   all(table(dplyr::distinct(sim_ss, regimen, id)$regimen) == n_per_arm)
 )
 ```
@@ -288,8 +288,8 @@ stopifnot(
 ```{r ss-profiles, fig.height = 5}
 sim_ss |>
   dplyr::filter(regimen %in% c("1 g q6h", "2 g q4h", "12 g/24h cont")) |>
-  tidyr::pivot_longer(c(Cu, Cc), names_to = "analyte", values_to = "conc") |>
-  dplyr::mutate(analyte = dplyr::recode(analyte, Cu = "Unbound", Cc = "Total")) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::recode(analyte, Cc_unbound = "Unbound", Cc = "Total")) |>
   dplyr::group_by(regimen, analyte, time) |>
   dplyr::summarise(
     p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
@@ -323,8 +323,8 @@ ft_above <- function(time, conc, thr) {
 pta_subject <- sim_ss |>
   dplyr::group_by(regimen, id) |>
   dplyr::summarise(
-    ft_mic = ft_above(time, Cu, 0.5),
-    ft_4mic = ft_above(time, Cu, 2),
+    ft_mic = ft_above(time, Cc_unbound, 0.5),
+    ft_4mic = ft_above(time, Cc_unbound, 2),
     cl = cl[1], fu = fu[1],
     .groups = "drop"
   )
@@ -375,7 +375,7 @@ pta_curve <- sim_ss |>
   dplyr::group_by(regimen, id) |>
   dplyr::reframe(
     mic = mic_grid,
-    ft = vapply(mic_grid, function(m) ft_above(time, Cu, 4 * m), numeric(1))
+    ft = vapply(mic_grid, function(m) ft_above(time, Cc_unbound, 4 * m), numeric(1))
   ) |>
   dplyr::group_by(regimen, mic) |>
   dplyr::summarise(pta = 100 * mean(ft >= 0.5), .groups = "drop")
@@ -521,13 +521,13 @@ ev_nca <- cohort_nca |>
 sim_nca <- rxode2::rxSolve(mod, ev_nca, sigma = NA, keep = "treatment",
                            rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
   as.data.frame()
-stopifnot(!anyNA(sim_nca$Cu))
+stopifnot(!anyNA(sim_nca$Cc_unbound))
 ```
 
 ```{r nca}
 conc_nca <- sim_nca |>
-  dplyr::select(id, time, treatment, Cu, Cc) |>
-  tidyr::pivot_longer(c(Cu, Cc), names_to = "analyte", values_to = "conc") |>
+  dplyr::select(id, time, treatment, Cc_unbound, Cc) |>
+  tidyr::pivot_longer(c(Cc_unbound, Cc), names_to = "analyte", values_to = "conc") |>
   dplyr::filter(!is.na(conc))
 stopifnot(all(conc_nca$conc >= -1e-6 * max(conc_nca$conc)))
 conc_nca <- conc_nca |>
@@ -554,7 +554,7 @@ indiv <- sim_nca |>
 nca_chk <- nca_wide |>
   dplyr::left_join(indiv, by = "id") |>
   dplyr::mutate(
-    auc_closed = ifelse(analyte == "Cu", 2000 / cl, 2000 / (cl * fu)),
+    auc_closed = ifelse(analyte == "Cc_unbound", 2000 / cl, 2000 / (cl * fu)),
     pct_diff = 100 * (aucinf.obs / auc_closed - 1),
     thalf_closed = log(2) * vc / cl
   )
@@ -566,7 +566,7 @@ nca_chk |>
     median_abs_pct_diff = median(abs(pct_diff)),
     .groups = "drop"
   ) |>
-  dplyr::mutate(analyte = dplyr::recode(analyte, Cu = "Unbound", Cc = "Total")) |>
+  dplyr::mutate(analyte = dplyr::recode(analyte, Cc_unbound = "Unbound", Cc = "Total")) |>
   dplyr::rename(
     "Analyte" = analyte,
     "Cmax (mg/L), median" = cmax,

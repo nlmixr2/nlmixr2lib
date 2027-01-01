@@ -254,7 +254,22 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     "blood_equol",
     "auc_equol"
   )
-  paper_specific_parameters <- c("vls9")
+  paper_specific_parameters <- c(
+    "k_small_intestine_large_intestine",
+    "s9_protein_small_intestine",
+    "kmsidai7g",
+    "kmsidai4ig",
+    "kmsidais",
+    "kmlidhd",
+    "kmliequ",
+    "kmliodma",
+    "kmldai7g",
+    "kmldai4ig",
+    "kmldais",
+    "kmlequg1",
+    "kmlequg2",
+    "kmlequs"
+  )
 
   population <- list(
     species = "human",
@@ -307,7 +322,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     label("Fat tissue volume as fraction of body weight (unitless)") # SI2, VFc
     fvol_blood <- fixed(0.0790)
     label("Blood volume as fraction of body weight (unitless)") # SI2, VBc
-    vmb <- fixed(0.0140)
+    fvol_gut_microbiota <- fixed(0.0140)
     label("Gastrointestinal-tract (feces) contents as fraction of body weight (unitless)") # SI2, VMB (14 mL feces/kg bw)
 
     # ---- blood flows (SI2 'Blood flow rates', Brown et al. 1997) ---------
@@ -354,17 +369,17 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     label("Absorption rate of daidzein from small-intestine lumen to tissue (1/h)") # SI2, Ka (reference 3: Steensma et al. 2004)
     k_large_intestine_liver <- fixed(4.56)
     label("Transfer rate of daidzein from large-intestine lumen to liver (1/h)") # SI2, Kb (reference 3)
-    ksl <- fixed(1.16)
+    k_small_intestine_large_intestine <- fixed(1.16)
     label("Transfer rate of daidzein from small- to large-intestine lumen (to feces route) (1/h)") # SI2, Ksl (reference 4: Kimura & Higaki 2002)
-    kll <- fixed(4.56)
+    k_large_intestine_liver_equol <- fixed(4.56)
     label("Transfer rate of S-equol from large-intestine lumen to liver (1/h)") # SI2, Kll (reference 3)
 
     # =====================================================================
     # Scaling factors for in vitro-to-in vivo Vmax scaling -- SI2
     # =====================================================================
-    s9si <- fixed(38.6)
+    s9_protein_small_intestine <- fixed(38.6)
     label("Small-intestine S9 protein yield; S9 protein per intestine (mg/g)") # SI2, S9SI (reference 5: Cubitt et al. 2011)
-    vls9 <- fixed(143)
+    s9pgl <- fixed(143)
     label("Liver S9 protein yield; S9 protein per liver (mg/g)") # SI2, VLS9 (reference 7; 108 cytosolic + 35 microsomal, Cubitt et al. 2011)
 
     # =====================================================================
@@ -459,20 +474,20 @@ Wang_2022_daidzein_equol_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.
-    VmaxSIDAI7G <- vmax_sidai7gc / 1000 * 60 * s9si * SI * bw
-    VmaxSIDAI4iG <- vmax_sidai4igc / 1000 * 60 * s9si * SI * bw
-    VmaxSIDAIS <- vmax_sidaisc / 1000 * 60 * s9si * SI * bw
+    VmaxSIDAI7G <- vmax_sidai7gc / 1000 * 60 * s9_protein_small_intestine * SI * bw
+    VmaxSIDAI4iG <- vmax_sidai4igc / 1000 * 60 * s9_protein_small_intestine * SI * bw
+    VmaxSIDAIS <- vmax_sidaisc / 1000 * 60 * s9_protein_small_intestine * SI * bw
     # Large-intestine microbiota: umol/h/g feces -> umol/h over fecal mass.
-    VmaxLIDHD <- vmax_lidhdc * 1000 * vmb * bw
-    VmaxLIEQU <- vmax_liequc * 1000 * vmb * bw
-    VmaxLIODMA <- vmax_liodmac * 1000 * vmb * bw
+    VmaxLIDHD <- vmax_lidhdc * 1000 * fvol_gut_microbiota * bw
+    VmaxLIEQU <- vmax_liequc * 1000 * fvol_gut_microbiota * bw
+    VmaxLIODMA <- vmax_liodmac * 1000 * fvol_gut_microbiota * bw
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxLDAI7G <- vmax_ldai7gc / 1000 * 60 * vls9 * L * bw
-    VmaxLDAI4iG <- vmax_ldai4igc / 1000 * 60 * vls9 * L * bw
-    VmaxLDAIS <- vmax_ldaisc / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUG1 <- vmax_lequg1c / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUG2 <- vmax_lequg2c / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUS <- vmax_lequsc / 1000 * 60 * vls9 * L * bw
+    VmaxLDAI7G <- vmax_ldai7gc / 1000 * 60 * s9pgl * L * bw
+    VmaxLDAI4iG <- vmax_ldai4igc / 1000 * 60 * s9pgl * L * bw
+    VmaxLDAIS <- vmax_ldaisc / 1000 * 60 * s9pgl * L * bw
+    VmaxLEQUG1 <- vmax_lequg1c / 1000 * 60 * s9pgl * L * bw
+    VmaxLEQUG2 <- vmax_lequg2c / 1000 * 60 * s9pgl * L * bw
+    VmaxLEQUS <- vmax_lequsc / 1000 * 60 * s9pgl * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
@@ -480,7 +495,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     CSIDAI <- si_tissue / VSI
     CVSIDAI <- CSIDAI / pc_intestine_dai
-    CLIDAI <- li_lumen / (vmb * bw)
+    CLIDAI <- li_lumen / (fvol_gut_microbiota * bw)
     CLDAI <- liver / VL
     CVLDAI <- CLDAI / pc_liver_dai
     CF <- fat / VF
@@ -520,12 +535,12 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     # Daidzein main-model ODEs (SI2 'Main model calculations/dynamics')
     # =====================================================================
-    d/dt(si_lumen) <- -ka * si_lumen - ksl * si_lumen
+    d/dt(si_lumen) <- -ka * si_lumen - k_small_intestine_large_intestine * si_lumen
     d/dt(si_tissue) <- ka * si_lumen + QSI * (CB - CVSIDAI) - rSI7G - rSI4iG - rSIS
     d/dt(a_si_dai7g) <- rSI7G
     d/dt(a_si_dai4ig) <- rSI4iG
     d/dt(a_si_dais) <- rSIS
-    d/dt(li_lumen) <- ksl * si_lumen - rLIDHD - rLIEQU - rLIODMA - k_large_intestine_liver * li_lumen
+    d/dt(li_lumen) <- k_small_intestine_large_intestine * si_lumen - rLIDHD - rLIEQU - rLIODMA - k_large_intestine_liver * li_lumen
     d/dt(a_dhd) <- rLIDHD
     d/dt(a_equol_formed) <- rLIEQU
     d/dt(a_odma) <- rLIODMA
@@ -543,8 +558,8 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     # S-equol sub-model ODEs (SI2 'Sub-model calculations/dynamics: equol')
     # =====================================================================
-    d/dt(li_lumen_equol) <- rLIEQU - kll * li_lumen_equol
-    d/dt(liver_equol) <- kll * li_lumen_equol + (QL + QSI) * CBEQU -
+    d/dt(li_lumen_equol) <- rLIEQU - k_large_intestine_liver_equol * li_lumen_equol
+    d/dt(liver_equol) <- k_large_intestine_liver_equol * li_lumen_equol + (QL + QSI) * CBEQU -
       (QSI + QL) * CVLEQU - rEQUG1 - rEQUG2 - rEQUS
     d/dt(a_liv_equg1) <- rEQUG1
     d/dt(a_liv_equg2) <- rEQUG2

@@ -177,15 +177,15 @@ Reif_2013_ethinylestradiol <- function() {
 
     # Occasion effect on relative bioavailability - Appendix 1 footnote:
     # F = F_week3 * (1 + F_week27 * OCA); (week3: OCA = 0, other visits: OCA = 1)
-    e_occ2_fdepot <- 0.0815
+    cov_occ2_fdepot <- 0.0815
     label("Fractional change in relative oral bioavailability at Week 27 relative to Week 3 (unitless)")  # Appendix 1: Diff_F_week27 = 8.15 % difference from Week 3 (RSE 11.0%)
 
     # Covariate effects on CL/F - Appendix 1 footnote:
     # CL = TVCL*EXP(ETA_CL)*CO2*CO1;
     # CO1 = (1 + CL_AGE * (LOG(AGE)-LOG(24))), CO2 = (1 + CL_BW*(BW-62))
-    e_wt_cl <- 0.00591
+    cov_wt_cl <- 0.00591
     label("Fractional change in CL/F per kg of body weight away from 62 kg (1/kg)")  # Appendix 1: CL_BW = 0.591 %/kg (RSE 20.1%)
-    e_age_cl <- 0.208
+    cov_age_cl <- 0.208
     label("Fractional change in CL/F per unit of ln(age in years) away from ln(24) (unitless)")  # Appendix 1: CL_AGE = 20.8 %/LN(year) (RSE 29.1%)
 
     # IIV - Appendix 1 reports 33.4 CV% on clearance. Appendix 1 footnote
@@ -208,8 +208,8 @@ Reif_2013_ethinylestradiol <- function() {
     # 2. Individual parameters. The covariate model is multiplicative in two
     #    linear deviation terms, exactly as printed in the Appendix 1 footnote.
     cl <- exp(lcl + etalcl) *
-      (1 + e_wt_cl * (WT - 62)) *
-      (1 + e_age_cl * (log(AGE) - log(24)))
+      (1 + cov_wt_cl * (WT - 62)) *
+      (1 + cov_age_cl * (log(AGE) - log(24)))
     vc <- exp(lvc)
     vp <- exp(lvp)
     # V4/F assumed equal to V2/F (Appendix 1 footnote).
@@ -236,7 +236,7 @@ Reif_2013_ethinylestradiol <- function() {
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
 
     # 5. Bioavailability and lag time
-    f(depot) <- exp(lfdepot) * (1 + e_occ2_fdepot * oc2)
+    f(depot) <- exp(lfdepot) * (1 + cov_occ2_fdepot * oc2)
     alag(depot) <- tlag
 
     # 6. Observation and error

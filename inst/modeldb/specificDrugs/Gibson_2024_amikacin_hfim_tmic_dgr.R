@@ -69,6 +69,8 @@ Gibson_2024_amikacin_hfim_tmic_dgr <- function() {
     )
   )
 
+  paper_specific_compartments <- c("growth_recovery_day")
+
   ini({
     # Gibson 2024 Methods equation: DGR = y0 + Emax * x^h / (EC50^h + x^h), x = %T>MIC.
     # Only EC50 is printed. y0, Emax and h were digitised from the curve drawn in Figure 3D

@@ -302,13 +302,13 @@ stopifnot(plateau_width > 0, plateau_width < 1)
   drug-concentration outputs; isoflurane MAC is a volatile-anaesthetic potency
   measure, not a plasma drug concentration, so the agent-general PD-output
   canonical `inhalant_mac` is used (registered in
-  `inst/references/compartment-names.md` alongside this model so future
+  `data-raw/registers/compartments/` alongside this model so future
   sevoflurane / desflurane MAC-sparing models reuse one slot; the specific agent
   is named in the model file). The output is in % atm (end-tidal volume
   percent).
 - **`CP_KETAMINE_UGML` covariate.** Plasma ketamine concentration as a direct
   PD driver is registered as a family-conforming member of the
-  `CP_<drug>_<units>` covariate family (`inst/references/covariate-columns.md`).
+  `CP_<drug>_<units>` covariate family (`data-raw/registers/covariates/`).
   It is a measured (assayed) concentration, unlike the predicted
   target-controlled-infusion concentrations in sibling anaesthesia models.
 - **Residual error is a placeholder.** Barter 2025 reports that different error

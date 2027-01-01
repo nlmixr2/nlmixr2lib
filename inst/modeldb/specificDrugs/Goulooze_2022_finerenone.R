@@ -15,7 +15,7 @@ Goulooze_2022_finerenone <- function() {
   paper_specific_parameters <- c(
     "bxpar_basek",
     "lbasek",
-    "ltslope_placebo"
+    "lslope_dp_placebo"
   )
 
   compartmentData <- list(
@@ -104,8 +104,8 @@ Goulooze_2022_finerenone <- function() {
     lhill      <- fixed(log(1)); label("Hill coefficient on AUCss (unitless)")                                  # Goulooze 2022 supplement $THETA(9): "1 FIX" (HILL fixed; reduces sigmoid Emax to Emax)
 
     # Disease-progression slopes on serum K, expressed per year
-    ltslope_placebo <- log(0.00412); label("Annual fractional progression slope on serum K, placebo arm (1/year)")  # Goulooze 2022 Table 1: theta_pop,TSLOPE,placebo = 0.00412 /year (RSE 14.2%)
-    ltslope_active  <- log(0.00161); label("Annual fractional progression slope on serum K, active arm (1/year)")   # Goulooze 2022 Table 1: theta_pop,TSLOPE,active  = 0.00161 /year (RSE 24.9%)
+    lslope_dp_placebo <- log(0.00412); label("Annual fractional progression slope on serum K, placebo arm (1/year)")  # Goulooze 2022 Table 1: theta_pop,TSLOPE,placebo = 0.00412 /year (RSE 14.2%)
+    lslope_dp_drug  <- log(0.00161); label("Annual fractional progression slope on serum K, active arm (1/year)")   # Goulooze 2022 Table 1: theta_pop,TSLOPE,active  = 0.00161 /year (RSE 24.9%)
 
     # ---------------------------------------------------------------------------
     # Covariate effects
@@ -116,14 +116,14 @@ Goulooze_2022_finerenone <- function() {
     #     model multiplies by JAP/100, so theta = -3.62 -> -3.62% in Japanese).
     #   - SEX on EMAX: female-multiplicative deviation around male reference.
     # ---------------------------------------------------------------------------
-    e_egfr_baseK    <- -0.0429;    label("Power exponent of (CRCL / 45) on baseline serum K (unitless)")                       # Goulooze 2022 Table 1: theta_EGFR,BSL = -0.0429 (RSE 8.02%)
-    e_jap_baseK_pct <- -3.62;      label("Japanese percent shift on baseline serum K (%)")                          # Goulooze 2022 Table 1: theta_JAP,BSL  = -3.62%  (RSE 10.1%)
-    e_sexf_baseK    <- fixed(0);   label("Female-vs-male linear deviation on baseline serum K (unitless)")                     # Goulooze 2022 supplement $THETA(15): "0 FIX" (SEX on BSL not retained)
-    e_egfr_emax     <- -0.305;     label("Power exponent of (CRCL / 45) on Emax (unitless)")                                   # Goulooze 2022 Table 1: theta_EGFR,EMAX = -0.305 (RSE 23.6%)
-    e_uacr_emax     <- 0.0000931;  label("Linear effect of (UACR - 800) on Emax (g/mg)")                            # Goulooze 2022 Table 1: theta_UACR,EMAX = 9.31e-5 g/mg (RSE 23.7%)
-    e_sexf_emax     <- -0.143;     label("Female-vs-male linear deviation on Emax (unitless)")                                 # Goulooze 2022 Table 1: theta_SEX,EMAX  = -0.143 (RSE 20.1%)
-    e_uacr_tslope   <- 0.00114;    label("Linear effect of (UACR - 800) on TSLOPE (g/mg)")                          # Goulooze 2022 Table 1: theta_UACR,TSLOPE = 1.14e-3 g/mg (RSE 19.6%)
-    e_baseK_tslope  <- 1.60;       label("Linear effect of (baseK - 4.4) on TSLOPE (L/mmol)")                       # Goulooze 2022 Table 1: theta_BSL,TSLOPE  = 1.60 L/mmol (RSE 10.8%)
+    cov_egfr_baseK    <- -0.0429;    label("Power exponent of (CRCL / 45) on baseline serum K (unitless)")                       # Goulooze 2022 Table 1: theta_EGFR,BSL = -0.0429 (RSE 8.02%)
+    cov_jap_baseK_pct <- -3.62;      label("Japanese percent shift on baseline serum K (%)")                          # Goulooze 2022 Table 1: theta_JAP,BSL  = -3.62%  (RSE 10.1%)
+    cov_sexf_baseK    <- fixed(0);   label("Female-vs-male linear deviation on baseline serum K (unitless)")                     # Goulooze 2022 supplement $THETA(15): "0 FIX" (SEX on BSL not retained)
+    cov_egfr_emax     <- -0.305;     label("Power exponent of (CRCL / 45) on Emax (unitless)")                                   # Goulooze 2022 Table 1: theta_EGFR,EMAX = -0.305 (RSE 23.6%)
+    cov_uacr_emax     <- 0.0000931;  label("Linear effect of (UACR - 800) on Emax (g/mg)")                            # Goulooze 2022 Table 1: theta_UACR,EMAX = 9.31e-5 g/mg (RSE 23.7%)
+    cov_sexf_emax     <- -0.143;     label("Female-vs-male linear deviation on Emax (unitless)")                                 # Goulooze 2022 Table 1: theta_SEX,EMAX  = -0.143 (RSE 20.1%)
+    cov_uacr_tslope   <- 0.00114;    label("Linear effect of (UACR - 800) on TSLOPE (g/mg)")                          # Goulooze 2022 Table 1: theta_UACR,TSLOPE = 1.14e-3 g/mg (RSE 19.6%)
+    cov_baseK_tslope  <- 1.60;       label("Linear effect of (baseK - 4.4) on TSLOPE (L/mmol)")                       # Goulooze 2022 Table 1: theta_BSL,TSLOPE  = 1.60 L/mmol (RSE 10.8%)
 
     # ---------------------------------------------------------------------------
     # Inter-individual variability
@@ -161,9 +161,9 @@ Goulooze_2022_finerenone <- function() {
     # where CV3 = 1 + (SEX-1)*THETA(15); since THETA(15) = 0 FIX, CV3 == 1.
     # -----------------------------------------------------------------------
     baseK_typ <- exp(lbasek) *
-      (1 + RACE_JAPANESE * e_jap_baseK_pct / 100) *
-      (CRCL / 45)^e_egfr_baseK *
-      (1 + SEXF * e_sexf_baseK)
+      (1 + RACE_JAPANESE * cov_jap_baseK_pct / 100) *
+      (CRCL / 45)^cov_egfr_baseK *
+      (1 + SEXF * cov_sexf_baseK)
 
     # Box-Cox-transformed individual baseline K.
     # Source (supplement): ETATR = (exp(ETA(1))^BXPAR - 1) / BXPAR;
@@ -183,9 +183,9 @@ Goulooze_2022_finerenone <- function() {
     # with CV1 = 1 + (UACR0 - 800)*THETA(12) and CV2 = 1 + (SEX-1)*THETA(14).
     # -----------------------------------------------------------------------
     emax_typ <- exp(lemax) *
-      (1 + (UACR - 800) * e_uacr_emax) *
-      (CRCL / 45)^e_egfr_emax *
-      (1 + SEXF * e_sexf_emax)
+      (1 + (UACR - 800) * cov_uacr_emax) *
+      (CRCL / 45)^cov_egfr_emax *
+      (1 + SEXF * cov_sexf_emax)
     emax <- emax_typ * (1 + etalemax)
 
     ec50 <- exp(lec50)
@@ -198,11 +198,11 @@ Goulooze_2022_finerenone <- function() {
     #   TAFD > 0. CV4 = 1 + (UACR0 - 800)*THETA(18). The placebo-vs-active
     #   switch is encoded here by the per-subject ON_TREATMENT indicator.
     # -----------------------------------------------------------------------
-    tslope_arm <- (1 - ON_TREATMENT) * exp(ltslope_placebo) +
-                  ON_TREATMENT       * exp(ltslope_active)
+    tslope_arm <- (1 - ON_TREATMENT) * exp(lslope_dp_placebo) +
+                  ON_TREATMENT       * exp(lslope_dp_drug)
     tslope <- tslope_arm *
-      (1 + (baseK - 4.4) * e_baseK_tslope) *
-      (1 + (UACR  - 800) * e_uacr_tslope)
+      (1 + (baseK - 4.4) * cov_baseK_tslope) *
+      (1 + (UACR  - 800) * cov_uacr_tslope)
 
     # Cumulative annual progression effect (rxode2 t is in the model time unit
     # declared in units$time = "h"; convert hours to years).

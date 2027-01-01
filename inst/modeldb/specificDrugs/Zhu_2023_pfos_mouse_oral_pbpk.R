@@ -43,12 +43,12 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     "filtrate"
   )
   paper_specific_parameters <- c(
-    "gec",
+    "k_gastric_emptying_scaled",
     "kabsc",
     "kunabsc",
     "perfused_frac",
     "qfilc",
-    "tmc"
+    "k_stomach_liver"
   )
 
   compartmentData <- list(
@@ -97,9 +97,9 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     fu    <- fixed(4.30e-2)  ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
     kbile  <- fixed(5.56e-3)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS oral 5.56E-3
     kurine_scaled <- fixed(10.59)    ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS 10.59
-    tmc     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
+    vmax_renal_reabsorption_scaled     <- fixed(1.20e5)   ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS 1.20E+05
     km_renal_reabsorption      <- fixed(1.67e4)   ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS 1.67E+04
-    k0     <- fixed(0.10)     ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS 0.10
+    k_stomach_liver     <- fixed(0.10)     ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS 0.10
     kabsc   <- fixed(5.34)     ; label("Intestinal absorption rate constant into liver (1/h/g^-0.25)")  # Table S7 PFOS 5.34
     kunabsc <- fixed(7.05e-5)  ; label("Unabsorbed (fecal) rate constant (1/h/g^-0.25)")       # Table S7 PFOS 7.05E-5
 
@@ -119,7 +119,7 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     fvol_skin <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
     fvol_stomach   <- fixed(0.0075) ; label("Fractional volume of stomach (fraction)")      # Table S6 VSTC
     fvol_small_intestine   <- fixed(0.038)  ; label("Fractional volume of small intestine (fraction)")  # Table S6 VSIC
-    gec    <- fixed(0.188)  ; label("Gastric emptying rate constant (1/h/g^-0.25)")  # Model Codes.txt (Table S6 prints 0.54; see vignette Errata)
+    k_gastric_emptying_scaled    <- fixed(0.188)  ; label("Gastric emptying rate constant (1/h/g^-0.25)")  # Model Codes.txt (Table S6 prints 0.54; see vignette Errata)
     perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
   })
 
@@ -138,13 +138,13 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     VLung <- fvol_lung * bw
     VSkin <- fvol_skin * bw
     VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
-    K0     <- k0 * bw^(-0.25)
+    K0     <- k_stomach_liver * bw^(-0.25)
     Kabs   <- kabsc * bw^(-0.25)
     Kunabs <- kunabsc * bw^(-0.25)
-    GE     <- gec * bw^(-0.25)
+    GE     <- k_gastric_emptying_scaled * bw^(-0.25)
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurine_scaled * bw^(-0.25)
-    Tm     <- tmc * bw^0.75
+    Tm     <- vmax_renal_reabsorption_scaled * bw^0.75
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
     PLung <- exp(lkp_lung)

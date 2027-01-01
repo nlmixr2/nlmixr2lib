@@ -98,7 +98,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # Starting inoculum is set by the experiment, not estimated. Default is
     # the round value nearest the median starting inoculum drawn in Figure 2
     # (upper broken line, about 6 log10 CFU/mL).
-    linoc <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
+    linoculum <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
 
     # ---- Bacterial growth (Table 1, in vitro column) --------------------
     lkgrow <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
@@ -111,13 +111,13 @@ Saporta_2024_afabicin_invitro <- function() {
     # of 1 mg/L, carried as the canonical lec50; gamma is the power of the
     # MIC effect on EC50.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta, the EC50 at an MIC of 1 mg/L (mg/L)") # Table 1: beta vitro = 1 (Fixed)
-    e_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
+    cov_mic_ec50 <- 0.160; label("Power of the MIC effect on EC50, gamma (unitless)")                # Table 1: gamma = 0.160 (RSE 36%)
     lhill <- log(0.360); label("Log sigmoidicity (Hill) factor of the Emax model (unitless)")       # Table 1: Hill = 0.360 (RSE 6.4%)
 
     # ---- Adaptation (Table 1, in vitro column; Eqs 3-5) -----------------
     lkon <- log(0.406); label("Log adaptation onset rate constant kon (L/(mg*h))")                 # Table 1: kon = 0.406 mL/(ug*h) (RSE 24%); mL/(ug*h) = L/(mg*h)
     lkoff <- fixed(log(0.0139)); label("Log adaptation offset rate constant koff (1/h)")           # Table 1: koff = 0.0139 1/h (Fixed); Methods: half-life of 50 h, from Mohamed 2012 (ref 41)
-    lar50 <- log(0.861); label("Log fraction in ASon giving a 50% reduction in Emax, AS50 (unitless)") # Table 1: AS50 = 0.861 (RSE 13%)
+    lec50_adaptive_resistance <- log(0.861); label("Log fraction in ASon giving a 50% reduction in Emax, AS50 (unitless)") # Table 1: AS50 = 0.861 (RSE 13%)
 
     # ---- Residual error --------------------------------------------------
     addSd <- 0.869; label("Additive residual SD on the log10 bacterial count (log10 CFU/mL)")       # Table 1: RES vitro = 0.869 log10 CFU/mL (RSE 5.0%); footnote b: SD scale
@@ -125,35 +125,35 @@ Saporta_2024_afabicin_invitro <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)
     hill <- exp(lhill)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ar50 <- exp(lar50)
+    ec50_adaptive_resistance <- exp(lec50_adaptive_resistance)
 
     # Eq 6, one-parameter MIC implementation (beta fixed to 1).
-    ec50 <- exp(lec50) * mic^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
 
     # ---- 2. Drug effect ---------------------------------------------------
     # Static bath concentration in protein-free broth: the state is the
     # unbound concentration C of Figure 1, in mg/L.
     conc <- afabicin_desphosphono
     # Eq 5: adaptation reduces Emax.
-    emax_t <- emax * (1 - aron / (aron + ar50))
+    emax_t <- emax * (1 - aron / (aron + ec50_adaptive_resistance))
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
 
     # ---- 3. Density-dependent transfer into the dormant state -------------
-    btot <- bact_s + bact_d
-    ksd <- btot * (kgrowth - kdeath) / bmax
+    bact_total <- bact_s + bact_d
+    ksd <- bact_total * (kgrow - kdeath) / bmax
 
     # ---- 4. Drug in the growth medium ---------------------------------------
     d/dt(afabicin_desphosphono) <- 0
 
     # ---- 5. Bacterial system (Eqs 1-2) ------------------------------------
-    d/dt(bact_s) <- kgrowth * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
+    d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
     d/dt(bact_d) <- ksd * bact_s - kdeath * bact_d
 
     # ---- 6. Adaptation (Eqs 3-4) ------------------------------------------
@@ -162,12 +162,12 @@ Saporta_2024_afabicin_invitro <- function() {
 
     # ---- 7. Initial conditions --------------------------------------------
     # Methods: all bacteria start in S; ASoff = 1 and ASon = 0 at start.
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
     aroff(0) <- 1
 
     # ---- 8. Observation ----------------------------------------------------
     # Log10-transform-both-sides with an additive error (Data analysis).
-    log_cfu <- log10(btot)
+    log_cfu <- log10(bact_total)
     log_cfu ~ add(addSd)
   })
 }

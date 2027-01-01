@@ -88,6 +88,8 @@ Perello_2024_hexasodiumFytate_cac <- function() {
     )
   )
 
+  paper_specific_compartments <- c("lncacvolcfb")
+
   ini({
     # Perello 2024 Table 5 ('Final simple model for the relation between
     # average Cmax over 52 Weeks and percentage change from baseline in

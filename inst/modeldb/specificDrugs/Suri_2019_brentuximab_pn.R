@@ -54,6 +54,8 @@ Suri_2019_brentuximab_pn <- function() {
     notes = "Grade 2 or worse peripheral neuropathy included peripheral sensory and motor neuropathy, paresthesia, hypoesthesia, polyneuropathy, muscular weakness and demyelinating polyneuropathy (CTCAE). ADC AUC/time was a significant predictor (P = 0.004); MMAE AUC/time was not (Figure S1c), so no MMAE-driven PN model exists. Events occurring from the first dose until 30 days after the last dose of frontline therapy."
   )
 
+  paper_specific_parameters <- c("b0_pn")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4b, not read from text or a table;
@@ -65,7 +67,7 @@ Suri_2019_brentuximab_pn <- function() {
     # fits worse (1.78 points).
     # ==================================================================
     b0_pn <- -3.502;  label("Logit of grade 2 or worse peripheral neuropathy probability at zero ADC AUC/time (unitless)") # digitised from Suri 2019 Figure 4b; no printed value exists
-    e_auc_pn <- 0.02351; label("Log-odds of grade 2 or worse peripheral neuropathy per ug*day/mL of ADC AUC/time (1/(ug*day/mL))") # digitised from Suri 2019 Figure 4b; no printed value exists
+    cov_auc_pn <- 0.02351; label("Log-odds of grade 2 or worse peripheral neuropathy per ug*day/mL of ADC AUC/time (1/(ug*day/mL))") # digitised from Suri 2019 Figure 4b; no printed value exists
 
     # Binomial logistic regression (Bernoulli likelihood); the placeholder
     # additive residual exists only so rxode2 accepts an endpoint.
@@ -73,7 +75,7 @@ Suri_2019_brentuximab_pn <- function() {
   })
 
   model({
-    logit_peripheral_neuropathy_grade2 <- b0_pn + e_auc_pn * AUC_BV_ADC
+    logit_peripheral_neuropathy_grade2 <- b0_pn + cov_auc_pn * AUC_BV_ADC
     prob_peripheral_neuropathy_grade2  <- expit(logit_peripheral_neuropathy_grade2)
 
     prob_peripheral_neuropathy_grade2 ~ add(addSd_prob_peripheral_neuropathy_grade2)

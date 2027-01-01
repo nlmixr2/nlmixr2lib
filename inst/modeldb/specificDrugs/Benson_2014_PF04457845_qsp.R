@@ -367,6 +367,71 @@ Benson_2014_PF04457845_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "a_nat_a",
+    "a_nat_o",
+    "a_nat_p",
+    "a_nat_l",
+    "a_nat_s",
+    "b_nat_brain",
+    "b_nat_pancreas",
+    "b_nat_kidney",
+    "b_nat_heart",
+    "b_nat_lungs",
+    "b_nat_muscles",
+    "b_nat_testis",
+    "b_nat_leucocytes",
+    "k_na_pe",
+    "k_no_pe",
+    "k_np_pe",
+    "k_nl_pe",
+    "k_ns_pe",
+    "ki_pld_aea",
+    "ki_pld_oea",
+    "ki_pld_pea",
+    "ki_pld_lea",
+    "ki_pld_sea",
+    "pld_brain",
+    "pld_rob",
+    "a_faah_a",
+    "a_faah_o",
+    "a_faah_p",
+    "a_faah_l",
+    "a_faah_s",
+    "faah_t",
+    "b_faah_liver",
+    "b_faah_brain",
+    "b_faah_gut",
+    "b_faah_spleen",
+    "b_faah_kidney",
+    "b_faah_lungs",
+    "b_faah_testis",
+    "b_faah_mec",
+    "b_faah_leucocytes",
+    "k_deg_faah",
+    "k_inh",
+    "kcl_a",
+    "kcl_o",
+    "kcl_p",
+    "kcl_l",
+    "kcl_s",
+    "b_naaa_liver",
+    "b_naaa_gut",
+    "b_naaa_spleen",
+    "b_naaa_kidney",
+    "b_naaa_heart",
+    "b_naaa_lungs",
+    "b_naaa_thymus",
+    "b_naaa_testis",
+    "klinear_pfm",
+    "vm_pfm",
+    "f_precursor_aea",
+    "f_precursor_oea",
+    "f_precursor_pea",
+    "f_precursor_lea",
+    "f_precursor_sea"
+  )
+
   ini({
     # =====================================================================
     # ALL 110+ parameters are FIXED. Values from Benson 2014 supplement
@@ -406,11 +471,11 @@ Benson_2014_PF04457845_qsp <- function() {
     a_nat_s        <- fixed(1)           ; label("NAT relative activity toward SEA precursor a_NAT_S (unitless)")  # Table S1 a_NAT_S = 1 (free / assumed reference)
 
     # ---------- Fatty acid precursor concentrations (rat testis 1-pos.) --
-    p_a            <- fixed(0.051)       ; label("AEA precursor concentration p_A (fraction)")     # Table S1 p_A = 0.051; BBRC 1996 218:113-117
-    p_o            <- fixed(0.098)       ; label("OEA precursor concentration p_O (fraction)")     # Table S1 p_O = 0.098; BBRC 1996 218:113-117
-    p_p            <- fixed(0.615)       ; label("PEA precursor concentration p_P; SBML (fraction)") # SBML Model S1 p_P = 0.615 (Table S1 rounded to 0.61)
-    p_l            <- fixed(0.016)       ; label("LEA precursor concentration p_L; SBML (fraction)") # SBML Model S1 p_L = 0.016 (Table S1 rounded to 0.015)
-    p_s            <- fixed(0.191)       ; label("SEA precursor concentration p_S (fraction)")     # Table S1 p_S = 0.191; BBRC 1996 218:113-117
+    f_precursor_aea            <- fixed(0.051)       ; label("AEA precursor concentration p_A (fraction)")     # Table S1 p_A = 0.051; BBRC 1996 218:113-117
+    f_precursor_oea            <- fixed(0.098)       ; label("OEA precursor concentration p_O (fraction)")     # Table S1 p_O = 0.098; BBRC 1996 218:113-117
+    f_precursor_pea            <- fixed(0.615)       ; label("PEA precursor concentration p_P; SBML (fraction)") # SBML Model S1 p_P = 0.615 (Table S1 rounded to 0.61)
+    f_precursor_lea            <- fixed(0.016)       ; label("LEA precursor concentration p_L; SBML (fraction)") # SBML Model S1 p_L = 0.016 (Table S1 rounded to 0.015)
+    f_precursor_sea            <- fixed(0.191)       ; label("SEA precursor concentration p_S (fraction)")     # Table S1 p_S = 0.191; BBRC 1996 218:113-117
 
     # ---------- NAT tissue distribution factors b_NAT_<tissue> ----------
     b_nat_brain      <- fixed(1.667)     ; label("NAT tissue factor brain b_NAT_Brain (unitless)")           # Table S1 b_NAT_Brain = 1.667; calculated per J Neurosci 17(4):1226-1242
@@ -435,11 +500,11 @@ Benson_2014_PF04457845_qsp <- function() {
     km_ns_pe       <- fixed(3400)        ; label("PLD Km for NSPE Km_NS_PE (nM)")                            # Table S1 Km_NS_PE = 3400 nM
 
     # ---------- PLD product-inhibition Ki (from ethanolamide products) --
-    ki_a           <- fixed(230)         ; label("PLD Ki by AEA Ki_A (nM)")                                  # Table S1 Ki_A = 230 nM; Anal Biochem 2005 339:113-120 (mouse brain NAPE-PLD)
-    ki_o           <- fixed(240)         ; label("PLD Ki by OEA Ki_O (nM)")                                  # Table S1 Ki_O = 240 nM
-    ki_p           <- fixed(6700)        ; label("PLD Ki by PEA Ki_P (nM)")                                  # Table S1 Ki_P = 6700 nM
-    ki_l           <- fixed(1000)        ; label("PLD Ki by LEA Ki_L; free/assumed (nM)")                    # Table S1 Ki_L = 1000 nM (free)
-    ki_s           <- fixed(840)         ; label("PLD Ki by SEA Ki_S (nM)")                                  # Table S1 Ki_S = 840 nM
+    ki_pld_aea           <- fixed(230)         ; label("PLD Ki by AEA Ki_A (nM)")                                  # Table S1 Ki_A = 230 nM; Anal Biochem 2005 339:113-120 (mouse brain NAPE-PLD)
+    ki_pld_oea           <- fixed(240)         ; label("PLD Ki by OEA Ki_O (nM)")                                  # Table S1 Ki_O = 240 nM
+    ki_pld_pea           <- fixed(6700)        ; label("PLD Ki by PEA Ki_P (nM)")                                  # Table S1 Ki_P = 6700 nM
+    ki_pld_lea           <- fixed(1000)        ; label("PLD Ki by LEA Ki_L; free/assumed (nM)")                    # Table S1 Ki_L = 1000 nM (free)
+    ki_pld_sea           <- fixed(840)         ; label("PLD Ki by SEA Ki_S (nM)")                                  # Table S1 Ki_S = 840 nM
 
     # ---------- PLD concentrations in brain and ROB (SBML values) -------
     pld_brain      <- fixed(1e7)         ; label("PLD concentration in brain PLD_b; SBML (nM)")              # SBML Model S1 PLD_b = 1e7 nM (Errata: Table S1 lists 1e6 nM -- SBML value used because it produces the fitted CT profiles)
@@ -533,14 +598,14 @@ Benson_2014_PF04457845_qsp <- function() {
     kp_b_pf        <- fixed(1.3)         ; label("PF-04457845 brain partition coefficient Kp_b_PF (unitless)")   # Table S1 Kp_b_PF = 1.3 (free)
     kp_r_pf        <- fixed(1.5)         ; label("PF-04457845 ROB partition coefficient Kp_r_PF; SBML (unitless)") # SBML Model S1 Kp_r_PF = 1.5 (Errata: Table S1 has a duplicate 'Kp_m_PF' row with the value 1.5 that is actually Kp_r_PF)
     kp_m_pf        <- fixed(1.3)         ; label("PF-04457845 MEC partition coefficient Kp_m_PF (unitless)")     # Table S1 Kp_m_PF = 1.3 (free)
-    m_pf           <- fixed(455.4)       ; label("PF-04457845 molecular mass M_PF (g/mol)")                      # Table S1 M_PF = 455.4 g/mol; Pfizer data
+    mw_pf04457845           <- fixed(455.4)       ; label("PF-04457845 molecular mass M_PF (g/mol)")                      # Table S1 M_PF = 455.4 g/mol; Pfizer data
 
     # ---------- Ethanolamide molecular masses (g/mol) -------------------
     mw_aea            <- fixed(347.5)       ; label("AEA molecular mass M_A (g/mol)")                               # Table S1 M_A = 347.5 g/mol
-    m_o            <- fixed(325.5)       ; label("OEA molecular mass M_O (g/mol)")                               # Table S1 M_O = 325.5 g/mol
+    mw_oea            <- fixed(325.5)       ; label("OEA molecular mass M_O (g/mol)")                               # Table S1 M_O = 325.5 g/mol
     mw_pea            <- fixed(299.5)       ; label("PEA molecular mass M_P (g/mol)")                               # Table S1 M_P = 299.5 g/mol
-    m_l            <- fixed(323.5)       ; label("LEA molecular mass M_L (g/mol)")                               # Table S1 M_L = 323.5 g/mol
-    m_s            <- fixed(321.5)       ; label("SEA molecular mass M_S (g/mol)")                               # Table S1 M_S = 321.5 g/mol
+    mw_lea            <- fixed(323.5)       ; label("LEA molecular mass M_L (g/mol)")                               # Table S1 M_L = 323.5 g/mol
+    mw_sea            <- fixed(321.5)       ; label("SEA molecular mass M_S (g/mol)")                               # Table S1 M_S = 321.5 g/mol
 
     # ---------- CB1 receptor binding parameters -------------------------
     kd_cb1_a       <- fixed(239.2)       ; label("CB1 in vitro Kd for AEA Kd_CB1_A (nM)")                        # Table S1 Kd_CB1_A = 239.2 nM; Br J Pharmacol 2007 152:583-593 (meta-analysis)
@@ -576,7 +641,7 @@ Benson_2014_PF04457845_qsp <- function() {
     #    The tissue concentrations follow the free-drug partitioning
     #    convention Kp_<tissue>_PF * plasma_free.
     # =====================================================================
-    pf_p_conc  <- pf_p_amt / (m_pf * vss_pf)              # nM (nmol/L) in plasma sub-pool
+    pf_p_conc  <- pf_p_amt / (mw_pf04457845 * vss_pf)              # nM (nmol/L) in plasma sub-pool
     pf_b_conc  <- pf_p_conc * kp_b_pf                     # nM in brain
     pf_r_conc  <- pf_p_conc * kp_r_pf                     # nM in ROB
     pf_m_conc  <- pf_p_conc * kp_m_pf                     # nM in MEC
@@ -597,11 +662,11 @@ Benson_2014_PF04457845_qsp <- function() {
     #    reverse (slag2_<c>). den_<c> = 1 + slag1_<c> + slag2_<c>.
     # =====================================================================
     slag1_brain <- nape_brain/km_na_pe + nope_brain/km_no_pe + nppe_brain/km_np_pe + nlpe_brain/km_nl_pe + nspe_brain/km_ns_pe
-    slag2_brain <- aea_brain/ki_a + oea_brain/ki_o + pea_brain/ki_p + lea_brain/ki_l + sea_brain/ki_s
+    slag2_brain <- aea_brain/ki_pld_aea + oea_brain/ki_pld_oea + pea_brain/ki_pld_pea + lea_brain/ki_pld_lea + sea_brain/ki_pld_sea
     den_brain   <- 1 + slag1_brain + slag2_brain
 
     slag1_rob   <- nape_rob/km_na_pe + nope_rob/km_no_pe + nppe_rob/km_np_pe + nlpe_rob/km_nl_pe + nspe_rob/km_ns_pe
-    slag2_rob   <- aea_rob/ki_a + oea_rob/ki_o + pea_rob/ki_p + lea_rob/ki_l + sea_rob/ki_s
+    slag2_rob   <- aea_rob/ki_pld_aea + oea_rob/ki_pld_oea + pea_rob/ki_pld_pea + lea_rob/ki_pld_lea + sea_rob/ki_pld_sea
     den_rob     <- 1 + slag1_rob + slag2_rob
 
     # =====================================================================
@@ -630,11 +695,11 @@ Benson_2014_PF04457845_qsp <- function() {
     v_s_degr_brain <- v_brain * faah_brain * kcat_faah * a_faah_s * sea_brain / (km_faah_s * faah_d_brain)
 
     # ---- BRAIN: NAPE synthesis by N-acyltransferase
-    v_nape_syn_brain <- v_brain * vmax_nat * p_a * a_nat_a * b_nat_brain
-    v_nope_syn_brain <- v_brain * vmax_nat * p_o * a_nat_o * b_nat_brain
-    v_nppe_syn_brain <- v_brain * vmax_nat * p_p * a_nat_p * b_nat_brain
-    v_nlpe_syn_brain <- v_brain * vmax_nat * p_l * a_nat_l * b_nat_brain
-    v_nspe_syn_brain <- v_brain * vmax_nat * p_s * a_nat_s * b_nat_brain
+    v_nape_syn_brain <- v_brain * vmax_nat * f_precursor_aea * a_nat_a * b_nat_brain
+    v_nope_syn_brain <- v_brain * vmax_nat * f_precursor_oea * a_nat_o * b_nat_brain
+    v_nppe_syn_brain <- v_brain * vmax_nat * f_precursor_pea * a_nat_p * b_nat_brain
+    v_nlpe_syn_brain <- v_brain * vmax_nat * f_precursor_lea * a_nat_l * b_nat_brain
+    v_nspe_syn_brain <- v_brain * vmax_nat * f_precursor_sea * a_nat_s * b_nat_brain
 
     # ---- BRAIN: PLD hydrolysis of NAPEs into ethanolamides
     v_a_syn_brain <- v_brain * pld_brain * k_na_pe * nape_brain / km_na_pe / den_brain
@@ -664,11 +729,11 @@ Benson_2014_PF04457845_qsp <- function() {
     v_s_degr_rob <- v_rest * faah_rob * kcat_faah * a_faah_s * sea_rob / (km_faah_s * faah_d_rob)
 
     # ---- ROB: NAPE synthesis (uses composite c_nat_rob rather than a single tissue factor)
-    v_nape_syn_rob <- vmax_nat * p_a * a_nat_a * c_nat_rob
-    v_nope_syn_rob <- vmax_nat * p_o * a_nat_o * c_nat_rob
-    v_nppe_syn_rob <- vmax_nat * p_p * a_nat_p * c_nat_rob
-    v_nlpe_syn_rob <- vmax_nat * p_l * a_nat_l * c_nat_rob
-    v_nspe_syn_rob <- vmax_nat * p_s * a_nat_s * c_nat_rob
+    v_nape_syn_rob <- vmax_nat * f_precursor_aea * a_nat_a * c_nat_rob
+    v_nope_syn_rob <- vmax_nat * f_precursor_oea * a_nat_o * c_nat_rob
+    v_nppe_syn_rob <- vmax_nat * f_precursor_pea * a_nat_p * c_nat_rob
+    v_nlpe_syn_rob <- vmax_nat * f_precursor_lea * a_nat_l * c_nat_rob
+    v_nspe_syn_rob <- vmax_nat * f_precursor_sea * a_nat_s * c_nat_rob
 
     # ---- ROB: PLD hydrolysis
     v_a_syn_rob <- v_rest * pld_rob * k_na_pe * nape_rob / km_na_pe / den_rob
@@ -851,10 +916,10 @@ Benson_2014_PF04457845_qsp <- function() {
     # =====================================================================
     Cc       <- 1e-3 * pf_p_amt / vss_pf                                       # ng/mL
     Cc_AEA   <- 1e-3 * aea_plasma * mw_aea                                        # ng/mL from nM * g/mol
-    Cc_OEA   <- 1e-3 * oea_plasma * m_o
+    Cc_OEA   <- 1e-3 * oea_plasma * mw_oea
     Cc_PEA   <- 1e-3 * pea_plasma * mw_pea
-    Cc_LEA   <- 1e-3 * lea_plasma * m_l
-    Cc_SEA   <- 1e-3 * sea_plasma * m_s
+    Cc_LEA   <- 1e-3 * lea_plasma * mw_lea
+    Cc_SEA   <- 1e-3 * sea_plasma * mw_sea
     FAAHact  <- faah_rob / (faah_rob + faahinh_rob)                            # fraction
     CB1occ   <- (aea_brain / kd_cb1_a) / (1 + aea_brain / kd_cb1_a)            # fraction
 

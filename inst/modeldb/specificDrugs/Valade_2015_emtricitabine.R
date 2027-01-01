@@ -21,7 +21,7 @@ Valade_2015_emtricitabine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 113 mL/min (population median, Valade 2015 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 14.8 * (CRCL / 113)^0.178.",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 113 mL/min (population median, Valade 2015 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 14.8 * (CRCL / 113)^0.178.",
       source_name = "CLCR"
     )
   )
@@ -89,12 +89,12 @@ Valade_2015_emtricitabine <- function() {
     # used by existing nlmixr2lib effect-compartment models (Park 2001, Berges
     # 2015, Przybylowski 2015). Paper notation preserved (lk1e, lke1) to keep
     # the model readable side-by-side with Valade 2015 Table 2 and Eq. 4.
-    lk1e <- log(0.341);       label("Blood-plasma-to-seminal-plasma transfer rate constant k1e (1/h)") # Valade 2015 Table 2: k1e = 0.341 1/h (RSE 28%)
-    lke1 <- log(0.113);       label("Seminal-plasma elimination rate constant ke1 (1/h)")             # Valade 2015 Table 2: ke1 = 0.113 1/h (RSE 27%)
+    lkin_effect <- log(0.341);       label("Blood-plasma-to-seminal-plasma transfer rate constant k1e (1/h)") # Valade 2015 Table 2: k1e = 0.341 1/h (RSE 28%)
+    lkel_seminal_plasma <- log(0.113);       label("Seminal-plasma elimination rate constant ke1 (1/h)")             # Valade 2015 Table 2: ke1 = 0.113 1/h (RSE 27%)
 
     # Covariate effect: power-scaling of CL/F on CRCL with reference 113 mL/min
     # (Valade 2015 final covariate submodel for BP PK).
-    e_crcl_cl <- 0.178; label("Power-scaling exponent of CRCL on CL/F (unitless)") # Valade 2015 Table 2: beta_CLCR on CL/F = 0.178 (RSE 35%); CL/F = 14.8 * (CRCL/113)^0.178
+    cov_crcl_cl <- 0.178; label("Power-scaling exponent of CRCL on CL/F (unitless)") # Valade 2015 Table 2: beta_CLCR on CL/F = 0.178 (RSE 35%); CL/F = 14.8 * (CRCL/113)^0.178
 
     # Inter-individual variability (Valade 2015 Table 2; exponential IIV in
     # Monolix 4.1.4 with reported omega = SD on the log scale). The text
@@ -103,7 +103,7 @@ Valade_2015_emtricitabine <- function() {
     # under the small-omega approximation CV ~ omega (exact log-normal
     # CV = sqrt(exp(omega^2) - 1) gives 57.5 percent at omega = 0.533).
     etalcl  ~ 0.065025  # Valade 2015 Table 2: omega_CL/F = 0.255 -> variance = 0.255^2 = 0.065025; RSE 12%
-    etalk1e ~ 0.284089  # Valade 2015 Table 2: omega_k1e  = 0.533 -> variance = 0.533^2 = 0.284089; RSE 10%
+    etalkin_effect ~ 0.284089  # Valade 2015 Table 2: omega_k1e  = 0.533 -> variance = 0.533^2 = 0.284089; RSE 10%
 
     # Residual error: proportional error model on BP (Cc) and SP (Cseminal)
     # observations (Valade 2015 Results: "Residual variabilities for both blood
@@ -117,12 +117,12 @@ Valade_2015_emtricitabine <- function() {
   model({
     # Individual PK parameters
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (CRCL / 113)^e_crcl_cl
+    cl  <- exp(lcl + etalcl) * (CRCL / 113)^cov_crcl_cl
     vc  <- exp(lvc)
     q   <- exp(lq)
     vp  <- exp(lvp)
-    k1e <- exp(lk1e + etalk1e)
-    ke1 <- exp(lke1)
+    kin_effect <- exp(lkin_effect + etalkin_effect)
+    kel_seminal_plasma <- exp(lkel_seminal_plasma)
 
     # Micro-rate constants (Valade 2015 Eq. notation: k10 = CL/Vc, k12 = Q/Vc,
     # k21 = Q/Vp)
@@ -140,7 +140,7 @@ Valade_2015_emtricitabine <- function() {
     # (the effect-compartment state) as the FTC concentration in seminal
     # plasma (negligible volume), so the state is parameterised in concentration
     # units directly: dAe/dt = k1e * (A(2)/Vc) - ke1 * Ae.
-    d/dt(effect)      <-  k1e * (central / vc) - ke1 * effect
+    d/dt(effect)      <-  kin_effect * (central / vc) - kel_seminal_plasma * effect
 
     # Observations. Cc is the blood-plasma concentration (mg/L: dose mg / Vc L);
     # Cseminal is the seminal-plasma concentration (already in mg/L because

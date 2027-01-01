@@ -89,11 +89,11 @@ one per depot; `f()` splits it.
 | `lvp` (Vp/F) | log(80.3) L | Table 5 |
 | `lq2` (CLD2/F) | log(2030) L/h | Table 5 |
 | `lvp2` (Vp2/F) | log(1070) L | Table 5 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Results ("expected allometric exponents of 1 and 0.75"); supplement `DIFFEQ` |
-| `lka_f1`, `lka2_f1`, `lka3_f1` | log(1.15), log(0.77), log(0.07) 1/h | Table 4, formulation 1 (kaINHD1c, kaINHD1p, kaINHGD1) |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Results ("expected allometric exponents of 1 and 0.75"); supplement `DIFFEQ` |
+| `lka_f1`, `lka_depot2_f1`, `lka_depot3_f1` | log(1.15), log(0.77), log(0.07) 1/h | Table 4, formulation 1 (kaINHD1c, kaINHD1p, kaINHGD1) |
 | `lfdepot_f1`, `lfdepot2_f1` | log(0.134), log(0.119) | Table 4, formulation 1, % systemic exposure due to central / peripheral lung |
 | `ltlag_f1`, `ltlag2_f1`, `ltlag3_f1` | log(0.04), log(0.17), log(0.60) h | Table 4, formulation 1 (TlagD1c, TlagD1p, TlagGD1) |
-| `lka_f2`, `lka2_f2`, `lka3_f2` | log(0.76), log(0.59), log(0.07) 1/h | Table 4, formulation 2 |
+| `lka_f2`, `lka_depot2_f2`, `lka_depot3_f2` | log(0.76), log(0.59), log(0.07) 1/h | Table 4, formulation 2 |
 | `lfdepot_f2`, `lfdepot2_f2` | log(0.200), log(0.147) | Table 4, formulation 2 |
 | `ltlag_f2`, `ltlag2_f2`, `ltlag3_f2` | log(0.04), log(0.14), log(0.37) h | Table 4, formulation 2 |
 | `lfrel` | log(1.02) | Table 4 (Frel) |

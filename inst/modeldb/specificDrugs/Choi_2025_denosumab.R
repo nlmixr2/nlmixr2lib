@@ -109,7 +109,7 @@ Choi_2025_denosumab <- function() {
       specimen = "serum",
       verified = TRUE
     ),
-    total_target = list(
+    target_total = list(
       analyte = "RANKL",
       units = "nmol/L",
       specimen = "serum",
@@ -155,39 +155,39 @@ Choi_2025_denosumab <- function() {
     # Reference level is the postmenopausal-osteoporosis patient (DIS_HEALTHY = 0).
     lka <- log(0.0078)
     label("First-order subcutaneous absorption rate constant in patients (1/h)")  # Table 3, "ka_PMO" = 0.0078 1/h [4.96% RSE]
-    e_healthy_ka <- 0.5849336
+    cov_healthy_ka <- 0.5849336
     label("Effect of healthy-volunteer status on ka, log-scale (unitless)")  # Table 3: ka(HV) 0.014 / ka_PMO 0.0078 = 1.795; Results 3.1 quotes the reciprocal ratio as 0.55
 
     # ---- Distribution (Choi 2025 Table 3) -------------------------------
     lvc <- log(1.58)
     label("Apparent central volume of distribution at 64 kg (L)")  # Table 3, "VC/F" = 1.58 L [4.30% RSE]
-    e_wt_vc <- 1.50
+    cov_wt_vc <- 1.50
     label("Power exponent on (WT/64) for VC/F (unitless)")  # Table 3, "Covariate effect (theta) of body weight on VC/F" = 1.50 [13.78% RSE]
     lvp <- log(6.06)
     label("Apparent peripheral volume of distribution at 64 kg (L)")  # Table 3, "VP/F" = 6.06 L [1.20% RSE]
-    e_wt_vp <- 0.52
+    cov_wt_vp <- 0.52
     label("Power exponent on (WT/64) for VP/F (unitless)")  # Table 3, "Covariate effect (theta) of body weight on VP/F" = 0.52 [11.25% RSE]
     lq <- log(0.20)
     label("Apparent inter-compartmental clearance in patients (L/h)")  # Table 3, "Q/F_PMO" = 0.20 L/h [20.22% RSE]
-    e_healthy_q <- 1.731656
+    cov_healthy_q <- 1.731656
     label("Effect of healthy-volunteer status on Q/F, log-scale (unitless)")  # Table 3: Q/F(HV) 1.13 / Q/F_PMO 0.20 = 5.65; Results 3.1 quotes the reciprocal ratio as 0.18
 
     # ---- Linear elimination (Choi 2025 Table 3) -------------------------
     lcl <- log(0.006)
     label("Apparent linear clearance in Caucasian subjects at 64 kg (L/h)")  # Table 3, "CL/F in Caucasian" = 0.006 L/h [1.46% RSE]
-    e_wt_cl <- 0.93
+    cov_wt_cl <- 0.93
     label("Power exponent on (WT/64) for CL/F (unitless)")  # Table 3, "Covariate effect (theta) of body weight on CL/F" = 0.93 [7.98% RSE]
-    e_black_cl <- 0.1397619
+    cov_black_cl <- 0.1397619
     label("Effect of Black race on CL/F, log-scale (unitless)")  # Table 3: CL/F Black 0.0069 / Caucasian 0.006 = 1.15; Results 3.1 quotes 1.14
-    e_asian_cl <- 0.2097205
+    cov_asian_cl <- 0.2097205
     label("Effect of Asian race on CL/F, log-scale (unitless)")  # Table 3: CL/F Asian 0.0074 / Caucasian 0.006 = 1.233; Results 3.1 quotes 1.22
-    e_sb16_cl <- -0.001801622
+    cov_sb16_cl <- -0.001801622
     label("Effect of SB16 biosimilar treatment on CL/F, log-scale (unitless)")  # Results 3.3: "implemented CL/F ratio of SB16 to DEN was 0.9982"; log(0.9982)
 
     # ---- Target (RANKL) turnover and QSS binding (Choi 2025 Table 3) ----
     lrbase_target <- log(15.23)
     label("Baseline total target (RANKL) concentration in patients (nmol/L)")  # Table 3, "R0_PMO" = 15.23 nmol/L [12.78% RSE]
-    e_healthy_rbase_target <- -2.74347
+    cov_healthy_rbase_target <- -2.74347
     label("Effect of healthy-volunteer status on baseline RANKL, log-scale (unitless)")  # Table 3: R0(HV) 0.98 / R0_PMO 15.23 = 0.0644; Results 3.1 quotes the reciprocal ratio as 15.49
     lksyn <- log(0.01)
     label("Zero-order target (RANKL) synthesis rate constant (nmol/L/h)")  # Table 3, "ksyn" = 0.01 1/h [2.86% RSE]; see model() for the ksyn/kdeg unit note
@@ -240,14 +240,14 @@ Choi_2025_denosumab <- function() {
     #    Continuous covariates enter as normalised power terms centred on the
     #    64 kg reference printed in Choi 2025 Table 3 (Eq 14); categorical
     #    covariates enter exponentially (Eq 15).
-    ka <- exp(lka + e_healthy_ka * DIS_HEALTHY + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 64)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 64)^e_wt_vp
-    q <- exp(lq + e_healthy_q * DIS_HEALTHY + etalq)
+    ka <- exp(lka + cov_healthy_ka * DIS_HEALTHY + etalka)
+    vc <- exp(lvc + etalvc) * (WT / 64)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 64)^cov_wt_vp
+    q <- exp(lq + cov_healthy_q * DIS_HEALTHY + etalq)
     cl <- exp(
-      lcl + e_black_cl * RACE_BLACK + e_asian_cl * RACE_ASIAN +
-        e_sb16_cl * TRT_SB16 + etalcl
-    ) * (WT / 64)^e_wt_cl
+      lcl + cov_black_cl * RACE_BLACK + cov_asian_cl * RACE_ASIAN +
+        cov_sb16_cl * TRT_SB16 + etalcl
+    ) * (WT / 64)^cov_wt_cl
 
     # 2. Target-turnover and QSS binding parameters.
     #    Choi 2025 Eq 7 fixes the pre-dose target steady state as
@@ -256,7 +256,7 @@ Choi_2025_denosumab <- function() {
     #    with units of 1/h, but Eq 4 adds ksyn to a concentration derivative and
     #    Eq 7 divides it by a first-order rate constant, so ksyn is a zero-order
     #    synthesis rate in nmol/L/h; the printed unit is a typographical slip.
-    rbase_target <- exp(lrbase_target + e_healthy_rbase_target * DIS_HEALTHY + etalrbase_target)
+    rbase_target <- exp(lrbase_target + cov_healthy_rbase_target * DIS_HEALTHY + etalrbase_target)
     ksyn <- exp(lksyn + etalksyn)
     kdeg <- ksyn / rbase_target
     kint <- exp(lkint + etalkint)
@@ -272,7 +272,7 @@ Choi_2025_denosumab <- function() {
 
     # 4. Initial conditions: pre-dose target and BMD turnover are at steady
     #    state and no drug-bound target is present (Choi 2025, Eqs 7 and 9).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
     BMD_LS(0) <- rbase_bmd
 
     # 5. Quasi-steady-state binding in the central compartment.
@@ -280,10 +280,10 @@ Choi_2025_denosumab <- function() {
     #    the ECLIA assay reports and the state Choi 2025 Eq 2 integrates. cfree
     #    is the positive root of the QSS binding quadratic (Eq 6) and complex is
     #    the bound target (Eq 5).
-    ctot <- central / vc
-    qssdisc <- ctot - total_target - kss
-    cfree <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * ctot))
-    complex <- total_target * cfree / (kss + cfree)
+    Cc_total <- central / vc
+    qssdisc <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (qssdisc + sqrt(qssdisc * qssdisc + 4 * kss * Cc_total))
+    complex <- target_total * Cc_unbound / (kss + Cc_unbound)
 
     # 6. ODE system.
     #    Eq 2 is printed with the (CL + Q) * C and Q * Ap/Vp terms lacking the
@@ -293,24 +293,24 @@ Choi_2025_denosumab <- function() {
     #    restores dimensional consistency and reproduces the two-compartment QSS
     #    TMDD form of Gibiansky et al. 2008 that Choi 2025 cite for this model.
     d/dt(depot) <- -ka * depot  # Eq 1
-    d/dt(central) <- ka * depot - (cl + q) * cfree +
+    d/dt(central) <- ka * depot - (cl + q) * Cc_unbound +
       q * (peripheral1 / vp) - kint * complex * vc  # Eq 2 (x VC)
-    d/dt(peripheral1) <- q * (cfree - peripheral1 / vp)  # Eq 3
-    d/dt(total_target) <- ksyn - kdeg * total_target -
+    d/dt(peripheral1) <- q * (Cc_unbound - peripheral1 / vp)  # Eq 3
+    d/dt(target_total) <- ksyn - kdeg * target_total -
       (kint - kdeg) * complex  # Eq 4
 
     # 7. Indirect response: free denosumab inhibits the BMD loss rate constant
     #    through a sigmoid Imax function (Eq 8). max(cfree, 0): past washout,
     #    integration noise can take cfree slightly negative, where the
     #    non-integer power is NaN.
-    cfree_pos <- max(cfree, 0)
+    Cc_pos_unbound <- max(Cc_unbound, 0)
     d/dt(BMD_LS) <- kin -
-      kout * (1 - imax * cfree_pos^hill / (ic50^hill + cfree_pos^hill)) * BMD_LS
+      kout * (1 - imax * Cc_pos_unbound^hill / (ic50^hill + Cc_pos_unbound^hill)) * BMD_LS
 
     # 8. Observations. Cc is the total serum denosumab concentration; BMD_LS is
     #    itself the ODE state, so event-table observation rows use
     #    cmt = "central" for PK and cmt = "BMD_LS" for BMD.
-    Cc <- ctot
+    Cc <- Cc_total
     Cc ~ add(addSd) + prop(propSd)  # Eq 12
     BMD_LS ~ add(addSd_BMD_LS)  # Eq 13
   })

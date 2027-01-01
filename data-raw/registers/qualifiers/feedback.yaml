@@ -1,0 +1,10 @@
+names:
+- feedback
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: feedback.'
+example_models:
+- Boianelli_2016_oseltamivir_coinfection_qsp.R
+- Chen_2014_nab_paclitaxel.R
+- Derippe_2022_ucart19.R
+gloss: process word
+section: Processes

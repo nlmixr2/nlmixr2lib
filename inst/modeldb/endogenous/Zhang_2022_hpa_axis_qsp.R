@@ -53,10 +53,6 @@ Zhang_2022_hpa_axis_qsp <- function() {
     "r_gr_crh",
     "r_gr_gr",
     "r_stress_crh",
-    "sigma_acth",
-    "sigma_cor",
-    "sigma_crh",
-    "sigma_gr",
     "stress0",
     "t_stress_off",
     "t_stress_on",
@@ -179,13 +175,13 @@ Zhang_2022_hpa_axis_qsp <- function() {
     # Steepness sigma of the logistic F(W, sigma). Methods Eq. 2 writes a
     # single sigma; the authors' ODE file uses 2 for CRH, ACTH and cortisol and
     # 5 for GR. Not part of the VP sampling.
-    sigma_crh <- fixed(2)
+    slope_crh <- fixed(2)
     label("Logistic steepness for CRH (unitless)") # Supplementary Table 1, F(W_CRH, 2)
-    sigma_acth <- fixed(2)
+    slope_acth <- fixed(2)
     label("Logistic steepness for ACTH (unitless)") # Supplementary Table 1, F(W_ACTH, 2)
-    sigma_cor <- fixed(2)
+    slope_cor <- fixed(2)
     label("Logistic steepness for cortisol (unitless)") # Supplementary Table 1, F(W_COR, 2)
-    sigma_gr <- fixed(5)
+    slope_gr <- fixed(5)
     label("Logistic steepness for GR (unitless)") # Supplementary Table 1, F(W_GR, 5)
 
     # Stress signal, identical for every VP. Resting level 0.1; from
@@ -229,10 +225,10 @@ Zhang_2022_hpa_axis_qsp <- function() {
 
     # Pseudo-steady states F(W_i, sigma) = 1/(1 + exp(-sigma*W_i)) = expit(sigma*W_i) (Methods
     # Eq. 2).
-    f_crh <- expit(sigma_crh * w_crh)
-    f_acth <- expit(sigma_acth * w_acth)
-    f_cor <- expit(sigma_cor * w_cor)
-    f_gr <- expit(sigma_gr * w_gr)
+    f_crh <- expit(slope_crh * w_crh)
+    f_acth <- expit(slope_acth * w_acth)
+    f_cor <- expit(slope_cor * w_cor)
+    f_gr <- expit(slope_gr * w_gr)
 
     # Standard-form ODEs dX_i/dt = k_i*(F_i - X_i) (Methods Eq. 1).
     # Initial activities are not reported; all start at zero, which puts each

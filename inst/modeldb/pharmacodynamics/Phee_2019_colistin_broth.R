@@ -29,9 +29,10 @@ Phee_2019_colistin_broth <- function() {
 
   ini({
     lkdeg <- log(0.0175); label("First-order loss rate constant of colistin in broth, theta_k (1/h)") # Results, Drug degradation experiments: 0.0175 1/h (RSE 20.9%)
-    # The paper prints no residual error for the concentration model; held at
-    # zero so the model simulates the typical profile only.
-    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported (Methods Eq 1 names a proportional error but gives no value)
+    # Methods: concentrations were natural-log transformed, so the residual is
+    # additive on the log scale. Its value is not printed; held at zero so the
+    # model simulates the typical profile only.
+    expSd <- fixed(0); label("Residual SD on the log scale; not reported (unitless)") # not reported (Methods Eq 1 names the residual, "additive on the log scale", without a value)
   })
 
   model({
@@ -41,6 +42,6 @@ Phee_2019_colistin_broth <- function() {
     d/dt(central) <- -kdeg * central
 
     Cc <- central
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

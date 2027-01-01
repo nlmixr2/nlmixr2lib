@@ -130,8 +130,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # Table 2 QGC = 0.00054/0.00022 (footnote b: adult human)
     fq_heart <- fixed(0.055); label("Heart blood flow; fraction of QC (fraction)") # Table 2 QHC = 0.055 (Monkeys)
     fq_liver <- fixed(0.194); label("Liver blood flow; fraction of QC (fraction)") # Table 2 QLC = 0.194 (Monkeys)
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S2
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S2
+    fq_slow_total <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # Table 2 QSC = 0.24-QFC-QHC; Text S2
+    fq_rich_total <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # Table 2 QRC = 0.76-QLC-QGC-QBC; Text S2
 
     # ---- Tissue volumes (Table 2, Monkeys; Text S2) ----
     fvol_plasma <- fixed(0.0627); label("Plasma volume; fraction of BW (fraction)") # Table 2 VPC = 0.0627 (Monkeys)
@@ -142,18 +142,18 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     fvol_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # Table 2 VGC = 0.0007/0.0027 (footnote b: adult human)
     fvol_heart <- fixed(0.0037); label("Heart volume; fraction of BW (fraction)") # Table 2 VHC = 0.0037 (Monkeys)
     fvol_liver <- fixed(0.03); label("Liver volume; fraction of BW (fraction)") # Table 2 VLC = 0.03 (Monkeys)
-    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2
-    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2
+    fvol_slow_total <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # Table 2 VSC = 0.60-VFC-VHC; Text S2
+    fvol_rich_total <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain volume; fraction of BW (fraction)") # Table 2 VRC = 0.33-VLC-VPC-VGC-VBC; Text S2
     fvol_body <- fixed(0.693); label("Ritalinic acid volume of distribution; monkey body water (L/kg)") # Table 3 VbodyC = 0.693 L/kg (Monkeys)
 
     # ---- Partition coefficients (Table 1; Text S2) ----
-    p_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
-    p_brain <- fixed(6.07); label("Brain:plasma partition coefficient (unitless)") # Table 1 Pbrain = 6.07; Text S2 Pbrain = 6.07
-    p_rich <- fixed(5.66); label("Richly perfused:plasma partition coefficient (unitless)") # Table 1 Prich = 5.66; Text S2 PRich = 5.66
-    p_slow <- fixed(2.47); label("Slowly perfused:plasma partition coefficient (unitless)") # Table 1 Pslow = 2.47; Text S2 PSlow = 2.47
-    p_gonad <- fixed(3.12); label("Gonads:plasma partition coefficient (unitless)") # Table 1 Pgonads = 3.12; Text S2 PGonad = 3.12
-    p_heart <- fixed(2.19); label("Heart:plasma partition coefficient (unitless)") # Table 1 Pheart = 2.19; Text S2 Pheart = 2.19
-    p_liver <- fixed(5.66); label("Liver:plasma partition coefficient (unitless)") # Table 1 Pliver = 5.66; Text S2 PLiver = 5.66
+    kp_fat <- fixed(1.79); label("Fat:plasma partition coefficient (unitless)") # Table 1 Pfat = 1.79; Text S2 PFat = 1.79
+    kp_brain <- fixed(6.07); label("Brain:plasma partition coefficient (unitless)") # Table 1 Pbrain = 6.07; Text S2 Pbrain = 6.07
+    kp_rapidly_perfused <- fixed(5.66); label("Richly perfused:plasma partition coefficient (unitless)") # Table 1 Prich = 5.66; Text S2 PRich = 5.66
+    kp_slowly_perfused <- fixed(2.47); label("Slowly perfused:plasma partition coefficient (unitless)") # Table 1 Pslow = 2.47; Text S2 PSlow = 2.47
+    kp_gonads <- fixed(3.12); label("Gonads:plasma partition coefficient (unitless)") # Table 1 Pgonads = 3.12; Text S2 PGonad = 3.12
+    kp_heart <- fixed(2.19); label("Heart:plasma partition coefficient (unitless)") # Table 1 Pheart = 2.19; Text S2 Pheart = 2.19
+    kp_liver <- fixed(5.66); label("Liver:plasma partition coefficient (unitless)") # Table 1 Pliver = 5.66; Text S2 PLiver = 5.66
 
     # ---- Molecular weights for MPH -> RA conversion (Text S2) ----
     mw <- fixed(233.3062); label("Methylphenidate free-base molecular weight (g/mol)") # Text S2 '220/233.3062'
@@ -164,17 +164,17 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     ge_lc <- fixed(2.34); label("Gastric emptying rate constant, l-MPH (1/h/kg^-0.25)") # Table 3 GElC = 2.34 (Adult Monkeys Oral)
     k3_dc <- fixed(1.293); label("Oral uptake from small intestine to liver, d-MPH (1/h/kg^-0.25)") # Table 3 K3dC = 1.293 (Adult Monkeys Oral)
     k3_lc <- fixed(1.293); label("Oral uptake from small intestine to liver, l-MPH (1/h/kg^-0.25)") # Table 3 K3lC = 1.293 (Adult Monkeys Oral)
-    k5_dc <- fixed(1.05); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 1.05 (Adult Monkeys Oral; 25x adult human)
-    k5_lc <- fixed(35.65); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 35.65 (Adult Monkeys Oral; 25x adult human; Figure 7 caption)
-    f_hydrol_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Adult Monkeys Oral)
+    kdeg_gut_dexmethylphenidate <- fixed(1.05); label("Gut metabolism rate constant, d-MPH (1/h/kg^0.75)") # Table 3 K5dC = 1.05 (Adult Monkeys Oral; 25x adult human)
+    kdeg_gut_levomethylphenidate <- fixed(35.65); label("Gut metabolism rate constant, l-MPH (1/h/kg^0.75)") # Table 3 K5lC = 35.65 (Adult Monkeys Oral; 25x adult human; Figure 7 caption)
+    f_hydrolysis_gut <- fixed(0.8); label("Fraction of gut metabolism undergoing hydrolysis to RA (fraction)") # Table 3 F = 0.8 (Adult Monkeys Oral)
     km_liver_d <- fixed(27600); label("Hepatic hydrolysis Km, d-MPH (ug/L)") # Table 3 Kmliverd = 27,600
     km_liver_l <- fixed(10172); label("Hepatic hydrolysis Km, l-MPH (ug/L)") # Table 3 Kmliverl = 10,172
     vmax_liver_dc <- fixed(38000); label("Hepatic hydrolysis Vmax, d-MPH (ug/h/kg^0.75)") # Table 3 VmaxliverdC = 38,000 (Adult Monkeys)
     vmax_liver_lc <- fixed(90000); label("Hepatic hydrolysis Vmax, l-MPH (ug/h/kg^0.75)") # Table 3 VmaxliverlC = 90,000 (Adult Monkeys)
     kmet_dc <- fixed(0.7); label("Hepatic oxidation clearance, d-MPH (L/h/kg^0.75)") # Table 3 KmetdC = 0.7 (Adult Monkeys)
     kmet_lc <- fixed(0.7); label("Hepatic oxidation clearance, l-MPH (L/h/kg^0.75)") # Table 3 KmetlC = 0.7 (Adult Monkeys)
-    ku_ra_dc <- fixed(0.305); label("Urinary excretion clearance, d-RA (L/h/kg^0.75)") # Table 3 Ku_RAdC = 0.305 (Adult Monkeys)
-    ku_ra_lc <- fixed(0.168); label("Urinary excretion clearance, l-RA (L/h/kg^0.75)") # Table 3 Ku_RAlC = 0.168 (Adult Monkeys)
+    cl_renal_ra_dc <- fixed(0.305); label("Urinary excretion clearance, d-RA (L/h/kg^0.75)") # Table 3 Ku_RAdC = 0.305 (Adult Monkeys)
+    cl_renal_ra_lc <- fixed(0.168); label("Urinary excretion clearance, l-RA (L/h/kg^0.75)") # Table 3 Ku_RAlC = 0.168 (Adult Monkeys)
 
     # ---- Residual error (not reported; deterministic PBPK model) ----
     propSd_d <- fixed(0); label("Proportional residual error, d-MPH plasma; not reported (fraction)") # not reported
@@ -193,8 +193,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     qgonad <- (fq_gonad * (1 - SEXF) + fq_gonad_f * SEXF) * qc
     qliver <- fq_liver * qc
     qheart <- fq_heart * qc
-    qslow <- fq_slow_tot * qc - qfat - qheart
-    qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slow_total * qc - qfat - qheart
+    qrich <- fq_rich_total * qc - qliver - qgonad - qbrain
 
     vliver <- fvol_liver * WT
     vfat <- (fvol_fat * (1 - SEXF) + fvol_fat_f * SEXF) * WT
@@ -202,8 +202,8 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     vplasma <- fvol_plasma * WT
     vbrain <- fvol_brain * WT
     vheart <- fvol_heart * WT
-    vslow <- fvol_slow_tot * WT - vfat - vheart
-    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain
+    vslow <- fvol_slow_total * WT - vfat - vheart
+    vrich <- fvol_rich_total * WT - vliver - vplasma - vgonad - vbrain
     vbody <- fvol_body * WT
 
     # ---- Scaled kinetic parameters (Text S2 DERIVATIVE block) ----
@@ -211,36 +211,36 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     ge_l <- ge_lc / bw025
     k3_d <- k3_dc / bw025
     k3_l <- k3_lc / bw025
-    k5_d <- k5_dc * bw075
-    k5_l <- k5_lc * bw075
+    k5_d <- kdeg_gut_dexmethylphenidate * bw075
+    k5_l <- kdeg_gut_levomethylphenidate * bw075
     vmax_liver_d <- vmax_liver_dc * bw075
     vmax_liver_l <- vmax_liver_lc * bw075
-    ku_ra_d <- ku_ra_dc * bw075
-    ku_ra_l <- ku_ra_lc * bw075
+    ku_ra_d <- cl_renal_ra_dc * bw075
+    ku_ra_l <- cl_renal_ra_lc * bw075
     kmet_d <- kmet_dc * bw075
     kmet_l <- kmet_lc * bw075
 
     # ---- Arterial plasma and tissue venous concentrations (ug/L = ng/mL) ----
     ca_d <- central_d / vplasma
-    cv_liver_d <- liver_d / (vliver * p_liver)
-    cv_fat_d <- adipose_d / (vfat * p_fat)
-    cv_gonad_d <- gonads_d / (vgonad * p_gonad)
-    cv_brain_d <- brain_d / (vbrain * p_brain)
-    cv_rich_d <- a_rapidly_perfused_d / (vrich * p_rich)
-    cv_slow_d <- a_slowly_perfused_d / (vslow * p_slow)
-    cv_heart_d <- heart_d / (vheart * p_heart)
+    cv_liver_d <- liver_d / (vliver * kp_liver)
+    cv_fat_d <- adipose_d / (vfat * kp_fat)
+    cv_gonad_d <- gonads_d / (vgonad * kp_gonads)
+    cv_brain_d <- brain_d / (vbrain * kp_brain)
+    cv_rich_d <- a_rapidly_perfused_d / (vrich * kp_rapidly_perfused)
+    cv_slow_d <- a_slowly_perfused_d / (vslow * kp_slowly_perfused)
+    cv_heart_d <- heart_d / (vheart * kp_heart)
     cv_d <- (cv_liver_d * qliver + cv_fat_d * qfat + cv_rich_d * qrich +
       cv_slow_d * qslow + cv_gonad_d * qgonad + cv_brain_d * qbrain +
       cv_heart_d * qheart) / qc
 
     ca_l <- central_l / vplasma
-    cv_liver_l <- liver_l / (vliver * p_liver)
-    cv_fat_l <- adipose_l / (vfat * p_fat)
-    cv_gonad_l <- gonads_l / (vgonad * p_gonad)
-    cv_brain_l <- brain_l / (vbrain * p_brain)
-    cv_rich_l <- a_rapidly_perfused_l / (vrich * p_rich)
-    cv_slow_l <- a_slowly_perfused_l / (vslow * p_slow)
-    cv_heart_l <- heart_l / (vheart * p_heart)
+    cv_liver_l <- liver_l / (vliver * kp_liver)
+    cv_fat_l <- adipose_l / (vfat * kp_fat)
+    cv_gonad_l <- gonads_l / (vgonad * kp_gonads)
+    cv_brain_l <- brain_l / (vbrain * kp_brain)
+    cv_rich_l <- a_rapidly_perfused_l / (vrich * kp_rapidly_perfused)
+    cv_slow_l <- a_slowly_perfused_l / (vslow * kp_slowly_perfused)
+    cv_heart_l <- heart_l / (vheart * kp_heart)
     cv_l <- (cv_liver_l * qliver + cv_fat_l * qfat + cv_rich_l * qrich +
       cv_slow_l * qslow + cv_gonad_l * qgonad + cv_brain_l * qbrain +
       cv_heart_l * qheart) / qc
@@ -266,7 +266,7 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     # ---- d-RA ODEs (Text S2) ----
     c_ra_d <- central_ra_d / vbody
     rur_ra_d <- ku_ra_d * c_ra_d
-    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrol_gut) * (mw_ra / mw) - rur_ra_d
+    d/dt(central_ra_d) <- (rmet_hyd_d + rx_d * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_d
     d/dt(urine_ra_d) <- rur_ra_d
 
     # ---- l-MPH ODEs (Text S2) ----
@@ -290,7 +290,7 @@ Yang_2014_methylphenidate_monkey_adult_pbpk <- function() {
     # ---- l-RA ODEs (Text S2) ----
     c_ra_l <- central_ra_l / vbody
     rur_ra_l <- ku_ra_l * c_ra_l
-    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrol_gut) * (mw_ra / mw) - rur_ra_l
+    d/dt(central_ra_l) <- (rmet_hyd_l + rx_l * f_hydrolysis_gut) * (mw_ra / mw) - rur_ra_l
     d/dt(urine_ra_l) <- rur_ra_l
 
     # ---- Outputs: mixed venous MPH plasma and systemic RA concentrations (ng/mL) ----

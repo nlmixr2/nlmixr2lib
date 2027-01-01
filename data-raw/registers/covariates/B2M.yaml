@@ -11,6 +11,9 @@ description: Serum beta-2-microglobulin concentration. Low-molecular-weight (~12
 example_models:
 - Fau_2020_isatuximab.R
 - Ide_2022_elotuzumab.R
+- Cheng_2022_pomalidomide_mm003_pfs.R
+- Cheng_2022_pomalidomide_mm007_pfs.R
+- Cheng_2022_lenalidomide_mm009_pfs.R
 notes: 'Reference: used with power scaling `(B2M / ref)^exponent`. Reference values
   observed: 3.90 mg/L (Fau 2020 multiple-myeloma cohort median). In multiple myeloma
   B2M is part of the International Staging System (ISS); in routine PK analyses it

@@ -1,0 +1,528 @@
+---
+title: "Nirmatrelvir in vitro SARS-CoV-2 viral dynamics (Liu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nirmatrelvir in vitro SARS-CoV-2 viral dynamics (Liu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Liu_2024_nirmatrelvir_invitro"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Liu_2024_nirmatrelvir_invitro"))$description`
+* Abstract: [PAGE 32 (2024) Abstr 11227](https://www.page-meeting.org/?abstract=11227)
+
+# Experimental system and population
+
+Liu et al. (2024) characterized SARS-CoV-2 viral dynamics under static
+nirmatrelvir exposure in an *in vitro* monolayer infection assay using
+ACE2-expressing A549 human lung epithelial cells (ACE2-A549). Six-well plates
+seeded with $2 \times 10^6$ cells were inoculated at a multiplicity of
+infection (MOI) of 0.03 for 1 hour, washed, and refilled with tissue culture
+medium containing either no drug (control) or one of five static nirmatrelvir
+concentrations (0.004, 0.0156, 0.0625, 0.25, and 1 ug/mL). Viral supernatants
+were collected over 4 days and infectious viral titres were quantified by
+plaque assay on Vero E6 cells in plaque-forming units per millilitre (PFU/mL).
+Delayed therapy initiation (starting on day 1 onwards versus day 0) was also
+evaluated experimentally.
+
+The viral-dynamic model was fitted in `nlmixr2` using FOCEi with an additive
+residual error model. First, the four kinetic parameters of a target-cell-limited
+(TCL) model ($\beta$, $\delta$, $\rho$, and $c$) were estimated from the
+untreated control data; then $\delta$ and $c$ were fixed to their control-group
+estimates while fitting the sigmoidal $E_{\max}$ drug effect inhibiting viral
+production $\rho$.
+
+The same metadata is available programmatically from the model object via
+`rxode2::rxode(readModelDb("Liu_2024_nirmatrelvir_invitro"))$population`.
+
+# Source trace and dimensional analysis
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Liu_2024_nirmatrelvir_invitro.R`.
+The table below collects every model parameter and structural equation together
+with its exact location in PAGE 32 (2024) Abstr 11227.
+
+| Equation / parameter | Value (RSE%) | Units | Source location |
+|---|---|---|---|
+| `lkinfect` ($\beta$) | `log(4.62e-8)` (1.28%) | 1/(PFU*day) | Results: "beta = 4.62x10^-8 (1.28%) PFU^-1/day" |
+| `lkdeath_infected` ($\delta$) | `fixed(log(8))` (fix) | 1/day | Results: "delta = 8 day^-1 (fix)"; Methods: fixed to control-group estimate |
+| `lkel_virus` ($c$) | `fixed(log(3.46))` (fix) | 1/day | Results: "c = 3.46 day^-1 (fix)"; Methods: fixed to control-group estimate |
+| `lprod_virus` ($\rho$) | `log(980)` (2.81%) | PFU/cell/day | Results: "rho = 980 (2.81%) PFU/cell/day" |
+| `lemax` ($E_{\max}$) | `log(0.712)` (42.2%) | fraction | Results: "Emax = 0.712 (42.2%)" |
+| `hill` ($h$) | `1.47` (137%) | unitless | Results: "hill coefficient = 1.47 (137%)" |
+| `lec50` ($EC_{50}$) | `log(0.039)` (11.8%) | ug/mL | Results: "EC50 = 0.039 (11.8%) ug/mL" |
+| `target0` ($T_0$) | `fixed(2e6)` | cells | Methods: "2 x 10^6 cells were inoculated" (inferred; see Assumptions) |
+| `virus0` ($V_0$) | `fixed(6e4)` | PFU | Methods: 2e6 cells x MOI 0.03 = 6e4 PFU (inferred; see Assumptions) |
+| `addSd` | `fixed(0)` | log10 PFU/mL | Methods: "An additive residual error model was applied"; value unreported |
+| `eff` | $E_{\max} C^h / (EC_{50}^h + C^h)$ | fraction | Methods: $E_{\max}$ model inhibiting viral production $\rho$ |
+| `d/dt(target)` | $-\beta T V$ | cells/day | Methods: target-cell-limited (TCL) model citing Zhang et al. (2023) |
+| `d/dt(infected)` | $\beta T V - \delta I$ | cells/day | Methods: target-cell-limited (TCL) model citing Zhang et al. (2023) |
+| `d/dt(virus)` | $(1 - \text{eff}) \rho I - c V$ | PFU/day | Methods: TCL model with $E_{\max}$ inhibition of $\rho$ |
+
+## Dimensional analysis
+
+Because this is a mechanistic ODE system without PK dosing, PKNCA is not the
+appropriate validation check; instead, we verify dimensional consistency of
+every ODE term and derived rate, disease-free equilibrium hold, reproduction
+number ($R_0$ and $R_{\text{eff}}$), concentration-response profiles, and the
+effect of therapy delay.
+
+| State / derived quantity | Expression | Term-by-term units | Resulting units |
+|---|---|---|---|
+| `eff` | `emax * C^hill / (ec50^hill + C^hill)` | `fraction * (ug/mL)^h / (ug/mL)^h` | `fraction` (unitless) |
+| `d/dt(target)` | `-beta * target * virus` | `(1/(PFU*day)) * cells * PFU` | `cells/day` |
+| `d/dt(infected)` | `beta * target * virus - delta * infected` | `cells/day - (1/day) * cells` | `cells/day` |
+| `d/dt(virus)` | `(1 - eff) * p_virus * infected - kel_virus * virus` | `1 * (PFU/cell/day) * cells - (1/day) * PFU` | `PFU/day` |
+| $R_0$ | `beta * target0 * p_virus / (delta * kel_virus)` | `(1/(PFU*day)) * cells * (PFU/cell/day) / (1/day^2)` | `unitless` |
+
+Every ODE right-hand side matches `[state units] / [time units]` exactly when
+`target` and `infected` are in `cells` and `virus` is in `PFU` (numerically
+equivalent to `PFU/mL` at a 1 mL effective reference volume; see Assumptions).
+
+# Mechanistic validation
+
+## Disease-free equilibrium and basic reproduction number
+
+In the absence of virus ($V(0) = 0, I(0) = 0$), the uninfected monolayer
+$T(0) = 2 \times 10^6$ cells is an exact steady state. With an initial inoculum,
+initial viral expansion occurs if and only if the effective reproduction number
+$R_{\text{eff}}(C) = (1 - \text{eff}(C)) R_0 > 1$, where
+$R_0 = \beta T_0 \rho / (\delta c)$.
+
+```{r equilibrium-and-r0}
+mod <- readModelDb("Liu_2024_nirmatrelvir_invitro")
+ui <- rxode2::rxode(mod)
+
+# 1. Disease-free equilibrium hold (virus0 = 0, infected(0) = 0)
+ev_dfe <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 4, by = 0.25),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "virus",
+  CONC_NIRMATRELVIR_UGML = 0
+)
+
+sim_dfe <- rxode2::rxSolve(
+  ui,
+  events = ev_dfe,
+  params = c(virus0 = 0),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_dfe$target),
+  !anyNA(sim_dfe$infected),
+  !anyNA(sim_dfe$virus),
+  max(abs(sim_dfe$target - 2e6)) < 1e-6,
+  max(abs(sim_dfe$infected)) < 1e-9,
+  max(abs(sim_dfe$virus)) < 1e-9
+)
+
+# 2. Analytic R0 and concentration-dependent R_eff
+beta_val <- 4.62e-8
+delta_val <- 8
+c_val <- 3.46
+rho_val <- 980
+emax_val <- 0.712
+hill_val <- 1.47
+ec50_val <- 0.039
+t0_val <- 2e6
+
+r0_val <- beta_val * t0_val * rho_val / (delta_val * c_val)
+eff_crit <- 1 - 1 / r0_val
+c_crit <- ec50_val * (eff_crit / (emax_val - eff_crit))^(1 / hill_val)
+
+# Verify R0 > 1 in control and R_eff < 1 at Emax (and at 1 ug/mL)
+stopifnot(
+  abs(r0_val - 3.271387) < 1e-4,
+  (1 - emax_val) * r0_val < 1
+)
+
+cat(sprintf(
+  "Basic reproduction number R0 = %.3f; asymptotic R_eff(C -> Inf) = %.3f; critical concentration C_crit (R_eff = 1) = %.3f ug/mL\n",
+  r0_val, (1 - emax_val) * r0_val, c_crit
+))
+```
+
+With $T_0 = 2 \times 10^6$ cells, $R_0 = 3.271$, so infection propagates
+vigorously in the untreated control. At maximal nirmatrelvir inhibition
+($E_{\max} = 0.712$), the asymptotic effective reproduction number drops to
+$(1 - 0.712) \times 3.271 = 0.942 < 1$, crossing the $R_{\text{eff}} = 1$
+threshold at $C_{\text{crit}} \approx 0.48\text{ ug/mL}$.
+
+## Static concentration-response (Day 0 treatment initiation)
+
+We simulate all six experimental arms reported in Liu et al. (2024) Methods
+(control plus 0.004, 0.0156, 0.0625, 0.25, and 1 ug/mL) over the 4-day
+observation window. Because no IIV is reported and `addSd = fixed(0)`, each arm
+yields a deterministic typical-value trajectory.
+
+```{r static-conc-response}
+concs <- c(0, 0.004, 0.0156, 0.0625, 0.25, 1)
+conc_labels <- c(
+  "Control (0 ug/mL)",
+  "0.004 ug/mL",
+  "0.0156 ug/mL",
+  "0.0625 ug/mL",
+  "0.25 ug/mL",
+  "1 ug/mL"
+)
+
+time_grid <- seq(0, 4, by = 0.05)
+
+ev_static <- tibble::tibble(
+  id = seq_along(concs),
+  CONC_NIRMATRELVIR_UGML = concs,
+  treatment = factor(conc_labels, levels = conc_labels)
+) |>
+  tidyr::crossing(time = time_grid) |>
+  dplyr::mutate(
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "virus"
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_static[, c("id", "time", "evid")]))
+
+sim_static <- rxode2::rxSolve(
+  ui,
+  events = ev_static,
+  keep = c("treatment", "CONC_NIRMATRELVIR_UGML"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_static$virus),
+  !anyNA(sim_static$target),
+  !anyNA(sim_static$infected),
+  !anyNA(sim_static$log10_viral_load),
+  all(sim_static$virus >= -1e-6 * max(sim_static$virus)),
+  all(sim_static$target >= -1e-6 * max(sim_static$target)),
+  all(sim_static$target + sim_static$infected <= t0_val * (1 + 1e-6))
+)
+
+summary_static <- sim_static |>
+  dplyr::group_by(treatment, CONC_NIRMATRELVIR_UGML) |>
+  dplyr::summarise(
+    eff_pct = 100 * emax_val * first(CONC_NIRMATRELVIR_UGML)^hill_val /
+      (ec50_val^hill_val + first(CONC_NIRMATRELVIR_UGML)^hill_val),
+    r_eff = (1 - eff_pct / 100) * r0_val,
+    peak_log10 = max(log10_viral_load),
+    t_peak = time[which.max(log10_viral_load)],
+    day4_log10 = log10_viral_load[time == 4],
+    day4_target_pct = 100 * target[time == 4] / t0_val,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    peak_drop_vs_ctrl = peak_log10[CONC_NIRMATRELVIR_UGML == 0] - peak_log10
+  )
+
+# Deterministic mechanistic assertions:
+# 1. Peak viral load decreases monotonically with nirmatrelvir concentration.
+# 2. Target-cell preservation at day 4 increases monotonically with concentration.
+# 3. At 1 ug/mL (R_eff < 1), viral load declines below V0 by day 4.
+stopifnot(
+  all(diff(summary_static$peak_log10) < 0),
+  all(diff(summary_static$day4_target_pct) > 0),
+  summary_static$day4_log10[summary_static$CONC_NIRMATRELVIR_UGML == 1] < log10(6e4)
+)
+
+summary_static |>
+  dplyr::mutate(
+    eff_pct = round(eff_pct, 1),
+    r_eff = round(r_eff, 2),
+    peak_log10 = round(peak_log10, 2),
+    t_peak = round(t_peak, 2),
+    day4_log10 = round(day4_log10, 2),
+    peak_drop_vs_ctrl = round(peak_drop_vs_ctrl, 2),
+    day4_target_pct = round(day4_target_pct, 1)
+  ) |>
+  dplyr::select(
+    treatment, eff_pct, r_eff, peak_log10, t_peak,
+    day4_log10, peak_drop_vs_ctrl, day4_target_pct
+  ) |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Inhibition (%)" = eff_pct,
+    "R_eff" = r_eff,
+    "Peak log10(PFU)" = peak_log10,
+    "Time to peak (day)" = t_peak,
+    "Day 4 log10(PFU)" = day4_log10,
+    "Peak reduction vs control (log10)" = peak_drop_vs_ctrl,
+    "Uninfected cells at day 4 (%)" = day4_target_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated static concentration-response summary over 4 days (Day 0 initiation)."
+  )
+```
+
+```{r plot-static-profiles}
+p_vl <- ggplot(sim_static, aes(x = time, y = log10_viral_load, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (day)",
+    y = "Viral load (log10 PFU)",
+    colour = "Nirmatrelvir",
+    title = "SARS-CoV-2 viral load under static nirmatrelvir (Day 0 start)",
+    caption = "Typical-value trajectories from Liu 2024 (PAGE 32 Abstr 11227); T0 = 2e6 cells, V0 = 6e4 PFU."
+  ) +
+  theme_bw()
+
+p_vl
+```
+
+```{r plot-target-cells}
+p_tc <- ggplot(sim_static, aes(x = time, y = 100 * target / t0_val, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (day)",
+    y = "Uninfected target cells (% of T0)",
+    colour = "Nirmatrelvir",
+    title = "ACE2-A549 target-cell preservation under static nirmatrelvir",
+    caption = "High concentrations (0.25-1 ug/mL) preserve >98% of susceptible cells over 4 days."
+  ) +
+  theme_bw()
+
+p_tc
+```
+
+## Effect of delayed therapy initiation (Day 0 vs Day 1 vs Day 2)
+
+Liu et al. (2024) emphasize that antiviral efficacy was strongest when
+nirmatrelvir (0.25 or 1 ug/mL) was initiated on day 0, whereas antiviral effect
+was limited for all concentrations when therapy began from day 1 onwards. We
+reproduce this experiment by supplying `CONC_NIRMATRELVIR_UGML` as a
+piecewise-constant step covariate (0 prior to the start day, static target
+concentration from the start day onward) solved explicitly with
+`covsInterpolation = "locf"`.
+
+```{r delayed-therapy}
+delay_days <- c(0, 1, 2)
+delay_concs <- c(0, 0.0625, 0.25, 1)
+delay_conc_labels <- c("Control (0 ug/mL)", "0.0625 ug/mL", "0.25 ug/mL", "1 ug/mL")
+
+grid_delay <- tidyr::crossing(
+  start_day = delay_days,
+  conc_val = delay_concs
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    start_label = factor(
+      paste0("Start Day ", start_day),
+      levels = paste0("Start Day ", delay_days)
+    ),
+    conc_label = factor(
+      delay_conc_labels[match(conc_val, delay_concs)],
+      levels = delay_conc_labels
+    )
+  )
+
+ev_delay <- grid_delay |>
+  tidyr::crossing(time = time_grid) |>
+  dplyr::mutate(
+    CONC_NIRMATRELVIR_UGML = ifelse(time >= start_day, conc_val, 0),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "virus"
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_delay[, c("id", "time", "evid")]))
+
+sim_delay <- rxode2::rxSolve(
+  ui,
+  events = ev_delay,
+  keep = c("start_label", "conc_label", "start_day", "conc_val"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_delay$log10_viral_load),
+  all(sim_delay$virus >= -1e-6 * max(sim_delay$virus))
+)
+
+delay_summary <- sim_delay |>
+  dplyr::group_by(start_label, start_day, conc_label, conc_val) |>
+  dplyr::summarise(
+    peak_log10 = max(log10_viral_load),
+    day4_log10 = log10_viral_load[time == 4],
+    .groups = "drop"
+  )
+
+# Confirm Day 0 initiation achieves markedly lower peak viral load than Day 1
+# or Day 2 initiation at both 0.25 and 1 ug/mL.
+for (cc in c(0.25, 1)) {
+  pk0 <- delay_summary$peak_log10[delay_summary$conc_val == cc & delay_summary$start_day == 0]
+  pk1 <- delay_summary$peak_log10[delay_summary$conc_val == cc & delay_summary$start_day == 1]
+  pk2 <- delay_summary$peak_log10[delay_summary$conc_val == cc & delay_summary$start_day == 2]
+  stopifnot(pk0 + 1.0 < pk1, pk1 + 1.0 < pk2)
+}
+
+ggplot(sim_delay, aes(x = time, y = log10_viral_load, colour = conc_label)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~start_label) +
+  labs(
+    x = "Time (day)",
+    y = "Viral load (log10 PFU)",
+    colour = "Nirmatrelvir",
+    title = "Effect of delayed nirmatrelvir initiation on viral dynamics",
+    caption = "Piecewise-constant exposure (covsInterpolation = 'locf'). Starting on day 1-2 allows rapid early replication before drug onset."
+  ) +
+  theme_bw()
+```
+
+```{r delay-table}
+delay_summary |>
+  dplyr::filter(conc_val > 0) |>
+  dplyr::mutate(
+    peak_log10 = round(peak_log10, 2),
+    day4_log10 = round(day4_log10, 2)
+  ) |>
+  dplyr::select(conc_label, start_label, peak_log10, day4_log10) |>
+  dplyr::rename(
+    "Nirmatrelvir" = conc_label,
+    "Therapy start" = start_label,
+    "Peak log10(PFU)" = peak_log10,
+    "Day 4 log10(PFU)" = day4_log10
+  ) |>
+  knitr::kable(
+    caption = "Peak and Day-4 viral load by nirmatrelvir concentration and initiation delay."
+  )
+```
+
+## Sensitivity to initial viral inoculum ($V_0$)
+
+Because the abstract reports the inoculation step ($2 \times 10^6$ cells at MOI
+0.03 for 1 h followed by monolayer washing) without stating the post-wash
+residual $V(0)$ or culture medium volume numerically, we check sensitivity
+across a 60-fold range of `virus0` ($10^3$ to $6 \times 10^4$ PFU).
+
+```{r v0-sensitivity}
+v0_grid <- c(6e4, 2e4, 1e4, 1e3)
+sens_rows <- lapply(v0_grid, function(v0_val) {
+  ev_pair <- tibble::tibble(
+    id = c(1L, 2L),
+    CONC_NIRMATRELVIR_UGML = c(0, 1),
+    arm = c("Control", "1 ug/mL")
+  ) |>
+    tidyr::crossing(time = time_grid) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "virus") |>
+    dplyr::arrange(id, time)
+
+  s <- rxode2::rxSolve(
+    ui,
+    events = ev_pair,
+    params = c(virus0 = v0_val),
+    keep = c("arm"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+
+  stopifnot(!anyNA(s$log10_viral_load))
+
+  tibble::tibble(
+    v0_pfu = v0_val,
+    ctrl_peak_log10 = round(max(s$log10_viral_load[s$arm == "Control"]), 2),
+    ctrl_tpeak_day = round(s$time[s$arm == "Control"][which.max(s$log10_viral_load[s$arm == "Control"])], 2),
+    drug_day0_log10 = round(s$log10_viral_load[s$arm == "1 ug/mL" & s$time == 0], 2),
+    drug_day4_log10 = round(s$log10_viral_load[s$arm == "1 ug/mL" & s$time == 4], 2),
+    drug_net_change = round(drug_day4_log10 - drug_day0_log10, 2)
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Peak control titre and net decline at 1 ug/mL are stable across V0 choices.
+stopifnot(
+  max(abs(sens_rows$ctrl_peak_log10 - 7.74)) < 0.05,
+  all(sens_rows$drug_net_change < -0.25)
+)
+
+sens_rows |>
+  dplyr::rename(
+    "Assumed V0 (PFU)" = v0_pfu,
+    "Control peak (log10 PFU)" = ctrl_peak_log10,
+    "Control Tpeak (day)" = ctrl_tpeak_day,
+    "1 ug/mL Day 0 (log10 PFU)" = drug_day0_log10,
+    "1 ug/mL Day 4 (log10 PFU)" = drug_day4_log10,
+    "1 ug/mL Day 4 - Day 0 (log10)" = drug_net_change
+  ) |>
+  knitr::kable(
+    caption = "Sensitivity of control peak viral load and 1 ug/mL net decline to assumed initial virus V0."
+  )
+```
+
+Across a 60-fold range of assumed $V_0$, the control peak viral load remains
+invariant at 7.74 log10 PFU (shifting only the time to peak from 2.25 to 3.25
+days), and static nirmatrelvir at 1 ug/mL consistently produces a net viral
+decline of approximately 0.33 log10 over 4 days.
+
+# Assumptions and deviations
+
+- **Conference abstract source**: The sole source for this model is PAGE 32
+  (2024) conference abstract 11227 (no full-text article or poster PDF is
+  available, and no correction notice was found as of 2026-12-29). The citation
+  therefore carries no DOI, and the author surname "Martson" is transliterated
+  to ASCII in `reference` to satisfy package ASCII requirements.
+- **Unreported IIV and residual error**: The abstract states that models were
+  fitted in `nlmixr2` using FOCEi with an additive residual error model, but
+  does not report a numeric residual-error value and does not report any
+  inter-individual variability (IIV) variances or which parameters (if any)
+  carried random effects. Accordingly, residual error is encoded as
+  `addSd <- fixed(0)` and no `eta` random-effect terms are included; no
+  class-typical placeholders were substituted. Simulations therefore produce
+  deterministic typical-value trajectories only.
+- **Residual error scale**: The abstract states an additive residual error
+  model without specifying whether it was applied to `log10(PFU/mL)` or linear
+  `PFU/mL`. Following standard viral-dynamic modeling practice (including Zhang
+  et al. 2023, cited by Liu 2024), `add(addSd)` is attached to
+  `log10_viral_load <- log10(max(virus_pos, 1e-10))`. Because
+  `addSd = fixed(0)`, typical-value predictions for both `virus` and
+  `log10_viral_load` are identical.
+- **Inferred initial conditions ($T_0$, $V_0$) and PFU vs PFU/mL unit scaling**:
+  Initial state values are not tabulated numerically in the abstract. We infer
+  $T_0 = 2 \times 10^6$ cells and $V_0 = 6 \times 10^4$ PFU directly from the
+  Methods ("$2 \times 10^6$ cells were inoculated with an multiplicity of
+  infection (MOI) of 0.03"). The abstract reports $\beta$ in $\text{PFU}^{-1}/\text{day}$
+  and $\rho$ in $\text{PFU}/\text{cell}/\text{day}$ while reporting plaque
+  assay titres in $\text{PFU/mL}$, without stating the well supernatant volume
+  or the fraction of inoculum remaining after the 1-hour wash. Carrying `virus`
+  in PFU (numerically equal to PFU/mL per 1 mL effective reference volume)
+  makes all three ODEs dimensionally exact, yields $R_0 = 3.27$ and
+  $(1 - E_{\max})R_0 = 0.94 < 1$, and reproduces the abstract's qualitative
+  findings. Both `target0` and `virus0` are exposed as fixed parameters in
+  `ini()` so users can override them for a different well volume or post-wash
+  inoculum.
+- **Three-state TCL equations without eclipse phase**: The abstract refers to
+  the "previously established target cell-limited (TCL) model" of Zhang et al.
+  (2023) without printing the ODEs, and reports only the four basic TCL kinetic
+  parameters ($\beta, \delta, \rho, c$) with no eclipse transition rate or
+  innate/adaptive immune terms. The standard three-state TCL ODE system
+  (`target`, `infected`, `virus`) is therefore implemented.
+- **Hill coefficient scale**: The abstract does not specify whether the Hill
+  coefficient (1.47, 137% RSE) was estimated on the natural or log scale; it is
+  therefore kept bare (`hill`) per library convention.
+- **Covariate interpolation for delayed therapy**: The delayed-therapy
+  simulation supplies piecewise-constant `CONC_NIRMATRELVIR_UGML` values with
+  `covsInterpolation = "locf"` so that each record's concentration applies from
+  that record's timestamp forward until the next record.

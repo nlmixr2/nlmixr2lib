@@ -1,0 +1,75 @@
+names:
+- gain_feedback
+type: paper-named-param
+role: 'Gain of a linear feedback: the multiplier on the fractional deficit of the regulated
+  quantity from its set point, `gain_feedback * (setpoint - x) / setpoint`, that drives
+  a compensating production. Unitless. Log form `lgain_feedback`; suffixed with the
+  regulated quantity when a model has more than one (`lgain_feedback_bp`).'
+example_models:
+- Kiriyama_2024_nifedipine_rat.R
+- Tetschke_2018_erythropoiesis.R
+notes: Papers write it `gamma` or `alpha`. Not `pow_feedback`, which is the exponent
+  of a ratio feedback.
+former_names:
+- name: lgamma
+  now: lgain_feedback
+  models: 1
+  step: lgamma
+- name: lgamma_bp
+  now: lgain_feedback_bp
+  models: 1
+  step: lgamma
+- name: theta_E
+  now: gain_feedback_self_renewal_erythroid
+  models: 1
+  step: greek-letters
+- name: theta_G
+  now: gain_feedback_self_renewal_granuloid
+  models: 1
+  step: greek-letters
+- name: gam
+  now: gain_feedback_villus
+  models: 10
+  step: short-names
+- name: lfb0
+  now: lgain_feedback_map
+  models: 22
+  step: short-names
+- name: llam0
+  now: lgain_feedback_resistance
+  models: 1
+  step: short-names
+- name: lstdm
+  now: lgain_feedback_synthesis
+  models: 1
+  step: short-names
+- name: lfb
+  now: lgain_feedback_hemoglobin
+  models: 1
+  step: short-stems
+- name: lfb
+  now: lgain_feedback_map
+  models: 2
+  step: short-stems
+- name: lfb_co
+  now: lgain_feedback_map_co
+  models: 1
+  step: short-stems
+- name: lfb_lvesv
+  now: lgain_feedback_lvesv
+  models: 21
+  step: short-stems
+- name: lfb_lvesv_dcm
+  now: lgain_feedback_lvesv_dilated_cardiomyopathy
+  models: 19
+  step: short-stems
+- name: lfb_lvesv_hypert
+  now: lgain_feedback_lvesv_hypertension
+  models: 19
+  step: short-stems
+- name: lfb_tpr
+  now: lgain_feedback_map_tpr
+  models: 1
+  step: short-stems
+gloss: canonical gain of a linear feedback
+section: Paper-named mechanistic parameters

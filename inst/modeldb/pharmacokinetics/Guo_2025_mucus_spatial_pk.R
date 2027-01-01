@@ -36,235 +36,235 @@ Guo_2025_mucus_spatial_pk <- function() {
 
   compartmentData <- list(
     central = list(analyte = "hypothetical drug", units = "mg", specimen = "plasma", verified = TRUE),
-    mucus_free_slab2 = list(
+    mucus_slab2_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab3 = list(
+    mucus_slab3_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab4 = list(
+    mucus_slab4_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab5 = list(
+    mucus_slab5_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab6 = list(
+    mucus_slab6_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab7 = list(
+    mucus_slab7_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab8 = list(
+    mucus_slab8_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab9 = list(
+    mucus_slab9_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab10 = list(
+    mucus_slab10_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab11 = list(
+    mucus_slab11_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab12 = list(
+    mucus_slab12_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab13 = list(
+    mucus_slab13_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab14 = list(
+    mucus_slab14_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab15 = list(
+    mucus_slab15_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab16 = list(
+    mucus_slab16_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab17 = list(
+    mucus_slab17_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab18 = list(
+    mucus_slab18_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab19 = list(
+    mucus_slab19_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_free_slab20 = list(
+    mucus_slab20_unbound = list(
       analyte = "hypothetical drug (free)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab1 = list(
+    mucus_slab1_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab2 = list(
+    mucus_slab2_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab3 = list(
+    mucus_slab3_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab4 = list(
+    mucus_slab4_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab5 = list(
+    mucus_slab5_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab6 = list(
+    mucus_slab6_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab7 = list(
+    mucus_slab7_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab8 = list(
+    mucus_slab8_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab9 = list(
+    mucus_slab9_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab10 = list(
+    mucus_slab10_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab11 = list(
+    mucus_slab11_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab12 = list(
+    mucus_slab12_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab13 = list(
+    mucus_slab13_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab14 = list(
+    mucus_slab14_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab15 = list(
+    mucus_slab15_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab16 = list(
+    mucus_slab16_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab17 = list(
+    mucus_slab17_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab18 = list(
+    mucus_slab18_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab19 = list(
+    mucus_slab19_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
       verified = TRUE
     ),
-    mucus_bound_slab20 = list(
+    mucus_slab20_bound = list(
       analyte = "hypothetical drug (mucin-bound)",
       units = "mg/L",
       specimen = "epithelial lining fluid",
@@ -291,6 +291,8 @@ Guo_2025_mucus_spatial_pk <- function() {
       "CF physiological mucus parameters (Table 1, Table S1)."
     )
   )
+
+  paper_specific_parameters <- c("r_hyd", "kboltz", "visc_slope", "visc_int", "thick_mucus", "mucin")
 
   ini({
     # Plasma PK (Eq. 3). The paper gives the half-life (3 h, Fig. 4 reference)
@@ -345,50 +347,50 @@ Guo_2025_mucus_spatial_pk <- function() {
     koffh <- koff * 3600
 
     # Free drug, nodes 2-20 (node 1 = boundary, node 21 = node 20)
-    d/dt(mucus_free_slab2) <- kdiff * (Cmucus_bc - 2 * mucus_free_slab2 + mucus_free_slab3) - konh * (mucin - mucus_bound_slab2 / (1000 * mw)) * mucus_free_slab2 + koffh * mucus_bound_slab2 - kel_mcc * mucus_free_slab2
-    d/dt(mucus_free_slab3) <- kdiff * (mucus_free_slab2 - 2 * mucus_free_slab3 + mucus_free_slab4) - konh * (mucin - mucus_bound_slab3 / (1000 * mw)) * mucus_free_slab3 + koffh * mucus_bound_slab3 - kel_mcc * mucus_free_slab3
-    d/dt(mucus_free_slab4) <- kdiff * (mucus_free_slab3 - 2 * mucus_free_slab4 + mucus_free_slab5) - konh * (mucin - mucus_bound_slab4 / (1000 * mw)) * mucus_free_slab4 + koffh * mucus_bound_slab4 - kel_mcc * mucus_free_slab4
-    d/dt(mucus_free_slab5) <- kdiff * (mucus_free_slab4 - 2 * mucus_free_slab5 + mucus_free_slab6) - konh * (mucin - mucus_bound_slab5 / (1000 * mw)) * mucus_free_slab5 + koffh * mucus_bound_slab5 - kel_mcc * mucus_free_slab5
-    d/dt(mucus_free_slab6) <- kdiff * (mucus_free_slab5 - 2 * mucus_free_slab6 + mucus_free_slab7) - konh * (mucin - mucus_bound_slab6 / (1000 * mw)) * mucus_free_slab6 + koffh * mucus_bound_slab6 - kel_mcc * mucus_free_slab6
-    d/dt(mucus_free_slab7) <- kdiff * (mucus_free_slab6 - 2 * mucus_free_slab7 + mucus_free_slab8) - konh * (mucin - mucus_bound_slab7 / (1000 * mw)) * mucus_free_slab7 + koffh * mucus_bound_slab7 - kel_mcc * mucus_free_slab7
-    d/dt(mucus_free_slab8) <- kdiff * (mucus_free_slab7 - 2 * mucus_free_slab8 + mucus_free_slab9) - konh * (mucin - mucus_bound_slab8 / (1000 * mw)) * mucus_free_slab8 + koffh * mucus_bound_slab8 - kel_mcc * mucus_free_slab8
-    d/dt(mucus_free_slab9) <- kdiff * (mucus_free_slab8 - 2 * mucus_free_slab9 + mucus_free_slab10) - konh * (mucin - mucus_bound_slab9 / (1000 * mw)) * mucus_free_slab9 + koffh * mucus_bound_slab9 - kel_mcc * mucus_free_slab9
-    d/dt(mucus_free_slab10) <- kdiff * (mucus_free_slab9 - 2 * mucus_free_slab10 + mucus_free_slab11) - konh * (mucin - mucus_bound_slab10 / (1000 * mw)) * mucus_free_slab10 + koffh * mucus_bound_slab10 - kel_mcc * mucus_free_slab10
-    d/dt(mucus_free_slab11) <- kdiff * (mucus_free_slab10 - 2 * mucus_free_slab11 + mucus_free_slab12) - konh * (mucin - mucus_bound_slab11 / (1000 * mw)) * mucus_free_slab11 + koffh * mucus_bound_slab11 - kel_mcc * mucus_free_slab11
-    d/dt(mucus_free_slab12) <- kdiff * (mucus_free_slab11 - 2 * mucus_free_slab12 + mucus_free_slab13) - konh * (mucin - mucus_bound_slab12 / (1000 * mw)) * mucus_free_slab12 + koffh * mucus_bound_slab12 - kel_mcc * mucus_free_slab12
-    d/dt(mucus_free_slab13) <- kdiff * (mucus_free_slab12 - 2 * mucus_free_slab13 + mucus_free_slab14) - konh * (mucin - mucus_bound_slab13 / (1000 * mw)) * mucus_free_slab13 + koffh * mucus_bound_slab13 - kel_mcc * mucus_free_slab13
-    d/dt(mucus_free_slab14) <- kdiff * (mucus_free_slab13 - 2 * mucus_free_slab14 + mucus_free_slab15) - konh * (mucin - mucus_bound_slab14 / (1000 * mw)) * mucus_free_slab14 + koffh * mucus_bound_slab14 - kel_mcc * mucus_free_slab14
-    d/dt(mucus_free_slab15) <- kdiff * (mucus_free_slab14 - 2 * mucus_free_slab15 + mucus_free_slab16) - konh * (mucin - mucus_bound_slab15 / (1000 * mw)) * mucus_free_slab15 + koffh * mucus_bound_slab15 - kel_mcc * mucus_free_slab15
-    d/dt(mucus_free_slab16) <- kdiff * (mucus_free_slab15 - 2 * mucus_free_slab16 + mucus_free_slab17) - konh * (mucin - mucus_bound_slab16 / (1000 * mw)) * mucus_free_slab16 + koffh * mucus_bound_slab16 - kel_mcc * mucus_free_slab16
-    d/dt(mucus_free_slab17) <- kdiff * (mucus_free_slab16 - 2 * mucus_free_slab17 + mucus_free_slab18) - konh * (mucin - mucus_bound_slab17 / (1000 * mw)) * mucus_free_slab17 + koffh * mucus_bound_slab17 - kel_mcc * mucus_free_slab17
-    d/dt(mucus_free_slab18) <- kdiff * (mucus_free_slab17 - 2 * mucus_free_slab18 + mucus_free_slab19) - konh * (mucin - mucus_bound_slab18 / (1000 * mw)) * mucus_free_slab18 + koffh * mucus_bound_slab18 - kel_mcc * mucus_free_slab18
-    d/dt(mucus_free_slab19) <- kdiff * (mucus_free_slab18 - 2 * mucus_free_slab19 + mucus_free_slab20) - konh * (mucin - mucus_bound_slab19 / (1000 * mw)) * mucus_free_slab19 + koffh * mucus_bound_slab19 - kel_mcc * mucus_free_slab19
-    d/dt(mucus_free_slab20) <- kdiff * (mucus_free_slab19 - mucus_free_slab20) - konh * (mucin - mucus_bound_slab20 / (1000 * mw)) * mucus_free_slab20 + koffh * mucus_bound_slab20 - kel_mcc * mucus_free_slab20
+    d/dt(mucus_slab2_unbound) <- kdiff * (Cmucus_bc - 2 * mucus_slab2_unbound + mucus_slab3_unbound) - konh * (mucin - mucus_slab2_bound / (1000 * mw)) * mucus_slab2_unbound + koffh * mucus_slab2_bound - kel_mcc * mucus_slab2_unbound
+    d/dt(mucus_slab3_unbound) <- kdiff * (mucus_slab2_unbound - 2 * mucus_slab3_unbound + mucus_slab4_unbound) - konh * (mucin - mucus_slab3_bound / (1000 * mw)) * mucus_slab3_unbound + koffh * mucus_slab3_bound - kel_mcc * mucus_slab3_unbound
+    d/dt(mucus_slab4_unbound) <- kdiff * (mucus_slab3_unbound - 2 * mucus_slab4_unbound + mucus_slab5_unbound) - konh * (mucin - mucus_slab4_bound / (1000 * mw)) * mucus_slab4_unbound + koffh * mucus_slab4_bound - kel_mcc * mucus_slab4_unbound
+    d/dt(mucus_slab5_unbound) <- kdiff * (mucus_slab4_unbound - 2 * mucus_slab5_unbound + mucus_slab6_unbound) - konh * (mucin - mucus_slab5_bound / (1000 * mw)) * mucus_slab5_unbound + koffh * mucus_slab5_bound - kel_mcc * mucus_slab5_unbound
+    d/dt(mucus_slab6_unbound) <- kdiff * (mucus_slab5_unbound - 2 * mucus_slab6_unbound + mucus_slab7_unbound) - konh * (mucin - mucus_slab6_bound / (1000 * mw)) * mucus_slab6_unbound + koffh * mucus_slab6_bound - kel_mcc * mucus_slab6_unbound
+    d/dt(mucus_slab7_unbound) <- kdiff * (mucus_slab6_unbound - 2 * mucus_slab7_unbound + mucus_slab8_unbound) - konh * (mucin - mucus_slab7_bound / (1000 * mw)) * mucus_slab7_unbound + koffh * mucus_slab7_bound - kel_mcc * mucus_slab7_unbound
+    d/dt(mucus_slab8_unbound) <- kdiff * (mucus_slab7_unbound - 2 * mucus_slab8_unbound + mucus_slab9_unbound) - konh * (mucin - mucus_slab8_bound / (1000 * mw)) * mucus_slab8_unbound + koffh * mucus_slab8_bound - kel_mcc * mucus_slab8_unbound
+    d/dt(mucus_slab9_unbound) <- kdiff * (mucus_slab8_unbound - 2 * mucus_slab9_unbound + mucus_slab10_unbound) - konh * (mucin - mucus_slab9_bound / (1000 * mw)) * mucus_slab9_unbound + koffh * mucus_slab9_bound - kel_mcc * mucus_slab9_unbound
+    d/dt(mucus_slab10_unbound) <- kdiff * (mucus_slab9_unbound - 2 * mucus_slab10_unbound + mucus_slab11_unbound) - konh * (mucin - mucus_slab10_bound / (1000 * mw)) * mucus_slab10_unbound + koffh * mucus_slab10_bound - kel_mcc * mucus_slab10_unbound
+    d/dt(mucus_slab11_unbound) <- kdiff * (mucus_slab10_unbound - 2 * mucus_slab11_unbound + mucus_slab12_unbound) - konh * (mucin - mucus_slab11_bound / (1000 * mw)) * mucus_slab11_unbound + koffh * mucus_slab11_bound - kel_mcc * mucus_slab11_unbound
+    d/dt(mucus_slab12_unbound) <- kdiff * (mucus_slab11_unbound - 2 * mucus_slab12_unbound + mucus_slab13_unbound) - konh * (mucin - mucus_slab12_bound / (1000 * mw)) * mucus_slab12_unbound + koffh * mucus_slab12_bound - kel_mcc * mucus_slab12_unbound
+    d/dt(mucus_slab13_unbound) <- kdiff * (mucus_slab12_unbound - 2 * mucus_slab13_unbound + mucus_slab14_unbound) - konh * (mucin - mucus_slab13_bound / (1000 * mw)) * mucus_slab13_unbound + koffh * mucus_slab13_bound - kel_mcc * mucus_slab13_unbound
+    d/dt(mucus_slab14_unbound) <- kdiff * (mucus_slab13_unbound - 2 * mucus_slab14_unbound + mucus_slab15_unbound) - konh * (mucin - mucus_slab14_bound / (1000 * mw)) * mucus_slab14_unbound + koffh * mucus_slab14_bound - kel_mcc * mucus_slab14_unbound
+    d/dt(mucus_slab15_unbound) <- kdiff * (mucus_slab14_unbound - 2 * mucus_slab15_unbound + mucus_slab16_unbound) - konh * (mucin - mucus_slab15_bound / (1000 * mw)) * mucus_slab15_unbound + koffh * mucus_slab15_bound - kel_mcc * mucus_slab15_unbound
+    d/dt(mucus_slab16_unbound) <- kdiff * (mucus_slab15_unbound - 2 * mucus_slab16_unbound + mucus_slab17_unbound) - konh * (mucin - mucus_slab16_bound / (1000 * mw)) * mucus_slab16_unbound + koffh * mucus_slab16_bound - kel_mcc * mucus_slab16_unbound
+    d/dt(mucus_slab17_unbound) <- kdiff * (mucus_slab16_unbound - 2 * mucus_slab17_unbound + mucus_slab18_unbound) - konh * (mucin - mucus_slab17_bound / (1000 * mw)) * mucus_slab17_unbound + koffh * mucus_slab17_bound - kel_mcc * mucus_slab17_unbound
+    d/dt(mucus_slab18_unbound) <- kdiff * (mucus_slab17_unbound - 2 * mucus_slab18_unbound + mucus_slab19_unbound) - konh * (mucin - mucus_slab18_bound / (1000 * mw)) * mucus_slab18_unbound + koffh * mucus_slab18_bound - kel_mcc * mucus_slab18_unbound
+    d/dt(mucus_slab19_unbound) <- kdiff * (mucus_slab18_unbound - 2 * mucus_slab19_unbound + mucus_slab20_unbound) - konh * (mucin - mucus_slab19_bound / (1000 * mw)) * mucus_slab19_unbound + koffh * mucus_slab19_bound - kel_mcc * mucus_slab19_unbound
+    d/dt(mucus_slab20_unbound) <- kdiff * (mucus_slab19_unbound - mucus_slab20_unbound) - konh * (mucin - mucus_slab20_bound / (1000 * mw)) * mucus_slab20_unbound + koffh * mucus_slab20_bound - kel_mcc * mucus_slab20_unbound
     # Mucin-bound drug, nodes 1-20 (immobile)
-    d/dt(mucus_bound_slab1) <- konh * (mucin - mucus_bound_slab1 / (1000 * mw)) * Cmucus_bc - koffh * mucus_bound_slab1 - kel_mcc * mucus_bound_slab1
-    d/dt(mucus_bound_slab2) <- konh * (mucin - mucus_bound_slab2 / (1000 * mw)) * mucus_free_slab2 - koffh * mucus_bound_slab2 - kel_mcc * mucus_bound_slab2
-    d/dt(mucus_bound_slab3) <- konh * (mucin - mucus_bound_slab3 / (1000 * mw)) * mucus_free_slab3 - koffh * mucus_bound_slab3 - kel_mcc * mucus_bound_slab3
-    d/dt(mucus_bound_slab4) <- konh * (mucin - mucus_bound_slab4 / (1000 * mw)) * mucus_free_slab4 - koffh * mucus_bound_slab4 - kel_mcc * mucus_bound_slab4
-    d/dt(mucus_bound_slab5) <- konh * (mucin - mucus_bound_slab5 / (1000 * mw)) * mucus_free_slab5 - koffh * mucus_bound_slab5 - kel_mcc * mucus_bound_slab5
-    d/dt(mucus_bound_slab6) <- konh * (mucin - mucus_bound_slab6 / (1000 * mw)) * mucus_free_slab6 - koffh * mucus_bound_slab6 - kel_mcc * mucus_bound_slab6
-    d/dt(mucus_bound_slab7) <- konh * (mucin - mucus_bound_slab7 / (1000 * mw)) * mucus_free_slab7 - koffh * mucus_bound_slab7 - kel_mcc * mucus_bound_slab7
-    d/dt(mucus_bound_slab8) <- konh * (mucin - mucus_bound_slab8 / (1000 * mw)) * mucus_free_slab8 - koffh * mucus_bound_slab8 - kel_mcc * mucus_bound_slab8
-    d/dt(mucus_bound_slab9) <- konh * (mucin - mucus_bound_slab9 / (1000 * mw)) * mucus_free_slab9 - koffh * mucus_bound_slab9 - kel_mcc * mucus_bound_slab9
-    d/dt(mucus_bound_slab10) <- konh * (mucin - mucus_bound_slab10 / (1000 * mw)) * mucus_free_slab10 - koffh * mucus_bound_slab10 - kel_mcc * mucus_bound_slab10
-    d/dt(mucus_bound_slab11) <- konh * (mucin - mucus_bound_slab11 / (1000 * mw)) * mucus_free_slab11 - koffh * mucus_bound_slab11 - kel_mcc * mucus_bound_slab11
-    d/dt(mucus_bound_slab12) <- konh * (mucin - mucus_bound_slab12 / (1000 * mw)) * mucus_free_slab12 - koffh * mucus_bound_slab12 - kel_mcc * mucus_bound_slab12
-    d/dt(mucus_bound_slab13) <- konh * (mucin - mucus_bound_slab13 / (1000 * mw)) * mucus_free_slab13 - koffh * mucus_bound_slab13 - kel_mcc * mucus_bound_slab13
-    d/dt(mucus_bound_slab14) <- konh * (mucin - mucus_bound_slab14 / (1000 * mw)) * mucus_free_slab14 - koffh * mucus_bound_slab14 - kel_mcc * mucus_bound_slab14
-    d/dt(mucus_bound_slab15) <- konh * (mucin - mucus_bound_slab15 / (1000 * mw)) * mucus_free_slab15 - koffh * mucus_bound_slab15 - kel_mcc * mucus_bound_slab15
-    d/dt(mucus_bound_slab16) <- konh * (mucin - mucus_bound_slab16 / (1000 * mw)) * mucus_free_slab16 - koffh * mucus_bound_slab16 - kel_mcc * mucus_bound_slab16
-    d/dt(mucus_bound_slab17) <- konh * (mucin - mucus_bound_slab17 / (1000 * mw)) * mucus_free_slab17 - koffh * mucus_bound_slab17 - kel_mcc * mucus_bound_slab17
-    d/dt(mucus_bound_slab18) <- konh * (mucin - mucus_bound_slab18 / (1000 * mw)) * mucus_free_slab18 - koffh * mucus_bound_slab18 - kel_mcc * mucus_bound_slab18
-    d/dt(mucus_bound_slab19) <- konh * (mucin - mucus_bound_slab19 / (1000 * mw)) * mucus_free_slab19 - koffh * mucus_bound_slab19 - kel_mcc * mucus_bound_slab19
-    d/dt(mucus_bound_slab20) <- konh * (mucin - mucus_bound_slab20 / (1000 * mw)) * mucus_free_slab20 - koffh * mucus_bound_slab20 - kel_mcc * mucus_bound_slab20
+    d/dt(mucus_slab1_bound) <- konh * (mucin - mucus_slab1_bound / (1000 * mw)) * Cmucus_bc - koffh * mucus_slab1_bound - kel_mcc * mucus_slab1_bound
+    d/dt(mucus_slab2_bound) <- konh * (mucin - mucus_slab2_bound / (1000 * mw)) * mucus_slab2_unbound - koffh * mucus_slab2_bound - kel_mcc * mucus_slab2_bound
+    d/dt(mucus_slab3_bound) <- konh * (mucin - mucus_slab3_bound / (1000 * mw)) * mucus_slab3_unbound - koffh * mucus_slab3_bound - kel_mcc * mucus_slab3_bound
+    d/dt(mucus_slab4_bound) <- konh * (mucin - mucus_slab4_bound / (1000 * mw)) * mucus_slab4_unbound - koffh * mucus_slab4_bound - kel_mcc * mucus_slab4_bound
+    d/dt(mucus_slab5_bound) <- konh * (mucin - mucus_slab5_bound / (1000 * mw)) * mucus_slab5_unbound - koffh * mucus_slab5_bound - kel_mcc * mucus_slab5_bound
+    d/dt(mucus_slab6_bound) <- konh * (mucin - mucus_slab6_bound / (1000 * mw)) * mucus_slab6_unbound - koffh * mucus_slab6_bound - kel_mcc * mucus_slab6_bound
+    d/dt(mucus_slab7_bound) <- konh * (mucin - mucus_slab7_bound / (1000 * mw)) * mucus_slab7_unbound - koffh * mucus_slab7_bound - kel_mcc * mucus_slab7_bound
+    d/dt(mucus_slab8_bound) <- konh * (mucin - mucus_slab8_bound / (1000 * mw)) * mucus_slab8_unbound - koffh * mucus_slab8_bound - kel_mcc * mucus_slab8_bound
+    d/dt(mucus_slab9_bound) <- konh * (mucin - mucus_slab9_bound / (1000 * mw)) * mucus_slab9_unbound - koffh * mucus_slab9_bound - kel_mcc * mucus_slab9_bound
+    d/dt(mucus_slab10_bound) <- konh * (mucin - mucus_slab10_bound / (1000 * mw)) * mucus_slab10_unbound - koffh * mucus_slab10_bound - kel_mcc * mucus_slab10_bound
+    d/dt(mucus_slab11_bound) <- konh * (mucin - mucus_slab11_bound / (1000 * mw)) * mucus_slab11_unbound - koffh * mucus_slab11_bound - kel_mcc * mucus_slab11_bound
+    d/dt(mucus_slab12_bound) <- konh * (mucin - mucus_slab12_bound / (1000 * mw)) * mucus_slab12_unbound - koffh * mucus_slab12_bound - kel_mcc * mucus_slab12_bound
+    d/dt(mucus_slab13_bound) <- konh * (mucin - mucus_slab13_bound / (1000 * mw)) * mucus_slab13_unbound - koffh * mucus_slab13_bound - kel_mcc * mucus_slab13_bound
+    d/dt(mucus_slab14_bound) <- konh * (mucin - mucus_slab14_bound / (1000 * mw)) * mucus_slab14_unbound - koffh * mucus_slab14_bound - kel_mcc * mucus_slab14_bound
+    d/dt(mucus_slab15_bound) <- konh * (mucin - mucus_slab15_bound / (1000 * mw)) * mucus_slab15_unbound - koffh * mucus_slab15_bound - kel_mcc * mucus_slab15_bound
+    d/dt(mucus_slab16_bound) <- konh * (mucin - mucus_slab16_bound / (1000 * mw)) * mucus_slab16_unbound - koffh * mucus_slab16_bound - kel_mcc * mucus_slab16_bound
+    d/dt(mucus_slab17_bound) <- konh * (mucin - mucus_slab17_bound / (1000 * mw)) * mucus_slab17_unbound - koffh * mucus_slab17_bound - kel_mcc * mucus_slab17_bound
+    d/dt(mucus_slab18_bound) <- konh * (mucin - mucus_slab18_bound / (1000 * mw)) * mucus_slab18_unbound - koffh * mucus_slab18_bound - kel_mcc * mucus_slab18_bound
+    d/dt(mucus_slab19_bound) <- konh * (mucin - mucus_slab19_bound / (1000 * mw)) * mucus_slab19_unbound - koffh * mucus_slab19_bound - kel_mcc * mucus_slab19_bound
+    d/dt(mucus_slab20_bound) <- konh * (mucin - mucus_slab20_bound / (1000 * mw)) * mucus_slab20_unbound - koffh * mucus_slab20_bound - kel_mcc * mucus_slab20_bound
     
     # Spatial summaries over the 21 grid nodes (node 21 = node 20)
-    Cmucus_free_mean <- (Cmucus_bc + mucus_free_slab2 + mucus_free_slab3 + mucus_free_slab4 + mucus_free_slab5 + mucus_free_slab6 + mucus_free_slab7 + mucus_free_slab8 + mucus_free_slab9 + mucus_free_slab10 + mucus_free_slab11 + mucus_free_slab12 + mucus_free_slab13 + mucus_free_slab14 + mucus_free_slab15 + mucus_free_slab16 + mucus_free_slab17 + mucus_free_slab18 + mucus_free_slab19 + mucus_free_slab20 + mucus_free_slab20) / 21
-    Cmucus_bound_mean <- (mucus_bound_slab1 + mucus_bound_slab2 + mucus_bound_slab3 + mucus_bound_slab4 + mucus_bound_slab5 + mucus_bound_slab6 + mucus_bound_slab7 + mucus_bound_slab8 + mucus_bound_slab9 + mucus_bound_slab10 + mucus_bound_slab11 + mucus_bound_slab12 + mucus_bound_slab13 + mucus_bound_slab14 + mucus_bound_slab15 + mucus_bound_slab16 + mucus_bound_slab17 + mucus_bound_slab18 + mucus_bound_slab19 + mucus_bound_slab20 + mucus_bound_slab20) / 21
-    Cmucus_free_cv <- 100 * sqrt(((Cmucus_bc - Cmucus_free_mean)^2 + (mucus_free_slab2 - Cmucus_free_mean)^2 + (mucus_free_slab3 - Cmucus_free_mean)^2 + (mucus_free_slab4 - Cmucus_free_mean)^2 + (mucus_free_slab5 - Cmucus_free_mean)^2 + (mucus_free_slab6 - Cmucus_free_mean)^2 + (mucus_free_slab7 - Cmucus_free_mean)^2 + (mucus_free_slab8 - Cmucus_free_mean)^2 + (mucus_free_slab9 - Cmucus_free_mean)^2 + (mucus_free_slab10 - Cmucus_free_mean)^2 + (mucus_free_slab11 - Cmucus_free_mean)^2 + (mucus_free_slab12 - Cmucus_free_mean)^2 + (mucus_free_slab13 - Cmucus_free_mean)^2 + (mucus_free_slab14 - Cmucus_free_mean)^2 + (mucus_free_slab15 - Cmucus_free_mean)^2 + (mucus_free_slab16 - Cmucus_free_mean)^2 + (mucus_free_slab17 - Cmucus_free_mean)^2 + (mucus_free_slab18 - Cmucus_free_mean)^2 + (mucus_free_slab19 - Cmucus_free_mean)^2 + (mucus_free_slab20 - Cmucus_free_mean)^2 + (mucus_free_slab20 - Cmucus_free_mean)^2) / 20) / Cmucus_free_mean
+    Cmucus_mean_unbound <- (Cmucus_bc + mucus_slab2_unbound + mucus_slab3_unbound + mucus_slab4_unbound + mucus_slab5_unbound + mucus_slab6_unbound + mucus_slab7_unbound + mucus_slab8_unbound + mucus_slab9_unbound + mucus_slab10_unbound + mucus_slab11_unbound + mucus_slab12_unbound + mucus_slab13_unbound + mucus_slab14_unbound + mucus_slab15_unbound + mucus_slab16_unbound + mucus_slab17_unbound + mucus_slab18_unbound + mucus_slab19_unbound + mucus_slab20_unbound + mucus_slab20_unbound) / 21
+    Cmucus_mean_bound <- (mucus_slab1_bound + mucus_slab2_bound + mucus_slab3_bound + mucus_slab4_bound + mucus_slab5_bound + mucus_slab6_bound + mucus_slab7_bound + mucus_slab8_bound + mucus_slab9_bound + mucus_slab10_bound + mucus_slab11_bound + mucus_slab12_bound + mucus_slab13_bound + mucus_slab14_bound + mucus_slab15_bound + mucus_slab16_bound + mucus_slab17_bound + mucus_slab18_bound + mucus_slab19_bound + mucus_slab20_bound + mucus_slab20_bound) / 21
+    Cmucus_cv_unbound <- 100 * sqrt(((Cmucus_bc - Cmucus_mean_unbound)^2 + (mucus_slab2_unbound - Cmucus_mean_unbound)^2 + (mucus_slab3_unbound - Cmucus_mean_unbound)^2 + (mucus_slab4_unbound - Cmucus_mean_unbound)^2 + (mucus_slab5_unbound - Cmucus_mean_unbound)^2 + (mucus_slab6_unbound - Cmucus_mean_unbound)^2 + (mucus_slab7_unbound - Cmucus_mean_unbound)^2 + (mucus_slab8_unbound - Cmucus_mean_unbound)^2 + (mucus_slab9_unbound - Cmucus_mean_unbound)^2 + (mucus_slab10_unbound - Cmucus_mean_unbound)^2 + (mucus_slab11_unbound - Cmucus_mean_unbound)^2 + (mucus_slab12_unbound - Cmucus_mean_unbound)^2 + (mucus_slab13_unbound - Cmucus_mean_unbound)^2 + (mucus_slab14_unbound - Cmucus_mean_unbound)^2 + (mucus_slab15_unbound - Cmucus_mean_unbound)^2 + (mucus_slab16_unbound - Cmucus_mean_unbound)^2 + (mucus_slab17_unbound - Cmucus_mean_unbound)^2 + (mucus_slab18_unbound - Cmucus_mean_unbound)^2 + (mucus_slab19_unbound - Cmucus_mean_unbound)^2 + (mucus_slab20_unbound - Cmucus_mean_unbound)^2 + (mucus_slab20_unbound - Cmucus_mean_unbound)^2) / 20) / Cmucus_mean_unbound
   })
 }

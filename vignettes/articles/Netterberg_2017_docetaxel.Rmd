@@ -50,20 +50,20 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lba`                | log(5.21965) | `.mod` $THETA(1) "BA"; `.lst` TH 1 = 5.22 |
-| `lmt`                | log(84.1791) | `.mod` $THETA(2) "MT"; `.lst` TH 2 = 84.2 |
-| `lsl` (post-MW conversion) | log(15.5711/808*1000) = log(19.27) | `.mod` $THETA(3) "SL" = 15.5711 L/umol; `.mod` $PK `SL = THETA(3)/808*1000`; docetaxel MW 808 g/mol |
-| `lpo`                | log(0.144543) | `.mod` $THETA(4) "PO"; `.lst` TH 4 = 0.145 |
-| `e_aag_sl`           | -0.350693 | `.mod` $THETA(6) "SLAAG"; `.lst` TH 6 = -0.351 |
-| `e_pc_ba`            | -0.146837 | `.mod` $THETA(7) "BAPC"; `.lst` TH 7 = -0.147 |
-| `e_ecogge1_ba`       | 0.130406 | `.mod` $THETA(8) "BAPERF"; `.lst` TH 8 = 0.130 |
-| `e_aag_low_ba`       | 0.174677 | `.mod` $THETA(9) "BAAAG LE medAAG"; `.lst` TH 9 = 0.175 |
-| `e_aag_high_ba`      | 0.494618 | `.mod` $THETA(10) "BAAAG GT medAAG"; `.lst` TH10 = 0.495 |
-| `e_sexf_ba`          | -0.121451 | `.mod` $THETA(11) "BASEX"; `.lst` TH11 = -0.121 |
+| `lrbase_anc`                | log(5.21965) | `.mod` $THETA(1) "BA"; `.lst` TH 1 = 5.22 |
+| `lmtt`                | log(84.1791) | `.mod` $THETA(2) "MT"; `.lst` TH 2 = 84.2 |
+| `lslope` (post-MW conversion) | log(15.5711/808*1000) = log(19.27) | `.mod` $THETA(3) "SL" = 15.5711 L/umol; `.mod` $PK `SL = THETA(3)/808*1000`; docetaxel MW 808 g/mol |
+| `lpow_feedback`                | log(0.144543) | `.mod` $THETA(4) "PO"; `.lst` TH 4 = 0.145 |
+| `cov_aag_slope`           | -0.350693 | `.mod` $THETA(6) "SLAAG"; `.lst` TH 6 = -0.351 |
+| `cov_pc_rbase_anc`            | -0.146837 | `.mod` $THETA(7) "BAPC"; `.lst` TH 7 = -0.147 |
+| `cov_ecogge1_rbase_anc`       | 0.130406 | `.mod` $THETA(8) "BAPERF"; `.lst` TH 8 = 0.130 |
+| `cov_aag_low_rbase_anc`       | 0.174677 | `.mod` $THETA(9) "BAAAG LE medAAG"; `.lst` TH 9 = 0.175 |
+| `cov_aag_high_rbase_anc`      | 0.494618 | `.mod` $THETA(10) "BAAAG GT medAAG"; `.lst` TH10 = 0.495 |
+| `cov_sexf_rbase_anc`          | -0.121451 | `.mod` $THETA(11) "BASEX"; `.lst` TH11 = -0.121 |
 | `addSd`              | 0.424093 | `.mod` $THETA(5) "res err"; `.lst` TH 5 = 0.424; with `$SIGMA 1 FIX` and $ERROR `Y = LOG(F) + W*EPS(1)`, this is the SD on log-scale (lnorm) |
-| `etalba`             | 0.0639703 | `.mod` $OMEGA(1,1); `.lst` ETA1 = 6.40e-2 |
-| `etalmt`             | 0.0191785 | `.mod` $OMEGA(2,2); `.lst` ETA2 = 1.92e-2 |
-| `etalsl`             | 0.128412 | `.mod` $OMEGA(3,3); `.lst` ETA3 = 1.28e-1 |
+| `etalrbase_anc`             | 0.0639703 | `.mod` $OMEGA(1,1); `.lst` ETA1 = 6.40e-2 |
+| `etalmtt`             | 0.0191785 | `.mod` $OMEGA(2,2); `.lst` ETA2 = 1.92e-2 |
+| `etalslope`             | 0.128412 | `.mod` $OMEGA(3,3); `.lst` ETA3 = 1.28e-1 |
 | Friberg ODE chain (5 cmts: circ + precursor1..4) | n/a | `.mod` $DES DADT(1)..DADT(5) |
 | Initial conditions A(i)(0) = BA, i=1..5 | n/a | `.mod` $PK F1=BA..F5=BA combined with TIME=0 AMT=1 records on CMT=1..5 in the bundle CSV |
 | Linear drug effect `(1 - SL * CP_MGL)` | n/a | `.mod` $DES `DRUG = SL*CP` and `DADT(2) = K*A(2)*(1-DRUG)*(BA/A(1))**PO - K*A(2)` |
@@ -303,7 +303,7 @@ A future companion vignette could pair this PD model with a docetaxel popPK upst
 
 - **Parameter values are publication-fixed literature constants, not refitted estimates.** The bundle's NM-TRAN `.mod` annotates `$THETA` / `$OMEGA` / `$SIGMA` as `; ... according to Kloft et al., 2006` and uses `$ESTIMATION ... MAXEVALS=0` (no re-fit). The accompanying `Output_simulated_*.lst` reaches the same point values trivially because `MAXEVALS=0` runs an evaluation step only. Neither the Netterberg 2017 nor the Kloft 2006 publication PDF was available when this model was built, so a side-by-side parameter-table comparison against the original published values was not performed.
 
-- **Bundle deviation from publication: gamma (PO) IIV fixed to zero.** Per `Model_Accommodations.txt`: "the OMEGA related to the gamma parameter was set to 0 here (estimated to 0.0216452 in the original publication)". The model file therefore omits any IIV term on `lpo`, matching the bundle. This makes the feedback exponent strictly population-level in the nlmixr2 implementation.
+- **Bundle deviation from publication: gamma (PO) IIV fixed to zero.** Per `Model_Accommodations.txt`: "the OMEGA related to the gamma parameter was set to 0 here (estimated to 0.0216452 in the original publication)". The model file therefore omits any IIV term on `lpow_feedback`, matching the bundle. This makes the feedback exponent strictly population-level in the nlmixr2 implementation.
 
 - **Bundle deviation: docetaxel-only.** Per `Model_Accommodations.txt`: "Only docetaxel is used". The Kloft 2006 publication is a multi-drug analysis; this DDMORE entry implements the docetaxel parameter set only.
 

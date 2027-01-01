@@ -1,0 +1,11 @@
+names:
+- enrichment_sulfatide
+role: Observed change-from-baseline deuterium enrichment fraction (dimensionless,
+  0-1) of N-octadecanoyl-sulfatide (NO-Sulf) in cerebrospinal fluid, computed algebraically
+  as the product of `sulfatide_fast` and the individual fast-turnover fraction.
+example_models: Kanhai_2022_deuterium.R
+notes: Algebraic output (not an ODE state), spelled out per the maintainers' output-naming
+  convention and avoiding the `sulf` sulphate-conjugate metabolite suffix. Represents
+  the average deuterium fraction across the 68 measurable hydrogen atoms of CSF NO-Sulf.
+gloss: canonical CSF N-octadecanoyl-sulfatide deuterium-enrichment output
+section: Paper-specific PD-endpoint output states

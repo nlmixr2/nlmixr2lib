@@ -72,22 +72,22 @@ summarizes every parameter and structural equation.
 | `lvc` (V1 at 70 kg) | `fixed(log(27.0))` dL (`2700 mL`) | Delavenne 2020 Table 2 (`2700 F`, unit misprinted L); Delavenne 2019 Table 2 ChS (`2700 mL`, RSE 2%) |
 | `lvp` (V2 at 70 kg) | `fixed(log(4.51))` dL (`451 mL`) | Delavenne 2020 Table 2 (`451 F`, unit misprinted L); Delavenne 2019 Table 2 ChS (`451 mL`, RSE 9%) |
 | `lq` (Q) | `fixed(log(0.802))` dL/h (`80.2 mL/h`) | Delavenne 2020 Table 2 (`80.2 F`, unit misprinted L/h); Delavenne 2019 Table 2 ChS (`80.2 mL/h`, RSE 15%) |
-| `e_wt_cl` | `fixed(0.75)` | Delavenne 2020 Table 2 (`0.75 F`); Delavenne 2019 Table 2 (`0.75 FIX`), `(WT / 70)^0.75` |
-| `e_age_cl` | `fixed(-0.00805)` 1/year | Delavenne 2020 Table 2 (`-0.00805 F`); Delavenne 2019 Table 2 ChS (`-0.00805`, RSE 26%), `exp(e_age_cl * (AGE - 30))` |
-| `e_wt_vc` | `fixed(1)` | Delavenne 2020 Table 2 (`1 F`); Delavenne 2019 Table 2 (`1 FIX`), `(WT / 70)^1` |
-| `e_wt_vp` | `fixed(0.546)` | Delavenne 2019 Table 2 ChS (`0.546`, RSE 22%); Delavenne 2020 Table 2 misprints transposed digits `0.564 F` |
+| `cov_wt_cl` | `fixed(0.75)` | Delavenne 2020 Table 2 (`0.75 F`); Delavenne 2019 Table 2 (`0.75 FIX`), `(WT / 70)^0.75` |
+| `cov_age_cl` | `fixed(-0.00805)` 1/year | Delavenne 2020 Table 2 (`-0.00805 F`); Delavenne 2019 Table 2 ChS (`-0.00805`, RSE 26%), `exp(cov_age_cl * (AGE - 30))` |
+| `cov_wt_vc` | `fixed(1)` | Delavenne 2020 Table 2 (`1 F`); Delavenne 2019 Table 2 (`1 FIX`), `(WT / 70)^1` |
+| `cov_wt_vp` | `fixed(0.546)` | Delavenne 2019 Table 2 ChS (`0.546`, RSE 22%); Delavenne 2020 Table 2 misprints transposed digits `0.564 F` |
 | `le0` (`ETP0`) | `log(343)` `(nmol/L)*min` | Delavenne 2020 Table 2 (`ETP0 = 343`) |
 | `lemax` (`Emax`) | `log(863)` `(nmol/L)*min` | Delavenne 2020 Table 2 (`Emax = 863`) |
 | `lec50` (`EC50`) | `log(60.8)` IU/dL (%) | Delavenne 2020 Table 2 (`EC50 FVIII:C, % = 60.8`) |
 | `hill` (`N`) | `fixed(1)` | Delavenne 2020 Table 2 (`N = 1`); Results ("For n = 1, the model is simply known as an Emax model") |
-| `llam_haz` (`1 / Te`) | `log(1 / 6390)` 1/h | Delavenne 2020 Table 2 (`Te = 6390 h`); Results ("Te represents the time at which survival is approximately 0.4") |
-| `e_etp_haz` (`Cov_PK/PD_TTE`) | `-0.00313` `1/((nmol/L)*min)` | Delavenne 2020 Table 2 (`-0.00313`); Results ("beta regression coefficient was estimated as -0.00313") |
+| `lhaz_rate` (`1 / Te`) | `log(1 / 6390)` 1/h | Delavenne 2020 Table 2 (`Te = 6390 h`); Results ("Te represents the time at which survival is approximately 0.4") |
+| `cov_etp_haz` (`Cov_PK/PD_TTE`) | `-0.00313` `1/((nmol/L)*min)` | Delavenne 2020 Table 2 (`-0.00313`); Results ("beta regression coefficient was estimated as -0.00313") |
 | `etalcl` / `etalvc` block | `fixed(c(0.114244, 0.026100, 0.0484))` | Delavenne 2020 Table 2 (`Cl` 33.8 F, `V1` 22 F -> `0.338^2`, `0.22^2`); Delavenne 2019 Table 2 ChS `Corr_Cl_Vc = 35.1%` (`0.351 * 0.338 * 0.22 = 0.026100`) |
 | `etalvp` | `fixed(0.077284)` | Delavenne 2020 Table 2 (`V2` 27.8 F -> `0.278^2`) |
 | `etale0` | `0.303601` | Delavenne 2020 Table 2 (`ETP0` 55.1 -> `0.551^2`) |
 | `etalemax` | `0.043681` | Delavenne 2020 Table 2 (`Emax` 20.9 -> `0.209^2`) |
 | `etalec50` | `0.231361` | Delavenne 2020 Table 2 (`EC50` 48.1 -> `0.481^2`) |
-| `etallam_haz` | `3.3124` | Delavenne 2020 Table 2 (`Te` 182 -> `1.82^2`; symmetric normal eta on `log(1/Te) = -log(Te)`) |
+| `etalhaz_rate` | `3.3124` | Delavenne 2020 Table 2 (`Te` 182 -> `1.82^2`; symmetric normal eta on `log(1/Te) = -log(Te)`) |
 | `addSd` (PK) | `fixed(1.81)` IU/dL | Delavenne 2020 Table 2 (`0.0181 F`); Delavenne 2019 Table 2 ChS (`0.0181 IU/mL` x 100 = `1.81 IU/dL`) |
 | `propSd` (PK) | `fixed(0.0867)` fraction | Delavenne 2020 Table 2 (`0.0867 F`); Delavenne 2019 Table 2 ChS (`0.0867`, RSE 5%) |
 | `propSd_thrombinPotential` (PD) | `0.3` fraction | Delavenne 2020 Table 2 (`0.3`); Results ("error model for ETP was relatively large (0.3)") |
@@ -301,14 +301,14 @@ prophylactic dosing regimens (20, 40, or 60 IU/kg every 2, 3, or 4 days) using
 the packaged model. Because the log-normal random effect on `Te` is very wide
 (`omega_Te = 1.82`, variance `3.3124`), direct Monte Carlo averages of raw
 1-year hazards carry high sampling variance at `n = 200`; taking the analytical
-expectation over `etallam_haz` (`E[exp(etallam_haz)] = exp(3.3124 / 2)`) for
+expectation over `etalhaz_rate` (`E[exp(etalhaz_rate)] = exp(3.3124 / 2)`) for
 each virtual patient's simulated PK-PD profile reproduces the exact model mean
 annual spontaneous bleeding rate (ABR) with minimal Monte Carlo noise.
 
 ```{r figure-5-and-table-3, fig.width = 8.5, fig.height = 5.5}
 # Replicates Table 3 and Figure 5 of Delavenne 2020.
 # Solve one steady-state dosing interval per regimen using the packaged model
-# with etale0 = 0 and etallam_haz = 0, then scale the integrated cumulative
+# with etale0 = 0 and etalhaz_rate = 0, then scale the integrated cumulative
 # hazard over tau to 1 year (8760 h) and take the analytical expectation over
 # the log-normal Te random effect (exp(3.3124 / 2)).
 regimens <- tidyr::crossing(
@@ -331,7 +331,7 @@ te_mean_mult <- exp(omega_te_var / 2)
 # Run packaged model at steady state over one dosing interval [0, tau]
 run_regimen_etp0 <- function(etp0_val) {
   mod_etp <- mod_fun |>
-    rxode2::ini(le0 = log(etp0_val), etale0 = 0, etallam_haz = 0)
+    rxode2::ini(le0 = log(etp0_val), etale0 = 0, etalhaz_rate = 0)
   out_list <- vector("list", nrow(regimens))
   for (i in seq_len(nrow(regimens))) {
     tau_i <- regimens$tau[i]
@@ -637,7 +637,7 @@ nca_summary |>
   under-predicts Table 3 mean ABRs by 2.5-fold.
 - **Figure 5 survival display**: Figure 5 in the paper shows smooth exponential
   bleeding-free survival curves that sit slightly below the typical-patient
-  curve (`etallam_haz = 0`) and slightly above the population-mean survival
+  curve (`etalhaz_rate = 0`) and slightly above the population-mean survival
   (`E[exp(-H_i)]`). Here Figure 5 displays the typical-patient survival curves
   derived from the steady-state integrated hazard, which preserve the exact
   dose, interval, and baseline-ETP ordering.

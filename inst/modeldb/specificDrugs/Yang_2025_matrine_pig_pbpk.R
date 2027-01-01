@@ -168,7 +168,7 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # total elimination of only 0.28 * Ca L/(h*kg), i.e. divergent. The
     # unbound driving concentration below is the mass-conserving reading;
     # see the vignette Errata.
-    Cfree      <- fu * Cc
+    Cc_unbound      <- fu * Cc
 
     # ------------------------------------------------------------------
     # Mass-balance ODEs (Yang 2025 Table 1 and Figure 1).
@@ -188,12 +188,12 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # ------------------------------------------------------------------
     d/dt(stomach)   <- -kst * stomach
     d/dt(gut_lumen) <- kst * stomach + kbile * liver - ka * gut_lumen - kfeces * gut_lumen   # Table 1, intestinal lumen
-    d/dt(liver)     <- q_liver * (Cfree - Cliver / pc_liver) - kbile * liver               # Table 1, liver
-    d/dt(other)     <- q_other * (Cfree - Cother / pc_other) - cl_renal * Cc               # Table 1, other organs (renal excretion is incorporated here; Section 2.6)
+    d/dt(liver)     <- q_liver * (Cc_unbound - Cliver / pc_liver) - kbile * liver               # Table 1, liver
+    d/dt(other)     <- q_other * (Cc_unbound - Cother / pc_other) - cl_renal * Cc               # Table 1, other organs (renal excretion is incorporated here; Section 2.6)
     d/dt(blood)     <- ka * gut_lumen +
                        q_liver * Cliver / pc_liver +
                        q_other * Cother / pc_other -
-                       q_total * Cfree                                                     # Table 1, blood
+                       q_total * Cc_unbound                                                     # Table 1, blood
 
     f(stomach) <- exp(lfdepot)   # Yang 2025 Table 5 bioavailability F, applied to the oral dose
 

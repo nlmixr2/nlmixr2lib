@@ -35,10 +35,10 @@ The same context is available programmatically via `readModelDb("Yoshida_2018_co
 |----------------------|----------------|-----------------|
 | `lrbase`             | log(0.873)     | Yoshida 2018 Table 2, GDC-0810-CPI column 'Baseline (nM)' = 0.873 (RSE 7.47%) |
 | `lkdeg`              | log(1.25)      | Yoshida 2018 Table 2, GDC-0810-CPI column 'kdeg (1/h)' = 1.25 (RSE 5.88%) |
-| `logitfnh`           | fixed(qlogis(0.129)) | Yoshida 2018 Table 2, GDC-0810-CPI column 'fNH' = 12.9 % FIXED |
-| `lkiu`               | log(0.00174)   | Yoshida 2018 Table 2, GDC-0810-CPI column 'Ki,u (uM)' = 0.00174 (RSE 27.3%) |
+| `logitf_nonhepatic`           | fixed(qlogis(0.129)) | Yoshida 2018 Table 2, GDC-0810-CPI column 'fNH' = 12.9 % FIXED |
+| `lki_oatp_gdc0810`               | log(0.00174)   | Yoshida 2018 Table 2, GDC-0810-CPI column 'Ki,u (uM)' = 0.00174 (RSE 27.3%) |
 | `etalrbase`          | 0.03259        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Baseline' = 18.2 %CV; log(1 + 0.182^2) |
-| `etalkiu`            | 0.08673        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Ki,u' = 30.1 %CV; log(1 + 0.301^2) |
+| `etalki_oatp_gdc0810`            | 0.08673        | Yoshida 2018 Table 2, GDC-0810-CPI column 'IIV on Ki,u' = 30.1 %CV; log(1 + 0.301^2) |
 | `propSd`             | 0.119          | Yoshida 2018 Table 2, GDC-0810-CPI column 'Proportional residual error' = 11.9 %CV |
 | ODE form             | n/a            | Yoshida 2018 Methods (Model-based analysis with inhibitor kinetics) and Figure S1b |
 | Steady-state baseline (analytic) | `Ksyn / kdeg = Baseline` | Derived from `d(Cc)/dt = 0` with no inhibitor: `Cc_ss = Baseline = 0.873 nmol/L` |
@@ -130,26 +130,26 @@ ggplot(recovery, aes(time, Cc, colour = start)) +
 At a sustained constant perpetrator concentration `CP_GDC_UM = Cinh`, the new steady-state plasma CPI is `Css(Cinh) = Baseline / (fnh + (1 - fnh) / (1 + Cinh / Ki,u))`. This is a property of the model algebra itself (no time-course is involved). The encoded GDC-0810 Ki,u (0.00174 umol/L) is about 12x lower than the rifampin Ki,u (0.0203 umol/L) on an unbound basis, consistent with GDC-0810 being a more potent OATP1B inhibitor at equivalent unbound concentrations. This is **not** a reproduction of the original Yoshida 2018 fit -- the original used a time-varying in-house PBPK GDC-0810 portal-vein profile that is not reproducible from the available sources.
 
 ```{r inhib-curve}
-fnh <- 0.129
-kiu <- 0.00174
+f_nonhepatic <- 0.129
+ki_oatp_gdc0810 <- 0.00174
 baseline <- 0.873
 
 cinh_grid <- 10 ^ seq(-6, 1, length.out = 100)
-css_grid  <- baseline / (fnh + (1 - fnh) / (1 + cinh_grid / kiu))
+css_grid  <- baseline / (f_nonhepatic + (1 - f_nonhepatic) / (1 + cinh_grid / ki_oatp_gdc0810))
 ratio_grid <- css_grid / baseline
 
 inhib_df <- data.frame(cinh = cinh_grid, css = css_grid, ratio = ratio_grid)
 ggplot(inhib_df, aes(cinh, ratio)) +
   geom_line(linewidth = 1) +
   scale_x_log10() +
-  geom_hline(yintercept = 1 / fnh, linetype = "dashed", alpha = 0.6) +
-  geom_vline(xintercept = kiu, linetype = "dotted", alpha = 0.6) +
+  geom_hline(yintercept = 1 / f_nonhepatic, linetype = "dashed", alpha = 0.6) +
+  geom_vline(xintercept = ki_oatp_gdc0810, linetype = "dotted", alpha = 0.6) +
   labs(x = "Sustained GDC-0810 unbound portal-vein concentration (umol/L, log scale)",
        y = "Steady-state CPI ratio (Css / Baseline)",
        title = "Yoshida 2018 GDC-0810-CPI inhibition response (algebra-only)",
        caption = paste0(
-         "Dotted vertical line: Ki,u = ", kiu, " umol/L; ",
-         "dashed horizontal asymptote: 1 / fNH = ", round(1 / fnh, 2),
+         "Dotted vertical line: Ki,u = ", ki_oatp_gdc0810, " umol/L; ",
+         "dashed horizontal asymptote: 1 / fNH = ", round(1 / f_nonhepatic, 2),
          " (complete hepatic inhibition).")) +
   theme_minimal()
 ```

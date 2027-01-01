@@ -47,7 +47,7 @@ Inauen_2025_gompertzGrowth_beefCattle <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Beef cattle / Gomppool': A (kg) = 658.0 +/- 28.5
     bw0 <- 47.9
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Beef cattle / Gomppool': W0 (kg) = 47.9 +/- 8.2
-    lku <- log(0.0015)
+    lkgrow_max_relative <- log(0.0015)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Beef cattle / Gomppool': kU (10^-3 day^-1) = 1.5 +/- 0.1
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_gompertzGrowth_beefCattle <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Gompertz curve, weight W(t)
-    bw <- bwmax * (bw0 / bwmax)^exp(-exp(1) * ku * age)
+    bw <- bwmax * (bw0 / bwmax)^exp(-exp(1) * kgrow_max_relative * age)
 
     bw ~ pow(propSd, powExp)
   })

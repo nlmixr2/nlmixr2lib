@@ -1,0 +1,66 @@
+names:
+- ratio_ps_dif_active
+type: paper-named-param
+role: Hepatic passive-to-active uptake clearance ratio.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Nishiyama_2019_cimetidine_pbpk.R
+former_names:
+- name: lrdif
+  now: lratio_ps_dif_active_liver
+  models: 1
+  step: short-stems
+- name: rdif
+  now: ratio_ps_dif_active
+  models: 6
+  step: short-stems
+- name: rdif_cim
+  now: ratio_ps_dif_active_cim
+  models: 1
+  step: short-stems
+- name: rdif_eff_duo
+  now: ratio_ps_dif_active_efflux_duodenum
+  models: 2
+  step: short-stems
+- name: rdif_eff_ile
+  now: ratio_ps_dif_active_efflux_ileum
+  models: 2
+  step: short-stems
+- name: rdif_eff_jej
+  now: ratio_ps_dif_active_efflux_jejunum
+  models: 2
+  step: short-stems
+- name: rdif_eff_kidney
+  now: ratio_ps_dif_active_efflux_kidney
+  models: 2
+  step: short-stems
+- name: rdif_h_sn38
+  now: ratio_ps_dif_active_liver_sn38
+  models: 1
+  step: short-stems
+- name: rdif_h_sn38g
+  now: ratio_ps_dif_active_liver_sn38g
+  models: 1
+  step: short-stems
+- name: rdif_inf_gut
+  now: ratio_ps_dif_active_influx_gut
+  models: 1
+  step: short-stems
+- name: rdif_inf_kidney
+  now: ratio_ps_dif_active_influx_kidney
+  models: 2
+  step: short-stems
+- name: rdif_liver
+  now: ratio_ps_dif_active_liver
+  models: 1
+  step: short-stems
+- name: rdif_met
+  now: ratio_ps_dif_active_met
+  models: 1
+  step: short-stems
+- name: rdif_rif
+  now: ratio_ps_dif_active_rif
+  models: 7
+  step: short-stems
+gloss: canonical hepatic passive-to-active uptake clearance ratio
+section: Paper-named mechanistic parameters

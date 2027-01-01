@@ -25,8 +25,6 @@ Cirincione_2017_mealQT_24h <- function() {
     concentration = "mg/dL"
   )
 
-  paper_specific_parameters <- c("lvg")
-
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (apparent glucose dose)",
@@ -83,7 +81,7 @@ Cirincione_2017_mealQT_24h <- function() {
 
   ini({
     # Glucose sub-model (Eq. 1). Table 1, '24-Hour Window' column.
-    lvg <- log(653)
+    lv_glucose <- log(653)
     label("Glucose volume of distribution Vg (dL)") # Table 1 Vg = 653 dL (RSE 22.5%)
     lka_glucose <- fixed(log(1.72))
     label("First-order absorption rate of meal glucose ka_glu (1/h)") # Table 1 ka_glu = 1.72 1/h, RSE 'NE' (fixed; Methods cites ref 20)
@@ -111,7 +109,7 @@ Cirincione_2017_mealQT_24h <- function() {
     label("Acrophase of the 12-h cosine ph2; h after 8 pm (h)") # Table 1 ph2 = 10.7 h (RSE 5.51%)
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 5, 7, 8b)
-    lqtb <- log(409)
+    lrbase_qt <- log(409)
     label("Intercept of the QT-RR relationship QTint; ms at RR = 1 s (ms)") # Table 1 QTint = 409 ms (RSE 0.7%)
     lqt_rr_exponent <- log(0.425)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.425 (RSE 7.76%)
@@ -128,7 +126,7 @@ Cirincione_2017_mealQT_24h <- function() {
     etalkout_hr ~ 0.573049 # Table 1 kout_HR IIV 75.7% -> 0.757^2
     etalrbase_hr ~ 0.008464 # Table 1 HRss IIV 9.2% -> 0.092^2
     etalsstim_glucose_hr ~ 1.971216 # Table 1 SHR IIV 140.4% -> 1.404^2
-    etalqtb ~ 0.00076729 # Table 1 QTint IIV 2.77% -> 0.0277^2
+    etalrbase_qt ~ 0.00076729 # Table 1 QTint IIV 2.77% -> 0.0277^2
 
     # Residual error: proportional on each endpoint (Methods 'Interindividual
     # and Residual Error Models').
@@ -141,7 +139,7 @@ Cirincione_2017_mealQT_24h <- function() {
   })
 
   model({
-    vg <- exp(lvg)
+    v_glucose <- exp(lv_glucose)
     ka_glucose <- exp(lka_glucose)
     kout_glucose <- exp(lkout_glucose + etalkout_glucose)
     rbase_glucose <- exp(lrbase_glucose)
@@ -154,7 +152,7 @@ Cirincione_2017_mealQT_24h <- function() {
     kin_hr <- kout_hr * rbase_hr
     sstim_glucose_hr <- exp(lsstim_glucose_hr + etalsstim_glucose_hr)
 
-    qtb <- exp(lqtb + etalqtb)
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt)
     qt_rr_exponent <- exp(lqt_rr_exponent)
     ktr <- exp(lktr)
 
@@ -170,14 +168,14 @@ Cirincione_2017_mealQT_24h <- function() {
     hr(0) <- rbase_hr * (1 + circ0)
 
     d/dt(depot) <- -ka_glucose * depot
-    d/dt(glucose) <- ka_glucose * depot / vg + kin_glucose - kout_glucose * glucose
+    d/dt(glucose) <- ka_glucose * depot / v_glucose + kin_glucose - kout_glucose * glucose
     d/dt(hr) <- kin_hr * (1 + sstim_glucose_hr * (glucose - rbase_glucose)) * (1 + circ) - kout_hr * hr
     d/dt(effect) <- ktr * (glucose - rbase_glucose - effect)
 
     # RR interval in seconds (Eq. 5)
     rr <- 60 / hr
     # Eq. 8b: uncorrected QT
-    qt <- qtb * rr^qt_rr_exponent + slope_effect_qt * effect
+    qt <- rbase_qt * rr^qt_rr_exponent + slope_effect_qt * effect
     # Eq. 6: heart-rate-corrected QT (mQTc)
     qtc_hr <- qt / rr^qt_rr_exponent
     # Heart-rate- and glucose-corrected QT (mQTcG); Eq. 8a is printed with

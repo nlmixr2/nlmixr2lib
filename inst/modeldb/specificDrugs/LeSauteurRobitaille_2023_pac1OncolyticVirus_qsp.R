@@ -62,32 +62,21 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_periph"
   )
   paper_specific_parameters <- c(
-    "a2",
-    "alphat",
+    "k_g1_active1",
+    "prod_trail",
     "chalf",
     "cprodmax",
     "cprodstar",
-    "d3",
     "ec50pac",
     "ec50tr",
     "emaxpac",
     "emaxtr",
-    "etahalf",
-    "gammap",
-    "gammapac",
-    "gammatr",
-    "k12p",
-    "k21p",
-    "kappa",
     "kelim",
-    "kep",
-    "kprod_immune_cell",
-    "kq",
     "potency",
-    "psihalf",
     "trail_homeostatic",
     "trail_receptor_total",
-    "vpac"
+    "k_quiescent_g1",
+    "k_contact_phagocyte_tumor"
   )
 
   # oral PAC-1; the virus is set through the solve's initial conditions.
@@ -210,30 +199,30 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     KGN proliferation assay; d3, ktr calculated from the transit-chain
     #     count (j = 6) and the intermitotic time (ktr = j / tau,
     #     tau = 0.7097 d). ---
-    a1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
-    a2 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
-    d2 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
-    d3 <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
+    k_quiescent_g1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
+    k_g1_active1 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
+    kdeath_g1 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
+    kdeath_active <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
     ktr <- fixed(8.4540) ; label("Active-phase transit rate (1/day)")              # Supp Table 1 ktr = 8.4540, 'Calculated' (= 6 / 0.7097)
 
     # --- Oncolytic-virus infection and lysis (Supp Table 1; Jenner 2021,
     #     vaccinia arm). ---
-    kappa <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
-    delta <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
-    alpha <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
+    kinfect_max <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
+    kdeath_infected <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
+    n_burst <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
     kdecay_virion <- fixed(40.3)  ; label("Virion decay rate (1/day)")                     # Supp Table 1 omega = 40.3, 'Jenner et al.'
-    etahalf <- fixed(0.51); label("Virion half-effect concentration (virions)")    # Supp Table 1 eta_1/2 = 0.51, 'Jenner et al.'
+    ec50_infection <- fixed(0.51); label("Virion half-effect concentration (virions)")    # Supp Table 1 eta_1/2 = 0.51, 'Jenner et al.'
 
     # --- Innate immune layer (Supp Table 1; Jenner 2021). The phagocyte state
     #     is in 10^10 cells (Jenner 2021 Table TS1), so kcp is used as the
     #     tabulated numeric value. ---
-    kp <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
-    kq <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
-    ks <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
-    psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
+    k_contact_phagocyte_tumor <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
+    slope_inhibition_phagocytosis_quiescent <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
+    slope_inhibition_phagocytosis_cycling <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
+    ec50_prod_cytokine <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
     kprod_immune_cell <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
     chalf <- fixed(0.739)  ; label("Phagocyte production half-effect (ng/mL)")               # Supp Table 1 C_1/2 = 0.739, 'Jenner et al.'
-    gammap <- fixed(0.35)  ; label("Phagocyte death rate (1/day)")                           # Supp Table 1 gamma_P = 0.35, 'Jenner et al.'
+    kdeath_phagocyte <- fixed(0.35)  ; label("Phagocyte death rate (1/day)")                           # Supp Table 1 gamma_P = 0.35, 'Jenner et al.'
     cprodstar <- fixed(3.9863e-4) ; label("Homeostatic cytokine production rate (ng/mL/day)")# Supp Table 1 C_prod* = 3.9863e-4, 'Jenner et al.'
     cprodmax <- fixed(1.429) ; label("Maximal cytokine production rate (ng/mL/day)")         # Supp Table 1 C_prod_max = 1.429, 'Jenner et al.'
     kelim <- fixed(0.16139) ; label("Cytokine elimination rate (1/day)")                     # Supp Table 1 k_elim = 0.16139, 'Jenner et al.'
@@ -241,14 +230,14 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # --- PAC-1 two-compartment oral PK (Supp Table 2; fitted to Danciu et al.
     #     2023). pac_gi is in ng; pac_central / pac_periph in ng/mL. ---
     ka <- fixed(2.96)     ; label("PAC-1 oral absorption rate (1/day)")             # Supp Table 2 ka = 2.96
-    vpac <- fixed(3390.45); label("PAC-1 central volume (mL)")                      # Supp Table 2 V_PAC = 3390.45
-    kep <- fixed(61.97)   ; label("PAC-1 elimination rate (1/day)")                 # Supp Table 2 kep = 61.97
-    k12p <- fixed(183.49) ; label("PAC-1 central-to-peripheral rate (1/day)")       # Supp Table 2 k12P = 183.49
-    k21p <- fixed(1.18)   ; label("PAC-1 peripheral-to-central rate (1/day)")       # Supp Table 2 k21P = 1.18
+    vc_pac1 <- fixed(3390.45); label("PAC-1 central volume (mL)")                      # Supp Table 2 V_PAC = 3390.45
+    kel_pac1 <- fixed(61.97)   ; label("PAC-1 elimination rate (1/day)")                 # Supp Table 2 kep = 61.97
+    k12_pac1 <- fixed(183.49) ; label("PAC-1 central-to-peripheral rate (1/day)")       # Supp Table 2 k12P = 183.49
+    k21_pac1 <- fixed(1.18)   ; label("PAC-1 peripheral-to-central rate (1/day)")       # Supp Table 2 k21P = 1.18
 
     # --- TRAIL irreversible-binding TMDD (Supp Table 2; fitted in Monolix to
     #     Kelley et al. 2001). ---
-    alphat <- fixed(7.5837e-6) ; label("TRAIL production from virus (ng/mL/cell)") # Supp Table 2 alpha_T = 7.5837e-6
+    prod_trail <- fixed(7.5837e-6) ; label("TRAIL production from virus (ng/mL/cell)") # Supp Table 2 alpha_T = 7.5837e-6
     kel <- fixed(45)      ; label("TRAIL elimination rate (1/day)")                 # Supp Table 2 kel = 45
     kon <- fixed(0.026)   ; label("TRAIL receptor binding rate (1/day)")            # Supp Table 2 kon = 0.026
     trail_receptor_total <- fixed(457.49)   ; label("Total TRAIL receptor concentration (ng/mL)")     # Supp Table 2 R0 = 457.49
@@ -264,8 +253,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     emaxtr <- fixed(0.438)   ; label("Maximum efficacy of TRAIL (fraction)")        # Supp Table 3 Emax_TRAIL = 0.438
     ec50pac <- fixed(1176.7) ; label("PAC-1 half-effect concentration (ng/mL)")     # Supp Table 3 EC50_PAC = 1176.7
     ec50tr <- fixed(5)       ; label("TRAIL half-effect concentration (ng/mL)")     # Supp Table 3 EC50_TRAIL = 5
-    gammapac <- fixed(1.35)  ; label("PAC-1 Hill coefficient (unitless)")           # Supp Table 3 gamma_PAC = 1.35
-    gammatr <- fixed(0.874)  ; label("TRAIL Hill coefficient (unitless)")           # Supp Table 3 gamma_TRAIL = 0.874
+    hill_pac1 <- fixed(1.35)  ; label("PAC-1 Hill coefficient (unitless)")           # Supp Table 3 gamma_PAC = 1.35
+    hill_trail <- fixed(0.874)  ; label("TRAIL Hill coefficient (unitless)")           # Supp Table 3 gamma_TRAIL = 0.874
     potency <- fixed(0.8)    ; label("Combination potency term, synergy < 1 (unitless)")  # Supp Table 3 Psi = 0.8
   })
 
@@ -283,17 +272,17 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     tprod <- kel * trail_homeostatic + kon * (trail_receptor_total - trail_complex_ss) * trail_homeostatic
 
     # Saturating virion infection rate, Eq 6: kappa * V / (eta_1/2 + V).
-    inf_rate <- kappa * virus / (etahalf + virus)
+    inf_rate <- kinfect_max * virus / (ec50_infection + virus)
 
     # Innate immune phagocytosis pressures, Eqs 9-10.
-    psi_q <- kp * phagocyte / (1 + kq * quiescent)
-    psi_g <- kp * phagocyte / (1 + ks * g1)
+    psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + slope_inhibition_phagocytosis_quiescent * quiescent)
+    psi_g <- k_contact_phagocyte_tumor * phagocyte / (1 + slope_inhibition_phagocytosis_cycling * g1)
     # Total immune pressure, Eq 12.
-    psi_tot <- psi_g * (g1 + n_active) + psi_q * quiescent
+    psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
     # Cytokine production, Eq 11 (rho = 1).
     cprod <- cprodstar +
-      (cprodmax - cprodstar) * (delta * infected + psi_tot) /
-        (psihalf + delta * infected + psi_tot)
+      (cprodmax - cprodstar) * (kdeath_infected * infected + psi_total) /
+        (ec50_prod_cytokine + kdeath_infected * infected + psi_total)
     # Cytokine-driven phagocyte recruitment, Eq 13.
     phi_c <- kprod_immune_cell * cytokine / (chalf + cytokine)
 
@@ -302,22 +291,22 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # is floored at zero so the non-integer Hill power is always real (TRAIL
     # only rises above T* during treatment).
     trail_excess <- trail - trail_homeostatic
-    xp <- (pac_central / (potency * ec50pac))^gammapac
-    xt <- (max(trail_excess, 0.0) / (potency * ec50tr))^gammatr
+    xp <- (pac_central / (potency * ec50pac))^hill_pac1
+    xt <- (max(trail_excess, 0.0) / (potency * ec50tr))^hill_trail
     e_combo <- (emaxpac * xp + emaxtr * xt +
       (emaxpac + emaxtr - emaxpac * emaxtr) * xp * xt) /
       (1 + xp + xt + xp * xt)
 
     # Shared tumour-cell death enhancement entering the active-phase states.
-    cycling_death <- d3 * (1 + e_combo) + inf_rate + psi_g
+    cycling_death <- kdeath_active * (1 + e_combo) + inf_rate + psi_g
 
     # ===================================================================
     # Tumour growth through the cell cycle (Eqs 23-27).
     # ===================================================================
-    d/dt(quiescent) <- 2 * ktr * active6 - a1 * quiescent - psi_q * quiescent
-    d/dt(g1) <- a1 * quiescent -
-      (a2 + d2 * (1 + e_combo) + inf_rate + psi_g) * g1
-    d/dt(active1) <- a2 * g1 - ktr * active1 - cycling_death * active1
+    d/dt(quiescent) <- 2 * ktr * active6 - k_quiescent_g1 * quiescent - psi_q * quiescent
+    d/dt(g1) <- k_quiescent_g1 * quiescent -
+      (k_g1_active1 + kdeath_g1 * (1 + e_combo) + inf_rate + psi_g) * g1
+    d/dt(active1) <- k_g1_active1 * g1 - ktr * active1 - cycling_death * active1
     d/dt(active2) <- ktr * (active1 - active2) - cycling_death * active2
     d/dt(active3) <- ktr * (active2 - active3) - cycling_death * active3
     d/dt(active4) <- ktr * (active3 - active4) - cycling_death * active4
@@ -328,24 +317,24 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # Oncolytic-virus dynamics (Eqs 28-29). G1 and active cells are infected;
     # each infection consumes one virion; lysis releases alpha virions.
     # ===================================================================
-    d/dt(infected) <- inf_rate * (g1 + n_active) - delta * infected
-    d/dt(virus) <- alpha * delta * infected - kdecay_virion * virus -
+    d/dt(infected) <- inf_rate * (g1 + n_active) - kdeath_infected * infected
+    d/dt(virus) <- n_burst * kdeath_infected * infected - kdecay_virion * virus -
       inf_rate * (g1 + n_active)
 
     # ===================================================================
     # Innate immune layer (Eqs 30-31).
     # ===================================================================
     d/dt(cytokine) <- cprod - kelim * cytokine
-    d/dt(phagocyte) <- phi_c - gammap * phagocyte
+    d/dt(phagocyte) <- phi_c - kdeath_phagocyte * phagocyte
 
     # ===================================================================
     # PAC-1 two-compartment oral PK (Eqs 32-34). pac_gi in ng, so the
     # absorption flux is divided by the central volume to give ng/mL.
     # ===================================================================
     d/dt(pac_gi) <- -ka * pac_gi
-    d/dt(pac_central) <- ka * pac_gi / vpac - kep * pac_central -
-      k12p * pac_central + k21p * pac_periph
-    d/dt(pac_periph) <- k12p * pac_central - k21p * pac_periph
+    d/dt(pac_central) <- ka * pac_gi / vc_pac1 - kel_pac1 * pac_central -
+      k12_pac1 * pac_central + k21_pac1 * pac_periph
+    d/dt(pac_periph) <- k12_pac1 * pac_central - k21_pac1 * pac_periph
 
     # ===================================================================
     # TRAIL irreversible-binding TMDD (Eqs 35-37). Infected-cell lysis
@@ -353,7 +342,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # homeostatic baseline; trail_periph is an amount (ng), converted back to
     # concentration via vt.
     # ===================================================================
-    d/dt(trail) <- alphat * delta * infected - kel * trail -
+    d/dt(trail) <- prod_trail * kdeath_infected * infected - kel * trail -
       kon * (trail_receptor_total - trail_complex) * trail - k12 * trail +
       k21 * trail_periph / vc_trail + tprod
     d/dt(trail_complex) <- kon * trail_receptor_total * trail - (kint + kon * trail) * trail_complex

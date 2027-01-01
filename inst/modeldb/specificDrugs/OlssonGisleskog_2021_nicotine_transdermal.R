@@ -112,6 +112,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (transdermal patch row) and Table 2 (Transdermal column)."
   )
 
+  paper_specific_parameters <- c("logitfrdur_nicorette", "logitfrdur_invisipatch")
+
   ini({
     # Disposition fixed to the IV model (ESM transdermal control stream
     # $THETA ... FIX; Table 3).
@@ -127,9 +129,9 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Release and absorption (Table 6).
@@ -137,9 +139,9 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     label("First-order release rate constant from the patch Krel (1/h)") # Table 6 'Krel (h-1)' 0.146
     lktr <- log(3.62)
     label("Skin transit rate constant Ktrs (1/h)") # Table 6 'Ktrs (h-1)' 3.62
-    logitffo_nicorette <- logit(0.400)
+    logitf_first_order_nicorette <- logit(0.400)
     label("Fraction released by the first-order pathway, Nicorette patch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Nicorette (%)' 40.0
-    logitffo_invisipatch <- logit(0.719)
+    logitf_first_order_invisipatch <- logit(0.719)
     label("Fraction released by the first-order pathway, Invisipatch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Invisipatch (%)' 71.9
     logitfrdur_nicorette <- logit(0.445)
     label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Nicorette (%)' 44.5
@@ -169,7 +171,7 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     etalkrel ~ 0.219 # Table 6 'IIV Krel' 49.5% CV; ESM output OMEGA(5,5) 2.19E-01
     etalktr ~ 0.835 # Table 6 'IIV KTR' 114% CV; ESM output OMEGA(6,6) 8.35E-01
     etalogitfrdur ~ 0.498 # Table 6 'IIV Frdur1' 0.498 (logit scale); ESM output OMEGA(7,7) 4.98E-01
-    etalogitffo ~ 0.238 # Table 6 'IIV Fr1' 0.238 (logit scale); ESM output OMEGA(8,8) 2.38E-01
+    etalogitf_first_order ~ 0.238 # Table 6 'IIV Fr1' 0.238 (logit scale); ESM output OMEGA(8,8) 2.38E-01
     etalfcentral ~ 0.906 # Table 6 'IIV pre-washout nicotine dose' 121% CV; ESM output OMEGA(9,9) 9.06E-01
 
     # IOV over study periods 1-6; occasions 2-6 share the occasion-1
@@ -208,8 +210,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
       oc5 * etaiov_fdepot_5 + oc6 * etaiov_fdepot_6
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Product-specific release parameters (ESM TVFRD, TVFR1, ALAG1).
     tlag1 <- exp(ltlag_invisipatch) * FORM_NICOTINE_INVISIPATCH
@@ -218,8 +220,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
       FORM_NICOTINE_INVISIPATCH * logitfrdur_invisipatch + etalogitfrdur
     frdur <- expit(logit_frdur)
     dur_ffo <- frdur * 16
-    logit_ffo <- (1 - FORM_NICOTINE_INVISIPATCH) * logitffo_nicorette +
-      FORM_NICOTINE_INVISIPATCH * logitffo_invisipatch + etalogitffo
+    logit_ffo <- (1 - FORM_NICOTINE_INVISIPATCH) * logitf_first_order_nicorette +
+      FORM_NICOTINE_INVISIPATCH * logitf_first_order_invisipatch + etalogitf_first_order
     ffo <- expit(logit_ffo)
 
     # 4. Time since application. rxode2's tad()/tafd() count from the

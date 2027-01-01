@@ -85,7 +85,7 @@ Jeong_2021_metformin_minipig_mpbpk <- function() {
     v_blood <- fixed(875); label("Blood volume VB (mL)") # Supplementary Table S2 Minipig VB = 875 mL
     v_skin <- fixed(1200); label("Skin volume VSK (mL)") # Supplementary Table S2 Minipig VSK = 1200 mL
     v_muscle <- fixed(6390); label("Muscle volume VMU (mL)") # Supplementary Table S2 Minipig VMU = 6390 mL
-    q_co <- fixed(1700); label("Cardiac output QCO (mL/min)") # Supplementary Table S2 Minipig QCO = 1700 mL/min
+    q_cardiac_output <- fixed(1700); label("Cardiac output QCO (mL/min)") # Supplementary Table S2 Minipig QCO = 1700 mL/min
     q_skin <- fixed(94.8); label("Skin blood flow QSK (mL/min)") # Supplementary Table S2 Minipig QSK = 94.8 mL/min
     q_muscle <- fixed(863); label("Muscle blood flow QMU (mL/min)") # Supplementary Table S2 Minipig QMU = 863 mL/min
 
@@ -109,7 +109,7 @@ Jeong_2021_metformin_minipig_mpbpk <- function() {
     cl <- exp(lcl) * 60
     ka <- exp(lka)
     q2 <- (q_skin + q_muscle) * 60
-    q1 <- q_co * 60 - q2
+    q1 <- q_cardiac_output * 60 - q2
     v2 <- v_skin + v_muscle
     v1 <- bw * 1000 - v_blood - v2
 

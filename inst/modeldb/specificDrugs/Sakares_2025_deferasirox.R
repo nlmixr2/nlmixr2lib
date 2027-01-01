@@ -154,6 +154,8 @@ Sakares_2025_deferasirox <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_cfe_uptake", "hep_a", "hep_b", "hep_c", "sfe_per_lic")
+
   ini({
     # Iron turnover (Table 1, PD parameters). kin and kout are zero-order
     # rates into / out of the chelatable-iron compartment (umol/L/h).
@@ -199,7 +201,7 @@ Sakares_2025_deferasirox <- function() {
     label("DFX-iron complex formation rate constant (L^2/umol^2/h)") # Table 1 'k on' = 200 (manually optimised)
     koff <- fixed(0.96)
     label("DFX-iron complex dissociation rate constant (1/h)") # Table 1 'k off' = 0.96 (Suzuki and Iki)
-    keli <- 0.4
+    kel_complex <- 0.4
     label("DFX-iron complex elimination rate constant (1/h)") # Table 1 'k eli' = 0.4 (manually optimised)
     fu <- fixed(0.004)
     label("Unbound fraction of deferasirox in plasma (fraction)") # Table 1 'Fraction of unbound in plasma' = 0.004 (Weiss)
@@ -207,7 +209,7 @@ Sakares_2025_deferasirox <- function() {
     # Chelatable-iron initial condition: Table 1 gives it only as depending
     # on initial storage iron. 2.2853 umol/L is the healthy steady state of
     # Eq. 1-2 at the Table 1 values with sfe = 2828.48 umol/L.
-    cfe0 <- fixed(2.2853)
+    rbase_iron_chelatable <- fixed(2.2853)
     label("Initial chelatable iron concentration (umol/L)") # derived: steady state of Eq. 1-2, Table 1 healthy inputs
 
     addSd <- fixed(0)
@@ -234,9 +236,9 @@ Sakares_2025_deferasirox <- function() {
 
     d/dt(cfe) <- kin + kblood - kout_fe - uptake + efflux * v_liver / v_blood - binding
     d/dt(sfe) <- uptake * v_blood / v_liver - efflux
-    d/dt(complex) <- binding - keli * complex
+    d/dt(complex) <- binding - kel_complex * complex
 
-    cfe(0) <- cfe0
+    cfe(0) <- rbase_iron_chelatable
     sfe(0) <- LIVER_IRON_BL * sfe_per_lic
 
     liver_iron <- sfe / sfe_per_lic

@@ -71,8 +71,8 @@ Hallow_2017_renal_bp_qsp <- function() {
   paper_specific_compartments <- c(
     "ang1",
     "ang2",
-    "at1_bound_ang2",
-    "at2_bound_ang2",
+    "at1_ang2_bound",
+    "at2_ang2_bound",
     "prc",
     "blood_volume",
     "ecf_volume",
@@ -105,7 +105,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     "at1_aff_scale",
     "at1_aff_slope",
     "at1_aldo_slope",
-    "at1_bound_ang2_half_life",
+    "at1_ang2_bound_half_life",
     "at1_eff_scale",
     "at1_eff_slope",
     "at1_prc_slope",
@@ -114,7 +114,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     "at1_pt_scale",
     "at1_pt_slope",
     "at1_svr_slope",
-    "at2_bound_ang2_half_life",
+    "at2_ang2_bound_half_life",
     "baseline_nephrons",
     "blood_volume_nom",
     "c_aldo_secretion",
@@ -177,7 +177,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     "nominal_cd_na_reabsorption",
     "nominal_chymase_activity",
     "nominal_dt_na_reabsorption",
-    "nominal_equilibrium_at1_bound_ang2",
+    "nominal_equilibrium_at1_ang2_bound",
     "nominal_equilibrium_prc",
     "nominal_loh_na_reabsorption",
     "nominal_pt_na_reabsorption",
@@ -199,12 +199,13 @@ Hallow_2017_renal_bp_qsp <- function() {
     "ref_na_concentration",
     "renin_half_life",
     "rihp0",
-    "s_tgf",
     "tissue_autoreg_scale",
     "tubular_compliance",
     "tubular_fluid_viscosity",
     "venous_compliance",
-    "viscosity_length_constant"
+    "viscosity_length_constant",
+    "pressure_venous",
+    "pressure_interstitial_mmhg"
   )
   units <- list(
     time = "min",
@@ -225,13 +226,13 @@ Hallow_2017_renal_bp_qsp <- function() {
       specimen = "plasma",
       verified = TRUE
     ),
-    at1_bound_ang2 = list(
+    at1_ang2_bound = list(
       analyte = "AT1-receptor-bound angiotensin II",
       units = "fmol/mL",
       specimen = "tissue",
       verified = TRUE
     ),
-    at2_bound_ang2 = list(
+    at2_ang2_bound = list(
       analyte = "AT2-receptor-bound angiotensin II",
       units = "fmol/mL",
       specimen = "tissue",
@@ -395,7 +396,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     nom_water_intake <- fixed(2.1); label("Nominal daily water intake nom_water_intake (L/day)") # Supplement 3 line 14 (Table 1 prints 2 L/day; Table 4 24 h urine volume = 2.1 L/day)
     ref_na_concentration <- fixed(140); label("Reference plasma sodium concentration ref_Na_concentration (mEq/L)") # Supplement 3 line 15; Table 1 CNa,0 = 140 mEq/L
     plasma_protein_concentration <- fixed(7); label("Plasma protein concentration plasma_protein_concentration (g/dL)") # Supplement 3 line 16; Table 1 Cprot = 7 g/dL
-    p_venous <- fixed(4); label("Renal and systemic venous pressure P_venous (mmHg)") # Supplement 3 line 18; Table 1 Pvenous = 4 mmHg
+    pressure_venous <- fixed(4); label("Renal and systemic venous pressure P_venous (mmHg)") # Supplement 3 line 18; Table 1 Pvenous = 4 mmHg
     r_venous <- fixed(3.4); label("Venous resistance R_venous (mmHg*min/L)") # Supplement 3 line 19
     nom_mean_filling_pressure <- fixed(7); label("Nominal mean cardiac filling pressure nom_mean_filling_pressure (mmHg)") # Supplement 3 line 21
     venous_compliance <- fixed(0.13); label("Venous compliance venous_compliance (L/mmHg)") # Supplement 3 line 22 (Table 1 prints 135 mmHg/L; Eq. 25 divides delta-Vb by venous_compliance)
@@ -423,7 +424,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     pc_lh_asc_mmhg <- fixed(7); label("Ascending loop of Henle control transmural pressure Pc_lh_asc_mmHg (mmHg)") # Supplement 3 line 54; Table 1 Pc_asc_loh = 7 mmHg
     pc_dt_mmhg <- fixed(3); label("Distal convoluted tubule control transmural pressure Pc_dt_mmHg (mmHg)") # Supplement 3 line 55 (Table 1 prints 6 mmHg)
     pc_cd_mmhg <- fixed(2); label("CNT/CD control transmural pressure Pc_cd_mmHg (mmHg)") # Supplement 3 line 56 (Table 1 prints 5 mmHg)
-    p_interstitial_mmhg <- fixed(5); label("Renal interstitial pressure offset P_interstitial_mmHg (mmHg)") # Supplement 3 line 57
+    pressure_interstitial_mmhg <- fixed(5); label("Renal interstitial pressure offset P_interstitial_mmHg (mmHg)") # Supplement 3 line 57
     nominal_pt_na_reabsorption <- fixed(0.7); label("Nominal PT fractional sodium reabsorption nominal_pt_na_reabsorption (fraction)") # Supplement 3 line 58; Table 1 eta_pt = 0.7
     nominal_loh_na_reabsorption <- fixed(0.8); label("Nominal LoH fractional sodium reabsorption nominal_loh_na_reabsorption (fraction)") # Supplement 3 line 59 (Table 1 prints 0.88)
     nominal_dt_na_reabsorption <- fixed(0.5); label("Nominal DCT fractional sodium reabsorption nominal_dt_na_reabsorption (fraction)") # Supplement 3 line 60; Table 1 eta_dt = 0.5
@@ -465,7 +466,7 @@ Hallow_2017_renal_bp_qsp <- function() {
 
     # --- Blood-ECF exchange and vasopressin controller (Supp. 3 177-191) -
     q_water <- fixed(1); label("Blood-ECF osmotic water exchange constant Q_water (L^2/(mEq*min))") # Supplement 3 line 177; Table 3 Qwater = 1
-    q_na <- fixed(1); label("Blood-ECF sodium exchange rate constant Q_Na (L/min)") # Supplement 3 line 178; Table 3 QNa = 1
+    q_sodium_blood_ecf <- fixed(1); label("Blood-ECF sodium exchange rate constant Q_Na (L/min)") # Supplement 3 line 178; Table 3 QNa = 1
     na_controller_gain <- fixed(2); label("Overall vasopressin PI controller gain Na_controller_gain (unitless)") # Supplement 3 line 181
     kp_vp <- fixed(0.05); label("Vasopressin proportional controller gain Kp_VP (L/mEq)") # Supplement 3 line 182
     ki_vp <- fixed(2e-5); label("Vasopressin integral controller gain Ki_VP (L/(mEq*min))") # Supplement 3 line 183
@@ -475,7 +476,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     water_intake_vasopressin_slope <- fixed(-0.5); label("Vasopressin logistic slope on water intake water_intake_vasopressin_slope (unitless)") # Supplement 3 line 191
 
     # --- TGF, macula densa renin, and vascular saturation (Supp. 3 195-209)
-    s_tgf <- fixed(0.7); label("Tubuloglomerular feedback maximal response S_tubulo_glomerular_feedback (unitless)") # Supplement 3 line 195 (Table 3 prints STGF = 0.6)
+    emax_tubuloglomerular_feedback <- fixed(0.7); label("Tubuloglomerular feedback maximal response S_tubulo_glomerular_feedback (unitless)") # Supplement 3 line 195 (Table 3 prints STGF = 0.6)
     f_md_scale_tgf <- fixed(6); label("Tubuloglomerular feedback logistic slope F_md_scale_tubulo_glomerular_feedback (mEq/L)") # Supplement 3 line 196 (Table 3 prints mTGF = 0.5)
     md_na_concentration_setpoint <- fixed(62.4); label("Macula densa sodium concentration setpoint MD_Na_concentration_setpoint (mEq/L)") # Supplement 3 line 197
     md_renin_tau <- fixed(2); label("Macula densa sodium flow effect on renin secretion md_renin_tau (min/mEq)") # Supplement 3 line 201 (Table 2 prints Amd-ren = 1.25)
@@ -488,15 +489,15 @@ Hallow_2017_renal_bp_qsp <- function() {
     # while the ODE time axis t is in min (documented in the vignette).
     ang1_half_life <- fixed(0.008333); label("Angiotensin I half-life AngI_half_life (h)") # Supplement 3 line 212; Table 2 Kd,AngI = 83.2 /h
     ang2_half_life <- fixed(0.011); label("Angiotensin II half-life AngII_half_life (h)") # Supplement 3 line 213; Table 2 Kd,AngII = 63 /h
-    at1_bound_ang2_half_life <- fixed(0.2); label("AT1-bound AngII half-life AT1_bound_AngII_half_life (h)") # Supplement 3 line 214; Table 2 Kd,AT1 = 3.47 /h
+    at1_ang2_bound_half_life <- fixed(0.2); label("AT1-bound AngII half-life AT1_bound_AngII_half_life (h)") # Supplement 3 line 214; Table 2 Kd,AT1 = 3.47 /h
     at1_prc_slope <- fixed(-1.2); label("AT1-bound AngII negative feedback exponent on renin secretion AT1_PRC_slope (unitless)") # Supplement 3 line 215; Table 2 AAT1-renin = -1.2
-    at2_bound_ang2_half_life <- fixed(0.2); label("AT2-bound AngII half-life AT2_bound_AngII_half_life (h)") # Supplement 3 line 217
+    at2_ang2_bound_half_life <- fixed(0.2); label("AT2-bound AngII half-life AT2_bound_AngII_half_life (h)") # Supplement 3 line 217
     conc_to_pra_conv <- fixed(61); label("PRC to PRA conversion factor; fmol/(mL*h) per pg/mL (fmol/(pg*h))") # Supplement 3 line 218
     nominal_ace_activity <- fixed(48.9); label("Nominal ACE conversion rate of AngI to AngII nominal_ACE_activity (1/h)") # Supplement 3 line 220; Table 2 ACE = 48.9 /h
     nominal_at1_receptor_binding_rate <- fixed(12.1); label("Nominal AT1 receptor binding rate nominal_AT1_receptor_binding_rate (1/h)") # Supplement 3 line 221; Table 2 CAT1 = 12.1 /h
     nominal_at2_receptor_binding_rate <- fixed(4.0); label("Nominal AT2 receptor binding rate nominal_AT2_receptor_binding_rate (1/h)") # Supplement 3 line 222; Table 2 CAT2 = 4 /h
     nominal_chymase_activity <- fixed(1.25); label("Nominal chymase conversion rate of AngI to AngII nominal_chymase_activity (1/h)") # Supplement 3 line 223; Table 2 Chymase = 1.25 /h
-    nominal_equilibrium_at1_bound_ang2 <- fixed(16.63); label("Nominal equilibrium AT1-bound AngII nominal_equilibrium_AT1_bound_AngII (fmol/mL)") # Supplement 3 line 224; Table 2 AT1-bound_AngII0 = 16.6 fmol/mL
+    nominal_equilibrium_at1_ang2_bound <- fixed(16.63); label("Nominal equilibrium AT1-bound AngII nominal_equilibrium_AT1_bound_AngII (fmol/mL)") # Supplement 3 line 224; Table 2 AT1-bound_AngII0 = 16.6 fmol/mL
     nominal_equilibrium_prc <- fixed(16.4); label("Nominal equilibrium plasma renin concentration nominal_equilibrium_PRC (pg/mL)") # Supplement 3 line 225 (Table 4 PRC = 16.8 pg/mL; Table 2 prints 62.9)
     renin_half_life <- fixed(0.1733); label("Plasma renin half-life renin_half_life (h)") # Supplement 3 line 226; Table 2 Kd,renin = 4 /h
 
@@ -553,34 +554,34 @@ Hallow_2017_renal_bp_qsp <- function() {
       1 + tissue_autoreg_scale * (kp_co * (co_delayed - co_nom) + ki_co * co_error)
     )
 
-    at1_svr_int <- 1 - at1_svr_slope * nominal_equilibrium_at1_bound_ang2
-    at1_bound_ang2_effect_on_svr <- at1_svr_int + at1_svr_slope * at1_bound_ang2
+    at1_svr_int <- 1 - at1_svr_slope * nominal_equilibrium_at1_ang2_bound
+    at1_ang2_bound_effect_on_svr <- at1_svr_int + at1_svr_slope * at1_ang2_bound
 
     systemic_arterial_resistance <- nom_systemic_arterial_resistance *
-      tissue_autoregulation_signal * at1_bound_ang2_effect_on_svr
+      tissue_autoregulation_signal * at1_ang2_bound_effect_on_svr
 
     resistance_to_venous_return <- (8 * r_venous + systemic_arterial_resistance) / 31
     mean_filling_pressure <- nom_mean_filling_pressure +
       (blood_volume - blood_volume_nom) / venous_compliance
     cardiac_output <- mean_filling_pressure / resistance_to_venous_return
 
-    total_peripheral_resistance <- systemic_arterial_resistance + r_venous
-    mean_arterial_pressure_map <- cardiac_output * total_peripheral_resistance
+    peripheral_resistance_total <- systemic_arterial_resistance + r_venous
+    mean_arterial_pressure_map <- cardiac_output * peripheral_resistance_total
 
     # =====================================================================
     # 2. Renal Vasculature (Supplement 2 lines 48-109; Eqs. 1-3, 6, A8-A9)
     # =====================================================================
     at1_preaff_int <- 1 - at1_preaff_scale / 2
     at1_effect_on_preaff <- at1_preaff_int +
-      at1_preaff_scale * expit((at1_bound_ang2 - nominal_equilibrium_at1_bound_ang2) / at1_preaff_slope)
+      at1_preaff_scale * expit((at1_ang2_bound - nominal_equilibrium_at1_ang2_bound) / at1_preaff_slope)
 
     at1_aff_int <- 1 - at1_aff_scale / 2
     at1_effect_on_aff <- at1_aff_int +
-      at1_aff_scale * expit((at1_bound_ang2 - nominal_equilibrium_at1_bound_ang2) / at1_aff_slope)
+      at1_aff_scale * expit((at1_ang2_bound - nominal_equilibrium_at1_ang2_bound) / at1_aff_slope)
 
     at1_eff_int <- 1 - at1_eff_scale / 2
     at1_effect_on_eff <- at1_eff_int +
-      at1_eff_scale * expit((at1_bound_ang2 - nominal_equilibrium_at1_bound_ang2) / at1_eff_slope)
+      at1_eff_scale * expit((at1_ang2_bound - nominal_equilibrium_at1_ang2_bound) / at1_eff_slope)
 
     preaff_arteriole_signal_multiplier <- at1_effect_on_preaff * preaff_autoreg_signal * ccb_effect_preaff_res
     preaff_arteriole_adjusted_signal_multiplier <- expit(
@@ -610,7 +611,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     renal_vascular_resistance <- preafferent_arteriole_resistance +
       (afferent_arteriole_resistance + efferent_arteriole_resistance + peritubular_resistance) / baseline_nephrons
 
-    renal_blood_flow_l_min <- (mean_arterial_pressure_map - p_venous) / renal_vascular_resistance
+    renal_blood_flow_l_min <- (mean_arterial_pressure_map - pressure_venous) / renal_vascular_resistance
 
     preafferent_pressure <- mean_arterial_pressure_map -
       renal_blood_flow_l_min * preafferent_arteriole_resistance
@@ -689,7 +690,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     # AT1-bound AngII effect on PT reabsorption
     at1_pt_int <- 1 - at1_pt_scale / 2
     at1_effect_on_pt <- at1_pt_int +
-      at1_pt_scale * expit((at1_bound_ang2 - nominal_equilibrium_at1_bound_ang2) / at1_pt_slope)
+      at1_pt_scale * expit((at1_ang2_bound - nominal_equilibrium_at1_ang2_bound) / at1_pt_slope)
 
     # Aldosterone effect on DCT and CNT/CD reabsorption
     aldosterone_concentration <- aldo_delayed * nominal_aldosterone_concentration
@@ -744,9 +745,9 @@ Hallow_2017_renal_bp_qsp <- function() {
     # Macula Densa and Tubuloglomerular Feedback (Eq. A7)
     sn_macula_densa_na_flow <- na_out_asc_loh
     md_na_concentration <- na_conc_out_asc_loh
-    tgf0 <- 1 - s_tgf / 2
+    tgf0 <- 1 - emax_tubuloglomerular_feedback / 2
     tubulo_glomerular_feedback_signal <- tgf0 +
-      s_tgf * expit((md_na_concentration - md_na_concentration_setpoint) / f_md_scale_tgf)
+      emax_tubuloglomerular_feedback * expit((md_na_concentration - md_na_concentration_setpoint) / f_md_scale_tgf)
 
     # Distal Convoluted Tubule (Supplement 2 lines 282-298)
     water_in_dct <- water_out_asc_loh
@@ -787,7 +788,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     pc_lh_asc <- pc_lh_asc_mmhg * mmhg_to_pa
     pc_dt <- pc_dt_mmhg * mmhg_to_pa
     pc_cd <- pc_cd_mmhg * mmhg_to_pa
-    p_interstitial <- p_interstitial_mmhg * mmhg_to_pa
+    p_interstitial <- pressure_interstitial_mmhg * mmhg_to_pa
 
     exp_comp <- 4 * tubular_compliance + 1
     b1 <- exp_comp * 128 * tubular_fluid_viscosity / 3.14
@@ -815,27 +816,27 @@ Hallow_2017_renal_bp_qsp <- function() {
     # =====================================================================
     # 7. Renin-Angiotensin-Aldosterone System (Supp. 2 383-426; Eqs A10-A19)
     # =====================================================================
-    at1_aldo_int <- 1 - at1_aldo_slope * nominal_equilibrium_at1_bound_ang2
-    ang2_effect_on_aldo <- at1_aldo_int + at1_aldo_slope * at1_bound_ang2
+    at1_aldo_int <- 1 - at1_aldo_slope * nominal_equilibrium_at1_ang2_bound
+    ang2_effect_on_aldo <- at1_aldo_int + at1_aldo_slope * at1_ang2_bound
     normalized_aldosterone_level <- ang2_effect_on_aldo
 
     md_effect_on_renin_secretion <- exp(
       -md_renin_tau * (sn_md_na_flow_delayed * baseline_nephrons - nom_loh_na_outflow)
     )
-    at1_bound_ang2_effect_on_pra <- 10^(at1_prc_slope * log10(at1_bound_ang2 / nominal_equilibrium_at1_bound_ang2))
+    at1_ang2_bound_effect_on_pra <- 10^(at1_prc_slope * log10(at1_ang2_bound / nominal_equilibrium_at1_ang2_bound))
     aldo_renin_intercept <- 1 - aldo_renin_slope
     aldo_effect_on_renin_secretion <- aldo_renin_slope * normalized_aldosterone_level + aldo_renin_intercept
 
     plasma_renin_activity <- conc_to_pra_conv * prc * dri_effect_pra
     renin_degradation_rate <- log(2) / renin_half_life
     renin_secretion_rate <- renin_degradation_rate * nominal_equilibrium_prc *
-      at1_bound_ang2_effect_on_pra * md_effect_on_renin_secretion *
+      at1_ang2_bound_effect_on_pra * md_effect_on_renin_secretion *
       hctz_effect_renin_secretion * aldo_effect_on_renin_secretion
 
     ang1_degradation_rate <- log(2) / ang1_half_life
     ang2_degradation_rate <- log(2) / ang2_half_life
-    at1_bound_ang2_degradation_rate <- log(2) / at1_bound_ang2_half_life
-    at2_bound_ang2_degradation_rate <- log(2) / at2_bound_ang2_half_life
+    at1_ang2_bound_degradation_rate <- log(2) / at1_ang2_bound_half_life
+    at2_ang2_bound_degradation_rate <- log(2) / at2_ang2_bound_half_life
 
     ace_activity <- nominal_ace_activity * (1 - pct_target_inhibition_acei)
     chymase_activity <- nominal_chymase_activity
@@ -850,15 +851,15 @@ Hallow_2017_renal_bp_qsp <- function() {
     d/dt(ang1) <- plasma_renin_activity - ang1 * (chymase_activity + ace_activity) - ang1 * ang1_degradation_rate
     d/dt(ang2) <- ang1 * (chymase_activity + ace_activity) - ang2 * ang2_degradation_rate -
       ang2 * at1_receptor_binding_rate - ang2 * at2_receptor_binding_rate
-    d/dt(at1_bound_ang2) <- ang2 * at1_receptor_binding_rate - at1_bound_ang2_degradation_rate * at1_bound_ang2
-    d/dt(at2_bound_ang2) <- ang2 * at2_receptor_binding_rate - at2_bound_ang2_degradation_rate * at2_bound_ang2
+    d/dt(at1_ang2_bound) <- ang2 * at1_receptor_binding_rate - at1_ang2_bound_degradation_rate * at1_ang2_bound
+    d/dt(at2_ang2_bound) <- ang2 * at2_receptor_binding_rate - at2_ang2_bound_degradation_rate * at2_ang2_bound
     d/dt(prc) <- renin_secretion_rate - prc * renin_degradation_rate
 
     # Systemic water and sodium mass balance (Eqs. 19-22)
     d/dt(blood_volume) <- water_intake - urine_flow_rate + q_water * (na_concentration - ecf_na_concentration)
     d/dt(ecf_volume) <- q_water * (ecf_na_concentration - na_concentration)
-    d/dt(sodium_blood) <- na_intake_rate - na_excretion_via_urine + q_na * (ecf_na_concentration - na_concentration)
-    d/dt(sodium_ecf) <- q_na * (na_concentration - ecf_na_concentration)
+    d/dt(sodium_blood) <- na_intake_rate - na_excretion_via_urine + q_sodium_blood_ecf * (ecf_na_concentration - na_concentration)
+    d/dt(sodium_ecf) <- q_sodium_blood_ecf * (na_concentration - ecf_na_concentration)
 
     # First-order delay states breaking algebraic loops (Supplement 2 447-451)
     d/dt(tgf_effect) <- c_tgf * (tubulo_glomerular_feedback_signal - tgf_effect)
@@ -888,8 +889,8 @@ Hallow_2017_renal_bp_qsp <- function() {
     # =====================================================================
     ang1(0) <- 7.52615203317
     ang2(0) <- 4.77083047419
-    at1_bound_ang2(0) <- 16.6565053878
-    at2_bound_ang2(0) <- 5.50628277283
+    at1_ang2_bound(0) <- 16.6565053878
+    at2_ang2_bound(0) <- 5.50628277283
     prc(0) <- 16.4503162827
     blood_volume(0) <- 4.97948969593
     ecf_volume(0) <- 15
@@ -915,7 +916,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     # =====================================================================
     map <- mean_arterial_pressure_map                 # mmHg
     co <- cardiac_output                              # L/min
-    tpr <- total_peripheral_resistance                # mmHg*min/L
+    tpr <- peripheral_resistance_total                # mmHg*min/L
     svr <- systemic_arterial_resistance               # mmHg*min/L
     rvr <- renal_vascular_resistance                  # mmHg*min/L
     rbf <- renal_blood_flow_l_min * 1000              # mL/min

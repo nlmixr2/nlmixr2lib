@@ -8,7 +8,7 @@ example_models:
 - Ribba_2022_ctdna_sld_joint.R
 notes: In a joint ctDNA / tumor-size model the ctDNA decay rate may be tied to the
   tumor-size decay rate rather than estimated freely -- Ribba 2022 sets `kse_ctdna
-  = zeta * kse` (see `zeta` in `parameter-names.md`). See `growth_ctdna` for the paired
+  = zeta * kse` (see `zeta` in `data-raw/registers/parameters/`). See `growth_ctdna` for the paired
   state.
 gloss: canonical Stein-model ctDNA-decay sub-state
 section: Tumor growth inhibition (TGI) states

@@ -75,21 +75,21 @@ Baverel_2015_tralokinumab <- function() {
     ld1      <- log(5.7);              label("Zero-order absorption duration (day)")           # Table 3: D0 5.7 days
     ltlag    <- log(0.8);              label("First-order absorption lag time (day)")        # Table 3: Tlag 0.8 day
     lfdepot  <- log(0.8);              label("Subcutaneous bioavailability (fraction)")       # Table 3: Fsc 0.8
-    logitffo  <- log(0.7 / (1 - 0.7));  label("Logit of fraction of SC dose absorbed first-order (unitless)")  # Table 3: Fr 0.7 (logit-transformed per Eqs. 2-3)
+    logitf_first_order  <- log(0.7 / (1 - 0.7));  label("Logit of fraction of SC dose absorbed first-order (unitless)")  # Table 3: Fr 0.7 (logit-transformed per Eqs. 2-3)
 
     # Allometric exponents on disposition parameters (Baverel 2015 Equation 5,
     # reference weight 73 kg). Fixed to canonical mAb values per the paper's
     # Methods and Results: "fixed to prior knowledge (0.75 for CL and Q, and 1
     # for Vc and Vp) ... the choice of final model was to keep fixed exponents".
-    e_wt_cl_q   <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")        # Table 3 row 'Effect of body weight' fixed per Methods
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on Vc and Vp (unitless)")       # Table 3 row 'Effect of body weight' fixed per Methods
+    cov_wt_cl_q   <- fixed(0.75);  label("Allometric exponent on CL and Q (unitless)")        # Table 3 row 'Effect of body weight' fixed per Methods
+    cov_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on Vc and Vp (unitless)")       # Table 3 row 'Effect of body weight' fixed per Methods
 
     # Categorical adolescent effect on CL. Baverel 2015 Equation 7 parameterises
     # this as an additive shift, with Table 3 reporting "CL decrease, %
     # (adolescent) = 15%". Encoded multiplicatively here (CL_adolescent =
-    # CL_adult * (1 + e_adolescent_cl * ADOLESCENT)) which matches the table:
+    # CL_adult * (1 + cov_adolescent_cl * ADOLESCENT)) which matches the table:
     # 204 * (1 - 0.15) = 173.4 mL/day, vs Table 3 adolescent CL of 173 mL/day.
-    e_adolescent_cl <- -0.15;  label("Fractional decrease in CL for adolescents vs adults (unitless)")  # Table 3 'CL decrease, % (adolescent)' 15%
+    cov_adolescent_cl <- -0.15;  label("Fractional decrease in CL for adolescents vs adults (unitless)")  # Table 3 'CL decrease, % (adolescent)' 15%
 
     # IIV. Baverel 2015 Table 3 ("Interindividual variance in CV %") prints
     # the point estimate ("Mean") of each between-subject CV% with its RSE
@@ -119,7 +119,7 @@ Baverel_2015_tralokinumab <- function() {
     # Fr IIV on the logit-transformed scale (Equation 2-3, Table 3 row 'Fr',
     # 23.2%, marked as logit-scale): read as the SD of eta_logitfr on the
     # logit scale, so omega^2 = 0.232^2.
-    etalogitffo ~ 0.232^2  # Table 3 IIV row 'Fr', 23.2% (95% CI 8.6-32.8) on logit scale
+    etalogitf_first_order ~ 0.232^2  # Table 3 IIV row 'Fr', 23.2% (95% CI 8.6-32.8) on logit scale
 
     # Combined additive + proportional residual error (Baverel 2015 Equation 4,
     # Table 3 rows 'Additive residual error' and 'Proportional residual error').
@@ -131,10 +131,10 @@ Baverel_2015_tralokinumab <- function() {
     # Individual disposition parameters with allometric body-weight scaling
     # (Equation 5, reference weight 73 kg) and the adolescent categorical effect
     # on CL (Equation 7, multiplicatively reparameterised as documented in ini()).
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl_q  * (1 + e_adolescent_cl * ADOLESCENT)
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 73)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 73)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl_q  * (1 + cov_adolescent_cl * ADOLESCENT)
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 73)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 73)^cov_wt_cl_q
 
     # Absorption parameters. The logit transform of Fr keeps individual values in
     # (0, 1); 1-fr is the zero-order share. fdepot is the SC bioavailability that
@@ -143,7 +143,7 @@ Baverel_2015_tralokinumab <- function() {
     d1     <- exp(ld1)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    fr     <- expit(logitffo + etalogitffo)
+    fr     <- expit(logitf_first_order + etalogitf_first_order)
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc

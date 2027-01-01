@@ -51,7 +51,7 @@ Aoki_2024_bosentan_pbpk <- function() {
   # The liver is a five-compartment tandem dispersion model, so the
   # hepatic states carry a 1..5 index that no canonical compartment name
   # covers. The stems follow the canonical PBPK sub-compartment
-  # vocabulary of inst/references/compartment-names.md
+  # vocabulary of data-raw/registers/compartments/
   # (`pbpkSubCompartmentRegex`): `is_liver` is the hepatic extracellular
   # (sinusoidal) space and `int_liver` is the intracellular
   # (hepatocyte) space; only the 1..5 dispersion index is
@@ -150,7 +150,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     label("Central (plasma) volume of distribution (L)")                                 # Table S2: Vcentral 8.95 [8.3, 10]
     lvmax <- log(962)
     label("Maximum rate of hepatic OATP-mediated uptake (umol/h)")                       # Table S2: Vmax_uptake 962 [640, 1500]
-    lrtot <- log(20.1)
+    ltarget_total <- log(20.1)
     label("Total endothelin-receptor amount (umol)")                                     # Table S2: X_TotalR 20.1 [9.6, 47]
     lkoff <- log(0.404)
     label("Endothelin-receptor dissociation rate constant (1/h)")                        # Table S2: k_off 0.404 [0.23, 0.84]
@@ -188,11 +188,11 @@ Aoki_2024_bosentan_pbpk <- function() {
     label("Skin-to-plasma partition coefficient (unitless)")                             # s004.r parameter block: Kps=0.483
     lkp_adipose <- fixed(log(0.121))
     label("Adipose-to-plasma partition coefficient (unitless)")                          # s004.r parameter block: Kpa=0.121
-    fu_b <- fixed(0.033)
+    fu_plasma <- fixed(0.033)
     label("Unbound fraction in plasma (unitless)")                                       # s004.r parameter block: fb=0.033
     fu_liver <- fixed(0.0696)
     label("Unbound fraction in hepatocyte (unitless)")                                   # s004.r parameter block: fh=0.0696
-    gamma_dif <- fixed(0.243)
+    ps_dif_ratio_liver <- fixed(0.243)
     label("Passive-diffusion influx/efflux ratio, sinusoid vs hepatocyte (unitless)")    # s004.r ODEs: the literal 0.243 in `PSdif_inf/0.243`
 
     # -----------------------------------------------------------------
@@ -220,7 +220,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     ps_dif <- exp(lps_dif)
     vc <- exp(lvc)
     vmax <- exp(lvmax)
-    rtot <- exp(lrtot)
+    target_total <- exp(ltarget_total)
     koff <- exp(lkoff)
 
     cl_renal <- exp(lcl_renal)
@@ -250,21 +250,21 @@ Aoki_2024_bosentan_pbpk <- function() {
     kon <- koff / kd
     #    Bimolecular binding and unbinding fluxes (umol/h). Only unbound
     #    plasma drug binds the receptor.
-    bind <- kon * fu_b * central * target
+    bind <- kon * fu_plasma * central * target
     unbind <- koff * complex
     #    Saturable OATP uptake plus passive influx, per hepatic
     #    sub-compartment (umol/h, before the fdisp weighting).
-    upt1 <- vmax * fu_b * is_liver1 / (km + fu_b * is_liver1) + ps_dif * fu_b * is_liver1
-    upt2 <- vmax * fu_b * is_liver2 / (km + fu_b * is_liver2) + ps_dif * fu_b * is_liver2
-    upt3 <- vmax * fu_b * is_liver3 / (km + fu_b * is_liver3) + ps_dif * fu_b * is_liver3
-    upt4 <- vmax * fu_b * is_liver4 / (km + fu_b * is_liver4) + ps_dif * fu_b * is_liver4
-    upt5 <- vmax * fu_b * is_liver5 / (km + fu_b * is_liver5) + ps_dif * fu_b * is_liver5
+    upt1 <- vmax * fu_plasma * is_liver1 / (km + fu_plasma * is_liver1) + ps_dif * fu_plasma * is_liver1
+    upt2 <- vmax * fu_plasma * is_liver2 / (km + fu_plasma * is_liver2) + ps_dif * fu_plasma * is_liver2
+    upt3 <- vmax * fu_plasma * is_liver3 / (km + fu_plasma * is_liver3) + ps_dif * fu_plasma * is_liver3
+    upt4 <- vmax * fu_plasma * is_liver4 / (km + fu_plasma * is_liver4) + ps_dif * fu_plasma * is_liver4
+    upt5 <- vmax * fu_plasma * is_liver5 / (km + fu_plasma * is_liver5) + ps_dif * fu_plasma * is_liver5
     #    Passive efflux back to the sinusoid (umol/h, before fdisp).
-    eff1 <- ps_dif / gamma_dif * fu_liver * int_liver1
-    eff2 <- ps_dif / gamma_dif * fu_liver * int_liver2
-    eff3 <- ps_dif / gamma_dif * fu_liver * int_liver3
-    eff4 <- ps_dif / gamma_dif * fu_liver * int_liver4
-    eff5 <- ps_dif / gamma_dif * fu_liver * int_liver5
+    eff1 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver1
+    eff2 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver2
+    eff3 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver3
+    eff4 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver4
+    eff5 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver5
 
     # 3. ODE system -- transcribed line for line from the `model_text`
     #    block of Aoki 2024 Supporting Information file
@@ -318,14 +318,14 @@ Aoki_2024_bosentan_pbpk <- function() {
     #    TMDD layer in plasma (amounts, umol).
     d/dt(target) <- unbind - bind
     d/dt(complex) <- bind - unbind
-    d/dt(occupancy) <- (bind - unbind) / rtot
+    d/dt(occupancy) <- (bind - unbind) / target_total
 
     # 4. Initial condition: the receptor pool starts fully unoccupied.
     #    PSP4-13-54-s004.r achieves this with a dose of X_TotalR into the
     #    X_FreeR compartment at t = 0; an explicit initial condition is
     #    the equivalent idiomatic rxode2 form and does not require the
     #    user's event table to carry a receptor-priming dose row.
-    target(0) <- rtot
+    target(0) <- target_total
 
     # 5. Dose scaling. The published code doses the central compartment
     #    with `dose_amount * 1000 / MW_bos / Vcentral`, i.e. it converts

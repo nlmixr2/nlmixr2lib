@@ -13,8 +13,6 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     "vr_aq",
     "rvr_aq"
   )
-  paper_specific_parameters <- c("lvin")
-
   units <- list(time = "day", dosing = "mg", concentration = "pM")
   dosing <- "ranib_vit"
 
@@ -72,7 +70,7 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     lkoff  <- log(1.669); label("Single-site VEGF-ranibizumab dissociation rate constant (1/day)")      # Table 2: koff = 1.669 +/- 1.174 day^-1 (IQR [0.716, 1.448, 2.392])
     lkd    <- log(1459);  label("VEGF-ranibizumab equilibrium dissociation constant (pM)")              # Table 2: KD = 1459 +/- 98 pM (IQR [1393, 1459, 1525])
     lcl    <- log(2.505); label("Aqueous humor outflow clearance (mL/day)")                             # Table 2: CL = 2.505 +/- 0.382 mL/day (IQR [2.474, 2.731, 3.351])
-    lvin   <- log(5.408); label("Retinal VEGF zero-order production rate (fmol/day)")                   # Table 2: Vin = 5.408 +/- 0.856 pM*mL/day (1 pM*mL = 1 fmol; IQR [4.825, 5.332, 5.921])
+    lksyn_vegf_retina   <- log(5.408); label("Retinal VEGF zero-order production rate (fmol/day)")                   # Table 2: Vin = 5.408 +/- 0.856 pM*mL/day (1 pM*mL = 1 fmol; IQR [4.825, 5.332, 5.921])
 
     # ------------------------------------------------------------------------
     # Anatomic ocular volumes excluded from Bayesian inference (Methods:
@@ -119,7 +117,7 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     kd      <- exp(lkd)      # pM
     kon     <- koff / kd     # 1/(pM*day)  # Methods: KD = koff / kon
     cl      <- exp(lcl)      # mL/day
-    vin     <- exp(lvin)     # fmol/day (pM*mL/day)
+    ksyn_vegf_retina     <- exp(lksyn_vegf_retina)     # fmol/day (pM*mL/day)
     v_vitreous_humor <- exp(lv_vitreous_humor) # mL
     v_aqueous_humor  <- exp(lv_aqueous_humor)  # mL
 
@@ -155,7 +153,7 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     # ------------------------------------------------------------------------
 
     # Vitreous chamber
-    d/dt(vegf_vit)  <- -v_vitreous_humor * r1_vit            - kel_v * vegf_vit + vin
+    d/dt(vegf_vit)  <- -v_vitreous_humor * r1_vit            - kel_v * vegf_vit + ksyn_vegf_retina
     d/dt(ranib_vit) <- -v_vitreous_humor * (r1_vit + r2_vit) - kel_r * ranib_vit
     d/dt(vr_vit)    <-  v_vitreous_humor * (r1_vit - r2_vit) - kel_c * vr_vit
     d/dt(rvr_vit)   <-  v_vitreous_humor * r2_vit            - kel_h * rvr_vit
@@ -171,8 +169,8 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     # v_vit* = Vin / (kel_v * V_vit), v_aq* = Vin / CL); ranibizumab and
     # complexes start at zero until the intravitreal bolus at t = 0.
     # ------------------------------------------------------------------------
-    vegf_vit(0) <- vin / kel_v
-    vegf_aq(0)  <- (vin / cl) * v_aqueous_humor
+    vegf_vit(0) <- ksyn_vegf_retina / kel_v
+    vegf_aq(0)  <- (ksyn_vegf_retina / cl) * v_aqueous_humor
 
     # ------------------------------------------------------------------------
     # Intravitreal dose unit conversion: amt (mg) -> fmol via

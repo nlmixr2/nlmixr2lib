@@ -32,7 +32,7 @@ Dua_2015_tmdd_multitarget_qss <- function() {
       verified = TRUE
     ),
     peripheral1 = list(analyte = "drug (free)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
-    total_target = list(
+    target_total = list(
       analyte = "soluble target (total: free + drug-bound)",
       units = "nM",
       specimen = "plasma",
@@ -60,6 +60,8 @@ Dua_2015_tmdd_multitarget_qss <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltarget_mem_total")
+
   ini({
     # ---- Drug disposition (Supplement Model 6, 'Values for Rate Constants') ----
     lvc <- fixed(log(0.04)); label("Central volume of distribution (L/kg)") # Supplement Model 6: Vc = 0.04 L/kg
@@ -68,14 +70,14 @@ Dua_2015_tmdd_multitarget_qss <- function() {
     lk21 <- fixed(log(0.725)); label("Tissue-to-central transfer rate constant of free drug (1/day)") # Supplement Model 6: ktp = 0.725 1/day
 
     # ---- Soluble target (QSS) -------------------------------------------------
-    lrbase_total_target <- fixed(log(0.00657)); label("Baseline soluble target concentration Rs0 (nM)") # Supplement Model 6: Rs0 = 0.00657 nM
+    lrbase_target_total <- fixed(log(0.00657)); label("Baseline soluble target concentration Rs0 (nM)") # Supplement Model 6: Rs0 = 0.00657 nM
     lkdeg_sol <- fixed(log(17.3)); label("First-order degradation rate constant of free soluble target (1/day)") # Supplement Model 6: kouts = 17.3 1/day
     lkint_sol <- fixed(log(0.170)); label("Elimination rate constant of the drug-soluble-target complex (1/day)") # Supplement Model 6: keps = 0.170 1/day
     lkon_sol <- fixed(log(30.2)); label("Association rate constant, drug to soluble target (1/(nM*day))") # Supplement Model 6: kons = 30.2 1/(nM day)
     lkoff_sol <- fixed(log(169)); label("Dissociation rate constant of the drug-soluble-target complex (1/day)") # Supplement Model 6: koffs = 169 1/day
 
     # ---- Membrane target (constant total; Michaelis-Menten term) -------------
-    lrtot_mem <- fixed(log(0.002)); label("Total membrane-target concentration, held constant Rm0 (nM)") # Supplement Model 6: Rm0 = 0.002 nM
+    ltarget_mem_total <- fixed(log(0.002)); label("Total membrane-target concentration, held constant Rm0 (nM)") # Supplement Model 6: Rm0 = 0.002 nM
     lkint_mem <- fixed(log(0.170)); label("Elimination rate constant of the drug-membrane-target complex (1/day)") # Supplement Model 6: kepm = 0.170 1/day
     lkon_mem <- fixed(log(30.2)); label("Association rate constant, drug to membrane target (1/(nM*day))") # Supplement Model 6: konm = 30.2 1/(nM day)
     lkoff_mem <- fixed(log(169)); label("Dissociation rate constant of the drug-membrane-target complex (1/day)") # Supplement Model 6: koffm = 169 1/day
@@ -91,13 +93,13 @@ Dua_2015_tmdd_multitarget_qss <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
-    rbase <- exp(lrbase_total_target)
+    rbase <- exp(lrbase_target_total)
     kdeg_sol <- exp(lkdeg_sol)
     kint_sol <- exp(lkint_sol)
     kon_sol <- exp(lkon_sol)
     koff_sol <- exp(lkoff_sol)
 
-    rtot_mem <- exp(lrtot_mem)
+    target_mem_total <- exp(ltarget_mem_total)
     kint_mem <- exp(lkint_mem)
     kon_mem <- exp(lkon_mem)
     koff_mem <- exp(lkoff_mem)
@@ -106,41 +108,41 @@ Dua_2015_tmdd_multitarget_qss <- function() {
     # Vmaxm = Rm0 * kepm, kins = kouts * Rs0 (main text Eq V.6: Rtot_S(0) = R0_S = kin_S/kout_S).
     kss_sol <- (koff_sol + kint_sol) / kon_sol
     kss_mem <- (koff_mem + kint_mem) / kon_mem
-    vmax_mem <- rtot_mem * kint_mem
+    vmax_mem <- target_mem_total * kint_mem
     ksyn_sol <- kdeg_sol * rbase
 
-    total_target(0) <- rbase
+    target_total(0) <- rbase
 
     # Concentrations (nM). ctot is the supplement's Lctot; ct is its Lt.
-    ctot <- central / vc
+    Cc_total <- central / vc
     ct <- peripheral1 / vc
 
     # Eq V.5 / Supplement: free drug from the soluble-target QSS quadratic.
-    disc <- ctot - total_target - kss_sol
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss_sol * ctot))
+    disc <- Cc_total - target_total - kss_sol
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss_sol * Cc_total))
 
     # Supplement Model 6 'Finding Amount of Free Receptor': the soluble complex
     # is total drug less free drug less the membrane-bound drug Rm0*Lc/(Kssm+Lc).
-    complex_sol <- ctot - cfree - rtot_mem * cfree / (kss_mem + cfree)
-    target_sol <- total_target - complex_sol
+    complex_sol <- Cc_total - Cc_unbound - target_mem_total * Cc_unbound / (kss_mem + Cc_unbound)
+    target_sol <- target_total - complex_sol
     # The quadratic above solves Lctot = Lc + Rstot*Lc/(Ksss + Lc), which omits
     # the membrane-bound drug, so the printed complex_sol is a small difference
     # of two large numbers and is biased by up to Rm0 when drug is in excess.
     # The QSS relation itself gives the soluble complex without that bias.
-    complex_sol_qss <- total_target * cfree / (kss_sol + cfree)
-    target_sol_qss <- total_target - complex_sol_qss
+    complex_sol_qss <- target_total * Cc_unbound / (kss_sol + Cc_unbound)
+    target_sol_qss <- target_total - complex_sol_qss
 
     # Eq V.3 (i.v. form, Supplement Model 6), multiplied by vc for amounts.
-    d/dt(central) <- vc * (-(kel + k12) * cfree - total_target * kint_sol * cfree / (kss_sol + cfree) -
-      vmax_mem * cfree / (kss_mem + cfree)) + k21 * peripheral1
+    d/dt(central) <- vc * (-(kel + k12) * Cc_unbound - target_total * kint_sol * Cc_unbound / (kss_sol + Cc_unbound) -
+      vmax_mem * Cc_unbound / (kss_mem + Cc_unbound)) + k21 * peripheral1
     # Eq V.2
-    d/dt(peripheral1) <- k12 * cfree * vc - k21 * peripheral1
+    d/dt(peripheral1) <- k12 * Cc_unbound * vc - k21 * peripheral1
     # Eq V.4
-    d/dt(total_target) <- ksyn_sol - kdeg_sol * total_target -
-      (kint_sol - kdeg_sol) * total_target * cfree / (kss_sol + cfree)
+    d/dt(target_total) <- ksyn_sol - kdeg_sol * target_total -
+      (kint_sol - kdeg_sol) * target_total * Cc_unbound / (kss_sol + Cc_unbound)
 
     # Free drug concentration in the central compartment (supplement Lc).
-    Cc <- cfree
+    Cc <- Cc_unbound
     Cc ~ prop(propSd)
   })
 }

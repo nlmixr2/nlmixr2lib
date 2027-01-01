@@ -17,6 +17,7 @@ example_models:
 - Xie_2002_irinotecan_diarrhea_irinotecan.R
 - Xie_2002_irinotecan_diarrhea_sn38g.R
 - Krishnatry_2022_molibresib_diarrhea_grade2.R
+- Gupta_2022b_mobocertinib_diarrhea.R
 notes: 'A probability output in `[0, 1]`. Kept as its own canonical rather than folded
   into `prob_diarrhea` for the same reason as the hyperglycemia and neutropenia pairs:
   the grade threshold defines a separate endpoint at a materially different event

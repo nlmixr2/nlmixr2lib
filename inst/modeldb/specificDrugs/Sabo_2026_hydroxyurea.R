@@ -136,9 +136,9 @@ Sabo_2026_hydroxyurea <- function() {
     lvc <- log(25.23); label("Apparent volume of distribution V/F at 34.9 kg (L)")          # Table 2 'Vd/F (L)' = 25.23 (RSE 7.69%)
 
     # Covariate effects (Table 2 'Covariates' rows; Eq. 2-4).
-    e_abs_rapid_ka <- 1.99; label("Log-scale effect of the rapid absorption phenotype on ka (unitless)") # Table 2 'beta_ka_KINETIC' = 1.99 (RSE 21.20%); ka 9.93 vs 1.36 1/h (Results 3.2.2)
-    e_wt_cl <- 0.64; label("Power exponent of body weight on CL/F (unitless)")              # Table 2 'beta_Cl_NBW' = 0.64 (RSE 13.90%)
-    e_wt_vc <- 0.80; label("Power exponent of body weight on V/F (unitless)")               # Table 2 'beta_Vd_NBW' = 0.80 (RSE 14.80%)
+    cov_abs_rapid_ka <- 1.99; label("Log-scale effect of the rapid absorption phenotype on ka (unitless)") # Table 2 'beta_ka_KINETIC' = 1.99 (RSE 21.20%); ka 9.93 vs 1.36 1/h (Results 3.2.2)
+    cov_wt_cl <- 0.64; label("Power exponent of body weight on CL/F (unitless)")              # Table 2 'beta_Cl_NBW' = 0.64 (RSE 13.90%)
+    cov_wt_vc <- 0.80; label("Power exponent of body weight on V/F (unitless)")               # Table 2 'beta_Vd_NBW' = 0.80 (RSE 14.80%)
 
     # IIV: Table 2 'IIV-... (%)' and Supplementary Table S3 'IIV final model
     # (CV%)'; omega^2 = log(1 + CV^2) for a log-normal parameter.
@@ -153,9 +153,9 @@ Sabo_2026_hydroxyurea <- function() {
 
   model({
     # Individual parameters (Sabo 2026 Eq. 2-4).
-    ka <- exp(lka + e_abs_rapid_ka * ABS_RAPID + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 34.9)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 34.9)^e_wt_vc
+    ka <- exp(lka + cov_abs_rapid_ka * ABS_RAPID + etalka)
+    cl <- exp(lcl + etalcl) * (WT / 34.9)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 34.9)^cov_wt_vc
 
     kel <- cl / vc
 

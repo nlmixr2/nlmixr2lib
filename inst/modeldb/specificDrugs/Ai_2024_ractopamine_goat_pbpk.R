@@ -58,6 +58,8 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     notes = "Three of the 27 goats were sacrificed to measure the organ-weight fractions of Ai 2024 Table 3. Tissue blood flows are literature values for sheep and goats (Ai 2024 refs 17 and 28). The residue-depletion concentration-time data come from two earlier publications by the same laboratory (Ai 2024 refs 24 and 25, Zhao 2017 and Zhao 2019). Partition coefficients, both clearances, Ka, Kst and Kgut were optimised in the acslXtreme OptStatModule against the measured data (Ai 2024 Table 4). No individual-level fitting was performed, so the model carries no inter-individual random effects; Ai 2024 propagated parameter uncertainty instead through a 500-iteration Monte Carlo analysis over the sensitive parameters to derive the withdrawal times of Ai 2024 Table 7."
   )
 
+  paper_specific_parameters <- c("lpa_muscle", "lpa_adipose", "lpa_brain", "lpbind")
+
   ini({
     # ---------------------------------------------------------------------
     # Tissue:plasma partition coefficients (Pxx, unitless), log-transformed

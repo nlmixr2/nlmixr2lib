@@ -72,20 +72,20 @@ Kovalenko_2025_alirocumab_adult <- function() {
     lkel <- log(0.0698); label("Elimination rate constant of free alirocumab keL (1/day)") # Table 2 'keL (1/day)' adults 0.0698
     lkint <- log(0.320); label("Elimination rate constant of alirocumab:PCSK9 complexes keLR (1/day)") # Table 2 'keLR (1/day)' adults 0.320
     lksyn <- log(4.97); label("PCSK9 synthesis rate ksyn (nM/day)") # Table 2 'ksyn (nM/day)' adults 4.97
-    lr0 <- log(2.28); label("Baseline free PCSK9 concentration R0 (nM)") # Table 2 'R0 (nM)' adults 2.28
+    lrbase_target <- log(2.28); label("Baseline free PCSK9 concentration R0 (nM)") # Table 2 'R0 (nM)' adults 2.28
 
     # ---- Binding: fixed to Biacore in-vivo values (Methods; Table S11) ----
     lkon <- fixed(log(57.9)); label("Association rate constant kon (1/nM/day)") # Table S11 'kon (1/day/nM)' 57.9 (fixed, Biacore)
     lkoff <- fixed(log(106)); label("Dissociation rate constant koff (1/day)") # Table S11 'koff (1/day)' 106 (fixed, Biacore)
 
     # ---- Covariate effect (Table 2) ----
-    e_wt_vc <- 0.787; label("Power exponent of body weight (WT / 75 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' adults 0.787
+    cov_wt_vc <- 0.787; label("Power exponent of body weight (WT / 75 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' adults 0.787
 
     # ---- Between-subject variability (Table 2 SD of log-parameter, squared) ----
     etalvc ~ 0.058081 # Table 2 'SD(ln[Vc])' adults 0.241 -> variance 0.241^2
     etalkint ~ 0.073441 # Table 2 'SD(ln[keLR])' adults 0.271 -> variance 0.271^2
     etalksyn ~ 0.125316 # Table 2 'SD(ln[ksyn])' adults 0.354 -> variance 0.354^2
-    etalr0 ~ 0.045796 # Table 2 'SD(ln[R0])' adults 0.214 -> variance 0.214^2
+    etalrbase_target ~ 0.045796 # Table 2 'SD(ln[R0])' adults 0.214 -> variance 0.214^2
     etalkel ~ 0.058564 # Table 2 'SD(ln[keL])' adults 0.242 -> variance 0.242^2
     etalka ~ 0.334084 # Table 2 'SD(ln[ka])' adults 0.578 -> variance 0.578^2
     etalktr ~ 1.0201 # Table 2 'SD(ln[ktr])' adults 1.01 -> variance 1.01^2
@@ -108,15 +108,15 @@ Kovalenko_2025_alirocumab_adult <- function() {
     fdepot <- exp(lfdepot)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     kint <- exp(lkint + etalkint)
     ksyn <- exp(lksyn + etalksyn)
-    r0 <- exp(lr0 + etalr0)
+    rbase_target <- exp(lrbase_target + etalrbase_target)
     kon <- exp(lkon)
     koff <- exp(lkoff)
     # Methods: keR = ksyn / R0, so free PCSK9 starts at its steady state
-    kdeg <- ksyn / r0
+    kdeg <- ksyn / rbase_target
 
     # ---- Binding fluxes (nmol/day) in the central compartment (Figure 1) ----
     # L + R <-> L:R and L:R + R <-> L:R:R, both with kon and koff.
@@ -137,8 +137,8 @@ Kovalenko_2025_alirocumab_adult <- function() {
 
     # Pre-dose steady state: R0 in the central compartment and the matching
     # distribution equilibrium in the peripheral compartment.
-    target(0) <- r0 * vc
-    target_peripheral1(0) <- r0 * vc * k12 / k21
+    target(0) <- rbase_target * vc
+    target_peripheral1(0) <- rbase_target * vc * k12 / k21
 
     # Doses are in mg; SC doses enter the depot (bioavailability F), IV doses
     # the central compartment. Both are converted to nmol here, so give IV

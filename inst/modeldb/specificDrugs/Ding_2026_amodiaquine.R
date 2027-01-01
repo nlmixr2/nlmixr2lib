@@ -244,11 +244,11 @@ Ding_2026_amodiaquine <- function() {
     # Ding 2026 Table 3: F = 1 Fix
 
     # ---- Allometric exponents ----------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F and Q/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F and Vp/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
@@ -309,18 +309,17 @@ Ding_2026_amodiaquine <- function() {
     # Ding 2026 Methods ('Population PK analysis'): the residual was
     # "modelled as an additive error on log-transformed concentrations,
     # which is approximately equivalent to an exponential residual error on
-    # an arithmetic scale", which maps to a proportional residual in linear
-    # concentration space. The Table 3 footnote states "RUV is the residual
+    # an arithmetic scale". The Table 3 footnote states "RUV is the residual
     # error variance", so the tabulated number is a variance and the SD is
     # its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R.
-    propSd <- sqrt(0.0676)
-    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.0676)
+    label("Residual SD on the log scale, amodiaquine plasma concentration (unitless)")
     # Ding 2026 Table 3: RUV AQ = 0.0676 (variance; %RSE 5.0; SIR median
     # 0.0676, 95% CI 0.0561-0.0827; epsilon shrinkage 15.5%)
 
-    propSd_deaq <- sqrt(0.114)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd_deaq <- sqrt(0.114)
+    label("Residual SD on the log scale, desethylamodiaquine plasma concentration (unitless)")
     # Ding 2026 Table 3: RUV DEAQ = 0.114 (variance; %RSE 3.7; SIR 95% CI
     # 0.0996-0.132; epsilon shrinkage 15.3%)
   })
@@ -364,17 +363,17 @@ Ding_2026_amodiaquine <- function() {
     # Individual PK parameters. Allometric weight scaling on all apparent
     # clearances (exponent 0.75) and apparent volumes (exponent 1) centred
     # on the 45 kg reference of the Table 3 footnote.
-    cl <- exp(lcl + etalcl) * (WT / 45)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 45)^e_wt_vc
-    q  <- exp(lq)           * (WT / 45)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 45)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 45)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 45)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 45)^cov_wt_vc
 
-    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 45)^e_wt_cl
-    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 45)^e_wt_vc
-    q_deaq   <- exp(lq_deaq)                * (WT / 45)^e_wt_cl
-    vp_deaq  <- exp(lvp_deaq)               * (WT / 45)^e_wt_vc
-    q2_deaq  <- exp(lq2_deaq)               * (WT / 45)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq)              * (WT / 45)^e_wt_vc
+    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 45)^cov_wt_cl
+    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 45)^cov_wt_vc
+    q_deaq   <- exp(lq_deaq)                * (WT / 45)^cov_wt_cl
+    vp_deaq  <- exp(lvp_deaq)               * (WT / 45)^cov_wt_vc
+    q2_deaq  <- exp(lq2_deaq)               * (WT / 45)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq)              * (WT / 45)^cov_wt_vc
 
     # Micro-rate constants (1/h).
     kel <- cl / vc
@@ -419,9 +418,8 @@ Ding_2026_amodiaquine <- function() {
     Cc      <- 1000 * central      / vc
     Cc_deaq <- 1000 * central_deaq / vc_deaq
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc      ~ prop(propSd)
-    Cc_deaq ~ prop(propSd_deaq)
+    # Additive residual error on log-transformed concentrations.
+    Cc      ~ lnorm(expSd)
+    Cc_deaq ~ lnorm(expSd_deaq)
   })
 }

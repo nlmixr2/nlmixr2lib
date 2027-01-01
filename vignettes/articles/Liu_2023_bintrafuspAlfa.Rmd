@@ -82,11 +82,11 @@ collects them.
 | TGI ODE `dSLD/dt = KG - kD exp(-lambda T) SLD` | -- | Appendix S1 (zero-order growth form) |
 | Multistate ODEs | equations 1-7 | Main text; Appendix S2 `$DES` |
 | Weibull hazard `scale*shape*(scale*t)^(shape-1)` | -- | Equation 9; Table 2 footnote c |
-| Final `lk12` ... `lkdrop`, Weibull scale/shape | Table 2 | Table 2 'Final multistate model' column |
+| Final `lk_s_stable_s_response` ... `lkdrop`, Weibull scale/shape | Table 2 | Table 2 'Final multistate model' column |
 | Dose-dependent `*_500mg`, `*_1200mg` | Table 2 | Table 2 'dose-dependent' columns |
-| `e_metge1_k13` | -1.431 / -1.430 | Table 2; coding from Supplementary Table S3 |
+| `cov_metge1_k_s_stable_s_progression` | -1.431 / -1.430 | Table 2; coding from Supplementary Table S3 |
 | `k25 = 0` | -- | Appendix S2 `$DES` |
-| Gompertz-Makeham `gm_alpha`, `gm_beta`, `gm_c`, `gm_gamma` | 1.8645e-4, 0.11425, 0.0007, 0.1 | Appendix S2 `$PK` |
+| Gompertz-Makeham `gm_alpha`, `gm_beta`, `haz_rate_makeham`, `gm_gamma` | 1.8645e-4, 0.11425, 0.0007, 0.1 | Appendix S2 `$PK` |
 
 # Population PK model
 
@@ -318,8 +318,8 @@ constant hazards and the Weibull k13, so
 ```{r ms-check}
 ms_dose <- solve_ms(mod_msd)
 p1 <- ms_dose |>
-  mutate(closed = exp(-(k12 + k14 + k15 + k16) * time -
-    (scale13 * time)^shape13 * exp(-1.430 * (1 - MET_GE1))))
+  mutate(closed = exp(-(k_s_stable_s_response + k_s_stable_s_unknown + k_s_stable_s_dropout + k_s_stable_s_death) * time -
+    (scale_s_stable_s_progression * time)^shape_s_stable_s_progression * exp(-1.430 * (1 - MET_GE1))))
 c(max_rel_err_P1 = max(abs(p1$prob_stable_disease / p1$closed - 1)),
   max_mass_balance_err = max(abs(ms_dose$prob_state_sum - 1)))
 stopifnot(
@@ -367,7 +367,7 @@ OS'):
 ```{r ms-endpoints}
 off <- log(1e-12)
 ms_pfs <- solve_ms(mod_msd, params = c(
-  lk14_500mg = off, lk14_1200mg = off, lk24_500mg = off, lk24_1200mg = off,
+  lk_s_stable_s_unknown_500mg = off, lk_s_stable_s_unknown_1200mg = off, lk_s_response_s_unknown_500mg = off, lk_s_response_s_unknown_1200mg = off,
   lkdrop_500mg = off, lkdrop_1200mg = off
 ))
 visits <- c(seq(6, 48, by = 6), seq(60, 180, by = 12))
@@ -377,7 +377,7 @@ os <- arm_mix(ms_dose, 1 - prob_dropout - prob_death)
 orr <- ms_dose |>
   group_by(id, arm, w) |>
   arrange(time, .by_group = TRUE) |>
-  summarise(orr = sum(diff(time) * (head(k12 * prob_stable_disease, -1) + tail(k12 * prob_stable_disease, -1)) / 2),
+  summarise(orr = sum(diff(time) * (head(k_s_stable_s_response * prob_stable_disease, -1) + tail(k_s_stable_s_response * prob_stable_disease, -1)) / 2),
             .groups = "drop") |>
   group_by(arm) |>
   summarise(orr = sum(w * orr))
@@ -461,7 +461,7 @@ os_final <- arm_mix(pooled, 1 - prob_dropout - prob_death) |>
 orr_final <- pooled |>
   group_by(id, w) |>
   arrange(time, .by_group = TRUE) |>
-  summarise(orr = sum(diff(time) * (head(k12 * prob_stable_disease, -1) + tail(k12 * prob_stable_disease, -1)) / 2),
+  summarise(orr = sum(diff(time) * (head(k_s_stable_s_response * prob_stable_disease, -1) + tail(k_s_stable_s_response * prob_stable_disease, -1)) / 2),
             .groups = "drop") |>
   summarise(orr = sum(w * orr))
 c(pooled_orr_pct = 100 * orr_final$orr, observed_pooled_orr_pct = (15 + 28) / 2,

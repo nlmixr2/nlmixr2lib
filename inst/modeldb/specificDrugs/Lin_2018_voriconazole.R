@@ -27,7 +27,7 @@ Lin_2018_voriconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (EM/UM phenotype; the implicit reference when both CYP2C19_IM and CYP2C19_PM are 0)",
-      notes = "Lin 2018 Table 3 uses PM as the source-paper reference category and reports IM and EM as multiplicative log-scale shifts on CL relative to PM (theta_2 = 0.45 for IM vs PM, theta_3 = 0.80 for EM vs PM). The model file is reparameterized to the canonical convention where EM/UM (both CYP2C19_IM and CYP2C19_PM = 0) is the implicit reference; the equivalent EM/UM-referenced shifts are e_im_cl = theta_2 - theta_3 = -0.35 and e_pm_cl = -theta_3 = -0.80. See the in-file source-trace comments for the derivation. Lin 2018 enrolled 49 IM subjects (46.7%); IM genotypes pooled by Lin 2018 were *1/*2, *1/*3, *2/*17 (per Methods 'DNA purification and CYP2C19 genotyping').",
+      notes = "Lin 2018 Table 3 uses PM as the source-paper reference category and reports IM and EM as multiplicative log-scale shifts on CL relative to PM (theta_2 = 0.45 for IM vs PM, theta_3 = 0.80 for EM vs PM). The model file is reparameterized to the canonical convention where EM/UM (both CYP2C19_IM and CYP2C19_PM = 0) is the implicit reference; the equivalent EM/UM-referenced shifts are cov_im_cl = theta_2 - theta_3 = -0.35 and cov_pm_cl = -theta_3 = -0.80. See the in-file source-trace comments for the derivation. Lin 2018 enrolled 49 IM subjects (46.7%); IM genotypes pooled by Lin 2018 were *1/*2, *1/*3, *2/*17 (per Methods 'DNA purification and CYP2C19 genotyping').",
       source_name = "CYP2C19 IM phenotype"
     ),
     CYP2C19_PM = list(
@@ -102,29 +102,29 @@ Lin_2018_voriconazole <- function() {
     # Power exponent for WT on V (Lin 2018 Table 3 theta_1). Note that
     # the estimated value 1.30 is not the allometric-theory 1.0; it is
     # the value estimated from data in the renal-transplant cohort.
-    e_wt_vc <- 1.30; label("Power exponent for WT on V (unitless)")  # Lin 2018 Table 3 final model: theta_1 = 1.30
+    cov_wt_vc <- 1.30; label("Power exponent for WT on V (unitless)")  # Lin 2018 Table 3 final model: theta_1 = 1.30
 
     # CYP2C19 phenotype effects on CL, reparameterized to the canonical
     # EM/UM-implicit-reference convention (see CYP2C19_IM notes in
     # covariateData). Lin 2018 reports PM-referenced exponents
     # theta_2 = 0.45 (IM vs PM) and theta_3 = 0.80 (EM vs PM); the
     # equivalent EM/UM-referenced exponents are:
-    #   e_im_cl = theta_2 - theta_3 = 0.45 - 0.80 = -0.35
-    #   e_pm_cl = -theta_3 = -0.80
+    #   cov_im_cl = theta_2 - theta_3 = 0.45 - 0.80 = -0.35
+    #   cov_pm_cl = -theta_3 = -0.80
     # These reproduce Lin 2018's per-phenotype CL exactly:
     #   EM/UM (CYP2C19_IM=0, CYP2C19_PM=0): exp(log(6.41)) = 6.41 L/h
     #   IM    (CYP2C19_IM=1, CYP2C19_PM=0): exp(log(6.41) - 0.35) = 4.52 L/h, matches 2.88 * exp(0.45) = 4.52
     #   PM    (CYP2C19_IM=0, CYP2C19_PM=1): exp(log(6.41) - 0.80) = 2.88 L/h, matches 2.88
-    e_im_cl <- -0.35; label("Log-scale CL shift for CYP2C19_IM vs EM/UM (unitless)")  # Derived: Lin 2018 Table 3 theta_2 - theta_3 = 0.45 - 0.80
-    e_pm_cl <- -0.80; label("Log-scale CL shift for CYP2C19_PM vs EM/UM (unitless)")  # Derived: Lin 2018 Table 3 -theta_3 = -0.80
+    cov_im_cl <- -0.35; label("Log-scale CL shift for CYP2C19_IM vs EM/UM (unitless)")  # Derived: Lin 2018 Table 3 theta_2 - theta_3 = 0.45 - 0.80
+    cov_pm_cl <- -0.80; label("Log-scale CL shift for CYP2C19_PM vs EM/UM (unitless)")  # Derived: Lin 2018 Table 3 -theta_3 = -0.80
 
     # Postoperative-time effects on F. Lin 2018 Table 3 reports the
     # exponents theta_4, theta_5, theta_6 for POT2, POT3, POT4
     # relative to the POT1 (POD <= 30 days) reference. POT3 and POT4
     # happen to share the same point estimate (theta_5 = theta_6 = 0.57).
-    e_pot2_fdepot <- 0.43; label("Log-scale F shift for POD 30-180 days vs <= 30 (unitless)")  # Lin 2018 Table 3 final model: theta_4 = 0.43
-    e_pot3_fdepot <- 0.57; label("Log-scale F shift for POD 180-365 days vs <= 30 (unitless)")  # Lin 2018 Table 3 final model: theta_5 = 0.57
-    e_pot4_fdepot <- 0.57; label("Log-scale F shift for POD > 365 days vs <= 30 (unitless)")    # Lin 2018 Table 3 final model: theta_6 = 0.57
+    cov_pot2_fdepot <- 0.43; label("Log-scale F shift for POD 30-180 days vs <= 30 (unitless)")  # Lin 2018 Table 3 final model: theta_4 = 0.43
+    cov_pot3_fdepot <- 0.57; label("Log-scale F shift for POD 180-365 days vs <= 30 (unitless)")  # Lin 2018 Table 3 final model: theta_5 = 0.57
+    cov_pot4_fdepot <- 0.57; label("Log-scale F shift for POD > 365 days vs <= 30 (unitless)")    # Lin 2018 Table 3 final model: theta_6 = 0.57
 
     # IIV. Lin 2018 reports exponential IIV (P_i = P_pop * exp(eta_i))
     # with reported approximate-CV% values 39% on V, 42% on CL, and
@@ -161,9 +161,9 @@ Lin_2018_voriconazole <- function() {
 
     # Individual PK parameters
     ka     <- exp(lka)
-    cl     <- exp(lcl + e_im_cl * CYP2C19_IM + e_pm_cl * CYP2C19_PM + etalcl)
-    vc     <- exp(lvc + e_wt_vc * log(WT / 56.1) + etalvc)
-    fdepot <- exp(lfdepot + e_pot2_fdepot * pot_bin2 + e_pot3_fdepot * pot_bin3 + e_pot4_fdepot * pot_bin4 + etalfdepot)
+    cl     <- exp(lcl + cov_im_cl * CYP2C19_IM + cov_pm_cl * CYP2C19_PM + etalcl)
+    vc     <- exp(lvc + cov_wt_vc * log(WT / 56.1) + etalvc)
+    fdepot <- exp(lfdepot + cov_pot2_fdepot * pot_bin2 + cov_pot3_fdepot * pot_bin3 + cov_pot4_fdepot * pot_bin4 + etalfdepot)
 
     # One-compartment with first-order oral absorption; intravenous
     # doses bypass the depot compartment by dosing directly into

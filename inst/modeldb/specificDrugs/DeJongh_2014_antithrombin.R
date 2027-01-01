@@ -109,9 +109,9 @@ DeJongh_2014_antithrombin <- function() {
     # and Vss_delivery = 14.3 L, giving log-additive shifts of log(1.38/0.665)
     # and log(14.3/7.72) respectively. Because Vr is common to both cohorts,
     # the Vss shift propagates identically to Vc and Vp; the canonical shared-
-    # exponent naming convention e_<cov>_vc_vp captures this.
-    e_preg_cl    <- log(1.38 / 0.665)           ; label("PREG log-additive effect on CL (unitless)")                       # Table 3: CL_delivery / CL_surgery = 1.38 / 0.665 = 2.075
-    e_preg_vc_vp <- log(14.3 / 7.72)            ; label("Shared PREG log-additive effect on Vc and Vp (unitless)")         # Table 3: Vss_delivery / Vss_surgery = 14.3 / 7.72 = 1.852
+    # exponent naming convention cov_<cov>_vc_vp captures this.
+    cov_preg_cl    <- log(1.38 / 0.665)           ; label("PREG log-additive effect on CL (unitless)")                       # Table 3: CL_delivery / CL_surgery = 1.38 / 0.665 = 2.075
+    cov_preg_vc_vp <- log(14.3 / 7.72)            ; label("Shared PREG log-additive effect on Vc and Vp (unitless)")         # Table 3: Vss_delivery / Vss_surgery = 14.3 / 7.72 = 1.852
 
     # IIV: variances (omega^2) reported directly in Table 3. CL and Vss share
     # a 2 x 2 covariance block; ATBL has an independent variance. The single
@@ -129,9 +129,9 @@ DeJongh_2014_antithrombin <- function() {
   model({
     # 1. Individual PK parameters. etalvc represents the single Vss random effect
     #    that propagates equally to Vc and Vp (Vr is a fixed typical value).
-    cl <- exp(lcl + e_preg_cl    * PREG + etalcl)
-    vc <- exp(lvc + e_preg_vc_vp * PREG + etalvc)
-    vp <- exp(lvp + e_preg_vc_vp * PREG + etalvc)
+    cl <- exp(lcl + cov_preg_cl    * PREG + etalcl)
+    vc <- exp(lvc + cov_preg_vc_vp * PREG + etalvc)
+    vp <- exp(lvp + cov_preg_vc_vp * PREG + etalvc)
     q  <- exp(lq)
 
     # 2. Subject-level baseline AT activity (Dansirikul-type endogenous baseline

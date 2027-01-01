@@ -185,6 +185,8 @@ Levitt_2005_propofol_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_lung_seq_arterial")
+
   ini({
     # ---- Structural parameters (all FIXED at paper's averaged values) ----
 
@@ -198,7 +200,7 @@ Levitt_2005_propofol_pbpk <- function() {
     # sequestration time constant; 5 of 8 young subjects had T = 80 min
     # per Fig 5, and the "averaged" parameter set of Figs 9-11 uses
     # T = 80 min).
-    lkseq <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate; T = 80 min sequestration time constant (1/min)")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
+    lk_lung_seq_arterial <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate; T = 80 min sequestration time constant (1/min)")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
 
     # Age-dependence of pulmonary bolus sequestration fraction:
     # frdose = max(0, 0.548 - 0.00891 * AGE) (paper eq 13).  frdose is
@@ -351,7 +353,7 @@ Levitt_2005_propofol_pbpk <- function() {
 
     # ---- Structural parameters (unpack ini() values) ----
     frac_liver_clearance <- exp(lfrac_liver_clearance)
-    kseq                 <- exp(lkseq)
+    k_lung_seq_arterial                 <- exp(lk_lung_seq_arterial)
 
     pc_adipose   <- exp(lpc_adipose)
     pc_brain     <- exp(lpc_brain)
@@ -430,7 +432,7 @@ Levitt_2005_propofol_pbpk <- function() {
     d/dt(arterial) <-
       q_lung * (c_lung / pc_rest) -
       q_lung * c_arterial +
-      kseq   * lung_seq
+      k_lung_seq_arterial   * lung_seq
 
     # Venous compartment: sum of tissue effluent returns minus lung
     # inflow.  Liver returns (q_liver + q_intestine) at c_liver /
@@ -453,7 +455,7 @@ Levitt_2005_propofol_pbpk <- function() {
     # into the arterial pool at rate kseq = 1 / T.  Not used for
     # infusion doses; the user allocates the fraction frdose =
     # max(0, 0.548 - 0.00891 * AGE) via a second dose row.
-    d/dt(lung_seq) <- -kseq * lung_seq
+    d/dt(lung_seq) <- -k_lung_seq_arterial * lung_seq
 
     # ---- Observation: arterial plasma propofol (paper's sampling
     # site was arterial blood; concentrations converted to plasma via

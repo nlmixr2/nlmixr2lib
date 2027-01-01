@@ -91,6 +91,8 @@ Shen_2026_shikimicAcid_broiler_taoc <- function() {
     )
   )
 
+  paper_specific_compartments <- c("taoc")
+
   ini({
     # ---------------------------------------------------------------------
     # PLASMA LAYER -- RECONSTRUCTED, NOT PUBLISHED. READ THIS BEFORE USE.

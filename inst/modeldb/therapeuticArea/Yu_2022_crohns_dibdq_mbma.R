@@ -52,7 +52,7 @@ Yu_2022_crohns_dibdq_mbma <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (T_DIAG_CD / 9.679)^e_t_diag_cd_emax on every drug effect; 9.679 is the mean arm disease duration over the 'IBDQ' sheet of the deposited dataset with missing arm values replaced by the median arm value. The exponent is steep, so this reference value matters: the alternative imputation readings give a mean within about 1% of it, which moves the drug effects by up to about 20%. The paper's typical simulated trial has a disease duration of 9.52 years.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (T_DIAG_CD / 9.679)^cov_t_diag_cd_emax on every drug effect; 9.679 is the mean arm disease duration over the 'IBDQ' sheet of the deposited dataset with missing arm values replaced by the median arm value. The exponent is steep, so this reference value matters: the alternative imputation readings give a mean within about 1% of it, which moves the drug effects by up to about 20%. The paper's typical simulated trial has a disease duration of 9.52 years.",
       source_name = "dur (DataSheet 1 column; DataSheet 2 model code); 'disease duration' in Table 1 and Table 2"
     ),
     N_ARM = list(
@@ -244,6 +244,8 @@ Yu_2022_crohns_dibdq_mbma <- function() {
     notes = "MBMA at the STUDY-ARM level: 46 trials, 146 treatment arms and 12,846 patients in total (Results 'Available Data'), of which 20 trials report change from baseline in IBDQ (IBDQ sheet of the deposited dataset). Female percentage is 100 minus the Table 1 'Total' percentage of men (46.09). The model has no between-study random effect: the source absorbs between-trial differences into its non-parametric placebo, one estimate per trial and visit."
   )
 
+  paper_specific_compartments <- c("d_ibdq")
+
   ini({
     # ========================================================================
     # Structure (Methods 'Model Development'; DataSheet 2 Equations 1-12 and
@@ -270,7 +272,7 @@ Yu_2022_crohns_dibdq_mbma <- function() {
     # with the observed placebo response of the trial being simulated.
 
     # ---- Covariate effects (power form, Equation 12) -----------------------
-    e_t_diag_cd_emax <- -8.98
+    cov_t_diag_cd_emax <- -8.98
     label("Power exponent on disease duration over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 7 and main-text Table 2 row 'Covariate: Disease
     # duration' = -8.98 (95% CI -10.60, -7.36).
@@ -341,7 +343,7 @@ Yu_2022_crohns_dibdq_mbma <- function() {
 
   model({
     # Equation 12: every drug effect is scaled by the arm's covariates.
-    covEff <- (T_DIAG_CD / 9.679)^e_t_diag_cd_emax
+    covEff <- (T_DIAG_CD / 9.679)^cov_t_diag_cd_emax
 
     # One term per drug. An arm supplies a positive dose in exactly one
     # CONMED_<drug>_DOSE column and zero in the rest, so a placebo arm (all

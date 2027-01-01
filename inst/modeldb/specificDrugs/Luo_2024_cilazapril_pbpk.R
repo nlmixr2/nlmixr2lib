@@ -152,7 +152,7 @@ Luo_2024_cilazapril_pbpk <- function() {
     kp_gut               <- fixed(1.31);              label("cilazapril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(1.43);              label("cilazapril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("cilazapril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p                 <- fixed(0.7);               label("cilazapril fraction unbound in plasma (unitless)")  # Section 3.1.3 free fraction in plasma 0.70 [ref 50]; Table 2 fu,b 0.7 with Rb 1 via Eq S8
+    fu_plasma                 <- fixed(0.7);               label("cilazapril fraction unbound in plasma (unitless)")  # Section 3.1.3 free fraction in plasma 0.70 [ref 50]; Table 2 fu,b 0.7 with Rb 1 via Eq S8
 
     # ================= CILAZAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, cilazaprilat row.
@@ -164,7 +164,7 @@ Luo_2024_cilazapril_pbpk <- function() {
     kp_gut_cilat         <- fixed(1.22);              label("cilazaprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_cilat      <- fixed(1.42);              label("cilazaprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_cilat            <- fixed(1);                 label("cilazaprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p_cilat           <- fixed(0.76);              label("cilazaprilat fraction unbound in plasma (unitless)")  # Section 3.1.3 free fraction in plasma 0.76 [ref 50]; Table 2 fu,b 0.76 with Rb 1 via Eq S8
+    fu_plasma_cilat           <- fixed(0.76);              label("cilazaprilat fraction unbound in plasma (unitless)")  # Section 3.1.3 free fraction in plasma 0.76 [ref 50]; Table 2 fu,b 0.76 with Rb 1 via Eq S8
 
     # ================= Residual error =================
     # Luo 2024 report no residual-error model: the semi-PBPK model is a
@@ -235,9 +235,9 @@ Luo_2024_cilazapril_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    cilazapril binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
     k12 <- exp(lk12)
@@ -250,9 +250,9 @@ Luo_2024_cilazapril_pbpk <- function() {
     ka_jej <- ka_duo
     ka_ile <- ka_duo
 
-    fu_p_i_cilat  <- 1 / (1 + (1 - fu_p_cilat) * r_alb / fu_p_cilat)
-    fu_b_i_cilat  <- fu_p_i_cilat / bpr_cilat
-    v_sys_cilat   <- exp(lvc_cilat) * (fu_p_i_cilat / fu_p_cilat)
+    fu_plasma_i_cilat  <- 1 / (1 + (1 - fu_plasma_cilat) * r_alb / fu_plasma_cilat)
+    fu_blood_i_cilat  <- fu_plasma_i_cilat / bpr_cilat
+    v_sys_cilat   <- exp(lvc_cilat) * (fu_plasma_i_cilat / fu_plasma_cilat)
     clint_renal_cilat <- exp(lclint_renal_cilat) * r_gfr
     k12_cilat <- exp(lk12_cilat)
     k21_cilat <- exp(lk21_cilat)
@@ -289,7 +289,7 @@ Luo_2024_cilazapril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -311,7 +311,7 @@ Luo_2024_cilazapril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +
@@ -330,7 +330,7 @@ Luo_2024_cilazapril_pbpk <- function() {
                       q_liver * eff_liver_cilat
 
     d/dt(kidney_cilat) <- q_kid * c_sys_cilat -
-                       (q_kid + fu_b_i_cilat * clint_renal_cilat) * eff_kid_cilat
+                       (q_kid + fu_blood_i_cilat * clint_renal_cilat) * eff_kid_cilat
 
     d/dt(central_cilat) <- q_liver * eff_liver_cilat + q_kid * eff_kid_cilat -
                         (q_ha + q_kid) * c_sys_cilat - q_gut * c_sys_cilat +

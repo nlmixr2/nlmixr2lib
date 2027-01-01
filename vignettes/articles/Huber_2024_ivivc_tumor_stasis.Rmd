@@ -342,7 +342,7 @@ interpolation; `g/d` is varied through `lemax` (`d = g / (g/d)`).
 tau <- 1 # day
 grid <- seq(0, 2 * tau, by = tau / 2000)
 theta_hcc <- rxode2::rxode2(mod_hcc)$theta
-g_hcc <- exp(theta_hcc[["lp"]])
+g_hcc <- exp(theta_hcc[["lkgrow_linear"]])
 ic50_hcc <- exp(theta_hcc[["lic50"]])
 
 stasis_cases <- crossing(gd = c(0.3, 0.4, 0.5, 0.6, 0.7), ptr = c(3, 10, 30, 100, 300, 1000), hill = c(1, 2)) |>

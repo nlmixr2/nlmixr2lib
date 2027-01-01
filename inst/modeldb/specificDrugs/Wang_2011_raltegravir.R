@@ -92,6 +92,8 @@ Wang_2011_raltegravir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_intracellular_plasma")
+
   ini({
     # ---- Structural fixed effects (Wang 2011 Table 1) ----
     # Number of transition compartments is reported as a structural
@@ -102,7 +104,7 @@ Wang_2011_raltegravir <- function() {
     lmat   <- log(0.887); label("Mean absorption time MAT (h)")                                # Wang 2011 Table 1: MAT = 0.887 h (RSE 27.6%)
     lcl    <- log(39.1);  label("Apparent oral clearance CL/F (L/h)")                          # Wang 2011 Table 1: CL/F = 39.1 L/h (RSE 20.8%)
     lvc    <- log(272);   label("Apparent oral central volume V/F (L)")                        # Wang 2011 Table 1: V/F = 272 L (RSE 21.8%)
-    lfrac  <- log(0.112); label("Intracellular-to-plasma accumulation ratio ACR (unitless)")   # Wang 2011 Table 1: Accumulation ratio = 11.2% (RSE 35%)
+    lratio_intracellular_plasma  <- log(0.112); label("Intracellular-to-plasma accumulation ratio ACR (unitless)")   # Wang 2011 Table 1: Accumulation ratio = 11.2% (RSE 35%)
 
     # ---- Inter-individual variability ----
     # The paper reports IIV as %CV on the log-normal scale; the
@@ -118,7 +120,7 @@ Wang_2011_raltegravir <- function() {
     etalcl + etalvc ~ c(log(1 + 0.564^2),
                         0.559 * sqrt(log(1 + 0.564^2) * log(1 + 0.567^2)), log(1 + 0.567^2))                                                       # Wang 2011 Table 1: IIV(CL/F)=56.4%, IIV(V/F)=56.7%, correlation = 0.559
     etalmat        ~ log(1 + 0.662^2)  # Wang 2011 Table 1: IIV(MAT) = 66.2%
-    etalfrac       ~ log(1 + 1.04^2)  # Wang 2011 Table 1: IIV(accumulation ratio) = 104%
+    etalratio_intracellular_plasma       ~ log(1 + 1.04^2)  # Wang 2011 Table 1: IIV(accumulation ratio) = 104%
 
     # ---- Residual error -- exponential (log-additive) ----
     # The paper Methods state interindividual and residual unexplained
@@ -138,7 +140,7 @@ Wang_2011_raltegravir <- function() {
     mat  <- exp(lmat + etalmat)
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc + etalvc)
-    frac <- exp(lfrac + etalfrac)
+    ratio_intracellular_plasma <- exp(lratio_intracellular_plasma + etalratio_intracellular_plasma)
 
     # ---- Transit-chain rate constant (Kappelhoff 2005) ----
     # Wang 2011 Eq.: MAT = (n + 1) / ktr with n = 2 transit
@@ -162,7 +164,7 @@ Wang_2011_raltegravir <- function() {
     # Wang 2011 Eq.: C_IC,obs = ACR * C_plasma,pred * exp(eps_IC). The
     # intracellular concentration is an empirical multiplicative
     # transform of the plasma prediction, not a separate compartment.
-    Cic <- frac * Cc
+    Cic <- ratio_intracellular_plasma * Cc
 
     Cc  ~ lnorm(expSd)
     Cic ~ lnorm(expSd_Cic)

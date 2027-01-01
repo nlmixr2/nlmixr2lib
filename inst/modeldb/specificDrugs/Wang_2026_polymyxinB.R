@@ -26,7 +26,7 @@ Wang_2026_polymyxinB <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Wang 2026 Methods 'Study Design': 'CrCL was calculated using the Cockcroft-Gault formula, and eGFR was determined using the CKD-EPI formula.' The CKD-EPI eGFR is stored under the canonical CRCL column per inst/references/covariate-columns.md, whose CRCL entry explicitly accepts a CKD-EPI-estimated glomerular filtration rate in mL/min/1.73 m^2. Applied as a power covariate on CL, CL = 1.68 * (CRCL / 42.88)^0.43 * exp(eta_CL), which is the final-model equation printed on page 6 of the paper. IMPORTANT: the normalizing constant 42.88 mL/min/1.73 m^2 is the cohort MEDIAN eGFR and appears ONLY inside that typeset equation -- Table 1 reports the eGFR mean +/- SD (57.44 +/- 43.89) and never the median, and the equation is a vector graphic that plain text extraction drops entirely. See the vignette source-trace section. Both eGFR and Cockcroft-Gault CrCL were screened on CL in forward inclusion (eGFR dOFV -12.658; CrCL dOFV -5.705); eGFR gave the larger OFV drop and was the one retained, so the raw Cockcroft-Gault CrCL is deliberately NOT carried as a separate column here. Time-fixed per subject in this analysis.",
+      notes = "Wang 2026 Methods 'Study Design': 'CrCL was calculated using the Cockcroft-Gault formula, and eGFR was determined using the CKD-EPI formula.' The CKD-EPI eGFR is stored under the canonical CRCL column per data-raw/registers/covariates/, whose CRCL entry explicitly accepts a CKD-EPI-estimated glomerular filtration rate in mL/min/1.73 m^2. Applied as a power covariate on CL, CL = 1.68 * (CRCL / 42.88)^0.43 * exp(eta_CL), which is the final-model equation printed on page 6 of the paper. IMPORTANT: the normalizing constant 42.88 mL/min/1.73 m^2 is the cohort MEDIAN eGFR and appears ONLY inside that typeset equation -- Table 1 reports the eGFR mean +/- SD (57.44 +/- 43.89) and never the median, and the equation is a vector graphic that plain text extraction drops entirely. See the vignette source-trace section. Both eGFR and Cockcroft-Gault CrCL were screened on CL in forward inclusion (eGFR dOFV -12.658; CrCL dOFV -5.705); eGFR gave the larger OFV drop and was the one retained, so the raw Cockcroft-Gault CrCL is deliberately NOT carried as a separate column here. Time-fixed per subject in this analysis.",
       source_name = "eGFR"
     )
   )
@@ -107,7 +107,7 @@ Wang_2026_polymyxinB <- function() {
     # P_ij = P_tv,j * (COV/COV_median)^theta_j * exp(eta_j), with COV_median
     # the cohort median. Estimated (Table 2 gives RSE 16.6% and a bootstrap
     # 95% CI), so it is NOT wrapped in fixed().
-    e_crcl_cl <- 0.43; label("Power exponent on (CRCL / 42.88 mL/min/1.73 m^2) for CL (unitless)") # Table 2: theta eGFR-CL = 0.43 (RSE 16.6%; bootstrap median 0.43, 95% CI 0.25-0.72)
+    cov_crcl_cl <- 0.43; label("Power exponent on (CRCL / 42.88 mL/min/1.73 m^2) for CL (unitless)") # Table 2: theta eGFR-CL = 0.43 (RSE 16.6%; bootstrap median 0.43, 95% CI 0.25-0.72)
 
     # Inter-individual variability. Wang 2026 Methods Eq.1 specifies an
     # exponential random-effects model, P_i = P_TV * exp(eta_i) with
@@ -149,7 +149,7 @@ Wang_2026_polymyxinB <- function() {
     # Individual parameters -- Wang 2026 page 6 final-model equations. The
     # normalizing constant 42.88 mL/min/1.73 m^2 is the cohort median eGFR and
     # is printed only inside the typeset CL equation.
-    cl <- exp(lcl + etalcl) * (CRCL / 42.88)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 42.88)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

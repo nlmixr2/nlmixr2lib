@@ -1,0 +1,523 @@
+---
+title: "Thrombomodulin upregulation by retinoic acid (Ghaffari 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thrombomodulin upregulation by retinoic acid (Ghaffari 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("Ghaffari_2019_tretinoin_qsp")
+mod <- rxode2::rxode(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [Theor Biol Med Model 16(1):3 (2019)](https://doi.org/10.1186/s12976-019-0099-z)
+* Open-access full text: [PMC6376718](https://pmc.ncbi.nlm.nih.gov/articles/PMC6376718/)
+
+# Population and biological context
+
+Ghaffari et al. (2019) built a quantitative systems pharmacology (QSP) model to
+explain why all-trans retinoic acid (RA, the INN tretinoin), used to treat cancer
+patients, also improves coagulation disorders such as disseminated intravascular
+coagulation. The mechanistic hypothesis is that RA upregulates endothelial
+thrombomodulin (TM), an anticoagulant cell-surface protein. The model couples
+four published sub-models (Fig. 1); this package reproduces the three that are
+written out in full in the paper:
+
+* **Two-compartment RA pharmacokinetics** (Eqs. 6-8), fit in MATLAB SimBiology to
+  literature plasma-RA curves after 45 and 110 mg/m^2 oral doses (Fig. 5).
+* **TM gene-expression model** (Eqs. 1-5), an mRNA (TMR) / protein (TM) turnover
+  model whose transcription rate is a receptor- and promoter-occupancy Hill term
+  in free RA (Eq. 3). It was trained on in vitro BxPC-3 pancreatic-cell data
+  (Horie et al.; Fig. 2 / Fig. 3) and tested against an independent endothelial
+  dataset (Marchetti et al.; Fig. 4).
+* **Soluble-TM (sTM) release model** (Eqs. 10-11): first-order cleavage of
+  cellular TM into plasma sTM.
+
+The fourth sub-model, the blood-coagulation / thrombin-generation cascade, is a
+separately published ODE model (reference 39, Sagar & Varner) that is *not*
+written out in this paper, so the thrombin-generation results (Figs. 13-15) are
+out of scope here; this vignette validates the RA / TMR / TM / sTM dynamics
+(Figs. 5, 7, 9, 12).
+
+No individual patient data were fitted: the PK layer was fit to literature
+plasma curves and the gene-expression layer to in vitro cell data. The same
+metadata are stored in the packaged model's `population` list
+(`readModelDb("Ghaffari_2019_tretinoin_qsp")()$population`).
+
+# Source trace
+
+Every fixed parameter in
+`inst/modeldb/endogenous/Ghaffari_2019_tretinoin_qsp.R` carries an inline comment
+naming its source. The tables below collect the provenance and the ODE
+structure in one place.
+
+## Parameter provenance
+
+```{r param-table, echo = FALSE}
+param_trace <- tibble::tribble(
+  ~Parameter, ~Value, ~Unit, ~Source,
+  "lka", "log(0.62)", "1/h", "Additional file 1, Section 3 (nlmefista fit)",
+  "lkel", "log(0.56)", "1/h", "Additional file 1, Section 3 (paper's k_d)",
+  "lq", "log(0.011)", "L/h", "Additional file 1, Section 3 (Q_cp, Eqs. S18-S19)",
+  "lvc", "log(81.92)", "L", "Additional file 1, Section 3",
+  "lvp", "log(3.01)", "L", "Additional file 1, Section 3",
+  "mw_ra", "300.4", "g/mol", "Methods, Eq. 7 text (molar mass of RA)",
+  "fu_ra", "0.01", "fraction", "Eq. 9, Methods (free RA = 1% of total)",
+  "ksyn_tmr_max", "2.7e-10", "M/h", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
+  "kdeg_tmr", "0.256", "1/h", "Table 1 (TMR degradation, ref 71)",
+  "kdeg_tm", "0.0845", "1/h", "Table 1 (TM degradation, ref 72)",
+  "kd_retinoic_acid_receptor", "8e-9", "M", "Table 1 (RA-RAR dissociation constant, ref 75)",
+  "kd_dna_transcription_factor", "15e-9", "M", "Table 1 (TF-promoter dissociation constant, ref 76)",
+  "rbase_tmr", "4e-10", "M", "Add. file 1 Fig. S3 (median of 150 PSO solutions)",
+  "rbase_tm", "1.895e-5", "M", "Table 1 range 1.65e-5-2.14e-5 (midpoint; ref 40)",
+  "conc_transcription_factor_total", "7e-8", "M", "Add. file 1 Section 2.1 & Fig. S3 (mean ~7e-8 M)",
+  "kel_stm", "0.1", "1/h", "Eq. 10 text (sTM elimination, ref 56)",
+  "rbase_stm", "1e-9", "M", "Eq. 11 text ([sTM]0 = 1 nM)",
+  "raplasma_phys", "5e-9", "M", "Eq. 11 text (RA_plasma = 5 nM, ref 46)"
+)
+param_trace |>
+  dplyr::rename(
+    "Model parameter" = Parameter,
+    "Stored value" = Value,
+    "Units" = Unit,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for all ini() parameters of Ghaffari_2019_tretinoin_qsp.")
+```
+
+The derived parameters are computed inside `model()` from the paper's
+steady-state relations: the translation rate `ktrans = kdeg_tm*rbase_tm/rbase_tmr` (Eq. 4),
+the basal transcription rate `i0 = kdeg_tmr*rbase_tmr` (Eq. 5), and the sTM release rate
+`c1 = kel_stm*rbase_stm/tm0` (Eq. 11), where `tm0` is the steady-state cellular TM at the
+physiological plasma RA of 5 nM.
+
+## Equation source trace
+
+```{r dim-table, echo = FALSE}
+dim_trace <- tibble::tribble(
+  ~Equation, ~State_unit, ~Meaning, ~Source,
+  "d/dt(depot)", "g", "first-order oral absorption of RA", "Eq. 6",
+  "d/dt(central)", "M", "central RA: input ka*depot/(vc*mw_ra), elimination, exchange", "Eq. 7",
+  "d/dt(peripheral1)", "M", "peripheral RA distribution", "Eq. 8",
+  "d/dt(tmr)", "M", "TMR transcription (itm + i0) minus degradation", "Eqs. 1, 3",
+  "d/dt(tm)", "M", "TM translation (ktrans*tmr) minus degradation", "Eq. 2",
+  "d/dt(stm)", "M", "sTM release (c1*tm) minus elimination (kel_stm*stm)", "Eq. 10"
+)
+dim_trace |>
+  dplyr::rename(
+    "ODE" = Equation,
+    "State units" = State_unit,
+    "Meaning" = Meaning,
+    "Source equation" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for every ODE state.")
+```
+
+# Pre-dose steady-state verification
+
+Before any RA dose the gene-expression states are initialised at the pre-dose
+(RA = 0) steady state defined by Eqs. 4-5, so `tmr` must hold at `rbase_tmr` and `tm`
+at `rbase_tm` indefinitely. (The sTM baseline is scaled to a *physiological* RA of
+5 nM rather than RA = 0, so `stm` relaxes by a few percent from its nominal 1 nM
+start - a deliberate choice in the paper, discussed under Assumptions.)
+
+```{r steady-state}
+ev_ss <- rxode2::et(time = seq(0, 72, by = 1))
+sim_ss <- rxode2::rxSolve(
+  mod,
+  ev_ss,
+  rtol = 1e-10,
+  atol = 1e-14,
+  returnType = "data.frame"
+)
+
+rbase_tmr <- 4e-10
+rbase_tm <- 1.895e-5
+rbase_stm <- 1e-9
+tmr_drift <- max(abs(sim_ss$tmr / rbase_tmr - 1))
+tm_drift <- max(abs(sim_ss$tm / rbase_tm - 1))
+
+# TMR and TM hold at their analytical pre-dose steady state (Eqs. 4-5)
+stopifnot(tmr_drift < 1e-6, tm_drift < 1e-6)
+# With no RA dose, no new TM is transcribed
+stopifnot(all(sim_ss$Cc == 0))
+
+tibble::tibble(
+  state = c("tmr", "tm"),
+  baseline = c(sim_ss$tmr[1], sim_ss$tm[1]),
+  max_rel_drift = c(tmr_drift, tm_drift)
+) |>
+  dplyr::mutate(
+    baseline = signif(baseline, 5),
+    max_rel_drift = formatC(max_rel_drift, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "ODE state" = state,
+    "Pre-dose steady-state value (M)" = baseline,
+    "Max relative drift (72 h)" = max_rel_drift
+  ) |>
+  knitr::kable(caption = "Pre-dose steady-state hold of the gene-expression states.")
+```
+
+# Replicate published figures
+
+Body surface area is fixed at the paper's assumed 1.75 m^2, so a 45 mg/m^2 dose
+places 0.07875 g of RA in the depot and 110 mg/m^2 places 0.1925 g.
+
+```{r dose-helper}
+bsa <- 1.75 # m^2 (Methods)
+dose_g <- function(mg_m2) mg_m2 * bsa / 1000 # mg/m^2 -> g
+
+single_dose <- function(mg_m2, tmax = 48, by = 0.05) {
+  ev <- rxode2::et(amt = dose_g(mg_m2), cmt = "depot", time = 0) |>
+    rxode2::et(seq(0, tmax, by = by))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$dose <- paste0(mg_m2, " mg/m^2")
+  s
+}
+```
+
+## Figure 5: plasma RA after a single oral dose
+
+```{r figure-5}
+# Replicates Figure 5 of Ghaffari 2019: biexponential plasma RA decline after a
+# single oral dose of 45 or 110 mg/m^2.
+sd45 <- single_dose(45)
+sd110 <- single_dose(110)
+fig5 <- dplyr::bind_rows(sd45, sd110)
+
+# Simulated output is finite and non-negative everywhere (no failed solves)
+stopifnot(!anyNA(fig5$Cc))
+stopifnot(all(fig5$Cc >= -1e-6 * max(fig5$Cc)))
+
+# Linear PK: peak plasma RA scales with dose (110/45 = 2.444)
+cmax45 <- max(sd45$Cc)
+cmax110 <- max(sd110$Cc)
+stopifnot(abs((cmax110 / cmax45) / (110 / 45) - 1) < 0.01)
+
+ggplot(fig5, aes(x = time, y = Cc * 1e6, color = dose)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)",
+    y = "Total plasma RA (uM)",
+    color = "Oral dose",
+    title = "Figure 5 -- plasma RA after a single oral dose",
+    caption = "Replicates Figure 5 of Ghaffari et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: RA, TMR and TM dynamics after a single dose
+
+```{r figure-7}
+# Replicates Figure 7 of Ghaffari 2019: TMR and TM peak ~7 h and ~13 h after a
+# 45 mg/m^2 dose, shifted ~1 h at 110 mg/m^2.
+peak_time <- function(s, col) s$time[which.max(s[[col]])]
+
+tmr_tmax_45 <- peak_time(sd45, "tmr")
+tm_tmax_45 <- peak_time(sd45, "tm")
+tmr_tmax_110 <- peak_time(sd110, "tmr")
+tm_tmax_110 <- peak_time(sd110, "tm")
+
+# Paper: TMR peak ~7 h, TM peak ~13 h for 45 mg/m^2
+stopifnot(abs(tmr_tmax_45 - 7) <= 1.0)
+stopifnot(abs(tm_tmax_45 - 13) <= 1.0)
+# Paper: peak times shift by ~1 h when the dose is raised to 110 mg/m^2
+stopifnot((tm_tmax_110 - tm_tmax_45) >= 0.5, (tm_tmax_110 - tm_tmax_45) <= 1.5)
+
+fig7 <- dplyr::bind_rows(sd45, sd110) |>
+  dplyr::transmute(
+    time = time,
+    dose = dose,
+    `RA (free, nM)` = Cc_unbound * 1e9,
+    `TMR (fold)` = tmr / rbase_tmr,
+    `TM (fold)` = tm / rbase_tm
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, dose),
+    names_to = "species",
+    values_to = "value"
+  )
+
+ggplot(fig7, aes(x = time, y = value, color = dose)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (free RA in nM; TMR and TM as fold of baseline)",
+    color = "Oral dose",
+    title = "Figure 7 -- RA, TMR and TM after a single oral dose",
+    caption = "Replicates Figure 7 of Ghaffari et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+## Figures 9 and 12: oscillatory TM and sTM under daily dosing
+
+```{r figure-9-12}
+# Replicates Figures 9 and 12 of Ghaffari 2019: three once-daily oral doses
+# (t = 0, 24, 48 h) produce oscillatory TM, with TM reaching ~2x baseline
+# ~14 h after dosing and never returning to baseline between doses.
+daily_dose <- function(mg_m2, ndose = 3, tmax = 72, by = 0.05) {
+  ev <- rxode2::et(
+    amt = dose_g(mg_m2), cmt = "depot",
+    time = seq(0, by = 24, length.out = ndose)
+  ) |>
+    rxode2::et(seq(0, tmax, by = by))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$dose <- paste0(mg_m2, " mg/m^2")
+  s
+}
+
+dd45 <- daily_dose(45)
+dd110 <- daily_dose(110)
+fig912 <- dplyr::bind_rows(dd45, dd110)
+stopifnot(!anyNA(fig912$tm), !anyNA(fig912$stm))
+
+# TM stays above baseline throughout continuous therapy (never returns to 1x)
+stopifnot(all(dd110$tm >= rbase_tm))
+# TM reaches ~2x baseline about 14 h after the first 110 mg/m^2 dose
+tm_fold_14 <- dd110$tm[which.min(abs(dd110$time - 14))] / rbase_tm
+stopifnot(abs(tm_fold_14 - 2) <= 0.3)
+
+fig912_long <- fig912 |>
+  dplyr::transmute(
+    time = time,
+    dose = dose,
+    `TM (fold of baseline)` = tm / rbase_tm,
+    `sTM (fold of baseline)` = stm / rbase_stm
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, dose),
+    names_to = "species",
+    values_to = "fold"
+  )
+
+ggplot(fig912_long, aes(x = time, y = fold, color = dose)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(0, 24, 48), linetype = "dotted", color = "grey50") +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Fold of pre-dose baseline",
+    color = "Daily oral dose",
+    title = "Figures 9 & 12 -- oscillatory TM and sTM under daily dosing",
+    caption = "Replicates Figures 9 and 12 of Ghaffari et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: in vitro TM fold-change dose-response
+
+Figure 4 tests the gene-expression layer against constant in vitro RA exposure
+(no pharmacokinetics). We reproduce it by holding the central RA concentration
+fixed at each medium level (free RA = 1% of the medium total) and reading the TM
+fold-change after 24 h.
+
+```{r figure-4}
+# Replicates Figure 4 of Ghaffari 2019: cellular TM fold-change after 24 h of
+# treatment with a constant medium RA concentration. The PK rate constants are
+# set to ~0 so the central RA state stays fixed at the medium level.
+fixed_ra <- function(medium_total_M) {
+  ev <- rxode2::et(seq(0, 24, by = 0.1))
+  s <- rxode2::rxSolve(
+    mod,
+    ev,
+    params = c(lka = log(1e-30), lkel = log(1e-30), lq = log(1e-30)),
+    inits = c(central = medium_total_M),
+    returnType = "data.frame"
+  )
+  tail(s$tm, 1) / rbase_tm
+}
+
+medium_grid <- 10^seq(-9, -4, length.out = 25) # medium total RA, M (1 nM - 100 uM)
+fig4 <- tibble::tibble(
+  medium_uM = medium_grid * 1e6,
+  tm_fold = vapply(medium_grid, fixed_ra, numeric(1))
+)
+
+# The dose-response is monotonic and saturating: TM fold-change rises with RA
+# and the 10 uM response exceeds the 0.1 uM response.
+f_0p1 <- fixed_ra(0.1e-6)
+f_1 <- fixed_ra(1e-6)
+f_10 <- fixed_ra(10e-6)
+stopifnot(f_10 > f_1, f_1 > f_0p1)
+# Saturating: TM fold-change stays within the biologically plausible <3x range
+stopifnot(all(fig4$tm_fold >= 1, fig4$tm_fold < 3))
+
+ggplot(fig4, aes(x = medium_uM, y = tm_fold)) +
+  geom_line(color = "blue", linewidth = 1) +
+  geom_point(
+    data = tibble::tibble(
+      medium_uM = c(0.1, 1, 10),
+      tm_fold = c(f_0p1, f_1, f_10)
+    ),
+    color = "red", size = 2.2
+  ) +
+  scale_x_log10() +
+  labs(
+    x = "Medium total RA (uM, log scale)",
+    y = "Cellular TM fold-change at 24 h",
+    title = "Figure 4 -- in vitro TM fold-change dose-response",
+    caption = paste(
+      "Reproduces the shape of Figure 4 of Ghaffari et al. (2019);",
+      "red points mark the 0.1, 1 and 10 uM training conditions."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA shape check of the RA pharmacokinetics
+
+The paper reports no non-compartmental (NCA) parameters, so this block is a
+self-consistency check that the RA plasma curve has a well-formed oral-PK shape
+and is dose-proportional. NCA is run per dose group on the single-dose
+simulations above.
+
+```{r pknca}
+nca_in <- dplyr::bind_rows(
+  sd45 |> dplyr::mutate(id = 1L, dose_mg_m2 = 45, dose_g = dose_g(45)),
+  sd110 |> dplyr::mutate(id = 2L, dose_mg_m2 = 110, dose_g = dose_g(110))
+) |>
+  dplyr::select(id, time, Cc, dose_mg_m2, dose_g)
+
+# No NA concentrations enter PKNCA; keep the time-zero row and the post-peak tail
+stopifnot(!anyNA(nca_in$Cc))
+nca_conc <- nca_in |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | id)
+dose_df <- nca_in |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(id, time = 0, dose = dose_g)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | id)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+res <- as.data.frame(nca$result)
+
+tmax_vals <- res$PPORRES[res$PPTESTCD == "tmax"]
+cmax_vals <- res$PPORRES[res$PPTESTCD == "cmax"]
+auc_vals <- res$PPORRES[res$PPTESTCD == "auclast"]
+
+# Oral absorption gives an early peak (< 3 h)
+stopifnot(all(tmax_vals < 3))
+# Cmax and AUClast are dose-proportional (linear PK)
+stopifnot(abs((cmax_vals[2] / cmax_vals[1]) / (110 / 45) - 1) < 0.02)
+stopifnot(abs((auc_vals[2] / auc_vals[1]) / (110 / 45) - 1) < 0.02)
+
+res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::mutate(
+    dose = ifelse(id == 1, "45 mg/m^2", "110 mg/m^2"),
+    PPORRES = signif(PPORRES, 4)
+  ) |>
+  dplyr::select(dose, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Dose" = dose,
+    "Cmax (M)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (M*h)" = auclast
+  ) |>
+  knitr::kable(caption = "PKNCA shape check of the simulated RA plasma curves.")
+```
+
+# Comparison against published benchmarks
+
+```{r benchmark}
+bench <- tibble::tribble(
+  ~metric, ~published, ~simulated, ~units, ~source,
+  "TMR peak time, 45 mg/m^2", 7, tmr_tmax_45, "h", "Results, Fig. 7a",
+  "TM peak time, 45 mg/m^2", 13, tm_tmax_45, "h", "Results, Fig. 7a",
+  "TM peak-time shift, 45 -> 110 mg/m^2", 1, tm_tmax_110 - tm_tmax_45, "h", "Results (Fig. 7)",
+  "TM fold ~14 h after 110 mg/m^2", 2.0, tm_fold_14, "fold", "Results / Discussion (~twice baseline)",
+  "Cmax ratio, 110 vs 45 mg/m^2", 110 / 45, cmax110 / cmax45, "ratio", "Fig. 5 (linear PK)"
+) |>
+  dplyr::mutate(
+    rel_diff_pct = round(100 * (simulated - published) / published, 1),
+    published = signif(published, 4),
+    simulated = signif(simulated, 4)
+  )
+
+bench |>
+  dplyr::rename(
+    "Quantity" = metric,
+    "Published" = published,
+    "Simulated" = simulated,
+    "Units" = units,
+    "Diff (%)" = rel_diff_pct,
+    "Source" = source
+  ) |>
+  knitr::kable(caption = "Simulated outputs compared with the published quantitative anchors.")
+```
+
+# Assumptions and deviations
+
+* **PSO-estimated parameters digitised from Fig. S3.** The gene-expression model
+  has three parameters estimated by particle-swarm optimisation (`ksyn_tmr_max`,
+  `rbase_tmr`, `conc_transcription_factor_total`). The authors state the problem is non-identifiable and report
+  an ensemble of 150 valid solutions as box plots (Additional file 1, Fig. S3)
+  rather than a single point estimate; only the mean `conc_transcription_factor_total` (~7e-8 M) is given
+  numerically in the text. The maintainers digitised the medians of Fig. S3
+  (`ksyn_tmr_max` ~2.7e-10 M/h, `rbase_tmr` ~4e-10 M, `conc_transcription_factor_total` 7e-8 M) as one representative
+  ensemble member. These medians are mutually self-consistent: the derived
+  `ktrans = kdeg_tm*rbase_tm/rbase_tmr` (~4000 1/h) and `i0 = kdeg_tmr*rbase_tmr` (~1e-10 M/h) land on
+  the medians of Fig. S4, which plots those two derived quantities.
+* **`rbase_tm` taken as the midpoint of its experimental range.** Table 1 gives the
+  pre-dose TM concentration as a range (1.65e-5 to 2.14e-5 M, set by the Fig. 2a
+  error bars); the midpoint 1.895e-5 M is used, which also makes the derived
+  `ktrans` match the Fig. S4 median.
+* **Concentration-based PK ODEs.** Following Eqs. 7-8, the `central` and
+  `peripheral1` states hold molar RA *concentration* (not amount), and the
+  absorbed flux `ka*depot/(vc*mw_ra)` converts the depot amount (g) to a molar
+  central-concentration rate. The model is therefore for oral dosing into the
+  `depot` compartment only; do not place a dose directly on `central`.
+* **sTM baseline uses physiological RA, not RA = 0.** Eq. 11 scales the sTM
+  release rate `c1` so that the plasma sTM steady state is 1 nM when cellular TM
+  sits at its *physiological* (RA = 5 nM) steady state `tm0`, whereas the
+  gene-expression initial conditions use the RA = 0 steady state `rbase_tm < tm0`.
+  Consequently `stm` relaxes from 1 nM toward ~0.93 nM in the first few hours of
+  a no-dose simulation (a <7% transient). This is the paper's own convention
+  (the physiological baseline carries endogenous RA while the pre-therapeutic
+  gene baseline does not), and the coupling to the coagulation model uses the
+  sTM level driven by cellular TM above this baseline.
+* **Coagulation-cascade layer out of scope.** The downstream thrombin-generation
+  model (reference 39, Sagar & Varner) is a separately published ODE model that
+  this paper uses but does not write out, so Figs. 13-15 (thrombin peak and ETP
+  reductions) are not reproduced here. This file ships the self-contained RA /
+  TMR / TM / sTM layers, which have their own validation figures (5, 7, 9, 12).
+* **Deterministic model.** The paper reports no between-subject variability or
+  residual error (the shaded confidence bands in the figures come from the Fig. 2
+  experimental error bars propagated through the PSO ensemble), so no `eta` or
+  error terms are encoded.
+* **Errata check.** No erratum or correction notice appears in the PMC full-text
+  record (PMC6376718). An external publisher-site check was not available in this
+  offline verification environment.

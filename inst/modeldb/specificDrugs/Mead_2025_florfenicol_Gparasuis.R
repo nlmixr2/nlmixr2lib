@@ -170,7 +170,7 @@ Mead_2025_florfenicol_Gparasuis <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax + etalemax)
@@ -198,12 +198,12 @@ Mead_2025_florfenicol_Gparasuis <- function() {
     kdrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # Irreversible susceptible->resting transfer (Figure 1; see description).
-    btot <- bact_susceptible + bact_resting
-    ksp <- (kgrowth - kdeath) * btot / bmax
+    bact_total <- bact_susceptible + bact_resting
+    ksp <- (kgrow - kdeath) * bact_total / bmax
 
     # Bacterial system (Appendix B Equations 1, 2, 5). kdrug acts on the
     # susceptible population only.
-    d/dt(bact_susceptible) <- kgrowth * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow * bact_susceptible -
       (kdeath + kdrug) * bact_susceptible -
       ksp * bact_susceptible
     d/dt(bact_resting) <- ksp * bact_susceptible - kdeath * bact_resting

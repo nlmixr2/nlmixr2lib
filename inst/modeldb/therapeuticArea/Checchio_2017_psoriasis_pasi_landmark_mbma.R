@@ -232,6 +232,8 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     notes = "MBMA at the STUDY-ARM level: each modelled observation is one trial arm's responder rate for one PASI endpoint at the landmark time, so the random effects are BETWEEN-STUDY and this model must not be used to simulate individual patients. n_subjects is NA because the source reports patient counts only graphically (Figure 3 circle areas are proportional to arm N) and never tabulates a pooled total. The literature search yielded 912 abstracts, of which 151 studies were screened in; 71 studies survived into this landmark analysis and 57 into the companion longitudinal analysis (Figure 1 and Results 'Available data'). Between-study heterogeneity in the placebo response is substantial: the source reports an I-squared statistic of 82% for the study-specific placebo effects and states that the 71 fitted placebo effects 'were shown to be normally distributed around a single value (data not shown)' -- that single value is not printed, and the typical intercept used in this file is back-solved from Table 2 (see ini()). Fitted with a nonlinear mixed-effects routine in S-PLUS 8.0.4, NOT in NONMEM; the companion longitudinal model was fitted in NONMEM 7.3."
   )
 
+  paper_specific_parameters <- c("i_pbo_pasi50", "i_pbo_pasi90", "i_pbo_pasi100", "em_bio", "em_dmard", "em_vitamina")
+
   ini({
     # ========================================================================
     # PROVENANCE FOR THE WHOLE ini() BLOCK
@@ -326,7 +328,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # (90% CI -2.907, -2.385). Most negative of the three, as it must be:
     # PASI100 is complete clearance.
 
-    e_wt_e0 <- -0.014
+    cov_wt_e0 <- -0.014
     label("Additive shift in the placebo effect per kilogram of arm mean body weight above 90 kg; logit scale; paper: I4 (1/kg)")
     # Supplementary Table 2, e_o block, I(weightI - 90) = -0.014 (90% CI
     # -0.016, -0.011), entering Equation 10 as WTeffect = (WEIG - 90) * I4.
@@ -352,26 +354,26 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # Supplementary Table 2, em block, bio.(intercept) = 5.126 (90% CI 4.120,
     # 6.132).
 
-    e_class_il1223_em <- -0.370
+    cov_class_il1223_em <- -0.370
     label("Offset on the maximum drug effect for IL-12/23 inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'IL-12/23 inhibitor') = -0.370
     # (90% CI -1.172, 0.432). CI includes zero. Applies to briakinumab and
     # ustekinumab; class Emax = 5.126 - 0.370 = 4.756.
 
-    e_class_jak_em <- 0.830
+    cov_class_jak_em <- 0.830
     label("Offset on the maximum drug effect for JAK inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'JAK inhibitor') = 0.830
     # (90% CI -1.124, 2.784). Very wide CI, spanning zero. Applies to
     # tofacitinib and baricitinib; class Emax = 5.126 + 0.830 = 5.956.
 
-    e_class_cd2_em <- -2.622
+    cov_class_cd2_em <- -2.622
     label("Offset on the maximum drug effect for the CD2 antagonist relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'CD2 antagonist') = -2.622
     # (90% CI -4.096, -1.148). The only class offset whose CI excludes zero,
     # and much the largest: alefacept is far less efficacious than the other
     # injectables. Class Emax = 5.126 - 2.622 = 2.504.
 
-    e_class_il17_em <- -0.201
+    cov_class_il17_em <- -0.201
     label("Offset on the maximum drug effect for IL-17 inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'IL-17 inhibitor') = -0.201
     # (90% CI -1.219, 0.817). Applies to brodalumab, ixekizumab and
@@ -387,7 +389,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # 2.071, 2.580). A single-step offset with no dose-response (Equation 7,
     # traditional-agent branch).
 
-    e_dmard_ciclosporin_em <- 0.453
+    cov_dmard_ciclosporin_em <- 0.453
     label("Offset on the maximum drug effect for ciclosporin relative to methotrexate; logit scale (unitless)")
     # Supplementary Table 2, dmard.I(dmard.name = 'ciclosporin') = 0.453
     # (90% CI -0.037, 0.944); CI includes zero. Ciclosporin step offset =
@@ -411,12 +413,12 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # inhibitors was sufficiently different from other drugs of interest that
     # an individual offset was required'.
     # ========================================================================
-    lgamma <- -0.242
+    lhill <- -0.242
     label("Log Hill coefficient shared by every drug class except the IL-17 inhibitors; paper: nt.(intercept); back-transform gamma = 0.785 (unitless)")
     # Supplementary Table 2, nt.(intercept) = -0.242 (90% CI -0.550, 0.065).
     # gamma = exp(-0.242) = 0.785, i.e. SHALLOWER than a plain Emax curve.
 
-    e_class_il17_lgamma <- 1.318
+    cov_class_il17_hill <- 1.318
     label("Offset on the log Hill coefficient for IL-17 inhibitors; gives gamma = 2.93 for that class (unitless)")
     # Supplementary Table 2, nt.I(bio.class = 'IL-17 inhibitor') = 1.318
     # (90% CI 0.932, 1.705); CI excludes zero by a wide margin, which is the
@@ -454,7 +456,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
 
     led50_alefacept <- 2.732
     label("Log alefacept ED50 for the reference INTRAMUSCULAR route; back-transform 15.4 mg per administration (mg)")  # Supplementary Table 2, alefacept.(intercept) = 2.732 (90% CI 1.100, 4.364)
-    e_route_iv_led50_alefacept <- -1.502
+    cov_route_iv_led50_alefacept <- -1.502
     label("Offset on the log alefacept ED50 for intravenous administration; gives 3.42 mg IV (unitless)")
     # Supplementary Table 2, alefacetp.I(bio.route = 'IV') = -1.502 (90% CI
     # -2.896, -0.108); the drug name is misspelled in the source's row label.
@@ -465,7 +467,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
 
     led50_brodalumab <- 4.494
     label("Log brodalumab ED50 for the reference every-2-weeks interval; back-transform 89.5 mg per administration (mg)")  # Supplementary Table 2, brodalumab.(intercept) = 4.494 (90% CI 4.407, 4.581)
-    e_regi_q4w_led50_brodalumab <- 0.151
+    cov_regi_q4w_led50_brodalumab <- 0.151
     label("Offset on the log brodalumab ED50 for every-4-weeks dosing; gives 104.1 mg on Q4W (unitless)")
     # Supplementary Table 2, brodalumab.I(bio.freq = 'Q4W') = 0.151 (90% CI
     # -0.033, 0.334); CI includes zero, so the interval effect is weak.
@@ -512,11 +514,11 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # scaling factor was applied to the estimated Emax to account for
     # differences in PASI75, PASI50, PASI90, and PASI100 scores.'
     # ========================================================================
-    e_drug_pasi50 <- -0.040
+    cov_drug_pasi50 <- -0.040
     label("Multiplicative scaling of the drug effect from the PASI75 to the PASI50 endpoint; paper: I5 / em50 (unitless)")  # Supplementary Table 2, em50 = -0.040 (90% CI -0.076, -0.004)
-    e_drug_pasi90 <- 0.026
+    cov_drug_pasi90 <- 0.026
     label("Multiplicative scaling of the drug effect from the PASI75 to the PASI90 endpoint; paper: I6 / em90 (unitless)")  # Supplementary Table 2, em90 = 0.026 (90% CI -0.012, 0.063)
-    e_drug_pasi100 <- 0.075
+    cov_drug_pasi100 <- 0.075
     label("Multiplicative scaling of the drug effect from the PASI75 to the PASI100 endpoint; paper: I7 / em100 (unitless)")  # Supplementary Table 2, em100 = 0.075 (90% CI 0.009, 0.140)
 
     # ========================================================================
@@ -555,7 +557,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # body weight shifts it additively, centered at 90 kg. The three endpoint
     # offsets are applied below, one per output.
     # ======================================================================
-    e0Pasi75 <- e0_trial + e_wt_e0 * (WT - 90)
+    e0Pasi75 <- e0_trial + cov_wt_e0 * (WT - 90)
 
     # ======================================================================
     # Class-level maximum drug effect, Equation 7. The reference intercept
@@ -565,18 +567,18 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # ======================================================================
     emTnf <- em_bio
     emPde4 <- em_bio
-    emIl1223 <- em_bio + e_class_il1223_em
-    emJak <- em_bio + e_class_jak_em
-    emCd2 <- em_bio + e_class_cd2_em
-    emIl17 <- em_bio + e_class_il17_em
+    emIl1223 <- em_bio + cov_class_il1223_em
+    emJak <- em_bio + cov_class_jak_em
+    emCd2 <- em_bio + cov_class_cd2_em
+    emIl17 <- em_bio + cov_class_il17_em
 
     # ======================================================================
     # Hill coefficients, Equation 7 with Supplementary Table 2 footnote a
     # (gamma parameterised as exponential). One shared value, plus a steeper
     # one for the IL-17 inhibitors.
     # ======================================================================
-    gam <- exp(lgamma)
-    gamIl17 <- exp(lgamma + e_class_il17_lgamma)
+    hill <- exp(lhill)
+    hill_il17 <- exp(lhill + cov_class_il17_hill)
 
     # ======================================================================
     # Per-drug saturating dose fractions, Equation 7:
@@ -590,39 +592,39 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # Alefacept's ED50 depends on route and brodalumab's on dosing interval;
     # both indicators are zero for every other drug and have no effect there.
     # ======================================================================
-    fAdalimumab <- CONMED_ADALIMUMAB_DOSE^gam /
-      (exp(led50_adalimumab)^gam + CONMED_ADALIMUMAB_DOSE^gam)
-    fCertolizumab <- CONMED_CERTOLIZUMAB_DOSE^gam /
-      (exp(led50_certolizumab)^gam + CONMED_CERTOLIZUMAB_DOSE^gam)
-    fEtanercept <- CONMED_ETANERCEPT_DOSE^gam /
-      (exp(led50_etanercept)^gam + CONMED_ETANERCEPT_DOSE^gam)
-    fInfliximab <- CONMED_INFLIXIMAB_DOSE^gam /
-      (exp(led50_infliximab)^gam + CONMED_INFLIXIMAB_DOSE^gam)
+    fAdalimumab <- CONMED_ADALIMUMAB_DOSE^hill /
+      (exp(led50_adalimumab)^hill + CONMED_ADALIMUMAB_DOSE^hill)
+    fCertolizumab <- CONMED_CERTOLIZUMAB_DOSE^hill /
+      (exp(led50_certolizumab)^hill + CONMED_CERTOLIZUMAB_DOSE^hill)
+    fEtanercept <- CONMED_ETANERCEPT_DOSE^hill /
+      (exp(led50_etanercept)^hill + CONMED_ETANERCEPT_DOSE^hill)
+    fInfliximab <- CONMED_INFLIXIMAB_DOSE^hill /
+      (exp(led50_infliximab)^hill + CONMED_INFLIXIMAB_DOSE^hill)
 
-    fBriakinumab <- CONMED_BRIAKINUMAB_DOSE^gam /
-      (exp(led50_briakinumab)^gam + CONMED_BRIAKINUMAB_DOSE^gam)
-    fUstekinumab <- CONMED_USTEKINUMAB_DOSE^gam /
-      (exp(led50_ustekinumab)^gam + CONMED_USTEKINUMAB_DOSE^gam)
+    fBriakinumab <- CONMED_BRIAKINUMAB_DOSE^hill /
+      (exp(led50_briakinumab)^hill + CONMED_BRIAKINUMAB_DOSE^hill)
+    fUstekinumab <- CONMED_USTEKINUMAB_DOSE^hill /
+      (exp(led50_ustekinumab)^hill + CONMED_USTEKINUMAB_DOSE^hill)
 
-    ed50Brodalumab <- exp(led50_brodalumab + e_regi_q4w_led50_brodalumab * REGI_Q4W)
-    fBrodalumab <- CONMED_BRODALUMAB_DOSE^gamIl17 /
-      (ed50Brodalumab^gamIl17 + CONMED_BRODALUMAB_DOSE^gamIl17)
-    fIxekizumab <- CONMED_IXEKIZUMAB_DOSE^gamIl17 /
-      (exp(led50_ixekizumab)^gamIl17 + CONMED_IXEKIZUMAB_DOSE^gamIl17)
-    fSecukinumab <- CONMED_SECUKINUMAB_DOSE^gamIl17 /
-      (exp(led50_secukinumab)^gamIl17 + CONMED_SECUKINUMAB_DOSE^gamIl17)
+    ed50Brodalumab <- exp(led50_brodalumab + cov_regi_q4w_led50_brodalumab * REGI_Q4W)
+    fBrodalumab <- CONMED_BRODALUMAB_DOSE^hill_il17 /
+      (ed50Brodalumab^hill_il17 + CONMED_BRODALUMAB_DOSE^hill_il17)
+    fIxekizumab <- CONMED_IXEKIZUMAB_DOSE^hill_il17 /
+      (exp(led50_ixekizumab)^hill_il17 + CONMED_IXEKIZUMAB_DOSE^hill_il17)
+    fSecukinumab <- CONMED_SECUKINUMAB_DOSE^hill_il17 /
+      (exp(led50_secukinumab)^hill_il17 + CONMED_SECUKINUMAB_DOSE^hill_il17)
 
-    fTofacitinib <- CONMED_TOFACITINIB_DOSE^gam /
-      (exp(led50_tofacitinib)^gam + CONMED_TOFACITINIB_DOSE^gam)
-    fBaricitinib <- CONMED_BARICITINIB_DOSE^gam /
-      (exp(led50_baricitinib)^gam + CONMED_BARICITINIB_DOSE^gam)
+    fTofacitinib <- CONMED_TOFACITINIB_DOSE^hill /
+      (exp(led50_tofacitinib)^hill + CONMED_TOFACITINIB_DOSE^hill)
+    fBaricitinib <- CONMED_BARICITINIB_DOSE^hill /
+      (exp(led50_baricitinib)^hill + CONMED_BARICITINIB_DOSE^hill)
 
-    ed50Alefacept <- exp(led50_alefacept + e_route_iv_led50_alefacept * ROUTE_IV)
-    fAlefacept <- CONMED_ALEFACEPT_DOSE^gam /
-      (ed50Alefacept^gam + CONMED_ALEFACEPT_DOSE^gam)
+    ed50Alefacept <- exp(led50_alefacept + cov_route_iv_led50_alefacept * ROUTE_IV)
+    fAlefacept <- CONMED_ALEFACEPT_DOSE^hill /
+      (ed50Alefacept^hill + CONMED_ALEFACEPT_DOSE^hill)
 
-    fApremilast <- CONMED_APREMILAST_DOSE^gam /
-      (exp(led50_apremilast)^gam + CONMED_APREMILAST_DOSE^gam)
+    fApremilast <- CONMED_APREMILAST_DOSE^hill /
+      (exp(led50_apremilast)^hill + CONMED_APREMILAST_DOSE^hill)
 
     # ======================================================================
     # Drug effect on the PASI75 reference endpoint, Equation 7. The
@@ -637,7 +639,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
       emCd2 * fAlefacept +
       emPde4 * fApremilast +
       em_dmard * (CONMED_MTX_DOSE > 0) +
-      (em_dmard + e_dmard_ciclosporin_em) * (CONMED_CSA_DOSE > 0) +
+      (em_dmard + cov_dmard_ciclosporin_em) * (CONMED_CSA_DOSE > 0) +
       em_vitamina * (CONMED_ACITRETIN_DOSE > 0)
 
     # ======================================================================
@@ -646,9 +648,9 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # MULTIPLICATIVE per-endpoint scaling; PASI75 is the reference, where both
     # corrections vanish.
     # ======================================================================
-    prob_pasi50 <- expit(e0Pasi75 + i_pbo_pasi50 + emArm * (1 + e_drug_pasi50))
-    prob_pasi90 <- expit(e0Pasi75 + i_pbo_pasi90 + emArm * (1 + e_drug_pasi90))
-    prob_pasi100 <- expit(e0Pasi75 + i_pbo_pasi100 + emArm * (1 + e_drug_pasi100))
+    prob_pasi50 <- expit(e0Pasi75 + i_pbo_pasi50 + emArm * (1 + cov_drug_pasi50))
+    prob_pasi90 <- expit(e0Pasi75 + i_pbo_pasi90 + emArm * (1 + cov_drug_pasi90))
+    prob_pasi100 <- expit(e0Pasi75 + i_pbo_pasi100 + emArm * (1 + cov_drug_pasi100))
 
     prob_pasi75 <- expit(e0Pasi75 + emArm)
     prob_pasi75 ~ add(addSd_prob_pasi75)

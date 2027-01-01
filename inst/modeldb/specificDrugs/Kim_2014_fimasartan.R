@@ -37,7 +37,7 @@ Kim_2014_fimasartan <- function() {
         "function. The paper's reference group for F is the",
         "renal-impairment group (F fixed to 1); the healthy-volunteer",
         "multiplier 0.566 is kept as published and applied as",
-        "e_healthy_fdepot^(1 - RENALIMP_SEV)."
+        "cov_healthy_fdepot^(1 - RENALIMP_SEV)."
       ),
       source_name = "GRP"
     )
@@ -95,7 +95,7 @@ Kim_2014_fimasartan <- function() {
     lq <- log(19.4); label("Apparent intercompartmental clearance Q/F, F = 1 (L/h)") # Table 5 Q 19.4 L/h (RSE 30.5%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability in severe renal impairment, the reference group (fraction)") # Methods Eq. 2 and Table 5 footnote: F1 fixed to 1 for RI patients
 
-    e_healthy_fdepot <- 0.566; label("Relative bioavailability of healthy volunteers versus severe renal impairment, applied as e_healthy_fdepot^(1 - RENALIMP_SEV) (fraction)") # Table 5 theta6 0.566 (RSE 15.3%); F1 = theta6^GRP
+    cov_healthy_fdepot <- 0.566; label("Relative bioavailability of healthy volunteers versus severe renal impairment, applied as cov_healthy_fdepot^(1 - RENALIMP_SEV) (fraction)") # Table 5 theta6 0.566 (RSE 15.3%); F1 = theta6^GRP
 
     etalcl ~ 0.022201 # Table 5 omega CL 14.9% (RSE 44.4%); omega read as SD, 0.149^2
     etalvc ~ 0.018496 # Table 5 omega Vc 13.6% (RSE 135.6%); omega read as SD, 0.136^2
@@ -106,7 +106,7 @@ Kim_2014_fimasartan <- function() {
   })
   model({
     # Eq. 2: F1 = theta6^GRP, GRP = 1 healthy and 0 renal impairment
-    fdepot <- exp(lfdepot + etalfdepot) * e_healthy_fdepot^(1 - RENALIMP_SEV)
+    fdepot <- exp(lfdepot + etalfdepot) * cov_healthy_fdepot^(1 - RENALIMP_SEV)
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)

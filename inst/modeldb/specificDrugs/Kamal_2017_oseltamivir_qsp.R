@@ -59,7 +59,15 @@ Kamal_2017_oseltamivir_qsp <- function() {
   # roles apply.
   paper_specific_compartments <-
     c("susceptible", "exposed", "infected", "recovered")
-  paper_specific_parameters <- c("lkappa")
+  paper_specific_parameters <- c(
+    "lk_exposed_infected",
+    "ltshed0",
+    "ltshed_low",
+    "ltshed_high",
+    "f_uptake",
+    "f_auchigh",
+    "lktransmission"
+  )
 
   units <- list(
     time = "day",
@@ -174,11 +182,11 @@ Kamal_2017_oseltamivir_qsp <- function() {
     # Override lbeta_trans with log(0.41) to run the high-transmissibility
     # scenario. Named _trans to keep it distinct from the within-host
     # target-cell infection rate lbeta_inf of Kamal_2015_oseltamivir.
-    lbeta_trans <- fixed(log(0.21))
+    lktransmission <- fixed(log(0.21))
     label("Population infectivity rate beta, moderate-transmissibility scenario (1/day)")  # Table 1: beta, moderate infectivity = 0.21 /day; high infectivity = 0.41 /day
 
     # Table 1 reports the latency period 1/kappa = 1 day, so kappa = 1 /day.
-    lkappa <- fixed(log(1))
+    lk_exposed_infected <- fixed(log(1))
     label("Rate of progression from exposed to infectious kappa (1/day)")  # Table 1: latency period 1/kappa = 1 day
 
     # ---------------------------------------------------------------
@@ -239,8 +247,8 @@ Kamal_2017_oseltamivir_qsp <- function() {
     npop <- 100000
 
     # ---- Per-simulation (per simulated pandemic) parameters ----
-    beta_trans <- exp(lbeta_trans)
-    kappa      <- exp(lkappa)
+    ktransmission <- exp(lktransmission)
+    k_exposed_infected      <- exp(lk_exposed_infected)
     tshed0     <- exp(ltshed0 + etaltshed0)
     tshed_low  <- exp(ltshed_low + etaltshed_low)
     tshed_high <- exp(ltshed_high + etaltshed_high)
@@ -266,11 +274,11 @@ Kamal_2017_oseltamivir_qsp <- function() {
     fraclow  <- f_uptake * (1 - f_auchigh_i)
 
     # ---- SEIR system (Kamal 2017 Equations 1-4) ----
-    d/dt(susceptible) <- -(beta_trans / npop) * susceptible * infected
+    d/dt(susceptible) <- -(ktransmission / npop) * susceptible * infected
     d/dt(exposed) <-
-      (beta_trans / npop) * susceptible * infected - exposed * kappa
+      (ktransmission / npop) * susceptible * infected - exposed * k_exposed_infected
     d/dt(infected) <-
-      exposed * kappa -
+      exposed * k_exposed_infected -
       frac0 * gamma0 * infected -
       frachigh * gamma_high * infected -
       fraclow * gamma_low * infected
@@ -293,7 +301,7 @@ Kamal_2017_oseltamivir_qsp <- function() {
     # module).
     gammaeff    <- frac0 * gamma0 + frachigh * gamma_high + fraclow * gamma_low
     tshedeff    <- 1 / gammaeff
-    reproNumber <- beta_trans * tshedeff
+    reproNumber <- ktransmission * tshedeff
 
     # Cumulative number of individuals infected since the start of the
     # season - the quantity tabulated in Kamal 2017 Table 3 and passed to

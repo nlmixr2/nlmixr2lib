@@ -626,7 +626,7 @@ mc <- data.frame(
   lkp_rest = log(rtrunc_lnorm(N_MC, -0.86, 0.20, 0.29, 0.62)),
   lktrans1 = log(rtrunc_lnorm(N_MC, -1.65, 0.29, 0.11, 0.34)),
   lktrans2 = log(rtrunc_lnorm(N_MC, -2.52, 0.29, 0.05, 0.14)),
-  lfu_fet  = log(rtrunc_lnorm(N_MC, -2.70, 0.29, 0.04, 0.12))
+  lfu_plasma_fetal  = log(rtrunc_lnorm(N_MC, -2.70, 0.29, 0.04, 0.12))
 )
 
 # Pre-pregnancy phase carries only the parameters the pre-pregnancy model has.

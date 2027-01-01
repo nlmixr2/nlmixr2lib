@@ -356,12 +356,12 @@ tested range.
 
 ```{r mucin-direction}
 matchedPair <- function(model, totalWithMucin) {
-  cu <- totalWithMucin * fuEq1(totalWithMucin)
+  Cc_unbound <- totalWithMucin * fuEq1(totalWithMucin)
   data.frame(
     total_mucin_mgL = totalWithMucin,
-    unbound_mgL = signif(cu, 3),
+    unbound_mgL = signif(Cc_unbound, 3),
     with_mucin = round(utils::tail(simTk(model, totalWithMucin, 1)$log_cfu, 1), 2),
-    without_mucin = round(utils::tail(simTk(model, cu, 0)$log_cfu, 1), 2)
+    without_mucin = round(utils::tail(simTk(model, Cc_unbound, 0)$log_cfu, 1), 2)
   )
 }
 

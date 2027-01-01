@@ -86,7 +86,7 @@ and the intravenous model to a mean profile.
 | `lkst` (Kempt) | 0.45 1/h | Table 3, Average Subject |
 | `lkt_duodenum` (K_TD) | 0.47 1/h | Table 3, Average Subject |
 | `lkt_jejunum` (K_TJ) | 0.079 1/h | Table 3, Average Subject |
-| `lkdiss` (K_Diss) | 9.34e-4 mL/(ug h) | Table 3, Average Subject |
+| `lkdiss_sink` (K_Diss) | 9.34e-4 mL/(ug h) | Table 3, Average Subject |
 | `lv_duodenum` (V1) | 136.53 mL | Table 3, Average Subject |
 | `lv_jejunum` (V2) | 56.89 mL | Table 3, Average Subject |
 | `sol_int` (Cs0) | 68 ug/mL | Supplement, text after Equation 11 |

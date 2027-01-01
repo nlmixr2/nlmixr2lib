@@ -30,6 +30,7 @@ notes: 'The leading `c` marks that the gated quantity is a concentration, distin
   for a hard-switch threshold; doing so misrepresents the published structure. A model
   whose gate is applied to an effect-site rather than a central concentration still
   uses `cthres` -- the canonical names the threshold, not the compartment it is compared
-  against.'
+  against. A concentration threshold that switches the residual-error regime rather
+  than a pharmacodynamic input is the qualified sibling `cthres_residual`.'
 gloss: canonical gating threshold concentration
 section: Paper-named mechanistic parameters

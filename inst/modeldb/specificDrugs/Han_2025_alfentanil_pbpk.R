@@ -199,6 +199,8 @@ Han_2025_alfentanil_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsf_microsomal_protein_liver")
+
   ini({
     # ================= ALFENTANIL drug-specific parameters =================
     # All from Han 2025 Table S1, alfentanil column. The Kt:p values of fentanyl,
@@ -217,7 +219,7 @@ Han_2025_alfentanil_pbpk <- function() {
     kp_gut     <- fixed(0.47);        label("alfentanil intestine:plasma partition coefficient Kt:p (unitless)") # Table S1, Intestine (all five gut-wall segments)
     kp_other   <- fixed(0.001);   label("alfentanil rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated)
     lbpr       <- fixed(log(0.63));   label("alfentanil blood:plasma concentration ratio Rb (unitless)")         # Table S1, Rb [ref 16]
-    lfu_p      <- fixed(log(0.086));  label("alfentanil fraction unbound in adult plasma (unitless)")            # Table S1, fu,p [ref 13]
+    lfu_plasma      <- fixed(log(0.086));  label("alfentanil fraction unbound in adult plasma (unitless)")            # Table S1, fu,p [ref 13]
     lclint_hepatic  <- fixed(log(0.096));  label("alfentanil CYP3A4 hepatic intrinsic clearance; microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 19]
     # Table S1 reports "/" for the alfentanil effective permeability: Han 2025
     # never simulate an oral alfentanil dose, and every data set in Table S10 is
@@ -230,7 +232,7 @@ Han_2025_alfentanil_pbpk <- function() {
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lsf_microsomal_protein_liver      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -266,9 +268,9 @@ Han_2025_alfentanil_pbpk <- function() {
     # Peff carries no random effect in this file: Table S1 reports no alfentanil
     # permeability, peff is fixed at 0, and log(0) has no lognormal.
     etalbpr       ~ fixed(0.05415);  label("IIV on blood:plasma ratio Rb (variance, log scale)")
-    etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
+    etalfu_plasma      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
     etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
-    etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
+    etalsf_microsomal_protein_liver      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
     etalclint_duodenum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
     etalclint_jejunum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
     etalclint_ileum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
@@ -301,9 +303,9 @@ Han_2025_alfentanil_pbpk <- function() {
     # value, so the model as shipped predicts the paper's typical profile and
     # rxode2::zeroRe() recovers it exactly.
     bpr      <- exp(lbpr + etalbpr)
-    fu_p     <- exp(lfu_p + etalfu_p)
+    fu_plasma     <- exp(lfu_plasma + etalfu_plasma)
     cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
-    pbsf     <- exp(lpbsf + etalpbsf)
+    sf_microsomal_protein_liver     <- exp(lsf_microsomal_protein_liver + etalsf_microsomal_protein_liver)
 
     # =====================================================================
     # 1. Age regime. Han 2025 develops the adult model on the fixed Table S2
@@ -516,9 +518,9 @@ Han_2025_alfentanil_pbpk <- function() {
     # branches -- which build the microsomal-protein amount from MPPGL x liver
     # weight rather than from the adult PBSF -- are scaled by the same draw.
     # pbsf_scl is 1 at eta = 0, so the typical-value model is unchanged.
-    pbsf_scl <- pbsf / 64220
+    pbsf_scl <- sf_microsomal_protein_liver / 64220
     clint_hepatic <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
-                is_adl * (cl_int_l * pbsf) +
+                is_adl * (cl_int_l * sf_microsomal_protein_liver) +
                 is_ger * (cl_int_l * r_cyp_ger * mppgl_ger * wg_liver * pbsf_scl)
 
     # Intestinal-wall CYP3A4. The adult typical values are derived in ini();
@@ -551,13 +553,13 @@ Han_2025_alfentanil_pbpk <- function() {
     p_adl    <- bind_alb * 47.12 + (1 - bind_alb) * 0.61                   # Eq 22 at 40 y; adult AAG 0.61 g/L [ref 45]
     p_ger    <- bind_alb * alb_age + (1 - bind_alb) * 0.58                 # Section 2.5: elderly AAG set to 0.58 g/L
     p_ratio  <- is_ped * (p_ped / p_adl) + is_adl * 1 + is_ger * (p_ger / p_adl)
-    fu_p_i   <- 1 / (1 + p_ratio * (1 - fu_p) / fu_p)                      # Eq 17
+    fu_plasma_i   <- 1 / (1 + p_ratio * (1 - fu_plasma) / fu_plasma)                      # Eq 17
     # Eq S6 defines fu,b = fu,p * (1 - Hct) / Rb with Hct 42 %, but the
     # deposited Supplementary File S2 script parameterises fub = 0.044, i.e.
     # fu,p itself, and that is the value which reproduces the Table S12
     # predicted AUC (ratio 1.01 vs 1.03). fu,b = fu,p is used here; see the
     # vignette Errata.
-    fu_b     <- fu_p_i
+    fu_blood     <- fu_plasma_i
 
     # =====================================================================
     # 7. Absorption. Eq S4: ka,i = 2 * Peff / r_i. Adult radii are the
@@ -586,7 +588,7 @@ Han_2025_alfentanil_pbpk <- function() {
     kt_ile <- 0.04    # Table S2 ileum
     kt_cec <- 0.003   # Table S2 cecum
     kt_col <- 0.001   # Table S2 colon
-    fu_gut <- ROUTE_IV * fu_b + (1 - ROUTE_IV) * 1         # Eq S5 surrounding text
+    fu_gut <- ROUTE_IV * fu_blood + (1 - ROUTE_IV) * 1         # Eq S5 surrounding text
 
     # =====================================================================
     # 8. Tissue concentrations. Every state is an amount in mg; dividing by
@@ -644,7 +646,7 @@ Han_2025_alfentanil_pbpk <- function() {
                      q_spleen * c_spleen / kb_spleen +
                      q_ha * c_arteria -
                      q_liver * c_liver / kb_liver -
-                     clint_hepatic * fu_b * c_liver / kb_liver                               # Eq S6
+                     clint_hepatic * fu_blood * c_liver / kb_liver                               # Eq S6
     d/dt(muscle)   = q_muscle * c_arteria - q_muscle * c_muscle / kb_muscle             # Eq S1
     d/dt(skin)     = q_skin * c_arteria - q_skin * c_skin / kb_skin                     # Eq S1
     d/dt(adipose)  = q_adipos * c_arteria - q_adipos * c_adipose / kb_adipose           # Eq S1

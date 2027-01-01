@@ -148,34 +148,34 @@ Cirincione_2018_apixaban <- function() {
 
     # Covariate effects: Table 3, 'stage 2 final model' column; functional
     # forms from Table S2 Eqs. [1a]-[1e] and Supplemental File S2.
-    e_dosetime_evening_ka <- -0.433
+    cov_dosetime_evening_ka <- -0.433
     label("Fractional change in ka for an evening dose vs a morning or afternoon dose; theta10 (unitless)")
-    e_crcl_cl_renal <- fixed(1)
+    cov_crcl_cl_renal <- fixed(1)
     label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F; theta7 (unitless)")
-    e_age_cl_nonrenal <- -0.429
+    cov_age_cl_nonrenal <- -0.429
     label("Power exponent on (AGE / 65) for CLNR/F; theta14 (unitless)")
-    e_sexf_cl_nonrenal <- -0.216
+    cov_sexf_cl_nonrenal <- -0.216
     label("Fractional change in CLNR/F for female vs male; theta15 (unitless)")
-    e_race_asian_cl <- -0.119
+    cov_race_asian_cl <- -0.119
     label("Fractional change in total CL/F for Asian vs non-Asian; theta16 (unitless)")
-    e_dis_nvaf_cl <- -0.139
+    cov_dis_nvaf_cl <- -0.139
     label("Fractional change in total CL/F for NVAF subjects vs healthy subjects; theta17 (unitless)")
-    e_dis_acs_cl <- -0.215
+    cov_dis_acs_cl <- -0.215
     label("Fractional change in total CL/F for ACS subjects vs healthy subjects; theta18 (unitless)")
-    e_conmed_cyp3a4_pgp_inh_cl <- -0.146
+    cov_conmed_cyp3a4_pgp_inh_cl <- -0.146
     label("Fractional change in total CL/F with a concomitant strong or moderate CYP3A4/P-gp inhibitor; theta19 (unitless)")
-    e_wt_vc <- 0.790
+    cov_wt_vc <- 0.790
     label("Power exponent on (WT / 70) for Vc/F; theta11 (unitless)")
-    e_dis_nvaf_vc <- -0.0405
+    cov_dis_nvaf_vc <- -0.0405
     label("Fractional change in Vc/F for NVAF subjects vs healthy subjects; theta12 (unitless)")
-    e_dis_acs_vc <- -0.180
+    cov_dis_acs_vc <- -0.180
     label("Fractional change in Vc/F for ACS subjects vs healthy subjects; theta13 (unitless)")
 
     # Dose-dependent relative bioavailability: Eq. 4 and Table S2 Eqs.
     # [1l]-[1n]. The stage 1 Imax/ED50 form of Eq. 2 was replaced by this
     # power form in the updated stage 1 and stage 2 models because gamma,
     # logit-Imax and ED50 were correlated above rho = 0.95.
-    lgamma <- log(0.857)
+    lpow_fdepot_dose <- log(0.857)
     label("Shape parameter of the dose-relative-bioavailability relationship; gamma, theta8 (unitless)")
     logitifdepot50 <- -0.322
     label("Logit of the fractional reduction in relative bioavailability at a 50-mg dose; I50, theta9 (unitless)")
@@ -204,31 +204,31 @@ Cirincione_2018_apixaban <- function() {
   model({
     # Absorption rate, Table S2 Eq. [1a]: only the evening window shifts ka;
     # the afternoon effect was not evaluable and is pooled with morning.
-    ka <- exp(lka + etalka) * (1 + e_dosetime_evening_ka * DOSETIME_EVENING)
+    ka <- exp(lka + etalka) * (1 + cov_dosetime_evening_ka * DOSETIME_EVENING)
 
     # Renal clearance arm, Eq. 1 / Table S2 Eq. [1b]. cCrCL is capped at
     # 150 mL/min before forming the ratio, reproducing the control stream's
     # FLG branch rather than extrapolating Cockcroft-Gault past its range.
     crclFlag <- (CRCL >= 150)
     crclEff <- (1 - crclFlag) * CRCL + crclFlag * 150
-    cl_renal <- exp(lcl_renal) * (crclEff / 80)^e_crcl_cl_renal
+    cl_renal <- exp(lcl_renal) * (crclEff / 80)^cov_crcl_cl_renal
 
     # Nonrenal clearance arm, Table S2 Eq. [1c].
-    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^e_age_cl_nonrenal *
-      (1 + e_sexf_cl_nonrenal * SEXF)
+    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^cov_age_cl_nonrenal *
+      (1 + cov_sexf_cl_nonrenal * SEXF)
 
     # Total apparent clearance, Table S2 Eq. [1d]: the two arms add, then
     # the race, subject-status and comedication effects multiply the sum.
     cl <- (cl_renal + cl_nonrenal) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_dis_nvaf_cl * DIS_NVAF) *
-      (1 + e_dis_acs_cl * DIS_ACS) *
-      (1 + e_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_dis_nvaf_cl * DIS_NVAF) *
+      (1 + cov_dis_acs_cl * DIS_ACS) *
+      (1 + cov_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
 
     # Typical apparent volumes, Table S2 Eqs. [1e], [1h], [1i].
-    vcTypical <- exp(lvc) * (WT / 70)^e_wt_vc *
-      (1 + e_dis_nvaf_vc * DIS_NVAF) *
-      (1 + e_dis_acs_vc * DIS_ACS)
+    vcTypical <- exp(lvc) * (WT / 70)^cov_wt_vc *
+      (1 + cov_dis_nvaf_vc * DIS_NVAF) *
+      (1 + cov_dis_acs_vc * DIS_ACS)
     q <- exp(lq)
     vp <- exp(lvp)
 
@@ -247,10 +247,10 @@ Cirincione_2018_apixaban <- function() {
     # [1l]-[1n]. Frel is anchored at 1 for the 2.5-mg dose; the
     # (DOSE - 2.5) excess is clamped at zero so doses at or below the
     # anchor cannot produce a fractional power of a negative number.
-    gamma <- exp(lgamma)
+    pow_fdepot_dose <- exp(lpow_fdepot_dose)
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
-    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
+    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^pow_fdepot_dose
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

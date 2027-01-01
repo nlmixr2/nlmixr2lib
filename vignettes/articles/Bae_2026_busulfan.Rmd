@@ -52,7 +52,7 @@ concentrations in NONMEM 7.5.1.
 | `V = theta1 * (BSA/1.73)^theta2` | structure | Table 3 footnote a |
 | `CL = theta3 * (BSA/1.73) * (1 - exp(-0.693/theta4 * Age))` | structure | Table 3 footnote b |
 | `lvc` (theta1) | 42 L | Table 3 (RSE 2%) |
-| `e_bsa_vc` (theta2) | 1.21 | Table 3 (RSE 3%) |
+| `cov_bsa_vc` (theta2) | 1.21 | Table 3 (RSE 3%) |
 | `lcl` (theta3) | 11 L/h | Table 3 (RSE 2%) |
 | `thalf_age_cl` (theta4) | 0.374 years | Table 3 (RSE 13%); Results "50% maturation ... at 0.37 years" |
 | `lic50` | 3,250 ug/L | Table 3 (RSE 8%); Results |

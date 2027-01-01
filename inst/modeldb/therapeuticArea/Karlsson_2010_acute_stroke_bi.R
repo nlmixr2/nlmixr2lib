@@ -106,6 +106,14 @@ Karlsson_2010_acute_stroke_bi <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitf_improvement",
+    "logitf_decline",
+    "logitprob_improve",
+    "logitprob_notmax",
+    "logitprob_dropout"
+  )
+
   ini({
     # ==================================================================
     # Every value below is the FINAL estimate from Karlsson 2010
@@ -122,32 +130,32 @@ Karlsson_2010_acute_stroke_bi <- function() {
     # ==================================================================
 
     # ----- Probability of improvement (vs decline); source P1 ---------
-    logitp_improve            <- -0.027
+    logitprob_improve            <- -0.027
     label("Logit of the probability of score improvement at a visit, at a previous BI of 0 and the reference age of 73 years (unitless)")
     # Supplement A BI table, "PrIM (1)" = -0.027 (rel SE 3.256; LLP 95% CI -0.194322 to 0.14053 -- spans zero); source THETA(1). The Supplement B inline comment calls THETA(1) "Probability of decline"; the code assigns P1A = P1 ; Improvement, Supplement A names it PrIM, and the covariate signs match improvement, so the stream comment is wrong.
-    e_score_bi_prev_p_improve <- 0.0113
+    cov_score_bi_prev_prob_improve <- 0.0113
     label("Change in the improvement logit per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "A1PBI (10)" = 0.0113 (rel SE 0.1549; LLP 95% CI 0.00821-0.01451); source THETA(10), A1PBI = THETA(10)*PBI
-    e_age_p_improve           <- -0.0357
+    cov_age_prob_improve           <- -0.0357
     label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A BI table, "A1AGE (13)" = -0.0357 (rel SE 0.1426; LLP 95% CI -0.0464674 to -0.0252872); source THETA(13), A1AGE = THETA(13)*(AGE-73)
 
     # ----- Probability of NOT reaching the maximum (recovered) score;
     #       source P2. No day break point. --------------------------
-    logitp_notmax             <- 5.92
+    logitprob_notmax             <- 5.92
     label("Logit of the probability of not reaching a fully recovered score, at a previous BI of 0 on the day of the stroke (unitless)")
     # Supplement A BI table, "PrMAX (2)" = 5.92 (rel SE 0.1108; LLP 95% CI 4.9916-6.94358); source THETA(2)
-    e_score_bi_prev_p_notmax  <- -0.0984
+    cov_score_bi_prev_prob_notmax  <- -0.0984
     label("Change in the not-maximum logit per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "A2PBI(8)" = -0.0984 (rel SE 0.09451; LLP 95% CI -0.112243 to -0.0859533); source THETA(8), A2PBI = THETA(8)*PBI
     slope_p_notmax            <- 0.0195
     label("Change in the not-maximum logit per day since the stroke event (1/day)")
-    # Supplement A BI table, "A2TSS (12)" = 0.0195 (rel SE 0.2667; LLP 95% CI 0.00972-0.02965); source THETA(12), A2TSS = THETA(12)*TSS with TSS = DAY set in the stream. This multiplies rxode2's `time`, not a covariate column, hence the `slope_` rather than `e_` prefix.
+    # Supplement A BI table, "A2TSS (12)" = 0.0195 (rel SE 0.2667; LLP 95% CI 0.00972-0.02965); source THETA(12), A2TSS = THETA(12)*TSS with TSS = DAY set in the stream. This multiplies rxode2's `time`, not a covariate column, hence the `slope_` rather than `cov_` prefix.
 
     # ----- Probability of dropout; source P3. One interval and a
     #       PROPORTIONAL informative-dropout term on the predicted
     #       declined score. ------------------------------------------
-    logitp_dropout            <- -0.511
+    logitprob_dropout            <- -0.511
     label("Baseline dropout logit multiplier (unitless)")
     # Supplement A BI table, "PrDO (3)" = -0.511 (rel SE 0.1072; LLP 95% CI -0.786937 to -0.233678); source THETA(3)
     slope_score_p_dropout     <- 0.128
@@ -156,25 +164,25 @@ Karlsson_2010_acute_stroke_bi <- function() {
 
     # ----- Relative improvement magnitude on the logit scale; source
     #       IM / IMZ. No IIV -- see the note below. -----------------
-    logitimpr                 <- -0.666
+    logitf_improvement                 <- -0.666
     label("Logit-scale relative-improvement intercept (unitless)")
     # Supplement A BI table, "Impr (4)" = -0.666 (rel SE 0.3153; LLP 95% CI -1.0247 to -0.303974); source THETA(4)
-    e_score_bi_prev_impr      <- 0.0156
+    cov_score_bi_prev_f_improvement      <- 0.0156
     label("Change in the logit-scale relative improvement per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "IMPBI (11)" = 0.0156 (rel SE 0.1288; LLP 95% CI 0.01176-0.01938); source THETA(11), IMPBI = THETA(11)*PBI
-    e_age_impr                <- -0.0124
+    cov_age_f_improvement                <- -0.0124
     label("Change in the logit-scale relative improvement per year of age above 73 years (1/year)")
     # Supplement A BI table, "IMAGE (14)" = -0.0124 (rel SE 0.3540; LLP 95% CI -0.0200412 to -0.00494234); source THETA(14), IMAGE = THETA(14)*(AGE-73)
-    e_score_nihss_impr        <- -0.0325
+    cov_score_nihss_f_improvement        <- -0.0325
     label("Change in the logit-scale relative improvement per NIHSS point of the baseline NIHSS score; unitless per NIHSS point (unitless)")
     # Supplement A BI table, "IMBNIH (15)" = -0.0325 (rel SE 0.3323; LLP 95% CI -0.0503072 to -0.0143383); source THETA(15), IMBNH = THETA(15)*BNIH
 
     # ----- Relative decline magnitude on the logit scale; source
     #       DE / DEZ. ----------------------------------------------
-    logitdecl                 <- 0.0417
+    logitf_decline                 <- 0.0417
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A BI table, "Decl (5)" = 0.0417 (rel SE 10.58; LLP 95% CI -0.344889 to 0.5067 -- spans zero); source THETA(5)
-    e_t_prevobs_decl          <- -0.0332
+    cov_t_prevobs_f_decline          <- -0.0332
     label("Change in the logit-scale relative decline per day since the previous observation (1/day)")
     # Supplement A BI table, "DETLS (9)" = -0.0332 (rel SE 0.5151; LLP 95% CI -0.0496589 to -0.0204928); source THETA(9), DETLS = THETA(9)*TLS
 
@@ -195,13 +203,13 @@ Karlsson_2010_acute_stroke_bi <- function() {
     # The source likelihood for P1/P2/P3 is Bernoulli on the observed
     # binary event (NONMEM F_FLAG = 1), which has no residual-error
     # parameter. rxode2 requires an error model per endpoint.
-    addSd_p_improve           <- fixed(0.001)
+    addSd_prob_improve           <- fixed(0.001)
     label("Placeholder additive residual SD on the improvement probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
-    addSd_p_notmax            <- fixed(0.001)
+    addSd_prob_notmax            <- fixed(0.001)
     label("Placeholder additive residual SD on the not-maximum probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
-    addSd_p_dropout           <- fixed(0.001)
+    addSd_prob_dropout           <- fixed(0.001)
     label("Placeholder additive residual SD on the dropout probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
 
@@ -215,7 +223,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     # variability"; the control stream and the estimates table both
     # contradict that, and the equation governs. Recorded in the
     # vignette Assumptions and deviations.
-    etalogitdecl ~ 1.25
+    etalogitf_decline ~ 1.25
     # Supplement A BI table, "IIV on decline (1)" = 1.25 (rel SE 0.4064; LLP 95% CI 0.74843-1.93402); source OMEGA(1)
   })
 
@@ -228,14 +236,14 @@ Karlsson_2010_acute_stroke_bi <- function() {
     #    IM = THETA(4) + IMCOV + RV          (no eta)
     #    DE = THETA(5) + DECOV + ETA(1) + RV
     # ------------------------------------------------------------------
-    logitimpr_i <- logitimpr +
-      e_score_bi_prev_impr * SCORE_BI_PREV +
-      e_age_impr * (AGE - 73) +
-      e_score_nihss_impr * SCORE_NIHSS
+    logitimpr_i <- logitf_improvement +
+      cov_score_bi_prev_f_improvement * SCORE_BI_PREV +
+      cov_age_f_improvement * (AGE - 73) +
+      cov_score_nihss_f_improvement * SCORE_NIHSS
 
-    logitdecl_i <- logitdecl +
-      e_t_prevobs_decl * T_PREVOBS +
-      etalogitdecl
+    logitdecl_i <- logitf_decline +
+      cov_t_prevobs_f_decline * T_PREVOBS +
+      etalogitf_decline
 
     imz <- expit(logitimpr_i)
     dez <- expit(logitdecl_i)
@@ -260,24 +268,24 @@ Karlsson_2010_acute_stroke_bi <- function() {
     #    so all four are zero in the final model and are omitted here.
     # ------------------------------------------------------------------
     # TVA1 = THETA(1) + THETA(10)*PBI + THETA(13)*(AGE - 73)
-    p_improve <- expit(
-      logitp_improve +
-        e_score_bi_prev_p_improve * SCORE_BI_PREV +
-        e_age_p_improve * (AGE - 73)
+    prob_improve <- expit(
+      logitprob_improve +
+        cov_score_bi_prev_prob_improve * SCORE_BI_PREV +
+        cov_age_prob_improve * (AGE - 73)
     )
 
     # TVA2 = THETA(2) + THETA(8)*PBI + THETA(12)*TSS, with TSS = DAY.
     # rxode2's `time` carries days since the stroke event.
-    p_notmax <- expit(
-      logitp_notmax +
-        e_score_bi_prev_p_notmax * SCORE_BI_PREV +
+    prob_notmax <- expit(
+      logitprob_notmax +
+        cov_score_bi_prev_prob_notmax * SCORE_BI_PREV +
         slope_p_notmax * time
     )
 
     # Informative dropout, PROPORTIONAL form (Karlsson 2010 Table II
     # footnote b): TVA3 = THETA(3) * (1 + THETA(7)*BDE2)
     prop_dropout <- 1 + slope_score_p_dropout * bi_decline
-    p_dropout <- expit(logitp_dropout * prop_dropout)
+    prob_dropout <- expit(logitprob_dropout * prop_dropout)
 
     # ------------------------------------------------------------------
     # 4. Endpoints. The source fits all five submodels simultaneously.
@@ -285,9 +293,9 @@ Karlsson_2010_acute_stroke_bi <- function() {
     #    source adds RV = THETA(6)*EPS(1) INSIDE the logit before the
     #    expit, which is exactly rxode2's logitNorm(sd, low, hi).
     # ------------------------------------------------------------------
-    p_improve ~ add(addSd_p_improve)
-    p_notmax  ~ add(addSd_p_notmax)
-    p_dropout ~ add(addSd_p_dropout)
+    prob_improve ~ add(addSd_prob_improve)
+    prob_notmax  ~ add(addSd_prob_notmax)
+    prob_dropout ~ add(addSd_prob_dropout)
     imz       ~ logitNorm(addSd_imz, 0, 1)
     dez       ~ logitNorm(addSd_dez, 0, 1)
   })

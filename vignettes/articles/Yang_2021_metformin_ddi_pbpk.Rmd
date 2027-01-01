@@ -56,9 +56,9 @@ gives both arms of each interaction.
 
 Cimetidine uses the same transporter-resolved liver (hepatic blood +
 hepatocytes) and kidney (renal blood + tubule) structure as metformin
-(`p_tr = 1`); the other five perpetrators are described by a well-stirred
-liver and kidney (`p_tr = 0`). Both structures are present in every solve and
-the inactive one is held at zero by the `p_tr` / `1 - p_tr` multipliers. This
+(`flag_transporter_perpetrator = 1`); the other five perpetrators are described by a well-stirred
+liver and kidney (`flag_transporter_perpetrator = 0`). Both structures are present in every solve and
+the inactive one is held at zero by the `flag_transporter_perpetrator` / `1 - flag_transporter_perpetrator` multipliers. This
 follows the parameterised-perpetrator design of
 `CherkaouiRbati_2017_midazolam_qsp` and `Stader_2021_bictegravir_ddi_pbpk`.
 

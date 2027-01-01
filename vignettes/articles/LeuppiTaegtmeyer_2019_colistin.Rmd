@@ -82,10 +82,10 @@ below collects them in one place.
 |-----------------------------|-------|---------------------------------------------------------------------------|
 | `lcl` = log(CL1M)           | log(2.31)  | `Output_real_*.lst` FINAL THETA TH 1; `.mod` line 116 (`(0, 2.31)`)  |
 | `lvc` = log(V1)             | log(12.1)  | `Output_real_*.lst` FINAL THETA TH 2; `.mod` line 117                |
-| `sc_cms` = SIV3             | 1.05       | `Output_real_*.lst` FINAL THETA TH 3; `.mod` line 118                |
+| `sieving_cms` = SIV3             | 1.05       | `Output_real_*.lst` FINAL THETA TH 3; `.mod` line 118                |
 | `lcl_col` = log(CL2M)       | log(1.93)  | `Output_real_*.lst` FINAL THETA TH 4; `.mod` line 119                |
 | `lvc_col` = log(V2)         | log(70.1)  | `Output_real_*.lst` FINAL THETA TH 5; `.mod` line 120                |
-| `sc_col` = SIV4             | 0.454      | `Output_real_*.lst` FINAL THETA TH 6; `.mod` line 121                |
+| `sieving_colistin` = SIV4             | 0.454      | `Output_real_*.lst` FINAL THETA TH 6; `.mod` line 121                |
 | `propSd` (Cc and Cc_col)    | 0.222      | `Output_real_*.lst` FINAL THETA TH 7; `.mod` line 122                |
 | `addSd`  (Cc and Cc_col)    | 0.459      | `Output_real_*.lst` FINAL THETA TH 8; `.mod` line 123                |
 | OMEGA(1,1) = var(eta lcl)        | 0.270  | `Output_real_*.lst` FINAL OMEGA(1,1)                                |
@@ -338,7 +338,7 @@ interval) provides the reusable steady-state exposure summary.
 * **Non-canonical CRRT-specific covariates and compartments.** This is a CRRT
   pharmacokinetic model. The CRRT operational covariates `QBL` (blood flow,
   mL/min) and `QEFF` (effluent flow, mL/h) are not in
-  `inst/references/covariate-columns.md` (the canonical register); they are
+  `data-raw/registers/covariates/` (the canonical register); they are
   declared in this model's `covariateData` and produce
   `checkModelConventions()` warnings of category `covariates`. Similarly the
   CRRT mechanism states `filter`, `cart`, `effl` (and their `_col` colistin

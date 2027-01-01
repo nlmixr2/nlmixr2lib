@@ -78,11 +78,11 @@ Farrell_2013_conestatAlfa <- function() {
     lrbase_hae <- log(0.176);       label("Endogenous baseline functional C1INH in HAE patients (U/mL)")           # Farrell 2013 Table 2: baseline HAE = 0.176 U/mL, 95% CI 0.154-0.200
 
     # ---- Covariate effects (Farrell 2013 Table 2) ----
-    # The paper applies the power form V = TVV * (WT/70)^e_wt_vc; reference
+    # The paper applies the power form V = TVV * (WT/70)^cov_wt_vc; reference
     # WT = 70 kg is stated in the Methods discussion ('For subjects with the
     # lowest and highest bodyweights in the analysis (45 and 128 kg), volume
     # would be 24% lower and 45% higher compared with a 70 kg subject').
-    e_wt_vc <- 0.612; label("Allometric exponent of WT on V (unitless)")                                   # Farrell 2013 Table 2: 'Effect of bodyweight on volume' = 0.612, 95% CI 0.351-0.873
+    cov_wt_vc <- 0.612; label("Allometric exponent of WT on V (unitless)")                                   # Farrell 2013 Table 2: 'Effect of bodyweight on volume' = 0.612, 95% CI 0.351-0.873
 
     # ---- IIV (variance on the log-scale ~ omega^2) ----
     # Farrell 2013 Table 2 footnote: 'The %CV for both intersubject and
@@ -122,7 +122,7 @@ Farrell_2013_conestatAlfa <- function() {
     # exactly one of the two exponentials (the other contributes zero).
     # Pattern is the mu-referenceable variant of the paired-cohort form in
     # Klunder_2017_upadacitinib.R.
-    vc    <- exp(lvc   + etalvc)   * (WT / 70)^e_wt_vc
+    vc    <- exp(lvc   + etalvc)   * (WT / 70)^cov_wt_vc
     vmax  <- exp(lvmax + etalvmax)
     km    <- exp(lkm)
     rbase_hv  <- exp(lrbase_hv  + etalrbase_hv)

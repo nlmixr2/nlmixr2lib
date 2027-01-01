@@ -49,7 +49,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     "elim_cd20",
     "elim_cd3"
   )
-  paper_specific_parameters <- c("lvleaky")
+  paper_specific_parameters <- c("lvleaky", "lvtight", "flymph_leaky", "flymph_tight")
 
   compartmentData <- list(
     central = list(analyte = "mosunetuzumab (free)", units = "nM", specimen = "serum", verified = TRUE),
@@ -125,9 +125,9 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     lq_lymph <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.65); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.65
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
-    sigma_leaky <- fixed(0.67); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.67
-    sigma_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
-    sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
+    reflection_vascular_leaky <- fixed(0.67); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.67
+    reflection_vascular_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
+    reflection_lymph <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
     mw <- fixed(150000); label("Antibody molecular weight (g/mol)") # workbook MWab_D1 = 150000
 
     # Binding (R1 = CD20, R2 = CD3 in the published model)
@@ -155,10 +155,10 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     l_leaky <- flymph_leaky * q_lymph
     l_tight <- flymph_tight * q_lymph
 
-    k_c_leaky <- l_leaky * (1 - sigma_leaky) / vc
-    k_c_tight <- l_tight * (1 - sigma_tight) / vc
-    k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
-    k_tight_l <- l_tight * (1 - sigma_l) / vtight
+    k_c_leaky <- l_leaky * (1 - reflection_vascular_leaky) / vc
+    k_c_tight <- l_tight * (1 - reflection_vascular_tight) / vc
+    k_leaky_l <- l_leaky * (1 - reflection_lymph) / vleaky
+    k_tight_l <- l_tight * (1 - reflection_lymph) / vtight
     k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 
@@ -203,7 +203,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
 
     # Free (unbound) drug in serum, the analyte of the cynomolgus PK assay
     Cc <- central * mw / 1e6
-    total_drug_central <- central + drug_cd20_central + drug_cd3_central + trimer
+    drug_central_total <- central + drug_cd20_central + drug_cd3_central + trimer
     ro_cd20_central <- 100 * (1 - target_cd20_central / bl_cd20)
     ro_cd3_central <- 100 * (1 - target_cd3_central / bl_cd3)
 

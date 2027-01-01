@@ -104,7 +104,7 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
     ldrug_slope <- log(3.22e-5); label("Slope of the linear PAA kill effect slp (L/IU/h)") # Table 1 Mice PKPD TGI: slp = 3.22 x 10^-5 L/IU/h
     ldamage_transit <- log(1 / 41.1); label("Transit rate through the dying-cell stages 1/tau (1/h)") # Table 1 Mice PKPD TGI: tau = 41.1 h
     lrbase_tumor <- log(152); label("Tumor volume at time zero W0 (mm^3)") # Table 1 Mice PKPD TGI: W0 = 152 mm3
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 1 Mice PKPD TGI: psi = 20 FIX
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 1 Mice PKPD TGI: psi = 20 FIX
 
     # IIV. Table 1 reports IIV as SD of the log-normal random effect, so the
     # variance is SD^2. The PK IIV was fixed with the rest of the PK model.
@@ -153,7 +153,7 @@ Hoeben_2026_calaspargasePegol_mouse_tgi <- function() {
     # three dying-cell stages (Simeoni 2004).
     drugEffectCyclingCells <- drugSlope * Cc
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi) -
+      (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch) -
       drugEffectCyclingCells * cycling_cells
     d/dt(damaged_cells1) <- drugEffectCyclingCells * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

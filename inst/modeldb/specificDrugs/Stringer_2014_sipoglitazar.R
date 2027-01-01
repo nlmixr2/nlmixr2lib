@@ -165,7 +165,7 @@ Stringer_2014_sipoglitazar <- function() {
     # ---- HbA1c turnover (Equation 4) ----
     lrbase_hba1c <- log(7.96);  label("Typical baseline HbA1c; NGSP (%)")                                       # Table 2 'BSL HbA1c (%)' = 7.96 (CV 0.46%)
     lkout_hba1c  <- log(0.031); label("First-order HbA1c degradation rate constant, KoutH (1/day)")             # Table 2 'KoutH (days-1)' = 0.031 (CV 6.1%)
-    lgamma       <- log(0.71);  label("Power exponent on FPG driving HbA1c production, FPG^gamma (unitless)")   # Table 2 'Gamma' = 0.71 (CV 3.9%); printed as FPG^gamma in the Methods text and as FPG^lambda in Equation (4) -- the same parameter
+    lpow_glucose_hba1c       <- log(0.71);  label("Power exponent on FPG driving HbA1c production, FPG^gamma (unitless)")   # Table 2 'Gamma' = 0.71 (CV 3.9%); printed as FPG^gamma in the Methods text and as FPG^lambda in Equation (4) -- the same parameter
 
     # ---- Sipoglitazar drug effect on KoutG (Equation 1) ----
     # DEF = Emax * AUC / (AUC50 + AUC).  Table 2 reports Emax on a PERCENT
@@ -181,7 +181,7 @@ Stringer_2014_sipoglitazar <- function() {
     lauc50 <- log(1.15);  label("Steady-state AUC0-24h giving half the maximal sipoglitazar effect, AUC50 (mg*day/L)")             # Table 2 'AUC50 (mg day/L)' = 1.15 (CV 28%)
 
     # ---- Rosiglitazone comparator effect on KoutG ----
-    e_rosi_kout_fpg <- 0.28; label("Rosiglitazone 8 mg QD treatment effect ROTE: fractional stimulation of KoutG (unitless)")  # Table 2 'ROTE' = 0.28 (CV 8.76%); a step function, not exposure-driven, because no rosiglitazone concentrations were collected
+    cov_rosi_kout_fpg <- 0.28; label("Rosiglitazone 8 mg QD treatment effect ROTE: fractional stimulation of KoutG (unitless)")  # Table 2 'ROTE' = 0.28 (CV 8.76%); a step function, not exposure-driven, because no rosiglitazone concentrations were collected
 
     # ---- 'Lifestyle' effects ----
     # LEFPG: a mean-zero ADDITIVE random effect on KinG.  The structural
@@ -189,7 +189,7 @@ Stringer_2014_sipoglitazar <- function() {
     # reports 0 with footnote b 'LEFPG structural parameter was fixed at 0',
     # and the text below Equation (3) states 'LEFPG is included as an
     # additive random effect with the structural parameter fixed at zero'.
-    e_lifestyle_kin_fpg <- fixed(0); label("Population mean lifestyle effect on KinG, LEFPG; all of the signal is in the between-subject random effect (unitless)")  # Table 2 'LEFPGb' = 0, footnote b
+    cov_lifestyle_kin_fpg <- fixed(0); label("Population mean lifestyle effect on KinG, LEFPG; all of the signal is in the between-subject random effect (unitless)")  # Table 2 'LEFPGb' = 0, footnote b
 
     # LEHB: a step inhibition of KinH.  Table 2's second lifestyle row is
     # labelled 'LEHBactive' but its footnote c prints Equation (2),
@@ -208,8 +208,8 @@ Stringer_2014_sipoglitazar <- function() {
     # precision of '3.7%'.)  The two readings differ by only 0.02% HbA1c in
     # every published output, i.e. below the paper's own reporting
     # precision; see the vignette Assumptions and deviations section.
-    e_placebo_kin_hba1c <- 0.037; label("Lifestyle effect LEHB in the placebo arm: fractional inhibition of KinH (unitless)")                                                     # Table 2 'LEHBplacebo' = 0.037 (CV 12.5%)
-    e_active_kin_hba1c  <- 0.017; label("LEHBfactor: amount subtracted from the placebo lifestyle effect in actively treated arms, so LEHBactive = 0.037 - 0.017 = 0.020 (not stated)")        # Table 2 'LEHBactivec' = 0.017 (CV 32.2%) read through footnote c / Equation (2)
+    cov_placebo_kin_hba1c <- 0.037; label("Lifestyle effect LEHB in the placebo arm: fractional inhibition of KinH (unitless)")                                                     # Table 2 'LEHBplacebo' = 0.037 (CV 12.5%)
+    cov_active_kin_hba1c  <- 0.017; label("LEHBfactor: amount subtracted from the placebo lifestyle effect in actively treated arms, so LEHBactive = 0.037 - 0.017 = 0.020 (not stated)")        # Table 2 'LEHBactivec' = 0.017 (CV 32.2%) read through footnote c / Equation (2)
 
     # ---- Sipoglitazar clearance by UGT2B15 genotype (Table 1) ----
     # These are NOT estimated in this PD analysis: they are the population
@@ -255,12 +255,12 @@ Stringer_2014_sipoglitazar <- function() {
     # model using an additive random effect').  LEHB is carried the same way
     # for consistency with its structurally parallel partner; the paper does
     # not state the LEHB eta's distribution (vignette Errata).
-    # The LEHB eta is named for `e_placebo_kin_hba1c` because that is the base
+    # The LEHB eta is named for `cov_placebo_kin_hba1c` because that is the base
     # fixed effect it attaches to: LEHB = LEHBplacebo - LEHBfactor * (active) +
     # eta, so the placebo theta is the parameter carrying the random effect and
     # the active-arm factor is a fixed offset from it.
-    etae_lifestyle_kin_fpg ~ 0.04  # Table 2 'omega^2 LEFPG' = 0.04 (CV 9.3%);  additive random effect, SD 0.2
-    etae_placebo_kin_hba1c ~ 0.01  # Table 2 'omega^2 LEHB'  = 0.01 (CV 10.6%); additive random effect, SD 0.1
+    etacov_lifestyle_kin_fpg ~ 0.04  # Table 2 'omega^2 LEFPG' = 0.04 (CV 9.3%);  additive random effect, SD 0.2
+    etacov_placebo_kin_hba1c ~ 0.01  # Table 2 'omega^2 LEHB'  = 0.01 (CV 10.6%); additive random effect, SD 0.1
 
     # Box-Cox shape parameter for the HbA1c baseline eta.  Methods:
     # 'IIV on the baseline for HbA1c was evaluated using a Box-Cox
@@ -340,7 +340,7 @@ Stringer_2014_sipoglitazar <- function() {
     emax  <- exp(lemax)
     auc50 <- exp(lauc50)
     def   <- emax * auc / (auc50 + auc)
-    rote  <- e_rosi_kout_fpg * is_rosi
+    rote  <- cov_rosi_kout_fpg * is_rosi
 
     # ------------------------------------------------------------------
     # 5. Lifestyle effects.
@@ -351,11 +351,11 @@ Stringer_2014_sipoglitazar <- function() {
     #           indentified on the rosiglitazone group'), so both the
     #           typical value and the random effect are switched off there.
     # ------------------------------------------------------------------
-    lefpg <- e_lifestyle_kin_fpg + etae_lifestyle_kin_fpg
+    lefpg <- cov_lifestyle_kin_fpg + etacov_lifestyle_kin_fpg
 
-    lehb_typ <- e_placebo_kin_hba1c * is_placebo +
-                (e_placebo_kin_hba1c - e_active_kin_hba1c) * is_sipo
-    lehb     <- (lehb_typ + etae_placebo_kin_hba1c) * (1 - is_rosi)
+    lehb_typ <- cov_placebo_kin_hba1c * is_placebo +
+                (cov_placebo_kin_hba1c - cov_active_kin_hba1c) * is_sipo
+    lehb     <- (lehb_typ + etacov_placebo_kin_hba1c) * (1 - is_rosi)
 
     # ------------------------------------------------------------------
     # 6. Turnover rate constants.  KinG and KinH are not estimated: they
@@ -366,11 +366,11 @@ Stringer_2014_sipoglitazar <- function() {
     #    Both are formed per subject from that subject's own baselines, so
     #    the baseline IIV propagates into the production rates.
     # ------------------------------------------------------------------
-    gamma      <- exp(lgamma)
+    pow_glucose_hba1c      <- exp(lpow_glucose_hba1c)
     kout_fpg   <- exp(lkout_fpg)
     kout_hba1c <- exp(lkout_hba1c)
     kin_fpg    <- kout_fpg * rbase_fpg
-    kin_hba1c  <- kout_hba1c * rbase_hba1c / rbase_fpg^gamma
+    kin_hba1c  <- kout_hba1c * rbase_hba1c / rbase_fpg^pow_glucose_hba1c
 
     # ------------------------------------------------------------------
     # 7. ODE system -- Stringer 2014 Equations (3) and (4).
@@ -391,7 +391,7 @@ Stringer_2014_sipoglitazar <- function() {
     # ------------------------------------------------------------------
     d/dt(glucose) <- kin_fpg * (1 + lefpg) -
                      kout_fpg * (1 + def + rote) * glucose
-    d/dt(hba1c)   <- kin_hba1c * (1 - lehb) * glucose^gamma -
+    d/dt(hba1c)   <- kin_hba1c * (1 - lehb) * glucose^pow_glucose_hba1c -
                      kout_hba1c * hba1c
 
     glucose(0) <- rbase_fpg

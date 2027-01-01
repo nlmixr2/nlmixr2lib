@@ -178,7 +178,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     # columns are used here, and those are internally consistent as printed.
     lcl <- fixed(log(20.0))
     label("Morphine blood clearance at median body weight (mL/min)")                    # companion Table 2, Cl Intercept = 20.0 (CV 5.6%)
-    e_wt_cl <- fixed(5.35)
+    cov_wt_cl <- fixed(5.35)
     label("Linear body-weight slope on CL, centred on median body weight (1/kg)")         # companion Table 2, Cl Slope factor = 5.35 (CV 25.2%)
     lvc <- fixed(log(68.1))
     label("Central volume of distribution (mL)")                                        # companion Table 2, V1 = 68.1 (CV 16.7%)
@@ -186,7 +186,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     label("Intercompartmental clearance to peripheral1 (mL/min)")                       # companion Table 2, Q2 = 15.5 (CV 11.3%)
     lvp <- fixed(log(739))
     label("First peripheral volume at median body weight (mL)")                         # companion Table 2, V2 Intercept = 739 (CV 7.6%)
-    e_wt_vp <- fixed(8.50)
+    cov_wt_vp <- fixed(8.50)
     label("Linear body-weight slope on V2, centred on median body weight (1/kg)")         # companion Table 2, V2 Slope factor = 8.50 (CV 17.1%)
     lq2 <- fixed(log(17.8))
     label("Intercompartmental clearance to peripheral2 (mL/min)")                       # companion Table 2, Q3 = 17.8 (CV 18.4%)
@@ -198,7 +198,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     # Lead paper Equations 3 and 4:
     #   dCet/dt = k1e * Cb  - k1e * Cet
     #   dCe/dt  = k1e * Cet - keo * Ce
-    lk1e <- log(0.0378)
+    lkin_effect <- log(0.0378)
     label("Rate constant for transport through the transfer compartment (1/min)")      # lead Table 1, k1e = 0.0378 (CV 8.4%; 95% CI 0.0315-0.0441)
     lke0 <- log(0.0426)
     label("Rate constant for loss from the effect compartment, vehicle arm (1/min)")   # lead Table 1, keo -GF120918 = 0.0426 (CV 10.0%; 95% CI 0.0342-0.0510)
@@ -207,7 +207,7 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     # gives theta4 = -0.644 and reports keo(+GF120918) = 0.0152; the identity
     # 0.0426 * (1 - 0.644) = 0.01517 reproduces it. The Results text describes
     # this as a 64 percent decrease (the abstract rounds it to 60 percent).
-    e_conmed_elacridar_ke0 <- -0.644
+    cov_conmed_elacridar_ke0 <- -0.644
     label("Fractional change in keo under GF120918 (elacridar) co-infusion (unitless)")     # lead Table 1, Pgp inhibition factor = -0.644 (CV 7.3%; 95% CI -0.736 to -0.552)
 
     # ------------------------------------------------------------------
@@ -260,15 +260,15 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     wt_median <- 0.300 # kg
 
     # ---- 2. Individual parameters ------------------------------------
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - wt_median))
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - wt_median))
     vc <- exp(lvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (1 + e_wt_vp * (WT - wt_median))
+    vp <- exp(lvp + etalvp) * (1 + cov_wt_vp * (WT - wt_median))
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 
-    k1e <- exp(lk1e)
-    ke0 <- exp(lke0 + etalke0) * (1 + e_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
+    kin_effect <- exp(lkin_effect)
+    ke0 <- exp(lke0 + etalke0) * (1 + cov_conmed_elacridar_ke0 * CONMED_ELACRIDAR)
 
     # Proportional inter-animal variability (Equation 8), not exponential.
     e0 <- exp(le0) * (1 + etale0)
@@ -295,8 +295,8 @@ Groenendaal_2007_morphine_rat_eeg <- function() {
     # the central amount -- is the driving input. The transfer compartment is
     # symmetric in k1e by construction; only the terminal effect compartment
     # carries the distinct loss constant keo.
-    d/dt(effect1) <- k1e * Cc - k1e * effect1
-    d/dt(effect2) <- k1e * effect1 - ke0 * effect2
+    d/dt(effect1) <- kin_effect * Cc - kin_effect * effect1
+    d/dt(effect2) <- kin_effect * effect1 - ke0 * effect2
 
     # ---- 6. Observations ---------------------------------------------
     # ce is clamped at zero so that the fractional Hill power cannot be applied

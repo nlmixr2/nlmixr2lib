@@ -14,6 +14,8 @@ example_models:
 - Rotarescu_2025_tacrolimus.R
 - OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
 - Tikiso_2023_linezolid.R
+- Isberner_2022_dabrafenib.R
+- Isberner_2022_trametinib.R
 notes: 'Reference: used with power scaling `(HCT / ref)^exponent`. Reference values
   observed: 45 % (Nestorov 2014, study-population median for severe hemophilia A adults).
   Higher HCT (more red-cell volume) leaves a smaller plasma fraction within total

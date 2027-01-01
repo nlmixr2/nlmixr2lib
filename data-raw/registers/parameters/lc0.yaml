@@ -31,6 +31,15 @@ notes: Documented 2026-09-16 alongside the Hard 2017 aripiprazole lauroxil extra
   Do not use this name for the `c0` of a QSP cytokine baseline that is a state rather
   than a plasma concentration of the dosed analyte; those models (`Anbari_2023_atezolizumab_cibisatamab_qsp.R`
   and siblings) carry a paper-specific `c0` documented in their own files.
+former_names:
+- name: lbaseline
+  now: lc0
+  models: 1
+  step: one-meaning
+- name: c0_plasma_free
+  now: c0_plasma_unbound
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed and bare baseline plasma concentration of the modelled
   analyte
 section: Paper-named mechanistic parameters

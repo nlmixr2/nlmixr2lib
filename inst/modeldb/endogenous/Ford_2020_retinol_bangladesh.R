@@ -54,7 +54,7 @@ Ford_2020_retinol_bangladesh <- function() {
   dosing <- "absorb1"
 
   paper_specific_parameters <- c(
-    "fabs",
+    "fa",
     "lk_absorb",
     "lk_hepato_plasma",
     "lk_plasma_loss",
@@ -121,7 +121,7 @@ Ford_2020_retinol_bangladesh <- function() {
     # delay sub-elements, so the per-element rate constant is 8 / DT(3).
     # -------------------------------------------------------------------
     lk_absorb <- fixed(log(8 / 0.206)); label("Log per-element rate constant of the 8-element DT(3) absorption delay; 8/0.206 = 38.8 (1/day)") # Table 1: DT(3) = 0.206 d, deck DN(3) = 8
-    fabs <- fixed(0.8); label("Fraction of delay-3 throughput absorbed to hepatocytes, L(4,3); the rest is L(0,3) = 0.2 unabsorbed loss (fraction)") # Table 1: L(4,3) = 0.8, L(0,3) = 0.2 (80% absorption efficiency)
+    fa <- fixed(0.8); label("Fraction of delay-3 throughput absorbed to hepatocytes, L(4,3); the rest is L(0,3) = 0.2 unabsorbed loss (fraction)") # Table 1: L(4,3) = 0.8, L(0,3) = 0.2 (80% absorption efficiency)
 
     lk_hepato_plasma <- fixed(log(2.15)); label("Log hepatocyte-to-plasma secretion rate constant, L(5,4) (1/day)") # Table 1 Bangladesh: L(5,4) = 2.15 (independent for this group)
     lk_plasma_store_large <- fixed(log(12.3)); label("Log plasma-to-larger-store transfer rate constant, L(6,5) (1/day)") # Table 1 Bangladesh: L(6,5) = 12.3 (shared across groups)
@@ -163,7 +163,7 @@ Ford_2020_retinol_bangladesh <- function() {
 
     # Hepatocytes (compartment 4): fed by the absorbed fraction of the
     # delay output, secreting retinol-RBP into plasma at L(5,4).
-    d/dt(hepatocyte) <- fabs * k_absorb * absorb8 - k_hepato_plasma * hepatocyte
+    d/dt(hepatocyte) <- fa * k_absorb * absorb8 - k_hepato_plasma * hepatocyte
 
     # Plasma retinol-RBP (compartment 5, the sampling site): exchanges with
     # the two extravascular stores and loses retinol irreversibly to

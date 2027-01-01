@@ -73,7 +73,31 @@ Roy_2023_erythropoiesis_qsp <- function() {
     "Retics_plasma",
     "RBCM"
   )
-  paper_specific_parameters <- c("n2")
+  paper_specific_parameters <- c(
+    "phd_total",
+    "k_modulate_hgb_efffect_on_phd",
+    "n_hgb_phd",
+    "k_modulate_phd_effect_on_hif",
+    "k_production_epo",
+    "k_epo_cp",
+    "k_epo_pc",
+    "k_esa_cp",
+    "k_esa_pc",
+    "k_darbe_cp",
+    "k_darbe_pc",
+    "n_phieff_phd",
+    "cld_phi",
+    "k_deg_prog",
+    "k_progenitors_to_precursors",
+    "progenitor_amplification",
+    "nepo_epor_to_progenitors",
+    "k_precursors_to_pretics",
+    "k_retics_to_rbcm",
+    "mch_reti",
+    "mch_rbcm",
+    "scaler7",
+    "scaler_epo"
+  )
 
   # Declared explicitly: buildModelDb() infers the registry's dosing column
   # only from compartments literally named "depot" or "central", neither of
@@ -227,7 +251,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- HIF-alpha -> EPO production and EPO disposition (Eq. 4-6, 11) ----
     k_production_epo <- 1.6   ; label("[VP-varying] Vmax of HIF-driven EPO production (ng/mL/h)")          # PD k_production_EPO, CKD 4 column
     km_prod_epo      <- 2.23  ; label("Km of HIF-driven EPO production (unitless)")                        # PD Km_prod_EPO
-    n2               <- 1     ; label("Hill coefficient of HIF-driven EPO production (unitless)")          # PD n2
+    hill_hif_epo               <- 1     ; label("Hill coefficient of HIF-driven EPO production (unitless)")          # PD n2
     kel_EPO_plasma   <- 0.02  ; label("Non-specific plasma clearance rate of endogenous EPO (1/h)")        # PD kel_EPO_plasma
     k_epo_cp <- 0.1    ; label("Endogenous EPO central-to-peripheral rate constant (1/h)")                 # PD k_epo_cp
     k_epo_pc <- 0.2762 ; label("Endogenous EPO peripheral-to-central rate constant (1/h)")                 # PD k_epo_pc
@@ -241,13 +265,13 @@ Roy_2023_erythropoiesis_qsp <- function() {
     mw_esa <- 6.16e-11 ; label("Molecular weight of darbepoetin alfa (ng/molecule)")                       # PD MW_ESA
 
     # ---- rHuEPO (epoetin alfa) PK (section 3.3.5) -------------------------
-    ka1_esa_sc_to_plasma <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
+    ka_subcutaneous_rhuepo <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
     kel_ESA_plasma <- 0.02 ; label("rHuEPO non-specific plasma elimination rate constant (1/h)")           # PD kel_ESA_plasma
     k_esa_cp <- 0.038 ; label("rHuEPO central-to-peripheral rate constant (1/h)")                          # PD k_esa_cp
     k_esa_pc <- 0.01  ; label("rHuEPO peripheral-to-central rate constant (1/h)")                          # PD k_esa_pc
 
     # ---- Darbepoetin alfa PK/binding (section 3.3.6) ----------------------
-    ka1_darbe_sc_to_plasma <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
+    ka_subcutaneous_darbepoetin <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
     kel_darbe_plasma <- 0.018 ; label("Darbepoetin plasma elimination rate constant (1/h)")                # PD kel_darbe_plasma
     k_darbe_cp <- 0.03  ; label("Darbepoetin central-to-peripheral rate constant (1/h)")                   # PD k_darbe_cp
     k_darbe_pc <- 0.006 ; label("Darbepoetin peripheral-to-central rate constant (1/h)")                   # PD k_darbe_pc
@@ -342,10 +366,10 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- Fractional rescue of progenitors from apoptosis ------------------
     # All three ligand-receptor complexes act on the same pool
     # (sbproj reaction_7); Suppl. "Detailed Equations" gives the 4th-order form.
-    LRtotal <- EPO_LR_complex + rhuEPO_LR_complex + darbe_LR_complex
-    fEPO <- vmax_epo_epor_effective * LRtotal^nepo_epor_to_progenitors /
+    LR_total <- EPO_LR_complex + rhuEPO_LR_complex + darbe_LR_complex
+    fEPO <- vmax_epo_epor_effective * LR_total^nepo_epor_to_progenitors /
       (km_epo_epor_progenitors^nepo_epor_to_progenitors +
-         LRtotal^nepo_epor_to_progenitors)
+         LR_total^nepo_epor_to_progenitors)
 
     # ---- Hb-PHD-HIF loop (Eq. 2-3) ----------------------------------------
     d/dt(HIFa) <- kprod_hif_basal -
@@ -353,7 +377,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
 
     # ---- Endogenous EPO (Eq. 4-6, 10-11) ----------------------------------
     d/dt(EPO_plasma) <-
-      k_production_epo * HIFa^n2 / (km_prod_epo^n2 + HIFa^n2) -
+      k_production_epo * HIFa^hill_hif_epo / (km_prod_epo^hill_hif_epo + HIFa^hill_hif_epo) -
       kel_EPO_plasma * EPO_plasma -
       (k_epo_cp * EPO_plasma - k_epo_pc * EPO_periphery) -
       bindEPO * mw_epo / mLperL
@@ -368,9 +392,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       kint_ESA_LR * darbe_LR_complex                                       # reaction_28
 
     # ---- rHuEPO (epoetin alfa) PK -----------------------------------------
-    d/dt(rhuEPO_SC_Dose) <- -ka1_esa_sc_to_plasma * rhuEPO_SC_Dose
+    d/dt(rhuEPO_SC_Dose) <- -ka_subcutaneous_rhuepo * rhuEPO_SC_Dose
     d/dt(rhuEPO_plasma) <-
-      ka1_esa_sc_to_plasma * rhuEPO_SC_Dose / (vc * mLperL) -
+      ka_subcutaneous_rhuepo * rhuEPO_SC_Dose / (vc * mLperL) -
       kel_ESA_plasma * rhuEPO_plasma -
       (k_esa_cp * rhuEPO_plasma - k_esa_pc * rhuEPO_periphery) -
       bindRHU * mw_epo / mLperL
@@ -378,9 +402,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       k_esa_pc * rhuEPO_periphery
 
     # ---- Darbepoetin alfa PK ----------------------------------------------
-    d/dt(darbe_SC_Dose) <- -ka1_darbe_sc_to_plasma * darbe_SC_Dose
+    d/dt(darbe_SC_Dose) <- -ka_subcutaneous_darbepoetin * darbe_SC_Dose
     d/dt(Darbe_plasma) <-
-      ka1_darbe_sc_to_plasma * darbe_SC_Dose / (vc * mLperL) -
+      ka_subcutaneous_darbepoetin * darbe_SC_Dose / (vc * mLperL) -
       kel_darbe_plasma * Darbe_plasma -
       (k_darbe_cp * Darbe_plasma - k_darbe_pc * darbe_periphery) -
       bindDAR * mw_esa / mLperL

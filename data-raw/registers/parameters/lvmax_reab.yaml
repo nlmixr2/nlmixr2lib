@@ -14,5 +14,10 @@ notes: 'Ratified by the maintainers 2026-09-02 (PMC2895455). Note the encoding c
   in the founding example: the source paper defines a quantity it calls "Reabsorption"
   that is `Vmax,R / (Km,R + Culf1)` -- a CLEARANCE -- and then multiplies it by `Culf1`
   in the differential equations, so the mass flux is the usual Michaelis-Menten form.'
+former_names:
+- name: jmax
+  now: vmax_reab
+  models: 3
+  step: short-names
 gloss: canonical maximum rate of saturable renal tubular reabsorption
 section: Paper-named mechanistic parameters

@@ -195,7 +195,7 @@ are collected here for review. Table 2 columns are named as in the paper;
 | `lfu` | 0.286 | Table 2, Free fraction `F_U`, empirical (RSE 5%) |
 | `etalcl`, `etalvc`, `etalvp`, `etalfu` | 19.9, 47.6, 34.2, 17.5 CV% | Table 2, Between subject variability, empirical |
 | `propSd`, `addSd` | 0.0328, 0.842 (variances) | Table 2, Proportional / Additive total concentration, empirical |
-| `propSd_Cunbound`, `addSd_Cunbound` | 0.0158, 0.229 (variances) | Table 2, Proportional / Additive free concentration, empirical |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` | 0.0158, 0.229 (variances) | Table 2, Proportional / Additive free concentration, empirical |
 | **Semiphysiological model** | | |
 | `preg_cl <- crcl / crcl_ega0` | n/a | Corrigendum Table 2 footnote b; Methods eq (6) |
 | `lcl_nonrenal` | 0.142 L/min | Table 2, Clearance `theta_CL0`, semiphysiological (RSE 44%) |
@@ -206,7 +206,7 @@ are collected here for review. Table 2 columns are named as in the paper;
 | `lfu` | 0.291 | Table 2, Free fraction `F_U`, semiphysiological (RSE 9%) |
 | `etalcl`, `etalvc`, `etalvp`, `etalfu` | 10.4, 101.5, 68, 19.1 CV% | Table 2, Between subject variability, semiphysiological |
 | `propSd`, `addSd` | 0.0328, 0.681 (variances) | Table 2, Proportional / Additive total concentration, semiphysiological |
-| `propSd_Cunbound`, `addSd_Cunbound` | 0.0153, 0.217 (variances) | Table 2, Proportional / Additive free concentration, semiphysiological |
+| `propSd_Cc_unbound`, `addSd_Cc_unbound` | 0.0153, 0.217 (variances) | Table 2, Proportional / Additive free concentration, semiphysiological |
 | **Creatinine-clearance model** | | |
 | `crcl <- crcl_ega0 + crcl_matspan * EGA/(crcl_ega50 + EGA)` | n/a | Methods eq (4) |
 | `lcrcl_ega0` | 97.83 mL/min, FIXED | Table 3, Baseline CrCL `CrCL0` (upstream RSE 3.91%) |
@@ -324,7 +324,7 @@ solve_profile <- function(ui, ega, ii, typical = TRUE, n = 1L, id_offset = 0L) {
   # Return a FIXED column set. The semiphysiological model emits its embedded
   # creatinine-clearance intermediates as extra columns, so the two models' raw
   # not row-bindable without this.
-  out[, c("id", "time", "tad", "GW", "regimen", "cl", "Cc", "Cunbound")]
+  out[, c("id", "time", "tad", "GW", "regimen", "cl", "Cc", "Cc_unbound")]
 }
 ```
 
@@ -343,13 +343,13 @@ typ <- do.call(rbind, lapply(seq_len(nrow(grid_arms)), function(i) {
   out
 }))
 
-stopifnot(nrow(typ) > 0, !anyNA(typ$Cunbound))
+stopifnot(nrow(typ) > 0, !anyNA(typ$Cc_unbound))
 ```
 
 ```{r figure-4, fig.height = 5}
 typ |>
   dplyr::mutate(GW_lab = paste0("GW ", GW)) |>
-  ggplot(aes(tad / 60, Cunbound, colour = regimen)) +
+  ggplot(aes(tad / 60, Cc_unbound, colour = regimen)) +
   geom_line(linewidth = 0.8) +
   geom_hline(yintercept = MIC90, linetype = "dashed") +
   facet_grid(model ~ GW_lab) +
@@ -376,9 +376,9 @@ a common footing.
 t_above_mic <- typ |>
   dplyr::group_by(model, GW, regimen) |>
   dplyr::summarise(
-    pct_T_over_MIC = 100 * mean(Cunbound > MIC90),
-    cmin = min(Cunbound),
-    cmax = max(Cunbound),
+    pct_T_over_MIC = 100 * mean(Cc_unbound > MIC90),
+    cmin = min(Cc_unbound),
+    cmax = max(Cc_unbound),
     .groups = "drop"
   )
 
@@ -417,7 +417,7 @@ clearance. Both sides of this comparison use the same drawn parameters, so the
 residual difference is pure trapezoidal error and a tight bound is correct.
 
 Because the disposition parameters are referenced to the **unbound**
-concentration, `dose / AUCtau` computed on `Cunbound` recovers `CL_free`
+concentration, `dose / AUCtau` computed on `Cc_unbound` recovers `CL_free`
 directly.
 
 ```{r pknca}
@@ -426,10 +426,10 @@ nca_in <- typ |>
     arm = paste(model, paste0("GW", GW), regimen, sep = " | "),
     conc_id = as.integer(factor(arm))
   ) |>
-  dplyr::filter(!is.na(Cunbound)) |>
-  dplyr::select(conc_id, arm, tad, Cunbound)
+  dplyr::filter(!is.na(Cc_unbound)) |>
+  dplyr::select(conc_id, arm, tad, Cc_unbound)
 
-conc_obj <- PKNCA::PKNCAconc(nca_in, Cunbound ~ tad | arm + conc_id)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc_unbound ~ tad | arm + conc_id)
 
 dose_df <- nca_in |>
   dplyr::distinct(conc_id, arm) |>
@@ -520,9 +520,9 @@ vpc <- do.call(rbind, lapply(c("Empirical", "Semiphysiological"), function(m) {
 vpc |>
   dplyr::group_by(model, tad) |>
   dplyr::summarise(
-    Q05 = quantile(Cunbound, 0.05),
-    Q50 = quantile(Cunbound, 0.50),
-    Q95 = quantile(Cunbound, 0.95),
+    Q05 = quantile(Cc_unbound, 0.05),
+    Q50 = quantile(Cc_unbound, 0.50),
+    Q95 = quantile(Cc_unbound, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(tad / 60, Q50)) +

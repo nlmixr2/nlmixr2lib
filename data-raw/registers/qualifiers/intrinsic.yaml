@@ -1,0 +1,10 @@
+names:
+- intrinsic
+type_qualifier: pathway
+role: 'Intrinsic clearance: the capacity of the eliminating process itself, before flow and
+  binding limit it (`cl_intrinsic_hepatic`).'
+example_models:
+- Pei_2026_polymyxinB.R
+- Penney_2025_tce_tmdd_qsp.R
+gloss: pathway word
+section: Pathways

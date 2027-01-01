@@ -115,7 +115,7 @@ Chakraborty_2009_daptomycin_renal <- function() {
     lq <- log(0.0428); label("Intercompartmental clearance Q (L/min)") # Table S2: Q (or CLd) = 0.0428 L/min (SE 0.00516)
     lvp <- log(2.98); label("Peripheral volume of distribution V2 (L)") # Table S2: V2 (or Vt) = 2.98 L (SE 0.133)
     ld1_ivinf <- log(28.0); label("Zero-order input duration D1 of the 30 min iv infusion (min)") # Table S2: D1 (infusion) = 28.0 min (SE 0.648)
-    e_crcl_cl <- fixed(0.00514); label("Linear slope of CL on CRCL centred at 91.2 mL/min, divided by 60 in model() (L/h/(mL/min))") # Results equation: CL = 0.011 + 0.00514(CLCR - 91.2)/60, slope from Dvorchik 2004 (not estimated here)
+    cov_crcl_cl <- fixed(0.00514); label("Linear slope of CL on CRCL centred at 91.2 mL/min, divided by 60 in model() (L/h/(mL/min))") # Results equation: CL = 0.011 + 0.00514(CLCR - 91.2)/60, slope from Dvorchik 2004 (not estimated here)
     ld1_ivpush <- log(2.35); label("Zero-order input duration D1 of the 2 min iv injection (min)") # Table S2: D1 (injection) = 2.35 min (SE 0.175)
 
     # Table S2 heads the random-effect column 'Inter-individual variability
@@ -147,7 +147,7 @@ Chakraborty_2009_daptomycin_renal <- function() {
     eta_vc <- etalvc_ivpush * REGIMEN_IVPUSH + etalvc_ivinf * (1 - REGIMEN_IVPUSH)
 
     # Typical CL linear in CLCR (L/min); the printed slope is L/h per mL/min
-    tvcl <- exp(lcl) + e_crcl_cl * (CRCL - 91.2) / 60
+    tvcl <- exp(lcl) + cov_crcl_cl * (CRCL - 91.2) / 60
     cl <- tvcl * exp(etalcl + iov_cl)
     vc <- exp(lvc + eta_vc)
     q <- exp(lq)

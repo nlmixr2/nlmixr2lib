@@ -58,14 +58,14 @@ The same information is available programmatically via
 | `lvp` (Vp/F) | log(40 L) | Table 3 'Vp/F (L)' |
 | `lka` | log(0.787 1/h) | Table 3 'KA (hours-1)' |
 | `ltlag` (tablet only) | log(0.528 h) | Table 3 'LAG time (hours) on DRV tablet'; Results |
-| `e_wt_cl` | 0.471 | Table 3 'theta for WT on clearance parameters'; Equation 1 |
-| `e_wt_vc` | 0.588 | Table 3 'theta for WT on volume parameters'; Equation 2 |
-| `e_aag_cl` (KAFF) | 2.54 L/g | Table 3 'KAFF of AAG 0.0254'; Results '0.0254 dL/mg'; x 100 for AAG in g/L |
+| `cov_wt_cl` | 0.471 | Table 3 'theta for WT on clearance parameters'; Equation 1 |
+| `cov_wt_vc` | 0.588 | Table 3 'theta for WT on volume parameters'; Equation 2 |
+| `cov_aag_cl` (KAFF) | 2.54 L/g | Table 3 'KAFF of AAG 0.0254'; Results '0.0254 dL/mg'; x 100 for AAG in g/L |
 | `etalcl` | 0.0634 | Table 3 'omega2 CL/F' |
 | `etalvc` | 0.103 | Table 3 'omega2 Vc/F' |
 | `propSd` | 0.39 | Table 3 'Proportional error (CV%) 39%' |
-| `cl <- exp(lcl + etalcl) / (1 + e_aag_cl * AAG) * (WT / 70)^e_wt_cl` | n/a | Equation 1 |
-| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | n/a | Equation 2 |
+| `cl <- exp(lcl + etalcl) / (1 + cov_aag_cl * AAG) * (WT / 70)^cov_wt_cl` | n/a | Equation 1 |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | n/a | Equation 2 |
 | Two-compartment first-order absorption and elimination | n/a | Methods 'Darunavir Population Pharmacokinetic Model'; Results |
 | `alag(depot) <- exp(ltlag) * FORM_TABLET` | n/a | Results ('lag time for the darunavir tablet formulation versus the oral suspension') |
 
@@ -191,8 +191,8 @@ th <- setNames(ini_typ$est, ini_typ$name)
 alt_params <- typ_design |>
   transmute(
     id,
-    lq = th[["lq"]] + th[["e_wt_cl"]] * log(WT / 70),
-    lvp = th[["lvp"]] + th[["e_wt_vc"]] * log(WT / 70)
+    lq = th[["lq"]] + th[["cov_wt_cl"]] * log(WT / 70),
+    lvp = th[["lvp"]] + th[["cov_wt_vc"]] * log(WT / 70)
   )
 alt_summary <- rxode2::rxSolve(
   mod_typ,
@@ -311,8 +311,8 @@ sim <- rxode2::rxSolve(
 # The params shifts reach the solve: log(CL) spread matches omega^2.
 cl_check <- sim |> distinct(id, cl, WT, AAG)
 resid_lcl <- log(cl_check$cl) -
-  (theta("lcl") - log(1 + theta("e_aag_cl") * cl_check$AAG) +
-    theta("e_wt_cl") * log(cl_check$WT / 70))
+  (theta("lcl") - log(1 + theta("cov_aag_cl") * cl_check$AAG) +
+    theta("cov_wt_cl") * log(cl_check$WT / 70))
 stopifnot(abs(var(resid_lcl) / omega("etalcl") - 1) < 0.15)
 ```
 

@@ -109,7 +109,7 @@ tabulated variance exactly (see the "IIV variance derivation" section below).
 | Dox | `propSd` (prop. residual)| 0.1183         | Table 2, "Doxorubicin" row, "sigma" column: variance 0.0140 -> SD sqrt(0.0140) |
 | Dox | `addSd`  (add. residual) | 0.0387 mg/L    | Table 2, "Doxorubicin" row, "sigma" column: variance 0.0015 -> SD sqrt(0.0015) |
 | Eto | `lcl` (typical CL at ref SCR) | 2.66 L/h  | Table 2 & Results Eq: CL = 3.34 - 0.0083 * S_Cr; recentred at cohort-median SCR = 82 umol/L (Table 1); intercept s.d. 0.228 |
-| Eto | `e_creat_cl` (linear SCR slope) | -0.0083 L/h per umol/L | Table 2, "Etoposide" row, "CL (l h^-1)" column (linear covariate form); Fig 6 |
+| Eto | `cov_creat_cl` (linear SCR slope) | -0.0083 L/h per umol/L | Table 2, "Etoposide" row, "CL (l h^-1)" column (linear covariate form); Fig 6 |
 | Eto | `creat_ref_cl` (SCR ref)| 82 umol/L (fixed)| Table 1 cohort-median SCR |
 | Eto | `lvc`  (typical V)      | 6.4 L           | Table 2, "Etoposide" row, "V_d (l)" column (s.d. 0.863); Results Etoposide "V_d value was 6.38 l" |
 | Eto | `etalcl` (BSV variance) | 0.0243          | Table 2, "Etoposide" row, "omega_CL" column (s.d. 0.0107); matches text 15.6% CV |
@@ -144,7 +144,7 @@ algebraically identical to the recentred form used in the model file:
 CL = 3.34 - 0.0083 * S_Cr
    = (3.34 - 0.0083 * 82) + (-0.0083) * (S_Cr - 82)
    = 2.66 + (-0.0083) * (S_Cr - 82)
-   = exp(lcl) + e_creat_cl * (CREAT - creat_ref_cl)
+   = exp(lcl) + cov_creat_cl * (CREAT - creat_ref_cl)
 ```
 
 At cohort-median SCR = 82 umol/L the typical CL is 2.66 L/h. The `CREAT_ref`
@@ -362,10 +362,11 @@ are guaranteed by construction (each drug's observation grid starts at
 adding a `time > 0` clause that would drop the anchor row.
 
 ```{r pknca-dox}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_dox_nca <- sim_dox |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_dox_nca <- events_dox |>
   filter(evid == 1) |>
@@ -389,7 +390,7 @@ sim_eto_nca <- sim_eto |>
   filter(time <= 24) |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_eto_nca <- events_eto |>
   filter(evid == 1, time == 0) |>
@@ -412,7 +413,7 @@ sim_ifo_nca <- sim_ifo |>
   filter(time <= 24) |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_ifo_nca <- events_ifo |>
   filter(evid == 1, time == 0) |>

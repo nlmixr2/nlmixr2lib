@@ -116,20 +116,20 @@ table it came from. They are collected here for review.
 | Q | `lq` | 2900 mL/day | Table 3 |
 | Ka | `lka` | 0.318 /day | Table 3 |
 | F | `lfdepot` | 0.443 | Table 3 |
-| C0 (eEPO) | `leepo` | 0.415 ng/mL | Table 3 |
-| theta_1 (PCNT on CL) | `e_conmed_platin_gt2_cl` | 0.737 | Table 3 |
-| theta_2 (BWT on CL) | `e_wt_cl` | 0.623 | Table 3 |
-| theta_3 (BWT on V1) | `e_wt_vc` | 0.639 | Table 3 |
+| C0 (eEPO) | `lrbase_epo` | 0.415 ng/mL | Table 3 |
+| theta_1 (PCNT on CL) | `cov_conmed_platin_gt2_cl` | 0.737 | Table 3 |
+| theta_2 (BWT on CL) | `cov_wt_cl` | 0.623 | Table 3 |
+| theta_3 (BWT on V1) | `cov_wt_vc` | 0.639 | Table 3 |
 | omega^2 CL, CL-V1, V1 | `etalcl + etalvc` block | 0.181, 0.134, 0.225 | Table 3 |
 | omega^2 Ka | `etalka` | 0.0883 | Table 3 |
-| omega^2 C0 | `etaleepo` | 0.501 | Table 3 |
+| omega^2 C0 | `etalrbase_epo` | 0.501 | Table 3 |
 | sigma_1^2 | `expSd` | 0.483 (SD = 0.695) | Table 3 |
 | RBCPT | `lmtt` | 4.68 day | Table 4 |
 | RBCLS | `lmtt_rbc` | 82.2 day | Table 4 |
 | Smax | `lemax` | 0.437 | Table 4 |
 | S50 | `lec50` | 3.68 ng/mL | Table 4 |
 | Hb0 | `lrbase_hb` | 9.92 g/dL | Table 4 |
-| theta_4 (PCNT on S50) | `e_conmed_platin_ec50` | 1.86 | Table 4 |
+| theta_4 (PCNT on S50) | `cov_conmed_platin_ec50` | 1.86 | Table 4 |
 | omega^2 RBCLS | `etalmtt_rbc` | 1.63 | Table 4 |
 | omega^2 S50, S50-Hb0, Hb0 | `etalec50 + etalrbase_hb` block | 8.05, 0.0539, 0.00720 | Table 4 |
 | sigma_2^2 | `addSd_hb` | 0.401 (SD = 0.633 g/dL) | Table 4 |
@@ -192,7 +192,7 @@ sim_pk <- rxode2::rxSolve(
 # additive eEPO baseline that never decays would make AUCinf infinite.
 sim_pk <- sim_pk |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::mutate(Cdrug = pmax(Cc - eepo, 0))
+  dplyr::mutate(Cdrug = pmax(Cc - rbase_epo, 0))
 ```
 
 ```{r figure-2c-plot}

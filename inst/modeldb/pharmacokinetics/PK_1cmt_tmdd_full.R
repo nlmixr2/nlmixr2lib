@@ -8,7 +8,7 @@ PK_1cmt_tmdd_full <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lt0")
+  paper_specific_parameters <- c("lrbase_target")
 
   compartmentData <- list(
     depot = list(analyte = "drug", units = "mg", specimen = "administration site", verified = FALSE),
@@ -37,7 +37,7 @@ PK_1cmt_tmdd_full <- function() {
     lvc     <- log(3);    label("Central volume of distribution (L)")                     # Mager & Jusko 2001 Eq 1 (V); generic mAb-scale default
 
     # Target turnover
-    lt0     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
+    lrbase_target     <- log(0.1);  label("Baseline free target concentration (mg/L)")              # Mager & Jusko 2001 Eq 2 (R0 = ksyn/kdeg); generic TMDD default
     lkdeg   <- log(0.1);  label("Free target first-order degradation rate (1/day)")     # Mager & Jusko 2001 Eq 2 (k_deg)
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Mager & Jusko 2001 Eq 3 (k_int)
 
@@ -62,15 +62,15 @@ PK_1cmt_tmdd_full <- function() {
     kel  <- cl / vc
 
     # Target-turnover and binding parameters
-    t0   <- exp(lt0)
+    rbase_target   <- exp(lrbase_target)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kon  <- exp(lkon)
     koff <- exp(lkoff)
-    ksyn <- kdeg * t0  # steady-state relation: target(0) = ksyn/kdeg = T0
+    ksyn <- kdeg * rbase_target  # steady-state relation: target(0) = ksyn/kdeg = T0
 
     # Initial conditions: target at baseline, no complex
-    target(0)  <- t0
+    target(0)  <- rbase_target
     complex(0) <- 0
 
     # Free drug concentration (central is amount in mg; vc in L; Cc in mg/L)

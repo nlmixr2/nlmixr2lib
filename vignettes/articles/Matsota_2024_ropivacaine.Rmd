@@ -68,14 +68,14 @@ because the route is extravascular (Table 2 footnote a).
 | `ka` (kb, 1/min) | 0.021 | 0.022 | Table 2, Fixed effects, kb |
 | `vc` (Vap = V/F) | 160,983.32 mL = 160.98 L | 177,453.29 mL = 177.45 L | Table 2, Fixed effects, Vap |
 | `cl` (Cl = CL/F, male) | 190.48 mL/min = 0.19048 L/min | 183.03 mL/min = 0.18303 L/min | Table 2, Fixed effects, Cl |
-| `e_sexf_cl` (log-scale, female) | -0.17 | -0.20 | Table 2, beta_Cl_Sex; Results text |
+| `cov_sexf_cl` (log-scale, female) | -0.17 | -0.20 | Table 2, beta_Cl_Sex; Results text |
 | `etalcl` variance | 0.2^2 = 0.04 | 0.15^2 = 0.0225 | Table 2, omega_Cl (SD) |
 | `etalvc` variance | 0.34^2 = 0.1156 | 0.49^2 = 0.2401 | Table 2, omega_Vap (SD) |
 | `etalcl`-`etalvc` covariance | 0.89 x 0.2 x 0.34 = 0.06052 | 0.87 x 0.15 x 0.49 = 0.063945 | Table 2, corr_Vap_Cl |
 | `propSd` | 0.32 | 0.5 | Table 2, error model b |
 | `d/dt(depot) = -ka * depot` | | | Figure 2; Methods (pre-absorption PVT compartment) |
 | `d/dt(central) = ka * depot - cl/vc * central` | | | Figure 2; Results (one-compartment disposition) |
-| `cl = exp(lcl + e_sexf_cl * SEXF + etalcl)` | | | Monolix categorical covariate on a log-normal parameter; Table 2 legend ("decrease of clearance in women"); Figure 3 |
+| `cl = exp(lcl + cov_sexf_cl * SEXF + etalcl)` | | | Monolix categorical covariate on a log-normal parameter; Table 2 legend ("decrease of clearance in women"); Figure 3 |
 
 # Typical-value checks
 
@@ -144,7 +144,7 @@ typ <- lapply(names(mods), function(pool) {
       pool = pool,
       sex = ifelse(SEXF == 1, "female", "male"),
       v_typ = v,
-      cl_typ = exp(th[["lcl"]] + th[["e_sexf_cl"]] * SEXF),
+      cl_typ = exp(th[["lcl"]] + th[["cov_sexf_cl"]] * SEXF),
       Cc_cf = closed_form(time, ka, cl_typ, v)
     )
 }) |>

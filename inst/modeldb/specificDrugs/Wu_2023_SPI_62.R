@@ -128,7 +128,7 @@ Wu_2023_SPI_62 <- function() {
         "analysis subjects as 26 White, 14 Black, 3 Asian, and 1 Native American; it does not",
         "state how the four levels were grouped for the exploratory boxplots, and no effect",
         "coefficient is published for any level. The single Native American subject has no",
-        "canonical indicator column in inst/references/covariate-columns.md and none is",
+        "canonical indicator column in data-raw/registers/covariates/ and none is",
         "introduced here, because no race term enters model().",
         sep = " "
       ),
@@ -224,7 +224,7 @@ Wu_2023_SPI_62 <- function() {
     # ------------------------------------------------------------------
     lkon  <- log(8.43);  label("Second-order association rate constant Kon (1/(nM*h))")   # Wu 2023 Table 2 (Kon = 8.43 nM^-1 h^-1, RSE 6%)
     lkoff <- log(0.229); label("First-order dissociation rate constant Koff (1/h)")       # Wu 2023 Table 2 (Koff = 0.229 1/h, RSE 31%); implied Kd = Koff/Kon = 0.0272 nM (Sect. 3.3)
-    lrtot <- log(5460);  label("Total amount of HSD-1 target Rtotal (nmol)")              # Wu 2023 Table 2 (R_total = 5460 nmol, RSE 7%); Sect. 3.3 notes this corresponds to roughly 2.2 mg of SPI-62
+    ltarget_total <- log(5460);  label("Total amount of HSD-1 target Rtotal (nmol)")              # Wu 2023 Table 2 (R_total = 5460 nmol, RSE 7%); Sect. 3.3 notes this corresponds to roughly 2.2 mg of SPI-62
 
     # ------------------------------------------------------------------
     # PD -- inhibitory sigmoid Imax model on hepatic HSD-1 activity,
@@ -260,7 +260,7 @@ Wu_2023_SPI_62 <- function() {
     etalcl   ~ 0.036201   # Wu 2023 Table 2 (IIV CL = 19.2%, RSE 84%, shrinkage 21%); omega^2 = log(CV^2 + 1)
     etalktr  ~ 0.224745   # Wu 2023 Table 2 (IIV Ktr = 50.2%, RSE 38%, shrinkage 7%); omega^2 = log(CV^2 + 1)
     etalkoff ~ 0.882155   # Wu 2023 Table 2 (IIV Koff = 119%, RSE 55%, shrinkage 15%); omega^2 = log(CV^2 + 1)
-    etalrtot ~ 0.072902   # Wu 2023 Table 2 (IIV Rtotal = 27.5%, RSE 31%, shrinkage 9%); omega^2 = log(CV^2 + 1)
+    etaltarget_total ~ 0.072902   # Wu 2023 Table 2 (IIV Rtotal = 27.5%, RSE 31%, shrinkage 9%); omega^2 = log(CV^2 + 1)
     etalec50 ~ 0.144987   # Wu 2023 Table 2 (IIV IC50 = 39.5%, RSE 63%, shrinkage 37%); omega^2 = log(CV^2 + 1)
 
     # ------------------------------------------------------------------
@@ -296,7 +296,7 @@ Wu_2023_SPI_62 <- function() {
 
     kon    <- exp(lkon)
     koff   <- exp(lkoff + etalkoff)
-    rtot   <- exp(lrtot + etalrtot)
+    target_total   <- exp(ltarget_total + etaltarget_total)
 
     imax   <- exp(limax)
     ec50   <- exp(lec50 + etalec50)
@@ -311,7 +311,7 @@ Wu_2023_SPI_62 <- function() {
     #    because Rtotal is constant: Wu 2023 Sect. 2.2 states "The total
     #    amount of HSD-1 (R_total) was assumed to be a constant. No
     #    target synthesis or degradation processes were included".
-    bind_rate   <- kon * Cc * (rtot - complex)
+    bind_rate   <- kon * Cc * (target_total - complex)
     unbind_rate <- koff * complex
 
     # 4. ODE system. Wu 2023 Eqs. 1-7. All initial conditions are 0 (the

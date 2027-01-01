@@ -733,7 +733,7 @@ onset <- active |>
 fpg_span <- onset$FPG[onset$time == 0] - min(onset$FPG)
 t90 <- min(onset$time[onset$FPG <= onset$FPG[onset$time == 0] - 0.9 * fpg_span])
 
-kfp <- exp(ep_ui$theta[["lkfp"]])
+konset_fpg <- exp(ep_ui$theta[["lkonset_fpg"]])
 kout <- exp(ep_ui$theta[["lkout"]])
 
 knitr::kable(
@@ -743,7 +743,7 @@ knitr::kable(
       "Kout (1/week)", "HbA1c turnover half-life (weeks)",
       "Simulated weeks to 90% of the FPG fall"
     ),
-    Value = c(kfp, log(2) / kfp, kout, log(2) / kout, t90)
+    Value = c(konset_fpg, log(2) / konset_fpg, kout, log(2) / kout, t90)
   ),
   digits = 3,
   caption = "Response time constants."
@@ -752,7 +752,7 @@ knitr::kable(
 # Yao 2023 Discussion: Kfp of 0.34 /week is "a half-life of 2 weeks", and Kout
 # of 0.20 /week is "a half-life of 3.5 weeks". Both are exact arithmetic.
 stopifnot(
-  abs(log(2) / kfp - 2) < 0.05,
+  abs(log(2) / konset_fpg - 2) < 0.05,
   abs(log(2) / kout - 3.5) < 0.05
 )
 
@@ -762,7 +762,7 @@ stopifnot(
 # and reaching plateau at about 3/Kfp = 8.8 weeks. The model reproduces that.
 stopifnot(
   abs(onset$FPG[onset$time == 0] - 160) < 1e-8,
-  abs(t90 - log(10) / kfp) < 1.5
+  abs(t90 - log(10) / konset_fpg) < 1.5
 )
 ```
 

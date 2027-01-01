@@ -247,6 +247,16 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     notes = "Summary-level MBMA: the modelled observations were per-arm ACR responder COUNTS out of the arm sample size, assumed binomial, with a separate placebo-response fixed effect estimated for EACH of the 50 trials and a trial-level random effect on the ACR 20 and ACR 70 placebo responses relative to ACR 50. Because of those per-trial intercepts the identified response variable is the log odds ratio between the active and control arms, not the absolute responder rate; the source reports none of the 50 intercepts and none of the random-effect variances. Between-trial random effects on Emax and ED50 were tested and rejected ('the absence of significant between-trial heterogeneity with respect to Emax and ED50'), so the model carries NO random effects and NO between-subject variability. Within-arm correlation across the three ACR end points measured in the same arm was handled by a compound-symmetry structure that is a property of the estimation, not of the predictive model, and is therefore not encoded. Only 1 of the 50 trials directly compared two biologics (infliximab vs. abatacept), so the comparisons this model supports are indirect ones anchored on the shared placebo and methotrexate arms."
   )
 
+  paper_specific_parameters <- c(
+    "shift_e0_acr20",
+    "shift_e0_acr70",
+    "shift_e0_acr20_naive",
+    "shift_e0_acr70_naive",
+    "scale_acr20",
+    "scale_acr70",
+    "cov_mtx"
+  )
+
   ini({
     # ========================================================================
     # PROVENANCE FOR THE WHOLE ini() BLOCK
@@ -304,11 +314,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Mandema 2011 p. 830: "a typical placebo response of 24% for ACR 20, 8.6%
     # for ACR 50, and 2.7% for ACR 70"; logit(0.086) = -2.363483.
 
-    theta_acr20 <- fixed(1.210804)
+    shift_e0_acr20 <- fixed(1.210804)
     label("Mean logit-scale shift of the ACR 20 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.240) - logit(0.086) = -1.152680 - (-2.363483) = 1.210804.
 
-    theta_acr70 <- fixed(-1.221064)
+    shift_e0_acr70 <- fixed(-1.221064)
     label("Mean logit-scale shift of the ACR 70 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.027) - logit(0.086) = -3.584547 - (-2.363483) = -1.221064.
 
@@ -332,11 +342,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Recovered from Mandema 2011 Table 3 + the 32/24/12 percentage-point
     # methotrexate statement (p. 833); logit(0.092671) = -2.281447.
 
-    theta_acr20_naive <- fixed(1.278057)
+    shift_e0_acr20_naive <- fixed(1.278057)
     label("Mean logit-scale shift of the ACR 20 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.268275) - logit(0.092671) = 1.278057; recovered as above.
 
-    theta_acr70_naive <- fixed(-1.225014)
+    shift_e0_acr70_naive <- fixed(-1.225014)
     label("Mean logit-scale shift of the ACR 70 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.029129) - logit(0.092671) = -1.225014; recovered as above.
 
@@ -479,7 +489,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # times the ACR 50 effect, matching scale_acr20 and scale_acr70 above to
     # three decimal places without being constrained to.
     # ------------------------------------------------------------------------
-    e_mtx <- fixed(1.585319)
+    cov_mtx <- fixed(1.585319)
     label("ACR 50 treatment effect of randomized methotrexate monotherapy; logit scale (unitless)")
     # Recovered together with e0_acr50_naive from Mandema 2011 Table 3 and the
     # printed 32/24/12 percentage-point methotrexate statement (p. 833):
@@ -491,7 +501,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Only anti-TNF plus methotrexate combinations were evaluated (adalimumab,
     # etanercept, golimumab, infliximab).
     # ------------------------------------------------------------------------
-    gamma_mtx <- fixed(-0.32)
+    interaction_biologic_methotrexate <- fixed(-0.32)
     label("Interaction coefficient for initial combination therapy of a biologic with methotrexate (unitless)")
     # Mandema 2011 p. 831: "The interaction coefficient gamma for anti-TNF and
     # MTX initial combination therapy was -0.32 (-0.37 to -0.27), significantly
@@ -504,7 +514,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # (X_ij - Xbar) + eta_Emax,i) with a binary X, i.e. it scales the whole
     # biologic treatment effect.
     # ------------------------------------------------------------------------
-    beta_eastasia <- fixed(0.33)
+    cov_region_eastasia_emax <- fixed(0.33)
     label("Fractional increase in the biologic treatment effect for trials carried out in East Asia (unitless)")
     # Mandema 2011 p. 831: "In trials carried out in Asia, the reported
     # treatment effects were significantly (33% (95% CI, 12 to 54%)) greater
@@ -581,14 +591,14 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # biologic effect. It is NOT applied to the randomized-methotrexate mean
     # effect below, which has no Emax to modify.
     g_bio <- (g_antitnf + g_antiil1 + g_cd28 + g_cd20 + g_antiil6) *
-      (1 + beta_eastasia * REGION_EASTASIA)
+      (1 + cov_region_eastasia_emax * REGION_EASTASIA)
 
     # ---- Randomized methotrexate: a dose-independent mean effect -----------
     # Only presence matters; the source estimated no methotrexate dose
     # response. Background (non-randomized) methotrexate is absorbed into the
     # placebo response and contributes nothing here.
     mtx_randomized <- (CONMED_MTX_DOSE > 0)
-    g_mtx          <- e_mtx * mtx_randomized
+    g_mtx          <- cov_mtx * mtx_randomized
 
     # ---- End-point-specific component effects ------------------------------
     # The end-point scaling acts on Emax, so it applies to each COMPONENT of
@@ -608,9 +618,9 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # scaling afterwards misses the published Table 4 ACR 20 and ACR 70
     # columns by up to 2.1 percentage points, while this form reproduces them
     # to within 0.4. See the validation vignette.
-    g_acr20 <- g_bio20 + g_mtx20 + gamma_mtx * g_bio20 * g_mtx20
-    g_acr50 <- g_bio   + g_mtx   + gamma_mtx * g_bio   * g_mtx
-    g_acr70 <- g_bio70 + g_mtx70 + gamma_mtx * g_bio70 * g_mtx70
+    g_acr20 <- g_bio20 + g_mtx20 + interaction_biologic_methotrexate * g_bio20 * g_mtx20
+    g_acr50 <- g_bio   + g_mtx   + interaction_biologic_methotrexate * g_bio   * g_mtx
+    g_acr70 <- g_bio70 + g_mtx70 + interaction_biologic_methotrexate * g_bio70 * g_mtx70
 
     # ---- Log odds ratios versus the arm's own trial control -----------------
     # These are the source's stated primary response variable and are the
@@ -622,8 +632,8 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
 
     # ---- Per-arm responder probabilities, methotrexate-inadequate responders
     # (the Table 2 population: placebo means background methotrexate).
-    e0_20 <- e0_acr50 + theta_acr20
-    e0_70 <- e0_acr50 + theta_acr70
+    e0_20 <- e0_acr50 + shift_e0_acr20
+    e0_70 <- e0_acr50 + shift_e0_acr70
     p_acr20 <- expit(e0_20    + g_acr20)
     p_acr50 <- expit(e0_acr50 + g_acr50)
     p_acr70 <- expit(e0_70    + g_acr70)
@@ -634,8 +644,8 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # (relative to placebo) for MTX-naive patients vs. patients who had shown
     # inadequate response to prior MTX treatment." Only the placebo response
     # differs, and it is slightly larger.
-    e0_20_naive <- e0_acr50_naive + theta_acr20_naive
-    e0_70_naive <- e0_acr50_naive + theta_acr70_naive
+    e0_20_naive <- e0_acr50_naive + shift_e0_acr20_naive
+    e0_70_naive <- e0_acr50_naive + shift_e0_acr70_naive
     p_acr20_naive <- expit(e0_20_naive    + g_acr20)
     p_acr50_naive <- expit(e0_acr50_naive + g_acr50)
     p_acr70_naive <- expit(e0_70_naive    + g_acr70)

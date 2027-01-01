@@ -71,6 +71,8 @@ Fan_2025_iron_mouse_ironloaded_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("co_allom")
+
   ini({
     # ---- Estimated iron-disposition parameters: Table 2, iron-loaded diet column ----
     # RSE% from Table 2 is given after each value.

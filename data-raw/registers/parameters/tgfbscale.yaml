@@ -1,0 +1,12 @@
+names:
+- tgfbscale
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  tgfbscale: ratio of baseline latent to active TGF-beta.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  6 of 6
+section: Parameters shared within one model lineage

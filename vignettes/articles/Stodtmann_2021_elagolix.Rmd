@@ -95,9 +95,9 @@ str(mod()$population)
 | Responding-osteoblast production `* (1/E)^rob_gam` | `rob_gam` = 0.16 | Riggs 2012 equation 4 and p 4 |
 | Active-osteoblast apoptosis `* (1/E)^E2scalePicB1` | `E2scalePicB1` = 0.000012 | Riggs 2012 equation 5 and p 4 |
 | Tubular Ca-reabsorption maximum, linear in E | `max_tmestkid` = 0.923737 | Riggs 2012 p 4 ("~8% decline ... with a 90% estrogen reduction"); value from OpenBoneMin line 214 |
-| `d(BMD)/dt = kin * (OB/OB0)^gamOB - kout * (OC/OC0)^gam_ocls * BMD` | -- | Riggs 2012 equation 7; OpenBoneMin line 679 |
+| `d(BMD)/dt = kin * (OB/OB0)^pow_osteoblast_bmd_formation - kout * (OC/OC0)^pow_osteoclast_bmd_elimination * BMD` | -- | Riggs 2012 equation 7; OpenBoneMin line 679 |
 | `kout_bmdls` | 0.000397 /h (0.00953 /day) | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 170 |
-| `gam_ocls` | 0.14 | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 174 |
+| `pow_osteoclast_bmd_elimination` | 0.14 | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 174 |
 | `gamOB` | 0.0739 | Riggs 2012 p 4 |
 
 ## Calcium / bone backbone (Peterson and Riggs 2010)
@@ -363,8 +363,8 @@ alternatives <- data.frame(
     table3_rmse(),
     table3_rmse(c(e2ref = (exp(5.20) + exp(2.14)) / 2)),
     table3_rmse(c(tgfb_gam = 0.0374)),
-    table3_rmse(c(gam_ob = 0.0793)),
-    table3_rmse(c(kout_bmdls = 0.000145, gam_ocls = 0.0679))
+    table3_rmse(c(pow_osteoblast_bmd_formation = 0.0793)),
+    table3_rmse(c(kout_bmdls = 0.000145, pow_osteoclast_bmd_elimination = 0.0679))
   )
 )
 alternatives |>
@@ -553,7 +553,7 @@ stopifnot(
   (unitless)) and gammaOC (0.00953 d^-1)". The units show the labels are
   swapped: an exponent is unitless and a rate constant carries 1/day.
   OpenBoneMin confirms it, with `kout_bmdls = 0.000397` /h (= 0.00953 /day) and
-  `gam_ocls = 0.14`. The model uses the corrected assignment. The alternative
+  `pow_osteoclast_bmd_elimination = 0.14`. The model uses the corrected assignment. The alternative
   OpenBoneMin set (`koutBMDlsDEN`, `gamOClsDEN`), fitted in the separate CKD
   analysis, reproduces Table 3 an order of magnitude worse (Check 4) and is not
   the set used here.

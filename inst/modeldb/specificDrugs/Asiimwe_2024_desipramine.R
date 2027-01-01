@@ -221,8 +221,8 @@ Asiimwe_2024_desipramine <- function() {
     # 2. Well-stirred hepatic clearance model (MOESM2 run12.mod $PK & 0_helper_functions.R)
     qhb <- 3.75 * WT^0.75
     qh <- qhb * bpr
-    fub <- fu / bpr
-    eh <- clint * fub / (qh + clint * fub)
+    fu_blood <- fu / bpr
+    eh <- clint * fu_blood / (qh + clint * fu_blood)
     fh <- 1 - eh
     clh <- qh * eh
 

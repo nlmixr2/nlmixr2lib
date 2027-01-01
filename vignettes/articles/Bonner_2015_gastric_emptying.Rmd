@@ -72,11 +72,11 @@ The table below collects them for quick review.
 | `lshape_weibull_slow` (log slow-phase Weibull shape)                 | log(2.48)    | Table 3, "beta2" row               |
 | `lscale_weibull_fast` (log fast-phase Weibull scale, min)           | log(37.6)    | Table 3, "gamma1 (min)" row        |
 | `lscale_weibull_slow` (log slow-phase Weibull scale, min)           | log(63.7)    | Table 3, "gamma2 (min)" row        |
-| `ltheta_aq` (log aqueous meal coefficient)              | log(0.697)   | Table 3, "theta Aqueous" row       |
-| `ltheta_bm` (log breast-milk meal coefficient)          | log(0.959)   | Table 3, "theta Breast milk" row   |
-| `ltheta_fm` (log formula meal coefficient)              | log(1.15)    | Table 3, "theta Form" row          |
-| `ltheta_ss` (log semi-solid meal coefficient)           | log(1.61)    | Table 3, "theta Semi solid" row    |
-| `ltheta_sol` (log solid meal coefficient)               | log(1.99)    | Table 3, "theta Solid" row         |
+| `lsf_meal_aqueous` (log aqueous meal coefficient)              | log(0.697)   | Table 3, "theta Aqueous" row       |
+| `lsf_meal_breast_milk` (log breast-milk meal coefficient)          | log(0.959)   | Table 3, "theta Breast milk" row   |
+| `lsf_meal_formula` (log formula meal coefficient)              | log(1.15)    | Table 3, "theta Form" row          |
+| `lsf_meal_semisolid` (log semi-solid meal coefficient)           | log(1.61)    | Table 3, "theta Semi solid" row    |
+| `lsf_meal_solid` (log solid meal coefficient)               | log(1.99)    | Table 3, "theta Solid" row         |
 | `etallogit_pr` (BSV logit(PR / 100), interpreted as CV%)| 0.833        | Table 3, "Variability omega^2" row |
 | `etalshape_weibull_fast` (BSV beta1, interpreted as CV%)             | 0.139        | Table 3, "Variability omega^2" row |
 | `etalshape_weibull_slow` (BSV beta2, interpreted as CV%)             | 0.0197       | Table 3, "Variability omega^2" row |

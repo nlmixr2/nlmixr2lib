@@ -165,7 +165,7 @@ clears the tumor while the same i.v. dose does not (Figure 5b vs 5e).
 
 ```{r figure5}
 arms <- tibble::tribble(
-  ~arm,           ~dose,  ~cmt,            ~tb0,   ~route,
+  ~arm,           ~dose,  ~cmt,            ~tumor0,   ~route,
   "1M i.v.",      1e6,    "a_venous",      5.9e7,  "i.v.",
   "1M intrapleural", 1e6, "pleural_space", 5.9e7,  "intrapleural",
   "0.1M i.v.",    1e5,    "a_venous",      3.0e8,  "i.v.",
@@ -173,7 +173,7 @@ arms <- tibble::tribble(
 )
 tgrid <- seq(0, 84 * 24, by = 6)
 fig5 <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
-  mm <- pleural_ui |> rxode2::ini(tb0 = arms$tb0[i])
+  mm <- pleural_ui |> rxode2::ini(tumor0 = arms$tumor0[i])
   s <- as.data.frame(rxode2::rxSolve(mm, rxode2::et(amt = arms$dose[i], cmt = arms$cmt[i]) |>
     rxode2::et(tgrid)))
   data.frame(arm = arms$arm[i], route = arms$route[i], day = s$time / 24,

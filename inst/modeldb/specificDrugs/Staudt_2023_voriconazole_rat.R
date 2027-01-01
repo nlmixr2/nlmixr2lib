@@ -125,8 +125,8 @@ Staudt_2023_voriconazole_rat <- function() {
     # Allometric exponents (Equation 1): 'k = 0.75 for maximum rate of
     # metabolism (Vmax) and Michaelis-Menten constant (Km), and k = 1 for all
     # the other parameters'.
-    e_wt_vmax_km <- fixed(0.75); label("Allometric exponent on Vmax and Km (unitless)") # Methods 2.2, after Eq 1
-    e_wt_q_vc <- fixed(1); label("Allometric exponent on every clearance and volume (unitless)") # Methods 2.2, after Eq 1
+    cov_wt_vmax_km <- fixed(0.75); label("Allometric exponent on Vmax and Km (unitless)") # Methods 2.2, after Eq 1
+    cov_wt_q_vc <- fixed(1); label("Allometric exponent on every clearance and volume (unitless)") # Methods 2.2, after Eq 1
 
     # IIV: Table 1 reports %CV for exponential IIV; omega^2 = log(CV^2 + 1).
     # The infected Km and Qout share the healthy eta (one eta per parameter).
@@ -146,8 +146,8 @@ Staudt_2023_voriconazole_rat <- function() {
   model({
     # Allometric reference weight; the paper's BWmedian is not reported.
     wt_ref <- 0.35 # kg; rat body mass of Supplementary Equations S1-S2
-    allo_mm <- (WT / wt_ref)^e_wt_vmax_km
-    allo_lin <- (WT / wt_ref)^e_wt_q_vc
+    allo_mm <- (WT / wt_ref)^cov_wt_vmax_km
+    allo_lin <- (WT / wt_ref)^cov_wt_q_vc
 
     # Results: 'The parameters Km and Qout were calculated separately for
     # the infected group' (Equations 8-9 as printed are not usable: Eq 8
@@ -173,12 +173,12 @@ Staudt_2023_voriconazole_rat <- function() {
     # Unbound plasma, unbound brain extracellular fluid (microdialysis) and
     # CSF. The CSF observations were total CSF concentrations fitted
     # directly to A4 / V4.
-    Cu <- central / vc
+    Cc_unbound <- central / vc
     Cbrain_ecf <- brain_ecf / v_brain_ecf
     Cbrain_csf <- brain_csf / v_csf
     # Observed plasma concentrations are total: 'the estimates were divided
     # by 0.35, the unbound fraction of the drug' (Results after Eq 7).
-    Cc <- Cu / fu
+    Cc <- Cc_unbound / fu
 
     Cc ~ lnorm(expSd)
     Cbrain_ecf ~ lnorm(expSd_Cbrain_ecf)

@@ -56,8 +56,8 @@ Back_2019_phenobarbital <- function() {
     ltmat50 <- log(48.2); label("Postmenstrual age at half-maximal CL maturation (week)") # Back 2019 Table 3 PHB: TM50 = 48.2 week (RSE 2.1%)
     lhill_mat <- log(5.99); label("Hill coefficient of the CL maturation function (unitless)") # Back 2019 Table 3 PHB: Hill coefficient = 5.99 (RSE 1.2%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd (unitless)") # Back 2019 Eq 7: exponent printed as 1
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.154 # Back 2019 Table 3 PHB: IIV CL 40.8% CV
@@ -73,8 +73,8 @@ Back_2019_phenobarbital <- function() {
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

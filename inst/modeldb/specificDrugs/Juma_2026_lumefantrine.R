@@ -301,8 +301,8 @@ Juma_2026_lumefantrine <- function() {
     # Allometric exponents, fixed a priori at the canonical values stated in
     # Methods 2.11 (0.75 on clearance parameters, 1 on volume parameters) and
     # written out in Equations 2 and 3.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")   # Juma 2026 Methods 2.11 and Equation 2: (BW_i / BW_median)^0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Juma 2026 Methods 2.11 and Equation 3: (BW_i / BW_median)^1.0
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")   # Juma 2026 Methods 2.11 and Equation 2: (BW_i / BW_median)^0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F (unitless)")  # Juma 2026 Methods 2.11 and Equation 3: (BW_i / BW_median)^1.0
 
     # Dose-saturable absorption on relative bioavailability, added a priori
     # and not estimated. Methods 2.11: 'The saturation parameter, dose50
@@ -311,7 +311,7 @@ Juma_2026_lumefantrine <- function() {
     # reaches 50% saturation of the absorption'. The pooled analysis is
     # reference 8 = Kloprogge 2018, whose own Table 2 value is 3.86 mg/kg;
     # this model uses the 3.84 mg/kg value printed by Juma 2026.
-    dose50 <- fixed(3.84) ; label("Per-dose amount at 50% saturation of absorption (mg/kg)")  # Juma 2026 Table 2: Dose50 (mg/kg) on F = 3.84 (fixed); Methods 2.11 and Equation 4
+    fdepot_dose50 <- fixed(3.84) ; label("Per-dose amount at 50% saturation of absorption (mg/kg)")  # Juma 2026 Table 2: Dose50 (mg/kg) on F = 3.84 (fixed); Methods 2.11 and Equation 4
 
     # Pregnancy proportional covariate effects. Table 2 note: 'Pregnancy
     # status was implemented using a proportional covariate model
@@ -320,8 +320,8 @@ Juma_2026_lumefantrine <- function() {
     # compared to a non-pregnant reference population'. Results 3.1.2:
     # 'Pregnant women exhibited a 23.2% (95%CI: 10.8-34.8%) and 28.1%
     # (95%CI: 7.3-51.8%) higher CL and V, respectively'.
-    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232 (unitless)")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
-    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281 (unitless)")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
+    cov_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232 (unitless)")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
+    cov_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281 (unitless)")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
 
     # Random effects. Table 2 note: 'Coefficients of variation for inter-
     # individual variability (IIV) and inter-occasion variability (IOV),
@@ -391,10 +391,10 @@ Juma_2026_lumefantrine <- function() {
     # 3), then the proportional pregnancy effect on CL/F and Vc/F (Table 2
     # note). Q/F and Vp/F carry allometry only -- pregnancy was eliminated
     # from them in the stepwise backward elimination (Results 3.1.2).
-    cl <- exp(lcl)           * (WT / 70)^e_wt_cl * (1 + e_preg_cl * PREG)
-    vc <- exp(lvc + etalvc)  * (WT / 70)^e_wt_vc * (1 + e_preg_vc * PREG)
-    q  <- exp(lq)            * (WT / 70)^e_wt_cl
-    vp <- exp(lvp)           * (WT / 70)^e_wt_vc
+    cl <- exp(lcl)           * (WT / 70)^cov_wt_cl * (1 + cov_preg_cl * PREG)
+    vc <- exp(lvc + etalvc)  * (WT / 70)^cov_wt_vc * (1 + cov_preg_vc * PREG)
+    q  <- exp(lq)            * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp)           * (WT / 70)^cov_wt_vc
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc
@@ -421,7 +421,7 @@ Juma_2026_lumefantrine <- function() {
     #      expressed in mg/kg as DOSE / WT and Dose50 = 3.84 mg/kg. For the
     #      study's 480 mg dose in a 70 kg woman this evaluates to 0.359.
     dose_mgkg     <- DOSE / WT
-    fdose         <- 1 - dose_mgkg / (dose50 + dose_mgkg)
+    fdose         <- 1 - dose_mgkg / (fdepot_dose50 + dose_mgkg)
     eta_fdepot_bc <- (exp(boxcox_fdepot * iov_fdepot) - 1) / boxcox_fdepot
     f(depot)      <- exp(lfdepot + eta_fdepot_bc) * fdose
 

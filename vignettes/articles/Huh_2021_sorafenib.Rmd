@@ -60,13 +60,13 @@ and 8 completers per arm). The same information is available from
 | `lka` (ka) | 1.6 1/h | Table 2 |
 | `lcl` (CL) | 3.33 L/h | Table 2 |
 | `lvc` (V) | 8.17 L | Table 2 |
-| `fent` (Fent) | 0.215 | Table 2 |
-| `lkbm` (kgb) | 7.7 1/h | **Not in the paper**; back-solved by the maintainers from Figure 2 (see below) |
+| `f_central_gallbladder` (Fent) | 0.215 | Table 2 |
+| `lk_central_gallbladder` (kgb) | 7.7 1/h | **Not in the paper**; back-solved by the maintainers from Figure 2 (see below) |
 | `lkehc` (kEhc) | 0.212 1/h | Table 2 |
-| `ltgb1` (Tgb1) | 8.14 h | Table 2 |
-| `ltgb2` (Tgb2) | 12.2 h | Table 2 |
+| `ltdelay_gallbladder_emptying_early` (Tgb1) | 8.14 h | Table 2 |
+| `ltdelay_gallbladder_emptying_late` (Tgb2) | 12.2 h | Table 2 |
 | `hill` | 40, fixed | Results 3.3, "The slope of the sigmoid function was set to 40" |
-| `e_form_syo1644_fdepot` | log(1.62) | Table 2, relative bioavailability (SYO-1644 to Nexavar) |
+| `cov_form_syo1644_fdepot` | log(1.62) | Table 2, relative bioavailability (SYO-1644 to Nexavar) |
 | `etalka` | 0.5665 | Table 2, IIV ka 87.3 %CV, omega^2 = log(1 + CV^2) |
 | `etalcl` | 0.06590 | Table 2, IIV CL 26.1 %CV; Results 3.3 text gives the variance 6.6% |
 | `etalvc` | 0.04519 | Table 2, IIV V 21.5 %CV; Results 3.3 text gives the variance 4.5% |
@@ -128,7 +128,7 @@ typical_profile <- function(kgb, times = NULL) {
       as.data.frame() |>
       mutate(FORM_SORAFENIB_SYO1644 = 0, OCC = 1)
   }
-  rxode2::rxSolve(mod_typical, ev, params = c(lkbm = log(kgb)), returnType = "data.frame")
+  rxode2::rxSolve(mod_typical, ev, params = c(lk_central_gallbladder = log(kgb)), returnType = "data.frame")
 }
 log_sse <- function(kgb) {
   s <- typical_profile(kgb) |> filter(time > 0)
@@ -145,13 +145,13 @@ scan |>
 
 # Deterministic: the shipped kgb fits Figure 2 more than 100-fold better than
 # the Jain kgb = CL/V reading (2.0 vs about 580 on this scale).
-stopifnot(log_sse(exp(mod$theta[["lkbm"]])) < log_sse(kgb_jain) / 100)
+stopifnot(log_sse(exp(mod$theta[["lk_central_gallbladder"]])) < log_sse(kgb_jain) / 100)
 ```
 
 ```{r kgb-figure, fig.cap = "Typical Nexavar 200 mg profile with the shipped kgb (7.7 1/h) and with the Jain 2011 reading kgb = CL/V (0.41 1/h), against the digitised Figure 2 means (points: period 1 and period 2)."}
 grid <- sort(unique(c(seq(0, 24, by = 0.1), seq(24, 168, by = 1))))
 bind_rows(
-  typical_profile(exp(mod$theta[["lkbm"]]), grid) |> mutate(kgb = "7.7 1/h (shipped)"),
+  typical_profile(exp(mod$theta[["lk_central_gallbladder"]]), grid) |> mutate(kgb = "7.7 1/h (shipped)"),
   typical_profile(kgb_jain, grid) |> mutate(kgb = "0.41 1/h (kgb = CL/V)")
 ) |>
   ggplot(aes(time, Cc, colour = kgb)) +
@@ -177,7 +177,7 @@ ev_mb <- rxode2::et(amt = 200, cmt = "depot") |>
   mutate(FORM_SORAFENIB_SYO1644 = 0, OCC = 1)
 s_mb <- rxode2::rxSolve(mod_typical, ev_mb, returnType = "data.frame")
 auc_num <- sum(diff(s_mb$time) * (head(s_mb$Cc, -1) + tail(s_mb$Cc, -1)) / 2)
-auc_expected <- 200 / ((1 - mod$theta[["fent"]]) * exp(mod$theta[["lcl"]])) * 1000
+auc_expected <- 200 / ((1 - mod$theta[["f_central_gallbladder"]]) * exp(mod$theta[["lcl"]])) * 1000
 c(numerical = auc_num, expected = auc_expected)
 stopifnot(abs(auc_num / auc_expected - 1) < 0.005)
 ```
@@ -371,7 +371,7 @@ range that the paper's 500-trial bioequivalence simulations identified
 (Results 3.4, Table S2).
 
 ```{r equivalent-dose}
-eq_dose <- 200 / exp(mod$theta[["e_form_syo1644_fdepot"]])
+eq_dose <- 200 / exp(mod$theta[["cov_form_syo1644_fdepot"]])
 eq_dose
 stopifnot(eq_dose >= 120, eq_dose <= 125)
 ```

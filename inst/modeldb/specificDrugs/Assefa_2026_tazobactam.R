@@ -98,16 +98,16 @@ Assefa_2026_tazobactam <- function() {
     lfu <- log(0.94); label("Fraction unbound in plasma fu (fraction)") # Table 3: fu 0.94 (RSE 1.98%); bootstrap median 0.93 (0.88-0.98); logit-distributed in Monolix, no IIV
 
     # ---- Covariate effects on CL (Results display equation; Table 3) ----
-    e_crcl_cl <- 0.92; label("Power exponent on (CRCL / 80) for CL (unitless)") # Table 3: CKD-EPI eGFR effect on CL 0.92 (RSE 3.14%); bootstrap 0.86-0.98
-    e_wt_cl <- 0.67; label("Power exponent on (WT / 74) for CL (unitless)") # Table 3: Weight effect on CL 0.67 (RSE 11.30%); bootstrap 0.54-0.81
-    e_conmed_ceftolozane_cl <- 0.57; label("Log-scale shift in CL with ceftolozane instead of piperacillin (unitless)") # Table 3: Ceftolozane coadministration on CL 0.57 (RSE 15.20%); exp(0.57) = 1.77, '77% higher'
+    cov_crcl_cl <- 0.92; label("Power exponent on (CRCL / 80) for CL (unitless)") # Table 3: CKD-EPI eGFR effect on CL 0.92 (RSE 3.14%); bootstrap 0.86-0.98
+    cov_wt_cl <- 0.67; label("Power exponent on (WT / 74) for CL (unitless)") # Table 3: Weight effect on CL 0.67 (RSE 11.30%); bootstrap 0.54-0.81
+    cov_conmed_ceftolozane_cl <- 0.57; label("Log-scale shift in CL with ceftolozane instead of piperacillin (unitless)") # Table 3: Ceftolozane coadministration on CL 0.57 (RSE 15.20%); exp(0.57) = 1.77, '77% higher'
 
     # ---- IIV (Table 3 'IIVCL (%)' = CV%) ----
     # omega^2 = log(CV^2 + 1) = log(0.3253^2 + 1)
     etalcl ~ 0.10046 # Table 3: IIVCL 32.53% CV (RSE 6.17%); bootstrap median 32% (27-38)
 
     # ---- Residual error (Table 3) ----
-    propSd_Cu <- 0.30; label("Proportional residual SD on unbound tazobactam Cu (fraction)") # Table 3: ProportionFree 30.0% (RSE 3.60%)
+    propSd_Cc_unbound <- 0.30; label("Proportional residual SD on unbound tazobactam Cu (fraction)") # Table 3: ProportionFree 30.0% (RSE 3.60%)
     addSd <- 0.18; label("Additive residual SD on total tazobactam Cc (mg/L)") # Table 3: AdditiveTotal 0.18 mg/L (RSE 15.60%)
     propSd <- 0.24; label("Proportional residual SD on total tazobactam Cc (fraction)") # Table 3: ProportionTotal 24.0% (RSE 3.00%)
   })
@@ -116,8 +116,8 @@ Assefa_2026_tazobactam <- function() {
     # Individual parameters. Only CL carries IIV and covariates (Results,
     # 'Pharmacokinetic model'):
     #   CL_i = CL_pop * (eGFR/80)^0.92 * (WT/74)^0.67 * exp(0.57 * CEFT) * exp(eta_CL)
-    cl <- exp(lcl + etalcl + e_conmed_ceftolozane_cl * CONMED_CEFTOLOZANE) *
-      (CRCL / 80)^e_crcl_cl * (WT / 74)^e_wt_cl
+    cl <- exp(lcl + etalcl + cov_conmed_ceftolozane_cl * CONMED_CEFTOLOZANE) *
+      (CRCL / 80)^cov_crcl_cl * (WT / 74)^cov_wt_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -131,10 +131,10 @@ Assefa_2026_tazobactam <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Supplementary Text S1: Cfree = pkmodel(...); Ctotal = Cfree / fu.
-    Cu <- central / vc
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc
+    Cc <- Cc_unbound / fu
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
-    Cu ~ prop(propSd_Cu)
+    Cc_unbound ~ prop(propSd_Cc_unbound)
   })
 }

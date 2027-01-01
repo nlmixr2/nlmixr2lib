@@ -78,7 +78,7 @@ Every value is from Li 2024 Table 1 unless stated otherwise; the in-file comment
 | `lec50` SC50_Cliver | 6.62 | - | Table 1 (unit: see below) |
 | `lrbase_mrna` mRNA0 (%) | 100 fixed | - | Table 1 |
 | `lkout_hbsag` Kout_HBsAg (1/h) | 0.0431 | - | Table 1 |
-| `gamma` beta (-) | 2.29 | - | Table 1 |
+| `pow_mrna_hbsag` beta (-) | 2.29 | - | Table 1 |
 | `lrbase_hbsag` HBsAg0 (IU/mL) | 85400 | - | Digitised from Fig. 4 (not tabulated) |
 | Residual errors | 0 fixed | 0 fixed | Not reported (Methods give the combined form only) |
 
@@ -437,7 +437,7 @@ nca_res |>
   therefore typical-value only, with the residual-error terms present in the combined form and
   fixed to zero.
 * **Exponent name.** The paper's beta (power of the mRNA ratio on HBsAg synthesis) is named
-  `gamma` in the model, the library's name for a power on a ratio to baseline.
+  `pow_mrna_hbsag` in the model, the library's name for a power on a ratio to baseline.
 * **Figure reproduction.** Fig. 2, Fig. 7 and the late part of Fig. 3 are reproduced; the day-1
   mRNA point of Fig. 3 and the non-3 mg/kg lines of Fig. 4 are not, for the reasons given in
   those sections. No parameter was adjusted to improve the match.

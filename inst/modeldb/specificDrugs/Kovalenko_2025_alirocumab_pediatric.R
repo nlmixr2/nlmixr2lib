@@ -145,21 +145,21 @@ Kovalenko_2025_alirocumab_pediatric <- function() {
     lkel <- log(0.0800); label("Elimination rate constant of free alirocumab keL (1/day)") # Table 2 'keL (1/day)' pediatric 0.0800
     lkint <- log(0.372); label("Elimination rate constant of alirocumab:PCSK9 complexes keLR (1/day)") # Table 2 'keLR (1/day)' pediatric 0.372
     lksyn <- log(5.76); label("PCSK9 synthesis rate ksyn without high-dose statin (nM/day)") # Table 2 'ksyn (nM/day), HDS = No' pediatric 5.76
-    lr0 <- log(2.43); label("Baseline free PCSK9 concentration R0 (nM)") # Table 2 'R0 (nM)' pediatric 2.43
+    lrbase_target <- log(2.43); label("Baseline free PCSK9 concentration R0 (nM)") # Table 2 'R0 (nM)' pediatric 2.43
 
     # ---- Binding: fixed to Biacore in-vivo values (Methods; Table S11) ----
     lkon <- fixed(log(57.9)); label("Association rate constant kon (1/nM/day)") # Table S11 'kon (1/day/nM)' 57.9 (fixed, Biacore)
     lkoff <- fixed(log(106)); label("Dissociation rate constant koff (1/day)") # Table S11 'koff (1/day)' 106 (fixed, Biacore)
 
     # ---- Covariate effects (Table 2) ----
-    e_wt_vc <- 0.724; label("Power exponent of body weight (WT / 50 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' pediatric 0.724
-    e_conmed_statin_hi_ksyn <- 0.576; label("Exponential effect of high-dose statin on ksyn, exp(theta * HDS) (unitless)") # Table 2 'ksyn ~ HDS' pediatric 0.576
+    cov_wt_vc <- 0.724; label("Power exponent of body weight (WT / 50 kg) on Vc (unitless)") # Table 2 'Vc ~ weight' pediatric 0.724
+    cov_conmed_statin_hi_ksyn <- 0.576; label("Exponential effect of high-dose statin on ksyn, exp(theta * HDS) (unitless)") # Table 2 'ksyn ~ HDS' pediatric 0.576
 
     # ---- Between-subject variability (Table 2 SD of log-parameter, squared) ----
     etalvc ~ 0.011664 # Table 2 'SD(ln[Vc])' pediatric 0.108 -> variance 0.108^2
     etalkint ~ 0.126736 # Table 2 'SD(ln[keLR])' pediatric 0.356 -> variance 0.356^2
     etalksyn ~ 0.379456 # Table 2 'SD(ln[ksyn])' pediatric 0.616 -> variance 0.616^2
-    etalr0 ~ 0.076729 # Table 2 'SD(ln[R0])' pediatric 0.277 -> variance 0.277^2
+    etalrbase_target ~ 0.076729 # Table 2 'SD(ln[R0])' pediatric 0.277 -> variance 0.277^2
     etalkel ~ 0.026896 # Table 2 'SD(ln[keL])' pediatric 0.164 -> variance 0.164^2
 
     # ---- Residual error: proportional per analyte (Table 2; Table S1 'b2', 'b5') ----
@@ -180,15 +180,15 @@ Kovalenko_2025_alirocumab_pediatric <- function() {
     fdepot <- exp(lfdepot)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    vc <- exp(lvc + etalvc) * (WT / 50)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 50)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     kint <- exp(lkint + etalkint)
-    ksyn <- exp(lksyn + etalksyn) * exp(e_conmed_statin_hi_ksyn * CONMED_STATIN_HI)
-    r0 <- exp(lr0 + etalr0)
+    ksyn <- exp(lksyn + etalksyn) * exp(cov_conmed_statin_hi_ksyn * CONMED_STATIN_HI)
+    rbase_target <- exp(lrbase_target + etalrbase_target)
     kon <- exp(lkon)
     koff <- exp(lkoff)
     # Methods: keR = ksyn / R0, so free PCSK9 starts at its steady state
-    kdeg <- ksyn / r0
+    kdeg <- ksyn / rbase_target
 
     # ---- Binding fluxes (nmol/day) in the central compartment (Figure 1) ----
     # L + R <-> L:R and L:R + R <-> L:R:R, both with kon and koff.
@@ -209,8 +209,8 @@ Kovalenko_2025_alirocumab_pediatric <- function() {
 
     # Pre-dose steady state: R0 in the central compartment and the matching
     # distribution equilibrium in the peripheral compartment.
-    target(0) <- r0 * vc
-    target_peripheral1(0) <- r0 * vc * k12 / k21
+    target(0) <- rbase_target * vc
+    target_peripheral1(0) <- rbase_target * vc * k12 / k21
 
     # Doses are in mg; SC doses enter the depot (bioavailability F), IV doses
     # the central compartment. Both are converted to nmol here, so give IV

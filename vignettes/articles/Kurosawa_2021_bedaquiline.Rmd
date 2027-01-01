@@ -74,12 +74,12 @@ Supplemental Table S1 (which reprints the McLeay 2014 Table 3 estimates in its
 | `ltlag_add` (Tlag,add) | 1.48 h, fixed | S1 'TLAG' |
 | lag of the central arm | Tlag + Tlag,add | McLeay 2014 Fig. 1 |
 | `lfdepot` (F, studies C208 / C209) | 1, fixed reference | McLeay 2014 Results |
-| `e_study_bdq_cde102_c104_f` | 1.51, fixed | S1 |
-| `e_study_other_f` | 2.03, fixed | S1 'Other studies on F' |
-| `e_race_black_cl` | +52.0%, fixed | S1 |
-| `e_nonmdr_cl` (healthy volunteers / DS-TB) | +37.5%, fixed | S1 |
-| `e_sexf_vc` | -15.7%, fixed | S1 |
-| `e_conmed_clarithromycin_cl` | -0.37 (RSE 11%), estimated | S1 'Effect CLR on CL/F'; Results |
+| `cov_study_bdq_cde102_c104_f` | 1.51, fixed | S1 |
+| `cov_study_other_f` | 2.03, fixed | S1 'Other studies on F' |
+| `cov_race_black_cl` | +52.0%, fixed | S1 |
+| `cov_nonmdr_cl` (healthy volunteers / DS-TB) | +37.5%, fixed | S1 |
+| `cov_sexf_vc` | -15.7%, fixed | S1 |
+| `cov_conmed_clarithromycin_cl` | -0.37 (RSE 11%), estimated | S1 'Effect CLR on CL/F'; Results |
 | Covariate form `(1 + theta)^cov` | n/a | Kurosawa 2021 Methods equation; McLeay 2014 equation 5 |
 | `etalcl`, `etalvc` | 0.504^2, 0.391^2, correlation 0.407 | S1 'BSV' column and 'Correlation CL/Vc' |
 | `etalogitfrel` | 1.13^2 (logit scale) | S1 'BSV' FR1 = 113 |

@@ -85,22 +85,22 @@ Han_2016_bevacizumab <- function() {
     lvp <- log(2423 / 1000);      label("Peripheral volume of distribution (L)")            # Table 3 row V2 = 2423 mL
 
     # ---- Allometric exponents (estimated, shared between CL+Q and V1+V2) ----
-    e_wt_cl_q  <- 0.589; label("Shared allometric exponent on log(WT/70) for CL and Q (unitless)")  # Table 3 row 'BWT on CL and Q'
-    e_wt_vc_vp <- 0.470; label("Shared allometric exponent on log(WT/70) for V1 and V2 (unitless)") # Table 3 row 'BWT on V1 and V2'
+    cov_wt_cl_q  <- 0.589; label("Shared allometric exponent on log(WT/70) for CL and Q (unitless)")  # Table 3 row 'BWT on CL and Q'
+    cov_wt_vc_vp <- 0.470; label("Shared allometric exponent on log(WT/70) for V1 and V2 (unitless)") # Table 3 row 'BWT on V1 and V2'
 
     # ---- Categorical covariate effects on log-scale ----
     # Han 2016 Methods page 343: "if categorical covariate is not 0, then Effect = exp(theta_eff)".
     # Table 3 reports the e^theta_eff value; we encode theta_eff = log(reported_value) so
     # the model() block can write "effect = exp(theta * indicator)".
-    e_male_lcl <- log(1.14);  label("Log-effect on CL for male vs female; Table 3 e^theta = 1.14 (unitless)")  # Table 3 row 'Male on CL' = 1.14
-    e_male_lvc <- log(1.18);  label("Log-effect on V1 for male vs female; Table 3 e^theta = 1.18 (unitless)")  # Table 3 row 'Male on V1' = 1.18
-    e_ifna_lcl <- log(0.844); label("Log-effect on CL for concomitant interferon alpha; Table 3 e^theta = 0.844 (unitless)")  # Table 3 row 'IFNa on CL' = 0.844
+    cov_male_lcl <- log(1.14);  label("Log-effect on CL for male vs female; Table 3 e^theta = 1.14 (unitless)")  # Table 3 row 'Male on CL' = 1.14
+    cov_male_lvc <- log(1.18);  label("Log-effect on V1 for male vs female; Table 3 e^theta = 1.18 (unitless)")  # Table 3 row 'Male on V1' = 1.18
+    cov_ifna_lcl <- log(0.844); label("Log-effect on CL for concomitant interferon alpha; Table 3 e^theta = 0.844 (unitless)")  # Table 3 row 'IFNa on CL' = 0.844
 
     # ---- Continuous covariate effects (power-form exponents on CL) ----
     # Reference values are the model-building cohort medians (Han 2016 Table 2; Fig. 2 caption
     # defines the typical patient as 70 kg, female, ALB = 39 g/L, ALP = 109 U/L, no IFN-alpha).
-    e_alb_lcl <- -0.473; label("Power exponent of (ALB / 39) on CL (unitless)")  # Table 3 row 'ALBU on CL' = -0.473
-    e_alp_lcl <-  0.312; label("Power exponent of (ALP / 109) on CL (unitless)") # Table 3 row 'BALP on CL' = 0.312
+    cov_alb_lcl <- -0.473; label("Power exponent of (ALB / 39) on CL (unitless)")  # Table 3 row 'ALBU on CL' = -0.473
+    cov_alp_lcl <-  0.312; label("Power exponent of (ALP / 109) on CL (unitless)") # Table 3 row 'BALP on CL' = 0.312
 
     # ---- Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1)) ----
     # Han 2016 Table 3 reports IIV as %CV. Full block IIV on CL, V1, V2 was declared in
@@ -121,17 +121,17 @@ Han_2016_bevacizumab <- function() {
     male <- 1 - SEXF
 
     # ---- Covariate multiplicative factors ----
-    cl_cov_male <- exp(e_male_lcl * male)
-    vc_cov_male <- exp(e_male_lvc * male)
-    cl_cov_ifna <- exp(e_ifna_lcl * CONMED_IFNALPHA)
-    cl_cov_alb  <- (ALB / 39)^e_alb_lcl
-    cl_cov_alp  <- (ALP / 109)^e_alp_lcl
+    cl_cov_male <- exp(cov_male_lcl * male)
+    vc_cov_male <- exp(cov_male_lvc * male)
+    cl_cov_ifna <- exp(cov_ifna_lcl * CONMED_IFNALPHA)
+    cl_cov_alb  <- (ALB / 39)^cov_alb_lcl
+    cl_cov_alp  <- (ALP / 109)^cov_alp_lcl
 
     # ---- Individual PK parameters ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * cl_cov_male * cl_cov_ifna * cl_cov_alb * cl_cov_alp
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * vc_cov_male
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * cl_cov_male * cl_cov_ifna * cl_cov_alb * cl_cov_alp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * vc_cov_male
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # ---- Two-compartment ODE system (IV infusion to central) ----
     kel <- cl / vc

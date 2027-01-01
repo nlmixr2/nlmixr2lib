@@ -1,0 +1,20 @@
+names:
+- sexf_infant
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  sexf_infant: Sex of the infant held as a model constant (1 = female).
+example_models:
+- Verner_2009_persistentOrganicPollutants_infant.R
+- Verner_2013_pcb153_pregnancy.R
+former_names:
+- name: SEXF
+  now: sexf_infant
+  models: 2
+  step: grandfathered-list
+- name: SEXF
+  now: sexf_infant
+  models: 1
+  step: incoming-models
+gloss: infant sex constant
+section: Parameters shared within one model lineage

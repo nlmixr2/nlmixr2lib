@@ -1,0 +1,10 @@
+names:
+- artery
+type_qualifier: sub-place
+role: An artery as a place in a flow scheme. The pooled arterial blood compartment is `arterial`.
+example_models:
+- Asaumi_2022_quinidine_rifampicin_pbpk.R
+- Ashraf_2018_s_ketamine_ticlopidine.R
+- Boger_2018_inhaled_pbpk.R
+gloss: sub-place word
+section: Sub-places

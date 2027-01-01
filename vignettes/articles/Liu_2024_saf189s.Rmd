@@ -555,7 +555,7 @@ ggplot(orr_curve, aes(CTROUGH, prob_orr_central)) +
 
 ```{r er-efficacy-gates}
 ui_orr <- orr$iniDf
-slope_orr <- ui_orr$est[ui_orr$name == "e_ctrough_logit"]
+slope_orr <- ui_orr$est[ui_orr$name == "cov_ctrough_logit"]
 p_at_median <- orr_curve$prob_orr_central[which.min(abs(orr_curve$CTROUGH - 79))]
 
 hazard_at <- function(mod, ctrough) {
@@ -632,7 +632,7 @@ p_at <- function(df, endpoint, auc) {
 }
 slope_of <- function(mod) {
   d <- mod$iniDf
-  d$est[d$name == "e_auc_saf189s_logit"]
+  d$est[d$name == "cov_auc_saf189s_logit"]
 }
 
 er_saf <- tibble::tibble(

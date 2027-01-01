@@ -119,10 +119,10 @@ collected here.
 | Extravascular input | `d/dt(depot)`, `ka` | Equations 7-8 |
 | Infusion input | infusion event into `central` | Equation 9 |
 | Barrier PS products | `ps_bbb_in`, `ps_bbb_out`, `ps_bcsfb_in`, `ps_bcsfb_out` | Equations 10-13 |
-| Unbound brain concentration | `Cu_brain <- sc3 * fu_brain * Cbrain` | Equation 14 |
+| Unbound brain concentration | `Cu_brain <- sf_fu_brain * fu_brain * Cbrain` | Equation 14 |
 | Unbound plasma concentration | `Cu <- fu * Cc` | Figure 1 |
 | `Vd`, `kel`, `ka` (fitted) | `lvc`, `lkel`, `lka` | Table 3 (Table 1 holds the initial estimates) |
-| `SC1`, `SC2`, `SC3` per cell line (fitted) | `sc1`, `sc2`, `sc3` | Table 3 |
+| `SC1`, `SC2`, `SC3` per cell line (fitted) | `sf_ps_in`, `sf_ps_out`, `sf_fu_brain` | Table 3 |
 | `Papp,A-B`, `Papp,B-A`, `fu,brain` per cell line (fixed) | `papp_ab`, `papp_ba`, `fu_brain` | Table 2 |
 | `fu,plasma` (fixed) | `fu` | Table 1 |
 | `Vb` = 1.28 cm^3, `VCSF` = 0.25 cm^3 | `lv_brain`, `lv_csf` | Methods 2.4 (Ball et al., ref 14) |
@@ -148,9 +148,9 @@ param_row <- function(m) {
     Papp_AB = v[["papp_ab"]],
     Papp_BA = v[["papp_ba"]],
     fu_brain = v[["fu_brain"]],
-    SC1 = v[["sc1"]],
-    SC2 = v[["sc2"]],
-    SC3 = v[["sc3"]]
+    SC1 = v[["sf_ps_in"]],
+    SC2 = v[["sf_ps_out"]],
+    SC3 = v[["sf_fu_brain"]]
   )
 }
 params <- do.call(rbind, lapply(grid$model, param_row))
@@ -186,8 +186,8 @@ design <- data.frame(
   stringsAsFactors = FALSE
 )
 # Which concentrations Figure 2 plots for each drug (legends of Figure 2)
-design$plasma_var <- c("Cc", "Cc", "Cu", "Cc", "Cc", "Cc")
-design$brain_var <- c("Cbrain", "Cu_brain", "Cu_brain", "Cu_brain", "Cu_brain", "Cbrain")
+design$plasma_var <- c("Cc", "Cc", "Cc_unbound", "Cc", "Cc", "Cc")
+design$brain_var <- c("Cbrain", "Cbrain_unbound", "Cbrain_unbound", "Cbrain_unbound", "Cbrain_unbound", "Cbrain")
 knitr::kable(design)
 
 make_events <- function(drug, obs_times) {
@@ -327,7 +327,7 @@ ami <- lapply(grid$model[grid$drug == "amitriptyline"], function(m) {
   v <- params[params$model == m, ]
   data.frame(
     model = m,
-    auc_unbound = sum(diff(s$time) * (head(s$Cu_brain, -1) + tail(s$Cu_brain, -1)) / 2),
+    auc_unbound = sum(diff(s$time) * (head(s$Cbrain_unbound, -1) + tail(s$Cbrain_unbound, -1)) / 2),
     auc_total = sum(diff(s$time) * (head(s$Cbrain, -1) + tail(s$Cbrain, -1)) / 2),
     binding = v$SC3 * v$fu_brain
   )
@@ -424,8 +424,8 @@ kp <- lapply(seq_len(nrow(grid)), function(i) {
     (v$SC2 * v$Papp_BA * 1e-6 * 0.0375 + 0.132)
   data.frame(
     model = grid$model[i],
-    kpuu_closed = kpuu, kpuu_sim = s$Cu_brain / s$Cu,
-    csf_closed = csf_ratio, csf_sim = s$Ccsf / s$Cu
+    kpuu_closed = kpuu, kpuu_sim = s$Cbrain_unbound / s$Cc_unbound,
+    csf_closed = csf_ratio, csf_sim = s$Ccsf / s$Cc_unbound
   )
 })
 kp <- do.call(rbind, kp)
@@ -459,7 +459,7 @@ logp <- c(
 # scaling factor, with the printed R^2.
 qspr <- data.frame(
   cell = rep(c("mdck", "mdckmdr1", "hcmec"), each = 3),
-  sc = rep(c("sc1", "sc2", "sc3"), times = 3),
+  sc = rep(c("sf_ps_in", "sf_ps_out", "sf_fu_brain"), times = 3),
   a3 = c(-0.019, 0.080, 0, -0.044, 0.083, 0, -0.055, 0.020, 0),
   a2 = c(0.284, -0.63, -0.291, 0.470, -0.488, -0.308, 0.380, -0.275, -0.247),
   a1 = c(-0.048, 2.016, 0.967, -0.020, 1.794, 0.844, 0.184, 1.946, 0.180),
@@ -467,21 +467,24 @@ qspr <- data.frame(
   r2_printed = c(0.969, 0.955, 0.854, 0.894, 0.831, 0.959, 0.643, 0.855, 0.895),
   stringsAsFactors = FALSE
 )
+# Parameter name of each scaling factor <-> its column in `params`.
+sc_column <- c(sf_ps_in = "SC1", sf_ps_out = "SC2", sf_fu_brain = "SC3")
+sc_name <- setNames(names(sc_column), sc_column)
 qspr_predict <- function(row, x) exp(row$a3 * x^3 + row$a2 * x^2 + row$a1 * x + row$a0)
 
 qspr_check <- lapply(seq_len(nrow(qspr)), function(k) {
   q <- qspr[k, ]
   fitted_sc <- vapply(drugs, function(dr) {
-    params[[toupper(q$sc)]][params$model == sprintf("SanchezDengra_2021_%s_rat_pbpk_%s", dr, q$cell)]
+    params[[sc_column[[q$sc]]]][params$model == sprintf("SanchezDengra_2021_%s_rat_pbpk_%s", dr, q$cell)]
   }, numeric(1))
   y <- log(fitted_sc)
   yhat <- log(qspr_predict(q, logp[drugs]))
-  refit <- lm(y ~ poly(logp[drugs], if (q$sc == "sc3") 2 else 3, raw = TRUE))
+  refit <- lm(y ~ poly(logp[drugs], if (q$sc == "sf_fu_brain") 2 else 3, raw = TRUE))
   data.frame(
     cell = q$cell, sc = q$sc, r2_printed = q$r2_printed,
     r2_printed_coefs = 1 - sum((y - yhat)^2) / sum((y - mean(y))^2),
     r2_refit = summary(refit)$r.squared,
-    max_coef_diff = max(abs(rev(coef(refit)) - c(q$a3, q$a2, q$a1, q$a0)[if (q$sc == "sc3") 2:4 else 1:4]))
+    max_coef_diff = max(abs(rev(coef(refit)) - c(q$a3, q$a2, q$a1, q$a0)[if (q$sc == "sf_fu_brain") 2:4 else 1:4]))
   )
 })
 qspr_check <- do.call(rbind, qspr_check)
@@ -494,7 +497,7 @@ stopifnot(
   # A least-squares refit recovers the printed coefficients (rounded to
   # 3 decimals) of every SC1 and SC2 panel (measured max 0.001); the SC3
   # panels carry the rounding of amitriptyline's SC3, see below.
-  all(qspr_check$max_coef_diff[qspr_check$sc != "sc3"] < 0.01)
+  all(qspr_check$max_coef_diff[qspr_check$sc != "sf_fu_brain"] < 0.01)
 )
 ```
 
@@ -521,8 +524,8 @@ qspr_points <- params |>
     cell = sub("^.*_rat_pbpk_", "", model)
   ) |>
   pivot_longer(c(SC1, SC2, SC3), names_to = "sc", values_to = "value") |>
-  mutate(sc = tolower(sc), logp = logp[drug], lnsc = log(value))
-lab <- function(x) unname(c(cells, sc1 = "ln SC1", sc2 = "ln SC2", sc3 = "ln SC3")[x])
+  mutate(sc = unname(sc_name[sc]), logp = logp[drug], lnsc = log(value))
+lab <- function(x) unname(c(cells, sf_ps_in = "ln SC1", sf_ps_out = "ln SC2", sf_fu_brain = "ln SC3")[x])
 ggplot(mapping = aes(logp, lnsc)) +
   geom_line(data = qspr_curves) +
   geom_point(data = qspr_points, aes(colour = drug)) +
@@ -543,7 +546,7 @@ fig4 <- lapply(seq_len(nrow(grid)), function(i) {
   d <- design[design$drug == grid$drug[i], ]
   rows <- qspr[qspr$cell == grid$cell[i], ]
   sc_pred <- vapply(split(rows, rows$sc), function(r) qspr_predict(r, logp[[grid$drug[i]]]), numeric(1))
-  m_qspr <- rxode2::ini(mods[[grid$model[i]]], sc1 = sc_pred[["sc1"]], sc2 = sc_pred[["sc2"]], sc3 = sc_pred[["sc3"]])
+  m_qspr <- rxode2::ini(mods[[grid$model[i]]], sf_ps_in = sc_pred[["sf_ps_in"]], sf_ps_out = sc_pred[["sf_ps_out"]], sf_fu_brain = sc_pred[["sf_fu_brain"]])
   obs <- sort(unique(c(seq(0, d$t_end, length.out = 401), 1:120)))
   obs <- obs[obs <= d$t_end]
   s_fit <- solve_one(grid$model[i], grid$drug[i], obs)

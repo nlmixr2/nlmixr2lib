@@ -72,6 +72,8 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     notes = "Biomarker dataset: 445 IL-6 and 482 CRP measurements collected primarily in cycles 1 and 4 (five sampling occasions per cycle, with the first 10 enrolled patients sampled on seven occasions in cycle 1). No drug concentrations were measured (no PK in the analysis). 11 patients developed FN; 12 FN episodes overall (6 in cycle 1, 6 in cycle 4). One patient with an anomalously high baseline IL-6 in cycle 1 (~28x the cohort median) was excluded for both biomarkers in cycle 1. Source: Netterberg 2018 Methods 'Patients, treatment and data'."
   )
 
+  paper_specific_parameters <- c("lsa_il6", "lsa_crp", "lsw_il6", "lsw_crp", "lpt_il6", "lpt_crp_plus")
+
   ini({
     # ----- Baseline biomarker concentrations (Table 2) -----
     # Log-transformed so the random effects are log-normal; back-transformed values match Table 2.
@@ -134,10 +136,10 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # IL-6: proportional 54.7% (Table 2 'Proportional error (IL-6) = 54.7%'). No log transform.
     # CRP: "For CRP log-transformed concentrations were used in the analysis. Proportional
     # (or additive on the log-scale) and combined ... residual error models were investigated."
-    # The reported 53.0% proportional error on CRP is "additive on the log-scale"
-    # ~ proportional on the linear scale (standard NONMEM convention).
+    # The single term reported for CRP ('Proportional error (CRP)' = 53.0%) is
+    # therefore additive on the log scale.
     propSd_Cc_il6 <- 0.547; label("Proportional residual error on IL-6 (fraction)")  # Netterberg 2018 Table 2 Proportional error (IL-6) = 54.7% (RSE 4.7%)
-    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP; additive on log-scale ~ proportional on linear scale (fraction)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
+    expSd_Cc_crp <- 0.530; label("Residual SD on the log scale, CRP (unitless)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
   })
 
   model({
@@ -186,11 +188,10 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
 
     # ----- Observations -----
     # IL-6 in pg/mL (linear; proportional residual)
-    # CRP in mg/L  (proportional residual; paper analysed log-transformed CRP with
-    # "additive on log-scale" error, which is proportional on the linear scale)
+    # CRP in mg/L  (additive residual on log-transformed CRP)
     Cc_il6 <- il6
     Cc_crp <- crp
     Cc_il6 ~ prop(propSd_Cc_il6)
-    Cc_crp ~ prop(propSd_Cc_crp)
+    Cc_crp ~ lnorm(expSd_Cc_crp)
   })
 }

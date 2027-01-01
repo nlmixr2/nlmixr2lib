@@ -12,6 +12,6 @@ notes: 'The name deliberately marks the AUTOANTIBODY rather than its antigen: PL
   because `_ab` is not an established compartment suffix in this register (`tab` /
   `nab` / `ige` exist only as metabolite / binding-partner suffixes) and would have
   introduced a second new convention for one model. Joins the same one-word-analyte
-  biomarker family as `igg`, `total_igg`, `crp`, `vegf` and `shbg`.'
+  biomarker family as `igg`, `igg_total`, `crp`, `vegf` and `shbg`.'
 gloss: canonical anti-PLA2R autoantibody titer biomarker
 section: Lab values and endogenous biomarker compartments

@@ -122,11 +122,11 @@ Veal_2016_cyclophosphamide <- function() {
     # scaling approach was the same as the cited Hill 2014 analysis, whose
     # Methods state 'The exponents were fixed to 0.75 and 1.0, for clearances
     # and volumes respectively'.
-    e_bsa_cl_q <- fixed(0.75); label("Allometric exponent of BSA on CL and Q (unitless)") # Hill 2014 Methods via Veal 2016 Methods 'Pharmacokinetic analysis' ref [16]
-    e_bsa_vc_vp <- fixed(1); label("Allometric exponent of BSA on V1 and V2 (unitless)") # Hill 2014 Methods via Veal 2016 Methods 'Pharmacokinetic analysis' ref [16]
+    cov_bsa_cl_q <- fixed(0.75); label("Allometric exponent of BSA on CL and Q (unitless)") # Hill 2014 Methods via Veal 2016 Methods 'Pharmacokinetic analysis' ref [16]
+    cov_bsa_vc_vp <- fixed(1); label("Allometric exponent of BSA on V1 and V2 (unitless)") # Hill 2014 Methods via Veal 2016 Methods 'Pharmacokinetic analysis' ref [16]
 
     # Day-4 (dose 5) increase in clearance, multiplicative.
-    e_occ2_cl <- 2.1; label("Fold change in CL on day 4 (dose 5) relative to day 2 (dose 1) (unitless)") # Results 'Pharmacokinetics': 'on average CL increased by a factor of 2.1' (OFV change 116)
+    cov_occ2_cl <- 2.1; label("Fold change in CL on day 4 (dose 5) relative to day 2 (dose 1) (unitless)") # Results 'Pharmacokinetics': 'on average CL increased by a factor of 2.1' (OFV change 116)
 
     # Inter-individual variability, log-normal; omega^2 = log(CV^2 + 1).
     # The paper allowed a CL-V1 correlation but does not print its value, so
@@ -155,10 +155,10 @@ Veal_2016_cyclophosphamide <- function() {
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
 
     # Allometric BSA scaling to 1.4 m^2
-    bsa_cl <- (BSA / 1.4)^e_bsa_cl_q
-    bsa_v <- (BSA / 1.4)^e_bsa_vc_vp
+    bsa_cl <- (BSA / 1.4)^cov_bsa_cl_q
+    bsa_v <- (BSA / 1.4)^cov_bsa_vc_vp
 
-    cl <- exp(lcl + etalcl + iov_cl) * bsa_cl * e_occ2_cl^oc2
+    cl <- exp(lcl + etalcl + iov_cl) * bsa_cl * cov_occ2_cl^oc2
     vc <- exp(lvc + etalvc + iov_vc) * bsa_v
     q <- exp(lq + etalq) * bsa_cl
     vp <- exp(lvp + etalvp) * bsa_v

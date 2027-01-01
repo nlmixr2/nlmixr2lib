@@ -61,8 +61,8 @@ Choi_2019_CKD519_monkey <- function() {
     lvc <- log(0.383); label("Central volume Vc (L)") # Table 3 monkey: Vc = 0.383 L (RSE 74.7%)
     lq <- log(0.0895); label("Intercompartmental clearance Q (L/h)") # Table 3 monkey: Q = 0.0895 L/h (RSE 49.9%)
     lvp <- log(3.40); label("Peripheral volume Vp (L)") # Table 3 monkey: Vp = 3.40 L (RSE 51.5%)
-    lra <- log(1 / 5.44); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 3 monkey: alpha = 5.44 h (RSE 11.8%); ra = 1/alpha
-    lgam1 <- log(3.54); label("Weibull absorption shape parameter beta (unitless)") # Table 3 monkey: beta = 3.54 (RSE 6.50%)
+    lrate_weibull <- log(1 / 5.44); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 3 monkey: alpha = 5.44 h (RSE 11.8%); ra = 1/alpha
+    lshape_weibull <- log(3.54); label("Weibull absorption shape parameter beta (unitless)") # Table 3 monkey: beta = 3.54 (RSE 6.50%)
     lfdepot_max <- log(0.18); label("Maximum oral bioavailability Fmax (fraction)") # Table 3 monkey: Fmax = 0.18 (RSE 27.4%)
     lfdepot_dose50 <- log(12.3); label("Dose at which bioavailability is half of Fmax, F50 (mg/kg)") # Table 3 monkey: F50 = 12.3 (RSE 35.4%)
 
@@ -74,8 +74,8 @@ Choi_2019_CKD519_monkey <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -86,7 +86,7 @@ Choi_2019_CKD519_monkey <- function() {
     # since the oral dose; WB is 0 before the first oral dose.
     tOral <- tad(depot)
     wb <- 0
-    if (tOral > 0) wb <- gam1 * ra * (ra * tOral)^(gam1 - 1)
+    if (tOral > 0) wb <- shape_weibull * rate_weibull * (rate_weibull * tOral)^(shape_weibull - 1)
 
     d/dt(depot) <- -wb * depot
     d/dt(central) <- wb * depot - kel * central - k12 * central + k21 * peripheral1

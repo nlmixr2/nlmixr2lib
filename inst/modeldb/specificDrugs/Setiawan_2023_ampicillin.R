@@ -247,7 +247,7 @@ Setiawan_2023_ampicillin <- function() {
     #    so Cc is the total concentration and Cu is the unbound concentration
     #    that drives the %fT>MIC targets of Methods 2.4.4.
     Cc <- central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

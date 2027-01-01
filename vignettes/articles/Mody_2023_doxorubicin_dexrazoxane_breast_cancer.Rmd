@@ -93,7 +93,7 @@ entry. Collected here for review:
 | `lec50_dox` | 214 nM = 0.214 uM / 21.1 nM = 0.0211 uM | Table 1 |
 | `limax_dexrazoxane` | 0.74 / 0.825 | Table 1 |
 | `lec50_dexrazoxane` | 97.5 uM / 36 uM | Table 1 |
-| `lpsi` (Layer A) | 1.11 / 0.84 | Results, Figure 2 caption |
+| `lsf_kc50_combination` (Layer A) | 1.11 / 0.84 | Results, Figure 2 caption |
 | `lhill_dox`, `lhill_dexrazoxane` | 1 / 1 (fixed) | not reported; Eq 1 carries no Hill exponent |
 | `dC/dt = -kdeg*C` | n/a | Companion Sci Rep Eqs 1-2 |
 | `lkdeg_dox` | 0.022 1/h (fixed) | Results, "Time course effects" |
@@ -107,7 +107,7 @@ entry. Collected here for review:
 | `lkmax_dexrazoxane` | 0.0482 / 0.29 1/h | Table 2 |
 | `lkc50_dexrazoxane` | 21.2 / 17.5 uM | Table 2 |
 | `lktr_dexrazoxane` | 0.0335 / 0.0182 1/h | Table 2 |
-| `lpsi` (Layer B) | ~2 / ~1 | Table 2 |
+| `lsf_kc50_combination` (Layer B) | ~2 / ~1 | Table 2 |
 | Transit chain, kill function, Eq 4i | n/a | Eqs 3a-3e (single agent), 4a-4i (combination) |
 | `lcl_dox`, `lvc_dox`, `lq_dox`, `lvp_dox`, `lq2_dox`, `lvp2_dox` | 53.3 L/h, 17.7 L, 58.7 L/h, 1830 L, 21.8 L/h, 71.6 L | Companion Sci Rep Table 2 (top) |
 | `lkel_dexrazoxane`, `lk12_dexrazoxane`, `lk21_dexrazoxane`, `lvc_dexrazoxane` | 1, 1, 1 1/h, 14.6 L | Companion Sci Rep Table 2 (bottom) |
@@ -122,8 +122,8 @@ concentrations onto percent viability at the 72 h endpoint. The two
 concentrations enter as covariates.
 
 ```{r layerA-grid}
-static_predict <- function(model, dox, dex, psi = NULL) {
-  if (!is.null(psi)) model <- rxode2::ini(model, lpsi = log(psi))
+static_predict <- function(model, dox, dex, sf_kc50_combination = NULL) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
   ev <- data.frame(
     id = seq_along(dox), time = 0, evid = 0, amt = NA_real_,
     CONC_DOXORUBICIN = dox, CONC_DEXRAZOXANE = dex
@@ -156,7 +156,7 @@ gateA1 <- lapply(names(mA), function(k) {
   tibble(
     `Cell line` = cell_label[[k]],
     `IC50 (uM)` = ic50,
-    Predicted   = static_predict(mA[[k]], ic50, 0, psi = 1),
+    Predicted   = static_predict(mA[[k]], ic50, 0, sf_kc50_combination = 1),
     Expected    = 100 * (1 - imax / 2)
   )
 }) |> bind_rows() |> mutate(`Abs. difference` = abs(Predicted - Expected))
@@ -177,7 +177,7 @@ dox_lv <- c(0.005, 0.01, 0.05, 0.1, 0.5, 1)
 dex_lv <- c(6.25, 12.5, 25, 50, 100, 200)
 surf <- expand_grid(cell = names(mA), dox = dox_lv, dex = dex_lv) |>
   group_by(cell) |>
-  mutate(viability = static_predict(mA[[cur_group()$cell]], dox, dex, psi = 1)) |>
+  mutate(viability = static_predict(mA[[cur_group()$cell]], dox, dex, sf_kc50_combination = 1)) |>
   ungroup() |>
   mutate(`Cell line` = cell_label[cell])
 
@@ -194,7 +194,7 @@ ggplot(surf, aes(factor(dox), viability, colour = factor(dex), group = factor(de
 ```{r layerA-psi}
 psiA <- tibble(
   `Cell line`  = unname(cell_label[names(mA)]),
-  psi          = vapply(mA, function(m) exp(m$theta[["lpsi"]]), numeric(1)),
+  sf_kc50_combination          = vapply(mA, function(m) exp(m$theta[["lsf_kc50_combination"]]), numeric(1)),
   Interpretation = c("modestly antagonistic", "modestly synergistic")
 )
 knitr::kable(psiA, digits = 3,
@@ -204,8 +204,8 @@ knitr::kable(psiA, digits = 3,
 # Layer B: cellular PD time course
 
 ```{r layerB-helper}
-run_B <- function(model, dox = 0, dex = 0, psi = NULL, tmax = 96, by = 2) {
-  if (!is.null(psi)) model <- rxode2::ini(model, lpsi = log(psi))
+run_B <- function(model, dox = 0, dex = 0, sf_kc50_combination = NULL, tmax = 96, by = 2) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
   ev <- rxode2::et(amt = dox, cmt = "conc_dox") |>
     rxode2::et(amt = dex, cmt = "conc_dexrazoxane") |>
     rxode2::et(seq(0, tmax, by = by))
@@ -240,7 +240,7 @@ stimulus is genuinely constant.
 
 ```{r gateB2}
 gateB2 <- lapply(names(mB), function(k) {
-  m <- rxode2::ini(mB[[k]], lkdeg_dox = log(1e-8), lpsi = log(1))
+  m <- rxode2::ini(mB[[k]], lkdeg_dox = log(1e-8), lsf_kc50_combination = log(1))
   s <- run_B(m, dox = 1, tmax = 3000, by = 10)
   kmax <- exp(m$theta[["lkmax_dox"]]); kc50 <- exp(m$theta[["lkc50_dox"]])
   tibble(`Cell line` = cell_label[[k]],
@@ -269,7 +269,7 @@ single <- bind_rows(
     run_B(mB[[cell]],
           dox = if (drug == "DOX") conc else 0,
           dex = if (drug == "DEX") conc else 0,
-          psi = 1) |> select(time, viability)
+          sf_kc50_combination = 1) |> select(time, viability)
   )) |>
   ungroup() |> tidyr::unnest(sim) |>
   mutate(`Cell line` = cell_label[cell])
@@ -300,8 +300,8 @@ combo <- expand_grid(cell = names(mB), dox = c(0.05, 0.5), dex = c(25, 100)) |>
   rowwise() |>
   mutate(
     Combination = list(run_B(mB[[cell]], dox = dox, dex = dex) |> select(time, viability)),
-    `DOX alone` = list(run_B(mB[[cell]], dox = dox, psi = 1) |> select(time, viability)),
-    `DEX alone` = list(run_B(mB[[cell]], dex = dex, psi = 1) |> select(time, viability))
+    `DOX alone` = list(run_B(mB[[cell]], dox = dox, sf_kc50_combination = 1) |> select(time, viability)),
+    `DEX alone` = list(run_B(mB[[cell]], dex = dex, sf_kc50_combination = 1) |> select(time, viability))
   ) |>
   ungroup() |>
   pivot_longer(c(Combination, `DOX alone`, `DEX alone`), names_to = "arm", values_to = "sim") |>
@@ -480,7 +480,7 @@ ggplot(auec_tab, aes(factor(Fac2), `Ratio combo/alone`)) +
 | Gate | Scope | Result |
 |---|---|---|
 | A1 | Eq 2 collapses to Eq 1 at the published IC50 | PASS (agreement < 1e-6 %) |
-| A2 | Layer A `psi` direction (antagonistic JIMT-1, synergistic MDA-MB-468) | PASS |
+| A2 | Layer A `sf_kc50_combination` direction (antagonistic JIMT-1, synergistic MDA-MB-468) | PASS |
 | B1 | Untreated control equals `100*exp(kg*t)` | PASS (relative error < 1e-4) |
 | B2 | Transit chain converges on the Hill kill rate | PASS (relative difference < 1%) |
 | C1 | PKNCA `AUCinf` equals `Dose/CL` for both drugs | PASS (< 2%) |
@@ -502,16 +502,16 @@ ggplot(auec_tab, aes(factor(Fac2), `Ratio combo/alone`)) +
   in-vitro gate passes, so the discrepancy is specific to the JIMT-1 clinical
   extrapolation rather than to the extraction. Nothing has been tuned; the
   models encode Eqs 4a-4i exactly as printed.
-- **`psi` is reported only to one significant figure.** Table 2 prints "~2"
+- **`sf_kc50_combination` is reported only to one significant figure.** Table 2 prints "~2"
   (JIMT-1) and "~1" (MDA-MB-468) despite %RSE values of 16.3 and 0.542. No more
   precise value exists in the paper or its supplement, so those printed values
   are encoded as-is.
 - **Single-agent arms correspond to `psi = 1`.** The paper fits single agents
   with Eqs 3a-3e, which carry no interaction term, and combinations with Eqs
-  4a-4i. The packaged models encode the combination form; setting `lpsi` to
+  4a-4i. The packaged models encode the combination form; setting `lsf_kc50_combination` to
   `log(1)` recovers the single-agent equations exactly. This vignette does so
   wherever it plots a single-agent arm. Encoding it this way is what keeps
-  `psi` and `SC50,DOX` separately identifiable, as their distinct %RSEs in
+  `sf_kc50_combination` and `SC50,DOX` separately identifiable, as their distinct %RSEs in
   Table 2 confirm.
 - **Eq 2 Hill coefficients are not reported.** `gamma_A` and `gamma_B` appear in
   Eq 2 but in no table. Because the single-agent parameters fed into Eq 2 were

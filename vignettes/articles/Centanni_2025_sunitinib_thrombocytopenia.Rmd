@@ -110,7 +110,7 @@ systematic scale/unit error in the typesetting of Table S2 rather than
 with three independent estimation results. For comparison, the
 corrected `Emax` of 0.497 sits essentially on top of the sibling ANC
 model's `Emax` of 0.520 (Hansson 2013 Table 2), and the corrected
-`gamma` of 0.0923 is the same order as that model's `gamma` of 0.362.
+`pow_feedback` of 0.0923 is the same order as that model's `pow_feedback` of 0.362.
 
 This is described as a suspected erratum in the source, **not** as an
 error by the authors: the printed values are internally identifiable as
@@ -155,10 +155,10 @@ falsification <- tibble::tibble(
   ),
   platelets_wk26 = c(
     solve_variant(),
-    solve_variant(lgamma = log(92.3)),
+    solve_variant(lpow_feedback = log(92.3)),
     solve_variant(lemax  = log(497)),
     solve_variant(lec50  = log(0.0103)),
-    solve_variant(lemax = log(497), lec50 = log(0.0103), lgamma = log(92.3))
+    solve_variant(lemax = log(497), lec50 = log(0.0103), lpow_feedback = log(92.3))
   )
 ) |>
   # formatC, not kable(digits=), so that 2e-25 does not print as 0.000
@@ -223,7 +223,7 @@ sunitinib AUC as the Emax driver in place of `sVEGFR-3 REL`.
 
 The IIV back-transformation follows the Table S2 footnote, which defines
 the reported CV as `sqrt(exp(omega^2) - 1)`, so
-`omega^2 = log(CV^2 + 1)`. `Emax` and `gamma` are reported with "-" in
+`omega^2 = log(CV^2 + 1)`. `Emax` and `pow_feedback` are reported with "-" in
 the IIV column and carry no eta. Table S2 reports no correlations, so
 the omega matrix is diagonal (unlike the sibling ANC model, where
 Hansson 2013 reported a 90% ANC0-Emax correlation).
@@ -237,7 +237,7 @@ Hansson 2013 reported a 90% ANC0-Emax correlation).
 | `auc` | mg*h/L | `DOSE / CLI` = mg / (L/h) |
 | `ec50` | mg*h/L | same scale as `auc`, so `edrug` is unitless |
 | `emax` | unitless | fraction of proliferation inhibited |
-| `gamma` | unitless | exponent on the unitless ratio `circ0 / circ` |
+| `pow_feedback` | unitless | exponent on the unitless ratio `circ0 / circ` |
 | `mtt` | h | `ktr = 6 / mtt` therefore has units 1/h |
 | `prol`, `transit1..5`, `circ` | 10^9 cells/L | `d/dt(state)` = (1/h) * (10^9 cells/L), consistent |
 
@@ -307,7 +307,7 @@ form independent of `MTT` and of the number of transit compartments:
 `circ_ss / Circ0 = (1 - edrug)^(1 / gamma)`
 
 This is the strongest single gate in the vignette: it pins `Circ0`,
-`Emax`, `EC50`, `gamma` and the feedback structure simultaneously
+`Emax`, `EC50`, `pow_feedback` and the feedback structure simultaneously
 against a value the solver never sees.
 
 ```{r ss-closed-form}
@@ -817,7 +817,7 @@ Reading the table:
 # Assumptions and deviations
 
 * **Suspected factor-of-1000 scale erratum in Table S2 (three
-  parameters).** `Emax` is encoded as 0.497 (printed 497), `gamma` as
+  parameters).** `Emax` is encoded as 0.497 (printed 497), `pow_feedback` as
   0.0923 (printed 92.3), and `EC50` as 10.3 mg*h/L (printed 10300
   ng*h/L, read as 10300 ng*h/mL). See the Errata section for the full
   evidence and the executed falsification table. Encoded per the

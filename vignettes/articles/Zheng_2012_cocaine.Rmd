@@ -73,8 +73,8 @@ entry; they are collected here for review.
 | `conc_enz` = `[E]` (fixed) | 0.035 uM | Results "Model parameters" (ref 51) |
 | `Vp` = `vc` | 11.89 L | Results "Model parameters" (fitted) |
 | `Vb` = `v_brain_striatum` | 0.3292 L | Results "Model parameters" (fitted) |
-| `Kpb` = `kpb` | 0.01898 /min | Results "Model parameters" (fitted) |
-| `Kbp` = `kbp` | 0.01780 /min | Results "Model parameters" (fitted) |
+| `Kpb` = `k_central_brain_striatum` | 0.01898 /min | Results "Model parameters" (fitted) |
+| `Kbp` = `k_brain_striatum_central` | 0.01780 /min | Results "Model parameters" (fitted) |
 | `d/dt(central)` (Eq. 1) | n/a | Methods "Theoretical model", Eq. 1 |
 | `d/dt(brain_striatum)` (Eq. 2) | n/a | Methods "Theoretical model", Eq. 2 |
 | base-case `x1(0)` | 3.1e-3 uM | Table S1 (~11 ug `[11C]`cocaine / Vp) |
@@ -331,9 +331,9 @@ auc1 <- sum(diff(s_r$time) *
 auc2 <- sum(diff(s_r$time) *
               (utils::head(s_r$Cbrain_striatum, -1) +
                  utils::tail(s_r$Cbrain_striatum, -1)) / 2)
-kpb <- 0.01898; kbp <- 0.01780
-c(auc_ratio = auc2 / auc1, kpb_over_kbp = kpb / kbp)
-stopifnot(abs(auc2 / auc1 - kpb / kbp) < 0.02)
+k_central_brain_striatum <- 0.01898; k_brain_striatum_central <- 0.01780
+c(auc_ratio = auc2 / auc1, kpb_over_kbp = k_central_brain_striatum / k_brain_striatum_central)
+stopifnot(abs(auc2 / auc1 - k_central_brain_striatum / k_brain_striatum_central) < 0.02)
 ```
 
 # Assumptions and deviations

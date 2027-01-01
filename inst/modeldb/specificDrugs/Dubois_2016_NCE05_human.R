@@ -37,7 +37,7 @@ Dubois_2016_NCE05_human <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
-  paper_specific_parameters <- c("lbrr")
+  paper_specific_parameters <- c("lpow_rr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external NCE05 plasma-concentration covariate)",
@@ -129,10 +129,10 @@ Dubois_2016_NCE05_human <- function() {
     # is the QT at RR = 1 s (see vignette Errata on the Table I 'ms' RR
     # label).
     # ================================================================
-    lqtb <- log(378)
+    lrbase_qt <- log(378)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Healthy subjects NCE05: QTc0 = 378 ms (373-383)
 
-    lbrr <- log(0.26)
+    lpow_rr <- log(0.26)
     label("QT-RR correction exponent alpha (unitless)") # Table IV: alpha = 0.26 (0.23-0.31)
 
     lamp <- log(4.2)
@@ -152,8 +152,8 @@ Dubois_2016_NCE05_human <- function() {
     # system parameters give omega^2 = log(1 + (CV/100)^2), the
     # additive-eta slope gives variance (CV/100 * slope)^2).
     # ================================================================
-    etalqtb ~ 0.0027004 # Table IV BSV(QT0) = 5.2% -> log(1 + 0.052^2)
-    etalbrr ~ 0.0354637 # Table IV BSV(alpha) = 19% -> log(1 + 0.19^2)
+    etalrbase_qt ~ 0.0027004 # Table IV BSV(QT0) = 5.2% -> log(1 + 0.052^2)
+    etalpow_rr ~ 0.0354637 # Table IV BSV(alpha) = 19% -> log(1 + 0.19^2)
     etalamp ~ 0.0067015 # Table IV BSV(A) = 8.2% -> log(1 + 0.082^2)
     etaltacro ~ 0.0252778 # Table IV BSV(phi) = 16% -> log(1 + 0.16^2)
     etaslope ~ 3.70178e-06 # Table IV BSV(slope) = 37% -> (0.37 * 0.0052)^2
@@ -166,8 +166,8 @@ Dubois_2016_NCE05_human <- function() {
   })
 
   model({
-    qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr + etalbrr)
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt)
+    pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
     slope_i <- slope + etaslope
@@ -178,7 +178,7 @@ Dubois_2016_NCE05_human <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^brr +
+    qt <- rbase_qt * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_NCE05_NM
 

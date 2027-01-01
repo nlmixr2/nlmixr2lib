@@ -1,0 +1,16 @@
+names:
+- unconjugated
+role: Unconjugated (indirect) bilirubin, the haem-breakdown product taken up by the hepatocyte
+  and glucuronidated there to conjugated bilirubin (`conjugated`). Gives `central_unconjugated`
+  (plasma) and `liver_unconjugated` (hepatocyte) pools, the `lkm_unconjugated` OATP Michaelis
+  constant and the `Cc_unconjugated` plasma output. The same word marks a payload not attached
+  to its antibody (`plasma_unconjugated_mmae`).
+source_aliases:
+- alias: UB
+  note: '`UB`, `UBp`, `UBc` -- Levitt 2023 throughout (plasma and cell unconjugated bilirubin).'
+  from: bullet
+example_models: Levitt_2023_bilirubin.R
+notes: 'Paired with `conjugated`. Bilirubin is endogenous, so neither species is a "parent":
+  both carry a suffix and the model has no bare `central` / `Cc`.'
+gloss: canonical unconjugated-bilirubin suffix
+section: Metabolite / sibling-drug / payload suffixes

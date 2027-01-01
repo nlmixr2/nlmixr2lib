@@ -701,7 +701,7 @@ stopifnot(all(abs(cmax_tbl$ratio - 1) < 0.15))
 
 - **Six screened covariates are documented in prose, not as named entries.**
   ECMO status, uric acid, CKD-EPI eGFR, procalcitonin, arterial pH and platelet
-  count have no canonical entry in `inst/references/covariate-columns.md`. Since
+  count have no canonical entry in `data-raw/registers/covariates/`. Since
   none carries a point estimate and none appears in `model()`, no new canonical
   names were minted for them; they are listed in the Source trace section above.
 

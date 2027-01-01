@@ -73,6 +73,16 @@ vanLieshout_2026_bedaquiline <- function() {
     notes = "The model was not fitted to these trials: it is a forward prediction that combines the Svensson 2016 popPK model (335 patients with MDR-TB in the C208 and C209 trials) with a zebrafish-larva (Danio rerio, M. marinum infection, up to 5 days post-fertilization, 0-50 uM waterborne bedaquiline) exposure-response relationship. Only the baseline bacterial loads were estimated from the clinical data. The paper does not tabulate demographics of either trial; it used the study-mean covariates (7-day study) or individual covariates (14-day study)."
   )
 
+  paper_specific_parameters <- c(
+    "lalb_ss",
+    "lkrep_alb",
+    "bc_alb0",
+    "bc_alb_ss",
+    "f_emax_kg",
+    "f_emax_kg_late",
+    "t_emax_switch"
+  )
+
   ini({
     # Every value is a $THETA / $OMEGA / $SIGMA entry of the Supplementary
     # Materials NONMEM model code. All $THETA are FIX in that code, which is a
@@ -81,7 +91,7 @@ vanLieshout_2026_bedaquiline <- function() {
 
     # --- Absorption: two transit compartments then first-order absorption.
     lmat <- fixed(log(6 * 0.662045)); label("Mean absorption time, delay plus absorption (h)") # THETA(9) TVMAT = 0.662045, a fraction of 6 h: MAT = 6*expit(logit(TVMAT)) with IOV fixed to 0
-    fr <- fixed(0.466443); label("Fraction of the mean absorption time spent in the transit delay (unitless)") # THETA(10) FR
+    f_mat_transit <- fixed(0.466443); label("Fraction of the mean absorption time spent in the transit delay (unitless)") # THETA(10) FR
 
     # --- Bedaquiline and M2 disposition (apparent values, 70 kg, mg/L units).
     lcl <- fixed(log(2.61592)); label("Bedaquiline clearance CL/F (L/h)") # THETA(11)
@@ -95,15 +105,15 @@ vanLieshout_2026_bedaquiline <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability (unitless)") # model code F1 = 1*EXP(IOV_F+IIV_F)
 
     # --- Covariate effects.
-    e_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
-    e_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
-    e_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
-    e_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
-    e_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
-    e_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
+    cov_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
+    cov_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
+    cov_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
+    cov_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
+    cov_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
+    cov_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
 
     # --- Serum albumin trajectory (logistic return to steady state).
-    lalb0 <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
+    lrbase_alb <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
     lalb_ss <- fixed(log(4.04068)); label("Typical steady-state serum albumin (g/dL)") # THETA(2) Xss
     lkrep_alb <- fixed(log(0.03399109)); label("Rate constant of albumin return to steady state (1/week)") # THETA(3)
     bc_alb0 <- fixed(-2.43936); label("Box-Cox shape of the IIV on starting albumin (unitless)") # THETA(4)
@@ -123,7 +133,7 @@ vanLieshout_2026_bedaquiline <- function() {
     # --- Between-subject variability (variances). Between-occasion
     # variability on F and MAT is 0 FIX in the model code ('inter-occasion
     # variability was omitted', Methods).
-    etalalb0 + etalalb_ss + etalkrep_alb ~ c(
+    etalrbase_alb + etalalb_ss + etalkrep_alb ~ c(
       0.0253964,
       0.00787165, 0.00965573,
       -0.0831085, 0.00887115, 0.979314
@@ -149,31 +159,31 @@ vanLieshout_2026_bedaquiline <- function() {
     # 1/week converted to 1/h by 7*24; the closed form below is the exact
     # solution, with t = 0 at the start of treatment. X0 and Xss carry
     # Box-Cox-transformed log-normal IIV.
-    bcx_alb0 <- ((exp(etalalb0))^bc_alb0 - 1) / bc_alb0
+    bcx_alb0 <- ((exp(etalrbase_alb))^bc_alb0 - 1) / bc_alb0
     bcx_alb_ss <- ((exp(etalalb_ss))^bc_alb_ss - 1) / bc_alb_ss
-    alb0 <- exp(lalb0 + bcx_alb0)
+    rbase_alb <- exp(lrbase_alb + bcx_alb0)
     alb_ss <- exp(lalb_ss + bcx_alb_ss)
     krep_alb <- exp(lkrep_alb + etalkrep_alb) / (7 * 24)
-    alb <- alb_ss / (1 + (alb_ss / alb0 - 1) * exp(-krep_alb * t))
+    alb <- alb_ss / (1 + (alb_ss / rbase_alb - 1) * exp(-krep_alb * t))
 
     # Albumin effects. alb_rel is relative to the subject's own steady state
     # (ALB_RELI); fu_rel is relative to the typical population steady state
     # (FURELIP = THETA(2)/A(8)) and enters only the observation volumes.
     alb_rel <- alb / alb_ss
-    cov_alb <- alb_rel^e_alb_cl
-    alb_fm_fac <- alb_rel^(-e_alb_cl)
-    cov_fu <- (exp(lalb_ss) / alb)^e_alb_vc
+    cov_alb <- alb_rel^cov_alb_cl
+    alb_fm_fac <- alb_rel^(-cov_alb_cl)
+    cov_fu <- (exp(lalb_ss) / alb)^cov_alb_vc
 
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl <- 1 + (32 - AGE) * e_age_cl
-    allcl <- (WT / 70)^e_wt_cl
-    allv <- (WT / 70)^e_wt_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl <- 1 + (32 - AGE) * cov_age_cl
+    allcl <- (WT / 70)^cov_wt_cl
+    allv <- (WT / 70)^cov_wt_vc
 
     # Absorption: MAT = delay (fraction fr, two transit compartments with rate
     # ktr) plus first-order absorption whose half-life is 1/3.3 of the rest.
     mat <- exp(lmat)
-    mtt <- mat * fr
-    ka <- log(2) / (mat * (1 - fr) / 3.3)
+    mtt <- mat * f_mat_transit
+    ka <- log(2) / (mat * (1 - f_mat_transit) / 3.3)
     ktr <- 2 / mtt
 
     cl <- exp(lcl + etalcl) * blackcl * agecl * allcl * cov_alb

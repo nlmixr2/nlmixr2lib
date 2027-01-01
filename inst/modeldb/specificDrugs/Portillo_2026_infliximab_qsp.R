@@ -114,6 +114,8 @@ Portillo_2026_infliximab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tnfr_total")
+
   ini({
     # ---- Infliximab disposition and binding (Table 1 & Appendix MATLAB) ------
     lkel <- fixed(log(3.5e-6)); label("Free infliximab clearance rate constant delta_a (1/s)") # Table 1 'delta_a' range [1.5, 5]e-6 s^-1 (Klotz 2007); Appendix MATLAB da = 3.5e-6
@@ -122,9 +124,9 @@ Portillo_2026_infliximab_qsp <- function() {
     kint <- fixed(8.5e-7); label("Infliximab-TNF-alpha complex clearance rate constant delta_c (1/s)") # Table 1 'delta_c' = 8.5e-7 s^-1 (Wagner 1998); Appendix MATLAB dc = 8.5e-7
 
     # ---- Endogenous TNF-alpha receptor kinetics (Table 1 & Appendix MATLAB) --
-    k1 <- fixed(1.7e7); label("TNF-alpha to cell-surface receptor association rate constant k1 (1/(M*s))") # Table 1 'k_1' = 1.7e7 M^-1 s^-1 (Grell 1998); Appendix MATLAB k1 = 1.7e7
-    k2 <- fixed(5.5e-4); label("TNF-alpha to cell-surface receptor dissociation rate constant k_-1 (1/s)") # Table 1 'k_-1' = 5.5e-4 s^-1 (Grell 1998); Appendix MATLAB k2 = 5.5e-4
-    rtot_tnfr <- fixed(1.5e-10); label("Maximum total cell-surface TNF-alpha receptor concentration Rtot (M)") # Table 1 'R_tot' = 1.5e-10 M (Imamura 1987); Appendix MATLAB Rtot = 1.5e-10
+    kon_tnfr <- fixed(1.7e7); label("TNF-alpha to cell-surface receptor association rate constant k1 (1/(M*s))") # Table 1 'k_1' = 1.7e7 M^-1 s^-1 (Grell 1998); Appendix MATLAB k1 = 1.7e7
+    koff_tnfr <- fixed(5.5e-4); label("TNF-alpha to cell-surface receptor dissociation rate constant k_-1 (1/s)") # Table 1 'k_-1' = 5.5e-4 s^-1 (Grell 1998); Appendix MATLAB k2 = 5.5e-4
+    tnfr_total <- fixed(1.5e-10); label("Maximum total cell-surface TNF-alpha receptor concentration Rtot (M)") # Table 1 'R_tot' = 1.5e-10 M (Imamura 1987); Appendix MATLAB Rtot = 1.5e-10
     kint_tnfr <- fixed(6e-4); label("Stimulated endocytosis rate constant of bound TNF-alpha receptors epsilon (1/s)") # Table 1 'epsilon' = 6e-4 s^-1 (Mosselmans 1988); Appendix MATLAB dr = 6e-4
 
     # ---- Initial conditions (Numerical experiments & Appendix MATLAB) --------
@@ -152,11 +154,11 @@ Portillo_2026_infliximab_qsp <- function() {
     # Note that free-TNF-alpha clearance delta_1 cancels after substituting
     # dynamic production omega_1 = epsilon * r * Rtot + delta_c * C + delta_1 * L
     # (Eq. 7) into Eq. (2), conserving target + rtot_tnfr * occ_tnfr + complex.
-    d/dt(target) <- kint_tnfr * occ_tnfr * rtot_tnfr + kint * complex -
-      k1 * rtot_tnfr * (1 - occ_tnfr) * target + k2 * rtot_tnfr * occ_tnfr -
+    d/dt(target) <- kint_tnfr * occ_tnfr * tnfr_total + kint * complex -
+      kon_tnfr * tnfr_total * (1 - occ_tnfr) * target + koff_tnfr * tnfr_total * occ_tnfr -
       kon * target * central + koff * complex
 
-    d/dt(occ_tnfr) <- k1 * (1 - occ_tnfr) * target - k2 * occ_tnfr -
+    d/dt(occ_tnfr) <- kon_tnfr * (1 - occ_tnfr) * target - koff_tnfr * occ_tnfr -
       kint_tnfr * occ_tnfr
 
     d/dt(central) <- -kon * target * central + koff * complex - kel * central
@@ -165,10 +167,10 @@ Portillo_2026_infliximab_qsp <- function() {
 
     # Observables
     Cc <- central
-    freeTnf <- target
-    boundReceptorFrac <- occ_tnfr
+    tnf_unbound <- target
+    receptorFrac_bound <- occ_tnfr
     tnfInfliximabComplex <- complex
-    totalTnfPool <- target + rtot_tnfr * occ_tnfr + complex
+    tnfPool_total <- target + tnfr_total * occ_tnfr + complex
 
     # Eq. (17): inverted Hill infliximab clearance rate evaluated at the
     # instantaneous free infliximab concentration (equals delta_a(A_min) when

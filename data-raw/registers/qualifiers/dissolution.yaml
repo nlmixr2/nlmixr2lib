@@ -1,0 +1,10 @@
+names:
+- dissolution
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: dissolution.'
+example_models:
+- Elias_2025_glimepiride_pbpk.R
+- Grzegorzewski_2022_dextromethorphan_pbpk.R
+- Nemitz_2026_dapagliflozin_pbpk.R
+gloss: process word
+section: Processes

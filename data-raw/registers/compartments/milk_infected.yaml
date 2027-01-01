@@ -1,0 +1,19 @@
+names:
+- milk_infected
+role: Milk physiological compartment representing the infected (mastitic) mammary gland
+  in a unilateral mastitis or split-udder lactation pharmacokinetic model, paired with
+  `milk_healthy` for the uninfected control gland. Extends the canonical `milk`
+  compartment when two mammary glands of the same animal are sampled and modelled
+  simultaneously. Holds the drug amount in the infected mammary gland milk (converted
+  to concentration via `Cmilk_infected <- milk_infected / v_milk_infected`). Matches
+  the `milk` entry in `conventions$specimenVocabulary`.
+source_aliases:
+- alias: Infected mammary gland
+  note: 'Lorenzutti 2021 Figure 1 (`Infected mammary gland`, `VIG`, `QIG`) and Table 2 (`QMI`, `VMI`).'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: Paired with `milk_healthy`, `lq_milk_infected`, and `lv_milk_infected`. Use bare
+  `milk` when a model carries only a single pooled milk compartment.
+gloss: canonical infected mammary gland milk compartment
+section: Lactation / mother-to-infant dyad namespace

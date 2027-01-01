@@ -67,7 +67,7 @@ drug except moxifloxacin, a P-glycoprotein substrate, whose PB is a separate sta
 with permeability-limited capillary transfer. Each file reports the total uninvolved-lung
 homogenate concentration (`c_lung`, the volume-weighted mean of PB, EW and IW, Table S1) and,
 where the paper models them, `c_lesion` and `c_caseum`. The human files also report the
-unbound concentrations of Figure 4 (`cu_plasma`, `cu_ew`, `cu_lesion`, `cu_caseum`).
+unbound concentrations of Figure 4 (`Cc_unbound`, `c_lung_ew_unbound`, `c_lesion_unbound`, `c_caseum_unbound`).
 
 # Population
 
@@ -265,14 +265,14 @@ fig4 <- lapply(seq_len(nrow(fig4_runs)), function(i) {
   out <- solve_typical(fig4_runs$model[i], amt = fig4_runs$amt[i],
                        dose_times = 24 * (seq_len(fig4_runs$days[i]) - 1),
                        obs_times = seq(0, 24 * fig4_runs$days[i], by = 0.1))
-  cols <- intersect(c("cu_plasma", "cu_ew", "cu_lesion", "cu_caseum"), names(out))
+  cols <- intersect(c("Cc_unbound", "c_lung_ew_unbound", "c_lesion_unbound", "c_caseum_unbound"), names(out))
   out |>
     dplyr::select(time, dplyr::all_of(cols)) |>
     tidyr::pivot_longer(-time, names_to = "site", values_to = "conc") |>
     dplyr::mutate(drug = fig4_runs$drug[i])
 }) |>
   dplyr::bind_rows() |>
-  dplyr::mutate(site = factor(site, c("cu_plasma", "cu_ew", "cu_lesion", "cu_caseum"),
+  dplyr::mutate(site = factor(site, c("Cc_unbound", "c_lung_ew_unbound", "c_lesion_unbound", "c_caseum_unbound"),
                               c("Unbound plasma", "Unbound EW", "Unbound cellular lesion",
                                 "Unbound caseum")))
 ```
@@ -321,7 +321,7 @@ plasma curves are indistinguishable.
 Results state that at steady state the ratio of unbound EW to unbound cellular-lesion
 concentration equals the ratio of the lesion to EW non-ionised fractions: 1.3 for rifampicin
 and 0.3 for moxifloxacin. In the model this follows from equation (10), so the ratio of the
-solved `cu_ew` and `cu_lesion` late in the dosing interval checks it directly.
+solved `c_lung_ew_unbound` and `c_lesion_unbound` late in the dosing interval checks it directly.
 
 ```{r ionisation-ratio}
 ratio_tab <- lapply(c("Karakitsios_2024_rifampicin_human_fromRabbit_pbpk",

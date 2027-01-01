@@ -12,6 +12,7 @@ example_models:
 - Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
 - Dumortier_2025_secukinumab_psa_w16_pasi90.R
 - Dumortier_2025_secukinumab_psa_w52_pasi90.R
+- Soenen_2022_secukinumab_pasi90.R
 notes: See `prob_pasi75`. A directly fitted PASI90 model and a PASI75 model rescaled
   to PASI90 are different evidence and should be distinguished in any comparison.
 gloss: canonical PASI90 responder-rate output

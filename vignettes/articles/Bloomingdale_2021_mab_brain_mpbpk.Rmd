@@ -103,16 +103,16 @@ the structural equations and species parameters against the main text
 |-----------|-------|-------|-----|--------|-------|--------|
 | `lfcrn` (linear) | mol/L | `4.982e-5` | `4.982e-5` | `4.982e-5` | `4.982e-5` | MOESM1 `p.FcRn_Conc` (Table 1: `4.98e-5`) |
 | `lkdeg` (linear) | 1/h | `26.6` | `26.6` | `26.6` | `26.6` | Table 1; MOESM1 `p.Kdeg_IgG` |
-| `fr_tissue`, `fr_brain` | fraction | `0.715` | `0.715` | `0.715` | `0.715` | Table 1; MOESM1 `p.FR`, `p.BR_FR` |
+| `f_recycled_vascular_tissue`, `f_recycled_vascular_brain` | fraction | `0.715` | `0.715` | `0.715` | `0.715` | Table 1; MOESM1 `p.FR`, `p.BR_FR` |
 | `lkon_fcrn` (linear) | 1/(M*h) | `8.06e7` | `8.00e8` | `7.92e8` | `5.59e8` | Table 1; MOESM1 `p.FcRn_Kon` |
 | `lkoff_fcrn` (linear) | 1/h | `6.55` | `144` | `46.8` | `23.85` | MOESM1 `p.FcRn_Koff` (Table 1 human: `23.9`) |
 | `lkclup_t` (linear) | 1/h | `0.55` | `0.55` | `0.55` | `0.55` | Table 1; MOESM1 `p.kCLUP` |
 | `lkclup_b` (linear) | 1/h | `0.03047` | `0.03047` | `0.03047` | `0.03047` | MOESM1 `p.BR_kCLUP` (Table 1 prints `0.0195`; see Errata) |
 | `f_bbb` | fraction | `0.861111` | `0.0155/0.018` | `0.9091` | `17/18.7` | MOESM1 `p.BR_BBB_BCSFB_FR` (Table 1: `0.861`, `0.909`) |
-| `sigma_bbb` | unitless | `1` | `1` | `1` | `1` | Table 1; MOESM1 `p.BR_BBB_RC` |
-| `sigma_bcsfb` | unitless | `0.9974` | `0.9974` | `0.9974` | `0.9974` | MOESM1 `p.BR_BCSFB_RC` & Results p. 865 (Table 1: `0.9973`) |
-| `sigma_tv` | unitless | `0.9171632954` | `0.9211720935` | `0.9238692728` | `0.9233374942` | MOESM1 `p.tissue_RC_vascular` (Table 1: 4 s.f.) |
-| `sigma_tl`, `sigma_isf`, `sigma_csf` | unitless | `0.2` | `0.2` | `0.2` | `0.2` | Table 1; MOESM1 `p.tissue_RC_lymph`, `p.BR_ISF_RC`, `p.BR_SAS_RC` |
+| `reflection_vascular_bbb` | unitless | `1` | `1` | `1` | `1` | Table 1; MOESM1 `p.BR_BBB_RC` |
+| `reflection_vascular_bcsfb` | unitless | `0.9974` | `0.9974` | `0.9974` | `0.9974` | MOESM1 `p.BR_BCSFB_RC` & Results p. 865 (Table 1: `0.9973`) |
+| `reflection_vascular_tissue` | unitless | `0.9171632954` | `0.9211720935` | `0.9238692728` | `0.9233374942` | MOESM1 `p.tissue_RC_vascular` (Table 1: 4 s.f.) |
+| `reflection_lymph_tissue`, `reflection_glymphatic_brain_isf`, `reflection_glymphatic_csf` | unitless | `0.2` | `0.2` | `0.2` | `0.2` | Table 1; MOESM1 `p.tissue_RC_lymph`, `p.BR_ISF_RC`, `p.BR_SAS_RC` |
 | `v_plasma` | L | `0.00094435` | `0.00906015` | `0.186813` | `3.1258535` | MOESM1 `p.plasma_volume` (Table 1: 3 s.f.) |
 | `v_tissue_v` | L | `0.000806291476` | `0.0078874021` | `0.151241237` | `1.681410584` | MOESM1 `p.tissue_volume_vascular` (Table 1: 3 s.f.) |
 | `v_tissue_e` | L | `0.0001284511275` | `0.00131988003` | `0.028619835` | `0.335243725` | MOESM1 `p.tissue_volume_endosomal` (Table 1: 3 s.f.) |
@@ -241,9 +241,9 @@ across all four species and doses.
 ```{r conservation-check}
 fcrn_check <- sim_all |>
   dplyr::mutate(
-    tot_tissue = tissue_fcrn + tissue_endo_b,
-    tot_bbb    = bbb_fcrn + bbb_endo_b,
-    tot_bcsfb  = bcsfb_fcrn + bcsfb_endo_b
+    tot_tissue = tissue_fcrn + tissue_endosome_bound,
+    tot_bbb    = bbb_fcrn + bbb_endosome_bound,
+    tot_bcsfb  = bcsfb_fcrn + bcsfb_endosome_bound
   ) |>
   dplyr::group_by(species, dose_label) |>
   dplyr::summarise(
@@ -387,19 +387,19 @@ theta_base <- ui_human$theta
 sa_params <- tibble::tribble(
   ~param,       ~label,          ~is_log, ~cap1,
   "v_tissue_e", "VTe",           FALSE,   FALSE,
-  "sigma_tv",   "sigma_Tv",      FALSE,   TRUE,
-  "fr_tissue",  "FR",            FALSE,   TRUE,
+  "reflection_vascular_tissue",   "sigma_Tv",      FALSE,   TRUE,
+  "f_recycled_vascular_tissue",  "FR",            FALSE,   TRUE,
   "lkon_fcrn",  "kon_FcRn",      TRUE,    FALSE,
   "lkdeg",      "kdeg",          TRUE,    FALSE,
   "lkoff_fcrn", "koff_FcRn",     TRUE,    FALSE,
   "v_plasma",   "VP",            FALSE,   FALSE,
   "lkclup_t",   "kCLUPT",        TRUE,    FALSE,
-  "fr_brain",   "FRB",           FALSE,   TRUE,
+  "f_recycled_vascular_brain",   "FRB",           FALSE,   TRUE,
   "lkclup_b",   "kCLUPB",        TRUE,    FALSE,
   "q_brain_extracellular",     "QB_ECF",        FALSE,   FALSE,
   "q_brain_csf",     "QB_CSF",        FALSE,   FALSE,
-  "sigma_bcsfb","sigma_BCSFB",   FALSE,   TRUE,
-  "sigma_bbb",  "sigma_BBB",     FALSE,   TRUE
+  "reflection_vascular_bcsfb","sigma_BCSFB",   FALSE,   TRUE,
+  "reflection_vascular_bbb",  "sigma_BBB",     FALSE,   TRUE
 )
 
 sa_rows <- vector("list", nrow(sa_params))

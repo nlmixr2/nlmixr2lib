@@ -256,7 +256,7 @@ Jeong_2022_nafamostat <- function() {
     #    molecular weight 347.378 g/mol and multiply by 1000 for nM).
     # ------------------------------------------------------------------
     Cc <- 1000 * central / vc
-    Cu <- fu * Cc
+    Cc_unbound <- fu * Cc
     Clung <- kp_lung * Cc
     Cc ~ prop(propSd)
   })

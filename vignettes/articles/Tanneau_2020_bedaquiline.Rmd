@@ -82,16 +82,16 @@ str(ui$meta$population)
 | Probability of a positive sample (Emax) | n/a | Supplement Eq. A.4; NONMEM `P1 = MAX*N0/(N50 + N0)` |
 | Logistic MGIT growth, hazard proportional to bacteria | n/a | Supplement Eq. A.5-A.8; NONMEM `$DES` |
 | Inoculum capped at the tube carrying capacity | n/a | NONMEM `IF(N0.GT.NMAX) N0 = NMAX` |
-| `lmbl0` (N0) | 522 bacteria | Table 2 |
-| `e_ttp_mbl0` | -3.65 | Table 2 |
-| `lhl` (HL) | 0.90 week | Table 2 |
-| `etalhl` (IIV HL, variance) | 0.57 | Table 2 |
+| `lrbase_mbl` (N0) | 522 bacteria | Table 2 |
+| `cov_ttp_rbase_mbl` | -3.65 | Table 2 |
+| `lthalf_mbl` (HL) | 0.90 week | Table 2 |
+| `etalthalf_mbl` (IIV HL, variance) | 0.57 | Table 2 |
 | `boxcox_lhl` (Box-Cox shape) | 0.57 | Table 2 |
 | `lec50_bdq` (EC50) | 1.57 mg/L | Table 2 |
 | `emax_bdq` | 1 (fixed) | Methods, 'Exposure-response relationship evaluation' |
-| `e_prexdr_hl` | 0.216 | Table 2 (21.6%) |
-| `e_xdr_hl` | 0.856 | Table 2 (85.6%) |
-| `e_prior_antituberculosis_hl` | 0.276 | Table 2 (27.6%) |
+| `cov_prexdr_thalf_mbl` | 0.216 | Table 2 (21.6%) |
+| `cov_xdr_thalf_mbl` | 0.856 | Table 2 (85.6%) |
+| `cov_prior_antituberculosis_thalf_mbl` | 0.276 | Table 2 (27.6%) |
 | `etaiov_mbl_1` ... `etaiov_mbl_7` (IOV, variance) | 3.71 (fixed) | Table 2 |
 | `pmax_pos` | 0.969 (fixed) | Table 2 |
 | `b50_pos` | 0.5 (fixed) | Table 2 |
@@ -359,11 +359,11 @@ ggplot(typ, aes(time, mbl, colour = tb)) +
   )
 
 # Half-lives at 1.6 mg/L: 0.90 * (1 - 1.6/(1.57 + 1.6)) * (1 + effect)
-hl_typ <- typ |> group_by(tb) |> summarise(hl = first(hl))
+hl_typ <- typ |> group_by(tb) |> summarise(thalf_mbl = first(thalf_mbl))
 hl_expected <- 0.90 * (1 - 1.6 / (1.57 + 1.6)) * c(1, 1.216, 1.856)
-stopifnot(all(abs(hl_typ$hl - hl_expected) < 1e-8))
+stopifnot(all(abs(hl_typ$thalf_mbl - hl_expected) < 1e-8))
 hl_typ |>
-  dplyr::rename("TB type" = tb, "Half-life (weeks)" = hl) |>
+  dplyr::rename("TB type" = tb, "Half-life (weeks)" = thalf_mbl) |>
   knitr::kable(digits = 3, caption = "Typical half-life (weeks) by TB type at CAV = 1.6 mg/L.")
 ```
 

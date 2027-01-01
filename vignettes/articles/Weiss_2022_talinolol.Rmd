@@ -1,0 +1,394 @@
+---
+title: "Talinolol complex absorption and the rifampicin interaction (Weiss 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Talinolol complex absorption and the rifampicin interaction (Weiss 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Weiss_2022_talinolol"))$reference`
+* Article: <https://doi.org/10.1007/s11095-022-03397-6>
+
+Weiss, D'Argenio and Siegmund re-analysed a repeated-dose drug-drug interaction
+study of the P-glycoprotein (P-gp) substrate talinolol with and without the P-gp
+inducer rifampicin. The disposition of talinolol was characterised by a linear
+three-compartment model fixed from a 30 mg intravenous fit, and the complex
+double-peak oral absorption was described by the **sum of two inverse-Gaussian
+(IG) input functions**, representing two intestinal absorption windows. This
+package ships the two parameter sets as separate models:
+
+* `Weiss_2022_talinolol` -- control (talinolol alone);
+* `Weiss_2022_talinolol_rifampicin` -- during rifampicin co-administration.
+
+```{r load-models}
+mod_ctrl <- rxode2::rxode(readModelDb("Weiss_2022_talinolol"))
+mod_rif <- rxode2::rxode(readModelDb("Weiss_2022_talinolol_rifampicin"))
+```
+
+# Population
+
+Eight healthy male volunteers (age 22-26 years, body weight 67-84 kg) received
+oral talinolol 100 mg once daily (07:00) for 14 days. From treatment day 9,
+rifampicin 600 mg/day (18:00) was co-administered for 9 days. Talinolol
+concentration-time curves were measured on treatment days 7 (control) and 14
+(with rifampicin); a 30 mg intravenous infusion over 30 min characterised
+disposition. One subject was excluded from the oral absorption analysis, so the
+reported population means are over seven subjects.
+
+# Model structure
+
+The absorption rate into the central compartment is (Weiss 2022, Eqs. 1-3)
+
+$$I(t) = D\,F\,\bigl[p\,f_1(t) + (1-p)\,f_2(t)\bigr],\qquad
+  f_i(t) = \sqrt{\frac{MT_i}{2\pi\,RD_i^2\,t^3}}\,
+           \exp\!\left(-\frac{(t-MT_i)^2}{2\,RD_i^2\,MT_i\,t}\right),$$
+
+a mixture of two IG densities with mean times $MT_i$ and relative dispersions
+$RD_i^2$, weighted by the fast-window fraction $p$ and scaled by dose $D$ and
+bioavailability $F$. The mean input time is $MIT = p\,MT_1 + (1-p)\,MT_2$.
+
+Because `rxode2` cannot sum an absorption density over the full dose history, the
+two windows are encoded as **two depot compartments released by the IG hazard**
+$h_i(t) = f_i(t)/S_i(t)$ (with $S_i$ the IG survivor, evaluated in closed form
+through the standard-normal CDF `phi()`). A depot that received a bolus holds
+$\text{dose}\cdot S_i(t)$, so its release rate $h_i\cdot\text{amount}$ reproduces
+the IG input $\text{dose}\cdot f_i(t)$ exactly for a single dose. Daily dosing
+leaves no overlap because absorption is essentially complete within ~10 h. The
+oral dose is entered into both depots; the per-depot bioavailability `f(depot1) =
+F*p` and `f(depot2) = F*(1-p)` performs the mixture split.
+
+## Source trace
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  tibble::tribble(
+    ~Quantity, ~`Control`, ~`With rifampicin`, ~Source,
+    "CL (mL/min)", "320", "420", "Table 1, 'CL'",
+    "Vc (L)", "15.6", "16.8", "Table 1, 'Vc'",
+    "CLp1 / Q1 (mL/min)", "892", "1337", "Table 1, 'CLp1'",
+    "Vp1 (L)", "87.8", "104", "Table 1, 'Vp1'",
+    "CLp2 / Q2 (mL/min)", "457", "408", "Table 1, 'CLp2'",
+    "Vp2 (L)", "188", "172.2*", "Table 1, 'Vp2' / 'Vss'",
+    "F (%)", "56.2", "48.4", "Table 1, 'F'",
+    "MIT (h)", "3.13", "3.93", "Table 1, 'MIT'",
+    "tmax,1 / Imax,1", "1.00 h / 12.1 mg/h", "0.82 h / 10.2 mg/h", "Table 1",
+    "tmax,2 / Imax,2", "3.47 h / 22.2 mg/h", "4.74 h / 20.2 mg/h", "Table 1",
+    "Residual s0, s1 (oral)", "2.1, 0.13", "4.6, 0.07", "Table 1 footnote a"
+  ),
+  caption = "Source trace. *Rifampicin Vp2 reconciled from Vss (see Assumptions and deviations)."
+)
+```
+
+The five IG absorption structural parameters ($MT_1, RD_1^2, MT_2, RD_2^2, p$)
+are **not tabulated**; Table 1 reports the derived quantities $MIT$, $t_{max,1}$,
+$I_{max,1}$, $t_{max,2}$, $I_{max,2}$ instead. They are recovered here by
+inverting Eqs. 1-3 exactly (five equations, five unknowns): the two local maxima
+of $I(t)$ at $(t_{max,i}, I_{max,i})$ and the $MIT$ identity. The sections below
+confirm the reconstructed input function reproduces all of the printed derived
+quantities.
+
+# Validation 1 -- the reconstructed input function reproduces Table 1
+
+A single 100 mg oral dose is given and the input rate $I(t)$ into the central
+compartment (model output `Irate`, mg/h) is simulated at the typical values.
+
+```{r input-rate, fig.cap = "Reconstructed talinolol input rate after a single 100 mg oral dose, control (black) and with rifampicin (red). Points mark the Table 1 peak coordinates."}
+single_dose <- function(mod) {
+  ev <- rxode2::et(amt = 100, cmt = "depot1", time = 0) |>
+    rxode2::et(amt = 100, cmt = "depot2", time = 0) |>
+    rxode2::et(seq(0, 12, by = 0.01))
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+}
+ir_ctrl <- single_dose(mod_ctrl)
+ir_rif <- single_dose(mod_rif)
+
+peaks <- tibble::tribble(
+  ~arm, ~t, ~I,
+  "control", 1.00, 12.1, "control", 3.47, 22.2,
+  "rifampicin", 0.82, 10.2, "rifampicin", 4.74, 20.2
+)
+
+dplyr::bind_rows(
+  dplyr::mutate(ir_ctrl, arm = "control"),
+  dplyr::mutate(ir_rif, arm = "rifampicin")
+) |>
+  ggplot(aes(time, Irate, colour = arm)) +
+  geom_line() +
+  geom_point(data = peaks, aes(t, I, colour = arm), inherit.aes = FALSE, size = 2) +
+  scale_colour_manual(values = c(control = "black", rifampicin = "red")) +
+  labs(x = "Time after dose (h)", y = "Input rate I(t) (mg/h)", colour = NULL)
+```
+
+```{r input-rate-gate}
+# Locate the two local maxima of the reconstructed input function and compare to
+# the printed (tmax, Imax). The back-solve is exact, so assert tightly.
+local_peaks <- function(sim) {
+  i <- which(diff(sign(diff(sim$Irate))) == -2) + 1
+  data.frame(t = sim$time[i], I = sim$Irate[i])
+}
+pk_ctrl <- local_peaks(ir_ctrl)
+pk_rif <- local_peaks(ir_rif)
+pk_ctrl
+pk_rif
+# Table 1 targets.
+stopifnot(nrow(pk_ctrl) == 2, nrow(pk_rif) == 2)
+stopifnot(
+  abs(pk_ctrl$t[1] - 1.00) < 0.05, abs(pk_ctrl$I[1] - 12.1) < 0.2,
+  abs(pk_ctrl$t[2] - 3.47) < 0.05, abs(pk_ctrl$I[2] - 22.2) < 0.2,
+  abs(pk_rif$t[1] - 0.82) < 0.05, abs(pk_rif$I[1] - 10.2) < 0.2,
+  abs(pk_rif$t[2] - 4.74) < 0.05, abs(pk_rif$I[2] - 20.2) < 0.2
+)
+```
+
+The two input-rate peaks fall on the printed Table 1 coordinates, and the
+rifampicin second peak is shifted ~1.3 h later (3.47 -> 4.74 h) -- the paper's
+central finding.
+
+# Validation 2 -- mean input time and absorbed fraction (Fig. 4)
+
+Integrating $I(t)$ gives the mean input time ($MIT = \int t\,I\,dt/\int I\,dt$)
+and the cumulative amount absorbed, whose plateau equals $D\,F$.
+
+```{r mit-and-cumabs, fig.cap = "Cumulative talinolol absorbed as a fraction of the 100 mg dose (replicates Fig. 4). Plateaus at F = 0.562 (control) and 0.484 (rifampicin)."}
+trap_cum <- function(t, y) c(0, cumsum(diff(t) * (head(y, -1) + tail(y, -1)) / 2))
+mit_of <- function(sim) {
+  num <- sum(diff(sim$time) * (head(sim$time * sim$Irate, -1) +
+    tail(sim$time * sim$Irate, -1)) / 2)
+  den <- sum(diff(sim$time) * (head(sim$Irate, -1) + tail(sim$Irate, -1)) / 2)
+  num / den
+}
+mit_ctrl <- mit_of(ir_ctrl)
+mit_rif <- mit_of(ir_rif)
+c(MIT_control = mit_ctrl, MIT_rifampicin = mit_rif)
+stopifnot(abs(mit_ctrl - 3.13) < 0.1, abs(mit_rif - 3.93) < 0.1)
+
+cum_ctrl <- trap_cum(ir_ctrl$time, ir_ctrl$Irate) / 100
+cum_rif <- trap_cum(ir_rif$time, ir_rif$Irate) / 100
+# Plateau equals F.
+stopifnot(abs(tail(cum_ctrl, 1) - 0.562) < 0.01, abs(tail(cum_rif, 1) - 0.484) < 0.01)
+
+dplyr::bind_rows(
+  data.frame(time = ir_ctrl$time, frac = cum_ctrl, arm = "control"),
+  data.frame(time = ir_rif$time, frac = cum_rif, arm = "rifampicin")
+) |>
+  dplyr::filter(time <= 10) |>
+  ggplot(aes(time, 100 * frac, colour = arm)) +
+  geom_line() +
+  scale_colour_manual(values = c(control = "black", rifampicin = "red")) +
+  labs(x = "Time after dose (h)", y = "Amount absorbed (% dose)", colour = NULL)
+```
+
+The shoulder near 2 h (~13-14% of dose from the fast window) and the delayed
+rise under rifampicin reproduce Fig. 4; the absorbed fraction is essentially
+unchanged (56% vs 48%), the paper's conclusion that rifampicin shifts the
+*timing* but not the *extent* of absorption.
+
+# Validation 3 -- multiple-dose concentration-time profile (Figs. 1, 3)
+
+Typical-value profiles over the 14-day regimen, shown around the day-7 (control)
+and day-14 (rifampicin) sampling.
+
+```{r multidose-typical}
+multi_dose <- function(mod, ndays = 14, grid = 0.1) {
+  k <- seq_len(ndays) - 1
+  doses <- dplyr::bind_rows(
+    data.frame(time = 24 * k, cmt = "depot1", amt = 100, evid = 1L),
+    data.frame(time = 24 * k, cmt = "depot2", amt = 100, evid = 1L)
+  )
+  obs <- data.frame(time = seq(0, 24 * ndays, by = grid), cmt = "central", amt = 0, evid = 0L)
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+}
+md_ctrl <- multi_dose(mod_ctrl)
+md_rif <- multi_dose(mod_rif)
+```
+
+```{r multidose-fig, fig.cap = "Typical-value talinolol concentration during multiple oral dosing. Control day-7 window (left) and rifampicin day-7 window (right) both show the characteristic double peak."}
+dplyr::bind_rows(
+  dplyr::mutate(md_ctrl, arm = "control"),
+  dplyr::mutate(md_rif, arm = "rifampicin")
+) |>
+  dplyr::filter(time >= 144, time <= 180) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free_x") +
+  labs(x = "Time (h)", y = "Talinolol (ng/mL)")
+```
+
+```{r doublepeak-gate}
+# Within a dosing interval the absorption produces two local concentration
+# maxima (the double peak). Count them in the day-7 interval [144, 168].
+interval_peaks <- function(sim) {
+  s <- sim[sim$time >= 144 & sim$time <= 168, ]
+  sum(diff(sign(diff(s$Cc))) == -2)
+}
+stopifnot(interval_peaks(md_ctrl) >= 2, interval_peaks(md_rif) >= 2)
+stopifnot(!anyNA(md_ctrl$Cc), !anyNA(md_rif$Cc))
+```
+
+# Validation 4 -- virtual cohort VPC and PKNCA
+
+Two arms of 150 virtual subjects take the 14-day regimen with all reported
+between-subject and residual variability. The day-7 interval is summarised as a
+visual predictive check and passed to PKNCA.
+
+```{r cohort}
+rxode2::rxSetSeed(20221001)
+n_arm <- 150L
+cohort_events <- function(ndays = 14, grid = 0.25, offset = 0L) {
+  k <- seq_len(ndays) - 1
+  doses <- dplyr::bind_rows(
+    data.frame(time = 24 * k, cmt = "depot1", amt = 100, evid = 1L),
+    data.frame(time = 24 * k, cmt = "depot2", amt = 100, evid = 1L)
+  )
+  obs <- data.frame(time = seq(0, 24 * ndays, by = grid), cmt = "central", amt = 0, evid = 0L)
+  dplyr::bind_rows(lapply(seq_len(n_arm), function(i) {
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(time, dplyr::desc(evid)) |>
+      dplyr::mutate(id = offset + i)
+  }))
+}
+sim_cohort <- function(mod, offset) {
+  rxode2::rxSolve(mod, cohort_events(offset = offset), returnType = "data.frame")
+}
+coh_ctrl <- dplyr::mutate(sim_cohort(mod_ctrl, 0L), arm = "control")
+coh_rif <- dplyr::mutate(sim_cohort(mod_rif, n_arm), arm = "rifampicin")
+cohort <- dplyr::bind_rows(coh_ctrl, coh_rif)
+stopifnot(!anyNA(cohort$Cc))
+stopifnot(all(cohort$Cc >= -1e-6 * max(cohort$Cc)))
+```
+
+```{r vpc, fig.cap = "Day-7 talinolol concentrations (median and 5th-95th percentiles of individual predictions). Compare with the visual predictive check in Fig. 3."}
+cohort |>
+  dplyr::filter(time >= 144, time <= 180) |>
+  dplyr::mutate(tad = time - 144) |>
+  dplyr::group_by(tad, arm) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(x = "Time after day-7 dose (h)", y = "Talinolol (ng/mL)")
+```
+
+The paper reports no plasma NCA table, so the PKNCA check is against the
+analytic steady-state identity $AUC_\tau = F\,D/CL$ built from the paper's own
+$F$ and $CL$. The day-7 interval is near steady state (terminal disposition is
+fast relative to the 24 h interval).
+
+```{r pknca}
+nca_one <- function(sim, arm_name) {
+  s <- sim |>
+    dplyr::filter(arm == arm_name, time >= 144, time <= 168) |>
+    dplyr::mutate(time = time - 144) |>
+    dplyr::select(id, time, Cc)
+  # Ensure a time-zero record per subject.
+  s <- dplyr::bind_rows(
+    s,
+    s |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = NA_real_)
+  ) |>
+    dplyr::arrange(id, time) |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(Cc = ifelse(is.na(Cc) & time == 0, dplyr::first(Cc[!is.na(Cc)]), Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::distinct(id, time, .keep_all = TRUE)
+  stopifnot(!anyNA(s$Cc))
+  conc_obj <- PKNCA::PKNCAconc(s, Cc ~ time | id)
+  dose_df <- data.frame(id = unique(s$id), time = 0, amt = 100)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | id)
+  intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax")) |>
+    dplyr::group_by(PPTESTCD) |>
+    dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+    dplyr::mutate(arm = arm_name)
+}
+nca <- dplyr::bind_rows(nca_one(cohort, "control"), nca_one(cohort, "rifampicin"))
+
+# Analytic steady-state AUCtau = F * Dose / CL (ng*h/mL), from Table 1.
+analytic <- tibble::tribble(
+  ~arm, ~F, ~CL_Lh,
+  "control", 0.562, 19.2,
+  "rifampicin", 0.484, 25.2
+) |>
+  dplyr::mutate(AUCtau_analytic = F * 100 / CL_Lh * 1000)
+
+comp <- nca |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(arm, AUCtau_sim = median) |>
+  dplyr::left_join(analytic, by = "arm") |>
+  dplyr::mutate(pct_diff = 100 * (AUCtau_sim - AUCtau_analytic) / AUCtau_analytic)
+knitr::kable(
+  comp |> dplyr::select(arm, AUCtau_sim, AUCtau_analytic, pct_diff),
+  digits = c(0, 0, 0, 1),
+  caption = "Simulated day-7 AUC0-24 (cohort median) vs the analytic steady-state AUCtau = F*Dose/CL (ng*h/mL)."
+)
+```
+
+```{r pknca-gate}
+# At steady state the interval AUC must approach F*Dose/CL. Day 7 is close to
+# but not exactly steady state, so allow a modest tolerance.
+stopifnot(all(abs(comp$pct_diff) < 15))
+```
+
+The simulated day-7 exposures agree with the analytic steady-state expectation,
+confirming that the IG-hazard absorption delivers the bioavailable fraction `F`
+into the fixed three-compartment disposition as intended.
+
+# Assumptions and deviations
+
+* **IG absorption parameters are back-solved, not tabulated.** Table 1 reports
+  the derived input-function quantities ($MIT$, $t_{max,1}$, $I_{max,1}$,
+  $t_{max,2}$, $I_{max,2}$) rather than the structural $MT_1, RD_1^2, MT_2,
+  RD_2^2, p$. The structural values were recovered by an exact five-equation
+  inversion of Eqs. 1-3; the reconstructed input function reproduces every
+  printed derived quantity (Validations 1-2).
+* **No inter-individual variability on the IG absorption parameters.** The
+  paper assumes log-normal variability on all six oral parameters ($F, MT_1,
+  RD_1^2, MT_2, RD_2^2, p$), but Table 1 reports the variability only on the
+  *derived* quantities ($MIT$, $t_{max}$, $I_{max}$), which are nonlinear
+  functions of several correlated structural parameters and cannot be uniquely
+  mapped back. Variability is therefore carried on the disposition parameters
+  and on $F$ (directly reported), and the IG structural parameters are
+  typical-value only. The cohort VPC is consequently somewhat under-dispersed in
+  the absorption phase relative to Fig. 3.
+* **Rifampicin Vp2 reconciled from Vss.** Table 1 prints a rifampicin peripheral
+  volume $Vp2 = 40.1$ L that is inconsistent with the printed steady-state
+  volume $Vss = 293$ L: for the three-compartment model $Vss = Vc + Vp1 + Vp2$
+  (confirmed exactly for the control column, $15.6 + 87.8 + 188 = 291.4 \approx
+  291$). The reconciled value $Vp2 = 293 - 16.8 - 104 = 172.2$ L is used,
+  because the paper presents $Vss$ as essentially unchanged by rifampicin
+  (291 -> 293) and a 78% fall in deep-tissue volume would contradict that and
+  was never discussed; the reconciled value also matches the rifampicin terminal
+  tail better than 40.1 L. The printed 40.1 L is treated as a typo.
+* **No residual IIV correlations.** Only diagonal variances (the 'Inter CV'
+  columns) are reported; off-diagonal correlations are not, so a diagonal
+  variance matrix is used.
+* **Bioavailability variability is log-normal, as in the paper.** With the
+  reported CVs (18% control, 28% rifampicin) extreme draws of $F$ can in
+  principle exceed 1; this is a property of the published log-normal assumption
+  and affects only the extreme VPC tails.
+
+# Errata
+
+* An author correction (6 Oct 2022) restored the correct supplementary
+  information (the ADAPT model code); it does not change any model parameter.
+```

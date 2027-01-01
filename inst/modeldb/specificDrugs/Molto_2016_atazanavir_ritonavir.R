@@ -8,7 +8,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     "1/h; RTV: N = 11, MTT = 0.522 h, ka = 1.21 1/h) feeding a depot,",
     "followed by first-order elimination from a one-compartment central.",
     "ATV apparent clearance is exponentially inhibited by RTV plasma",
-    "concentration: CL/F_ATV(t) = exp(lcl) * exp(-e_crtv_cl * C_RTV(t))",
+    "concentration: CL/F_ATV(t) = exp(lcl) * exp(-cov_crtv_cl * C_RTV(t))",
     "with the unboosted CL/F_ATV = 11.7 L/h and inhibition coefficient",
     "0.296 L/mg. This functional form reproduces the paper's reported",
     "~18% reduction in ATV CL at the cohort-mean RTV concentration of",
@@ -132,7 +132,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     # "Final model" paragraph; Results: "the one incorporating the
     #  inhibition of CL/F ATV by RTV according to an exponential model
     #  ... best described the data"):
-    #   CL/F_ATV(t) = exp(lcl) * exp(-e_crtv_cl * C_RTV(t))
+    #   CL/F_ATV(t) = exp(lcl) * exp(-cov_crtv_cl * C_RTV(t))
     # Reproduces ~17-18% reduction in ATV CL/F at the cohort-mean RTV
     # plasma concentration of 0.63 mg/L (Molto 2016 Results: "A mean
     # RTV plasma concentration of 0.63 mg/L predicted an 18% decrease
@@ -141,7 +141,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     # evaluates to 1 so the unboosted CL/F_ATV equals exp(lcl) = 11.7
     # L/h directly.
     # ===================================================================
-    e_crtv_cl <- 0.296
+    cov_crtv_cl <- 0.296
     label("Exponential inhibition coefficient of RTV plasma concentration on ATV CL/F (L/mg)") # Table 2 final theta_C(RTV),CL/F = 0.296 (RSE 3.5%)
 
     # ===================================================================
@@ -201,7 +201,7 @@ Molto_2016_atazanavir_ritonavir <- function() {
     ka      <- exp(lka  + etalka)
     mtt     <- exp(lmtt)
     ntr      <- exp(lntr)
-    cl      <- exp(lcl  + etalcl) * exp(-e_crtv_cl * crtv)
+    cl      <- exp(lcl  + etalcl) * exp(-cov_crtv_cl * crtv)
     vc      <- exp(lvc  + etalvc)
 
     # ---------------------------------------------------------------

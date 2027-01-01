@@ -67,12 +67,14 @@ Nguyen_2026_mrna1944_nhp <- function() {
     notes = "Fitted in NONMEM 7.4 (FOCE with interaction) to NHP data only; IIV and residual-error estimates are not reported, so the packaged model carries typical values only and a fixed zero residual error. The paper used this external-validation fit with the projection exponents to predict human exposure (Figure 7, Table 4)."
   )
 
+  paper_specific_parameters <- c("lktranslation")
+
   ini({
     # Table S5, NHP column. Units are per kg: each value is multiplied by
     # the 2.5 kg reference weight to give the per-animal parameter.
     lkel_mrna <- log(0.037)
     label("mRNA-LNP first-order elimination rate constant per kg of reference NHP (1/h/kg)") # Table S5, NHP k elimination,mRNA = 0.037 (15% RSE)
-    lksyn <- log(0.020)
+    lktranslation <- log(0.020)
     label("CHKV-24 translation rate per amount of mRNA-LNP per kg of reference NHP (1/h/kg)") # Table S5, NHP k translate = 0.020 (31% RSE)
     lcl <- log(0.079)
     label("CHKV-24 clearance per kg (mL/h/kg)") # Table S5, NHP CL Ab = 0.079 (21% RSE)
@@ -86,17 +88,17 @@ Nguyen_2026_mrna1944_nhp <- function() {
     # Single-species projection exponents (Results, Interspecies Translational
     # Mechanistic Modeling): averages of the Table 3 estimates, or standard
     # antibody values.
-    e_wt_kel_mrna <- fixed(-0.10)
+    cov_wt_kel_mrna <- fixed(-0.10)
     label("Single-species allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Results: -0.10, mean of Table 3 exponents
-    e_wt_ksyn <- fixed(0)
+    cov_wt_ktranslation <- fixed(0)
     label("Single-species allometric exponent on the translation rate, NHP-based projection (unitless)") # Results: no adjustment (exponent 0) for NHP-based projection
-    e_wt_cl <- fixed(0.80)
+    cov_wt_cl <- fixed(0.80)
     label("Single-species allometric exponent on CHKV-24 clearance (unitless)") # Results: 0.80, mean of Table 3 exponents
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Single-species allometric exponent on CHKV-24 central volume (unitless)") # Results: 1 for V1 and V2
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Single-species allometric exponent on CHKV-24 peripheral volume (unitless)") # Results: 1 for V1 and V2
-    e_wt_q <- fixed(0.65)
+    cov_wt_q <- fixed(0.65)
     label("Single-species allometric exponent on CHKV-24 intercompartmental clearance (unitless)") # Results: 0.65 for Q
 
     propSd <- fixed(0)
@@ -108,16 +110,16 @@ Nguyen_2026_mrna1944_nhp <- function() {
     # Pharmacokinetic Parameters).
     wt_ref <- 2.5
 
-    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * wt_ref * (WT / wt_ref)^e_wt_ksyn
-    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^e_wt_vc
-    vp <- exp(lvp) * wt_ref * (WT / wt_ref)^e_wt_vp
-    q <- exp(lq) * wt_ref * (WT / wt_ref)^e_wt_q
+    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^cov_wt_kel_mrna
+    ktranslation <- exp(lktranslation) * wt_ref * (WT / wt_ref)^cov_wt_ktranslation
+    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^cov_wt_vc
+    vp <- exp(lvp) * wt_ref * (WT / wt_ref)^cov_wt_vp
+    q <- exp(lq) * wt_ref * (WT / wt_ref)^cov_wt_q
 
     # Table 2, eqs 2-4. The mRNA-LNP is not consumed by translation.
     d/dt(lnp_mrna) <- -kel_mrna * lnp_mrna
-    d/dt(central) <- ksyn * lnp_mrna - cl * central / vc -
+    d/dt(central) <- ktranslation * lnp_mrna - cl * central / vc -
       q * (central / vc - peripheral1 / vp)
     d/dt(peripheral1) <- q * (central / vc - peripheral1 / vp)
 

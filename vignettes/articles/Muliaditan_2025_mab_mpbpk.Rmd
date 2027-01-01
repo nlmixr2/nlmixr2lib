@@ -103,7 +103,7 @@ parameter values for review.
 | `uTFR0_BBB` baseline luminal BBB TfR | 175 nM (RSE 34%) | Table 2 |
 | `uTFR0_BCSFB` baseline luminal BCSFB TfR | 0.256 nM (RSE 47%) | Table 2 |
 | `TfRtotn` neuronal TfR | 559 nM (FIXED, Chang 2022) | Table 2 |
-| `ktrans` BBB / BCSFB transcytosis | 6 h^-1 (FIXED, Chang 2022) | Table 2 |
+| `k_transcytosis` BBB / BCSFB transcytosis | 6 h^-1 (FIXED, Chang 2022) | Table 2 |
 | `kdeg_uTfRBBB` luminal BBB TfR degradation | 20 h^-1 (FIXED) | Table 2 |
 | `kdeg_uTfRBCSFB` luminal BCSFB TfR degradation | 20 h^-1 (FIXED) | Table 2 |
 | `Fraction POP1` | 0.437 (RSE 30%) | Table 2; mapped to `MIX_FAST_ELIM` canonical |

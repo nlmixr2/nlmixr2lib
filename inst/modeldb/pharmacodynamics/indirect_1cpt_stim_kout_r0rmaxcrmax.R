@@ -7,7 +7,7 @@ indirect_1cpt_stim_kout_r0rmaxcrmax <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ls1")
+  paper_specific_parameters <- c("lslope_effect_initial", "leffect_crmax")
 
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
@@ -20,8 +20,8 @@ indirect_1cpt_stim_kout_r0rmaxcrmax <- function() {
     lvc     <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
     lcl     <- 0.85 ; label("Clearance; Cl (vol_unit/time_unit)")
     lrbase     <- 0.2  ; label("Baseline response prior to drug administration; R0 (not stated)")
-    lrmax   <- log(0.6) ; label("Lowest response, reached when the concentration is CRmax; Rmax (not stated)")
-    ls1     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration; |S1| (not stated)")
+    leffect_crmax   <- log(0.6) ; label("Lowest response, reached when the concentration is CRmax; Rmax (not stated)")
+    lslope_effect_initial     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration; |S1| (not stated)")
     lemax   <- 0.56 ; label("Maximum stimulatory factor attributed to drug; Emax (unitless)")
     lcrmax  <- 0.67 ; label("Plasma concentration of drug at the time of maximal response; CRmax (conc_unit/vol_unit)")
     lfdepot <- 0.4  ; label("Bioavailability; F (fraction)")
@@ -32,8 +32,8 @@ indirect_1cpt_stim_kout_r0rmaxcrmax <- function() {
     vc     <- exp(lvc)
     cl     <- exp(lcl)
     rbase     <- exp(lrbase)
-    rmax   <- exp(lrmax)
-    s1     <- exp(ls1)
+    effect_crmax   <- exp(leffect_crmax)
+    slope_effect_initial     <- exp(lslope_effect_initial)
     emax   <- exp(lemax)
     crmax  <- exp(lcrmax)
     fdepot <- exp(lfdepot)
@@ -44,9 +44,9 @@ indirect_1cpt_stim_kout_r0rmaxcrmax <- function() {
     # when dR/dt = 0 at concentration CRmax:
     #   kin = kout*(1 + Emax*CRmax/(CRmax + EC50))*Rmax,
     # which gives EC50 below and needs R0/(1 + Emax) < Rmax < R0.
-    kin <- s1/emax
+    kin <- slope_effect_initial/emax
     kout <- kin/rbase
-    EC50 <- crmax*(rmax*(1+emax)-rbase)/(rbase-rmax)
+    EC50 <- crmax*(effect_crmax*(1+emax)-rbase)/(rbase-effect_crmax)
     
     d/dt(depot)      <- -ka*depot
     f(depot)         <- fdepot

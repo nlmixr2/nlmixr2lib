@@ -57,6 +57,8 @@ Chan_2022_vosoritide_agv_cmax <- function() {
     )
   )
 
+  paper_specific_compartments <- c("agvcfb")
+
   ini({
     # Chan 2022 Table 3 (sigmoid) Emax model parameter estimates, Cmax row.
     # The 95% CIs are symmetric on the natural scale (several EC50 CIs

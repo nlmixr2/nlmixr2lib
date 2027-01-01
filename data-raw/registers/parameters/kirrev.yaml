@@ -26,8 +26,13 @@ source_aliases:
     `Ide_2022_elotuzumab.R`, renamed from `lkint` 2026-12-01 (the first-order `kint`
     is complex internalisation).'
   from: bullet
+- alias: kk
+  note: '`kk` -- Snoussi 2018 Equations 1-2, LL37 killing rate of growing E. coli
+    (0.040 1/uM/min).'
+  from: bullet
 example_models:
 - Papasouliotis_2022_evobrutinib.R
 - Serkland_2026_ocrelizumab.R
+- Snoussi_2018_ll37.R
 gloss: canonical second-order irreversible drug-dependent loss rate constant
 section: Paper-named mechanistic parameters

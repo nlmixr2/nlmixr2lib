@@ -69,6 +69,8 @@ Hansson_2013_sunitinib_dbp <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 e85 Methods. The dBP model was fit with Methods-specified blood pressure observations assumed to occur in the morning ('The actual times of the day for blood pressure measurements were not available and were therefore assumed to occur in the morning for all observations')."
   )
 
+  paper_specific_parameters <- c("lmrt_dbp", "ldbp_slope")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PD parameters from Hansson 2013 e85 Table 2 'Blood pressure
@@ -78,14 +80,14 @@ Hansson_2013_sunitinib_dbp <- function() {
     # ------------------------------------------------------------------
 
     # Baseline dBP for actively treated subjects.
-    ldbp0          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects; Hansson 2013 Table 2 row 'dBP0' (mmHg)") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
+    lrbase_dbp          <- log(71.8); label("Baseline dBP for sunitinib-treated subjects; Hansson 2013 Table 2 row 'dBP0' (mmHg)") # Table 2 dBP0 = 71.8 mmHg (RSE 1.0%)
 
     # Multiplicative shift for placebo subjects: dBP0_placebo / dBP0 = 77.6 / 71.8 = 1.0808.
     # Encoded as an exponential effect on log(dBP0): log(77.6/71.8) = 0.0777.
-    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
+    cov_placebo_rbase_dbp <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
 
     # Mean residence time (= 1 / kout) in hours.
-    lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP; Hansson 2013 Table 2 row 'MRT (= 1/kout)' (h)") # Table 2 MRT = 361 h (RSE 17%)
+    lmrt_dbp           <- log(361);  label("Mean residence time MRT = 1/kout for dBP; Hansson 2013 Table 2 row 'MRT (= 1/kout)' (h)") # Table 2 MRT = 361 h (RSE 17%)
 
     # Linear slope from AUC to the production-rate stimulation factor.
     ldbp_slope     <- log(0.119); label("Linear slope factor dBP_slope linking sunitinib AUC to the Kin stimulation; Hansson 2013 Table 2 row 'dBP slope' (L/(mg*h))") # Table 2 dBP slope = 0.119 L/mg.h (RSE 9.4%)
@@ -96,12 +98,12 @@ Hansson_2013_sunitinib_dbp <- function() {
     # dBP0 and dBP_slope are reported as correlated 65% (Results section),
     # so cov(dBP0, dBP_slope) = 0.65 * sqrt(omega2_dBP0 * omega2_dBP_slope).
     # ------------------------------------------------------------------
-    etaldbp0 + etaldbp_slope ~ c(
+    etalrbase_dbp + etaldbp_slope ~ c(
       log(1 + 0.12^2),
       0.65 * sqrt(log(1 + 0.12^2) * log(1 + 0.65^2)),
       log(1 + 0.65^2)
     ) # Table 2 dBP0 CV=12%, dBP_slope CV=65%, corr=0.65
-    etalmrt ~ log(1 + 0.83^2)  # Table 2 MRT CV=83%
+    etalmrt_dbp ~ log(1 + 0.83^2)  # Table 2 MRT CV=83%
 
     # ------------------------------------------------------------------
     # Residual error from Hansson 2013 Table 2: combined additive
@@ -123,16 +125,16 @@ Hansson_2013_sunitinib_dbp <- function() {
     # the placebo dBP0 as a separately fitted typical value because placebo
     # patients had higher baseline dBP. PLACEBO = 1 -> dBP0 = 77.6;
     # PLACEBO = 0 -> dBP0 = 71.8.
-    dbp0      <- exp(ldbp0 + e_placebo_dbp0 * PLACEBO + etaldbp0)
-    mrt       <- exp(lmrt + etalmrt)
+    rbase_dbp      <- exp(lrbase_dbp + cov_placebo_rbase_dbp * PLACEBO + etalrbase_dbp)
+    mrt_dbp       <- exp(lmrt_dbp + etalmrt_dbp)
     dbp_slope <- exp(ldbp_slope + etaldbp_slope)
 
     # ---- 3. Indirect-response rate constants ----
     # kout = 1 / MRT; kin is derived as dBP0 * kout so that the drug-free
     # steady state of dBP equals dBP0 (Methods: 'dBP0 and kout ... were
     # estimated, and Kin was derived as dBP0 x kout').
-    kout <- 1 / mrt
-    kin  <- dbp0 * kout
+    kout <- 1 / mrt_dbp
+    kin  <- rbase_dbp * kout
 
     # ---- 4. Drug effect: linear stimulation of Kin ----
     # Methods: 'Sunitinib AUC was linked to the production rate (Kin) by a
@@ -142,7 +144,7 @@ Hansson_2013_sunitinib_dbp <- function() {
 
     # ---- 5. ODE ----
     d/dt(dbp) <- kin * drug_effect - kout * dbp
-    dbp(0)    <- dbp0
+    dbp(0)    <- rbase_dbp
 
     # ---- 6. Observation ----
     # Combined additive + proportional residual error (Table 2).

@@ -1,0 +1,9 @@
+names:
+- breast
+role: Breast tissue. Distinct from `milk`, which is the secreted fluid.
+example_models:
+- Bigonne_2025_bisphenolA_pbpk.R
+- Deferm_2025_lactation_physiology.R
+- Forder_2019_calcitriolQuantumDot_earlyIBC_mouse_pbpk.R
+gloss: 'place word: breast'
+section: Whole-organ and tissue places

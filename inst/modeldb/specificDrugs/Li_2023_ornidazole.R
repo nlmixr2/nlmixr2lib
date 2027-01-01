@@ -167,20 +167,20 @@ Li_2023_ornidazole <- function() {
     lcl <- log(1.89)
     label("Apparent clearance (L/h)")
     # Table 3: CL = 1.89 L/h (RSE 2.78%; bootstrap 1.78-2.00)
-    lcmpr <- log(0.58)
+    lratio_milk_plasma <- log(0.58)
     label("Milk-to-plasma concentration ratio (unitless)")
     # Table 3: MPRcon = 0.58 (RSE 8.63%; bootstrap 0.48-0.68)
 
-    e_tbili_cl <- -0.17
+    cov_tbili_cl <- -0.17
     label("Total bilirubin power exponent on CL (unitless)")
     # Table 3: theta_TBIL = -0.17 (RSE -31.99%); Equation 6 exponent
-    e_tpp_cmpr <- 1.37
+    cov_tpp_ratio_milk_plasma <- 1.37
     label("Time-postpartum power exponent on the milk-to-plasma ratio (unitless)")
     # Table 3: theta_PST = 1.37 (RSE 15.32%); Equation 5 exponent
 
     etalcl ~ 0.024
     # Table 3: omega^2_CL = 0.024 (variance; bootstrap 0.011-0.035)
-    etalcmpr ~ 0.327
+    etalratio_milk_plasma ~ 0.327
     # Table 3: omega^2_MPRcon = 0.327 (variance; bootstrap 0.189-0.449)
     # IIV on V is deliberately absent: Table 3 footnote reports it was omitted
     # from the model because of a large amount of shrinkage.
@@ -196,7 +196,7 @@ Li_2023_ornidazole <- function() {
   model({
     # Equation 6: CL = TVCL * (TBIL / MedianTBIL)^theta_TBIL.
     # MedianTBIL = 9.1 umol/L is the Table 1 population median.
-    cl <- exp(lcl + etalcl) * (TBILI / 9.1)^e_tbili_cl
+    cl <- exp(lcl + etalcl) * (TBILI / 9.1)^cov_tbili_cl
     vc <- exp(lvc)
 
     # Equation 5: MPRcon = TVMPRcon * (PST / MedianPST)^theta_PST.
@@ -207,7 +207,7 @@ Li_2023_ornidazole <- function() {
     # the Figure 4A median curve, the Figure 5A milk Cmax, and the Figure 5
     # safety gap); see the validation vignette Errata.
     tppHours <- TPP * 168
-    cmpr <- exp(lcmpr + etalcmpr) * (tppHours / 54)^e_tpp_cmpr
+    ratio_milk_plasma <- exp(lratio_milk_plasma + etalratio_milk_plasma) * (tppHours / 54)^cov_tpp_ratio_milk_plasma
 
     # Equations 2 and 4: dA/dt = -CL * C1 with C1 = A / V.
     d/dt(central) <- -(cl / vc) * central
@@ -215,7 +215,7 @@ Li_2023_ornidazole <- function() {
     # Equation 3: C2 = MPRcon * C1. Breast-milk concentration is an algebraic
     # observable, not a compartment -- the authors state the milk data were too
     # sparse to support a separate milk compartment (Discussion).
-    Cmilk <- cmpr * Cc
+    Cmilk <- ratio_milk_plasma * Cc
 
     Cc ~ prop(propSd)              # Table 3 sigma1, plasma
     Cmilk ~ prop(propSd_Cmilk)     # Table 3 sigma2, breast milk

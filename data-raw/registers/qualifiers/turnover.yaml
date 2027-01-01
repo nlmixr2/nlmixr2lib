@@ -1,0 +1,9 @@
+names:
+- turnover
+type_qualifier: process
+role: 'The process a rate, clearance or fraction refers to: turnover.'
+example_models:
+- Caruso_2020_eculizumab_qsp.R
+- Shmarov_2022_psoriasis_uvb_qsp.R
+gloss: process word
+section: Processes

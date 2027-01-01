@@ -63,23 +63,22 @@ Arav_2023_levodopa <- function() {
 
   paper_specific_parameters <- c(
     "dens_villi",
-    "dsi",
+    "dispersion_small_intestine",
     "dur_ge_lag",
     "fold_max",
     "hvilli_dist",
     "hvilli_prox",
-    "ldu",
-    "lje",
-    "lsi",
-    "phimax",
-    "rsi",
+    "duodenum_length",
+    "jejunum_length",
+    "length_small_intestine",
+    "radius_small_intestine",
     "rvilli",
     "tcecum_hv",
     "tcecum_patient",
     "trel_eccr",
     "tres_stomach_hv",
     "tres_stomach_patient",
-    "usi"
+    "velocity_small_intestine"
   )
 
   compartmentData <- list(
@@ -320,20 +319,20 @@ Arav_2023_levodopa <- function() {
     tres_stomach_patient <- 1.5; label("Gastric residence time of the controlled-release tablet, Parkinson's disease (h)") # Table 1 'Stomach residence time 1.5 h', Parkinsonian, 'See text'
 
     # Small intestine (Table 1 'Small intestine (SI)').
-    lsi <- fixed(282); label("Small-intestine length (cm)") # Table 1 'Length (L_SI) 282 cm' (ref 38)
-    rsi <- fixed(2.5); label("Small-intestine radius (cm)") # Table 1 'Radius (R_SI) 2.5 cm' (refs 16, 38)
-    usi <- fixed(94); label("Mean intestinal transit (convection) velocity (cm/h)") # Table 1 'Transit velocity (u) 94 cm h-1', transit time 3 h (ref 53)
-    dsi <- fixed(1800); label("Effective longitudinal dispersion (spread) coefficient (cm^2/h)") # Table 1 'Spread coefficient (SP_si) 1800 cm2 h-1' (ref 53)
+    length_small_intestine <- fixed(282); label("Small-intestine length (cm)") # Table 1 'Length (L_SI) 282 cm' (ref 38)
+    radius_small_intestine <- fixed(2.5); label("Small-intestine radius (cm)") # Table 1 'Radius (R_SI) 2.5 cm' (refs 16, 38)
+    velocity_small_intestine <- fixed(94); label("Mean intestinal transit (convection) velocity (cm/h)") # Table 1 'Transit velocity (u) 94 cm h-1', transit time 3 h (ref 53)
+    dispersion_small_intestine <- fixed(1800); label("Effective longitudinal dispersion (spread) coefficient (cm^2/h)") # Table 1 'Spread coefficient (SP_si) 1800 cm2 h-1' (ref 53)
     tcecum_hv <- fixed(5.5); label("Time after ingestion at which the terminal SI empties into the colon, healthy (h)") # Table 1 'SI emptying time 5.5 h', healthy, terminal residence 1.5 h (ref 29)
     tcecum_patient <- fixed(6); label("Time after ingestion at which the terminal SI empties into the colon, Parkinson's disease (h)") # Table 1 'SI emptying time 6 h', Parkinsonian, terminal residence 1.5 h (ref 29)
-    phimax <- fixed(5.868); label("Maximal LNAA transporter flux per unit amplified mucosal area (mg/h/cm^2)") # Table 1 'LNAA transport rate (phi_max) 5.868 mg h-1 cm-2' (ref 54)
+    vmax_lnaa <- fixed(5.868); label("Maximal LNAA transporter flux per unit amplified mucosal area (mg/h/cm^2)") # Table 1 'LNAA transport rate (phi_max) 5.868 mg h-1 cm-2' (ref 54)
     km_lnaa <- fixed(1.47); label("LNAA transporter Michaelis constant for levodopa (mg/cm^3)") # Table 1 'LNAA Km 1.47 mg cm-3', 7.5 mM (ref 26)
 
     # Surface amplification SA_SI(x) (Table 1 cites ref 16; supplementary
     # section 'Surface area of the SI'; the piecewise fold profile is the one
     # coded in the deposited LevodopaIntestine.C).
-    ldu <- fixed(20); label("Duodenum length; folds start at its midpoint (cm)") # Methods 'The Small Intestine': Duodenum 20 cm long; LevodopaIntestine.C SI_DuodenumLength
-    lje <- fixed(104); label("Jejunum length; the fold factor starts to decline at half this distance from the pylorus (cm)") # Methods 'The Small Intestine': Jejunum 104 cm long; LevodopaIntestine.C SI_JejunumLength
+    duodenum_length <- fixed(20); label("Duodenum length; folds start at its midpoint (cm)") # Methods 'The Small Intestine': Duodenum 20 cm long; LevodopaIntestine.C SI_DuodenumLength
+    jejunum_length <- fixed(104); label("Jejunum length; the fold factor starts to decline at half this distance from the pylorus (cm)") # Methods 'The Small Intestine': Jejunum 104 cm long; LevodopaIntestine.C SI_JejunumLength
     fold_max <- fixed(3); label("Surface amplification by the large folds where they are fully developed (unitless)") # Supplement 'Surface area of the SI': fold factor 3 decreasing to 1 at the distal ileum
     rvilli <- fixed(0.005); label("Villus radius (cm)") # Supplement: villus radius approximately 50 um
     hvilli_prox <- fixed(0.08); label("Villus height at the pylorus (cm)") # Supplement: villus height decreases linearly from 800 um (proximal)
@@ -367,11 +366,11 @@ Arav_2023_levodopa <- function() {
     trel <- trel_eccr * FORM_LEVODOPA_ENTERIC_CR
 
     # SI geometry: segment length, lumen cross-section and segment volume
-    dx <- lsi / 24
-    xsec <- pi * rsi^2
+    dx <- length_small_intestine / 24
+    xsec <- pi * radius_small_intestine^2
     vseg <- xsec * dx
-    fold_on <- ldu / 2
-    fold_off <- lje / 2
+    fold_on <- duodenum_length / 2
+    fold_off <- jejunum_length / 2
 
     # Tablet release, Eqs. 13 and 16. Release stops when the tablet leaves
     # the SI at the SI emptying time.
@@ -388,13 +387,13 @@ Arav_2023_levodopa <- function() {
     rel_st <- 0
     if (tt < tres_stomach) rel_st <- rel
     rel_si <- rel - rel_st
-    xtab <- usi * (tt - tres_stomach)
+    xtab <- velocity_small_intestine * (tt - tres_stomach)
     itab <- floor(xtab / dx) + 1
     if (itab > 24) itab <- 24
 
     # The ileocecal outflow (Eq. 8) is closed until the SI emptying time
     uout <- 0
-    if (tt >= tcecum) uout <- usi
+    if (tt >= tcecum) uout <- velocity_small_intestine
 
     # Surface amplification at each segment centre: fold factor (1 before
     # the mid-duodenum, fold_max to lje/2, then linear to 1 at the ileocecal
@@ -404,123 +403,123 @@ Arav_2023_levodopa <- function() {
     x1 <- 0.5 * dx
     fold1 <- 1
     if (x1 >= fold_on & x1 < fold_off) fold1 <- fold_max
-    if (x1 >= fold_off) fold1 <- fold_max - (fold_max - 1) * (x1 - fold_off) / (lsi - fold_off)
-    sa1 <- fold1 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x1 / lsi) * amp_microvilli
+    if (x1 >= fold_off) fold1 <- fold_max - (fold_max - 1) * (x1 - fold_off) / (length_small_intestine - fold_off)
+    sa1 <- fold1 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x1 / length_small_intestine) * amp_microvilli
     x2 <- 1.5 * dx
     fold2 <- 1
     if (x2 >= fold_on & x2 < fold_off) fold2 <- fold_max
-    if (x2 >= fold_off) fold2 <- fold_max - (fold_max - 1) * (x2 - fold_off) / (lsi - fold_off)
-    sa2 <- fold2 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x2 / lsi) * amp_microvilli
+    if (x2 >= fold_off) fold2 <- fold_max - (fold_max - 1) * (x2 - fold_off) / (length_small_intestine - fold_off)
+    sa2 <- fold2 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x2 / length_small_intestine) * amp_microvilli
     x3 <- 2.5 * dx
     fold3 <- 1
     if (x3 >= fold_on & x3 < fold_off) fold3 <- fold_max
-    if (x3 >= fold_off) fold3 <- fold_max - (fold_max - 1) * (x3 - fold_off) / (lsi - fold_off)
-    sa3 <- fold3 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x3 / lsi) * amp_microvilli
+    if (x3 >= fold_off) fold3 <- fold_max - (fold_max - 1) * (x3 - fold_off) / (length_small_intestine - fold_off)
+    sa3 <- fold3 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x3 / length_small_intestine) * amp_microvilli
     x4 <- 3.5 * dx
     fold4 <- 1
     if (x4 >= fold_on & x4 < fold_off) fold4 <- fold_max
-    if (x4 >= fold_off) fold4 <- fold_max - (fold_max - 1) * (x4 - fold_off) / (lsi - fold_off)
-    sa4 <- fold4 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x4 / lsi) * amp_microvilli
+    if (x4 >= fold_off) fold4 <- fold_max - (fold_max - 1) * (x4 - fold_off) / (length_small_intestine - fold_off)
+    sa4 <- fold4 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x4 / length_small_intestine) * amp_microvilli
     x5 <- 4.5 * dx
     fold5 <- 1
     if (x5 >= fold_on & x5 < fold_off) fold5 <- fold_max
-    if (x5 >= fold_off) fold5 <- fold_max - (fold_max - 1) * (x5 - fold_off) / (lsi - fold_off)
-    sa5 <- fold5 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x5 / lsi) * amp_microvilli
+    if (x5 >= fold_off) fold5 <- fold_max - (fold_max - 1) * (x5 - fold_off) / (length_small_intestine - fold_off)
+    sa5 <- fold5 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x5 / length_small_intestine) * amp_microvilli
     x6 <- 5.5 * dx
     fold6 <- 1
     if (x6 >= fold_on & x6 < fold_off) fold6 <- fold_max
-    if (x6 >= fold_off) fold6 <- fold_max - (fold_max - 1) * (x6 - fold_off) / (lsi - fold_off)
-    sa6 <- fold6 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x6 / lsi) * amp_microvilli
+    if (x6 >= fold_off) fold6 <- fold_max - (fold_max - 1) * (x6 - fold_off) / (length_small_intestine - fold_off)
+    sa6 <- fold6 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x6 / length_small_intestine) * amp_microvilli
     x7 <- 6.5 * dx
     fold7 <- 1
     if (x7 >= fold_on & x7 < fold_off) fold7 <- fold_max
-    if (x7 >= fold_off) fold7 <- fold_max - (fold_max - 1) * (x7 - fold_off) / (lsi - fold_off)
-    sa7 <- fold7 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x7 / lsi) * amp_microvilli
+    if (x7 >= fold_off) fold7 <- fold_max - (fold_max - 1) * (x7 - fold_off) / (length_small_intestine - fold_off)
+    sa7 <- fold7 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x7 / length_small_intestine) * amp_microvilli
     x8 <- 7.5 * dx
     fold8 <- 1
     if (x8 >= fold_on & x8 < fold_off) fold8 <- fold_max
-    if (x8 >= fold_off) fold8 <- fold_max - (fold_max - 1) * (x8 - fold_off) / (lsi - fold_off)
-    sa8 <- fold8 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x8 / lsi) * amp_microvilli
+    if (x8 >= fold_off) fold8 <- fold_max - (fold_max - 1) * (x8 - fold_off) / (length_small_intestine - fold_off)
+    sa8 <- fold8 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x8 / length_small_intestine) * amp_microvilli
     x9 <- 8.5 * dx
     fold9 <- 1
     if (x9 >= fold_on & x9 < fold_off) fold9 <- fold_max
-    if (x9 >= fold_off) fold9 <- fold_max - (fold_max - 1) * (x9 - fold_off) / (lsi - fold_off)
-    sa9 <- fold9 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x9 / lsi) * amp_microvilli
+    if (x9 >= fold_off) fold9 <- fold_max - (fold_max - 1) * (x9 - fold_off) / (length_small_intestine - fold_off)
+    sa9 <- fold9 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x9 / length_small_intestine) * amp_microvilli
     x10 <- 9.5 * dx
     fold10 <- 1
     if (x10 >= fold_on & x10 < fold_off) fold10 <- fold_max
-    if (x10 >= fold_off) fold10 <- fold_max - (fold_max - 1) * (x10 - fold_off) / (lsi - fold_off)
-    sa10 <- fold10 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x10 / lsi) * amp_microvilli
+    if (x10 >= fold_off) fold10 <- fold_max - (fold_max - 1) * (x10 - fold_off) / (length_small_intestine - fold_off)
+    sa10 <- fold10 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x10 / length_small_intestine) * amp_microvilli
     x11 <- 10.5 * dx
     fold11 <- 1
     if (x11 >= fold_on & x11 < fold_off) fold11 <- fold_max
-    if (x11 >= fold_off) fold11 <- fold_max - (fold_max - 1) * (x11 - fold_off) / (lsi - fold_off)
-    sa11 <- fold11 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x11 / lsi) * amp_microvilli
+    if (x11 >= fold_off) fold11 <- fold_max - (fold_max - 1) * (x11 - fold_off) / (length_small_intestine - fold_off)
+    sa11 <- fold11 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x11 / length_small_intestine) * amp_microvilli
     x12 <- 11.5 * dx
     fold12 <- 1
     if (x12 >= fold_on & x12 < fold_off) fold12 <- fold_max
-    if (x12 >= fold_off) fold12 <- fold_max - (fold_max - 1) * (x12 - fold_off) / (lsi - fold_off)
-    sa12 <- fold12 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x12 / lsi) * amp_microvilli
+    if (x12 >= fold_off) fold12 <- fold_max - (fold_max - 1) * (x12 - fold_off) / (length_small_intestine - fold_off)
+    sa12 <- fold12 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x12 / length_small_intestine) * amp_microvilli
     x13 <- 12.5 * dx
     fold13 <- 1
     if (x13 >= fold_on & x13 < fold_off) fold13 <- fold_max
-    if (x13 >= fold_off) fold13 <- fold_max - (fold_max - 1) * (x13 - fold_off) / (lsi - fold_off)
-    sa13 <- fold13 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x13 / lsi) * amp_microvilli
+    if (x13 >= fold_off) fold13 <- fold_max - (fold_max - 1) * (x13 - fold_off) / (length_small_intestine - fold_off)
+    sa13 <- fold13 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x13 / length_small_intestine) * amp_microvilli
     x14 <- 13.5 * dx
     fold14 <- 1
     if (x14 >= fold_on & x14 < fold_off) fold14 <- fold_max
-    if (x14 >= fold_off) fold14 <- fold_max - (fold_max - 1) * (x14 - fold_off) / (lsi - fold_off)
-    sa14 <- fold14 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x14 / lsi) * amp_microvilli
+    if (x14 >= fold_off) fold14 <- fold_max - (fold_max - 1) * (x14 - fold_off) / (length_small_intestine - fold_off)
+    sa14 <- fold14 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x14 / length_small_intestine) * amp_microvilli
     x15 <- 14.5 * dx
     fold15 <- 1
     if (x15 >= fold_on & x15 < fold_off) fold15 <- fold_max
-    if (x15 >= fold_off) fold15 <- fold_max - (fold_max - 1) * (x15 - fold_off) / (lsi - fold_off)
-    sa15 <- fold15 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x15 / lsi) * amp_microvilli
+    if (x15 >= fold_off) fold15 <- fold_max - (fold_max - 1) * (x15 - fold_off) / (length_small_intestine - fold_off)
+    sa15 <- fold15 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x15 / length_small_intestine) * amp_microvilli
     x16 <- 15.5 * dx
     fold16 <- 1
     if (x16 >= fold_on & x16 < fold_off) fold16 <- fold_max
-    if (x16 >= fold_off) fold16 <- fold_max - (fold_max - 1) * (x16 - fold_off) / (lsi - fold_off)
-    sa16 <- fold16 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x16 / lsi) * amp_microvilli
+    if (x16 >= fold_off) fold16 <- fold_max - (fold_max - 1) * (x16 - fold_off) / (length_small_intestine - fold_off)
+    sa16 <- fold16 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x16 / length_small_intestine) * amp_microvilli
     x17 <- 16.5 * dx
     fold17 <- 1
     if (x17 >= fold_on & x17 < fold_off) fold17 <- fold_max
-    if (x17 >= fold_off) fold17 <- fold_max - (fold_max - 1) * (x17 - fold_off) / (lsi - fold_off)
-    sa17 <- fold17 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x17 / lsi) * amp_microvilli
+    if (x17 >= fold_off) fold17 <- fold_max - (fold_max - 1) * (x17 - fold_off) / (length_small_intestine - fold_off)
+    sa17 <- fold17 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x17 / length_small_intestine) * amp_microvilli
     x18 <- 17.5 * dx
     fold18 <- 1
     if (x18 >= fold_on & x18 < fold_off) fold18 <- fold_max
-    if (x18 >= fold_off) fold18 <- fold_max - (fold_max - 1) * (x18 - fold_off) / (lsi - fold_off)
-    sa18 <- fold18 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x18 / lsi) * amp_microvilli
+    if (x18 >= fold_off) fold18 <- fold_max - (fold_max - 1) * (x18 - fold_off) / (length_small_intestine - fold_off)
+    sa18 <- fold18 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x18 / length_small_intestine) * amp_microvilli
     x19 <- 18.5 * dx
     fold19 <- 1
     if (x19 >= fold_on & x19 < fold_off) fold19 <- fold_max
-    if (x19 >= fold_off) fold19 <- fold_max - (fold_max - 1) * (x19 - fold_off) / (lsi - fold_off)
-    sa19 <- fold19 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x19 / lsi) * amp_microvilli
+    if (x19 >= fold_off) fold19 <- fold_max - (fold_max - 1) * (x19 - fold_off) / (length_small_intestine - fold_off)
+    sa19 <- fold19 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x19 / length_small_intestine) * amp_microvilli
     x20 <- 19.5 * dx
     fold20 <- 1
     if (x20 >= fold_on & x20 < fold_off) fold20 <- fold_max
-    if (x20 >= fold_off) fold20 <- fold_max - (fold_max - 1) * (x20 - fold_off) / (lsi - fold_off)
-    sa20 <- fold20 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x20 / lsi) * amp_microvilli
+    if (x20 >= fold_off) fold20 <- fold_max - (fold_max - 1) * (x20 - fold_off) / (length_small_intestine - fold_off)
+    sa20 <- fold20 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x20 / length_small_intestine) * amp_microvilli
     x21 <- 20.5 * dx
     fold21 <- 1
     if (x21 >= fold_on & x21 < fold_off) fold21 <- fold_max
-    if (x21 >= fold_off) fold21 <- fold_max - (fold_max - 1) * (x21 - fold_off) / (lsi - fold_off)
-    sa21 <- fold21 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x21 / lsi) * amp_microvilli
+    if (x21 >= fold_off) fold21 <- fold_max - (fold_max - 1) * (x21 - fold_off) / (length_small_intestine - fold_off)
+    sa21 <- fold21 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x21 / length_small_intestine) * amp_microvilli
     x22 <- 21.5 * dx
     fold22 <- 1
     if (x22 >= fold_on & x22 < fold_off) fold22 <- fold_max
-    if (x22 >= fold_off) fold22 <- fold_max - (fold_max - 1) * (x22 - fold_off) / (lsi - fold_off)
-    sa22 <- fold22 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x22 / lsi) * amp_microvilli
+    if (x22 >= fold_off) fold22 <- fold_max - (fold_max - 1) * (x22 - fold_off) / (length_small_intestine - fold_off)
+    sa22 <- fold22 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x22 / length_small_intestine) * amp_microvilli
     x23 <- 22.5 * dx
     fold23 <- 1
     if (x23 >= fold_on & x23 < fold_off) fold23 <- fold_max
-    if (x23 >= fold_off) fold23 <- fold_max - (fold_max - 1) * (x23 - fold_off) / (lsi - fold_off)
-    sa23 <- fold23 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x23 / lsi) * amp_microvilli
+    if (x23 >= fold_off) fold23 <- fold_max - (fold_max - 1) * (x23 - fold_off) / (length_small_intestine - fold_off)
+    sa23 <- fold23 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x23 / length_small_intestine) * amp_microvilli
     x24 <- 23.5 * dx
     fold24 <- 1
     if (x24 >= fold_on & x24 < fold_off) fold24 <- fold_max
-    if (x24 >= fold_off) fold24 <- fold_max - (fold_max - 1) * (x24 - fold_off) / (lsi - fold_off)
-    sa24 <- fold24 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x24 / lsi) * amp_microvilli
+    if (x24 >= fold_off) fold24 <- fold_max - (fold_max - 1) * (x24 - fold_off) / (length_small_intestine - fold_off)
+    sa24 <- fold24 * dens_villi * 2 * pi * rvilli * (rvilli + hvilli_prox - (hvilli_prox - hvilli_dist) * x24 / length_small_intestine) * amp_microvilli
 
     # Segment concentrations (mg/cm^3)
     c1 <- si1 / vseg
@@ -550,55 +549,55 @@ Arav_2023_levodopa <- function() {
 
     # Saturable LNAA uptake per segment, Eqs. 10-11 integrated over the
     # segment: (2 * SA / R) * phimax * C / (Km + C) * (pi * R^2 * dx)
-    upt1 <- 2 * pi * rsi * dx * sa1 * phimax * c1 / (km_lnaa + c1)
-    upt2 <- 2 * pi * rsi * dx * sa2 * phimax * c2 / (km_lnaa + c2)
-    upt3 <- 2 * pi * rsi * dx * sa3 * phimax * c3 / (km_lnaa + c3)
-    upt4 <- 2 * pi * rsi * dx * sa4 * phimax * c4 / (km_lnaa + c4)
-    upt5 <- 2 * pi * rsi * dx * sa5 * phimax * c5 / (km_lnaa + c5)
-    upt6 <- 2 * pi * rsi * dx * sa6 * phimax * c6 / (km_lnaa + c6)
-    upt7 <- 2 * pi * rsi * dx * sa7 * phimax * c7 / (km_lnaa + c7)
-    upt8 <- 2 * pi * rsi * dx * sa8 * phimax * c8 / (km_lnaa + c8)
-    upt9 <- 2 * pi * rsi * dx * sa9 * phimax * c9 / (km_lnaa + c9)
-    upt10 <- 2 * pi * rsi * dx * sa10 * phimax * c10 / (km_lnaa + c10)
-    upt11 <- 2 * pi * rsi * dx * sa11 * phimax * c11 / (km_lnaa + c11)
-    upt12 <- 2 * pi * rsi * dx * sa12 * phimax * c12 / (km_lnaa + c12)
-    upt13 <- 2 * pi * rsi * dx * sa13 * phimax * c13 / (km_lnaa + c13)
-    upt14 <- 2 * pi * rsi * dx * sa14 * phimax * c14 / (km_lnaa + c14)
-    upt15 <- 2 * pi * rsi * dx * sa15 * phimax * c15 / (km_lnaa + c15)
-    upt16 <- 2 * pi * rsi * dx * sa16 * phimax * c16 / (km_lnaa + c16)
-    upt17 <- 2 * pi * rsi * dx * sa17 * phimax * c17 / (km_lnaa + c17)
-    upt18 <- 2 * pi * rsi * dx * sa18 * phimax * c18 / (km_lnaa + c18)
-    upt19 <- 2 * pi * rsi * dx * sa19 * phimax * c19 / (km_lnaa + c19)
-    upt20 <- 2 * pi * rsi * dx * sa20 * phimax * c20 / (km_lnaa + c20)
-    upt21 <- 2 * pi * rsi * dx * sa21 * phimax * c21 / (km_lnaa + c21)
-    upt22 <- 2 * pi * rsi * dx * sa22 * phimax * c22 / (km_lnaa + c22)
-    upt23 <- 2 * pi * rsi * dx * sa23 * phimax * c23 / (km_lnaa + c23)
-    upt24 <- 2 * pi * rsi * dx * sa24 * phimax * c24 / (km_lnaa + c24)
+    upt1 <- 2 * pi * radius_small_intestine * dx * sa1 * vmax_lnaa * c1 / (km_lnaa + c1)
+    upt2 <- 2 * pi * radius_small_intestine * dx * sa2 * vmax_lnaa * c2 / (km_lnaa + c2)
+    upt3 <- 2 * pi * radius_small_intestine * dx * sa3 * vmax_lnaa * c3 / (km_lnaa + c3)
+    upt4 <- 2 * pi * radius_small_intestine * dx * sa4 * vmax_lnaa * c4 / (km_lnaa + c4)
+    upt5 <- 2 * pi * radius_small_intestine * dx * sa5 * vmax_lnaa * c5 / (km_lnaa + c5)
+    upt6 <- 2 * pi * radius_small_intestine * dx * sa6 * vmax_lnaa * c6 / (km_lnaa + c6)
+    upt7 <- 2 * pi * radius_small_intestine * dx * sa7 * vmax_lnaa * c7 / (km_lnaa + c7)
+    upt8 <- 2 * pi * radius_small_intestine * dx * sa8 * vmax_lnaa * c8 / (km_lnaa + c8)
+    upt9 <- 2 * pi * radius_small_intestine * dx * sa9 * vmax_lnaa * c9 / (km_lnaa + c9)
+    upt10 <- 2 * pi * radius_small_intestine * dx * sa10 * vmax_lnaa * c10 / (km_lnaa + c10)
+    upt11 <- 2 * pi * radius_small_intestine * dx * sa11 * vmax_lnaa * c11 / (km_lnaa + c11)
+    upt12 <- 2 * pi * radius_small_intestine * dx * sa12 * vmax_lnaa * c12 / (km_lnaa + c12)
+    upt13 <- 2 * pi * radius_small_intestine * dx * sa13 * vmax_lnaa * c13 / (km_lnaa + c13)
+    upt14 <- 2 * pi * radius_small_intestine * dx * sa14 * vmax_lnaa * c14 / (km_lnaa + c14)
+    upt15 <- 2 * pi * radius_small_intestine * dx * sa15 * vmax_lnaa * c15 / (km_lnaa + c15)
+    upt16 <- 2 * pi * radius_small_intestine * dx * sa16 * vmax_lnaa * c16 / (km_lnaa + c16)
+    upt17 <- 2 * pi * radius_small_intestine * dx * sa17 * vmax_lnaa * c17 / (km_lnaa + c17)
+    upt18 <- 2 * pi * radius_small_intestine * dx * sa18 * vmax_lnaa * c18 / (km_lnaa + c18)
+    upt19 <- 2 * pi * radius_small_intestine * dx * sa19 * vmax_lnaa * c19 / (km_lnaa + c19)
+    upt20 <- 2 * pi * radius_small_intestine * dx * sa20 * vmax_lnaa * c20 / (km_lnaa + c20)
+    upt21 <- 2 * pi * radius_small_intestine * dx * sa21 * vmax_lnaa * c21 / (km_lnaa + c21)
+    upt22 <- 2 * pi * radius_small_intestine * dx * sa22 * vmax_lnaa * c22 / (km_lnaa + c22)
+    upt23 <- 2 * pi * radius_small_intestine * dx * sa23 * vmax_lnaa * c23 / (km_lnaa + c23)
+    upt24 <- 2 * pi * radius_small_intestine * dx * sa24 * vmax_lnaa * c24 / (km_lnaa + c24)
 
     # Convective plus dispersive mass flux across each interior face, Eq. 6
-    fx1 <- xsec * (usi * (c1 + c2) / 2 - dsi * (c2 - c1) / dx)
-    fx2 <- xsec * (usi * (c2 + c3) / 2 - dsi * (c3 - c2) / dx)
-    fx3 <- xsec * (usi * (c3 + c4) / 2 - dsi * (c4 - c3) / dx)
-    fx4 <- xsec * (usi * (c4 + c5) / 2 - dsi * (c5 - c4) / dx)
-    fx5 <- xsec * (usi * (c5 + c6) / 2 - dsi * (c6 - c5) / dx)
-    fx6 <- xsec * (usi * (c6 + c7) / 2 - dsi * (c7 - c6) / dx)
-    fx7 <- xsec * (usi * (c7 + c8) / 2 - dsi * (c8 - c7) / dx)
-    fx8 <- xsec * (usi * (c8 + c9) / 2 - dsi * (c9 - c8) / dx)
-    fx9 <- xsec * (usi * (c9 + c10) / 2 - dsi * (c10 - c9) / dx)
-    fx10 <- xsec * (usi * (c10 + c11) / 2 - dsi * (c11 - c10) / dx)
-    fx11 <- xsec * (usi * (c11 + c12) / 2 - dsi * (c12 - c11) / dx)
-    fx12 <- xsec * (usi * (c12 + c13) / 2 - dsi * (c13 - c12) / dx)
-    fx13 <- xsec * (usi * (c13 + c14) / 2 - dsi * (c14 - c13) / dx)
-    fx14 <- xsec * (usi * (c14 + c15) / 2 - dsi * (c15 - c14) / dx)
-    fx15 <- xsec * (usi * (c15 + c16) / 2 - dsi * (c16 - c15) / dx)
-    fx16 <- xsec * (usi * (c16 + c17) / 2 - dsi * (c17 - c16) / dx)
-    fx17 <- xsec * (usi * (c17 + c18) / 2 - dsi * (c18 - c17) / dx)
-    fx18 <- xsec * (usi * (c18 + c19) / 2 - dsi * (c19 - c18) / dx)
-    fx19 <- xsec * (usi * (c19 + c20) / 2 - dsi * (c20 - c19) / dx)
-    fx20 <- xsec * (usi * (c20 + c21) / 2 - dsi * (c21 - c20) / dx)
-    fx21 <- xsec * (usi * (c21 + c22) / 2 - dsi * (c22 - c21) / dx)
-    fx22 <- xsec * (usi * (c22 + c23) / 2 - dsi * (c23 - c22) / dx)
-    fx23 <- xsec * (usi * (c23 + c24) / 2 - dsi * (c24 - c23) / dx)
+    fx1 <- xsec * (velocity_small_intestine * (c1 + c2) / 2 - dispersion_small_intestine * (c2 - c1) / dx)
+    fx2 <- xsec * (velocity_small_intestine * (c2 + c3) / 2 - dispersion_small_intestine * (c3 - c2) / dx)
+    fx3 <- xsec * (velocity_small_intestine * (c3 + c4) / 2 - dispersion_small_intestine * (c4 - c3) / dx)
+    fx4 <- xsec * (velocity_small_intestine * (c4 + c5) / 2 - dispersion_small_intestine * (c5 - c4) / dx)
+    fx5 <- xsec * (velocity_small_intestine * (c5 + c6) / 2 - dispersion_small_intestine * (c6 - c5) / dx)
+    fx6 <- xsec * (velocity_small_intestine * (c6 + c7) / 2 - dispersion_small_intestine * (c7 - c6) / dx)
+    fx7 <- xsec * (velocity_small_intestine * (c7 + c8) / 2 - dispersion_small_intestine * (c8 - c7) / dx)
+    fx8 <- xsec * (velocity_small_intestine * (c8 + c9) / 2 - dispersion_small_intestine * (c9 - c8) / dx)
+    fx9 <- xsec * (velocity_small_intestine * (c9 + c10) / 2 - dispersion_small_intestine * (c10 - c9) / dx)
+    fx10 <- xsec * (velocity_small_intestine * (c10 + c11) / 2 - dispersion_small_intestine * (c11 - c10) / dx)
+    fx11 <- xsec * (velocity_small_intestine * (c11 + c12) / 2 - dispersion_small_intestine * (c12 - c11) / dx)
+    fx12 <- xsec * (velocity_small_intestine * (c12 + c13) / 2 - dispersion_small_intestine * (c13 - c12) / dx)
+    fx13 <- xsec * (velocity_small_intestine * (c13 + c14) / 2 - dispersion_small_intestine * (c14 - c13) / dx)
+    fx14 <- xsec * (velocity_small_intestine * (c14 + c15) / 2 - dispersion_small_intestine * (c15 - c14) / dx)
+    fx15 <- xsec * (velocity_small_intestine * (c15 + c16) / 2 - dispersion_small_intestine * (c16 - c15) / dx)
+    fx16 <- xsec * (velocity_small_intestine * (c16 + c17) / 2 - dispersion_small_intestine * (c17 - c16) / dx)
+    fx17 <- xsec * (velocity_small_intestine * (c17 + c18) / 2 - dispersion_small_intestine * (c18 - c17) / dx)
+    fx18 <- xsec * (velocity_small_intestine * (c18 + c19) / 2 - dispersion_small_intestine * (c19 - c18) / dx)
+    fx19 <- xsec * (velocity_small_intestine * (c19 + c20) / 2 - dispersion_small_intestine * (c20 - c19) / dx)
+    fx20 <- xsec * (velocity_small_intestine * (c20 + c21) / 2 - dispersion_small_intestine * (c21 - c20) / dx)
+    fx21 <- xsec * (velocity_small_intestine * (c21 + c22) / 2 - dispersion_small_intestine * (c22 - c21) / dx)
+    fx22 <- xsec * (velocity_small_intestine * (c22 + c23) / 2 - dispersion_small_intestine * (c23 - c22) / dx)
+    fx23 <- xsec * (velocity_small_intestine * (c23 + c24) / 2 - dispersion_small_intestine * (c24 - c23) / dx)
 
     d/dt(tablet) <- -rel
     d/dt(stomach) <- -ge + rel_st

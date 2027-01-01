@@ -1,0 +1,452 @@
+---
+title: "[18F]GE-180 TSPO brain PET kinetics (Feeney 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[18F]GE-180 TSPO brain PET kinetics (Feeney 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.8)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Feeney_2016_flutriciclamide")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1007/s00259-016-3444-z>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC5047949/>
+
+`r ui$description`
+
+Feeney 2016 characterizes the translocator-protein (TSPO) PET radioligand
+[18F]GE-180 (flutriciclamide) in the healthy human brain. Ten volunteers (five
+high-affinity and five mixed-affinity TSPO binders) received a single
+intravenous bolus of 182 MBq and were scanned dynamically for 90 min with
+arterial blood sampling. Regional time-activity curves (TACs) for seven brain
+regions were fitted with a reversible **two-tissue compartment (2TC) model** using
+the metabolite-corrected arterial parent plasma input function and a **fixed 5 %
+blood volume** (the authors' "2TC-fix", selected over the 1TC and the
+free-blood-volume 2TC by AIC). The primary outcome was the total distribution
+volume `VT`.
+
+In the standard 2TC model each region has a nondisplaceable tissue state `C_ND`
+(free plus nonspecifically bound) that exchanges with plasma via `K1` (delivery)
+and `k2` (efflux), and a specifically bound state `C_S` that binds via `k3` and
+dissociates via `k4`. The measured PET region-of-interest signal mixes tissue
+activity with the intravascular whole-blood activity weighted by the fixed blood
+volume `vB`:
+
+```
+dC_ND/dt = K1 * Cp(t) - (k2 + k3) * C_ND + k4 * C_S
+dC_S/dt  = k3 * C_ND - k4 * C_S
+C_PET(t) = (1 - vB) * (C_ND + C_S) + vB * Cwb(t)
+```
+
+where `Cp(t)` is the metabolite-corrected arterial **parent plasma** input and
+`Cwb(t)` is the arterial **whole-blood** activity curve. The package applies this
+structure in parallel to all seven regions driven by one shared pair of blood
+forcing functions; there is no dosing event.
+
+| nlmixr2lib name | Paper symbol | Meaning |
+|---|---|---|
+| `CP_FLUTRICICLAMIDE_KBQML` (covariate) | `Cp(t)` | Metabolite-corrected arterial parent plasma input (kBq/mL) |
+| `CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML` (covariate) | `Cwb(t)` | Arterial whole-blood total activity curve (kBq/mL) |
+| `kinflux_<region>` | `K1` | Plasma-to-tissue delivery rate constant (mL/min/mL) |
+| `kefflux_<region>` | `k2` | Tissue-to-plasma efflux rate constant (1/min) |
+| `kbind_<region>` | `k3` | Specific-binding association rate constant (1/min) |
+| `kunbind_<region>` | `k4` | Specific-binding dissociation rate constant (1/min) |
+| `brain_<region>` / `..._nd` (state) | `C_ND` | Nondisplaceable tissue activity (kBq/mL) |
+| `brain_<region>_bound` (state) | `C_S` | Specifically bound tissue activity (kBq/mL) |
+| `fvasc_brain` | `vB` | Fixed fractional blood volume (0.05) |
+| `vt_<region>` | `VT` | Total distribution volume, `K1/k2 * (1 + k3/k4)` (mL/cm3) |
+| `Cbrain_<region>` | regional ROI TAC | Observed PET signal, `(1 - vB)*(C_ND + C_S) + vB*Cwb` (kBq/mL) |
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+Ten healthy volunteers (7 male, 3 female; age 28.4-56.2 years, weight 65.4-97.9
+kg) were imaged at Hammersmith Hospital, London (Feeney 2016 Supplementary
+Table 1). Subjects were genotyped for the TSPO rs6971 (Ala147Thr) polymorphism:
+five high-affinity binders (HABs) and five mixed-affinity binders (MABs). The
+single low-affinity binder was excluded from imaging on ethical and economic
+grounds. The study found **no significant effect of binder class** on any of the
+four rate constants or on `VT`, so Table 1 pools the ten subjects; the genotype
+indicator is therefore documented in `covariatesDataExcluded` rather than
+entered into the model.
+
+Each subject and region of interest was fitted individually in the MIAKAT
+toolkit; the packaged rate constants are the **regional medians** across the ten
+subjects (Feeney 2016 Table 1, "2TC" rows), reported as medians with
+interquartile ranges.
+
+# Source trace and dimensional analysis
+
+The per-parameter source locations are recorded inline in
+`inst/modeldb/specificDrugs/Feeney_2016_flutriciclamide.R`. The table below
+collects every structural equation and the regional parameter values in one
+place.
+
+| Element | Expression or value | Units | Source location |
+|---|---|---|---|
+| Parent plasma input `Cp(t)` | metabolite-corrected arterial parent plasma activity | kBq/mL | Methods, "Whole-blood, plasma activity and parent fraction" |
+| Whole-blood input `Cwb(t)` | arterial whole-blood total activity curve | kBq/mL | Methods, same section; Fig. 4c |
+| Nondisplaceable tissue ODE | `dC_ND/dt = K1*Cp - (k2 + k3)*C_ND + k4*C_S` | (kBq/mL)/min | Methods ref 19 (2TC) |
+| Specifically bound ODE | `dC_S/dt = k3*C_ND - k4*C_S` | (kBq/mL)/min | Methods ref 19 (2TC) |
+| Observed ROI signal | `(1 - vB)*(C_ND + C_S) + vB*Cwb` | kBq/mL | Methods, "fixed 5 % blood volume correction" |
+| Total distribution volume | `VT = K1/k2 * (1 + k3/k4)` | mL/cm3 | Results; standard 2TC macro-parameter |
+| `fvasc_brain` (`vB`) | 0.05 | fraction | Methods, "fixed 5 % blood volume"; Results, "2TC-fix was selected" |
+| `addSd_*` | 0 (no residual-error model reported) | kBq/mL | MIAKAT weighted least-squares fits |
+
+The regional `K1`, `k2`, `k3`, `k4` values are the medians of Table 1's "2TC"
+rows; they are listed with their interquartile ranges in the inline comments of
+the model file and reproduced in the transcription check below.
+
+Dimensional consistency:
+
+* `Cp(t)` and `Cwb(t)` carry units of `kBq/mL`.
+* `K1` has units `mL plasma / min / mL tissue` (`1/min` dimensionally), so
+  `K1 * Cp` has units `(kBq/mL)/min`.
+* `k2`, `k3`, `k4` have units `1/min`, so every term of the two ODEs has units
+  `(kBq/mL)/min`, matching `dC_ND/dt` and `dC_S/dt`.
+* `vB` is dimensionless, so `(1 - vB)*(C_ND + C_S) + vB*Cwb` has units `kBq/mL`.
+* `VT = (K1/k2)*(1 + k3/k4)` has units `(mL/min/mL)/(1/min) = mL/mL`.
+
+```{r ini-table}
+ui$iniDf |>
+  dplyr::select(name, est, fix, label) |>
+  dplyr::rename(
+    "Parameter" = name,
+    "Estimate" = est,
+    "Fixed" = fix,
+    "Label" = label
+  ) |>
+  knitr::kable(digits = 5, caption = "Packaged ini() parameters in Feeney_2016_flutriciclamide.")
+```
+
+# Verification
+
+## Transcription check against Table 1
+
+We confirm that every packaged `ini()` rate constant equals the printed Feeney
+2016 Table 1 "2TC" median for its region to machine precision, and tabulate the
+implied region-level total distribution volume `VT = (K1/k2)*(1 + k3/k4)`.
+
+```{r transcription-check}
+regions <- c("frontal", "parietal", "temporal", "occipital",
+             "thalamus", "striatum", "cerebellum")
+
+# Feeney 2016 Table 1, 2TC rows: regional medians.
+tab1 <- tibble::tribble(
+  ~region,       ~K1,      ~k2,    ~k3,     ~k4,      ~VT_reported,
+  "frontal",     0.0102,   0.195,  0.0301,  0.00653,  0.346,
+  "parietal",    0.0116,   0.192,  0.0334,  0.00873,  0.330,
+  "temporal",    0.0143,   0.217,  0.0348,  0.00927,  0.306,
+  "occipital",   0.0238,   0.385,  0.0395,  0.0101,   0.350,
+  "thalamus",    0.0118,   0.16,   0.0315,  0.00881,  0.376,
+  "striatum",    0.00413,  1.14,   4.89,    0.14,     0.155,
+  "cerebellum",  0.0224,   0.319,  0.0331,  0.0113,   0.281
+)
+
+ini_est <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+pull_est <- function(stem) vapply(regions, function(r) ini_est[[paste0(stem, "_", r)]], numeric(1))
+
+trans <- tibble::tibble(
+  region = regions,
+  K1 = pull_est("kinflux"),
+  k2 = pull_est("kefflux"),
+  k3 = pull_est("kbind"),
+  k4 = pull_est("kunbind")
+)
+
+# Every packaged value matches Table 1 exactly.
+stopifnot(
+  max(abs(trans$K1 - tab1$K1)) < 1e-12,
+  max(abs(trans$k2 - tab1$k2)) < 1e-12,
+  max(abs(trans$k3 - tab1$k3)) < 1e-12,
+  max(abs(trans$k4 - tab1$k4)) < 1e-12
+)
+
+trans <- trans |>
+  dplyr::mutate(VT_from_medians = (K1 / k2) * (1 + k3 / k4))
+
+trans |>
+  dplyr::left_join(dplyr::select(tab1, region, VT_reported), by = "region") |>
+  dplyr::rename(
+    "Region" = region,
+    "K1 (mL/min/mL)" = K1,
+    "k2 (1/min)" = k2,
+    "k3 (1/min)" = k3,
+    "k4 (1/min)" = k4,
+    "VT from median k's (mL/mL)" = VT_from_medians,
+    "VT median, Table 1 (mL/mL)" = VT_reported
+  ) |>
+  knitr::kable(digits = 4, caption = "Packaged 2TC rate constants vs Feeney 2016 Table 1 and the implied VT.")
+```
+
+Because Feeney 2016 reports the **median of each parameter separately**, the `VT`
+computed from the median rate constants (a ratio of medians) does not equal the
+separately reported median `VT` (a median of ratios). The two agree to within
+tens of percent for the well-behaved cortical regions and diverge for the
+striatum, where the 2TC model was the more parsimonious fit in only 2 of 10
+subjects (Table 1 "AIC wins") and the median `k2`/`k3` are an order of magnitude
+larger. Both quantities are retained for transparency; the packaged micro-constants
+are the primary transcription.
+
+## ODE system reproduces the 2TC closed-form response
+
+The reversible 2TC model has a closed-form impulse response: with eigenvalues
+`a1`, `a2` of the tissue sub-system, the tissue total `C_ND + C_S` is a sum of two
+convolutions of the plasma input with `exp(-a1 t)` and `exp(-a2 t)`. We build an
+illustrative, physiologically representative arterial parent plasma curve `Cp(t)`
+(sharp bolus peak near 0.5 min, biexponential washout; the per-subject curves are
+not tabulated) and a whole-blood curve `Cwb(t)`, solve the packaged ODE model for
+all seven regions, and compare against an independent exact evaluation of the
+piecewise-linear convolution.
+
+```{r closed-form}
+# Dense grid resolving the early peak and the 90-min washout.
+t_grid <- c(seq(0, 2, by = 0.02), seq(2.05, 10, by = 0.1), seq(10.5, 90, by = 0.5))
+
+# Illustrative arterial parent plasma (Cp) and whole-blood (Cwb) curves (kBq/mL).
+# Cwb peaks slightly earlier and higher (whole blood carries the vascular bolus);
+# Cp is the metabolite-corrected parent, lower and more sustained.
+cwb_profile <- function(t) {
+  ifelse(t <= 0, 0,
+    40 * (t / 0.5)^3 * exp(-3 * t / 0.5) +
+      2.0 * (1 - exp(-6 * t)) * (0.55 * exp(-0.06 * t) + 0.45 * exp(-0.010 * t)))
+}
+cp_profile <- function(t) {
+  ifelse(t <= 0, 0,
+    22 * (t / 0.6)^3 * exp(-2.6 * t / 0.6) +
+      1.7 * (1 - exp(-5 * t)) * (0.55 * exp(-0.05 * t) + 0.45 * exp(-0.009 * t)))
+}
+
+ev <- tibble::tibble(
+  id = 1L,
+  time = t_grid,
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "Cbrain_frontal",
+  CP_FLUTRICICLAMIDE_KBQML = cp_profile(t_grid),
+  CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML = cwb_profile(t_grid)
+)
+stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  mod, events = ev, rtol = 1e-11, atol = 1e-13,
+  keep = c("CP_FLUTRICICLAMIDE_KBQML", "CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cbrain_parietal))
+stopifnot(all(sim$Cbrain_parietal >= -1e-6 * max(sim$Cbrain_parietal)))
+
+# Exact piecewise-linear convolution of the 2TC tissue response with Cp(t),
+# plus the whole-blood vascular term.
+eval_2tc_exact <- function(ts, cp, cwb, K1, k2, k3, k4, vB) {
+  s <- k2 + k3 + k4
+  disc <- sqrt(s^2 - 4 * k2 * k4)
+  a1 <- (s - disc) / 2
+  a2 <- (s + disc) / 2
+  n <- length(ts)
+  z1 <- numeric(n); z2 <- numeric(n)
+  for (j in seq_len(n - 1L)) {
+    dt <- ts[j + 1L] - ts[j]
+    c0 <- cp[j]
+    slope <- (cp[j + 1L] - cp[j]) / dt
+    e1 <- exp(-a1 * dt); e2 <- exp(-a2 * dt)
+    z1[j + 1L] <- z1[j] * e1 + c0 * (1 - e1) / a1 + slope * (dt / a1 - (1 - e1) / a1^2)
+    z2[j + 1L] <- z2[j] * e2 + c0 * (1 - e2) / a2 + slope * (dt / a2 - (1 - e2) / a2^2)
+  }
+  # Tissue total C_ND + C_S = K1 * (w1 * z1 + w2 * z2) with the 2TC weights.
+  w1 <- (k3 + k4 - a1) / (a2 - a1)
+  w2 <- (a2 - k3 - k4) / (a2 - a1)
+  tissue <- K1 * (w1 * z1 + w2 * z2)
+  (1 - vB) * tissue + vB * cwb
+}
+
+vB <- ini_est[["fvasc_brain"]]
+max_err <- vapply(regions, function(r) {
+  ct <- eval_2tc_exact(
+    sim$time, sim$CP_FLUTRICICLAMIDE_KBQML, sim$CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML,
+    ini_est[[paste0("kinflux_", r)]], ini_est[[paste0("kefflux_", r)]],
+    ini_est[[paste0("kbind_", r)]], ini_est[[paste0("kunbind_", r)]], vB
+  )
+  max(abs(sim[[paste0("Cbrain_", r)]] - ct))
+}, numeric(1))
+
+stopifnot(all(max_err < 1e-6))
+
+tibble::tibble(
+  Region = regions,
+  `Max |ODE - closed form| (kBq/mL)` = max_err,
+  `Peak Cbrain (kBq/mL)` = vapply(regions, function(r) max(sim[[paste0("Cbrain_", r)]]), numeric(1)),
+  `Tmax (min)` = vapply(regions, function(r) sim$time[which.max(sim[[paste0("Cbrain_", r)]])], numeric(1)),
+  `Cbrain at 90 min (kBq/mL)` = vapply(regions, function(r) tail(sim[[paste0("Cbrain_", r)]], 1), numeric(1))
+) |>
+  knitr::kable(digits = 4, caption = "ODE-vs-closed-form agreement and illustrative regional TAC summaries.")
+```
+
+The ODE integration reproduces the exact 2TC convolution to within
+`r sprintf("%.2e", max(max_err))` kBq/mL across all seven regions over the full
+90-minute scan. Consistent with Feeney 2016 (TACs peak at around 1 min then wash
+out rapidly, Fig. 3a/b and Fig. 4a), every regional curve peaks within the first
+few minutes and the signal is dominated early on by the vascular (whole-blood)
+contribution.
+
+## Total distribution volume as the steady-state tissue-to-plasma ratio
+
+Under a constant unit plasma input `Cp(t) = 1`, the 2TC tissue sub-system has the
+exact equilibrium `C_ND = K1/k2`, `C_S = (k3/k4)*(K1/k2)`, so `C_ND + C_S = VT`.
+We verify that the packaged ODE model reaches `VT` (the `vt_<region>` algebraic
+outputs) from a zero initial state, and that the derived `vt_<region>` equals
+`K1/k2 * (1 + k3/k4)`.
+
+```{r steady-state}
+# The slowest tissue eigenvalue a1 governs the approach to equilibrium. The
+# low-k4 regions (frontal a1 ~ 0.0056/min, so 1/a1 ~ 177 min) need a long
+# constant-input solve to reach VT; 2500 min is > 14/a1 for every region.
+t_end <- 2500
+t_ss <- seq(0, t_end, by = 5)
+ev_const <- tibble::tibble(
+  id = 1L, time = t_ss, amt = NA_real_, evid = 0L, cmt = "Cbrain_frontal",
+  CP_FLUTRICICLAMIDE_KBQML = 1, CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML = 0
+)
+sim_ss <- rxode2::rxSolve(mod, events = ev_const, rtol = 1e-11, atol = 1e-13) |>
+  as.data.frame()
+end <- sim_ss |> dplyr::filter(time == t_end)
+
+# Tissue total (C_ND + C_S) at equilibrium must equal VT; with Cwb = 0 the ROI
+# signal is (1 - vB) * VT.
+vt_check <- vapply(regions, function(r) {
+  nd <- if (r %in% c("striatum", "cerebellum")) paste0("brain_", r, "_nd") else paste0("brain_", r)
+  bd <- paste0("brain_", r, "_bound")
+  tissue_end <- end[[nd]] + end[[bd]]
+  vt_analytic <- (ini_est[[paste0("kinflux_", r)]] / ini_est[[paste0("kefflux_", r)]]) *
+    (1 + ini_est[[paste0("kbind_", r)]] / ini_est[[paste0("kunbind_", r)]])
+  abs(tissue_end - vt_analytic) / vt_analytic
+}, numeric(1))
+
+stopifnot(all(vt_check < 1e-3))
+
+# Derived vt_<region> outputs equal the analytic VT (evaluate at any row).
+vt_err <- vapply(regions, function(r) {
+  abs(sim_ss[[paste0("vt_", r)]][1] -
+    (ini_est[[paste0("kinflux_", r)]] / ini_est[[paste0("kefflux_", r)]]) *
+      (1 + ini_est[[paste0("kbind_", r)]] / ini_est[[paste0("kunbind_", r)]]))
+}, numeric(1))
+stopifnot(all(vt_err < 1e-10))
+```
+
+## Linear homogeneity (unit invariance)
+
+Because the model is linear and homogeneous in the blood forcing functions, the
+response scales exactly with the input, confirming that the rate constants are
+independent of the activity unit (kBq/mL vs SUV).
+
+```{r linearity}
+scale_fac <- 3.0
+ev_scaled <- ev |>
+  dplyr::mutate(
+    CP_FLUTRICICLAMIDE_KBQML = CP_FLUTRICICLAMIDE_KBQML * scale_fac,
+    CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML = CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML * scale_fac
+  )
+sim_scaled <- rxode2::rxSolve(mod, events = ev_scaled, rtol = 1e-11, atol = 1e-13) |>
+  as.data.frame()
+max_lin_err <- max(vapply(regions, function(r) {
+  max(abs(sim_scaled[[paste0("Cbrain_", r)]] - scale_fac * sim[[paste0("Cbrain_", r)]]))
+}, numeric(1)))
+stopifnot(max_lin_err < 1e-6)
+```
+
+# Replicate Figure 4a (parietal lobe TAC)
+
+Figure 4a of Feeney 2016 shows a representative parietal-lobe TAC: a sharp early
+peak dominated by the vascular signal, followed by rapid washout to a low,
+slowly declining tissue level. The packaged model reproduces this shape under the
+illustrative input (the paper's per-subject arterial curve is not tabulated, so
+the absolute scale is illustrative; the qualitative peak-and-washout behaviour is
+the validation target).
+
+```{r fig4a, fig.cap="Packaged parietal-lobe PET signal (black), with the nondisplaceable tissue and whole-blood contributions, under an illustrative arterial input. Compare to Figure 4a/4c of Feeney 2016."}
+plot_df <- sim |>
+  dplyr::filter(time <= 30) |>
+  dplyr::transmute(
+    time,
+    `Parietal PET signal` = Cbrain_parietal,
+    `Tissue (1 - vB)(C_ND + C_S)` = (1 - vB) * (brain_parietal + brain_parietal_bound),
+    `Whole-blood vB*Cwb` = vB * CWHOLEBLOOD_FLUTRICICLAMIDE_KBQML
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Curve", values_to = "activity")
+
+ggplot(plot_df, aes(time, activity, colour = Curve)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (min)", y = "Activity (kBq/mL, illustrative)",
+       colour = NULL,
+       caption = "Qualitative replication of Figure 4a/4c of Feeney 2016.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# NCA
+
+Noncompartmental analysis is not applicable: this is an input-driven PET
+tissue-kinetic model, not a plasma-concentration PK model. There is no
+administered-dose compartment and no plasma-drug `Cc` to integrate; the measured
+signal is a regional brain activity concentration driven by an external arterial
+input function. The relevant summary measure, the total distribution volume `VT`,
+is a macro-parameter of the fitted rate constants and is verified above as the
+steady-state tissue-to-plasma ratio. This mirrors the input-driven PET model
+`Xiong_2025_fludeoxyglucose`, whose vignette likewise omits PKNCA.
+
+# Assumptions and deviations
+
+* **Regional medians, not a hierarchical fit.** Feeney 2016 fitted each subject
+  and region individually in MIAKAT and reports Table 1 as regional medians
+  (interquartile ranges). The package encodes the seven regional median rate
+  constants as a deterministic typical-value model; no between-subject
+  variability or residual-error model was reported, so all `addSd_*` are
+  `fixed(0)` and there are no etas.
+
+* **`VT` from medians vs reported median `VT`.** The `VT` implied by the median
+  rate constants differs from the separately reported median `VT` because the
+  median of a ratio is not the ratio of medians (most visibly in the striatum).
+  Both are tabulated in the transcription check; the micro-constants are the
+  primary transcription.
+
+* **Illustrative input functions.** The per-subject metabolite-corrected arterial
+  parent plasma input `Cp(t)` and whole-blood curve `Cwb(t)` are not tabulated in
+  the paper (Methods describe how they were generated: continuous + discrete
+  arterial sampling, a single-exponential-plus-constant parent fraction, a
+  triexponential post-peak smooth, and a delay correction of up to +30 s). The
+  vignette constructs physiologically representative curves solely to exercise
+  the model; the deterministic verification gates (ODE-vs-closed-form, steady
+  state, linearity) do not depend on the specific input shape.
+
+* **Binder-class covariate omitted.** The TSPO rs6971 (Ala147Thr) HAB/MAB
+  indicator is documented in `covariatesDataExcluded`: Feeney 2016 found no
+  significant effect of binder class on any rate constant or on `VT`, so Table 1
+  pools the ten subjects and the model carries no genotype effect.
+
+* **Fixed 5 % blood volume.** `fvasc_brain` is `fixed(0.05)` per the authors'
+  selected "2TC-fix" model; the free-blood-volume "2TC-fit" did not outperform it
+  by AIC (observed blood-volume estimates ranged 6.3-10.5 %, mean 8.4 %).
+
+* **K1 units.** Table 1's header prints `K1` as "mL/min"; the Abstract and Methods
+  give the delivery rate constant as mL cm-3 min-1 (mL plasma per cm3 tissue per
+  min). The package labels `kinflux_<region>` as `mL/min/mL` accordingly.
+```

@@ -89,7 +89,7 @@ Yan_2022_inebilizumab <- function() {
     # Time-dependent Michaelis-Menten elimination (Yan 2022 Eqs. 6 and 8):
     # TDVM = VMAX * exp(-Kdec * time). Vmax converted from ug/day to mg/day.
     lvmax <- log(0.832); label("Baseline Michaelis-Menten Vmax, studies 1102/1155 (mg/day)") # Yan 2022 Table 6: Vmax 832 ug/day (RSE 5.3%)
-    lkdes <- log(0.00294); label("First-order rate of decrease of Vmax with time, Kdec (1/day)") # Yan 2022 Table 6: Kdec 0.00294 /day (RSE 55.1%)
+    lvmax_exp_kdes <- log(0.00294); label("First-order rate of decrease of Vmax with time, Kdec (1/day)") # Yan 2022 Table 6: Kdec 0.00294 /day (RSE 55.1%)
     lkm <- log(5.89); label("Michaelis-Menten Km (ug/mL)") # Yan 2022 Table 6: Km 5.89 ug/mL (RSE 25.5%)
 
     # Subcutaneous absorption (Yan 2022 Section 3.4, six MS subjects combined
@@ -99,13 +99,13 @@ Yan_2022_inebilizumab <- function() {
     lfdepot <- log(0.81); label("Absolute SC bioavailability (fraction)") # Yan 2022 Section 3.4: absolute bioavailability 81%
 
     # Body-weight power exponents (Yan 2022 Eq. 3, weight / 66.2 kg).
-    e_wt_cl <- 0.57; label("Power exponent of WT/66.2 on CL (unitless)") # Yan 2022 Table 6: Weight on CL 0.57 (RSE 15.8%)
-    e_wt_vc <- 0.39; label("Power exponent of WT/66.2 on Vc (unitless)") # Yan 2022 Table 6: Weight on Vc 0.39 (RSE 22.4%)
-    e_wt_q <- 0.84; label("Power exponent of WT/66.2 on Q (unitless)") # Yan 2022 Table 6: Weight on Q 0.84 (RSE 21.1%)
-    e_wt_vp <- 0.40; label("Power exponent of WT/66.2 on Vp (unitless)") # Yan 2022 Table 6: Weight on Vp 0.40 (RSE 27.9%)
+    cov_wt_cl <- 0.57; label("Power exponent of WT/66.2 on CL (unitless)") # Yan 2022 Table 6: Weight on CL 0.57 (RSE 15.8%)
+    cov_wt_vc <- 0.39; label("Power exponent of WT/66.2 on Vc (unitless)") # Yan 2022 Table 6: Weight on Vc 0.39 (RSE 22.4%)
+    cov_wt_q <- 0.84; label("Power exponent of WT/66.2 on Q (unitless)") # Yan 2022 Table 6: Weight on Q 0.84 (RSE 21.1%)
+    cov_wt_vp <- 0.40; label("Power exponent of WT/66.2 on Vp (unitless)") # Yan 2022 Table 6: Weight on Vp 0.40 (RSE 27.9%)
 
     # Study MI-CP200 (systemic sclerosis) fractional change on Vmax (Eq. 4).
-    e_study_micp200_vmax <- 2.10; label("Fractional change in Vmax for study MI-CP200, applied as 1 + e * STUDY_MICP200 (fraction)") # Yan 2022 Table 6: Study CP200 on Vmax 210% (RSE 19.5%)
+    cov_study_micp200_vmax <- 2.10; label("Fractional change in Vmax for study MI-CP200, applied as 1 + e * STUDY_MICP200 (fraction)") # Yan 2022 Table 6: Study CP200 on Vmax 210% (RSE 19.5%)
 
     # IIV reported as %CV; omega^2 = log(CV^2 + 1).
     # CL 27% -> 0.07037; Vc 17% -> 0.02849; Vp 16% -> 0.02528; Vmax 30% -> 0.08618.
@@ -124,17 +124,17 @@ Yan_2022_inebilizumab <- function() {
   })
   model({
     # Individual parameters (Yan 2022 Eqs. 1, 3 and 4).
-    cl <- exp(lcl + etalcl) * (WT / 66.2)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 66.2)^e_wt_vc
-    q <- exp(lq) * (WT / 66.2)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 66.2)^e_wt_vp
-    vmax <- exp(lvmax + etalvmax) * (1 + e_study_micp200_vmax * STUDY_MICP200)
-    kdes <- exp(lkdes)
+    cl <- exp(lcl + etalcl) * (WT / 66.2)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 66.2)^cov_wt_vc
+    q <- exp(lq) * (WT / 66.2)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 66.2)^cov_wt_vp
+    vmax <- exp(lvmax + etalvmax) * (1 + cov_study_micp200_vmax * STUDY_MICP200)
+    vmax_exp_kdes <- exp(lvmax_exp_kdes)
     km <- exp(lkm)
     ka <- exp(lka)
 
     # Time-dependent Vmax (Yan 2022 Eq. 8); t is time since the first dose.
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-vmax_exp_kdes * t)
 
     Cc <- central / vc
 

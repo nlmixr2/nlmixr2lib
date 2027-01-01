@@ -17,7 +17,7 @@ Darwish_2012_armodafinil <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
-  paper_specific_parameters <- c("b1")
+  paper_specific_parameters <- c("cov_tclock_hazard")
 
   compartmentData <- list(
     depot = list(analyte = "armodafinil", units = "mg", specimen = "administration site", verified = TRUE),
@@ -113,9 +113,9 @@ Darwish_2012_armodafinil <- function() {
   #
   # * Body-weight effect on the baseline hazard. Darwish 2012 Table III
   #   footnote b reads 'Coefficient of body weight >86 kg'. This is encoded as
-  #   a threshold (hockey-stick) term, e_wt_hazard * max(0, WT - 86), so the
+  #   a threshold (hockey-stick) term, cov_wt_hazard * max(0, WT - 86), so the
   #   effect is zero at or below 86 kg. The alternative reading -- plain
-  #   centring at 86 kg, e_wt_hazard * (WT - 86), which would also *lower* the
+  #   centring at 86 kg, cov_wt_hazard * (WT - 86), which would also *lower* the
   #   hazard below 86 kg -- is not excluded by the paper text; the two agree
   #   above 86 kg and diverge below it. The threshold reading is used because
   #   the paper's median-centring statement is made only about the population
@@ -176,8 +176,8 @@ Darwish_2012_armodafinil <- function() {
     lcl <- log(0.054 * 0.47); label("Apparent clearance CL/F per kg of body weight (L/h/kg)")                    # Darwish 2012 Table II 'ke Armodafinil' = 0.054 1/h x 'Vd/F Armodafinil' = 0.47 L/kg; reproduces the Table II footnote 'Armodafinil CL = 0.025 L/h/kg'
 
     # ---- Covariate effects on the apparent volume (Table II) ----
-    e_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg/kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
-    e_study1_vc <-  0.13;  label("Study-1 offset on Vd/F per kg (L/kg)")                                         # Darwish 2012 Table II 'Vd/F Armodafinil (Study 1)' = 0.13 (SE 0.025, 19% CV), footnote a 'Difference from population average'
+    cov_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg/kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
+    cov_study1_vc <-  0.13;  label("Study-1 offset on Vd/F per kg (L/kg)")                                         # Darwish 2012 Table II 'Vd/F Armodafinil (Study 1)' = 0.13 (SE 0.025, 19% CV), footnote a 'Difference from population average'
 
     # ---- Inter-individual variability (exponential, Darwish 2012 Eq. 2) ----
     # Table II reports the random effects as standard deviations of eta;
@@ -191,18 +191,18 @@ Darwish_2012_armodafinil <- function() {
     # ---- MSLT baseline (placebo) hazard: cubic polynomial in clock time ----
     # Darwish 2012 Eq. 5: h_p,i(t) = exp(b0 + b1 t + b2 t^2 + b3 t^3 + eta_i),
     # with t the clock time of the MSLT session within the 0000-0800 h window.
-    b0 <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
-    b1 <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (1/min/h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
-    b2 <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (1/min/h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
-    b3 <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (1/min/h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
+    lhaz_base <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
+    cov_tclock_hazard <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (1/min/h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
+    cov_tclock_squared_hazard <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (1/min/h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
+    cov_tclock_cubed_hazard <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (1/min/h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
 
-    e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (1/min/kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
+    cov_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (1/min/kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
 
     # ---- MSLT drug effect (Darwish 2012 Eq. 6) ----
     lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
 
     # ---- Inter-individual variability in the baseline hazard ----
-    etab0 ~ 0.77  # Darwish 2012 Table III 'sigma_eta^2 log, min-2' = 0.77 (SE 0.083, 11% CV), reported as a VARIANCE
+    etalhaz_base ~ 0.77  # Darwish 2012 Table III 'sigma_eta^2 log, min-2' = 0.77 (SE 0.083, 11% CV), reported as a VARIANCE
   })
 
   model({
@@ -221,7 +221,7 @@ Darwish_2012_armodafinil <- function() {
 
     # ---- Apparent volume per kg: population value, linear centred weight
     #      effect, and the Study-1 offset (Table II) ----
-    vdkg <- exp(lvc) + e_wt_vc * (WT - wt_ref) + e_study1_vc * (STUDY_MODAF == 1)
+    vdkg <- exp(lvc) + cov_wt_vc * (WT - wt_ref) + cov_study1_vc * (STUDY_MODAF == 1)
 
     # One scaling factor shared by the apparent volume and the apparent
     # clearance, so that the subject-independent elimination rate constant
@@ -240,8 +240,8 @@ Darwish_2012_armodafinil <- function() {
     # ---- MSLT hazard model ----
     # Baseline (placebo) hazard, Darwish 2012 Eq. 5, in units of 1/min. The
     # body-weight term is the threshold form of Table III footnote b.
-    hp <- exp(b0 + b1 * TCLOCK + b2 * TCLOCK^2 + b3 * TCLOCK^3 +
-                e_wt_hazard * max(0, WT - wt_ref) + etab0)
+    hp <- exp(lhaz_base + cov_tclock_hazard * TCLOCK + cov_tclock_squared_hazard * TCLOCK^2 + cov_tclock_cubed_hazard * TCLOCK^3 +
+                cov_wt_hazard * max(0, WT - wt_ref) + etalhaz_base)
 
     # Inhibitory drug effect, Darwish 2012 Eq. 6: the predicted plasma
     # concentration reduces the hazard, to zero for large Cc and to hp for

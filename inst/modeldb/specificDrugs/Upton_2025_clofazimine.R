@@ -206,17 +206,17 @@ Upton_2025_clofazimine <- function() {
     # --- Allometric exponents (Abdelwahab 2020 Supplementary data:
     # 'theta was fixed to 0.75 for clearance parameters (CL, Q1, Q2) and to
     # 1 for volume parameters (Vc, Vp1, Vp2)').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of total body weight on clearance (unitless)")              # Abdelwahab 2020 ALLMCL_WT = (WT/TVWT)**0.75
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of total body weight on Q1 (unitless)")                     # Abdelwahab 2020 TVQ = THETA(2)*ALLMCL_WT
-    e_wt_q2 <- fixed(0.75)
+    cov_wt_q2 <- fixed(0.75)
     label("Allometric exponent of total body weight on Q2 (unitless)")                     # Abdelwahab 2020 TVQ2 = THETA(14)*ALLMCL_WT
-    e_wt_vp2 <- fixed(1)
+    cov_wt_vp2 <- fixed(1)
     label("Allometric exponent of total body weight on the shallow peripheral volume (unitless)")  # Abdelwahab 2020 TVV4 = THETA(15)*ALLMV_WT
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume (unitless)")             # Abdelwahab 2020 TVV = THETA(9)*ALLMV_FFM
-    e_fm_vp <- fixed(1)
+    cov_fm_vp <- fixed(1)
     label("Allometric exponent of fat mass on the deep peripheral volume (unitless)")      # Abdelwahab 2020 TVV3 = THETA(1)*ALLMV_FAT
 
     # --- CSF effect-compartment parameters, estimated in Upton 2025.
@@ -275,12 +275,12 @@ Upton_2025_clofazimine <- function() {
 
     # 2. Individual parameters (Abdelwahab 2020 control stream $PK, with
     # the reference sizes moved to the Upton 2025 cohort typical values).
-    cl <- exp(lcl + etalcl) * (WT / 52)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (FFM / 37.21)^e_ffm_vc
-    q <- exp(lq) * (WT / 52)^e_wt_q
-    vp <- exp(lvp + etalvp) * (FM / 13.019)^e_fm_vp
-    q2 <- exp(lq2) * (WT / 52)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 52)^e_wt_vp2
+    cl <- exp(lcl + etalcl) * (WT / 52)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (FFM / 37.21)^cov_ffm_vc
+    q <- exp(lq) * (WT / 52)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (FM / 13.019)^cov_fm_vp
+    q2 <- exp(lq2) * (WT / 52)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 52)^cov_wt_vp2
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

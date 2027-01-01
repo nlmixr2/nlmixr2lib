@@ -29,5 +29,14 @@ notes: Member of the `k_<from>_<to>` directional-transfer family (`k_central_elf
   it). Pairs with `lv_brain` and `keff_brain`. Distinct from the PBPK brain parameters
   (`kp_brain`, perfusion-limited exchange), which describe a tissue at partition equilibrium
   with its blood flow rather than an estimated transfer rate.
+former_names:
+- name: lkpb
+  now: lk_central_brain_striatum
+  models: 1
+  step: short-names
+- name: lksb
+  now: lk_central_brain
+  models: 2
+  step: short-names
 gloss: canonical bare central-to-brain rate constant
 section: Bare structural PK parameters

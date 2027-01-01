@@ -23,7 +23,7 @@ Kim_2026_lenalidomide <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline). Enters unbound CL/F as the exponential",
-        "effect exp(e_crcl_cl * (CRCL - 46.92)) (Kim 2026 final-model equation, Results",
+        "effect exp(cov_crcl_cl * (CRCL - 46.92)) (Kim 2026 final-model equation, Results",
         "'Covariate Analysis'). The 46.92 reference is printed in the equation; the",
         "cohort median in Table 1 is 47 (range 11.1-94.7). Cockcroft-Gault creatinine",
         "clearance (mL/min) was tested as an alternative renal marker and gave a smaller",
@@ -39,8 +39,8 @@ Kim_2026_lenalidomide <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline). Enters unbound CL/F as the LINEAR factor",
-        "(1 + e_bsa_cl * (BSA - 1.64)) and unbound V1/F as the exponential factor",
-        "exp(e_bsa_vc * (BSA - 1.64)). 1.64 m^2 is the cohort median (Table 1, range",
+        "(1 + cov_bsa_cl * (BSA - 1.64)) and unbound V1/F as the exponential factor",
+        "exp(cov_bsa_vc * (BSA - 1.64)). 1.64 m^2 is the cohort median (Table 1, range",
         "1.41-2.01). The linear factor reaches zero at BSA = 0.73 m^2, far below the",
         "studied range. See the vignette for why the CL/F term is linear rather than",
         "the additive offset the printed equation shows."
@@ -158,9 +158,9 @@ Kim_2026_lenalidomide <- function() {
     lfu <- log(0.614); label("Unbound fraction of lenalidomide in plasma (fraction)") # Table 3 theta-Fu = 61.4 percent (RSE 1.32%); page-10 equation Fu = 61.4 percent
 
     # Covariate effects: Table 3 and the page-10 final-model equations.
-    e_crcl_cl <- 0.0131; label("Exponential effect of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 3 theta-CLeGFR = 0.0131 (RSE 15.1%)
-    e_bsa_cl <- 1.1; label("Linear effect of BSA on CL/F (1/m^2)") # Table 3 theta-CLBSA = 1.1 (RSE 29.6%)
-    e_bsa_vc <- 1.16; label("Exponential effect of BSA on V1/F (1/m^2)") # Table 3 theta-V1BSA = 1.16 (RSE 26.2%)
+    cov_crcl_cl <- 0.0131; label("Exponential effect of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 3 theta-CLeGFR = 0.0131 (RSE 15.1%)
+    cov_bsa_cl <- 1.1; label("Linear effect of BSA on CL/F (1/m^2)") # Table 3 theta-CLBSA = 1.1 (RSE 29.6%)
+    cov_bsa_vc <- 1.16; label("Exponential effect of BSA on V1/F (1/m^2)") # Table 3 theta-V1BSA = 1.16 (RSE 26.2%)
 
     # IIV: Table 3 reports omega as a percentage under an 'omega' (not
     # 'omega^2') header; read as the log-scale SD, variance = SD^2.
@@ -170,8 +170,8 @@ Kim_2026_lenalidomide <- function() {
     # Residual error: combined additive + proportional on each output (Table 3).
     propSd <- 0.126; label("Proportional residual error, total concentration (fraction)") # Table 3 sigma total-proportional = 12.6 percent (RSE 16.3%)
     addSd <- 2.19; label("Additive residual error, total concentration (ng/mL)") # Table 3 sigma total-additive = 2.19 ng/mL (RSE 25.2%)
-    propSd_Cu <- 0.125; label("Proportional residual error, unbound concentration (fraction)") # Table 3 sigma unbound-proportional = 12.5 percent (RSE 16.8%)
-    addSd_Cu <- 1.11; label("Additive residual error, unbound concentration (ng/mL)") # Table 3 sigma unbound-additive = 1.11 ng/mL (RSE 25.2%)
+    propSd_Cc_unbound <- 0.125; label("Proportional residual error, unbound concentration (fraction)") # Table 3 sigma unbound-proportional = 12.5 percent (RSE 16.8%)
+    addSd_Cc_unbound <- 1.11; label("Additive residual error, unbound concentration (ng/mL)") # Table 3 sigma unbound-additive = 1.11 ng/mL (RSE 25.2%)
   })
 
   model({
@@ -180,8 +180,8 @@ Kim_2026_lenalidomide <- function() {
     # '+ 1.1 * (BSA - 1.64)' outside the exponential as an additive offset,
     # which contradicts the paper's own Figure 6 dosing heatmaps (see vignette).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_crcl_cl * (CRCL - 46.92)) * (1 + e_bsa_cl * (BSA - 1.64))
-    vc <- exp(lvc + etalvc + e_bsa_vc * (BSA - 1.64))
+    cl <- exp(lcl + etalcl + cov_crcl_cl * (CRCL - 46.92)) * (1 + cov_bsa_cl * (BSA - 1.64))
+    vc <- exp(lvc + etalvc + cov_bsa_vc * (BSA - 1.64))
     q <- exp(lq)
     vp <- exp(lvp)
     fu <- exp(lfu)
@@ -197,10 +197,10 @@ Kim_2026_lenalidomide <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # mg/L -> ng/mL; linear protein binding C_total = C_unbound / Fu (page 5).
-    Cu <- central / vc * 1000
-    Cc <- Cu / fu
+    Cc_unbound <- central / vc * 1000
+    Cc <- Cc_unbound / fu
 
     Cc ~ add(addSd) + prop(propSd)
-    Cu ~ add(addSd_Cu) + prop(propSd_Cu)
+    Cc_unbound ~ add(addSd_Cc_unbound) + prop(propSd_Cc_unbound)
   })
 }

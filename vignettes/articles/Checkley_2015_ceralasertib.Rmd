@@ -1,0 +1,262 @@
+---
+title: "Ceralasertib / AZD6738 ATR-inhibitor cell-cycle QSP model (Checkley 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceralasertib / AZD6738 ATR-inhibitor cell-cycle QSP model (Checkley 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+## The model
+
+Checkley and colleagues (Sci Rep 2015; corrigendum Sci Rep 2016) built a
+mechanistic, quantitative-systems-pharmacology (QSP) model of the cell cycle to
+describe the effect of the ATR inhibitor **ceralasertib (AZD6738)** on the
+ATM-deficient colorectal carcinoma cell line **LoVo**, in vitro, with and
+without ionizing radiation (IR). A population of cells moves through G1,
+(undamaged) S and G2/M phases. Replication stress sends a fraction of cells
+leaving G1 into a parallel damaged-S phase (the gamma-H2AX-positive state).
+ATR-mediated repair returns damaged cells to the undamaged S phase, and that
+repair is inhibited when ceralasertib binds ATR and depletes free ATR; cells
+that cannot repair accumulate in the damaged-S phase and are removed by
+apoptosis. IR is modelled by instantaneously placing cells into IR-damaged
+copies of each phase, which either repair back into the cycle or undergo
+IR-apoptosis.
+
+This article packages the **in vitro** cell-cycle model. The in vivo
+xenograft application in the paper embeds this cell-cycle model inside the Evans
+2014 tumour-growth structure (a proliferating outer shell and quiescent inner
+core); that structural layer, and its physiological constants, come from Evans
+2014 and are not reproduced here (see *Assumptions and deviations*).
+
+```{r load-model}
+mod <- modellib("Checkley_2015_ceralasertib_qsp")
+mod
+```
+
+## Population / system
+
+The model is deterministic and has no inter-individual variability or residual
+error: it describes a LoVo cell population in culture, calibrated to high-content
+in vitro assays of gamma-H2AX (DNA-damage biomarker) and total cell count, with
+six replicates per concentration (Checkley 2015 Figures 2-4). The LoVo line is
+ATM-pathway deficient (MRE11 mutation), leaving ATR as the primary mediator of
+replication-stress repair, which is why an ATR inhibitor is cytotoxic in this
+background.
+
+Cell-cycle phase fractions at seeding are taken from Shi 2008 for untreated LoVo
+cells (G1 0.47, total S 0.32 of which 0.0184 damaged, G2/M 0.21); the cell
+counts are normalised to a seed density of 1100 units.
+
+## Source trace
+
+| Model element | Source |
+|---|---|
+| Cell-cycle ODEs (G1, S, damaged S, G2/M, apoptosis) | Supplementary Information eq. 1-5; deposited `ATR_model.m` |
+| IR-damaged phases and IR-apoptosis | Supplementary Information eq. 6-10 |
+| Reversible ATR-drug binding (mass action) | Supplementary Information eq. 11-12, 50-51; `ATR_model.m` |
+| gamma-H2AX output (damaged-S fraction x z) | Supplementary Information eq. 13-14 |
+| Rate constants h, k1-k6, ki | Supplementary Table 2 (corrected by the 2016 corrigendum, which added k6) |
+| Binding kon, koff; scaling z (in vitro) | Supplementary Table 2 |
+| IR repair / apoptosis kIRrepair, kIRapop | Supplementary Table 2 |
+| Seed phase fractions, free-ATR initial 0.01 | Supplementary Table 1; Shi 2008; `ATR_simulation.m` |
+| Seed density 1100 | `ATR_simulation.m` |
+
+The `-k5*S` loss term printed in Supplementary eq. 2 is the S-to-G2/M transition
+and is written here with the S-to-G2/M rate (`k_s_to_g2`, the paper's k6),
+following the authors' deposited code, which uses that rate in the dS/dt loss
+term.
+
+## Reproducing the dose response and wash-out (Figures 2 and 3)
+
+In vitro the exposure concentration is held constant, so the model fixes
+`d/dt(atri) = 0` and a dose into `atri` sets the exposure. A wash-out is a
+negative bolus into `atri` at the wash-out time. The authors' deposited
+simulation (Supplementary data workbook) is used here as a known-answer: the
+packaged rxode2 model must reproduce it.
+
+```{r known-answer-setup}
+# Authors' deposited simulation (Supplementary workbook) and experimental data
+# for the 30 micromolar arm, at the experimental time points (h).
+at <- c(0, 2, 4, 8, 16, 24, 48, 72)
+ref <- tibble::tibble(
+  time = at,
+  gh2ax_sim = c(5.437, 18.111, 28.51, 43.327, 60.44, 69.328, 77.232, 77.866),
+  gh2ax_dat = c(35.365, 35.365, 45.662, 51.37, 50.346, 63.917, 64.923, 67.634),
+  cells_sim = c(1100, 1140.1, 1168.2, 1193.6, 1153.4, 1046.8, 680.6, 424.1),
+  cells_dat = c(1055.1, 1055.1, 1049.1, 1228.8, 1794.9, 629, 469.6, 265.1)
+)
+# Authors' deposited wash-out simulation (drug removed at 16 h), 30 micromolar.
+ref_wash <- tibble::tibble(
+  time = at,
+  gh2ax_sim = c(5.437, 18.111, 28.51, 43.327, 60.44, 65.666, 16.836, 9.02)
+)
+
+solve_arm <- function(dose, washout = NA_real_, grid = seq(0, 72, by = 1)) {
+  ev <- rxode2::et(amt = dose, cmt = "atri", time = 0)
+  if (!is.na(washout)) {
+    ev <- rxode2::et(ev, amt = -dose, cmt = "atri", time = washout)
+  }
+  ev <- rxode2::et(ev, sort(unique(c(grid, at, washout[!is.na(washout)]))))
+  as.data.frame(rxode2::rxSolve(mod, ev))
+}
+```
+
+```{r fig2-gh2ax, fig.cap = "Replicates Figure 2A of Checkley 2015: gamma-H2AX dose response over time. Lines are the packaged model; points are the in vitro measurements (30 micromolar)."}
+sim30 <- solve_arm(30)
+sim0 <- solve_arm(0)
+stopifnot(!anyNA(sim30$gh2ax), !anyNA(sim0$gh2ax))
+
+ggplot() +
+  geom_line(data = sim30, aes(time, gh2ax, colour = "30 uM"), linewidth = 1) +
+  geom_line(data = sim0, aes(time, gh2ax, colour = "0 uM (control)"), linewidth = 1) +
+  geom_point(data = ref, aes(time, gh2ax_dat, colour = "30 uM"), size = 2) +
+  labs(x = "Time (h)", y = "gamma-H2AX positive (%)", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig2-cells, fig.cap = "Replicates Figure 2B of Checkley 2015: total cell count dose response over time."}
+ggplot() +
+  geom_line(data = sim30, aes(time, totalcells, colour = "30 uM"), linewidth = 1) +
+  geom_line(data = sim0, aes(time, totalcells, colour = "0 uM (control)"), linewidth = 1) +
+  geom_point(data = ref, aes(time, cells_dat, colour = "30 uM"), size = 2) +
+  labs(x = "Time (h)", y = "Total cell count (normalised)", colour = NULL) +
+  theme_bw()
+```
+
+Known-answer check: the packaged model reproduces the authors' deposited
+simulation for the 30 micromolar arm (both gamma-H2AX and total cell count),
+and the untreated control holds gamma-H2AX at its ~5% baseline.
+
+```{r fig2-known-answer}
+chk <- sim30[match(at, sim30$time), ]
+stopifnot(
+  # gamma-H2AX: reproduces the authors' simulation to well under 1%.
+  max(abs(chk$gh2ax - ref$gh2ax_sim)) < 0.5,
+  # Total cell count: reproduces the authors' simulation to < 0.1% relative.
+  max(abs(chk$totalcells - ref$cells_sim) / ref$cells_sim) < 1e-3,
+  # Control gamma-H2AX holds near its ~5% seeding baseline (a small startup
+  # transient as the phase distribution settles; stays within 1%).
+  max(sim0$gh2ax) - min(sim0$gh2ax) < 1,
+  all(sim0$gh2ax < 6),
+  # Dose response: 30 uM saturates far above control at 72 h.
+  tail(sim30$gh2ax, 1) > 70, tail(sim0$gh2ax, 1) < 10
+)
+```
+
+```{r fig3-washout, fig.cap = "Replicates Figure 3A of Checkley 2015: gamma-H2AX with drug wash-out at 16 h (30 micromolar). After wash-out, ATR repair resumes and the gamma-H2AX signal recovers."}
+sim_wash <- solve_arm(30, washout = 16)
+stopifnot(!anyNA(sim_wash$gh2ax))
+ggplot(sim_wash, aes(time, gh2ax)) +
+  geom_line(linewidth = 1, colour = "#1b7837") +
+  geom_vline(xintercept = 16, linetype = "dashed") +
+  labs(x = "Time (h)", y = "gamma-H2AX positive (%)",
+       subtitle = "Dashed line: wash-out at 16 h") +
+  theme_bw()
+
+chk_w <- sim_wash[match(at, sim_wash$time), ]
+stopifnot(
+  # Reproduces the authors' wash-out simulation; the deep recovery tail
+  # (t > 24 h) carries a small solver-tolerance difference, so it is checked
+  # a little more loosely than the on-drug phase.
+  max(abs(chk_w$gh2ax[at <= 16] - ref_wash$gh2ax_sim[at <= 16])) < 0.5,
+  max(abs(chk_w$gh2ax[at > 16] - ref_wash$gh2ax_sim[at > 16])) < 1.5,
+  # The signal rises on drug then falls after wash-out.
+  sim_wash$gh2ax[which.min(abs(sim_wash$time - 16))] > 55,
+  tail(sim_wash$gh2ax, 1) < 15
+)
+```
+
+## Ionizing radiation (Figure 4)
+
+IR is simulated by instantaneously placing cells into the IR-damaged phases: a
+dose into each `*_ir` compartment at `t = 0`, sized to the seed phase fractions
+(this matches the authors' `ATR_simulation.m` with the IR switch on). No drug is
+present. The IR-damaged cells repair back into the cycle or undergo
+IR-apoptosis, so the gamma-H2AX signal spikes and then decays.
+
+```{r fig4-ir, fig.cap = "Replicates Figure 4A of Checkley 2015 (qualitative): gamma-H2AX after a single 2 Gy IR exposure, no drug. The signal rises from the instantaneous IR damage and decays as cells repair."}
+seed <- 1100
+ir_fracs <- c(g1_ir = 0.47, s_ir = 0.3016, s_damaged_ir = 0.0184, g2m_ir = 0.21)
+ev_ir <- rxode2::et(amt = ir_fracs[["g1_ir"]] * seed, cmt = "g1_ir", time = 0)
+ev_ir <- rxode2::et(ev_ir, amt = ir_fracs[["s_ir"]] * seed, cmt = "s_ir", time = 0)
+ev_ir <- rxode2::et(ev_ir, amt = ir_fracs[["s_damaged_ir"]] * seed, cmt = "s_damaged_ir", time = 0)
+ev_ir <- rxode2::et(ev_ir, amt = ir_fracs[["g2m_ir"]] * seed, cmt = "g2m_ir", time = 0)
+ev_ir <- rxode2::et(ev_ir, seq(0, 72, by = 1))
+sim_ir <- as.data.frame(rxode2::rxSolve(mod, ev_ir))
+stopifnot(!anyNA(sim_ir$gh2ax))
+
+ggplot(sim_ir, aes(time, gh2ax)) +
+  geom_line(linewidth = 1, colour = "#b2182b") +
+  labs(x = "Time (h)", y = "gamma-H2AX positive (%)") +
+  theme_bw()
+
+stopifnot(
+  # IR damage is present at the start and repairs away over the time course.
+  sim_ir$gh2ax[1] > 0,
+  tail(sim_ir$gh2ax, 1) < sim_ir$gh2ax[which.min(abs(sim_ir$time - 2))]
+)
+```
+
+## Comparison against the authors' simulation (30 micromolar, no wash-out)
+
+```{r known-answer-table}
+cmp <- tibble::tibble(
+  "Time (h)" = at,
+  "gamma-H2AX, authors (%)" = round(ref$gh2ax_sim, 2),
+  "gamma-H2AX, packaged (%)" = round(chk$gh2ax, 2),
+  "Cell count, authors" = round(ref$cells_sim, 1),
+  "Cell count, packaged" = round(chk$totalcells, 1)
+)
+knitr::kable(cmp)
+```
+
+## Assumptions and deviations
+
+- **In vitro layer only.** This article packages the in vitro LoVo cell-cycle
+  model. The in vivo xenograft predictions in Checkley 2015 embed this
+  cell-cycle model in the Evans 2014 proliferating-shell / quiescent-core
+  tumour-growth structure (shell thickness, inter-compartment transfer, initial
+  tumour volume, apoptosis transit). Those structural constants come from Evans
+  2014 (Comput Methods Programs Biomed, doi:10.1016/j.cmpb.2013.06.014) and are
+  not in Checkley 2015 or its deposited code; the maintainers have queued that
+  paper for acquisition so the in vivo tumour-growth extension can be added as a
+  separate model later. The in vivo two-compartment PK model (Supplementary eq.
+  44-47) that feeds drug to the tumour is likewise part of the in vivo layer and
+  is not included here.
+- **Corrigendum.** The 2016 corrigendum added parameter k6 (the S-to-G2/M rate,
+  `k_s_to_g2` = 0.0903928 / h) to Supplementary Table 2 and deposited the model
+  source code. The packaged values are the corrected ones.
+- **Printed-equation vs. code.** Supplementary eq. 2 prints the dS/dt loss term
+  as `-k5*S`; the authors' deposited `ATR_model.m` uses the S-to-G2/M rate (the
+  paper's k6) there, which is the transition S actually makes into G2/M. The
+  packaged model follows the code.
+- **Drug exposure as a constant.** In vitro the exposure concentration is held
+  constant (`d/dt(atri) = 0`); binding consumes free ATR but not the large drug
+  excess. A wash-out is encoded as a negative bolus into `atri`.
+- **gamma-H2AX scaling.** The in vitro pan-nuclear scaling factor
+  `sf_gh2ax_pan_invitro` = 2.95487 is used. Supplementary Table 2 also reports an in vivo
+  scaling factor z = 0.906667 for the xenograft layer, which is not part of this
+  in vitro model. For the IR arm, the gamma-H2AX output here follows the
+  deposited code's unscaled foci term; the supplement's IR data workbook applies
+  a separate foci display scale of 1.95 to the raw IR measurements, so the IR
+  figure here is a qualitative replication rather than a tight known-answer.
+- **Units.** Cell states are normalised cell counts (seed density 1100); ATR
+  species and drug exposure are in micromol/L; time is in hours.
+```

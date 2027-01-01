@@ -1,0 +1,21 @@
+names:
+- lv_milk_healthy
+type: log-transformed-pk
+role: Apparent volume of distribution of the healthy (uninfected) mammary gland milk
+  compartment `milk_healthy` in a paired healthy-versus-infected udder lactation PK
+  model (volume, or volume / kg in body-weight-normalised models), used to convert
+  drug amount to milk concentration `Cmilk_healthy <- milk_healthy / v_milk_healthy`.
+  Extends `lv_milk` when healthy and mastitic mammary glands are modelled separately.
+  Bare form `v_milk_healthy` inside `model()`.
+source_aliases:
+- alias: VHG
+  note: '`VHG` in Lorenzutti 2021 Section 2.3 and Figure 1; `VMHpop` in Table 2.'
+  from: bullet
+- alias: VMH
+  note: '`VMHpop` in Lorenzutti 2021 Table 2.'
+  from: bullet
+example_models:
+- Lorenzutti_2021_marbofloxacin_goat_pk.R
+notes: Companion to `lq_milk_healthy`, `lq_milk_infected`, and `lv_milk_infected`.
+gloss: canonical log-transformed healthy mammary gland milk compartment volume
+section: Log-transformed structural PK parameters

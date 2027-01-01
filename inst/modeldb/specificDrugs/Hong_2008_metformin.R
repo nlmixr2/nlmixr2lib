@@ -75,7 +75,7 @@ Hong_2008_metformin <- function() {
     lka       <- log(2.15); label("Absorption rate constant ka (1/h)")               # Table III: ka = 2.15 h^-1 (RSE 20.8%)
     lcl       <- log(79.0); label("Apparent clearance CL/F at CRCL = 80 mL/min (L/h)") # Table III: CL/F = 79.0 L/h (RSE 6.8%)
     lvc       <- log(648);  label("Apparent volume of distribution V/F (L)")         # Table III: V/F = 648 L (RSE 13.8%)
-    e_crcl_cl <- 0.822;     label("Power exponent of (CRCL / 80) on CL/F (unitless)") # Table III: POW = 0.822 (RSE 21.4%); Table II Model 3
+    cov_crcl_cl <- 0.822;     label("Power exponent of (CRCL / 80) on CL/F (unitless)") # Table III: POW = 0.822 (RSE 21.4%); Table II Model 3
 
     # Structural PD parameters for fasting plasma glucose (Hong 2008 Eq. 1, Table III)
     lrbase_fpg <- log(241);       label("Baseline fasting plasma glucose FPG0 (mg/dL)")         # Table III: FPG0 = 241 mg/dL (RSE 4.6%)
@@ -105,7 +105,7 @@ Hong_2008_metformin <- function() {
   model({
     # 1. Individual PK parameters (Hong 2008 Table II Model 3, Table III)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # 2. Micro-constant

@@ -235,6 +235,8 @@ Jin_2025_benralizumab_aaer <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cumhaz_exac", "exac_count")
+
   ini({
     # ------------------------------------------------------------------------
     # PK layer, reproduced from Jin 2025 Resource 10 so this model is
@@ -255,11 +257,11 @@ Jin_2025_benralizumab_aaer <- function() {
     lka     <- fixed(log(log(2) / 3.02)); label("First-order subcutaneous absorption rate ka (1/day)")              # Jin 2025 Resource 10, "KAThalf (day)" = 3.02 -> ka = log(2)/3.02
     lfdepot <- fixed(log(0.539));         label("Absolute subcutaneous bioavailability Fa1 (fraction)")             # Jin 2025 Resource 10, "Fa1 (fraction)" = 0.539
 
-    e_wt_cl    <- fixed(0.849);   label("Power exponent of WT/70 on CL (unitless)")                                 # Jin 2025 Resource 10, "Beta_CL, BWGT (kg)"
-    e_wt_vc    <- fixed(0.799);   label("Power exponent of WT/70 on V2 (unitless)")                                 # Jin 2025 Resource 10, "Beta_V2, BWGT (kg)"
-    e_wt_vp    <- fixed(0.639);   label("Power exponent of WT/70 on V3 (unitless)")                                 # Jin 2025 Resource 10, "Beta_V3, BWGT (kg)"
-    e_asian_cl <- fixed(0.0952);  label("Log-scale effect of Asian race on CL (unitless)")                          # Jin 2025 Resource 10, "Beta_CL, ASIAN_1"
-    e_ada_cl   <- fixed(0.762);   label("Log-scale effect of ADA positivity on CL (unitless)")                      # Jin 2025 Resource 10, "RCLADA"
+    cov_wt_cl    <- fixed(0.849);   label("Power exponent of WT/70 on CL (unitless)")                                 # Jin 2025 Resource 10, "Beta_CL, BWGT (kg)"
+    cov_wt_vc    <- fixed(0.799);   label("Power exponent of WT/70 on V2 (unitless)")                                 # Jin 2025 Resource 10, "Beta_V2, BWGT (kg)"
+    cov_wt_vp    <- fixed(0.639);   label("Power exponent of WT/70 on V3 (unitless)")                                 # Jin 2025 Resource 10, "Beta_V3, BWGT (kg)"
+    cov_asian_cl <- fixed(0.0952);  label("Log-scale effect of Asian race on CL (unitless)")                          # Jin 2025 Resource 10, "Beta_CL, ASIAN_1"
+    cov_ada_cl   <- fixed(0.762);   label("Log-scale effect of ADA positivity on CL (unitless)")                      # Jin 2025 Resource 10, "RCLADA"
 
     etalcl     ~ fixed(0.053824)  # Jin 2025 Resource 10: omega(CL) SD 0.232 -> 0.232^2
     etalvc     ~ fixed(0.077284)  # Jin 2025 Resource 10: omega(V2) SD 0.278 -> 0.278^2
@@ -284,7 +286,7 @@ Jin_2025_benralizumab_aaer <- function() {
     # Emax is NEGATIVE: it reduces the log exacerbation rate, so exp(Emax) at
     # full effect is the achievable rate ratio versus placebo.
     # ------------------------------------------------------------------------
-    lbase <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
+    lhaz_base <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
     emax  <- -0.51;  label("Maximum benralizumab effect on the log exacerbation rate (unitless)")                 # Jin 2025 Resource 17, "Emax -- Maximum treatment effect" = -0.51 (RSE 12.3%)
 
     # EC50 is tabulated in ng/mL; this model carries concentration in mg/L
@@ -294,12 +296,12 @@ Jin_2025_benralizumab_aaer <- function() {
 
     # Covariate effects on the baseline log rate (additive inside the exponent,
     # matching the beta * X_j term of the Resource 3 equation).
-    e_nexac12m_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (1/event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
-    e_ocs_base      <-  0.345;  label("Log-scale effect of maintenance OCS use on the baseline rate (unitless)")          # Jin 2025 Resource 17, "beta_Base, OCS" = 0.345 (RSE 25%)
-    e_ee_base       <- -0.329;  label("Log-scale effect of Eastern European region on the baseline rate (unitless)")       # Jin 2025 Resource 17, "beta_Base, EE" = -0.329 (RSE 22.6%)
+    cov_nexac12m_haz_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (1/event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
+    cov_ocs_haz_base      <-  0.345;  label("Log-scale effect of maintenance OCS use on the baseline rate (unitless)")          # Jin 2025 Resource 17, "beta_Base, OCS" = 0.345 (RSE 25%)
+    cov_ee_haz_base       <- -0.329;  label("Log-scale effect of Eastern European region on the baseline rate (unitless)")       # Jin 2025 Resource 17, "beta_Base, EE" = -0.329 (RSE 22.6%)
 
     # Covariate effect on Emax. FRACTIONAL, not log-scale: Emax * (1 + beta).
-    e_chinese_emax <- 1.27;  label("Fractional increase in the magnitude of Emax in Chinese participants; +127% (unitless)")  # Jin 2025 Resource 17, "beta_Emax, CHINESE" = 1.27 (RSE 27.3%)
+    cov_chinese_emax <- 1.27;  label("Fractional increase in the magnitude of Emax in Chinese participants; +127% (unitless)")  # Jin 2025 Resource 17, "beta_Emax, CHINESE" = 1.27 (RSE 27.3%)
 
     # Inter-individual variability on the baseline log rate. Resource 17 gives
     # the comment "Normally distributed", i.e. eta is additive on the log rate,
@@ -307,16 +309,16 @@ Jin_2025_benralizumab_aaer <- function() {
     # read as the SD on that log scale (the value sits in the same column that
     # Resources 8, 10 and 11 state holds standard deviations), so the variance
     # is 1.04^2.
-    etalbase ~ 1.0816  # Jin 2025 Resource 17: omega(Base) 1.04 (RSE 3.56%, shrinkage 37.7%) -> 1.04^2
+    etalhaz_base ~ 1.0816  # Jin 2025 Resource 17: omega(Base) 1.04 (RSE 3.56%, shrinkage 37.7%) -> 1.04^2
   })
   model({
     # --- 1. PK layer (see modellib('Jin_2025_benralizumab')) ----------------
     cl <- exp(lcl + etalcl) *
-          (WT / 70)^e_wt_cl *
-          exp(e_asian_cl * RACE_ASIAN) *
-          exp(e_ada_cl * ADA_POS)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+          (WT / 70)^cov_wt_cl *
+          exp(cov_asian_cl * RACE_ASIAN) *
+          exp(cov_ada_cl * ADA_POS)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq  + etalq)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
@@ -336,13 +338,13 @@ Jin_2025_benralizumab_aaer <- function() {
     # --- 2. Exacerbation-rate layer ----------------------------------------
     # Baseline log rate: intercept + covariates + additive individual random
     # effect (Jin 2025 Resource 3 beta0 + beta * X_j + eta_j).
-    baselograte <- lbase + etalbase +
-                   e_nexac12m_base * NEXAC12M +
-                   e_ocs_base * CONMED_STEROID +
-                   e_ee_base * REGION_EASTEUROPE
+    baselograte <- lhaz_base + etalhaz_base +
+                   cov_nexac12m_haz_base * NEXAC12M +
+                   cov_ocs_haz_base * CONMED_STEROID +
+                   cov_ee_haz_base * REGION_EASTEUROPE
 
     # Maximum treatment effect, scaled fractionally in Chinese participants.
-    emaxi <- emax * (1 + e_chinese_emax * RACE_CHINESE)
+    emaxi <- emax * (1 + cov_chinese_emax * RACE_CHINESE)
 
     # Concentration-driven Emax term. With no benralizumab on board Cc is 0 and
     # drugeff is 0, so the placebo arm falls out of the same expression.

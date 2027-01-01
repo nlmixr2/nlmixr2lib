@@ -16,7 +16,7 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61 <- function() {
   # for its fosfomycin state.
   #
   # The bacterial states use the canonical N-drug subpopulation scheme
-  # `bact_<pheno>..._<pheno><digit>` (compartment-names.md, "Bacterial
+  # `bact_<pheno>..._<pheno><digit>` (data-raw/registers/compartments/, "Bacterial
   # subpopulation states"): one spelled-out phenotype token per drug in the
   # model's drug order -- here PMB, MEM, FOF -- and a trailing digit for the
   # Bulitta / Wicha life-cycle state (1 = vegetative, 2 = replicating). These
@@ -82,6 +82,18 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61 <- function() {
       "Mechanistic synergy of polymyxin B on meropenem and fosfomycin was retained for this isolate; it was also retained for BRKP76 and KP0016-1 and was not supported for KP0052-1, BRKP67 or BRKP28.",
       "Companion files: Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP76, _KP00161, _KP00521, _BRKP67, _BRKP28."
     )
+  )
+
+  paper_specific_parameters <- c(
+    "mgt_irr",
+    "mgt_rii",
+    "log10mf_rii",
+    "kc50_pmb_i",
+    "kc50_pmb_r",
+    "kc50_mem_i",
+    "kc50_mem_r",
+    "kc50_fof_i",
+    "kc50_fof_r"
   )
 
   ini({

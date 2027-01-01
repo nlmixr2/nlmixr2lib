@@ -100,19 +100,19 @@ str(readModelDb("Krishnan_2021_docetaxel")()$population)
 | Organ sharing of kGROW / kDRUG | see table above | Table 2; control stream `TKG5 = TKG2`, `TDR6 = TDR1`, ... |
 | `lkgrow_lung`, `lkgrow_liver`, `lkgrow_lymph_node`, `lkgrow_soft_tissue` | 0.00453, 0.00917, 0.00341, 0.00676 /week | Table 2 |
 | `lkkill_lung`, `lkkill_liver`, `lkkill_lymph_node` | 0.000742, 0.00123, 0.00101 /(mg week) | Table 2 |
-| `lres` | 0.126 /week | Table 2 |
+| `lkdecay_drug_effect` | 0.126 /week | Table 2 |
 | `lrbase_*` (7 organs) | 19.1-44.0 mm | Table 2 |
 | `lkel` | 0.576 /week | Table 2 (kKPD) |
-| `etalkgrow`, `etalkkill`, `etalres`, `etalrbase`, `etalkel` | 1.35^2, 0.43^2, 0.63^2, 0.31^2, 0.62^2 | Table 2 IIV CV% (see Assumptions) |
+| `etalkgrow`, `etalkkill`, `etalkdecay_drug_effect`, `etalrbase`, `etalkel` | 1.35^2, 0.43^2, 0.63^2, 0.31^2, 0.62^2 | Table 2 IIV CV% (see Assumptions) |
 | `etalrbase_lesion`, `etalrbase_lesion_other` | 0.40^2, 0.67^2 | Table 2 ILV CV% |
 | `expSd` | 0.205 (log scale) | Table 2 RUV; control stream `Y = IPRED + W*EPS(1)` |
 | New-lesion and dropout logits, P = exp(DR) / (1 + exp(DR)) | Equation 5 | Methods, New lesion appearance and dropout |
-| `logitp_new_lesion`, `e_ld_largest_p_new_lesion`, `e_liver_lesions_ge3_p_new_lesion`, `e_time_p_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
-| `logitp_dropout`, `e_new_lesion_p_dropout`, `e_progression_sld_p_dropout` | -4.59, 2.88, 1.99 | Table 3 |
+| `logitprob_new_lesion`, `cov_ld_largest_prob_new_lesion`, `cov_liver_lesions_ge3_prob_new_lesion`, `cov_time_prob_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
+| `logitprob_dropout`, `cov_new_lesion_prob_dropout`, `cov_progression_sld_prob_dropout` | -4.59, 2.88, 1.99 | Table 3 |
 | Progression = SLD 20% and 5 mm above nadir | definition | Table 3 footnote |
 | Weibull hazard of death with log-linear predictors | form | Methods, Overall survival model; Table S2 |
-| `llam_haz`, `lalfa_haz` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
-| `e_new_lesion_haz`, `e_ttg_sld_haz`, `e_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
+| `lhaz_rate`, `lhaz_shape` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
+| `cov_new_lesion_haz`, `cov_ttg_sld_haz`, `cov_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
 | log(SLD) as the SLD predictor | transform | Table S1, 'SLD time course (SLDt) (log-transformed)' |
 
 # Exactness of the shared-exposure reduction
@@ -185,14 +185,14 @@ site_par <- tibble(
 )
 lesion_ode <- rxode2::rxode2({
   d/dt(depot_kpd) <- -kel * depot_kpd
-  d/dt(ld) <- kgrow * ld - kkill * depot_kpd * exp(-res * t) * ld
+  d/dt(ld) <- kgrow * ld - kkill * depot_kpd * exp(-kdecay_drug_effect * t) * ld
   ld(0) <- rbase
 })
 ode <- bind_rows(lapply(seq_along(sites), function(i) {
   ev <- rxode2::et(amt = dose_typ, time = dose_times, cmt = "depot_kpd") |>
     rxode2::et(obs_times)
   p <- c(
-    kel = exp(th[["lkel"]]), res = exp(th[["lres"]]),
+    kel = exp(th[["lkel"]]), kdecay_drug_effect = exp(th[["lkdecay_drug_effect"]]),
     kgrow = site_par$kgrow[[i]], kkill = site_par$kkill[[i]],
     rbase = site_par$rbase[[i]]
   )
@@ -480,7 +480,7 @@ pat_j <- tibble(
   BSA = draw_bsa(n_pat),
   etalkgrow = rnorm(n_pat, 0, sqrt(omega_var[["etalkgrow"]])),
   etalkkill = rnorm(n_pat, 0, sqrt(omega_var[["etalkkill"]])),
-  etalres = rnorm(n_pat, 0, sqrt(omega_var[["etalres"]])),
+  etalkdecay_drug_effect = rnorm(n_pat, 0, sqrt(omega_var[["etalkdecay_drug_effect"]])),
   etalrbase_pat = rnorm(n_pat, 0, sqrt(omega_var[["etalrbase"]])),
   etalkel = rnorm(n_pat, 0, sqrt(omega_var[["etalkel"]]))
 )
@@ -522,7 +522,7 @@ solve_lesions <- function(t_stop) {
     ) |>
     arrange(id, time, desc(evid), LESION) |>
     dplyr::select(
-      id, time, amt, evid, cmt, LESION, site, etalkgrow, etalkkill, etalres,
+      id, time, amt, evid, cmt, LESION, site, etalkgrow, etalkkill, etalkdecay_drug_effect,
       etalrbase, etalkel, etalrbase_lesion, etalrbase_lesion_other
     ) |>
     add_site_columns("site")
@@ -644,7 +644,7 @@ weekly (next section).
 nl_unit <- function(hours_per_unit) {
   suppressMessages(rxode2::ini(
     mod_nl,
-    logitp_new_lesion = -7.07 - 0.502 * log(hours_per_unit)
+    logitprob_new_lesion = -7.07 - 0.502 * log(hours_per_unit)
   ))
 }
 unit_cands <- c("hours (packaged)" = 1, "days" = 24, "weeks" = 168)
@@ -791,7 +791,7 @@ lam_cands <- c(
   "1.55e-3 per week (packaged)" = 1.55e-3
 )
 os_fit <- bind_rows(lapply(names(lam_cands), function(nm) {
-  m <- suppressMessages(rxode2::ini(mod_os, llam_haz = log(lam_cands[[nm]])))
+  m <- suppressMessages(rxode2::ini(mod_os, lhaz_rate = log(lam_cands[[nm]])))
   solve_fixed(m, os_data) |>
     group_by(time) |>
     summarise(surv = mean(sur), .groups = "drop") |>

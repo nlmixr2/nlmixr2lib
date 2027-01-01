@@ -104,6 +104,8 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     notes = "Muscle-spasm incidence 72-79% across cohorts; 2 of 74 patients discontinued for muscle spasm (Methods, Clinical study design). PK covariates were each patient's age and weight with AAG fixed at the typical 30 uM."
   )
 
+  paper_specific_compartments <- c("muscle_spasm_grade")
+
   ini({
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM
@@ -112,12 +114,12 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
     lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
     lkd_aag <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
-    e_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
-    e_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
-    e_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
-    e_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
-    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
-    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
+    cov_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
+    cov_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
+    cov_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
+    cov_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
+    cov_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
+    cov_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
 
     # Muscle-spasm DTMM, weekly-spaced data set (Table 1 'DTMM' rows;
     # Table S1b 'Weekly' column). B_m,k is the baseline cumulative logit of
@@ -142,21 +144,21 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
 
     # Individual PK parameters (Model S1 $PK). The 0 / 1 indicators reproduce
     # 'HV' (= DIS_HEALTHY) and 'FM' (= FORM_VISMO_PHASEI).
-    ka <- exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
-    cl_unbound <- exp(lcl + e_age_cl * log(AGE / 60))
-    vc <- exp(lvc + e_wt_vc * log(WT / 75))
+    ka <- exp(lka + cov_healthy_ka * DIS_HEALTHY + cov_form_phaseI_ka * FORM_VISMO_PHASEI)
+    cl_unbound <- exp(lcl + cov_age_cl * log(AGE / 60))
+    vc <- exp(lvc + cov_wt_vc * log(WT / 75))
     kdAAG <- exp(lkd_aag)
-    F_rel <- exp(FORM_VISMO_PHASEI * (e_form_phaseI_f + e_healthy_f * DIS_HEALTHY))
+    F_rel <- exp(FORM_VISMO_PHASEI * (cov_form_phaseI_f + cov_healthy_f * DIS_HEALTHY))
 
     # Total plasma concentration (uM) from the total amount in mg, and the
     # unbound concentration from the fast-equilibrium binding quadratic
     # (Model S1 'CTOT', 'T1', 'U449').
     Cc <- central * 1000 / mw_vismo / vc
     bind_b <- AAG - Cc + kdAAG
-    Cu <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
+    Cc_unbound <- (-bind_b + sqrt(bind_b * bind_b + 4 * Cc * kdAAG)) / 2
 
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl_unbound * Cu * mw_vismo / 1000
+    d/dt(central) <- ka * depot - cl_unbound * Cc_unbound * mw_vismo / 1000
     f(depot) <- F_rel
 
     # Discrete-time Markov baselines (Eq. 7; Model S1 $PK 'IF (PDV.EQ.k)'
@@ -175,7 +177,7 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     # Linear drug effect of the unbound PLASMA concentration at the
     # observation time (Model S1 'EFF = SLP * U449E'; no biophase).
     slp_ae <- exp(lslp_ae + etalslp_ae)
-    eff_ae <- slp_ae * Cu
+    eff_ae <- slp_ae * Cc_unbound
     lgt1 <- b1_dtmm + eff_ae
     lgt2 <- b1_dtmm + b2b1_dtmm + eff_ae
     pge1 <- expit(lgt1)

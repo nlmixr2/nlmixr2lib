@@ -7,7 +7,7 @@ Yoshida_2024_fazpilodemab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lslp_ae")
+  paper_specific_parameters <- c("lslp_ae", "tef_g0_ae", "b_dc_g0", "b_dc_g1", "b_dc_g2")
 
   compartmentData <- list(
     depot = list(analyte = "fazpilodemab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -103,7 +103,7 @@ Yoshida_2024_fazpilodemab <- function() {
     lq      <- log(3.07);    label("Intercompartmental clearance on free drug, q (L/day)")               # S2.3.1 TVQ     = 3.07
     lvmax   <- log(3.34);    label("Michaelis-Menten Vmax for saturable elimination on free drug (mg/day)")  # S2.3.1 TVVMAX = 3340 ug/day = 3.34 mg/day
     lkm     <- log(0.482);   label("Michaelis-Menten Km for saturable elimination on free drug (ug/mL)")  # S2.3.1 TVKM   = 482 ug/L = 0.482 ug/mL
-    lrmax   <- fixed(log(2));     label("Steady-state target receptor concentration, rmax (ug/mL)")       # S2.3.1 TVRMAX = 2000 ug/L = 2 ug/mL; fixed structural constant for QSS-TMDD with no target turnover
+    ltarget_total   <- fixed(log(2));     label("Steady-state target receptor concentration, rmax (ug/mL)")       # S2.3.1 TVRMAX = 2000 ug/L = 2 ug/mL; fixed structural constant for QSS-TMDD with no target turnover
     lkss    <- log(0.0885);  label("Quasi-steady-state dissociation constant, kss (ug/mL)")              # S2.3.1 TVKSS  = 88.5 ug/L = 0.0885 ug/mL
     lfdepot <- log(0.719);   label("Subcutaneous bioavailability F1 (fraction)")                          # S2.3.1 TVF1    = 0.719
 
@@ -181,7 +181,7 @@ Yoshida_2024_fazpilodemab <- function() {
     q       <- exp(lq)
     vmax    <- exp(lvmax)
     km      <- exp(lkm)
-    rmax    <- exp(lrmax)
+    target_total    <- exp(ltarget_total)
     kss     <- exp(lkss)
     # Occasion flags: the dose number of the record selects one BOV eta on F1.
     # A single-dose simulation passes OCC = 1.
@@ -209,10 +209,10 @@ Yoshida_2024_fazpilodemab <- function() {
     # free drug concentration cfree; reported observation Cc = cfree because
     # the bioanalytical assay is documented as measuring free fazpilodemab
     # in the source paper's mrgsolve definition (IPRED = CFREE).
-    ctot  <- central / vc
-    disc  <- ctot - rmax - kss
-    cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * ctot))
-    Cc    <- cfree
+    Cc_total  <- central / vc
+    disc  <- Cc_total - target_total - kss
+    Cc_unbound <- 0.5 * (disc + sqrt(disc * disc + 4 * kss * Cc_total))
+    Cc    <- Cc_unbound
 
     # ---------- ODE system (mass in mg; volumes in L; time in day) ----------
     # depot (A1): SC absorption depot; loses to central via ka and to
@@ -228,9 +228,9 @@ Yoshida_2024_fazpilodemab <- function() {
     d/dt(depot)       <- -ka * depot - ktr * depot
     d/dt(depot2)      <-  ktr * depot - ka_depot2 * depot2
     d/dt(central)     <-  ka * depot + ka_depot2 * depot2 + q * peripheral1 / vp -
-                          (cl + cl_ada + q) * cfree -
-                          vmax * cfree / (km + cfree)
-    d/dt(peripheral1) <-  q * (cfree - peripheral1 / vp)
+                          (cl + cl_ada + q) * Cc_unbound -
+                          vmax * Cc_unbound / (km + Cc_unbound)
+    d/dt(peripheral1) <-  q * (Cc_unbound - peripheral1 / vp)
 
     f(depot) <- fdepot
 

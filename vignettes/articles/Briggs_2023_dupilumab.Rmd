@@ -119,7 +119,7 @@ q4w, and children 100 or 200 mg q2w or 300 mg q4w with TCS (Table I).
 | IGA `lpmax`, `let50` | 4.83, 6.37 day | Table III |
 | IGA `slope` (DSLP) | -2.20 | Table III |
 | IGA `lic50`, `lthalf_onset` | 27.1 mg/L, 19.7 day | Table III |
-| IGA `e_iga_mod_rbase` | 4.39 | Table III |
+| IGA `cov_iga_mod_rbase` | 4.39 | Table III |
 | IGA covariates on Pmax (age, TCS, prior immunotherapy, moderate disease) | 0.0550, 0.229, -0.102, -0.727 | Table III |
 | IGA covariates on DSLP (weight, Asian race, log EOS, log TARC) | -0.174, -0.222, -0.0776, -0.0938 | Table III |
 | IGA `etarbase` (omega^2) | 1.49 (additive) | Table III |

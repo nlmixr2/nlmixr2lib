@@ -34,15 +34,7 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
   vignette <- "Cuello_2012_bromochloromethane"
   dosing <- "a_chamber"
 
-  paper_specific_parameters <- c(
-    "cl2",
-    "f_met_kidney",
-    "f_met_liver",
-    "k_loss",
-    "n_rats",
-    "qv_qc_ratio",
-    "vmax1"
-  )
+  paper_specific_parameters <- c("f_met_kidney", "f_met_liver", "k_loss", "n_rats", "qv_qc_ratio")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -161,7 +153,7 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     # =====================================================================
     qc_per_kg <- fixed(15)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1, 'QCC' = 15 L/hr/kg^0.75 [10-12]
-    e_wt_flow <- fixed(0.75)
+    cov_wt_flow <- fixed(0.75)
     label("Allometric exponent on cardiac output (unitless)") # Table 1, 'QCC' units L/hr/kg^0.75
     qv_qc_ratio <- fixed(1.7)
     label("Alveolar ventilation to cardiac output ratio (unitless)") # Table 1, 'QV' = 1.7 [12]; Section 2.3 ventilation/perfusion ratio
@@ -224,11 +216,11 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     # (rounded in Eq. 4 and Table 2 to Vmax1=3.7, Km1=0.3, CL2=0.047;
     # Abstract misprints Km1 units as mg/hour instead of mg/liter).
     # =====================================================================
-    vmax1 <- 3.702
+    vmax <- 3.702
     label("Maximum metabolic rate for first CYP2E1 binding site (mg/h)") # Fig. 4b, Fig. 6: Vmax1 = 3.702 mg/h (Abstract, Eq. 4, Table 2: 3.7 mg/h)
-    km1 <- 0.3018
+    km <- 0.3018
     label("Affinity constant for first CYP2E1 binding site (mg/L)") # Fig. 4b, Fig. 6: Km1 = 0.3018 mg/L (Eq. 4, Table 2: 0.3 mg/L; Abstract unit typo mg/h)
-    cl2 <- 0.0472
+    cl_cyp2e1_low_affinity <- 0.0472
     label("Clearance ratio Vmax2/Km2 for second CYP2E1 binding site (L/h)") # Fig. 4b, Fig. 6: CL2 = 0.0472 L/h (Abstract, Eq. 4, Table 2: 0.047 L/h)
 
     # =====================================================================
@@ -246,7 +238,7 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
 
   model({
     # 1. Scaled physiological flows (L/h) and tissue volumes (L).
-    qc <- qc_per_kg * WT^e_wt_flow
+    qc <- qc_per_kg * WT^cov_wt_flow
     qv <- qv_qc_ratio * qc
 
     q_fat <- fq_fat * qc
@@ -281,8 +273,8 @@ Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk <- function() {
     c_exhaled <- c_arterial / pc_blood_air
 
     # 4. Two-binding-site CYP2E1 metabolism (Eq. 2).
-    met_liver <- f_met_liver * ((vmax1 * c_liver + cl2 * c_liver * c_liver) / (km1 + c_liver))
-    met_kidney <- f_met_kidney * ((vmax1 * c_kidney + cl2 * c_kidney * c_kidney) / (km1 + c_kidney))
+    met_liver <- f_met_liver * ((vmax * c_liver + cl_cyp2e1_low_affinity * c_liver * c_liver) / (km + c_liver))
+    met_kidney <- f_met_kidney * ((vmax * c_kidney + cl_cyp2e1_low_affinity * c_kidney * c_kidney) / (km + c_kidney))
 
     # 5. Mass-balance ODEs (Appendix Eqs. A.6-A.11) plus accumulators.
     d/dt(a_chamber) <- n_rats * qv * (c_exhaled - c_chamber) - k_loss * a_chamber

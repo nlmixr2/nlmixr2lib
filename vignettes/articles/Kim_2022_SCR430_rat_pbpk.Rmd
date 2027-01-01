@@ -162,14 +162,14 @@ typ <- bind_rows(
 )
 
 closed_form_cl <- function(ini) {
-  fub <- est(ini, "fu") / est(ini, "bpr")
+  fu_blood <- est(ini, "fu") / est(ini, "bpr")
   sf <- est(ini, "sf_ps")
   ps_upt <- sf * (exp(est(ini, "lps_inf_act")) + exp(est(ini, "lps_dif")))
   ps_eff <- sf * exp(est(ini, "lps_dif"))
   clm <- exp(est(ini, "lcl_int_met"))
   clint_all <- ps_upt * clm / (ps_eff + clm)
   qh <- est(ini, "q_liver")
-  u <- fub * clint_all / 5
+  u <- fu_blood * clint_all / 5
   e_unit <- u / (qh + u)
   qh * (1 - (1 - e_unit)^5) * est(ini, "bpr") * 1000 # mL/h/kg, plasma
 }

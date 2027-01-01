@@ -78,7 +78,7 @@ table below collects them in one place for review.
 | `lq` (Q/F) | 41.4 L/h | Table 3, Proguanil (RSE 7.2%) |
 | `lvp` (Vp/F) | 1400 L | Table 3, Proguanil (RSE 26.0%) |
 | `lclint` (CLint) | 78.3 L/h | Table 3, Proguanil (RSE 18.6%) |
-| `e_snp_oct1_clint` (FUP) | 0.416 | Table 3, Proguanil (RSE 54.1%) |
+| `cov_snp_oct1_clint` (FUP) | 0.416 | Table 3, Proguanil (RSE 54.1%) |
 | `lktr_cycloguanil` (mKT) | 1.03 1/h | Table 3, Cycloguanil (RSE 5.8%) |
 | `lcl_cycloguanil` (CLM/F) | 97.0 L/h | Table 3, Cycloguanil (RSE 13.8%) |
 | `etalcl` | 31.7 %CV -> 0.095755 | Table 3 IIV CL/F; footnote CV = sqrt(exp(omega^2)-1)*100 |
@@ -93,8 +93,8 @@ table below collects them in one place for review.
 | `hct_fix` (hematocrit) | 0.45 | Methods "Structural model" / Equation 7 |
 | `lv_liver_70` (VH at 70 kg) | 1 L | Equation 5 |
 | `lq_liver_70` (QBH at 70 kg) | 90 L/h | Equation 6 |
-| `e_wt_vh` | 1 | Equation 5, `(body weight / 70 kg)` with no exponent |
-| `e_wt_qbh` | 0.75 | Equation 6, `(body weight / 70 kg)^0.75` |
+| `cov_wt_vh` | 1 | Equation 5, `(body weight / 70 kg)` with no exponent |
+| `cov_wt_qbh` | 0.75 | Equation 6, `(body weight / 70 kg)^0.75` |
 | `fub = fu / (CB/CP)` | n/a | Equation 3 |
 | `eh` well-stirred with `FUP^GENO` | n/a | Equation 8 (Equation 1 is its GENO = 0 case) |
 | `CLBH = eh * QBH` | n/a | Equation 2 |
@@ -115,7 +115,7 @@ fu <- 0.25
 bpr <- 2.7
 hct <- 0.45
 
-fub <- fu / bpr # Eq 3
+fu_blood <- fu / bpr # Eq 3
 vh <- 1 * (wt_mean / 70)^1 # Eq 5, L
 qbh <- 90 * (wt_mean / 70)^0.75 # Eq 6, L/h
 qh <- qbh * (1 - hct) # Eq 7, L/h
@@ -125,7 +125,7 @@ tibble::tibble(
     "fub = fu / (CB/CP)", "VH (L)", "QBH (L/h)", "QH (L/h)"
   ),
   Equation = c("3", "5", "6", "7"),
-  Value = round(c(fub, vh, qbh, qh), 4)
+  Value = round(c(fu_blood, vh, qbh, qh), 4)
 ) |>
   knitr::kable(caption = "Fixed physiologic constants at the cohort mean body weight.")
 ```
@@ -141,7 +141,7 @@ clint <- 78.3
 fup <- 0.416
 
 extraction <- lapply(0:1, function(geno) {
-  uptake <- fub * clint * fup^geno # Eq 8 numerator term
+  uptake <- fu_blood * clint * fup^geno # Eq 8 numerator term
   eh <- uptake / (qbh + uptake) # Eq 8
   cl_bh <- eh * qbh # Eq 2
   cl_h <- cl_bh * bpr # Eq 4
@@ -576,7 +576,7 @@ mwr <- 288.17 / 290.19
 dose <- 100
 
 closed_form <- lapply(0:1, function(geno) {
-  uptake <- fub * clint * fup^geno
+  uptake <- fu_blood * clint * fup^geno
   eh <- uptake / (qbh + uptake)
   cl_h <- eh * qbh * bpr
   back <- qh * (1 - eh)

@@ -102,7 +102,7 @@ which is what Scenario III needs.
 ```{r arms}
 # Release rate constant implied by an extraction fraction over a use duration:
 # A0 (1 - exp(-k t_use)) = frac * A0.
-krel_from_extraction <- function(frac, tuse) -log(1 - frac) / tuse
+krel_from_extraction <- function(frac, dur_product_use) -log(1 - frac) / dur_product_use
 
 # Salehi 2025 Methods, "Clinical Data": about 61% of TP1 8 mg extracted over
 # 30 min, and 67-72% of TP2 extracted over 45 min (70% adopted; see Errata).
@@ -113,7 +113,7 @@ krel_tp2 <- krel_from_extraction(0.70, 0.75)
 # MST assumes about 10 mg nicotine per g of unused product (Salehi 2025
 # Methods, "Parameters"), so a 2 g pinch is 20 mg.
 base_arms <- tibble::tribble(
-  ~arm,         ~product, ~a0, ~tuse, ~krel,    ~ftism, ~ftise, ~fswal, ~wt,
+  ~arm,         ~product, ~a0, ~dur_product_use, ~krel,    ~ftism, ~ftise, ~fswal, ~wt,
   "TP1 2 mg",   "TP1",      2,  0.50, krel_tp1,   0.50,   0.50,      1,  92,
   "TP1 4 mg",   "TP1",      4,  0.50, krel_tp1,   0.51,   0.51,      1,  92,
   "TP1 8 mg",   "TP1",      8,  0.50, krel_tp1,   0.46,   0.46,      1,  92,
@@ -129,7 +129,7 @@ knitr::kable(
     dplyr::mutate(krel = round(krel, 4)) |>
     dplyr::rename(
       "Arm" = arm, "Product" = product, "Nicotine content (mg)" = a0,
-      "Use duration (h)" = tuse, "Release k (1/h)" = krel,
+      "Use duration (h)" = dur_product_use, "Release k (1/h)" = krel,
       "Mean uptake fraction" = ftism, "End uptake fraction" = ftise,
       "Swallowed fraction" = fswal, "Body weight (kg)" = wt
     ),
@@ -142,15 +142,15 @@ mod <- readModelDb("Salehi_2025_nicotine_pbpk")
 
 # Solve one arm: `n_use` product-use occasions spaced `interval` hours apart.
 # Product-specific quantities live in ini(); body weight is a data covariate.
-solve_arm <- function(arm, a0, tuse, krel, ftism, ftise, fswal, wt,
+solve_arm <- function(arm, a0, dur_product_use, krel, ftism, ftise, fswal, wt,
                       n_use = 1L, interval = 0, tmax = 3.5, dt = 1 / 60) {
   m <- mod |>
-    rxode2::ini(krel = krel, tuse = tuse, ftism = ftism,
+    rxode2::ini(krel = krel, dur_product_use = dur_product_use, ftism = ftism,
                 ftise = ftise, fswal = fswal)
   starts <- (seq_len(n_use) - 1L) * interval
   ev <- rxode2::et(amt = a0, cmt = "depot", time = starts) |>
     # end of each use occasion: the product is removed and discarded
-    rxode2::et(amt = 0, cmt = "depot", time = starts + tuse, evid = 5) |>
+    rxode2::et(amt = 0, cmt = "depot", time = starts + dur_product_use, evid = 5) |>
     # observations on an ODE state, never on an algebraic observable
     rxode2::et(seq(0, tmax, by = dt), cmt = "a_venous")
   rxode2::rxSolve(m, ev, params = c(WT = wt),
@@ -170,7 +170,7 @@ apply_rows <- function(df, f, ...) {
 
 solve_arms <- function(arms, ...) {
   arms |>
-    dplyr::select(arm, a0, tuse, krel, ftism, ftise, fswal, wt) |>
+    dplyr::select(arm, a0, dur_product_use, krel, ftism, ftise, fswal, wt) |>
     apply_rows(solve_arm, ...) |>
     dplyr::bind_rows() |>
     dplyr::left_join(arms |> dplyr::select(arm, product), by = "arm") |>
@@ -256,14 +256,14 @@ uptake fractions are held at their base-use-case values, as the paper does.
 
 ```{r scenario-1-2}
 scenario_i <- base_arms |>
-  dplyr::mutate(tuse = dplyr::case_when(
+  dplyr::mutate(dur_product_use = dplyr::case_when(
     product %in% c("TP1", "TP2") ~ 15 / 60,
     product == "OBMST"           ~ 45 / 60
   ))
 
 # Table 1: TP1 25 min; TP2 6 mg 30 min, TP2 9 and 12 mg 40 min; OBMST 75 min.
 scenario_ii <- base_arms |>
-  dplyr::mutate(tuse = dplyr::case_when(
+  dplyr::mutate(dur_product_use = dplyr::case_when(
     product == "TP1"     ~ 25 / 60,
     arm == "TP2 6 mg"    ~ 30 / 60,
     product == "TP2"     ~ 40 / 60,
@@ -294,13 +294,13 @@ Six pouches or five MST occasions spread evenly over a 16 h waking period
 ```{r scenario-3}
 scenario_iii <- base_arms |>
   dplyr::mutate(
-    tuse     = dplyr::if_else(product == "OBMST", 45 / 60, 15 / 60),
+    dur_product_use     = dplyr::if_else(product == "OBMST", 45 / 60, 15 / 60),
     n_use    = dplyr::if_else(product == "OBMST", 5L, 6L),
     interval = 16 / n_use
   )
 
 sim_iii <- scenario_iii |>
-  dplyr::select(arm, a0, tuse, krel, ftism, ftise, fswal, wt, n_use, interval) |>
+  dplyr::select(arm, a0, dur_product_use, krel, ftism, ftise, fswal, wt, n_use, interval) |>
   apply_rows(solve_arm, tmax = 24, dt = 1 / 30) |>
   dplyr::bind_rows() |>
   dplyr::left_join(base_arms |> dplyr::select(arm, product), by = "arm") |>
@@ -535,7 +535,7 @@ readings <- list(
 )
 
 auc03 <- function(a0, a, b) {
-  d <- solve_arm("x", a0 = a0, tuse = 0.75, krel = krel_tp2,
+  d <- solve_arm("x", a0 = a0, dur_product_use = 0.75, krel = krel_tp2,
                  ftism = a - b, ftise = a + b, fswal = 1, wt = 97)
   d <- dplyr::filter(d, time <= 3 + 1e-9)
   sum(diff(d$time) * (head(d$Cc, -1) + tail(d$Cc, -1)) / 2)

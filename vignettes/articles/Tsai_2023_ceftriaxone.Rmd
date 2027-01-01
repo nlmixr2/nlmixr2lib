@@ -35,8 +35,8 @@ model, and all three are reproduced here:
 
 1. **Explicit albumin binding.** Rather than assuming a fixed unbound fraction,
    the model carries protein-bound ceftriaxone as its own state and exchanges it
-   with unbound drug through second-order association (`k1`) and first-order
-   dissociation (`k2`) rate constants. Both total and unbound plasma
+   with unbound drug through second-order association (`kon_alb`) and first-order
+   dissociation (`koff_alb`) rate constants. Both total and unbound plasma
    concentrations are model outputs. This matters because the measured unbound
    fraction in this cohort (median 0.29) was far higher than in healthy
    individuals (0.04-0.17).
@@ -81,18 +81,18 @@ file reproduced in the supplementary data.
 | `lcl` (CLnHD) | 0.83 L/h | Table 2, Mean column (SD 0.28, CV 33.33%, median 0.77) |
 | `lcl_hemodialysis` (CLHD) | 8.76 L/h | Table 2, Mean column (SD 1.85, CV 21.10%, median 9.13) |
 | `lvc` (Vc) | 2.25 L | Table 2, Mean column (SD 1.71, CV 75.81%, median 1.91) |
-| `lk1` (Kon) | 1.18 L/mg/h | Table 2, Mean column (SD 0.33, CV 27.76%, median 1.18) |
-| `lk2` (Koff) | 206.37 1/h | Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36) |
+| `lkon_alb` (Kon) | 1.18 L/mg/h | Table 2, Mean column (SD 0.33, CV 27.76%, median 1.18) |
+| `lkoff_alb` (Koff) | 206.37 1/h | Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36) |
 | `lk12` (Kcp) | 15.37 1/h | Table 2, Mean column (SD 7.24, CV 47.10%, median 17.01) |
 | `lk21` (Kpc) | 0.78 1/h | Table 2, Mean column (SD 0.50, CV 64.05%, median 0.55) |
-| `e_tbili_cl` | 0.5 (fixed) | Table S2 secondary variables: `CL=CL_nHD*(14.1/Bili)**0.5`; same form in Results |
+| `cov_tbili_cl` | 0.5 (fixed) | Table S2 secondary variables: `CL=CL_nHD*(14.1/Bili)**0.5`; same form in Results |
 | bilirubin reference 14.1 umol/L | constant | Table S2 secondary variables (hard-coded; derivation not stated) |
 | `bmax_per_g_alb` = 16.7 mg/g | constant | Table S2 secondary variables: `Bmax1=Alb*Vc*16.7` |
 | All seven `eta` variances | omega^2 = log(CV^2+1) | Table 2, CV% column (see Assumptions) |
-| `addSd`, `addSd_Cunbound` | 0.3 mg/L | Table S2 `#Error` block, C0 for both outputs |
-| `propSd`, `propSd_Cunbound` | 0.1 | Table S2 `#Error` block, C1 for both outputs |
+| `addSd`, `addSd_Cc_unbound` | 0.3 mg/L | Table S2 `#Error` block, C0 for both outputs |
+| `propSd`, `propSd_Cc_unbound` | 0.1 | Table S2 `#Error` block, C1 for both outputs |
 | `d/dt(central)`, `d/dt(complex)`, `d/dt(peripheral1)` | n/a | Table S2 `#Differential equations` (XP(1), XP(2), XP(3)) |
-| `Cunbound`, `Cc` | n/a | Table S2 `#Output equations` (Y(1), Y(2)) |
+| `Cc_unbound`, `Cc` | n/a | Table S2 `#Output equations` (Y(1), Y(2)) |
 | Dialysis switch | n/a | Table S2 secondary variables: `&IF (HDx.EQ.1) CL=CL_HD` |
 | Compartment diagram | n/a | Figure S1 |
 
@@ -134,7 +134,7 @@ quantile(cohort$ALB,   c(0.25, 0.5, 0.75))  # paper: 36 (IQR 33-39) g/L
 
 A helper builds event tables. Two points matter:
 
-* This model declares **two** endpoints (`Cc` and `Cunbound`), each with its own
+* This model declares **two** endpoints (`Cc` and `Cc_unbound`), each with its own
   residual-error term, and **neither is an ODE state** -- both are algebraic
   observables built from `central`, `complex` and `peripheral1`. rxode2 injects a
   compartment slot for each endpoint after the ODE states and then requires the
@@ -232,7 +232,7 @@ sim_week <- rxode2::rxSolve(mod, events = ev_week, omega = NA, sigma = NA) |>
 sess_df <- do.call(rbind, lapply(sess, function(s) data.frame(xmin = max(0, s[1]), xmax = s[2])))
 
 sim_week |>
-  select(time, Total = Cc, Unbound = Cunbound) |>
+  select(time, Total = Cc, Unbound = Cc_unbound) |>
   pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
   ggplot(aes(time, conc, colour = Analyte)) +
   geom_rect(data = sess_df, inherit.aes = FALSE,
@@ -270,7 +270,7 @@ model reproduces this without any fitted unbound-fraction parameter.
 ```{r fu, fig.cap = "Simulated unbound fraction over the interdialytic interval versus the values reported by Tsai 2023."}
 fu_df <- sim_72 |>
   filter(time >= 12, Cc > 0) |>
-  mutate(fu = Cunbound / Cc)
+  mutate(fu = Cc_unbound / Cc)
 
 fu_summary <- tibble(
   Source = c("Simulated", "Tsai 2023 (observed)"),
@@ -311,7 +311,7 @@ sim_hd <- rxode2::rxSolve(mod, events = ev_hd, sigma = NA, keep = "treatment") |
 reduction <- sim_hd |>
   filter(time %in% c(48, 48 + SESSION_H)) |>
   group_by(id) |>
-  summarise(pct = 100 * (1 - Cunbound[time == 48 + SESSION_H] / Cunbound[time == 48]),
+  summarise(pct = 100 * (1 - Cc_unbound[time == 48 + SESSION_H] / Cc_unbound[time == 48]),
             .groups = "drop")
 
 tibble(
@@ -338,12 +338,12 @@ concentrations, stratified by treatment.
 ```{r pknca}
 sim_nca <- sim_72 |>
   filter(!is.na(Cc)) |>
-  select(id, time, Cc, Cunbound, treatment)
+  select(id, time, Cc, Cc_unbound, treatment)
 
 # Guarantee a time-zero record per subject so PKNCA can anchor AUC.
 sim_nca <- bind_rows(
   sim_nca,
-  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cunbound = 0)
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0, Cc_unbound = 0)
 ) |>
   distinct(id, treatment, time, .keep_all = TRUE) |>
   arrange(id, treatment, time)
@@ -364,7 +364,7 @@ nca_total <- PKNCA::pk.nca(PKNCA::PKNCAdata(
 ))
 
 nca_unbound <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(sim_nca, Cunbound ~ time | treatment + id),
+  PKNCA::PKNCAconc(sim_nca, Cc_unbound ~ time | treatment + id),
   PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
   intervals = intervals
 ))
@@ -417,8 +417,8 @@ knitr::kable(cmp, caption = paste(
 ```
 
 ```{r other-compare}
-trough_48 <- sim_72 |> filter(time == 48) |> pull(Cunbound)
-trough_72 <- sim_72 |> filter(time == 72) |> pull(Cunbound)
+trough_48 <- sim_72 |> filter(time == 48) |> pull(Cc_unbound)
+trough_72 <- sim_72 |> filter(time == 72) |> pull(Cc_unbound)
 
 tibble::tribble(
   ~Quantity,                                        ~Simulated,                ~`Tsai 2023 reported`,
@@ -460,7 +460,7 @@ pta_min <- function(dose_mg, bili, idx) {
     as.data.frame() |>
     filter(time >= 48, time <= 72) |>
     group_by(id, treatment) |>
-    summarise(min_fC = min(Cunbound), .groups = "drop")
+    summarise(min_fC = min(Cc_unbound), .groups = "drop")
 }
 
 pta_raw <- bind_rows(lapply(seq_len(nrow(pta_scenarios)), function(i) {
@@ -517,7 +517,7 @@ systematically several points low. The cause is diagnosed below.
 * **Residual error is the assay polynomial, unscaled.** The Table S2 `#Error`
   block gives an assay-error polynomial of `0.3, 0.1, 0, 0` for each output
   (SD = 0.3 + 0.1 * concentration), which is encoded here as a 0.3 mg/L additive
-  plus 10% proportional term on both `Cc` and `Cunbound`. Pmetrics multiplies
+  plus 10% proportional term on both `Cc` and `Cc_unbound`. Pmetrics multiplies
   that polynomial by an estimated noise-inflation factor gamma; the model file
   sets only the gamma *starting* value (`G=2`) and the final estimated gamma is
   not reported anywhere in the paper or supplement. The polynomial is therefore

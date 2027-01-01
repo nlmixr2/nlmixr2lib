@@ -14,7 +14,7 @@ Park_2025_diclofenac_invitro <- function() {
     "Park_2025_rosiglitazone_invitro). HepaRG cells in the insert clear parent",
     "drug by a per-cell first-order metabolic clearance cl that is scaled",
     "non-proportionally by the seeded cell count,",
-    "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT)); a fraction fm of the",
+    "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT)); a fraction fm of the",
     "cleared parent is converted to 4-hydroxydiclofenac (mass-balanced by the",
     "metabolite/parent molecular-weight ratio) and the remainder is eliminated",
     "by other routes. The model is a deterministic typical-value structure; the",
@@ -55,7 +55,7 @@ Park_2025_diclofenac_invitro <- function() {
       description = paste(
         "Number of HepaRG cells seeded into the insert. Drives the per-cell",
         "metabolic clearance non-proportionally through",
-        "cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))."
+        "cl = exp(lcl + cov_cell_count_cl*log(CELL_COUNT))."
       ),
       units = "(count)",
       type = "continuous",
@@ -66,7 +66,7 @@ Park_2025_diclofenac_invitro <- function() {
         "p. 2426). The paper's own finding is that per-cell clearance is NOT",
         "proportional to cell number (1.56-fold higher at 2e5 and 2.81-fold at",
         "5e5 versus 1e5; Discussion p. 2430), which the fractional power",
-        "e_cell_count_cl = 0.643 captures. The in-model clearance cl behaves as",
+        "cov_cell_count_cl = 0.643 captures. The in-model clearance cl behaves as",
         "a per-cell first-order rate (1/h/cell, Table 4), not the mL/min/cell",
         "label printed in Table 2.",
         sep = " "
@@ -113,17 +113,17 @@ Park_2025_diclofenac_invitro <- function() {
 
     # Fixed 508-mesh Weibull diffusion shape, carried from the rosiglitazone
     # absorption model. ra = 1/alpha so that (ra*t)^gam1 = (t/alpha)^beta.
-    lra <- fixed(log(1 / 1.565))
+    lrate_weibull <- fixed(log(1 / 1.565))
     label("Weibull diffusion rate-scaling parameter, ra = 1/alpha (1/h)") # alpha = 1.565 (FIX); Results p.2429; Table 2 rounds to 1.56
     # Magnitude of the (negative) Weibull shape; the negative sign is applied in
     # model() so the transfer rate decays rather than rises (beta = -3.3).
-    lgam1 <- fixed(log(3.3))
+    lshape_weibull <- fixed(log(3.3))
     label("Magnitude of the Weibull diffusion shape parameter, |beta| (unitless)") # beta = -3.3 (FIX); Table 2
 
     # Per-cell metabolic clearance and its cell-count scaling exponent.
     lcl <- log(4.71e-6)
     label("Per-cell metabolic clearance of diclofenac, meta (1/h/cell)") # Table 2 Diclofenac meta final = 4.7e-6 (RSE 392%); code lmeta <- log(4.71e-06); Table 4 unit 1/h/cell
-    e_cell_count_cl <- 0.643
+    cov_cell_count_cl <- 0.643
     label("Cell-count scaling exponent on metabolic clearance (unitless)") # Table 2 Diclofenac 'scaling factor' final = 0.643 (RSE 31%); code sf <- 0.643
 
     # Fraction of cleared parent converted to 4-hydroxydiclofenac (logit scale).
@@ -151,16 +151,16 @@ Park_2025_diclofenac_invitro <- function() {
   model({
     kamax <- exp(lkamax)
     kamax_4ohdcf <- exp(lkamax_4ohdcf)
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
-    cl <- exp(lcl + e_cell_count_cl * log(CELL_COUNT) + etalcl)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    cl <- exp(lcl + cov_cell_count_cl * log(CELL_COUNT) + etalcl)
     fm <- expit(logitfm)
     vc <- exp(lvc)
 
     # Weibull time factor: transfer rate is maximal at t = 0 and decays to 0 as
     # the chambers equilibrate. The negative exponent reproduces the published
     # (1 - exp(-((time/alpha)^beta))) with ra = 1/alpha and beta = -gam1.
-    wb <- 1 - exp(-(ra * time)^(-gam1))
+    wb <- 1 - exp(-(rate_weibull * time)^(-shape_weibull))
 
     # Per-cell metabolic elimination of parent drug from the insert.
     elim <- cl * insert

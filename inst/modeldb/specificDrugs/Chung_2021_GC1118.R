@@ -114,7 +114,7 @@ Chung_2021_GC1118 <- function() {
     lksyn <- log(2390); label("EGFR production rate in the peripheral compartment, RB (pmol/h)") # Table 2 RB = 2390.0 pmol/h
     lcl_complex <- log(63.4); label("Clearance of EGFR and of the GC1118-EGFR complex, CLB = CLC (mL/h)") # Table 2 'CLB and CLC' = 63.4 mL/h
     lkd <- fixed(log(0.16)); label("GC1118-EGFR equilibrium dissociation constant, KD (nM)") # Table 2 KD = 0.16 nM, fixed (in vitro value, Methods ref 6)
-    e_wt_cl <- 0.8; label("Power exponent of (WT/70) on CLA (unitless)") # Table 2 power term of standardized body weight on CLA = 0.8
+    cov_wt_cl <- 0.8; label("Power exponent of (WT/70) on CLA (unitless)") # Table 2 power term of standardized body weight on CLA = 0.8
 
     # IIV: full 9 x 9 block in the order of the control stream $OMEGA
     # BLOCK(9) and of the Table 2 correlation matrix (CLA, VC, Q, VP, D1, RB,
@@ -155,7 +155,7 @@ Chung_2021_GC1118 <- function() {
     oc2 <- (OCC == 2)
     iov_q <- oc1 * etaiov_q_1 + oc2 * etaiov_q_2
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq + iov_q)
     vp <- exp(lvp + etalvp)
@@ -165,23 +165,23 @@ Chung_2021_GC1118 <- function() {
     kd <- exp(lkd + etalkd)
 
     # Eq. 5: constant total peripheral EGFR (pmol), with CLB = CLC
-    rtot <- vp * ksyn / cl_complex
+    target_total <- vp * ksyn / cl_complex
     # Eq. 4: quasi-equilibrium GC1118-EGFR complex in the peripheral
     # compartment (pmol); peripheral1 is the total peripheral drug TAP
-    bterm <- kd * vp + peripheral1 + rtot
-    complex <- (bterm - sqrt(bterm^2 - 4 * peripheral1 * rtot)) / 2
+    bterm <- kd * vp + peripheral1 + target_total
+    complex <- (bterm - sqrt(bterm^2 - 4 * peripheral1 * target_total)) / 2
     # Eq. 3: free peripheral drug (pmol)
-    free_p <- peripheral1 - complex
+    peripheral1_unbound <- peripheral1 - complex
 
     # Eqs. 1-2
-    d/dt(central) <- -cl * central / vc - q * central / vc + q * free_p / vp
-    d/dt(peripheral1) <- q * central / vc - q * free_p / vp - complex * cl_complex / vp
+    d/dt(central) <- -cl * central / vc - q * central / vc + q * peripheral1_unbound / vp
+    d/dt(peripheral1) <- q * central / vc - q * peripheral1_unbound / vp - complex * cl_complex / vp
 
     f(central) <- 1000 / mw
     dur(central) <- d1
 
     # Eq. 9: peripheral EGFR occupancy (%)
-    RO <- 100 * complex / rtot
+    RO <- 100 * complex / target_total
 
     # Residual error: W = SQRT(THETA(9)^2 + THETA(10)^2 * IPRED^2), Y = IPRED
     # + W * EPS(1) * EXP(ETA(9)); IIV on the residual magnitude scales both

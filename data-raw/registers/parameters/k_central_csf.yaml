@@ -31,5 +31,14 @@ notes: 'Member of the established `k_<from>_<to>` directional-transfer family al
   paper''s own subscripts index its own state numbering, so the digits carry no transferable
   meaning. Pairs with `lv_csf`. Distinct from `k_csf_plasma`, which names a one-way
   CSF-to-plasma efflux in a model that has no reciprocal plasma-to-CSF leg.'
+former_names:
+- name: lkcs
+  now: lk_central_csf
+  models: 1
+  step: one-meaning
+- name: lksc
+  now: lk_csf_central
+  models: 1
+  step: one-meaning
 gloss: canonical bare central-to-CSF and CSF-to-central rate constants
 section: Bare structural PK parameters

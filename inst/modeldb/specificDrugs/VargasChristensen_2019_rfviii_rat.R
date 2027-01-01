@@ -50,7 +50,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
   compartmentData <- list(
     central = list(analyte = "rFVIII (unbound)", units = "nmol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "rFVIII (unbound)", units = "nmol", specimen = "plasma", verified = FALSE),
-    total_target = list(analyte = "rFVIII:VWF complex", units = "nmol", specimen = "plasma", verified = FALSE)
+    target_total = list(analyte = "rFVIII:VWF complex", units = "nmol", specimen = "plasma", verified = FALSE)
   )
 
   covariateData <- list(
@@ -113,6 +113,8 @@ VargasChristensen_2019_rfviii_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmax_cps", "lcps50")
+
   ini({
     # Structural PK. Table 1 reports CL = 28.7 mL/h and V = 9.9 mL for the
     # unbound rFVIII disposition; these are converted to L internally so
@@ -153,7 +155,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Allometric CL exponent held fixed at the theory-based 0.75. Reference
     # weight = 0.3 kg (median of the reported cohort) applied in model()
     # below.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
 
     # 4-parametric logistic mapping rFVIII:VWF complex plasma concentration
     # to the observed LOCI signal (Equation for LOCI signal in Methods;
@@ -183,7 +185,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # nlmixr2 prop() form takes the SD as a fraction, dimensionally the
     # same as %CV / 100.
     propSd             <- 0.276; label("Proportional residual SD for total rFVIII (fraction)")                # Table 1: sigma_rFVIII      = 27.6%
-    propSd_totalVWF    <- 0.325; label("Proportional residual SD for total VWF (fraction)")                    # Table 1: sigma_VWF         = 32.5%
+    propSd_VWF_total    <- 0.325; label("Proportional residual SD for total VWF (fraction)")                    # Table 1: sigma_VWF         = 32.5%
     propSd_lociComplex <- 0.355; label("Proportional residual SD for rFVIII:VWF complex LOCI signal (fraction)") # Table 1: sigma_rFVIII:VWF  = 35.5%
   })
 
@@ -191,7 +193,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Individual PK parameters. CL scales allometrically with WT at the
     # fixed 0.75 exponent (reference 0.3 kg = cohort median); no covariate
     # on V.
-    cl        <- exp(lcl + etalcl) * (WT / 0.3) ^ e_wt_cl
+    cl        <- exp(lcl + etalcl) * (WT / 0.3) ^ cov_wt_cl
     vc        <- exp(lvc)
     k12       <- exp(lk12)
     k21       <- exp(lk21)
@@ -220,37 +222,36 @@ VargasChristensen_2019_rfviii_rat <- function() {
     #                   (unbound + bound as complex); state IS a concentration
     #                   per the Gibiansky et al. 2008 QSS-TMDD convention.
     # Baseline VWF total = R0 concentration (no drug, no complex).
-    total_target(0) <- rbase_target
+    target_total(0) <- rbase_target
 
     # QSS algebra (Mager & Krzyzanski 2005 / Gibiansky et al. 2008 Eq. 7).
-    ctot     <- central / vc
-    rtot     <- total_target
-    sum_ck   <- ctot + rtot + kss
-    complex  <- (sum_ck - sqrt(sum_ck * sum_ck - 4 * ctot * rtot)) / 2
-    cfree    <- ctot - complex
-    rfree    <- rtot - complex
+    Cc_total     <- central / vc
+    sum_ck   <- Cc_total + target_total + kss
+    complex  <- (sum_ck - sqrt(sum_ck * sum_ck - 4 * Cc_total * target_total)) / 2
+    Cc_unbound    <- Cc_total - complex
+    target_unbound    <- target_total - complex
 
     # rFVIII:VWF complex apparent elimination rate constant, driven by
     # unbound rFVIII (Michaelis-Menten shape).
-    k_e_comp <- vmax_comp * cfree / (km_comp + cfree)
+    k_e_comp <- vmax_comp * Cc_unbound / (km_comp + Cc_unbound)
 
     # ODEs.
     # Central total rFVIII: linear CL on Cfree, complex loss at rate
     # k_e_comp * complex_amount = k_e_comp * complex * vc, and exchange of
     # unbound rFVIII with peripheral (unbound_amount_in_central = cfree * vc).
-    d/dt(central)      <- -cl * cfree - k_e_comp * complex * vc -
-                            k12 * cfree * vc + k21 * peripheral1
-    d/dt(peripheral1)  <-  k12 * cfree * vc - k21 * peripheral1
+    d/dt(central)      <- -cl * Cc_unbound - k_e_comp * complex * vc -
+                            k12 * Cc_unbound * vc + k21 * peripheral1
+    d/dt(peripheral1)  <-  k12 * Cc_unbound * vc - k21 * peripheral1
     # Total VWF: zero-order synthesis - first-order degradation of free VWF -
     # complex loss (the complex takes VWF with it).
-    d/dt(total_target) <-  ksyn - kdeg * rfree - k_e_comp * complex
+    d/dt(target_total) <-  ksyn - kdeg * target_unbound - k_e_comp * complex
 
     # Observations.
     # Total rFVIII concentration (nmol/L) as measured by chromogenic assay.
-    Cc          <- ctot
+    Cc          <- Cc_total
     # Total VWF concentration (nmol/L) as measured by VWF LOCI (paper-named
     # observation).
-    totalVWF    <- rtot
+    VWF_total    <- target_total
     # rFVIII:VWF complex LOCI signal (cps) via the 4-parametric logistic;
     # no absolute complex concentration is measured because no rat VWF-FVIII
     # calibrator was available (Methods / Discussion).
@@ -263,7 +264,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
 
     # Residual error (all proportional, per Table 1).
     Cc          ~ prop(propSd)
-    totalVWF    ~ prop(propSd_totalVWF)
+    VWF_total    ~ prop(propSd_VWF_total)
     lociComplex ~ prop(propSd_lociComplex)
   })
 }

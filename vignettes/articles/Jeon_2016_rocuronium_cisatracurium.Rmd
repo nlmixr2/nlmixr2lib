@@ -1,0 +1,278 @@
+---
+title: "Rocuronium + cisatracurium neuromuscular-block interaction (Jeon 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rocuronium + cisatracurium neuromuscular-block interaction (Jeon 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jeon et al. (2016) studied the pharmacodynamic interaction between two
+neuromuscular blockers, rocuronium and cisatracurium, with the **response-surface
+model**. Two surrogate endpoints -- the first-twitch depression **T1%** (first
+twitch of the train-of-four as a percentage of the pre-blocker control twitch)
+and the **train-of-four (TOF) ratio** -- were each described with two competing
+interaction structures, **Greco** and **Minto**, giving four independent
+naive-pooled fits (NONMEM 7.2). nlmixr2lib ships each fit as its own model:
+
+```{r models}
+model_names <- c(
+  "Jeon_2016_rocuronium_cisatracurium_greco_t1",
+  "Jeon_2016_rocuronium_cisatracurium_greco_tof",
+  "Jeon_2016_rocuronium_cisatracurium_minto_t1",
+  "Jeon_2016_rocuronium_cisatracurium_minto_tof"
+)
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Jeon_2016_rocuronium_cisatracurium_greco_t1"))$reference`
+* Article: [Korean J Anesthesiol 2016;69(4):341](https://doi.org/10.4097/kjae.2016.69.4.341)
+
+Each model is a **static response surface**: its independent variables are the
+model-predicted effect-site concentrations of rocuronium and cisatracurium
+(`CONC_ROCURONIUM_EFFECTSITE_NGML`, `CONC_CISATRACURIUM_EFFECTSITE_NGML`, in
+ng/mL), supplied as covariates. There is no PK compartment -- the referred PK
+models (rocuronium: Fernandez-Candil 2008 for T1%, Kleijn 2011 for TOF;
+cisatracurium: Tran 1998) are how those effect-site concentrations are generated
+upstream, outside the packaged model.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Jeon_2016_rocuronium_cisatracurium_greco_t1")()$population
+unlist(pop[c("n_subjects", "age_range", "weight_range", "sex_female_pct", "regions")])
+```
+
+99 of 120 enrolled women (ASA I-II, elective thyroidectomy or mastoidectomy,
+aged 30-60 years, 43-85 kg) were analysed (Jeon 2016 Results). A radial
+combination design (Fig. 1) gave single rocuronium (0.4/0.6/0.8 mg/kg) or
+cisatracurium (0.1/0.15/0.2 mg/kg) doses and 75:25, 50:50 and 25:75 combinations,
+8 patients per cell. Parameters are the naive-pooled NONMEM typical values of
+Table 2; no between-subject or residual variability was reported.
+
+# Source trace
+
+Every `ini()` value is Jeon 2016 Table 2. `Ce50,r` / `Ce50,c` are the effect-site
+concentrations of rocuronium / cisatracurium giving 50% of maximal effect;
+`E0` / `U0` is the drug-free baseline (on the x100 scale); `alpha` (Greco) and
+`beta` (Minto) are the interaction coefficients (> 0 = synergy); `gamma` (Greco)
+and `delta` (Minto) are the sigmoid steepness; `Emax` / `Umax` were fixed to 0.
+
+| Model (endpoint) | Ce50,r (ng/mL) | Ce50,c (ng/mL) | E0/U0 | alpha/beta | gamma/delta |
+|---|---|---|---|---|---|
+| Greco (T1%)  | 1180 | 464 | 95.6 | 1.12  (alpha) | 5.36 (gamma) |
+| Greco (TOF)  | 974  | 421 | 96.1 | 0.977 (alpha) | 5.31 (gamma) |
+| Minto (T1%)  | 1180 | 463 | 95.5 | 0.786 (beta)  | 5.89 (delta) |
+| Minto (TOF)  | 976  | 420 | 95.9 | 0.715 (beta)  | 5.76 (delta) |
+
+# Evaluating the surfaces
+
+Because the models carry no random effects, a plain `rxSolve` over a grid of the
+two effect-site concentrations returns the typical response surface directly. The
+helper below evaluates one model over a (Cer, Cec) grid and returns its single PD
+output (named `t1pct` for the T1% models, `NMB` for the TOF models).
+
+```{r surface-helper}
+eval_surface <- function(model_name, cer, cec) {
+  mod <- readModelDb(model_name)
+  grid <- expand.grid(
+    CONC_ROCURONIUM_EFFECTSITE_NGML = cer,
+    CONC_CISATRACURIUM_EFFECTSITE_NGML = cec
+  )
+  dat <- data.frame(
+    id = seq_len(nrow(grid)),
+    time = 0,
+    CONC_ROCURONIUM_EFFECTSITE_NGML = grid$CONC_ROCURONIUM_EFFECTSITE_NGML,
+    CONC_CISATRACURIUM_EFFECTSITE_NGML = grid$CONC_CISATRACURIUM_EFFECTSITE_NGML
+  )
+  out_var <- rxode2::rxode(mod)$predDf$var[[1]]
+  sim <- rxode2::rxSolve(
+    mod, dat,
+    keep = c("CONC_ROCURONIUM_EFFECTSITE_NGML", "CONC_CISATRACURIUM_EFFECTSITE_NGML"),
+    returnType = "data.frame"
+  )
+  stopifnot(!anyNA(sim[[out_var]]))
+  data.frame(
+    cer = sim$CONC_ROCURONIUM_EFFECTSITE_NGML,
+    cec = sim$CONC_CISATRACURIUM_EFFECTSITE_NGML,
+    effect = sim[[out_var]]
+  )
+}
+
+# Each model's baseline (E0/U0) and the two Ce50 values, read back from ini().
+model_consts <- function(model_name) {
+  ini <- rxode2::rxode(readModelDb(model_name))$iniDf
+  theta <- stats::setNames(ini$est, ini$name)
+  list(
+    e0 = exp(theta[["le0"]]),
+    ce50r = exp(theta[["lec50_rocuronium"]]),
+    ce50c = exp(theta[["lec50_cisatracurium"]])
+  )
+}
+```
+
+## Landmark checks (closed form)
+
+At zero concentration the surface returns the baseline; at either drug's own
+`Ce50` alone the effect is exactly half of baseline (50% effect); and at the
+**additive 50% midpoint** `(Ce50,r/2, Ce50,c/2)` -- where an additive model would
+give exactly 50% effect -- every synergistic surface gives **more** than 50%
+effect (output below E0/2). This supra-additivity at the additive isobole is the
+quantitative signature of synergy. These are deterministic evaluations, so the
+checks are exact.
+
+```{r landmarks}
+for (mn in model_names) {
+  k <- model_consts(mn)
+  base <- eval_surface(mn, 0, 0)$effect
+  roc_alone <- eval_surface(mn, k$ce50r, 0)$effect
+  cis_alone <- eval_surface(mn, 0, k$ce50c)$effect
+  midpoint <- eval_surface(mn, k$ce50r / 2, k$ce50c / 2)$effect
+  stopifnot(
+    abs(base - k$e0) < 1e-6,
+    abs(roc_alone - k$e0 / 2) < 1e-6,
+    abs(cis_alone - k$e0 / 2) < 1e-6,
+    midpoint < k$e0 / 2 # synergy: more than 50% effect at the additive midpoint
+  )
+}
+cat("All four surfaces pass the baseline, single-drug-Ce50 and synergy checks.\n")
+```
+
+# Figure 2 -- Minto U50(theta)
+
+The Minto model lets each concentration ratio behave as its own drug with
+potency `U50(theta) = 1 - beta*theta + beta*theta^2`, where `theta` is the
+rocuronium share of the summed normalised concentrations. `U50(theta) < 1` for
+`0 < theta < 1` indicates synergy; Jeon 2016 report `U50 < 0.9` across roughly
+`theta` 0.15-0.85 (T1%) and 0.17-0.83 (TOF).
+
+```{r figure-2}
+beta_vals <- c(T1pct = 0.786, TOF = 0.715)
+theta <- seq(0, 1, length.out = 201)
+u50_df <- bind_rows(lapply(names(beta_vals), function(ep) {
+  b <- beta_vals[[ep]]
+  data.frame(endpoint = ep, theta = theta, u50 = 1 - b * theta + b * theta^2)
+}))
+
+ggplot(u50_df, aes(theta, u50)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_hline(yintercept = 0.9, linetype = "dotted") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint) +
+  labs(
+    x = expression(theta ~ "(rocuronium share of normalised concentration)"),
+    y = expression(U[50](theta)),
+    title = "Figure 2 - Minto U50(theta): dip below 1 indicates synergy",
+    caption = "Replicates Figure 2 of Jeon 2016."
+  )
+
+# Minimum of U50 is at theta = 0.5: U50 = 1 - beta/4. Verify the synergy window
+# reported by Jeon 2016 (U50 < 0.9) brackets theta = 0.5 for both endpoints.
+u50_min <- 1 - beta_vals / 4
+stopifnot(all(u50_min < 0.9))
+below_09 <- u50_df |>
+  group_by(endpoint) |>
+  summarise(lo = min(theta[u50 < 0.9]), hi = max(theta[u50 < 0.9]), .groups = "drop")
+knitr::kable(below_09, digits = 2, caption = "theta range with U50 < 0.9 (synergy).")
+```
+
+# Figures 3 and 4 -- response surfaces and isoboles
+
+The surfaces below span 0 to about twice each drug's `Ce50`. The filled contour is
+the predicted T1% (Fig. 3) or TOF ratio (Fig. 4); the solid white line is the
+model's 50%-effect isobole; the dashed line is the additive 50% isobole
+`Cer/Ce50,r + Cec/Ce50,c = 1`. The model isobole bowing **below** the additive
+line is the synergy Jeon 2016 report.
+
+```{r surface-plot-helper}
+surface_plot <- function(model_name, label) {
+  k <- model_consts(model_name)
+  cer <- seq(0, 2 * k$ce50r, length.out = 60)
+  cec <- seq(0, 2 * k$ce50c, length.out = 60)
+  surf <- eval_surface(model_name, cer, cec)
+  half <- k$e0 / 2
+  additive <- data.frame(cer = c(k$ce50r, 0), cec = c(0, k$ce50c))
+  ggplot(surf, aes(cer, cec)) +
+    geom_raster(aes(fill = effect)) +
+    geom_contour(aes(z = effect), breaks = half, colour = "white", linewidth = 0.9) +
+    geom_line(data = additive, aes(cer, cec), linetype = "dashed", colour = "white") +
+    scale_fill_viridis_c(name = label, option = "C") +
+    labs(x = "Rocuronium Ce (ng/mL)", y = "Cisatracurium Ce (ng/mL)") +
+    theme(legend.key.width = unit(0.4, "cm"))
+}
+```
+
+```{r figure-3, fig.height = 3.4}
+p_greco_t1 <- surface_plot("Jeon_2016_rocuronium_cisatracurium_greco_t1", "T1%") +
+  ggtitle("Greco (T1%)")
+p_minto_t1 <- surface_plot("Jeon_2016_rocuronium_cisatracurium_minto_t1", "T1%") +
+  ggtitle("Minto (T1%)")
+patchwork_ok <- requireNamespace("patchwork", quietly = TRUE)
+if (patchwork_ok) {
+  print(patchwork::wrap_plots(p_greco_t1, p_minto_t1, nrow = 1))
+} else {
+  print(p_greco_t1)
+  print(p_minto_t1)
+}
+```
+
+Figure 3 replicates the Greco and Minto T1% response surfaces of Jeon 2016: the
+white 50% isobole is concave toward the origin (synergy) relative to the dashed
+additive line.
+
+```{r figure-4, fig.height = 3.4}
+p_greco_tof <- surface_plot("Jeon_2016_rocuronium_cisatracurium_greco_tof", "TOF") +
+  ggtitle("Greco (TOF)")
+p_minto_tof <- surface_plot("Jeon_2016_rocuronium_cisatracurium_minto_tof", "TOF") +
+  ggtitle("Minto (TOF)")
+if (patchwork_ok) {
+  print(patchwork::wrap_plots(p_greco_tof, p_minto_tof, nrow = 1))
+} else {
+  print(p_greco_tof)
+  print(p_minto_tof)
+}
+```
+
+Figure 4 replicates the Greco and Minto TOF-ratio response surfaces of Jeon 2016.
+
+# Assumptions and deviations
+
+- **No PK layer (scope).** Per the maintainers' extraction decision, only Jeon
+  2016's own contribution -- the estimated Greco and Minto response surfaces -- is
+  packaged. Their independent variables are the effect-site concentrations, which
+  the paper computes from referred PK models. The full dose -> PK ->
+  effect-compartment -> surface time-course model is not shipped because the
+  rocuronium effect-site equilibration rate (ke0) for the **T1%** endpoint comes
+  from Fernandez-Candil et al. (2008), which was not obtainable as open access at
+  the time of extraction; it has been recorded by the maintainers for later
+  acquisition. The TOF endpoint's rocuronium ke0 (Kleijn 2011) and the
+  cisatracurium ke0 (Tran 1998; 0.054/min for T1%, re-fitted to 0.0613/min for
+  TOF) are available, but the surfaces are shipped uniformly in
+  effect-site-concentration space so all four fits have the same interface.
+- **Effect-site concentrations are model-predicted, not measured.** The covariate
+  columns `CONC_ROCURONIUM_EFFECTSITE_NGML` and
+  `CONC_CISATRACURIUM_EFFECTSITE_NGML` carry biophase concentrations that are never
+  directly observed; a user drives the surface over a concentration grid (as here)
+  or with per-subject predicted trajectories from the referred PK models.
+- **Emax / Umax fixed to 0.** Jeon 2016 fixed the maximal combined effect to 0 at
+  all ratios, so the inhibitory sigmoid runs from the baseline E0/U0 down to 0;
+  this is encoded literally with `emax <- fixed(0)`.
+- **No between-subject or residual variability.** The surfaces were fitted by
+  naive pooling of typical values; the paper reports no IIV and no residual-error
+  structure, so the additive residual SD is held at 0.
+- **gamma / delta mapped to the canonical `hill`.** The Greco slope `gamma` and
+  the Minto slope `delta` both play the Hill-exponent role of the sigmoid and are
+  carried as the canonical `hill` with the paper's symbol noted in each label.
+- **No correction notice** for Jeon 2016 was found as of the extraction date
+  (2026-12).
+```

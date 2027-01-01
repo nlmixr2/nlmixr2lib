@@ -149,7 +149,7 @@ Luo_2024_temocapril_pbpk <- function() {
     kp_gut               <- fixed(3.17);              label("temocapril gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(2.47);              label("temocapril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("temocapril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p                 <- fixed(0.3);               label("temocapril fraction unbound in plasma (unitless)")  # Table 2 fu,b 0.3 with Rb 1 -> fu,p 0.30 via Eq S8 [ref 60]; Section 2.3: no binding-protein data for temocapril so albumin binding assumed (pka < 7.4)
+    fu_plasma                 <- fixed(0.3);               label("temocapril fraction unbound in plasma (unitless)")  # Table 2 fu,b 0.3 with Rb 1 -> fu,p 0.30 via Eq S8 [ref 60]; Section 2.3: no binding-protein data for temocapril so albumin binding assumed (pka < 7.4)
 
     # ================= TEMOCAPRILAT (active metabolite) =================
     # Luo 2024 Table 2, temocaprilat row.
@@ -161,7 +161,7 @@ Luo_2024_temocapril_pbpk <- function() {
     kp_gut_temat         <- fixed(0.322);             label("temocaprilat gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_temat      <- fixed(0.251);             label("temocaprilat kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr_temat            <- fixed(1);                 label("temocaprilat blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
-    fu_p_temat           <- fixed(0.025);             label("temocaprilat fraction unbound in plasma (unitless)")  # Table 2 fu,b 0.025 with Rb 1 -> fu,p 0.025 via Eq S8 [ref 60]
+    fu_plasma_temat           <- fixed(0.025);             label("temocaprilat fraction unbound in plasma (unitless)")  # Table 2 fu,b 0.025 with Rb 1 -> fu,p 0.025 via Eq S8 [ref 60]
     lcl_int_bile_temat   <- fixed(log(1.89968));      label("temocaprilat biliary intrinsic clearance (L/min)")  # Table 2: 1899.68 mL/min [ref 65] (footnote b, bile intrinsic clearance of temocaprilat); Section 3.1.5 CLbile,m = 2.0 x CLint,K
 
     # ================= Residual error =================
@@ -234,9 +234,9 @@ Luo_2024_temocapril_pbpk <- function() {
     #    Eq 6: Peff,CI = Peff,HT * LR ratio
     #    temocapril binds mainly to albumin (Section 2.3).
     # ============================================================
-    fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
-    fu_b_i   <- fu_p_i / bpr
-    v_sys    <- exp(lvc) * (fu_p_i / fu_p)
+    fu_plasma_i   <- 1 / (1 + (1 - fu_plasma) * r_alb / fu_plasma)
+    fu_blood_i   <- fu_plasma_i / bpr
+    v_sys    <- exp(lvc) * (fu_plasma_i / fu_plasma)
     clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
 
@@ -247,9 +247,9 @@ Luo_2024_temocapril_pbpk <- function() {
     ka_jej <- ka_duo
     ka_ile <- ka_duo
 
-    fu_p_i_temat  <- 1 / (1 + (1 - fu_p_temat) * r_alb / fu_p_temat)
-    fu_b_i_temat  <- fu_p_i_temat / bpr_temat
-    v_sys_temat   <- exp(lvc_temat) * (fu_p_i_temat / fu_p_temat)
+    fu_plasma_i_temat  <- 1 / (1 + (1 - fu_plasma_temat) * r_alb / fu_plasma_temat)
+    fu_blood_i_temat  <- fu_plasma_i_temat / bpr_temat
+    v_sys_temat   <- exp(lvc_temat) * (fu_plasma_i_temat / fu_plasma_temat)
     clint_renal_temat <- exp(lclint_renal_temat) * r_gfr
     cl_int_bile_temat <- exp(lcl_int_bile_temat) * r_mrp2   # MRP2-mediated biliary route (Section 3.1.5)
     k12_temat <- exp(lk12_temat)
@@ -287,7 +287,7 @@ Luo_2024_temocapril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_blood_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).
@@ -309,7 +309,7 @@ Luo_2024_temocapril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_blood_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys
@@ -324,10 +324,10 @@ Luo_2024_temocapril_pbpk <- function() {
 
     d/dt(liver_temat) <- q_pv * c_pv_temat + q_ha * c_sys_temat + hydrolysis -
                       q_liver * eff_liver_temat -
-                      cl_int_bile_temat * fu_b_i_temat * eff_liver_temat
+                      cl_int_bile_temat * fu_blood_i_temat * eff_liver_temat
 
     d/dt(kidney_temat) <- q_kid * c_sys_temat -
-                       (q_kid + fu_b_i_temat * clint_renal_temat) * eff_kid_temat
+                       (q_kid + fu_blood_i_temat * clint_renal_temat) * eff_kid_temat
 
     d/dt(central_temat) <- q_liver * eff_liver_temat + q_kid * eff_kid_temat -
                         (q_ha + q_kid) * c_sys_temat - q_gut * c_sys_temat +

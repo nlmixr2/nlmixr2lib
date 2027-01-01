@@ -109,7 +109,7 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
     lrbase_tumor <- log(0.0384); label("Initial tumor volume at the start of treatment (mL)") # Table 2 'Initial tumor volume (mL)' = 0.0384 (b)
     ltumor_exp_growth <- log(0.0393); label("Tumor growth rate during the initial exponential phase, lambda0 (1/day)") # Table 2 'lambda0 (day-1)' = 0.0393 (b)
     ltumor_lin_growth <- log(0.5457); label("Tumor growth rate during the later linear phase, lambda1 (mL/day)") # Table 2 'lambda1 (g/day)' = 0.5457 (b); g read as mL
-    psi <- 0.9985; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.9985 (b)
+    pow_growth_switch <- 0.9985; label("Shape factor of the exponential-to-linear growth switch, Psi (unitless)") # Table 2 'Psi' = 0.9985 (b)
     ldamage_transit <- log(0.0007); label("Transit rate of damaged cells through the death chain, k1 (1/day)") # Table 2 'k1 (day-1)' = 0.0007 (b)
     lic50 <- log(0.0001); label("Total plasma MBQ-167 concentration giving half of Kmax, IC50 (umol/L)") # Table 2 'IC50 (uM)' = 0.0001 (b)
     lkkill <- log(0.0533); label("Maximum drug-induced kill rate of cycling cells, Kmax (1/day)") # Table 2 'Kmax (day-1)' = 0.0533 (c)
@@ -144,7 +144,7 @@ ReigLopez_2020_mbq167_tnbc_mouse_tgi <- function() {
     # compartments (Table 2 'Number of transit compartments' = 4; Results 3.2
     # 'n = 4').
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi) -
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
       killRate * cycling_cells
     d/dt(damaged_cells1) <- killRate * cycling_cells - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)

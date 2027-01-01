@@ -84,23 +84,23 @@ Diep_2026_donidalorsen <- function() {
 
     # ---- Covariate effects on PK (Diep 2026 Table 1 footnotes a-e) ----
     # Functional forms (paper footnotes, with WTKG -> WT and explicit indicators):
-    #   CL/F = TVCL/F * (WT/70)^e_wt_cl
-    #   Vc/F = TVVc/F * (WT/70)^e_wt_vc * (1 + e_dis_hae_vc * DIS_HAE)
-    #   Q/F  = TVQ/F  * (WT/70)^e_wt_q  * (1 + e_dis_hae_q  * DIS_HAE)
-    #   Vp/F = TVVp/F * (WT/70)^e_wt_vp
-    #   ka   = TVka  * (1 + e_injsite_arm_ka * INJSITE_ARM) * (1 + e_device_ai_ka * DEVICE_AI)
+    #   CL/F = TVCL/F * (WT/70)^cov_wt_cl
+    #   Vc/F = TVVc/F * (WT/70)^cov_wt_vc * (1 + cov_dis_hae_vc * DIS_HAE)
+    #   Q/F  = TVQ/F  * (WT/70)^cov_wt_q  * (1 + cov_dis_hae_q  * DIS_HAE)
+    #   Vp/F = TVVp/F * (WT/70)^cov_wt_vp
+    #   ka   = TVka  * (1 + cov_injsite_arm_ka * INJSITE_ARM) * (1 + cov_device_ai_ka * DEVICE_AI)
     # The (1 + theta * COV) shape for categorical covariates is the Phoenix
     # NLME linear parameterisation; the Table 1 "Estimate" column reports
     # the theta value, and the page 4 prose / Table 1 footnotes spell out
     # the corresponding multipliers (e.g., 1.426 = 1 + 0.426 for HAE on Vc/F).
-    e_wt_cl          <- 1.52;   label("Allometric exponent of WT on CL/F (unitless)")            # Diep 2026 Table 1 footnote a: CL/F = 12.8 x (WTKG/70)^1.52
-    e_wt_vc          <- 2.34;   label("Allometric exponent of WT on Vc/F (unitless)")            # Diep 2026 Table 1 footnote b: Vc/F = 69.8 x (WTKG/70)^2.34 x 1.426 [HAE]
-    e_wt_q           <- 1.79;   label("Allometric exponent of WT on Q/F (unitless)")             # Diep 2026 Table 1 footnote c: Q/F  = 2.58 x (WTKG/70)^1.79 x 0.739 [HAE]
-    e_wt_vp          <- 1.60;   label("Allometric exponent of WT on Vp/F (unitless)")            # Diep 2026 Table 1 footnote d: Vp/F = 1840 x (WTKG/70)^1.60
-    e_dis_hae_vc     <- 0.426;  label("Linear effect of HAE-patient indicator on Vc/F (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 + 0.426 = 1.426 for HAE
-    e_dis_hae_q      <- -0.261; label("Linear effect of HAE-patient indicator on Q/F (fraction)")  # Diep 2026 Table 1 Estimate; multiplier 1 - 0.261 = 0.739 for HAE
-    e_injsite_arm_ka <- -0.338; label("Linear effect of arm-injection-site indicator on ka (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 - 0.338 = 0.662 for arm
-    e_device_ai_ka   <-  0.262; label("Linear effect of autoinjector-device indicator on ka (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 + 0.262 = 1.262 for AI
+    cov_wt_cl          <- 1.52;   label("Allometric exponent of WT on CL/F (unitless)")            # Diep 2026 Table 1 footnote a: CL/F = 12.8 x (WTKG/70)^1.52
+    cov_wt_vc          <- 2.34;   label("Allometric exponent of WT on Vc/F (unitless)")            # Diep 2026 Table 1 footnote b: Vc/F = 69.8 x (WTKG/70)^2.34 x 1.426 [HAE]
+    cov_wt_q           <- 1.79;   label("Allometric exponent of WT on Q/F (unitless)")             # Diep 2026 Table 1 footnote c: Q/F  = 2.58 x (WTKG/70)^1.79 x 0.739 [HAE]
+    cov_wt_vp          <- 1.60;   label("Allometric exponent of WT on Vp/F (unitless)")            # Diep 2026 Table 1 footnote d: Vp/F = 1840 x (WTKG/70)^1.60
+    cov_dis_hae_vc     <- 0.426;  label("Linear effect of HAE-patient indicator on Vc/F (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 + 0.426 = 1.426 for HAE
+    cov_dis_hae_q      <- -0.261; label("Linear effect of HAE-patient indicator on Q/F (fraction)")  # Diep 2026 Table 1 Estimate; multiplier 1 - 0.261 = 0.739 for HAE
+    cov_injsite_arm_ka <- -0.338; label("Linear effect of arm-injection-site indicator on ka (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 - 0.338 = 0.662 for arm
+    cov_device_ai_ka   <-  0.262; label("Linear effect of autoinjector-device indicator on ka (fraction)") # Diep 2026 Table 1 Estimate; multiplier 1 + 0.262 = 1.262 for AI
 
     # ---- Structural PD parameters (Diep 2026 Table 2 final-model column) ----
     # Indirect-response model with inhibition of PKK production:
@@ -110,16 +110,16 @@ Diep_2026_donidalorsen <- function() {
     #   estimated as a parameter: BL = kin/kout"). The PD compartment is the
     #   canonical `effect`; the observation variable is aliased to `pkk`.
     # Functional forms (paper footnotes):
-    #   BL   = TVBL   * (1 + e_dis_hae_rbase   * DIS_HAE)
-    #   IC50 = TVIC50 * (1 + e_dis_hae_ic50 * DIS_HAE)
+    #   BL   = TVBL   * (1 + cov_dis_hae_rbase   * DIS_HAE)
+    #   IC50 = TVIC50 * (1 + cov_dis_hae_ic50 * DIS_HAE)
     lrbase   <- log(139);     label("Baseline plasma prekallikrein at reference DIS_HAE = 0 (mg/L)")               # Diep 2026 Table 2 final-model BL = 139 mg/L
     lkout <- log(0.00266); label("First-order PKK loss rate constant (1/h)")                                  # Diep 2026 Table 2 final-model kout = 0.00266 1/h
     imax  <- 0.992;        label("Maximum fractional inhibition of PKK production by donidalorsen (unitless)") # Diep 2026 Table 2 final-model Imax = 0.992
     lic50 <- log(0.158);   label("Plasma donidalorsen concentration yielding half-maximum inhibition (ng/mL)") # Diep 2026 Table 2 final-model IC50 = 0.158 ng/mL
 
     # ---- Covariate effects on PD (Diep 2026 Table 2 footnotes a-b) ----
-    e_dis_hae_rbase   <- -0.132; label("Linear effect of HAE-patient indicator on BL (fraction)")   # Diep 2026 Table 2 Estimate; multiplier 1 - 0.132 = 0.868 for HAE
-    e_dis_hae_ic50 <-  0.770; label("Linear effect of HAE-patient indicator on IC50 (fraction)") # Diep 2026 Table 2 Estimate; multiplier 1 + 0.770 = 1.770 for HAE
+    cov_dis_hae_rbase   <- -0.132; label("Linear effect of HAE-patient indicator on BL (fraction)")   # Diep 2026 Table 2 Estimate; multiplier 1 - 0.132 = 0.868 for HAE
+    cov_dis_hae_ic50 <-  0.770; label("Linear effect of HAE-patient indicator on IC50 (fraction)") # Diep 2026 Table 2 Estimate; multiplier 1 + 0.770 = 1.770 for HAE
 
     # ---- IIV (Diep 2026 Tables 1 and 2; log-normal eta, omega^2 = log(CV^2 + 1)) ----
     # PK: full 5x5 omega block on (etalcl, etalvc, etalq, etalvp, etalka)
@@ -164,13 +164,10 @@ Diep_2026_donidalorsen <- function() {
     # ---- Residual error ----
     # PK: Diep 2026 Table 1 reports sigma_logadd = 0.296 as the additive
     # component of the residual error on log-transformed plasma donidalorsen
-    # concentrations. NONMEM/Phoenix "additive on log scale" maps to a
-    # proportional residual in nlmixr2's linear space (see
-    # the library's NONMEM error-block translation:
-    # Y = LOG(F) + EPS(1) -> Cc ~ prop(propSd)).
+    # concentrations.
     # PD: Diep 2026 Table 2 reports sigma_prop = 0.159 as the proportional
     # component on linear PKK concentrations.
-    propSd  <- 0.296; label("Proportional residual error on plasma donidalorsen Cc (fraction)") # Diep 2026 Table 1 sigma_logadd = 0.296
+    expSd  <- 0.296; label("Residual SD on the log scale, plasma donidalorsen Cc (unitless)") # Diep 2026 Table 1 sigma_logadd = 0.296
     propSd_pkk <- 0.159; label("Proportional residual error on plasma prekallikrein pkk (fraction)") # Diep 2026 Table 2 sigma_prop  = 0.159
   })
 
@@ -180,15 +177,15 @@ Diep_2026_donidalorsen <- function() {
     # footnote e: ka = 0.952 * 0.662^[arm] * 1.262^[autoinjector], encoded as
     # the (1 + theta * COV) Phoenix linear-effect form.
     ka <- exp(lka + etalka) *
-      (1 + e_injsite_arm_ka * INJSITE_ARM) *
-      (1 + e_device_ai_ka   * DEVICE_AI)
+      (1 + cov_injsite_arm_ka * INJSITE_ARM) *
+      (1 + cov_device_ai_ka   * DEVICE_AI)
 
     # CL/F, Vc/F, Q/F, Vp/F carry allometric WT effects and (for Vc/F, Q/F)
     # a multiplicative HAE-patient effect (Diep 2026 Table 1 footnotes a-d).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_dis_hae_vc * DIS_HAE)
-    q  <- exp(lq  + etalq ) * (WT / 70)^e_wt_q  * (1 + e_dis_hae_q  * DIS_HAE)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_dis_hae_vc * DIS_HAE)
+    q  <- exp(lq  + etalq ) * (WT / 70)^cov_wt_q  * (1 + cov_dis_hae_q  * DIS_HAE)
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -197,9 +194,9 @@ Diep_2026_donidalorsen <- function() {
     # ---- 2. Individual PD parameters ----
     # kin is derived so that effect = rbase is the no-drug steady state
     # (Diep 2026 Section 3.2: BL = kin / kout).
-    rbase   <- exp(lrbase   + etalrbase)   * (1 + e_dis_hae_rbase   * DIS_HAE)
+    rbase   <- exp(lrbase   + etalrbase)   * (1 + cov_dis_hae_rbase   * DIS_HAE)
     kout <- exp(lkout + etalkout)
-    ic50 <- exp(lic50 + etalic50) * (1 + e_dis_hae_ic50 * DIS_HAE)
+    ic50 <- exp(lic50 + etalic50) * (1 + cov_dis_hae_ic50 * DIS_HAE)
     kin  <- rbase * kout
 
     # ---- 3. ODE system ----
@@ -227,7 +224,7 @@ Diep_2026_donidalorsen <- function() {
     pkk <- effect
 
     # ---- 5. Observations ----
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     pkk ~ prop(propSd_pkk)
   })
 }

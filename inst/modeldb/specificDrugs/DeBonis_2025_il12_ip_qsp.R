@@ -58,6 +58,8 @@ DeBonis_2025_il12_ip_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lntcell_lnode", "lr0_cell", "lkupreg", "lic_pstat")
+
   ini({
     lka_ip <- log(0.94)
     label("First-order IL-12 transport rate from the peritoneal cavity to the lymphatic system JLP (1/day)") # Table S10 row printed 'J_LS' (the i.p.-to-lymph rate, J_LP in Eq. S22)

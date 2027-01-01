@@ -37,5 +37,10 @@ notes: 'Paired with the canonical `thres` receptor-occupancy threshold **in shap
   digestion rate that it constrains to equal `kphag`, write it as the derived local
   `kdig <- kphag` inside `model()` rather than registering a canonical for a parameter
   that was never independently estimated (same ruling).'
+former_names:
+- name: lgammaM
+  now: lkphag_macrophage
+  models: 1
+  step: greek-fused
 gloss: canonical phagocytic uptake rate
 section: Paper-named mechanistic parameters

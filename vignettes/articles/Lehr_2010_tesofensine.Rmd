@@ -31,7 +31,7 @@ ka), a tesofensine central compartment, and an M1 central compartment;
 the parent eliminates through two parallel arms -- `cl_met` (formation
 clearance into the M1 central compartment) and `cl_nonmet`
 (non-formation elimination). The PD layer drives each analyte through
-its own effect compartment with a shared, FIXED `keo`; the combined
+its own effect compartment with a shared, FIXED `ke0`; the combined
 drug effect on ADAS-Cog uses an extended Emax form with competitive
 interaction (the M1 effect-compartment concentration is divided by 5
 to reflect M1's in vivo dopamine-reuptake potency being one-fifth of
@@ -82,18 +82,18 @@ collects the audit trail in one place.
 | `lcl_m1`             | log(1.17) (L/h)       | Table I, CL_M1/F = 1.17 L/h (RSE 8.2%) |
 | `lvc`                | log(720) (L)          | Table I, V2/F = 720 L (RSE 4.9%) |
 | `lvc_m1`             | log(553) FIX (L)      | Table I, V3/F = 553 L FIX (= 0.768 * V2/F per footnote d, mouse-derived ratio, ref 17) |
-| `lkeo`               | log(0.0001) FIX (1/h) | Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau |
+| `lke0`               | log(0.0001) FIX (1/h) | Table I, keo = 0.0001 1/h FIX from sensitivity-analysis plateau |
 | `lemax`              | log(1.46) (\|Emax\| = 1.46; sign applied in model()) | Table I, E_MAX = -1.46 (RSE 29.3%) |
 | `lec50`              | log(0.0139) (ng/mL)   | Table I, EC50 = 0.0139 ng/mL (RSE 49.6%) |
-| `lkeq`               | log(0.00183) FIX (1/h)| Table I, keq = 0.00183 1/h FIX (literature placebo model, ref 34) |
+| `lkplacebo_onset`               | log(0.00183) FIX (1/h)| Table I, keq = 0.00183 1/h FIX (literature placebo model, ref 34) |
 | `lkel_pla`           | log(0.000473) FIX (1/h) | Table I, kel = 0.000473 1/h FIX (literature placebo model, ref 34) |
-| `lbeta_pla`          | log(1.42) (\|beta\| = 1.42; sign applied in model()) | Table I, beta = -1.42 FIX (literature placebo model, ref 34) |
+| `lcoef_pla`          | log(1.42) (\|beta\| = 1.42; sign applied in model()) | Table I, beta = -1.42 FIX (literature placebo model, ref 34) |
 | `ldp_rate`           | log(6 / 8766) FIX (points/hour) | Disease Progression and Placebo Effect Model section: 6 ADAS-Cog points/year FIX from ref 26 |
 | Block `(etalcl_nonmet, etalvc)` | omega^2 (0.1639, cov 0.0864, 0.0878), rho = 0.72 | Table I: 42.2% CV on CL_non-met, 30.3% CV on V2, "Corr CL non-met /F_V2/F" = 0.72 |
 | `etalcl_m1`          | omega^2 = 0.0444 (21.3% CV) | Table I |
 | `etalvc_m1`          | omega^2 = 0.1660 (42.5% CV) | Table I |
 | `etalemax`           | omega^2 = 0.6701 (97.7% CV) | Table I |
-| `etalbeta_pla`       | omega^2 = 0.9702 FIX (128% CV FIX) | Table I, ref 34 |
+| `etalcoef_pla`       | omega^2 = 0.9702 FIX (128% CV FIX) | Table I, ref 34 |
 | `propSd` (Cc)        | 0.149 (proportional)  | Table I, prop err tesofensine = 14.9% (RSE 23.5%) |
 | `propSd_m1` (Cc_m1)  | 0.173 (proportional)  | Table I, prop err M1 = 17.3% (RSE 36.9%) |
 | `addSd_ADAS_cog`     | 2.3 (additive, ADAS-Cog points) | Table I, add err ADAS-Cog = +/-2.3 (RSE 19.5%) |
@@ -383,11 +383,11 @@ the parent metabolism with `CL_met / Vc` formation rate (about
   (paper symbol with disambiguating `_pla` suffix) for the placebo
   offset rate; the structural form `(beta * keq) / (keq - kel) *
   (exp(-kel*time) - exp(-keq*time))` is preserved exactly.
-- **`beta_pla` sign-and-log encoding.** Same pattern as Emax: the
+- **`coef_pla` sign-and-log encoding.** Same pattern as Emax: the
   paper reports `beta = -1.42` (a negative scaling so the placebo
   reduces ADAS-Cog at peak). The `ini()` carries `lbeta_pla <-
   fixed(log(1.42))` (log of |beta|, FIXED at the literature value);
-  the sign is applied as `beta_pla <- -exp(lbeta_pla + etalbeta_pla)`.
+  the sign is applied as `coef_pla <- -exp(lcoef_pla + etalbeta_pla)`.
 - **ADAS-Cog observation is change from baseline.** The source
   paper's model is ADAS-Cog = Baseline + Drug + Placebo + DP, with
   per-subject baseline as an additive offset. The packaged model

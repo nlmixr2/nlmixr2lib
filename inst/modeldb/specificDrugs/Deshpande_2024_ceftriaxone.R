@@ -64,7 +64,7 @@ Deshpande_2024_ceftriaxone <- function() {
 
     # ELF-to-plasma concentration ratio (Dong 2023), a fixed constant of the
     # Monte Carlo experiment.
-    lrelf <- fixed(log(12.18)); label("ELF-to-total-serum concentration ratio (unitless)") # Methods: 'assuming an ELF-to-plasma ratio of 12.18'
+    lratio_elf_plasma <- fixed(log(12.18)); label("ELF-to-total-serum concentration ratio (unitless)") # Methods: 'assuming an ELF-to-plasma ratio of 12.18'
 
     # IIV printed as '% coefficient of variation'; log-normal,
     # omega^2 = log(1 + CV^2).
@@ -78,14 +78,14 @@ Deshpande_2024_ceftriaxone <- function() {
   model({
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    relf <- exp(lrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma)
     kel <- cl / vc
 
     d/dt(central) <- -kel * central
 
     Cc <- central / vc
     # ELF concentration; ELF protein is low, so it is taken as unbound (Introduction).
-    Celf <- relf * Cc
+    Celf <- ratio_elf_plasma * Cc
     Cc ~ prop(propSd)
     Celf ~ prop(propSd_Celf)
   })

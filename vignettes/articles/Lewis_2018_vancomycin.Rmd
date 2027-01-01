@@ -69,10 +69,10 @@ The same information is available via
 |---|---|---|
 | `lvc` (median volume, L/kg) | log(0.5472) | Table 1 'Volume of distribution (L/kg)' 0.6 +/- 0.27; median = mean / sqrt(1 + CV^2) |
 | `lcl_nonren` (median non-renal CL, mL/min) | log(14.48) | Table 1 'Non-renal clearance (mL/min)' 17.9 +/- 13 |
-| `lsc_crrt` (median sieving/saturation coefficient) | log(0.7354) | Table 1 'Saturation/sieving coefficient' 0.75 +/- 0.15 |
+| `lsieving_crrt` (median sieving/saturation coefficient) | log(0.7354) | Table 1 'Saturation/sieving coefficient' 0.75 +/- 0.15 |
 | `etalvc` | 0.1844 (CV 45%) | Table 1, log(1 + (0.27 / 0.6)^2) |
 | `etalcl_nonren` | 0.4236 (CV 72.6%) | Table 1, log(1 + (13 / 17.9)^2) |
-| `etalsc_crrt` | 0.03922 (CV 20%) | Table 1, log(1 + (0.15 / 0.75)^2) |
+| `etalsieving_crrt` | 0.03922 (CV 20%) | Table 1, log(1 + (0.15 / 0.75)^2) |
 | `propSd` | fixed 0 | Methods Part 2: the 'virtual assay' was exact |
 | `vc = V/kg x WT` | -- | Methods equation 3 |
 | `CL_HF = SC x Quf x Qplasma / (Qplasma + Qreplacement)`, `Qreplacement = Quf` | -- | Methods equation 1 and its definitions |
@@ -112,12 +112,12 @@ drawCohort <- function(n, theta, omega) {
     WT = 86.6 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * z[, 1]),
     etalvc = sqrt(omega["etalvc", "etalvc"]) * z[, 2],
     etalcl_nonrenal = sqrt(omega["etalcl_nonrenal", "etalcl_nonrenal"]) * z[, 3],
-    etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * z[, 4]
+    etalsieving_crrt = sqrt(omega["etalsieving_crrt", "etalsieving_crrt"]) * z[, 4]
   ) |>
     mutate(
       v_kg = exp(theta[["lvc"]] + etalvc),
       clnr = exp(theta[["lcl_nonrenal"]] + etalcl_nonrenal),
-      sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
+      sc = exp(theta[["lsieving_crrt"]] + etalsieving_crrt)
     )
 }
 
@@ -195,7 +195,7 @@ buildEvents <- function(cohort, dose_mgkg, dose_fixed, times, timing, setting,
   ev$BFR <- 300
   ev$HCT <- 30
   ev |>
-    left_join(cohort |> select(id, WT, etalvc, etalcl_nonrenal, etalsc_crrt), by = "id") |>
+    left_join(cohort |> select(id, WT, etalvc, etalcl_nonrenal, etalsieving_crrt), by = "id") |>
     arrange(id, time, desc(evid))
 }
 

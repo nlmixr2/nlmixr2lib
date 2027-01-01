@@ -156,6 +156,8 @@ AlvarezJimenez_2016_scopolamine <- function() {
     notes = "Pooled analysis of four clinical studies. Three earlier studies enrolled only male subjects (drug teratogenicity constraints for parallel study arms). Study 4 (older-subject cohort, 65-78 y, n=36) enrolled 13 females (36% female in that cohort). See Table 1 of the source paper. Older subjects (>=65 y) received the 0.3 mg dose; younger subjects the 0.5 mg dose. Body weight and age summarised in Table 1."
   )
 
+  paper_specific_parameters <- c("cab_nbrt", "cae_sac_pv", "cab_eeg_dfc", "cab_eeg_dpo", "cab_eeg_tfc")
+
   ini({
     # ------------------------------------------------------------------
     # Pharmacokinetics -- 2-cmt linear model (Supplemental Eq A.1-A.5)
@@ -167,9 +169,9 @@ AlvarezJimenez_2016_scopolamine <- function() {
     lq   <- log(1.01)     ; label("Inter-compartmental clearance (L/min)")                  # Table 2 Q = 1.01
 
     # Covariate coefficients (CAC, CWC on CL; CWV on Vp; supplemental Eq A.1-A.2)
-    cac  <- -0.12         ; label("Age exponent on CL; base of AGE/28 (unitless)")          # Table 2 CAC = -0.12
-    cwc  <- 0.56          ; label("Weight exponent on CL; base of WT/78.5 (unitless)")      # Table 2 CWC = 0.56
-    cwv  <- 0.38          ; label("Weight exponent on Vp; base of WT/78.5 (unitless)")      # Table 2 CWV = 0.38
+    cov_age_cl  <- -0.12         ; label("Age exponent on CL; base of AGE/28 (unitless)")          # Table 2 CAC = -0.12
+    cov_wt_cl  <- 0.56          ; label("Weight exponent on CL; base of WT/78.5 (unitless)")      # Table 2 CWC = 0.56
+    cov_wt_vp  <- 0.38          ; label("Weight exponent on Vp; base of WT/78.5 (unitless)")      # Table 2 CWV = 0.38
 
     # PK IIV -- diagonal; paper reports no PK omega block. CV converted via
     # variance = log(1 + CV^2).
@@ -232,7 +234,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
 
     # ---------- Adaptive tracker performance (%) ----------
     lec50_adTrack <- log(386)    ; label("EC50 for adaptive tracker (pg/mL)")                # Table 2 EC50 = 386
-    lgamma_adTrack <- log(1.10)  ; label("Hill gamma for adaptive tracker (unitless)")       # Table 2 gamma = 1.10
+    lhill_adTrack <- log(1.10)  ; label("Hill gamma for adaptive tracker (unitless)")       # Table 2 gamma = 1.10
     lkin_adTrack   <- log(0.636) ; label("kIN for adaptive tracker (%/min)")                 # Table 2 kIN = 0.636
     lkout_adTrack  <- log(0.0294); label("kOUT for adaptive tracker (1/min)")                # Table 2 kOUT = 0.0294
     # EMAX fixed to 1 per paper (see Model development section).
@@ -351,9 +353,9 @@ AlvarezJimenez_2016_scopolamine <- function() {
   model({
     # ---------------- PK ----------------
     # Individual PK parameters. Age and weight scale CL and Vp per Eq A.1-A.2.
-    cl <- exp(lcl + etalcl) * (AGE / 28)^cac * (WT / 78.5)^cwc
+    cl <- exp(lcl + etalcl) * (AGE / 28)^cov_age_cl * (WT / 78.5)^cov_wt_cl
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (WT / 78.5)^cwv
+    vp <- exp(lvp + etalvp) * (WT / 78.5)^cov_wt_vp
     q  <- exp(lq)
 
     # Plasma scopolamine amount / concentration. linCmt() returns amount / vc
@@ -397,8 +399,8 @@ AlvarezJimenez_2016_scopolamine <- function() {
     kin_adTrack_i  <- exp(lkin_adTrack + etalkin_adTrack)
     kout_adTrack_i <- exp(lkout_adTrack)
     ec50_adTrack_i <- exp(lec50_adTrack + etalec50_adTrack)
-    gamma_adTrack_i <- exp(lgamma_adTrack)
-    eff_adTrack    <- Cc^gamma_adTrack_i / (ec50_adTrack_i^gamma_adTrack_i + Cc^gamma_adTrack_i)
+    hill_adTrack_i <- exp(lhill_adTrack)
+    eff_adTrack    <- Cc^hill_adTrack_i / (ec50_adTrack_i^hill_adTrack_i + Cc^hill_adTrack_i)
     adTrack(0) <- kin_adTrack_i / kout_adTrack_i
     d/dt(adTrack) <- kin_adTrack_i * (1 - eff_adTrack) - kout_adTrack_i * adTrack
 

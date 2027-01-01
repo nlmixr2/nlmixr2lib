@@ -1,0 +1,169 @@
+names:
+- kturnover
+type: paper-named-param
+role: 'First-order rate at which a node of a logic-based signalling model relaxes to the value its inputs set, `d/dt(node) = kturnover_<node> * (f(inputs) - node)`. Always suffixed with the node, in the model''s spelling.'
+example_models:
+- Eduati_2017_crcSignaling_car1_qsp.R
+- Eduati_2017_crcSignaling_cck81_qsp.R
+- Eduati_2017_crcSignaling_colo320hsr_qsp.R
+- Eduati_2017_crcSignaling_difi_qsp.R
+- Eduati_2017_crcSignaling_hct116_qsp.R
+- Eduati_2017_crcSignaling_ht115_qsp.R
+- Eduati_2017_crcSignaling_ht29_qsp.R
+- Eduati_2017_crcSignaling_skco1_qsp.R
+notes: 'The logic-ODE papers write it `tau`, although it is a rate (1 / time).'
+former_names:
+- name: tau_AKT
+  now: kturnover_AKT
+  models: 15
+  step: greek-letters
+- name: tau_AR
+  now: kturnover_AR
+  models: 1
+  step: greek-letters
+- name: tau_BRAF
+  now: kturnover_BRAF
+  models: 14
+  step: greek-letters
+- name: tau_EGFR
+  now: kturnover_EGFR
+  models: 15
+  step: greek-letters
+- name: tau_ERK
+  now: kturnover_ERK
+  models: 14
+  step: greek-letters
+- name: tau_ERK1_2
+  now: kturnover_ERK1_2
+  models: 1
+  step: greek-letters
+- name: tau_GSK3
+  now: kturnover_GSK3
+  models: 14
+  step: greek-letters
+- name: tau_GSK3a
+  now: kturnover_GSK3a
+  models: 1
+  step: greek-letters
+- name: tau_HSP27
+  now: kturnover_HSP27
+  models: 1
+  step: greek-letters
+- name: tau_IGF1_R
+  now: kturnover_IGF1_R
+  models: 1
+  step: greek-letters
+- name: tau_IKK
+  now: kturnover_IKK
+  models: 14
+  step: greek-letters
+- name: tau_IKKa
+  now: kturnover_IKKa
+  models: 1
+  step: greek-letters
+- name: tau_IL6R
+  now: kturnover_IL6R
+  models: 1
+  step: greek-letters
+- name: tau_IRS1
+  now: kturnover_IRS1
+  models: 14
+  step: greek-letters
+- name: tau_IkBa
+  now: kturnover_IkBa
+  models: 14
+  step: greek-letters
+- name: tau_JNK
+  now: kturnover_JNK
+  models: 15
+  step: greek-letters
+- name: tau_Jak
+  now: kturnover_Jak
+  models: 1
+  step: greek-letters
+- name: tau_M3K1
+  now: kturnover_M3K1
+  models: 14
+  step: greek-letters
+- name: tau_MEK
+  now: kturnover_MEK
+  models: 15
+  step: greek-letters
+- name: tau_MP2K4
+  now: kturnover_MP2K4
+  models: 14
+  step: greek-letters
+- name: tau_PAK1
+  now: kturnover_PAK1
+  models: 14
+  step: greek-letters
+- name: tau_PI3K
+  now: kturnover_PI3K
+  models: 15
+  step: greek-letters
+- name: tau_RAS
+  now: kturnover_RAS
+  models: 1
+  step: greek-letters
+- name: tau_RASK
+  now: kturnover_RASK
+  models: 14
+  step: greek-letters
+- name: tau_RPS6
+  now: kturnover_RPS6
+  models: 15
+  step: greek-letters
+- name: tau_RSKp90
+  now: kturnover_RSKp90
+  models: 14
+  step: greek-letters
+- name: tau_Rac
+  now: kturnover_Rac
+  models: 1
+  step: greek-letters
+- name: tau_S6K
+  now: kturnover_S6K
+  models: 14
+  step: greek-letters
+- name: tau_SMAD2
+  now: kturnover_SMAD2
+  models: 14
+  step: greek-letters
+- name: tau_Stat3
+  now: kturnover_Stat3
+  models: 1
+  step: greek-letters
+- name: tau_TAK1
+  now: kturnover_TAK1
+  models: 14
+  step: greek-letters
+- name: tau_TBK1
+  now: kturnover_TBK1
+  models: 14
+  step: greek-letters
+- name: tau_TGFRb
+  now: kturnover_TGFRb
+  models: 14
+  step: greek-letters
+- name: tau_TNFR
+  now: kturnover_TNFR
+  models: 1
+  step: greek-letters
+- name: tau_cJun
+  now: kturnover_cJun
+  models: 14
+  step: greek-letters
+- name: tau_mTOR
+  now: kturnover_mTOR
+  models: 15
+  step: greek-letters
+- name: tau_p38
+  now: kturnover_p38
+  models: 15
+  step: greek-letters
+- name: lkbnp
+  now: lkturnover_bnp
+  models: 2
+  step: short-names
+gloss: canonical relaxation rate of a logic-model node
+section: Paper-named mechanistic parameters

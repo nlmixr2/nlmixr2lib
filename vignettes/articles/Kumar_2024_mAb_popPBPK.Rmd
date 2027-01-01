@@ -222,7 +222,7 @@ organs_sc <- c(organs, "subcutaneous")
 mab_cols <- function(org) {
   c("plasma", "bcc", "lnode",
     paste0("vp_", org), paste0("bc_", org),
-    paste0("eu_", org), paste0("eb_", org), paste0("is_", org))
+    paste0(org, "_endosome_unbound"), paste0(org, "_endosome_bound"), paste0("is_", org))
 }
 
 dose_nmol <- mg_to_nmol(5 * 71)   # 5 mg/kg in a 71 kg adult
@@ -232,7 +232,7 @@ ev_iv <- et(amt = dose_nmol, cmt = "plasma", time = 0) |> et(seq(0, 336, by = 8)
 sim_closed_iv <- as.data.frame(rxSolve(zeroRe(closed_iv), ev_iv))
 tot_iv <- rowSums(sim_closed_iv[, mab_cols(organs), drop = FALSE])
 
-closed_sc <- mod_sc |> ini(lkdeg = log(1e-12), lksc = log(1e-12))
+closed_sc <- mod_sc |> ini(lkdeg = log(1e-12), lkdeg_subcutaneous = log(1e-12))
 ev_sc <- et(amt = dose_nmol, cmt = "is_subcutaneous", time = 0) |>
   et(seq(0, 336, by = 8))
 sim_closed_sc <- as.data.frame(rxSolve(zeroRe(closed_sc), ev_sc))
@@ -255,7 +255,7 @@ the exact negative of the bound-complex formation and release terms.
 fcrn_M <- 4.98e-5
 v_e <- c(heart = 0.00171, muscle = 0.150, liver = 0.0107)
 chk <- sapply(names(v_e), function(o) {
-  tot <- sim_closed_iv[[paste0("fr_", o)]] + sim_closed_iv[[paste0("eb_", o)]]
+  tot <- sim_closed_iv[[paste0(o, "_fcrn_unbound")]] + sim_closed_iv[[paste0(o, "_endosome_bound")]]
   max(abs(tot / (fcrn_M * 1e9 * v_e[[o]]) - 1))
 })
 signif(chk, 3)
@@ -406,7 +406,7 @@ the primary validation target.
 
 ```{r fig7-replication}
 auc_sc_for <- function(ksc_mult = 1, slu_mult = 1) {
-  p <- c(lksc = log(0.0015 * ksc_mult), lslu = log(0.54 * slu_mult))
+  p <- c(lkdeg_subcutaneous = log(0.0015 * ksc_mult), lfold_uptake_subcutaneous_lymph = log(0.54 * slu_mult))
   s <- as.data.frame(rxSolve(
     zeroRe(mod_sc),
     et(amt = dose_nmol, cmt = "is_subcutaneous", time = 0) |> et(tgrid),
@@ -565,7 +565,7 @@ iv_lhs <- vapply(mod_iv$lstExpr, function(e) {
 }, character(1))
 v_e <- vapply(mod_iv$lstExpr[grepl("^v_[a-z]{2}_e$", iv_lhs)],
               function(e) eval(e[[3]]), numeric(1))
-clu_names <- grep("^clu_[a-z]{2}$", iv_lhs, value = TRUE)
+clu_names <- grep("^cl_uptake_[a-z]{2}$", iv_lhs, value = TRUE)
 stopifnot(length(v_e) == 15, length(clu_names) == 15)
 clu_wb <- lapply(clu_names, function(nm) {
   str2lang(sprintf("%s <- clup_pv * %.10g", nm, sum(v_e)))
@@ -579,7 +579,7 @@ mod_iv_wb <- suppressMessages(
 s1_times <- sort(unique(c(1, 2, 6, seq(12, 720, by = 12), s1_median$time,
                           s1_p95$time, s1_p05$time)))
 dose_s1 <- mg_to_nmol(71)  # 1 mg/kg in the 71 kg reference adult
-iv_eta <- cohort[, c("id", "etalclup", "etalkdeg")]
+iv_eta <- cohort[, c("id", "etalclup_norm", "etalkdeg")]
 st_s1 <- cohort_stats(sim_cohort(typ_iv, dose_s1, "plasma", s1_times, iv_eta))
 st_s1_wb <- cohort_stats(
   sim_cohort(zeroRe(mod_iv_wb), dose_s1, "plasma", s1_times, iv_eta)
@@ -750,7 +750,7 @@ quad_solve <- function(dose_mg, times, n) {
 }
 
 # More nodes on kdeg and kSC, whose spread drives the late concentrations.
-fig8_nodes <- c(etalclup = 3, etalkdeg = 5, etalksc = 5, etalslu = 3)
+fig8_nodes <- c(etalclup_norm = 3, etalkdeg = 5, etalkdeg_subcutaneous = 5, etalfold_uptake_subcutaneous_lymph = 3)
 stopifnot(identical(names(fig8_nodes), colnames(mod_sc$omega)))
 
 # The rule integrates polynomials up to degree 2n - 1 exactly, so the grid

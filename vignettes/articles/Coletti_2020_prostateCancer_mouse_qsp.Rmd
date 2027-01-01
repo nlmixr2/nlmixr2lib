@@ -95,16 +95,16 @@ Consequently, every right-hand-side term in Equations 1-19 carries net units of
 
 Dimensional check across all 19 equations:
 
-* Rate constants (`rp1`, `rp2`, `mu1`, `mu2`, `rM`, `kCX`, `kNX`, `aVD`, `mD`,
-  `aDfDr`, `muD`, `aDC`, `aIC`, `mC`, `kRC`, `kMC`, `muC`, `rhoN`, `muN`, `kXN`,
-  `aIN`, `aDR`, `aDrR`, `aIR`, `aXR`, `mR`, `muR`, `kantiRR`, `rhoM`, `muM`,
-  `aXM`, `kantiMM`, `aCI`, `muI`, `kantiII`, `lamA`, `lamV`, `lamAI`, `lamAR`,
-  `lamAM`, `lamICB`) all carry units of `1/day`.
-* Multiplicative dimensionless factors (`dICB`, `kRN`, `kMN`, `aXD`, `pD`, `pC`,
-  `pR`, `sI`, `sN`, `sM`) carry unitless / fractional values: exponents
+* Rate constants (`kgrow_tumor_androgen_dependent`, `kgrow_tumor_androgen_independent`, `kdeath_tumor_androgen_dependent`, `kdeath_tumor_androgen_independent`, `k_tumor_androgen_dependent_independent`, `kkill_tumor_ctl`, `kkill_tumor_nk`, `kprod_dc_vaccine`, `kmigrate_dc`,
+  `aDfDr`, `kdeath_dc_regulatory`, `kprod_ctl_dc`, `kgrow_ctl_il2`, `kmigrate_ctl`, `kdeath_ctl_treg`, `kdeath_ctl_mdsc`, `kdeath_ctl`, `kprod_nk`, `kdeath_nk`, `kdeath_nk_tumor`,
+  `kgrow_nk_il2`, `kprod_treg_dc_mature`, `kprod_treg_dc_regulatory`, `kprod_treg_il2`, `kprod_treg_tumor`, `kmigrate_treg`, `kdeath_treg`, `kantiRR`, `kprod_mdsc`, `kdeath_mdsc`,
+  `kprod_mdsc_tumor`, `kantiMM`, `kprod_il2_ctl`, `kdeg_il2`, `kantiII`, `kdeg_androgen`, `kel_vaccine`, `kel_anti_il2`, `kel_anti_treg`,
+  `kel_anti_mdsc`, `kel_icb`) all carry units of `1/day`.
+* Multiplicative dimensionless factors (`slope_kkill_ctl_icb`, `slope_inhibition_nk_kill_treg`, `slope_inhibition_nk_kill_mdsc`, `coef_dc_recruit_tumor_death`, `f_migrate_dc`, `f_migrate_ctl`,
+  `f_migrate_treg`, `ec50_ctl_il2`, `ec50_nk_il2`, `ec50_mdsc_tumor`) carry unitless / fractional values: exponents
   `-kRN * R2` and `-kMN * M` are dimensionless; Michaelis-Menten fractions
   `I2 / (sI + I2)`, `I2 / (sN + I2)`, and `(X1 + X2) / (sM + X1 + X2)` are
-  dimensionless; and `aXD` multiplies tumor-death fluxes (which already carry
+  dimensionless; and `coef_dc_recruit_tumor_death` multiplies tumor-death fluxes (which already carry
   units of `1/day`), yielding `1/day` for `d/dt(Dm)`.
 
 ## Parameters (Supplementary File 1 Table S1, pp. 10-12)
@@ -291,12 +291,12 @@ prostate CTLs decline.
 # Replicates Figure 2 of Coletti et al. (2020): untreated 7-week dynamics.
 s_unt <- sim_protocol(character(), times = seq(0, 49, by = 0.5))
 
-stopifnot(abs(s_unt$tumorTotal[s_unt$time == 49] - 5.66) < 0.15)
+stopifnot(abs(s_unt$tumor_total[s_unt$time == 49] - 5.66) < 0.15)
 stopifnot(s_unt$R2[s_unt$time == 49] > 1.5 && s_unt$M[s_unt$time == 49] > 1.5)
 stopifnot(s_unt$C2[s_unt$time == 49] < 0.4)
 
 fig2_long <- s_unt |>
-  dplyr::select(time, Tumor = tumorTotal, AIPC = X2, CTL_prostate = C2,
+  dplyr::select(time, Tumor = tumor_total, AIPC = X2, CTL_prostate = C2,
                 IL2_prostate = I2, Dm, Treg_prostate = R2, NK = N, MDSC = M,
                 Df, Dr, CTL_lymph = C1, IL2_lymph = I1, Treg_lymph = R1) |>
   tidyr::pivot_longer(-time, names_to = "variable", values_to = "fold_change") |>
@@ -334,7 +334,7 @@ slowly to ~2.78-fold baseline.
 s_cx <- sim_protocol("CX", times = seq(0, 49, by = 0.5))
 
 cx49 <- s_cx[s_cx$time == 49, ]
-stopifnot(abs(cx49$tumorTotal - 2.78) < 0.15)
+stopifnot(abs(cx49$tumor_total - 2.78) < 0.15)
 stopifnot(abs(cx49$C2 - 2.50) < 0.15)
 stopifnot(abs(cx49$I2 - 2.99) < 0.15)
 stopifnot(abs(cx49$Df - 9.42) < 0.30)
@@ -343,7 +343,7 @@ stopifnot(abs(cx49$I1 - 4.93) < 0.20)
 stopifnot(cx49$X1 < 1e-3 && cx49$X2 > 2.5)
 
 fig3_tumor <- s_cx |>
-  dplyr::select(time, Total = tumorTotal, ADPC = X1, AIPC = X2) |>
+  dplyr::select(time, Total = tumor_total, ADPC = X1, AIPC = X2) |>
   tidyr::pivot_longer(-time, names_to = "species", values_to = "fold_change")
 
 p3_tumor <- ggplot(fig3_tumor, aes(time, fold_change, color = species)) +
@@ -385,13 +385,13 @@ at week 4 (day 28) against the untreated tumor size at week 4.
 
 ```{r figure-4}
 # Replicates Figure 4a-c of Coletti et al. (2020): 4-week tumor inhibition.
-unt28 <- sim_protocol(character(), times = c(0, 28))$tumorTotal[2]
+unt28 <- sim_protocol(character(), times = c(0, 28))$tumor_total[2]
 
 all_trts <- c("CX", "V", "AI", "AR", "NK", "ICB", "AM")
 eval_combos <- function(k) {
   cmbs <- utils::combn(all_trts, k, simplify = FALSE)
   purrr_rows <- lapply(cmbs, function(trts) {
-    t28 <- sim_protocol(trts, times = c(0, 28))$tumorTotal[2]
+    t28 <- sim_protocol(trts, times = c(0, 28))$tumor_total[2]
     tibble::tibble(
       n_drugs = k,
       protocol = paste(trts, collapse = "+"),
@@ -541,7 +541,7 @@ stopifnot(max(abs(cmp_bci$diff)) < 0.015)
 
 # Figure 5b: half-dose (0.49x) ICB combined with CX matches non-interacting ICB U CX
 ti_cx_icb_bliss <- ti_single[["CX"]] + ti_single[["ICB"]] - ti_single[["CX"]] * ti_single[["ICB"]]
-t28_half_icb <- sim_protocol(c("CX", "ICB"), times = c(0, 28), icb_dose = 0.49)$tumorTotal[2]
+t28_half_icb <- sim_protocol(c("CX", "ICB"), times = c(0, 28), icb_dose = 0.49)$tumor_total[2]
 ti_half_icb <- (unt28 - t28_half_icb) / unt28
 stopifnot(abs(ti_half_icb - ti_cx_icb_bliss) < 0.01)
 
@@ -581,8 +581,8 @@ s_lu_both <- sim_protocol(c("CX", "ICB", "AM"), times = c(0, 49), icb_start = 21
 s10_tab <- tibble::tibble(
   arm = c("CX + ICB", "CX + AM", "CX + AM + ICB"),
   tumor_ratio = c(
-    s_lu_icb$tumorTotal[2], s_lu_am$tumorTotal[2], s_lu_both$tumorTotal[2]
-  ) / s_lu_cx$tumorTotal[2],
+    s_lu_icb$tumor_total[2], s_lu_am$tumor_total[2], s_lu_both$tumor_total[2]
+  ) / s_lu_cx$tumor_total[2],
   mdsc_ratio = c(
     s_lu_icb$M[2], s_lu_am$M[2], s_lu_both$M[2]
   ) / s_lu_cx$M[2]
@@ -619,23 +619,23 @@ s10_tab |>
   (`ColettiPCa.m`) and the printed text or Table S1 differ, the code's
   implementation is followed because it reflects the equations actually
   simulated and calibrated:
-  1. **`aXD` unit-conversion typo in Table S1**: Supplementary Table S1 (p. 10)
+  1. **`coef_dc_recruit_tumor_death` unit-conversion typo in Table S1**: Supplementary Table S1 (p. 10)
      prints `aXD = 2.73e-1` without a `day^-1` unit ("optimized around the
      value from Peng 2016 +/- 30%"). In `ColettiPCa.m` (`f7`), Peng et al.'s
      `week^-1` rate constants are converted to `day^-1` by multiplying the
      entire right-hand side by `1/teta` (`teta = 7` days/week), leaving the
      dimensionless recruitment factor `axd` unscaled by `1/teta`. When
      tabulating parameters in `day^-1`, Table S1 inadvertently applied `/7` to
-     `aXD` as well (`1.911 / 7 = 0.273`). Using `aXD = 0.273` produces 70-86%
+     `coef_dc_recruit_tumor_death` as well (`1.911 / 7 = 0.273`). Using `aXD = 0.273` produces 70-86%
      errors in Figure 3 immune states (`Dm`, `Df`, `C1`, `C2`), an 11
      percentage-point error in `CX + ICB` (Figure 4b), a 95% error in
      `T_ICB / T_CX` (Supplementary Figure S10), and a 14-fold error in
      Supplementary File 3 `CX` local sensitivity; restoring the unscaled value
      `aXD = 7 * 0.273 = 1.911` reproduces Figures 2, 3, 4, 5, 6, S10, and
      Supplementary File 3 LSA simultaneously.
-  2. **Shared CTL activation rate `aDC` in Eq. (12)**: Main text Eq. (12)
+  2. **Shared CTL activation rate `kprod_ctl_dc` in Eq. (12)**: Main text Eq. (12)
      prints `aDf * Df`, but `aDf` is absent from Table S1; `ColettiPCa.m`
-     (`f8` and `f13`) uses `aDC` for both prostate (`Dm`) and lymphoid (`Df`)
+     (`f8` and `f13`) uses `kprod_ctl_dc` for both prostate (`Dm`) and lymphoid (`Df`)
      CTL activation.
   3. **Printed equation symbol typos**: Eq. (3) prints `R` instead of `R2` in
      the NK-killing term, Eq. (8) prints `kantiIl`, and Eq. (14) prints

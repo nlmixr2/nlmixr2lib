@@ -1,0 +1,565 @@
+---
+title: "Busulfan (Algharably 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Algharably 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Algharably_2025_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Algharably_2025_busulfan"))$description`
+* Abstract: [PAGE 33 (2025) Abstr 11319](https://www.page-meeting.org/?abstract=11319)
+* Poster: [PAGE 33 Poster PDF](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11319.pdf)
+
+# Population
+
+The model was developed from retrospective clinical therapeutic drug monitoring (TDM) data collected from 62 consecutive pediatric patients who underwent hematopoietic stem cell transplantation (HSCT) between March 2017 and October 2023 at the Department of Pediatric Oncology and Hematology, Charite - Universitaetsmedizin Berlin, Germany (Abstract Methods/Results; Poster Table "Patients' Characteristics"). A total of 1,531 intravenous busulfan concentration measurements were analyzed (9 below the limit of quantification across 4 patients), collected pre-infusion and at 0, 0.5, 1, 2, 4, 6, and 9 h after the end of infusion over 3 to 4 consecutive conditioning days (Poster Methods: after the 1st, 3rd, 5th, and 7th doses; median 4 TDM occasions per patient, range 1-8; median 8 busulfan doses, range 2-9).
+
+Baseline demographics from the Poster Table "Patients' Characteristics" and Abstract Results were:
+
+* **Age**: median 4.3 years (range 0.25-20.25 years)
+* **Total body weight (TBW)**: median 17.1 kg (range 4.8-78 kg)
+* **Sex**: 39% female (Poster reports 38/62 [61%] male)
+* **Underlying malignancy**: 18/62 patients (29%)
+* **Baseline serum albumin**: median 38.7 (range 30.5-47.2) g/L (printed with unit "mg/L" on the poster; see Assumptions and deviations)
+* **Dosing**: initial IV busulfan dose of 3.1-5.2 mg/kg according to the Bartelink et al. (2012) weight-band nomogram (Poster: q12h over 3-4 days; Abstract: once daily), with TDM-guided adjustments targeting a cumulative AUC (cAUC) of 50-70 mg*h/L for reduced-intensity conditioning (RIC) or 80-105 mg*h/L for myeloablative conditioning (MAC).
+
+Population pharmacokinetic modeling was performed in Phoenix NLME v8.4 (Certara Inc.) using FOCE-ELS. Linear elimination was selected over Michaelis-Menten kinetics. Body-size descriptors (TBW, BSA, FFM, NFM), postnatal age, postmenstrual age (PMA), sex, malignancy, baseline serum albumin, and interacting co-medications (paracetamol, metronidazole, fludarabine, voriconazole) were screened; only allometric TBW scaling on disposition parameters and sigmoidal PMA maturation on clearance improved model fit.
+
+The same metadata are available programmatically via `rxode2::rxode(readModelDb("Algharably_2025_busulfan"))$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing comment in `inst/modeldb/specificDrugs/Algharably_2025_busulfan.R`. The table below summarizes the source location for every structural parameter, random effect, residual error term, and model equation.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(3.52)` (3.52 L/h, RSE 4.97%) | Poster Table "Pop PK Model Parameters", row `CL (L/h)` |
+| `lvc` | `log(9.98)` (9.98 L, RSE 4.15%) | Poster Table "Pop PK Model Parameters", row `V (L)` |
+| `lq` | `log(0.38)` (0.38 L/h, RSE 12.57%) | Poster Table "Pop PK Model Parameters", row `CL2 (L/h)` |
+| `lvp` | `log(6.96)` (6.96 L, RSE 35.3%) | Poster Table "Pop PK Model Parameters", row `V2 (L)` |
+| `cov_wt_cl`, `cov_wt_q` | `fixed(0.75)` | Poster "Pop PK Summary Results", Poster CL equation box, Abstract Results |
+| `cov_wt_vc`, `cov_wt_vp` | `fixed(1)` | Poster "Pop PK Summary Results", Abstract Results |
+| `ltmat50` | `log(0.93)` (0.93 years, RSE 12%) | Poster Table "Pop PK Model Parameters", row `PMA50`; unit confirmed by `0.93^2.64 = 0.8256` vs `0.82` in Poster CL equation box |
+| `hill` | `2.64` (RSE 31.7%) | Poster Table "Pop PK Model Parameters", row `Hill coefficient`; Poster CL equation box |
+| `etalcl` | `0.086178` (BSV 30%, shrinkage 6.3%) | Poster Table "Pop PK Model Parameters", `log(1 + 0.30^2)` |
+| `etalvc` | `0.102181` (BSV 32.8%, shrinkage 10.8%) | Poster Table "Pop PK Model Parameters", `log(1 + 0.328^2)` |
+| `etalq` | `0.277044` (BSV 56.5%, shrinkage 30%) | Poster Table "Pop PK Model Parameters", `log(1 + 0.565^2)` |
+| `etalvp` | `0.139561` (BSV 38.7%, shrinkage 80%) | Poster Table "Pop PK Model Parameters", `log(1 + 0.387^2)` |
+| `etaiov_cl_1`..`4` | `0.0006758` (BOV 2.6%, Days 1-4) | Poster "Pop PK Model Structure" and Table "Pop PK Model Parameters", `log(1 + 0.026^2)`; occasions 2-4 `fixed()` to shared variance |
+| `propSd` | `0.224` (22.4%, RSE 7.9%, eps shrinkage 9.2%) | Poster Table "Pop PK Model Parameters", row `Proportional error` |
+| `fmat` | `PAGE^hill / (PAGE^hill + tmat50^hill)` | Poster "The Final Model's Equations for CL Prediction" |
+| `cl` | `exp(lcl + etalcl + iov_cl) * (WT / 17.1)^0.75 * fmat` | Poster "The Final Model's Equations for CL Prediction" and "Pop PK Model Structure" |
+| `vc`, `q`, `vp` | Allometric power scaling normalized to 17.1 kg | Poster "Pop PK Summary Results" and Abstract Results |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment IV infusion, linear elimination | Poster "Pop PK Model Structure" diagram and Abstract Results |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. To approximate the pediatric HSCT cohort (n = 62, median age 4.3 yr, range 0.25-20.25 yr; median weight 17.1 kg, range 4.8-78 kg), we generate a virtual pediatric population whose age distribution matches the reported range and median, paired with a smooth WHO/CDC-consistent pediatric weight-for-age curve with realistic inter-subject weight scatter, and convert postnatal age to postmenstrual age assuming term birth (`PAGE = AGE + 40 / 52.14` years).
+
+Because neither the abstract nor the poster specifies the exact per-band dosing table beyond citing Bartelink et al. (2012) (initial daily dose 3.1-5.2 mg/kg/day) and q12h dosing over 4 days (8 doses), we construct:
+
+1. A **VPC virtual cohort** (n = 100 subjects) receiving weight-band-scaled IV busulfan q12h over 4 days (8 doses, 2-h infusion, daily dose stepping from 5.0 mg/kg/day in infants down to 3.2 mg/kg/day in adolescents per the Bartelink 2012 weight-band trend, split q12h) with dense sampling plus the poster's post-infusion TDM times across 0-96 h.
+2. A **conditioning-regimen NCA cohort** (n = 60 subjects per arm, disjoint IDs) comparing two weight-normalized 4-day q12h regimens representative of the reduced-intensity conditioning (3.1 mg/kg/day = 1.55 mg/kg q12h) and myeloablative conditioning (4.5 mg/kg/day = 2.25 mg/kg q12h) dose ranges.
+3. Three **representative typical pediatric profiles** (infant: 0.5 yr, 7.5 kg; median child: 4.3 yr, 17.1 kg; adolescent: 15 yr, 55 kg) for deterministic single-dose NCA and closed-form `Dose / CL` verification.
+
+```{r cohort}
+set.seed(202511319)
+
+# Approximate median weight-for-age (kg) across 0.25-20.25 years (anchored to
+# WHO/CDC growth medians: ~6.5 kg at 0.35 yr, 9.5 kg at 1 yr, 17.1 kg at 4.3 yr,
+# 32 kg at 10 yr, 56 kg at 15 yr, 67 kg at 20 yr).
+median_wt_for_age <- function(age_yr) {
+  approx(
+    x = c(0.25, 0.5, 1, 2, 4.3, 7, 10, 13, 16, 20.25),
+    y = c(5.8,  7.5, 9.5, 12.2, 17.1, 23.0, 32.0, 45.0, 58.0, 66.0),
+    xout = age_yr,
+    rule = 2
+  )$y
+}
+
+# Weight-band daily busulfan dose (mg/kg/day) following Bartelink et al. (2012)
+# across the reported 3.1-5.2 mg/kg initial daily dose range.
+bartelink_daily_dose_mgkg <- function(wt_kg) {
+  dplyr::case_when(
+    wt_kg < 9  ~ 5.1,
+    wt_kg < 16 ~ 4.8,
+    wt_kg < 23 ~ 4.4,
+    wt_kg < 34 ~ 3.8,
+    TRUE       ~ 3.2
+  )
+}
+
+sample_pediatric_subjects <- function(n, id_offset = 0L) {
+  # Log-normal age distribution truncated to 0.25-20.25 yr with median ~4.3 yr
+  age_yr <- exp(rnorm(n, mean = log(4.3), sd = 0.85))
+  age_yr <- pmin(pmax(age_yr, 0.25), 20.25)
+  wt_kg  <- median_wt_for_age(age_yr) * exp(rnorm(n, mean = 0, sd = 0.14))
+  wt_kg  <- pmin(pmax(wt_kg, 4.8), 78.0)
+  tibble::tibble(
+    id   = id_offset + seq_len(n),
+    AGE  = age_yr,
+    PAGE = age_yr + 40 / 52.14,
+    WT   = wt_kg
+  )
+}
+
+# Build a 4-day q12h IV busulfan event table (8 doses at 0, 12, ..., 84 h,
+# 2-h infusion, OCC = 1..4 by conditioning day, LOCF-aligned).
+make_q12h_events <- function(subj_df, daily_mgkg_fn, regimen_label,
+                             obs_times, inf_dur = 2) {
+  dose_times <- seq(0, 84, by = 12)
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      regimen = regimen_label,
+      amt     = daily_mgkg_fn(WT) * WT / 2,
+      rate    = amt / inf_dur,
+      evid    = 1L,
+      cmt     = "central",
+      OCC     = pmin(floor(time / 24) + 1L, 4L)
+    )
+
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      regimen = regimen_label,
+      amt     = 0,
+      rate    = 0,
+      evid    = 0L,
+      cmt     = "central",
+      OCC     = pmin(floor(time / 24) + 1L, 4L)
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. VPC cohort (n = 100, <= 200 cap)
+vpc_subj <- sample_pediatric_subjects(100L, id_offset = 0L)
+# Include exact end-of-infusion (t_dose + 2h) and poster TDM times across 0-96 h
+vpc_obs_times <- sort(unique(c(
+  0,
+  as.vector(outer(seq(0, 84, by = 12), c(0, 1, 2, 2.5, 3, 4, 6, 8, 11), `+`)),
+  96
+)))
+vpc_obs_times <- vpc_obs_times[vpc_obs_times <= 96]
+
+events_vpc <- make_q12h_events(
+  vpc_subj,
+  daily_mgkg_fn = bartelink_daily_dose_mgkg,
+  regimen_label = "Bartelink nomogram (q12h, 4 days)",
+  obs_times     = vpc_obs_times
+)
+
+# 2. Conditioning-intensity NCA cohort (60/arm, disjoint IDs)
+reg_obs_times <- sort(unique(c(
+  0,
+  as.vector(outer(seq(0, 84, by = 12), c(0, 0.5, 1, 2, 2.5, 3, 4, 6, 8, 10, 12), `+`))
+)))
+reg_obs_times <- reg_obs_times[reg_obs_times <= 96]
+
+subj_ric <- sample_pediatric_subjects(60L, id_offset = 1000L)
+subj_mac <- sample_pediatric_subjects(60L, id_offset = 2000L)
+
+events_regimen <- dplyr::bind_rows(
+  make_q12h_events(
+    subj_ric,
+    daily_mgkg_fn = function(wt) rep(3.1, length(wt)),
+    regimen_label = "Reduced-intensity (3.1 mg/kg/day q12h)",
+    obs_times     = reg_obs_times
+  ),
+  make_q12h_events(
+    subj_mac,
+    daily_mgkg_fn = function(wt) rep(4.5, length(wt)),
+    regimen_label = "Myeloablative (4.5 mg/kg/day q12h)",
+    obs_times     = reg_obs_times
+  )
+)
+stopifnot(!anyDuplicated(unique(events_regimen[, c("id", "time", "evid")])))
+
+# 3. Representative typical-value single-dose profiles (deterministic check)
+typ_subj <- tibble::tibble(
+  id        = 1:3,
+  treatment = c("Infant (0.5 yr, 7.5 kg)",
+                "Median child (4.3 yr, 17.1 kg)",
+                "Adolescent (15 yr, 55 kg)"),
+  AGE       = c(0.5, 4.3, 15.0),
+  PAGE      = c(0.5, 4.3, 15.0) + 40 / 52.14,
+  WT        = c(7.5, 17.1, 55.0),
+  OCC       = 1L
+)
+typ_obs_times <- sort(unique(c(
+  seq(0, 4, by = 0.25),
+  seq(4, 12, by = 0.5),
+  seq(12, 48, by = 1),
+  seq(48, 168, by = 4)
+)))
+events_typ <- dplyr::bind_rows(
+  typ_subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 2.0 * WT,
+      rate = amt / 2,
+      evid = 1L,
+      cmt  = "central"
+    ),
+  typ_subj |>
+    tidyr::crossing(time = typ_obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      rate = 0,
+      evid = 0L,
+      cmt  = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+All simulations use `covsInterpolation = "locf"` so each conditioning-day occasion (`OCC = 1..4`) applies across its 24-h day interval. The deterministic single-dose solve uses `rxode2::zeroRe()` with tight solver tolerances (`rtol = 1e-10, atol = 1e-12`) to verify mass-balance NCA identities on the numeric ODE path.
+
+```{r simulate}
+mod <- readModelDb("Algharably_2025_busulfan")
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events            = events_vpc,
+  keep              = c("WT", "PAGE", "AGE", "regimen"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc))
+)
+
+sim_regimen <- rxode2::rxSolve(
+  mod,
+  events            = events_regimen,
+  keep              = c("WT", "PAGE", "AGE", "regimen"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_regimen$Cc),
+  all(sim_regimen$Cc >= -1e-6 * max(sim_regimen$Cc))
+)
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events            = events_typ,
+  keep              = c("WT", "PAGE", "AGE", "treatment"),
+  covsInterpolation = "locf",
+  rtol              = 1e-10,
+  atol              = 1e-12
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+```
+
+# Replicate published figures
+
+## Visual Predictive Check (Poster VPC panel)
+
+The PAGE 33 poster presents a 0-100 h Visual Predictive Check ("Visual Predictive Check of the Final Model") on a log-concentration axis spanning 0.001 to 10 mg/L, showing multi-dose peak concentrations around 2-5 mg/L (5th-95th percentiles spanning roughly 0.02-7 mg/L across peaks and troughs). The simulated VPC below reproduces this multi-dose conditioning concentration-time profile for a 4-day q12h Bartelink weight-band regimen.
+
+```{r figure-vpc, fig.width = 7, fig.height = 4.5}
+# Replicates "Visual Predictive Check of the Final Model" of Algharably 2025 (PAGE 33 poster).
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+vpc_plot_df <- vpc_summary[vpc_summary$time > 0, , drop = FALSE]
+
+ggplot(vpc_plot_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = Q95), fill = "#4C8CBF", alpha = 0.30) +
+  geom_line(color = "#1B4F72", linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-3, 12), breaks = c(0.001, 0.01, 0.1, 1, 10)) +
+  scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  labs(
+    x = "Time (hours)",
+    y = "Busulfan concentration (mg/L)",
+    title = "Simulated VPC of 4-day q12h IV busulfan (n = 100 virtual pediatric HSCT patients)",
+    subtitle = "Solid line: median; shaded band: 5th-95th prediction interval (Bartelink weight-band dosing)",
+    caption = "Replicates Visual Predictive Check of the Final Model of Algharably 2025 (PAGE 33 Abstr 11319)."
+  ) +
+  theme_bw()
+```
+
+## Maturation and allometric clearance profile
+
+To verify the poster's final CL equation (`CL_i = 3.52 * (TBW / 17.1)^0.75 * PMA^2.64 / (PMA^2.64 + 0.93^2.64)`), we evaluate the typical clearance across the studied pediatric age range (0.25-20.25 years) and check the maturation factor at birth, `PMA50 = 0.93` years, and the cohort median age (4.3 years).
+
+```{r figure-cl-maturation, fig.width = 7, fig.height = 4.2}
+# Verify poster CL maturation equation directly
+age_grid <- seq(0.25, 20.25, by = 0.1)
+mat_df <- tibble::tibble(
+  AGE  = age_grid,
+  PAGE = age_grid + 40 / 52.14,
+  WT   = median_wt_for_age(age_grid)
+) |>
+  dplyr::mutate(
+    fmat       = PAGE^2.64 / (PAGE^2.64 + 0.93^2.64),
+    CL_L_h     = 3.52 * (WT / 17.1)^0.75 * fmat,
+    CL_mL_min_kg = (CL_L_h * 1000 / 60) / WT
+  )
+
+# Exact algebraic checks on the poster maturation function
+fmat_at_pma50 <- 0.93^2.64 / (0.93^2.64 + 0.93^2.64)
+fmat_median_child <- (4.3 + 40 / 52.14)^2.64 / ((4.3 + 40 / 52.14)^2.64 + 0.93^2.64)
+stopifnot(
+  abs(fmat_at_pma50 - 0.5) < 1e-12,
+  abs(0.93^2.64 - 0.8256) < 0.001,
+  fmat_median_child > 0.98
+)
+
+ggplot(mat_df, aes(x = AGE, y = fmat)) +
+  geom_line(color = "#1B4F72", linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey50") +
+  geom_vline(xintercept = 0.93 - 40 / 52.14, linetype = "dotted", color = "#C0392B") +
+  annotate(
+    "text",
+    x = 0.93 - 40 / 52.14 + 0.4,
+    y = 0.55,
+    label = "PMA50 = 0.93 yr\n(~0.16 yr postnatal)",
+    hjust = 0,
+    size = 3.2,
+    color = "#C0392B"
+  ) +
+  scale_x_continuous(limits = c(0, 6), breaks = 0:6) +
+  scale_y_continuous(limits = c(0, 1.05), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "Postnatal age (years, assuming 40-week term gestation)",
+    y = "Maturation factor (fraction of mature CL)",
+    title = "Busulfan clearance maturation curve (PMA50 = 0.93 yr, Hill = 2.64)",
+    caption = "Implements the Final Model's Equations for CL Prediction from Algharably 2025 (PAGE 33 poster)."
+  ) +
+  theme_bw()
+```
+
+At term birth (`PAGE = 40 / 52.14 = 0.767` yr), the maturation factor is `r round(0.767^2.64 / (0.767^2.64 + 0.93^2.64), 3)`, reaching 0.50 at `PAGE = 0.93` yr (~8 weeks postnatal age for a term infant) and `r round(fmat_median_child, 3)` at the cohort median age of 4.3 years (`PAGE = 5.07` yr).
+
+# PKNCA validation
+
+## Deterministic single-dose NCA and mass-balance check
+
+We run PKNCA on the three deterministic typical-value single-dose IV infusion profiles (2 mg/kg over 2 h, sampled through 168 h) and verify that `AUC0-inf` recovers the exact closed-form `Dose / CL` across the pediatric age and weight spectrum.
+
+```{r pknca-typical}
+sim_typ_nca <- sim_typ |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- events_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_typ <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_typ))
+
+typ_wide <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    typ_subj |>
+      dplyr::mutate(
+        dose_mg     = 2.0 * WT,
+        fmat        = PAGE^2.64 / (PAGE^2.64 + 0.93^2.64),
+        CL_exact    = 3.52 * (WT / 17.1)^0.75 * fmat,
+        AUC_exact   = dose_mg / CL_exact
+      ) |>
+      dplyr::select(id, dose_mg, CL_exact, AUC_exact),
+    by = "id"
+  ) |>
+  dplyr::mutate(auc_rel_err_pct = 100 * (aucinf.obs - AUC_exact) / AUC_exact)
+
+# Deterministic ODE + PKNCA trapezoid identity check (expect < 1% error)
+stopifnot(max(abs(typ_wide$auc_rel_err_pct)) < 1.0)
+
+typ_wide |>
+  dplyr::select(
+    treatment, dose_mg, CL_exact, cmax, tmax, aucinf.obs, AUC_exact,
+    auc_rel_err_pct, half.life
+  ) |>
+  dplyr::rename(
+    "Pediatric profile"      = treatment,
+    "Dose (mg)"              = dose_mg,
+    "Exact CL (L/h)"         = CL_exact,
+    "Cmax (mg/L)"            = cmax,
+    "Tmax (h)"               = tmax,
+    "PKNCA AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Dose/CL (mg*h/L)"       = AUC_exact,
+    "AUC error (%)"          = auc_rel_err_pct,
+    "Terminal t1/2 (h)"      = half.life
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Typical-value single-dose (2 mg/kg, 2-h IV infusion) PKNCA summary vs. exact Dose/CL."
+  )
+```
+
+## Multi-dose cumulative AUC validation against clinical conditioning targets
+
+Neither the PAGE 33 abstract nor the poster reports an observed NCA summary table (such as observed mean Cmax or half-life), so a formal observed-vs-simulated comparison table via `ncaComparisonTable()` is not applicable. Instead, both sources specify the clinical target 4-day cumulative AUC (`cAUC`) ranges achieved by the Charite TDM protocol: **50-70 mg*h/L** for reduced-intensity conditioning (RIC) and **80-105 mg*h/L** for myeloablative conditioning (MAC), starting from initial daily doses of 3.1-5.2 mg/kg/day. Below we compute 4-day cumulative exposure (`AUC0-96`, `Cmax`, and terminal half-life is omitted over the multi-dose interval) via PKNCA across the two representative virtual arms.
+
+```{r pknca-regimen}
+sim_reg_nca <- sim_regimen |>
+  dplyr::select(id, time, Cc, regimen) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_reg_nca <- dplyr::bind_rows(
+  sim_reg_nca,
+  sim_reg_nca |>
+    dplyr::distinct(id, regimen) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+dose_reg_df <- events_regimen |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_reg_obj <- PKNCA::PKNCAconc(
+  sim_reg_nca,
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_reg_obj <- PKNCA::PKNCAdose(
+  dose_reg_df,
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+intervals_reg <- data.frame(
+  start   = 0,
+  end     = 96,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_reg <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_reg_obj, dose_reg_obj, intervals = intervals_reg))
+
+reg_summary <- as.data.frame(nca_reg$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES),
+    q05        = quantile(PPORRES, 0.05),
+    q95        = quantile(PPORRES, 0.95),
+    .groups    = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.1f (%.1f-%.1f)", median_val, q05, q95)
+  ) |>
+  dplyr::select(regimen, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::mutate(
+    target_cauc = dplyr::if_else(
+      grepl("Reduced-intensity", regimen),
+      "50-70 mg*h/L",
+      "80-105 mg*h/L"
+    )
+  )
+
+# Sanity check: median cAUC for MAC exceeds RIC and both sit in plausible clinical ranges
+reg_medians <- as.data.frame(nca_reg$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(med_cauc = median(PPORRES), .groups = "drop")
+ric_med <- reg_medians$med_cauc[grepl("Reduced-intensity", reg_medians$regimen)]
+mac_med <- reg_medians$med_cauc[grepl("Myeloablative", reg_medians$regimen)]
+stopifnot(
+  length(ric_med) == 1L,
+  length(mac_med) == 1L,
+  mac_med > ric_med,
+  ric_med > 35 && ric_med < 85,
+  mac_med > 60 && mac_med < 130
+)
+
+reg_summary |>
+  dplyr::select(regimen, cmax, auclast, target_cauc) |>
+  dplyr::rename(
+    "Simulated regimen (4-day q12h)" = regimen,
+    "Cmax median (5th-95th, mg/L)"   = cmax,
+    "cAUC0-96 median (5th-95th, mg*h/L)" = auclast,
+    "Published clinical target cAUC" = target_cauc
+  ) |>
+  knitr::kable(
+    caption = "Simulated 4-day cumulative exposure (PKNCA) across reduced-intensity and myeloablative conditioning regimens vs. published clinical cAUC targets (Algharably 2025)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Abstract vs. poster parameter discrepancy (final model selection)**: The PAGE 33 abstract reported preliminary typical values for a 17.1 kg individual (`CL = 3.34 L/h`, `V1 = 10.14 L`, `Q = 0.57 L/h`, `V2 = 22.91 L`) and omitted maturation parameters, BSV, BOV, and residual error. The PAGE 33 poster (dated May 2025) reports the complete final model (`CL = 3.52 L/h`, `V = 9.98 L`, `CL2 = 0.38 L/h`, `V2 = 6.96 L`, `PMA50 = 0.93`, `Hill = 2.64`, BSV on all four disposition parameters, Day 1-4 BOV on CL = 2.6%, and proportional residual error = 22.4%) along with the final CL equation box, GOF plots, and VPC. The maintainers selected the poster's parameter table as the authoritative final model.
+* **Unstated unit for PMA and PMA50**: Neither the poster parameter table nor the CL equation box prints a unit for `PMA` or `PMA50`. The maintainers confirmed years as the unit because `0.93^2.64 = 0.8256` matches the `0.82` denominator constant printed in the poster's CL equation (`PMA^2.64 / (PMA^2.64 + 0.82)`), and `0.93` years (~48.5 weeks) aligns with established pediatric busulfan hepatic maturation (~46-48 weeks PMA). Accordingly, `covariateData$PAGE$units` is declared as `"years"` rather than the register default of `"months"`.
+* **Dosing schedule and infusion duration**: The abstract describes once-daily IV administration over 3-4 days, whereas the poster specifies q12h IV infusion over 3-4 days (median 8 doses, range 2-9) with TDM after the 1st, 3rd, 5th, and 7th doses. Neither source states the IV infusion duration. The vignette simulations use a 2-h IV infusion q12h with daily doses from the reported 3.1-5.2 mg/kg/day Bartelink et al. (2012) range split equally across two daily doses.
+* **Between-subject and between-occasion variability conversion**: Reported `%BSV` (CL 30%, V 32.8%, CL2 56.5%, V2 38.7%) and `BOV (%)` (2.6% on CL across Days 1-4) from Phoenix NLME v8.4 are converted to log-normal variances via `omega^2 = log(1 + CV^2)`. Because no off-diagonal covariances were reported, IIV is encoded diagonally. BOV on CL is encoded using four equal-variance occasion random effects (`etaiov_cl_1`..`etaiov_cl_4`) indexed by `OCC = 1..4` with `covsInterpolation = "locf"`.
+* **No unreported-variability `fixed(0)` placeholders needed**: All structural parameters, maturation parameters, diagonal BSVs, CL BOV, and proportional residual error were reported on the poster. Only the theory-based allometric exponents (`0.75` and `1`) and the shared occasion variances for Days 2-4 (`etaiov_cl_2`..`etaiov_cl_4`) are wrapped in `fixed()`.
+* **Source typographical notes**:
+  * Poster Table "Patients' Characteristics" prints baseline serum albumin as `38.7 (30.5-47.2) mg/L`, which is a unit typo for `g/L`; `covariatesDataExcluded$ALB` records `g/L`.
+  * Both abstract and poster print `6.3 samples/individual (range: 5.9-49)` (1,531 / 62 = 24.7 total samples per patient, consistent with ~6.3 samples per TDM occasion across 4 TDMs; the lower range bound `5.9` is likely a typographical error).
+* **Bioanalytical matrix not stated**: Neither the abstract nor the poster states whether busulfan was assayed in plasma or whole blood; `compartmentData$central$specimen` is set to `"plasma"` (standard for clinical busulfan TDM) with `verified = FALSE`.
+* **Virtual cohort assumptions**: Original data are not publicly available. The virtual cohort approximates the published pediatric age and weight distributions using a smooth pediatric weight-for-age curve with log-normal scatter and assumes term birth (`GA = 40 weeks`, `PAGE = AGE + 40 / 52.14` years).
+* **Errata check**: Source is a PAGE 33 (2025) conference abstract and poster; no published erratum or full journal article correction was identified as of 2026-12-29.

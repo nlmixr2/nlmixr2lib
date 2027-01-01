@@ -180,6 +180,25 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "act0_ugt1a1",
+    "actmax_ugt1a1",
+    "kmat_ugt1a1",
+    "act0_ugt1a6",
+    "actmax_ugt1a6",
+    "kmat_ugt1a6",
+    "sub_bilirubin",
+    "sub_serotonin",
+    "liverwt_adult",
+    "wt_adult",
+    "allom_exp",
+    "liverwt_coef",
+    "liverwt_exp",
+    "alb_slope",
+    "alb_intercept",
+    "alb_adult"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Every value below is a published point estimate from Miyagi 2011.

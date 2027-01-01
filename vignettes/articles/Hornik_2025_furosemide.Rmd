@@ -72,9 +72,9 @@ those of the published article.
 | `lq` (Q)     | 3.74 L/h | Table 1, "Q , L/h"; structure Eq. 17 |
 | `lvp` (Vp)   | 5.95 L   | Table 1, "V p , L"; structure Eq. 18 |
 | `lfdepot` (F, subcutaneous) | 0.96 | Sect. 3.2 text; logit form Eq. 19. Not in Table 1 -- see "Reconciling the reported bioavailability" below |
-| `e_crcl_cl`  | 0.74 | Table 1, "eGFR on CL"; power form Eq. 15, reference 86 |
-| `e_wt_cl_q`  | 0.75 (fixed) | Eqs. 10 and 12; held at the conventional value per Sect. 2.6 and Sect. 4 |
-| `e_wt_vc_vp` | 1 (fixed)    | Eqs. 11 and 13 |
+| `cov_crcl_cl`  | 0.74 | Table 1, "eGFR on CL"; power form Eq. 15, reference 86 |
+| `cov_wt_cl_q`  | 0.75 (fixed) | Eqs. 10 and 12; held at the conventional value per Sect. 2.6 and Sect. 4 |
+| `cov_wt_vc_vp` | 1 (fixed)    | Eqs. 11 and 13 |
 | `etalka`  | 21.7% CV | Table 1, IIV block (shrinkage 10%) |
 | `etalcl`  | 18.5% CV | Table 1, IIV block (shrinkage 0%) |
 | `etalvc`  | 31.7% CV | Table 1, IIV block (shrinkage 0%) |

@@ -40,7 +40,7 @@ model({
   # ... etc.
 
   # Use the converted variable in downstream equations:
-  cl <- exp(lcl + etalcl) * (alb_gdL / 4.0)^e_alb_cl
+  cl <- exp(lcl + etalcl) * (alb_gdL / 4.0)^cov_alb_cl
 })
 ```
 
