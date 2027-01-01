@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pascoal 2018 florquinitau (18F) ([18F]MK-6240) ([doi:10.1186/s13195-018-0402-y](https://doi.org/10.1186/s13195-018-0402-y)) -- cognitively healthy controls and symptomatic MCI/AD patients.
+- Add Bauer 2018 [11C]erlotinib hepatic PET (`Bauer_2018_erlotinib`) and in vitro A431-OATP2B1 uptake (`Bauer_2018_erlotinib_oatp2b1_invitro`) models ([doi:10.1002/cpt.888](https://doi.org/10.1002/cpt.888)) -- healthy adult volunteers and A431-OATP2B1 cells.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -5692,6 +5692,8 @@ navbar:
         href: articles/vanHasselt_2015_eribulin.html
       - text: "Eribulin tumor (Majid 2014)"
         href: articles/Majid_2014_eribulin.html
+      - text: "Erlotinib (Bauer 2018)"
+        href: articles/Bauer_2018_erlotinib.html
       - text: "Erlotinib (JansenStorbacka 2026)"
         href: articles/JansenStorbacka_2026_erlotinib.html
       - text: "Erlotinib (Qin 2026)"
@@ -5718,6 +5720,8 @@ navbar:
         href: articles/Mishina_2025_erlotinib_tumor_size.html
       - text: "Erlotinib mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Erlotinib oatp2b1 invitro (Bauer 2018)"
+        href: articles/Bauer_2018_erlotinib.html
       - text: "Erlotinib os (Rodier 2022)"
         href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Erlotinib os age50 (Rodier 2022)"
@@ -17766,7 +17770,7 @@ articles:
   - articles/Bastida_2018_tocilizumab
   - articles/Baston_2016_levodopa
   - articles/Basu_2020_bevacizumab
-  - articles/Bauer_2021_cgm097
+  - articles/Bauer_2018_erlotinib
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bauman_2020_infliximab
   - articles/Bausch_2024_cefazolin
