@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Carrot 2021 PSA kinetics K-PD model for ADT with or without docetaxel ([PAGE 29 (2021) Abstr 9709](https://www.page-meeting.org/?abstract=9709)) -- men with biochemically recurrent non-metastatic prostate cancer (phase III trial NCT00764166).
+- Add van der Laan 2021 para-aminosalicylic acid (`vanderLaan_2021_aminosalicylicAcid`, [PAGE 29 (2021) Abstr 9787](https://www.page-meeting.org/?abstract=9787)) -- South African children treated for multidrug-resistant tuberculosis with slow-release PAS granules.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
