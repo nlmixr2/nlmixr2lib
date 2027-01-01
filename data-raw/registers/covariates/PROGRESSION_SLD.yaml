@@ -15,6 +15,7 @@ source_aliases:
   from: bullet
 example_models:
 - Krishnan_2021_docetaxel_newlesion.R
+- Zheng_2018_durvalumab_dropout.R
 - Grisic_2022_avelumab_dropout.R
 notes: Evaluated at scans; between scans it carries the last scan's value. Covers
   only the target-lesion SLD criterion; the appearance of a new lesion, the other

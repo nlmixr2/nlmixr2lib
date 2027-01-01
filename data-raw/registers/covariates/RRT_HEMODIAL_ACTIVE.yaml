@@ -28,7 +28,6 @@ source_aliases:
   from: bullet
 example_models:
 - Veinstein_2013_gentamicin.R
-- Gerhart_2026_nirmatrelvir.R
 - Liesenfeld_2013_dabigatran.R
 - Jacobs_2016_colistin.R
 - Berthaud_2025_cefazolin.R
@@ -43,6 +42,7 @@ example_models:
 - Dupont_2025_amikacin_tbw.R
 - Dupont_2025_amikacin_abw.R
 - Hu_2015_peginterferon_beta_1a.R
+- Gerhart_2026_nirmatrelvir.R
 notes: Distinct from a renal-impairment indicator (subject-level baseline class) and
   from `RRT_HEMODIAL_STATUS` (the subject-level treatment-status indicator) -- `RRT_HEMODIAL_ACTIVE`
   is the per-time-point gate that turns the dialysis-clearance term on and off WITHIN

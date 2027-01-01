@@ -24,7 +24,6 @@ source_aliases:
     `Wang_2022_aripiprazole_relapse.R`, whose `ini()` value is the printed log value).'
   from: bullet
 example_models:
-- Yin_2021_pexidartinib_alt.R
 - Jones_2019_olaratumab_os_cmin1.R
 - Jones_2019_olaratumab_pfs_cavg.R
 - Hong_2026_datopotamab_os.R
@@ -52,6 +51,7 @@ example_models:
 - GarciaCremades_2022_hiv_partners_prep.R
 - GarciaCremades_2022_hiv_bts.R
 - GarciaCremades_2022_hiv_tdf2.R
+- Yin_2021_pexidartinib_alt.R
 notes: 'Preferred over `llambda0_<event>`, because `llambda0` already has a non-hazard
   meaning in shipped models. The cumulative hazard it feeds is the `cumhaz` state.
   A model with more than one event type suffixes the event (`lhaz_base_os`, `lhaz_base_pfs`,

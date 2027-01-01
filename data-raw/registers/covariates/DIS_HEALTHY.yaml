@@ -78,7 +78,6 @@ example_models:
 - Inoue_2025_valemetostat.R
 - Tamai_2017_lenvatinib.R
 - Desai_2016_isavuconazole_secure.R
-- Willmann_2027_elinzanetant.R
 - Bhagunde_2019_imipenem.R
 - Bhagunde_2019_relebactam.R
 - Kubota_2018_naldemedine.R
@@ -109,7 +108,6 @@ example_models:
 - Walker_2023_efzofitimod.R
 - Yan_2023_tafolecimab.R
 - Chen_2019_cinacalcet.R
-- FDA_2017_cinacalcet.R
 - Nayak_2026_marstacimab.R
 - Juul_2019_somapacitan.R
 - Das_2019_ceftaroline.R
@@ -143,8 +141,17 @@ example_models:
 - Zwart_2021_iohexol.R
 - Mohamed_2020_upadacitinib_pstat3.R
 - Mohamed_2020_upadacitinib_pstat5.R
+- FDA_2020_venetoclax.R
+- FDA_2023_zanubrutinib.R
+- Poels_2021_dacomitinib_osimertinib.R
+- Cascino_2022_diazepam.R
+- Watson_2022_tafenoquine.R
+- Yu_2022_polymyxinB.R
+- Chasseloup_2024_bedaquiline.R
+- FDA_2017_cinacalcet.R
 - FDA_2021_ozanimod.R
 - FDA_2021_ozanimod_CC112273.R
+- Willmann_2027_elinzanetant.R
 notes: 'Used when a population PK model pools healthy participants with patients across
   heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.
   Scope: specific because the complement reference category is paper-defined (Nikanjam

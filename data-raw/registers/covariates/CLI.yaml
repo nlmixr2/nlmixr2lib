@@ -33,6 +33,16 @@ example_models:
 - Zielhuis_2026_ipilimumab_nivolumab.R
 - Pfister_2003_efavirenz_virological_failure.R
 - Pfister_2003_efavirenz.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Bei_2020_nivolumab_ae_grade3.R
+- Bei_2020_nivolumab_orr_mel.R
+- Bei_2020_nivolumab_orr_nsclc_nonsquam.R
+- Bei_2020_nivolumab_orr_nsclc_squam.R
+- Bei_2020_nivolumab_orr_rcc.R
+- Bei_2020_nivolumab_os_mel.R
+- Bei_2020_nivolumab_os_nsclc_nonsquam.R
+- Bei_2020_nivolumab_os_nsclc_squam.R
+- Bei_2020_nivolumab_os_rcc.R
 - FDA_2018_nivolumab_ae_dcd_cavg.R
 - FDA_2018_nivolumab_ae_dcd_cmax.R
 - FDA_2018_nivolumab_ae_dcd_ctrough.R

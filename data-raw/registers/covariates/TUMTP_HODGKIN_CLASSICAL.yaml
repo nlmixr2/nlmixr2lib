@@ -28,6 +28,9 @@ example_models:
 - Zhao_2025_nivolumab.R
 - Sanghavi_2021_nivolumab_ae_grade3.R
 - Sanghavi_2021_nivolumab_imae_grade2.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Bei_2020_nivolumab_ae_grade3.R
+- Bei_2020_nivolumab_imae_grade2.R
 - FDA_2018_nivolumab_ae_dcd_cavg.R
 - FDA_2018_nivolumab_ae_dcd_cmax.R
 - FDA_2018_nivolumab_ae_dcd_ctrough.R

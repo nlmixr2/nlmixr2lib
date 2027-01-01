@@ -10,7 +10,6 @@ source_aliases:
     in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).'
   from: bullet
 example_models:
-- Yin_2021_pexidartinib_alt.R
 - Girard_2012_pimasertib.R
 - Zecchin_2016_survival.R
 - Li_2025_patritumabDeruxtecan_ild.R
@@ -27,6 +26,7 @@ example_models:
 - GarciaCremades_2022_hiv_partners_prep.R
 - GarciaCremades_2022_hiv_bts.R
 - GarciaCremades_2022_hiv_tdf2.R
+- Yin_2021_pexidartinib_alt.R
 notes: Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`.
   The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard
   models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into
