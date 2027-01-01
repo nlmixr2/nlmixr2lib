@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Garcia-Cremades 2022 HIV infection risk without PrEP ([doi:10.3390/pharmaceutics14091801](https://doi.org/10.3390/pharmaceutics14091801)) -- placebo recipients of the iPrEx, VOICE, Partners PrEP, BTS and TDF2 HIV pre-exposure prophylaxis trials.
+- Add Diepstraten 2023 nadroparin ([doi:10.1007/s40262-022-01202-6](https://doi.org/10.1007/s40262-022-01202-6)) -- critically ill adults in the intensive care unit with and without continuous venovenous hemodialysis.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
