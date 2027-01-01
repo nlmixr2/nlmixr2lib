@@ -1,0 +1,276 @@
+---
+title: "IgG turnover with FcRn recycling (Gibiansky 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IgG turnover with FcRn recycling (Gibiansky 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gibiansky_2021_igg_turnover_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gibiansky_2021_igg_turnover_qsp"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=9945>
+* Poster: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/4406-PAGE_2020_IgGmodel_Poster_Final.pdf>
+
+This is a mechanistic (QSP) model of endogenous immunoglobulin G (IgG) turnover
+with FcRn-mediated recycling, not a classical PK model. IgG is produced at a
+constant zero-order rate, eliminated non-specifically, and partly rescued from
+catabolism by the neonatal Fc receptor (FcRn). An anti-FcRn monoclonal antibody
+(M281) blocks a time-varying fraction of FcRn receptors, reducing recycling and
+so suppressing circulating IgG. The model is calibrated to IgG concentrations and
+FcRn receptor occupancy digitized from the M281 first-in-human study (Ling et
+al. 2019, Clin Pharmacol Ther 105:1031-1039, doi:10.1002/cpt.1276).
+
+The receptor-blockade signal enters the model through the time-varying covariate
+`FCRN_UNBOUND_FRAC` (the fraction of FcRn receptors *not* occupied by the mAb;
+1 = fully unoccupied / full recycling, 0 = complete blockade). The anti-FcRn mAb
+PK / receptor-occupancy model that produces that trajectory is outside this
+model: the trajectory is supplied as an exogenous input.
+
+Because there is no dose and no absorption-distribution-elimination profile to
+integrate, NCA is not the right validation. Following the endogenous / turnover
+validation strategy, the checks below are a steady-state hold, a
+suppression-and-recovery under FcRn blockade, a mass-balance / flux check, and a
+dimensional-analysis table.
+
+# Population
+
+The parameters were estimated from IgG concentrations and FcRn receptor-occupancy
+data of a single anti-FcRn mAb (M281) first-in-human study in healthy adult
+volunteers given single and multiple ascending doses, digitized from Ling et al.
+2019. No new subjects were studied; individual-subject demographics are not
+reported in the abstract or poster. The baseline (typical) IgG concentration was
+fixed at IgG0 = 80 umol/L.
+
+The population metadata is available programmatically via
+`readModelDb("Gibiansky_2021_igg_turnover_qsp")()$population`.
+
+# Source trace
+
+Every value is from the Gibiansky 2021 PAGE abstract (Abstr 9945) and the matching
+poster Results. The per-parameter origin is recorded in-file next to each `ini()`
+entry; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 0.575 L/day | Results: "CL=0.575 L/day" (RSE<7%) |
+| `lr_fcrn` (R = Vmax/KM) | 0.176 1/day | Results: "R=Vmax/KM=0.176 1/day" (RSE<7%) |
+| `lkm` (KM) | 1220 umol/L | Results: "KM=1220 umol/L" (RSE=65%) |
+| `lvc` (V1) | 3 L (fixed) | Results: "V1=V2=3 L" fixed |
+| `lvp` (V2) | 3 L (fixed) | Results: "V1=V2=3 L" fixed |
+| `lq` (Q) | 0.38 L/day (fixed) | Results: "Q=0.38 L/day" fixed |
+| `lrbase` (IgG0) | 80 umol/L (fixed) | Results: "typical IgG concentration of IgG0=80 umol/L" |
+| `propSd` | 0.123 | Results/poster: proportional residual error CV 12.3% |
+| `vmax = r_fcrn * km` | 214.72 umol/(L*day) | Derived; Vmax never printed |
+| ODE `d/dt(central)`, `d/dt(peripheral1)` | n/a | Equation (2) |
+| production `i01`, `i02` | n/a | Equation (2) I01, I02 |
+
+## Units of each ODE term (dimensional analysis)
+
+The two states hold IgG **amounts** (umol); concentrations are `central/vc` and
+`peripheral1/vp` (umol/L). Every right-hand-side term of `d/dt(central)` must be
+umol/day.
+
+| Term | Units |
+|------|-------|
+| `central`, `peripheral1` | umol |
+| `vc`, `vp` | L |
+| `cl`, `q` | L/day |
+| `k10 = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | 1/day |
+| `km`, `igg0`, `central/vc` | umol/L |
+| `vmax = r_fcrn * km` | (1/day)*(umol/L) = umol/(L*day) |
+| `vmax/(km + central/vc)` | (umol/(L*day)) / (umol/L) = 1/day |
+| `(k10 - ffree*vmax/(km+central/vc)) * central` | (1/day)*umol = umol/day |
+| `k12*central`, `k21*peripheral1` | (1/day)*umol = umol/day |
+| `i01 = (k10 - vmax/(km+igg0))*igg0*vc` | (1/day)*(umol/L)*L = umol/day |
+
+Every term resolves to umol/day, matching `d/dt(central)`.
+
+# The model
+
+```{r model}
+mod <- readModelDb("Gibiansky_2021_igg_turnover_qsp")
+mod
+```
+
+Parameter values recovered on the natural scale (including the derived Vmax):
+
+```{r derived}
+cl <- 0.575
+vc <- 3
+vp <- 3
+q <- 0.38
+km <- 1220
+r_fcrn <- 0.176
+igg0 <- 80
+vmax <- r_fcrn * km # Vmax = R * KM, never printed in the source
+k10 <- cl / vc
+c(vmax = vmax, k10 = k10, `vmax/(km+igg0)` = vmax / (km + igg0))
+```
+
+# Steady-state hold (`FCRN_UNBOUND_FRAC = 1`)
+
+With FcRn fully unoccupied, the zero-order production `i01`/`i02` exactly balances
+the net loss at the baseline, so a solve with no perturbation must hold IgG at
+IgG0 = 80 umol/L indefinitely.
+
+```{r steady-state}
+t_grid <- seq(0, 120, by = 1) # days
+ev_ss <- data.frame(
+  id = 1L,
+  time = t_grid,
+  FCRN_UNBOUND_FRAC = 1
+)
+s_ss <- rxode2::rxSolve(mod, ev_ss, covsInterpolation = "locf")
+stopifnot(!anyNA(s_ss$Cc))
+# Holds at baseline to solver tolerance for the full horizon.
+stopifnot(max(abs(s_ss$Cc - 80)) < 1e-3)
+range(s_ss$Cc)
+```
+
+# Mass-balance / flux check at baseline
+
+At baseline (`FCRN_UNBOUND_FRAC = 1`, `central/vc = peripheral1/vp = IgG0`) the
+production and net-loss fluxes cancel in each compartment. By symmetry (V1 = V2,
+equal concentrations) the inter-compartment fluxes `k12*A1` and `k21*A2` are equal
+and opposite, so the balance reduces to production = FcRn-adjusted elimination.
+
+```{r mass-balance}
+A1 <- igg0 * vc
+k12 <- q / vc
+k21 <- q / vp
+i01 <- (k10 - vmax / (km + igg0)) * igg0 * vc
+# Net rate of change of the central amount at baseline, evaluated symbolically.
+elim_central <- (k10 - 1 * vmax / (km + A1 / vc)) * A1 # ffree = 1
+transfer <- -k12 * A1 + k21 * (igg0 * vp)
+dA1 <- i01 - elim_central + transfer
+stopifnot(abs(dA1) < 1e-8)
+c(production = i01, elimination = elim_central, transfer = transfer, dA1dt = dA1)
+```
+
+The non-specific IgG clearance that accounts for recycling,
+`CL_NS = 2*(CL - R*V1/(1 + IgG0/KM))`, reproduces the abstract's reported
+0.160 L/day:
+
+```{r clns}
+cl_ns <- 2 * (cl - r_fcrn * vc / (1 + igg0 / km))
+stopifnot(abs(cl_ns - 0.160) < 5e-3)
+cl_ns
+```
+
+# IgG suppression under sustained FcRn blockade
+
+Holding `FCRN_UNBOUND_FRAC` at a reduced level drives the system to a new, lower
+IgG steady state: less recycling means more net catabolism. Complete blockade
+(`FCRN_UNBOUND_FRAC = 0`) removes recycling entirely, leaving only non-specific
+elimination `k10`, and the IgG plateau is the deterministic value
+`IgG0*(k10 - Vmax/(KM+IgG0))/k10`.
+
+```{r suppression}
+levels <- c(1, 0.75, 0.5, 0.25, 0)
+sim_levels <- dplyr::bind_rows(lapply(seq_along(levels), function(i) {
+  f <- levels[i]
+  ev <- data.frame(id = i, time = seq(0, 200, by = 1), FCRN_UNBOUND_FRAC = f)
+  s <- rxode2::rxSolve(mod, ev, covsInterpolation = "locf")
+  data.frame(time = s$time, Cc = s$Cc, ffree = f)
+}))
+stopifnot(!anyNA(sim_levels$Cc))
+
+# Closed-form plateau at complete blockade (ffree = 0): only k10 remains.
+plateau_0 <- igg0 * (k10 - vmax / (km + igg0)) / k10
+# Observed plateau (end of the 200-day solve) at ffree = 0.
+obs_0 <- sim_levels$Cc[sim_levels$ffree == 0 & sim_levels$time == 200]
+stopifnot(abs(obs_0 - plateau_0) < 1e-2)
+
+# Monotone in the blockade level: deeper blockade => lower IgG plateau.
+plateaus <- sim_levels |>
+  dplyr::filter(time == 200) |>
+  dplyr::arrange(ffree)
+stopifnot(all(diff(plateaus$Cc) > 0)) # higher unoccupied fraction => higher IgG
+c(plateau_ffree0_closed_form = plateau_0, plateau_ffree0_simulated = obs_0)
+```
+
+```{r suppression-figure, fig.width = 6, fig.height = 4}
+ggplot(sim_levels, aes(time, Cc, colour = factor(ffree))) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "IgG (umol/L)",
+    colour = "Unoccupied\nFcRn fraction",
+    title = "IgG suppression by sustained FcRn blockade",
+    caption = "Deeper FcRn blockade (lower unoccupied fraction) suppresses IgG further."
+  )
+```
+
+At complete blockade IgG falls to about `r round(plateau_0, 1)` umol/L, roughly
+an 86% reduction from the 80 umol/L baseline, consistent with the deep IgG
+suppression seen at the highest M281 doses in Ling et al. 2019.
+
+# Suppression-and-recovery (transient blockade)
+
+A transient blockade that lifts (the occupied fraction recovers as the mAb clears)
+drives IgG down and then back to baseline. The trajectory below uses an
+illustrative occupancy course (blockade imposed at day 0, FcRn occupancy decaying
+back toward zero with a 20-day time constant); the true occupancy course is
+digitized per dose from Ling et al. 2019.
+
+```{r recovery}
+t_grid2 <- seq(0, 180, by = 1)
+# Illustrative: occupied fraction starts near-complete and decays; unoccupied
+# fraction is 1 minus that.
+occupied <- 0.95 * exp(-t_grid2 / 20)
+ev_rec <- data.frame(id = 1L, time = t_grid2, FCRN_UNBOUND_FRAC = 1 - occupied)
+s_rec <- rxode2::rxSolve(mod, ev_rec, covsInterpolation = "locf")
+stopifnot(!anyNA(s_rec$Cc))
+# IgG dips then returns to baseline.
+stopifnot(min(s_rec$Cc) < 70) # meaningful suppression
+stopifnot(abs(s_rec$Cc[length(t_grid2)] - 80) < 1) # recovers to baseline
+```
+
+```{r recovery-figure, fig.width = 6, fig.height = 4}
+ggplot(s_rec, aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = 80, linetype = "dashed") +
+  labs(
+    x = "Time (day)", y = "IgG (umol/L)",
+    title = "IgG suppression and recovery after transient FcRn blockade",
+    caption = "Dashed line: 80 umol/L baseline. Illustrative occupancy course."
+  )
+```
+
+# Assumptions and deviations
+
+- **IIV not reported.** The abstract and poster report point estimates (with
+  RSEs) but no between-subject variability; the model was calibrated to digitized
+  typical IgG / occupancy profiles. Between-subject variability on CL, R = Vmax/KM
+  and KM is therefore held at zero (`etalcl`, `etalr_fcrn`, `etalkm` each
+  `~ fixed(0)`). The maintainers encode the absence explicitly rather than
+  substituting class-typical variances.
+- **Vmax is derived, not printed.** The authors estimated the ratio R = Vmax/KM
+  (0.176 1/day, RSE<7%) and KM (1220 umol/L, RSE=65%); Vmax itself is never
+  printed. The model carries R as the parameter `lr_fcrn` and recovers
+  `vmax = r_fcrn * km` = 214.72 umol/(L*day) inside `model()`, preserving the
+  authors' estimation parameterization and the precise estimate of R rather than
+  importing KM's large uncertainty into a re-derived Vmax.
+- **`k21` uses Q/V2.** Equation (2) of the abstract defines `k21 = Q/V2`, while
+  the poster text writes `k21 = Q/V1`. The two agree here because V1 = V2 = 3 L;
+  the model follows the abstract's `Q/V2` form.
+- **Units.** Concentrations are in umol/L and IgG amounts in umol, as implied by
+  the abstract (IgG0 = 80 umol/L, KM = 1220 umol/L). There is no drug dose in this
+  model; `units$dosing` is set to the IgG amount unit (umol).
+- **`FCRN_UNBOUND_FRAC` is an exogenous input.** The fraction of unoccupied FcRn
+  receptors is supplied as a time-varying covariate; the anti-FcRn mAb PK /
+  receptor-occupancy model that generates it is not part of this model. The
+  suppression and recovery figures use illustrative occupancy courses; the true
+  per-dose occupancy trajectories are digitized from Ling et al. 2019.
+- No correction notice for this PAGE abstract was found as of 2026-12-29.
+```

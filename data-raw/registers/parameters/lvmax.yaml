@@ -3,70 +3,8 @@ names:
 type: log-transformed-pk
 role: Log-scale maximum metabolic rate for saturable (Michaelis-Menten) elimination
   (amount / time).
-example_models:
-- Abdallah_2017_tocilizumab.R
-- Jun_2020_phenytoin_multipleSite.R
-notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
-former_names:
-- name: lkcm
-  now: lvmax_central_rbc_tgn
-  models: 1
-  step: one-meaning
-- name: lt50
-  now: lvmax_t50
-  models: 2
-  step: one-meaning
-- name: lvmax1
-  now: lvmax
-  models: 1
-  step: one-meaning
-- name: lvmax1
-  now: lvmax_sglt1
-  models: 1
-  step: one-meaning
-- name: lvmax2
-  now: lvmax_sglt2
-  models: 1
-  step: numbered-series
-- name: ljmax
-  now: lvmax_fcrn_recycling
-  models: 1
-  step: short-names
-- name: ltmg
-  now: lvmax_glucose_reabsorption
-  models: 1
-  step: short-names
-- name: lvm18
-  now: lvmax_dephosphorylation_rkip
-  models: 1
-  step: short-names
-- name: lvm20
-  now: lvmax_dephosphorylation_raf
-  models: 1
-  step: short-names
-- name: lvm22
-  now: lvmax_dephosphorylation_mek
-  models: 1
-  step: short-names
-- name: lvm24
-  now: lvmax_dephosphorylation_erk
-  models: 1
-  step: short-names
-- name: lvm31
-  now: lvmax_reactivation_raf
-  models: 1
-  step: short-names
-- name: lvmr
-  now: lvmax_reabsorption
-  models: 1
-  step: short-names
-- name: lvms
-  now: lvmax_secretion
-  models: 1
-  step: short-names
-- name: lvmax
-  now: lvmax_absorption
-  models: 1
-  step: partners
+notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`). The
+  ratio `lr_fcrn` (= Vmax / KM) is a distinct registered parameter, not an alias of
+  this capacity; a model that estimates the ratio derives `vmax <- r_fcrn * km`.
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters

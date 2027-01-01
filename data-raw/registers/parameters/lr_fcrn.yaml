@@ -1,0 +1,22 @@
+names:
+- lr_fcrn
+- r_fcrn
+type: log-transformed-pk
+role: 'Maximal first-order FcRn-mediated IgG recycling rate ratio R = Vmax / KM
+  (1/time): the first-order limit of the Michaelis-Menten recycling process when the
+  substrate concentration is far below KM. `lr_fcrn` is the log-transformed form
+  used in `ini()`, `r_fcrn` the value on the natural scale. It is the RATIO of the
+  Michaelis-Menten capacity `lvmax` and constant `lkm`, not a substitute for either,
+  carried as its own parameter because it is the quantity estimated with precision
+  when Vmax and KM are individually ill-determined; derive `vmax <- r_fcrn * km` in
+  `model()`.'
+source_aliases:
+- alias: R
+  note: '`R = Vmax/KM` -- spelling in `Gibiansky_2021_igg_turnover_qsp.R`.'
+  from: bullet
+example_models:
+- Gibiansky_2021_igg_turnover_qsp.R
+notes: Pairs with the canonical `lkm`. See also `lvmax`; `r_fcrn` is `vmax / km`,
+  not an alternative name for either the capacity or the constant.
+gloss: canonical log-transformed maximal first-order FcRn recycling rate ratio (Vmax/KM)
+section: Log-transformed structural PK parameters
