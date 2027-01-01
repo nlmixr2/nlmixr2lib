@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Burton 2025 aducanumab popPK-PD model (`Burton_2025_aducanumab`, [J Prev Alzheimers Dis 2025;12(7):100202](https://doi.org/10.1016/j.tjpad.2025.100202)): the Kandadi Muralidharan 2022 two-compartment PK model linked to an amyloid PET SUVR indirect-response model, with the SUVR layer re-estimated on 3007 PRIME/ENGAGE/EMERGE participants with early Alzheimer's disease (6276 scans across three tracers).
+- Add Jamieson 2025 Legionnaires' disease within-host, intracellular growth, dose-response and time-dose-response models ([doi:10.1098/rsos.250226](https://doi.org/10.1098/rsos.250226)) -- a human lung exposed to inhaled Legionella.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

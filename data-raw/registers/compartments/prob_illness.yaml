@@ -1,0 +1,27 @@
+names:
+- prob_illness
+role: 'Probability (0..1) that an exposed individual develops symptomatic illness,
+  as the output of a microbial dose-response or time-dose-response model. The dose
+  is a count of organisms reaching the site of infection rather than a drug exposure,
+  and the endpoint is the first appearance of symptoms in a previously well host,
+  so the probability rises from zero at zero dose towards one at a large dose (and,
+  in the time-dose-response form, towards the dose-response value as time since
+  exposure grows).'
+example_models:
+- Jamieson_2025_legionella_doseresponse.R
+- Jamieson_2025_legionella_timedoseresponse.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  validated by `conv$probOutputRegex` rather than by enumeration. Distinct from the
+  adverse-event probabilities of the exposure-safety family (`prob_infection`,
+  `prob_infection_grade3`), which are the probability that a treated patient reports
+  an infection as a drug-related adverse event -- those are driven by a drug exposure
+  and share the patient''s underlying disease, whereas `prob_illness` is driven by an
+  infectious dose and is the quantitative-microbial-risk-assessment endpoint. Also
+  distinct from `prob_clinical_success` and `prob_eradication`, which are treatment
+  outcomes in an already-infected patient. The founding models supply the deposited
+  dose in `INOC_CFU_LUNG` and select among several published dose-response forms with
+  a `dr_form` / `tdr_form` switch, so the name carries the endpoint, not the
+  functional form.'
+gloss: canonical symptomatic-illness probability output of a microbial dose-response
+  model
+section: Paper-specific PD-endpoint output states

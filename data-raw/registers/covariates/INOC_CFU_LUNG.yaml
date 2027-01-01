@@ -1,0 +1,36 @@
+names:
+- INOC_CFU_LUNG
+type: continuous
+scope: general
+scope_qualifier: the deposited dose is the design input of every inhalational
+  dose-response model and of any within-host model seeded by an aerosol exposure.
+units: CFU/lung
+description: 'Number of viable organisms deposited in the lung after an inhalational
+  exposure, on the linear count scale: a count of organisms, not a concentration.
+  This is the inhaled dose multiplied by the airway deposition probability, so it is
+  the quantity the within-host dynamics actually start from, not the quantity in the
+  inhaled aerosol. In a dose-response or time-dose-response model it is the dose
+  axis; in a within-host model it sets the initial extracellular bacterial state.'
+source_aliases:
+- alias: d
+  note: '`d` / `d_D` (Jamieson 2025 Table 1 and Eq. 2.5, the deposited dose; the
+    inhaled dose is `d_I` and `d_D ~ Binom(d_I, phi)`).'
+  from: header
+example_models:
+- Jamieson_2025_legionella_doseresponse.R
+- Jamieson_2025_legionella_timedoseresponse.R
+notes: 'Reference: n/a -- it is the dose axis, not a covariate effect with a reference
+  category. The linear-count, named-tissue member of the `INOC_*` family that
+  `INOC_LOG10CFU` points to in its own notes ("a model consuming a linear starting
+  count should register `INOC_CFU`" and "a count in another infected tissue (lung,
+  peritoneum) is not per thigh and needs its own canonical"). Linear rather than
+  log10 because the dose-response forms it feeds are written in the organism count
+  itself and are evaluated down to a single organism, where a log scale is awkward
+  and zero is unrepresentable. Distinct from `INOC_LOG10CFU_THIGH` (an in vivo
+  thigh-infection count) and from `INOC_LOG10CFU` (an in vitro broth concentration).
+  A model that doses the inhaled rather than the deposited count should apply the
+  deposition probability as a bioavailability on the dosed state instead of
+  recording a second covariate.'
+gloss: canonical for the number of organisms deposited in the lung after an
+  inhalational exposure, linear CFU count
+section: Formulation / assay / study
