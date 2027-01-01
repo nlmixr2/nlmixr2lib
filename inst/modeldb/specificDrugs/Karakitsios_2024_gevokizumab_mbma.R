@@ -147,8 +147,8 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
     # rather than a t distribution -- see vignette Assumptions and
     # deviations. Variance entered here is the reported SD squared.
     eta_study_lcl         ~ 0.01572516  # Karakitsios 2024 Table 4: gamma_CLp = 0.1254 -> 0.1254^2 = 0.01572516
-    eta_study_sigma_tight ~ 0.00114244  # Karakitsios 2024 Table 4: gamma_rc1 = 0.0338 -> 0.0338^2 = 0.00114244
-    eta_study_sigma_leaky ~ 0.03276100  # Karakitsios 2024 Table 4: gamma_rc2 = 0.1810 -> 0.1810^2 = 0.032761
+    eta_study_reflection_vascular_tight ~ 0.00114244  # Karakitsios 2024 Table 4: gamma_rc1 = 0.0338 -> 0.0338^2 = 0.00114244
+    eta_study_reflection_vascular_leaky ~ 0.03276100  # Karakitsios 2024 Table 4: gamma_rc2 = 0.1810 -> 0.1810^2 = 0.032761
 
     # Residual error. The paper's sigma_1 is an EXPONENTIAL error between the
     # model-predicted and observed MEAN concentrations (an aggregate-data
@@ -181,8 +181,8 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
     # exponential IGV is applied on the log scale, reproducing the paper's
     # log_CLp[i], log_rc1[i] and log_rc2[i] group parameters (Table 4).
     cl           <- exp(lcl + eta_study_lcl)
-    sigma_tightI <- reflection_vascular_tight * exp(eta_study_sigma_tight)
-    sigma_leakyI <- reflection_vascular_leaky * exp(eta_study_sigma_leaky)
+    sigma_tightI <- reflection_vascular_tight * exp(eta_study_reflection_vascular_tight)
+    sigma_leakyI <- reflection_vascular_leaky * exp(eta_study_reflection_vascular_leaky)
 
     cp     <- plasma / vplasma
     ctight <- tight / vtight

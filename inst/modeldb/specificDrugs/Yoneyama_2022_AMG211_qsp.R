@@ -26,8 +26,6 @@ Yoneyama_2022_AMG211_qsp <- function() {
   # 0.5291 nmol/kg.
   paper_specific_parameters <- c(
     "ae_drug",
-    "sigvl_drug",
-    "sigvs_drug",
     "al_a0l_drug",
     "as_a0s_drug",
     "rl_pore",
@@ -36,10 +34,7 @@ Yoneyama_2022_AMG211_qsp <- function() {
     "starling_dp",
     "lymph_flow_bone_marrow",
     "lymph_flow_spleen",
-    "l_other",
-    "sigis_bm",
-    "sigis_sp",
-    "sigis_oth"
+    "l_other"
   )
 
   units <- list(time = "day", dosing = "nmol/kg", concentration = "nM")
@@ -98,8 +93,8 @@ Yoneyama_2022_AMG211_qsp <- function() {
 
     # Two-pore parameters for 54 kDa BiTE (Table 2, S1 Text Eqs S15-S18)
     ae_drug     <- fixed(3.24);    label("Stokes-Einstein radius of 54 kDa AMG211 (nm)") # Table 2: ae = 3.24
-    sigvl_drug  <- fixed(0.0865);  label("Large-pore vascular reflection coefficient for 54 kDa AMG211 (unitless)") # Table 2: sigvL = 0.0865
-    sigvs_drug  <- fixed(0.902);   label("Small-pore vascular reflection coefficient for 54 kDa AMG211 (unitless)") # Table 2: sigvS = 0.902
+    reflection_vascular_large_pore_drug  <- fixed(0.0865);  label("Large-pore vascular reflection coefficient for 54 kDa AMG211 (unitless)") # Table 2: sigvL = 0.0865
+    reflection_vascular_small_pore_drug  <- fixed(0.902);   label("Small-pore vascular reflection coefficient for 54 kDa AMG211 (unitless)") # Table 2: sigvS = 0.902
     al_a0l_drug <- fixed(0.524);   label("Fractional accessible large-pore area for 54 kDa AMG211 (unitless)") # Table 2: AL/A0L = 0.524
     as_a0s_drug <- fixed(0.00267); label("Fractional accessible small-pore area for 54 kDa AMG211 (unitless)") # Table 2: AS/A0S = 0.00267
     rl_pore     <- fixed(22.85);   label("Endothelial large-pore radius (nm)") # Table 2 (ref 24): rL = 22.85
@@ -131,9 +126,9 @@ Yoneyama_2022_AMG211_qsp <- function() {
     cl_transmigration_bone_marrow      <- fixed(11.4);    label("Bone marrow T-cell transmigration rate (L/day/kg)") # Table 3, SBML J_BM = 11.4
     cl_transmigration_spleen      <- fixed(1.88);    label("Spleen T-cell transmigration rate (L/day/kg)") # Table 3, SBML J_SP = 1.88
     j_other   <- fixed(89.2);    label("Other tissue T-cell transmigration rate (L/day/kg)") # Table 3, SBML J_Tis = 89.2
-    sigis_bm  <- fixed(0.2);     label("Bone marrow lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_BM = 0.2
-    sigis_sp  <- fixed(0.2);     label("Spleen lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_SP = 0.2
-    sigis_oth <- fixed(0.2);     label("Other tissue lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_Tis = 0.2
+    reflection_lymph_bone_marrow  <- fixed(0.2);     label("Bone marrow lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_BM = 0.2
+    reflection_lymph_spleen  <- fixed(0.2);     label("Spleen lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_SP = 0.2
+    reflection_lymph_other <- fixed(0.2);     label("Other tissue lymphatic reflection coefficient (unitless)") # Table 3, SBML sigis_Tis = 0.2
 
     # Baseline CD3 levels and T-cell turnover (Table 3, S1 Code SBML)
     bl_cd3_bl    <- fixed(0.393); label("Baseline free CD3 concentration in plasma (nM)") # Table 3, SBML BLe_BL = 0.393
@@ -160,11 +155,11 @@ Yoneyama_2022_AMG211_qsp <- function() {
                   (8 / (starling_dp * 133.322368)) * 1e27
     xpl_drug   <- c_tp * (1 / ae_drug) * al_a0l_drug * (f_hydraulic_conductance_large_pore / (rl_pore * rl_pore))
     xps_drug   <- c_tp * (1 / ae_drug) * as_a0s_drug * (f_hydraulic_conductance_small_pore / (rs_pore * rs_pore))
-    pel_drug   <- (f_hydraulic_conductance_large_pore + xj_iso) * (1 - sigvl_drug) / xpl_drug
-    pes_drug   <- (f_hydraulic_conductance_small_pore - xj_iso) * (1 - sigvs_drug) / xps_drug
+    pel_drug   <- (f_hydraulic_conductance_large_pore + xj_iso) * (1 - reflection_vascular_large_pore_drug) / xpl_drug
+    pes_drug   <- (f_hydraulic_conductance_small_pore - xj_iso) * (1 - reflection_vascular_small_pore_drug) / xps_drug
     psgen_drug <- (xpl_drug * pel_drug) / (exp(pel_drug) - 1) +
                   (xps_drug * pes_drug) / (exp(pes_drug) - 1)
-    jgen_drug  <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * sigvl_drug - (f_hydraulic_conductance_small_pore - xj_iso) * sigvs_drug
+    jgen_drug  <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * reflection_vascular_large_pore_drug - (f_hydraulic_conductance_small_pore - xj_iso) * reflection_vascular_small_pore_drug
 
     # Effective T-cell transmigration flows Q'' and retention factors
     qpp_bm       <- (q_bone_marrow    * cl_transmigration_bone_marrow)    / (q_bone_marrow    + cl_transmigration_bone_marrow)
@@ -210,7 +205,7 @@ Yoneyama_2022_AMG211_qsp <- function() {
       (kon_cd3 * c_bl * target_cd3_central - koff_cd3 * drug_cd3_central)
 
     # Bone marrow
-    d/dt(bonemarrow) <- (qp_d_bm * c_bl - qml_d_bm * c_bm) - lymph_flow_bone_marrow * (1 - sigis_bm) * c_bm -
+    d/dt(bonemarrow) <- (qp_d_bm * c_bl - qml_d_bm * c_bm) - lymph_flow_bone_marrow * (1 - reflection_lymph_bone_marrow) * c_bm -
       (kon_cd3 * c_bm * target_cd3_bonemarrow - koff_cd3 * drug_cd3_bonemarrow) * v_bone_marrow
 
     d/dt(target_cd3_bonemarrow) <- (qpp_bm * target_cd3_central - lymph_flow_bone_marrow * target_cd3_bonemarrow / kp_cd3_bm) / v_bone_marrow -
@@ -220,7 +215,7 @@ Yoneyama_2022_AMG211_qsp <- function() {
       (kon_cd3 * c_bm * target_cd3_bonemarrow - koff_cd3 * drug_cd3_bonemarrow)
 
     # Spleen
-    d/dt(spleen) <- (qp_d_sp * c_bl - qml_d_sp * c_sp) - lymph_flow_spleen * (1 - sigis_sp) * c_sp -
+    d/dt(spleen) <- (qp_d_sp * c_bl - qml_d_sp * c_sp) - lymph_flow_spleen * (1 - reflection_lymph_spleen) * c_sp -
       (kon_cd3 * c_sp * target_cd3_spleen - koff_cd3 * drug_cd3_spleen) * v_spleen
 
     d/dt(target_cd3_spleen) <- (qpp_sp * target_cd3_central - lymph_flow_spleen * target_cd3_spleen / kp_cd3_sp) / v_spleen -
@@ -232,7 +227,7 @@ Yoneyama_2022_AMG211_qsp <- function() {
       (kon_cd3 * c_sp * target_cd3_spleen - koff_cd3 * drug_cd3_spleen)
 
     # Other tissue
-    d/dt(other) <- (qp_d_other * c_bl - qml_d_oth * c_other) - l_other * (1 - sigis_oth) * c_other -
+    d/dt(other) <- (qp_d_other * c_bl - qml_d_oth * c_other) - l_other * (1 - reflection_lymph_other) * c_other -
       (kon_cd3 * c_other * target_cd3_other - koff_cd3 * drug_cd3_other) * v_other
 
     d/dt(target_cd3_other) <- ksyn_cd3 +
@@ -245,9 +240,9 @@ Yoneyama_2022_AMG211_qsp <- function() {
       (kon_cd3 * c_other * target_cd3_other - koff_cd3 * drug_cd3_other)
 
     # Lymph node
-    d/dt(lymph) <- lymph_flow_bone_marrow * (1 - sigis_bm) * c_bm +
-      l_other * (1 - sigis_oth) * c_other +
-      lymph_flow_spleen * (1 - sigis_sp) * c_sp -
+    d/dt(lymph) <- lymph_flow_bone_marrow * (1 - reflection_lymph_bone_marrow) * c_bm +
+      l_other * (1 - reflection_lymph_other) * c_other +
+      lymph_flow_spleen * (1 - reflection_lymph_spleen) * c_sp -
       l_ln * c_ln -
       (kon_cd3 * c_ln * target_cd3_lymph - koff_cd3 * drug_cd3_lymph) * v_lymph_node
 

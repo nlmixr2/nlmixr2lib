@@ -407,6 +407,14 @@ former_names:
   now: ec50_death
   models: 1
   step: incoming-models
+- name: etahalf
+  now: ec50_infection
+  models: 1
+  step: greek-fused
+- name: psihalf
+  now: ec50_prod_cytokine
+  models: 1
+  step: greek-fused
 - name: thetaRev
   now: ec50_rev
   models: 1

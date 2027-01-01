@@ -24,7 +24,7 @@ NA_NA_sunitinib <- function() {
     "parent_integ",
     "lam_feedback"
   )
-  paper_specific_parameters <- c("lalphres", "lkaccumulation_resistance")
+  paper_specific_parameters <- c("lkaccumulation_resistance")
 
   paper_specific_residual_sds <- c("propSd_Cc_metab")
 
@@ -137,7 +137,7 @@ NA_NA_sunitinib <- function() {
     # ----- Lambda-feedback growth-rate state (initial value, growth, offset) -----
     lrbase_lam_feedback     <- log(0.000193);  label("Initial value of lambda-feedback growth-rate state (1/day)")          # MDL parObj POP_lam
     lgain_feedback_resistance    <- log(0.00189);   label("Lambda offset; scales the resistance feedback into tumor growth (1/day)") # MDL parObj POP_lam0
-    lalphres <- log(0.0102);    label("Lambda-state self-growth rate (1/day)")                                   # MDL parObj POP_alphres
+    lkgrow_feedback <- log(0.0102);    label("Lambda-state self-growth rate (1/day)")                                   # MDL parObj POP_alphres
 
     # ----- Resistance / memory dynamics rate -----
     lkaccumulation_resistance <- log(0.0286);  label("Memory accumulation rate for delayed-signal and resistance compartments (1/day)")  # MDL parObj POP_pdr
@@ -234,7 +234,7 @@ NA_NA_sunitinib <- function() {
     kaccumulation_resistance     <- exp(lkaccumulation_resistance)
     rbase_lam_feedback     <- exp(lrbase_lam_feedback + etalrbase_lam_feedback)
     gain_feedback_resistance    <- exp(lgain_feedback_resistance)
-    alphres <- exp(lalphres)
+    kgrow_feedback <- exp(lkgrow_feedback)
 
     # MDL conversions (1/h -> 1/day) and micro-constants
     Kah  <- ka       * 24                # parent depot -> central absorption (1/day)
@@ -298,7 +298,7 @@ NA_NA_sunitinib <- function() {
     d/dt(resistance)   <- kaccumulation_resistance * (thettum * Cc_pos + (1 - thettum) * Cc_metab_pos) - dres * resistance_pos                  # MDL A10
     d/dt(lat_signal)   <- parent_integ - kaccumulation_resistance * lat_signal                                                                  # MDL A11
     d/dt(parent_integ) <- Cc - kdecay_parent_integ * parent_integ                                                                          # MDL A12
-    d/dt(lam_feedback) <- alphres * lam_feedback                                                                           # MDL A13
+    d/dt(lam_feedback) <- kgrow_feedback * lam_feedback                                                                           # MDL A13
 
     # Initial conditions (MDL DEQ init = ...). Depots A14/A15 receive the
     # dose via standard rxode2 dose events, not via init = D -- that MDL

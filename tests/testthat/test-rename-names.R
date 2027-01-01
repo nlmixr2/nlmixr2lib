@@ -441,6 +441,32 @@ test_that("the initial condition of a state follows a rename of the state", {
   )
 })
 
+test_that("a state rename leaves the covariate effect of a computed volume of that place", {
+  tool <- .renameTool()
+  model <- c(
+    "Fixture_2020_drug <- function() {",
+    "  ini({",
+    "    lcl <- 1",
+    "    cov_wt_v_csf <- 0.75",
+    "    cov_wt_cl <- 0.75",
+    "  })",
+    "  model({",
+    "    cl <- exp(lcl) * (WT / 70)^cov_wt_cl",
+    "    v_csf <- 0.15 * (WT / 70)^cov_wt_v_csf",
+    "    d/dt(csf) <- -cl / v_csf * csf",
+    "  })",
+    "}"
+  )
+  root <- .renameFixture(model)
+  file <- file.path(root, "inst", "modeldb", "specificDrugs", "Fixture_2020_drug.R")
+  state <- tool$planModel(file, data.frame(from = "csf", to = "csf_total", stringsAsFactors = FALSE))
+  expect_identical(state$problems, character(0))
+  expect_identical(state$pairs$old, "csf")
+  # A parameter still takes its effect.
+  parameter <- tool$planModel(file, data.frame(from = "lcl", to = "lcl_renal", stringsAsFactors = FALSE))
+  expect_identical(sort(parameter$pairs$old), c("cl", "cov_wt_cl", "lcl"))
+})
+
 test_that("a residual error follows the output with the longer name", {
   tool <- .renameTool()
   # `addSd_Cfree_m1` could be the error of `Cfree` at level `m1` or of the

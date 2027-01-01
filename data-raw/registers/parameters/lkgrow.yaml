@@ -309,6 +309,10 @@ former_names:
   now: lkgrow_virus
   models: 1
   step: incoming-models
+- name: lalphres
+  now: lkgrow_feedback
+  models: 1
+  step: greek-fused
 - name: llambdap
   now: lkgrow_proliferative
   models: 1

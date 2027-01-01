@@ -332,5 +332,13 @@ former_names:
   now: mtt_proplatelet
   models: 1
   step: incoming-models
+- name: tauism
+  now: mtt_membrane_interstitial
+  models: 1
+  step: greek-fused
+- name: tauvm
+  now: mtt_membrane_vascular
+  models: 1
+  step: greek-fused
 gloss: canonical mean transit time
 section: Paper-named mechanistic parameters

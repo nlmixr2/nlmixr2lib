@@ -45,9 +45,9 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
   # precedent.
   paper_specific_etas <- c(
     "eta_isv_a",
-    "eta_isv_alpha",
+    "eta_isv_kdecay_fast_btb",
     "eta_isv_b",
-    "eta_isv_beta"
+    "eta_isv_kdecay_slow_btb"
   )
 
   units <- list(
@@ -392,7 +392,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # flag the high RSE on this term and on ISV-alpha as reflecting
     # sparse BTB data immediately after COC initiation.
 
-    eta_isv_alpha ~ 0.959
+    eta_isv_kdecay_fast_btb ~ 0.959
     # Table 2, Random effect parameters, "ISV-alpha" = 0.959 (127% CV;
     # RSE 42.3%; bootstrap median 0.987, 95% CI -0.095 to 2.012).
 
@@ -400,7 +400,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # Table 2, Random effect parameters, "ISV-B" = 0.223 (49.9% CV; RSE
     # 67.6%; bootstrap median 0.205, 95% CI -0.124 to 0.569).
 
-    eta_isv_beta ~ 0.138
+    eta_isv_kdecay_slow_btb ~ 0.138
     # Table 2, Random effect parameters, "ISV-beta" = 0.138 (38.5% CV;
     # RSE 84.3%; bootstrap median 0.126, 95% CI -0.009 to 0.284).
 
@@ -456,7 +456,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
 
     # Eq. 5 - molar progestin dose as a power effect on alpha,
     # normalized to the 0.48 umol reference.
-    kdecay_fast_btb <- exp(lkdecay_fast_btb + eta_isv_alpha) *
+    kdecay_fast_btb <- exp(lkdecay_fast_btb + eta_isv_kdecay_fast_btb) *
       (DOSE_PROGESTIN_UMOL / 0.48)^cov_dose_progestin_umol_alpha
 
     # Eq. 6 - EE dose as a power effect on B, normalized to the 30 ug
@@ -465,7 +465,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
       (DOSE_EE_UG / 30)^cov_dose_ee_ug_b
 
     # Eq. 7 - no covariate on beta.
-    kdecay_slow_btb <- exp(lkdecay_slow_btb + eta_isv_beta)
+    kdecay_slow_btb <- exp(lkdecay_slow_btb + eta_isv_kdecay_slow_btb)
 
     # ---------------- Eq. 3, the BTB time course --------------------
     # `time` is months since the FIRST OBSERVATION, which is the

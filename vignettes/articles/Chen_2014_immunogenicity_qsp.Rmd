@@ -89,7 +89,7 @@ provenance.
 | 2. Antigen presentation   | Eqs 4-13, 14.2         | `kint_ag_e`, `kdeg_ag_e`, `kdeg_pep`, `kdeg_mhc`, `kdeg_pm`, `kExt`, `k_int_cplx`, `Vendo`, `kon_mhc`, `KpMN`, `KpMM`, `cp0pl`, `koffC`, `koffT` (= Kd x `kon_mhc`, Kd = 150 nmol/L) | `AgE`, `pE`, `cpE`, `cptE`, `mhcE`, `pmE`, `cpmE`, `pmM`, `cpmM`, `mhcM` |
 | 3. T helper cell          | Eqs 14-18 (with 14.1, 15.1, 16.1, 16.2) | `kdeath_nt`, `kact_nt`, `rhoAT`, `kdeath_at`, `kact_mt`, `kdeath_mt`, `kdeath_ft`, `frac_t1`, `NT0` | `NT`, `aTn`, `aTm`, `MT`, `FT` |
 | 4. B cell                 | Eqs 19-24 (with 19.1, 19.2, 19.3, 20.1, 20.2, 21.1), Eqs 4.1.1-4.1.8 | `kact_nb`, `kact_mb`, `kdeath_mb`, `kdeath_sp`, `kdeath_lp`, `kgrow_abn`, `kgrow_abm`, `kdeath_bcell`, `frac_b1`, `frac_b2`, `CCN`, `CCM`, `BRN`, `KRb`, `Kab`, `NB0` | `NB`, `aBn`, `aBm`, `MB`, `SP`, `LP` |
-| 5. ADA disposition        | Eq 25                  | `kprod_ab`, `betaAb`, `kel_cmp` | `Ab` |
+| 5. ADA disposition        | Eq 25                  | `kprod_ab`, `kel_ab`, `kel_cmp` | `Ab` |
 | 6. Antigen PK             | Eqs 26-29 (reduced to 1-cpt) | `kelAg`, `kaAg`, `Vp` | `AgIS`, `Ag` |
 
 # Virtual cohort
@@ -285,7 +285,7 @@ support vector states). Every deviation is enumerated below.
   untabulated `Msynth` above, and to the "Ag-specific" `kel_cmp` and
   `MS0` below, for which the packaged model uses neutral defaults.
 - **Immune-complex clearance rate `kel_cmp` marked "Ag-specific" in
-  Table S2** - no default value given. Set to `kel_cmp = betaAb`
+  Table S2** - no default value given. Set to `kel_cmp = kel_ab`
   (0.0301 /day) as the neutral choice (Ag-Ab complex cleared at same
   rate as free Ab). Real Ag-Ab complexes are often cleared faster
   via FcRn / phagocyte pathways.

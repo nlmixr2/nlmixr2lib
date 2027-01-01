@@ -92,7 +92,7 @@ normally requires is unavailable for this bundle; see Errata.
 | `lpdm = log(0.129)` | 0.129 | `.mdl` parObj `POP_pdm` |
 | `llam = log(0.000193)` | 0.000193 | `.mdl` parObj `POP_lam` |
 | `llam0 = log(0.00189)` | 0.00189 | `.mdl` parObj `POP_lam0` |
-| `lalphres = log(0.0102)` | 0.0102 | `.mdl` parObj `POP_alphres` |
+| `lkgrow_feedback = log(0.0102)` | 0.0102 | `.mdl` parObj `POP_alphres` |
 | `lpdr = log(0.0286)` | 0.0286 | `.mdl` parObj `POP_pdr` |
 | IIV variance for non-zero etas (var = sd^2 from MDL `type is sd`) | (see model file) | `.mdl` parObj VARIABILITY block |
 | Residual error: `propSd` (b_1), `propSd_Cc_metab` (b_2), `propSd_biom1..4` (b_3..b_6), `addSd_tumorRadius` (a_7), `propSd_tumorRadius` (b_7) | 0.512 / 0.429 / 0.503 / 0.137 / 0.28 / 0.135 / 0.241 / 0.0856 | `.mdl` parObj `b_1`..`b_6`, `a_7`, `b_7` |

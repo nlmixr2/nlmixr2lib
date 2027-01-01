@@ -70,7 +70,7 @@ Per-parameter provenance is also recorded as an inline comment beside every
 | `lcl_pinocytosis_per_volume` (`Clup`) | 0.55 L/h/L (= mL/h/mL) | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
 | `lgfr` (`GFR`) | 0.278 mL/min (16.68 mL/h) | Li & Shah 2019 Table 2; Methods p. 308 |
 | `lkdeg` (`kdeg`) | 32.2 1/h | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
-| `sigis` (`sigma_i`) | 0.2 | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
+| `reflection_lymph` (`sigma_i`) | 0.2 | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
 | `ratio_isogravimetric_lymph_flow` (`x_j`) | 0.38 | Supplement Eq. 14 (`J_iso,i = 0.38 * J_i`; verified vs Table 4 `Jiso_heart`) |
 | `lcoef_two_pore_conductance` (`Xp`) | 13197 nm^3 | Supplement Eq. 20 (verified vs Table 4 `PS` and `Pe`) |
 | Mouse organ volumes and plasma flows | 15 organs + plasma + lymph node | Li & Shah 2019 Table 1 (28 g mouse) |

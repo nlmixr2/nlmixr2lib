@@ -12,7 +12,6 @@ Li_2019_protein_mouse_pbpk <- function() {
     "lr_large",
     "lr_small",
     "lcoef_two_pore_conductance",
-    "sigis",
     "ratio_isogravimetric_lymph_flow"
   )
   units <- list(
@@ -126,7 +125,7 @@ Li_2019_protein_mouse_pbpk <- function() {
     lcl_pinocytosis_per_volume       <- fixed(log(0.55));  label("Pinocytosis rate of vascular endothelial cells per unit endosomal volume (L/h/L)")   # Table 2, Clup = 0.55 L/hr/L (Shah & Betts 2012)
     lgfr        <- fixed(log(0.278)); label("Mouse glomerular filtration rate (mL/min)")                                          # Table 2, GFR = 0.278 mL/min
     lkdeg       <- fixed(log(32.2));  label("First-order lysosomal degradation rate constant (1/h)")                              # Table 2, kdeg = 32.2 1/hr (Shah & Betts 2012)
-    sigis       <- fixed(0.2);        label("Lymphatic reflection coefficient across all tissues (unitless)")                     # Table 2, sigma_i = 0.2 (Shah & Betts 2012)
+    reflection_lymph       <- fixed(0.2);        label("Lymphatic reflection coefficient across all tissues (unitless)")                     # Table 2, sigma_i = 0.2 (Shah & Betts 2012)
 
     # De novo two-pore closure constants (Supplementary Material Eqs. 14 and 20)
     ratio_isogravimetric_lymph_flow          <- fixed(0.38);       label("Circular isogravimetric-to-lymph flow ratio (unitless)")                             # Supplement Eq. 14, x_j = 0.38 (verified vs Table 4 Jiso_heart)
@@ -336,21 +335,21 @@ Li_2019_protein_mouse_pbpk <- function() {
     d/dt(other_endosome_unbound)           <- cl_uptake_ot * (cv_ot + cis_ot) - kdeg * other_endosome_unbound
 
     # === 8. Interstitial ODEs (Main Eq. 5; mass-conserving pinocytosis term -clu_i * cis_i) ===
-    d/dt(is_heart)           <- flux_ht - (1 - sigis) * l_ht * cis_ht - cl_uptake_ht * cis_ht
-    d/dt(is_lung)            <- flux_lu - (1 - sigis) * l_lu * cis_lu - cl_uptake_lu * cis_lu
-    d/dt(is_muscle)          <- flux_mu - (1 - sigis) * l_mu * cis_mu - cl_uptake_mu * cis_mu
-    d/dt(is_skin)            <- flux_sk - (1 - sigis) * l_sk * cis_sk - cl_uptake_sk * cis_sk
-    d/dt(is_adipose)         <- flux_ad - (1 - sigis) * l_ad * cis_ad - cl_uptake_ad * cis_ad
-    d/dt(is_bone)            <- flux_bo - (1 - sigis) * l_bo * cis_bo - cl_uptake_bo * cis_bo
-    d/dt(is_brain)           <- flux_br - (1 - sigis) * l_br * cis_br - cl_uptake_br * cis_br
-    d/dt(is_kidney)          <- flux_ki - (1 - sigis) * l_ki * cis_ki - cl_uptake_ki * cis_ki
-    d/dt(is_liver)           <- flux_li - (1 - sigis) * l_li * cis_li - cl_uptake_li * cis_li
-    d/dt(is_small_intestine) <- flux_si - (1 - sigis) * l_si * cis_si - cl_uptake_si * cis_si
-    d/dt(is_large_intestine) <- flux_lr - (1 - sigis) * l_lr * cis_lr - cl_uptake_lr * cis_lr
-    d/dt(is_pancreas)        <- flux_pa - (1 - sigis) * l_pa * cis_pa - cl_uptake_pa * cis_pa
-    d/dt(is_thymus)          <- flux_th - (1 - sigis) * l_th * cis_th - cl_uptake_th * cis_th
-    d/dt(is_spleen)          <- flux_sp - (1 - sigis) * l_sp * cis_sp - cl_uptake_sp * cis_sp
-    d/dt(is_other)           <- flux_ot - (1 - sigis) * l_ot * cis_ot - cl_uptake_ot * cis_ot
+    d/dt(is_heart)           <- flux_ht - (1 - reflection_lymph) * l_ht * cis_ht - cl_uptake_ht * cis_ht
+    d/dt(is_lung)            <- flux_lu - (1 - reflection_lymph) * l_lu * cis_lu - cl_uptake_lu * cis_lu
+    d/dt(is_muscle)          <- flux_mu - (1 - reflection_lymph) * l_mu * cis_mu - cl_uptake_mu * cis_mu
+    d/dt(is_skin)            <- flux_sk - (1 - reflection_lymph) * l_sk * cis_sk - cl_uptake_sk * cis_sk
+    d/dt(is_adipose)         <- flux_ad - (1 - reflection_lymph) * l_ad * cis_ad - cl_uptake_ad * cis_ad
+    d/dt(is_bone)            <- flux_bo - (1 - reflection_lymph) * l_bo * cis_bo - cl_uptake_bo * cis_bo
+    d/dt(is_brain)           <- flux_br - (1 - reflection_lymph) * l_br * cis_br - cl_uptake_br * cis_br
+    d/dt(is_kidney)          <- flux_ki - (1 - reflection_lymph) * l_ki * cis_ki - cl_uptake_ki * cis_ki
+    d/dt(is_liver)           <- flux_li - (1 - reflection_lymph) * l_li * cis_li - cl_uptake_li * cis_li
+    d/dt(is_small_intestine) <- flux_si - (1 - reflection_lymph) * l_si * cis_si - cl_uptake_si * cis_si
+    d/dt(is_large_intestine) <- flux_lr - (1 - reflection_lymph) * l_lr * cis_lr - cl_uptake_lr * cis_lr
+    d/dt(is_pancreas)        <- flux_pa - (1 - reflection_lymph) * l_pa * cis_pa - cl_uptake_pa * cis_pa
+    d/dt(is_thymus)          <- flux_th - (1 - reflection_lymph) * l_th * cis_th - cl_uptake_th * cis_th
+    d/dt(is_spleen)          <- flux_sp - (1 - reflection_lymph) * l_sp * cis_sp - cl_uptake_sp * cis_sp
+    d/dt(is_other)           <- flux_ot - (1 - reflection_lymph) * l_ot * cis_ot - cl_uptake_ot * cis_ot
 
     # === 9. Central venous plasma ODE (Main Eq. 1) ===
     d/dt(plasma) <- (q_ht - l_ht) * cv_ht +
@@ -367,7 +366,7 @@ Li_2019_protein_mouse_pbpk <- function() {
       (q_lu + l_lu) * cv_p
 
     # === 10. Pooled lymph node ODE (Main Eq. 2) ===
-    d/dt(lnode) <- (1 - sigis) * (
+    d/dt(lnode) <- (1 - reflection_lymph) * (
       l_ht * cis_ht + l_lu * cis_lu + l_mu * cis_mu + l_sk * cis_sk + l_ad * cis_ad +
       l_bo * cis_bo + l_br * cis_br + l_ki * cis_ki + l_li * cis_li + l_si * cis_si +
       l_lr * cis_lr + l_pa * cis_pa + l_th * cis_th + l_sp * cis_sp + l_ot * cis_ot

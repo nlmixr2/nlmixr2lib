@@ -410,7 +410,7 @@ sim_vpc |>
 
 * Chan 2008 Eqs 7-8 are reproduced literally as multiplicative-
   exponential food effects on $ABSE_{max}$ and $ED_{50}$. The food
-  effect on $k_a$ (Eq 6) is encoded as `ka * thetaka1^FED` - the
+  effect on $k_a$ (Eq 6) is encoded as `ka * cov_fed_ka^FED` - the
   paper's "factorial" form - rather than as a third
   multiplicative-exponential term. Both forms give identical numeric
   behaviour at the binary FED indicator.

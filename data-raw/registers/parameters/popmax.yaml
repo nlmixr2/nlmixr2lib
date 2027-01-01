@@ -108,91 +108,91 @@ former_names:
   models: 1
   step: incoming-models
 - name: thetaa_n00
-  now: popmax_cells_a_knot00
+  now: popmax_cells_a_n00
   models: 4
   step: greek-fused
 - name: thetaa_n01
-  now: popmax_cells_a_knot01
+  now: popmax_cells_a_n01
   models: 4
   step: greek-fused
 - name: thetaa_n02
-  now: popmax_cells_a_knot02
+  now: popmax_cells_a_n02
   models: 4
   step: greek-fused
 - name: thetaa_n03
-  now: popmax_cells_a_knot03
+  now: popmax_cells_a_n03
   models: 4
   step: greek-fused
 - name: thetaa_n04
-  now: popmax_cells_a_knot04
+  now: popmax_cells_a_n04
   models: 4
   step: greek-fused
 - name: thetaa_n05
-  now: popmax_cells_a_knot05
+  now: popmax_cells_a_n05
   models: 4
   step: greek-fused
 - name: thetaa_n06
-  now: popmax_cells_a_knot06
+  now: popmax_cells_a_n06
   models: 4
   step: greek-fused
 - name: thetaa_n07
-  now: popmax_cells_a_knot07
+  now: popmax_cells_a_n07
   models: 4
   step: greek-fused
 - name: thetaa_n08
-  now: popmax_cells_a_knot08
+  now: popmax_cells_a_n08
   models: 4
   step: greek-fused
 - name: thetaa_n09
-  now: popmax_cells_a_knot09
+  now: popmax_cells_a_n09
   models: 4
   step: greek-fused
 - name: thetaa_n10
-  now: popmax_cells_a_knot10
+  now: popmax_cells_a_n10
   models: 4
   step: greek-fused
 - name: thetab_n00
-  now: popmax_cells_b_knot00
+  now: popmax_cells_b_n00
   models: 4
   step: greek-fused
 - name: thetab_n01
-  now: popmax_cells_b_knot01
+  now: popmax_cells_b_n01
   models: 4
   step: greek-fused
 - name: thetab_n02
-  now: popmax_cells_b_knot02
+  now: popmax_cells_b_n02
   models: 4
   step: greek-fused
 - name: thetab_n03
-  now: popmax_cells_b_knot03
+  now: popmax_cells_b_n03
   models: 4
   step: greek-fused
 - name: thetab_n04
-  now: popmax_cells_b_knot04
+  now: popmax_cells_b_n04
   models: 4
   step: greek-fused
 - name: thetab_n05
-  now: popmax_cells_b_knot05
+  now: popmax_cells_b_n05
   models: 4
   step: greek-fused
 - name: thetab_n06
-  now: popmax_cells_b_knot06
+  now: popmax_cells_b_n06
   models: 4
   step: greek-fused
 - name: thetab_n07
-  now: popmax_cells_b_knot07
+  now: popmax_cells_b_n07
   models: 4
   step: greek-fused
 - name: thetab_n08
-  now: popmax_cells_b_knot08
+  now: popmax_cells_b_n08
   models: 4
   step: greek-fused
 - name: thetab_n09
-  now: popmax_cells_b_knot09
+  now: popmax_cells_b_n09
   models: 4
   step: greek-fused
 - name: thetab_n10
-  now: popmax_cells_b_knot10
+  now: popmax_cells_b_n10
   models: 4
   step: greek-fused
 gloss: canonical logistic carrying-capacity level of a growth state

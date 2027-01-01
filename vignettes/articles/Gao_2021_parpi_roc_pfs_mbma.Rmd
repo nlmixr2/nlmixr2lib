@@ -78,8 +78,8 @@ collects all equations and parameters in one place.
 | `lsd_log_time_pfs` (`sigma`, log-normal scale) | `log(0.999)` | Table 2, row `sigma` = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083) |
 | `lmean_log_time_pfs` (`mu`, combination therapy reference) | `log(2.96)` | Table 2, row `mu` = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11 |
 | `cov_mono_mean_log_time_pfs` (`theta_Combo`, monotherapy shift) | `-0.215` | Table 2, row `Combo on mu` = -0.215 (SE 22.3%, bootstrap median -0.213) and Eq. 11 |
-| `eta_study_lsigma_pfs` (between-study variance on `log(sigma)`) | `0.142^2 = 0.020164` | Table 2, row `eta(sigma)` = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD scale verified against Figure S4 |
-| `eta_study_lmu_pfs` (between-study variance on `log(mu)`) | `0.159^2 = 0.025281` | Table 2, row `eta(mu)` = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD scale verified against Figure S4 |
+| `eta_study_lsd_log_time_pfs` (between-study variance on `log(sigma)`) | `0.142^2 = 0.020164` | Table 2, row `eta(sigma)` = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD scale verified against Figure S4 |
+| `eta_study_lmean_log_time_pfs` (between-study variance on `log(mu)`) | `0.159^2 = 0.025281` | Table 2, row `eta(mu)` = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD scale verified against Figure S4 |
 | `addSd` (unit-SE additive residual SD multiplier) | `1.241` | Table 2, row `eps(add)` = 1.241 (SE 20.4%, bootstrap 1.200, 95% CI 0.456-1.694) |
 | `propSd` (unit-SE proportional residual SD multiplier) | `0.429` | Table 2, row `eps(pop)` [typo for `prop`] = 0.429 (SE 26.5%, bootstrap 0.432, 95% CI 0.269-0.715) |
 | Time unit = month | n/a | Figures 1, 2, S3, S4, S5 (`Time (mon)` / `Time (month)`) and Table 3 |
@@ -103,8 +103,8 @@ stopifnot(
 )
 
 published_omega <- c(
-  eta_study_lsigma_pfs = 0.142^2,
-  eta_study_lmu_pfs    = 0.159^2
+  eta_study_lsd_log_time_pfs = 0.142^2,
+  eta_study_lmean_log_time_pfs    = 0.159^2
 )
 stopifnot(
   isTRUE(all.equal(
@@ -192,15 +192,15 @@ sim <- rxode2::rxSolve(
   keep = c("regimen", "CONMED_ANTINEO_NONE", "N_ARM")
 )
 
-etas <- as.data.frame(sim$params)[, c("id", "eta_study_lsigma_pfs", "eta_study_lmu_pfs")]
+etas <- as.data.frame(sim$params)[, c("id", "eta_study_lsd_log_time_pfs", "eta_study_lmean_log_time_pfs")]
 etas$id <- as.integer(as.character(etas$id))
 
 closed <- as.data.frame(sim) |>
   mutate(id = as.integer(id)) |>
   left_join(etas, by = "id") |>
   mutate(
-    sigma_ref  = 0.999 * exp(eta_study_lsigma_pfs),
-    mu_ref     = 2.96 * exp(eta_study_lmu_pfs) * (1 - 0.215 * CONMED_ANTINEO_NONE),
+    sigma_ref  = 0.999 * exp(eta_study_lsd_log_time_pfs),
+    mu_ref     = 2.96 * exp(eta_study_lmean_log_time_pfs) * (1 - 0.215 * CONMED_ANTINEO_NONE),
     tmed_ref   = exp(mu_ref),
     t_pos      = time + 1e-6,
     z_ref      = (log(t_pos) - mu_ref) / sigma_ref,
@@ -449,7 +449,7 @@ ggplot(fig1_q, aes(x = time, fill = regimen, colour = regimen)) +
 
 * **Simulation scope is study-arm level.** This is an aggregate-data MBMA fitted
   to digitised arm-level Kaplan-Meier curves. Both random effects
-  (`eta_study_lsigma_pfs`, `eta_study_lmu_pfs`) represent **between-study**
+  (`eta_study_lsd_log_time_pfs`, `eta_study_lmean_log_time_pfs`) represent **between-study**
   variability, not between-subject variability. A single simulated `id`
   represents one trial arm, not an individual patient.
 * **Scale of Table 2 variability parameters (`eta` and `eps`).** Gao 2021

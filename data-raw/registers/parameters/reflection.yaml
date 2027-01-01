@@ -181,5 +181,37 @@ former_names:
   now: reflection_vascular
   models: 1
   step: greek-letters
+- name: sigis
+  now: reflection_lymph
+  models: 3
+  step: greek-fused
+- name: sigis_bm
+  now: reflection_lymph_bone_marrow
+  models: 3
+  step: greek-fused
+- name: sigis_oth
+  now: reflection_lymph_other
+  models: 3
+  step: greek-fused
+- name: sigis_sp
+  now: reflection_lymph_spleen
+  models: 3
+  step: greek-fused
+- name: sigvl_drug
+  now: reflection_vascular_large_pore_drug
+  models: 5
+  step: greek-fused
+- name: sigvl_sbcma
+  now: reflection_vascular_large_pore_sbcma
+  models: 2
+  step: greek-fused
+- name: sigvs_drug
+  now: reflection_vascular_small_pore_drug
+  models: 5
+  step: greek-fused
+- name: sigvs_sbcma
+  now: reflection_vascular_small_pore_sbcma
+  models: 2
+  step: greek-fused
 gloss: canonical reflection coefficient at a barrier
 section: Paper-named mechanistic parameters

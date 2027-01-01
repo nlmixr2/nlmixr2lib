@@ -336,5 +336,9 @@ former_names:
   now: kdecay_tl208
   models: 1
   step: greek-abbreviations
+- name: lalph_mo
+  now: lkdecay_frac_mmae_mo
+  models: 1
+  step: greek-fused
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters

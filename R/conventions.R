@@ -367,13 +367,20 @@
   # Names biology itself writes with a leading Greek letter: an analyte, a
   # cell, a receptor, a protein chain. Matched whole or before `_`.
   greekLedNames = c(
+    "alfacalcidol",
+    "alpha_agonist",
+    "alpha_blocker",
     "alpha_fetoprotein",
     "alpha_glucosidase",
     "alpha_secretase",
     "alpha_synuclein",
+    "alpha_toxin",
     "alpha1_acid",
     "alpha1_antitrypsin",
+    "alpha2_agonist",
+    "beta_agonist",
     "beta_amyloid",
+    "beta_blocker",
     "beta_catenin",
     "beta_cell",
     "beta_glucuronidase",
@@ -381,8 +388,12 @@
     "beta_lactam",
     "beta_lactamase",
     "beta_secretase",
+    "beta2_agonist",
     "beta2_microglobulin",
+    "betaine",
     "delta_opioid",
+    "delta9_thc",
+    "deltamethrin",
     "gamma_globulin",
     "gamma_gt",
     "gamma_secretase",
@@ -390,6 +401,7 @@
     "kappa_opioid",
     "lambda_light",
     "mu_opioid",
+    "sigma_receptor",
     "tau_protein"
   ),
   # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.

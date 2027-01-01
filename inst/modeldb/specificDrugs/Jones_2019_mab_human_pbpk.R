@@ -33,8 +33,6 @@ Jones_2019_mab_human_pbpk <- function() {
     "probdeg",
     "frecycle",
     "e6apct",
-    "tauvm",
-    "tauism",
     "cigg0",
     "mwmab",
     "psscore"
@@ -1083,8 +1081,8 @@ Jones_2019_mab_human_pbpk <- function() {
     frecycle   <- fixed(0.99)     ; label("Fraction of free FcRn returned directly to the endosomal pool (unitless)")    # Methods: FcRn_recycle_fraction set to 0.99
     reflection_lymph      <- fixed(0.2)      ; label("Lymphatic (interstitial) reflection coefficient, all organs (unitless)")      # Madonna sigma_IS[1..N_Organs] = 0.2
     e6apct     <- fixed(0.33)     ; label("Sorting-endosome fraction of total endosomal volume (unitless)")              # Madonna E6a_Vol_Pct = 0.33; early and recycling endosomes split the remainder equally
-    tauvm      <- fixed(0.0166666666666667) ; label("Residence time of the vascular-side membrane compartment (h)")   # Madonna tau_VM = 1/60 h
-    tauism     <- fixed(0.0166666666666667) ; label("Residence time of the interstitial-side membrane compartment (h)")  # Madonna tau_ISM = 1/60 h
+    mtt_membrane_vascular      <- fixed(0.0166666666666667) ; label("Residence time of the vascular-side membrane compartment (h)")   # Madonna tau_VM = 1/60 h
+    mtt_membrane_interstitial     <- fixed(0.0166666666666667) ; label("Residence time of the interstitial-side membrane compartment (h)")  # Madonna tau_ISM = 1/60 h
     cigg0      <- fixed(66.6666666666667)   ; label("Endogenous IgG plasma concentration, held constant (uM)")    # Madonna EDG_mg_ml = 10 mg/mL at MW 150000 -> 66.67 uM; d/dt(C_EDG_Plasma) = 0
     mwmab      <- fixed(150000)   ; label("Monoclonal antibody molecular weight (g/mol)")                         # Madonna MW_EDG = 150000
     lka        <- fixed(log(0.0108333333333333)) ; label("First-order subcutaneous absorption rate constant (1/h)")   # Madonna ka = 0.26/24 1/h
@@ -1242,21 +1240,21 @@ Jones_2019_mab_human_pbpk <- function() {
     ve7_thymus <- vendo_thymus * e7pct; ve6a_thymus <- vendo_thymus * e6apct; ve7b_thymus <- vendo_thymus * e7bpct
     ve7_spleen <- vendo_spleen * e7pct; ve6a_spleen <- vendo_spleen * e6apct; ve7b_spleen <- vendo_spleen * e7bpct
     ve7_other <- vendo_other * e7pct; ve6a_other <- vendo_other * e6apct; ve7b_other <- vendo_other * e7bpct
-    vvm_lung <- clup_lung * tauvm; vism_lung <- clup_lung * tauism
-    vvm_liver <- clup_liver * tauvm; vism_liver <- clup_liver * tauism
-    vvm_heart <- clup_heart * tauvm; vism_heart <- clup_heart * tauism
-    vvm_muscle <- clup_muscle * tauvm; vism_muscle <- clup_muscle * tauism
-    vvm_skin <- clup_skin * tauvm; vism_skin <- clup_skin * tauism
-    vvm_adipose <- clup_adipose * tauvm; vism_adipose <- clup_adipose * tauism
-    vvm_bone <- clup_bone * tauvm; vism_bone <- clup_bone * tauism
-    vvm_brain <- clup_brain * tauvm; vism_brain <- clup_brain * tauism
-    vvm_kidney <- clup_kidney * tauvm; vism_kidney <- clup_kidney * tauism
-    vvm_small_intestine <- clup_small_intestine * tauvm; vism_small_intestine <- clup_small_intestine * tauism
-    vvm_large_intestine <- clup_large_intestine * tauvm; vism_large_intestine <- clup_large_intestine * tauism
-    vvm_pancreas <- clup_pancreas * tauvm; vism_pancreas <- clup_pancreas * tauism
-    vvm_thymus <- clup_thymus * tauvm; vism_thymus <- clup_thymus * tauism
-    vvm_spleen <- clup_spleen * tauvm; vism_spleen <- clup_spleen * tauism
-    vvm_other <- clup_other * tauvm; vism_other <- clup_other * tauism
+    vvm_lung <- clup_lung * mtt_membrane_vascular; vism_lung <- clup_lung * mtt_membrane_interstitial
+    vvm_liver <- clup_liver * mtt_membrane_vascular; vism_liver <- clup_liver * mtt_membrane_interstitial
+    vvm_heart <- clup_heart * mtt_membrane_vascular; vism_heart <- clup_heart * mtt_membrane_interstitial
+    vvm_muscle <- clup_muscle * mtt_membrane_vascular; vism_muscle <- clup_muscle * mtt_membrane_interstitial
+    vvm_skin <- clup_skin * mtt_membrane_vascular; vism_skin <- clup_skin * mtt_membrane_interstitial
+    vvm_adipose <- clup_adipose * mtt_membrane_vascular; vism_adipose <- clup_adipose * mtt_membrane_interstitial
+    vvm_bone <- clup_bone * mtt_membrane_vascular; vism_bone <- clup_bone * mtt_membrane_interstitial
+    vvm_brain <- clup_brain * mtt_membrane_vascular; vism_brain <- clup_brain * mtt_membrane_interstitial
+    vvm_kidney <- clup_kidney * mtt_membrane_vascular; vism_kidney <- clup_kidney * mtt_membrane_interstitial
+    vvm_small_intestine <- clup_small_intestine * mtt_membrane_vascular; vism_small_intestine <- clup_small_intestine * mtt_membrane_interstitial
+    vvm_large_intestine <- clup_large_intestine * mtt_membrane_vascular; vism_large_intestine <- clup_large_intestine * mtt_membrane_interstitial
+    vvm_pancreas <- clup_pancreas * mtt_membrane_vascular; vism_pancreas <- clup_pancreas * mtt_membrane_interstitial
+    vvm_thymus <- clup_thymus * mtt_membrane_vascular; vism_thymus <- clup_thymus * mtt_membrane_interstitial
+    vvm_spleen <- clup_spleen * mtt_membrane_vascular; vism_spleen <- clup_spleen * mtt_membrane_interstitial
+    vvm_other <- clup_other * mtt_membrane_vascular; vism_other <- clup_other * mtt_membrane_interstitial
 
     # ---------------- initial conditions ----------------
     # FcRn starts at its steady-state endosomal concentration in the three

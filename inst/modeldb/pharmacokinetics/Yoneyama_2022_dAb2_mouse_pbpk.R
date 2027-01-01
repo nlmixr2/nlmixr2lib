@@ -23,8 +23,6 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
   # 390.625 nmol/kg.
   paper_specific_parameters <- c(
     "ae_drug",
-    "sigvl_drug",
-    "sigvs_drug",
     "al_a0l_drug",
     "as_a0s_drug",
     "rl_pore",
@@ -33,8 +31,7 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
     "starling_dp",
     "lymph_flow_bone_marrow",
     "lymph_flow_spleen",
-    "l_other",
-    "sigis"
+    "l_other"
   )
 
   units <- list(time = "h", dosing = "nmol/kg", concentration = "nM")
@@ -79,8 +76,8 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
 
     # Two-pore parameters for 25.6 kDa dAb2 (S1 Text Table A, Eqs S15-S23)
     ae_drug     <- fixed(2.43);   label("Stokes-Einstein radius of 25.6 kDa dAb2 (nm)") # S1 Text Table A: ae = 2.43
-    sigvl_drug  <- fixed(0.0507); label("Large-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvL = 0.0507
-    sigvs_drug  <- fixed(0.695);  label("Small-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvS = 0.695
+    reflection_vascular_large_pore_drug  <- fixed(0.0507); label("Large-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvL = 0.0507
+    reflection_vascular_small_pore_drug  <- fixed(0.695);  label("Small-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvS = 0.695
     al_a0l_drug <- fixed(0.605);  label("Fractional accessible large-pore area for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: AL/A0L = 0.605
     as_a0s_drug <- fixed(0.0281); label("Fractional accessible small-pore area for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: AS/A0S = 0.0281
     rl_pore     <- fixed(22.85);  label("Endothelial large-pore radius (nm)") # S1 Text Table A (ref 2): rL = 22.85
@@ -107,7 +104,7 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
     lymph_flow_bone_marrow    <- fixed(0.010);    label("Mouse bone marrow lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_BM = 0.010
     lymph_flow_spleen    <- fixed(0.000024); label("Mouse spleen lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_SP = 0.000024
     l_other <- fixed(0.0516);   label("Mouse other tissue lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_Tis = 0.0516
-    sigis   <- fixed(0.2);      label("Lymphatic reflection coefficient across tissues (unitless)") # S1 Text Table B (ref 4): 0.2
+    reflection_lymph   <- fixed(0.2);      label("Lymphatic reflection coefficient across tissues (unitless)") # S1 Text Table B (ref 4): 0.2
 
     # Residual error (S1 Text Table A)
     propSd <- 0.39; label("Proportional residual error on mouse dAb2 plasma concentration (fraction)") # S1 Text Table A: Proportional error = 0.39
@@ -122,10 +119,10 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
                 (8 / (starling_dp * 133.322368)) * 1e27
     xpl      <- c_tp * (1 / ae_drug) * al_a0l_drug * (f_hydraulic_conductance_large_pore / (rl_pore * rl_pore))
     xps      <- c_tp * (1 / ae_drug) * as_a0s_drug * (f_hydraulic_conductance_small_pore / (rs_pore * rs_pore))
-    pel      <- (f_hydraulic_conductance_large_pore + xj_iso) * (1 - sigvl_drug) / xpl
-    pes      <- (f_hydraulic_conductance_small_pore - xj_iso) * (1 - sigvs_drug) / xps
+    pel      <- (f_hydraulic_conductance_large_pore + xj_iso) * (1 - reflection_vascular_large_pore_drug) / xpl
+    pes      <- (f_hydraulic_conductance_small_pore - xj_iso) * (1 - reflection_vascular_small_pore_drug) / xps
     psgen    <- (xpl * pel) / (exp(pel) - 1) + (xps * pes) / (exp(pes) - 1)
-    jgen     <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * sigvl_drug - (f_hydraulic_conductance_small_pore - xj_iso) * sigvs_drug
+    jgen     <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * reflection_vascular_large_pore_drug - (f_hydraulic_conductance_small_pore - xj_iso) * reflection_vascular_small_pore_drug
 
     l_ln     <- lymph_flow_bone_marrow + lymph_flow_spleen + l_other
     qp_bm    <- (q_bone_marrow    * lymph_flow_bone_marrow    * (psgen + jgen)) / ((q_bone_marrow    - lymph_flow_bone_marrow)    + lymph_flow_bone_marrow    * (psgen + jgen))
@@ -146,11 +143,11 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
                         (qp_bm * c_bl - qml_bm * c_bm) -
                         (qp_sp * c_bl - qml_sp * c_sp) -
                         (qp_other * c_bl - qml_oth * c_other)
-    d/dt(bonemarrow) <- (qp_bm * c_bl - qml_bm * c_bm) - lymph_flow_bone_marrow * (1 - sigis) * c_bm
-    d/dt(spleen)     <- (qp_sp * c_bl - qml_sp * c_sp) - lymph_flow_spleen * (1 - sigis) * c_sp
-    d/dt(other)      <- (qp_other * c_bl - qml_oth * c_other) - l_other * (1 - sigis) * c_other
-    d/dt(lymph)      <- lymph_flow_bone_marrow * (1 - sigis) * c_bm + lymph_flow_spleen * (1 - sigis) * c_sp +
-                        l_other * (1 - sigis) * c_other - l_ln * c_ln
+    d/dt(bonemarrow) <- (qp_bm * c_bl - qml_bm * c_bm) - lymph_flow_bone_marrow * (1 - reflection_lymph) * c_bm
+    d/dt(spleen)     <- (qp_sp * c_bl - qml_sp * c_sp) - lymph_flow_spleen * (1 - reflection_lymph) * c_sp
+    d/dt(other)      <- (qp_other * c_bl - qml_oth * c_other) - l_other * (1 - reflection_lymph) * c_other
+    d/dt(lymph)      <- lymph_flow_bone_marrow * (1 - reflection_lymph) * c_bm + lymph_flow_spleen * (1 - reflection_lymph) * c_sp +
+                        l_other * (1 - reflection_lymph) * c_other - l_ln * c_ln
 
     # Total tissue concentrations (S1 Text Eq S24, Fig 3B)
     Ctot_bm <- (c_bl * v_bmv + c_bm * v_bone_marrow) / v_totbm

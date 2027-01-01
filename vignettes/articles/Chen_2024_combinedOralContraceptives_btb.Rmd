@@ -140,9 +140,9 @@ tibble::tribble(
   "EE-dose exponent on B",          getpar("cov_dose_ee_ug_b"),                  "-2.45",    "Table 2, 'EE dose on B'",
   "Progestin-dose exponent on alpha", getpar("cov_dose_progestin_umol_alpha"),   "0.576",    "Table 2, 'Progestin dose by MW on alpha'",
   "ISV-A (log-scale variance)",     getpar("eta_isv_a"),                       "0.824",    "Table 2, random effects",
-  "ISV-alpha (log-scale variance)", getpar("eta_isv_alpha"),                   "0.959",    "Table 2, random effects",
+  "ISV-alpha (log-scale variance)", getpar("eta_isv_kdecay_fast_btb"),                   "0.959",    "Table 2, random effects",
   "ISV-B (log-scale variance)",     getpar("eta_isv_b"),                       "0.223",    "Table 2, random effects",
-  "ISV-beta (log-scale variance)",  getpar("eta_isv_beta"),                    "0.138",    "Table 2, random effects",
+  "ISV-beta (log-scale variance)",  getpar("eta_isv_kdecay_slow_btb"),                    "0.138",    "Table 2, random effects",
   "Unit-arm residual SD",           getpar("addSd"),                           "sqrt(0.0410) = 0.2025", "Table 2, RUV"
 ) |>
   dplyr::mutate(Encoded = signif(Encoded, 5)) |>
@@ -322,9 +322,9 @@ SD would understate the spread of $A$ across studies by a wide margin.
 isv <- tibble::tribble(
   ~term,       ~name,             ~published_cv,
   "ISV-A",     "eta_isv_a",       113.0,
-  "ISV-alpha", "eta_isv_alpha",   127.0,
+  "ISV-alpha", "eta_isv_kdecay_fast_btb",   127.0,
   "ISV-B",     "eta_isv_b",        49.9,
-  "ISV-beta",  "eta_isv_beta",     38.5
+  "ISV-beta",  "eta_isv_kdecay_slow_btb",     38.5
 ) |>
   dplyr::mutate(
     variance   = vapply(name, getpar, numeric(1)),

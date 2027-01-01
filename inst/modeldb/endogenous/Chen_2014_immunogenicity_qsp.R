@@ -192,7 +192,7 @@ Chen_2014_immunogenicity_qsp <- function() {
     # 5) ADA (antibody) disposition (paper section 5)
     kprod_ab  <- fixed(8.64e8);     label("Ab secretion rate per plasma cell (molecules/(cell*day))") # Table S2 (Auner / Hibi refs 28-29)
     kel_ab   <- fixed(0.0301);     label("Free Ab elimination rate (1/day)")                         # Table S2 (Castiglione 2005 ref 26)
-    kel_cmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate; (paper notes as Ag-specific; set equal to betaAb here as the neutral default) (1/day)")# paper 'Ag-specific'; see vignette Errata
+    kel_cmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate; (paper notes as Ag-specific; set equal to kel_ab here as the neutral default) (1/day)")# paper 'Ag-specific'; see vignette Errata
 
     # 6) Antigen (therapeutic protein) PK (paper section 6, 1-compartment reduction of the extended 2-cpt model)
     kel_ag    <- fixed(log(2) / 2); label("Antigen plasma elimination rate; from paper t1/2 = 2 days (1/day)")# paper Methods (hypothetical Ag t1/2 = 2 days)
