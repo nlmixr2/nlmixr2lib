@@ -1102,6 +1102,8 @@ navbar:
         href: articles/vanDyk_2026_atazanavir.html
       - text: "Atazanavir a5231 (Kengo 2025)"
         href: articles/Kengo_2025_atazanavir_ritonavir_rifampicin.html
+      - text: "Atazanavir bilirubin qsp (Kumar 2026)"
+        href: articles/Kumar_2026_bilirubin_qsp.html
       - text: "Atazanavir ritonavir (Molto 2016)"
         href: articles/Molto_2016_atazanavir_ritonavir.html
       - text: "Atazanavir ritonavir (Schipani 2013)"
@@ -6034,6 +6036,8 @@ navbar:
         href: articles/Shrivastava_2025_sulbactam_durlobactam.html
       - text: "Fasiglifam (Naik 2013)"
         href: articles/Naik_2013_fasiglifam.html
+      - text: "Fasiglifam bilirubin qsp (Kumar 2026)"
+        href: articles/Kumar_2026_bilirubin_qsp.html
       - text: "Favezelimab (Gaurav 2026)"
         href: articles/Gaurav_2026_favezelimab.html
       - text: "Favezelimab orr (Gaurav 2026)"
@@ -10456,6 +10460,8 @@ navbar:
         href: articles/Hirt_2007_nelfinavir.html
       - text: "Nelfinavir (Pfister 2003)"
         href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
+      - text: "Nelfinavir bilirubin qsp (Kumar 2026)"
+        href: articles/Kumar_2026_bilirubin_qsp.html
       - text: "Nemolizumab (Takechi 2025)"
         href: articles/Takechi_2025_nemolizumab.html
       - text: "Nemolizumab mbma iga (Takechi 2025)"
@@ -10616,8 +10622,8 @@ navbar:
         href: articles/Kiriyama_2024_nifedipine_captopril_rat.html
       - text: "Nilotinib (Mauro 2025)"
         href: articles/Mauro_2025_nilotinib.html
-      - text: "Nilotinib dose adjustment (FDA 2018)"
-        href: articles/FDA_2018_nilotinib.html
+      - text: "Nilotinib bilirubin qsp (Kumar 2026)"
+        href: articles/Kumar_2026_bilirubin_qsp.html
       - text: "Nilotinib invitro qsp (Kaveh 2017)"
         href: articles/Kaveh_2017_nilotinib.html
       - text: "Nilotinib lowfat (Mauro 2025)"

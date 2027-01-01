@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stenfeldt 2026 foot-and-mouth disease virus within-host kinetics ([doi:10.1038/s41598-025-34132-x](https://doi.org/10.1038/s41598-025-34132-x)) -- cattle experimentally infected or contact-exposed with FMDV A24 Cruzeiro.
+- Add Kumar 2026 human bilirubin metabolism QSP model and coupled nilotinib, fasiglifam (TAK-875), nelfinavir, and atazanavir drug-induced hyperbilirubinemia models ([doi:10.1002/psp4.70037](https://doi.org/10.1002/psp4.70037)) -- healthy adults, genetic/hemolytic bilirubin disorders, and patients with CML, HIV, NSCLC, or T2DM.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

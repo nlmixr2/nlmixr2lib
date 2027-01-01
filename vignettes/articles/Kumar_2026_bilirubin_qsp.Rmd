@@ -1,0 +1,728 @@
+---
+title: "Drug-induced hyperbilirubinemia mechanistic QSP model (Kumar 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Drug-induced hyperbilirubinemia mechanistic QSP model (Kumar 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kumar_2026_bilirubin_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kumar_2026_bilirubin_qsp"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2026;15(3):e70037](https://doi.org/10.1002/psp4.70037) (PMID: 41734150; PMCID: PMC12931630)
+
+Kumar et al. (2026) developed a deterministic four-compartment ordinary
+differential equation (ODE) mechanistic quantitative systems pharmacology (QSP)
+model of human bilirubin homeostasis (plasma, liver, bile, and intestine; 16
+ODE states) and coupled it with published pharmacokinetic (PK) models for four
+drugs that inhibit hepatic bilirubin enzymes and transporters (UGT1A1, OATP1B1,
+and MRP2). Following the authors' structure, this paper contributes five
+models in `nlmixr2lib`:
+
+1. `Kumar_2026_bilirubin_qsp` (`inst/modeldb/endogenous/`) -- core 16-state
+   endogenous human bilirubin metabolism QSP model supporting genetic
+   polymorphisms (UGT1A1, OATP1B1, MRP2), hemolysis, and albumin-binding
+   perturbations (Table 1, Figures 2--3).
+2. `Kumar_2026_nilotinib_bilirubin_qsp` (`inst/modeldb/specificDrugs/`) --
+   two-compartment saturable-absorption oral nilotinib PK coupled to the
+   bilirubin network via UGT1A1 and OATP1B1 inhibition (Figure 4).
+3. `Kumar_2026_fasiglifam_bilirubin_qsp` (`inst/modeldb/specificDrugs/`) --
+   two-compartment oral fasiglifam (TAK-875) PK coupled to the bilirubin
+   network via OATP1B1 and MRP2 inhibition with hepatic free-concentration
+   accumulation scaling (Figures 5C and 6).
+4. `Kumar_2026_nelfinavir_bilirubin_qsp` (`inst/modeldb/specificDrugs/`) --
+   one-compartment oral nelfinavir parent-plus-M8 metabolite PK coupled to the
+   bilirubin network via UGT1A1, OATP1B1, and MRP2 inhibition (Figure 5A).
+5. `Kumar_2026_atazanavir_bilirubin_qsp` (`inst/modeldb/specificDrugs/`) --
+   one-compartment oral atazanavir PK coupled to the bilirubin network via
+   UGT1A1 and OATP1B1 inhibition (Figure 5B).
+
+# Population and biological context
+
+The mechanistic bilirubin model represents a typical adult human parameterized
+via flux balance analysis (FBA) from physiological compartment volumes (3 L
+plasma, 1.69 L liver, 0.169 L bile, 0.05 L intestinal fluid), total daily
+bilirubin turnover of 250 mg/day (0.004949 umol/s; 80% extrahepatic, 20%
+hepatic), literature plasma albumin (600 uM) and hepatic ligandin (70 uM)
+binding kinetics, in vitro enzyme and transporter Michaelis constants (`Km`),
+and healthy-control bilirubin concentrations across plasma, liver, and bile
+(Table 1 and Table S1 of Kumar et al. 2026).
+
+Model validation spanned four human clinical states -- healthy controls,
+hemolytic disorders (2.5-fold increased extrahepatic UCB synthesis), Gilbert
+syndrome (30%--70% reduction in UGT1A1 activity), and Dubin-Johnson syndrome
+(loss of canalicular MRP2 activity) -- as well as drug-induced
+hyperbilirubinemia evaluations in patients with chronic myelogenous leukemia
+(nilotinib), HIV or non-small cell lung cancer (nelfinavir), HIV (atazanavir),
+and type 2 diabetes mellitus (fasiglifam / TAK-875).
+
+The programmatic population metadata for the core model can be inspected via:
+
+```{r population-meta}
+ui_bili <- rxode2::rxode(readModelDb("Kumar_2026_bilirubin_qsp"))
+str(ui_bili$population)
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/`. The tables below consolidate the structural parameters,
+drug-specific PK/inhibition parameters, and a complete dimensional analysis of
+the ODE fluxes.
+
+## Core bilirubin QSP parameters
+
+```{r source-trace-bili, echo = FALSE}
+trace_bili <- tibble::tribble(
+  ~Parameter, ~Value, ~Units, ~Source,
+  "lksyn_ucb_plasma", "0.003959", "umol/s", "Table S1, File S1 Rxn 1 (80% of 250 mg/day)",
+  "lksyn_ucb_liver", "0.00099", "umol/s", "Table S1, File S1 Rxn 24 (20% of 250 mg/day)",
+  "lv_plasma", "3", "L", "Table S1 (Davies & Morris 1993)",
+  "lv_liver", "1.69", "L", "Table S1 (Davies & Morris 1993)",
+  "lv_bile", "0.169", "L", "Table S1 (assumed 1/10 liver volume)",
+  "lv_intestine", "0.05", "L", "Table S1, File S1 Rxn 21 (Schiller 2005)",
+  "lalbumin_plasma", "600", "uM", "Table S1 (Raoufinia 2016)",
+  "lligandin_liver", "70", "uM", "Table S1 (Levitt & Levitt 2014)",
+  "lkon_albumin_ucb / lkoff_albumin_ucb", "0.795 / 0.0088", "1/(uM*s) / 1/s", "Table S1, File S1 Rxns 2-3 (Svenson 1974)",
+  "lkon_ligandin_ucb / lkoff_ligandin_ucb", "1.25 / 4.136", "1/(uM*s) / 1/s", "Table S1, File S1 Rxns 15-16 (Simons & Jagt 1980)",
+  "lkm_ucb_ugt1a1 / lkm_bmg_ugt1a1", "0.2 / 7", "uM", "Table S1, File S1 Rxns 11, 13 (Zhou 2010)",
+  "lki_bmg_ugt1a1 / lki_bdg_ugt1a1", "10.5 / 15", "uM", "Table S1, File S1 Rxn 13 (Crawford 1992)",
+  "lvmax_ucb_ugt1a1 / lvmax_bmg_ugt1a1", "0.0217 / 0.156", "umol/s", "Table S1 (FBA-computed; File S1 Rxn 11 for BMG)",
+  "lkdiff_ucb_plasma_liver / _liver_plasma", "0.645 / 0.645", "L/s (printed 1/s)", "Table S1, File S1 Rxn 12 (see Dimensional Analysis)",
+  "lkm_ucb_oatp1b1", "0.008", "uM", "Table S1, File S1 Rxns 22-23 (Cvorovic 2017)",
+  "lvmax_ucb_oatp1b1 / lvmax_ucb_nonoatp", "1.23 / 1.23", "umol/s", "Table S1, File S1 Rxns 22-23",
+  "lkm_bmg_mrp2 / lkm_bdg_mrp2", "0.7 / 0.9", "uM", "Table S1, File S1 Rxns 6, 10 (Kamisako 1999)",
+  "lvmax_bmg_mrp2 / lvmax_bdg_mrp2", "0.318 / 0.501", "umol/s", "Table S1, File S1 Rxns 6, 10",
+  "lkm_bmg_mrp3 / lkm_bdg_mrp3", "0.9 / 0.7", "uM", "Table S1 literal values (see Assumptions)",
+  "lvmax_bmg_mrp3 / lvmax_bdg_mrp3", "0.0391 / 0.00609", "umol/s", "Table S1, File S1 Rxns 7, 26",
+  "lkm_bmg_oatp1b1 / lkm_bdg_oatp1b1", "0.1 / 0.28", "uM", "Table S1, File S1 Rxns 8, 28 (Keppler 2014)",
+  "lkm_bmg_oatp1b3 / lkm_bdg_oatp1b3", "0.5 / 0.5", "uM", "File S1 Rxns 27, 32",
+  "lvmax_bmg_oatp1b1 / lvmax_bmg_oatp1b3", "0.00698 / 0.00496", "umol/s", "Table S1, File S1 Rxns 27-28",
+  "lvmax_bdg_oatp1b1 / lvmax_bdg_oatp1b3", "0.00781 / 0.0111", "umol/s", "Table S1, File S1 Rxns 8, 32",
+  "lk_ucb_liver_bile / lk_ucb_bile_intestine", "0.001353422 / 0.000316025", "1/s", "File S1 Rxns 18, 25; Table S1",
+  "lk_bmg_bile_intestine / lk_bdg_bile_intestine", "3.61172e-5 / 3.61172e-5", "1/s", "File S1 Rxns 5, 30; Table S1",
+  "lkdeconj_bdg_bmg / lkdeconj_bmg_ucb", "0.0735 / 0.106", "1/s", "Table S1, File S1 Rxns 4, 31",
+  "lk_ucb_ehc / lkconv_ucb_urobilinogen", "0.0001611 / 0.00144955", "1/s", "File S1 Rxns 17, 21; Table S1 (10% EHC split)",
+  "lkfeces_urobilinogen", "0.00299", "1/s", "Table S1, File S1 Rxn 14",
+  "lkrenal_bmg / lkrenal_bdg", "4.45e-5 / 1.79e-5", "1/s", "Table S1, File S1 Rxns 9, 29",
+  "lk_cfs / cfs_homeo", "0.117380877 / 1", "1/s / unitless", "File S1 Rxns 7, 19, 20, 26; Table S1"
+)
+knitr::kable(trace_bili, caption = "Source trace for the core human bilirubin QSP model parameters.")
+```
+
+## Drug PK and inhibition parameters
+
+```{r source-trace-drugs, echo = FALSE}
+trace_drugs <- tibble::tribble(
+  ~Drug, ~PK_parameters, ~Inhibition_and_fu, ~Source,
+  "Nilotinib", "Vc = 14.96 L, Vp = 27.6 L, Vgut = 1 L, Vmax_ka = 0.0087528 uM/s, Km_ka = 12.5 uM, Fa = 0.3, kfeces = 1.684e-4 1/s, k12 = 1.689e-4 1/s, k21 = 5.347e-4 1/s, kel = 1.375e-5 1/s (MW 530 g/mol)", "fu = 0.02; IC50 UGT1A1 = 0.19 uM, OATP1B1 = 2.78 uM", "File S1, Tables S2, S6, S7, Fig S1",
+  "Fasiglifam (TAK-875)", "Vc = 14.96 L, Vp = 27.6 L, ka = 2.08e-4 1/s, Fa = 0.8, kfeces = 0.693/(0.8*3600) = 2.406e-4 1/s, k12 = k21 = 1.55e-5 1/s, kel = 4.81e-6 1/s (MW 534 g/mol)", "fu = 0.01 (1 in Fig 6); IC50 OATP1B1 = 2.28 uM, MRP2 = 2.41 uM", "File S1, Tables S3, S6, S7, Fig S2",
+  "Nelfinavir (+ M8)", "Vc = 309 L, Vc_m8 = 866 L, ka = 1.103e-4 1/s, kmet = 1.806e-5 1/s, kel = 3.438e-5 1/s, kel_m8 = 5.347e-4 1/s (MW 567.78 g/mol)", "fu = 0.02; IC50 UGT1A1 = 4 uM, OATP1B1 = 2 uM, MRP2 = 100 uM", "File S1, Tables S4, S6, S7, Fig S3",
+  "Atazanavir", "Vc = 74 L, ka = 2.083e-4 1/s, kel = 2.348e-5 1/s (MW 704.856 g/mol)", "fu = 0.14; IC50 UGT1A1 = 1.19 uM, OATP1B1 = 1.13 uM", "File S1, Tables S5, S6, S7, Fig S4"
+)
+trace_drugs |>
+  dplyr::rename(
+    "PK parameters" = PK_parameters,
+    "Inhibition IC50 and fu" = Inhibition_and_fu
+  ) |>
+  knitr::kable(caption = "Source trace for the four drug PK and transporter/enzyme inhibition sub-models.")
+```
+
+## Dimensional analysis
+
+Every bilirubin state represents a concentration in `uM` (= `umol/L`), except
+`cfs_liver` (unitless). Every flux term in the ODE right-hand sides has units
+of `umol/s`, and dividing by compartment volume (`L`) yields `d(state)/dt` in
+`uM/s`. Every drug PK compartment holds an amount in `umol`, so `Cc = central / vc`
+has units of `uM`.
+
+```{r dimensional-analysis, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~Flux_family, ~Expression, ~Factor_units, ~Result_units,
+  "Zero-order UCB synthesis", "hemolysis_activity * ksyn_ucb_plasma", "1 * (umol/s)", "umol/s",
+  "Protein association", "kon * [UCB] * [Protein] * V", "(1/(uM*s)) * uM * uM * L", "umol/s",
+  "Protein dissociation", "koff * [Complex] * V", "(1/s) * uM * L", "umol/s",
+  "Sinusoidal diffusion", "kdiff_p2l * [UCB_p] - kdiff_l2p * [UCB_l]", "(L/s) * uM (see note)", "umol/s",
+  "Saturable transport / UGT", "act * Vmax * [S] / (Km + [S])", "1 * (umol/s) * uM / uM", "umol/s",
+  "First-order transfer / renal / fecal", "k * [S] * V", "(1/s) * uM * L", "umol/s",
+  "CFS turnover", "k_cfs * (1 - mrp2_eff * cfs) * v_liver / v_liver", "(1/s) * 1", "1/s",
+  "Bilirubin ODE state", "d([S])/dt = sum(J) / V", "(umol/s) / L", "uM/s",
+  "Drug PK ODE state", "d(A)/dt = +/- k * A", "(1/s) * umol", "umol/s",
+  "Drug inhibition factor", "1 / (1 + Cc * fu * kp / Ki)", "1 / (1 + uM / uM)", "unitless"
+)
+dim_tbl |>
+  dplyr::rename(
+    "Flux / ODE family" = Flux_family,
+    "Factor units" = Factor_units,
+    "Result units" = Result_units
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of every flux and ODE family in the Kumar 2026 models.")
+```
+
+Note on sinusoidal diffusion: Table S1 prints the unit of `Kf = Kr = 0.645` as
+`1/sec`, whereas File S1 Reaction 12 writes
+`UCB_Diffusion_flux = Kf * UCB_Plasma - Kr * UCB_Liver` without a volume factor
+and adds it directly to `umol/s` fluxes inside `(1 / VPlasma) * (...)`. The
+equation therefore treats `0.645` dimensionally as a permeability-surface area
+product in `L/s`; the packaged models preserve the published equation exactly.
+
+# Endogenous model validation
+
+## 1. Steady-state hold and Table 1 comparison
+
+Solving `Kumar_2026_bilirubin_qsp` for 30 days (`2,592,000 s`) with no
+perturbation confirms that all 16 states remain stationary at baseline.
+
+```{r steady-state-hold}
+mod_bili <- readModelDb("Kumar_2026_bilirubin_qsp")
+ev_ss <- rxode2::et(seq(0, 30 * 86400, by = 86400))
+sim_ss <- rxode2::rxSolve(
+  mod_bili,
+  events = ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_ss$TB))
+ss_drift <- max(
+  abs(sim_ss$TUCB / sim_ss$TUCB[1] - 1),
+  abs(sim_ss$TCB / sim_ss$TCB[1] - 1),
+  abs(sim_ss$ucb_bile / sim_ss$ucb_bile[1] - 1),
+  abs(sim_ss$bmg_bile / sim_ss$bmg_bile[1] - 1),
+  abs(sim_ss$bdg_bile / sim_ss$bdg_bile[1] - 1)
+)
+stopifnot(ss_drift < 1e-4)
+
+ss_end <- sim_ss[nrow(sim_ss), ]
+tab1_ctrl <- tibble::tribble(
+  ~Metabolite, ~Simulated_uM, ~Paper_sim_uM, ~Observed_uM,
+  "Blood UCB (TUCB)", ss_end$TUCB, 6.8, "6.79 +/- 2.62",
+  "Liver UCB (total)", ss_end$UCB_liver_total, 1.0, "NA",
+  "Bile UCB", ss_end$ucb_bile, 3.0, "~3",
+  "Blood BMG", ss_end$bmg_plasma, 0.10, "0.1 +/- 0.04",
+  "Liver BMG", ss_end$bmg_liver, 0.20, "NA",
+  "Bile BMG", ss_end$bmg_bile, 150, "~160",
+  "Blood BDG", ss_end$bdg_plasma, 0.12, "0.12 +/- 0.06",
+  "Liver BDG", ss_end$bdg_liver, 0.80, "NA",
+  "Bile BDG", ss_end$bdg_bile, 730, "~750",
+  "Blood TCB (BMG + BDG)", ss_end$TCB, 0.22, "0.22"
+)
+
+tab1_ctrl |>
+  dplyr::mutate(Simulated_uM = signif(Simulated_uM, 4)) |>
+  dplyr::rename(
+    "Model simulation (uM)" = Simulated_uM,
+    "Kumar 2026 Table 1 (uM)" = Paper_sim_uM,
+    "Observed (uM)" = Observed_uM
+  ) |>
+  knitr::kable(caption = "Healthy control steady-state concentrations compared against Table 1 of Kumar et al. (2026). Maximum relative drift over 30 days: < 1e-4.")
+```
+
+Bile UCB (`3.00 uM`), blood/liver/bile BMG (`0.095`, `0.203`, `150.9 uM`),
+blood/liver/bile BDG (`0.124`, `0.797`, `720.3 uM`), and total conjugated
+bilirubin (`0.219 uM`) match Table 1 within 1%--5%. Blood UCB (`8.92 uM`) and
+total liver UCB (`1.55 uM`) sit slightly above Table 1 (`6.8` and `1.0 uM`,
+though blood UCB remains within one standard deviation of the clinical observed
+`6.79 +/- 2.62 uM`); see Assumptions and deviations for the underlying flux
+balance.
+
+## 2. Perturbation recovery
+
+Displacing all 15 bilirubin state concentrations simultaneously to `0.5x` or
+`2.0x` their steady-state values confirms that the system relaxes smoothly back
+to the unique healthy equilibrium.
+
+```{r perturbation-recovery}
+state_names <- c(
+  "ucb_plasma", "albumin_ucb_plasma", "ucb_liver", "ligandin_ucb_liver",
+  "ucb_bile", "ucb_intestine", "bmg_plasma", "bmg_liver", "bmg_bile",
+  "bmg_intestine", "bdg_plasma", "bdg_liver", "bdg_bile", "bdg_intestine",
+  "urobilinogen_intestine"
+)
+base_inits <- unlist(ss_end[state_names])
+ev_rec <- rxode2::et(seq(0, 7 * 86400, by = 3600))
+
+solve_pert <- function(mult, label) {
+  inits <- c(base_inits * mult, cfs_liver = 1)
+  rxode2::rxSolve(
+    mod_bili, events = ev_rec, inits = inits,
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(scenario = label, time_day = time / 86400)
+}
+
+sim_rec <- dplyr::bind_rows(
+  solve_pert(0.5, "0.5x baseline"),
+  solve_pert(1.0, "1.0x baseline"),
+  solve_pert(2.0, "2.0x baseline")
+)
+stopifnot(!anyNA(sim_rec$TUCB), !anyNA(sim_rec$TCB))
+
+rec_end <- sim_rec |>
+  dplyr::filter(time == max(time))
+stopifnot(
+  max(abs(rec_end$TUCB / ss_end$TUCB - 1)) < 1e-3,
+  max(abs(rec_end$TCB / ss_end$TCB - 1)) < 1e-3
+)
+
+sim_rec |>
+  dplyr::select(time_day, scenario, TUCB, TCB) |>
+  tidyr::pivot_longer(cols = c(TUCB, TCB), names_to = "analyte", values_to = "conc_uM") |>
+  ggplot(aes(x = time_day, y = conc_uM, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Plasma concentration (uM)",
+    colour = "Initial condition",
+    title = "Perturbation recovery of plasma TUCB and TCB",
+    caption = "Displacing all bilirubin pools to 0.5x or 2.0x steady state converges back to baseline within 7 days."
+  ) +
+  theme_bw()
+```
+
+## 3. Mass-balance and flux check
+
+At healthy steady state, total synthesis (`0.003959 + 0.00099 = 0.004949 umol/s`,
+equivalent to `250.0 mg/day` at MW `584.66 g/mol`) must equal total systemic
+elimination (intestinal fecal urobilinogen loss plus renal BMG and BDG
+secretion), and intestinal EHC must carry `10.0%` of intestinal UCB turnover.
+
+```{r mass-balance}
+j_syn_tot <- 0.003959 + 0.00099
+j_bmg_ren <- 4.45e-5 * ss_end$bmg_plasma * 3.0
+j_bdg_ren <- 1.79e-5 * ss_end$bdg_plasma * 3.0
+j_urob_fec <- 2.99e-3 * ss_end$urobilinogen_intestine * 0.05
+j_ucb_ehc <- 0.0001611 * ss_end$ucb_intestine * 0.05
+j_ucb_urob <- 0.00144955 * ss_end$ucb_intestine * 0.05
+
+ehc_frac <- j_ucb_ehc / (j_ucb_ehc + j_ucb_urob)
+renal_frac <- (j_bmg_ren + j_bdg_ren) / (j_urob_fec + j_bmg_ren + j_bdg_ren)
+mass_err <- abs((j_urob_fec + j_bmg_ren + j_bdg_ren) / j_syn_tot - 1)
+
+stopifnot(mass_err < 1e-4, abs(ehc_frac - 0.10) < 1e-3, renal_frac < 0.01)
+
+flux_tbl <- tibble::tribble(
+  ~Quantity, ~Value, ~Target_constraint,
+  "Total bilirubin synthesis (umol/s)", signif(j_syn_tot, 5), "0.004949 umol/s (250 mg/day)",
+  "Fecal urobilinogen elimination (umol/s)", signif(j_urob_fec, 5), ">99% of elimination",
+  "Renal BMG + BDG elimination (umol/s)", signif(j_bmg_ren + j_bdg_ren, 5), "<1% of elimination",
+  "Total elimination / total synthesis", signif((j_urob_fec + j_bmg_ren + j_bdg_ren) / j_syn_tot, 6), "1.00000",
+  "Enterohepatic circulation fraction", signif(ehc_frac, 4), "0.10 (Table S1 FBA constraint)",
+  "Renal elimination fraction", signif(renal_frac, 4), "<0.01 (Table S1 FBA constraint)"
+)
+flux_tbl |>
+  dplyr::rename("Target / FBA constraint" = Target_constraint) |>
+  knitr::kable(caption = "Steady-state mass-balance and FBA constraint verification.")
+```
+
+# Replication of published figures and tables
+
+## Genetic and hemolytic pathologies (Table 1)
+
+```{r table1-pathologies}
+ev_long <- rxode2::et(c(0, 30 * 86400))
+solve_state <- function(pars) {
+  s <- rxode2::rxSolve(
+    mod_bili, events = ev_long, params = pars,
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |> as.data.frame()
+  stopifnot(!anyNA(s$TB))
+  s[nrow(s), ]
+}
+
+s_hemo <- solve_state(c(hemolysis_activity = 2.5))
+s_gs70 <- solve_state(c(ugt1a1_activity = 0.7))
+s_gs30 <- solve_state(c(ugt1a1_activity = 0.3))
+s_dj   <- solve_state(c(mrp2_activity = 1e-4))
+
+path_tbl <- tibble::tribble(
+  ~Condition, ~Perturbation, ~Sim_TUCB_uM, ~Paper_TUCB_uM, ~Sim_TCB_uM, ~Paper_TCB_uM,
+  "Control", "Baseline", ss_end$TUCB, "6.8", ss_end$TCB, "0.22",
+  "Hemolytic disorder", "hemolysis_activity = 2.5", s_hemo$TUCB, "24.5 (obs 24.8 +/- 10.7)", s_hemo$TCB, "NA",
+  "Gilbert syndrome (30% loss)", "ugt1a1_activity = 0.7", s_gs70$TUCB, "14-42 (obs 31 +/- 10.2)", s_gs70$TCB, "0.24-0.4",
+  "Gilbert syndrome (70% loss)", "ugt1a1_activity = 0.3", s_gs30$TUCB, "14-42 (obs 31 +/- 10.2)", s_gs30$TCB, "0.24-0.4",
+  "Dubin-Johnson syndrome", "mrp2_activity = 1e-4", s_dj$TUCB, "35 (obs 28)", s_dj$TCB, "40 (obs 34-85)"
+)
+path_tbl |>
+  dplyr::mutate(
+    Sim_TUCB_uM = signif(Sim_TUCB_uM, 3),
+    Sim_TCB_uM = signif(Sim_TCB_uM, 3)
+  ) |>
+  dplyr::rename(
+    "Simulated TUCB (uM)" = Sim_TUCB_uM,
+    "Table 1 TUCB (uM)" = Paper_TUCB_uM,
+    "Simulated TCB (uM)" = Sim_TCB_uM,
+    "Table 1 TCB (uM)" = Paper_TCB_uM
+  ) |>
+  knitr::kable(caption = "Pathology steady-state predictions compared against Table 1 of Kumar et al. (2026).")
+```
+
+## Figure 2: Albumin KD modulation and OATP1B1 polymorphism
+
+Figure 2A of Kumar et al. (2026) demonstrates that varying albumin-bilirubin
+`KD` (via `koff_albumin_ucb * kd_albumin_mult`) alters total bound UCB
+inversely (10-fold higher at `0.1x KD`, 50% lower at `2x KD`) while leaving
+steady-state free UCB (`FUCB`) invariant. Figure 2B evaluates OATP1B1 activity
+reduction from 100% down to 10%.
+
+```{r figure-2}
+# Figure 2A: KD modulation
+kd_grid <- c(0.1, 0.25, 0.5, 1.0, 2.0)
+fig2a <- dplyr::bind_rows(lapply(kd_grid, function(m) {
+  r <- solve_state(c(kd_albumin_mult = m))
+  tibble::tibble(
+    kd_mult = m,
+    TUCB_fold = r$TUCB / ss_end$TUCB,
+    FUCB_fold = r$FUCB / ss_end$FUCB
+  )
+}))
+stopifnot(
+  max(abs(fig2a$FUCB_fold - 1)) < 1e-3,
+  abs(fig2a$TUCB_fold[fig2a$kd_mult == 0.1] - 10) < 0.05,
+  abs(fig2a$TUCB_fold[fig2a$kd_mult == 2.0] - 0.5) < 0.01
+)
+
+# Figure 2B: OATP1B1 activity reduction (10% to 100%)
+oatp_grid <- seq(0.1, 1.0, by = 0.1)
+fig2b <- dplyr::bind_rows(lapply(oatp_grid, function(a) {
+  r <- solve_state(c(oatp1b1_activity = a))
+  tibble::tibble(
+    oatp_pct = a * 100,
+    TUCB_fold = r$TUCB / ss_end$TUCB,
+    TCB_fold = r$TCB / ss_end$TCB
+  )
+}))
+
+p2a <- fig2a |>
+  tidyr::pivot_longer(cols = c(TUCB_fold, FUCB_fold), names_to = "species", values_to = "fold") |>
+  ggplot(aes(x = kd_mult, y = fold, colour = species)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  labs(
+    x = "Albumin-UCB KD multiplier (fold of control)",
+    y = "Steady-state fold change",
+    colour = "Species",
+    title = "Figure 2A -- Effect of albumin-UCB KD on TUCB and FUCB",
+    caption = "Replicates Figure 2A of Kumar et al. (2026): FUCB stays invariant while TUCB scales as 1/KD."
+  ) +
+  theme_bw()
+
+p2b <- fig2b |>
+  tidyr::pivot_longer(cols = c(TUCB_fold, TCB_fold), names_to = "species", values_to = "fold") |>
+  ggplot(aes(x = oatp_pct, y = fold, colour = species)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_x_reverse() +
+  labs(
+    x = "OATP1B1 activity (% of healthy control)",
+    y = "Steady-state fold change",
+    colour = "Species",
+    title = "Figure 2B -- Effect of reduced OATP1B1 activity on TUCB and TCB",
+    caption = "Replicates Figure 2B of Kumar et al. (2026): 90% OATP1B1 reduction raises TUCB ~1.84x and TCB ~2.4x."
+  ) +
+  theme_bw()
+
+print(p2a)
+print(p2b)
+```
+
+## Figure 3: Sensitivity analysis of MRP2 and OATP1B1 across UGT1A1 levels
+
+```{r figure-3}
+fig3_cases <- tibble::tribble(
+  ~Scenario, ~ugt, ~oatp, ~mrp2, ~Paper_TUCB_fold, ~Paper_TCB_fold,
+  "100% UGT1A1, 1% OATP1B1", 1.0, 0.01, 1.0, 2.00, 2.56,
+  "100% UGT1A1, 1% MRP2", 1.0, 1.0, 0.01, 7.00, 110.4,
+  "50% UGT1A1, baseline", 0.5, 1.0, 1.0, 2.62, 1.69,
+  "50% UGT1A1, 1% OATP1B1", 0.5, 0.01, 1.0, 5.40, 4.32,
+  "50% UGT1A1, 1% MRP2", 0.5, 1.0, 0.01, 12.11, 187.46,
+  "1% UGT1A1, baseline", 0.01, 1.0, 1.0, 33.96, 0.75,
+  "1% UGT1A1, 1% OATP1B1", 0.01, 0.01, 1.0, 194.8, 1.89,
+  "1% UGT1A1, 1% MRP2", 0.01, 1.0, 0.01, 38.24, 36.31
+)
+
+fig3_res <- fig3_cases |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    res = list(solve_state(c(ugt1a1_activity = ugt, oatp1b1_activity = oatp, mrp2_activity = mrp2))),
+    Sim_TUCB_fold = res$TUCB / ss_end$TUCB,
+    Sim_TCB_fold = res$TCB / ss_end$TCB
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(-res, -ugt, -oatp, -mrp2)
+
+# Verify key quantitative matches at 100% and 50% UGT1A1
+stopifnot(
+  abs(fig3_res$Sim_TUCB_fold[fig3_res$Scenario == "100% UGT1A1, 1% OATP1B1"] / 2.00 - 1) < 0.05,
+  abs(fig3_res$Sim_TUCB_fold[fig3_res$Scenario == "50% UGT1A1, baseline"] / 2.62 - 1) < 0.05,
+  abs(fig3_res$Sim_TUCB_fold[fig3_res$Scenario == "50% UGT1A1, 1% OATP1B1"] / 5.40 - 1) < 0.05
+)
+
+fig3_res |>
+  dplyr::mutate(
+    Sim_TUCB_fold = round(Sim_TUCB_fold, 2),
+    Sim_TCB_fold = round(Sim_TCB_fold, 2)
+  ) |>
+  dplyr::rename(
+    "Simulated TUCB fold" = Sim_TUCB_fold,
+    "Figure 3 TUCB fold" = Paper_TUCB_fold,
+    "Simulated TCB fold" = Sim_TCB_fold,
+    "Figure 3 TCB fold" = Paper_TCB_fold
+  ) |>
+  knitr::kable(caption = "Comparison of steady-state sensitivity fold changes against Figure 3 of Kumar et al. (2026).")
+```
+
+At 100% and 50% UGT1A1 activity, TUCB fold changes match Figure 3 closely
+(2.01x vs 2.00x, 2.62x vs 2.62x, 5.44x vs 5.40x, 7.42x vs 7.00x, and 12.43x vs
+12.11x). At 1% UGT1A1, the published `Vmax = 0.0217 umol/s` imposes a hard
+conjugation ceiling (`0.01 * 0.0217 = 2.17e-4 umol/s`, 4% of synthesis),
+causing higher TUCB and lower TCB than plotted in Figure 3C/F; this documented
+deviation is discussed in Assumptions and deviations.
+
+## Figure 4: Nilotinib-induced hyperbilirubinemia
+
+We simulate `Kumar_2026_nilotinib_bilirubin_qsp` under the dose-adjustment
+sequence of Figure 4B in a CML patient carrying a UGT1A1 polymorphism
+(`ugt1a1_polymorphism = 0.55`, giving an untreated baseline TB near 20 uM):
+400 mg BID for 4 weeks, 300 mg QD for 4 weeks, and 400 mg QD for 1 week
+(MW = 530 g/mol).
+
+```{r figure-4}
+mod_nilo <- readModelDb("Kumar_2026_nilotinib_bilirubin_qsp")
+d400_nilo <- 400 / 530 * 1000
+d300_nilo <- 300 / 530 * 1000
+
+# 14-day pre-dose run-in lets the UGT1A1-mutant baseline equilibrate before Day 0 dosing
+t_pre <- 14 * 86400
+ev_nilo <- rxode2::et(time = t_pre, amt = d400_nilo, ii = 12 * 3600, until = t_pre + 28 * 86400 - 1, cmt = "depot") |>
+  rxode2::et(time = t_pre + 28 * 86400, amt = d300_nilo, ii = 24 * 3600, until = t_pre + 56 * 86400 - 1, cmt = "depot") |>
+  rxode2::et(time = t_pre + 56 * 86400, amt = d400_nilo, ii = 24 * 3600, until = t_pre + 63 * 86400 - 1, cmt = "depot") |>
+  rxode2::et(seq(0, t_pre + 63 * 86400, by = 6 * 3600), cmt = "central")
+
+sim_nilo <- rxode2::rxSolve(
+  mod_nilo,
+  events = ev_nilo,
+  params = c(ugt1a1_polymorphism = 0.55),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = (time - t_pre) / 86400) |>
+  dplyr::filter(day >= -2)
+
+stopifnot(!anyNA(sim_nilo$TB), !anyNA(sim_nilo$Cc))
+
+tb_bl <- mean(sim_nilo$TB[sim_nilo$day <= 0])
+tb_bid <- mean(sim_nilo$TB[sim_nilo$day >= 26 & sim_nilo$day <= 28])
+tb_300 <- mean(sim_nilo$TB[sim_nilo$day >= 54 & sim_nilo$day <= 56])
+tb_400 <- mean(sim_nilo$TB[sim_nilo$day >= 61 & sim_nilo$day <= 63])
+stopifnot(tb_bid > tb_300, tb_400 > tb_300, tb_bid > 2 * tb_bl)
+
+ggplot(sim_nilo, aes(x = day, y = TB)) +
+  geom_line(colour = "#1b6ca8", linewidth = 0.9) +
+  geom_vline(xintercept = c(0, 28, 56), linetype = "dashed", colour = "grey50") +
+  annotate("text", x = 14, y = max(sim_nilo$TB) * 0.95, label = "400 mg BID", size = 3.2) +
+  annotate("text", x = 42, y = max(sim_nilo$TB) * 0.95, label = "300 mg QD", size = 3.2) +
+  annotate("text", x = 59.5, y = max(sim_nilo$TB) * 0.95, label = "400 mg\nQD", size = 3.0) +
+  labs(
+    x = "Treatment day",
+    y = "Total blood bilirubin (uM)",
+    title = "Figure 4B -- Nilotinib dosing and UGT1A1 polymorphism",
+    caption = "Replicates Figure 4B of Kumar et al. (2026) across 400 mg BID (4 wk), 300 mg QD (4 wk), and 400 mg QD (1 wk)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Clinical dosing of nelfinavir, atazanavir, and fasiglifam (TAK-875)
+
+```{r figure-5}
+run_drug_regimen <- function(model_name, dose_mg, mw, ii_h, label, drug_name, params = NULL) {
+  mod <- readModelDb(model_name)
+  amt_umol <- dose_mg / mw * 1000
+  t_end <- 14 * 86400
+  ev <- rxode2::et(time = 0, amt = amt_umol, ii = ii_h * 3600, until = t_end - 1, cmt = "depot") |>
+    rxode2::et(seq(0, t_end, by = 6 * 3600), cmt = "central")
+  sim <- rxode2::rxSolve(
+    mod, events = ev, params = params,
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+  ) |> as.data.frame()
+  stopifnot(!anyNA(sim$TB), !anyNA(sim$Cc))
+  sim |>
+    dplyr::mutate(
+      day = time / 86400,
+      TB_fold = TB / TB[1],
+      TUCB_fold = TUCB / TUCB[1],
+      TCB_fold = TCB / TCB[1],
+      regimen = label,
+      drug = drug_name
+    )
+}
+
+sim_fig5 <- dplyr::bind_rows(
+  run_drug_regimen("Kumar_2026_nelfinavir_bilirubin_qsp", 750, 567.78, 8, "750 mg TID", "Nelfinavir"),
+  run_drug_regimen("Kumar_2026_nelfinavir_bilirubin_qsp", 1250, 567.78, 12, "1250 mg BID", "Nelfinavir"),
+  run_drug_regimen("Kumar_2026_atazanavir_bilirubin_qsp", 200, 704.856, 24, "200 mg QD", "Atazanavir"),
+  run_drug_regimen("Kumar_2026_atazanavir_bilirubin_qsp", 400, 704.856, 24, "400 mg QD", "Atazanavir"),
+  run_drug_regimen("Kumar_2026_atazanavir_bilirubin_qsp", 600, 704.856, 24, "600 mg QD", "Atazanavir"),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 25, 534, 24, "25 mg QD", "Fasiglifam (TAK-875)"),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "50 mg QD", "Fasiglifam (TAK-875)"),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 100, 534, 24, "100 mg QD", "Fasiglifam (TAK-875)")
+)
+
+fig5_sum <- sim_fig5 |>
+  dplyr::filter(day >= 13) |>
+  dplyr::group_by(drug, regimen) |>
+  dplyr::summarise(
+    mean_TB_fold = mean(TB_fold),
+    mean_TUCB_fold = mean(TUCB_fold),
+    mean_TCB_fold = mean(TCB_fold),
+    .groups = "drop"
+  )
+
+# Assertions matching paper qualitative & quantitative claims:
+# Nelfinavir and default-fu TAK-875 cause minimal TB elevation (<1.1x);
+# Atazanavir 600 mg QD raises TUCB ~2.5-2.8x.
+stopifnot(
+  all(fig5_sum$mean_TB_fold[fig5_sum$drug == "Nelfinavir"] < 1.15),
+  all(fig5_sum$mean_TB_fold[fig5_sum$drug == "Fasiglifam (TAK-875)"] < 1.15),
+  fig5_sum$mean_TUCB_fold[fig5_sum$regimen == "600 mg QD"] > 2.2,
+  fig5_sum$mean_TUCB_fold[fig5_sum$regimen == "600 mg QD"] < 3.2
+)
+
+ggplot(sim_fig5, aes(x = day, y = TB_fold, colour = regimen)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Treatment day",
+    y = "Total bilirubin (fold of baseline)",
+    colour = "Regimen",
+    title = "Figure 5 -- Drug-induced hyperbilirubinemia under clinical dosing",
+    caption = "Replicates Figure 5 of Kumar et al. (2026): nelfinavir and default-fu TAK-875 show minimal change; atazanavir elevates TUCB dose-dependently."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Fasiglifam (TAK-875) hepatic tissue-accumulation sensitivity
+
+Following Figure 6 of Kumar et al. (2026), we simulate fasiglifam 50 mg QD
+setting `fu = 1` (free hepatic concentration equal to total plasma
+concentration) and varying `kp_liver_free` across `1x`, `5x`, and `10x`.
+
+```{r figure-6}
+sim_fig6 <- dplyr::bind_rows(
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "1x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 1)),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "5x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 5)),
+  run_drug_regimen("Kumar_2026_fasiglifam_bilirubin_qsp", 50, 534, 24, "10x plasma", "TAK-875", params = c(fu = 1, kp_liver_free = 10))
+)
+
+fig6_sum <- sim_fig6 |>
+  dplyr::filter(day >= 13) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    TUCB_fold = mean(TUCB_fold),
+    TCB_fold = mean(TCB_fold),
+    .groups = "drop"
+  )
+
+stopifnot(
+  fig6_sum$TCB_fold[fig6_sum$regimen == "10x plasma"] > 15,
+  fig6_sum$TUCB_fold[fig6_sum$regimen == "10x plasma"] > 2.5
+)
+
+sim_fig6 |>
+  dplyr::select(day, regimen, TUCB_fold, TCB_fold) |>
+  tidyr::pivot_longer(cols = c(TUCB_fold, TCB_fold), names_to = "species", values_to = "fold") |>
+  ggplot(aes(x = day, y = fold, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Treatment day",
+    y = "Fold of baseline",
+    colour = "Hepatic free conc.",
+    title = "Figure 6 -- Fasiglifam (TAK-875) 50 mg QD hepatic accumulation sensitivity",
+    caption = "Replicates Figure 6 of Kumar et al. (2026): 1x, 5x, and 10x hepatic free concentration drives progressive TUCB and TCB elevation."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Published code and table reconciliations (File S1 vs Table S1)**:
+  - *UGT1A1 UCB -> BMG `Vmax`*: File S1 Reaction 13 prints `Vf = 18.47 * 1.69`
+    (`31.21 umol/s`), whereas Table S1 tabulates `2.17E-02 umol/s`. Flux-balance
+    verification confirms that `2.17E-02 umol/s` reproduces hepatic free UCB
+    (`0.0700 uM`), biliary UCB (`3.00 uM`), and the 50% UGT1A1 sensitivity
+    (`2.62-fold` TUCB, exact match to Figure 3B); `2.17E-02 umol/s` is used.
+  - *MRP3 `Km` for BMG and BDG*: Table S1 tabulates `0.9 uM` (BMG) and `0.7 uM`
+    (BDG), while the Table S1 footnote and File S1 Reactions 7 and 26 reference
+    the MRP2 values (`0.7 uM` BMG, `0.9 uM` BDG). The Table S1 literal values
+    (`0.9` BMG / `0.7` BDG) are used because they reproduce Table 1's individual
+    plasma BMG (`0.095` vs `0.10 uM`) and BDG (`0.124` vs `0.12 uM`) levels.
+  - *BMG MRP3 `Vmax` unit*: File S1 Reaction 26 comments `umole/min`, whereas
+    Table S1 lists `umol/sec`; mass balance confirms `umol/s`.
+  - *Unreferenced Table S1 `non-OATP` rows*: Table S1 lists two extra rows
+    (`Vmax for BMG non OATP flux = 9.90E-03` and `Vmax for BDG non OATP flux =
+    3.96E-03 umol/s`) with no `Km` reported and no corresponding reaction or ODE
+    term in File S1; following File S1, these terms are omitted.
+  - *ODE stoichiometry transcription fixes in File S1*: File S1's ODE summary
+    block omits `+ BMG_UCB_Deconjugation_flux` from `d(UCB_Intestine)/dt`
+    (present in Reaction 31), reverses the sign on `UCB_Diffusion_flux` in
+    `d(UCB_Plasma)/dt`, prints `- UCB_Diffusion_eflux` in `d(UCB_Liver)/dt`,
+    and omits the 16th ODE `d(CFS)/dt` defined by Reactions 19--20. All four
+    are reconciled to match File S1's reaction stoichiometry.
+  - *Intestinal volume*: Table S1 prints `0.05 L` (with reference superscript 2)
+    and File S1 Reaction 21 prints `0.05 L`; Reaction 31's `0.052` is the
+    merged reference superscript. `0.05 L` is used.
+  - *Drug PK ODE transcription fixes in File S1*: File S1's TAK-875 and
+    nelfinavir ODE blocks copy-paste `Fa * Vmax_ka` (and `NB_centralCompartment`)
+    from nilotinib; these are reconciled with Table S3/Figure S2 (first-order
+    `ka` for TAK-875) and Table S4/Figure S3 (first-order `ka` for nelfinavir).
+    The peripheral elimination term `- kel * peripheral1` printed in File S1
+    for TAK-875 is retained per the code-over-diagram rule and closely matches
+    Figure 6.
+  - *Atazanavir inhibition constants*: Table S6 tabulates `1.19 uM` (UGT1A1)
+    and `1.13 uM` (OATP1B1), whereas the main text quotes `~1.9 uM` and `~1.3 uM`.
+    Table S6 values are used and reproduce the Figure 5B TUCB elevation
+    (`~2.5--2.8x` at 600 mg QD) more closely.
+  - *Nilotinib gut volume and nelfinavir molecular weight*: `vgut` is not
+    printed in the nilotinib File S1 snippet and is set to `1 L` matching
+    nelfinavir and atazanavir. All drug models take doses in `umol` so molecular
+    weight conversion occurs in the dosing table (using `567.78 g/mol` for
+    nelfinavir).
+- **Numerical safeguard on CFS regulation**: The Hill-5 MRP3 up-regulation term
+  `1 + ((CFS/CFS_homeo - 1)^5) / (50^5 + (CFS/CFS_homeo - 1)^5)` is written in
+  an algebraically identical overflow-safe piecewise form so `mrp2_activity = 0`
+  never overflows floating-point arithmetic.
+- **Documented quantitative deviations from published figures**:
+  - Using the published Table S1 / File S1 parameters exactly, baseline blood
+    TUCB is `8.92 uM` (vs Table 1 `6.8 uM`; observed `6.79 +/- 2.62 uM`) and
+    total liver UCB is `1.55 uM` (vs Table 1 `1.0 uM`), while bile UCB and all
+    BMG/BDG compartments match Table 1 within 1%--5%.
+  - At 1% UGT1A1 activity (Figure 3C/F), `0.01 * Vmax_ucb_ugt1a1 = 2.17e-4
+    umol/s` caps conjugation at 4% of synthesis, giving higher TUCB (`68x` vs
+    `33.96x`) and lower TCB (`0.09x` vs `0.75x`) than Figure 3C/F. Parameters
+    were not tuned away from the published values.
+- **Errata check**: Source used is PMC version 1 (`PMC12931630.1`, published
+  2026-02-24; reviewed 2026-12-30 in an offline environment with no published
+  corrigendum on disk).
