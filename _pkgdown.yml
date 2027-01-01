@@ -3142,6 +3142,8 @@ navbar:
         href: articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin.html
       - text: "Ceftazidime avibactam icu (Zazo 2024)"
         href: articles/Zazo_2024_ceftazidime_avibactam.html
+      - text: "Ceftazidime fosfomycin tkc (Kroemer 2022)"
+        href: articles/Kroemer_2022_ceftazidime_fosfomycin.html
       - text: "Ceftazidime nonrrt (Hu 2026)"
         href: articles/Hu_2026_ceftazidime_avibactam.html
       - text: "Ceftazidime qsp (LopezArguello 2023)"
@@ -20308,7 +20310,7 @@ articles:
   - articles/Krishnan_2021_docetaxel_multistate
   - articles/Krishnatry_2021_molibresib
   - articles/Krishnatry_2022_molibresib_adverse_events
-  - articles/Kristensen_2022_titration_paradox
+  - articles/Kroemer_2022_ceftazidime_fosfomycin
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Krohmer_2025_atorvastatin
   - articles/Kroustali_2026_fluconazole_gmellonella
