@@ -137,8 +137,8 @@ AlArashi_2025_factorviii <- function() {
     lvc    <- log(3580)  ; label("Central volume of distribution of FVIII:C at 70 kg reference (mL)") # Table 3: FVIII V = 3580 mL/70 kg (RSE 6%; bootstrap 3863 [3431-4421])
 
     # A priori allometric body-weight exponents (Table 3 footnote; Supplemental Methods Eq. 1).
-    e_wt_cl <- fixed(0.75) ; label("Allometric body-weight exponent on CL (unitless)")    # Table 3 footnote & Supp Methods Eq. 1: exponent fixed at 0.75 for CL
-    e_wt_vc <- fixed(1)    ; label("Allometric body-weight exponent on V (unitless)")     # Table 3 footnote & Supp Methods Eq. 1: exponent fixed at 1 for V
+    cov_wt_cl <- fixed(0.75) ; label("Allometric body-weight exponent on CL (unitless)")    # Table 3 footnote & Supp Methods Eq. 1: exponent fixed at 0.75 for CL
+    cov_wt_vc <- fixed(1)    ; label("Allometric body-weight exponent on V (unitless)")     # Table 3 footnote & Supp Methods Eq. 1: exponent fixed at 1 for V
 
     # Inter-individual variability: Table 3 reports CV% = sqrt(exp(omega^2) - 1) * 100,
     # so omega^2 = log(1 + CV^2). IIV on V was not supported for FVIII (Results; Table 3).
@@ -156,8 +156,8 @@ AlArashi_2025_factorviii <- function() {
 
     # 2. Individual PK parameters (Supp Methods Eq. 2); no IIV on V for FVIII
     rbase <- exp(lrbase + etalrbase)
-    cl    <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    vc    <- exp(lvc) * wt_ratio^e_wt_vc
+    cl    <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    vc    <- exp(lvc) * wt_ratio^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

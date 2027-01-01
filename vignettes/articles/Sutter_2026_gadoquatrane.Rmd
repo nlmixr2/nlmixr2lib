@@ -74,12 +74,12 @@ Supplement B (model-building tables S2 and S7).
 | adult | `lvp` (V2) | log(4.83 L) | Table 1 adult, TVV2 |
 | adult | `lq2` (Q3) | log(0.215 L/h) | Table 1 adult, TVQ3 |
 | adult | `lvp2` (V3) | log(1.10 L) | Table 1 adult, TVV3 |
-| adult | `e_lbm_cl` (CL and Q2) | 1.06 | Table 1 adult, 'LBM on CL/Q2' |
-| adult | `e_lbm_vc` (V1 and V2) | 1.16 | Table 1 adult, 'LBM on V1/V2' |
-| adult | `e_crcl_cl` | 0.815 | Table 1 adult, 'eGFR on CL' |
-| adult | `e_age_cl` | -0.120 | Table 1 adult, 'AGE on CL' |
-| adult | `e_sex_cl` (male factor) | 0.859 | Table 1 adult, 'SEX on CL' |
-| adult | `e_sex_vc` (male factor) | 0.891 | Table 1 adult, 'SEX on V1' |
+| adult | `cov_lbm_cl` (CL and Q2) | 1.06 | Table 1 adult, 'LBM on CL/Q2' |
+| adult | `cov_lbm_vc` (V1 and V2) | 1.16 | Table 1 adult, 'LBM on V1/V2' |
+| adult | `cov_crcl_cl` | 0.815 | Table 1 adult, 'eGFR on CL' |
+| adult | `cov_age_cl` | -0.120 | Table 1 adult, 'AGE on CL' |
+| adult | `cov_sex_cl` (male factor) | 0.859 | Table 1 adult, 'SEX on CL' |
+| adult | `cov_sex_vc` (male factor) | 0.891 | Table 1 adult, 'SEX on V1' |
 | adult | `etalcl`, `etalvc`, `etalq` | 0.0490, 0.0664, 0.0576 | Table 1 adult, omega^2 |
 | adult | `expSd` | sqrt(0.168) | Table 1 adult, sigma^2 (log-transformed data, Supplement B) |
 | adult | Covariate reference: female, 55 y, LBM 51.0 kg, eGFR 95.1 | n/a | Results paragraph after Figure 2; Table S8 medians |
@@ -91,8 +91,8 @@ Supplement B (model-building tables S2 and S7).
 | pediatric | `lvp` (V2) | log(3.46 L) | Table 1 pediatric, TVV2 |
 | pediatric | `ltmat50` | log(462 days PMA) | Table 1 pediatric, TM50 |
 | pediatric | `hill_cl` | 1.34 | Table 1 pediatric, Hill |
-| pediatric | `e_lbm_cl` (CL and Q2) | 0.656 | Table 1 pediatric, 'LBM on CL/Q2' |
-| pediatric | `e_lbm_vc` (V1 and V2) | 0.939 | Table 1 pediatric, 'LBM on V1/V2' |
+| pediatric | `cov_lbm_cl` (CL and Q2) | 0.656 | Table 1 pediatric, 'LBM on CL/Q2' |
+| pediatric | `cov_lbm_vc` (V1 and V2) | 0.939 | Table 1 pediatric, 'LBM on V1/V2' |
 | pediatric | `etalcl` | 0.0178 | Table 1 pediatric, omega^2 CL |
 | pediatric | `expSd` | sqrt(0.260) | Table 1 pediatric, sigma^2 |
 | pediatric | LBM reference = adult median 51.0 kg | n/a | Table 1 footnote 'REFLBM'; Table S7 model K not retained |
@@ -482,7 +482,7 @@ stopifnot(
   `expSd = sqrt(sigma^2)`, the exact equivalent of an additive error on log
   concentrations.
 * **Sex coding.** The paper's binary covariate factor applies to males
-  (female reference); it is encoded as `e_sex_cl^(1 - SEXF)` with the canonical
+  (female reference); it is encoded as `cov_sex_cl^(1 - SEXF)` with the canonical
   `SEXF` column (1 = female).
 * **Pediatric LBM reference.** Table 1 states the pediatric CL and V1 are at
   "median population LBM for adults (REFLBM)" without printing the value; the

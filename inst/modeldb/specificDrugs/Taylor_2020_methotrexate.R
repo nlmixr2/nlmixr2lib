@@ -74,7 +74,7 @@ Taylor_2020_methotrexate <- function() {
     lvp2 <- log(13.1)  ; label("Non-vascular peripheral volume; normalized to 1.73 m^2 (L)")                            # Taylor 2020 Table 3: V3 13.1 L/1.73 m^2 (RSE 5%)
 
     # Covariate effect: power exponent of SCr / 29 on CL only.
-    e_creat_cl <- -0.247; label("Power exponent of serum creatinine (SCr / 29) on CL (unitless)")   # Taylor 2020 Table 3: SCr -0.247 (RSE 5.7%); covariate equation on page 638
+    cov_creat_cl <- -0.247; label("Power exponent of serum creatinine (SCr / 29) on CL (unitless)")   # Taylor 2020 Table 3: SCr -0.247 (RSE 5.7%); covariate equation on page 638
 
     # Inter-individual variability (log-normal). Taylor 2020 Table 3 reports
     # the "Interindividual variability" column as the variance (omega^2) on the
@@ -97,7 +97,7 @@ Taylor_2020_methotrexate <- function() {
     # who need a realistic stochastic prediction interval should substitute
     # a paper-class typical value (e.g. 20-30% CV) and document the choice.
     # Precedent: Jelliffe_2014_digoxin.R applies the same placeholder pattern.
-    propSd <- fixed(0.01); label("Proportional residual error; placeholder; not reported in source (fraction)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
+    expSd <- fixed(0.01); label("Residual SD on the log scale, placeholder; not reported in source (unitless)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
   })
 
   model({
@@ -105,7 +105,7 @@ Taylor_2020_methotrexate <- function() {
     # with BSA (normalized to 1.73 m^2). Only CL carries the serum-creatinine
     # power effect; SCr enters as a time-varying covariate. V1 and Q2 have no
     # IIV (fixed at 0 above) so their etas contribute zero by construction.
-    cl  <- exp(lcl  + etalcl)  * (BSA / 1.73) * (CREAT / 29)^e_creat_cl
+    cl  <- exp(lcl  + etalcl)  * (BSA / 1.73) * (CREAT / 29)^cov_creat_cl
     vc  <- exp(lvc  + etalvc)  * (BSA / 1.73)
     q   <- exp(lq   + etalq)   * (BSA / 1.73)
     vp  <- exp(lvp  + etalvp)  * (BSA / 1.73)
@@ -126,9 +126,7 @@ Taylor_2020_methotrexate <- function() {
     # 1000 / 454.44 (methotrexate MW, g/mol) to obtain umol/L.
     Cc <- central / vc
 
-    # Proportional residual error on the linear concentration scale; in the
-    # source paper the exponential residual model maps to a log-additive form
-    # under log-transformation of both sides.
-    Cc ~ prop(propSd)
+    # Exponential residual model with log-transformation of both sides.
+    Cc ~ lnorm(expSd)
   })
 }

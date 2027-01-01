@@ -1,0 +1,16 @@
+names:
+- prob_visit_response_central
+role: Probability (0..1) that a patient's tumour response at a given scheduled assessment
+  is partial response or better (unconfirmed, per assessment) as adjudicated by an
+  independent central review committee, in a REPEATED-MEASURES logistic exposure-response
+  model whose exposure is averaged over the interval since the previous assessment.
+  One probability per assessment record, not one per patient.
+example_models: Gupta_2022b_mobocertinib_visit_response.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct
+  from `prob_orr_central`**, which is a static landmark probability of a CONFIRMED
+  best overall response, one per patient: the per-assessment probability counts each
+  assessment separately, needs no confirmation scan, and is conditional on the patient''s
+  random intercept, so its population average (over the random effect) and not its
+  eta = 0 value is the quantity comparable to an observed response rate.'
+gloss: canonical per-assessment central-review tumour-response probability output
+section: Paper-specific PD-endpoint output states

@@ -21,7 +21,7 @@ Sheng_2016_quinine_rat <- function() {
       units = "mM",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper presented seven concentrations: 0, 0.01, 0.03, 0.1, 0.3, 1, 3 mM (Table 1). Set to 0 for the water (control) presentation. Per-record covariate; no PK is modeled. New canonical entry registered alongside this model in inst/references/covariate-columns.md. Distinct from CAV (systemic plasma concentration of an administered drug) - STIM_QUININE_MM is the applied stimulus concentration in solution that contacts the taste receptors directly during a brief-access trial.",
+      notes = "Source paper presented seven concentrations: 0, 0.01, 0.03, 0.1, 0.3, 1, 3 mM (Table 1). Set to 0 for the water (control) presentation. Per-record covariate; no PK is modeled. New canonical entry registered alongside this model in data-raw/registers/covariates/. Distinct from CAV (systemic plasma concentration of an administered drug) - STIM_QUININE_MM is the applied stimulus concentration in solution that contacts the taste receptors directly during a brief-access trial.",
       source_name = "QUININE"
     )
   )

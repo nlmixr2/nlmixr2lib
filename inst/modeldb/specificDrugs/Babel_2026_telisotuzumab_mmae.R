@@ -210,14 +210,14 @@ Babel_2026_telisotuzumab_mmae <- function() {
     # are multiplicative factors relative to the reference group
     # (Babel 2026 Methods).
     # ==================================================================
-    e_alb_cl         <- 1.99;   label("Power exponent on (ALB/41.6 g/L) for MMAE CL (unitless)")   # Table S7 'Albumin on CL' 1.99, %RSE 10.5, 95% CI (1.58, 2.39)
-    e_renalmild_cl   <- 0.842;  label("Multiplicative factor on MMAE CL for mild renal impairment versus normal (unitless)")            # Table S7 'Mild vs. Normal Renal Impairment on CL' 0.842, %RSE 5.58, 95% CI (0.755, 0.939)
-    e_renalmodsev_cl <- 0.755;  label("Multiplicative factor on MMAE CL for moderate or severe renal impairment versus normal (unitless)") # Table S7 'Moderate/Severe vs. Normal Renal Impairment on CL' 0.755, %RSE 7.30, 95% CI (0.655, 0.871)
-    e_age_ka         <- -0.454; label("Power exponent on (AGE/65 years) for the deconjugation rate (unitless)")   # Table S7 'Age on Ka' -0.454, %RSE 25.4, 95% CI (-0.680, -0.228)
-    e_alb_ka         <- -1.01;  label("Power exponent on (ALB/41.6 g/L) for the deconjugation rate (unitless)")   # Table S7 'Albumin on Ka' -1.01, %RSE 18.4, 95% CI (-1.38, -0.648)
-    e_black_ka       <- 0.853;  label("Multiplicative factor on the deconjugation rate for Black or African American versus White (unitless)") # Table S7 'Black or African American vs. White on Ka' 0.853, %RSE 15.5, 95% CI (0.631, 1.15)
-    e_asian_ka       <- 0.874;  label("Multiplicative factor on the deconjugation rate for Asian versus White (unitless)")                     # Table S7 'Asian vs. White on Ka' 0.874, %RSE 4.44, 95% CI (0.802, 0.954)
-    e_wt_vc          <- 0.612;  label("Power exponent on (WT/68.9 kg) for MMAE Vc (unitless)")     # Table S7 'Body Weight on Vc' 0.612, %RSE 29.3, 95% CI (0.261, 0.964)
+    cov_alb_cl         <- 1.99;   label("Power exponent on (ALB/41.6 g/L) for MMAE CL (unitless)")   # Table S7 'Albumin on CL' 1.99, %RSE 10.5, 95% CI (1.58, 2.39)
+    cov_renalmild_cl   <- 0.842;  label("Multiplicative factor on MMAE CL for mild renal impairment versus normal (unitless)")            # Table S7 'Mild vs. Normal Renal Impairment on CL' 0.842, %RSE 5.58, 95% CI (0.755, 0.939)
+    cov_renalmodsev_cl <- 0.755;  label("Multiplicative factor on MMAE CL for moderate or severe renal impairment versus normal (unitless)") # Table S7 'Moderate/Severe vs. Normal Renal Impairment on CL' 0.755, %RSE 7.30, 95% CI (0.655, 0.871)
+    cov_age_ka         <- -0.454; label("Power exponent on (AGE/65 years) for the deconjugation rate (unitless)")   # Table S7 'Age on Ka' -0.454, %RSE 25.4, 95% CI (-0.680, -0.228)
+    cov_alb_ka         <- -1.01;  label("Power exponent on (ALB/41.6 g/L) for the deconjugation rate (unitless)")   # Table S7 'Albumin on Ka' -1.01, %RSE 18.4, 95% CI (-1.38, -0.648)
+    cov_black_ka       <- 0.853;  label("Multiplicative factor on the deconjugation rate for Black or African American versus White (unitless)") # Table S7 'Black or African American vs. White on Ka' 0.853, %RSE 15.5, 95% CI (0.631, 1.15)
+    cov_asian_ka       <- 0.874;  label("Multiplicative factor on the deconjugation rate for Asian versus White (unitless)")                     # Table S7 'Asian vs. White on Ka' 0.874, %RSE 4.44, 95% CI (0.802, 0.954)
+    cov_wt_vc          <- 0.612;  label("Power exponent on (WT/68.9 kg) for MMAE Vc (unitless)")     # Table S7 'Body Weight on Vc' 0.612, %RSE 29.3, 95% CI (0.261, 0.964)
 
     # ==================================================================
     # Interindividual variability. As in the conjugate block, the
@@ -257,15 +257,15 @@ Babel_2026_telisotuzumab_mmae <- function() {
     # estimated the two strata as one pooled group. The indicators are
     # mutually exclusive, so the exponent is 0 or 1 for any subject.
     cl <- exp(lcl + etalcl) *
-      (ALB / 41.6)^e_alb_cl *
-      e_renalmild_cl^RENALIMP_MILD *
-      e_renalmodsev_cl^(RENALIMP_MOD + RENALIMP_SEV)
-    vc <- exp(lvc + etalvc) * (WT / 68.9)^e_wt_vc
+      (ALB / 41.6)^cov_alb_cl *
+      cov_renalmild_cl^RENALIMP_MILD *
+      cov_renalmodsev_cl^(RENALIMP_MOD + RENALIMP_SEV)
+    vc <- exp(lvc + etalvc) * (WT / 68.9)^cov_wt_vc
     ka <- exp(lka + etalka) *
-      (AGE / 65)^e_age_ka *
-      (ALB / 41.6)^e_alb_ka *
-      e_black_ka^RACE_BLACK *
-      e_asian_ka^RACE_ASIAN
+      (AGE / 65)^cov_age_ka *
+      (ALB / 41.6)^cov_alb_ka *
+      cov_black_ka^RACE_BLACK *
+      cov_asian_ka^RACE_ASIAN
 
     # ----- Micro-constant -----
     kel <- cl / vc

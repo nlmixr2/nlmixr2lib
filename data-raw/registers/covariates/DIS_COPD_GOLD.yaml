@@ -7,7 +7,7 @@ description: 'Global Initiative for Chronic Obstructive Lung Disease (GOLD) spir
   severity stage as an ordinal 1-4 category: 1 = mild, 2 = moderate, 3 = severe, 4
   = very severe, assigned from FEV1 percent predicted. Per-patient and time-fixed
   at screening. Units: ordinal stage 1-4.'
-reference_category: 'n/a -- enters as a centred linear deviation `1 + e_gold_<param>
+reference_category: 'n/a -- enters as a centred linear deviation `1 + cov_gold_<param>
   * (DIS_COPD_GOLD - ref)` or a piecewise-linear (hockey-stick) form with a knee at
   the reference. Reference value observed: stage 3 (Yang 2026, the cohort median,
   used both as the centring constant and as the hockey-stick knee).'

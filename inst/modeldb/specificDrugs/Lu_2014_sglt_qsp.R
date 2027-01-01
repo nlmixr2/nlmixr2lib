@@ -144,7 +144,7 @@ Lu_2014_sglt_qsp <- function() {
         "other SGLT-kinetics parameters (Vmax1, Km1, Km2, Ki1, Ki2) are",
         "held common between healthy and T2DM per the paper. The",
         "canonical DIS_DIAB column carries 1 = T2DM patient, 0 = healthy",
-        "control (inst/references/covariate-columns.md; pre-2026-06-19",
+        "control (data-raw/registers/covariates/; pre-2026-06-19",
         "the parallel T2DM canonical was merged into DIS_DIAB). Healthy",
         "subjects in DeFronzo et al. (2013) carry DIS_DIAB = 0; T2DM",
         "subjects in DeFronzo, Polidori, and Wolf carry DIS_DIAB = 1;",
@@ -238,7 +238,7 @@ Lu_2014_sglt_qsp <- function() {
     # is 110/93.5 - 1 = 0.176 applied to the healthy reference.
     # =====================================================================
 
-    e_t2dm_vmax2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
+    cov_t2dm_vmax2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
 
     # =====================================================================
     # Drug-specific parameters (Lu 2014 Table 3). Defaults below are for
@@ -303,7 +303,7 @@ Lu_2014_sglt_qsp <- function() {
     # ---------------------------------------------------------------------
     vmax1     <- exp(lvmax1)
     vmax2_typ <- exp(lvmax2)
-    vmax2     <- vmax2_typ * (1 + e_t2dm_vmax2 * DIS_DIAB)
+    vmax2     <- vmax2_typ * (1 + cov_t2dm_vmax2 * DIS_DIAB)
     km1       <- exp(lkm1)
     km_sglt2       <- exp(lkm_sglt2)
     ki1       <- exp(lki1)

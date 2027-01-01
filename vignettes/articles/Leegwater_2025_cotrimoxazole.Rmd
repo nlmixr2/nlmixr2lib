@@ -77,8 +77,8 @@ source location. Collected here for review:
 | trimethoprim | `lcl` | 4.21 L/h | Table 2 "Apparent clearance"; control stream `$THETA(1)` |
 | trimethoprim | `lvc` | 134 L | Table 2 "Volume of distribution"; control stream `$THETA(2)` |
 | trimethoprim | `lfdepot` | 1 (fixed) | Table 2 "Biological availability 1 Fixed"; Results |
-| trimethoprim | `e_crcl_cl` | 0.317 | Table 2 "eGFR on CL"; footnote a; control stream `$THETA(5)` |
-| trimethoprim | `e_rrt_crrt_status_cl` | 1.12 | Table 2 "CRRT on CL"; footnote a; control stream `$THETA(6)` |
+| trimethoprim | `cov_crcl_cl` | 0.317 | Table 2 "eGFR on CL"; footnote a; control stream `$THETA(5)` |
+| trimethoprim | `cov_rrt_crrt_status_cl` | 1.12 | Table 2 "CRRT on CL"; footnote a; control stream `$THETA(6)` |
 | trimethoprim | `etalcl_nocrrt` | 0.161 | control stream `$OMEGA(1)`; Table 2 "IIV CL" 40.1% |
 | trimethoprim | `etalcl_crrt` | 0.108 | control stream `$OMEGA(3)`; Table 2 "IIV CL patients on CRRT" 32.9% |
 | trimethoprim | `etalvc` | 0.102 | control stream `$OMEGA(2)`; Table 2 "IIV Vd" 31.9% |
@@ -87,13 +87,13 @@ source location. Collected here for review:
 | sulfamethoxazole | `lcl` | 0.97 L/h | Table 3 "Apparent clearance"; control stream `$THETA(1)` |
 | sulfamethoxazole | `lvc` | 37.0 L | Table 3 "Volume of distribution"; control stream `$THETA(2)` |
 | sulfamethoxazole | `lfdepot` | 1 (fixed) | Table 3 "Biological availability 1 Fixed"; control stream `$THETA(5)` |
-| sulfamethoxazole | `e_crcl_cl` | 0.27 | Table 3 "eGFR on CL"; control stream `$THETA(11)` |
-| sulfamethoxazole | `e_rrt_crrt_status_cl` | 2.2 | Table 3 "CRRT on CL"; control stream `$THETA(12)` (see Errata) |
+| sulfamethoxazole | `cov_crcl_cl` | 0.27 | Table 3 "eGFR on CL"; control stream `$THETA(11)` |
+| sulfamethoxazole | `cov_rrt_crrt_status_cl` | 2.2 | Table 3 "CRRT on CL"; control stream `$THETA(12)` (see Errata) |
 | sulfamethoxazole | `clrat_nasmx` | 0.4 (fixed) | Table 3 "Conversion parent metabolite 0.4 x CL"; control stream `K23 = 0.4*CL/V2` |
 | sulfamethoxazole | `lcl_nasmx` | 1.34 L/h | Table 3 metabolite "Apparent clearance"; control stream `$THETA(4)` |
 | sulfamethoxazole | `lvc_nasmx` | 3.98 L | Table 3 metabolite "Volume of distribution"; control stream `$THETA(7)` |
-| sulfamethoxazole | `e_crcl_cl_nasmx` | 0.797 | Table 3 metabolite "eGFR on CL"; control stream `$THETA(10)` |
-| sulfamethoxazole | `e_rrt_crrt_status_cl_nasmx` | 0.683 | Table 3 metabolite "CRRT on CL"; footnote a; control stream `$THETA(13)` |
+| sulfamethoxazole | `cov_crcl_cl_nasmx` | 0.797 | Table 3 metabolite "eGFR on CL"; control stream `$THETA(10)` |
+| sulfamethoxazole | `cov_rrt_crrt_status_cl_nasmx` | 0.683 | Table 3 metabolite "CRRT on CL"; footnote a; control stream `$THETA(13)` |
 | sulfamethoxazole | `etalcl` | 0.132 | control stream `$OMEGA(1)`; Table 3 "IIV CL" 36.3% |
 | sulfamethoxazole | `etalvc` | 0.396 | control stream `$OMEGA(2)`; Table 3 "IIV Vd" 62.9% |
 | sulfamethoxazole | `etalcl_nasmx` | 0.166 | control stream `$OMEGA(4)`; Table 3 metabolite "IIV CL" 40.7% |
@@ -718,7 +718,7 @@ disagreement is independently adjudicated by a different published number.
    higher" than at the median eGFR (2.13/0.98 = 2.2, whereas 2.95/0.98 = 3.0);
    Table 4 requires a 200% dose on CRRT, not 300%; and the metabolite's own
    footnote follows the identical `typical value x CRRT factor` shape. The
-   `e_rrt_crrt_status_cl` comment in the model file records this.
+   `cov_rrt_crrt_status_cl` comment in the model file records this.
 
 2. **"40% of the total clearance" is 40% of one clearance arm, not of the
    total.** Methods says "40% of the total sulfamethoxazole clearance was

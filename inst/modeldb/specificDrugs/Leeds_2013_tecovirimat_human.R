@@ -76,15 +76,15 @@ Leeds_2013_tecovirimat_human <- function() {
     # parameters using wt as a covariate (Table 1), similar to the NHP
     # model'. Encoded as structural rather than estimated.
     # ---------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")  # Table 1 human CL/F and Q/F formulae
-    e_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F with body weight (unitless)") # Table 1 human Vc/F and Vp/F formulae
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")  # Table 1 human CL/F and Q/F formulae
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on Vc/F and Vp/F with body weight (unitless)") # Table 1 human Vc/F and Vp/F formulae
 
     # ---------------------------------------------------------------------
     # Sex effect on the apparent central volume, recovered as the log ratio
     # of the two typical values Table 1 prints for the same row. The weight
     # term is identical in both, so the ratio is exactly the sex effect.
     # ---------------------------------------------------------------------
-    e_sexf_vc <- log(281.51 / 217.44) ; label("Log-additive effect of female sex on Vc/F (unitless)") # Table 1 row 'Vc/F (liters)' Human: 281.51 (female) vs 217.44 (male), i.e. 29.5% larger in women
+    cov_sexf_vc <- log(281.51 / 217.44) ; label("Log-additive effect of female sex on Vc/F (unitless)") # Table 1 row 'Vc/F (liters)' Human: 281.51 (female) vs 217.44 (male), i.e. 29.5% larger in women
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Table 1 column 'IIV (%)', human side.
@@ -113,10 +113,10 @@ Leeds_2013_tecovirimat_human <- function() {
     # Individual PK parameters, with allometric weight terms normalised to
     # the 78.4 kg cohort mean exactly as Table 1 prints them.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 78.4)^e_wt_cl_q
-    vc <- exp(lvc + e_sexf_vc * SEXF + etalvc) * (WT / 78.4)^e_wt_vc_vp
-    q  <- exp(lq + etalq) * (WT / 78.4)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 78.4)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 78.4)^cov_wt_cl_q
+    vc <- exp(lvc + cov_sexf_vc * SEXF + etalvc) * (WT / 78.4)^cov_wt_vc_vp
+    q  <- exp(lq + etalq) * (WT / 78.4)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 78.4)^cov_wt_vc_vp
 
     tlag <- exp(ltlag + etaltlag)
 

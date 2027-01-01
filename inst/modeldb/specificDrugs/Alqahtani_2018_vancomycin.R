@@ -26,7 +26,7 @@ Alqahtani_2018_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Alqahtani 2018 Methods: CLCR estimated using the Cockcroft-Gault equation. Table 1 cohort mean 83.5 mL/min (SD 29.3; range 33.4-125); reference value 83.5 mL/min used in the CL power-scaling term in Table 3 footnote (CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854). Stored under canonical CRCL with raw mL/min (per inst/references/covariate-columns.md, CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
+      notes = "Alqahtani 2018 Methods: CLCR estimated using the Cockcroft-Gault equation. Table 1 cohort mean 83.5 mL/min (SD 29.3; range 33.4-125); reference value 83.5 mL/min used in the CL power-scaling term in Table 3 footnote (CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854). Stored under canonical CRCL with raw mL/min (per data-raw/registers/covariates/, CRCL accepts raw Cockcroft-Gault when the source paper does not apply BSA normalization).",
       source_name = "CLCR"
     ),
     ALB = list(
@@ -68,9 +68,9 @@ Alqahtani_2018_vancomycin <- function() {
     # Covariate effects (Alqahtani 2018 Table 3 footnote):
     #   CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854
     #   V1 = 40   * (WT/79.6)^0.466
-    e_crcl_cl <- 0.514; label("Power exponent on (CRCL/83.5) for CL (unitless)")    # Alqahtani 2018 Table 3 footnote
-    e_alb_cl  <- 0.854; label("Power exponent on (ALB/35.5) for CL (unitless)")     # Alqahtani 2018 Table 3 footnote
-    e_wt_vc   <- 0.466; label("Power exponent on (WT/79.6) for V1 (unitless)")      # Alqahtani 2018 Table 3 footnote
+    cov_crcl_cl <- 0.514; label("Power exponent on (CRCL/83.5) for CL (unitless)")    # Alqahtani 2018 Table 3 footnote
+    cov_alb_cl  <- 0.854; label("Power exponent on (ALB/35.5) for CL (unitless)")     # Alqahtani 2018 Table 3 footnote
+    cov_wt_vc   <- 0.466; label("Power exponent on (WT/79.6) for V1 (unitless)")      # Alqahtani 2018 Table 3 footnote
 
     # Inter-individual variability (Alqahtani 2018 Table 3 IIV rows, %CV).
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -87,8 +87,8 @@ Alqahtani_2018_vancomycin <- function() {
     # Individual PK parameters. CL scales by (CRCL/83.5)^0.514 and by
     # (ALB/35.5)^0.854; V1 scales by (WT/79.6)^0.466; Q and V2 have no
     # retained covariates.
-    cl <- exp(lcl + etalcl) * (CRCL / 83.5)^e_crcl_cl * (ALB / 35.5)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 79.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 83.5)^cov_crcl_cl * (ALB / 35.5)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 79.6)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

@@ -82,7 +82,7 @@ Lyauk_2021_degarelix_bii_oc <- function() {
     label("Increment from logit P(BII <= 11) to logit P(BII <= 12); B13 (unitless)") # Table III BII-B 'B13' = -2.79 (RSE 26.1%)
     logit_placebo <- -1.44
     label("Placebo shift of logit P(BII >= j), constant from day 0 (unitless)") # Table III BII-B 'Placebo effect' = -1.44 (RSE 15.8%)
-    e_on_treatment_bii <- -0.595
+    cov_on_treatment_bii <- -0.595
     label("Offset degarelix shift of logit P(BII >= j) from day 0 (unitless)") # Table III BII-B 'Drug effect' = -0.595 (RSE 43.2%)
 
     etalogite0 ~ 4.549689 # Table III BII-B IIV 'Baseline' = 213.3% (SD on the logit scale) -> 2.133^2
@@ -93,7 +93,7 @@ Lyauk_2021_degarelix_bii_oc <- function() {
     pl <- 0
     drug <- 0
     if (t > 0) pl <- logit_placebo
-    if (ON_TREATMENT == 1 && t > 0) drug <- e_on_treatment_bii
+    if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_bii
 
     # logit P(Y <= m) = -(logit P(Y >= m + 1)): the paper's fixed effects
     # enter the >= logit with a plus sign, so they are subtracted here. The

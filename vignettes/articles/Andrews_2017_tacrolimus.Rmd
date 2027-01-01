@@ -72,15 +72,15 @@ table below collects them in one place for review.
 | `lvc` (V1/F)         | log(206) (L)    | Andrews 2017 Table 2 final model |
 | `lq` (Q/F)           | log(114) (L/h)  | Andrews 2017 Table 2 final model |
 | `lvp` (V2/F)         | log(1520) (L)   | Andrews 2017 Table 2 final model |
-| `e_wt_cl` (allometric CL) | fixed(0.75) | Andrews 2017 Section 3.1 |
-| `e_wt_q` (allometric Q)   | fixed(0.75) | Andrews 2017 Section 3.1 |
-| `e_wt_vc` (allometric V1) | fixed(1)    | Andrews 2017 Section 3.1 |
-| `e_wt_vp` (allometric V2) | fixed(1)    | Andrews 2017 Section 3.1 |
-| `e_cyp3a5_nonexpr_cl` | 1.04 | Andrews 2017 Table 2 final model |
-| `e_cyp3a5_expr_cl`    | 1.98 | Andrews 2017 Table 2 final model |
-| `e_donor_living_cl`   | 0.74 | Andrews 2017 Table 2 final model |
-| `e_egfr_cl` (eGFR exponent) | 0.19 | Andrews 2017 Table 2 final model |
-| `e_hct_cl` (HCT exponent, piecewise) | -0.44 | Andrews 2017 Table 2 final model |
+| `cov_wt_cl` (allometric CL) | fixed(0.75) | Andrews 2017 Section 3.1 |
+| `cov_wt_q` (allometric Q)   | fixed(0.75) | Andrews 2017 Section 3.1 |
+| `cov_wt_vc` (allometric V1) | fixed(1)    | Andrews 2017 Section 3.1 |
+| `cov_wt_vp` (allometric V2) | fixed(1)    | Andrews 2017 Section 3.1 |
+| `cov_cyp3a5_nonexpr_cl` | 1.04 | Andrews 2017 Table 2 final model |
+| `cov_cyp3a5_expr_cl`    | 1.98 | Andrews 2017 Table 2 final model |
+| `cov_donor_living_cl`   | 0.74 | Andrews 2017 Table 2 final model |
+| `cov_egfr_cl` (eGFR exponent) | 0.19 | Andrews 2017 Table 2 final model |
+| `cov_hct_cl` (HCT exponent, piecewise) | -0.44 | Andrews 2017 Table 2 final model |
 | IIV ka (188% CV)      | omega^2 = log(1 + 1.88^2) = 1.51169 | Andrews 2017 Table 2 final model |
 | IIV CL/F (25% CV)     | omega^2 = log(1 + 0.25^2) = 0.06062 | Andrews 2017 Table 2 final model |
 | IIV V1/F (69% CV)     | omega^2 = log(1 + 0.69^2) = 0.38940 | Andrews 2017 Table 2 final model |

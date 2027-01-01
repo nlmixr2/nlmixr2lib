@@ -344,8 +344,8 @@ abundance in percent, which confirms the covariate units.
 mod_ptv <- rxode2::rxode2(readModelDb("Kong_2025_pitavastatin"))
 theta <- mod_ptv$theta
 veil_reduction <- function(veil) {
-  100 * (1 - (exp(veil) / 1.08)^theta[["e_gut_veillonella_pct_cl"]] *
-    (1 + theta[["e_renalimp_esrd_cl"]]))
+  100 * (1 - (exp(veil) / 1.08)^theta[["cov_gut_veillonella_pct_cl"]] *
+    (1 + theta[["cov_renalimp_esrd_cl"]]))
 }
 claims <- tibble(
   veil = c(0.015, 0.52, 1.42),

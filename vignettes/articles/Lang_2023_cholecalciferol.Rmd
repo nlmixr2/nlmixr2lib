@@ -99,9 +99,9 @@ str(readModelDb("Lang_2023_cholecalciferol")()$population, give.attr = FALSE)
 | `lq` (Q/F, L/h) | 0.116 | 0.189 | Table 4 / Table 2 |
 | `lvp` (Vp/F, L) | 170 | 724 | Table 4 / Table 2 |
 | `lrbase` (BASE, nmol/L) | 42.6 | 45.8 | Table 4 / Table 2 |
-| `e_bmiz_cl` (fixed) | 0.75 | -- | Eq 7 |
-| `e_bmiz_vc` (fixed) | 1 | -- | Eq 8 |
-| `e_bmiz_q` (fixed) | 1 | -- | Eq 9 |
+| `cov_bmiz_cl` (fixed) | 0.75 | -- | Eq 7 |
+| `cov_bmiz_vc` (fixed) | 1 | -- | Eq 8 |
+| `cov_bmiz_q` (fixed) | 1 | -- | Eq 9 |
 | BMIZ reference | 2.36 | -- | Eqs 7-9 (cohort median z-score) |
 | `etalcl` (omega^2) | 0.63^2 | 1.13^2 | Table 4 / Table 2, IIV 63 / 113 %CV |
 | `etalq` (omega^2) | 1.20^2 | 0.28^2 | Table 4 / Table 2, IIV 120 / 28 %CV |

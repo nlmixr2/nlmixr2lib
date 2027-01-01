@@ -291,22 +291,22 @@ Sun_2025_maribavir <- function() {
     # for Vp/F (THETA(9) and THETA(10) are present but commented 'Not used'),
     # which is why Table 2's CL/F and Q/F weight rows -- and its Vc/F and Vp/F
     # weight rows -- carry identical estimates, %RSE and 95% CI.
-    e_wt_cl <- 0.301; label("Allometric (WT/70) exponent shared by CL/F and Q/F (unitless)")  # Table 2 'Effect of WT on CL/F' and 'Effect of WT on Q/F', both 0.301 (%RSE 24.1, 95% CI 0.159-0.443); control stream THETA(7) [CL~WT], used by MU_1 and MU_3
-    e_wt_vc <- 0.536; label("Allometric (WT/70) exponent shared by Vc/F and Vp/F (unitless)") # Table 2 'Effect of WT on Vc/F' and 'Effect of WT on Vp/F', both 0.536 (%RSE 15.1, 95% CI 0.378-0.694); control stream THETA(8) [V~WT], used by MU_2 and MU_4
+    cov_wt_cl <- 0.301; label("Allometric (WT/70) exponent shared by CL/F and Q/F (unitless)")  # Table 2 'Effect of WT on CL/F' and 'Effect of WT on Q/F', both 0.301 (%RSE 24.1, 95% CI 0.159-0.443); control stream THETA(7) [CL~WT], used by MU_1 and MU_3
+    cov_wt_vc <- 0.536; label("Allometric (WT/70) exponent shared by Vc/F and Vp/F (unitless)") # Table 2 'Effect of WT on Vc/F' and 'Effect of WT on Vp/F', both 0.536 (%RSE 15.1, 95% CI 0.378-0.694); control stream THETA(8) [V~WT], used by MU_2 and MU_4
 
     # ---- Covariate effects on CL/F ---------------------------------------
     # The source writes these in power form as a multiplier raised to the
     # 0/1 indicator; stored here as logs so they enter the same log-scale sum
     # as lcl, which is exactly what the control stream does for the CMV term
     # (THETA(17)*HSCMV inside MU_1).
-    e_cyp3a4_inh_cl <- log(0.709); label("Log-effect of concomitant strong CYP3A4 inhibitor on CL/F (unitless)") # Table 2 'Effect of CYP3AINH on CL/F' x0.709 (%RSE 2.0, 95% CI 0.681-0.737); control stream THETA(11)
-    e_cyp3a4_ind_cl <- log(2.27);  label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)")          # Table 2 'Effect of CYP3AIND on CL/F' x2.27 (%RSE 2.6, 95% CI 2.15-2.38); control stream THETA(12)
-    e_dis_cmv_cl    <- log(0.678); label("Log-effect of transplant-recipient-with-CMV status on CL/F (unitless)") # Table 2 'Effect of CMV on CL/F' x0.678 (%RSE 4.04, 95% CI 0.626-0.733); control stream THETA(17) [CL~CMV]
+    cov_cyp3a4_inh_cl <- log(0.709); label("Log-effect of concomitant strong CYP3A4 inhibitor on CL/F (unitless)") # Table 2 'Effect of CYP3AINH on CL/F' x0.709 (%RSE 2.0, 95% CI 0.681-0.737); control stream THETA(11)
+    cov_cyp3a4_ind_cl <- log(2.27);  label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)")          # Table 2 'Effect of CYP3AIND on CL/F' x2.27 (%RSE 2.6, 95% CI 2.15-2.38); control stream THETA(12)
+    cov_dis_cmv_cl    <- log(0.678); label("Log-effect of transplant-recipient-with-CMV status on CL/F (unitless)") # Table 2 'Effect of CMV on CL/F' x0.678 (%RSE 4.04, 95% CI 0.626-0.733); control stream THETA(17) [CL~CMV]
 
     # ---- Covariate effects on absorption ---------------------------------
-    e_dose_ka <- -1.02;         label("Power exponent of maribavir dose on Ka, normalised at 800 mg (unitless)") # Table 2 'Effect of dose on Ka' x(DOSE[mg]/800)^-1.02 (%RSE 7.3, 95% CI -1.17 to -0.875)
-    e_ppi_ka  <- log(0.457);    label("Log-effect of concomitant proton-pump inhibitor on Ka (unitless)")        # Table 2 'Effect of PPI on Ka' x0.457 (%RSE 11.1, 95% CI 0.367-0.568); control stream THETA(18) [KA~PPI]
-    e_ppi_f   <- log(0.905);    label("Log-effect of concomitant proton-pump inhibitor on F (unitless)")         # Table 2 'Effect of PPI on F' x0.905 (%RSE 32.2, 95% CI 0.849-0.964); control stream THETA(19) [F~PPI]
+    cov_dose_ka <- -1.02;         label("Power exponent of maribavir dose on Ka, normalised at 800 mg (unitless)") # Table 2 'Effect of dose on Ka' x(DOSE[mg]/800)^-1.02 (%RSE 7.3, 95% CI -1.17 to -0.875)
+    cov_ppi_ka  <- log(0.457);    label("Log-effect of concomitant proton-pump inhibitor on Ka (unitless)")        # Table 2 'Effect of PPI on Ka' x0.457 (%RSE 11.1, 95% CI 0.367-0.568); control stream THETA(18) [KA~PPI]
+    cov_ppi_f   <- log(0.905);    label("Log-effect of concomitant proton-pump inhibitor on F (unitless)")         # Table 2 'Effect of PPI on F' x0.905 (%RSE 32.2, 95% CI 0.849-0.964); control stream THETA(19) [F~PPI]
 
     # ---- Inter-individual variability ------------------------------------
     # STRUCTURE from the supplement control stream, which declares three
@@ -368,21 +368,21 @@ Sun_2025_maribavir <- function() {
     # CL/F (L/h) = 3.94 * (WT/70)^0.301 * 0.709^CYP3A4INH * 2.27^CYP3A4IND
     #              * 0.678^CMV            (Table 2 Note)
     cl <- exp(lcl +
-                e_cyp3a4_inh_cl * CONMED_CYP3A4_INH_STRONG +
-                e_cyp3a4_ind_cl * CONMED_CYP3A4_IND +
-                e_dis_cmv_cl    * DIS_CMV +
-                etalcl) * (WT / 70)^e_wt_cl
+                cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH_STRONG +
+                cov_cyp3a4_ind_cl * CONMED_CYP3A4_IND +
+                cov_dis_cmv_cl    * DIS_CMV +
+                etalcl) * (WT / 70)^cov_wt_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
 
     # Ka (1/h) = 0.697 * (DOSE/800)^-1.02 * 0.457^PPI  (Table 2 Note)
-    ka   <- exp(lka + e_ppi_ka * CONMED_PPI + etalka) * (DOSE / 800)^e_dose_ka
+    ka   <- exp(lka + cov_ppi_ka * CONMED_PPI + etalka) * (DOSE / 800)^cov_dose_ka
     tlag <- exp(ltlag + etaltlag)
 
     # F = 1 * 0.905^PPI  (Table 2 Note; control stream F1 = PPIF)
-    fdepot <- exp(lfdepot + e_ppi_f * CONMED_PPI)
+    fdepot <- exp(lfdepot + cov_ppi_f * CONMED_PPI)
 
     kel <- cl / vc
     k12 <- q  / vc

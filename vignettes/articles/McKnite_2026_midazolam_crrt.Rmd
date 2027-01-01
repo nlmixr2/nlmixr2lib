@@ -60,7 +60,7 @@ ex vivo experiments to determine drug clearance by the circuit."* That is what
 
 The compartment names `circuit_plasma`, `circuit_rbc`, `circuit_dialysate`,
 `circuit_effluent`, `reservoir_plasma` and `reservoir_rbc` are a new canonical
-family registered with this model (see `inst/references/compartment-names.md`).
+family registered with this model (see `data-raw/registers/compartments/`).
 They are deliberately modality-neutral so that a later ECMO oxygenator,
 apheresis column or haemoperfusion cartridge reuses them. Note that
 `Kim_2026_midazolam_ecmo`, the nearest existing model, carries an

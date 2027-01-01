@@ -27,7 +27,7 @@ Bulitta_2010_ceftazidime <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (cystic fibrosis patient)",
-      notes = "Multiplicative effects on CL and on V1 / V2 / V3 relative to the CF reference. Bulitta 2010 Table 3 parameterises the disease contrast through scale factors FCYFCL = 1.17 and FCYFVSS = 1.01 with the healthy volunteer cohort serving as the structural reference (e.g., CL_CF = 7.82 L/h = 6.68 L/h x 1.17 at FFM = 53 kg). The model file uses the canonical DIS_HEALTHY orientation (1 = healthy, 0 = patient) so the typical-value parameters represent the CF reference (DIS_HEALTHY = 0) and the e_healthy_* effects shift them toward the HV estimates when DIS_HEALTHY = 1. The reorientation preserves the published parameter values exactly: e_healthy_cl = log(1 / FCYFCL) and e_healthy_vc / vp / vp2 = log(1 / FCYFVSS). The intercompartmental clearances Q and Q2 are not stratified by disease group (Table 3 reports identical values 27.9 and 2.57 L/h for both cohorts). Source NONMEM dataset column name is not stated in the paper; the source orientation likely was a CF-indicator that was re-expressed as DIS_HEALTHY = 1 - CF in the package."
+      notes = "Multiplicative effects on CL and on V1 / V2 / V3 relative to the CF reference. Bulitta 2010 Table 3 parameterises the disease contrast through scale factors FCYFCL = 1.17 and FCYFVSS = 1.01 with the healthy volunteer cohort serving as the structural reference (e.g., CL_CF = 7.82 L/h = 6.68 L/h x 1.17 at FFM = 53 kg). The model file uses the canonical DIS_HEALTHY orientation (1 = healthy, 0 = patient) so the typical-value parameters represent the CF reference (DIS_HEALTHY = 0) and the cov_healthy_* effects shift them toward the HV estimates when DIS_HEALTHY = 1. The reorientation preserves the published parameter values exactly: cov_healthy_cl = log(1 / FCYFCL) and cov_healthy_vc / vp / vp2 = log(1 / FCYFVSS). The intercompartmental clearances Q and Q2 are not stratified by disease group (Table 3 reports identical values 27.9 and 2.57 L/h for both cohorts). Source NONMEM dataset column name is not stated in the paper; the source orientation likely was a CF-indicator that was re-expressed as DIS_HEALTHY = 1 - CF in the package."
     )
   )
 
@@ -72,19 +72,19 @@ Bulitta_2010_ceftazidime <- function() {
     # 'Body size model': clearance exponent fixed to 0.75, volume exponent
     # fixed to 1.0. The 'allometric scaling by FFM' final model is the
     # column reproduced here (Table 3 column NONMEM).
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on all clearances CL / Q / Q2 (unitless)")              # Bulitta 2010 Methods, Body size model
-    e_ffm_vc <- fixed(1.0);  label("Linear exponent of FFM on all volumes V1 / V2 / V3 (unitless)")                    # Bulitta 2010 Methods, Body size model
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on all clearances CL / Q / Q2 (unitless)")              # Bulitta 2010 Methods, Body size model
+    cov_ffm_vc <- fixed(1.0);  label("Linear exponent of FFM on all volumes V1 / V2 / V3 (unitless)")                    # Bulitta 2010 Methods, Body size model
 
     # Healthy-volunteer effect (Bulitta 2010 Table 3 scale factors).
     # FCYFCL = CL_CF / CL_HV = 7.82 / 6.68 = 1.17 (Table 4 row 5).
     # FCYFVSS = V_CF / V_HV = 1.01, applied identically to V1, V2, V3
     # (Table 4 row 5; the three volumes in Table 3 share a single
     # estimated scale factor). On the DIS_HEALTHY orientation the
-    # log-effects are the inverse: e_healthy_<param> = log(1 / FCYF).
-    e_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL; = log(1 / FCYFCL) (unitless)")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
-    e_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    # log-effects are the inverse: cov_healthy_<param> = log(1 / FCYF).
+    cov_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL; = log(1 / FCYFCL) (unitless)")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
+    cov_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    cov_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    cov_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
 
     # Between-subject variability (Bulitta 2010 Table 3 NONMEM column).
     # The published apparent CV%s describe an exponential-IIV model; the
@@ -108,8 +108,8 @@ Bulitta_2010_ceftazidime <- function() {
   model({
     # Allometric / linear size factors centred on the published
     # FFM = 53 kg reference (Bulitta 2010 Table 3 footnote b).
-    size_cl <- (FFM / 53)^e_ffm_cl
-    size_v  <- (FFM / 53)^e_ffm_vc
+    size_cl <- (FFM / 53)^cov_ffm_cl
+    size_v  <- (FFM / 53)^cov_ffm_vc
 
     # Individual parameters. The DIS_HEALTHY indicator shifts the CF
     # reference toward the healthy-volunteer estimates by log(1 / FCYF);
@@ -118,10 +118,10 @@ Bulitta_2010_ceftazidime <- function() {
     # 'healthy volunteers' column. Q and Q2 are not stratified by
     # disease group (Bulitta 2010 Table 3: identical values for both
     # cohorts).
-    cl  <- exp(lcl  + etalcl  + e_healthy_cl  * DIS_HEALTHY) * size_cl
-    vc  <- exp(lvc  + etalvc  + e_healthy_vc  * DIS_HEALTHY) * size_v
-    vp  <- exp(lvp  + etalvp  + e_healthy_vp  * DIS_HEALTHY) * size_v
-    vp2 <- exp(lvp2 + etalvp2 + e_healthy_vp2 * DIS_HEALTHY) * size_v
+    cl  <- exp(lcl  + etalcl  + cov_healthy_cl  * DIS_HEALTHY) * size_cl
+    vc  <- exp(lvc  + etalvc  + cov_healthy_vc  * DIS_HEALTHY) * size_v
+    vp  <- exp(lvp  + etalvp  + cov_healthy_vp  * DIS_HEALTHY) * size_v
+    vp2 <- exp(lvp2 + etalvp2 + cov_healthy_vp2 * DIS_HEALTHY) * size_v
     q   <- exp(lq)                                            * size_cl
     q2  <- exp(lq2)                                           * size_cl
 

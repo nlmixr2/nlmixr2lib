@@ -30,6 +30,7 @@ example_models:
 - TerryLorenzo_2025_nbi750142_monkey.R
 - TerryLorenzo_2025_nbi98782_monkey.R
 - TerryLorenzo_2025_nbi751508_monkey.R
+- Modi_2021_PN943.R
 notes: Use the bare `ro` for the single occupancy endpoint of a model; a model with
   occupancy outputs for several targets or variants suffixes the target, as the algebraic
   `ro_wt`, `ro_l858r` outputs of `Liang_2024b_osimertinib_qsp.R` and `Stites_2018_kras_g12c_qsp.R`

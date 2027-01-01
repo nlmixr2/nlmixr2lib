@@ -81,8 +81,8 @@ Drug Des Devel Ther 2024;18:5073-5086.
 | Intravenous infusion into `central`, 1 h | n/a | Methods, "Dosing Regimen" (p. 5075) and "PPK Study" (p. 5076): "The infusion time was set to 1 h." |
 | `lcl` = log(2.7) | CL = 2.7 L/h | Table 3 (p. 5078), TVCL; final-model equation p. 5078 |
 | `lvc` = log(57.1) | V = 57.1 L | Table 3 (p. 5078), TVv; final-model equation p. 5078 |
-| `e_age_cl` | -0.56 | Final-model equation p. 5078, `(age/82)^-0.56`. Table 3 reports theta_Age = -0.6, i.e. the same value rounded to one decimal place. |
-| `e_crcl_cl` | 0.50 | Final-model equation p. 5078, `(CrCL/42.0)^0.50`. Table 3 reports theta_CrCL = 0.5. |
+| `cov_age_cl` | -0.56 | Final-model equation p. 5078, `(age/82)^-0.56`. Table 3 reports theta_Age = -0.6, i.e. the same value rounded to one decimal place. |
+| `cov_crcl_cl` | 0.50 | Final-model equation p. 5078, `(CrCL/42.0)^0.50`. Table 3 reports theta_CrCL = 0.5. |
 | Age centering value | 82 years | Final-model equation p. 5078; equals the PPK-cohort median age of 82.0 (75.0, 89.0) y in supplementary Table S1 |
 | CrCL centering value | 42.0 mL/min | Final-model equation p. 5078; equals the PPK-cohort median CrCL of 42.0 (29.2, 54.0) mL/min in supplementary Table S1 |
 | PPK-cohort demographics | n = 166 | Supplementary Table S1 |
@@ -606,7 +606,7 @@ pta_cmp |>
 - **Structural model, parameters and covariate model are taken verbatim from the
   paper** and reproduce the printed final-model equation to machine precision.
   Nothing was tuned toward Table 4.
-- **`e_age_cl = -0.56` and `e_crcl_cl = 0.50` come from the final-model equation
+- **`cov_age_cl = -0.56` and `cov_crcl_cl = 0.50` come from the final-model equation
   on p. 5078, not from Table 3.** Table 3 reports the same two coefficients
   rounded to one decimal place (-0.6 and 0.5); the equation carries two decimal
   places and is the more precise form. The two are consistent.

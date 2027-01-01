@@ -66,12 +66,12 @@ Mould_2026_infliximab_composite <- function() {
     # Mould 2026 Supplementary Table 4, 'Combined Logistic Regression
     # Parameters'. No omega or sigma is estimated.
     logit_ref <- 0.201; label("Logit of the composite endpoint at zero initial clearance (unitless)") # Supplementary Table 4 '(Intercept)' 0.201 (SE 1.00)
-    e_cl_indiv_logit <- -6.62; label("Log-odds of the composite endpoint per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 4 'CL' -6.62 (SE 3.32), P = 0.0461
+    cov_cl_indiv_logit <- -6.62; label("Log-odds of the composite endpoint per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 4 'CL' -6.62 (SE 3.32), P = 0.0461
 
     addSd_prob_clinresp_endorem_biorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_clinresp_endorem_biorem <- logit_ref + e_cl_indiv_logit * CL_INDIV
+    logit_clinresp_endorem_biorem <- logit_ref + cov_cl_indiv_logit * CL_INDIV
     prob_clinresp_endorem_biorem <- expit(logit_clinresp_endorem_biorem)
     prob_clinresp_endorem_biorem ~ add(addSd_prob_clinresp_endorem_biorem)
   })

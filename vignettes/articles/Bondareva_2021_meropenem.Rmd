@@ -1,0 +1,581 @@
+---
+title: "Meropenem in adult ICU patients (Bondareva 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem in adult ICU patients (Bondareva 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bondareva_2021_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bondareva_2021_meropenem"))$description`
+* Source: PAGE 29 (2021) Abstr 9827 (<https://www.page-meeting.org/?abstract=9827>).
+  This conference abstract is the sole source and carries no journal DOI.
+
+# Population
+
+Bondareva et al. (2021) retrospectively analysed routine therapeutic drug
+monitoring (TDM) data for meropenem in adult intensive care unit (ICU) patients
+treated for severe infections in Moscow, Russia. Across 131 adult ICU patients
+with TDM records, 116 non-dialysis patients contributing 223 serum
+concentrations (predose trough `C_trough` and end-of-infusion peak samples
+assayed by HPLC) informed the population PK model; 15 patients on dialysis were
+described separately, and an additional 25-patient TDM dataset was reserved for
+external validation. In 90 of the 116 modelled patients (77.6%), TDM occurred
+within the first four days of meropenem therapy.
+
+Empirical meropenem daily doses ranged from 1 to 6 g/day, given as 0.5-3 h IV
+infusions 1-3 times daily. Mean +/- SD baseline characteristics (Results) were:
+age 67.7 +/- 13.6 years (range 24-93 years), about 60% male (~40% female), body
+weight 79.5 +/- 19.7 kg at blood sampling, and Cockcroft-Gault creatinine
+clearance (`CL_Cr`) 4.24 +/- 2.27 L/h (approximately 70.7 +/- 37.8 mL/min;
+`n = 96` with `CL_Cr <= 7 L/h` and `n = 20` with `CL_Cr > 7 L/h`). Pooled
+geometric mean observed trough and peak serum concentrations were 5.9 and 36.0
+ug/mL, respectively.
+
+The same demographics are stored programmatically in
+`readModelDb("Bondareva_2021_meropenem")()$population`.
+
+# Source trace
+
+Per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Bondareva_2021_meropenem.R` and summarised below.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one-compartment linear model, IV infusion input, first-order elimination (`d/dt(central) = -kel * central`) | -- | PAGE 29 Abstr 9827 Methods |
+| Observation: `Cc = central / vc` (dose in mg, `vc` in L -> mg/L = ug/mL) | -- | PAGE 29 Abstr 9827 Methods & Results (concentrations in ug/mL) |
+| Derived clearance: `cl = kel * vc` | -- | Standard one-compartment identity; checked against Results median CL = 8.1 L/h |
+| `lkel` (typical `Kel`, median) | `log(0.321)` (0.321 1/h) | PAGE 29 Abstr 9827 Results: `Kel` 0.351 +/- 0.160 (median 0.321) 1/h |
+| `lvc` (typical `Vd`, median) | `log(25.0)` (25.0 L) | PAGE 29 Abstr 9827 Results: `Vd` 27.2 +/- 15.91 (median 25.0) L |
+| `etalkel` (IIV variance on `lkel`) | `0.187405` (`log(0.454^2 + 1)`) | PAGE 29 Abstr 9827 Results: `Kel` IIV CV = 45.4% |
+| `etalvc` (IIV variance on `lvc`) | `0.295201` (`log(0.586^2 + 1)`) | PAGE 29 Abstr 9827 Results: `Vd` IIV CV = 58.6% |
+| `propSd` (proportional residual SD) | `fixed(0)` | PAGE 29 Abstr 9827: residual error not reported in abstract |
+| `addSd` (additive residual SD) | `fixed(0)` | PAGE 29 Abstr 9827: residual error not reported in abstract |
+| Derived reference medians (validation targets) | `CL = 8.1 L/h` (CV 55.0%), `T1/2 = 2.14 h` (CV 74.5%) | PAGE 29 Abstr 9827 Results |
+| Observed TDM summary (reference envelope) | Peak GM 36.0 ug/mL, trough GM 5.9 ug/mL; `C_trough < 2` (11.5%), `>= 8` (38.2%), `> 16` (9.2%), `> 44.5` ug/mL (2.3%) | PAGE 29 Abstr 9827 Results |
+| Excluded covariates (`CRCL`, `AGE`, `WT`, `SEXF`) | Not in population model (`CL = 0.95*CL_Cr + 4.3` L/h for `CL_Cr <= 7 L/h`, `n = 96`, `p < 0.001`; age `p = 0.009`) | PAGE 29 Abstr 9827 Objectives & Results (post-hoc regressions only) |
+
+# Typical-value and closed-form verification
+
+The abstract reports both `mean +/- SD` and `median` for `Kel` and `Vd`, along
+with the derived medians `CL = 8.1 L/h` and `T1/2 = 2.14 h`. Because `exp(theta)`
+is the median of a log-normal marginal `exp(theta + eta)` and
+`exp(theta) * sqrt(1 + CV^2)` is its arithmetic mean, anchoring `lkel` and `lvc`
+at the medians (`0.321` 1/h and `25.0` L) simultaneously reproduces the derived
+medians within 1% and matches the reported arithmetic mean and SD of `Kel`.
+
+```{r typical}
+mod <- readModelDb("Bondareva_2021_meropenem")
+ui <- rxode2::rxode(mod)
+theta <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+kel_tv <- exp(theta[["lkel"]])
+vd_tv  <- exp(theta[["lvc"]])
+cv_kel <- sqrt(exp(theta[["etalkel"]]) - 1)
+cv_vd  <- sqrt(exp(theta[["etalvc"]]) - 1)
+
+typical_tbl <- tibble::tibble(
+  Quantity = c(
+    "Derived median CL (L/h)",
+    "Derived median T1/2 (h)",
+    "Implied log-normal mean Kel (1/h)",
+    "Implied log-normal SD Kel (1/h)",
+    "Implied log-normal mean Vd (L)",
+    "Implied log-normal SD Vd (L)"
+  ),
+  Model = c(
+    kel_tv * vd_tv,
+    log(2) / kel_tv,
+    kel_tv * sqrt(1 + cv_kel^2),
+    kel_tv * sqrt(1 + cv_kel^2) * cv_kel,
+    vd_tv * sqrt(1 + cv_vd^2),
+    vd_tv * sqrt(1 + cv_vd^2) * cv_vd
+  ),
+  Abstract = c(8.1, 2.14, 0.351, 0.160, 27.2, 15.91)
+) |>
+  dplyr::mutate(`% diff` = round(100 * (Model / Abstract - 1), 2))
+
+knitr::kable(
+  typical_tbl,
+  digits = 3,
+  caption = "Model-implied medians and log-normal marginal moments vs. Bondareva 2021 Results."
+)
+
+# Deterministic check: derived median CL and T1/2 match the abstract within 2%
+# (actual: -0.93% for CL, +0.90% for T1/2).
+stopifnot(all(abs(typical_tbl$`% diff`[1:2]) < 2))
+
+# Deterministic ODE check against the closed-form 1-cmt IV infusion solution
+# (1000 mg infused over 1 h, observed through 24 h).
+mod_tv <- rxode2::zeroRe(mod)
+ev_cf <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 1000, rate = 1000, evid = 1L, cmt = "central"),
+  tibble::tibble(id = 1L, time = seq(0.25, 24, by = 0.25), amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_cf <- rxode2::rxSolve(mod_tv, events = ev_cf, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_cf$Cc))
+
+cl_tv <- kel_tv * vd_tv
+t_inf <- 1.0
+cf_pred <- ifelse(
+  sim_cf$time <= t_inf,
+  (1000 / t_inf / cl_tv) * (1 - exp(-kel_tv * sim_cf$time)),
+  (1000 / t_inf / cl_tv) * (1 - exp(-kel_tv * t_inf)) * exp(-kel_tv * (sim_cf$time - t_inf))
+)
+rel_err_cf <- max(abs(sim_cf$Cc / cf_pred - 1))
+stopifnot(rel_err_cf < 1e-7)
+```
+
+The ODE solution reproduces the analytic one-compartment IV infusion profile to
+a maximum relative error of `r signif(rel_err_cf, 2)`.
+
+# Virtual cohort
+
+Individual dosing regimens are not tabulated in the abstract (daily doses
+spanned 1-6 g/day as 0.5-3 h infusions 1-3 times daily). To bracket clinical
+adult ICU regimens within that range, four arms of 200 virtual patients each
+(disjoint subject IDs) are simulated over 48 h (over 20 typical half-lives, so
+the final dosing interval is at steady state):
+
+* **1 g q12h (1 h)** -- 2 g/day, lower-intensity regimen
+* **1 g q8h (0.5 h)** -- 3 g/day, standard intermittent infusion
+* **1 g q8h (3 h)** -- 3 g/day, extended infusion
+* **2 g q8h (3 h)** -- 6 g/day, high-dose extended infusion
+
+The population model contains no covariates, so subject demographics do not
+enter the ODEs.
+
+```{r cohort}
+set.seed(20210927L)
+rxode2::rxSetSeed(20210927L)
+
+n_per_arm <- 200L
+t_end <- 48
+
+arms <- tibble::tibble(
+  treatment = c(
+    "1 g q12h (1 h)",
+    "1 g q8h (0.5 h)",
+    "1 g q8h (3 h)",
+    "2 g q8h (3 h)"
+  ),
+  dose_mg = c(1000, 1000, 1000, 2000),
+  tau_h   = c(12, 8, 8, 8),
+  inf_h   = c(1.0, 0.5, 3.0, 3.0)
+)
+
+make_cohort <- function(n, treatment, dose_mg, tau_h, inf_h, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, t_end - tau_h, by = tau_h)
+  # Include the last dosing interval on a fine 0.25-h grid plus exact end-of-infusion
+  t_ss_start <- t_end - tau_h
+  obs_times <- sort(unique(c(
+    seq(t_ss_start, t_end, by = 0.25),
+    t_ss_start + inf_h
+  )))
+
+  doses <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      rate = dose_mg / inf_h,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment,
+      tau_h = tau_h,
+      inf_h = inf_h
+    )
+
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment,
+      tau_h = tau_h,
+      inf_h = inf_h
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_cohort(
+    n         = n_per_arm,
+    treatment = arms$treatment[i],
+    dose_mg   = arms$dose_mg[i],
+    tau_h     = arms$tau_h[i],
+    inf_h     = arms$inf_h[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "tau_h", "inf_h"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+last_int <- sim |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    t_ss_start = t_end - tau_h,
+    tad = time - t_ss_start
+  ) |>
+  dplyr::filter(tad >= -1e-8)
+```
+
+# Concentration-time profiles and TDM summary
+
+The conference abstract does not contain figures to replicate numerically. The
+plot below illustrates the simulated steady-state concentration-time profiles
+(median and 5th-95th percentiles) across the four bracketing adult ICU regimens,
+with horizontal reference lines at the EUCAST susceptibility (`2 ug/mL`),
+resistance (`8 ug/mL`), high-exposure (`16 ug/mL`), and toxicity (`44.5 ug/mL`)
+thresholds discussed in Bondareva et al. (2021).
+
+```{r profiles, fig.cap = "Simulated steady-state meropenem serum concentrations (median and 5th-95th percentiles) over the final dosing interval by regimen. Dashed lines mark the 2, 8, 16, and 44.5 ug/mL thresholds reported in Bondareva 2021."}
+last_int |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms$treatment)) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = c(2, 8, 16, 44.5), linetype = "dashed", alpha = 0.7) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Meropenem Cc (ug/mL)",
+    title = "Simulated steady-state meropenem profiles across adult ICU regimens"
+  )
+```
+
+The table below compares simulated end-of-infusion peaks (`tad == inf_h`) and
+pre-dose troughs (`tad == tau_h`) against the abstract's pooled TDM observations
+(geometric means 36.0 and 5.9 ug/mL, and trough breakpoint percentages).
+
+```{r tdm-compare}
+pk_tr <- last_int |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    peak = Cc[which.min(abs(tad - inf_h[1]))],
+    trough = Cc[which.max(tad)],
+    .groups = "drop"
+  )
+
+gm_tab <- pk_tr |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    `Peak GM (ug/mL)` = exp(mean(log(pmax(peak, 1e-6)))),
+    `Trough GM (ug/mL)` = exp(mean(log(pmax(trough, 1e-6)))),
+    `Trough < 2 (%)` = 100 * mean(trough < 2),
+    `Trough >= 8 (%)` = 100 * mean(trough >= 8),
+    `Trough > 16 (%)` = 100 * mean(trough > 16),
+    `Trough > 44.5 (%)` = 100 * mean(trough > 44.5),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms$treatment)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::mutate(treatment = as.character(treatment))
+
+obs_row <- tibble::tibble(
+  treatment = "Observed TDM (pooled, N = 131)",
+  `Peak GM (ug/mL)` = 36.0,
+  `Trough GM (ug/mL)` = 5.9,
+  `Trough < 2 (%)` = 11.5,
+  `Trough >= 8 (%)` = 38.2,
+  `Trough > 16 (%)` = 9.2,
+  `Trough > 44.5 (%)` = 2.3
+)
+
+dplyr::bind_rows(gm_tab, obs_row) |>
+  dplyr::rename(Regimen = treatment) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated steady-state peaks, troughs, and EUCAST breakpoint proportions vs. pooled empirical TDM observations (Bondareva 2021 Results)."
+  )
+
+# Bracket check: observed pooled TDM geometric means (peak 36.0, trough 5.9
+# ug/mL) fall inside the envelope spanned by the 1-6 g/day regimens (>6 MC SE
+# headroom on both sides: lowest arm peak ~27-30 ug/mL, highest ~53-62 ug/mL;
+# lowest arm trough ~0.5-1.1 ug/mL, highest ~10-13 ug/mL).
+stopifnot(
+  min(gm_tab$`Peak GM (ug/mL)`) < 36.0,
+  max(gm_tab$`Peak GM (ug/mL)`) > 36.0,
+  min(gm_tab$`Trough GM (ug/mL)`) < 5.9,
+  max(gm_tab$`Trough GM (ug/mL)`) > 5.9
+)
+```
+
+The pooled empirical TDM observations sit cleanly within the simulated envelope:
+the `1 g q8h (0.5 h)` and `1 g q8h (3 h)` arms bracket the observed peak
+geometric mean (`36.0 ug/mL`), and the `1 g q8h (3 h)` and `2 g q8h (3 h)` arms
+bracket the observed trough geometric mean (`5.9 ug/mL`) and breakpoint
+proportions.
+
+# Illustrative PK/PD target attainment (`fT > MIC`)
+
+Objective 3 of Bondareva et al. (2021) is to compute the percentage of the
+dosing interval with free meropenem concentration above the MIC (`fT > MIC`).
+Assuming 98% unbound meropenem (standard ~2% plasma protein binding), the plot
+below shows the simulated probability of achieving `100% fT > MIC` across MIC
+values from 1 to 32 ug/mL for the four regimens.
+
+```{r pta, fig.cap = "Illustrative probability of achieving 100% fT > MIC at steady state (assuming 98% unbound meropenem) across MIC 1-32 ug/mL for the four simulated ICU regimens."}
+fu <- 0.98
+mics <- c(1, 2, 4, 8, 16, 32)
+
+pta_sim <- last_int |>
+  dplyr::select(id, treatment, tad, Cc) |>
+  tidyr::crossing(MIC = mics) |>
+  dplyr::group_by(id, treatment, MIC) |>
+  dplyr::summarise(fT = 100 * mean(fu * Cc > MIC), .groups = "drop") |>
+  dplyr::group_by(treatment, MIC) |>
+  dplyr::summarise(
+    `Median fT>MIC (%)` = stats::median(fT),
+    `PTA 100% fT>MIC (%)` = 100 * mean(fT >= 100),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arms$treatment))
+
+ggplot(pta_sim, aes(MIC, `PTA 100% fT>MIC (%)`, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_log10(breaks = mics) +
+  labs(
+    x = "MIC (ug/mL)",
+    y = "Patients achieving 100% fT > MIC (%)",
+    colour = "Regimen",
+    title = "Simulated steady-state target attainment (100% fT > MIC)"
+  )
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis is computed over the final dosing
+interval of each regimen (`start = t_end - tau_h`, `end = t_end`), where each
+profile starts at an observed pre-dose concentration.
+
+```{r pknca}
+conc_df <- last_int |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(
+  conc_df,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- arms |>
+  dplyr::transmute(
+    treatment = treatment,
+    start     = t_end - tau_h,
+    end       = t_end,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    cmin      = TRUE,
+    auclast   = TRUE,
+    half.life = TRUE
+  )
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::left_join(dplyr::select(arms, treatment, dose_mg), by = "treatment") |>
+  dplyr::mutate(
+    cl_ss = dose_mg / auclast,
+    treatment = factor(treatment, levels = arms$treatment)
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, half.life, cl_ss)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Cmax (ug/mL)"          = cmax,
+    "Tmax (h)"              = tmax,
+    "Cmin (ug/mL)"          = cmin,
+    "AUC0-tau (ug*h/mL)"    = auclast,
+    "Half-life (h)"         = half.life,
+    "Dose/AUC0-tau (L/h)"   = cl_ss
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated steady-state PKNCA medians across adult ICU meropenem regimens."
+  )
+```
+
+## Comparison against published NCA
+
+Bondareva et al. (2021) reports the cohort median elimination half-life
+(`T1/2 = 2.14 h`) and median clearance (`CL = 8.1 L/h`), which are
+regimen-independent for a linear one-compartment model. Below, simulated
+PKNCA half-lives across all four regimens are compared directly against the
+published median using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published <- tibble::tibble(
+  treatment = arms$treatment,
+  half.life = 2.14
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  params        = "half.life",
+  units         = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published elimination half-life. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Verify pooled (N = 800) simulated median half-life and steady-state
+# Dose/AUC0-tau agree with the abstract's 2.14 h and 8.1 L/h. With N = 800,
+# MC SE of the sample median is ~1.9% for t1/2 (omega = 0.433) and ~3.1% for
+# CL (omega = 0.695), giving >6 SE headroom against a 15% / 20% gate.
+nca_ind <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("half.life", "auclast")) |>
+  tidyr::pivot_wider(id_cols = c(id, treatment), names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::select(arms, treatment, dose_mg), by = "treatment") |>
+  dplyr::mutate(cl_ss = dose_mg / auclast)
+
+stopifnot(
+  !anyNA(nca_ind$half.life),
+  !anyNA(nca_ind$cl_ss),
+  abs(stats::median(nca_ind$half.life) / 2.14 - 1) < 0.15,
+  abs(stats::median(nca_ind$cl_ss) / 8.1 - 1) < 0.20
+)
+```
+
+Every simulated arm reproduces both the published median half-life (`2.14 h`)
+and steady-state clearance (`Dose / AUC0-tau` vs `8.1 L/h`) well within 20%.
+
+# Assumptions and deviations
+
+* **Conference-abstract source (no full text or DOI).** The sole source for
+  this model is Bondareva I, Zyryanov S, Chenkurov M, PAGE 29 (2021) Abstr
+  9827 (<https://www.page-meeting.org/?abstract=9827>). As a conference
+  abstract, it has no DOI, no parameter-uncertainty (RSE) table, no model
+  control stream, and no figures. No published erratum or corrigendum was
+  identified as of 2026-12-29. A separate neonatal ICU meropenem paper by the
+  same Moscow research group (`Zyryanov_2023_meropenem`) is packaged
+  independently in nlmixr2lib.
+* **Erratum -- residual error not reported (`fixed(0)`).** The abstract does
+  not report the Pmetrics assay-error polynomial coefficients (`C0`, `C1`) or
+  any `gamma` / `lambda` error-inflation parameter. Both `propSd` and `addSd`
+  are therefore encoded as `fixed(0)` under the Pmetrics linear `combined1()`
+  structure rather than substituting class-typical placeholders. Simulated
+  concentrations represent individual predictions without residual assay noise.
+* **Erratum / parameterisation choice -- medians vs means as typical values.**
+  The abstract reports `mean +/- SD (median)` for `Kel` (`0.351 +/- 0.160`,
+  median `0.321` 1/h) and `Vd` (`27.2 +/- 15.91`, median `25.0` L), and notes
+  that its population predictive-performance check evaluated concentrations at
+  the population mean parameter values (`R^2 = 39.4%`, bias `10.4` vs `99.2%`
+  and `0.41` for Bayesian posteriors). Because `exp(theta)` is the median of a
+  log-normal marginal `exp(theta + eta)` and `exp(theta) * sqrt(1 + CV^2)` is
+  its arithmetic mean, the maintainers encoded the reported medians (`0.321`
+  1/h and `25.0` L) as `exp(lkel)` and `exp(lvc)`. This reproduces the
+  abstract's derived medians (`CL = 8.03` vs `8.1` L/h, `-0.9%`; `T1/2 = 2.16`
+  vs `2.14` h, `+0.9%`) and closely recovers the reported arithmetic mean and
+  SD of `Kel` (`0.353 +/- 0.160` vs `0.351 +/- 0.160` 1/h), matching the
+  convention of the sibling Pmetrics model `Zyryanov_2023_meropenem`. Encoding
+  the arithmetic means (`0.351` 1/h, `27.2` L) as `exp(theta)` would instead
+  shift median `CL` to `9.55` L/h (`+17.9%`) and inflate the simulated
+  arithmetic means by 10-16%.
+* **Non-parametric distribution approximated by independent log-normal
+  marginals.** Pmetrics estimates a discrete joint distribution of support
+  points rather than a parametric omega matrix. The model approximates each
+  marginal independently as log-normal with `omega^2 = log(CV^2 + 1)` from the
+  reported CV% (`45.4%` for `Kel`, `58.6%` for `Vd`). Because joint
+  support-point correlations are not reported, `etalkel` and `etalvc` are
+  uncorrelated. Independent `Kel` and `Vd` imply a derived `CL` CV of ~79%,
+  exceeding the abstract's `55.0%` and indicating negative correlation between
+  `Kel` and `Vd` in the original support points; likewise, the log-normal `Kel`
+  marginal implies a `T1/2` CV of `45.4%` vs the abstract's `74.5%` (driven by
+  non-parametric right-tail skewness in `1/Kel`).
+* **No covariates in the population model.** Separate post-hoc regressions of
+  individual Bayesian `CL` on Cockcroft-Gault creatinine clearance (`CL = 0.95
+  * CL_Cr + 4.3` L/h for `CL_Cr <= 7` L/h, `n = 96`, `p < 0.001`; no
+  correlation for `CL_Cr > 7` L/h, `n = 20`, `p = 0.62`) and on age
+  (`p = 0.009`; mean `CL` `8.0` vs `10.3` L/h in elderly vs younger patients,
+  `p = 0.032`) are reported in Results, but none are part of the population PK
+  model. All four investigated covariates (`CRCL`, `AGE`, `WT`, `SEXF`) are
+  recorded in `covariatesDataExcluded`. Volume (`L`) and derived clearance
+  (`L/h`) are absolute rather than weight-normalised.
+* **Cohort denominator and dialysis exclusion.** From 131 adult ICU patients,
+  116 non-dialysis patients (223 concentrations) informed the population model,
+  15 dialysis patients were described separately (not included in this model),
+  and 25 additional patients served as an external validation cohort. The
+  abstract's trough-breakpoint proportions (`11.5%`, `38.2%`, `9.2%`, `2.3%`)
+  use `N = 131` as the denominator, whereas TDM timing (`90/116 = 77.6%` within
+  the first 4 days) uses `N = 116`.
+* **Time-varying volume not parameterised.** The abstract's Conclusions note an
+  estimated median `Vd` decrease of `26.7%` during the first days of therapy,
+  but no time-varying structural equation is reported; `Vd` is constant over
+  time in the packaged model.
+* **Bracketing regimens and unbound fraction.** Per-patient empirical regimens
+  across the 1-6 g/day, 0.5-3 h infusion, 1-3 times daily range are not
+  tabulated, so simulations bracket that range with four representative ICU
+  regimens. The illustrative `fT > MIC` plot assumes 98% unbound meropenem
+  (standard ~2% plasma protein binding; the abstract does not print the
+  numeric unbound fraction).

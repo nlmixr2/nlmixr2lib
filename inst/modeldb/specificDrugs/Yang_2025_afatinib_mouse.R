@@ -95,7 +95,7 @@ Yang_2025_afatinib_mouse <- function() {
     lrbase_tumor <- log(32.7); label("Tumor volume at inoculation V0 (mm^3)")                               # Table 3 Treated Groups: V0 = 32.7 mm^3
     ldamage_transit <- log(2.2); label("Damaged-cell transit (cell death) rate constant K1 (1/day)")         # Table 3 Treated Groups: K1 = 2.2 1/day
     ldrug_slope <- log(0.0034); label("Afatinib potency KAFT (mL/ng/day)")                                    # Table 3 Treated Groups: KAFT = 0.0034 mL/ng/day
-    e_conmed_hadb1_drugSlope <- 0.45; label("Fractional increase in afatinib potency with HAD-B1 alpha_syn (unitless)") # Table 3 Treated Groups: alpha_syn = 0.45
+    cov_conmed_hadb1_drugSlope <- 0.45; label("Fractional increase in afatinib potency with HAD-B1 alpha_syn (unitless)") # Table 3 Treated Groups: alpha_syn = 0.45
 
     propSd_tumor_vol <- 0.215; label("Proportional residual error on tumor volume (fraction)") # Table 3 Treated Groups: Prop.ER = 0.215
   })
@@ -122,7 +122,7 @@ Yang_2025_afatinib_mouse <- function() {
     # --- Simeoni tumor growth inhibition (Yang 2025 Equations 10-16) -------
     # Equation 10 prints the growth-switch term on the proliferating pool
     # X1(t), not on total tumor volume as in Simeoni 2004; encoded as printed.
-    drugEffectCyclingCells <- drugSlope * (1 + e_conmed_hadb1_drugSlope * CONMED_HADB1) * Cc
+    drugEffectCyclingCells <- drugSlope * (1 + cov_conmed_hadb1_drugSlope * CONMED_HADB1) * Cc
 
     d/dt(cycling_cells) <- tumorExpGrowth * cycling_cells /
       (1 + (tumorExpGrowth / tumorLinGrowth * cycling_cells)^psi)^(1 / psi) -

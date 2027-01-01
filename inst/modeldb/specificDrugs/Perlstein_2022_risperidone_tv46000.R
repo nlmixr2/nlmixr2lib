@@ -177,8 +177,8 @@ Perlstein_2022_risperidone_tv46000 <- function() {
     lk21 <- log(2.34); label("First-order transfer rate constant peripheral1 to central (1/week)") # Table 2: k32 = 2.34 1/week (RSE 32.2%)
 
     # Allometric exponents fixed per Methods Equation 5 (Anderson and Holford).
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL/F (unitless)") # Methods Eq. 5: 0.75 fixed
-    e_wt_vc <- fixed(1); label("Body-weight allometric exponent on V/F (unitless)") # Methods Eq. 5: 1 fixed
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent on CL/F (unitless)") # Methods Eq. 5: 0.75 fixed
+    cov_wt_vc <- fixed(1); label("Body-weight allometric exponent on V/F (unitless)") # Methods Eq. 5: 1 fixed
 
     # Published Emax D2 receptor occupancy layer (Methods, PK/D2RO Model,
     # Equation 7: RO = ROmax * Cp / (Kd + Cp)). Neither value was estimated
@@ -229,8 +229,8 @@ Perlstein_2022_risperidone_tv46000 <- function() {
 
     # 2. Disposition, allometrically scaled to the 70 kg reference weight
     #    (Methods Equation 5).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kel <- cl / vc

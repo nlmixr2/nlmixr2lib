@@ -13,12 +13,15 @@ source_aliases:
   from: bullet
 example_models:
 - Girard_2012_pimasertib.R
+- Kengo_2024_atazanavir.R
+- Kengo_2024_ritonavir.R
 - Kengo_2025_atazanavir.R
 - Kengo_2025_ritonavir.R
 - Ooi_2023_bevurogant.R
 - vanDyk_2026_atazanavir.R
 - Winzenborg_2020_elagolix.R
 - Maleki_2024b_brepocitinib.R
+- vanDyk_2025_atazanavir.R
 notes: 'Specific scope because the QD-vs-BID contrast is study-specific; future regimen-comparison
   models that contrast different schedules should either extend this entry''s example
   list (when QD is the reference) or register a sibling indicator (`REGI_TID`, `REGI_QW`)

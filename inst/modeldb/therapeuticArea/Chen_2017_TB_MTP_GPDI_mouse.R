@@ -72,7 +72,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
         "Used to compute the dose-dependent isoniazid clearance:",
         "CL_inh = CL_inh_lowest * (1 - slope_inh * (CONMED_INH_DOSE - 12.5))",
         "(Chen 2017 Table 1 footnote b; lowest dose = 12.5 mg/kg).",
-        "Paper-specific covariate not in inst/references/covariate-columns.md",
+        "Paper-specific covariate not in data-raw/registers/covariates/",
         "because the canonical DOSE entry is single-drug and this model carries",
         "four parallel drugs in combination; only INH requires a per-subject",
         "dose-level covariate (the other three drugs have linear / fixed-dose",
@@ -284,7 +284,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Table 2: "Additive residual variability on log scale
     # (variance)" sigma^2 = 1.23, RSE 16.7%. NONMEM's "additive on log
     # scale" with SIGMA expressed on log10(CFU) variance translates to a
-    # natural-log SD of sqrt(1.23) * log(10). Per parameter-names.md
+    # natural-log SD of sqrt(1.23) * log(10). Per data-raw/registers/parameters/
     # "Residual error" section, encoded as addSd on the log-transformed
     # CFU observation. (If the paper variance is on natural log instead of
     # log10, the natural-log SD becomes sqrt(1.23); see vignette Errata.)

@@ -68,10 +68,10 @@ Shulgin_2020_ici_gi_imae34_mbma <- function() {
     logit_ref <- -3.4
     label("Logit of the grade 3/4 gastrointestinal imAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 GI Model 4, beta0 = -3.4 (SE 0.15, p<0.001)
 
-    e_cnorm_ctla4_logit <- 0.003
+    cov_cnorm_ctla4_logit <- 0.003
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 GI Model 4, beta1 = 0.003 (SE 0.0005, p<0.001)
 
-    e_cnorm_ctla4_antipd1_logit <- 0.01
+    cov_cnorm_ctla4_antipd1_logit <- 0.01
     label("Additional log-odds per unit normalized anti-CTLA-4 exposure when an anti-PD-1 antibody is co-administered (unitless)") # Supplemental Table 1 GI Model 4, beta3 = 0.01 (SE 0.0023, p<0.001)
 
     # The source is a random-effects meta-regression of logit rates; the
@@ -89,8 +89,8 @@ Shulgin_2020_ici_gi_imae34_mbma <- function() {
     # Shulgin 2020 Methods, Model 4:
     # logit(P_AE) = beta0 + beta1 * Cnorm,CTLA4 + beta3 * Cnorm,CTLA4 * FactorPD1
     logit_gi_imae_grade34 <- logit_ref +
-      e_cnorm_ctla4_logit * cnorm_ctla4 +
-      e_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1
+      cov_cnorm_ctla4_logit * cnorm_ctla4 +
+      cov_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1
 
     prob_gi_imae_grade34 <- expit(logit_gi_imae_grade34)
 

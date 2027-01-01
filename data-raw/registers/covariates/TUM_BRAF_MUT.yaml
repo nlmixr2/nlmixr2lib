@@ -18,7 +18,9 @@ source_aliases:
     2 = wild type, -99 = unknown; the indicator is `TUM_BRAF_MUT = as.integer(BRAFMN
     == 1)`.'
   from: bullet
-example_models: Chatterjee_2017_pembrolizumab_consolidated.R
+example_models:
+- Baaz_2022_binimetinib_encorafenib_ribociclib_mouse.R
+- Chatterjee_2017_pembrolizumab_consolidated.R
 notes: A source paper that carries a separate "unknown" BRAF level must be read carefully
   before assuming it needs a companion missingness column. Chatterjee 2017 maps unknown
   status to the wild-type reference multiplier inside `$PRED` (`IF(BRAFMN.EQ.-99)

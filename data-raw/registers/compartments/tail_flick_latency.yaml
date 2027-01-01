@@ -1,0 +1,18 @@
+names:
+- tail_flick_latency
+role: Time to withdraw the tail from a focused radiant-heat stimulus (s) in a preclinical
+  thermal-nociception tail-flick assay, capped at an assay-defined cutoff latency
+  (15 s in the founding example) to prevent tissue injury. Algebraic direct-effect
+  PD output in the founding example (`tail_flick_latency = e0 + (15 - e0) * C^hill
+  / (ec50^hill + C^hill)`).
+source_aliases:
+- alias: E
+  note: '`E` (''total time to tail flick following thermal stimulation'', ''Tail Flick
+    Latency (sec)'') -- Ballard 2021 Eq. 3 and Figure 3.'
+  from: bullet
+example_models: Ballard_2021_MK2075_mouse_tailflick.R
+notes: Ratified by the maintainers 2026-12-07. Spelled out per the output-naming rule.
+  Holds latency in seconds, not percent maximum possible effect (%MPE), which is a
+  post-processing normalisation derived from this output and the assay cutoff.
+gloss: canonical thermal tail-flick nociception latency PD output
+section: Paper-specific PD-endpoint output states

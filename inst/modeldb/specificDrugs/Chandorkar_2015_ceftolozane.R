@@ -90,7 +90,7 @@ Chandorkar_2015_ceftolozane <- function() {
         "changed proportionally (linearly) with body weight in subjects",
         "without cIAI'. The Discussion confirms the slope: 'Vc would be",
         "expected to change by about 20% for every 20% change (increase or",
-        "decrease) in body weight'. Encoded as e_wt_vc <- fixed(1).",
+        "decrease) in body weight'. Encoded as cov_wt_vc <- fixed(1).",
         "SWITCHED OFF IN cIAI PATIENTS. Table 3A gives the cIAI Vc row as a",
         "bare 'x1.59 (12.3)' with no '*(weight/74)' term, unlike the",
         "no-infection and cUTI rows which both carry it. Results: 'in cIAI",
@@ -323,24 +323,24 @@ Chandorkar_2015_ceftolozane <- function() {
     # "x1.21" etc. The ini() coefficients below are therefore the logs of
     # the printed factors.
     # =====================================================================
-    e_crcl_cl <- 0.715; label("Power exponent of baseline CrCL on ceftolozane CL, CRCL/109 (unitless)")
+    cov_crcl_cl <- 0.715; label("Power exponent of baseline CrCL on ceftolozane CL, CRCL/109 (unitless)")
     # Table 3A: 5.11*(CrCL/109)^0.715, RSE 6.14% on the exponent.
     # Independently confirmed against the Figure 1A tornado panel, which
     # prints relative CL at six CrCL values; (CrCL/109)^0.715 reproduces all
     # six exactly: 19.1 -> 0.29, 15 -> 0.24, 30 -> 0.40, 50 -> 0.57,
     # 90 -> 0.87, 308.5 -> 2.10.
 
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on ceftolozane Vc, WT/74 (unitless)")
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on ceftolozane Vc, WT/74 (unitless)")
     # Table 3A prints the Vc rows as "*(weight/74)" with NO exponent and no
     # RSE attached, and the Results say Vc "changed proportionally
     # (linearly) with body weight". Structurally 1, not estimated -- hence
     # fixed(). See covariateData$WT. In cIAI patients this exponent is
     # switched off entirely in model().
 
-    e_cuti_cl <- log(1.21); label("Effect of cUTI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cUTI = x1.21 (RSE 24.6%); Figure 1A tornado bar 1 to 1.21
-    e_ciai_cl <- log(1.22); label("Effect of cIAI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cIAI = x1.22 (RSE 22.5%); Figure 1A tornado bar 1 to 1.22
-    e_cuti_vc <- log(1.21); label("Effect of cUTI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cUTI = x1.21 (RSE 30.1%)
-    e_ciai_vc <- log(1.59); label("Effect of cIAI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cIAI = x1.59 (RSE 12.3%)
+    cov_cuti_cl <- log(1.21); label("Effect of cUTI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cUTI = x1.21 (RSE 24.6%); Figure 1A tornado bar 1 to 1.21
+    cov_ciai_cl <- log(1.22); label("Effect of cIAI on ceftolozane CL; log multiplicative factor (unitless)")  # Table 3A: CL, With cIAI = x1.22 (RSE 22.5%); Figure 1A tornado bar 1 to 1.22
+    cov_cuti_vc <- log(1.21); label("Effect of cUTI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cUTI = x1.21 (RSE 30.1%)
+    cov_ciai_vc <- log(1.59); label("Effect of cIAI on ceftolozane Vc; log multiplicative factor (unitless)")  # Table 3A: Vc, With cIAI = x1.59 (RSE 12.3%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- Table 3A, "BSV % (RSE %)" column.
@@ -387,8 +387,8 @@ Chandorkar_2015_ceftolozane <- function() {
     #
     #   CL = 5.11 * (CrCL/109)^0.715 * 1.21^cUTI * 1.22^cIAI
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl + e_cuti_cl * DIS_CUTI + e_ciai_cl * DIS_CIAI) *
-      (CRCL / 109)^e_crcl_cl
+    cl <- exp(lcl + etalcl + cov_cuti_cl * DIS_CUTI + cov_ciai_cl * DIS_CIAI) *
+      (CRCL / 109)^cov_crcl_cl
 
     # Central volume (Table 3A). The three rows of the Vc block are
     #
@@ -400,8 +400,8 @@ Chandorkar_2015_ceftolozane <- function() {
     # exponent rather than branching keeps the expression continuous and
     # finite for every positive weight, and reduces to exactly 11.4 * 1.59
     # when DIS_CIAI is 1 because (WT/74)^0 is 1.
-    vc <- exp(lvc + etalvc + e_cuti_vc * DIS_CUTI + e_ciai_vc * DIS_CIAI) *
-      (WT / 74)^(e_wt_vc * (1 - DIS_CIAI))
+    vc <- exp(lvc + etalvc + cov_cuti_vc * DIS_CUTI + cov_ciai_vc * DIS_CIAI) *
+      (WT / 74)^(cov_wt_vc * (1 - DIS_CIAI))
 
     q  <- exp(lq)
     vp <- exp(lvp)

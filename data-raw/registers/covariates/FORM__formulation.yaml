@@ -5,7 +5,7 @@ type: binary
 scope: general
 description: Indicator that a dose was given as a named formulation or product. The token is the formulation label the paper uses.
 example_models:
-- Buurman_2015_vedolizumab.R
+- Golhen_2024_ivermectin.R
 notes: >-
   Registered as a shape rather than an enumeration because the token is a label
   the source paper chooses, not a member of a closed set: every new paper names

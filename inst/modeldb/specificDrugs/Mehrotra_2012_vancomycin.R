@@ -87,11 +87,11 @@ Mehrotra_2012_vancomycin <- function() {
     # Allometric exponents printed as constants in the Table 4 equations and
     # described as fixed a priori (Results p. 411: power model with 0.75 and 1
     # as exponents).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Table 4 CL equation (weight/2.5)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Table 4 V equation (weight/2.5)^1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Table 4 CL equation (weight/2.5)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V (unitless)") # Table 4 V equation (weight/2.5)^1.0
 
-    e_creat_cl <- 0.7; label("Power exponent of (0.42/serum creatinine) on CL (unitless)") # Table 4 'Effect of serum creatinine' theta2 = 0.7 (RSE 9.0%)
-    e_page_cl <- 1.4; label("Power exponent of (PMA/37) on CL (unitless)") # Table 4 'Effect of PMA' theta3 = 1.4 (RSE 15.4%)
+    cov_creat_cl <- 0.7; label("Power exponent of (0.42/serum creatinine) on CL (unitless)") # Table 4 'Effect of serum creatinine' theta2 = 0.7 (RSE 9.0%)
+    cov_page_cl <- 1.4; label("Power exponent of (PMA/37) on CL (unitless)") # Table 4 'Effect of PMA' theta3 = 1.4 (RSE 15.4%)
 
     # Exponential IIV; Table 4 reports %CV, converted with omega^2 = log(1 + CV^2).
     # Methods p. 410 says the CL-V covariance was taken into account, but no
@@ -110,8 +110,8 @@ Mehrotra_2012_vancomycin <- function() {
     # Individual parameters (Table 4):
     #   CL = theta1 * (weight/2.5)^0.75 * (0.42/serum creatinine)^theta2 * (PMA/37)^theta3
     #   V  = theta4 * (weight/2.5)^1.0
-    cl <- exp(lcl + etalcl) * (WT / 2.5)^e_wt_cl * (0.42 / CREAT)^e_creat_cl * (PAGE / 37)^e_page_cl
-    vc <- exp(lvc + etalvc) * (WT / 2.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 2.5)^cov_wt_cl * (0.42 / CREAT)^cov_creat_cl * (PAGE / 37)^cov_page_cl
+    vc <- exp(lvc + etalvc) * (WT / 2.5)^cov_wt_vc
 
     kel <- cl / vc
 

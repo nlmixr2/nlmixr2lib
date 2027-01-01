@@ -1,0 +1,41 @@
+names:
+- irliquid
+- irsolid
+- oc
+- orf
+type_qualifier: formulation
+role: 'Subgroup of an absorption rate constant, relative bioavailability or residual
+  error estimated separately for each of four oral oxycodone formulations in one pooled
+  fit: immediate-release liquid (`irliquid`, `FORM_OXYCODONE_IRLIQUID` = 1), immediate-release
+  solid tablet or capsule (`irsolid`, `FORM_OXYCODONE_IRSOLID` = 1), original OxyContin
+  extended-release tablet (`oc`, `FORM_OXYCODONE_OC` = 1) and reformulated OxyContin
+  (`orf`, the reference, all three indicators 0).'
+source_aliases:
+- alias: OC
+  note: '`IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and
+    `sigma^2` in the sponsor''s Table 10).'
+  from: header
+- alias: ORF
+  note: '`IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and
+    `sigma^2` in the sponsor''s Table 10).'
+  from: header
+- alias: OTR
+  note: '`IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and
+    `sigma^2` in the sponsor''s Table 10).'
+  from: header
+- alias: Ka
+  note: '`IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and
+    `sigma^2` in the sponsor''s Table 10).'
+  from: header
+- alias: F
+  note: '`IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and
+    `sigma^2` in the sponsor''s Table 10).'
+  from: header
+example_models: FDA_2015_oxycodone.R
+notes: Levels of the formulation stratifier ratified 2026-12-19. The selecting indicators
+  are drug-specific `FORM_OXYCODONE_<X>` covariates, so these levels are registered
+  explicitly rather than derived from the indicator names. `orf` is the complement
+  of the three indicators and carries its suffix like the others (`lfdepot_orf` is
+  `fixed(log(1))`).
+gloss: oral oxycodone formulation stratum levels
+section: Stratum-suffixed parameters

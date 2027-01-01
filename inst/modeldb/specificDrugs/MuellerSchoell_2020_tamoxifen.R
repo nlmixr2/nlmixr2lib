@@ -66,8 +66,8 @@ MuellerSchoell_2020_tamoxifen <- function() {
         "(the Table 2 reference-subpopulation median that the paper's",
         "simulations were run at; Table 1 lists the pooled median as 67 kg).",
         "The total body-weight exponent on CL20/F is 1.034, encoded as a fixed",
-        "allometric 0.75 (e_wt_cl_allo) plus the estimated 0.284",
-        "(e_wt_cl, Table 4). Table 4 and the Results prose print only the",
+        "allometric 0.75 (cov_wt_cl_allo) plus the estimated 0.284",
+        "(cov_wt_cl, Table 4). Table 4 and the Results prose print only the",
         "0.284 term, but every weight-stratified figure and risk table in the",
         "paper (Figures 2-3, SU1/SU2) requires the total 1.034 exponent and is",
         "missed 2-4x by 0.284 alone; digitising Figure 3 recovers 0.75 + 0.284",
@@ -139,28 +139,28 @@ MuellerSchoell_2020_tamoxifen <- function() {
 
     lcl <- log(5.07)
     label("Apparent tamoxifen clearance to products other than endoxifen CL20/F at age 55 y and 68 kg (L/h)") # Table 4: CL20/F = 5.07 L/h, RSE 1%
-    e_age_cl <- -0.17
+    cov_age_cl <- -0.17
     label("Power exponent of age (normalised to 55 years) on CL20/F (unitless)") # Table 4: CL20/F_Age = -0.17, RSE 21%
-    # Total body-weight exponent on CL20/F = e_wt_cl_allo + e_wt_cl = 1.034.
+    # Total body-weight exponent on CL20/F = cov_wt_cl_allo + cov_wt_cl = 1.034.
     # The fixed 0.75 allometric base is not printed in the paper; it is inferred
     # from the published Figure 2/3 and SU1/SU2 results, which the Table 4 0.284
     # term alone misses 2-4x. See the vignette Errata.
-    e_wt_cl_allo <- fixed(0.75)
+    cov_wt_cl_allo <- fixed(0.75)
     label("Allometric base of the body-weight exponent on CL20/F (unitless)") # Inferred from Figures 2-3; not printed (see Errata)
-    e_wt_cl <- 0.284
+    cov_wt_cl <- 0.284
     label("Estimated body-weight power exponent on CL20/F above the allometric base (unitless)") # Table 4: CL20/F_Body weight = 0.284, RSE 19%
 
     lcl_form_endox <- log(0.459)
     label("Apparent endoxifen formation clearance CL23/F for CYP2D6 activity score 2 (L/h)") # Table 4: CL23/F = 0.459 L/h, RSE 2%
-    e_cyp2d6_as0_cl_form_endox <- -0.759
+    cov_cyp2d6_as0_cl_form_endox <- -0.759
     label("Fractional change in CL23/F for CYP2D6 activity score 0 (fraction)") # Table 4: CL23/F_AS: 0 = -0.759, RSE 2%
-    e_cyp2d6_as05_cl_form_endox <- -0.598
+    cov_cyp2d6_as05_cl_form_endox <- -0.598
     label("Fractional change in CL23/F for CYP2D6 activity score 0.5 (fraction)") # Table 4: CL23/F_AS: 0.5 = -0.598, RSE 4%
-    e_cyp2d6_as1_cl_form_endox <- -0.347
+    cov_cyp2d6_as1_cl_form_endox <- -0.347
     label("Fractional change in CL23/F for CYP2D6 activity score 1 (fraction)") # Table 4: CL23/F_AS: 1 = -0.347, RSE 6%
-    e_cyp2d6_as15_cl_form_endox <- -0.16
+    cov_cyp2d6_as15_cl_form_endox <- -0.16
     label("Fractional change in CL23/F for CYP2D6 activity score 1.5 (fraction)") # Table 4: CL23/F_AS: 1.5 = -0.16, RSE 18%
-    e_cyp2d6_asgt2_cl_form_endox <- 0.302
+    cov_cyp2d6_asgt2_cl_form_endox <- 0.302
     label("Fractional change in CL23/F for CYP2D6 activity score above 2 (2.5-3) (fraction)") # Table 4: CL23/F_AS: 2.5-3 = 0.302, RSE 28%
 
     # IIV variances on the log scale; the CV in Table 4 is sqrt(exp(omega^2) - 1).
@@ -204,17 +204,17 @@ MuellerSchoell_2020_tamoxifen <- function() {
       as_gt2 <- 1
     }
     cyp2d6_cl_form <- 1 +
-      e_cyp2d6_as0_cl_form_endox * as_0 +
-      e_cyp2d6_as05_cl_form_endox * as_05 +
-      e_cyp2d6_as1_cl_form_endox * as_1 +
-      e_cyp2d6_as15_cl_form_endox * as_15 +
-      e_cyp2d6_asgt2_cl_form_endox * as_gt2
+      cov_cyp2d6_as0_cl_form_endox * as_0 +
+      cov_cyp2d6_as05_cl_form_endox * as_05 +
+      cov_cyp2d6_as1_cl_form_endox * as_1 +
+      cov_cyp2d6_as15_cl_form_endox * as_15 +
+      cov_cyp2d6_asgt2_cl_form_endox * as_gt2
 
     ka <- exp(lka)
     tlag <- exp(ltlag)
     vc <- exp(lvc)
-    cl <- exp(lcl + etalcl) * (AGE / age_ref)^e_age_cl *
-      (WT / wt_ref)^(e_wt_cl_allo + e_wt_cl)
+    cl <- exp(lcl + etalcl) * (AGE / age_ref)^cov_age_cl *
+      (WT / wt_ref)^(cov_wt_cl_allo + cov_wt_cl)
     cl_form_endox <- exp(lcl_form_endox + etalcl_form_endox) * cyp2d6_cl_form
     cl_endox <- exp(lcl_endox)
     vc_endox <- exp(lvc_endox)

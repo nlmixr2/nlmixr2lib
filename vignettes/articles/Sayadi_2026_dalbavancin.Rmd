@@ -65,9 +65,9 @@ The same information is available programmatically via
 | `lvc` (V1) | 4.74 L | Table 4, TV_V1 |
 | `lq` (Q) | 0.033 L/h | Table 4, TV_Q |
 | `lvp` (V2) | 8.74 L | Table 4, TV_V2 |
-| `e_crcl_cl` | 0.22 | Table 4, beta eGFR,CL |
-| `e_wt_cl` | 0.61 | Table 4, beta WT,CL |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 4 and footnote; Results, Structural model and covariates |
+| `cov_crcl_cl` | 0.22 | Table 4, beta eGFR,CL |
+| `cov_wt_cl` | 0.61 | Table 4, beta WT,CL |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table 4 and footnote; Results, Structural model and covariates |
 | Covariate form: power, centred on the population median | `(cov / median)^beta` | Methods, Covariate analysis, equation 1 (see Assumptions) |
 | Reference covariate values | WT 79 kg, eGFR 75 mL/min/1.73 m^2 | Table 2 medians |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | omega SD 0.17, 0.2, 0.49, 0.34 (variance = SD^2) | Table 4, Standard deviation of the random effects |

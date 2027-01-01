@@ -1,26 +1,35 @@
 names:
 - AGVHD_INTESTINE
 type: binary
-scope: specific
+scope: general
 units: (binary)
 description: 1 = subject has documented evidence of acute graft-versus-host disease
   (aGvHD) involving the intestine / gastrointestinal tract (any grade, I-IV) at the
   current model time; 0 = no documented intestinal aGvHD. Time-varying per subject
-  in allo-HSCT cohorts using the same NOCB interpolation convention as `AGVHD_LIVER`.
+  in allo-HSCT cohorts (NOCB in Waterhouse 2024; LOCF in Tahtsidou 2025).
 reference_category: 0 (no documented intestinal aGvHD).
 source_aliases:
 - alias: INTGVHD
   note: '`INTGVHD` / `GVHD_INTESTINE` / `GVHD_GI` -- Waterhouse 2024 NM-TRAN column
     for the time-varying intestinal-aGvHD indicator.'
   from: bullet
-example_models: Waterhouse_2024_vedolizumab.R
+- alias: GI GvHD
+  note: '`GI GvHD` -- Tahtsidou 2025 PAGE abstract and poster binary indicator for
+    acute gastrointestinal graft-versus-host disease on oral letermovir relative bioavailability.'
+  from: bullet
+example_models:
+- Waterhouse_2024_vedolizumab.R
+- Tahtsidou_2025_letermovir.R
 notes: Sibling to `AGVHD_LIVER` and `AGVHD_SKIN`; see the `AGVHD_LIVER` entry for
-  the shared multi-organ / orthogonal-indicator rationale. Vedolizumab's mechanism
-  (integrin alpha-4 beta-7 blockade) specifically targets gut-homing leukocyte trafficking,
-  so `AGVHD_INTESTINE` is the mechanistically-motivated on-target-organ indicator
-  in vedolizumab-for-GvHD-prophylaxis popPK studies; the paper notes the observed
-  effect (~7% increase in CL at intestinal-aGvHD onset) is consistent with target-mediated
+  the shared multi-organ / orthogonal-indicator rationale. Promoted from `specific`
+  to `general` when reused across two distinct allo-HSCT drugs (vedolizumab in
+  Waterhouse 2024 and oral letermovir in Tahtsidou 2025, where GI GvHD reduces
+  relative oral bioavailability by 76.5%). Vedolizumab's mechanism (integrin alpha-4
+  beta-7 blockade) specifically targets gut-homing leukocyte trafficking, so
+  `AGVHD_INTESTINE` is the mechanistically-motivated on-target-organ indicator in
+  vedolizumab-for-GvHD-prophylaxis popPK studies; the paper notes the observed effect
+  (~7% increase in CL at intestinal-aGvHD onset) is consistent with target-mediated
   drug disposition at the on-target site but the estimate is not statistically or
-  clinically significant in this dataset.
+  clinically significant in that dataset.
 gloss: canonical for acute graft-versus-host disease -- intestinal involvement indicator
 section: Disease / treatment history

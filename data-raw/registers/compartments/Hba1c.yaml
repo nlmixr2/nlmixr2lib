@@ -2,7 +2,7 @@ names:
 - Hba1c
 role: Glycated hemoglobin (HbA1c, %) PD output state computed as the glycated-fraction
   percent of the total RBC pool in IGRH-style integrated glucose-RBC-HbA1c models.
-  Counterpart to the existing `HBA1C` covariate canonical in `inst/references/covariate-columns.md`;
+  Counterpart to the existing `HBA1C` covariate canonical in `data-raw/registers/covariates/`;
   the covariate represents the baseline / observed clinical measurement, and `Hba1c`
   is the modelled dynamic output state.
 source_aliases:

@@ -1,0 +1,18 @@
+names:
+- prob_anticholinergic_ae
+role: Probability (0..1) that a patient experiences at least one adverse event attributable
+  to anticholinergic (antimuscarinic) activity, of any severity, over the observation
+  period of a static landmark exposure-safety model. The event set is a composite
+  of preferred terms such as dry mouth, blurred vision, mydriasis, dry eye, urinary
+  retention or hesitation, constipation and nasal dryness; the exact list is stated
+  per model.
+example_models:
+- Pariser_2021_glycopyrronium_anticholinergic_ae.R
+- Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A composite
+  across preferred terms, so it overlaps with (is not a competing risk against) any
+  single-term output such as a dry-mouth probability. In an ordered-categorical model
+  it is the lowest cumulative threshold (any severity), with `prob_anticholinergic_ae_grade2`
+  nested inside it.
+gloss: canonical any-severity anticholinergic adverse-event probability output
+section: Paper-specific PD-endpoint output states

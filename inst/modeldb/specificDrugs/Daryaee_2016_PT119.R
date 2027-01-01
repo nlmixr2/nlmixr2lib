@@ -15,7 +15,7 @@ Daryaee_2016_PT119 <- function() {
     sep = " "
   )
   vignette <- "Daryaee_2016_saFabI"
-  paper_specific_parameters <- c("es0", "k4", "kgrowth", "pm_ki")
+  paper_specific_parameters <- c("es0", "k4", "pm_ki")
   units <- list(
     time = "h",
     dosing = "none (inhibitor concentration supplied via the CP_PT119_UM covariate, uM)",
@@ -106,7 +106,7 @@ Daryaee_2016_PT119 <- function() {
     # ---- Bacterial dynamics (Table 2, PT119 output column) --------------
     # Reported in the paper as 'log10 h^-1' but used as natural-base rate
     # constants in eqn S14 ([N] = [N0] * exp(...)); reproduced as printed.
-    kgrowth <- 1.2
+    kgrow <- 1.2
     label("Logarithmic bacterial growth rate lambda (1/h)")                       # Table 2 PT119 output 'lambda (kgrowth)' = 1.2
     kkill <- 2.1
     label("Maximum inhibitor-induced kill rate epsilon (1/h)")                    # Table 2 PT119 output 'epsilon (kkillmax)' = 2.1
@@ -126,7 +126,7 @@ Daryaee_2016_PT119 <- function() {
 
     # ---- Bacterial growth (eqn 5 / S12-S14) ------------------------------
     # Only ES sustains growth; every other enzyme form (1 - es) drives kill.
-    d/dt(bact) <- (kgrowth - kkill * (1 - es)) * bact
+    d/dt(bact) <- (kgrow - kkill * (1 - es)) * bact
 
     # ---- Initial conditions ----------------------------------------------
     # es starts at [ES]0 (default = uninhibited 1/beta); bact at the design N0.

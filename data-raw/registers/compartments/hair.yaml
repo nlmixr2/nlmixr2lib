@@ -18,7 +18,7 @@ notes: Because the state never loses drug, a model fitted to hair cut at separat
   visits needs the hair content reset (or a fresh subject record) per sampling occasion
   when the sample represents recent growth only; record in the model's vignette how
   the source handled this. A model with a hair:plasma concentration ratio and no hair
-  state uses the `f<matrix>` scale-factor family in `parameter-names.md` instead (`C<matrix>
+  state uses the `f<matrix>` scale-factor family in `data-raw/registers/parameters/` instead (`C<matrix>
   <- f<matrix> * Cc`), not this compartment. Ratified by the maintainers with the
   Ngara 2020 extraction.
 gloss: canonical hair-matrix accumulation compartment

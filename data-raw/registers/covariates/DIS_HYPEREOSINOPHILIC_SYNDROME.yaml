@@ -16,6 +16,6 @@ source_aliases:
 example_models: Zecchin_2026_depemokimab.R
 notes: Spelled out rather than the `HES` abbreviation, following the spelled-out rule
   for multiword `DIS_` tokens. Not to be confused with the `hes` hydroxyethyl-starch
-  suffix in `compartment-names.md`.
+  suffix in `data-raw/registers/compartments/`.
 gloss: canonical for hypereosinophilic syndrome disease-state indicator
 section: Disease state (cross-population indicators)

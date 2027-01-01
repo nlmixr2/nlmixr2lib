@@ -24,6 +24,7 @@ example_models:
 - Kong_2025_dabigatran.R
 - Kong_2025_midazolam.R
 - Eleveld_2025_remimazolam.R
+- Hu_2015_peginterferon_beta_1a.R
 notes: Sister canonical to `RENALIMP_MILD`, `RENALIMP_MOD` and `RENALIMP_SEV`, completing
   the four-level family; general scope for the same reason those carry it, namely
   that the renal-impairment strata have a standard regulatory definition any future

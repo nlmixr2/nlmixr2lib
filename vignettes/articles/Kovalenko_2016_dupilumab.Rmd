@@ -59,7 +59,7 @@ sensitivity analysis).
 | `lvmax` (Vmax, maximum MM elimination rate)  | `log(0.968)` mg/L/day      | Table 2 row "Vm (mg/L/d)"                                                                   |
 | `Km` (Michaelis-Menten constant)             | `fixed(0.01)` mg/L         | Table 2 row "Km (mg/L)"; fixed because OFV insensitive below ~0.01 mg/L                      |
 | `lfdepot` (F, SC bioavailability)            | `log(0.607)`               | Table 2 row "F (unitless)"                                                                  |
-| `e_wt_vc` (weight exponent on V2)            | `0.705`                    | Table 2 row "V2 ~ weight"; Eq. 1 gives the form V2 = theta1 * (WT/75)^theta2                |
+| `cov_wt_vc` (weight exponent on V2)            | `0.705`                    | Table 2 row "V2 ~ weight"; Eq. 1 gives the form V2 = theta1 * (WT/75)^theta2                |
 | `var(etalvc)`                                | `0.0225`                   | Table 2 row "omega^2 (V2)"                                                                  |
 | `var(etalke)`                                | `0.131`                    | Table 2 row "omega^2 (ke)"                                                                  |
 | `var(etalka)`                                | `0.251`                    | Table 2 row "omega^2 (ka)"                                                                  |

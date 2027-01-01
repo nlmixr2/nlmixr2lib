@@ -1,0 +1,588 @@
+---
+title: "S65487 (Burlot 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S65487 (Burlot 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Burlot_2025_S65487"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Burlot_2025_S65487"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11358>
+
+Burlot et al. (2025) presented a three-compartment population PK model for
+intravenous S65487 (a selective Bcl2 inhibitor) fitted in Monolix (SAEM) to
+pooled data from a Phase 0 microdose study (0.1 mg) and Phase I / Phase I/II
+therapeutic-dose trials (25-1200 mg). To reconcile the roughly 4- to 5-fold
+higher apparent clearance after a microdose compared with therapeutic doses,
+the model adds a saturable Michaelis-Menten elimination pathway alongside
+linear clearance (`CL`), replaces linear distribution to the second peripheral
+compartment with saturable Michaelis-Menten uptake (`Vmd`, `Kmd`) and
+first-order return (`k31`), and uses separate combined residual-error models
+for microdose and therapeutic-dose data.
+
+**Relation to `Burlot_2026_S65487_microdose_pk` and `Burlot_2026_S65487_pkpd`:**
+This PAGE 2025 conference-poster model (`Burlot_2025_S65487`, 1822 PK samples,
+BIC 24430.74) is an earlier interim fit sharing the same three-compartment
+nonlinear structure and parameter/covariate layout as
+`Burlot_2026_S65487_microdose_pk` (the later journal publication pooling 2031
+samples), but with materially different typical values (e.g., `V1` 8.41 vs
+9.2 L, `Vme` 727.72 vs 892.5 ug/h, `Q2` 12.69 vs 14.4 L/h, `V2` 15.25 vs
+19.6 L), different residual-error estimates (therapeutic proportional error
+0.39 vs 0.50), and diagonal IIV without the `CL`-`V1` correlation reported in
+2026. The sibling model `Burlot_2026_S65487_pkpd` has a different structure
+(linear three-compartment PK coupled to an indirect-response Bcl2/Bim complex
+PD model fitted only to therapeutic-dose trials).
+
+# Population
+
+The analysis pooled 1822 S65487 plasma concentrations across three intravenous
+clinical trials (Abstract Material and Methods; Poster Introduction and
+Figure 1): 84 samples from healthy volunteers receiving a single 0.1 mg IV
+microdose in a Phase 0 study, and 1738 samples from patients with
+hematological malignancies in Phase I (25-1200 mg weekly and 200-1000 mg
+intensified schedules) and Phase I/II (50-100 mg weekly; 133, 267 and 533 mg;
+153 and 300 mg schedules) trials. Total subject count and baseline demographic
+summaries (age, weight, sex, race) are not reported in the abstract or poster,
+and no structural covariate effects are included in the model.
+
+The same metadata are stored programmatically in the model's `population` list:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Burlot_2025_S65487"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file trailing comment pointing to its source
+location in `inst/modeldb/specificDrugs/Burlot_2025_S65487.R`. Poster
+Figure 3F reports Monolix SAEM log-scale random-effect standard deviations
+(`omega`) without units; each variance in `ini()` is `omega^2`.
+
+| Equation / parameter | Value (RSE%) | Source location |
+|---|---|---|
+| `lcl` | `log(10.41)` L/h (6.59%) | Poster Figure 3F (`Cl`) |
+| `lvc` | `log(8.41)` L (11.1%) | Poster Figure 3F (`V1`) |
+| `lvmax` | `log(727.72)` ug/h (21.5%) | Poster Figure 3F (`Vme`; printed as `ng/mL.h`, see Errata) |
+| `lkm` | `log(17.74)` ng/mL (26.3%) | Poster Figure 3F (`Kme`) |
+| `lq` | `log(12.69)` L/h (13.2%) | Poster Figure 3F (`Q2`) |
+| `lvp` | `log(15.25)` L (8.17%) | Poster Figure 3F (`V2`) |
+| `lk31` | `log(0.21)` 1/h (4.42%) | Poster Figure 3F (`k13`) and Figure 3J (`k31`, see Errata) |
+| `lvmax_peripheral2` | `log(4912.38)` ug/h (12.1%) | Poster Figure 3F (`Vmd`; printed as `ng/mL.h`, see Errata) |
+| `lkm_peripheral2` | `log(131.08)` ng/mL (14.4%) | Poster Figure 3F (`Kmd`) |
+| `etalcl` | `0.3969` (`omega = 0.63`, 9.62%) | Poster Figure 3F (`Cl` random effect, 69.8% CV) |
+| `etalvc` | `1` (`omega = 1`, 8.05%) | Poster Figure 3F (`V1` random effect, 131.1% CV) |
+| `etalq` | `1.1881` (`omega = 1.09`, 9.12%) | Poster Figure 3F (`Q2` random effect, 151.0% CV) |
+| `etalvp` | `0.4225` (`omega = 0.65`, 6.89%) | Poster Figure 3F (`V2` random effect, 72.5% CV) |
+| `addSd` | `6.51` ng/mL (20.1%) | Poster Figure 3F (`Therapeutic doses Additive`) |
+| `propSd` | `0.39` fraction (2.5%) | Poster Figure 3F (`Therapeutic doses Proportional`) |
+| `addSd_microdose` | `fixed(0.001)` ng/mL (-) | Poster Figure 3F (`Microdose Additive`, fixed) |
+| `propSd_microdose` | `0.1` fraction (11.6%) | Poster Figure 3F (`Microdose Proportional`) |
+| `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | 3-cmt linear + MM elimination + saturable dist. to `peripheral2` | Poster Figure 3J; Abstract Results |
+| `Cc ~ add(addSd_eff) + prop(propSd_eff) + combined1()` | Combined error switched by `STUDY_S65487_EXT001` | Poster Figure 3F; Abstract Results |
+
+```{r load-model}
+mod <- readModelDb("Burlot_2025_S65487")
+```
+
+# Virtual cohort and simulation
+
+Original patient-level data are not publicly available. The simulations below
+generate virtual cohorts across the microdose (0.1 mg IV over 0.25 h, sampled
+0-48 h) and therapeutic doses (25-1200 mg IV over 0.5 h, sampled 0-24 h for
+single-dose NCA and 0-48 h for dose-normalized AUC comparison). Because no
+covariate acts on any structural PK parameter, only `STUDY_S65487_EXT001`
+(1 for microdose, 0 for therapeutic doses) is required to select the residual
+error model.
+
+```{r cohort}
+# Helper building a single-dose IV cohort with disjoint subject IDs.
+make_pk_arm <- function(n, dose, dur, times, ext001, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dosing <- tibble::tibble(
+    id = ids, time = 0, evid = 1L, amt = dose, dur = dur, cmt = "central"
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::mutate(
+      STUDY_S65487_EXT001 = ext001,
+      dose = dose,
+      treatment = treatment
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+t_micro <- c(0, 0.25, 0.33, 0.42, 0.58, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48)
+t_ther <- c(0, 0.5, 0.75, 1, 1.5, 2.5, 4.5, 7.5, 10.5, 24, 36, 48)
+
+# Main two-arm cohort (200 subjects per arm) for microdose VPC and NCA comparison.
+n_arm <- 200L
+ev_main <- dplyr::bind_rows(
+  make_pk_arm(n_arm, 0.1, 0.25, t_micro, 1L, "Microdose 0.1 mg", id_offset = 0L),
+  make_pk_arm(n_arm, 400, 0.50, t_ther, 0L, "Therapeutic 400 mg", id_offset = n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_main[, c("id", "time", "evid")])))
+
+# Multi-dose sweep across Poster Figure 2A dose levels (60 subjects per dose).
+doses_2a <- c(0.1, 25, 50, 100, 200, 400, 800, 1200)
+n_2a <- 60L
+ev_2a <- dplyr::bind_rows(lapply(seq_along(doses_2a), function(i) {
+  d <- doses_2a[i]
+  is_micro <- as.integer(d == 0.1)
+  make_pk_arm(
+    n = n_2a,
+    dose = d,
+    dur = if (is_micro == 1L) 0.25 else 0.50,
+    times = if (is_micro == 1L) t_micro else t_ther,
+    ext001 = is_micro,
+    treatment = paste0(d, " mg"),
+    id_offset = (i - 1L) * n_2a
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_2a[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(202511358)
+
+# Typical-value microdose trajectory (0-48 h) matching Poster Figure 3E.
+t_dense <- seq(0, 48, by = 0.25)
+ev_typ_micro <- make_pk_arm(1L, 0.1, 0.25, t_dense, 1L, "Microdose 0.1 mg")
+sim_typ_micro <- rxode2::rxSolve(
+  mod, events = ev_typ_micro, omega = NA, sigma = NA,
+  useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(
+  nrow(sim_typ_micro) == length(t_dense),
+  !anyNA(sim_typ_micro$Cc),
+  all(sim_typ_micro$Cc >= -1e-6 * max(sim_typ_micro$Cc))
+)
+
+# Stochastic main cohort (with IIV, without residual error for clean NCA;
+# separate solve with residual error for VPC comparison to Poster Figure 3G).
+sim_main <- rxode2::rxSolve(
+  mod, events = ev_main, sigma = NA,
+  useLinCmt = FALSE, keep = c("treatment", "dose")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_main$Cc),
+  all(sim_main$Cc >= -1e-6 * max(sim_main$Cc))
+)
+
+sim_2a <- rxode2::rxSolve(
+  mod, events = ev_2a, sigma = NA,
+  useLinCmt = FALSE, keep = c("treatment", "dose")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_2a$Cc),
+  all(sim_2a$Cc >= -1e-6 * max(sim_2a$Cc))
+)
+```
+
+# Replicate published figures
+
+## Poster Figures 3E and 3G: microdose concentration-time profile and VPC
+
+Poster Figure 3E shows the population-predicted microdose concentration profile
+from 0 to 48 h (peaking around 4 ng/mL at the end of the 0.25 h infusion,
+passing near 0.034 ng/mL at 10 h, crossing 0.01 ng/mL near 20 h, and crossing
+0.001 ng/mL near 40 h). Poster Figure 3G shows the microdose pcVPC over 0-42 h.
+
+```{r fig-3e-3g, fig.width = 7, fig.height = 4.5}
+# Check deterministic population prediction at key time points from Figure 3E.
+typ_check <- sim_typ_micro |>
+  dplyr::filter(time %in% c(0.25, 1, 10, 20, 30, 40, 48)) |>
+  dplyr::select(time, Cc)
+
+typ_check |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Typical Cc (ng/mL)" = Cc
+  ) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Typical-value S65487 plasma concentrations after a 0.1 mg IV microdose (0.25 h infusion)."
+  )
+
+# Verify deterministic landmarks against Poster Figure 3E (numeric ODE path).
+c_at <- function(t_val) {
+  v <- typ_check$Cc[typ_check$time == t_val]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  c_at(0.25) > 3.5 && c_at(0.25) < 4.8,
+  c_at(20) > 0.008 && c_at(20) < 0.013,
+  c_at(40) > 0.0007 && c_at(40) < 0.0013
+)
+
+# Stochastic VPC for microdose 0.1 mg (10th, 50th, 90th percentiles, 0.25-48 h).
+vpc_micro <- sim_main |>
+  dplyr::filter(treatment == "Microdose 0.1 mg", time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10),
+    Q50 = quantile(Cc, 0.50),
+    Q90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(vpc_micro, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), colour = "steelblue4", linewidth = 0.9) +
+  geom_line(
+    data = dplyr::filter(sim_typ_micro, time > 0),
+    aes(x = time, y = Cc),
+    colour = "firebrick", linetype = "dashed", linewidth = 0.8
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "S65487 plasma concentration (ng/mL)",
+    title = "Microdose (0.1 mg IV) concentration-time profile",
+    subtitle = "Solid line and band: simulated median and 10th-90th percentiles (n = 200); red dashed: typical value",
+    caption = "Replicates Poster Figures 3E and 3G of Burlot 2025."
+  )
+```
+
+## Poster Figures 3I and 3K: Michaelis-Menten saturation curves
+
+Poster Figures 3I and 3K illustrate why distribution (`Kmd = 131.08 ng/mL`,
+`Vmd = 4912.38 ug/h`) and elimination (`Kme = 17.74 ng/mL`,
+`Vme = 727.72 ug/h`) behave nonlinearly at microdose concentrations
+(roughly 0.01-10 ng/mL, well below `Km`) and approach saturation at
+therapeutic concentrations (roughly 50-100000 ng/mL, above `Km`), where
+linear `CL` and `Q2` dominate.
+
+```{r fig-3i-3k, fig.width = 8, fig.height = 3.8}
+conc_grid <- 10^seq(-2, 5, length.out = 300)
+mm_df <- dplyr::bind_rows(
+  tibble::tibble(
+    Cc = conc_grid,
+    rate = 4912.38 * conc_grid / (131.08 + conc_grid),
+    km = 131.08,
+    vmax = 4912.38,
+    process = "Distribution into peripheral2 (Figure 3I)"
+  ),
+  tibble::tibble(
+    Cc = conc_grid,
+    rate = 727.72 * conc_grid / (17.74 + conc_grid),
+    km = 17.74,
+    vmax = 727.72,
+    process = "Michaelis-Menten elimination (Figure 3K)"
+  )
+)
+
+ggplot(mm_df, aes(x = Cc, y = rate)) +
+  annotate("rect", xmin = 1e-2, xmax = 1e1, ymin = 0, ymax = Inf,
+           fill = "tomato", alpha = 0.15) +
+  annotate("rect", xmin = 5e1, xmax = 1e5, ymin = 0, ymax = Inf,
+           fill = "steelblue", alpha = 0.15) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(aes(xintercept = km), linetype = "dashed", colour = "grey30") +
+  geom_hline(aes(yintercept = vmax), linetype = "dotted", colour = "grey30") +
+  scale_x_log10() +
+  facet_wrap(~process, scales = "free_y") +
+  labs(
+    x = "Concentration (ng/mL)",
+    y = "Saturable transfer / elimination rate (ug/h)",
+    title = "Saturable distribution and elimination across concentration ranges",
+    subtitle = "Red shading: microdose range; blue shading: therapeutic-dose range; dashed line: Km",
+    caption = "Replicates Poster Figures 3I and 3K of Burlot 2025."
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on both the main two-arm
+cohort (Microdose 0.1 mg vs Therapeutic 400 mg, `n = 200` per arm) and the
+multi-dose sweep (0.1-1200 mg) to replicate Poster Figures 2A and 2B and to
+check the nonlinear clearance transition.
+
+```{r pknca-main}
+# Prepare concentrations for PKNCA: assert no NA, floor integrator undershoot,
+# trim post-peak solver-noise tail, and guarantee a time = 0 row per subject.
+prep_nca_conc <- function(sim_df) {
+  stopifnot(
+    !anyNA(sim_df$Cc),
+    all(sim_df$Cc >= -1e-6 * max(sim_df$Cc))
+  )
+  out <- sim_df |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  dplyr::bind_rows(
+    out,
+    out |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+conc_main <- prep_nca_conc(sim_main)
+dose_main <- ev_main |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  conc_main, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_main, amt ~ time | treatment + id,
+  route = "intravascular", duration = "dur",
+  doseu = "mg"
+)
+intervals_main <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE
+)
+nca_main <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_main)
+)
+
+# Doses are in mg and Cc in ng/mL (= ug/L), so Dose / AUC in PKNCA raw units is
+# mg / (ng*h/mL) = 1000 L/h; multiply cl.obs and vz.obs by 1000 for L/h and L.
+ind_main <- as.data.frame(nca_main) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life", "cl.obs", "vz.obs")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cl_lh = cl.obs * 1000,
+    vz_l = vz.obs * 1000,
+    dose_mg = ifelse(grepl("Microdose", treatment), 0.1, 400),
+    dn_auc_hl = aucinf.obs / (dose_mg * 1000)
+  )
+stopifnot(nrow(ind_main) == 2L * n_arm, !anyNA(ind_main$aucinf.obs))
+
+nca_summary <- ind_main |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmax_med = median(cmax),
+    aucinf_med = median(aucinf.obs),
+    dn_auc_med = median(dn_auc_hl),
+    cl_med = median(cl_lh),
+    cl_mean = mean(cl_lh),
+    t_half_med = median(half.life),
+    .groups = "drop"
+  )
+
+nca_summary |>
+  dplyr::select(treatment, cmax_med, aucinf_med, dn_auc_med, cl_med, cl_mean, t_half_med) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Median Cmax (ng/mL)" = cmax_med,
+    "Median AUC0-inf (ng*h/mL)" = aucinf_med,
+    "Median DN-AUC (h/L)" = dn_auc_med,
+    "Median CL (L/h)" = cl_med,
+    "Mean CL (L/h)" = cl_mean,
+    "Median t1/2 (h)" = t_half_med
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated PKNCA summary (n = 200 per arm) for microdose (0.1 mg) versus therapeutic dose (400 mg)."
+  )
+```
+
+## Poster Figures 2A and 2B: dose-normalized AUC and individual clearance
+
+```{r fig-2a-2b, fig.width = 8, fig.height = 4}
+conc_2a <- prep_nca_conc(sim_2a)
+dose_2a <- ev_2a |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, treatment)
+
+nca_2a <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_2a, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_2a, amt ~ time | treatment + id, route = "intravascular", duration = "dur", doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE)
+))
+
+ind_2a <- as.data.frame(nca_2a) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cl.obs")) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    dose_2a |> dplyr::select(id, amt),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    dn_auc = aucinf.obs / (amt * 1000),
+    dose_f = factor(amt, levels = doses_2a),
+    group = ifelse(amt == 0.1, "Microdose", "Therapeutic doses")
+  )
+stopifnot(nrow(ind_2a) == length(doses_2a) * n_2a, !anyNA(ind_2a$dn_auc))
+
+ggplot(ind_2a, aes(x = dose_f, y = dn_auc, fill = group)) +
+  geom_boxplot(outlier.size = 0.6, alpha = 0.7) +
+  scale_y_log10() +
+  labs(
+    x = "Dose (mg)",
+    y = "Dose-normalized S65487 AUC0-inf (h/L)",
+    fill = NULL,
+    title = "Dose-normalized AUC across microdose and therapeutic doses",
+    caption = "Replicates Poster Figure 2A of Burlot 2025."
+  )
+```
+
+```{r fig-2b, fig.width = 7, fig.height = 3.8}
+ggplot(ind_main, aes(x = cl_lh, fill = treatment)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 35, alpha = 0.6, position = "identity") +
+  coord_cartesian(xlim = c(0, 100)) +
+  labs(
+    x = "Individual NCA CL (L/h)",
+    y = "Density",
+    fill = NULL,
+    title = "Individual NCA clearance distribution: microdose versus therapeutic dose",
+    caption = "Replicates Poster Figure 2B of Burlot 2025."
+  )
+```
+
+## Quantitative nonlinearity check (Abstract `pAUC/oAUC` reconciliation)
+
+In the abstract, a purely linear three-compartment model over-predicted
+microdose AUC by `pAUC/oAUC = 4.96`, whereas adding the Michaelis-Menten
+elimination and saturable distribution pathways lowered `pAUC/oAUC` to `1.2`
+(a `4.96 / 1.2 = 4.13`-fold reduction in predicted microdose exposure).
+Evaluating the typical-value model at `0.1 mg` versus `400 mg` directly checks
+the magnitude of this low-dose clearance increase (`CL + Vme / Kme = 10.41 +
+727.72 / 17.74 = 51.4 L/h` in the low-concentration limit versus `10.41 L/h`
+at saturating therapeutic concentrations).
+
+```{r nonlinearity-check}
+# Deterministic typical-value AUC0-inf (0-200 h) at 0.1 mg vs 400 mg.
+t_inf <- seq(0, 200, by = 0.1)
+ev_det <- dplyr::bind_rows(
+  make_pk_arm(1L, 0.1, 0.25, t_inf, 1L, "Microdose 0.1 mg", id_offset = 0L),
+  make_pk_arm(1L, 400, 0.50, t_inf, 0L, "Therapeutic 400 mg", id_offset = 1L)
+)
+sim_det <- rxode2::rxSolve(
+  mod, events = ev_det, omega = NA, sigma = NA,
+  useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12,
+  keep = c("treatment", "dose")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_det$Cc))
+
+conc_det <- prep_nca_conc(sim_det)
+dose_det <- ev_det |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, treatment)
+nca_det <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_det, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_det, amt ~ time | treatment + id, route = "intravascular", duration = "dur", doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE)
+))
+
+det_tbl <- as.data.frame(nca_det) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::mutate(cl_lh = PPORRES * 1000)
+
+cl_micro_det <- det_tbl$cl_lh[det_tbl$treatment == "Microdose 0.1 mg"]
+cl_ther_det <- det_tbl$cl_lh[det_tbl$treatment == "Therapeutic 400 mg"]
+stopifnot(length(cl_micro_det) == 1L, length(cl_ther_det) == 1L)
+det_ratio <- cl_micro_det / cl_ther_det
+
+# Deterministic ratio is ~4.42 (48.4 vs 11.0 L/h), closely matching the
+# abstract's 4.96 / 1.2 = 4.13-fold microdose AUC reduction.
+stopifnot(det_ratio > 3.8, det_ratio < 5.0)
+
+# Stochastic cohort median CL ratio across 200 subjects per arm.
+# Measured ~4.4-5.0 across 2- and 16-thread solves; bounds (3.0, 7.0) preserve
+# headroom against Monte Carlo spread while failing if MM terms or Vmax units break.
+med_cl_micro <- nca_summary$cl_med[nca_summary$treatment == "Microdose 0.1 mg"]
+med_cl_ther <- nca_summary$cl_med[nca_summary$treatment == "Therapeutic 400 mg"]
+stopifnot(length(med_cl_micro) == 1L, length(med_cl_ther) == 1L)
+stoch_ratio <- med_cl_micro / med_cl_ther
+stopifnot(stoch_ratio > 3.0, stoch_ratio < 7.0)
+
+tibble::tibble(
+  metric = c(
+    "Typical-value CL ratio (0.1 mg / 400 mg)",
+    "Simulated median CL ratio (n = 200/arm)",
+    "Abstract pAUC/oAUC improvement (4.96 / 1.2)"
+  ),
+  ratio = c(det_ratio, stoch_ratio, 4.96 / 1.2)
+) |>
+  dplyr::rename("Comparison" = metric, "Fold ratio" = ratio) |>
+  knitr::kable(digits = 2)
+```
+
+# Assumptions and deviations
+
+- **Units of `Vme` and `Vmd` (`ng/mL.h` printed on poster vs `ug/h` amount
+  rate).** Poster Figure 3F prints `Vme = 727.72 (ng/mL.h)` and
+  `Vmd = 4912.38 (ng/mL.h)`, and Figures 3I and 3K label the velocity axis
+  `ng/mL.h^-1`. Treating those numbers as concentration rates (multiplying by
+  `V1 = 8.41 L`) would yield a low-concentration clearance of ~355 L/h and
+  microdose plasma concentrations ~7-fold lower than the poster's own
+  Population Prediction curve in Figure 3E and pcVPC in Figure 3G. Treating
+  them as amount rates in `ug/h` (matching the subsequent journal publication
+  `Burlot_2026_S65487_microdose_pk`, which prints `ug/h` for the same two
+  parameters) reproduces Figure 3E across 0-48 h, Figure 2B's microdose
+  clearance distribution (~50-65 L/h), and the abstract's `pAUC/oAUC = 1.2`.
+  The model therefore encodes `lvmax` and `lvmax_peripheral2` in `ug/h` and
+  divides by `1000` to convert fluxes to `mg/h` in the ODEs.
+- **`k13` label in Figure 3F versus `k31` in Figure 3J.** Poster Figure 3F
+  lists `k13 (h^-1) = 0.21 (RSE 4.42%)`, while the final model diagram in
+  Figure 3J labels the first-order return rate from Periph 3 to Central as
+  `k31` (with forward distribution governed by `Vmd * Cc / (Kmd + Cc)` and no
+  volume `V3` needed because `peripheral2` tracks drug amount in `mg`). The
+  table label `k13` is a subscript typo for `k31`; the parameter is encoded as
+  `lk31 <- log(0.21)`.
+- **IIV scale (Monolix `omega` standard deviations).** Poster Figure 3F prints
+  unitless "Random effects (R.S.E.%)" values of `0.63`, `1`, `1.09`, and `0.65`
+  for `Cl`, `V1`, `Q2`, and `V2`. Because the fit was performed in Monolix
+  (SAEM), whose standard population-parameter table reports log-scale random
+  effect standard deviations (`omega`), these values are squared to variances
+  in `ini()` (`0.3969`, `1`, `1.1881`, and `0.4225`, corresponding to 69.8%,
+  131.1%, 151.0%, and 72.5% CV via `100 * sqrt(exp(omega^2) - 1)`), matching
+  the magnitudes reported as CV% in `Burlot_2026_S65487_microdose_pk`. No
+  between-parameter IIV correlation is reported in the poster, so the omega
+  matrix is diagonal. No IIV was estimated on `Vme`, `Kme`, `k31`, `Vmd`, or
+  `Kmd` (`-` in Figure 3F).
+- **Residual error model and fixed microdose additive error.** The abstract
+  states that two combined error models were fitted without naming the Monolix
+  variant; `combined1()` (SD = a + b * f, Monolix default) is used, switched
+  via `STUDY_S65487_EXT001` (`1` = microdose, `0` = therapeutic doses). The
+  microdose additive error is printed as `0.001 (-)` with no RSE and is
+  encoded as `fixed(0.001)`.
+- **Unreported demographics and infusion durations.** Neither the abstract nor
+  the poster states total subject count, baseline demographic distributions, or
+  IV infusion durations. Simulations use 0.25 h for the 0.1 mg microdose and
+  0.5 h for therapeutic doses (consistent with the S65487 trial sampling
+  schedules reported in `Burlot_2026_S65487_microdose_pk`).
+- **Concentration unit spelling.** Poster Figure 3F and Figures 3D/3E/3I/3K
+  use `ng/mL`, while Figures 3G/3H use `ug/L`; the two are numerically
+  identical (`1 ng/mL = 1 ug/L`), and the model declares `ng/mL`.
+- **Errata / corrections.** No erratum applies to PAGE 33 (2025) Abstr 11358;
+  the authors later published an expanded analysis (2031 vs 1822 samples) as
+  Burlot et al. (2026), packaged separately as
+  `Burlot_2026_S65487_microdose_pk` and `Burlot_2026_S65487_pkpd`.

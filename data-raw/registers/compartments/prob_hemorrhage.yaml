@@ -1,0 +1,25 @@
+names:
+- prob_hemorrhage
+role: Probability (0..1) that a patient experiences any treatment-emergent hemorrhage
+  event (all grades combined, distinct from major hemorrhage alone) over the safety
+  observation period, in a static landmark exposure-safety logistic regression model.
+source_aliases:
+- alias: Predicted incidence of any hemorrhage
+  note: '`Predicted incidence of any hemorrhage` -- Olsson Gisleskog 2025 Results
+    3.3, Figure 3B-C, and Table 4.'
+  from: bullet
+example_models:
+- OlssonGisleskog_2025_ibrutinib_hemorrhage.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  shape-validated by `conv$probOutputRegex`, so no separate ruling was needed; this
+  entry is the required clinical-endpoint documentation. Represents any-grade
+  treatment-emergent hemorrhage in oncology / BTK-inhibitor safety analyses (such as
+  ibrutinib in the phase 3 SHINE trial, where major hemorrhage was not exposure-related
+  and was excluded from regression while any hemorrhage increased with AUCtau,ss and
+  concomitant CYP3A inhibitor use). Kept distinct from `prob_bleeding` (anticoagulant
+  bleeding in atrial fibrillation, `Song_2014_edoxaban_bleeding.R`) and
+  `prob_bleeding_grade2` (CTCAE grade >= 2 ADC bleeding). The source likelihood is
+  Bernoulli, so the model carries a fixed placeholder additive residual
+  (`addSd_prob_hemorrhage`).'
+gloss: canonical any-grade hemorrhage adverse-event probability output
+section: Paper-specific PD-endpoint output states

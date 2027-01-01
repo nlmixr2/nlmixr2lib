@@ -92,11 +92,11 @@ table below collects them in one place for review.
 | `lvc` (V1) | 39.1 dL/70 kg | Table 2 (RSE 7.7%) |
 | `lq` (Q) | 1.09 dL/h/70 kg | Table 2 (RSE 35.5%) |
 | `lvp` (V2) | 9.16 dL/70 kg | Table 2 (RSE 32.3%) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Supplementary Methods Eq. 1 |
-| `e_ada_pos_cl` | 1.53 | Table 2, "Positive NBA on CL (%) 153" |
-| `e_assay_osa_cc` | 0.939 | Table 2, "Correction factor CSA" (RSE 2.2%) |
-| `e_assay_osa_propsd` | 0.840 = 21.0% / 25.0% | Table 2, proportional error CSA / OSA |
-| `e_assay_osa_addsd` | 5.012 = 4.28 / 0.854 | Table 2, additive error CSA / OSA |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Supplementary Methods Eq. 1 |
+| `cov_ada_pos_cl` | 1.53 | Table 2, "Positive NBA on CL (%) 153" |
+| `cov_assay_osa_cc` | 0.939 | Table 2, "Correction factor CSA" (RSE 2.2%) |
+| `cov_assay_osa_propsd` | 0.840 = 21.0% / 25.0% | Table 2, proportional error CSA / OSA |
+| `cov_assay_osa_addsd` | 5.012 = 4.28 / 0.854 | Table 2, additive error CSA / OSA |
 | `etalcl`, `etalvc`, correlation | 57.3%, 38.2%, 77.0% | Table 2 |
 | `propSd`, `addSd` (OSA) | 25.0%, 0.854 IU/dL | Table 2 |
 | Two-compartment IV disposition | n/a | Results 3.4; NONMEM ADVAN3 TRANS4 (Supplementary Methods) |

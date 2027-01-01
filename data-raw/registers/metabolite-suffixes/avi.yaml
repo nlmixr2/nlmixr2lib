@@ -4,7 +4,7 @@ role: Avibactam (diazabicyclooctane beta-lactamase inhibitor) sibling-drug suffi
   used when avibactam is co-modelled with a partner beta-lactam that is the unsuffixed
   parent. Drives `central_avi` / `peripheral1_avi` (and, for the oral prodrug, `depot_avi`
   / `transit<n>_avi`) compartments, `lcl_avi` / `lvc_avi` / `lq_avi` / `lvp_avi` /
-  `lktr_avi` PK parameters, the `e_<cov>_<param>_avi` covariate-effect forms, and
+  `lktr_avi` PK parameters, the `cov_<cov>_<param>_avi` covariate-effect forms, and
   the `propSd_avi` / `addSd_avi` / `expSd_avi` residuals on the `Cc_avi` avibactam
   plasma concentration.
 source_aliases:

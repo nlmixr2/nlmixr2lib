@@ -275,7 +275,7 @@ Chen_2025_trimethoprim <- function() {
     #   CL = tvCL * (CrCL/75.7)^dCLdCrCL * exp(etaCL)
     # There is no CRRT term in the trimethoprim model; see
     # covariatesDataExcluded above.
-    e_crcl_cl <- 0.29; label("Power exponent on (CRCL/75.7) for CL (unitless)")                              # Table 6 "dCLdCrCL": 0.29, RSE 23.91%, bootstrap median 0.29 (95% CI 0.15-0.42)
+    cov_crcl_cl <- 0.29; label("Power exponent on (CRCL/75.7) for CL (unitless)")                              # Table 6 "dCLdCrCL": 0.29, RSE 23.91%, bootstrap median 0.29 (95% CI 0.15-0.42)
 
     # Interindividual variability. Table 6 labels these rows "omega^2" and the
     # footnote confirms "omega^2, variance of interindividual variability", so
@@ -303,7 +303,7 @@ Chen_2025_trimethoprim <- function() {
 
     # Eq. 4: CL = tvCL * (CrCL/75.7)^dCLdCrCL * exp(etaCL), with tvCL per kg,
     # so CL (L/h) = tvCL * WT * (CrCL/75.7)^dCLdCrCL * exp(etaCL).
-    cl <- exp(lcl + etalcl) * WT * (CRCL / ref_crcl)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * WT * (CRCL / ref_crcl)^cov_crcl_cl
 
     kel <- cl / vc
 

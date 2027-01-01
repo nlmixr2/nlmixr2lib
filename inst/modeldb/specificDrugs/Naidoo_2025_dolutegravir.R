@@ -190,15 +190,15 @@ Naidoo_2025_dolutegravir <- function() {
     ltlag <- log(0.442)
     label("Absorption lag time (h)") # Supplemental Table 2 absorption lag time 0.442 (0.278-0.580)
 
-    e_rifampicin_cl <- 0.991
+    cov_rifampicin_cl <- 0.991
     label("Fractional increase in CL/F with rifampicin (fraction)") # Supplemental Table 2 effect of rifampicin on clearance +99.1% (+73.2% to +120%)
 
-    e_selfadmin_iov <- 2.13
+    cov_selfadmin_iov <- 2.13
     label("Multiplier on the between-occasion eta of F after an unobserved dose (unitless)") # Supplemental Table 2 scaling factor for increased variability of pre-dose bioavailability 2.13 (1.70-3.03)
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL/F (unitless)") # appendix p 4 'exponent for clearance fixed to 0.75'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F (unitless)") # appendix p 4 'for volume to 1'
 
     # Supplemental Table 2 footnote c: %CV = sqrt(omega^2) x 100, so
@@ -244,11 +244,11 @@ Naidoo_2025_dolutegravir <- function() {
       oc4 * etaiov_tlag_4 + oc5 * etaiov_tlag_5
 
     # An unobserved dose inflates only the bioavailability occasion eta.
-    iov_scale_f <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale_f <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
-    cl <- exp(lcl + etalcl) * (FFM / 20)^e_ffm_cl *
-      (1 + e_rifampicin_cl * CONMED_RIFAMPICIN)
-    vc <- exp(lvc) * (FFM / 20)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 20)^cov_ffm_cl *
+      (1 + cov_rifampicin_cl * CONMED_RIFAMPICIN)
+    vc <- exp(lvc) * (FFM / 20)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     tlag <- exp(ltlag + iov_tlag)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale_f)

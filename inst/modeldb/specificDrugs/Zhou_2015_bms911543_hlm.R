@@ -67,7 +67,7 @@ Zhou_2015_bms911543_hlm <- function() {
   # metabolite the paper names only as M1 (structure in Supplementary Figure
   # S1, which was not available when this model was built); it is not a
   # registered metabolite suffix, so the parent + metabolite
-  # `<canonical>_<metab>` scheme in compartment-names.md does not apply.
+  # `<canonical>_<metab>` scheme in data-raw/registers/compartments/ does not apply.
   paper_specific_compartments <- c("bms911543", "m1")
 
   compartmentData <- list(

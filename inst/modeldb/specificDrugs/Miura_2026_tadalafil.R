@@ -110,8 +110,8 @@ Miura_2026_tadalafil <- function() {
     lcl <- log(1.76); label("Apparent clearance CL/F at the median weight without spironolactone (L/h)") # Table 2: CL/F 1.76 L/h (95% CI 1.38-2.14)
     lvc <- log(80.6); label("Apparent volume of distribution Vd/F (L)") # Table 2: Vd/F 80.6 L (95% CI 38.3-123)
 
-    e_wt_cl <- 0.602; label("Power exponent of body weight (/14.2 kg) on CL/F (unitless)") # Table 2: Effect of BW 0.602 (95% CI 0.408-0.796)
-    e_conmed_spiron_cl <- -0.400; label("Fractional change in CL/F with concomitant spironolactone (unitless)") # Table 2: Effect of SPI -0.400 (95% CI -0.542 to -0.258)
+    cov_wt_cl <- 0.602; label("Power exponent of body weight (/14.2 kg) on CL/F (unitless)") # Table 2: Effect of BW 0.602 (95% CI 0.408-0.796)
+    cov_conmed_spiron_cl <- -0.400; label("Fractional change in CL/F with concomitant spironolactone (unitless)") # Table 2: Effect of SPI -0.400 (95% CI -0.542 to -0.258)
 
     # Tables 2-3 report IIV as 100 x sqrt(omega^2) (the footnote attributes
     # the undefined lower CI bound to the square root of a negative variance),
@@ -125,7 +125,7 @@ Miura_2026_tadalafil <- function() {
   model({
     ka <- exp(lka)
     # Table 2 footnote: CL/F = 1.76 x (BW/BWmedian)^0.602 x (1 - 0.400)^Spironolactone
-    cl <- exp(lcl + etalcl) * (WT / 14.2)^e_wt_cl * (1 + e_conmed_spiron_cl * CONMED_SPIRON)
+    cl <- exp(lcl + etalcl) * (WT / 14.2)^cov_wt_cl * (1 + cov_conmed_spiron_cl * CONMED_SPIRON)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

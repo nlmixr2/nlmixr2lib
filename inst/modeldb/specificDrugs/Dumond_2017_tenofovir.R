@@ -154,8 +154,8 @@ Dumond_2017_tenofovir <- function() {
     lkinf_pbmc <- log(2.27e-3); label("Plasma-to-PBMC TFV-dp formation CLpbi / Vpbmc; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbi (L/hr)' = 2.27*10^-3 (RSE 116%)
     lkeff_pbmc <- log(2.20e-3); label("PBMC TFV-dp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbmc (L/hr)' = 2.20*10^-3 (RSE 116%)
 
-    e_crcl_cl <- 0.698; label("Power exponent of CRCL/107.24 on CLp (unitless)") # Table 2 'CrCL on CLp' = 0.698 (RSE 20%), footnote b
-    e_p16ink4a_tcell_keff_pbmc <- 0.460; label("Exponential coefficient of (log2 p16INK4a - 2.04) on CLpbmc (unitless)") # Table 2 'p16INK4a on CLpmbc' = 0.460 (RSE 23%), footnote a
+    cov_crcl_cl <- 0.698; label("Power exponent of CRCL/107.24 on CLp (unitless)") # Table 2 'CrCL on CLp' = 0.698 (RSE 20%), footnote b
+    cov_p16ink4a_tcell_keff_pbmc <- 0.460; label("Exponential coefficient of (log2 p16INK4a - 2.04) on CLpbmc (unitless)") # Table 2 'p16INK4a on CLpmbc' = 0.460 (RSE 23%), footnote a
 
     # IIV: Table 2 reports %CV; omega^2 = (CV/100)^2. The printed covariance
     # 0.22 with correlation 0.434 for CLp~Vc closes only on this reading
@@ -171,13 +171,13 @@ Dumond_2017_tenofovir <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 107.24)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 107.24)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     kinf_pbmc <- exp(lkinf_pbmc + etalkinf_pbmc)
     keff_pbmc <- exp(lkeff_pbmc + etalkeff_pbmc) *
-      exp(e_p16ink4a_tcell_keff_pbmc * (log2(P16INK4A_TCELL) - 2.04))
+      exp(cov_p16ink4a_tcell_keff_pbmc * (log2(P16INK4A_TCELL) - 2.04))
 
     kel <- cl / vc
     k12 <- q / vc

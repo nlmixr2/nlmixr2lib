@@ -24,11 +24,11 @@ example_models:
 notes: 'Othman 2014 estimated two separate absolute bioavailabilities because of non-linear
   dose-normalized exposure at the 50 mg SC dose -- F = 0.84 for the therapeutic 100-300
   mg SC range and F = 0.57 for the 50 mg SC cohort. Encoded as a record-level indicator
-  so `e_dose_50mg_f = 0.57/0.84 - 1 = -0.321` scales bioavailability only on 50 mg
+  so `cov_dose_50mg_f = 0.57/0.84 - 1 = -0.321` scales bioavailability only on 50 mg
   SC dose records. For clinical-range simulation (150 mg SC Q4W Phase III regimen)
   leave `DOSE_50MG = 0`. The Diao 2016 PK/PD models inherit the Othman 2014 PK backbone
   verbatim. Jorga 2000 uses the indicator subject-level on the central and peripheral
-  volumes of distribution: `(1 + e_dose_50mg_vc_vp * DOSE_50MG)` with `e_dose_50mg_vc_vp
+  volumes of distribution: `(1 + cov_dose_50mg_vc_vp * DOSE_50MG)` with `cov_dose_50mg_vc_vp
   = -0.45` (V is 55% of the 200 mg reference at the 50 mg t.i.d. arm); paired with
   `DOSE_400MG` in the same fluctuator model so the 200 mg arm is the joint reference
   (both indicators = 0).'

@@ -1,0 +1,31 @@
+names:
+- CP_FPV_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of favipiravir (FPV, T-705) supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in within-host viral-dynamics / QSP models that consume an external
+  favipiravir exposure profile as the driver of an Emax concentration-effect on viral
+  infectivity.
+source_aliases:
+- alias: CFPV
+  note: '`CFPV` (Lingas 2021 Eqs 7, 9, 10 and Materials and methods ''Favipiravir
+    and ribavirin modes of action''; favipiravir plasma concentration in ug/mL) --
+    used in `Lingas_2021_lassa_viraldynamics.R`.'
+  from: bullet
+example_models: Lingas_2021_lassa_viraldynamics.R
+notes: 'Reference: enters a sigmoid Emax efficacy term `eps = CP_FPV_UGML^kappa /
+  (CP_FPV_UGML^kappa + EC50^kappa)` (Lingas 2021 Eq 7); set to 0 for untreated / control
+  arms and for any time before treatment initiation, which returns the efficacy to
+  0. Reference values observed: Lingas 2021 fixed the favipiravir PK to literature
+  means and used residual concentrations of 25.9-80 ug/mL for the human-dosing simulations
+  (Fig 4), with an in-vivo EC50 of 2.89 ug/mL. Specific scope; bound to favipiravir
+  and to plasma. Follows the drug-specific `CP_<DRUG>_<UNITS>` precedent (`CP_EIDD_NGML`,
+  `CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_RIF_UM`). The
+  favipiravir PK is itself nonlinear (enzyme-dependent elimination) but Lingas 2021
+  fixed all PK parameters to published means and supplied the predicted concentration
+  as an input, which is the matrix this covariate represents.'
+gloss: canonical for instantaneous favipiravir plasma concentration as a time-varying
+  antiviral PD driver
+section: Drug exposure metrics

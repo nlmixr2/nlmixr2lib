@@ -120,8 +120,8 @@ Svensson_2013_bedaquiline <- function() {
 
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg.
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2, CL_M3, Q_M3 (unitless)")  # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 0.75 for clearances' (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2, V_M3, VP_M3 (unitless)") # Svensson 2013 Results 'allometric scaling of disposition parameters with fixed coefficients ... 1 for volumes' (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline, M2, and
     # M3 apparent clearances when on efavirenz at full induction (from 1 week
@@ -129,8 +129,8 @@ Svensson_2013_bedaquiline <- function() {
     # for BDQ and M2 because 'the increase in clearance with induction was
     # not significantly different for BDQ and M2' (Results), and a SEPARATE
     # smaller factor for M3.
-    e_efv_cl    <- 2.07  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during efavirenz co-administration at full induction (unitless)") # Svensson 2013 Table 3 'EFV EFF BDQ and M2 = 2.07' (RSE 3.6%)
-    e_efv_cl_m3 <- 1.12  ; label("Multiplicative factor on M3 apparent CL during efavirenz co-administration at full induction (unitless)")              # Svensson 2013 Table 3 'EFV EFF M3 = 1.12' (RSE 3.6%)
+    cov_efv_cl    <- 2.07  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during efavirenz co-administration at full induction (unitless)") # Svensson 2013 Table 3 'EFV EFF BDQ and M2 = 2.07' (RSE 3.6%)
+    cov_efv_cl_m3 <- 1.12  ; label("Multiplicative factor on M3 apparent CL during efavirenz co-administration at full induction (unitless)")              # Svensson 2013 Table 3 'EFV EFF M3 = 1.12' (RSE 3.6%)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2) for
@@ -190,8 +190,8 @@ Svensson_2013_bedaquiline <- function() {
     #    clearances (CL/F, Q1/F, Q2/F, CL_M2, Q_M2, CL_M3, Q_M3) and apparent
     #    volumes (V/F, VP1/F, VP2/F, V_M2, VP_M2, V_M3, VP_M3) around a 70 kg
     #    reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factor on bedaquiline, M2, and
     #    M3 apparent CL. CONMED_EFV is a time- and subject-varying binary
@@ -199,8 +199,8 @@ Svensson_2013_bedaquiline <- function() {
     #    (from 1 week of co-administration onward). When CONMED_EFV = 0 the
     #    factor is 1 (no induction). The BDQ/M2 factor is the same (2.07);
     #    the M3 factor is smaller (1.12).
-    ddi_bdq_m2 <- e_efv_cl^CONMED_EFV
-    ddi_m3     <- e_efv_cl_m3^CONMED_EFV
+    ddi_bdq_m2 <- cov_efv_cl^CONMED_EFV
+    ddi_m3     <- cov_efv_cl_m3^CONMED_EFV
 
     # 3. Individual PK parameters with IIV (etas applied multiplicatively on
     #    the log-scale around the typical-value log-transformed structural

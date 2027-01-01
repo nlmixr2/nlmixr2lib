@@ -1027,5 +1027,5 @@ parameters together in a single number that appears nowhere in either table.
 - **New canonical parameter names.** `lkadair1` / `lkadair2` (the Adair
   biphasic constants) and the `lsstim_<driver>_<target>` family (linear
   inter-pool stimulation factors) were ratified for this extraction and are
-  registered in `inst/references/parameter-names.md` with this paper as the
+  registered in `data-raw/registers/parameters/` with this paper as the
   founding example.

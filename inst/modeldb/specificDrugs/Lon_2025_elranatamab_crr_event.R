@@ -92,18 +92,18 @@ Lon_2025_elranatamab_crr_event <- function() {
     # 17.5); exp(-1.61) = 0.200 (printed 0.1994); exp(1.2) = 3.32 (printed
     # 3.329).
     logit_ref <- -11; label("Logit of complete response at Cave,event = 1 ng/mL without extramedullary disease in intact-immunoglobulin myeloma (unitless)") # Supplementary Table 4 Intercept -11 (95% CI -14.7 to -7.73), p < 0.001
-    e_cav_logit <- 2.86; label("Log-odds of complete response per unit of log10(Cave,event in ng/mL) (unitless)") # Supplementary Table 4 'Log free (Cave, Event) (ng/mL)' 2.86 (2.01-3.85), OR 17.5
-    e_dis_emd_logit <- -1.61; label("Log-odds of complete response with versus without extramedullary disease at baseline (unitless)") # Supplementary Table 4 'With EMD at Baseline' -1.61 (-2.38 to -0.902), OR 0.1994, p < 0.001
-    e_mm_light_chain_logit <- 1.2; label("Log-odds of complete response in light-chain-only versus intact-immunoglobulin myeloma (unitless)") # Supplementary Table 4 'Light chain only as Type of Myeloma' 1.2 (0.445-2), OR 3.329, p = 0.0023
+    cov_cav_logit <- 2.86; label("Log-odds of complete response per unit of log10(Cave,event in ng/mL) (unitless)") # Supplementary Table 4 'Log free (Cave, Event) (ng/mL)' 2.86 (2.01-3.85), OR 17.5
+    cov_dis_emd_logit <- -1.61; label("Log-odds of complete response with versus without extramedullary disease at baseline (unitless)") # Supplementary Table 4 'With EMD at Baseline' -1.61 (-2.38 to -0.902), OR 0.1994, p < 0.001
+    cov_mm_light_chain_logit <- 1.2; label("Log-odds of complete response in light-chain-only versus intact-immunoglobulin myeloma (unitless)") # Supplementary Table 4 'Light chain only as Type of Myeloma' 1.2 (0.445-2), OR 3.329, p = 0.0023
 
     addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     logit_crr <- logit_ref +
-      e_cav_logit * log10(CAV) +
-      e_dis_emd_logit * DIS_EMD +
-      e_mm_light_chain_logit * MM_LIGHT_CHAIN
+      cov_cav_logit * log10(CAV) +
+      cov_dis_emd_logit * DIS_EMD +
+      cov_mm_light_chain_logit * MM_LIGHT_CHAIN
 
     prob_cr_investigator <- expit(logit_crr)
 

@@ -503,8 +503,8 @@ tibble(model = c("Clinical", "Joint", "Calibrated"),
   registered** for this extraction. The covariates are `SN_SARSCOV2_LOG2` (log2
   SARS-CoV-2 SN titre), `SN_HCS_RATIO` (convalescent-normalized SN titre ratio)
   and `SPECIMEN_NASAL` (upper-vs-lower respiratory specimen indicator), all in
-  `inst/references/covariate-columns.md`. The output `ve` (percent vaccine
-  efficacy) is registered in `inst/references/compartment-names.md`.
+  `data-raw/registers/covariates/`. The output `ve` (percent vaccine
+  efficacy) is registered in `data-raw/registers/compartments/`.
   `SN_HCS_RATIO` is deliberately **not** an alias of the placebo-corrected
   `SNA_RSVA_PBORATIO`: it is SARS-CoV-2 and convalescent-normalized, not RSV-A
   and placebo-corrected.

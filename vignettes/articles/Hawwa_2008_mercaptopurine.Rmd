@@ -73,8 +73,8 @@ collects them in one place.
 | `lvc_mmpn`           | log(1 L) FIXED         | ADVAN6 implementation convention (not identifiable; see Errata)                  |
 | `lcl_mmpn`           | log(0.0228 L/h)        | Table 4 FINAL row CL 6-mMPNs theta = 0.0228 L/h (SE 14.2%)                       |
 | `lfm3`               | log(0.0191)            | Table 4 FINAL row FM3 theta = 0.0191 (SE 64.1%)                                  |
-| `e_bsa_cl_tgn`       | 1.16                   | Table 4 FINAL row BSA theta = 1.16 (SE 49.0%); equation CL_6TGNs = theta * BSA^1.16 |
-| `e_tpmt_mut_fm3`     | log(2.56)              | Table 4 FINAL row TPMT theta = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT |
+| `cov_bsa_cl_tgn`       | 1.16                   | Table 4 FINAL row BSA theta = 1.16 (SE 49.0%); equation CL_6TGNs = theta * BSA^1.16 |
+| `cov_tpmt_mut_fm3`     | log(2.56)              | Table 4 FINAL row TPMT theta = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT |
 | `etalcl_tgn`         | omega^2 = 0.113        | Table 4 FINAL row w_CL_6TGNs = 0.113 (sqrt = 33.6%, the reported CV%)            |
 | `etalcl_mmpn`        | omega^2 = 0.11         | Table 4 FINAL row w_CL_6mMPNs = 0.11 (sqrt = 33.2%, the reported CV%)            |
 | `addSd_tgn`          | 0.177 mg/L             | Table 4 FINAL row s_6TGNs = 0.177 mg/L (SE 17.5%)                                |

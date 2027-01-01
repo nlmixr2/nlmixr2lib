@@ -17,7 +17,7 @@ example_models: AlfoseaCuadrado_2024_reserpine_rat.R
 notes: The `CNSREG_` prefix was chosen over a `BRAIN_` prefix so that spinal-cord
   levels are described correctly -- the founding example's three levels are two brain
   regions plus the lumbar spinal cord, and the spinal cord is not brain. Distinct
-  from the `brain_<region>` **compartment** namespace in `compartment-names.md` (`brain_cortex`,
+  from the `brain_<region>` **compartment** namespace in `data-raw/registers/compartments/` (`brain_cortex`,
   `brain_hippocampus`,...), which names ODE states holding a drug concentration in
   a region; `CNSREG_<region>` is a data column marking which region an observation
   came from and carries no mass balance. Also distinct from `REGION_<geography>` (geographic

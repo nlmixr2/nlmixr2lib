@@ -1,0 +1,426 @@
+---
+title: "Aditoprim + sulfamethoxazole PK/PD against Glaesserella parasuis in pig lung fluid (Huang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aditoprim + sulfamethoxazole PK/PD against Glaesserella parasuis in pig lung fluid (Huang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Huang 2022 studied a 1:5 combination of **aditoprim** (ADP), a
+diaminopyrimidine sulfonamide synergist related to trimethoprim, and
+**sulfamethoxazole** (SMZ) against *Glaesserella parasuis*, the cause of
+Glasser's disease in pigs. Pulmonary epithelial lining fluid (PELF) was sampled
+from healthy and *G. parasuis*-infected pigs after a single 5/25 mg/kg
+intramuscular dose of the combination and challenged ex vivo with the virulent
+serotype-5 strain H78. The 24 h change in bacterial count was related to the
+PK/PD index AUC0-24h/MIC with an inhibitory sigmoid Emax model in WinNonlin
+(Section 2.11). Table 7 reports four separate fits: one for each component's
+index (ADP and SMZ) in each group (healthy and infected).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Huang_2022_aditoprim_pkpd_healthy` | Ex vivo sigmoid Emax model, 24 h change in log10 CFU/mL vs ADP AUC0-24h/MIC, PELF of healthy pigs | Section 2.11, Table 7 (healthy, ADP) |
+| `Huang_2022_aditoprim_pkpd_infected` | The same model, PELF of infected pigs | Section 2.11, Table 7 (infected, ADP) |
+| `Huang_2022_sulfamethoxazole_pkpd_healthy` | Ex vivo sigmoid Emax model vs SMZ AUC0-24h/MIC, PELF of healthy pigs | Section 2.11, Table 7 (healthy, SMZ) |
+| `Huang_2022_sulfamethoxazole_pkpd_infected` | The same model, PELF of infected pigs | Section 2.11, Table 7 (infected, SMZ) |
+
+The pharmacokinetics were analysed by non-compartmental analysis only
+(Tables 4-6), so no PK model file is packaged; the exposure enters each model
+as a covariate.
+
+* Article: <https://doi.org/10.3390/pharmaceutics14102058>
+
+```{r model}
+mods <- list(
+  ADP_Healthy = rxode2::rxode2(readModelDb("Huang_2022_aditoprim_pkpd_healthy")),
+  ADP_Infected = rxode2::rxode2(readModelDb("Huang_2022_aditoprim_pkpd_infected")),
+  SMZ_Healthy = rxode2::rxode2(readModelDb("Huang_2022_sulfamethoxazole_pkpd_healthy")),
+  SMZ_Infected = rxode2::rxode2(readModelDb("Huang_2022_sulfamethoxazole_pkpd_infected"))
+)
+```
+
+# Population
+
+Twenty-four eight-week-old crossbred pigs (20 +/- 2 kg) were split into four
+groups of six: three healthy groups dosed intramuscularly with ADP 5 mg/kg,
+SMZ 25 mg/kg or the ADP/SMZ combination 5/25 mg/kg, and one group infected with
+*G. parasuis* H78 for 3 days and then dosed with the combination (Section 2.8).
+Plasma and PELF were sampled for 48 h. The ex vivo PK/PD models use the PELF
+of the two combination groups. PELF concentrations were several times the
+plasma concentrations (Table 5 against Table 4: ADP AUC24h 49.14 against
+7.71 h*ug/mL in healthy pigs).
+
+The challenge strain *G. parasuis* H78 was the most lethal of 13 serotype-5
+isolates in a mouse toxicity screen (Table 1). Its MIC of the combination is
+2/10 ug/mL in broth and 0.5/2.5 ug/mL (ADP/SMZ) in PELF (Section 3.6). The
+models take no animal covariates, so no virtual cohort is needed; every
+simulation below is a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | ADP healthy | ADP infected | SMZ healthy | SMZ infected | Source |
+|---|---|---|---|---|---|
+| Sigmoid Emax equation | `E = Emax - (Emax - E0)*C^N/(C^N + EC50^N)` | same | same | same | Section 2.11 |
+| Paper's Emax (drug-free change) -> `e0` | 2.07 | 2.15 | 2.3 | 2.36 | Table 7 |
+| Paper's E0 (maximal reduction) -> `emax` | -4.78 | -4.8 | -4.4 | -4.55 | Table 7 |
+| Emax - E0 (consistency row) | 6.85 | 6.95 | 6.7 | 6.94 (printed; 6.91 from the two rows) | Table 7 |
+| EC50 (h) | 56.4 | 48.06 | 27.64 | 27.43 | Table 7 |
+| N (Hill coefficient) | 1.5 | 1.41 | 1.56 | 1.52 | Table 7 |
+| Targets E = 0 / -3 / -4 (h) | 32.25 / 113.28 / 221.41 | 27.19 / 102.29 / 204.17 | 18.23 / 64.88 / 161.81 | 17.81 / 62.04 / 137.28 | Table 7 |
+| MIC in PELF (`mic`, ug/mL) | 0.5 | 0.5 | 2.5 | 2.5 | Section 3.6 |
+| Ex vivo inoculum (`log10_cfu0`) | about 10^6 CFU/mL | same | same | same | Figure 4 (time zero) |
+| Ex vivo exposure (`AUC_ADITOPRIM`, `AUC_SULFAMETHOXAZOLE`) | 24 h x sample concentration | same | same | same | Section 2.11, Figure 4 legend |
+| PELF CL/F used for doses (L/h/kg) | 0.10 | 0.10 | 0.14 | 0.14 | Table 5, Section 2.12 |
+| Doses E = 0 / -3 / -4 (mg/kg) | 1.61 / 5.66 / 11.07 | 1.34 / 5.06 / 10.21 | 6.38 / 22.71 / 56.63 | 6.23 / 21.71 / 48.05 | Table 8 |
+| Dose equation | `Dose = CL x (AUC/MIC) x MIC / (F x fu)` | same | same | same | Section 2.12 |
+| PELF sample concentrations | Figure 4A legend | Figure 4B legend | Figure 4A legend | Figure 4B legend | Figure 4 |
+
+# Table 7 target indices
+
+Table 7 prints, for each fit, the AUC0-24h/MIC that gives no net change
+(E = 0), a 3-log10 kill (E = -3) and a 4-log10 kill (E = -4). These are an
+answer key for the equation form and for the roles of the paper's Emax and E0
+rows. Each packaged model is solved over a fine grid of exposures and the 24 h
+change is interpolated at each target.
+
+```{r targets}
+fits <- data.frame(
+  fit = names(mods),
+  drug = c("ADP", "ADP", "SMZ", "SMZ"),
+  group = c("Healthy", "Infected", "Healthy", "Infected"),
+  mic = c(0.5, 0.5, 2.5, 2.5),
+  cl = c(0.10, 0.10, 0.14, 0.14) # PELF CL/(F x fu), L/h/kg
+)
+cfu0 <- 1e6
+grid_aucmic <- exp(seq(log(1), log(1000), length.out = 1000))
+
+# One observation per exposure at the end of the 24 h incubation. The
+# exposure covariate name depends on the component.
+ex_events <- function(aucmic, fit_row) {
+  ev <- data.frame(
+    id = seq_along(aucmic), time = 24, evid = 0, amt = 0, cmt = "bact"
+  )
+  cov <- if (fit_row$drug == "ADP") "AUC_ADITOPRIM" else "AUC_SULFAMETHOXAZOLE"
+  ev[[cov]] <- aucmic * fit_row$mic
+  ev
+}
+# The 24 h change is read from the bacterial state itself; the `log_cfu`
+# output adds a 1 CFU/mL floor that biases it near the maximal kill.
+change24 <- function(aucmic, fit_name) {
+  fr <- fits[fits$fit == fit_name, ]
+  s <- rxode2::rxSolve(mods[[fit_name]], ex_events(aucmic, fr), returnType = "data.frame")
+  stopifnot(!anyNA(s$bact))
+  log10(s$bact) - log10(cfu0)
+}
+dE <- lapply(setNames(fits$fit, fits$fit), \(f) change24(grid_aucmic, f))
+
+targets <- data.frame(
+  fit = rep(fits$fit, each = 3),
+  E = rep(c(0, -3, -4), 4),
+  published = c(
+    32.25, 113.28, 221.41,
+    27.19, 102.29, 204.17,
+    18.23, 64.88, 161.81,
+    17.81, 62.04, 137.28
+  )
+)
+targets$model <- unlist(lapply(fits$fit, \(f) {
+  approx(dE[[f]], grid_aucmic, xout = c(0, -3, -4))$y
+}))
+targets <- targets |>
+  dplyr::left_join(fits, by = "fit") |>
+  dplyr::mutate(pct_diff = 100 * (model - published) / published)
+
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::select(drug, group, E, published, model, pct_diff) |>
+  dplyr::rename(
+    "Component" = drug,
+    "Group" = group,
+    "Target E (log10 CFU/mL)" = E,
+    "Published AUC0-24h/MIC (h)" = published,
+    "Model AUC0-24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 7 target indices, published versus solved from the packaged models.")
+```
+
+```{r targets-check}
+misprint <- targets$fit == "ADP_Infected" & targets$E == -3
+stopifnot(
+  # Eleven of the twelve printed targets reproduce to better than 0.2%.
+  all(abs(targets$pct_diff[!misprint]) < 0.2),
+  # The infected ADP E = -3 target solves to 101.29 h, one digit away
+  # from the printed 102.29 h (see text).
+  abs(targets$model[misprint] - 101.29) < 0.05
+)
+```
+
+Eleven of the twelve targets reproduce to the printed precision. The
+infected-group ADP bactericidal target solves to 101.29 h against the printed
+102.29 h. The Table 7 parameters themselves are consistent with 101.29 h, and
+so is the paper's own Table 8 dose (see below), so the printed value is taken
+as a one-digit misprint and no parameter is changed.
+
+Reading the paper's Emax and E0 the conventional way round (Emax as the
+maximal kill) would make the curve rise from about -4.5 to about +2 with
+exposure, so the kill would weaken as the concentration increased and no
+positive index would give a 3-log10 kill.
+
+# Ex vivo ODE versus the closed-form equation
+
+Each model integrates the bacterial density so that its log10 changes by
+exactly the Section 2.11 value over 24 h. Both sides use the same parameters,
+so the difference is pure numerical error and is held to a tight bound.
+
+```{r ode-check}
+closed_form <- function(x, e0, emax, ec50, n) {
+  e0 - (e0 - emax) * x^n / (x^n + ec50^n)
+}
+pars <- list(
+  ADP_Healthy = c(2.07, -4.78, 56.4, 1.5),
+  ADP_Infected = c(2.15, -4.80, 48.06, 1.41),
+  SMZ_Healthy = c(2.3, -4.4, 27.64, 1.56),
+  SMZ_Infected = c(2.36, -4.55, 27.43, 1.52)
+)
+max_err <- vapply(names(pars), \(f) {
+  p <- pars[[f]]
+  max(abs(dE[[f]] - closed_form(grid_aucmic, p[1], p[2], p[3], p[4])))
+}, numeric(1))
+max_err
+stopifnot(all(max_err < 1e-3))
+```
+
+# Effect curves
+
+The paper shows the time-kill curves but not the fitted sigmoid curves; the
+plot below draws all four fitted curves with the Table 7 targets.
+
+```{r curves, fig.cap = "24 h change in G. parasuis H78 count versus ex vivo AUC0-24h/MIC for the four fits of Huang 2022 Table 7. Dashed lines mark the prevention (0), treatment (-3) and eradication (-4) levels; points mark the Table 7 targets as printed."}
+curves <- dplyr::bind_rows(lapply(fits$fit, \(f) {
+  data.frame(fit = f, aucmic = grid_aucmic, change = dE[[f]])
+})) |>
+  dplyr::left_join(fits, by = "fit")
+curves |>
+  dplyr::filter(aucmic <= 300) |>
+  ggplot(aes(aucmic, change, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_point(data = targets, aes(published, E), size = 2.2) +
+  facet_wrap(~drug, labeller = labeller(drug = c(ADP = "Aditoprim index", SMZ = "Sulfamethoxazole index"))) +
+  scale_colour_manual(values = c(Healthy = "navy", Infected = "firebrick")) +
+  labs(
+    x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h",
+    colour = NULL
+  ) +
+  theme_bw()
+```
+
+# Predicted change for the Figure 4 samples
+
+The Figure 4 legend prints the ADP/SMZ concentration of every PELF sample used
+in the ex vivo time-kill assay. With the index formed as 24 h x concentration /
+MIC, the table below gives each sample's ADP and SMZ index and the 24 h change
+predicted by the corresponding fit. The 0 h sample is drug-free, and the 36 h
+sample contains SMZ only.
+
+```{r fig4}
+samp_t <- c(0, 0.5, 2, 3, 4, 6, 8, 12, 24, 36)
+fig4 <- data.frame(
+  group = rep(c("Healthy", "Infected"), each = length(samp_t)),
+  sample_time = rep(samp_t, 2),
+  adp = c(
+    0, 2.54, 6.78, 5.10, 4.80, 2.89, 1.98, 1.51, 0.35, 0,
+    0, 2.53, 6.84, 5.21, 4.91, 2.75, 1.76, 1.31, 0.33, 0
+  ),
+  smz = c(
+    0, 7.98, 25.44, 18.87, 14.35, 9.14, 6.84, 3.10, 1.32, 0.45,
+    0, 7.93, 26.45, 19.32, 14.93, 9.36, 7.01, 3.27, 1.35, 0.44
+  )
+) |>
+  dplyr::mutate(aucmic_adp = 24 * adp / 0.5, aucmic_smz = 24 * smz / 2.5)
+fig4$pred_adp <- NA_real_
+fig4$pred_smz <- NA_real_
+for (g in c("Healthy", "Infected")) {
+  i <- fig4$group == g
+  fig4$pred_adp[i] <- change24(fig4$aucmic_adp[i], paste0("ADP_", g))
+  fig4$pred_smz[i] <- change24(fig4$aucmic_smz[i], paste0("SMZ_", g))
+}
+fig4 |>
+  dplyr::mutate(dplyr::across(c(aucmic_adp, aucmic_smz, pred_adp, pred_smz), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Sample time (h)" = sample_time,
+    "ADP (ug/mL)" = adp,
+    "SMZ (ug/mL)" = smz,
+    "ADP AUC/MIC (h)" = aucmic_adp,
+    "SMZ AUC/MIC (h)" = aucmic_smz,
+    "ADP-fit change (log10)" = pred_adp,
+    "SMZ-fit change (log10)" = pred_smz
+  ) |>
+  knitr::kable(caption = "Figure 4 legend concentrations, the indices they give, and the 24 h change predicted by each fit.")
+```
+
+```{r fig4-check}
+drug_free <- dplyr::filter(fig4, sample_time == 0)
+peak <- dplyr::filter(fig4, sample_time == 2)
+stopifnot(
+  # A drug-free sample returns each fit's zero-exposure change.
+  all(abs(drug_free$pred_adp - c(2.07, 2.15)) < 1e-3),
+  all(abs(drug_free$pred_smz - c(2.3, 2.36)) < 1e-3),
+  # The 2 h peak samples lie above every eradication target and so
+  # predict more than a 4-log10 kill from both indices.
+  all(peak$pred_adp < -4), all(peak$pred_smz < -4)
+)
+```
+
+At the peak (2 h) sample both fits predict a kill of more than 4 log10, and in
+Figure 4 the 2 h sample also kills most, to about 1.6 log10 CFU at 24 h from a
+start near 6 log10 CFU. Each fit uses only one component's index, so the ADP and
+SMZ columns are two descriptions of the same samples, not additive effects.
+
+# Predicted doses (Table 8)
+
+Section 2.12 converts each target index to a daily dose with
+`Dose = CL x (AUC/MIC) x MIC / (F x fu)`. With MIC = 0.5 ug/mL (ADP) or
+2.5 ug/mL (SMZ), the PELF MICs of the combination, all twelve Table 8 doses are
+reproduced by `CL / (F x fu)` = 0.10 L/h/kg for ADP and 0.14 L/h/kg for SMZ. These
+are the Table 5 PELF CL/F values (printed in mL/h/kg, but the dose divided by
+AUC24h gives L/h/kg: 5 / 49.14 = 0.10 and 25 / 162.79 = 0.15), so F and fu are
+folded into CL/F with fu = 1.
+
+```{r doses}
+doses <- targets |>
+  dplyr::mutate(
+    published_dose = c(
+      1.61, 5.66, 11.07,
+      1.34, 5.06, 10.21,
+      6.38, 22.71, 56.63,
+      6.23, 21.71, 48.05
+    ),
+    model_dose = model * mic * cl,
+    pct_diff = 100 * (model_dose - published_dose) / published_dose
+  )
+doses |>
+  dplyr::mutate(model_dose = round(model_dose, 3), pct_diff = round(pct_diff, 2)) |>
+  dplyr::select(drug, group, E, published_dose, model_dose, pct_diff) |>
+  dplyr::rename(
+    "Component" = drug,
+    "Group" = group,
+    "Target E (log10 CFU/mL)" = E,
+    "Table 8 dose (mg/kg)" = published_dose,
+    "Recomputed dose (mg/kg)" = model_dose,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 8 doses versus doses recomputed from the packaged models' target indices, the PELF MIC and the PELF CL/F.")
+```
+
+```{r doses-check}
+stopifnot(
+  # The dose equation is a deterministic product of printed values; the
+  # largest gap is the infected ADP prevention dose (see text).
+  all(abs(doses$pct_diff) < 2),
+  median(abs(doses$pct_diff)) < 0.1
+)
+```
+
+All twelve doses reproduce to within 1.5%, and eleven to within 0.3%. The
+infected ADP treatment dose of 5.06 mg/kg corresponds to the corrected 101.29 h
+target (the printed 102.29 h would give 5.11 mg/kg). The infected ADP
+prevention dose of 1.34 mg/kg is 1.5% below 27.19 x 0.5 x 0.10 = 1.36 mg/kg; the
+paper does not say how it was rounded. The paper recommends the combination at
+5/25 mg/kg once a day for 3 to 5 days.
+
+# Exposure after the 5/25 mg/kg dose
+
+The in vivo PELF AUC24h of Table 5 over the PELF MIC gives the index reached by
+the study dose itself.
+
+```{r in-vivo-index}
+iv <- data.frame(
+  fit = fits$fit,
+  auc = c(49.14, 46.94, 162.79, 166.16)
+) |>
+  dplyr::left_join(fits, by = "fit") |>
+  dplyr::mutate(aucmic = auc / mic)
+iv$change <- vapply(seq_len(nrow(iv)), \(i) change24(iv$aucmic[i], iv$fit[i]), numeric(1))
+iv |>
+  dplyr::mutate(aucmic = round(aucmic, 1), change = round(change, 2)) |>
+  dplyr::select(drug, group, auc, aucmic, change) |>
+  dplyr::rename(
+    "Component" = drug, "Group" = group, "PELF AUC24h (h*ug/mL)" = auc,
+    "AUC/MIC (h)" = aucmic, "Model 24 h change (log10)" = change
+  ) |>
+  knitr::kable(caption = "Index and predicted 24 h change at the study dose (Table 5 PELF AUC24h).")
+stopifnot(all(iv$change < -2.5), all(iv$change > -3.5))
+```
+
+The study dose gives an index close to the bactericidal (3-log10) target for
+both components and both groups, consistent with the recommended 5/25 mg/kg
+once-daily regimen.
+
+# PKNCA
+
+There is no PKNCA section. The packaged models have no pharmacokinetic state:
+the exposure that drives them is supplied as the `AUC_ADITOPRIM` or
+`AUC_SULFAMETHOXAZOLE` covariate, and the paper reports only a
+non-compartmental summary of the pharmacokinetics (Tables 4-6), so there is no
+simulated concentration-time profile to analyse.
+
+# Assumptions and deviations
+
+* **Emax and E0 naming.** Table 7 prints the paper's Emax as the positive 24 h
+  change in drug-free fluid and its E0 as the maximal reduction, and the
+  Section 2.11 equation returns Emax at zero exposure. The models therefore map
+  the paper's Emax onto the canonical `e0` and the paper's E0 onto the
+  canonical `emax`. No value is changed; the Table 7 targets reproduce.
+* **Infected ADP bactericidal target.** Table 7 prints 102.29 h; the printed
+  parameters give 101.29 h, and the Table 8 dose of 5.06 mg/kg matches
+  101.29 h. The value is treated as a misprint of the target, not of a
+  parameter.
+* **Infected SMZ Emax - E0 row.** Table 7 prints 6.94, but its Emax and E0 rows
+  give 2.36 + 4.55 = 6.91. The printed E0 = -4.55 reproduces all three infected
+  SMZ targets (17.81, 62.04, 137.28 h), and an E0 of -4.58 would not
+  (17.73 h for E = 0), so the difference row is taken as the misprint.
+* **No PK model.** The plasma and PELF profiles were analysed by
+  non-compartmental analysis in WinNonlin (Section 3.8), which reports AUC24h,
+  MRT, half-life, CL/F, Tmax and Cmax only. The exposure is therefore supplied
+  as a covariate, as in the paper's own PK/PD integration.
+* **Ex vivo exposure.** Section 2.11 defines the driver as the AUC0-24h/MIC
+  ratio of each ex vivo sample without spelling out how the AUC was formed. The
+  models take it as 24 h times the sample concentration, the static-incubation
+  convention of the same laboratory's aditoprim work (Qu 2022); at the 2 h
+  sample this gives indices of 244-328 h, above every eradication target, as
+  the paper's bactericidal 2 h samples require.
+* **MIC.** The index uses the ex vivo MIC of the combination in PELF,
+  0.5 ug/mL for ADP and 2.5 ug/mL for SMZ (Section 3.6). This choice is
+  confirmed by Table 8: all twelve doses equal target x MIC x CL/F with these
+  MICs.
+* **CL/F units and the value used for doses.** Table 5 prints CL/F in mL/h/kg;
+  the dose divided by AUC24h shows it is L/h/kg. Table 8 is reproduced by
+  0.10 L/h/kg for ADP in both groups (Table 5 prints 0.09 for healthy and 0.10
+  for infected pigs) and 0.14 L/h/kg for SMZ.
+* **Inoculum.** The text does not state the ex vivo starting density; every
+  Figure 4 curve starts at about 6 log10 CFU, read from the figure by the
+  maintainers, so `log10_cfu0` is fixed at 6. It does not affect the predicted
+  24 h change.
+* **Variability.** Table 7 reports point estimates only; no between-animal
+  variance or residual error was estimated, so the models have no random
+  effects and `addSd` is fixed at 0.
+* **In vitro time-kill curves (Figure 3) and MIC distribution (Figure 1).**
+  These are descriptive and have no fitted model, so they are not reproduced.
+* **Errata.** No erratum or correction to Huang 2022 was found (Europe PMC,
+  checked 2026-12-27). The supplementary material holds genome-annotation
+  tables only (Tables S1-S3) and no model content.

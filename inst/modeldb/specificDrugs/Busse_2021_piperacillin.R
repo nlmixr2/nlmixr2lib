@@ -108,7 +108,7 @@ Busse_2021_piperacillin <- function() {
     # Clearance (Supplementary Table S2). Typical value at CLCRCG_ABW = 110
     # mL/min, with an additive linear renal-function term.
     lcl <- log(16.4); label("Unbound clearance CL at CRCL 110 mL/min (L/h)") # Table S2 'CL for median CLCRCG_ABW of 110 mL/min' = 16.4 L/h (RSE 6.00%)
-    e_crcl_cl <- 0.583; label("Additive change in CL per 10 mL/min of CRCL from 110 mL/min (L/h/(10 mL/min))") # Table S2 'Impact CLCRCG_ABW on CL' = 0.583 L/h per 10 mL/min (RSE 41.0%)
+    cov_crcl_cl <- 0.583; label("Additive change in CL per 10 mL/min of CRCL from 110 mL/min (L/h/(10 mL/min))") # Table S2 'Impact CLCRCG_ABW on CL' = 0.583 L/h per 10 mL/min (RSE 41.0%)
 
     # Distribution (Supplementary Table S2; mammillary model of Figure 1).
     # Values at LBW 55.6 kg (and FM 39.3 kg for V2).
@@ -120,8 +120,8 @@ Busse_2021_piperacillin <- function() {
 
     # Body-size scaling (Supplementary Table S2 footnotes 4 and 5;
     # Supplementary 'Model Development' equation for V2)
-    e_ffm_vc_vp2 <- fixed(1); label("Allometric exponent of (LBW/55.6) on V1 and V3 (unitless)") # Table S2 footnote 4: exponent 1 for volumes
-    e_ffm_q_q2 <- fixed(0.75); label("Allometric exponent of (LBW/55.6) on Q1 and Q2 (unitless)") # Table S2 footnote 4: exponent 0.75 for flows
+    cov_ffm_vc_vp2 <- fixed(1); label("Allometric exponent of (LBW/55.6) on V1 and V3 (unitless)") # Table S2 footnote 4: exponent 1 for volumes
+    cov_ffm_q_q2 <- fixed(0.75); label("Allometric exponent of (LBW/55.6) on Q1 and Q2 (unitless)") # Table S2 footnote 4: exponent 0.75 for flows
     f_ffm_vp <- 0.684; label("Fraction of V2 scaling with lean body weight; 1 - f_ffm_vp scales with fat mass (fraction)") # Table S2 'R' = 68.4% (RSE 41.0%)
 
     # Linear plasma protein binding (Supplementary Table S2)
@@ -161,11 +161,11 @@ Busse_2021_piperacillin <- function() {
 
   model({
     # Allometric size factors on lean body weight (Table S2 footnote 4)
-    ffm_v <- (FFM / 55.6)^e_ffm_vc_vp2
-    ffm_q <- (FFM / 55.6)^e_ffm_q_q2
+    ffm_v <- (FFM / 55.6)^cov_ffm_vc_vp2
+    ffm_q <- (FFM / 55.6)^cov_ffm_q_q2
 
     # Clearance: additive linear renal-function term (Table S2; Results 3.2)
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 110) / 10) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 110) / 10) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * ffm_v
     q <- exp(lq) * ffm_q

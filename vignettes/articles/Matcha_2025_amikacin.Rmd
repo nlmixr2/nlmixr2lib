@@ -65,8 +65,8 @@ naming its source location. They are collected here for review.
 | `lvc` (TVVC) | 1.281 L | Table 2; Eq. 5 |
 | `lq` (TVQ) | 0.055 L/h | Table 2; Eq. 7 |
 | `lvp` (TVVP) | 0.618 L | Table 2; Eq. 6 |
-| `e_wt_cl` (Wt_cl) | 0.308 (1/kg) | Table 2; Eq. 4 |
-| `e_creat_cl` (SCr_cl) | 0.397 (unitless) | Table 2; Eq. 4 |
+| `cov_wt_cl` (Wt_cl) | 0.308 (1/kg) | Table 2; Eq. 4 |
+| `cov_creat_cl` (SCr_cl) | 0.397 (unitless) | Table 2; Eq. 4 |
 | `etalcl` | 0.106966 (BSV 33.6 %CV) | Table 2 BSV_cl |
 | `etalvc` | 0.156081 (BSV 41.1 %CV) | Table 2 BSV_vc |
 | `propSd` | 0.309 (30.9 %CV) | Table 2 proportional residual error |
@@ -901,7 +901,7 @@ stopifnot(all(ceilings$ceiling_pct > 40), all(ceilings$ceiling_pct < 50))
   canonical `PNA` covariate column in nlmixr2lib is in months, so the model file
   converts internally with `PNA_days = PNA * 30.4375`, following the
   reparameterisation precedent recorded for Zhao 2018 in
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **Eq. 8 is not monotone below 1.16 days.** The reference-creatinine equation
   has an interior minimum at `PNA = (0.14545 / 0.13482)^2` = 1.164 days, so
   between the cohort's earliest sampling time (0.62 days) and that point

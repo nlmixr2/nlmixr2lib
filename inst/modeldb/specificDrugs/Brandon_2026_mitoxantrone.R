@@ -135,8 +135,8 @@ Brandon_2026_mitoxantrone <- function() {
     # the supplement's $THETA record ((5) WTCLQ and (6) WTV), and the
     # control stream applies THETA(5) to both CL and Q and THETA(6) to both
     # V1 and V2 -- hence the shared-exponent naming. --------
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Table 2: 'WT effect on CL, Q' = 0.75 fixed
-    e_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)")  # Table 2: 'WT effect on V1, V2' = 1 fixed
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Table 2: 'WT effect on CL, Q' = 0.75 fixed
+    cov_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)")  # Table 2: 'WT effect on V1, V2' = 1 fixed
 
     # -------- Interindividual variability, an estimated 2x2 block on CL and
     # Vp. Brandon 2026 Results 3.2: "The final model comprised two
@@ -179,10 +179,10 @@ Brandon_2026_mitoxantrone <- function() {
     # 27.5 kg cohort-median reference (Brandon 2026 equation 1:
     # TVP = theta * (WT_i / WT_med)^k). IIV is on CL and Vp only; Vc and Q
     # carry no random effect (Results 3.2).
-    cl <- exp(lcl + etalcl) * (WT / 27.5)^e_wt_cl_q
-    vc <- exp(lvc)          * (WT / 27.5)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 27.5)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 27.5)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 27.5)^cov_wt_cl_q
+    vc <- exp(lvc)          * (WT / 27.5)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 27.5)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 27.5)^cov_wt_vc_vp
 
     # 2. Micro-constants for the two-compartment linear disposition
     # (NONMEM ADVAN3 TRANS4 in the supplement's $SUBROUTINES record).

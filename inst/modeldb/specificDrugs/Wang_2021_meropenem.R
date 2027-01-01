@@ -126,11 +126,11 @@ Wang_2021_meropenem <- function() {
     label("Central volume of distribution at WT = 12 kg (L)") # Table 4, V1 = 21.4 L (RSE 16.5%, SIR 21.3 [16.5-29.0])
 
     # Allometric and covariate effects (Methods Eq. 4-7; Table 4 and footnote)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric weight exponent on clearance (unitless)") # Methods Eq. 6 and Table 4 footnote, exponent 0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric weight exponent on central volume (unitless)") # Methods Eq. 7 and Table 4 footnote, exponent 1
-    e_crcl_cl <- 0.0035
+    cov_crcl_cl <- 0.0035
     label("Linear slope of Schwartz eCRCL on clearance (min*1.73 m^2/mL)") # Table 4, 'CRCL on CL' = 0.0035 (RSE 19.8%, SIR 0.0035)
 
     # Extracorporeal CRRT circuit parameters (Methods Eq. 2, Figure 1, Table 4)
@@ -155,8 +155,8 @@ Wang_2021_meropenem <- function() {
 
   model({
     # Body clearance and central volume (Methods Eq. 4-7, Table 4 footnote)
-    cl_body <- exp(lcl + etalcl) * (WT / 12)^e_wt_cl * (1 + (CRCL - 150) * e_crcl_cl)
-    vc <- exp(lvc + etalvc) * (WT / 12)^e_wt_vc
+    cl_body <- exp(lcl + etalcl) * (WT / 12)^cov_wt_cl * (1 + (CRCL - 150) * cov_crcl_cl)
+    vc <- exp(lvc + etalvc) * (WT / 12)^cov_wt_vc
 
     # CRRT effluent flow and clearance (Methods Eq. 1-2, Figure 1, Table 4)
     qeff <- RRT_CRRT_STATUS * qeff_wt * WT

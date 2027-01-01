@@ -77,9 +77,9 @@ Bellanti_2015_deferoxamine <- function() {
     label("Reference shape factor SHP_ref in exp(-SHP * FERRITIN) (L/ug)")  # Bellanti 2015 Table III (FIX, prior unpublished disease model)
 
     # ----- Disease-status feedback exponents (estimated; Bellanti 2015 Table III Eq. 5/Eq. 6) -----
-    e_dis_scl <- 0.845
+    cov_dis_scl <- 0.845
     label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SCL; Eq. 5 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SCL
-    e_dis_shp <- 1.29
+    cov_dis_shp <- 1.29
     label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SHP; Eq. 6 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SHP
 
     # ----- Drug effect (estimated; Bellanti 2015 Table III Eq. 4) -----
@@ -131,8 +131,8 @@ Bellanti_2015_deferoxamine <- function() {
     # SCL_i and SHP_i depend on the current ferritin value; the disease state continuously
     # modulates its own production dynamics through these non-linear feedback terms.
     fr <- central / FERRITIN_MED
-    scl <- sclref * fr^e_dis_scl
-    shp <- shpref * fr^e_dis_shp
+    scl <- sclref * fr^cov_dis_scl
+    shp <- shpref * fr^cov_dis_shp
 
     # ----- Transfusion-driven production CRT (Bellanti 2015 Eq. 2) -----
     crt <- scl * exp(-shp * central) * crt_mult

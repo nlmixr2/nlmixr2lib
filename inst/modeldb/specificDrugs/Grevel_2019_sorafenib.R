@@ -176,11 +176,11 @@ Grevel_2019_sorafenib <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability at steady state in patient studies (unitless)") # Figure S2 'F1 = 1 steady state'
 
-    e_study_phase1_fdepot <- 1.9
+    cov_study_phase1_fdepot <- 1.9
     label("Relative bioavailability F1 in the single-dose phase I studies (unitless)") # Table S3 theta7 'F1, phase 1' = 1.9 (95% CI 1.6-2.3); Figure S2 'F1 = theta7 single-dose'
-    e_sexf_cl <- -0.211
+    cov_sexf_cl <- -0.211
     label("Fractional change in CL/F for women (unitless)") # Table 1 'Difference, female vs. male' CL/F = -21.1%; Table S3 theta8 = -0.2 (95% CI -0.3 to -0.1)
-    e_study_decision_cl <- -0.506
+    cov_study_decision_cl <- -0.506
     label("Fractional change in CL/F in the DECISION trial (unitless)") # Table 1 'Difference, DTC vs. HCC, RCC' CL/F = -50.6%; Table S3 theta9 = -0.5 (95% CI -0.6 to -0.5)
 
     etalcl ~ 0.2 # Table S3 omega(1,1) IIV CL = 0.2 (95% CI 0.2-0.3)
@@ -197,8 +197,8 @@ Grevel_2019_sorafenib <- function() {
     # CL_cov = (1 + theta8 * female) * (1 + theta9 * (Study == 14295))
     ktr <- exp(lktr)
     cl <- exp(lcl + etalcl) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_study_decision_cl * STUDY_DECISION)
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_study_decision_cl * STUDY_DECISION)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 
@@ -212,7 +212,7 @@ Grevel_2019_sorafenib <- function() {
     # Figure S2: F1 = 1 at steady state (patient studies), theta7 for the
     # single-dose phase I studies.
     fdepot <- exp(lfdepot) *
-      (1 + (e_study_phase1_fdepot - 1) * STUDY_SORAFENIB_PHASE1)
+      (1 + (cov_study_phase1_fdepot - 1) * STUDY_SORAFENIB_PHASE1)
     f(depot) <- fdepot
 
     Cc <- central / vc

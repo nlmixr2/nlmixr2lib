@@ -64,7 +64,7 @@ Onyamboko_2020_artemether <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear effect on artemether relative bioavailability,",
-        "F = 1 + e_ega_fdepot * EGA with e_ega_fdepot = -0.012 per week",
+        "F = 1 + cov_ega_fdepot * EGA with cov_ega_fdepot = -0.012 per week",
         "(Results: 'a 1.2% decrease in the relative bioavailability for each",
         "additional week in estimated gestational age ... a maximum difference",
         "of 48% between nonpregnant and pregnant women (i.e., by week 40)').",
@@ -145,12 +145,12 @@ Onyamboko_2020_artemether <- function() {
     # prints 'EGA on F (%)' = -0.175 (RSE 9.07%), which reproduces neither the
     # stated per-week effect nor the 48% at week 40 under any reading; the
     # text value is used (see the vignette).
-    e_ega_fdepot <- -0.012
+    cov_ega_fdepot <- -0.012
     label("Linear EGA effect on artemether relative bioavailability (1/week)") # Results, artemether paragraph: '1.2% decrease ... for each additional week in estimated gestational age'
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all clearances (unitless)") # supplement PK methods: power of 0.75 on clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all volumes (unitless)") # supplement PK methods: power of 1 on volumes
 
     # Table 9 footnote: CV% = 100 * sqrt(exp(omega^2) - 1), so
@@ -187,14 +187,14 @@ Onyamboko_2020_artemether <- function() {
     etaiov_mtt_10 ~ fixed(log(1 + 0.673^2)) # same as occasion 1
 
     # Additive error on log-transformed concentrations (supplement PK methods),
-    # encoded as proportional error on the linear scale. Table 9 labels RUV a
+    # i.e. a lognormal residual. Table 9 labels RUV a
     # variance, so the artemether SD is sqrt(0.549). The DHA value 0.474 lies
     # outside its own bootstrap CI (0.211-0.315) as a variance but inside it
     # when squared (0.225), so it is read as an SD.
-    propSd <- sqrt(0.549)
-    label("Artemether residual error, SD on the log scale (fraction)") # Table 9 artemether 'RUV' = 0.549 (variance)
-    propSd_dihydroart <- 0.474
-    label("DHA residual error, SD on the log scale (fraction)") # Table 9 dihydroartemisinin 'RUV' = 0.474 (read as SD; CI 0.211-0.315)
+    expSd <- sqrt(0.549)
+    label("Artemether residual error, SD on the log scale (unitless)") # Table 9 artemether 'RUV' = 0.549 (variance)
+    expSd_dihydroart <- 0.474
+    label("DHA residual error, SD on the log scale (unitless)") # Table 9 dihydroartemisinin 'RUV' = 0.474 (read as SD; CI 0.211-0.315)
   })
   model({
     # Molecular weights (g/mol): artemether C16H26O5 = 298.37,
@@ -228,8 +228,8 @@ Onyamboko_2020_artemether <- function() {
       oc9 * etaiov_mtt_9 + oc10 * etaiov_mtt_10
 
     # Allometric weight factors, reference 57 kg.
-    wt_cl <- (WT / 57)^e_wt_cl
-    wt_v <- (WT / 57)^e_wt_vc
+    wt_cl <- (WT / 57)^cov_wt_cl
+    wt_v <- (WT / 57)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * wt_cl
     vc <- exp(lvc + etalvc) * wt_v
@@ -258,14 +258,14 @@ Onyamboko_2020_artemether <- function() {
       kel_dihydroart * central_dihydroart
 
     # Linear gestational-age effect on the typical relative bioavailability.
-    fdepot_ega <- 1 + e_ega_fdepot * EGA
+    fdepot_ega <- 1 + cov_ega_fdepot * EGA
     f(depot) <- exp(lfdepot + iov_fdepot) * fdepot_ega
 
     # mg / L * 1000 = ng/mL
     Cc <- 1000 * central / vc
     Cc_dihydroart <- 1000 * central_dihydroart / vc_dihydroart
 
-    Cc ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

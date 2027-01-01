@@ -67,13 +67,13 @@ collects every structural equation and `ini()` parameter in one place for review
 |---|---|---|
 | `lcl` (`CLp`) | `log(4.18)` L/h (RSE 7%; bootstrap median 4.21, 95% CI 2.61-4.92) | Wang 2020 Table 2 (p. 1206), Eq. 13 (p. 1205), Abstract (p. 1201) |
 | `lvc` (`Vp`) | `log(22.3)` L (RSE 13.60%; bootstrap median 22.57, 95% CI 9.48-30.42) | Wang 2020 Table 2 (p. 1206), Results (p. 1205), Abstract (p. 1201) |
-| `e_crcl_cl` | `0.741` (RSE 16.10%; bootstrap median 0.73, 95% CI 0.41-0.95) | Wang 2020 Table 2 (p. 1206), Eq. 13 (p. 1205) |
+| `cov_crcl_cl` | `0.741` (RSE 16.10%; bootstrap median 0.73, 95% CI 0.41-0.95) | Wang 2020 Table 2 (p. 1206), Eq. 13 (p. 1205) |
 | `hill_cl` (`gamma`) | `-0.856` (RSE 65.30%; bootstrap median -0.88, 95% CI -125.1 to -0.21) | Wang 2020 Table 2 (p. 1206), Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
 | `k50_cl` (`k50`) | `6.53` kg (RSE 104%; bootstrap median 6.34, 95% CI 0.04-19.49) | Wang 2020 Table 2 (p. 1206), Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
 | `etalcl` | `log(1 + 0.257^2)` = `0.06396` (25.7% CV, RSE 18%; bootstrap median 24.29%, 95% CI 10.92-34.01%) | Wang 2020 Table 2 (p. 1206), Eq. 2 (p. 1203) |
 | `expSd` | `0.2696` (26.96%, RSE 24.2%; bootstrap median 27.00%, 95% CI 19.52-35.44%) | Wang 2020 Table 2 (p. 1206), Eq. 4 (p. 1203), Results (p. 1205) |
 | `k_cl <- WT^hill_cl / (WT^hill_cl + k50_cl^hill_cl)` | n/a | Wang 2020 Eq. 11 (p. 1204), Eq. 13 (p. 1205) |
-| `cl <- exp(lcl + etalcl) * (CRCL / 145)^e_crcl_cl * (WT / 25)^k_cl` | Reference `CRCL = 145` mL/min/1.73 m^2, `WT = 25` kg | Wang 2020 Eq. 2 (p. 1203), Eq. 13 (p. 1205), Table 2 footnote (p. 1206) |
+| `cl <- exp(lcl + etalcl) * (CRCL / 145)^cov_crcl_cl * (WT / 25)^k_cl` | Reference `CRCL = 145` mL/min/1.73 m^2, `WT = 25` kg | Wang 2020 Eq. 2 (p. 1203), Eq. 13 (p. 1205), Table 2 footnote (p. 1206) |
 | `d/dt(central) <- -kel * central` | One-compartment IV infusion (60 min) with first-order elimination | Wang 2020 Methods (p. 1202-1203) |
 | `Cc <- central / vc; Cc ~ lnorm(expSd)` | Exponential residual error `Y = IPRED * exp(eps)` | Wang 2020 Eq. 4 (p. 1203), Results (p. 1205) |
 

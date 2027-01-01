@@ -344,7 +344,7 @@ inversion) validate the packaged model.
   Methods), so no between-subject variability or residual error was reported.
   None has been invented; the model is typical-value only.
 - **`CP_VENT02_NGML` is a new canonical covariate**, registered in
-  `inst/references/covariate-columns.md` as a well-formed member of the
+  `data-raw/registers/covariates/` as a well-formed member of the
   established `CP_<drug>_<units>` family (`CP_GLASDEGIB_NGML`,
   `CP_ORISMILAST_NGML`, `CP_MORPH_NGML`, and others). Smidt 2026 supplies no
   column name of its own; the concentration appears only as the x-axis of

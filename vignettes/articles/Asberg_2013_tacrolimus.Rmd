@@ -74,16 +74,16 @@ whole-blood troughs of 3-7 ug/L (8-12 ug/L in high-risk patients).
 | `lvc` | log(177 L) full; log(190) reduced | Table 3 (V/F) |
 | `lq` | log(19.5 L/h) full; log(13.9) reduced | Table 3 (Q/F) |
 | `lvp` | log(3707 L) full; log(2982) reduced | Table 3 (Vp/F) |
-| `e_cyp3a5_exp_cl` | log(26.7/21.2) = log(1.259) | Table 3; abstract ("26% higher clearance") |
-| `e_cyp3a5_exp_fdepot` | log(0.63) | Table 3 (FA expressers relative to non-expressers) |
+| `cov_cyp3a5_exp_cl` | log(26.7/21.2) = log(1.259) | Table 3; abstract ("26% higher clearance") |
+| `cov_cyp3a5_exp_fdepot` | log(0.63) | Table 3 (FA expressers relative to non-expressers) |
 | `lfdepot` (full, reference) | fixed(log(1)) | Table 3 (FA = 1.0 reference for non-expressers) |
 | `lfdepot` (reduced) | log(0.79) | Table 3 (FA whole population) |
 | `ltlag1` / `ltlag2` / `ltlag3` | log(1.00 / 0.15 / 0.59) full | Table 3 (Tlag1/2/3) |
 | Lag windows: days 1-7, 8-28, 29+ | -- | Table 2; Results "Covariate analysis" |
-| `e_ffm_cl`, `e_ffm_vp`, `e_bmi_vc` | fixed 0.75 / 1 / 1 | Methods (theory-based exponents) |
+| `cov_ffm_cl`, `cov_ffm_vp`, `cov_bmi_vc` | fixed 0.75 / 1 / 1 | Methods (theory-based exponents) |
 | FFM on CL/F, Q/F, Vp/F; BMI on V/F | -- | Results "Covariate analysis" |
-| `e_hct_cl/q/vc/vp` | fixed(0) placeholder | Results (HCT retained, dAIC 16.1) -- coefficient/form not printed |
-| `e_ffm_tlag` | fixed(0) placeholder | Results (FFM on lag, dAIC 1.4) -- coefficient not printed |
+| `cov_hct_cl/q/vc/vp` | fixed(0) placeholder | Results (HCT retained, dAIC 16.1) -- coefficient/form not printed |
+| `cov_ffm_tlag` | fixed(0) placeholder | Results (FFM on lag, dAIC 1.4) -- coefficient not printed |
 | IIV (omega) | reconstructed from Table 3 median/IQR | Table 3 (lognormal approximation; see Errata) |
 | `propSd` | 0.15 placeholder | Methods (Pmetrics lambda model; assay polynomials not printed) |
 
@@ -330,12 +330,12 @@ stopifnot(all(is.finite(as.data.frame(res$result)$PPORRES)))
 * **Hematocrit effect carried as a placeholder.** Hematocrit was retained on all
   four disposition parameters (CL/F, Q/F, V/F, Vp/F; dAIC 16.1), but Asberg 2013
   prints neither its functional form nor its coefficient. It is encoded as
-  `fixed(0)` placeholder power exponents (`e_hct_cl/q/vc/vp`), so the packaged
+  `fixed(0)` placeholder power exponents (`cov_hct_cl/q/vc/vp`), so the packaged
   model omits the hematocrit effect; hematocrit is retained in `covariateData`
   for provenance. An author query for the hematocrit relationship is warranted.
 * **FFM-on-lag carried as a placeholder.** The fat-free-mass effect on lag time
   (dAIC 1.4) is likewise retained without a printed coefficient and encoded as a
-  `fixed(0)` placeholder (`e_ffm_tlag`).
+  `fixed(0)` placeholder (`cov_ffm_tlag`).
 * **Residual error.** The paper used the Pmetrics additive (lambda) error model
   with assay-specific error polynomials that are not printed, so an exact
   additive+proportional residual cannot be reconstructed. A 15% proportional

@@ -190,17 +190,17 @@ Tatipalli_2021_spironolactone <- function() {
     lvp_canrenone <- log(448); label("Canrenone apparent peripheral volume V5 (L)") # Table 3 V5 = 448
 
     # Pediatric allometric bridge (Section 2.3, Eq. 1; reference weight 70 kg)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on every clearance, parent and canrenone (unitless)") # Section 2.3: b = 0.75 for elimination and intercompartmental clearance
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on every volume, parent and canrenone (unitless)") # Section 2.3: b = 1 for volumes of distribution
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on every clearance, parent and canrenone (unitless)") # Section 2.3: b = 0.75 for elimination and intercompartmental clearance
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on every volume, parent and canrenone (unitless)") # Section 2.3: b = 1 for volumes of distribution
 
     # What-if scenario multipliers (Table 5, Tables S1, S3, S4); set by the
     # authors from fed data and literature, not estimated.
-    e_fed_highfat_fdepot <- fixed(1); label("Fractional change in relative bioavailability with a high-fat meal (unitless)") # Table 5 'f' up 100; Table S3 f = 2
-    e_fed_highfat_ka <- fixed(-0.935); label("Fractional change in ka with a high-fat meal (unitless)") # Table 5 'ka' down 93.5; Table S3 ka = 0.065 x 5.22
-    e_fed_highfat_fm <- fixed(-0.4); label("Fractional change in Fm with a high-fat meal (unitless)") # Table S3 Fm = 0.42 (0.6 x 0.7); Section S2.1.2 'from 0.7 to 0.42'
-    e_dis_cirrhosis_cl <- fixed(-0.8444); label("Fractional change in spironolactone CL with cirrhosis (unitless)") # Table 5 'CL' down 84.44; Table S1 629 -> 97.9
-    e_dis_cirrhosis_cl_form_canrenone <- fixed(-0.3776); label("Fractional change in CLM1 with cirrhosis (unitless)") # Table 5 'CLM1' down 37.76; Table S1 217 -> 135
-    e_dis_cirrhosis_cl_canrenone <- fixed(-0.7155); label("Fractional change in canrenone CL with cirrhosis (unitless)") # Table 5 'CLM' down 71.55; Table S1 17 -> 4.8
+    cov_fed_highfat_fdepot <- fixed(1); label("Fractional change in relative bioavailability with a high-fat meal (unitless)") # Table 5 'f' up 100; Table S3 f = 2
+    cov_fed_highfat_ka <- fixed(-0.935); label("Fractional change in ka with a high-fat meal (unitless)") # Table 5 'ka' down 93.5; Table S3 ka = 0.065 x 5.22
+    cov_fed_highfat_fm <- fixed(-0.4); label("Fractional change in Fm with a high-fat meal (unitless)") # Table S3 Fm = 0.42 (0.6 x 0.7); Section S2.1.2 'from 0.7 to 0.42'
+    cov_dis_cirrhosis_cl <- fixed(-0.8444); label("Fractional change in spironolactone CL with cirrhosis (unitless)") # Table 5 'CL' down 84.44; Table S1 629 -> 97.9
+    cov_dis_cirrhosis_cl_form_canrenone <- fixed(-0.3776); label("Fractional change in CLM1 with cirrhosis (unitless)") # Table 5 'CLM1' down 37.76; Table S1 217 -> 135
+    cov_dis_cirrhosis_cl_canrenone <- fixed(-0.7155); label("Fractional change in canrenone CL with cirrhosis (unitless)") # Table 5 'CLM' down 71.55; Table S1 17 -> 4.8
 
     # Between-subject variability: Table 3 values are variances (Table S5
     # reports their square roots: CL 40.7, V2 34.4, CL-V2 correlation 0.80).
@@ -220,13 +220,13 @@ Tatipalli_2021_spironolactone <- function() {
 
   model({
     # Allometric bridge (Eq. 1). WT = 70 gives the Table 3 adult values.
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # Typical values with the what-if scenario multipliers (Table 5)
-    tvka <- exp(lka) * (1 + e_fed_highfat_ka * FED_HIGHFAT)
+    tvka <- exp(lka) * (1 + cov_fed_highfat_ka * FED_HIGHFAT)
     tvvc <- exp(lvc) * wt_v
-    tvcl_fasted <- exp(lcl) * wt_cl * (1 + e_dis_cirrhosis_cl * DIS_CIRRHOSIS)
+    tvcl_fasted <- exp(lcl) * wt_cl * (1 + cov_dis_cirrhosis_cl * DIS_CIRRHOSIS)
     # Fed without cirrhosis: the spironolactone elimination rate constant
     # k = CL/V2 is set to the fed ka (Table 5 'k changed to new ka'; Table S3
     # k = 0.34). Table 5 lists no k change for fed cirrhotic subjects.
@@ -238,12 +238,12 @@ Tatipalli_2021_spironolactone <- function() {
     vc <- tvvc * exp(etalvc)
     q <- exp(lq + etalq) * wt_cl
     vp <- exp(lvp) * wt_v
-    fmeff <- fm * (1 + e_fed_highfat_fm * FED_HIGHFAT)
+    fmeff <- fm * (1 + cov_fed_highfat_fm * FED_HIGHFAT)
 
     cl_form_canrenone <- exp(lcl_form_canrenone + etalcl_form_canrenone) * wt_cl *
-      (1 + e_dis_cirrhosis_cl_form_canrenone * DIS_CIRRHOSIS)
+      (1 + cov_dis_cirrhosis_cl_form_canrenone * DIS_CIRRHOSIS)
     cl_canrenone <- exp(lcl_canrenone + etalcl_canrenone) * wt_cl *
-      (1 + e_dis_cirrhosis_cl_canrenone * DIS_CIRRHOSIS)
+      (1 + cov_dis_cirrhosis_cl_canrenone * DIS_CIRRHOSIS)
     vc_canrenone <- exp(lvc_canrenone + etalvc_canrenone) * wt_v
     q_canrenone <- exp(lq_canrenone + etalq_canrenone) * wt_cl
     vp_canrenone <- exp(lvp_canrenone + etalvp_canrenone) * wt_v
@@ -268,7 +268,7 @@ Tatipalli_2021_spironolactone <- function() {
       k21_canrenone * peripheral1_canrenone
 
     alag(depot) <- exp(ltlag)
-    f(depot) <- 1 + e_fed_highfat_fdepot * FED_HIGHFAT
+    f(depot) <- 1 + cov_fed_highfat_fdepot * FED_HIGHFAT
 
     # mg / L x 1000 = ng/mL
     Cc <- 1000 * central / vc

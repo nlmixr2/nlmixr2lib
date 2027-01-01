@@ -595,7 +595,7 @@ constrains this model only to within the resolution of the sampling design.
   the serum-albumin-on-volume power effect with its estimated exponent of
   -3.57 that the authors rejected as implausible. `SOFA` is used there as a
   documentation-only name; it is not currently a canonical entry in
-  `inst/references/covariate-columns.md` (the registered ICU severity scores
+  `data-raw/registers/covariates/` (the registered ICU severity scores
   are `SAPS_II` and `APACHE_II`), and no new canonical is proposed because the
   covariate was rejected by the source authors and is never referenced in
   `model()`.

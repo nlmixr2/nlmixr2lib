@@ -66,7 +66,7 @@ FDA_2009_olanzapine <- function() {
         "Source Table HGMF.7.4 (p. 23) defines female as the reference category",
         "(CL_female = 13.6 L/h, footnote a) and codes a male indicator IND =",
         "1 - SEXF with CL_male = CL_female * (1 + 0.288) = 17.5 L/h (footnote b;",
-        "Equation 6, p. 15). Applying e_sexf_cl * (1 - SEXF) preserves both the",
+        "Equation 6, p. 15). Applying cov_sexf_cl * (1 - SEXF) preserves both the",
         "canonical SEXF orientation (1 = female, 0 = male) and the verbatim",
         "printed parameter estimates. Pooled cohort: 49 females (42.2%) and",
         "67 males (57.8%) (Table HGMF.7.1, p. 18)."
@@ -149,8 +149,8 @@ FDA_2009_olanzapine <- function() {
     lvc <- log(899);          label("Typical apparent volume of distribution (L)") # Table HGMF.7.4 (p. 23): V/F = 899 L (%SEE 16.2, 95% CI 687-1150)
 
     # Covariate effects on CL/F -- Table HGMF.7.4 (p. 23)
-    e_sexf_cl <- 0.288;   label("Fractional increase in CL/F for males relative to females, applied to (1 - SEXF) (unitless)") # Table HGMF.7.4 (p. 23): Effect of gender on CL/F (Theta3) = 0.288 (%SEE 31.1, 95% CI 0.127-0.477); footnote b: CL_male = CL_female * (1 + Theta3) = 17.5 L/hr
-    e_wt_cl   <- 0.00585; label("Exponential body-weight slope on CL/F centered at 70.1 kg (1/kg)") # Table HGMF.7.4 (p. 23): Effect of weight on CL/F (Theta4) = 0.00585 1/kg (%SEE 34.4, 95% CI 0.00248-0.00907); footnotes c-d: exp(Theta4 * (WT - 70.1))
+    cov_sexf_cl <- 0.288;   label("Fractional increase in CL/F for males relative to females, applied to (1 - SEXF) (unitless)") # Table HGMF.7.4 (p. 23): Effect of gender on CL/F (Theta3) = 0.288 (%SEE 31.1, 95% CI 0.127-0.477); footnote b: CL_male = CL_female * (1 + Theta3) = 17.5 L/hr
+    cov_wt_cl   <- 0.00585; label("Exponential body-weight slope on CL/F centered at 70.1 kg (1/kg)") # Table HGMF.7.4 (p. 23): Effect of weight on CL/F (Theta4) = 0.00585 1/kg (%SEE 34.4, 95% CI 0.00248-0.00907); footnotes c-d: exp(Theta4 * (WT - 70.1))
 
     # Inter-individual variability -- Table HGMF.7.4 (p. 23), omega block on CL/F and V/F (Equation 1, p. 14)
     # CV% converted to log-normal variance via omega^2 = log(CV^2 + 1):
@@ -166,8 +166,8 @@ FDA_2009_olanzapine <- function() {
   model({
     # 1. Covariate terms -- Equation 4 (p. 15), Equation 6 (p. 15), Table HGMF.7.4 footnotes a-d (p. 23)
     #    Female (SEXF = 1) is the reference (13.6 L/h at 70.1 kg); male (SEXF = 0) multiplies CL/F by (1 + 0.288).
-    sex_cl <- 1 + e_sexf_cl * (1 - SEXF)
-    wt_cl  <- exp(e_wt_cl * (WT - 70.1))
+    sex_cl <- 1 + cov_sexf_cl * (1 - SEXF)
+    wt_cl  <- exp(cov_wt_cl * (WT - 70.1))
 
     # 2. Individual PK parameters -- Equation 1 (p. 14)
     ka <- exp(lka)

@@ -147,8 +147,8 @@ Soto_2014_ampicillin_sulbactam <- function() {
     # theta_BWT on V2 is FIXED at 1.0 for both drugs as a physiological
     # linear allometric scaling on peripheral volume.
     # =====================================================================
-    e_crcl_cl <- 0.701;     label("Shared CRCL power exponent on CL for ampicillin and sulbactam (unitless)") # Table 2: theta CLcr on CL = 0.701 (RSE 7.65%), common to both drugs in the combined final model
-    e_wt_vp   <- fixed(1.0); label("Body-weight allometric exponent on peripheral V2 for both drugs (unitless)") # Table 2: theta BWT on V2 = 1.00 Fix (combined final model, shared across drugs)
+    cov_crcl_cl <- 0.701;     label("Shared CRCL power exponent on CL for ampicillin and sulbactam (unitless)") # Table 2: theta CLcr on CL = 0.701 (RSE 7.65%), common to both drugs in the combined final model
+    cov_wt_vp   <- fixed(1.0); label("Body-weight allometric exponent on peripheral V2 for both drugs (unitless)") # Table 2: theta BWT on V2 = 1.00 Fix (combined final model, shared across drugs)
 
     # =====================================================================
     # Inter-individual variability (Soto 2014 Table 2, combined final-model
@@ -181,16 +181,15 @@ Soto_2014_ampicillin_sulbactam <- function() {
     # =====================================================================
     # Residual error (Soto 2014 Table 2, combined final-model column).
     # The source paper used a log-transform-both-sides additive error
-    # model, which is equivalent to a proportional error model in linear
-    # space; CV[eps] is the proportional SD (no separate additive term).
+    # model; CV[eps] is used as the log-scale SD (no separate additive term).
     # The cross-drug residual correlation rho[eps_ij(1), eps_ij(2)] = 0.946
     # (Table 2) is documented in the vignette's Assumptions and deviations
     # section -- rxode2 / nlmixr2 typical forward-simulation does not
-    # encode cross-output residual correlation for proportional errors,
+    # encode cross-output residual correlation,
     # so the residuals here are declared independently per drug.
     # =====================================================================
-    propSd     <- 0.242; label("Ampicillin proportional residual SD (fraction)") # Table 2 ampicillin: CV[eps_ij(1)] = 24.2% (RSE 13.5%) under LTBS additive == linear-space proportional
-    propSd_sbt <- 0.233; label("Sulbactam proportional residual SD (fraction)")  # Table 2 sulbactam: CV[eps_ij(2)] = 23.3% (RSE 14.4%) under LTBS additive == linear-space proportional
+    expSd     <- 0.242; label("Residual SD on the log scale, ampicillin (unitless)") # Table 2 ampicillin: CV[eps_ij(1)] = 24.2% (RSE 13.5%) additive error on log-transformed data
+    expSd_sbt <- 0.233; label("Residual SD on the log scale, sulbactam (unitless)")  # Table 2 sulbactam: CV[eps_ij(2)] = 23.3% (RSE 14.4%) additive error on log-transformed data
   })
 
   model({
@@ -200,18 +199,18 @@ Soto_2014_ampicillin_sulbactam <- function() {
     # V2_i = theta_V2 * (WT   / 51.2)^theta_BWT * exp(eta_V2)
     # V1 and Q have no covariates.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 71.0)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71.0)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 51.2)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 51.2)^cov_wt_vp
 
     # ------------------------------------------------------------
     # Sulbactam individual PK parameters.
     # ------------------------------------------------------------
-    cl_sbt <- exp(lcl_sbt + etalcl_sbt) * (CRCL / 71.0)^e_crcl_cl
+    cl_sbt <- exp(lcl_sbt + etalcl_sbt) * (CRCL / 71.0)^cov_crcl_cl
     vc_sbt <- exp(lvc_sbt)
     q_sbt  <- exp(lq_sbt)
-    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 51.2)^e_wt_vp
+    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 51.2)^cov_wt_vp
 
     # ------------------------------------------------------------
     # Micro-constants.
@@ -244,7 +243,7 @@ Soto_2014_ampicillin_sulbactam <- function() {
     Cc     <- central     / vc
     Cc_sbt <- central_sbt / vc_sbt
 
-    Cc     ~ prop(propSd)
-    Cc_sbt ~ prop(propSd_sbt)
+    Cc     ~ lnorm(expSd)
+    Cc_sbt ~ lnorm(expSd_sbt)
   })
 }

@@ -79,7 +79,7 @@ Assmus_2022_emodepside_eye_disorder <- function() {
     # Check: Results: an increase in Cmax from 300 to 400 ng/mL raises the probability from 26.3% to 45.6%, and 500 ng/mL gives 66%.
     logit_ref <- -3.59
     label("Logit of the probability of drug-related treatment-emergent eye disorder at a Cmax of 0 ng/mL (unitless)") # S6 Table 'Intercept (StError)' -3.59 (0.51)
-    e_cmax_eye_disorder <- 0.0085
+    cov_cmax_eye_disorder <- 0.0085
     label("Log-odds of drug-related treatment-emergent eye disorder per 1 ng/mL increase in Cmax (1/(ng/mL))") # S6 Table 'LogOdds (StError)' 0.0085 (0.0017); odds increase 0.86 (95% CI 0.53-1.19)% per ng/mL
 
     # No random effect and no residual error: Bernoulli likelihood. The tiny
@@ -91,7 +91,7 @@ Assmus_2022_emodepside_eye_disorder <- function() {
 
   model({
     # CMAX must be supplied in ng/mL; see covariateData[['CMAX']]$notes.
-    logit_eye_disorder <- logit_ref + e_cmax_eye_disorder * CMAX
+    logit_eye_disorder <- logit_ref + cov_cmax_eye_disorder * CMAX
     prob_eye_disorder <- expit(logit_eye_disorder)
 
     prob_eye_disorder ~ add(addSd_prob_eye_disorder)

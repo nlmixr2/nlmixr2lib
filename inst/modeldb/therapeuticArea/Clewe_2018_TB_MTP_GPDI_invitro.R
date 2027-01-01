@@ -79,7 +79,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
         "of the experiment without the need for replenishment.' Tested concentrations in",
         "the source experiment (Figure 1): rifampicin 0.002, 0.008, 0.03, 0.125, 0.5, 8",
         "mg/L. Set to 0 in regimens without rifampicin. Paper-specific covariate not in",
-        "inst/references/covariate-columns.md because the canonical concentration concept",
+        "data-raw/registers/covariates/ because the canonical concentration concept",
         "in nlmixr2lib is a state-derived plasma concentration (log_cfu), not a static",
         "exogenous-drug-concentration covariate used to drive an in vitro PD model."
       ),

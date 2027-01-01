@@ -178,25 +178,25 @@ Rhee_2017_busulfan <- function() {
     # Volume: V = theta1 * (BSA / 1.73)^theta5 (Table 2 footnote a)
     lvc <- log(43.8)
     label("Volume of distribution at BSA 1.73 m^2 (L)") # Table 2 'theta1; typical V value with BSA 1.73 m2' = 43.8 (RSE 3.5%)
-    e_bsa_vc <- 1.26
+    cov_bsa_vc <- 1.26
     label("Power exponent of BSA/1.73 on V (unitless)") # Table 2 'theta5; BSA exponent for V' = 1.26 (RSE 3.4%)
 
     # Clearance: CL = theta2 * (BSA/1.73)^theta6 * (1 - exp((-0.693/theta7)*AGE)) * (AST/40)^theta8 * (1 - DAYF)
     lcl <- log(10.7)
     label("Mature clearance on day 1 at BSA 1.73 m^2 and AST 40 U/L (L/h)") # Table 2 'theta2; typical CL value for a BSA of 1.73 m2' = 10.7 (RSE 3.8%)
-    e_bsa_cl <- 1.07
+    cov_bsa_cl <- 1.07
     label("Power exponent of BSA/1.73 on CL (unitless)") # Table 2 'theta6; BSA exponent for CL' = 1.07 (RSE 5.2%)
     thalf_age_cl <- 0.326
     label("Age reaching 50% of adult CL in exponential maturation (year)") # Table 2 'theta7; Age reaching 50% of adult CL' = 0.326 (RSE 27.5%)
-    e_ast_cl <- -0.035
+    cov_ast_cl <- -0.035
     label("Power exponent of AST/40 on CL (unitless)") # Table 2 'theta8; AST exponent for CL' = -0.035 (RSE 38.8%)
 
     # Conditioning-day fractional reduction of CL relative to day 1 (DAYF = 0 on day 1)
-    e_occ2_cl <- 0.055
+    cov_occ2_cl <- 0.055
     label("Fractional reduction of CL on day 2 relative to day 1 (fraction)") # Table 2 'theta9; reduction of CL on day 2' = 0.055 (RSE 25.5%)
-    e_occ3_cl <- 0.131
+    cov_occ3_cl <- 0.131
     label("Fractional reduction of CL on day 3 relative to day 1 (fraction)") # Table 2 'theta10; reduction of CL on day 3' = 0.131 (RSE 9.8%)
-    e_occ4_cl <- 0.081
+    cov_occ4_cl <- 0.081
     label("Fractional reduction of CL on day 4 relative to day 1 (fraction)") # Table 2 'theta11; reduction of CL on day 4' = 0.081 (RSE 18.2%)
 
     # Inter-individual variability (IIV) -- Table 2 reports %CV; converted via
@@ -236,18 +236,18 @@ Rhee_2017_busulfan <- function() {
       oc4 * etaiov_cl_4
 
     # Table 2 footnote b: DAYF = 0 on day 1; theta9, theta10, theta11 on days 2, 3, 4
-    dayf <- e_occ2_cl * oc2 + e_occ3_cl * oc3 + e_occ4_cl * oc4
+    dayf <- cov_occ2_cl * oc2 + cov_occ3_cl * oc3 + cov_occ4_cl * oc4
 
     # Exponential age maturation (Table 2 footnote b, constant 0.693 as printed)
     mat_cl <- 1 - exp((-0.693 / thalf_age_cl) * AGE)
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl + iov_cl) *
-      (BSA / 1.73)^e_bsa_cl *
+      (BSA / 1.73)^cov_bsa_cl *
       mat_cl *
-      (AST / 40)^e_ast_cl *
+      (AST / 40)^cov_ast_cl *
       (1 - dayf)
-    vc <- exp(lvc + etalvc) * (BSA / 1.73)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * (BSA / 1.73)^cov_bsa_vc
 
     # 3. Micro-constants
     kel <- cl / vc

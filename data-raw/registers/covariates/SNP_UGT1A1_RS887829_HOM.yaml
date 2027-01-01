@@ -1,0 +1,18 @@
+names:
+- SNP_UGT1A1_RS887829_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *UGT1A1* promoter polymorphism rs887829
+  (c.-364C>T, in strong linkage disequilibrium with the *UGT1A1* \*28 promoter (TA)n
+  repeat rs8175347). 1 = subject carries the homozygous-variant T/T genotype (two
+  decreased-function T alleles); 0 = otherwise (the union of C/C wild-type homozygotes
+  and C/T heterozygotes, the latter flagged by the paired `SNP_UGT1A1_RS887829_HET`).
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (C/C wild-type homozygote, when paired with `SNP_UGT1A1_RS887829_HET`
+  = 0).
+example_models: Cindi_2022_dolutegravir.R
+notes: Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, companion to `SNP_UGT1A1_RS887829_HET`.
+  Distinct from `SNP_UGT1A1_RS8175347_HOM` (*UGT1A1* \*28).
+gloss: canonical for UGT1A1 rs887829 T/T homozygous-variant indicator
+section: Pharmacogenomic SNPs

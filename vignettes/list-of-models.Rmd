@@ -40,6 +40,11 @@ the vignette when one exists for that model. Models are grouped by their
 location in `inst/modeldb/`: general PK/PD templates first, then specific drug
 models, then models curated from the DDMoRe Foundation library.
 
+To find a model by drug, author, year, covariate, parameter or species, use the
+[model search](https://nlmixr2.github.io/nlmixr2lib/articles/model-search.html).
+Descriptions here are shortened to 200 characters; the full description is in
+the model's article and in `modellib("<name>")`.
+
 ```{r build-display, include = FALSE}
 display <- nlmixr2lib::modeldb
 
@@ -113,7 +118,14 @@ stopifnot(
 
 base_url <- "https://nlmixr2.github.io/nlmixr2lib/articles/"
 display$label_html <- escapeHtml(display$label)
-display$description_html <- escapeHtml(display$description)
+# One row per model in a single page: at full length the descriptions alone
+# are megabytes, most of the page. An absent description stays NA.
+display$description_html <- escapeHtml(vapply(
+  display$description,
+  function(d) if (is.na(d)) NA_character_ else nlmixr2lib:::.modelSearchTruncate(d, 200L),
+  character(1),
+  USE.NAMES = FALSE
+))
 display$name_html <- ifelse(
   is.na(display$vignette),
   display$label_html,

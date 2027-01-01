@@ -488,5 +488,5 @@ layer.** The PD layer (Table 5) is published in full and is unaffected.
 - **No covariates.** Shen 2026 fitted no covariate model of any kind; both sexes
   were studied but sex was not tested as a covariate.
 - **New canonical compartment names.** `taoc`, `sod` and `mda` were registered
-  in `inst/references/compartment-names.md` as standard clinical PD-output
+  in `data-raw/registers/compartments/` as standard clinical PD-output
   biomarkers, alongside existing entries such as `ldh`, `hb` and `anc`.

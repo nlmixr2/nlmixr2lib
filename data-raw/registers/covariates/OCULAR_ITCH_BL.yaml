@@ -11,7 +11,7 @@ description: 'Baseline ocular itching score of one eye at the screening conjunct
 example_models: Fidler_2018_olopatadine.R
 notes: 'Reference: paper-specific centring value; record it per model (the median
   2.8 in the founding model). Follows the `<X>_BL` baseline pattern (`SPGA_BL`, `C3_BL`).
-  Distinct from the outcome itself, the ordinal `ocular_itch` endpoint (see `compartment-names.md`),
+  Distinct from the outcome itself, the ordinal `ocular_itch` endpoint (see `data-raw/registers/compartments/`),
   and from `SCORE_PPNRS`, which is the 0-10 skin peak-pruritus numeric rating scale.
   A model whose eyes are scored separately carries one value per eye; supply the column
   per record of that eye. A baseline CAC conjunctival-redness score is a different

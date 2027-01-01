@@ -90,23 +90,23 @@ Kim_2025_infliximab_passot_adult <- function() {
 
   ini({
     # Structural parameters -- typical values before any covariate multiplier.
-    # Note that neither IBD subtype is a unit multiplier (see e_ibd_* below), so
+    # Note that neither IBD subtype is a unit multiplier (see cov_ibd_* below), so
     # these are not the values for a "reference patient" on their own.
     lcl <- log(0.23); label("Typical clearance before covariate effects (L/day)")            # Data S1 model #2 $THETA1 = 0.23 L/day; Table S2 "0.23"
     lvc <- log(5.2);  label("Typical central volume before covariate effects (L)")           # Data S1 model #2 $THETA2 = 5.2 L; Table S2 "5.2"
 
     # Covariate effects on CL. Sex and IBD subtype act exponentially (the source
     # codes them as EXP(THETA)); body weight acts as a power of WT/67.
-    e_wt_cl     <- 0.603; label("Power exponent of body weight on CL, WT/67 scaling (unitless)")                     # Data S1 model #2 $THETA3 = 0.603
-    e_sex_cl    <- 0.181; label("Log-scale male effect on CL, multiplier exp(e_sex_cl) when SEXF = 0 (unitless)")      # Data S1 model #2 $THETA4 = 0.181
-    e_ibd_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL, multiplier exp(e_ibd_cd_cl) (unitless)")      # Data S1 model #2 $THETA5 = 0.384
-    e_ibd_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL, multiplier exp(e_ibd_uc_cl) (unitless)")   # Data S1 model #2 $THETA6 = 0.472
+    cov_wt_cl     <- 0.603; label("Power exponent of body weight on CL, WT/67 scaling (unitless)")                     # Data S1 model #2 $THETA3 = 0.603
+    cov_sex_cl    <- 0.181; label("Log-scale male effect on CL, multiplier exp(cov_sex_cl) when SEXF = 0 (unitless)")      # Data S1 model #2 $THETA4 = 0.181
+    cov_ibd_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL, multiplier exp(cov_ibd_cd_cl) (unitless)")      # Data S1 model #2 $THETA5 = 0.384
+    cov_ibd_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL, multiplier exp(cov_ibd_uc_cl) (unitless)")   # Data S1 model #2 $THETA6 = 0.472
 
     # Covariate effects on Vc, same functional forms.
-    e_wt_vc     <- 0.277; label("Power exponent of body weight on Vc, WT/67 scaling (unitless)")                     # Data S1 model #2 $THETA7 = 0.277
-    e_sex_vc    <- 0.209; label("Log-scale male effect on Vc, multiplier exp(e_sex_vc) when SEXF = 0 (unitless)")      # Data S1 model #2 $THETA8 = 0.209
-    e_ibd_cd_vc <- 0.399; label("Log-scale Crohn's disease effect on Vc, multiplier exp(e_ibd_cd_vc) (unitless)")      # Data S1 model #2 $THETA9 = 0.399
-    e_ibd_uc_vc <- 0.417; label("Log-scale ulcerative colitis effect on Vc, multiplier exp(e_ibd_uc_vc) (unitless)")   # Data S1 model #2 $THETA10 = 0.417
+    cov_wt_vc     <- 0.277; label("Power exponent of body weight on Vc, WT/67 scaling (unitless)")                     # Data S1 model #2 $THETA7 = 0.277
+    cov_sex_vc    <- 0.209; label("Log-scale male effect on Vc, multiplier exp(cov_sex_vc) when SEXF = 0 (unitless)")      # Data S1 model #2 $THETA8 = 0.209
+    cov_ibd_cd_vc <- 0.399; label("Log-scale Crohn's disease effect on Vc, multiplier exp(cov_ibd_cd_vc) (unitless)")      # Data S1 model #2 $THETA9 = 0.399
+    cov_ibd_uc_vc <- 0.417; label("Log-scale ulcerative colitis effect on Vc, multiplier exp(cov_ibd_uc_vc) (unitless)")   # Data S1 model #2 $THETA10 = 0.417
 
     # Inter-individual variability. The control stream annotates
     # "$OMEGA ; OMEGA = (SD)**2" and gives the SD in each comment:
@@ -121,21 +121,21 @@ Kim_2025_infliximab_passot_adult <- function() {
   })
   model({
     # Individual PK parameters. Both IBD subtypes carry an explicit exponential
-    # multiplier, so exactly one of the two e_ibd_* terms is active per subject:
+    # multiplier, so exactly one of the two cov_ibd_* terms is active per subject:
     #   CL (L/day) = 0.23 * (WT/67)^0.603 * exp(0.181)^(male)
     #                     * exp(0.384)^(CD) * exp(0.472)^(UC)
     #   Vc (L)     = 5.2  * (WT/67)^0.277 * exp(0.209)^(male)
     #                     * exp(0.399)^(CD) * exp(0.417)^(UC)
     cl <- exp(lcl +
-                e_sex_cl * (1 - SEXF) +
-                e_ibd_cd_cl * IBD_CD +
-                e_ibd_uc_cl * (1 - IBD_CD) +
-                etalcl) * (WT / 67)^e_wt_cl
+                cov_sex_cl * (1 - SEXF) +
+                cov_ibd_cd_cl * IBD_CD +
+                cov_ibd_uc_cl * (1 - IBD_CD) +
+                etalcl) * (WT / 67)^cov_wt_cl
     vc <- exp(lvc +
-                e_sex_vc * (1 - SEXF) +
-                e_ibd_cd_vc * IBD_CD +
-                e_ibd_uc_vc * (1 - IBD_CD) +
-                etalvc) * (WT / 67)^e_wt_vc
+                cov_sex_vc * (1 - SEXF) +
+                cov_ibd_cd_vc * IBD_CD +
+                cov_ibd_uc_vc * (1 - IBD_CD) +
+                etalvc) * (WT / 67)^cov_wt_vc
 
     kel <- cl / vc
 

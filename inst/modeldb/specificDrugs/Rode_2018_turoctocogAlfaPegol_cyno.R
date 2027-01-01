@@ -109,9 +109,9 @@ Rode_2018_turoctocogAlfaPegol_cyno <- function() {
     lka <- log(0.33); label("First-order SC absorption rate constant (1/h)") # Table S2 'ka' = 0.33 1/h [95% CI 0.19, 0.47]
     lfdepot <- log(0.26); label("SC bioavailability, 500 IU/mL formulation (fraction)") # Table S2 'F' = 26% [95% CI 21, 31]
 
-    e_form_turoctocogpegol_soln5000_fdepot <- -0.32; label("Fractional change in F for the 5000 IU/mL low-volume formulation (unitless)") # Table S2 'Relative effect of low SC dose volume on F' = -32% [95% CI -51, -13]
-    e_dose_high_vc <- -0.49; label("Fractional change in V for the 250 IU/kg IV dose (unitless)") # Table S2 'Relative effect of high IV dose on V' = -49% [95% CI -64, -34]
-    e_dose_high_cl <- -0.29; label("Fractional change in CL for the 250 IU/kg IV dose (unitless)") # Table S2 'Relative effect of high IV dose on Cl' = -29% [95% CI -42, -16]
+    cov_form_turoctocogpegol_soln5000_fdepot <- -0.32; label("Fractional change in F for the 5000 IU/mL low-volume formulation (unitless)") # Table S2 'Relative effect of low SC dose volume on F' = -32% [95% CI -51, -13]
+    cov_dose_high_vc <- -0.49; label("Fractional change in V for the 250 IU/kg IV dose (unitless)") # Table S2 'Relative effect of high IV dose on V' = -49% [95% CI -64, -34]
+    cov_dose_high_cl <- -0.29; label("Fractional change in CL for the 250 IU/kg IV dose (unitless)") # Table S2 'Relative effect of high IV dose on Cl' = -29% [95% CI -42, -16]
 
     etalka ~ log(1 + 0.39^2)  # Table S2 IIV ka 39% CV
     etalfdepot ~ log(1 + 0.14^2)  # Table S2 IIV F 14% CV
@@ -120,13 +120,13 @@ Rode_2018_turoctocogAlfaPegol_cyno <- function() {
   })
 
   model({
-    vc <- exp(lvc) * (1 + e_dose_high_vc * DOSE_HIGH)
-    cl <- exp(lcl) * (1 + e_dose_high_cl * DOSE_HIGH)
+    vc <- exp(lvc) * (1 + cov_dose_high_vc * DOSE_HIGH)
+    cl <- exp(lcl) * (1 + cov_dose_high_cl * DOSE_HIGH)
     vp <- exp(lvp)
     q <- exp(lq)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_form_turoctocogpegol_soln5000_fdepot * FORM_TUROCTOCOGPEGOL_SOLN5000)
+      (1 + cov_form_turoctocogpegol_soln5000_fdepot * FORM_TUROCTOCOGPEGOL_SOLN5000)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -60,7 +60,7 @@ Ling_2024_adalimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concurrent csDMARD)",
-      notes = "Screened; not retained. 8 of 10 subjects (80%) were on a concurrent csDMARD (Ling 2024 Table 1); the paper does not name the individual agents. Documentation-only label: because the covariate was rejected and no coefficient is published, no entry was added to inst/references/covariate-columns.md. A future extraction that RETAINS a csDMARD-class indicator should register the canonical then; it would be a class-level member of the existing CONMED_* family (cf. CONMED_ABX, CONMED_AED, CONMED_IMMUNOMOD).",
+      notes = "Screened; not retained. 8 of 10 subjects (80%) were on a concurrent csDMARD (Ling 2024 Table 1); the paper does not name the individual agents. Documentation-only label: because the covariate was rejected and no coefficient is published, no entry was added to data-raw/registers/covariates/. A future extraction that RETAINS a csDMARD-class indicator should register the canonical then; it would be a class-level member of the existing CONMED_* family (cf. CONMED_ABX, CONMED_AED, CONMED_IMMUNOMOD).",
       source_name = "concurrent csDMARD"
     )
   )

@@ -288,9 +288,9 @@ Jin_2025_benralizumab_fev1 <- function() {
     lt50  <- log(9.21);  label("Time to half of the maximum benralizumab FEV1 effect T50 (day)")     # Jin 2025 Resource 4, "T50" = 9.21 (RSE 14%)
 
     # Covariate effects.
-    e_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1; 8.6% (unitless)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
-    e_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1; 8.5% (unitless)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
-    e_eos_emax   <-  0.699;  label("Power exponent of EOS/380 on the benralizumab Emax (unitless)")               # Jin 2025 Resource 4, "Beta_EMAX (BEOSL)" = 0.699 (RSE 15%)
+    cov_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1; 8.6% (unitless)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
+    cov_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1; 8.5% (unitless)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
+    cov_eos_emax   <-  0.699;  label("Power exponent of EOS/380 on the benralizumab Emax (unitless)")               # Jin 2025 Resource 4, "Beta_EMAX (BEOSL)" = 0.699 (RSE 15%)
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Resource 4 carries no explicit SD-versus-
@@ -326,8 +326,8 @@ Jin_2025_benralizumab_fev1 <- function() {
     # --- Baseline FEV1 ------------------------------------------------------
     # Reference subject: male, not using theophylline / aminophylline.
     rbase <- exp(lrbase + etalrbase) *
-             exp(e_sexf_rbase * SEXF) *
-             exp(e_theo_rbase * CONMED_THEOPHYLLINE)
+             exp(cov_sexf_rbase * SEXF) *
+             exp(cov_theo_rbase * CONMED_THEOPHYLLINE)
 
     # --- Placebo effect -----------------------------------------------------
     # Pmax uses an additive (mL) random effect; see the ini() note.
@@ -338,7 +338,7 @@ Jin_2025_benralizumab_fev1 <- function() {
     # --- Benralizumab treatment effect --------------------------------------
     # Driven by TIME, not by concentration, so it must be gated by the
     # treatment-arm indicator to reproduce the placebo profile.
-    emaxi   <- exp(lemax + etalemax) * (EOS / 380)^e_eos_emax
+    emaxi   <- exp(lemax + etalemax) * (EOS / 380)^cov_eos_emax
     t50     <- exp(lt50)
     drugeff <- emaxi * t / (t50 + t) * TRT_BENRALIZUMAB
 

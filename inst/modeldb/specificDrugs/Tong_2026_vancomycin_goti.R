@@ -168,11 +168,11 @@ Tong_2026_vancomycin_goti <- function() {
     # Covariate effects, from the same control stream:
     #   TVCL = THETA(1) * (CRCLi/120)^THETA(5) * THETA(6)^DIAL
     #   TVV  = THETA(2) * (WT/70)              * THETA(7)^DIAL
-    e_crcl_cl     <- fixed(0.8); label("Power exponent on (CRCL/120) for CL (unitless)")
+    cov_crcl_cl     <- fixed(0.8); label("Power exponent on (CRCL/120) for CL (unitless)")
     # $THETA(5) 0.8 FIX; Table S1 exponent in "(CRCLi/120)^0.8"
-    e_hemodial_cl <- fixed(0.7); label("Multiplicative factor on CL when RRT_HEMODIAL_STATUS = 1 (unitless)")
+    cov_hemodial_cl <- fixed(0.7); label("Multiplicative factor on CL when RRT_HEMODIAL_STATUS = 1 (unitless)")
     # $THETA(6) 0.7 FIX (TH_DIAL_CL)
-    e_hemodial_vc <- fixed(0.5); label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)")
+    cov_hemodial_vc <- fixed(0.5); label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)")
     # $THETA(7) 0.5 FIX (TH_DIAL_V)
 
     # Internal Cockcroft-Gault cap, from IF(CRCLi.GT.150.0) CRCLi = 150.0 in the
@@ -219,8 +219,8 @@ Tong_2026_vancomycin_goti <- function() {
     crcl_capped <- min(crcl_cg, crcl_cap)
 
     # 2. Individual PK parameters.
-    cl <- exp(lcl + etalcl) * (crcl_capped / 120)^e_crcl_cl * e_hemodial_cl^RRT_HEMODIAL_STATUS
-    vc <- exp(lvc + etalvc) * (WT / 70) * e_hemodial_vc^RRT_HEMODIAL_STATUS
+    cl <- exp(lcl + etalcl) * (crcl_capped / 120)^cov_crcl_cl * cov_hemodial_cl^RRT_HEMODIAL_STATUS
+    vc <- exp(lvc + etalvc) * (WT / 70) * cov_hemodial_vc^RRT_HEMODIAL_STATUS
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

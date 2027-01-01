@@ -85,11 +85,11 @@ collect them in one place.
 | `lvc` (V1) | log(3.63) L | Table 1 |
 | `lq` (Q2), `lvp` (V2) | log(0.00446) L/h, log(5.79) L | Table 1 |
 | `lq2` (Q3), `lvp2` (V3) | log(0.0397) L/h, log(3.42) L | Table 1 |
-| `e_wt_cl` (WT on CLA, Q2, Q3), `e_wt_vc` (WT on V1, V2, V3) | 0.572, 0.607 | Table 1 |
-| `e_age_cl`, `e_alb_cl`, `e_tumsz_cl` | -0.325, -0.507, 0.0555 | Table 1 |
-| `e_form_processa_cl`, `e_sexf_cl` | -0.110, -0.138 | Table 1 |
-| `e_hgb_vc`, `e_sexf_vc` | -0.380, -0.148 | Table 1 |
-| `e_assay_intertek_vp2`, `e_sexf_vp2` | -0.355, -0.139 | Table 1 |
+| `cov_wt_cl` (WT on CLA, Q2, Q3), `cov_wt_vc` (WT on V1, V2, V3) | 0.572, 0.607 | Table 1 |
+| `cov_age_cl`, `cov_alb_cl`, `cov_tumsz_cl` | -0.325, -0.507, 0.0555 | Table 1 |
+| `cov_form_processa_cl`, `cov_sexf_cl` | -0.110, -0.138 | Table 1 |
+| `cov_hgb_vc`, `cov_sexf_vc` | -0.380, -0.148 | Table 1 |
+| `cov_assay_intertek_vp2`, `cov_sexf_vp2` | -0.355, -0.139 | Table 1 |
 | `etalcl`, `etalvc`, `etalvp2` | 20.3, 21.3, 37.4 CV% | Table 1; omega^2 = log(1 + CV^2) |
 | `propSd`, `addSd` (ADC) | 0.204, 0.0459 ug/mL | Table 1 |
 | MMAE structure: 2-compartment, first-order elimination | n/a | Results; Figure S1 |
@@ -99,12 +99,12 @@ collect them in one place.
 | `lkdar` (BETA) | log(0.00115) 1/h | Table 2 |
 | `lcl_mmae` (CLM), `lvc_mmae` (VM) | log(2.1) L/h, log(125) L | Table 2 |
 | `lq_mmae` (QM), `lvp_mmae` (VMP) | log(14.5) L/h, log(58.5) L | Table 2 |
-| `e_wt_cl_mmae`, `e_wt_vc_mmae` | 0.75 fixed, 1 fixed | Table 2 |
-| `e_alb_cl_mmae`, `e_hgb_cl_mmae`, `e_tbili_cl_mmae` | 1.42, 1.14, -0.233 | Table 2 |
-| `e_ecog0_cl_mmae`, `e_form_processa_cl_mmae` | 0.218, 0.231 | Table 2 |
-| `e_alb_vc_mmae`, `e_form_processa_vc_mmae`, `e_tumsz_vc_mmae` | 1.26, -0.255, -0.161 | Table 2 |
-| `e_alb_vp_mmae`, `e_ecog0_vp_mmae`, `e_hgb_vp_mmae` | 1.38, 0.321, 1.61 | Table 2 |
-| `e_form_processa_vp_mmae`, `e_sexf_vp_mmae` | 1.04, 0.563 | Table 2 |
+| `cov_wt_cl_mmae`, `cov_wt_vc_mmae` | 0.75 fixed, 1 fixed | Table 2 |
+| `cov_alb_cl_mmae`, `cov_hgb_cl_mmae`, `cov_tbili_cl_mmae` | 1.42, 1.14, -0.233 | Table 2 |
+| `cov_ecog0_cl_mmae`, `cov_form_processa_cl_mmae` | 0.218, 0.231 | Table 2 |
+| `cov_alb_vc_mmae`, `cov_form_processa_vc_mmae`, `cov_tumsz_vc_mmae` | 1.26, -0.255, -0.161 | Table 2 |
+| `cov_alb_vp_mmae`, `cov_ecog0_vp_mmae`, `cov_hgb_vp_mmae` | 1.38, 0.321, 1.61 | Table 2 |
+| `cov_form_processa_vp_mmae`, `cov_sexf_vp_mmae` | 1.04, 0.563 | Table 2 |
 | `etalcl_mmae`, `etalvc_mmae`, `etalvp_mmae` | 43.4, 55.0, 62.8 CV% | Table 2 |
 | `propSd_mmae` | 0.322 | Table 2 |
 | `mw` (ADC), `mw_mmae` | 146,664.1 Da, 717.98 Da | Choules 2024 Tables 1 and 2 (not in Zuo 2024) |

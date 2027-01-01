@@ -95,9 +95,9 @@ naming its source location. They are collected here for review.
 | `fm` | `fixed(0.15)` | Said 2025 Table 2, Fm = 0.15 (FIX); literature value |
 | `lcl_ndmima` | `log(190.6)` | Said 2025 Table 2, CLm/(Fm x F1) = 190.6 L/h (RSE 1.4%) |
 | `lvc_ndmima` | `log(11.0)` | Said 2025 Table 2, Vm/(Fm x F1) = 11.0 L (RSE 5.8%) |
-| `e_dis_covid19_vc` | `log(1.2)` | Said 2025 Table 2, V1-COVID-19 = 1.2 (RSE 60%) |
-| `e_conmed_il6ri_kd` | `log(1.7)` | Said 2025 Table 2, Kd-IL6R inhibitor = 1.7 (RSE 20.3%) |
-| `e_conmed_il6ri_cl_ndmima` | `log(0.46)` | Said 2025 Table 2, CLm-IL6R inhibitor = 0.46 (RSE 13.1%) |
+| `cov_dis_covid19_vc` | `log(1.2)` | Said 2025 Table 2, V1-COVID-19 = 1.2 (RSE 60%) |
+| `cov_conmed_il6ri_kd` | `log(1.7)` | Said 2025 Table 2, Kd-IL6R inhibitor = 1.7 (RSE 20.3%) |
+| `cov_conmed_il6ri_cl_ndmima` | `log(0.46)` | Said 2025 Table 2, CLm-IL6R inhibitor = 0.46 (RSE 13.1%) |
 | `etalka` | `0.468458` | Said 2025 Table 2, IIV ka = 77.3% CV |
 | `etalcl` | `0.102774` | Said 2025 Table 2, IIV CLu/F1 = 32.9% CV |
 | `etalvc` | `0.576439` | Said 2025 Table 2, IIV V1/F1 = 88.3% CV |

@@ -62,8 +62,8 @@ Bouazza_2010_lamivudine <- function() {
     # Allometric exponents -- fixed at canonical theoretical values per Methods
     # ("from allometric scaling theory, these are typically 0.75 for clearance
     # parameters and 1 for volumes of distribution (2)").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Methods 'Modeling strategy'
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Methods 'Modeling strategy'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Methods 'Modeling strategy'
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Methods 'Modeling strategy'
 
     # IIV on CL/F only (exponential model; only IIV retained in final model).
     # omega CL/F = 0.30 in Table 2 is reported as the SD on the log scale
@@ -81,10 +81,10 @@ Bouazza_2010_lamivudine <- function() {
   model({
     # Individual PK parameters (allometric weight scaling around 16.8 kg).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 16.8)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 16.8)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 16.8)^e_wt_vc
-    q  <- exp(lq)           * (WT / 16.8)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 16.8)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 16.8)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 16.8)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 16.8)^cov_wt_cl
 
     kel <- cl / vc
     k12 <- q  / vc

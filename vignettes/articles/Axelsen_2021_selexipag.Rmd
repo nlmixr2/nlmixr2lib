@@ -1,0 +1,515 @@
+---
+title: "Selexipag active metabolite (ACT-333679) alone and with clopidogrel (Axelsen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selexipag active metabolite (ACT-333679) alone and with clopidogrel (Axelsen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_alone <- rxode2::rxode(readModelDb("Axelsen_2021_selexipag_alone"))
+ui_clop  <- rxode2::rxode(readModelDb("Axelsen_2021_selexipag_clopidogrel"))
+```
+
+* Citation: `r ui_alone$reference`
+* Article: [Br J Clin Pharmacol 2021;87(1):119-128](https://doi.org/10.1111/bcp.14365) (open-access archive: [PMC9328278](https://pmc.ncbi.nlm.nih.gov/articles/PMC9328278/))
+* Model 1 (`Axelsen_2021_selexipag_alone`): `r ui_alone$description`
+* Model 2 (`Axelsen_2021_selexipag_clopidogrel`): `r ui_clop$description`
+
+Axelsen et al. (2021) conducted a clinical drug-drug interaction (DDI) study of oral selexipag with the CYP2C8 inhibitor clopidogrel in healthy male volunteers. Because the active metabolite ACT-333679 is 37-fold more potent than parent selexipag and drives the pharmacological effect, the authors developed **two independent empirical two-compartment population PK models** in NONMEM (version 7.3, ADVAN4 TRANS4, FOCE with interaction) describing plasma ACT-333679 concentrations following oral selexipag alone (Treatment A, Supplementary Table S2) and in combination with maintenance clopidogrel 75 mg once daily (Treatment B2, Supplementary Table S3). Those two models are packaged separately here to mirror the authors' structure.
+
+# Population
+
+The study (NCT03496506) was an open-label, 2-treatment, 1-sequence crossover trial conducted at the Janssen Clinical Pharmacology Unit (Merksem, Belgium) in 22 healthy male volunteers aged 18-45 years (mean 28.7 years, SD 6.8 years) with body mass index 18-28 kg/m^2 (mean 24.5 kg/m^2, SD 1.9 kg/m^2; Results, "Subjects", p. 122). Twenty-one subjects were Caucasian (95.5%) and one was Asian (4.5%). Two subjects discontinued on Day 2 and Day 4 due to haematoma; one was excluded from all PK analyses, leaving 21 PK-evaluable subjects in Treatment A (selexipag 200 ug twice daily on Days 1-3) and Treatment B1 (clopidogrel 300 mg loading dose + selexipag 200 ug twice daily on Day 4), and 20 subjects completing Treatment B2 (clopidogrel 75 mg once daily + selexipag 200 ug twice daily on Days 5-10). Among the 21 PK-evaluable subjects, CYP2C8 genotypes were `*1/*1` (n = 13), `*1/*3` (n = 6), and `*1/*4` (n = 2); no demographic or genotype covariates were included in either NONMEM model.
+
+The same information is available programmatically via each model's `population` metadata (`rxode2::rxode(readModelDb("Axelsen_2021_selexipag_alone"))$population` and `rxode2::rxode(readModelDb("Axelsen_2021_selexipag_clopidogrel"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation is traced in-file via comments in `inst/modeldb/specificDrugs/Axelsen_2021_selexipag_alone.R` and `inst/modeldb/specificDrugs/Axelsen_2021_selexipag_clopidogrel.R`. The table below collects the complete provenance for both models from Supplementary Information Methods, Table S2, and Table S3.
+
+| Equation / parameter | Treatment A (alone) | Treatment B2 (+ clopidogrel 75 mg o.d.) | Source location |
+|---|---|---|---|
+| Structural model (2-cmt, 1st-order absorption, lag, linear elimination) | NONMEM ADVAN4 TRANS4 | NONMEM ADVAN4 TRANS4 | Supplement Methods ("Description of the pharmacokinetic modeling of ACT-333679 without/with clopidogrel") |
+| `lcl` (`CL/F`, L/h) | `log(11.2)` (RSE 8.46%) | `log(4.55)` (RSE 8.97%) | Table S2 / Table S3, row `CL/F (L/h)` |
+| `lvc` (`V2/F`, L) | `log(20.2)` (RSE 20.6%) | `log(10.2)` (RSE 61.3%) | Table S2 / Table S3, row `V2/F (L)` |
+| `lq` (`Q/F`, L/h) | `log(18.3)` (RSE 27.5%) | `log(12.4)` (RSE 25.4%) | Table S2 / Table S3, row `Q/F (L/h)` |
+| `lvp` (`V3/F`, L) | `log(31.7)` (RSE 14.5%) | `log(20.1)` (RSE 12.4%) | Table S2 / Table S3, row `V3/F (L)` |
+| `lka` (`ka`, 1/h) | `log(1.24)` (RSE 16.6%) | `log(0.613)` (RSE 46.0%) | Table S2 / Table S3, row `ka (1/h)` |
+| `ltlag` (`Lag`, h) | `log(1.85)` (RSE 2.24%) | `log(1.68)` (RSE 15.6%) | Table S2 / Table S3, row `Lag (h)` |
+| `etalcl` (variance omega^2) | `0.152` (RSE 30.3%, shr 0.00994%) | `0.0695` (RSE 60.4%, shr 0.839%) | Table S2 / Table S3, row `IIV CL/F (L/h)` |
+| `etalvc` (variance omega^2) | `0.408` (RSE 37.7%, shr 27.1%) | `fixed(0)` (`0 FIX`, shr NA) | Table S2 / Table S3, row `IIV V2/F (L)` |
+| `etalq` (variance omega^2) | `0.260` (RSE 42.3%, shr 28.2%) | `fixed(0)` (`0 FIX`, shr NA) | Table S2 / Table S3, row `IIVQ/F (L/h)` |
+| `etalvp` (variance omega^2) | `0.0790` (RSE 69.7%, shr 32.5%) | `0.223` (RSE 87.0%, shr 26.0%) | Table S2 / Table S3, row `IIVV3/F (L)` |
+| `etalka` (variance omega^2) | `0.540` (RSE 19.1%, shr 16.9%) | `0.529` (RSE 138%, shr 7.54%) | Table S2 / Table S3, row `IIV ka (1/h)` |
+| `etaltlag` (variance omega^2) | `0.00139` (RSE 67.3%, shr 31.5%) | `0.0227` (RSE 195%, shr 42.4%) | Table S2 / Table S3, row `IIV Lag (h)` |
+| `addSd` (additive RUV SD, ng/mL) | `sqrt(0.0516)` = `0.227` (RSE 25.2%, shr 13.1%) | `sqrt(0.479)` = `0.692` (RSE 11.5%) | Table S2 / Table S3, row `RUV` (variance sigma^2); Supplement Methods `Y = C + eps` |
+
+# Virtual cohort
+
+Original individual-level study data are not publicly available, and neither NONMEM model includes demographic covariates. We construct virtual cohorts of `n = 200` subjects per arm with disjoint subject IDs across arms for two validation scenarios:
+
+1. **Clinical study dosing (Table 1, Figures S2 and S4)**: selexipag 200 ug twice daily (q12h) alone for 3 days (Treatment A, Day 3 serial profile over 48-60 h) and selexipag 200 ug twice daily with clopidogrel 75 mg once daily at steady state (Treatment B2, Day 10 serial profile over 216-228 h, matching the time axis of Figure S4).
+2. **Dosing-regimen simulations (Table 3 and Figure 4)**: Day 7 steady-state profiles (144-168 h) for Regimen A (selexipag 400 ug b.i.d. alone), Regimen B (selexipag 400 ug o.d. + clopidogrel 75 mg o.d.), and Regimen C (selexipag 200 ug b.i.d. + clopidogrel 75 mg o.d.).
+
+```{r cohort}
+set.seed(202101)
+n_arm <- 200L
+
+make_dosing_cohort <- function(n, amt_ug, dose_times, obs_times, label_col, label_val, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt  = amt_ug,
+      cmt  = "depot"
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt  = NA_real_,
+      cmt  = "central"
+    )
+  out <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  out[[label_col]] <- label_val
+  out
+}
+
+# Clinical study sampling grid (Methods: predose, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 h)
+# plus fine post-lag points (0.25 h step around peak) for smooth VPCs and accurate NCA.
+clinical_serial_rel <- sort(unique(c(
+  0, 0.5, 1, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 4, 5, 6, 7, 8, 10, 12
+)))
+
+# Scenario 1: Clinical study Treatments A (Days 1-3, 48-60 h) and B2 (Days 1-10, 216-228 h)
+ev_treat_A <- make_dosing_cohort(
+  n          = n_arm,
+  amt_ug     = 200,
+  dose_times = seq(0, 48, by = 12),
+  obs_times  = sort(unique(c(12, 24, 36, 48 + clinical_serial_rel))),
+  label_col  = "treatment",
+  label_val  = "Treatment A: selexipag 200 ug b.i.d.",
+  id_offset  = 0L
+)
+
+ev_treat_B2 <- make_dosing_cohort(
+  n          = n_arm,
+  amt_ug     = 200,
+  dose_times = seq(0, 216, by = 12),
+  obs_times  = sort(unique(c(seq(96, 204, by = 12), 216 + clinical_serial_rel))),
+  label_col  = "treatment",
+  label_val  = "Treatment B2: selexipag 200 ug b.i.d. + clopidogrel 75 mg o.d.",
+  id_offset  = n_arm
+)
+
+stopifnot(!anyDuplicated(unique(dplyr::bind_rows(ev_treat_A, ev_treat_B2)[, c("id", "time", "evid")])))
+
+# Scenario 2: Day 7 steady-state dosing regimens (144-168 h, 0.25 h grid)
+day7_obs <- seq(144, 168, by = 0.25)
+
+ev_reg_A <- make_dosing_cohort(
+  n          = n_arm,
+  amt_ug     = 400,
+  dose_times = seq(0, 156, by = 12),
+  obs_times  = day7_obs,
+  label_col  = "regimen",
+  label_val  = "Regimen A: 400 ug b.i.d. alone",
+  id_offset  = 0L
+)
+
+ev_reg_B <- make_dosing_cohort(
+  n          = n_arm,
+  amt_ug     = 400,
+  dose_times = seq(0, 144, by = 24),
+  obs_times  = day7_obs,
+  label_col  = "regimen",
+  label_val  = "Regimen B: 400 ug o.d. + clopidogrel",
+  id_offset  = n_arm
+)
+
+ev_reg_C <- make_dosing_cohort(
+  n          = n_arm,
+  amt_ug     = 200,
+  dose_times = seq(0, 156, by = 12),
+  obs_times  = day7_obs,
+  label_col  = "regimen",
+  label_val  = "Regimen C: 200 ug b.i.d. + clopidogrel",
+  id_offset  = 2L * n_arm
+)
+
+ev_reg_all <- dplyr::bind_rows(ev_reg_A, ev_reg_B, ev_reg_C)
+stopifnot(!anyDuplicated(unique(ev_reg_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both models stochastically (`rxode2::rxSolve`) to generate between-subject prediction intervals and also run a deterministic (`rxode2::zeroRe`) mass-balance verification confirming that steady-state 24-hour AUC equals `Daily dose / (CL/F)`.
+
+```{r simulate}
+mod_alone <- readModelDb("Axelsen_2021_selexipag_alone")
+mod_clop  <- readModelDb("Axelsen_2021_selexipag_clopidogrel")
+
+# Clinical study simulations (Treatment A and Treatment B2)
+sim_treat_A <- rxode2::rxSolve(mod_alone, events = ev_treat_A, keep = "treatment") |>
+  as.data.frame()
+sim_treat_B2 <- rxode2::rxSolve(mod_clop, events = ev_treat_B2, keep = "treatment") |>
+  as.data.frame()
+sim_clinical <- dplyr::bind_rows(sim_treat_A, sim_treat_B2)
+
+# Day 7 dosing-regimen simulations (Regimens A, B, and C)
+sim_reg_A <- rxode2::rxSolve(mod_alone, events = ev_reg_A, keep = "regimen") |>
+  as.data.frame()
+sim_reg_B <- rxode2::rxSolve(mod_clop, events = ev_reg_B, keep = "regimen") |>
+  as.data.frame()
+sim_reg_C <- rxode2::rxSolve(mod_clop, events = ev_reg_C, keep = "regimen") |>
+  as.data.frame()
+sim_regimens <- dplyr::bind_rows(sim_reg_A, sim_reg_B, sim_reg_C)
+
+# Verify non-negativity within numeric ODE tolerances
+stopifnot(
+  all(sim_clinical$Cc >= -1e-6 * max(sim_clinical$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_regimens$Cc >= -1e-6 * max(sim_regimens$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+```{r simulate-typical}
+# Deterministic verification: typical-value steady-state AUC_tau = Dose / (CL/F)
+# Run long enough (14 days) for exact steady state and integrate with tight tolerances.
+ev_typ_A <- make_dosing_cohort(
+  n = 1L, amt_ug = 400, dose_times = seq(0, 324, by = 12),
+  obs_times = seq(312, 336, by = 0.05),
+  label_col = "regimen", label_val = "A"
+)
+ev_typ_B <- make_dosing_cohort(
+  n = 1L, amt_ug = 400, dose_times = seq(0, 312, by = 24),
+  obs_times = seq(312, 336, by = 0.05),
+  label_col = "regimen", label_val = "B"
+)
+
+typ_A <- rxode2::rxSolve(mod_alone |> rxode2::zeroRe(), events = ev_typ_A,
+                         rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+typ_B <- rxode2::rxSolve(mod_clop |> rxode2::zeroRe(), events = ev_typ_B,
+                         rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_typ_A <- trapz(typ_A$time, typ_A$Cc)
+auc_typ_B <- trapz(typ_B$time, typ_B$Cc)
+
+# Theoretical AUC_0-24,ss = Daily dose / (CL/F): 800 / 11.2 = 71.43; 400 / 4.55 = 87.91
+stopifnot(
+  abs(auc_typ_A / (800 / 11.2) - 1) < 0.005,
+  abs(auc_typ_B / (400 / 4.55) - 1) < 0.005
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Steady-state ACT-333679 profiles across dosing regimens
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+# Replicates Figure 4 of Axelsen 2021 (Panels A and B):
+# Median (thick line) and 5th-95th percentiles (shaded ribbon) on Day 7 (144-168 h).
+reg_summ <- sim_regimens |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+panel_A <- reg_summ |>
+  dplyr::filter(regimen %in% c(
+    "Regimen A: 400 ug b.i.d. alone",
+    "Regimen B: 400 ug o.d. + clopidogrel"
+  )) |>
+  dplyr::mutate(panel = "(A) Selexipag 400 ug o.d. + clopidogrel vs 400 ug b.i.d. alone")
+
+panel_B <- reg_summ |>
+  dplyr::filter(regimen %in% c(
+    "Regimen A: 400 ug b.i.d. alone",
+    "Regimen C: 200 ug b.i.d. + clopidogrel"
+  )) |>
+  dplyr::mutate(panel = "(B) Selexipag 200 ug b.i.d. + clopidogrel vs 400 ug b.i.d. alone")
+
+fig4_df <- dplyr::bind_rows(panel_A, panel_B) |>
+  dplyr::mutate(
+    arm = dplyr::if_else(
+      regimen == "Regimen A: 400 ug b.i.d. alone",
+      "Reference: 400 ug b.i.d. alone",
+      "Adjusted regimen + clopidogrel 75 mg o.d."
+    )
+  )
+
+ggplot2::ggplot(fig4_df, ggplot2::aes(x = time, y = Q50, colour = arm, fill = arm, linetype = arm)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::facet_wrap(~panel, ncol = 1) +
+  ggplot2::scale_colour_manual(values = c(
+    "Reference: 400 ug b.i.d. alone" = "#2b4cb3",
+    "Adjusted regimen + clopidogrel 75 mg o.d." = "#d93025"
+  )) +
+  ggplot2::scale_fill_manual(values = c(
+    "Reference: 400 ug b.i.d. alone" = "#2b4cb3",
+    "Adjusted regimen + clopidogrel 75 mg o.d." = "#d93025"
+  )) +
+  ggplot2::scale_linetype_manual(values = c(
+    "Reference: 400 ug b.i.d. alone" = "solid",
+    "Adjusted regimen + clopidogrel 75 mg o.d." = "dashed"
+  )) +
+  ggplot2::scale_x_continuous(breaks = seq(144, 168, by = 4)) +
+  ggplot2::coord_cartesian(ylim = c(0, 20)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "ACT-333679 plasma concentration (ng/mL)",
+    colour = NULL, fill = NULL, linetype = NULL,
+    title = "Figure 4 -- Steady-state ACT-333679 profiles on Day 7",
+    caption = "Replicates Figure 4 of Axelsen 2021 (median and 5th-95th percentiles, n = 200 per arm)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Supplementary Figures S2 and S4 -- Visual predictive checks for Treatments A and B2
+
+```{r figure-s2-s4, fig.width = 7, fig.height = 5}
+# Replicates Supplementary Figures S2 (Treatment A, 12-60 h) and S4 (Treatment B2, 96-228 h).
+vpc_summ <- sim_clinical |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summ, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#648fff", alpha = 0.30) +
+  ggplot2::geom_line(colour = "black", linewidth = 0.8) +
+  ggplot2::facet_wrap(~treatment, scales = "free_x", ncol = 1) +
+  ggplot2::coord_cartesian(ylim = c(0, 11)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "ACT-333679 plasma concentration (ng/mL)",
+    title = "Supplementary Figures S2 & S4 -- Simulated VPC prediction bands",
+    caption = "Replicates Figures S2 (Treatment A) and S4 (Treatment B2) of Axelsen 2021 (median and 5th-95th percentiles, n = 200 per arm)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+## Clinical Treatments A and B2 (12-h steady-state dosing interval; Table 1)
+
+We compute steady-state NCA metrics over the 12-hour dosing interval (Day 3, 48-60 h for Treatment A; Day 10, 216-228 h for Treatment B2) after shifting each profile to time-after-dose (`0-12 h`) so `Tmax` is directly comparable to Table 1 and every subject carries an observed pre-dose (`time = 0`) record.
+
+```{r pknca-clinical}
+sim_clin_ss <- dplyr::bind_rows(
+  sim_treat_A |>
+    dplyr::filter(!is.na(Cc), time >= 48, time <= 60) |>
+    dplyr::mutate(time = time - 48),
+  sim_treat_B2 |>
+    dplyr::filter(!is.na(Cc), time >= 216, time <= 228) |>
+    dplyr::mutate(time = time - 216)
+) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive check: every (id, treatment) has a time = 0 observation
+stopifnot(
+  all(sim_clin_ss |> dplyr::group_by(id, treatment) |> dplyr::summarise(has0 = any(time == 0), .groups = "drop") |> dplyr::pull(has0))
+)
+
+dose_clin_ss <- sim_clin_ss |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 200)
+
+conc_clin <- PKNCA::PKNCAconc(
+  sim_clin_ss,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_clin <- PKNCA::PKNCAdose(
+  dose_clin_ss,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_clin <- data.frame(
+  start   = 0,
+  end     = 12,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_clin <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_clin, dose_clin, intervals = intervals_clin))
+```
+
+## Day 7 dosing-regimen simulations (24-h steady-state interval; Table 3)
+
+```{r pknca-regimens}
+sim_reg_ss <- sim_regimens |>
+  dplyr::filter(!is.na(Cc), time >= 144, time <= 168) |>
+  dplyr::mutate(
+    time = time - 144,
+    Cc   = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, regimen)
+
+dose_reg_ss <- dplyr::bind_rows(
+  ev_reg_A |> dplyr::filter(evid == 1, time >= 144, time < 168),
+  ev_reg_B |> dplyr::filter(evid == 1, time >= 144, time < 168),
+  ev_reg_C |> dplyr::filter(evid == 1, time >= 144, time < 168)
+) |>
+  dplyr::mutate(time = time - 144) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_reg <- PKNCA::PKNCAconc(
+  sim_reg_ss,
+  Cc ~ time | regimen + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_reg <- PKNCA::PKNCAdose(
+  dose_reg_ss,
+  amt ~ time | regimen + id,
+  doseu = "ug"
+)
+
+intervals_reg <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_reg <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_reg, dose_reg, intervals = intervals_reg))
+```
+
+## Comparison against published NCA
+
+### Table 1 -- Clinical steady-state NCA of ACT-333679 (12-h dosing interval)
+
+Published reference values below are the geometric means for `Cmax` and `AUCtau` and medians for `Tmax` from Table 1 of Axelsen 2021 (Treatment A, n = 21; Treatment B2, n = 20).
+
+```{r nca-compare-table1}
+published_table1 <- tibble::tribble(
+  ~treatment,                                                       ~cmax, ~auclast, ~tmax,
+  "Treatment A: selexipag 200 ug b.i.d.",                           3.51,  18.18,    3.00,
+  "Treatment B2: selexipag 200 ug b.i.d. + clopidogrel 75 mg o.d.", 6.62,  48.48,    3.00
+)
+
+cmp_table1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_clin,
+  reference = published_table1,
+  by        = "treatment",
+  units     = c(cmax = "ng/mL", auclast = "h*ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table1,
+  caption = "Simulated vs. published clinical NCA for ACT-333679 (Axelsen 2021, Table 1; 12-h steady-state interval). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+### Table 3 -- Simulated Day 7 steady-state exposure across dosing regimens (0-24 h)
+
+Published reference values below are the geometric means of `Cmax,ss` and `AUC0-24h,ss` from Table 3 of Axelsen 2021.
+
+```{r nca-compare-table3}
+published_table3 <- tibble::tribble(
+  ~regimen,                               ~cmax, ~auclast,
+  "Regimen A: 400 ug b.i.d. alone",        7.66, 72.2,
+  "Regimen B: 400 ug o.d. + clopidogrel", 10.08, 88.6,
+  "Regimen C: 200 ug b.i.d. + clopidogrel", 6.30, 88.6
+)
+
+cmp_table3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_reg,
+  reference = published_table3,
+  by        = "regimen",
+  units     = c(cmax = "ng/mL", auclast = "h*ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table3,
+  caption = "Simulated vs. published Day 7 steady-state exposure metrics for ACT-333679 (Axelsen 2021, Table 3; 0-24 h interval). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+To verify the between-subject spread (5th-95th percentiles) and regimen geometric mean ratios reported in Table 3, we also tabulate geometric means and 5th-95th percentiles directly from the PKNCA per-subject results:
+
+```{r table3-percentiles}
+reg_gm <- as.data.frame(nca_reg$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    gm  = exp(mean(log(PPORRES))),
+    q05 = stats::quantile(PPORRES, 0.05),
+    q95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      PPTESTCD,
+      cmax    = "Cmax,ss (ng/mL)",
+      auclast = "AUC0-24h,ss (h*ng/mL)"
+    ),
+    sim_fmt = sprintf("%.2f (%.2f-%.2f)", gm, q05, q95)
+  ) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~regimen,                                 ~PPTESTCD, ~pub_fmt,
+      "Regimen A: 400 ug b.i.d. alone",         "cmax",    "7.66 (3.84-15.74)",
+      "Regimen B: 400 ug o.d. + clopidogrel",   "cmax",    "10.08 (5.40-17.08)",
+      "Regimen C: 200 ug b.i.d. + clopidogrel", "cmax",    "6.30 (3.78-9.88)",
+      "Regimen A: 400 ug b.i.d. alone",         "auclast", "72.2 (39.6-131.2)",
+      "Regimen B: 400 ug o.d. + clopidogrel",   "auclast", "88.6 (59.2-132.2)",
+      "Regimen C: 200 ug b.i.d. + clopidogrel", "auclast", "88.6 (59.2-132.2)"
+    ),
+    by = c("regimen", "PPTESTCD")
+  ) |>
+  dplyr::select(metric, regimen, pub_fmt, sim_fmt) |>
+  dplyr::rename(
+    "Metric"                                  = metric,
+    "Regimen"                                 = regimen,
+    "Published GM (5th-95th)"                 = pub_fmt,
+    "Simulated GM (5th-95th)"                 = sim_fmt
+  )
+
+knitr::kable(
+  reg_gm,
+  caption = "Comparison of simulated vs. published geometric means and 5th-95th percentiles for Day 7 ACT-333679 exposure (Axelsen 2021, Table 3)."
+)
+```
+
+All simulated clinical NCA metrics (Table 1) and dosing-regimen exposure metrics (Table 3) agree with the published values well within 20%, and the simulated geometric mean ratios of Regimens B and C relative to Regimen A reproduce the published findings (~1.23-fold AUC0-24h,ss for both adjusted regimens; ~1.31-fold Cmax,ss for Regimen B and ~0.82-fold Cmax,ss for Regimen C).
+
+# Assumptions and deviations
+
+- **Empirical single-analyte parameterization**: Both models relate oral doses of parent selexipag (ug) directly to plasma concentrations of the active metabolite ACT-333679 (ng/mL) via apparent parameters (`CL/F`, `V2/F`, `Q/F`, `V3/F`, `ka`, `tlag`), exactly as implemented by the authors in NONMEM ADVAN4 TRANS4. Because `1 ug / 1 L = 1 ng/mL`, no unit scaling factor is needed in `model()`. Parent selexipag concentrations were not modeled in NONMEM by Axelsen et al. (2021).
+- **IIV and RUV variance scale (Tables S2 and S3 footnote correction)**: Supplementary Methods explicitly defines inter-individual random effects as `eta_i ~ N(0, omega^2)` and additive residual error as `Y = C + eps` with `eps ~ N(0, sigma^2)`. The footnotes of Tables S2 and S3 omit the squared superscript ("expressed as omega" / "expressed as sigma"), but the tabulated values are NONMEM `$OMEGA` and `$SIGMA` variances (`omega^2` and `sigma^2`): (1) simulating with `omega^2` directly reproduces the 5th-95th percentiles of `AUC0-24h,ss` and `Cmax,ss` in Table 3 and the VPC ribbons in Figures S2 and S4 (interpreting them as SDs would shrink the 5th-95th intervals to a fraction of the published width), and (2) `sigma = sqrt(0.0516) = 0.227 ng/mL` (Treatment A) and `sigma = sqrt(0.479) = 0.692 ng/mL` (Treatment B2) match the observed-vs-IPRED residual spread and CWRES ratios in Supplementary Figures S1 and S3. Accordingly, `ini()` enters the tabulated IIV values as variances and passes `sqrt(RUV)` to `add(addSd)`.
+- **Fixed zero IIVs in Treatment B2**: Supplementary Table S3 fixes `IIV V2/F` and `IIV Q/F` to `0 FIX`. These are encoded as `etalvc ~ fixed(0)` and `etalq ~ fixed(0)` in `Axelsen_2021_selexipag_clopidogrel.R` to preserve provenance.
+- **Individual-predicted (`Cc`) vs. observation-level simulation for Figure 4 and VPC ribbons**: The published 5th percentiles in Figures 4, S2, and S4 remain strictly positive at trough (~0.1-0.9 ng/mL), matching the distribution of individual predicted concentrations (`Cc`) without additive residual error (which would produce negative 5th percentiles at low troughs). All figures and PKNCA checks therefore summarize `Cc`.
+- **Steady-state run-in for Treatment B2**: In the clinical crossover study, subjects received selexipag 200 ug b.i.d. on Days 1-3, clopidogrel 300 mg + selexipag on Day 4, and clopidogrel 75 mg o.d. + selexipag on Days 5-10. Because `Axelsen_2021_selexipag_clopidogrel` is an independent empirical model for Treatment B2, the Treatment B2 simulation doses 200 ug b.i.d. continuously to Day 10 (216-228 h), by which time ACT-333679 is completely at steady state (consistent with Figure S4).
+- **Errata check**: No correction notice or erratum link is present in the PMC archive XML metadata (`PMC9328278`) as of 2026-12-27; an online publisher erratum search was not performed in the offline environment.

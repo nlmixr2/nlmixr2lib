@@ -65,7 +65,7 @@ them.
 | `etalvp` | 0.204227 = log(1 + 0.476^2) | Table 2, `V2` BSV 47.6% |
 | `etalq` | 0.00569909 = log(1 + 0.0756^2) | Table 2, `Q` BSV 7.56% |
 | BSV model `P_i = P_hat exp(eta_Pi)` | n/a | Methods, exponential inter-subject variability equation |
-| `propSd` | `fixed(0)` | Methods, `ln(C_ij) = ln(C_hat_ij) + eps_ij` ("i.e., proportional error model"); magnitude not reported |
+| `expSd` | `fixed(0)` | Methods, `ln(C_ij) = ln(C_hat_ij) + eps_ij` (additive on log-transformed data); magnitude not reported |
 | `Cc = central / vc` (umol/L) | n/a | Units: see Assumptions and deviations |
 
 # Simulation design
@@ -296,7 +296,7 @@ stopifnot(
   separately rather than inventing a population mix. Each class has its own
   BSV (41.2% vs 82.0%), encoded as two separate etas.
 * **Residual error.** The error model is stated (additive on the log scale,
-  i.e. proportional) but its magnitude is not, so `propSd` is `fixed(0)`.
+  encoded as `lnorm()`) but its magnitude is not, so `expSd` is `fixed(0)`.
 * **No covariates.** Although the data span ages 1 to 80 years and weights
   6.6 to 157 kg, Table 2 prints no size or age effect, so the same typical
   clearance and volumes apply to every patient. The paper calls this a

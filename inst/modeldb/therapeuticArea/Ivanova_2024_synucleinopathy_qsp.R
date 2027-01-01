@@ -171,7 +171,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # These are mechanistic constants reported as point values with no
     # uncertainty, no IIV and no residual error, so they are kept on the
     # LINEAR scale under the paper's own symbol names (see
-    # parameter-names.md "Endogenous / mechanistic parameters"). The four
+    # data-raw/registers/parameters/ "Endogenous / mechanistic parameters"). The four
     # antibody PK parameters that map onto canonical names are the
     # exception and are log-transformed (lcl / lvc / lvp / lq).
     #

@@ -67,16 +67,16 @@ PK parameters: Caucasian (`RACE_WHITE = 1`), 70 kg standardized body weight.
 | `lvc` (Vc, L)                                      | 3.13    | Hu 2014 Table 2, Reduced model estimate |
 | `lq`  (Q, L/day)                                   | 0.871   | Hu 2014 Table 2, Reduced model estimate |
 | `lvp` (Vp, L)                                      | 3.61    | Hu 2014 Table 2, Reduced model estimate |
-| `e_wt_cl` (weight on CL)                           | 0.64    | Hu 2014 Table 2, Reduced model estimate |
-| `e_wt_vc` (weight on Vc)                           | 0.78    | Hu 2014 Table 2, Reduced model estimate |
-| `e_nonwhite_cl` (non-Caucasian fractional effect on CL) | 0.15 | Hu 2014 Table 2, Race on CL = 1.15 |
+| `cov_wt_cl` (weight on CL)                           | 0.64    | Hu 2014 Table 2, Reduced model estimate |
+| `cov_wt_vc` (weight on Vc)                           | 0.78    | Hu 2014 Table 2, Reduced model estimate |
+| `cov_nonwhite_cl` (non-Caucasian fractional effect on CL) | 0.15 | Hu 2014 Table 2, Race on CL = 1.15 |
 | Equation 1 (continuous-covariate power form)       | n/a     | Hu 2014 Methods, Eq. (1): `θ_i = (X_i / m_X)^β · θ` |
 | Equation 2 (discrete-covariate factor form)        | n/a     | Hu 2014 Methods, Eq. (2): `θ_i = b^{X_i} · θ`, `X_i = 0` for reference |
 | BSV(CL) = 28.1 → ω²(CL) = (0.281)²                  | 0.078961 | Hu 2014 Table 2 (reduced model) and footnote defining BSV = (variance)^(1/2)·100% |
 | BSV(Vc) = 33.0 → ω²(Vc) = (0.330)²                  | 0.108900 | Hu 2014 Table 2 (reduced model) and footnote |
 | corr(η_CL, η_Vc)                                   | 0.494   | Hu 2014 Table 2, "Correlation between BSV of Vc and CL" (reduced model) |
 | Off-diagonal cov(η_CL, η_Vc) = r·√(ω²(CL)·ω²(Vc))  | 0.045809 | derived from BSV values and correlation above |
-| `propSd` (residual error)                          | 0.413   | Hu 2014 Table 2, "Residual error (additive error in the log domain)" (reduced model) |
+| `expSd` (residual error)                          | 0.413   | Hu 2014 Table 2, "Residual error (additive error in the log domain)" (reduced model) |
 
 The structural model is a linear two-compartment model with first-order
 elimination from the central compartment (Hu 2014 Methods, *Base Model*
@@ -84,8 +84,8 @@ paragraph and *Base Model* in Results: "a two-compartment model with
 first-order elimination parameterized in terms of CL, Vc, Q, and Vp"). The
 log-transform-both-sides residual-error specification (Methods, last
 paragraph: "log-transform-both-sides approach for all model runs", Eq.
-`Y_ij = C_ij · exp(ε_ij)`) maps to a proportional error in nlmixr2 with
-the same numerical estimate.
+`Y_ij = C_ij · exp(ε_ij)`) is encoded as `Cc ~ lnorm(expSd)` with the same
+numerical estimate.
 
 # Errata / paper-internal observations
 
@@ -241,21 +241,21 @@ wt_p75 <- qnorm(0.75, 72.6, 15.2)
 ini_vals <- as.data.frame(rxode2::rxode(mod)$ini)
 get_val <- function(nm) ini_vals$est[ini_vals$name == nm]
 
-e_wt_cl <- get_val("e_wt_cl")
-e_wt_vc <- get_val("e_wt_vc")
+cov_wt_cl <- get_val("cov_wt_cl")
+cov_wt_vc <- get_val("cov_wt_vc")
 
 table_check <- tibble::tribble(
   ~Quantity,            ~`Hu 2014 (Table 2)`,                  ~`Computed from model`,
   "CL change at WT_p25",   "-8.4%",
-    sprintf("%+.1f%%", 100 * ((wt_p25 / 72.6)^e_wt_cl - 1)),
+    sprintf("%+.1f%%", 100 * ((wt_p25 / 72.6)^cov_wt_cl - 1)),
   "CL change at WT_p75",   "+11.3%",
-    sprintf("%+.1f%%", 100 * ((wt_p75 / 72.6)^e_wt_cl - 1)),
+    sprintf("%+.1f%%", 100 * ((wt_p75 / 72.6)^cov_wt_cl - 1)),
   "Vc change at WT_p25",   "-10.2%",
-    sprintf("%+.1f%%", 100 * ((wt_p25 / 72.6)^e_wt_vc - 1)),
+    sprintf("%+.1f%%", 100 * ((wt_p25 / 72.6)^cov_wt_vc - 1)),
   "Vc change at WT_p75",   "+13.9%",
-    sprintf("%+.1f%%", 100 * ((wt_p75 / 72.6)^e_wt_vc - 1)),
+    sprintf("%+.1f%%", 100 * ((wt_p75 / 72.6)^cov_wt_vc - 1)),
   "CL change in non-Caucasian", "+15.0%",
-    sprintf("%+.1f%%", 100 * get_val("e_nonwhite_cl"))
+    sprintf("%+.1f%%", 100 * get_val("cov_nonwhite_cl"))
 )
 
 knitr::kable(
@@ -338,7 +338,7 @@ within ~5% of these analytical values for both dose levels, well below the
   `RACE_WHITE` (1 = White / Caucasian, 0 = non-White / non-Caucasian) is
   used. The model's typical-value reference is the Caucasian (RACE_WHITE =
   1) subgroup. The 15% multiplicative effect on CL applies when
-  RACE_WHITE = 0, implemented as `1 + e_nonwhite_cl * (1 - RACE_WHITE)`.
+  RACE_WHITE = 0, implemented as `1 + cov_nonwhite_cl * (1 - RACE_WHITE)`.
   This is the **inverse** convention from `Lin_2024_casirivimab.R`, where
   the typical-value reference is non-White and the effect attaches to
   RACE_WHITE = 1; the difference is intentional and reflects the source

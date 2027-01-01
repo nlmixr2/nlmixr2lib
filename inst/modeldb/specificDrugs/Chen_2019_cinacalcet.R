@@ -66,8 +66,8 @@ Chen_2019_cinacalcet <- function() {
     lvp <- log(19824.20); label("Apparent peripheral volume V3/F (L)") # Table 3 'V3/F' = 19824.20 L
     lq <- log(296.3); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 'Q/F' = 296.3 L/h
     ltlag <- log(0.36); label("Absorption lag time Tlag (h)") # Table 3 'Tlag' = 0.36 h
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Results (after Table 2) 'exponent fixed to 0.75 for CL'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V2/F (unitless)") # Results (after Table 2) 'and 1 for V1' (central volume per Discussion)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)") # Results (after Table 2) 'exponent fixed to 0.75 for CL'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V2/F (unitless)") # Results (after Table 2) 'and 1 for V1' (central volume per Discussion)
 
     # Semi-mechanistic CaSR model constants -- Chen 2019 Table 2, Equation 1
     kd_ca <- fixed(1.2); label("Equilibrium dissociation constant of ionized Ca at the CaS receptor KD (mmol/L)") # Table 2 Eq. 1 'KD ... was assumed to be 1.2 mM'
@@ -101,7 +101,11 @@ Chen_2019_cinacalcet <- function() {
     etalgamma_pth ~ 0.81795 # Table 4 'omega Power on PTH' = 112.51% CV
     etalambda_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
 
-    # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV
+    # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV.
+    # The printed %CV are SDs, not variances x 100. The FDA review of NDA 021688
+    # (Table 15) prints roughly their square roots (cCa 26% vs 7%), but Chen 2019
+    # Figure 2B (adult cCa 5th-95th about 2.1-2.85 mM) and Figure 3 (about 5% with
+    # cCa <= 8.4 mg/dL at week 0; 29% under the square-root reading) support the SD reading.
     expSd_nonph3 <- 0.47238; label("Log-scale residual SD for cinacalcet, non-phase-3 studies (unitless)") # Table 3 'sigma other studies prop' = 50% CV
     expSd_ph3 <- 0.64626; label("Log-scale residual SD for cinacalcet, phase 3 study 20000172 (unitless)") # Table 3 'sigma Ph3 studies prop' = 72% CV
     expSd_pth_patient <- 0.41190; label("Log-scale residual SD for iPTH, patients (unitless)") # Table 4 'sigma iPTH Patient' = 43% CV
@@ -114,8 +118,8 @@ Chen_2019_cinacalcet <- function() {
     # Pharmacokinetics (Chen 2019 Results / Figure 1): two compartments,
     # lagged first-order absorption, allometry on CL/F and central V/F only.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     tlag <- exp(ltlag + etaltlag)

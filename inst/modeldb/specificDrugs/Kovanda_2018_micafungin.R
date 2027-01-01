@@ -114,8 +114,8 @@ Kovanda_2018_micafungin <- function() {
     # and 1 on central volume ("Vstd * weight/1.8"). The Discussion reports a
     # sensitivity analysis with an exponent of 1 on clearance that did not
     # change the clearance or AUCave estimates.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")     # Kovanda 2018 Equation 1: (weight/1.8)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)") # Kovanda 2018 Equation 1: Vstd * weight/1.8
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")     # Kovanda 2018 Equation 1: (weight/1.8)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)") # Kovanda 2018 Equation 1: Vstd * weight/1.8
 
     # IIV. NPAG publishes a discrete support-point distribution, not an OMEGA
     # matrix. Each variance below is the log-normal match to the printed %CV,
@@ -138,8 +138,8 @@ Kovanda_2018_micafungin <- function() {
   model({
     # Individual parameters (Kovanda 2018 Equation 1): clearance and central
     # volume normalised to the population mean weight of 1.8 kg.
-    cl  <- exp(lcl + etalcl) * (WT / 1.8)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 1.8)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 1.8)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 1.8)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     kel <- cl / vc

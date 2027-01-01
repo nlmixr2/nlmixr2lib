@@ -46,7 +46,7 @@ Knibbe_2009_morphine <- function() {
       notes = paste(
         "Time-varying body weight at the time of each dose / observation.",
         "Source NONMEM column BWS reports body weight in grams; convert to canonical WT (kg) via WT = BWS / 1000.",
-        "The source model uses the un-normalised expression WT^e_wt_cl on each clearance and WT^e_wt_vc on each volume,",
+        "The source model uses the un-normalised expression WT^cov_wt_cl on each clearance and WT^cov_wt_vc on each volume,",
         "i.e. an implicit reference weight of 1 kg (the typical-value parameters are the per-kg^exponent constants)."
       ),
       source_name = "BWS"
@@ -96,7 +96,7 @@ Knibbe_2009_morphine <- function() {
 
     # Morphine central volume V1 (NONMEM CMT 1, the dosed compartment).
     lvc <- log(1.99)
-    label("Morphine central volume V1 per kg^e_wt_vc (L)")
+    label("Morphine central volume V1 per kg^cov_wt_vc (L)")
     # Output_real_run4.lst, FINAL PARAMETER ESTIMATE: TH 2 = 1.99E+00.
 
     # Morphine inter-compartmental clearance Q (CMT1 <-> CMT4).
@@ -113,35 +113,35 @@ Knibbe_2009_morphine <- function() {
 
     # Morphine-to-M3G formation clearance (NONMEM CL2). PNA-stratified:
     # `_le10` for postnatal age <= 10 days, `_gt10` for PNA > 10 days.
-    # Units of the bare typical-value: L/min per kg^e_wt_cl.
+    # Units of the bare typical-value: L/min per kg^cov_wt_cl.
     lcl_form_m3g_le10 <- log(0.00309)
-    label("Morphine->M3G formation clearance per kg^e_wt_cl, PNA <= 10 days (L/min)")
+    label("Morphine->M3G formation clearance per kg^cov_wt_cl, PNA <= 10 days (L/min)")
     # Output_real_run4.lst FINAL: TH 1 = 3.09E-03.
     lcl_form_m3g_gt10 <- log(0.00825)
-    label("Morphine->M3G formation clearance per kg^e_wt_cl, PNA > 10 days (L/min)")
+    label("Morphine->M3G formation clearance per kg^cov_wt_cl, PNA > 10 days (L/min)")
     # Output_real_run4.lst FINAL: TH10 = 8.25E-03.
 
     # Morphine-to-M6G formation clearance (NONMEM CL3). PNA-stratified.
     lcl_form_m6g_le10 <- log(0.000408)
-    label("Morphine->M6G formation clearance per kg^e_wt_cl, PNA <= 10 days (L/min)")
+    label("Morphine->M6G formation clearance per kg^cov_wt_cl, PNA <= 10 days (L/min)")
     # Output_real_run4.lst FINAL: TH 6 = 4.08E-04.
     lcl_form_m6g_gt10 <- log(0.000699)
-    label("Morphine->M6G formation clearance per kg^e_wt_cl, PNA > 10 days (L/min)")
+    label("Morphine->M6G formation clearance per kg^cov_wt_cl, PNA > 10 days (L/min)")
     # Output_real_run4.lst FINAL: TH11 = 6.99E-04.
 
     # M3G and M6G excretion clearances (NONMEM CL4 and CL5).
     lcl_m3g <- log(0.00219)
-    label("M3G elimination (excretion) clearance per kg^e_wt_cl (L/min)")
+    label("M3G elimination (excretion) clearance per kg^cov_wt_cl (L/min)")
     # Output_real_run4.lst FINAL: TH 7 = 2.19E-03.
     lcl_m6g <- log(0.00111)
-    label("M6G elimination (excretion) clearance per kg^e_wt_cl (L/min)")
+    label("M6G elimination (excretion) clearance per kg^cov_wt_cl (L/min)")
     # Output_real_run4.lst FINAL: TH 9 = 1.11E-03.
 
     # Allometric exponents on body weight.
-    e_wt_cl <- 1.44
+    cov_wt_cl <- 1.44
     label("Allometric exponent of body weight on clearances (unitless)")
     # Output_real_run4.lst FINAL: TH 4 = 1.44E+00.
-    e_wt_vc <- fix(1.00)
+    cov_wt_vc <- fix(1.00)
     label("Allometric exponent of body weight on volumes; from source (unitless)")
     # Output_real_run4.lst FINAL: TH 5 = 1.00E+00; source `.mod` $THETA flag `1 FIX`.
 
@@ -167,25 +167,23 @@ Knibbe_2009_morphine <- function() {
     #   Y1 = IPRE + ERR(1)        # morphine
     #   Y2 = IPRE + ERR(2)        # M3G
     #   Y3 = IPRE + ERR(3)        # M6G
-    # Per the package's NONMEM-to-nlmixr2 translation convention,
-    # NONMEM "additive on log-scale" maps to proportional residual error
-    # in nlmixr2's linear concentration space. For small SIGMA, the
-    # proportional SD equals sqrt(SIGMA). The fourth $SIGMA slot in the
+    # i.e. lognormal residuals with log-scale SD sqrt(SIGMA). The fourth
+    # $SIGMA slot in the
     # .mod (NKOD-conditional 24h additive error) is run-summary-only; the
     # `Output_real_run4.lst` $SIGMA SIG4 = 9.36E+00 corresponds to the
     # `Y_i = IPRE + ERR(i) + TEH * ERR(4)` term that is gated by an
     # NKOD/TIME>1900 indicator (see source `.mod`); it is dropped here
     # because the gate column NKOD is study-specific to the `Combined`
     # dataset and not part of the canonical-public model.
-    propSd <- sqrt(0.371)
-    label("Proportional residual SD for morphine plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS1|EPS1 = 3.71E-01; propSd = sqrt(SIGMA).
-    propSd_m3g <- sqrt(0.206)
-    label("Proportional residual SD for M3G plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS2|EPS2 = 2.06E-01; propSd = sqrt(SIGMA).
-    propSd_m6g <- sqrt(0.0967)
-    label("Proportional residual SD for M6G plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS3|EPS3 = 9.67E-02; propSd = sqrt(SIGMA).
+    expSd <- sqrt(0.371)
+    label("Residual SD on the log scale, morphine (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS1|EPS1 = 3.71E-01; expSd = sqrt(SIGMA).
+    expSd_m3g <- sqrt(0.206)
+    label("Residual SD on the log scale, M3G (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS2|EPS2 = 2.06E-01; expSd = sqrt(SIGMA).
+    expSd_m6g <- sqrt(0.0967)
+    label("Residual SD on the log scale, M6G (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS3|EPS3 = 9.67E-02; expSd = sqrt(SIGMA).
   })
 
   model({
@@ -193,10 +191,10 @@ Knibbe_2009_morphine <- function() {
     # Source `.mod` uses days (PNA > 10); 10 days / (365.25/12) months = 10/30.4375.
     pna_threshold <- 10 / 30.4375
 
-    # Body-weight scaling factors. e_wt_vc is fixed at 1.0 in the source
-    # (source NONMEM `$THETA 1 FIX`); e_wt_cl is estimated.
-    bw_cl_factor <- WT^e_wt_cl
-    bw_v_factor  <- WT^e_wt_vc
+    # Body-weight scaling factors. cov_wt_vc is fixed at 1.0 in the source
+    # (source NONMEM `$THETA 1 FIX`); cov_wt_cl is estimated.
+    bw_cl_factor <- WT^cov_wt_cl
+    bw_v_factor  <- WT^cov_wt_vc
 
     # Individual structural parameters.
     # Morphine central volume V1.
@@ -258,8 +256,8 @@ Knibbe_2009_morphine <- function() {
     Cc_m3g <- central_m3g / vc_m3g
     Cc_m6g <- central_m6g / vc_m6g
 
-    Cc ~ prop(propSd)
-    Cc_m3g ~ prop(propSd_m3g)
-    Cc_m6g ~ prop(propSd_m6g)
+    Cc ~ lnorm(expSd)
+    Cc_m3g ~ lnorm(expSd_m3g)
+    Cc_m6g ~ lnorm(expSd_m6g)
   })
 }

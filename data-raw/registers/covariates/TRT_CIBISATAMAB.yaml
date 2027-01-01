@@ -1,0 +1,15 @@
+names:
+- TRT_CIBISATAMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator of which CEA-targeting T-cell bispecific antibody an
+  animal or subject received in a model fitted jointly to cibisatamab and CEACAM5-TCB:
+  1 = cibisatamab, 0 = CEACAM5-TCB. A per-subject property of the treatment.'
+reference_category: 0 (CEACAM5-TCB).
+example_models: Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk.R
+notes: Specific scope. Member of the `TRT_<INN>` family, as `TRT_GEFITINIB`. Named
+  for cibisatamab because CEACAM5-TCB has no INN, so the INN-bearing drug is the flagged
+  level.
+gloss: canonical for cibisatamab-versus-CEACAM5-TCB drug indicator
+section: Formulation / assay / study

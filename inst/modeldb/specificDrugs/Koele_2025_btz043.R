@@ -88,7 +88,7 @@ Koele_2025_btz043 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (dose taken 30 min after the start of a standard breakfast) is the model reference for relative bioavailability; the parameters gated on FED = 0 quantify the deviation from it.",
-      notes = "This is exactly the WITHFOOD variable of the supplementary control stream, IF(FOOD.EQ.3.OR.FOOD.EQ.1) WITHFOOD=1, where the control stream's FOOD codes are 0 = no food, 1 = high-fat food, 2 = standard food after dose (i.e. dose taken prior to the meal), 3 = standard food before dose (i.e. dose taken 30 min after the start of the meal). FED therefore separates 'food already present' (FOOD 1 and 3) from 'no food present at the moment of dosing' (FOOD 0 and 2). It gates three effects: the secondary lag-time absorption route exists only when FED = 1 (the parallel route was not identifiable without food); mean transit time is multiplied by e_fed_mtt = 0.360 when FED = 0; and the apparent M1 clearance and volume are divided by e_fed_fm_m1 = 1.39 when FED = 0. Per dose record, not per subject: Stage 1 participants dosed fasted on Days 1-12 (FED = 0) and after a high-fat breakfast on Day 14 (FED = 1).",
+      notes = "This is exactly the WITHFOOD variable of the supplementary control stream, IF(FOOD.EQ.3.OR.FOOD.EQ.1) WITHFOOD=1, where the control stream's FOOD codes are 0 = no food, 1 = high-fat food, 2 = standard food after dose (i.e. dose taken prior to the meal), 3 = standard food before dose (i.e. dose taken 30 min after the start of the meal). FED therefore separates 'food already present' (FOOD 1 and 3) from 'no food present at the moment of dosing' (FOOD 0 and 2). It gates three effects: the secondary lag-time absorption route exists only when FED = 1 (the parallel route was not identifiable without food); mean transit time is multiplied by cov_fed_mtt = 0.360 when FED = 0; and the apparent M1 clearance and volume are divided by cov_fed_fm_m1 = 1.39 when FED = 0. Per dose record, not per subject: Stage 1 participants dosed fasted on Days 1-12 (FED = 0) and after a high-fat breakfast on Day 14 (FED = 1).",
       source_name = "FOOD"
     ),
     FED_HIGHFAT = list(
@@ -189,8 +189,8 @@ Koele_2025_btz043 <- function() {
     ltlag   <- log(1.83)    ; label("Lag time of the secondary parallel absorption route (h)")                          # Koele 2025 Table 2 'Lag time parallel absorption with food (h) 1.83 (1.76-1.90)'; control stream THETA(7)
 
     # Allometric exponents, fixed at the theory-based values.
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance; Q/F, CL_M1, CL_M2, Q_M2 (unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume; Vp/F, V_M1, V_M2, Vp_M2 (unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
+    cov_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance; Q/F, CL_M1, CL_M2, Q_M2 (unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
+    cov_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume; Vp/F, V_M1, V_M2, Vp_M2 (unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
 
     # -----------------------------------------------------------------------
     # Covariate effects, Koele 2025 Table 2 'Covariates'. All are
@@ -198,14 +198,14 @@ Koele_2025_btz043 <- function() {
     # the source table; the reference prandial state is a standard breakfast
     # started about 30 min before the dose.
     # -----------------------------------------------------------------------
-    e_dose_high_fdepot      <- 0.710 ; label("Multiplicative factor on relative bioavailability for a daily dose above 1250 mg (unitless)")            # Koele 2025 Table 2 'Dose (>1250 mg) on F (%) 71.0 (51.0-98.0)'; control stream THETA(8)
-    e_fed_highfat_fdepot    <- 1.41  ; label("Multiplicative factor on relative bioavailability for a high-fat breakfast (unitless)")                  # Koele 2025 Table 2 'High-fat food on F (%) 141 (105-178)'; control stream THETA(9); Results '41% (95% CI: 5.0%-78%)' higher
-    e_fasted_strict_fdepot  <- 0.458 ; label("Multiplicative factor on relative bioavailability when the dose is taken without any food (unitless)")   # Koele 2025 Table 2 'No food on F (%) 45.8 (35.2-56.9)'; control stream THETA(10); Results 'decreased by 54% (95% CI: 43%-65%)'
-    e_fasted_relaxed_fdepot <- 0.727 ; label("Multiplicative factor on relative bioavailability when the dose is taken immediately prior to a standard breakfast (unitless)") # Koele 2025 Table 2 'Dose prior to standard food on F (%) 72.7 (58.3-88.3)'; control stream THETA(11); Results '27% (95% CI: 12%-42%) lower'
-    e_fed_mtt               <- 0.360 ; label("Multiplicative factor on mean transit time when no food is present at dosing, i.e. FED = 0 (unitless)")  # Koele 2025 Table 2 'Dose prior to standard food/no food on MTT (%) 36.0 (27.6-46.8)'; control stream THETA(5), applied under IF(WITHFOOD.EQ.0)
-    e_fed_fm_m1             <- 1.39  ; label("Divisor applied to the apparent M1 clearance and volume when no food is present at dosing, i.e. FED = 0 (unitless)") # Koele 2025 Table 2 'Administration with food on FM1 (%) 139 (134-144)'; control stream THETA(23), applied under IF(WITHFOOD.EQ.0) as CLM1 = TVCLM1/FM1FOOD and VM1 = TVVM1/FM1FOOD
-    e_race_coloured_cl      <- 0.762 ; label("Multiplicative factor on apparent BTZ-043 clearance in Cape-coloured participants (unitless)")           # Koele 2025 Table 2 'Cape-coloured race on CL/F (%) 76.2 (65.4-88.5)'; control stream THETA(22)
-    e_time_cl_m2            <- 0.734 ; label("Multiplicative factor on apparent M2 clearance after 10 days on treatment (unitless)")                    # Koele 2025 Table 2 'Time effect on CLM2/(F.fmM2) (%) 73.4 (70.8-76.1)'; control stream THETA(21), applied under IF(DAY.GT.10)
+    cov_dose_high_fdepot      <- 0.710 ; label("Multiplicative factor on relative bioavailability for a daily dose above 1250 mg (unitless)")            # Koele 2025 Table 2 'Dose (>1250 mg) on F (%) 71.0 (51.0-98.0)'; control stream THETA(8)
+    cov_fed_highfat_fdepot    <- 1.41  ; label("Multiplicative factor on relative bioavailability for a high-fat breakfast (unitless)")                  # Koele 2025 Table 2 'High-fat food on F (%) 141 (105-178)'; control stream THETA(9); Results '41% (95% CI: 5.0%-78%)' higher
+    cov_fasted_strict_fdepot  <- 0.458 ; label("Multiplicative factor on relative bioavailability when the dose is taken without any food (unitless)")   # Koele 2025 Table 2 'No food on F (%) 45.8 (35.2-56.9)'; control stream THETA(10); Results 'decreased by 54% (95% CI: 43%-65%)'
+    cov_fasted_relaxed_fdepot <- 0.727 ; label("Multiplicative factor on relative bioavailability when the dose is taken immediately prior to a standard breakfast (unitless)") # Koele 2025 Table 2 'Dose prior to standard food on F (%) 72.7 (58.3-88.3)'; control stream THETA(11); Results '27% (95% CI: 12%-42%) lower'
+    cov_fed_mtt               <- 0.360 ; label("Multiplicative factor on mean transit time when no food is present at dosing, i.e. FED = 0 (unitless)")  # Koele 2025 Table 2 'Dose prior to standard food/no food on MTT (%) 36.0 (27.6-46.8)'; control stream THETA(5), applied under IF(WITHFOOD.EQ.0)
+    cov_fed_fm_m1             <- 1.39  ; label("Divisor applied to the apparent M1 clearance and volume when no food is present at dosing, i.e. FED = 0 (unitless)") # Koele 2025 Table 2 'Administration with food on FM1 (%) 139 (134-144)'; control stream THETA(23), applied under IF(WITHFOOD.EQ.0) as CLM1 = TVCLM1/FM1FOOD and VM1 = TVVM1/FM1FOOD
+    cov_race_coloured_cl      <- 0.762 ; label("Multiplicative factor on apparent BTZ-043 clearance in Cape-coloured participants (unitless)")           # Koele 2025 Table 2 'Cape-coloured race on CL/F (%) 76.2 (65.4-88.5)'; control stream THETA(22)
+    cov_time_cl_m2            <- 0.734 ; label("Multiplicative factor on apparent M2 clearance after 10 days on treatment (unitless)")                    # Koele 2025 Table 2 'Time effect on CLM2/(F.fmM2) (%) 73.4 (70.8-76.1)'; control stream THETA(21), applied under IF(DAY.GT.10)
 
     # Breakpoint of the piecewise-constant M2 clearance. The control stream
     # reads a DAY data item and switches under IF(DAY.GT.10); with Day 1
@@ -266,8 +266,8 @@ Koele_2025_btz043 <- function() {
 
   model({
     # 1. Allometric scaling on 70 kg.
-    allcl <- (WT / 70)^e_wt_cl
-    allv  <- (WT / 70)^e_wt_vc
+    allcl <- (WT / 70)^cov_wt_cl
+    allv  <- (WT / 70)^cov_wt_vc
 
     # 2. Occasion multiplexer for the between-occasion random effects
     #    (control stream OCC1 / OCC2 / OCC3).
@@ -291,20 +291,20 @@ Koele_2025_btz043 <- function() {
     #    BTZ-043 molecular weight 431.39 g/mol, so 1 mg = 1e6/431.39 nmol
     #    = 2318 nmol (control stream comment on F1: 'DV in nmol/L. AMT in mg.
     #    Mw = 431.39 g/mol. To get dose in nmol = 10^6/431.39').
-    frel <- e_fed_highfat_fdepot^FED_HIGHFAT *
-      e_fasted_strict_fdepot^FASTED_STRICT *
-      e_fasted_relaxed_fdepot^fastrelax *
-      e_dose_high_fdepot^DOSE_HIGH
+    frel <- cov_fed_highfat_fdepot^FED_HIGHFAT *
+      cov_fasted_strict_fdepot^FASTED_STRICT *
+      cov_fasted_relaxed_fdepot^fastrelax *
+      cov_dose_high_fdepot^DOSE_HIGH
     nmolpermg <- 1000000 / 431.39
 
     # 5. Individual parameters. The transit-chain fraction is 0.644 with food
     #    and 1 without (exp(lfdepot * FED) is 0.644^FED).
     fdepot1 <- exp(lfdepot * FED)
-    mtt <- exp(lmtt) * e_fed_mtt^(1 - FED) * exp(iov_mtt)
+    mtt <- exp(lmtt) * cov_fed_mtt^(1 - FED) * exp(iov_mtt)
     ktr <- 1 / mtt
     ka  <- exp(lka) * exp(iov_ka)
 
-    cl  <- exp(lcl + etalcl) * allcl * e_race_coloured_cl^RACE_COLOURED
+    cl  <- exp(lcl + etalcl) * allcl * cov_race_coloured_cl^RACE_COLOURED
     vc  <- exp(lvc + etalvc) * allv
     q   <- exp(lq)  * allcl
     vp  <- exp(lvp) * allv
@@ -313,7 +313,7 @@ Koele_2025_btz043 <- function() {
     #     apparent volume, so the M1 half-life is unchanged and only the M1
     #     exposure moves (control stream CLM1 = TVCLM1/FM1FOOD,
     #     VM1 = TVVM1/FM1FOOD, with FM1FOOD = 1.39 when WITHFOOD = 0).
-    fm1food <- e_fed_fm_m1^(1 - FED)
+    fm1food <- cov_fed_fm_m1^(1 - FED)
     cl_m1 <- exp(lcl_m1 + etalcl_m1) / fm1food * allcl
     vc_m1 <- exp(lvc_m1 + etalvc_m1) / fm1food * allv
 
@@ -324,11 +324,11 @@ Koele_2025_btz043 <- function() {
     #     breakpoint is derived here so that no extra data column is needed.
     #     Written in the canonical tclchange / cl_late two-arm form; note the
     #     paper reports the LATE arm as a ratio to the early one (73.4%), not
-    #     as a second absolute clearance, so e_time_cl_m2 carries the printed
+    #     as a second absolute clearance, so cov_time_cl_m2 carries the printed
     #     value and cl_late_m2 is derived from it.
     tclchange_m2 <- exp(ltclchange_m2)
     cl_early_m2  <- exp(lcl_m2 + etalcl_m2) * allcl
-    cl_late_m2   <- cl_early_m2 * e_time_cl_m2
+    cl_late_m2   <- cl_early_m2 * cov_time_cl_m2
     cl_m2 <- cl_early_m2 * (t < tclchange_m2) + cl_late_m2 * (t >= tclchange_m2)
     vc_m2 <- exp(lvc_m2 + etalvc_m2) * allv
     q_m2  <- exp(lq_m2)  * allcl

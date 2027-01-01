@@ -620,6 +620,6 @@ lowest attainment of all nine at every threshold.
   *free*-drug time-above-MIC, not a total-drug one.
 
 * **`FTMIC_TZP` is a new canonical covariate**, registered with this extraction in
-  `inst/references/covariate-columns.md` as the first member of the
+  `data-raw/registers/covariates/` as the first member of the
   `FTMIC_<DRUG>` family. It is the parallel canonical anticipated by the
   `AUC_TILM` entry's notes for a time-above-MIC exposure metric.

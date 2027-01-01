@@ -62,7 +62,7 @@ Li_2014_penicillinG_swine <- function() {
 
     # Covariate effect (Li 2014 Table 3). Power model:
     # Vp_i = Vp_pop * (WT/50)^0.132 * exp(eta).
-    e_wt_vp  <- fixed(0.132); label("Effect of body weight on Vp, power exponent (unitless)")  # Li 2014 Table 3 theta_1
+    cov_wt_vp  <- fixed(0.132); label("Effect of body weight on Vp, power exponent (unitless)")  # Li 2014 Table 3 theta_1
 
     # IIV (Li 2014 Table 3 "IIV" column). Phoenix NLME default reports omega^2
     # (variance of the random effect on log scale). Parameters listed with
@@ -92,7 +92,7 @@ Li_2014_penicillinG_swine <- function() {
   model({
     # Individual parameters with IIV (where estimated) and covariate effect.
     vc        <- exp(lvc + etalvc)
-    vp        <- exp(lvp + e_wt_vp * log(WT / 50) + etalvp)
+    vp        <- exp(lvp + cov_wt_vp * log(WT / 50) + etalvp)
     vp2       <- exp(lvp2)
     v_kidney  <- exp(lv_kidney + etalv_kidney)
     v_muscle  <- exp(lv_muscle + etalv_muscle)

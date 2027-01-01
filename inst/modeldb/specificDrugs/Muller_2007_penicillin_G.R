@@ -61,7 +61,7 @@ Muller_2007_penicillin_G <- function() {
     # Muller 2007 retains body
     # weight on CL in the final model (P < 0.01, Results page 3724;
     # Fig. 3) but does not report the functional form or coefficient.
-    e_wt_cl <- fixed(1.0); label("Exponent of (WT / 1.195 kg) on CL; imputed linear scaling (unitless)")  # Muller 2007 Results p. 3724 + Fig. 3 (form not reported; linear exponent imputed by the maintainers)
+    cov_wt_cl <- fixed(1.0); label("Exponent of (WT / 1.195 kg) on CL; imputed linear scaling (unitless)")  # Muller 2007 Results p. 3724 + Fig. 3 (form not reported; linear exponent imputed by the maintainers)
 
     # Inter-individual variability (Muller 2007 Table 2 'Variance model
     # parameters'; reported as omega^2 of the log-normal eta).
@@ -87,7 +87,7 @@ Muller_2007_penicillin_G <- function() {
     # Individual PK parameters. Reference subject WT = 1.195 kg
     # (cohort mean). Linear scaling on CL only; V1, V2, and Q
     # are not weight-scaled in the final model.
-    cl <- exp(lcl + etalcl) * (WT / 1.195)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 1.195)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q  <- exp(lq)

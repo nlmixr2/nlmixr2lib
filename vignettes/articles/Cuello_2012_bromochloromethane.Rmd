@@ -87,7 +87,7 @@ that every ODE right-hand side evaluates to `mg/h`.
 |---|---|---|---|
 | `WT` (`BW`) | 0.25 (ref) | kg | Table 1 [9] (Section 2.3 notes 225 g adult ref) |
 | `qc_per_kg` (`QCC`) | 15 | L/h/kg^0.75 | Table 1, Section 2.3 [10-12] |
-| `e_wt_flow` | 0.75 | unitless | Table 1 (`QCC` units `L/hr/kg^0.75`) |
+| `cov_wt_flow` | 0.75 | unitless | Table 1 (`QCC` units `L/hr/kg^0.75`) |
 | `qv_qc_ratio` (`QV`) | 1.7 | unitless | Table 1, Section 2.3 (ventilation/perfusion ratio [12]) |
 | `k_loss` (`loss`) | 0.025 | 1/h | Table 1 [9] |
 | `n_rats` (`N`) | 3 | unitless | Table 1 [9] |

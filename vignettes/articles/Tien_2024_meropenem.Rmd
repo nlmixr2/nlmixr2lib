@@ -59,9 +59,9 @@ str(rxode2::rxode(readModelDb("Tien_2024_meropenem"))$population)
 | Stability model `log(C/C0) = mu + theta - (b0 + b1*T + b2*Cinfu + eta)*t + eps` | -- | Methods Eq. 1; S3 File section 1 |
 | `infusion_log_intercept` (mu) | -0.0002568 | S3 File `summary(fit3)`; Table 2 (-0.0003) |
 | `kdeg` (b0, 25 degC, 1 g/48 mL) | 0.0086083 1/h | S3 File; Table 2 (0.0086) |
-| `e_infusion_temp_30c_kdeg` | 0.0044789 1/h | S3 File; Table 2 (0.0045) |
-| `e_infusion_temp_37c_kdeg` | 0.0185050 1/h | S3 File; Table 2 (0.0185) |
-| `e_form_meropenem_soln2g48ml_kdeg` | 0.0041512 1/h | S3 File; Table 2 (0.0042) |
+| `cov_infusion_temp_30c_kdeg` | 0.0044789 1/h | S3 File; Table 2 (0.0045) |
+| `cov_infusion_temp_37c_kdeg` | 0.0185050 1/h | S3 File; Table 2 (0.0185) |
+| `cov_form_meropenem_soln2g48ml_kdeg` | 0.0041512 1/h | S3 File; Table 2 (0.0042) |
 | Random intercept / slope variances, correlation | 4.119e-05, 2.149e-06, 0.94 | S3 File; Table 2 (omega1 0.0064, omega2 0.0015 as SD) |
 | `expSd_infusion_fraction_remaining` (sigma) | 0.010127 | S3 File; Table 2 (0.0101) |
 | Bottle input `Dose * exp(-kdeg * t) / Tinf` for `t <= Tinf` | -- | Methods 'Simulation procedure' equations; Fig 1; S4 File `Depot/duration` |
@@ -70,10 +70,10 @@ str(rxode2::rxode(readModelDb("Tien_2024_meropenem"))$population)
 | `lvc` | log(7.89) L | S4 File `tvVc` (RSE 11.9%) |
 | `lq` | log(28.4) L/h | S4 File `tvQ` (RSE 16.1%) |
 | `lvp` | log(16.1) L | S4 File `tvVp` (RSE 7.4%) |
-| `e_crcl_cl`, centred 80.8 mL/min | 0.00977 | S4 File `CLCR_CL`, `@pre` block |
+| `cov_crcl_cl`, centred 80.8 mL/min | 0.00977 | S4 File `CLCR_CL`, `@pre` block |
 | `lcrcl_hinge` | log(154) mL/min | S4 File `CLCR_INF` (RSE 6.9%) |
-| `e_wt_vc`, reference 70 kg | 0.945 | S4 File `WT_Vc` |
-| `e_alb_vp`, centred 2.8 g/dL | -0.202 | S4 File `ALB_Vp` |
+| `cov_wt_vc`, reference 70 kg | 0.945 | S4 File `WT_Vc` |
+| `cov_alb_vp`, centred 2.8 g/dL | -0.202 | S4 File `ALB_Vp` |
 | IIV CL, Vc, Vp | 27.1, 31.5, 16.9 %CV | Methods; S4 File `Omega` |
 | IOV CL | 12.5 %CV | Methods; S4 File `Omega` |
 | `propSd` (Cc) | fixed(0) | not reported (see Assumptions) |

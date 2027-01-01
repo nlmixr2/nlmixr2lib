@@ -151,9 +151,9 @@ Jacobs_2019_capecitabine <- function() {
     # leaving at ktr; mean transit time 5/ktr = 0.98 h (Results).
     lktr <- log(5.08)
     label("Transit rate constant ktr, no gastrectomy (1/h)") # Table 3: k tr 5.08 (RSE 8.7%)
-    e_prior_gast_partial_ktr <- 1.46
+    cov_prior_gast_partial_ktr <- 1.46
     label("Multiplier on ktr after partial gastrectomy (unitless)") # Table 3: Effect of partial gastrectomy 1.46 (RSE 16.0%)
-    e_prior_gast_total_ktr <- 3.14
+    cov_prior_gast_total_ktr <- 3.14
     label("Multiplier on ktr after total gastrectomy (unitless)") # Table 3: Effect of total gastrectomy 3.14 (RSE 25.3%)
 
     # Capecitabine disposition; CLc/F is entirely formation of 5'-DFCR.
@@ -187,15 +187,15 @@ Jacobs_2019_capecitabine <- function() {
     label("5'-DFUR -> 5-FU rate constant (1/h)") # Table 3: k dFUR>5-FU 129 (RSE 2.9%)
     lk_fbal_form <- log(777)
     label("5-FU -> FBAL rate constant, DPYD*2A wild type (1/h)") # Table 3: k 5-FU>FBAL 777 (RSE 3.6%)
-    e_snp_dpyd_rs3918290_k_fbal_form <- 0.785
+    cov_snp_dpyd_rs3918290_k_fbal_form <- 0.785
     label("Multiplier on the 5-FU -> FBAL rate constant in DPYD*2A heterozygotes (unitless)") # Table 3: Effect of DPYD*2A heterozygous mutation 0.785 (RSE 11.2%)
 
     # FBAL disposition.
     lcl_fbal <- log(36.7)
     label("FBAL apparent clearance CLc/F, male aged 57.5 years (L/h)") # Table 3: CLc/F FBAL 36.7 (RSE 5.2%)
-    e_age_cl_fbal <- -0.97
+    cov_age_cl_fbal <- -0.97
     label("Power exponent of (AGE/57.5) on FBAL clearance (unitless)") # Table 3: Effect of age -0.97 (RSE 19.1%); Eq. 3
-    e_sexf_cl_fbal <- 0.757
+    cov_sexf_cl_fbal <- 0.757
     label("Multiplier on FBAL clearance in females (unitless)") # Table 3: Effect of gender female 0.757 (RSE 6.5%)
     lvc_fbal <- log(84.7)
     label("FBAL apparent central volume Vc/F (L)") # Table 3: Vc/F FBAL 84.7 (RSE 4.8%)
@@ -259,8 +259,8 @@ Jacobs_2019_capecitabine <- function() {
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2 + oc3 * etaiov_ktr_3
 
     ktr <- exp(lktr + etalktr + iov_ktr) *
-      e_prior_gast_partial_ktr^PRIOR_GAST_PARTIAL *
-      e_prior_gast_total_ktr^PRIOR_GAST_TOTAL
+      cov_prior_gast_partial_ktr^PRIOR_GAST_PARTIAL *
+      cov_prior_gast_total_ktr^PRIOR_GAST_TOTAL
 
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
@@ -276,11 +276,11 @@ Jacobs_2019_capecitabine <- function() {
     vc_5fu <- exp(lvc_5fu)
     k_5fu_form <- exp(lk_5fu_form + etalk_5fu_form)
     k_fbal_form <- exp(lk_fbal_form + etalk_fbal_form) *
-      e_snp_dpyd_rs3918290_k_fbal_form^SNP_DPYD_RS3918290
+      cov_snp_dpyd_rs3918290_k_fbal_form^SNP_DPYD_RS3918290
 
     cl_fbal <- exp(lcl_fbal + etalcl_fbal) *
-      (AGE / 57.5)^e_age_cl_fbal *
-      e_sexf_cl_fbal^SEXF
+      (AGE / 57.5)^cov_age_cl_fbal *
+      cov_sexf_cl_fbal^SEXF
     vc_fbal <- exp(lvc_fbal + etalvc_fbal)
     q_fbal <- exp(lq_fbal)
     vp_fbal <- exp(lvp_fbal)

@@ -55,7 +55,7 @@ Wang_2020_vancomycin <- function() {
         "Calculated via the Schwartz formula (Eq. 1, p. 1203): eGFR = k * height (cm) / SCr (umol/L),",
         "with k = 40 (term infant < 1 year), 49 (boys 1-12 years and girls >= 1 year), and 62",
         "(boys >= 12 years). Enters CL as (CRCL / 145)^0.741 (Eq. 13, Table 2). Stored under",
-        "canonical CRCL per inst/references/covariate-columns.md (BSA-normalized eGFR).",
+        "canonical CRCL per data-raw/registers/covariates/ (BSA-normalized eGFR).",
         sep = " "
       ),
       source_name = "eGFR"
@@ -172,10 +172,10 @@ Wang_2020_vancomycin <- function() {
     lvc <- log(22.3); label("Central volume of distribution (L)")                             # Table 2 'Vp (L)' = 22.3 (RSE 13.60%; bootstrap median 22.57, 95% CI 9.48-30.42)
 
     # Renal-function covariate effect on CL (Eq. 13, Table 2): (eGFR / 145)^0.741.
-    e_crcl_cl <- 0.741; label("Power exponent on (eGFR / 145 mL/min/1.73 m^2) for CL (unitless)") # Table 2 'eGFR effect on CL' = 0.741 (RSE 16.10%; bootstrap median 0.73, 95% CI 0.41-0.95)
+    cov_crcl_cl <- 0.741; label("Power exponent on (eGFR / 145 mL/min/1.73 m^2) for CL (unitless)") # Table 2 'eGFR effect on CL' = 0.741 (RSE 16.10%; bootstrap median 0.73, 95% CI 0.41-0.95)
 
     # Body-weight-dependent allometric exponent (BDE) on CL (Eq. 11 and Eq. 13, Table 2):
-    #   CL = CLp * (eGFR / 145)^e_crcl_cl * (WT / 25)^K
+    #   CL = CLp * (eGFR / 145)^cov_crcl_cl * (WT / 25)^K
     #   K  = WT^hill_cl / (WT^hill_cl + k50_cl^hill_cl)
     # Parameter naming follows Wang_2012_propofol.R (hill_cl, k50_cl).
     # hill_cl (paper symbol gamma) is estimated on its natural scale and is negative (-0.856),
@@ -199,7 +199,7 @@ Wang_2020_vancomycin <- function() {
     k_cl <- WT^hill_cl / (WT^hill_cl + k50_cl^hill_cl)
 
     # 2. Individual PK parameters (Eq. 2 and Eq. 13; no IIV or covariates on V)
-    cl <- exp(lcl + etalcl) * (CRCL / 145)^e_crcl_cl * (WT / 25)^k_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 145)^cov_crcl_cl * (WT / 25)^k_cl
     vc <- exp(lvc)
 
     # 3. Micro-constant

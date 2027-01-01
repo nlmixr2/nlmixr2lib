@@ -320,7 +320,7 @@ groups in CL, half-life, and fe (Table 2 of the paper).
   deliberate and verified above.
 
 * **Linear CRCL effect range.** The covariate effect
-  `(1 + e_crcl_cl_* * (CRCL - 60))` is the form Agerso 2004 fitted to the
+  `(1 + cov_crcl_cl_* * (CRCL - 60))` is the form Agerso 2004 fitted to the
   observed CRCL range (10-144 mL/min/1.73 m^2). At CRCL < ~2.5 mL/min the
   renal-clearance multiplier becomes non-positive; downstream simulations
   should restrict CRCL to >= 5 mL/min/1.73 m^2 (this vignette truncates the
@@ -358,5 +358,5 @@ groups in CL, half-life, and fe (Table 2 of the paper).
   using `(Cr_urine x UV / dt) / Cr_serum x 1.73 / BSA`, with BSA from the
   Gehan and George formula. This is a measured, BSA-normalised creatinine
   clearance in mL/min/1.73 m^2, matching the canonical `CRCL` definition in
-  `inst/references/covariate-columns.md`. The per-model `covariateData$CRCL`
+  `data-raw/registers/covariates/`. The per-model `covariateData$CRCL`
   notes record the derivation.

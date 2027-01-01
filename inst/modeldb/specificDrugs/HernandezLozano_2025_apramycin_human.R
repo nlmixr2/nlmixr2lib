@@ -164,8 +164,8 @@ HernandezLozano_2025_apramycin_human <- function() {
     lvp3 <- fixed(log(2.38)); label("Log volume of the third peripheral compartment (L)")                           # Zhao 2022 Table 2, plasma+urine: V4 = 2.38 L (RSE 5.71%)
     fe <- fixed(0.900); label("Fraction of eliminated apramycin excreted into urine (unitless)")                    # Zhao 2022 Table 2, plasma+urine: Fe = 0.900 (RSE 2.65%)
     crcl_ref <- fixed(124); label("Reference absolute eGFR for apramycin clearance (mL/min)")                        # Zhao 2022 Table 2 footnote a: CL = 5.54 x (absolute eGFR/124) x (TBW/70)^0.75
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of total body weight on clearance parameters (unitless)")    # Zhao 2022 Methods: "exponents being fixed to 0.75 for clearance parameters, and 1 for volume parameters"
-    e_wt_vc <- fixed(1); label("Allometric exponent of total body weight on volume parameters (unitless)")          # Zhao 2022 Methods: as above
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of total body weight on clearance parameters (unitless)")    # Zhao 2022 Methods: "exponents being fixed to 0.75 for clearance parameters, and 1 for volume parameters"
+    cov_wt_vc <- fixed(1); label("Allometric exponent of total body weight on volume parameters (unitless)")          # Zhao 2022 Methods: as above
     fu <- fixed(0.929); label("Fraction of apramycin unbound in human plasma (unitless)")                           # Methods, Prediction of human efficacy: "An unbound fraction of 92.9% in human plasma was applied"
 
     # ---- Strain MICs used to normalize the drug effect --------------------
@@ -253,14 +253,14 @@ HernandezLozano_2025_apramycin_human <- function() {
     bmaxb <- exp(lbmaxb)
 
     # ---- 2. Human PK (Zhao 2022 Table 2 and footnote a) ------------------
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q3 <- exp(lq3) * (WT / 70)^e_wt_cl
-    vp3 <- exp(lvp3 + etalvp3) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q3 <- exp(lq3) * (WT / 70)^cov_wt_cl
+    vp3 <- exp(lvp3 + etalvp3) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

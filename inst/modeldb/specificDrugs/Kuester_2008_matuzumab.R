@@ -64,8 +64,8 @@ Kuester_2008_matuzumab <- function() {
     #   V1,individual  = V1  * (1 + V1_WT  * (WT - 71)) * exp(eta_V1)
     #   CLL,individual = CLL * (1 + CLL_WT * (WT - 71)) * exp(eta_CLL + kappa_CLL)
     # Reported coefficients: V1_WT = +0.44% per kg, CLL_WT = +0.87% per kg.
-    e_wt_vc <- 0.0044; label("Linear coefficient of (WT - 71 kg) on V1 (1/kg)")                       # Kuester 2008 Table 3 V1_WT (RSE 35.2%)
-    e_wt_cl <- 0.0087; label("Linear coefficient of (WT - 71 kg) on CLL (1/kg)")                      # Kuester 2008 Table 3 CLL_WT (RSE 28.2%)
+    cov_wt_vc <- 0.0044; label("Linear coefficient of (WT - 71 kg) on V1 (1/kg)")                       # Kuester 2008 Table 3 V1_WT (RSE 35.2%)
+    cov_wt_cl <- 0.0087; label("Linear coefficient of (WT - 71 kg) on CLL (1/kg)")                      # Kuester 2008 Table 3 CLL_WT (RSE 28.2%)
 
     # Inter-individual variability - Kuester 2008 Table 3 ("Random effects" section, p902).
     # The paper reports CV% on the linear-parameter scale. Convert to log-normal variance:
@@ -103,10 +103,10 @@ Kuester_2008_matuzumab <- function() {
   model({
     # Individual PK parameters with the Kuester 2008 final-model covariate equations.
     # Reference subject: WT = 71 kg (pooled cohort median, Table 2). The linear
-    # additive-offset form (1 + e_wt_param * (WT - 71)) is taken directly from the
+    # additive-offset form (1 + cov_wt_param * (WT - 71)) is taken directly from the
     # Table 3 footnotes c and d (p902).
-    cl   <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 71))
-    vc   <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 71))
+    cl   <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 71))
+    vc   <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 71))
     vp   <- exp(lvp + etalvp)
     q    <- exp(lq)
     vmax <- exp(lvmax + etalvmax)

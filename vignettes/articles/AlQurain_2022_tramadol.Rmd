@@ -126,9 +126,9 @@ typ <- data.frame(
   CRCL = c(0, 65.1, 65.1, 120)
 ) |>
   dplyr::mutate(
-    Q = exp(ini_vals[["lq"]] + ini_vals[["e_score_isar_q"]] * SCORE_ISAR),
-    CL = exp(ini_vals[["lcl"]] + ini_vals[["e_crcl_cl"]] * CRCL),
-    V2 = exp(ini_vals[["lvp"]] + ini_vals[["e_crcl_vp"]] * CRCL),
+    Q = exp(ini_vals[["lq"]] + ini_vals[["cov_score_isar_q"]] * SCORE_ISAR),
+    CL = exp(ini_vals[["lcl"]] + ini_vals[["cov_crcl_cl"]] * CRCL),
+    V2 = exp(ini_vals[["lvp"]] + ini_vals[["cov_crcl_vp"]] * CRCL),
     t_half_terminal = log(2) * (exp(ini_vals[["lvc"]]) + V2) / CL
   )
 typ |>

@@ -59,17 +59,17 @@ All values are from review Appendix 4.3 (pp. 66-72). Table 2 is on p. 72.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` | log(0.829) L/h | Table 2, row 'CL (L/h)' = 0.829 x (WT/70)^0.635 |
-| `e_wt_cl` | 0.635 (estimated) | Table 2, row 'CL'; p. 70 'estimated allometric scaling exponent, 0.635' |
+| `cov_wt_cl` | 0.635 (estimated) | Table 2, row 'CL'; p. 70 'estimated allometric scaling exponent, 0.635' |
 | `fe` | 0.6 (fixed) | Table 2 rows 'CLr' and 'CLnr' and note 'fixed at 0.6 and 0.4'; p. 67 |
 | `tm50_cl` | 47.7 weeks (fixed) | Table 2, row 'CLr' = 0.6 x CL x PMA^3.4/(PMA^3.4 + 47.7^3.4); p. 68 'fixed' |
 | `hill_cl` | 3.4 (fixed) | Table 2, row 'CLr'; p. 68 'gamma ... fixed at 3.4' |
 | `lvc` | log(16.7) L | Table 2, row 'Vc (L)' |
-| `e_wt_vc` | 1 (fixed) | Table 2, row 'Vc (L)' = 16.7 x (WT/70) x ... |
+| `cov_wt_vc` | 1 (fixed) | Table 2, row 'Vc (L)' = 16.7 x (WT/70) x ... |
 | `hill_vc` | -0.299 | Table 2, row 'Vc (L)' PMA^-0.299/(PMA^-0.299 + 30^-0.299) |
 | `tm50_vc` | 30 weeks (fixed) | Table 2, row 'Vc (L)'; previous-model equation p. 67 |
 | `lvp` | log(3.53) L | Table 2, row 'V2 (L)' = 3.53 x (WT/70) |
 | `lq` | log(2.36) L/h | Table 2, row 'CL2 (L/h)' = 2.36 x (WT/70)^0.75 |
-| `e_wt_vp`, `e_wt_q` | 1, 0.75 (fixed) | Table 2, rows 'V2' and 'CL2' |
+| `cov_wt_vp`, `cov_wt_q` | 1, 0.75 (fixed) | Table 2, rows 'V2' and 'CL2' |
 | `etalcl` | 0.07704 | Table 2 'BSV CL (%)' = 28.3 -> log(1 + 0.283^2) |
 | `etalvc` | 0.10337 | Table 2 'BSV Vc (%)' = 33.0 -> log(1 + 0.330^2) |
 | cov(`etalcl`, `etalvc`) | 0.06470 | Table 2 footnote 'Correlation between BSV Vc and BSV CL: 0.725' |

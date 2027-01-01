@@ -196,10 +196,10 @@ Djordjevic_2025_carbamazepine <- function() {
     # =========================================================================
     lcl <- log(0.175); label("Apparent oral clearance intercept for female, CYP1A2 C-carrier, non-C-G-C/T-T-T at DD = 0 (L/h)")  # Table 3 row 'CL/F (L/h)' = 0.175 (95% CI 0.14-0.21; bootstrap 0.170, 95% CI 0.16-0.19)
 
-    e_sexf_cl <- 0.0403; label("Additive shift on CL/F for male sex, applied to (1 - SEXF) (L/h)")  # Table 3 row 'SEX' = 0.0403 (95% CI 0.0324-0.0482; bootstrap 0.0401, 95% CI 0.0269-0.0537)
-    e_abcb1_cl <- 0.0332; label("Additive shift on CL/F for ABCB1 C-G-C/T-T-T diplotype (L/h)")  # Table 3 row 'ABCB1' = 0.0332 (95% CI 0.0235-0.0429; bootstrap 0.0329, 95% CI 0.023-0.0367)
-    e_cyp1a2_cl <- 0.0176; label("Additive shift on CL/F for CYP1A2 -163A/A, applied to (1 - SNP_CYP1A2_RS762551_C_CARRIER) (L/h)")  # Table 3 row 'CYP1A2' = 0.0176 (95% CI 0.0133-0.0219; bootstrap 0.0181, 95% CI 0.0163-0.0199)
-    e_dose_cbz_cl <- 0.000151; label("Additive increase in CL/F per mg/day of carbamazepine (L/h/(mg/day))")  # Table 3 row 'DD (mg/L)' [misprint for mg/day] = 0.000151 (95% CI 0.000097-0.000205; bootstrap 0.000154, 95% CI 0.00011-0.00019)
+    cov_sexf_cl <- 0.0403; label("Additive shift on CL/F for male sex, applied to (1 - SEXF) (L/h)")  # Table 3 row 'SEX' = 0.0403 (95% CI 0.0324-0.0482; bootstrap 0.0401, 95% CI 0.0269-0.0537)
+    cov_abcb1_cl <- 0.0332; label("Additive shift on CL/F for ABCB1 C-G-C/T-T-T diplotype (L/h)")  # Table 3 row 'ABCB1' = 0.0332 (95% CI 0.0235-0.0429; bootstrap 0.0329, 95% CI 0.023-0.0367)
+    cov_cyp1a2_cl <- 0.0176; label("Additive shift on CL/F for CYP1A2 -163A/A, applied to (1 - SNP_CYP1A2_RS762551_C_CARRIER) (L/h)")  # Table 3 row 'CYP1A2' = 0.0176 (95% CI 0.0133-0.0219; bootstrap 0.0181, 95% CI 0.0163-0.0199)
+    cov_dose_cbz_cl <- 0.000151; label("Additive increase in CL/F per mg/day of carbamazepine (L/h/(mg/day))")  # Table 3 row 'DD (mg/L)' [misprint for mg/day] = 0.000151 (95% CI 0.000097-0.000205; bootstrap 0.000154, 95% CI 0.00011-0.00019)
 
     # =========================================================================
     # Between-subject variability on CL/F.
@@ -227,10 +227,10 @@ Djordjevic_2025_carbamazepine <- function() {
     #    with exponential between-subject variability multiplying the full
     #    typical-value expression.
     tvcl <- exp(lcl) +
-      e_sexf_cl * sex_male +
-      e_abcb1_cl * ABCB1_DIPLOTYPE_CGC_TTT +
-      e_cyp1a2_cl * cyp1a2_aa +
-      e_dose_cbz_cl * DOSE_CBZ_MGD
+      cov_sexf_cl * sex_male +
+      cov_abcb1_cl * ABCB1_DIPLOTYPE_CGC_TTT +
+      cov_cyp1a2_cl * cyp1a2_aa +
+      cov_dose_cbz_cl * DOSE_CBZ_MGD
     cl <- tvcl * exp(etalcl)
 
     # 3. Steady-state average serum concentration (mg/L).

@@ -96,8 +96,8 @@ below collects them in one place for review.
 | `lvc` (V1, L) | 49.70 | Table 2 `tvV1` 49.7 (RSE 5.8%, 95% CI 44.036-55.364; bootstrap 50.04, 95% CI 44.16-55.26); Eq. 2 leading coefficient |
 | `lq` (Q, L/h) | 1.63 | Table 2 `tvQ` 1.63 (RSE 19.8%, 95% CI 0.999-2.261; bootstrap 1.67, 95% CI 0.44-3.67); Eq. 3 |
 | `lvp` (V2, L) | 109 | Table 2 `tvV2` 109 (RSE 24.8%, 95% CI 56.08-161.92; bootstrap 103.65, 95% CI 58.18-161.31); Eq. 4 |
-| `e_crcl_cl` (CrCL exponent) | 0.456 | Table 2 `dCLdCrCL` 0.456 (RSE 8.6%, 95% CI 0.379-0.533; bootstrap 0.466, 95% CI 0.39-0.59); Eq. 1 exponent |
-| `e_wt_vc` (WT exponent) | 1.2 | Table 2 `dVdWT` 1.2 (RSE 22.2%, 95% CI 0.679-1.721; bootstrap 1.28, 95% CI 0.60-1.75); Eq. 2 exponent |
+| `cov_crcl_cl` (CrCL exponent) | 0.456 | Table 2 `dCLdCrCL` 0.456 (RSE 8.6%, 95% CI 0.379-0.533; bootstrap 0.466, 95% CI 0.39-0.59); Eq. 1 exponent |
+| `cov_wt_vc` (WT exponent) | 1.2 | Table 2 `dVdWT` 1.2 (RSE 22.2%, 95% CI 0.679-1.721; bootstrap 1.28, 95% CI 0.60-1.75); Eq. 2 exponent |
 | CrCL centring constant | 71.40 mL/min | Eq. 1 image ONLY. Not tabulated anywhere |
 | WT centring constant | 67.89 kg | Eq. 2 image ONLY. Not tabulated anywhere |
 | `etalcl` (IIV on CL) | variance 0.125 | Table 2 `omega^2 CL` (RSE 22%, shrinkage 38.5%; bootstrap 0.117, 95% CI 0.05-0.19) |

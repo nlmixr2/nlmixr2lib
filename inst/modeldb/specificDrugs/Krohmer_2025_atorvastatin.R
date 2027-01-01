@@ -101,8 +101,8 @@ Krohmer_2025_atorvastatin <- function() {
 
     # CYP enzyme turnover and ritonavir perpetrator modulation
     lkdeg              <- fixed(log(0.00866)); label("CYP enzyme degradation rate constant; literature value (1/h)")      # Online Resource Table 1 row kdeg = 0.00866 1/h (footnote a, Yadav et al. 2018); Online Resource 3
-    e_rtv_enzyme_liver <- fixed(1.00);         label("Ritonavir-induced relative hepatic CYP activity per dose (unitless)") # Online Resource Table 1 row RTVeffect = 1.00 (footnote b); Online Resource 3 tRTVeffect <- fix(log(1))
-    e_rtv_enzyme_gut   <- 0.57;                label("Ritonavir-induced relative gut CYP activity per dose (unitless)")     # Online Resource Table 1 row RTVeffect,gut = 0.57 (estimated); Online Resource 3 tRTVeffectgut
+    cov_rtv_enzyme_liver <- fixed(1.00);         label("Ritonavir-induced relative hepatic CYP activity per dose (unitless)") # Online Resource Table 1 row RTVeffect = 1.00 (footnote b); Online Resource 3 tRTVeffect <- fix(log(1))
+    cov_rtv_enzyme_gut   <- 0.57;                label("Ritonavir-induced relative gut CYP activity per dose (unitless)")     # Online Resource Table 1 row RTVeffect,gut = 0.57 (estimated); Online Resource 3 tRTVeffectgut
 
     # Inter-individual variability; omega^2 = log(CV^2 + 1)
     etalvc     ~ 0.588356  # Online Resource Table 1 row Vc/F IIV = 89.5% CV; log(0.895^2 + 1) = 0.588356
@@ -139,8 +139,8 @@ Krohmer_2025_atorvastatin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # CYP enzyme turnover modulated by 1-hour ritonavir dosing pulses (Online Resource 3)
-    d/dt(enzyme_liver) <- kdeg - kdeg * enzyme_liver - (enzyme_liver - enzyme_liver * e_rtv_enzyme_liver^CONMED_RTV)
-    d/dt(enzyme_gut)   <- kdeg - kdeg * enzyme_gut   - (enzyme_gut   - enzyme_gut   * e_rtv_enzyme_gut^CONMED_RTV)
+    d/dt(enzyme_liver) <- kdeg - kdeg * enzyme_liver - (enzyme_liver - enzyme_liver * cov_rtv_enzyme_liver^CONMED_RTV)
+    d/dt(enzyme_gut)   <- kdeg - kdeg * enzyme_gut   - (enzyme_gut   - enzyme_gut   * cov_rtv_enzyme_gut^CONMED_RTV)
 
     # Central plasma concentration in ng/mL (mg/L * 1000 = ng/mL; Online Resource 3 ATV <- Cc * 1000)
     Cc <- (central / vc) * 1000

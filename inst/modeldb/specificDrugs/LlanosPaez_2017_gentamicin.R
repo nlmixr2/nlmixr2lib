@@ -105,8 +105,8 @@ LlanosPaez_2017_gentamicin <- function() {
     lvp <- log(13.8);  label("Typical V2 (peripheral volume of distribution) at FFM = 70 kg (L)") # AAC Table 2 final model: V2 = 13.8 L/70 kg
 
     # Allometric / maturation / covariate exponents (Llanos-Paez 2017 AAC Table 2 footnote)
-    e_ffm_cl_q  <- 0.75;  label("Shared FFM allometric exponent on Q and on the GFR_mat factor (unitless)")
-    e_creat_cl  <- 0.55;  label("Power exponent on (CREAT_REF / CREAT) for CL (unitless)")  # AAC Table 2 final model: theta_Scr = 0.55
+    cov_ffm_cl_q  <- 0.75;  label("Shared FFM allometric exponent on Q and on the GFR_mat factor (unitless)")
+    cov_creat_cl  <- 0.55;  label("Power exponent on (CREAT_REF / CREAT) for CL (unitless)")  # AAC Table 2 final model: theta_Scr = 0.55
 
     # GFR maturation Hill function constants (Llanos-Paez 2017 AAC Table 2 footnote)
     pma50_gfr     <- 55.4;  label("Postmenstrual age at half-maximal GFR maturation (week)")
@@ -151,18 +151,18 @@ LlanosPaez_2017_gentamicin <- function() {
 
     # GFR maturation (Llanos-Paez 2017 AAC Table 2 footnote):
     #   GFR_mat (mL/min) = 112 * (FFM/70)^0.75 * PMA_wk^3.33 / (55.4^3.33 + PMA_wk^3.33)
-    gfr_mat <- gfr_max_adult * (FFM / 70)^e_ffm_cl_q *
+    gfr_mat <- gfr_max_adult * (FFM / 70)^cov_ffm_cl_q *
       pma_wk^h_pma_gfr / (pma50_gfr^h_pma_gfr + pma_wk^h_pma_gfr)
 
     # Creatinine effect on CL (Llanos-Paez 2017 AAC Table 2 footnote: (Scr_mean / Scr)^0.55).
     # See covariateData[[CREAT]]$notes and the vignette deviations: per-subject Scr_mean
     # from Ceriotti 2008 is replaced by a fixed cohort-typical reference (creat_ref).
-    creat_factor <- (creat_ref / CREAT)^e_creat_cl
+    creat_factor <- (creat_ref / CREAT)^cov_creat_cl
 
     # ----- Individual PK parameters -----
     cl <- exp(lcl + etalcl) * (gfr_mat / gfr_ref_cl) * creat_factor
     vc <- exp(lvc + etalvc) * (FFM / 70)
-    q  <- exp(lq  + etalq)  * (FFM / 70)^e_ffm_cl_q
+    q  <- exp(lq  + etalq)  * (FFM / 70)^cov_ffm_cl_q
     vp <- exp(lvp + etalvp) * (FFM / 70)
 
     # ----- Renal-cortex parameters -----

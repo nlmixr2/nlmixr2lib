@@ -265,28 +265,28 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     boxcox_lktau <- -0.631; label("Box-Cox shape parameter on the ktau random effect (unitless)") # Table 2 'Box-Cox transformation parameter on ktau (BXCXK)' = -0.631
 
     # Fixed allometric exponents, referenced to 70 kg (Methods; Table 2 footnote)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Q2, Q3 (unitless)") # Methods: fixed exponent 0.75 for clearances
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1, V2, V3 (unitless)") # Methods: fixed exponent 1 for volumes
-    e_wt_krate <- fixed(-0.25); label("Allometric exponent on ksyn, kdeg, ktr,d, ktr,p (unitless)") # Methods: fixed exponent -0.25 for first-order rate constants
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Q2, Q3 (unitless)") # Methods: fixed exponent 0.75 for clearances
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1, V2, V3 (unitless)") # Methods: fixed exponent 1 for volumes
+    cov_wt_krate <- fixed(-0.25); label("Allometric exponent on ksyn, kdeg, ktr,d, ktr,p (unitless)") # Methods: fixed exponent -0.25 for first-order rate constants
 
     # Covariate effects (Table 2)
-    e_age_ksyn <- -0.704; label("Power exponent of age/35 on ksyn (unitless)") # Table 2 'Effect of age on ksyn (referenced to 35 years)' = -0.704
-    e_age_kdeg <- -1.57; label("Power exponent of age/35 on kdeg (unitless)") # Table 2 'Effect of age on kdeg (referenced to 35 years)' = -1.57
-    e_age_fixa <- 0.0395; label("Power exponent of age/35 on relative FIX activity FIXA (unitless)") # Table 2 'Effect of age on FIXA (referenced to 35 years)' = 0.0395
-    e_form_p1_ksyn <- 0.356; label("Fractional change in ksyn for manufacturing process 1 (fraction)") # Table 2 'Effect of manufacturing process 1 on ksyn' = 0.356
-    e_form_p2_ksyn <- 0.658; label("Fractional change in ksyn for manufacturing process 2 (fraction)") # Table 2 'Effect of manufacturing process 2 on ksyn' = 0.658
-    e_wt_ktau <- 1.08; label("Power exponent of WT/70 on ktau (unitless)") # Table 2 'Effect of body weight on ktau (referenced to 70 kg)' = 1.08
+    cov_age_ksyn <- -0.704; label("Power exponent of age/35 on ksyn (unitless)") # Table 2 'Effect of age on ksyn (referenced to 35 years)' = -0.704
+    cov_age_kdeg <- -1.57; label("Power exponent of age/35 on kdeg (unitless)") # Table 2 'Effect of age on kdeg (referenced to 35 years)' = -1.57
+    cov_age_fixa <- 0.0395; label("Power exponent of age/35 on relative FIX activity FIXA (unitless)") # Table 2 'Effect of age on FIXA (referenced to 35 years)' = 0.0395
+    cov_form_p1_ksyn <- 0.356; label("Fractional change in ksyn for manufacturing process 1 (fraction)") # Table 2 'Effect of manufacturing process 1 on ksyn' = 0.356
+    cov_form_p2_ksyn <- 0.658; label("Fractional change in ksyn for manufacturing process 2 (fraction)") # Table 2 'Effect of manufacturing process 2 on ksyn' = 0.658
+    cov_wt_ktau <- 1.08; label("Power exponent of WT/70 on ktau (unitless)") # Table 2 'Effect of body weight on ktau (referenced to 70 kg)' = 1.08
 
     # Study effects (Table 2; reference = all other studies)
-    e_study1002_rbase <- 0.788; label("Fractional change in BASE for study B1821002 (fraction)") # Table 2 'Effect of B1821002 study on BASE' = 0.788
-    e_study1034_rbase <- 0.994; label("Fractional change in BASE for study B1821034 (fraction)") # Table 2 'Effect of B1821034 study on BASE' = 0.994
-    e_study1010_fixa <- 0.252; label("Fractional change in FIXA for study B1821010 (fraction)") # Table 2 'Effect of B1821010 study on FIXA' = 0.252
-    e_study1036_fixa <- 0.173; label("Fractional change in FIXA for study B1821036 (fraction)") # Table 2 'Effect of B1821036 study on FIXA' = 0.173
-    e_study1002_expSd <- 1.32; label("Fractional change in residual SD for study B1821002 (fraction)") # Table 2 'Effect of B1821002 study on RUV' = 1.32
-    e_study1010_expSd <- 0.545; label("Fractional change in residual SD for study B1821010 (fraction)") # Table 2 'Effect of B1821010 study on RUV' = 0.545
-    e_study1034_expSd <- 0.843; label("Fractional change in residual SD for study B1821034 (fraction)") # Table 2 'Effect of B1821034 study on RUV' = 0.843
-    e_study1036_expSd <- -0.245; label("Fractional change in residual SD for study B1821036 (fraction)") # Table 2 'Effect of B1821036 study on RUV' = -0.245
-    e_studyc037_expSd <- 0.305; label("Fractional change in residual SD for the C037 gene-therapy studies (fraction)") # Table 2 'Effect of C037 studies on RUVADD' = 0.305
+    cov_study1002_rbase <- 0.788; label("Fractional change in BASE for study B1821002 (fraction)") # Table 2 'Effect of B1821002 study on BASE' = 0.788
+    cov_study1034_rbase <- 0.994; label("Fractional change in BASE for study B1821034 (fraction)") # Table 2 'Effect of B1821034 study on BASE' = 0.994
+    cov_study1010_fixa <- 0.252; label("Fractional change in FIXA for study B1821010 (fraction)") # Table 2 'Effect of B1821010 study on FIXA' = 0.252
+    cov_study1036_fixa <- 0.173; label("Fractional change in FIXA for study B1821036 (fraction)") # Table 2 'Effect of B1821036 study on FIXA' = 0.173
+    cov_study1002_expSd <- 1.32; label("Fractional change in residual SD for study B1821002 (fraction)") # Table 2 'Effect of B1821002 study on RUV' = 1.32
+    cov_study1010_expSd <- 0.545; label("Fractional change in residual SD for study B1821010 (fraction)") # Table 2 'Effect of B1821010 study on RUV' = 0.545
+    cov_study1034_expSd <- 0.843; label("Fractional change in residual SD for study B1821034 (fraction)") # Table 2 'Effect of B1821034 study on RUV' = 0.843
+    cov_study1036_expSd <- -0.245; label("Fractional change in residual SD for study B1821036 (fraction)") # Table 2 'Effect of B1821036 study on RUV' = -0.245
+    cov_studyc037_expSd <- 0.305; label("Fractional change in residual SD for the C037 gene-therapy studies (fraction)") # Table 2 'Effect of C037 studies on RUVADD' = 0.305
 
     # Extended half-life FIX products: Diao 2014 rFIXFc model, hard-coded
     # (no uncertainty, no IIV) in run57.mod and Table S2.
@@ -296,8 +296,8 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     lvp_ehl <- fixed(log(87.0)); label("EHL product peripheral volume (dL)") # run57.mod POPV2A = 87.0 (Diao 2014)
     lq2_ehl <- fixed(log(39.3)); label("EHL product second intercompartmental clearance (dL/h)") # run57.mod POPQ3A = 39.3 (Diao 2014)
     lvp2_ehl <- fixed(log(39.9)); label("EHL product second peripheral volume (dL)") # run57.mod POPV3A = 39.9 (Diao 2014)
-    e_wt_cl_ehl <- fixed(0.436); label("Power exponent of WT/73 on EHL product clearance (unitless)") # run57.mod POPCLA exponent 0.436 (Diao 2014)
-    e_wt_vc_ehl <- fixed(0.396); label("Power exponent of WT/73 on EHL product central volume (unitless)") # run57.mod POPV1A exponent 0.396 (Diao 2014)
+    cov_wt_cl_ehl <- fixed(0.436); label("Power exponent of WT/73 on EHL product clearance (unitless)") # run57.mod POPCLA exponent 0.436 (Diao 2014)
+    cov_wt_vc_ehl <- fixed(0.396); label("Power exponent of WT/73 on EHL product central volume (unitless)") # run57.mod POPV1A exponent 0.396 (Diao 2014)
 
     # Inter-individual variability (Table 2, variances)
     etalrbase ~ 0.419 # Table 2 omega2 BASE = 0.419
@@ -309,42 +309,42 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
 
   model({
     # Covariate factors (run57.mod $PK). Age effects default to 1 when AGE <= 0.
-    cov_age_ksyn <- 1
-    cov_age_kdeg <- 1
-    cov_age_fixa <- 1
+    mult_age_ksyn <- 1
+    mult_age_kdeg <- 1
+    mult_age_fixa <- 1
     if (AGE > 0) {
-      cov_age_ksyn <- (AGE / 35)^e_age_ksyn
-      cov_age_kdeg <- (AGE / 35)^e_age_kdeg
-      cov_age_fixa <- (AGE / 35)^e_age_fixa
+      mult_age_ksyn <- (AGE / 35)^cov_age_ksyn
+      mult_age_kdeg <- (AGE / 35)^cov_age_kdeg
+      mult_age_fixa <- (AGE / 35)^cov_age_fixa
     }
-    cov_form_ksyn <- 1 + e_form_p1_ksyn * FORM_FIDANACOGENE_PROCESS1 + e_form_p2_ksyn * FORM_FIDANACOGENE_PROCESS2
-    cov_study_rbase <- 1 + e_study1002_rbase * STUDY_B1821002 + e_study1034_rbase * STUDY_B1821034
-    cov_study_fixa <- 1 + e_study1010_fixa * STUDY_B1821010 + e_study1036_fixa * STUDY_B1821036
+    cov_form_ksyn <- 1 + cov_form_p1_ksyn * FORM_FIDANACOGENE_PROCESS1 + cov_form_p2_ksyn * FORM_FIDANACOGENE_PROCESS2
+    cov_study_rbase <- 1 + cov_study1002_rbase * STUDY_B1821002 + cov_study1034_rbase * STUDY_B1821034
+    cov_study_fixa <- 1 + cov_study1010_fixa * STUDY_B1821010 + cov_study1036_fixa * STUDY_B1821036
 
     # Relative FIX activity between data sources (POPFIXA = 1, no IIV)
-    fixa <- cov_study_fixa * cov_age_fixa
+    fixa <- cov_study_fixa * mult_age_fixa
 
     # FIX disposition: L -> dL (x 10), allometric scaling referenced to 70 kg
     rbase <- exp(lrbase + etalrbase) * cov_study_rbase
-    cl <- 10 * exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- 10 * exp(lvc) * (WT / 70)^e_wt_vc
-    q <- 10 * exp(lq) * (WT / 70)^e_wt_cl
-    vp <- 10 * exp(lvp) * (WT / 70)^e_wt_vc
-    q2 <- 10 * exp(lq2) * (WT / 70)^e_wt_cl
-    vp2 <- 10 * exp(lvp2) * (WT / 70)^e_wt_vc
+    cl <- 10 * exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- 10 * exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- 10 * exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- 10 * exp(lvp) * (WT / 70)^cov_wt_vc
+    q2 <- 10 * exp(lq2) * (WT / 70)^cov_wt_cl
+    vp2 <- 10 * exp(lvp2) * (WT / 70)^cov_wt_vc
 
     # Gene therapy rate constants (1/h): days x 24, weeks x 168
-    ksyn <- log(2) / (24 * exp(lthalf_ksyn)) * (WT / 70)^e_wt_krate * cov_age_ksyn * cov_form_ksyn
-    kdeg <- log(2) / (168 * exp(lthalf_kdeg)) * (WT / 70)^e_wt_krate * cov_age_kdeg
-    ktrd <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrd)) * (WT / 70)^e_wt_krate
-    ktrp <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrp)) * (WT / 70)^e_wt_krate
+    ksyn <- log(2) / (24 * exp(lthalf_ksyn)) * (WT / 70)^cov_wt_krate * mult_age_ksyn * cov_form_ksyn
+    kdeg <- log(2) / (168 * exp(lthalf_kdeg)) * (WT / 70)^cov_wt_krate * mult_age_kdeg
+    ktrd <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrd)) * (WT / 70)^cov_wt_krate
+    ktrp <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrp)) * (WT / 70)^cov_wt_krate
     # Box-Cox transformed random effect on the translation constant (IU/vg/h)
     phi_lktau <- (exp(etalktau)^boxcox_lktau - 1) / boxcox_lktau
-    ktau <- exp(lktau + phi_lktau) / 1e13 * (WT / 70)^e_wt_ktau
+    ktau <- exp(lktau + phi_lktau) / 1e13 * (WT / 70)^cov_wt_ktau
 
     # Extended half-life FIX product (Diao 2014), referenced to 73 kg
-    cl_ehl <- exp(lcl_ehl) * (WT / 73)^e_wt_cl_ehl
-    vc_ehl <- exp(lvc_ehl) * (WT / 73)^e_wt_vc_ehl
+    cl_ehl <- exp(lcl_ehl) * (WT / 73)^cov_wt_cl_ehl
+    vc_ehl <- exp(lvc_ehl) * (WT / 73)^cov_wt_vc_ehl
     q_ehl <- exp(lq_ehl)
     vp_ehl <- exp(lvp_ehl)
     q2_ehl <- exp(lq2_ehl)
@@ -379,11 +379,11 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
 
     # FIX activity (IU/dL): FIXA-scaled central activity plus the EHL product
     Cc <- fixa * central / vc + central_ehl / vc_ehl
-    expSd_study <- expSd * (1 + e_study1002_expSd * STUDY_B1821002 +
-      e_study1010_expSd * STUDY_B1821010 +
-      e_study1034_expSd * STUDY_B1821034 +
-      e_study1036_expSd * STUDY_B1821036 +
-      e_studyc037_expSd * STUDY_C037)
+    expSd_study <- expSd * (1 + cov_study1002_expSd * STUDY_B1821002 +
+      cov_study1010_expSd * STUDY_B1821010 +
+      cov_study1034_expSd * STUDY_B1821034 +
+      cov_study1036_expSd * STUDY_B1821036 +
+      cov_studyc037_expSd * STUDY_C037)
     Cc ~ lnorm(expSd_study)
   })
 }

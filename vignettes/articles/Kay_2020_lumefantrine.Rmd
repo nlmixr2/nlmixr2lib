@@ -54,13 +54,13 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `lvp <- log(767)` (V3/F, L at WT_REF = 14 kg)            | 767 (174, 1360)           | Table 1 theta_4 |
 | `lka <- log(0.0215)` (KA, 1/h)                           | 0.0215 (0.0197, 0.0234)   | Table 1 theta_5 |
 | `lfdepot <- fixed(log(1))` (F anchor at AGE_REF / no ART) | 1 (fixed by convention)  | apparent-CL/F parameterisation |
-| `e_age_f <- 0.204` (AGE on F)                            | 0.204 (-0.0586, 0.467)    | Table 1 theta_6 (CI spans zero) |
-| `e_efv_cl <- 0.982` (EFV on CL/F)                        | 0.982 (0.163, 1.80)       | Table 1 theta_7 |
-| `e_lpv_cl <- -0.514` (LPV/r on CL/F)                     | -0.514 (-0.696, -0.332)   | Table 1 theta_8 |
-| `e_nvp_cl <- 0.0191` (NVP on CL/F)                       | 0.0191 (-0.324, 0.362)    | Table 1 theta_9 (CI spans zero) |
-| `e_efv_ka <- 0.484` (EFV on KA)                          | 0.484 (0.282, 0.685)      | Table 1 theta_10 |
-| `e_lpv_ka <- -0.212` (LPV/r on KA)                       | -0.212 (-0.305, -0.120)   | Table 1 theta_11 |
-| `e_nvp_ka <- -0.0589` (NVP on KA)                        | -0.0589 (-0.207, 0.0891)  | Table 1 theta_12 (CI spans zero) |
+| `cov_age_f <- 0.204` (AGE on F)                            | 0.204 (-0.0586, 0.467)    | Table 1 theta_6 (CI spans zero) |
+| `cov_efv_cl <- 0.982` (EFV on CL/F)                        | 0.982 (0.163, 1.80)       | Table 1 theta_7 |
+| `cov_lpv_cl <- -0.514` (LPV/r on CL/F)                     | -0.514 (-0.696, -0.332)   | Table 1 theta_8 |
+| `cov_nvp_cl <- 0.0191` (NVP on CL/F)                       | 0.0191 (-0.324, 0.362)    | Table 1 theta_9 (CI spans zero) |
+| `cov_efv_ka <- 0.484` (EFV on KA)                          | 0.484 (0.282, 0.685)      | Table 1 theta_10 |
+| `cov_lpv_ka <- -0.212` (LPV/r on KA)                       | -0.212 (-0.305, -0.120)   | Table 1 theta_11 |
+| `cov_nvp_ka <- -0.0589` (NVP on KA)                        | -0.0589 (-0.207, 0.0891)  | Table 1 theta_12 (CI spans zero) |
 | `etalcl ~ 0.735` (IIV CL/F, log-scale variance)          | CV 104%                   | Table 1 Omega_{1,1} (shrinkage 5.86%) |
 | `etalvc ~ 0.813` (IIV V2/F)                              | CV 112%                   | Table 1 Omega_{2,2} (shrinkage 32.6%) |
 | `etalq ~ 0.0250` (IIV Q/F)                               | CV 15.9%                  | Table 1 Omega_{3,3} (shrinkage 67.5%) |
@@ -76,7 +76,7 @@ The Kay 2020 poster reports Table 1 numerical values but does not print the expl
 
 * **Reference body weight WT_REF = 14 kg.** Not reported in the poster. Chosen as a plausible pediatric median for the 3 months to ~10 years cohort. Cross-check: back-extrapolation to a 70-kg adult with the >60-month allometric exponent of 0.75 yields `CL = 1.20 * (70/14)^0.75 = 4.0 L/h`, which matches the published adult lumefantrine CL/F of ~4-5 L/h (e.g., Hoglund 2015 adults `CL/F = 4.77 L/h`).
 * **Reference age AGE_REF = 5 years.** Not reported in the poster. Chosen as the upper boundary of one piecewise-allometric age bin (>24 to 60 months), also a plausible study-population median age.
-* **Age effect on F encoded as a centered fractional-deviation form `F = exp(lfdepot) * (1 + e_age_f * (AGE / AGE_REF - 1))`.** The exact functional form is not printed on the poster; Table 1 lists only the coefficient (`AGE_F = 0.204`). The centered fractional-deviation form is the natural continuous-covariate extension of the binary linear-deviation form (`1 + e * IND`) used by the related Hoglund 2015 Ugandan-adult lumefantrine model from the same Aweeka / Kampala lineage. It is dimensionless, anchored to F = 1 at the reference age, and produces sensible bounded behaviour across the observed age range (F = 0.81 at age 3 months; F = 1.20 at age 10 years).
+* **Age effect on F encoded as a centered fractional-deviation form `F = exp(lfdepot) * (1 + cov_age_f * (AGE / AGE_REF - 1))`.** The exact functional form is not printed on the poster; Table 1 lists only the coefficient (`AGE_F = 0.204`). The centered fractional-deviation form is the natural continuous-covariate extension of the binary linear-deviation form (`1 + e * IND`) used by the related Hoglund 2015 Ugandan-adult lumefantrine model from the same Aweeka / Kampala lineage. It is dimensionless, anchored to F = 1 at the reference age, and produces sensible bounded behaviour across the observed age range (F = 0.81 at age 3 months; F = 1.20 at age 10 years).
 * **ART covariate effects on CL/F and KA encoded as linear-deviation form `1 + e * IND`.** Same lineage rationale; the EFV-on-CL coefficient `+0.982` corresponds to a 1.98-fold CL/F increase, consistent with the 2.1- to 3.4-fold EFV-driven LF-exposure reduction reported by Parikh 2016 (reference [1] of the poster), and the LPV/r-on-CL coefficient `-0.514` corresponds to a 2.06-fold CL/F decrease, consistent with the 2.1-fold LPV/r-driven LF-exposure increase reported by Parikh 2016.
 * **The RTTE (repeated time-to-event) hazard model is NOT packaged.** The poster's RTTE section is preliminary, gives only qualitative effect sizes (6.6% increase, 64% decrease, etc.), and does not tabulate baseline hazard parameters; the present `Kay_2020_lumefantrine` model packages only the popPK layer reported in Table 1. The PK model is sufficient on its own to drive downstream exposure-response analyses.
 

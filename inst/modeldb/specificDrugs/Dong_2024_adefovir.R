@@ -181,8 +181,8 @@ Dong_2024_adefovir <- function() {
     # Period-specific absorption: Dong 2024 Table 3, 'Impact of co-treatment'.
     lfdepot <- fixed(log(0.590)); label("Apparent bioavailability F, reference period (fraction)") # Table 3, 'FR' = 0.590 fixed (published value, ref 24)
     lka <- log(5.18); label("Absorption rate constant ka, reference period (1/h)") # Table 3, 'KaR (h-1)' = 5.18 (RSE 20.5%)
-    e_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot <- log(0.736 / 0.590); label("Cocktail co-administration shift on log F (unitless)") # Table 3, 'FT' = 0.736 (RSE 13.5%) vs FR 0.590: log(0.736/0.590)
-    e_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka <- log(2.29 / 5.18); label("Cocktail co-administration shift on log ka (unitless)") # Table 3, 'KaT (h-1)' = 2.29 (RSE 17.6%) vs KaR 5.18: log(2.29/5.18)
+    cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot <- log(0.736 / 0.590); label("Cocktail co-administration shift on log F (unitless)") # Table 3, 'FT' = 0.736 (RSE 13.5%) vs FR 0.590: log(0.736/0.590)
+    cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka <- log(2.29 / 5.18); label("Cocktail co-administration shift on log ka (unitless)") # Table 3, 'KaT (h-1)' = 2.29 (RSE 17.6%) vs KaR 5.18: log(2.29/5.18)
 
     # Inter-individual variability: Table 3 CV% converted with
     # omega^2 = log(CV^2 + 1) (Table 3 footnote).
@@ -216,9 +216,9 @@ Dong_2024_adefovir <- function() {
     # Individual parameters. Period effects on F and ka (Results 'Covariate
     # model for effects of co-treatment'); Vmax proportional to AGFR / 105
     # (Results 'Final model with demographic and physiological covariates').
-    fdepot <- exp(lfdepot + e_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot *
+    fdepot <- exp(lfdepot + cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_fdepot *
       CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN + iov_fdepot)
-    ka <- exp(lka + e_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka *
+    ka <- exp(lka + cov_conmed_digoxin_metformin_pitavastatin_sitagliptin_ka *
       CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN + iov_ka)
     tlag <- exp(ltlag + iov_tlag)
     vc <- exp(lvc + etalvc + iov_vc)

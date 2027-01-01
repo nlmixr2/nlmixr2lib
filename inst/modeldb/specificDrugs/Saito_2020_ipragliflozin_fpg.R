@@ -113,7 +113,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     label("Effective delta UGE24h giving half-maximal FPG reduction, EC50 (g/24 h)") # ESM Table S1 'EC50 (g/24h)' = 39.4 (RSE 21.4%)
     lemax <- log(45.3)
     label("Maximum FPG reduction Emax at reference baseline FPG 162 mg/dL (mg/dL)") # ESM Table S1 'Emax (mg/dL)' = 45.3 (RSE 8.30%)
-    e_fpg_emax <- 2.52
+    cov_fpg_emax <- 2.52
     label("Power exponent of baseline FPG (ref 162 mg/dL) on Emax (unitless)") # ESM Table S1 'FPGB effect on Emax' = 2.52 (RSE 5.30%)
     lke0 <- log(0.283)
     label("Effect-compartment equilibration rate constant keq for FPG delay (1/week)") # ESM Table S1 'keq (1/week)' = 0.283 (RSE 14.5%)
@@ -136,9 +136,9 @@ Saito_2020_ipragliflozin_fpg <- function() {
     label("Constant maximal delta UGE24h when FAC > 18000, from Saito 2019 (g/24 h)") # ESM p. 2 NONMEM $PRED UMAX = 107000 mg/24 h -> 107 g/24 h
     luec50 <- fixed(log(1590))
     label("Ipragliflozin AUC24h giving half-maximal delta UGE24h, from Saito 2019 (ng*h/mL)") # ESM p. 2 NONMEM $PRED UEC50 = 1590
-    e_fpg_umax <- fixed(1.37)
+    cov_fpg_umax <- fixed(1.37)
     label("Power exponent of baseline FPG (ref 100 mg/dL) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 2 NONMEM $PRED (FPGB/100)**1.37
-    e_crcl_umax <- fixed(0.623)
+    cov_crcl_umax <- fixed(0.623)
     label("Power exponent of baseline GFR (ref 90 mL/min) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 2 NONMEM $PRED (GFR/90)**0.623
 
     # -------------------------------------------------------------------------
@@ -169,7 +169,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
     # Fixed Saito 2019 UGE exposure-response submodel (ESM p. 2 NONMEM $PRED).
     # Evaluated in g/24 h directly (equivalent to NONMEM UGED / 1000).
     fac <- FPG * CRCL
-    umax <- exp(lumax) * (FPG / 100)^e_fpg_umax * (CRCL / 90)^e_crcl_umax
+    umax <- exp(lumax) * (FPG / 100)^cov_fpg_umax * (CRCL / 90)^cov_crcl_umax
     if (fac > 18000) {
       umax <- exp(lumax_hifac)
     }
@@ -182,7 +182,7 @@ Saito_2020_ipragliflozin_fpg <- function() {
 
     # Individual drug-effect and disease-progression parameters.
     ec50 <- exp(lec50 + etalec50)
-    emax <- exp(lemax) * (FPG / 162)^e_fpg_emax
+    emax <- exp(lemax) * (FPG / 162)^cov_fpg_emax
     de <- emax * ce / (ce + ec50)
 
     dp <- pmax + etapmax

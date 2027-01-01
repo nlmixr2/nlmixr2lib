@@ -30,7 +30,7 @@ Hooper_2025_iohexol_pragmatic <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed using the 2021 CKD-EPI SCr-only equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Pragmatic model excludes cystatin C and cystatin C-derived eGFR equations. Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^e_crcl_cl (Table 2 footnote; Supplement Tables S11 and S14).",
+      notes = "Computed using the 2021 CKD-EPI SCr-only equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Pragmatic model excludes cystatin C and cystatin C-derived eGFR equations. Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^cov_crcl_cl (Table 2 footnote; Supplement Tables S11 and S14).",
       source_name = "eGFR_Scr"
     ),
     SEXF = list(
@@ -38,7 +38,7 @@ Hooper_2025_iohexol_pragmatic <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the published reference category; canonical SEXF uses 1 = female, 0 = male",
-      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 2 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference V1_pop and positive male-vs-female beta coefficient verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(e_sexf_vc * (1 - SEXF)).",
+      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 2 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference V1_pop and positive male-vs-female beta coefficient verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(cov_sexf_vc * (1 - SEXF)).",
       source_name = "Sex"
     ),
     WT = list(
@@ -46,7 +46,7 @@ Hooper_2025_iohexol_pragmatic <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline total body weight in kg (Supplement Table S2). Enters peripheral volume Vp as a power function normalized to 72 kg: (WT / 72)^e_wt_vp (Table 2 footnote; Supplement Tables S11 and S14).",
+      notes = "Baseline total body weight in kg (Supplement Table S2). Enters peripheral volume Vp as a power function normalized to 72 kg: (WT / 72)^cov_wt_vp (Table 2 footnote; Supplement Tables S11 and S14).",
       source_name = "wt"
     )
   )
@@ -133,13 +133,13 @@ Hooper_2025_iohexol_pragmatic <- function() {
     label("Iohexol peripheral volume of distribution at WT = 72 kg (mL)") # Table 2 & Supplement Table S14: V2_pop = 5937.716 mL (RSE 5.888%)
 
     # Covariate effects
-    e_crcl_cl <- 0.705
+    cov_crcl_cl <- 0.705
     label("Power exponent of eGFRcr/80 on iohexol CL (unitless)") # Table 2 & Supplement Table S14: beta_Cl_logtEGFR_Scr = 0.705 (RSE 15.021%)
 
-    e_sexf_vc <- 0.393
+    cov_sexf_vc <- 0.393
     label("Log-scale effect of male sex (1 - SEXF) on iohexol Vc (unitless)") # Table 2 & Supplement Table S14: beta_V1_Sex_1 = 0.393 (RSE 35.431%); V1_Sex_1 = 9009.627 mL
 
-    e_wt_vp <- 0.865
+    cov_wt_vp <- 0.865
     label("Power exponent of WT/72 on iohexol Vp (unitless)") # Table 2 & Supplement Table S14: beta_V2_logtWeight = 0.865 (RSE 35.97%)
 
     # Inter-individual variability (Monolix omega SD squared to variance)
@@ -163,10 +163,10 @@ Hooper_2025_iohexol_pragmatic <- function() {
     sex_male <- 1 - SEXF
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * exp(e_sexf_vc * sex_male)
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * exp(cov_sexf_vc * sex_male)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 72)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 72)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

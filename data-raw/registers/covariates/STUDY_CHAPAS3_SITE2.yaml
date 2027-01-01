@@ -1,0 +1,24 @@
+names:
+- STUDY_CHAPAS3_SITE2
+- STUDY_CHAPAS3_SITE3
+- STUDY_CHAPAS3_SITE4
+type: binary
+scope: specific
+units: (binary)
+description: 1 = child enrolled at the CHAPAS-3 (Children with HIV in Africa -- Pharmacokinetics
+  and Adherence/Acceptability of Simple antiretroviral regimens) clinical site anonymised
+  as S2, S3 or S4 respectively; 0 = otherwise. Site S1 is the reference, coded by
+  all three indicators being 0. At most one indicator is 1 per child.
+reference_category: 0 (site S1).
+example_models: Bienczak_2016_efavirenz_virologic.R
+notes: 'Specific scope; tied to the four CHAPAS-3 sites in Uganda and Zambia. Bienczak
+  2016 anonymises the sites as S1-S4 and does not say which hospital each label denotes,
+  so the indicators are anchored to the source-table labels rather than to site names,
+  as `STUDY_VANCO_CENTER2` is. Member of the auto-approved `STUDY_<id>` family, keyed
+  on the trial identifier rather than a drug because the sites belong to the trial,
+  not to efavirenz: another CHAPAS-3 analysis that uses the same S1-S4 labelling may
+  reuse these columns, but a paper that numbers the sites differently should register
+  its own siblings. S4 is the smallest site (5 children in the Bienczak 2016 exposure-response
+  set). Subject-level (time-fixed).'
+gloss: canonical for the CHAPAS-3 trial clinical-site indicators S2-S4
+section: Receptor-binding ligand selection and pharmacological-chain inputs

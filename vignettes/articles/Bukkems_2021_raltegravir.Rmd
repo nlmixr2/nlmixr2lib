@@ -60,14 +60,14 @@ collects them in one place for review.
 | `lq` (Q/F @ 70 kg) | log(5.68 L/h) | Table 2: Q/F = 5.68 L/h (RSE 7%) |
 | `lvp` (Vp/F @ 70 kg) | log(92.8 L) | Table 2: V_p/F = 92.8 L (RSE 9%) |
 | `lfdepot` (F) | fixed(log(1)) | Table 2 footnote c: F = 1 fixed reference |
-| `e_wt_cl` (CL, Q exponent) | fixed(0.75) | Methods, allometric-scaling paragraph |
-| `e_wt_vc` (Vc, Vp exponent) | fixed(1.0) | Methods, allometric-scaling paragraph |
-| `e_fed_mat` | +1.6 | Table 2: Factor change in MAT fed = 1.6 |
-| `e_atazanavir_cl` | -0.17 | Table 2: Factor change in CL with atazanavir |
-| `e_ral_600_fdepot` | +0.209 | Table 2: Factor change in F 600 mg formulation |
-| `e_lowfat_fdepot` | -0.459 | Table 2: Factor change in F low-fat meal |
-| `e_preg_fdepot` | -0.487 | Table 2: Factor change in F pregnancy |
-| `e_efv_fdepot` | -0.167 | Table 2: Factor change in F efavirenz co-admin |
+| `cov_wt_cl` (CL, Q exponent) | fixed(0.75) | Methods, allometric-scaling paragraph |
+| `cov_wt_vc` (Vc, Vp exponent) | fixed(1.0) | Methods, allometric-scaling paragraph |
+| `cov_fed_mat` | +1.6 | Table 2: Factor change in MAT fed = 1.6 |
+| `cov_atazanavir_cl` | -0.17 | Table 2: Factor change in CL with atazanavir |
+| `cov_ral_600_fdepot` | +0.209 | Table 2: Factor change in F 600 mg formulation |
+| `cov_lowfat_fdepot` | -0.459 | Table 2: Factor change in F low-fat meal |
+| `cov_preg_fdepot` | -0.487 | Table 2: Factor change in F pregnancy |
+| `cov_efv_fdepot` | -0.167 | Table 2: Factor change in F efavirenz co-admin |
 | IIV Vc/F (69.7% CV) | var = 0.39596 | Table 2: IIV V_c/F = 69.7% (RSE 14%) |
 | IIV CL, Q, Vp block | var 0.07862 / 0.41292 / 0.84462 | Table 2: IIV CL/F 28.6%, Q/F 71.5%, Vp/F 115.2% |
 | corr(CL, Q) | 0.18 -> cov 0.03243 | Table 2: correlation coefficient with Q/F = 0.18 |

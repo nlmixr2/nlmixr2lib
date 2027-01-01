@@ -5,7 +5,7 @@ role: R-125338, the active moiety of the prodrug CS-917 (INN managlinat dialanet
   the enzyme catalysing the rate-limiting step of gluconeogenesis. Formed from R-134450
   by hepatic phosphoramidase; eliminated by considerable renal excretion plus N-acetylation
   to R-143047. Drives `central_r125338` / `peripheral1_r125338`, the `lcl_r125338`
-  / `lvc_r125338` / `lq_r125338` / `lvp_r125338` parameters, the `e_<cov>_<param>_r125338`
+  / `lvc_r125338` / `lq_r125338` / `lvp_r125338` parameters, the `cov_<cov>_<param>_r125338`
   covariate effects, and the `propSd_r125338` / `addSd_r125338` residuals.
 source_aliases:
 - alias: R125338

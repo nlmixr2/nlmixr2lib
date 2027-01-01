@@ -388,7 +388,7 @@ not as a signal to tune parameters.
 - **Diuretic pool composition.** The paper's `DIURETIC` column pools four
   classes (furosemide intermittent, furosemide infusion, spironolactone,
   bumetanide). This vignette maps the paper's `DIURETIC` variable to the
-  canonical `CONMED_DIURETIC` per `inst/references/covariate-columns.md`;
+  canonical `CONMED_DIURETIC` per `data-raw/registers/covariates/`;
   the class composition is documented in the model file's
   `covariateData[[CONMED_DIURETIC]]$notes`.
 - **T_ECMO after decannulation.** Kleiber et al. state that time-dependent

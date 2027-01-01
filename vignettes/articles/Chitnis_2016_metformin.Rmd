@@ -58,9 +58,9 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lka` (`Ka`) | `log(0.636)` 1/h (RSE 2%) | Table 4, p. 45 |
 | `lq` (`Q/F`) | `log(6.2)` L/h (RSE 3%) | Table 4, p. 45 |
 | `lvp` (`V3/F`) | `log(106)` L (RSE 5%) | Table 4, p. 45 |
-| `e_wt_cl` | `0.51` (RSE 12%) | Table 4, p. 45 ('Effect of weight on CL') |
-| `e_wt_vc` | `0.497` (RSE 19%) | Table 4, p. 45 ('Effect of weight on V2') |
-| `e_age_vc` | `-0.2` (RSE 22%) | Table 4, p. 45 ('Effect of age on V2') |
+| `cov_wt_cl` | `0.51` (RSE 12%) | Table 4, p. 45 ('Effect of weight on CL') |
+| `cov_wt_vc` | `0.497` (RSE 19%) | Table 4, p. 45 ('Effect of weight on V2') |
+| `cov_age_vc` | `-0.2` (RSE 22%) | Table 4, p. 45 ('Effect of age on V2') |
 | `etalcl` | `0.049385` (`log(0.225^2 + 1)`, 22.5% CV, RSE 3%) | Eq. 1, p. 44; Table 4, p. 45 |
 | `etalvc` | `0.079152` (`log(0.287^2 + 1)`, 28.7% CV, RSE 4%) | Eq. 1, p. 44; Table 4, p. 45 |
 | `etalka` | `0.180674` (`log(0.445^2 + 1)`, 44.5% CV, RSE 4%) | Eq. 1, p. 44; Table 4, p. 45 |
@@ -421,7 +421,7 @@ knitr::kable(
 
 # Assumptions and deviations
 
-* **Covariate functional form and centering values**: Chitnis et al. (2016) report covariate parameter estimates in Table 4 (`Effect of weight on CL = 0.51`, `Effect of weight on V2 = 0.497`, `Effect of age on V2 = -0.2`) without printing the covariate equations or reference centering values. Consistent with standard NONMEM/PsN allometric parameterization and the paper's >15% change criterion across the population 90% range (Methods, p. 44), the maintainers encoded power relationships `(WT / 70)^e_wt_cl`, `(WT / 70)^e_wt_vc`, and `(AGE / 25)^e_age_vc`, using the standard 70 kg adult reference weight (study median 64.7 kg, mean 66.3 kg; a ~4% shift in `CL/F` relative to 64.7 kg) and 25 years for age (matching the Table 3 study median of 25.0 years).
+* **Covariate functional form and centering values**: Chitnis et al. (2016) report covariate parameter estimates in Table 4 (`Effect of weight on CL = 0.51`, `Effect of weight on V2 = 0.497`, `Effect of age on V2 = -0.2`) without printing the covariate equations or reference centering values. Consistent with standard NONMEM/PsN allometric parameterization and the paper's >15% change criterion across the population 90% range (Methods, p. 44), the maintainers encoded power relationships `(WT / 70)^cov_wt_cl`, `(WT / 70)^cov_wt_vc`, and `(AGE / 25)^cov_age_vc`, using the standard 70 kg adult reference weight (study median 64.7 kg, mean 66.3 kg; a ~4% shift in `CL/F` relative to 64.7 kg) and 25 years for age (matching the Table 3 study median of 25.0 years).
 * **Residual error row-label transposition in Table 4**: Equation 2 (p. 45) specifies the combined error model as $C_{ij} = C_{\text{pred},ij}(1 + \epsilon_{ij1}) + \epsilon_{ij2}$ (proportional error first, additive error second, each with variance $\sigma^2$). Table 4 prints `ADD = 0.0359` (RSE 2%) and `Prop = 3.59` (RSE 11%). Interpreting `Prop = 3.59` literally as a proportional variance (189.5% CV) or SD (359% CV) is incompatible with Figure 1(b), which shows ~19% CV scatter around the line of unity up to 4000 ng/mL, and with the precision pattern (proportional error is more precisely estimated than additive error in rich PK data). The maintainers resolved this by following the Equation 2 ordering: proportional variance $\sigma_1^2 = 0.0359$ (`propSd = sqrt(0.0359) = 0.189473`, 18.9% CV, RSE 2%) and additive variance $\sigma_2^2 = 3.59\text{ (ng/mL)}^2$ (`addSd = sqrt(3.59) = 1.894730 ng/mL`, 38% of the 5 ng/mL LLOQ, RSE 11%).
 * **IIV variance conversion**: Table 4 reports intersubject variability as percentages (22.5%, 28.7%, 44.5%, 48%, 75%) under exponential random effects (Equation 1, p. 44). These were converted to log-normal variances via $\omega^2 = \log(\text{CV}^2 + 1)$ with a diagonal OMEGA matrix (no off-diagonal covariances were reported).
 * **Supplemental VPC (Figure S1)**: The article references a supplemental data sheet containing prediction- and variability-corrected VPCs (Figure S1, p. 44-45), which is hosted behind publisher access controls and was not available for direct overlay. All final model parameter estimates and equations are contained in the main publication (pp. 44-45).

@@ -107,18 +107,18 @@ VeyratFollet_2000_docetaxel_ttp <- function() {
     label("Intercept theta1 of the log hazard of progression; natural log of the hazard scale exp(theta1), whose unit is 1/month^(1 + theta2) (ln 1/month^1.762)") # Table II TTP: theta1 = -3.44 (95% CI -4.19; -2.69)
     pow_haz <- 0.762
     label("Coefficient theta2 of log(time) in the log hazard of progression; Weibull shape minus 1 (unitless)") # Table II TTP: theta2 = 0.762 (95% CI 0.569; 0.955)
-    e_auc_docetaxel_cum_haz <- -0.0395
+    cov_auc_docetaxel_cum_haz <- -0.0395
     label("Change in the log hazard of progression per ug*h/mL of cumulative docetaxel AUC (mL/(ug*h))") # Table II TTP: theta3 cumulative AUC = -0.0395 (95% CI -0.0527; -0.0263)
-    e_aag_haz <- 1.21
+    cov_aag_haz <- 1.21
     label("Change in the log hazard of progression per g/L of baseline AAG (L/g)") # Table II TTP: theta4 AAG = 1.21 (95% CI 0.704; 1.72)
-    e_metge2_haz <- 0.739
+    cov_metge2_haz <- 0.739
     label("Change in the log hazard of progression with two or more disease sites (unitless)") # Table II TTP: theta5 >=2 disease sites = 0.739 (95% CI 0.408; 1.07)
   })
 
   model({
     # Weibull hazard; t^pow_haz is finite (zero) at t = 0 because pow_haz > 0.
-    hazard <- exp(llam_haz + e_auc_docetaxel_cum_haz * AUC_DOCETAXEL_CUM +
-      e_aag_haz * AAG + e_metge2_haz * MET_GE2) * t^pow_haz
+    hazard <- exp(llam_haz + cov_auc_docetaxel_cum_haz * AUC_DOCETAXEL_CUM +
+      cov_aag_haz * AAG + cov_metge2_haz * MET_GE2) * t^pow_haz
 
     cumhaz(0) <- 0
     d/dt(cumhaz) <- hazard

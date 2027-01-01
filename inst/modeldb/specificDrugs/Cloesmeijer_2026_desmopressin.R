@@ -185,26 +185,26 @@ Cloesmeijer_2026_desmopressin <- function() {
     lvc <- log(2.48); label("Apparent volume V/F at 70 kg (L)") # Table 3 'V/F (L/70 kg)' final = 2.48 (RSE 3%)
     lfdepot <- fixed(log(1)); label("Relative amount of FVIII released after IV DDAVP, reference population, 70 kg (fraction)") # Table 3 'Intravenous relative amount ... (F), %' = 100 FIX; Eq. 4 theta_FVIIIr
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Eq. 2; Supplementary Methods Eq. 1 'fixed at 0.75 for CL'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Eq. 3; Supplementary Methods Eq. 1 'fixed at ... 1 for V'
-    e_wt_fdepot <- 1.23; label("Power exponent of body weight on F (unitless)") # Table 3 'Exponent body weight' = 1.23 (RSE 3%); Eq. 4
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Eq. 2; Supplementary Methods Eq. 1 'fixed at 0.75 for CL'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Eq. 3; Supplementary Methods Eq. 1 'fixed at ... 1 for V'
+    cov_wt_fdepot <- 1.23; label("Power exponent of body weight on F (unitless)") # Table 3 'Exponent body weight' = 1.23 (RSE 3%); Eq. 4
 
     # Route effects on F, as fractional change vs IV (Eq. 4; Table 3 % vs IV).
-    e_route_sc_fdepot <- -0.118; label("Fractional change in F for SC vs IV DDAVP (fraction)") # Eq. 4 '-0.118 subcutaneous'; Table 3 'Subcutaneous' = 88.2% (RSE 45%)
-    e_route_intranasal_fdepot <- -0.266; label("Fractional change in F for intranasal vs IV DDAVP (fraction)") # Eq. 4 '-0.266 intranasal'; Table 3 'Intranasal' = 73.4% (RSE 42%)
+    cov_route_sc_fdepot <- -0.118; label("Fractional change in F for SC vs IV DDAVP (fraction)") # Eq. 4 '-0.118 subcutaneous'; Table 3 'Subcutaneous' = 88.2% (RSE 45%)
+    cov_route_intranasal_fdepot <- -0.266; label("Fractional change in F for intranasal vs IV DDAVP (fraction)") # Eq. 4 '-0.266 intranasal'; Table 3 'Intranasal' = 73.4% (RSE 42%)
 
     # F8 missense-variant effects on F, as fractional change vs the reference
     # population (Eq. 4; Table 3 % vs reference population).
-    e_snp_f8_p149r_fdepot <- -0.440; label("Fractional change in F for F8 p.Pro149Arg (fraction)") # Eq. 4 '-0.440 Pro149Arg'; Table 3 'Pro149Arg' = 56.0% (RSE 27%)
-    e_snp_f8_g477v_fdepot <- -0.749; label("Fractional change in F for F8 p.Gly477Val (fraction)") # Eq. 4 '-0.749 Gly477Val'; Table 3 'Gly477Val' = 25.1% (RSE 4%)
-    e_snp_f8_y450n_fdepot <- -0.758; label("Fractional change in F for F8 p.Tyr450Asn (fraction)") # Eq. 4 '-0.758 Tyr450Asn'; Table 3 'Tyr450Asn' = 24.2% (RSE 5%)
-    e_snp_f8_r717l_fdepot <- 2.36; label("Fractional change in F for F8 p.Arg717Leu (fraction)") # Eq. 4 '2.36 Arg717Leu'; Table 3 'Arg717Leu' = 336% (RSE 30%)
-    e_snp_f8_t74m_fdepot <- 1.96; label("Fractional change in F for F8 p.Thr74Met (fraction)") # Eq. 4 '1.96 Thr74Met'; Table 3 'Thr74Met' = 296% (RSE 17%)
-    e_snp_f8_s2030n_fdepot <- 1.65; label("Fractional change in F for F8 p.Ser2030Asn (fraction)") # Eq. 4 '1.65 Ser2030Asn'; Table 3 'Ser2030Asn' = 265% (RSE 20%)
-    e_snp_f8_r550h_fdepot <- 1.52; label("Fractional change in F for F8 p.Arg550His (fraction)") # Eq. 4 '1.52 Arg550His'; Table 3 'Arg550His' = 252% (RSE 20%)
-    e_snp_f8_e132d_fdepot <- 1.31; label("Fractional change in F for F8 p.Glu132Asp (fraction)") # Eq. 4 '1.31 Glu131Asp' (typo); Table 3 'Glu132Asp' = 231% (RSE 23%)
-    e_snp_f8_f2146s_fdepot <- 1.19; label("Fractional change in F for F8 p.Phe2146Ser (fraction)") # Eq. 4 '1.19 Phe2146Ser'; Table 3 'Phe2146Ser' = 219% (RSE 43%)
-    e_snp_f8_n637s_fdepot <- 0.990; label("Fractional change in F for F8 p.Asn637Ser (fraction)") # Eq. 4 '0.990 Asn637Set' (typo); Table 3 'Asn637Ser' = 199% (RSE 10%)
+    cov_snp_f8_p149r_fdepot <- -0.440; label("Fractional change in F for F8 p.Pro149Arg (fraction)") # Eq. 4 '-0.440 Pro149Arg'; Table 3 'Pro149Arg' = 56.0% (RSE 27%)
+    cov_snp_f8_g477v_fdepot <- -0.749; label("Fractional change in F for F8 p.Gly477Val (fraction)") # Eq. 4 '-0.749 Gly477Val'; Table 3 'Gly477Val' = 25.1% (RSE 4%)
+    cov_snp_f8_y450n_fdepot <- -0.758; label("Fractional change in F for F8 p.Tyr450Asn (fraction)") # Eq. 4 '-0.758 Tyr450Asn'; Table 3 'Tyr450Asn' = 24.2% (RSE 5%)
+    cov_snp_f8_r717l_fdepot <- 2.36; label("Fractional change in F for F8 p.Arg717Leu (fraction)") # Eq. 4 '2.36 Arg717Leu'; Table 3 'Arg717Leu' = 336% (RSE 30%)
+    cov_snp_f8_t74m_fdepot <- 1.96; label("Fractional change in F for F8 p.Thr74Met (fraction)") # Eq. 4 '1.96 Thr74Met'; Table 3 'Thr74Met' = 296% (RSE 17%)
+    cov_snp_f8_s2030n_fdepot <- 1.65; label("Fractional change in F for F8 p.Ser2030Asn (fraction)") # Eq. 4 '1.65 Ser2030Asn'; Table 3 'Ser2030Asn' = 265% (RSE 20%)
+    cov_snp_f8_r550h_fdepot <- 1.52; label("Fractional change in F for F8 p.Arg550His (fraction)") # Eq. 4 '1.52 Arg550His'; Table 3 'Arg550His' = 252% (RSE 20%)
+    cov_snp_f8_e132d_fdepot <- 1.31; label("Fractional change in F for F8 p.Glu132Asp (fraction)") # Eq. 4 '1.31 Glu131Asp' (typo); Table 3 'Glu132Asp' = 231% (RSE 23%)
+    cov_snp_f8_f2146s_fdepot <- 1.19; label("Fractional change in F for F8 p.Phe2146Ser (fraction)") # Eq. 4 '1.19 Phe2146Ser'; Table 3 'Phe2146Ser' = 219% (RSE 43%)
+    cov_snp_f8_n637s_fdepot <- 0.990; label("Fractional change in F for F8 p.Asn637Ser (fraction)") # Eq. 4 '0.990 Asn637Set' (typo); Table 3 'Asn637Ser' = 199% (RSE 10%)
 
     # IIV on F only. Table 3 reports CV% = sqrt(exp(omega^2) - 1) * 100, so
     # omega^2 = log(1 + 0.781^2).
@@ -217,26 +217,26 @@ Cloesmeijer_2026_desmopressin <- function() {
     extravascular <- ROUTE_SC + ROUTE_INTRANASAL
     ka <- exp(lka_iv) * (1 - extravascular) + exp(lka_extravascular) * extravascular
 
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # Eq. 4: relative amount of FVIII released. For binary indicators the
     # printed (1 + theta)^IND form equals 1 + theta * IND.
     fdepot <- exp(lfdepot + etalfdepot) *
-      (WT / 70)^e_wt_fdepot *
-      (1 + e_route_sc_fdepot * ROUTE_SC) *
-      (1 + e_route_intranasal_fdepot * ROUTE_INTRANASAL) *
-      (1 + e_snp_f8_p149r_fdepot * SNP_F8_P149R) *
-      (1 + e_snp_f8_g477v_fdepot * SNP_F8_G477V) *
-      (1 + e_snp_f8_y450n_fdepot * SNP_F8_Y450N) *
-      (1 + e_snp_f8_r717l_fdepot * SNP_F8_R717L) *
-      (1 + e_snp_f8_t74m_fdepot * SNP_F8_T74M) *
-      (1 + e_snp_f8_s2030n_fdepot * SNP_F8_S2030N) *
-      (1 + e_snp_f8_r550h_fdepot * SNP_F8_R550H) *
-      (1 + e_snp_f8_e132d_fdepot * SNP_F8_E132D) *
-      (1 + e_snp_f8_f2146s_fdepot * SNP_F8_F2146S) *
-      (1 + e_snp_f8_n637s_fdepot * SNP_F8_N637S)
+      (WT / 70)^cov_wt_fdepot *
+      (1 + cov_route_sc_fdepot * ROUTE_SC) *
+      (1 + cov_route_intranasal_fdepot * ROUTE_INTRANASAL) *
+      (1 + cov_snp_f8_p149r_fdepot * SNP_F8_P149R) *
+      (1 + cov_snp_f8_g477v_fdepot * SNP_F8_G477V) *
+      (1 + cov_snp_f8_y450n_fdepot * SNP_F8_Y450N) *
+      (1 + cov_snp_f8_r717l_fdepot * SNP_F8_R717L) *
+      (1 + cov_snp_f8_t74m_fdepot * SNP_F8_T74M) *
+      (1 + cov_snp_f8_s2030n_fdepot * SNP_F8_S2030N) *
+      (1 + cov_snp_f8_r550h_fdepot * SNP_F8_R550H) *
+      (1 + cov_snp_f8_e132d_fdepot * SNP_F8_E132D) *
+      (1 + cov_snp_f8_f2146s_fdepot * SNP_F8_F2146S) *
+      (1 + cov_snp_f8_n637s_fdepot * SNP_F8_N637S)
 
     # DDAVP is a unit dose (amt = 1) into the depot for every route.
     d / dt(depot) <- -ka * depot

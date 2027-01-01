@@ -107,11 +107,11 @@ the rounded values in Table 2.
 | `lvc` (Vc/F) | 138.07 L | S1 Text `fixef(tvV)` = 138071.7 mL; Table 2 "Vc/F" = 138 (CV 8.4%) |
 | `lq` (Q/F) | 9.1132 L/h | S1 Text `fixef(tvQ)` = 9113.17 mL/h; Table 2 "Q/F" = 9.11 (CV 10.4%) |
 | `lvp` (Vp/F, women) | 424.33 L | S1 Text `fixef(tvV2)` = 424334.4 mL; Table 2 "Vp/F" = 424.33 (CV 8.4%) |
-| `e_wt_cl` | 0.75 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dCldWeight = 0.75)` |
-| `e_wt_q` | 0.75 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dQdWeight = 0.75)` |
-| `e_wt_vc` | 1 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dVdWeight = 1)` |
-| `e_wt_vp` | 1 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dV2dWeight = 1)` |
-| `e_sexf_vp` | -0.74325 | S1 Text `fixef(dV2dSex1)`; Table 2 "Sex (male) on Vp/F" = -0.74 (CV 12.4%) |
+| `cov_wt_cl` | 0.75 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dCldWeight = 0.75)` |
+| `cov_wt_q` | 0.75 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dQdWeight = 0.75)` |
+| `cov_wt_vc` | 1 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dVdWeight = 1)` |
+| `cov_wt_vp` | 1 (fixed) | Methods "Covariate analysis"; S1 Text `fixef(dV2dWeight = 1)` |
+| `cov_sexf_vp` | -0.74325 | S1 Text `fixef(dV2dSex1)`; Table 2 "Sex (male) on Vp/F" = -0.74 (CV 12.4%) |
 | `etalvc` | 0.23 | Table 2 random-effects block (50.8% CV, 8.1% shrinkage); S1 Text `ranef()` |
 | `etalcl` | 0.25 | Table 2 random-effects block (53.2% CV, 2.9% shrinkage) |
 | `etalka` | 0.55 | Table 2 random-effects block (85.6% CV, 19.6% shrinkage) |

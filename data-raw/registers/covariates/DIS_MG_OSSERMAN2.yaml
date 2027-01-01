@@ -20,7 +20,7 @@ notes: The IIa + IIb pooling is the founding paper's, made because of small stra
   a future paper that keeps IIa and IIb apart should register `DIS_MG_OSSERMAN2A`
   / `DIS_MG_OSSERMAN2B` rather than overload this name. Distinct from the MG-ADL score
   covariate `SCORE_MGADL`, which is a symptom-severity instrument rather than a clinical
-  class. The covariate-effect parameter form is `e_osserman2_<param>`; a separately
+  class. The covariate-effect parameter form is `cov_osserman2_<param>`; a separately
   estimated stratum value takes the `_osserman2` stratum suffix (`lrbase_osserman2`).
 gloss: canonical for Osserman class IIa or IIb myasthenia-gravis indicator
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

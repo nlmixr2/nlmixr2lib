@@ -1,0 +1,607 @@
+---
+title: "SARS-CoV-2 within-host viral dynamics and immune response (Ghosh 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 within-host viral dynamics and immune response (Ghosh 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui_a <- rxode2::rxode(readModelDb("Ghosh_2021_covid19_patientA_qsp"))
+ui_b <- rxode2::rxode(readModelDb("Ghosh_2021_covid19_patientB_qsp"))
+```
+
+* Citation: `r ui_a$reference`
+* Description (Patient A): `r ui_a$description`
+* Sibling model (Patient B): `Ghosh_2021_covid19_patientB_qsp` (same 8-ODE
+  structure, calibrated independently to Patient B).
+* Article: [SN Computer Science 2(6):482](https://doi.org/10.1007/s42979-021-00919-8)
+* Open-access full text: [PMC8506088](https://pmc.ncbi.nlm.nih.gov/articles/PMC8506088/)
+
+Ghosh (2021) formulates an eight-state deterministic quantitative systems
+pharmacology (QSP) model of within-host SARS-CoV-2 infection coupled to innate
+(cytokines and natural killer cells) and adaptive (cytotoxic T lymphocytes, B
+lymphocytes, and antibodies with a Heaviside activation delay) immune responses.
+Antiviral drugs enter via fractional inhibition of healthy-cell infection
+(`eps1`) and viral production from infected cells (`eps2`), while vaccination
+removes the antibody activation delay (`tau_ab = 0`).
+
+# Population and biological context
+
+The model was calibrated to daily sputum SARS-CoV-2 viral-load measurements
+(log10 RNA copies/mL) from two hospitalized COVID-19 patients in Munich,
+Germany (Patient A: 19 observations on days 4-22; Patient B: 18 observations on
+days 3-20), digitized by Ghosh (2021) from Wolfel et al. (2020) and printed in
+Appendix A, Table 2. These two patients were selected from the nine-patient
+Wolfel et al. cohort because their sputum trajectories captured the viral
+growth phase. No patient-level demographics (age, sex, body weight) were
+reported in Ghosh (2021).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Ghosh_2021_covid19_patientA_qsp"))$population` and
+`rxode2::rxode(readModelDb("Ghosh_2021_covid19_patientB_qsp"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/therapeuticArea/Ghosh_2021_covid19_patientA_qsp.R`
+and `inst/modeldb/therapeuticArea/Ghosh_2021_covid19_patientB_qsp.R`. The
+tables below consolidate every equation, parameter, initial condition, and unit
+check for audit.
+
+## Equations and parameters
+
+| Equation / parameter | Patient A | Patient B | Units | Source location |
+|---|---|---|---|---|
+| `d/dt(target)` ($H$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | The Mathematical Model (Eq. 1); Model with Antiviral Treatment (Eq. 6) |
+| `d/dt(infected)` ($I$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(virus)` ($V$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | copies/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(cytokine)` ($C$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(nkcell)` ($N$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(tcell)` ($T$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(bcell)` ($B$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
+| `d/dt(antibody)` ($A$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | molecules/mL/day | Eq. 1 and Eq. 6 with Heaviside $G(t - \tau)$ |
+| `R0`, `Rc` | Eq. 2 / Eq. 7 | Eq. 2 / Eq. 7 | unitless | Theorem 1 (Eq. 2); Model with Antiviral Treatment (Eq. 7) |
+| `lbeta` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
+| `lk1` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
+| `lp2` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
+| `lp3` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
+| `lmu3` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
+| `lpi_h` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
+| `lgamma_v` ($\gamma$) | `0.5` | `0.5` | mL/copies | Table 1 (assumed) |
+| `lp1` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
+| `lp4` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
+| `lp5` ($p_5$) | `5.74e-4` | `5.74e-4` | mL/(cells*day) | Table 1 [37] |
+| `lk2` ($k_2$) | `5` | `5` | 1/day | Table 1 range 0-10; Model Validation Using Real Data (`k2 = 5`) |
+| `lr_nk` ($r$) | `0.52` | `0.52` | 1/day | Table 1 [37] |
+| `llam1` ($\lambda_1$) | `0.1` | `0.1` | mL/(cells*day) | Table 1 [35] |
+| `llam2` ($\lambda_2$) | `0.01` | `0.01` | mL/(cells*day) | Table 1 [35] |
+| `lprod_ab` ($\eta$) | `0.05` | `0.05` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`eta = 0.05`) |
+| `lmu1` ($\mu_1$) | `0.14` | `0.14` | 1/day | Table 1 [35] |
+| `lmu2` ($\mu_2$) | `0.65` | `0.65` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`mu2 = 0.65`) |
+| `lmu4` ($\mu_4$) | `0.7` | `0.7` | 1/day | Table 1 (assumed) |
+| `lmu5` ($\mu_5$) | `0.07` | `0.07` | 1/day | Table 1 [37] |
+| `lmu6` ($\mu_6$) | `1` | `1` | 1/day | Table 1 (assumed) |
+| `lmu7` ($\mu_7$) | `0.2` | `0.2` | 1/day | Table 1 (assumed) |
+| `lmu8` ($\mu_8$) | `0.07` | `0.07` | 1/day | Table 1 (assumed) |
+| `tau_ab` ($\tau$) | `7` | `7` | day | Table 1 range 7-14 [42]; Figs. 2-7 (`tau = 7`; `0` for vaccinated) |
+| `eps1`, `eps2` ($\epsilon_1, \epsilon_2$) | `0`, `0` | `0`, `0` | fraction | Model with Antiviral Treatment (Eq. 6; `0` = untreated) |
+| `target0`, `infected0`, `virus0` | `4e5`, `3e-4`, `357` | `4e5`, `3e-4`, `357` | cells/mL, cells/mL, copies/mL | Numerical Simulation initial conditions |
+| `cytokine0`, `nkcell0`, `tcell0`, `bcell0`, `antibody0` | `0`, `100`, `500`, `100`, `0` | `0`, `100`, `500`, `100`, `0` | cells/mL (first four), molecules/mL (`antibody0`) | Numerical Simulation initial conditions |
+
+## Dimensional analysis
+
+Every right-hand side term in Eq. 1 / Eq. 6 was audited against the state units
+declared in "Numerical Simulation" and the parameter units in Table 1:
+
+| State (units) | RHS term | Product of units | Matches `[state]/day`? |
+|---|---|---|---|
+| `target` (cells/mL) | `pi_h` | `cells/mL/day` | Yes |
+| `target` (cells/mL) | `(1 - eps1) * beta * target * virus` | `1 * [mL/(copies*day)] * [cells/mL] * [copies/mL]` = `cells/mL/day` | Yes |
+| `target` (cells/mL) | `mu1 * target` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
+| `infected` (cells/mL) | `p1 * tcell * infected`, `p5 * nkcell * infected` | `[mL/(cells*day)] * [cells/mL] * [cells/mL]` = `cells/mL/day` | Yes |
+| `infected` (cells/mL) | `mu2 * infected` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
+| `virus` (copies/mL) | `(1 - eps2) * k1 * infected` | `1 * [copies/(cell*day)] * [cells/mL]` = `copies/mL/day` | Yes (Table 1 writes `k1` as `day^-1`, folding copies/cell into the rate) |
+| `virus` (copies/mL) | `p2 * cytokine * virus` | `[mL/(cells*day)] * [cells/mL] * [copies/mL]` = `copies/mL/day` | Yes |
+| `virus` (copies/mL) | `p3 * antibody * virus` | `[mL/(molecules*day)] * [molecules/mL] * [copies/mL]` = `copies/mL/day` | Yes |
+| `virus` (copies/mL) | `mu3 * virus` | `[1/day] * [copies/mL]` = `copies/mL/day` | Yes |
+| `cytokine` (cells/mL) | `k2 * infected / (1 + gamma_v * virus)` | `[1/day] * [cells/mL] / (1 + [mL/copies] * [copies/mL])` = `cells/mL/day` | Yes (`gamma_v * virus` is dimensionless) |
+| `cytokine` (cells/mL) | `mu4 * cytokine` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
+| `nkcell` (cells/mL) | `r_nk * cytokine`, `mu5 * nkcell` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
+| `tcell` (cells/mL) | `lam1 * cytokine * tcell`, `mu6 * tcell` | `[mL/(cells*day)] * [cells/mL]^2` = `cells/mL/day` | Yes |
+| `bcell` (cells/mL) | `lam2 * tcell * bcell`, `mu7 * bcell` | `[mL/(cells*day)] * [cells/mL]^2` = `cells/mL/day` | Yes |
+| `antibody` (molecules/mL) | `ab_active * prod_ab * bcell` | `1 * [molecules/(cell*day)] * [cells/mL]` = `molecules/mL/day` | Yes (Table 1 writes `eta` as `day^-1`, folding molecules/cell into the rate) |
+| `antibody` (molecules/mL) | `p4 * antibody * virus`, `mu8 * antibody` | `[mL/(copies*day)] * [molecules/mL] * [copies/mL]` = `molecules/mL/day` | Yes |
+
+# Steady-state, perturbation-recovery, and flux verification
+
+Because Ghosh (2021) is a mechanistic within-host QSP model without drug PK
+dosing, PKNCA is not applicable. Instead we verify the packaged model against
+its analytical equilibrium structure (Equilibria and Theorem 1):
+
+1. **Disease-free equilibrium ($E_0$) hold:** $E_0 = (\Pi/\mu_1, 0, 0, 0, 0, 0,
+   0, 0) = (4000 / 0.14, 0, \dots, 0) = (28571.43, 0, \dots, 0)$.
+2. **Perturbation-recovery:** Displacing $H(0)$ to $0.5 H^*$ and $2 H^*$ in the
+   absence of infection returns $H(t)$ monotonically to $H^*$ at rate
+   $\mu_1 = 0.14\text{ day}^{-1}$; introducing virus when $R_0 < 1$ decays back
+   to $E_0$ (Theorem 1).
+3. **Mass-balance / flux check:** At $E_0$, $\Pi - \mu_1 H^* = 0$ identically;
+   at the immune-free persistence equilibrium $E_1$ ($R_0 > 1$ with
+   $C = N = T = B = A = 0$), all three active fluxes ($dH/dt$, $dI/dt$,
+   $dV/dt$) cancel symbolically and numerically.
+
+```{r mechanistic-checks}
+mod_a <- readModelDb("Ghosh_2021_covid19_patientA_qsp")
+mod_b <- readModelDb("Ghosh_2021_covid19_patientB_qsp")
+
+h_star <- 4e3 / 0.14
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 100, by = 1),
+  evid = 0L,
+  amt = 0,
+  cmt = "virus"
+)
+
+# 1. Steady-state hold at E0
+mod_dfe <- mod_a |>
+  ini(
+    target0 = h_star,
+    infected0 = 0,
+    virus0 = 0,
+    cytokine0 = 0,
+    nkcell0 = 0,
+    tcell0 = 0,
+    bcell0 = 0,
+    antibody0 = 0
+  )
+sim_dfe <- rxode2::rxSolve(mod_dfe, ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+max_h_drift <- max(abs(sim_dfe$target / h_star - 1))
+max_zero_drift <- max(abs(unlist(
+  sim_dfe[, c("infected", "virus", "cytokine", "nkcell", "tcell", "bcell", "antibody")]
+)))
+stopifnot(max_h_drift < 1e-8, max_zero_drift < 1e-10)
+
+# 2. Perturbation-recovery of H(t) around E0 (0.5x and 2x)
+sim_low <- rxode2::rxSolve(
+  mod_dfe |> ini(target0 = 0.5 * h_star),
+  ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+sim_high <- rxode2::rxSolve(
+  mod_dfe |> ini(target0 = 2.0 * h_star),
+  ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |> as.data.frame()
+
+stopifnot(
+  all(diff(sim_low$target) >= -1e-9),
+  all(diff(sim_high$target) <= 1e-9),
+  abs(tail(sim_low$target, 1) / h_star - 1) < 1e-5,
+  abs(tail(sim_high$target, 1) / h_star - 1) < 1e-5
+)
+
+# 3. Theorem 1: local stability of E0 when R0 < 1 (beta = 2e-8, k1 = 500, mu3 = 0.9 => R0 = 0.488)
+mod_subcrit <- mod_a |>
+  ini(
+    lbeta = log(2e-8),
+    lk1 = log(500),
+    lmu3 = log(0.9),
+    lp2 = log(0.001),
+    lp3 = log(0.05)
+  )
+sim_subcrit <- rxode2::rxSolve(mod_subcrit, ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+stopifnot(
+  unique(sim_subcrit$R0) < 1,
+  tail(sim_subcrit$virus, 1) < 1e-3,
+  abs(tail(sim_subcrit$target, 1) / h_star - 1) < 1e-3
+)
+
+# 4. Symbolic and numerical flux balance at E0 and immune-free persistence E1
+pi_h <- 4e3; mu1 <- 0.14; mu2 <- 0.65; mu3_a <- 0.8108
+beta_a <- 1.7505e-6; k1_a <- 379
+r0_a <- pi_h * beta_a * k1_a / (mu1 * mu2 * mu3_a)
+h1 <- pi_h / (mu1 * r0_a)
+i1 <- (mu1 * mu3_a / (beta_a * k1_a)) * (r0_a - 1)
+v1 <- (mu1 / beta_a) * (r0_a - 1)
+
+flux_tbl <- tibble::tibble(
+  check = c(
+    "DFE H flux (Pi - mu1*H*)",
+    "E1 H flux (Pi - beta*H1*V1 - mu1*H1)",
+    "E1 I flux (beta*H1*V1 - mu2*I1)",
+    "E1 V flux (k1*I1 - mu3*V1)"
+  ),
+  residual = c(
+    pi_h - mu1 * h_star,
+    pi_h - beta_a * h1 * v1 - mu1 * h1,
+    beta_a * h1 * v1 - mu2 * i1,
+    k1_a * i1 - mu3_a * v1
+  )
+)
+stopifnot(all(abs(flux_tbl$residual) < 1e-9))
+
+flux_tbl |>
+  dplyr::rename(
+    "Equilibrium flux check" = check,
+    "Flux residual (state units/day)" = residual
+  ) |>
+  knitr::kable(digits = 12, caption = "Symbolic equilibrium flux balance at E0 and E1 (Patient A parameters).")
+```
+
+```{r perturbation-plot, fig.width = 7, fig.height = 3.5}
+bind_rows(
+  sim_low |> mutate(scenario = "0.5 x H*"),
+  sim_dfe |> mutate(scenario = "1.0 x H* (E0)"),
+  sim_high |> mutate(scenario = "2.0 x H*")
+) |>
+  ggplot(aes(time, target, color = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = h_star, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (day)",
+    y = "Healthy target cells H (cells/mL)",
+    color = "Initial state",
+    title = "Perturbation recovery around the disease-free equilibrium E0"
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 2 -- Baseline viral load and antibody dynamics
+
+Figure 2 of Ghosh (2021) uses the Table 1 fixed parameters with
+$\beta = 2 \times 10^{-8}$, $\mu_2 = 0.65$, $\mu_3 = 0.9$, $p_2 = 0.001$,
+$p_3 = 0.05$, $k_1 = 500$, $k_2 = 5$, $\eta = 0.05$, and $\tau = 7$ days. The
+text reports that viral load peaks between days 6 and 7 post-infection,
+followed by a sharp decline once adaptive antibodies activate after $\tau = 7$
+days.
+
+```{r figure-2, fig.width = 7.5, fig.height = 3.5}
+ev_fig2 <- data.frame(
+  id = 1L,
+  time = seq(0, 30, by = 0.1),
+  evid = 0L,
+  amt = 0,
+  cmt = "virus"
+)
+sim_fig2 <- rxode2::rxSolve(mod_subcrit, ev_fig2, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame()
+
+t_peak_fig2 <- sim_fig2$time[which.max(sim_fig2$virus)]
+stopifnot(
+  t_peak_fig2 >= 6,
+  t_peak_fig2 <= 7.5,
+  max(sim_fig2$antibody[sim_fig2$time <= 7]) < 1e-6,
+  max(sim_fig2$antibody[sim_fig2$time > 7]) > 100
+)
+
+sim_fig2 |>
+  select(time, virus, antibody) |>
+  pivot_longer(c(virus, antibody), names_to = "state", values_to = "value") |>
+  mutate(state = ifelse(state == "virus", "Viral load V (copies/mL)", "Antibody count A (molecules/mL)")) |>
+  ggplot(aes(time, value)) +
+  geom_line(linewidth = 0.9, color = "#1f78b4") +
+  geom_vline(xintercept = 7, linetype = "dashed", color = "grey45") +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Concentration",
+    title = "Figure 2 -- Baseline viral load and antibody time evolution",
+    caption = "Replicates Figure 2 of Ghosh (2021). Dashed line marks tau = 7 days."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- Forward bifurcation with respect to $R_0$
+
+Figure 3 of Ghosh (2021) varies $\beta$ across $10^{-9} < \beta < 10^{-7}$
+while holding the Figure 2 parameters constant, demonstrating a forward
+transcritical bifurcation at $R_0 = 1$: viral load converges to zero for
+$R_0 < 1$ and to a positive endemic level once $R_0 > 1$.
+
+```{r figure-3, fig.width = 6.5, fig.height = 3.5}
+beta_grid <- seq(1e-9, 1e-7, length.out = 30)
+ev_bif <- data.frame(
+  id = 1L,
+  time = c(0, 500),
+  evid = 0L,
+  amt = 0,
+  cmt = "virus"
+)
+
+bif_df <- do.call(rbind, lapply(beta_grid, function(b) {
+  s <- rxode2::rxSolve(
+    mod_subcrit |> ini(lbeta = log(b)),
+    ev_bif,
+    rtol = 1e-8,
+    atol = 1e-10
+  ) |> as.data.frame()
+  data.frame(beta = b, R0 = s$R0[nrow(s)], V_asymp = s$virus[nrow(s)])
+}))
+
+stopifnot(
+  all(bif_df$V_asymp[bif_df$R0 < 0.9] < 1),
+  all(bif_df$V_asymp[bif_df$R0 > 1.2] > 10)
+)
+
+ggplot(bif_df, aes(R0, V_asymp)) +
+  geom_line(linewidth = 0.9, color = "#e31a1c") +
+  geom_point(size = 1.6, color = "#e31a1c") +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey45") +
+  labs(
+    x = "Basic reproduction number R0",
+    y = "Asymptotic viral load V at day 500 (copies/mL)",
+    title = "Figure 3 -- Forward bifurcation at R0 = 1",
+    caption = "Replicates Figure 3 of Ghosh (2021) for 1e-9 <= beta <= 1e-7."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Model validation against Patient A and Patient B sputum data
+
+We simulate directly from `Ghosh_2021_covid19_patientA_qsp` and
+`Ghosh_2021_covid19_patientB_qsp` and compare the predicted $\log_{10} V(t)$
+profiles against the digitized sputum viral-load observations in Appendix A,
+Table 2.
+
+```{r figure-4, fig.width = 7.5, fig.height = 3.8}
+obs_table2 <- tibble::tribble(
+  ~day, ~PatientA, ~PatientB,
+  1,    NA_real_,  NA_real_,
+  2,    NA_real_,  NA_real_,
+  3,    NA_real_,  4.0448,
+  4,    6.1708,    8.3820,
+  5,    8.3847,    7.1009,
+  6,    8.7475,    7.3710,
+  7,    7.8125,    6.7606,
+  8,    7.1328,    5.4794,
+  9,    5.1339,    6.5043,
+  10,   5.6458,    5.2230,
+  11,   4.4128,    3.2711,
+  12,   4.1587,    3.6669,
+  13,   3.1598,    4.8805,
+  14,   3.3524,    4.6055,
+  15,   3.5238,    4.8965,
+  16,   3.8228,    3.5106,
+  17,   5.2283,    3.9903,
+  18,   4.1443,    4.4491,
+  19,   3.5497,    2.6228,
+  20,   3.0827,    3.0397,
+  21,   3.8073,    NA_real_,
+  22,   3.4042,    NA_real_
+)
+
+ev_fit <- data.frame(
+  id = 1L,
+  time = seq(0, 22, by = 0.2),
+  evid = 0L,
+  amt = 0,
+  cmt = "virus"
+)
+
+sim_a <- rxode2::rxSolve(mod_a, ev_fit, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame() |>
+  mutate(patient = "Patient A")
+sim_b <- rxode2::rxSolve(mod_b, ev_fit, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame() |>
+  mutate(patient = "Patient B")
+
+sim_ab <- bind_rows(sim_a, sim_b)
+
+obs_long <- obs_table2 |>
+  pivot_longer(c(PatientA, PatientB), names_to = "patient", values_to = "obs_log10V") |>
+  mutate(patient = ifelse(patient == "PatientA", "Patient A", "Patient B")) |>
+  filter(!is.na(obs_log10V))
+
+# Goodness-of-fit summary at observed days
+gof_df <- obs_long |>
+  left_join(
+    sim_ab |> filter(abs(time - round(time)) < 1e-8) |>
+      mutate(day = as.integer(round(time))) |>
+      select(patient, day, pred_log10V = log10_viral_load),
+    by = c("patient", "day")
+  ) |>
+  group_by(patient) |>
+  summarise(
+    n_obs = n(),
+    obs_peak = max(obs_log10V),
+    pred_peak = max(pred_log10V),
+    mae_log10 = mean(abs(obs_log10V - pred_log10V)),
+    rmse_log10 = sqrt(mean((obs_log10V - pred_log10V)^2)),
+    .groups = "drop"
+  )
+
+stopifnot(
+  all(is.finite(gof_df$rmse_log10)),
+  all(gof_df$rmse_log10 < 1.2)
+)
+
+gof_df |>
+  dplyr::rename(
+    "Patient" = patient,
+    "N observations" = n_obs,
+    "Observed peak (log10 copies/mL)" = obs_peak,
+    "Predicted peak at obs days (log10 copies/mL)" = pred_peak,
+    "MAE (log10 copies/mL)" = mae_log10,
+    "RMSE (log10 copies/mL)" = rmse_log10
+  ) |>
+  knitr::kable(digits = 3, caption = "Summary of Patient A and Patient B fits against Appendix A, Table 2.")
+
+ggplot() +
+  geom_line(data = sim_ab, aes(time, log10_viral_load), linewidth = 0.9, color = "#1f78b4") +
+  geom_point(data = obs_long, aes(day, obs_log10V), size = 2, color = "#e31a1c") +
+  facet_wrap(~patient) +
+  labs(
+    x = "Time (day)",
+    y = "log10 viral load (copies/mL)",
+    title = "Figure 4 -- Model trajectories vs. observed sputum viral load",
+    caption = "Replicates Figure 4 of Ghosh (2021) using Table 2 observations (red points)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Antiviral treatment efficacy (blocking infection vs. viral production)
+
+In Figures 6 and 7, Ghosh (2021) sets the five fitted parameters to the
+arithmetic average of Patient A and Patient B (`beta = 1.1533e-6`,
+`k1 = 253.5`, `p2 = 0.6104`, `p3 = 0.01865`, `mu3 = 0.9004`) and evaluates
+antiviral drugs that block infection ($\epsilon_1$) or block viral production
+($\epsilon_2$).
+
+```{r figure-6, fig.width = 7.5, fig.height = 3.8}
+mod_avg <- mod_a |>
+  ini(
+    lbeta = log((1.7505e-6 + 5.561e-7) / 2),
+    lk1 = log((379 + 128) / 2),
+    lp2 = log((0.2805 + 0.9403) / 2),
+    lp3 = log((0.0316 + 0.0057) / 2),
+    lmu3 = log((0.8108 + 0.99) / 2)
+  )
+
+ev_tx <- data.frame(
+  id = 1L,
+  time = seq(0, 30, by = 0.25),
+  evid = 0L,
+  amt = 0,
+  cmt = "virus"
+)
+
+eff_grid <- c(0, 0.3, 0.5, 0.7, 0.9)
+
+sim_eps1 <- do.call(rbind, lapply(eff_grid, function(e) {
+  rxode2::rxSolve(mod_avg |> ini(eps1 = e, eps2 = 0), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+    as.data.frame() |>
+    mutate(efficacy = factor(e), mechanism = "Block infection (eps1)")
+}))
+
+sim_eps2 <- do.call(rbind, lapply(eff_grid, function(e) {
+  rxode2::rxSolve(mod_avg |> ini(eps1 = 0, eps2 = e), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+    as.data.frame() |>
+    mutate(efficacy = factor(e), mechanism = "Block viral production (eps2)")
+}))
+
+sim_tx <- bind_rows(sim_eps1, sim_eps2)
+
+# Verify Ghosh (2021) primary antiviral conclusion: at 90% efficacy, blocking viral
+# production (eps2 = 0.9) reduces both peak viral load and duration above 1e4 copies/mL
+# more strongly than blocking infection (eps1 = 0.9).
+tx_summary <- sim_tx |>
+  group_by(mechanism, efficacy) |>
+  summarise(
+    peak_log10V = max(log10_viral_load),
+    days_gt_1e4 = sum(virus > 1e4) * 0.25,
+    .groups = "drop"
+  )
+
+p_e1_90 <- tx_summary$peak_log10V[tx_summary$mechanism == "Block infection (eps1)" & tx_summary$efficacy == "0.9"]
+p_e2_90 <- tx_summary$peak_log10V[tx_summary$mechanism == "Block viral production (eps2)" & tx_summary$efficacy == "0.9"]
+d_e1_90 <- tx_summary$days_gt_1e4[tx_summary$mechanism == "Block infection (eps1)" & tx_summary$efficacy == "0.9"]
+d_e2_90 <- tx_summary$days_gt_1e4[tx_summary$mechanism == "Block viral production (eps2)" & tx_summary$efficacy == "0.9"]
+stopifnot(length(p_e1_90) == 1L, length(p_e2_90) == 1L, p_e2_90 < p_e1_90, d_e2_90 < d_e1_90)
+
+ggplot(sim_tx, aes(time, log10_viral_load, color = efficacy)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~mechanism) +
+  labs(
+    x = "Time (day)",
+    y = "log10 viral load (copies/mL)",
+    color = "Efficacy",
+    title = "Figure 6 -- Antiviral blockade of infection (eps1) vs. viral production (eps2)",
+    caption = "Replicates Figure 6 of Ghosh (2021) using the Patient A/B average parameter set."
+  ) +
+  theme_bw()
+```
+
+## Figure 7 -- Vaccination (reduction of antibody activation delay $\tau$)
+
+Ghosh (2021) models full vaccination by setting the antibody activation delay
+$\tau = 0$ days (immediate adaptive humoral response upon infection), compared
+against delayed activation ($\tau = 3, 5, 7$ days).
+
+```{r figure-7, fig.width = 6.5, fig.height = 3.5}
+tau_grid <- c(7, 5, 3, 0)
+sim_vax <- do.call(rbind, lapply(tau_grid, function(tv) {
+  rxode2::rxSolve(mod_avg |> ini(tau_ab = tv), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+    as.data.frame() |>
+    mutate(tau_label = factor(paste0("tau = ", tv, " day"), levels = paste0("tau = ", tau_grid, " day")))
+}))
+
+vax_summary <- sim_vax |>
+  group_by(tau_label) |>
+  summarise(
+    peak_log10V = max(log10_viral_load),
+    days_gt_1e4 = sum(virus > 1e4) * 0.25,
+    .groups = "drop"
+  )
+
+stopifnot(
+  vax_summary$peak_log10V[vax_summary$tau_label == "tau = 0 day"] <
+    vax_summary$peak_log10V[vax_summary$tau_label == "tau = 7 day"],
+  vax_summary$days_gt_1e4[vax_summary$tau_label == "tau = 0 day"] <
+    vax_summary$days_gt_1e4[vax_summary$tau_label == "tau = 7 day"]
+)
+
+ggplot(sim_vax, aes(time, log10_viral_load, color = tau_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (day)",
+    y = "log10 viral load (copies/mL)",
+    color = "Antibody delay",
+    title = "Figure 7 -- Effect of vaccination (tau = 0) on viral load dynamics",
+    caption = "Replicates Figure 7 of Ghosh (2021) using the Patient A/B average parameter set."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Two-file structure:** Ghosh (2021) reports independent five-parameter
+  nonlinear least-squares fits to two individual COVID-19 patients (Patient A
+  and Patient B). Following nlmixr2lib conventions, each patient fit is
+  packaged in its own file (`Ghosh_2021_covid19_patientA_qsp.R` and
+  `Ghosh_2021_covid19_patientB_qsp.R`), while the Patient A/B average parameter
+  set used for sensitivity and intervention analyses (Figures 5-7) is formed
+  directly from the two models in this vignette.
+* **Deterministic formulation:** The paper fits the ODE system by unweighted
+  sum-of-squares optimization (`fminsearchbnd` in MATLAB) with no
+  between-subject variability (`omega`) and no estimated residual-error SD
+  (`sigma`). Both packaged models therefore omit random-effect and residual
+  error blocks.
+* **Parameter naming adjustments:** The paper's antibody production rate
+  $\eta$ is named `prod_ab` (`lprod_ab` in `ini()`) so it does not collide with
+  nlmixr2's `eta*` random-effect naming convention, and healthy-cell influx
+  $\Pi$ is named `pi_h` (`lpi_h` in `ini()`) to avoid shadowing the built-in
+  mathematical constant `pi`.
+* **Unit shorthand in Table 1:** Ghosh (2021) Table 1 prints `k1` (viral
+  production rate from infected cells) and `eta` (antibody production rate from
+  B cells) with unit `day^-1` rather than explicit per-cell stoichiometry
+  (`copies/(cell*day)` and `molecules/(cell*day)`), and assigns cytokine state
+  $C$ units of `cells/mL` in "Numerical Simulation". The packaged labels retain
+  Table 1's printed units so they match the source verbatim, and the
+  dimensional-analysis table above documents the implicit stoichiometry.
+* **Minor typographical error in Equilibria section:** In the printed
+  expression for the coexistence equilibrium $E_3$, the denominator of $R_1$
+  contains $\mu_5$ as its final term where setting $dI/dt = 0$ yields $\mu_2$.
+  This affects only the closed-form $E_3$ display equation in the paper and has
+  no effect on the ODE system (Eq. 1 / Eq. 6), $R_0$, or any simulation.
+* **Errata check:** No correction notice or erratum was present in the
+  PMC8506088.1 JATS full-text record (verified 2026-12-25).

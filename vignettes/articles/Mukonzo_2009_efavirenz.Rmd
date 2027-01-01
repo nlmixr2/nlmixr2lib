@@ -60,10 +60,10 @@ comment. The table below collects the entries in one place for review.
 | `lq` (Q/F) | 13.7 L/h | Table 3, Q/F row (95% CI 6.1, 21.3) |
 | `ld` (zero-order duration D) | 1.07 h | Table 3, D row (95% CI 0.758, 1.38) |
 | `lfdepot` (Frel at wild-type ABCB1) | 1 (fixed) | Table 3, Frel = 1 FIX |
-| `e_2b6_6_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*6) | -0.209 | Table 3, Effect of CYP2B6\*6 row (95% CI -0.386, -0.032) |
-| `e_2b6_11_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*11) | -0.199 | Table 3, Effect of CYP2B6\*11 row (95% CI -0.329, -0.0691) |
-| `e_rs3842_fdepot` (multiplicative shift in Frel for ABCB1 rs3842 carriers) | 0.257 | Table 3, Effect of ABCB1 (rs 3842) row (95% CI 0.0873, 0.427) |
-| `e_sexf_vp` (multiplier on Vp/F for female vs male) | 2.08 | Table 3, Effect of sex row (95% CI 1.64, 2.52) |
+| `cov_2b6_6_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*6) | -0.209 | Table 3, Effect of CYP2B6\*6 row (95% CI -0.386, -0.032) |
+| `cov_2b6_11_cl` (multiplicative shift in CL/F for homozygous CYP2B6\*11) | -0.199 | Table 3, Effect of CYP2B6\*11 row (95% CI -0.329, -0.0691) |
+| `cov_rs3842_fdepot` (multiplicative shift in Frel for ABCB1 rs3842 carriers) | 0.257 | Table 3, Effect of ABCB1 (rs 3842) row (95% CI 0.0873, 0.427) |
+| `cov_sexf_vp` (multiplier on Vp/F for female vs male) | 2.08 | Table 3, Effect of sex row (95% CI 1.64, 2.52) |
 | IIV CL/F (omega^2 = log(1 + 0.140^2) = 0.019410) | 14.0% CV | Table 3, omega(CL) row (95% CI 2.8, 25.2) |
 | IIV Vc/F (omega^2 = log(1 + 0.995^2) = 0.688147) | 99.5% CV | Table 3, omega(Vc) row (95% CI 49.4, 132) |
 | IIV Vp/F (omega^2 = log(1 + 0.279^2) = 0.074960) | 27.9% CV | Table 3, omega(Vp) row (95% CI 14.8, 36.7) |

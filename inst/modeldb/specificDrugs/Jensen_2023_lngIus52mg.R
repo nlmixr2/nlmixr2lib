@@ -164,8 +164,8 @@ Jensen_2023_lngIus52mg <- function() {
     # 68 kg for both apparent clearance and SHBG baseline. NONMEM:
     # CO1 = (WT/68)^THETA(13); CO2 = (WT/68)^THETA(14).
     # ------------------------------------------------------------------
-    e_wt_cl          <- 0.728    ; label("Body-weight power exponent on apparent clearance of LNG (WT / 68 kg)^e_wt_cl; THETA(13) in Jensen 2023 Supp Appendix (unitless)")           # Supp Appendix $THETA TH13 = 0.728
-    e_wt_rbase_shbg  <- -0.987   ; label("Body-weight power exponent on SHBG baseline (WT / 68 kg)^e_wt_rbase_shbg; THETA(14) in Jensen 2023 Supp Appendix (unitless)")               # Supp Appendix $THETA TH14 = -0.987
+    cov_wt_cl          <- 0.728    ; label("Body-weight power exponent on apparent clearance of LNG (WT / 68 kg)^cov_wt_cl; THETA(13) in Jensen 2023 Supp Appendix (unitless)")           # Supp Appendix $THETA TH13 = 0.728
+    cov_wt_rbase_shbg  <- -0.987   ; label("Body-weight power exponent on SHBG baseline (WT / 68 kg)^cov_wt_rbase_shbg; THETA(14) in Jensen 2023 Supp Appendix (unitless)")               # Supp Appendix $THETA TH14 = -0.987
 
     # ------------------------------------------------------------------
     # Inter-individual variability. NONMEM $OMEGA BLOCK(2) reports
@@ -221,7 +221,7 @@ Jensen_2023_lngIus52mg <- function() {
 
     # LNG disposition individual parameters.
     vc <- exp(lvc)
-    cl <- exp(lcl + e_wt_cl * log(WT / wtRef) + etalcl)
+    cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + etalcl)
     vp <- exp(lvp)
     q  <- exp(lq)
     k20 <- cl / vc
@@ -231,7 +231,7 @@ Jensen_2023_lngIus52mg <- function() {
     # SHBG parameters.
     tau       <- exp(ltau)
     ri        <- exp(lri)
-    rbase_shbg <- exp(lrbase_shbg + e_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
+    rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg <- exp(lkout_shbg)
     kin_shbg  <- rbase_shbg * kout_shbg
 

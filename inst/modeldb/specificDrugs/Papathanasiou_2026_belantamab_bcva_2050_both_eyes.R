@@ -6,7 +6,7 @@ Papathanasiou_2026_belantamab_bcva_2050_both_eyes <- function() {
     "mafodotin, bortezomib and dexamethasone; fitted to the BVd arm of",
     "DREAMM-7 (n = 242, 2.5 mg/kg Q3W) (Papathanasiou 2026).",
     "logit(prob_bcva_2050_both_eyes) = logite0 +",
-    "e_bcva_logmar_better_eye_logit * BCVA_LOGMAR_BETTER_EYE. No",
+    "cov_bcva_logmar_better_eye_logit * BCVA_LOGMAR_BETTER_EYE. No",
     "exposure measure was retained. Supplementary Table 7 prints only",
     "the odds ratio (5.02 per logMAR unit; no delta is listed for",
     "BCVA, so the default Delta = 1 applies). The intercept is the",
@@ -70,7 +70,7 @@ Papathanasiou_2026_belantamab_bcva_2050_both_eyes <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- log(0.379 / (1 - 0.379)); label("Logit of the probability with every covariate at zero (unitless)") # back-solved from Table 2 'BCVA worsening in both eyes to 20/50 or worse' 37.9% at better-eye BCVA = 0 logMAR (the same at both doses because the model has no exposure term); not printed
-    e_bcva_logmar_better_eye_logit <- log(5.02); label("Log-odds change per logMAR unit of baseline better-eye BCVA (unitless)") # Supplementary Table 7 'Probability of worsening of BCVA in both eyes to 20/50 or worse' 'Baseline BCVA (best eye)' OR 5.02 (2.21, 12.8) per logMAR unit (Delta = 1 default)
+    cov_bcva_logmar_better_eye_logit <- log(5.02); label("Log-odds change per logMAR unit of baseline better-eye BCVA (unitless)") # Supplementary Table 7 'Probability of worsening of BCVA in both eyes to 20/50 or worse' 'Baseline BCVA (best eye)' OR 5.02 (2.21, 12.8) per logMAR unit (Delta = 1 default)
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -79,7 +79,7 @@ Papathanasiou_2026_belantamab_bcva_2050_both_eyes <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_bcva_logmar_better_eye_logit * BCVA_LOGMAR_BETTER_EYE
+      cov_bcva_logmar_better_eye_logit * BCVA_LOGMAR_BETTER_EYE
     prob_bcva_2050_both_eyes <- expit(logit_p)
     prob_bcva_2050_both_eyes ~ add(addSd_prob_bcva_2050_both_eyes)
   })

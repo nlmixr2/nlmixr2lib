@@ -90,13 +90,13 @@ and `Centanni_2024_vincristine_mipd.R`. The table below collects them.
 |----------------------|-------|-----------------|
 | `lcl` (estimation model) | log(45.2) L/h at 70 kg | Table 2 CL |
 | `lcl` (`_mipd`) | log(42.3) L/h at 70 kg | Results 'Pharmacokinetic Model' (90% group) |
-| `e_cyp3a5_expr_cl` (`_mipd`) | 1.87, fixed | Methods 'Approximation of Non-estimated Factors' (79.1 / 42.3) |
+| `cov_cyp3a5_expr_cl` (`_mipd`) | 1.87, fixed | Methods 'Approximation of Non-estimated Factors' (79.1 / 42.3) |
 | `lvc` | log(23.3) L | Table 2 Vc |
 | `lq` | log(114) L/h | Table 2 Q |
 | `lvp` | log(576) L | Table 2 Vp |
 | `ltlag` | log(0.058) h | Table 2 LAGT (infusion only) |
 | `tinf_mult` | 1.30 | Table 2 INFT |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), 70 kg | Methods 'Pharmacokinetic Model'; Table 2 footnote a |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), 70 kg | Methods 'Pharmacokinetic Model'; Table 2 footnote a |
 | `etalcl` (estimation model) | 0.4617 (76.6%) | Table 2 IIV CL |
 | `etalcl` (`_mipd`) | 0.0992 (32.3%) | Results 'Pharmacokinetic Model' |
 | `etalcl_oc1`-`etalcl_oc5` (`_mipd`) | 0.1238 (36.3%) | Results 'Pharmacokinetic Model' |

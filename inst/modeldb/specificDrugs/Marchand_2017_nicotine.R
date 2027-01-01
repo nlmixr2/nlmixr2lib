@@ -176,18 +176,18 @@ Marchand_2017_nicotine <- function() {
 
     # Covariate effects. Every coefficient below is on the log scale exactly as
     # Table 3 reports it; the corresponding closed forms are Table 4.
-    e_cyp2a6_cl <- 0.322; label("Power exponent on (CYP2A6 / 29.2) for Cl/F (unitless)") # Table 3 dCldCYP2A6: 0.322, RSE 1.6
-    e_sexf_cl <- 0.235; label("Log-scale shift in Cl/F for female subjects (unitless)") # Table 3 dCldSEX (female): 0.235, RSE 1.6
-    e_dose_nicotine_mg_frel <- -0.573; label("Power exponent on (DOSE_NICOTINE_MG / 0.5) for Frel (unitless)") # Table 3 dFreldDOSE: -0.573, RSE 1.6
-    e_wt_frel <- -0.715; label("Power exponent on (WT / 69.1) for Frel (unitless)") # Table 3 dFreldWT: -0.715, RSE 1.6
-    e_form_nicotine_cc_frel <- 0.0189; label("Log-scale shift in Frel for conventional cigarette versus THS (unitless)") # Table 3 dFreld-CC: 0.0189, RSE 1.6
-    e_form_nicotine_nns_frel <- -1.42; label("Log-scale shift in Frel for nicotine nasal spray versus THS (unitless)") # Table 3 dFreld-NNS: -1.42, RSE 1.5
-    e_form_nicotine_gum_frel <- -0.489; label("Log-scale shift in Frel for nicotine gum versus THS (unitless)") # Table 3 dFreld-GUM: -0.489, RSE 1.6
-    e_form_nicotine_menthol_vc <- 0.0912; label("Log-scale shift in V1/F for mentholated variants (unitless)") # Table 3 dVdMENTH: 0.0912, RSE 1.6
-    e_cyp2a6_rbase <- -0.401; label("Power exponent on (CYP2A6 / 29.2) for C0 (unitless)") # Table 3 dC0dCYP2A6: -0.401, RSE 1.6
-    e_race_black_rbase <- 0.408; label("Log-scale shift in C0 for Black subjects (unitless)") # Table 3 dC0dBLACK: 0.408, RSE 1.6
-    e_form_nicotine_menthol_d1 <- 0.0530; label("Log-scale shift in Tdur for mentholated variants (unitless)") # Table 3 dTdurdMENTH: 0.0530, RSE 1.6
-    e_form_nicotine_gum_d1 <- 2.14; label("Log-scale shift in Tdur for nicotine gum (unitless)") # Table 3 dTdurd-GUM: 2.14, RSE 1.2
+    cov_cyp2a6_cl <- 0.322; label("Power exponent on (CYP2A6 / 29.2) for Cl/F (unitless)") # Table 3 dCldCYP2A6: 0.322, RSE 1.6
+    cov_sexf_cl <- 0.235; label("Log-scale shift in Cl/F for female subjects (unitless)") # Table 3 dCldSEX (female): 0.235, RSE 1.6
+    cov_dose_nicotine_mg_frel <- -0.573; label("Power exponent on (DOSE_NICOTINE_MG / 0.5) for Frel (unitless)") # Table 3 dFreldDOSE: -0.573, RSE 1.6
+    cov_wt_frel <- -0.715; label("Power exponent on (WT / 69.1) for Frel (unitless)") # Table 3 dFreldWT: -0.715, RSE 1.6
+    cov_form_nicotine_cc_frel <- 0.0189; label("Log-scale shift in Frel for conventional cigarette versus THS (unitless)") # Table 3 dFreld-CC: 0.0189, RSE 1.6
+    cov_form_nicotine_nns_frel <- -1.42; label("Log-scale shift in Frel for nicotine nasal spray versus THS (unitless)") # Table 3 dFreld-NNS: -1.42, RSE 1.5
+    cov_form_nicotine_gum_frel <- -0.489; label("Log-scale shift in Frel for nicotine gum versus THS (unitless)") # Table 3 dFreld-GUM: -0.489, RSE 1.6
+    cov_form_nicotine_menthol_vc <- 0.0912; label("Log-scale shift in V1/F for mentholated variants (unitless)") # Table 3 dVdMENTH: 0.0912, RSE 1.6
+    cov_cyp2a6_rbase <- -0.401; label("Power exponent on (CYP2A6 / 29.2) for C0 (unitless)") # Table 3 dC0dCYP2A6: -0.401, RSE 1.6
+    cov_race_black_rbase <- 0.408; label("Log-scale shift in C0 for Black subjects (unitless)") # Table 3 dC0dBLACK: 0.408, RSE 1.6
+    cov_form_nicotine_menthol_d1 <- 0.0530; label("Log-scale shift in Tdur for mentholated variants (unitless)") # Table 3 dTdurdMENTH: 0.0530, RSE 1.6
+    cov_form_nicotine_gum_d1 <- 2.14; label("Log-scale shift in Tdur for nicotine gum (unitless)") # Table 3 dTdurd-GUM: 2.14, RSE 1.2
 
     # Inter-individual variability. Table 3 reports the log-scale variance in
     # its 'Variance' column and a companion 'IIV' column that is its square
@@ -220,18 +220,18 @@ Marchand_2017_nicotine <- function() {
     dose_ref <- 0.5 # mg nicotine ISO yield of THS
 
     # 1. Individual parameters
-    vc <- exp(lvc + etalvc) * exp(e_form_nicotine_menthol_vc * FORM_NICOTINE_MENTHOL)
-    cl <- exp(lcl + etalcl) * (CYP2A6 / cyp2a6_ref)^e_cyp2a6_cl * exp(e_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * exp(cov_form_nicotine_menthol_vc * FORM_NICOTINE_MENTHOL)
+    cl <- exp(lcl + etalcl) * (CYP2A6 / cyp2a6_ref)^cov_cyp2a6_cl * exp(cov_sexf_cl * SEXF)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     d1 <- exp(ld1 + etald1) *
       exp(
-        e_form_nicotine_menthol_d1 * FORM_NICOTINE_MENTHOL +
-          e_form_nicotine_gum_d1 * FORM_NICOTINE_GUM
+        cov_form_nicotine_menthol_d1 * FORM_NICOTINE_MENTHOL +
+          cov_form_nicotine_gum_d1 * FORM_NICOTINE_GUM
       )
     rbase <- exp(lrbase + etalrbase) *
-      (CYP2A6 / cyp2a6_ref)^e_cyp2a6_rbase *
-      exp(e_race_black_rbase * RACE_BLACK)
+      (CYP2A6 / cyp2a6_ref)^cov_cyp2a6_rbase *
+      exp(cov_race_black_rbase * RACE_BLACK)
 
     # Relative bioavailability. THS is the reference product with Frel fixed to
     # 1 and, per Table 3, carries no random effect: the single shared Frel
@@ -240,13 +240,13 @@ Marchand_2017_nicotine <- function() {
     nonths <- FORM_NICOTINE_CC + FORM_NICOTINE_NNS + FORM_NICOTINE_GUM
     frel <- exp(
       lfrel +
-        e_form_nicotine_cc_frel * FORM_NICOTINE_CC +
-        e_form_nicotine_nns_frel * FORM_NICOTINE_NNS +
-        e_form_nicotine_gum_frel * FORM_NICOTINE_GUM +
+        cov_form_nicotine_cc_frel * FORM_NICOTINE_CC +
+        cov_form_nicotine_nns_frel * FORM_NICOTINE_NNS +
+        cov_form_nicotine_gum_frel * FORM_NICOTINE_GUM +
         etalfrel * nonths
     ) *
-      (DOSE_NICOTINE_MG / dose_ref)^e_dose_nicotine_mg_frel *
-      (WT / wt_ref)^e_wt_frel
+      (DOSE_NICOTINE_MG / dose_ref)^cov_dose_nicotine_mg_frel *
+      (WT / wt_ref)^cov_wt_frel
 
     # 2. Micro-constants, and the macroscopic terminal rate constant that drives
     # the background sub-model. Marchand 2017 Fig. 2 derives beta from the

@@ -78,12 +78,12 @@ Barrett_2015_nitroprusside <- function() {
     # Effect-compartment kinetics (Table 2 'Model' column; Equations 3-4).
     lcl <- log(3.12); label("Effect-compartment clearance for a 70 kg subject (L/h)") # Table 2 'CL (L/h/70 kg)' Model = 3.12 (bootstrap 3.13, RSE 9.6%)
     lvc <- fixed(log(1)); label("Effect-compartment volume for a 70 kg subject (L)") # Table 2 'V (L/70 kg)' = 1 (FIXED); Methods 'nominal volume of distribution (V) of 1 L/70 kg'
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Equation 3 exponent 0.75, theory-based allometry
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Equation 4 linear (WT/70), theory-based allometry
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Equation 3 exponent 0.75, theory-based allometry
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Equation 4 linear (WT/70), theory-based allometry
 
     # Baseline MAP (Equations 2 and 5).
     lrbase <- log(76); label("Baseline MAP S0 at the reference age of 11.33 years (mmHg)") # Table 2 'S0 (mm Hg)' Model = 76 (RSE 1.0%)
-    e_age_rbase <- 0.0333; label("Power exponent of (AGE/11.33) on baseline MAP (unitless)") # Table 2 'Power of age on S0' Model = 0.0333 (Equation 5 prints 0.0338)
+    cov_age_rbase <- 0.0333; label("Power exponent of (AGE/11.33) on baseline MAP (unitless)") # Table 2 'Power of age on S0' Model = 0.0333 (Equation 5 prints 0.0338)
 
     # Inhibitory sigmoid Emax (Equation 1).
     # Emax is estimated as a logit-transformed fraction of the baseline (Methods
@@ -114,8 +114,8 @@ Barrett_2015_nitroprusside <- function() {
   model({
     # Effect-compartment clearance and volume with theory-based allometry
     # (Equations 3-4), reference 70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot_kpd) <- -kel * depot_kpd
@@ -124,7 +124,7 @@ Barrett_2015_nitroprusside <- function() {
     Ce <- depot_kpd / vc
 
     # Baseline MAP: power of post-natal age, reference 11.33 years (Equation 5).
-    rbase <- exp(lrbase + etalrbase) * (AGE / 11.33)^e_age_rbase
+    rbase <- exp(lrbase + etalrbase) * (AGE / 11.33)^cov_age_rbase
 
     # Emax as a fraction of the subject's baseline, logit-transformed so the
     # random effect keeps it between 0 and the baseline (Methods 'PD model';

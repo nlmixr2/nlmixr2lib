@@ -77,9 +77,9 @@ as the final model.
 | `lvc` (theta 3) | 19.53 L | Supp. Table 3, V1 row: `19.53 (3.83) [12.03, 27.03]` |
 | `lq` (theta 4) | 0.70 L/h | Supp. Table 3, Q row: `0.70 (0.05) [0.60, 0.81]` |
 | `lvp` (theta 5) | 3.56 L | Supp. Table 3, V2 row: `3.56 (2.34) [-1.03, 8.15]` |
-| `e_crcl_cl` (theta 2) | 0.67 | Supp. Table 3, unlabelled CrCl row: `0.67 (0.04) [0.60, 0.75]` |
-| `e_wt_cl_q` | 0.75 (fixed) | Supp. Table 4, all 14 candidate rows: `CLi = Clpop (wt/70)0.75`, `Qi = Qpop (wt/70)0.75`. See Assumptions below for the main-text `0.74`. |
-| `e_wt_vc_vp` | 1 (fixed) | Supp. Table 4, all candidate rows: `V1i = V1pop (wt/70)1`, `V2i = V2pop (wt/70)1`; main-text equation block agrees |
+| `cov_crcl_cl` (theta 2) | 0.67 | Supp. Table 3, unlabelled CrCl row: `0.67 (0.04) [0.60, 0.75]` |
+| `cov_wt_cl_q` | 0.75 (fixed) | Supp. Table 4, all 14 candidate rows: `CLi = Clpop (wt/70)0.75`, `Qi = Qpop (wt/70)0.75`. See Assumptions below for the main-text `0.74`. |
+| `cov_wt_vc_vp` | 1 (fixed) | Supp. Table 4, all candidate rows: `V1i = V1pop (wt/70)1`, `V2i = V2pop (wt/70)1`; main-text equation block agrees |
 | `etalcl` | 0.1415864 | Supp. Table 3, CL (%CV) row: `39 (8) [24, 54]`; omega^2 = log(CV^2 + 1) |
 | `etalvc` | 0.0392207 | Supp. Table 3, V1 (%CV) row: `20 (2) [-23, 64]` |
 | `etalvp` | 0.4946962 | Supp. Table 3, V2 (%CV) row: `80 (108) [-131, 202]` |

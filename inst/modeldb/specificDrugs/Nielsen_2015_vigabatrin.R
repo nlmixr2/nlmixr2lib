@@ -41,7 +41,7 @@ Nielsen_2015_vigabatrin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject. Enters the log baseline seizure rate as",
-        "e_age_rbase * (log(AGE) - log(24)), i.e. a power model on age centred at the pooled median",
+        "cov_age_rbase * (log(AGE) - log(24)), i.e. a power model on age centred at the pooled median",
         "of 24 years (Nielsen 2015 Table 2; Equation 10b). The coefficient is negative, so younger",
         "patients have a HIGHER baseline seizure rate -- the paper's 'Baseline seizure rate increased",
         "with decreasing age'. Age replaced the three per-study shifts on lambda during covariate",
@@ -57,7 +57,7 @@ Nielsen_2015_vigabatrin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline weight). Sole covariate on normalized dosage:",
-        "dosenorm = DOSE_VGB_MGD * (WT/60)^e_wt_dosenorm with e_wt_dosenorm = -0.608 and a 60 kg",
+        "dosenorm = DOSE_VGB_MGD * (WT/60)^cov_wt_dosenorm with cov_wt_dosenorm = -0.608 and a 60 kg",
         "reference (Nielsen 2015 Equation 10e). Creatinine clearance was also tested on normalized",
         "dosage but was small and imprecisely estimated and was dropped (Results, Covariate Model);",
         "the paper attributes this to body size being the dominant determinant of glomerular",
@@ -89,9 +89,9 @@ Nielsen_2015_vigabatrin <- function() {
       type = "binary",
       reference_category = "0 (the pooled adult studies 24 and 25 are the reference)",
       notes = paste(
-        "Time-fixed per subject. Shifts BOTH the log overdispersion (e_study_118_ovdp) and the",
-        "asymptotic time effect (e_study_118_astime), and scales the baseline-rate IIV SD",
-        "(e_study_118_sd_rbase). n = 125; placebo or vigabatrin 20/60/100 mg/kg/day (Table 1).",
+        "Time-fixed per subject. Shifts BOTH the log overdispersion (cov_study_118_ovdp) and the",
+        "asymptotic time effect (cov_study_118_astime), and scales the baseline-rate IIV SD",
+        "(cov_study_118_sd_rbase). n = 125; placebo or vigabatrin 20/60/100 mg/kg/day (Table 1).",
         "Study 118 is the study whose AS shift moved when active-treatment data were added and whose",
         "maximum time effect is SMALLER than adults' -- the paper flags this as unexplained",
         "(Results, Vigabatrin Treatment Effects; Discussion)."
@@ -104,8 +104,8 @@ Nielsen_2015_vigabatrin <- function() {
       type = "binary",
       reference_category = "0 (the pooled adult studies 24 and 25 are the reference)",
       notes = paste(
-        "Time-fixed per subject. Shifts the log overdispersion (e_study_192_ovdp) and the asymptotic",
-        "time effect (e_study_192_astime), and scales the baseline-rate IIV SD (e_study_192_sd_rbase).",
+        "Time-fixed per subject. Shifts the log overdispersion (cov_study_192_ovdp) and the asymptotic",
+        "time effect (cov_study_192_astime), and scales the baseline-rate IIV SD (cov_study_192_sd_rbase).",
         "n = 55; placebo or weight-banded vigabatrin 0.5-4 g/day (Table 1). Study 192's placebo arm is",
         "the one group whose observed seizure rate fell outside the final model's 90% prediction",
         "interval in the VPC (Results, Model Diagnostics; Figure 2)."
@@ -118,8 +118,8 @@ Nielsen_2015_vigabatrin <- function() {
       type = "binary",
       reference_category = "0 (the pooled adult studies 24 and 25 are the reference)",
       notes = paste(
-        "Time-fixed per subject. Shifts the log overdispersion (e_study_221_ovdp) and the asymptotic",
-        "time effect (e_study_221_astime), and scales the baseline-rate IIV SD (e_study_221_sd_rbase).",
+        "Time-fixed per subject. Shifts the log overdispersion (cov_study_221_ovdp) and the asymptotic",
+        "time effect (cov_study_221_astime), and scales the baseline-rate IIV SD (cov_study_221_sd_rbase).",
         "n = 85; placebo or weight-banded vigabatrin 0.5-4 g/day (Table 1)."
       ),
       source_name = "ST221"
@@ -210,7 +210,7 @@ Nielsen_2015_vigabatrin <- function() {
     # matching the paper's 'typical predicted mean daily baseline seizure rate ... was 0.343
     # for a 24-year-old patient' (Results, Covariate Model).
 
-    e_age_rbase <- -0.4180
+    cov_age_rbase <- -0.4180
     label("Coefficient on (log(AGE) - log(24)) for the log baseline seizure rate (unitless)")
     # Table 3 'Age on LN lambda' = -0.4180 (SE 0.0592). Negative, so baseline seizure rate
     # increases with DECREASING age (Abstract; Discussion).
@@ -221,15 +221,15 @@ Nielsen_2015_vigabatrin <- function() {
     label("Typical log negative-binomial overdispersion for the adult studies (unitless)")
     # Table 3 'LN OVDP - Adults' = 0.0924 (SE 0.0195)
 
-    e_study_118_ovdp <- -0.6710
+    cov_study_118_ovdp <- -0.6710
     label("Shift on log overdispersion for pediatric Study 118 (unitless)")
     # Table 3 'D LN OVDP - Study 118' = -0.6710 (SE 0.0412)
 
-    e_study_192_ovdp <- -0.9400
+    cov_study_192_ovdp <- -0.9400
     label("Shift on log overdispersion for pediatric Study 192 (unitless)")
     # Table 3 'D LN OVDP - Study 192' = -0.9400 (SE 0.0743)
 
-    e_study_221_ovdp <- -1.4200
+    cov_study_221_ovdp <- -1.4200
     label("Shift on log overdispersion for pediatric Study 221 (unitless)")
     # Table 3 'D LN OVDP - Study 221' = -1.4200 (SE 0.0730)
 
@@ -238,16 +238,16 @@ Nielsen_2015_vigabatrin <- function() {
     label("Asymptotic maximum time effect on log seizure rate, adult reference; log fractional change (unitless)")
     # Table 3 'AS - Adults' = -0.1560 (SE 0.2430)
 
-    e_study_118_astime <- 0.1200
+    cov_study_118_astime <- 0.1200
     label("Shift on the asymptotic time effect for pediatric Study 118 (unitless)")
     # Table 3 'D AS - Study 118' = 0.1200 (SE 0.4060). Positive: Study 118 has a SMALLER
     # maximum decrease in seizure rate from time effects than adults (Discussion).
 
-    e_study_192_astime <- -0.5840
+    cov_study_192_astime <- -0.5840
     label("Shift on the asymptotic time effect for pediatric Study 192 (unitless)")
     # Table 3 'D AS - Study 192' = -0.5840 (SE 0.3780)
 
-    e_study_221_astime <- -0.3740
+    cov_study_221_astime <- -0.3740
     label("Shift on the asymptotic time effect for pediatric Study 221 (unitless)")
     # Table 3 'D AS - Study 221' = -0.3740 (SE 0.3640)
 
@@ -271,7 +271,7 @@ Nielsen_2015_vigabatrin <- function() {
     # Table 3 'LN b' = -0.1220 (SE 0.1180); exp(-0.122) = 0.8851
 
     # -- Normalized dosage (Equation 10e) ------------------------------
-    e_wt_dosenorm <- -0.6080
+    cov_wt_dosenorm <- -0.6080
     label("Power exponent on (WT/60) for normalized dosage (unitless)")
     # Table 3 'WT on DNORM' = -0.6080 (SE 0.1740). The printed Equation 10e drops the minus
     # sign; the NEGATIVE exponent from Table 3 is the one that reproduces the paper's own
@@ -295,15 +295,15 @@ Nielsen_2015_vigabatrin <- function() {
     label("Log SD of the baseline log-rate random effect, adult reference (unitless)")
     # Table 3 'LN v - lambda - Adults' = -0.3190 (SE 0.0552); SD = exp(-0.319) = 0.7269
 
-    e_study_118_sd_rbase <- 0.5860
+    cov_study_118_sd_rbase <- 0.5860
     label("Shift on the log SD of the baseline log-rate random effect for Study 118 (unitless)")
     # Table 3 'D LN v - lambda - Study 118' = 0.5860 (SE 0.0867)
 
-    e_study_192_sd_rbase <- 0.8860
+    cov_study_192_sd_rbase <- 0.8860
     label("Shift on the log SD of the baseline log-rate random effect for Study 192 (unitless)")
     # Table 3 'D LN v - lambda - Study 192' = 0.8860 (SE 0.1220)
 
-    e_study_221_sd_rbase <- 0.3580
+    cov_study_221_sd_rbase <- 0.3580
     label("Shift on the log SD of the baseline log-rate random effect for Study 221 (unitless)")
     # Table 3 'D LN v - lambda - Study 221' = 0.3580 (SE 0.0989)
 
@@ -340,9 +340,9 @@ Nielsen_2015_vigabatrin <- function() {
     # -- Baseline daily seizure rate (Equations 9, 10b) ----------------
     # Study-dependent SD of the baseline-rate random effect.
     sd_rbase <- exp(lsd_rbase +
-                      e_study_118_sd_rbase * STUDY_118 +
-                      e_study_192_sd_rbase * STUDY_192 +
-                      e_study_221_sd_rbase * STUDY_221)
+                      cov_study_118_sd_rbase * STUDY_118 +
+                      cov_study_192_sd_rbase * STUDY_192 +
+                      cov_study_221_sd_rbase * STUDY_221)
     eta_rbase <- etalrbase * sd_rbase
 
     # Box-Cox transform of the baseline-rate random effect (Equation 9),
@@ -351,13 +351,13 @@ Nielsen_2015_vigabatrin <- function() {
     eta_rbase_bc <- (exp(eta_rbase)^boxcox_baseline_rate - 1) / boxcox_baseline_rate
     eta_rbase_eff <- (1 - peds) * eta_rbase_bc + peds * eta_rbase
 
-    rbase <- exp(lrbase + e_age_rbase * (log(AGE) - log(24)) + eta_rbase_eff)
+    rbase <- exp(lrbase + cov_age_rbase * (log(AGE) - log(24)) + eta_rbase_eff)
 
     # -- Non-drug time effect (Equations 10c, 10d) ---------------------
     astime_i <- astime +
-      e_study_118_astime * STUDY_118 +
-      e_study_192_astime * STUDY_192 +
-      e_study_221_astime * STUDY_221 +
+      cov_study_118_astime * STUDY_118 +
+      cov_study_192_astime * STUDY_192 +
+      cov_study_221_astime * STUDY_221 +
       etaastime
     ktime <- exp(lktime)
 
@@ -374,7 +374,7 @@ Nielsen_2015_vigabatrin <- function() {
     # dosenorm is the paper's DNORM: the actual total daily dosage rescaled
     # to a 60-kg-equivalent exposure surrogate. On placebo and during the
     # baseline run-in DOSE_VGB_MGD is 0, so dosenorm is 0 and fdrug is 1.
-    dosenorm <- DOSE_VGB_MGD * (WT / 60)^e_wt_dosenorm
+    dosenorm <- DOSE_VGB_MGD * (WT / 60)^cov_wt_dosenorm
     dscaled <- dosenorm / 3000
     aquad <- exp(laquad)
     blin <- exp(lblin + etalblin)
@@ -383,9 +383,9 @@ Nielsen_2015_vigabatrin <- function() {
     # -- Mean seizure rate and overdispersion (Equations 1, 10a) -------
     lambda <- rbase * ftime * fdrug
     ovdp <- exp(lovdp +
-                  e_study_118_ovdp * STUDY_118 +
-                  e_study_192_ovdp * STUDY_192 +
-                  e_study_221_ovdp * STUDY_221)
+                  cov_study_118_ovdp * STUDY_118 +
+                  cov_study_192_ovdp * STUDY_192 +
+                  cov_study_221_ovdp * STUDY_221)
 
     # -- Observation ----------------------------------------------------
     # The source likelihood is negative-binomial with mean lambda and

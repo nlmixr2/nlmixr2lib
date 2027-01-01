@@ -11,7 +11,7 @@ description: Binary indicator of perinatal asphyxia at birth defined by a 5-minu
   experienced perinatal asphyxia relative to those who did not.
 reference_category: '0 (no perinatal asphyxia; 5-minute Apgar >= 5). Effect form in
   Grasela 1985 is a linear-deviation increment on the volume of distribution: `V =
-  V_typical * (1 + e_asphyxia_vc * ASPHYXIA)` with `e_asphyxia_vc = 0.13` (+13% V
+  V_typical * (1 + cov_asphyxia_vc * ASPHYXIA)` with `cov_asphyxia_vc = 0.13` (+13% V
   in subjects with 5-minute Apgar < 5; p < 0.05).'
 example_models: Grasela_1985_phenobarbital.R
 notes: Distinct from the continuous Apgar score itself (which has not been registered

@@ -1,0 +1,34 @@
+names:
+- PHASE_ANGLE
+type: continuous
+scope: general
+units: deg
+description: 'Bio-impedance phase angle in degrees: the arc tangent of the ratio of
+  reactance to resistance, arctan(Xc / R), measured by whole-body bio-impedance analysis
+  (single-frequency BIA, conventionally at 50 kHz) or bio-impedance spectroscopy (BIS).
+  It reflects cellular characteristics, including membrane capacitance, integrity
+  and permeability, body cell mass, hydration, and the ratio of extracellular to intracellular
+  fluid. Adult values typically lie between about 3 and 8 degrees; lower values indicate
+  poorer cell integrity or nutritional status. Time-fixed at the measurement visit
+  unless the source paper states otherwise.'
+source_aliases:
+- alias: PA
+  note: '`PA` -- symbol used in the text and tables of Francke 2022 (Eur J Clin Pharmacol,
+    doi:10.1007/s00228-022-03323-0).'
+- alias: FH
+  note: '`FH` -- NONMEM `$INPUT` column in the Francke 2022 Supplementary Data S1 control
+    stream (Dutch ''fasehoek'', phase angle).'
+example_models:
+- Francke_2022_tacrolimus.R
+notes: 'Reference: used with median-centred power scaling `(PHASE_ANGLE / ref)^exponent`.
+  Reference values observed: 4.8 degrees (Francke 2022, median of 46 adult kidney
+  transplant recipients measured by BIS with the Fresenius Body Composition Monitor
+  within 24 h before to 3 days after transplantation; IQR 4.1-5.3, range 3.0-6.9).
+  Phase angle is the same quantity whether measured by BIA or BIS, so the device and
+  measurement frequency are recorded in the per-model `covariateData[[PHASE_ANGLE]]$notes`
+  rather than in the name. Distinct from the body-composition masses a BIS device
+  reports alongside it (lean tissue mass, adipose tissue mass, over-hydration), which
+  are separate covariates. The abbreviation `PA` is avoided because it collides with
+  pulmonary artery, physical activity and prothrombin activity.'
+gloss: canonical for bio-impedance phase angle (degrees)
+section: Demographics

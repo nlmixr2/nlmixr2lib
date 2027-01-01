@@ -66,9 +66,9 @@ Luu_2017_nusinersen <- function() {
 
     # ---- Baseline body-weight covariate effects (Luu 2017 Table 2; Equations 5-7) ----
     # MBWT (median baseline body weight) = 15.2 kg (Luu 2017 Table 1).
-    e_wt_cl     <- 0.689;  label("Power exponent on (BWT/MBWT) for CL_p (unitless)")                          # Luu 2017 Table 2 final: 0.689 (%RSE 12.2)
-    e_wt_v_csf   <- 0.596;  label("Power exponent on (BWT/MBWT) for V_CSF (unitless)")                         # Luu 2017 Table 2 final: 0.596 (%RSE 52.3)
-    e_wt_vc     <- 0.047;  label("Linear coefficient on (BWT - MBWT) for V_p (1/kg)")              # Luu 2017 Table 2 final: 0.047 (%RSE 21.7)
+    cov_wt_cl     <- 0.689;  label("Power exponent on (BWT/MBWT) for CL_p (unitless)")                          # Luu 2017 Table 2 final: 0.689 (%RSE 12.2)
+    cov_wt_v_csf   <- 0.596;  label("Power exponent on (BWT/MBWT) for V_CSF (unitless)")                         # Luu 2017 Table 2 final: 0.596 (%RSE 52.3)
+    cov_wt_vc     <- 0.047;  label("Linear coefficient on (BWT - MBWT) for V_p (1/kg)")              # Luu 2017 Table 2 final: 0.047 (%RSE 21.7)
 
     # ---- IIV (Luu 2017 Table 2 final-model %IIV; omega^2 = ln(1 + CV^2)) ----
     etalcl     ~ 0.0834   # CL_p   IIV 29.5%  -> ln(1 + 0.295^2)
@@ -99,13 +99,13 @@ Luu_2017_nusinersen <- function() {
     MBWT <- 15.2
 
     # Individual structural parameters (Luu 2017 Equations 5, 6, 7).
-    cl     <- exp(lcl     + etalcl)     * (WT / MBWT)^e_wt_cl        # Equation 7
+    cl     <- exp(lcl     + etalcl)     * (WT / MBWT)^cov_wt_cl        # Equation 7
     cl_csf <- exp(lcl_csf + etalcl_csf)
     q      <- exp(lq)
     q_csf_cns_tissue   <- exp(lq_csf_cns_tissue)
-    vc     <- exp(lvc     + etalvc)     * (1 + e_wt_vc * (WT - MBWT)) # Equation 6
+    vc     <- exp(lvc     + etalvc)     * (1 + cov_wt_vc * (WT - MBWT)) # Equation 6
     vp     <- exp(lvp)
-    v_csf   <- exp(lv_csf   + etalv_csf)   * (WT / MBWT)^e_wt_v_csf       # Equation 5
+    v_csf   <- exp(lv_csf   + etalv_csf)   * (WT / MBWT)^cov_wt_v_csf       # Equation 5
     vcns   <- exp(lvcns)
 
     # Concentrations. Volume in L, mass in ug after f(csf) unit conversion:

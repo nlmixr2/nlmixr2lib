@@ -99,7 +99,7 @@ Cloesmeijer_2020_clonidine <- function() {
 
     # Allometric exponent on V1, fixed at 1 (Methods Eq 4 and following text;
     # Results 3.1.3).
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1 (unitless)") # Methods 2.3.2 'the power exponent was fixed at 1 for central volume of distribution (V1)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1 (unitless)") # Methods 2.3.2 'the power exponent was fixed at 1 for central volume of distribution (V1)'
 
     # Linear increase of CL with time after the start of the clonidine
     # infusion. Table 3 prints 'Increase CL per hour 0.213' and the Discussion
@@ -124,7 +124,7 @@ Cloesmeijer_2020_clonidine <- function() {
     # Individual parameters. t is time in hours since the start of the
     # clonidine infusion (the first dose must be at t = 0).
     cl <- exp(lcl + etalcl) * (1 + cl_time_slope * t)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

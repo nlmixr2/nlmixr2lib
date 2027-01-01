@@ -222,11 +222,11 @@ Seng_2015_isoniazid <- function() {
     # Fixed at the canonical Anderson & Holford 2008 values; Seng 2015
     # Methods page 6792 reports the allometric form without estimating
     # the exponents.
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")        # Methods page 6792 allometric formula for CL/F with exponent 0.75
-    e_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on volume (unitless)")           # Methods page 6792 allometric formula for V_2/F with exponent 1
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")        # Methods page 6792 allometric formula for CL/F with exponent 0.75
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on volume (unitless)")           # Methods page 6792 allometric formula for V_2/F with exponent 1
 
     # ---- Creatinine-clearance covariate on AcINH CL ----------------
-    e_crcl_cl_acinh <- 0.4;  label("Power exponent of CRCL on AcINH clearance (unitless)")          # Table 2 final 'CrCL on CL_A' power-function exponent = 0.4 (RSE 21.5%)
+    cov_crcl_cl_acinh <- 0.4;  label("Power exponent of CRCL on AcINH clearance (unitless)")          # Table 2 final 'CrCL on CL_A' power-function exponent = 0.4 (RSE 21.5%)
 
     # ---- Inter-individual variability (omega^2 on the log scale) ---
     # Seng 2015 final-model IIVs from Table 2 column '%IIV (% RSE)'.
@@ -271,19 +271,19 @@ Seng_2015_isoniazid <- function() {
     # with (WT/63)^1. AcINH CL also picks up the (CRCL/113)^0.4 power
     # covariate (Seng 2015 Methods page 6792-6793 + Table 2).
     ka         <- exp(lka       + etalka)
-    cl         <- exp(lcl_typ   + etalcl)       * (WT / 63)^e_wt_cl
-    vc         <- exp(lvc)                       * (WT / 63)^e_wt_vc
-    q          <- exp(lq)                        * (WT / 63)^e_wt_cl
-    vp         <- exp(lvp       + etalvp)        * (WT / 63)^e_wt_vc
+    cl         <- exp(lcl_typ   + etalcl)       * (WT / 63)^cov_wt_cl
+    vc         <- exp(lvc)                       * (WT / 63)^cov_wt_vc
+    q          <- exp(lq)                        * (WT / 63)^cov_wt_cl
+    vp         <- exp(lvp       + etalvp)        * (WT / 63)^cov_wt_vc
     fdepot     <- exp(lfdepot   + etalfdepot)
     fr_acinh   <- expit(logitfr_acinh)
-    cl_acinh   <- exp(lcl_acinh + etalcl_acinh)  * (WT / 63)^e_wt_cl * (CRCL / 113)^e_crcl_cl_acinh
-    vc_acinh   <- exp(lvc_acinh)                  * (WT / 63)^e_wt_vc
-    q_acinh    <- exp(lq_acinh)                   * (WT / 63)^e_wt_cl
-    vp_acinh   <- exp(lvp_acinh + etalvp_acinh)  * (WT / 63)^e_wt_vc
+    cl_acinh   <- exp(lcl_acinh + etalcl_acinh)  * (WT / 63)^cov_wt_cl * (CRCL / 113)^cov_crcl_cl_acinh
+    vc_acinh   <- exp(lvc_acinh)                  * (WT / 63)^cov_wt_vc
+    q_acinh    <- exp(lq_acinh)                   * (WT / 63)^cov_wt_cl
+    vp_acinh   <- exp(lvp_acinh + etalvp_acinh)  * (WT / 63)^cov_wt_vc
     fr_ina     <- expit(logitfr_ina)
-    cl_ina     <- exp(lcl_ina   + etalcl_ina)    * (WT / 63)^e_wt_cl
-    vc_ina     <- exp(lvc_ina)                    * (WT / 63)^e_wt_vc
+    cl_ina     <- exp(lcl_ina   + etalcl_ina)    * (WT / 63)^cov_wt_cl
+    vc_ina     <- exp(lvc_ina)                    * (WT / 63)^cov_wt_vc
 
     # ---- Micro-constants (formation and elimination rates) ---------
     # Partial INH-clearance routes split via F_AcINH (forms AcINH) and

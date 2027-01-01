@@ -73,10 +73,10 @@ Periclou_2020_cariprazine_bipolar_nausea_vomiting <- function() {
   )
 
   ini({
-    # Table S4 'Nausea and/or Vomiting'; Eq. 2.7. Logit(p) = logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED + e_age_logit * (AGE - 40)
+    # Table S4 'Nausea and/or Vomiting'; Eq. 2.7. Logit(p) = logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED + cov_age_logit * (AGE - 40)
     logit_ref <- -2.25; label("Logit of the probability of nausea and/or vomiting on placebo (CAV_TIME_SCALED = 0) at age 40 years (unitless)") # Table S4 'Nausea and/or Vomiting', 'Logit intercept' = -2.25; expit = 0.0953
-    e_cav_time_scaled_logit <- 0.0488; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S4 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.0488; 'Power for TCave term' = 1 (not estimated)
-    e_age_logit <- -0.0359; label("Change in the logit of the probability of nausea and/or vomiting per year of age above 40 (1/year)") # Table S4 'Nausea and/or Vomiting', 'Slope for Age' = -0.0359; Eq. 2.7
+    cov_cav_time_scaled_logit <- 0.0488; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S4 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.0488; 'Power for TCave term' = 1 (not estimated)
+    cov_age_logit <- -0.0359; label("Change in the logit of the probability of nausea and/or vomiting per year of age above 40 (1/year)") # Table S4 'Nausea and/or Vomiting', 'Slope for Age' = -0.0359; Eq. 2.7
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -86,8 +86,8 @@ Periclou_2020_cariprazine_bipolar_nausea_vomiting <- function() {
   })
 
   model({
-    logit_nausea_vomiting <- logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED +
-      e_age_logit * (AGE - 40)
+    logit_nausea_vomiting <- logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED +
+      cov_age_logit * (AGE - 40)
     prob_nausea_vomiting <- expit(logit_nausea_vomiting)
 
     prob_nausea_vomiting ~ add(addSd_prob_nausea_vomiting)

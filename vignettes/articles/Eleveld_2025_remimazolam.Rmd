@@ -183,8 +183,8 @@ The dosing simulations target `1.75 * Ce50` of the MOAA/S model for sedation
 0), with the MOAA/S Ce50 declining with age.
 
 ```{r targets}
-ce50_moaas_age <- function(age) exp(th_moaas[["lec50"]] + th_moaas[["e_age_ec50"]] / 1000 * (age - 35))
-ce50_bis_age <- function(age) exp(th_bis[["lec50"]] + th_bis[["e_age_ec50"]] / 1000 * (age - 35))
+ce50_moaas_age <- function(age) exp(th_moaas[["lec50"]] + th_moaas[["cov_age_ec50"]] / 1000 * (age - 35))
+ce50_bis_age <- function(age) exp(th_bis[["lec50"]] + th_bis[["cov_age_ec50"]] / 1000 * (age - 35))
 
 tgt <- tibble(age = 6:93) |>
   mutate(

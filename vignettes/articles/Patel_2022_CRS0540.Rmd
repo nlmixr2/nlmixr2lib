@@ -1,0 +1,650 @@
+---
+title: "CRS0540 for disseminated Listeria monocytogenes (Patel 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CRS0540 for disseminated Listeria monocytogenes (Patel 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Patel 2022 evaluated the novel PolC DNA polymerase inhibitor CRS0540
+(CRS370540) against *Listeria monocytogenes* in an intracellular hollow-fibre
+system model of disseminated listeriosis (HFS-Lister) and used Monte Carlo
+simulations based on rodent-to-human allometric PK projections to identify a
+candidate clinical dose. The paper contributes two models to nlmixr2lib:
+
+* `Patel_2022_CRS0540`: the allometry-projected human one-compartment
+  population PK model (oral and IV bolus dosing, weight-normalized per kg)
+  entered into the ADAPT PRIOR subroutine for 10,000-subject Monte Carlo
+  simulations (Methods and Table 3). Outputs total plasma concentration `Cc`
+  and unbound plasma concentration `Cu = 0.21 * Cc` (79% human plasma protein
+  binding).
+* `Patel_2022_CRS0540_hfs`: the hollow-fibre exposure-response model (Table 2,
+  Figure 3b), an algebraic inhibitory sigmoid Emax function relating total
+  bacterial burden (`log_cfu`, log10 CFU/mL) to free CRS0540 AUC0-24/MIC on
+  each sampling day (Days 1 to 7).
+
+* Citation: `r rxode2::rxode(readModelDb("Patel_2022_CRS0540"))$reference`
+* Article: <https://doi.org/10.1093/jac/dkac269> (open access, PMCID: PMC9525089)
+
+```{r load-models}
+mod_pk <- readModelDb("Patel_2022_CRS0540")
+mod_hfs <- readModelDb("Patel_2022_CRS0540_hfs")
+```
+
+# Population
+
+**Human PK prior (`Patel_2022_CRS0540`).** CRS0540 had not been dosed in humans
+at the time of publication. Patel 2022 projected human plasma PK parameters by
+allometry from rodent studies (where a 100 mg/kg oral dose achieved a peak of
+18.2 mg/L): clearance `CL = 0.36 L/h/kg`, volume of distribution `V = 3.50 L/kg`
+(giving a predicted human half-life of 6.74 h), and oral absorption rate
+constant `Ka = 1.44 1/h`. Oral bioavailability was assumed to be 50% (from
+rodents) and human plasma protein binding was 79% (`fu = 0.21`). Each PK
+parameter was assigned a 40% between-subject coefficient of variation in ADAPT
+subroutine PRIOR, and 10,000 virtual patients were simulated at 10, 20, 40, 80,
+and 100 mg/kg once daily for 7 days by both oral and IV bolus routes (Methods,
+Table 3, Figure 5).
+
+**Hollow-fibre system (`Patel_2022_CRS0540_hfs`).** Sixteen HFS-Lister units
+(eight regimens in duplicate) were inoculated with THP-1 human monocytes
+infected with *L. monocytogenes* ATCC 15313 (CRS0540 MIC 1 mg/L on agar;
+0.5-1.0 mg/L by broth microdilution) in RPMI + 2% FBS. Starting 1 h after
+inoculation, once-daily CRS0540 doses were administered for 7 days to mimic the
+predicted 6.7 h human half-life (observed mean +/- SD: 7.84 +/- 0.50 h; Figure
+1) across observed free AUC0-24 exposures of 0, 1.8, 3.339, 6.27, 12.2, 24.0,
+54.8, and 106.0 mg*h/L (Table 1). Peripheral compartments were sampled daily on
+Days 0-7 for total and CRS0540-resistant CFU/mL (Figure 3 and Figure 4).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Patel_2022_CRS0540"))$population` and
+`rxode2::rxode(readModelDb("Patel_2022_CRS0540_hfs"))$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an inline source comment in
+`inst/modeldb/specificDrugs/Patel_2022_CRS0540.R` and
+`inst/modeldb/specificDrugs/Patel_2022_CRS0540_hfs.R`. The table below collects
+all equations and parameters in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Patel_2022_CRS0540` | Structure (`depot`, `central`, linear elimination) | 1-cmt oral / IV bolus | Methods, "Monte Carlo simulations" |
+| `Patel_2022_CRS0540` | `lka` | `log(1.44)` 1/h | Methods and Table 3 ("Ka (h-1)", 1.44) |
+| `Patel_2022_CRS0540` | `lcl` | `log(0.36)` L/h/kg | Methods and Table 3 ("Clearance (L/h/kg)", 0.36) |
+| `Patel_2022_CRS0540` | `lvc` | `log(3.50)` L/kg | Methods and Table 3 ("Volume (L/kg)", 3.50) |
+| `Patel_2022_CRS0540` | `lfdepot` | `fixed(log(0.50))` | Methods, "bioavailability of 50% identified in rodents was assumed" |
+| `Patel_2022_CRS0540` | `fu` | `fixed(0.21)` | Methods "PK assumptions" and Results ("79% protein binding") |
+| `Patel_2022_CRS0540` | `etalka`, `etalcl`, `etalvc` | `0.14842` each | Methods and Table 3 (40% CV -> `log(1 + 0.40^2)`) |
+| `Patel_2022_CRS0540` | `propSd` | `fixed(0)` | Not reported (Monte Carlo simulation prior) |
+| `Patel_2022_CRS0540` | `Cc <- central / vc`; `Cu <- fu * Cc` | total & unbound plasma | Methods "PK assumptions" and Figure 5 |
+| `Patel_2022_CRS0540_hfs` | Exposure index `aucmic` | `max(AUC_CRS0540 / mic, 0)` | Methods "PK/PD modelling", Table 1, Figure 3b |
+| `Patel_2022_CRS0540_hfs` | `mic` | `fixed(1)` mg/L | Results "MICs" (agar dilution 1 mg/L; microbroth 0.5-1.0 mg/L) |
+| `Patel_2022_CRS0540_hfs` | Day 1 (`le0_d1`, `lemax_d1`, `hill_d1`, `lec50_d1`) | 9.39, 6.63, 3.84, 25.36 | Table 2, Day 1 column (R^2 > 0.99, AIC -49.62) |
+| `Patel_2022_CRS0540_hfs` | Day 2 (`le0_d2`, `lemax_d2`, `hill_d2`, `lec50_d2`) | 9.99, 6.84, 3.36, 24.92 | Table 2, Day 2 column (R^2 = 0.99, AIC -22.65) |
+| `Patel_2022_CRS0540_hfs` | Day 3 (`le0_d3`, `lemax_d3`, `hill_d3`, `lec50_d3`) | 11.26, 9.09, 2.24, 39.67 | Table 2, Day 3 column (R^2 = 0.94, AIC 9.97) |
+| `Patel_2022_CRS0540_hfs` | Day 4 (`le0_d4`, `lemax_d4`, `hill_d4`, `lec50_d4`) | 11.98, 10.70, 5.15, 58.10 | Table 2, Day 4 column (R^2 = 0.97, AIC 3.457) |
+| `Patel_2022_CRS0540_hfs` | Day 5 (`le0_d5`, `lemax_d5`, `hill_d5`, `lec50_d5`) | 11.92, 10.13, 24.34, 57.78 | Table 2, Day 5 column (R^2 = 0.99, AIC -9.62) |
+| `Patel_2022_CRS0540_hfs` | Day 6 (`le0_d6`, `lemax_d6`, `hill_d6`, `lec50_d6`) | 11.55, 11.20, 23.73, 62.16 | Table 2, Day 6 column (R^2 = 0.95, AIC 9.684) |
+| `Patel_2022_CRS0540_hfs` | Day 7 (`le0_d7`, `lemax_d7`, `hill_d7`, `lec50_d7`) | 11.77, 11.77, 29.65, 67.32 | Table 2, Day 7 column (R^2 = 0.92, AIC 19.86) |
+| `Patel_2022_CRS0540_hfs` | Inhibitory sigmoid Emax `log_cfu` | `e0 - emax * r / (1 + r)` | Methods "PK/PD modelling", Table 2, Figure 3b |
+| `Patel_2022_CRS0540_hfs` | `addSd` | `fixed(0)` | Table 2 reports R^2 and AIC only, no residual SD |
+
+# Human PK prior
+
+## Closed-form deterministic verification
+
+Before running stochastic simulations, verify the typical-value model
+(`rxode2::zeroRe(mod_pk)`) against the exact one-compartment closed forms:
+
+* Elimination half-life `t1/2 = log(2) * V / CL = log(2) * 3.50 / 0.36 = 6.739 h`,
+  matching the published predicted human half-life of 6.74 h.
+* At steady state (here after 7 daily doses, `1 - exp(-kel * 168) > 0.9999999`),
+  the dosing-interval AUC equals `Dose * F / CL`, and `Cu / Cc = 0.21`.
+
+```{r pk-closed-form}
+mod_pk_typ <- rxode2::zeroRe(mod_pk)
+
+ev_iv_typ <- rxode2::et(amt = 10, cmt = "central", ii = 24, addl = 6) |>
+  rxode2::et(seq(0, 168, by = 0.25), cmt = "central")
+ev_po_typ <- rxode2::et(amt = 10, cmt = "depot", ii = 24, addl = 6) |>
+  rxode2::et(seq(0, 168, by = 0.25), cmt = "central")
+
+sim_iv_typ <- rxode2::rxSolve(mod_pk_typ, ev_iv_typ, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+sim_po_typ <- rxode2::rxSolve(mod_pk_typ, ev_po_typ, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+# Check terminal slope over 4-24 h after first IV dose
+iv_d1 <- sim_iv_typ |> dplyr::filter(time >= 4, time < 24)
+kel_est <- -coef(lm(log(Cc) ~ time, data = iv_d1))[["time"]]
+thalf_est <- log(2) / kel_est
+
+# Check Day-7 steady-state AUC (144-168 h) via trapezoid on fine grid
+ev_ss_iv <- rxode2::et(amt = 10, cmt = "central", ii = 24, addl = 6) |>
+  rxode2::et(seq(144, 168, by = 0.05), cmt = "central")
+ev_ss_po <- rxode2::et(amt = 10, cmt = "depot", ii = 24, addl = 6) |>
+  rxode2::et(seq(144, 168, by = 0.05), cmt = "central")
+ss_iv <- rxode2::rxSolve(mod_pk_typ, ev_ss_iv, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+ss_po <- rxode2::rxSolve(mod_pk_typ, ev_ss_po, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_ss_iv <- trapz(ss_iv$time, ss_iv$Cc)
+auc_ss_po <- trapz(ss_po$time, ss_po$Cc)
+fauc_ss_iv <- trapz(ss_iv$time, ss_iv$Cu)
+
+closed_checks <- tibble::tibble(
+  Metric = c("Half-life (h)", "Day-7 IV total AUC0-24 (mg*h/L)", "Day-7 oral total AUC0-24 (mg*h/L)", "Day-7 IV unbound fAUC0-24 (mg*h/L)"),
+  Simulated = c(thalf_est, auc_ss_iv, auc_ss_po, fauc_ss_iv),
+  Analytic = c(log(2) * 3.50 / 0.36, 10 / 0.36, 10 * 0.50 / 0.36, 0.21 * 10 / 0.36)
+) |>
+  dplyr::mutate(Pct_diff = 100 * (Simulated / Analytic - 1))
+
+closed_checks |>
+  dplyr::rename("% diff" = Pct_diff) |>
+  knitr::kable(digits = 4, caption = "Deterministic typical-value verification against closed-form identities (10 mg/kg/day).")
+
+stopifnot(all(abs(closed_checks$Pct_diff) < 0.1))
+stopifnot(abs(thalf_est - 6.74) < 0.01)
+```
+
+## Virtual cohort and simulation
+
+Each of the 10 treatment arms (five doses `10, 20, 40, 80, 100 mg/kg` once daily
+for 7 days across oral and IV bolus routes) is simulated with 200 virtual
+patients (the per-arm cohort ceiling for fast, stable vignette rendering). All
+subject IDs are disjoint across arms, and observation rows target the ODE state
+`central`.
+
+```{r pk-cohort-sim}
+doses <- c(10, 20, 40, 80, 100)
+routes <- c("Oral", "IV")
+n_per_arm <- 200L
+
+# Dense grid over Day 1 (0-24 h) and Day 7 (144-168 h) plus 2 h resolution
+# across Days 2-6 to render smooth 7-day profiles (Figure 5a-b) and accurate
+# Day-1 and Day-7 PKNCA integration.
+obs_times <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24,
+  seq(24, 144, by = 2),
+  144 + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+)))
+
+make_pk_arm <- function(dose, route, n, id_offset) {
+  ids <- id_offset + seq_len(n)
+  dose_cmt <- if (route == "Oral") "depot" else "central"
+  trt <- paste(route, dose, "mg/kg")
+
+  dose_rows <- expand.grid(id = ids, time = seq(0, 144, by = 24)) |>
+    dplyr::mutate(
+      amt = dose,
+      evid = 1L,
+      cmt = dose_cmt,
+      route = route,
+      dose = dose,
+      treatment = trt
+    )
+
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      route = route,
+      dose = dose,
+      treatment = trt
+    )
+
+  dplyr::bind_rows(dose_rows, obs_rows)
+}
+
+arms <- expand.grid(dose = doses, route = routes, stringsAsFactors = FALSE)
+pk_events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_pk_arm(
+    dose = arms$dose[i],
+    route = arms$route[i],
+    n = n_per_arm,
+    id_offset = (i - 1L) * n_per_arm
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(pk_events[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20220540)
+pk_sim <- rxode2::rxSolve(
+  mod_pk,
+  events = pk_events,
+  keep = c("route", "dose", "treatment"),
+  returnType = "data.frame"
+)
+
+stopifnot(all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+## Replicating Figure 5(a) and 5(b): 7-day concentration-time profiles
+
+Figure 5(a) and 5(b) of Patel 2022 display the mean total plasma CRS0540
+concentration (`Cc`, mg/L) and 95% confidence/prediction band over 168 h for
+once-daily oral and IV bolus dosing at 10 mg/kg/day.
+
+```{r figure-5ab, fig.cap = "Replicates Figure 5(a) and 5(b) of Patel 2022: simulated total plasma CRS0540 concentration (mean line and 95% interval, 200 virtual patients per route) for 10 mg/kg once daily over 7 days."}
+pk_sim |>
+  dplyr::filter(dose == 10) |>
+  dplyr::mutate(route = factor(route, levels = c("Oral", "IV"), labels = c("(a) Oral 10 mg/kg/day", "(b) IV bolus 10 mg/kg/day"))) |>
+  dplyr::group_by(route, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    lo = quantile(Cc, 0.025),
+    hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, mean_cc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "purple", alpha = 0.25) +
+  geom_line(colour = "purple4", linewidth = 0.7) +
+  facet_wrap(~route) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  coord_cartesian(ylim = c(0, 5)) +
+  labs(
+    x = "Time (h)",
+    y = "Total plasma CRS0540 concentration (mg/L)",
+    caption = "Replicates Figure 5(a) and 5(b) of Patel 2022."
+  )
+```
+
+For 10 mg/kg/day, oral profiles peak near 1.2-1.3 mg/L and IV bolus profiles
+peak near 3.1 mg/L at steady state, with troughs near 0.25-0.30 mg/L, closely
+matching Figure 5(a) and 5(b).
+
+## PKNCA validation
+
+PKNCA is run on total plasma CRS0540 (`Cc`) for Day 1 (0-24 h) and Day 7
+steady state (144-168 h), and on unbound plasma CRS0540 (`Cu`) on Day 7 to
+evaluate target attainment. Note that for IV bolus dosing, `evid = 1` precedes
+the `time = 0` observation in the event table, so `Cc` at `time = 0` already
+equals the post-bolus peak `Dose / V`; for oral dosing, `Cc` at `time = 0` is 0.
+
+```{r pk-nca}
+# Day-1 single-dose simulation and NCA on total plasma Cc (0-24 h) so t = 24 h
+# reflects the Day-1 trough rather than the post-bolus Day-2 dose.
+pk_events_d1 <- pk_events |>
+  dplyr::filter((evid == 1L & time == 0) | (evid == 0L & time <= 24))
+
+rxode2::rxSetSeed(20220541)
+pk_sim_d1 <- rxode2::rxSolve(
+  mod_pk,
+  events = pk_events_d1,
+  keep = c("route", "dose", "treatment"),
+  returnType = "data.frame"
+)
+
+nca_conc_d1 <- pk_sim_d1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+nca_dose_d1 <- pk_events_d1 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_d1 <- PKNCA::PKNCAconc(nca_conc_d1, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj_d1 <- PKNCA::PKNCAdose(nca_dose_d1, amt ~ time | treatment + id, doseu = "mg/kg")
+
+intervals_d1 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_d1, dose_obj_d1, intervals = intervals_d1))
+
+# Day-7 steady-state NCA (144-168 h) on total plasma Cc and unbound plasma Cu
+nca_conc_d7 <- pk_sim |>
+  dplyr::filter(!is.na(Cc), time >= 144, time <= 168) |>
+  dplyr::mutate(
+    time_rel = time - 144,
+    Cc = pmax(Cc, 0),
+    Cu = pmax(Cu, 0)
+  ) |>
+  dplyr::select(id, time_rel, Cc, Cu, treatment, route, dose)
+
+nca_dose_d7 <- pk_events |>
+  dplyr::filter(evid == 1L, time == 144) |>
+  dplyr::mutate(time_rel = 0) |>
+  dplyr::select(id, time_rel, amt, treatment)
+
+conc_obj_d7 <- PKNCA::PKNCAconc(nca_conc_d7, Cc ~ time_rel | treatment + id, concu = "mg/L", timeu = "h")
+conc_obj_d7_u <- PKNCA::PKNCAconc(nca_conc_d7, Cu ~ time_rel | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj_d7 <- PKNCA::PKNCAdose(nca_dose_d7, amt ~ time_rel | treatment + id, doseu = "mg/kg")
+
+intervals_d7 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res_d7 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_d7, dose_obj_d7, intervals = intervals_d7))
+nca_res_d7_u <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_d7_u, dose_obj_d7, intervals = intervals_d7))
+
+d7_summary <- as.data.frame(nca_res_d7$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+
+d7_u_summary <- as.data.frame(nca_res_d7_u$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(fauclast = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+d7_summary |>
+  dplyr::left_join(d7_u_summary, by = "treatment") |>
+  dplyr::mutate(
+    route = ifelse(grepl("^IV", treatment), "IV", "Oral"),
+    dose_num = as.numeric(gsub("[^0-9]", "", treatment))
+  ) |>
+  dplyr::arrange(route, dose_num) |>
+  dplyr::select(treatment, cmax, tmax, auclast, fauclast) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Day-7 Cmax (mg/L)" = cmax,
+    "Day-7 Tmax (h)" = tmax,
+    "Day-7 total AUC0-24 (mg*h/L)" = auclast,
+    "Day-7 unbound fAUC0-24 (mg*h/L)" = fauclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Median Day-7 steady-state PKNCA metrics by route and dose (200 virtual patients per arm).")
+```
+
+### Comparison against published PK half-life
+
+Patel 2022 does not tabulate human NCA Cmax or AUC values for the Monte Carlo
+simulations (only the simulated parameter summaries in Table 3 and profiles in
+Figure 5), but reports the allometry-predicted human half-life of 6.74 h
+(Methods, "PK assumptions"). The table below compares the PKNCA Day-1 median
+half-life across all ten arms against 6.74 h.
+
+```{r pk-nca-compare}
+published_thalf <- tibble::tibble(
+  treatment = unique(nca_dose_d1$treatment),
+  half.life = 6.74
+)
+
+cmp_thalf <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_d1,
+  reference = published_thalf,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_thalf,
+  caption = "Simulated Day-1 PKNCA half-life vs. published predicted human half-life (6.74 h). * differs from reference by >20%."
+)
+```
+
+## Replicating Figure 5(c) and 5(d): Probability of target attainment
+
+Using each virtual patient's Day-7 unbound `fAUC0-24` from PKNCA (`Cu`), the
+probability of target attainment (PTA) for achieving the Day-1 HFS-Lister EC80
+target (`fAUC0-24/MIC >= 36.4`) is evaluated across MICs from 0.0625 to 8 mg/L.
+
+```{r figure-5cd, fig.cap = "Replicates Figure 5(c) and 5(d) of Patel 2022: probability of target attainment (fAUC0-24/MIC >= 36.4) across MICs for oral and IV bolus dosing (200 virtual patients per arm)."}
+mics <- c(0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8)
+ec80_target <- 36.4
+
+subj_fauc <- as.data.frame(nca_res_d7_u$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    route = ifelse(grepl("^IV", treatment), "IV", "Oral"),
+    dose = as.numeric(gsub("[^0-9]", "", treatment))
+  )
+
+pta_df <- tidyr::crossing(subj_fauc, mic = mics) |>
+  dplyr::group_by(route, dose, mic) |>
+  dplyr::summarise(pta = mean(PPORRES / mic >= ec80_target), .groups = "drop") |>
+  dplyr::mutate(
+    route_panel = factor(route, levels = c("Oral", "IV"), labels = c("(c) Oral dosing", "(d) IV bolus dosing")),
+    dose_label = factor(paste(dose, "mg/kg"), levels = paste(doses, "mg/kg"))
+  )
+
+ggplot(pta_df, aes(factor(mic), pta, colour = dose_label, group = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 0.90, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~route_panel) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  labs(
+    x = "CRS0540 MIC (mg/L)",
+    y = "Target attainment probability (fAUC0-24/MIC >= 36.4)",
+    colour = "Daily dose",
+    caption = "Replicates Figure 5(c) and 5(d) of Patel 2022."
+  )
+```
+
+```{r pta-table}
+pta_tab <- pta_df |>
+  dplyr::filter(dose == 100, mic %in% c(0.25, 0.5, 1, 2)) |>
+  dplyr::select(route, mic, pta) |>
+  tidyr::pivot_wider(names_from = route, values_from = pta)
+
+pta_tab |>
+  dplyr::rename(
+    "MIC (mg/L)" = mic,
+    "IV 100 mg/kg PTA" = IV,
+    "Oral 100 mg/kg PTA" = Oral
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated PTA at 100 mg/kg/day across key MICs (target fAUC0-24/MIC >= 36.4).")
+
+# Analytic PTA for IV 100 mg/kg at MIC 1 mg/L under median-centered LN(0.36, 40% CV)
+# is pnorm(log(0.21*100/36.4/0.36)/sqrt(log(1.16))) = 0.890 (binomial SE with n=200 is 0.022).
+# Under Oral 100 mg/kg at MIC 0.5 mg/L the exact same ratio applies (F=0.50).
+# Bounds of [0.78, 0.98] sit > 4.5 SE away from 0.89 while catching any F/fu/CL scaling error.
+iv_100_mic1 <- pta_tab$IV[pta_tab$mic == 1]
+po_100_mic05 <- pta_tab$Oral[pta_tab$mic == 0.5]
+stopifnot(length(iv_100_mic1) == 1L, iv_100_mic1 > 0.78, iv_100_mic1 < 0.98)
+stopifnot(length(po_100_mic05) == 1L, po_100_mic05 > 0.78, po_100_mic05 < 0.98)
+```
+
+Consistent with Figure 5(c)-(d), IV 100 mg/kg/day achieves high PTA (~89%
+here vs ~92% in Figure 5d; see Assumptions and deviations regarding ADAPT 5
+mean-centered vs nlmixr2 median-centered log-normal priors) up to MIC = 1 mg/L
+and falls to ~30% at MIC = 2 mg/L; oral 100 mg/kg/day mirrors the IV curve
+shifted one two-fold dilution lower (to MIC = 0.5 mg/L) because of the 50%
+assumed oral bioavailability.
+
+# Hollow-fibre exposure-response
+
+## Table 2 internal consistency and EC80 verification
+
+For an inhibitory sigmoid Emax curve, `EC80 = EC50 * 4^(1/H)`. Patel 2022
+selected Day 1 (highest R^2 > 0.99, lowest AIC = -49.62) and reported
+`EC80 = 36.40` (95% CI 34.85-38.27). Evaluating `Patel_2022_CRS0540_hfs` on
+Days 1-7 reproduces the exact EC80 and verifies that the Day-1 exposure of
+36.40 achieves 80.0% of maximal kill.
+
+```{r hfs-ec80}
+solve_hfs <- function(events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_hfs, events = events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+day_events <- data.frame(
+  id = 1:7,
+  time = 1:7,
+  evid = 0L,
+  cmt = NA_integer_,
+  dvid = 1L,
+  AUC_CRS0540 = 0
+)
+day_pars <- solve_hfs(day_events)
+
+ec80_tab <- tibble::tibble(
+  day = 1:7,
+  e0 = day_pars$e0,
+  emax = day_pars$emax,
+  hill = day_pars$hill,
+  ec50 = day_pars$ec50,
+  ec80 = day_pars$ec50 * 4^(1 / day_pars$hill)
+)
+
+# Verify Day-1 EC80 = 36.40 gives 80% of maximal kill
+d1_check <- solve_hfs(data.frame(
+  id = 1L, time = 1, evid = 0L, cmt = NA_integer_, dvid = 1L,
+  AUC_CRS0540 = 36.40
+))
+frac_d1 <- (d1_check$e0 - d1_check$log_cfu) / d1_check$emax
+
+ec80_tab |>
+  dplyr::rename(
+    "Day" = day,
+    "Econ (log10 CFU/mL)" = e0,
+    "Emax (log10 CFU/mL)" = emax,
+    "Hill slope (H)" = hill,
+    "EC50 (AUC0-24/MIC)" = ec50,
+    "EC80 (AUC0-24/MIC)" = ec80
+  ) |>
+  knitr::kable(digits = 2, caption = "Day-by-day Table 2 inhibitory sigmoid Emax parameters and derived EC80 values.")
+
+stopifnot(abs(ec80_tab$ec80[1] - 36.40) < 0.02)
+stopifnot(abs(frac_d1 - 0.80) < 0.002)
+```
+
+## Replicating Figure 3(b): Inhibitory sigmoid Emax curves (Days 1-7)
+
+```{r figure-3b, fig.cap = "Replicates Figure 3(b) of Patel 2022: inhibitory sigmoid Emax fits of total L. monocytogenes burden (log10 CFU/mL) versus free CRS0540 AUC0-24/MIC on Days 1 to 7 (Table 2 parameters)."}
+x_grid <- seq(0, 110, by = 0.5)
+hfs_grid <- expand.grid(x = x_grid, day = 1:7) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    time = day,
+    evid = 0L,
+    cmt = NA_integer_,
+    dvid = 1L,
+    AUC_CRS0540 = x
+  )
+
+hfs_curves <- solve_hfs(hfs_grid |> dplyr::select(-x, -day)) |>
+  dplyr::mutate(
+    aucmic = hfs_grid$x,
+    day_label = factor(paste("Day", hfs_grid$day), levels = paste("Day", 1:7))
+  )
+
+ggplot(hfs_curves, aes(aucmic, log_cfu, colour = day_label)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 110, by = 10)) +
+  coord_cartesian(ylim = c(0, 14)) +
+  labs(
+    x = "Observed CRS0540 AUC0-24/MIC",
+    y = "Listeria monocytogenes (log10 CFU/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 3(b) of Patel 2022."
+  )
+```
+
+Evaluating the packaged model at the eight observed HFS-Lister exposures from
+Table 1 (`0, 1.8, 3.339, 6.27, 12.2, 24.0, 54.8, and 106.0 mg*h/L`) shows the
+shift from shallow kill curves on Days 1-2 (`EC50 ~ 25`) to steep, rightward-
+shifted curves on Days 5-7 (`EC50 = 57.8-67.3`, `H = 23.7-29.7`) as the
+intermediate exposure (`AUC0-24/MIC = 54.8`) regrew with resistance while the
+highest exposure (`106.0`) eradicated the burden.
+
+```{r hfs-table1-check}
+obs_aucs <- c(0, 1.8, 3.339, 6.27, 12.2, 24.0, 54.8, 106.0)
+chk_grid <- expand.grid(auc = obs_aucs, day = c(1, 2, 4, 7)) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    time = day,
+    evid = 0L,
+    cmt = NA_integer_,
+    dvid = 1L,
+    AUC_CRS0540 = auc
+  )
+
+solve_hfs(chk_grid |> dplyr::select(-auc, -day)) |>
+  dplyr::mutate(auc = chk_grid$auc, day = paste0("Day_", chk_grid$day)) |>
+  dplyr::select(auc, day, log_cfu) |>
+  tidyr::pivot_wider(names_from = day, values_from = log_cfu) |>
+  dplyr::rename(
+    "Observed AUC0-24/MIC" = auc,
+    "Day 1 (log10 CFU/mL)" = Day_1,
+    "Day 2 (log10 CFU/mL)" = Day_2,
+    "Day 4 (log10 CFU/mL)" = Day_4,
+    "Day 7 (log10 CFU/mL)" = Day_7
+  ) |>
+  knitr::kable(digits = 2, caption = "Model-predicted bacterial burden at the eight observed HFS-Lister exposures (Table 1).")
+```
+
+# Assumptions and deviations
+
+* **Log-normal prior mean vs. median (ADAPT 5 PRIOR vs. nlmixr2).** Table 3 of
+  Patel 2022 reports the *arithmetic mean* and CV% of the simulated PK
+  parameters (`CL = 0.36 L/h/kg`, `V = 3.50 L/kg`, `Ka = 1.44 1/h`, each 40%
+  CV). ADAPT 5's log-normal PRIOR subroutine parameterizes the distribution by
+  its arithmetic mean (which shifts the geometric median down by
+  `1 / sqrt(1 + 0.40^2) = 0.9285`, i.e., `CL_median = 0.334 L/h/kg`), whereas
+  nlmixr2's standard `exp(lcl + etalcl)` with `lcl = log(0.36)` places the
+  printed value at the geometric median (`0.36 L/h/kg`). The packaged model
+  keeps the verbatim printed values in `ini()` with `omega^2 = log(1 + 0.40^2)
+  = 0.14842`. Because of this 7.7% difference in median clearance, simulated
+  PTA for IV 100 mg/kg at MIC = 1 mg/L is ~89% under the median-centered
+  parameterization vs. ~92% in Figure 5(d) of Patel 2022.
+* **No residual error.** Neither the Monte Carlo PK prior nor the Table 2
+  inhibitory sigmoid Emax fits report residual standard deviations, so
+  `propSd` (`Patel_2022_CRS0540`) and `addSd` (`Patel_2022_CRS0540_hfs`) are
+  fixed at 0.
+* **HFS model is algebraic and defined only at Days 1-7.** The authors fitted
+  each sampling day independently. `Patel_2022_CRS0540_hfs` selects the
+  day-specific parameter set from simulation time in days using midpoint cut
+  points (`1.5, 2.5, 3.5, 4.5, 5.5, 6.5`), so predictions between sampling
+  days are step functions rather than continuous time-kill trajectories.
+* **Table 2 Day 5 Emax vs. printed 95% CI.** In Table 2 of Patel 2022, the
+  Day-5 mean Emax is printed as `10.13` while its 95% CI is printed as
+  `10.41-12.05` (the point estimate lies slightly below the printed lower CI
+  bound). The printed point estimate (`10.13`) is encoded verbatim.
+* **Quadratic resistance model (Figure 4) not encoded.** Patel 2022 describes
+  the resistant fraction versus AUC0-24/MIC with `Y = a*X^2 + b*X + k` and
+  reports the roots (`AUC0-24/MIC = 3.64` and `119.16`) and the observed Day-7
+  peak (`22.5%` at `AUC0-24/MIC = 54.8`), but does not tabulate the
+  coefficients `a`, `b`, or `k` for any day. Unlike papers that plot smooth
+  fitted parabolas, Figure 4 plots piecewise straight lines connecting the
+  observed means on a log10 y-axis, so the quadratic coefficients cannot be
+  reconstructed from the figure either.
+* **Intracellular-to-extracellular AUC ratio (Figure 2h) not encoded.**
+  Intracellular concentrations in THP-1 monocytes exceeded extracellular
+  concentrations across all regimens (mean AUC0-24 ratio `34.07`, SE `15.70`),
+  described as an exponential decline with rate constant `0.19` (`r^2 = 0.95`),
+  but neither the full equation nor its intercept/asymptote is reported and no
+  fitted curve is plotted in Figure 2(h). Clinical target attainment in Figure
+  5 uses unbound plasma/extracellular exposure (`fAUC0-24/MIC >= 36.4`).
+* **Absolute AUC plus MIC.** Following the `AUC_<DRUG>` convention, exposure
+  enters `Patel_2022_CRS0540_hfs` as free daily `AUC_CRS0540` (mg*h/L) divided
+  by `mic = fixed(1)` mg/L (the ATCC 15313 agar-dilution MIC), reproducing the
+  Table 1 and Figure 3(b) exposure scale exactly while allowing users to
+  re-target the model to isolates with different MICs.
+* **Supplementary data note.** The article's Supplementary data statement
+  mentions "Supplementary Methods and Figures S1 to S3", whereas the published
+  supplementary file contains Supplementary Methods (LC-MS/MS bioanalytical
+  assay), Figure S1 (MIC assay plates), and Figure S2 (PTA for resistance
+  suppression at AUC0-24/MIC = 119); no Figure S3 is cited anywhere in the
+  article text.
+* **Errata check.** No erratum or corrigendum was present in the EuropePMC
+  open-access JATS XML record as of acquisition (2026-10-25).

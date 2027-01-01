@@ -86,7 +86,7 @@ Wu_2022_linezolid_myelosuppression <- function() {
     # 3.767 / 0.481 = 7.83 mg/L, reproduces the printed 7.8 mg/L.
     # No standard errors or confidence intervals are reported.
     logit_ref <- -3.767; label("Logit of the myelosuppression probability at CTROUGH = 0 mg/L (unitless)") # Results, logistic equation: exp(3.767 - 0.481*Cmin) -> intercept -3.767
-    e_ctrough_logit <- 0.481; label("Log-odds of myelosuppression per 1 mg/L increase in steady-state trough (1/(mg/L))") # Results, logistic equation: slope 0.481 on Cmin
+    cov_ctrough_logit <- 0.481; label("Log-odds of myelosuppression per 1 mg/L increase in steady-state trough (1/(mg/L))") # Results, logistic equation: slope 0.481 on Cmin
 
     # The source is a binomial logistic regression (SPSS); a Bernoulli
     # likelihood has no residual SD and no random effects. The fixed
@@ -96,7 +96,7 @@ Wu_2022_linezolid_myelosuppression <- function() {
   })
 
   model({
-    logit_myelosuppression <- logit_ref + e_ctrough_logit * CTROUGH
+    logit_myelosuppression <- logit_ref + cov_ctrough_logit * CTROUGH
     prob_myelosuppression <- expit(logit_myelosuppression)
 
     prob_myelosuppression ~ add(addSd_prob_myelosuppression)

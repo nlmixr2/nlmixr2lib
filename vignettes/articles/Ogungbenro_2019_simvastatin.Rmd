@@ -65,14 +65,14 @@ The same information is available programmatically via
 | `logitfrel` (from BA) | -log(0.78) | Table 1 BA = 0.78 and footnote `F1 = 1/(1 + BA)` |
 | `ltlag` (ALAG) | log(0.18 h) | Table 1 |
 | `lkmet_acid`, `lkel_acid` | log(0.043), log(0.13) 1/h | Table 1; Eqs 1-2 |
-| `e_slco1b1_521_vc_acid` | -0.37 | Table 1 theta561; Eqs 1-2 |
-| `e_slco1b1_521_kmet_acid` | 0.93 | Table 1 theta562; Eq 1 |
+| `cov_slco1b1_521_vc_acid` | -0.37 | Table 1 theta561; Eqs 1-2 |
+| `cov_slco1b1_521_kmet_acid` | 0.93 | Table 1 theta562; Eq 1 |
 | `lkmet_hmsv` | log(16.1 1/h) | Table 1 |
 | `lvmax_hmsv`, `lkm_hmsv`, `hill_hmsv` | log(660 nmol/L/h), log(20 nmol/L), 0.86 | Table 1 |
 | `lkmet_hmsva`, `lkmet_hmsva_hmsv` | log(0.48), log(0.55) 1/h | Table 1 |
-| `lkel_hmsva`, `e_age_kel_hmsva`, `lage50_kel_hmsva` | log(4.91 1/h), 1 (fixed), log(5.34 y) | Table 1; Eq 3 |
+| `lkel_hmsva`, `cov_age_kel_hmsva`, `lage50_kel_hmsva` | log(4.91 1/h), 1 (fixed), log(5.34 y) | Table 1; Eq 3 |
 | `lkmet_dhsv` | log(4.11 1/h) | Table 1 |
-| `lkel_dhsv`, `e_age_kel_dhsv`, `lage50_kel_dhsv` | log(12.9 1/h), 0.90, log(6.3 y) | Table 1; Eq 4 |
+| `lkel_dhsv`, `cov_age_kel_dhsv`, `lage50_kel_dhsv` | log(12.9 1/h), 0.90, log(6.3 y) | Table 1; Eq 4 |
 | BSV (14 etas) | `log(1 + CV^2)` | Table 1, footnote b (CV) |
 | `expSd*`, `mRes*` | `sqrt(variance)`, m | Table 1 residual rows, footnote c |
 | SV ODE and parallel absorption | n/a | Methods; Fig 1 |

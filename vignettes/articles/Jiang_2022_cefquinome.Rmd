@@ -1,0 +1,422 @@
+---
+title: "Cefquinome against bovine-mastitis Staphylococcus aureus (Jiang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against bovine-mastitis Staphylococcus aureus (Jiang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Jiang 2022 gave three healthy lactating Holstein cows three intramammary
+infusions of cefquinome (75 mg per gland, 12 h apart), collected milk from 0 to
+84 h after the third infusion, and incubated three *Staphylococcus aureus*
+strains in that milk for 24 h (an ex vivo time-kill design). For each strain, at
+each of two starting inocula (10^6 and 10^8 CFU/mL, standing for slight and
+severe mastitis), it fitted an inhibitory sigmoid Emax model of the 24 h change
+in bacterial count against the PK/PD index AUC0-24/MIC. Table 2 reports the six
+parameter sets side by side. All six are packaged, one file per fit, and share
+this vignette.
+
+| Model file | Strain | Inoculum (CFU/mL) | Source |
+|---|---|---|---|
+| `Jiang_2022_cefquinome_atcc29213_cfu6` | ATCC 29213 | 10^6 | Table 2; Figure 4A |
+| `Jiang_2022_cefquinome_atcc29213_cfu8` | ATCC 29213 | 10^8 | Table 2; Figure 4B |
+| `Jiang_2022_cefquinome_b4048rh_cfu6` | B4048RH-31.4 | 10^6 | Table 2; Figure 4C |
+| `Jiang_2022_cefquinome_b4048rh_cfu8` | B4048RH-31.4 | 10^8 | Table 2; Figure 4D |
+| `Jiang_2022_cefquinome_2014rqg_cfu6` | 2014RQG-33.15 | 10^6 | Table 2; Figure 4E |
+| `Jiang_2022_cefquinome_2014rqg_cfu8` | 2014RQG-33.15 | 10^8 | Table 2; Figure 4F |
+
+* Citation: `r rxode2::rxode(readModelDb("Jiang_2022_cefquinome_atcc29213_cfu6"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2022.837882> (PMCID: PMC8957881, open access)
+
+```{r stems}
+fits <- tibble::tribble(
+  ~fit,              ~strain,         ~inoculum,
+  "atcc29213_cfu6", "ATCC 29213",    "10^6",
+  "atcc29213_cfu8", "ATCC 29213",    "10^8",
+  "b4048rh_cfu6",   "B4048RH-31.4",  "10^6",
+  "b4048rh_cfu8",   "B4048RH-31.4",  "10^8",
+  "2014rqg_cfu6",   "2014RQG-33.15", "10^6",
+  "2014rqg_cfu8",   "2014RQG-33.15", "10^8"
+) |>
+  mutate(stem = paste0("Jiang_2022_cefquinome_", fit))
+```
+
+```{r descriptions, results = "asis"}
+cat("**`", fits$stem[1], "`** -- ",
+    rxode2::rxode(readModelDb(fits$stem[1]))$description, "\n\n", sep = "")
+```
+
+The paper has no structural PK model. Milk cefquinome was analysed
+non-compartmentally in WinNonlin, so the PK/PD index enters the models as the
+covariate `AUCMIC_CEFQ` and there is no PKNCA section in this vignette: no drug
+concentration is simulated.
+
+# Population
+
+The milk came from three healthy Holstein dairy cows weighing 700 to 800 kg,
+housed individually on an antimicrobial-free ration and milked twice daily
+(Materials and Methods, "Bacterial Strains and Animals"). Each gland received
+75 mg cefquinome (Cobactan LC) by intramammary infusion every 12 h for three
+doses. After the third infusion milk cefquinome peaked at 1.55 +/- 0.21 at 1.8
+h, with AUC0-24 26.12 +/- 2.42 and terminal half-life 10.6 +/- 4.01 h (Table 1;
+concentrations in the paper's printed units of mg/mL, see Errata).
+
+The pharmacodynamic "population" is three strains: the CLSI quality-control
+strain ATCC 29213 and two clinical isolates, B4048RH-31.4 and 2014RQG-33.15,
+screened from 63 isolates from clinical bovine mastitis in Jiangsu, China.
+Their cefquinome MICs were 0.5, 4 and 1 ug/mL in Mueller-Hinton broth and 1, 16
+and 2 ug/mL in milk (Results, "MIC Results"; Supplementary Table S3). Inactivated
+skimmed milk from each sampling time was inoculated at 10^6 or 10^8 CFU/mL and
+incubated at 37 C for 24 h; counts were by tenfold serial dilution on
+Mueller-Hinton agar with a detection limit of 10 CFU/mL.
+
+# Source trace
+
+| Item | Value(s), in model-table order | Source |
+|---|---|---|
+| Sigmoid Emax equation, E = E0 - Emax * Ce^N / (EC50^N + Ce^N) | -- | Materials and Methods, "Ex vivo PK/PD Time-Killing Curve and PK/PD Analysis" |
+| Ce = AUC0-24/MIC (h) | covariate `AUCMIC_CEFQ` | same; Figure 4 x-axis |
+| `e0` (row 'E0') | 3.2 / 1.6 / 3.6 / 2.2 / 3.2 / 1.41 | Table 2 |
+| `emax` = -(row 'Emax') | -9.61 / -11.35 / -8.4 / -9.144 / -9.01 / -9.13 | Table 2 |
+| `lec50` (row 'EC50') | log(5437) / log(15489) / log(1040) / log(1158) / log(2263) / log(5405) | Table 2 |
+| `lhill` (row 'N') | log(1.29) / log(1.65) / log(4.4) / log(3.3) / log(1.75) / log(1.15) | Table 2 |
+| `addSd` | fixed(0) | not reported (R^2 only, Figure 4) |
+| Breakpoints at E = 0, -3, -4 (validation targets) | see below | Table 2 rows 'Bacteriostatic activity', 'Bactericidal activity', 'Bacterial elimination'; E levels from Table 3 |
+
+# The equation and its sign convention
+
+Jiang 2022 defines E0 as the 24 h change in drug-free control milk and Emax as
+"the difference in effect between the greatest amount of growth (as seen for
+the growth control, E0) and the greatest amount of kill", printed as a positive
+number and subtracted. The library's `emax` is a signed increment added to the
+baseline, so each file carries `emax = -Emax` and computes
+`E = e0 + emax * Ce^N / (Ce^N + EC50^N)`, which is the printed equation
+unchanged.
+
+Table 2 also prints the index needed for three effect levels, which Table 3
+labels bacteriostatic (E = 0), bactericidal (E = -3) and eradication (E = -4).
+These are derived from the same fits, so inverting each curve at those levels
+is a direct check of the transcription and of the parameterisation.
+
+```{r published}
+pub <- tibble::tribble(
+  ~fit,              ~e0,  ~emax_printed, ~ec50, ~hill, ~bp_static, ~bp_cidal, ~bp_elim,
+  "atcc29213_cfu6", 3.2,  9.61,          5437,  1.29,  3172,       8638,      12691,
+  "atcc29213_cfu8", 1.6,  11.35,         15489, 1.65,  5177,       12266,     15227,
+  "b4048rh_cfu6",   3.6,  8.4,           1040,  4.4,   974,        1397,      1734,
+  "b4048rh_cfu8",   2.2,  9.144,         1158,  3.3,   1564,       2295,      2608,
+  "2014rqg_cfu6",   3.2,  9.01,          2263,  1.75,  1695,       3851,      5665,
+  "2014rqg_cfu8",   1.41, 9.13,          5405,  1.15,  2138,       5337,      6886
+)
+
+# Index giving effect E on the printed curve E = e0 - Emax * frac.
+# NA when E lies outside the curve's range.
+invert_sigmoid <- function(E, e0, emax_printed, ec50, hill) {
+  fr <- (e0 - E) / emax_printed
+  ifelse(fr > 0 & fr < 1, ec50 * (fr / (1 - fr))^(1 / hill), NA_real_)
+}
+
+readings <- pub |>
+  tidyr::crossing(target = c(0, -3, -4)) |>
+  mutate(
+    published = case_when(target == 0 ~ bp_static, target == -3 ~ bp_cidal, TRUE ~ bp_elim),
+    closed_form = invert_sigmoid(target, e0, emax_printed, ec50, hill)
+  )
+```
+
+# Simulating the six models
+
+```{r solve-helper}
+# Solve one packaged model at a vector of AUC0-24/MIC values. The models have
+# no ODE state; each observation row returns the sigmoid at that row's
+# covariate value.
+solve_index <- function(stem, values) {
+  ev <- data.frame(id = seq_along(values), time = 24, evid = 0, amt = NA_real_,
+                   AUCMIC_CEFQ = values)
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+
+grid <- c(0, seq(150, 90000, by = 150))
+curves <- fits |>
+  rowwise() |>
+  reframe(fit = fit, strain = strain, inoculum = inoculum,
+          aucmic = grid, effect = solve_index(stem, grid)) |>
+  ungroup()
+stopifnot(nrow(curves) == 6 * length(grid))
+```
+
+## Replicating Figure 4
+
+Figure 4 plots each fit over the range of indices observed for that strain:
+about 0 to 5 x 10^4 h for ATCC 29213, 0 to 6 x 10^3 h for B4048RH-31.4 and 0 to
+9 x 10^4 h for 2014RQG-33.15. The panels below use the same ranges, with the
+bacteriostatic (E = 0), bactericidal (E = -3) and eradication (E = -4) levels
+dashed.
+
+```{r figure-4, fig.height = 7, fig.cap = "Typical-value sigmoid Emax curves for the six Jiang 2022 fits; replicates Figure 4 of Jiang 2022 (change in log10 CFU/mL after 24 h against AUC0-24/MIC)."}
+xmax <- c("ATCC 29213" = 5e4, "B4048RH-31.4" = 6.2e3, "2014RQG-33.15" = 9e4)
+curves |>
+  filter(aucmic <= xmax[strain]) |>
+  mutate(strain = factor(strain, levels = names(xmax))) |>
+  ggplot(aes(aucmic, effect, colour = inoculum)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~strain, scales = "free_x", ncol = 1) +
+  labs(x = "AUC0-24/MIC (h)", y = "Change in log10 CFU/mL after 24 h",
+       colour = "Inoculum (CFU/mL)") +
+  coord_cartesian(ylim = c(-10, 4)) +
+  theme_bw()
+```
+
+The printed curves of Figure 4 are close to these but not identical. In panel
+A, for example, the drawn curve starts near +4 and levels off near -5 log10 at
+the detection floor, whereas the Table 2 parameters start at +3.2 and approach
+-6.4. The packaged models follow Table 2, whose parameters reproduce its own
+breakpoints (next section).
+
+## Validation gate: the published breakpoints
+
+The check inverts the packaged models themselves, by root-finding on
+`rxSolve()` output rather than on a copy of the equation, at the three effect
+levels of Table 2.
+
+```{r breakpoint-gate}
+invert_model <- function(stem, target) {
+  uniroot(function(x) solve_index(stem, x) - target, c(1e-6, 1e6), tol = 1e-8)$root
+}
+
+bp <- readings |>
+  left_join(fits |> select(fit, stem), by = "fit") |>
+  rowwise() |>
+  mutate(simulated = invert_model(stem, target)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+bp |>
+  select(fit, target, published, simulated, pct_diff) |>
+  mutate(simulated = round(simulated), pct_diff = round(pct_diff, 1)) |>
+  rename("Model" = fit, "Effect E (log10)" = target,
+         "Table 2 AUC0-24/MIC (h)" = published,
+         "Packaged model AUC0-24/MIC (h)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable()
+
+# GATE 1: the packaged files reproduce the closed-form inversion of the
+# transcribed parameters. Both sides use the same numbers, so this is tight.
+stopifnot(max(abs(bp$simulated / bp$closed_form - 1)) < 1e-6)
+
+# GATE 2: three of the six fits reproduce all nine of their printed
+# breakpoints to the printed rounding (within 0.2%). This pins the sign
+# convention and the role of every parameter.
+consistent <- c("atcc29213_cfu6", "atcc29213_cfu8", "b4048rh_cfu6")
+stopifnot(all(abs(bp$pct_diff[bp$fit %in% consistent]) < 0.2))
+
+# GATE 3: the other three do not, and the discrepancy is documented below.
+# Pin its size so that a change to those files is noticed.
+off <- bp |> filter(!fit %in% consistent)
+stopifnot(all(abs(off$pct_diff[off$fit == "b4048rh_cfu8"] + 45) < 5))
+stopifnot(all(abs(off$pct_diff[off$fit == "2014rqg_cfu6"]) > 4),
+          all(abs(off$pct_diff[off$fit == "2014rqg_cfu6"]) < 13))
+```
+
+### The three inconsistent columns
+
+For B4048RH-31.4 at 10^8 CFU/mL, and for 2014RQG-33.15 at both inocula, the
+printed estimates do not reproduce the breakpoints printed beneath them in the
+same column. The parameterisation is not the cause, because the same equation
+reproduces the other three columns to four significant figures. Either an
+estimate or a breakpoint in those columns was mistyped, and the paper does not
+say which. The packaged models carry the printed estimates unchanged.
+
+As a diagnostic only, the chunk below asks, for each inconsistent column, which
+single parameter could be changed to bring all three breakpoints back. None of
+these values is used in any model.
+
+```{r repair-diagnostic}
+fit_one <- function(row, par) {
+  obj <- function(v) {
+    r <- row
+    r[[par]] <- v
+    s <- invert_sigmoid(c(0, -3, -4), r$e0, r$emax_printed, r$ec50, r$hill)
+    if (anyNA(s)) return(1e6)
+    sum(log(s / c(r$bp_static, r$bp_cidal, r$bp_elim))^2)
+  }
+  o <- optimize(obj, c(row[[par]] / 5, row[[par]] * 5))
+  tibble::tibble(parameter = par, printed = row[[par]], best = o$minimum,
+                 rms_log_error = sqrt(o$objective / 3))
+}
+diag <- pub |>
+  filter(!fit %in% consistent) |>
+  rowwise() |>
+  reframe(fit = fit, bind_rows(lapply(c("e0", "emax_printed", "ec50", "hill"),
+                                      fit_one, row = pick(everything())))) |>
+  ungroup()
+diag |>
+  mutate(best = signif(best, 4), rms_log_error = signif(rms_log_error, 2)) |>
+  rename("Model" = fit, "Parameter" = parameter, "Printed" = printed,
+         "Single-parameter value matching the breakpoints" = best,
+         "RMS log error" = rms_log_error) |>
+  knitr::kable()
+```
+
+For B4048RH-31.4 at 10^8 CFU/mL an EC50 near 2,100 (printed 1,158) brings the
+breakpoints back within about 3%; for 2014RQG-33.15 at 10^8 CFU/mL a Hill
+coefficient near 1.8 (printed 1.15) does so; for 2014RQG-33.15 at 10^6 CFU/mL a
+small change to Emax (about 8.6, printed 9.01) does so. These are suggestions
+about where a typing error may lie, not corrections.
+
+## Validation gate: structural behaviour
+
+```{r structure-gate}
+chk <- curves |>
+  group_by(fit) |>
+  summarise(at_zero = effect[aucmic == 0], lowest = min(effect),
+            monotone = all(diff(effect) <= 1e-12), .groups = "drop") |>
+  left_join(pub |> select(fit, e0, emax_printed, ec50), by = "fit")
+
+# GATE 4: each curve starts exactly at e0, falls monotonically with exposure,
+# and never passes e0 - Emax.
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-9))
+stopifnot(all(chk$monotone), all(chk$lowest >= chk$e0 - chk$emax_printed - 1e-9))
+
+# GATE 5: at the index equal to EC50 the effect is halfway between e0 and
+# e0 - Emax.
+half <- mapply(function(stem, ec50) solve_index(stem, ec50), fits$stem, pub$ec50)
+stopifnot(max(abs(half - (pub$e0 - pub$emax_printed / 2))) < 1e-9)
+```
+
+## The inoculum effect
+
+Jiang 2022's main finding is that the higher inoculum needs more exposure: in
+Table 2 every breakpoint is higher at 10^8 than at 10^6 CFU/mL, for every
+strain. The packaged models reproduce this for ATCC 29213 and 2014RQG-33.15 at
+the bactericidal level. For B4048RH-31.4 the printed 10^8 estimates give a
+*lower* bactericidal index (about 1,260 h) than the 10^6 estimates (1,397 h),
+which is the inconsistency described above showing through.
+
+```{r inoculum-gate}
+cidal <- bp |>
+  filter(target == -3) |>
+  mutate(strain = sub("_cfu[68]$", "", fit), inoc = sub("^.*_", "", fit)) |>
+  select(strain, inoc, published, simulated) |>
+  tidyr::pivot_wider(names_from = inoc, values_from = c(published, simulated))
+cidal |>
+  mutate(across(-strain, round)) |>
+  rename("Strain" = strain,
+         "Table 2, 10^6" = published_cfu6, "Table 2, 10^8" = published_cfu8,
+         "Model, 10^6" = simulated_cfu6, "Model, 10^8" = simulated_cfu8) |>
+  knitr::kable()
+
+# GATE 6: Table 2 orders every strain 10^8 > 10^6; the models do so for the
+# two strains whose 10^8 column is internally consistent at E = -3.
+stopifnot(all(cidal$published_cfu8 > cidal$published_cfu6))
+stopifnot(all((cidal$simulated_cfu8 > cidal$simulated_cfu6)[cidal$strain != "b4048rh"]))
+```
+
+# Using the models with the milk PK
+
+To drive a model from a milk exposure, form the index as AUC0-24 divided by the
+strain's MIC. The paper does not say which MIC (broth or milk) it used, and the
+two differ two- to fourfold, so the illustration below shows both. It takes the
+Table 1 mean AUC0-24 after the third infusion, 26.12 in the printed mg.h/mL,
+which is 26,120 ug.h/mL; that reading matches the scale of the Figure 4 x-axis.
+This illustrates the models; Jiang 2022 did not publish these predictions.
+
+```{r integration}
+mic <- tibble::tribble(
+  ~strain,         ~mic_broth, ~mic_milk,
+  "ATCC 29213",    0.5,        1,
+  "B4048RH-31.4",  4,          16,
+  "2014RQG-33.15", 1,          2
+)
+auc24 <- 26.12 * 1000
+pred <- fits |>
+  left_join(mic, by = "strain") |>
+  rowwise() |>
+  mutate(
+    index_broth = auc24 / mic_broth,
+    index_milk = auc24 / mic_milk,
+    effect_broth = solve_index(stem, index_broth),
+    effect_milk = solve_index(stem, index_milk)
+  ) |>
+  ungroup()
+pred |>
+  select(fit, index_broth, effect_broth, index_milk, effect_milk) |>
+  mutate(across(starts_with("index"), round), across(starts_with("effect"), \(x) round(x, 2))) |>
+  rename("Model" = fit, "Index, broth MIC (h)" = index_broth,
+         "Change, broth MIC (log10)" = effect_broth,
+         "Index, milk MIC (h)" = index_milk,
+         "Change, milk MIC (log10)" = effect_milk) |>
+  knitr::kable()
+
+# GATE 7: with either MIC, the 75 mg/gland regimen is bactericidal (E < -3)
+# against ATCC 29213 at 10^6 CFU/mL, consistent with Table 3, where 75 mg
+# exceeds the 90% target-attainment dose for bactericidal activity (38 mg).
+stopifnot(all(pred$effect_broth[pred$fit == "atcc29213_cfu6"] < -3),
+          all(pred$effect_milk[pred$fit == "atcc29213_cfu6"] < -3))
+```
+
+# Assumptions and deviations
+
+* **Typical-value models.** Jiang 2022 fitted each strain and inoculum
+  separately in WinNonlin and reports only point estimates and R^2, with no
+  standard errors, between-sample variability or residual error. The models have
+  no `eta` terms and `addSd` is fixed at 0.
+* **Printed estimates kept where they disagree with the printed breakpoints.**
+  Three of the six Table 2 columns (B4048RH-31.4 at 10^8 CFU/mL and
+  2014RQG-33.15 at both inocula) do not reproduce their own breakpoints. The
+  estimates are packaged as printed and no value was adjusted; see "The three
+  inconsistent columns" above.
+* **Index carried as a ratio.** `AUCMIC_CEFQ` carries AUC0-24/MIC directly
+  because the paper does not state whether the broth or the milk MIC was the
+  denominator, so no single `mic` parameter can be sourced. The index is
+  calculated "for each sample" of milk; in an ex vivo design each sample holds
+  a static concentration over the 24 h incubation, so the index is
+  conventionally 24 h times the sample concentration divided by the MIC. The
+  Figure 4 x-axis ranges do not settle the denominator: the ATCC 29213 to
+  B4048RH-31.4 range ratio (about 8) matches the broth MICs, but the
+  2014RQG-33.15 range is wider than either MIC would predict.
+* **Algebraic output, no bacterial state.** The fitted quantity is the 24 h
+  change in log10 CFU/mL relative to the starting inoculum, so `Cc` is that
+  change. The inoculum is encoded by the choice of model file, not as a
+  covariate, because Jiang 2022 fitted the two inocula separately.
+* **No PK model.** Milk cefquinome was analysed non-compartmentally (Table 1
+  gives Cmax, Tmax, AUC, MRT, CL/F, Vz/F and half-life only), so there is no PK
+  model to package and no PKNCA comparison.
+* **Monte Carlo dose predictions not reproduced.** Table 3 and Figure 5 combine
+  the Table 2 targets with a log-normal AUC0-24 and a literature MIC
+  distribution shown only as an image (Supplementary Figure S1, n = 588). The
+  AUC distribution's confidence interval and the MIC frequencies are not printed,
+  so these results are not recalculated here.
+
+## Errata
+
+* **Strain names.** The Abstract and Methods name the clinical isolate
+  B4030RH-31.4, the Results text has B4030RH-3.14, B4048RH-3.14 and
+  2014RQG-33.14, and Tables 2 and 3, the Figure 2 and 4 captions and
+  Supplementary Table S3 have B4048RH-31.4 and 2014RQG-33.15. The models use the
+  table names.
+* **Table 2 header.** The third strain's column header is printed
+  "2014RQG-33.15ATCC29213"; the values are those of 2014RQG-33.15 (they match
+  the 2014RQG-33.15 breakpoints quoted in the Abstract and Results).
+* **Table 1 units.** The units of CL/F (printed "L/kg") and Vz/F (printed
+  "L/h/kg") are swapped. Milk concentrations are printed in mg/mL (Cmax 1.55
+  mg/mL); this reading is the one consistent with the scale of the Figure 4
+  index.
+* **R^2 values.** The Abstract gives R^2 > 0.84, the Results R^2 > 0.88 at 10^6
+  CFU/mL, and the Discussion 0.91 versus 0.84. The per-panel values in Figure 4
+  are 0.93, 0.93, 0.91, 0.84, 0.88 and 0.89.
+* No published correction to Jiang 2022 was found (Europe PMC search,
+  2026-12-26).

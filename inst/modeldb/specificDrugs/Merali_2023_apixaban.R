@@ -80,13 +80,13 @@ Merali_2023_apixaban <- function() {
     label("Apparent peripheral volume of distribution; Vp/F (L)") # Table 2 theta5 = 18
 
     # Covariate effects: Table 2.
-    e_wt_vc <- 0.879
+    cov_wt_vc <- 0.879
     label("Power exponent on (WT / 67.4) for Vc/F (unitless)") # Table 2 theta8 = 0.879
-    e_wt_cl <- 0.71
+    cov_wt_cl <- 0.71
     label("Power exponent on (WT / 67.4) for CL/F (unitless)") # Table 2 theta9 = 0.71
-    e_age_q <- 0.663
+    cov_age_q <- 0.663
     label("Power exponent on (AGE / 25) for Q/F (unitless)") # Table 2 theta10 = 0.663
-    e_ped9m_ka <- 1.42
+    cov_ped9m_ka <- 1.42
     label("Proportional shift in ka for subjects aged 9 months to <18 years (unitless)") # Table 2 theta11 = 1.42
 
     # Fixed CYP3A4 maturation function on CL/F (Bouillon-Pichault 2011,
@@ -139,15 +139,15 @@ Merali_2023_apixaban <- function() {
     # Indicator for ages 9 months to <18 years (PED9M); 0 below 9 months and
     # in adults.
     ped9m <- (AGE >= 0.75) * (AGE < 18)
-    ka <- exp(lka + etalka) * (1 + ped9m * e_ped9m_ka)
+    ka <- exp(lka + etalka) * (1 + ped9m * cov_ped9m_ka)
 
     # Fixed CYP3A4 maturation of CL/F.
     fmat <- cyp3a4_birth +
       (1 - cyp3a4_birth) * AGE^cyp3a4_hill / (AGE^cyp3a4_hill + cyp3a4_t50^cyp3a4_hill)
-    cl <- exp(lcl + etalcl) * (WT / 67.4)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 67.4)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 67.4)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 67.4)^cov_wt_vc
     vp <- exp(lvp + etalvp)
-    q <- exp(lq + etalq) * (AGE / 25)^e_age_q
+    q <- exp(lq + etalq) * (AGE / 25)^cov_age_q
 
     kel <- cl / vc
     k12 <- q / vc

@@ -15,6 +15,7 @@ example_models:
 - Passey_2023_tisotumabVedotin_neuropathy_grade2_mmae_auc.R
 - Zuo_2024_enfortumab_pn_grade2_adc.R
 - Zuo_2024_enfortumab_pn_grade2_mmae.R
+- Schmulenson_2023_fluorouracil_neuropathy_grade2.R
 notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
   wider sibling of `prob_peripheral_neuropathy_grade3`, anticipated by name in that
   entry: the grade threshold is part of the endpoint definition and the grade >= 2

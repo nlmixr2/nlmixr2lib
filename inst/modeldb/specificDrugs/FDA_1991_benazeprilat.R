@@ -8,7 +8,7 @@ FDA_1991_benazeprilat <- function() {
     "dose enters a depot and appears as benazeprilat through a single",
     "first-order formation/absorption rate constant; apparent clearance",
     "matures with age by a hyperbolic (Emax, hill = 1) function, exponential",
-    "IIV on CL/F and V/F, and exponential (proportional) residual error."
+    "IIV on CL/F and V/F, and exponential (log-normal) residual error."
   )
   reference <- paste(
     "U.S. Food and Drug Administration (FDA), Center for Drug Evaluation and",
@@ -106,7 +106,7 @@ FDA_1991_benazeprilat <- function() {
     etalvc ~ 0.74 # Table 16: 'Inter-subject variance on V' = 0.74 +/- 0.39; text PDF p. 45: 86.0% = sqrt(0.74)
 
     # Residual error -- review Table 16 (PDF p. 45); exponential model (PDF p. 40)
-    propSd <- 0.332; label("Proportional (exponential) residual error SD (fraction)") # Table 16: residual variance sigma1^2 = 0.11 +/- 0.02; text PDF p. 45: residual variability 33.2% = sqrt(0.11)
+    expSd <- 0.332; label("Residual SD on the log scale (unitless)")  # Table 16: residual variance sigma1^2 = 0.11 +/- 0.02 (exponential model); text PDF p. 45: residual variability 33.2% = sqrt(0.11)
   })
 
   model({
@@ -123,6 +123,6 @@ FDA_1991_benazeprilat <- function() {
 
     # mg / L * 1000 = ng/mL
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

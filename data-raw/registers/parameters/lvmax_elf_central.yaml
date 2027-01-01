@@ -1,0 +1,25 @@
+names:
+- lvmax_elf_central
+- vmax_elf_central
+type: log-transformed-pk
+role: Maximum rate of the saturable Hill-type influx transfer of drug from the lung
+  epithelial-lining-fluid compartment `elf` into `central` (mass / time). The flux
+  is `vmax_elf_central * Celf^hill / (km_elf_central^hill + Celf^hill)`, a mass flux
+  in its own right (not a clearance multiplied by a concentration). Paired with
+  `lkm_elf_central`; both are meaningless alone. The bare form `vmax_elf_central` is
+  used inside `model`.
+source_aliases:
+- alias: Vmax,in
+  note: '`Vmax,in` -- Tewes 2020 Appendix D, Table A1 (`Maximal rate of transfer from
+    ELF compartment towards central compartment`, 0.98 mg/h/kg) and Equation (2)/(A1).'
+  from: header
+example_models: Tewes_2020_colistin_rat.R
+notes: Named by both endpoints (`elf` -> `central`) in the `_<from>_<to>` style of
+  the directional `k_elf_central` / `k_central_elf` pair, because the saturable influx
+  is one-directional (ELF to central only); this disambiguates it from the symmetric
+  two-way diffusion clearance `lq_elf` that exchanges the same two compartments. The
+  bare `lvmax` / `lkm` were unavailable (reserved for saturable systemic elimination),
+  and the process-suffixed `lvmax_<process>` siblings (`lvmax_reab`, `lvmax_rbc`) name
+  one endpoint only. Ratified by the maintainers 2026-12-29 (PMC7356940).
+gloss: canonical maximum rate of the saturable ELF-to-central influx transfer
+section: Paper-named mechanistic parameters

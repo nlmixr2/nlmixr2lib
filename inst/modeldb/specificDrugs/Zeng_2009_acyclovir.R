@@ -35,7 +35,7 @@ Zeng_2009_acyclovir <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source paper computes CrCl with the Counahan formula natively in mL/min/1.73 m^2 (Methods, covariate analysis) but reports it in L/h/m^2 in Table 1 and uses 3.7 L/h/m^2 as the standardising reference. Converting to the canonical CRCL register units: 1 L/h/m^2 = (1000/60) * 1.73 = 28.83 mL/min/1.73 m^2, so 3.7 L/h/m^2 corresponds to 106.7 mL/min/1.73 m^2. The covariate effect is a power function `(CRCL/106.7)^e_crcl_cl`. Cohort range 2.0-5.7 L/h/m^2 = 57.7-164.4 mL/min/1.73 m^2 (Table 1).",
+      notes = "Source paper computes CrCl with the Counahan formula natively in mL/min/1.73 m^2 (Methods, covariate analysis) but reports it in L/h/m^2 in Table 1 and uses 3.7 L/h/m^2 as the standardising reference. Converting to the canonical CRCL register units: 1 L/h/m^2 = (1000/60) * 1.73 = 28.83 mL/min/1.73 m^2, so 3.7 L/h/m^2 corresponds to 106.7 mL/min/1.73 m^2. The covariate effect is a power function `(CRCL/106.7)^cov_crcl_cl`. Cohort range 2.0-5.7 L/h/m^2 = 57.7-164.4 mL/min/1.73 m^2 (Table 1).",
       source_name = "CLCR"
     )
   )
@@ -72,14 +72,14 @@ Zeng_2009_acyclovir <- function() {
     # paragraph: 'CL = theta_1 * (wt/19.6)^0.75 and V = theta_2 * (wt/19.6)';
     # the V exponent is implicitly 1). No RSE/CI reported for the exponents,
     # consistent with values held fixed during estimation.
-    e_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL (unitless)") # Zeng 2009 covariate-analysis paragraph
-    e_wt_vc <- fixed(1.00); label("Allometric (WT) exponent on V (unitless)")  # Zeng 2009 covariate-analysis paragraph
+    cov_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL (unitless)") # Zeng 2009 covariate-analysis paragraph
+    cov_wt_vc <- fixed(1.00); label("Allometric (WT) exponent on V (unitless)")  # Zeng 2009 covariate-analysis paragraph
 
     # Estimated covariate effect: power function of creatinine clearance on
     # CL. Zeng 2009 Table 3 Final 'RF factor' = 0.51 with RSE 27%; bootstrap
     # 95% CI 0.19-0.80. Centred at 106.7 mL/min/1.73 m^2 (= 3.7 L/h/m^2 in
     # the paper's reported units, the cohort median).
-    e_crcl_cl <- 0.51; label("Power exponent of CRCL on CL via (CRCL/106.7)^e_crcl_cl (unitless)") # Zeng 2009 Table 3 Final 'RF factor' = 0.51
+    cov_crcl_cl <- 0.51; label("Power exponent of CRCL on CL via (CRCL/106.7)^cov_crcl_cl (unitless)") # Zeng 2009 Table 3 Final 'RF factor' = 0.51
 
     # Inter-individual variability. Zeng 2009 reports IIV as CV percentages
     # consistent with the individual-PK formula theta_i = theta_mean *
@@ -117,8 +117,8 @@ Zeng_2009_acyclovir <- function() {
     # and a power-function CrCl effect on CL centred at 106.7 mL/min/1.73 m^2
     # (= 3.7 L/h/m^2 in the paper's reported units). The reference subject
     # at WT = 19.6 kg, CRCL = 106.7 has typical CL = 3.55 L/h, V = 7.36 L.
-    cl     <- exp(lcl     + etalcl)     * (WT / 19.6)^e_wt_cl * (CRCL / 106.7)^e_crcl_cl
-    vc     <- exp(lvc     + etalvc)     * (WT / 19.6)^e_wt_vc
+    cl     <- exp(lcl     + etalcl)     * (WT / 19.6)^cov_wt_cl * (CRCL / 106.7)^cov_crcl_cl
+    vc     <- exp(lvc     + etalvc)     * (WT / 19.6)^cov_wt_vc
     ka     <- exp(lka     + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
 

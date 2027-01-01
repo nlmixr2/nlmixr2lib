@@ -434,9 +434,9 @@ stopifnot(
 th <- ui_tte$theta
 fig1 <- dplyr::bind_rows(
   data.frame(panel = "Age (years)", x = seq(16, 81, length.out = 100)) |>
-    dplyr::mutate(rel = (x / 30)^th[["e_age_haz"]]),
+    dplyr::mutate(rel = (x / 30)^th[["cov_age_haz"]]),
   data.frame(panel = "Baseline GCS", x = seq(3, 15, length.out = 100)) |>
-    dplyr::mutate(rel = 1 + th[["e_gcs_haz"]] * (x - 13)),
+    dplyr::mutate(rel = 1 + th[["cov_gcs_haz"]] * (x - 13)),
   data.frame(panel = "Day-2 AUC0-24 (mg*h/L)", x = seq(0, 500, length.out = 100)) |>
     dplyr::mutate(rel = 1 - x / (exp(th[["lec50_auc"]]) + x))
 )

@@ -5,7 +5,7 @@ Papathanasiou_2026_belantamab_orr_dreamm7 <- function() {
     "with relapsed/refractory multiple myeloma treated with belantamab",
     "mafodotin, bortezomib and dexamethasone; fitted to the BVd arm of",
     "DREAMM-7 (n = 242, 2.5 mg/kg Q3W) (Papathanasiou 2026).",
-    "logit(prob_orr) = logite0 + e_dis_emd_logit * DIS_EMD. No",
+    "logit(prob_orr) = logite0 + cov_dis_emd_logit * DIS_EMD. No",
     "exposure measure was retained in the DREAMM-7-only analysis, in",
     "which every patient started at 2.5 mg/kg Q3W. There is no PK",
     "layer: exposure, when present, is supplied as data (Cycle 1 post",
@@ -66,7 +66,7 @@ Papathanasiou_2026_belantamab_orr_dreamm7 <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- 1.82; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 5 'Overall response' Intercept = 1.82 (RSE 10.5%)
-    e_dis_emd_logit <- -2.63; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 5 'Extramedullary disease' = -2.63 (RSE 24.0%); OR 0.0722
+    cov_dis_emd_logit <- -2.63; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 5 'Extramedullary disease' = -2.63 (RSE 24.0%); OR 0.0722
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -75,7 +75,7 @@ Papathanasiou_2026_belantamab_orr_dreamm7 <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_dis_emd_logit * DIS_EMD
+      cov_dis_emd_logit * DIS_EMD
     prob_orr <- expit(logit_p)
     prob_orr ~ add(addSd_prob_orr)
   })

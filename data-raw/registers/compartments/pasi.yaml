@@ -16,6 +16,7 @@ example_models:
 - Zhang_2025_drugA.R
 - Tsamandouras_2024_brepocitinib.R
 - RodriguezFernandez_2024_secukinumab.R
+- Shmarov_2022_psoriasis_uvb_qsp.R
 notes: Follows the lowercase run-together convention of `das28` / `d_updrs` / `druglikingvascfb`.
   Distinct from the canonical `score`, which is registered specifically as a generic
   PAIN score and is not a general clinical-score slot. All previously registered psoriasis

@@ -1,5 +1,4 @@
-names:
-- FORM_ODT
+names: FORM_ODT
 type: binary
 scope: general
 units: (binary)
@@ -14,21 +13,23 @@ description: 1 = the dose was administered as an orally disintegrating tablet (O
   which typically manifests as a faster absorption rate rather than a change in extent
   of absorption.
 reference_category: 0 (the per-paper comparator formulation; conventional immediate-release
-  tablet in `Comisar_2025_rimegepant.R`). Document the comparator per-model in `covariateData[[FORM_ODT]]$notes`.
+  tablet in `Comisar_2025a_rimegepant.R` and `Comisar_2025b_rimegepant.R`). Document
+  the comparator per-model in `covariateData[[FORM_ODT]]$notes`.
 source_aliases:
-- alias: FORM
-  note: '`FORM` (value 3) -- used in `Comisar_2025_rimegepant.R` (Comisar 2025 Supplementary
-    Listing 1 three-level formulation factor `IF(FORM.EQ.1)...; Most common` = tablet
-    reference, `FORM.EQ.2` = capsule, `FORM.EQ.3` = ODT).'
-  from: bullet
 - alias: TREATMENT
   note: '`TREATMENT` (regressor; 1 = STROMECTOL tablet, otherwise CHILD-IVITAB ODT;
     `FORM_ODT = 1 - (TREATMENT == 1)`) -- used in `Golhen_2024_ivermectin.R` (Golhen
     2024 Supplementary S10 Monolix code).'
   from: bullet
+- alias: FORM
+  note: '`FORM` (value 3) -- used in `Comisar_2025a_rimegepant.R` (Comisar 2025 Supplementary
+    Listing 1 three-level formulation factor `IF(FORM.EQ.1)...; Most common` = tablet
+    reference, `FORM.EQ.2` = capsule, `FORM.EQ.3` = ODT).'
+  from: bullet
 example_models:
 - Golhen_2024_ivermectin.R
-- Comisar_2025_rimegepant.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
 notes: 'Auto-approved member of the `FORM_*` family, registered as a general dosage-form
   type alongside `FORM_TABLET`, `FORM_CAPSULE`, `FORM_SOLUTION`, `FORM_SUSPENSION`,
   `FORM_SYRUP`, `FORM_GRANULE`, and `FORM_POWDER` rather than as a drug-specific `FORM_<drug>_<formulation>`

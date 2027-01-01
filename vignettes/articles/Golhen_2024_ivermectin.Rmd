@@ -61,8 +61,8 @@ Every `ini()` value carries an in-file comment in
 | `lq` (Q/F at 18 kg) | log(9.73) L/h | Table 2 |
 | `lfdepot_odt` (Frel CHILD-IVITAB) | log(1.30) | Table 2 |
 | `lfdepot_tablet` (F STROMECTOL) | fixed log(1) | Sections 2.6, 3.4; code S10 `F1 = 1` |
-| `e_wt_cl`, `e_wt_q` | fixed 0.75 | Section 2.3; Table 2 |
-| `e_wt_vc`, `e_wt_vp` | fixed 1 | Section 2.3; Table 2 |
+| `cov_wt_cl`, `cov_wt_q` | fixed 0.75 | Section 2.3; Table 2 |
+| `cov_wt_vc`, `cov_wt_vp` | fixed 1 | Section 2.3; Table 2 |
 | `etalka_odt` | 0.19^2 | Table 2 'IIV ka CHILD-IVITAB' 0.19 |
 | `etalka_tablet` | 0.43^2 | Table 2 'IIV ka STROMECTOL' 0.43 |
 | `etalcl`, `etalvc`, `etalvp`, `etalfdepot_odt` | 0.67^2, 0.84^2, 0.57^2, 0.61^2 | Table 2 |

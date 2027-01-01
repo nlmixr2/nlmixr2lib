@@ -110,15 +110,15 @@ Marouille_2021_palbociclib <- function() {
     ltlag <- fixed(log(0.658)); label("Tlag: absorption lag time (h)") # Table 3: 'T lag (h) (fix)' = 0.658 h
 
     # Covariate effects, Equation 1: Param_i = Param_pop * (COV_i / COV_med)^beta
-    e_crcl_cl <- 0.44; label("Exponent of the (CRCL / 71.6 mL/min) power effect on CL/F (unitless)") # Table 3: 'Cl cr (med = 71.6 mL/mn) on Cl/F' = 0.44 (RSE 15.1%)
-    e_alp_cl <- -0.14; label("Exponent of the (ALP / 88.6 U/L) power effect on CL/F (unitless)") # Table 3: 'ALP (med = 88.6 UI/L) on Cl/F' = -0.14 (RSE 34.1%)
+    cov_crcl_cl <- 0.44; label("Exponent of the (CRCL / 71.6 mL/min) power effect on CL/F (unitless)") # Table 3: 'Cl cr (med = 71.6 mL/mn) on Cl/F' = 0.44 (RSE 15.1%)
+    cov_alp_cl <- -0.14; label("Exponent of the (ALP / 88.6 U/L) power effect on CL/F (unitless)") # Table 3: 'ALP (med = 88.6 UI/L) on Cl/F' = -0.14 (RSE 34.1%)
 
     # ---- PD: Table 4, 'Final PK/PD Model with Covariates' ----
     lcirc0 <- log(2.92); label("Base: baseline circulating neutrophil count at age 63.7 years (10^9/L)") # Table 4: Base = 2.92 G/L (RSE 3.55%)
     lslope <- log(0.0011); label("Slope: linear palbociclib effect on proliferation (L/ug)") # Table 4: Slope = 0.0011 L/ug (RSE 6.46%)
     lmtt <- log(5.29 * 24); label("MTT: mean transit time through the maturation chain (h)") # Table 4: MTT = 5.29 days (RSE 4.93%) = 126.96 h
     lgamma <- log(0.103); label("gamma: feedback exponent on (Base / ANC) (unitless)") # Table 4: Gamma = 0.103 (RSE 7.01%); the Abstract and Discussion quote 0.102
-    e_age_circ0 <- 0.465; label("Exponent of the (AGE / 63.7 years) power effect on Base (unitless)") # Table 4: 'Age on Base (med = 63.7 years)' = 0.465 (RSE 34.00%)
+    cov_age_circ0 <- 0.465; label("Exponent of the (AGE / 63.7 years) power effect on Base (unitless)") # Table 4: 'Age on Base (med = 63.7 years)' = 0.465 (RSE 34.00%)
 
     # ---- Inter-individual variability ----
     # Log-normal IIV (Section 2.5); Tables 3 and 4 give CV% = sqrt(exp(omega^2) - 1),
@@ -137,7 +137,7 @@ Marouille_2021_palbociclib <- function() {
   model({
     # ---- 1. PK individual parameters ----
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 71.6)^e_crcl_cl * (ALP / 88.6)^e_alp_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 71.6)^cov_crcl_cl * (ALP / 88.6)^cov_alp_cl
     vc <- exp(lvc)
     tlag <- exp(ltlag)
     kel <- cl / vc
@@ -150,7 +150,7 @@ Marouille_2021_palbociclib <- function() {
     Cc <- 1000 * central / vc
 
     # ---- 3. PD individual parameters ----
-    circ0 <- exp(lcirc0 + etalcirc0) * (AGE / 63.7)^e_age_circ0
+    circ0 <- exp(lcirc0 + etalcirc0) * (AGE / 63.7)^cov_age_circ0
     slope <- exp(lslope + etalslope)
     mtt <- exp(lmtt + etalmtt)
     gamma <- exp(lgamma)

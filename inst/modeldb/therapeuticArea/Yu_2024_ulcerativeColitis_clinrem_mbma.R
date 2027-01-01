@@ -231,10 +231,10 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
     # (95%CI: 0.34-1.27)'. Code: exp(kp).
 
     # ---- Covariate effects (power form, Equation 11) -----------------------
-    e_t_diag_uc_pbo <- 0.695
+    cov_t_diag_uc_pbo <- 0.695
     label("Power exponent on disease duration over 7.53 years, on the placebo logit (unitless)")
     # Table 2 'COV duration (on E0)', clinical remission = 0.695 (0.385, 1.01).
-    e_t_diag_uc_emax <- 0.589
+    cov_t_diag_uc_emax <- 0.589
     label("Power exponent on disease duration over 7.53 years, on every drug effect (unitless)")
     # Table 2 'COV duration (on E drug)', clinical remission = 0.589
     # (-4.55e-2, 1.22).
@@ -300,8 +300,8 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
   model({
     # Equation 11 (power form): both terms are scaled by the arm's disease
     # duration over the 7.53-year dataset mean.
-    durPbo <- (T_DIAG_UC / 7.53)^e_t_diag_uc_pbo
-    durDrug <- (T_DIAG_UC / 7.53)^e_t_diag_uc_emax
+    durPbo <- (T_DIAG_UC / 7.53)^cov_t_diag_uc_pbo
+    durDrug <- (T_DIAG_UC / 7.53)^cov_t_diag_uc_emax
 
     # Equation 4: exponential placebo time course on the logit scale.
     kpbo <- exp(lkplacebo)

@@ -103,7 +103,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "MBMA trial-level covariate, entered UNCENTRED (no reference age is subtracted). Volkova 2023 Supplementary Table 3 reports mean 61.2 years (SD 4.9; range 49.75-75.35) across all 54 trials. Used ONLY in the ST model, and only multiplied by the prevention-category indicator. The uncentred form is confirmed by the paper's Results, which reproduce as RR = 0.70 (statin, primary, age 60) and RR = 0.84 (statin, secondary, age 60) from int_st + e_age_st_* * 60 with no centring term.",
+      notes = "MBMA trial-level covariate, entered UNCENTRED (no reference age is subtracted). Volkova 2023 Supplementary Table 3 reports mean 61.2 years (SD 4.9; range 49.75-75.35) across all 54 trials. Used ONLY in the ST model, and only multiplied by the prevention-category indicator. The uncentred form is confirmed by the paper's Results, which reproduce as RR = 0.70 (statin, primary, age 60) and RR = 0.84 (statin, secondary, age 60) from int_st + cov_age_st_* * 60 with no centring term.",
       source_name = "Age (Volkova 2023 Table 1 beta_2 column); 'Age, years' in Supplementary Table 3"
     ),
     LOGRR_TARGET = list(
@@ -170,32 +170,32 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # -------- Coronary revascularization (CR) --------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * dLDLc
     int_cr        <-  -0.035 ; label("CR: log(RR) intercept, statin therapy at delta-LDLc = 0 (unitless)")                       # Volkova 2023 Table 1 CR beta_0 (SE 0.057; p = 0.55)
-    e_pcsk9_cr    <-   0.22  ; label("CR: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 CR beta_1 (SE 0.067; p < 0.001). exp(0.22) = 1.246 reproduces the Results statement that treatment benefit is decreased by 24.6% [95% CI 9.3-42.1] in anti-PCSK9 populations
-    e_dldlc_cr    <-   0.007 ; label("CR: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")        # Volkova 2023 Table 1 CR beta_2 (SE 0.002; p < 0.001). exp(0.007 * -38.67) = 0.763 reproduces the Results statement of -24% RR change per 1 mmol/L LDL-C decrease
+    cov_pcsk9_cr    <-   0.22  ; label("CR: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 CR beta_1 (SE 0.067; p < 0.001). exp(0.22) = 1.246 reproduces the Results statement that treatment benefit is decreased by 24.6% [95% CI 9.3-42.1] in anti-PCSK9 populations
+    cov_dldlc_cr    <-   0.007 ; label("CR: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")        # Volkova 2023 Table 1 CR beta_2 (SE 0.002; p < 0.001). exp(0.007 * -38.67) = 0.763 reproduces the Results statement of -24% RR change per 1 mmol/L LDL-C decrease
 
     # -------- Cardiovascular mortality (CVM) ---------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * HDLc
     int_cvm       <-  -0.625 ; label("CVM: log(RR) intercept, statin therapy at baseline HDL-C = 0 mg/dL (unitless)")            # Volkova 2023 Table 1 CVM beta_0 (SE 0.253; p = 0.02)
-    e_pcsk9_cvm   <-   0.082 ; label("CVM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")               # Volkova 2023 Table 1 CVM beta_1 (SE 0.067; p = 0.23; not significant)
-    e_hdlc_cvm    <-   0.012 ; label("CVM: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                         # Volkova 2023 Table 1 CVM beta_2 (SE 0.006; p = 0.05). Crosses log(RR) = 0 at HDL-C = 52.1 mg/dL for statins
+    cov_pcsk9_cvm   <-   0.082 ; label("CVM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")               # Volkova 2023 Table 1 CVM beta_1 (SE 0.067; p = 0.23; not significant)
+    cov_hdlc_cvm    <-   0.012 ; label("CVM: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                         # Volkova 2023 Table 1 CVM beta_2 (SE 0.006; p = 0.05). Crosses log(RR) = 0 at HDL-C = 52.1 mg/dL for statins
 
     # -------- Heart failure (HF) ---------------------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * remC
     int_hf        <-   0.554 ; label("HF: log(RR) intercept, statin therapy at baseline remnant cholesterol = 0 mg/dL (unitless)")  # Volkova 2023 Table 1 HF beta_0 (SE 0.253; p = 0.05)
-    e_pcsk9_hf    <-   0.097 ; label("HF: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                   # Volkova 2023 Table 1 HF beta_1 (SE 0.111; p = 0.4; not significant)
-    e_remc_hf     <-  -0.023 ; label("HF: change in log(RR) per 1 mg/dL of baseline remnant cholesterol (1/(mg/dL))")               # Volkova 2023 Table 1 HF beta_2 (SE 0.009; p = 0.03). See vignette Errata: the Results gloss of "an increase of 13 mg/dl in baseline remC resulted in an approximately 2-fold decrease in the RR of HF" is a loose paraphrase, not an exact restatement of this coefficient
+    cov_pcsk9_hf    <-   0.097 ; label("HF: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                   # Volkova 2023 Table 1 HF beta_1 (SE 0.111; p = 0.4; not significant)
+    cov_remc_hf     <-  -0.023 ; label("HF: change in log(RR) per 1 mg/dL of baseline remnant cholesterol (1/(mg/dL))")               # Volkova 2023 Table 1 HF beta_2 (SE 0.009; p = 0.03). See vignette Errata: the Results gloss of "an increase of 13 mg/dl in baseline remC resulted in an approximately 2-fold decrease in the RR of HF" is a loose paraphrase, not an exact restatement of this coefficient
 
     # -------- Ischemic stroke (iST) ------------------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * Hypertension(%)
     int_ist       <-  -0.791 ; label("iST: log(RR) intercept, statin therapy at 0% hypertension prevalence (unitless)")          # Volkova 2023 Table 1 iST beta_0 (SE 0.17; p = 0.01)
-    e_pcsk9_ist   <-  -0.309 ; label("iST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")               # Volkova 2023 Table 1 iST beta_1 (SE 0.122; p = 0.06; not significant)
-    e_hypert_ist  <-   0.011 ; label("iST: change in log(RR) per 1 percentage point of hypertension prevalence (1/%)")           # Volkova 2023 Table 1 iST beta_2 (SE 0.003; p = 0.02). exp(0.011 * 50) = 1.73 with 95% CI 1.29-2.33 reproduces the Results statement that a 75%-hypertensive population is "1.7 [95% CI 1.3-2.3] fold less effective" than a 25%-hypertensive one
+    cov_pcsk9_ist   <-  -0.309 ; label("iST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")               # Volkova 2023 Table 1 iST beta_1 (SE 0.122; p = 0.06; not significant)
+    cov_hypert_ist  <-   0.011 ; label("iST: change in log(RR) per 1 percentage point of hypertension prevalence (1/%)")           # Volkova 2023 Table 1 iST beta_2 (SE 0.003; p = 0.02). exp(0.011 * 50) = 1.73 with 95% CI 1.29-2.33 reproduces the Results statement that a 75%-hypertensive population is "1.7 [95% CI 1.3-2.3] fold less effective" than a 25%-hypertensive one
 
     # -------- Myocardial infarction, all (MI) --------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * HDLc
     int_mi        <-   0.407 ; label("MI: log(RR) intercept, statin therapy at baseline HDL-C = 0 mg/dL (unitless)")             # Volkova 2023 Table 1 MI beta_0 (SE 0.323; p = 0.22)
-    e_pcsk9_mi    <-   0.033 ; label("MI: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 MI beta_1 (SE 0.104; p = 0.75; not significant). NOTE the Results sentence "For CR and MI, mean treatment benefit was decreased ... by 24.6% ... and 27.4% ..." refers to nfMI, not MI: exp(0.242) = 1.274 comes from the nfMI beta_1, whereas exp(0.033) = 1.034. See vignette Errata
-    e_hdlc_mi     <-  -0.017 ; label("MI: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                          # Volkova 2023 Table 1 MI beta_2 (SE 0.008; p = 0.04). Sign is opposite to CVM/TM: higher baseline HDL-C predicts GREATER MI benefit
+    cov_pcsk9_mi    <-   0.033 ; label("MI: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 MI beta_1 (SE 0.104; p = 0.75; not significant). NOTE the Results sentence "For CR and MI, mean treatment benefit was decreased ... by 24.6% ... and 27.4% ..." refers to nfMI, not MI: exp(0.242) = 1.274 comes from the nfMI beta_1, whereas exp(0.033) = 1.034. See vignette Errata
+    cov_hdlc_mi     <-  -0.017 ; label("MI: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                          # Volkova 2023 Table 1 MI beta_2 (SE 0.008; p = 0.04). Sign is opposite to CVM/TM: higher baseline HDL-C predicts GREATER MI benefit
 
     # -------- Stroke, unspecified (ST) ---------------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2(Prevention) * Age
@@ -206,36 +206,36 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # (PCSK9/primary) and 0.80 (PCSK9/secondary) against published
     # 0.71 / 0.82 / 0.67 / 0.78.
     int_st              <-  -0.773 ; label("ST: log(RR) intercept, statin therapy at age 0 years (unitless)")                              # Volkova 2023 Table 1 ST beta_0 (SE 0.403; p = 0.06)
-    e_pcsk9_st          <-  -0.056 ; label("ST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                    # Volkova 2023 Table 1 ST beta_1 (SE 0.096; p = 0.56; not significant)
-    e_age_st_primary    <-   0.007 ; label("ST: change in log(RR) per year of mean age, primary-prevention trials (1/year)")               # Volkova 2023 Table 1 ST beta_2 'Primary' (SE 0.007; p = 0.29)
-    e_age_st_secondary  <-   0.010 ; label("ST: change in log(RR) per year of mean age, secondary-prevention trials (1/year)")             # Volkova 2023 Table 1 ST beta_2 'Secondary' (SE 0.006; p = 0.15)
-    e_age_st_mixed      <-   0.011 ; label("ST: change in log(RR) per year of mean age, mixed/unstated-prevention trials (1/year)")        # Volkova 2023 Table 1 ST beta_2 'Both' (SE 0.006; p = 0.09)
+    cov_pcsk9_st          <-  -0.056 ; label("ST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                    # Volkova 2023 Table 1 ST beta_1 (SE 0.096; p = 0.56; not significant)
+    cov_age_st_primary    <-   0.007 ; label("ST: change in log(RR) per year of mean age, primary-prevention trials (1/year)")               # Volkova 2023 Table 1 ST beta_2 'Primary' (SE 0.007; p = 0.29)
+    cov_age_st_secondary  <-   0.010 ; label("ST: change in log(RR) per year of mean age, secondary-prevention trials (1/year)")             # Volkova 2023 Table 1 ST beta_2 'Secondary' (SE 0.006; p = 0.15)
+    cov_age_st_mixed      <-   0.011 ; label("ST: change in log(RR) per year of mean age, mixed/unstated-prevention trials (1/year)")        # Volkova 2023 Table 1 ST beta_2 'Both' (SE 0.006; p = 0.09)
 
     # -------- Total (all-cause) mortality (TM) -------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * HDLc
     int_tm        <-  -0.448 ; label("TM: log(RR) intercept, statin therapy at baseline HDL-C = 0 mg/dL (unitless)")             # Volkova 2023 Table 1 TM beta_0 (SE 0.17; p = 0.01)
-    e_pcsk9_tm    <-   0.029 ; label("TM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 TM beta_1 (SE 0.063; p = 0.65; not significant)
-    e_hdlc_tm     <-   0.008 ; label("TM: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                          # Volkova 2023 Table 1 TM beta_2 (SE 0.004; p = 0.03). Crosses log(RR) = 0 at HDL-C = 56 mg/dL for statins
+    cov_pcsk9_tm    <-   0.029 ; label("TM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 TM beta_1 (SE 0.063; p = 0.65; not significant)
+    cov_hdlc_tm     <-   0.008 ; label("TM: change in log(RR) per 1 mg/dL of baseline HDL-C (1/(mg/dL))")                          # Volkova 2023 Table 1 TM beta_2 (SE 0.004; p = 0.03). Crosses log(RR) = 0 at HDL-C = 56 mg/dL for statins
 
     # -------- Coronary mortality (CM) ----------------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * dLDLc
     int_cm        <-  -0.019 ; label("CM: log(RR) intercept, statin therapy at delta-LDLc = 0 (unitless)")                       # Volkova 2023 Table 1 CM beta_0 (SE 0.064; p = 0.77)
-    e_pcsk9_cm    <-   0.147 ; label("CM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 CM beta_1 (SE 0.109; p = 0.19; not significant)
-    e_dldlc_cm    <-   0.004 ; label("CM: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")        # Volkova 2023 Table 1 CM beta_2 (SE 0.002; p = 0.02). exp(0.004 * -38.67) = 0.857 reproduces the Results statement of -14% RR change per 1 mmol/L LDL-C decrease
+    cov_pcsk9_cm    <-   0.147 ; label("CM: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 CM beta_1 (SE 0.109; p = 0.19; not significant)
+    cov_dldlc_cm    <-   0.004 ; label("CM: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")        # Volkova 2023 Table 1 CM beta_2 (SE 0.002; p = 0.02). exp(0.004 * -38.67) = 0.857 reproduces the Results statement of -14% RR change per 1 mmol/L LDL-C decrease
 
     # -------- Fatal stroke (fST) ---------------------------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * RD
     int_fst       <-  -0.113 ; label("fST: log(RR) intercept, statin therapy in trials without severe renal disease (unitless)")  # Volkova 2023 Table 1 fST beta_0 (SE 0.089; p = 0.23)
-    e_pcsk9_fst   <-   0.05  ; label("fST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 fST beta_1 (SE 0.289; p = 0.87; not significant)
-    e_rd_fst      <-   0.654 ; label("fST: additive shift in log(RR) when the trial enrolled severe renal disease (unitless)")    # Volkova 2023 Table 1 fST beta_2 (SE 0.283; p = 0.04). exp(0.654) = 1.92 with 95% CI 1.10-3.35 reproduces the Results statement that fST benefit is "notably less explicit [by 1.9 (95% CI 1.1-3.3) times]" with late-stage renal disease
+    cov_pcsk9_fst   <-   0.05  ; label("fST: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                # Volkova 2023 Table 1 fST beta_1 (SE 0.289; p = 0.87; not significant)
+    cov_rd_fst      <-   0.654 ; label("fST: additive shift in log(RR) when the trial enrolled severe renal disease (unitless)")    # Volkova 2023 Table 1 fST beta_2 (SE 0.283; p = 0.04). exp(0.654) = 1.92 with 95% CI 1.10-3.35 reproduces the Results statement that fST benefit is "notably less explicit [by 1.9 (95% CI 1.1-3.3) times]" with late-stage renal disease
 
     # -------- Nonfatal myocardial infarction (nfMI) --------------------------
     # log(RR) = beta_0 + beta_1 * PCSK9 + beta_2 * dLDLc + beta_3 * RD * dLDLc
     # RD enters ONLY through the interaction -- there is no beta for RD alone.
     int_nfmi          <-  -0.057 ; label("nfMI: log(RR) intercept, statin therapy at delta-LDLc = 0 (unitless)")                                     # Volkova 2023 Table 1 nfMI beta_0 (SE 0.091; p = 0.54)
-    e_pcsk9_nfmi      <-   0.242 ; label("nfMI: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                              # Volkova 2023 Table 1 nfMI beta_1 (SE 0.1; p = 0.02). exp(0.242) = 1.274 with 95% CI 1.05-1.55 reproduces the Results value of 27.4% [95% CI 4.7-55] (printed against the label "MI"; it is nfMI)
-    e_dldlc_nfmi      <-   0.008 ; label("nfMI: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")                      # Volkova 2023 Table 1 nfMI beta_2 (SE 0.003; p < 0.001). exp(0.008 * -38.67) = 0.734 reproduces the Results statement of -27% RR change per 1 mmol/L LDL-C decrease
-    e_rd_dldlc_nfmi   <-  -0.005 ; label("nfMI: additional change in log(RR) per 1 mg/dL of LDL-C change when the trial enrolled severe renal disease (1/(mg/dL))")  # Volkova 2023 Table 1 nfMI beta_3 (SE 0.002; p = 0.02). The renal-disease slope is 0.008 - 0.005 = 0.003, giving exp(0.003 * -38.67) = 0.890, which reproduces the Results statement that renal disease diminishes the decrease in RR to -11% [95% CI -39%-30%]
+    cov_pcsk9_nfmi      <-   0.242 ; label("nfMI: additive shift in log(RR) for anti-PCSK9 vs statin therapy (unitless)")                              # Volkova 2023 Table 1 nfMI beta_1 (SE 0.1; p = 0.02). exp(0.242) = 1.274 with 95% CI 1.05-1.55 reproduces the Results value of 27.4% [95% CI 4.7-55] (printed against the label "MI"; it is nfMI)
+    cov_dldlc_nfmi      <-   0.008 ; label("nfMI: change in log(RR) per 1 mg/dL of comparator-adjusted LDL-C change (1/(mg/dL))")                      # Volkova 2023 Table 1 nfMI beta_2 (SE 0.003; p < 0.001). exp(0.008 * -38.67) = 0.734 reproduces the Results statement of -27% RR change per 1 mmol/L LDL-C decrease
+    cov_rd_dldlc_nfmi   <-  -0.005 ; label("nfMI: additional change in log(RR) per 1 mg/dL of LDL-C change when the trial enrolled severe renal disease (1/(mg/dL))")  # Volkova 2023 Table 1 nfMI beta_3 (SE 0.002; p = 0.02). The renal-disease slope is 0.008 - 0.005 = 0.003, giving exp(0.003 * -38.67) = 0.890, which reproduces the Results statement that renal disease diminishes the decrease in RR to -11% [95% CI -39%-30%]
 
     # -------- Sample-size calculator constant --------------------------------
     # The two-sided 95% normal quantile that defines "statistically significant"
@@ -252,27 +252,27 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # scale; rr_* is the same quantity as a risk ratio. rr_* < 1 favours the
     # active treatment over the comparator.
     # =======================================================================
-    logrr_cr   <- int_cr  + e_pcsk9_cr  * TRT_PCSK9I + e_dldlc_cr  * LDLC_DELTA
-    logrr_cvm  <- int_cvm + e_pcsk9_cvm * TRT_PCSK9I + e_hdlc_cvm  * HDLC
-    logrr_hf   <- int_hf  + e_pcsk9_hf  * TRT_PCSK9I + e_remc_hf   * REMC
-    logrr_ist  <- int_ist + e_pcsk9_ist * TRT_PCSK9I + e_hypert_ist * DIS_HYPERT_PERCENT
-    logrr_mi   <- int_mi  + e_pcsk9_mi  * TRT_PCSK9I + e_hdlc_mi   * HDLC
-    logrr_tm   <- int_tm  + e_pcsk9_tm  * TRT_PCSK9I + e_hdlc_tm   * HDLC
-    logrr_cm   <- int_cm  + e_pcsk9_cm  * TRT_PCSK9I + e_dldlc_cm  * LDLC_DELTA
-    logrr_fst  <- int_fst + e_pcsk9_fst * TRT_PCSK9I + e_rd_fst    * RENALIMP_SEV
+    logrr_cr   <- int_cr  + cov_pcsk9_cr  * TRT_PCSK9I + cov_dldlc_cr  * LDLC_DELTA
+    logrr_cvm  <- int_cvm + cov_pcsk9_cvm * TRT_PCSK9I + cov_hdlc_cvm  * HDLC
+    logrr_hf   <- int_hf  + cov_pcsk9_hf  * TRT_PCSK9I + cov_remc_hf   * REMC
+    logrr_ist  <- int_ist + cov_pcsk9_ist * TRT_PCSK9I + cov_hypert_ist * DIS_HYPERT_PERCENT
+    logrr_mi   <- int_mi  + cov_pcsk9_mi  * TRT_PCSK9I + cov_hdlc_mi   * HDLC
+    logrr_tm   <- int_tm  + cov_pcsk9_tm  * TRT_PCSK9I + cov_hdlc_tm   * HDLC
+    logrr_cm   <- int_cm  + cov_pcsk9_cm  * TRT_PCSK9I + cov_dldlc_cm  * LDLC_DELTA
+    logrr_fst  <- int_fst + cov_pcsk9_fst * TRT_PCSK9I + cov_rd_fst    * RENALIMP_SEV
 
     # ST carries a prevention-category-specific slope on uncentred mean age and
     # no main effect for either age or prevention category.
     slope_age_st <-
-      e_age_st_primary   * PREVENT_PRIMARY +
-      e_age_st_secondary * PREVENT_SECONDARY +
-      e_age_st_mixed     * PREVENT_MIXED
-    logrr_st <- int_st + e_pcsk9_st * TRT_PCSK9I + slope_age_st * AGE
+      cov_age_st_primary   * PREVENT_PRIMARY +
+      cov_age_st_secondary * PREVENT_SECONDARY +
+      cov_age_st_mixed     * PREVENT_MIXED
+    logrr_st <- int_st + cov_pcsk9_st * TRT_PCSK9I + slope_age_st * AGE
 
     # nfMI carries a renal-disease interaction on the LDL-C slope, with no
     # renal-disease main effect.
-    slope_dldlc_nfmi <- e_dldlc_nfmi + e_rd_dldlc_nfmi * RENALIMP_SEV
-    logrr_nfmi <- int_nfmi + e_pcsk9_nfmi * TRT_PCSK9I + slope_dldlc_nfmi * LDLC_DELTA
+    slope_dldlc_nfmi <- cov_dldlc_nfmi + cov_rd_dldlc_nfmi * RENALIMP_SEV
+    logrr_nfmi <- int_nfmi + cov_pcsk9_nfmi * TRT_PCSK9I + slope_dldlc_nfmi * LDLC_DELTA
 
     rr_cr   <- exp(logrr_cr)
     rr_cvm  <- exp(logrr_cvm)

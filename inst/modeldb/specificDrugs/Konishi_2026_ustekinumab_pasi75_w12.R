@@ -66,7 +66,7 @@ Konishi_2026_ustekinumab_pasi75_w12 <- function() {
     # SD 0.007). The logistic-regression score equation (mean fitted
     # probability = 465/581) gives 1.171-1.177 from the printed Cmax means.
     logit_ref <- 1.175; label("Logit of the probability of PASI-75 at Week 12 at Cmax = 0 (unitless)") # figure-derived: digitised from Figure 2 upper panel with the slope held at the printed value; not printed in the paper
-    e_cmax_logit <- log(1.000071); label("Log-odds of PASI-75 at Week 12 per ng/mL of Cmax (1/(ng/mL))") # Results, Regression Analysis: odds ratio 1.000071 (95% CI 0.999959-1.000194), P = 0.232
+    cov_cmax_logit <- log(1.000071); label("Log-odds of PASI-75 at Week 12 per ng/mL of Cmax (1/(ng/mL))") # Results, Regression Analysis: odds ratio 1.000071 (95% CI 0.999959-1.000194), P = 0.232
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -74,7 +74,7 @@ Konishi_2026_ustekinumab_pasi75_w12 <- function() {
   })
 
   model({
-    logit_pasi75 <- logit_ref + e_cmax_logit * CMAX
+    logit_pasi75 <- logit_ref + cov_cmax_logit * CMAX
     prob_pasi75 <- expit(logit_pasi75)
     prob_pasi75 ~ add(addSd_prob_pasi75)
   })

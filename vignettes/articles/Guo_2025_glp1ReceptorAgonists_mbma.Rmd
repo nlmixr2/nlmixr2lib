@@ -112,7 +112,7 @@ they add the functional form.
 | `emax_tirzepatide` | -12.9 kg | Suppl. Table S6, Emax_Tirzepatide (RSE 9.10 %) |
 | `emax_mazdutide` | -7.75 kg | Suppl. Table S6, Emax_Mazdutide (RSE 17.9 %) |
 | `lkel` | log(0.0578 /week) | Suppl. Table S6, k (RSE 8.60 %) |
-| `e_age_emax` | -0.0304 /year | Suppl. Table S6, thetaAge on Emax (RSE 23.0 %); Equation 7 |
+| `cov_age_emax` | -0.0304 /year | Suppl. Table S6, thetaAge on Emax (RSE 23.0 %); Equation 7 |
 | `led50_cotadutide` | log(0.219 mg), fixed | Suppl. Table S6, thetaDose on Emax_Cotadutide, "Fixed"; Equation 1 denominator |
 | `led50_danuglipron` | log(80 mg), fixed | Suppl. Table S6, thetaDose on Emax_Danuglipron, "Fixed"; Equation 2 denominator |
 | `led50_jnj64565111` | log(6.73 mg), fixed | Suppl. Table S6, thetaDose on Emax_JNJ-64565111, "Fixed"; Equation 3 denominator |

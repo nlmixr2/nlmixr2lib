@@ -44,9 +44,9 @@ Per-parameter origin is also recorded as an in-file comment next to each `ini()`
 | `lq`  (= log Q/F)  | log(0.11 L/h) | Schutte 2018 Table 2, Final-model column |
 | `lvp` (= log V2/F) | log(0.24 L) | Schutte 2018 Table 2, Final-model column |
 | `lrbase_fviii` (= log typical baseline FVIII at FVIIIRECENT = 0.15) | log(0.15 IU/mL) | Schutte 2018 Table 2, Final-model column |
-| `e_fviiirecent_base` | +0.74 | Schutte 2018 Table 2, FVIII recent on baseline (Eq. 1) |
-| `e_fviiirecent_vc`   | -0.61 | Schutte 2018 Table 2, FVIII recent on V1 (Eq. 3) |
-| `e_fviiirecent_cl`   | -0.73 | Schutte 2018 Table 2, FVIII recent on CL (Eq. 2) |
+| `cov_fviiirecent_base` | +0.74 | Schutte 2018 Table 2, FVIII recent on baseline (Eq. 1) |
+| `cov_fviiirecent_vc`   | -0.61 | Schutte 2018 Table 2, FVIII recent on V1 (Eq. 3) |
+| `cov_fviiirecent_cl`   | -0.73 | Schutte 2018 Table 2, FVIII recent on CL (Eq. 2) |
 | IIV `etalrbase_fviii` | 37% CV (var = log(1 + 0.37^2) = 0.1283) | Schutte 2018 Table 2, IIV Baseline FVIII |
 | IIV `etalvc` | 43% CV (var = log(1 + 0.43^2) = 0.1697) | Schutte 2018 Table 2, IIV V1 |
 | IIV `etalcl` | 50% CV (var = log(1 + 0.50^2) = 0.2231) | Schutte 2018 Table 2, IIV CL |

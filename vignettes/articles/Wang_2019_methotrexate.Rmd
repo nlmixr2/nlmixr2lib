@@ -55,8 +55,8 @@ rs2306283 genotypes were GG 43, AG 22 and AA 6 (Table 2; Table 1 prints
 | `lvc` | 32.8 L (FIX) | Table 3, theta2; final-model equation |
 | `lka` | 1.69 1/h (FIX) | Table 3, theta3 (unit printed 'h/L'); final-model equation |
 | `lfdepot` | 0.704 (FIX) | Table 3, theta4; final-model equation |
-| `e_snp_slco1b1_rs2306283_hom_cl` (388G/G) | 0.805 | Table 3, theta5; equation 'RS230 = 1' |
-| `e_snp_slco1b1_rs2306283_het_cl` (388A/G) | 0.647 | Table 3, theta6; equation 'RS230 = 2' |
+| `cov_snp_slco1b1_rs2306283_hom_cl` (388G/G) | 0.805 | Table 3, theta5; equation 'RS230 = 1' |
+| `cov_snp_slco1b1_rs2306283_het_cl` (388A/G) | 0.647 | Table 3, theta6; equation 'RS230 = 2' |
 | `etalcl` | 0.167 (FIX, variance) | Table 3, omega CL |
 | `propSd` | sqrt(0.713) | Table 3, sigma1 (pro) |
 | `addSd` | sqrt(2.83) ng/mL | Table 3, sigma2 (add) |
@@ -78,8 +78,8 @@ geno <- tibble::tibble(
 ) |>
   mutate(
     cl = exp(th[["lcl"]]) *
-      th[["e_snp_slco1b1_rs2306283_het_cl"]]^SNP_SLCO1B1_RS2306283_HET *
-      th[["e_snp_slco1b1_rs2306283_hom_cl"]]^SNP_SLCO1B1_RS2306283_HOM,
+      th[["cov_snp_slco1b1_rs2306283_het_cl"]]^SNP_SLCO1B1_RS2306283_HET *
+      th[["cov_snp_slco1b1_rs2306283_hom_cl"]]^SNP_SLCO1B1_RS2306283_HOM,
     pct_vs_AA = 100 * (cl / cl[1] - 1)
   )
 knitr::kable(geno |> dplyr::select(genotype, n_cohort, cl, pct_vs_AA), digits = 2)

@@ -58,7 +58,7 @@ Smeets_2022_midazolam <- function() {
       notes = paste(
         "Time-varying: the value closest in time to each observation was used",
         "(Methods 'Covariate analysis'). Power effect on midazolam CL,",
-        "cl = exp(lcl + etalcl) * (IL6 / 116.5)^e_il6_cl. The centring value",
+        "cl = exp(lcl + etalcl) * (IL6 / 116.5)^cov_il6_cl. The centring value",
         "116.5 pg/mL is the one in the supplementary NONMEM code; Table 2 and",
         "the text round it to 116. The Table 1 cohort median is 109 pg/mL",
         "(range 2-5987). Table 2 labels the unit ng/L, which equals pg/mL."
@@ -73,7 +73,7 @@ Smeets_2022_midazolam <- function() {
       notes = paste(
         "Time-varying: the value closest in time to each observation was used",
         "(Methods 'Covariate analysis'). Power effect on 1-OH-MG CL,",
-        "cl_1ohmg = exp(lcl_1ohmg + etalcl_1ohmg) * (CREAT / 96)^e_creat_cl_1ohmg,",
+        "cl_1ohmg = exp(lcl_1ohmg + etalcl_1ohmg) * (CREAT / 96)^cov_creat_cl_1ohmg,",
         "centred on the cohort median 96 umol/L (Table 1; range 33-593).",
         "Patients on continuous renal replacement therapy were excluded."
       ),
@@ -134,9 +134,9 @@ Smeets_2022_midazolam <- function() {
     label("1-OH-midazolam-glucuronide apparent volume; Vd/F (L)") # Table 2: Vd/F = 100.0 L (RSE 16.6%)
 
     # Covariate effects (Table 2; supplement THETA(8), THETA(9))
-    e_il6_cl <- -0.29
+    cov_il6_cl <- -0.29
     label("Power exponent of IL-6 on midazolam CL (unitless)") # Table 2: (IL-6/116)^-0.29, RSE 16.6%
-    e_creat_cl_1ohmg <- -1.24
+    cov_creat_cl_1ohmg <- -1.24
     label("Power exponent of serum creatinine on 1-OH-MG CL (unitless)") # Table 2: (Creatinine/96)^-1.24, RSE 15.0%
 
     # IIV (Table 2 'IIV (%)'), reported as CV% = sqrt(exp(omega) - 1); the
@@ -152,11 +152,11 @@ Smeets_2022_midazolam <- function() {
     label("Proportional residual error, all three analytes (fraction)") # Table 2: proportional residual error 47.0% (RSE 6.9%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (IL6 / 116.5)^e_il6_cl
+    cl <- exp(lcl + etalcl) * (IL6 / 116.5)^cov_il6_cl
     vc <- exp(lvc)
     cl_1ohm <- exp(lcl_1ohm + etalcl_1ohm)
     vc_1ohm <- exp(lvc_1ohm)
-    cl_1ohmg <- exp(lcl_1ohmg + etalcl_1ohmg) * (CREAT / 96)^e_creat_cl_1ohmg
+    cl_1ohmg <- exp(lcl_1ohmg + etalcl_1ohmg) * (CREAT / 96)^cov_creat_cl_1ohmg
     vc_1ohmg <- exp(lvc_1ohmg)
 
     # Metabolites in series; every flux is in midazolam-equivalent mg

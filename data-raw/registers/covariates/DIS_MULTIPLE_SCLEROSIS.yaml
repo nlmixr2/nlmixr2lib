@@ -1,0 +1,25 @@
+names:
+- DIS_MULTIPLE_SCLEROSIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with multiple sclerosis (in the founding model, primary progressive
+  or secondary progressive multiple sclerosis diagnosed by revised McDonald criteria
+  for at least 1 year); 0 = non-MS reference (healthy adult subjects in the founding
+  pooled analysis). Time-fixed per subject.
+reference_category: 0 (non-MS reference; healthy adult subjects from Kanhai 2016 in
+  the founding model).
+source_aliases:
+- alias: MS
+  note: '`MS` ("MS patients" vs "healthy subjects") -- Kanhai 2022 Table 2 and Results.'
+  from: bullet
+example_models: Kanhai_2022_deuterium.R
+notes: 'Spelled out rather than `DIS_MS` (which would also sit one letter from `DIS_MM`
+  for multiple myeloma), following the spelled-out `DIS_<CONDITION>` convention. Preferred
+  over the `DIS_HEALTHY` complement so the published MS-vs-healthy ratios transfer
+  in the paper''s native direction without inversion or re-baselining, matching the
+  rule recorded under `DIS_DUOD_ULCER`. Scope: specific because the reference complement
+  is paper-defined; promote to general if a second paper contrasts multiple sclerosis
+  patients against a non-MS reference.'
+gloss: canonical for multiple sclerosis disease-state indicator
+section: Disease state (cross-population indicators)

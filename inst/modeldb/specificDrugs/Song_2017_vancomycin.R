@@ -192,8 +192,8 @@ Song_2017_vancomycin <- function() {
     # Continuous covariates were implemented as P_i = P_pop *
     # (Cov / Cov_median)^dPdCov (Materials and Methods, 'Model development').
     # ------------------------------------------------------------------------
-    e_wtbirth_cl <- 0.888; label("Power exponent on (WT_BIRTH / 3.22 kg) for clearance (unitless)")  # Song 2017 Table 3 (dCldBBW = 0.888, SE 0.12, 95% CI 0.652-1.124; bootstrap median 0.885)
-    e_pna_cl <- 0.449; label("Power exponent on (PNA / 29 days) for clearance (unitless)")  # Song 2017 Table 3 (dCldPNA = 0.449, SE 0.058, 95% CI 0.336-0.563; bootstrap median 0.453)
+    cov_wtbirth_cl <- 0.888; label("Power exponent on (WT_BIRTH / 3.22 kg) for clearance (unitless)")  # Song 2017 Table 3 (dCldBBW = 0.888, SE 0.12, 95% CI 0.652-1.124; bootstrap median 0.885)
+    cov_pna_cl <- 0.449; label("Power exponent on (PNA / 29 days) for clearance (unitless)")  # Song 2017 Table 3 (dCldPNA = 0.449, SE 0.058, 95% CI 0.336-0.563; bootstrap median 0.453)
 
     # ------------------------------------------------------------------------
     # Interindividual variability, exponential: P_i = P_pop * exp(eta_i), with
@@ -242,8 +242,8 @@ Song_2017_vancomycin <- function() {
     wtbirth_ref <- 3.22
     pna_ref_months <- 29 / 30.4375
 
-    f_wtbirth <- (WT_BIRTH / wtbirth_ref)^e_wtbirth_cl
-    f_pna <- (PNA / pna_ref_months)^e_pna_cl
+    f_wtbirth <- (WT_BIRTH / wtbirth_ref)^cov_wtbirth_cl
+    f_pna <- (PNA / pna_ref_months)^cov_pna_cl
 
     # 2. Individual parameters. Only clearance carries an eta and only
     #    clearance carries covariates.

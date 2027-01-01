@@ -156,10 +156,10 @@ FDA_2013_rabeprazole <- function() {
     lvp <- log(28.9); label("Peripheral volume Vp (L)") # Table 4 theta9 'Volume of distribution for the peripheral compartment (Vp, L)' 28.9 (%SE 16.5)
 
     # Body weight and age on CL and Vc (Pharmacometric Review p. 8 equations)
-    e_wt_cl <- 0.353; label("Power exponent of WT/70 on CL (unitless)") # Table 4 theta15 'Effect of weight' on CL 0.353 (%SE 10.6)
+    cov_wt_cl <- 0.353; label("Power exponent of WT/70 on CL (unitless)") # Table 4 theta15 'Effect of weight' on CL 0.353 (%SE 10.6)
     ltm50_cl <- fixed(log(0.283)); label("Age at 50% of adult CL, TM50 (year)") # Table 4 theta12 'AGE50 (yrs)' on CL 0.283 FIX
     lhill_cl <- log(1.62); label("Hill coefficient of the CL age-maturation function (unitless)") # Table 4 theta11 'gamma AGE' on CL 1.62 (%SE 20.1)
-    e_wt_vc <- 0.370; label("Power exponent of WT/70 on Vc (unitless)") # Table 4 theta16 'Effect of weight' on Vc 0.370 (%SE 14.5)
+    cov_wt_vc <- 0.370; label("Power exponent of WT/70 on Vc (unitless)") # Table 4 theta16 'Effect of weight' on Vc 0.370 (%SE 14.5)
     ltm50_vc <- log(0.310); label("Age at 50% of adult Vc, TM50 (year)") # Table 4 theta14 'AGE50 (yrs)' on Vc 0.310 (%SE 29.6)
     lhill_vc <- log(1.01); label("Hill coefficient of the Vc age-maturation function (unitless)") # Table 4 theta13 'gamma AGE' on Vc 1.01 (%SE 21.0)
 
@@ -178,14 +178,14 @@ FDA_2013_rabeprazole <- function() {
     ltlag <- log(0.467); label("Absorption lag time, Phase 1 and Phase 3 granules (h)") # Table 4 theta3 'ALAG2' 0.467 (%SE 7.6)
     ltlag_tablet <- log(2.00); label("Absorption lag time, tablet (h)") # Table 4 theta2 'ALAG' tablet 2.00 (%SE 0.1)
     ltlag_tbm <- log(0.633); label("Absorption lag time, to-be-marketed granules (h)") # Table 4 theta4 'ALAG3' 0.633 (%SE 2.4)
-    e_route_ngt_tlag <- 1.31; label("Multiplier on the lag time for nasogastric administration (unitless)") # Table 4 theta18 'Effect of nasogastric administration' 1.31 (%SE 6.3)
+    cov_route_ngt_tlag <- 1.31; label("Multiplier on the lag time for nasogastric administration (unitless)") # Table 4 theta18 'Effect of nasogastric administration' 1.31 (%SE 6.3)
 
     # Zero-order input into the depot, then first-order absorption
     ld1 <- log(1.36); label("Duration of zero-order input into the depot D1 (h)") # Table 4 theta5 'Duration of input into the depot compartment (D1, h-1)' 1.36 (%SE 4.4); unit printed h-1, a duration in h
-    e_form_tablet_d1 <- 0.576; label("Multiplier on D1 for the tablet (unitless)") # Table 4 theta21 'Effect of tablet formulation' on D1 0.576 (%SE 9.0)
+    cov_form_tablet_d1 <- 0.576; label("Multiplier on D1 for the tablet (unitless)") # Table 4 theta21 'Effect of tablet formulation' on D1 0.576 (%SE 9.0)
     lka <- log(1.72); label("Absorption rate constant KA, fasted, granules (1/h)") # Table 4 theta6 'Absorption rate constant (KA, h-1)' 1.72 (%SE 6.9)
-    e_fed_ka <- fixed(0.344); label("Multiplier on KA for the fed or unknown prandial state (unitless)") # Table 4 theta17 'Effect of FED status (not fasted or unknown status)' 0.344 FIX
-    e_form_tablet_ka <- 1.38; label("Multiplier on KA for the tablet (unitless)") # Table 4 theta20 'Effect of tablet formulation' on KA 1.38 (%SE 9.6)
+    cov_fed_ka <- fixed(0.344); label("Multiplier on KA for the fed or unknown prandial state (unitless)") # Table 4 theta17 'Effect of FED status (not fasted or unknown status)' 0.344 FIX
+    cov_form_tablet_ka <- 1.38; label("Multiplier on KA for the tablet (unitless)") # Table 4 theta20 'Effect of tablet formulation' on KA 1.38 (%SE 9.6)
 
     # Between-subject variability (Table 4 'BSV' column, % CV)
     etalcl ~ log(1 + 0.412^2) # Table 4 BSV CL 41.2%
@@ -217,8 +217,8 @@ FDA_2013_rabeprazole <- function() {
     tm50_vc <- exp(ltm50_vc)
     fmat_vc <- AGE^hill_vc / (tm50_vc^hill_vc + AGE^hill_vc)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * fmat_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * fmat_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 
@@ -229,10 +229,10 @@ FDA_2013_rabeprazole <- function() {
     fdepot <- exp(lf_form + etalfdepot + etaiov_lfdepot)
 
     ltlag_form <- ltlag * form_gran + ltlag_tablet * FORM_TABLET + ltlag_tbm * FORM_RABEPRAZOLE_TBM
-    tlag <- exp(ltlag_form + etaltlag + etaiov_ltlag) * e_route_ngt_tlag^ROUTE_NGT
+    tlag <- exp(ltlag_form + etaltlag + etaiov_ltlag) * cov_route_ngt_tlag^ROUTE_NGT
 
-    d1 <- exp(ld1 + etald1 + etaiov_ld1) * e_form_tablet_d1^FORM_TABLET
-    ka <- exp(lka + etalka + etaiov_lka) * e_fed_ka^FED * e_form_tablet_ka^FORM_TABLET
+    d1 <- exp(ld1 + etald1 + etaiov_ld1) * cov_form_tablet_d1^FORM_TABLET
+    ka <- exp(lka + etalka + etaiov_lka) * cov_fed_ka^FED * cov_form_tablet_ka^FORM_TABLET
 
     kel <- cl / vc
     k12 <- q / vc

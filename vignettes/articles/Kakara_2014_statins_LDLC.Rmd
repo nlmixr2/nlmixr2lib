@@ -494,7 +494,7 @@ cat(sprintf("Max absolute drift of LDL-C from t=0 baseline at DOSE = 0: %.2e mg/
   the original NONMEM parameterisation).
 - The Kakara 2014 dataset contained no atorvastatin or pitavastatin
   patient on ezetimibe; the additive 10.9 % INH contribution
-  (`e_conmed_eze_kin = 0.109`) was estimated on the n = 12
+  (`cov_conmed_eze_kin = 0.109`) was estimated on the n = 12
   rosuvastatin + ezetimibe subgroup. The atorvastatin and pitavastatin
   model files retain the same coefficient so simulations of
   hypothetical atorvastatin + ezetimibe or pitavastatin + ezetimibe

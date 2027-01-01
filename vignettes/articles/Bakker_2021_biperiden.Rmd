@@ -1,0 +1,684 @@
+---
+title: "Biperiden (Bakker 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Biperiden (Bakker 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("Bakker_2021_biperiden"))
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [J Clin Pharmacol 2021;61(11):1466-1478 (doi:10.1002/jcph.1913)](https://doi.org/10.1002/jcph.1913)
+* Open-access full text: [PMC8596596](https://pmc.ncbi.nlm.nih.gov/articles/PMC8596596/)
+* Supplement: Supporting Information (`JCPH-61-1466-s001.docx`) contains Table S1 (resting-state EEG least-squares means and contrasts only; no PK/PD model tables or NONMEM code).
+
+# Population
+
+Bakker et al. (2021) conducted a randomized, double-blind, placebo-controlled,
+three-way crossover trial (Netherlands Trial Register NL7146) at the Centre for
+Human Drug Research / Leiden University Medical Centre (Leiden, The
+Netherlands). Twelve healthy elderly subjects (5 women [41.7%], 7 men) were
+enrolled and completed all three treatment periods separated by a 1-week
+washout. Inclusion required age 65-80 years and a Mini-Mental State Examination
+score of at least 28. Observed demographics (Results, "Subjects", p. 1469) were
+mean age 71.6 years (range 69-78 years), mean body weight 76.2 kg (range
+56.2-88.7 kg), and mean BMI 26.2 kg/m^2 (range 20.5-31.1 kg/m^2).
+
+Subjects received single oral doses of 2 mg and 4 mg biperiden hydrochloride
+(overencapsulated Akineton 2-mg tablets) and placebo; for safety, the 4-mg
+occasion was always administered after tolerability to the 2-mg dose was
+confirmed. Venous plasma samples were collected predose and at 0.5, 1, 1.5, 2,
+2.5, 4, 7, 10, and 22 h postdose, and NeuroCart pharmacodynamic assessments
+(adaptive tracking, n-back working memory, visual-verbal learning, pupillometry,
+body sway, eye movements, EEG, mismatch negativity, VAS, and finger tapping)
+were performed twice predose and at 1, 2.5, 4, 7, and 22 h postdose.
+
+The same study metadata are stored programmatically on the model via
+`readModelDb("Bakker_2021_biperiden")()$population` (calling the function
+returned by `readModelDb()` evaluates it to the `rxUi` object whose
+`$population` slot holds the list).
+
+# Source trace
+
+Every parameter value in `inst/modeldb/specificDrugs/Bakker_2021_biperiden.R`
+carries an inline comment naming its origin in Bakker et al. (2021). The table
+below gathers the full provenance in one place. Variances for IIV and BOV were
+converted from the published `%CV` values using `omega^2 = log(CV^2 + 1)`, as
+specified in the Table 1 footnote (`CV% = sqrt(exp(omega^2) - 1)`).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ltlag` (lag time) | `log(0.54)` h | Table 1, p. 1471 |
+| `lka` (absorption / transit rate) | `log(2.73)` 1/h | Table 1, p. 1471 |
+| `lvc` (central volume, Vc/F) | `log(491.40)` L | Table 1, p. 1471 |
+| `lvp` (peripheral volume, Vp/F) | `log(1537.00)` L | Table 1, p. 1471 |
+| `lq` (inter-compartmental CL, Q/F) | `log(79.03)` L/h | Table 1, p. 1471 |
+| `lcl` (apparent clearance, CL/F) | `log(78.06)` L/h | Table 1, p. 1471 |
+| `lfdepot` (relative bioavailability) | `fixed(log(1))` | Table 1 footnote, p. 1471 ("A relative bioavailability of 1 was assumed") |
+| `etalvc`, `etalcl`, covariance | `0.489821` (79.5% CV), `1.375840` (172% CV), cov `0.74` | Table 1 and footnote, p. 1471 ("Covariance IIV Vd-central versus clearance was 0.74") |
+| `etaiov_ltlag_1`, `etaiov_ltlag_2` | `0.446287` (75% CV BOV), occ 2 `fixed` | Table 1, p. 1471 |
+| `etaiov_lka_1`, `etaiov_lka_2` | `0.670149` (97.7% CV BOV), occ 2 `fixed` | Table 1, p. 1471 |
+| `etaiov_lcl_1`, `etaiov_lcl_2` | `0.014297` (12% CV BOV), occ 2 `fixed` | Table 1, p. 1471 |
+| `propSd` (PK proportional error) | `0.173205` (`sqrt(0.03)`) | Table 1, p. 1471 ("Proportional residual error (sigma^2) = 0.03") |
+| PK absorption & 2-cmt ODEs (`depot -> transit1 -> central <-> peripheral1`) | n/a | Results, "Population PK-PD Model Development", p. 1471 ("2-compartment model with linear elimination. Inclusion of a lag time and transit compartment") |
+| `slope_adtrack`, `etaslope_adtrack` | `-0.98` %/(ng/mL) [RSE 12.3%], `0.099824` (32.4% CV) | Results, p. 1471; Figure 4B |
+| `lec50`, `lemax`, `hill`, `etalemax` (0-back RT) | `log(6.72)` ng/mL [RSE 23.2%], `log(288.5)` ms [RSE 24.1%], `2.25` [RSE 18.9%], `0.128305` (37.0% CV) | Results, p. 1471; Figure 4A (left) |
+| `slope_nb1rt` (1-back RT) | `16.18` ms/(ng/mL) [RSE 16.5%; no IIV] | Results, p. 1472; Figure 4A (left) |
+| `slope_nb2rt` (2-back RT) | `11.08` ms/(ng/mL) [RSE 28.6%; no IIV] | Results, p. 1472; Figure 4A (left) |
+| `slope_nb1acc` (1-back accuracy) | `-0.011` 1/(ng/mL) [RSE 46.7%; no IIV] | Results, p. 1472; Figure 4A (middle) |
+| `slope_nb2acc`, `etaslope_nb2acc` (2-back accuracy) | `-0.02` 1/(ng/mL) [RSE 31.0%], `0.459767` (76.4% CV) | Figure 4A (middle: -0.40 at 20 ug/L) and Figure 2 (observed peak -0.13); prose p. 1472 prints typo `-0.2/ng/mL` (see Assumptions and deviations) |
+| `addSd_*` (six PD residual SDs) | `fixed(0)` | Not reported in Bakker et al. (2021) |
+| Excluded covariates (`AGE`, `SEXF`, `WT`, `BMI`) | none retained | Methods, p. 1468; Results, p. 1471 ("No covariates were identified") |
+
+# Virtual cohort
+
+Original individual-level clinical data are not publicly available. Because no
+covariate effects were retained in the final PK or PD models, virtual subjects
+require only the active dosing-occasion indicator `OCC` (`1` or `2`).
+
+We construct four event tables (each with at most 200 subjects per arm and
+disjoint subject IDs across arms):
+
+1. **Trial PK NCA cohort** (`n = 200` per arm for 2 mg and 4 mg): sampled at the
+   exact study PK times (`0, 0.5, 1, 1.5, 2, 2.5, 4, 7, 10, 22` h) to compare
+   simulated `Cmax`, `Tmax`, and `AUC0-22` (`AUClast`) against the published
+   study NCA.
+2. **Dense 4-mg VPC cohort** (`n = 200`): sampled every 0.2 h from 0 to 12 h to
+   replicate Figure 5A of Bakker et al. (2021).
+3. **Typical-value reference cohort** (`n = 1` per dose): sampled densely from
+   0 to 168 h to verify the analytical terminal half-life (`29.5 h`) via PKNCA
+   and to evaluate typical PD trajectories.
+4. **Two-occasion crossover cohort** (`n = 50`): each subject receives 2 mg on
+   `OCC = 1` (`t = 0 h`) and 4 mg on `OCC = 2` after a 1-week washout
+   (`t = 168 h`), exercising the between-occasion variability structure.
+
+```{r cohort}
+set.seed(20210729)
+
+pk_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 4, 7, 10, 22)
+
+make_arm <- function(n, dose_mg, treatment_label, times, occ = 1L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    OCC = occ,
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      OCC = occ,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Trial PK NCA cohort (200 subjects per dose arm, disjoint IDs)
+events_nca <- dplyr::bind_rows(
+  make_arm(200L, 2, "2 mg", pk_times, occ = 1L, id_offset = 0L),
+  make_arm(200L, 4, "4 mg", pk_times, occ = 1L, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+# 2. Dense 4-mg cohort for Figure 5A replication (0-12 h)
+events_fig5a <- make_arm(
+  n = 200L,
+  dose_mg = 4,
+  treatment_label = "4 mg",
+  times = seq(0, 12, by = 0.2),
+  occ = 1L,
+  id_offset = 0L
+)
+
+# 3. Typical-value dense cohort (0-168 h) for terminal half-life & PD curves
+dense_times <- sort(unique(c(
+  seq(0, 4, by = 0.1),
+  seq(4, 24, by = 0.5),
+  seq(24, 168, by = 4)
+)))
+events_typ <- dplyr::bind_rows(
+  make_arm(1L, 2, "2 mg", dense_times, occ = 1L, id_offset = 0L),
+  make_arm(1L, 4, "4 mg", dense_times, occ = 1L, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# 4. Two-occasion crossover cohort (2 mg OCC=1 at t=0, 4 mg OCC=2 at t=168 h)
+xover_ids <- seq_len(50L)
+xover_doses <- dplyr::bind_rows(
+  tibble::tibble(id = xover_ids, time = 0,   amt = 2, evid = 1L, cmt = "depot", dvid = NA_integer_, OCC = 1L),
+  tibble::tibble(id = xover_ids, time = 168, amt = 4, evid = 1L, cmt = "depot", dvid = NA_integer_, OCC = 2L)
+)
+xover_obs <- dplyr::bind_rows(
+  tidyr::crossing(id = xover_ids, time = pk_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, OCC = 1L),
+  tidyr::crossing(id = xover_ids, time = 168 + pk_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, OCC = 2L)
+)
+events_xover <- dplyr::bind_rows(xover_doses, xover_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+All `rxSolve()` calls pass `addlKeepsCov = FALSE` and
+`covsInterpolation = "locf"` explicitly, with every observation row carrying the
+`OCC` value of the dosing occasion it belongs to.
+
+```{r simulate}
+mod <- readModelDb("Bakker_2021_biperiden")
+mod_typ <- rxode2::zeroRe(mod)
+
+sim_nca <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("treatment", "OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+sim_fig5a <- rxode2::rxSolve(
+  mod,
+  events = events_fig5a,
+  keep = c("treatment", "OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+sim_xover <- rxode2::rxSolve(
+  mod,
+  events = events_xover,
+  keep = c("OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim_nca$Cc),
+  !anyNA(sim_fig5a$Cc),
+  !anyNA(sim_typ$Cc),
+  !anyNA(sim_xover$Cc),
+  all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1: Individual biperiden plasma profiles (2 mg and 4 mg)
+
+```{r figure-1}
+# Replicates Figure 1 of Bakker et al. (2021): 12 individual profiles per dose
+fig1_df <- sim_nca |>
+  dplyr::filter(
+    (treatment == "2 mg" & id <= 12L) |
+      (treatment == "4 mg" & id >= 201L & id <= 212L),
+    Cc >= 0.08
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      ifelse(treatment == "2 mg", "Biperiden 2 mg", "Biperiden 4 mg"),
+      levels = c("Biperiden 2 mg", "Biperiden 4 mg")
+    )
+  )
+
+ggplot(fig1_df, aes(x = time, y = Cc, group = id)) +
+  geom_line(alpha = 0.75, linewidth = 0.5) +
+  facet_wrap(~panel) +
+  scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1", "1.0", "10.0")) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0.08, 30)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    title = "Figure 1 -- Simulated individual biperiden plasma concentrations (n = 12/dose)",
+    caption = "Replicates Figure 1 of Bakker et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Typical concentration-effect relationships
+
+We verify the six packaged PD concentration-effect equations directly against
+Figure 4 of Bakker et al. (2021) across biperiden plasma concentrations from 0
+to 20 ng/mL (`ug/L`).
+
+```{r figure-4}
+# Replicates Figure 4 of Bakker et al. (2021): typical PD concentration-effect
+# Extract typical parameter values directly from the packaged model
+th <- mod_ui$theta
+cc_grid <- seq(0, 20, by = 0.25)
+
+pd_curve <- tibble::tibble(
+  Cc = cc_grid,
+  rt_0back  = exp(th[["lemax"]]) * (cc_grid^th[["hill"]]) /
+    (exp(th[["lec50"]])^th[["hill"]] + cc_grid^th[["hill"]]),
+  rt_1back  = th[["slope_nb1rt"]] * cc_grid,
+  rt_2back  = th[["slope_nb2rt"]] * cc_grid,
+  acc_0back = 0,
+  acc_1back = th[["slope_nb1acc"]] * cc_grid,
+  acc_2back = th[["slope_nb2acc"]] * cc_grid,
+  adtrack   = th[["slope_adtrack"]] * cc_grid
+)
+
+# Deterministic verification at Cc = 20 ng/mL against Figure 4 endpoints
+at20 <- pd_curve[pd_curve$Cc == 20, ]
+stopifnot(
+  abs(at20$rt_0back  - 265.61) < 0.2,
+  abs(at20$rt_1back  - 323.60) < 0.1,
+  abs(at20$rt_2back  - 221.60) < 0.1,
+  abs(at20$acc_1back - (-0.22)) < 1e-6,
+  abs(at20$acc_2back - (-0.40)) < 1e-6,
+  abs(at20$adtrack   - (-19.60)) < 1e-6
+)
+
+fig4_long <- dplyr::bind_rows(
+  pd_curve |>
+    dplyr::select(Cc, `0-back` = rt_0back, `1-back` = rt_1back, `2-back` = rt_2back) |>
+    tidyr::pivot_longer(-Cc, names_to = "Parameter", values_to = "Effect") |>
+    dplyr::mutate(Panel = "A: n-back - Reaction time (ms)"),
+  pd_curve |>
+    dplyr::select(Cc, `0-back` = acc_0back, `1-back` = acc_1back, `2-back` = acc_2back) |>
+    tidyr::pivot_longer(-Cc, names_to = "Parameter", values_to = "Effect") |>
+    dplyr::mutate(Panel = "A: n-back - Accuracy (unitless)"),
+  pd_curve |>
+    dplyr::select(Cc, `Adaptive tracking` = adtrack) |>
+    tidyr::pivot_longer(-Cc, names_to = "Parameter", values_to = "Effect") |>
+    dplyr::mutate(Panel = "B: Adaptive tracking (%)")
+) |>
+  dplyr::mutate(
+    Panel = factor(
+      Panel,
+      levels = c(
+        "A: n-back - Reaction time (ms)",
+        "A: n-back - Accuracy (unitless)",
+        "B: Adaptive tracking (%)"
+      )
+    )
+  )
+
+ggplot(fig4_long, aes(x = Cc, y = Effect, color = Parameter, linetype = Parameter)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Panel, scales = "free_y") +
+  labs(
+    x = "Concentration (ng/mL)",
+    y = "Change from baseline - Effect size",
+    title = "Figure 4 -- Typical concentration-effect relationships",
+    caption = "Replicates Figure 4 of Bakker et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5A: Simulated 4-mg PK profile (median and 90% prediction interval)
+
+```{r figure-5a}
+# Replicates Figure 5A of Bakker et al. (2021): 4 mg oral PK median and 90% PI
+fig5a_sum <- sim_fig5a |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig5a_sum, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey75", alpha = 0.6) +
+  geom_line(linewidth = 1.0, color = "black") +
+  coord_cartesian(xlim = c(0, 12), ylim = c(0, 16)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    title = "Figure 5A -- Simulated PK profile after 4 mg oral biperiden hydrochloride",
+    subtitle = "Solid black line: median prediction; gray ribbon: 90% prediction interval (n = 200)",
+    caption = "Replicates Figure 5A of Bakker et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+The simulated median curve peaks near `r round(max(fig5a_sum$Q50), 2)` ng/mL at
+`r fig5a_sum$time[which.max(fig5a_sum$Q50)]` h and the upper 95th percentile
+peaks near `r round(max(fig5a_sum$Q95), 1)` ng/mL around
+`r fig5a_sum$time[which.max(fig5a_sum$Q95)]` h, closely reproducing Figure 5A
+of Bakker et al. (2021) (median peak ~4.4 ug/L near 2.4 h, 95th percentile peak
+~14 ug/L near 1.6-1.8 h).
+
+## Figure 2 comparison: Model-predicted PD time courses (2 mg and 4 mg)
+
+```{r figure-2-pd}
+# Compares model-predicted PD time courses with Figure 2 of Bakker et al. (2021)
+pd_time_sum <- sim_nca |>
+  dplyr::select(time, treatment, adtrack, nb1rt, nb2acc) |>
+  tidyr::pivot_longer(
+    cols = c(adtrack, nb1rt, nb2acc),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::group_by(treatment, endpoint, time) |>
+  dplyr::summarise(
+    mean_val = mean(value, na.rm = TRUE),
+    Q50 = quantile(value, 0.50, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    endpoint_label = factor(
+      dplyr::case_when(
+        endpoint == "adtrack" ~ "Adaptive tracking (% change)",
+        endpoint == "nb1rt"   ~ "1-back reaction time (ms change)",
+        endpoint == "nb2acc"  ~ "2-back accuracy (change)"
+      ),
+      levels = c(
+        "Adaptive tracking (% change)",
+        "1-back reaction time (ms change)",
+        "2-back accuracy (change)"
+      )
+    )
+  )
+
+ggplot(pd_time_sum, aes(x = time, y = mean_val, color = treatment)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.6) +
+  facet_wrap(~endpoint_label, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Mean predicted change from baseline",
+    color = "Biperiden dose",
+    title = "Model-predicted PD time courses (2 mg and 4 mg)",
+    caption = "Compares model-predicted mean PD time courses with Figure 2 of Bakker et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Single-dose NCA (0-22 h) against published study NCA
+
+```{r pknca}
+# Floor tiny negative integrator noise (pattern 13) and guarantee a time = 0 row
+sim_nca_clean <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_clean <- dplyr::bind_rows(
+  sim_nca_clean,
+  sim_nca_clean |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_clean,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_22 <- data.frame(
+  start   = 0,
+  end     = 22,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_22)
+)
+```
+
+## Comparison against published NCA
+
+Bakker et al. (2021, Results "Pharmacokinetics", p. 1469) report the arithmetic
+mean `Cmax` (`3.51 ng/mL` for 2 mg [CV 56.7%]; `7.45 ng/mL` for 4 mg [CV
+80.4%]), arithmetic mean `AUC0-last` (`18.4 ng*h/mL` for 2 mg; `39.47 ng*h/mL`
+for 4 mg over 0-22 h), and pooled median `Tmax` (`2.0 h`, range 1-4 h).
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "2 mg",     3.51,  2.0,   18.40,
+  "4 mg",     7.45,  2.0,   39.47
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published (mean Cmax/AUClast, median Tmax) NCA over 0-22 h. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Because biperiden has large log-normal PK variability (`CL/F` IIV 172% CV,
+`Vc/F` IIV 79.5% CV, `ka` BOV 97.7% CV), the distribution of individual `Cmax`
+values is strongly right-skewed: `ncaComparisonTable()` reports the simulated
+**median** `Cmax`, which sits ~20-30% below the published **arithmetic mean**
+(further elevated in the 12-subject trial by one high-exposure 4-mg profile
+reaching 22.30 ng/mL; Figure 1). Comparing simulated **arithmetic means** on the
+same 0-22 h sampling grid shows close agreement across every metric:
+
+```{r nca-mean-check}
+res_df <- as.data.frame(nca_res$result)
+
+mean_tbl <- res_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    sim_mean = mean(PPORRES, na.rm = TRUE),
+    sim_median = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    published_nca |>
+      tidyr::pivot_longer(c(cmax, auclast), names_to = "PPTESTCD", values_to = "pub_mean") |>
+      dplyr::select(treatment, PPTESTCD, pub_mean),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(
+    Parameter = ifelse(PPTESTCD == "cmax", "Cmax (ng/mL)", "AUClast (ng*h/mL)"),
+    pct_diff_mean = round(100 * (sim_mean - pub_mean) / pub_mean, 1)
+  ) |>
+  dplyr::select(Parameter, treatment, pub_mean, sim_mean, sim_median, pct_diff_mean)
+
+mean_tbl |>
+  dplyr::rename(
+    "NCA parameter" = Parameter,
+    "Dose" = treatment,
+    "Published mean" = pub_mean,
+    "Simulated mean" = sim_mean,
+    "Simulated median" = sim_median,
+    "% diff (mean)" = pct_diff_mean
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Arithmetic-mean vs. median simulated NCA compared with published arithmetic means (0-22 h)."
+  )
+```
+
+## Typical-value terminal half-life and crossover BOV check
+
+Bakker et al. (2021, p. 1471) report a model-derived terminal half-life of
+**29.5 hours**. We verify this directly via PKNCA on the typical-value 0-168 h
+profile (`zeroRe()`), and check that the two-occasion crossover simulation
+produces distinct per-occasion PK variability across `OCC = 1` and `OCC = 2`.
+
+```{r pknca-halflife}
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  events_typ |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  half.life = TRUE,
+  aucinf.obs = TRUE
+)
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_inf)
+)
+typ_res <- as.data.frame(nca_typ$result)
+
+t_half_sim <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+aucinf_2mg <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs" & typ_res$treatment == "2 mg"]
+aucinf_4mg <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs" & typ_res$treatment == "4 mg"]
+
+# Pure terminal-phase check (48-168 h, >20 alpha half-lives postdose)
+term_4mg <- sim_typ_nca |>
+  dplyr::filter(treatment == "4 mg", time >= 48)
+t_half_term <- -log(2) / coef(lm(log(Cc) ~ time, data = term_4mg))[["time"]]
+
+# Analytical Dose/CL checks: 2000 ug / 78.06 L/h = 25.621 ug*h/L; 4000 / 78.06 = 51.243 ug*h/L
+# Analytical terminal half-life: log(2) / beta = 29.50 h (exact match to published 29.5 h);
+# PKNCA's automatic adj-R^2 window starts at 17.5 h, giving 29.31 h (-0.66%).
+stopifnot(
+  all(abs(t_half_sim - 29.50) < 0.30),
+  abs(t_half_term - 29.50) < 0.01,
+  abs(aucinf_2mg / (2000 / 78.06) - 1) < 0.01,
+  abs(aucinf_4mg / (4000 / 78.06) - 1) < 0.01
+)
+
+typ_summary <- tibble::tibble(
+  Metric = c(
+    "Terminal half-life, PKNCA auto window (h)",
+    "Terminal half-life, 48-168 h log-linear (h)",
+    "AUC0-inf, 2 mg (ng*h/mL)",
+    "AUC0-inf, 4 mg (ng*h/mL)"
+  ),
+  Reference = c(29.50, 29.50, round(2000 / 78.06, 2), round(4000 / 78.06, 2)),
+  Simulated = c(round(mean(t_half_sim), 2), round(t_half_term, 2), round(aucinf_2mg, 2), round(aucinf_4mg, 2))
+)
+
+typ_summary |>
+  dplyr::rename(
+    "Typical-value PK metric" = Metric,
+    "Published / analytical" = Reference,
+    "PKNCA simulated" = Simulated
+  ) |>
+  knitr::kable(
+    caption = "Deterministic PKNCA check of terminal half-life and Dose/CL AUC0-inf identity."
+  )
+```
+
+# Assumptions and deviations
+
+- **Absorption transit compartment structure:** Bakker et al. (2021, p. 1471)
+  state that "inclusion of a lag time and transit compartment was required to
+  correctly capture the absorption phase of biperiden" and Table 1 tabulates a
+  single absorption lag time (`0.54 h`) and a single absorption rate constant
+  (`2.73 /h`). The model encodes this as one transit compartment chained with
+  equal first-order transfer rate (`depot -> transit1 -> central`, both at rate
+  `ka = 2.73 /h`, with `alag(depot) = tlag`). This reproduces both the observed
+  median `Tmax` (`2.0 h`) and the Figure 5A 4-mg median and 90% prediction
+  interval profile (median peak ~4.3-4.5 ng/mL around 2.4 h).
+- **Correction of printed 2-back accuracy slope typo:** The Results prose on
+  p. 1472 prints the 2-back accuracy linear slope as `-0.2/ng/mL` [RSE 31.0%;
+  IIV 76.4%]. However, the authors' own model-simulation plot in Figure 4A
+  (middle panel, "n-back - Accuracy") plots 2-back accuracy decreasing linearly
+  from `0.0` at `0 ug/L` to `-0.40` at `20 ug/L`, which is a slope of
+  `-0.02 /(ng/mL)`. A slope of `-0.2 /(ng/mL)` would yield `-4.0` at `20 ug/L`,
+  which is impossible on the bounded `[-1, 1]` accuracy metric
+  (`(correct - incorrect) / total`), and would overpredict the observed 4-mg
+  peak change in Figure 2 (`-0.13` around 1-2.5 h) by tenfold. The model
+  implements `slope_nb2acc = -0.02` 1/(ng/mL) to match Figure 4A and Figure 2.
+- **Direct change-from-baseline PD outputs and unreported PD residual errors:**
+  Bakker et al. (2021) report neither baseline values (`E0`) nor residual error
+  magnitudes for the six PD endpoints (no learning or placebo time effect was
+  retained). Each PD output (`adtrack`, `nb0rt`, `nb1rt`, `nb2rt`, `nb1acc`,
+  `nb2acc`) therefore predicts the direct concentration-driven change from
+  baseline (`0` at `Cc = 0`, matching Figure 4), and the six PD additive
+  residual error SDs (`addSd_*`) are set to `fixed(0)`.
+- **Log-normal IIV on inhibitory PD slopes:** Table 1 defines `%CV` as
+  `sqrt(exp(omega^2) - 1)`. The reported IIVs on the two negative linear slopes
+  (`slope_adtrack`, 32.4% CV; `slope_nb2acc`, 76.4% CV) are implemented
+  multiplicatively (`slope * exp(eta)`) so that every simulated subject retains
+  the inhibitory directionality of M1 muscarinic antagonism while matching the
+  published `%CV`.
+- **Between-occasion variability (BOV) and event-table pairing:** BOV on `tlag`,
+  `ka`, and `cl` is encoded via two shared-variance occasion slots
+  (`OCC = 1, 2`, mirroring NONMEM `$OMEGA BLOCK(1) SAME`) for the two active
+  dosing occasions in the 3-way crossover design. Event tables assign each
+  observation row the `OCC` value of the dosing occasion it belongs to, and
+  every `rxSolve()` call sets `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+- **Supplementary material and errata:** Supporting Information
+  (`JCPH-61-1466-s001.docx`) contains only Table S1 (EEG least-squares means
+  and contrasts) and no PK/PD tables or model code. No published erratum or
+  corrigendum was present in the archived journal metadata; online publisher
+  correction feeds could not be queried in the offline environment.

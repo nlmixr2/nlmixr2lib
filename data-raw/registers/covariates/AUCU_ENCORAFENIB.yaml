@@ -1,0 +1,28 @@
+names:
+- AUCU_ENCORAFENIB
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Unbound encorafenib plasma area under the concentration-time curve per
+  24 h (daily AUC), carried as a constant per-subject exposure that drives a linear
+  drug-kill term in a tumor-growth-inhibition (TGI) model. Baaz 2022 computed total
+  daily AUC from a one-compartment mouse PK model (14 ug*h/mL for 20 mg/kg once daily,
+  28 ug*h/mL for 20 mg/kg twice daily) and from clinical reports (6.6 ug*h/mL at 300
+  mg once daily; 8.25 ug*h/mL at 450 mg once daily, scaled less than dose-proportionally),
+  and multiplied by the in vitro unbound fraction (0.042 in rodents, taken from rat
+  and assumed to hold for mouse and for the active metabolite; 0.14 in humans). Encorafenib
+  is an oral BRAF inhibitor. Units: document per-model via `covariateData[[AUCU_ENCORAFENIB]]$units`.'
+example_models:
+- Baaz_2022_cetuximab_encorafenib_mouse.R
+- Baaz_2022_binimetinib_encorafenib_ribociclib_mouse.R
+notes: 'Reference: enters linearly, `kdrug_encorafenib * AUCU_ENCORAFENIB` (gated
+  by `TUM_BRAF_MUT` in the melanoma model), and through the cetuximab-encorafenib
+  interaction term in the colorectal model; set to 0 for records without encorafenib.
+  Baaz 2022 Table 1 values: 1.2 (mouse, twice daily), 0.6 (mouse, once daily), 0.92
+  (human 300 mg) and 1.15 (human 450 mg). Specific scope. Member of the `AUCU_<DRUG>`
+  family (`AUCU_VALE`), with the unboundness marked in the stem; the plain `AUC_ENCORAFENIB`
+  stays free for a total-exposure metric. Do not feed a true average concentration
+  (AUC / 24 h): the Baaz 2022 potencies would then be mis-scaled by a factor of 24.'
+gloss: canonical for unbound encorafenib daily AUC used as a constant tumor-growth-inhibition
+  driver
+section: Drug exposure metrics

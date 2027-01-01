@@ -57,7 +57,7 @@ The supplementary material prints the NONMEM control stream. Its `$THETA` and
 | `lvc` (Vc) | 4.27 L | Table 2; THETA(2) |
 | `lq` (Q) | 2.85 L/h | Table 2; THETA(3) |
 | `lvp` (Vp) | 6.01 L | Table 2; THETA(4) |
-| `e_alb_cl` | -1.01 | Table 2, 'theta ALB-CL'; THETA(7) |
+| `cov_alb_cl` | -1.01 | Table 2, 'theta ALB-CL'; THETA(7) |
 | `etalcl` | 0.112 (33.5%) | Table 2; control stream `$OMEGA` |
 | `etalvc` | 0.455 (67.5%) | Table 2; `$OMEGA` |
 | `etalq` | 0 FIX | Table 2; `$OMEGA` |

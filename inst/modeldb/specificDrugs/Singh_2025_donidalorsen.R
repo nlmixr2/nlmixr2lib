@@ -124,11 +124,11 @@ Singh_2025_donidalorsen <- function() {
     # ---- Covariate-effect exponents on Emax and EC50 (Singh 2025 Table 1) ----
     # Power-form exponents. Estimated (not fixed) with RSEs 7.9% and 14.3%.
     # Reference anchors: HAERATE_BL_ref = 3 attacks/4W; PKK_BL_ref = 122 mg/L.
-    e_haerate_bl_emax <- 1.03
+    cov_haerate_bl_emax <- 1.03
     label("Power exponent of baseline HAE attack rate on Emax (unitless)")
     # Singh 2025 Table 1 bHAE = 1.03 (RSE 7.9%); reference anchor HAERATE_BL/3 (page 3 equation)
 
-    e_pkk_bl_ec50 <- 0.13
+    cov_pkk_bl_ec50 <- 0.13
     label("Power exponent of baseline PKK on the EC50^Hill denominator term (unitless)")
     # Singh 2025 Table 1 bPKK = 0.13 (RSE 14.3%); reference anchor PKK_BL/122 (page 3 equation)
 
@@ -147,13 +147,13 @@ Singh_2025_donidalorsen <- function() {
     # Emax carries the baseline-attack-rate covariate effect via the power
     # form (HAERATE_BL/3)^bHAE (Singh 2025 page 3 equation; reference 3
     # attacks/4W).
-    emax_i <- exp(lemax + etalemax) * (HAERATE_BL / 3)^e_haerate_bl_emax
+    emax_i <- exp(lemax + etalemax) * (HAERATE_BL / 3)^cov_haerate_bl_emax
 
     # EC50 has no IIV; the baseline-PKK covariate effect is applied via the
     # denominator scaling (BLPKK/122)^bPKK * EC50^Hill (Singh 2025 page 3
     # equation; reference 122 mg/L). Equivalent effective EC50 is
     # EC50 * (PKK_BL/122)^(bPKK / Hill).
-    ec50_i <- exp(lec50) * (PKK_BL / 122)^(e_pkk_bl_ec50 / exp(lhill + etalhill))
+    ec50_i <- exp(lec50) * (PKK_BL / 122)^(cov_pkk_bl_ec50 / exp(lhill + etalhill))
 
     hill_i <- exp(lhill + etalhill)
 

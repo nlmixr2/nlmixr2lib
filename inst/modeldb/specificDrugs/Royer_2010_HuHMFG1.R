@@ -54,7 +54,7 @@ Royer_2010_HuHMFG1 <- function() {
 
     # AST additive coefficient on CL (Royer 2010 Table 3 COV_CL row). Linear-scale,
     # may in principle be negative -- left untransformed, no log() prefix.
-    e_ast_cl <- 0.0036; label("Additive AST coefficient on CL; per unit AST/ASTmed (L/h)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
+    cov_ast_cl <- 0.0036; label("Additive AST coefficient on CL; per unit AST/ASTmed (L/h)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
 
     # Inter-individual variability (Royer 2010 Table 3). The paper reports
     # omega^2 (variance) on a log-normal exponential random effect for V1 and CL
@@ -77,9 +77,9 @@ Royer_2010_HuHMFG1 <- function() {
     # with the inter-individual variability applied multiplicatively as an
     # exponential random effect (paper Methods, page 828, "exponential random
     # effect"). The constant term is recovered as exp(lcl) so the parameter is
-    # stored on the canonical log-positive scale; e_ast_cl is the additive
+    # stored on the canonical log-positive scale; cov_ast_cl is the additive
     # AST coefficient on the linear scale.
-    tvcl <- exp(lcl) + e_ast_cl * (AST / 29)
+    tvcl <- exp(lcl) + cov_ast_cl * (AST / 29)
     cl   <- tvcl * exp(etalcl)
 
     # Volumes and inter-compartmental clearance: no covariate effects in the

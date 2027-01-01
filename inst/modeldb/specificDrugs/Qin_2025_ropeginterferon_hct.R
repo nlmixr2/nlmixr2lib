@@ -147,7 +147,7 @@ Qin_2025_ropeginterferon_hct <- function() {
     lkd     <- fixed(log(0.0662))  ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")          # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)
     lkdecay <- fixed(log(0.0255))  ; label("First-order rate constant of the decline in binding capacity (1/day)")     # Qin 2025 Table 2: kdec 0.0255 (RSE 0.892%); Methods 2.4.1 states this one is "in day-1"
     t_start <- fixed(7)            ; label("Time after the first dose at which target mediation begins in patients (day)")  # Qin 2025 Table 2: TSTART 7 (FIX)
-    e_bmi_cl <- fixed(0.813)       ; label("Power exponent on (BMI / 23.1) for clearance (unitless)")                        # Qin 2025 Table 2: BMI effect on CL 0.813 (RSE 9.39%)
+    cov_bmi_cl <- fixed(0.813)       ; label("Power exponent on (BMI / 23.1) for clearance (unitless)")                        # Qin 2025 Table 2: BMI effect on CL 0.813 (RSE 9.39%)
 
     etalka    ~ fixed(0.397837) ; label("IIV variance on log Ka")     # Qin 2025 Table 2: 69.9% CV; log(0.699^2 + 1)
     etalcl    ~ fixed(0.117435) ; label("IIV variance on log CL")     # Qin 2025 Table 2: 35.3% CV; log(0.353^2 + 1)
@@ -210,7 +210,7 @@ Qin_2025_ropeginterferon_hct <- function() {
     # ================= Inherited PK layer (fixed) =====================
     ka      <- exp(lka + etalka)
     tlag    <- exp(ltlag)
-    cl      <- exp(lcl + etalcl) * (BMI / 23.1)^e_bmi_cl
+    cl      <- exp(lcl + etalcl) * (BMI / 23.1)^cov_bmi_cl
     vc      <- exp(lvc + etalvc)
     rtot0   <- exp(lrtot0 + etalrtot0)
     rtot_ss <- exp(lrtot_ss)

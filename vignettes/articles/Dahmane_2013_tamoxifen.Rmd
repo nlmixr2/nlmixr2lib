@@ -64,13 +64,13 @@ are from Chapter V Table 2 (final model) unless noted.
 | `lk_endox_form_ndmtam` | log(2.84e-4) 1/h | Table 2 k35 |
 | `lk_endox_form_ohtam` | log(0.015) 1/h | Table 2 k45 |
 | `lcl_ndmtam`, `lcl_ohtam`, `lcl_endox` | log(3.4), log(2.9), log(6.2) L/h | Table 2 CLNDTam/F, CL4OHTam/F, CLEndoxifen/F |
-| `e_age_cl` | -0.5 | Table 2 'Age' under CLTam/F; sign from Section V.4.2.2 |
-| `e_cyp3a4_cl` | 0.16 | Table 2 'MR' under CLTam/F |
-| `e_adherence_le80_cl` | 0.09 | Table 2 'Compliance'; Section V.4.2.2 |
-| `e_cyp3a4_k_ndmtam_form` | 0.07 | Table 2 'MR' under k23 |
-| `e_cyp2d6_pmim_k_ohtam_form` | -0.26 | Table 2 'CYP2D6 PM/IM' under k24 |
-| `e_cyp2d6_pm_k_endox_form_ndmtam`, `e_cyp2d6_im_k_endox_form_ndmtam` | -0.96, -0.56 | Table 2 under k35 |
-| `e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam`, `..._mod_...` | -0.85, -0.41 | Table 2 under k35 |
+| `cov_age_cl` | -0.5 | Table 2 'Age' under CLTam/F; sign from Section V.4.2.2 |
+| `cov_cyp3a4_cl` | 0.16 | Table 2 'MR' under CLTam/F |
+| `cov_adherence_le80_cl` | 0.09 | Table 2 'Compliance'; Section V.4.2.2 |
+| `cov_cyp3a4_k_ndmtam_form` | 0.07 | Table 2 'MR' under k23 |
+| `cov_cyp2d6_pmim_k_ohtam_form` | -0.26 | Table 2 'CYP2D6 PM/IM' under k24 |
+| `cov_cyp2d6_pm_k_endox_form_ndmtam`, `cov_cyp2d6_im_k_endox_form_ndmtam` | -0.96, -0.56 | Table 2 under k35 |
+| `cov_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam`, `..._mod_...` | -0.85, -0.41 | Table 2 under k35 |
 | IIV CL, k23, k24, k35 | 25, 16, 26, 59 %CV | Table 2 IIV column |
 | corr(k24, k35) | 0.51 | Table 2 |
 | `propSd`, `propSd_ndmtam`, `propSd_ohtam`, `propSd_endox` | 0.17, 0.17, 0.18, 0.19 | Table 2 sigma rows |

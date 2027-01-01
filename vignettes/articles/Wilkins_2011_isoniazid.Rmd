@@ -56,14 +56,14 @@ summarises the same audit trail for review.
 | Structural model             | Two-compartment + first-order absorption + lag | Methods "Pharmacokinetic data analysis"; Results paragraph 1 |
 | Allometric scaling           | (WT/70)^0.75 on CL & Q; (WT/70)^1 on Vc & Vp | Methods equations (1) and (2); Table 2 footnote                  |
 | `lcl` (slow eliminator CL/F) | 9.70 L/h                          | Table 2 row "Typical apparent clearance, slow eliminators"             |
-| `e_mix_fast_elim_cl`         | log(21.6 / 9.70) ~ 0.801          | Table 2 row "Typical apparent clearance, fast eliminators" (21.6 L/h)  |
+| `cov_mix_fast_elim_cl`         | log(21.6 / 9.70) ~ 0.801          | Table 2 row "Typical apparent clearance, fast eliminators" (21.6 L/h)  |
 | `lvc`                        | 57.7 L                            | Table 2 row "Typical apparent central volume of distribution"          |
 | `lvp`                        | 1730 L                            | Table 2 row "Typical apparent peripheral volume of distribution"       |
 | `lq`                         | 3.34 L/h                          | Table 2 row "Typical apparent intercompartmental clearance"            |
 | `lka`                        | 1.85 1/h                          | Table 2 row "Typical absorption rate constant"                         |
 | `ltlag`                      | 0.180 h                           | Table 2 row "Typical absorption lag time"                              |
-| `e_hiv_pos_cl`               | -0.174                            | Table 2 row "Linear effect of positive HIV status on CL/F"             |
-| `e_sexf_vc`                  | -0.103                            | Table 2 row "Linear effect of being female on Vc/F"                    |
+| `cov_hiv_pos_cl`               | -0.174                            | Table 2 row "Linear effect of positive HIV status on CL/F"             |
+| `cov_sexf_vc`                  | -0.103                            | Table 2 row "Linear effect of being female on Vc/F"                    |
 | `MIX_FAST_ELIM` ~ Bernoulli(P_fast) | P_fast = 0.132             | Table 2 row "Proportion of fast eliminators in population (P_fast)"    |
 | IIV CL                       | 18.4 % CV                         | Table 2 row "Apparent clearance (omega_CL^2)"                          |
 | IIV Vc                       | 16.5 % CV                         | Table 2 row "Apparent central volume of distribution (omega_Vc^2)"     |

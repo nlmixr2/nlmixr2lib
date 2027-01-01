@@ -62,7 +62,7 @@ Every `ini()` value carries an in-file comment in
 | `lka` (Ka) | 0.18 1/h | Table 2, RSE 25%; bootstrap 0.17 [0.08-0.3]; Eq. 7 |
 | `lcl` (CL/F at 32 years) | 61.1 L/h | Table 2, RSE 4%; bootstrap 60.8 [49.9-65.3]; Results text; Table 2 footnote |
 | `lvc` (V/F) | 1720 L | Table 2, RSE 21%; bootstrap 1621.9 [104.0-2118.0]; Eq. 6 |
-| `e_age_cl` (age exponent on CL/F) | -0.624 | Table 2 row 'theta CL-AGE', RSE 10%; bootstrap -0.617 [-0.8 to -0.4] |
+| `cov_age_cl` (age exponent on CL/F) | -0.624 | Table 2 row 'theta CL-AGE', RSE 10%; bootstrap -0.617 [-0.8 to -0.4] |
 | `CL/F = 61.1 * (AGE/32)^-0.624` | centring 32 years | Table 2 footnote; Eq. 5 (see below for its coefficient) |
 | `etalcl` | `log(1 + 0.301^2)` | Table 2, IIV CL/F 30.1% CV; exponential form from Methods Eq. 1 |
 | `etalvc` | `log(1 + 1.225^2)` | Table 2, IIV V/F 122.5% CV |

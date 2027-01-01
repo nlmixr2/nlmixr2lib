@@ -111,7 +111,7 @@ Shemesh_2020_atezolizumab_orr_auc <- function() {
     # supported by the source.
     # ==================================================================
     logit_ref <- -0.5972; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3A (exact curve end points; see comment block above)
-    e_auc_atezo_logit <- -0.09243; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3A; printed exploratory P = .751 (not significant)
+    cov_auc_atezo_logit <- -0.09243; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3A; printed exploratory P = .751 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -124,7 +124,7 @@ Shemesh_2020_atezolizumab_orr_auc <- function() {
     # Linear predictor, linear and uncentred in the exposure metric. The
     # divisor 1000 converts the ug*day/mL data column into the per-1000
     # unit in which the slope is expressed.
-    logit_orr <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_orr <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_orr_investigator <- expit(logit_orr)
 

@@ -115,7 +115,7 @@ The table below collects them in one place for review.
 | `Vc/F`                       | 100 L                | Valade 2014 Table 2 (RSE 16%)                                                   |
 | `Q/F`                        | 5.89 L/h             | Valade 2014 Table 2 (RSE 22%)                                                   |
 | `Vp/F`                       | 76.1 L               | Valade 2014 Table 2 (RSE 28%)                                                   |
-| `e_crcl_cl` (beta_CLcr)      | 0.33 (unitless)      | Valade 2014 Table 2 (RSE 16%); equation CL/F = 22.3 * (CLcr/135)^0.33 in Results |
+| `cov_crcl_cl` (beta_CLcr)      | 0.33 (unitless)      | Valade 2014 Table 2 (RSE 16%); equation CL/F = 22.3 * (CLcr/135)^0.33 in Results |
 | Reference CLcr               | 135 mL/min           | Valade 2014 Table 1 (population median across all 179 women)                    |
 | `omega_ka` (IIV SD)          | 0.503 (log scale)    | Valade 2014 Table 2 (RSE 36%); variance = 0.503^2 = 0.253009                    |
 | `omega_CL/F` (IIV SD)        | 0.151 (log scale)    | Valade 2014 Table 2 (RSE 14%); variance = 0.151^2 = 0.022801                    |
@@ -370,7 +370,7 @@ knitr::kable(
   model uses raw Cockcroft-Gault creatinine clearance in mL/min, NOT
   BSA-normalised to mL/min/1.73 m^2. The covariate is stored under the
   canonical `CRCL` column with `source_name = "CLcr"` to mark the
-  source-column alias, per `inst/references/covariate-columns.md` (raw
+  source-column alias, per `data-raw/registers/covariates/` (raw
   mL/min is an accepted assay form for `CRCL` when the source paper does
   not BSA-normalise; precedents include `Delattre_2010_amikacin.R` and
   `Valade_2015_emtricitabine.R`).

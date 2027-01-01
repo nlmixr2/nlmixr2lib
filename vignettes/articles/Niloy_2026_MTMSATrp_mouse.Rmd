@@ -59,7 +59,7 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl <- log(CL)`     | CL = 39.18 mL/h/kg at 3 mg/kg | Niloy 2026 Table 1 (CL, RSE 4.97%) |
 | `lvc <- log(V)`      | V  = 53.06 mL/kg              | Niloy 2026 Table 1 (V,  RSE 7.55%) |
-| `e_cohdose_cl` (beta) | -0.30                        | Niloy 2026 Table 1 (beta, RSE 10.9%) |
+| `cov_cohdose_cl` (beta) | -0.30                        | Niloy 2026 Table 1 (beta, RSE 10.9%) |
 | `etalcl` (omega^2)   | log(1 + 0.058^2) = 0.003358  | Niloy 2026 Table 1 (IIV on CL = 5.8% CV) |
 | `etalvc` (omega^2)   | log(1 + 0.25^2)  = 0.060625  | Niloy 2026 Table 1 (IIV on V  = 25% CV) |
 | `propSd`             | 0.51 (51% proportional CV)   | Niloy 2026 Table 1 (b, RSE 8.13%) |
@@ -170,6 +170,7 @@ sim_typical |>
 # percentiles over time.
 sim |>
   dplyr::filter(time > 0) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::group_by(time, treatment) |>
   dplyr::summarise(
     Q05 = quantile(Cc, 0.05, na.rm = TRUE),
@@ -253,8 +254,10 @@ p_auc; p_dn
 ```{r pknca}
 # Keep only observation rows; the filter is intentionally minimal
 # (only !is.na(Cc)) so the time=0 row is preserved for AUC anchoring.
+# Floor tiny negative ODE solver noise in the far tail at 0 (time grid kept intact).
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 
 # Defensive time=0 guarantee: an IV bolus produces a non-zero C(0+);

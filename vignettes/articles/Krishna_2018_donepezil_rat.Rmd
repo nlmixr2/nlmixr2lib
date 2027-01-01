@@ -1,0 +1,481 @@
+---
+title: "Donepezil in rats (Krishna 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Donepezil in rats (Krishna 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Krishna_2018_donepezil_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Krishna_2018_donepezil_rat"))$description`
+* Article: [RSC Adv 8(44):24740-24749 (2018)](https://doi.org/10.1039/c8ra03379j) (PMC: [PMC9082346](https://pmc.ncbi.nlm.nih.gov/articles/PMC9082346/))
+
+Krishna 2018 developed and validated an HPLC-PDA bioanalytical assay for
+donepezil hydrochloride (DNP) in rat plasma and tissues and applied it to
+intravenous pharmacokinetics, organ biodistribution, and plasma
+acetylcholinesterase (AChE) activity studies in male Wistar rats. Only plasma
+pharmacokinetics were fitted mathematically (two-compartment intravenous bolus
+model in Phoenix WinNonlin 8.0, selected over a one-compartment model by
+Akaike information criterion: AIC 114.06 +/- 5.36 vs 129.86 +/- 2.61). Plasma
+AChE activity (Figure 5) and tissue concentrations in brain, heart, lungs,
+kidney, spleen, and liver (Figure 6) were presented descriptively without a
+fitted concentration-effect or tissue-compartment model, so only the plasma PK
+model is packaged here.
+
+# Population
+
+Healthy male Wistar rats (8-10 weeks old, body weight 200-220 g) housed at
+BITS-Pilani (Pilani Campus, Rajasthan, India; ethics protocol IAEC/RES/22/05)
+received a single 5 mg/kg intravenous bolus of donepezil hydrochloride. In the
+pharmacokinetic arm (n = 4 rats), blood was drawn from the retro-orbital
+plexus at 0, 0.083, 0.166, 0.5, 0.75, 1, 3, 6, 9, 12, 15, 18, 24, 30, and 36 h
+after dosing, and plasma DNP was quantified by solid-phase extraction and
+HPLC-PDA at 268 nm (linear range 50-5000 ng/mL, LOD 20 ng/mL, LLOQ 50 ng/mL,
+mean recovery 79.86%). In a separate biodistribution arm (n = 3 rats per time
+point at 0.1666, 0.75, 2, and 6 h after 5 mg/kg IV), DNP concentrations were
+measured in brain, heart, lungs, kidney, spleen, and liver (highest in kidney,
+lungs, and liver; lowest in heart). Plasma AChE activity was measured by the
+Ellman assay across the same 0-36 h window.
+
+The same population metadata are stored programmatically on the model object:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Krishna_2018_donepezil_rat"))
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an inline comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Krishna_2018_donepezil_rat.R`. The table
+below collects every parameter, equation, and study design input in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl) | `log(1087.58)` mL/h/kg | Table 6, row 'Cl (mL h-1 kg)' = 1087.58 +/- 89.00 (mean +/- SEM, n = 4; printed unit omits -1 on kg) |
+| `lvc` (V1) | `log(10697.06)` mL/kg | Table 6, row 'V1 (mL kg-1)' = 10697.06 +/- 274.35 (mean +/- SEM, n = 4) |
+| `lq` (CLD2) | `log(2070.95)` mL/h/kg | Table 6, row 'CLD2 (mL h-1 kg)' = 2070.95 +/- 599.09 (mean +/- SEM, n = 4; printed unit omits -1 on kg) |
+| `lvp` (V2) | `log(4424.51)` mL/kg | Table 6, row 'V2 (mL kg-1)' = 4424.51 +/- 816.59 (mean +/- SEM, n = 4) |
+| `propSd` | `fixed(0)` | Results 'Pharmacokinetic modeling': iterative weighted nonlinear least squares in Phoenix WinNonlin 8.0; residual variance not reported |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment IV bolus, linear elimination from central | Methods and Results 'Pharmacokinetic modeling'; Table 6 AIC comparison (two-compartment 114.06 vs one-compartment 129.86) |
+| `Cc <- central / vc` | `(ng/kg) / (mL/kg) = ng/mL` | Methods 'Pharmacokinetic study' and Table 6 units |
+| Dose | 5 mg/kg IV bolus (`5,000,000 ng/kg`) | Methods 'Pharmacokinetic study'; Table 6 title; Figure 3 caption |
+| Sampling grid | 0, 0.083, 0.166, 0.5, 0.75, 1, 3, 6, 9, 12, 15, 18, 24, 30, 36 h | Methods 'Pharmacokinetic study' |
+
+# Secondary parameters against Table 6
+
+Table 6 reports the arithmetic mean (+/- SEM) of four individual Phoenix
+WinNonlin two-compartment fits. Because the mean of ratios differs from the
+ratio of means across animals, no single parameter set reproduces every row of
+Table 6 simultaneously. The packaged model carries the four primary
+clearance/volume means (`Cl`, `V1`, `CLD2`, `V2`) directly from Table 6. The
+chunk below compares all implied closed-form secondary parameters against
+Table 6, alongside the micro-constant alternative (`V1`, `K10`, `K12`, `K21`).
+
+```{r secondary}
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+two_cmt_secondary <- function(vc, cl, vp, q, dose = 5e6) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  c(
+    c0 = dose / vc,
+    auc = dose / cl,
+    v1 = vc,
+    v2 = vp,
+    cl = cl,
+    cld2 = q,
+    half_alpha = log(2) / alpha,
+    half_beta = log(2) / beta,
+    mrt = (vc + vp) / cl,
+    k10 = k10,
+    k12 = k12,
+    k21 = k21
+  )
+}
+
+pk_clv <- two_cmt_secondary(
+  vc = exp(th[["lvc"]]),
+  cl = exp(th[["lcl"]]),
+  vp = exp(th[["lvp"]]),
+  q = exp(th[["lq"]])
+)
+
+# Micro-constant alternative using Table 6 means of V1, K10, K12, K21
+vc_m <- 10697.06
+cl_m <- 0.101 * vc_m
+q_m <- 0.196 * vc_m
+vp_m <- q_m / 0.554
+pk_micro <- two_cmt_secondary(vc = vc_m, cl = cl_m, vp = vp_m, q = q_m)
+
+table6 <- c(
+  c0 = 468.02, auc = 4655.05, v1 = 10697.06, v2 = 4424.51,
+  cl = 1087.58, cld2 = 2070.95, half_alpha = 1.21, half_beta = 10.43,
+  mrt = 13.94, k10 = 0.101, k12 = 0.196, k21 = 0.554
+)
+labels <- c(
+  c0 = "C0 (ng/mL)",
+  auc = "AUC0-inf (ng*h/mL)",
+  v1 = "V1 (mL/kg)",
+  v2 = "V2 (mL/kg)",
+  cl = "Cl (mL/h/kg)",
+  cld2 = "CLD2 (mL/h/kg)",
+  half_alpha = "t1/2 alpha (h)",
+  half_beta = "t1/2 beta (h)",
+  mrt = "MRT (h)",
+  k10 = "K10 (1/h)",
+  k12 = "K12 (1/h)",
+  k21 = "K21 (1/h)"
+)
+
+secondary_tbl <- tibble(
+  parameter = labels[names(table6)],
+  table6 = table6,
+  packaged = signif(pk_clv[names(table6)], 4),
+  pct_diff_pkg = round(100 * (pk_clv[names(table6)] / table6 - 1), 1),
+  micro_alt = signif(pk_micro[names(table6)], 4),
+  pct_diff_micro = round(100 * (pk_micro[names(table6)] / table6 - 1), 1)
+)
+
+secondary_tbl |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 6 mean" = table6,
+    "Packaged (CL/V)" = packaged,
+    "CL/V diff (%)" = pct_diff_pkg,
+    "Micro-constant alt" = micro_alt,
+    "Micro diff (%)" = pct_diff_micro
+  ) |>
+  knitr::kable(
+    caption = "Secondary parameters implied by the packaged CL/V model and the micro-constant alternative versus Table 6 means (n = 4 rats)."
+  )
+
+# All twelve Table 6 parameters fall within 18% under the packaged CL/V means;
+# exposure and terminal disposition (C0, AUC0-inf, MRT, t1/2 beta) are within 4%.
+stopifnot(
+  abs(pk_clv[["c0"]] / 468.02 - 1) < 0.01,
+  abs(pk_clv[["auc"]] / 4655.05 - 1) < 0.02,
+  abs(pk_clv[["mrt"]] / 13.94 - 1) < 0.01,
+  abs(pk_clv[["half_beta"]] / 10.43 - 1) < 0.04,
+  max(abs(pk_clv[names(table6)] / table6 - 1)) < 0.18
+)
+```
+
+Using the four Table 6 clearance/volume means reproduces every Table 6 row
+within 18%, whereas the micro-constant alternative puts `t1/2 alpha` 26.4%
+below the published mean (0.89 h vs 1.21 h) and `V2` 14.5% low (3785 vs
+4425 mL/kg).
+
+# Virtual cohort and simulation
+
+Original individual rat concentration data are not publicly available, and no
+between-animal variance or residual error magnitude was reported. Simulation
+therefore represents a single typical male Wistar rat receiving a 5 mg/kg
+(`5,000,000 ng/kg`) intravenous bolus into `central`, evaluated over the
+published 0-36 h sampling schedule (and extended to 40 h for the Figure 4
+axis range).
+
+```{r simulate}
+mod <- readModelDb("Krishna_2018_donepezil_rat")
+
+t_obs <- c(0, 0.083, 0.166, 0.5, 0.75, 1, 3, 6, 9, 12, 15, 18, 24, 30, 36)
+t_grid <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 40, by = 0.5), t_obs)))
+
+ev_typ <- rxode2::et(amt = 5e6, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+
+sim_full <- rxode2::rxSolve(mod, events = ev_typ, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_full$id)) sim_full$id <- 1L
+sim_full$treatment <- "5 mg/kg IV"
+
+# Verify ODE integration against the closed-form biexponential solution.
+k10 <- pk_clv[["k10"]]
+k12 <- pk_clv[["k12"]]
+k21 <- pk_clv[["k21"]]
+alpha <- log(2) / pk_clv[["half_alpha"]]
+beta <- log(2) / pk_clv[["half_beta"]]
+A_coef <- pk_clv[["c0"]] * (alpha - k21) / (alpha - beta)
+B_coef <- pk_clv[["c0"]] * (k21 - beta) / (alpha - beta)
+cc_analytic <- A_coef * exp(-alpha * sim_full$time) +
+  B_coef * exp(-beta * sim_full$time)
+
+stopifnot(
+  all(sim_full$Cc >= -1e-6 * max(sim_full$Cc, na.rm = TRUE)),
+  max(abs(sim_full$Cc / cc_analytic - 1)) < 1e-7
+)
+
+# Profile over the 0-36 h PK study window (Figure 3A / PKNCA).
+sim_36 <- sim_full |> dplyr::filter(time <= 36)
+
+# Micro-constant alternative profile over the same grid for sensitivity comparison.
+sim_micro <- rxode2::rxSolve(
+  mod,
+  events = ev_typ,
+  params = c(lcl = log(cl_m), lvc = log(vc_m), lq = log(q_m), lvp = log(vp_m)),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+obs_cmp <- tibble(
+  time = t_obs,
+  Cc_clv = sim_full$Cc[match(t_obs, sim_full$time)],
+  Cc_micro = sim_micro$Cc[match(t_obs, sim_micro$time)]
+) |>
+  dplyr::mutate(pct_diff = round(100 * (Cc_micro / Cc_clv - 1), 1))
+
+stopifnot(!anyNA(obs_cmp$Cc_clv), max(abs(obs_cmp$pct_diff)) < 6)
+
+obs_cmp |>
+  dplyr::mutate(
+    Cc_clv = signif(Cc_clv, 4),
+    Cc_micro = signif(Cc_micro, 4)
+  ) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Packaged CL/V (ng/mL)" = Cc_clv,
+    "Micro-constant alt (ng/mL)" = Cc_micro,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Typical-value plasma concentrations at the 15 published sampling times under the packaged CL/V parameterization and the micro-constant alternative."
+  )
+```
+
+Across all 15 sampling times from 0 to 36 h, the two parameterizations agree
+within 5.1%.
+
+# Replicate published figures
+
+## Figure 3A -- plasma concentration-time profile (0-36 h)
+
+Figure 3A of Krishna 2018 plots mean +/- SD plasma DNP concentration (ng/mL)
+on a linear scale from 0 to 500 ng/mL over 0-36 h after a single 5 mg/kg IV
+bolus in Wistar rats (n = 4), starting near 460 ng/mL at t = 0, declining
+through ~365 ng/mL at 1 h, ~270 ng/mL at 3 h, ~205 ng/mL at 6 h, ~135 ng/mL at
+12 h, ~55 ng/mL at 24 h, and ~35 ng/mL at 36 h.
+
+```{r figure-3a}
+# Replicates Figure 3A of Krishna 2018: linear plasma concentration-time profile
+# after 5 mg/kg IV bolus in Wistar rats.
+sim_obs <- sim_36 |> dplyr::filter(time %in% t_obs)
+
+ggplot(sim_36, aes(time, Cc)) +
+  geom_line(colour = "blue", linewidth = 0.8) +
+  geom_point(data = sim_obs, colour = "navy", size = 2) +
+  coord_cartesian(xlim = c(0, 40), ylim = c(0, 500)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure 3A - Typical-value DNP plasma PK profile (5 mg/kg IV)",
+    caption = "Replicates Figure 3A of Krishna 2018 (markers at the 15 study sampling times)."
+  ) +
+  theme_bw()
+```
+
+Viewed on a semi-logarithmic y-axis, the rapid initial distribution phase
+(`t1/2 alpha = 1.00 h`) transitions cleanly into the slower terminal
+elimination phase (`t1/2 beta = 10.12 h`):
+
+```{r figure-3a-semilog}
+ggplot(sim_36, aes(time, Cc)) +
+  geom_line(colour = "blue", linewidth = 0.8) +
+  geom_point(data = sim_obs, colour = "navy", size = 2) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 40)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (ng/mL, log scale)",
+    title = "Semi-logarithmic DNP plasma PK profile (5 mg/kg IV)",
+    caption = "Biexponential disposition corresponding to Figure 3A and Table 6 of Krishna 2018."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- predicted concentration-time profile (0-40 h)
+
+Figure 4 of Krishna 2018 displays observed and predicted DNP plasma
+concentrations over 0-40 h on a 0-500 ng/mL scale. The panel below compares
+the packaged CL/V typical-value curve against the micro-constant alternative
+across the same axes.
+
+```{r figure-4}
+# Replicates Figure 4 of Krishna 2018: predicted two-compartment curve over 0-40 h.
+fig4_df <- dplyr::bind_rows(
+  sim_full |> dplyr::transmute(time, Cc, curve = "Packaged CL/V means"),
+  sim_micro |> dplyr::transmute(time, Cc, curve = "Micro-constant means")
+)
+
+ggplot(fig4_df, aes(time, Cc, colour = curve, linetype = curve)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(0, 40), ylim = c(0, 500)) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted plasma concentration (ng/mL)",
+    colour = "Parameterization",
+    linetype = "Parameterization",
+    title = "Figure 4 - Two-compartment predicted plasma concentration (0-40 h)",
+    caption = "Replicates Figure 4 of Krishna 2018; compares Table 6 CL/V means with micro-constant means."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated 0-36 h typical-value profile
+(`5 mg/kg = 5,000,000 ng/kg` intravascular bolus) is computed with `PKNCA`.
+Because the bolus is delivered into `central` at `time = 0`, the simulation
+produces an explicit `time = 0` concentration (`C0 = 467.42 ng/mL`), and the
+PKNCA input filter keeps all non-`NA` rows so `time = 0` is preserved.
+
+```{r pknca}
+sim_nca <- sim_36 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(
+  id = 1L,
+  treatment = "5 mg/kg IV",
+  time = 0,
+  amt = 5e6
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ng/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  mrt.obs = TRUE,
+  vss.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against published NCA and Table 6 parameters
+
+For an intravenous bolus (`F = 1`), PKNCA's `Cmax` equals `C0` and `CL/F`
+equals systemic clearance `Cl`. Every published Table 6 exposure and
+disposition metric is reproduced within 3.5% (no starred rows exceed the 20%
+tolerance).
+
+```{r nca_compare}
+published <- tibble::tibble(
+  treatment = "5 mg/kg IV",
+  cmax = 468.02,
+  aucinf.obs = 4655.05,
+  half.life = 10.43,
+  cl.obs = 1087.58,
+  mrt.obs = 13.94
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h",
+    cl.obs = "mL/h/kg",
+    mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA metrics versus Table 6 of Krishna 2018 (mean of n = 4 rats). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Deterministic consistency checks against both closed-form model values and Table 6.
+stopifnot(
+  abs(nca_wide$cmax / pk_clv[["c0"]] - 1) < 1e-6,
+  abs(nca_wide$aucinf.obs / pk_clv[["auc"]] - 1) < 0.005,
+  abs(nca_wide$cl.obs / exp(th[["lcl"]]) - 1) < 0.005,
+  abs(nca_wide$half.life / pk_clv[["half_beta"]] - 1) < 0.01,
+  abs(nca_wide$mrt.obs / pk_clv[["mrt"]] - 1) < 0.01,
+  abs(nca_wide$vss.obs / (exp(th[["lvc"]]) + exp(th[["lvp"]])) - 1) < 0.01,
+  abs(nca_wide$aucinf.obs / 4655.05 - 1) < 0.02,
+  abs(nca_wide$half.life / 10.43 - 1) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+- **Two-stage individual fits, not a population mixed-effects model.** Table 6
+  reports the arithmetic mean +/- SEM of four individual Phoenix WinNonlin 8.0
+  fits rather than population typical values with between-subject variance.
+  The SEM values are not encoded as inter-individual variability (`eta`s are
+  omitted), and the residual error magnitude (not reported for the iterative
+  weighted nonlinear least squares fit) is fixed at `propSd = 0` so the model
+  produces deterministic typical-value predictions.
+- **Clearance/volume means versus micro-constant means.** Table 6 tabulates
+  both clearance/volume means (`Cl`, `V1`, `CLD2`, `V2`) and micro-constant
+  means (`K10`, `K12`, `K21`). Because the mean of ratios differs from the
+  ratio of means across animals, the two parameterizations differ slightly:
+  the packaged CL/V parameterization reproduces all twelve Table 6 rows within
+  18% (and `C0`, `AUC0-inf`, `MRT`, and `t1/2 beta` within 3.5%), whereas
+  parameterizing directly from the micro-constant means shifts `t1/2 alpha` by
+  -26.4%. Across the 15 study sampling times (0-36 h), predicted
+  concentrations from the two parameterizations agree within 5.1%.
+- **Printed unit omissions in the source.** Table 6 prints the units of `Cl`
+  and `CLD2` as `mL h-1 kg` (missing the `-1` exponent on `kg`), and the
+  Results text prints `K10` as `0.1 h` (missing `-1`). Dimensional checks
+  against `V1` (`mL kg-1`), `K10 = Cl / V1`, `K12 = CLD2 / V1`, and
+  `AUC0-inf = Dose / Cl` confirm that `Cl` and `CLD2` are in `mL/h/kg` and
+  `K10` is in `1/h`.
+- **Per-kg dosing scale and no weight covariate.** All volumes (`mL/kg`) and
+  clearances (`mL/h/kg`) are scaled per kg body weight as reported in Table 6,
+  so doses are entered in `ng/kg` (`5 mg/kg = 5,000,000 ng/kg`) to yield
+  plasma concentration directly in `ng/mL`. Body weight (200-220 g) was not
+  included as a covariate.
+- **No pharmacodynamic or tissue-compartment model.** Although the article
+  reports plasma AChE activity over 0-36 h (Figure 5, noting peak inhibition
+  around 9-9.5 h) and organ concentrations at 0.1666, 0.75, 2, and 6 h in
+  brain, heart, lungs, kidney, spleen, and liver (Figure 6), no mathematical
+  PD or tissue-distribution model was fitted or parameterized. Only the plasma
+  two-compartment PK model is packaged.
+- **Errata.** No correction, erratum, or retraction notice appears in the PMC
+  JATS full-text metadata (PMC record last modified 2024-08-26; inspected
+  2026-12-26).

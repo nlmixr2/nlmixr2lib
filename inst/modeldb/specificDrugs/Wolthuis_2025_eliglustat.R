@@ -168,15 +168,15 @@ Wolthuis_2025_eliglustat <- function() {
     # Bioavailability (extensive metabolizer, single / short-term dosing)
     lfdepot <- fixed(log(0.0417))
     label("Oral bioavailability in CYP2D6 extensive metabolizers (fraction)") # ESM 2 $THETA 1 = 0.0417 '1 EM F1'
-    e_cyp2d6_pm_fdepot <- fixed(18.8)
+    cov_cyp2d6_pm_fdepot <- fixed(18.8)
     label("Ratio of poor- to extensive-metabolizer bioavailability (unitless)") # ESM 2 $THETA 2 = 18.8 '2 PM TO EM F1 RATIO'
-    e_cyp2d6_im_fdepot <- fixed(3.3)
+    cov_cyp2d6_im_fdepot <- fixed(3.3)
     label("Ratio of intermediate- to extensive-metabolizer bioavailability (unitless)") # ESM 2 $THETA 3 = 3.3 '3 IM TO EM F1 RATIO'
-    e_cyp2d6_um_fdepot <- fixed(0.434)
+    cov_cyp2d6_um_fdepot <- fixed(0.434)
     label("Ratio of ultrarapid- to extensive-metabolizer bioavailability (unitless)") # ESM 2 $THETA 4 = 0.434 '4 UM TO EM F1 RATIO'
-    e_chronic_pm_fdepot <- fixed(1.16)
+    cov_chronic_pm_fdepot <- fixed(1.16)
     label("Multiplier on bioavailability for chronic dosing beyond 168 h in poor metabolizers (unitless)") # ESM 2 $THETA 5 = 1.16 '5 CHRONIC DOSING PM ON F1'
-    e_chronic_fdepot <- fixed(1.99)
+    cov_chronic_fdepot <- fixed(1.99)
     label("Multiplier on bioavailability for chronic dosing beyond 168 h in non-poor metabolizers (unitless)") # ESM 2 $THETA 6 = 1.99 '6 CHRONIC DOSING NOT-PM ON F1'
 
     # Absorption
@@ -184,19 +184,19 @@ Wolthuis_2025_eliglustat <- function() {
     label("Duration of zero-order input into the depot, D1 (h)") # ESM 2 $THETA 7 = 0.603 '7 D1'
     lka <- fixed(log(0.438))
     label("First-order absorption rate constant at 70 kg (1/h)") # ESM 2 $THETA 8 = 0.438 '8 KA'
-    e_wt_ka <- fixed(-0.25)
+    cov_wt_ka <- fixed(-0.25)
     label("Allometric exponent of body weight on ka (unitless)") # ESM 2 $PK 'KA=THETA(8)*((WT/70)**(-0.25))'
 
     # Clearance and CYP2D6 maturation
     lcl <- fixed(log(55.6))
     label("Clearance at 70 kg in mature non-poor metabolizers (L/h)") # ESM 2 $THETA 9 = 55.6 '9 CLBASE'
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # ESM 2 $PK 'CLALLO=((WT/70)**0.75)', used for CL and Q
     tmat50 <- fixed(40.3)
     label("Postmenstrual age at half-maximal CYP2D6 maturation, TM50 (week)") # ESM 2 $THETA 10 = 40.3 '10 TM50 WEEKS' (T'Jollyn 2015)
     hill_mat <- fixed(-9.09)
     label("Hill coefficient of CYP2D6 maturation in the 1/(1+(PMA/TM50)^HILL) form (unitless)") # ESM 2 $THETA 11 = -9.09 '11 HILL'; $PK comment 'HILL 9.09'
-    e_cyp2d6_pm_cl <- fixed(0.703)
+    cov_cyp2d6_pm_cl <- fixed(0.703)
     label("Multiplier on CL in CYP2D6 poor metabolizers (unitless)") # ESM 2 $THETA 12 = 0.703 '12 PM ON CL'
 
     # Distribution
@@ -206,7 +206,7 @@ Wolthuis_2025_eliglustat <- function() {
     label("Peripheral volume of distribution at 70 kg (L)") # ESM 2 $THETA 14 = 272 '14 VP'
     lq <- fixed(log(52.5))
     label("Intercompartmental clearance at 70 kg (L/h)") # ESM 2 $THETA 15 = 52.5 '15 Q'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # ESM 2 $PK 'VC=THETA(13)*(WT/70)', 'VP=THETA(14)*(WT/70)'
 
     # Interindividual variability (log-scale variances)
@@ -293,19 +293,19 @@ Wolthuis_2025_eliglustat <- function() {
     # 2. Individual parameters
     # Typical bioavailability by phenotype and chronic dosing (ESM 2 'FA')
     fa <- exp(lfdepot) *
-      e_cyp2d6_pm_fdepot^CYP2D6_PM *
-      e_cyp2d6_im_fdepot^CYP2D6_IM *
-      e_cyp2d6_um_fdepot^CYP2D6_UM *
-      e_chronic_pm_fdepot^(chronic * CYP2D6_PM) *
-      e_chronic_fdepot^(chronic * cyp2d6_nonpm)
+      cov_cyp2d6_pm_fdepot^CYP2D6_PM *
+      cov_cyp2d6_im_fdepot^CYP2D6_IM *
+      cov_cyp2d6_um_fdepot^CYP2D6_UM *
+      cov_chronic_pm_fdepot^(chronic * CYP2D6_PM) *
+      cov_chronic_fdepot^(chronic * cyp2d6_nonpm)
     fdepot <- fa * exp(iov_fdepot + etalfdepot)
     d1 <- exp(ld1 + etald1)
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * f_mat *
-      e_cyp2d6_pm_cl^CYP2D6_PM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * f_mat *
+      cov_cyp2d6_pm_cl^CYP2D6_PM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
 
     # 3. Micro-constants exactly as coded in ESM 2 ('K23=VC/Q', 'K32=VP/Q',
     # 'K20=CL/VC'). The intercompartmental terms are the reciprocals of the

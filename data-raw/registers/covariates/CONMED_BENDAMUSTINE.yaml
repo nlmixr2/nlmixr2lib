@@ -13,6 +13,7 @@ source_aliases:
   from: bullet
 example_models:
 - Jamois_2019_obinutuzumab.R
+- Jamois_2019_obinutuzumab_pfs.R
 - Li_2017_nhl_pfs_mbma.R
 - Gibiansky_2019_obinutuzumab.R
 notes: 'Standard `CONMED_<INN>` member. In the founding model this is the **smallest**

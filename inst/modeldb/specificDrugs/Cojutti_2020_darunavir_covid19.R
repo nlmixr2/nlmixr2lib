@@ -34,7 +34,7 @@ Cojutti_2020_darunavir_covid19 <- function() {
       notes = paste(
         "Measured on the day of the therapeutic-drug-monitoring assessment (Methods 2.1), i.e.",
         "one value per patient that the source treated as time-fixed over the sampled interval.",
-        "Power effect on CL/F, cl = exp(lcl) * (IL6 / 31)^e_il6_cl. The centring value is NOT",
+        "Power effect on CL/F, cl = exp(lcl) * (IL6 / 31)^cov_il6_cl. The centring value is NOT",
         "printed in the paper; 31 pg/mL is the SARS-CoV-2 cohort median (Table 1, IQR",
         "10-114.75). The paper's Figure 4 steady-state simulations (Results 3.2: median Cmin",
         "1460 / 7020 / 14140 ng/mL at IL-6 1 / 100 / 1000 pg/mL) are reproduced within a few",
@@ -51,7 +51,7 @@ Cojutti_2020_darunavir_covid19 <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on the apparent volume, vc = exp(lvc) * (BSA / 1.86)^e_bsa_vc. The",
+        "Power effect on the apparent volume, vc = exp(lvc) * (BSA / 1.86)^cov_bsa_vc. The",
         "centring value is NOT printed in the paper; 1.86 m^2 is the SARS-CoV-2 cohort median",
         "(Table 1, IQR 1.77-1.96), which is also the HIV cohort median. The BSA formula",
         "(DuBois / Mosteller / other) is unspecified in the source."
@@ -97,9 +97,9 @@ Cojutti_2020_darunavir_covid19 <- function() {
     lvc <- log(88.41)
     label("Apparent volume of distribution Vd/F at BSA = 1.86 m^2 (L)") # Table 2, Vd = 88.41 L (RSE 7.8%)
 
-    e_il6_cl <- -0.23
+    cov_il6_cl <- -0.23
     label("Power exponent of IL-6 on CL/F (unitless)") # Table 2, beta IL6-CL/F = -0.23 (RSE 24.9%)
-    e_bsa_vc <- 1.44
+    cov_bsa_vc <- 1.44
     label("Power exponent of BSA on Vd (unitless)") # Table 2, beta BSA-Vd = 1.44 (RSE 35.9%)
 
     # Table 2 'Between-subject variability' rows are Monolix omegas, i.e. SDs
@@ -115,8 +115,8 @@ Cojutti_2020_darunavir_covid19 <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (IL6 / 31)^e_il6_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.86)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (IL6 / 31)^cov_il6_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.86)^cov_bsa_vc
 
     kel <- cl / vc
 

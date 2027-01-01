@@ -1,0 +1,15 @@
+names:
+- lamp2
+type: log-transformed-pk
+role: Log-scale absolute amplitude of the 12 h cosine harmonic, paired with [[ltacro2]].
+  Bare counterpart `amp2`.
+source_aliases:
+- alias: Amplitude12
+  note: '`Amplitude12` / `A12` -- the 12 h-harmonic amplitude symbol in the bedaquiline
+    QTcF model (Tanneau 2021 Eq. 9).'
+  from: bullet
+example_models: vanBeek_2022_bedaquiline_QTcF.R
+notes: See [[lamp1]].
+gloss: canonical log-transformed amplitude of the second (12 h) harmonic of a multi-harmonic
+  circadian oscillation
+section: Log-transformed structural PK parameters

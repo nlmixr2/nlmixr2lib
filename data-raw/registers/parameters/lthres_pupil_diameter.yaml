@@ -1,0 +1,23 @@
+names:
+- lthres_pupil_diameter
+- thres_pupil_diameter
+type: paper-named-param
+role: 'Log-transformed lower pupil-diameter threshold (mm) gating the effect-site
+  opioid stimulation of nociceptor deactivation: the gating factor `(pupil_diameter
+  - thres_pupil_diameter) / pupil_diameter` is active while `pupil_diameter > thres_pupil_diameter`
+  and switches to zero at or below the threshold, preventing miosis below physiological
+  limits. Log-transformed in `ini()`, bare inside `model()`.'
+source_aliases:
+- alias: theta_Limit
+  note: '`theta_Limit` -- Marco-Arino 2022 Table 2 and Figure 2a.'
+  from: bullet
+- alias: Limit
+  note: '`Limit` -- Marco-Arino 2022 Supplementary material 2 (`IF (DELTA.GT.0) LM=((A(3)-Limit)/A(3))`).'
+  from: bullet
+example_models: MarcoArino_2022_remifentanil_pupil.R
+notes: Ratified 2026-12-07. Uses the `thres` / `cthres` gating-threshold stem rather
+  than `lrmin_`, because the parameter operates as a hard-switch gate on an excess
+  over a threshold rather than a smooth asymptote, combined with the ratified spelled-out
+  `pupil_diameter` state token.
+gloss: canonical gating threshold pupil diameter for opioid-induced miosis
+section: Neural-ODE (NODE) network parameters

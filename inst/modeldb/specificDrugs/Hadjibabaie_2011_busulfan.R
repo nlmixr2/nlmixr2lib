@@ -134,8 +134,8 @@ Hadjibabaie_2011_busulfan <- function() {
 
     # Covariate effects (Table 3 rounds them to 0.14 and 0.01; the printed
     # final-model equations carry 0.141 and 0.010).
-    e_nonmalig_cl <- 0.141; label("Fractional increase in CL/F for non-malignant disease (fraction)") # Abstract and Results equation CL = 13.4[1 + (0.141 x Disease)]; Table 3 'CL thetaDIS' 0.14
-    e_wt_vc <- 0.010; label("Linear body-weight coefficient on V/F, centred at 63.9 kg (1/kg)") # Abstract and Results equation Vd = 42.6[1 + 0.010 x (Weight - 63.9)]; Table 3 'Vd thetaWT' 0.01
+    cov_nonmalig_cl <- 0.141; label("Fractional increase in CL/F for non-malignant disease (fraction)") # Abstract and Results equation CL = 13.4[1 + (0.141 x Disease)]; Table 3 'CL thetaDIS' 0.14
+    cov_wt_vc <- 0.010; label("Linear body-weight coefficient on V/F, centred at 63.9 kg (1/kg)") # Abstract and Results equation Vd = 42.6[1 + 0.010 x (Weight - 63.9)]; Table 3 'Vd thetaWT' 0.01
 
     # IIV: Table 3 final-model omega 18.2% (CL) and 15.8% (Vd). MONOLIX
     # reports omega as the standard deviation of the random effect, so the
@@ -153,8 +153,8 @@ Hadjibabaie_2011_busulfan <- function() {
     # Individual parameters. The non-malignant indicator of the paper is
     # Disease = 1 - DIS_HEME_MALIG.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_nonmalig_cl * (1 - DIS_HEME_MALIG))
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 63.9))
+    cl <- exp(lcl + etalcl) * (1 + cov_nonmalig_cl * (1 - DIS_HEME_MALIG))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 63.9))
 
     kel <- cl / vc
 

@@ -289,7 +289,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # compared with lighter patients'). This sign agreement is the only
     # available check on the covariate orientation, because every published
     # prediction is made at exactly 90 kg where both terms collapse to 1.
-    e_wt_b_pbo <- -0.198
+    cov_wt_b_pbo <- -0.198
     label("Power exponent on (WT/90) for the placebo asymptote B (unitless)")
     # Supplementary Table S1.2, 'Body weight effect on placebo (B)' = -0.198
     # (CV 17.9%). The Results text quotes a slightly different value, -0.193
@@ -298,7 +298,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # table is the final-estimates table and is used here; the bootstrap
     # median is recorded in the vignette. Both exclude zero.
 
-    e_wt_kdrug <- -0.834
+    cov_wt_kdrug <- -0.834
     label("Power exponent on (WT/90) for every drug onset rate constant kdrug (unitless)")
     # Supplementary Table S1.2, 'Body weight effect on drug onset (kdrug)' =
     # -0.834 (CV 19.3%). The Results text quotes the bootstrap median -0.867
@@ -446,7 +446,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # (90% CI -1.349, -1.074). Negative: a PASI90 response is a stricter
     # threshold than PASI75, so fewer placebo patients meet it.
 
-    e_drug_pasi90 <- fixed(0.026)
+    cov_drug_pasi90 <- fixed(0.026)
     label("Multiplicative scaling of the drug component from the PASI75 to the PASI90 scale, imported from the landmark model; paper: I6 / em90 (unitless)")
     # Supplementary Table 2, scaling block, row em90 = 0.026 (90% CI -0.012,
     # 0.063), entering Equation 8 as Edrug = em * (1 + PASI90 * I6). Its 90%
@@ -558,8 +558,8 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # given WT = 90, which is what the source itself did for the 10-15% of
     # studies that did not report it.
     # ======================================================================
-    wtPbo <- (WT / 90)^e_wt_b_pbo
-    wtKdrug <- (WT / 90)^e_wt_kdrug
+    wtPbo <- (WT / 90)^cov_wt_b_pbo
+    wtKdrug <- (WT / 90)^cov_wt_kdrug
 
     # ======================================================================
     # Placebo component, Equation 3. The between-study random effect is
@@ -659,7 +659,7 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # trajectory is a prediction that the source then checked against held-out
     # data.
     # ======================================================================
-    lp_pasi90 <- (f0 + i_pbo_pasi90) + fdrug * (1 + e_drug_pasi90)
+    lp_pasi90 <- (f0 + i_pbo_pasi90) + fdrug * (1 + cov_drug_pasi90)
     prob_pasi90 <- expit(lp_pasi90)
 
     # ======================================================================

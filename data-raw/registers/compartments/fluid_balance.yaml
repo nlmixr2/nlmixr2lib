@@ -16,7 +16,7 @@ example_models:
 - Plock_2014_ferumoxytol.R
 notes: Units are a volume (L), so its `compartmentData` entry uses `units = "L"` and
   `specimen = "not applicable"`. Pair with `qpfr` (net ultrafiltration rate) and `qgain`
-  (interdialytic fluid regain rate) in `parameter-names.md`. Distinct from the circuit-side
+  (interdialytic fluid regain rate) in `data-raw/registers/parameters/`. Distinct from the circuit-side
   flow parameters of a CRRT circuit model (`qfil`, `qret`), which move blood through
   the device and do not change the patient's volume, and from a body-weight covariate
   (`WT`), which is supplied as data rather than integrated. Ratified by the maintainers

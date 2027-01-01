@@ -105,7 +105,7 @@ Jeong_2024_levocetirizine <- function() {
       notes = paste(
         "Time-fixed. Supplementary Information 7 Eq. 9 prints the sex term as",
         "[1 + dVp/FdGender * (If Male = 0 or Female = 1)], i.e. LINEAR in",
-        "(1 + e_sexf_vp * SEXF) with e_sexf_vp = -0.18, so the typical female Vp/F is 82",
+        "(1 + cov_sexf_vp * SEXF) with cov_sexf_vp = -0.18, so the typical female Vp/F is 82",
         "percent of the male value at equal BSA and albumin.",
         sep = " "
       ),
@@ -195,11 +195,11 @@ Jeong_2024_levocetirizine <- function() {
     #   CLp/F = tvCLp/F * (BSA / median BSA)^dCLp/FdBSA * exp(eta_CLp/F)
     # The continuous effects are power models on the centred covariate; the
     # sex effect is a LINEAR fractional change.
-    e_wt_ka5 <- 0.69; label("Power exponent on (WT / 66.97 kg) for Ka5 (unitless)") # Jeong 2024 Table S7: dKa5dWeight = 0.69 (SE 0.28, CV 40.62%; bootstrap median 0.56, 95% CI 0.51-1.41)
-    e_bsa_vp <- 1.20; label("Power exponent on (BSA / 1.76 m^2) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdBSA = 1.20 (SE 0.14, CV 11.59%; bootstrap median 1.18, 95% CI 0.94-1.54)
-    e_alb_vp <- -0.79; label("Power exponent on (ALB / 47.0 g/L) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdAlbumin = -0.79 (SE 0.19, CV 23.90%; bootstrap median -0.79, 95% CI -1.23 to -0.40)
-    e_sexf_vp <- -0.18; label("Fractional change in Vp/F for women, applied as 1 + e * SEXF (unitless)") # Jeong 2024 Table S7: dVp/FdGender = -0.18 (SE 0.02, CV 11.35%; bootstrap median -0.18, 95% CI -0.24 to -0.15)
-    e_bsa_q <- 1.94; label("Power exponent on (BSA / 1.76 m^2) for CLp/F (unitless)") # Jeong 2024 Table S7: dCLp/FdBSA = 1.94 (SE 0.49, CV 25.29%; bootstrap median 1.80, 95% CI 1.21-3.29)
+    cov_wt_ka5 <- 0.69; label("Power exponent on (WT / 66.97 kg) for Ka5 (unitless)") # Jeong 2024 Table S7: dKa5dWeight = 0.69 (SE 0.28, CV 40.62%; bootstrap median 0.56, 95% CI 0.51-1.41)
+    cov_bsa_vp <- 1.20; label("Power exponent on (BSA / 1.76 m^2) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdBSA = 1.20 (SE 0.14, CV 11.59%; bootstrap median 1.18, 95% CI 0.94-1.54)
+    cov_alb_vp <- -0.79; label("Power exponent on (ALB / 47.0 g/L) for Vp/F (unitless)") # Jeong 2024 Table S7: dVp/FdAlbumin = -0.79 (SE 0.19, CV 23.90%; bootstrap median -0.79, 95% CI -1.23 to -0.40)
+    cov_sexf_vp <- -0.18; label("Fractional change in Vp/F for women, applied as 1 + e * SEXF (unitless)") # Jeong 2024 Table S7: dVp/FdGender = -0.18 (SE 0.02, CV 11.35%; bootstrap median -0.18, 95% CI -0.24 to -0.15)
+    cov_bsa_q <- 1.94; label("Power exponent on (BSA / 1.76 m^2) for CLp/F (unitless)") # Jeong 2024 Table S7: dCLp/FdBSA = 1.94 (SE 0.49, CV 25.29%; bootstrap median 1.80, 95% CI 1.21-3.29)
 
     # ========================================================================
     # PD. Two parallel indirect-response (input-inhibition) models of identical
@@ -268,12 +268,12 @@ Jeong_2024_levocetirizine <- function() {
     ka2 <- exp(lka2 + etalka2)
     ka3 <- exp(lka3 + etalka3)
     ka4 <- exp(lka4 + etalka4)
-    ka5 <- exp(lka5 + etalka5) * (WT / 66.97)^e_wt_ka5
+    ka5 <- exp(lka5 + etalka5) * (WT / 66.97)^cov_wt_ka5
     tlag <- exp(ltlag + etaltlag)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl)
-    vp <- exp(lvp + etalvp) * (BSA / 1.76)^e_bsa_vp * (ALB / 47.0)^e_alb_vp * (1 + e_sexf_vp * SEXF)
-    q <- exp(lq + etalq) * (BSA / 1.76)^e_bsa_q
+    vp <- exp(lvp + etalvp) * (BSA / 1.76)^cov_bsa_vp * (ALB / 47.0)^cov_alb_vp * (1 + cov_sexf_vp * SEXF)
+    q <- exp(lq + etalq) * (BSA / 1.76)^cov_bsa_q
 
     # ---- 2. Micro-constants ------------------------------------------------
     kel <- cl / vc

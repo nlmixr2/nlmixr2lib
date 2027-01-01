@@ -276,30 +276,30 @@ Zhu_2018_asunaprevir <- function() {
     # dose. exp(0.355) = 1.426, i.e. CL/F rises from 50.8 to 72.5 L/h, the +43%
     # the Abstract and Discussion report. A 6-day change point was also tried and
     # gave a worse OFV (Results, Structural Model).
-    e_induction_cl <- 0.355; label("Log-scale effect of auto-induction on CL/F from 48 h after the first dose (unitless)") # Zhu 2018 Table 2, 'CL/F * induction' = 0.355
+    cov_induction_cl <- 0.355; label("Log-scale effect of auto-induction on CL/F from 48 h after the first dose (unitless)") # Zhu 2018 Table 2, 'CL/F * induction' = 0.355
 
     # --- Covariate effects on CL/F (Zhu 2018 Eq. for CL/F) --------------------
-    e_age_cl <- -0.341; label("Power exponent of age on CL/F, referenced to 55 years (unitless)") # Zhu 2018 Table 2, 'CL * age' = -0.341
-    e_sexf_cl <- -0.117; label("Log-scale effect of female sex on CL/F (unitless)") # Zhu 2018 Table 2, 'CL * female' = -0.117
-    e_race_black_cl <- 0.0386; label("Log-scale effect of Black race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Black Race' = 0.0386
-    e_race_asian_cl <- -0.255; label("Log-scale effect of Asian race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Asian Race' = -0.255
-    e_race_other_cl <- -0.0678; label("Log-scale effect of Other race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Other Race' = -0.0678
-    e_ast_bl_cl <- -0.458; label("Power exponent of baseline AST on CL/F, referenced to 60 U/L (unitless)") # Zhu 2018 Eq. for CL/F, '(Baseline AST/60)^-0.458'; Table 2 prints the rounded 'CL * baseline AST' = -0.46
-    e_ast_cl <- -0.291; label("Power exponent of the on-treatment AST / baseline AST ratio on CL/F (unitless)") # Zhu 2018 Eq. for CL/F, '(AST/Baseline AST)^-0.291'; Table 2 prints the rounded 'CL * AST' = -0.29
-    e_dis_cirrhosis_cl <- -0.378; label("Log-scale effect of cirrhosis on CL/F (unitless)") # Zhu 2018 Table 2, 'CL * cirrhosis' = -0.378
+    cov_age_cl <- -0.341; label("Power exponent of age on CL/F, referenced to 55 years (unitless)") # Zhu 2018 Table 2, 'CL * age' = -0.341
+    cov_sexf_cl <- -0.117; label("Log-scale effect of female sex on CL/F (unitless)") # Zhu 2018 Table 2, 'CL * female' = -0.117
+    cov_race_black_cl <- 0.0386; label("Log-scale effect of Black race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Black Race' = 0.0386
+    cov_race_asian_cl <- -0.255; label("Log-scale effect of Asian race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Asian Race' = -0.255
+    cov_race_other_cl <- -0.0678; label("Log-scale effect of Other race on CL/F versus White (unitless)") # Zhu 2018 Table 2, 'CL * Other Race' = -0.0678
+    cov_ast_bl_cl <- -0.458; label("Power exponent of baseline AST on CL/F, referenced to 60 U/L (unitless)") # Zhu 2018 Eq. for CL/F, '(Baseline AST/60)^-0.458'; Table 2 prints the rounded 'CL * baseline AST' = -0.46
+    cov_ast_cl <- -0.291; label("Power exponent of the on-treatment AST / baseline AST ratio on CL/F (unitless)") # Zhu 2018 Eq. for CL/F, '(AST/Baseline AST)^-0.291'; Table 2 prints the rounded 'CL * AST' = -0.29
+    cov_dis_cirrhosis_cl <- -0.378; label("Log-scale effect of cirrhosis on CL/F (unitless)") # Zhu 2018 Table 2, 'CL * cirrhosis' = -0.378
 
     # --- Covariate effects on Vc/F (Zhu 2018 Eq. for Vc/F) -------------------
-    e_sexf_vc <- -0.608; label("Log-scale effect of female sex on Vc/F (unitless)") # Zhu 2018 Table 2, 'Vc * female' = -0.608
-    e_dis_cirrhosis_vc <- -0.835; label("Log-scale effect of cirrhosis on Vc/F (unitless)") # Zhu 2018 Table 2, 'Vc * cirrhosis' = -0.835
+    cov_sexf_vc <- -0.608; label("Log-scale effect of female sex on Vc/F (unitless)") # Zhu 2018 Table 2, 'Vc * female' = -0.608
+    cov_dis_cirrhosis_vc <- -0.835; label("Log-scale effect of cirrhosis on Vc/F (unitless)") # Zhu 2018 Table 2, 'Vc * cirrhosis' = -0.835
 
     # --- Covariate effect on Vp/F (Zhu 2018 Eq. for Vp/F) --------------------
-    e_wt_vp <- 1.42; label("Power exponent of body weight on Vp/F, referenced to 70 kg (unitless)") # Zhu 2018 Table 2, 'Vp * weight' = 1.42
+    cov_wt_vp <- 1.42; label("Power exponent of body weight on Vp/F, referenced to 70 kg (unitless)") # Zhu 2018 Table 2, 'Vp * weight' = 1.42
 
     # --- Covariate effects on absorption (Zhu 2018 Eqs. for Ka, D and F) -----
-    e_form_tablet_ka <- -0.503; label("Log-scale effect of the tablet formulation on ka (unitless)") # Zhu 2018 Table 2, 'Ka * tablet' = -0.503
-    e_form_tablet_d1 <- 0.864; label("Log-scale effect of the tablet formulation on D1 (unitless)") # Zhu 2018 Table 2, 'D1 * tablet' = 0.864
-    e_form_tablet_fdepot <- -0.215; label("Log-scale effect of the tablet formulation on relative bioavailability (unitless)") # Zhu 2018 Table 2, 'Relative F * tablet' = -0.215
-    e_dose_600mg_fdepot <- 0.65; label("Log-scale effect of the 600 mg dose level on relative bioavailability (unitless)") # Zhu 2018 Table 2, 'Relative F1 * 600 mg' = 0.65
+    cov_form_tablet_ka <- -0.503; label("Log-scale effect of the tablet formulation on ka (unitless)") # Zhu 2018 Table 2, 'Ka * tablet' = -0.503
+    cov_form_tablet_d1 <- 0.864; label("Log-scale effect of the tablet formulation on D1 (unitless)") # Zhu 2018 Table 2, 'D1 * tablet' = 0.864
+    cov_form_tablet_fdepot <- -0.215; label("Log-scale effect of the tablet formulation on relative bioavailability (unitless)") # Zhu 2018 Table 2, 'Relative F * tablet' = -0.215
+    cov_dose_600mg_fdepot <- 0.65; label("Log-scale effect of the 600 mg dose level on relative bioavailability (unitless)") # Zhu 2018 Table 2, 'Relative F1 * 600 mg' = 0.65
 
     # --- Inter-individual variability -----------------------------------------
     # Zhu 2018 fitted a DIAGONAL omega block on CL/F, Vc/F, Vp/F and Ka
@@ -330,36 +330,36 @@ Zhu_2018_asunaprevir <- function() {
     # 2. Individual parameters -------------------------------------------------
     # CL/F, Zhu 2018 Eq. for CL/F (p. 266).
     cl <- exp(lcl + etalcl) *
-      exp(e_induction_cl * induction) *
-      (AGE / 55)^e_age_cl *
-      exp(e_sexf_cl * SEXF) *
-      exp(e_race_black_cl * RACE_BLACK) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_race_other_cl * RACE_OTHER) *
-      (AST_BL / 60)^e_ast_bl_cl *
-      (AST / AST_BL)^e_ast_cl *
-      exp(e_dis_cirrhosis_cl * DIS_CIRRHOSIS)
+      exp(cov_induction_cl * induction) *
+      (AGE / 55)^cov_age_cl *
+      exp(cov_sexf_cl * SEXF) *
+      exp(cov_race_black_cl * RACE_BLACK) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_race_other_cl * RACE_OTHER) *
+      (AST_BL / 60)^cov_ast_bl_cl *
+      (AST / AST_BL)^cov_ast_cl *
+      exp(cov_dis_cirrhosis_cl * DIS_CIRRHOSIS)
 
     # Vc/F, Zhu 2018 Eq. for Vc/F (p. 266).
     vc <- exp(lvc + etalvc) *
-      exp(e_sexf_vc * SEXF) *
-      exp(e_dis_cirrhosis_vc * DIS_CIRRHOSIS)
+      exp(cov_sexf_vc * SEXF) *
+      exp(cov_dis_cirrhosis_vc * DIS_CIRRHOSIS)
 
     # Vp/F, Zhu 2018 Eq. for Vp/F (p. 267).
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # Q/F carried no covariates in the final model (Table 2).
     q <- exp(lq)
 
     # ka and the zero-order release duration D1, Zhu 2018 Eqs. for Ka and D
     # (p. 267).
-    ka <- exp(lka + etalka) * exp(e_form_tablet_ka * FORM_TABLET)
-    d1 <- exp(ld1) * exp(e_form_tablet_d1 * FORM_TABLET)
+    ka <- exp(lka + etalka) * exp(cov_form_tablet_ka * FORM_TABLET)
+    d1 <- exp(ld1) * exp(cov_form_tablet_d1 * FORM_TABLET)
 
     # Relative bioavailability, Zhu 2018 Eq. for F (p. 267).
     fdepot <- exp(lfdepot) *
-      exp(e_form_tablet_fdepot * FORM_TABLET) *
-      exp(e_dose_600mg_fdepot * DOSE_600MG)
+      exp(cov_form_tablet_fdepot * FORM_TABLET) *
+      exp(cov_dose_600mg_fdepot * DOSE_600MG)
 
     # 3. Micro-constants -------------------------------------------------------
     kel <- cl / vc

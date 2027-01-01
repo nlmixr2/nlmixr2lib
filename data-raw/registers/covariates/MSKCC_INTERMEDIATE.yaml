@@ -1,0 +1,27 @@
+names:
+- MSKCC_INTERMEDIATE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Memorial Sloan Kettering Cancer Center (MSKCC, Motzer) prognostic
+  risk group intermediate at baseline in renal cell carcinoma, 0 = otherwise (favourable
+  or poor). Paired with `MSKCC_POOR`; favourable risk is the reference (both indicators
+  0).
+reference_category: 0; family reference level is MSKCC favourable risk (`MSKCC_INTERMEDIATE`
+  = 0 and `MSKCC_POOR` = 0).
+source_aliases:
+- alias: MSKCC risk group (intermediate:favorable)
+  note: '`MSKCC risk group (intermediate:favorable)` -- Bei 2020 Tables S4 and S5, RCC
+    overall-survival and ORR models.'
+  from: bullet
+example_models:
+- Bei_2020_nivolumab_os_rcc.R
+- Bei_2020_nivolumab_orr_rcc.R
+notes: Level indicators, not cumulative thresholds -- a poor-risk patient has `MSKCC_INTERMEDIATE`
+  = 0, as with `ISS_II` / `ISS_III`. The MSKCC score counts adverse factors (Karnofsky
+  performance status < 80%, haemoglobin below normal, corrected calcium above normal,
+  raised LDH, interval from diagnosis to treatment < 1 year); 0 factors = favourable,
+  1-2 = intermediate, 3 or more = poor. The International mRCC Database Consortium
+  (IMDC / Heng) score is a different instrument and needs its own `IMDC_` pair.
+gloss: canonical for MSKCC intermediate prognostic risk indicator in renal cell carcinoma
+section: Oncology

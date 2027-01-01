@@ -12,7 +12,7 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
   vignette <- "Ramakrishnan_2019_bortezomib_myeloma"
 
   # Paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: bortezomib in the culture medium,
+  # data-raw/registers/compartments/: bortezomib in the culture medium,
   # the nine measured signaling proteins (relative expression), the transit
   # compartments that delay pNFkB / pAKT / pBAD (pattern below), and the
   # treated and untreated relative myeloma cell numbers.

@@ -86,7 +86,7 @@ Li_2015_taspoglutide_mbma <- function() {
       reference_category = NULL,
       notes = paste0(
         "MBMA study-arm-level covariate. The canonical register in ",
-        "inst/references/covariate-columns.md is for individual-level ",
+        "data-raw/registers/covariates/ is for individual-level ",
         "pop-PK covariates and does not directly fit this MBMA study-arm ",
         "drug-exposure column; this column mirrors the inline-documented ",
         "precedent set by Vargo_2014_statins_ezetimibe_mbma. The values ",

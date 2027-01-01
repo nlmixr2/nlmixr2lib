@@ -22,7 +22,7 @@ Song_2024_tigecycline <- function() {
   # Covariates the paper collected and screened but did NOT retain. Documented
   # here (rather than in covariateData) so the provenance of the covariate
   # screen survives without triggering a "declared but not referenced"
-  # convention warning. Canonical names per inst/references/covariate-columns.md.
+  # convention warning. Canonical names per data-raw/registers/covariates/.
   covariatesDataExcluded <- list(
     AST = list(
       description = "Serum aspartate aminotransferase activity. The ONLY covariate that reached forward-inclusion significance: Song 2024 Results, 'the inclusion of AST in the peripheral volume distribution led to a decrease in the OFV of 13.719'. It was then removed from the final model because 'its inclusion had no impact on the PTA or CFR outcomes' (Results) and the change was judged 'statistically significant but not clinically significant' (Discussion).",

@@ -44,15 +44,15 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 |---|---|---|
 | `lcl` (CL/F, L/h, no-EIAED reference) | log(0.419) | Silva 2023 Table 2 (final-model TVCL) |
 | `lvc` (V/F, L, BMI = 25.1 kg/m^2 reference) | log(29.50) | Silva 2023 Table 2 (final-model TVV) |
-| `e_eiaed_cl` (multiplier on CL when CONMED_EIAED = 1) | 2.76 | Silva 2023 Table 2 (final-model IND_CL) |
-| `e_bmi_vc` (power exponent on BMI/25.1 for V) | 2.12 | Silva 2023 Table 2 (final-model BMI_V) |
+| `cov_eiaed_cl` (multiplier on CL when CONMED_EIAED = 1) | 2.76 | Silva 2023 Table 2 (final-model IND_CL) |
+| `cov_bmi_vc` (power exponent on BMI/25.1 for V) | 2.12 | Silva 2023 Table 2 (final-model BMI_V) |
 | `etalcl` (omega^2, log-scale) | log(1 + 0.3082^2) = 0.0907 | Silva 2023 Table 2 (final-model IPV_CL 30.82% CV) |
 | `propSd` (proportional residual SD, fraction) | 0.0644 | Silva 2023 Table 2 (final-model RE_proportional 6.44%) |
 | BMI centering value (kg/m^2) | 25.1 | Silva 2023 Table S5 model 3 covariate equation (paper text page 6 uses BMI/25.1; Table 1 sample median = 25.14 rounded) |
 | EIAED bucket (CBZ + OXC + PB + PHT) | n/a | Silva 2023 Section 2.4.2 (definition), Table 2 (retained effect), Table S4 model 13 (bucketed IND with dOFV -54.259) |
 | One-compartment ODE with IV-bolus parameterisation | n/a | Silva 2023 Section 2.4.1 and 3.1 ("intravenous bolus administration was herein chosen" because concentrations were obtained during the elimination phase only) |
-| CL_i = TVCL * e_eiaed_cl^CONMED_EIAED * exp(eta_lcl) | n/a | Silva 2023 Equation (1) / Table S5 model 3 |
-| V_i = TVV * (BMI/25.1)^e_bmi_vc | n/a | Silva 2023 Equation (2) / Table S5 model 3 |
+| CL_i = TVCL * cov_eiaed_cl^CONMED_EIAED * exp(eta_lcl) | n/a | Silva 2023 Equation (1) / Table S5 model 3 |
+| V_i = TVV * (BMI/25.1)^cov_bmi_vc | n/a | Silva 2023 Equation (2) / Table S5 model 3 |
 
 # Virtual cohort
 

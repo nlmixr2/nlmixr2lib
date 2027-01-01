@@ -279,4 +279,4 @@ abstract's derived half-life.
   metadata records "Not reported" for each of these.
 * **`ASPHYXIA` is a newly-ratified canonical covariate** (5-minute Apgar
   score < 5; binary; time-fixed at birth). The register entry in
-  `inst/references/covariate-columns.md` was added alongside this model.
+  `data-raw/registers/covariates/` was added alongside this model.

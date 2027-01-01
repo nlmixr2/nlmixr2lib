@@ -63,7 +63,7 @@ CRCL-NM centered on the cohort median (Eq. 9):
 $$\mathrm{CL} = \bigl(\mathrm{CL}_{\mathrm{pop}} + \theta \times (\mathrm{CRCL\text{-}NM} - 82.6)\bigr) \times \left(\frac{\mathrm{WT}}{70}\right)^{0.75}$$
 
 Equation 8 shows the identical model written as the sum of a renal and a
-nonrenal clearance, which is where the interpretation of `e_crcl_cl` = 0.322
+nonrenal clearance, which is where the interpretation of `cov_crcl_cl` = 0.322
 as "the renal CL of tenecteplase relative to that of creatinine" comes from.
 The implied nonrenal clearance is `91.3 - 0.322 * 82.6` = 64.7 mL/min, so
 clearance stays positive across the whole physiological CRCL-NM range.
@@ -101,9 +101,9 @@ encoded.
 | `lvc` (Vc at WT 70 kg) | 3610 mL | Table 1 "Vc, mL" (RSE 2.94%) |
 | `lq` (Q at WT 70 kg) | 10.0 mL/min | Table 1 "Q, mL/min" (RSE 5.89%) |
 | `lvp` (Vp at WT 70 kg) | 914 mL | Table 1 "Vp, mL" (RSE 5.70%) |
-| `e_wt_cl_q` (fixed) | 0.750 | Table 1 "Exponent for WT on CL and Q", no RSE; Results run 13 |
-| `e_wt_vc_vp` (fixed) | 1.00 | Table 1 "Exponent for WT on volume", no RSE; Results run 13 |
-| `e_crcl_cl` | 0.322 | Table 1 "CRCL-NM effect on CL" (RSE 10.6%); Eq. 9 |
+| `cov_wt_cl_q` (fixed) | 0.750 | Table 1 "Exponent for WT on CL and Q", no RSE; Results run 13 |
+| `cov_wt_vc_vp` (fixed) | 1.00 | Table 1 "Exponent for WT on volume", no RSE; Results run 13 |
+| `cov_crcl_cl` | 0.322 | Table 1 "CRCL-NM effect on CL" (RSE 10.6%); Eq. 9 |
 | `lrbase_tpa` (background signal BS) | 18.6 ng/mL | Table 1 "BS, ng/mL" (RSE 5.48%); Eq. 2 |
 | `vc_eta_scale` | 0.913 | Table 1 "IIV CL - IIV Vc scaler" (RSE 5.87%); Results run 7 |
 | `etalcl` | SD 0.199 | Table 1 "IIV CL, CV" (RSE 11.0%, shrinkage 12.0%) |
@@ -197,8 +197,8 @@ cl_model <- unique(round(sim_ref$cl, 6))
 stopifnot(length(cl_model) == 1L)
 
 # Renal fraction of total CL at the median covariate values, from the model's
-# own coefficients: e_crcl_cl * CRCL_REF / CL_pop.
-theta_crcl <- ui$theta[["e_crcl_cl"]]
+# own coefficients: cov_crcl_cl * CRCL_REF / CL_pop.
+theta_crcl <- ui$theta[["cov_crcl_cl"]]
 cl_pop     <- exp(ui$theta[["lcl"]])
 renal_frac <- 100 * theta_crcl * CRCL_REF / cl_pop
 

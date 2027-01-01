@@ -10,7 +10,7 @@ description: 'Patient''s concurrent continuous intravenous noradrenaline (norepi
   via `covariateData[[DOSE_NOREPINEPHRINE_UGMIN]]$units` if a different unit is reported.'
 example_models: Balan_2025_succinylatedGelatin.R
 notes: 'Reference: enters the founding model through linear covariate models centred
-  on the cohort median of 0 ug/min, `P = tvP * (1 + e_dose_norepinephrine_ugmin_<param>
+  on the cohort median of 0 ug/min, `P = tvP * (1 + cov_dose_norepinephrine_ugmin_<param>
   * DOSE_NOREPINEPHRINE_UGMIN)`, on all four volume-kinetic parameters (k10, k12,
   k21, Vc). Member of the auto-approved `DOSE_<drug>_<units>` family; the structural
   precedent for a continuous-infusion RATE in that family is `DOSE_UFH_UH`. Uses the

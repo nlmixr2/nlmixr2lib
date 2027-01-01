@@ -74,7 +74,7 @@ the model files is `omega^2 = log(1 + (CV/100)^2)`.
 | `lkout` | kout | 0.4 1/h | Table 2 |
 | `limax` | Imax | 1 (fixed) | Results, 'Imax parameter was set to 1' |
 | `lic50` | IC50 (study 002) | 140.9 ug/L | Table 2 |
-| `e_study_s65487_003_ic50` | beta-IC50 STUDY003 | -1.6 | Table 2 |
+| `cov_study_s65487_003_ic50` | beta-IC50 STUDY003 | -1.6 | Table 2 |
 | `etalcl`, `etalvc` | IIV Cl, Vcentral; correlation | 58.9%, 119.6%; 0.6 | Table 2 |
 | `etalq`, `etalvp`, `etalq2`, `etalvp2` | IIV Q2, V2, Q3, V3 | 258.2%, 365.3%, 365.4%, 53.8% | Table 2 |
 | `etalrbase`, `etalkout`, `etalic50` | IIV R0, kout, IC50 | 146.2%, 90.2%, 1386.5% | Table 2 |

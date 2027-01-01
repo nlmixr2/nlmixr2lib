@@ -50,14 +50,14 @@ Hammer_2008_fenoldopam <- function() {
       ),
       source_name = "Weight (kg), Table 1"
     ),
-    MAP_BL = list(
+    MEAN_ARTERIAL_PRESSURE_BL = list(
       description = "Mean arterial pressure at treatment baseline (pre-fenoldopam, after stabilization of anesthesia)",
       units = "mmHg",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Additive baseline anchor of the MAP Emax term",
-        "(map = MAP_BL + emax * Cc/(ec50 + Cc)). Hammer 2008 reports that",
+        "(map = MEAN_ARTERIAL_PRESSURE_BL + emax * Cc/(ec50 + Cc)). Hammer 2008 reports that",
         "baseline MAP significantly enhanced the Emax model fit; the paper",
         "does not tabulate a typical baseline MAP, so downstream users",
         "supply each subject's own pre-treatment MAP. A target MAP floor of",
@@ -176,7 +176,7 @@ Hammer_2008_fenoldopam <- function() {
     # ---- Direct-effect hemodynamic endpoints --------------------------
     ec50 <- exp(lec50)
     # MAP falls from baseline following a saturable Emax relationship.
-    map <- MAP_BL + emax * Cc / (ec50 + Cc)
+    map <- MEAN_ARTERIAL_PRESSURE_BL + emax * Cc / (ec50 + Cc)
     # HR rises from baseline linearly with concentration.
     hr <- HR_BL + slope * Cc
 

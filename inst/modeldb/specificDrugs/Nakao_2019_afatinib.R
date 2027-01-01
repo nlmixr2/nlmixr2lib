@@ -10,7 +10,7 @@ Nakao_2019_afatinib <- function() {
       units = "IU/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline (time-fixed) in the source. Enters CL/F as the centred-linear factor (1 + (AST - 25.3) * e_ast_cl) (Nakao 2019 Table 2 CL/F equation). Cohort mean 25.6 IU/L, range 13-65 (Table 1). The factor reaches zero at AST ~ 87.8 IU/L, above the observed range; do not extrapolate.",
+      notes = "Baseline (time-fixed) in the source. Enters CL/F as the centred-linear factor (1 + (AST - 25.3) * cov_ast_cl) (Nakao 2019 Table 2 CL/F equation). Cohort mean 25.6 IU/L, range 13-65 (Table 1). The factor reaches zero at AST ~ 87.8 IU/L, above the observed range; do not extrapolate.",
       source_name = "AST"
     ),
     CRCL = list(
@@ -18,7 +18,7 @@ Nakao_2019_afatinib <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Cockcroft-Gault creatinine clearance in mL/min, NOT BSA-normalized (Nakao 2019 Table 1 footnote and Methods 'Individual Ccr values were determined using the Cockcroft-Gault equation'). Enters CL/F as (1 + (CRCL - 79.9) * e_crcl_cl) (Table 2). Cohort mean 80.8 mL/min, range 42.3-131.8 (Table 1).",
+      notes = "Cockcroft-Gault creatinine clearance in mL/min, NOT BSA-normalized (Nakao 2019 Table 1 footnote and Methods 'Individual Ccr values were determined using the Cockcroft-Gault equation'). Enters CL/F as (1 + (CRCL - 79.9) * cov_crcl_cl) (Table 2). Cohort mean 80.8 mL/min, range 42.3-131.8 (Table 1).",
       source_name = "Ccr"
     ),
     BMI = list(
@@ -26,7 +26,7 @@ Nakao_2019_afatinib <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters V/F as (1 + (BMI - 21.8) * e_bmi_vc) (Nakao 2019 Table 2 V/F equation). Cohort mean 21.9 kg/m^2, range 15.2-28.1 (Table 1).",
+      notes = "Enters V/F as (1 + (BMI - 21.8) * cov_bmi_vc) (Nakao 2019 Table 2 V/F equation). Cohort mean 21.9 kg/m^2, range 15.2-28.1 (Table 1).",
       source_name = "BMI"
     ),
     AGE = list(
@@ -34,7 +34,7 @@ Nakao_2019_afatinib <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters V/F as (1 + (AGE - 66.7) * e_age_vc) (Nakao 2019 Table 2 V/F equation). Cohort mean 66.8 years, range 45-86 (Table 1).",
+      notes = "Enters V/F as (1 + (AGE - 66.7) * cov_age_vc) (Nakao 2019 Table 2 V/F equation). Cohort mean 66.8 years, range 45-86 (Table 1).",
       source_name = "Age"
     )
   )
@@ -104,10 +104,10 @@ Nakao_2019_afatinib <- function() {
     lcl <- log(20.0); label("Apparent clearance CL/F for the typical patient (L/h)") # Nakao 2019 Table 2, 'theta CL (L/h)' = 20.0
     lvc <- log(795.8); label("Apparent volume of distribution V/F for the typical patient (L)") # Nakao 2019 Table 2, 'theta V (L)' = 795.8
 
-    e_crcl_cl <- 0.0013; label("Centred-linear slope of creatinine clearance on CL/F (min/mL)") # Nakao 2019 Table 2, 'theta Ccr (min/mL)' = 0.0013
-    e_ast_cl <- -0.016; label("Centred-linear slope of AST on CL/F (L/IU)") # Nakao 2019 Table 2, 'theta AST (L/IU)' = -0.016
-    e_bmi_vc <- 0.019; label("Centred-linear slope of BMI on V/F (m^2/kg)") # Nakao 2019 Table 2, 'theta BMI (m2/kg)' = 0.019
-    e_age_vc <- -0.004; label("Centred-linear slope of age on V/F (1/year)") # Nakao 2019 Table 2, 'theta Age' = -0.004
+    cov_crcl_cl <- 0.0013; label("Centred-linear slope of creatinine clearance on CL/F (min/mL)") # Nakao 2019 Table 2, 'theta Ccr (min/mL)' = 0.0013
+    cov_ast_cl <- -0.016; label("Centred-linear slope of AST on CL/F (L/IU)") # Nakao 2019 Table 2, 'theta AST (L/IU)' = -0.016
+    cov_bmi_vc <- 0.019; label("Centred-linear slope of BMI on V/F (m^2/kg)") # Nakao 2019 Table 2, 'theta BMI (m2/kg)' = 0.019
+    cov_age_vc <- -0.004; label("Centred-linear slope of age on V/F (1/year)") # Nakao 2019 Table 2, 'theta Age' = -0.004
 
     # IIV: Table 2 reports omega as a percentage; interpreted as a log-normal
     # CV%, omega^2 = log(1 + CV^2) (see vignette Assumptions for the evidence).
@@ -120,8 +120,8 @@ Nakao_2019_afatinib <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + (CRCL - 79.9) * e_crcl_cl) * (1 + (AST - 25.3) * e_ast_cl)
-    vc <- exp(lvc + etalvc) * (1 + (BMI - 21.8) * e_bmi_vc) * (1 + (AGE - 66.7) * e_age_vc)
+    cl <- exp(lcl + etalcl) * (1 + (CRCL - 79.9) * cov_crcl_cl) * (1 + (AST - 25.3) * cov_ast_cl)
+    vc <- exp(lvc + etalvc) * (1 + (BMI - 21.8) * cov_bmi_vc) * (1 + (AGE - 66.7) * cov_age_vc)
 
     kel <- cl / vc
 

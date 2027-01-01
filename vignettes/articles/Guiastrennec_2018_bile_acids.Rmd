@@ -104,16 +104,16 @@ stopifnot(all(abs(drinks$kcal - c(300, 503, 506, 500)) <= 0.5))
 | `pcarb`, `pprot`, `potency_fat` | 0.0574, 0.823, 1 (fixed) | Table 2 |
 | `slope_refill`, `ltrefill_onset`, `ltrefill_dur` | 0.155, log(25.6), log(156) | Table 2 |
 | `lhltul` | log(59.7) min | Table 2 |
-| `logitfau`, `e_drink_ogtt_fau` | logit(0.216), +1.25 on the logit | Table 2; Figure S2 code `THETA(16)` |
-| `logiteh`, `e_fed_highfat_eh` | logit(0.638), -0.294 on the logit | Table 2; Figure S2 code `THETA(18)` |
+| `logitfau`, `cov_drink_ogtt_fau` | logit(0.216), +1.25 on the logit | Table 2; Figure S2 code `THETA(16)` |
+| `logiteh`, `cov_fed_highfat_eh` | logit(0.638), -0.294 on the logit | Table 2; Figure S2 code `THETA(18)` |
 | `gb_cc` | 113 mM, fixed | Table 2 |
-| `lq_liver`, `e_fed_q_liver` | log(1.5) L/min, +30% after the drink, fixed | Table 2; Figure S2 code `TVQH` |
+| `lq_liver`, `cov_fed_q_liver` | log(1.5) L/min, +30% after the drink, fixed | Table 2; Figure S2 code `TVQH` |
 | `lvc`, `lvp`, `lq` | log(2.839) L, log(4.072) L, log(0.1732) L/min, fixed | Table 2; Figure S3; Figure S2 code |
 | Liver volume | `0.822 * BSA^(1.108 * AGE^-0.022)`, DuBois BSA | Methods (Small et al.); Figure S2 code `VH` |
 | Allometric scaling | volumes `(WT/70)^1`, flows `(WT/70)^0.75` | Methods; Table 2 footnote b |
 | Initial conditions | fasting steady state | Figure S2 code `A_0` block |
 | `ramax`, `km` | 2.292 kcal/min, 25.12 kcal, fixed | Table 2; Figure S2 code |
-| `lkg0`, `lkul`, `lslpcal`, `e_sexf_slpcal` | log(1.06), log(0.0266), log(0.0173), 0.407, fixed | Guiastrennec 2016 Table 3 |
+| `lkg0`, `lkul`, `lslpcal`, `cov_sexf_slpcal` | log(1.06), log(0.0266), log(0.0173), 0.407, fixed | Guiastrennec 2016 Table 3 |
 | `steep`, `lt50ogtt`, `lt50fat` | 0.285, log(15.7), log(23.1), fixed | Guiastrennec 2016 Table 3 and Eq. 3 |
 | Eta block (8 x 8) | variances and covariances | Supplementary Table S3 |
 | `etalkg0`, `etalkul`, `etalslpcal` | 1.55^2, 0.56^2, 0.19^2, fixed | Guiastrennec 2016 Table 3 |

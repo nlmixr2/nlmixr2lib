@@ -66,8 +66,8 @@ place in the source it came from. "SM" is the published supplementary material
 | `lvc` | log(3.23) | Table 2, `theta_V` = 3.23 L |
 | `lvp` | log(1.45) | Table 2, `theta_VT` = 1.45 L (0.9-2.7) |
 | `lq` | log(0.51) | Table 2, `theta_CLD` = 0.51 L/h (0.4-1.2) |
-| `e_filt_sa_med_cl_hemodialysis` | 0.74 | Table 2, `theta_FILT_Med` = 0.74 (0.6-0.9) |
-| `e_filt_sa_small_cl_hemodialysis` | 0.28 | Table 2, `theta_FILT_Low` = 0.28 (0.2-0.4) |
+| `cov_filt_sa_med_cl_hemodialysis` | 0.74 | Table 2, `theta_FILT_Med` = 0.74 (0.6-0.9) |
+| `cov_filt_sa_small_cl_hemodialysis` | 0.28 | Table 2, `theta_FILT_Low` = 0.28 (0.2-0.4) |
 | (large filter multiplier) | 1, fixed | Table 2, `theta_FILT_High` = 1 Fixed; footnote "FILT_high, filter surface 1.2 m2 (reference)" |
 | `etalcl_renal` | log(1 + 0.70^2) | Table 2, IPV CLR = 70% CV (40-96); footnote gives CV = sqrt(exp(omega^2) - 1) x 100 |
 | `etalcl_hemodialysis` | log(1 + 0.20^2) | Table 2, IPV CLCKRT = 20% CV (5-26) |

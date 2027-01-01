@@ -100,8 +100,8 @@ Kleiber_2017_clonidine <- function() {
     # 0.75 on CL and 1 on V. The a priori allometric scaling produced
     # dOFV = -35.3 (P < 0.001, Table 4). Not estimated in NONMEM.
     # ----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL (unitless)")  # paper Methods Eq 4
-    e_wt_vc  <- fixed(1);    label("Allometric (WT) exponent on V (unitless)")   # paper Methods Eq 5
+    cov_wt_cl <- fixed(0.75); label("Allometric (WT) exponent on CL (unitless)")  # paper Methods Eq 4
+    cov_wt_vc  <- fixed(1);    label("Allometric (WT) exponent on V (unitless)")   # paper Methods Eq 5
 
     # ----------------------------------------------------------------------
     # Postnatal-age Hill maturation of CL -- Eq 8 / Table 3 final model.
@@ -119,7 +119,7 @@ Kleiber_2017_clonidine <- function() {
     # i.e. 34.1% reduction in CL when any diuretic is active (paper Table 4
     # remark: "Cl decreased by 34% with use of diuretics").
     # ----------------------------------------------------------------------
-    e_diur_cl <- 0.659; label("Multiplicative CL ratio when any diuretic is active (unitless)")  # Table 3 final model
+    cov_diur_cl <- 0.659; label("Multiplicative CL ratio when any diuretic is active (unitless)")  # Table 3 final model
 
     # ----------------------------------------------------------------------
     # On-ECMO sigmoidal Emax effect on V -- Eq 9 (Table 3 final model).
@@ -180,7 +180,7 @@ Kleiber_2017_clonidine <- function() {
     # Diuretic effect on CL (Eq 6). Theta2^DIURETIC evaluates to 1 when
     # CONMED_DIURETIC = 0 and to Theta2 = 0.659 when CONMED_DIURETIC = 1.
     # ------------------------------------------------------------------
-    diur_cl <- e_diur_cl^CONMED_DIURETIC
+    diur_cl <- cov_diur_cl^CONMED_DIURETIC
 
     # ------------------------------------------------------------------
     # On-ECMO sigmoidal Emax multiplier on V (Eq 9). At T_ECMO = 0 the
@@ -195,8 +195,8 @@ Kleiber_2017_clonidine <- function() {
     # ------------------------------------------------------------------
     # Individual parameters.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * mat_cl_pna * diur_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc  * tec_v
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * mat_cl_pna * diur_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc  * tec_v
 
     # ------------------------------------------------------------------
     # Micro-constant and ODE. Central compartment only (IV bolus + IV
