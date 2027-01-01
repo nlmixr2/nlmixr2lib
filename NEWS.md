@@ -35,7 +35,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Onita 2023 ampicillin and sulbactam plasma and lung tissue PK ([doi:10.3390/antibiotics12020303](https://doi.org/10.3390/antibiotics12020303)) -- adults (a published plasma model combined with lung physiology and pneumonectomy tissue data).
+- Add Xu 2023 SARS-CoV-2 antibody-virus dynamics models (`Xu_2023_sarscov2_antibody_envantigen` and `Xu_2023_sarscov2_antibody_clones`, [doi:10.3390/v15020586](https://doi.org/10.3390/v15020586)) -- theoretical model of natural SARS-CoV-2 infection, antibody waning and protection time (no fitted data).
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
