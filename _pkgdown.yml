@@ -4100,6 +4100,8 @@ navbar:
         href: articles/Koomen_2020_dapagliflozin.html
       - text: "Dapagliflozin gti (Koomen 2020)"
         href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin hba1c mbma (Wang 2022)"
+        href: articles/Wang_2022_dapagliflozin_hba1c_mbma.html
       - text: "Dapagliflozin hct (Koomen 2020)"
         href: articles/Koomen_2020_dapagliflozin.html
       - text: "Dapagliflozin mbma (Yao 2023)"
@@ -22663,7 +22665,7 @@ articles:
   - articles/Wang_2022_aripiprazole
   - articles/Wang_2022_daidzein_equol
   - articles/Wang_2022_danofloxacin_chicken
-  - articles/Wang_2022_doripenem
+  - articles/Wang_2022_dapagliflozin_hba1c_mbma
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_meropenem_rat
   - articles/Wang_2022_mycophenolic_acid
