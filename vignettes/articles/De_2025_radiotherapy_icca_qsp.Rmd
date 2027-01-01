@@ -1,0 +1,734 @@
+---
+title: "Radiotherapy in intrahepatic cholangiocarcinoma (De 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiotherapy in intrahepatic cholangiocarcinoma (De 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("De_2025_radiotherapy_icca_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [NPJ Systems Biology and Applications (2025) 11:140](https://doi.org/10.1038/s41540-025-00616-9)
+* Open-access full text: [PMC12717172](https://pmc.ncbi.nlm.nih.gov/articles/PMC12717172/)
+
+# Population
+
+The model was calibrated to a retrospective cohort of 154 adult patients with
+biopsy-proven unresectable intrahepatic cholangiocarcinoma (iCCA) treated with
+definitive radiotherapy (RT) at The University of Texas MD Anderson Cancer
+Center between 2001 and 2021 (Table 1 of De et al. 2025). Median age was 64
+years (range, 29-88 years), and 74 patients (48%) were female. Disease staging
+(AJCC 8th edition) spanned stages I (n = 12), II (n = 29), III (n = 20), IVA
+(n = 44), and IVB (n = 49), with median largest tumor dimension of 72 mm
+(range, 17-179 mm). Patients received a median total RT dose of 62.5 Gy (range,
+35-100 Gy) across a median of 15 fractions (range, 3-31 fractions) using photon
+(n = 117) or proton (n = 37) therapy; 102 patients received concurrent
+chemotherapy. All patients had pre-RT and post-RT contrast-enhanced
+liver-protocol CT scans (median interval after RT completion: 1.8 months,
+range 0.1-10.9 months), analyzed by quantitative European Association for the
+Study of the Liver (qEASL) criteria to quantify viable tumor enhancement volume.
+
+Ground-truth clinical response was defined as local control (LC) exceeding 24
+months, yielding 34 responders and 120 non-responders. Each patient's pre- and
+post-RT viable tumor enhancement volumes were fitted individually in MATLAB
+(`ode45` and `lsqcurvefit`) to estimate two patient-specific parameters (tumor
+growth rate `kgrow` / gamma and radiation resistance coefficient `alpha_rad` /
+alpha), using CT-derived pre-treatment tumor blood volume fraction (`fvasc_tumor`
+/ BVF) and three literature-fixed mechanistic constants. All 154 individual
+fits are reported in Supplementary Table 5.
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("De_2025_radiotherapy_icca_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded as inline comments in
+`inst/modeldb/specificDrugs/De_2025_radiotherapy_icca_qsp.R`. The table below
+collects every `ini()` parameter, state, covariate, and equation alongside its
+units and source location.
+
+```{r source-trace, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~Symbol, ~Role, ~Value, ~Units, ~Source,
+  "kkill (delta_max)", "Maximum radiation-induced in vitro tumor death rate (fixed)", "0.05", "1/day", "Supplementary Table 1 (ref 1, Li et al. 2012); Methods text",
+  "ed50 (D50)", "In vitro half-maximal inhibitory radiation dose (fixed)", "1", "Gy", "Supplementary Table 1 (ref 2, Schwarz et al. 2020)",
+  "kdecay (k)", "Decay rate constant of residual biological radiation effect (fixed)", "0.1", "1/day", "Supplementary Table 1 (ref 3, Xia et al. 2025)",
+  "kgrow (gamma)", "First-order tumor growth rate constant (cohort mean, N = 154)", "0.012063", "1/day", "Supplementary Table 5 (R mean 0.0046 in Fig. 3C; NR mean 0.0142 in Fig. 3D)",
+  "alpha_rad (alpha)", "Radiation resistance exponent on BVF (cohort mean, N = 154)", "0.70941", "unitless", "Supplementary Table 5 (R mean 0.52 in Fig. 3C; NR mean 0.76 in Fig. 3D)",
+  "fvasc_tumor (BVF)", "Pre-treatment tumor blood volume fraction (fixed cohort mean, N = 154)", "0.12542", "fraction", "Supplementary Table 5 (R mean 0.13 in Fig. 3C; NR mean 0.12 in Fig. 3D)",
+  "TUM_VOL (V_enh^0)", "Pre-RT viable tumor enhancement volume covariate (converted via /1000)", "patient-specific", "mm^3 -> cm^3", "Methods (Eq. 1 initial condition); Fig. 3C (~25 cm^3), Fig. 3D (~17 cm^3)",
+  "ed50_eff", "Effective half-maximal inhibitory dose: ed50 / fvasc_tumor^alpha_rad", "derived", "Gy", "Methods (unnumbered equation after Eq. 1)",
+  "kdeath_rad", "Realized radiation kill rate: kkill * rad_depot / (ed50_eff + rad_depot)", "derived", "1/day", "Methods (Eq. 1 and text)",
+  "d/dt(rad_depot)", "First-order decay of residual radiation effect: -kdecay * rad_depot", "ODE state", "Gy/day", "Methods (superposition kernel D(t), bolus amt = D0 Gy per fraction)",
+  "d/dt(tumor_vol)", "Net viable tumor enhancement volume rate: (kgrow - kdeath_rad) * tumor_vol", "ODE state", "cm^3/day", "Methods (Eq. 1)"
+)
+
+knitr::kable(
+  trace_tbl,
+  caption = "Source trace and dimensional audit for De_2025_radiotherapy_icca_qsp."
+)
+```
+
+Every term is dimensionally consistent:
+
+* `d/dt(rad_depot) = -kdecay * rad_depot`: `(1/day) * Gy = Gy/day`.
+* `ed50_eff = ed50 / fvasc_tumor^alpha_rad`: `Gy / (fraction^unitless) = Gy`.
+* `kdeath_rad = kkill * rad_depot / (ed50_eff + rad_depot)`: `(1/day) * Gy / Gy = 1/day`.
+* `tumor_vol(0) = TUM_VOL / 1000`: `mm^3 / (1000 mm^3/cm^3) = cm^3`.
+* `d/dt(tumor_vol) = (kgrow - kdeath_rad) * tumor_vol`: `(1/day) * cm^3 = cm^3/day`.
+
+# Mechanistic verification
+
+This is a deterministic mechanistic QSP/TGI model of fractionated radiotherapy
+with no drug-concentration PK compartment or non-compartmental analysis (NCA)
+endpoints in the source paper. Instead of PKNCA, we verify the implementation
+using four exact mechanistic identities: (1) untreated exponential growth,
+(2) exact closed-form piecewise integration of both `rad_depot(t)` and
+`tumor_vol(t)` under multi-fraction dosing, (3) exact linearity (scale
+invariance of relative response) in `TUM_VOL`, and (4) effective potency
+(`ed50_eff`) and net-growth sign-reversal balance.
+
+```{r helper-functions}
+# Build an event table for a single radiotherapy scenario.
+# Doses (amt = total_dose / n_frac in Gy) enter rad_depot at each fraction time;
+# observations are placed on the ODE state tumor_vol.
+build_rt_events <- function(
+  total_dose,
+  n_frac,
+  t_start,
+  gap,
+  v0_cm3,
+  obs_times,
+  id = 1L
+) {
+  tum_vol_mm3 <- v0_cm3 * 1000
+  if (total_dose > 0 && n_frac > 0) {
+    frac_times <- t_start + seq(0, n_frac - 1) * gap
+    doses <- data.frame(
+      id = id,
+      time = frac_times,
+      amt = total_dose / n_frac,
+      evid = 1L,
+      cmt = "rad_depot",
+      TUM_VOL = tum_vol_mm3
+    )
+  } else {
+    doses <- data.frame(
+      id = integer(0),
+      time = numeric(0),
+      amt = numeric(0),
+      evid = integer(0),
+      cmt = character(0),
+      TUM_VOL = numeric(0)
+    )
+  }
+  obs <- data.frame(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "tumor_vol",
+    TUM_VOL = tum_vol_mm3
+  )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  ev
+}
+
+# Exact closed-form solution of the two-state ODE system between fraction boluses.
+# Between fractions t_a and t_b, D(t) = D_a * exp(-k * (t - t_a)), so
+# integral(delta_max * D(t) / (D50_eff + D(t)) dt) =
+#   (delta_max / k) * log((D50_eff + D_a) / (D50_eff + D_b)).
+exact_solution <- function(
+  gamma,
+  alpha,
+  bvf,
+  total_dose,
+  n_frac,
+  t_start,
+  gap,
+  v0_cm3,
+  eval_times,
+  delta_max = 0.05,
+  d50 = 1.0,
+  k = 0.1
+) {
+  d50_eff <- d50 / (bvf^alpha)
+  d0 <- if (n_frac > 0) total_dose / n_frac else 0
+  frac_times <- if (n_frac > 0 && total_dose > 0) {
+    t_start + seq(0, n_frac - 1) * gap
+  } else {
+    numeric(0)
+  }
+
+  v_out <- numeric(length(eval_times))
+  d_out <- numeric(length(eval_times))
+
+  for (m in seq_along(eval_times)) {
+    tf <- eval_times[m]
+    pts <- sort(unique(c(0, frac_times[frac_times <= tf], tf)))
+    d_cur <- 0
+    kill_int <- 0
+    if (length(pts) >= 2) {
+      for (j in seq_len(length(pts) - 1)) {
+        ta <- pts[j]
+        tb <- pts[j + 1]
+        n_hits <- sum(abs(frac_times - ta) < 1e-12)
+        if (n_hits > 0) {
+          d_cur <- d_cur + n_hits * d0
+        }
+        d_next <- d_cur * exp(-k * (tb - ta))
+        if (d_cur > 0) {
+          kill_int <- kill_int + (delta_max / k) * log((d50_eff + d_cur) / (d50_eff + d_next))
+        }
+        d_cur <- d_next
+      }
+    }
+    # Add any bolus landing exactly at tf (right-limit D(tf+))
+    n_hits_tf <- sum(abs(frac_times - tf) < 1e-12)
+    d_cur <- d_cur + n_hits_tf * d0
+    d_out[m] <- d_cur
+    v_out[m] <- v0_cm3 * exp(gamma * tf - kill_int)
+  }
+  tibble::tibble(time = eval_times, rad_depot_exact = d_out, tumor_vol_exact = v_out)
+}
+```
+
+```{r mechanistic-checks}
+# 1. Untreated exponential growth check (default cohort-average parameters)
+obs_grid <- seq(0, 150, by = 1)
+ev_untreated <- build_rt_events(
+  total_dose = 0,
+  n_frac = 0,
+  t_start = 0,
+  gap = 1,
+  v0_cm3 = 20,
+  obs_times = obs_grid
+)
+sim_untreated <- rxode2::rxSolve(
+  mod,
+  events = ev_untreated,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_untreated$tumor_vol))
+expected_untreated <- 20 * exp(0.012063 * obs_grid)
+rel_err_untreated <- max(abs(sim_untreated$tumor_vol / expected_untreated - 1))
+
+# 2. Multi-fraction closed-form analytical identity check (Average Responder)
+mod_resp <- mod |>
+  rxode2::ini(kgrow = 0.004601, alpha_rad = 0.521217, fvasc_tumor = 0.130240)
+ev_resp <- build_rt_events(
+  total_dose = 66,
+  n_frac = 17,
+  t_start = 35,
+  gap = 1.33,
+  v0_cm3 = 24.4,
+  obs_times = obs_grid
+)
+sim_resp <- rxode2::rxSolve(
+  mod_resp,
+  events = ev_resp,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_resp$tumor_vol),
+  !anyNA(sim_resp$rad_depot),
+  all(sim_resp$tumor_vol >= -1e-6 * max(sim_resp$tumor_vol)),
+  all(sim_resp$rad_depot >= -1e-6 * max(sim_resp$rad_depot))
+)
+
+exact_resp <- exact_solution(
+  gamma = 0.004601,
+  alpha = 0.521217,
+  bvf = 0.130240,
+  total_dose = 66,
+  n_frac = 17,
+  t_start = 35,
+  gap = 1.33,
+  v0_cm3 = 24.4,
+  eval_times = obs_grid
+)
+rel_err_v <- max(abs(sim_resp$tumor_vol / exact_resp$tumor_vol_exact - 1))
+pos_d <- exact_resp$rad_depot_exact > 1e-6
+rel_err_d <- max(abs(sim_resp$rad_depot[pos_d] / exact_resp$rad_depot_exact[pos_d] - 1))
+
+# 3. Scale invariance in TUM_VOL (linearity of Eq. 1 in V_enh)
+ev_resp_2x <- build_rt_events(
+  total_dose = 66,
+  n_frac = 17,
+  t_start = 35,
+  gap = 1.33,
+  v0_cm3 = 48.8,
+  obs_times = obs_grid
+)
+sim_resp_2x <- rxode2::rxSolve(
+  mod_resp,
+  events = ev_resp_2x,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_resp_2x$tumor_vol))
+rel_err_scale <- max(abs((sim_resp_2x$tumor_vol / 2) / sim_resp$tumor_vol - 1))
+
+# 4. Net-growth threshold check: dV/dt = 0 iff D(t) = D50_eff * gamma / (delta_max - gamma)
+d_crit_resp <- sim_resp$ed50_eff[1] * 0.004601 / (0.05 - 0.004601)
+net_rate_resp <- 0.004601 - sim_resp$kdeath_rad
+above_crit <- sim_resp$rad_depot > d_crit_resp * 1.01
+below_crit <- sim_resp$rad_depot < d_crit_resp * 0.99
+
+stopifnot(
+  rel_err_untreated < 1e-7,
+  rel_err_v < 1e-6,
+  rel_err_d < 1e-6,
+  rel_err_scale < 1e-7,
+  all(net_rate_resp[above_crit] < 0),
+  all(net_rate_resp[below_crit] > 0)
+)
+
+mech_tbl <- tibble::tribble(
+  ~Check, ~Metric, ~Result,
+  "Untreated exponential growth (150 days)", "Max relative error vs V0 * exp(gamma * t)", signif(rel_err_untreated, 3),
+  "Multi-fraction tumor volume ODE vs closed form", "Max relative error across 151 time points", signif(rel_err_v, 3),
+  "Multi-fraction radiation kernel D(t) vs closed form", "Max relative error where D(t) > 1e-6 Gy", signif(rel_err_d, 3),
+  "Scale invariance (2x TUM_VOL)", "Max relative error in V(t)/V(0)", signif(rel_err_scale, 3),
+  "Net-growth balance threshold D_crit (Responder)", "D_crit (Gy) where growth equals death", round(d_crit_resp, 4)
+)
+knitr::kable(mech_tbl, caption = "Mechanistic verification summary.")
+```
+
+# Replicate published figures
+
+## Figure 3A-D: Individual and average responder vs non-responder trajectories
+
+Figure 3 of De et al. (2025) displays four representative trajectories:
+individual responder patient ID 54 (panel A; Supplementary Table 5:
+`gamma = 0.001133`, `alpha = 0.4394`, `BVF = 0.1167`, 67.5 Gy in 15 fractions),
+individual non-responder patient ID 47 (panel B; `gamma = 0.016318`,
+`alpha = 0.6296`, `BVF = 0.002710`, 67.5 Gy in 15 fractions), the average
+responder (panel C; `gamma = 0.004601`, `alpha = 0.5212`, `BVF = 0.1302`, 66 Gy
+in 17 fractions, initial enhancement volume ~24.4 cm^3), and the average
+non-responder (panel D; `gamma = 0.014177`, `alpha = 0.7627`, `BVF = 0.1241`,
+64 Gy in 19 fractions, initial enhancement volume ~17.0 cm^3).
+
+```{r figure-3, fig.height = 6.5}
+fig3_specs <- tibble::tribble(
+  ~panel, ~kgrow, ~alpha_rad, ~fvasc_tumor, ~dose, ~n_frac, ~t_start, ~gap, ~v0_cm3, ~t_max, ~d50_eff_pub,
+  "A: Responder (ID 54)", 0.001133144, 0.43944044, 0.11673307, 67.5, 15L, 10, 1.9, 2.96, 175, 2.6,
+  "B: Non-responder (ID 47)", 0.016318099, 0.62959695, 0.00270992, 67.5, 15L, 13, 1.33, 0.58, 90, 41.0,
+  "C: Average Responder", 0.004601, 0.521217, 0.130240, 66.0, 17L, 35, 1.33, 24.4, 150, 2.9,
+  "D: Average Non-responder", 0.014177, 0.762731, 0.124055, 64.0, 19L, 36, 1.33, 17.0, 150, 4.9
+)
+
+fig3_sims <- vector("list", nrow(fig3_specs))
+fig3_check <- vector("list", nrow(fig3_specs))
+
+for (i in seq_len(nrow(fig3_specs))) {
+  sp <- fig3_specs[i, ]
+  mod_i <- mod |>
+    rxode2::ini(
+      kgrow = sp$kgrow,
+      alpha_rad = sp$alpha_rad,
+      fvasc_tumor = sp$fvasc_tumor
+    )
+  obs_t <- seq(0, sp$t_max, by = 0.5)
+  ev_i <- build_rt_events(
+    total_dose = sp$dose,
+    n_frac = sp$n_frac,
+    t_start = sp$t_start,
+    gap = sp$gap,
+    v0_cm3 = sp$v0_cm3,
+    obs_times = obs_t
+  )
+  s_i <- rxode2::rxSolve(mod_i, events = ev_i, rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  stopifnot(!anyNA(s_i$tumor_vol), !anyNA(s_i$rad_depot))
+  s_i$panel <- sp$panel
+  fig3_sims[[i]] <- s_i
+  fig3_check[[i]] <- tibble::tibble(
+    panel = sp$panel,
+    ed50_eff_sim = round(s_i$ed50_eff[1], 2),
+    ed50_eff_pub = sp$d50_eff_pub,
+    v0_cm3 = round(s_i$tumor_vol[s_i$time == 0][1], 2),
+    v_end_cm3 = round(s_i$tumor_vol[nrow(s_i)], 2),
+    d_peak_gy = round(max(s_i$rad_depot), 1)
+  )
+}
+
+fig3_df <- dplyr::bind_rows(fig3_sims)
+fig3_summary <- dplyr::bind_rows(fig3_check)
+
+# Verify D50_eff matches printed insets of Figure 3A-D within 2%
+# and verify day-150 volumes of Average Responder (~6 cm^3) and Non-responder (~22.5 cm^3)
+stopifnot(
+  max(abs(fig3_summary$ed50_eff_sim / fig3_summary$ed50_eff_pub - 1)) < 0.02,
+  fig3_summary$v_end_cm3[fig3_summary$panel == "C: Average Responder"] > 5.0,
+  fig3_summary$v_end_cm3[fig3_summary$panel == "C: Average Responder"] < 7.5,
+  fig3_summary$v_end_cm3[fig3_summary$panel == "D: Average Non-responder"] > 20.0,
+  fig3_summary$v_end_cm3[fig3_summary$panel == "D: Average Non-responder"] < 26.0
+)
+
+fig3_summary |>
+  dplyr::rename(
+    "Case" = panel,
+    "Simulated D50_eff (Gy)" = ed50_eff_sim,
+    "Published D50_eff (Gy)" = ed50_eff_pub,
+    "V_enh(0) (cm^3)" = v0_cm3,
+    "Final V_enh (cm^3)" = v_end_cm3,
+    "Peak D(t) (Gy)" = d_peak_gy
+  ) |>
+  knitr::kable(caption = "Comparison of simulated Figure 3A-D metrics against published insets and Results text.")
+
+# Plot V_enh(t) and scaled D(t) by panel
+fig3_plot_df <- fig3_df |>
+  dplyr::group_by(panel) |>
+  dplyr::mutate(
+    v_scale = max(tumor_vol) / max(rad_depot),
+    rad_scaled = rad_depot * v_scale
+  ) |>
+  dplyr::ungroup()
+
+ggplot(fig3_plot_df, aes(x = time)) +
+  geom_line(aes(y = rad_scaled, color = "Residual radiation D(t) (scaled)"), linewidth = 0.7) +
+  geom_line(aes(y = tumor_vol, color = "Viable tumor volume V_enh(t)"), linewidth = 1.0) +
+  facet_wrap(~panel, scales = "free") +
+  scale_color_manual(
+    values = c(
+      "Viable tumor volume V_enh(t)" = "#d95f02",
+      "Residual radiation D(t) (scaled)" = "#377eb8"
+    )
+  ) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor enhancement volume V_enh(t) (cm^3)",
+    color = NULL,
+    title = "Figure 3A-D -- Representative responder and non-responder dynamics",
+    caption = "Replicates Figure 3A-D of De 2025 (D(t) scaled to each panel's V_enh axis)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 and Supplementary Table 6: Regimen optimization and earlier RT initiation
+
+De et al. (2025) evaluated six clinically relevant fractionation schedules
+(66 Gy / 17f [responder average], 64 Gy / 19f [non-responder average in Fig. 5B/D],
+50.4 Gy / 28f, 100 Gy / 25f, 67.5 Gy / 15f, 70 Gy / 10f, and 50 Gy / 4f) under
+both baseline latency from imaging to RT start and a 7-day earlier initiation.
+Supplementary Table 6 reports the predicted percentage change in enhancement
+volume 60 days after RT termination for each schedule.
+
+```{r figure-5-table-6, fig.height = 6.5}
+regimens_t6 <- tibble::tribble(
+  ~regimen, ~dose, ~n_frac, ~pub_R_std, ~pub_NR_std, ~pub_R_early, ~pub_NR_early,
+  "66 Gy / 17f", 66.0, 17L, -80.19, -14.16, -80.84, -21.19,
+  "50.4 Gy / 28f", 50.4, 28L, -81.68, -1.17, -82.55, -12.39,
+  "100 Gy / 25f", 100.0, 25L, -87.78, -34.95, -88.14, -44.96,
+  "67.5 Gy / 15f", 67.5, 15L, -78.89, -6.55, -79.80, -19.67,
+  "70 Gy / 10f", 70.0, 10L, -75.43, -8.65, -77.59, -16.76,
+  "50 Gy / 4f", 50.0, 4L, -65.96, 7.39, -69.53, 1.90
+)
+
+mod_nr <- mod |>
+  rxode2::ini(kgrow = 0.014177, alpha_rad = 0.762731, fvasc_tumor = 0.124055)
+
+run_opt_arm <- function(mod_arm, arm_label, t_start_base, v0_cm3, gap = 1.33) {
+  out_traj <- list()
+  out_t6 <- list()
+  for (timing in c("Standard start", "7 days sooner")) {
+    ts <- if (timing == "Standard start") t_start_base else t_start_base - 7
+    for (r in seq_len(nrow(regimens_t6))) {
+      reg <- regimens_t6[r, ]
+      t_end <- ts + (reg$n_frac - 1) * gap
+      t_eval60 <- t_end + 60
+      obs_times <- sort(unique(c(seq(0, 100, by = 1), t_eval60)))
+      ev <- build_rt_events(
+        total_dose = reg$dose,
+        n_frac = reg$n_frac,
+        t_start = ts,
+        gap = gap,
+        v0_cm3 = v0_cm3,
+        obs_times = obs_times
+      )
+      sim_r <- rxode2::rxSolve(mod_arm, events = ev, rtol = 1e-8, atol = 1e-10) |>
+        as.data.frame()
+      stopifnot(!anyNA(sim_r$tumor_vol))
+      v_at_60 <- sim_r$tumor_vol[abs(sim_r$time - t_eval60) < 1e-9][1]
+      pct_chg <- (v_at_60 / v0_cm3 - 1) * 100
+      out_t6[[length(out_t6) + 1]] <- tibble::tibble(
+        arm = arm_label,
+        timing = timing,
+        regimen = reg$regimen,
+        pct_change_sim = pct_chg
+      )
+      traj_100 <- sim_r |>
+        dplyr::filter(time <= 100) |>
+        dplyr::mutate(
+          panel = paste0(arm_label, " (", timing, ")"),
+          regimen = reg$regimen
+        )
+      out_traj[[length(out_traj) + 1]] <- traj_100
+    }
+  }
+  list(traj = dplyr::bind_rows(out_traj), t6 = dplyr::bind_rows(out_t6))
+}
+
+opt_r <- run_opt_arm(mod_resp, "Responder", t_start_base = 35, v0_cm3 = 24.4)
+opt_nr <- run_opt_arm(mod_nr, "Non-responder", t_start_base = 36, v0_cm3 = 17.0)
+
+fig5_traj <- dplyr::bind_rows(opt_r$traj, opt_nr$traj)
+fig5_traj$panel <- factor(
+  fig5_traj$panel,
+  levels = c(
+    "Responder (Standard start)",
+    "Non-responder (Standard start)",
+    "Responder (7 days sooner)",
+    "Non-responder (7 days sooner)"
+  )
+)
+
+t6_sim_wide <- dplyr::bind_rows(opt_r$t6, opt_nr$t6) |>
+  tidyr::pivot_wider(
+    names_from = c(arm, timing),
+    values_from = pct_change_sim
+  )
+
+t6_cmp <- regimens_t6 |>
+  dplyr::left_join(t6_sim_wide, by = "regimen") |>
+  dplyr::transmute(
+    regimen = regimen,
+    R_std_sim = round(`Responder_Standard start`, 2),
+    R_std_pub = pub_R_std,
+    NR_std_sim = round(`Non-responder_Standard start`, 2),
+    NR_std_pub = pub_NR_std,
+    R_early_sim = round(`Responder_7 days sooner`, 2),
+    R_early_pub = pub_R_early,
+    NR_early_sim = round(`Non-responder_7 days sooner`, 2),
+    NR_early_pub = pub_NR_early
+  )
+
+# Assertions reproducing the central qualitative and quantitative findings:
+# 1. 100 Gy / 25f yields the largest tumor reduction in every arm and start time.
+# 2. Starting 7 days sooner improves every regimen, with greater absolute benefit
+#    in non-responders than in responders.
+stopifnot(
+  t6_cmp$regimen[which.min(t6_cmp$R_std_sim)] == "100 Gy / 25f",
+  t6_cmp$regimen[which.min(t6_cmp$NR_std_sim)] == "100 Gy / 25f",
+  t6_cmp$regimen[which.min(t6_cmp$R_early_sim)] == "100 Gy / 25f",
+  t6_cmp$regimen[which.min(t6_cmp$NR_early_sim)] == "100 Gy / 25f",
+  all(t6_cmp$R_early_sim < t6_cmp$R_std_sim),
+  all(t6_cmp$NR_early_sim < t6_cmp$NR_std_sim),
+  mean(t6_cmp$NR_std_sim - t6_cmp$NR_early_sim) > mean(t6_cmp$R_std_sim - t6_cmp$R_early_sim),
+  max(abs(t6_cmp$R_std_sim - t6_cmp$R_std_pub)) < 3.0,
+  max(abs(t6_cmp$NR_std_sim - t6_cmp$NR_std_pub)) < 10.0
+)
+
+t6_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "R Std Sim (%)" = R_std_sim,
+    "R Std Pub (%)" = R_std_pub,
+    "NR Std Sim (%)" = NR_std_sim,
+    "NR Std Pub (%)" = NR_std_pub,
+    "R -7d Sim (%)" = R_early_sim,
+    "R -7d Pub (%)" = R_early_pub,
+    "NR -7d Sim (%)" = NR_early_sim,
+    "NR -7d Pub (%)" = NR_early_pub
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Supplementary Table 6 (% change in enhancement 60 days after RT termination)."
+  )
+
+ggplot(fig5_traj, aes(x = time, y = tumor_vol, color = regimen)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, ncol = 2) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor enhancement volume V_enh(t) (cm^3)",
+    color = "Regimen",
+    title = "Figure 5A-D -- Treatment optimization and earlier RT initiation",
+    caption = "Replicates Figure 5A-D of De 2025 across six fractionation schedules."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Supplementary Figure 2: Global sensitivity analysis of fixed parameters
+
+De et al. (2025) performed a Global Sensitivity Analysis (GSA) varying the three
+literature-fixed mechanistic constants (`kkill` / delta_max, `ed50` / D50, and
+`kdecay` / k) by +/-50% around their baseline values (0.05/day, 1 Gy, and
+0.1/day) while holding cohort-averaged responder and non-responder parameters
+fixed. Here we sample 200 stratified Latin-Hypercube parameter sets per subgroup
+and compute Spearman rank correlations with final tumor enhancement volume at
+day 60 after RT initiation.
+
+```{r supp-fig-2-gsa}
+set.seed(202512)
+n_lhs <- 200L
+
+lhs_sample <- function(n, center) {
+  # Stratified uniform sampling across [0.5 * center, 1.5 * center]
+  u <- (sample.int(n) - stats::runif(n)) / n
+  center * (0.5 + u)
+}
+
+run_gsa_group <- function(gamma_val, alpha_val, bvf_val, dose_val, n_frac_val, v0_cm3, label_grp) {
+  p_grid <- tibble::tibble(
+    id = seq_len(n_lhs),
+    kkill = lhs_sample(n_lhs, 0.05),
+    ed50 = lhs_sample(n_lhs, 1.0),
+    kdecay = lhs_sample(n_lhs, 0.1),
+    kgrow = gamma_val,
+    alpha_rad = alpha_val,
+    fvasc_tumor = bvf_val
+  )
+
+  # Build multi-subject event table with disjoint IDs (1..n_lhs)
+  frac_times <- 0 + seq(0, n_frac_val - 1) * 1.33
+  doses <- tidyr::crossing(id = seq_len(n_lhs), time = frac_times) |>
+    dplyr::mutate(
+      amt = dose_val / n_frac_val,
+      evid = 1L,
+      cmt = "rad_depot",
+      TUM_VOL = v0_cm3 * 1000
+    )
+  obs <- tidyr::crossing(id = seq_len(n_lhs), time = c(0, 60)) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "tumor_vol",
+      TUM_VOL = v0_cm3 * 1000
+    )
+  ev_all <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  sim_gsa <- rxode2::rxSolve(
+    mod,
+    params = p_grid,
+    events = ev_all,
+    rtol = 1e-8,
+    atol = 1e-10
+  ) |>
+    as.data.frame()
+  stopifnot(!anyNA(sim_gsa$tumor_vol))
+
+  v60 <- sim_gsa |>
+    dplyr::filter(time == 60) |>
+    dplyr::arrange(id) |>
+    dplyr::pull(tumor_vol)
+
+  tibble::tibble(
+    subgroup = label_grp,
+    parameter = c("kkill (delta_max)", "kdecay (k)", "ed50 (D50)"),
+    rho_sim = c(
+      stats::cor(p_grid$kkill, v60, method = "spearman"),
+      stats::cor(p_grid$kdecay, v60, method = "spearman"),
+      stats::cor(p_grid$ed50, v60, method = "spearman")
+    )
+  )
+}
+
+gsa_res <- dplyr::bind_rows(
+  run_gsa_group(0.004601, 0.521217, 0.130240, 66.0, 17L, 24.4, "Responder"),
+  run_gsa_group(0.014177, 0.762731, 0.124055, 64.0, 19L, 17.0, "Non-responder")
+) |>
+  dplyr::mutate(
+    rho_pub = c(-0.88, 0.45, 0.17, -0.86, 0.46, 0.23),
+    rho_sim = round(rho_sim, 2)
+  )
+
+# Verify directional sensitivity hierarchy reported in Results and Supp Fig. 2:
+# delta_max is strongly negative (< -0.7), k is moderately positive (> 0.25),
+# and D50 is weakly positive (> 0.05) in both subgroups.
+stopifnot(
+  all(gsa_res$rho_sim[gsa_res$parameter == "kkill (delta_max)"] < -0.70),
+  all(gsa_res$rho_sim[gsa_res$parameter == "kdecay (k)"] > 0.25),
+  all(gsa_res$rho_sim[gsa_res$parameter == "ed50 (D50)"] > 0.05)
+)
+
+gsa_res |>
+  dplyr::rename(
+    "Subgroup" = subgroup,
+    "Parameter" = parameter,
+    "Simulated Spearman rho" = rho_sim,
+    "Published Spearman rho" = rho_pub
+  ) |>
+  knitr::kable(
+    caption = "Global sensitivity analysis (+/-50% Latin Hypercube, n = 200 per subgroup) compared with Supplementary Figure 2 of De 2025."
+  )
+```
+
+# Assumptions and deviations
+
+* **Deterministic individual-patient structure**: De et al. (2025) calibrated
+  Eq. 1 deterministically to each of 154 patients individually using MATLAB
+  `ode45` and `lsqcurvefit` rather than fitting a nonlinear mixed-effects
+  population model; no inter-individual variability (OMEGA) or residual error
+  (SIGMA) was estimated. The packaged model faithfully preserves this
+  deterministic structure with no artificial random effects. Default `ini()`
+  values for `kgrow` (0.012063 1/day), `alpha_rad` (0.70941), and `fvasc_tumor`
+  (0.12542) are the cohort arithmetic means across all 154 patients tabulated
+  in Supplementary Table 5; users can override them to simulate the average
+  responder (Fig. 3C), average non-responder (Fig. 3D), or any individual
+  patient from Supplementary Table 5.
+* **Radiation superposition kernel as a first-order compartment**: The paper
+  writes the cumulative residual biological radiation effect as
+  `D(t) = sum_{i in S^T} 1_{t >= i}(t) * D0 * exp(-k * (t - i))`. In rxode2,
+  dosing each fraction `D0` (Gy) as an instantaneous bolus into `rad_depot`
+  with `d/dt(rad_depot) = -kdecay * rad_depot` reproduces this superposition
+  sum identically (verified to < 1e-6 relative error above).
+* **Code availability**: The article's Code Availability statement cites
+  `https://github.com/prashantdogra17/Radiotherapy-modeling`, which was an
+  empty public repository (`size = 0`, no commits) as of 2026-12-30. Every
+  equation and parameter value in this extraction is taken directly from the
+  published article, Figure 3, and Supplementary Tables 1, 5, and 6.
+* **Treatment-start latency and fraction spacing in prospective simulations**:
+  The paper does not tabulate exact day-of-initiation timestamps or per-fraction
+  intervals used to generate Figure 3C-D, Figure 5, and Supplementary Table 6.
+  Simulations above use the cohort mean treatment gap of 1.33 days from Figure
+  3E and start times read from the red initiation arrows of Figure 5 (days 35
+  and 36 for standard start; days 28 and 29 for 7-day earlier start). Small
+  differences (~1-8 percentage points in non-responders) relative to
+  Supplementary Table 6 reflect this unprinted calendar-timing detail; every
+  regimen ranking (100 Gy / 25 fractions strictly best) and earlier-initiation
+  benefit is reproduced.
+* **Initial enhancement volume swap between Figure 3E and Figure 3C-D**: The
+  bar plot in Figure 3E shows a larger mean pre-RT enhancement volume in
+  non-responders (~24.4 cm^3) than in responders (~17.0 cm^3), whereas the
+  Results text and Figure 3C-D / Figure 5 curves start the average responder at
+  ~24.4 cm^3 (~25 cm^3 in text) and the average non-responder at ~17.0 cm^3.
+  Because Eq. 1 is strictly linear in `tumor_vol`, percentage volume changes
+  (Supplementary Table 6) are invariant to `TUM_VOL`; Figure 3C-D and Figure 5
+  replications above follow the starting volumes plotted in those figures.
+* **Corrections / errata check**: No erratum, corrigendum, or publisher
+  correction notice was listed on the journal landing page or EuropePMC as of
+  2026-12-30.
