@@ -364,6 +364,14 @@ navbar:
         href: articles/Saporta_2026_afabicin.html
       - text: "Afatinib (Nakao 2019)"
         href: articles/Nakao_2019_afatinib.html
+      - text: "Afatinib (Niebecker 2019)"
+        href: articles/Niebecker_2019_afatinib.html
+      - text: "Afatinib dose reduction other (Niebecker 2019)"
+        href: articles/Niebecker_2019_afatinib.html
+      - text: "Afatinib dropout other (Niebecker 2019)"
+        href: articles/Niebecker_2019_afatinib.html
+      - text: "Afatinib dropout progression (Niebecker 2019)"
+        href: articles/Niebecker_2019_afatinib.html
       - text: "Afatinib mouse (Yang 2025)"
         href: articles/Yang_2025_afatinib_mouse.html
       - text: "Afatinib pbpk (Bartelink 2022)"
@@ -21070,7 +21078,7 @@ articles:
   - articles/Nie_2023_nalbuphine
   - articles/Nie_2025_sufentanil
   - articles/Niebecker_2015_edoxaban
-  - articles/Niederalt_2012_kidney_physiology_rat
+  - articles/Niebecker_2019_afatinib
   - articles/Nielsen_2007_semimechanistic_antibiotic_pd
   - articles/Nielsen_2011_antibacterial_efficacy
   - articles/Nielsen_2015_vigabatrin
