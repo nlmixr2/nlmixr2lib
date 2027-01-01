@@ -25,12 +25,18 @@ source_aliases:
   note: '`FORM` (1 = whole tablet, 2 = suspension) -- used in `Janssen_2025_rifapentine.R`
     and `Janssen_2025_isoniazid.R`; `FORM_SUSPENSION = FORM - 1`.'
   from: bullet
+- alias: FORM
+  note: '`FORM` (1 = suspension, 0 = capsule) -- used in `Heida_2026_tacrolimus.R`
+    (ESM control stream of the paediatric tacrolimus refit); the comparator is
+    Prograf capsules, and the source does not state how the oral suspension was
+    prepared.'
+  from: bullet
 example_models:
 - Svensson_2018_bedaquiline.R
 - Valle_2005_exemestane.R
 - Janssen_2025_rifapentine.R
 - Janssen_2025_isoniazid.R
-- Nijstad_2022_dexamethasone_aprepitant.R
+- Heida_2026_tacrolimus.R
 notes: Specific scope because the per-paper comparator solid-oral form is paper-defined
   (tablets swallowed whole in Svensson 2018 paediatric-tuberculosis; sugar-coated
   tablet swallowed whole in Valle 2005 healthy-postmenopausal-women bioequivalence;
