@@ -31,12 +31,18 @@ source_aliases:
     ''FLU 1 represents patients receiving fluvoxamine maleate''; real-world TDM co-prescription,
     fluvoxamine dose not reported).'
   from: bullet
+- alias: FLU
+  note: '`FLU` -- used in `Chen_2025_quetiapine.R` (Chen 2025 Results, after Equation
+    (vii): FLU = 1 when fluvoxamine was co-administered, else 0; CL/F reduced by 51.8%,
+    attributed to CYP3A4 inhibition).'
+  from: bullet
 example_models:
 - Jiang_2025_clozapine.R
 - Huth_2019_siponimod.R
 - Yan_2026_mirtazapine.R
 - Chen_2024_quetiapine.R
 - Huth_2022_remibrutinib.R
+- Chen_2025_quetiapine.R
 notes: Auto-approved member of the `CONMED_<INN>` family (INN = fluvoxamine). Sibling
   of [[CONMED_ITRACONAZOLE]], [[CONMED_KETOCONAZOLE]], [[CONMED_ERYTHROMYCIN]], [[CONMED_FLUCONAZOLE]],
   [[CONMED_CIMETIDINE]] and [[CONMED_RIFAMPICIN]], the per-drug index-perpetrator
