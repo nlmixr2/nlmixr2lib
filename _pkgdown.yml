@@ -15416,6 +15416,8 @@ navbar:
         href: articles/Song_2026_ticagrelor.html
       - text: "Ticagrelor mbma (Du 2026)"
         href: articles/Du_2026_ticagrelor.html
+      - text: "Ticagrelor platelet (Zhu 2019)"
+        href: articles/Zhu_2019_ticagrelor_platelet.html
       - text: "Ticarcillin qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Tideglusib dm1 (DiDeo 2025)"
@@ -23221,6 +23223,7 @@ articles:
   - articles/Zhu_2017_lebrikizumab
   - articles/Zhu_2018_asunaprevir
   - articles/Zhu_2019_ipatasertib_exposure_response
+  - articles/Zhu_2019_ticagrelor_platelet
   - articles/Zhu_2021_ethanol
   - articles/Zhu_2021_ropeginterferon
   - articles/Zhu_2022_gexiva12

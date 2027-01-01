@@ -1286,7 +1286,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Blanc 2018 moxifloxacin ([doi:10.7554/eLife.41115](https://doi.org/10.7554/eLife.41115)) -- tissue drug-distribution covariate model of moxifloxacin abundance across tuberculosis-lesion regions in an *M. tuberculosis*-infected rabbit.
+- Add Zhu 2019 ticagrelor platelet-function recovery PD model ([doi:10.3389/fphar.2019.00209](https://doi.org/10.3389/fphar.2019.00209)) -- healthy Chinese adults after a single 180 mg oral dose.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
