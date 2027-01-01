@@ -19,6 +19,10 @@ notes: In `Li_2016_MAB2_deamidation.R` the conversion is chemical rather than me
   out of `central`. Also has a log-transformed primary form `lkmet` (`Krause_2017_selexipag.R`,
   `Koh_2025_aspirin.R`).
 former_names:
+- name: lka2
+  now: lkmet_flurbiprofenaxetil_flurbiprofen
+  models: 1
+  step: one-meaning
 - name: k24base
   now: kmet_rest_of_body_t4_base
   models: 1

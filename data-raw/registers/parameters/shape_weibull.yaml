@@ -16,6 +16,10 @@ example_models:
 - Desai_2016_isavuconazole.R
 - Perlstein_2026_olanzapine_lai.R
 former_names:
+- name: llambda
+  now: lshape_weibull
+  models: 1
+  step: one-meaning
 - name: lbeta_bf
   now: lshape_weibull_bf
   models: 1

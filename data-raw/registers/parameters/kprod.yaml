@@ -13,6 +13,10 @@ example_models:
 - Duwal_2019_efavirenz.R
 notes: 'Papers write it `lambda`, `s`, `alpha` or `pi`. Synthesis in a turnover model is `ksyn_<x>` or `kin_<x>`; virus produced per infected cell is `prod_virus`.'
 former_names:
+- name: k36
+  now: kprod_x_blood
+  models: 1
+  step: one-meaning
 - name: k10_dntp
   now: kprod_max_salvage
   models: 9

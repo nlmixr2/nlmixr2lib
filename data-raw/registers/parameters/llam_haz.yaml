@@ -54,6 +54,10 @@ notes: The scale of the hazard itself, distinct from `lhaz_base`, which is the b
   time^-alfa rather than 1 / time; the ten models that used `llam_haz` for those were
   renamed 2026-12-11 (maintainers' ruling 2026-12-10).
 former_names:
+- name: lambda0
+  now: llam_haz_death
+  models: 1
+  step: one-meaning
 - name: llambda
   now: llam_haz
   models: 3

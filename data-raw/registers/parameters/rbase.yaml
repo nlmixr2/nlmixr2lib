@@ -65,6 +65,14 @@ former_names:
   now: rbase_wakefulness_drive
   models: 2
   step: one-meaning
+- name: eta_total_cent0
+  now: rbase_receptor_et_a_central
+  models: 1
+  step: binding-state
+- name: eta_total_peri0
+  now: rbase_receptor_et_a_peripheral
+  models: 1
+  step: binding-state
 - name: rbase_total_target
   now: rbase_target_total
   models: 1

@@ -92,7 +92,7 @@ former_names:
   models: 1
   step: greek-letters
 - name: lbeta_cox2
-  now: lkdecay_ks_cox2
+  now: lkdecay_ksyn_cox2
   models: 1
   step: greek-letters
 - name: lbeta_gomp

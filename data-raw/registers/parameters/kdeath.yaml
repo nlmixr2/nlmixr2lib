@@ -61,12 +61,20 @@ former_names:
   models: 1
   step: one-meaning
 - name: ld
+  now: lkdeath_infected
+  models: 2
+  step: one-meaning
+- name: ld
   now: lkdeath_target
   models: 3
   step: one-meaning
 - name: lde
   now: lkdeath_cd8
   models: 3
+  step: one-meaning
+- name: ldelta2
+  now: lkdeath_infected
+  models: 1
   step: one-meaning
 - name: lkk
   now: lkdeath
@@ -92,9 +100,17 @@ former_names:
   now: kdeath_te2
   models: 1
   step: numbered-series
+- name: ldelta1
+  now: lkdeath_preintegration_short
+  models: 1
+  step: numbered-series
 - name: d0
   now: kdeath
   models: 2
+  step: grandfathered-list
+- name: delta_i
+  now: kdeath_infected
+  models: 4
   step: grandfathered-list
 - name: kb
   now: kdeath_osteoblast

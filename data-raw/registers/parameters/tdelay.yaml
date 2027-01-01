@@ -13,6 +13,10 @@ example_models:
 - Bilous_2019_nsclc_bm_dormancy_patient1.R
 notes: 'Papers write it `tau`. An absorption lag is `tlag`; a mean transit time is `mtt_<x>`.'
 former_names:
+- name: ltau
+  now: ltdelay_adapt
+  models: 5
+  step: one-meaning
 - name: eta_inhib_slope
   now: tdelay_ramp_inhibition_et_a
   models: 1

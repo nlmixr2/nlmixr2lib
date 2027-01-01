@@ -8,6 +8,22 @@ example_models:
 - Mestareehi_2026_cefquinome_HI.R
 - Mi_2022_ceftiofur_semimech.R
 former_names:
+- name: cfu0
+  now: inoculum
+  models: 3
+  step: one-meaning
+- name: lbaseline
+  now: linoculum
+  models: 1
+  step: one-meaning
+- name: s0
+  now: inoculum
+  models: 1
+  step: one-meaning
+- name: lcfu0
+  now: linoculum
+  models: 5
+  step: short-names
 - name: inoc
   now: inoculum
   models: 11

@@ -13,6 +13,14 @@ example_models:
 - AvilaPoncedeLeon_2026_nirmatrelvir.R
 notes: 'Papers write it `beta`. Paired with `kdeath_infected` (loss of infected cells), `prod_virus` (virus produced per infected cell) and `kel_virus` (clearance of free virus).'
 former_names:
+- name: beta
+  now: kinfect
+  models: 8
+  step: grandfathered-list
+- name: k_int
+  now: kinfect
+  models: 2
+  step: grandfathered-list
 - name: beta_inf
   now: kinfect
   models: 16

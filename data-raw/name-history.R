@@ -20,9 +20,11 @@
 # `--former-names` writes, into each register entry that a renamed parameter,
 # state or output now belongs to, a `former_names` list of the names that were
 # renamed to it: `name` (the old spelling), `now` (the spelling in use),
-# `models` (how many models were renamed) and `step`. The lists are generated;
-# edit renames.tsv, not the entries. `--check` writes nothing and fails when an
-# entry's list differs from the ledger.
+# `models` (how many models were renamed) and `step`. A name that a later step
+# renamed again is listed under the spelling in use, so an entry shows every
+# earlier spelling of its names. The lists are generated; edit renames.tsv, not
+# the entries. `--check` writes nothing and fails when an entry's list differs
+# from the ledger.
 
 historyDir <- "data-raw/name-history"
 
@@ -240,9 +242,39 @@ withFormerNames <- function(lines, block) {
   c(lines, block)
 }
 
+# The spelling each ledger row's name has now: its `to`, followed through the
+# renames that later steps made to the same name in the same model.
+currentNames <- function(ledger, stepOrder) {
+  stepIndex <- match(ledger$step, stepOrder)
+  key <- paste(ledger$model, ledger$from, sep = "\r")
+  rowsOfKey <- split(seq_len(nrow(ledger)), key)
+  now <- ledger$to
+  at <- stepIndex
+  # A name is renamed at most once per step, so a chain is no longer than the
+  # number of steps.
+  for (hop in seq_along(stepOrder)) {
+    moved <- FALSE
+    candidates <- rowsOfKey[paste(ledger$model, now, sep = "\r")]
+    for (i in which(!vapply(candidates, is.null, logical(1)))) {
+      later <- candidates[[i]][stepIndex[candidates[[i]]] > at[[i]]]
+      if (length(later)) {
+        nextRow <- later[[which.min(stepIndex[later])]]
+        now[[i]] <- ledger$to[[nextRow]]
+        at[[i]] <- stepIndex[[nextRow]]
+        moved <- TRUE
+      }
+    }
+    if (!moved) {
+      break
+    }
+  }
+  now
+}
+
 formerNames <- function(write = TRUE, root = ".") {
   ledger <- readTsv(file.path(root, historyDir, "renames.tsv"))
   stepOrder <- readTsv(file.path(root, historyDir, "steps.tsv"))$step
+  ledger$to <- currentNames(ledger, stepOrder)
   ledger <- ledger[ledger$kind %in% names(registerOfKind), , drop = FALSE]
   ledger$register <- unname(registerOfKind[ledger$kind])
   blocks <- list()

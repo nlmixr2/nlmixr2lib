@@ -22,7 +22,7 @@ notes: Not `kdec`. In the same Rathi 2021 model `kdec` (0.059 /day) is the loss 
 former_names:
 - name: lbeta
   now: lkdecay_dar
-  models: 1
+  models: 2
   step: greek-letters
 - name: lkdar
   now: lkdecay_dar

@@ -76,6 +76,24 @@ test_that("an entry's former names are replaced as a block and nothing else move
   expect_identical(tool$withFormerNames(entry[1:3], block), c(entry[1:3], block))
 })
 
+test_that("a name renamed again by a later step is listed under the spelling in use", {
+  tool <- .historyTool()
+  ledger <- data.frame(
+    step = c("first", "first", "second", "third", "second"),
+    model = c("A_2020_drug", "B_2021_drug", "A_2020_drug", "A_2020_drug", "C_2022_drug"),
+    from = c("llambda", "llambda", "llam_haz", "lhaz_scale", "llam_haz"),
+    to = c("llam_haz", "llam_haz", "lhaz_scale", "lhaz_rate", "lhaz_rate"),
+    stringsAsFactors = FALSE
+  )
+  now <- tool$currentNames(ledger, c("first", "second", "third"))
+  # Model A: three renames in a row all end at the last spelling. Model B was
+  # renamed once and keeps that spelling; another model's later rename of the
+  # same name does not move it.
+  expect_identical(now, c("lhaz_rate", "llam_haz", "lhaz_rate", "lhaz_rate", "lhaz_rate"))
+  # The order of the rows does not matter, only the order of the steps.
+  expect_identical(tool$currentNames(ledger[c(3, 1), ], c("first", "second", "third")), c("lhaz_scale", "lhaz_scale"))
+})
+
 test_that("the ledger is well formed", {
   tool <- .historyTool()
   root <- .sourceTreeRoot()

@@ -21,6 +21,18 @@ notes: Not `lgamma` (generalized logistic / Gompertz growth shape exponent) and 
   (sigmoid Emax exponent). A linear feedback gain, or the maximum of a saturable feedback
   term, is a different quantity and does not take this name.
 former_names:
+- name: llambda
+  now: lpow_feedback
+  models: 2
+  step: one-meaning
+- name: nf1
+  now: pow_feedback_tsh_production
+  models: 2
+  step: one-meaning
+- name: nf2
+  now: pow_feedback_tsh_turnover
+  models: 2
+  step: numbered-series
 - name: gamma
   now: pow_feedback
   models: 12

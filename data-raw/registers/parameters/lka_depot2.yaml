@@ -23,7 +23,7 @@ notes: 'Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-rena
 former_names:
 - name: lka2
   now: lka_depot2
-  models: 34
+  models: 33
   step: one-meaning
 - name: lka2_sdz
   now: lka_depot2_sdz

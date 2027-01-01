@@ -575,6 +575,10 @@ former_names:
   now: fu_napa
   models: 1
   step: binding-state
+- name: p_fub
+  now: fu_blood_perpetrator
+  models: 1
+  step: binding-state
 - name: fgut
   now: fu_enterocyte
   models: 3

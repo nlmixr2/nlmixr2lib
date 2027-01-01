@@ -6,6 +6,10 @@ example_models:
 - AbdRahman_2020_chloroquine_plasma.R
 - Hennig_2006_itraconazole.R
 former_names:
+- name: foral
+  now: fdepot
+  models: 1
+  step: one-meaning
 - name: ba
   now: fdepot
   models: 2

@@ -13,6 +13,10 @@ example_models:
 - Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R
 notes: 'Papers write it `beta`. Paired with `ps_dif_ratio_<organ>`.'
 former_names:
+- name: beta
+  now: f_elimination_liver
+  models: 4
+  step: grandfathered-list
 - name: beta_hep
   now: f_elimination_liver
   models: 3

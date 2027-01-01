@@ -14,6 +14,10 @@ example_models:
 - Ayyar_2024_givosiran.R
 - Gao_2012_exenatide_glucose_insulin_rat.R
 former_names:
+- name: lrmax
+  now: ltarget_total
+  models: 1
+  step: one-meaning
 - name: lrtot
   now: ltarget_total
   models: 20

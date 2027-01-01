@@ -6,6 +6,22 @@ example_models:
 - Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
 - Asaumi_2022_quinidine_rifampicin_pbpk.R
 former_names:
+- name: kpscalar
+  now: sf_kp
+  models: 2
+  step: grandfathered-list
+- name: kpscalar_perpetrator
+  now: sf_kp_perpetrator
+  models: 1
+  step: grandfathered-list
+- name: kpscalar_perpetrator2
+  now: sf_kp_perpetrator2
+  models: 1
+  step: grandfathered-list
+- name: lfpc
+  now: lsf_kp
+  models: 4
+  step: short-names
 - name: lsfkp
   now: lsf_kp
   models: 6
