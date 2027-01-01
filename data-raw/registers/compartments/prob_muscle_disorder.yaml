@@ -1,0 +1,19 @@
+names:
+- prob_muscle_disorder
+role: Probability (0..1) that a patient has at least one muscle disorder adverse event,
+  defined by a broad Standardised MedDRA Query muscle-disorder category, in a static
+  landmark exposure-safety logistic model.
+source_aliases:
+- alias: muscle disorder AE
+  note: '`muscle disorder AE` -- FDA BLA 761033 reslizumab Clinical Pharmacology Review
+    Sections 1.1.6, 2.2.4 and 3.4 (Tables 14, 17 and 18).'
+  from: header
+example_models:
+- FDA_2016_reslizumab_muscle_cav.R
+- FDA_2016_reslizumab_muscle_ctrough.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Broader
+  than myalgia alone (reslizumab myalgia incidence was under 1%, the muscle-disorder
+  category about 5%), so a myalgia-only model needs its own name. Distinct from the
+  graded `muscle_spasm_grade` state.
+gloss: canonical muscle disorder adverse event probability output
+section: Paper-specific PD-endpoint output states

@@ -12834,6 +12834,18 @@ navbar:
         href: articles/Du_2025_repotrectinib_exposure_response.html
       - text: "Reserpine rat (AlfoseaCuadrado 2024)"
         href: articles/AlfoseaCuadrado_2024_reserpine_rat.html
+      - text: "Reslizumab (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
+      - text: "Reslizumab acq7 (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
+      - text: "Reslizumab eos (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
+      - text: "Reslizumab fev1 (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
+      - text: "Reslizumab muscle cav (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
+      - text: "Reslizumab muscle ctrough (FDA 2016)"
+        href: articles/FDA_2016_reslizumab.html
       - text: "Respiratory physiology (Mann 2022)"
         href: articles/Laffont_2025_opioid_overdose_reversal_simulation.html
       - text: "Resveratrol rat iv (Cerqueira 2025)"
@@ -18328,6 +18340,7 @@ articles:
   - articles/FDA_2015_mepolizumab
   - articles/FDA_2016_blinatumomab
   - articles/FDA_2016_paricalcitol
+  - articles/FDA_2016_reslizumab
   - articles/FDA_2016_secukinumab
   - articles/FDA_2017_abatacept
   - articles/FDA_2017_amphetamine

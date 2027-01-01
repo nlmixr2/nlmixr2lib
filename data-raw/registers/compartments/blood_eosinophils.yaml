@@ -23,5 +23,6 @@ example_models:
 - Zecchin_2026_depemokimab.R
 - Zecchin_2026_depemokimab_dose_time.R
 - Thorsted_2026_depemokimab.R
+- FDA_2016_reslizumab_eos.R
 gloss: canonical blood eosinophil count PD state / output
 section: Standard clinical PD-output biomarkers

@@ -159,18 +159,7 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
-- FDA_2018_nivolumab_ae_dcd_ctrough.R
-- FDA_2018_nivolumab_ae_grade3_ctrough.R
-- FDA_2018_nivolumab_imae_grade2_ctrough.R
-- FDA_2018_nivolumab_orr_chl_cmin.R
-- FDA_2018_nivolumab_orr_hcc_cmin.R
-- FDA_2018_nivolumab_orr_uc_cmin.R
-- FDA_2018_nivolumab_os_adjmelanoma_cmin.R
-- FDA_2018_nivolumab_os_melanoma_cmin.R
-- FDA_2018_nivolumab_os_nsqnsclc_cmin.R
-- FDA_2018_nivolumab_os_rcc_cmin.R
-- FDA_2018_nivolumab_os_scchn_cmin.R
-- FDA_2018_nivolumab_os_sqnsclc_cmin.R
+- FDA_2016_reslizumab_muscle_ctrough.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and

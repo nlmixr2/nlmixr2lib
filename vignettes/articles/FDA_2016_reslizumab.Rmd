@@ -1,0 +1,447 @@
+---
+title: "Reslizumab (FDA 2016, BLA 761033)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reslizumab (FDA 2016, BLA 761033)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+mod_pk <- readModelDb("FDA_2016_reslizumab")
+mod_eos <- readModelDb("FDA_2016_reslizumab_eos")
+mod_fev1 <- readModelDb("FDA_2016_reslizumab_fev1")
+mod_acq7 <- readModelDb("FDA_2016_reslizumab_acq7")
+mod_mus_cav <- readModelDb("FDA_2016_reslizumab_muscle_cav")
+mod_mus_cmin <- readModelDb("FDA_2016_reslizumab_muscle_ctrough")
+ui_pk <- rxode2::rxode2(mod_pk)
+```
+
+* Citation: `r ui_pk$reference`
+* Regulatory review: [FDA Clinical Pharmacology Review, BLA 761033 ORIG-1 (Cinqair / reslizumab; Reference ID 3861614; approval 2016-03-23)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/761033%20reslizumab%20clinpharm%20prea.pdf), Section 4.2 Appendix - Pharmacometrics Review (review pages 83-105).
+* Who fitted the models: the population PK model and the eosinophil, FEV1 and ACQ-7 exposure-response models were **fitted by the sponsor (Teva)** in NONMEM (Reports CP-11-006 and CP-15-001) and checked by the FDA reviewer, who re-ran the PK and FEV1 models. The two muscle-disorder logistic regressions were **fitted by the FDA reviewer** (SAS; Review Tables 17 and 18).
+
+Reslizumab (Cinqair) is a humanised IgG4 kappa anti-interleukin-5 antibody given as a 3 mg/kg intravenous infusion every 4 weeks for severe eosinophilic asthma. The review prints six fitted models; five can be rebuilt from what it prints and are packaged here:
+
+| Model in `nlmixr2lib` | Review source | Fitted by | Structure |
+|---|---|---|---|
+| `FDA_2016_reslizumab` | Table 9 (p. 97) | sponsor | 2-compartment IV PK, WT on CL and Vc, 4 x 4 IIV block, log-scale residual error in three strata |
+| `FDA_2016_reslizumab_eos` | p. 90 equation, Table 11 (p. 100) | sponsor | indirect response, inhibition of eosinophil production; PK layer = Table 9, fixed |
+| `FDA_2016_reslizumab_fev1` | p. 91 equations, Table 12 (p. 101) | sponsor | sigmoid Emax time course; Emax linear in Cav,ss |
+| `FDA_2016_reslizumab_acq7` | p. 93 equations | sponsor | sigmoid Emax time course; Emax linear in Cav,ss; typical values only |
+| `FDA_2016_reslizumab_muscle_cav` | Table 17 (p. 105) | FDA reviewer | logistic regression on Cav,ss and age |
+| `FDA_2016_reslizumab_muscle_ctrough` | Table 18 (p. 105) | FDA reviewer | logistic regression on Cmin and age |
+
+The sixth model, the sponsor's muscle-disorder logistic regression (Table 14, p. 103), is not packaged: its exposure (Cpred) row is redacted as "(b) (4)" in the public review, so only its intercept (-4.2349) and age slope (0.0219) are known.
+
+No reslizumab model was in `nlmixr2lib` before this extraction, and none of the review's estimates matched a library model or a publication abstract.
+
+# Population
+
+The PK analysis pooled 10314 serum concentrations from 804 subjects in 8 studies (350, 290, 10, 3081, 3082, 1102, 1107, 1942): 130 healthy volunteers, 16 patients with nasal polyposis and 658 patients with asthma, aged 12-77 years, with a median body weight of 73 kg (5th-95th percentile 52-110 kg) (Review pp. 83 and 96). Doses ranged from 0.03 to 3 mg/kg IV. The eosinophil model used 10063 counts from 958 asthma patients (Studies 350, 290, 10, 3081, 3082); the FEV1 model 27431 observations from 955 patients (Studies 290, 10, 3081, 3082); the ACQ model 8016 observations from 875 patients (Studies 10, 3081, 3082); and the muscle-disorder analysis 1100 patients with 59 events (Studies 10, 290, 3081, 3082). The review does not tabulate the sex or race distribution of these datasets; the median age of the efficacy population was 47 years (Review p. 91 and Table 7).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| PK structure: 2-compartment, zero-order input, first-order elimination | -- | Review Section 1.1.1 (p. 83) and 2.1 (p. 96) |
+| `lcl` | 7.16 mL/h at 73 kg | Table 9 (p. 97) |
+| `lvc` | 3130 mL at 73 kg | Table 9 |
+| `lq` | 10.0 mL/h | Table 9 |
+| `lvp` | 2050 mL | Table 9 |
+| `e_wt_cl`, `e_wt_vc` | 0.561, 0.606 | Table 9; reference 73 kg from p. 96 |
+| IIV CL, Vc, Q, Vp | 33.3, 26.0, 97.2, 54.8 %CV | Table 9 |
+| IIV covariances | 0.0410, 0.0332, 0.129, 0.138, 0.382 | Table 9 (also Table 10, p. 99) |
+| `expSd_Cc_intensive`, `_phase2`, `_phase3` | 0.199, 0.581, 0.327 | Table 9 |
+| Indirect response: dR/dt = kin (1 - Imax C / (IC50 + C)) - kout R; kin = kout EOS_baseline | -- | p. 90 |
+| `lkout`, `imax`, `lic50` | 0.0388 /h, 0.949, 0.773 ug/mL | Table 11 (p. 100) |
+| IIV IC50 | 90.1 %CV | Table 11 |
+| `addSd_blood_eosinophils_intensive`, `_phase2`, `_phase3` | 0.262, 0.183, 0.278 x 10^9/L | Table 11 |
+| FEV1 = BL + Emax Week^S / (T50^S + Week^S) and covariate equations | -- | p. 91 |
+| `rbase`, `e_age_rbase`, `e_sexf_rbase`, `e_race_*_rbase` | 2.48, -0.0237, -0.597, -0.387 / -0.527 / -0.340 | p. 91; Table 12 (p. 101) |
+| `emax`, `e_bmi_emax`, `e_cav_emax` | 0.171, -2.22, 0.003379 | p. 91 and p. 105 (Table 12 prints the slope as 0.00379) |
+| `let50`, `lhill` | 13.3 weeks, 0.275 | p. 91; Table 12 |
+| IIV BL, Emax, S | 0.550 SD, 0.532 SD, 172 %CV | Table 12 |
+| `addSd_FEV1` | 0.236 L | Table 12 |
+| ACQ Score = 2.61 + Emax Week^1.35 / (2.9^1.35 + Week^1.35); Emax = -0.869 - 0.00517 Cav,ss | -- | p. 93 |
+| Muscle disorder, Cav,ss: intercept, CAVSS, AGE | -3.9035, -0.00107, 0.0222 | Table 17 (p. 105) |
+| Muscle disorder, Cmin: intercept, CMIN, AGE | -3.8124, -0.0147, 0.0223 | Table 18 (p. 105) |
+
+# Population PK model
+
+## Body-weight effects and half-life
+
+The review gives the typical CL and Vc at the 5th and 95th weight percentiles (Review p. 96) and the terminal half-life of the typical subject. These follow from the typical values alone, so they are checked exactly.
+
+```{r pk-typical}
+cl_wt <- function(wt) 7.16 * (wt / 73)^0.561
+vc_wt <- function(wt) 3130 * (wt / 73)^0.606
+wt_check <- data.frame(
+  WT = c(52, 110),
+  CL_model = cl_wt(c(52, 110)),
+  CL_review = c(5.92, 9.01),
+  Vc_model = vc_wt(c(52, 110)),
+  Vc_review = c(2548, 4013)
+)
+knitr::kable(wt_check, digits = 2, caption = "Typical CL (mL/h) and Vc (mL) at 52 and 110 kg (Review p. 96).")
+stopifnot(
+  all(abs(wt_check$CL_model / wt_check$CL_review - 1) < 0.005),
+  all(abs(wt_check$Vc_model / wt_check$Vc_review - 1) < 0.005)
+)
+
+ini_pk <- ui_pk$theta
+k10 <- exp(ini_pk[["lcl"]]) / exp(ini_pk[["lvc"]])
+k12 <- exp(ini_pk[["lq"]]) / exp(ini_pk[["lvc"]])
+k21 <- exp(ini_pk[["lq"]]) / exp(ini_pk[["lvp"]])
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+thalf <- log(2) / beta
+thalf
+# Review p. 96: 'population mean terminal elimination half-life of approximately 568 hours'
+stopifnot(abs(thalf - 568) < 2)
+```
+
+## Typical profiles by body weight
+
+```{r pk-fig16, fig.cap = "Replicates Figure 16 of the review: typical-value reslizumab concentrations at steady state (3 mg/kg every 4 weeks) for 52, 73 and 110 kg."}
+tau <- 672
+pk_typ <- rxode2::zeroRe(mod_pk)
+ev_fig16 <- lapply(c(52, 73, 110), function(wt) {
+  dose_rows <- data.frame(
+    id = wt, time = seq(0, by = tau, length.out = 13), evid = 1L,
+    amt = 3 * wt, dur = 0.5, cmt = "central"
+  )
+  obs_rows <- data.frame(
+    id = wt, time = seq(12 * tau, 13 * tau, by = 6), evid = 0L,
+    amt = 0, dur = 0, cmt = "central"
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(WT = wt, SAMPLE_INTENSIVE = 0, STUDY_PHASE3 = 1)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_fig16 <- rxode2::rxSolve(pk_typ, ev_fig16, returnType = "data.frame")
+stopifnot(!anyNA(sim_fig16$Cc))
+sim_fig16 |>
+  dplyr::mutate(tad = time - 12 * tau, WT = factor(paste(id, "kg"))) |>
+  ggplot(aes(tad / 24, Cc, colour = WT)) +
+  geom_line() +
+  labs(x = "Time since last dose (days)", y = "Reslizumab (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+## Steady-state average concentration
+
+The exposure-response models use the individual steady-state average concentration, Cav,ss = dose / (CL x tau). The review reports median Cav,ss of 4.8 and 44.2 ug/mL for 0.3 and 3 mg/kg every 4 weeks (p. 90). A cohort of 200 subjects per arm, with body weight drawn log-normally around 73 kg so that its 5th-95th percentiles are about 52-110 kg, gives the following medians.
+
+```{r pk-cavss}
+rxode2::rxSetSeed(20160323)
+n_arm <- 200
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- exp(rnorm(n, log(73), (log(110) - log(52)) / (2 * 1.645)))
+    wt <- c(wt, x[x >= 40 & x <= 160])
+  }
+  wt[seq_len(n)]
+}
+cohort <- tidyr::expand_grid(arm = c(0.3, 3), k = seq_len(n_arm)) |>
+  dplyr::mutate(id = dplyr::row_number(), WT = draw_wt(dplyr::n()))
+ev_cav <- cohort |>
+  dplyr::mutate(time = 0, evid = 1L, amt = arm * WT, dur = 0.5, cmt = "central",
+                SAMPLE_INTENSIVE = 0, STUDY_PHASE3 = 1) |>
+  dplyr::bind_rows(cohort |> dplyr::mutate(time = 24, evid = 0L, amt = 0, dur = 0,
+                                           cmt = "central", SAMPLE_INTENSIVE = 0,
+                                           STUDY_PHASE3 = 1)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_cav <- rxode2::rxSolve(mod_pk, ev_cav, returnType = "data.frame")
+stopifnot(!anyNA(sim_cav$cl))
+cav_tab <- sim_cav |>
+  dplyr::distinct(id, cl) |>
+  dplyr::left_join(dplyr::select(cohort, id, arm, wt_kg = WT), by = "id") |>
+  dplyr::mutate(WT = wt_kg) |>
+  dplyr::mutate(cavss = arm * WT / (cl * tau)) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(median_cavss = median(cavss), .groups = "drop") |>
+  dplyr::mutate(review = c(4.8, 44.2), pct_diff = 100 * (median_cavss / review - 1))
+knitr::kable(cav_tab, digits = 2, caption = "Median Cav,ss (ug/mL), simulated vs Review p. 90.")
+# Typical subject (73 kg): Cav,ss = dose / (CL x tau), no sampling noise.
+cav_typ <- c(0.3, 3) * 73 / (7.16e-3 * tau)
+stopifnot(
+  abs(cav_typ[2] / 44.2 - 1) < 0.05,
+  abs(cav_typ[1] / 4.8 - 1) < 0.10,
+  all(abs(cav_tab$pct_diff) < 15)
+)
+cav_typ
+```
+
+The 3 mg/kg median agrees within a few percent. The 0.3 mg/kg median is 5-8% below the review's 4.8 ug/mL (the typical 73 kg subject gives 4.55 ug/mL); the review's value comes from the patients of the 0.3 mg/kg arm of Study 3081 only, whose weights are not reported.
+
+## Single-dose NCA against the study reports
+
+Single 1 and 3 mg/kg doses are compared with healthy non-Japanese subjects of Study 1102 (Review Table 4.14, AUC over 28 days), and single 0.3 and 1 mg/kg doses with asthma patients of Study 290 (Review Table 4.2, Day 1, AUC over 12 weeks). The review does not report body weights for these studies, so the cohort weight distribution above is used. Infusion lengths are 50 min (Study 1102, peak at 0.83 h) and 30 min (Study 290).
+
+```{r pk-nca}
+arms <- tibble::tribble(
+  ~treatment,              ~mgkg, ~dur, ~tend,
+  "Study 1102, 1 mg/kg",   1,     0.83, 672,
+  "Study 1102, 3 mg/kg",   3,     0.83, 672,
+  "Study 290, 0.3 mg/kg",  0.3,   0.5,  2016,
+  "Study 290, 1 mg/kg",    1,     0.5,  2016
+)
+n_nca <- 100
+nca_cohort <- tidyr::expand_grid(arms, k = seq_len(n_nca)) |>
+  dplyr::mutate(id = dplyr::row_number(), WT = draw_wt(dplyr::n()))
+obs_grid <- c(0, 0.5, 0.83, 1, 2, 4, 8, 12, 24, 48, 72, 96, 168, 336, 504, 672,
+              seq(840, 2016, by = 168))
+ev_nca <- dplyr::bind_rows(
+  nca_cohort |> dplyr::mutate(time = 0, evid = 1L, amt = mgkg * WT, cmt = "central"),
+  nca_cohort |>
+    tidyr::expand_grid(time = obs_grid) |>
+    dplyr::filter(time <= tend) |>
+    dplyr::mutate(evid = 0L, amt = 0, dur = 0, cmt = "central")
+) |>
+  dplyr::mutate(SAMPLE_INTENSIVE = 1, STUDY_PHASE3 = 0) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_nca <- rxode2::rxSolve(mod_pk, ev_nca, returnType = "data.frame", keep = "treatment")
+stopifnot(!anyNA(sim_nca$Cc), all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+
+conc_nca <- sim_nca |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_nca <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+intervals_nca <- dplyr::bind_rows(
+  data.frame(treatment = arms$treatment, start = 0, end = arms$tend,
+             cmax = TRUE, auclast = TRUE),
+  data.frame(treatment = arms$treatment[3:4], start = 0, end = Inf,
+             half.life = TRUE)
+) |>
+  dplyr::mutate(dplyr::across(c(cmax, auclast, half.life), ~ dplyr::coalesce(.x, FALSE)))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_nca
+))
+# The study reports give arithmetic means, so the simulation is summarised the same way.
+sim_means <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+stopifnot(!anyNA(sim_means$PPORRES))
+published_nca <- tibble::tribble(
+  ~treatment,             ~cmax, ~auclast, ~half.life,
+  "Study 1102, 1 mg/kg",  27.6,  5407,     NA,
+  "Study 1102, 3 mg/kg",  78.0,  18117,    NA,
+  "Study 290, 0.3 mg/kg", 9.73,  4255,     580,
+  "Study 290, 1 mg/kg",   28.1,  13367,    607
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "auclast", "half.life"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_nca, caption = "Simulated (mean of 100 subjects per arm) vs published mean NCA. AUC is over 28 days for Study 1102 and 12 weeks for Study 290. * differs from the reference by more than 20%.")
+pct <- function(trt, code) {
+  sim <- sim_means$PPORRES[sim_means$treatment == trt & sim_means$PPTESTCD == code]
+  ref <- published_nca[[code]][published_nca$treatment == trt]
+  100 * (sim / ref - 1)
+}
+stopifnot(
+  abs(pct("Study 1102, 3 mg/kg", "auclast")) < 15,
+  abs(pct("Study 1102, 3 mg/kg", "cmax")) < 20,
+  abs(pct("Study 290, 0.3 mg/kg", "half.life")) < 10,
+  abs(pct("Study 290, 1 mg/kg", "half.life")) < 10,
+  pct("Study 290, 0.3 mg/kg", "auclast") < -15,
+  pct("Study 290, 1 mg/kg", "auclast") < -15
+)
+```
+
+At the label dose the model agrees with Study 1102 (3 mg/kg AUC within a few percent, Cmax about 10% lower), and it reproduces the Study 290 half-lives. Two rows are flagged. The Study 1102 1 mg/kg AUC is over-predicted by about a fifth; that arm had 10 subjects, and its dose-normalised AUC is itself about 10% below the 3 mg/kg arm's (5407 vs 18117/3 ug*h/mL). The Study 290 AUCs are under-predicted by about a quarter to a third: Study 290's own NCA clearance was 0.073 mL/h/kg (Review Table 4.2), against 0.098 mL/h/kg for the model at 73 kg and 0.098-0.136 mL/h/kg after repeated doses in Study 1102 (Review p. 55). Study 290 is a Phase 2 study of the earlier Schering material (SCH 55700) and a small share of the pooled data, so the pooled model follows the larger studies. The PK model is used as printed.
+
+# Blood eosinophil model
+
+The eosinophil count is an indirect-response state whose production rate is inhibited by reslizumab; the baseline is each patient's observed count. Figure 12 of the review shows the typical prediction for a baseline of 0.5 x 10^9/L.
+
+```{r eos-fig12, fig.cap = "Replicates Figure 12 of the review: typical-value blood eosinophil count for 0, 0.3, 1 and 3 mg/kg every 4 weeks (73 kg, baseline 500 cells/uL)."}
+eos_typ <- rxode2::zeroRe(mod_eos)
+ev_eos <- lapply(c(0, 0.3, 1, 3), function(mgkg) {
+  dplyr::bind_rows(
+    data.frame(time = seq(0, by = tau, length.out = 13), evid = 1L,
+               amt = mgkg * 73, dur = 0.5, cmt = "central"),
+    data.frame(time = seq(0, 13 * tau, by = 12), evid = 0L, amt = 0, dur = 0,
+               cmt = "central")
+  ) |>
+    dplyr::mutate(id = mgkg * 10 + 1, dose_mgkg = mgkg)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(WT = 73, EOS = 500, SAMPLE_INTENSIVE = 0, STUDY_PHASE3 = 1) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_eos <- rxode2::rxSolve(eos_typ, ev_eos, returnType = "data.frame", keep = "dose_mgkg")
+stopifnot(!anyNA(sim_eos$blood_eosinophils))
+ggplot(sim_eos, aes(time / 168, blood_eosinophils, colour = factor(dose_mgkg))) +
+  geom_line() +
+  labs(x = "Weeks since first dose", y = "Eosinophil count (10^9/L)", colour = "mg/kg") +
+  theme_bw()
+
+last_int <- sim_eos |>
+  dplyr::filter(time >= 12 * tau) |>
+  dplyr::group_by(dose_mgkg) |>
+  dplyr::summarise(mean_eos = mean(blood_eosinophils), min_eos = min(blood_eosinophils),
+                   max_eos = max(blood_eosinophils), .groups = "drop")
+knitr::kable(last_int, digits = 3, caption = "Typical eosinophil count (10^9/L) over the 13th dosing interval.")
+# Figure 12: placebo stays at 0.5; 0.3 mg/kg fluctuates about 0.07-0.14;
+# 3 mg/kg stays near 0.04.
+stopifnot(
+  abs(last_int$mean_eos[last_int$dose_mgkg == 0] - 0.5) < 1e-6,
+  last_int$min_eos[last_int$dose_mgkg == 0.3] > 0.06,
+  last_int$max_eos[last_int$dose_mgkg == 0.3] < 0.16,
+  abs(last_int$mean_eos[last_int$dose_mgkg == 3] - 0.04) < 0.01
+)
+```
+
+**Residual-error scale.** Table 11 prints each residual variance with its SD but, unlike Tables 9 and 12, does not say whether the error is additive on the count or on the log scale. The visual predictive check in Figure 17 (3 mg/kg, Phase 3 sparse data) settles it: near-complete inhibition holds the typical prediction near 0.04 x 10^9/L, yet the predicted 95th percentile is about 0.55 x 10^9/L. Additive error on the count gives a 95th percentile of about the prediction plus 1.645 x 0.278 = 0.50 x 10^9/L; log-scale error would give only 0.04 x exp(1.645 x 0.278) = 0.06 x 10^9/L. The model therefore uses additive error.
+
+```{r eos-rv}
+pred_3 <- last_int$mean_eos[last_int$dose_mgkg == 3]
+p95_add <- pred_3 + qnorm(0.95) * 0.278
+p95_log <- pred_3 * exp(qnorm(0.95) * 0.278)
+c(additive = p95_add, log_scale = p95_log)
+stopifnot(p95_add > 0.4, p95_log < 0.1)
+```
+
+# FEV1 model
+
+The review predicts FEV1 changes from baseline at Week 16 of 0.088, 0.096 and 0.164 L for the median Cav,ss of placebo, 0.3 and 3 mg/kg (0, 4.8 and 44.2 ug/mL; p. 91, BMI 27 kg/m^2). The change from baseline does not depend on the baseline covariates, so the typical model reproduces these exactly.
+
+```{r fev1-week16}
+fev_typ <- rxode2::zeroRe(mod_fev1)
+d_fev <- data.frame(id = 1:3, time = 16, evid = 0L, amt = 0, CAV = c(0, 4.8, 44.2),
+                    AGE = 47, SEXF = 1, RACE_BLACK = 0, RACE_ASIAN = 0, RACE_OTHER = 0,
+                    BMI = 27)
+sim_fev <- rxode2::rxSolve(fev_typ, d_fev, returnType = "data.frame")
+bl_female_white <- 2.48 - 0.597
+fev_chk <- data.frame(Cavss = d_fev$CAV, model = sim_fev$FEV1 - bl_female_white,
+                      review = c(0.088, 0.096, 0.164))
+knitr::kable(fev_chk, digits = 4, caption = "Week 16 FEV1 change from baseline (L) vs Review p. 91.")
+stopifnot(all(abs(fev_chk$model - fev_chk$review) < 0.0006))
+```
+
+Table 12 prints the Cav,ss slope on Emax as 0.00379, while the p. 91 equation and the reviewer's text on p. 105 give 0.003379. Only 0.003379 reproduces the review's Week 16 predictions; 0.00379 would give 0.174 L at 3 mg/kg:
+
+```{r fev1-slope}
+frac16 <- 16^0.275 / (13.3^0.275 + 16^0.275)
+c(slope_0.003379 = (0.171 + 0.003379 * 44.2) * frac16,
+  slope_0.00379 = (0.171 + 0.00379 * 44.2) * frac16)
+```
+
+```{r fev1-fig13, fig.cap = "Replicates the model lines of Figure 13 of the review: predicted FEV1 change from baseline vs Cav,ss at Weeks 16 and 52 (BMI 27 kg/m^2)."}
+d_fev13 <- tidyr::expand_grid(time = c(16, 52), CAV = seq(0, 100, by = 2)) |>
+  dplyr::mutate(id = dplyr::row_number(), evid = 0L, amt = 0, AGE = 47, SEXF = 1,
+                RACE_BLACK = 0, RACE_ASIAN = 0, RACE_OTHER = 0, BMI = 27)
+sim_fev13 <- rxode2::rxSolve(fev_typ, d_fev13, returnType = "data.frame")
+sim_fev13$cavss <- d_fev13$CAV[match(sim_fev13$id, d_fev13$id)]
+ggplot(sim_fev13, aes(cavss, FEV1 - bl_female_white, linetype = factor(time))) +
+  geom_line() +
+  labs(x = "Reslizumab Cav,ss (ug/mL)", y = "FEV1 change from baseline (L)",
+       linetype = "Week") +
+  theme_bw()
+```
+
+# ACQ-7 model
+
+The review prints the ACQ equations on p. 93 and predicts changes of -0.790, -0.812 and -0.998 at Week 16 for Cav,ss 0, 4.8 and 44.2 ug/mL.
+
+```{r acq-week16}
+sim_acq <- rxode2::rxSolve(mod_acq7, d_fev, returnType = "data.frame")
+acq_chk <- data.frame(Cavss = d_fev$CAV, model = sim_acq$asthma_control_questionnaire_7 - 2.61,
+                      review = c(-0.790, -0.812, -0.998))
+knitr::kable(acq_chk, digits = 4, caption = "Week 16 ACQ-7 change from baseline vs Review p. 93.")
+stopifnot(all(abs(acq_chk$model - acq_chk$review) < 0.001))
+```
+
+```{r acq-fig14, fig.cap = "Replicates the model lines of Figure 14 of the review: predicted ACQ change from baseline vs Cav,ss at Weeks 16 and 52."}
+sim_acq14 <- rxode2::rxSolve(mod_acq7, d_fev13, returnType = "data.frame")
+sim_acq14$cavss <- d_fev13$CAV[match(sim_acq14$id, d_fev13$id)]
+ggplot(sim_acq14, aes(cavss, asthma_control_questionnaire_7 - 2.61, linetype = factor(time))) +
+  geom_line() +
+  labs(x = "Reslizumab Cav,ss (ug/mL)", y = "ACQ change from baseline",
+       linetype = "Week") +
+  theme_bw()
+```
+
+# Muscle-disorder logistic models
+
+The FDA reviewer refitted the muscle-disorder analysis with Cav,ss (Table 17) and with Cmin (Table 18) as the exposure, each with age. Neither exposure slope is significant. At the review's median Cav,ss for each dose and the median age of each dose group (Review Table 7), the Cav,ss model predicts:
+
+```{r muscle-table7}
+d_mus <- data.frame(
+  id = 1:4, time = 0, evid = 0L, amt = 0,
+  dose = c("placebo", "0.3 mg/kg", "1 mg/kg", "3 mg/kg"),
+  CAV = c(0, 4.8, 18.1, 44.2),
+  AGE = c(47, 45.5, 50, 46),
+  observed_pct = c(5.6, 3.4, 9.6, 5.2)
+)
+sim_mus <- rxode2::rxSolve(mod_mus_cav, dplyr::select(d_mus, id, time, evid, amt, CAV, AGE),
+                          returnType = "data.frame")
+mus_tab <- d_mus |>
+  dplyr::mutate(model_pct = 100 * sim_mus$prob_muscle_disorder) |>
+  dplyr::select(dose, CAV, AGE, observed_pct, model_pct)
+knitr::kable(mus_tab, digits = 2, caption = "Predicted (Table 17 model) vs observed (Table 7) incidence of muscle-disorder adverse events.")
+# Closed form of Table 17 at Cav,ss = 0, age 47.
+stopifnot(abs(mus_tab$model_pct[1] - 100 * plogis(-3.9035 + 0.0222 * 47)) < 1e-6)
+stopifnot(abs(mean(mus_tab$model_pct) - 100 * 59 / 1100) < 1)
+```
+
+The model predicts 5.1-5.7% at every dose, close to the pooled incidence of 59/1100 = 5.4%, because the exposure slope is close to zero; the observed dose-group incidences (3.4-9.6%) scatter around it without a trend in exposure.
+
+```{r muscle-curves, fig.cap = "Predicted muscle-disorder probability for a 47-year-old patient against Cav,ss (Table 17) and Cmin (Table 18)."}
+d_curve <- data.frame(id = 1:51, time = 0, evid = 0L, amt = 0, AGE = 47,
+                      expo = seq(0, 100, by = 2))
+p_cav <- rxode2::rxSolve(mod_mus_cav, dplyr::mutate(d_curve, CAV = expo) |> dplyr::select(-expo),
+                         returnType = "data.frame")$prob_muscle_disorder
+p_cmin <- rxode2::rxSolve(mod_mus_cmin, dplyr::mutate(d_curve, CTROUGH = expo) |> dplyr::select(-expo),
+                          returnType = "data.frame")$prob_muscle_disorder
+dplyr::bind_rows(
+  data.frame(expo = d_curve$expo, p = p_cav, metric = "Cav,ss (Table 17)"),
+  data.frame(expo = d_curve$expo, p = p_cmin, metric = "Cmin (Table 18)")
+) |>
+  ggplot(aes(expo, 100 * p, colour = metric)) +
+  geom_line() +
+  labs(x = "Reslizumab exposure (ug/mL)", y = "Probability of a muscle disorder (%)",
+       colour = NULL) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Tables 9, 11 and 12 print inter-individual variability of log-normal parameters as %CV without a formula. The variances use omega^2 = log(1 + CV^2) (CL 0.1052, Vc 0.06541, Q 0.6651, Vp 0.2626, IC50 0.5943, Hill coefficient 1.376). The alternative reading omega = CV (omega^2 = CV^2) gives a positive-definite PK block too, so the review cannot separate the two; the larger CVs (Q 97%, S 172%) are the most affected.
+* **Missing covariance.** Table 9 prints five of the six covariances of the 4 x 4 PK block; cov(IIV in Q, IIV in Vc) is absent and is set to 0.
+* **Residual strata.** Tables 9 and 11 estimate separate residual SDs for full-profile phase 1/2 data, phase 2 sparse data and phase 3 data. The models select them with `SAMPLE_INTENSIVE` (1 = full profile) and, for sparse samples, `STUDY_PHASE3`.
+* **Eosinophil residual error** is additive on the count (10^9/L); Table 11 does not state the scale, and Figure 17 supports the additive reading (see above).
+* **Eosinophil baseline.** Table 11 has no typical baseline: kin = kout x EOS_baseline uses each patient's observed baseline (`EOS`, cells/uL, divided by 1000 in the model).
+* **Eosinophil PK layer.** The PK/PD model was fitted on individual predicted concentrations of the Table 9 model, which is carried in the file with all its parameters fixed.
+* **FEV1 Emax slope.** The p. 91 equation and p. 105 text value 0.003379 is used; Table 12 prints 0.00379, which does not reproduce the review's predictions.
+* **FEV1 random effects.** Table 12 gives the baseline and Emax variability as SDs (0.550 and 0.532 L), read as additive random effects in L because the Hill coefficient's is given as %CV; the Emax random effect is added to the whole Emax_i, including the Cav,ss term.
+* **Time scale of the time-course models.** `time` is weeks since the first dose (Week_ij in the review), and Cav,ss is constant within a patient (0 on placebo).
+* **ACQ-7 variability not available.** Table 13 (p. 102), which should hold the ACQ estimates, is titled for FEV1 and reprints Table 12; Figure 19 likewise repeats Figure 18. The review prints no ACQ inter-individual or residual variability anywhere, so the ACQ-7 model is typical-value only, with the residual SD fixed to 0. Simulations from it are typical-value predictions.
+* **Logistic models.** The logit is linear in uncentred age and exposure, as printed (the intercept is the logit at age 0). The probability output carries a placeholder residual SD of 0.001 because the source likelihood is Bernoulli. `CTROUGH` is the Cmin of the review in ug/mL; the review does not say whether it is a steady-state trough.
+* **Not packaged.** The sponsor's muscle-disorder logistic model (Table 14) has its exposure coefficient redacted and is not rebuilt. The clinical asthma exacerbation and creatine phosphokinase analyses were exploratory and have no fitted model.
+* **NCA cohorts.** The review does not report the body weights of Study 1102 or Study 290; the simulated cohorts use the PK population's weight distribution.
