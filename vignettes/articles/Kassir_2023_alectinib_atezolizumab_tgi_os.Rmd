@@ -1,0 +1,640 @@
+---
+title: "Alectinib and crizotinib TGI with atezolizumab-based overall survival in NSCLC (Kassir 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alectinib and crizotinib TGI with atezolizumab-based overall survival in NSCLC (Kassir 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kassir et al. (2023) externally validated a treatment-independent tumor growth
+inhibition to overall survival (TGI-OS) modeling framework -- originally
+developed across six phase 2/3 atezolizumab non-small cell lung cancer (NSCLC)
+trials (Chan et al. 2021) -- using longitudinal tumor size and survival data
+from the phase 3 ALEX trial of alectinib versus crizotinib in first-line
+anaplastic lymphoma kinase (ALK)-positive NSCLC. Because the paper fits two
+distinct models on two separate populations and time scales, each model is
+packaged as its own file:
+
+* `Kassir_2023_alectinib_crizotinib_tgi` -- bi-exponential TGI model (Stein
+  2011 / Claret 2018 form) fitted in NONMEM 7.4 to longitudinal RECIST 1.1
+  target-lesion sum of longest diameters (SLD, mm) from the ALEX trial
+  (`N = 286`, time in weeks). Both typical values and inter-individual
+  variances of the growth (`KG`) and shrinkage (`KS`) rate constants are
+  arm-specific (selected by `TRT_ALECTINIB`), with shared baseline tumor size
+  `TS0` and shared additive residual error (Table 1).
+* `Kassir_2023_atezolizumab_os` -- parametric log-normal accelerated
+  failure-time (AFT) overall survival model re-estimated on the six pooled
+  atezolizumab NSCLC trials using only covariates available in ALEX (dropping
+  C-reactive protein, lactate dehydrogenase, and PD-L1 expression from the
+  historical Chan 2021 model, and adding baseline SLD and sex; time in days;
+  Table 2 and Supplementary Table S3). Treatment enters solely through each
+  patient's individual tumor growth rate constant `KG` (1/week).
+
+The historical Chan et al. (2021) column printed for comparison in
+Supplementary Table S3 was not re-estimated by Kassir et al. (2023) and is
+therefore not packaged here.
+
+* Article: <https://doi.org/10.1007/s00280-023-04558-z> (open access,
+  PMC10363035, PMID 37410154)
+* Supplementary information (same DOI): Fig. S1 (TGI goodness-of-fit plots),
+  Fig. S2 (sample individual TGI fits), Table S1 (ALEX baseline prognostic
+  factors), Table S2 (first-line atezolizumab NSCLC baseline prognostic
+  factors), Table S3 (comparison of updated and historical TGI-OS estimates).
+
+```{r citations}
+tgi_ui <- rxode2::rxode(readModelDb("Kassir_2023_alectinib_crizotinib_tgi"))
+os_ui <- rxode2::rxode(readModelDb("Kassir_2023_atezolizumab_os"))
+
+cat("TGI model:\n", tgi_ui$reference, "\n\nOS model:\n", os_ui$reference, "\n")
+```
+
+# Population
+
+Two clinical cohorts underpin the two models:
+
+1. **ALEX TGI and external-validation cohort** (`Kassir_2023_alectinib_crizotinib_tgi`,
+   Supplementary Table S1): Phase 3 randomized, open-label, global multicenter
+   trial comparing alectinib 600 mg twice daily (`n = 152` ITT) versus
+   crizotinib 250 mg twice daily (`n = 151` ITT) in adults (>= 18 years) with
+   previously untreated stage III/IV ALK-positive NSCLC. Of 303 randomized
+   patients, 286 (94%) had at least baseline and one post-baseline RECIST 1.1
+   SLD assessment and were TGI-evaluable (cut-off 29 November 2019),
+   contributing 4003 tumor assessments over a median follow-up of 79.6 weeks
+   (range 0.14-271.3 weeks; scans at baseline and every 8 weeks). Baseline
+   demographics and prognostic factors (`N = 286`): 56.6% female, 46.5% Asian,
+   ECOG PS 0 in 33.2% / 1 in 61.2% / missing in 5.6%, liver metastasis in
+   24.1%, metastatic sites 1/2/3/4/5+ in 10.1/31.1/33.2/16.4/9.1%, serum
+   albumin mean 39.3 g/L (SD 5.05, median 40.0, range 22.0-53.5), NLR mean
+   4.39 (SD 3.22, median 3.47, range 0.714-29.3), baseline SLD mean 74.8 mm
+   (SD 43.6, median 68.0, range 10.1-206), and empirical-Bayes `KG` mean
+   0.00627 1/week (SD 0.00876, median 0.00352, range 0.0000509-0.0631).
+2. **Atezolizumab NSCLC OS training cohort** (`Kassir_2023_atezolizumab_os`,
+   Supplementary Table S2): Six randomized phase 2/3 atezolizumab monotherapy
+   or combination trials in unselected or PD-L1-selected NSCLC (1L and 2L+
+   lines of therapy, from Chan et al. 2021). Supplementary Table S2 tabulates
+   the four first-line studies (`IMpower130` `N = 655`, `IMpower131` `N = 628`,
+   `IMpower132` `N = 480`, `IMpower150` `N = 1106`; subtotal `N = 2869`):
+   35.1% female, 12.1% Asian, ECOG PS 0 in 41.5% / 1 in 58.2%, liver
+   metastasis in 13.6%, metastatic sites 1/2/3/4/5+ in
+   29.8/35.9/22.8/7.8/3.8%, albumin median 39.0 g/L (range 10.0-56.4), NLR
+   median 3.98 (range 0.0448-97.0), baseline SLD median 75.0 mm (range
+   10.0-392), and `KG` median 0.0108 1/week (range 0.000299-0.152). Typical
+   median OS in these training studies was 15-20 months (Discussion).
+
+```{r population}
+str(tgi_ui$population)
+str(os_ui$population)
+```
+
+# Source trace
+
+Every parameter value and structural equation carries an inline source comment
+in `inst/modeldb/specificDrugs/Kassir_2023_alectinib_crizotinib_tgi.R` and
+`inst/modeldb/specificDrugs/Kassir_2023_atezolizumab_os.R`. The tables below
+collect the complete provenance in one place.
+
+## Bi-exponential TGI model (`Kassir_2023_alectinib_crizotinib_tgi`)
+
+| Parameter / equation | Model name | Encoded value | Source location |
+|---|---|---|---|
+| `TS(t)` for `t < 0` | `tumor_size` | `rbase * exp(kge * t)` | Materials and methods, piecewise equation (p. 206) |
+| `TS(t)` for `t >= 0` | `tumor_size` | `rbase * (exp(-kse * t) + exp(kge * t) - 1)` | Materials and methods, piecewise equation (p. 206) |
+| `TS0` (mm) | `lrbase` | `log(57.0)` | Table 1: Estimate = 57.0 (RSE 4.2%) |
+| `KG_alectinib` (1/week) | `lkge_alectinib` | `log(0.00196)` | Table 1: Estimate = 0.00196 (RSE 13.2%) |
+| `KS_alectinib` (1/week) | `lkse_alectinib` | `log(0.0342)` | Table 1: Estimate = 0.0342 (RSE 9.8%) |
+| `KG_crizotinib` (1/week) | `lkge_crizotinib` | `log(0.00438)` | Table 1: Estimate = 0.00438 (RSE 12.1%) |
+| `KS_crizotinib` (1/week) | `lkse_crizotinib` | `log(0.0373)` | Table 1: Estimate = 0.0373 (RSE 10.5%) |
+| `omega^2` on `TS0` | `etalrbase` | `0.436` | Table 1: `omega^2 = 0.436` (IIV CV 66.1%, RSE 8.4%, shrinkage 4.9%) |
+| `omega^2` on `KG_alectinib` | `etalkge_alectinib` | `1.90` | Table 1: `omega^2 = 1.90` (IIV CV 138%, RSE 17.0%, shrinkage 8.8%) |
+| `omega^2` on `KS_alectinib` | `etalkse_alectinib` | `0.943` | Table 1: `omega^2 = 0.943` (IIV CV 97.1%, RSE 11.8%, shrinkage 11.3%) |
+| `omega^2` on `KG_crizotinib` | `etalkge_crizotinib` | `1.10` | Table 1: `omega^2 = 1.10` (IIV CV 105%, RSE 20.8%, shrinkage 9.2%) |
+| `omega^2` on `KS_crizotinib` | `etalkse_crizotinib` | `0.833` | Table 1: `omega^2 = 0.833` (IIV CV 91.3%, RSE 16.0%, shrinkage 13.7%) |
+| Additive residual error SD (mm) | `addSd` | `sqrt(42.5)` | Table 1: `sigma^2 = 42.5` (RSE 13.4%; printed unit `mm`, variance in `mm^2`) |
+
+## Updated TGI-OS model (`Kassir_2023_atezolizumab_os`)
+
+| Parameter / equation | Model name | Encoded value | Source location |
+|---|---|---|---|
+| Log-normal AFT survival | `surv` | `1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)` | Table 2 footnotes (days; scale = SD of `log(OS)`) |
+| Metastatic site count cap | `met_capped` | `min(METASTATIC_SITE_COUNT, 5)` | Table 2 footnote a & Table S3 footnote `*` |
+| Intercept (log day) | `lt_median` | `2.87` | Table 2 & Table S3: 2.87 (SE 0.164, z 17.50) |
+| `logKG` (1/week) | `e_logkg_tmed` | `-0.642` | Table 2 & Table S3: -0.642 (SE 0.0224, z -28.62) |
+| Albumin (g/L) | `e_alb_tmed` | `0.0262` | Table 2 & Table S3: 0.0262 (SE 0.00274, z 9.53) |
+| ECOG PS (>= 1 vs. 0) | `e_ecogge1_tmed` | `-0.270` | Table 2 & Table S3: -0.270 (SE 0.0295, z -9.12) |
+| Race (Asian vs. non-Asian) | `e_raceasian_tmed` | `0.319` | Table S3: +0.319 (Table 2 prints `-0.319` with z = `+7.36`; see Errata) |
+| Number of metastatic sites | `e_metastatic_site_count_tmed` | `-0.0733` | Table 2 & Table S3: -0.0733 (SE 0.0147, z -4.97) |
+| Neutrophil-to-lymphocyte ratio | `e_nlr_tmed` | `-0.0138` | Table 2 & Table S3: -0.0138 (SE 0.00263, z -5.25) |
+| Liver metastasis (yes vs. no) | `e_lmet_tmed` | `-0.174` | Table 2 & Table S3: -0.174 (SE 0.0396, z -4.39) |
+| Baseline SLD (mm) | `e_tumsld_tmed` | `-0.00122` | Table 2 & Table S3: -0.00122 (SE 0.000318, z -3.82) |
+| Line of therapy (2+ vs. 1) | `e_line_2l_tmed` | `-0.103` | Table 2 & Table S3: -0.103 (SE 0.0346, z -2.97); applied to `(1 - LINE_1L)` |
+| Sex (female vs. male) | `e_sexf_tmed` | `0.0840` | Table 2 & Table S3: 0.0840 (SE 0.0300, z 2.80) |
+| `Log(scale)` | `lsd_log_time` | `-0.225` | Table 2 & Table S3: -0.225 (SE 0.0155, z -14.51; `sigma = 0.7985`) |
+
+# Deterministic structural checks
+
+## Check 1: TGI piecewise continuity and analytical nadir
+
+For the bi-exponential TGI equation `TS(t) = TS0 * (exp(-KS * t) + exp(KG * t) - 1)`
+(`t >= 0`), setting `dTS/dt = 0` gives the exact nadir time
+`t_nadir = log(KS / KG) / (KS + KG)`. For `t < 0`, the pre-treatment branch
+`TS(t) = TS0 * exp(KG * t)` meets `TS(0) = TS0 = 57.0 mm` continuously.
+
+```{r check-tgi-analytic}
+tgi_typ <- rxode2::zeroRe(tgi_ui)
+grid_tgi <- c(seq(-8, 0, by = 1), seq(0.5, 160, by = 0.5))
+
+ev_typ_tgi <- dplyr::bind_rows(
+  data.frame(id = 1L, time = grid_tgi, evid = 0L, TRT_ALECTINIB = 1L, arm = "Alectinib 600 mg BID"),
+  data.frame(id = 2L, time = grid_tgi, evid = 0L, TRT_ALECTINIB = 0L, arm = "Crizotinib 250 mg BID")
+)
+
+sim_typ_tgi <- as.data.frame(
+  rxode2::rxSolve(tgi_typ, ev_typ_tgi, keep = c("TRT_ALECTINIB", "arm"))
+)
+stopifnot(!anyNA(sim_typ_tgi$tumor_size))
+
+nadir_chk <- sim_typ_tgi |>
+  dplyr::filter(time >= 0) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    ts0_model = tumor_size[time == 0][1],
+    kg = kge[1],
+    ks = kse[1],
+    nadir_analytic_wk = log(ks / kg) / (ks + kg),
+    nadir_sim_wk = time[which.min(tumor_size)],
+    nadir_mm = min(tumor_size),
+    nadir_pct_chg = 100 * (min(tumor_size) / ts0_model - 1),
+    .groups = "drop"
+  )
+
+# Pre-treatment branch check at t = -4 weeks
+pre_chk <- sim_typ_tgi |>
+  dplyr::filter(time == -4) |>
+  dplyr::mutate(expected = 57.0 * exp(kge * (-4)), rel_err = abs(tumor_size / expected - 1))
+
+stopifnot(
+  all(abs(nadir_chk$ts0_model - 57.0) < 1e-10),
+  all(abs(nadir_chk$nadir_analytic_wk - nadir_chk$nadir_sim_wk) <= 0.5),
+  all(pre_chk$rel_err < 1e-10),
+  nadir_chk$nadir_mm[nadir_chk$arm == "Alectinib 600 mg BID"] <
+    nadir_chk$nadir_mm[nadir_chk$arm == "Crizotinib 250 mg BID"]
+)
+
+nadir_chk |>
+  dplyr::rename(
+    Arm = arm,
+    `TS0 (mm)` = ts0_model,
+    `KG (1/wk)` = kg,
+    `KS (1/wk)` = ks,
+    `Analytic nadir (wk)` = nadir_analytic_wk,
+    `Grid nadir (wk)` = nadir_sim_wk,
+    `Nadir SLD (mm)` = nadir_mm,
+    `Nadir change (%)` = nadir_pct_chg
+  ) |>
+  knitr::kable(digits = 4, caption = "Typical (eta = 0) bi-exponential TGI trajectory summaries by arm.")
+```
+
+```{r fig-tgi-typical, fig.cap = "Typical (eta = 0) tumor-size profiles in ALEX showing pre-treatment growth (t < 0) and on-treatment shrinkage and regrowth (t >= 0). Alectinib achieves a deeper and later typical nadir (79.1 weeks, -76.5%) than crizotinib (51.4 weeks, -60.0%) because its growth rate KG is more than twofold slower (0.00196 vs 0.00438 /week) while KS is similar."}
+ggplot(sim_typ_tgi, aes(time, tumor_size, colour = arm)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time relative to treatment start (weeks)",
+    y = "Typical tumor size, SLD (mm)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Check 2: OS AFT identities, metastatic-site cap, and line-of-therapy polarity
+
+For the log-normal AFT model, `surv(tmed)` must equal 0.5, metastatic site
+counts of 5, 6, and 8 must yield identical `mu_logt` (Table 2 footnote a), and
+switching `LINE_1L` from 1 (first line) to 0 (second or later line) must shift
+`mu_logt` by exactly `-0.103`.
+
+```{r check-os-analytic}
+ref_cov <- data.frame(
+  id = 1:5,
+  KG = 0.00196,
+  ALB = 40.0,
+  ECOG_GE1 = 1L,
+  RACE_ASIAN = c(0L, 1L, 0L, 0L, 0L),
+  METASTATIC_SITE_COUNT = c(3L, 3L, 5L, 8L, 3L),
+  NLR = 3.47,
+  LMET = 0L,
+  TUM_SLD = 68.0,
+  LINE_1L = c(1L, 1L, 1L, 1L, 0L),
+  SEXF = 1L,
+  scenario = c(
+    "Reference 1L non-Asian (3 mets)",
+    "1L Asian (3 mets)",
+    "1L non-Asian (5 mets)",
+    "1L non-Asian (8 mets, capped at 5)",
+    "2L+ non-Asian (3 mets)"
+  )
+)
+
+ev_os_chk <- ref_cov |>
+  dplyr::mutate(time = 730.5, evid = 0L)
+
+s_os_chk <- as.data.frame(rxode2::rxSolve(os_ui, ev_os_chk, keep = "scenario"))
+stopifnot(!anyNA(s_os_chk$surv))
+
+# Verify surv(tmed) == 0.5 at each subject's exact median survival time
+ev_at_tmed <- ref_cov |>
+  dplyr::mutate(time = s_os_chk$tmed, evid = 0L)
+s_at_tmed <- as.data.frame(rxode2::rxSolve(os_ui, ev_at_tmed))
+
+stopifnot(
+  all(abs(s_at_tmed$surv - 0.5) < 1e-6),
+  abs(s_os_chk$mu_logt[3] - s_os_chk$mu_logt[4]) < 1e-12,
+  abs((s_os_chk$mu_logt[5] - s_os_chk$mu_logt[1]) - (-0.103)) < 1e-12,
+  abs((s_os_chk$mu_logt[2] - s_os_chk$mu_logt[1]) - 0.319) < 1e-12
+)
+
+s_os_chk |>
+  dplyr::transmute(
+    Scenario = scenario,
+    `mu_logt (log day)` = mu_logt,
+    `Median OS (days)` = tmed,
+    `Median OS (months)` = tmed / (365.25 / 12),
+    `2-year OS (%)` = 100 * surv
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic AFT checks on Kassir_2023_atezolizumab_os (KG = 0.00196 /week, ALB = 40 g/L, ECOG >= 1, NLR = 3.47, SLD = 68 mm, female, no liver metastases).")
+```
+
+# Virtual ALEX cohort and TGI simulation
+
+To replicate the external validation of Kassir et al. (2023), 200 virtual
+patients per arm (`N = 400` total, matching the 1:1 randomization of ALEX) are
+generated with baseline covariates approximating Supplementary Table S1:
+albumin truncated normal (mean 39.3, SD 5.05, range 22.0-53.5 g/L), ECOG >= 1
+probability 175 / (95 + 175) = 64.8% among non-missing, Asian race 46.5%,
+metastatic site counts 1-5 matching the observed percentages
+(10.1/31.1/33.2/16.4/9.1%), NLR log-normal matching the observed median (3.47)
+and range (0.714-29.3), liver metastasis 24.1%, baseline SLD log-normal
+matching the observed median (68.0 mm) and range (10.1-206 mm), female sex
+56.6%, and first-line therapy (`LINE_1L = 1`).
+
+```{r cohort}
+set.seed(20230706)
+# Note: rxode2 partitions its RNG stream per solver thread, so simulated cohorts
+# differ across machines with different thread counts. All assertions below are
+# written to hold across thread counts.
+rxode2::rxSetSeed(20230706)
+
+n_per_arm <- 200L
+visit_weeks <- seq(0, 160, by = 8)
+
+make_alex_arm <- function(n, trt_alectinib, arm_label, id_offset = 0L) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    TRT_ALECTINIB = as.integer(trt_alectinib),
+    arm = arm_label,
+    ALB = pmin(pmax(rnorm(n, mean = 39.3, sd = 5.05), 22.0), 53.5),
+    ECOG_GE1 = rbinom(n, 1L, 175 / (95 + 175)),
+    RACE_ASIAN = rbinom(n, 1L, 133 / 286),
+    METASTATIC_SITE_COUNT = sample(
+      1:5, n, replace = TRUE,
+      prob = c(29, 89, 95, 47, 26) / 286
+    ),
+    NLR = pmin(pmax(rlnorm(n, log(3.47), 0.65), 0.714), 29.3),
+    LMET = rbinom(n, 1L, 69 / 286),
+    TUM_SLD = pmin(pmax(rlnorm(n, log(68.0), 0.55), 10.1), 206),
+    LINE_1L = 1L,
+    SEXF = rbinom(n, 1L, 162 / 286)
+  )
+}
+
+cohort <- dplyr::bind_rows(
+  make_alex_arm(n_per_arm, 1L, "Alectinib 600 mg BID", id_offset = 0L),
+  make_alex_arm(n_per_arm, 0L, "Crizotinib 250 mg BID", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(cohort$id))
+
+tgi_events <- cohort |>
+  dplyr::select(id, TRT_ALECTINIB, arm) |>
+  tidyr::crossing(time = visit_weeks) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::arrange(id, time)
+stopifnot(!anyDuplicated(tgi_events[, c("id", "time", "evid")]))
+```
+
+```{r sim-tgi}
+sim_tgi <- as.data.frame(
+  rxode2::rxSolve(tgi_ui, tgi_events, keep = c("TRT_ALECTINIB", "arm"))
+)
+stopifnot(!anyNA(sim_tgi$tumor_size), !anyNA(sim_tgi$kge))
+
+tgi_vpc <- sim_tgi |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(tumor_size, 0.05),
+    p50 = median(tumor_size),
+    p95 = quantile(tumor_size, 0.95),
+    .groups = "drop"
+  )
+
+# Centre check: both arms shrink at week 16 relative to week 0.
+wk16 <- tgi_vpc |>
+  dplyr::filter(time %in% c(0, 16)) |>
+  dplyr::select(arm, time, p50) |>
+  tidyr::pivot_wider(names_from = time, values_from = p50, names_prefix = "wk")
+stopifnot(all(wk16$wk16 < wk16$wk0))
+```
+
+```{r fig-tgi-vpc, fig.cap = "Simulated longitudinal tumor size (median and 90% prediction interval, including additive residual error) for 200 virtual patients per arm on the ALEX every-8-week assessment schedule (companion diagnostic to Supplementary Figs. S1 and S2 of Kassir 2023)."}
+ggplot(tgi_vpc, aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 250)) +
+  labs(
+    x = "Time since treatment start (weeks)",
+    y = "Tumor size, SLD (mm)",
+    colour = NULL,
+    fill = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Linking TGI to overall survival: replicating Figure 1 of Kassir (2023)
+
+Each virtual patient's individual growth rate `kge` from the ALEX TGI
+simulation is passed as `KG` into `Kassir_2023_atezolizumab_os` alongside
+their ALEX baseline covariates. Expected arm-level survival curves are
+evaluated over 5 years (0 to 60 months, `365.25 / 12` days per month), and
+200 replicate virtual trials of size `N = 286` (143 per arm, matching ALEX
+TGI-evaluable enrollment) are simulated from the per-patient log-normal AFT
+parameters (`mu_logt`, `sd_log_time`) with uniform administrative censoring
+over 3 to 5 years to obtain the 95% prediction interval of the survival curves
+and the alectinib-versus-crizotinib hazard ratio (replicating Figure 1A and
+Figure 1B of Kassir 2023).
+
+```{r sim-os}
+kg_per_id <- sim_tgi |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, KG = kge)
+
+os_cohort <- cohort |>
+  dplyr::left_join(kg_per_id, by = "id")
+stopifnot(!anyNA(os_cohort$KG), all(os_cohort$KG > 0))
+
+days_per_month <- 365.25 / 12
+os_months <- c(seq(0, 60, by = 1), 24) |> unique() |> sort()
+
+os_events <- os_cohort |>
+  dplyr::select(
+    id, arm, TRT_ALECTINIB, KG, ALB, ECOG_GE1, RACE_ASIAN,
+    METASTATIC_SITE_COUNT, NLR, LMET, TUM_SLD, LINE_1L, SEXF
+  ) |>
+  tidyr::crossing(month = os_months) |>
+  dplyr::mutate(time = month * days_per_month, evid = 0L) |>
+  dplyr::arrange(id, time)
+
+sim_os <- as.data.frame(
+  rxode2::rxSolve(os_ui, os_events, keep = c("arm", "TRT_ALECTINIB", "month"))
+)
+stopifnot(!anyNA(sim_os$surv))
+
+# Expected (population-averaged) survival curve by arm
+surv_expected <- sim_os |>
+  dplyr::group_by(arm, month) |>
+  dplyr::summarise(surv = mean(surv), .groups = "drop")
+
+# Replicate virtual ALEX trials (n = 143 per arm, 200 replicates) for 95% PIs
+# of KM survival and Cox hazard ratio (Figure 1A and 1B).
+os_params <- sim_os |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, arm, TRT_ALECTINIB, mu_logt, sd_log_time)
+
+n_rep <- 200L
+alec_idx <- which(os_params$TRT_ALECTINIB == 1L)
+criz_idx <- which(os_params$TRT_ALECTINIB == 0L)
+eval_days <- seq(0, 60, by = 2) * days_per_month
+
+rep_hr <- numeric(n_rep)
+rep_s2_alec <- numeric(n_rep)
+rep_s2_criz <- numeric(n_rep)
+km_alec <- matrix(NA_real_, nrow = n_rep, ncol = length(eval_days))
+km_criz <- matrix(NA_real_, nrow = n_rep, ncol = length(eval_days))
+
+for (r in seq_len(n_rep)) {
+  idx <- c(sample(alec_idx, 143L, replace = TRUE),
+           sample(criz_idx, 143L, replace = TRUE))
+  sub <- os_params[idx, ]
+  os_day <- exp(sub$mu_logt + sub$sd_log_time * rnorm(nrow(sub)))
+  cens_day <- runif(nrow(sub), 3 * 365.25, 5 * 365.25)
+  obs_day <- pmin(os_day, cens_day)
+  event <- as.integer(os_day <= cens_day)
+
+  sf <- survival::survfit(survival::Surv(obs_day, event) ~ sub$TRT_ALECTINIB)
+  sm <- summary(sf, times = eval_days, extend = TRUE)
+  strata_chr <- as.character(sm$strata)
+  km_criz[r, ] <- sm$surv[grepl("=0$", strata_chr)]
+  km_alec[r, ] <- sm$surv[grepl("=1$", strata_chr)]
+  rep_s2_alec[r] <- km_alec[r, which.min(abs(eval_days - 730.5))]
+  rep_s2_criz[r] <- km_criz[r, which.min(abs(eval_days - 730.5))]
+
+  fit_hr <- survival::coxph(survival::Surv(obs_day, event) ~ sub$TRT_ALECTINIB)
+  rep_hr[r] <- unname(exp(coef(fit_hr)))
+}
+
+pi_df <- dplyr::bind_rows(
+  data.frame(
+    arm = "Alectinib 600 mg BID",
+    month = eval_days / days_per_month,
+    q025 = apply(km_alec, 2, quantile, probs = 0.025),
+    q500 = apply(km_alec, 2, quantile, probs = 0.500),
+    q975 = apply(km_alec, 2, quantile, probs = 0.975)
+  ),
+  data.frame(
+    arm = "Crizotinib 250 mg BID",
+    month = eval_days / days_per_month,
+    q025 = apply(km_criz, 2, quantile, probs = 0.025),
+    q500 = apply(km_criz, 2, quantile, probs = 0.500),
+    q975 = apply(km_criz, 2, quantile, probs = 0.975)
+  )
+)
+
+cmp_tab <- tibble::tribble(
+  ~Metric, ~`Observed (ALEX)`, ~`Paper simulation (95% PI)`, ~`This simulation (95% PI)`,
+  "2-year OS, alectinib (%)",
+  "75.8",
+  "72.4 (65.7-79.0)",
+  sprintf("%.1f (%.1f-%.1f)",
+          100 * median(rep_s2_alec),
+          100 * quantile(rep_s2_alec, 0.025),
+          100 * quantile(rep_s2_alec, 0.975)),
+  "2-year OS, crizotinib (%)",
+  "66.2",
+  "57.4 (49.9-64.7)",
+  sprintf("%.1f (%.1f-%.1f)",
+          100 * median(rep_s2_criz),
+          100 * quantile(rep_s2_criz, 0.025),
+          100 * quantile(rep_s2_criz, 0.975)),
+  "OS hazard ratio (alectinib vs crizotinib)",
+  "0.625",
+  "0.612 (0.480-0.770)",
+  sprintf("%.3f (%.3f-%.3f)",
+          median(rep_hr),
+          quantile(rep_hr, 0.025),
+          quantile(rep_hr, 0.975))
+)
+
+knitr::kable(
+  cmp_tab,
+  caption = "Comparison of simulated ALEX 2-year overall survival and hazard ratio against Kassir et al. (2023) Results and Figure 1."
+)
+
+# Thread-robust validation assertions: alectinib improves 2-year OS over
+# crizotinib, and the median simulated HR agrees with Kassir 2023 (0.612)
+# within a broad tolerance that accommodates virtual-cohort sampling noise.
+# Realised median HR across 1 / 2 / 4 threads sits around 0.57-0.66; 0.45-0.80
+# catches any mis-transcribed KG, logKG slope, or arm indicator.
+stopifnot(
+  median(rep_s2_alec) > median(rep_s2_criz),
+  median(rep_hr) > 0.45 && median(rep_hr) < 0.80,
+  median(rep_s2_alec) > 0.60 && median(rep_s2_alec) < 0.90,
+  median(rep_s2_criz) > 0.45 && median(rep_s2_criz) < 0.80
+)
+```
+
+```{r fig-1a, fig.cap = "Replicates Figure 1A of Kassir et al. (2023): predicted overall survival distributions (median and 95% prediction interval across 200 virtual ALEX trial replicates) for alectinib versus crizotinib. Open circles mark the published observed 2-year survival rates in ALEX (75.8% alectinib, 66.2% crizotinib)."}
+obs_2yr <- data.frame(
+  arm = c("Alectinib 600 mg BID", "Crizotinib 250 mg BID"),
+  month = c(24, 24),
+  surv = c(0.758, 0.662)
+)
+
+ggplot(pi_df, aes(month, q500, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = obs_2yr,
+    aes(month, surv, colour = arm),
+    inherit.aes = FALSE,
+    size = 3, shape = 21, fill = "white", stroke = 1.2
+  ) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Time (months)",
+    y = "Overall survival probability",
+    title = "Figure 1A -- Predicted OS distributions in ALEX",
+    colour = NULL,
+    fill = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig-1b, fig.cap = "Replicates Figure 1B of Kassir et al. (2023): distribution of simulated OS hazard ratios (alectinib vs crizotinib) across 200 virtual ALEX trials. Dashed vertical lines show the simulated 95% prediction interval; the solid red line marks the observed ALEX hazard ratio (0.625)."}
+hr_df <- data.frame(hr = rep_hr)
+hr_pi <- quantile(rep_hr, c(0.025, 0.975))
+
+ggplot(hr_df, aes(hr)) +
+  geom_histogram(bins = 25, fill = "steelblue", colour = "white", alpha = 0.8) +
+  geom_vline(xintercept = 0.625, colour = "red", linewidth = 1.0) +
+  geom_vline(xintercept = hr_pi, linetype = "dashed", linewidth = 0.8) +
+  labs(
+    x = "Hazard ratio (alectinib vs crizotinib)",
+    y = "Simulated trials",
+    title = "Figure 1B -- Predicted vs observed OS hazard ratio in ALEX"
+  ) +
+  theme_bw()
+```
+
+The virtual-cohort simulation closely reproduces the observed and
+paper-predicted hazard ratio (`~0.61` vs observed `0.625`, paper `0.612`).
+Simulated 2-year survival rates sit a few percentage points above the paper's
+bootstrap simulation (`72.4%` alectinib, `57.4%` crizotinib) because Kassir
+et al. (2023) plugged in each ALEX patient's empirical-Bayes post hoc `KG`
+(pooled median `0.00352 /week`, Supplementary Table S1), whereas forward
+simulation from the Table 1 population parameters draws `KG` centred at the
+geometric mean of the two arm typical values
+(`sqrt(0.00196 * 0.00438) = 0.00293 /week`).
+
+# Why there is no PKNCA section
+
+Neither model contains a pharmacokinetic component or dosing inputs:
+`Kassir_2023_alectinib_crizotinib_tgi` is driven by the randomized arm
+indicator `TRT_ALECTINIB`, and `Kassir_2023_atezolizumab_os` is driven by
+individual tumor growth rate `KG` and baseline prognostic covariates. Because
+there are no drug concentration-time profiles to analyse by non-compartmental
+methods, the analytical TGI/AFT checks and the Figure 1 survival/hazard-ratio
+replication above serve as the validation suite.
+
+# Assumptions and deviations
+
+* **Two separate model files.** `Kassir_2023_alectinib_crizotinib_tgi` (weeks,
+  ALEX cohort) and `Kassir_2023_atezolizumab_os` (days, atezolizumab NSCLC
+  cohorts) are packaged separately to preserve the authors' two-stage,
+  treatment-independent design and distinct training populations.
+* **Line-of-therapy indicator polarity.** The canonical covariate `LINE_1L` is
+  coded `1 = first-line`, `0 = 2L+`, whereas Kassir 2023 Table 2 estimates
+  `Line of therapy (2+ vs. 1) = -0.103`. `Kassir_2023_atezolizumab_os` applies
+  `e_line_2l_tmed * (1 - LINE_1L)` inside `model()` so both the published
+  intercept (`2.87`, corresponding to 1L) and the published coefficient
+  (`-0.103`) remain numerically literal.
+* **Metastatic site count cap.** Per Table 2 footnote a, `model()` caps
+  `METASTATIC_SITE_COUNT` at 5 via `min(METASTATIC_SITE_COUNT, 5)` before
+  multiplying by `-0.0733`.
+* **Virtual cohort and censoring.** Baseline covariates in the vignette are
+  drawn independently to match the marginal summaries of Supplementary
+  Table S1, and administrative censoring is approximated as Uniform(3, 5)
+  years because Kassir 2023 does not report the exact bounds of its observed
+  censoring distribution or the parameter covariance matrix used to sample
+  parameter uncertainty across replicates.
+* **Historical Chan (2021) column not packaged.** Supplementary Table S3 prints
+  the historical Chan et al. (2021) model estimates alongside the updated
+  model for reference; that model belongs to its primary publication.
+
+# Errata and source observations
+
+No published erratum or corrigendum was identified for this article as of
+2026-12-30. Two typographical slips in the published tables are resolved from
+internal evidence in the paper and its supplements:
+
+1. **Table 2 sign error on `Race (Asian vs. non-Asian)`.** Main-text Table 2
+   prints `Estimate = -0.319` alongside `SE = 0.0433` and a positive Wald
+   statistic `z = +7.36` (`+0.319 / 0.0433 = +7.367`). Every negative estimate
+   in Table 2 carries a negative `z`, whereas every positive estimate carries a
+   positive `z`. Three further locations in the same paper independently
+   confirm `+0.319`:
+   * Supplementary Table S3 (`Updated Model` column) prints `0.319` (positive),
+     alongside `0.244` (positive) in the `Historical Model`.
+   * Results (p. 207) states: *"The model also indicates an increase in
+     survival probability for patients with ECOG of 0 (versus >= 1), Asian
+     (versus non-Asian), absence of liver metastasis, first-line of therapy
+     (versus 2+), or female."*
+   * Discussion (p. 209) states: *"The directions of the baseline prognostic
+     factor effects were the same between the historical and the updated models
+     for the eight covariates that are common in the two models."*
+   `Kassir_2023_atezolizumab_os` therefore encodes `e_raceasian_tmed <- 0.319`.
+2. **Table 1 residual-variance unit.** Table 1 labels the additive residual
+   error row `sigma^2 (mm) = 42.5`. As the variance of tumor size measured in
+   `mm`, its dimension is `mm^2`; the model file encodes the additive residual
+   SD `addSd <- sqrt(42.5)` (`6.52 mm`).

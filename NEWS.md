@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tsukada 2023 ulotaront and moxifloxacin concentration-QTc models ([doi:10.1111/cts.13512](https://doi.org/10.1111/cts.13512)) — adults with schizophrenia in a single-dose thorough-QT crossover study.
+- Add Kassir 2023 NSCLC tumor growth inhibition and overall survival models (`Kassir_2023_alectinib_crizotinib_tgi` and `Kassir_2023_atezolizumab_os`, [Cancer Chemother Pharmacol 2023;92(3):205-210](https://doi.org/10.1007/s00280-023-04558-z)) -- bi-exponential TGI model fitted to first-line ALK-positive NSCLC patients in the phase 3 ALEX trial (alectinib vs crizotinib, N = 286) and updated log-normal AFT overall survival model re-estimated across six phase 2/3 atezolizumab NSCLC trials, promoting `TRT_ALECTINIB`, `METASTATIC_SITE_COUNT`, and `KG` to general scope.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
