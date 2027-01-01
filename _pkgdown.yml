@@ -570,6 +570,8 @@ navbar:
         href: articles/Matar_2013_amikacin.html
       - text: "Amikacin (Matcha 2025)"
         href: articles/Matcha_2025_amikacin.html
+      - text: "Amikacin (Meigel 2026)"
+        href: articles/Meigel_2026_aminoglycoside_gfr_maturation.html
       - text: "Amikacin (Pressiat 2022)"
         href: articles/Pressiat_2022_amikacin.html
       - text: "Amikacin (Rubino 2021)"
@@ -6792,6 +6794,8 @@ navbar:
         href: articles/LlanosPaez_2020_gentamicin.html
       - text: "Gentamicin (MedellinGaribay 2015)"
         href: articles/MedellinGaribay_2015_gentamicin.html
+      - text: "Gentamicin (Meigel 2026)"
+        href: articles/Meigel_2026_aminoglycoside_gfr_maturation.html
       - text: "Gentamicin (Mohamed 2012)"
         href: articles/Mohamed_2012_gentamicin.html
       - text: "Gentamicin (Pai 2023)"
@@ -15432,6 +15436,8 @@ navbar:
         href: articles/Lee_2023_aminoglycosides.html
       - text: "Tobramycin (Livio 2014)"
         href: articles/Livio_2014_tobramycin.html
+      - text: "Tobramycin (Meigel 2026)"
+        href: articles/Meigel_2026_aminoglycoside_gfr_maturation.html
       - text: "Tobramycin (Pai 2023)"
         href: articles/Pai_2023_aminoglycosides.html
       - text: "Tobramycin (Smit 2019)"
@@ -20521,6 +20527,7 @@ articles:
   - articles/Mehta_2024_brain_pbpk
   - articles/Mehta_2025_burosumab
   - articles/Meid_2024_spironolactone_qsp
+  - articles/Meigel_2026_aminoglycoside_gfr_maturation
   - articles/Meister_2019_tribendimidine
   - articles/Melander_2025_cetirizine
   - articles/Melhem_2018_g_csf

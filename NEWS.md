@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2026 cabamiquine + pyronaridine ([doi:10.1002/bdr2.70105](https://doi.org/10.1002/bdr2.70105)) — pregnant-rat toxicokinetics and a zebrafish-embryo exposure-toxicity model for developmental safety of the antimalarial combination.
+- Add Meigel 2026 gentamicin, amikacin and tobramycin ([doi:10.1007/s00467-026-07420-5](https://doi.org/10.1007/s00467-026-07420-5)) — in silico term-born pediatric aminoglycoside PK models with GFR-maturation-driven clearance.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
