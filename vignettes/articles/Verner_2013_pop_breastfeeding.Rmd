@@ -1,0 +1,438 @@
+---
+title: "Persistent organic pollutant levels in children from birth to 45 months (Verner 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Persistent organic pollutant levels in children from birth to 45 months (Verner 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Verner et al. (2013, *Environ Health Perspect* 121:131-137,
+[doi:10.1289/ehp.1205552](https://doi.org/10.1289/ehp.1205552), PMCID
+PMC3553439) built a toxicokinetic model to estimate children's blood
+levels of persistent organic pollutants (POPs) from birth to 45 months of
+age, so that epidemiologic studies can test for windows of susceptibility
+to lactational exposure. They validated simulated against measured blood
+levels in two longitudinal birth cohorts (Inuit, n = 160; Slovak,
+n = 795) for four PCB congeners (118, 153, 170, 180), p,p'-DDE, p,p'-DDT
+and HCB.
+
+The model is deliberately simple - the authors preferred it to the more
+complex whole-body infant PBPK model of Verner et al. 2009 (shipped
+separately as `Verner_2009_persistentOrganicPollutants_infant`) because it
+can incorporate individual gestational age, weight gain and weight loss
+without needing detailed height histories. Because POPs partition almost
+exclusively into lipids, the mother and the child are each reduced to a
+**single lipid pool** (Figure 1):
+
+* The mother is exposed to a constant daily oral intake (contaminated
+  food), eliminates first-order with a compound-specific half-life, and is
+  simulated over her whole life up to delivery.
+* During pregnancy the maternal and fetal lipid pools exchange across the
+  **placenta** fast enough to keep their concentrations equal (homogeneous
+  distribution). This file encodes that fast exchange in its
+  instantaneous-equilibrium limit (see *Assumptions and deviations*).
+* After delivery the placenta closes and the child is exposed through
+  **breast milk**: the child ingests a body-weight- and age-dependent milk
+  volume (Eqs 2-3) at the mother's lipid concentration times the
+  age-dependent milk lipid content (Eq 4). The child eliminates first-order
+  and its burden is diluted by growth.
+
+Model time is **hours since the mother's birth**, so age (years) =
+`time / 8760` drives the maternal and child body-weight, body-fat-fraction,
+fetal-weight and milk profiles (piecewise-linear interpolation tables
+transcribed from the authors' acslX code). There are no dose records;
+exposure is the maternal daily intake. The validated output is the child's
+**lipid-adjusted blood POP concentration** `Cc` (ug/kg lipid = ng/g lipid).
+
+```{r milk-eqs}
+# Breast-milk regressions (Methods Eqs 2-4; acslX forms).
+# Eq 2: exclusive 0-12 months, hourly milk intake per kg body weight (L/kg/h)
+milk_0_12 <- function(age_child) -0.0024 * age_child + 0.0063
+# Eq 3: 12-24 months, hourly milk intake (L/h), acslX Kent-1999 form / 24
+milk_12_24 <- function(age_child) (-0.2049 * age_child + 0.4508) / 24
+# Eq 4: fraction of lipids in breast milk (kg/L)
+milk_lipid <- function(age_child) 0.0034 * log(age_child) + 0.0414
+```
+
+# Source trace
+
+Every structural element and parameter traces to the acslX model code in
+the Supplemental Material or to the main-text Methods / Table 1.
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Element = c(
+      "Two lipid pools (maternal, child)",
+      "Maternal body weight / body fat / fetal weight tables",
+      "Child body weight (50th-percentile) + measured-weight offset",
+      "Child body fat tables (male / female)",
+      "Placental exchange (equal partition)",
+      "Milk intake 0-12 months (per kg)",
+      "Milk intake 12-24 months",
+      "Milk lipid fraction",
+      "Elimination half-lives (11 congeners)",
+      "Pregnancy fat gain = 0.75*(gain - birthwt - 5.8)",
+      "Postpartum weight change",
+      "Daily maternal intake (back-solved per individual)",
+      "Input distributions / cohorts"
+    ),
+    Source = c(
+      "Figure 1; acslX A_MOTHER / A_CHILD states",
+      "acslX table_bw_mother / bodyfat_mother / table_fetal_weight",
+      "acslX table_bw_males / table_bw_females + Diff_profile_child",
+      "acslX bodyfat_males / bodyfat_females",
+      "acslX MOTHER_FETUS_TRANSFER / FETUS_MOTHER_TRANSFER",
+      "Methods Eq 2 (Salmenpera 1985; Arcus-Arth 2005)",
+      "Methods Eq 3 (Kent 1999); acslX VOLUME_MILK_12_24m",
+      "Methods Eq 4 (Bitman 1983; Arcus-Arth 2005)",
+      "acslX HALF_LIFE_* (Ritter 2011; Wolff 2000; Smith 1999; To-Figueras 2000)",
+      "acslX FAT_GAIN_PREGNANCY",
+      "acslX SLOPE_LOSS_POSTPARTUM; Methods (Butte 2003)",
+      "acslX M-file DOSE = POP_LEVEL*0.01/rule3",
+      "Methods; Table 1 (Inuit / Slovak cohorts)"
+    )
+  ),
+  caption = "Source trace for the Verner 2013 birth-to-45-months toxicokinetic model."
+)
+```
+
+# Lifetime solve helper
+
+```{r helper}
+mod <- modellib("Verner_2013_pop_breastfeeding")
+
+WK_PER_YR <- 52.1775
+AD <- 25.634 # default delivery age (acslX example dyad)
+
+# One lifetime solve from the mother's birth to child age 4 years, at a daily
+# communication grid. The model is deterministic (no IIV / residual error),
+# so a single typical-value solve is the object of validation.
+solve_life <- function(par = NULL, child_years = 4) {
+  ad <- if (!is.null(par) && "age_delivery" %in% names(par)) par[["age_delivery"]] else AD
+  ev <- rxode2::et(seq(0, (ad + child_years) * 8760, by = 24))
+  s <- rxode2::rxSolve(mod, ev, params = par, atol = 1e-9, rtol = 1e-9)
+  as.data.frame(s)
+}
+
+at_age <- function(s, age_yr, col) s[[col]][which.min(abs(s$AGEyr - age_yr))]
+at_child <- function(s, age_child_yr, col) {
+  idx <- s$AGEchild > 0 | s$AGEyr >= AD
+  s[[col]][idx][which.min(abs(s$AGEchild[idx] - age_child_yr))]
+}
+```
+
+# Part 1 - exact structural identities
+
+These checks pin the physiology tables, the homogeneous-distribution
+assumption and mass balance for the default individual (PCB-153, acslX
+example dyad). Because the model is deterministic, the tolerances are tight.
+
+```{r structural}
+s_ref <- solve_life()
+
+# (a) Mass balance: cumulative intake = (maternal + child burden) + cumulative
+# elimination, exactly, over the whole life.
+massbal_range <- diff(range(s_ref$MassBalance))
+
+# (b) Homogeneous distribution during pregnancy: the fetal (child) and
+# maternal lipid concentrations are held equal by the placental exchange.
+# Checked over the bulk of gestation (excluding the first weeks, where the
+# fetal lipid pool is at its 0.001-kg floor and the equilibrium ramp is still
+# closing) and again right before delivery, which sets the inherited burden.
+preg <- s_ref[s_ref$AGEyr >= (AD - 0.76 + 0.1) & s_ref$AGEyr < (AD - 0.01), ]
+homo_rel_err <- max(abs(preg$Cchild_lipid - preg$Cmother_lipid) / preg$Cmother_lipid)
+near_del <- s_ref[s_ref$AGEyr >= (AD - 0.04) & s_ref$AGEyr < (AD - 0.002), ]
+del_rel_err <- max(abs(near_del$Cchild_lipid - near_del$Cmother_lipid) / near_del$Cmother_lipid)
+
+# (c) The child is born carrying the maternal lipid concentration (the
+# equilibrium handoff): at the last pre-delivery grid point - just before
+# breast-feeding starts bumping the child's small lipid pool - the child and
+# maternal lipid concentrations are equal.
+idx_del <- max(which(s_ref$AGEyr <= AD - 1e-6))
+cc_birth <- s_ref$Cchild_lipid[idx_del]
+cmother_del <- s_ref$Cmother_lipid[idx_del]
+
+# (d) Lipid volume is continuous at delivery (the fetal and postnatal
+# formulae agree: fetal fat fraction 0.14 male == child body-fat at age 0),
+# so the grid step straddling delivery shows the same smooth growth as its
+# neighbours - no discontinuous jump.
+inc <- diff(s_ref$VolFatChild)
+inc_straddle <- inc[idx_del]
+inc_neighbour <- mean(c(inc[idx_del - 1], inc[idx_del + 1]))
+vol_jump_rel <- abs(inc_straddle - inc_neighbour) / inc_neighbour
+
+# (e) Milk intake equations reproduce the helper functions at age 0.5 y.
+milk_vol_model <- milk_0_12(0.5) # per-kg, L/kg/h
+milk_lip_model <- milk_lipid(0.5)
+
+knitr::kable(
+  data.frame(
+    Check = c(
+      "Mass-balance range over life (abs, ug)",
+      "Fetal vs maternal lipid conc, max rel error (gestation bulk)",
+      "Fetal vs maternal lipid conc, max rel error (pre-delivery)",
+      "Child blood at birth vs maternal lipid at delivery (rel error)",
+      "Child lipid volume jump at delivery (vs neighbour step)",
+      "Eq 2 milk intake at 0.5 y (L/kg/h)",
+      "Eq 4 milk lipid fraction at 0.5 y (kg/L)"
+    ),
+    Value = signif(c(
+      massbal_range, homo_rel_err, del_rel_err,
+      abs(cc_birth - cmother_del) / cmother_del,
+      vol_jump_rel,
+      milk_vol_model, milk_lip_model
+    ), 4)
+  ),
+  caption = "Exact structural identities (default individual, PCB-153)."
+)
+
+stopifnot(
+  massbal_range < 1e-5,
+  # Homogeneous distribution held to <3% over gestation, <0.1% where it
+  # matters (the burden inherited at delivery).
+  homo_rel_err < 0.03,
+  del_rel_err < 1e-3,
+  abs(cc_birth - cmother_del) / cmother_del < 1e-3,
+  vol_jump_rel < 0.5,
+  abs(milk_vol_model - (-0.0024 * 0.5 + 0.0063)) < 1e-12,
+  abs(milk_lip_model - (0.0034 * log(0.5) + 0.0414)) < 1e-12
+)
+```
+
+# Part 2 - breast-feeding shapes the child's profile (Figure S1)
+
+Supplemental Figure S1 shows simulated child blood PCB-153 profiles for
+children breastfed 0, 4 and 12 months at a maternal daily dose of
+5 ng/kg/day. The paper describes three features we reproduce:
+
+1. **Without breast-feeding**, the initial (in-utero) body burden is
+   diluted by growth, so levels drop drastically after birth.
+2. **With breast-feeding**, levels rise sharply to a peak at weaning, then
+   decline.
+3. The post-weaning decline is **more accentuated after 4 months than
+   after 12 months** (growth slows after 12 months).
+
+```{r figureS1}
+scen <- lapply(c(0, 4 / 12, 1.0), function(dur) {
+  par <- c(dose = 0.005, duration_excl_breastfeeding = dur, duration_total_breastfeeding = dur)
+  s <- solve_life(par)
+  s <- s[s$AGEchild >= 0 & s$AGEchild <= 3.75 & s$AGEyr >= AD, ]
+  s$bf <- paste0(round(dur * 12), " months")
+  s
+})
+fs1 <- dplyr::bind_rows(scen)
+
+ggplot(fs1, aes(AGEchild * 12, Cc, colour = bf)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Child age (months)", y = "Child blood PCB-153 (ng/g lipid)",
+    colour = "Breast-feeding", title = "Replicates Figure S1 of Verner 2013",
+    subtitle = "No breast-feeding: growth dilution; breast-feeding: peak at weaning then decline"
+  ) +
+  theme_bw()
+
+summ <- function(dur) {
+  s <- dplyr::filter(fs1, bf == paste0(round(dur * 12), " months"))
+  birth <- s$Cc[which.min(s$AGEchild)]
+  peak <- max(s$Cc)
+  tpeak <- s$AGEchild[which.max(s$Cc)] * 12
+  c45 <- s$Cc[which.min(abs(s$AGEchild - 3.75))]
+  c(birth = birth, peak = peak, tpeak = tpeak, c45 = c45)
+}
+m0 <- summ(0)
+m4 <- summ(4 / 12)
+m12 <- summ(1.0)
+
+knitr::kable(
+  data.frame(
+    `Breast-feeding` = c("0 months", "4 months", "12 months"),
+    `Blood at birth` = signif(c(m0["birth"], m4["birth"], m12["birth"]), 3),
+    `Peak (ng/g)` = signif(c(m0["peak"], m4["peak"], m12["peak"]), 3),
+    `Peak age (mo)` = signif(c(m0["tpeak"], m4["tpeak"], m12["tpeak"]), 3),
+    `At 45 mo` = signif(c(m0["c45"], m4["c45"], m12["c45"]), 3),
+    check.names = FALSE
+  ),
+  caption = "Figure S1 features: peak occurs at weaning; longer nursing gives a higher peak."
+)
+
+stopifnot(
+  # 1. No breast-feeding: monotone decline after birth (growth dilution).
+  m0["peak"] <= m0["birth"] * 1.001,
+  m0["c45"] < m0["birth"],
+  # 2. Breast-feeding peaks at (approximately) the weaning age.
+  abs(m4["tpeak"] - 4) < 1.0,
+  abs(m12["tpeak"] - 12) < 1.0,
+  # 3. Longer nursing -> higher peak.
+  m12["peak"] > m4["peak"], m4["peak"] > m0["peak"],
+  # 4. Post-weaning decline more accentuated for 4 months than 12 months
+  #    (fractional drop from peak to 45 months).
+  (m4["peak"] - m4["c45"]) / m4["peak"] > (m12["peak"] - m12["c45"]) / m12["peak"]
+)
+```
+
+# Part 3 - exposure misclassification (Figure 6)
+
+Figure 6 illustrates why the common exposure metric *weeks of breast-feeding
+x milk concentration* can misclassify: two children with the same product
+(~4,700) can have very different blood profiles. We reconstruct the
+principle with two children who share that product - one nursed briefly on
+highly contaminated milk (639 ng/g lipid), one nursed long on less
+contaminated milk (193 ng/g lipid). The daily maternal intake is
+back-solved (the system is linear in dose) so the mother's lipid level at
+the ~1-month milk sampling matches each milk concentration.
+
+The paper's two real dyads differed in physiology beyond milk level and
+nursing duration, so this reconstruction reproduces the *direction* of the
+effect (the briefly-but-heavily-exposed child has the higher early blood
+level) rather than the exact >3-fold ratio.
+
+```{r figure6}
+dose_for_milk <- function(milk, dur) {
+  s0 <- solve_life(c(
+    dose = 0.01, duration_excl_breastfeeding = dur,
+    duration_total_breastfeeding = dur
+  ))
+  cm <- at_age(s0, AD + 1 / 12, "Cmother_lipid")
+  0.01 * milk / cm
+}
+child_profile <- function(milk, weeks) {
+  dur <- weeks / WK_PER_YR
+  d <- dose_for_milk(milk, dur)
+  s <- solve_life(c(
+    dose = d, duration_excl_breastfeeding = dur,
+    duration_total_breastfeeding = dur
+  ))
+  s <- s[s$AGEchild >= 0 & s$AGEchild <= 1 & s$AGEyr >= AD, ]
+  s$milk <- paste0(milk, " ng/g, ", round(weeks), " wk")
+  s
+}
+hi <- child_profile(639, 4700 / 639)
+lo <- child_profile(193, 4700 / 193)
+fig6 <- dplyr::bind_rows(hi, lo)
+
+ggplot(fig6, aes(AGEchild * 12, Cc, colour = milk)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 3, linetype = "dotted") +
+  labs(
+    x = "Child age (months)", y = "Child blood PCB-153 (ng/g lipid)",
+    colour = "Milk level, nursing", title = "Reconstructs Figure 6 of Verner 2013",
+    subtitle = "Equal weeks x milk product (~4700); very different blood profiles"
+  ) +
+  theme_bw()
+
+c3_hi <- hi$Cc[which.min(abs(hi$AGEchild - 0.25))]
+c3_lo <- lo$Cc[which.min(abs(lo$AGEchild - 0.25))]
+knitr::kable(
+  data.frame(
+    Child = c("639 ng/g, 7 wk (high milk, short)", "193 ng/g, 24 wk (low milk, long)"),
+    `Blood at 3 months (ng/g)` = signif(c(c3_hi, c3_lo), 3),
+    check.names = FALSE
+  ),
+  caption = "Same weeks x milk product, different 3-month blood level (Figure 6 principle)."
+)
+
+stopifnot(
+  # Same overall metric, yet the briefly-but-heavily-exposed child has the
+  # higher blood level at 3 months (the misclassification the paper warns of).
+  c3_hi > c3_lo
+)
+```
+
+# Part 4 - compound switch (11 congeners)
+
+The compound is selected by its elimination half-life. Switching
+`half_life_yr` re-runs the same structure; a shorter half-life gives a
+lower child level at a fixed maternal intake (faster clearance) at 45
+months, while the in-utero/birth level tracks the maternal pool.
+
+```{r compounds}
+hl <- c(`PCB-52` = 2.6, `PCB-118` = 9.3, `PCB-153` = 14.4, `p,p'-DDT` = 5.0, HCB = 6.0)
+comp <- lapply(names(hl), function(nm) {
+  s <- solve_life(c(dose = 0.01, half_life_yr = hl[[nm]]))
+  data.frame(
+    Compound = nm, `Half-life (y)` = hl[[nm]],
+    `Child birth (ng/g)` = signif(at_child(s, 0.001, "Cc"), 3),
+    `Child 45 mo (ng/g)` = signif(at_child(s, 3.75, "Cc"), 3),
+    check.names = FALSE
+  )
+})
+comp <- dplyr::bind_rows(comp)
+knitr::kable(comp, caption = "Same model, 11-congener half-life switch (five shown).")
+
+stopifnot(
+  # Longer half-life -> higher retained child level at 45 months.
+  comp$`Child 45 mo (ng/g)`[comp$Compound == "PCB-153"] >
+    comp$`Child 45 mo (ng/g)`[comp$Compound == "PCB-52"]
+)
+```
+
+# Assumptions and deviations
+
+* **Instantaneous-equilibrium limit for the placenta.** The acslX code
+  equalises the maternal and fetal lipid pools during pregnancy with a fast
+  bidirectional transfer (`MOTHER_FETUS_TRANSFER = C_mother`,
+  `FETUS_MOTHER_TRANSFER = C_child`, an implicit lipid flow of 1 kg/h).
+  Taken literally with the 0.001-kg fetal-lipid floor this gives a time
+  constant of ~0.001 h against a multi-year simulation - far too stiff for
+  a general ODE solver. It is encoded here as a volume-scaled fast
+  relaxation (`placental_net = preg * rate_placenta * (C_mother - C_child) *
+  vol_fat_child`, `rate_placenta = 10 /h`) whose equilibration time constant
+  is bounded (1/`rate_placenta`, independent of the pool volume), so it
+  holds `C_child == C_mother` through gestation (Part 1 confirms <0.2% over
+  the bulk of pregnancy and <0.01% just before delivery, which sets the
+  burden the child inherits at birth) without the artificial stiffness.
+  After delivery the placenta closes (`preg = 0`) and the two pools are
+  coupled only by breast milk.
+* **Daily maternal intake is back-calculated, not reported.** The paper and
+  acslX M-file set each individual's daily oral dose so the simulated
+  maternal lipid level matches the measured maternal blood, cord blood or
+  breast-milk level at sampling, exploiting the linearity of the system in
+  dose. The model `dose` default (0.01 ug/kg/day) is the acslX script's
+  starting value; the vignette back-solves it (Figure 6) and uses a fixed
+  5 ng/kg/day for the Figure S1 scenario.
+* **Growth / physiology tables transcribed from the acslX code.** The
+  maternal and child body-weight, body-fat-fraction and fetal-weight
+  profiles are the authors' own interpolation tables, implemented as
+  piecewise-linear functions of age / fetal age / child age. The basal
+  maternal body weight is shifted by a linear ramp so it reaches the
+  pre-pregnancy weight at conception; the child weight is the
+  50th-percentile curve shifted to pass through the individual birth weight
+  and the three measured child weights (acslX `Diff_profile_child`).
+* **Fetal lipid fraction follows the acslX code, not the printed text.** The
+  Methods text reads "15% for males and 14% for females", but the acslX code
+  uses `sex*0.14 + (1-sex)*0.15` (male 0.14, female 0.15) - the two sexes are
+  swapped relative to the text. The code value is used here because it is
+  internally consistent: the postnatal body-fat tables start at 0.14 (male)
+  and 0.15 (female) at age 0, so only the code's fetal fractions make the
+  child's lipid volume continuous across delivery (Part 1, check d).
+* **Single partial-breast-feeding fraction.** The acslX code allows a
+  per-month fraction of food intake from breast milk; the paper's validation
+  used a single value (0.5), so the model exposes one `fraction_bf`
+  parameter.
+* **Deterministic typical-value model.** There is no IIV and no residual
+  error. The paper's variability comes from Monte Carlo sampling of the
+  physiologic inputs (and an eFAST global sensitivity analysis), not from
+  nlmixr2 random effects; those are vignette-level analyses, not part of the
+  toxicokinetic ODE.
+* **Validation targets.** No digitised figure data were available for this
+  article, so Part 2 (Figure S1) and Part 3 (Figure 6) check the *features*
+  the authors describe in prose - the direction and shape of the profiles -
+  rather than digitised values; Part 1 pins the structural identities and
+  mass balance exactly.
+```

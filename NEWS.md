@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schmidl 2012 zirconium biokinetic models, HMGU and ICRP ([doi:10.1186/1752-0509-6-95](https://doi.org/10.1186/1752-0509-6-95)) -- compartmental toxicokinetics of ingested zirconium in healthy adults.
+- Add Verner 2013 persistent organic pollutants ([doi:10.1289/ehp.1205552](https://doi.org/10.1289/ehp.1205552)) — children birth to 45 months, prenatal and lactational exposure.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
