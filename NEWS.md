@@ -21,7 +21,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add FDA 2017 (NDA 021688 SUPPL-23) cinacalcet population PK/PD model (`FDA_2017_cinacalcet`), the sponsor's Report 122055 final fit ([Drugs@FDA pediatric review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/162_209962%20cinacalcet%20clinpharm%20bpca.pdf)) -- pooled adults and children aged 28 days to 18 years with secondary hyperparathyroidism on dialysis, plus healthy adults.
+- Add FDA 2011 (NDA 21-689 S017) esomeprazole sponsor population PK models with 5-hydroxy and sulphone metabolites (`FDA_2011_esomeprazole_iv` and `FDA_2011_esomeprazole_iv_oral`, [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21689_Esomeprazole_Clinpharm_Prea.pdf)) -- children aged 0 to 17 years given IV or oral esomeprazole.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
