@@ -136,10 +136,10 @@ make_events <- function(gap, with_drugs = TRUE) {
   ev
 }
 
-solve_arm <- function(mod, ev, arm, regimen_sequential = NULL) {
+solve_arm <- function(mod, ev, arm, paclitaxel_delay_3d = NULL) {
   ev_df <- as.data.frame(ev)
-  if (!is.null(regimen_sequential)) {
-    ev_df$REGIMEN_SEQUENTIAL <- regimen_sequential
+  if (!is.null(paclitaxel_delay_3d)) {
+    ev_df$REGIMEN_PACLITAXEL_DELAY_3D <- paclitaxel_delay_3d
   }
   sim <- as.data.frame(rxode2::rxSolve(mod, ev_df, atol = 1e-10, rtol = 1e-10, maxsteps = 1e6))
   stopifnot(!anyNA(sim$tumor))
@@ -157,9 +157,9 @@ value_at <- function(sim, d, col = "tumor") {
 
 ```{r fig3a}
 sim_static <- bind_rows(
-  solve_arm(mod_static, make_events(0, with_drugs = FALSE), "Control", regimen_sequential = 0),
-  solve_arm(mod_static, make_events(0), "BEVA-TXL", regimen_sequential = 0),
-  solve_arm(mod_static, make_events(3), "BEVA/TXL", regimen_sequential = 1)
+  solve_arm(mod_static, make_events(0, with_drugs = FALSE), "Control", paclitaxel_delay_3d = 0),
+  solve_arm(mod_static, make_events(0), "BEVA-TXL", paclitaxel_delay_3d = 0),
+  solve_arm(mod_static, make_events(3), "BEVA/TXL", paclitaxel_delay_3d = 1)
 )
 ggplot(sim_static, aes(day, tumor, colour = arm)) +
   geom_line() +
@@ -340,8 +340,8 @@ stopifnot(all(alt < 40))
 
 mod_static_alt <- mod_static |> rxode2::ini(drug_slope_paclitaxel_vessel = 0.1)
 static_alt <- c(
-  value_at(solve_arm(mod_static_alt, make_events(0), "alt", regimen_sequential = 0), 52),
-  value_at(solve_arm(mod_static_alt, make_events(3), "alt", regimen_sequential = 1), 52)
+  value_at(solve_arm(mod_static_alt, make_events(0), "alt", paclitaxel_delay_3d = 0), 52),
+  value_at(solve_arm(mod_static_alt, make_events(3), "alt", paclitaxel_delay_3d = 1), 52)
 )
 static_base <- fig3_cmp$simulated[fig3_cmp$model == "Model (1)" & fig3_cmp$arm != "Control"]
 stopifnot(all(abs(static_alt / static_base - 1) < 0.01))
@@ -367,7 +367,7 @@ pk_ev <- rbind(
   data.frame(id = rep(1:2, each = length(pk_times)), time = rep(pk_times, 2),
              amt = 0, cmt = NA_character_, evid = 0L)
 )
-pk_ev$REGIMEN_SEQUENTIAL <- 0
+pk_ev$REGIMEN_PACLITAXEL_DELAY_3D <- 0
 pk_sim <- as.data.frame(rxode2::rxSolve(mod_static, pk_ev, atol = 1e-12, rtol = 1e-12))
 pk_conc <- bind_rows(
   pk_sim |> filter(id == 1) |> transmute(id, time, conc = Cc_bevacizumab, drug = "bevacizumab"),
@@ -417,7 +417,7 @@ The paclitaxel half-life is log(2)/5.55 = 0.125 day (3 h), matching the
   and the start of the fitted curves in Figure 3, where N = 1.
 * **Model (1) outside the combination arms.** Model (1) defines Q only for the
   concomitant (Q-bar) and sequential (1) groups. The schedule is a covariate,
-  `REGIMEN_SEQUENTIAL`; it has no effect in a drug-free arm. It is not
+  `REGIMEN_PACLITAXEL_DELAY_3D`; it has no effect in a drug-free arm. It is not
   defined for monotherapy or for other gaps, so use model (2) for those.
 * **Fixed versus estimated.** Parameters with no standard error in
   Supplementary Table 1 and a literature reference (model (1) d), or with

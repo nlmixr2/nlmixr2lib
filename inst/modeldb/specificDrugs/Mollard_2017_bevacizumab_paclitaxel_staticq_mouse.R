@@ -100,9 +100,9 @@ Mollard_2017_bevacizumab_paclitaxel_staticq_mouse <- function() {
   )
 
   covariateData <- list(
-    REGIMEN_SEQUENTIAL = list(
+    REGIMEN_PACLITAXEL_DELAY_3D = list(
       description = paste(
-        "Bevacizumab-paclitaxel scheduling: 1 = paclitaxel given 3 days after",
+        "Bevacizumab-paclitaxel schedule: 1 = paclitaxel given 3 days after",
         "bevacizumab (BEVA/TXL), 0 = both drugs given on the same day (BEVA-TXL)"
       ),
       units = "(binary)",
@@ -112,7 +112,8 @@ Mollard_2017_bevacizumab_paclitaxel_staticq_mouse <- function() {
         "Selects the constant quality of the vasculature: Q = Q-bar (0.203)",
         "when 0, Q = 1 when 1 (Materials and Methods, expression for Q).",
         "Model (1) defines Q only for the two combination schedules; in a",
-        "drug-free control arm Q has no effect."
+        "drug-free control arm Q has no effect. Single-paper column with no",
+        "register entry; this covariateData entry is its definition."
       ),
       source_name = "BEVA-TXL / BEVA/TXL group label"
     )
@@ -216,7 +217,7 @@ Mollard_2017_bevacizumab_paclitaxel_staticq_mouse <- function() {
     Cc_paclitaxel <- central_paclitaxel / vc_paclitaxel
 
     # Expression for Q: Q-bar for the concomitant group, 1 for the sequential group.
-    qual_vasc <- qual_vasc_concomitant + (1 - qual_vasc_concomitant) * REGIMEN_SEQUENTIAL
+    qual_vasc <- qual_vasc_concomitant + (1 - qual_vasc_concomitant) * REGIMEN_PACLITAXEL_DELAY_3D
 
     # Equation (1). K * Q scales the drug delivered to the tumor.
     delivery <- carrying_capacity * qual_vasc
