@@ -61,14 +61,14 @@ metadata carries the same facts.
 | Quantity | Value (mechanistic / final) | Source |
 |---|---|---|
 | `logit_ref` | 5.08 / 2.80 | Supplementary Table S4, intercept |
-| `e_loop_gain_csa` | 7.91 / 4.68 | Supplementary Table S4, x LGn |
-| `e_muscle_compensation_csa` | 0.0326 / 0.0212 | Supplementary Table S4, x Vcomp |
-| `e_ventilation_passive_csa` | -0.0205 / 0.0077 | Supplementary Table S4, x VpassiveT |
-| `e_arousal_threshold_csa` | -0.0623 / -0.0539 | Supplementary Table S4, x ArThresT |
-| `e_ventilatory_response_arousal_csa` | 0.0098 / 0.0023 | Supplementary Table S4, x VRAT |
-| `e_event_drive_reduction_csa` | - / 0.0625 | Supplementary Table S4, x DriveDeltaNadirV |
-| `e_event_cycle_length_cv_csa` | - / -7.01 | Supplementary Table S4, x EvtCov |
-| `e_flow_drive_ratio_csa` | - / 0.0121 | Supplementary Table S4, x FlowDriveMedian |
+| `cov_sleep_loop_gain_csa` | 7.91 / 4.68 | Supplementary Table S4, x LGn |
+| `cov_sleep_muscle_compensation_csa` | 0.0326 / 0.0212 | Supplementary Table S4, x Vcomp |
+| `cov_sleep_ventilation_passive_csa` | -0.0205 / 0.0077 | Supplementary Table S4, x VpassiveT |
+| `cov_sleep_arousal_threshold_csa` | -0.0623 / -0.0539 | Supplementary Table S4, x ArThresT |
+| `cov_sleep_ventilatory_response_arousal_csa` | 0.0098 / 0.0023 | Supplementary Table S4, x VRAT |
+| `cov_sleep_event_drive_reduction_csa` | - / 0.0625 | Supplementary Table S4, x DriveDeltaNadirV |
+| `cov_sleep_event_cycle_length_cv_csa` | - / -7.01 | Supplementary Table S4, x EvtCov |
+| `cov_sleep_flow_drive_ratio_csa` | - / 0.0121 | Supplementary Table S4, x FlowDriveMedian |
 | Compensation clipped to -25..125 % | equation | Supplementary Table S4 footnote |
 | VpassiveT = 100[1 - (1 - x/100)^0.5], x clipped above 100 | equation | Supplementary Table S4 footnote |
 | ArThresT = 100[1 + (x/100 - 1)^0.5], x clipped below 100 | equation | Supplementary Table S4 footnote |
@@ -95,21 +95,21 @@ inv_vra <- function(y) 100 * (y / 100)^2
 
 table1 <- tibble::tibble(
   group = c("All", "CSA", "OSA"),
-  LOOP_GAIN = c(0.57, 0.65, 0.48),
-  MUSCLE_COMPENSATION = c(14.0, 14.5, 12.3),
+  SLEEP_LOOP_GAIN = c(0.57, 0.65, 0.48),
+  SLEEP_MUSCLE_COMPENSATION = c(14.0, 14.5, 12.3),
   vpassive_t1 = c(77.8, 78.7, 76.0),
   arthres_t1 = c(143.5, 138.3, 152.1),
   vra_t1 = c(56.0, 56.0, 57.5),
-  EVENT_DRIVE_REDUCTION = c(41.5, 45.2, 38.2),
+  SLEEP_EVENT_DRIVE_REDUCTION = c(41.5, 45.2, 38.2),
   # Table 1 reports the cycle-length CV as a percentage of the mean;
   # the model takes SD/mean (Supplementary Table S4 footnote).
-  EVENT_CYCLE_LENGTH_CV = c(23.9, 22.9, 27.4) / 100,
-  FLOW_DRIVE_RATIO = c(59.8, 63.1, 48.2)
+  SLEEP_EVENT_CYCLE_LENGTH_CV = c(23.9, 22.9, 27.4) / 100,
+  SLEEP_FLOW_DRIVE_RATIO = c(59.8, 63.1, 48.2)
 ) |>
   mutate(
-    VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
-    AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
-    VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1)
+    SLEEP_VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
+    SLEEP_AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
+    SLEEP_VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1)
   )
 
 solve_profile <- function(mod, dat) {
@@ -131,13 +131,13 @@ stopifnot(
 )
 
 table1 |>
-  select(group, VENTILATION_PASSIVE, AROUSAL_THRESHOLD, VENTILATORY_RESPONSE_AROUSAL) |>
+  select(group, SLEEP_VENTILATION_PASSIVE, SLEEP_AROUSAL_THRESHOLD, SLEEP_VENTILATORY_RESPONSE_AROUSAL) |>
   mutate(across(-group, \(x) round(x, 1))) |>
   dplyr::rename(
     "Group" = group,
-    "Vpassive, untransformed (%)" = VENTILATION_PASSIVE,
-    "Arousal threshold, untransformed (%)" = AROUSAL_THRESHOLD,
-    "Response to arousal, untransformed (%)" = VENTILATORY_RESPONSE_AROUSAL
+    "Vpassive, untransformed (%)" = SLEEP_VENTILATION_PASSIVE,
+    "Arousal threshold, untransformed (%)" = SLEEP_AROUSAL_THRESHOLD,
+    "Response to arousal, untransformed (%)" = SLEEP_VENTILATORY_RESPONSE_AROUSAL
   ) |>
   knitr::kable(caption = "Untransformed traits implied by the Table 1 medians.")
 ```
@@ -270,22 +270,22 @@ n_per_group <- 200
 
 group_stats <- tibble::tribble(
   ~group, ~trait, ~med, ~lo, ~hi,
-  "CSA", "LOOP_GAIN", 0.65, 0.48, 0.79,
+  "CSA", "SLEEP_LOOP_GAIN", 0.65, 0.48, 0.79,
   "CSA", "vpassive_t1", 78.7, 69.6, 84.4,
   "CSA", "arthres_t1", 138.3, 123.5, 163.6,
-  "CSA", "MUSCLE_COMPENSATION", 14.5, 4.9, 43.0,
+  "CSA", "SLEEP_MUSCLE_COMPENSATION", 14.5, 4.9, 43.0,
   "CSA", "vra_t1", 56.0, 43.3, 71.4,
-  "CSA", "EVENT_DRIVE_REDUCTION", 45.2, 34.4, 55.9,
-  "CSA", "EVENT_CYCLE_LENGTH_CV", 0.229, 0.180, 0.257,
-  "CSA", "FLOW_DRIVE_RATIO", 63.1, 51.5, 71.9,
-  "OSA", "LOOP_GAIN", 0.48, 0.42, 0.57,
+  "CSA", "SLEEP_EVENT_DRIVE_REDUCTION", 45.2, 34.4, 55.9,
+  "CSA", "SLEEP_EVENT_CYCLE_LENGTH_CV", 0.229, 0.180, 0.257,
+  "CSA", "SLEEP_FLOW_DRIVE_RATIO", 63.1, 51.5, 71.9,
+  "OSA", "SLEEP_LOOP_GAIN", 0.48, 0.42, 0.57,
   "OSA", "vpassive_t1", 76.0, 67.2, 82.1,
   "OSA", "arthres_t1", 152.1, 130.4, 175.8,
-  "OSA", "MUSCLE_COMPENSATION", 12.3, 4.7, 28.6,
+  "OSA", "SLEEP_MUSCLE_COMPENSATION", 12.3, 4.7, 28.6,
   "OSA", "vra_t1", 57.5, 40.0, 82.4,
-  "OSA", "EVENT_DRIVE_REDUCTION", 38.2, 25.5, 44.6,
-  "OSA", "EVENT_CYCLE_LENGTH_CV", 0.274, 0.234, 0.313,
-  "OSA", "FLOW_DRIVE_RATIO", 48.2, 38.3, 66.1
+  "OSA", "SLEEP_EVENT_DRIVE_REDUCTION", 38.2, 25.5, 44.6,
+  "OSA", "SLEEP_EVENT_CYCLE_LENGTH_CV", 0.274, 0.234, 0.313,
+  "OSA", "SLEEP_FLOW_DRIVE_RATIO", 48.2, 38.3, 66.1
 )
 
 cohort <- group_stats |>
@@ -298,10 +298,10 @@ cohort <- group_stats |>
     vpassive_t1 = pmin(vpassive_t1, 100),
     arthres_t1 = pmax(arthres_t1, 100),
     vra_t1 = pmax(vra_t1, 0),
-    EVENT_CYCLE_LENGTH_CV = pmax(EVENT_CYCLE_LENGTH_CV, 0.01),
-    VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
-    AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
-    VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1),
+    SLEEP_EVENT_CYCLE_LENGTH_CV = pmax(SLEEP_EVENT_CYCLE_LENGTH_CV, 0.01),
+    SLEEP_VENTILATION_PASSIVE = inv_vpassive(vpassive_t1),
+    SLEEP_AROUSAL_THRESHOLD = inv_arthres(arthres_t1),
+    SLEEP_VENTILATORY_RESPONSE_AROUSAL = inv_vra(vra_t1),
     id = seq_len(n()), time = 0, evid = 0, amt = 0
   )
 
@@ -374,6 +374,13 @@ concentration-time profile for non-compartmental analysis.
   transformations, which are applied in `model()`. A user with transformed
   values (as Table 1 prints them) must back-transform them first, as this
   article does.
+* **Trait covariates are defined in the model files, not the register.** The
+  eight polysomnographic traits share a `SLEEP_` prefix (`SLEEP_LOOP_GAIN`,
+  `SLEEP_AROUSAL_THRESHOLD`, ...) so a later sleep-apnea model can find the
+  family. They are single-paper columns, so each is defined by its
+  `covariateData` entry (description, unit, source name) rather than by an
+  entry in the covariate register, and `checkModelConventions()` reports them
+  as unregistered warnings.
 * **Ventilatory response to arousal must be non-negative.** The square-root
   transformation of VRA is undefined for negative values and the paper does not
   say how they were handled; the model returns `NaN` for such a record.

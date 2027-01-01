@@ -2,6 +2,8 @@
 
 # development version
 
+- Add M Alex 2026 central vs obstructive sleep apnea classifier (`MAlex_2026_sleepApnea_csa_mechanistic` and `MAlex_2026_sleepApnea_csa_final`, [doi:10.1093/sleep/zsag202](https://doi.org/10.1093/sleep/zsag202)) -- adults with heart failure with reduced ejection fraction and sleep apnea (registers `prob_central_sleep_apnea`; eight `SLEEP_`-prefixed polysomnographic trait covariates).
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.

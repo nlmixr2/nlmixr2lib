@@ -36,7 +36,7 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
   )
 
   covariateData <- list(
-    LOOP_GAIN = list(
+    SLEEP_LOOP_GAIN = list(
       description = "Ventilatory-control loop gain (LGn) estimated from the nasal-pressure ventilation signal during non-REM sleep",
       units = "(unitless)",
       type = "continuous",
@@ -44,7 +44,7 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
       notes = "Supplementary Table S4 'LGn: Loop gain'. Enters untransformed. Table 1 median [IQR] 0.57 [0.46-0.72] overall, 0.65 [0.48-0.79] CSA, 0.48 [0.42-0.57] OSA.",
       source_name = "LGn"
     ),
-    MUSCLE_COMPENSATION = list(
+    SLEEP_MUSCLE_COMPENSATION = list(
       description = "Upper-airway muscle compensation: ventilation at eupneic drive under active minus passive conditions (Vactive - Vpassive)",
       units = "%",
       type = "continuous",
@@ -52,7 +52,7 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
       notes = "Units are percent of eupneic ventilation. Supplementary Table S4 'Vcomp: Compensation (limited to values between -25% and +125%)'. The clipping is applied in model(). Table 1 median [IQR] 14.0 [4.9-33.4] %.",
       source_name = "Vcomp"
     ),
-    VENTILATION_PASSIVE = list(
+    SLEEP_VENTILATION_PASSIVE = list(
       description = "Pharyngeal collapsibility expressed as ventilation at eupneic ventilatory drive under passive (minimal muscle activity) conditions (Vpassive); higher values mean a less collapsible airway",
       units = "%",
       type = "continuous",
@@ -60,7 +60,7 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
       notes = "Units are percent of eupneic ventilation. Untransformed Vpassive. Supplementary Table S4 'VpassiveT: measure of collapsibility (transformed by clipping values above 100 then y = 100[1 - (1 - x/100)^0.5])'; the transformation is applied in model(). The Table 1 summaries (77.8 [68.5-83.7]) are on the transformed scale (Supplementary Table S1 footnote).",
       source_name = "Vpassive"
     ),
-    AROUSAL_THRESHOLD = list(
+    SLEEP_AROUSAL_THRESHOLD = list(
       description = "Respiratory arousal threshold: the ventilatory drive at which arousal from sleep occurs",
       units = "%",
       type = "continuous",
@@ -68,7 +68,7 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
       notes = "Units are percent of eupneic ventilatory drive. Untransformed arousal threshold. Supplementary Table S4 'ArThresT: arousal threshold (transformed by clipping values below 100 then y = 100[1 + (x/100 - 1)^0.5])'; the transformation is applied in model(). The Table 1 summaries (143.5 [124.7-167.7]) are on the transformed scale.",
       source_name = "ArThres"
     ),
-    VENTILATORY_RESPONSE_AROUSAL = list(
+    SLEEP_VENTILATORY_RESPONSE_AROUSAL = list(
       description = "Ventilatory response to arousal: the rise in ventilation that accompanies an arousal from sleep",
       units = "%",
       type = "continuous",
@@ -103,11 +103,11 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
     # coefficient). No standard errors are printed for the coefficients
     # and there is no random effect (one record per patient).
     logit_ref <- 5.08; label("Logit of predominant CSA with every transformed trait at zero (unitless)") # Supplementary Table S4, Mechanistic Model, intercept 5.08
-    e_loop_gain_csa <- 7.91; label("Log-odds of CSA per unit loop gain LGn (unitless)") # Supplementary Table S4, Mechanistic Model, 7.91 x LGn
-    e_muscle_compensation_csa <- 0.0326; label("Log-odds of CSA per percentage point of muscle compensation (1/%)") # Supplementary Table S4, Mechanistic Model, 0.0326 x Vcomp
-    e_ventilation_passive_csa <- -0.0205; label("Log-odds of CSA per percentage point of transformed Vpassive (1/%)") # Supplementary Table S4, Mechanistic Model, -0.0205 x VpassiveT
-    e_arousal_threshold_csa <- -0.0623; label("Log-odds of CSA per percentage point of transformed arousal threshold (1/%)") # Supplementary Table S4, Mechanistic Model, -0.0623 x ArThresT
-    e_ventilatory_response_arousal_csa <- 0.0098; label("Log-odds of CSA per percentage point of transformed ventilatory response to arousal (1/%)") # Supplementary Table S4, Mechanistic Model, 0.0098 x VRAT
+    cov_sleep_loop_gain_csa <- 7.91; label("Log-odds of CSA per unit loop gain LGn (unitless)") # Supplementary Table S4, Mechanistic Model, 7.91 x LGn
+    cov_sleep_muscle_compensation_csa <- 0.0326; label("Log-odds of CSA per percentage point of muscle compensation (1/%)") # Supplementary Table S4, Mechanistic Model, 0.0326 x Vcomp
+    cov_sleep_ventilation_passive_csa <- -0.0205; label("Log-odds of CSA per percentage point of transformed Vpassive (1/%)") # Supplementary Table S4, Mechanistic Model, -0.0205 x VpassiveT
+    cov_sleep_arousal_threshold_csa <- -0.0623; label("Log-odds of CSA per percentage point of transformed arousal threshold (1/%)") # Supplementary Table S4, Mechanistic Model, -0.0623 x ArThresT
+    cov_sleep_ventilatory_response_arousal_csa <- 0.0098; label("Log-odds of CSA per percentage point of transformed ventilatory response to arousal (1/%)") # Supplementary Table S4, Mechanistic Model, 0.0098 x VRAT
 
     # The source likelihood is Bernoulli, so there is no residual error
     # to transcribe; rxode2 needs an error model on the output, so the
@@ -119,26 +119,26 @@ MAlex_2026_sleepApnea_csa_mechanistic <- function() {
   model({
     # Supplementary Table S4 footnote transformations.
     # Compensation is limited to -25 % .. +125 %.
-    comp_clip <- MUSCLE_COMPENSATION
-    if (MUSCLE_COMPENSATION < -25) comp_clip <- -25
-    if (MUSCLE_COMPENSATION > 125) comp_clip <- 125
+    comp_clip <- SLEEP_MUSCLE_COMPENSATION
+    if (SLEEP_MUSCLE_COMPENSATION < -25) comp_clip <- -25
+    if (SLEEP_MUSCLE_COMPENSATION > 125) comp_clip <- 125
     # Vpassive is clipped above 100, then y = 100 * (1 - (1 - x/100)^0.5).
-    vpassive_clip <- VENTILATION_PASSIVE
-    if (VENTILATION_PASSIVE > 100) vpassive_clip <- 100
+    vpassive_clip <- SLEEP_VENTILATION_PASSIVE
+    if (SLEEP_VENTILATION_PASSIVE > 100) vpassive_clip <- 100
     vpassive_t <- 100 * (1 - (1 - vpassive_clip / 100)^0.5)
     # Arousal threshold is clipped below 100, then y = 100 * (1 + (x/100 - 1)^0.5).
-    arthres_clip <- AROUSAL_THRESHOLD
-    if (AROUSAL_THRESHOLD < 100) arthres_clip <- 100
+    arthres_clip <- SLEEP_AROUSAL_THRESHOLD
+    if (SLEEP_AROUSAL_THRESHOLD < 100) arthres_clip <- 100
     arthres_t <- 100 * (1 + (arthres_clip / 100 - 1)^0.5)
     # Ventilatory response to arousal: y = 100 * (x/100)^0.5.
-    vra_t <- 100 * (VENTILATORY_RESPONSE_AROUSAL / 100)^0.5
+    vra_t <- 100 * (SLEEP_VENTILATORY_RESPONSE_AROUSAL / 100)^0.5
 
     logit_central_sleep_apnea <- logit_ref +
-      e_loop_gain_csa * LOOP_GAIN +
-      e_muscle_compensation_csa * comp_clip +
-      e_ventilation_passive_csa * vpassive_t +
-      e_arousal_threshold_csa * arthres_t +
-      e_ventilatory_response_arousal_csa * vra_t
+      cov_sleep_loop_gain_csa * SLEEP_LOOP_GAIN +
+      cov_sleep_muscle_compensation_csa * comp_clip +
+      cov_sleep_ventilation_passive_csa * vpassive_t +
+      cov_sleep_arousal_threshold_csa * arthres_t +
+      cov_sleep_ventilatory_response_arousal_csa * vra_t
     prob_central_sleep_apnea <- expit(logit_central_sleep_apnea)
 
     # Deterministic probability of predominant CSA; predicted CSA when
