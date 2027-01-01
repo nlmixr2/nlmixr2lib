@@ -338,7 +338,7 @@ interval) provides the reusable steady-state exposure summary.
 * **Non-canonical CRRT-specific covariates and compartments.** This is a CRRT
   pharmacokinetic model. The CRRT operational covariates `QBL` (blood flow,
   mL/min) and `QEFF` (effluent flow, mL/h) are not in
-  `inst/references/covariate-columns.md` (the canonical register); they are
+  `data-raw/registers/covariates/` (the canonical register); they are
   declared in this model's `covariateData` and produce
   `checkModelConventions()` warnings of category `covariates`. Similarly the
   CRRT mechanism states `filter`, `cart`, `effl` (and their `_col` colistin

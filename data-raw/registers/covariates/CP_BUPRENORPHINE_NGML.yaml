@@ -17,7 +17,7 @@ notes: 'Reference: continuous; the reference is read from the model equations Pa
   concentrations ranged from < 0.1 ng/mL (LLQ) to 0.6 ng/mL, mean 0.249 (SD 0.101)
   ng/mL; BPHORE observed mean 0.275 (SD 0.243) ng/mL, LLQ 0.05 ng/mL (paper Methods).
   This is an EXTERNAL input to the PD model -- the upstream Moore 2018 PK model (2-compartment,
-  PNA covariate on CL) is not packaged in nlmixr2lib. Not in inst/references/covariate-columns.md
+  PNA covariate on CL) is not packaged in nlmixr2lib. Not in data-raw/registers/covariates/
   because it is a paper-specific PD driver rather than a demographic column.'
 gloss: canonical for time-varying plasma buprenorphine concentration as a PD driver
 section: Drug exposure metrics

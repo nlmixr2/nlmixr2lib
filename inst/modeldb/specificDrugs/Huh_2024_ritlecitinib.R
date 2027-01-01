@@ -295,8 +295,8 @@ Huh_2024_ritlecitinib <- function() {
     label("Log of the typical baseline transformed SALT score in the AT/AU group; transformed scale; bare-name base_atau = 11.6, corresponding to SALT = 100 by definition of the AT/AU classification (unitless)")
     # Table 2 "BASE for AT/AU" = 11.6 (RSE 2.83%; 95% CI 10.9, 12.2; SIR median 11.6, SIR 95% CI 10.9, 12.1).
 
-    e_study_b7981032_base <- -0.645
-    label("Multiplicative fractional shift on the non-AT/AU baseline for records from study B7981032, relative to B7931005 / B7981015; enters as base_nonatau * (1 + e_study_b7981032_base * STUDY_B7981032) (unitless)")
+    cov_study_b7981032_base <- -0.645
+    label("Multiplicative fractional shift on the non-AT/AU baseline for records from study B7981032, relative to B7931005 / B7981015; enters as base_nonatau * (1 + cov_study_b7981032_base * STUDY_B7981032) (unitless)")
     # Table 2 "B7981032 effect on BASE for non-AT/AU" = -0.645 (RSE 5.76%; 95% CI -0.718, -0.572; SIR median -0.644, SIR 95% CI -0.717, -0.574). Multiplicative, not additive: Section 3.2 quotes 0.68 for the non-AT/AU group in B7981032, and 1.92 * (1 - 0.645) = 0.68 while 1.92 - 0.645 = 1.28.
 
     pmax_nonatau <- fixed(0)
@@ -323,8 +323,8 @@ Huh_2024_ritlecitinib <- function() {
     label("Log of the drug-chain turnover half-life in the non-AT/AU group; bare-name thalfrec_drug = 7.80, giving kout2 = kin2 = log(2)/7.80 per week (week)")
     # Table 2 "kout2 half-life (wk)" = 7.80 (RSE 7.61%; 95% CI 6.64, 8.96; SIR median 7.71, SIR 95% CI 6.51, 9.01). With the two transit compartments the non-AT/AU drug mean transit time is (2 + 1)/kout2 = 3 * 7.80/log(2) = 33.8 weeks, the figure quoted in Section 3.2.
 
-    e_atau_thalfrec_drug <- -0.601
-    label("Multiplicative fractional shift on the drug-chain turnover half-life for AT/AU participants; enters as thalfrec_drug * (1 + e_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU) (unitless)")
+    cov_atau_thalfrec_drug <- -0.601
+    label("Multiplicative fractional shift on the drug-chain turnover half-life for AT/AU participants; enters as thalfrec_drug * (1 + cov_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU) (unitless)")
     # Table 2 "AT/AU effect on kout2 half-life (wk)" = -0.601 (RSE 5.10%; 95% CI -0.661, -0.541; SIR median -0.598, SIR 95% CI -0.660, -0.542). Multiplicative: 7.80 * (1 - 0.601) = 3.11 weeks, the AT/AU half-life quoted in Section 3.2, and 3 * 3.11/log(2) = 13.5 weeks, the AT/AU mean transit time quoted there.
 
     alpha <- 1.19
@@ -381,7 +381,7 @@ Huh_2024_ritlecitinib <- function() {
     # classification, so study entry criteria cannot move it).
     base_i <-
       ((1 - DIS_ALOPECIA_AT_AU) * exp(lrbase_nonatau) *
-         (1 + e_study_b7981032_base * STUDY_B7981032) +
+         (1 + cov_study_b7981032_base * STUDY_B7981032) +
          DIS_ALOPECIA_AT_AU * exp(lrbase_atau)) *
       exp(etalbase)
 
@@ -399,7 +399,7 @@ Huh_2024_ritlecitinib <- function() {
     # kout in both chains, so only kout appears below.
     thalfrec_pbo <- exp(lthalfrec_pbo)
     thalfrec_drug_i <- exp(lthalfrec_drug + etalthalfrec_drug) *
-      (1 + e_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU)
+      (1 + cov_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU)
 
     kout1 <- log(2) / thalfrec_pbo
     kout2 <- log(2) / thalfrec_drug_i

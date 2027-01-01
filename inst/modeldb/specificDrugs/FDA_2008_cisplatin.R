@@ -127,8 +127,8 @@ FDA_2008_cisplatin <- function() {
     lq <- log(25.6); label("Intercompartmental clearance Q (L/h)") # Table 3: 'TVQ3' = 25.6 L/h (%SEE 7.46)
     lvp <- log(56.9); label("Peripheral volume of distribution V2 at WT = 76 kg (L)") # Table 3: 'TVV3' = 56.9 L (%SEE 3.55)
 
-    e_crcl_cl <- 0.465; label("Power exponent of (CRCL / 90 mL/min) on CL (unitless)") # Table 3: 'Effect of CGCL on CL (theta1)' = 0.465 (%SEE 21.2); power form assumed
-    e_wt_vp <- 0.981; label("Power exponent of (WT / 76 kg) on V2 (unitless)") # Table 3: 'Effect of WTV on V2 (theta2)' = 0.981 (%SEE 13.0); power form assumed
+    cov_crcl_cl <- 0.465; label("Power exponent of (CRCL / 90 mL/min) on CL (unitless)") # Table 3: 'Effect of CGCL on CL (theta1)' = 0.465 (%SEE 21.2); power form assumed
+    cov_wt_vp <- 0.981; label("Power exponent of (WT / 76 kg) on V2 (unitless)") # Table 3: 'Effect of WTV on V2 (theta2)' = 0.981 (%SEE 13.0); power form assumed
 
     # Interpatient variability printed as a percent; taken as
     # 100 * sqrt(omega^2), so omega^2 = (CV/100)^2.
@@ -140,10 +140,10 @@ FDA_2008_cisplatin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- (exp(lvc_study101) * RACE_JAPANESE + exp(lvc_study308) * (1 - RACE_JAPANESE)) * exp(etalvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 76)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 76)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

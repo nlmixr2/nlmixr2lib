@@ -1,0 +1,514 @@
+---
+title: "Lonapegsomatropin average IGF-1 prediction (Lin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lonapegsomatropin average IGF-1 prediction (Lin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the two steady-state weekly average insulin-like growth
+factor 1 (IGF-1) prediction models for once-weekly subcutaneous
+lonapegsomatropin (TransCon hGH) in children with growth hormone deficiency
+(GHD) published by Lin et al. (2022):
+
+* **IGF-1 SDS model** (`Lin_2022_lonapegsomatropin_igf1_sds`):
+  * Citation: `r rxode2::rxode(readModelDb("Lin_2022_lonapegsomatropin_igf1_sds"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Lin_2022_lonapegsomatropin_igf1_sds"))$description`
+* **IGF-1 concentration ratio model** (`Lin_2022_lonapegsomatropin_igf1_conc`):
+  * Citation: `r rxode2::rxode(readModelDb("Lin_2022_lonapegsomatropin_igf1_conc"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Lin_2022_lonapegsomatropin_igf1_conc"))$description`
+* Article: [J Endocr Soc. 2022;6(1):bvab168](https://doi.org/10.1210/jendso/bvab168)
+* Supplementary data (Supplementary Tables 1-3 and Supplementary Figures 1-4): [Figshare deposit](https://doi.org/10.6084/m9.figshare.14838465.v4)
+
+# Population
+
+The analysis in Lin et al. (2022) draws on two randomized, open-label clinical
+trials of once-weekly TransCon hGH in treatment-naive, pre-pubertal children
+with growth hormone deficiency (a small number began pubertal transition during
+the trials):
+
+* **CT-004 (Phase 2)**: N = 53 children randomized to 0.14, 0.21, or 0.30 mg
+  hGH/kg/week of once-weekly ACP-001 (a bioequivalent predecessor of
+  lonapegsomatropin) or daily somatropin over 26 weeks, with intensive IGF-1
+  sampling at Weeks 1 and 13 (pre-dose at -0.5 h and at 6, 8, 12, 18, 24, 48,
+  72, 96, 120, and 168 h post-dose).
+* **CT-301 (Phase 3 heiGHt trial)**: N = 161 children randomized over 52 weeks,
+  of whom N = 105 received once-weekly lonapegsomatropin. An intensive-sampling
+  subset (N = 11 across 6 sites and 2 countries) provided full IGF-1 profiles
+  at Week 13 (pre-dose at -0.5 h and at 8, 12, 16, 24, 36, 48, 72, 96, 120, and
+  168 h post-dose); sparse samples were collected for all subjects at Weeks 1,
+  5, 13, 26, 39, and 52.
+
+An underlying population nonlinear mixed-effects PD model fitted to all IGF-1
+data from CT-004 and CT-301 (not parameterized in Lin et al. 2022) was used to
+simulate hourly weekly IGF-1 profiles across 4 steady-state visits (Weeks 13,
+26, 39, and 52) for all 105 lonapegsomatropin-treated children in CT-301 (416
+profiles, 69,888 simulated hourly samples). Excluding 119 profiles with dosing
+intervals shorter than 7.0 days yielded 297 full 7-day profiles (49,896
+simulated hourly samples, with all 105 children represented) to which the two
+eighth-degree Taylor-series linear mixed models were fitted by restricted
+maximum likelihood (REML) in SAS PROC MIXED. Because no covariates (including
+dose across 0.14 to 0.30 mg hGH/kg/week) were significant in the underlying
+population PD model, neither prediction model takes covariates. Baseline age,
+weight, sex, and race were not tabulated in Lin et al. (2022) and are reported
+in the primary trial publications (Chatelain 2017; Thornton 2021).
+
+The same population metadata can be accessed programmatically via
+`readModelDb("Lin_2022_lonapegsomatropin_igf1_sds")()$population` and
+`readModelDb("Lin_2022_lonapegsomatropin_igf1_conc")()$population`.
+
+# Source trace
+
+Every parameter value and equation is traced inline in
+`inst/modeldb/specificDrugs/Lin_2022_lonapegsomatropin_igf1_sds.R` and
+`inst/modeldb/specificDrugs/Lin_2022_lonapegsomatropin_igf1_conc.R`. The table
+below summarizes the complete source provenance.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Both | `u = t / 7` (normalized time, `0 <= t <= 7` days) | n/a | Methods, Equation (B), p. 2 |
+| Both | `Delta(d) = c0 + sum_{i=1}^8 c_i * (d/7)^i` (`k = 8`) | n/a | Methods, Equation (B), p. 2; Results, pp. 3-4 |
+| `igf1_sds` | `poly_c0` (`c0`) | `-1.2241` | Supplementary Table 1 (`doi:10.6084/m9.figshare.14838465.v4`, p. 6) |
+| `igf1_sds` | `poly_c1` (`c1`) | `20.9803` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c2` (`c2`) | `-85.5204` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c3` (`c3`) | `91.7979` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c4` (`c4`) | `446.0307` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c5` (`c5`) | `-1798.9889` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c6` (`c6`) | `2690.3947` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c7` (`c7`) | `-1860.2012` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `poly_c8` (`c8`) | `495.5019` | Supplementary Table 1 (p. 6) |
+| `igf1_sds` | `addSd` | `fixed(0)` | Pooled REML variance not reported; half-day RSDs (0.08-0.35) in Table 1 |
+| `igf1_conc` | `poly_c0` (`c0`) | `-0.4760` | Supplementary Table 2 (`doi:10.6084/m9.figshare.14838465.v4`, p. 7) |
+| `igf1_conc` | `poly_c1` (`c1`) | `8.8801` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c2` (`c2`) | `-48.1067` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c3` (`c3`) | `132.6671` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c4` (`c4`) | `-153.3648` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c5` (`c5`) | `-67.4784` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c6` (`c6`) | `344.7960` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c7` (`c7`) | `-309.9243` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `poly_c8` (`c8`) | `92.5236` | Supplementary Table 2 (p. 7) |
+| `igf1_conc` | `igf1 = exp(delta_log_igf1)` | n/a | Methods, Equation (A), p. 2; Table 2, p. 4 |
+| `igf1_conc` | `expSd` | `fixed(0)` | Pooled REML variance not reported; half-day log RSDs (0.033-0.165) in Supplementary Table 3 |
+
+# Simulation
+
+Both packaged models are algebraic typical-value curves over a single 7-day
+steady-state dosing interval (`0 <= t <= 7` days) with no dosing events and no
+covariates. We simulate both models on an hourly grid (`seq(0, 7, by = 1/24)`,
+matching the 168 hourly points per weekly profile used in Lin et al. 2022) and
+on the half-day grid (`seq(0, 7, by = 0.5)`) reported in Tables 1, 2, and
+Supplementary Table 3.
+
+```{r simulate}
+mod_sds  <- readModelDb("Lin_2022_lonapegsomatropin_igf1_sds")
+mod_conc <- readModelDb("Lin_2022_lonapegsomatropin_igf1_conc")
+
+ev_hourly  <- rxode2::et(seq(0, 7, by = 1 / 24))
+ev_halfday <- rxode2::et(seq(0, 7, by = 0.5))
+
+sim_sds_hr  <- as.data.frame(rxode2::rxSolve(mod_sds,  events = ev_hourly))
+sim_conc_hr <- as.data.frame(rxode2::rxSolve(mod_conc, events = ev_hourly))
+
+sim_sds_hd  <- as.data.frame(rxode2::rxSolve(mod_sds,  events = ev_halfday))
+sim_conc_hd <- as.data.frame(rxode2::rxSolve(mod_conc, events = ev_halfday))
+
+# Single-subject solves omit the `id` column; attach explicitly for downstream tools.
+if (is.null(sim_sds_hr$id))  sim_sds_hr$id  <- 1L
+if (is.null(sim_conc_hr$id)) sim_conc_hr$id <- 1L
+```
+
+# Comparison against published tables
+
+We compare the half-day predictions from both packaged models against every row
+of Table 1 (IGF-1 SDS difference), Table 2 (IGF-1 concentration ratio), and
+Supplementary Table 3 (natural-log IGF-1 concentration difference).
+
+```{r table-compare}
+pub_sds <- tibble::tribble(
+  ~day, ~pub_sds_mean, ~pub_sds_rsd, ~pub_sds_lo90, ~pub_sds_hi90,
+  0.0,  -1.22,         0.35,         -1.80,         -0.65,
+  0.5,  -0.12,         0.20,         -0.46,          0.22,
+  1.0,   0.39,         0.28,         -0.07,          0.86,
+  1.5,   0.60,         0.27,          0.16,          1.04,
+  2.0,   0.67,         0.21,          0.32,          1.02,
+  2.5,   0.68,         0.15,          0.43,          0.93,
+  3.0,   0.62,         0.10,          0.45,          0.78,
+  3.5,   0.46,         0.08,          0.33,          0.59,
+  4.0,   0.21,         0.09,          0.06,          0.36,
+  4.5,  -0.09,         0.14,         -0.31,          0.13,
+  5.0,  -0.39,         0.18,         -0.68,         -0.09,
+  5.5,  -0.64,         0.23,         -1.01,         -0.26,
+  6.0,  -0.85,         0.27,         -1.29,         -0.42,
+  6.5,  -1.07,         0.30,         -1.57,         -0.57,
+  7.0,  -1.22,         0.33,         -1.77,         -0.68
+)
+
+pub_conc <- tibble::tribble(
+  ~day, ~pub_ratio, ~pub_ratio_lo90, ~pub_ratio_hi90, ~pub_log_mean, ~pub_log_rsd, ~pub_log_lo90, ~pub_log_hi90,
+  0.0,   0.62,       0.47,            0.81,           -0.476,         0.165,        -0.747,        -0.205,
+  0.5,   0.96,       0.85,            1.08,           -0.043,         0.074,        -0.164,         0.079,
+  1.0,   1.14,       0.98,            1.33,            0.132,         0.091,        -0.017,         0.282,
+  1.5,   1.22,       1.06,            1.40,            0.197,         0.084,         0.058,         0.335,
+  2.0,   1.25,       1.11,            1.40,            0.221,         0.069,         0.109,         0.334,
+  2.5,   1.25,       1.15,            1.36,            0.226,         0.052,         0.141,         0.311,
+  3.0,   1.23,       1.15,            1.31,            0.206,         0.038,         0.143,         0.269,
+  3.5,   1.17,       1.10,            1.23,            0.154,         0.033,         0.099,         0.209,
+  4.0,   1.07,       1.02,            1.13,            0.071,         0.033,         0.018,         0.125,
+  4.5,   0.97,       0.89,            1.05,           -0.031,         0.049,        -0.112,         0.049,
+  5.0,   0.87,       0.78,            0.98,           -0.137,         0.069,        -0.251,        -0.023,
+  5.5,   0.79,       0.68,            0.92,           -0.233,         0.091,        -0.382,        -0.084,
+  6.0,   0.73,       0.60,            0.87,           -0.321,         0.112,        -0.504,        -0.137,
+  6.5,   0.67,       0.54,            0.83,           -0.408,         0.132,        -0.625,        -0.191,
+  7.0,   0.62,       0.48,            0.79,           -0.479,         0.150,        -0.726,        -0.232
+)
+
+cmp_tbl <- pub_sds |>
+  dplyr::left_join(
+    sim_sds_hd |> dplyr::transmute(day = time, sim_sds = igf1),
+    by = "day"
+  ) |>
+  dplyr::left_join(pub_conc, by = "day") |>
+  dplyr::left_join(
+    sim_conc_hd |> dplyr::transmute(day = time, sim_log = delta_log_igf1, sim_ratio = igf1),
+    by = "day"
+  ) |>
+  dplyr::mutate(
+    sds_diff   = sim_sds - pub_sds_mean,
+    log_diff   = sim_log - pub_log_mean,
+    ratio_diff = sim_ratio - pub_ratio
+  )
+
+# Deterministic verification gates against printed tables (tight bounds with
+# headroom above 4-decimal rounding of Supplementary Tables 1 and 2).
+# Achieved maxima: |sds_diff| = 0.0091 at Day 7.0, |log_diff| = 0.0041 at Day 7.0,
+# |ratio_diff| = 0.0046; all rounded Table 2 ratios match to 0.00.
+stopifnot(nrow(cmp_tbl) == 15L)
+stopifnot(max(abs(cmp_tbl$sds_diff))   < 0.015)
+stopifnot(max(abs(cmp_tbl$log_diff))   < 0.006)
+stopifnot(max(abs(cmp_tbl$ratio_diff)) < 0.01)
+stopifnot(all(round(cmp_tbl$sim_ratio, 2) == cmp_tbl$pub_ratio))
+
+cmp_tbl |>
+  dplyr::transmute(
+    day         = sprintf("%.1f", day),
+    pub_sds     = sprintf("%.2f", pub_sds_mean),
+    sim_sds     = sprintf("%.2f", sim_sds),
+    pub_log     = sprintf("%.3f", pub_log_mean),
+    sim_log     = sprintf("%.3f", sim_log),
+    pub_ratio   = sprintf("%.2f", pub_ratio),
+    sim_ratio   = sprintf("%.2f", sim_ratio)
+  ) |>
+  dplyr::rename(
+    "Day"                  = day,
+    "Table 1 SDS"          = pub_sds,
+    "Model SDS"            = sim_sds,
+    "Table S3 log Delta"   = pub_log,
+    "Model log Delta"      = sim_log,
+    "Table 2 Ratio"        = pub_ratio,
+    "Model Ratio"          = sim_ratio
+  ) |>
+  knitr::kable(
+    align   = c("r", "r", "r", "r", "r", "r", "r"),
+    caption = "Simulated vs. published half-day steady-state IGF-1 predictions across Lin 2022 Table 1, Table 2, and Supplementary Table 3."
+  )
+```
+
+Every half-day prediction reproduces Table 2 identically to 2 decimal places
+(all 15 of 15 time points), Table 1 identically to 2 decimal places at Days 0.0
+through 6.5 (and within 0.009 SDS at Day 7.0: `-1.229` vs `-1.22`), and
+Supplementary Table 3 within `0.004` natural-log units across the entire
+dosing interval.
+
+# Replicate published figures
+
+## Figures 2 and 3a -- Weekly IGF-1 SDS difference profile
+
+```{r figure-2-3a}
+# Replicates Figures 2 and 3a of Lin 2022: steady-state weekly Delta(d) for
+# IGF-1 SDS with Table 1 half-day reference points and 90% prediction interval.
+annot_sds <- cmp_tbl |>
+  dplyr::filter(day %in% c(2.5, 3.0, 3.5, 4.0, 5.0))
+
+ggplot(sim_sds_hr, aes(x = time, y = igf1)) +
+  geom_ribbon(
+    data = pub_sds,
+    aes(x = day, ymin = pub_sds_lo90, ymax = pub_sds_hi90),
+    inherit.aes = FALSE,
+    fill = "grey80",
+    alpha = 0.5
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey45") +
+  geom_line(linewidth = 0.9, color = "#1f4e79") +
+  geom_point(
+    data = pub_sds,
+    aes(x = day, y = pub_sds_mean),
+    inherit.aes = FALSE,
+    size = 2,
+    shape = 21,
+    fill = "white",
+    color = "#1f4e79"
+  ) +
+  geom_segment(
+    data = annot_sds,
+    aes(x = day, xend = day, y = 0, yend = sim_sds),
+    arrow = arrow(length = unit(0.14, "cm")),
+    color = "#7f7f7f"
+  ) +
+  geom_text(
+    data = annot_sds,
+    aes(x = day, y = ifelse(sim_sds >= 0, -0.14, 0.14), label = sprintf("%.2f", sim_sds)),
+    size = 3
+  ) +
+  scale_x_continuous(breaks = seq(0, 7, by = 0.5)) +
+  labs(
+    x = "Time since last dose (day)",
+    y = "Difference between IGF-1 SDS and average IGF-1 SDS",
+    title = "Steady-state weekly IGF-1 SDS difference profile (Lin 2022)",
+    subtitle = "Blue curve: model prediction; open circles & shaded band: Table 1 mean and 90% PI",
+    caption = "Replicates Figures 2 and 3a of Lin et al. (2022)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+## Figure 3b and Supplementary Figure 4 -- Weekly IGF-1 concentration ratio and log-difference profiles
+
+```{r figure-3b-s4, fig.height = 7}
+# Replicates Figure 3b (concentration ratio) and Supplementary Figure 4
+# (natural-log scale Delta(d)) of Lin 2022.
+curve_long <- dplyr::bind_rows(
+  sim_conc_hr |>
+    dplyr::transmute(
+      time  = time,
+      value = igf1,
+      panel = "A. Concentration ratio: IGF-1(t) / average IGF-1 (Figure 3b)"
+    ),
+  sim_conc_hr |>
+    dplyr::transmute(
+      time  = time,
+      value = delta_log_igf1,
+      panel = "B. Natural-log difference: log(IGF-1(t)) - log(average IGF-1) (Supp. Fig. 4)"
+    )
+)
+
+pub_long <- dplyr::bind_rows(
+  pub_conc |>
+    dplyr::transmute(
+      day   = day,
+      mean  = pub_ratio,
+      lo90  = pub_ratio_lo90,
+      hi90  = pub_ratio_hi90,
+      ref_y = 1.0,
+      panel = "A. Concentration ratio: IGF-1(t) / average IGF-1 (Figure 3b)"
+    ),
+  pub_conc |>
+    dplyr::transmute(
+      day   = day,
+      mean  = pub_log_mean,
+      lo90  = pub_log_lo90,
+      hi90  = pub_log_hi90,
+      ref_y = 0.0,
+      panel = "B. Natural-log difference: log(IGF-1(t)) - log(average IGF-1) (Supp. Fig. 4)"
+    )
+)
+
+ggplot(curve_long, aes(x = time, y = value)) +
+  geom_ribbon(
+    data = pub_long,
+    aes(x = day, ymin = lo90, ymax = hi90),
+    inherit.aes = FALSE,
+    fill = "grey80",
+    alpha = 0.5
+  ) +
+  geom_hline(
+    data = pub_long |> dplyr::distinct(panel, ref_y),
+    aes(yintercept = ref_y),
+    linetype = "dashed",
+    color = "grey45"
+  ) +
+  geom_line(linewidth = 0.9, color = "#1f4e79") +
+  geom_point(
+    data = pub_long,
+    aes(x = day, y = mean),
+    inherit.aes = FALSE,
+    size = 2,
+    shape = 21,
+    fill = "white",
+    color = "#1f4e79"
+  ) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 7, by = 0.5)) +
+  labs(
+    x = "Time since last dose (day)",
+    y = "Predicted value",
+    title = "Steady-state weekly IGF-1 concentration profile (Lin 2022)",
+    subtitle = "Blue curve: model prediction; open circles & shaded band: Table 2 / Supp. Table 3 mean and 90% PI",
+    caption = "Replicates Figure 3b and Supplementary Figure 4 of Lin et al. (2022)."
+  ) +
+  theme_bw(base_size = 11)
+```
+
+# PKNCA steady-state profile check
+
+In Lin et al. (2022), weekly average IGF-1 concentration is defined by
+noncompartmental analysis as `AUC0-7 / 7`. Because `igf1` in
+`Lin_2022_lonapegsomatropin_igf1_conc` represents the ratio
+`IGF-1(t) / average_IGF-1`, its steady-state weekly average (`cav = AUC0-7 / 7`)
+must equal `1.00`, its peak (`cmax`) should be approximately `1.25` (25% above
+average), and its time to peak (`tmax`) should fall between Days 2.0 and 2.5.
+
+```{r pknca}
+sim_nca <- sim_conc_hr |>
+  dplyr::filter(!is.na(igf1)) |>
+  dplyr::mutate(treatment = "Lonapegsomatropin QW (steady state)") |>
+  dplyr::select(id, time, igf1, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  igf1 ~ time | treatment + id,
+  concu = "1",
+  timeu = "day"
+)
+
+intervals <- data.frame(
+  start   = 0,
+  end     = 7,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+nca_df   <- as.data.frame(nca_res$result)
+
+get_nca <- function(code) {
+  val <- nca_df$PPORRES[nca_df$PPTESTCD == code]
+  stopifnot(length(val) == 1L)
+  val
+}
+
+cmax_val <- get_nca("cmax")
+tmax_val <- get_nca("tmax")
+cmin_val <- get_nca("cmin")
+auc_val  <- get_nca("auclast")
+cav_val  <- get_nca("cav")
+
+# Also check key landmarks for the SDS curve and steady-state periodicity.
+sds_peak_val  <- max(sim_sds_hr$igf1)
+sds_peak_day  <- sim_sds_hr$time[which.max(sim_sds_hr$igf1)]
+sds_zero_day  <- sim_sds_hr$time[which(sim_sds_hr$time > 2 & sim_sds_hr$igf1 <= 0)[1]]
+conc_unit_day <- sim_conc_hr$time[which(sim_conc_hr$time > 2 & sim_conc_hr$igf1 <= 1)[1]]
+
+# Deterministic profile checks against Lin 2022 Results claims:
+# - Peak ratio ~1.25 (~25% above average) between Days 2.0 and 2.5 (measured 1.255 at 2.375 day)
+# - Peak SDS ~0.7 above average between Days 2.0 and 2.5 (measured 0.686 at 2.333 day)
+# - Weekly average of ratio curve AUC0-7/7 = 1.00 (measured 0.998)
+# - Average-coincident sampling time ~4.5 days (measured 4.375 day for both models)
+# - Day 0 and Day 7 steady-state troughs match within 0.01 (measured 0.005 SDS, 0.004 ratio)
+stopifnot(abs(cmax_val - 1.25) < 0.02)
+stopifnot(tmax_val >= 2.0 && tmax_val <= 2.5)
+stopifnot(abs(cav_val - 1.00) < 0.01)
+stopifnot(abs(sds_peak_val - 0.68) < 0.02)
+stopifnot(sds_peak_day >= 2.0 && sds_peak_day <= 2.5)
+stopifnot(abs(sds_zero_day - 4.5) < 0.25)
+stopifnot(abs(conc_unit_day - 4.5) < 0.25)
+stopifnot(abs(sim_sds_hd$igf1[1] - sim_sds_hd$igf1[nrow(sim_sds_hd)]) < 0.01)
+stopifnot(abs(sim_conc_hd$igf1[1] - sim_conc_hd$igf1[nrow(sim_conc_hd)]) < 0.01)
+
+summary_tbl <- tibble::tribble(
+  ~metric,                                        ~published,              ~simulated,
+  "IGF-1 ratio Cmax (peak / average)",            "1.25 (~25% above avg)", sprintf("%.3f", cmax_val),
+  "IGF-1 ratio Tmax (day)",                       "2.0 - 2.5",             sprintf("%.2f", tmax_val),
+  "IGF-1 ratio Cmin (trough / average)",          "0.62 (Day 0 & Day 7)",  sprintf("%.3f", cmin_val),
+  "IGF-1 ratio AUC0-7 (ratio*day)",               "7.00 (by definition)",  sprintf("%.3f", auc_val),
+  "IGF-1 ratio Cavg = AUC0-7 / 7 (unitless)",     "1.00 (by definition)",  sprintf("%.3f", cav_val),
+  "IGF-1 ratio = 1.0 crossing time (day)",        "~4.5",                  sprintf("%.2f", conc_unit_day),
+  "IGF-1 SDS peak Delta (SDS)",                   "0.68 (~0.7 above avg)", sprintf("%.3f", sds_peak_val),
+  "IGF-1 SDS peak time (day)",                    "2.0 - 2.5",             sprintf("%.2f", sds_peak_day),
+  "IGF-1 SDS Delta = 0 crossing time (day)",      "~4.5",                  sprintf("%.2f", sds_zero_day)
+)
+
+summary_tbl |>
+  dplyr::rename(
+    "Summary metric"      = metric,
+    "Lin 2022 reference"  = published,
+    "Simulated (PKNCA / model)" = simulated
+  ) |>
+  knitr::kable(
+    align   = c("l", "l", "r"),
+    caption = "PKNCA and landmark verification of the weekly steady-state IGF-1 profiles against Lin 2022 Results."
+  )
+```
+
+## Worked clinical prediction examples (Figure 3)
+
+Following Lin et al. (2022) Results and Figure 3, a single steady-state IGF-1
+measurement taken at time `d` post-dose is converted to a predicted weekly
+average by:
+
+* **SDS scale**: `average_IGF-1_SDS = observed_IGF-1_SDS(d) - Delta_SDS(d)`.
+  For a sample at Day 2.5 (`Delta = +0.68`), subtract `0.68` SDS; at Day 5.0
+  (`Delta = -0.39`), add `0.39` SDS.
+* **Concentration scale**: `average_IGF-1 = observed_IGF-1(d) / Ratio(d)`.
+  For a sample at Day 2.5 (`Ratio = 1.25`), divide by `1.25`; at Day 5.0
+  (`Ratio = 0.87`), divide by `0.87`.
+
+# Assumptions and deviations
+
+* **Scope of extraction (underlying population PD model unreported)**: Lin et
+  al. (2022) generated the 49,896 steady-state hourly IGF-1 samples from a
+  population nonlinear mixed-effects PD model fitted to trials CT-004 and
+  CT-301, but neither the article nor its Figshare supplement reports the
+  structural equations or parameter values of that underlying nonlinear PD
+  model. Only the two eighth-degree Taylor-series linear mixed models (Equation
+  B, Supplementary Tables 1 and 2) are reported with full parameter estimates
+  and implemented here.
+* **Typical-value encoding (unreported random-effect and residual variances)**:
+  Equation (B) was fitted in SAS PROC MIXED with subject as a random effect,
+  but neither the subject-level random-effect variance nor the pooled REML
+  residual variance was reported. Both models are therefore encoded as
+  typical-value models (`addSd = fixed(0)` in `Lin_2022_lonapegsomatropin_igf1_sds`
+  and `expSd = fixed(0)` in `Lin_2022_lonapegsomatropin_igf1_conc`). The
+  time-specific half-day residual standard deviations (RSD) and 90% prediction
+  intervals from Table 1 (0.08-0.35 SDS) and Supplementary Table 3
+  (0.033-0.165 log units) are displayed in the validation figures above.
+* **Domain of validity**: Both eighth-degree polynomials are defined exclusively
+  on `0 <= t <= 7` days since the last weekly dose at steady state. Evaluating
+  either polynomial outside `[0, 7]` days is invalid and diverges rapidly.
+* **Four-decimal coefficient rounding**: Supplementary Tables 1 and 2 print the
+  REML coefficients `c0` through `c8` to four decimal places. Evaluating the
+  rounded coefficients at `t = 7.0` days (`u = 1`) yields `-1.2291` SDS vs
+  `-1.22` in Table 1 (`0.009` difference) and `-0.4831` log units vs `-0.479`
+  in Supplementary Table 3 (`0.004` difference). All 15 half-day concentration
+  ratios in Table 2 match exactly to 2 decimal places.
+* **Observation variable naming**: Both models reuse the canonical observation
+  variable `igf1` (declared in `units$concentration` as the SDS difference from
+  weekly average in `Lin_2022_lonapegsomatropin_igf1_sds` and as the ratio to
+  weekly average concentration in `Lin_2022_lonapegsomatropin_igf1_conc`).
+  In `Lin_2022_lonapegsomatropin_igf1_conc`, the intermediate natural-log
+  difference `delta_log_igf1` is also returned in the simulation output so
+  both log-scale (Supplementary Table 3) and back-transformed ratio-scale
+  (Table 2) quantities are directly accessible.
+* **Errata check**: PubMed (PMID 34913019) and CrossRef
+  (`10.1210/jendso/bvab168`) were checked on 2026-12-26; no erratum or
+  corrigendum was found.

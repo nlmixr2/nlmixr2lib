@@ -656,8 +656,8 @@ Vss still reproduces while individual Kpu values do not.
   reported estimates are tabulated above so they remain on the record.
 
 - **New canonical names registered with this extraction.** The bare `pancreas`
-  compartment was added to `inst/references/compartment-names.md`, following
+  compartment was added to `data-raw/registers/compartments/`, following
   the identical precedent already set for bare `heart` and `skin` (the token
   was already registered in `vp_pancreas` and in `pbpkSubCompartmentRegex`).
   The `kpu<n>` and `sf<n>` parameter families were added to
-  `inst/references/parameter-names.md`.
+  `data-raw/registers/parameters/`.

@@ -73,10 +73,10 @@ comment naming its source location. They are collected here for review.
 | `lvc` (TVV1) | 5.02 L (RSE 20.1%) | Table 3 |
 | `lvp` (TVV2) | 12.3 L (RSE 9.44%) | Table 3 |
 | `lq` (TVQ) | 27.9 L/h (RSE 32.9%) | Table 3 |
-| `e_wt_cl_q` | 0.75, fixed | Methods "Covariate Relationship Analysis"; printed inline in the Table 3 CL and Q equations; supplement "Model development" |
-| `e_wt_vc_vp` | 1.00, fixed | Methods "Covariate Relationship Analysis"; printed inline in the Table 3 V1 and V2 equations |
-| `e_crcl_cl` (theta_CLCR) | 0.754 (RSE 22%) | Table 3, "Covariate relationships" |
-| `e_pna_cl` (theta_PNA) | 0.0869 (RSE 30.9%) | Table 3, "Covariate relationships" |
+| `cov_wt_cl_q` | 0.75, fixed | Methods "Covariate Relationship Analysis"; printed inline in the Table 3 CL and Q equations; supplement "Model development" |
+| `cov_wt_vc_vp` | 1.00, fixed | Methods "Covariate Relationship Analysis"; printed inline in the Table 3 V1 and V2 equations |
+| `cov_crcl_cl` (theta_CLCR) | 0.754 (RSE 22%) | Table 3, "Covariate relationships" |
+| `cov_pna_cl` (theta_PNA) | 0.0869 (RSE 30.9%) | Table 3, "Covariate relationships" |
 | CRCL reference | 81.3 mL/min/1.73 m^2 | Table 3 footnote; Table 2 pooled median |
 | PNA reference | 391 days | Table 3 footnote; Table 2 pooled median |
 | Body-weight reference | 70 kg | Table 3 footnote; supplement "Model development" |

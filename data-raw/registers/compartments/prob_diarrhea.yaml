@@ -13,6 +13,7 @@ example_models:
 - Shahraz_2026_savolitinib_safety_cmax.R
 - Xie_2002_irinotecan_diarrhea_irinotecan.R
 - Xie_2002_irinotecan_diarrhea_sn38g.R
+- Gupta_2022b_mobocertinib_diarrhea.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
   on first sighting as a well-formed member of the explicitly extensible adverse-event-term
   family, not as a new modelling concept. In the founding `Sun_2025` example the endpoint

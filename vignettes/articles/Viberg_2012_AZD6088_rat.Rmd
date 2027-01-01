@@ -405,7 +405,7 @@ The AUC0-24 column above should approximately satisfy:
   extraction.** The 40 umol/kg (~ 16.26 mg/kg) highest-dose cohort is
   flagged with a per-rat binary indicator `DOSE_HIGH = 1` (0 for all
   other cohorts). The canonical was added to
-  `inst/references/covariate-columns.md` as the abstract "in-the-
+  `data-raw/registers/covariates/` as the abstract "in-the-
   highest-cohort" indicator, sibling to the numerically-explicit
   `DOSE_<N>MG` family (`DOSE_50MG`, `DOSE_70MG`, ...) and to the
   drug-suffixed `DOSE_HIGH_EFL`. Downstream models that need a similar

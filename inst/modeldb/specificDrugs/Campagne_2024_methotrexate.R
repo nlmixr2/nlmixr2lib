@@ -116,12 +116,12 @@ Campagne_2024_methotrexate <- function() {
 
     # Covariate exponents (power model centered on the median covariate value;
     # Results final covariate equations).
-    e_bsa_cl_nonmet <- 0.57; label("Power exponent of BSA/0.54 on CL (unitless)") # Table 2 'BSA effect, thetaBSA,CL' = 0.57 (RSE 13.1%)
-    e_crcl_cl_nonmet <- 0.11; label("Power exponent of eGFR/114 on CL (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL' = 0.11 (RSE 42.6%)
-    e_bsa_vc <- 0.57; label("Power exponent of BSA/0.54 on V (unitless)") # Table 2 'BSA effect on V, thetaBSA,V' = 0.57 (RSE 9.2%)
-    e_bsa_cl_met <- 1.7; label("Power exponent of BSA/0.54 on CLMET (unitless)") # Table 2 'BSA effect, thetaBSA,CLmet' = 1.7 (RSE 6.5%)
-    e_bsa_cl_7ohmtx <- 0.84; label("Power exponent of BSA/0.54 on CL7OH (unitless)") # Table 2 'BSA effect, thetaBSA,CL7oh' = 0.84 (RSE 8.7%)
-    e_crcl_cl_7ohmtx <- 0.16; label("Power exponent of eGFR/114 on CL7OH (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL7oh' = 0.16 (RSE 34.3%)
+    cov_bsa_cl_nonmet <- 0.57; label("Power exponent of BSA/0.54 on CL (unitless)") # Table 2 'BSA effect, thetaBSA,CL' = 0.57 (RSE 13.1%)
+    cov_crcl_cl_nonmet <- 0.11; label("Power exponent of eGFR/114 on CL (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL' = 0.11 (RSE 42.6%)
+    cov_bsa_vc <- 0.57; label("Power exponent of BSA/0.54 on V (unitless)") # Table 2 'BSA effect on V, thetaBSA,V' = 0.57 (RSE 9.2%)
+    cov_bsa_cl_met <- 1.7; label("Power exponent of BSA/0.54 on CLMET (unitless)") # Table 2 'BSA effect, thetaBSA,CLmet' = 1.7 (RSE 6.5%)
+    cov_bsa_cl_7ohmtx <- 0.84; label("Power exponent of BSA/0.54 on CL7OH (unitless)") # Table 2 'BSA effect, thetaBSA,CL7oh' = 0.84 (RSE 8.7%)
+    cov_crcl_cl_7ohmtx <- 0.16; label("Power exponent of eGFR/114 on CL7OH (unitless)") # Table 2 'eGFR effect, thetaeGFR,CL7oh' = 0.16 (RSE 34.3%)
 
     # Inter-individual variability. Table 2 footnote: 'Inter-individual and
     # inter-occasion variabilities are reported as standard deviation', so
@@ -197,13 +197,13 @@ Campagne_2024_methotrexate <- function() {
     # Individual parameters (per m^2 of BSA). Results, final covariate
     # equations for CL, V, CLMET and CL7OH.
     cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet + iov_cl_nonmet) *
-      bsa_ratio^e_bsa_cl_nonmet * egfr_ratio^e_crcl_cl_nonmet
-    vc <- exp(lvc + etalvc + iov_vc) * bsa_ratio^e_bsa_vc
+      bsa_ratio^cov_bsa_cl_nonmet * egfr_ratio^cov_crcl_cl_nonmet
+    vc <- exp(lvc + etalvc + iov_vc) * bsa_ratio^cov_bsa_vc
     q <- exp(lq + etalq + iov_q)
     vp <- exp(lvp + etalvp)
-    cl_met <- exp(lcl_met + etalcl_met + iov_cl_met) * bsa_ratio^e_bsa_cl_met
+    cl_met <- exp(lcl_met + etalcl_met + iov_cl_met) * bsa_ratio^cov_bsa_cl_met
     cl_7ohmtx <- exp(lcl_7ohmtx + etalcl_7ohmtx + iov_cl_7ohmtx) *
-      bsa_ratio^e_bsa_cl_7ohmtx * egfr_ratio^e_crcl_cl_7ohmtx
+      bsa_ratio^cov_bsa_cl_7ohmtx * egfr_ratio^cov_crcl_cl_7ohmtx
     q_7ohmtx <- exp(lq_7ohmtx + etalq_7ohmtx)
     vp_7ohmtx <- exp(lvp_7ohmtx + etalvp_7ohmtx)
     # The 7OHMTX central volume was set equal to the MTX central volume

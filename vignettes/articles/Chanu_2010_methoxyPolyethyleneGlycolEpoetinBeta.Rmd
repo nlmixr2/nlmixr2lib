@@ -95,9 +95,9 @@ carries an in-file comment naming its source row. Collected here for review:
 | `lvc` | 4.72 L | Table III, Fixed effects, V (RSE 2%) |
 | `lka` | 0.825 1/day, **fixed** | Table III, Fixed effects, ka (footnote a "Fixed") |
 | `lfdepot` | 0.394 | Table III, Fixed effects, F (RSE 4%) |
-| `e_wt_cl` | 0.571 | Table III, Covariate effects, "Effect of BW on CL" (RSE 13%) |
-| `e_wt_vc` | 0.443 | Table III, Covariate effects, "Effect of BW on V" (RSE 17%) |
-| `e_age_vc` | 0.267 | Table III, Covariate effects, "Effect of age on V" (RSE 19%) |
+| `cov_wt_cl` | 0.571 | Table III, Covariate effects, "Effect of BW on CL" (RSE 13%) |
+| `cov_wt_vc` | 0.443 | Table III, Covariate effects, "Effect of BW on V" (RSE 17%) |
+| `cov_age_vc` | 0.267 | Table III, Covariate effects, "Effect of age on V" (RSE 19%) |
 | covariate form `TVP = theta_P * (COV/rCOV)^theta_COV`, combined multiplicatively | n/a | Methods, "Covariate Model (Stage 2)" |
 | `etalcl` | 0.0784 (CV% 28) | Table III, Random effects IIV, CL (RSE 9%) |
 | `etalvc` | 0.0729 (CV% 27) | Table III, Random effects IIV, V (RSE 11%) |
@@ -110,8 +110,8 @@ carries an in-file comment naming its source row. Collected here for review:
 | `lec50` (SC50) | 0.898 ng/mL | Table IV, Fixed effects, SC50 (RSE 34%) |
 | `lmtt_rbc` (LS) | 61.3 day, **fixed** | Table IV, Fixed effects, LS (footnote a "Fixed") |
 | `lrbase` (Hb0) | 9.30 g/dL, **fixed** | Table IV, Fixed effects, Hb0 (footnote a "Fixed") |
-| `e_crp_ec50` | 0.319 | Table IV, Covariate effects, "Effect of CRP on SC50" (RSE 52%) |
-| `e_esad_ec50` | 0.303 | Table IV, Covariate effects, "Effect of DEPO on SC50" (RSE 36%) |
+| `cov_crp_ec50` | 0.319 | Table IV, Covariate effects, "Effect of CRP on SC50" (RSE 52%) |
+| `cov_esad_ec50` | 0.303 | Table IV, Covariate effects, "Effect of DEPO on SC50" (RSE 36%) |
 | `etalemax` | 2.0164 (CV% 142) | Table IV, Random effects IIV, Smax (RSE 40%) |
 | `etalec50` | 31.2481 (CV% 559) | Table IV, Random effects IIV, SC50 (RSE 34%) |
 | `etalmtt_rbc` | 0.1024 (CV% 32) | Table IV, Random effects IIV, LS (RSE 45%) |

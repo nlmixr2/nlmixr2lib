@@ -71,9 +71,9 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 3.35 L/h | Table S1 row `CL (L*h-1)`, RSE 3%; bootstrap median 3.33, 95% CI 3.15-3.54. Also equation 15. |
 | `lvc` (V) | 98.5 L | Table S1 row `V (L)`, RSE 1%; bootstrap median 98.80, 95% CI 95.46-101.59. Also equation 16. |
-| `e_crcl_cl` | 0.997 | Table S1 row `CLCR on CL`, RSE 2%; bootstrap median 0.99, 95% CI 0.94-1.04. Also equation 15. |
-| `e_cci_cl` | -0.151 | Table S1 row `Charlson on CL`, RSE 17%; bootstrap median -0.15, 95% CI -0.21 to -0.09. Also equation 15. |
-| `e_wt_vc` | 0.205 | Equation 16. Table S1 row is present but mislabelled `WT on CL` (RSE 23%; bootstrap median 0.20, 95% CI 0.11-0.30) -- see Errata. |
+| `cov_crcl_cl` | 0.997 | Table S1 row `CLCR on CL`, RSE 2%; bootstrap median 0.99, 95% CI 0.94-1.04. Also equation 15. |
+| `cov_cci_cl` | -0.151 | Table S1 row `Charlson on CL`, RSE 17%; bootstrap median -0.15, 95% CI -0.21 to -0.09. Also equation 15. |
+| `cov_wt_vc` | 0.205 | Equation 16. Table S1 row is present but mislabelled `WT on CL` (RSE 23%; bootstrap median 0.20, 95% CI 0.11-0.30) -- see Errata. |
 | `etalcl`, `etalvc` | fixed 0 | Structure from equations 1, 15 and 16 (exponential IIV on CL and V). No omega value published anywhere -- see Errata. |
 | `propSd`, `addSd` | fixed 0 | Structure from equation 4 (combined error model), selected per Results "PPK model". No residual-error value published anywhere -- see Errata. |
 | `d/dt(central)` | n/a | Results "PPK model": one-compartment model with first-order elimination, intravenous administration. |

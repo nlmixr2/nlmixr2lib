@@ -86,7 +86,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Hong 2013 Table II reports IOV on CLG (65.7% CV) and VG (19.5% CV) across the four MTT occasions. Decomposed inside model() into the binary indicators oc1-oc4 that select the per-occasion eta slots, following the occasion-indicator expansion registered in inst/references/parameter-names.md as `etaiov_<param>_<occ>`. The MTT IOV magnitudes exceed the HGC ones because they span four occasions and absorb intra-individual variability across the placebo / palosuran arms. Supply an integer 1-4 per record; a single-occasion simulation can set OCC = 1 throughout.",
+      notes = "Hong 2013 Table II reports IOV on CLG (65.7% CV) and VG (19.5% CV) across the four MTT occasions. Decomposed inside model() into the binary indicators oc1-oc4 that select the per-occasion eta slots, following the occasion-indicator expansion registered in data-raw/registers/parameters/ as `etaiov_<param>_<occ>`. The MTT IOV magnitudes exceed the HGC ones because they span four occasions and absorb intra-individual variability across the placebo / palosuran arms. Supply an integer 1-4 per record; a single-occasion simulation can set OCC = 1 throughout.",
       source_name = "OCC"
     )
   )
@@ -151,7 +151,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # x palosuran / placebo). Encoded as the occasion-indicator expansion:
     # one eta slot per occasion, selected by the oc1-oc4 indicators built
     # from the OCC column in model(), per the convention registered in
-    # inst/references/parameter-names.md as `etaiov_<param>_<occ>`.
+    # data-raw/registers/parameters/ as `etaiov_<param>_<occ>`.
     # Occasions 2-4 are fixed() to the occasion-1 variance, which is what
     # NONMEM writes as $OMEGA BLOCK(1) SAME. The MTT IOV magnitudes exceed
     # the HGC ones because they span four occasions and absorb
@@ -169,12 +169,11 @@ Hong_2013_glucose_insulin_MTT <- function() {
 
     # ---------------------------------------------------------------------
     # Residual error (Table II "Residual proportional error" column).
-    # As with the HGC model, the paper's "log-additive" form is
-    # implemented as proportional in linear space per the paper's own
-    # interpretation.
+    # As with the HGC model, the error is additive on log-transformed
+    # observations (lognormal residual).
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.0702                ; label("Proportional residual SD on MTT glucose concentration (fraction)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
-    propSd_Ic <- 0.302                 ; label("Proportional residual SD on MTT insulin concentration (fraction)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
+    expSd_Gc <- 0.0702                ; label("Residual SD on the log scale, MTT glucose concentration (unitless)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
+    expSd_Ic <- 0.302                 ; label("Residual SD on the log scale, MTT insulin concentration (unitless)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
   })
 
   model({
@@ -279,7 +278,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

@@ -71,8 +71,8 @@ collects them in one place.
 |----------------------------------|------------|----------------------------------------------------------------------------------|
 | Hazard form `h(t) = val * lam_c` | n/a        | Executable_runEV1_201.mod $PK / $DES (`LamC = Lam/1000`, `DADT(1) = VAL*LamC`); BAST guiding doc Section  2.4.1 confirms exponential distribution selected for Event 1 |
 | `llam_ev1` (lambda scale)        | log(2.80)  | Output_simulated_runEV1_201.res FINAL TH1 = 2.80E+00; rescaled by /1000 inside model() |
-| `e_neut_ev1` (NEUT coefficient)  | -1.56      | Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00; rescaled by /10000, applied to `(NEUT - 4133)` |
-| `e_age_ev1` (AGE coefficient)    | 3.20       | Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00; rescaled by /100, applied to `(AGE - 55)` |
+| `cov_neut_ev1` (NEUT coefficient)  | -1.56      | Output_simulated_runEV1_201.res FINAL TH2 = -1.56E+00; rescaled by /10000, applied to `(NEUT - 4133)` |
+| `cov_age_ev1` (AGE coefficient)    | 3.20       | Output_simulated_runEV1_201.res FINAL TH3 = 3.20E+00; rescaled by /100, applied to `(AGE - 55)` |
 | eta on `lam` (`OMEGA(1,1)`)        | 0 FIXED    | Output_simulated_runEV1_201.res FINAL OMEGA(1,1) = 0.00E+00 (placeholder; no estimated IIV) |
 | Covariate-selection DeltaOFV         | -22.69     | BAST guiding doc Section  2.4.2, Table 2-2 (AGE + baseline NEUT chosen as final covariate model EV1_201) |
 
@@ -179,7 +179,7 @@ day 400, `S = exp(-1.12) = 0.326`, matching the simulation output.
 The BAST guiding document Section  2.4.2 (Table 2-2) reports both AGE and
 baseline NEUT as significant covariates (covariate-selection DeltaOFV
 -16.39 for AGE and -22.69 cumulative for AGE + NEUT). The signs of the
-final estimates (`e_age_ev1 = +3.20` and `e_neut_ev1 = -1.56`) imply
+final estimates (`cov_age_ev1 = +3.20` and `cov_neut_ev1 = -1.56`) imply
 that older patients have a higher hazard and patients with higher
 baseline neutrophil counts have a lower hazard. The check below
 confirms the simulated trajectories shift in the expected directions.

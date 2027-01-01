@@ -440,7 +440,7 @@ knitr::kable(
   analysis').
 * CYP3A5 indicators are encoded with the canonical paired binaries
   `CYP3A5_STAR1_HET` and `CYP3A5_STAR1_HOM` (registered in
-  `inst/references/covariate-columns.md`). The *3/*3 stratum that Yoo
+  `data-raw/registers/covariates/`). The *3/*3 stratum that Yoo
   2009 uses as the "mutant-type" group is derived inside `model()` as
   `1 - CYP3A5_STAR1_HET - CYP3A5_STAR1_HOM` so the linear-fractional
   CL/F equation reproduces Methods 'Covariates analysis' exactly,

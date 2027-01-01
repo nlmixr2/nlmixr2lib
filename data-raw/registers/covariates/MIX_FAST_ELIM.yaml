@@ -28,6 +28,7 @@ example_models:
 - Aruldhas_2019_isoniazid.R
 - Barrett_2008_methotrexate.R
 - Rossouw_2026_isoniazid.R
+- Ding_2020_isoniazid.R
 - Thorsted_2020_cefuroxime_endotoxin.R
 notes: 'Pre-named by the `MIX_PDI` register entry''s Notes block ("mixture indicators
   from unrelated dichotomies should register a new canonical name (e.g., `MIX_FAST_ELIM`

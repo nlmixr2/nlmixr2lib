@@ -17,7 +17,7 @@ source_aliases:
 example_models: Li_2025_proteinC.R
 notes: 'Member of the `DIS_<CONDITION>` family, spelled out rather than the paper
   acronym (`DIS_SCPCD`). Encodes the aetiology of a severe deficiency, not its severity;
-  both groups are severe by construction. Covariate-effect parameter form `e_dis_protein_c_congenital_<param>`.
+  both groups are severe by construction. Covariate-effect parameter form `cov_dis_protein_c_congenital_<param>`.
   Scope: specific because the reference category is defined only within a severe protein
   C deficiency population.'
 gloss: canonical for severe congenital (vs severe acquired) protein C deficiency indicator

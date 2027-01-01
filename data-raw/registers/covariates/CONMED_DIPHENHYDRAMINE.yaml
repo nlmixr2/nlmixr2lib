@@ -1,0 +1,26 @@
+names:
+- CONMED_DIPHENHYDRAMINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received diphenhydramine as co-medication in the window the
+  source paper defines, 0 = not. In the founding models the window is antihistamine
+  premedication 30-60 min before an avelumab infusion, and the indicator is applied
+  per record (per infusion visit).
+reference_category: 0 (no diphenhydramine in the defined window).
+source_aliases:
+- alias: PM
+  note: '`PM` -- Vugmeyster 2019 linear mixed-effects equation term `beta2 PM_ijk`
+    ("premedication (PM) influence"); patients either received no premedication or
+    at least one dose of diphenhydramine.'
+  from: bullet
+example_models:
+- Vugmeyster_2019_avelumab_dQTcP.R
+- Vugmeyster_2019_avelumab_dQTcF.R
+notes: Member of the `CONMED_<INN>` family. Record the exposure window (premedication
+  before infusion, per-visit vs ever-received) in `covariateData[[CONMED_DIPHENHYDRAMINE]]$notes`.
+  Diphenhydramine is a first-generation H1 antihistamine with known hERG-blocking
+  activity, which is why concentration-QTc analyses of infusion-reaction-premedicated
+  biologics carry it as a covariate.
+gloss: canonical for diphenhydramine co-medication / premedication indicator
+section: Concomitant / prior medication

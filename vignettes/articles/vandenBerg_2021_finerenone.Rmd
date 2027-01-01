@@ -66,16 +66,16 @@ Per-parameter origin (also recorded as in-file comments next to each
 | Vp/F : Vc/F      | 1 fixed       | Table 2 "Ratio Vp/F and Vc/F = 1 (fixed)"           |
 | ALAG1            | 0.215 h fixed | Table 2 "Absorption lag time (h) = 0.215 (fixed)"   |
 | F1 (rel. bio)    | 1 fixed       | Table 2 "Relative bioavailability = 1 (fixed)"      |
-| e_wt_vc          | 0.501         | Table 2 row 8                                       |
-| e_egfr_clf       | 0.155         | Table 2 row 9                                       |
-| e_ht_clf         | 0.720         | Table 2 row 10                                      |
-| e_creat_clf      | 0.118         | Table 2 row 11                                      |
-| e_korean_vc      | log(1.29)     | Table 2 row 12                                      |
-| e_sglt_clf       | log(1.10)     | Table 2 row 13                                      |
-| e_smoke_clf      | log(1.04)     | Table 2 row 14                                      |
-| e_ggt_clf        | -0.0694       | Table 2 row 15 (CL/F only)                          |
-| e_cypinhi_clf    | log(0.951)    | Table 2 row 16                                      |
-| e_cypinlo_clf    | log(0.996)    | Table 2 row 17                                      |
+| cov_wt_vc          | 0.501         | Table 2 row 8                                       |
+| cov_egfr_clf       | 0.155         | Table 2 row 9                                       |
+| cov_ht_clf         | 0.720         | Table 2 row 10                                      |
+| cov_creat_clf      | 0.118         | Table 2 row 11                                      |
+| cov_korean_vc      | log(1.29)     | Table 2 row 12                                      |
+| cov_sglt_clf       | log(1.10)     | Table 2 row 13                                      |
+| cov_smoke_clf      | log(1.04)     | Table 2 row 14                                      |
+| cov_ggt_clf        | -0.0694       | Table 2 row 15 (CL/F only)                          |
+| cov_cypinhi_clf    | log(0.951)    | Table 2 row 16                                      |
+| cov_cypinlo_clf    | log(0.996)    | Table 2 row 17                                      |
 | omega^2 CL/F     | 0.0961        | Table 2 IIV "omega^2 CL/F = 0.0961"                 |
 | omega^2 Vc/F     | 0.104         | Table 2 IIV "omega^2 Vc/F = 0.104"                  |
 | cov(CL/F, Vc/F)  | 0.0442        | Table 2 "Covariance CL/F x Vc/F = 0.0442"           |

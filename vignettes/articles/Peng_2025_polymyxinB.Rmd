@@ -1,0 +1,578 @@
+---
+title: "Polymyxin B exposure and 28-day mortality in critical care (Peng 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B exposure and 28-day mortality in critical care (Peng 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Peng 2025 relates steady-state polymyxin B exposure (AUCss,24h) and clinical
+baseline predictors to 28-day mortality in critically ill adults with
+carbapenem-resistant Gram-negative bacterial infections. The paper develops no
+population PK model of its own; individual steady-state AUCss,24h values were
+derived by non-compartmental analysis (Phoenix WinNonlin 6.4) from three
+steady-state therapeutic drug monitoring (TDM) samples collected around the
+fifth dose (pre-dose trough Cmin, 1-h peak Cmax, and 6-h concentration C6h).
+The primary multivariable Cox proportional-hazards model (Table 2 and Figure 2)
+is packaged as `Peng_2025_polymyxinB_mortality`.
+
+* Citation: `r rxode2::rxode(readModelDb("Peng_2025_polymyxinB_mortality"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Peng_2025_polymyxinB_mortality"))$description`
+* Article: <https://doi.org/10.1007/s40121-025-01213-3>
+* PubMed Central open access: <https://pmc.ncbi.nlm.nih.gov/articles/PMC12511467/>
+
+To demonstrate regenerating the `AUC_POLYMYXINB` exposure column from dosing
+regimens in a virtual critical-care cohort, Section C pairs this survival model
+with `Liang_2023_polymyxinB`, a two-compartment intravenous population PK model
+for polymyxin B in critically ill Chinese ICU adults whose only covariates are
+serum albumin (`ALB`) and age (`AGE`), both reported directly in Peng 2025
+Table S1.
+
+```{r load-models}
+mod_mort <- readModelDb("Peng_2025_polymyxinB_mortality")
+mod_pk <- readModelDb("Liang_2023_polymyxinB")
+```
+
+# Population
+
+Between January 2020 and July 2023, 178 ICU patients treated with polymyxin B at
+Zhongda Hospital (Southeast University, Nanjing, China) were screened and 146
+were analysed (32 excluded: 6 under 18 years, 8 non-intravenous, 10 without TDM,
+6 treated < 48 h, 2 pregnant; Fig. S1). Baseline characteristics are reported in
+Table 1 (stratified by initial AUCss,24h band) and Table S1 (overall and by
+28-day survival).
+
+The cohort had median age 68 years (IQR 58-75), median body weight 70 kg (IQR
+60-75), median BMI 23.7 kg/m^2 (IQR 21.6-25.8), and 18.5% female patients
+(27/146; 119 males, 81.5%). Illness severity at polymyxin B initiation was high:
+median APACHE II score 24 (IQR 19-29), median day-1 SOFA score 9 (IQR 6-11),
+91.8% on mechanical ventilation, 41.1% receiving CRRT, and 8.9% on ECMO.
+Baseline serum albumin had median 32.4 g/L (IQR 30.0-35.3), serum creatinine 81
+umol/L (IQR 54-125), and eGFR 85.3 mL/min/1.73 m^2 (IQR 42.8-103.2). Infections
+were predominantly pulmonary (85.6%, 125/146), caused mainly by
+carbapenem-resistant *Acinetobacter baumannii* (58.9%), *Klebsiella pneumoniae*
+(24.7%), and *Pseudomonas aeruginosa* (12.3%); 89% of carbapenem-resistant
+isolates had polymyxin B MIC <= 1 mg/L.
+
+The recommended regimen was a 2.0-2.5 mg/kg loading dose (administered to 20.6%,
+median 100 mg) followed by 1.25-1.5 mg/kg every 12 h as >= 1-h IV infusions; the
+observed median daily dose was 2.1 mg/kg/day (IQR 1.7-2.5) over a median of 11
+days (IQR 7-15). Observed steady-state TDM medians (IQR) were AUCss,24h 78.3
+(52.0-110.0) mg*h/L, Cmax,ss 6.6 (4.9-9.9) ug/mL, C6h,ss 2.7 (1.4-4.0) ug/mL,
+and Cmin,ss 1.4 (0.7-2.4) ug/mL (Table S1). Overall 28-day mortality was 43.2%
+(63/146): 61.3% (19/31) for low AUCss,24h (< 50 mg*h/L), 45.6% (31/68) for
+moderate (50-100 mg*h/L), and 27.7% (13/47) for high (> 100 mg*h/L; log-rank
+p = 0.0081, Figure 1).
+
+```{r population-meta}
+str(rxode2::rxode(mod_mort)$population)
+```
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Peng_2025_polymyxinB_mortality.R`
+carries an inline comment naming its source cell. The table below collects the
+complete verification trail.
+
+| Element | Value | Source location |
+|---|---|---|
+| Linear predictor `lhr` | `cov_auc_polymyxinb_haz * AUC_POLYMYXINB + cov_sexm_haz * (1 - SEXF) + cov_comorbidity_haz * DIS_COMORBIDITY + cov_sofa_haz * SOFA + cov_t_trt_haz * T_TRT` | Peng 2025 Table 2 (Multivariate column), Figure 2, Results ("Risk Factors for 28-day Mortality") |
+| Relative hazard `hr` | `exp(lhr)` (no baseline hazard) | Semiparametric Cox proportional-hazards model (Methods, "Statistical Analysis") |
+| `cov_auc_polymyxinb_haz` | `log(0.993)` per ug*h/mL (= mg*h/L) | Table 2 & Fig. 2 `AUCss, 24 h`: Adjusted HR 0.993 (95% CI 0.987-0.999), p = 0.023 |
+| `cov_sexm_haz` | `log(0.503)` (male vs female) | Table 2 & Fig. 2 `Gender (male vs. female)`: Adjusted HR 0.503 (95% CI 0.292-0.865), p = 0.013 |
+| `cov_comorbidity_haz` | `log(2.556)` (presence vs absence) | Table 2 & Fig. 2 `Comorbidity diseases`: Adjusted HR 2.556 (95% CI 1.155-5.654), p = 0.021 |
+| `cov_sofa_haz` | `log(1.097)` per 1-point increase | Table 2 & Fig. 2 `SOFA at day 1`: Adjusted HR 1.097 (95% CI 1.035-1.161), p = 0.002 |
+| `cov_t_trt_haz` | `log(0.896)` per 1-day increase | Table 2 & Fig. 2 `PMB treatment duration`: Adjusted HR 0.896 (95% CI 0.850-0.945), p < 0.001 |
+| Screened non-retained terms (15 covariates) | Documented in `covariatesDataExcluded` | Table 2 Univariate column (Multivariate cells blank) |
+| Cohort TDM medians (IQR) | AUCss,24h 78.3 (52.0-110.0) mg*h/L; Cmax 6.6 (4.9-9.9), C6h 2.7 (1.4-4.0), Cmin 1.4 (0.7-2.4) ug/mL | Table S1 (Total, n = 146) |
+| ROC mortality cut-offs | AUCss,24h 81.6 mg*h/L (AUROC 0.651), Cmin 1.4, Cmax 7.7, C6h 2.5 ug/mL | Table S3, Figure 3 |
+| Observed 28-day mortality by AUC band | < 50: 61.3% (19/31); 50-100: 45.6% (31/68); > 100: 27.7% (13/47); log-rank p = 0.0081 | Table 1, Figure 1 |
+
+# Validation
+
+## A. Exact reproduction of published hazard ratios (Table 2 and Figure 2)
+
+Because the Cox model is algebraic and deterministic (no ODE state, no IIV, no
+residual error), every printed hazard ratio in Table 2 and Figure 2 can be
+checked directly from `rxode2::rxSolve()` to machine precision. Each evaluation
+uses one subject with one observation row per covariate profile, taking ratios
+of `hr` against a baseline profile.
+
+```{r hr-eval}
+er_eval <- function(covs) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(nrow(covs)),
+    amt = 0,
+    evid = 0L
+  ) |>
+    dplyr::bind_cols(covs)
+  s <- as.data.frame(rxode2::rxSolve(mod_mort, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs), !anyNA(s$hr))
+  s$hr
+}
+
+# Reference profile (female, no comorbidity, cohort median AUC = 78.3 ug*h/mL,
+# SOFA = 9, T_TRT = 11 days) plus five unit-contrast profiles.
+profiles <- tibble::tibble(
+  label = c(
+    "Reference",
+    "AUCss,24h (+1 ug*h/mL)",
+    "Sex (male vs female)",
+    "Comorbidity (yes vs no)",
+    "SOFA at day 1 (+1 point)",
+    "PMB treatment duration (+1 day)"
+  ),
+  AUC_POLYMYXINB = c(78.3, 79.3, 78.3, 78.3, 78.3, 78.3),
+  SEXF           = c(1,    1,    0,    1,    1,    1),
+  DIS_COMORBIDITY = c(0,   0,    0,    1,    0,    0),
+  SOFA           = c(9,    9,    9,    9,    10,   9),
+  T_TRT          = c(11,   11,   11,   11,   11,   12)
+)
+
+hr_vals <- er_eval(profiles |> dplyr::select(-label))
+hr_ratios <- hr_vals[-1] / hr_vals[1]
+
+hr_check <- tibble::tibble(
+  variable = profiles$label[-1],
+  model_hr = hr_ratios,
+  published_hr = c(0.993, 0.503, 2.556, 1.097, 0.896),
+  ci_lo = c(0.987, 0.292, 1.155, 1.035, 0.850),
+  ci_hi = c(0.999, 0.865, 5.654, 1.161, 0.945),
+  p_value = c("0.023", "0.013", "0.021", "0.002", "<0.001")
+) |>
+  dplyr::mutate(
+    log_ci_mid = exp((log(ci_lo) + log(ci_hi)) / 2)
+  )
+
+hr_check |>
+  dplyr::rename(
+    "Predictor (contrast)" = variable,
+    "Packaged model HR" = model_hr,
+    "Published Adjusted HR" = published_hr,
+    "95% CI lower" = ci_lo,
+    "95% CI upper" = ci_hi,
+    "Published p" = p_value,
+    "Geometric CI midpoint" = log_ci_mid
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Packaged model hazard ratios against Peng 2025 Table 2 (Multivariate) and Figure 2."
+  )
+
+stopifnot(
+  # Exact reproduction of all five printed adjusted hazard ratios.
+  all(abs(hr_check$model_hr - hr_check$published_hr) < 1e-12),
+  # Every published 95% CI is symmetric on the log-hazard scale (within rounding).
+  all(abs(log(hr_check$log_ci_mid) - log(hr_check$published_hr)) < 0.002)
+)
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Peng 2025: multivariable Cox adjusted hazard ratios for 28-day mortality. Solid points are exact hazard ratios from the packaged model; horizontal error bars are the published 95% confidence intervals from Table 2 / Figure 2."}
+fig2_df <- hr_check |>
+  dplyr::mutate(
+    variable = factor(
+      variable,
+      levels = c(
+        "Sex (male vs female)",
+        "Comorbidity (yes vs no)",
+        "SOFA at day 1 (+1 point)",
+        "AUCss,24h (+1 ug*h/mL)",
+        "PMB treatment duration (+1 day)"
+      )
+    )
+  )
+
+ggplot(fig2_df, aes(x = model_hr, y = variable)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbarh(aes(xmin = ci_lo, xmax = ci_hi), height = 0.2, colour = "steelblue4") +
+  geom_point(size = 2.6, colour = "steelblue4") +
+  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4, 8)) +
+  labs(
+    x = "Adjusted Hazard Ratio (log scale)",
+    y = NULL,
+    caption = "Replicates Figure 2 of Peng 2025 (Table 2 multivariate Cox model; n = 146, 63 deaths)."
+  ) +
+  theme_bw()
+```
+
+## B. Relative hazard against polymyxin B exposure
+
+Because `Peng_2025_polymyxinB_mortality` carries no baseline hazard `h0(t)`,
+only ratios of `hr` between covariate profiles are interpretable. Below, `hr`
+is normalised to a typical male ICU patient with comorbidities at the Table S1
+cohort medians (`AUC_POLYMYXINB = 78.3 ug*h/mL`, `SOFA = 9`, `T_TRT = 11 days`),
+and evaluated across `AUC_POLYMYXINB` from 20 to 180 ug*h/mL at the cohort
+day-1 SOFA quartiles (6, 9, and 11).
+
+```{r hr-vs-exposure, fig.cap = "Relative 28-day mortality hazard versus steady-state polymyxin B AUC0-24, normalised to a male patient with baseline comorbidities at cohort median covariates (AUC = 78.3 ug*h/mL, day-1 SOFA = 9, treatment duration = 11 days). Dotted lines mark the 50 and 100 ug*h/mL Table 1 / Figure 1 exposure bands; the dashed line marks the 81.6 ug*h/mL ROC cut-off (Table S3 / Figure 3)."}
+ref_hr <- er_eval(data.frame(
+  AUC_POLYMYXINB = 78.3, SEXF = 0, DIS_COMORBIDITY = 1, SOFA = 9, T_TRT = 11
+))
+
+auc_grid <- tidyr::expand_grid(
+  AUC_POLYMYXINB = seq(20, 180, by = 2),
+  SOFA = c(6, 9, 11)
+) |>
+  dplyr::mutate(SEXF = 0, DIS_COMORBIDITY = 1, T_TRT = 11)
+
+auc_grid$hr_rel <- er_eval(auc_grid) / ref_hr
+
+ggplot(auc_grid, aes(AUC_POLYMYXINB, hr_rel, colour = factor(SOFA))) +
+  geom_vline(xintercept = c(50, 100), linetype = "dotted", colour = "grey45") +
+  geom_vline(xintercept = 81.6, linetype = "dashed", colour = "firebrick") +
+  geom_hline(yintercept = 1, linetype = "solid", colour = "grey80") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Steady-state polymyxin B AUC0-24 (ug*h/mL)",
+    y = "Relative hazard of 28-day mortality (vs median patient)",
+    colour = "Day-1 SOFA score"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Across the cohort interquartile range of `AUC_POLYMYXINB` (52.0 to 110.0
+ug*h/mL), the adjusted hazard decreases by a factor of
+`r round(0.993^(110.0 - 52.0), 3)` (a `r round(100 * (1 - 0.993^(110.0 - 52.0)), 1)`%
+reduction at fixed sex, comorbidity, SOFA, and duration). Across the three Table
+1 group medians (41.8, 73.4, and 133.2 ug*h/mL), the model predicts relative
+hazards of `r round(0.993^(41.8 - 73.4), 2)` (low vs moderate) and
+`r round(0.993^(133.2 - 73.4), 2)` (high vs moderate). For reference, Table 1
+and Figure 1 of Peng 2025 report the following **published observed** 28-day
+mortality rates (these are observed data, not predictions of the semiparametric
+Cox model, which encodes no baseline hazard):
+
+| Initial AUCss,24h band | N | Median AUCss,24h (mg*h/L) | Observed 28-day deaths (%) | Model HR vs moderate median (73.4 mg*h/L) |
+|---|---:|---:|---:|---:|
+| Low (< 50 mg*h/L) | 31 | 41.8 | 19 (61.3%) | `r round(0.993^(41.8 - 73.4), 2)` |
+| Moderate (50-100 mg*h/L) | 68 | 73.4 | 31 (45.6%) | 1.00 |
+| High (> 100 mg*h/L) | 47 | 133.2 | 13 (27.7%) | `r round(0.993^(133.2 - 73.4), 2)` |
+
+## C. Regenerating `AUC_POLYMYXINB` from a companion popPK model and PKNCA
+
+In clinical TDM use, `AUC_POLYMYXINB` comes from measured plasma concentrations
+(or individual empirical-Bayes predictions). To demonstrate end-to-end forward
+simulation from intravenous dosing regimens, a virtual critical-care cohort is
+simulated with `Liang_2023_polymyxinB` (a two-compartment Chinese ICU polymyxin
+B population PK model whose covariates are serum albumin `ALB` and `AGE`, both
+reported in Peng 2025 Table S1).
+
+Three 1-h IV infusion maintenance arms of 100 virtual patients each (disjoint
+subject IDs, 100/arm <= 200) are simulated over 72 h (seven q12h doses; steady
+state over the 24-h window after the 5th dose, 48-72 h, matching Peng 2025's
+sampling around the fifth dose):
+
+* `50 mg q12h (100 mg/day)` -- lower maintenance regimen
+* `75 mg q12h (150 mg/day)` -- cohort-typical regimen (Peng 2025 median 2.1 mg/kg/day x 70 kg = 147 mg/day)
+* `100 mg q12h (200 mg/day)` -- higher maintenance regimen (~2.85 mg/kg/day)
+
+```{r pk-cohort}
+set.seed(202509)
+rxode2::rxSetSeed(202509)
+
+n_per_arm <- 100L
+alb_sd <- (35.3 - 30.0) / (2 * stats::qnorm(0.75))
+age_sd <- (75 - 58) / (2 * stats::qnorm(0.75))
+
+make_arm <- function(n, id_offset, dose_mg, label) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = label,
+    dose = dose_mg,
+    ALB = pmin(pmax(stats::rnorm(n, 32.4, alb_sd), 18), 50),
+    AGE = pmin(pmax(stats::rnorm(n, 68, age_sd), 18), 95),
+    SEXF = as.numeric(stats::runif(n) < 0.185),
+    DIS_COMORBIDITY = as.numeric(stats::runif(n) < 0.70),
+    SOFA = round(pmin(pmax(stats::rnorm(n, 9, (11 - 6) / (2 * stats::qnorm(0.75))), 1), 20)),
+    T_TRT = 11
+  )
+}
+
+subjects <- dplyr::bind_rows(
+  make_arm(n_per_arm, 0L,           50,  "50 mg q12h (100 mg/day)"),
+  make_arm(n_per_arm, n_per_arm,    75,  "75 mg q12h (150 mg/day)"),
+  make_arm(n_per_arm, 2L * n_per_arm, 100, "100 mg q12h (200 mg/day)")
+)
+
+dose_times <- seq(0, 72, by = 12)
+obs_times <- sort(unique(c(seq(48, 72, by = 0.25), 48, 49, 54, 60, 61, 66, 72)))
+
+dose_rows <- subjects |>
+  tidyr::crossing(time = dose_times) |>
+  dplyr::mutate(amt = dose, dur = 1, evid = 1L, cmt = "central")
+
+obs_rows <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, dur, evid, cmt, ALB, AGE, treatment)
+
+stopifnot(
+  !anyDuplicated(events[events$evid == 0L, c("id", "time")]),
+  n_per_arm <= 200L
+)
+```
+
+```{r pk-simulate}
+sim_pk <- as.data.frame(
+  rxode2::rxSolve(mod_pk, events = events, keep = "treatment", returnType = "data.frame")
+)
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+```
+
+```{r pknca}
+# Steady-state 24-h window [48, 72] h (doses 5 and 6 at 48 h and 60 h).
+conc_df <- sim_pk |>
+  dplyr::filter(time >= 48, time <= 72) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, treatment, time, Cc) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+dose_df <- dose_rows |>
+  dplyr::filter(time >= 48, time < 72) |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 48,
+  end = 72,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Also read the 6-h post-infusion concentration (time = 54 h, 6 h after 5th dose).
+c6h_df <- sim_pk |>
+  dplyr::filter(time == 54) |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::select(id, c6h = Cc)
+
+nca_wide <- nca_wide |>
+  dplyr::left_join(c6h_df, by = "id")
+```
+
+### Plausibility check against Peng 2025 Table S1 exposures
+
+The `75 mg q12h (150 mg/day)` arm sits right at the Peng 2025 median daily dose
+(2.1 mg/kg/day x 70 kg = 147 mg/day). Its PKNCA steady-state medians are
+compared side by side with the Peng 2025 Table S1 overall cohort medians.
+
+```{r nca-compare}
+sim_150 <- nca_wide |>
+  dplyr::filter(treatment == "75 mg q12h (150 mg/day)") |>
+  dplyr::summarise(
+    treatment = "75 mg q12h (150 mg/day)",
+    cmax = stats::median(cmax),
+    cmin = stats::median(cmin),
+    auclast = stats::median(auclast)
+  )
+
+ref_peng <- data.frame(
+  treatment = "75 mg q12h (150 mg/day)",
+  cmax = 6.6,
+  cmin = 1.4,
+  auclast = 78.3
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_150,
+  reference = ref_peng,
+  by = "treatment",
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auclast = "ug*h/mL, 0-24 h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  digits = 2,
+  caption = "Steady-state PKNCA medians from companion popPK model Liang_2023_polymyxinB at 75 mg q12h (150 mg/day) against Peng 2025 Table S1 medians. * differs from reference by > 20%."
+)
+
+# Plausibility check (tolerant to cross-thread Monte Carlo variation):
+# simulated 150 mg/day AUC0-24 and Cmax sit well within 25% of Peng 2025 Table S1.
+stopifnot(
+  abs(sim_150$auclast / 78.3 - 1) < 0.25,
+  abs(sim_150$cmax / 6.6 - 1) < 0.25
+)
+```
+
+### Feeding regenerated `AUC_POLYMYXINB` into `Peng_2025_polymyxinB_mortality`
+
+Each virtual subject's steady-state 24-h AUC (`auclast` from PKNCA) is passed
+as `AUC_POLYMYXINB` to `Peng_2025_polymyxinB_mortality` alongside a fixed
+baseline clinical profile (male, baseline comorbidities present, day-1 SOFA = 9,
+treatment duration = 11 days) so that differences across arms isolate the
+exposure contribution cleanly, and relative hazard is normalised to the cohort
+median reference (`AUC = 78.3 ug*h/mL`).
+
+```{r cohort-er}
+cohort_er <- nca_wide |>
+  dplyr::mutate(
+    AUC_POLYMYXINB = auclast,
+    SEXF = 0,
+    DIS_COMORBIDITY = 1,
+    SOFA = 9,
+    T_TRT = 11
+  )
+
+cohort_er$hr_rel <- er_eval(
+  cohort_er |> dplyr::select(AUC_POLYMYXINB, SEXF, DIS_COMORBIDITY, SOFA, T_TRT)
+) / ref_hr
+
+arm_summary <- cohort_er |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "50 mg q12h (100 mg/day)",
+        "75 mg q12h (150 mg/day)",
+        "100 mg q12h (200 mg/day)"
+      )
+    )
+  ) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med_auc = stats::median(AUC_POLYMYXINB),
+    pct_lt50 = 100 * mean(AUC_POLYMYXINB < 50),
+    pct_50_100 = 100 * mean(AUC_POLYMYXINB >= 50 & AUC_POLYMYXINB <= 100),
+    pct_gt100 = 100 * mean(AUC_POLYMYXINB > 100),
+    pct_ge_roc = 100 * mean(AUC_POLYMYXINB >= 81.6),
+    gmean_hr_rel = exp(mean(log(hr_rel))),
+    .groups = "drop"
+  )
+
+arm_summary |>
+  dplyr::rename(
+    "Maintenance regimen" = treatment,
+    "Median AUC0-24 (ug*h/mL)" = med_auc,
+    "< 50 (%)" = pct_lt50,
+    "50-100 (%)" = pct_50_100,
+    "> 100 (%)" = pct_gt100,
+    ">= 81.6 ROC (%)" = pct_ge_roc,
+    "Geom. mean relative HR" = gmean_hr_rel
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Regenerated steady-state polymyxin B exposure (Liang_2023_polymyxinB + PKNCA) and Peng 2025 relative 28-day mortality hazard by maintenance regimen."
+  )
+
+# Structural monotonicity: in a linear PK model with negative exposure slope
+# (HR 0.993 per ug*h/mL), doubling the dose from 100 to 200 mg/day raises median
+# AUC and lowers the geometric-mean relative hazard on any cohort draw.
+stopifnot(
+  arm_summary$med_auc[3] > arm_summary$med_auc[2],
+  arm_summary$med_auc[2] > arm_summary$med_auc[1],
+  arm_summary$gmean_hr_rel[3] < arm_summary$gmean_hr_rel[2],
+  arm_summary$gmean_hr_rel[2] < arm_summary$gmean_hr_rel[1]
+)
+```
+
+```{r cohort-er-plot, fig.cap = "Distribution of steady-state polymyxin B AUC0-24 regenerated with Liang_2023_polymyxinB (left) and resulting relative 28-day mortality hazard from Peng_2025_polymyxinB_mortality (right), normalised to AUC = 78.3 ug*h/mL. Dotted lines mark 50 and 100 ug*h/mL; the dashed line marks the 81.6 ug*h/mL ROC cut-off."}
+plot_df <- cohort_er |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "50 mg q12h (100 mg/day)",
+        "75 mg q12h (150 mg/day)",
+        "100 mg q12h (200 mg/day)"
+      )
+    )
+  )
+
+ggplot(plot_df, aes(AUC_POLYMYXINB, fill = treatment)) +
+  geom_histogram(binwidth = 10, alpha = 0.55, position = "identity", boundary = 0) +
+  geom_vline(xintercept = c(50, 100), linetype = "dotted", colour = "grey40") +
+  geom_vline(xintercept = 81.6, linetype = "dashed", colour = "firebrick") +
+  labs(
+    x = "Simulated steady-state polymyxin B AUC0-24 (ug*h/mL)",
+    y = "Virtual patients",
+    fill = "Regimen"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **No baseline hazard encoded.** Peng 2025 fitted a semiparametric Cox
+  proportional-hazards regression whose baseline hazard `h0(t)` is left
+  unspecified and not printed. `Peng_2025_polymyxinB_mortality` therefore
+  returns `lhr` and the relative hazard `hr = exp(lhr)` only, not an absolute
+  28-day survival probability. Only ratios of `hr` between covariate profiles
+  are interpretable unless multiplied by a user-supplied baseline hazard.
+  Figure 1 (Kaplan-Meier curves by initial AUCss,24h band) cannot be predicted
+  from the Cox coefficients alone and is cited only as observed reference data.
+* **Uncentred continuous covariates.** Peng 2025 prints per-unit adjusted hazard
+  ratios (Table 2 and Figure 2) without designating a reference patient. The
+  packaged model therefore leaves `AUC_POLYMYXINB`, `SOFA`, and `T_TRT`
+  uncentred; centring would only multiply `hr` by a constant and would not
+  change any hazard ratio between two subjects.
+* **Sex coding (`1 - SEXF`).** Table 2 reports `Gender (male vs. female)` with
+  adjusted HR 0.503 (verified by Table S1 mortality: 37.0% in males vs 70.4% in
+  females). To retain the canonical `SEXF` column (1 = female, 0 = male) without
+  inverting the published coefficient, `model()` applies `cov_sexm_haz * (1 - SEXF)`
+  with `cov_sexm_haz = log(0.503)`.
+* **Comorbidity indicator.** Table 2 lists `Comorbidity diseases` and the
+  Results prose calls it "presence of comorbidities" (HR 2.556), so
+  `DIS_COMORBIDITY` is encoded as a binary indicator (1 = any baseline
+  comorbidity present, 0 = none). Tables 1 and S1 itemise individual
+  comorbidities (hypertension 54.1%, diabetes 26.7%, etc.) without printing the
+  composite count of patients with >= 1 comorbidity.
+* **Treatment duration confounding.** `T_TRT` enters the published model with HR
+  0.896 per day, but Peng 2025 explicitly flags reverse causality ("death during
+  therapy"): 25 of 63 non-survivors (39.7%) stopped polymyxin B on the day of
+  death. A sensitivity Cox regression excluding those 25 patients yielded a
+  similar duration HR of 0.901 (95% CI 0.845-0.960, p = 0.001), but the other
+  covariate coefficients of that sensitivity fit were not printed. In forward
+  simulations that compare dosing regimens at fixed clinical baseline, hold
+  `T_TRT` constant across arms (as in Section C).
+* **Supplementary analyses not encoded.**
+  - *Table S2 (Model 1 and Model 2)*: multivariable Cox sensitivity analyses
+    adjusting for comorbidity, day-1 SOFA, and CRRT (Model 1) plus baseline
+    eGFR, day-1 APACHE II, PMB duration, and total bilirubin (Model 2) print
+    adjusted HRs for `AUCss,24h`, `Cmax,ss`, `C6h,ss`, `Cmin,ss`, and
+    categorical `AUCss,24h` (`< 50`, `50-100`, `> 100` mg*h/L), but do **not**
+    print the coefficients of the adjustment covariates, so their linear
+    predictors cannot be reconstructed.
+  - *Table S6 (new-onset AKI logistic regression, n = 101)*: prints adjusted
+    odds ratios for five variables (baseline eGFR OR 0.979, p = 0.007; PMB
+    treatment duration OR 1.101, p = 0.034; CRRT, SOFA, and AUCss,24h
+    non-significant, with AUCss,24h OR 1.002, p = 0.637) but prints **no
+    intercept**, so predicted AKI probabilities cannot be computed.
+  - *Table S3 and Figure 3 (ROC cut-offs)*: the mortality cut-offs (81.6 mg*h/L
+    for AUCss,24h, 1.4 ug/mL for Cmin, 7.7 ug/mL for Cmax, 2.5 ug/mL for C6h)
+    are non-parametric ROC thresholds without associated Cox hazard ratios; the
+    81.6 mg*h/L cut-off is shown as a visual reference line only.
+* **Companion popPK model in Section C.** `Liang_2023_polymyxinB` is an external
+  Chinese ICU polymyxin B population PK model (developed in patients not on CRRT
+  or ECMO) used solely to demonstrate regenerating `AUC_POLYMYXINB` from dosing
+  histories; Peng 2025 included 41.1% CRRT and 8.9% ECMO patients and derived
+  AUCss,24h by WinNonlin NCA from three TDM samples.
+* **Errata.** No erratum or correction notice for PMID 40974395 / DOI
+  `10.1007/s40121-025-01213-3` was found on PubMed or EuropePMC (checked
+  2026-12-29).

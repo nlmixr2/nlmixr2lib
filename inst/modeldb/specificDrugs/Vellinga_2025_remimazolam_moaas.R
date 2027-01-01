@@ -185,15 +185,15 @@ Vellinga_2025_remimazolam_moaas <- function() {
     label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
     wt50_cl_remifentanil <- fixed(2.87898)
     label("Body weight at half-maximal remifentanil clearance maturation (kg)") # Suppl 5 $THETA(7) = 2.878980e+00 FIX, 'E50 for CL maturation' (SE50)
-    e_age_vc_remifentanil <- fixed(-0.00554481)
+    cov_age_vc_remifentanil <- fixed(-0.00554481)
     label("Ageing coefficient on remifentanil V1, Q2 and Q3 (1/year)") # Suppl 5 $THETA(8) = -5.544810e-03 FIX, 'Aging v1/q2/q3'
-    e_age_vp_remifentanil <- fixed(-0.00326985)
+    cov_age_vp_remifentanil <- fixed(-0.00326985)
     label("Ageing coefficient on remifentanil V2 and CL (1/year)") # Suppl 5 $THETA(9) = -3.269850e-03 FIX, 'Aging v2/cl'
-    e_age_vp2_remifentanil <- fixed(-0.0315135)
+    cov_age_vp2_remifentanil <- fixed(-0.0315135)
     label("Ageing coefficient on remifentanil V3 (1/year)") # Suppl 5 $THETA(10) = -3.151350e-02 FIX, 'Aging v3'
-    e_sexf_cl_remifentanil <- fixed(0.470405)
+    cov_sexf_cl_remifentanil <- fixed(0.470405)
     label("Fractional increase of remifentanil CL, Q2 and V2 in females aged 12-45 years (fraction)") # Suppl 5 $THETA(11) = 4.704050e-01 FIX
-    e_wt_vp2_remifentanil <- fixed(-0.0260496)
+    cov_wt_vp2_remifentanil <- fixed(-0.0260496)
     label("Linear body-weight correction on remifentanil V3 (1/kg)") # Suppl 5 $THETA(12) = -2.604960e-02 FIX, 'Weight correction v3'
 
     # ---------------------------------------------------------------------
@@ -293,13 +293,13 @@ Vellinga_2025_remimazolam_moaas <- function() {
 
     kmat_remifentanil <- (WT^2 / (WT^2 + wt50_cl_remifentanil^2)) /
       (70^2 / (70^2 + wt50_cl_remifentanil^2))
-    kage_v1 <- exp(e_age_vc_remifentanil * (AGE - 35))
-    kage_v2 <- exp(e_age_vp_remifentanil * (AGE - 35))
-    kage_v3 <- exp(e_age_vp2_remifentanil * (AGE - 35))
+    kage_v1 <- exp(cov_age_vc_remifentanil * (AGE - 35))
+    kage_v2 <- exp(cov_age_vp_remifentanil * (AGE - 35))
+    kage_v3 <- exp(cov_age_vp2_remifentanil * (AGE - 35))
     puberty <- AGE^6 / (AGE^6 + 12^6)
     elderly <- AGE^6 / (AGE^6 + 45^6)
-    ksex <- 1 + SEXF * puberty * (1 - elderly) * e_sexf_cl_remifentanil
-    kwt_v3 <- exp(e_wt_vp2_remifentanil * (WT - 70))
+    ksex <- 1 + SEXF * puberty * (1 - elderly) * cov_sexf_cl_remifentanil
+    kwt_v3 <- exp(cov_wt_vp2_remifentanil * (WT - 70))
 
     vc_remifentanil <- exp(lvc_remifentanil + etalvc_remifentanil) *
       bsize_remifentanil * kage_v1

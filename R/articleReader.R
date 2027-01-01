@@ -78,52 +78,48 @@
   lines <- readLines(path, warn = FALSE)
   chunks <- list()
   unreadable <- integer()
-  fence <- 0L # backticks of the open fence, 0 when none
-  is_r <- FALSE
-  skip <- FALSE
-  start <- 0L
-  buf <- character()
-  for (i in seq_along(lines)) {
-    if (fence == 0L) {
-      r <- regmatches(lines[[i]], regexec("^\\s*(`{3,})\\{[rR][ ,}]", lines[[i]]))[[1L]]
-      any_fence <- regmatches(lines[[i]], regexec("^\\s*(`{3,})", lines[[i]]))[[1L]]
-      if (length(r) == 2L) {
-        fence <- nchar(r[[2L]])
-        is_r <- TRUE
-        skip <- .chunkHeaderSkips(lines[[i]])
-        start <- i
-        buf <- character()
-      } else if (length(any_fence) == 2L) {
-        fence <- nchar(any_fence[[2L]])
-        is_r <- FALSE
-      }
+  open <- 0L # the line of the open fence, 0 when none
+  for (i in grep("^\\s*`{3,}", lines)) {
+    ticks <- attr(regexpr("`+", lines[[i]]), "match.length")
+    if (open == 0L) {
+      open <- i
+      fence <- ticks
+      is_r <- grepl("^\\s*`{3,}\\{[rR][ ,}]", lines[[i]])
       next
     }
-    closes <- regmatches(lines[[i]], regexec("^\\s*(`{3,})\\s*$", lines[[i]]))[[1L]]
-    if (length(closes) == 2L && nchar(closes[[2L]]) >= fence) {
-      if (is_r && !skip) {
-        parsed <- tryCatch(parse(text = buf, keep.source = FALSE), error = function(e) NULL)
-        if (is.null(parsed)) {
-          unreadable <- c(unreadable, "does not parse" = start)
-        } else {
-          chunk <- lapply(as.list(parsed), .unpipe)
-          chunks[[length(chunks) + 1L]] <- chunk
-          unreadable <- c(unreadable, .chunkUnreadable(chunk, start))
-        }
-      }
-      fence <- 0L
-      is_r <- FALSE
-    } else if (is_r) {
-      if (.chunkBodyOptionSkips(lines[[i]])) {
-        skip <- TRUE
-      }
-      buf <- c(buf, lines[[i]])
+    if (ticks < fence || !grepl("^\\s*`+\\s*$", lines[[i]])) {
+      next
     }
+    buf <- lines[seq_len(i - open - 1L) + open]
+    if (is_r && !.chunkSkips(lines[[open]], buf)) {
+      parsed <- tryCatch(parse(text = buf, keep.source = FALSE), error = function(e) NULL)
+      if (is.null(parsed)) {
+        unreadable <- c(unreadable, "does not parse" = open)
+      } else {
+        chunk <- lapply(as.list(parsed), .unpipe)
+        chunks[[length(chunks) + 1L]] <- chunk
+        unreadable <- c(unreadable, .chunkUnreadable(chunk, open))
+      }
+    }
+    open <- 0L
   }
-  if (fence > 0L && is_r && !skip) {
-    unreadable <- c(unreadable, "is never closed" = start)
+  if (open > 0L && is_r && !.chunkSkips(lines[[open]], lines[-seq_len(open)])) {
+    unreadable <- c(unreadable, "is never closed" = open)
   }
   list(chunks = chunks, unreadable = unreadable)
+}
+
+# Does the chunk with this header line and these body lines not run?
+.chunkSkips <- function(header, body) {
+  if (.chunkHeaderSkips(header)) {
+    return(TRUE)
+  }
+  for (line in body[startsWith(body, "#|")]) {
+    if (.chunkBodyOptionSkips(line)) {
+      return(TRUE)
+    }
+  }
+  FALSE
 }
 
 # The reasons a parsed, unpiped chunk that opens on line `start` cannot be taken
@@ -219,22 +215,42 @@
 
 # Call `fn` on every call node of a language object, depth first. The object may
 # be a call, an expression vector, a list of those (the chunks of
-# .articleExprs()) or a function's formals, whose defaults hold calls. Empty
-# arguments (`x[, 1]`) are unbound symbols that cannot be passed on, so they are
-# skipped in their list slot.
+# .articleExprs()) or a function's formals, whose defaults hold calls; or what
+# .callsIn() returned for one of these.
 .walkCalls <- function(expr, fn) {
+  if (inherits(expr, "nlmixr2libCalls")) {
+    for (e in unclass(expr)) {
+      fn(e)
+    }
+    return(invisible(NULL))
+  }
   if (is.call(expr)) {
     fn(expr)
   }
   if (is.call(expr) || is.expression(expr) || is.list(expr) || is.pairlist(expr)) {
-    kids <- as.list(expr)
-    for (i in seq_along(kids)) {
-      if (!identical(kids[i], list(quote(expr = )))) {
-        .walkCalls(kids[[i]], fn)
+    # `expr[[i]]` is tested in place: bound to a variable, an empty argument
+    # such as the one in `x[, 1]` errors when the variable is read.
+    for (i in seq_along(expr)) {
+      if (is.call(expr[[i]]) || is.list(expr[[i]]) || is.expression(expr[[i]])) {
+        .walkCalls(expr[[i]], fn)
       }
     }
   }
   invisible(NULL)
+}
+
+# The calls .walkCalls() visits in `expr`, in the order it visits them. A
+# reader that asks several questions of the same code collects them once and
+# passes them to .walkCalls() in place of the code.
+.callsIn <- function(expr) {
+  acc <- new.env(parent = emptyenv())
+  acc$calls <- list()
+  acc$n <- 0L
+  .walkCalls(expr, function(e) {
+    acc$n <- acc$n + 1L
+    acc$calls[[acc$n]] <- e
+  })
+  structure(acc$calls, class = "nlmixr2libCalls")
 }
 
 # The function a call is made through, with any `pkg::` or `pkg:::` prefix

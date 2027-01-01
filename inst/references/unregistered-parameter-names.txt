@@ -1,8 +1,8 @@
 # Fixed-effect names that shipped in inst/modeldb before checkModelConventions()
-# required every ini() parameter to be registered in parameter-names.md.
+# required every ini() parameter to be registered in data-raw/registers/parameters/.
 # checkModelConventions() reports these at severity "info"; any other
 # unregistered name is an error. Do not add names here: register the stem in
-# parameter-names.md or use a registered name. Delete a line when its name is
+# data-raw/registers/parameters/ or use a registered name. Delete a line when its name is
 # registered or no model uses it any more (test-checkModelConventions.R fails
 # until you do). One name per line, sorted in the C locale.
 DOSE
@@ -851,7 +851,6 @@ clupt3
 cluri
 clwt
 cmat_la
-cmax
 cmic
 cmilk
 cmrna_min
@@ -898,6 +897,33 @@ conversion_rate_vkh2_vko
 convf_mab
 cor_kad1
 cortisone
+cov_dis_hf_or_lf_sev_cl_nonren
+cov_dose_high_ocular_itch_bl_ocular_itch
+cov_ecog1
+cov_ecog23
+cov_ff_sol_bl_old_t50max_ff_sol
+cov_ff_sol_bl_young_t50max_walk_dist
+cov_ff_vl_bl_old_e0_walk_dist
+cov_ff_vl_bl_old_hill_walk_dist
+cov_ff_vl_bl_old_t50max_walk_dist
+cov_ff_vl_bl_young_t50max_ff_vl
+cov_ff_vl_bl_young_t50max_walk_dist
+cov_hepimp
+cov_ipsosctl
+cov_log10cav
+cov_mtx
+cov_ptk7_high_nonsquamous_egfr_wt_cav_logit
+cov_sexf
+cov_study_2008_007413_76_vsd_avsd_vc
+cov_tbili
+cov_walk_dist_bl_old_e0_walk_dist
+cov_walk_dist_bl_old_hill_ff_sol
+cov_walk_dist_bl_old_t50max_walk_dist
+cov_walk_dist_bl_young_e0_walk_dist
+cov_walk_dist_bl_young_emax_ff_sol
+cov_walk_dist_bl_young_hill_ff_vl
+cov_walk_dist_bl_young_t50max_ff_vl
+cov_wt
 covast_cl
 covbsa_cl
 covbsa_vc
@@ -1385,42 +1411,22 @@ e3_tot
 e4_0
 e50_e3174
 e6apct
+e_EPi_CTL_l
+e_EPi_CTL_ua
+e_V_IgA_l
+e_V_IgG_l
+e_V_IgM_l
+e_V_Ig_ua
 e_a2
-e_alag1
-e_dis_hf_or_lf_sev_cl_nonren
-e_dose_high_ocular_itch_bl_ocular_itch
-e_ecog1
-e_ecog23
+e_ece_biget
 e_ehc
-e_ff_sol_bl_old_t50max_ff_sol
-e_ff_sol_bl_young_t50max_walk_dist
-e_ff_vl_bl_old_e0_walk_dist
-e_ff_vl_bl_old_hill_walk_dist
-e_ff_vl_bl_old_t50max_walk_dist
-e_ff_vl_bl_young_t50max_ff_vl
-e_ff_vl_bl_young_t50max_walk_dist
 e_fm
 e_fmet
 e_fmpag
-e_ftlag2
-e_hepimp
 e_inter
-e_ipsosctl
-e_log10cav
-e_mtx
-e_ptk7_high_nonsquamous_egfr_wt_cav_logit
+e_pow_kelm6g
+e_pow_keluxp
 e_raf
-e_sexf
-e_study_2008_007413_76_vsd_avsd_vc
-e_tbili
-e_walk_dist_bl_old_e0_walk_dist
-e_walk_dist_bl_old_hill_ff_sol
-e_walk_dist_bl_old_t50max_walk_dist
-e_walk_dist_bl_young_e0_walk_dist
-e_walk_dist_bl_young_emax_ff_sol
-e_walk_dist_bl_young_hill_ff_vl
-e_walk_dist_bl_young_t50max_ff_vl
-e_wt
 eadl
 eauc50_aml
 eauc50_om
@@ -1775,11 +1781,6 @@ fat
 fatigue_base2
 fatigue_base3
 faucmic_split
-fb_0
-fb_apc
-fb_npc
-fb_sn38
-fb_sn38g
 fbclint_dam
 fbclint_twiv
 fbclint_twpo
@@ -2673,8 +2674,6 @@ k12off
 k12on
 k13off
 k13on
-k14
-k14_1
 k15
 k16
 k16_cat
@@ -2691,7 +2690,6 @@ k33
 k34_cap
 k3_dntp
 k40_cap
-k41
 k42
 k47
 k48
@@ -4193,6 +4191,9 @@ lconv_dexrazoxane
 lconv_dox
 lconversion_rate_vk_vkh2
 lconversion_rate_vko_vk
+lcov_esrd_effect
+lcov_meal
+lcov_snack
 lcpbe
 lcprime
 lcps50
@@ -4324,10 +4325,7 @@ le2min
 le50gip
 le50glp1
 le_dmax
-le_esrd_effect
-le_meal
 le_renal
-le_snack
 leauc50
 lec502
 lec50int_avi_caz_r
@@ -4450,9 +4448,6 @@ lfactor_assay_correction
 lfadapt_fof
 lfadapt_lzd
 lfaed
-lfb_co
-lfb_hr
-lfb_tpr
 lfbw
 lfc0
 lfc1
@@ -4708,9 +4703,6 @@ lk13bace
 lk13c
 lk13mab
 lk13mix
-lk14
-lk14_1200mg
-lk14_500mg
 lk14abeta
 lk14aolig
 lk14bace
@@ -5213,7 +5205,6 @@ lkgh
 lkgl_r
 lkgl_s
 lkgp
-lkgrowth1
 lkgs2
 lkh1_haz
 lkh2_haz
@@ -5804,7 +5795,6 @@ logitemaxss
 logitep
 logitf
 logitf_gut_availability
-logitf_resistant_cells
 logitf_slow_detaching
 logitfau
 logitfbio_anifrolumab
@@ -6762,7 +6752,6 @@ moa_gabs
 moa_gsen
 moa_incr
 mon0
-mpc
 mpcad
 mpl_male_delta
 mr_aca

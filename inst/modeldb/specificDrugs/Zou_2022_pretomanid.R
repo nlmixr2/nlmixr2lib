@@ -84,7 +84,7 @@ Zou_2022_pretomanid <- function() {
     # absorption compartment (rate KA); ESM Section C $MODEL / $PK.
     lka <- log(0.396)
     label("First-order absorption rate constant for the dispersible tablet (1/h)") # Table 2 'Absorption rate of DTF (KA, h-1)' = 0.396 (RSE 14%); ESM THETA(3)
-    e_form_mf_ka <- 1.65
+    cov_form_mf_ka <- 1.65
     label("Fold change in KA for the marketed formulation relative to the dispersible tablet (unitless)") # Table 2 'Proportional effect (theta3) of MF on KA' = 1.65 (RSE 26%); ESM THETA(5)
     lmtt <- log(1.13)
     label("Mean transit time through the transit compartment (h)") # Table 2 'Mean transit time (MTT, h)' = 1.13 (RSE 23%); ESM THETA(4)
@@ -94,15 +94,15 @@ Zou_2022_pretomanid <- function() {
     label("Apparent oral clearance for a 55 kg reference participant (L/h)") # Table 2 'Apparent clearance (CL/F, L/h)' = 2.81 (RSE 14%); ESM THETA(1)
     lvc <- log(68.0)
     label("Apparent volume of distribution for a 55 kg reference participant (L)") # Table 2 'Apparent volume of distribution (Vd/F, L)' = 68.0 (RSE 3.7%); ESM THETA(2)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/55) for CL (unitless)") # Table 2 'Weight scaling (theta1) on CL' = 0.75 (fixed)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT/55) for V (unitless)") # Table 2 'Weight scaling (theta2) on Vd' = 1 (fixed)
 
     # ---- Relative bioavailability ----------------------------------------
     lfdepot <- fixed(log(1))
     label("Relative bioavailability for a 200 mg dose (unitless)") # Table 2 'Bioavailability (F)' = 1 (fixed)
-    e_dose_fdepot <- 0.0822
+    cov_dose_fdepot <- 0.0822
     label("Power exponent on (DOSE/200) for relative bioavailability (unitless)") # Table 2 'Dose effect (theta4) on F' = 0.0822 (RSE 19%); ESM THETA(6)
 
     # ---- Interindividual variability -------------------------------------
@@ -138,7 +138,7 @@ Zou_2022_pretomanid <- function() {
     label("Proportional residual SD from 10 h after the dose (fraction)") # Table 2 'Proportional error' = 8.89% (RSE 5.2%); ESM $SIGMA 0.0079, sqrt = 0.0889
     addSd <- 0.401
     label("Additive residual SD from 10 h after the dose (ng/mL)") # Table 2 'Additive error (ng/mL)' = 0.401 (RSE 3.6%); ESM $SIGMA 0.161, sqrt = 0.401
-    e_tad_early_ruv <- 3.46
+    cov_tad_early_ruv <- 3.46
     label("Multiplicative factor on both residual SDs for samples taken less than 10 h after the dose (unitless)") # Table 2 'Time-varying error term (theta5)' = 3.46 (RSE 6.6%); ESM THETA(7) ERRT
   })
 
@@ -157,11 +157,11 @@ Zou_2022_pretomanid <- function() {
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2 + oc3 * etaiov_mtt_3 + oc4 * etaiov_mtt_4
 
     # ---- 3. Individual parameters ----------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 55)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 55)^e_wt_vc
-    ka <- exp(lka + iov_ka) * e_form_mf_ka^mf
+    cl <- exp(lcl + etalcl) * (WT / 55)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 55)^cov_wt_vc
+    ka <- exp(lka + iov_ka) * cov_form_mf_ka^mf
     mtt <- exp(lmtt + iov_mtt)
-    fdepot <- exp(lfdepot + iov_fdepot) * doseRatio^e_dose_fdepot
+    fdepot <- exp(lfdepot + iov_fdepot) * doseRatio^cov_dose_fdepot
 
     # ---- 4. Micro-constants ----------------------------------------------
     # One transit compartment, so KTR = 1/MTT (ESM KTR = 1/MTT, K13 = KTR).
@@ -184,7 +184,7 @@ Zou_2022_pretomanid <- function() {
     # ESM $ERROR: ERRT = THETA(7) when TAD < 10 h, else 1; it scales both
     # residual components. tad() is the time since the most recent dose.
     tadNow <- tad()
-    errt <- 1 + (e_tad_early_ruv - 1) * (tadNow < 10)
+    errt <- 1 + (cov_tad_early_ruv - 1) * (tadNow < 10)
     propSdCc <- propSd * errt
     addSdCc <- addSd * errt
     Cc ~ add(addSdCc) + prop(propSdCc) + combined2()

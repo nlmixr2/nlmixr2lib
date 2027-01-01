@@ -172,7 +172,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     lqSun <- fixed(log(7.22)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Clinical code: CLd = 7.22 L/h
     lvpSun <- fixed(log(583)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Clinical code: Vp = 583 L
     lkaSun <- fixed(log(0.195)); label("Sunitinib absorption rate constant ka (1/h)") # Clinical code: Ka = 0.195 1/h
-    e_wt_vcSun <- fixed(0.459); label("Power exponent of WT/77.2 on sunitinib Vc/F (unitless)") # Clinical code: Vd ~ (weight/77.2)^0.459
+    cov_wt_vcSun <- fixed(0.459); label("Power exponent of WT/77.2 on sunitinib Vc/F (unitless)") # Clinical code: Vd ~ (weight/77.2)^0.459
 
     # ---- SU12662 metabolite PK (Houk 2009, fixed) --------------------------
     lcl_su12662 <- fixed(log(29.6)); label("SU12662 apparent clearance CLm/F at reference covariates (L/h)") # Clinical code: CLm = 29.6 L/h
@@ -180,8 +180,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     lqMet <- fixed(log(23.3)); label("SU12662 apparent intercompartmental clearance Qm/F (L/h)") # Clinical code: CLdm = 23.3 L/h
     lvpMet <- fixed(log(289)); label("SU12662 apparent peripheral volume Vpm/F (L)") # Clinical code: Vpm = 289 L
     lkaMet <- fixed(log(0.290)); label("SU12662 absorption rate constant kam (1/h)") # Clinical code: Kam = 0.290 1/h
-    e_wt_cl_su12662 <- fixed(0.296); label("Power exponent of WT/77.2 on SU12662 CLm/F (unitless)") # Clinical code: CLm ~ (weight/77.2)^0.296
-    e_wt_vcMet <- fixed(0.510); label("Power exponent of WT/77.2 on SU12662 Vcm/F (unitless)") # Clinical code: Vdm ~ (weight/77.2)^0.510
+    cov_wt_cl_su12662 <- fixed(0.296); label("Power exponent of WT/77.2 on SU12662 CLm/F (unitless)") # Clinical code: CLm ~ (weight/77.2)^0.296
+    cov_wt_vcMet <- fixed(0.510); label("Power exponent of WT/77.2 on SU12662 Vcm/F (unitless)") # Clinical code: Vdm ~ (weight/77.2)^0.510
 
     # ---- Unbound active fractions (Methods) --------------------------------
     fuSun <- fixed(0.05); label("Unbound fraction of sunitinib (fraction)") # Methods: plasma protein binding of sunitinib assumed 95% -> fu 0.05
@@ -214,15 +214,15 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     clSun <- exp(lclSun) * 24 *
       (1 - 0.0876 * SEXF) * (1 - 0.13 * RACE_ASIAN) *
       (1 - 0.285 * TUMTP_GIST) * (1 - 0.269 * TUMTP_OTHER) * (1 - 0.258 * TUMTP_RCC)
-    vcSun <- exp(lvcSun) * (WT / 77.2)^e_wt_vcSun
+    vcSun <- exp(lvcSun) * (WT / 77.2)^cov_wt_vcSun
     qSun <- exp(lqSun) * 24
     vpSun <- exp(lvpSun)
     kaSun <- exp(lkaSun) * 24
 
-    cl_su12662 <- exp(lcl_su12662) * 24 * (WT / 77.2)^e_wt_cl_su12662 *
+    cl_su12662 <- exp(lcl_su12662) * 24 * (WT / 77.2)^cov_wt_cl_su12662 *
       (1 - 0.274 * SEXF) * (1 - 0.123 * RACE_ASIAN) * (1 - 0.0652 * ECOG_GE1) *
       (1 - 0.224 * TUMTP_GIST) * (1 - 0.287 * TUMTP_OTHER) * (1 - 0.257 * TUMTP_RCC)
-    vcMet <- exp(lvcMet) * (WT / 77.2)^e_wt_vcMet * (1 - 0.241 * SEXF)
+    vcMet <- exp(lvcMet) * (WT / 77.2)^cov_wt_vcMet * (1 - 0.241 * SEXF)
     qMet <- exp(lqMet) * 24
     vpMet <- exp(lvpMet)
     kaMet <- exp(lkaMet) * 24

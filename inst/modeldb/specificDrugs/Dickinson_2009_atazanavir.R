@@ -18,7 +18,7 @@ Dickinson_2009_atazanavir <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters atazanavir CL/F via the power form CL = exp(lcl) * (CONMED_RTV_AUC / 7.52)^e_aucrtv_cl, centred at the cohort median 7.52 mg*h/L (Dickinson 2009 Table 1 / Results page 1236). Computed by the source authors using non-compartmental methods (WinNonlin 5.2) on the ritonavir concentration-time data. Set per-subject; for simulation users without observed ritonavir AUC, the cohort median (7.52) reproduces typical-value behaviour. Healthy volunteers 7.36 mg*h/L (range 4.31-13.42); HIV-infected 7.59 mg*h/L (range 2.41-22.05); pooled 7.52 (2.41-22.05) per Table 1.",
+      notes = "Enters atazanavir CL/F via the power form CL = exp(lcl) * (CONMED_RTV_AUC / 7.52)^cov_aucrtv_cl, centred at the cohort median 7.52 mg*h/L (Dickinson 2009 Table 1 / Results page 1236). Computed by the source authors using non-compartmental methods (WinNonlin 5.2) on the ritonavir concentration-time data. Set per-subject; for simulation users without observed ritonavir AUC, the cohort median (7.52) reproduces typical-value behaviour. Healthy volunteers 7.36 mg*h/L (range 4.31-13.42); HIV-infected 7.59 mg*h/L (range 2.41-22.05); pooled 7.52 (2.41-22.05) per Table 1.",
       source_name = "RTVAUC"
     )
   )
@@ -50,7 +50,7 @@ Dickinson_2009_atazanavir <- function() {
     # Covariate effect: ritonavir AUC0-24 on atazanavir CL/F via power function.
     # Paper Results page 1236 / Table 3 final equation: CL/F = theta1 * (RTV/7.52)^theta2
     # with the cohort-median ritonavir AUC0-24 of 7.52 mg*h/L as the centring reference.
-    e_aucrtv_cl <- -0.8; label("Power exponent of ritonavir AUC0-24 on atazanavir CL/F (unitless)")  # Table 2 final: -0.8 (RSE 13%)
+    cov_aucrtv_cl <- -0.8; label("Power exponent of ritonavir AUC0-24 on atazanavir CL/F (unitless)")  # Table 2 final: -0.8 (RSE 13%)
 
     # Inter-individual variability (exponential model on CL/F, V/F, ka).
     # Paper reports IIV (%) as CV; convert to log-normal variance via omega^2 = log(1 + CV^2).
@@ -66,7 +66,7 @@ Dickinson_2009_atazanavir <- function() {
 
   model({
     # Individual PK parameters
-    cl   <- exp(lcl + etalcl) * (CONMED_RTV_AUC / 7.52)^e_aucrtv_cl
+    cl   <- exp(lcl + etalcl) * (CONMED_RTV_AUC / 7.52)^cov_aucrtv_cl
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)

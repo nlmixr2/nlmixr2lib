@@ -19,7 +19,7 @@ Jullien_2005_abacavir <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline body weight. Estimated power-form effect on apparent clearance (CL/F): CL/F = TV(CL/F) * (WT/65)^e_wt_cl. Reference is the population median (65 kg).",
+      notes = "Time-fixed baseline body weight. Estimated power-form effect on apparent clearance (CL/F): CL/F = TV(CL/F) * (WT/65)^cov_wt_cl. Reference is the population median (65 kg).",
       source_name = "BW"
     )
   )
@@ -50,8 +50,8 @@ Jullien_2005_abacavir <- function() {
     lq  <- fixed(log(10)); label("Apparent intercompartmental clearance; the basic-model typical value when BW was added to CL/F (L/h)")  # Table 3, TV(Q/F) = 10 L/h (fixed)
 
     # Estimated power-form covariate effect on CL/F.
-    # CL/F = TV(CL/F) * (WT/65)^e_wt_cl
-    e_wt_cl <- 0.80; label("Power exponent for body weight on CL/F (unitless)")  # Table 3, theta_BW = 0.80
+    # CL/F = TV(CL/F) * (WT/65)^cov_wt_cl
+    cov_wt_cl <- 0.80; label("Power exponent for body weight on CL/F (unitless)")  # Table 3, theta_BW = 0.80
 
     # IIV (exponential model: P_i = TV * exp(eta_i)); variances on the log scale.
     # IIV on Q/F and Vp/F could not be estimated (Results, p.185).
@@ -69,7 +69,7 @@ Jullien_2005_abacavir <- function() {
   model({
     # Individual PK parameters; power-form weight effect on CL/F.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q  <- exp(lq)

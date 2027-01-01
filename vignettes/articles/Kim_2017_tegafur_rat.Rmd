@@ -556,12 +556,12 @@ stopifnot(all(abs(molar - printed) < 0.15))
   `precursor_<metab>` was **ratified by the maintainers on 2026-09-21** as a
   canonical compartment family for amount-only chemical precursors; this model
   is the founding example registered in
-  `inst/references/compartment-names.md`. The family is distinct from the
+  `data-raw/registers/compartments/`. The family is distinct from the
   numbered `precursor<n>` canonical, which denotes indirect-response maturation
   chains -- a time-delay device with no chemical identity. The two formation
   rate constants follow the library's `k_<destination>_form` grammar, in use
   since `Urien_2005_capecitabine.R` and `NA_NA_lidocaine.R` and registered in
-  `inst/references/parameter-names.md` under the same ratification.
+  `data-raw/registers/parameters/` under the same ratification.
 - **Gimeracil is out of scope of the model.** The paper's mechanistic
   explanation runs through reduced gimeracil absorption, but gimeracil was
   analysed only noncompartmentally (Table 1) and no gimeracil structural model

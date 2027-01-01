@@ -38,7 +38,7 @@ Zhou_2016_avibactam <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Raw mL/min, NOT BSA-normalized: Table S4 prints no BSA term and centres the effect at 100 mL/min. The estimating equation used in the original adult model is not stated in Zhou 2016; for its pediatric simulations Zhou 2016 Methods ('Predictions in pediatrics') computed CRCL with the Schwartz equation for neonates and infants and the Rhodin equation from 2 years of age. The exponent on (CRCL/100) is 1.1 below 50 mL/min and 0.5 above it, applied literally as printed; the two arms do not meet at 50 mL/min (see the ini() comment on e_crcl_cl_lt50).",
+      notes = "Raw mL/min, NOT BSA-normalized: Table S4 prints no BSA term and centres the effect at 100 mL/min. The estimating equation used in the original adult model is not stated in Zhou 2016; for its pediatric simulations Zhou 2016 Methods ('Predictions in pediatrics') computed CRCL with the Schwartz equation for neonates and infants and the Rhodin equation from 2 years of age. The exponent on (CRCL/100) is 1.1 below 50 mL/min and 0.5 above it, applied literally as printed; the two arms do not meet at 50 mL/min (see the ini() comment on cov_crcl_cl_lt50).",
       source_name = "CRCL"
     )
   )
@@ -86,8 +86,8 @@ Zhou_2016_avibactam <- function() {
     # (CRCL>50)'. Encoded literally. With a common reference of 100 mL/min
     # the two arms do not meet at the 50 mL/min switch: the factor is
     # 0.5^1.1 = 0.467 just below it and 0.5^0.5 = 0.707 just above.
-    e_crcl_cl_lt50 <- 1.1; label("Exponent of (CRCL/100) on CL below 50 mL/min (unitless)") # Table S4: theta = 1.1 (CRCL<50)
-    e_crcl_cl_ge50 <- 0.5; label("Exponent of (CRCL/100) on CL at or above 50 mL/min (unitless)") # Table S4: theta = 0.5 (CRCL>50)
+    cov_crcl_cl_lt50 <- 1.1; label("Exponent of (CRCL/100) on CL below 50 mL/min (unitless)") # Table S4: theta = 1.1 (CRCL<50)
+    cov_crcl_cl_ge50 <- 0.5; label("Exponent of (CRCL/100) on CL at or above 50 mL/min (unitless)") # Table S4: theta = 0.5 (CRCL>50)
 
     # IIV. Table S4 'IIV (% CV)' is the log-scale omega SD x 100: the
     # meropenem row of the same table (34.3/37.8/53.9/31.9) equals the square
@@ -107,9 +107,9 @@ Zhou_2016_avibactam <- function() {
   model({
     # Renal function: power of CRCL/100 with an exponent that switches at
     # 50 mL/min (Table S4)
-    e_crcl_cl <- e_crcl_cl_lt50 * (CRCL < 50) + e_crcl_cl_ge50 * (CRCL >= 50)
+    cov_crcl_cl <- cov_crcl_cl_lt50 * (CRCL < 50) + cov_crcl_cl_ge50 * (CRCL >= 50)
 
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

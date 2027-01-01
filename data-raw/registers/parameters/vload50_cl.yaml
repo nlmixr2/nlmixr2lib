@@ -3,9 +3,9 @@ names:
 type: bare-pk
 role: Plasma viral load (in the units of the driving `<VIRUS>_VLOAD` column, linear
   scale) at which half of the maximal fractional increase in clearance has occurred,
-  in the hyperbolic Emax form `cl <- exp(lcl) * (1 + e_vload_cl * HIV_VLOAD^hill /
+  in the hyperbolic Emax form `cl <- exp(lcl) * (1 + cov_vload_cl * HIV_VLOAD^hill /
   (vload50_cl^hill + HIV_VLOAD^hill))`. Log form `lvload50_cl`. The maximal fractional
-  increase `e_vload_cl` (log form `le_vload_cl`, IIV `etale_vload_cl`) uses the ordinary
+  increase `cov_vload_cl` (log form `lcov_vload_cl`, IIV `etalcov_vload_cl`) uses the ordinary
   covariate-effect grammar. The family is `vload50_<param>`, the viral-load member
   of the `<cov>50_<param>` grammar founded by [[age50_kel]]; substitute the parameter's
   own stem for other parameters.

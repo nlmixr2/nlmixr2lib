@@ -52,9 +52,9 @@ The same information is available programmatically via
 | `lka_early` (ka-fast) | log(0.970 1/h) | Table 5 |
 | `lka_late` (ka-slow) | log(0.320 1/h) | Table 5 |
 | `tkacut` (MTIME) | 0.294 h | Table 5 |
-| `e_dose_ephedrine_vc` | 13.3 | Table 5 (COV V/F) |
-| `e_dose_ephedrine_ka_early` | 21.7 | Table 5 (COV Ka-fast) |
-| `e_dose_ephedrine_ka_late` | 2.28 | Table 5 (COV Ka-slow) |
+| `cov_dose_ephedrine_vc` | 13.3 | Table 5 (COV V/F) |
+| `cov_dose_ephedrine_ka_early` | 21.7 | Table 5 (COV Ka-fast) |
+| `cov_dose_ephedrine_ka_late` | 2.28 | Table 5 (COV Ka-slow) |
 | `etalcl` | 0.03846 (19.8% CV) | Table 5, omega CL/F |
 | `etalka_early` | 0.10512 (33.3% CV) | Table 5, omega Ka-fast |
 | `propSd` | 0.196 | Table 5 (Prop.RE); equation 2 |

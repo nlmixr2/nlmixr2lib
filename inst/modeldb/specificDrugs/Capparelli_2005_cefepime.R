@@ -66,7 +66,7 @@ Capparelli_2005_cefepime <- function() {
     # Structural Vc [L/kg] = 0.385 + 0.122 * PCA30 (Capparelli 2005 Table 3).
     # PCA30 = 1 if postconceptional age < 30 weeks, else 0.
     lvc        <- log(0.385); label("Central volume of distribution per kg for PCA >= 30 weeks (L/kg)")       # Table 3
-    e_pca30_vc <- 0.122;      label("Additive shift on Vc for PCA < 30 weeks; binary indicator (L/kg)")        # Table 3
+    cov_pca30_vc <- 0.122;      label("Additive shift on Vc for PCA < 30 weeks; binary indicator (L/kg)")        # Table 3
 
     # Inter-individual variability: Capparelli 2005 used an "exponential normal distribution
     # with the full variance-covariance matrix" but Table 3 reports only the diagonal CV%.
@@ -89,7 +89,7 @@ Capparelli_2005_cefepime <- function() {
     cl_nonrenal <- exp(lcl_nonrenal)              # mL/min/kg
     cl_renal  <- exp(lcl_renal) / CREAT       # mL/min/kg (CREAT in mg/dL)
     cl_per_kg <- cl_nonrenal + cl_renal         # mL/min/kg
-    vc_per_kg <- exp(lvc) + e_pca30_vc * pca30 # L/kg
+    vc_per_kg <- exp(lvc) + cov_pca30_vc * pca30 # L/kg
 
     # Individual PK: exponential IIV on the typical-value per-kg parameters; multiply by WT
     # and convert clearance from mL/min/kg to L/h (factor 60/1000 = 0.06).

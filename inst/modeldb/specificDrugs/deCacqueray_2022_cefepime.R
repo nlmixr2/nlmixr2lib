@@ -107,11 +107,11 @@ deCacqueray_2022_cefepime <- function() {
     # "standard weight-based allometric scaling", and both Eq. 3 and the
     # deposited Monolix source hard-code 0.75 on CL and 1 (implicit, the
     # ratio appears un-exponentiated) on V, i.e. neither was estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Gotta 2025 Eq. 3 (hard-coded); Suppl. Data S1 `(weight_kg/9)^0.75`
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Gotta 2025 Eq. 4 (linear in weight); Suppl. Data S1 `Vpop * (weight_kg/9)`
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Gotta 2025 Eq. 3 (hard-coded); Suppl. Data S1 `(weight_kg/9)^0.75`
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Gotta 2025 Eq. 4 (linear in weight); Suppl. Data S1 `Vpop * (weight_kg/9)`
 
     # Renal-function covariate effect on CL.
-    e_crcl_cl <- 0.37; label("Power exponent on (CRCL / 153) for CL (unitless)") # Gotta 2025 Eq. 3; Suppl. Data S1 theGFR = 0.37
+    cov_crcl_cl <- 0.37; label("Power exponent on (CRCL / 153) for CL (unitless)") # Gotta 2025 Eq. 3; Suppl. Data S1 theGFR = 0.37
 
     # Reference (centring) covariate values -- structural constants of the
     # published equations, not estimated quantities.
@@ -150,9 +150,9 @@ deCacqueray_2022_cefepime <- function() {
   model({
     # ----- Derived covariate terms -----
     # Allometric size on CL and Vc, and the renal-function power term on CL.
-    wt_cl_factor   <- (WT / wt_ref)^e_wt_cl
-    wt_vc_factor   <- (WT / wt_ref)^e_wt_vc
-    crcl_cl_factor <- (CRCL / crcl_ref)^e_crcl_cl
+    wt_cl_factor   <- (WT / wt_ref)^cov_wt_cl
+    wt_vc_factor   <- (WT / wt_ref)^cov_wt_vc
+    crcl_cl_factor <- (CRCL / crcl_ref)^cov_crcl_cl
 
     # ----- Individual PK parameters -----
     cl <- exp(lcl + etalcl) * wt_cl_factor * crcl_cl_factor

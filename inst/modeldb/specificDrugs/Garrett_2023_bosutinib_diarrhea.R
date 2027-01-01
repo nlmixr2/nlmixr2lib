@@ -91,8 +91,8 @@ Garrett_2023_bosutinib_diarrhea <- function() {
     diarrhea_cut1 <- 1.7; label("Cutpoint of logit P(grade <= 0) (unitless)") # Table S6 diarrhea 'Intercept: Grade 0 to 1' 1.7 (95% CI -0.2, 3.6)
     diarrhea_cut2 <- 5.6; label("Cutpoint of logit P(grade <= 1) (unitless)") # Table S6 diarrhea 'Intercept: Grade 1 to 2' 5.6 (3.7, 7.5)
     diarrhea_cut3 <- 7.2; label("Cutpoint of logit P(grade <= 2) (unitless)") # Table S6 diarrhea 'Intercept: Grade 2 to 3' 7.2 (5.2, 9.1)
-    e_cav_diarrhea <- 1.3; label("Log-odds of a higher diarrhea grade per unit increase in log(Cavg) (unitless)") # Table S6 diarrhea 'log(Cavg), ng/mL' 1.3 (0.8, 1.7); odds ratio 3.7
-    e_tfirstdose_diarrhea <- -6.5; label("Log-odds of a higher diarrhea grade per year of time to event (1/year)") # Table S6 diarrhea 'Time to event' -6.5 (printed CI -7.3, 5.7); odds ratio 0.002
+    cov_cav_diarrhea <- 1.3; label("Log-odds of a higher diarrhea grade per unit increase in log(Cavg) (unitless)") # Table S6 diarrhea 'log(Cavg), ng/mL' 1.3 (0.8, 1.7); odds ratio 3.7
+    cov_tfirstdose_diarrhea <- -6.5; label("Log-odds of a higher diarrhea grade per year of time to event (1/year)") # Table S6 diarrhea 'Time to event' -6.5 (printed CI -7.3, 5.7); odds ratio 0.002
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -102,7 +102,7 @@ Garrett_2023_bosutinib_diarrhea <- function() {
 
   model({
     tte <- T_FIRSTDOSE / 24 / 366
-    eta_diarrhea <- e_cav_diarrhea * log(CAV) + e_tfirstdose_diarrhea * tte
+    eta_diarrhea <- cov_cav_diarrhea * log(CAV) + cov_tfirstdose_diarrhea * tte
 
     prob_diarrhea <- expit(eta_diarrhea - diarrhea_cut1)
     prob_diarrhea_grade2 <- expit(eta_diarrhea - diarrhea_cut2)

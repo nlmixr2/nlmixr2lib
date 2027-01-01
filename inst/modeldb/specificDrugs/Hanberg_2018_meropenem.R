@@ -43,7 +43,7 @@ Hanberg_2018_meropenem <- function() {
       notes = paste(
         "Source column eCLCr. Computed by the Cockcroft-Gault equation in",
         "raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under",
-        "the canonical CRCL column per inst/references/covariate-columns.md",
+        "the canonical CRCL column per data-raw/registers/covariates/",
         "(CRCL accepts raw mL/min when the source paper does not apply BSA",
         "normalization, with the per-model description recording the assay",
         "form; precedent: Delattre_2010_amikacin.R, Shekar_2014_meropenem.R).",
@@ -53,8 +53,8 @@ Hanberg_2018_meropenem <- function() {
         "reflects the CRRT-modulated solute removal; Hanberg 2018 Discussion",
         "cautions that the proportionality between CL and eCLCr should not",
         "be directly extrapolated to settings without CRRT. Used as a direct",
-        "linear covariate on CL: CL_i = e_crcl_cl * CRCL (units L/h, since",
-        "the published slope e_crcl_cl = 0.0460 already has units L/h per",
+        "linear covariate on CL: CL_i = cov_crcl_cl * CRCL (units L/h, since",
+        "the published slope cov_crcl_cl = 0.0460 already has units L/h per",
         "(mL/min); no in-model unit conversion is needed)."
       ),
       source_name = "eCLCr"

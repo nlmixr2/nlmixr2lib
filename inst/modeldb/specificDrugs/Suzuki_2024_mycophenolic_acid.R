@@ -234,20 +234,20 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # -------------------------------------------------------------------------
     # Covariate effects.
     # -------------------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of (WT/70) on CL/F and Q/F (unitless)")
     # Suzuki 2024 Methods 'Covariate model': "the allometric exponent (PWR) of
     # F_SIZE was fixed at 0.75 for CL/F (and Q/F)". Appendix S1
     # 'FSIZCL=(NFMCL/NFMCLSTD)**(3/4)'; Equation 8 prints the exponent 3/4 on
     # both CL/F and Q/F.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of (WT/70) on VC/F and VP/F (unitless)")
     # Suzuki 2024 Methods 'Covariate model': "... and at 1 for VC/F (and
     # VP/F)". Appendix S1 'FSIZV=(NFMV/NFMVSTD)**1'; Equation 8 prints VC/F and
     # VP/F scaled by (TBW/TBWstd) to the first power.
 
-    e_pod_fdepot <- 0.956
+    cov_pod_fdepot <- 0.956
     label("K_PTD, exponential coefficient of (POD/84) on relative bioavailability (unitless)")
     # Suzuki 2024 Table 2 'Effect of posttransplantation day on relative
     # bioavailability' = 0.956 (%RSE 26.8; bootstrap 95% CI 0.529-1.773).
@@ -344,14 +344,14 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Appendix S1 gate 'IF (PTD.GE.0) THEN FPTD=EXP(KPTD*PTD/84) ELSE FPTD=1':
     # for a pre-transplant record (POD < 0) the exponent is forced to 0 and
     # F_PTD becomes 1, and at POD = 0 the exponent is 0 either way.
-    f_ptd <- exp(e_pod_fdepot * POD * (POD > 0) / 84)
+    f_ptd <- exp(cov_pod_fdepot * POD * (POD > 0) / 84)
 
     # Allometric size factors. Suzuki 2024 Equation 1 with the NFM descriptor
     # of Equations 2-3; because Ffat is fixed at 1 for both clearance and
     # volume, NFM = TBW and NFM_std = 70 kg exactly, which is why Equation 8
     # is written directly in terms of TBW/TBW_std.
-    fsize_cl <- (WT / 70)^e_wt_cl_q
-    fsize_v  <- (WT / 70)^e_wt_vc_vp
+    fsize_cl <- (WT / 70)^cov_wt_cl_q
+    fsize_v  <- (WT / 70)^cov_wt_vc_vp
 
     # -----------------------------------------------------------------------
     # 2. Individual PK parameters.

@@ -12,8 +12,7 @@
 # data-raw/registers/. These tests pin the behaviour that matters to an agent:
 # a canonical resolves to its own entry file, an unknown name is reported as a
 # candidate NEW canonical rather than silently returning nothing, a bad kind is
-# a usage error, and -- the regression that prompted the rewrite -- the answer
-# comes from the YAML and not from the frozen `inst/references/*.md` snapshot.
+# a usage error, and the answer cites the entry file it came from.
 
 results <- new.env(parent = emptyenv())
 results$failures <- character()

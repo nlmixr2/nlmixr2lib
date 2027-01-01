@@ -53,8 +53,8 @@ FDA_2017_peginterferonAlfa2a_reviewer <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on central volume ((WT / 84)^e_wt_vc) and clearance",
-        "((WT / 84)^e_wt_cl). Reference weight 84 kg is carried from the",
+        "Power covariate on central volume ((WT / 84)^cov_wt_vc) and clearance",
+        "((WT / 84)^cov_wt_cl). Reference weight 84 kg is carried from the",
         "sponsor control stream PEGfinalCTL.txt (Table 5 footnotes, p. 8;",
         "Table 6, p. 10). Range across the 5 pooled studies: 15-136 kg",
         "(Table 4, p. 6)."
@@ -67,7 +67,7 @@ FDA_2017_peginterferonAlfa2a_reviewer <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on clearance ((CRCL / 114.8)^e_crcl_cl). Reference",
+        "Power covariate on clearance ((CRCL / 114.8)^cov_crcl_cl). Reference",
         "114.8 mL/min is carried from the sponsor control stream PEGfinalCTL.txt",
         "(Table 5 footnote **, p. 8; Table 6, p. 10). Range across the 5 pooled",
         "studies: 8.0-292 mL/min (Table 4, p. 6)."
@@ -127,9 +127,9 @@ FDA_2017_peginterferonAlfa2a_reviewer <- function() {
     lrbase  <- log(0.246);    label("Endogenous baseline interferon concentration (ng/mL)")        # Table 7, p. 12: Endogenous INF2 alpha = 0.246 ng/mL (RSE 12%)
 
     # Covariate effects (Table 7, p. 12)
-    e_crcl_cl <- 0.0358;      label("Power exponent of CRCL/114.8 on clearance (unitless)") # Table 7, p. 12: CRCL on CL = 0.0358 (RSE 195%)
-    e_wt_vc   <- 1.53;        label("Power exponent of WT/84 on central volume (unitless)") # Table 7, p. 12: BW effect on Vc = 1.53 (RSE 12%)
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent of WT/84 on clearance (unitless)") # Table 7, p. 12: BW effect on CL = 0.75 (Fixed)
+    cov_crcl_cl <- 0.0358;      label("Power exponent of CRCL/114.8 on clearance (unitless)") # Table 7, p. 12: CRCL on CL = 0.0358 (RSE 195%)
+    cov_wt_vc   <- 1.53;        label("Power exponent of WT/84 on central volume (unitless)") # Table 7, p. 12: BW effect on Vc = 1.53 (RSE 12%)
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent of WT/84 on clearance (unitless)") # Table 7, p. 12: BW effect on CL = 0.75 (Fixed)
 
     # IIV variances (Table 7 %IIV column, p. 12). Comparing Table 5 omega^2 vs IIV%
     # shows the review reports %IIV = sqrt(omega^2)*100% (with RSE halved relative to
@@ -162,8 +162,8 @@ FDA_2017_peginterferonAlfa2a_reviewer <- function() {
     iov_ka     <- oc1 * etaiov_ka_1     + oc2 * etaiov_ka_2
 
     # Individual parameters (Table 5 footnotes * and **, p. 8; Section 1.2.2, p. 11; Table 7, p. 12)
-    vc     <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
-    cl     <- exp(lcl + etalcl) * (CRCL / 114.8)^e_crcl_cl * (WT / 84)^e_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
+    cl     <- exp(lcl + etalcl) * (CRCL / 114.8)^cov_crcl_cl * (WT / 84)^cov_wt_cl
     d1     <- exp(ld1 + etald1)
     ka     <- exp(lka + etalka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot)

@@ -168,8 +168,8 @@ Troy_2020_arylsulfataseA <- function() {
     # The exponents are structural constants of the allometric model (Data S1
     # $PK: CLscale = 0.75 * LOG(WTNORM), Vscale = 1 * LOG(WTNORM)); neither
     # appears in Table 1 and neither carries an RSE or CI, so both are fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/15) for systemic clearance (unitless)")                                             # Troy 2020 Methods display equation 2; Data S1 $PK CLscale
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/15) for the central volume (unitless)")                                             # Troy 2020 Methods display equation 1; Data S1 $PK Vscale
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/15) for systemic clearance (unitless)")                                             # Troy 2020 Methods display equation 2; Data S1 $PK CLscale
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/15) for the central volume (unitless)")                                             # Troy 2020 Methods display equation 1; Data S1 $PK Vscale
 
     # ---------------------------------------------------------------------
     # Interindividual variability: Troy 2020 Table 1 ("Interindividual
@@ -237,8 +237,8 @@ Troy_2020_arylsulfataseA <- function() {
     q_csf_cns_tissue <- exp(lq_csf_cns_tissue + etalq_csf_cns_tissue)
     ktr  <- exp(lktr  + etalktr)
     # Systemic components carry the weight allometry, reference weight 15 kg.
-    cl   <- exp(lcl   + etalcl)   * (WT / 15)^e_wt_cl
-    vc   <- exp(lvc   + etalvc)   * (WT / 15)^e_wt_vc
+    cl   <- exp(lcl   + etalcl)   * (WT / 15)^cov_wt_cl
+    vc   <- exp(lvc   + etalvc)   * (WT / 15)^cov_wt_vc
 
     # -------------------------------------------------------------------
     # 3. Micro-constants (Data S1 $PK reparameterisation to rate constants)

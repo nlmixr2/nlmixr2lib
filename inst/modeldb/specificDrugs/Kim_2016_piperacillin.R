@@ -91,7 +91,7 @@ Kim_2016_piperacillin <- function() {
   # Methods section 4) but not retained in the final model. Documented here for
   # provenance; none is referenced in model().
   # The Glasgow Coma Scale score was screened alongside these but has no
-  # canonical covariate-column name in inst/references/covariate-columns.md, and
+  # canonical covariate-column name in data-raw/registers/covariates/, and
   # this extraction does not introduce one because no model uses it; it is
   # recorded in population$notes and in the vignette instead.
   covariatesDataExcluded <- list(

@@ -238,16 +238,16 @@ Eissing_2027_finerenone_cvrtte <- function() {
 
     # Baseline hazard and covariates on it: Supplementary Table S4.
     llam_haz <- -9.33; label("Baseline hazard of the CV composite outcome, log-transformed (1/day)") # Table S4 'Base hazard loglambda (log(/day))' = -9.33; code TH1
-    e_pot_lam <- -1.16; label("Power exponent of (POT / 4.4) on the hazard (unitless)") # Table S4 'Effect of logK0 on loglambda' = -1.16; code TH2
-    e_uacr_lam <- 0.117; label("Power exponent of (UACR / 18) on the hazard (unitless)") # Table S4 'Effect of logUACR0 on loglambda' = 0.117; code TH3
-    e_ntprobnp_lam <- 0.487; label("Power exponent of (NT-proBNP / 1041.4 pg/mL) on the hazard (unitless)") # Table S4 'Effect of logNTBNP0 on loglambda' = 0.487; code TH4
-    e_sbp_lam <- -0.975; label("Power exponent of (SBP / 130) on the hazard (unitless)") # Table S4 'Effect of SBP0 on loglambda' = -0.975; code TH5
-    e_smoke_lam <- 0.323; label("Fractional hazard increase for former or current smokers (unitless)") # Table S4 'Effect of smoking (Former or Current) on lambda' = 0.323; code TH6
-    e_hf270_lam <- 1.59; label("Fractional hazard increase for a HF event <= 270 days before randomisation (unitless)") # Table S4 'Effect of HFE (<=270 days before randomisation) on lambda' = 1.59; code TH7
-    e_hfgt270_lam <- 0.510; label("Fractional hazard increase for a HF event > 270 days before randomisation (unitless)") # Table S4 'Effect of HFE (>270 days before randomisation) on lambda' = 0.510; code TH8
-    e_sglt2i_lam <- 0.239; label("Fractional hazard increase on SGLT2 inhibitor comedication (unitless)") # Table S4 'Effect of SGLT2i comedication use on lambda' = 0.239; code TH9
-    e_nyha34_lam <- 0.371; label("Fractional hazard increase for NYHA class III-IV (unitless)") # Table S4 'Effect of NYHA class 3-4 on lambda' = 0.371; code TH10
-    e_diab_lam <- 0.227; label("Fractional hazard increase for baseline type 2 diabetes (unitless)") # Table S4 'Effect of baseline type 2 diabetes on lambda' = 0.227; code TH24
+    cov_pot_lam <- -1.16; label("Power exponent of (POT / 4.4) on the hazard (unitless)") # Table S4 'Effect of logK0 on loglambda' = -1.16; code TH2
+    cov_uacr_lam <- 0.117; label("Power exponent of (UACR / 18) on the hazard (unitless)") # Table S4 'Effect of logUACR0 on loglambda' = 0.117; code TH3
+    cov_ntprobnp_lam <- 0.487; label("Power exponent of (NT-proBNP / 1041.4 pg/mL) on the hazard (unitless)") # Table S4 'Effect of logNTBNP0 on loglambda' = 0.487; code TH4
+    cov_sbp_lam <- -0.975; label("Power exponent of (SBP / 130) on the hazard (unitless)") # Table S4 'Effect of SBP0 on loglambda' = -0.975; code TH5
+    cov_smoke_lam <- 0.323; label("Fractional hazard increase for former or current smokers (unitless)") # Table S4 'Effect of smoking (Former or Current) on lambda' = 0.323; code TH6
+    cov_hf270_lam <- 1.59; label("Fractional hazard increase for a HF event <= 270 days before randomisation (unitless)") # Table S4 'Effect of HFE (<=270 days before randomisation) on lambda' = 1.59; code TH7
+    cov_hfgt270_lam <- 0.510; label("Fractional hazard increase for a HF event > 270 days before randomisation (unitless)") # Table S4 'Effect of HFE (>270 days before randomisation) on lambda' = 0.510; code TH8
+    cov_sglt2i_lam <- 0.239; label("Fractional hazard increase on SGLT2 inhibitor comedication (unitless)") # Table S4 'Effect of SGLT2i comedication use on lambda' = 0.239; code TH9
+    cov_nyha34_lam <- 0.371; label("Fractional hazard increase for NYHA class III-IV (unitless)") # Table S4 'Effect of NYHA class 3-4 on lambda' = 0.371; code TH10
+    cov_diab_lam <- 0.227; label("Fractional hazard increase for baseline type 2 diabetes (unitless)") # Table S4 'Effect of baseline type 2 diabetes on lambda' = 0.227; code TH24
 
     # Goulooze dose-percentile de-confounding term (AVDOSE5).
     emax_dosepct <- fixed(-0.99999); label("Maximum fractional hazard change with the average-dose percentile-rank (unitless)") # Table S4 'EMAX AVDOSE5 effect' = -1.000 (no SE); code TH11 '-0.99999 FIX'
@@ -263,7 +263,7 @@ Eissing_2027_finerenone_cvrtte <- function() {
     # Gompertz shape (time in days since randomisation).
     gam_haz <- 0.000125; label("Gompertz shape, no HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (no HFE <=270 days before randomisation) (/day)' = 0.000125; code TH18
     gam_haz_hf270 <- -0.000436; label("Gompertz shape, HF event <= 270 days before randomisation (1/day)") # Table S4 'Gompertz shape (HFE <=270 days before randomisation) (/day)' = -0.000436; code TH19
-    e_start10_gam <- 0.000530; label("Additive Gompertz-shape shift in the 10 mg starting-dose stratum (1/day)") # Table S4 'Effect of local eGFR <=60 on Gompertz shape' = 0.000530; code TH23 (TREA 1/3)
+    cov_start10_gam <- 0.000530; label("Additive Gompertz-shape shift in the 10 mg starting-dose stratum (1/day)") # Table S4 'Effect of local eGFR <=60 on Gompertz shape' = 0.000530; code TH23 (TREA 1/3)
 
     # Finerenone exposure-response (Figure 3D).
     logitemax_er <- -0.800; label("Logit of the maximum fractional hazard reduction by finerenone exposure (unitless)") # Table S4 'logitEMAX exposure-response' = -0.800; code TH20 (EMAX = -exp(TH20)/(1+exp(TH20)))
@@ -289,22 +289,22 @@ Eissing_2027_finerenone_cvrtte <- function() {
     hf_none <- T_LAST_HF >= 9999
     hf270 <- T_LAST_HF <= 270
     hfgt270 <- (1 - hf270) * (1 - hf_none)
-    pf <- (POT / 4.4)^e_pot_lam *
-      (UACR / 18)^e_uacr_lam *
-      (NTPROBNP / 1.0414)^e_ntprobnp_lam *
-      (SBP / 130)^e_sbp_lam *
-      (1 + e_smoke_lam * (1 - SMOKE_NEVER)) *
-      (1 + e_hf270_lam * hf270 + e_hfgt270_lam * hfgt270) *
-      (1 + e_sglt2i_lam * CONMED_SGLT2I) *
-      (1 + e_nyha34_lam * (DIS_CHF_NYHA3 + DIS_CHF_NYHA4)) *
-      (1 + e_diab_lam * DIS_DIAB)
+    pf <- (POT / 4.4)^cov_pot_lam *
+      (UACR / 18)^cov_uacr_lam *
+      (NTPROBNP / 1.0414)^cov_ntprobnp_lam *
+      (SBP / 130)^cov_sbp_lam *
+      (1 + cov_smoke_lam * (1 - SMOKE_NEVER)) *
+      (1 + cov_hf270_lam * hf270 + cov_hfgt270_lam * hfgt270) *
+      (1 + cov_sglt2i_lam * CONMED_SGLT2I) *
+      (1 + cov_nyha34_lam * (DIS_CHF_NYHA3 + DIS_CHF_NYHA4)) *
+      (1 + cov_diab_lam * DIS_DIAB)
     lam <- exp(llam_haz + etallam_haz) * pf
 
     # Starting-dose stratum (TREA 1/3 = 10 mg) selects the dose-percentile
     # EC50 and shifts the Gompertz shape.
     start10 <- CRCL_BASE <= 60
     ec50_dosepct <- start10 * ec50_dosepct_start10 + (1 - start10) * ec50_dosepct_start20
-    gam <- (1 - hf270) * gam_haz + hf270 * gam_haz_hf270 + start10 * e_start10_gam
+    gam <- (1 - hf270) * gam_haz + hf270 * gam_haz_hf270 + start10 * cov_start10_gam
 
     doseeff <- 1 + exp(kdec_dosepct * t) * emax_dosepct *
       DOSE_AVG_PCTRANK^hill_dosepct /

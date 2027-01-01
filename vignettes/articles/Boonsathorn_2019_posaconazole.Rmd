@@ -60,11 +60,11 @@ estimates; each agrees with Table 2 of the paper to the printed precision.
 | `lvc` (V/F at 70 kg) | log(201.68) L | ESM `$THETA(2)`; Table 2 201.7 L |
 | `lka_susp` | fixed(log(0.197)) 1/h | ESM `$THETA(3)` FIX; Table 2; Results (from Ezzet et al.) |
 | `lka_tablet` | fixed(log(0.588)) 1/h | ESM `$THETA(4)` FIX; Table 2; Results (from Petitcollin et al.) |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Population-Pharmacokinetic Modelling; ESM `$PK` |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Population-Pharmacokinetic Modelling; ESM `$PK` |
 | `lfdepot` (Ftab) | fixed(log(1)) | Methods ("fixed to 1") |
 | `lfdepot_dose50` (beta_dose) | log(99.0449) mg/m^2 | ESM `$THETA(5)` 'D50'; Table 2 99 mg/m^2 |
-| `e_ae_diarrhea_fdepot` (theta_D) | -0.332839 | ESM `$THETA(6)`; Table 2 -0.33 |
-| `e_conmed_ppi_fdepot` (theta_P) | -0.416551 | ESM `$THETA(7)`; Table 2 -0.42 |
+| `cov_ae_diarrhea_fdepot` (theta_D) | -0.332839 | ESM `$THETA(6)`; Table 2 -0.33 |
+| `cov_conmed_ppi_fdepot` (theta_P) | -0.416551 | ESM `$THETA(7)`; Table 2 -0.42 |
 | `etalcl` | 0.400179 (variance) | ESM `$OMEGA`; Table 2 IIV 63 %CV = 100 sqrt(0.400179) |
 | `propSd` | 0.47287 | sqrt(ESM `$SIGMA` 0.223604); Table 2 47.29 %CV |
 | `addSd` | 0.12740 mg/L | sqrt(ESM `$SIGMA` 0.0162301); Table 2 prints 0.02 (see Assumptions) |

@@ -4,8 +4,8 @@ role: Enmetazobactam (beta-lactamase-inhibitor penicillanic acid sulfone, the N-
   analogue of tazobactam) sibling-drug suffix, used when enmetazobactam is co-modelled
   with its fixed-ratio partner cefepime and cefepime is the unsuffixed parent. Drives
   `central_enm` / `peripheral1_enm` compartments, `lcl_enm` / `lvc_enm` / `lq_enm`
-  / `lvp_enm` PK parameters, the `e_<cov>_<param>_enm` covariate-effect forms (e.g.
-  `e_crcl_cl_enm`, `e_cuti_vc_enm`), and the `propSd_enm` / `addSd_enm` residuals
+  / `lvp_enm` PK parameters, the `cov_<cov>_<param>_enm` covariate-effect forms (e.g.
+  `cov_crcl_cl_enm`, `cov_cuti_vc_enm`), and the `propSd_enm` / `addSd_enm` residuals
   on the `Cc_enm` enmetazobactam plasma concentration.
 source_aliases:
 - alias: ENM

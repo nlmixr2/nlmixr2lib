@@ -89,9 +89,9 @@ vanderMeijden_2023_polymyxinB <- function() {
 
     # Power effects of the dose per administration (Table 1 footnote:
     # CL = 0.384 x (DOSE/10)^-0.26 and ka = 1.63 x (DOSE/10)^-0.407).
-    e_dose_ka <- -0.407
+    cov_dose_ka <- -0.407
     label("Power exponent of dose per administration (DOSE/10 mg/kg) on ka (unitless)") # Table 1 'Dose on ka' = -0.407
-    e_dose_cl <- -0.26
+    cov_dose_cl <- -0.26
     label("Power exponent of dose per administration (DOSE/10 mg/kg) on CL/F (unitless)") # Table 1 'Dose on CL' = -0.26
 
     # Between-subject variability, exponential model. Table 1 reports BSV as
@@ -106,8 +106,8 @@ vanderMeijden_2023_polymyxinB <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka) * (DOSE / 10)^e_dose_ka
-    cl <- exp(lcl + etalcl) * (DOSE / 10)^e_dose_cl
+    ka <- exp(lka + etalka) * (DOSE / 10)^cov_dose_ka
+    cl <- exp(lcl + etalcl) * (DOSE / 10)^cov_dose_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

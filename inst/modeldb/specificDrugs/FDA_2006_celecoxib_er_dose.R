@@ -74,7 +74,7 @@ FDA_2006_celecoxib_er_dose <- function() {
     logite0 <- -3.08; label("Logit of response at week 0 without drug effect (unitless)") # PDF p. 59: Model 8 theta1 -3.08 (RSE 47.7%)
     logite_inf <- 1.39; label("Asymptotic logit of response at late times without drug effect (unitless)") # PDF p. 59: Model 8 theta2 1.39 (RSE 52.2%)
     lkpbo <- log(0.253); label("First-order rate constant of the time effect (1/week)") # PDF p. 59: Model 8 theta3 0.253 (RSE 68.4%)
-    e_dose_logit <- 0.006; label("Change in logit per mg of celecoxib dose (unitless)") # PDF p. 59: Model 8 theta4 0.006 (RSE 44.3%), per mg dose
+    cov_dose_logit <- 0.006; label("Change in logit per mg of celecoxib dose (unitless)") # PDF p. 59: Model 8 theta4 0.006 (RSE 44.3%), per mg dose
 
     etalogit ~ 3.09 # PDF p. 59: Model 8 omega^2 3.09 (variance of the subject random effect on the logit)
 
@@ -87,7 +87,7 @@ FDA_2006_celecoxib_er_dose <- function() {
     # PDF p. 52: lambda = theta2 + (theta1 - theta2) * exp(-theta3 * t)
     #   + theta4 * DRG + eta
     logit_acrpedi30 <- logite_inf + (logite0 - logite_inf) * exp(-kpbo * time) +
-      e_dose_logit * DOSE_CELECOXIB_MG + etalogit
+      cov_dose_logit * DOSE_CELECOXIB_MG + etalogit
 
     prob_acrpedi30 <- expit(logit_acrpedi30)
     prob_acrpedi30 ~ add(addSd_prob_acrpedi30)

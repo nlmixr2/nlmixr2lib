@@ -11,7 +11,7 @@ description: 1 = subject is on concomitant Alzheimer's-symptomatic medication (t
 reference_category: 1 (on concomitant Alzheimer's-symptomatic medication) in the Conrado
   2014 model -- the source paper labels CONMED_AD = 1 as the "most common" category
   and centres the slope-effect coefficient on this group, so the multiplicative factor
-  on disease-progression slope is `1` for `CONMED_AD = 1` and `1 + e_sl_conmed_ad_off`
+  on disease-progression slope is `1` for `CONMED_AD = 1` and `1 + cov_sl_conmed_ad_off`
   for `CONMED_AD = 0`. The non-standard "most-common-as-reference" convention is preserved
   from the source for traceability; future Alzheimer's models that adopt the more
   common "off-treatment as reference" convention should register a successor canonical

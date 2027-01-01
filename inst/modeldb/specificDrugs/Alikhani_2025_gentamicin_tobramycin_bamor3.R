@@ -88,9 +88,9 @@ Alikhani_2025_gentamicin_tobramycin_bamor3 <- function() {
     lcl <- log(2.62); label("Typical CL at BAMor_3/(Scr x 300) = 1 and subcutaneous fat density 0 HU (L/h)") # Supp Table 4 (29.2): Cl_pop = 2.62 L/h, SE 1.02, RSE 38.9
     lvc <- log(45.89); label("Typical V for gentamicin (L)") # Supp Table 4 (29.2): V_pop = 45.89 L, SE 3.23, RSE 7.03
 
-    e_bamor3_creat_cl <- 0.11; label("Power exponent on BAMor_3/(Scr x 300) for CL (unitless)") # Supp Table 4 (29.2): Beta_Cl_(BAMor/creat) = 0.11, RSE 29.4
-    e_ct_subcutaneous_fat_density_cl <- -0.93; label("Exponential coefficient on subcutaneous fat density/90 for CL (unitless)") # Supp Table 4 (29.2): Beta_Cl_(subcutfathu) = -0.93, SE 0.38, RSE 40.5
-    e_trt_tobramycin_vc <- 0.28; label("Log-scale effect of tobramycin (vs gentamicin) on V (unitless)") # Supp Table 4 (29.2): Beta_V_drug_tobramycin = 0.28, SE 0.085, RSE 30.2
+    cov_bamor3_creat_cl <- 0.11; label("Power exponent on BAMor_3/(Scr x 300) for CL (unitless)") # Supp Table 4 (29.2): Beta_Cl_(BAMor/creat) = 0.11, RSE 29.4
+    cov_ct_subcutaneous_fat_density_cl <- -0.93; label("Exponential coefficient on subcutaneous fat density/90 for CL (unitless)") # Supp Table 4 (29.2): Beta_Cl_(subcutfathu) = -0.93, SE 0.38, RSE 40.5
+    cov_trt_tobramycin_vc <- 0.28; label("Log-scale effect of tobramycin (vs gentamicin) on V (unitless)") # Supp Table 4 (29.2): Beta_V_drug_tobramycin = 0.28, SE 0.085, RSE 30.2
 
     # Monolix reports omega as the SD of the log-normal random effect;
     # nlmixr2 takes the variance, omega^2.
@@ -110,9 +110,9 @@ Alikhani_2025_gentamicin_tobramycin_bamor3 <- function() {
     # Equation 1: log(Cl) = log(Cl_pop) + beta * log(BAMor_3 / (Scr * 300))
     #   + beta_subQ * SubcutfatHU / 90 + eta_Cl
     cl <- exp(lcl + etalcl) *
-      (bamor3 / (CREAT * 300))^e_bamor3_creat_cl *
-      exp(e_ct_subcutaneous_fat_density_cl * CT_SUBCUTANEOUS_FAT_DENSITY / 90)
-    vc <- exp(lvc + e_trt_tobramycin_vc * TRT_TOBRAMYCIN + etalvc)
+      (bamor3 / (CREAT * 300))^cov_bamor3_creat_cl *
+      exp(cov_ct_subcutaneous_fat_density_cl * CT_SUBCUTANEOUS_FAT_DENSITY / 90)
+    vc <- exp(lvc + cov_trt_tobramycin_vc * TRT_TOBRAMYCIN + etalvc)
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

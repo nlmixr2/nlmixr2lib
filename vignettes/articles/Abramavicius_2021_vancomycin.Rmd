@@ -57,8 +57,8 @@ The same information is available programmatically via
 | Structural model: `C = dose/vol * exp(-(CL/Vol) * time)` (one compartment, bolus) | n/a | Equation 5, Section 3 |
 | `lcl` (log CL at CRCL = 0, L/min) | -5.5079 | Equation 5; Table 4 'Model with CG' clearance 0.004 L/min |
 | `lvc` (log V at WT = 0, L) | 2.8501 | Equation 5; Table 4 'Model with CG' volume 17.29 L |
-| `e_crcl_cl` (per mL/min) | 0.01593 | Equation 5 |
-| `e_wt_vc` (per kg) | 0.01306 | Equation 5 |
+| `cov_crcl_cl` (per mL/min) | 0.01593 | Equation 5 |
+| `cov_wt_vc` (per kg) | 0.01306 | Equation 5 |
 | Clearance units L/min (converted to L/h by the factor 60 in `model()`) | n/a | Table 4 column header 'Pop. Clearance (L/min)' |
 | `CRCL` = Cockcroft-Gault, raw mL/min | n/a | Appendix A equation A5 |
 | `etalcl`, `etalvc` | 0 (fixed) | Section 2.6 declares random effects on CL and V; no magnitudes reported |
@@ -176,8 +176,8 @@ signif(c12_2re, 3)
 ```{r typical-params}
 p <- as.list(rxode2::rxode(mod)$theta)
 grid <- expand.grid(CRCL = c(10, 20, 41.77, 60, 90), WT = c(60, 87.65, 120))
-grid$cl_L_h <- 60 * exp(p$lcl + p$e_crcl_cl * grid$CRCL)
-grid$v_L <- exp(p$lvc + p$e_wt_vc * grid$WT)
+grid$cl_L_h <- 60 * exp(p$lcl + p$cov_crcl_cl * grid$CRCL)
+grid$v_L <- exp(p$lvc + p$cov_wt_vc * grid$WT)
 grid$thalf_h <- log(2) * grid$v_L / grid$cl_L_h
 
 # Table 4 'Model with CG' row: clearance 0.004 L/min and volume 17.29 L are
@@ -328,8 +328,8 @@ nca_wide <- as.data.frame(nca$result) |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   dplyr::left_join(cohort, by = "id") |>
   dplyr::mutate(
-    cl = 60 * exp(p$lcl + p$e_crcl_cl * CRCL),
-    v = exp(p$lvc + p$e_wt_vc * WT),
+    cl = 60 * exp(p$lcl + p$cov_crcl_cl * CRCL),
+    v = exp(p$lvc + p$cov_wt_vc * WT),
     auc_expected = 15 * WT / cl,
     thalf_expected = log(2) * v / cl,
     auc_pct = 100 * (aucinf.obs - auc_expected) / auc_expected,

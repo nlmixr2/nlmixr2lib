@@ -79,7 +79,7 @@ Samineni_2022_venetoclax_thrombocytopenia_base <- function() {
     # with the axis-tick calibration and fitted logit-linear in AUC (residual
     # RMSE under 0.008 on the logit scale).
     logit_ref <- -1.375; label("Logit of the event probability at zero venetoclax exposure (unitless)") # Figure 5d fitted curve, digitised; p(0) = 0.202
-    e_auc_logit <- 0.478; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5d fitted curve, digitised; figure p = 0.521
+    cov_auc_logit <- 0.478; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5d fitted curve, digitised; figure p = 0.521
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -89,7 +89,7 @@ Samineni_2022_venetoclax_thrombocytopenia_base <- function() {
   })
 
   model({
-    logit_thrombocytopenia_grade3 <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_thrombocytopenia_grade3 <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_thrombocytopenia_grade3 <- expit(logit_thrombocytopenia_grade3)
 
     prob_thrombocytopenia_grade3 ~ add(addSd_prob_thrombocytopenia_grade3)

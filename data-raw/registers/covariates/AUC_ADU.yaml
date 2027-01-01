@@ -18,7 +18,9 @@ source_aliases:
   note: '`AUC_mAb` (for aducanumab) -- printed name in van Maanen 2025 Eq 6 and Figure
     1.'
   from: bullet
-example_models: vanMaanen_2025_amyloid.R
+example_models:
+- vanMaanen_2025_amyloid.R
+- vanMaanen_2025_amyloid_page11724.R
 notes: 'Reference: enters via linear form `slope_adu * AUC_ADU / MW_ADU`. Set to 0
   in periods where aducanumab is not administered so the stimulation term vanishes
   and Kout returns to its typical (undrugged) value. Reference regimen (Table S3):

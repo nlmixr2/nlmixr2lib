@@ -60,7 +60,7 @@ Every `ini()` value carries an in-file comment in
 | `lka` (Ka) | 0.106 1/h | Table 2, RSE 12%; bootstrap 0.106 [0.0916-0.1210] |
 | `lcl` (CL/F) | 60.5 L/h | Table 2, RSE 2%; bootstrap 60.4 [58.62-62.37] |
 | `lvc` (V/F) | 645 L | Table 2, RSE 18%; bootstrap 650 [521.3-769.6] |
-| `e_crcl_cl` (eGFR exponent on CL/F) | 0.817 | Table 2 row 'eGFR on CL/F RCL', RSE 10%; bootstrap 0.821 [0.7030-0.9319] |
+| `cov_crcl_cl` (eGFR exponent on CL/F) | 0.817 | Table 2 row 'eGFR on CL/F RCL', RSE 10%; bootstrap 0.821 [0.7030-0.9319] |
 | `CL/F = 60.5 * (eGFR/113.84)^0.817` | centring 113.84 | Table 2 footnote equation; Supplementary Figure S6 `TVCL = THETA(1)*(GFR_CKD/113.84)**THETA(6)` |
 | eGFR definition | CKD-EPI, race-free | Table 1 footnote; Supplementary Table S1 |
 | `etalcl` | `log(1 + 0.359^2)` | Table 2, IIV CL/F 35.9% CV (RSE 7%, shrinkage 20%); exponential form from Methods Eq. 1 and Supplementary Figure S6 |

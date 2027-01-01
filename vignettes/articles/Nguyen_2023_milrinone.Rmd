@@ -1,0 +1,489 @@
+---
+title: "Milrinone (Nguyen 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Milrinone (Nguyen 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nguyen_2023_milrinone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nguyen_2023_milrinone"))$description`
+* Article: [Sci Rep 2023;13:3557](https://doi.org/10.1038/s41598-023-29945-7)
+* Full text (PMC): [PMC9981759](https://pmc.ncbi.nlm.nih.gov/articles/PMC9981759/)
+* Supplementary material: Electronic Supplementary Material (Tables S1 and S2), hosted with the article at the DOI above.
+
+# Population
+
+The study enrolled 28 adult cardiac surgical patients (12 females, 16 males; 42.9% female) with preoperative pulmonary hypertension (systolic pulmonary artery pressure > 35 mmHg or mean pulmonary artery pressure > 25 mmHg; recruitment sPAP 67 +/- 17 mmHg, range 36-90 mmHg) scheduled for elective cardiac surgery under cardiopulmonary bypass (CPB) at the Montreal Heart Institute, Canada (ClinicalTrials.gov NCT01725776; Nguyen 2023 Table 1). Mean +/- SD baseline demographics were age 67 +/- 10 years, body weight 72 +/- 10 kg, height 165 +/- 7 cm, EuroSCORE II 8.0 +/- 8.7 (range 1.2-46.4), Parsonnet score 36 +/- 10, and creatinine clearance 61 +/- 26 mL/min (4 normal, 12 moderate renal impairment, 12 severe renal impairment). Surgical procedures comprised 1 CABG, 12 single-valve, 13 complex, and 2 other (ASD, maze) procedures; mean CPB duration was 116 +/- 72 min (range 39-325 min, Figure 1).
+
+Before CPB initiation, each patient received a nominal 5 mg dose (50-80 ug/kg) of milrinone lactate via an Aeroneb Professional mesh nebulizer attached to the inspiratory limb of the ventilator circuit over 10-30 min (mean 17 +/- 6 min). Using combined in vivo and in vitro recovery accounting for exhaled, residual, and tubing losses (total recovery 95.3 +/- 10.7%, Supplementary Table S1), the back-calculated inhaled dose reaching the distal endotracheal tube was 1.52 +/- 0.32 mg (30.5% of the nominal 5 mg charge; externally validated against 24-h urinary milrinone excretion of 1.29 +/- 0.41 mg in 15 patients, P = 0.112), giving a mean nebulization rate of 0.086 +/- 0.044 mg/min (range 0.021-0.237 mg/min). Serial arterial plasma samples were collected during inhalation (0, 2, 5, 10, 15 min) and post-inhalation (0, 3, 6, 9, 15, 30, 60, 90, 120, 180, 240, 360, 480, 600 min), plus 2 min after CPB start and 2 min after CPB weaning, and assayed by HPLC-MS/MS (LLOQ 0.3125 ng/mL, intra-/inter-assay CV < 12%).
+
+The same information is available programmatically via the model's `population` metadata (`readModelDb("Nguyen_2023_milrinone")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Nguyen_2023_milrinone.R`. The table below collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`Vc/F`, L/kg) | `log(0.12)` (mean 0.12 +/- 0.06 L/kg) | Nguyen 2023 Table 2, column `Vc/F (L kg-1)` |
+| `lcl` (`Cl/F`, L/h/kg) | `log(0.11)` (mean 0.11 +/- 0.05 L/h/kg) | Nguyen 2023 Table 2, column `Cl/F (L h-1 kg-1)` |
+| `lalpha` (`alpha`, 1/min) | `log(0.0944)` (mean 0.0944 +/- 0.0984 1/min) | Nguyen 2023 Table 2, column `alpha (min-1)` |
+| `lbeta` (`beta`, 1/min) | `log(0.0042)` (mean 0.0042 +/- 0.0015 1/min) | Nguyen 2023 Table 2, column `beta (min-1)` |
+| `propSd` | `fixed(0)` | Materials and Methods ('PK analysis'): individual WinNonlin 5.3 fits (`1/y_hat` weighting); no residual SD reported |
+| `vc <- exp(lvc) * WT` | n/a | Table 2 weight-normalised `Vc/F` (L/kg) scaled by patient body weight `WT` (kg, Table 1) |
+| `cl <- exp(lcl) * WT / 60` | n/a | Table 2 weight-normalised `Cl/F` (L/h/kg) scaled by `WT` (kg) and converted from L/h to L/min |
+| `kel <- cl / vc`; `k21 <- alpha * beta / kel`; `k12 <- alpha + beta - kel - k21` | n/a | Standard two-compartment macro-to-micro identities for WinNonlin PK Model 10 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Materials and Methods ('PK analysis'): two-compartment model with zero-order input during nebulization and elimination from central (WinNonlin 5.3 PK Model 10) |
+| `Cc <- 1000 * central / vc` | n/a | Unit conversion from mg/L (`ug/mL`) to `ng/mL` (assay LLOQ 0.3125 ng/mL; Figures 2 and 3) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Two event tables with disjoint subject identifiers are constructed below:
+
+1. **Reference typical-subject regimens** (`WT = 72 kg`, inhaled dose `1.52 mg`): four nebulization durations spanning the published range -- 17 min (Table 1 mean nebulization time), 20 min (Supplementary Table S2 mean Tmax), 10 min (minimum nebulization time), and 30 min (maximum nebulization time).
+2. **Virtual clinical cohorts** (`n = 28` matching the clinical trial size for Figure 3 visual replication, and `n = 100` for PKNCA cohort summaries): body weight (`WT`), inhaled dose (`amt`), and nebulization duration (`dur`) drawn from truncated normal distributions matching Table 1 (`WT = 72 +/- 10 kg`, `dur = 17 +/- 6 min` on `[10, 30]` min) and Supplementary Table S2 (`D_inhaled = 1.52 +/- 0.32 mg`). Because the model carries no population parameter covariance matrix, simulated inter-individual spread reflects dosing, nebulization-time, and body-weight variability only.
+
+```{r cohort}
+set.seed(20230302)
+
+# Sampling grid capturing inhalation (0-30 min) and post-inhalation (to 600 min
+# after end of inhalation, matching Methods PK sampling schedule)
+obs_times_base <- sort(unique(c(
+  0, 1, 2, 3, 5, 8, 10, 12, 15, 17, 18, 20, 22, 25, 28, 30,
+  33, 36, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 210,
+  240, 300, 360, 420, 480, 540, 600, 617, 620, 630
+)))
+
+make_subject_events <- function(subj_df, obs_grid) {
+  doses <- subj_df |>
+    dplyr::transmute(
+      id = id,
+      time = 0,
+      amt = dose_mg,
+      dur = dur_min,
+      evid = 1L,
+      cmt = "central",
+      WT = WT,
+      treatment = treatment
+    )
+  obs <- subj_df |>
+    dplyr::rowwise() |>
+    dplyr::reframe(
+      id = id,
+      time = sort(unique(c(obs_grid, dur_min, dur_min + 600))),
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      WT = WT,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+rtruncnorm_simple <- function(n, mean, sd, lo, hi) {
+  out <- numeric(n)
+  filled <- 0L
+  while (filled < n) {
+    draw <- stats::rnorm(n - filled, mean = mean, sd = sd)
+    keep <- draw[draw >= lo & draw <= hi]
+    if (length(keep) > 0L) {
+      take <- min(length(keep), n - filled)
+      out[(filled + 1L):(filled + take)] <- keep[seq_len(take)]
+      filled <- filled + take
+    }
+  }
+  out
+}
+
+# 1. Deterministic typical-subject reference arms (IDs 1-4)
+typical_specs <- tibble::tibble(
+  id = 1:4,
+  WT = 72,
+  dose_mg = 1.52,
+  dur_min = c(17, 20, 10, 30),
+  treatment = c(
+    "Typical (1.52 mg over 17 min)",
+    "Mean Tmax (1.52 mg over 20 min)",
+    "Fast neb (1.52 mg over 10 min)",
+    "Slow neb (1.52 mg over 30 min)"
+  )
+)
+
+# 2. Virtual n = 28 study-sized cohort for Figure 3 (IDs 101-128)
+cohort_28 <- tibble::tibble(
+  id = 100L + seq_len(28L),
+  WT = rtruncnorm_simple(28L, mean = 72, sd = 10, lo = 45, hi = 110),
+  dose_mg = rtruncnorm_simple(28L, mean = 1.52, sd = 0.32, lo = 0.70, hi = 2.50),
+  dur_min = round(rtruncnorm_simple(28L, mean = 17, sd = 6, lo = 10, hi = 30), 1),
+  treatment = "Virtual trial (n = 28)"
+)
+
+# 3. Virtual n = 100 cohort for PKNCA validation summary (IDs 201-300)
+cohort_100 <- tibble::tibble(
+  id = 200L + seq_len(100L),
+  WT = rtruncnorm_simple(100L, mean = 72, sd = 10, lo = 45, hi = 110),
+  dose_mg = rtruncnorm_simple(100L, mean = 1.52, sd = 0.32, lo = 0.70, hi = 2.50),
+  dur_min = round(rtruncnorm_simple(100L, mean = 17, sd = 6, lo = 10, hi = 30), 1),
+  treatment = "Virtual cohort (n = 100)"
+)
+
+events_typical <- make_subject_events(typical_specs, obs_times_base)
+events_28 <- make_subject_events(cohort_28, obs_times_base)
+events_100 <- make_subject_events(cohort_100, obs_times_base)
+
+events_all <- dplyr::bind_rows(events_typical, events_28, events_100)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Nguyen_2023_milrinone"))
+
+sim_typical <- rxode2::rxSolve(
+  mod,
+  events = events_typical,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typical$id)) sim_typical$id <- 1L
+
+sim_28 <- rxode2::rxSolve(
+  mod,
+  events = events_28,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_100 <- rxode2::rxSolve(
+  mod,
+  events = events_100,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typical$Cc),
+  !anyNA(sim_28$Cc),
+  !anyNA(sim_100$Cc),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)),
+  all(sim_28$Cc >= -1e-6 * max(sim_28$Cc)),
+  all(sim_100$Cc >= -1e-6 * max(sim_100$Cc))
+)
+```
+
+## Exact analytical verification (WinNonlin PK Model 10)
+
+For a linear two-compartment system with constant-rate zero-order infusion of dose $D$ over duration $T_{\text{inf}}$ into the central compartment, the exact concentration profile is:
+
+$$C(t) = \frac{D}{T_{\text{inf}} V_c} \left[ \frac{\alpha - k_{21}}{\alpha(\alpha - \beta)}\left(1 - e^{-\alpha t^*}\right)e^{-\alpha (t - t^*)} + \frac{k_{21} - \beta}{\beta(\alpha - \beta)}\left(1 - e^{-\beta t^*}\right)e^{-\beta (t - t^*)} \right]$$
+
+where $t^* = \min(t, T_{\text{inf}})$. Comparing the ODE solve for the typical 72 kg subject (`1.52 mg` over `17 min`) against this closed form verifies both the macro-to-micro parameter algebra and the `mg -> ng/mL` unit scaling.
+
+```{r analytic-check}
+vc_typ <- 0.12 * 72        # L
+cl_typ <- 0.11 * 72 / 60   # L/min
+alpha_typ <- 0.0944        # 1/min
+beta_typ <- 0.0042         # 1/min
+kel_typ <- cl_typ / vc_typ
+k21_typ <- alpha_typ * beta_typ / kel_typ
+k12_typ <- alpha_typ + beta_typ - kel_typ - k21_typ
+vss_typ <- vc_typ * (1 + k12_typ / k21_typ)
+
+c1 <- (alpha_typ - k21_typ) / (alpha_typ - beta_typ) / vc_typ
+c2 <- (k21_typ - beta_typ) / (alpha_typ - beta_typ) / vc_typ
+rate_ng <- (1.52 * 1000) / 17 # ug/min -> * 1000 in ng/mL via 1/L = ug/mL * 1000
+
+typ_17 <- sim_typical |>
+  dplyr::filter(treatment == "Typical (1.52 mg over 17 min)", time >= 1) |>
+  dplyr::mutate(
+    t_star = pmin(time, 17),
+    Cc_analytic = rate_ng * (
+      (c1 / alpha_typ) * (1 - exp(-alpha_typ * t_star)) * exp(-alpha_typ * (time - t_star)) +
+        (c2 / beta_typ) * (1 - exp(-beta_typ * t_star)) * exp(-beta_typ * (time - t_star))
+    ),
+    rel_err = abs(Cc / Cc_analytic - 1)
+  )
+
+max_rel_err <- max(typ_17$rel_err)
+# Measured ~1e-8 on numeric ODE path (rtol = 1e-10, atol = 1e-12); 1e-5 gives >100x headroom
+stopifnot(max_rel_err < 1e-5)
+
+tibble::tibble(
+  Quantity = c(
+    "Derived kel (1/min)",
+    "Derived k21 (1/min)",
+    "Derived k12 (1/min)",
+    "Derived Q/F (L/h/kg)",
+    "Derived Vp/F (L/kg)",
+    "Implied Vss/F (L/kg) vs Table 2 (0.39 L/kg)",
+    "Max relative ODE vs closed-form error"
+  ),
+  Value = c(
+    sprintf("%.5f", kel_typ),
+    sprintf("%.5f", k21_typ),
+    sprintf("%.5f", k12_typ),
+    sprintf("%.4f", k12_typ * 0.12 * 60),
+    sprintf("%.4f", 0.12 * k12_typ / k21_typ),
+    sprintf("%.4f (-1.2%%)", vss_typ / 72),
+    sprintf("%.2e", max_rel_err)
+  )
+) |>
+  knitr::kable(caption = "Derived micro-constants, steady-state volume check, and analytical accuracy.")
+```
+
+# Replicate published figures
+
+## Figure 3 -- Plasma concentration-time profiles during and after inhalation
+
+```{r figure-3, fig.width = 9, fig.height = 4.5}
+# Replicates Figure 3 of Nguyen 2023: milrinone plasma concentration-time
+# profiles during inhalation (0-30 min, Panel A) and over 0-600 min (Panel B).
+typ_17_line <- sim_typical |>
+  dplyr::filter(treatment == "Typical (1.52 mg over 17 min)")
+
+panel_a <- sim_28 |>
+  dplyr::filter(time >= 1, time <= 30) |>
+  dplyr::mutate(panel = "A: During inhalation (0-30 min)")
+
+panel_b <- sim_28 |>
+  dplyr::filter(time >= 1, time <= 600) |>
+  dplyr::mutate(panel = "B: Overall (0-600 min)")
+
+typ_panels <- dplyr::bind_rows(
+  typ_17_line |> dplyr::filter(time >= 1, time <= 30) |>
+    dplyr::mutate(panel = "A: During inhalation (0-30 min)"),
+  typ_17_line |> dplyr::filter(time >= 1, time <= 600) |>
+    dplyr::mutate(panel = "B: Overall (0-600 min)")
+)
+
+dplyr::bind_rows(panel_a, panel_b) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc, group = id)) +
+  ggplot2::geom_line(color = "grey55", alpha = 0.55, linewidth = 0.45) +
+  ggplot2::geom_line(
+    data = typ_panels,
+    ggplot2::aes(x = time, y = Cc, group = 1),
+    color = "#1b4f72",
+    linewidth = 1.1
+  ) +
+  ggplot2::geom_hline(
+    yintercept = 125,
+    linetype = "dashed",
+    color = "#b03a2e",
+    linewidth = 0.5
+  ) +
+  ggplot2::facet_wrap(~panel, scales = "free_x") +
+  ggplot2::scale_y_log10(limits = c(0.1, 1000)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Milrinone plasma concentration (ng/mL)",
+    title = "Figure 3 -- Simulated milrinone plasma concentration-time profiles",
+    subtitle = "Grey lines: 28 virtual patients (varying WT, inhaled dose, nebulization time); blue: typical (72 kg, 1.52 mg over 17 min); red dashed: Table S2 mean Cmax (125 ng/mL)",
+    caption = "Replicates Figure 3A and 3B of Nguyen 2023."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2 (PK profile) and sensitivity to nebulization duration
+
+Figure 2 of Nguyen 2023 illustrates a single responder's plasma milrinone profile (~115 ng/mL peak at ~16 min, ~10 ng/mL at ~360 min) alongside continuous hemodynamic recordings (mAP, mPAP, mAP/mPAP ratio). Because the authors did not fit a parametric PD model, the plot below reproduces the PK trajectory and illustrates how nebulization duration (10-30 min across the clinical cohort) shifts peak concentration without altering total AUC.
+
+```{r figure-2-pk, fig.width = 7.5, fig.height = 4.5}
+# Replicates the PK profile of Figure 2 of Nguyen 2023 across the observed
+# nebulization-duration range (10-30 min) for a 72 kg patient receiving 1.52 mg.
+sim_typical |>
+  dplyr::filter(time >= 1, time <= 600) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc, color = treatment)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10(limits = c(1, 300)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Milrinone plasma concentration (ng/mL)",
+    color = "Nebulization scenario",
+    title = "Typical PK profile across clinical nebulization durations (10-30 min)",
+    subtitle = "72 kg patient, 1.52 mg back-calculated inhaled dose (30.5% of 5 mg nominal)",
+    caption = "Replicates the pharmacokinetic profile of Figure 2 of Nguyen 2023."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental parameters are computed with `PKNCA` on both the typical-subject regimens and the `n = 100` virtual cohort, supplying the actual infusion duration (`dur`) to `PKNCAdose()` so `Vss/F` accounts for the zero-order nebulization period. Clearance (`CL/F`, converted to `L/h`) and distribution volumes (`Vz/F` and `Vss/F`, converted to `L`) are normalised by each subject's `WT` to match the weight-normalised units (`L/h/kg` and `L/kg`) reported in Nguyen 2023 Table 2 and Supplementary Table S2.
+
+```{r pknca}
+sim_for_nca <- dplyr::bind_rows(
+  sim_typical |> dplyr::filter(treatment %in% c(
+    "Typical (1.52 mg over 17 min)",
+    "Mean Tmax (1.52 mg over 20 min)"
+  )),
+  sim_100
+)
+
+stopifnot(
+  !anyNA(sim_for_nca$Cc),
+  all(sim_for_nca$Cc >= -1e-6 * max(sim_for_nca$Cc))
+)
+
+# Trim only post-peak solver-noise tail; keep time = 0 for AUC0-inf anchoring
+sim_nca <- sim_for_nca |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- dplyr::bind_rows(events_typical, events_100) |>
+  dplyr::filter(
+    evid == 1L,
+    treatment %in% c(
+      "Typical (1.52 mg over 17 min)",
+      "Mean Tmax (1.52 mg over 20 min)",
+      "Virtual cohort (n = 100)"
+    )
+  ) |>
+  dplyr::select(id, time, amt, dur, WT, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  duration = "dur",
+  doseu = "mg"
+)
+
+nca_units <- PKNCA::pknca_units_table(
+  concu = "ng/mL",
+  doseu = "mg",
+  amountu = "mg",
+  timeu = "min",
+  conversions = data.frame(
+    PPORRESU = c("mg/(min*ng/mL)", "mg/(ng/mL)"),
+    PPSTRESU = c("L/h", "L")
+  )
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  lambda.z = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE,
+  vss.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, units = nca_units)
+)
+
+# Attach WT (1:1 join onto per-subject NCA result table) to express CL/F, Vz/F,
+# and Vss/F per kg body weight, matching Nguyen 2023 Table 2 and Table S2.
+nca_wt_norm <- as.data.frame(nca_res$result) |>
+  dplyr::left_join(
+    dose_nca |> dplyr::select(id, treatment, WT),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(
+    PPORRES = dplyr::case_when(
+      PPTESTCD %in% c("cl.obs", "vz.obs", "vss.obs") ~ PPSTRES / WT,
+      TRUE ~ PPORRES
+    )
+  )
+```
+
+## Comparison against published NCA
+
+Reference values come from Nguyen 2023 Supplementary Table S2 (`Cmax = 125 +/- 38 ng/mL`, `Tmax = 20 +/- 4 min`, `kel = 0.0045 +/- 0.0017 1/min`, `Cl/F = 0.11 +/- 0.06 L/h/kg`, `Vd/F = 0.46 +/- 0.29 L/kg`), Results text (mean terminal elimination half-life `154 +/- 17 min`), and Table 2 (`Vss/F = 0.39 +/- 0.25 L/kg`, `Cl/F = 0.11 +/- 0.05 L/h/kg`).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                         ~cmax, ~tmax, ~half.life, ~lambda.z, ~cl.obs, ~vz.obs, ~vss.obs,
+  "Typical (1.52 mg over 17 min)",    125,   20,    154,        0.0045,    0.11,    0.46,    0.39,
+  "Mean Tmax (1.52 mg over 20 min)",  125,   20,    154,        0.0045,    0.11,    0.46,    0.39,
+  "Virtual cohort (n = 100)",         125,   20,    154,        0.0045,    0.11,    0.46,    0.39
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_wt_norm,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "tmax", "half.life", "lambda.z", "cl.obs", "vz.obs", "vss.obs"),
+  units = c(
+    cmax = "ng/mL",
+    tmax = "min",
+    half.life = "min",
+    lambda.z = "1/min",
+    cl.obs = "L/h/kg",
+    vz.obs = "L/kg",
+    vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Nguyen 2023 Table 2, Supplementary Table S2, and Results). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify every deterministic typical-subject (17 min) comparison row is within +/-20%
+typ_17_cmp <- cmp |>
+  dplyr::filter(treatment == "Typical (1.52 mg over 17 min)")
+stopifnot(nrow(typ_17_cmp) == 7L)
+stopifnot(!any(grepl("\\*", typ_17_cmp$`% diff`)))
+```
+
+Every NCA metric for the typical patient (`1.52 mg` inhaled over the Table 1 mean duration of `17 min`) agrees with Nguyen 2023 within 0% to 15%: `CL/F` matches exactly (`0.110` vs `0.11 L/h/kg`), `Vss/F` is within `-1.2%` (`0.385` vs `0.39 L/kg`), `Vz/F` is within `-5.1%` (`0.437` vs `0.46 L/kg`), `lambda.z` is within `-6.2%` (`0.0042` vs `0.0045 1/min`), terminal half-life is within `+6.8%` (`164.5` vs `154 min`), `Cmax` is within `-14.1%` (`107.4` vs `125 ng/mL`, well inside the published SD of `38 ng/mL` and observed range `41-189 ng/mL`), and `Tmax` reflects the Table 1 mean nebulization time (`17 min` vs Table S2 NCA mean `20 min`, `-15.0%`).
+
+# Assumptions and deviations
+
+- **Two-stage individual fits without population OMEGA or residual error.** Nguyen 2023 fitted each of the 28 patient profiles separately in WinNonlin 5.3 (PK Model 10, `1/y_hat` weighting) and reported only marginal arithmetic means and SDs in Table 2, without a parameter correlation matrix or residual-error SD. Sampling `(Vc/F, Cl/F, alpha, beta)` independently from the reported marginal SDs frequently violates the two-compartment eigenvalue ordering `beta < kel < alpha` (required for positive `k12` and `Vp`) because the reported SD of `alpha` exceeds its mean (`0.0944 +/- 0.0984 1/min`, CV 104%). The model is therefore packaged as a deterministic typical-value model with `propSd <- fixed(0)`.
+- **Choice of four structural parameters from Table 2.** Table 2 prints seven summary statistics (`Vc/F`, `Vss/F`, `Cl/F`, `A`, `B`, `alpha`, `beta`) for a four-parameter linear two-compartment model. Because means of nonlinear ratios do not satisfy exact individual-level identities, the four dose-independent disposition parameters (`Vc/F = 0.12 L/kg`, `Cl/F = 0.11 L/h/kg`, `alpha = 0.0944 1/min`, `beta = 0.0042 1/min`) were transcribed verbatim. They recover the reported `Vss/F` within `-1.2%` (`0.385` vs `0.39 L/kg`) and the bi-exponential `A/alpha + B/beta` AUC within `-1.7%` (`11515` vs `11716 ng*min/mL` at `1.52 mg` / `72 kg`). By contrast, deriving `Vc/F` from the mean intercepts `A + B = 204 ng/mL` gives `0.103 L/kg` (`-13.8%`) because `A` and `B` vary with each patient's inhaled dose and body weight.
+- **Inhaled dose input rather than nominal nebulizer fill.** In Nguyen 2023, WinNonlin PK Model 10 was fitted using each patient's back-calculated inhaled dose (`1.52 +/- 0.32 mg`, 30.5% of the `5 mg` nominal nebulizer fill), yielding an average nebulization rate of `0.086 +/- 0.044 mg/min`. Accordingly, `amt` in the event table represents the estimated inhaled dose (mg) infused into `central` over the nebulization duration (`dur` in `min`), not the `5 mg` nominal charge.
+- **PK-only scope (PD and clinical endpoint not parameterized).** Nguyen 2023 explored the mAP/mPAP ratio as a PD marker and difficult separation from bypass (DSB) as a clinical endpoint, but the authors explicitly state that modeling individual concentration-effect profiles was not possible because surgical interventions contaminated the PD recordings. The AUEC-vs-AUC linear regression (Figure 5A) reports only the intercept (1.387) and r^2 (0.1513) without a slope, and the stepwise logistic regression for DSB (Table 3) reports only -2LL and LRT P-values without regression coefficients; therefore only the two-compartment PK model is packaged.
+- **Minor internal reporting note in the source.** Results text reports 24-h urinary milrinone excretion in 15 patients as `1.29 +/- 0.41 mg` (`25.8%` of `5 mg`), whereas Supplementary Table S1 prints `28.5 (8.2)%` for `n = 15`. Neither value enters the packaged model, which follows the authors' back-calculated inhaled dose (`1.52 +/- 0.32 mg`, `30.5%`).
+- **Virtual cohort assumptions.** Because patient-level covariates are not published, the virtual cohorts for Figure 3 and PKNCA draw `WT`, inhaled dose, and nebulization duration independently from truncated normal distributions matching Table 1 and Supplementary Table S2. In the clinical study, AUC correlated inversely with nebulization rate (r = 0.4728, P = 0.011).
+- **Errata check.** No correction notice or erratum appeared in the PMC article metadata (last updated 2026-03-29) as of 2026-12-28.

@@ -18,8 +18,8 @@ example_models:
 - vanWijk_2019_paracetamol.R
 - FornCuni_2026_bedaquiline.R
 notes: 'Reference: used in van Wijk 2019 with a step-form effect on the absorption
-  rate (`IF (AGE_DPF > 3) k12 = k12_3 * (1 + e_age_dpf_k12)`) and a per-day power-form
-  effect on the elimination rate (`k25 = k25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3)`).
+  rate (`IF (AGE_DPF > 3) k12 = k12_3 * (1 + cov_age_dpf_k12)`) and a per-day power-form
+  effect on the elimination rate (`k25 = k25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3)`).
   Reference age is 3 dpf (the youngest cohort in the study). Specific scope because
   the meaning is bounded to zebrafish-larval-development PK studies. `FornCuni_2026_bedaquiline.R`
   reuses it as a time-varying covariate across a 3-5 dpf treatment window (a larva

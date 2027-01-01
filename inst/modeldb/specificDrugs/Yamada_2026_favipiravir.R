@@ -82,11 +82,11 @@ Yamada_2026_favipiravir <- function() {
     # M1 (favipiravir hydroxide) disposition, fixed from Wang 2020
     lcl_m1 <- fixed(log(16.3)); label("M1 clearance CL_M1 at 70 kg and CLcr 100 mL/min (L/h)") # Table 2 'CLM1' = 16.30 FIXED; Wang 2020 Table 3
     lvc_m1 <- fixed(log(6.44)); label("M1 volume of distribution Vd_M1 at 70 kg (L)") # Table 2 'VdM1' = 6.44 FIXED; Wang 2020 Table 3
-    e_crcl_cl_m1 <- fixed(0.0095); label("Linear creatinine-clearance coefficient TRF on CL_M1 (1/(mL/min))") # Table 2 'TRF' = 0.0095 FIXED; Equation 7
+    cov_crcl_cl_m1 <- fixed(0.0095); label("Linear creatinine-clearance coefficient TRF on CL_M1 (1/(mL/min))") # Table 2 'TRF' = 0.0095 FIXED; Equation 7
 
     # Allometric size factor FSIZE = (WT/70)^PWR
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL_FPV/F and CL_M1 (unitless)") # Section 4.6: PWR fixed to 0.75 for CLFPV/F and CLM1
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vd_FPV and Vd_M1 (unitless)") # Section 4.6: PWR fixed to 1 for VdFPV and VdM1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL_FPV/F and CL_M1 (unitless)") # Section 4.6: PWR fixed to 0.75 for CLFPV/F and CLM1
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vd_FPV and Vd_M1 (unitless)") # Section 4.6: PWR fixed to 1 for VdFPV and VdM1
 
     # Uric acid turnover (Equation 8)
     lrbase <- log(4.43); label("Baseline serum uric acid UAbase (mg/dL)") # Table 2 'UAbase' = 4.43 mg/dL
@@ -121,14 +121,14 @@ Yamada_2026_favipiravir <- function() {
     crcl <- (140 - AGE) * WT / (72 * CREAT) * (1 - 0.15 * SEXF)
 
     # M1 renal-function factor centred on CLcr_STD = 100 mL/min (Equations 6-7)
-    rf <- 1 + e_crcl_cl_m1 * (crcl - 100)
+    rf <- 1 + cov_crcl_cl_m1 * (crcl - 100)
 
     # Individual parameters (Equations 1, 2, 4, 6)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (WT / 70)^e_wt_cl * rf
-    vc_m1 <- exp(lvc_m1) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (WT / 70)^cov_wt_cl * rf
+    vc_m1 <- exp(lvc_m1) * (WT / 70)^cov_wt_vc
 
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout)

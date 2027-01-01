@@ -15,7 +15,7 @@ description: Binary indicator that the in-use dialyser / haemofilter membrane is
 reference_category: 0 for the COLUMN. The MODEL's reference level in a decomposed
   pair is the all-zero state, which for the founding source means "dialysis membrane
   not available" rather than a physical membrane -- 424 of 459 subjects (92%). Encode
-  as `cl_dialysis * e_filt_flux_low_<arm>^FILT_FLUX_LOW * e_filt_flux_high_<arm>^FILT_FLUX_HIGH`
+  as `cl_dialysis * cov_filt_flux_low_<arm>^FILT_FLUX_LOW * cov_filt_flux_high_<arm>^FILT_FLUX_HIGH`
   so both printed multipliers appear verbatim in `ini()`.
 example_models: Xu_2017_daptomycin.R
 notes: 'The flux term acts only inside the founding source''s DIALYSIS clearance equation

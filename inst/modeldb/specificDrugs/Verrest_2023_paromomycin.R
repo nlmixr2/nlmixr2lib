@@ -74,7 +74,7 @@ Verrest_2023_paromomycin <- function() {
         "TIME-VARYING, and the mechanism by which this model captures the",
         "decrease in paromomycin clearance over the treatment course.",
         "Enters CL/F as the centred linear term",
-        "(1 + e_neut_cl * (NEUT/1000 - 0.98)), where the median",
+        "(1 + cov_neut_cl * (NEUT/1000 - 0.98)), where the median",
         "population neutrophil count is 0.98 x 10^3 cells/uL (Verrest",
         "2023 Table 3 legend). NOTE the unit change: the paper reports",
         "neutrophils in 10^3 cells/uL and its slope of -0.13 is 'per",
@@ -261,15 +261,15 @@ Verrest_2023_paromomycin <- function() {
     # volume of distribution'). The control stream applies the 0.75
     # exponent to Q as well as CL, and the 1.00 exponent to Vp as well
     # as Vc, which the Table 3 equation abbreviates as CL_TV and Vd_TV.
-    e_wt_base_cl_q  <- fixed(0.75)
+    cov_wt_base_cl_q  <- fixed(0.75)
     label("Allometric exponent on baseline weight shared by CL/F and Q/F (unitless)")  # Table 3 equation exponent 0.75; control stream 'CL = TVCL *(BWT/27.5)**0.75', 'Q = TVQ *(BWT/27.5)**0.75'
-    e_wt_base_vc_vp <- fixed(1.00)
+    cov_wt_base_vc_vp <- fixed(1.00)
     label("Allometric exponent on baseline weight shared by Vc/F and Vp/F (unitless)") # Table 3 equation exponent 1.00; control stream 'V2 = TVV2 *(BWT/27.5)**1.00', 'V3 = TVV3 *(BWT/27.5)**1.00'
 
     # Linear, centred neutrophil effect on clearance -- the only
     # covariate retained beyond allometry. Sign is negative: clearance
     # FALLS as neutrophils recover.
-    e_neut_cl <- -0.13
+    cov_neut_cl <- -0.13
     label("Fractional change in CL/F per 10^3 cells/uL rise in neutrophils above 0.98 (1/(10^3 cells/uL))") # Table 3 'COV CL,neutr (fractional change/10^3 cells/uL)': -0.13 (95% CI -0.16 to -0.10); footnote c 'CL decreases by 13% per 1 x 10^3 cells/uL increase of neutrophils'; control stream $THETA(7)
 
     # ============================================================
@@ -307,14 +307,14 @@ Verrest_2023_paromomycin <- function() {
     neutK <- NEUT / 1000
 
     # CL_TV = CL_pop * (WT/WTmed)^0.75 * (1 + (NEUTR - NEUTRmed) * COV_CL,neutr)
-    # (Verrest 2023 Table 3 equation). With e_neut_cl = -0.13, a
+    # (Verrest 2023 Table 3 equation). With cov_neut_cl = -0.13, a
     # neutrophil count of 1.0 gives 2.61 L/h and 2.5 gives 2.10 L/h at
     # the reference weight, reproducing the worked example in Results.
-    cl <- exp(lcl + etalcl) * (WT_BASE / 27.5)^e_wt_base_cl_q *
-      (1 + e_neut_cl * (neutK - 0.98))
-    vc <- exp(lvc) * (WT_BASE / 27.5)^e_wt_base_vc_vp
-    q  <- exp(lq)  * (WT_BASE / 27.5)^e_wt_base_cl_q
-    vp <- exp(lvp) * (WT_BASE / 27.5)^e_wt_base_vc_vp
+    cl <- exp(lcl + etalcl) * (WT_BASE / 27.5)^cov_wt_base_cl_q *
+      (1 + cov_neut_cl * (neutK - 0.98))
+    vc <- exp(lvc) * (WT_BASE / 27.5)^cov_wt_base_vc_vp
+    q  <- exp(lq)  * (WT_BASE / 27.5)^cov_wt_base_cl_q
+    vp <- exp(lvp) * (WT_BASE / 27.5)^cov_wt_base_vc_vp
     ka <- exp(lka)
 
     # ------------------------------------------------------------

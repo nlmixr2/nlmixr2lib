@@ -15,6 +15,6 @@ notes: 'The scale on which `ctdna` is expressed is model-specific and must be re
   in the model''s `units` metadata: Ribba 2022 works on log10(MMPM) because the source
   paper log-transformed the data before fitting, so the residual-error parameter `addSd`
   is in log10 units, not MMPM. The related baseline covariate column is `CTDNA` (untransformed
-  MMPM) in `covariate-columns.md`.'
+  MMPM) in `data-raw/registers/covariates/`.'
 gloss: canonical ctDNA output state
 section: Tumor growth inhibition (TGI) states

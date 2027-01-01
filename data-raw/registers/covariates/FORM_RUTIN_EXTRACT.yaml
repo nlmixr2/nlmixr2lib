@@ -25,7 +25,12 @@ source_aliases:
     of rutin as categorical covariate (pure compound or extract)"); `RUT` / `EXT`
     -- the arm labels used throughout that paper''s tables and figures.'
   from: header
+- alias: GEXT
+  note: '`GEXT` ("covariate extract") -- Dominguez More 2021 Table 4 and Eqs. 5-6;
+    `tCOVARIATE_2_G_EXT` in Supplement Table S1.'
+  from: bullet
 example_models:
+- DominguezMore_2021_rutin_rat.R
 - DominguezMore_2024_rutin_rabbit.R
 - DominguezMore_2024_quercetin_rabbit.R
 - DominguezMore_2024_rutin_human.R

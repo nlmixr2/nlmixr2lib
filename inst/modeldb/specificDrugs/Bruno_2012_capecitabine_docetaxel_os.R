@@ -114,19 +114,19 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     lt_median <- 3.02
     label("Intercept beta_0: log median OS at the reference covariate values (month)")   # Bruno 2012 Table 1: beta_0 = 3.02 (RSE 5%, 95% CI 2.72 to 3.31, P < 0.001)
 
-    e_tumsld_tmed <- -0.00231
+    cov_tumsld_tmed <- -0.00231
     label("Effect of baseline tumor size on log median OS (1/mm)")                          # Bruno 2012 Table 1: beta_1 = -0.00231 (RSE 19%, 95% CI -0.00316 to -0.00146, P < 0.001, delta-2LL +27.97)
 
-    e_rcfb6sld_tmed <- -0.801
+    cov_rcfb6sld_tmed <- -0.801
     label("Effect of the week-6 relative change from baseline in tumor size on log median OS; per unit fraction (unitless)") # Bruno 2012 Table 1: beta_2 = -0.801 (RSE 17%, 95% CI -1.060 to -0.541, P < 0.001, delta-2LL +36.16)
 
-    e_whops_tmed <- -0.352
+    cov_whops_tmed <- -0.352
     label("Effect of ECOG performance status on log median OS; per unit score (unitless)")              # Bruno 2012 Table 1: beta_3 = -0.352 (RSE 17%, 95% CI -0.468 to -0.236, P < 0.001, delta-2LL +34.92)
 
-    e_metge2_tmed <- -0.200
+    cov_metge2_tmed <- -0.200
     label("Effect of the 1/2-coded number-of-metastases indicator on log median OS (unitless)")          # Bruno 2012 Table 1: beta_4 = -0.200 (RSE 36%, 95% CI -0.339 to -0.060, P = 0.00502, delta-2LL +7.89); footnote c: the estimate corresponds to <=1 metastasis and for >1 metastases is -0.2 x 2 = -0.4
 
-    e_studyno16853_tmed <- 0.131
+    cov_studyno16853_tmed <- 0.131
     label("Effect of the 1/2-coded study indicator on log median OS (unitless)")                         # Bruno 2012 Table 1: beta_5 = 0.131 (RSE 44%, 95% CI 0.017 to 0.245, P = 0.0239, delta-2LL +5.16); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.131 x 2 = 0.262
 
     sd_log_time <- 0.773
@@ -145,11 +145,11 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     # (reference patient: baseline tumor size 75 mm, ECOG 0, >1 metastatic site,
     # study NO16853).
     mu_logt <- lt_median +
-      e_tumsld_tmed * TUM_SLD +
-      e_rcfb6sld_tmed * RCFB6_SLD +
-      e_whops_tmed * WHO_PS +
-      e_metge2_tmed * (1 + MET_GE2) +
-      e_studyno16853_tmed * (1 + STUDY_NO16853)
+      cov_tumsld_tmed * TUM_SLD +
+      cov_rcfb6sld_tmed * RCFB6_SLD +
+      cov_whops_tmed * WHO_PS +
+      cov_metge2_tmed * (1 + MET_GE2) +
+      cov_studyno16853_tmed * (1 + STUDY_NO16853)
 
     # Median survival time, months.
     tmed <- exp(mu_logt)

@@ -57,7 +57,7 @@ Masters_2026_sasanlimab_cr <- function() {
     # Supporting Information Table S5: logit(P) = intercept + slope * Cavg,sd
     # (Methods Equation 1 form). Odds ratios 41.4 and 0.935 per ug/mL.
     logit_ref <- 3.72; label("Logit of the probability of investigator-assessed complete response at zero Cavg,sd (unitless)") # Table S5: Intercept = 3.72 (95% CI 1.64, 6.09), P = 0.001
-    e_cav_logit <- -0.0670; label("Log-odds of complete response per 1 ug/mL increase in Cavg,sd (unitless)") # Table S5: Cavg sd = -0.0670 (95% CI -0.162, 0.0225), P = 0.15
+    cov_cav_logit <- -0.0670; label("Log-odds of complete response per 1 ug/mL increase in Cavg,sd (unitless)") # Table S5: Cavg sd = -0.0670 (95% CI -0.162, 0.0225), P = 0.15
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -65,7 +65,7 @@ Masters_2026_sasanlimab_cr <- function() {
   })
 
   model({
-    logit_cr_investigator <- logit_ref + e_cav_logit * CAV
+    logit_cr_investigator <- logit_ref + cov_cav_logit * CAV
     prob_cr_investigator <- expit(logit_cr_investigator)
     prob_cr_investigator ~ add(addSd_prob_cr_investigator)
   })

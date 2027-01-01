@@ -62,7 +62,7 @@ Tan_2025_rilpivirine <- function() {
       description = "Ultrasound-measured skin-to-muscle thickness at the ventrogluteal injection site",
       units = "mm",
       type = "continuous",
-      notes = "Screened and NOT retained. Tan 2025 Methods tested skin-to-muscle thickness 'as both continuous and categorical covariates' for both analytes; for cabotegravir the 20 mm dichotomy reached significance but lost to depot location, and for rilpivirine no covariate met the forward-selection criterion at all. Cohort median 18.5 mm (range 3.7-50.6; men 16.9, women 34.6). NOTE ON THE NAME: INJDEPTH has no entry in inst/references/covariate-columns.md. It is documentation-only here, is never referenced in model(), and would require register ratification before any model actually used it; it is spelled to sit alongside the existing INJSITE_* family.",
+      notes = "Screened and NOT retained. Tan 2025 Methods tested skin-to-muscle thickness 'as both continuous and categorical covariates' for both analytes; for cabotegravir the 20 mm dichotomy reached significance but lost to depot location, and for rilpivirine no covariate met the forward-selection criterion at all. Cohort median 18.5 mm (range 3.7-50.6; men 16.9, women 34.6). NOTE ON THE NAME: INJDEPTH has no entry in data-raw/registers/covariates/. It is documentation-only here, is never referenced in model(), and would require register ratification before any model actually used it; it is spelled to sit alongside the existing INJSITE_* family.",
       source_name = "Skin-to-muscle thickness (mm)"
     ),
     AGE = list(
@@ -141,8 +141,8 @@ Tan_2025_rilpivirine <- function() {
     # entry and the vignette Errata for the trough arithmetic that supports
     # the reading. A user who prefers the unscaled reading can set both
     # exponents to 0.
-    e_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
-    e_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
+    cov_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
+    cov_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
 
     # --- Between-subject variability -------------------------------------
     etalka ~ 0.1024  # Table 2 'IIV in k a  32 [15]'; (32/100)^2 = 0.1024. Bootstrap median 30 [13-41]. Shrinkage 15%
@@ -183,8 +183,8 @@ Tan_2025_rilpivirine <- function() {
     #    beyond the a-priori allometric weight normalisation.
     # =====================================================================
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

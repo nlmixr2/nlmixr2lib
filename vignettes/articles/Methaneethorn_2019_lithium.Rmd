@@ -65,8 +65,8 @@ below collects them in one place for review.
 | `lka` | `fixed(log(0.462))` (1/h) | Table 4 (p. 5), `Ka = 0.462 [fixed]`; Results 3.2 (p. 3, Jermain et al. 1991) |
 | `lcl` | `log(1.43)` (L/h) | Table 4 (p. 5), `CL/F = 1.43 [1.34, 1.52]`, RSE 3.11%; Equation p. 5 |
 | `lvc` | `fixed(log(54.0))` (L) | Table 4 (p. 5), `V/F = 54.0 [fixed]`; Results 3.2 (p. 3, Murphy 2011) |
-| `e_wt_cl` | `0.425` (unitless) | Table 4 (p. 5), `Weight on CL/F = 0.425 [0.155, 0.695]`, RSE 32.5%; Equation p. 5 `(WT/65)^0.425` |
-| `e_age_cl` | `-0.242` (unitless) | Table 4 (p. 5), `Age on CL/F = -0.242 [-0.374, -0.110]`, RSE 27.9%; Equation p. 5 `(age/38)^(-0.242)` |
+| `cov_wt_cl` | `0.425` (unitless) | Table 4 (p. 5), `Weight on CL/F = 0.425 [0.155, 0.695]`, RSE 32.5%; Equation p. 5 `(WT/65)^0.425` |
+| `cov_age_cl` | `-0.242` (unitless) | Table 4 (p. 5), `Age on CL/F = -0.242 [-0.374, -0.110]`, RSE 27.9%; Equation p. 5 `(age/38)^(-0.242)` |
 | `etalcl` | `0.141` (variance; 37.5% CV) | Table 4 (p. 5), `BSV of CL/F = 0.141 [0.0959, 0.186]`, RSE 16.3%, `%CV = 37.5`; shrinkage 10.5% (Results 3.2, p. 4) |
 | `addSd` | `4.36` (mg/L) | Table 4 (p. 5), `RV (mg/L) = 19.0 [0.635, 37.4]`, RSE 49.3%, `SD = 4.36`; shrinkage 54.9% (Results 3.2, p. 4) |
 | `cl` covariate equation | `1.43 * (WT/65)^0.425 * (AGE/38)^(-0.242) * exp(etalcl)` | Final equation (p. 5); Abstract (p. 1) |

@@ -17,7 +17,7 @@ example_models:
 - FDA_2022_selpercatinib_alt.R
 - FDA_2022_selpercatinib_ast.R
 - FDA_2022_selpercatinib_hypertension.R
-notes: 'Reference: enters the Cox log-hazard linearly (`e_auc_haz * AUC_SELPERCATINIB`),
+notes: 'Reference: enters the Cox log-hazard linearly (`cov_auc_haz * AUC_SELPERCATINIB`),
   so the hazard ratios are referenced to AUC24 = 0. Specific scope; selpercatinib-specific.
   Follows the spelled-out `AUC_<DRUG>` family (`AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`,
   ...). The review defines it as the steady-state AUC24 "when the AE occurred", so

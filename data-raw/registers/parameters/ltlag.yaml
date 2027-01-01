@@ -9,6 +9,9 @@ source_aliases:
 - alias: llag
   note: '`llag` -- legacy.'
   from: bullet
+example_models:
+- Iihara_2026_netupitant.R
+- Panetta_2024_palbociclib.R
 notes: Replaces the legacy `ltlag` / `llag` forms.
 gloss: canonical log-transformed absorption lag time
 section: Log-transformed structural PK parameters

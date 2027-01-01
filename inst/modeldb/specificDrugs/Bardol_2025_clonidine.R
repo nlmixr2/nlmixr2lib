@@ -45,7 +45,7 @@ Bardol_2025_clonidine <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 61.6 weeks is only meaningful on that scale (see the PAGE entry in inst/references/covariate-columns.md, which provides for weeks). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on clearance; Methods 'Pharmacometric Modeling': 'a postmenstrual age (PMA)-based sigmoidal maturation function was used to describe the influence of age on the clearances'. Maturation parameters fixed to the clonidine values of Larsson et al. (reference [16]): PMA50 = 61.6 weeks, Hill = 2.42 (Table 2, 'PMA_50clon 61.6 FIX', 'Hillclon 2.42 FIX'). Table 1 median PMA 45.9 weeks (range 36.7-242.7) in the clonidine arm. Time-varying.",
+      notes = "WEEKS, not the register-default months: the maturation half-time PMA50 = 61.6 weeks is only meaningful on that scale (see the PAGE entry in data-raw/registers/covariates/, which provides for weeks). Drives the sigmoidal maturation fraction PAGE^Hill / (PMA50^Hill + PAGE^Hill) on clearance; Methods 'Pharmacometric Modeling': 'a postmenstrual age (PMA)-based sigmoidal maturation function was used to describe the influence of age on the clearances'. Maturation parameters fixed to the clonidine values of Larsson et al. (reference [16]): PMA50 = 61.6 weeks, Hill = 2.42 (Table 2, 'PMA_50clon 61.6 FIX', 'Hillclon 2.42 FIX'). Table 1 median PMA 45.9 weeks (range 36.7-242.7) in the clonidine arm. Time-varying.",
       source_name = "PMA"
     )
   )
@@ -118,8 +118,8 @@ Bardol_2025_clonidine <- function() {
 
     # Fixed allometric exponents, centred at 70 kg (Methods 'Pharmacometric
     # Modeling': 0.75 for clearances, 1 for volumes).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods: 'allometric scaling (0.75 exponent for clearances ...)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods: '... and 1 for volumes'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Methods: 'allometric scaling (0.75 exponent for clearances ...)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Methods: '... and 1 for volumes'
 
     # Sigmoidal PMA maturation of clearance, PAGE^Hill / (PMA50^Hill +
     # PAGE^Hill), fixed to the Larsson et al. clonidine values (reference [16]).
@@ -142,8 +142,8 @@ Bardol_2025_clonidine <- function() {
   model({
     # Individual parameters. PAGE (postmenstrual age) is carried in weeks.
     maturation_cl <- PAGE^pma_hill / (pma_tm50^pma_hill + PAGE^pma_hill)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

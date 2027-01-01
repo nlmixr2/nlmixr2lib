@@ -59,7 +59,7 @@ Gu_2015_etomidate_aldosterone <- function() {
         "100 000 nM (Gu 2015 Methods). Below 1 nM (including the drug-free",
         "control) the model floors the log driver to 0, giving effect = e0",
         "(the drug-free baseline). Registered as the canonical",
-        "CONC_ETOMIDATE_NM in inst/references/covariate-columns.md."
+        "CONC_ETOMIDATE_NM in data-raw/registers/covariates/."
       ),
       source_name = "(Gu 2015 Methods: ETO 0, 10, 30, 100, 1000, 3000, 10 000, 100 000 nM)"
     )

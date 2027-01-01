@@ -43,7 +43,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
   # tumor plasma (cpT), tumor_ees = tumor interstitium / EES (ceT),
   # tumor_cell = tumor intracellular (ciT). Liposome-encapsulated DOX:
   # lipo_central = systemic plasma (cp_Lip), lipo_tumor_ees = tumor EES
-  # (ce_LipT). No canonical analogue exists in compartment-names.md.
+  # (ce_LipT). No canonical analogue exists in data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "tissue",
     "heart",

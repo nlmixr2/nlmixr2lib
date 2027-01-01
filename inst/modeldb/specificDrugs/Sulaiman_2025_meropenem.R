@@ -83,8 +83,8 @@ Sulaiman_2025_meropenem <- function() {
 
     # Covariate effects on CL -- Results, Pharmacokinetic model building
     # equations CL = CLpop x (eGFR/97)^0.58 and CLsurgery = CLpop * e^0.51.
-    e_crcl_cl <- 0.58; label("Power exponent of (CRCL / 97) on CL (unitless)") # Table 4 'CKD-EPI eGFR effect on CL' 0.58 (RSE 17.2%)
-    e_surg_24h_cl <- 0.51; label("Log-scale effect of surgery within the previous 24 h on CL (unitless)") # Table 4 'Surgery effect on CL' 0.51 (RSE 26.9%)
+    cov_crcl_cl <- 0.58; label("Power exponent of (CRCL / 97) on CL (unitless)") # Table 4 'CKD-EPI eGFR effect on CL' 0.58 (RSE 17.2%)
+    cov_surg_24h_cl <- 0.51; label("Log-scale effect of surgery within the previous 24 h on CL (unitless)") # Table 4 'Surgery effect on CL' 0.51 (RSE 26.9%)
 
     # Between-subject variability. Monolix reports omega as the SD of the
     # normally distributed eta; Table 4's 'BSV (%)' rows are 100 * omega (the
@@ -114,7 +114,7 @@ Sulaiman_2025_meropenem <- function() {
 
     # Individual parameters -- Results equations:
     #   CL = CLpop * (eGFR / 97)^0.58,  CLsurgery = CLpop * exp(0.51)
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 97)^e_crcl_cl * exp(e_surg_24h_cl * SURG_24H)
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 97)^cov_crcl_cl * exp(cov_surg_24h_cl * SURG_24H)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq + etalq)

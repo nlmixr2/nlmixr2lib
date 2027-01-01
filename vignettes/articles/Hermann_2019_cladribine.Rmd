@@ -70,15 +70,15 @@ NONMEM Version VI, level 2.
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
 | `lrbase` (`exp(lrbase)`) | `log(385)` (`385`) | ms | Results Section 3.8: "The pre-dose QTcF was estimated to be 405 ms for women and 385 ms for men." |
-| `e_sexf_rbase` | `20` | ms | Results Section 3.8: female vs male baseline difference (`405 - 385 = 20 ms`). |
-| `e_t_lastdose_rbase` | `2.0` | ms | Results Section 3.8: "mean post-dose increase of 2.0 ms in QTcF 0.5-4 hours after treatment administration that was similar for placebo- and cladribine-treated patients." |
-| `e_dose_high_sexf_rbase` | `4.3` | ms | Results Section 3.8: "4.3 ms QTcF increase that was only observed in female patients of the 5.25 mg cladribine group, starting at Week 13 and remaining essentially unchanged throughout the following visits." |
+| `cov_sexf_rbase` | `20` | ms | Results Section 3.8: female vs male baseline difference (`405 - 385 = 20 ms`). |
+| `cov_t_lastdose_rbase` | `2.0` | ms | Results Section 3.8: "mean post-dose increase of 2.0 ms in QTcF 0.5-4 hours after treatment administration that was similar for placebo- and cladribine-treated patients." |
+| `cov_dose_high_sexf_rbase` | `4.3` | ms | Results Section 3.8: "4.3 ms QTcF increase that was only observed in female patients of the 5.25 mg cladribine group, starting at Week 13 and remaining essentially unchanged throughout the following visits." |
 | `etalrbase` | `0.00122425` (`3.5%` CV) | variance | Results Section 3.8: IIV in baseline QTcF = 3.5% CV (`omega^2 = log(0.035^2 + 1)`). |
 | `etaiov_lrbase_1..6` | `0.000288958` (`1.7%` CV) | variance | Results Section 3.8: IOV in baseline QTcF = 1.7% CV across the 6 study visits (`omega^2 = log(0.017^2 + 1)`; occasions 2-6 fixed equal to occasion 1). |
 | `addSd` | `8.7` | ms | Results Section 3.8: "and the additive residual error variability was 8.7 ms." |
 | Drug concentration / dose slope | `0` (not retained) | ms/(ng/mL) | Results Section 3.8: "no other significant increase with time or a relationship between QTcF and concentration of cladribine, concentration of 2-chloroadenine (M1) or cladribine dose." |
-| `rbase_i <- (exp(lrbase) + e_sexf_rbase * SEXF) * exp(etalrbase + iov_lrbase)` | n/a | ms | Results Section 3.8: sex-specific pre-dose QTcF with log-normal IIV and 6-occasion IOV. |
-| `QTcF <- rbase_i + e_t_lastdose_rbase * is_postdose + e_dose_high_sexf_rbase * SEXF * DOSE_HIGH * is_wk13_plus` | n/a | ms | Results Section 3.8: additive post-dose (0.5-4 h) and female 5.25 mg/kg Week 13+ shifts; `QTcF ~ add(addSd)`. |
+| `rbase_i <- (exp(lrbase) + cov_sexf_rbase * SEXF) * exp(etalrbase + iov_lrbase)` | n/a | ms | Results Section 3.8: sex-specific pre-dose QTcF with log-normal IIV and 6-occasion IOV. |
+| `QTcF <- rbase_i + cov_t_lastdose_rbase * is_postdose + cov_dose_high_sexf_rbase * SEXF * DOSE_HIGH * is_wk13_plus` | n/a | ms | Results Section 3.8: additive post-dose (0.5-4 h) and female 5.25 mg/kg Week 13+ shifts; `QTcF ~ add(addSd)`. |
 
 # Deterministic structural verification
 

@@ -1,0 +1,640 @@
+---
+title: "Norelgestromin + ethinylestradiol contraceptive patch (Trujillo-de Santiago 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Norelgestromin + ethinylestradiol contraceptive patch (Trujillo-de Santiago 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Trujillo-de Santiago et al. (2014) developed two parallel one-compartment
+deterministic pharmacokinetic models describing serum concentrations of
+norelgestromin (NGMN) and ethinylestradiol (EE) released from the Ortho Evra
+transdermal contraceptive patch. Each active ingredient is modeled
+independently with an exponentially decaying transdermal release rate that
+resets upon weekly patch replacement and first-order systemic elimination.
+
+```{r load-models}
+mod_ngmn <- readModelDb("TrujillodeSantiago_2014_norelgestromin")
+mod_ee   <- readModelDb("TrujillodeSantiago_2014_ethinylestradiol")
+ui_ngmn  <- rxode2::rxode(mod_ngmn)
+ui_ee    <- rxode2::rxode(mod_ee)
+```
+
+* Citation: `r ui_ngmn$meta$reference`
+* Norelgestromin model (`TrujillodeSantiago_2014_norelgestromin`): `r ui_ngmn$meta$description`
+* Ethinylestradiol model (`TrujillodeSantiago_2014_ethinylestradiol`): `r ui_ee$meta$description`
+* Article (PMC open access): <https://pmc.ncbi.nlm.nih.gov/articles/PMC3985262/>
+* PubMed record: <https://pubmed.ncbi.nlm.nih.gov/24734055/>
+
+# Population
+
+The models represent healthy adult women volunteers using the commercial
+Ortho Evra transdermal contraceptive patch (20 cm^2 contact surface area,
+containing 6000 ug [6 mg] norelgestromin and 600 ug [0.6 mg]
+ethinylestradiol). The standard treatment regimen consists of applying one
+patch weekly (every 168 h) for three consecutive weeks (504 h total wear),
+followed by a one-week patch-free recess.
+
+Both models are deterministic mean-profile descriptions calibrated against
+published mean serum concentration-time curves and summary pharmacokinetic
+parameters from Abrams et al. (Contraception 2001;64:287-294; Fertil Steril
+2002;77:S1-S12) rather than fitted to individual-level trial data. Subject
+counts and baseline demographic distributions (age, weight, race/ethnicity)
+were not tabulated in Trujillo-de Santiago et al. (2014).
+
+The same metadata are stored programmatically in each model's `population`
+list (`rxode2::rxode(readModelDb("<model>"))$meta$population`):
+
+```{r show-population}
+pop_ngmn <- ui_ngmn$meta$population
+tibble::tibble(
+  Field = c("Species", "Sex (% female)", "Disease state", "Regimen"),
+  Value = c(
+    pop_ngmn$species,
+    paste0(pop_ngmn$sex_female_pct, "%"),
+    pop_ngmn$disease_state,
+    pop_ngmn$dose_range
+  )
+) |>
+  knitr::kable(caption = "Study population metadata encoded in both models.")
+```
+
+# Source trace
+
+Every parameter value in `ini()` carries an inline source-location comment in
+`inst/modeldb/specificDrugs/TrujillodeSantiago_2014_norelgestromin.R` and
+`inst/modeldb/specificDrugs/TrujillodeSantiago_2014_ethinylestradiol.R`. The
+table below collects all structural parameters and equations across both
+models.
+
+| Model | Equation / parameter | Encoded value | Source location |
+|-------|----------------------|---------------|-----------------|
+| NGMN | `lr_central` (`k0_N`) | `fixed(log(200 / 24))` (`8.333 ug/h` = `200 ug/24 h`) | Results and Discussion, p. 43 (Health Canada / Janssen-Ortho updated release rate; see Errata for Table 1 `150 ug/day`) |
+| NGMN | `lkdecay` (`alpha`) | `log(0.0028)` (`0.0028 1/h`) | Table 1, row `alpha` (fitted to Abrams et al. 2001) |
+| NGMN | `lcl` (`Cl_N`) | `fixed(log(7.89))` (`7.89 L/h`) | Table 1, row `Cl` (Abrams et al. 2001) |
+| NGMN | `lvc` (`Vd_N`) | `fixed(log(323.3))` (`323.3 L` = `323,300 mL`) | Table 1, row `Vd` (`Cl / kelim`) |
+| NGMN | Patch drug load (`f(depot)` divisor) | `6000 ug` (`6 mg`) | Introduction, p. 39 |
+| NGMN | `d/dt(depot)`, `d/dt(central)`, `Cc` | Exponentially decaying input into 1-cmt central (`ng/mL`) | Equations 1a, 2a, 4a, 6a, pp. 40-41 |
+| EE | `lr_central` (`k0_E`) | `fixed(log(35 / 24))` (`1.458 ug/h` = `35 ug/24 h`) | Results and Discussion, p. 43 (Health Canada / Janssen-Ortho updated release rate; see Errata for Table 1 `20.5 ug/day`) |
+| EE | `lkdecay` (`beta`) | `log(0.0034)` (`0.0034 1/h`) | Table 1, row `beta` (fitted to Abrams et al. 2001) |
+| EE | `lcl` (`Cl_E`) | `fixed(log(18.3))` (`18.3 L/h`) | Table 1, row `Cl` (Abrams et al. 2001) |
+| EE | `lvc` (`Vd_E`) | `fixed(log(401.385))` (`401.385 L` = `401,385 mL`) | Table 1, row `Vd` (`Cl / (ln(2) / 15.2 h)`; see Errata for printed `kelim = 0.0385 1/h`) |
+| EE | Patch drug load (`f(depot)` divisor) | `600 ug` (`0.6 mg`) | Introduction, p. 39 |
+| EE | `d/dt(depot)`, `d/dt(central)`, `Cc` | Exponentially decaying input into 1-cmt central (`pg/mL`) | Equations 1b, 2b, 4b, 6b, pp. 40-41 |
+
+# Simulation scenarios and ODE verification
+
+Because both models are purely deterministic (no between-subject variability
+or residual error), each scenario is simulated for a single typical woman
+wearing the Ortho Evra patch. Patch application, weekly replacement, removal,
+and partial detachment are encoded through standard `rxode2` events targeting
+the `depot` compartment:
+
+* Initial patch application at `t = 0 h`: `evid = 1`, `cmt = "depot"`,
+  `amt = 6000` ug (NGMN) or `600` ug (EE).
+* Weekly patch replacement (`t = 168, 336 h`): `evid = 5` (replace depot
+  state), `cmt = "depot"`, `amt = 6000` ug (NGMN) or `600` ug (EE), which
+  resets the decaying release rate `k0 * exp(-kdecay * t_patch)` to `k0`
+  without disturbing `central`.
+* Complete patch removal or detachment: `evid = 5`, `cmt = "depot"`,
+  `amt = 0`.
+* Partial patch detachment (50% contact area): `evid = 6` (multiply depot
+  state), `cmt = "depot"`, `amt = 0.5`; re-adhesion restores contact area via
+  `evid = 6`, `amt = 2.0`.
+
+```{r build-scenarios}
+# Helper to construct disjoint-ID event tables for the four scenarios published
+# in Trujillo-de Santiago et al. (2014) Figures 3-6.
+build_patch_events <- function(patch_ug, kdecay) {
+  # Scenario 1 (Figure 3): standard 3-week wear (0-504 h), weekly replacement,
+  # followed by 1-week washout (504-672 h).
+  ev_fig3 <- dplyr::bind_rows(
+    tibble::tibble(
+      id = 1L, scenario = "fig3_standard",
+      time = c(0, 168, 336, 504),
+      evid = c(1L, 5L, 5L, 5L),
+      amt  = c(patch_ug, patch_ug, patch_ug, 0),
+      cmt  = "depot"
+    ),
+    tibble::tibble(
+      id = 1L, scenario = "fig3_standard",
+      time = seq(0, 672, by = 1),
+      evid = 0L, amt = 0, cmt = "central"
+    )
+  )
+
+  # Scenario 2 (Figure 4): delayed second patch removal -- patch 1 worn
+  # 0-168 h, patch 2 applied at 168 h and worn for 10 days until 408 h
+  # (day 17), then removed; observed through 480 h.
+  ev_fig4 <- dplyr::bind_rows(
+    tibble::tibble(
+      id = 2L, scenario = "fig4_delayed",
+      time = c(0, 168, 408),
+      evid = c(1L, 5L, 5L),
+      amt  = c(patch_ug, patch_ug, 0),
+      cmt  = "depot"
+    ),
+    tibble::tibble(
+      id = 2L, scenario = "fig4_delayed",
+      time = seq(0, 480, by = 1),
+      evid = 0L, amt = 0, cmt = "central"
+    )
+  )
+
+  # Scenario 3 (Figure 5): complete detachment for 24 h during week 2
+  # (detached at 222 h, reapplied with a fresh patch at 246 h; replaced on
+  # schedule at 336 h and removed at 504 h).
+  ev_fig5 <- dplyr::bind_rows(
+    tibble::tibble(
+      id = 3L, scenario = "fig5_detached_24h",
+      time = c(0, 168, 222, 246, 336, 504),
+      evid = c(1L, 5L, 5L, 5L, 5L, 5L),
+      amt  = c(patch_ug, patch_ug, 0, patch_ug, patch_ug, 0),
+      cmt  = "depot"
+    ),
+    tibble::tibble(
+      id = 3L, scenario = "fig5_detached_24h",
+      time = seq(0, 672, by = 1),
+      evid = 0L, amt = 0, cmt = "central"
+    )
+  )
+
+  # Scenario 4 (Figure 6): 50% partial detachment in week 1 (72-96 h, then
+  # re-adhered at 96 h) and 50% partial detachment in week 3 (from 372 h
+  # until scheduled removal at 504 h).
+  ev_fig6 <- dplyr::bind_rows(
+    tibble::tibble(
+      id = 4L, scenario = "fig6_partial_50pct",
+      time = c(0, 72, 96, 168, 336, 372, 504),
+      evid = c(1L, 6L, 6L, 5L, 5L, 6L, 5L),
+      amt  = c(patch_ug, 0.5, 2.0, patch_ug, patch_ug, 0.5, 0),
+      cmt  = "depot"
+    ),
+    tibble::tibble(
+      id = 4L, scenario = "fig6_partial_50pct",
+      time = seq(0, 672, by = 1),
+      evid = 0L, amt = 0, cmt = "central"
+    )
+  )
+
+  ev_all <- dplyr::bind_rows(ev_fig3, ev_fig4, ev_fig5, ev_fig6) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  stopifnot(!anyDuplicated(unique(ev_all[, c("id", "time", "evid")])))
+  ev_all
+}
+
+events_ngmn <- build_patch_events(patch_ug = 6000, kdecay = 0.0028)
+events_ee   <- build_patch_events(patch_ug = 600,  kdecay = 0.0034)
+```
+
+```{r simulate-all}
+sim_ngmn <- rxode2::rxSolve(
+  mod_ngmn,
+  events = events_ngmn,
+  keep = "scenario",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_ee <- rxode2::rxSolve(
+  mod_ee,
+  events = events_ee,
+  keep = "scenario",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ngmn$Cc),
+  all(sim_ngmn$Cc >= -1e-6 * max(sim_ngmn$Cc)),
+  !anyNA(sim_ee$Cc),
+  all(sim_ee$Cc >= -1e-6 * max(sim_ee$Cc))
+)
+```
+
+To verify that the mass-conserving `depot` + `f(depot)` encoding reproduces
+Equations (6a) and (6b) identically, we compare the `rxSolve()` standard
+3-week trajectory against the exact closed-form analytical solution of
+`dC/dt = (k0 / Vd) * exp(-kdecay * t_patch) - kel * C`:
+
+```{r verify-closed-form}
+closed_form_3wk <- function(t_vec, k0_per_h, kdecay, kel, vc_L, conc_scale = 1) {
+  c_out <- numeric(length(t_vec))
+  c0 <- 0
+  # Week 1: [0, 168], Week 2: (168, 336], Week 3: (336, 504], Washout: (504, 672]
+  for (w in 0:2) {
+    t_start <- w * 168
+    t_end   <- (w + 1) * 168
+    idx <- if (w == 0) which(t_vec >= t_start & t_vec <= t_end) else which(t_vec > t_start & t_vec <= t_end)
+    dt <- t_vec[idx] - t_start
+    c_out[idx] <- c0 * exp(-kel * dt) +
+      (k0_per_h / vc_L) * (exp(-kdecay * dt) - exp(-kel * dt)) / (kel - kdecay)
+    c0 <- c0 * exp(-kel * 168) +
+      (k0_per_h / vc_L) * (exp(-kdecay * 168) - exp(-kel * 168)) / (kel - kdecay)
+  }
+  idx_wash <- which(t_vec > 504)
+  c_out[idx_wash] <- c0 * exp(-kel * (t_vec[idx_wash] - 504))
+  c_out * conc_scale
+}
+
+std_ngmn <- sim_ngmn |>
+  dplyr::filter(scenario == "fig3_standard") |>
+  dplyr::distinct(time, .keep_all = TRUE)
+cf_ngmn <- closed_form_3wk(std_ngmn$time, 200 / 24, 0.0028, 7.89 / 323.3, 323.3, conc_scale = 1)
+
+std_ee <- sim_ee |>
+  dplyr::filter(scenario == "fig3_standard") |>
+  dplyr::distinct(time, .keep_all = TRUE)
+cf_ee <- closed_form_3wk(std_ee$time, 35 / 24, 0.0034, 18.3 / 401.385, 401.385, conc_scale = 1000)
+
+max_rel_ngmn <- max(abs(std_ngmn$Cc[std_ngmn$time > 0] / cf_ngmn[std_ngmn$time > 0] - 1))
+max_rel_ee   <- max(abs(std_ee$Cc[std_ee$time > 0] / cf_ee[std_ee$time > 0] - 1))
+
+# Tight ODE tolerances (rtol = 1e-10, atol = 1e-12) achieve ~1e-9 relative error
+stopifnot(max_rel_ngmn < 1e-6, max_rel_ee < 1e-6)
+```
+
+The maximum relative discrepancy between the packaged ODE models and the
+exact analytical solution across the entire 672-h cycle is
+`r signif(max_rel_ngmn, 2)` for NGMN and `r signif(max_rel_ee, 2)` for EE.
+
+# Replicate published figures
+
+## Figure 3 -- Standard 3-week contraceptive patch cycle
+
+```{r figure-3}
+# Replicates Figure 3 of Trujillo-de Santiago et al. (2014): typical 3-week
+# Ortho Evra administration (patch replacement at 168 h and 336 h; removal at 504 h).
+fig3_df <- dplyr::bind_rows(
+  sim_ngmn |>
+    dplyr::filter(scenario == "fig3_standard") |>
+    dplyr::transmute(time, Cc, analyte = "NGMN (ng/mL)"),
+  sim_ee |>
+    dplyr::filter(scenario == "fig3_standard") |>
+    dplyr::transmute(time, Cc, analyte = "EE (pg/mL)")
+) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("NGMN (ng/mL)", "EE (pg/mL)")))
+
+ref_bands <- tibble::tibble(
+  analyte = factor(c("NGMN (ng/mL)", "EE (pg/mL)"), levels = c("NGMN (ng/mL)", "EE (pg/mL)")),
+  ymin = c(0.6, 25),
+  ymax = c(1.2, 75)
+)
+
+ggplot(fig3_df, aes(x = time, y = Cc)) +
+  geom_hline(data = ref_bands, aes(yintercept = ymin), linetype = "dashed", color = "grey45") +
+  geom_hline(data = ref_bands, aes(yintercept = ymax), linetype = "dashed", color = "grey45") +
+  geom_vline(xintercept = c(168, 336, 504), linetype = "dotted", color = "grey35") +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 672, by = 48)) +
+  labs(
+    x = "Time (h)",
+    y = "Mean serum concentration",
+    title = "Figure 3 -- Standard 3-week Ortho Evra regimen",
+    caption = "Replicates Figure 3 of Trujillo-de Santiago et al. (2014). Dotted lines mark patch replacement/removal (168, 336, 504 h); dashed lines mark therapeutic reference ranges (0.6-1.2 ng/mL NGMN; 25-75 pg/mL EE)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Delayed second patch removal (retained to day 17 / 408 h)
+
+```{r figure-4}
+# Replicates Figure 4 of Trujillo-de Santiago et al. (2014): delayed removal of
+# the second patch (worn from 168 h to 408 h instead of 336 h).
+fig4_df <- dplyr::bind_rows(
+  sim_ngmn |>
+    dplyr::filter(scenario == "fig4_delayed") |>
+    dplyr::transmute(time, Cc, analyte = "NGMN (ng/mL)"),
+  sim_ee |>
+    dplyr::filter(scenario == "fig4_delayed") |>
+    dplyr::transmute(time, Cc, analyte = "EE (pg/mL)")
+) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("NGMN (ng/mL)", "EE (pg/mL)")))
+
+ggplot(fig4_df, aes(x = time, y = Cc)) +
+  geom_hline(data = ref_bands, aes(yintercept = ymin), linetype = "dashed", color = "grey45") +
+  geom_hline(data = ref_bands, aes(yintercept = ymax), linetype = "dashed", color = "grey45") +
+  geom_vline(xintercept = c(168, 408), linetype = "dotted", color = "grey35") +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 480, by = 48)) +
+  labs(
+    x = "Time (h)",
+    y = "Mean serum concentration",
+    title = "Figure 4 -- Delayed second patch removal (10-day wear, 168-408 h)",
+    caption = "Replicates Figure 4 of Trujillo-de Santiago et al. (2014). Dotted lines mark 1st patch removal (168 h) and delayed 2nd patch removal (408 h); dashed lines mark therapeutic reference ranges."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Complete 24-hour patch detachment during week 2
+
+```{r figure-5}
+# Replicates Figure 5 of Trujillo-de Santiago et al. (2014): complete patch
+# detachment for 24 h during week 2 (222-246 h) followed by reapplication.
+fig5_df <- dplyr::bind_rows(
+  sim_ngmn |>
+    dplyr::filter(scenario == "fig5_detached_24h") |>
+    dplyr::transmute(time, Cc, analyte = "NGMN (ng/mL)"),
+  sim_ee |>
+    dplyr::filter(scenario == "fig5_detached_24h") |>
+    dplyr::transmute(time, Cc, analyte = "EE (pg/mL)")
+) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("NGMN (ng/mL)", "EE (pg/mL)")))
+
+ggplot(fig5_df, aes(x = time, y = Cc)) +
+  geom_hline(data = ref_bands, aes(yintercept = ymin), linetype = "dashed", color = "grey45") +
+  geom_hline(data = ref_bands, aes(yintercept = ymax), linetype = "dashed", color = "grey45") +
+  geom_vline(xintercept = c(168, 336, 504), linetype = "dotted", color = "grey35") +
+  annotate("rect", xmin = 222, xmax = 246, ymin = -Inf, ymax = Inf, alpha = 0.12, fill = "#c0392b") +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 672, by = 48)) +
+  labs(
+    x = "Time (h)",
+    y = "Mean serum concentration",
+    title = "Figure 5 -- Complete 24-h detachment in week 2 (222-246 h)",
+    caption = "Replicates Figure 5 of Trujillo-de Santiago et al. (2014). Shaded band marks the 24-h complete detachment window; dashed lines mark therapeutic reference ranges."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Partial (50%) patch detachment in weeks 1 and 3
+
+```{r figure-6}
+# Replicates Figure 6 of Trujillo-de Santiago et al. (2014): 50% partial
+# detachment for 24 h in week 1 (72-96 h, re-adhered at 96 h) and uncorrected
+# 50% detachment in week 3 (372-504 h).
+fig6_df <- dplyr::bind_rows(
+  sim_ngmn |>
+    dplyr::filter(scenario == "fig6_partial_50pct") |>
+    dplyr::transmute(time, Cc, analyte = "NGMN (ng/mL)"),
+  sim_ee |>
+    dplyr::filter(scenario == "fig6_partial_50pct") |>
+    dplyr::transmute(time, Cc, analyte = "EE (pg/mL)")
+) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("NGMN (ng/mL)", "EE (pg/mL)")))
+
+ggplot(fig6_df, aes(x = time, y = Cc)) +
+  geom_hline(data = ref_bands, aes(yintercept = ymin), linetype = "dashed", color = "grey45") +
+  geom_hline(data = ref_bands, aes(yintercept = ymax), linetype = "dashed", color = "grey45") +
+  geom_vline(xintercept = c(168, 336, 504), linetype = "dotted", color = "grey35") +
+  annotate("rect", xmin = 72, xmax = 96, ymin = -Inf, ymax = Inf, alpha = 0.12, fill = "#d35400") +
+  annotate("rect", xmin = 372, xmax = 504, ymin = -Inf, ymax = Inf, alpha = 0.12, fill = "#c0392b") +
+  geom_line(linewidth = 0.9, color = "#1b4f72") +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 672, by = 48)) +
+  labs(
+    x = "Time (h)",
+    y = "Mean serum concentration",
+    title = "Figure 6 -- Partial (50%) detachment in week 1 (72-96 h) and week 3 (372-504 h)",
+    caption = "Replicates Figure 6 of Trujillo-de Santiago et al. (2014). Shaded bands mark 50% detachment intervals; dashed lines mark therapeutic reference ranges."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We validate the standard 3-week wear regimen against Table 2 of Trujillo-de
+Santiago et al. (2014) using `PKNCA`. Table 2 reports three summary exposure
+metrics for each hormone:
+
+1. `Css`: average steady-state concentration from 48 h through patch removal
+   at 504 h (Table 2 footnote a; computed via PKNCA `cav` over `[48, 504]`).
+2. `AUC0-168`: mean weekly area under the concentration-time curve averaged
+   across the three 168-h wear weeks (Table 2 footnote b; computed via PKNCA
+   `auclast` over `[0, 168]`, `[168, 336]`, and `[336, 504]` and averaged).
+3. `t1/2`: terminal elimination half-life after final patch removal at 504 h
+   (Table 2 footnote c; computed via PKNCA `half.life` over `[504, 672]`).
+
+```{r pknca}
+run_patch_nca <- function(sim_df, ev_df, treatment_label, conc_unit) {
+  sim_std <- sim_df |>
+    dplyr::filter(scenario == "fig3_standard") |>
+    dplyr::mutate(treatment = treatment_label)
+
+  stopifnot(
+    !anyNA(sim_std$Cc),
+    all(sim_std$Cc >= -1e-6 * max(sim_std$Cc))
+  )
+
+  # Trim only the post-peak far tail below 1e-6 * max(Cc) to avoid solver noise
+  # in log-linear half-life regression, while preserving the time = 0 row.
+  sim_nca <- sim_std |>
+    dplyr::select(id, time, Cc, treatment) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+
+  # Guarantee a time = 0 row with Cc = 0
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(scenario == "fig3_standard", evid %in% c(1L, 5L), amt > 0) |>
+    dplyr::mutate(treatment = treatment_label) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = conc_unit,
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "ug"
+  )
+
+  # Separate intervals matching Table 2 footnotes a, b, and c
+  intervals <- data.frame(
+    start     = c(0,     168,   336,   48,    504),
+    end       = c(168,   336,   504,   504,   672),
+    auclast   = c(TRUE,  TRUE,  TRUE,  FALSE, FALSE),
+    cav       = c(FALSE, FALSE, FALSE, TRUE,  FALSE),
+    half.life = c(FALSE, FALSE, FALSE, FALSE, TRUE)
+  )
+
+  nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+  PKNCA::pk.nca(nca_data)
+}
+
+nca_ngmn <- run_patch_nca(sim_ngmn, events_ngmn, "NGMN (6 mg patch)", "ng/mL")
+nca_ee   <- run_patch_nca(sim_ee,   events_ee,   "EE (0.6 mg patch)", "pg/mL")
+
+# Collapse the three weekly auclast intervals into their 3-week arithmetic mean
+# (matching Table 2 footnote b: 'AUC0-168 average in a three weeks cycle')
+summarise_for_table2 <- function(nca_obj) {
+  res_df <- as.data.frame(nca_obj$result)
+  # PKNCA also computes auclast on the 48-504 h interval as a dependency of cav;
+  # keep only the three 168-h weekly wear intervals for mean weekly AUC0-168.
+  auc_mean <- res_df |>
+    dplyr::filter(PPTESTCD == "auclast", end - start == 168) |>
+    dplyr::group_by(treatment, id, PPTESTCD) |>
+    dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+  other <- res_df |>
+    dplyr::filter(PPTESTCD %in% c("cav", "half.life")) |>
+    dplyr::select(treatment, id, PPTESTCD, PPORRES)
+  dplyr::bind_rows(auc_mean, other)
+}
+
+sim_nca_ngmn <- summarise_for_table2(nca_ngmn)
+sim_nca_ee   <- summarise_for_table2(nca_ee)
+```
+
+## Comparison against published NCA
+
+Table 2 of Trujillo-de Santiago et al. (2014) reports both the paper's own
+model-predicted PK metrics and the clinical reference values from Abrams et al.
+(2001, 2002). The two combined comparison tables below compare the packaged
+`nlmixr2lib` simulation against each column via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+# Table 2, column 'Predicted values from model fit'
+ref_model_ngmn <- tibble::tribble(
+  ~treatment,          ~cav,  ~auclast, ~half.life,
+  "NGMN (6 mg patch)", 0.773, 123.40,   27.96
+)
+ref_model_ee <- tibble::tribble(
+  ~treatment,          ~cav,  ~auclast, ~half.life,
+  "EE (0.6 mg patch)", 52.63, 8463.75,  15.57
+)
+
+cmp_model <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_nca_ngmn,
+    reference = ref_model_ngmn,
+    by        = "treatment",
+    units     = c(cav = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+    tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_nca_ee,
+    reference = ref_model_ee,
+    by        = "treatment",
+    units     = c(cav = "pg/mL", auclast = "pg*h/mL", half.life = "h"),
+    tolerance_pct = 20
+  )
+)
+
+knitr::kable(
+  cmp_model,
+  caption = "Simulated vs. Trujillo-de Santiago et al. (2014) Table 2 model-predicted NCA. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Table 2, column 'Reference values (8, 9)' (Abrams et al. 2001, 2002)
+ref_clin_ngmn <- tibble::tribble(
+  ~treatment,          ~cav, ~auclast, ~half.life,
+  "NGMN (6 mg patch)", 0.83, 123.0,    28.4
+)
+ref_clin_ee <- tibble::tribble(
+  ~treatment,          ~cav, ~auclast, ~half.life,
+  "EE (0.6 mg patch)", 56.7, 8543.0,   15.2
+)
+
+cmp_clin <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_nca_ngmn,
+    reference = ref_clin_ngmn,
+    by        = "treatment",
+    units     = c(cav = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+    tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_nca_ee,
+    reference = ref_clin_ee,
+    by        = "treatment",
+    units     = c(cav = "pg/mL", auclast = "pg*h/mL", half.life = "h"),
+    tolerance_pct = 20
+  )
+)
+
+knitr::kable(
+  cmp_clin,
+  caption = "Simulated vs. Abrams et al. (2001, 2002) clinical reference NCA (Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Verify every deterministic NCA metric agrees within 20% of both Table 2 columns
+pct_model <- as.numeric(gsub("[%\\*]", "", cmp_model[["% diff"]]))
+pct_clin  <- as.numeric(gsub("[%\\*]", "", cmp_clin[["% diff"]]))
+stopifnot(
+  !anyNA(pct_model),
+  !anyNA(pct_clin),
+  all(abs(pct_model) < 20),
+  all(abs(pct_clin) < 20)
+)
+```
+
+Every simulated NCA metric (`Css`, 3-week mean `AUC0-168`, and post-removal
+`t1/2`) for both NGMN and EE falls within 17% of both the paper's Table 2
+model predictions and the Abrams et al. clinical reference values (zero
+starred rows).
+
+# Assumptions and deviations
+
+* **Initial release rate `k0` (Table 1 vs. Results text):** Table 1 lists
+  `k0 = 150 ug/day` (NGMN) and `20.5 ug/day` (EE), reflecting the older
+  Abrams et al. (2002) average daily delivery rates. In contrast, Results and
+  Discussion (p. 43) explicitly states that updated Health Canada /
+  Janssen-Ortho average daily release rates of `200 ug every 24 h` (NGMN) and
+  `35 ug every 24 h` (EE) "were used in the model as initial absorption rates."
+  Direct ODE integration using Table 1's `150` and `20.5 ug/day` underpredicts
+  Table 2's own `Css` and `AUC0-168` by 20-34%, whereas `200` and `35 ug/day`
+  reproduce Table 2 within 1-16%. The maintainers therefore encoded
+  `lr_central = fixed(log(200 / 24))` (`8.333 ug/h`) for NGMN and
+  `lr_central = fixed(log(35 / 24))` (`1.458 ug/h`) for EE.
+* **Ethinylestradiol elimination rate `kelim` internal inconsistency (Table 1):**
+  Table 1 reports `Cl = 18.3 L/h`, `t1/2 = 15.2 h`, `Vd = 401,385 mL`, and
+  `kelim = 0.0385 1/h` (matching the log-linear slope in Figure 2b, which
+  implies `t1/2 = 18.0 h`). However, Table 1 footnotes c and d define
+  `kelim = ln(2) / t1/2` (`0.04560 1/h`) and `Vd = Cl / kelim`
+  (`18.3 / 0.045592 = 401.385 L`), and Table 2 reports a model-predicted EE
+  `t1/2` of `15.57 h` (consistent with `15.2 h`, not `18.0 h`). The packaged
+  EE model parameterizes disposition via `lcl = fixed(log(18.3))` and
+  `lvc = fixed(log(401.385))`, deriving `kel = cl / vc = 0.04559 1/h`
+  (`t1/2 = 15.20 h`) so that `Cl`, `Vd`, and `t1/2` are mutually consistent.
+* **Typographical error in Equation (6b):** Equation (6b) prints `Vd N` in the
+  denominator of the EE absorption term instead of `Vd E` (Equations 4b and 5b
+  print `Vd E` correctly); the EE model uses `Vd E = 401.385 L`.
+* **Continuous ODE and mass-conserving depot formulation:** Equations (3),
+  (5), and (6) express the model as discrete finite-difference equations,
+  whereas `nlmixr2lib` solves the underlying continuous ODEs (Equations 1, 2,
+  and 4). Representing the decaying transdermal input through a `depot`
+  compartment with `d/dt(depot) = -kdecay * depot` and
+  `f(depot) = r_central / (kdecay * patch_content)` reproduces
+  `(k0 / Vd) * exp(-kdecay * t_patch)` exactly while preserving mass balance
+  and supporting standard `rxode2` patch replacement (`evid = 5`) and partial
+  detachment (`evid = 6`) events.
+* **Deterministic formulation (no IIV or residual error):** Trujillo-de
+  Santiago et al. (2014) modeled published mean concentration-time profiles
+  and did not estimate between-subject variability or residual error. Both
+  packaged models are therefore deterministic typical-value ODE models.
+* **Errata check:** The PMC full-text XML record (PMC3985262, PMID 24734055)
+  carries no published erratum or corrigendum notice as of 2026-12-29.

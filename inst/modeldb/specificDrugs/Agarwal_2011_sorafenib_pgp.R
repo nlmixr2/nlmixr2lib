@@ -164,7 +164,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # (curve-fit SE 0.004). The source calls this parameter 'gamma',
     # 'the shape factor that determines the slope of the curve'; the
     # canonical ini() name is `lhill` with bare in-model name `hill`
-    # (parameter-names.md, 'Sigmoidal PD shape parameters', which
+    # (data-raw/registers/parameters/, 'Sigmoidal PD shape parameters', which
     # directs that lhill be used regardless of whether the paper writes
     # gamma, hill or n).
     #

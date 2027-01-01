@@ -10,8 +10,8 @@ example_models:
 - Sahasrabudhe_2026_ceftibuten_avibactam.R
 - Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
 notes: 'Reference: `Sahasrabudhe_2026_ceftibuten_avibactam.R` uses a power function
-  `(DOSE_CEFTIBUTEN_MG / 400)^e_dose_fdepot`; `Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R`
-  uses a step `1 + e_dose_fdepot * (DOSE_CEFTIBUTEN_MG > 800)`. Member of the auto-approved
+  `(DOSE_CEFTIBUTEN_MG / 400)^cov_dose_fdepot`; `Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R`
+  uses a step `1 + cov_dose_fdepot * (DOSE_CEFTIBUTEN_MG > 800)`. Member of the auto-approved
   `DOSE_<DRUG>_<UNITS>` family. Should equal the amount dosed into the ceftibuten
   depot.'
 gloss: canonical for the ceftibuten dose of the current administration in milligrams

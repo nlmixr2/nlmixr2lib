@@ -22,7 +22,7 @@ Duong_2022_gentamicin_bos <- function() {
       notes = paste(
         "Duong 2022 Methods Eq. 2: CrCl = (140 - Age) x Body weight (kg) x 1.23",
         "x 0.85 (if female) / Scr, with Scr in umol/L; raw mL/min, NOT",
-        "BSA-normalised. Enters CL as 1 + e_crcl_cl x (CRCL - 92), centred at",
+        "BSA-normalised. Enters CL as 1 + cov_crcl_cl x (CRCL - 92), centred at",
         "92 mL/min, the combined-cohort mean of 92.2 mL/min (Table 1)."
       ),
       source_name = "CrCl (CLCG in the Methods)"
@@ -65,7 +65,7 @@ Duong_2022_gentamicin_bos <- function() {
     label("Clearance at CrCl 92 mL/min (L/h)") # Table S2: thetaCL = 3.44
     lvc <- log(22.4)
     label("Volume of distribution (L)") # Table S2: thetaV = 22.4
-    e_crcl_cl <- 0.00925
+    cov_crcl_cl <- 0.00925
     label("Linear effect of CrCl on CL (1/(mL/min))") # Table S2 equation CL = 3.44 x (1 + 0.00925 x (CrCl - 92))
 
     # IIV, Duong 2022 Table S2 as CV%; omega^2 = log(1 + CV^2).
@@ -82,7 +82,7 @@ Duong_2022_gentamicin_bos <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 92))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 92))
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

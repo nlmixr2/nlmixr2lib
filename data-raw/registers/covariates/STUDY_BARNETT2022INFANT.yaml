@@ -1,0 +1,25 @@
+names:
+- STUDY_BARNETT2022INFANT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the neonate and infant study of the Barnett et al. 2022
+  pooled UK vincristine pharmacokinetic analysis (neonates and infants aged < 1 year
+  and/or <= 12 kg with solid tumours; Eur J Cancer 2022;164:127-136); 0 = patient
+  from the older-children studies pooled with it (children with acute lymphoblastic
+  leukaemia). Subject-level (time-fixed).
+reference_category: 0 (older-children studies; the more common category in the source,
+  31 of 57 patients).
+source_aliases:
+- alias: Study
+  note: '`Study` -- Barnett 2022 Table 2 row ''Study on V2''; the Results describe
+    it as ''a linear effect ... added for neonate and infant patients''.'
+  from: bullet
+example_models: Barnett_2022_vincristine.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. In the source
+  the study and the age band coincide, so the indicator is effectively a neonate/infant
+  switch; it is named for the study because the source estimated the effect as a study
+  covariate. For simulation, set it to 1 for patients aged < 1 year or weighing <=
+  12 kg.
+gloss: canonical for the Barnett 2022 neonate and infant vincristine study indicator
+section: Formulation / assay / study

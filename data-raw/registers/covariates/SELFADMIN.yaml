@@ -11,7 +11,7 @@ description: '1 = the dosing occasion was self-administered, i.e. taken by the p
   reduction in F on unobserved occasions is the pharmacokinetic signature of missed
   or partial doses and should be interpreted as such rather than as a true absorption
   effect unless the source argues otherwise.'
-reference_category: 0 (directly observed therapy). Encoded multiplicatively as `e_selfadmin_fdepot^SELFADMIN`
+reference_category: 0 (directly observed therapy). Encoded multiplicatively as `cov_selfadmin_fdepot^SELFADMIN`
   so the reference occasion is unmodified.
 example_models:
 - Wallender_2021_piperaquine.R

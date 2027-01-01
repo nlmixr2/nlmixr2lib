@@ -182,10 +182,10 @@ Tuo_2025_clobazam <- function() {
     # clearances) and Table 2 carries no exponent row, no RSE and no
     # bootstrap CI for them. Reference weight 70 kg, likewise printed in
     # the equations rather than estimated.
-    e_wt_cl        <- fixed(0.75); label("Allometric exponent on clobazam CL/F (unitless)")                    # Tuo 2025 Equation (10): (Weight/70)^0.75
-    e_wt_vc        <- fixed(1);    label("Allometric exponent on clobazam V/F (unitless)")                     # Tuo 2025 Equation (9): (Weight/70)^1.0
-    e_wt_cl_ndmclb <- fixed(0.75); label("Allometric exponent on N-desmethylclobazam CL/Fm (unitless)")        # Tuo 2025 Equation (12): (Weight/70)^0.75
-    e_wt_vc_ndmclb <- fixed(1);    label("Allometric exponent on N-desmethylclobazam V/Fm (unitless)")         # Tuo 2025 Equation (11): (Weight/70)^1.0
+    cov_wt_cl        <- fixed(0.75); label("Allometric exponent on clobazam CL/F (unitless)")                    # Tuo 2025 Equation (10): (Weight/70)^0.75
+    cov_wt_vc        <- fixed(1);    label("Allometric exponent on clobazam V/F (unitless)")                     # Tuo 2025 Equation (9): (Weight/70)^1.0
+    cov_wt_cl_ndmclb <- fixed(0.75); label("Allometric exponent on N-desmethylclobazam CL/Fm (unitless)")        # Tuo 2025 Equation (12): (Weight/70)^0.75
+    cov_wt_vc_ndmclb <- fixed(1);    label("Allometric exponent on N-desmethylclobazam V/Fm (unitless)")         # Tuo 2025 Equation (11): (Weight/70)^1.0
 
     # ----- CYP2C19 phenotype effects on metabolite clearance -----
     # Equation (12) applies the genotype term as exp(theta_CYP2C19,genotype)
@@ -197,8 +197,8 @@ Tuo_2025_clobazam <- function() {
     # parameter of its own. CYP2C19 was NOT retained on the parent
     # clearance (Tuo 2025 Results 3.2: "the CYP2C19 genotype only
     # significantly affected CL/Fm").
-    e_cyp2c19_im_cl_ndmclb <- -0.25; label("CYP2C19 intermediate-metabolizer log-additive shift on N-desmethylclobazam CL/Fm (unitless)")  # Tuo 2025 Table 2: theta_CYP2C19,IM = -0.25, RSE 39.03%, bootstrap median -0.24 (95% CI -0.53 to -0.02); Equation (12)
-    e_cyp2c19_pm_cl_ndmclb <- -1.30; label("CYP2C19 poor-metabolizer log-additive shift on N-desmethylclobazam CL/Fm (unitless)")          # Tuo 2025 Table 2: theta_CYP2C19,PM = -1.30, RSE 15.01%, bootstrap median -1.28 (95% CI -1.67 to -0.89); Equation (12)
+    cov_cyp2c19_im_cl_ndmclb <- -0.25; label("CYP2C19 intermediate-metabolizer log-additive shift on N-desmethylclobazam CL/Fm (unitless)")  # Tuo 2025 Table 2: theta_CYP2C19,IM = -0.25, RSE 39.03%, bootstrap median -0.24 (95% CI -0.53 to -0.02); Equation (12)
+    cov_cyp2c19_pm_cl_ndmclb <- -1.30; label("CYP2C19 poor-metabolizer log-additive shift on N-desmethylclobazam CL/Fm (unitless)")          # Tuo 2025 Table 2: theta_CYP2C19,PM = -1.30, RSE 15.01%, bootstrap median -1.28 (95% CI -1.67 to -0.89); Equation (12)
 
     # ----- Between-subject variability -----
     # Exponential IIV, Tuo 2025 Equation (4): P_i = theta * exp(eta_i),
@@ -239,12 +239,12 @@ Tuo_2025_clobazam <- function() {
     # Equations (9)-(12).
     wtr <- WT / 70
 
-    cl        <- exp(lcl + etalcl) * wtr^e_wt_cl
-    vc        <- exp(lvc) * wtr^e_wt_vc
+    cl        <- exp(lcl + etalcl) * wtr^cov_wt_cl
+    vc        <- exp(lvc) * wtr^cov_wt_vc
     cl_ndmclb <- exp(lcl_ndmclb + etalcl_ndmclb +
-                       e_cyp2c19_im_cl_ndmclb * CYP2C19_IM +
-                       e_cyp2c19_pm_cl_ndmclb * CYP2C19_PM) * wtr^e_wt_cl_ndmclb
-    vc_ndmclb <- exp(lvc_ndmclb) * wtr^e_wt_vc_ndmclb
+                       cov_cyp2c19_im_cl_ndmclb * CYP2C19_IM +
+                       cov_cyp2c19_pm_cl_ndmclb * CYP2C19_PM) * wtr^cov_wt_cl_ndmclb
+    vc_ndmclb <- exp(lvc_ndmclb) * wtr^cov_wt_vc_ndmclb
 
     ka <- exp(lka)
 

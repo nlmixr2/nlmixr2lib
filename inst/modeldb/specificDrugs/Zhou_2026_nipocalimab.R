@@ -66,8 +66,8 @@ Zhou_2026_nipocalimab <- function() {
     lkint <- log(65.6); label("Internalization rate constant of the nipocalimab-FcRn complex (1/day)") # Supplement PK table: k_int = 65.6 /day
     lkdeg <- fixed(log(1.3)); label("Degradation rate constant of free FcRn (1/day)") # Supplement PK table: k_deg = 1.3 /day, RSE column 'FIX'
     frmax <- 0.948; label("Maximal fraction of FcRn that nipocalimab can bind, FR_R (fraction)") # Supplement PK table: FR_R = 0.948
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of time-varying body weight on CL (unitless)") # Supplement PK table and Equation 3: 0.75, 'FIX'
-    e_wt_vc <- fixed(1); label("Allometric exponent of time-varying body weight on Vc (unitless)") # Supplement PK table and Equation 3: 1, 'FIX'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of time-varying body weight on CL (unitless)") # Supplement PK table and Equation 3: 0.75, 'FIX'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of time-varying body weight on Vc (unitless)") # Supplement PK table and Equation 3: 1, 'FIX'
 
     # ---- Total IgG indirect response (Supplement 'Parameter estimates for the final nipocalimab HDFN PK-IgG model') ----
     ligg0 <- log(75.2); label("Baseline total serum IgG (umol/L)") # Supplement IgG table: IgG baseline = 75.2 umol/L (footnote b: 11.3 g/L)
@@ -98,8 +98,8 @@ Zhou_2026_nipocalimab <- function() {
     nM_per_ugmL <- 1e6 / mw
 
     # ---- Individual PK parameters (Equation 3; WT is time-varying) ----
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

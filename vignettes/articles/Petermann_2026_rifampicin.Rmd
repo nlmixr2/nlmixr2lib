@@ -78,7 +78,7 @@ The same information is in the model's `population` metadata.
 | `lka` | Table 2 'ka [h-1]' | 2.7 1/h |
 | `lvc` | Table 2 'V [L]' | 41 L |
 | `lvmax` | Table 2 'Vm-HR1 [mg/h]' | 199 mg/h |
-| `e_kidh_vmax` | Table 2 'beta Vm-KIDH' and footnote (Vm-KIDH = 381 mg/h) | 0.65 |
+| `cov_kidh_vmax` | Table 2 'beta Vm-KIDH' and footnote (Vm-KIDH = 381 mg/h) | 0.65 |
 | `lkm` | Table 2 'Km [mg/L]' | 29.0 mg/L |
 | `cl_time_max` | Table 2 'Emax' | 1.3 |
 | `lcl_t50` | Table 2 't50 [h]' | 165 h |
@@ -383,7 +383,7 @@ is also read from the induction factor `td_cl` that the solved model reports.
 ```{r deterministic}
 p <- mod$theta
 fold_34d <- 1 + p[["cl_time_max"]] * (34 * 24) / (exp(p[["lcl_t50"]]) + 34 * 24)
-vm_kidh <- exp(p[["lvmax"]] + p[["e_kidh_vmax"]])
+vm_kidh <- exp(p[["lvmax"]] + p[["cov_kidh_vmax"]])
 
 ev_ind <- data.frame(id = 1, time = c(0, 34 * 24), evid = c(1, 0),
                      amt = c(600, 0), cmt = c("depot", "central"),

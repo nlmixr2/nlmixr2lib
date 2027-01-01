@@ -70,8 +70,8 @@ SAEM (final-model) point estimates.
 | `lvp` (V2)           | 34.8 mL | Table 2 (V2; unit printed "mL/h", a volume) |
 | `lq` (Q)             | 0.78 mL/h | Table 2 (Q; unit printed "L/h", see Errata) |
 | `lfdepot` (F)        | 0.99 (fraction) | Table 2 (F); logit-scale estimate |
-| `e_dose_high_vc_iv`  | 0.68 | Table 2 (betaV1 IV40), Equation 3 |
-| `e_dose_high_vc_sc`  | 0.86 | Table 2 (betaV1 SC40), Equation 3 |
+| `cov_dose_high_vc_iv`  | 0.68 | Table 2 (betaV1 IV40), Equation 3 |
+| `cov_dose_high_vc_sc`  | 0.86 | Table 2 (betaV1 SC40), Equation 3 |
 | `etalcl` (omega CL)  | 0.37 SD (0.1369 var) | Table 2 (omega CL; 38.5% CV) |
 | `etalvc` (omega V1)  | 0.40 SD (0.16 var) | Table 2 (omega V1; 41.4% CV) |
 | `etalvp` (omega V2)  | 0.53 SD (0.2809 var) | Table 2 (omega V2; 57.1% CV) |

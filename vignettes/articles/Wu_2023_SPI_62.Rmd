@@ -939,7 +939,7 @@ dose, matching the paper's reported "> 30% inhibition being observed on day 6".
   `covariateData`. The paper does not state how the four race levels (26 White,
   14 Black, 3 Asian, 1 Native American) were grouped for its boxplots; the single
   Native American subject has no canonical indicator column in
-  `inst/references/covariate-columns.md` and none was introduced, since no race
+  `data-raw/registers/covariates/` and none was introduced, since no race
   term enters `model()`.
 * **Virtual cohort size.** The paper simulated 1000 virtual subjects per arm for
   its Figures 7 and 8; this vignette uses 100 per arm to stay inside the package's

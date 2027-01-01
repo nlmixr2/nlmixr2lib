@@ -12,7 +12,16 @@ source_aliases:
     name (`fr`, `fr_pop`, `omega_fr`, `corr_kgr_fr`). Do NOT map `fr` to the Bergstrand-Karlsson
     MAT transit fraction `fr`.'
   from: bullet
-example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+- alias: f_resistant_cells
+  note: '`f_resistant_cells`, earlier `pr` -- former names in `Cerou_2024_amcenestrant.R`
+    and `Cerou_2024_amcenestrant_ameera12.R` (paper notation `pR`, Table 3); renamed
+    2026-12-19. Bare `pr` is not listed as an alias: it is the registered PR-interval
+    output in the compartment register.'
+example_models:
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Zou_2020_leuprorelin.R
 notes: Parallel to `fsen` / `lfsen` (drug-sensitive fraction) and distinct from `rp`
   (negative-log resistant fraction `R = exp(-rp)` in `Zou_2020_leuprorelin.R`, which
   computes `fres <- exp(-rp)` locally) and `fr` (fraction of mean absorption time

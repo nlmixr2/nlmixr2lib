@@ -127,23 +127,23 @@ Hahn_2025_ringers <- function() {
 
     # Covariate effects (Table 3 covariate rows and the equations beneath it;
     # full-precision values from the Suppl. File 1 code fixef block).
-    e_anesth_ga_kel <- -1.52539
+    cov_anesth_ga_kel <- -1.52539
     label("Anaesthesia exponential effect on k10 (unitless)") # Table 3 k10/Anesthesia -1.52; code dKedVaken0anest11
-    e_anesth_ga_k12 <- 1.13179
+    cov_anesth_ga_k12 <- 1.13179
     label("Anaesthesia exponential effect on k12 (unitless)") # Table 3 k12/Anesthesia 1.13; code dK12dVaken0anest11
-    e_anesth_ga_vc <- -1.04852
+    cov_anesth_ga_vc <- -1.04852
     label("Anaesthesia exponential effect on Vc (unitless)") # Table 3 Vc/Anesthesia -1.05; code dVdVaken0anest11
-    e_wt_vc <- 1.01420
+    cov_wt_vc <- 1.01420
     label("Body-weight power exponent on Vc (unitless)") # Table 3 Vc/Body weight 1.01; code dVdBodyweight
-    e_sexf_kel <- 0.237484
+    cov_sexf_kel <- 0.237484
     label("Female-sex exponential effect on k10 (unitless)") # Table 3 k10/Sex(female=1) 0.24; code dKedGenderMale01
-    e_volin_k21 <- -0.651318
+    cov_volin_k21 <- -0.651318
     label("Infused-volume power exponent on k21 (unitless)") # Table 3 k21/Infused volume -0.65; code dK21dVolin
-    e_volin_kel <- -0.190605
+    cov_volin_kel <- -0.190605
     label("Infused-volume power exponent on k10 (unitless)") # Table 3 k10/Infused volume -0.19; code dKedVolin
-    e_saline_kel <- -0.347333
+    cov_saline_kel <- -0.347333
     label("Normal-saline exponential effect on k10 (unitless)") # Table 3 k10/Normal saline -0.35; code dKedRac0Rlack1NaCl21
-    e_volin_vc <- 0.30
+    cov_volin_vc <- 0.30
     label("Infused-volume power exponent on Vc (unitless)") # Table 3 Vc/Infused volume 0.30 and eq. (Vc); omitted from Suppl. code (see vignette Errata)
 
     # Inter-individual variability: 6x6 block covariance on the log scale,
@@ -174,16 +174,16 @@ Hahn_2025_ringers <- function() {
     # Individual parameters. Vc is a scaling factor (mL) between plasma
     # dilution and volume expansion; the rate constants are first-order.
     vc <- exp(lvc + etalvc) *
-      (WT / 73)^e_wt_vc *
-      exp(e_anesth_ga_vc * ANESTH_GA) *
-      (DOSE_CRYSTALLOID_ML / 1647)^e_volin_vc
+      (WT / 73)^cov_wt_vc *
+      exp(cov_anesth_ga_vc * ANESTH_GA) *
+      (DOSE_CRYSTALLOID_ML / 1647)^cov_volin_vc
     k10 <- exp(lkel + etalkel) *
-      exp(e_anesth_ga_kel * ANESTH_GA) *
-      exp(e_sexf_kel * SEXF) *
-      (DOSE_CRYSTALLOID_ML / 1647)^e_volin_kel *
-      exp(e_saline_kel * FORM_CRYSTALLOID_SALINE)
-    k12 <- exp(lk12 + etalk12) * exp(e_anesth_ga_k12 * ANESTH_GA)
-    k21 <- exp(lk21 + etalk21) * (DOSE_CRYSTALLOID_ML / 1647)^e_volin_k21
+      exp(cov_anesth_ga_kel * ANESTH_GA) *
+      exp(cov_sexf_kel * SEXF) *
+      (DOSE_CRYSTALLOID_ML / 1647)^cov_volin_kel *
+      exp(cov_saline_kel * FORM_CRYSTALLOID_SALINE)
+    k12 <- exp(lk12 + etalk12) * exp(cov_anesth_ga_k12 * ANESTH_GA)
+    k21 <- exp(lk21 + etalk21) * (DOSE_CRYSTALLOID_ML / 1647)^cov_volin_k21
     k23 <- exp(lk_peripheral1_peripheral2 + etalk_peripheral1_peripheral2)
     k32 <- exp(lk_peripheral2_peripheral1 + etalk_peripheral2_peripheral1)
 

@@ -1,5 +1,4 @@
-names:
-- MIC
+names: MIC
 type: continuous
 scope: general
 units: mg/L
@@ -34,6 +33,12 @@ example_models:
 - vanOs_2024_ceftaroline_pd.R
 - vanOs_2024_lefamulin_pkpd.R
 - Thorsted_2020_cefuroxime_endotoxin.R
+- Wang_2018_voriconazole_pooled.R
+- Ronaghinia_2021_tylosin_mink_pkpd.R
+- Ronaghinia_2021_tylosin_faucmic.R
+- Mallikaarjun_2020_delamanid_eba.R
+- Umezaki_2022_pazufloxacin_mouse_aucmic.R
+- Umezaki_2022_pazufloxacin_mouse_cmaxmic.R
 notes: 'Reference: continuous. Founding model uses an UNCENTERED exponential effect,
   `exp(beta * MIC)`, so the typical value is the extrapolation to MIC = 0. Distinct
   from the ratio PK/PD-index canonicals `AUCMIC_<DRUG>`, `CMAXMIC_<DRUG>` and `FTMIC_<DRUG>`,

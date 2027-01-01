@@ -36,7 +36,7 @@ Gall_2023_fluorouracil_mouse <- function() {
 
   # Mechanistic states of the Gall 2023 epithelial model (metabolites and
   # epithelial cell compartments) with no canonical analogue in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
   paper_specific_compartments <- c(
     "fump",
     "fudp",
@@ -52,7 +52,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "b1",
+    "slope_diarrhea_logistic",
     "gam",
     "kadj",
     "kper"
@@ -202,7 +202,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     # ==================================================================
     b0 <- fixed(3.5)
     label("Diarrhea logistic intercept beta_0 (unitless)") # Table 1: 3.5 (fixed to achieve placebo probability ~0)
-    b1 <- -5.1298
+    slope_diarrhea_logistic <- -5.1298
     label("Diarrhea logistic slope beta_1 (unitless)") # Table 1: -5.1298 +/- 0.8558
     loss50 <- 0.069511
     label("Villus-cell-loss value for half-maximal diarrhea odds Loss50 (unitless)") # Table 1: 0.06951 +/- 0.0421
@@ -294,7 +294,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     vtot <- villus + varr + vapo
     cellloss <- max(0, 1 - vtot / vss)
     # Probability of diarrhea (Eqs S22-S23), a logistic function of villus loss.
-    prob_diarrhea <- 1 - expit(b0 + b1 * cellloss / (cellloss + loss50))
+    prob_diarrhea <- 1 - expit(b0 + slope_diarrhea_logistic * cellloss / (cellloss + loss50))
     # p53-pathway gene z-scores (Eq S24): instantaneous linear functions of
     # the arrested + apoptotic cell fraction.
     apo_arr_frac <- (carr + capo + varr + vapo) /

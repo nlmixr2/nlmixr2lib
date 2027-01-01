@@ -131,9 +131,9 @@ Jovanovic_2026_adalimumab <- function() {
     lcl <- log(0.334); label("Apparent clearance CL/F for an ADA-negative patient on every-other-week dosing with CRP = 1 mg/L (L/day)") # Table 4 row 'CL/F (L/day)' Final model = 0.334 (RSE 3.4); Equation (6)
     lvc <- log(13.5); label("Apparent volume of distribution V/F (L)") # Table 4 row 'V/F (L)' Final model = 13.5 (RSE 6.6), informative prior from Ternant 2015
 
-    e_ada_cl <- 6.90; label("Proportional ADA effect on CL/F, applied as (1 + e_ada_cl * ADA_POS) (fraction)") # Table 4 row 'ADA on CL/F' Final model = 6.90 (RSE 28.4); Equation (6) 6.9
-    e_crp_cl <- 0.075; label("Log-linear CRP effect on CL/F, applied as (1 + e_crp_cl * log(CRP)) with CRP in mg/L (unitless)") # Table 4 row 'ln(CRP) on CL/F' Final model = 0.075 (RSE 20.1); Equation (6)
-    e_regi_qw_cl <- 0.218; label("Proportional weekly-dosing effect on CL/F, applied as (1 + e_regi_qw_cl * REGI_QW) (fraction)") # Table 4 row 'Dosing regimen on CL/F' Final model = 0.218 (RSE 20.7); Equation (6); Results 3.5 '21.8% higher'
+    cov_ada_cl <- 6.90; label("Proportional ADA effect on CL/F, applied as (1 + cov_ada_cl * ADA_POS) (fraction)") # Table 4 row 'ADA on CL/F' Final model = 6.90 (RSE 28.4); Equation (6) 6.9
+    cov_crp_cl <- 0.075; label("Log-linear CRP effect on CL/F, applied as (1 + cov_crp_cl * log(CRP)) with CRP in mg/L (unitless)") # Table 4 row 'ln(CRP) on CL/F' Final model = 0.075 (RSE 20.1); Equation (6)
+    cov_regi_qw_cl <- 0.218; label("Proportional weekly-dosing effect on CL/F, applied as (1 + cov_regi_qw_cl * REGI_QW) (fraction)") # Table 4 row 'Dosing regimen on CL/F' Final model = 0.218 (RSE 20.7); Equation (6); Results 3.5 '21.8% higher'
 
     # IIV reported as %CV of exponential (log-normal) random effects and read
     # on the SD scale: omega = CV/100, variance = (CV/100)^2.
@@ -148,9 +148,9 @@ Jovanovic_2026_adalimumab <- function() {
     # Equation (6): CL/F = 0.334 * (1 + 6.9*ADA) * (1 + 0.075*ln(CRP)) * (1 + 0.218*REGIMEN)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_ada_cl * ADA_POS) *
-      (1 + e_crp_cl * log(CRP)) *
-      (1 + e_regi_qw_cl * REGI_QW)
+      (1 + cov_ada_cl * ADA_POS) *
+      (1 + cov_crp_cl * log(CRP)) *
+      (1 + cov_regi_qw_cl * REGI_QW)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

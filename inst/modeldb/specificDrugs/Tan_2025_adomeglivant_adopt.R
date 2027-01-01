@@ -77,12 +77,12 @@ Tan_2025_adomeglivant_adopt <- function() {
     lka <- log(0.385); label("First-order absorption rate constant KA (1/h)") # Table S2 KA = 0.385
     lcl <- log(0.283); label("Apparent clearance CL/F at 70 kg (L/h)") # Table S2 CL/F = 0.283
     lvc <- log(24.3); label("Apparent volume V/F at 70 kg (L)") # Table S2 V/F = 24.3
-    e_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
-    e_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
+    cov_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
+    cov_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
 
     # ---- Average glucose turnover (Table S3) ----
     lrbase_glucose <- log(9.62); label("Baseline average glucose AG0 at 70 kg (mmol/L)") # Table S3 AG0 = 9.62
-    e_wt_rbase_glucose <- 0.00507; label("Linear body-weight coefficient on AG0, (1 + e * (WT - 70)) (1/kg)") # Table S3 footnote c = 0.00507
+    cov_wt_rbase_glucose <- 0.00507; label("Linear body-weight coefficient on AG0, (1 + e * (WT - 70)) (1/kg)") # Table S3 footnote c = 0.00507
     lkout_glucose <- log(0.429); label("First-order loss rate constant of average glucose KOUTG (1/h)") # Table S3 KOUTG = 0.429
     plac <- 0.122; label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S3 PLAC = 0.122
     limax <- log(0.167); label("Maximal fractional inhibition of the glucose input IMAX (fraction)") # Table S3 IMAX = 0.167
@@ -115,8 +115,8 @@ Tan_2025_adomeglivant_adopt <- function() {
   model({
     # ---- PK ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * exp(e_wt_cl * (WT - 70))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(cov_wt_cl * (WT - 70))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
@@ -125,7 +125,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     Cc <- 1000 * central / vc
 
     # ---- Average glucose (indirect response, inhibited input) ----
-    rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose) * (1 + e_wt_rbase_glucose * (WT - 70))
+    rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose) * (1 + cov_wt_rbase_glucose * (WT - 70))
     kout_glucose <- exp(lkout_glucose)
     kin_glucose <- kout_glucose * rbase_glucose
     plac_i <- plac + etaplac

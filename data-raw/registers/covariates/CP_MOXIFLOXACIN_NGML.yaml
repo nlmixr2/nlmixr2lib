@@ -1,14 +1,17 @@
-names:
-- CP_MOXIFLOXACIN_NGML
+names: CP_MOXIFLOXACIN_NGML
 type: continuous
 scope: specific
 units: ng/mL
-description: Instantaneous plasma concentration of moxifloxacin (a fluoroquinolone
-  used as the positive control in thorough QT studies), supplied directly as a time-varying
-  covariate column rather than computed from a coupled PK model. Used in the PD-only
-  concentration-QTcF model of Green 2014, in which each ECG is paired with a time-matched
-  plasma sample.
-example_models: Green_2014_tafenoquine_QTcF.R
+description: Instantaneous **total** plasma concentration of moxifloxacin (a fluoroquinolone
+  antibacterial widely used as a positive control in thorough QT studies and preclinical
+  cardiovascular telemetry assays), supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in PD-only concentration-QTc
+  models (Green 2014 human QTcF; Chui 2021 conscious beagle dog and cynomolgus monkey
+  DeltaDeltaQTcI).
+example_models:
+- Green_2014_tafenoquine_QTcF.R
+- Chui_2021_moxifloxacin_dog_ddQTcI.R
+- Chui_2021_moxifloxacin_nhp_ddQTcI.R
 notes: 'Reference: enters the direct-effect limb as `slope_moxifloxacin * (CP_MOXIFLOXACIN_NGML
   / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model
   term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and tafenoquine-only
@@ -20,7 +23,22 @@ notes: 'Reference: enters the direct-effect limb as `slope_moxifloxacin * (CP_MO
   control: its concentration-QTcF slope (3.1 ms per ug/mL in Green 2014) is the benchmark
   that confirms the study could detect a true QT effect. No moxifloxacin population
   PK model exists in the registry, so a user must supply the trajectory. Pairs with
-  `CP_TAFENOQUINE_NGML` in the same model.'
+  `CP_TAFENOQUINE_NGML` in the same model. Reference: enters as the linear term `slope
+  * CP_MOXIFLOXACIN_NGML` (Chui 2021 Table 1 reports the slopes in ms per ng/mL, so
+  no in-model unit rescaling is needed). Set to 0 for pre-dose / vehicle records.
+  Reference values observed (Chui 2021 Table 1, mean +/- SD Cmax, n = 4/dose): beagle
+  dogs 2980 +/- 405, 6730 +/- 640 and 18300 +/- 2520 ng/mL after 10, 30 and 100 mg/kg
+  PO; cynomolgus monkeys 3110 +/- 1150, 7710 +/- 864 and 11500 +/- 1520 ng/mL after
+  30, 80 and 175 mg/kg PO. Specific scope; plasma matrix; total (bound + unbound)
+  moxifloxacin concentration (Chui 2021 reports unbound fractions fu = 0.71 in dogs,
+  0.82 in NHPs and 0.55 in humans for cross-species unbound conversion). Follows the
+  `CP_<drug>_<units>` family (`CP_SERTRALINE_NGML`, `CP_E52862_NGML`, `CP_GLASDEGIB_NGML`).
+  Distinct from `CONMED_MOXIFLOXACIN` (binary comedication flag) and `CEFFECT` (the
+  predicted effect-compartment concentration used by the companion hysteresis-adjusted
+  models `Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI.R` and `Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI.R`).
+  Although human and rabbit moxifloxacin PK models exist in the registry, no beagle-dog
+  or cynomolgus-monkey moxifloxacin popPK model is published in Chui 2021 or in the
+  registry, so users must supply the concentration trajectory externally.'
 gloss: canonical for instantaneous moxifloxacin plasma concentration as a time-varying
   PD driver
 section: Drug exposure metrics

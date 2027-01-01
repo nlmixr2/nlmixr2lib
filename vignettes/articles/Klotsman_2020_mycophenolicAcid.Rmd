@@ -1,0 +1,231 @@
+---
+title: "Mycophenolic acid T-cell proliferation exposure-response in dogs (Klotsman 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycophenolic acid T-cell proliferation exposure-response in dogs (Klotsman 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Klotsman M, Coquery S, Sathyan G, Naageshwaran V, Shivanand P, Fairchild AJ,
+Garden OA, Anderson WH. Pharmacokinetics and Pharmacodynamics of Immediate- and
+Modified-Release Mycophenolic Acid Preparations in Healthy Beagle Dogs.
+*Front Vet Sci.* 2020;7:611404.
+[doi:10.3389/fvets.2020.611404](https://doi.org/10.3389/fvets.2020.611404)
+
+Mycophenolic acid (MPA) is a broad-acting immunomodulator. Klotsman 2020 dosed
+healthy beagle dogs with immediate-release mycophenolate mofetil (MMF) and with
+a canine-specific modified-release MPA formulation (OKV-1001b), measured plasma
+MPA by LC-MS/MS, and measured ex vivo T-cell proliferation (percent of CD45+
+CD5+ cells that are Ki67+ after Concanavalin A stimulation, normalised to each
+dog's Day 1 pre-dose baseline). The concentration-effect relationship was
+described with an inhibitory sigmoid Emax model and summarised by its ED50 (the
+MPA concentration giving 50% inhibition of proliferation), fit separately to the
+MMF and OKV-1001b270 data:
+
+| Model | Output | Driver | ED50 |
+|---|---|---|---|
+| `Klotsman_2020_mycophenolicAcid_mmf` | `tcell_prolif`, T-cell proliferation as percent of baseline | `CP_MPA_NGML` (ng/mL) | 672 ng/mL |
+| `Klotsman_2020_mycophenolicAcid_okv1001b270` | `tcell_prolif`, T-cell proliferation as percent of baseline | `CP_MPA_NGML` (ng/mL) | 279 ng/mL |
+
+Neither model has a time dimension, an ODE or a PK layer: each maps an
+instantaneous observed plasma MPA concentration to the proliferation readout,
+with an additive residual and no between-subject random effect. The paper's
+pharmacokinetics were characterised only non-compartmentally (Table 1), so no PK
+model is packaged; the exposure enters as the `CP_MPA_NGML` data column.
+
+```{r load}
+mmf <- readModelDb("Klotsman_2020_mycophenolicAcid_mmf")
+okv <- readModelDb("Klotsman_2020_mycophenolicAcid_okv1001b270")
+uiMmf <- rxode2::rxode2(mmf)
+uiOkv <- rxode2::rxode2(okv)
+```
+
+# Population
+
+Fifteen healthy purpose-bred male beagle dogs (2.9-5.3 years, 9.2-15 kg) were
+studied in two nearly identical open-label 15-day PK/PD studies. In Study 1,
+5 dogs received MMF 10 mg/kg PO q12h (equivalent to 7.39 mg/kg MPA). In Study 2,
+two groups of 5 dogs each received OKV-1001b 270 mg or 180 mg PO q24h. PK and PD
+samples were drawn on Days 1, 8 and 15; steady state was attained by Day 8. Only
+the 270 mg modified-release arm and the MMF arm received a separately reported
+ED50.
+
+Steady-state (Day 8) non-compartmental PK of the two OKV-1001b doses (Table 1,
+mean +/- SD; Tmax as median (range)):
+
+```{r pk-table}
+pkTab <- data.frame(
+  `OKV-1001b dose` = c("180 mg", "270 mg"),
+  `Cmax (ng/mL)` = c("626 +/- 104", "1769 +/- 963"),
+  `Tmax (h)` = c("2.5 (2.5-6)", "2.5 (2-6)"),
+  `AUC8 (ng*h/mL)` = c("3584 +/- 649", "9310 +/- 4780"),
+  check.names = FALSE
+)
+knitr::kable(pkTab, caption = "Table 1 of Klotsman 2020: steady-state (Day 8) NCA of OKV-1001b.")
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form | `emin + (e0 - emin) / (1 + (X/ED50)^Hill)` | Statistical Analysis (inhibitory sigmoid Emax) |
+| `e0` (both) | 100 % of baseline | definitional (response is percent of baseline at zero drug) |
+| `emin` (both) | 0 | pinned by ED50 = "50% effect-inhibition" (Statistical Analysis) |
+| `lec50` (MMF) | log(672 ng/mL) | PK/PD relationship text: "ED50 for ... MMF ... 672 ng/mL" |
+| `lec50` (OKV270) | log(279 ng/mL) | PK/PD relationship text: "ED50 for OKV-1001b270 ... 279 ng/mL" |
+| `hill` (both) | 1 (held) | not reported; sigmoidicity coefficient absent from text, tables, figures and supplements |
+| `addSd` (both) | 0 (held) | not reported (paper gives Pearson r only) |
+| `CP_MPA_NGML` | ng/mL, LC-MS/MS | Methods (assay 1-1000 ng/mL); Figure 4, Supplementary Table 2 |
+
+# Gate 1 -- ED50 is the 50%-inhibition concentration
+
+By construction `e0 = 100`, `emin = 0`, so the model gives exactly 50% of
+baseline (50% inhibition) at `C = ED50`. This pins the transcription of each
+ED50 and the definitional bounds.
+
+```{r gate1}
+predProlif <- function(ui, conc) {
+  d <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = 0, CP_MPA_NGML = conc)
+  # No etas by design, so rxode2's "no omega" warnings are expected.
+  suppressWarnings(
+    rxode2::rxSolve(rxode2::zeroRe(ui), d, returnType = "data.frame")
+  )$tcell_prolif
+}
+
+gate1 <- data.frame(
+  Model = c("MMF", "OKV-1001b270"),
+  `ED50 (ng/mL)` = c(672, 279),
+  `Proliferation at ED50 (% baseline)` = c(predProlif(uiMmf, 672), predProlif(uiOkv, 279)),
+  `Proliferation at 0 (% baseline)` = c(predProlif(uiMmf, 0), predProlif(uiOkv, 0)),
+  check.names = FALSE
+)
+knitr::kable(gate1, digits = 3, caption = "Gate 1: ED50 gives 50% of baseline; zero concentration gives 100%.")
+
+stopifnot(
+  abs(predProlif(uiMmf, 672) - 50) < 1e-6,
+  abs(predProlif(uiOkv, 279) - 50) < 1e-6,
+  abs(predProlif(uiMmf, 0) - 100) < 1e-6,
+  abs(predProlif(uiOkv, 0) - 100) < 1e-6,
+  # Saturating exposure drives proliferation to the emin floor (approach is
+  # 1/C with Hill = 1, so the probe concentration is far above the ED50).
+  predProlif(uiMmf, 1e8) < 1e-3,
+  predProlif(uiOkv, 1e8) < 1e-3
+)
+```
+
+# Gate 2 -- abstract potency statements
+
+The abstract states that MPA concentrations above ~600 ng/mL achieve at least
+50% inhibition, and the modified-release formulation (ED50 279) is more potent
+per unit concentration than MMF (ED50 672). Percent inhibition is
+`100 - tcell_prolif`.
+
+```{r gate2}
+inh <- function(ui, conc) 100 - predProlif(ui, conc)
+gate2 <- data.frame(
+  Concentration = c("279 ng/mL", "600 ng/mL", "672 ng/mL", "1000 ng/mL"),
+  `MMF % inhibition` = c(inh(uiMmf, 279), inh(uiMmf, 600), inh(uiMmf, 672), inh(uiMmf, 1000)),
+  `OKV270 % inhibition` = c(inh(uiOkv, 279), inh(uiOkv, 600), inh(uiOkv, 672), inh(uiOkv, 1000)),
+  check.names = FALSE
+)
+knitr::kable(gate2, digits = 1, caption = "Gate 2: percent inhibition at key concentrations.")
+
+stopifnot(
+  # OKV-1001b270 clears 50% inhibition by 600 ng/mL; MMF reaches it at its ED50.
+  inh(uiOkv, 600) > 50,
+  abs(inh(uiMmf, 672) - 50) < 1e-6,
+  # The modified-release fit is the more potent of the two at every concentration.
+  inh(uiOkv, 279) > inh(uiMmf, 279),
+  inh(uiOkv, 1000) > inh(uiMmf, 1000)
+)
+```
+
+# Replicate Figure 4 -- concentration vs proliferation
+
+Figure 4 of Klotsman 2020 plots the percent of baseline Ki67+ cells against MPA
+concentration for MMF (panel A) and OKV-1001b270 (panel C): a declining curve
+from ~100% of baseline at low concentration toward ~0% at high concentration.
+The packaged typical-value curves (Hill = 1) are overlaid below.
+
+```{r fig4, fig.cap = "Replicates Figure 4A (MMF) and 4C (OKV-1001b270) of Klotsman 2020: declining T-cell proliferation with MPA concentration."}
+grid <- data.frame(CP_MPA_NGML = seq(0, 6000, length.out = 301))
+curveMmf <- data.frame(CP_MPA_NGML = grid$CP_MPA_NGML,
+                       tcell_prolif = predProlif(uiMmf, grid$CP_MPA_NGML),
+                       Model = "MMF (ED50 672)")
+curveOkv <- data.frame(CP_MPA_NGML = grid$CP_MPA_NGML,
+                       tcell_prolif = predProlif(uiOkv, grid$CP_MPA_NGML),
+                       Model = "OKV-1001b270 (ED50 279)")
+curves <- rbind(curveMmf, curveOkv)
+
+ggplot(curves, aes(CP_MPA_NGML, tcell_prolif, colour = Model)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  labs(x = "MPA concentration (ng/mL)", y = "T-cell proliferation (% of baseline)",
+       colour = NULL) +
+  theme_bw()
+```
+
+# NCA
+
+Neither packaged model has a concentration-time course to integrate: the
+exposure is an observed plasma MPA concentration supplied as data, and the
+output is an instantaneous proliferation readout. There is therefore nothing for
+PKNCA to compute, and the ED50 and potency gates above take its place. The
+paper's own PK was non-compartmental (Table 1, reproduced in the Population
+section); it is reported here for context but is not packaged as a model.
+
+# Assumptions and deviations
+
+- **Hill coefficient not reported.** Klotsman 2020 fit a sigmoid Emax model
+  "with a Hill coefficient (i.e., sigmoidicity constant)" but reports no value
+  for it anywhere in the text, tables, figures or supplements. It is held at
+  `hill = 1` (ordinary Emax), which reproduces the reported ED50 and the
+  50%-inhibition threshold exactly while leaving the curve steepness
+  unconstrained. The actual fitted steepness is an open author query; a value
+  other than 1 would change the shape of the Figure 4 curve away from the ED50
+  but not the ED50 itself.
+- **Min and Max not reported; definitional bounds used.** The fitted saturating
+  minimum and zero-concentration maximum of the sigmoid were not reported.
+  `e0 = 100` is definitional (the response is "percent of baseline", 100 at zero
+  drug), and `emin = 0` is pinned by the authors' statement that the ED50 is the
+  concentration giving 50% inhibition (with `e0 = 100`, a 50% response at the
+  ED50 requires the span to run to 0). Figure 4 shows the data approaching ~0%
+  of baseline at high concentration, consistent with `emin = 0`.
+- **Two separate fits, two files.** The authors fit the concentration-effect
+  model separately to the MMF and OKV-1001b270 data, giving two ED50 values;
+  these are packaged as two sibling files sharing this vignette. No separate
+  ED50 was reported for the OKV-1001b 180 mg arm, so no model is packaged for
+  it.
+- **No PK layer.** The paper's PK was characterised only non-compartmentally
+  (Cmax, Tmax, AUC8). The packaged models take the measured MPA concentration as
+  input (`CP_MPA_NGML`) rather than simulating it; to drive the model from a
+  dose, supply a concentration-time profile from a separate canine MPA PK model.
+- **Residual error not reported.** The paper reports only the Pearson
+  correlation (r = -0.68 for MMF, r = -0.63 for OKV-1001b270) between
+  concentration and inhibition, with no residual SD. `addSd` is held at 0 for
+  deterministic typical-value simulation.
+- **Single-output observation name.** `tcell_prolif` is a paper-mechanistic PD
+  output, not a canonical PK concentration, so `checkModelConventions()` emits a
+  non-blocking "single-output observation variable is not canonical" note (the
+  same note carried by the algebraic exposure-response models
+  `Perello_2024_hexasodiumFytate_*`). The output is left under its descriptive
+  name rather than forced to `Cc`.
+- **Text vs equation.** The Statistical Analysis text labels "Min" as the effect
+  at zero drug and "Max" as the maximum effect, which is inverted relative to
+  the printed equation `Min + (Max - Min)/(1 + (X/ED50)^Hill)` (that gives Max at
+  zero drug). Following the trust-the-equation rule and Figure 4, the packaged
+  model runs from 100% of baseline at zero concentration to 0% at saturating
+  concentration.
+```

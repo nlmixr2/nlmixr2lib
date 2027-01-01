@@ -305,14 +305,14 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
 
     fe <- fixed(0.660); label("Durlobactam fraction of total CL excreted renally (unitless)") # Poster P-444 durlobactam panel: FE = 0.660 in CL_NR_DUR and CL_R_DUR; fixed per Cammarata 2024 Results
 
-    e_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
+    cov_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
 
     # Weight on the NON-RENAL arm only (printed in red in the panel): the
     # renal arm is scaled by BSA-normalized CLcr and carries no weight term.
-    e_wt_cl_nonren <- fixed(0.75); label("Durlobactam allometric exponent on non-renal CL (unitless)") # Poster P-444 durlobactam panel: CL_NR_DUR = (1 - 0.660) x 9.36 x [WTKG/75]^0.75
-    e_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")                  # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
-    e_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")                   # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
-    e_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")                  # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
+    cov_wt_cl_nonren <- fixed(0.75); label("Durlobactam allometric exponent on non-renal CL (unitless)") # Poster P-444 durlobactam panel: CL_NR_DUR = (1 - 0.660) x 9.36 x [WTKG/75]^0.75
+    cov_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")                  # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
+    cov_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")                   # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
+    cov_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")                  # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
 
     # =====================================================================
     # SULBACTAM, as printed in the poster's 'Adult Allometry + CLCR'
@@ -333,9 +333,9 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
 
     fe_sbt <- fixed(0.648); label("Sulbactam fraction of total CL excreted renally (unitless)") # Poster P-444 sulbactam panel: FE = 0.648 in CL_NR_SUL and CL_R_SUL; fixed per Cammarata 2024 Results
 
-    e_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
+    cov_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
 
-    e_wt_cl_nonren_sbt <- fixed(0.75); label("Sulbactam allometric exponent on non-renal CL (unitless)") # Poster P-444 sulbactam panel: CL_NR_SUL = (1 - 0.648) x 13.6 x [WTKG/75]^0.75
+    cov_wt_cl_nonren_sbt <- fixed(0.75); label("Sulbactam allometric exponent on non-renal CL (unitless)") # Poster P-444 sulbactam panel: CL_NR_SUL = (1 - 0.648) x 13.6 x [WTKG/75]^0.75
     # The panel also prints an outer (WTKG/75)^1.03 on total sulbactam
     # clearance, in black (not one of the poster's red pediatric changes),
     # with no counterpart in the durlobactam panel. It is not encoded: the
@@ -346,9 +346,9 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     # the vignette Errata reproduces both simulations, and
     # author_queries/Larson_2026_sulbactam_durlobactam_pediatric.yaml holds
     # the query.
-    e_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")             # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
-    e_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")              # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
-    e_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")             # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
+    cov_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")             # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
+    cov_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")              # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
+    cov_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")             # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
 
     # =====================================================================
     # EPITHELIAL LINING FLUID SUB-MODEL (Cammarata 2024 Table S6). Not in
@@ -402,25 +402,25 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     #    Weight scales the non-renal arm only; the renal arm follows
     #    BSA-normalized CLcr alone.
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * fe * (CRCL / 90)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl) * (1 - fe) * (WT / 75)^e_wt_cl_nonren
+    cl_renal  <- exp(lcl) * fe * (CRCL / 90)^cov_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - fe) * (WT / 75)^cov_wt_cl_nonren
 
     cl <- (cl_renal + cl_nonren) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    q  <- exp(lq)           * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     # ------------------------------------------------------------------
     # 2. Sulbactam individual PK parameters (poster sulbactam panel,
     #    without the printed outer (WT / 75)^1.03 on total clearance).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
-    cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt) * (WT / 75)^e_wt_cl_nonren_sbt
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 90)^cov_crcl_cl_renal_sbt
+    cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt) * (WT / 75)^cov_wt_cl_nonren_sbt
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) * exp(etalcl_sbt)
-    vc_sbt <- exp(lvc_sbt + etalvc_sbt) * (WT / 75)^e_wt_vc_sbt
-    q_sbt  <- exp(lq_sbt)               * (WT / 75)^e_wt_q_sbt
-    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 75)^e_wt_vp_sbt
+    vc_sbt <- exp(lvc_sbt + etalvc_sbt) * (WT / 75)^cov_wt_vc_sbt
+    q_sbt  <- exp(lq_sbt)               * (WT / 75)^cov_wt_q_sbt
+    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 75)^cov_wt_vp_sbt
 
     # ------------------------------------------------------------------
     # 3. Micro-constants.

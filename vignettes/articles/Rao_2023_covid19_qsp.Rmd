@@ -688,7 +688,7 @@ are not machine-readable in the published Supplementary Table S2.
 
 9. **`CP_EIDD_NGML` is a newly registered covariate.** It is a member of the
    documented `CP_<DRUG>_<UNIT>` plasma-concentration PD-driver family and has
-   been added to `inst/references/covariate-columns.md` in the same change as
+   been added to `data-raw/registers/covariates/` in the same change as
    this model.
 
 10. **No NCA validation of the QSP states.** PKNCA is not applicable to a

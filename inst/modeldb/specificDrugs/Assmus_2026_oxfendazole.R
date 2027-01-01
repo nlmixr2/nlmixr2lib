@@ -87,9 +87,9 @@ Assmus_2026_oxfendazole <- function() {
     logitfm_oxfsfn <- log(0.0549 / (1 - 0.0549)); label("Logit of the fraction of absorbed oxfendazole converted to oxfendazole sulfone by first-pass metabolism, f_FP = 0.0549 (unitless)") # $THETA 10 '(0, 0.0549, 1)'; Table 1 'f FP 0.055'
 
     # Covariate effects, all fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on all three clearances (unitless)") # Methods 2.4 (fixed a priori); $PK '(WT/70)**0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent on all three volumes (unitless)") # Methods 2.4 (fixed a priori); $PK '(WT/70)**1.00'
-    e_dose_fdepot <- fixed(-0.541); label("Power exponent of dose on relative bioavailability (unitless)") # Eq. 1a; Table 1 last row '-0.541 fixed'; $PK 'COV = (DOSE/34.7)**(-0.541)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on all three clearances (unitless)") # Methods 2.4 (fixed a priori); $PK '(WT/70)**0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on all three volumes (unitless)") # Methods 2.4 (fixed a priori); $PK '(WT/70)**1.00'
+    cov_dose_fdepot <- fixed(-0.541); label("Power exponent of dose on relative bioavailability (unitless)") # Eq. 1a; Table 1 last row '-0.541 fixed'; $PK 'COV = (DOSE/34.7)**(-0.541)'
     dose_ref_fdepot <- fixed(34.7); label("Reference dose of the bioavailability power function (mg)") # Eq. 1a; Table 1 last row '34.7 fixed'
 
     # Inter-individual variability. $OMEGA holds variances; Table 1 %CV =
@@ -142,18 +142,18 @@ Assmus_2026_oxfendazole <- function() {
       oc3 * etaiov_ka_3 + oc4 * etaiov_ka_4 + oc5 * etaiov_ka_5
 
     # ---- 2. Individual parameters -------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka + iov_ka)
-    cl_fenbendazole <- exp(lcl_fenbendazole + etalcl_fenbendazole) * (WT / 70)^e_wt_cl
-    vc_fenbendazole <- exp(lvc_fenbendazole + etalvc_fenbendazole) * (WT / 70)^e_wt_vc
-    cl_oxfsfn <- exp(lcl_oxfsfn + etalcl_oxfsfn) * (WT / 70)^e_wt_cl
-    vc_oxfsfn <- exp(lvc_oxfsfn) * (WT / 70)^e_wt_vc
+    cl_fenbendazole <- exp(lcl_fenbendazole + etalcl_fenbendazole) * (WT / 70)^cov_wt_cl
+    vc_fenbendazole <- exp(lvc_fenbendazole + etalvc_fenbendazole) * (WT / 70)^cov_wt_vc
+    cl_oxfsfn <- exp(lcl_oxfsfn + etalcl_oxfsfn) * (WT / 70)^cov_wt_cl
+    vc_oxfsfn <- exp(lvc_oxfsfn) * (WT / 70)^cov_wt_vc
 
     # Dose-limited relative bioavailability, Eq. 1a-1b:
     # F_i = F * (Dose / 34.7 mg)^-0.541 * exp(eta_F + IOV_F).
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
-      (DOSE_OXFENDAZOLE_MG / dose_ref_fdepot)^e_dose_fdepot
+      (DOSE_OXFENDAZOLE_MG / dose_ref_fdepot)^cov_dose_fdepot
 
     # First-pass fraction on the logit scale (Code S1 FFP).
     logitfm_oxfsfn_ind <- logitfm_oxfsfn + etalogitfm_oxfsfn

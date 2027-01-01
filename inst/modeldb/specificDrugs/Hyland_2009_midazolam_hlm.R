@@ -22,7 +22,7 @@ Hyland_2009_midazolam_hlm <- function() {
   # following the in vitro convention of HernandezLozano_2025_apramycin_invitro.R
   # (`apramycin` for the static bath concentration). `mdzg` accumulates the
   # glucuronide formed per mg of microsomal protein. Neither is a canonical
-  # role in compartment-names.md: this is an enzyme-kinetic incubation, not a
+  # role in data-raw/registers/compartments/: this is an enzyme-kinetic incubation, not a
   # body, so there is no depot / central / peripheral structure to map onto.
   paper_specific_compartments <- c("midazolam", "mdzg")
   paper_specific_parameters <- c("lki")

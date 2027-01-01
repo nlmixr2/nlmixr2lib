@@ -6,7 +6,7 @@ Song_2016_olmesartan_QTcF <- function() {
     "placebo, moxifloxacin 400 mg). The endpoint is the baseline-adjusted,",
     "time-matched placebo-adjusted Fridericia-corrected QT interval",
     "(DeltaDeltaQTcF, ms): DeltaDeltaQTcF = e0 * (1 + etae0) +",
-    "e_rr_delta_e0 * (1 + etae_rr_delta_e0) * RR_DELTA + slope * (1 +",
+    "cov_rr_delta_e0 * (1 + etacov_rr_delta_e0) * RR_DELTA + slope * (1 +",
     "etaslope) * CP_OLMESARTAN_NGML + eps, where RR_DELTA is the",
     "baseline-adjusted, placebo-adjusted RR interval (DeltaDeltaRR, ms) and",
     "CP_OLMESARTAN_NGML the time-matched olmesartan plasma concentration",
@@ -56,7 +56,7 @@ Song_2016_olmesartan_QTcF <- function() {
       reference_category = NULL,
       notes = paste(
         "RR = 60000 / heart rate (ms), from digitally extracted Holter ECGs.",
-        "Enters as the linear term e_rr_delta_e0 * (1 + etae_rr_delta_e0) * RR_DELTA, a regression-based heart-rate correction inside the model; RR_DELTA = 0 (no drug-induced change in RR) gives the heart-rate-neutral prediction.",
+        "Enters as the linear term cov_rr_delta_e0 * (1 + etacov_rr_delta_e0) * RR_DELTA, a regression-based heart-rate correction inside the model; RR_DELTA = 0 (no drug-induced change in RR) gives the heart-rate-neutral prediction.",
         "Observed range roughly -350 to +300 ms (Song 2016 Figure 1, panels 4-6). Positive values are RR lengthening (heart-rate slowing)."
       ),
       source_name = "DeltaDeltaRR_ij"
@@ -102,7 +102,7 @@ Song_2016_olmesartan_QTcF <- function() {
     label("Olmesartan concentration-DeltaDeltaQTcF slope (ms/(ng/mL))")
     # Table 2 'theta3 OMconc (ms/[ng/mL])', QTcF = 0.000816 (SE 0.000382); also Results text
 
-    e_rr_delta_e0 <- 0.000336
+    cov_rr_delta_e0 <- 0.000336
     label("Coefficient of DeltaDeltaRR on DeltaDeltaQTcF (ms/ms)")
     # Table 2 'theta ddRR (ms)', QTcF = 0.000336 (SE 0.0000618)
 
@@ -110,7 +110,7 @@ Song_2016_olmesartan_QTcF <- function() {
     # Table 2 'omega2 Intercept', QTcF = -5.73 (SE 5.75), proportional SD; 5.73^2 = 32.8329
     etaslope ~ 10.6929
     # Table 2 'omega2 beta OMconc', QTcF = 3.27 (SE 1.48), proportional SD; 3.27^2 = 10.6929
-    etae_rr_delta_e0 ~ 11664
+    etacov_rr_delta_e0 ~ 11664
     # Table 2 'omega2 ddRR', QTcF = -108 (SE printed '2.6.1'), proportional SD; 108^2 = 11664
 
     addSd <- 3.99
@@ -122,7 +122,7 @@ Song_2016_olmesartan_QTcF <- function() {
     # Individual coefficients, proportional random effects (Equation 1)
     e0_i <- e0 * (1 + etae0)
     slope_i <- slope * (1 + etaslope)
-    rr_coef_i <- e_rr_delta_e0 * (1 + etae_rr_delta_e0)
+    rr_coef_i <- cov_rr_delta_e0 * (1 + etacov_rr_delta_e0)
 
     # Baseline-adjusted, placebo-adjusted QTcF (ms)
     QTcF <- e0_i + rr_coef_i * RR_DELTA + slope_i * CP_OLMESARTAN_NGML

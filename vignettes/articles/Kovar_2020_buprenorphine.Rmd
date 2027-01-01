@@ -68,9 +68,9 @@ The same information is available programmatically via
 | `lvp` | log(105.0) L | Table S4, V2 105.0 L |
 | `lq2` | log(554.0 / 1000) L/min | Table S4, Q3 554.0 mL/min |
 | `lvp2` | log(676.0) L | Table S4, V3 676.0 L |
-| `e_wt_cl` | 0.75 (fixed) | Equation S9; 1.2 for the age-dependent variant in preterm neonates, Equation S15 |
-| `e_wt_q_q2` | 0.75 (fixed) | Equations S10-S11 |
-| `e_wt_vc_vp_vp2` | 1 (fixed) | Equations S12-S14 |
+| `cov_wt_cl` | 0.75 (fixed) | Equation S9; 1.2 for the age-dependent variant in preterm neonates, Equation S15 |
+| `cov_wt_q_q2` | 0.75 (fixed) | Equations S10-S11 |
+| `cov_wt_vc_vp_vp2` | 1 (fixed) | Equations S12-S14 |
 | Reference weight | 71 kg | Supplementary Section 3 ('adult (71 kg)') |
 | Three-compartment structure, IV input into central | -- | Supplementary Section 3 ('classical three compartment model') |
 
@@ -106,17 +106,17 @@ p <- as.list(mod$theta)
 scale_par <- function(wt, e) (wt / 71)^e
 calc <- ped |>
   mutate(
-    CL_a_model = 1000 * exp(p$lcl) * scale_par(WT, p$e_wt_cl),
+    CL_a_model = 1000 * exp(p$lcl) * scale_par(WT, p$cov_wt_cl),
     # Equation S15 is applied to the preterm neonates only; Table S4 repeats
     # the 0.75 value for the children
     CL_b_model = ifelse(grepl("Barrett", study),
       1000 * exp(p$lcl) * scale_par(WT, 1.2), CL_a_model
     ),
-    Q2_model = 1000 * exp(p$lq) * scale_par(WT, p$e_wt_q_q2),
-    Q3_model = 1000 * exp(p$lq2) * scale_par(WT, p$e_wt_q_q2),
-    Vc_model = exp(p$lvc) * scale_par(WT, p$e_wt_vc_vp_vp2),
-    V2_model = exp(p$lvp) * scale_par(WT, p$e_wt_vc_vp_vp2),
-    V3_model = exp(p$lvp2) * scale_par(WT, p$e_wt_vc_vp_vp2)
+    Q2_model = 1000 * exp(p$lq) * scale_par(WT, p$cov_wt_q_q2),
+    Q3_model = 1000 * exp(p$lq2) * scale_par(WT, p$cov_wt_q_q2),
+    Vc_model = exp(p$lvc) * scale_par(WT, p$cov_wt_vc_vp_vp2),
+    V2_model = exp(p$lvp) * scale_par(WT, p$cov_wt_vc_vp_vp2),
+    V3_model = exp(p$lvp2) * scale_par(WT, p$cov_wt_vc_vp_vp2)
   )
 
 long <- calc |>
@@ -328,7 +328,7 @@ ev_preterm <- bind_rows(lapply(seq_len(nrow(barrett)), function(i) {
 }))
 
 sim_preterm <- bind_rows(lapply(c(0.75, 1.2), function(e) {
-  m <- mod |> rxode2::ini(e_wt_cl = e)
+  m <- mod |> rxode2::ini(cov_wt_cl = e)
   rxode2::rxSolve(m, events = ev_preterm, returnType = "data.frame",
     keep = "WT") |>
     mutate(exponent = paste("CL exponent", e))
@@ -421,7 +421,7 @@ ggplot(sim_child[sim_child$time > 0, ], aes(time / 60, Cc)) +
   them in L/min (divided by 1000) so that time is in minutes, volumes in litres
   and concentrations in ng/mL for doses in ug.
 * **Exponent variant.** The age-dependent clearance exponent of 1.2
-  (Equation S15) is not a separate model; set `e_wt_cl = 1.2` via `ini()` to
+  (Equation S15) is not a separate model; set `cov_wt_cl = 1.2` via `ini()` to
   reproduce it, as done above for the preterm neonates.
 * **Table S4 rounding slip.** The children's V2 is printed as 32.0 L; the
   printed scaling equations give 31.6 L at 21.4 kg, and the other cells of the

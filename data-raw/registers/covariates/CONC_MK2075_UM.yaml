@@ -1,0 +1,31 @@
+names:
+- CONC_MK2075_UM
+type: continuous
+scope: specific
+units: uM
+description: 'Terminal total plasma concentration of the NaV1.7 inhibitor MK-2075
+  (uM) measured once per animal at study termination (1-1.5 h post-SC dose in mice,
+  1 h post-SC dose in rhesus monkeys), supplied externally as a covariate driving
+  static direct-effect exposure-response models. MK-2075 has no subcutaneous absorption
+  PK compartment in these PD-only models: the concentration is provided as data rather
+  than simulated.'
+source_aliases:
+- alias: C
+  note: '`C` (''terminal total plasma concentration'', ''Plasma Concentration (uM)'')
+    -- Ballard 2021 Eqs. 3 and 4, Figures 3 and 4.'
+  from: bullet
+example_models:
+- Ballard_2021_MK2075_mouse_tailflick.R
+- Ballard_2021_MK2075_rhesus_thermode.R
+notes: 'Reference: enters the direct sigmoid Emax tail-flick model (`E0 + (15 - E0)
+  * C^h / (EC50^h + C^h)`) and the direct inhibitory thermode model (`E0 * (1 - C
+  / (IC50 + C))`); 0 corresponds to vehicle / drug-free baseline `E0`. Ratified by
+  the maintainers 2026-12-07. Member of the `CONC_<DRUG>_<UNITS>` landmark-concentration
+  family (cf. `CONC_TFV_PLASMA_NGML`): a single terminal plasma level per animal is
+  a landmark measurement rather than a time-course driver (`CP_*`). MK-2075 has no
+  INN, so the development code is the drug token. Total (not unbound) plasma concentration;
+  species differences in `fu,p` (0.026 mouse, 0.077 rhesus, 0.067 human) are handled
+  externally during translational scaling.'
+gloss: canonical for terminal total plasma MK-2075 concentration driving a direct-effect
+  preclinical nociception PD model
+section: Drug exposure metrics

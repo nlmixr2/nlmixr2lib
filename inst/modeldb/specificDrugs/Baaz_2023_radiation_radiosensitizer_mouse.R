@@ -176,12 +176,12 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # a: enhancement of the short-term LQ kill, (1 + a C)(alpha D + beta D^2).
     # b: enhancement of the accumulated dose in the long-term inhibition,
     #    gamma D_Acc (1 + b C).
-    e_cmax_rs1_radkill <- 0.65; label("Rs1 enhancement of the LQ radiation kill, a_Rs1 (mL/ug)") # Table 4: a_Rs1 = 0.65 (RSE 13%)
-    e_cmax_rs2_radkill <- 0.2; label("Rs2 enhancement of the LQ radiation kill, a_Rs2 (mL/ug)") # Table 4: a_Rs2 = 0.2 (RSE 30%)
-    e_cmax_rs3_radkill <- 0.14; label("Rs3 enhancement of the LQ radiation kill, a_Rs3 (mL/ug)") # Table 4: a_Rs3 = 0.14 (RSE 32%)
-    e_cmax_rs1_raddose <- 0.26; label("Rs1 enhancement of the accumulated radiation dose, b_Rs1 (mL/ug)") # Table 4: b_Rs1 = 0.26 (RSE 31%)
-    e_cmax_rs2_raddose <- 0.4; label("Rs2 enhancement of the accumulated radiation dose, b_Rs2 (mL/ug)") # Table 4: b_Rs2 = 0.4 (RSE 34%)
-    e_cmax_rs3_raddose <- 0.16; label("Rs3 enhancement of the accumulated radiation dose, b_Rs3 (mL/ug)") # Table 4: b_Rs3 = 0.16 (RSE 40%)
+    cov_cmax_rs1_radkill <- 0.65; label("Rs1 enhancement of the LQ radiation kill, a_Rs1 (mL/ug)") # Table 4: a_Rs1 = 0.65 (RSE 13%)
+    cov_cmax_rs2_radkill <- 0.2; label("Rs2 enhancement of the LQ radiation kill, a_Rs2 (mL/ug)") # Table 4: a_Rs2 = 0.2 (RSE 30%)
+    cov_cmax_rs3_radkill <- 0.14; label("Rs3 enhancement of the LQ radiation kill, a_Rs3 (mL/ug)") # Table 4: a_Rs3 = 0.14 (RSE 32%)
+    cov_cmax_rs1_raddose <- 0.26; label("Rs1 enhancement of the accumulated radiation dose, b_Rs1 (mL/ug)") # Table 4: b_Rs1 = 0.26 (RSE 31%)
+    cov_cmax_rs2_raddose <- 0.4; label("Rs2 enhancement of the accumulated radiation dose, b_Rs2 (mL/ug)") # Table 4: b_Rs2 = 0.4 (RSE 34%)
+    cov_cmax_rs3_raddose <- 0.16; label("Rs3 enhancement of the accumulated radiation dose, b_Rs3 (mL/ug)") # Table 4: b_Rs3 = 0.16 (RSE 40%)
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. for TSE-curve exploration).
@@ -219,10 +219,10 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # 3. Radiosensitizer enhancement factors at the time of irradiation. Each
     # treatment group receives at most one radiosensitizer, so at most one Cmax
     # covariate is non-zero and the factors reduce to (1 + a C) and (1 + b C).
-    killEnh <- 1 + e_cmax_rs1_radkill * CMAX_RS1 + e_cmax_rs2_radkill * CMAX_RS2 +
-      e_cmax_rs3_radkill * CMAX_RS3
-    doseEnh <- 1 + e_cmax_rs1_raddose * CMAX_RS1 + e_cmax_rs2_raddose * CMAX_RS2 +
-      e_cmax_rs3_raddose * CMAX_RS3
+    killEnh <- 1 + cov_cmax_rs1_radkill * CMAX_RS1 + cov_cmax_rs2_radkill * CMAX_RS2 +
+      cov_cmax_rs3_radkill * CMAX_RS3
+    doseEnh <- 1 + cov_cmax_rs1_raddose * CMAX_RS1 + cov_cmax_rs2_raddose * CMAX_RS2 +
+      cov_cmax_rs3_raddose * CMAX_RS3
 
     # 4. Instantaneous radiation effects at each fraction (Eqs. 4, 5, 9, 10).
     # Each fraction is a unit bolus (amt = 1) into rad_depot, which decays at

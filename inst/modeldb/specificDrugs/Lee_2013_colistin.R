@@ -23,7 +23,7 @@ Lee_2013_colistin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation from age, body weight, and serum creatinine, expressed in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 128 mL/min (cohort median, Lee 2013 Table 1; range 22.6-309 mL/min). The CRCL effect enters the relative fraction of CMS converted to colistin: RFM = 1 - theta4 * (CRCL/128); the apparent CL and Vc of colistin are then divided by RFM (effective CL = (CL/fm*) / RFM; effective Vc = (Vc/fm*) / RFM).",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation from age, body weight, and serum creatinine, expressed in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 128 mL/min (cohort median, Lee 2013 Table 1; range 22.6-309 mL/min). The CRCL effect enters the relative fraction of CMS converted to colistin: RFM = 1 - theta4 * (CRCL/128); the apparent CL and Vc of colistin are then divided by RFM (effective CL = (CL/fm*) / RFM; effective Vc = (Vc/fm*) / RFM).",
       source_name = "CLCR"
     ),
     DIS_EDEMA = list(
@@ -31,7 +31,7 @@ Lee_2013_colistin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no clinical edema)",
-      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per inst/references/covariate-columns.md (DIS_EDEMA entry added alongside the Lee 2013 model; the canonical name was chosen by the maintainers). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
+      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per data-raw/registers/covariates/ (DIS_EDEMA entry added alongside the Lee 2013 model; the canonical name was chosen by the maintainers). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
       source_name = "EDEMA"
     )
   )
@@ -72,14 +72,14 @@ Lee_2013_colistin <- function() {
     lka <- log(0.796); label("CMS->colistin turnover rate TR (non-edema) (1/h)")  # Lee 2013 Table 2: TR (theta3) = 0.796 1/h for non-edematous
 
     # Covariate effects -- Lee 2013 Table 2.
-    # e_dis_edema_ka is an additive linear deviation on TR (theta5):
-    #   TR = exp(lka) - e_dis_edema_ka * DIS_EDEMA
-    # e_crcl_cl_vc is the slope of (1 - RFM) per (CRCL/128) (theta4); the same
+    # cov_dis_edema_ka is an additive linear deviation on TR (theta5):
+    #   TR = exp(lka) - cov_dis_edema_ka * DIS_EDEMA
+    # cov_crcl_cl_vc is the slope of (1 - RFM) per (CRCL/128) (theta4); the same
     # numeric value enters both CL and Vc divisively via 1/RFM:
-    #   RFM = 1 - e_crcl_cl_vc * (CRCL/128)
+    #   RFM = 1 - cov_crcl_cl_vc * (CRCL/128)
     #   effective CL = (CL/fm*) / RFM, effective Vc = (Vc/fm*) / RFM
-    e_dis_edema_ka <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
-    e_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128) (unitless)")        # Lee 2013 Table 2: theta4 = 0.213
+    cov_dis_edema_ka <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
+    cov_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128) (unitless)")        # Lee 2013 Table 2: theta4 = 0.213
 
     # Inter-individual variability (Lee 2013 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas (Pij = theta_j * exp(eta_ij)
@@ -99,7 +99,7 @@ Lee_2013_colistin <- function() {
     # RFM = 1 - theta4 * (CRCL / 128); at the cohort median CRCL = 128 mL/min,
     # RFM = 0.787; at CRCL = 0 (anephric), RFM = 1; at CRCL = 309 mL/min (cohort
     # max), RFM ~= 0.485. RFM stays positive across the observed CRCL range.
-    rfm <- 1 - e_crcl_cl_vc * (CRCL / 128)
+    rfm <- 1 - cov_crcl_cl_vc * (CRCL / 128)
 
     # 2. Individual PK parameters.
     # CL and Vc are scaled inversely by RFM so the effective CL = (CL/fm*) / RFM
@@ -108,7 +108,7 @@ Lee_2013_colistin <- function() {
     # IIV is applied multiplicatively (Pij = theta_j * exp(eta_ij)).
     cl <- exp(lcl + etalcl) / rfm
     vc <- exp(lvc + etalvc) / rfm
-    ka <- (exp(lka) - e_dis_edema_ka * DIS_EDEMA) * exp(etalka)
+    ka <- (exp(lka) - cov_dis_edema_ka * DIS_EDEMA) * exp(etalka)
 
     kel <- cl / vc
 

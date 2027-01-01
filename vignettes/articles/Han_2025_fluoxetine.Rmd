@@ -83,7 +83,7 @@ text.
 | `fm` (fraction metabolised) | 1, **fixed** | Table 4 row "FM (fixed)" |
 | `lcl_norfluox` (norfluoxetine CLM/F) | 3.24 L/h (RSE 20%) | Table 4 row "CL/F, L/h", Norfluoxetine block; bootstrap median 3.06 [1.77-4.53]; also Sect. 3.5 text |
 | `lvc_norfluox` (norfluoxetine VM/F) | 1.52 L (RSE 57%) | Table 4 row "V/F, L", Norfluoxetine block; bootstrap median 1.17 [0.67-1.98]; also Sect. 3.5 text |
-| `e_sex_cl` (male effect on CLP/F) | 0.165 (16.50%, RSE 44%) | Table 4 row "Sex effects on CL/F, %" and footnote 1: `CL/F,males = CL/F,females x (1 + 0.165)`, Females = 0, Males = 1 |
+| `cov_sex_cl` (male effect on CLP/F) | 0.165 (16.50%, RSE 44%) | Table 4 row "Sex effects on CL/F, %" and footnote 1: `CL/F,males = CL/F,females x (1 + 0.165)`, Females = 0, Males = 1 |
 | `etalcl` | CV 31.6% -> omega^2 = log(1 + 0.316^2) = 0.0951793 | Table 4 row "IIV CL/F, %", Fluoxetine block (RSE 27%, eta-shrinkage 10%); exponential IIV per Sect. 2.5 |
 | `etalcl_norfluox` | CV 20.9% -> omega^2 = log(1 + 0.209^2) = 0.0427539 | Table 4 row "IIV CL/F, %", Norfluoxetine block (RSE 41%, eta-shrinkage 48%) |
 | `propSd` | 0.341 | Table 4 row "Prop.err.sd, %", Fluoxetine block (34.1%, RSE 12%) |
@@ -664,7 +664,7 @@ nca |>
 * **Sex stored under the canonical `SEXF`.** Han 2025 encodes sex as a male
   indicator with female as the reference (Table 4 footnote 1). The canonical
   covariate column is `SEXF` (1 = female), so the effect is applied as
-  `(1 + e_sex_cl * (1 - SEXF))`, which preserves the published female-reference
+  `(1 + cov_sex_cl * (1 - SEXF))`, which preserves the published female-reference
   `CL/F = 2.91 L/h` and the published +16.5% male increment verbatim. This
   matches the construction already used by `Bajaj_2017_nivolumab.R`,
   `Wada_2023_sparsentan.R` and `Li_2012_clozapine.R`.

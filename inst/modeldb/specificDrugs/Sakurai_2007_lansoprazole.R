@@ -72,8 +72,8 @@ Sakurai_2007_lansoprazole <- function() {
     lq  <- log(0.0882) ; label("Inter-compartmental clearance per kg Q/WT (L/h/kg)")                            # Sakurai 2007 Table 1 theta6 = 0.0882 L/h/kg (95% CI 0.0838-0.0926)
 
     # CYP2C19 covariate effects on CL (multiplicative factors; homoEM = 1.0)
-    e_cyp2c19_im_cl <- 0.612 ; label("CYP2C19 IM (heteroEM) multiplicative factor on CL (unitless)")            # Sakurai 2007 Table 1 theta3 = 0.612 (heteroEM/homoEM CL ratio; 95% CI 0.548-0.676)
-    e_cyp2c19_pm_cl <- 0.212 ; label("CYP2C19 PM multiplicative factor on CL (unitless)")                       # Sakurai 2007 Table 1 theta4 = 0.212 (PM/homoEM CL ratio; 95% CI 0.178-0.246)
+    cov_cyp2c19_im_cl <- 0.612 ; label("CYP2C19 IM (heteroEM) multiplicative factor on CL (unitless)")            # Sakurai 2007 Table 1 theta3 = 0.612 (heteroEM/homoEM CL ratio; 95% CI 0.548-0.676)
+    cov_cyp2c19_pm_cl <- 0.212 ; label("CYP2C19 PM multiplicative factor on CL (unitless)")                       # Sakurai 2007 Table 1 theta4 = 0.212 (PM/homoEM CL ratio; 95% CI 0.178-0.246)
 
     # IIV (log-normal); variance = (Table 1 omega)^2
     # omega_V1 = 0.149 (95% CI 0.126-0.169) -> variance 0.022201
@@ -99,8 +99,8 @@ Sakurai_2007_lansoprazole <- function() {
     # heteroEM; CYP2C19_PM = 1 for PM; both = 0 for homoEM reference), the
     # power-of-binary-indicator form theta^IND is 1 when IND = 0 and theta when
     # IND = 1, reproducing the paper's per-subject parameter selection.
-    f_cyp2c19 <- (e_cyp2c19_im_cl ^ CYP2C19_IM) *
-                 (e_cyp2c19_pm_cl ^ CYP2C19_PM)
+    f_cyp2c19 <- (cov_cyp2c19_im_cl ^ CYP2C19_IM) *
+                 (cov_cyp2c19_pm_cl ^ CYP2C19_PM)
 
     # Individual parameters (per-kg scaled by WT; CYP2C19 effect on CL only).
     vc <- exp(lvc + etalvc) * WT

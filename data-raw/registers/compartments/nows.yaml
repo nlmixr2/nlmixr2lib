@@ -38,7 +38,7 @@ source_aliases:
   from: header
 example_models: EudyByrne_2021_buprenorphine.R
 notes: Companion paper-specific parameters `nowsmax` (unitless score baseline at PNA
-  = 0) and `nowsm` (natural NAS decay rate, 1/day) live in `parameter-names.md`. Holds
+  = 0) and `nowsm` (natural NAS decay rate, 1/day) live in `data-raw/registers/parameters/`. Holds
   a NAS severity score (unitless integer scale, typically 0-40), not a drug concentration;
   the paired drug driver is buprenorphine plasma concentration supplied via the covariate
   `CP_BUPRENORPHINE_NGML`.

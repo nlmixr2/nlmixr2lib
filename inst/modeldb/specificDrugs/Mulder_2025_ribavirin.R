@@ -111,7 +111,7 @@ Mulder_2025_ribavirin <- function() {
         "1.32 (estimated, RSE 14%); the effect is centred on (and",
         "capped at) an estimated threshold of 57 mL/min/1.73 m^2 above",
         "which CL is held at its typical value. Renamed from source",
-        "column eGFR to the canonical CRCL per covariate-columns.md",
+        "column eGFR to the canonical CRCL per data-raw/registers/covariates/",
         "(MDRD eGFR is a registered CRCL alias)."
       ),
       source_name = "eGFR"
@@ -145,7 +145,7 @@ Mulder_2025_ribavirin <- function() {
         "HEV_VLOAD / rho so all viral compartments start at baseline",
         "steady state. Cohort median 1.886e6 IU/mL (Mulder 2025 Table",
         "1; range 527-1.68e8). Renamed from source column VLBASE to",
-        "the canonical HEV_VLOAD per covariate-columns.md."
+        "the canonical HEV_VLOAD per data-raw/registers/covariates/."
       ),
       source_name = "VLBASE"
     )
@@ -216,7 +216,7 @@ Mulder_2025_ribavirin <- function() {
     # the very low RSE makes the value effectively deterministic; the
     # discrepancy with the wide bootstrap CI is documented in the
     # validation vignette Errata.
-    e_crcl_cl  <- 1.32;        label("Power exponent of capped CRCL on CL (unitless)")  # Table 2 row 'eGFR on Cl': 1.32 (RSE 14%, bootstrap median 1.22, 95% CI 0.89-1.7)
+    cov_crcl_cl  <- 1.32;        label("Power exponent of capped CRCL on CL (unitless)")  # Table 2 row 'eGFR on Cl': 1.32 (RSE 14%, bootstrap median 1.22, 95% CI 0.89-1.7)
     crcl_ref   <- fixed(57);   label("CRCL reference / capping threshold (mL/min/1.73 m^2)")  # Table 2 row 'Cut-off value on kidney function (mL/min)': 57 (RSE 0.1%, bootstrap median 57.4)
 
     # Body-weight allometric exponents and female sex factor on Vp:
@@ -224,9 +224,9 @@ Mulder_2025_ribavirin <- function() {
     # 79 kg per Wu 2015 Table 2 (Vc/F = 756 * (WT/79)^1.29; Mulder
     # 2025 uses a slightly different fixed Vc point estimate of 769
     # but the same covariate equation form).
-    e_wt_vc    <- fixed(1.29);   label("Allometric exponent of WT on Vc (unitless)")   # Table 2 row 'WGT on V2': 1.29 (fixed) - Wu 2015
-    e_wt_vp    <- fixed(0.725);  label("Allometric exponent of WT on Vp (unitless)")   # Table 2 row 'WGT on V3': 0.725 (fixed) - Wu 2015
-    e_sexf_vp  <- fixed(0.732);  label("Female (SEXF = 1) multiplicative factor on Vp (unitless)")  # Table 2 row 'Sex on V3': 0.732 (fixed) - Wu 2015 form 0.732^SEX with SEX = 1 for female
+    cov_wt_vc    <- fixed(1.29);   label("Allometric exponent of WT on Vc (unitless)")   # Table 2 row 'WGT on V2': 1.29 (fixed) - Wu 2015
+    cov_wt_vp    <- fixed(0.725);  label("Allometric exponent of WT on Vp (unitless)")   # Table 2 row 'WGT on V3': 0.725 (fixed) - Wu 2015
+    cov_sexf_vp  <- fixed(0.732);  label("Female (SEXF = 1) multiplicative factor on Vp (unitless)")  # Table 2 row 'Sex on V3': 0.732 (fixed) - Wu 2015 form 0.732^SEX with SEX = 1 for female
 
     # IIV on CL only (Mulder 2025 Table 2 "IIV CL (%CV)" = 50.5%).
     # Variance on the log-CL eta: omega^2 = log(CV^2 + 1).
@@ -307,9 +307,9 @@ Mulder_2025_ribavirin <- function() {
     #    Vp and the female factor on Vp are inherited verbatim.
     # ================================================================
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * crcl_eff^e_crcl_cl
-    vc <- exp(lvc) * (WT / 79)^e_wt_vc
-    vp <- exp(lvp) * (WT / 79)^e_wt_vp * e_sexf_vp^SEXF
+    cl <- exp(lcl + etalcl) * crcl_eff^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 79)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 79)^cov_wt_vp * cov_sexf_vp^SEXF
     q  <- exp(lq)
 
     kel <- cl / vc

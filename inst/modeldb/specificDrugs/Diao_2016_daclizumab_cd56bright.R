@@ -87,10 +87,10 @@ Diao_2016_daclizumab_cd56bright <- function() {
     lfdepot  <- log(0.84);       label("SC bioavailability for 100-300 mg doses (fraction)") # Othman 2014 Table 2
     ltlag    <- log(2 / 24);     label("Absorption lag time for SC doses; 2 h (day)")     # Othman 2014 Table 2
 
-    e_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)") # Othman 2014 Table 2
-    e_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
+    cov_wt_cl_q <- 0.54; label("Allometric exponent on CL and Q (unitless)") # Othman 2014 Table 2
+    cov_wt_vc_vp <- 0.64; label("Allometric exponent on Vc and Vp (unitless)") # Othman 2014 Table 2
 
-    e_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
+    cov_dose_50mg_f <- -0.32143; label("Relative change in F for 50 mg SC vs 100-300 mg SC (fraction)") # Othman 2014 Table 2
 
     # Othman 2014 Table 2 (ka 58% CV, cl 27% CV, corr -0.72): ka -> omega^2 = log(1 + 0.58^2) = 0.28998;
     # cl -> omega^2 = log(1 + 0.27^2) = 0.07037; cov = -0.72 * sqrt(0.28998 * 0.07037) = -0.10285.
@@ -133,10 +133,10 @@ Diao_2016_daclizumab_cd56bright <- function() {
     # 1. Individual PK parameters (Othman 2014 PK backbone).
     # ------------------------------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -150,7 +150,7 @@ Diao_2016_daclizumab_cd56bright <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     alag(depot) <- exp(ltlag)
-    f(depot)    <- exp(lfdepot) * (1 + e_dose_50mg_f * DOSE_50MG)
+    f(depot)    <- exp(lfdepot) * (1 + cov_dose_50mg_f * DOSE_50MG)
 
     Cc <- central / vc
 

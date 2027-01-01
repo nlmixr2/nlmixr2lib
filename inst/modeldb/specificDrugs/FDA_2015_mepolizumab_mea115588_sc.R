@@ -122,12 +122,12 @@ FDA_2015_mepolizumab_mea115588_sc <- function() {
     lk21 <- fixed(log(0.283)); label("Peripheral-to-central transfer rate constant K32, from Study MEA114092 IV (1/day)")  # Table 2 'K32 [Day-1]' 0.283 FIX (Theta -4.44 FIX [hr-1])
 
     # Allometric body-weight exponents (fixed in NONMEM)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 'CL/F~WT' 0.75 FIX
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V2/F (unitless)") # Table 2 'V2/F~WT' 1.0 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 'CL/F~WT' 0.75 FIX
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V2/F (unitless)") # Table 2 'V2/F~WT' 1.0 FIX
 
     # Covariate power exponents on CL/F (ALB fixed to IV model estimate; CRCL estimated)
-    e_alb_cl  <- fixed(-0.733); label("Power exponent of serum albumin on CL/F, from Study MEA115588 IV (unitless)") # Table 2 'CL/F~ALB' Theta Estimate -0.733 FIX (exp(theta) 0.480 FIX)
-    e_crcl_cl <- 0.164;         label("Power exponent of creatinine clearance on CL/F (unitless)")                   # Table 2 'CL/F~CRCL' Theta Estimate 0.164 (SE 0.0733, %RSE 44.7; exp(theta) 1.18, 95% CI 1.02-1.36)
+    cov_alb_cl  <- fixed(-0.733); label("Power exponent of serum albumin on CL/F, from Study MEA115588 IV (unitless)") # Table 2 'CL/F~ALB' Theta Estimate -0.733 FIX (exp(theta) 0.480 FIX)
+    cov_crcl_cl <- 0.164;         label("Power exponent of creatinine clearance on CL/F (unitless)")                   # Table 2 'CL/F~CRCL' Theta Estimate 0.164 (SE 0.0733, %RSE 44.7; exp(theta) 1.18, 95% CI 1.02-1.36)
 
     # Inter-individual variability (only omega^2_{CL/F} estimated in final model MEA588SC061.res)
     etalcl ~ 0.0825 # Table 2 'omega^2_{CL/F}' 0.0825 (SE 0.00102, %RSE 12.4, 95% CI 0.0625-0.102, CV 28.7%)
@@ -138,8 +138,8 @@ FDA_2015_mepolizumab_mea115588_sc <- function() {
 
   model({
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 45)^e_alb_cl * (CRCL / 102)^e_crcl_cl
-    vc  <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 45)^cov_alb_cl * (CRCL / 102)^cov_crcl_cl
+    vc  <- exp(lvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- cl / vc

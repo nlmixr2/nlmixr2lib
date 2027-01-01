@@ -21,6 +21,8 @@ example_models:
 - Yamamoto_2017b_phenytoin_rat.R
 - Yamamoto_2017b_quinidine_rat.R
 - Yamamoto_2017b_risperidone_rat.R
+- Mullauer_2012_verapamil_rat.R
+- Mullauer_2012_verapamil_human.R
 notes: 'Scope: specific because the only source is the Syvanen 2011 rat PET BBB-transport
   paper and the canonical column meaning is intrinsically tied to the experimental
   P-gp blockade design rather than a general clinical-coadministration indicator.

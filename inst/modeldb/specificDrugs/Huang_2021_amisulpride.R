@@ -83,7 +83,7 @@ Huang_2021_amisulpride <- function() {
     lcl <- log(61.1); label("Apparent clearance CL/F at age 32 years (L/h)")  # Huang 2021 Table 2: CL/F = 61.1 L/h (RSE 4%); bootstrap median 60.8 [49.9-65.3]
     lvc <- log(1720); label("Apparent volume of distribution V/F (L)")  # Huang 2021 Table 2: V/F = 1720 L (RSE 21%); bootstrap median 1621.9 [104.0-2118.0]
 
-    e_age_cl <- -0.624; label("Power exponent of age on CL/F, centred at 32 years (unitless)")  # Huang 2021 Table 2: theta CL-AGE = -0.624 (RSE 10%); bootstrap median -0.617 [-0.8 to -0.4]
+    cov_age_cl <- -0.624; label("Power exponent of age on CL/F, centred at 32 years (unitless)")  # Huang 2021 Table 2: theta CL-AGE = -0.624 (RSE 10%); bootstrap median -0.617 [-0.8 to -0.4]
 
     # IIV is exponential (Methods Eq. 1). Table 2 prints IIV as CV% with no
     # stated definition, so omega^2 = log(1 + CV^2). The Ka IIV is printed as
@@ -97,7 +97,7 @@ Huang_2021_amisulpride <- function() {
   model({
     # Huang 2021 Table 2 footnote: CL = 61.1 * (AGE/32)^-0.624; V/F = 1720; Ka = 0.18 (Eqs. 6-7)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (AGE / 32)^e_age_cl
+    cl <- exp(lcl + etalcl) * (AGE / 32)^cov_age_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

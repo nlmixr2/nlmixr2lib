@@ -5,7 +5,7 @@ type: paper-named-param
 role: 'The two first-order rate constants (1 / time) of a hypothetical placebo "kinetic"
   system: `kon_placebo` moves a dimensionless dummy dose out of `depot_placebo` into
   `central_placebo`, and `koff_placebo` removes it from `central_placebo` (see the
-  `depot_placebo` / `central_placebo` pair in `compartment-names.md`). Together they
+  `depot_placebo` / `central_placebo` pair in `data-raw/registers/compartments/`). Together they
   set the time-course -- onset, peak and washout -- of the placebo term of the effect
   model, whose magnitude is set separately by `slope_placebo`. Strictly positive,
   so `ini()` normally carries the log-transformed `lkon_placebo` / `lkoff_placebo`

@@ -149,7 +149,7 @@ The paper's bulk tissue store `T` maps onto the nlmixr2lib canonical
 lumped-remainder compartment `other` rather than a compartment literally named
 `tissue`: the role is defined by the lumping, and the paper never resolves
 muscle from liver from generic soft tissue. `implant_zone` is a new canonical
-registered with this extraction (see `inst/references/compartment-names.md`).
+registered with this extraction (see `data-raw/registers/compartments/`).
 
 ## Units and dimensional analysis
 

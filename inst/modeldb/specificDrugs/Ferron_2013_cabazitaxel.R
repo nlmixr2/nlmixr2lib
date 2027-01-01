@@ -27,7 +27,7 @@ Ferron_2013_cabazitaxel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (all other tumor types: prostate, gastrointestinal, other)",
-      notes = "Multiplicative reduction on CL for breast-cancer patients (Ferron 2013 Equation 9: CL = 48.5 * BSA/1.84 * (1 - 0.543 * TT1)). Source column TT1 is renamed to canonical TUMTP_BREAST per inst/references/covariate-columns.md. The breast-cancer effect is confounded with study (34 of 37 breast-cancer patients came from a single Phase II study, ARD6191); see vignette Assumptions and deviations.",
+      notes = "Multiplicative reduction on CL for breast-cancer patients (Ferron 2013 Equation 9: CL = 48.5 * BSA/1.84 * (1 - 0.543 * TT1)). Source column TT1 is renamed to canonical TUMTP_BREAST per data-raw/registers/covariates/. The breast-cancer effect is confounded with study (34 of 37 breast-cancer patients came from a single Phase II study, ARD6191); see vignette Assumptions and deviations.",
       source_name = "TT1"
     )
   )
@@ -72,7 +72,7 @@ Ferron_2013_cabazitaxel <- function() {
     # (Ferron 2013 Table 4, theta7); the authors note this finding is
     # confounded with study because 34 of 37 breast-cancer patients came
     # from the single Phase II study ARD6191 (Discussion).
-    e_tumtp_bc_cl <- 0.543; label("Fractional reduction in CL for breast-cancer patients (unitless)") # Ferron 2013 Table 4, theta7; Eq. 9
+    cov_tumtp_bc_cl <- 0.543; label("Fractional reduction in CL for breast-cancer patients (unitless)") # Ferron 2013 Table 4, theta7; Eq. 9
 
     # IIV (log-normal) on CL, V1, K12, K13, K31 (no IIV on K21).
     # Convert CV% from Table 4 to log-scale variance via omega^2 = log(1 + CV^2).
@@ -87,7 +87,7 @@ Ferron_2013_cabazitaxel <- function() {
   })
   model({
     # Individual PK parameters (Ferron 2013 Eq. 9 for CL covariate effect)
-    cl  <- exp(lcl + etalcl) * (BSA / 1.84) * (1 - e_tumtp_bc_cl * TUMTP_BREAST)
+    cl  <- exp(lcl + etalcl) * (BSA / 1.84) * (1 - cov_tumtp_bc_cl * TUMTP_BREAST)
     vc  <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)

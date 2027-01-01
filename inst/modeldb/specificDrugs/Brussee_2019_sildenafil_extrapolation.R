@@ -105,8 +105,8 @@ Brussee_2019_sildenafil_extrapolation <- function() {
     lvc <- log(590); label("Apparent volume of distribution at 28 kg (L)")            # Table III (Extrapolation model): (V/F)_28kg = 590 L (RSE 29%)
 
     # Body-weight power exponents (Table III, Extrapolation model)
-    e_wt_cl <- fixed(0.874); label("Body weight power exponent on CL/F, transferred from midazolam (unitless)") # Table III (Extrapolation model): k1 = 0.874 fix (from midazolam model, Table II & Eq. 5)
-    e_wt_vc <- 3.18; label("Body weight power exponent on V/F (unitless)")            # Table III (Extrapolation model): k2 = 3.18 (RSE 10%)
+    cov_wt_cl <- fixed(0.874); label("Body weight power exponent on CL/F, transferred from midazolam (unitless)") # Table III (Extrapolation model): k1 = 0.874 fix (from midazolam model, Table II & Eq. 5)
+    cov_wt_vc <- 3.18; label("Body weight power exponent on V/F (unitless)")            # Table III (Extrapolation model): k2 = 3.18 (RSE 10%)
 
     # Interindividual variability (Table III, Extrapolation model, variance omega^2)
     etalcl ~ 0.510  # Table III (Extrapolation model): 'omega^2 CL/F' = 0.510 (RSE 13%)
@@ -122,8 +122,8 @@ Brussee_2019_sildenafil_extrapolation <- function() {
 
     # Individual PK parameters (Eq. 1, Eq. 5, Table III Extrapolation model)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^e_wt_cl
-    vc <- exp(lvc) * (WT / wt_ref_vc)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^cov_wt_cl
+    vc <- exp(lvc) * (WT / wt_ref_vc)^cov_wt_vc
 
     # Micro-constant
     kel <- cl / vc

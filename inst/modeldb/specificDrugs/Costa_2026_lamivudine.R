@@ -87,9 +87,9 @@ Costa_2026_lamivudine <- function() {
     label("Absolute bioavailability, oral solution (fraction)") # Table 3 'F, solution' = 0.493 (%RSE 3.78)
 
     # Estimated allometric exponents (Results 'Estimation of allometric exponents ... retained').
-    e_wt_cl <- 0.701
+    cov_wt_cl <- 0.701
     label("Power exponent of body weight on CL, reference 18.2 kg (unitless)") # Table 3 'WT effect on CL (exponent)' = 0.701 (%RSE 8.46)
-    e_wt_vc <- 0.818
+    cov_wt_vc <- 0.818
     label("Power exponent of body weight on V, reference 18.2 kg (unitless)") # Table 3 'WT effect on V (exponent)' = 0.818 (%RSE 5.62)
 
     # Sigmoid Emax maturation of CL on postmenstrual age in weeks.
@@ -141,8 +141,8 @@ Costa_2026_lamivudine <- function() {
     fmat <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 
     # Individual parameters; allometric reference 18.2 kg.
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 18.2)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / 18.2)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 18.2)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / 18.2)^cov_wt_vc
     ka <- exp(lka + etalka + iov_ka)
     tlag <- exp(ltlag)
 

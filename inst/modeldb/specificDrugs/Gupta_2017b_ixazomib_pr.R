@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_pr <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 3c: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 3c: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- 2.177; label("Logit of the probability of partial response or better at zero ixazomib exposure (unitless)") # figure-derived: Figure 3c fitted curve with the slope fixed; observed 279/338; quartiles 71/85, 74/84, 65/85, 69/84
-    e_auc_logit <- log(0.995); label("Log-odds of partial response or better per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Clinical Response Analysis: OR 0.995 per 1 ng*h/mL/day (95 percent CI 0.989-1.001, p = 0.0770)
+    cov_auc_logit <- log(0.995); label("Log-odds of partial response or better per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Clinical Response Analysis: OR 0.995 per 1 ng*h/mL/day (95 percent CI 0.989-1.001, p = 0.0770)
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_pr <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_orr_central <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_orr_central <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_orr_central <- expit(logit_orr_central)
 

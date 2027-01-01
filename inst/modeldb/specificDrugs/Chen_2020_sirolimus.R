@@ -165,14 +165,14 @@ Chen_2020_sirolimus <- function() {
     # Allometric exponents are theory-fixed (Methods 'Covariate model':
     # 'the index is the allometric coefficient 0.75 for the CL/F and 1 for
     # the V/F'); no SE is reported for either.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Equation iii; Equation vi
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Methods Equation iii; Equation vii
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Equation iii; Equation vi
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Methods Equation iii; Equation vii
 
     # CYP3A5 effect in the categorical form of Equation v,
     # CL = TV(CL) * (1 - theta * CYP3A5), with theta = -0.999 as printed, so
     # expressers have 1 + 0.999 = 1.999 times the clearance of
     # nonexpressers (Results 'Simulation': ratio 1:1.999).
-    e_cyp3a5_cl <- -0.999; label("Coefficient of CYP3A5 expresser status on CL/F in (1 - theta*CYP3A5_EXPR) (unitless)")  # Table 3: theta CYP3A5 = -0.999 (SE 40.3%); Equation vi
+    cov_cyp3a5_cl <- -0.999; label("Coefficient of CYP3A5 expresser status on CL/F in (1 - theta*CYP3A5_EXPR) (unitless)")  # Table 3: theta CYP3A5 = -0.999 (SE 40.3%); Equation vi
 
     # IIV, exponential (Equation i), on CL/F only. Table 3 row 'omega CL/F'
     # = 0.348. Methods define the variance as omega^2, so the printed omega
@@ -196,8 +196,8 @@ Chen_2020_sirolimus <- function() {
     #   CL/F = 7.55 * (WT/70)^0.75 * (1 - (-0.999) * CYP3A5)
     #   V/F  = 1840 * (WT/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * (1 - e_cyp3a5_cl * CYP3A5_EXPR)
-    vc <- exp(lvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * (1 - cov_cyp3a5_cl * CYP3A5_EXPR)
+    vc <- exp(lvc) * (WT / ref_wt)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -1,0 +1,23 @@
+names:
+- COMBINED_UNIQUE_ACTIVE_LESIONS_RATE
+type: continuous
+scope: general
+units: lesions/year
+description: 'A multiple sclerosis patient''s cumulative number of combined unique
+  active lesions (CUAL: new gadolinium-enhancing T1 lesions plus new or enlarging
+  T2 lesions, without double counting) from baseline to the last MRI, divided by the
+  years to that MRI. Used as a per-subject covariate carrying MRI disease activity
+  into a clinical-endpoint model. Units: lesions/year.'
+source_aliases:
+- alias: CUAL
+  note: '`CUAL` -- Valenzuela 2022 exposure-ARR control stream, `CUAL = CUALN * 365.25
+    / CUALD` (count over days to the last MRI).'
+  from: bullet
+example_models: Valenzuela_2022_ponesimod_arr.R
+notes: 'Reference: continuous; the centring value is read from the model equations.
+  The observed rate of the endpoint modelled by `Valenzuela_2022_ponesimod_cual.R`;
+  for prediction the source paper chains the two models, supplying the expected CUAL
+  rate in place of the observed one. When the count is missing the source control
+  stream switched the effect off, which equals supplying the centring value.'
+gloss: canonical for annualized count of combined unique active MRI lesions
+section: Count / Markov-feedback PD covariates

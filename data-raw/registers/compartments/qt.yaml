@@ -1,0 +1,26 @@
+names:
+- qt
+role: Absolute uncorrected QT interval (ms) -- the electrocardiographic interval from
+  the start of the QRS complex to the end of the T wave, before any heart-rate correction
+  -- as a model PD output. Used as the observation variable in concentration-QT models
+  that carry the heart-rate correction inside the model, e.g. `qt = qtc_baseline * (RR
+  / 1000)^exponent + drug effect`.
+source_aliases:
+- alias: QT
+  note: '`QT`, `uncorrected QT`, `observed QT` -- translate to `qt`.'
+  from: header
+example_models:
+- Zhou_2022_simurosertib_QTcP.R
+- Dubois_2016_moxifloxacin_human.R
+- Dubois_2016_moxifloxacin_monkey.R
+- Dubois_2016_NCE05_human.R
+- Dubois_2016_NCE05_monkey.R
+notes: 'Lowercase bare name, following the absolute ECG / vital-sign PD-output family
+  `hr` / `rr` / `qrs` rather than the mixed-case `QTc` / `QTcF` / `QTcP` family, whose
+  casing is a documented legacy asymmetry. **Distinct from `QTcP` and the other corrected
+  intervals**: a model observing `qt` predicts the raw interval, which still varies
+  with heart rate, so its baseline is a corrected value only after the in-model RR
+  correction is applied. Residual error follows the standard per-output rule (`addSd`
+  for a single-output model, `addSd_qt` when multi-output).'
+gloss: canonical absolute uncorrected QT interval PD state
+section: Paper-specific PD-endpoint output states

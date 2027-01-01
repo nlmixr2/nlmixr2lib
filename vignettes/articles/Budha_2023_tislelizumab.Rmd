@@ -65,7 +65,7 @@ weeks.
 | `TUMTP` (categorical: cHL, GC, NSCLC, …) | split into `TUMTP_HODGKIN_CLASSICAL` and `TUMTP_GASTRIC` indicators; reference = all other tumor types |
 | `TUMSZ` | `TUMSZ` (baseline tumor size, mm) |
 
-See `inst/references/covariate-columns.md` for the canonical register.
+See `data-raw/registers/covariates/` for the canonical register.
 
 ## Virtual population
 

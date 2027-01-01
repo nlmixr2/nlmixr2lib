@@ -234,8 +234,8 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     lcl_trimethoprim <- log(5.07); label("Trimethoprim clearance at 70 kg (L/h)") # Table S7 CL 5.07 L/h; Text S1 THETA(1)
     lvc_trimethoprim <- log(105); label("Trimethoprim volume of distribution at 70 kg (L)") # Table S7 Vd 105 L; Text S1 THETA(2)
     lka_trimethoprim <- log(1.24); label("Trimethoprim absorption rate constant (1/h)") # Table S7 ka 1.24 1/h (Text S1 $THETA 1.23)
-    e_wt_cl_trimethoprim <- 0.822; label("Power exponent of WT/70 on trimethoprim CL (unitless)") # Table S7 'WT on CL' 0.822; Text S1 THETA(5)
-    e_wt_vc_trimethoprim <- 0.532; label("Power exponent of WT/70 on trimethoprim V (unitless)") # Table S7 'WT on Vd' 0.532; Text S1 THETA(4)
+    cov_wt_cl_trimethoprim <- 0.822; label("Power exponent of WT/70 on trimethoprim CL (unitless)") # Table S7 'WT on CL' 0.822; Text S1 THETA(5)
+    cov_wt_vc_trimethoprim <- 0.532; label("Power exponent of WT/70 on trimethoprim V (unitless)") # Table S7 'WT on Vd' 0.532; Text S1 THETA(4)
     fu_trimethoprim <- fixed(0.51); label("Trimethoprim fraction unbound in plasma (unitless)") # Table S6 f_u,p 0.51
     mw_trimethoprim <- fixed(290.32); label("Trimethoprim molecular weight (g/mol)") # Drug_info_S.mat 'Mr' 290.32
     ic50_oat2_trimethoprim <- fixed(1000); label("Trimethoprim IC50 on OAT2 (uM)") # Table S8 1000 (no inhibition observed; set to 1000 uM)
@@ -364,8 +364,8 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Inhibitor PK ---
-    cl_trimethoprim <- exp(lcl_trimethoprim + etalcl_trimethoprim) * (WT / 70)^e_wt_cl_trimethoprim
-    vc_trimethoprim <- exp(lvc_trimethoprim + etalvc_trimethoprim) * (WT / 70)^e_wt_vc_trimethoprim
+    cl_trimethoprim <- exp(lcl_trimethoprim + etalcl_trimethoprim) * (WT / 70)^cov_wt_cl_trimethoprim
+    vc_trimethoprim <- exp(lvc_trimethoprim + etalvc_trimethoprim) * (WT / 70)^cov_wt_vc_trimethoprim
     ka_trimethoprim <- exp(lka_trimethoprim + etalka_trimethoprim)
     cl_cimetidine <- exp(lcl_cimetidine)
     vc_cimetidine <- exp(lvc_cimetidine)

@@ -352,7 +352,7 @@ Tetschke 2018 Table 1 exactly.
   hemoglobin mass (grams) measured by the optimised CO-rebreathing method
   (Schmidt 2005). It is distinct from the existing `HGB` (mass concentration
   in g/L or g/dL) and `HCT` (volume fraction) -- see
-  `inst/references/covariate-columns.md`.
+  `data-raw/registers/covariates/`.
 * **No residual error model.** Tetschke 2018 reports an additive residual
   error model was used in NONMEM but does not publish the additive SD. The
   packaged model therefore omits residual error and is intended for

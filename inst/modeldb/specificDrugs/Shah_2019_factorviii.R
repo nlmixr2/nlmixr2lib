@@ -27,7 +27,7 @@ Shah_2019_factorviii <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (rFVIIIFc)",
-      notes = "Time-varying within subject in the crossover design: set it on every dose and observation record of each treatment period. BAY 94-9027 multiplies CL by (1 + e_form_fviii_damoctocog_cl * exp(etae_form_fviii_damoctocog_cl)) (Shah 2019 Table 3 footnote b) and has no peripheral distribution (Q applies only to rFVIIIFc, Table 3 footnote a). In this model the reference product is rFVIIIFc, not a standard-half-life FVIII. Because the CL ratio is 1 - 0.21 * exp(eta), it is non-positive for eta > log(1/0.21), about 4 in 10,000 simulated BAY 94-9027 patients; screen large simulations for non-positive cl.",
+      notes = "Time-varying within subject in the crossover design: set it on every dose and observation record of each treatment period. BAY 94-9027 multiplies CL by (1 + cov_form_fviii_damoctocog_cl * exp(etacov_form_fviii_damoctocog_cl)) (Shah 2019 Table 3 footnote b) and has no peripheral distribution (Q applies only to rFVIIIFc, Table 3 footnote a). In this model the reference product is rFVIIIFc, not a standard-half-life FVIII. Because the CL ratio is 1 - 0.21 * exp(eta), it is non-positive for eta > log(1/0.21), about 4 in 10,000 simulated BAY 94-9027 patients; screen large simulations for non-positive cl.",
       source_name = "product"
     )
   )
@@ -79,11 +79,11 @@ Shah_2019_factorviii <- function() {
     lvp <- log(6.02); label("Peripheral volume of distribution, rFVIIIFc only (dL)") # Table 3 'Vp of distribution (dL)' = 6.02 (RSE 14.5%); footnote a
 
     # Power exponents of LBW, centred on an assumed 50 kg (see covariateData).
-    e_lbm_cl <- 1.03; label("Power exponent of LBW on CL (unitless)") # Table 3 'Effect of LBW on CL' = 1.03 (RSE 32.9%)
-    e_lbm_vc <- 1.10; label("Power exponent of LBW on Vc (unitless)") # Table 3 'Effect of LBW on Vc of distribution' = 1.10 (RSE 15.5%)
+    cov_lbm_cl <- 1.03; label("Power exponent of LBW on CL (unitless)") # Table 3 'Effect of LBW on CL' = 1.03 (RSE 32.9%)
+    cov_lbm_vc <- 1.10; label("Power exponent of LBW on Vc (unitless)") # Table 3 'Effect of LBW on Vc of distribution' = 1.10 (RSE 15.5%)
 
     # CL(BAY 94-9027) = CL(rFVIIIFc) * (1 + relative reduction) (Table 3 footnote b).
-    e_form_fviii_damoctocog_cl <- -0.21; label("Relative change in CL for BAY 94-9027 vs rFVIIIFc (fraction)") # Table 3 'Relative reduction of CL for BAY 94-9027 compared with rFVIIIFc' = -0.21 (RSE 14.0%)
+    cov_form_fviii_damoctocog_cl <- -0.21; label("Relative change in CL for BAY 94-9027 vs rFVIIIFc (fraction)") # Table 3 'Relative reduction of CL for BAY 94-9027 compared with rFVIIIFc' = -0.21 (RSE 14.0%)
 
     # IIV. Table 3 prints each variance to two decimals with a %CV beside it;
     # the %CV equals sqrt(variance), the convention its proportional residual
@@ -91,7 +91,7 @@ Shah_2019_factorviii <- function() {
     # %CVs, which carry three significant figures.
     etalcl ~ 0.1109 # Table 3 'Inter-individual variability in CL' = 0.11 (33.3 %CV); 0.333^2 = 0.1109
     etalvc ~ 0.01232 # Table 3 'Inter-individual variability in Vc of distribution' = 0.01 (11.1 %CV); 0.111^2 = 0.01232
-    etae_form_fviii_damoctocog_cl ~ 0.2153 # Table 3 'Inter-individual variability in change in CL for BAY 94-9027 compared with rFVIIIFc' = 0.20 (46.4 %CV); 0.464^2 = 0.2153
+    etacov_form_fviii_damoctocog_cl ~ 0.2153 # Table 3 'Inter-individual variability in change in CL for BAY 94-9027 compared with rFVIIIFc' = 0.20 (46.4 %CV); 0.464^2 = 0.2153
 
     # Combined residual error; Table 3 reports both components as variances.
     addSd <- sqrt(0.296); label("Additive residual error SD (IU/dL)") # Table 3 'Residual error, additive component (variance)' = 0.296 (RSE 18.2%); sqrt = 0.544
@@ -103,9 +103,9 @@ Shah_2019_factorviii <- function() {
     # slowly than rFVIIIFc ('all patients ... had a lower CL for BAY 94-9027
     # compared with rFVIIIFc, the magnitude varied considerably between the
     # subjects (%CV, 46%)', Results).
-    red_cl <- e_form_fviii_damoctocog_cl * exp(etae_form_fviii_damoctocog_cl)
-    cl <- exp(lcl + etalcl) * (LBM / 50)^e_lbm_cl * (1 + red_cl * FORM_FVIII_DAMOCTOCOG)
-    vc <- exp(lvc + etalvc) * (LBM / 50)^e_lbm_vc
+    red_cl <- cov_form_fviii_damoctocog_cl * exp(etacov_form_fviii_damoctocog_cl)
+    cl <- exp(lcl + etalcl) * (LBM / 50)^cov_lbm_cl * (1 + red_cl * FORM_FVIII_DAMOCTOCOG)
+    vc <- exp(lvc + etalvc) * (LBM / 50)^cov_lbm_vc
 
     # No peripheral compartment could be identified for BAY 94-9027 (RSE of
     # Q > 180%); the authors fixed its Q to 0.001, which is numerically a

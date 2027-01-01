@@ -196,9 +196,9 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     lvc <- log(19.4); label("Ceftibuten apparent central volume Vc/F at WT 70 kg (L)") # Table S15: 'theta Vc/F-CTB (L)' = 19.4 (RSE 3.78%)
     lktr <- log(3.02); label("Ceftibuten transit rate constant, fed (1/h)") # Table S15: 'theta Ktr-CTB (1/h)' = 3.02 (RSE 6.91%)
 
-    e_crcl_cl <- fixed(0.00794); label("Linear slope of (CrCL - 112) on ceftibuten CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-CTB' = 0.00794, RSE 'Fixed'
-    e_fasted_ktr <- 0.65; label("Proportional shift in ceftibuten ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-CTB' = 0.65 (RSE 22.2%)
-    e_dose_fdepot <- -0.126; label("Proportional shift in ceftibuten relative bioavailability for doses above 800 mg (fraction)") # Table S15: 'theta CTB DOSE on rBA-CTB' = -0.126 (RSE 54.7%)
+    cov_crcl_cl <- fixed(0.00794); label("Linear slope of (CrCL - 112) on ceftibuten CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-CTB' = 0.00794, RSE 'Fixed'
+    cov_fasted_ktr <- 0.65; label("Proportional shift in ceftibuten ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-CTB' = 0.65 (RSE 22.2%)
+    cov_dose_fdepot <- -0.126; label("Proportional shift in ceftibuten relative bioavailability for doses above 800 mg (fraction)") # Table S15: 'theta CTB DOSE on rBA-CTB' = -0.126 (RSE 54.7%)
 
     # ---- Avibactam (suffix _avi), Table S15 ----
     lcl_avi <- log(20.8); label("Avibactam apparent clearance CL/F at WT 70 kg, CrCL 112 mL/min, fed, with ceftibuten (L/h)") # Table S15: 'theta CL/F-AVI (L/h)' = 20.8 (RSE 4.52%)
@@ -207,18 +207,18 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     lvp_avi <- log(12.4); label("Avibactam apparent peripheral volume Vp/F at WT 70 kg (L)") # Table S15: 'theta Vp/F-AVI (L)' = 12.4 (RSE 30%)
     lktr_avi <- log(1.83); label("Avibactam transit rate constant, capsule or tablet, fed (1/h)") # Table S15: 'theta Ktr-AVI (1/h)' = 1.83 (RSE 6.41%)
 
-    e_crcl_cl_avi <- fixed(0.00931); label("Linear slope of (CrCL - 112) on avibactam CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-AVI' = 0.00931, RSE 'Fixed'
-    e_fasted_ktr_avi <- 1.51; label("Proportional shift in avibactam ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-AVI' = 1.51 (RSE 16.3%)
-    e_fasted_fdepot_avi <- -0.523; label("Proportional shift in avibactam relative bioavailability when fasted (fraction)") # Table S15: 'theta fasted on rBA-AVI' = -0.523 (RSE 7.55%)
-    e_susp_ktr_avi <- 2.02; label("Proportional shift in avibactam ktr for the avibactam tomilopil suspension (fraction)") # Table S15: 'theta SUSP on Ktr-AVI' = 2.02 (RSE 16.4%)
-    e_susp_fdepot_avi <- 0.317; label("Proportional shift in avibactam relative bioavailability for the suspension (fraction)") # Table S15: 'theta SUSP on rBA-AVI' = 0.317 (RSE 40.4%)
-    e_mono_cl_avi <- 0.237; label("Proportional shift in avibactam CL/F when avibactam tomilopil is given alone (fraction)") # Table S15: 'theta AVP alone on CL/F-AVI' = 0.237 (RSE 40.9%)
-    e_highfat_fdepot_avi <- 0.192; label("Proportional shift in avibactam relative bioavailability after a high-fat meal (fraction)") # Table S15: 'theta high-fat meal on rBA-AVI' = 0.192 (RSE 33.2%)
-    e_fasted_cl_avi <- -0.439; label("Proportional shift in avibactam CL/F when fasted (fraction)") # Table S15: 'theta fasted on CL/F-AVI' = -0.439 (RSE 8%)
+    cov_crcl_cl_avi <- fixed(0.00931); label("Linear slope of (CrCL - 112) on avibactam CL/F (1/(mL/min))") # Table S15: 'theta CrCL on CL/F-AVI' = 0.00931, RSE 'Fixed'
+    cov_fasted_ktr_avi <- 1.51; label("Proportional shift in avibactam ktr when fasted (fraction)") # Table S15: 'theta fasted on Ktr-AVI' = 1.51 (RSE 16.3%)
+    cov_fasted_fdepot_avi <- -0.523; label("Proportional shift in avibactam relative bioavailability when fasted (fraction)") # Table S15: 'theta fasted on rBA-AVI' = -0.523 (RSE 7.55%)
+    cov_susp_ktr_avi <- 2.02; label("Proportional shift in avibactam ktr for the avibactam tomilopil suspension (fraction)") # Table S15: 'theta SUSP on Ktr-AVI' = 2.02 (RSE 16.4%)
+    cov_susp_fdepot_avi <- 0.317; label("Proportional shift in avibactam relative bioavailability for the suspension (fraction)") # Table S15: 'theta SUSP on rBA-AVI' = 0.317 (RSE 40.4%)
+    cov_mono_cl_avi <- 0.237; label("Proportional shift in avibactam CL/F when avibactam tomilopil is given alone (fraction)") # Table S15: 'theta AVP alone on CL/F-AVI' = 0.237 (RSE 40.9%)
+    cov_highfat_fdepot_avi <- 0.192; label("Proportional shift in avibactam relative bioavailability after a high-fat meal (fraction)") # Table S15: 'theta high-fat meal on rBA-AVI' = 0.192 (RSE 33.2%)
+    cov_fasted_cl_avi <- -0.439; label("Proportional shift in avibactam CL/F when fasted (fraction)") # Table S15: 'theta fasted on CL/F-AVI' = -0.439 (RSE 8%)
 
     # ---- Allometry, shared by both drugs (fixed) ----
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F of both drugs (unitless)") # Table S15 footnote: '(WT/70)^0.75 for CL/F and Q/F'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F of both drugs (unitless)") # Table S15 footnote: '(WT/70)^1.00 for Vc/F and Vp/F'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F of both drugs (unitless)") # Table S15 footnote: '(WT/70)^0.75 for CL/F and Q/F'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F of both drugs (unitless)") # Table S15 footnote: '(WT/70)^1.00 for Vc/F and Vp/F'
 
     # ---- Inter-individual variability, Table S15 ----
     # Diagonals printed as CV% = sqrt(omega^2) x 100; off-diagonals are the
@@ -248,22 +248,22 @@ Sahasrabudhe_2026_ceftibuten_avibactam_crcl <- function() {
     # Renal function: 1 + slope x (CrCL - 112) (Table S15 footnote; the
     # Figure S4 bottom forest plot gives 1.30 / 0.59 for ceftibuten and
     # 1.35 / 0.52 for avibactam at CrCL 150 / 60 mL/min, matching this form).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (1 + e_crcl_cl * (CRCL - 112))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    ktr <- exp(lktr + etalktr) * (1 + e_fasted_ktr * fasted)
-    fdepot <- 1 + e_dose_fdepot * dose_gt800
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (1 + cov_crcl_cl * (CRCL - 112))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    ktr <- exp(lktr + etalktr) * (1 + cov_fasted_ktr * fasted)
+    fdepot <- 1 + cov_dose_fdepot * dose_gt800
 
-    cl_avi <- exp(lcl_avi + etalcl_avi) * (WT / 70)^e_wt_cl_q * (1 + e_crcl_cl_avi * (CRCL - 112)) *
-      (1 + e_mono_cl_avi * mono_avi) * (1 + e_fasted_cl_avi * fasted)
-    vc_avi <- exp(lvc_avi + etalvc_avi) * (WT / 70)^e_wt_vc_vp
-    q_avi <- exp(lq_avi) * (WT / 70)^e_wt_cl_q
-    vp_avi <- exp(lvp_avi) * (WT / 70)^e_wt_vc_vp
+    cl_avi <- exp(lcl_avi + etalcl_avi) * (WT / 70)^cov_wt_cl_q * (1 + cov_crcl_cl_avi * (CRCL - 112)) *
+      (1 + cov_mono_cl_avi * mono_avi) * (1 + cov_fasted_cl_avi * fasted)
+    vc_avi <- exp(lvc_avi + etalvc_avi) * (WT / 70)^cov_wt_vc_vp
+    q_avi <- exp(lq_avi) * (WT / 70)^cov_wt_cl_q
+    vp_avi <- exp(lvp_avi) * (WT / 70)^cov_wt_vc_vp
     ktr_avi <- exp(lktr_avi + etalktr_avi) *
-      (1 + e_fasted_ktr_avi * fasted) *
-      (1 + e_susp_ktr_avi * FORM_AVIBACTAMTOMILOPIL_SUSP)
-    fdepot_avi <- (1 + e_fasted_fdepot_avi * fasted) *
-      (1 + e_susp_fdepot_avi * FORM_AVIBACTAMTOMILOPIL_SUSP) *
-      (1 + e_highfat_fdepot_avi * FED_HIGHFAT)
+      (1 + cov_fasted_ktr_avi * fasted) *
+      (1 + cov_susp_ktr_avi * FORM_AVIBACTAMTOMILOPIL_SUSP)
+    fdepot_avi <- (1 + cov_fasted_fdepot_avi * fasted) *
+      (1 + cov_susp_fdepot_avi * FORM_AVIBACTAMTOMILOPIL_SUSP) *
+      (1 + cov_highfat_fdepot_avi * FED_HIGHFAT)
 
     # Avibactam-equivalent fraction of an avibactam tomilopil dose (molecular
     # weight ratio). Not printed; back-calculated from Table S11 (amount

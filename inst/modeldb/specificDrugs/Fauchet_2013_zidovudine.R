@@ -53,7 +53,7 @@ Fauchet_2013_zidovudine <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Estimated power-allometric exponents on CL_p/F (e_wt_cl = 0.858, 95% CI 0.67-1.10) and on V/F (e_wt_vc = 0.534, 95% CI 0.22-0.81) centered on the cohort median 32.2 kg (Table 3). The paper tested the canonical fixed allometric exponents (0.75 on CL and 1.0 on V) and reports those did not improve the fit. Source column is BW (kg); rename to canonical WT before passing the dataset to rxSolve.",
+      notes = "Estimated power-allometric exponents on CL_p/F (cov_wt_cl = 0.858, 95% CI 0.67-1.10) and on V/F (cov_wt_vc = 0.534, 95% CI 0.22-0.81) centered on the cohort median 32.2 kg (Table 3). The paper tested the canonical fixed allometric exponents (0.75 on CL and 1.0 on V) and reports those did not improve the fit. Source column is BW (kg); rename to canonical WT before passing the dataset to rxSolve.",
       source_name = "BW"
     )
   )
@@ -102,8 +102,8 @@ Fauchet_2013_zidovudine <- function() {
     lkel_gluc  <- log(2.27); label("G-ZDV elimination rate constant k_el (1/h)")                                                  # Table 3: k_el     = 2.27 1/h, RSE 16.2%, 95% CI 1.6-3.1
 
     # Body-weight allometric exponents (estimated, NOT canonical 0.75 / 1).
-    e_wt_cl <- 0.858; label("Body-weight power exponent on CL_p/F centered at WT = 32.2 kg (unitless)")                            # Table 3: beta_BW^(CL/F) = 0.858, RSE 11.1%, 95% CI 0.67-1.1
-    e_wt_vc <- 0.534; label("Body-weight power exponent on V/F centered at WT = 32.2 kg (unitless)")                               # Table 3: beta_BW^(V/F)  = 0.534, RSE 24.5%, 95% CI 0.22-0.81
+    cov_wt_cl <- 0.858; label("Body-weight power exponent on CL_p/F centered at WT = 32.2 kg (unitless)")                            # Table 3: beta_BW^(CL/F) = 0.858, RSE 11.1%, 95% CI 0.67-1.1
+    cov_wt_vc <- 0.534; label("Body-weight power exponent on V/F centered at WT = 32.2 kg (unitless)")                               # Table 3: beta_BW^(V/F)  = 0.534, RSE 24.5%, 95% CI 0.22-0.81
 
     # IIV. Table 3 footnote a defines the header omega explicitly as
     # "coefficient of variation for between-subject variability", so the
@@ -154,11 +154,11 @@ Fauchet_2013_zidovudine <- function() {
     vc_gluc <- 1
 
     # Individual parameters. WT allometric covariate is applied as the
-    # estimated power exponents on (WT / 32.2)^e_wt_cl and (WT / 32.2)^e_wt_vc
+    # estimated power exponents on (WT / 32.2)^cov_wt_cl and (WT / 32.2)^cov_wt_vc
     # per Methods 'Population pharmacokinetic analysis' final paragraph.
     ka        <- exp(lka)
-    cl        <- exp(lcl + etalcl) * (WT / 32.2) ^ e_wt_cl
-    vc        <- exp(lvc + etalvc) * (WT / 32.2) ^ e_wt_vc
+    cl        <- exp(lcl + etalcl) * (WT / 32.2) ^ cov_wt_cl
+    vc        <- exp(lvc + etalvc) * (WT / 32.2) ^ cov_wt_vc
     kmet_gluc <- exp(lkmet_gluc + etalkmet_gluc)
     kel_gluc  <- exp(lkel_gluc)
 

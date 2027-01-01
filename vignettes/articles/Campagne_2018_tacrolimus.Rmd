@@ -47,10 +47,10 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F, composite poor metabolizer) | 19.7 L/h | Table 2, theta_CL/F |
-| `e_cyp3a5_het_cl` (intermediate metabolizer factor on CL/F) | 1.45 | Table 2, theta2 (cIM_CYP3A5) |
-| `e_cyp3a5_hom_cl` (extensive metabolizer factor on CL/F) | 2.25 | Table 2, theta3 (cEM_CYP3A5) |
+| `cov_cyp3a5_het_cl` (intermediate metabolizer factor on CL/F) | 1.45 | Table 2, theta2 (cIM_CYP3A5) |
+| `cov_cyp3a5_hom_cl` (extensive metabolizer factor on CL/F) | 2.25 | Table 2, theta3 (cEM_CYP3A5) |
 | `lvc` (V/F at TBW 85.9 kg) | 234 L | Table 2, theta_V/F |
-| `e_wt_vc` (TBW exponent on V/F) | 1 (fixed) | Results equation for V/Fi; Table 2 footnote; Discussion ("allometric coefficient of 1") |
+| `cov_wt_vc` (TBW exponent on V/F) | 1 (fixed) | Results equation for V/Fi; Table 2 footnote; Discussion ("allometric coefficient of 1") |
 | `lq` (CLp/F) | 52.6 L/h | Table 2, theta_CLp/F |
 | `lvp` (Vp/F) | 403 L | Table 2, theta_Vp/F |
 | `lka` (ka) | 4.21 1/h | Table 2, theta_ka |

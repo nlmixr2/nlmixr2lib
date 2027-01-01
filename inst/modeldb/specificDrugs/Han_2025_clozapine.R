@@ -219,8 +219,8 @@ Han_2025_clozapine <- function() {
     # appears in Table 3 and neither carries an SE or a bootstrap interval.
     # Results Equations (6) and (7) print the assembled terms (weight/70)^0.75
     # and (weight/70).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
 
     # Concomitant-zopiclone effect on CL/F, entered in the linear-shift form of
     # Methods Equation (5) for categorical covariates, R_i = TV(R)*(1 + Q*S_i).
@@ -228,7 +228,7 @@ Han_2025_clozapine <- function() {
     # a 25.4% reduction in apparent oral clearance; the Results and Discussion
     # both state the same result in words ("the clozapine clearance of
     # schizophrenia patients was reduced by 25.4%", Figure 3).
-    e_zop_cl <- -0.254; label("Proportional change in CL/F with concomitant zopiclone (fraction)")  # Table 3: theta_ZOP = -0.254 (SE 30.8%; bootstrap median -0.241 [-0.408, -0.009])
+    cov_zop_cl <- -0.254; label("Proportional change in CL/F with concomitant zopiclone (fraction)")  # Table 3: theta_ZOP = -0.254 (SE 30.8%; bootstrap median -0.241 [-0.408, -0.009])
 
     # Between-subject variability. Methods Equation (1) is Z_i = TV(Z)*exp(eta_i),
     # i.e. exponential (log-normal) IIV. Table 3's row is labelled `omega_CL/F`
@@ -257,8 +257,8 @@ Han_2025_clozapine <- function() {
     #      CL/F = 29.6 * (weight/70)^0.75 * (1 - 0.254 * ZOP)
     #      V/F  = 308  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_zop_cl * CONMED_ZOPICLONE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_zop_cl * CONMED_ZOPICLONE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

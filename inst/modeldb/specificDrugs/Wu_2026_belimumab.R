@@ -27,7 +27,7 @@ Wu_2026_belimumab <- function() {
       notes = "Source column WTBLPS ('baseline body weight per study'). In the two Chinese paediatric studies, where the same patients switched from IV to SC, body weight was re-baselined at the start of the SC study (Discussion). Power effects on CL and Q (shared exponent 0.434) and on Vc and Vp (shared exponent 0.747), reference 53.1 kg (Table 2; the median of the 120-patient PK population, Table 1). Body weight was preferred over fat-free mass because the SC regimen uses weight bands; the two fitted equally well (Table S5).",
       source_name = "WTBLPS"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -123,11 +123,11 @@ Wu_2026_belimumab <- function() {
     ltlag <- fixed(log(0.179)); label("SC absorption lag time (day)") # Table 2 Alag = 0.179 day (Fixed)
     lfdepot <- log(0.779); label("SC bioavailability (fraction)") # Table 2 Fsc = 77.9% (RSE 4.0%)
 
-    e_wt_cl <- 0.434; label("Power exponent of body weight on CL and Q (unitless)") # Table 2 '(WTBLPS/53.1)^theta' = 0.434 on CL and Q (RSE 23.5%)
-    e_wt_vc <- 0.747; label("Power exponent of body weight on Vc and Vp (unitless)") # Table 2 '(WTBLPS/53.1)^theta' = 0.747 on Vc and Vp (RSE 10.8%)
-    e_igg_cl <- 0.405; label("Power exponent of baseline IgG on CL (unitless)") # Table 2 '(IGGBLPS/12.53)^theta' = 0.405 (RSE 13.4%)
-    e_alb_cl <- -0.889; label("Power exponent of baseline albumin on CL (unitless)") # Table 2 '(ALBBL/43)^theta' = -0.889 (RSE 29.2%)
-    e_region_china_cc <- 0.66; label("Multiplicative factor on all predicted concentrations in mainland Chinese studies (unitless)") # Table 2 'IPRED x theta_REGCN' = 0.66 (RSE 7.9%)
+    cov_wt_cl <- 0.434; label("Power exponent of body weight on CL and Q (unitless)") # Table 2 '(WTBLPS/53.1)^theta' = 0.434 on CL and Q (RSE 23.5%)
+    cov_wt_vc <- 0.747; label("Power exponent of body weight on Vc and Vp (unitless)") # Table 2 '(WTBLPS/53.1)^theta' = 0.747 on Vc and Vp (RSE 10.8%)
+    cov_immunoglobulin_g_cl <- 0.405; label("Power exponent of baseline IgG on CL (unitless)") # Table 2 '(IGGBLPS/12.53)^theta' = 0.405 (RSE 13.4%)
+    cov_alb_cl <- -0.889; label("Power exponent of baseline albumin on CL (unitless)") # Table 2 '(ALBBL/43)^theta' = -0.889 (RSE 29.2%)
+    cov_region_china_cc <- 0.66; label("Multiplicative factor on all predicted concentrations in mainland Chinese studies (unitless)") # Table 2 'IPRED x theta_REGCN' = 0.66 (RSE 7.9%)
 
     # Table 2 between-subject variability (omega^2): CL 0.0645, Cov(CL, Vc)
     # 0.0326, Vc 0.0575, Vp 0.249. No IIV on Q, Ka or Fsc (Methods).
@@ -144,10 +144,10 @@ Wu_2026_belimumab <- function() {
   })
   model({
     # Covariate effects (Table 2)
-    wt_cl <- (WT / 53.1)^e_wt_cl
-    wt_vc <- (WT / 53.1)^e_wt_vc
-    igg_cl <- (IGG / 12.53)^e_igg_cl
-    alb_cl <- (ALB / 43)^e_alb_cl
+    wt_cl <- (WT / 53.1)^cov_wt_cl
+    wt_vc <- (WT / 53.1)^cov_wt_vc
+    igg_cl <- (IMMUNOGLOBULIN_G / 12.53)^cov_immunoglobulin_g_cl
+    alb_cl <- (ALB / 43)^cov_alb_cl
 
     cl <- exp(lcl + etalcl) * wt_cl * igg_cl * alb_cl
     vc <- exp(lvc + etalvc) * wt_vc
@@ -171,7 +171,7 @@ Wu_2026_belimumab <- function() {
     # dose mg, vc L -> mg/L = ug/mL; the mainland-Chinese-study factor scales
     # the individual prediction (Table 2 'IPRED x theta_REGCN'), and the
     # residual error is applied to the scaled prediction.
-    Cc <- central / vc * e_region_china_cc^REGION_CHINA
+    Cc <- central / vc * cov_region_china_cc^REGION_CHINA
 
     propSd <- propSd_Cc_sc + (propSd_Cc_iv - propSd_Cc_sc) * ROUTE_IV
     Cc ~ prop(propSd) + add(addSd)

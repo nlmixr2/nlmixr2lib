@@ -64,8 +64,8 @@ Winchell_2024_posaconazole <- function() {
     # fixed(). Winchell 2024 Results: "The estimate of allometric
     # exponents for body weight on CL (0.624) and Vc (0.971)
     # approximated theoretical values (0.75 and 1, respectively)."
-    e_wt_cl <- 0.624; label("Allometric exponent of body weight on CL; estimated (unitless)")  # Winchell 2024 Table 2: alpha for CL = 0.624, RSE 9.86%
-    e_wt_vc <- 0.971; label("Allometric exponent of body weight on Vc; estimated (unitless)")  # Winchell 2024 Table 2: alpha for Vc = 0.971, RSE 7.86%
+    cov_wt_cl <- 0.624; label("Allometric exponent of body weight on CL; estimated (unitless)")  # Winchell 2024 Table 2: alpha for CL = 0.624, RSE 9.86%
+    cov_wt_vc <- 0.971; label("Allometric exponent of body weight on Vc; estimated (unitless)")  # Winchell 2024 Table 2: alpha for Vc = 0.971, RSE 7.86%
 
     # ==================================================================
     # Interindividual variability.
@@ -131,8 +131,8 @@ Winchell_2024_posaconazole <- function() {
     # ==================================================================
     wt_ratio <- WT / wt_ref
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     ka <- exp(lka)
 
     # Relative bioavailability of the oral PFS formulation: the random

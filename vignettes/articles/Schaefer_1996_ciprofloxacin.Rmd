@@ -57,14 +57,14 @@ below collects them in one place.
 | Vp = u3 * WT  (L/kg slope) | n/a | Table 3 final-model row |
 | `lka` = log(0.644) | 0.644 /h | Table 4 u5 (SE 25.3%) |
 | `lcl` = log(8.8) | 8.8 L/h | Table 4 u1 (SE 10.0%) -- CL intercept term |
-| `e_wt_cl` = 0.396 | 0.396 L/h/kg | Table 4 u8 (SE 10.9%) -- linear WT slope on CL |
+| `cov_wt_cl` = 0.396 | 0.396 L/h/kg | Table 4 u8 (SE 10.9%) -- linear WT slope on CL |
 | `lvc` = log(0.698 * 70) | Vc(70 kg) = 48.86 L | Table 4 u2 = 0.698 L/kg (SE 12.7%) |
 | `lvp` = log(1.3 * 70) | Vp(70 kg) = 91.0 L | Table 4 u3 = 1.3 L/kg (SE 9.5%) |
 | `lq` = log(21.0) | 21.0 L/h | Table 4 u4 (SE 35.4%) |
 | `lcl_renal` = log(11.4) | 11.4 L/h | Table 4 u6 (SE 15.1%) -- weight-independent |
 | `lfdepot` = log(0.618) | 0.618 | Table 4 u7 (SE 5.2%) |
-| `e_wt_vc` = fixed(1) | 1 | Schaefer 1996 final model: V2 proportional to WT |
-| `e_wt_vp` = fixed(1) | 1 | Schaefer 1996 final model: V3 proportional to WT |
+| `cov_wt_vc` = fixed(1) | 1 | Schaefer 1996 final model: V2 proportional to WT |
+| `cov_wt_vp` = fixed(1) | 1 | Schaefer 1996 final model: V3 proportional to WT |
 | `etalcl` | 0.006066 (var) | Table 4 vCL = 7.8% CV; log(1 + 0.078^2) |
 | `etalvc` | 0.049814 (var) | Table 4 vV2 = 22.6% CV; log(1 + 0.226^2) |
 | `etalvp` | 0.021958 (var) | Table 4 vV3 = 14.9% CV; log(1 + 0.149^2) |
@@ -368,7 +368,7 @@ knitr::kable(
   Table 3 model 2 base) rather than an allometric or fractional
   multiplicative form. The model file encodes this exactly: `lcl` is
   the log of the WT-independent intercept term u1 = 8.8 L/h, and
-  `e_wt_cl` is the linear additive slope u8 = 0.396 L/h/kg (units of
+  `cov_wt_cl` is the linear additive slope u8 = 0.396 L/h/kg (units of
   L/h per kg, not a fractional or power exponent). The model is
   calibrated for the study weight range (15-42 kg); extrapolation
   beyond is not appropriate per the source authors (Schaefer 1996
@@ -377,7 +377,7 @@ knitr::kable(
 - **70 kg reference weight for Vc and Vp.** The source's Vc = 0.698 *
   WT and Vp = 1.3 * WT proportional relationships are re-expressed
   with a reference weight of 70 kg as `exp(lvc) * (WT / 70)^1` and
-  `exp(lvp) * (WT / 70)^1`, with `e_wt_vc` and `e_wt_vp` fixed at
+  `exp(lvp) * (WT / 70)^1`, with `cov_wt_vc` and `cov_wt_vp` fixed at
   exponent 1. This is mathematically identical to the source's
   per-kg slopes and uses the same 70 kg convention as other paediatric
   models in the registry.

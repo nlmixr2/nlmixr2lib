@@ -97,13 +97,13 @@ Fu_2022_nifedipine <- function() {
     lr_central <- log(4.21)
     label("Zero-order input rate K0 of the oral dose into central (mg/h)") # Table 3 tvK0 = 4.21 mg/h
 
-    e_age_cl <- -0.22
+    cov_age_cl <- -0.22
     label("Power exponent of age on CL/F (unitless)") # Table 3 dCLdAge = -0.22
-    e_hgb_cl <- -0.35
+    cov_hgb_cl <- -0.35
     label("Power exponent of hemoglobin on CL/F (unitless)") # Table 3 dCLdHb = -0.35
-    e_parathyroid_hormone_cl <- -0.22
+    cov_parathyroid_hormone_cl <- -0.22
     label("Power exponent of serum parathyroid hormone on CL/F (unitless)") # Table 3 dCLdPTH = -0.22
-    e_alt_vc <- 0.48
+    cov_alt_vc <- 0.48
     label("Power exponent of ALT on V/F (unitless)") # Table 3 dVdALT = 0.48
 
     # IIV (%) of Table 3 read as a log-normal CV: omega^2 = log(CV^2 + 1)
@@ -117,10 +117,10 @@ Fu_2022_nifedipine <- function() {
   model({
     # Final-model equations, p.4: power effects on the Table 1 medians
     cl <- exp(lcl + etalcl) *
-      (AGE / 54)^e_age_cl *
-      (HGB / 94)^e_hgb_cl *
-      (PARATHYROID_HORMONE / 156.84)^e_parathyroid_hormone_cl
-    vc <- exp(lvc + etalvc) * (ALT / 14)^e_alt_vc
+      (AGE / 54)^cov_age_cl *
+      (HGB / 94)^cov_hgb_cl *
+      (PARATHYROID_HORMONE / 156.84)^cov_parathyroid_hormone_cl
+    vc <- exp(lvc + etalvc) * (ALT / 14)^cov_alt_vc
     r_central <- exp(lr_central + etalr_central)
 
     kel <- cl / vc

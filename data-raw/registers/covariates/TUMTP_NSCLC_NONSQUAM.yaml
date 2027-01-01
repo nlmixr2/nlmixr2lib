@@ -13,6 +13,9 @@ reference_category: 0 (advanced melanoma when every other TUMTP_ indicator is al
 example_models:
 - Sanghavi_2021_nivolumab_ae_grade3.R
 - Sanghavi_2021_nivolumab_imae_grade2.R
+- Bei_2020_nivolumab_ae_dcd.R
+- Bei_2020_nivolumab_ae_grade3.R
+- Bei_2020_nivolumab_imae_grade2.R
 notes: 'Table S5 row ''Tumor type (NSQ NSCLC:MEL)''; n = 354 in the model-development
   cohort (Figure 3b counts). The eight tumour-type indicators are mutually exclusive;
   all 0 selects advanced melanoma (n = 481). Follows the `TUMTP_<type>` decomposition

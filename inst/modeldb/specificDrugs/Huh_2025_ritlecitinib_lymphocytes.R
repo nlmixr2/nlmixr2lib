@@ -130,20 +130,20 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
     lka <- fixed(log(7.91)); label("First-order absorption rate constant ka (1/h)") # Wojciechowski 2023 Table 2 final: 7.91
     imax <- fixed(-0.452); label("Maximum non-stationary fractional effect Imax,P on CL/F and F (unitless)") # Wojciechowski 2023 Table 2 final: -0.452
     lic50 <- fixed(log(16.5)); label("Peripheral concentration giving half the maximum non-stationary effect IC50,P (ng/mL)") # Wojciechowski 2023 Table 2 final: 16.5
-    e_wt_cl_q <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)") # Wojciechowski 2023 Table 2 footnote
-    e_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)") # Wojciechowski 2023 Table 2 footnote
-    e_alopecia_areata_cl <- fixed(-0.260); label("Fractional effect of alopecia areata on CL/F (unitless)") # Wojciechowski 2023 Table 2 final: -0.260
-    e_inflam_iiv_cl <- fixed(1.61); label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)") # Wojciechowski 2023 Table 2 final: 1.61
-    e_inflam_iiv_vc <- fixed(1.43); label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)") # Wojciechowski 2023 Table 2 final: 1.43
+    cov_wt_cl_q <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)") # Wojciechowski 2023 Table 2 footnote
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)") # Wojciechowski 2023 Table 2 footnote
+    cov_alopecia_areata_cl <- fixed(-0.260); label("Fractional effect of alopecia areata on CL/F (unitless)") # Wojciechowski 2023 Table 2 final: -0.260
+    cov_inflam_iiv_cl <- fixed(1.61); label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)") # Wojciechowski 2023 Table 2 final: 1.61
+    cov_inflam_iiv_vc <- fixed(1.43); label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)") # Wojciechowski 2023 Table 2 final: 1.43
 
     # ----- Lymphocyte PD (Huh 2025 Table 2, 'Lymphocyte PK/PD model') -----
     lcirc0 <- log(1.65); label("Baseline circulating lymphocyte count circ0 for a 45-year-old male (10^9/L)") # Table 2: Circ 0 = 1.65 (95% CI 1.59-1.71)
-    e_age_circ0 <- -0.153; label("Power exponent of AGE/45 on circ0 (unitless)") # Table 2: Effect of Age on Circ 0 = -0.153 (95% CI -0.192 to -0.107); Results: circ0 = population circ0 x (Age/45 years)^-0.153
-    e_sexf_circ0 <- 0.0609; label("Fractional effect of female sex on circ0 (unitless)") # Table 2: Effect of Female on Circ 0 = 0.0609 (95% CI 0.0244-0.0968); Results: 'female patients have 6% higher baseline'
+    cov_age_circ0 <- -0.153; label("Power exponent of AGE/45 on circ0 (unitless)") # Table 2: Effect of Age on Circ 0 = -0.153 (95% CI -0.192 to -0.107); Results: circ0 = population circ0 x (Age/45 years)^-0.153
+    cov_sexf_circ0 <- 0.0609; label("Fractional effect of female sex on circ0 (unitless)") # Table 2: Effect of Female on Circ 0 = 0.0609 (95% CI 0.0244-0.0968); Results: 'female patients have 6% higher baseline'
     lmtt <- log(3.12); label("Mean transit time through the three-transit maturation chain MTT (day)") # Table 2: MTT = 3.12 days (95% CI 1.94-3.23)
     lgamma <- log(0.0154); label("Feedback exponent gamma on (circ0/circ) (unitless)") # Table 2: gamma = 0.0154 (95% CI 0.00911-0.0165)
     lemax <- fixed(log(1)); label("Maximum fractional inhibition of proliferation Emax at the population circ0 (unitless)") # Table 2: Emax = 1 fix
-    e_circ0_emax <- -1.6; label("Power exponent of the individual circ0 / population circ0 on Emax (unitless)") # Table 2: Effect of Circ 0 on E max = -1.6 (95% CI -1.85 to -1.39); Results: Emax = population Emax x (circ0/population circ0)^-1.6
+    cov_circ0_emax <- -1.6; label("Power exponent of the individual circ0 / population circ0 on Emax (unitless)") # Table 2: Effect of Circ 0 on E max = -1.6 (95% CI -1.85 to -1.39); Results: Emax = population Emax x (circ0/population circ0)^-1.6
     lec50 <- log(25800); label("Plasma ritlecitinib concentration giving half of Emax, EC50 (ng/mL)") # Table 2: EC 50 = 25,800 ng/mL (95% CI 24,400-40,300)
 
     # ----- PK IIV (fixed; Wojciechowski 2023 final, %CV = 100*omega) -----
@@ -160,14 +160,14 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
     # ----- PK layer (Wojciechowski 2023 final model) -----
     ref_wt <- 70
     inflam <- DIS_ALOPECIA_AREATA
-    covvarcl <- 1 + e_inflam_iiv_cl * inflam
-    covvarvc <- 1 + e_inflam_iiv_vc * inflam
+    covvarcl <- 1 + cov_inflam_iiv_cl * inflam
+    covvarvc <- 1 + cov_inflam_iiv_vc * inflam
 
-    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^e_wt_cl_q *
-      (1 + e_alopecia_areata_cl * DIS_ALOPECIA_AREATA)
-    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^e_wt_vc_vp
-    q <- exp(lq) * (WT / ref_wt)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^cov_wt_cl_q *
+      (1 + cov_alopecia_areata_cl * DIS_ALOPECIA_AREATA)
+    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / ref_wt)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc_vp
     ka <- exp(lka)
     # IC50 in ng/mL; peripheral concentration below is in mg/L.
     ic50 <- exp(lic50) / 1000
@@ -188,11 +188,11 @@ Huh_2025_ritlecitinib_lymphocytes <- function() {
 
     # ----- Lymphocyte PD (Huh 2025 Equation 2; Supplement 2 $PK/$DES) -----
     circ0_pop <- exp(lcirc0)
-    circ0 <- circ0_pop * (AGE / 45)^e_age_circ0 * (1 + e_sexf_circ0 * SEXF) *
+    circ0 <- circ0_pop * (AGE / 45)^cov_age_circ0 * (1 + cov_sexf_circ0 * SEXF) *
       exp(etalcirc0)
     # Emax = POPEMAX * (CIRC0/POPCIRC0)^CIRC0EMAX with POPCIRC0 = THETA(2),
     # the reference-subject value, not the covariate-adjusted typical value.
-    emax <- exp(lemax) * (circ0 / circ0_pop)^e_circ0_emax
+    emax <- exp(lemax) * (circ0 / circ0_pop)^cov_circ0_emax
     ec50 <- exp(lec50)
     gamma <- exp(lgamma)
 

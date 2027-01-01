@@ -259,7 +259,7 @@ Braune_2018_meropenem <- function() {
     # the closed-form biexponential so a regression cannot pass silently.
     # This is a sharper form of the hazard documented in the
     # RRT_CRRT_ACTIVE / RRT_HEMODIAL_ACTIVE entries of
-    # covariate-columns.md, which describes the gate going inert but not
+    # data-raw/registers/covariates/, which describes the gate going inert but not
     # the whole peripheral compartment disappearing.
     vp <- vc * k12 / k21
     q <- k12 * vc
@@ -270,7 +270,7 @@ Braune_2018_meropenem <- function() {
     # sometimes solves the linear system analytically from variables named
     # `cl` / `vc` and discards the explicit d/dt() -- see the encoding rule
     # in the RRT_CRRT_ACTIVE / RRT_HEMODIAL_ACTIVE entries of
-    # covariate-columns.md and the mechanical gate
+    # data-raw/registers/covariates/ and the mechanical gate
     # tests/testthat/test-modeldb-active-gate.R.
     cl <- cl_nonrenal + cl_renal + RRT_CRRT_ACTIVE * cl_crrt
     kel <- cl / vc

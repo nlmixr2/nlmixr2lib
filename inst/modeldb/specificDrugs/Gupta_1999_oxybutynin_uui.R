@@ -81,7 +81,7 @@ Gupta_1999_oxybutynin_uui <- function() {
     # Gupta 1999 Eq. 2-5 / Appendix A model 6 (final model A, Table II).
     lrbase <- 2.91
     label("Weekly U-UI episode count at time 0 (log-scale), oxybutynin XL and placebo arms; alpha1 (count/week)") # Table II model A 'alpha1' = 2.91 (SE 0.07); Appendix A model 6 'OROS & Placebo' = 2.91
-    e_form_oxybutynin_ir_lrbase <- 0.55
+    cov_form_oxybutynin_ir_lrbase <- 0.55
     label("Additive shift of the log baseline in the IR oxybutynin arm; alpha2 - alpha1 (unitless)") # Table II model A 'alpha2' = 3.46 (SE 0.10) for IR; 3.46 - 2.91 = 0.55
     slope_drug <- -0.144
     label("Linear effect of the daily oxybutynin dose on the log weekly U-UI count, XL and IR; gamma1 (1/(mg/day))") # Table II model A 'gamma1' = -0.144 (SE 0.012); Appendix A model 6 'OROS & IR' = -0.144
@@ -96,7 +96,7 @@ Gupta_1999_oxybutynin_uui <- function() {
 
   model({
     # Eq. 3: Int = alpha_i + eta1, with alpha2 for the IR arm.
-    intercept <- lrbase + e_form_oxybutynin_ir_lrbase * FORM_OXYBUTYNIN_IR + etalrbase
+    intercept <- lrbase + cov_form_oxybutynin_ir_lrbase * FORM_OXYBUTYNIN_IR + etalrbase
 
     # Eq. 4 prints fd = -(gamma + eta2) * Dose, but the printed gamma is
     # negative (-0.144) and episodes fall with dose (Figures 2 and 3), so

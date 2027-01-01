@@ -67,10 +67,10 @@ Shulgin_2020_ici_trae34_mbma <- function() {
     logit_ref <- -1.44
     label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 Model 4, beta0 = -1.44 (SE 0.06, p<0.001)
 
-    e_cnorm_ctla4_logit <- 0.0015
+    cov_cnorm_ctla4_logit <- 0.0015
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 Model 4, beta1 = 0.0015 (SE 0.0003, p<0.001); main text Results '0.0015 (95% CI, 0.001-0.002)'
 
-    e_cnorm_ctla4_antipd1_logit <- 0.011
+    cov_cnorm_ctla4_antipd1_logit <- 0.011
     label("Additional log-odds per unit normalized anti-CTLA-4 exposure when an anti-PD-1 antibody is co-administered (unitless)") # Supplemental Table 1 Model 4, beta3 = 0.011 (SE 0.0015, p<0.001); main text Results gives the combined slope beta1 + beta3 as '0.0124 (95% CI, 0.0095-0.0153)'
 
     # The source is a random-effects meta-regression of logit rates; the
@@ -88,8 +88,8 @@ Shulgin_2020_ici_trae34_mbma <- function() {
     # Shulgin 2020 Methods, Model 4:
     # logit(P_AE) = beta0 + beta1 * Cnorm,CTLA4 + beta3 * Cnorm,CTLA4 * FactorPD1
     logit_trae_grade34 <- logit_ref +
-      e_cnorm_ctla4_logit * cnorm_ctla4 +
-      e_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1
+      cov_cnorm_ctla4_logit * cnorm_ctla4 +
+      cov_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1
 
     prob_trae_grade34 <- expit(logit_trae_grade34)
 

@@ -1,0 +1,722 @@
+---
+title: "Mild traumatic brain injury blood biomarkers (Azizi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mild traumatic brain injury blood biomarkers (Azizi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Azizi et al. (2021) developed a deterministic one-compartment kinetic model for
+blood protein biomarker trajectories following mild traumatic brain injury
+(mTBI / concussion), using an analogy to first-order oral drug absorption.
+Because the five studied biomarkers (and a revised neurofilament light chain
+parameterization) are independent one-compartment models with distinct kinetic
+rate constants in Table 2 and Figure 3 of the paper, they are packaged as six
+model functions in `nlmixr2lib`:
+
+* `Azizi_2021_s100b` -- S100B
+* `Azizi_2021_uchl1` -- ubiquitin C-terminal hydrolase-L1 (UCH-L1)
+* `Azizi_2021_tau` -- tau
+* `Azizi_2021_gfap` -- glial fibrillary acidic protein (GFAP)
+* `Azizi_2021_nfl` -- neurofilament light chain (NF-L, literature-derived `ka`)
+* `Azizi_2021_nfl_revised` -- neurofilament light chain (NF-L Revised, faster `ka` aligned with NCAA-CARE data)
+
+* Citation: `r rxode2::rxode(readModelDb("Azizi_2021_gfap"))$reference`
+* Article: [Front Neurol 2021;12:668606](https://doi.org/10.3389/fneur.2021.668606) ([PMC8289906](https://pmc.ncbi.nlm.nih.gov/articles/PMC8289906/))
+
+```{r model-descriptions, echo = FALSE}
+model_names <- c(
+  "Azizi_2021_s100b",
+  "Azizi_2021_uchl1",
+  "Azizi_2021_tau",
+  "Azizi_2021_gfap",
+  "Azizi_2021_nfl",
+  "Azizi_2021_nfl_revised"
+)
+model_uis <- setNames(
+  lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm))),
+  model_names
+)
+desc_tbl <- tibble::tibble(
+  Model = model_names,
+  Biomarker = c("S100B", "UCH-L1", "tau", "GFAP", "NF-L", "NF-L Revised"),
+  ka_1_h = vapply(model_uis, function(u) exp(u$theta[["lka"]]), numeric(1)),
+  ke_1_h = vapply(model_uis, function(u) exp(u$theta[["lkel"]]), numeric(1)),
+  Vd_mL = vapply(model_uis, function(u) exp(u$theta[["lvc"]]), numeric(1)),
+  F_frac = vapply(model_uis, function(u) exp(u$theta[["lfdepot"]]), numeric(1))
+)
+desc_tbl |>
+  dplyr::rename(
+    "ka (1/h)" = ka_1_h,
+    "ke (1/h)" = ke_1_h,
+    "Nominal Vd (mL)" = Vd_mL,
+    "F (fraction)" = F_frac
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Packaged Azizi (2021) biomarker kinetic models and nominal parameters (Table 2)."
+  )
+```
+
+# Population
+
+The kinetic rate constants (`ka` and `ke`) were derived from mid-range
+literature estimates of elimination half-life (`t1/2`) and time to peak blood
+concentration (`Tmax`) in human traumatic brain injury studies (Table 1 of
+Azizi 2021):
+
+* **S100B**: normal plasma level 45-80 pg/mL, `t1/2 = 1.5 h`, `Tmax = 2 h` (refs 8-16).
+* **UCH-L1**: normal plasma level 10-40 pg/mL, `t1/2 = 8 h`, `Tmax = 8 h` (refs 8, 12, 14, 16-18).
+* **tau**: normal plasma level 1-5 pg/mL, `t1/2 = 10 h`, `Tmax = 8 h` (refs 8, 12-14, 19).
+* **GFAP**: normal plasma level 30-70 pg/mL, `t1/2 = 36 h`, `Tmax = 24 h` (refs 8, 12-14, 18-20).
+* **NF-L**: normal plasma level 6-20 pg/mL, `t1/2 = 500 h`, `Tmax = 240 h` (refs 8, 12-14, 19, 21); subsequently revised to `Tmax = 24 h` (`ka = 0.2 1/h`) after evaluating fits to empirical concussion data.
+
+For empirical validation, Azizi et al. used blood biomarker data from the NCAA
+Concussion Assessment, Research, and Education (CARE) consortium (available via
+FITBIR), comprising 356 concussed collegiate athletes sampled at `<6 h`
+post-injury, `24-48 h` post-injury, when asymptomatic, and 7 days after return
+to play. After excluding subjects with missing date stamps, the evaluable
+validation cohorts were `n = 220` for GFAP, `n = 216` for tau, `n = 220` for
+NF-L, and `n = 123` for UCH-L1 (S100B was not included in the NCAA-CARE subset).
+For each athlete, `F`, `ka`, `ke`, and `Vd` were held at their Table 2 nominal
+values while the individual biomarker release at impact (`D0`) was fitted by
+least squares.
+
+The population metadata for each model is available programmatically, for
+example:
+
+```{r population-meta}
+pop_gfap <- model_uis[["Azizi_2021_gfap"]]$population
+tibble::tibble(
+  Field = c("species", "n_subjects", "n_studies", "disease_state", "regions"),
+  Value = c(
+    pop_gfap$species,
+    as.character(pop_gfap$n_subjects),
+    as.character(pop_gfap$n_studies),
+    pop_gfap$disease_state,
+    pop_gfap$regions
+  )
+) |>
+  knitr::kable(caption = "Programmatic population metadata for Azizi_2021_gfap.")
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/endogenous/Azizi_2021_*.R`. Every equation and parameter value is
+consolidated below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot) = -ka * depot` with bolus `D0` and `f(depot) = F` | n/a | Methods, "Kinetic Model", Eq. (2) (`inflow = F * ka * D0 * exp(-ka * t)`), Fig. 1B |
+| `d/dt(central) = ka * depot - kel * central` | n/a | Methods, "Kinetic Model", Eq. (1)-(2) (`dDbl/dt = F * ka * D0 * exp(-ka * t) - ke * Dbl`), Fig. 1B |
+| `Cc = central / vc` | n/a | Methods, "Kinetic Model", Eq. (3) (`Cp = Dbl / Vd`) |
+| `t1/2 = 0.693 / ke` | n/a | Methods, "Estimation of Kinetic Parameters", Eq. (4) |
+| `Tmax = ln(ka / ke) / (ka - ke)` | n/a | Methods, "Estimation of Kinetic Parameters", Eq. (5) |
+| `Azizi_2021_s100b`: `lka`, `lkel` | `log(0.5)`, `log(0.462)` (1/h) | Table 2, row S100B (from Table 1 `Tmax = 2 h`, `t1/2 = 1.5 h`) |
+| `Azizi_2021_uchl1`: `lka`, `lkel` | `log(0.09)`, `log(0.0866)` (1/h) | Table 2, row UCH-L1 (from Table 1 `Tmax = 8 h`, `t1/2 = 8 h`) |
+| `Azizi_2021_tau`: `lka`, `lkel` | `log(0.07)`, `log(0.0693)` (1/h) | Table 2, row tau (from Table 1 `Tmax = 8 h`, `t1/2 = 10 h`) |
+| `Azizi_2021_gfap`: `lka`, `lkel` | `log(0.08)`, `log(0.0193)` (1/h) | Table 2, row GFAP (from Table 1 `Tmax = 24 h`, `t1/2 = 36 h`) |
+| `Azizi_2021_nfl`: `lka`, `lkel` | `log(0.009)`, `log(0.0014)` (1/h) | Table 2, row NF-L (from Table 1 `Tmax = 240 h`, `t1/2 = 500 h`) |
+| `Azizi_2021_nfl_revised`: `lka`, `lkel` | `log(0.2)`, `log(0.0014)` (1/h) | Table 2, row NF-L Revised; Results, Fig. 3, Fig. 12 (`Tmax = 24 h`) |
+| `lvc` (all 6 models) | `log(5000)` (mL) | Table 2, Nominal `Vd = 5,000 mL` (Methods: approximated as total blood volume) |
+| `lfdepot` (all 6 models) | `log(0.8)` (fraction) | Table 2, `F = 0.8` (Methods: stipulated from animal intraventricular recovery studies) |
+| Nominal impact bolus `D0` (input `amt` into `depot`) | `400,000` (pg) | Table 2, Nominal `D0 = 400,000 pg`; Methods, Fig. 3, Fig. 8, Fig. 9 |
+
+## Dimensional analysis
+
+Every state, parameter, flux, and observation variable is dimensionally
+consistent in hours (`h`), picograms (`pg`), and milliliters (`mL`):
+
+| Quantity | Expression | Units | Check |
+|---|---|---|---|
+| Impact bolus input `D0` | Dose `amt` into `depot` at `t = 0` | `pg` | Matches `units$dosing = "pg"` |
+| Bioavailable depot amount | `f(depot) * D0 = F * D0` | `fraction * pg = pg` | State `depot` in `pg` |
+| Brain-to-blood inflow | `ka * depot` | `(1/h) * pg = pg/h` | Matches `d/dt(depot)` and `d/dt(central)` |
+| Blood elimination outflow | `kel * central` | `(1/h) * pg = pg/h` | Matches `d/dt(central)` |
+| Blood biomarker concentration `Cc` | `central / vc` | `pg / mL = pg/mL` | Matches `units$concentration = "pg/mL"` |
+| Area under the curve `AUC0-inf` | `F * D0 / (kel * vc)` | `(1 * pg) / ((1/h) * mL) = pg*h/mL` | Exact integral of Eq. (3) over `[0, Inf)` |
+
+# Analytical verification and mass balance
+
+For an instantaneous release `D0 = 400,000 pg` into `depot` at `t = 0`, the ODE
+system must match the closed-form bi-exponential solution (Equation 3 of Azizi
+2021),
+$$C_p(t) = \frac{F \, D_0 \, k_a}{V_d (k_a - k_e)} \left(e^{-k_e t} - e^{-k_a t}\right),$$
+and conserve total bioavailable mass `F * D0 = 320,000 pg` across `depot`,
+`central`, and cumulative elimination (`kel * integral(central dt)`).
+
+```{r analytical-verification}
+d0_nom <- 400000
+vd_nom <- 5000
+f_nom <- 0.8
+
+meta_tbl <- tibble::tribble(
+  ~model,                   ~biomarker,     ~ka,   ~ke,    ~t_end, ~t12_tab1, ~tmax_tab1,
+  "Azizi_2021_s100b",       "S100B",        0.500, 0.4620,   48,     1.5,        2,
+  "Azizi_2021_uchl1",       "UCH-L1",       0.090, 0.0866,  200,     8.0,        8,
+  "Azizi_2021_tau",         "tau",          0.070, 0.0693,  250,    10.0,        8,
+  "Azizi_2021_gfap",        "GFAP",         0.080, 0.0193,  500,    36.0,       24,
+  "Azizi_2021_nfl",         "NF-L",         0.009, 0.0014, 5000,   500.0,      240,
+  "Azizi_2021_nfl_revised", "NF-L Revised", 0.200, 0.0014, 5000,   500.0,       24
+)
+
+solve_one <- function(model_name, times, amt = d0_nom, params = NULL) {
+  ev_dose <- tibble::tibble(
+    id = 1L, time = 0, amt = amt, evid = 1L, cmt = "depot"
+  )
+  ev_obs <- tibble::tibble(
+    id = 1L, time = times, amt = NA_real_, evid = 0L, cmt = "central"
+  )
+  ev <- dplyr::bind_rows(ev_dose, ev_obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  ui <- model_uis[[model_name]]
+  if (is.null(params)) {
+    out <- rxode2::rxSolve(ui, events = ev, rtol = 1e-10, atol = 1e-12) |>
+      as.data.frame()
+  } else {
+    out <- rxode2::rxSolve(ui, params = params, events = ev, rtol = 1e-10, atol = 1e-12) |>
+      as.data.frame()
+  }
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+check_rows <- lapply(seq_len(nrow(meta_tbl)), function(i) {
+  row <- meta_tbl[i, ]
+  times <- seq(0, row$t_end, length.out = 401)
+  sim <- solve_one(row$model, times)
+  cp_exact <- (f_nom * d0_nom * row$ka) / (vd_nom * (row$ka - row$ke)) *
+    (exp(-row$ke * sim$time) - exp(-row$ka * sim$time))
+  pos <- sim$time > 0 & cp_exact > 1e-6 * max(cp_exact)
+  max_rel_err <- max(abs(sim$Cc[pos] - cp_exact[pos]) / cp_exact[pos])
+
+  # Mass balance: remaining depot + central + eliminated (via analytical integral
+  # of ke * central = F * D0 * [1 - (ka*exp(-ke*t) - ke*exp(-ka*t))/(ka - ke)])
+  elim_exact <- f_nom * d0_nom * (
+    1 - (row$ka * exp(-row$ke * sim$time) - row$ke * exp(-row$ka * sim$time)) /
+      (row$ka - row$ke)
+  )
+  mass_total <- sim$depot + sim$central + elim_exact
+  max_mass_rel_err <- max(abs(mass_total - f_nom * d0_nom) / (f_nom * d0_nom))
+
+  tmax_exact <- log(row$ka / row$ke) / (row$ka - row$ke)
+  cmax_exact <- (f_nom * d0_nom * row$ka) / (vd_nom * (row$ka - row$ke)) *
+    (exp(-row$ke * tmax_exact) - exp(-row$ka * tmax_exact))
+  auc_exact <- f_nom * d0_nom / (row$ke * vd_nom)
+
+  tibble::tibble(
+    Biomarker = row$biomarker,
+    cmax_exact = cmax_exact,
+    tmax_exact = tmax_exact,
+    auc_exact = auc_exact,
+    max_rel_err = max_rel_err,
+    max_mass_rel_err = max_mass_rel_err
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Tight numeric-ODE gates (measured ~1e-9 to 1e-8 at rtol=1e-10, atol=1e-12)
+stopifnot(all(check_rows$max_rel_err < 1e-5))
+stopifnot(all(check_rows$max_mass_rel_err < 1e-5))
+
+check_rows |>
+  dplyr::rename(
+    "Eq. 3 Cmax (pg/mL)" = cmax_exact,
+    "Eq. 5 Tmax (h)" = tmax_exact,
+    "Exact AUC0-inf (pg*h/mL)" = auc_exact,
+    "Max |ODE - Eq. 3| rel. error" = max_rel_err,
+    "Max mass-balance rel. error" = max_mass_rel_err
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 1, 9, 9),
+    caption = "ODE vs. closed-form Equation (3) accuracy and mass conservation across all six models (D0 = 400,000 pg, Vd = 5,000 mL, F = 0.8)."
+  )
+```
+
+All six ODE implementations match the closed-form Equation (3) and conserve the
+bioavailable released mass (`F * D0 = 320,000 pg`) to better than `1e-5`
+relative error across their entire trajectories.
+
+# Replicate published figures
+
+## Figure 3: Kinetic profiles for all five biomarkers (and NF-L Revised)
+
+```{r figure-3}
+# Replicates Figure 3 of Azizi et al. (2021): kinetic profiles over 0-300 h
+# with nominal D0 = 400,000 pg and Vd = 5,000 mL.
+times_fig3 <- seq(0, 300, by = 0.5)
+sim_fig3 <- lapply(seq_len(nrow(meta_tbl)), function(i) {
+  row <- meta_tbl[i, ]
+  solve_one(row$model, times_fig3) |>
+    dplyr::mutate(Biomarker = row$biomarker)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    Biomarker = factor(
+      Biomarker,
+      levels = c("GFAP", "tau", "NF-L", "UCH-L1", "S100B", "NF-L Revised")
+    )
+  )
+
+# Non-negativity gate (allow numerical undershoot floor per numeric-ODE guidance)
+stopifnot(all(sim_fig3$Cc >= -1e-6 * max(sim_fig3$Cc)))
+
+fig3_colors <- c(
+  "GFAP" = "black",
+  "tau" = "blue",
+  "NF-L" = "red",
+  "UCH-L1" = "green3",
+  "S100B" = "darkorange",
+  "NF-L Revised" = "cyan3"
+)
+
+ggplot(sim_fig3, aes(x = time, y = Cc, color = Biomarker)) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = fig3_colors) +
+  coord_cartesian(xlim = c(0, 300), ylim = c(0, 65)) +
+  labs(
+    x = "t (h)",
+    y = "Biomarker concentration Cp (pg/mL)",
+    title = "Figure 3 -- Nominal kinetic profiles (D0 = 400,000 pg, Vd = 5,000 mL)",
+    caption = "Replicates Figure 3 of Azizi et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+The simulated curves match Figure 3 of Azizi et al. (2021): NF-L Revised peaks
+highest (~61.8 pg/mL at 25.0 h), followed by NF-L (~45.4 pg/mL at 244.8 h) and
+GFAP (~40.7 pg/mL at 23.4 h), while S100B (~24.5 pg/mL at 2.1 h), UCH-L1
+(~24.0 pg/mL at 11.3 h), and tau (~23.7 pg/mL at 14.4 h) peak lower and clear
+more rapidly.
+
+## Figure 7: Propagated uncertainty from `ka` and `ke`
+
+Azizi et al. evaluated uncertainty propagation by drawing `ka` or `ke` from
+mean-preserving lognormal distributions (Equation 7:
+`p_i ~ lognormal(log(p_nom) - sigma^2 / 2, sigma^2)` with `sigma = 0.2`, all
+other parameters at nominal Table 2 values) and plotting the nominal profile
+with `+/- 2 SD` bands. Here we draw `n = 200` parameter sets per biomarker (the
+vignette cohort cap; Azizi et al. used 1,000) with nominal `D0 = 400,000 pg`.
+
+```{r figure-7, fig.height = 5.5}
+# Replicates the qualitative +/- 2 SD propagation bands of Figure 7 of Azizi et al. (2021).
+set.seed(20210706)
+n_mc <- 200L
+sigma_k <- 0.2
+
+fig7_specs <- tibble::tribble(
+  ~model,             ~biomarker, ~t_end, ~dt,
+  "Azizi_2021_tau",   "tau",       200,    2.0,
+  "Azizi_2021_gfap",  "GFAP",      300,    3.0,
+  "Azizi_2021_nfl",   "NF-L",      700,    7.0,
+  "Azizi_2021_uchl1", "UCH-L1",    200,    2.0,
+  "Azizi_2021_s100b", "S100B",      60,    0.6
+)
+
+run_mc_band <- function(model_name, biomarker, t_end, dt, vary_param) {
+  ui <- model_uis[[model_name]]
+  th <- ui$theta
+  times <- seq(0, t_end, by = dt)
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = seq_len(n_mc), time = 0, amt = d0_nom, evid = 1L, cmt = "depot"),
+    tidyr::crossing(id = seq_len(n_mc), time = times) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  params_df <- tibble::tibble(
+    id = seq_len(n_mc),
+    lka = rep(th[["lka"]], n_mc),
+    lkel = rep(th[["lkel"]], n_mc),
+    lvc = rep(th[["lvc"]], n_mc),
+    lfdepot = rep(th[["lfdepot"]], n_mc)
+  )
+  # Eq. 7: log(p_i) ~ Normal(log(p_nom) - sigma^2 / 2, sigma)
+  if (vary_param == "ka") {
+    params_df$lka <- rnorm(n_mc, mean = th[["lka"]] - sigma_k^2 / 2, sd = sigma_k)
+  } else {
+    params_df$lkel <- rnorm(n_mc, mean = th[["lkel"]] - sigma_k^2 / 2, sd = sigma_k)
+  }
+
+  sim <- rxode2::rxSolve(ui, params = params_df, events = ev) |>
+    as.data.frame()
+  nom <- solve_one(model_name, times) |>
+    dplyr::select(time, Cc_nom = Cc)
+
+  sim |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(sd_cc = sd(Cc), .groups = "drop") |>
+    dplyr::left_join(nom, by = "time") |>
+    dplyr::mutate(
+      lo = pmax(0, Cc_nom - 2 * sd_cc),
+      hi = Cc_nom + 2 * sd_cc,
+      Biomarker = biomarker,
+      Parameter = ifelse(vary_param == "ka", "Uncertainty in ka (sigma = 0.2)", "Uncertainty in ke (sigma = 0.2)")
+    )
+}
+
+fig7_df <- dplyr::bind_rows(
+  lapply(seq_len(nrow(fig7_specs)), function(i) {
+    r <- fig7_specs[i, ]
+    dplyr::bind_rows(
+      run_mc_band(r$model, r$biomarker, r$t_end, r$dt, "ka"),
+      run_mc_band(r$model, r$biomarker, r$t_end, r$dt, "ke")
+    )
+  })
+) |>
+  dplyr::mutate(
+    Biomarker = factor(Biomarker, levels = c("tau", "GFAP", "NF-L", "UCH-L1", "S100B")),
+    Parameter = factor(
+      Parameter,
+      levels = c("Uncertainty in ka (sigma = 0.2)", "Uncertainty in ke (sigma = 0.2)")
+    )
+  )
+
+ggplot(fig7_df, aes(x = time, y = Cc_nom)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi, fill = Biomarker), alpha = 0.35) +
+  geom_line(linetype = "dashed", linewidth = 0.6) +
+  facet_grid(Parameter ~ Biomarker, scales = "free") +
+  scale_fill_manual(values = fig3_colors, guide = "none") +
+  labs(
+    x = "t (h)",
+    y = "Biomarker concentration Cp (pg/mL)",
+    title = "Figure 7 -- Propagated +/- 2 SD bands from uncertainty in ka (top) and ke (bottom)",
+    caption = "Replicates Figure 7 of Azizi et al. (2021) (n = 200 draws per panel, nominal D0 = 400,000 pg)."
+  ) +
+  theme_bw()
+```
+
+As reported in Figure 7 of Azizi et al. (2021), uncertainty in `ka` dominates
+the rising absorption phase (`t < Tmax`), whereas uncertainty in `ke` dominates
+the falling elimination phase (`t > Tmax`) for every biomarker.
+
+## Figure 9: Sensitivity to sex-specific blood volume (`Vd`)
+
+Figure 9 of Azizi et al. propagates published normal distributions of healthy
+adult total blood volume (Feldschuh & Enson 1977; panel titles in Figure 9 give
+`V_women = 4570 mL`, `sigma = 950 mL` and `V_men = 5320 mL`, `sigma = 910 mL`)
+into 6 h GFAP concentrations for `D0 = 400,000 pg`, reporting simulated
+standard deviations of 6.16 pg/mL (women) and 4.35 pg/mL (men).
+
+```{r figure-9}
+# Replicates Figure 9 of Azizi et al. (2021) for GFAP at t = 6 h (n = 200 per sex).
+set.seed(20210709)
+n_vd <- 200L
+
+draw_vd_pos <- function(n, mean_vd, sd_vd) {
+  vals <- rnorm(n, mean = mean_vd, sd = sd_vd)
+  while (any(vals <= 1000)) {
+    bad <- vals <= 1000
+    vals[bad] <- rnorm(sum(bad), mean = mean_vd, sd = sd_vd)
+  }
+  vals
+}
+
+sim_vd_sex <- function(sex_label, mean_vd, sd_vd, id_offset) {
+  ui <- model_uis[["Azizi_2021_gfap"]]
+  th <- ui$theta
+  vd_draws <- draw_vd_pos(n_vd, mean_vd, sd_vd)
+  ids <- id_offset + seq_len(n_vd)
+  params_df <- tibble::tibble(
+    id = ids,
+    lka = rep(th[["lka"]], n_vd),
+    lkel = rep(th[["lkel"]], n_vd),
+    lvc = log(vd_draws),
+    lfdepot = rep(th[["lfdepot"]], n_vd)
+  )
+  ev <- dplyr::bind_rows(
+    tibble::tibble(id = ids, time = 0, amt = d0_nom, evid = 1L, cmt = "depot"),
+    tibble::tibble(id = ids, time = 6, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  rxode2::rxSolve(ui, params = params_df, events = ev) |>
+    as.data.frame() |>
+    dplyr::filter(time == 6) |>
+    dplyr::mutate(Sex = sex_label, Vd = vd_draws)
+}
+
+fig9_df <- dplyr::bind_rows(
+  sim_vd_sex("Women (Vd ~ N(4570, 950) mL)", 4570, 950, id_offset = 0L),
+  sim_vd_sex("Men (Vd ~ N(5320, 910) mL)", 5320, 910, id_offset = n_vd)
+)
+
+fig9_sum <- fig9_df |>
+  dplyr::group_by(Sex) |>
+  dplyr::summarise(
+    Mean_Cp = mean(Cc),
+    SD_Cp = sd(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Published_SD = c(4.35, 6.16)[match(
+    Sex,
+    c("Men (Vd ~ N(5320, 910) mL)", "Women (Vd ~ N(4570, 950) mL)")
+  )])
+
+# Broad cohort-safe sanity bounds around the published SDs (6.16 women, 4.35 men)
+stopifnot(all(fig9_sum$SD_Cp > 2.5 & fig9_sum$SD_Cp < 10.0))
+
+fig9_sum |>
+  dplyr::rename(
+    "Group" = Sex,
+    "Simulated mean Cp at 6 h (pg/mL)" = Mean_Cp,
+    "Simulated SD (pg/mL)" = SD_Cp,
+    "Published Fig. 9 SD (pg/mL)" = Published_SD
+  ) |>
+  knitr::kable(digits = 2, caption = "GFAP blood levels at 6 h under sex-specific blood volume distributions (Figure 9).")
+
+ggplot(fig9_df, aes(x = Cc)) +
+  geom_histogram(bins = 20, fill = "steelblue", color = "white") +
+  facet_wrap(~Sex, ncol = 1) +
+  labs(
+    x = "GFAP Cp at 6 h (pg/mL)",
+    y = "Frequency",
+    title = "Figure 9 -- Effect of blood volume (Vd) variability on 6 h GFAP levels",
+    caption = "Replicates Figure 9 of Azizi et al. (2021) (n = 200 per sex, D0 = 400,000 pg)."
+  ) +
+  theme_bw()
+```
+
+## Figure 12: Literature vs. revised NF-L absorption rate
+
+In the NCAA-CARE dataset, the literature NF-L absorption rate (`ka = 0.009 1/h`)
+substantially underpredicted 6 h blood NF-L levels (Figure 11). Increasing `ka`
+to `0.2 1/h` (shortening `Tmax` from ~245 h to ~25 h while keeping
+`ke = 0.0014 1/h`) brought early 6 h and 24-48 h predictions in line with the
+observed data (Figure 12).
+
+```{r figure-12}
+# Compares Azizi_2021_nfl and Azizi_2021_nfl_revised over 0-600 h (Figure 12A window).
+times_nfl <- seq(0, 600, by = 1)
+sim_nfl_cmp <- dplyr::bind_rows(
+  solve_one("Azizi_2021_nfl", times_nfl) |>
+    dplyr::mutate(Model = "NF-L (literature ka = 0.009 1/h)"),
+  solve_one("Azizi_2021_nfl_revised", times_nfl) |>
+    dplyr::mutate(Model = "NF-L Revised (ka = 0.2 1/h)")
+)
+
+c6_orig <- sim_nfl_cmp$Cc[sim_nfl_cmp$Model == "NF-L (literature ka = 0.009 1/h)" & sim_nfl_cmp$time == 6]
+c6_rev <- sim_nfl_cmp$Cc[sim_nfl_cmp$Model == "NF-L Revised (ka = 0.2 1/h)" & sim_nfl_cmp$time == 6]
+stopifnot(c6_rev / c6_orig > 10)
+
+ggplot(sim_nfl_cmp, aes(x = time, y = Cc, color = Model)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(6, 24), linetype = "dotted", color = "grey40") +
+  scale_color_manual(values = c("NF-L (literature ka = 0.009 1/h)" = "red", "NF-L Revised (ka = 0.2 1/h)" = "cyan3")) +
+  labs(
+    x = "t (h)",
+    y = "NF-L concentration Cp (pg/mL)",
+    title = "NF-L literature vs. revised absorption rate (D0 = 400,000 pg, Vd = 5,000 mL)",
+    caption = "Illustrates the faster early rise motivating Figure 12 of Azizi et al. (2021) (dotted lines at 6 and 24 h)."
+  ) +
+  theme_bw()
+```
+
+At `t = 6 h` for nominal `D0 = 400,000 pg`, the revised NF-L model predicts
+`r round(c6_rev, 1)` pg/mL versus `r round(c6_orig, 2)` pg/mL for the
+literature parameterization (`r round(c6_rev / c6_orig, 1)`-fold higher).
+
+# PKNCA validation
+
+Because Azizi et al. (2021) formulate each biomarker model as an oral-analogue
+one-compartment system with bolus input `amt = 400,000 pg` into `depot` and
+report target `Tmax` and `t1/2` in Table 1 (plus the analytical `Cmax` and
+`AUC0-inf` implied by Table 2 / Equation 3), we run PKNCA across all six models
+using `treatment` to stratify by biomarker.
+
+```{r pknca}
+# Simulate each biomarker over ~18 elimination half-lives with fine resolution
+# around Tmax and in the late terminal tail so PKNCA recovers Cmax, Tmax,
+# AUC0-inf, and terminal half-life accurately.
+sim_nca_list <- lapply(seq_len(nrow(meta_tbl)), function(i) {
+  row <- meta_tbl[i, ]
+  t12 <- log(2) / row$ke
+  tmax_est <- log(row$ka / row$ke) / (row$ka - row$ke)
+  t_split <- min(3 * tmax_est, 18 * t12)
+  times <- sort(unique(c(
+    0,
+    seq(0, t_split, length.out = 200),
+    seq(t_split, 18 * t12, length.out = 200)
+  )))
+  solve_one(row$model, times) |>
+    dplyr::mutate(
+      id = i,
+      treatment = row$biomarker
+    )
+})
+
+sim_nca_raw <- dplyr::bind_rows(sim_nca_list)
+
+# Assert numeric undershoot is negligible, floor to 0, and drop numerically zero
+# tail past peak so lambda.z does not regress into solver floor.
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc), na.rm = TRUE))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- meta_tbl |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    amt = d0_nom,
+    treatment = biomarker
+  ) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "pg/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "pg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published Table 1 targets and Equation (3) exact values
+
+The table below compares PKNCA estimates from the simulated trajectories against
+the literature target `Tmax` and `t1/2` reported in Table 1 (and `Tmax = 24 h`
+for NF-L Revised in Results / Figure 12), as well as the exact analytical
+`Cmax` and `AUC0-inf = F * D0 / (ke * Vd)` implied by Table 2.
+
+```{r nca-compare}
+published_ref <- meta_tbl |>
+  dplyr::mutate(
+    treatment = biomarker,
+    tmax_eq = log(ka / ke) / (ka - ke),
+    cmax = (f_nom * d0_nom * ka) / (vd_nom * (ka - ke)) *
+      (exp(-ke * tmax_eq) - exp(-ka * tmax_eq)),
+    aucinf.obs = f_nom * d0_nom / (ke * vd_nom),
+    tmax = tmax_tab1,
+    half.life = t12_tab1
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(
+    cmax = "pg/mL",
+    aucinf.obs = "pg*h/mL",
+    tmax = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated PKNCA vs. Table 1 targets (Tmax, t1/2) and Table 2 Equation (3)",
+    "exact Cmax and AUC0-inf. * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assertions}
+# Verify deterministic agreement for Cmax, AUC0-inf, Equation (5) Tmax, and
+# terminal half-life across all six models.
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    check_rows |> dplyr::rename(treatment = Biomarker),
+    by = "treatment"
+  ) |>
+  dplyr::left_join(
+    meta_tbl |> dplyr::select(treatment = biomarker, t12_tab1, ke),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(t12_from_ke = log(2) / ke)
+
+stopifnot(nrow(nca_wide) == 6L)
+stopifnot(max(abs(nca_wide$cmax / nca_wide$cmax_exact - 1)) < 0.005)
+stopifnot(max(abs(nca_wide$aucinf.obs / nca_wide$auc_exact - 1)) < 0.005)
+stopifnot(max(abs(nca_wide$tmax / nca_wide$tmax_exact - 1)) < 0.02)
+
+# For biomarkers with well-separated absorption and elimination rates (ka/ke > 4:
+# GFAP, NF-L, NF-L Revised), terminal log-linear half-life matches log(2)/ke
+# within 1% (measured: GFAP +0.70%, NF-L +0.42%, NF-L Revised +0.006%).
+# When ka ~= ke (S100B, UCH-L1, tau), Cp(t) approaches (F*D0*ke/Vd) * t * exp(-ke*t),
+# so d/dt ln(Cp) = 1/t - ke and finite-window log-linear regression slightly
+# overestimates true t1/2 (measured: S100B +7.9%, UCH-L1 +9.8%, tau +11.4%).
+well_sep <- nca_wide$treatment %in% c("GFAP", "NF-L", "NF-L Revised")
+stopifnot(max(abs(nca_wide$half.life[well_sep] / nca_wide$t12_from_ke[well_sep] - 1)) < 0.01)
+stopifnot(max(abs(nca_wide$half.life[!well_sep] / nca_wide$t12_from_ke[!well_sep] - 1)) < 0.15)
+```
+
+Notice the two starred `Tmax` rows in the comparison against Table 1:
+
+* **UCH-L1**: Table 1 lists mid-range `Tmax = 8 h` and `t1/2 = 8 h` (`ke = 0.0866 1/h`), while Table 2 sets `ka = 0.09 1/h`. Evaluating Equation (5) at `ka = 0.09 1/h` and `ke = 0.0866 1/h` gives `Tmax = 11.33 h` (+41.7% above Table 1's 8 h).
+* **tau**: Table 1 lists mid-range `Tmax = 8 h` and `t1/2 = 10 h` (`ke = 0.0693 1/h`), while Table 2 sets `ka = 0.07 1/h`. Evaluating Equation (5) at `ka = 0.07 1/h` and `ke = 0.0693 1/h` gives `Tmax = 14.36 h` (+79.5% above Table 1's 8 h).
+
+Visual inspection of Figure 3 of Azizi et al. (2021) confirms that the authors'
+plotted UCH-L1 (green) and tau (blue) curves actually peak at ~11.3 h and ~14.4
+h with `Cmax` ~ 24 pg/mL -- i.e., they were simulated from Table 2's exact `ka`
+and `ke` values rather than back-solved to hit `Tmax = 8 h`. All six packaged
+models preserve Table 2 verbatim without tuning. For the three biomarkers with
+near-equal absorption and elimination rate constants (`S100B` `ka/ke = 1.08`,
+`UCH-L1` `ka/ke = 1.04`, `tau` `ka/ke = 1.01`), Equation (3) approaches the
+confluent limit `Cp(t) ~ t * exp(-ke * t)`, whose log-slope `1/t - ke` biases
+finite-window log-linear PKNCA `half.life` slightly upward (+7.9% to +11.4%
+over 18 half-lives, still well within 20% of Table 1); for `GFAP`, `NF-L`, and
+`NF-L Revised` (`ka/ke > 4`), PKNCA `half.life` matches `log(2)/ke` within 1%.
+Across all six models, simulated `Cmax`, `AUC0-inf`, and Equation (5) `Tmax`
+match the exact Table 2 analytical values within 2%.
+
+# Assumptions and deviations
+
+* **Deterministic structure**: Azizi et al. (2021) did not fit a nonlinear mixed-effects population model; `ka`, `ke`, `F`, and `Vd` are fixed literature / nominal constants (wrapped in `fixed()` in `ini()`), with no estimated IIV or residual error. The paper's sensitivity and uncertainty analyses (Figures 4-9) placed exploratory lognormal or normal distributions around these nominal inputs, and the NCAA-CARE validation (Figures 10-12) fitted only per-subject `D0` by ordinary least squares.
+* **Post-concussion elevation above baseline**: As stated in the Discussion, Equation (3) models the concussion-induced elevation in blood biomarker concentration and does not add the pre-injury normal plasma baselines listed in Table 1 (`45-80 pg/mL` S100B, `10-40 pg/mL` UCH-L1, `1-5 pg/mL` tau, `30-70 pg/mL` GFAP, `6-20 pg/mL` NF-L).
+* **Dosing representation of `D0`**: Instantaneous release `D0` (pg) into the brain interstitial fluid at impact `t = 0` is implemented as a bolus dose into `depot` with `f(depot) <- exp(lfdepot)` (`F = 0.8`), which exactly reproduces Equations (2) and (3) and allows users to simulate arbitrary concussion severities or repeated impacts via standard event tables.
+* **Six model files for Table 2**: Both the literature-derived NF-L model (`Azizi_2021_nfl`, `ka = 0.009 1/h`, used in Table 2 and Figures 3, 5B, 7, 8, 10, 11) and the NCAA-CARE-revised NF-L model (`Azizi_2021_nfl_revised`, `ka = 0.2 1/h`, Table 2, Figure 3, Figure 12) are packaged alongside S100B, UCH-L1, tau, and GFAP.
+* **Table 1 vs. Table 2 `Tmax` for UCH-L1 and tau**: Table 2's published `ka` values (`0.09 1/h` and `0.07 1/h`) are kept verbatim and reproduce Figure 3 exactly (`Tmax = 11.33 h` and `14.36 h`), rather than being modified to force Equation (5) to equal Table 1's `8 h`.
+* **Minor caption typos in the published paper**: Figure 4's caption repeats `(D0, Vd, ke, and ke)` for `ka` and `ke`. Figure 9's caption states `4,750 ml` for women and mentions `tau` for men, whereas the Figure 9 panel titles explicitly print `V_women = 4570`, `sigma = 950`, `V_men = 5320`, `sigma = 910`, and `GFAP biomarker levels - men`; the panel titles are used here and reproduce the printed standard deviations (`6.16` and `4.35 pg/mL`).
+* **Monte Carlo cohort size**: Figures 7 and 9 use `n = 200` draws per arm rather than the paper's 1,000 draws to keep vignette build time fast.
+* **Erratum check**: EuropePMC was queried on 2026-12-26 for PMID `34295300` / DOI `10.3389/fneur.2021.668606`; no erratum, corrigendum, or correction notice was found.

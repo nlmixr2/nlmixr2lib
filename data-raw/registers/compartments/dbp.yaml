@@ -8,6 +8,6 @@ example_models:
 - Hansson_2013_sunitinib_dbp.R
 - Jia_2026_aprocitentan_pd.R
 notes: Holds a blood-pressure value (mmHg), not a drug concentration; the related
-  drug-induced *relative* change covariate used downstream is `DBP_REL` in `covariate-columns.md`.
+  drug-induced *relative* change covariate used downstream is `DBP_REL` in `data-raw/registers/covariates/`.
 gloss: canonical diastolic blood pressure PD state
 section: Paper-specific PD-endpoint output states

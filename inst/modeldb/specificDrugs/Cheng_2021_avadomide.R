@@ -179,22 +179,22 @@ Cheng_2021_avadomide <- function() {
     # ---- Covariate effects on CL/F (Table 2 footnote b) ----
     # CL/F = 3.63 * (1 + 0.007*(CLcr - 94.42)) * (1 - 0.647)^DLBCL *
     #        (1 - 0.692)^PCNSL * (1 - 0.364)^OtherSolidTumor * (1 + 0.309)^MM
-    e_crcl_cl <- 0.007; label("Linear CLcr effect on CL/F; per mL/min above 94.42 (1/(mL/min))") # Table 2 'CLcr on CL/F' = 0.007 (RSE 65%)
-    e_tumtp_dlbcl_cl <- -0.647; label("DLBCL fractional change on CL/F (unitless)") # Table 2 'Tumor type (DLBCL) on CL/F' = -0.647
-    e_tumtp_pcnsl_cl <- -0.692; label("PCNSL fractional change on CL/F (unitless)") # Table 2 'Tumor type (PCNSL) on CL/F' = -0.692
-    e_tumtp_other_cl <- -0.364; label("Other solid tumor fractional change on CL/F (unitless)") # Table 2 'Tumor type (other solid tumor) on CL/F' = -0.364
-    e_tumtp_myelo_cl <- 0.309; label("MM fractional change on CL/F (unitless)") # Table 2 'Tumor type (MM) on CL/F' = 0.309
+    cov_crcl_cl <- 0.007; label("Linear CLcr effect on CL/F; per mL/min above 94.42 (1/(mL/min))") # Table 2 'CLcr on CL/F' = 0.007 (RSE 65%)
+    cov_tumtp_dlbcl_cl <- -0.647; label("DLBCL fractional change on CL/F (unitless)") # Table 2 'Tumor type (DLBCL) on CL/F' = -0.647
+    cov_tumtp_pcnsl_cl <- -0.692; label("PCNSL fractional change on CL/F (unitless)") # Table 2 'Tumor type (PCNSL) on CL/F' = -0.692
+    cov_tumtp_other_cl <- -0.364; label("Other solid tumor fractional change on CL/F (unitless)") # Table 2 'Tumor type (other solid tumor) on CL/F' = -0.364
+    cov_tumtp_myelo_cl <- 0.309; label("MM fractional change on CL/F (unitless)") # Table 2 'Tumor type (MM) on CL/F' = 0.309
 
     # ---- Covariate effects on V2/F (Table 2 footnote c) ----
-    e_wt_vc <- 0.009; label("Linear body-weight effect on V2/F; per kg above 74.5 (1/kg)") # Table 2 'Body weight on V2/F' = 0.009 (RSE 47%)
-    e_sexf_vc <- -0.179; label("Female fractional change on V2/F (unitless)") # Table 2 'Sex on V2/F' = -0.179; footnote c '(1 - 0.179) if female'
-    e_tumtp_dlbcl_vc <- 0.476; label("DLBCL fractional change on V2/F (unitless)") # Table 2 'Tumor type (DLBCL) on V2/F' = 0.476
-    e_tumtp_pcnsl_vc <- 0.846; label("PCNSL fractional change on V2/F (unitless)") # Table 2 'Tumor type (PCNSL) on V2/F' = 0.846
-    e_tumtp_nhl_vc <- 0.344; label("NHL fractional change on V2/F (unitless)") # Table 2 'Tumor type (NHL) on V2/F' = 0.344
-    e_tumtp_hcc_vc <- 0.521; label("HCC fractional change on V2/F (unitless)") # Table 2 'Tumor type (HCC) on V2/F' = 0.521
-    e_tumtp_glio_vc <- 0.480; label("GBM fractional change on V2/F (unitless)") # Table 2 'Tumor type (GBM) on V2/F' = 0.480
-    e_tumtp_myelo_vc <- 0.682; label("MM fractional change on V2/F (unitless)") # Table 2 'Tumor type (MM) on V2/F' = 0.682 (estimate column and footnote c; bootstrap median 0.662)
-    e_tumtp_brain_vc <- 0.415; label("Brain cancer fractional change on V2/F (unitless)") # Table 2 'Tumor type (brain cancer) on V2/F' = 0.415
+    cov_wt_vc <- 0.009; label("Linear body-weight effect on V2/F; per kg above 74.5 (1/kg)") # Table 2 'Body weight on V2/F' = 0.009 (RSE 47%)
+    cov_sexf_vc <- -0.179; label("Female fractional change on V2/F (unitless)") # Table 2 'Sex on V2/F' = -0.179; footnote c '(1 - 0.179) if female'
+    cov_tumtp_dlbcl_vc <- 0.476; label("DLBCL fractional change on V2/F (unitless)") # Table 2 'Tumor type (DLBCL) on V2/F' = 0.476
+    cov_tumtp_pcnsl_vc <- 0.846; label("PCNSL fractional change on V2/F (unitless)") # Table 2 'Tumor type (PCNSL) on V2/F' = 0.846
+    cov_tumtp_nhl_vc <- 0.344; label("NHL fractional change on V2/F (unitless)") # Table 2 'Tumor type (NHL) on V2/F' = 0.344
+    cov_tumtp_hcc_vc <- 0.521; label("HCC fractional change on V2/F (unitless)") # Table 2 'Tumor type (HCC) on V2/F' = 0.521
+    cov_tumtp_glio_vc <- 0.480; label("GBM fractional change on V2/F (unitless)") # Table 2 'Tumor type (GBM) on V2/F' = 0.480
+    cov_tumtp_myelo_vc <- 0.682; label("MM fractional change on V2/F (unitless)") # Table 2 'Tumor type (MM) on V2/F' = 0.682 (estimate column and footnote c; bootstrap median 0.662)
+    cov_tumtp_brain_vc <- 0.415; label("Brain cancer fractional change on V2/F (unitless)") # Table 2 'Tumor type (brain cancer) on V2/F' = 0.415
 
     # ---- Inter-individual variability ----
     # Table 2 reports CV% = sqrt(omega^2) * 100: the bootstrap-median column
@@ -219,25 +219,25 @@ Cheng_2021_avadomide <- function() {
 
     # Categorical covariate multipliers: P = theta * (1 + theta_cov * Z)
     # (Methods Eq. 3); the reference (healthy, male) gives multiplier 1.
-    cl_tumtp <- (1 + e_tumtp_dlbcl_cl * TUMTP_DLBCL) *
-      (1 + e_tumtp_pcnsl_cl * TUMTP_PCNSL) *
-      (1 + e_tumtp_other_cl * TUMTP_OTHER) *
-      (1 + e_tumtp_myelo_cl * TUMTP_MYELO)
-    vc_tumtp <- (1 + e_tumtp_dlbcl_vc * TUMTP_DLBCL) *
-      (1 + e_tumtp_pcnsl_vc * TUMTP_PCNSL) *
-      (1 + e_tumtp_nhl_vc * TUMTP_NHL) *
-      (1 + e_tumtp_hcc_vc * TUMTP_HCC) *
-      (1 + e_tumtp_glio_vc * TUMTP_GLIO) *
-      (1 + e_tumtp_myelo_vc * TUMTP_MYELO) *
-      (1 + e_tumtp_brain_vc * TUMTP_BRAIN)
+    cl_tumtp <- (1 + cov_tumtp_dlbcl_cl * TUMTP_DLBCL) *
+      (1 + cov_tumtp_pcnsl_cl * TUMTP_PCNSL) *
+      (1 + cov_tumtp_other_cl * TUMTP_OTHER) *
+      (1 + cov_tumtp_myelo_cl * TUMTP_MYELO)
+    vc_tumtp <- (1 + cov_tumtp_dlbcl_vc * TUMTP_DLBCL) *
+      (1 + cov_tumtp_pcnsl_vc * TUMTP_PCNSL) *
+      (1 + cov_tumtp_nhl_vc * TUMTP_NHL) *
+      (1 + cov_tumtp_hcc_vc * TUMTP_HCC) *
+      (1 + cov_tumtp_glio_vc * TUMTP_GLIO) *
+      (1 + cov_tumtp_myelo_vc * TUMTP_MYELO) *
+      (1 + cov_tumtp_brain_vc * TUMTP_BRAIN)
 
     # Individual parameters; continuous covariates enter linearly
     # (Methods Eq. 1: P = theta * (1 + theta_cov * (COV - COVm)))
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - ref_crcl)) * cl_tumtp
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - ref_wt)) *
-      (1 + e_sexf_vc * SEXF) * vc_tumtp
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - ref_crcl)) * cl_tumtp
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - ref_wt)) *
+      (1 + cov_sexf_vc * SEXF) * vc_tumtp
     q <- exp(lq + etalq)
     vp <- exp(lvp)
 

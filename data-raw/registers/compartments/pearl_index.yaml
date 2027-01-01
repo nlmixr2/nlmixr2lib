@@ -1,0 +1,22 @@
+names:
+- pearl_index
+role: 'Pearl Index contraceptive-efficacy endpoint (pregnancies per 100 woman-years,
+  commonly reported as a percentage 0-100%), used as the modelled observation variable
+  in concentration-response contraceptive-efficacy models. Algebraic output in the
+  founding models (no ODE state); a lower value denotes greater contraceptive efficacy
+  (fewer unintended pregnancies per 100 woman-years).'
+source_aliases:
+- alias: Pearl Index
+  note: '`Pearl Index`, `PI`, `Pearl Index (PI)` -- Cole 2024 Methods Equation 1 and
+    Table 1 (pregnancies per 100 woman-years, printed as `Pearl Index (%)`).'
+  from: bullet
+example_models:
+- Cole_2024_levonorgestrel_norplant.R
+- Cole_2024_levonorgestrel_sinoImplant.R
+- Cole_2024_levonorgestrel_jadelle.R
+notes: 'Registered by maintainers'' naming pass (2026-12-29) as the canonical
+  contraceptive-efficacy rate output. Distinct from the `prob_<endpoint>` family
+  because the Pearl Index is an incidence rate (pregnancies per 100 woman-years,
+  baseline 84% without contraception) rather than a bounded [0, 1] probability.'
+gloss: canonical Pearl Index contraceptive-efficacy endpoint (pregnancies per 100 woman-years)
+section: Paper-specific PD-endpoint output states

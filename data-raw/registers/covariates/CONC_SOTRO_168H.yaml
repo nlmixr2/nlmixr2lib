@@ -31,7 +31,7 @@ example_models:
 - Sager_2023_sotrovimab_progression.R
 - Sager_2023_sotrovimab.R
 notes: 'Reference: enters the exposure-response model as an UNCENTRED linear term
-  on the logit scale, `e_conc_sotro_168h_logitprog * CONC_SOTRO_168H`, so the intercept
+  on the logit scale, `cov_conc_sotro_168h_logitprog * CONC_SOTRO_168H`, so the intercept
   is the log-odds of progression at zero sotrovimab exposure. That is why Sager 2023
   labels the intercept the "model-estimated placebo response" even though the source
   study COMET-TAIL had no placebo arm. Reference values observed (Sager 2023 Table

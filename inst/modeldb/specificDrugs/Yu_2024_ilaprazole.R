@@ -76,10 +76,10 @@ Yu_2024_ilaprazole <- function() {
     # Covariate effects - Yu 2024 Table 3 "Covariable effect" block,
     # applied exactly as printed in Eqs. 8-9.
     # ------------------------------------------------------------------
-    e_sexf_cl           <- -0.213    ; label("Effect of SEXF (female) on log-CL (unitless)")                     # Yu 2024 Table 3 and Eq. 8: Sex effect on CL = -0.213 (RSE -23.398%, 95% CI -0.311 to -0.115), Sex = 1 for female
-    e_dis_duod_ulcer_cl <-  0.290    ; label("Effect of DIS_DUOD_ULCER (duodenal ulcer) on log-CL (unitless)")   # Yu 2024 Table 3 and Eq. 8: Disease status effect on CL = 0.290 (RSE 23.751%, 95% CI 0.155-0.425), Disease status = 1 for duodenal ulcer
-    e_dis_duod_ulcer_vp <-  0.356    ; label("Effect of DIS_DUOD_ULCER (duodenal ulcer) on log-Vp (unitless)")   # Yu 2024 Table 3 and Eq. 9: Disease status effect on Vp = 0.356 (RSE 14.707%, 95% CI 0.253-0.459), Disease status = 1 for duodenal ulcer
-    e_wt_vp             <-  1.545    ; label("Power exponent of WT / 60.6 kg on Vp (unitless)")                  # Yu 2024 Table 3 and Eq. 9: WT effect on Vp = 1.545 (RSE 13.714%, 95% CI 1.129-1.960); median weight 60.6 kg per Eq. 9 and Table 2
+    cov_sexf_cl           <- -0.213    ; label("Effect of SEXF (female) on log-CL (unitless)")                     # Yu 2024 Table 3 and Eq. 8: Sex effect on CL = -0.213 (RSE -23.398%, 95% CI -0.311 to -0.115), Sex = 1 for female
+    cov_dis_duod_ulcer_cl <-  0.290    ; label("Effect of DIS_DUOD_ULCER (duodenal ulcer) on log-CL (unitless)")   # Yu 2024 Table 3 and Eq. 8: Disease status effect on CL = 0.290 (RSE 23.751%, 95% CI 0.155-0.425), Disease status = 1 for duodenal ulcer
+    cov_dis_duod_ulcer_vp <-  0.356    ; label("Effect of DIS_DUOD_ULCER (duodenal ulcer) on log-Vp (unitless)")   # Yu 2024 Table 3 and Eq. 9: Disease status effect on Vp = 0.356 (RSE 14.707%, 95% CI 0.253-0.459), Disease status = 1 for duodenal ulcer
+    cov_wt_vp             <-  1.545    ; label("Power exponent of WT / 60.6 kg on Vp (unitless)")                  # Yu 2024 Table 3 and Eq. 9: WT effect on Vp = 1.545 (RSE 13.714%, 95% CI 1.129-1.960); median weight 60.6 kg per Eq. 9 and Table 2
 
     # ------------------------------------------------------------------
     # Inter-individual variability - Yu 2024 Table 3 reports omega^2
@@ -105,8 +105,8 @@ Yu_2024_ilaprazole <- function() {
     #      Eq. 8: CL = CL * exp(-0.213 * Sex) * exp(0.29 * Disease status) * exp(eta_CL)
     #      Eq. 9: Vp = Vp * (Weight / 60.6)^1.545 * exp(0.356 * Disease status) * exp(eta_Vp)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_dis_duod_ulcer_cl * DIS_DUOD_ULCER)
-    vp <- exp(lvp + etalvp + e_dis_duod_ulcer_vp * DIS_DUOD_ULCER) * (WT / 60.6)^e_wt_vp
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_dis_duod_ulcer_cl * DIS_DUOD_ULCER)
+    vp <- exp(lvp + etalvp + cov_dis_duod_ulcer_vp * DIS_DUOD_ULCER) * (WT / 60.6)^cov_wt_vp
     q  <- exp(lq + etalq)
 
     # 2. Micro-constants.

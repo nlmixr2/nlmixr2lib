@@ -1,0 +1,518 @@
+---
+title: "HIV disease progression and antiretroviral therapy benefit (Xiao 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV disease progression and antiretroviral therapy benefit (Xiao 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Xiao_2017_hiv_art_qsp")()$reference`
+* Article: [Theor Biol Med Model 14:1](https://doi.org/10.1186/s12976-016-0047-0)
+
+Xiao et al. (2017) extend the classic target-cell-limited HIV model
+(uninfected CD4+ T cells `target`, productively infected cells `infected`,
+free virus `virus`) so that it describes the whole course of infection, from
+the acute phase through latency to AIDS and death. The infection rate k(t) and
+the viral production rate lambda(t) are divided by a three-parameter Weibull
+function
+
+W(t) = 1 - exp(-((Tm - t) / beta)^alpha),
+
+which tends to zero as t approaches the location parameter Tm, the life
+expectancy since infection without therapy. Both rates therefore rise without
+bound at Tm, which is how the model represents death.
+
+Antiretroviral therapy (ART), started at time Ts, scales k and lambda by a
+factor l. It also moves the Weibull location from Tm to Tm + tau(t), where
+tau(t) is the treatment benefit index (TBI), an Emax function of time on ART
+(Eq. 6). Drug-resistant virus emerging at Tr lowers the efficacy and the
+sensitivity, so tau(t) grows more slowly after Tr, and a constant keeps it
+continuous there (Eq. 7). Life expectancy on ART, Te, is the first root of
+Tm + tau(t) - t = 0 (Eq. 8). The packaged model reports the distance to that
+root as `le_remaining` and the TBI as `tbi`, both in days. An adherence
+extension (Eqs. 14-18) holds the TBI flat on days the dose is missed and lets
+the sensitivity and the efficacy drift with the cumulative number of missed
+days. It is driven by the daily covariate `ART_DOSE_TAKEN`.
+
+The model is deterministic: no between-subject variability and no residual
+error. Time zero is the time of HIV infection, and every time is in days. The
+rates diverge at Te, so a solve must stop before `le_remaining` reaches zero.
+
+```{r load-model}
+mod <- readModelDb("Xiao_2017_hiv_art_qsp")()
+```
+
+# Population
+
+Xiao 2017 drew 15 patients from a longitudinal cohort of 464 HIV-infected
+individuals in China, recruited from November 2003. The cohort had CD4 counts
+every 3 months and viral loads every 6 months, though most viral loads were
+not measured because of cost. The 15 patients are those with enough CD4 and
+viral-load data. They fall into three groups: four patients who died (patients
+1-4), three tested at the start of ART (5-7) and eight tested after a period of
+first-line treatment (8-15). Each was fitted individually by least squares in
+MATLAB 8. The paper does not report age, sex or weight. The structural
+constants s, d, k, delta, lambda and c are taken from the literature (Table 1,
+reference 21), and the values in `ini()` are the Table 1 baseline values, not
+a population estimate. The per-patient estimates of Tables 2 and 3 are used
+below.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| ODE system for T, T*, V | -- | Eq. (1) |
+| Weibull function W(t, Tm, beta, alpha) | -- | Eq. (2) |
+| k(t) = k / W, lambda(t) = lambda / W without ART | -- | Eqs. (3)-(4) |
+| ART rates l k / W(Tm + tau(t)), l lambda / W(Tm + tau(t)) | -- | Eq. (5) and text below it |
+| TBI tau(t), continuity constant tau_Tr | -- | Eqs. (6)-(7) |
+| Life termination Tm + tau(t) - t = 0 | -- | Eqs. (8)-(13) |
+| TBI held on missed days | -- | Eqs. (14)-(17) |
+| Adherence-adjusted tau50 and eta | -- | Eq. (18) |
+| `lkin_target` (s) | 15 cells/uL/day | Table 1 |
+| `lkdeath_target` (d) | 0.02 1/day | Table 1 |
+| `lk_infect` (k) | 2.1818e-7 uL/virion/day | Table 1 |
+| `ldelta` (delta) | 0.35 1/day | Table 1 |
+| `lp_virus` (lambda) | 3928.6 virions/cell/day | Table 1 |
+| `lc_virus` (c) | 2.4 1/day | Table 1 |
+| `lwscale_infect`, `lwshape_infect` (beta_k, alpha_k) | 1500 day, 1.1 | Table 1 |
+| `lwscale_prod`, `lwshape_prod` (beta_lambda, alpha_lambda) | 200 day, 0.04 | Table 1 |
+| `lwscale_infect_art`, `lwshape_infect_art` (beta_k bar, alpha_k bar) | 225 day, 1.1 | Table 1 (values in parentheses) |
+| `lwscale_prod_art`, `lwshape_prod_art` (beta_lambda bar, alpha_lambda bar) | 200 day, 0.04 | Table 1 (values in parentheses) |
+| `lt_life_untreated` (Tm) | 11 x 365 day | Table 1 |
+| `f_rate_art` (l) | 0.935 | Table 1 footnote |
+| `eff_art` (eta) | 0.95 | Table 1 |
+| `ltau50_art` (tau50) | 30 x 365 day | Table 1 |
+| `fold_tau50_resist` (p) | 3 | Table 1 footnote |
+| `frac_eff_resist` (q) | 1 | Table 1 footnote |
+| `lt_natural_death` (Td) | 74 x 365 day | Table 1; taum = Td - Ts |
+| `t_art` (Ts) | 7.7228 x 365 day | Fig. 7 and Fig. 9 captions (B_CD4 = 350 cells/uL, Tm = 11 years) |
+| `t_resist` (Tr) | 1e6 day (no resistance) | Table 1 gives Tr only as a random time in [Ts, Te] |
+| `r1_tau50_missed`, `r2_eff_missed` (r1, r2) | 1, 1 | Eq. (18); Fig. 9a-b |
+| `target0`, `virus0` | 1200, 100 per uL | Table 1, 'Initial' column |
+
+# Natural history without ART
+
+Figure 3 of Xiao 2017 shows a typical untreated course with the Table 1 values
+and Tm = 11 years + 12 weeks. The packaged model reproduces the acute peak in
+the first weeks, the latent quasi-steady state and the rise of the viral load
+as CD4 cells are lost before death. The solve stops 5 days before Tm, where the
+rates diverge.
+
+```{r fig3}
+untreated <- function(tm_days, by = 1) {
+  d <- data.frame(
+    id = 1,
+    time = seq(0, tm_days - 5, by = by),
+    evid = 0,
+    ART_DOSE_TAKEN = 1
+  )
+  as.data.frame(rxSolve(
+    mod,
+    d,
+    params = c(t_art = 1e6, lt_life_untreated = log(tm_days)),
+    atol = 1e-10,
+    rtol = 1e-10,
+    maxsteps = 1e6
+  ))
+}
+
+fig3 <- untreated(11 * 365 + 12 * 7, by = 0.5)
+fig3 |>
+  select(time, cd4, log10_viral_load) |>
+  pivot_longer(-time) |>
+  mutate(
+    name = recode(
+      name,
+      cd4 = "CD4+ T cells (cells/uL)",
+      log10_viral_load = "log10 viral load (virions/uL)"
+    )
+  ) |>
+  ggplot(aes(time / 365, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Years since infection", y = NULL)
+```
+
+Replicates Figure 3 of Xiao 2017.
+
+Figure 5 varies the life expectancy without therapy, Tm, from 6 to 16 years.
+
+```{r fig5}
+fig5 <- bind_rows(lapply(c(6, 8, 10, 12, 14, 16), function(tm) {
+  mutate(untreated(tm * 365), Tm = factor(tm))
+}))
+fig5 |>
+  select(time, Tm, cd4, log10_viral_load) |>
+  pivot_longer(c(cd4, log10_viral_load)) |>
+  ggplot(aes(time / 365, value, colour = Tm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Years since infection", y = NULL, colour = "Tm (years)")
+```
+
+Replicates Figure 5a,c of Xiao 2017.
+
+## Time of ART initiation
+
+Xiao 2017 starts ART when the CD4 count first falls to a baseline value B_CD4.
+The paper's reference case is B_CD4 = 350 cells/uL with Tm = 11 years, which it
+reports as Ts = 7.7228 years (Fig. 7 and Fig. 9 captions; the Results text
+prints 7.728). The packaged model, solved without ART from the Table 1 initial
+conditions, reaches 350 cells/uL at the same time. This checks the ODE system
+and every Table 1 value except the ART ones.
+
+```{r ts-check}
+first_crossing <- function(sim, level) {
+  i <- which(sim$cd4 < level)[1]
+  approx(sim$cd4[(i - 1):i], sim$time[(i - 1):i], level)$y
+}
+ts_350 <- first_crossing(untreated(11 * 365, by = 0.25), 350)
+data.frame(
+  quantity = "Ts for B_CD4 = 350 cells/uL, Tm = 11 years",
+  simulated_years = round(ts_350 / 365, 4),
+  published_years = 7.7228
+) |>
+  knitr::kable()
+stopifnot(abs(ts_350 - 7.7228 * 365) < 2)
+```
+
+Figure 6a shows how Ts depends on B_CD4 and Tm.
+
+```{r fig6a}
+fig6a <- expand.grid(tm = 7:14, bcd4 = seq(100, 450, by = 25))
+sims_tm <- lapply(7:14, function(tm) untreated(tm * 365))
+fig6a$Ts <- mapply(
+  function(tm, bcd4) first_crossing(sims_tm[[tm - 6]], bcd4) / 365,
+  fig6a$tm,
+  fig6a$bcd4
+)
+ggplot(fig6a, aes(bcd4, Ts, colour = factor(tm))) +
+  geom_line() +
+  labs(
+    x = "Baseline CD4 count to start ART, B_CD4 (cells/uL)",
+    y = "Ts (years since infection)",
+    colour = "Tm (years)"
+  )
+```
+
+Replicates Figure 6a of Xiao 2017.
+
+# Life expectancy on ART for the 15 patients
+
+Tables 2 and 3 list each patient's estimated Tm, eta, tau50, taum, q, p, Ts,
+Tr, Td and the resulting life expectancy on ART, Te. Te depends only on the
+TBI, so it can be read from the packaged model's `le_remaining` output. The
+check solves each patient with `virus0 = 0`, which leaves the TBI unchanged
+and keeps the infection rates from diverging as `le_remaining` crosses zero.
+Each patient's Td sets taum = Td - Ts, as Table 1 defines it. Table 1 gives
+tau50 'x 365 days', so the Table 2-3 tau50 values are in years.
+
+```{r patients}
+patients <- read.table(
+  header = TRUE,
+  text = "
+patient Tm eta tau50 taum q p Ts Tr Te Td
+1 4014 0.78 117.89 15915 0.84 3.72 2983.6 3796.47 4279.6 18899.09
+2 3946.7 0.71 39.34 18055 0.77 8.13 3681 5070.56 5116 21736.01
+3 4571.1 0.60 383.85 4496 0.89 1.23 3290.4 3812.76 4592.1 7786.16
+4 3739.2 0.78 30.23 7574 0.75 13.96 3358.7 3929.77 4038.7 10932.50
+5 3995 0.89 52.64 17382 0.78 1.89 3719.5 5544.5 4909 21101.71
+6 4002.1 0.78 55.92 17277 0.64 2.19 3521 4424.67 4615.4 20798.12
+7 4019.7 0.96 31.76 20596 0.65 3.14 3839.7 4232.49 6706.3 24436.16
+8 3128.4 0.99 30 21897 0.55 4.65 2441.4 4526.31 7268.8 24338.38
+9 4026.7 0.87 30.09 18753 0.65 4.98 3498.6 5048.56 6339.7 22251.46
+10 3701.9 0.95 30.71 21340 0.88 3.25 3445.7 4863.17 6938.3 24785.25
+11 3118.1 0.94 53.27 20003 0.58 2.61 2472.7 2872.21 5054.7 22476.19
+12 3254.5 0.96 30.22 21530 0.90 3.30 2599.4 3906.73 6722.5 24129.89
+13 3952.6 0.93 55.79 17541 0.76 2.11 3002 4790.24 5473 20542.58
+14 4300.6 0.93 39.33 21454 0.53 3.04 3215.7 4418.25 6294.4 24669.66
+15 3220.4 0.95 65.58 20267 0.57 2.18 2569 4498.8 4708.4 22835.56
+"
+)
+
+patient_params <- patients |>
+  transmute(
+    id = patient,
+    lt_life_untreated = log(Tm),
+    eff_art = eta,
+    ltau50_art = log(tau50 * 365),
+    fold_tau50_resist = p,
+    frac_eff_resist = q,
+    lt_natural_death = log(Td),
+    t_art = Ts,
+    t_resist = Tr,
+    virus0 = 0
+  )
+
+tbi_grid <- expand.grid(id = patients$patient, time = seq(0, 9000, by = 0.5)) |>
+  mutate(evid = 0, ART_DOSE_TAKEN = 1) |>
+  arrange(id, time)
+tbi_sim <- as.data.frame(rxSolve(mod, tbi_grid, params = patient_params, maxsteps = 1e6))
+
+te_check <- tbi_sim |>
+  group_by(id) |>
+  summarise(Te_model = time[which(le_remaining <= 0)[1]]) |>
+  left_join(patients, by = c("id" = "patient")) |>
+  mutate(pct_diff = 100 * (Te_model / Te - 1))
+
+te_check |>
+  transmute(
+    Patient = id,
+    "Te, Table 2-3 (day)" = Te,
+    "Te, model (day)" = Te_model,
+    "Difference (%)" = round(pct_diff, 2)
+  ) |>
+  knitr::kable()
+
+# Patients 7 and 11 do not satisfy Eq. (8) with their tabulated estimates (see
+# Assumptions and deviations); the other 13 reproduce to rounding of p, q and
+# eta, which are printed to two or three significant figures.
+reproduced <- te_check |> filter(!(id %in% c(7, 11)))
+stopifnot(
+  abs(median(reproduced$pct_diff)) < 0.5,
+  all(abs(reproduced$pct_diff) < 1.5)
+)
+```
+
+The taum column of Tables 2-3 equals Td - Ts to the printed digits, which
+confirms that the model's taum definition matches the paper's:
+
+```{r taum}
+stopifnot(all(abs(patients$Td - patients$Ts - patients$taum) < 1))
+```
+
+## Treatment benefit index
+
+Figure 12 reconstructs each patient's TBI from the estimates in Tables 2-3. The
+TBI grows from Ts and bends at Tr, where efficacy and sensitivity fall.
+
+```{r fig12}
+group_of <- function(id) {
+  case_when(
+    id <= 4 ~ "Deaths (patients 1-4)",
+    id <= 7 ~ "Tested at ART start (5-7)",
+    TRUE ~ "Tested after a period of ART (8-15)"
+  )
+}
+tbi_sim |>
+  left_join(select(te_check, id, Te_model, Ts), by = "id") |>
+  filter(time >= Ts, time <= Te_model) |>
+  mutate(group = group_of(id)) |>
+  ggplot(aes(time / 365, tbi, colour = factor(id))) +
+  geom_line() +
+  facet_wrap(~group, scales = "free") +
+  labs(x = "Years since infection", y = "TBI (days)", colour = "Patient")
+```
+
+Replicates Figure 12 of Xiao 2017.
+
+The Results text describes several of these patients. Patient 3 has low
+efficacy and sensitivity (eta = 0.60, tau50 = 383.85) and a prolonged life
+expectancy Te - Tm of 20.96 days. Patient 4 has 299.46 days and patient 8 has
+4140.4 days (about 11.34 years). The model gives:
+
+```{r prolonged}
+te_check |>
+  filter(id %in% c(3, 4, 8)) |>
+  transmute(
+    Patient = id,
+    "Te - Tm, published (day)" = c(20.96, 299.46, 4140.4),
+    "Te - Tm, model (day)" = round(Te_model - Tm, 1)
+  ) |>
+  knitr::kable()
+```
+
+# Disease course on ART
+
+The Results text gives one worked case: B_CD4 = 350 cells/uL, Tm = 11 years,
+tau50 = 50 years (Fig. 6 caption) and the other Table 1 values. ART then starts
+at Ts = 7.728 years, the life expectancy on ART is Te = 15.2244 years, and
+viral suppression lasts about 2.5821 years. The paper does not state the time
+of drug resistance, Tr, for this case. The simulation below sets Tr to 1.5
+years after Ts, which gives a Te close to the published one. It illustrates
+the treated disease course and is not a validation, because Tr was chosen
+here.
+
+```{r art-course}
+art_params <- c(
+  t_art = ts_350,
+  t_resist = ts_350 + 1.5 * 365,
+  ltau50_art = log(50 * 365)
+)
+te_grid <- data.frame(id = 1, time = seq(0, 9000, by = 0.5), evid = 0, ART_DOSE_TAKEN = 1)
+te_case <- as.data.frame(rxSolve(
+  mod,
+  te_grid,
+  params = c(art_params, virus0 = 0),
+  maxsteps = 1e6
+))
+te_art <- te_case$time[which(te_case$le_remaining <= 0)[1]]
+
+art_course <- as.data.frame(rxSolve(
+  mod,
+  data.frame(id = 1, time = seq(0, te_art - 5, by = 0.5), evid = 0, ART_DOSE_TAKEN = 1),
+  params = art_params,
+  atol = 1e-10,
+  rtol = 1e-10,
+  maxsteps = 1e7
+))
+post <- filter(art_course, time > ts_350)
+suppressed <- which(post$virus < 1000)[1]
+t1000 <- post$time[which(post$virus >= 1000 & seq_len(nrow(post)) > suppressed)[1]]
+
+data.frame(
+  quantity = c("Te (years)", "Viral suppression T1000 - Ts (years)"),
+  model = round(c(te_art, t1000 - ts_350) / 365, 4),
+  published = c(15.2244, 2.5821)
+) |>
+  knitr::kable()
+
+art_course |>
+  select(time, cd4, log10_viral_load) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 365, value)) +
+  geom_line() +
+  geom_vline(xintercept = c(ts_350, ts_350 + 1.5 * 365) / 365, linetype = 2) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Years since infection (dashed: ART start, resistance)", y = NULL)
+```
+
+# Adherence
+
+The adherence extension takes the daily covariate `ART_DOSE_TAKEN` (1 = dose
+taken, 0 = missed). On a missed day the effective time on ART does not
+advance, so the TBI stays at its value from the last day the dose was taken
+(Eqs. 15-17). With r1 > 1 and r2 < 1 the cumulative number of missed days h
+also raises tau50 and lowers eta, as tau50 r1^h and eta r2^h (Eq. 18).
+Figures 9-10 compare a random pattern, with a fraction 1 - d_a of days drawn
+at random, against a regular 'n w1 : n w2' pattern of w1 days on and w2 days
+off. They use p = 1.5, r1 = 1.0001 and r2 = 0.9999, with Ts = 7.7228 years.
+The paper does not state Tr for these figures, so the comparison below
+reuses Tr = Ts + 1.5 years from the previous section. The life expectancies
+are therefore illustrative. The checks are on their ordering: lower adherence
+must shorten life expectancy.
+
+```{r adherence}
+adherence_pattern <- function(pattern, time, t_art) {
+  day <- floor(time - t_art)
+  taken <- rep(1, length(time))
+  on_art <- time >= t_art
+  if (pattern == "regular 9:1") {
+    taken[on_art] <- as.numeric(day[on_art] %% 10 < 9)
+  } else if (grepl("^random", pattern)) {
+    da <- as.numeric(sub("random ", "", pattern)) / 100
+    set.seed(20170101)
+    days <- unique(day[on_art])
+    missed <- days[runif(length(days)) > da]
+    taken[on_art & day %in% missed] <- 0
+  }
+  taken
+}
+
+adh_params <- c(
+  t_art = 7.7228 * 365,
+  t_resist = 7.7228 * 365 + 1.5 * 365,
+  fold_tau50_resist = 1.5,
+  r1_tau50_missed = 1.0001,
+  r2_eff_missed = 0.9999,
+  virus0 = 0
+)
+patterns <- c("full", "regular 9:1", "random 90", "random 60")
+adh <- bind_rows(lapply(patterns, function(pat) {
+  d <- data.frame(id = 1, time = seq(0, 15000, by = 0.5), evid = 0)
+  d$ART_DOSE_TAKEN <- adherence_pattern(pat, d$time, adh_params[["t_art"]])
+  s <- as.data.frame(rxSolve(mod, d, params = adh_params, maxsteps = 1e6))
+  mutate(s, pattern = pat)
+}))
+adh_te <- adh |>
+  group_by(pattern) |>
+  summarise(Te_years = time[which(le_remaining <= 0)[1]] / 365) |>
+  arrange(match(pattern, patterns))
+knitr::kable(adh_te, digits = 3)
+
+te_of <- function(pat) adh_te$Te_years[adh_te$pattern == pat]
+stopifnot(
+  te_of("full") > te_of("regular 9:1"),
+  te_of("full") > te_of("random 90"),
+  te_of("random 90") > te_of("random 60")
+)
+
+adh |>
+  filter(time >= adh_params[["t_art"]], le_remaining > 0) |>
+  ggplot(aes(time / 365, tbi / 365, colour = pattern)) +
+  geom_line() +
+  labs(x = "Years since infection", y = "TBI (years)", colour = "Adherence")
+```
+
+# Assumptions and deviations
+
+* **Units of tau50.** Table 1 gives tau50 as '30 [20, 100] x 365 days', and
+  the Figure 6-7 captions and the Results text quote tau50 = 30, 50 and 80.
+  The tau50 values of Tables 2-3 are read in the same units (years). With
+  that reading, Eq. (8) reproduces the tabulated Te of 13 of the 15 patients
+  within 1.3%. Read in days, it gives Te values decades too long.
+* **Patients 7 and 11.** Their tabulated Te (6706.3 and 5054.7 days) does not
+  satisfy Eq. (8) with their tabulated estimates: the first root is about 27%
+  earlier (4898 and 3665 days). The tables were not changed. The difference is
+  shown in the table above and excluded from its assertion.
+* **Ts as a parameter.** The paper determines Ts by the time the CD4 count
+  first falls to B_CD4, and it estimates Ts per patient in Tables 2-3. A
+  state-triggered switch has no memory in an ODE model, so Ts is the
+  parameter `t_art`. Its default is the paper's reference case (7.7228 years
+  for B_CD4 = 350 cells/uL and Tm = 11 years), and the time for another B_CD4
+  is found from an untreated solve, as in the Ts check above.
+* **Tr default.** Table 1 gives Tr only as a random time in [Ts, Te]. The
+  default `t_resist = 1e6` days means no resistance. Set it per scenario.
+* **ART Weibull parameters for lambda.** Tables 2-3 report beta_k bar and
+  alpha_k bar per patient but not beta_lambda bar or alpha_lambda bar. Table 1
+  gives the same value with and without ART (200 and 0.04), and the model uses
+  those.
+* **Floor on the Weibull argument.** The Weibull function is undefined for
+  t >= Tm + tau(t). The model floors the remaining time at 1e-6 days so a
+  solve that runs past Te stays defined. Results past Te have no meaning.
+* **Adherence counters.** Eqs. (15)-(16) are written with two missed-day
+  counters, h_i^1 for days missed in [Ts, Tr) and h_i^2 for days missed in
+  [Tr, Te]. Read literally, the TBI would jump at Tr whenever doses were
+  missed before Tr, which contradicts the continuity constant of Eq. (7). Eq.
+  (18) counts missed days over all of [Ts, Te]. The model uses one cumulative
+  counter from Ts, the effective time on ART (`art_time_eff`). The Eq. (7)
+  constant is evaluated at the effective time accrued before Tr
+  (`art_time_eff_pre_resist`), so the TBI stays continuous at Tr. With full
+  adherence this reduces exactly to Eqs. (6)-(7).
+* **Adherence covariate.** The missed-dose set D_a of Eq. (14) is supplied as
+  the daily indicator `ART_DOSE_TAKEN`, registered by the maintainers for this
+  model. A record per day with last-observation-carried-forward interpolation
+  (the rxode2 default) gives the paper's day-by-day definition.
+* **Figures not reproduced.** Figure 4 (scale and shape sweeps) is not
+  repeated beyond the Tm sweep of Figure 5. Figures 7-8 and 10 depend on
+  second-line regimen and resistance settings the paper does not state, and
+  Figure 11 needs the patient data. The worked ART case (Te = 15.2244 years)
+  needs a Tr the paper does not give. It is shown with an assumed Tr, and the
+  viral-suppression duration it gives differs from the published 2.5821 years.
+* **Viral-load units.** Table 1 gives V in virions per uL, and the text calls
+  1000 copies/uL the virological-failure threshold. The model keeps the paper's
+  units.
+* **Province name.** The paper lists the cohort provinces as 'Aihui', Hubei
+  and Yunnan; 'Aihui' is reproduced as printed.

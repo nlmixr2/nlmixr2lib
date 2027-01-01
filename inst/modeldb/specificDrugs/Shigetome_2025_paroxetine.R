@@ -20,7 +20,7 @@ Shigetome_2025_paroxetine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters CL/F as the power term (AGE / 41.5)^e_age_cl, normalized to the mean age of the 179-patient PK population (Shigetome 2025 Table 1). The exponent is negative, so older patients have lower apparent clearance. Age reduced the objective function by 17.838 in the univariate screen and was retained through backward elimination (Table S1).",
+      notes = "Time-fixed. Enters CL/F as the power term (AGE / 41.5)^cov_age_cl, normalized to the mean age of the 179-patient PK population (Shigetome 2025 Table 1). The exponent is negative, so older patients have lower apparent clearance. Age reduced the objective function by 17.838 in the univariate screen and was retained through backward elimination (Table S1).",
       source_name = "AGE"
     ),
     WT = list(
@@ -28,7 +28,7 @@ Shigetome_2025_paroxetine <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters CL/F as the power term (WT / 58.6)^e_wt_cl, normalized to the mean body weight of the 179-patient PK population (Shigetome 2025 Table 1). Sex was also a significant univariate covariate on CL but was dropped because it correlates with body weight (mean weight greater in males); the final model describes CL by age and body weight only. Vd/F was fixed and carries no covariates.",
+      notes = "Time-fixed. Enters CL/F as the power term (WT / 58.6)^cov_wt_cl, normalized to the mean body weight of the 179-patient PK population (Shigetome 2025 Table 1). Sex was also a significant univariate covariate on CL but was dropped because it correlates with body weight (mean weight greater in males); the final model describes CL by age and body weight only. Vd/F was fixed and carries no covariates.",
       source_name = "BW"
     )
   )
@@ -74,10 +74,10 @@ Shigetome_2025_paroxetine <- function() {
     lvc <- fixed(log(1010))
     label("Apparent central volume of distribution Vd/F; mean body weight 58.6 kg times the literature Vd/F 17.2 L/kg, not estimated here (L)")  # Shigetome 2025 Methods 2.3 and Table S2, Vd/F = 1010 L, NONMEM $THETA "1010 FIX"
 
-    e_age_cl <- -0.536
+    cov_age_cl <- -0.536
     label("Power exponent on (AGE / 41.5) for CL/F (unitless)")  # Shigetome 2025 Results 3.2 equation and Table S2 (RSE 25.4%, bootstrap 95% CI -0.790 to -0.270)
 
-    e_wt_cl <- 0.563
+    cov_wt_cl <- 0.563
     label("Power exponent on (WT / 58.6) for CL/F (unitless)")  # Shigetome 2025 Results 3.2 equation and Table S2 (RSE 48.9%, bootstrap 95% CI -0.01 to 1.19)
 
     # ================================================================
@@ -109,7 +109,7 @@ Shigetome_2025_paroxetine <- function() {
   model({
     # Apparent oral clearance with power effects of age and body weight,
     # normalized to the PK-population means (Shigetome 2025 Table 1).
-    cl <- exp(lcl + etalcl) * (AGE / 41.5)^e_age_cl * (WT / 58.6)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (AGE / 41.5)^cov_age_cl * (WT / 58.6)^cov_wt_cl
 
     # Apparent central volume, fixed at 1010 L for every subject.
     vc <- exp(lvc)

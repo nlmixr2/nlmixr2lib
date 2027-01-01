@@ -228,8 +228,8 @@ Chen_2025_sulfamethoxazole <- function() {
 
     # Covariate effects on clearance, Eq. 2:
     #   CL = tvCL * (CrCL/75.7)^dCLdCrCL * exp[dCLdCRRT * (CRRT == 1)] * exp(etaCL)
-    e_crcl_cl            <- 0.17; label("Power exponent on (CRCL/75.7) for CL (unitless)")                            # Table 5 "dCLdCrCL": 0.17, RSE 27.75%, bootstrap median 0.18 (95% CI 0.05-0.32)
-    e_rrt_crrt_status_cl <- 0.59; label("Log-scale coefficient for CRRT on CL; multiplies CL by exp(0.59) = 1.80 (unitless)") # Table 5 "dCLdCRRT": 0.59, RSE 15.81%, bootstrap median 0.61 (95% CI 0.41-0.78). Enters INSIDE exp() per Eq. 2, so 0.59 is not itself the fold-change.
+    cov_crcl_cl            <- 0.17; label("Power exponent on (CRCL/75.7) for CL (unitless)")                            # Table 5 "dCLdCrCL": 0.17, RSE 27.75%, bootstrap median 0.18 (95% CI 0.05-0.32)
+    cov_rrt_crrt_status_cl <- 0.59; label("Log-scale coefficient for CRRT on CL; multiplies CL by exp(0.59) = 1.80 (unitless)") # Table 5 "dCLdCRRT": 0.59, RSE 15.81%, bootstrap median 0.61 (95% CI 0.41-0.78). Enters INSIDE exp() per Eq. 2, so 0.59 is not itself the fold-change.
 
     # Interindividual variability. Table 5 labels these rows "omega^2" and the
     # footnote confirms "omega^2, variance of interindividual variability", so
@@ -260,8 +260,8 @@ Chen_2025_sulfamethoxazole <- function() {
     # indicator is used directly rather than as an equality test because
     # RRT_CRRT_STATUS is already coded 0/1.
     cl <- exp(lcl + etalcl) * WT *
-      (CRCL / ref_crcl)^e_crcl_cl *
-      exp(e_rrt_crrt_status_cl * RRT_CRRT_STATUS)
+      (CRCL / ref_crcl)^cov_crcl_cl *
+      exp(cov_rrt_crrt_status_cl * RRT_CRRT_STATUS)
 
     kel <- cl / vc
 

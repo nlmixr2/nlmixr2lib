@@ -86,9 +86,9 @@ for review.
 | `lcl` | `log(12.4)` L/h | Table V, `CL/F` (bootstrap 11.9-13.0); Table VI |
 | `lvc` | `log(32.8)` L | Table V, `Vc/F` (bootstrap 30.6-34.9); Table VI |
 | `ltlag` | `fixed(log(0.208))` h | Table VI, `ALAG = 0.208 (Fixed)`; Results, "Structural Model Buildup" |
-| `e_wt_vc` | 2.37 | Table V, body weight on `Vc/F` (bootstrap 2.08-2.67); Table VI |
-| `e_wt_cl` | 0.323 | Table V, body weight on `CL/F` (bootstrap 0.102-0.521); Table VI |
-| `e_sexf_cl` | 0.843 | Table V, sex on `CL/F` (bootstrap 0.764-0.930); Table VI (12.4 -> 10.5 L/h) |
+| `cov_wt_vc` | 2.37 | Table V, body weight on `Vc/F` (bootstrap 2.08-2.67); Table VI |
+| `cov_wt_cl` | 0.323 | Table V, body weight on `CL/F` (bootstrap 0.102-0.521); Table VI |
+| `cov_sexf_cl` | 0.843 | Table V, sex on `CL/F` (bootstrap 0.764-0.930); Table VI (12.4 -> 10.5 L/h) |
 | reference weight 70.9 kg | n/a | Table VI denominator; equals the Table II median weight |
 | `etalka` | `log(0.395^2 + 1)` | Table V, BSV on `Ka` = 39.5% (bootstrap 35.4-44.3) |
 | `etalcl` | `log(0.281^2 + 1)` | Table V, BSV on `CL/F` = 28.1% (bootstrap 23.6-32.4) |
@@ -138,8 +138,8 @@ stopifnot(all(abs(bsv_chk$recovered - bsv_chk$published) < 0.01))
 
 Three of the paper's quantitative statements follow from the typical-value
 parameters alone. They are checked here before any simulation, because a
-transcription error in `lka_*`, `lcl`, `lvc`, `e_wt_cl`, `e_wt_vc` or
-`e_sexf_cl` breaks one of them immediately.
+transcription error in `lka_*`, `lcl`, `lvc`, `cov_wt_cl`, `cov_wt_vc` or
+`cov_sexf_cl` breaks one of them immediately.
 
 ## Absorption half-lives (Results, paragraph following Table V)
 
@@ -182,9 +182,9 @@ It also gives a typical female `CL/F` of 10.5 L/h at the reference weight.
 wref <- 70.9
 
 typ_cl <- function(wt, sexf) {
-  exp(theta[["lcl"]]) * (wt / wref)^theta[["e_wt_cl"]] * theta[["e_sexf_cl"]]^sexf
+  exp(theta[["lcl"]]) * (wt / wref)^theta[["cov_wt_cl"]] * theta[["cov_sexf_cl"]]^sexf
 }
-typ_vc <- function(wt) exp(theta[["lvc"]]) * (wt / wref)^theta[["e_wt_vc"]]
+typ_vc <- function(wt) exp(theta[["lvc"]]) * (wt / wref)^theta[["cov_wt_vc"]]
 
 t6 <- tibble(
   wt          = c(50, 90),
@@ -750,7 +750,7 @@ sprintf("AUC0-tau,ss vs Dose/(CL/F): max |%%diff| = %.3f%% across %d arms.",
   Results then say the effect "was not deemed clinically relevant because male
   participants are expected to display teduglutide exposure values (AUC)
   approximately 18% lower than female participants" -- the same 18%, correctly
-  inverted for exposure. Both statements are consistent with `e_sexf_cl =
+  inverted for exposure. Both statements are consistent with `cov_sexf_cl =
   0.843`; no correction is needed, but the two "18%" figures describe different
   quantities.
 

@@ -54,7 +54,7 @@ Tran_2026_pioglitazone_ballooning_mbma <- function() {
     logitstep1 <- 1.7
     label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1); beta_1 (unitless)") # Tran 2026 Table 1, Ballooning beta1 = 1.7 (RSE 1.8%)
 
-    e_dose_pio_mgd_ballooning <- 0.0835
+    cov_dose_pio_mgd_ballooning <- 0.0835
     label("Slope of the cumulative logit on the daily dose; alpha (1/(mg/day))") # Tran 2026 Table 1, Ballooning alpha = 0.0835 (RSE 15%); linear dose form per Results 3.2.1
     let50 <- log(17.4)
     label("Log time to half of the maximal drug effect; ET50 (month)") # Tran 2026 Table 1, Ballooning 'EC50 (month)' = 17.4 (RSE 27.1%); the cell's equation and the Discussion both call it ET50
@@ -67,7 +67,7 @@ Tran_2026_pioglitazone_ballooning_mbma <- function() {
 
   model({
     et50 <- exp(let50)
-    drug <- e_dose_pio_mgd_ballooning * DOSE_PIO_MGD * t / (et50 + t)
+    drug <- cov_dose_pio_mgd_ballooning * DOSE_PIO_MGD * t / (et50 + t)
 
     # Cumulative probabilities P(score <= m), then per-grade probabilities
     # (Tran 2026 Methods 2.2.1).

@@ -21,7 +21,7 @@ notes: 'Do not encode the source''s "Emax" as `lemax`: that name is an increment
   and reading 30.4 as the amount of BIS removed would leave a typical patient near
   63 rather than near 30 at full hypnotic effect. Pairs with `le0` (drug-free baseline
   BIS), `lec50` (half-maximal concentration) and `hill` (the GraphPad natural-scale
-  Hill slope). The `BIS` output canonical is registered in `compartment-names.md`.'
+  Hill slope). The `BIS` output canonical is registered in `data-raw/registers/compartments/`.'
 gloss: canonical log-transformed minimum attainable Bispectral Index under maximal
   hypnotic effect
 section: Paper-named mechanistic parameters

@@ -102,7 +102,7 @@ Li_2026_vaborbactam <- function() {
     label("Peripheral volume of distribution (L)") # Table 6, 'V P' = 2.53 L (RSE 10.4%)
 
     # Covariate effect.
-    e_wt_vc <- 1.51
+    cov_wt_vc <- 1.51
     label("Power exponent of body weight on Vc (unitless)") # Table 6, 'Effect of body weight on V C' = 1.51 (RSE 15.9%)
 
     # IIV. Table 6 reports %CV; omega^2 = log(CV^2 + 1).
@@ -126,7 +126,7 @@ Li_2026_vaborbactam <- function() {
     # 2. Individual PK parameters. The eta multiplies total clearance (the
     #    published equation brackets CLNR + CLR before the exponential).
     cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 65.6)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 65.6)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

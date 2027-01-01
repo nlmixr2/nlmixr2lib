@@ -12,6 +12,7 @@ This file gives AI coding assistants a fast orientation to the repository. Human
 - `R/modeldb.R` — the registry-building machinery (`buildModelDb()`, `readModelDb()`, `modellib()`).
 - `vignettes/` — validation vignettes, one per published model.
 - `vignettes/create-model-library.Rmd` — the canonical naming conventions document.
+- `R/modelSearchIndex.R`, `pkgdown/assets/model-search.js`, `vignettes/articles/model-search.Rmd` — the website's model search. The index is written into the built site by `.github/scripts/pkgdown-parallel-build.R`, from the model files and the naming registers; the page itself holds no data.
 
 ## Skills
 
@@ -19,7 +20,7 @@ Repo-scoped skills live under `.claude/skills/`:
 
 - **`extract-literature-model`** — guided workflow for extracting a pharmacometric model from a scientific source (journal article, supplement, poster, regulatory document) into the package. Use when a user provides a paper and asks to add the model. See `.claude/skills/extract-literature-model/SKILL.md`.
 
-The skill's `references/` folder contains the templates and standards it enforces. The authoritative covariate-column register is `inst/references/covariate-columns.md` — consult it before introducing any new covariate column. The register is installed with the package so `checkModelConventions()` can parse it at runtime; update the file (not R code) when ratifying a new canonical covariate.
+The skill's `references/` folder contains the templates and standards it enforces. The authoritative covariate-column register is `data-raw/registers/covariates/` — consult it before introducing any new covariate column. The register is installed with the package so `checkModelConventions()` can parse it at runtime; update the file (not R code) when ratifying a new canonical covariate.
 
 ## Conventions (quick reference)
 
@@ -29,8 +30,8 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 - PK parameters (log-scale): `lka`, `lcl`, `lvc`, `lvp`, `lq`, `lfdepot`; derived `ka`, `cl`, `vc`, `vp`, `q`, `kel`, `k12`, etc.
 - IIV: `eta` + transformed name (`etalcl`, `etalvc`). Use `etalcl` even when the paper used `etacl`.
 - Residual error: `propSd`, `addSd`; other outputs suffix the output (`propSd_m1`); a subgroup-stratified SD is `<err>_<output>_<level>` (`propSd_Cc_iv`).
-- Subgroup-stratified typical values: `<name>_<level>` (`lcl_female`, `lvc_iv`, `lcl_hcc`) with a registered level; see "Stratum-suffixed parameters" in `inst/references/parameter-names.md`.
-- Covariate columns: canonical names in `inst/references/covariate-columns.md`. Standardized choices include `SEXF` (1 = female), `ADA_POS` (1 = ADA-positive), and a `RACE_<GROUP>` prefix for race indicators.
+- Subgroup-stratified typical values: `<name>_<level>` (`lcl_female`, `lvc_iv`, `lcl_hcc`) with a registered level; see "Stratum-suffixed parameters" in `data-raw/registers/parameters/_preamble.md`.
+- Covariate columns: canonical names in `data-raw/registers/covariates/`. Standardized choices include `SEXF` (1 = female), `ADA_POS` (1 = ADA-positive), and a `RACE_<GROUP>` prefix for race indicators.
 
 ## Git workflow
 
@@ -43,6 +44,13 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 - R code is formatted with [air](https://posit-dev.github.io/air/) using `air.toml`; the `format-check` CI job runs `air format --check`. Run `air format .` (or on the files you touched) before committing. Install the pinned version with `curl -LsSf https://github.com/posit-dev/air/releases/download/0.11.0/air-installer.sh | sh`.
 - `air.toml` skips `ini()`, `model()`, `rxode2()` and `modelExtract()`, so the `lcl <- 1; label("...")` and `d/dt(central)` idioms are left as written.
 - `.lintr` is based on rxode2's rules (nlmixr2lib keeps its opt-outs for naming, object usage, commented code and indentation), with `semicolon_linter(allow_compound = TRUE)` and `/` excluded from `infix_spaces_linter` for the same idioms.
+
+## Website size
+
+- pkgdown copies the navbar into every page, and the site has over 6,000 pages. Never generate a navbar menu with an entry per model or per article; link the search page. `.writePkgdownNavbar()` and its tests in `test-collate.R` hold this.
+- A browser downloads `search.json` whole, and GitHub rejects any file over 100 MB. The model articles are left out of pkgdown's own index (`.modelSearchExcludedPaths()`); `.assertSiteFileSizes()` fails the build, naming the file, before the deploy step would.
+- The covariate-columns page shows each register entry's essentials; the rest of an entry is one JSON file per entry under `register/covariates/` in the built site (`.writeRegisterDetails()`), fetched on request by `pkgdown/assets/register-details.js`. Keep long per-entry text there, not in the page.
+- An article page far larger than the rest is almost always one chunk printing a warning per simulated subject (a covariate that is `NA` for an id, negative concentrations reaching PKNCA). Fix the cause in the article; the assemble job logs the 20 largest pages.
 
 ## Testing
 

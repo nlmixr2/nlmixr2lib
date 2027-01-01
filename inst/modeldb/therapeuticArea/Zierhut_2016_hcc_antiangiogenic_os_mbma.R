@@ -368,11 +368,11 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     # Because the response is log-transformed, an additive shift here is a
     # PROPORTIONAL change in mOS (Methods 'Model building': 'the additive
     # covariates were interpreted as proportional to mOS').
-    e_sorafenib_mos <- log(1.21)   ; label("Proportional change in mOS when the antiangiogenic agent is sorafenib (unitless)")            # Zierhut 2016 Table 3, exp(theta_SOR) = 121% (95% CI 114-128)
-    e_loc_mos       <- log(1.42)   ; label("Proportional change in mOS with concomitant locoregional therapy (unitless)")                 # Zierhut 2016 Table 3, exp(theta_LOC) = 142% (95% CI 122-165)
-    e_hbv_mos       <- -0.00418    ; label("Change in ln(mOS) per percentage point of hepatitis-B-positive patients above 34% (1/%)")     # Zierhut 2016 Table 3, theta_HBV = -0.00418 d.u./% (95% CI -7.02e-3 to -1.34e-3); exp(-0.00418) - 1 = -0.417% of mOS per percentage point
-    e_ptx_mos       <- log(0.933)  ; label("Proportional change in mOS when the whole arm had prior systemic therapy (unitless)")         # Zierhut 2016 Table 3, exp(theta_PTx) = 93.3% (95% CI 74.0-118); forced into the model and not significant
-    e_ctx_mos       <- log(0.960)  ; label("Proportional change in mOS with concomitant chemotherapy (unitless)")                         # Zierhut 2016 Table 3, exp(theta_CTx) = 96.0% (95% CI 80.7-114); forced into the model and not significant
+    cov_sorafenib_mos <- log(1.21)   ; label("Proportional change in mOS when the antiangiogenic agent is sorafenib (unitless)")            # Zierhut 2016 Table 3, exp(theta_SOR) = 121% (95% CI 114-128)
+    cov_loc_mos       <- log(1.42)   ; label("Proportional change in mOS with concomitant locoregional therapy (unitless)")                 # Zierhut 2016 Table 3, exp(theta_LOC) = 142% (95% CI 122-165)
+    cov_hbv_mos       <- -0.00418    ; label("Change in ln(mOS) per percentage point of hepatitis-B-positive patients above 34% (1/%)")     # Zierhut 2016 Table 3, theta_HBV = -0.00418 d.u./% (95% CI -7.02e-3 to -1.34e-3); exp(-0.00418) - 1 = -0.417% of mOS per percentage point
+    cov_ptx_mos       <- log(0.933)  ; label("Proportional change in mOS when the whole arm had prior systemic therapy (unitless)")         # Zierhut 2016 Table 3, exp(theta_PTx) = 93.3% (95% CI 74.0-118); forced into the model and not significant
+    cov_ctx_mos       <- log(0.960)  ; label("Proportional change in mOS with concomitant chemotherapy (unitless)")                         # Zierhut 2016 Table 3, exp(theta_CTx) = 96.0% (95% CI 80.7-114); forced into the model and not significant
 
     # -------- Between-study random effect ----------------------------------
     # gamma_j in the Results 'Final model' equation: one draw per TRIAL,
@@ -428,11 +428,11 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     lnmos <-
       lmos_aat * ON_TREATMENT +
       lmos_pbo * (1 - ON_TREATMENT) +
-      e_sorafenib_mos * TRT_SORAFENIB +
-      e_loc_mos * CONMED_LOCOREGIONAL +
-      e_hbv_mos * hbvCentred +
-      e_ptx_mos * PRIOR_SYSTEMIC +
-      e_ctx_mos * CONMED_CHEMO +
+      cov_sorafenib_mos * TRT_SORAFENIB +
+      cov_loc_mos * CONMED_LOCOREGIONAL +
+      cov_hbv_mos * hbvCentred +
+      cov_ptx_mos * PRIOR_SYSTEMIC +
+      cov_ctx_mos * CONMED_CHEMO +
       eta_study_lnmos
 
     # The study arm's median overall survival on its natural scale, in

@@ -309,15 +309,16 @@ Duong_2016_WHIG_T2DM <- function() {
     # all four biomarkers use proportional residual error models per
     # Methods 'All observations were log-transformed prior to the
     # analysis and residual variability was described with
-    # proportional error models for weight, FSI, FPG and HbA1c').
+    # proportional error models for weight, FSI, FPG and HbA1c'). An
+    # error that is constant on the log scale is lnorm().
     # The subject-level IIV on residual error variance (FSI 41.5 pct,
     # FPG 29 pct, HbA1c 22 pct in Duong 2017 Table 4) is NOT encoded
     # here -- see vignette Errata.
     # -------------------------------------------------------------------
-    propSd_WGT   <- 0.0096           ; label("Proportional residual SD on body weight (fraction)")   # Duong 2017 Table 4: sigma_WGT = 0.0096 (RSE 1 pct)
-    propSd_FSI   <- 0.265            ; label("Proportional residual SD on FSI (fraction)")            # Duong 2017 Table 4: sigma_FSI = 0.265 (RSE 4 pct)
-    propSd_FPG   <- 0.0841           ; label("Proportional residual SD on FPG (fraction)")            # Duong 2017 Table 4: sigma_FPG = 0.0841 (RSE 4 pct)
-    propSd_HbA1c <- 0.0254           ; label("Proportional residual SD on HbA1c (fraction)")          # Duong 2017 Table 4: sigma_HbA1c = 0.0254 (RSE 3 pct)
+    expSd_WGT   <- 0.0096           ; label("Residual SD on the log scale, body weight (unitless)")   # Duong 2017 Table 4: sigma_WGT = 0.0096 (RSE 1 pct)
+    expSd_FSI   <- 0.265            ; label("Residual SD on the log scale, FSI (unitless)")            # Duong 2017 Table 4: sigma_FSI = 0.265 (RSE 4 pct)
+    expSd_FPG   <- 0.0841           ; label("Residual SD on the log scale, FPG (unitless)")            # Duong 2017 Table 4: sigma_FPG = 0.0841 (RSE 4 pct)
+    expSd_HbA1c <- 0.0254           ; label("Residual SD on the log scale, HbA1c (unitless)")          # Duong 2017 Table 4: sigma_HbA1c = 0.0254 (RSE 3 pct)
   })
 
   model({
@@ -453,9 +454,9 @@ Duong_2016_WHIG_T2DM <- function() {
     FPG   <- fpg
     HbA1c <- hba1c_1 + hba1c_2 + hba1c_3
 
-    WGT   ~ prop(propSd_WGT)
-    FSI   ~ prop(propSd_FSI)
-    FPG   ~ prop(propSd_FPG)
-    HbA1c ~ prop(propSd_HbA1c)
+    WGT   ~ lnorm(expSd_WGT)
+    FSI   ~ lnorm(expSd_FSI)
+    FPG   ~ lnorm(expSd_FPG)
+    HbA1c ~ lnorm(expSd_HbA1c)
   })
 }

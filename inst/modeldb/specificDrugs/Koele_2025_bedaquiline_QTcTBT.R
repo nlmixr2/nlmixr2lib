@@ -21,7 +21,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Male is the reference. Koele 2025 Text S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds e_sexf_rbase = 13.5 ms to the baseline QTcTBT.",
+      notes = "Male is the reference. Koele 2025 Text S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds cov_sexf_rbase = 13.5 ms to the baseline QTcTBT.",
       source_name = "SEX"
     ),
     AGE = list(
@@ -29,7 +29,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters the baseline linearly as e_age_rbase * (AGE - 34), centred at the 34-year median (Koele 2025 Text S1 'AGEeff = (THETA(5)*(AGE - 34))'; Figure S3 reference subject 'male, 34 years').",
+      notes = "Time-fixed. Enters the baseline linearly as cov_age_rbase * (AGE - 34), centred at the 34-year median (Koele 2025 Text S1 'AGEeff = (THETA(5)*(AGE - 34))'; Figure S3 reference subject 'male, 34 years').",
       source_name = "AGE"
     ),
     AUC_BEDAQUILINE_M2 = list(
@@ -37,7 +37,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, time-fixed. Koele 2025 derived it by non-compartmental analysis of the day-14 PK sampling (Methods, Covariate analysis; medians 10.1-12.4 mg*h/L by arm in Tables S5 and S6). Enters the on-treatment increase linearly as e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54), centred at the 10.54 mg*h/L median. Text S1 imputes a missing value to the median 10.54, which zeroes the term; do the same for subjects without an M2 AUC.",
+      notes = "Per-subject, time-fixed. Koele 2025 derived it by non-compartmental analysis of the day-14 PK sampling (Methods, Covariate analysis; medians 10.1-12.4 mg*h/L by arm in Tables S5 and S6). Enters the on-treatment increase linearly as cov_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - 10.54), centred at the 10.54 mg*h/L median. Text S1 imputes a missing value to the median 10.54, which zeroes the term; do the same for subjects without an M2 AUC.",
       source_name = "AUCM2"
     )
   )
@@ -67,11 +67,11 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
     label("Typical baseline QTcTBT for a 34-year-old man (ms)") # Table 2 'Baseline QTcTBT (ms)' = 400 (RSE 0.4%); Text S1 THETA(1)
     emax <- 13.2
     label("Typical QTcTBT increase on treatment from day 10, at the median M2 AUC (ms)") # Table 2 'QTcTBT prolongation (ms)' = 13.2 (RSE 8.8%); Text S1 THETA(2)
-    e_sexf_rbase <- 13.5
+    cov_sexf_rbase <- 13.5
     label("Additive effect of female sex on the baseline QTcTBT (ms)") # Table 2 'Effect of female sex (ms)' = 13.5 (RSE 18%); Text S1 THETA(3)
-    e_age_rbase <- 0.367
+    cov_age_rbase <- 0.367
     label("Additive effect of age on the baseline QTcTBT, per year from 34 (ms/year)") # Table 2 'Effect of age (ms/year)' = 0.367 (RSE 26%); Text S1 THETA(5)
-    e_auc_bedaquiline_m2_emax <- 0.783
+    cov_auc_bedaquiline_m2_emax <- 0.783
     label("Additive effect of M2 AUC0-24 on the QTcTBT increase, per mg*h/L from 10.54 (ms/(mg*h/L))") # Table 2 'Effect of M2 exposure (ms/mg/L*h)' = 0.783 (RSE 30%); Text S1 THETA(4)
 
     # Text S1 $OMEGA BLOCK(2): variance 0.00162 (baseline, exponential) and
@@ -96,8 +96,8 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
     age_ref <- 34
     auc_m2_ref <- 10.54
 
-    rbase <- exp(lrbase + etalrbase) + e_age_rbase * (AGE - age_ref) + e_sexf_rbase * SEXF
-    qtc_inc <- emax * (1 + etaemax) + e_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - auc_m2_ref)
+    rbase <- exp(lrbase + etalrbase) + cov_age_rbase * (AGE - age_ref) + cov_sexf_rbase * SEXF
+    qtc_inc <- emax * (1 + etaemax) + cov_auc_bedaquiline_m2_emax * (AUC_BEDAQUILINE_M2 - auc_m2_ref)
 
     # Step function: Text S1 'IF(TIME.LE.10) IPRED = Intercept' and
     # 'IF(TIME.GT.10) IPRED = Intercept + QTincrease', TIME in days after the

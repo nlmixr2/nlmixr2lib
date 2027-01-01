@@ -132,15 +132,15 @@ Brill_2016_midazolam <- function() {
 
     # Midazolam distribution
     lvc <- log(66.9); label("Midazolam central volume at WT = 127 kg before surgery, and after surgery (L)") # Table 3 'Vcentral weight loss patients' 66.9 (13%); S3 THETA(1)
-    e_wt_vc <- fixed(0.0435); label("Linear WT slope on midazolam Vc before surgery (1/kg)") # Table 3 X 0.0435 FIX; S3 THETA(21)
+    cov_wt_vc <- fixed(0.0435); label("Linear WT slope on midazolam Vc before surgery (1/kg)") # Table 3 X 0.0435 FIX; S3 THETA(21)
     lvp <- log(31.0); label("Midazolam first peripheral volume at WT = 127 kg before surgery, and after surgery (L)") # Table 3 'Vperi 1 weight loss patients' 31.0 (19%); S3 THETA(3)
-    e_wt_vp <- fixed(3.93); label("Power exponent of WT/127 on midazolam peripheral volumes before surgery (unitless)") # Table 3 Y 3.93 FIX; S3 THETA(20)
+    cov_wt_vp <- fixed(3.93); label("Power exponent of WT/127 on midazolam peripheral volumes before surgery (unitless)") # Table 3 Y 3.93 FIX; S3 THETA(20)
     # Table 3 'Vperi 2 = Vperi 1 * Z', Z = 10.8 (13%); S3 V12 = THETA(17) * V6.
     # Carried as an absolute volume (10.8 x 31.0 L) that shares the Vp random
     # effect and weight scaling, which reproduces Vp2 = Z * Vp exactly.
     lvp2 <- log(10.8 * 31.0); label("Midazolam second peripheral volume at WT = 127 kg before surgery, and after surgery (L)") # Table 3 Z 10.8 x Vperi 1 31.0 L
     lq <- log(1.41); label("Midazolam inter-compartmental clearance to peripheral1 before surgery (L/min)") # Table 3 'Q1' 1.41 (15%); S3 THETA(2)
-    e_prior_bariatric_q <- fixed(3.22); label("Multiplicative factor on midazolam Q after bariatric surgery (unitless)") # Table 3 A 3.22 FIX; S3 THETA(24) 'fQ BA' applied as THETA(2)*THETA(24) when OBES = 2
+    cov_prior_bariatric_q <- fixed(3.22); label("Multiplicative factor on midazolam Q after bariatric surgery (unitless)") # Table 3 A 3.22 FIX; S3 THETA(24) 'fQ BA' applied as THETA(2)*THETA(24) when OBES = 2
     # NOT A FITTED VALUE. S3 'Q12=THETA(18)' is estimated, but its final
     # value is printed nowhere in the paper or supplements; 0.5 is the S3
     # $THETA initial estimate '(0, 0.5) ;18, Q12'.
@@ -190,11 +190,11 @@ Brill_2016_midazolam <- function() {
     ktr <- ka # S3 KTR = KA
     cl_int_h <- exp(lclint_hepatic_presurg * pre + lclint_hepatic_postsurg * PRIOR_BARIATRIC + etalcl_int_h)
     clint_gut <- exp(lclint_gut + etalclint_gut)
-    vc <- exp(lvc + etalvc) * (PRIOR_BARIATRIC + pre * (1 + e_wt_vc * (WT - 127)))
-    wt_vp <- PRIOR_BARIATRIC + pre * (WT / 127)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (PRIOR_BARIATRIC + pre * (1 + cov_wt_vc * (WT - 127)))
+    wt_vp <- PRIOR_BARIATRIC + pre * (WT / 127)^cov_wt_vp
     vp <- exp(lvp + etalvp) * wt_vp
     vp2 <- exp(lvp2 + etalvp) * wt_vp
-    q <- exp(lq) * e_prior_bariatric_q^PRIOR_BARIATRIC
+    q <- exp(lq) * cov_prior_bariatric_q^PRIOR_BARIATRIC
     q2 <- exp(lq2)
     vc_1ohm <- exp(lvc_1ohm)
     vp_1ohm <- exp(lvp_1ohm)

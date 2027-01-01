@@ -79,7 +79,7 @@ Samineni_2022_venetoclax_febrile_neutropenia_base <- function() {
     # with the axis-tick calibration and fitted logit-linear in AUC (residual
     # RMSE under 0.008 on the logit scale).
     logit_ref <- 0.329; label("Logit of the event probability at zero venetoclax exposure (unitless)") # Figure 5c fitted curve, digitised; p(0) = 0.582
-    e_auc_logit <- -1.456; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5c fitted curve, digitised; figure p = 0.0608
+    cov_auc_logit <- -1.456; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5c fitted curve, digitised; figure p = 0.0608
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -89,7 +89,7 @@ Samineni_2022_venetoclax_febrile_neutropenia_base <- function() {
   })
 
   model({
-    logit_febrile_neutropenia <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_febrile_neutropenia <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_febrile_neutropenia <- expit(logit_febrile_neutropenia)
 
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)

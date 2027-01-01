@@ -77,7 +77,7 @@ FDA_2022_upadacitinib_wpnrs4 <- function() {
     label("Upadacitinib CAV producing half the maximal logit increase (ng/mL)") # Table 96 pruritus 'EC50 (ng/mL)' = 7.62 (95% CI 5.45 to 10.7)
     hill <- 3.21
     label("Hill coefficient of the concentration-response sigmoid (unitless)") # Table 96 pruritus 'Hill Factor' = 3.21 (95% CI 0.0168 to 6.40)
-    e_age_logite0 <- 0.0192
+    cov_age_logite0 <- 0.0192
     label("Linear change in the logit intercept per year of age (1/year)") # Table 96 pruritus 'Age on intercept' = 0.0192 (95% CI 0.00993 to 0.0286)
 
     addSd_prob_wpnrs_improve4 <- fixed(0.001)
@@ -89,7 +89,7 @@ FDA_2022_upadacitinib_wpnrs4 <- function() {
     ref_age <- 31
     emax <- exp(lemax)
     ec50 <- exp(lec50)
-    logit_wpnrs_improve4 <- logite0 + e_age_logite0 * (AGE - ref_age) +
+    logit_wpnrs_improve4 <- logite0 + cov_age_logite0 * (AGE - ref_age) +
       emax * CAV^hill / (CAV^hill + ec50^hill)
     prob_wpnrs_improve4 <- expit(logit_wpnrs_improve4)
     prob_wpnrs_improve4 ~ add(addSd_prob_wpnrs_improve4)

@@ -82,9 +82,9 @@ Badawi_2024_venetoclax_vgpr <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S2, 'AUCss >=VGPR' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     logit_ref <- -0.0944; label("Logit of the probability of very good partial response or better at zero venetoclax exposure (Kd control) (unitless)") # Table S2 'AUCss >=VGPR' Intercept = -0.0944
-    e_auc_logit <- 1.581; label("Log-odds of very good partial response or better per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss >=VGPR' log(1+AUCss) = 1.581, p = 0.0121
+    cov_auc_logit <- 1.581; label("Log-odds of very good partial response or better per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S2 'AUCss >=VGPR' log(1+AUCss) = 1.581, p = 0.0121
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -94,7 +94,7 @@ Badawi_2024_venetoclax_vgpr <- function() {
   })
 
   model({
-    logit_vgpr <- logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    logit_vgpr <- logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     prob_vgpr <- expit(logit_vgpr)
 
     prob_vgpr ~ add(addSd_prob_vgpr)

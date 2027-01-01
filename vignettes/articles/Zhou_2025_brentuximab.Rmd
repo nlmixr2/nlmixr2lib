@@ -395,7 +395,7 @@ quirks in the source documentation that needed re-derivation.
   compartments use the canonical metabolite-suffix convention
   (`central_mmae`, `peripheral1_mmae`). The same precedent applies
   to `Li_2017_brentuximab` and `Lu_2014_trastuzumabemtansine`. The
-  canonical `target` compartment from `inst/references/compartment-names.md` is reused
+  canonical `target` compartment from `data-raw/registers/compartments/` is reused
   here for the irreversibly depletable Target binding pool.
 * **Tumor-size convention.** The Zhou 2025 NONMEM dataset uses LDIAM
   ("lymphoma linear diameter", mm; reference 41 mm). The canonical
@@ -417,7 +417,7 @@ quirks in the source documentation that needed re-derivation.
 * **MMAE central-volume reference category.** The Non-HL effect on MMAE
   central volume VM has multiplier 0.296 with reference 1 = HL. The
   canonical `TUMTP_HODGKIN_CLASSICAL` register entry encodes 1 = HL, so the model
-  applies the effect as `e_nonhl_vc_mmae^(1 - TUMTP_HODGKIN_CLASSICAL)` to keep the
+  applies the effect as `cov_nonhl_vc_mmae^(1 - TUMTP_HODGKIN_CLASSICAL)` to keep the
   paper's reference (HL) at multiplier 1 while preserving the canonical
   column meaning.
 * **Cycle-4 NCA.** The PKNCA validation block computes Cmax / Tmax /

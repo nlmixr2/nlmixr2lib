@@ -180,8 +180,8 @@ Lv_2025_asc10a <- function() {
     # categorical covariates as theta_pop * theta_cov^cov (Lv 2025
     # equation 2, with cov in {0, 1}).
     # =========================================================================
-    e_wt_cl   <- 0.903;         label("Power exponent for body weight on ASC10-A CL/F (unitless)")              # Lv 2025 Table 2 row 'theta_CL-WT = 0.903 (RSE 21.2%)'; CL_i = 79.7 * (WT/61.4)^0.903
-    e_wt_vc   <- fixed(1);      label("Power exponent for body weight on ASC10-A Vc/F (unitless)")       # Lv 2025 Table 2 row 'theta_Vc-WT = 1 FIX'; Vc_i = 139 * (WT/61.4)^1
+    cov_wt_cl   <- 0.903;         label("Power exponent for body weight on ASC10-A CL/F (unitless)")              # Lv 2025 Table 2 row 'theta_CL-WT = 0.903 (RSE 21.2%)'; CL_i = 79.7 * (WT/61.4)^0.903
+    cov_wt_vc   <- fixed(1);      label("Power exponent for body weight on ASC10-A Vc/F (unitless)")       # Lv 2025 Table 2 row 'theta_Vc-WT = 1 FIX'; Vc_i = 139 * (WT/61.4)^1
     r_ktr_fed <- 0.474;         label("Fed/fasted multiplier on KTR; KTR_fed = KTR_fasted * this (unitless)")   # Lv 2025 Table 2 row 'theta_KTR-food = 0.474 (RSE 16.8%)'; KTR_fed = 7.02 * 0.474 = 3.33 h^-1
 
     # =========================================================================
@@ -212,8 +212,8 @@ Lv_2025_asc10a <- function() {
     #    the population median of 61.4 kg. Food status scales KTR via
     #    the multiplicative categorical form (Lv 2025 equation 2).
     # =========================================================================
-    cl     <- exp(lcl  + etalcl) * (WT / 61.4)^e_wt_cl
-    vc     <- exp(lvc  + etalvc) * (WT / 61.4)^e_wt_vc
+    cl     <- exp(lcl  + etalcl) * (WT / 61.4)^cov_wt_cl
+    vc     <- exp(lvc  + etalvc) * (WT / 61.4)^cov_wt_vc
     q      <- exp(lq)
     vp     <- exp(lvp)
     ktr    <- exp(lktr + etalktr) * r_ktr_fed^FED

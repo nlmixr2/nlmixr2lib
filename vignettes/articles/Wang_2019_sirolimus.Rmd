@@ -57,10 +57,10 @@ programmatically via `readModelDb("Wang_2019_sirolimus")()$population`.
 | `lcl` (CL/F intercept) | 3.19 L/h | Table IV (SE 23.7%); Abstract |
 | `lvc` (V/F at DTT = 0) | 165 L | Table IV (SE 26.9%); Abstract |
 | `lka` (Ka) | 0.485 1/h, fixed | Table IV; Methods "PPK modeling" |
-| `e_age_cl` | 0.215 per year | Table IV (SE 21.7%) |
-| `e_alt_cl` | 0.0108 per IU/L | Table IV (SE 18%) |
-| `e_sexf_cl` | -0.818 | Table IV (SE 15.4%) |
-| `e_t_firstdose_vc` | 0.0783 per 10 days | Table IV (SE 7.8%) |
+| `cov_age_cl` | 0.215 per year | Table IV (SE 21.7%) |
+| `cov_alt_cl` | 0.0108 per IU/L | Table IV (SE 18%) |
+| `cov_sexf_cl` | -0.818 | Table IV (SE 15.4%) |
+| `cov_t_firstdose_vc` | 0.0783 per 10 days | Table IV (SE 7.8%) |
 | `etalcl` | 0.047089 (omega = 0.217, read as SD) | Table IV; Methods equation 1 |
 | `etalvc` | 1.779556 (omega = 1.334, read as SD) | Table IV; Methods equation 1 |
 | `expSd` | 0.365 | Table IV (SE 6.8%); Methods equation 3 |
@@ -79,10 +79,10 @@ th <- function(nm) theta[[nm]]
 # Typical CL/F with the model's sex code (1 = male, 2 = female). `sex_code`
 # lets the literal 0/1 reading be evaluated with the same function.
 cl_wang <- function(age, alt, sex_code) {
-  exp(th("lcl")) * exp(th("e_age_cl") * age) * exp(th("e_alt_cl") * alt) *
-    exp(th("e_sexf_cl") * sex_code)
+  exp(th("lcl")) * exp(th("cov_age_cl") * age) * exp(th("cov_alt_cl") * alt) *
+    exp(th("cov_sexf_cl") * sex_code)
 }
-vc_wang <- function(dtt_days) exp(th("lvc")) * exp(th("e_t_firstdose_vc") * dtt_days / 10)
+vc_wang <- function(dtt_days) exp(th("lvc")) * exp(th("cov_t_firstdose_vc") * dtt_days / 10)
 ```
 
 # Sex coding
@@ -237,7 +237,7 @@ zero_eta <- data.frame(etalcl = rep(0, N_SUBJ), etalvc = 0)
 pred_12 <- solve_troughs(zero_eta)
 # The literal 0/1 coding is the shipped model with the intercept moved by
 # -theta_SEX, since (1 + SEXF) and SEXF differ by exactly one code unit.
-pred_01 <- solve_troughs(mutate(zero_eta, lcl = th("lcl") - th("e_sexf_cl")))
+pred_01 <- solve_troughs(mutate(zero_eta, lcl = th("lcl") - th("cov_sexf_cl")))
 
 rec_pred <- records |>
   left_join(rename(pred_12, pred_12 = Cc), by = c("id", "day")) |>

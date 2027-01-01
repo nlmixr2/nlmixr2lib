@@ -89,11 +89,11 @@ Wattanakul_2026_paracetamol <- function() {
     label("Minimum relative bioavailability reached by the time-dependent decline; fraction of F at time zero (fraction)") # Table 2: FMIN = 0.220 (RSE 16.6%)
 
     # Covariate effects
-    e_age_ka <- -0.0187
+    cov_age_ka <- -0.0187
     label("Linear effect of age on ka; fractional change per year from 35 years (1/year)") # Table 2: theta_AGE on ka = -0.0187 (RSE 8.1%); stream 'KAAGE = (1 + THETA(9)*(AGE - 35))'
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (unitless)") # Methods Eq. 5: n = 0.75 for all clearance parameters
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on Vc/F and Vp/F (unitless)") # Methods Eq. 5: n = 1 for volume parameters
 
     # IIV (exponential). Variances are the supplement control-stream $OMEGA
@@ -132,11 +132,11 @@ Wattanakul_2026_paracetamol <- function() {
       oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
 
     # Individual parameters
-    ka <- exp(lka + etalka) * (1 + e_age_ka * (AGE - 35))
-    cl <- exp(lcl) * (WT / 58)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 58)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 58)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 58)^e_wt_vc_vp
+    ka <- exp(lka + etalka) * (1 + cov_age_ka * (AGE - 35))
+    cl <- exp(lcl) * (WT / 58)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 58)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 58)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 58)^cov_wt_vc_vp
 
     # Exponential decline of relative bioavailability with time since the
     # start of treatment (stream 'TEFFF1 = EXP(-KF1*TIME)*(1-MINF1)+MINF1').

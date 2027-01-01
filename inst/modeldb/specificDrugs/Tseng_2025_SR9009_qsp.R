@@ -11,7 +11,7 @@ Tseng_2025_SR9009_qsp <- function() {
   vignette <- "Tseng_2025_SR9009"
 
   # Paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: the clock mRNAs and proteins, the
+  # data-raw/registers/compartments/: the clock mRNAs and proteins, the
   # PER:CRY and CLOCK:BMAL1 complexes, the infection layer (ACE2, free,
   # endosomal and replicated virus, ISG), and two exposure switches that are
   # states only so that SR9009 and cortisol pulses can be given as events

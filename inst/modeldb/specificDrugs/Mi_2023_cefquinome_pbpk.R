@@ -44,7 +44,7 @@ Mi_2023_cefquinome_pbpk <- function() {
   # bookkeeping sink with no feedback into the dynamics; it exists so the
   # published mass-balance identity (S1 Text, {Mass balance equations})
   # can be checked. There is no canonical compartment for a biliary
-  # elimination sink in inst/references/compartment-names.md, so it is
+  # elimination sink in data-raw/registers/compartments/, so it is
   # declared here rather than silently extending the register.
   paper_specific_compartments <- c("bile")
   paper_specific_parameters <- c("lkdiss")

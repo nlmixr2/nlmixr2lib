@@ -1,5 +1,5 @@
 Lindauer_2017_lacosamide_dropout <- function() {
-  description <- "Repeated time-to-event dropout model (dropout not because of a lack of efficacy) for adult patients newly diagnosed with focal or generalized tonic-clonic epilepsy on lacosamide (LCM) or carbamazepine controlled-release (CBZ-CR) monotherapy, from Lindauer 2017 (SP0993 trial; NCT01243177). The base hazard is a smoothed 4-breakpoint step function h0(t) = k1 + (k2-k1)*S1 + (k3-k2)*S2 + (k4-k3)*S3 + (k5-k4)*S4 where S_i is a logistic sigmoid centred at breakpoint BP_i with steepness GAM=50 (paper Frobel et al. parameterisation). Covariate effects are multiplicative on the hazard: hazard_drop = h0(t) * exp(e_sexf_drop*SEXF + e_conmed_lcm_drop*CONMED_LCM). Sister time-to-seizure model for the same trial: modellib('Lindauer_2017_lacosamide_seizure')."
+  description <- "Repeated time-to-event dropout model (dropout not because of a lack of efficacy) for adult patients newly diagnosed with focal or generalized tonic-clonic epilepsy on lacosamide (LCM) or carbamazepine controlled-release (CBZ-CR) monotherapy, from Lindauer 2017 (SP0993 trial; NCT01243177). The base hazard is a smoothed 4-breakpoint step function h0(t) = k1 + (k2-k1)*S1 + (k3-k2)*S2 + (k4-k3)*S3 + (k5-k4)*S4 where S_i is a logistic sigmoid centred at breakpoint BP_i with steepness GAM=50 (paper Frobel et al. parameterisation). Covariate effects are multiplicative on the hazard: hazard_drop = h0(t) * exp(cov_sexf_drop*SEXF + cov_conmed_lcm_drop*CONMED_LCM). Sister time-to-seizure model for the same trial: modellib('Lindauer_2017_lacosamide_seizure')."
   reference <- paste(
     "Lindauer A, Laveille C, Stockis A.",
     "Time-to-seizure modeling of lacosamide used in monotherapy in patients",
@@ -32,7 +32,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed per subject. Enters the dropout hazard via multiplicative exponential form exp(e_sexf_drop * SEXF), giving a hazard ratio for female-vs-male of exp(0.238) = 1.27 (90% CI 1.04-1.55, Lindauer 2017 Table 2 row 'HR_SEX').",
+      notes = "Time-fixed per subject. Enters the dropout hazard via multiplicative exponential form exp(cov_sexf_drop * SEXF), giving a hazard ratio for female-vs-male of exp(0.238) = 1.27 (90% CI 1.04-1.55, Lindauer 2017 Table 2 row 'HR_SEX').",
       source_name = "SEX"
     ),
     CONMED_LCM = list(
@@ -40,7 +40,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CBZ-CR arm)",
-      notes = "Time-fixed per subject in the SP0993 parallel-group monotherapy design (each subject stays in the arm to which they were randomised). Enters the dropout hazard via multiplicative exponential form exp(e_conmed_lcm_drop * CONMED_LCM), giving a hazard ratio for LCM-vs-CBZ-CR of exp(-0.138) = 0.871 (90% CI 0.714-1.06, Lindauer 2017 Table 2 row 'HR_TYPE'). The paper's source column is `TYPE` (1 = LCM, 0 = CBZ-CR).",
+      notes = "Time-fixed per subject in the SP0993 parallel-group monotherapy design (each subject stays in the arm to which they were randomised). Enters the dropout hazard via multiplicative exponential form exp(cov_conmed_lcm_drop * CONMED_LCM), giving a hazard ratio for LCM-vs-CBZ-CR of exp(-0.138) = 0.871 (90% CI 0.714-1.06, Lindauer 2017 Table 2 row 'HR_TYPE'). The paper's source column is `TYPE` (1 = LCM, 0 = CBZ-CR).",
       source_name = "TYPE"
     )
   )
@@ -82,8 +82,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     lk4_drop <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
     lk5_drop <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
 
-    e_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27 (unitless)")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
-    e_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871 (unitless)") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
+    cov_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27 (unitless)")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
+    cov_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871 (unitless)") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
 
     # ----------------------------------------------------------------------
     # IIV. The dropout model does not include a subject-level random
@@ -130,7 +130,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     h0_drop <- k1 + (k2 - k1) * s1 + (k3 - k2) * s2 + (k4 - k3) * s3 + (k5 - k4) * s4
 
     # Multiplicative covariate effects (log-linear on hazard).
-    hazard_drop <- h0_drop * exp(e_sexf_drop * SEXF + e_conmed_lcm_drop * CONMED_LCM)
+    hazard_drop <- h0_drop * exp(cov_sexf_drop * SEXF + cov_conmed_lcm_drop * CONMED_LCM)
 
     # Cumulative hazard and dropout-survivor probability.
     d/dt(cumhaz_drop) <- hazard_drop

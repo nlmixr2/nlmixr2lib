@@ -69,13 +69,13 @@ Lon_2025_elranatamab_dor <- function() {
     # Cave,t'), N = 153, final Cox model. exp(1.080) = 2.945 and
     # exp(1.046) = 2.846 (printed 2.847). No baseline hazard, no IIV and
     # no residual error.
-    e_sbcma_haz <- 1.080; label("Log hazard ratio for progression or death after response per unit of log10(baseline sBCMA) (unitless)") # Table 4 'Log baseline sBCMA' coefficient 1.080, HR 2.945 (1.771-4.898), p < 0.001
-    e_riss_iii_haz <- 1.046; label("Log hazard ratio for progression or death after response for R-ISS stage III versus I-II (unitless)") # Table 4 'Disease stage R-ISS of 3 (versus 1-2)' coefficient 1.046, HR 2.847 (1.482-5.471), p = 0.0017
+    cov_sbcma_haz <- 1.080; label("Log hazard ratio for progression or death after response per unit of log10(baseline sBCMA) (unitless)") # Table 4 'Log baseline sBCMA' coefficient 1.080, HR 2.945 (1.771-4.898), p < 0.001
+    cov_riss_iii_haz <- 1.046; label("Log hazard ratio for progression or death after response for R-ISS stage III versus I-II (unitless)") # Table 4 'Disease stage R-ISS of 3 (versus 1-2)' coefficient 1.046, HR 2.847 (1.482-5.471), p = 0.0017
   })
 
   model({
-    lhr <- e_sbcma_haz * log10(SBCMA) +
-      e_riss_iii_haz * RISS_III
+    lhr <- cov_sbcma_haz * log10(SBCMA) +
+      cov_riss_iii_haz * RISS_III
 
     hr <- exp(lhr)
   })

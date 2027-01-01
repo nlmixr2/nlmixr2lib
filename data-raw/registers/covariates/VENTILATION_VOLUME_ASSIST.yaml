@@ -1,0 +1,29 @@
+names:
+- VENTILATION_VOLUME_ASSIST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is supported by volume-assist ventilation (VAV) during
+  invasive mechanical ventilation; 0 = pressure-support ventilation (PSV, reference
+  category). Mode-of-ventilation indicator among patients who are all receiving
+  invasive mechanical ventilation (typically during weaning in the ICU). Distinct
+  from `MECH_VENT`, which is a binary invasive-mechanical-ventilation status flag
+  (1 = ventilated, 0 = not) that equals 1 for every subject in cohorts where all
+  patients are invasively ventilated.
+reference_category: 0 (pressure-support ventilation).
+source_aliases:
+- alias: VAV
+  note: '`VAV`, `VCV`, `volume-assist ventilation` -- source-paper printed labels
+    for volume-assist (volume-controlled assist) mechanical ventilation.'
+  from: bullet
+example_models:
+- Heming_2014_acetazolamide.R
+notes: Specific scope because the covariate is ICU-population-bound and specific
+  to invasively mechanically ventilated patients contrasting volume-assist against
+  pressure-support ventilation during weaning. Spelled out per the naming ruling
+  for new covariate columns. Distinct from `MECH_VENT` (invasive mechanical ventilation
+  yes/no) and `PEEP` (continuous positive end-expiratory pressure setting). Per-model
+  `covariateData[[VENTILATION_VOLUME_ASSIST]]$notes` should document whether the
+  ventilator mode is time-fixed per subject or time-varying across weaning transitions.
+gloss: canonical for volume-assist mechanical ventilation mode indicator
+section: Critical-illness severity

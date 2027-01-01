@@ -52,7 +52,7 @@ MohammedAli_2023_tacrolimus <- function() {
         "two inputs from which the three-level CYP3A4/CYP3A5 cluster phenotype",
         "(HM / IM / PM) is reconstructed inside model(), following the",
         "two-binary-input convention documented in the CYP3A5_EXPR_DONOR entry",
-        "of inst/references/covariate-columns.md. Cohort distribution",
+        "of data-raw/registers/covariates/. Cohort distribution",
         "(Table 1, all patients): *1/*1 4 (4.1%), *1/*3 17 (17.3%),",
         "*3/*3 77 (78.6%), so CYP3A5_EXPR = 1 in 21 of 98 subjects.",
         sep = " "

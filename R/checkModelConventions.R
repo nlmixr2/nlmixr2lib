@@ -2,12 +2,12 @@
 #'
 #' Parses a model and reports deviations from the nlmixr2lib conventions
 #' documented in `vignettes/create-model-library.Rmd` and the
-#' `inst/references/*.md` registers (especially
-#' `inst/references/covariate-columns.md`). The checker inspects:
+#' `data-raw/registers/` registers (especially
+#' `data-raw/registers/covariates/`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 #' residual error); that every `ini()` fixed effect is registered in
-#' `inst/references/parameter-names.md`, by name or by a registered stem
+#' `data-raw/registers/parameters/`, by name or by a registered stem
 #' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
 #' are listed in `inst/references/unregistered-parameter-names.txt` and are
 #' reported at severity `"info"`, any other unregistered name is an error
@@ -16,7 +16,7 @@
 #' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
 #' labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
-#' units" section of `inst/references/parameter-names.md`); covariates
+#' units" section of `data-raw/registers/parameters/_preamble.md`); covariates
 #' (canonical register, units,
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
@@ -26,8 +26,10 @@
 #' `central`); that every ODE state can leave zero, through an input term in
 #' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 #' statement is a bare expression (an operator-led continuation line that R
-#' parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
-#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+#' parses as a statement of its own); that no residual SD labelled as being on
+#' the log scale is used in `prop()` rather than `lnorm()` (category
+#' `log_scale_residual`); that no covariate effect `cov_<cov>_<param>`
+#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + cov_wt_cl)`
 #' (category `offset_covariate_exponent`); and, in a source tree, that the article
 #' of a model with a below-subject `eta ~ variance | G` eta calls the internal
 #' `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
@@ -78,6 +80,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # `packageDir` is the source directory of the package whose inst/modeldb holds
 # the model, when the caller knows it; otherwise .resolveModel() finds it.
 .checkOneModel <- function(model, verbose, packageDir = NULL) {
+  # The checks walk a model's expressions recursively. A sum of several hundred
+  # terms is that many calls deep, which reaches R's default nesting limit.
+  oldOpts <- options(expressions = max(50000L, getOption("expressions")))
+  on.exit(options(oldOpts), add = TRUE)
   resolved <- .resolveModel(model)
   ui <- resolved$ui
   model_name <- resolved$name
@@ -100,6 +106,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkUnits(ui, conv),
     .checkDeprecatedNames(ui, conv),
     .checkFixedLabelAgreement(ui, conv),
+    .checkLogScaleResidual(ui, conv),
     .checkTimeVaryingClearanceNames(ui, conv),
     .checkCompartmentData(ui, conv),
     .checkFmFamily(ui, conv),
@@ -259,7 +266,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
   endo <- .isEndogenousOrTemplate(ui)
   for (fld in conv$requiredMetadata) {
     val <- meta[[fld]]
-    missing <- is.null(val) || (is.character(val) && !nzchar(val))
+    # `reference` holds one citation per element: a model whose source is
+    # reported twice (a paper and the FDA review of the same analysis) cites
+    # both. Every element is tested, and a zero-length value counts as missing.
+    # `nzchar(NA)` is TRUE, so NA has to be tested on its own: a citation a
+    # script failed to look up arrives as NA, not as "".
+    missing <- is.null(val) || length(val) == 0L || (is.character(val) && any(is.na(val) | !nzchar(val)))
     if (!missing) {
       next
     }
@@ -278,6 +290,19 @@ checkModelConventions <- function(model, verbose = TRUE) {
         fld,
         sprintf("Metadata field '%s' missing or empty.", fld),
         sprintf("Add `%s <- ...` at the top of the model function body.", fld)
+      )
+    )
+  }
+  refs <- meta$reference
+  if (is.character(refs) && anyDuplicated(refs)) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "file_metadata",
+        "error",
+        "reference",
+        "Metadata field 'reference' lists the same citation twice.",
+        "Cite each source once, as its own element of the character vector."
       )
     )
   }
@@ -524,7 +549,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (.isPkParam(name, conv)) {
     return("canonical_pk")
   }
-  if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
+  if (grepl(conv$covEffectPattern, name) && startsWith(name, "cov_")) {
     return("cov_effect")
   }
   if (!is.null(.parseStratifiedName(name, conv))) {
@@ -565,7 +590,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #     whose typical-value parameter is a paper-mechanistic structural
   #     equation rather than a 1-to-1 `lX` ini parameter; the
   #     "no matching fixed-effect parameter" check is skipped.
-  #   paper_specific_residual_sds <- c("propSd_vact_l1", ...) -- residual
+  #   paper_specific_residual_sds <- c("expSd_vact_l1", ...) -- residual
   #     SD names with paper-specific multi-token output suffixes that
   #     the canonical propSd_<output> matcher does not recognise.
   meta <- as.list(ui$meta)
@@ -729,7 +754,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         ),
         paste(
           "Name it <err>_<output>_<level> (e.g. propSd_Cc_iv), with the level",
-          "registered under 'Stratum-suffixed parameters' in parameter-names.md."
+          "registered under 'Stratum-suffixed parameters' in data-raw/registers/parameters/_preamble.md."
         )
       )
     )
@@ -870,7 +895,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # Every labelled fixed effect and residual-error parameter ends its label in a
 # unit slot that R/labelUnits.R can read: `label("Clearance (L/h)")`. The
 # grammar and vocabulary are in the "Parameter label units" section of
-# inst/references/parameter-names.md. A missing label is reported by
+# data-raw/registers/parameters/_preamble.md. A missing label is reported by
 # .checkParameterLabels(), so unlabelled parameters are skipped here.
 .checkParameterUnits <- function(ui, conv) {
   issues <- .emptyIssues()
@@ -1058,7 +1083,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             sprintf(
               paste0(
                 "Rename to a different canonical name, promote '%s' to ",
-                "`Scope: general` in inst/references/covariate-columns.md, ",
+                "`scope: general` in data-raw/registers/covariates/, ",
                 "or add '%s' to that entry's Example models list."
               ),
               canon_name,
@@ -1335,7 +1360,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
               "'prob_<endpoint>' (lowercase, e.g. prob_orr_central) for a ",
               "landmark exposure-response event probability in [0, 1]; or ",
               "register the PD output name as a canonical compartment in ",
-              "inst/references/compartment-names.md if it is a recurring ",
+              "data-raw/registers/compartments/ if it is a recurring ",
               "paper-mechanistic endpoint."
             ),
             conv$observationVar
@@ -1657,6 +1682,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         )
       )
     }
+    issues <- rbind(issues, .checkRetiredCovEffectPrefix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedVolumeOrVmaxName(nm, conv))
     issues <- rbind(issues, .checkDeprecatedAdcSuffix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedCovEffectSuffix(nm, conv))
@@ -1725,7 +1751,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Flag the parent `_adc` suffix: a parent-side ADC parameter should drop
 # the `_adc` since the parent uses canonical names. Detect both
-# parameter names (lcl_adc) and covariate-effect names (e_wt_cl_adc).
+# parameter names (lcl_adc) and covariate-effect names (cov_wt_cl_adc).
 .checkDeprecatedAdcSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
   if (endsWith(nm, "_adc")) {
@@ -1751,27 +1777,91 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# `ini()` parameters that start with `e_` and are not covariate effects: drug
+# effects, extraction ratios and rate constants (`e_V_IgA_l` is the elimination
+# rate of virus by IgA). The list is shared with
+# data-raw/rename-covariate-effect-prefix.R, which leaves them alone.
+.notCovariateEffect <- c(
+  "e_a2",
+  "e_dmax",
+  "e_ece_biget",
+  "e_ehc",
+  "e_EPi_CTL_l",
+  "e_EPi_CTL_ua",
+  "e_fm",
+  "e_fmet",
+  "e_fmpag",
+  "e_inter",
+  "e_kill",
+  "e_pow_kelm6g",
+  "e_pow_keluxp",
+  "e_raf",
+  "e_renal",
+  "e_switch",
+  "e_V_Ig_ua",
+  "e_V_IgA_l",
+  "e_V_IgG_l",
+  "e_V_IgM_l"
+)
+
+# Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
+# piping recognises `cov` as the start of a parameter name (see
+# `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
+# taken for a covariate. The prefix is matched on its own and under the `l`,
+# `eta`, `etal`, `etaiov` and `etaiovl` forms.
+.checkRetiredCovEffectPrefix <- function(nm, conv) {
+  issues <- .emptyIssues()
+  lead <- regmatches(nm, regexpr("^(eta(iov_?)?)?l?(?=e_)", nm, perl = TRUE))
+  if (length(lead) == 0L) {
+    return(issues)
+  }
+  base <- substring(nm, nchar(lead) + 1L)
+  if (base %in% .notCovariateEffect) {
+    return(issues)
+  }
+  rbind(
+    issues,
+    .issue(
+      "deprecated_names",
+      "error",
+      nm,
+      sprintf(
+        "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
+        nm
+      ),
+      sprintf(
+        paste0(
+          "Rename to '%scov_%s'. If it is not a covariate effect, ",
+          "use a name that does not start with 'e_'."
+        ),
+        lead,
+        substring(base, 3L)
+      )
+    )
+  )
+}
+
 # Flag covariate-effect names whose parameter token is a deprecated
 # numbered or synthesized form. Examples of expected renames: the
 # deprecated tokens "v" and "v1" become "vc" (e.g. an effect named
-# e_wt_v should become e_wt_vc) and "v2" becomes "vp" (verify against
+# cov_wt_v should become cov_wt_vc) and "v2" becomes "vp" (verify against
 # the source paper); the run-together tokens "clq" and "vcvp" become
 # "cl_q" and "vc_vp" with an underscore separator; "clinf" and "clt"
 # become "cl_ss" and "cl_time" respectively; and "vss" and "clss"
 # become "vc_vp" and "cl_ss".
 .checkDeprecatedCovEffectSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
-  if (!startsWith(nm, "e_")) {
+  if (!startsWith(nm, "cov_")) {
     return(issues)
   }
   if (!grepl(conv$covEffectPattern, nm)) {
     return(issues)
   }
-  # Reverse-order: e_<param>_<cov>(_<extra>)*. Detect when the FIRST
+  # Reverse-order: cov_<param>_<cov>(_<extra>)*. Detect when the FIRST
   # token is a bare PK parameter (cl, vc, vp, q, ka, ...) and the SECOND
   # token (or the joined remainder for compound covariates) maps to a
-  # known canonical covariate. The canonical order is e_<cov>_<param>.
-  rest <- substr(nm, 3, nchar(nm))
+  # known canonical covariate. The canonical order is cov_<cov>_<param>.
+  rest <- substring(nm, nchar("cov_") + 1L)
   parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
   if (length(parts) >= 2) {
     first <- parts[1]
@@ -1802,11 +1892,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
           sprintf(
             paste0(
               "'%s' looks like a reversed-order covariate effect ",
-              "(e_<param>_<cov>); the canonical order is e_<cov>_<param>."
+              "(cov_<param>_<cov>); the canonical order is cov_<cov>_<param>."
             ),
             nm
           ),
-          sprintf("Rename to e_<cov>_<param>; verify the covariate identity in the source.")
+          sprintf("Rename to cov_<cov>_<param>; verify the covariate identity in the source.")
         )
       )
       return(issues)
@@ -2160,13 +2250,99 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Log-scale residual labels -------------------------------------------------
+#
+# An error that is additive on log-transformed data is `lnorm(expSd)`:
+# log(DV) = log(Cc) + eps. `prop(propSd)` is DV = Cc * (1 + eps), whose
+# likelihood, simulated spread and support (it allows negative values) differ,
+# so a label that places the SD on the log scale contradicts a `prop()` term.
+#
+# The SDs are read from the `prop()` call and followed through the model()
+# assignments, because a stratified SD
+# (`propSd <- propSd_a * X + propSd_b * (1 - X)`) has no error type of its own
+# in `iniDf`. `propT()` is proportional to the log-transformed prediction, so
+# it is not reported.
+.logScaleResidualPattern <- paste0(
+  "(?<!not )(?<!un-)(?:",
+  "\\b(?:log|ln)[- ](?:scale|additive|transformed)\\b|",
+  "\\blogarithmic(?:ally)?[- ](?:scale|transformed)\\b|",
+  "\\blog-?normal (?:residual|error)\\b|",
+  "\\bLTBS\\b)"
+)
+
+# Symbols in the arguments of every `prop()` / `propF()` call of an expression.
+# Beside `lnorm()`, `prop()` is a part of the log-scale SD and is left out.
+.propArgSymbols <- function(e, acc = character(0)) {
+  if (!is.call(e)) {
+    return(acc)
+  }
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("prop", "propF")) {
+    return(unlist(lapply(as.list(e)[-1], .symbolsIn, acc = acc)))
+  }
+  for (i in seq_along(e)) {
+    if (is.call(e[[i]])) acc <- .propArgSymbols(e[[i]], acc)
+  }
+  acc
+}
+
+# `nms` and every symbol their model() definitions lead to.
+.followDefinitions <- function(nms, exprs) {
+  found <- unique(nms)
+  todo <- found
+  while (length(todo)) {
+    used <- character(0)
+    for (e in exprs) {
+      if (any(.assignedNamesIn(e) %in% todo)) used <- .symbolsIn(e, used)
+    }
+    todo <- setdiff(used, found)
+    found <- c(found, todo)
+  }
+  found
+}
+
+.checkLogScaleResidual <- function(ui, conv) {
+  issues <- .emptyIssues()
+  ini <- ui$iniDf
+  exprs <- tryCatch(ui$lstExpr, error = function(e) NULL)
+  if (is.null(ini) || !all(c("name", "label") %in% names(ini)) || !length(exprs)) {
+    return(issues)
+  }
+  # Only the residual lines are walked: a mechanistic model can sum thousands of
+  # terms, which is deeper than R lets an R function recurse.
+  fns <- lapply(exprs, all.names)
+  isProp <- vapply(fns, function(x) any(c("prop", "propF") %in% x) && !("lnorm" %in% x), NA)
+  inProp <- unlist(lapply(exprs[isProp], .propArgSymbols))
+  bad <- which(
+    ini$name %in%
+      .followDefinitions(inProp, exprs) &
+      grepl("Sd", ini$name, fixed = TRUE) &
+      grepl(.logScaleResidualPattern, ini$label, ignore.case = TRUE, perl = TRUE)
+  )
+  for (i in bad) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "log_scale_residual",
+        "error",
+        ini$name[[i]],
+        sprintf("Label of '%s' puts the residual SD on the log scale, but it is used in `prop()`.", ini$name[[i]]),
+        paste(
+          "If the source fitted log-transformed data or writes an exponential",
+          "error, use `lnorm(expSd)`; otherwise reword the label."
+        )
+      )
+    )
+  }
+  issues
+}
+
 # Fraction-metabolised pathway family (`fm_<pathway>`) -----------------------
 #
 # `fm` has been registered as a canonical for a long time, but the `<pathway>`
 # suffixes were not, so nothing consumed the fact that two models had spelled
 # the same pathway differently. `fm_other` and `fm_others` both shipped, as did
 # `fm_h4` and `fm_H4`; the drift was found by hand in 2026-08, not by the
-# build. Registering the family in parameter-names.md is what makes this check
+# build. Registering the family in data-raw/registers/parameters/ is what makes this check
 # enumerating: a pathway is legal because it appears in that heading, so a new
 # spelling fails here until someone adds it deliberately.
 #
@@ -2193,8 +2369,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (!is.call(e)) {
     return(acc)
   }
-  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L && is.name(e[[2]])) {
-    acc <- c(acc, as.character(e[[2]]))
+  # A value holds no further assignment, and it can be a sum of thousands of
+  # terms, deeper than R lets an R function recurse.
+  if (is.name(e[[1]]) && as.character(e[[1]]) %in% c("<-", "=") && length(e) >= 2L) {
+    return(if (is.name(e[[2]])) c(acc, as.character(e[[2]])) else acc)
   }
   # `e[[i]]` is tested in place: bound to a variable, an empty argument such
   # as the one in `x[, 1]` errors when the variable is read.
@@ -2242,7 +2420,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # `Cc` is the central drug concentration -- both directions.
 #
-# compartment-names.md states the convention in the `central` entry: "the
+# data-raw/registers/compartments/ states the convention in the `central` entry: "the
 # conventional output state for plasma concentration `Cc = central / vc`". It
 # drifted in both directions before anything read it. A 2026-09-10 audit of all
 # 2769 models found 130 central concentrations under another name and, worse,
@@ -2449,7 +2627,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       if (is.na(near)) {
         paste(
           "If this is a genuinely new elimination pathway, add it to the",
-          "`### fm_...` family heading in inst/references/parameter-names.md;",
+          "`fm_...` family entry in data-raw/registers/parameters/;",
           "`<pathway>` must be lowercase and must match the enzyme or the",
           "canonical metabolite suffix it names. If the parameter is not a",
           "fraction metabolised, rename it so it does not claim the `fm_`",
@@ -2460,8 +2638,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
           paste(
             "Rename to '%s', the registered spelling. If this is",
             "instead a distinct pathway that merely looks similar,",
-            "add it to the `### fm_...` family heading in",
-            "inst/references/parameter-names.md."
+            "add it to the `fm_...` family entry in",
+            "data-raw/registers/parameters/."
           ),
           near
         )
@@ -2507,7 +2685,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Parameter registration -------------------------------------------------------
 #
-# Every fixed effect in ini() must be covered by parameter-names.md (see
+# Every fixed effect in ini() must be covered by data-raw/registers/parameters/ (see
 # .isRegisteredParameterName() for what "covered" means). Nothing else checks
 # this: .checkParameterNames() classifies a name by its shape (log prefix, eta
 # pairing, residual grammar), so any `l<anything>` passed. Names that shipped
@@ -2605,14 +2783,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
           nm,
           sprintf(
             paste(
-              "Parameter '%s' has no entry in parameter-names.md; the model declares it",
+              "Parameter '%s' has no entry in data-raw/registers/parameters/; the model declares it",
               "in `paper_specific_parameters` as specific to its own mechanism."
             ),
             nm
           ),
           paste(
             "Nothing to do unless the concept recurs in another paper, in which case",
-            "register the stem in inst/references/parameter-names.md and drop it from",
+            "register the stem in data-raw/registers/parameters/ and drop it from",
             "the model's `paper_specific_parameters`."
           )
         )
@@ -2627,12 +2805,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "info",
           nm,
           sprintf(
-            "Parameter '%s' has no entry in parameter-names.md; it predates the registration rule.%s",
+            "Parameter '%s' has no entry in data-raw/registers/parameters/; it predates the registration rule.%s",
             nm,
             hint
           ),
           paste(
-            "Register its stem in inst/references/parameter-names.md, or rename it to a",
+            "Register its stem in data-raw/registers/parameters/, or rename it to a",
             "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
           )
         )
@@ -2648,14 +2826,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
         sprintf(
           paste0(
             "Parameter '%s' is not registered: neither it nor any leading run of its ",
-            "`_`-separated tokens is a name in parameter-names.md.%s"
+            "`_`-separated tokens is a name in data-raw/registers/parameters/.%s"
           ),
           nm,
           hint
         ),
         paste(
           "Use a registered name, or add an entry for the new stem to",
-          "inst/references/parameter-names.md (canonical name, Type, Role, source",
+          "data-raw/registers/parameters/ (canonical name, Type, Role, source",
           "aliases, example models)."
         )
       )
@@ -2664,62 +2842,77 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
-# Fixed-effect names assigned in the ini() block of every model file under
-# `root`, read from the source without building the model. Used to keep
-# unregistered-parameter-names.txt honest; it agrees with the iniDf thetas the
-# check above reads because ini() binds thetas only by `<-` / `=`.
-.iniAssignedNamesOnDisk <- function(root) {
+# Every model file under `root`, parsed, as a list named by model. Reading the
+# library from its source takes seconds; building every model takes the better
+# part of an hour.
+.parseModelFiles <- function(root) {
   files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  out <- lapply(files, function(f) {
-    nms <- character(0)
-    for (e in parse(f, keep.source = FALSE)) {
-      nms <- c(nms, .iniBlockAssignedNames(e))
-    }
-    nms <- unique(nms)
-    data.frame(model = rep(sub("[.]R$", "", basename(f)), length(nms)), name = nms, stringsAsFactors = FALSE)
-  })
-  do.call(rbind, out)
+  names(files) <- sub("[.]R$", "", basename(files))
+  lapply(files, parse, keep.source = FALSE)
 }
 
-# The parameter declarations a model carries, read from the source without
-# building the model, as .iniAssignedNamesOnDisk() reads its ini() names. The
-# check itself reads the same declaration from `ui$meta`; this is for the test
-# that keeps unregistered-parameter-names.txt honest, which must be able to
-# tell a declared name from an undeclared one without loading 8,000 models.
+# The body of the `ini` or `model` block of `model`, a function assigned in
+# `exprs` (one element of .parseModelFiles()), or NULL when it has none.
+.modelFileBlock <- function(exprs, block) {
+  for (e in exprs) {
+    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
+    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
+      for (st in as.list(fn[[3L]])) {
+        if (is.call(st) && identical(st[[1L]], as.name(block)) && length(st) >= 2L) {
+          return(st[[2L]])
+        }
+      }
+    }
+  }
+  NULL
+}
+
+# Fixed-effect names assigned in the ini() block of every model of `exprs`
+# (see .parseModelFiles()), read from the source without building the model.
+# Used to keep unregistered-parameter-names.txt honest; it agrees with the
+# iniDf thetas the check above reads because ini() binds thetas only by `<-` /
+# `=`.
+.iniAssignedNames <- function(exprs) {
+  nms <- lapply(exprs, function(x) {
+    unique(unlist(lapply(as.list(x), .iniBlockAssignedNames)))
+  })
+  data.frame(
+    model = rep(names(exprs), lengths(nms)),
+    name = as.character(unlist(nms, use.names = FALSE)),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The parameter declarations every model of `exprs` carries, read from the
+# source as .iniAssignedNames() reads its ini() names. The check itself reads
+# the same declaration from `ui$meta`; this is for the test that keeps
+# unregistered-parameter-names.txt honest, which must be able to tell a
+# declared name from an undeclared one without building every model.
 #
 # Returns the explicit names and the patterns separately, per model, because a
 # declaration is per model: a name declared by one model says nothing about the
 # same name used bare in another.
-.paperSpecificDeclarationsOnDisk <- function(root) {
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  nameRows <- list()
-  patternRows <- list()
-  for (f in files) {
+.paperSpecificDeclarations <- function(exprs) {
+  specs <- lapply(exprs, function(x) {
     spec <- list(names = character(0), patterns = character(0))
-    for (e in parse(f, keep.source = FALSE)) {
+    for (e in x) {
       spec <- .declaredParameterSpec(e, spec)
     }
-    model <- sub("[.]R$", "", basename(f))
-    if (length(spec$names)) {
-      nameRows[[length(nameRows) + 1L]] <-
-        data.frame(model = model, name = unique(spec$names), stringsAsFactors = FALSE)
-    }
-    if (length(spec$patterns)) {
-      patternRows[[length(patternRows) + 1L]] <-
-        data.frame(model = model, pattern = unique(spec$patterns), stringsAsFactors = FALSE)
-    }
-  }
+    lapply(spec, unique)
+  })
+  nms <- lapply(specs, `[[`, "names")
+  pats <- lapply(specs, `[[`, "patterns")
   list(
-    names = if (length(nameRows)) {
-      do.call(rbind, nameRows)
-    } else {
-      data.frame(model = character(0), name = character(0))
-    },
-    patterns = if (length(patternRows)) {
-      do.call(rbind, patternRows)
-    } else {
-      data.frame(model = character(0), pattern = character(0))
-    }
+    names = data.frame(
+      model = rep(names(exprs), lengths(nms)),
+      name = as.character(unlist(nms, use.names = FALSE)),
+      stringsAsFactors = FALSE
+    ),
+    patterns = data.frame(
+      model = rep(names(exprs), lengths(pats)),
+      pattern = as.character(unlist(pats, use.names = FALSE)),
+      stringsAsFactors = FALSE
+    )
   )
 }
 
@@ -2775,93 +2968,6 @@ checkModelConventions <- function(model, verbose = TRUE) {
     if (is.call(e[[i]])) acc <- .iniBlockAssignedNames(e[[i]], acc)
   }
   acc
-}
-
-# Reference-register duplicate detection ------------------------------------
-#
-# A canonical name may legitimately appear twice in a register when the two
-# entries carry DIFFERENT `- **Type:**` values. `col`, `complex`, `dap`,
-# `lzd`, `mer`, `mero`, `plasma` and `van` are each registered both as a bare
-# compartment and as a metabolite-suffix, and several say so in their Notes.
-#
-# Two entries sharing a name AND a Type are a different matter. The registers
-# are resolved in document order, last one wins, so the earlier block -- and
-# any source alias, example model or caveat recorded only there -- is silently
-# discarded. That is not hypothetical: `col` (twice as metabolite-suffix) and
-# `mic` (twice as paper-named-param) were each written by two extractions that
-# did not know the other existed, and `cloca` was duplicated again by a
-# later merge. In every case text was being dropped and nobody noticed,
-# because nothing consumed the fact.
-.referenceHeaderPattern <- "^### ([^ (]+)\\s*(\\(\\*\\*.*\\*\\*\\))?\\s*$"
-.referenceTypePattern <- "^-\\s+\\*\\*Type:\\*\\*\\s*(.+?)\\s*$"
-
-.referenceRegisterBlocks <- function(path) {
-  empty <- data.frame(name = character(), type = character(), line = integer(), stringsAsFactors = FALSE)
-  lines <- readLines(path, warn = FALSE)
-  isHeader <- grepl(.referenceHeaderPattern, lines)
-  if (!any(isHeader)) {
-    return(empty)
-  }
-  # A block ends at the next register header, the next `## ` section, or a
-  # horizontal rule -- whichever comes first.
-  isBreak <- isHeader | grepl("^## ", lines) | grepl("^---\\s*$", lines)
-  hdr <- which(isHeader)
-  rows <- lapply(hdr, function(i) {
-    nm <- sub(.referenceHeaderPattern, "\\1", lines[[i]])
-    nxt <- which(isBreak & seq_along(lines) > i)
-    end <- if (length(nxt)) nxt[[1]] - 1L else length(lines)
-    body <- if (end >= i + 1L) lines[(i + 1L):end] else character()
-    tl <- grep(.referenceTypePattern, body, value = TRUE)
-    ty <- if (length(tl)) sub(.referenceTypePattern, "\\1", tl[[1]]) else NA_character_
-    # The duplicate key below is `name \r type`, so a qualifier left on the
-    # tag would let a qualified entry and a bare one share a name and a
-    # routing tag and still slip past this check -- the exact silent clobber
-    # this function exists to catch. Split it the one shared way; see
-    # conventions.R::.splitRegisterType().
-    ty <- .splitRegisterType(ty)$type
-    data.frame(name = nm, type = ty, line = i, stringsAsFactors = FALSE)
-  })
-  do.call(rbind, rows)
-}
-
-.referenceDuplicateIssues <- function(paths) {
-  issues <- .emptyIssues()
-  for (p in paths) {
-    if (!file.exists(p)) {
-      next
-    }
-    blocks <- .referenceRegisterBlocks(p)
-    if (!nrow(blocks)) {
-      next
-    }
-    key <- paste(blocks$name, blocks$type, sep = "\r")
-    for (k in unique(key[duplicated(key)])) {
-      rows <- blocks[key == k, , drop = FALSE]
-      issues <- rbind(
-        issues,
-        .issue(
-          "reference_duplicate",
-          "error",
-          rows$name[[1]],
-          sprintf(
-            "%s has %d `### %s` entries sharing `- **Type:** %s` (lines %s).",
-            basename(p),
-            nrow(rows),
-            rows$name[[1]],
-            rows$type[[1]],
-            paste(rows$line, collapse = ", ")
-          ),
-          paste(
-            "Merge them into a single block, keeping every source alias and",
-            "example model from both. The register resolves in document",
-            "order, last one wins, so each earlier block is silently",
-            "discarded. Repeating a name is only safe when the Types differ."
-          )
-        )
-      )
-    }
-  }
-  issues
 }
 
 # Logit-scale back-transform agreement ---------------------------------------
@@ -3093,6 +3199,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # Does this expression spell a binary inverse logit by hand? Returns the
 # deparsed offending expression, or NA.
 .handWrittenInverseLogit <- function(e) {
+  while (is.call(e) && length(e) == 2L && identical(e[[1L]], as.name("("))) {
+    e <- e[[2L]]
+  }
+  # Every template is a quotient. Asked first, because this runs on every call
+  # of a model and .stripParens() walks all of the call it is given.
+  if (!is.call(e) || !identical(e[[1L]], as.name("/"))) {
+    return(NA_character_)
+  }
   e <- .stripParens(e)
   for (spec in .inverseLogitTemplates) {
     if (!rxode2::.matchesLangTemplate(e, spec$tmpl)) {
@@ -3157,15 +3271,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Covariate exponent with a numeric offset ----------------------------------
 #
-# Everywhere in the library `e_<cov>_<param>` is the power exponent on the
-# parameter itself, `(WT / 70)^e_wt_cl`. A source equation written per
-# kilogram invites `(WT / 65)^(1 + e_wt_cl)`, where `e_wt_cl` is the exponent
-# on the per-kg parameter and the exponent on CL is `1 + e_wt_cl`. Anything
+# Everywhere in the library `cov_<cov>_<param>` is the power exponent on the
+# parameter itself, `(WT / 70)^cov_wt_cl`. A source equation written per
+# kilogram invites `(WT / 65)^(1 + cov_wt_cl)`, where `cov_wt_cl` is the exponent
+# on the per-kg parameter and the exponent on CL is `1 + cov_wt_cl`. Anything
 # that reads the theta by name -- allometric rescaling to another weight, a
 # covariate-effect summary -- then gets the wrong value: -0.313 instead of
 # 0.687 for the Fasanmade infliximab CL.
 #
-# Flagged: an exponent that is an `e_` parameter plus or minus a numeric
+# Flagged: an exponent that is a `cov_` parameter plus or minus a numeric
 # constant, in either order -- `^(1 + e)`, `^(e + 1)`, `^(e - 1)`, `^(1 - e)`,
 # `^(0.75 + e)`, `^(-1 + e)`.
 #
@@ -3190,12 +3304,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 .isCovEffectSymbol <- function(x) {
-  is.name(x) && grepl("^e_", as.character(x))
+  is.name(x) && grepl("^cov_", as.character(x))
 }
 
-# For an exponent of the form `const +/- e_x` or `e_x +/- const`, the effect
+# For an exponent of the form `const +/- cov_x` or `cov_x +/- const`, the effect
 # name, the sign it enters with and the constant offset, so the exponent is
-# `sign * e_x + offset`; NULL for any other exponent.
+# `sign * cov_x + offset`; NULL for any other exponent.
 .offsetExponentParts <- function(ex) {
   ex <- .stripExprParens(ex)
   if (!is.call(ex) || length(ex) != 3L || !is.name(ex[[1]])) {
@@ -3307,6 +3421,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   for (e in exprs) {
     hits <- .offsetExponentOffenders(e, hits)
   }
+  # A derived multiplier may also start with `cov_`; only an estimated exponent
+  # is a coefficient.
+  hits <- Filter(function(h) h$param %in% ui$iniDf$name, hits)
   seen <- character(0)
   for (h in hits) {
     key <- paste(h$param, h$expr)
@@ -3326,9 +3443,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
           substr(h$expr, 1, 120)
         ),
         paste(
-          "Write the power term as `(COV / ref)^e_<cov>_<param>` and fold the",
-          "offset into the value in ini(), e.g. `e_wt_cl <- 1 + (-0.313)` for a",
-          "per-kg source exponent of -0.313, so `e_<cov>_<param>` is the",
+          "Write the power term as `(COV / ref)^cov_<cov>_<param>` and fold the",
+          "offset into the value in ini(), e.g. `cov_wt_cl <- 1 + (-0.313)` for a",
+          "per-kg source exponent of -0.313, so `cov_<cov>_<param>` is the",
           "exponent on the parameter as it is everywhere else in the library.",
           "`COV * (COV / ref)^(e - 1)` is accepted: it equals",
           "`ref * (COV / ref)^e`."
@@ -4230,7 +4347,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
           .covIssue(
             nm,
             sprintf("covariateData[['%s']] has `negative_value` but '%s' is not a titre covariate.", nm, nm),
-            "`negative_value` belongs only to covariates marked `Titre: yes` in inst/references/covariate-columns.md."
+            "`negative_value` belongs only to covariates marked `titre: yes` in data-raw/registers/covariates/."
           )
         )
       }

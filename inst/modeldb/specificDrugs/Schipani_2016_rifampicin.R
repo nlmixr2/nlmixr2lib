@@ -90,12 +90,12 @@ Schipani_2016_rifampicin <- function() {
     # Allometric exponents fixed at canonical values (Schipani 2016
     # Methods: 'fixing the exponent to 0.75 for CL and 1 for V').
     # ============================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")
     # Schipani 2016 Methods, citing reference 18 (Anderson and
     # Holford 2008): 0.75 for CL.
 
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on V (unitless)")
     # Schipani 2016 Methods, citing reference 18 (Anderson and
     # Holford 2008): 1.0 for V.
@@ -103,14 +103,14 @@ Schipani_2016_rifampicin <- function() {
     # ============================================================
     # Estimated covariate effects (Schipani 2016 Table 4).
     # ============================================================
-    e_age_cl <- 0.517
+    cov_age_cl <- 0.517
     label("Power exponent of age on CL/F (unitless)")
     # Schipani 2016 Table 4 'Factor associated with age on RIF CL/F
     # = 0.517 (RSE 18%)'. Applied per equation 4 as
     # (AGE/AGE_median)^0.517 with AGE_median = 33 y (see ini-block
     # header note).
 
-    e_child_fdepot <- 0.517
+    cov_child_fdepot <- 0.517
     label("Child relative bioavailability ratio; F_child / F_adult (unitless)")
     # Schipani 2016 Table 4 'F (% relative bioavailability,
     # children) = 51.7 (RSE 18%)'. Encoded as 0.517 (fractional)
@@ -153,14 +153,14 @@ Schipani_2016_rifampicin <- function() {
     # 1. Body-weight allometric factors (Schipani 2016 Methods,
     #    Anderson and Holford 2008); reference 70 kg.
     # ------------------------------------------------------------
-    bw_cl <- (WT / 70) ^ e_wt_cl
-    bw_v  <- (WT / 70) ^ e_wt_vc
+    bw_cl <- (WT / 70) ^ cov_wt_cl
+    bw_v  <- (WT / 70) ^ cov_wt_vc
 
     # ------------------------------------------------------------
     # 2. Age power-form factor on CL/F (Schipani 2016 equation 4);
     #    centered at AGE_median = 33 y (see ini-block header note).
     # ------------------------------------------------------------
-    age_cl <- (AGE / 33) ^ e_age_cl
+    age_cl <- (AGE / 33) ^ cov_age_cl
 
     # ------------------------------------------------------------
     # 3. Individual PK parameters with allometric weight scaling
@@ -170,7 +170,7 @@ Schipani_2016_rifampicin <- function() {
     ka     <- exp(lka)
     cl     <- exp(lcl + etalcl) * bw_cl * age_cl
     vc     <- exp(lvc + etalvc) * bw_v
-    fdepot <- exp(lfdepot) * (e_child_fdepot ^ CHILD)
+    fdepot <- exp(lfdepot) * (cov_child_fdepot ^ CHILD)
 
     # ------------------------------------------------------------
     # 4. Micro-constant.

@@ -167,9 +167,9 @@ Vollmer_2023_cefepime_enmetazobactam <- function() {
         "beta_ENM,V2_GENDER_Male = 0.198). Because the coefficient is",
         "carried by the MALE level while the canonical column codes FEMALE",
         "as 1, the model() term is written on (1 - SEXF) and the ini()",
-        "parameter is named e_sexmale_vp_enm rather than the usual e_sexf_*",
+        "parameter is named cov_sexmale_vp_enm rather than the usual cov_sexf_*",
         "- the name follows the level that carries the effect, as in",
-        "e_race_chinese_vc_avi of Xie_2025_aztreonam_avibactam. Sex was NOT",
+        "cov_race_chinese_vc_avi of Xie_2025_aztreonam_avibactam. Sex was NOT",
         "a significant covariate on any cefepime parameter (EMA EPAR page",
         "46: 'sex was not identified as a significant covariate on cefepime",
         "PK and thus, was not used in defining a reference individual').",
@@ -344,16 +344,16 @@ Vollmer_2023_cefepime_enmetazobactam <- function() {
     #        steady-state AUCs recovers a de-indexed eGFR reference of
     #        ~100 mL/min, which is the value the EMA report states.
     # =====================================================================
-    e_crcl_cl     <- 0.834; label("Cefepime de-indexed eGFR power exponent on CL, (CRCL/100) (unitless)")             # Table 101: beta_FEP,CL_teGFR = 0.834 (RSE 2.1%, p < 2.2e-16)
-    e_age_vc      <- 0.176; label("Cefepime age power exponent on Vc, (AGE/50) (unitless)")                           # Table 101: beta_FEP,V1_tAGE = 0.176 (RSE 19%, p = 1.4e-07)
-    e_wt_vc       <- 0.802; label("Cefepime body-weight power exponent on Vc, (WT/70) (unitless)")                    # Table 101: beta_FEP,V1_tBW = 0.802 (RSE 8.8%, p < 2.2e-16)
+    cov_crcl_cl     <- 0.834; label("Cefepime de-indexed eGFR power exponent on CL, (CRCL/100) (unitless)")             # Table 101: beta_FEP,CL_teGFR = 0.834 (RSE 2.1%, p < 2.2e-16)
+    cov_age_vc      <- 0.176; label("Cefepime age power exponent on Vc, (AGE/50) (unitless)")                           # Table 101: beta_FEP,V1_tAGE = 0.176 (RSE 19%, p = 1.4e-07)
+    cov_wt_vc       <- 0.802; label("Cefepime body-weight power exponent on Vc, (WT/70) (unitless)")                    # Table 101: beta_FEP,V1_tBW = 0.802 (RSE 8.8%, p < 2.2e-16)
 
-    e_crcl_cl_enm <- 0.898; label("Enmetazobactam de-indexed eGFR power exponent on CL, (CRCL/100) (unitless)")       # Table 101: beta_ENM,CL_teGFR = 0.898 (RSE 2%, p < 2.2e-16)
-    e_age_vc_enm  <- 0.146; label("Enmetazobactam age power exponent on Vc, (AGE/50) (unitless)")                     # Table 101: beta_ENM,V1_tAGE = 0.146 (RSE 20%, p = 3.8e-07)
-    e_wt_vc_enm   <- 0.618; label("Enmetazobactam body-weight power exponent on Vc, (WT/70) (unitless)")              # Table 101: beta_ENM,V1_tBW = 0.618 (RSE 9.6%, p < 2.2e-16)
-    e_cuti_vc_enm <- 0.145; label("Enmetazobactam log-scale shift in Vc for an infected (cUTI or AP) patient (unitless)") # Table 101: beta_ENM,V1_INFECTION_cUTI = 0.145 (RSE 17%, p = 3.8e-09)
-    e_crcl_vp_enm <- 0.259; label("Enmetazobactam de-indexed eGFR power exponent on Vp, (CRCL/100) (unitless)")       # Table 101: beta_ENM,V2_teGFR = 0.259 (RSE 21%, p = 3.2e-06)
-    e_sexmale_vp_enm <- 0.198; label("Enmetazobactam log-scale shift in Vp for a male subject (unitless)")            # Table 101: beta_ENM,V2_GENDER_Male = 0.198 (RSE 19%, p = 7.9e-08)
+    cov_crcl_cl_enm <- 0.898; label("Enmetazobactam de-indexed eGFR power exponent on CL, (CRCL/100) (unitless)")       # Table 101: beta_ENM,CL_teGFR = 0.898 (RSE 2%, p < 2.2e-16)
+    cov_age_vc_enm  <- 0.146; label("Enmetazobactam age power exponent on Vc, (AGE/50) (unitless)")                     # Table 101: beta_ENM,V1_tAGE = 0.146 (RSE 20%, p = 3.8e-07)
+    cov_wt_vc_enm   <- 0.618; label("Enmetazobactam body-weight power exponent on Vc, (WT/70) (unitless)")              # Table 101: beta_ENM,V1_tBW = 0.618 (RSE 9.6%, p < 2.2e-16)
+    cov_cuti_vc_enm <- 0.145; label("Enmetazobactam log-scale shift in Vc for an infected (cUTI or AP) patient (unitless)") # Table 101: beta_ENM,V1_INFECTION_cUTI = 0.145 (RSE 17%, p = 3.8e-09)
+    cov_crcl_vp_enm <- 0.259; label("Enmetazobactam de-indexed eGFR power exponent on Vp, (CRCL/100) (unitless)")       # Table 101: beta_ENM,V2_teGFR = 0.259 (RSE 21%, p = 3.2e-06)
+    cov_sexmale_vp_enm <- 0.198; label("Enmetazobactam log-scale shift in Vp for a male subject (unitless)")            # Table 101: beta_ENM,V2_GENDER_Male = 0.198 (RSE 19%, p = 7.9e-08)
 
     # =====================================================================
     # INTER-INDIVIDUAL VARIABILITY (FDA Table 101, "Standard deviations" and
@@ -496,8 +496,8 @@ Vollmer_2023_cefepime_enmetazobactam <- function() {
     #    covariates), so each exp() argument is the Monolix individual
     #    log-parameter.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + eta_cl) * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + eta_vc) * (WT / 70)^e_wt_vc * (AGE / 50)^e_age_vc
+    cl <- exp(lcl + eta_cl) * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + eta_vc) * (WT / 70)^cov_wt_vc * (AGE / 50)^cov_age_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 
@@ -507,18 +507,18 @@ Vollmer_2023_cefepime_enmetazobactam <- function() {
     #    multipliers; the male term is written on (1 - SEXF) because the
     #    published reference individual is FEMALE.
     # ------------------------------------------------------------------
-    cl_enm <- exp(lcl_enm + eta_cl_enm) * (CRCL / 100)^e_crcl_cl_enm
+    cl_enm <- exp(lcl_enm + eta_cl_enm) * (CRCL / 100)^cov_crcl_cl_enm
 
     vc_enm <- exp(lvc_enm + eta_vc_enm) *
-      (WT / 70)^e_wt_vc_enm *
-      (AGE / 50)^e_age_vc_enm *
-      exp(e_cuti_vc_enm * DIS_CUTI)
+      (WT / 70)^cov_wt_vc_enm *
+      (AGE / 50)^cov_age_vc_enm *
+      exp(cov_cuti_vc_enm * DIS_CUTI)
 
     q_enm  <- exp(lq_enm)
 
     vp_enm <- exp(lvp_enm + etalvp_enm) *
-      (CRCL / 100)^e_crcl_vp_enm *
-      exp(e_sexmale_vp_enm * (1 - SEXF))
+      (CRCL / 100)^cov_crcl_vp_enm *
+      exp(cov_sexmale_vp_enm * (1 - SEXF))
 
     # ------------------------------------------------------------------
     # 4. Micro-constants.

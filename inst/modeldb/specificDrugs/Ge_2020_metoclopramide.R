@@ -123,8 +123,8 @@ Ge_2020_metoclopramide <- function() {
     # Allometric exponents on WT/70, fixed a priori (Ge 2020 Methods
     # 'Covariate selection'; Results: 'Allometric exponents of 0.75 and 1 were
     # fixed for clearance (CL and Q) and volume of distribution (Vc and Vp)').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Ge 2020 Eqs. 6 and 8: (WT/70)^0.75, fixed
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on Vc and Vp (unitless)") # Ge 2020 Eqs. 7 and 9: (WT/70)^1, fixed
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Ge 2020 Eqs. 6 and 8: (WT/70)^0.75, fixed
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on Vc and Vp (unitless)") # Ge 2020 Eqs. 7 and 9: (WT/70)^1, fixed
 
     # IIV on CL only (IIV on Ka, Vc, Vp, F and Q gave eta shrinkage > 90% and
     # was dropped; Results). Reported as %CV; omega^2 = log(CV^2 + 1).
@@ -136,10 +136,10 @@ Ge_2020_metoclopramide <- function() {
   model({
     # Individual PK parameters (Ge 2020 Eqs. 1 and 5-10).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

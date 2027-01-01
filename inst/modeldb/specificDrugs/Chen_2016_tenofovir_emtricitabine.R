@@ -71,7 +71,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) per the canonical SEXF register; matches Chen 2016 'sex = 0 (female)' once values are inverted",
-      notes = "Chen 2016 reports the FTC plasma Vc/F covariate effect using a male indicator: tvVc/F = 99.4 + 24.3 * SEX with male = 1, female = 0 (Table 1B). The canonical column in inst/references/covariate-columns.md is SEXF (1 = female), so values invert: SEXF = 1 - source_SEX. The model applies the +24.3 L additive shift via (1 - SEXF) so that males (SEXF = 0) get Vc/F = 123.7 L and females (SEXF = 1) get Vc/F = 99.4 L, preserving the paper's parameterisation. No effect on TFV plasma or any intracellular compartment.",
+      notes = "Chen 2016 reports the FTC plasma Vc/F covariate effect using a male indicator: tvVc/F = 99.4 + 24.3 * SEX with male = 1, female = 0 (Table 1B). The canonical column in data-raw/registers/covariates/ is SEXF (1 = female), so values invert: SEXF = 1 - source_SEX. The model applies the +24.3 L additive shift via (1 - SEXF) so that males (SEXF = 0) get Vc/F = 123.7 L and females (SEXF = 1) get Vc/F = 99.4 L, preserving the paper's parameterisation. No effect on TFV plasma or any intracellular compartment.",
       source_name = "SEX (male = 1, female = 0)"
     ),
     HIV_POS = list(
@@ -132,7 +132,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # male = 1, female = 0 (Table 1B "Sex on Vc/F (linear)" row).
     # Canonical SEXF = 1 - source_SEX, so the model applies the
     # +24.3 L additive shift via (1 - SEXF).
-    e_sexm_vc_ftc <- 24.3; label("Additive shift on FTC Vc/F for male sex; applied as (1 - SEXF) (L)") # Chen 2016 Table 1B (Sex on Vc/F = 24.3 L)
+    cov_sexm_vc_ftc <- 24.3; label("Additive shift on FTC Vc/F for male sex; applied as (1 - SEXF) (L)") # Chen 2016 Table 1B (Sex on Vc/F = 24.3 L)
 
     # ============================================================
     # Intracellular TFV-DP. Chen 2016 Table 1A (TFV-DP IC section)
@@ -164,7 +164,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
 
     # HIV serostatus effect on FTC-TP Kf. Paper: tvKf = 41.6 + 31.3
     # * HIV with HIV-positive = 1 (Table 1B "HIV on Kf (Linear)").
-    e_hiv_pos_kf_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive; applied as HIV_POS (1/day)") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
+    cov_hiv_pos_kf_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive; applied as HIV_POS (1/day)") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
 
     # ============================================================
     # Endogenous deoxypurine indirect-response models driven by
@@ -267,12 +267,12 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     vp <- exp(lvp)
 
     # FTC plasma. The Vc/F covariate effect is additive linear on
-    # the typical value: tvVc/F = exp(lvc_ftc) + e_sexm_vc_ftc *
+    # the typical value: tvVc/F = exp(lvc_ftc) + cov_sexm_vc_ftc *
     # SEXM. IIV is then applied multiplicatively on the typical
     # value (the paper's exponential random-effect model).
     ka_ftc <- exp(lka_ftc)
     cl_ftc <- exp(lcl_ftc + etalcl_ftc)
-    tv_vc_ftc <- exp(lvc_ftc) + e_sexm_vc_ftc * sexm
+    tv_vc_ftc <- exp(lvc_ftc) + cov_sexm_vc_ftc * sexm
     vc_ftc <- tv_vc_ftc * exp(etalvc_ftc)
     q_ftc  <- exp(lq_ftc)
     vp_ftc <- exp(lvp_ftc + etalvp_ftc)
@@ -297,7 +297,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # FTC-TP Kf: additive HIV effect on the typical value
     # (tvKf = 41.6 + 31.3 * HIV_POS), then multiplicative IIV on
     # the resulting typical value.
-    tv_kf_ftctp <- exp(lkf_ftctp) + e_hiv_pos_kf_ftctp * HIV_POS
+    tv_kf_ftctp <- exp(lkf_ftctp) + cov_hiv_pos_kf_ftctp * HIV_POS
     kf_ftctp    <- tv_kf_ftctp * exp(etalkf_ftctp)
     sc50_ftctp  <- exp(lsc50_ftctp)
     kel_ftctp   <- exp(lkel_ftctp + etalkel_ftctp)

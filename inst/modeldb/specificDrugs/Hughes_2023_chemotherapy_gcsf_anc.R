@@ -263,11 +263,11 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     lkel <- fixed(log(5 / 50)); label("Chemotherapy K-PD elimination rate CLchemo/V (1/h)") # Table 2: CLchemo = 5 L/h fixed, V = 50 L fixed; Supplement 2 $DES DADT(1) = -CL*A(1)/V
     lvc <- fixed(log(50)); label("Volume V shared by the chemotherapy K-PD state and G-CSF central (L)") # Table 2: V = 50 L fixed; Supplement 2 $PK 'GCSF V fixed to same as chemo V'
     lka <- fixed(log(0.123)); label("G-CSF SC absorption rate, filgrastim (1/h)") # Table 2: kA = 0.123 h-1 fixed (Melhem 2018)
-    e_peg_ka <- fixed(log(0.1528455)); label("Log ratio of pegfilgrastim to filgrastim absorption rate (unitless)") # Supplement 2 $PK: KSC = 0.123 * (0.1528455 ** PEG); Table 2 rounds to 0.153
+    cov_peg_ka <- fixed(log(0.1528455)); label("Log ratio of pegfilgrastim to filgrastim absorption rate (unitless)") # Supplement 2 $PK: KSC = 0.123 * (0.1528455 ** PEG); Table 2 rounds to 0.153
     lcl <- fixed(log(13.3)); label("G-CSF clearance, filgrastim (L/h)") # Table 2: CLGCSF = 13.3 L/h fixed; Supplement 2 THETA(19) = 13.3 FIX
-    e_peg_cl <- fixed(log(0.258)); label("Log ratio of pegfilgrastim to filgrastim clearance (unitless)") # Table 2: CLGCSF = theta * 0.258^PEG
+    cov_peg_cl <- fixed(log(0.258)); label("Log ratio of pegfilgrastim to filgrastim clearance (unitless)") # Table 2: CLGCSF = theta * 0.258^PEG
     lfdepot <- fixed(log(1)); label("G-CSF SC bioavailability, filgrastim (fraction)") # Supplement 2 $PK: F7 = 0.646 ** PEG (filgrastim F = 1)
-    e_peg_fdepot <- fixed(log(0.646)); label("Log bioavailability of pegfilgrastim relative to filgrastim (unitless)") # Table 2: F = theta^PEG = 0.646
+    cov_peg_fdepot <- fixed(log(0.646)); label("Log bioavailability of pegfilgrastim relative to filgrastim (unitless)") # Table 2: F = theta^PEG = 0.646
 
     # Neutrophil PD
     lslope <- log(106.682); label("Linear chemotherapy kill coefficient SLOPE; L per normalized dose (L)") # Supplement 2 THETA(3) = 106.682; Table 2: SLOPE = 107 (RSE 2.8%)
@@ -277,26 +277,26 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     lstm2 <- log(0.701233); label("G-CSF stimulation of maturation ST2; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
 
     # Continuous covariate effects (power models)
-    e_age_slope <- 0.751727; label("Power exponent of AGE/57.2 on SLOPE (unitless)") # Supplement 2 THETA(27) = 0.751727; Table 2: Sage = 0.752 (RSE 11%)
-    e_age_stm1 <- 0.160139; label("Power exponent of AGE/57.2 on ST1 (unitless)") # Supplement 2 THETA(28) = 0.160139; Table 2: Page = 0.160 (RSE 17%)
-    e_alb_mtt <- 0.325695; label("Power exponent of ALB/4.1 g/dL on MTT (unitless)") # Supplement 2 THETA(29) = 0.325695; Table 2: Malb = 0.326 (RSE 6.0%)
+    cov_age_slope <- 0.751727; label("Power exponent of AGE/57.2 on SLOPE (unitless)") # Supplement 2 THETA(27) = 0.751727; Table 2: Sage = 0.752 (RSE 11%)
+    cov_age_stm1 <- 0.160139; label("Power exponent of AGE/57.2 on ST1 (unitless)") # Supplement 2 THETA(28) = 0.160139; Table 2: Page = 0.160 (RSE 17%)
+    cov_alb_mtt <- 0.325695; label("Power exponent of ALB/4.1 g/dL on MTT (unitless)") # Supplement 2 THETA(29) = 0.325695; Table 2: Malb = 0.326 (RSE 6.0%)
 
     # Regimen effects on SLOPE (multiplicative theta^indicator; Figure 2b)
-    e_trt_cyclophosphamide_doxorubicin_slope <- log(1.68205); label("Log SLOPE ratio, AC regimen (unitless)") # Supplement 2 THETA(6) = 1.68205 (AC)
-    e_trt_carboplatin_etoposide_slope <- log(1.43615); label("Log SLOPE ratio, carboplatin + etoposide (unitless)") # Supplement 2 THETA(7) = 1.43615
-    e_trt_carboplatin_paclitaxel_slope <- log(0.682858); label("Log SLOPE ratio, carboplatin + paclitaxel (unitless)") # Supplement 2 THETA(9) = 0.682858
-    e_trt_carboplatin_pemetrexed_slope <- log(1.41292); label("Log SLOPE ratio, carboplatin + pemetrexed (unitless)") # Supplement 2 THETA(10) = 1.41292
-    e_trt_cisplatin_pemetrexed_slope <- log(1.74323); label("Log SLOPE ratio, cisplatin + pemetrexed (unitless)") # Supplement 2 THETA(11) = 1.74323; Table 2 Sdrug upper bound 1.74
-    e_trt_cyclophosphamide_fluorouracil_methotrexate_slope <- log(0.392131); label("Log SLOPE ratio, CMF regimen (unitless)") # Supplement 2 THETA(12) = 0.392131
-    e_trt_docetaxel_slope <- log(0.26865); label("Log SLOPE ratio, docetaxel (unitless)") # Supplement 2 THETA(13) = 0.26865; Table 2 Sdrug lower bound 0.269
-    e_trt_gemcitabine_slope <- log(0.416426); label("Log SLOPE ratio, gemcitabine (unitless)") # Supplement 2 THETA(14) = 0.416426
-    e_trt_paclitaxel_slope <- log(0.416792); label("Log SLOPE ratio, paclitaxel (unitless)") # Supplement 2 THETA(16) = 0.416792
+    cov_trt_cyclophosphamide_doxorubicin_slope <- log(1.68205); label("Log SLOPE ratio, AC regimen (unitless)") # Supplement 2 THETA(6) = 1.68205 (AC)
+    cov_trt_carboplatin_etoposide_slope <- log(1.43615); label("Log SLOPE ratio, carboplatin + etoposide (unitless)") # Supplement 2 THETA(7) = 1.43615
+    cov_trt_carboplatin_paclitaxel_slope <- log(0.682858); label("Log SLOPE ratio, carboplatin + paclitaxel (unitless)") # Supplement 2 THETA(9) = 0.682858
+    cov_trt_carboplatin_pemetrexed_slope <- log(1.41292); label("Log SLOPE ratio, carboplatin + pemetrexed (unitless)") # Supplement 2 THETA(10) = 1.41292
+    cov_trt_cisplatin_pemetrexed_slope <- log(1.74323); label("Log SLOPE ratio, cisplatin + pemetrexed (unitless)") # Supplement 2 THETA(11) = 1.74323; Table 2 Sdrug upper bound 1.74
+    cov_trt_cyclophosphamide_fluorouracil_methotrexate_slope <- log(0.392131); label("Log SLOPE ratio, CMF regimen (unitless)") # Supplement 2 THETA(12) = 0.392131
+    cov_trt_docetaxel_slope <- log(0.26865); label("Log SLOPE ratio, docetaxel (unitless)") # Supplement 2 THETA(13) = 0.26865; Table 2 Sdrug lower bound 0.269
+    cov_trt_gemcitabine_slope <- log(0.416426); label("Log SLOPE ratio, gemcitabine (unitless)") # Supplement 2 THETA(14) = 0.416426
+    cov_trt_paclitaxel_slope <- log(0.416792); label("Log SLOPE ratio, paclitaxel (unitless)") # Supplement 2 THETA(16) = 0.416792
 
     # Regimen effects on MTT (multiplicative theta^indicator; Figure 2b)
-    e_trt_cyclophosphamide_doxorubicin_mtt <- log(0.457641); label("Log MTT ratio, AC regimen (unitless)") # Supplement 2 THETA(22) = 0.457641; Table 2 Mdrug lower bound 0.458
-    e_trt_carboplatin_pemetrexed_mtt <- log(1.71121); label("Log MTT ratio, carboplatin + pemetrexed (unitless)") # Supplement 2 THETA(23) = 1.71121
-    e_trt_cisplatin_pemetrexed_mtt <- log(1.88982); label("Log MTT ratio, cisplatin + pemetrexed (unitless)") # Supplement 2 THETA(24) = 1.88982; Table 2 Mdrug upper bound 1.89
-    e_trt_cyclophosphamide_fluorouracil_methotrexate_mtt <- log(1.5689); label("Log MTT ratio, CMF regimen (unitless)") # Supplement 2 THETA(25) = 1.5689
+    cov_trt_cyclophosphamide_doxorubicin_mtt <- log(0.457641); label("Log MTT ratio, AC regimen (unitless)") # Supplement 2 THETA(22) = 0.457641; Table 2 Mdrug lower bound 0.458
+    cov_trt_carboplatin_pemetrexed_mtt <- log(1.71121); label("Log MTT ratio, carboplatin + pemetrexed (unitless)") # Supplement 2 THETA(23) = 1.71121
+    cov_trt_cisplatin_pemetrexed_mtt <- log(1.88982); label("Log MTT ratio, cisplatin + pemetrexed (unitless)") # Supplement 2 THETA(24) = 1.88982; Table 2 Mdrug upper bound 1.89
+    cov_trt_cyclophosphamide_fluorouracil_methotrexate_mtt <- log(1.5689); label("Log MTT ratio, CMF regimen (unitless)") # Supplement 2 THETA(25) = 1.5689
 
     # IIV (exponential). Supplement 2 $OMEGA gives variances; Table 2 reports their square roots as %.
     etalslope ~ 0.608128 # Supplement 2 $OMEGA 1 = 0.608128; Table 2 omega SLOPE 78.0%
@@ -316,33 +316,33 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
 
     # Regimen multipliers (all indicators 0 = reference regimen group)
     drg_slope <- exp(
-      e_trt_cyclophosphamide_doxorubicin_slope * TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN +
-        e_trt_carboplatin_etoposide_slope * TRT_CARBOPLATIN_ETOPOSIDE +
-        e_trt_carboplatin_paclitaxel_slope * TRT_CARBOPLATIN_PACLITAXEL +
-        e_trt_carboplatin_pemetrexed_slope * TRT_CARBOPLATIN_PEMETREXED +
-        e_trt_cisplatin_pemetrexed_slope * TRT_CISPLATIN_PEMETREXED +
-        e_trt_cyclophosphamide_fluorouracil_methotrexate_slope * TRT_CYCLOPHOSPHAMIDE_FLUOROURACIL_METHOTREXATE +
-        e_trt_docetaxel_slope * TRT_DOCETAXEL +
-        e_trt_gemcitabine_slope * TRT_GEMCITABINE +
-        e_trt_paclitaxel_slope * TRT_PACLITAXEL
+      cov_trt_cyclophosphamide_doxorubicin_slope * TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN +
+        cov_trt_carboplatin_etoposide_slope * TRT_CARBOPLATIN_ETOPOSIDE +
+        cov_trt_carboplatin_paclitaxel_slope * TRT_CARBOPLATIN_PACLITAXEL +
+        cov_trt_carboplatin_pemetrexed_slope * TRT_CARBOPLATIN_PEMETREXED +
+        cov_trt_cisplatin_pemetrexed_slope * TRT_CISPLATIN_PEMETREXED +
+        cov_trt_cyclophosphamide_fluorouracil_methotrexate_slope * TRT_CYCLOPHOSPHAMIDE_FLUOROURACIL_METHOTREXATE +
+        cov_trt_docetaxel_slope * TRT_DOCETAXEL +
+        cov_trt_gemcitabine_slope * TRT_GEMCITABINE +
+        cov_trt_paclitaxel_slope * TRT_PACLITAXEL
     )
     drg_mtt <- exp(
-      e_trt_cyclophosphamide_doxorubicin_mtt * TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN +
-        e_trt_carboplatin_pemetrexed_mtt * TRT_CARBOPLATIN_PEMETREXED +
-        e_trt_cisplatin_pemetrexed_mtt * TRT_CISPLATIN_PEMETREXED +
-        e_trt_cyclophosphamide_fluorouracil_methotrexate_mtt * TRT_CYCLOPHOSPHAMIDE_FLUOROURACIL_METHOTREXATE
+      cov_trt_cyclophosphamide_doxorubicin_mtt * TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN +
+        cov_trt_carboplatin_pemetrexed_mtt * TRT_CARBOPLATIN_PEMETREXED +
+        cov_trt_cisplatin_pemetrexed_mtt * TRT_CISPLATIN_PEMETREXED +
+        cov_trt_cyclophosphamide_fluorouracil_methotrexate_mtt * TRT_CYCLOPHOSPHAMIDE_FLUOROURACIL_METHOTREXATE
     )
 
     # Individual parameters
     kel <- exp(lkel)
     vc <- exp(lvc)
-    ka <- exp(lka + e_peg_ka * FORM_GCSF_PEG)
-    cl <- exp(lcl + e_peg_cl * FORM_GCSF_PEG)
-    fdepot <- exp(lfdepot + e_peg_fdepot * FORM_GCSF_PEG)
-    slope <- exp(lslope + etalslope) * drg_slope * (AGE / 57.2)^e_age_slope
-    mtt <- exp(lmtt + etalmtt) * drg_mtt * (alb_gdl / 4.1)^e_alb_mtt
+    ka <- exp(lka + cov_peg_ka * FORM_GCSF_PEG)
+    cl <- exp(lcl + cov_peg_cl * FORM_GCSF_PEG)
+    fdepot <- exp(lfdepot + cov_peg_fdepot * FORM_GCSF_PEG)
+    slope <- exp(lslope + etalslope) * drg_slope * (AGE / 57.2)^cov_age_slope
+    mtt <- exp(lmtt + etalmtt) * drg_mtt * (alb_gdl / 4.1)^cov_alb_mtt
     gamma <- exp(lgamma)
-    stm1 <- exp(lstm1 + etalstm1) * (AGE / 57.2)^e_age_stm1
+    stm1 <- exp(lstm1 + etalstm1) * (AGE / 57.2)^cov_age_stm1
     stm2 <- exp(lstm2)
     circ0 <- circbl * exp(etalcirc0)
     ktr <- 4 / mtt

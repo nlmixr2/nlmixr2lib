@@ -11,7 +11,7 @@ description: 'Binary, time-varying indicator: `1` while the incubation buffer is
   of the experimental design the user supplies rather than hard-coding one paper''s
   uptake duration into the model.'
 reference_category: '`0` = no wash in progress. Structural rather than a coefficient
-  multiplier: it switches a rate term on and off, so it has no associated `e_<cov>_<param>`
+  multiplier: it switches a rate term on and off, so it has no associated `cov_<cov>_<param>`
   coefficient. Enters as `- WASH_ACTIVE * kwash * <medium state>`, where `kwash` is
   a fixed rate constant large enough to empty the state over the wash window.'
 source_aliases:

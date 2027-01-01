@@ -61,9 +61,9 @@ collects them in one place for review.
 | `lvc`     (central volume V1 at WT = 54 kg, HD)                   | `log(2.51)`   (V1 = 2.51 L)        | Table 4 row "theta_V1" (SE 0.0629)  |
 | `lvp`     (peripheral volume V2)                                  | `log(0.522)`  (V2 = 0.522 L)       | Table 4 row "theta_V2" (SE 0.0407)  |
 | `lrbase`  (baseline endogenous erythropoietin level k0)           | `log(0.167)`  (k0 = 0.167 ng/mL)   | Table 4 row "theta_k0" (SE 0.00629) |
-| `e_wt_cl` (linear-deviation coefficient of (WT - 54) on CL)        | 0.0195 (1/kg)                      | Table 4 row "theta_CL_WT" (SE 0.00246; 95% CI 0.0147-0.0243) |
-| `e_wt_vc` (linear-deviation coefficient of (WT - 54) on V1)        | 0.0163 (1/kg)                      | Table 4 row "theta_V1_WT" (SE 0.00214; 95% CI 0.0121-0.0205) |
-| `e_perit_dial_vc` (additive PD-modality fractional increment on V1) | 0.170                            | Table 4 row "theta_V1_DIA" (SE 0.0501; 95% CI 0.0718-0.268) |
+| `cov_wt_cl` (linear-deviation coefficient of (WT - 54) on CL)        | 0.0195 (1/kg)                      | Table 4 row "theta_CL_WT" (SE 0.00246; 95% CI 0.0147-0.0243) |
+| `cov_wt_vc` (linear-deviation coefficient of (WT - 54) on V1)        | 0.0163 (1/kg)                      | Table 4 row "theta_V1_WT" (SE 0.00214; 95% CI 0.0121-0.0205) |
+| `cov_perit_dial_vc` (additive PD-modality fractional increment on V1) | 0.170                            | Table 4 row "theta_V1_DIA" (SE 0.0501; 95% CI 0.0718-0.268) |
 | `etalcl`  variance                                                | 0.04156 = log(0.206^2 + 1)         | Table 4 row "omega_CL"  = 20.6 percent CV |
 | `etalq`   variance                                                | 0.56454 = log(0.871^2 + 1)         | Table 4 row "omega_Q"   = 87.1 percent CV |
 | `etalvc`  variance                                                | 0.04643 = log(0.218^2 + 1)         | Table 4 row "omega_V1"  = 21.8 percent CV |

@@ -70,8 +70,8 @@ The same information is available programmatically via
 | Two-compartment model, zero-order input into central | n/a | Results, 'Population pharmacokinetic model building' |
 | `TVCL = CL * CL_CRRT * CL_NOCRRT` | n/a | Results equation (TVCL) and the sentence after it |
 | `lcl` (CL) | 3.7 L/h | Table 4, 'Model mean' |
-| `e_rrt_crrt_status_cl` (CL_CRRT) | 0.6 | Table 4 |
-| `e_nocrrt_cl` (CL_NOCRRT) | 1.0 | Table 4 |
+| `cov_rrt_crrt_status_cl` (CL_CRRT) | 0.6 | Table 4 |
+| `cov_nocrrt_cl` (CL_NOCRRT) | 1.0 | Table 4 |
 | `lvc` (Vc) | 31.8 L | Table 4 |
 | `lvp` (Vp) | 57.1 L | Table 4 |
 | `lq` (Q) | 3.6 L/h | Table 4 |
@@ -90,8 +90,8 @@ th <- setNames(ini_df$est, ini_df$name)
 typ <- tibble(
   `CRRT` = c("No", "Yes"),
   `CL (L/h)` = c(
-    exp(th[["lcl"]]) * th[["e_nocrrt_cl"]],
-    exp(th[["lcl"]]) * th[["e_rrt_crrt_status_cl"]]
+    exp(th[["lcl"]]) * th[["cov_nocrrt_cl"]],
+    exp(th[["lcl"]]) * th[["cov_rrt_crrt_status_cl"]]
   ),
   `Vc + Vp (L)` = exp(th[["lvc"]]) + exp(th[["lvp"]])
 )

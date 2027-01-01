@@ -164,7 +164,7 @@ Nguyen_2021_imipenem <- function() {
 
     # ===== Covariate effect -- Nguyen 2021 Results 3.3:
     #   CL_i = 7.88 * (CLCR_i/75.54)^0.532 * exp(eta_CL)
-    e_crcl_cl <- 0.532; label("Power exponent on (CRCL/75.54) for CL (unitless)") # Nguyen 2021 Table 2: beta CLCRCG on CL = 0.532 (RSE 27.2%)
+    cov_crcl_cl <- 0.532; label("Power exponent on (CRCL/75.54) for CL (unitless)") # Nguyen 2021 Table 2: beta CLCRCG on CL = 0.532 (RSE 27.2%)
 
     # ===== Inter-individual variability =====
     # Nguyen 2021 Methods 2.3 defines omega_P as 'the standard deviation of
@@ -180,7 +180,7 @@ Nguyen_2021_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (CRCL / 75.54)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 75.54)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # ----- Micro-constants -----

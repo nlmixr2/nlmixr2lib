@@ -167,8 +167,8 @@ Wang_2020_sirolimus <- function() {
     lcl <- log(6.48); label("Apparent oral clearance CL/F at 70 kg (L/h)")  # Table 3 CL/F = 6.48 L/h, SE 33.2%; Eq. 7
     lvc <- log(124); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 3 V/F = 124 L, SE 69.8%; Eq. 8
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 3, index 0.75 for CL/F; Eq. 7
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 3, index 1 for V/F; Eq. 8
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 3, index 0.75 for CL/F; Eq. 7
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 3, index 1 for V/F; Eq. 8
 
     # Table 3 omega rows are read as SDs of eta and squared here. The SD
     # reading reproduces the probability-of-target curves of Figures 2-3; the
@@ -184,8 +184,8 @@ Wang_2020_sirolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

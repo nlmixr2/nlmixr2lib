@@ -59,8 +59,8 @@ place for review.
 | `lvc` (V1_TV)               | 9.59 L               | Table 2, row "V1 TV"                           |
 | `lq`  (Q_TV)                | 2.20 L/h             | Table 2, row "Q TV"                            |
 | `lvp` (V2_TV)               | 8.89 L               | Table 2, row "V2 TV"                           |
-| `e_wt_cl_q`                 | 0.75 (fixed)         | Table 2, row "WT effect on CL and Q (fixed)"   |
-| `e_wt_vc_vp`                | 1.00 (fixed)         | Table 2, row "WT effect on V1 and V2 (fixed)"  |
+| `cov_wt_cl_q`                 | 0.75 (fixed)         | Table 2, row "WT effect on CL and Q (fixed)"   |
+| `cov_wt_vc_vp`                | 1.00 (fixed)         | Table 2, row "WT effect on V1 and V2 (fixed)"  |
 | `etalcl` (omega^2_CL)       | 0.0572               | Table 2, row "omega^2 CL"                      |
 | `powSd` (sqrt(Sigma_pois))  | sqrt(3.66) = 1.913   | Table 2, row "Sigma poisson" (variance scale)  |
 | Reference weight (70 kg)    | 70 kg                | Methods (Equation 3 footnote: "the standard adult weight of 70 kg was used as WTref") |
@@ -397,8 +397,8 @@ tibble::tribble(
   those etas from this packaged structure alone; the source data
   cannot support them.
 - **Allometric exponents fixed (not estimated).** Both WT effects are
-  marked `fixed` in Table 2. The packaged model wraps `e_wt_cl_q` and
-  `e_wt_vc_vp` in `fixed()` so this provenance is preserved; the
+  marked `fixed` in Table 2. The packaged model wraps `cov_wt_cl_q` and
+  `cov_wt_vc_vp` in `fixed()` so this provenance is preserved; the
   values 0.75 and 1.00 reflect the physiology-based defaults the
   authors chose, not empirical estimates from this dataset.
 - **Below-LLOQ handling not propagated to simulation.** The original

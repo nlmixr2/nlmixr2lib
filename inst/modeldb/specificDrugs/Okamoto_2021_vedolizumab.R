@@ -117,17 +117,17 @@ Okamoto_2021_vedolizumab <- function() {
     lkm <- log(0.851); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 0.851 ug/mL (0.641, 1.150)
 
     # Covariate effects on CLL and Vc (Table 2).
-    e_wt_cl <- 0.472; label("Weight exponent on CLL; reference 70 kg (unitless)") # Table 2: CLL ~ WT = 0.472 (0.400, 0.533)
-    e_alb_cl <- -1.19; label("Albumin exponent on CLL; reference 4 g/dL = 40 g/L (unitless)") # Table 2: CLL ~ albumin = -1.19 (-1.27, -1.11)
-    e_ada_titer_cl <- 0.0713; label("AVA-titer power exponent on CLL for AVA-positive records, (ADA_TITER/250)^e (unitless)") # Table 2: CLL ~ AVA+ = 0.0713 (0.0404, 0.1020)
-    e_race_asian_cl <- 1.10; label("Asian-race multiplier on CLL, CLL * e^RACE_ASIAN (unitless)") # Table 2: CLL ~ race: Asian = 1.10 (1.06, 1.14)
-    e_ibd_cd_cl <- 0.990; label("Crohn's-disease multiplier on CLL, CLL * e^IBD_CD (unitless)") # Table 2: CLL ~ diagnosis: CD = 0.990 (0.960, 1.020)
-    e_wt_vc <- 0.466; label("Weight exponent on Vc; reference 70 kg (unitless)") # Table 2: Vc ~ WT = 0.466 (0.424, 0.509)
+    cov_wt_cl <- 0.472; label("Weight exponent on CLL; reference 70 kg (unitless)") # Table 2: CLL ~ WT = 0.472 (0.400, 0.533)
+    cov_alb_cl <- -1.19; label("Albumin exponent on CLL; reference 4 g/dL = 40 g/L (unitless)") # Table 2: CLL ~ albumin = -1.19 (-1.27, -1.11)
+    cov_ada_titer_cl <- 0.0713; label("AVA-titer power exponent on CLL for AVA-positive records, (ADA_TITER/250)^e (unitless)") # Table 2: CLL ~ AVA+ = 0.0713 (0.0404, 0.1020)
+    cov_race_asian_cl <- 1.10; label("Asian-race multiplier on CLL, CLL * e^RACE_ASIAN (unitless)") # Table 2: CLL ~ race: Asian = 1.10 (1.06, 1.14)
+    cov_ibd_cd_cl <- 0.990; label("Crohn's-disease multiplier on CLL, CLL * e^IBD_CD (unitless)") # Table 2: CLL ~ diagnosis: CD = 0.990 (0.960, 1.020)
+    cov_wt_vc <- 0.466; label("Weight exponent on Vc; reference 70 kg (unitless)") # Table 2: Vc ~ WT = 0.466 (0.424, 0.509)
 
     # Fixed allometric exponents (Table 2 'Fixed').
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 2: Vp ~ WT = 1.00 Fixed
-    e_wt_vmax <- fixed(0.75); label("Allometric exponent of WT on Vmax (unitless)") # Table 2: Vmax ~ WT = 0.750 Fixed
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)") # Table 2: Q ~ WT = 0.750 Fixed
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 2: Vp ~ WT = 1.00 Fixed
+    cov_wt_vmax <- fixed(0.75); label("Allometric exponent of WT on Vmax (unitless)") # Table 2: Vmax ~ WT = 0.750 Fixed
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)") # Table 2: Q ~ WT = 0.750 Fixed
 
     # Interindividual variability -- Table 2, full block on CLL, Vc, Vp.
     # Table 2 reports %CV; the residual row shows the paper's convention
@@ -193,16 +193,16 @@ Okamoto_2021_vedolizumab <- function() {
     # AVA-positive records sharing the IIV, IOV and the WT / albumin / race /
     # diagnosis effects (Table 2 footnote a). Albumin reference 4 g/dL = 40 g/L.
     cl_typ <- (1 - ada_pos) * exp(lcl) +
-      ada_pos * exp(lcl_ada_pos) * (ada_titer_use / 250)^e_ada_titer_cl
+      ada_pos * exp(lcl_ada_pos) * (ada_titer_use / 250)^cov_ada_titer_cl
     cl <- cl_typ * exp(etalcl + iov_cl) *
-      (WT / 70)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      e_race_asian_cl^RACE_ASIAN *
-      e_ibd_cd_cl^IBD_CD
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vmax <- exp(lvmax) * (WT / 70)^e_wt_vmax
+      (WT / 70)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      cov_race_asian_cl^RACE_ASIAN *
+      cov_ibd_cd_cl^IBD_CD
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vmax <- exp(lvmax) * (WT / 70)^cov_wt_vmax
     km <- exp(lkm)
 
     # 3. Micro-constants.

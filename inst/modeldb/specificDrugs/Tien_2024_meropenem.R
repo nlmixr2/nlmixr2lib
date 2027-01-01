@@ -163,11 +163,11 @@ Tien_2024_meropenem <- function() {
     label("Log fraction remaining at bottle preparation, log(C/C0) at t = 0 (unitless)") # S3 File fit3 '(Intercept) -0.0002568'; Table 2 mu -0.0003
     kdeg <- 0.0086083
     label("Degradation rate constant of meropenem in the infusion solution at 25 degC, 1 g/48 mL (1/h)") # S3 File fit3 'time -0.0086083'; Table 2 beta0 0.0086
-    e_infusion_temp_30c_kdeg <- 0.0044789
+    cov_infusion_temp_30c_kdeg <- 0.0044789
     label("Additive increase in kdeg at 30 vs 25 degC (1/h)") # S3 File fit3 'time:temp30 degC -0.0044789'; Table 2 beta1 30 degC 0.0045
-    e_infusion_temp_37c_kdeg <- 0.0185050
+    cov_infusion_temp_37c_kdeg <- 0.0185050
     label("Additive increase in kdeg at 37 vs 25 degC (1/h)") # S3 File fit3 'time:temp37 degC -0.0185050'; Table 2 beta1 37 degC 0.0185
-    e_form_meropenem_soln2g48ml_kdeg <- 0.0041512
+    cov_form_meropenem_soln2g48ml_kdeg <- 0.0041512
     label("Additive increase in kdeg for 2 g/48 mL vs 1 g/48 mL (1/h)") # S3 File fit3 'time:conc2g/48mL -0.0041512'; Table 2 beta2 0.0042
 
     # Ehmann 2019 two-compartment ICU model as recoded in S4 File
@@ -180,13 +180,13 @@ Tien_2024_meropenem <- function() {
     label("Intercompartmental clearance (L/h)") # S4 File tvQ = 28.4 (RSE 16.1%)
     lvp <- log(16.1)
     label("Peripheral volume at albumin 2.8 g/dL (L)") # S4 File tvVp = 16.1 (RSE 7.4%)
-    e_crcl_cl <- 0.00977
+    cov_crcl_cl <- 0.00977
     label("Fractional change in CL per mL/min of CRCL from 80.8 mL/min (1/(mL/min))") # S4 File CLCR_CL = 0.00977 (RSE 9.2%)
     lcrcl_hinge <- log(154)
     label("CRCL above which CL no longer rises (mL/min)") # S4 File CLCR_INF = 154 (RSE 6.9%)
-    e_wt_vc <- 0.945
+    cov_wt_vc <- 0.945
     label("Power exponent of (WT/70) on Vc (unitless)") # S4 File WT_Vc = 0.945 (RSE 16.6%)
-    e_alb_vp <- -0.202
+    cov_alb_vp <- -0.202
     label("Fractional change in Vp per g/dL of albumin from 2.8 g/dL (1/(g/dL))") # S4 File ALB_Vp = -0.202 (RSE 36.6%)
 
     # In-vitro random intercept and slope per bottle series (S3 File fit3
@@ -213,9 +213,9 @@ Tien_2024_meropenem <- function() {
   model({
     # Degradation rate constant of the hung bottle (Eq. 1; Table 2)
     kdeg_container <- kdeg +
-      e_infusion_temp_30c_kdeg * INFUSION_TEMP_30C +
-      e_infusion_temp_37c_kdeg * INFUSION_TEMP_37C +
-      e_form_meropenem_soln2g48ml_kdeg * FORM_MEROPENEM_SOLN2G48ML +
+      cov_infusion_temp_30c_kdeg * INFUSION_TEMP_30C +
+      cov_infusion_temp_37c_kdeg * INFUSION_TEMP_37C +
+      cov_form_meropenem_soln2g48ml_kdeg * FORM_MEROPENEM_SOLN2G48ML +
       etakdeg
     log_intercept_container <- infusion_log_intercept + etainfusion_log_intercept
 
@@ -234,10 +234,10 @@ Tien_2024_meropenem <- function() {
     # its value at the hinge.
     crcl_hinge <- exp(lcrcl_hinge)
     cl_iiv <- exp(lcl + etalcl)
-    cl <- cl_iiv * exp(etaiov_cl_1) * (1 + e_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- cl_iiv * exp(etaiov_cl_1) * (1 + cov_crcl_cl * (min(CRCL, crcl_hinge) - 80.8))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (1 + e_alb_vp * (ALB / 10 - 2.8))
+    vp <- exp(lvp + etalvp) * (1 + cov_alb_vp * (ALB / 10 - 2.8))
 
     kel <- cl / vc
     k12 <- q / vc

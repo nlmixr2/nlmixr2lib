@@ -109,18 +109,18 @@ Tables S7/S8.
 | `lcl` (CL, France) | 480.899 mL/kg/h | SD2 `fixef(tvCl(freeze))`; Table 4, S7 (481) |
 | `lq` (CL2) | 125.961 mL/kg/h | SD2 `fixef(tvCl2(freeze))`; Table 4 (126) |
 | `lq2` (CL3) | 24.982 mL/kg/h | SD2 `fixef(tvCl3(freeze))`; Table 4 (25.0) |
-| `e_study_sweden_iv_cl` | -0.683254 | Table 4 `dCldSource_of_data1`; S7 `dCldNationcode1` |
-| `e_study_usa1_cl` | -0.125766 | Table 4 `dCldSource_of_data2`; S7 `dCldNationcode2` |
-| `e_study_usa2_cl` | -0.136097 | Table 4 `dCldSource_of_data3`; S7 `dCldNationcode4` |
-| `e_study_japan_cl` | -0.156692 | SD2 `fixef(dCldNationcode3)`; S7 (-0.1567) |
-| `e_study_sweden_im_cl` | -0.314631 | SD2 `fixef(dCldNationcode11)`; S7 (-0.3146) |
+| `cov_study_sweden_iv_cl` | -0.683254 | Table 4 `dCldSource_of_data1`; S7 `dCldNationcode1` |
+| `cov_study_usa1_cl` | -0.125766 | Table 4 `dCldSource_of_data2`; S7 `dCldNationcode2` |
+| `cov_study_usa2_cl` | -0.136097 | Table 4 `dCldSource_of_data3`; S7 `dCldNationcode4` |
+| `cov_study_japan_cl` | -0.156692 | SD2 `fixef(dCldNationcode3)`; S7 (-0.1567) |
+| `cov_study_sweden_im_cl` | -0.314631 | SD2 `fixef(dCldNationcode11)`; S7 (-0.3146) |
 | `lka_im_na`, `lka2_im_na` | 1.02419, 0.248124 /h | SD2 `tvKa1PeniNa`, `tvKa2PeniNa`; Table 6, S7 |
 | `ltlag_im_na` | 0.470980 h | SD2 `tvtlagPeni`; Table 6, S7 (0.471) |
 | `lfdepot_im_na` | 0.891329 | SD2 `tvFPeniNa`; Table 6, S7 (89.1%) |
 | `lka_proc` | 0.0465948 /h | SD2 `tvKaPROC`; S7 (0.0466) |
-| `e_study_*_ka_proc` | 0.03901, -2.37156, -0.00427 | SD2 `dKadNationcode11/2/3`; S7 |
+| `cov_study_*_ka_proc` | 0.03901, -2.37156, -0.00427 | SD2 `dKadNationcode11/2/3`; S7 |
 | `logitfdepot_proc` | 7.83103 | SD2 `tvFPROC`; S7 (7.8310) |
-| `e_study_*_fdepot_proc` | -0.00178, 0.05172, 0.42268 | SD2 `dFNationcode11/2/3`; S7 |
+| `cov_study_*_fdepot_proc` | -0.00178, 0.05172, 0.42268 | SD2 `dFNationcode11/2/3`; S7 |
 | `lka_duplo_pro`, `logitfdepot_duplo_pro` | 0.0827110 /h, 1.53153 | SD2 `tvKaBenza1`, `tvFBenza1`; Table 6, S7 |
 | `lka_duplo_benza`, `logitfdepot_duplo_benza` | 0.00935420 /h, 10.9422 | SD2 `tvKaBenza2`, `tvFBenza2`; Table 6, S7 |
 | `lka_peneth1/2/3` | 0.0350071, 0.0223224, 0.0151705 /h | SD2 `tvKaPenethamate1/2/3`; S7 |
@@ -168,11 +168,11 @@ slopes <- sort(Re(polyroot(c(-a0, a1, -a2, 1))), decreasing = TRUE)
 secondary <- tibble::tribble(
   ~parameter,          ~simulated,             ~published,
   "CL France",         cl,                     481,
-  "CL Sweden IV",      cl * exp(g("e_study_sweden_iv_cl")),  243,
-  "CL Sweden IM",      cl * exp(g("e_study_sweden_im_cl")),  351,
-  "CL USA1",           cl * exp(g("e_study_usa1_cl")),       424,
-  "CL USA2",           cl * exp(g("e_study_usa2_cl")),       420,
-  "CL Japan",          cl * exp(g("e_study_japan_cl")),      411,
+  "CL Sweden IV",      cl * exp(g("cov_study_sweden_iv_cl")),  243,
+  "CL Sweden IM",      cl * exp(g("cov_study_sweden_im_cl")),  351,
+  "CL USA1",           cl * exp(g("cov_study_usa1_cl")),       424,
+  "CL USA2",           cl * exp(g("cov_study_usa2_cl")),       420,
+  "CL Japan",          cl * exp(g("cov_study_japan_cl")),      411,
   "tvKe",              kel,                    4.53,
   "tvK12",             k12,                    1.19,
   "tvK13",             k13,                    0.235,
@@ -192,13 +192,13 @@ secondary <- tibble::tribble(
   "Tlag BP-Na",        exp(g("ltlag_im_na")),     0.471,
   "F BP-Na (%)",       100 * exp(g("lfdepot_im_na")), 89.1,
   "MAT procaine France", 1 / exp(g("lka_proc")),  21.46,
-  "MAT procaine Sweden", 1 / (exp(g("lka_proc")) * exp(g("e_study_sweden_im_ka_proc"))), 20.64,
-  "MAT procaine USA1",   1 / (exp(g("lka_proc")) * exp(g("e_study_usa1_ka_proc"))),      230,
-  "MAT procaine Japan",  1 / (exp(g("lka_proc")) * exp(g("e_study_japan_ka_proc"))),     21.55,
+  "MAT procaine Sweden", 1 / (exp(g("lka_proc")) * exp(g("cov_study_sweden_im_ka_proc"))), 20.64,
+  "MAT procaine USA1",   1 / (exp(g("lka_proc")) * exp(g("cov_study_usa1_ka_proc"))),      230,
+  "MAT procaine Japan",  1 / (exp(g("lka_proc")) * exp(g("cov_study_japan_ka_proc"))),     21.55,
   "F procaine France (%)", 100 * ilogit(g("logitfdepot_proc")),  99.960,
-  "F procaine Sweden (%)", 100 * ilogit(g("logitfdepot_proc") * exp(g("e_study_sweden_im_fdepot_proc"))), 99.960,
-  "F procaine USA1 (%)",   100 * ilogit(g("logitfdepot_proc") * exp(g("e_study_usa1_fdepot_proc"))),      99.974,
-  "F procaine Japan (%)",  100 * ilogit(g("logitfdepot_proc") * exp(g("e_study_japan_fdepot_proc"))),     99.999,
+  "F procaine Sweden (%)", 100 * ilogit(g("logitfdepot_proc") * exp(g("cov_study_sweden_im_fdepot_proc"))), 99.960,
+  "F procaine USA1 (%)",   100 * ilogit(g("logitfdepot_proc") * exp(g("cov_study_usa1_fdepot_proc"))),      99.974,
+  "F procaine Japan (%)",  100 * ilogit(g("logitfdepot_proc") * exp(g("cov_study_japan_fdepot_proc"))),     99.999,
   "MAT Duplo procaine",  1 / exp(g("lka_duplo_pro")),   12.1,
   "F Duplo procaine (%)", 100 * ilogit(g("logitfdepot_duplo_pro")),   82.2,
   "MAT Duplo benzathine", 1 / exp(g("lka_duplo_benza")), 107,
@@ -823,9 +823,9 @@ nca_wide <- as.data.frame(nca_res) |>
 # Mass-balance gate: for an IV bolus, AUCinf must equal Dose / CL exactly, and the
 # PKNCA-derived clearance must recover the model's own dataset-specific CL.
 model_cl <- c(France = cl,
-              Sweden = cl * exp(g("e_study_sweden_iv_cl")),
-              USA1   = cl * exp(g("e_study_usa1_cl")),
-              USA2   = cl * exp(g("e_study_usa2_cl")))
+              Sweden = cl * exp(g("cov_study_sweden_iv_cl")),
+              USA1   = cl * exp(g("cov_study_usa1_cl")),
+              USA2   = cl * exp(g("cov_study_usa2_cl")))
 nca_wide$cl_model <- model_cl[as.character(nca_wide$arm)]
 stopifnot(all(abs(100 * (nca_wide$cl.obs - nca_wide$cl_model) / nca_wide$cl_model) < 1))
 stopifnot(all(abs(100 * (nca_wide$aucinf.obs - DOSE / nca_wide$cl_model) /

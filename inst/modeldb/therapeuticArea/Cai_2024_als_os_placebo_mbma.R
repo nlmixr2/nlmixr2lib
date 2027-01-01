@@ -117,9 +117,9 @@ Cai_2024_als_os_placebo_mbma <- function() {
 
     # Proportional-hazards covariate model (main-text Equation 1;
     # Additional file 1 Equations 10 and 13).
-    e_t_sympt_als_haz <- 0.0317
+    cov_t_sympt_als_haz <- 0.0317
     label("Log hazard ratio per month of symptom duration above 17.8 months (1/month)") # Table 2 'theta Duration' = 0.0317 (RSE 28.3%); Equation 1
-    e_conmed_riluzole_pct_haz <- -0.228
+    cov_conmed_riluzole_pct_haz <- -0.228
     label("Log hazard ratio for an arm fully on riluzole vs none; applied to the riluzole fraction (unitless)") # Table 2 'theta Riluzole' = -0.228 (RSE 57.5%); Equation 1
 
     # Between-STUDY random effects, exponential (Additional file 1 Equation
@@ -139,8 +139,8 @@ Cai_2024_als_os_placebo_mbma <- function() {
 
     # Main-text Equation 1: hazard multiplier. RILUZOLE is a proportion.
     hr_cov <- exp(
-      e_t_sympt_als_haz * (T_SYMPT_ALS - 17.8) +
-        e_conmed_riluzole_pct_haz * CONMED_RILUZOLE_PCT / 100
+      cov_t_sympt_als_haz * (T_SYMPT_ALS - 17.8) +
+        cov_conmed_riluzole_pct_haz * CONMED_RILUZOLE_PCT / 100
     )
 
     # Additional file 1 Equation 1: S(t) = exp(-integral of h). The

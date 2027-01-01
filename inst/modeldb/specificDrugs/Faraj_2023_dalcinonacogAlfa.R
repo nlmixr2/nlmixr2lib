@@ -66,8 +66,8 @@ Faraj_2023_dalcinonacogAlfa <- function() {
 
     # Allometric exponents fixed at 0.75 (clearances) and 1 (volumes)
     # (Faraj 2023 Methods 'Model Building'; supplement NONMEM $PK).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Faraj 2023 Methods: fixed exponent 0.75 for clearance terms
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Faraj 2023 Methods: fixed exponent 1 for volume terms
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Faraj 2023 Methods: fixed exponent 0.75 for clearance terms
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Faraj 2023 Methods: fixed exponent 1 for volume terms
 
     # Inter-individual variability, reported as %CV (Faraj 2023 Table 1
     # footnote a) and converted to log-normal variances with
@@ -76,18 +76,18 @@ Faraj_2023_dalcinonacogAlfa <- function() {
     etalrbase ~ 0.32526 # Faraj 2023 Table 1: IIV BASE = 62% CV (RSE 40%) -> log(1 + 0.62^2)
     etalka ~ 0.16252 # Faraj 2023 Table 1: IIV ka = 42% CV (RSE 55%) -> log(1 + 0.42^2)
 
-    # Residual error: NONMEM Y = IPRED*EXP(EPS(1)) (supplement $ERROR), reported
-    # as a 26% proportional residual error.
-    propSd <- 0.26; label("Proportional residual error (fraction)") # Faraj 2023 Table 1: proportional error = 26% (RSE 6.6%)
+    # Residual error: NONMEM Y = IPRED*EXP(EPS(1)) (supplement $ERROR), a
+    # log-normal residual, reported as a 26% proportional residual error.
+    expSd <- 0.26; label("Residual SD on the log scale (unitless)")  # Faraj 2023 Table 1: proportional error = 26% (RSE 6.6%)
   })
 
   model({
     # Individual parameters (supplement NONMEM $PK). IIV on CL, BASE and ka
     # only; Vc, Q and Vp carry no random effect.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     rbase <- exp(lrbase + etalrbase)
 
@@ -106,6 +106,6 @@ Faraj_2023_dalcinonacogAlfa <- function() {
     # concentration (Faraj 2023 Methods IPRED equation; supplement $ERROR
     # IPRED = BASE + A(2)/S2).
     Cc <- rbase + central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

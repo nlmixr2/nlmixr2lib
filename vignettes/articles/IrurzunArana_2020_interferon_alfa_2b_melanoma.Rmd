@@ -83,7 +83,7 @@ collects them. CV% values are converted to log-normal variances with
 | LDH + OS | `lkkill` (kkill_max) | log(0.0077) 1/week | Table 3, LDH |
 | LDH + OS | `lkout` (kout) | log(0.321) 1/week | Table 3, LDH |
 | LDH + OS | `lhaz_base_os` (lambda) | log(0.00181) 1/week | Table 3, OS model |
-| LDH + OS | `e_ldhrel_os` (beta) | 1.1 | Table 3, OS model; Equation 17 |
+| LDH + OS | `cov_ldhrel_os` (beta) | 1.1 | Table 3, OS model; Equation 17 |
 | LDH + OS | `etalmtt`, `etalrbase`, `etalp`, `etalkkill` | 59.8, 31.3, 58, 34 CV% | Table 3, LDH |
 | LDH + OS | `propSd` | 0.0521 | Table 3, LDH; Methods (proportional error on log data) |
 | MIA | `lmtt`, `la50` (fixed), `lrbase`, `lp`, `lkkill`, `lkout` | 33.1, 25.2, 7.53, 0.0028, 0.0058, 0.369 | Table 3, MIA |

@@ -189,11 +189,11 @@ Gastine_2019_micafungin <- function() {
     lvp <- log(13.8)
     label("Peripheral volume (L)") # Table 2: Peripheral volume of distribution 13.8 L (RSE 15.7%)
 
-    e_sofa_cl <- -0.024
+    cov_sofa_cl <- -0.024
     label("Linear fractional change in CL per SOFA point above 12 (unitless)") # Results 'Population pharmacokinetic modelling': linear decrease in clearance with a factor of 0.024 per score point
-    e_sofa_vc <- -0.308
+    cov_sofa_vc <- -0.308
     label("Fractional change in Vc when SOFA > 10 (unitless)") # Results: 30.8% lower central volume of distribution with a SOFA > 10
-    e_tbili_cl <- -0.211
+    cov_tbili_cl <- -0.211
     label("Fractional change in CL when bilirubin > 4 mg/dL (unitless)") # Results: 21.1% lower clearance with bilirubin > 4 mg/dl
 
     # IIV: Table 2 reports each as a percentage. The paper states no CV
@@ -216,8 +216,8 @@ Gastine_2019_micafungin <- function() {
     sofa_high <- 0
     if (SOFA > 10) sofa_high <- 1
 
-    cl <- exp(lcl + etalcl) * (1 + e_sofa_cl * (SOFA - 12)) * (1 + e_tbili_cl * bili_high)
-    vc <- exp(lvc + etalvc) * (1 + e_sofa_vc * sofa_high)
+    cl <- exp(lcl + etalcl) * (1 + cov_sofa_cl * (SOFA - 12)) * (1 + cov_tbili_cl * bili_high)
+    vc <- exp(lvc + etalvc) * (1 + cov_sofa_vc * sofa_high)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

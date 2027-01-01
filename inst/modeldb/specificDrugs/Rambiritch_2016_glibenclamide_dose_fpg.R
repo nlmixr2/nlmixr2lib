@@ -47,7 +47,7 @@ Rambiritch_2016_glibenclamide_dose_fpg <- function() {
     etalemax ~ 0.2369742 # Rambiritch 2016 Table 1: BSV Emax 48.68% CV -> 0.4868^2
     etaled50 ~ 1e-08 # Rambiritch 2016 Table 1: BSV ED50 0.01% CV -> 0.0001^2 (effectively zero)
 
-    propSd <- 0.15; label("Proportional residual error on fasting blood glucose (fraction)") # Rambiritch 2016 Table 1: residual variance 0.02 (15% CV); sqrt(0.02) = 0.141 agrees with the printed CV to rounding of the variance
+    expSd <- 0.15; label("Residual SD on the log scale, fasting blood glucose (unitless)") # Rambiritch 2016 Table 1: residual variance 0.02 (15% CV); sqrt(0.02) = 0.141 agrees with the printed CV to rounding of the variance
   })
 
   model({
@@ -59,7 +59,7 @@ Rambiritch_2016_glibenclamide_dose_fpg <- function() {
     fpg <- e0 * (1 - DOSE * emax / (DOSE + ed50))
 
     # Glucose was log-transformed and fitted with an additive log-scale error;
-    # Equation 7 prints the equivalent proportional form Cij = C*ij (1 + eps_ij).
-    fpg ~ prop(propSd)
+    # Equation 7 also writes it as Cij = C*ij (1 + eps_ij).
+    fpg ~ lnorm(expSd)
   })
 }

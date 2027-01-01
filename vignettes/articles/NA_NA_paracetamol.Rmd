@@ -340,7 +340,7 @@ DDMODEL00000228 to reproduce the self-consistency overlay directly.
   `peripheral1_glu`, `effect_glu_prod`, `effect_ins`, `jejunum_glu`,
   `ileum_glu`, `cumloss_apap`, `glp1`, `gip`) that are not in the
   canonical compartment-name register
-  (`inst/references/compartment-names.md`).
+  (`data-raw/registers/compartments/`).
   The model's mechanism (a paracetamol probe co-administered with a
   glucose load and resulting incretin response) is genuinely
   multi-substance and does not fit the single-substance canonical

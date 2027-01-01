@@ -49,7 +49,7 @@ Tseng_2026_vancomycin <- function() {
   covariateData <- list()
 
   # The twelve screened-but-not-retained covariates, for those concepts that
-  # already have a canonical column in inst/references/covariate-columns.md.
+  # already have a canonical column in data-raw/registers/covariates/.
   # These are documentation only -- none is referenced in model(). The
   # remaining screened concepts (CSF white blood cell count, CSF glucose, the
   # CSF cell index, external-ventricular-drain output volume, CSF culture
@@ -161,7 +161,7 @@ Tseng_2026_vancomycin <- function() {
 
     # NO COVARIATE EFFECTS. Twelve covariates were screened and none reached
     # the forward-addition criterion of a 3.84-point OFV drop (Results, PopPK
-    # Modeling). Accordingly there is no e_<cov>_<param> term in this model.
+    # Modeling). Accordingly there is no cov_<cov>_<param> term in this model.
 
     # INTERINDIVIDUAL VARIABILITY -- Tseng 2026 Table 5, Final Model, the two
     # 'omega' rows. Only CL and CL2 carry a random effect: Results, PopPK
