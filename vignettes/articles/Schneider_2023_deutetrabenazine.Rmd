@@ -64,7 +64,7 @@ times and at 0.33-24 h after dosing, each time matched with a plasma sample.
 
 | Item | Value | Source location |
 |---|---|---|
-| `e_on_treatment_e0` (treatment-specific intercept) | 0.51 ms (Results: 0.5 ms, not significant) | Results, C-QTc paragraph; Figure 5 caption equation |
+| `cov_on_treatment_e0` (treatment-specific intercept) | 0.51 ms (Results: 0.5 ms, not significant) | Results, C-QTc paragraph; Figure 5 caption equation |
 | `slope_deut_alpha_htbz` | 0.00066 ms per ng/mL (6.6E-7 ms per pg/mL; Results 0.0007, 90% CI -0.06943 to 0.07075) | Figure 5 caption equation; Results |
 | `slope_deut_beta_htbz` | 0.04 ms per ng/mL (0.00004 ms per pg/mL; 90% CI -0.018 to 0.098) | Results; Figure 5 caption equation |
 | Random-effect and residual variances | not reported, so `addSd` is `fixed(0)` and no eta is declared | Methods (random intercept and slopes per subject) |

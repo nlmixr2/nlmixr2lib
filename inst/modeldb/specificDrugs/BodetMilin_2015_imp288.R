@@ -95,7 +95,7 @@ BodetMilin_2015_imp288 <- function() {
     # peripheral-to-central constant (as in Table 4).
     lcl <- log(1.42)
     label("IMP288 clearance at a molar ratio of 1, AS (L/h)") # Table 5 'AS' Estimation = 1.42 (SD 0.07); clearance = AS * MR^BS
-    e_pretarget_molar_ratio_cl <- 0.182
+    cov_pretarget_molar_ratio_cl <- 0.182
     label("Power exponent of the molar ratio on clearance, BS (unitless)") # Table 5 'BS' Estimation = 0.182 (SD 0.012)
     lk12 <- log(0.019)
     label("Central-to-peripheral rate constant (1/h)") # Table 5 'k1,2' Estimation = 0.019 (SD 0.002)
@@ -112,7 +112,7 @@ BodetMilin_2015_imp288 <- function() {
   model({
     # Vc = volume/m^2 * BSA; clearance = AS * MR^BS; kel = clearance / Vc (Table 5 footnote a).
     vc <- exp(lvc) * BSA
-    cl <- exp(lcl) * PRETARGET_MOLAR_RATIO^e_pretarget_molar_ratio_cl
+    cl <- exp(lcl) * PRETARGET_MOLAR_RATIO^cov_pretarget_molar_ratio_cl
     kel <- cl / vc
     k12 <- exp(lk12)
     k21 <- exp(lk21)

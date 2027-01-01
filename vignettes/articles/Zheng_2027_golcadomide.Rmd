@@ -75,11 +75,11 @@ The same information is available programmatically via
 | `lvc` | fixed(log(4)) L | Table 2, Methods (fixed from the monotherapy popPK model) |
 | `lq` | log(17.9) L/h | Table 2 |
 | `lvp` | log(139) L | Table 2 |
-| `e_hct_cl` | 1.43 | Table 2 covariate effects |
-| `e_study_nhl001_cl` | -0.31 | Table 2 covariate effects |
-| `e_bsa_q` | 2.55 | Table 2 covariate effects |
-| `e_study_nhl001_vp` | -0.35 | Table 2 covariate effects |
-| `e_bsa_vp` | 1.92 | Table 2 covariate effects |
+| `cov_hct_cl` | 1.43 | Table 2 covariate effects |
+| `cov_study_nhl001_cl` | -0.31 | Table 2 covariate effects |
+| `cov_bsa_q` | 2.55 | Table 2 covariate effects |
+| `cov_study_nhl001_vp` | -0.35 | Table 2 covariate effects |
+| `cov_bsa_vp` | 1.92 | Table 2 covariate effects |
 | Covariate form `log(P) = log(Ppop) + beta * log(COV / ref)`; references HCT 36.5%, BSA 1.85 m^2 | n/a | Supplementary Figure S3 (back-solved below); Table 1 medians |
 | `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.74^2, 0.55^2, 0.35^2, 0.48^2, 0.60^2 | Table 2 (SDs) |
 | `propSd` | 0.27 | Table 2, error model parameter b |
@@ -91,8 +91,8 @@ The same information is available programmatically via
 | `etalkin`, `etalkout`, `etalemax`, `etalec50` | 0.40^2, 0.64^2, 0.68^2, 0.29^2 | Table 4 (SDs) |
 | `addSd_ikaros` | 29.7 % | Table 4, constant error model parameter a |
 | E-R form `logit(P) = beta0 + beta1 * AUC24ss` | n/a | Methods (E-R analysis) |
-| `pet_cr`: `logit_ref`, `e_auc_logit` | 0.509, 0.00542 | Figure 5A, digitised |
-| `pet_cr_highrisk`: `logit_ref`, `e_auc_logit` | 0.343, log(1.82)/100 | Results: OR 1.82 per 100 ng*h/mL; 72% and 84% at 100.76 and 219.18 ng*h/mL |
+| `pet_cr`: `logit_ref`, `cov_auc_logit` | 0.509, 0.00542 | Figure 5A, digitised |
+| `pet_cr_highrisk`: `logit_ref`, `cov_auc_logit` | 0.343, log(1.82)/100 | Results: OR 1.82 per 100 ng*h/mL; 72% and 84% at 100.76 and 219.18 ng*h/mL |
 | `thrombocytopenia_grade4` | -3.573, 0.01038 | Figure 6A, digitised |
 | `neutropenia_grade3` | 1.972, 0.000205 | Figure 6B, digitised |
 | `febrile_neutropenia` | -2.014, 0.003147 | Figure 6C, digitised |
@@ -439,7 +439,7 @@ and 0.4 mg geometric-mean exposures (about 72% and 84%) and an odds ratio of
 
 ```{r highrisk-check}
 p_hr <- solve_er("pet_cr_highrisk", c(100.76, 219.18))
-or_hr <- exp(100 * er_ui$pet_cr_highrisk$theta[["e_auc_logit"]])
+or_hr <- exp(100 * er_ui$pet_cr_highrisk$theta[["cov_auc_logit"]])
 c(p_0.2mg = p_hr[1], p_0.4mg = p_hr[2], odds_ratio_per_100 = or_hr)
 stopifnot(round(100 * p_hr[1]) == 72, round(100 * p_hr[2]) == 84,
           abs(or_hr - 1.82) < 1e-6)

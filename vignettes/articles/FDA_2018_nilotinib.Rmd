@@ -86,14 +86,14 @@ adverse event requiring dose adjustment or interruption.
 | `lvp` | log(603) L at BSA 1.73 m^2 | Table 10, exp(THETA(4)) |
 | `ld1` | log(3.87) h | Table 10, exp(THETA(5)) |
 | `ltlag` | fixed(log(0.7)) h | Table 10, THETA(6) (RSE NA) |
-| `e_bsa_cl` | 0.678 (CL and Q) | Table 10, THETA(7) |
-| `e_bsa_vc` | 0.565 (V1 and V2) | Table 10, THETA(8) |
-| `e_tbilir_cl` | -0.221 | Table 10, THETA(9) |
+| `cov_bsa_cl` | 0.678 (CL and Q) | Table 10, THETA(7) |
+| `cov_bsa_vc` | 0.565 (V1 and V2) | Table 10, THETA(8) |
+| `cov_tbilir_cl` | -0.221 | Table 10, THETA(9) |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.359^2, 0.951^2, 0.40^2, 0.756^2 | Table 10, OMEGA(1,1)-(4,4) |
 | `propSd` | 0.37 | Table 10, SIGMA(1,1) |
 | `addSd` | 32.1 ng/mL | Table 10, SIGMA(2,2) |
 | `logit_ref` | 7.32 | Table 3, Cohort 1 Intercept |
-| `e_logdose_logit` | -1.22 per unit ln(DI) | Table 3, Cohort 1 Log DI |
+| `cov_logdose_logit` | -1.22 per unit ln(DI) | Table 3, Cohort 1 Log DI |
 
 # Population PK model
 
@@ -316,7 +316,7 @@ quartile ratio Q3/Q1, which must agree:
 ```{r quartiles}
 mod_ae <- readModelDb("FDA_2018_nilotinib_dose_adjustment")
 ini_ae <- rxode2::rxode2(mod_ae)$theta
-slope <- ini_ae[["e_logdose_logit"]]
+slope <- ini_ae[["cov_logdose_logit"]]
 log_q3q1_from_or <- log(0.894) / slope
 log_q3q1_from_se <- (log(2.05) - log(0.389)) / (2 * 1.96) / 4.60
 c(from_point_estimate = exp(log_q3q1_from_or), from_interval = exp(log_q3q1_from_se))

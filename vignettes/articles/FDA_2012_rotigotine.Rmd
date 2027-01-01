@@ -74,10 +74,10 @@ analysis data set.
 | Exposure `CAV` = Css | `Dose / (24 h x 502 x WT / 78)` | Equation 1 (p. 105) |
 | ER structure | `E(t) = EP (1 - exp(-TK t)) + EV Css / (C50 + Css)` | Equation 2 (p. 106) |
 | `emax` (theta1) | 9.32 | Table 8 (RSE 3.29%) |
-| `e_irls_bl_emax` (theta5) | 0.603 | Table 8 (RSE 8.11%) |
+| `cov_irls_bl_emax` (theta5) | 0.603 | Table 8 (RSE 8.11%) |
 | `lec50` (C50) | 0.227 ng/mL | Table 8 (RSE 13.0%) |
 | `pmax` (EP, fixed) | 9.95 | Table 8, RSE '-' |
-| `e_irls_bl_pmax` (fixed) | 0.322 | Table 8 and Equation 2, RSE '-' |
+| `cov_irls_bl_pmax` (fixed) | 0.322 | Table 8 and Equation 2, RSE '-' |
 | `lkplacebo` (TK, fixed) | 0.0790 1/day | Table 8, RSE '-' |
 | `etaemax` (additive) | 0.001 SD | Table 8 (RSE 64900%) |
 | `etalec50` (exponential) | 348%; variance 3.48^2 | Table 8 (RSE 22.0%) |

@@ -122,9 +122,9 @@ Kong_2022_piperacillin <- function() {
     lq <- log(18.7); label("Inter-compartmental clearance Q at the reference (L/h)")     # Poster Table 2 'Q (L (h 70 kg)-1)' = 18.7
 
     # Allometric exponents, not estimated (poster Eqs. 1-4).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Poster Eq. 2 (FSIZE)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 and V2 (unitless)") # Poster Eqs. 1 and 3 FSIZE
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")   # Poster Eq. 4 (FSIZE)^0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Poster Eq. 2 (FSIZE)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 and V2 (unitless)") # Poster Eqs. 1 and 3 FSIZE
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")   # Poster Eq. 4 (FSIZE)^0.75
 
     # Maturation and decline of CL with postmenstrual age (years).
     lhill_mat <- log(3.10); label("Hill shape factor gamma1 for CL maturation (unitless)")           # Poster Table 2 gamma1 = 3.10; Eq. 6
@@ -132,7 +132,7 @@ Kong_2022_piperacillin <- function() {
     ltdec50 <- log(83.1); label("Postmenstrual age at which the CL decline factor is 50% DE50 (year)") # Poster Table 2 DE50 = 83.1 yr; Eq. 7
 
     # Serum creatinine effect.
-    e_creat_cl <- 0.336; label("Exponential serum-creatinine coefficient on CL (dL/mg)")  # Poster Table 2 E_CR = 0.336 dL/mg; Eq. 9
+    cov_creat_cl <- 0.336; label("Exponential serum-creatinine coefficient on CL (dL/mg)")  # Poster Table 2 E_CR = 0.336 dL/mg; Eq. 9
 
     # Dried blood spot to plasma ratio, 1 - theta_DBS.
     lfdbs <- log(1 - 0.646); label("Ratio of dried-blood-spot to plasma piperacillin concentration (fraction)") # Poster Table 2 theta_DBS = 64.6%; Eq. 11
@@ -172,12 +172,12 @@ Kong_2022_piperacillin <- function() {
     # Standardised serum creatinine (Eq. 8), PMA in years; 1.45, 1.19 and
     # 0.206 are published constants, not fitted here.
     creat_std <- exp(1.45 - 1.19 * (pma / 100)^(-0.5) - 0.206 * (pma / 100)^(-0.5) * log(pma / 100))
-    f_scr <- exp(-e_creat_cl * (CREAT - creat_std))
+    f_scr <- exp(-cov_creat_cl * (CREAT - creat_std))
 
-    vc <- exp(lvc + etalvc) * fsize^e_wt_vc
-    cl <- exp(lcl + etalcl) * fsize^e_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) * f_scr
-    vp <- exp(lvp + etalvp) * fsize^e_wt_vc
-    q <- exp(lq + etalq) * fsize^e_wt_q
+    vc <- exp(lvc + etalvc) * fsize^cov_wt_vc
+    cl <- exp(lcl + etalcl) * fsize^cov_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) * f_scr
+    vp <- exp(lvp + etalvp) * fsize^cov_wt_vc
+    q <- exp(lq + etalq) * fsize^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

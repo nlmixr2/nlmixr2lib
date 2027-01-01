@@ -69,7 +69,7 @@ FDA_2016_reslizumab_acq7 <- function() {
     #   Emax_i = -0.869 - 0.00517 * Cav,ss_i
     rbase <- 2.61; label("Baseline ACQ-7 score; ACQ-7 points (unitless)") # p. 93 equation, constant 2.61
     emax <- -0.869; label("Cav,ss-independent maximum change in ACQ-7 score; ACQ-7 points (unitless)") # p. 93 equation, Emax_i intercept -0.869
-    e_cav_emax <- -0.00517; label("Slope of Emax on Cav,ss; ACQ-7 points per ug/mL (1/(ug/mL))") # p. 93 equation, Emax_i slope -0.00517
+    cov_cav_emax <- -0.00517; label("Slope of Emax on Cav,ss; ACQ-7 points per ug/mL (1/(ug/mL))") # p. 93 equation, Emax_i slope -0.00517
     let50 <- log(2.9); label("Time to half-maximal response T50 (week)") # p. 93 equation, 2.9
     lhill <- log(1.35); label("Hill coefficient of the time course (unitless)") # p. 93 equation, exponent 1.35
 
@@ -80,7 +80,7 @@ FDA_2016_reslizumab_acq7 <- function() {
   model({
     et50 <- exp(let50)
     hill <- exp(lhill)
-    emax_i <- emax + e_cav_emax * CAV
+    emax_i <- emax + cov_cav_emax * CAV
 
     # time is weeks since the first dose (Review p. 93: Week_ij).
     asthma_control_questionnaire_7 <- rbase +

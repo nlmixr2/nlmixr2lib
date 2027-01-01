@@ -62,10 +62,10 @@ The same information is available programmatically via
 | `lvc` (V/F) | log(5.58 L) | S4 Table, `V ~ theta2` |
 | `lka` | log(0.0236 1/h) | S4 Table, `Ka ~ theta3` |
 | `lfdepot` | fixed log(1) | S4 Table: F1 has only between-occasion variability |
-| `e_race_black_cl` | 0.768 | S4 Table, `ARCL ~ theta4`; "reduced by 23%" in the Discussion |
-| `e_race_nbnw_cl` | 0.983 | S4 Table, `ORCL ~ theta5` |
-| `e_ae_diarrhea_grade_1_cl` | 1.00 | S4 Table, `Dia1CL ~ theta6` |
-| `e_ae_diarrhea_grade_ge2_cl` | 1.18 | S4 Table, `Dia2CL ~ theta7`; "increased clearance of 18% (1-40%)" in the Results |
+| `cov_race_black_cl` | 0.768 | S4 Table, `ARCL ~ theta4`; "reduced by 23%" in the Discussion |
+| `cov_race_nbnw_cl` | 0.983 | S4 Table, `ORCL ~ theta5` |
+| `cov_ae_diarrhea_grade_1_cl` | 1.00 | S4 Table, `Dia1CL ~ theta6` |
+| `cov_ae_diarrhea_grade_ge2_cl` | 1.18 | S4 Table, `Dia2CL ~ theta7`; "increased clearance of 18% (1-40%)" in the Results |
 | `etalcl` | 0.0610 | S4 Table, `IIVCL ~ Omega1,1` (CV 25.1%) |
 | `etalvc` | 0.462 | S4 Table, `IIVV ~ Omega2,2` (CV 76.6%) |
 | `etalka` | 0.164 | S4 Table, `IIVKa ~ Omega3,3` (CV 42.2%) |

@@ -198,7 +198,7 @@ n_arm <- 200
 omega_cl <- ui_pk$omega["etalcl", "etalcl"]
 make_arm <- function(dose_mg) {
   wt <- 85 * exp(rnorm(n_arm, 0, 0.2))
-  cl <- cl_typ * exp(rnorm(n_arm, 0, sqrt(omega_cl))) * (wt / 80)^ui_pk$theta[["e_wt_cl"]]
+  cl <- cl_typ * exp(rnorm(n_arm, 0, sqrt(omega_cl))) * (wt / 80)^ui_pk$theta[["cov_wt_cl"]]
   tibble::tibble(dose_mg = dose_mg, AUC_NHC = dose_mg / mw_mov * 1e6 / cl)
 }
 cohort <- dplyr::bind_rows(lapply(c(0, 200, 400, 800), make_arm))

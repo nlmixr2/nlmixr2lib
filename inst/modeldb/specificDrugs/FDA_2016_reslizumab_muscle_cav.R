@@ -69,15 +69,15 @@ FDA_2016_reslizumab_muscle_cav <- function() {
   ini({
     # Table 17 (Review p. 105 / PDF p. 102), 'Analysis of Maximum Likelihood Estimates'.
     logit_ref <- -3.9035; label("Logit of the muscle disorder probability at Cav,ss = 0 and age 0 (unitless)") # Table 17 'Intercept' -3.9035 (SE 0.5247, p < 0.0001)
-    e_cav_logit <- -0.00107; label("Change in the logit per ug/mL of Cav,ss (1/(ug/mL))") # Table 17 'CAVSS' -0.00107 (SE 0.00599, p = 0.8588)
-    e_age_logit <- 0.0222; label("Change in the logit per year of age (1/year)") # Table 17 'AGE' 0.0222 (SE 0.0101, p = 0.0286)
+    cov_cav_logit <- -0.00107; label("Change in the logit per ug/mL of Cav,ss (1/(ug/mL))") # Table 17 'CAVSS' -0.00107 (SE 0.00599, p = 0.8588)
+    cov_age_logit <- 0.0222; label("Change in the logit per year of age (1/year)") # Table 17 'AGE' 0.0222 (SE 0.0101, p = 0.0286)
 
     # The source likelihood is Bernoulli; rxode2 needs an observation
     # declaration, so the probability carries a placeholder residual.
     addSd_prob_muscle_disorder <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_muscle_disorder <- logit_ref + e_cav_logit * CAV + e_age_logit * AGE
+    logit_muscle_disorder <- logit_ref + cov_cav_logit * CAV + cov_age_logit * AGE
     prob_muscle_disorder <- expit(logit_muscle_disorder)
     prob_muscle_disorder ~ add(addSd_prob_muscle_disorder)
   })

@@ -109,25 +109,25 @@ FDA_2018_nivolumab_imae_grade2_cavg <- function() {
     # scale, transcribed as printed.
     logit_ref <- -0.486
     label("Logit of the event probability with all covariate terms at zero (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Intercept': estimate -0.486 (SE 0.261), p = 0.063, OR 0.615 (0.368, 1.026)
-    e_cav_logit <- 0.007
+    cov_cav_logit <- 0.007
     label("Log-odds of the event per ug/mL of first-dose Cavg (mL/ug)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Cavg1st': estimate 0.007 (SE 0.002), p = 0.002, OR 1.007 (1.003, 1.012)
-    e_crcl_logit <- -0.007
+    cov_crcl_logit <- -0.007
     label("Log-odds of the event per mL/min/1.73 m^2 of baseline eGFR (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Baseline eGFR': estimate -0.007 (SE 0.002), p = 0.003, OR 0.993 (0.989, 0.998)
-    e_tumtp_nsclc_squam_logit <- -0.214
+    cov_tumtp_nsclc_squam_logit <- -0.214
     label("Log-odds of the event for squamous NSCLC versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:SQ-NSCLC': estimate -0.214 (SE 0.171), p = 0.21, OR 0.808 (0.576, 1.126)
-    e_tumtp_nsclc_nonsquam_logit <- -0.2
+    cov_tumtp_nsclc_nonsquam_logit <- -0.2
     label("Log-odds of the event for non-squamous NSCLC versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:NSQ-NSCLC': estimate -0.2 (SE 0.16), p = 0.212, OR 0.819 (0.597, 1.119)
-    e_tumtp_rcc_logit <- 0.286
+    cov_tumtp_rcc_logit <- 0.286
     label("Log-odds of the event for RCC versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:RCC': estimate 0.286 (SE 0.142), p = 0.044, OR 1.331 (1.008, 1.762)
-    e_tumtp_scchn_logit <- -0.601
+    cov_tumtp_scchn_logit <- -0.601
     label("Log-odds of the event for SCCHN versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:SCCHN': estimate -0.601 (SE 0.228), p = 0.009, OR 0.549 (0.345, 0.848)
-    e_tumtp_bladder_logit <- 0.07
+    cov_tumtp_bladder_logit <- 0.07
     label("Log-odds of the event for urothelial carcinoma versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:UC': estimate 0.07 (SE 0.165), p = 0.673, OR 1.072 (0.774, 1.482)
-    e_tumtp_hodgkin_classical_logit <- 0.193
+    cov_tumtp_hodgkin_classical_logit <- 0.193
     label("Log-odds of the event for classical Hodgkin lymphoma versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:CHL': estimate 0.193 (SE 0.179), p = 0.279, OR 1.213 (0.853, 1.719)
-    e_tumtp_other_logit <- -0.115
+    cov_tumtp_other_logit <- -0.115
     label("Log-odds of the event for other tumor types versus melanoma (unitless)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Type:Other Tumors': estimate -0.115 (SE 0.26), p = 0.657, OR 0.891 (0.529, 1.467)
-    e_cli_logit <- -0.009
+    cov_cli_logit <- -0.009
     label("Log-odds of the event per mL/h of post-hoc nivolumab clearance (h/mL)") # Table 21, PDF pp. 207-208 (review pp. 70-71), 'Post-hoc Clearance': estimate -0.009 (SE 0.011), p = 0.405, OR 0.991 (0.971, 1.012)
     addSd_prob_imae_grade2 <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -135,16 +135,16 @@ FDA_2018_nivolumab_imae_grade2_cavg <- function() {
 
   model({
     logit_imae_grade2 <- logit_ref +
-      e_cav_logit * CAV +
-      e_crcl_logit * CRCL +
-      e_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
-      e_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
-      e_tumtp_rcc_logit * TUMTP_RCC +
-      e_tumtp_scchn_logit * TUMTP_SCCHN +
-      e_tumtp_bladder_logit * TUMTP_BLADDER +
-      e_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
-      e_tumtp_other_logit * TUMTP_OTHER +
-      e_cli_logit * CLI
+      cov_cav_logit * CAV +
+      cov_crcl_logit * CRCL +
+      cov_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
+      cov_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
+      cov_tumtp_rcc_logit * TUMTP_RCC +
+      cov_tumtp_scchn_logit * TUMTP_SCCHN +
+      cov_tumtp_bladder_logit * TUMTP_BLADDER +
+      cov_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
+      cov_tumtp_other_logit * TUMTP_OTHER +
+      cov_cli_logit * CLI
     prob_imae_grade2 <- expit(logit_imae_grade2)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_imae_grade2) on the rxSolve output.

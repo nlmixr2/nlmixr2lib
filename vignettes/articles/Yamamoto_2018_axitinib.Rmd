@@ -73,14 +73,14 @@ table printed in Figure 2B; the dose coefficient is its final column.
 | Parameter | Value | Source location |
 |---|---|---|
 | `lauc_dose` (intercept b0) | 4.132 | Figure 2B, `(Intercept)` |
-| `e_snp_ugt1a7_rs17868323_het_auc_dose` | -0.191 | Figure 2B, UGT1A7 rs17868323 "Hetero" |
-| `e_snp_ugt1a9_rs3832043_hom_auc_dose` | 0.364 | Figure 2B, UGT1A9*1b rs3832043 "Variant" |
-| `e_snp_abcg2_rs2231142_hom_auc_dose` | 1.081 | Figure 2B, ABCG2 rs2231142 "Variant" |
-| `e_snp_abcb1_rs2032582_het_auc_dose` | 0.686 | Figure 2B, ABCB1 rs2032582 "Hetero" |
-| `e_snp_abcb1_rs1045642_hom_auc_dose` | 0.677 | Figure 2B, ABCB1 rs1045642 "Variant" |
-| `e_snp_or2b11_rs35305980_het_auc_dose` | -1.379 | Figure 2B, OR2B11 rs35305980 "Hetero" |
-| `e_snp_or2b11_rs35305980_hom_auc_dose` | -1.547 | Figure 2B, OR2B11 rs35305980 "Variant" |
-| `e_dose_axitinib_mgd_auc_dose` | -0.141 | Figure 2B, "Dosage" |
+| `cov_snp_ugt1a7_rs17868323_het_auc_dose` | -0.191 | Figure 2B, UGT1A7 rs17868323 "Hetero" |
+| `cov_snp_ugt1a9_rs3832043_hom_auc_dose` | 0.364 | Figure 2B, UGT1A9*1b rs3832043 "Variant" |
+| `cov_snp_abcg2_rs2231142_hom_auc_dose` | 1.081 | Figure 2B, ABCG2 rs2231142 "Variant" |
+| `cov_snp_abcb1_rs2032582_het_auc_dose` | 0.686 | Figure 2B, ABCB1 rs2032582 "Hetero" |
+| `cov_snp_abcb1_rs1045642_hom_auc_dose` | 0.677 | Figure 2B, ABCB1 rs1045642 "Variant" |
+| `cov_snp_or2b11_rs35305980_het_auc_dose` | -1.379 | Figure 2B, OR2B11 rs35305980 "Hetero" |
+| `cov_snp_or2b11_rs35305980_hom_auc_dose` | -1.547 | Figure 2B, OR2B11 rs35305980 "Variant" |
+| `cov_dose_axitinib_mgd_auc_dose` | -0.141 | Figure 2B, "Dosage" |
 | `AUC/dose = exp(b0 + sum b_i x_i)` | n/a | Methods, "Pharmacogenetics-based AUC model" |
 
 # Reference-genotype anchor reproduces the cohort median
@@ -133,7 +133,7 @@ fold <- tibble::tibble(
 # strata raise exposure (fold > 1); both OR2B11 deletion strata lower it
 # (fold < 1), matching the signs printed in Figure 2B.
 stopifnot(
-  fold$fold_change[fold$coefficient == "e_snp_abcg2_rs2231142_hom_auc_dose"] > 2.5,
+  fold$fold_change[fold$coefficient == "cov_snp_abcg2_rs2231142_hom_auc_dose"] > 2.5,
   all(fold$fold_change[grepl("or2b11", fold$coefficient)] < 0.3)
 )
 

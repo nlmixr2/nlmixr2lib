@@ -129,18 +129,18 @@ parameters in one place.
 | Survival probability `sur` | `exp(-cumhaz)` | unitless | Supplementary Material Equation S6 (minus sign restored; see Errata) |
 | `llam_haz` (`lambda`) | `log(0.342)` (RSE 0.329) | 1/year | Table 2, row `Baseline hazard` (`lambda`) |
 | `lalfa_haz` (`gamma`) | `log(1.61)` (RSE 0.067) | unitless | Table 2, row `Baseline hazard` (`gamma`) |
-| `e_age_haz` | `0.016` (RSE 0.160; HR 1.02) | 1/year | Table 2, row `Age`; centred at median 58 years (Table 1; Eq. S1) |
-| `e_dis_rt_induced_haz` | `0.786` (RSE 0.561; HR 2.19) | unitless | Table 2, row `Radiotherapy-associated: Yes` |
-| `e_trt_resection_r0_haz` | `-0.680` (RSE 0.138; HR 0.51) | unitless | Table 2, row `Resection margins: R0 resection` |
-| `e_trt_resection_r1_haz` | `-0.286` (RSE 0.840; HR 0.75) | unitless | Table 2, row `Resection margins: R1 resection` |
-| `e_dis_locally_advanced_haz` | `0.211` (RSE 1.56; HR 1.23) | unitless | Table 2, row `Disease extent: Locally advanced` |
-| `e_met_ge1_haz` | `2.50` (RSE 0.410; HR 12.18) | unitless | Table 2, row `Disease extent: Metastatic` |
-| `e_tumtp_angiosarcoma_haz` | `0.758` (RSE 0.608; HR 2.13) | unitless | Table 2, row `Histology: Angiosarcoma` |
-| `e_tumtp_rhabdomyosarcoma_haz` | `0.590` (RSE 0.865; HR 1.80) | unitless | Table 2, row `Histology: Rhabdomyosarcoma` |
-| `e_tumtp_ups_haz` | `1.484` (RSE 0.517; HR 4.41) | unitless | Table 2, row `Histology: Undifferentiated pleiomorphic sarcoma` |
-| `e_trt_radiotherapy_high_haz` | `-0.390` (RSE 0.464; HR 0.68) | unitless | Table 2, row `Radiotherapy dose: High` |
-| `e_trt_radiotherapy_low_haz` | `-0.075` (RSE 2.93; HR 0.93) | unitless | Table 2, row `Radiotherapy dose: Low` |
-| `e_trt_chemotherapy_haz` | `-0.223` (RSE 0.771; HR 0.80) | unitless | Table 2, row `Chemotherapy given: Yes` |
+| `cov_age_haz` | `0.016` (RSE 0.160; HR 1.02) | 1/year | Table 2, row `Age`; centred at median 58 years (Table 1; Eq. S1) |
+| `cov_dis_rt_induced_haz` | `0.786` (RSE 0.561; HR 2.19) | unitless | Table 2, row `Radiotherapy-associated: Yes` |
+| `cov_trt_resection_r0_haz` | `-0.680` (RSE 0.138; HR 0.51) | unitless | Table 2, row `Resection margins: R0 resection` |
+| `cov_trt_resection_r1_haz` | `-0.286` (RSE 0.840; HR 0.75) | unitless | Table 2, row `Resection margins: R1 resection` |
+| `cov_dis_locally_advanced_haz` | `0.211` (RSE 1.56; HR 1.23) | unitless | Table 2, row `Disease extent: Locally advanced` |
+| `cov_met_ge1_haz` | `2.50` (RSE 0.410; HR 12.18) | unitless | Table 2, row `Disease extent: Metastatic` |
+| `cov_tumtp_angiosarcoma_haz` | `0.758` (RSE 0.608; HR 2.13) | unitless | Table 2, row `Histology: Angiosarcoma` |
+| `cov_tumtp_rhabdomyosarcoma_haz` | `0.590` (RSE 0.865; HR 1.80) | unitless | Table 2, row `Histology: Rhabdomyosarcoma` |
+| `cov_tumtp_ups_haz` | `1.484` (RSE 0.517; HR 4.41) | unitless | Table 2, row `Histology: Undifferentiated pleiomorphic sarcoma` |
+| `cov_trt_radiotherapy_high_haz` | `-0.390` (RSE 0.464; HR 0.68) | unitless | Table 2, row `Radiotherapy dose: High` |
+| `cov_trt_radiotherapy_low_haz` | `-0.075` (RSE 2.93; HR 0.93) | unitless | Table 2, row `Radiotherapy dose: Low` |
+| `cov_trt_chemotherapy_haz` | `-0.223` (RSE 0.771; HR 0.80) | unitless | Table 2, row `Chemotherapy given: Yes` |
 
 # Internal identity and Table 2 hazard-ratio verification
 

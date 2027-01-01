@@ -83,14 +83,14 @@ U301 demographics; Figure 9 shows weights of about 10 to 145 kg.
 | `lvc` | log(34.6) L | Table 3, V1 34.6 (10%) |
 | `lvp` | log(19.9) L | Table 3, V2 19.9 (34%) |
 | `lq` | log(0.64) L/h | Table 3, Q 0.64 (24%) |
-| `e_wt_cl_q` | 0.75, fixed | p. 23, `CL/F I = 5.11 * (WT/Median WT)**0.75`; applied to Q/F by assumption |
-| `e_wt_vc_vp` | 1, fixed | Not printed; p. 18 says weight affects V/F; standard value assumed |
+| `cov_wt_cl_q` | 0.75, fixed | p. 23, `CL/F I = 5.11 * (WT/Median WT)**0.75`; applied to Q/F by assumption |
+| `cov_wt_vc_vp` | 1, fixed | Not printed; p. 18 says weight affects V/F; standard value assumed |
 | reference weight | 50 kg | Not printed; Figure 9 lowess gives CL/F = 5.11 L/h at about 50 kg |
 | `etalcl` | 0.0265 = log(1 + 0.164^2) | Table 3, IIV CL 16.4 %CV |
 | `etalvc` | 0.311 = log(1 + 0.604^2) | Table 3, IIV V1 60.4 %CV (Table 2 prints 19.6) |
 | `propSd` | 0.821 | Table 3, residual error (proportional) 0.821 (24%); p. 18 exponential error model |
 | `e0` | -7.65 mmHg | Figure 8 header (p. 20) |
-| `e_auc_dsbp` | -0.00092 mmHg per ng*h/mL | Figure 8 header, p = 0.025 |
+| `cov_auc_dsbp` | -0.00092 mmHg per ng*h/mL | Figure 8 header, p = 0.025 |
 | `addSd` (SBP) | 0, fixed | Not reported |
 
 # Single-dose PK in study U102

@@ -98,16 +98,16 @@ Usansky_2026_brensocatib_exac_rate <- function() {
     # Europe, adolescent, no inhaled corticosteroid, P. aeruginosa negative,
     # fewer than 3 prior exacerbations.
     larr0 <- -0.108; label("Log annualized pulmonary exacerbation rate in the reference patient (events/year)") # Table 2 'Intercept' -0.108 (SE 0.261), rate ratio 0.898 (0.538-1.50)
-    e_auc_low_arr <- 0.107; label("Log rate ratio for steady-state AUC24 at or below the threshold vs placebo (unitless)") # Table 2 'AUC24 < 1100' 0.107 (SE 0.123), rate ratio 1.11 (0.874-1.42), P = 0.384
-    e_auc_high_arr <- -0.155; label("Log rate ratio for steady-state AUC24 above the threshold vs placebo (unitless)") # Table 2 'AUC24 > 1100' -0.155 (SE 0.0790), rate ratio 0.857 (0.734-1.00), P = 0.050
+    cov_auc_low_arr <- 0.107; label("Log rate ratio for steady-state AUC24 at or below the threshold vs placebo (unitless)") # Table 2 'AUC24 < 1100' 0.107 (SE 0.123), rate ratio 1.11 (0.874-1.42), P = 0.384
+    cov_auc_high_arr <- -0.155; label("Log rate ratio for steady-state AUC24 above the threshold vs placebo (unitless)") # Table 2 'AUC24 > 1100' -0.155 (SE 0.0790), rate ratio 0.857 (0.734-1.00), P = 0.050
     auc_cut <- fixed(1100); label("Steady-state AUC24 threshold separating the exposure groups (ng*h/mL)") # Table 2; Results 'E-R relationships for annualized PEx rate and TTFPEx' (found by iterative refitting, not estimated)
-    e_ics_arr <- 0.279; label("Log rate ratio for inhaled corticosteroid use at baseline (unitless)") # Table 2 'Inhaled corticosteroid use at baseline' 0.279 (SE 0.0811), rate ratio 1.32 (1.13-1.55)
-    e_pseudomonas_arr <- 0.103; label("Log rate ratio for P. aeruginosa-positive sputum at baseline (unitless)") # Table 2 'Positive P. aeruginosa (sputum) at baseline' 0.103 (SE 0.0759), rate ratio 1.11 (0.955-1.29)
-    e_nexac12m_ge3_arr <- 0.548; label("Log rate ratio for three or more exacerbations in the prior 12 months (unitless)") # Table 2 '>= 3 prior PEx in previous 12 months' 0.548 (SE 0.0753), rate ratio 1.73 (1.49-2.00)
-    e_japan_arr <- -0.579; label("Log rate ratio for region Japan vs Europe (unitless)") # Table 2 'Region: Japan' -0.579 (SE 0.198), rate ratio 0.560 (0.380-0.827)
-    e_northamerica_arr <- -0.0758; label("Log rate ratio for region North America vs Europe (unitless)") # Table 2 'Region: North America' -0.0758 (SE 0.108), rate ratio 0.927 (0.750-1.15)
-    e_row_arr <- -0.280; label("Log rate ratio for region rest of world vs Europe (unitless)") # Table 2 'Region: Rest of world' -0.280 (SE 0.0856), rate ratio 0.756 (0.639-0.894)
-    e_adult_arr <- 0.147; label("Log rate ratio for adults vs adolescents (unitless)") # Table 2 'Age group' 0.147 (SE 0.255), rate ratio 1.16 (0.703-1.91); footnote c reference adolescents
+    cov_ics_arr <- 0.279; label("Log rate ratio for inhaled corticosteroid use at baseline (unitless)") # Table 2 'Inhaled corticosteroid use at baseline' 0.279 (SE 0.0811), rate ratio 1.32 (1.13-1.55)
+    cov_pseudomonas_arr <- 0.103; label("Log rate ratio for P. aeruginosa-positive sputum at baseline (unitless)") # Table 2 'Positive P. aeruginosa (sputum) at baseline' 0.103 (SE 0.0759), rate ratio 1.11 (0.955-1.29)
+    cov_nexac12m_ge3_arr <- 0.548; label("Log rate ratio for three or more exacerbations in the prior 12 months (unitless)") # Table 2 '>= 3 prior PEx in previous 12 months' 0.548 (SE 0.0753), rate ratio 1.73 (1.49-2.00)
+    cov_japan_arr <- -0.579; label("Log rate ratio for region Japan vs Europe (unitless)") # Table 2 'Region: Japan' -0.579 (SE 0.198), rate ratio 0.560 (0.380-0.827)
+    cov_northamerica_arr <- -0.0758; label("Log rate ratio for region North America vs Europe (unitless)") # Table 2 'Region: North America' -0.0758 (SE 0.108), rate ratio 0.927 (0.750-1.15)
+    cov_row_arr <- -0.280; label("Log rate ratio for region rest of world vs Europe (unitless)") # Table 2 'Region: Rest of world' -0.280 (SE 0.0856), rate ratio 0.756 (0.639-0.894)
+    cov_adult_arr <- 0.147; label("Log rate ratio for adults vs adolescents (unitless)") # Table 2 'Age group' 0.147 (SE 0.255), rate ratio 1.16 (0.703-1.91); footnote c reference adolescents
   })
 
   model({
@@ -117,15 +117,15 @@ Usansky_2026_brensocatib_exac_rate <- function() {
     nexac12m_ge3 <- (NEXAC12M >= 3)
 
     log_arr <- larr0 +
-      e_auc_low_arr * auc_low +
-      e_auc_high_arr * auc_high +
-      e_ics_arr * TRT_ICS +
-      e_pseudomonas_arr * DIS_PSEUDOMONAS_SPUTUM +
-      e_nexac12m_ge3_arr * nexac12m_ge3 +
-      e_japan_arr * REGION_JAPAN +
-      e_northamerica_arr * REGION_NORTHAMERICA +
-      e_row_arr * REGION_ROW +
-      e_adult_arr * (1 - ADOLESCENT)
+      cov_auc_low_arr * auc_low +
+      cov_auc_high_arr * auc_high +
+      cov_ics_arr * TRT_ICS +
+      cov_pseudomonas_arr * DIS_PSEUDOMONAS_SPUTUM +
+      cov_nexac12m_ge3_arr * nexac12m_ge3 +
+      cov_japan_arr * REGION_JAPAN +
+      cov_northamerica_arr * REGION_NORTHAMERICA +
+      cov_row_arr * REGION_ROW +
+      cov_adult_arr * (1 - ADOLESCENT)
     arr <- exp(log_arr)
 
     # Offset log(t): expected count over t years on study.

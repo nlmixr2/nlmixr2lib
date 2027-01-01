@@ -59,12 +59,12 @@ Chawla_2025_molnupiravir_tesnv_gt3 <- function() {
     # Chawla 2025 Supplementary Methods equation 1: logit(p) = intercept + slope * EXP. Results: 'with the exception of > 3 TESNV mutations where a linear relationship was found'.
     # No parameter is printed; both values were digitised from Figure S3 left panel ('>3 mutations').
     logite0 <- -1.037; label("Logit of the response probability at zero NHC exposure (unitless)") # figure-derived: Figure S3 left panel ('>3 mutations'), least squares on the traced curve (not printed in the paper)
-    e_auc_logit <- 2.575e-05; label("Log-odds of the response per 1 nmol*h/L increase in NHC AUC0-12 (unitless)") # figure-derived: Figure S3 left panel ('>3 mutations'), least squares on the traced curve (not printed in the paper)
+    cov_auc_logit <- 2.575e-05; label("Log-odds of the response per 1 nmol*h/L increase in NHC AUC0-12 (unitless)") # figure-derived: Figure S3 left panel ('>3 mutations'), least squares on the traced curve (not printed in the paper)
     addSd_prob_tesnv_gt3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_tesnv_gt3 <- logite0 + e_auc_logit * AUC_NHC
+    logit_tesnv_gt3 <- logite0 + cov_auc_logit * AUC_NHC
     prob_tesnv_gt3 <- expit(logit_tesnv_gt3)
 
     prob_tesnv_gt3 ~ add(addSd_prob_tesnv_gt3)

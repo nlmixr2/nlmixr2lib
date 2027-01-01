@@ -117,7 +117,7 @@ Lewis_2023_vancomycin <- function() {
     lvc <- log(0.76626103); label("Median volume of distribution per kg of body weight (L/kg)") # Table 1 'Vd (L/kg)' vancomycin 0.8 +/- 0.24; median = 0.8 / sqrt(1 + 0.3^2)
     lcl_nonrenal <- log(3.8313051); label("Median non-renal clearance (mL/min)") # Table 1 'Non-renal CL (mL/min)' vancomycin 4 +/- 1.2; median = 4 / sqrt(1 + 0.3^2)
     lsc_hemodialysis <- log(0.48048453); label("Median saturation coefficient at Qd = 4.3 L/h (unitless)") # Table 1 'Saturation coefficient' vancomycin 0.28-0.49 +/- 20%; upper end 0.49 at the lowest simulated Qd (4.3 L/h); median = 0.49 / sqrt(1 + 0.2^2)
-    e_dfr_sc <- fixed(-0.41245459); label("Power exponent of the dialysate flow on the saturation coefficient (unitless)") # Table 1 range endpoints: log(0.28 / 0.49) / log(16.7 / 4.3); the paper's regression form is not printed (power law assumed)
+    cov_dfr_sc <- fixed(-0.41245459); label("Power exponent of the dialysate flow on the saturation coefficient (unitless)") # Table 1 range endpoints: log(0.28 / 0.49) / log(16.7 / 4.3); the paper's regression form is not printed (power law assumed)
 
     etalvc ~ 0.086177696 # Table 1 Vd 0.8 +/- 0.24 L/kg, CV 30%; log(1 + 0.3^2)
     etalcl_nonrenal ~ 0.086177696 # Table 1 CLNR 4 +/- 1.2 mL/min, CV 30%; log(1 + 0.3^2)
@@ -137,7 +137,7 @@ Lewis_2023_vancomycin <- function() {
     if (DFR > 0) {
       dfr_ratio <- DFR / (4.3 * 1000 / 60)
     }
-    sc_hemodialysis <- exp(lsc_hemodialysis + etalsc_hemodialysis) * dfr_ratio^e_dfr_sc
+    sc_hemodialysis <- exp(lsc_hemodialysis + etalsc_hemodialysis) * dfr_ratio^cov_dfr_sc
 
     # Transmembrane clearance CLHHD = SA x Qd (Methods equation 1), mL/min.
     cl_hemodialysis <- sc_hemodialysis * DFR

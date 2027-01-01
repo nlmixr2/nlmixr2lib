@@ -65,10 +65,10 @@ str(readModelDb("Ling_2026_voriconazole_dili"))
 |---|---|---|
 | Logistic link | `P = 1 / (1 + exp(-(b0 + sum b_i x_i)))` | Methods, "Statistical analysis"; Table 2 |
 | `logit_ref` | -0.928 (SE 1.378), OR 0.396 | Table 2, row "Constant" |
-| `e_ctrough_logit` | 0.290 (SE 0.081), OR 1.336 (1.139-1.567) | Table 2, row "C-VRC" |
-| `e_metabolic_ratio_logit` | 0.155 (SE 0.063), OR 1.167 (1.032-1.321) | Table 2, row "MR" |
-| `e_alb_logit` | -0.102 (SE 0.041), OR 0.903 (0.834-0.979) | Table 2, row "ALB" |
-| `e_creat_logit` | 0.004 (SE 0.002), OR 1.004 (1.001-1.008) | Table 2, row "Scr" |
+| `cov_ctrough_logit` | 0.290 (SE 0.081), OR 1.336 (1.139-1.567) | Table 2, row "C-VRC" |
+| `cov_metabolic_ratio_logit` | 0.155 (SE 0.063), OR 1.167 (1.032-1.321) | Table 2, row "MR" |
+| `cov_alb_logit` | -0.102 (SE 0.041), OR 0.903 (0.834-0.979) | Table 2, row "ALB" |
+| `cov_creat_logit` | 0.004 (SE 0.002), OR 1.004 (1.001-1.008) | Table 2, row "Scr" |
 | `metabolic_ratio` | `CTROUGH / CP_VORICONAZOLE_NOXIDE` | Table 1 footnote, "MR = C-VRC/C-VNO" |
 | Covariate units | ug/mL, ug/mL, g/L, umol/L | Table 1; Figure 1 caption (assay) |
 | Web-calculator output | 11.1% at C-VRC 4.7, MR 2.2, ALB 31, Scr 66 | Figure 7 |
@@ -110,7 +110,7 @@ ini_df <- as.data.frame(mod$iniDf)
 coefs <- setNames(ini_df$est, ini_df$name)
 or_check <- tibble::tibble(
   term = c("Constant", "C-VRC", "MR", "ALB", "Scr"),
-  parameter = c("logit_ref", "e_ctrough_logit", "e_metabolic_ratio_logit", "e_alb_logit", "e_creat_logit"),
+  parameter = c("logit_ref", "cov_ctrough_logit", "cov_metabolic_ratio_logit", "cov_alb_logit", "cov_creat_logit"),
   beta = unname(coefs[parameter]),
   or_printed = c(0.396, 1.336, 1.167, 0.903, 1.004)
 ) |>

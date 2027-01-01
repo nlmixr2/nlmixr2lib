@@ -81,14 +81,14 @@ Laffont_2022_buprenorphine_craving <- function() {
   ini({
     # Cumulative logit of the lowest category (0 mm) and the 300/100-mg factor
     logite0 <- -2.41; label("Intercept alpha_1, cumulative logit of OC-VAS 0 mm, 300/300 mg and placebo (unitless)") # Table 3 'alpha1, 300/300 and PBO' = -2.41 (RSE 6.8%)
-    e_regimen_maint_100mg_logite0 <- 0.776; label("Multiplicative factor on alpha_1 for the 300/100-mg arm (unitless)") # Table 3 'alpha1, 300/100' = -1.87; -1.87/-2.41 = 0.776
+    cov_regimen_maint_100mg_logite0 <- 0.776; label("Multiplicative factor on alpha_1 for the 300/100-mg arm (unitless)") # Table 3 'alpha1, 300/100' = -1.87; -1.87/-2.41 = 0.776
     # Threshold increments: alpha_2 = alpha_1 + delta_1, alpha_3 = alpha_2 + delta_2
     logitstep1 <- 2.28; label("Increment delta_1 from alpha_1 to alpha_2; logit scale (unitless)") # Table 3 'delta1' = 2.28 (RSE 1.7%)
     logitstep2 <- 1.85; label("Increment delta_2 from alpha_2 to alpha_3; logit scale (unitless)") # Table 3 'delta2' = 1.85 (RSE 2.5%)
 
     # Emax relationship on the cumulative-logit scale
     lemax <- log(2.87); label("Maximal buprenorphine effect Emax on the cumulative logits of craving (unitless)") # Table 3 'Emax' = 2.87 (RSE 7.2%)
-    e_bmi_emax <- 0.853; label("Power exponent of (BMI/25) on Emax (unitless)") # Table 3 'beta_Emax BMI (power model)' = 0.853 (RSE 37%)
+    cov_bmi_emax <- 0.853; label("Power exponent of (BMI/25) on Emax (unitless)") # Table 3 'beta_Emax BMI (power model)' = 0.853 (RSE 37%)
     lec50 <- log(2.45); label("Buprenorphine concentration giving half of Emax (ng/mL)") # Table 3 'EC50' = 2.45 ng/mL (RSE 15%)
 
     # IIV: additive (normal) on the intercept, log-normal on Emax.
@@ -98,12 +98,12 @@ Laffont_2022_buprenorphine_craving <- function() {
   })
 
   model({
-    alpha1 <- logite0 * e_regimen_maint_100mg_logite0^REGIMEN_MAINT_100MG
+    alpha1 <- logite0 * cov_regimen_maint_100mg_logite0^REGIMEN_MAINT_100MG
     delta1 <- logitstep1
     delta2 <- logitstep2
 
     # BMI power model on Emax (reference BMI 25 kg/m^2); log-normal IIV.
-    emax <- exp(lemax + etalemax) * (BMI / 25)^e_bmi_emax
+    emax <- exp(lemax + etalemax) * (BMI / 25)^cov_bmi_emax
     ec50 <- exp(lec50)
     fc <- emax * CP_BPN_NGML / (ec50 + CP_BPN_NGML)
 

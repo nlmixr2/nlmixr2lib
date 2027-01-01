@@ -69,16 +69,16 @@ estimates in Table 3 agree with the `$THETA` / `$OMEGA` values printed there.
 | Equation / parameter | Main model | LBM model | Source location |
 |---|---|---|---|
 | `lvmax` (Vmax, mg/h) | log(429) | log(411) | Table 3 / Table S3 'Vmax'; NONMEM THETA(1) |
-| `e_sex_vmax` (men vs women) | 0.183 | -- | Table 3 'thetaMale'; NONMEM THETA(13) |
-| `e_lbm_vmax` (power of LBM / 55) | -- | 0.484 | Table S3 'thetaLBM'; NONMEM alternative code THETA(13) |
-| `e_age_vmax` (on (AGE - 60) / 60) | -0.289 | -0.292 | Table 3 / Table S3 'thetaAGE'; NONMEM THETA(12) |
+| `cov_sex_vmax` (men vs women) | 0.183 | -- | Table 3 'thetaMale'; NONMEM THETA(13) |
+| `cov_lbm_vmax` (power of LBM / 55) | -- | 0.484 | Table S3 'thetaLBM'; NONMEM alternative code THETA(13) |
+| `cov_age_vmax` (on (AGE - 60) / 60) | -0.289 | -0.292 | Table 3 / Table S3 'thetaAGE'; NONMEM THETA(12) |
 | `lkm` (Km, mg/L) | log(2.34) | log(1.89) | Table 3 / Table S3 'Km'; NONMEM THETA(2) |
 | `lcl` (CL at BSA 1.7 m^2, L/h) | log(52.6) | log(59.2) | Table 3 / Table S3 'CL'; NONMEM THETA(3) |
-| `e_bsa_cl` | 2.61 | 1.62 | Table 3 / Table S3 'thetaBSA'; NONMEM THETA(11) |
+| `cov_bsa_cl` | 2.61 | 1.62 | Table 3 / Table S3 'thetaBSA'; NONMEM THETA(11) |
 | `lvc` (V1, L) | log(9.21) | log(9.58) | Table 3 / Table S3 'V1'; NONMEM THETA(4) |
 | `lq` (Q, L/h) | log(125) | log(112) | Table 3 / Table S3 'Q'; NONMEM THETA(5) |
 | `lvp` (V2 at 70 kg, L) | log(14.6) | log(13.6) | Table 3 / Table S3 'V2'; NONMEM THETA(6) |
-| `e_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 / Table S3 'thetaBW 1, fixed'; NONMEM THETA(10) FIX |
+| `cov_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 / Table S3 'thetaBW 1, fixed'; NONMEM THETA(10) FIX |
 | `etalvmax` | 0.061 | 0.0654 | NONMEM $OMEGA; Table 3 / S3 CV 25% / 26% |
 | `etalcl` | 0.109 | 0.0918 | NONMEM $OMEGA; Table 3 / S3 CV 34% / 31% |
 | `etalvc` | 0.516 | 0.446 | NONMEM $OMEGA; Table 3 / S3 CV 82% / 75% |

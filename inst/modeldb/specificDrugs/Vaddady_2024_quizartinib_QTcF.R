@@ -74,7 +74,7 @@ Vaddady_2024_quizartinib_QTcF <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed baseline covariate. Enters baseline QTcF exponentially",
-        "as exp(e_age_rbase * (AGE - 56)), centred at the cohort median of",
+        "as exp(cov_age_rbase * (AGE - 56)), centred at the cohort median of",
         "56.0 years (Vaddady 2024 Table 1, Equation 11, and Supplement 2",
         "NONMEM $PRED: BASEAGEYBL = EXP(THETA(18)*(AGEYBL - 56)))."
       ),
@@ -89,7 +89,7 @@ Vaddady_2024_quizartinib_QTcF <- function() {
         "Time-varying binary indicator derived from serum potassium with a",
         "cut-off of 3.5 mmol/L (Vaddady 2024 Table 1 footnote a, Equation 11,",
         "and Supplement 2 NONMEM $PRED). Multiplies baseline QTcF by",
-        "(1 + e_dis_hypokalemia_rbase) = 1.00997 when hypokalaemia is present."
+        "(1 + cov_dis_hypokalemia_rbase) = 1.00997 when hypokalaemia is present."
       ),
       source_name = "HYPOK"
     )
@@ -199,10 +199,10 @@ Vaddady_2024_quizartinib_QTcF <- function() {
     lrbase <- log(409)
     label("Typical baseline QTcF at age 56 years without hypokalaemia outside deciles 3 and 10 (ms)") # Table 2 'Baseline' = 409 ms (RSE 0.192%); Eq. 11
 
-    e_tclock_decile3_rbase <- -1.68
+    cov_tclock_decile3_rbase <- -1.68
     label("Additive baseline QTcF shift for 3rd clock-time decile, 10:18 < TCLOCK <= 10:54 (ms)") # Table 2 'Fixed time effect for 3rd decile of clock time' = -1.68 ms (RSE 33.9%); Eq. 11
 
-    e_tclock_decile10_rbase <- -1.18
+    cov_tclock_decile10_rbase <- -1.18
     label("Additive baseline QTcF shift for 10th clock-time decile, TCLOCK > 15:36 (ms)") # Table 2 'Fixed time effect for 10th decile of clock time' = -1.18 ms (RSE 54.7%); Eq. 11
 
     emax <- 35.2
@@ -217,10 +217,10 @@ Vaddady_2024_quizartinib_QTcF <- function() {
     # ------------------------------------------------------------------
     # COVARIATE EFFECTS ON BASELINE QTcF -- Table 2 and Equation 11
     # ------------------------------------------------------------------
-    e_age_rbase <- 0.000800
+    cov_age_rbase <- 0.000800
     label("Exponential age coefficient on baseline QTcF centred at 56 years (1/year)") # Table 2 'Age effect on Baseline' = 0.000800 1/year (RSE 17.7%); Eq. 11
 
-    e_dis_hypokalemia_rbase <- 0.00997
+    cov_dis_hypokalemia_rbase <- 0.00997
     label("Fractional change in baseline QTcF with hypokalaemia (unitless)") # Table 2 'Hypokalaemia effect on Baseline' = 0.00997 (RSE 21.2%); Eq. 11
 
     # ------------------------------------------------------------------
@@ -253,11 +253,11 @@ Vaddady_2024_quizartinib_QTcF <- function() {
     hdec3 <- (TCLOCK > 10.3) * (TCLOCK <= 10.9)
     hdec10 <- (TCLOCK > 15.6)
 
-    base_time <- e_tclock_decile3_rbase * hdec3 + e_tclock_decile10_rbase * hdec10
+    base_time <- cov_tclock_decile3_rbase * hdec3 + cov_tclock_decile10_rbase * hdec10
 
     # Covariate effects on baseline QTcF (Equations 5, 6, 7, 11).
-    base_cov <- exp(e_age_rbase * (AGE - ref_age)) *
-      (1 + e_dis_hypokalemia_rbase * DIS_HYPOKALEMIA)
+    base_cov <- exp(cov_age_rbase * (AGE - ref_age)) *
+      (1 + cov_dis_hypokalemia_rbase * DIS_HYPOKALEMIA)
 
     # Individual baseline QTcF (Supplement 2 $PRED: TVBASE = BASECOV * (THETA(1) + BASETIME);
     # BASE = TVBASE * EXP(ETA(1))).

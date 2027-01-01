@@ -107,7 +107,7 @@ Lundgren_2022_aavFviii_kfviii_d5 <- function() {
     logit_ref <- log(0.0054) ; label("Logit of the inhibitor probability at KFVIII_D5 = 0 IU/day (unitless)")  # Lundgren 2022 Figure 4Bi, beta0 Odds = 0.0054 (95% CI 7.22E-5, 0.0504)
 
     # ----- Exposure effect on the logit -----
-    e_kfviii_d5_logit <- log(3.2) ; label("Log-odds of inhibitor development per 1 IU/day increase in the day-5 FVIII exposure rate (unitless)")  # Lundgren 2022 Figure 4Bi, beta1 Odds = 3.2 (95% CI 1.860, 8.818), LRT P < 0.0001
+    cov_kfviii_d5_logit <- log(3.2) ; label("Log-odds of inhibitor development per 1 IU/day increase in the day-5 FVIII exposure rate (unitless)")  # Lundgren 2022 Figure 4Bi, beta1 Odds = 3.2 (95% CI 1.860, 8.818), LRT P < 0.0001
 
     # ----- No between-subject variability, no residual error -----
     # The source is a simple (Bernoulli) logistic regression; it has no
@@ -120,7 +120,7 @@ Lundgren_2022_aavFviii_kfviii_d5 <- function() {
 
   model({
     # ----- Linear predictor (Lundgren 2022 Figure 4Bi) -----
-    logit_fviii_inhibitor <- logit_ref + e_kfviii_d5_logit * KFVIII_D5
+    logit_fviii_inhibitor <- logit_ref + cov_kfviii_d5_logit * KFVIII_D5
 
     prob_fviii_inhibitor <- expit(logit_fviii_inhibitor)
 

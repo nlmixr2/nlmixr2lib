@@ -96,24 +96,24 @@ each model.
 | Element | Value | Source |
 |---|---|---|
 | PEx log annualized rate, intercept `larr0` | -0.108 | Table 2 |
-| PEx, AUC24 <= 1100 vs placebo `e_auc_low_arr` | 0.107 | Table 2 |
-| PEx, AUC24 > 1100 vs placebo `e_auc_high_arr` | -0.155 | Table 2 |
-| PEx, inhaled corticosteroid `e_ics_arr` | 0.279 | Table 2 |
-| PEx, P. aeruginosa positive `e_pseudomonas_arr` | 0.103 | Table 2 |
-| PEx, >= 3 prior PEx `e_nexac12m_ge3_arr` | 0.548 | Table 2 |
+| PEx, AUC24 <= 1100 vs placebo `cov_auc_low_arr` | 0.107 | Table 2 |
+| PEx, AUC24 > 1100 vs placebo `cov_auc_high_arr` | -0.155 | Table 2 |
+| PEx, inhaled corticosteroid `cov_ics_arr` | 0.279 | Table 2 |
+| PEx, P. aeruginosa positive `cov_pseudomonas_arr` | 0.103 | Table 2 |
+| PEx, >= 3 prior PEx `cov_nexac12m_ge3_arr` | 0.548 | Table 2 |
 | PEx, Japan / North America / rest of world vs Europe | -0.579 / -0.0758 / -0.280 | Table 2 |
-| PEx, adult vs adolescent `e_adult_arr` | 0.147 | Table 2, footnote c |
+| PEx, adult vs adolescent `cov_adult_arr` | 0.147 | Table 2, footnote c |
 | TTFPEx, AUC24 <= 1100 / > 1100 vs placebo | 0.200 / -0.211 | Table 2 |
-| TTFPEx, inhaled corticosteroid `e_ics_haz` | 0.226 | Table 2 |
-| TTFPEx, American Indian or Alaska Native `e_race_amind_haz` | -1.36 | Table 2 |
+| TTFPEx, inhaled corticosteroid `cov_ics_haz` | 0.226 | Table 2 |
+| TTFPEx, American Indian or Alaska Native `cov_race_amind_haz` | -1.36 | Table 2 |
 | TTFPEx, P. aeruginosa positive / >= 3 prior PEx | 0.171 / 0.482 | Table 2 |
 | TTFPEx, Japan / North America / rest of world vs Europe | -0.647 / 0.0578 / -0.193 | Table 2 |
-| TTFPEx, adult vs adolescent `e_adult_haz` | 0.287 | Table 2, footnote c |
+| TTFPEx, adult vs adolescent `cov_adult_haz` | 0.287 | Table 2, footnote c |
 | AUC24 threshold `auc_cut` (both PEx models, fixed) | 1100 ng*h/mL | Table 2; Results |
 | Hyperkeratosis intercept `logit_ref` | -7.85 | Table S3 |
-| Hyperkeratosis, log10 AUC24 `e_log10auc_logit` | 1.33 | Table S3 |
-| Hyperkeratosis, eosinophils (per 10^9/L) `e_eos_logit` | -2.50 | Table S3, footnote b |
-| Hyperkeratosis, asthma history `e_asthma_logit` | 0.742 | Table S3 |
+| Hyperkeratosis, log10 AUC24 `cov_log10auc_logit` | 1.33 | Table S3 |
+| Hyperkeratosis, eosinophils (per 10^9/L) `cov_eos_logit` | -2.50 | Table S3, footnote b |
+| Hyperkeratosis, asthma history `cov_asthma_logit` | 0.742 | Table S3 |
 | log10 AUC24 for placebo `log10auc_placebo` (fixed) | 2.25 | Table S3 footnote a; Methods |
 | `log_arr` linear predictor; `exac_count <- arr * t` | n/a | Methods, negative binomial model of the annualized rate |
 | `lhr` linear predictor, `hr <- exp(lhr)` | n/a | Methods, Cox proportional-hazards model |
@@ -298,7 +298,7 @@ f_dose <- function(d) {
   th[["e0_dose_fdepot"]] + th[["emax_dose_fdepot"]] * d^th[["hill_dose_fdepot"]] /
     (th[["ed50_dose_fdepot"]]^th[["hill_dose_fdepot"]] + d^th[["hill_dose_fdepot"]])
 }
-cl_typ <- exp(th[["lcl"]]) * (1 + th[["e_sexf_cl"]])
+cl_typ <- exp(th[["lcl"]]) * (1 + th[["cov_sexf_cl"]])
 nca_res <- nca_res |>
   mutate(
     dose = c(10, 25)[match(treatment, c("10 mg QD", "25 mg QD"))],

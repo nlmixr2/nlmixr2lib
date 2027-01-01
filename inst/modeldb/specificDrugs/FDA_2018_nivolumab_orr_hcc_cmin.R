@@ -37,7 +37,7 @@ FDA_2018_nivolumab_orr_hcc_cmin <- function() {
     # scale, transcribed as printed.
     logit_ref <- -0.53
     label("Logit of objective response with all covariate terms at zero (unitless)") # Table 18, PDF p. 201 (review p. 64), 'Intercept': estimate -0.53 (SE 0.605), p = 0.381, OR 0.589 (0.167, 1.903)
-    e_log_ctrough_logit <- -0.303
+    cov_log_ctrough_logit <- -0.303
     label("Log-odds of response per natural-log unit of first-month Cmin (unitless)") # Table 18, PDF p. 201 (review p. 64), 'Log Cmin (ug/mL)': estimate -0.303 (SE 0.194), p = 0.118, OR 0.739 (0.505, 1.098)
     addSd_prob_orr <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -45,7 +45,7 @@ FDA_2018_nivolumab_orr_hcc_cmin <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_log_ctrough_logit * log(CTROUGH)
+      cov_log_ctrough_logit * log(CTROUGH)
     prob_orr <- expit(logit_orr)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_orr) on the rxSolve output.

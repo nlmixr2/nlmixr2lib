@@ -106,7 +106,7 @@ FDA_2021_ozanimod_CC112273 <- function() {
         "FDA S-001 Table 64 estimates 'Race on CL/F (non-white)' = -0.336 with",
         "White as the reference category (91.7% White in Table 61). Canonical",
         "RACE_WHITE encodes 1 = White / 0 = non-White, so the model applies the",
-        "effect to (1 - RACE_WHITE): exp(e_nonwhite_cl * (1 - RACE_WHITE))."
+        "effect to (1 - RACE_WHITE): exp(cov_nonwhite_cl * (1 - RACE_WHITE))."
       ),
       source_name = "Race (non-white; inverted via 1 - RACE_WHITE)"
     ),
@@ -208,27 +208,27 @@ FDA_2021_ozanimod_CC112273 <- function() {
     lfdepot <- fixed(log(1.00)); label("Relative bioavailability of CC112273 formation (fraction)")         # FDA S-001 Table 64 (p. 142) 'F1' = 1.00 Fixed
 
     # ---- Covariate effects on CL/F ----
-    e_wt_cl          <- -0.429;  label("Power exponent of body weight on CL/F (unitless)")                   # FDA S-001 Table 64 (p. 142) 'Body weight on CL/F' = -0.429 (RSE 18.2%)
-    e_age_cl         <- -0.238;  label("Power exponent of age on CL/F (unitless)")                           # FDA S-001 Table 64 (p. 142) 'Age on CL/F' = -0.238 (RSE 22.2%)
-    e_tbili_cl       <- -0.0560; label("Power exponent of total bilirubin on CL/F (unitless)")               # FDA S-001 Table 64 (p. 142) 'Bilirubin on CL/F' = -0.0560 (RSE 53.7%)
-    e_sexf_cl        <- -0.396;  label("Log-scale effect of female sex on CL/F (unitless)")                  # FDA S-001 Table 64 (p. 142) 'Sex on CL/F (female)' = -0.396 (RSE 8.94%)
-    e_nonwhite_cl    <- -0.336;  label("Log-scale effect of non-White race on CL/F (unitless)")              # FDA S-001 Table 64 (p. 142) 'Race on CL/F (non-white)' = -0.336 (RSE 17.2%)
-    e_dis_healthy_cl <-  0.119;  label("Log-scale effect of healthy status on CL/F vs UC (unitless)")        # FDA S-001 Table 64 (p. 142) 'Disease type on CL/F (healthy)' = 0.119 (RSE 47.2%)
-    e_dis_rms_cl     <-  0.155;  label("Log-scale effect of RMS status on CL/F vs UC (unitless)")            # FDA S-001 Table 64 (p. 142) 'Disease type on CL/F (RMS)' = 0.155 (RSE 22.8%)
-    e_smoke_cl       <-  0.735;  label("Log-scale effect of current smoking on CL/F (unitless)")             # FDA S-001 Table 64 (p. 142) 'Smoking status on CL/F (smoker)' = 0.735 (RSE 5.50%)
-    e_hepimp_cl      <- -0.0945; label("Log-scale effect of hepatic impairment on CL/F (unitless)")          # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on CL/F' = -0.0945 (RSE 55.0%)
+    cov_wt_cl          <- -0.429;  label("Power exponent of body weight on CL/F (unitless)")                   # FDA S-001 Table 64 (p. 142) 'Body weight on CL/F' = -0.429 (RSE 18.2%)
+    cov_age_cl         <- -0.238;  label("Power exponent of age on CL/F (unitless)")                           # FDA S-001 Table 64 (p. 142) 'Age on CL/F' = -0.238 (RSE 22.2%)
+    cov_tbili_cl       <- -0.0560; label("Power exponent of total bilirubin on CL/F (unitless)")               # FDA S-001 Table 64 (p. 142) 'Bilirubin on CL/F' = -0.0560 (RSE 53.7%)
+    cov_sexf_cl        <- -0.396;  label("Log-scale effect of female sex on CL/F (unitless)")                  # FDA S-001 Table 64 (p. 142) 'Sex on CL/F (female)' = -0.396 (RSE 8.94%)
+    cov_nonwhite_cl    <- -0.336;  label("Log-scale effect of non-White race on CL/F (unitless)")              # FDA S-001 Table 64 (p. 142) 'Race on CL/F (non-white)' = -0.336 (RSE 17.2%)
+    cov_dis_healthy_cl <-  0.119;  label("Log-scale effect of healthy status on CL/F vs UC (unitless)")        # FDA S-001 Table 64 (p. 142) 'Disease type on CL/F (healthy)' = 0.119 (RSE 47.2%)
+    cov_dis_rms_cl     <-  0.155;  label("Log-scale effect of RMS status on CL/F vs UC (unitless)")            # FDA S-001 Table 64 (p. 142) 'Disease type on CL/F (RMS)' = 0.155 (RSE 22.8%)
+    cov_smoke_cl       <-  0.735;  label("Log-scale effect of current smoking on CL/F (unitless)")             # FDA S-001 Table 64 (p. 142) 'Smoking status on CL/F (smoker)' = 0.735 (RSE 5.50%)
+    cov_hepimp_cl      <- -0.0945; label("Log-scale effect of hepatic impairment on CL/F (unitless)")          # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on CL/F' = -0.0945 (RSE 55.0%)
 
     # ---- Covariate effects on VC/F ----
-    e_wt_vc     <- 2.73;  label("Power exponent of body weight on VC/F (unitless)")                          # FDA S-001 Table 64 (p. 142) 'Body weight on VC/F' = 2.73 (RSE 4.78%)
-    e_sexf_vc   <- 0.507; label("Log-scale effect of female sex on VC/F (unitless)")                         # FDA S-001 Table 64 (p. 142) 'Sex on VC/F (female)' = 0.507 (RSE 8.34%)
-    e_hepimp_vc <- 0.136; label("Log-scale effect of hepatic impairment on VC/F (unitless)")                 # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on VC/F' = 0.136 (RSE 78.6%)
+    cov_wt_vc     <- 2.73;  label("Power exponent of body weight on VC/F (unitless)")                          # FDA S-001 Table 64 (p. 142) 'Body weight on VC/F' = 2.73 (RSE 4.78%)
+    cov_sexf_vc   <- 0.507; label("Log-scale effect of female sex on VC/F (unitless)")                         # FDA S-001 Table 64 (p. 142) 'Sex on VC/F (female)' = 0.507 (RSE 8.34%)
+    cov_hepimp_vc <- 0.136; label("Log-scale effect of hepatic impairment on VC/F (unitless)")                 # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on VC/F' = 0.136 (RSE 78.6%)
 
     # ---- Covariate effects on KA ----
-    e_wt_ka          <-  2.38;   label("Power exponent of body weight on KA (unitless)")                     # FDA S-001 Table 64 (p. 142) 'Body weight on KA' = 2.38 (RSE 5.28%)
-    e_sexf_ka        <-  0.807;  label("Log-scale effect of female sex on KA (unitless)")                    # FDA S-001 Table 64 (p. 142) 'Sex on KA (female)' = 0.807 (RSE 1.82%)
-    e_hepimp_ka      <-  0.125;  label("Log-scale effect of hepatic impairment on KA (unitless)")            # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on KA' = 0.125 (RSE 95.0%)
-    e_dis_healthy_ka <- -0.228;  label("Log-scale effect of healthy status on KA vs UC (unitless)")          # FDA S-001 Table 64 (p. 142) 'Disease type on KA (healthy)' = -0.228 (RSE 5.03%)
-    e_dis_rms_ka     <- -0.0147; label("Log-scale effect of RMS status on KA vs UC (unitless)")              # FDA S-001 Table 64 (p. 142) 'Disease type on KA (RMS)' = -0.0147 (RSE 31.4%)
+    cov_wt_ka          <-  2.38;   label("Power exponent of body weight on KA (unitless)")                     # FDA S-001 Table 64 (p. 142) 'Body weight on KA' = 2.38 (RSE 5.28%)
+    cov_sexf_ka        <-  0.807;  label("Log-scale effect of female sex on KA (unitless)")                    # FDA S-001 Table 64 (p. 142) 'Sex on KA (female)' = 0.807 (RSE 1.82%)
+    cov_hepimp_ka      <-  0.125;  label("Log-scale effect of hepatic impairment on KA (unitless)")            # FDA S-001 Table 64 (p. 142) 'Hepatic impairment on KA' = 0.125 (RSE 95.0%)
+    cov_dis_healthy_ka <- -0.228;  label("Log-scale effect of healthy status on KA vs UC (unitless)")          # FDA S-001 Table 64 (p. 142) 'Disease type on KA (healthy)' = -0.228 (RSE 5.03%)
+    cov_dis_rms_ka     <- -0.0147; label("Log-scale effect of RMS status on KA vs UC (unitless)")              # FDA S-001 Table 64 (p. 142) 'Disease type on KA (RMS)' = -0.0147 (RSE 31.4%)
 
     # ---- Inter-individual variability (diagonal variances) ----
     etalka     ~ 0.0875 # FDA S-001 Table 64 (p. 142) 'Variance for KA' = 0.0875 (RSE 8.50%)
@@ -245,31 +245,31 @@ FDA_2021_ozanimod_CC112273 <- function() {
     # 1. Individual PK parameters
     cl <- exp(
       lcl + etalcl +
-        e_sexf_cl * SEXF +
-        e_nonwhite_cl * (1 - RACE_WHITE) +
-        e_dis_healthy_cl * DIS_HEALTHY +
-        e_dis_rms_cl * DIS_RMS +
-        e_smoke_cl * SMOKE +
-        e_hepimp_cl * HEPIMP
+        cov_sexf_cl * SEXF +
+        cov_nonwhite_cl * (1 - RACE_WHITE) +
+        cov_dis_healthy_cl * DIS_HEALTHY +
+        cov_dis_rms_cl * DIS_RMS +
+        cov_smoke_cl * SMOKE +
+        cov_hepimp_cl * HEPIMP
     ) *
-      (WT / 70)^e_wt_cl *
-      (AGE / 36)^e_age_cl *
-      (TBILI / 7)^e_tbili_cl
+      (WT / 70)^cov_wt_cl *
+      (AGE / 36)^cov_age_cl *
+      (TBILI / 7)^cov_tbili_cl
 
-    vc <- exp(lvc + etalvc + e_sexf_vc * SEXF + e_hepimp_vc * HEPIMP) *
-      (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc + cov_sexf_vc * SEXF + cov_hepimp_vc * HEPIMP) *
+      (WT / 70)^cov_wt_vc
 
     vp <- exp(lvp)
     q  <- exp(lq)
 
     ka <- exp(
       lka + etalka +
-        e_sexf_ka * SEXF +
-        e_hepimp_ka * HEPIMP +
-        e_dis_healthy_ka * DIS_HEALTHY +
-        e_dis_rms_ka * DIS_RMS
+        cov_sexf_ka * SEXF +
+        cov_hepimp_ka * HEPIMP +
+        cov_dis_healthy_ka * DIS_HEALTHY +
+        cov_dis_rms_ka * DIS_RMS
     ) *
-      (WT / 70)^e_wt_ka
+      (WT / 70)^cov_wt_ka
 
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot + etalfdepot)

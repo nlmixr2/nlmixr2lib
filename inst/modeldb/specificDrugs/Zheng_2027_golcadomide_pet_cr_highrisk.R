@@ -6,7 +6,7 @@ Zheng_2027_golcadomide_pet_cr_highrisk <- function() {
     "bulky disease >= 7 cm with previously untreated aggressive B-cell",
     "lymphoma receiving golcadomide 0.2 or 0.4 mg orally on days 1-7 of",
     "21-day cycles with R-CHOP (Zheng 2027, study DLBCL-001). logit(P) =",
-    "logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS, where the exposure is the",
+    "logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS, where the exposure is the",
     "individual golcadomide AUC0-24h (ng*h/mL) over the last dosing interval",
     "of cycle 1, entering linearly and uncentred; slope from the printed",
     "odds ratio of 1.82 per 100 ng*h/mL and intercept from the printed",
@@ -76,7 +76,7 @@ Zheng_2027_golcadomide_pet_cr_highrisk <- function() {
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- 0.343; label("Logit of the probability of EoT CMR at zero golcadomide exposure (unitless)") # Results: predicted EoT CMR 72% at AUC 100.76 and 84% at AUC 219.18 ng*h/mL; logit(0.72) - b1 * 100.76 = 0.341, logit(0.84) - b1 * 219.18 = 0.346, mean 0.343
-    e_auc_logit <- log(1.82) / 100; label("Log-odds of EoT CMR per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # Results: odds ratio of EoT CMR 1.82 per 100 ng*h/mL increase in AUC24
+    cov_auc_logit <- log(1.82) / 100; label("Log-odds of EoT CMR per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # Results: odds ratio of EoT CMR 1.82 per 100 ng*h/mL increase in AUC24
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual exists only so rxode2
@@ -85,7 +85,7 @@ Zheng_2027_golcadomide_pet_cr_highrisk <- function() {
   })
 
   model({
-    logit_pet_cr <- logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS
+    logit_pet_cr <- logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS
     prob_pet_cr <- expit(logit_pet_cr)
     prob_pet_cr ~ add(addSd_prob_pet_cr)
   })

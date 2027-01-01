@@ -120,10 +120,10 @@ Elhence_2022_isavuconazole <- function() {
     lk21 <- log(0.51)
     label("Peripheral-to-central rate constant, 70 kg (1/h)") # Table 1, KPC0 median 0.51
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of WT/70 on V (unitless)") # Results 3.3, fixed exponent 1
 
-    e_wt_k <- fixed(-0.25)
+    cov_wt_k <- fixed(-0.25)
     label("Allometric exponent of WT/70 on Ke, KCP, KPC (unitless)") # Results 3.3, fixed exponent -0.25
 
     # ------------------------------------------------------------------
@@ -147,10 +147,10 @@ Elhence_2022_isavuconazole <- function() {
     # cannot be written as an omega matrix.
     wtRatio <- WT / 70
     ka <- exp(lka)
-    kel <- exp(lkel) * wtRatio^e_wt_k
-    k12 <- exp(lk12) * wtRatio^e_wt_k
-    k21 <- exp(lk21) * wtRatio^e_wt_k
-    vc <- exp(lvc) * wtRatio^e_wt_vc
+    kel <- exp(lkel) * wtRatio^cov_wt_k
+    k12 <- exp(lk12) * wtRatio^cov_wt_k
+    k21 <- exp(lk21) * wtRatio^cov_wt_k
+    vc <- exp(lvc) * wtRatio^cov_wt_vc
 
     # Oral doses enter the depot; IV doses are 1-h infusions into central.
     d/dt(depot) <- -ka * depot

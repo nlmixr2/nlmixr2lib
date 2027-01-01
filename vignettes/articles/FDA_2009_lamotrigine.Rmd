@@ -118,15 +118,15 @@ in the tables below.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (`theta1 CL`) | `log(3.5)` L/h (s.e. 0.384) | Review p. 161 (PDF p. 99), PopPK table |
-| `e_conmed_vpa_cl` (`theta2 VAL ON CL`) | `-1.22` L/h (s.e. 0.222) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
-| `e_conmed_eiaed_cl` (`theta3 INU ON CL`) | `+1.73` L/h (s.e. 0.486) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
+| `cov_conmed_vpa_cl` (`theta2 VAL ON CL`) | `-1.22` L/h (s.e. 0.222) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
+| `cov_conmed_eiaed_cl` (`theta3 INU ON CL`) | `+1.73` L/h (s.e. 0.486) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & arithmetic |
 | `lvc` (`theta4 V`) | `log(396)` L (s.e. 122) | Review p. 161 (PDF p. 99), PopPK table |
 | `lka_ir` (`theta5 KA IR`) | `log(0.604)` 1/h (s.e. 0.0576) | Review p. 161 (PDF p. 99), PopPK table |
 | `lka_er` (`theta6 KA XR`) | `log(0.105)` 1/h (s.e. 0.0163) | Review p. 161 (PDF p. 99), PopPK table |
 | `lfdepot` (LEP103944 anchor) | `fixed(log(1))` | Review pp. 161-162 (PDF pp. 99-100), `Frel_LAM100034/LEP103944` |
-| `e_study_lep103944_fdepot` (`theta7 STUDY on F`) | `2.28` (s.e. 0.247) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & prose |
-| `e_wt_cl` (CL allometric exponent) | `fixed(0.75)` | Review p. 158 (PDF p. 96), `CL= THETA(x)*(WEIG/MWEI)**0.75` |
-| `e_wt_vc` (V allometric exponent) | `fixed(1)` | Review p. 158 (PDF p. 96), `V=THETA(y)*(WEIG/MWEI)` |
+| `cov_study_lep103944_fdepot` (`theta7 STUDY on F`) | `2.28` (s.e. 0.247) | Review pp. 161-162 (PDF pp. 99-100), PopPK table & prose |
+| `cov_wt_cl` (CL allometric exponent) | `fixed(0.75)` | Review p. 158 (PDF p. 96), `CL= THETA(x)*(WEIG/MWEI)**0.75` |
+| `cov_wt_vc` (V allometric exponent) | `fixed(1)` | Review p. 158 (PDF p. 96), `V=THETA(y)*(WEIG/MWEI)` |
 | Reference weight `MWEI` | `70` kg (assumed) | Absent from review; standard adult 70 kg assumed |
 | `etalcl` (`omega^2_4 IIV CL`) | `0.706` (84.0% CV) | Review p. 161 (PDF p. 99), PopPK table |
 | `etalka_ir` (`omega^2_7 IIV KA IR`) | `82.6` (909% CV) | Review p. 161 (PDF p. 99), PopPK table |
@@ -144,8 +144,8 @@ in the tables below.
 | `slope_drug` (`theta2 SLOPE LAMOTRIGINE`) | `-0.0452` mL/ug (SEE 0.0129) | Review p. 163 (PDF p. 101), PKPD table |
 | `emax_placebo` (`theta3 MAX DAY`) | `-0.833` (SEE 0.210) | Review p. 163 (PDF p. 101), PKPD table |
 | `lt50max` (`theta4 DAY50`) | `log(18.1)` day (SEE 8.20) | Review p. 163 (PDF p. 101), PKPD table |
-| `e_study_lep103944_e0` (`theta5 STUDY ON INTERCEPT`) | `-1.43` (SEE 0.176) | Review p. 163 (PDF p. 101), PKPD table |
-| `e_seizure_frequency_bl_e0` (`theta6 BASELINE ON INT`) | `0.470` day/seizure (SEE 0.114) | Review p. 163 (PDF p. 101), PKPD table |
+| `cov_study_lep103944_e0` (`theta5 STUDY ON INTERCEPT`) | `-1.43` (SEE 0.176) | Review p. 163 (PDF p. 101), PKPD table |
+| `cov_seizure_frequency_bl_e0` (`theta6 BASELINE ON INT`) | `0.470` day/seizure (SEE 0.114) | Review p. 163 (PDF p. 101), PKPD table |
 | `etae0` (`omega^2_1`) | `0.649` (IIV sd 0.806) | Review p. 163 (PDF p. 101), PKPD table (subscript order) |
 | `etaslope_drug` (`omega^2_2`) | `0.00528` (IIV sd 0.0727) | Review p. 163 (PDF p. 101), PKPD table (subscript order, p. 165 prose) |
 | `addSd_log_seizure_frequency` (`sigma^2_1`) | `sqrt(0.435)` = `0.660` | Review p. 163 (PDF p. 101), PKPD table |

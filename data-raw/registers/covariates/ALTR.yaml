@@ -13,7 +13,7 @@ source_aliases:
   from: bullet
 example_models: Yin_2021_pexidartinib_alt.R
 notes: 'Reference: enters linearly on the log hazard centred at the analysis-set
-  reference value, `e_altr_haz * (ALTR - 0.48)` (Yin 2021, reference individual
+  reference value, `cov_altr_haz * (ALTR - 0.48)` (Yin 2021, reference individual
   ALT/ULN 0.48; 25th and 75th percentiles 0.34 and 0.68). Member of the `<analyte>R`
   ULN-ratio family with `ALBR`, `ALPR`, `ASTR`, `LDHR` and `TBILIR`. Distinct from
   `ALT` (absolute activity in U/L); do not re-centre `ALT` on an assumed ULN to stand

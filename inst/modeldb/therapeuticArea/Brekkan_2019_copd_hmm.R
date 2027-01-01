@@ -49,7 +49,7 @@ Brekkan_2019_copd_hmm <- function() {
       reference_category = "0 (placebo)",
       notes = paste(
         "0 = placebo, 1 = active (hypothetical) drug. Subtracted, times",
-        "e_trt_logitp_remission_exacerbation, from logit(p_remission_exacerbation)",
+        "cov_trt_logitp_remission_exacerbation, from logit(p_remission_exacerbation)",
         "(Eq. 10; Online Appendix 1 'GAMMA(1,2) = ... -TRT*SLOPE'). Constant within",
         "a subject; the simulated trial randomised 250 subjects to each arm."
       ),
@@ -65,7 +65,7 @@ Brekkan_2019_copd_hmm <- function() {
     "logitp_init_remission",
     "logitp_remission_exacerbation",
     "logitp_exacerbation_remission",
-    "e_trt_logitp_remission_exacerbation",
+    "cov_trt_logitp_remission_exacerbation",
     "pmax_pro",
     "lthalf_placebo_pro",
     "var_fev1_remission",
@@ -125,7 +125,7 @@ Brekkan_2019_copd_hmm <- function() {
     logitp_init_remission <- fixed(logit(0.90)); label("Logit probability of starting in remission (unitless)") # Table 1 'INIT' = 0.90
     logitp_remission_exacerbation <- fixed(logit(0.05)); label("Logit per-record probability of moving from remission to exacerbation on placebo (unitless)") # Table 1 'theta pi RE' = 0.05
     logitp_exacerbation_remission <- fixed(logit(0.15)); label("Logit per-record probability of moving from exacerbation to remission (unitless)") # Table 1 'theta pi ER' = 0.15
-    e_trt_logitp_remission_exacerbation <- fixed(1.00); label("Drug effect subtracted from logit(p_remission_exacerbation) when TRT = 1 (unitless)") # Table 1 'SLP' = 1.00
+    cov_trt_logitp_remission_exacerbation <- fixed(1.00); label("Drug effect subtracted from logit(p_remission_exacerbation) when TRT = 1 (unitless)") # Table 1 'SLP' = 1.00
 
     # Residual variances and correlations (Table 1 'in both states'; Online Appendix 1
     # estimates one variance per state and variable, THETA(9)-THETA(12), and one
@@ -157,7 +157,7 @@ Brekkan_2019_copd_hmm <- function() {
 
     # Initial-state and transition probabilities (Eqs. 7, 9, 10)
     p_init_remission <- expit(logitp_init_remission)
-    p_remission_exacerbation <- expit(logitp_remission_exacerbation + etalogitp_remission_exacerbation - TRT * e_trt_logitp_remission_exacerbation)
+    p_remission_exacerbation <- expit(logitp_remission_exacerbation + etalogitp_remission_exacerbation - TRT * cov_trt_logitp_remission_exacerbation)
     p_exacerbation_remission <- expit(logitp_exacerbation_remission)
 
     # Exact marginal probability of exacerbation at this record for the

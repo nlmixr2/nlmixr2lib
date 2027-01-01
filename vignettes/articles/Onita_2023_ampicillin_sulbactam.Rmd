@@ -73,9 +73,9 @@ The same information is available programmatically via
 |----------------------|------------|-----------|-----------------|
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, IV infusion into central | same | Section 4.1 display equations; Figure 4 |
 | `d/dt(lung) <- q_lung * central / vc - q_lung * lung / v_lung / kp_lung` | n/a | same | Section 4.1 third display equation; Figure 4 |
-| `cl = exp(lcl + etalcl) * (CRCL / 68.3)^e_crcl_cl` | n/a | same | Table 4 row 'CL (L/h) = thetaCL x (CLcr/68.3)^thetaCLcr' |
+| `cl = exp(lcl + etalcl) * (CRCL / 68.3)^cov_crcl_cl` | n/a | same | Table 4 row 'CL (L/h) = thetaCL x (CLcr/68.3)^thetaCLcr' |
 | `lcl` | log(11.03) L/h | log(10.50) L/h | Table 4 thetaCL; section 4.1 |
-| `e_crcl_cl` | 0.831 | 0.774 | Table 4 thetaCLcr on CL |
+| `cov_crcl_cl` | 0.831 | 0.774 | Table 4 thetaCLcr on CL |
 | `lvc` | log(7.80) L | log(8.96) L | Table 4 thetaVcentral; section 4.1 |
 | `lq` | log(7.07) L/h | log(7.29) L/h | Table 4 thetaQ; section 4.1 |
 | `lvp` | log(3.98) L | log(4.93) L | Table 4 thetaVperipheral; section 4.1 |

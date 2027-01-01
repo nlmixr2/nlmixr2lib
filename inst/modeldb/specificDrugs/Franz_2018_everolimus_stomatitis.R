@@ -83,13 +83,13 @@ Franz_2018_everolimus_stomatitis <- function() {
     # Only the hazard ratio with its 95% CI is printed; the Abstract states
     # it is per twofold increase in TN-Cmin. The coefficient is the natural
     # log of the printed hazard ratio. NO BASELINE HAZARD IS ENCODED.
-    e_ctrough_haz <- log(1.092); label("Log hazard ratio of a first stomatitis per twofold increase in TN-Cmin (unitless)") # Results: 'stomatitis: hazard ratio [HR] = 1.092, 95% CI = 0.866-1.376'
+    cov_ctrough_haz <- log(1.092); label("Log hazard ratio of a first stomatitis per twofold increase in TN-Cmin (unitless)") # Results: 'stomatitis: hazard ratio [HR] = 1.092, 95% CI = 0.866-1.376'
   })
 
   model({
     # Linear predictor against a reference TN-Cmin of 1 ng/mL;
     # h(t) = h0(t) * hr for an unspecified, age-stratum-specific h0(t).
-    lhr <- e_ctrough_haz * log2(CTROUGH)
+    lhr <- cov_ctrough_haz * log2(CTROUGH)
     hr <- exp(lhr)
   })
 }

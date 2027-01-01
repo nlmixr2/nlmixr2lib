@@ -73,18 +73,18 @@ review p. 13).
 |---|---|---|
 | Structure: one compartment, linear elimination, cIV input, two-class CL mixture | -- | Review p. 13 (Section 4.1.2); p. 18 (Section 4.1.3) |
 | Sponsor `lcl` | 1.56 L/h (subpopulation 1, CrCL 70.7 mL/min) | Table 7 |
-| Sponsor `e_mix_fast_elim_cl` | log(4.75 / 1.56) | Table 7 (subpopulation 2 = 4.75 L/h) |
+| Sponsor `cov_mix_fast_elim_cl` | log(4.75 / 1.56) | Table 7 (subpopulation 2 = 4.75 L/h) |
 | Sponsor mixture proportion | 0.886 in subpopulation 1 | Table 7 |
-| Sponsor `e_crcl_cl`, form `CL (CrCL/70.7)^theta` | 0.532 | Table 7 and its footnote a |
+| Sponsor `cov_crcl_cl`, form `CL (CrCL/70.7)^theta` | 0.532 | Table 7 and its footnote a |
 | CrCL cap at 150 mL/min | -- | Review p. 13; Table 6 footnote 2 |
 | Sponsor `lvc` | 6.03 L | Table 7 |
 | Sponsor `etalcl`, `etaexpSd` and their covariance | 35.8 and 35.1 CV%; R2 = 0.066 | Table 7 |
 | Sponsor `expSd_Cc_mt103_205_211`, `expSd_Cc_mt103_104_202_206` | 56.7 and 40.5 CV% | Table 7 |
 | Reviewer `lcl` | 2.02 L/h (subpopulation 1, BSA 1.84 m2) | Table 8 |
-| Reviewer `e_mix_fast_elim_cl` | log(7.01 / 2.02) | Table 8 |
+| Reviewer `cov_mix_fast_elim_cl` | log(7.01 / 2.02) | Table 8 |
 | Reviewer mixture proportion | 91.4 % in subpopulation 1 | Table 8 |
 | Reviewer `lvc` | 5.95 L | Table 8 |
-| Reviewer `e_bsa_cl`, `e_bsa_vc`, form `(BSA/1.84)^scaling factor` | 0.716, 0.755 | Table 8; equation and text p. 18 |
+| Reviewer `cov_bsa_cl`, `cov_bsa_vc`, form `(BSA/1.84)^scaling factor` | 0.716, 0.755 | Table 8; equation and text p. 18 |
 | Reviewer `etalcl`, `etaexpSd` | 37.7 and 34.4 CV% | Table 8 |
 | Reviewer `expSd_Cc_mt103_205_211`, `expSd_Cc_mt103_104_202_206` | 56.7 and 40.1 % | Table 8 |
 | Concentration unit pg/mL | -- | Table 2; Figures 1, 4 and 5 |
@@ -99,7 +99,7 @@ exponent on CL is 0.716. The first is an exact check of the CrCL power form.
 ```{r closed-form}
 th_sp <- mod_sp$theta
 th_rv <- mod_rv$theta
-crcl_drop_pct <- 100 * (1 - (30 / 60)^th_sp[["e_crcl_cl"]])
+crcl_drop_pct <- 100 * (1 - (30 / 60)^th_sp[["cov_crcl_cl"]])
 crcl_drop_pct
 stopifnot(round(crcl_drop_pct) == 31)
 
@@ -107,8 +107,8 @@ typical <- data.frame(
   model = c("sponsor", "sponsor", "reviewer", "reviewer"),
   subpopulation = c(1, 2, 1, 2),
   cl = c(
-    exp(th_sp[["lcl"]]), exp(th_sp[["lcl"]] + th_sp[["e_mix_fast_elim_cl"]]),
-    exp(th_rv[["lcl"]]), exp(th_rv[["lcl"]] + th_rv[["e_mix_fast_elim_cl"]])
+    exp(th_sp[["lcl"]]), exp(th_sp[["lcl"]] + th_sp[["cov_mix_fast_elim_cl"]]),
+    exp(th_rv[["lcl"]]), exp(th_rv[["lcl"]] + th_rv[["cov_mix_fast_elim_cl"]])
   ),
   table_cl = c(1.56, 4.75, 2.02, 7.01)
 )
@@ -249,10 +249,10 @@ the simulated individual CL of the reviewer's model overlaid.
 ```{r figure-3}
 bsa_grid <- seq(0.37, 2.7, length.out = 100)
 lines_df <- rbind(
-  data.frame(BSA = bsa_grid, subpopulation = "1 (91.4%)", cl = exp(th_rv[["lcl"]]) * (bsa_grid / 1.84)^th_rv[["e_bsa_cl"]]),
+  data.frame(BSA = bsa_grid, subpopulation = "1 (91.4%)", cl = exp(th_rv[["lcl"]]) * (bsa_grid / 1.84)^th_rv[["cov_bsa_cl"]]),
   data.frame(
     BSA = bsa_grid, subpopulation = "2 (8.6%)",
-    cl = exp(th_rv[["lcl"]] + th_rv[["e_mix_fast_elim_cl"]]) * (bsa_grid / 1.84)^th_rv[["e_bsa_cl"]]
+    cl = exp(th_rv[["lcl"]] + th_rv[["cov_mix_fast_elim_cl"]]) * (bsa_grid / 1.84)^th_rv[["cov_bsa_cl"]]
   )
 )
 ind_cl <- sim_rv |>

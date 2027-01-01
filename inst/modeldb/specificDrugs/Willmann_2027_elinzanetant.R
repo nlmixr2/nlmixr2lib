@@ -265,10 +265,10 @@ Willmann_2027_elinzanetant <- function() {
     shift_diurnal <- fixed(2.95); label("Phase shift positioning the circadian peaks relative to clock time (h)") # Table 2 theta_SHIFT = 2.95 h FIXED; places the clearance maximum near 21:00
 
     # ---- Covariate effects (Willmann 2027 Table 2; Data S1 Figure S4) ----
-    e_dis_healthy_cl <- 0.596; label("Proportional increase in elinzanetant CL in healthy volunteers (fraction)") # Table 2 theta_HV_CL = 0.596 (RSE 4.14%)
-    e_bmi_cl <- -0.0190; label("Exponential BMI effect on elinzanetant CL, centred at 27.1 kg/m^2 (m^2/kg)") # Table 2 10^2*theta_BMI_CL = -1.90 (RSE 5.81%)
-    e_bmi_cl_m3034 <- -0.0172; label("Exponential BMI effect on M30/34 CL, centred at 27.1 kg/m^2 (m^2/kg)") # Table 2 10^2*theta_BMI_CL3034 = -1.72 (RSE 7.72%)
-    e_age_cl_m3034 <- -0.00695; label("Exponential age effect on M30/34 CL, centred at 54 years (1/year)") # Table 2 10^2*theta_AGE_CL3034 = -0.695 (RSE 14.0%)
+    cov_dis_healthy_cl <- 0.596; label("Proportional increase in elinzanetant CL in healthy volunteers (fraction)") # Table 2 theta_HV_CL = 0.596 (RSE 4.14%)
+    cov_bmi_cl <- -0.0190; label("Exponential BMI effect on elinzanetant CL, centred at 27.1 kg/m^2 (m^2/kg)") # Table 2 10^2*theta_BMI_CL = -1.90 (RSE 5.81%)
+    cov_bmi_cl_m3034 <- -0.0172; label("Exponential BMI effect on M30/34 CL, centred at 27.1 kg/m^2 (m^2/kg)") # Table 2 10^2*theta_BMI_CL3034 = -1.72 (RSE 7.72%)
+    cov_age_cl_m3034 <- -0.00695; label("Exponential age effect on M30/34 CL, centred at 54 years (1/year)") # Table 2 10^2*theta_AGE_CL3034 = -0.695 (RSE 14.0%)
     sd_ratio_ktr_phase3 <- 1.56; label("Multiplier of the KTR random effect in phase 3 subjects (unitless)") # Table 2 theta_KTR3 = 1.56 (RSE 1.80%); phase 3 KTR variance = 1.56^2 * 0.258 = 0.628 (Table 2 footnote c)
 
     # ---- M27 and M18/21 correlation models (Willmann 2027 Data S1 Table S5) ----
@@ -316,8 +316,8 @@ Willmann_2027_elinzanetant <- function() {
     clockTime <- time + TCLOCK
     circ <- 1 + amp_diurnal * cos(2 * 3.141592653589793 / 24 * (clockTime + shift_diurnal))
 
-    cl <- exp(lcl + etalcl) * (1 + e_dis_healthy_cl * DIS_HEALTHY) * circ *
-      exp(e_bmi_cl * (BMI - 27.1))
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_healthy_cl * DIS_HEALTHY) * circ *
+      exp(cov_bmi_cl * (BMI - 27.1))
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
@@ -329,7 +329,7 @@ Willmann_2027_elinzanetant <- function() {
       exp(STUDY_PHASE3 * (sd_ratio_ktr_phase3 - 1) * etalktr)
 
     cl_m3034 <- exp(lcl_m3034 + etalcl_m3034) * circ *
-      exp(e_age_cl_m3034 * (AGE - 54)) * exp(e_bmi_cl_m3034 * (BMI - 27.1))
+      exp(cov_age_cl_m3034 * (AGE - 54)) * exp(cov_bmi_cl_m3034 * (BMI - 27.1))
     vc_m3034 <- exp(lvc_m3034)
     vp_m3034 <- exp(lvp_m3034)
     q_m3034 <- exp(lq_m3034)

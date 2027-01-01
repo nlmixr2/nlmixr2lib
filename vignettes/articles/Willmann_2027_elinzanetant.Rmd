@@ -72,9 +72,9 @@ periods were excluded.
 | `fm_m3034` | 0.60 (constant) | Data S1 Figure S4 (FMET3034) |
 | `amp_diurnal`, `shift_diurnal` | 0.330, 2.95 h (both fixed) | Table 2 |
 | Circadian factor `1 + AMP cos((2 pi/24)(t + TFD + SHIFT))` on CL, CL3034, VMAX3034 | -- | Data S1 Figure S4 equations |
-| `e_dis_healthy_cl` | 0.596, as `(1 + HV * theta)` | Table 2; Figure S4 |
-| `e_bmi_cl`, `e_bmi_cl_m3034` | -0.0190, -0.0172 per kg/m^2, `exp(theta (BMI - 27.1))` | Table 2 (printed as 10^2 theta); Figure S4 |
-| `e_age_cl_m3034` | -0.00695 per year, `exp(theta (AGE - 54))` | Table 2 (printed as 10^2 theta); Figure S4 |
+| `cov_dis_healthy_cl` | 0.596, as `(1 + HV * theta)` | Table 2; Figure S4 |
+| `cov_bmi_cl`, `cov_bmi_cl_m3034` | -0.0190, -0.0172 per kg/m^2, `exp(theta (BMI - 27.1))` | Table 2 (printed as 10^2 theta); Figure S4 |
+| `cov_age_cl_m3034` | -0.00695 per year, `exp(theta (AGE - 54))` | Table 2 (printed as 10^2 theta); Figure S4 |
 | `sd_ratio_ktr_phase3` | 1.56, `exp((1 - PH3) eta3 + PH3 theta eta3)` | Table 2 and footnote c; Figure S4 |
 | `etalcl`, `etalcl_m3034` block | 0.215, 0.205, 0.219 | Table 2 OMEGA |
 | `etalktr` | 0.258 | Table 2 OMEGA |

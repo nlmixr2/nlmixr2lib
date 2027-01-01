@@ -146,9 +146,9 @@ FDA_2009_lamotrigine_seizure <- function() {
     label("Maximum placebo/time effect on natural-log daily seizure frequency; log scale (unitless)") # Review p. 163 (PDF p. 101), row 'theta3 MAX DAY' = -0.833 (SEE 0.210, 95% CI [-1.245; -0.421])
     lt50max <- log(18.1)
     label("Time to half-maximum placebo/time effect (day)") # Review p. 163 (PDF p. 101), row 'theta4 DAY50' = 18.1 (SEE 8.20, 95% CI [2.028; 34.172])
-    e_study_lep103944_e0 <- -1.43
+    cov_study_lep103944_e0 <- -1.43
     label("Shift in natural-log daily seizure frequency intercept for study LEP103944; log scale (unitless)") # Review p. 163 (PDF p. 101), row 'theta5 STUDY ON INTERCEPT' = -1.43 (SEE 0.176, 95% CI [-1.77; -1.09])
-    e_seizure_frequency_bl_e0 <- 0.470
+    cov_seizure_frequency_bl_e0 <- 0.470
     label("Slope of baseline daily seizure frequency on natural-log daily seizure frequency intercept (day/seizure)") # Review p. 163 (PDF p. 101), row 'theta6 BASELINE ON INT' = 0.470 (SEE 0.114, 95% CI [0.247; 0.693])
 
     # Inter-individual variability (review p. 163 / PDF p. 101; Description
@@ -172,8 +172,8 @@ FDA_2009_lamotrigine_seizure <- function() {
     log_seizure_frequency <- e0_i +
       slope_i * CP_LAMOTRIGINE_MGL +
       emax_placebo * t / (t50max + t) +
-      e_study_lep103944_e0 * STUDY_LEP103944 +
-      e_seizure_frequency_bl_e0 * SEIZURE_FREQUENCY_BL
+      cov_study_lep103944_e0 * STUDY_LEP103944 +
+      cov_seizure_frequency_bl_e0 * SEIZURE_FREQUENCY_BL
 
     seizure_frequency <- exp(log_seizure_frequency)
 

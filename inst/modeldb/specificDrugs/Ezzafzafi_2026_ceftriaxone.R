@@ -62,7 +62,7 @@ Ezzafzafi_2026_ceftriaxone <- function() {
     label("Unbound ceftriaxone volume of distribution (L)")
     # Table 2 footnote: 64.7; Table 2 'Final' 64.7 L (RSE 18.9%); bootstrap 64.1 (45.5-98.6)
 
-    e_crcl_cl <- 0.745
+    cov_crcl_cl <- 0.745
     label("Power exponent of MDRD eGFR on unbound CL (unitless)")
     # Table 2 footnote: exponent 0.745; Table 2 'Final' 'eGFR (MDRD) on CFXu CL' 0.7 (RSE 20.5%); bootstrap 0.7 (0.5-1.2)
 
@@ -82,7 +82,7 @@ Ezzafzafi_2026_ceftriaxone <- function() {
     # CKD-EPI 2009 reference of 72 mL/min/1.73 m^2 in the comparator model.
     crcl_ref <- 68
 
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

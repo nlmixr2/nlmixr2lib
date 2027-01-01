@@ -90,8 +90,8 @@ knitr::kable(
     "h1,0 = 0.001 /day", "lhaz_base_event", "Methods 'Simulation Design'; S1/S5 `LAM_EVT`",
     "h2,0 = 0.002 /day", "lhaz_base_compete", "Methods 'Simulation Design'; S1/S5 `LAM_CPEVT`",
     "h3,0 = 0.0001 /day", "lhaz_base_cens", "Methods 'Simulation Design'; S1/S5 `LAM_CNSR`",
-    "beta1, beta2", "e_conc_haz_event, e_conc_haz_compete", "Table 1 (per scenario); S1 (S1 values), S5 (S4 values)",
-    "beta3 = 0", "e_conc_haz_cens = fixed(0)", "Methods 'Simulation Design'; S1/S5 `BETA_CNSR = 0`",
+    "beta1, beta2", "cov_conc_haz_event, cov_conc_haz_compete", "Table 1 (per scenario); S1 (S1 values), S5 (S4 values)",
+    "beta3 = 0", "cov_conc_haz_cens = fixed(0)", "Methods 'Simulation Design'; S1/S5 `BETA_CNSR = 0`",
     "Cumulative hazards", "d/dt(cumhaz_*) = hazard_*", "S1/S5 `d/dt(CHZ_*)`",
     "First-outcome cumulative incidence", "d/dt(cuminc_k) = hazard_k * sur_all", "Standard competing-risks identity; the analytical counterpart of the first-occurrence rule in Methods",
     "Dosing", "10, 30, 100 mg into `depot` every 28 days", "Methods 'Simulation Design'; S1 `add.dosing(..., dosing.interval = 28)`"
@@ -155,8 +155,8 @@ mods_typ <- lapply(mods, rxode2::zeroRe)
 coef_tab <- bind_rows(lapply(names(mods), function(s) {
   th <- mods[[s]]$theta
   data.frame(scenario = s,
-             beta1 = unname(th["e_conc_haz_event"]),
-             beta2 = unname(th["e_conc_haz_compete"]))
+             beta1 = unname(th["cov_conc_haz_event"]),
+             beta2 = unname(th["cov_conc_haz_compete"]))
 }))
 coef_tab
 stopifnot(
@@ -166,7 +166,7 @@ stopifnot(
 for (s in names(mods)[-1]) {
   th1 <- mods$S1$theta
   ths <- mods[[s]]$theta
-  keep <- setdiff(names(th1), c("e_conc_haz_event", "e_conc_haz_compete"))
+  keep <- setdiff(names(th1), c("cov_conc_haz_event", "cov_conc_haz_compete"))
   stopifnot(isTRUE(all.equal(th1[keep], ths[keep])),
             isTRUE(all.equal(mods$S1$omega, mods[[s]]$omega)))
 }

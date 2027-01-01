@@ -135,16 +135,16 @@ collect the complete provenance in one place.
 | Log-normal AFT survival | `surv` | `1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)` | Table 2 footnotes (days; scale = SD of `log(OS)`) |
 | Metastatic site count cap | `met_capped` | `min(METASTATIC_SITE_COUNT, 5)` | Table 2 footnote a & Table S3 footnote `*` |
 | Intercept (log day) | `lt_median` | `2.87` | Table 2 & Table S3: 2.87 (SE 0.164, z 17.50) |
-| `logKG` (1/week) | `e_logkg_tmed` | `-0.642` | Table 2 & Table S3: -0.642 (SE 0.0224, z -28.62) |
-| Albumin (g/L) | `e_alb_tmed` | `0.0262` | Table 2 & Table S3: 0.0262 (SE 0.00274, z 9.53) |
-| ECOG PS (>= 1 vs. 0) | `e_ecogge1_tmed` | `-0.270` | Table 2 & Table S3: -0.270 (SE 0.0295, z -9.12) |
-| Race (Asian vs. non-Asian) | `e_raceasian_tmed` | `0.319` | Table S3: +0.319 (Table 2 prints `-0.319` with z = `+7.36`; see Errata) |
-| Number of metastatic sites | `e_metastatic_site_count_tmed` | `-0.0733` | Table 2 & Table S3: -0.0733 (SE 0.0147, z -4.97) |
-| Neutrophil-to-lymphocyte ratio | `e_nlr_tmed` | `-0.0138` | Table 2 & Table S3: -0.0138 (SE 0.00263, z -5.25) |
-| Liver metastasis (yes vs. no) | `e_lmet_tmed` | `-0.174` | Table 2 & Table S3: -0.174 (SE 0.0396, z -4.39) |
-| Baseline SLD (mm) | `e_tumsld_tmed` | `-0.00122` | Table 2 & Table S3: -0.00122 (SE 0.000318, z -3.82) |
-| Line of therapy (2+ vs. 1) | `e_line_2l_tmed` | `-0.103` | Table 2 & Table S3: -0.103 (SE 0.0346, z -2.97); applied to `(1 - LINE_1L)` |
-| Sex (female vs. male) | `e_sexf_tmed` | `0.0840` | Table 2 & Table S3: 0.0840 (SE 0.0300, z 2.80) |
+| `logKG` (1/week) | `cov_logkg_tmed` | `-0.642` | Table 2 & Table S3: -0.642 (SE 0.0224, z -28.62) |
+| Albumin (g/L) | `cov_alb_tmed` | `0.0262` | Table 2 & Table S3: 0.0262 (SE 0.00274, z 9.53) |
+| ECOG PS (>= 1 vs. 0) | `cov_ecogge1_tmed` | `-0.270` | Table 2 & Table S3: -0.270 (SE 0.0295, z -9.12) |
+| Race (Asian vs. non-Asian) | `cov_raceasian_tmed` | `0.319` | Table S3: +0.319 (Table 2 prints `-0.319` with z = `+7.36`; see Errata) |
+| Number of metastatic sites | `cov_metastatic_site_count_tmed` | `-0.0733` | Table 2 & Table S3: -0.0733 (SE 0.0147, z -4.97) |
+| Neutrophil-to-lymphocyte ratio | `cov_nlr_tmed` | `-0.0138` | Table 2 & Table S3: -0.0138 (SE 0.00263, z -5.25) |
+| Liver metastasis (yes vs. no) | `cov_lmet_tmed` | `-0.174` | Table 2 & Table S3: -0.174 (SE 0.0396, z -4.39) |
+| Baseline SLD (mm) | `cov_tumsld_tmed` | `-0.00122` | Table 2 & Table S3: -0.00122 (SE 0.000318, z -3.82) |
+| Line of therapy (2+ vs. 1) | `cov_line_2l_tmed` | `-0.103` | Table 2 & Table S3: -0.103 (SE 0.0346, z -2.97); applied to `(1 - LINE_1L)` |
+| Sex (female vs. male) | `cov_sexf_tmed` | `0.0840` | Table 2 & Table S3: 0.0840 (SE 0.0300, z 2.80) |
 | `Log(scale)` | `lsd_log_time` | `-0.225` | Table 2 & Table S3: -0.225 (SE 0.0155, z -14.51; `sigma = 0.7985`) |
 
 # Deterministic structural checks
@@ -596,7 +596,7 @@ replication above serve as the validation suite.
 * **Line-of-therapy indicator polarity.** The canonical covariate `LINE_1L` is
   coded `1 = first-line`, `0 = 2L+`, whereas Kassir 2023 Table 2 estimates
   `Line of therapy (2+ vs. 1) = -0.103`. `Kassir_2023_atezolizumab_os` applies
-  `e_line_2l_tmed * (1 - LINE_1L)` inside `model()` so both the published
+  `cov_line_2l_tmed * (1 - LINE_1L)` inside `model()` so both the published
   intercept (`2.87`, corresponding to 1L) and the published coefficient
   (`-0.103`) remain numerically literal.
 * **Metastatic site count cap.** Per Table 2 footnote a, `model()` caps
@@ -633,7 +633,7 @@ internal evidence in the paper and its supplements:
    * Discussion (p. 209) states: *"The directions of the baseline prognostic
      factor effects were the same between the historical and the updated models
      for the eight covariates that are common in the two models."*
-   `Kassir_2023_atezolizumab_os` therefore encodes `e_raceasian_tmed <- 0.319`.
+   `Kassir_2023_atezolizumab_os` therefore encodes `cov_raceasian_tmed <- 0.319`.
 2. **Table 1 residual-variance unit.** Table 1 labels the additive residual
    error row `sigma^2 (mm) = 42.5`. As the variance of tumor size measured in
    `mm`, its dimension is `mm^2`; the model file encodes the additive residual

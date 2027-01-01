@@ -10,7 +10,7 @@ Briki_2026_fluorouracil_lbm <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on Vmax, (1 + e_age_vmax * (AGE - 60) / 60); 60 years is the reference (supplement Table S3 equation; NONMEM REF_AGE = 60).",
+      notes = "Linear effect on Vmax, (1 + cov_age_vmax * (AGE - 60) / 60); 60 years is the reference (supplement Table S3 equation; NONMEM REF_AGE = 60).",
       source_name = "AGE"
     ),
     LBM = list(
@@ -18,7 +18,7 @@ Briki_2026_fluorouracil_lbm <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Janmahasatian formula with HT in metres: men 9270 * WT / (6680 + 216 * WT / HT^2), women 9270 * WT / (8780 + 244 * WT / HT^2) (Methods 'Covariate analyses'; supplement Table S1). Power effect (LBM / 55)^e_lbm_vmax on Vmax (supplement Table S3; NONMEM REF_LBM = 55). Cohort medians 50, 56 and 49 kg in SID1-3 (Table 2).",
+      notes = "Janmahasatian formula with HT in metres: men 9270 * WT / (6680 + 216 * WT / HT^2), women 9270 * WT / (8780 + 244 * WT / HT^2) (Methods 'Covariate analyses'; supplement Table S1). Power effect (LBM / 55)^cov_lbm_vmax on Vmax (supplement Table S3; NONMEM REF_LBM = 55). Cohort medians 50, 56 and 49 kg in SID1-3 (Table 2).",
       source_name = "LBM"
     ),
     BSA = list(
@@ -26,7 +26,7 @@ Briki_2026_fluorouracil_lbm <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Mosteller formula, sqrt(HT[cm] * WT[kg] / 3600). Power effect (BSA / 1.7)^e_bsa_cl on linear CL (supplement Table S3; NONMEM REF_BSA = 1.7).",
+      notes = "Mosteller formula, sqrt(HT[cm] * WT[kg] / 3600). Power effect (BSA / 1.7)^cov_bsa_cl on linear CL (supplement Table S3; NONMEM REF_BSA = 1.7).",
       source_name = "BSA"
     ),
     WT = list(
@@ -72,15 +72,15 @@ Briki_2026_fluorouracil_lbm <- function() {
 
   ini({
     lvmax <- log(411); label("Maximum Michaelis-Menten elimination rate Vmax at age 60 and LBM 55 kg (mg/h)") # Table S3 'Vmax (mg/h)' 411 (RSE 23%)
-    e_lbm_vmax <- 0.484; label("Power exponent of (LBM / 55) on Vmax (unitless)") # Table S3 'thetaLBM' 0.484 (RSE 18%); supplement NONMEM alternative code THETA(13) '(0.48) ; Vm ~ LBM'
-    e_age_vmax <- -0.292; label("Linear effect of (AGE - 60) / 60 on Vmax (unitless)") # Table S3 'thetaAGE' -0.292 (RSE 25%)
+    cov_lbm_vmax <- 0.484; label("Power exponent of (LBM / 55) on Vmax (unitless)") # Table S3 'thetaLBM' 0.484 (RSE 18%); supplement NONMEM alternative code THETA(13) '(0.48) ; Vm ~ LBM'
+    cov_age_vmax <- -0.292; label("Linear effect of (AGE - 60) / 60 on Vmax (unitless)") # Table S3 'thetaAGE' -0.292 (RSE 25%)
     lkm <- log(1.89); label("Michaelis-Menten constant Km (mg/L)") # Table S3 'Km (mg/L)' 1.89 (RSE 24%)
     lcl <- log(59.2); label("Linear clearance CL at BSA 1.7 m^2 (L/h)") # Table S3 'CL (L/h)' 59.2 (RSE 11%)
-    e_bsa_cl <- 1.62; label("Power exponent of (BSA / 1.7) on CL (unitless)") # Table S3 'thetaBSA' 1.62 (RSE 25%)
+    cov_bsa_cl <- 1.62; label("Power exponent of (BSA / 1.7) on CL (unitless)") # Table S3 'thetaBSA' 1.62 (RSE 25%)
     lvc <- log(9.58); label("Central volume of distribution V1 (L)") # Table S3 'V1 (L)' 9.58 (RSE 21%)
     lq <- log(112); label("Intercompartmental clearance Q (L/h)") # Table S3 'Q (L/h)' 112 (RSE 20%)
     lvp <- log(13.6); label("Peripheral volume of distribution V2 at 70 kg (L)") # Table S3 'V2 (L)' 13.6 (RSE 12%)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT / 70) on V2 (unitless)") # Table S3 'thetaBW 1, fixed'
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT / 70) on V2 (unitless)") # Table S3 'thetaBW 1, fixed'
 
     etalvmax ~ 0.06540 # Table S3 'IIV Vmax (%CV)' 26; omega^2 = log(1 + 0.26^2)
     etalcl ~ 0.09176 # Table S3 'IIV CL (%CV)' 31; omega^2 = log(1 + 0.31^2)
@@ -91,12 +91,12 @@ Briki_2026_fluorouracil_lbm <- function() {
     addSd_Cc_study3 <- 0.0405; label("Additive residual SD, dataset SID3 (mg/L)") # Table S3 'sigma add SID3 (mg/L)' 0.0405 (RSE 4%)
   })
   model({
-    vmax <- exp(lvmax + etalvmax) * (1 + e_age_vmax * (AGE - 60) / 60) * (LBM / 55)^e_lbm_vmax
+    vmax <- exp(lvmax + etalvmax) * (1 + cov_age_vmax * (AGE - 60) / 60) * (LBM / 55)^cov_lbm_vmax
     km <- exp(lkm)
-    cl <- exp(lcl + etalcl) * (BSA / 1.7)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.7)^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     k12 <- q / vc
     k21 <- q / vp

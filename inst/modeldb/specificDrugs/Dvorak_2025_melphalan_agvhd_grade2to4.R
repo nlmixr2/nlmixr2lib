@@ -59,12 +59,12 @@ Dvorak_2025_melphalan_agvhd_grade2to4 <- function() {
     # Dichotomy at the cohort median (6.81 mg*h/L; Results), stated as
     # <= 6.8 vs > 6.8 mg*h/L throughout the paper; chosen, not estimated.
     cauc_cut <- fixed(6.8); label("Cumulative melphalan AUC cut point above which exposure is high (mg*h/L)") # Table 1 and Table 2 column headers
-    e_auc_melphalan_course_high_haz <- log(4.76); label("Log hazard ratio for grade II-IV acute GVHD, cAUC > 6.8 vs <= 6.8 mg*h/L (unitless)") # Supplementary Table 3a row 'Melphalan Predicted Exposure'; also Results, 'Acute Graft-Versus-Host Disease': HR 4.76 (95% CI 1.59-14.25), P = 0.005
+    cov_auc_melphalan_course_high_haz <- log(4.76); label("Log hazard ratio for grade II-IV acute GVHD, cAUC > 6.8 vs <= 6.8 mg*h/L (unitless)") # Supplementary Table 3a row 'Melphalan Predicted Exposure'; also Results, 'Acute Graft-Versus-Host Disease': HR 4.76 (95% CI 1.59-14.25), P = 0.005
   })
 
   model({
     caucHigh <- (AUC_MELPHALAN_COURSE > cauc_cut)
-    lhr <- e_auc_melphalan_course_high_haz * caucHigh
+    lhr <- cov_auc_melphalan_course_high_haz * caucHigh
     hr <- exp(lhr)
   })
 }

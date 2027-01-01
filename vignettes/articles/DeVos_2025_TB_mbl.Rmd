@@ -88,10 +88,10 @@ str(ui$meta$population)
 | Logistic MGIT growth; hazard `hscale * B` | n/a | Methods, `dB/dt_G` equation and its closed-form solution |
 | MGIT culture limit 42 days (`tcens_mgit`) | 42 days | Supplementary Material A |
 | `lmbl0` (MBL0\*) | 933.58 bacteria/inoculum | Table 1 |
-| `e_ttp_mbl0` (gamma\*) | -4.13 | Table 1 |
+| `cov_ttp_mbl0` (gamma\*) | -4.13 | Table 1 |
 | `lhl` (mHL) | 2.03 weeks = 14.21 days | Table 1 |
-| `e_soc_hl` (beta_SOC) | -0.50 (fixed) | Table 1; Methods (constrained for identifiability) |
-| `e_trt_hl` (beta_WGS) | -0.28 | Table 1; Results (assumed 28% reduction) |
+| `cov_soc_hl` (beta_SOC) | -0.50 (fixed) | Table 1; Methods (constrained for identifiability) |
+| `cov_trt_hl` (beta_WGS) | -0.28 | Table 1; Results (assumed 28% reduction) |
 | `etalhl` (sigma_I^2) | 0.33 | Table 1 |
 | `boxcox_lhl` (BXP) | 0.66 | Table 1 |
 | `pmax_pos` (Pmax) | 0.97 (fixed) | Table 1 |
@@ -406,9 +406,9 @@ and the simulated proportions are within a few percentage points of them.
   inoculum of `MBL0` bacteria (derived and checked above). It is not the 6.8-day C208
   reference of Svensson 2017. Check it against the reference of any cohort whose observed
   baseline TTP you supply as `TTP_MGIT_BASE`.
-- **Treatment effect is a design value.** `e_trt_hl = -0.28` is the effect size that the
+- **Treatment effect is a design value.** `cov_trt_hl = -0.28` is the effect size that the
   authors assumed for the SMARTT power calculation, not an estimate from trial data.
-  `e_soc_hl = -0.5` is fixed for identifiability; it rescales `mHL`, so the SOC half-life
+  `cov_soc_hl = -0.5` is fixed for identifiability; it rescales `mHL`, so the SOC half-life
   is 1.015 weeks.
 - **Time-varying treatment indicator.** The printed closed-form load uses a
   time-constant `WGS_i`. The simulation design switches patients to individualised

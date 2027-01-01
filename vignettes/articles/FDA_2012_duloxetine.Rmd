@@ -73,10 +73,10 @@ each `ini()` entry record the same provenance.
 | One-compartment, first-order absorption | -- | Review p. 8, 'Base Model' paragraph |
 | `lka` (ka, fixed) | 0.168 1/h | Review p. 8: 'Ka was fixed to the adult value of 0.168 h-1' |
 | `lcl` (CL/F at BSA 1.55 m^2, 60 mg) | 79.7 L/h | Review p. 8 final-model equation; p. 1 '79.7 L/h (%SE = 4%)' |
-| `e_bsa_cl` | 0.786 | Review p. 8: 'CL/F = 79.7*(BSA/1.55)^0.786 * (Dose/60)^-0.216' |
-| `e_dose_cl` | -0.216 | Review p. 8, same equation |
+| `cov_bsa_cl` | 0.786 | Review p. 8: 'CL/F = 79.7*(BSA/1.55)^0.786 * (Dose/60)^-0.216' |
+| `cov_dose_cl` | -0.216 | Review p. 8, same equation |
 | `lvc` (V/F, Caucasian) | 1200 L | Review p. 8 'V/F = 1200 * (RACE+1.31)'; p. 1 '1200 L (%SE= 9%)' |
-| `e_race_white_vc` | 0.31 | Review p. 8 'V/F = 1200 * (RACE+1.31)', read as below (Errata) |
+| `cov_race_white_vc` | 0.31 | Review p. 8 'V/F = 1200 * (RACE+1.31)', read as below (Errata) |
 | `etalcl` | 68% | Review Table 3 (p. 9), 'Interpatient variability on CL/F (%)' |
 | `etalvc` | 87% | Review Table 3 (p. 9), 'Interpatient variability on V/F (%)' |
 | `propSd` | 57% | Review Table 3 (p. 9), 'Residual Error (%)'; p. 8 'Residual error remained constant at 57%' |

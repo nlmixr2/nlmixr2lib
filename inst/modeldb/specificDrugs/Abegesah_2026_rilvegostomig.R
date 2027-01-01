@@ -103,11 +103,11 @@ Abegesah_2026_rilvegostomig <- function() {
     # CL WT exponent: Table 3 (CLBWT1 = 0.542, bootstrap median 0.549), the
     # Results prose and Table S9 all give 0.542; the printed CL_cont.cov
     # equation alone shows 0.520. The estimate table is followed.
-    e_wt_cl <- 0.542; label("Power exponent of body weight on CL (unitless)")         # Table 3: CLBWT1 = 0.542 (bootstrap 95% CI [0.319; 0.779]); Table S9
-    e_alb_cl <- -1.02; label("Power exponent of baseline albumin on CL (unitless)")   # Table 3: CLBALB1 = -1.02; Results CL_cont.cov: (BALB / 4)^-1.02
-    e_ada_low_cl <- 0.242; label("Fractional change in CL for low-titer TEADA (< 2560) (fraction)")   # Table 3: CLTEADA1 = 0.242; Results CL_cat.cov: (1 + 0.242)_{TEADA=1}
-    e_ada_high_cl <- 0.720; label("Fractional change in CL for high-titer TEADA (>= 2560) (fraction)") # Table 3: CLTEADA2 = 0.720; Results CL_cat.cov: (1 + 0.720)_{TEADA=2}
-    e_wt_vc <- 0.590; label("Power exponent of body weight on Vc (unitless)")         # Table 3: V1BWT1 = 0.590; Results Vc,i equation: (WT / 66.7)^0.590
+    cov_wt_cl <- 0.542; label("Power exponent of body weight on CL (unitless)")         # Table 3: CLBWT1 = 0.542 (bootstrap 95% CI [0.319; 0.779]); Table S9
+    cov_alb_cl <- -1.02; label("Power exponent of baseline albumin on CL (unitless)")   # Table 3: CLBALB1 = -1.02; Results CL_cont.cov: (BALB / 4)^-1.02
+    cov_ada_low_cl <- 0.242; label("Fractional change in CL for low-titer TEADA (< 2560) (fraction)")   # Table 3: CLTEADA1 = 0.242; Results CL_cat.cov: (1 + 0.242)_{TEADA=1}
+    cov_ada_high_cl <- 0.720; label("Fractional change in CL for high-titer TEADA (>= 2560) (fraction)") # Table 3: CLTEADA2 = 0.720; Results CL_cat.cov: (1 + 0.720)_{TEADA=2}
+    cov_wt_vc <- 0.590; label("Power exponent of body weight on Vc (unitless)")         # Table 3: V1BWT1 = 0.590; Results Vc,i equation: (WT / 66.7)^0.590
 
     # ---- Between-subject variability (Table 3, variances of log-normal etas)
     # No covariance is reported, so the block is diagonal.
@@ -131,12 +131,12 @@ Abegesah_2026_rilvegostomig <- function() {
 
     # ---- Covariate multipliers on CL (Results, CL_cat.cov / CL_cont.cov) --
     alb_gdl <- ALB / 10 # canonical g/L -> the paper's g/dL
-    cl_cat_cov <- (1 + e_ada_low_cl)^ada_low * (1 + e_ada_high_cl)^ada_high
-    cl_cont_cov <- (alb_gdl / 4)^e_alb_cl * (WT / 66.7)^e_wt_cl
+    cl_cat_cov <- (1 + cov_ada_low_cl)^ada_low * (1 + cov_ada_high_cl)^ada_high
+    cl_cont_cov <- (alb_gdl / 4)^cov_alb_cl * (WT / 66.7)^cov_wt_cl
 
     # ---- Individual parameters (Results, CL_T,i and Vc,i) -----------------
     cl <- exp(lcl + etalcl) * cl_cat_cov * cl_cont_cov
-    vc <- exp(lvc + etalvc) * (WT / 66.7)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 66.7)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

@@ -19,7 +19,7 @@ example_models:
 - FDA_2009_lamotrigine_seizure.R
 notes: >-
   Enters linearly without centering or log transformation in the founding model
-  (`e_seizure_frequency_bl_e0 * SEIZURE_FREQUENCY_BL`). Typical baseline values
+  (`cov_seizure_frequency_bl_e0 * SEIZURE_FREQUENCY_BL`). Typical baseline values
   reported in FDA NDA 022115 (review p. 163) are 0.3 seizures/day (LAM100034)
   and 0 seizures/day (LEP103944). Distinct from `LSR28_BL`, which is the
   natural log of the 28-day seizure rate. Spelled out in full per maintainer

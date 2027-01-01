@@ -171,21 +171,21 @@ Chawla_2025_molnupiravir_vl_day5 <- function() {
     # Supplementary Methods: y = e0 + b0 + Emax * EXP / (EC50 + EXP), with
     # the placebo-model covariate terms additive on the intercept.
     e0 <- 1.943; label("Intercept E0 of the Day 5 viral-load change at zero NHC exposure, zero log10 baseline viral load and the reference severity (log10 copies/mL)") # Chawla 2025 Table 2, E0 = 1.943 (SE 0.181)
-    e_sars_vload_e0 <- -0.506; label("Additive effect of baseline viral load on E0 per 1 log10 copies/mL of baseline viral load (unitless)") # Chawla 2025 Table 2, bVL = -0.506 (SE 0.015)
-    e_dis_covid19_mild_e0 <- -0.497; label("Additive shift on E0 for mild baseline severity (log10 copies/mL)") # Chawla 2025 Table 2, bDS = 'Mild' = -0.497 (SE 0.155)
-    e_dis_covid19_mod_e0 <- -0.324; label("Additive shift on E0 for moderate baseline severity (log10 copies/mL)") # Chawla 2025 Table 2, bDS = 'Moderate' = -0.324 (SE 0.156)
+    cov_sars_vload_e0 <- -0.506; label("Additive effect of baseline viral load on E0 per 1 log10 copies/mL of baseline viral load (unitless)") # Chawla 2025 Table 2, bVL = -0.506 (SE 0.015)
+    cov_dis_covid19_mild_e0 <- -0.497; label("Additive shift on E0 for mild baseline severity (log10 copies/mL)") # Chawla 2025 Table 2, bDS = 'Mild' = -0.497 (SE 0.155)
+    cov_dis_covid19_mod_e0 <- -0.324; label("Additive shift on E0 for moderate baseline severity (log10 copies/mL)") # Chawla 2025 Table 2, bDS = 'Moderate' = -0.324 (SE 0.156)
     emax <- -0.445; label("Maximal drug effect Emax on the Day 5 viral-load change, no diabetes (log10 copies/mL)") # Chawla 2025 Table 2, Emax = -0.445 (SE 0.207)
     lauc50 <- log(10262.543); label("NHC AUC0-12 giving half of Emax, AUC50 (nmol*h/L)") # Chawla 2025 Table 2, AUC50 = 10262.543 (SE 18320.328); Results quote 10,260 nM*hr
-    e_dis_diab_emax <- 0.707; label("Additive shift on Emax for diabetes (log10 copies/mL)") # Chawla 2025 Table 2, 'Additive covariates on Emax: Diabetes Yes' = 0.707 (SE 0.349)
+    cov_dis_diab_emax <- 0.707; label("Additive shift on Emax for diabetes (log10 copies/mL)") # Chawla 2025 Table 2, 'Additive covariates on Emax: Diabetes Yes' = 0.707 (SE 0.349)
     addSd_d_viral_load <- fixed(0.001); label("Placeholder additive residual SD on the typical-value prediction; the source residual is not reported (log10 copies/mL)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     auc50 <- exp(lauc50)
 
-    e0_i <- e0 + e_sars_vload_e0 * SARS_VLOAD +
-      e_dis_covid19_mild_e0 * DIS_COVID19_MILD + e_dis_covid19_mod_e0 * DIS_COVID19_MOD
-    emax_i <- emax + e_dis_diab_emax * DIS_DIAB
+    e0_i <- e0 + cov_sars_vload_e0 * SARS_VLOAD +
+      cov_dis_covid19_mild_e0 * DIS_COVID19_MILD + cov_dis_covid19_mod_e0 * DIS_COVID19_MOD
+    emax_i <- emax + cov_dis_diab_emax * DIS_DIAB
 
     d_viral_load <- e0_i + emax_i * AUC_NHC / (auc50 + AUC_NHC)
 

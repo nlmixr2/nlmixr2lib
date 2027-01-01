@@ -72,15 +72,15 @@ FDA_2016_reslizumab_muscle_ctrough <- function() {
     # Table 18 (Review p. 105 / PDF p. 102), 'Analysis of Maximum Likelihood
     # Estimates'. The table title says Cav,ss; its exposure row is CMIN.
     logit_ref <- -3.8124; label("Logit of the muscle disorder probability at Cmin = 0 and age 0 (unitless)") # Table 18 'Intercept' -3.8124 (SE 0.5212, p < 0.0001)
-    e_ctrough_logit <- -0.0147; label("Change in the logit per ug/mL of Cmin (1/(ug/mL))") # Table 18 'CMIN' -0.0147 (SE 0.0117, p = 0.2078)
-    e_age_logit <- 0.0223; label("Change in the logit per year of age (1/year)") # Table 18 'AGE' 0.0223 (SE 0.0101, p = 0.0272)
+    cov_ctrough_logit <- -0.0147; label("Change in the logit per ug/mL of Cmin (1/(ug/mL))") # Table 18 'CMIN' -0.0147 (SE 0.0117, p = 0.2078)
+    cov_age_logit <- 0.0223; label("Change in the logit per year of age (1/year)") # Table 18 'AGE' 0.0223 (SE 0.0101, p = 0.0272)
 
     # The source likelihood is Bernoulli; rxode2 needs an observation
     # declaration, so the probability carries a placeholder residual.
     addSd_prob_muscle_disorder <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_muscle_disorder <- logit_ref + e_ctrough_logit * CTROUGH + e_age_logit * AGE
+    logit_muscle_disorder <- logit_ref + cov_ctrough_logit * CTROUGH + cov_age_logit * AGE
     prob_muscle_disorder <- expit(logit_muscle_disorder)
     prob_muscle_disorder ~ add(addSd_prob_muscle_disorder)
   })

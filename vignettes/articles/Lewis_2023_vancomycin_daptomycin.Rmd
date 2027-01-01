@@ -68,13 +68,13 @@ The same information is available via
 | vancomycin `lvc` (median, L/kg) | log(0.766) | Table 1 'Vd (L/kg)' 0.8 +/- 0.24; median = mean / sqrt(1 + CV^2) |
 | vancomycin `lcl_nonrenal` (median, mL/min) | log(3.831) | Table 1 'Non-renal CL (mL/min)' 4 +/- 1.2 |
 | vancomycin `lsc_hemodialysis` (median SA at Qd 4.3) | log(0.480) | Table 1 'Saturation coefficient' 0.28-0.49; upper end at the lowest Qd |
-| vancomycin `e_dfr_sc` (power exponent) | -0.412 | log(0.28 / 0.49) / log(16.7 / 4.3); regression form assumed |
+| vancomycin `cov_dfr_sc` (power exponent) | -0.412 | log(0.28 / 0.49) / log(16.7 / 4.3); regression form assumed |
 | vancomycin `etalvc`, `etalcl_nonrenal` | 0.0862 (CV 30%) | Table 1 +/- SD / mean = 0.3 |
 | vancomycin `etalsc_hemodialysis` | 0.0392 (CV 20%) | Table 1 SA '+/- 20%' |
 | daptomycin `lvc` (median, L/kg) | log(0.155) | Table 1 'Vd (L/kg)' 0.16 +/- 0.04 |
 | daptomycin `lcl_nonrenal` (median, mL/min) | log(3.176) | Table 1 'Non-renal CL (mL/min)' 3.4 +/- 1.3 |
 | daptomycin `lsc_hemodialysis` (median SA at Qd 4.3) | log(0.118) | Table 1 'Saturation coefficient' 0.07-0.12; upper end at the lowest Qd |
-| daptomycin `e_dfr_sc` (power exponent) | -0.397 | log(0.07 / 0.12) / log(16.7 / 4.3); regression form assumed |
+| daptomycin `cov_dfr_sc` (power exponent) | -0.397 | log(0.07 / 0.12) / log(16.7 / 4.3); regression form assumed |
 | daptomycin `etalvc` (CV 25%), `etalcl_nonrenal` (CV 38.2%) | 0.0606, 0.1364 | Table 1 +/- SD / mean |
 | daptomycin `etalsc_hemodialysis` | 0.0392 (CV 20%) | Table 1 SA '+/- 20%' |
 | `propSd` | fixed 0 | Monte Carlo of predicted concentrations; no residual error |

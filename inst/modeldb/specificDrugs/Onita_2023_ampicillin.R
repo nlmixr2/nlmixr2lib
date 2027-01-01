@@ -88,7 +88,7 @@ Onita_2023_ampicillin <- function() {
     # The RSEs printed in Table 4 are those of the upstream fit.
     lcl <- fixed(log(11.03))
     label("Clearance at CLcr 68.3 mL/min (L/h)") # Table 4: thetaCL(L/h) 11.03 (5.1); section 4.1: 'CL = 11.03 and 10.50 (L/h)'
-    e_crcl_cl <- fixed(0.831)
+    cov_crcl_cl <- fixed(0.831)
     label("Power exponent on (CLcr / 68.3 mL/min) for CL (unitless)") # Table 4: thetaCLcr on CL 0.831 (14.1); equation 'CL (L/h) = thetaCL x (CLcr/68.3)^thetaCLcr'
     lvc <- fixed(log(7.80))
     label("Central volume of distribution (L)") # Table 4: Vcentral (L) = thetaVcentral 7.80 (5.9)
@@ -125,7 +125,7 @@ Onita_2023_ampicillin <- function() {
 
   model({
     # Individual parameters (Table 4 parameter equations, exponential IIV).
-    cl <- exp(lcl + etalcl) * (CRCL / 68.3)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 68.3)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

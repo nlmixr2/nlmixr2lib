@@ -83,19 +83,19 @@ FDA_2018_nivolumab_os_nsqnsclc_cavg <- function() {
   ini({
     # Table 13, PDF p. 190 (review p. 53): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_alb_haz <- log(0.56)
+    cov_alb_haz <- log(0.56)
     label("Log hazard ratio per g/dL of baseline albumin (dL/g)") # Table 13, PDF p. 190 (review p. 53), 'Albumin': HR 0.56 (95% CI 0.418, 0.75), p = 0.000101; log(HR)
-    e_ecog_ge1_haz <- log(1.51)
+    cov_ecog_ge1_haz <- log(1.51)
     label("Log hazard ratio for ECOG performance status >= 1 (unitless)") # Table 13, PDF p. 190 (review p. 53), 'ECOG (1+)': HR 1.51 (95% CI 1.1, 2.07), p = 0.0103; log(HR)
-    e_log_cav_haz <- log(0.726)
+    cov_log_cav_haz <- log(0.726)
     label("Log hazard ratio per natural-log unit of first-month Cavg (unitless)") # Table 13, PDF p. 190 (review p. 53), 'Log CAVG (ug/mL)': HR 0.726 (95% CI 0.553, 0.953), p = 0.0213; log(HR)
-    e_line_2l_haz <- log(0.656)
+    cov_line_2l_haz <- log(0.656)
     label("Log hazard ratio for second-line versus later-line therapy (unitless)") # Table 13, PDF p. 190 (review p. 53), '2nd line of therapy': HR 0.656 (95% CI 0.488, 0.883), p = 0.00539; log(HR)
-    e_log_ldh_haz <- log(1.98)
+    cov_log_ldh_haz <- log(1.98)
     label("Log hazard ratio per natural-log unit of baseline LDH (unitless)") # Table 13, PDF p. 190 (review p. 53), 'Log Lactate dehydrogenase': HR 1.98 (95% CI 1.51, 2.61), p = 1.00E-06; log(HR)
-    e_pdl1_tum_pos_haz <- log(0.686)
+    cov_pdl1_tum_pos_haz <- log(0.686)
     label("Log hazard ratio for PD-L1 positive versus negative (unitless)") # Table 13, PDF p. 190 (review p. 53), 'PDL1: Positive': HR 0.686 (95% CI 0.5, 0.942), p = 0.0199; log(HR)
-    e_pdl1_tum_missing_haz <- log(1.16)
+    cov_pdl1_tum_missing_haz <- log(1.16)
     label("Log hazard ratio for PD-L1 unknown versus negative (unitless)") # Table 13, PDF p. 190 (review p. 53), 'PDL1: Unknown': HR 1.16 (95% CI 0.841, 1.61), p = 0.362; log(HR)
   })
 
@@ -104,13 +104,13 @@ FDA_2018_nivolumab_os_nsqnsclc_cavg <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_alb_haz * (ALB / 10) +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_log_cav_haz * log(CAV) +
-      e_line_2l_haz * LINE_2L +
-      e_log_ldh_haz * log(LDH) +
-      e_pdl1_tum_pos_haz * PDL1_TUM_POS +
-      e_pdl1_tum_missing_haz * PDL1_TUM_MISSING
+    lhr <- cov_alb_haz * (ALB / 10) +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_log_cav_haz * log(CAV) +
+      cov_line_2l_haz * LINE_2L +
+      cov_log_ldh_haz * log(LDH) +
+      cov_pdl1_tum_pos_haz * PDL1_TUM_POS +
+      cov_pdl1_tum_missing_haz * PDL1_TUM_MISSING
     hr <- exp(lhr)
   })
 }

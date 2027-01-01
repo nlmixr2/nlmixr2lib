@@ -84,9 +84,9 @@ str(mod()$population)
 | `lvc` | log(12.1147) L | THETA(2); Supplementary Table 3 12.1 L |
 | `lq` | log(11.5762) L/h | THETA(3); Supplementary Table 3 11.6 L/hr |
 | `lvp` | log(8.24349) L | THETA(4); Supplementary Table 3 8.24 L |
-| `e_ffm_cl`, `e_ffm_q` | 0.75, fixed | `$PK` `(FFM/25) ** 0.75` |
-| `e_ffm_vc`, `e_ffm_vp` | 1, fixed | `$PK` `(FFM/25)` |
-| `e_crcl_cl` | 0.53776 | THETA(7) `CL_CRCL` |
+| `cov_ffm_cl`, `cov_ffm_q` | 0.75, fixed | `$PK` `(FFM/25) ** 0.75` |
+| `cov_ffm_vc`, `cov_ffm_vp` | 1, fixed | `$PK` `(FFM/25)` |
+| `cov_crcl_cl` | 0.53776 | THETA(7) `CL_CRCL` |
 | `etalcl`, `etalvc`, `etalvp` block | 0.150099; 0.200752, 0.360378; 0.112007, 0.213578, 0.192386 | `$OMEGA BLOCK(3)` |
 | `propSd` | 0.127193 | THETA(5); Supplementary Table 3 'Proportional error' 12.7% |
 | `addSd` | 0.001 mg/L, fixed | THETA(6) `(0,0.001) FIX` |
@@ -96,11 +96,11 @@ str(mod()$population)
 | `d/dt(auc_central) <- central / vc` | n/a | `$DES` `DADT(3) = A(1)/V` |
 | `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | `$ERROR` `Y = IPRED * (1 + PROP * EPS(1)) + ADD * EPS(1)`, `$SIGMA 1 FIX` |
 | `cauc_cut` | 6.8 mg\*h/L, fixed | Table 1 and Table 2 group headers (cohort median 6.81) |
-| `e_auc_melphalan_course_high_haz`, ES | log(2.94) | Supplementary Table 2a, HR 2.94 (1.3-6.66) |
-| `e_auc_melphalan_course_high_haz`, grade II-IV aGVHD | log(4.76) | Supplementary Table 3a, HR 4.76 (1.59-14.25) |
-| `e_auc_melphalan_course_high_haz`, grade III-IV aGVHD | log(15.1) | Supplementary Table 4a, HR 15.1 (1.97-115.54) |
-| `e_auc_melphalan_course_high_haz`, cGVHD | log(4.84) | Supplementary Table 5a, HR 4.84 (1.05-22.39) |
-| `e_auc_melphalan_course_high_haz`, 1 - GRFS | log(2.23) | Supplementary Table 9a, HR 2.23 (1.09-4.53) |
+| `cov_auc_melphalan_course_high_haz`, ES | log(2.94) | Supplementary Table 2a, HR 2.94 (1.3-6.66) |
+| `cov_auc_melphalan_course_high_haz`, grade II-IV aGVHD | log(4.76) | Supplementary Table 3a, HR 4.76 (1.59-14.25) |
+| `cov_auc_melphalan_course_high_haz`, grade III-IV aGVHD | log(15.1) | Supplementary Table 4a, HR 15.1 (1.97-115.54) |
+| `cov_auc_melphalan_course_high_haz`, cGVHD | log(4.84) | Supplementary Table 5a, HR 4.84 (1.05-22.39) |
+| `cov_auc_melphalan_course_high_haz`, 1 - GRFS | log(2.23) | Supplementary Table 9a, HR 2.23 (1.09-4.53) |
 
 # Known-answer check: Supplementary Table 11
 
@@ -476,7 +476,7 @@ GVHD against a child at or below it.
   1.02-21.8; P = .048) and Supplementary Table 5a gives 4.84 (1.05-22.39;
   P = 0.04) for the same contrast. Both are internally consistent (the
   geometric means of their confidence limits are 4.72 and 4.85). The tabled
-  value is used; to adopt the text, set `e_auc_melphalan_course_high_haz` to
+  value is used; to adopt the text, set `cov_auc_melphalan_course_high_haz` to
   `log(4.7)` in `Dvorak_2025_melphalan_cgvhd`.
 * **Competing risks.** The Methods use Fine-Gray regression for GVHD, NRM and
   relapse, so the GVHD ratios are subdistribution hazard ratios; the

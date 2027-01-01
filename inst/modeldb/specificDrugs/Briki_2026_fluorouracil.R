@@ -10,7 +10,7 @@ Briki_2026_fluorouracil <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on Vmax, (1 + e_age_vmax * (AGE - 60) / 60); 60 years is the reference (Table 3 final-model equation; supplement NONMEM code REF_AGE = 60).",
+      notes = "Linear effect on Vmax, (1 + cov_age_vmax * (AGE - 60) / 60); 60 years is the reference (Table 3 final-model equation; supplement NONMEM code REF_AGE = 60).",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -18,7 +18,7 @@ Briki_2026_fluorouracil <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Source column SEX is coded 1 = male, 0 = female (Table 3 legend; supplement Table S1). Applied as (1 + e_sex_vmax * (1 - SEXF)) so women (SEXF = 1) are the reference and the paper's positive male coefficient keeps its sign.",
+      notes = "Source column SEX is coded 1 = male, 0 = female (Table 3 legend; supplement Table S1). Applied as (1 + cov_sex_vmax * (1 - SEXF)) so women (SEXF = 1) are the reference and the paper's positive male coefficient keeps its sign.",
       source_name = "SEX"
     ),
     BSA = list(
@@ -26,7 +26,7 @@ Briki_2026_fluorouracil <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Mosteller formula, sqrt(HT[cm] * WT[kg] / 3600) (Methods 'Covariate analyses'; supplement Table S1). Power effect (BSA / 1.7)^e_bsa_cl on linear CL (Table 3; NONMEM REF_BSA = 1.7).",
+      notes = "Mosteller formula, sqrt(HT[cm] * WT[kg] / 3600) (Methods 'Covariate analyses'; supplement Table S1). Power effect (BSA / 1.7)^cov_bsa_cl on linear CL (Table 3; NONMEM REF_BSA = 1.7).",
       source_name = "BSA"
     ),
     WT = list(
@@ -72,15 +72,15 @@ Briki_2026_fluorouracil <- function() {
 
   ini({
     lvmax <- log(429); label("Maximum Michaelis-Menten elimination rate Vmax for a 60-year-old woman (mg/h)") # Table 3 'Vmax (mg/h)' 429 (RSE 22%); supplement NONMEM THETA(1) 429
-    e_sex_vmax <- 0.183; label("Fractional increase in Vmax for men versus women (unitless)") # Table 3 'thetaMale' 0.183 (RSE 18%); NONMEM THETA(13) (1 + SEX*THETA(13)), SEX 1 = male
-    e_age_vmax <- -0.289; label("Linear effect of (AGE - 60) / 60 on Vmax (unitless)") # Table 3 'thetaAGE' -0.289 (RSE 25%); NONMEM THETA(12) (1 + ADJ_AGE*THETA(12))
+    cov_sex_vmax <- 0.183; label("Fractional increase in Vmax for men versus women (unitless)") # Table 3 'thetaMale' 0.183 (RSE 18%); NONMEM THETA(13) (1 + SEX*THETA(13)), SEX 1 = male
+    cov_age_vmax <- -0.289; label("Linear effect of (AGE - 60) / 60 on Vmax (unitless)") # Table 3 'thetaAGE' -0.289 (RSE 25%); NONMEM THETA(12) (1 + ADJ_AGE*THETA(12))
     lkm <- log(2.34); label("Michaelis-Menten constant Km (mg/L)") # Table 3 'Km (mg/L)' 2.34 (RSE 22%); NONMEM THETA(2)
     lcl <- log(52.6); label("Linear clearance CL at BSA 1.7 m^2 (L/h)") # Table 3 'CL (L/h)' 52.6 (RSE 13%); NONMEM THETA(3)
-    e_bsa_cl <- 2.61; label("Power exponent of (BSA / 1.7) on CL (unitless)") # Table 3 'thetaBSA' 2.61 (RSE 14%); NONMEM THETA(11)
+    cov_bsa_cl <- 2.61; label("Power exponent of (BSA / 1.7) on CL (unitless)") # Table 3 'thetaBSA' 2.61 (RSE 14%); NONMEM THETA(11)
     lvc <- log(9.21); label("Central volume of distribution V1 (L)") # Table 3 'V1 (L)' 9.21 (RSE 24%); NONMEM THETA(4)
     lq <- log(125); label("Intercompartmental clearance Q (L/h)") # Table 3 'Q (L/h)' 125 (RSE 19%); NONMEM THETA(5)
     lvp <- log(14.6); label("Peripheral volume of distribution V2 at 70 kg (L)") # Table 3 'V2 (L)' 14.6 (RSE 11%); NONMEM THETA(6)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT / 70) on V2 (unitless)") # Table 3 'thetaBW 1, fixed'; NONMEM THETA(10) '(1) FIX'
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT / 70) on V2 (unitless)") # Table 3 'thetaBW 1, fixed'; NONMEM THETA(10) '(1) FIX'
 
     etalvmax ~ 0.061 # NONMEM $OMEGA 'IIV Vm' 0.061; Table 3 'IIV Vmax (%CV)' 25 = sqrt(exp(0.061) - 1)
     etalcl ~ 0.109 # NONMEM $OMEGA 'IIV CL' 0.109; Table 3 'IIV CL (%CV)' 34 = sqrt(exp(0.109) - 1)
@@ -93,12 +93,12 @@ Briki_2026_fluorouracil <- function() {
     addSd_Cc_study3 <- 0.0407; label("Additive residual SD, dataset SID3 (mg/L)") # Table 3 'sigma add SID3 (mg/L)' 0.0407 (RSE 4%); NONMEM THETA(9)
   })
   model({
-    vmax <- exp(lvmax + etalvmax) * (1 + e_age_vmax * (AGE - 60) / 60) * (1 + e_sex_vmax * (1 - SEXF))
+    vmax <- exp(lvmax + etalvmax) * (1 + cov_age_vmax * (AGE - 60) / 60) * (1 + cov_sex_vmax * (1 - SEXF))
     km <- exp(lkm)
-    cl <- exp(lcl + etalcl) * (BSA / 1.7)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.7)^cov_bsa_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     k12 <- q / vc
     k21 <- q / vp

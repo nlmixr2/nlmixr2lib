@@ -60,9 +60,9 @@ Meigel_2026_amikacin <- function() {
     lvp <- log(0.424); label("Peripheral-volume allometric prefactor exp(a); WT in kg (L)")  # Meigel 2026 Suppl. Table 3.6: Vp amikacin prefactor 0.424
     lq <- log(0.012); label("Intercompartmental-clearance allometric prefactor exp(a); WT in kg (L/h)")  # Meigel 2026 Suppl. Table 3.6: Q amikacin prefactor 0.012
 
-    e_wt_vc <- 0.823; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc amikacin exponent 0.823
-    e_wt_vp <- 1.01; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp amikacin exponent 1.01
-    e_wt_q <- 1.86; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q amikacin exponent 1.86
+    cov_wt_vc <- 0.823; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc amikacin exponent 0.823
+    cov_wt_vp <- 1.01; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp amikacin exponent 1.01
+    cov_wt_q <- 1.86; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q amikacin exponent 1.86
 
     # Clearance-to-GFR proportionality: K_{S,1} = 0.6175 (OLS slope, Tod 1998)
     # times the Cockcroft-Gault/51Cr-EDTA bias correction K_{S,2} = 1.309
@@ -83,9 +83,9 @@ Meigel_2026_amikacin <- function() {
   })
 
   model({
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp <- exp(lvp + etalvp) * WT^e_wt_vp
-    q <- exp(lq + etalq) * WT^e_wt_q
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp <- exp(lvp + etalvp) * WT^cov_wt_vp
+    q <- exp(lq + etalq) * WT^cov_wt_q
 
     # Absolute GFR (L/h) from BSA-normalized mGFR; CL = ks_gfr * GFR_abs with
     # the reabsorbed fraction k_reabs = 0 (Online Supplement eqs. 1, 7).

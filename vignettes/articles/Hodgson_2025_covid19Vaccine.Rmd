@@ -253,7 +253,7 @@ age_tok <- c("le30", NA, "40to50", "50to60", "gt60")
 cell_value <- function(th, stem, ub, bnt, ge28, age_grp) {
   lp <- th[[paste0("logit", stem)]] + bnt * th[[paste0("e_trt_tozinameran_logit", stem)]] +
     ge28 * th[[paste0("e_sars_vaccine_dose_interval_logit", stem)]] +
-    (if (age_grp == 2) 0 else th[[sprintf("e_age_%s_logit%s", age_tok[age_grp], stem)]])
+    (if (age_grp == 2) 0 else th[[sprintf("cov_age_%s_logit%s", age_tok[age_grp], stem)]])
   ub * plogis(lp)
 }
 # Natural-scale average over the cells, weighted as the Stan code weights them

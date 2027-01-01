@@ -121,8 +121,8 @@ FDA_2011_ruxolitinib_spleen <- function() {
     lkout <- log(0.00145); label("First-order spleen volume removal rate constant kout (1/h)") # Table 3: kout = 0.00145 hr^-1 (%SEM 16.2)
     limax <- log(0.765); label("Maximum fractional inhibition of spleen volume production Imax (fraction)") # Table 3: Imax = 0.765 (%SEM 9.14), IIV NE
     lic50 <- log(414); label("Ruxolitinib Css(ave) for half-maximal inhibition in JAK2 V617F-negative males (nmol/L)") # Table 3: IC50 negative JAK2V617F = 414 nM (%SEM 17.0)
-    e_tum_jak2_v617f_mut_ic50 <- log(206 / 414); label("Log-ratio shift in IC50 for JAK2 V617F-positive or unknown subjects (unitless)") # Table 3: IC50 positive/unknown = 206 nM (%SEM 14.5) vs negative 414 nM
-    e_sexf_ic50 <- -0.410; label("Proportional shift in IC50 for female subjects (fraction)") # Table 3: Proportional shift in IC50 for female subjects = -0.410 (%SEM 25.9)
+    cov_tum_jak2_v617f_mut_ic50 <- log(206 / 414); label("Log-ratio shift in IC50 for JAK2 V617F-positive or unknown subjects (unitless)") # Table 3: IC50 positive/unknown = 206 nM (%SEM 14.5) vs negative 414 nM
+    cov_sexf_ic50 <- -0.410; label("Proportional shift in IC50 for female subjects (fraction)") # Table 3: Proportional shift in IC50 for female subjects = -0.410 (%SEM 25.9)
 
     # IIV: additive SD on Eplc; log-normal %CV on kout and IC50 (omega^2 = log(1 + CV^2))
     etapmax ~ 0.012321 # Table 3: Eplc IIV = 0.111 SD (%SEM 23.0); additive variance = 0.111^2
@@ -137,8 +137,8 @@ FDA_2011_ruxolitinib_spleen <- function() {
     kout <- exp(lkout + etalkout)
     imax <- exp(limax)
     # Exact reproduction of: IC50_j = (414*(1 - JAK_j) + 206*JAK_j) * (1 - 0.410*SEXF_j) * exp(eta)
-    ic50 <- exp(lic50 + e_tum_jak2_v617f_mut_ic50 * TUM_JAK2_V617F_MUT + etalic50) *
-      (1 + e_sexf_ic50 * SEXF)
+    ic50 <- exp(lic50 + cov_tum_jak2_v617f_mut_ic50 * TUM_JAK2_V617F_MUT + etalic50) *
+      (1 + cov_sexf_ic50 * SEXF)
 
     kin <- kout * ORGVOL_SPLEEN
     inh <- 1 + eplc - (imax * CSS_RUXOLITINIB) / (ic50 + CSS_RUXOLITINIB)

@@ -111,10 +111,10 @@ FDA_2016_blinatumomab_sponsor <- function() {
     lvc <- log(6.03); label("Volume of distribution V (L)") # Table 7 'Volume (V, L)' = 6.03 (RSE 8.13%)
 
     # Mixture: subpopulation 2 CL reached through the log ratio to subpopulation 1.
-    e_mix_fast_elim_cl <- log(4.75 / 1.56); label("Log ratio of subpopulation-2 to subpopulation-1 CL (unitless)") # Table 7 'Subpopulation 2 (L/h/70.7mL/min)' = 4.75 (RSE 17.6%) over subpopulation 1 = 1.56
+    cov_mix_fast_elim_cl <- log(4.75 / 1.56); label("Log ratio of subpopulation-2 to subpopulation-1 CL (unitless)") # Table 7 'Subpopulation 2 (L/h/70.7mL/min)' = 4.75 (RSE 17.6%) over subpopulation 1 = 1.56
 
     # Table 7 footnote a: CLi = CL * (CrCL/70.7)^theta
-    e_crcl_cl <- 0.532; label("Power exponent of creatinine clearance on CL, normalised to 70.7 mL/min (unitless)") # Table 7 'Effect of CrCL on CL (theta)' = 0.532 (RSE 11.7%)
+    cov_crcl_cl <- 0.532; label("Power exponent of creatinine clearance on CL, normalised to 70.7 mL/min (unitless)") # Table 7 'Effect of CrCL on CL (theta)' = 0.532 (RSE 11.7%)
 
     # IIV -- Table 7 prints %CV; read as sqrt(omega^2) x 100 (the sponsor's
     # convention for this model lineage), so omega^2 = (CV/100)^2. The
@@ -134,7 +134,7 @@ FDA_2016_blinatumomab_sponsor <- function() {
     # Creatinine clearance truncated at 150 mL/min as in the analysis dataset.
     crcl_capped <- min(CRCL, 150)
 
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (crcl_capped / 70.7)^e_crcl_cl
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (crcl_capped / 70.7)^cov_crcl_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

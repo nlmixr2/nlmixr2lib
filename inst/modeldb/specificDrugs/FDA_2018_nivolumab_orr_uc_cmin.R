@@ -45,9 +45,9 @@ FDA_2018_nivolumab_orr_uc_cmin <- function() {
     # scale, transcribed as printed.
     logit_ref <- -4.865
     label("Logit of objective response with all covariate terms at zero (unitless)") # Table 16, PDF p. 197 (review p. 60), 'Intercept': estimate -4.865 (SE 2.201), p = 0.027, OR 0.008 (0, 0.463)
-    e_pdl1_tum_pos_logit <- 0.663
+    cov_pdl1_tum_pos_logit <- 0.663
     label("Log-odds of response for tumor PD-L1 >= 1% (unitless)") # Table 16, PDF p. 197 (review p. 60), 'PDL1>=1%': estimate 0.663 (SE 0.333), p = 0.047, OR 1.94 (1.017, 3.779)
-    e_log_ctrough_logit <- 0.932
+    cov_log_ctrough_logit <- 0.932
     label("Log-odds of response per natural-log unit of first-month Cmin (unitless)") # Table 16, PDF p. 197 (review p. 60), 'Log Cmin (ug/mL)': estimate 0.932 (SE 0.633), p = 0.141, OR 2.54 (0.774, 9.309)
     addSd_prob_orr <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -55,8 +55,8 @@ FDA_2018_nivolumab_orr_uc_cmin <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_pdl1_tum_pos_logit * PDL1_TUM_POS +
-      e_log_ctrough_logit * log(CTROUGH)
+      cov_pdl1_tum_pos_logit * PDL1_TUM_POS +
+      cov_log_ctrough_logit * log(CTROUGH)
     prob_orr <- expit(logit_orr)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_orr) on the rxSolve output.

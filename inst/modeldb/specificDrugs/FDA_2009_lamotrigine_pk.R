@@ -194,17 +194,17 @@ FDA_2009_lamotrigine_pk <- function() {
     label("Reference oral bioavailability for study LEP103944 (fraction)") # Review pp. 161-162 (PDF pp. 99-100); LEP103944 is F = 1 reference
 
     # Allometric exponents (review p. 158 / PDF p. 96)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance (unitless)") # Review p. 158 (PDF p. 96), 'CL= THETA(x)*(WEIG/MWEI)**0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volume (unitless)") # Review p. 158 (PDF p. 96), 'V=THETA(y)*(WEIG/MWEI)'
 
     # Covariate effects (review pp. 161-162 / PDF pp. 99-100)
-    e_conmed_vpa_cl <- -1.22
+    cov_conmed_vpa_cl <- -1.22
     label("Additive shift in clearance with concomitant valproate (L/h)") # Review p. 161 (PDF p. 99), PopPK table, row 'theta2 VAL ON CL' = -1.22 (s.e. 0.222, 95% CI [-1.66; -0.785])
-    e_conmed_eiaed_cl <- 1.73
+    cov_conmed_eiaed_cl <- 1.73
     label("Additive shift in clearance with concomitant enzyme-inducing AED (L/h)") # Review p. 161 (PDF p. 99), PopPK table, row 'theta3 INU ON CL' = 1.73 (s.e. 0.486, 95% CI [0.777; 2.68])
-    e_study_lep103944_fdepot <- 2.28
+    cov_study_lep103944_fdepot <- 2.28
     label("Relative bioavailability of study LAM100034 vs LEP103944 (unitless)") # Review p. 161 (PDF p. 99), PopPK table, row 'theta7 STUDY on F' = 2.28 (s.e. 0.247, 95% CI [1.80; 2.76])
 
     # Inter-individual variability (review p. 161 / PDF p. 99; IOV terms
@@ -227,9 +227,9 @@ FDA_2009_lamotrigine_pk <- function() {
     # assumed 70 kg; allometric scaling applies to total CL and V (review p. 158).
     # Additive AED shifts on typical CL follow review p. 162 arithmetic:
     # LEP103944 neutral = 3.5, inducer = 3.5 + 1.73 = 5.23, VPA = 3.5 - 1.22 = 2.28 L/h.
-    cl <- (exp(lcl) + e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED) *
-      (WT / 70)^e_wt_cl * exp(etalcl)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- (exp(lcl) + cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED) *
+      (WT / 70)^cov_wt_cl * exp(etalcl)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Formulation- and study-specific first-order absorption rate constant Ka
     ka <- exp(
@@ -243,7 +243,7 @@ FDA_2009_lamotrigine_pk <- function() {
 
     # 2. Relative bioavailability: F = 1 in LEP103944, F = 2.28 in LAM100034
     f(depot) <- exp(lfdepot) *
-      (1 + (e_study_lep103944_fdepot - 1) * (1 - STUDY_LEP103944))
+      (1 + (cov_study_lep103944_fdepot - 1) * (1 - STUDY_LEP103944))
 
     # 3. Closed-form one-compartment oral PK (dose in mg, vc in L -> ug/mL)
     Cc <- linCmt()

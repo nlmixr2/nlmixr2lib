@@ -47,7 +47,7 @@ Kane_2022_posaconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not on a PPI)",
-      notes = "Time-varying: 69 percent of plasma levels were collected during periods of PPI administration (abstract Results; poster 'PPI 69%'). Acts on suspension bioavailability only, as the multiplier (1 + e_conmed_ppi_fdepot * CONMED_PPI) = 0.69 with e_conmed_ppi_fdepot = -0.31 (poster Table 2 'FPPI on Fsus' -0.31; Figure 4C 'TVF2 * FPPI' lies 31 percent below TVF2).",
+      notes = "Time-varying: 69 percent of plasma levels were collected during periods of PPI administration (abstract Results; poster 'PPI 69%'). Acts on suspension bioavailability only, as the multiplier (1 + cov_conmed_ppi_fdepot * CONMED_PPI) = 0.69 with cov_conmed_ppi_fdepot = -0.31 (poster Table 2 'FPPI on Fsus' -0.31; Figure 4C 'TVF2 * FPPI' lies 31 percent below TVF2).",
       source_name = "PPI"
     ),
     ALT = list(
@@ -104,16 +104,16 @@ Kane_2022_posaconazole <- function() {
     lka_susp <- fixed(log(0.2)); label("Absorption rate constant, oral suspension (1/h)") # Table 2 'KaSUS (/hr)' 0.2 (fixed)
 
     # Allometric exponents fixed a priori (poster equation box).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLmax (unitless)") # poster 'CL_i = CL_std x (WT_i/70)^0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # poster 'V_i = V_std x (WT_i/70)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLmax (unitless)") # poster 'CL_i = CL_std x (WT_i/70)^0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # poster 'V_i = V_std x (WT_i/70)'
 
     # Covariate effect on CLmax
-    e_alt_clmax <- 0.17; label("Power exponent of ALT/49 U/L on CLmax (unitless)") # Table 2 'ALT on CLmax' 0.17 (RSE 75.7%)
+    cov_alt_clmax <- 0.17; label("Power exponent of ALT/49 U/L on CLmax (unitless)") # Table 2 'ALT on CLmax' 0.17 (RSE 75.7%)
 
     # Bioavailability (IV is the reference, F = 1)
     lfdepot_tablet <- log(0.8); label("Bioavailability of the delayed-release tablet (fraction)") # Table 2 'F1 TAB' 0.8 (RSE 22.1%); abstract 0.80
     lfdepot_dose50 <- log(39.04); label("Suspension dose per BSA giving F_sus = 0.5, D50 (mg/m^2)") # Table 2 'D50 SUS (mg/BSA)' 39.04 (RSE 14.1%); abstract 39.0 mg/BSA
-    e_conmed_ppi_fdepot <- -0.31; label("Fractional change in suspension bioavailability with a proton pump inhibitor (unitless)") # Table 2 'FPPI on Fsus' -0.31 (RSE -33.1%)
+    cov_conmed_ppi_fdepot <- -0.31; label("Fractional change in suspension bioavailability with a proton pump inhibitor (unitless)") # Table 2 'FPPI on Fsus' -0.31 (RSE -33.1%)
 
     # IIV -- poster Table 2 'IIV %CV'; omega^2 = log(1 + CV^2).
     etalclmax ~ 0.20727 # log(1 + 0.48^2); Table 2 'IIV %CV' CLmax 48% (RSE 37.5%)
@@ -127,9 +127,9 @@ Kane_2022_posaconazole <- function() {
   model({
     # Individual parameters, allometry centred on 70 kg; ALT centred on the
     # cohort median read from poster Figure 4A.
-    clmax <- exp(lclmax + etalclmax) * (WT / 70)^e_wt_cl * (ALT / 49)^e_alt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 70)^cov_wt_cl * (ALT / 49)^cov_alt_clmax
     km <- exp(lkm)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka_tablet * FORM_TABLET + lka_susp * (1 - FORM_TABLET))
 
     # Bioavailability of an oral dose (poster Table 1 header). IV doses into
@@ -138,7 +138,7 @@ Kane_2022_posaconazole <- function() {
     fdepot_dose50 <- exp(lfdepot_dose50)
     dose_bsa <- DOSE_POSACONAZOLE_MG / BSA
     f_susp <- (1 - dose_bsa / (dose_bsa + fdepot_dose50)) *
-      (1 + e_conmed_ppi_fdepot * CONMED_PPI)
+      (1 + cov_conmed_ppi_fdepot * CONMED_PPI)
     f_dose <- fdepot_tablet * FORM_TABLET + f_susp * (1 - FORM_TABLET)
 
     # Saturable clearance CL = CLmax * Km / (Km + C) (poster Figure 4D).

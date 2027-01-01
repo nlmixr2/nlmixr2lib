@@ -89,13 +89,13 @@ FDA_2012_rotigotine_irls <- function() {
   ini({
     emax <- 9.32
     label("Typical maximum rotigotine (verum) reduction in IRLS at baseline IRLS 25, theta1; IRLS points (unitless)") # Table 8 'theta1' = 9.32 (RSE 3.29%); TVEV = theta1 + theta5 x (E0 - 25)
-    e_irls_bl_emax <- 0.603
+    cov_irls_bl_emax <- 0.603
     label("Additive change in the verum maximum per point of baseline IRLS above 25, theta5 (unitless)") # Table 8 'theta5' = 0.603 (RSE 8.11%)
     lec50 <- log(0.227)
     label("Steady-state rotigotine concentration giving half the maximum verum effect, C50 (ng/mL)") # Table 8 'C50' = 0.227 (RSE 13.0%)
     pmax <- fixed(9.95)
     label("Typical maximum placebo reduction in IRLS at baseline IRLS 25, EP; IRLS points (unitless)") # Table 8 'EP' = 9.95 + 0.322 x (E0 - 25), RSE '-'
-    e_irls_bl_pmax <- fixed(0.322)
+    cov_irls_bl_pmax <- fixed(0.322)
     label("Additive change in the placebo maximum per point of baseline IRLS above 25 (unitless)") # Table 8 'EP' = 9.95 + 0.322 x (E0 - 25), RSE '-'; Equation 2 prints 0.322 as a constant
     lkplacebo <- fixed(log(0.0790))
     label("First-order onset rate constant of the placebo effect, TK (1/day)") # Table 8 'TK' = 0.0790 (footnote a), RSE '-'
@@ -112,12 +112,12 @@ FDA_2012_rotigotine_irls <- function() {
   model({
     # Placebo: EP * (1 - exp(-TK * t)), t in days since the start of
     # treatment (Equation 2).
-    pmax_i <- pmax + e_irls_bl_pmax * (IRLS_BL - 25) + etapmax
+    pmax_i <- pmax + cov_irls_bl_pmax * (IRLS_BL - 25) + etapmax
     kplacebo <- exp(lkplacebo + etalkplacebo)
     placebo <- pmax_i * (1 - exp(-kplacebo * time))
 
     # Verum: Emax function of the steady-state concentration (Equation 2).
-    emax_i <- emax + e_irls_bl_emax * (IRLS_BL - 25) + etaemax
+    emax_i <- emax + cov_irls_bl_emax * (IRLS_BL - 25) + etaemax
     ec50 <- exp(lec50 + etalec50)
     drug <- emax_i * CAV / (ec50 + CAV)
 

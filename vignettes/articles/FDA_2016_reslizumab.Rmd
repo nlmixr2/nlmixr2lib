@@ -61,7 +61,7 @@ The PK analysis pooled 10314 serum concentrations from 804 subjects in 8 studies
 | `lvc` | 3130 mL at 73 kg | Table 9 |
 | `lq` | 10.0 mL/h | Table 9 |
 | `lvp` | 2050 mL | Table 9 |
-| `e_wt_cl`, `e_wt_vc` | 0.561, 0.606 | Table 9; reference 73 kg from p. 96 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.561, 0.606 | Table 9; reference 73 kg from p. 96 |
 | IIV CL, Vc, Q, Vp | 33.3, 26.0, 97.2, 54.8 %CV | Table 9 |
 | IIV covariances | 0.0410, 0.0332, 0.129, 0.138, 0.382 | Table 9 (also Table 10, p. 99) |
 | `expSd_Cc_intensive`, `_phase2`, `_phase3` | 0.199, 0.581, 0.327 | Table 9 |
@@ -70,8 +70,8 @@ The PK analysis pooled 10314 serum concentrations from 804 subjects in 8 studies
 | IIV IC50 | 90.1 %CV | Table 11 |
 | `addSd_blood_eosinophils_intensive`, `_phase2`, `_phase3` | 0.262, 0.183, 0.278 x 10^9/L | Table 11 |
 | FEV1 = BL + Emax Week^S / (T50^S + Week^S) and covariate equations | -- | p. 91 |
-| `rbase`, `e_age_rbase`, `e_sexf_rbase`, `e_race_*_rbase` | 2.48, -0.0237, -0.597, -0.387 / -0.527 / -0.340 | p. 91; Table 12 (p. 101) |
-| `emax`, `e_bmi_emax`, `e_cav_emax` | 0.171, -2.22, 0.003379 | p. 91 and p. 105 (Table 12 prints the slope as 0.00379) |
+| `rbase`, `cov_age_rbase`, `cov_sexf_rbase`, `cov_race_*_rbase` | 2.48, -0.0237, -0.597, -0.387 / -0.527 / -0.340 | p. 91; Table 12 (p. 101) |
+| `emax`, `cov_bmi_emax`, `cov_cav_emax` | 0.171, -2.22, 0.003379 | p. 91 and p. 105 (Table 12 prints the slope as 0.00379) |
 | `let50`, `lhill` | 13.3 weeks, 0.275 | p. 91; Table 12 |
 | IIV BL, Emax, S | 0.550 SD, 0.532 SD, 172 %CV | Table 12 |
 | `addSd_FEV1` | 0.236 L | Table 12 |

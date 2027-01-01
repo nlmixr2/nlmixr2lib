@@ -68,7 +68,7 @@ bioavailability.
 | Model element | Source location |
 |---|---|
 | Two-compartment PK with first-order absorption and lag; `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | Table 1 |
-| Relative bioavailability of the 420 mg dose, `e_dose_high_fdepot` = 0.625 | Table 1 |
+| Relative bioavailability of the 420 mg dose, `cov_dose_high_fdepot` = 0.625 | Table 1 |
 | CETP inhibition `E = Emax*C/(EC50 + C)`, applied as `(1 - E)` to kCETP HV, HL and LH; `lemax`, `lec50` | Results equations for E_CETPi(t); Table 2 |
 | Shared LMK parameters (`lr_in`, `lk_kidney`, `lk_dissoc`, `lgamma`, `lk_cetp_*`, `lk_vl`, `lk_out_vldl`, `lk_out_ldl`, `lk_srb1`, `lk_holo_c`, `k_holo_l`, `lslope_hdl_fusion`) | Table 2, posterior means |
 | Cohort-specific `lk_abca1_dose*`, `lr_in_vldl_dose*`, `lr_in_apob_dose*` | Table 2 rows '80 mg', '180 mg', '420 mg'; Supplementary Text 2 |

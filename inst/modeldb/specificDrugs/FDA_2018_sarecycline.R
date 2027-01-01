@@ -25,8 +25,8 @@ FDA_2018_sarecycline <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on CL/F ((WT / 78.7)^e_wt_cl) and Vc/F",
-        "((WT / 78.7)^e_wt_vc). Reference body weight 78.7 kg is reported in",
+        "Power covariate on CL/F ((WT / 78.7)^cov_wt_cl) and Vc/F",
+        "((WT / 78.7)^cov_wt_vc). Reference body weight 78.7 kg is reported in",
         "Section 13.4.3 (pp. 150, 155) and reproduces Table 64 and Figures",
         "12-13."
       ),
@@ -55,8 +55,8 @@ FDA_2018_sarecycline <- function() {
       notes = paste(
         "Per-record administered dose in mg (20-500 mg across Phase 1-3;",
         "60, 100, or 150 mg in Phase 3), centred at 100 mg. Acts linearly on",
-        "relative bioavailability F (1 + e_dose_fdepot * (DOSE - 100)) and as",
-        "an inverse power on ka ((100 / DOSE)^e_dose_ka). In rxode2 event",
+        "relative bioavailability F (1 + cov_dose_fdepot * (DOSE - 100)) and as",
+        "an inverse power on ka ((100 / DOSE)^cov_dose_ka). In rxode2 event",
         "tables, place event columns (id, time, amt, evid, cmt) before DOSE so",
         "rxode2 does not consume DOSE as the dose amount."
       ),
@@ -68,9 +68,9 @@ FDA_2018_sarecycline <- function() {
       type = "binary",
       reference_category = "0 (fasted)",
       notes = paste(
-        "Modifies relative bioavailability F (1 + e_fed_fdepot * FED) and,",
+        "Modifies relative bioavailability F (1 + cov_fed_fdepot * FED) and,",
         "interacting with formulation (FORM_CAPSULE), modifies ka via",
-        "e_fed_form_capsule_ka (capsule) or e_fed_form_tablet_ka (tablet)."
+        "cov_fed_form_capsule_ka (capsule) or cov_fed_form_tablet_ka (tablet)."
       ),
       source_name = "food"
     ),
@@ -242,26 +242,26 @@ FDA_2018_sarecycline <- function() {
     lfdepot <- fixed(log(1)); label("Reference relative oral bioavailability F (fraction)")      # Structural anchor F = 1 for fasted Phase 1 at 100 mg; Table 62
 
     # Body weight power exponents (centred at 78.7 kg; pp. 150, 155, Table 62)
-    e_wt_cl <- 0.291;         label("Power exponent of body weight on CL/F (unitless)")          # Table 62 theta10 'CL/F_WT' = 0.291 (RSE 22.5%, 95% CI 0.163-0.42)
-    e_wt_vc <- 0.706;         label("Power exponent of body weight on V1/F (unitless)")          # Table 62 theta11 'V1/F_WT' = 0.706 (RSE 10.2%, 95% CI 0.564-0.848)
+    cov_wt_cl <- 0.291;         label("Power exponent of body weight on CL/F (unitless)")          # Table 62 theta10 'CL/F_WT' = 0.291 (RSE 22.5%, 95% CI 0.163-0.42)
+    cov_wt_vc <- 0.706;         label("Power exponent of body weight on V1/F (unitless)")          # Table 62 theta11 'V1/F_WT' = 0.706 (RSE 10.2%, 95% CI 0.564-0.848)
 
     # Sex effects (male vs female reference; applied via (1 - SEXF))
-    e_sexf_cl <- 0.156;       label("Fractional increase in CL/F for male sex; applied via (1 - SEXF) (unitless)")  # Table 62 theta23 'CL/F_Male' = 0.156 (RSE 18.4%, 95% CI 0.0998-0.212)
-    e_sexf_vc <- 0.347;       label("Fractional increase in V1/F for male sex; applied via (1 - SEXF) (unitless)")  # Table 62 theta25 'V1/F_Male' = 0.347 (RSE 10.2%, 95% CI 0.278-0.417)
+    cov_sexf_cl <- 0.156;       label("Fractional increase in CL/F for male sex; applied via (1 - SEXF) (unitless)")  # Table 62 theta23 'CL/F_Male' = 0.156 (RSE 18.4%, 95% CI 0.0998-0.212)
+    cov_sexf_vc <- 0.347;       label("Fractional increase in V1/F for male sex; applied via (1 - SEXF) (unitless)")  # Table 62 theta25 'V1/F_Male' = 0.347 (RSE 10.2%, 95% CI 0.278-0.417)
 
     # Renal impairment effect on CL/F
-    e_renalimp_cl <- -0.258;  label("Fractional change in CL/F for renal impairment (unitless)") # Table 62 theta22 'CL/F_RenalImpairment' = -0.258 (RSE 9.5%, 95% CI -0.306 to -0.21)
+    cov_renalimp_cl <- -0.258;  label("Fractional change in CL/F for renal impairment (unitless)") # Table 62 theta22 'CL/F_RenalImpairment' = -0.258 (RSE 9.5%, 95% CI -0.306 to -0.21)
 
     # Dose, food, and study effects on ka and relative bioavailability F
-    e_fed_form_capsule_ka <- -0.837;    label("Fractional change in ka with food for capsule formulation (unitless)") # Table 62 theta8 'ka food capsule' = -0.837 (RSE 6.4%, 95% CI -0.942 to -0.732)
-    e_fed_form_tablet_ka  <- -0.670;    label("Fractional change in ka with food for tablet formulation (unitless)")  # Table 62 theta15 'ka food tablet' = -0.670 (RSE 22.2%, 95% CI -0.961 to -0.379)
-    e_dose_ka             <- 0.456;     label("Inverse power exponent of dose on ka via (100/DOSE)^e_dose_ka (unitless)") # Table 62 theta12 'ka dose' = 0.456 (RSE 44.3%, 95% CI 0.0602-0.853); inverse power verified against Table 64 & Figure 13
-    e_study_pr11914_ka    <- 17.4;      label("Fractional change in ka for Study PR-11914 (unitless)")                # Table 62 theta16 'ka study PR-11914' = 17.4 (RSE 117.7%, 95% CI -22.7 to 57.5)
-    e_study_sc1401_ka     <- -0.647;    label("Fractional change in ka for Study SC1401 (unitless)")                  # Table 62 theta20 'ka study SC1401' = -0.647 (RSE 11.7%, 95% CI -0.795 to -0.499)
-    e_study_sc1402_ka     <- -0.855;    label("Fractional change in ka for Study SC1402 (unitless)")                  # Table 62 theta21 'ka study SC1402' = -0.855 (RSE 4.8%, 95% CI -0.936 to -0.775)
-    e_fed_fdepot          <- -0.217;    label("Fractional change in bioavailability F with food (unitless)")          # Table 62 theta9 'F food' = -0.217 (RSE 11.4%, 95% CI -0.266 to -0.169)
-    e_study_phase3_fdepot <- -0.198;    label("Fractional change in bioavailability F in Phase 3 studies (unitless)") # Table 62 theta19 'F Ph3' = -0.198 (RSE 11.5%, 95% CI -0.242 to -0.153)
-    e_dose_fdepot         <- -0.000395; label("Linear slope of dose on bioavailability F centred at 100 mg (1/mg)")   # Table 62 theta24 'F_Dose' = -0.000395 (RSE 18.3%, 95% CI -0.000536 to -0.000254)
+    cov_fed_form_capsule_ka <- -0.837;    label("Fractional change in ka with food for capsule formulation (unitless)") # Table 62 theta8 'ka food capsule' = -0.837 (RSE 6.4%, 95% CI -0.942 to -0.732)
+    cov_fed_form_tablet_ka  <- -0.670;    label("Fractional change in ka with food for tablet formulation (unitless)")  # Table 62 theta15 'ka food tablet' = -0.670 (RSE 22.2%, 95% CI -0.961 to -0.379)
+    cov_dose_ka             <- 0.456;     label("Inverse power exponent of dose on ka via (100/DOSE)^cov_dose_ka (unitless)") # Table 62 theta12 'ka dose' = 0.456 (RSE 44.3%, 95% CI 0.0602-0.853); inverse power verified against Table 64 & Figure 13
+    cov_study_pr11914_ka    <- 17.4;      label("Fractional change in ka for Study PR-11914 (unitless)")                # Table 62 theta16 'ka study PR-11914' = 17.4 (RSE 117.7%, 95% CI -22.7 to 57.5)
+    cov_study_sc1401_ka     <- -0.647;    label("Fractional change in ka for Study SC1401 (unitless)")                  # Table 62 theta20 'ka study SC1401' = -0.647 (RSE 11.7%, 95% CI -0.795 to -0.499)
+    cov_study_sc1402_ka     <- -0.855;    label("Fractional change in ka for Study SC1402 (unitless)")                  # Table 62 theta21 'ka study SC1402' = -0.855 (RSE 4.8%, 95% CI -0.936 to -0.775)
+    cov_fed_fdepot          <- -0.217;    label("Fractional change in bioavailability F with food (unitless)")          # Table 62 theta9 'F food' = -0.217 (RSE 11.4%, 95% CI -0.266 to -0.169)
+    cov_study_phase3_fdepot <- -0.198;    label("Fractional change in bioavailability F in Phase 3 studies (unitless)") # Table 62 theta19 'F Ph3' = -0.198 (RSE 11.5%, 95% CI -0.242 to -0.153)
+    cov_dose_fdepot         <- -0.000395; label("Linear slope of dose on bioavailability F centred at 100 mg (1/mg)")   # Table 62 theta24 'F_Dose' = -0.000395 (RSE 18.3%, 95% CI -0.000536 to -0.000254)
 
     # Inter-individual variability (variances and covariance; Table 62, p. 151)
     # Footnote reports CV% = sqrt(omega^2)*100: CL/F 18.3%, V1/F 17.8%, ka 109%; r(CL/F, V1/F) = 0.812.
@@ -281,30 +281,30 @@ FDA_2018_sarecycline <- function() {
   model({
     # 1. Derived covariate terms (WT centred at 78.7 kg; DOSE centred at 100 mg)
     is_male  <- 1 - SEXF
-    ka_food  <- 1 + FED * (e_fed_form_capsule_ka * FORM_CAPSULE + e_fed_form_tablet_ka * (1 - FORM_CAPSULE))
-    ka_study <- (1 + e_study_pr11914_ka * STUDY_PR11914) *
-      (1 + e_study_sc1401_ka * STUDY_SC1401) *
-      (1 + e_study_sc1402_ka * STUDY_SC1402)
+    ka_food  <- 1 + FED * (cov_fed_form_capsule_ka * FORM_CAPSULE + cov_fed_form_tablet_ka * (1 - FORM_CAPSULE))
+    ka_study <- (1 + cov_study_pr11914_ka * STUDY_PR11914) *
+      (1 + cov_study_sc1401_ka * STUDY_SC1401) *
+      (1 + cov_study_sc1402_ka * STUDY_SC1402)
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) *
-      (WT / 78.7)^e_wt_cl *
-      (1 + e_sexf_cl * is_male) *
-      (1 + e_renalimp_cl * RENALIMP)
+      (WT / 78.7)^cov_wt_cl *
+      (1 + cov_sexf_cl * is_male) *
+      (1 + cov_renalimp_cl * RENALIMP)
     vc <- exp(lvc + etalvc) *
-      (WT / 78.7)^e_wt_vc *
-      (1 + e_sexf_vc * is_male)
+      (WT / 78.7)^cov_wt_vc *
+      (1 + cov_sexf_vc * is_male)
     ka <- exp(lka + etalka) *
       ka_food *
-      (100 / DOSE)^e_dose_ka *
+      (100 / DOSE)^cov_dose_ka *
       ka_study
     q      <- exp(lq)
     vp     <- exp(lvp)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot) *
-      (1 + e_fed_fdepot * FED) *
-      (1 + e_study_phase3_fdepot * STUDY_PHASE3) *
-      (1 + e_dose_fdepot * (DOSE - 100))
+      (1 + cov_fed_fdepot * FED) *
+      (1 + cov_study_phase3_fdepot * STUDY_PHASE3) *
+      (1 + cov_dose_fdepot * (DOSE - 100))
 
     # 3. Micro-constants
     kel <- cl / vc

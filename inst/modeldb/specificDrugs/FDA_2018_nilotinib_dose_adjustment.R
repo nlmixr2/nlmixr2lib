@@ -43,13 +43,13 @@ FDA_2018_nilotinib_dose_adjustment <- function() {
     # Table 3 (review page 12), cohort 'Imatinib/dasatinib resistant
     # intolerant Ph+ CML-CP'. Coefficients are on the logit scale.
     logit_ref <- 7.32; label("Logit of the probability of an AE leading to dose modification at log(dose intensity) = 0 (unitless)") # Table 3 Cohort 1 'Intercept' = 7.3200 (SE 28.1000; 95% CI -47.8 to 62.5)
-    e_logdose_logit <- -1.22; label("Change in the logit per unit natural log of dose intensity (unitless)") # Table 3 Cohort 1 'Log DI' = -1.2200 (SE 4.6000; 95% CI -10.2 to 7.79)
+    cov_logdose_logit <- -1.22; label("Change in the logit per unit natural log of dose intensity (unitless)") # Table 3 Cohort 1 'Log DI' = -1.2200 (SE 4.6000; 95% CI -10.2 to 7.79)
 
     addSd_prob_dose_adjustment <- fixed(0.001); label("Placeholder additive residual SD on prob_dose_adjustment; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_dose_adjustment <- logit_ref + e_logdose_logit * log(DOSE_NILOTINIB_MGM2D)
+    logit_dose_adjustment <- logit_ref + cov_logdose_logit * log(DOSE_NILOTINIB_MGM2D)
     prob_dose_adjustment <- expit(logit_dose_adjustment)
 
     prob_dose_adjustment ~ add(addSd_prob_dose_adjustment)

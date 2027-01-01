@@ -109,23 +109,23 @@ all trials.
 | Covariate form `1 + theta * (...)`, multiplicative | -- | Table 2 footnote; supplementary control streams |
 | Time unit | week | Control streams (`;;time-date (weeks!)`); Figure 1 x-axis; Methods 2.3 (`RS = -log(OS)/52`) |
 | iPrEx `lhaz_base` | log(0.00103) | Table 2 |
-| iPrEx `e_receptive_anal_no_condom_haz` | -0.73 | Table 2, theta_Receptive(Condom) |
-| iPrEx `e_age_haz` (reference 24 years) | -0.0305 | Table 2 |
-| iPrEx `e_syphilis_pos_haz` | 0.64 | Table 2, theta_Syphilis(+) |
+| iPrEx `cov_receptive_anal_no_condom_haz` | -0.73 | Table 2, theta_Receptive(Condom) |
+| iPrEx `cov_age_haz` (reference 24 years) | -0.0305 | Table 2 |
+| iPrEx `cov_syphilis_pos_haz` | 0.64 | Table 2, theta_Syphilis(+) |
 | VOICE `lhaz_base` | log(0.001) | Table 2 |
-| VOICE `e_hsv2_pos_haz` | 0.997 | Table 2, theta_HSV2(+) |
-| VOICE `e_married_haz` | -0.813 | Table 2, theta_Marital(Married) |
-| VOICE `e_age_haz` (reference 24 years) | -0.068 | Table 2 |
-| VOICE `e_partner_other_sex_haz` | -0.443 | Table 2, theta_Partner(No extra sex) |
-| VOICE `e_partner_fin_support_haz` | 0.512 | Table 2, theta_Support(No) |
-| VOICE `e_n_live_births_haz` (reference 1) | -0.162 | Table 2, theta_Children |
+| VOICE `cov_hsv2_pos_haz` | 0.997 | Table 2, theta_HSV2(+) |
+| VOICE `cov_married_haz` | -0.813 | Table 2, theta_Marital(Married) |
+| VOICE `cov_age_haz` (reference 24 years) | -0.068 | Table 2 |
+| VOICE `cov_partner_other_sex_haz` | -0.443 | Table 2, theta_Partner(No extra sex) |
+| VOICE `cov_partner_fin_support_haz` | 0.512 | Table 2, theta_Support(No) |
+| VOICE `cov_n_live_births_haz` (reference 1) | -0.162 | Table 2, theta_Children |
 | Partners PrEP `lhaz_base` | log(0.000166) | Table 2 |
-| Partners PrEP `e_age_le34_haz` / `e_age_gt34_haz` (knot 34 years) | -0.253 / 0.0579 | Table 2, theta_Age1 / theta_Age2 |
-| Partners PrEP `e_sexf_haz` | 0.742 | Table 2, theta_Sex(Female) |
-| Partners PrEP `e_n_children_haz` (reference 3) | -0.0828 | Table 2, theta_Children |
+| Partners PrEP `cov_age_le34_haz` / `cov_age_gt34_haz` (knot 34 years) | -0.253 / 0.0579 | Table 2, theta_Age1 / theta_Age2 |
+| Partners PrEP `cov_sexf_haz` | 0.742 | Table 2, theta_Sex(Female) |
+| Partners PrEP `cov_n_children_haz` (reference 3) | -0.0828 | Table 2, theta_Children |
 | BTS `lhaz_base` | log(0.0005) | Table 2 |
-| BTS `e_sexf_haz` | 2.33 | Table 2, theta_Sex(Female) |
-| BTS `e_drug_inj_daily_haz` | 2.22 | Table 2, theta_DrugFrequency(Daily) |
+| BTS `cov_sexf_haz` | 2.33 | Table 2, theta_Sex(Female) |
+| BTS `cov_drug_inj_daily_haz` | 2.22 | Table 2, theta_DrugFrequency(Daily) |
 | TDF2 `lhaz_base` | log(0.0006) | Table 2 |
 | No between-subject variability | -- | `$OMEGA 0 FIX` in every control stream |
 | Category codings and missing-data rules | -- | Control streams; Supplementary Additional Results |
@@ -595,7 +595,7 @@ because the population-mean hazard is close to linear in each predictor.
   that does not contain the median. Age is not a predictor in the BTS model,
   so this does not affect it.
 * **Effect-parameter names.** The coefficients use the library's
-  `e_<covariate>_<parameter>` form on the hazard (`haz`); the Partners PrEP
-  piecewise age slopes are `e_age_le34_haz` and `e_age_gt34_haz`.
+  `cov_<covariate>_<parameter>` form on the hazard (`haz`); the Partners PrEP
+  piecewise age slopes are `cov_age_le34_haz` and `cov_age_gt34_haz`.
 * **No NCA.** The models contain no drug, so the PKNCA comparison used for
   pharmacokinetic models does not apply; the checks above take its place.

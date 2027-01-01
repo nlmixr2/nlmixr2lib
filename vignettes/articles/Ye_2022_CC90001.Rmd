@@ -74,10 +74,10 @@ Black.
 | `etae0` | 7.4^2 = 54.76 | Results, Pharmacodynamics: between-participant variability in baseline 7.4 |
 | `addSd` (pcjun) | 6.7 | Results, Pharmacodynamics: residual error 6.7 |
 | `e0` (pcjun) | 48.8 | digitised, Figure 4B: lower end of the model-mean step at AUC = 0 |
-| `e_on_treatment_e0` | 0.105 | digitised, Figure 4B: model-mean intercept 53.9 at AUC -> 0+ over BASE, minus 1 |
+| `cov_on_treatment_e0` | 0.105 | digitised, Figure 4B: model-mean intercept 53.9 at AUC -> 0+ over BASE, minus 1 |
 | `slope` (QTcF) | -0.49 ms/(ug/mL) | Results, Safety: slope -0.49/ug/mL (95% CI -0.913 to -0.0643) |
 | `e0` (QTcF) | -2.1 ms | digitised, Figure 5: SAD regression line at 0 ng/mL |
-| `e_study_cc90001_mad_e0` | -3.4 ms | digitised, Figure 5: MAD line at 0 ng/mL (-5.5) minus SAD line |
+| `cov_study_cc90001_mad_e0` | -3.4 ms | digitised, Figure 5: MAD line at 0 ng/mL (-5.5) minus SAD line |
 | `addSd` (QTcF) | fixed(0) | not reported |
 
 # Evaluating the models
@@ -120,7 +120,7 @@ Both sides use the same parameters, so the tolerance is numerical.
 ```{r closed-form}
 th <- mod_tE$theta
 base <- th[["e0"]]
-post <- th[["e_on_treatment_e0"]]
+post <- th[["cov_on_treatment_e0"]]
 emax <- exp(th[["lemax"]])
 ec50 <- exp(th[["lec50"]])
 got <- evalTe(c(0, 0, ec50, 1e15), c(0, 1, 1, 1))
@@ -136,7 +136,7 @@ stopifnot(all(abs(got - want) < 1e-8 * abs(want)))
 
 qt <- mod_qt$theta
 gotq <- evalQt(c(0, 8000, 0, 8000), c(0, 0, 1, 1))
-wantq <- qt[["e0"]] + qt[["e_study_cc90001_mad_e0"]] * c(0, 0, 1, 1) +
+wantq <- qt[["e0"]] + qt[["cov_study_cc90001_mad_e0"]] * c(0, 0, 1, 1) +
   qt[["slope"]] * c(0, 8, 0, 8)
 stopifnot(all(abs(gotq - wantq) < 1e-8))
 ```

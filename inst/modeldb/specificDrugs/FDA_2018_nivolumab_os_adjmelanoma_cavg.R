@@ -75,17 +75,17 @@ FDA_2018_nivolumab_os_adjmelanoma_cavg <- function() {
   ini({
     # Table 15, PDF p. 195 (review p. 58): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_pdl1_tum_pos_haz <- log(0.535)
+    cov_pdl1_tum_pos_haz <- log(0.535)
     label("Log hazard ratio for tumor PD-L1 >= 1% versus < 1% (unitless)") # Table 15, PDF p. 195 (review p. 58), 'PDL1 >=1%': HR 0.535 (95% CI 0.389, 0.737), p = 0.00013; log(HR)
-    e_tnm_stage_iiic_haz <- log(1.65)
+    cov_tnm_stage_iiic_haz <- log(1.65)
     label("Log hazard ratio for stage IIIC versus IIIB (unitless)") # Table 15, PDF p. 195 (review p. 58), 'STAGE IIIC': HR 1.65 (95% CI 1.13, 2.41), p = 0.00999; log(HR)
-    e_tnm_stage_iv_haz <- log(1.81)
+    cov_tnm_stage_iv_haz <- log(1.81)
     label("Log hazard ratio for stage IV versus IIIB (unitless)") # Table 15, PDF p. 195 (review p. 58), 'STAGE IV': HR 1.81 (95% CI 1.14, 2.88), p = 0.0113; log(HR)
-    e_sexm_haz <- log(1.79)
+    cov_sexm_haz <- log(1.79)
     label("Log hazard ratio for male versus female (unitless)") # Table 15, PDF p. 195 (review p. 58), 'Male vs Female': HR 1.79 (95% CI 1.22, 2.6), p = 0.00257; log(HR)
-    e_log_cav_haz <- log(2.38)
+    cov_log_cav_haz <- log(2.38)
     label("Log hazard ratio per natural-log unit of first-month Cavg (unitless)") # Table 15, PDF p. 195 (review p. 58), 'Log CAVG(ug/mL)': HR 2.38 (95% CI 0.855, 6.6), p = 0.0971; log(HR)
-    e_wt_haz <- log(0.985)
+    cov_wt_haz <- log(0.985)
     label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table 15, PDF p. 195 (review p. 58), 'Weight': HR 0.985 (95% CI 0.974, 0.996), p = 0.00724; log(HR)
   })
 
@@ -94,12 +94,12 @@ FDA_2018_nivolumab_os_adjmelanoma_cavg <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_pdl1_tum_pos_haz * PDL1_TUM_POS +
-      e_tnm_stage_iiic_haz * TNM_STAGE_IIIC +
-      e_tnm_stage_iv_haz * TNM_STAGE_IV +
-      e_sexm_haz * (1 - SEXF) +
-      e_log_cav_haz * log(CAV) +
-      e_wt_haz * WT
+    lhr <- cov_pdl1_tum_pos_haz * PDL1_TUM_POS +
+      cov_tnm_stage_iiic_haz * TNM_STAGE_IIIC +
+      cov_tnm_stage_iv_haz * TNM_STAGE_IV +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_log_cav_haz * log(CAV) +
+      cov_wt_haz * WT
     hr <- exp(lhr)
   })
 }

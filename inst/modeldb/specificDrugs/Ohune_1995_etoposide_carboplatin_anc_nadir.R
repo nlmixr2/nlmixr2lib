@@ -75,9 +75,9 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
     # day-1 oral etoposide AUC (ug*h/mL).
     lnadir_neutrophil_count_ref <- 8.072
     label("ln neutrophil nadir at zero free-platinum and etoposide exposure; ln cells/uL (unitless)") # Pharmacodynamics: ln ANCnadir intercept 8.072
-    e_ptfree24_lnadir_neutrophil_count <- -4.226
+    cov_ptfree24_lnadir_neutrophil_count <- -4.226
     label("Effect of free-platinum C24 on the ln neutrophil nadir; per ug/mL (unitless)") # Pharmacodynamics: -4.226*[CBDCA C24]
-    e_etoauc_lnadir_neutrophil_count <- -0.039
+    cov_etoauc_lnadir_neutrophil_count <- -0.039
     label("Effect of day-1 etoposide AUC on the ln neutrophil nadir; per ug*h/mL (unitless)") # Pharmacodynamics: -0.039*[VP-16 AUC d1]
 
     # No residual SD is reported. The additive SD below is the model's
@@ -90,8 +90,8 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
   model({
     lnadir_neutrophil_count <-
       lnadir_neutrophil_count_ref +
-      e_ptfree24_lnadir_neutrophil_count * CONC_PLATINUM_FREE_24H +
-      e_etoauc_lnadir_neutrophil_count * AUC_ETOPOSIDE
+      cov_ptfree24_lnadir_neutrophil_count * CONC_PLATINUM_FREE_24H +
+      cov_etoauc_lnadir_neutrophil_count * AUC_ETOPOSIDE
     nadir_neutrophil_count <- exp(lnadir_neutrophil_count)
     nadir_neutrophil_count ~ add(addSd_nadir_neutrophil_count)
   })

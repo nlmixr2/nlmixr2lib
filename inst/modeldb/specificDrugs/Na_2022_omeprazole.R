@@ -38,7 +38,7 @@ Na_2022_omeprazole <- function() {
         "Time-fixed per subject (germline CYP2C19 polymorphism). Na 2022",
         "reports separate typical CL/F estimates for EM (7.26 L/h, RSE 19%),",
         "IM (6.06 L/h, RSE 10%), and PM (3.79 L/h, RSE 9%). Encoded here",
-        "with EM as the reference and e_cyp2c19_im_cl = 6.06 / 7.26 as the",
+        "with EM as the reference and cov_cyp2c19_im_cl = 6.06 / 7.26 as the",
         "IM-to-EM clearance ratio so every printed estimate appears literally",
         "in ini(). Cohort distribution: 6 EM, 3 IM, 6 PM (n = 15).",
         sep = " "
@@ -53,7 +53,7 @@ Na_2022_omeprazole <- function() {
       notes = paste(
         "Time-fixed per subject (germline CYP2C19 polymorphism). Companion",
         "to CYP2C19_IM; both indicators are 0 for EM (7.26 L/h), and",
-        "CYP2C19_PM = 1 selects e_cyp2c19_pm_cl = 3.79 / 7.26 to give",
+        "CYP2C19_PM = 1 selects cov_cyp2c19_pm_cl = 3.79 / 7.26 to give",
         "typical CL/F = 3.79 L/h. Mutually exclusive with CYP2C19_IM.",
         "Cohort distribution: 6 EM, 3 IM, 6 PM (n = 15).",
         sep = " "
@@ -131,8 +131,8 @@ Na_2022_omeprazole <- function() {
     # Covariate effects: separate typical CL/F per CYP2C19 phenotype
     # expressed as exact ratios relative to the EM reference (7.26 L/h) so
     # that all three printed CL estimates appear literally here.
-    e_cyp2c19_im_cl <- 6.06 / 7.26; label("CYP2C19 IM-to-EM ratio on apparent clearance CL/F (unitless)")   # Results: CL in IM = 6.06 L/hr (RSE 10%) / CL in EM = 7.26 L/hr
-    e_cyp2c19_pm_cl <- 3.79 / 7.26; label("CYP2C19 PM-to-EM ratio on apparent clearance CL/F (unitless)")   # Results: CL in PM = 3.79 L/hr (RSE 9%) / CL in EM = 7.26 L/hr
+    cov_cyp2c19_im_cl <- 6.06 / 7.26; label("CYP2C19 IM-to-EM ratio on apparent clearance CL/F (unitless)")   # Results: CL in IM = 6.06 L/hr (RSE 10%) / CL in EM = 7.26 L/hr
+    cov_cyp2c19_pm_cl <- 3.79 / 7.26; label("CYP2C19 PM-to-EM ratio on apparent clearance CL/F (unitless)")   # Results: CL in PM = 3.79 L/hr (RSE 9%) / CL in EM = 7.26 L/hr
 
     # Inter-individual variability (Methods: exponential error model; Results:
     # IIV of CL = 31.3% CV). Exact log-normal variance omega^2 = log(1 + CV^2)
@@ -153,8 +153,8 @@ Na_2022_omeprazole <- function() {
     #    Mutually exclusive binary indicators: EM = (0, 0) -> 1;
     #    IM = (1, 0) -> 6.06 / 7.26; PM = (0, 1) -> 3.79 / 7.26.
     cyp2c19_cl <- 1 +
-      (e_cyp2c19_im_cl - 1) * CYP2C19_IM +
-      (e_cyp2c19_pm_cl - 1) * CYP2C19_PM
+      (cov_cyp2c19_im_cl - 1) * CYP2C19_IM +
+      (cov_cyp2c19_pm_cl - 1) * CYP2C19_PM
 
     # 2. Individual PK parameters
     cl   <- exp(lcl + etalcl) * cyp2c19_cl

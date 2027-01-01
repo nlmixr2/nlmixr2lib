@@ -68,8 +68,8 @@ Every parameter and equation in `inst/modeldb/specificDrugs/Muliaditan_2022_rifa
 | Rifampicin | `lf0` (fixed) | `log(10^4.41)` CFU/lung | Table 1 footnote a (Hu 2015) |
 | Rifampicin | `lec50_fast` | `log(4.87)` mg/L | Table 1 (`EC50-F_IV = 4.87`) |
 | Rifampicin | `lec50_slow` | `log(60.2)` mg/L | Table 1 (`EC50-S_IV = 60.2`) |
-| Rifampicin | `e_hda_ec50` | `0.667` (unitless) | Table 1 footnote c (`EC50_HDA = 3.25 / 40.2 mg/L`) |
-| Rifampicin | `e_lda_ec50` | `1.02` (unitless) | Table 1 footnote d (`EC50_LDA = 4.97 / 61.4 mg/L`) |
+| Rifampicin | `cov_hda_ec50` | `0.667` (unitless) | Table 1 footnote c (`EC50_HDA = 3.25 / 40.2 mg/L`) |
+| Rifampicin | `cov_lda_ec50` | `1.02` (unitless) | Table 1 footnote d (`EC50_LDA = 4.97 / 61.4 mg/L`) |
 | Rifampicin | `addSd` | `0.36` log10 CFU/lung | Table 1 (`sigma = 0.36`, SD verified via Figure 4) |
 | Bedaquiline | `lka` (fixed) | `log(5.39)` 1/h | Table 1 footnotes a-b (Irwin 2016) |
 | Bedaquiline | `lcl` (fixed) | `log(24.4)` mL/h | Table 1 footnote a (Tasneen 2011 PK) |

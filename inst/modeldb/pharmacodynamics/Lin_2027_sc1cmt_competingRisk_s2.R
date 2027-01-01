@@ -127,9 +127,9 @@ Lin_2027_sc1cmt_competingRisk_s2 <- function() {
     # Exposure effects, Eqs. 1-3: h_k(t) = h_k,0 * exp(beta_k * log(1 + C(t))).
     # Scenario S2 of Table 1.
     # ------------------------------------------------------------------
-    e_conc_haz_event <- fixed(0.25);  label("Exposure effect beta1 on the event-of-interest log hazard, per unit log(1 + Cc) (unitless)") # Table 1 S2 beta1 = 0.25
-    e_conc_haz_compete <- fixed(0.20);   label("Exposure effect beta2 on the competing-event log hazard, per unit log(1 + Cc) (unitless)")  # Table 1 S2 beta2 = 0.20
-    e_conc_haz_cens <- fixed(0);      label("Exposure effect beta3 on the censoring log hazard, per unit log(1 + Cc) (unitless)")       # Methods 'Simulation Design' beta3 = 0; S1/S5 BETA_CNSR = 0
+    cov_conc_haz_event <- fixed(0.25);  label("Exposure effect beta1 on the event-of-interest log hazard, per unit log(1 + Cc) (unitless)") # Table 1 S2 beta1 = 0.25
+    cov_conc_haz_compete <- fixed(0.20);   label("Exposure effect beta2 on the competing-event log hazard, per unit log(1 + Cc) (unitless)")  # Table 1 S2 beta2 = 0.20
+    cov_conc_haz_cens <- fixed(0);      label("Exposure effect beta3 on the censoring log hazard, per unit log(1 + Cc) (unitless)")       # Methods 'Simulation Design' beta3 = 0; S1/S5 BETA_CNSR = 0
 
     # Placeholder residual error so the nlmixr2 likelihood machinery accepts
     # the model; the source fits use -2 log partial likelihood, which has no
@@ -154,9 +154,9 @@ Lin_2027_sc1cmt_competingRisk_s2 <- function() {
     haz_base_compete <- exp(lhaz_base_compete)
     haz_base_cens <- exp(lhaz_base_cens)
 
-    hazard_event <- haz_base_event * exp(e_conc_haz_event * log(1 + Cc))
-    hazard_compete <- haz_base_compete * exp(e_conc_haz_compete * log(1 + Cc))
-    hazard_cens <- haz_base_cens * exp(e_conc_haz_cens * log(1 + Cc))
+    hazard_event <- haz_base_event * exp(cov_conc_haz_event * log(1 + Cc))
+    hazard_compete <- haz_base_compete * exp(cov_conc_haz_compete * log(1 + Cc))
+    hazard_cens <- haz_base_cens * exp(cov_conc_haz_cens * log(1 + Cc))
 
     d/dt(cumhaz) <- hazard_event
     d/dt(cumhaz_compete) <- hazard_compete

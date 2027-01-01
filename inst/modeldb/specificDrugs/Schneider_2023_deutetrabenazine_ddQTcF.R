@@ -152,7 +152,7 @@ Schneider_2023_deutetrabenazine_ddQTcF <- function() {
     # Results: 'a very small, not statistically significant treatment
     # effect-specific intercept of 0.5 milliseconds'; Figure 5 caption
     # equation: 'deltaQTcF = 0.51 + ...'.
-    e_on_treatment_e0 <- 0.51
+    cov_on_treatment_e0 <- 0.51
     label("Treatment-specific intercept on DeltaDeltaQTcF (ms)")
 
     # Figure 5 caption: 'concentrations of alpha-HTBZ x 6.6E-7' with
@@ -183,7 +183,7 @@ Schneider_2023_deutetrabenazine_ddQTcF <- function() {
     # quantity the paper predicts in Tables 2 and 3 ('the sum of slope x
     # concentration for all included analytes + treatment effect-specific
     # intercept'). Placebo concentrations are 0.
-    QTcF <- e_on_treatment_e0 * ON_TREATMENT +
+    QTcF <- cov_on_treatment_e0 * ON_TREATMENT +
       slope_deut_alpha_htbz * CP_DEUT_ALPHA_HTBZ_NGML +
       slope_deut_beta_htbz * CP_DEUT_BETA_HTBZ_NGML
     QTcF ~ add(addSd)

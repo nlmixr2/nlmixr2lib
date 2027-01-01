@@ -213,88 +213,88 @@ Deichmann_2025_tozinameran <- function() {
     # log(AGE/43), log(BMI/25), male indicator, comorbidity indicators.
     # Fig 1C plots exp(beta); values printed in the Results text are used
     # where the text gives them, Fig 1C medians (digitised) otherwise.
-    e_age_gb_dose1 <- -1.0589
+    cov_age_gb_dose1 <- -1.0589
     label("Log-log effect of age on gB1 (unitless)") # Results: gB1 reduced by 52% from age 30 to 60, log(0.48)/log(2); Fig 1C exp(beta) 0.354 (digitised)
-    e_bmi_gb_dose1 <- log(0.925)
+    cov_bmi_gb_dose1 <- log(0.925)
     label("Log-log effect of BMI on gB1 (unitless)") # Fig 1C gB1 'BMI' exp(beta) 0.925 (digitised)
-    e_male_gb_dose1 <- log(0.80)
+    cov_male_gb_dose1 <- log(0.80)
     label("Effect of male sex on log gB1 (unitless)") # Results: 0.80 [95% CrI 0.66-0.96] after dose one
-    e_dis_hypert_gb_dose1 <- log(0.872)
+    cov_dis_hypert_gb_dose1 <- log(0.872)
     label("Effect of hypertension on log gB1 (unitless)") # Fig 1C gB1 'Hypertension' exp(beta) 0.872 (digitised)
-    e_dis_hyperlip_gb_dose1 <- log(0.80)
+    cov_dis_hyperlip_gb_dose1 <- log(0.80)
     label("Effect of dyslipidemia on log gB1 (unitless)") # Results: dyslipidemia 0.80 [0.61-1.02]
-    e_dis_autoimmune_gb_dose1 <- log(0.816)
+    cov_dis_autoimmune_gb_dose1 <- log(0.816)
     label("Effect of autoimmune disease on log gB1 (unitless)") # Fig 1C gB1 'Autoimmune dis.' exp(beta) 0.816 (digitised)
-    e_dis_diab_gb_dose1 <- log(0.872)
+    cov_dis_diab_gb_dose1 <- log(0.872)
     label("Effect of diabetes on log gB1 (unitless)") # Fig 1C gB1 'Diabetes' exp(beta) 0.872 (digitised)
-    e_dis_lung_disease_gb_dose1 <- log(1.060)
+    cov_dis_lung_disease_gb_dose1 <- log(1.060)
     label("Effect of lung disease on log gB1 (unitless)") # Fig 1C gB1 'Lung disease' exp(beta) 1.060 (digitised)
-    e_dis_heart_disease_gb_dose1 <- log(0.831)
+    cov_dis_heart_disease_gb_dose1 <- log(0.831)
     label("Effect of heart disease on log gB1 (unitless)") # Fig 1C gB1 'Heart disease' exp(beta) 0.831 (digitised)
-    e_dis_immunosuppression_gb_dose1 <- log(0.58)
+    cov_dis_immunosuppression_gb_dose1 <- log(0.58)
     label("Effect of immunosuppression on log gB1 (unitless)") # Results: immunosuppression 0.58 [0.42-0.82]
 
-    e_age_gb_dose2 <- log(0.763)
+    cov_age_gb_dose2 <- log(0.763)
     label("Log-log effect of age on gB2 (unitless)") # Fig 1C gB2 'Age' exp(beta) 0.763 (digitised)
-    e_bmi_gb_dose2 <- log(0.857)
+    cov_bmi_gb_dose2 <- log(0.857)
     label("Log-log effect of BMI on gB2 (unitless)") # Fig 1C gB2 'BMI' exp(beta) 0.857 (digitised)
-    e_male_gb_dose2 <- log(0.79)
+    cov_male_gb_dose2 <- log(0.79)
     label("Effect of male sex on log gB2 (unitless)") # Results: 0.79 [95% CrI 0.71-0.88] after dose two
-    e_dis_hypert_gb_dose2 <- log(0.929)
+    cov_dis_hypert_gb_dose2 <- log(0.929)
     label("Effect of hypertension on log gB2 (unitless)") # Fig 1C gB2 'Hypertension' exp(beta) 0.929 (digitised)
-    e_dis_hyperlip_gb_dose2 <- log(0.84)
+    cov_dis_hyperlip_gb_dose2 <- log(0.84)
     label("Effect of dyslipidemia on log gB2 (unitless)") # Results: dyslipidemia 0.84 [0.71-0.99]
-    e_dis_autoimmune_gb_dose2 <- log(0.966)
+    cov_dis_autoimmune_gb_dose2 <- log(0.966)
     label("Effect of autoimmune disease on log gB2 (unitless)") # Fig 1C gB2 'Autoimmune dis.' exp(beta) 0.966 (digitised)
-    e_dis_diab_gb_dose2 <- log(0.75)
+    cov_dis_diab_gb_dose2 <- log(0.75)
     label("Effect of diabetes on log gB2 (unitless)") # Results: diabetes after the second dose 0.75 [0.64-0.89]
-    e_dis_lung_disease_gb_dose2 <- log(1.132)
+    cov_dis_lung_disease_gb_dose2 <- log(1.132)
     label("Effect of lung disease on log gB2 (unitless)") # Fig 1C gB2 'Lung disease' exp(beta) 1.132 (digitised)
-    e_dis_heart_disease_gb_dose2 <- log(1.045)
+    cov_dis_heart_disease_gb_dose2 <- log(1.045)
     label("Effect of heart disease on log gB2 (unitless)") # Fig 1C gB2 'Heart disease' exp(beta) 1.045 (digitised)
-    e_dis_immunosuppression_gb_dose2 <- log(0.57)
+    cov_dis_immunosuppression_gb_dose2 <- log(0.57)
     label("Effect of immunosuppression on log gB2 (unitless)") # Results: immunosuppression 0.57 [0.43-0.77]
 
-    e_age_kdeath_short <- 0.5753
+    cov_age_kdeath_short <- 0.5753
     label("Log-log effect of age on cs (unitless)") # Results: cs factor 1.49 [1.30-1.68] between age 30 and 60, log(1.49)/log(2); Fig 1C exp(beta) 1.771 (digitised)
-    e_bmi_kdeath_short <- -0.3450
+    cov_bmi_kdeath_short <- -0.3450
     label("Log-log effect of BMI on cs (unitless)") # Results: cs factor 0.92 [0.87-0.98] between BMI 22 and 28, log(0.92)/log(28/22); Fig 1C exp(beta) 0.711 (digitised)
-    e_male_kdeath_short <- log(1.094)
+    cov_male_kdeath_short <- log(1.094)
     label("Effect of male sex on log cs (unitless)") # Fig 1C cs 'Sex' exp(beta) 1.094 (digitised)
-    e_dis_hypert_kdeath_short <- log(0.929)
+    cov_dis_hypert_kdeath_short <- log(0.929)
     label("Effect of hypertension on log cs (unitless)") # Fig 1C cs 'Hypertension' exp(beta) 0.929 (digitised)
-    e_dis_hyperlip_kdeath_short <- log(0.835)
+    cov_dis_hyperlip_kdeath_short <- log(0.835)
     label("Effect of dyslipidemia on log cs (unitless)") # Fig 1C cs 'Dyslipidemia' exp(beta) 0.835 (digitised)
-    e_dis_autoimmune_kdeath_short <- log(1.38)
+    cov_dis_autoimmune_kdeath_short <- log(1.38)
     label("Effect of autoimmune disease on log cs (unitless)") # Results: autoimmune disease 1.38 [1.14-1.67]
-    e_dis_diab_kdeath_short <- log(0.962)
+    cov_dis_diab_kdeath_short <- log(0.962)
     label("Effect of diabetes on log cs (unitless)") # Fig 1C cs 'Diabetes' exp(beta) 0.962 (digitised)
-    e_dis_lung_disease_kdeath_short <- log(1.33)
+    cov_dis_lung_disease_kdeath_short <- log(1.33)
     label("Effect of lung disease on log cs (unitless)") # Results: lung disease 1.33 [1.06-1.65]
-    e_dis_heart_disease_kdeath_short <- log(0.906)
+    cov_dis_heart_disease_kdeath_short <- log(0.906)
     label("Effect of heart disease on log cs (unitless)") # Fig 1C cs 'Heart disease' exp(beta) 0.906 (digitised)
-    e_dis_immunosuppression_kdeath_short <- log(1.70)
+    cov_dis_immunosuppression_kdeath_short <- log(1.70)
     label("Effect of immunosuppression on log cs (unitless)") # Results: immunosuppression 1.70 [1.27-2.45]
 
-    e_age_kdeath_long <- log(1.056)
+    cov_age_kdeath_long <- log(1.056)
     label("Log-log effect of age on cl (unitless)") # Fig 1C cl 'Age' exp(beta) 1.056 (digitised)
-    e_bmi_kdeath_long <- log(1.038)
+    cov_bmi_kdeath_long <- log(1.038)
     label("Log-log effect of BMI on cl (unitless)") # Fig 1C cl 'BMI' exp(beta) 1.038 (digitised)
-    e_male_kdeath_long <- log(0.974)
+    cov_male_kdeath_long <- log(0.974)
     label("Effect of male sex on log cl (unitless)") # Fig 1C cl 'Sex' exp(beta) 0.974 (digitised)
-    e_dis_hypert_kdeath_long <- log(1.011)
+    cov_dis_hypert_kdeath_long <- log(1.011)
     label("Effect of hypertension on log cl (unitless)") # Fig 1C cl 'Hypertension' exp(beta) 1.011 (digitised)
-    e_dis_hyperlip_kdeath_long <- log(0.883)
+    cov_dis_hyperlip_kdeath_long <- log(0.883)
     label("Effect of dyslipidemia on log cl (unitless)") # Fig 1C cl 'Dyslipidemia' exp(beta) 0.883 (digitised)
-    e_dis_autoimmune_kdeath_long <- log(1.015)
+    cov_dis_autoimmune_kdeath_long <- log(1.015)
     label("Effect of autoimmune disease on log cl (unitless)") # Fig 1C cl 'Autoimmune dis.' exp(beta) 1.015 (digitised)
-    e_dis_diab_kdeath_long <- log(0.974)
+    cov_dis_diab_kdeath_long <- log(0.974)
     label("Effect of diabetes on log cl (unitless)") # Fig 1C cl 'Diabetes' exp(beta) 0.974 (digitised)
-    e_dis_lung_disease_kdeath_long <- log(1.023)
+    cov_dis_lung_disease_kdeath_long <- log(1.023)
     label("Effect of lung disease on log cl (unitless)") # Fig 1C cl 'Lung disease' exp(beta) 1.023 (digitised)
-    e_dis_heart_disease_kdeath_long <- log(0.947)
+    cov_dis_heart_disease_kdeath_long <- log(0.947)
     label("Effect of heart disease on log cl (unitless)") # Fig 1C cl 'Heart disease' exp(beta) 0.947 (digitised)
-    e_dis_immunosuppression_kdeath_long <- log(1.053)
+    cov_dis_immunosuppression_kdeath_long <- log(1.053)
     label("Effect of immunosuppression on log cl (unitless)") # Fig 1C cl 'Immunosuppr.' exp(beta) 1.053 (digitised)
 
     # IIV: S1 Fig (d) gives the random-effect SDs sigma_p (digitised); the
@@ -318,26 +318,26 @@ Deichmann_2025_tozinameran <- function() {
     lage <- log(AGE / 43)
     lbmi <- log(BMI / 25)
 
-    cov_gb_dose1 <- e_age_gb_dose1 * lage + e_bmi_gb_dose1 * lbmi + e_male_gb_dose1 * male +
-      e_dis_hypert_gb_dose1 * DIS_HYPERT + e_dis_hyperlip_gb_dose1 * DIS_HYPERLIP +
-      e_dis_autoimmune_gb_dose1 * DIS_AUTOIMMUNE + e_dis_diab_gb_dose1 * DIS_DIAB +
-      e_dis_lung_disease_gb_dose1 * DIS_LUNG_DISEASE + e_dis_heart_disease_gb_dose1 * DIS_HEART_DISEASE +
-      e_dis_immunosuppression_gb_dose1 * DIS_IMMUNOSUPPRESSION
-    cov_gb_dose2 <- e_age_gb_dose2 * lage + e_bmi_gb_dose2 * lbmi + e_male_gb_dose2 * male +
-      e_dis_hypert_gb_dose2 * DIS_HYPERT + e_dis_hyperlip_gb_dose2 * DIS_HYPERLIP +
-      e_dis_autoimmune_gb_dose2 * DIS_AUTOIMMUNE + e_dis_diab_gb_dose2 * DIS_DIAB +
-      e_dis_lung_disease_gb_dose2 * DIS_LUNG_DISEASE + e_dis_heart_disease_gb_dose2 * DIS_HEART_DISEASE +
-      e_dis_immunosuppression_gb_dose2 * DIS_IMMUNOSUPPRESSION
-    cov_kdeath_short <- e_age_kdeath_short * lage + e_bmi_kdeath_short * lbmi + e_male_kdeath_short * male +
-      e_dis_hypert_kdeath_short * DIS_HYPERT + e_dis_hyperlip_kdeath_short * DIS_HYPERLIP +
-      e_dis_autoimmune_kdeath_short * DIS_AUTOIMMUNE + e_dis_diab_kdeath_short * DIS_DIAB +
-      e_dis_lung_disease_kdeath_short * DIS_LUNG_DISEASE + e_dis_heart_disease_kdeath_short * DIS_HEART_DISEASE +
-      e_dis_immunosuppression_kdeath_short * DIS_IMMUNOSUPPRESSION
-    cov_kdeath_long <- e_age_kdeath_long * lage + e_bmi_kdeath_long * lbmi + e_male_kdeath_long * male +
-      e_dis_hypert_kdeath_long * DIS_HYPERT + e_dis_hyperlip_kdeath_long * DIS_HYPERLIP +
-      e_dis_autoimmune_kdeath_long * DIS_AUTOIMMUNE + e_dis_diab_kdeath_long * DIS_DIAB +
-      e_dis_lung_disease_kdeath_long * DIS_LUNG_DISEASE + e_dis_heart_disease_kdeath_long * DIS_HEART_DISEASE +
-      e_dis_immunosuppression_kdeath_long * DIS_IMMUNOSUPPRESSION
+    cov_gb_dose1 <- cov_age_gb_dose1 * lage + cov_bmi_gb_dose1 * lbmi + cov_male_gb_dose1 * male +
+      cov_dis_hypert_gb_dose1 * DIS_HYPERT + cov_dis_hyperlip_gb_dose1 * DIS_HYPERLIP +
+      cov_dis_autoimmune_gb_dose1 * DIS_AUTOIMMUNE + cov_dis_diab_gb_dose1 * DIS_DIAB +
+      cov_dis_lung_disease_gb_dose1 * DIS_LUNG_DISEASE + cov_dis_heart_disease_gb_dose1 * DIS_HEART_DISEASE +
+      cov_dis_immunosuppression_gb_dose1 * DIS_IMMUNOSUPPRESSION
+    cov_gb_dose2 <- cov_age_gb_dose2 * lage + cov_bmi_gb_dose2 * lbmi + cov_male_gb_dose2 * male +
+      cov_dis_hypert_gb_dose2 * DIS_HYPERT + cov_dis_hyperlip_gb_dose2 * DIS_HYPERLIP +
+      cov_dis_autoimmune_gb_dose2 * DIS_AUTOIMMUNE + cov_dis_diab_gb_dose2 * DIS_DIAB +
+      cov_dis_lung_disease_gb_dose2 * DIS_LUNG_DISEASE + cov_dis_heart_disease_gb_dose2 * DIS_HEART_DISEASE +
+      cov_dis_immunosuppression_gb_dose2 * DIS_IMMUNOSUPPRESSION
+    cov_kdeath_short <- cov_age_kdeath_short * lage + cov_bmi_kdeath_short * lbmi + cov_male_kdeath_short * male +
+      cov_dis_hypert_kdeath_short * DIS_HYPERT + cov_dis_hyperlip_kdeath_short * DIS_HYPERLIP +
+      cov_dis_autoimmune_kdeath_short * DIS_AUTOIMMUNE + cov_dis_diab_kdeath_short * DIS_DIAB +
+      cov_dis_lung_disease_kdeath_short * DIS_LUNG_DISEASE + cov_dis_heart_disease_kdeath_short * DIS_HEART_DISEASE +
+      cov_dis_immunosuppression_kdeath_short * DIS_IMMUNOSUPPRESSION
+    cov_kdeath_long <- cov_age_kdeath_long * lage + cov_bmi_kdeath_long * lbmi + cov_male_kdeath_long * male +
+      cov_dis_hypert_kdeath_long * DIS_HYPERT + cov_dis_hyperlip_kdeath_long * DIS_HYPERLIP +
+      cov_dis_autoimmune_kdeath_long * DIS_AUTOIMMUNE + cov_dis_diab_kdeath_long * DIS_DIAB +
+      cov_dis_lung_disease_kdeath_long * DIS_LUNG_DISEASE + cov_dis_heart_disease_kdeath_long * DIS_HEART_DISEASE +
+      cov_dis_immunosuppression_kdeath_long * DIS_IMMUNOSUPPRESSION
 
     # Individual parameters (S1 Appendix S2.2; stan/model.stan)
     rbase <- exp(lrbase + etalrbase)

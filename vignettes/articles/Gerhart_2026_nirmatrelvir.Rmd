@@ -69,15 +69,15 @@ except the added CLd.
 | `lka` | log(1.94) | Table S1, `ka, 1/h` |
 | `lfdepot` | log(1), fixed | Table S1 Note, `fixed parameters F1 = 1` |
 | `lcl_hemodialysis` | log(3.08) | Table S1, `CLd, L/h`; footnote `CLd, CL during dialysis` |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Appendix S1 Methods, allometric scaling with fixed exponents |
-| `e_crcl_bp_cl` | 70.1 | Table S1, `nCLCRbreakpoint` |
-| `e_crcl_cl` | 0.905 | Table S1, `nCLCRpower < nCLCRbreakpoint` |
-| `e_dose_fdepot` | -0.468 | Table S1, `F1power` (dose normalized to 300 mg) |
-| `e_cbz_cl` | 0.734 | Table S1, `Effect of carbamazepine on CL` |
-| `e_itraconazole_cl` | -0.307 | Table S1, `Effect of itraconazole on CL` |
-| `e_dis_covid19_cl` | -0.257 | Table S1, `Effect of COVID-19 on CL` |
-| `e_form_nmv_tab150_fdepot` | -0.440 | Table S1, `Effect of 150-mg tablet on F1` |
-| `e_age_vc` | -0.329 | Table S1, `Power of age effect on V2` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Appendix S1 Methods, allometric scaling with fixed exponents |
+| `cov_crcl_bp_cl` | 70.1 | Table S1, `nCLCRbreakpoint` |
+| `cov_crcl_cl` | 0.905 | Table S1, `nCLCRpower < nCLCRbreakpoint` |
+| `cov_dose_fdepot` | -0.468 | Table S1, `F1power` (dose normalized to 300 mg) |
+| `cov_cbz_cl` | 0.734 | Table S1, `Effect of carbamazepine on CL` |
+| `cov_itraconazole_cl` | -0.307 | Table S1, `Effect of itraconazole on CL` |
+| `cov_dis_covid19_cl` | -0.257 | Table S1, `Effect of COVID-19 on CL` |
+| `cov_form_nmv_tab150_fdepot` | -0.440 | Table S1, `Effect of 150-mg tablet on F1` |
+| `cov_age_vc` | -0.329 | Table S1, `Power of age effect on V2` |
 | `etalcl`, `etalvc`, `etalka`, `etalvp` | 0.807^2, 0.373^2, 1.75^2, 0.958^2 | Table S1, IIV %CV (footnote: %CV computed as sqrt(omega^2) x 100%) |
 | `propSd_Cc_phase1`, `propSd_Cc_phase23` | 0.343, 0.778 | Table S1, proportional error phase 1 and phase 2/3 plasma |
 | `addSd` | 10 ng/mL, fixed | Table S1 Note, `additive error = 10 ng/mL for plasma` |

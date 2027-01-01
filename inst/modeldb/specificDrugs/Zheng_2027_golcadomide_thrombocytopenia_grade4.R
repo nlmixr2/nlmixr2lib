@@ -4,7 +4,7 @@ Zheng_2027_golcadomide_thrombocytopenia_grade4 <- function() {
     "4 thrombocytopenia in safety-evaluable patients with previously",
     "untreated aggressive B-cell lymphoma receiving golcadomide 0.2 or 0.4",
     "mg orally on days 1-7 of 21-day cycles with R-CHOP (Zheng 2027, study",
-    "DLBCL-001). logit(P) = logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS,",
+    "DLBCL-001). logit(P) = logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS,",
     "where the exposure is the individual golcadomide AUC0-24h (ng*h/mL)",
     "over the last dosing interval of cycle 1, entering linearly and",
     "uncentred; intercept and slope recovered from the digitised Figure 6A",
@@ -74,7 +74,7 @@ Zheng_2027_golcadomide_thrombocytopenia_grade4 <- function() {
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- -3.573; label("Logit of the probability of grade 4 thrombocytopenia at zero golcadomide exposure (unitless)") # figure-derived: Figure 6A fitted curve, digitised (no coefficient printed)
-    e_auc_logit <- 0.01038; label("Log-odds of grade 4 thrombocytopenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6A fitted curve, digitised (no coefficient printed); logistic p = 0.0001
+    cov_auc_logit <- 0.01038; label("Log-odds of grade 4 thrombocytopenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6A fitted curve, digitised (no coefficient printed); logistic p = 0.0001
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual exists only so rxode2
@@ -83,7 +83,7 @@ Zheng_2027_golcadomide_thrombocytopenia_grade4 <- function() {
   })
 
   model({
-    logit_thrombocytopenia_grade4 <- logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS
+    logit_thrombocytopenia_grade4 <- logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS
     prob_thrombocytopenia_grade4 <- expit(logit_thrombocytopenia_grade4)
     prob_thrombocytopenia_grade4 ~ add(addSd_prob_thrombocytopenia_grade4)
   })

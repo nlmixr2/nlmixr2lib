@@ -58,12 +58,12 @@ str(readModelDb("Ezzafzafi_2026_ceftriaxone")()$population)
 |----------------------|-------|-----------------|
 | `lcl` | log(4.27) L/h | Table 2 footnote (`CFXuCL = 4.27 * (MDRD/68)^0.745`); Table 2 'Final' 4.3 L/h |
 | `lvc` | log(64.7) L | Table 2 footnote and 'Final' column |
-| `e_crcl_cl` | 0.745 | Table 2 footnote; Table 2 'Final' 0.7 |
+| `cov_crcl_cl` | 0.745 | Table 2 footnote; Table 2 'Final' 0.7 |
 | `crcl_ref` | 68 mL/min/1.73 m^2 | Eq. 1 and Results (MDRD equivalent of the CKD-EPI reference of 72) |
 | `etalcl` | variance 0.078 | Table 2 footnote; 28.5% CV in Table 2 |
 | `etalvc` | variance 0.079 | Table 2 footnote; 28.6% CV in Table 2 |
 | `propSd` | 0.427 | Table 2 'Final', proportional error 42.7% |
-| `cl = exp(lcl + etalcl) * (CRCL / 68)^e_crcl_cl` | n/a | Eq. 1 |
+| `cl = exp(lcl + etalcl) * (CRCL / 68)^cov_crcl_cl` | n/a | Eq. 1 |
 | `d/dt(central) <- -cl / vc * central` | n/a | Results: one-compartment model with first-order elimination |
 | `Cc ~ prop(propSd)` | n/a | Methods: proportional residual error model |
 

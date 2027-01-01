@@ -141,10 +141,10 @@ MoralesRamirez_2018_GSK3532795 <- function() {
     lvc <- log(5.58); label("Apparent volume of distribution V/F (L)") # S4 Table 'V ~ theta2' = 5.58 L (RSE 16.7%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1, reference (unitless)") # S4 Table: F1 carries only IOV, no estimated typical value
 
-    e_race_black_cl <- 0.768; label("CL/F multiplier for Black or African-American race vs White (unitless)") # S4 Table 'ARCL ~ theta4' = 0.768 (RSE 7.34%)
-    e_race_nbnw_cl <- 0.983; label("CL/F multiplier for other non-White race vs White (unitless)") # S4 Table 'ORCL ~ theta5' = 0.983 (RSE 7.60%)
-    e_ae_diarrhea_grade_1_cl <- 1.00; label("CL/F multiplier for Grade 1 diarrhea vs none (unitless)") # S4 Table 'Dia1CL ~ theta6' = 1.00 (RSE 4.24%)
-    e_ae_diarrhea_grade_ge2_cl <- 1.18; label("CL/F multiplier for Grade 2 or higher diarrhea vs none (unitless)") # S4 Table 'Dia2CL ~ theta7' = 1.18 (RSE 8.11%)
+    cov_race_black_cl <- 0.768; label("CL/F multiplier for Black or African-American race vs White (unitless)") # S4 Table 'ARCL ~ theta4' = 0.768 (RSE 7.34%)
+    cov_race_nbnw_cl <- 0.983; label("CL/F multiplier for other non-White race vs White (unitless)") # S4 Table 'ORCL ~ theta5' = 0.983 (RSE 7.60%)
+    cov_ae_diarrhea_grade_1_cl <- 1.00; label("CL/F multiplier for Grade 1 diarrhea vs none (unitless)") # S4 Table 'Dia1CL ~ theta6' = 1.00 (RSE 4.24%)
+    cov_ae_diarrhea_grade_ge2_cl <- 1.18; label("CL/F multiplier for Grade 2 or higher diarrhea vs none (unitless)") # S4 Table 'Dia2CL ~ theta7' = 1.18 (RSE 8.11%)
 
     etalcl ~ 0.0610 # S4 Table 'IIVCL ~ Omega1,1' = 0.0610 (%CV 25.1)
     etalvc ~ 0.462 # S4 Table 'IIVV ~ Omega2,2' = 0.462 (%CV 76.6)
@@ -177,10 +177,10 @@ MoralesRamirez_2018_GSK3532795 <- function() {
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      e_race_black_cl^RACE_BLACK *
-      e_race_nbnw_cl^RACE_NONBLACK_NONWHITE *
-      e_ae_diarrhea_grade_1_cl^AE_DIARRHEA_GRADE_1 *
-      e_ae_diarrhea_grade_ge2_cl^AE_DIARRHEA_GRADE_GE2
+      cov_race_black_cl^RACE_BLACK *
+      cov_race_nbnw_cl^RACE_NONBLACK_NONWHITE *
+      cov_ae_diarrhea_grade_1_cl^AE_DIARRHEA_GRADE_1 *
+      cov_ae_diarrhea_grade_ge2_cl^AE_DIARRHEA_GRADE_GE2
     vc <- exp(lvc + etalvc)
     fdepot <- exp(lfdepot + iov_fdepot)
 

@@ -31,7 +31,7 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (arm did not receive acetaminophen)",
-      notes = "Enters as e_acetaminophen_e0 * ACETAMINOPHEN. Dose-independent: arms at 1500, 2000, 3000 and 4000 mg/day all receive the same effect (Results: 'no dose response for liver abnormality was observed for the acetaminophen dose range (1500-4000 mg/day)'). The single ibuprofen + acetaminophen combination arm (Doherty 2011) was 'treated as acetaminophen in the final analysis', so set ACETAMINOPHEN = 1 for it; the model gives an arm with ACETAMINOPHEN = 1 the acetaminophen effect whatever TRT_COMPARATOR is.",
+      notes = "Enters as cov_acetaminophen_e0 * ACETAMINOPHEN. Dose-independent: arms at 1500, 2000, 3000 and 4000 mg/day all receive the same effect (Results: 'no dose response for liver abnormality was observed for the acetaminophen dose range (1500-4000 mg/day)'). The single ibuprofen + acetaminophen combination arm (Doherty 2011) was 'treated as acetaminophen in the final analysis', so set ACETAMINOPHEN = 1 for it; the model gives an arm with ACETAMINOPHEN = 1 the acetaminophen effect whatever TRT_COMPARATOR is.",
       source_name = "ace (Sethi 2024 Fig 3 labels; 'Acetaminophen' rows of Table 3 and Supplementary Table S4)"
     ),
     TRT_COMPARATOR = list(
@@ -39,7 +39,7 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (arm did not receive a non-acetaminophen active treatment)",
-      notes = "Member of the TRT_<treatment> pattern family. The source estimated one shared effect for these four drugs 'due to the limited number of studies and no distinct differences in the reported liver abnormality event rates for drugs other than acetaminophen' and labels it 'Other drugs' in Table 3 and Supplementary Table S4. Enters as e_trt_comparator_e0 * TRT_COMPARATOR * (1 - ACETAMINOPHEN). The comparators contributed 880 subjects in 6 arms (Table 2).",
+      notes = "Member of the TRT_<treatment> pattern family. The source estimated one shared effect for these four drugs 'due to the limited number of studies and no distinct differences in the reported liver abnormality event rates for drugs other than acetaminophen' and labels it 'Other drugs' in Table 3 and Supplementary Table S4. Enters as cov_trt_comparator_e0 * TRT_COMPARATOR * (1 - ACETAMINOPHEN). The comparators contributed 880 subjects in 6 arms (Table 2).",
       source_name = "Other drugs (Sethi 2024 Table 3 and Supplementary Table S4); dic / ibu / lev / nap (Fig 3 labels)"
     )
   )
@@ -100,9 +100,9 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
     # Drug effects at the reference > 0-1 x ULN threshold, where the
     # threshold shift is zero, so Table 3's placebo-adjusted risk at that
     # threshold IS the drug parameter.
-    e_acetaminophen_e0 <- 0.2358
+    cov_acetaminophen_e0 <- 0.2358
     label("Additive acetaminophen effect on the event probability at the > 0-1 x ULN reference threshold (fraction)") # back-solved by the maintainers (not a printed parameter): Table 3, Acetaminophen 1500-4000 mg/day > 0-1 x ULN placebo-adjusted = 23.58 % (= S4 29.06 - 5.48)
-    e_trt_comparator_e0 <- 0.2354
+    cov_trt_comparator_e0 <- 0.2354
     label("Additive effect of the pooled non-acetaminophen active treatments on the event probability at the > 0-1 x ULN reference threshold (fraction)") # back-solved by the maintainers (not a printed parameter): Table 3, 'Other drugs' > 0-1 x ULN placebo-adjusted = 23.54 % (= S4 29.02 - 5.48)
 
     # Threshold shifts of the drug effect (pi1.add, pi2.add), from the
@@ -134,7 +134,7 @@ Sethi_2024_acetaminophen_liver_mbma <- function() {
     activeArm <- ACETAMINOPHEN + comparatorOnly
 
     # f(Drug) at the reference threshold, Eq 3
-    f_drug <- e_acetaminophen_e0 * ACETAMINOPHEN + e_trt_comparator_e0 * comparatorOnly
+    f_drug <- cov_acetaminophen_e0 * ACETAMINOPHEN + cov_trt_comparator_e0 * comparatorOnly
 
     # Eqs 3-4: the threshold shift applies to the drug effect only, so a
     # placebo arm returns e0_k for every threshold.

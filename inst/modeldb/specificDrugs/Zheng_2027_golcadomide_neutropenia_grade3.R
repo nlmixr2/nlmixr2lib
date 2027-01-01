@@ -4,7 +4,7 @@ Zheng_2027_golcadomide_neutropenia_grade3 <- function() {
     "3 or higher neutropenia in safety-evaluable patients with previously",
     "untreated aggressive B-cell lymphoma receiving golcadomide 0.2 or 0.4",
     "mg orally on days 1-7 of 21-day cycles with R-CHOP (Zheng 2027, study",
-    "DLBCL-001). logit(P) = logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS,",
+    "DLBCL-001). logit(P) = logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS,",
     "where the exposure is the individual golcadomide AUC0-24h (ng*h/mL)",
     "over the last dosing interval of cycle 1, entering linearly and",
     "uncentred; intercept and slope recovered from the digitised Figure 6B",
@@ -70,7 +70,7 @@ Zheng_2027_golcadomide_neutropenia_grade3 <- function() {
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- 1.972; label("Logit of the probability of grade 3+ neutropenia at zero golcadomide exposure (unitless)") # figure-derived: Figure 6B fitted curve, digitised (no coefficient printed)
-    e_auc_logit <- 0.000205; label("Log-odds of grade 3+ neutropenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6B fitted curve, digitised (no coefficient printed); logistic p = 0.967
+    cov_auc_logit <- 0.000205; label("Log-odds of grade 3+ neutropenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6B fitted curve, digitised (no coefficient printed); logistic p = 0.967
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual exists only so rxode2
@@ -79,7 +79,7 @@ Zheng_2027_golcadomide_neutropenia_grade3 <- function() {
   })
 
   model({
-    logit_neutropenia_grade3 <- logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS
+    logit_neutropenia_grade3 <- logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)
   })

@@ -74,21 +74,21 @@ below collects the complete provenance in one place.
 | `lka` (`KA`) | `log(1.08)` (1.08 1/h) | Table 78 (p. 266), row `KA` = 1.08 (bootstrap median 1.2, CV 18.2%, CI 0.917-1.65) |
 | `lfdepot` (`F1`) | `fixed(log(1))` (1) | Table 78 (p. 266), row `F1` = `1*` (structural anchor) |
 | `ld1` (`D1`) | `log(1.83)` (1.83 h) | Table 78 (p. 266), row `D1` = 1.83 (bootstrap median 2.05, CV 11.6%, CI 1.69-2.45) |
-| `e_form_entrectinib_f1_ped_fdepot` | `0.912` | Table 78 (p. 266), row `F1 formulation on F1 in pediatrics` = 0.912 (bootstrap median 0.912, CV 4.7%, CI 0.844-0.983) |
-| `e_wt_cl` (`WT/70` exponent on CL/F) | `0.348` | Table 78 (p. 266), row `M his` (typographical label for `CLWEIGHT`; confirmed by p. 266 prose `0.348`); `WT` reference 70 kg per p. 114 and Figure 32 (p. 270) |
-| `e_hgb_cl` (`HGB/12.3` exponent on CL/F) | `0.162` | Table 78 (p. 266), row `CLHEMO` = 0.162 (bootstrap median 0.186, CV 87.6%, CI -0.0642 to 0.471); centering 12.3 g/dL back-solved by the maintainers from Figure 32 (p. 270) |
-| `e_age_cl` (`AGE/55` exponent on CL/F) | `-0.0867` | Table 78 (p. 267), row `CLAGE` = -0.0867 (bootstrap median -0.0885, CV -72.9%, CI -0.195 to 0.0165); `AGE` median 55 years (Table 77 p. 265, verified against Figure 32) |
-| `e_wt_vc` (`WT/70` exponent on V/F) | `0.714` | Table 78 (p. 267), row `VWEIGHT` = 0.714 (bootstrap median 0.721, CV 12.4%, CI 0.56-0.859) |
-| `e_hepimp_mild_cl` | `0.0181` | Table 78 (p. 267), row `CLHEP1` = 0.0181; exponential form confirmed by Figure 32 (p. 270) |
-| `e_hepimp_sev_cl` | `0.61` | Table 78 (p. 267), row `CLHEP2` = 0.61 (Table 77: Moderate N = 0, Severe N = 1) |
-| `e_renalimp_mild_cl` | `-0.0255` | Table 78 (p. 267), row `CLREN1` = -0.0255; Figure 32 (p. 270) |
-| `e_renalimp_mod_cl` | `0.0329` | Table 78 (p. 267), row `CLREN2` = 0.0329; Figure 32 (p. 270) |
-| `e_sexf_cl` | `-0.0917` | Table 78 (p. 267), row `CLSEX` = -0.0917; direction female vs male confirmed by Figure 32 (p. 270) |
-| `e_conmed_cyp3a4_inh_mod_cl` | `-0.168` | Table 78 (p. 267), row `CLINHIBIT` = -0.168; Figure 32 (p. 270) |
-| `e_conmed_ara_cl` | `-0.0365` | Table 78 (p. 267), row `CLPH` = -0.0365; Figure 32 (p. 270) |
-| `e_race_asian_cl` | `0.0206` | Table 78 (p. 267), row `CLASIA` = 0.0206; Figure 32 (p. 270) |
-| `e_race_black_cl` | `-0.323` | Table 78 (p. 267), row `CLBLACK` = -0.323; exponential form verified by p. 269 prose (28% lower, 90% CI 10%-42%) and Figure 32 (p. 270) |
-| `e_race_hispanic_cl` | `0.177` | Table 78 (p. 267), row `CLHISPANIC` = 0.177; Figure 32 (p. 270) |
+| `cov_form_entrectinib_f1_ped_fdepot` | `0.912` | Table 78 (p. 266), row `F1 formulation on F1 in pediatrics` = 0.912 (bootstrap median 0.912, CV 4.7%, CI 0.844-0.983) |
+| `cov_wt_cl` (`WT/70` exponent on CL/F) | `0.348` | Table 78 (p. 266), row `M his` (typographical label for `CLWEIGHT`; confirmed by p. 266 prose `0.348`); `WT` reference 70 kg per p. 114 and Figure 32 (p. 270) |
+| `cov_hgb_cl` (`HGB/12.3` exponent on CL/F) | `0.162` | Table 78 (p. 266), row `CLHEMO` = 0.162 (bootstrap median 0.186, CV 87.6%, CI -0.0642 to 0.471); centering 12.3 g/dL back-solved by the maintainers from Figure 32 (p. 270) |
+| `cov_age_cl` (`AGE/55` exponent on CL/F) | `-0.0867` | Table 78 (p. 267), row `CLAGE` = -0.0867 (bootstrap median -0.0885, CV -72.9%, CI -0.195 to 0.0165); `AGE` median 55 years (Table 77 p. 265, verified against Figure 32) |
+| `cov_wt_vc` (`WT/70` exponent on V/F) | `0.714` | Table 78 (p. 267), row `VWEIGHT` = 0.714 (bootstrap median 0.721, CV 12.4%, CI 0.56-0.859) |
+| `cov_hepimp_mild_cl` | `0.0181` | Table 78 (p. 267), row `CLHEP1` = 0.0181; exponential form confirmed by Figure 32 (p. 270) |
+| `cov_hepimp_sev_cl` | `0.61` | Table 78 (p. 267), row `CLHEP2` = 0.61 (Table 77: Moderate N = 0, Severe N = 1) |
+| `cov_renalimp_mild_cl` | `-0.0255` | Table 78 (p. 267), row `CLREN1` = -0.0255; Figure 32 (p. 270) |
+| `cov_renalimp_mod_cl` | `0.0329` | Table 78 (p. 267), row `CLREN2` = 0.0329; Figure 32 (p. 270) |
+| `cov_sexf_cl` | `-0.0917` | Table 78 (p. 267), row `CLSEX` = -0.0917; direction female vs male confirmed by Figure 32 (p. 270) |
+| `cov_conmed_cyp3a4_inh_mod_cl` | `-0.168` | Table 78 (p. 267), row `CLINHIBIT` = -0.168; Figure 32 (p. 270) |
+| `cov_conmed_ara_cl` | `-0.0365` | Table 78 (p. 267), row `CLPH` = -0.0365; Figure 32 (p. 270) |
+| `cov_race_asian_cl` | `0.0206` | Table 78 (p. 267), row `CLASIA` = 0.0206; Figure 32 (p. 270) |
+| `cov_race_black_cl` | `-0.323` | Table 78 (p. 267), row `CLBLACK` = -0.323; exponential form verified by p. 269 prose (28% lower, 90% CI 10%-42%) and Figure 32 (p. 270) |
+| `cov_race_hispanic_cl` | `0.177` | Table 78 (p. 267), row `CLHISPANIC` = 0.177; Figure 32 (p. 270) |
 | `etalcl` | `0.0492` (variance) | Table 78 (p. 267), row `IIV CL` = 0.0492 (CV 22.5%) |
 | `etalvc` | `0.0686` (variance) | Table 78 (p. 267), row `IIV V` = 0.0686 (CV 26.6%) |
 | `etalka` | `0.494` (variance) | Table 78 (p. 267), row `IIV KA` = 0.494 (CV 80.0%) |
@@ -346,21 +346,21 @@ th <- rxode2::rxode(readModelDb("FDA_2019_entrectinib"))$theta
 
 forest_df <- tibble::tribble(
   ~label,                                 ~est_ratio,                       ~ci_lo,                          ~ci_hi,
-  "WT 5th (42.4 kg)",                     (42.4 / 70)^th[["e_wt_cl"]],      (42.4 / 70)^0.538,               (42.4 / 70)^0.167,
-  "WT 95th (104.8 kg)",                   (104.8 / 70)^th[["e_wt_cl"]],     (104.8 / 70)^0.167,              (104.8 / 70)^0.538,
-  "HGB 5th (9.4 g/dL)",                   (9.4 / 12.3)^th[["e_hgb_cl"]],    (9.4 / 12.3)^0.471,              (9.4 / 12.3)^(-0.0642),
-  "HGB 95th (15.2 g/dL)",                 (15.2 / 12.3)^th[["e_hgb_cl"]],   (15.2 / 12.3)^(-0.0642),         (15.2 / 12.3)^0.471,
-  "AGE 5th (23 yr)",                      (23 / 55)^th[["e_age_cl"]],       (23 / 55)^0.0165,                (23 / 55)^(-0.195),
-  "AGE 95th (75 yr)",                     (75 / 55)^th[["e_age_cl"]],       (75 / 55)^(-0.195),              (75 / 55)^0.0165,
-  "Asian vs White",                       exp(th[["e_race_asian_cl"]]),     exp(-0.0698),                    exp(0.0991),
-  "Black vs White",                       exp(th[["e_race_black_cl"]]),     exp(-0.544),                     exp(-0.105),
-  "Mild HI vs Normal",                    exp(th[["e_hepimp_mild_cl"]]),    exp(-0.0921),                    exp(0.146),
-  "Hispanic vs Non-Hispanic",             exp(th[["e_race_hispanic_cl"]]),  exp(-0.0866),                    exp(0.454),
-  "CYP3A moderate inhibitor",             exp(th[["e_conmed_cyp3a4_inh_mod_cl"]]), exp(-0.248),              exp(-0.0431),
-  "Gastric pH modifier (ARA)",            exp(th[["e_conmed_ara_cl"]]),     exp(-0.101),                     exp(0.0275),
-  "Mild RI vs Normal",                    exp(th[["e_renalimp_mild_cl"]]),  exp(-0.114),                     exp(0.0634),
-  "Moderate RI vs Normal",                exp(th[["e_renalimp_mod_cl"]]),   exp(-0.114),                     exp(0.175),
-  "Female vs Male",                       exp(th[["e_sexf_cl"]]),           exp(-0.164),                     exp(0.00122)
+  "WT 5th (42.4 kg)",                     (42.4 / 70)^th[["cov_wt_cl"]],      (42.4 / 70)^0.538,               (42.4 / 70)^0.167,
+  "WT 95th (104.8 kg)",                   (104.8 / 70)^th[["cov_wt_cl"]],     (104.8 / 70)^0.167,              (104.8 / 70)^0.538,
+  "HGB 5th (9.4 g/dL)",                   (9.4 / 12.3)^th[["cov_hgb_cl"]],    (9.4 / 12.3)^0.471,              (9.4 / 12.3)^(-0.0642),
+  "HGB 95th (15.2 g/dL)",                 (15.2 / 12.3)^th[["cov_hgb_cl"]],   (15.2 / 12.3)^(-0.0642),         (15.2 / 12.3)^0.471,
+  "AGE 5th (23 yr)",                      (23 / 55)^th[["cov_age_cl"]],       (23 / 55)^0.0165,                (23 / 55)^(-0.195),
+  "AGE 95th (75 yr)",                     (75 / 55)^th[["cov_age_cl"]],       (75 / 55)^(-0.195),              (75 / 55)^0.0165,
+  "Asian vs White",                       exp(th[["cov_race_asian_cl"]]),     exp(-0.0698),                    exp(0.0991),
+  "Black vs White",                       exp(th[["cov_race_black_cl"]]),     exp(-0.544),                     exp(-0.105),
+  "Mild HI vs Normal",                    exp(th[["cov_hepimp_mild_cl"]]),    exp(-0.0921),                    exp(0.146),
+  "Hispanic vs Non-Hispanic",             exp(th[["cov_race_hispanic_cl"]]),  exp(-0.0866),                    exp(0.454),
+  "CYP3A moderate inhibitor",             exp(th[["cov_conmed_cyp3a4_inh_mod_cl"]]), exp(-0.248),              exp(-0.0431),
+  "Gastric pH modifier (ARA)",            exp(th[["cov_conmed_ara_cl"]]),     exp(-0.101),                     exp(0.0275),
+  "Mild RI vs Normal",                    exp(th[["cov_renalimp_mild_cl"]]),  exp(-0.114),                     exp(0.0634),
+  "Moderate RI vs Normal",                exp(th[["cov_renalimp_mod_cl"]]),   exp(-0.114),                     exp(0.175),
+  "Female vs Male",                       exp(th[["cov_sexf_cl"]]),           exp(-0.164),                     exp(0.00122)
 ) |>
   dplyr::mutate(label = factor(label, levels = rev(label)))
 

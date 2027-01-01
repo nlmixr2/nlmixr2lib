@@ -68,11 +68,11 @@ summarized below against the PAGE 29 (2021) Abstract 9692 text.
 | `lfdepot` (F) | `fixed(log(1))` (100%) | Abstract Methods: bioavailability assumed to be 100% (Patel et al. 2013) |
 | `lcl` (CL) | `log(0.00999)` (9.99 mL/h = 0.00999 L/h, RSE 4%) | Abstract Results: typical infant with birth weight 0.8 kg, current weight 1.0 kg, PNA 23 days |
 | `lvc` (V) | `log(0.513)` (513 mL = 0.513 L, RSE 16%) | Abstract Results: V = 513 mL (RSE 16%); no covariate scaling stated |
-| `e_pna_cl` | `0.51` (RSE 16%) | Abstract Results: power exponent of PNA on CL (reference 23 days) |
-| `e_wt_birth_cl` | `0.71` (RSE 20%) | Abstract Results: power exponent of birth weight on CL (reference 0.8 kg) |
+| `cov_pna_cl` | `0.51` (RSE 16%) | Abstract Results: power exponent of PNA on CL (reference 23 days) |
+| `cov_wt_birth_cl` | `0.71` (RSE 20%) | Abstract Results: power exponent of birth weight on CL (reference 0.8 kg) |
 | `etalcl` | `log(1 + 0.205^2)` (20.5% CV, RSE 11%, shrinkage 11%) | Abstract Results: IIV identified on CL; no other IIV reported |
 | `propSd` | `fixed(0)` | Abstract: residual error not reported; held at zero (see Errata) |
-| `cl` equation | `exp(lcl + etalcl) * (pna_days / 23)^e_pna_cl * (WT_BIRTH / 0.8)^e_wt_birth_cl` | Abstract Results: power model with PNA and birth weight on CL |
+| `cl` equation | `exp(lcl + etalcl) * (pna_days / 23)^cov_pna_cl * (WT_BIRTH / 0.8)^cov_wt_birth_cl` | Abstract Results: power model with PNA and birth weight on CL |
 | `d/dt(depot)`, `d/dt(central)` | 1-compartment first-order oral absorption and linear elimination | Abstract Methods and Results |
 | `Cc` | `central / vc` (mg/L) | Dimensional consistency for mg doses and L volume |
 

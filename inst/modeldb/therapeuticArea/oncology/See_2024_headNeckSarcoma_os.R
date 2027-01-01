@@ -64,7 +64,7 @@ See_2024_headNeckSarcoma_os <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Centred at the cohort median of 58 years (IQR 38.5-71.5 years, See 2024 Table 1) inside the proportional-hazards linear predictor: e_age_haz * (AGE - 58) (Supplementary Equation S1). HR = exp(0.016) = 1.02 per year (Table 2).",
+      notes = "Time-fixed per subject. Centred at the cohort median of 58 years (IQR 38.5-71.5 years, See 2024 Table 1) inside the proportional-hazards linear predictor: cov_age_haz * (AGE - 58) (Supplementary Equation S1). HR = exp(0.016) = 1.02 per year (Table 2).",
       source_name = "Age"
     ),
     DIS_RT_INDUCED = list(
@@ -277,18 +277,18 @@ See_2024_headNeckSarcoma_os <- function() {
     lalfa_haz <- log(1.61);  label("Log-logistic baseline-hazard shape parameter gamma (unitless)") # Table 2, row 'Baseline hazard gamma' = 1.61 (RSE 0.067)
 
     # Proportional-hazards covariate log-hazard coefficients (Supplementary Equation S1)
-    e_age_haz                    <-  0.016; label("Log-hazard coefficient per year of age centred at 58 years (1/year)")                                # Table 2, row 'Age' = 0.016 (RSE 0.160; pTTE HR 1.02)
-    e_dis_rt_induced_haz         <-  0.786; label("Log-hazard coefficient for radiotherapy-associated sarcoma (unitless)")                                # Table 2, row 'Radiotherapy-associated Yes' = 0.786 (RSE 0.561; pTTE HR 2.19)
-    e_trt_resection_r0_haz       <- -0.680; label("Log-hazard coefficient for R0 surgical resection vs R2 or no resection (unitless)")                    # Table 2, row 'Resection margins R0 resection' = -0.680 (RSE 0.138; pTTE HR 0.51)
-    e_trt_resection_r1_haz       <- -0.286; label("Log-hazard coefficient for R1 surgical resection vs R2 or no resection (unitless)")                    # Table 2, row 'Resection margins R1 resection' = -0.286 (RSE 0.840; pTTE HR 0.75)
-    e_dis_locally_advanced_haz   <-  0.211; label("Log-hazard coefficient for locally advanced vs localised disease (unitless)")                          # Table 2, row 'Disease extent Locally advanced' = 0.211 (RSE 1.56; pTTE HR 1.23)
-    e_met_ge1_haz                <-  2.50;  label("Log-hazard coefficient for metastatic vs localised disease (unitless)")                                # Table 2, row 'Disease extent Metastatic' = 2.50 (RSE 0.410; pTTE HR 12.18)
-    e_tumtp_angiosarcoma_haz     <-  0.758; label("Log-hazard coefficient for angiosarcoma vs other histologies (unitless)")                              # Table 2, row 'Histology Angiosarcoma' = 0.758 (RSE 0.608; pTTE HR 2.13)
-    e_tumtp_rhabdomyosarcoma_haz <-  0.590; label("Log-hazard coefficient for rhabdomyosarcoma vs other histologies (unitless)")                          # Table 2, row 'Histology Rhabdomyosarcoma' = 0.590 (RSE 0.865; pTTE HR 1.80)
-    e_tumtp_ups_haz              <-  1.484; label("Log-hazard coefficient for undifferentiated pleomorphic sarcoma vs other histologies (unitless)")      # Table 2, row 'Histology Undifferentiated pleiomorphic sarcoma' = 1.484 (RSE 0.517; pTTE HR 4.41)
-    e_trt_radiotherapy_high_haz  <- -0.390; label("Log-hazard coefficient for high-dose radiotherapy vs none (unitless)")                                 # Table 2, row 'Radiotherapy dose High' = -0.390 (RSE 0.464; pTTE HR 0.68)
-    e_trt_radiotherapy_low_haz   <- -0.075; label("Log-hazard coefficient for low-dose radiotherapy vs none (unitless)")                                  # Table 2, row 'Radiotherapy dose Low' = -0.075 (RSE 2.93; pTTE HR 0.93)
-    e_trt_chemotherapy_haz       <- -0.223; label("Log-hazard coefficient for chemotherapy given vs not given (unitless)")                                # Table 2, row 'Chemotherapy given Yes' = -0.223 (RSE 0.771; pTTE HR 0.80)
+    cov_age_haz                    <-  0.016; label("Log-hazard coefficient per year of age centred at 58 years (1/year)")                                # Table 2, row 'Age' = 0.016 (RSE 0.160; pTTE HR 1.02)
+    cov_dis_rt_induced_haz         <-  0.786; label("Log-hazard coefficient for radiotherapy-associated sarcoma (unitless)")                                # Table 2, row 'Radiotherapy-associated Yes' = 0.786 (RSE 0.561; pTTE HR 2.19)
+    cov_trt_resection_r0_haz       <- -0.680; label("Log-hazard coefficient for R0 surgical resection vs R2 or no resection (unitless)")                    # Table 2, row 'Resection margins R0 resection' = -0.680 (RSE 0.138; pTTE HR 0.51)
+    cov_trt_resection_r1_haz       <- -0.286; label("Log-hazard coefficient for R1 surgical resection vs R2 or no resection (unitless)")                    # Table 2, row 'Resection margins R1 resection' = -0.286 (RSE 0.840; pTTE HR 0.75)
+    cov_dis_locally_advanced_haz   <-  0.211; label("Log-hazard coefficient for locally advanced vs localised disease (unitless)")                          # Table 2, row 'Disease extent Locally advanced' = 0.211 (RSE 1.56; pTTE HR 1.23)
+    cov_met_ge1_haz                <-  2.50;  label("Log-hazard coefficient for metastatic vs localised disease (unitless)")                                # Table 2, row 'Disease extent Metastatic' = 2.50 (RSE 0.410; pTTE HR 12.18)
+    cov_tumtp_angiosarcoma_haz     <-  0.758; label("Log-hazard coefficient for angiosarcoma vs other histologies (unitless)")                              # Table 2, row 'Histology Angiosarcoma' = 0.758 (RSE 0.608; pTTE HR 2.13)
+    cov_tumtp_rhabdomyosarcoma_haz <-  0.590; label("Log-hazard coefficient for rhabdomyosarcoma vs other histologies (unitless)")                          # Table 2, row 'Histology Rhabdomyosarcoma' = 0.590 (RSE 0.865; pTTE HR 1.80)
+    cov_tumtp_ups_haz              <-  1.484; label("Log-hazard coefficient for undifferentiated pleomorphic sarcoma vs other histologies (unitless)")      # Table 2, row 'Histology Undifferentiated pleiomorphic sarcoma' = 1.484 (RSE 0.517; pTTE HR 4.41)
+    cov_trt_radiotherapy_high_haz  <- -0.390; label("Log-hazard coefficient for high-dose radiotherapy vs none (unitless)")                                 # Table 2, row 'Radiotherapy dose High' = -0.390 (RSE 0.464; pTTE HR 0.68)
+    cov_trt_radiotherapy_low_haz   <- -0.075; label("Log-hazard coefficient for low-dose radiotherapy vs none (unitless)")                                  # Table 2, row 'Radiotherapy dose Low' = -0.075 (RSE 2.93; pTTE HR 0.93)
+    cov_trt_chemotherapy_haz       <- -0.223; label("Log-hazard coefficient for chemotherapy given vs not given (unitless)")                                # Table 2, row 'Chemotherapy given Yes' = -0.223 (RSE 0.771; pTTE HR 0.80)
 
     # No IIV and no residual error: parametric TTE model fit via exact
     # event-density / survivor likelihood in NONMEM without random effects
@@ -307,18 +307,18 @@ See_2024_headNeckSarcoma_os <- function() {
 
     # Proportional-hazards covariate linear predictor (Supplementary
     # Material Equation S1; age centred at cohort median 58 years, Table 1).
-    lhr <- e_age_haz * (AGE - 58) +
-      e_dis_rt_induced_haz * DIS_RT_INDUCED +
-      e_trt_resection_r0_haz * TRT_RESECTION_R0 +
-      e_trt_resection_r1_haz * TRT_RESECTION_R1 +
-      e_dis_locally_advanced_haz * DIS_LOCALLY_ADVANCED +
-      e_met_ge1_haz * MET_GE1 +
-      e_tumtp_angiosarcoma_haz * TUMTP_ANGIOSARCOMA +
-      e_tumtp_rhabdomyosarcoma_haz * TUMTP_RHABDOMYOSARCOMA +
-      e_tumtp_ups_haz * TUMTP_UPS +
-      e_trt_radiotherapy_high_haz * TRT_RADIOTHERAPY_HIGH +
-      e_trt_radiotherapy_low_haz * TRT_RADIOTHERAPY_LOW +
-      e_trt_chemotherapy_haz * TRT_CHEMOTHERAPY
+    lhr <- cov_age_haz * (AGE - 58) +
+      cov_dis_rt_induced_haz * DIS_RT_INDUCED +
+      cov_trt_resection_r0_haz * TRT_RESECTION_R0 +
+      cov_trt_resection_r1_haz * TRT_RESECTION_R1 +
+      cov_dis_locally_advanced_haz * DIS_LOCALLY_ADVANCED +
+      cov_met_ge1_haz * MET_GE1 +
+      cov_tumtp_angiosarcoma_haz * TUMTP_ANGIOSARCOMA +
+      cov_tumtp_rhabdomyosarcoma_haz * TUMTP_RHABDOMYOSARCOMA +
+      cov_tumtp_ups_haz * TUMTP_UPS +
+      cov_trt_radiotherapy_high_haz * TRT_RADIOTHERAPY_HIGH +
+      cov_trt_radiotherapy_low_haz * TRT_RADIOTHERAPY_LOW +
+      cov_trt_chemotherapy_haz * TRT_CHEMOTHERAPY
 
     hazard <- haz0 * exp(lhr)
 

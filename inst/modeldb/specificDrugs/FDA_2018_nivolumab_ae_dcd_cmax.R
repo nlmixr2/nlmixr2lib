@@ -149,35 +149,35 @@ FDA_2018_nivolumab_ae_dcd_cmax <- function() {
     # scale, transcribed as printed.
     logit_ref <- -0.352
     label("Logit of the event probability with all covariate terms at zero (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Intercept': estimate -0.352 (SE 0.637), p = 0.58, OR 0.703 (0.201, 2.446)
-    e_cmax_logit <- 0.001
+    cov_cmax_logit <- 0.001
     label("Log-odds of the event per ug/mL of first-dose Cmax (mL/ug)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Cmax1st': estimate 0.001 (SE 0.001), p = 0.055, OR 1.001 (1, 1.003)
-    e_wt_logit <- -0.017
+    cov_wt_logit <- -0.017
     label("Log-odds of the event per kg of baseline body weight (1/kg)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Baseline Weight': estimate -0.017 (SE 0.003), p = 0, OR 0.984 (0.978, 0.989)
-    e_age_logit <- 0.009
+    cov_age_logit <- 0.009
     label("Log-odds of the event per year of age (1/year)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Age': estimate 0.009 (SE 0.004), p = 0.035, OR 1.01 (1.001, 1.018)
-    e_ecog_ge1_logit <- 0.482
+    cov_ecog_ge1_logit <- 0.482
     label("Log-odds of the event for ECOG performance status >= 1 (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Performance Score>0': estimate 0.482 (SE 0.108), p = 0, OR 1.62 (1.311, 2.005)
-    e_line_2lplus_logit <- 0.521
+    cov_line_2lplus_logit <- 0.521
     label("Log-odds of the event for second-line-or-later versus first-line therapy (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), '2nd line or above': estimate 0.521 (SE 0.249), p = 0.036, OR 1.683 (1.042, 2.769)
-    e_alb_logit <- -0.609
+    cov_alb_logit <- -0.609
     label("Log-odds of the event per g/dL of baseline albumin (dL/g)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Baseline Albumin': estimate -0.609 (SE 0.114), p = 0, OR 0.544 (0.434, 0.68)
-    e_ldh_logit <- 0.001
+    cov_ldh_logit <- 0.001
     label("Log-odds of the event per U/L of baseline LDH; printed estimate rounded to 0.001 (L/U)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Baseline LDH': estimate 0.001 (SE 0), p = 0, OR 1.001 (1.001, 1.002)
-    e_tumtp_nsclc_squam_logit <- 0.314
+    cov_tumtp_nsclc_squam_logit <- 0.314
     label("Log-odds of the event for squamous NSCLC versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:SQ-NSCLC': estimate 0.314 (SE 0.192), p = 0.103, OR 1.368 (0.94, 1.999)
-    e_tumtp_nsclc_nonsquam_logit <- 0.241
+    cov_tumtp_nsclc_nonsquam_logit <- 0.241
     label("Log-odds of the event for non-squamous NSCLC versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:NSQ-NSCLC': estimate 0.241 (SE 0.186), p = 0.194, OR 1.273 (0.885, 1.835)
-    e_tumtp_rcc_logit <- -0.289
+    cov_tumtp_rcc_logit <- -0.289
     label("Log-odds of the event for RCC versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:RCC': estimate -0.289 (SE 0.18), p = 0.108, OR 0.749 (0.527, 1.068)
-    e_tumtp_scchn_logit <- 0.279
+    cov_tumtp_scchn_logit <- 0.279
     label("Log-odds of the event for SCCHN versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:SCCHN': estimate 0.279 (SE 0.221), p = 0.207, OR 1.321 (0.856, 2.038)
-    e_tumtp_bladder_logit <- 0.604
+    cov_tumtp_bladder_logit <- 0.604
     label("Log-odds of the event for urothelial carcinoma versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:UC': estimate 0.604 (SE 0.19), p = 0.001, OR 1.829 (1.264, 2.659)
-    e_tumtp_hodgkin_classical_logit <- -1.395
+    cov_tumtp_hodgkin_classical_logit <- -1.395
     label("Log-odds of the event for classical Hodgkin lymphoma versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:CHL': estimate -1.395 (SE 0.336), p = 0, OR 0.248 (0.124, 0.467)
-    e_tumtp_other_logit <- 0.635
+    cov_tumtp_other_logit <- 0.635
     label("Log-odds of the event for other tumor types versus melanoma (unitless)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Type:Other Tumors': estimate 0.635 (SE 0.261), p = 0.015, OR 1.886 (1.13, 3.155)
-    e_cli_logit <- 0.112
+    cov_cli_logit <- 0.112
     label("Log-odds of the event per mL/h of post-hoc nivolumab clearance (h/mL)") # Table 19, PDF pp. 203-204 (review pp. 66-67), 'Post-hoc Clearance': estimate 0.112 (SE 0.013), p = 0, OR 1.119 (1.09, 1.148)
     addSd_prob_ae_discontinuation_death <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -185,21 +185,21 @@ FDA_2018_nivolumab_ae_dcd_cmax <- function() {
 
   model({
     logit_ae_discontinuation_death <- logit_ref +
-      e_cmax_logit * CMAX +
-      e_wt_logit * WT +
-      e_age_logit * AGE +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_line_2lplus_logit * (1 - LINE_1L) +
-      e_alb_logit * (ALB / 10) +
-      e_ldh_logit * LDH +
-      e_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
-      e_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
-      e_tumtp_rcc_logit * TUMTP_RCC +
-      e_tumtp_scchn_logit * TUMTP_SCCHN +
-      e_tumtp_bladder_logit * TUMTP_BLADDER +
-      e_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
-      e_tumtp_other_logit * TUMTP_OTHER +
-      e_cli_logit * CLI
+      cov_cmax_logit * CMAX +
+      cov_wt_logit * WT +
+      cov_age_logit * AGE +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_line_2lplus_logit * (1 - LINE_1L) +
+      cov_alb_logit * (ALB / 10) +
+      cov_ldh_logit * LDH +
+      cov_tumtp_nsclc_squam_logit * TUMTP_NSCLC_SQUAM +
+      cov_tumtp_nsclc_nonsquam_logit * TUMTP_NSCLC_NONSQUAM +
+      cov_tumtp_rcc_logit * TUMTP_RCC +
+      cov_tumtp_scchn_logit * TUMTP_SCCHN +
+      cov_tumtp_bladder_logit * TUMTP_BLADDER +
+      cov_tumtp_hodgkin_classical_logit * TUMTP_HODGKIN_CLASSICAL +
+      cov_tumtp_other_logit * TUMTP_OTHER +
+      cov_cli_logit * CLI
     prob_ae_discontinuation_death <- expit(logit_ae_discontinuation_death)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_ae_discontinuation_death) on the rxSolve output.

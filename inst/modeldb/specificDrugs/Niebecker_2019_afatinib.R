@@ -128,7 +128,7 @@ Niebecker_2019_afatinib <- function() {
         "first day with CTCAE grade >= 2 diarrhea and 1 on every day after",
         "that day (pkae_estimation.mod lines 39 and 305:",
         "IF(PDVDIAR.GE.2.OR.PMAXDVDIAR.EQ.1) MAXDVDIAR=1). Multiplies",
-        "diarrhea Emax by (1 + e_ae_history_diarrhea_ge2_emax_diarrhea) =",
+        "diarrhea Emax by (1 + cov_ae_history_diarrhea_ge2_emax_diarrhea) =",
         "1.0968 (Table S1 Penalty Prev_Diar = +9.68%)."
       ),
       source_name = "MAXDVDIAR"
@@ -143,7 +143,7 @@ Niebecker_2019_afatinib <- function() {
         "first day with CTCAE grade >= 1 rash/acne and 1 on every day after",
         "that day (pkae_estimation.mod lines 40 and 306:",
         "IF(PDVRASH.GE.1.OR.PMAXDVRASH.EQ.1) MAXDVRASH=1). Multiplies",
-        "diarrhea Emax by (1 + e_ae_history_rash_ge1_emax_diarrhea) = 1.142",
+        "diarrhea Emax by (1 + cov_ae_history_rash_ge1_emax_diarrhea) = 1.142",
         "(Table S1 Penalty Prev_Rash = +14.2%)."
       ),
       source_name = "MAXDVRASH"
@@ -221,8 +221,8 @@ Niebecker_2019_afatinib <- function() {
     scale_prev23_diarrhea <- -0.642; label("Additional fractional scaling of diarrhea drug effect when previous grade is 2 or 3, Scale Prev_2/3 (fraction)") # Table S1 Diarrhoea Scale Prev_2/3 = -64.2% (RSE 10.2%); pkae_estimation.mod THETA(17), applied multiplicatively with Scale Prev_1
     ec50_time_max_diarrhea <- 98.7; label("Maximum additive tolerance increment on diarrhea EC50, TMAX (ng/mL)") # Table S1 Diarrhoea TMAX = 98.7 (RSE 13.6%); additive on EC50 (ng/mL)
     ec50_t50_diarrhea <- 92.6; label("Cumulative days on treatment for half-maximal diarrhea tolerance, TD50 (day)") # Table S1 Diarrhoea TD50 = 92.6 d (RSE 16.6%)
-    e_ae_history_diarrhea_ge2_emax_diarrhea <- 0.0968; label("Fractional penalty on diarrhea EMAX after first day of grade >= 2 diarrhea (fraction)") # Table S1 Diarrhoea Penalty Prev_Diar = 9.68% (RSE 20.8%); pkae_estimation.mod THETA(42)
-    e_ae_history_rash_ge1_emax_diarrhea <- 0.142; label("Fractional penalty on diarrhea EMAX after first day of grade >= 1 rash/acne (fraction)") # Table S1 Diarrhoea Penalty Prev_Rash = 14.2% (RSE 19.3%); pkae_estimation.mod THETA(43)
+    cov_ae_history_diarrhea_ge2_emax_diarrhea <- 0.0968; label("Fractional penalty on diarrhea EMAX after first day of grade >= 2 diarrhea (fraction)") # Table S1 Diarrhoea Penalty Prev_Diar = 9.68% (RSE 20.8%); pkae_estimation.mod THETA(42)
+    cov_ae_history_rash_ge1_emax_diarrhea <- 0.142; label("Fractional penalty on diarrhea EMAX after first day of grade >= 1 rash/acne (fraction)") # Table S1 Diarrhoea Penalty Prev_Rash = 14.2% (RSE 19.3%); pkae_estimation.mod THETA(43)
 
     # --- Rash/acne baseline cumulative-logit intercepts B(b/a), Table S1 ---
     b10_rash <- -7.55;  label("Rash/acne baseline logit B1/0 for grade >= 1 given previous grade 0 (unitless)") # Table S1 Rash/Acne B1/0 = -7.55 (RSE 4.34%)
@@ -311,8 +311,8 @@ Niebecker_2019_afatinib <- function() {
     tole_diarrhea <- ec50_time_max_diarrhea * days_on_treatment_cum /
       (ec50_t50_diarrhea + days_on_treatment_cum)
     emax_diarrhea <- exp(lemax_diarrhea + etalemax_diarrhea) *
-      (1 + e_ae_history_diarrhea_ge2_emax_diarrhea * AE_HISTORY_DIARRHEA_GE2) *
-      (1 + e_ae_history_rash_ge1_emax_diarrhea * AE_HISTORY_RASH_GE1)
+      (1 + cov_ae_history_diarrhea_ge2_emax_diarrhea * AE_HISTORY_DIARRHEA_GE2) *
+      (1 + cov_ae_history_rash_ge1_emax_diarrhea * AE_HISTORY_RASH_GE1)
     ec50_diarrhea <- tvec50_diarrhea + tole_diarrhea
     eff_diarrhea_pos <- max(effect_diarrhea, 0)
     drug_diarrhea <- emax_diarrhea * eff_diarrhea_pos^hill_diarrhea /

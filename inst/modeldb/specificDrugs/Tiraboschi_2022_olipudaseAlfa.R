@@ -74,13 +74,13 @@ Tiraboschi_2022_olipudaseAlfa <- function() {
     #   V1 = TVV1 * (WT/63.9)^theta7 * COV3^PROD
     #   V2 = TVV2 * (WT/63.9)^theta8 * COV4^PROD
     #   V3 = TVV3 * (WT/63.9)^theta9
-    e_wt_cl   <- 0.545; label("Allometric power exponent of WT/63.9 on CL (unitless)")                   # Poster PK table: Effect of WT on CL = 0.545 (RSE 7.72%)
-    e_wt_vc   <- 0.993; label("Allometric power exponent of WT/63.9 on V1 (unitless)")                   # Poster PK table: Effect of WT on V1 = 0.993 (RSE 6.61%)
-    e_wt_vp   <- 0.938; label("Allometric power exponent of WT/63.9 on V2 (unitless)")                   # Poster PK table: Effect of WT on V2 = 0.938 (RSE 6.62%)
-    e_wt_vp2  <- 0.519; label("Allometric power exponent of WT/63.9 on V3 (unitless)")                   # Poster PK table: Effect of WT on V3 = 0.519 (RSE 11.1%)
-    e_prod_cl <- 1.33;  label("Multiplicative factor of manufacturing process PROD=1 on CL (unitless)")  # Poster PK table: Effect of PROD on CL = 1.33 (RSE 1.36%)
-    e_prod_vc <- 1.22;  label("Multiplicative factor of manufacturing process PROD=1 on V1 (unitless)")  # Poster PK table: Effect of PROD on V1 = 1.22 (RSE 3.32%)
-    e_prod_vp <- 1.26;  label("Multiplicative factor of manufacturing process PROD=1 on V2 (unitless)")  # Poster PK table: Effect of PROD on V2 = 1.26 (RSE 4.46%)
+    cov_wt_cl   <- 0.545; label("Allometric power exponent of WT/63.9 on CL (unitless)")                   # Poster PK table: Effect of WT on CL = 0.545 (RSE 7.72%)
+    cov_wt_vc   <- 0.993; label("Allometric power exponent of WT/63.9 on V1 (unitless)")                   # Poster PK table: Effect of WT on V1 = 0.993 (RSE 6.61%)
+    cov_wt_vp   <- 0.938; label("Allometric power exponent of WT/63.9 on V2 (unitless)")                   # Poster PK table: Effect of WT on V2 = 0.938 (RSE 6.62%)
+    cov_wt_vp2  <- 0.519; label("Allometric power exponent of WT/63.9 on V3 (unitless)")                   # Poster PK table: Effect of WT on V3 = 0.519 (RSE 11.1%)
+    cov_prod_cl <- 1.33;  label("Multiplicative factor of manufacturing process PROD=1 on CL (unitless)")  # Poster PK table: Effect of PROD on CL = 1.33 (RSE 1.36%)
+    cov_prod_vc <- 1.22;  label("Multiplicative factor of manufacturing process PROD=1 on V1 (unitless)")  # Poster PK table: Effect of PROD on V1 = 1.22 (RSE 3.32%)
+    cov_prod_vp <- 1.26;  label("Multiplicative factor of manufacturing process PROD=1 on V2 (unitless)")  # Poster PK table: Effect of PROD on V2 = 1.26 (RSE 4.46%)
 
     # Inter-individual variability (log-normal variances omega^2).
     # Poster footnote confirms CV = sqrt(exp(omega^2) - 1):
@@ -104,10 +104,10 @@ Tiraboschi_2022_olipudaseAlfa <- function() {
 
   model({
     # Individual PK parameters (Tiraboschi 2022 PAGE 30 poster PK table footnotes)
-    cl  <- exp(lcl  + etalcl)  * (e_prod_cl^FORM_OLIPUDASE_PROCESS1) * (WT / 63.9)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 63.9)^e_wt_vc * (e_prod_vc^FORM_OLIPUDASE_PROCESS1)
-    vp  <- exp(lvp  + etalvp)  * (WT / 63.9)^e_wt_vp * (e_prod_vp^FORM_OLIPUDASE_PROCESS1)
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 63.9)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * (cov_prod_cl^FORM_OLIPUDASE_PROCESS1) * (WT / 63.9)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 63.9)^cov_wt_vc * (cov_prod_vc^FORM_OLIPUDASE_PROCESS1)
+    vp  <- exp(lvp  + etalvp)  * (WT / 63.9)^cov_wt_vp * (cov_prod_vp^FORM_OLIPUDASE_PROCESS1)
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 63.9)^cov_wt_vp2
     q   <- exp(lq)
     q2  <- exp(lq2)
 

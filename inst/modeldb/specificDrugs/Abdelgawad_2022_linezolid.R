@@ -197,11 +197,11 @@ Abdelgawad_2022_linezolid <- function() {
     # crossing zero near CSF_TPRO = 0.254 g/L and reaching 0.377 at 0.979 g/L.
     csf_total_protein_breakpoint <- 0.979
     label("CSF total protein breakpoint at which PPC reaches its plateau (g/L)")                 # Poster Table 2 CSF protein max PPC 0.979 (0.718-1.36) mg/mL (1 mg/mL = 1 g/L)
-    e_csf_tpro_kp_csf <- 1.38
+    cov_csf_tpro_kp_csf <- 1.38
     label("Fractional slope of CSF total protein effect on PPC below breakpoint (1/(g/L))")      # Poster Table 2 CSF protein effect on PPC slope 1.38 (0.799-2.08) (mg/mL)^-1
-    e_ffm_vmax <- fixed(0.75)
+    cov_ffm_vmax <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Vmax, theory-based assumed (unitless)")       # Poster Results: FFM allometry on CL and V; exponents not printed, theory-based 0.75 assumed
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume, theory-based assumed (unitless)") # Poster Results: FFM allometry on CL and V; exponents not printed, theory-based 1 assumed
 
     # --- Random effects (Poster Table 2). Consistent with UCT Pharmacometrics
@@ -264,9 +264,9 @@ Abdelgawad_2022_linezolid <- function() {
     # 2. Individual parameters. CLmax and V are allometrically scaled on
     # fat-free mass referenced to the Table 1 cohort median (45 kg); because
     # Vmax = CLmax * km and km is not scaled, Vmax inherits the CLmax exponent.
-    vmax <- exp(lvmax + etalvmax + bvv_vmax) * (FFM / 45)^e_ffm_vmax
+    vmax <- exp(lvmax + etalvmax + bvv_vmax) * (FFM / 45)^cov_ffm_vmax
     km <- exp(lkm)
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
@@ -281,7 +281,7 @@ Abdelgawad_2022_linezolid <- function() {
     # (0.979 - 1 / 1.38 = 0.254 g/L, below the observed dataset minimum).
     csf_tpro_eff <- max(
       0,
-      1 + e_csf_tpro_kp_csf * (min(CSF_TPRO, csf_total_protein_breakpoint) -
+      1 + cov_csf_tpro_kp_csf * (min(CSF_TPRO, csf_total_protein_breakpoint) -
         csf_total_protein_breakpoint)
     )
     kp_csf <- exp(lkp_csf) * csf_tpro_eff

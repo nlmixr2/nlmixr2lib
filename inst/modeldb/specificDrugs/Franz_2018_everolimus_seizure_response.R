@@ -100,8 +100,8 @@ Franz_2018_everolimus_seizure_response <- function() {
     # 95% CIs are printed, so each coefficient is the natural log of the
     # printed odds ratio and carries its rounding. No intercept exists to
     # encode: the stratum intercepts are conditioned out of the likelihood.
-    e_ctrough_logit <- log(2.17); label("Log odds ratio of seizure response per twofold increase in TN-Cmin (unitless)") # Results: 'a twofold increase in TN-Cmin was associated with a 2.17-fold increase (95% CI = 1.339-3.524) in the odds of a response'
-    e_sf_bl_logit <- log(0.978); label("Log odds ratio of seizure response per seizure per day of baseline seizure frequency (day)") # Results: 'baseline SF was also a significant factor (with an odds ratio of 0.978, 95% CI = 0.959-0.998)'
+    cov_ctrough_logit <- log(2.17); label("Log odds ratio of seizure response per twofold increase in TN-Cmin (unitless)") # Results: 'a twofold increase in TN-Cmin was associated with a 2.17-fold increase (95% CI = 1.339-3.524) in the odds of a response'
+    cov_sf_bl_logit <- log(0.978); label("Log odds ratio of seizure response per seizure per day of baseline seizure frequency (day)") # Results: 'baseline SF was also a significant factor (with an odds ratio of 0.978, 95% CI = 0.959-0.998)'
   })
 
   model({
@@ -111,7 +111,7 @@ Franz_2018_everolimus_seizure_response <- function() {
     # Linear predictor of the conditional logistic model, less the
     # age-stratum intercept, which the conditional likelihood never
     # estimates. Reference: TN-Cmin = 1 ng/mL, zero baseline seizures.
-    lor <- e_ctrough_logit * log2(CTROUGH) + e_sf_bl_logit * sf_bl
+    lor <- cov_ctrough_logit * log2(CTROUGH) + cov_sf_bl_logit * sf_bl
     odds_ratio <- exp(lor)
   })
 }

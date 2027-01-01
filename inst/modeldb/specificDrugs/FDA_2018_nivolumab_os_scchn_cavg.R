@@ -51,11 +51,11 @@ FDA_2018_nivolumab_os_scchn_cavg <- function() {
   ini({
     # Table 14, PDF p. 192 (review p. 55): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_age_haz <- log(1.03)
+    cov_age_haz <- log(1.03)
     label("Log hazard ratio per year of age (1/year)") # Table 14, PDF p. 192 (review p. 55), 'Age': HR 1.03 (95% CI 1, 1.05), p = 0.0332; log(HR)
-    e_log_cav_haz <- log(0.0613)
+    cov_log_cav_haz <- log(0.0613)
     label("Log hazard ratio per natural-log unit of first-month Cavg (unitless)") # Table 14, PDF p. 192 (review p. 55), 'Log CAVG (ug/mL)': HR 0.0613 (95% CI 0.0275, 0.137), p = 9.36E-12; log(HR)
-    e_race_nonwhite_haz <- log(0.528)
+    cov_race_nonwhite_haz <- log(0.528)
     label("Log hazard ratio for non-Caucasian versus Caucasian race (unitless)") # Table 14, PDF p. 192 (review p. 55), 'Non:Caucasian': HR 0.528 (95% CI 0.291, 0.956), p = 0.0351; log(HR)
   })
 
@@ -64,9 +64,9 @@ FDA_2018_nivolumab_os_scchn_cavg <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_age_haz * AGE +
-      e_log_cav_haz * log(CAV) +
-      e_race_nonwhite_haz * (1 - RACE_WHITE)
+    lhr <- cov_age_haz * AGE +
+      cov_log_cav_haz * log(CAV) +
+      cov_race_nonwhite_haz * (1 - RACE_WHITE)
     hr <- exp(lhr)
   })
 }

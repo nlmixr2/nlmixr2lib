@@ -51,7 +51,7 @@ Grisic_2022_avelumab <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Time-fixed (baseline). Linear effect on CL, (1 + e_alb_cl * (ALB - 40)),",
+        "Time-fixed (baseline). Linear effect on CL, (1 + cov_alb_cl * (ALB - 40)),",
         "centred on the 40 g/L median baseline albumin (Table 1 row 'Effect of",
         "albumin on CL'; Eq. 3)."
       ),
@@ -98,15 +98,15 @@ Grisic_2022_avelumab <- function() {
 
     # Linear covariate effects on CL, as fractional change per unit (Eqs. 2-3:
     # TSeffect = 1 + TS_CL * (TS - 51), Albeffect = 1 + Alb_CL * (Alb - 40)).
-    e_alb_cl <- -0.0193; label("Fractional change in CL per g/L baseline albumin from 40 g/L (1/(g/L))") # Table 1 'Effect of albumin on CL (Albeffect)' = -0.0193; Eq. 3
-    e_tumor_size_cl <- 0.00476; label("Fractional change in CL per mm predicted tumor size from 51 mm (1/mm)") # Table 1 'Effect of TS on CL (TSeffect)' = 0.00476; Eq. 2
+    cov_alb_cl <- -0.0193; label("Fractional change in CL per g/L baseline albumin from 40 g/L (1/(g/L))") # Table 1 'Effect of albumin on CL (Albeffect)' = -0.0193; Eq. 3
+    cov_tumor_size_cl <- 0.00476; label("Fractional change in CL per mm predicted tumor size from 51 mm (1/mm)") # Table 1 'Effect of TS on CL (TSeffect)' = 0.00476; Eq. 2
 
     # Tumor growth dynamics (Table 1; Eqs. 5-6). Rate constants per month.
     lrbase <- log(93.5); label("Typical baseline tumor size, sum of longest diameters (mm)") # Table 1 'Baseline TS, mm' = 93.5
     lkkill <- log(0.105); label("Typical tumor shrinkage rate constant KD (1/month)") # Table 1 'KD, month-1' = 0.105
     lkgrow <- log(0.0321); label("Typical tumor growth rate constant KG (1/month)") # Table 1 'KG, month-1' = 0.0321
     llambda <- log(0.199); label("Typical exponential effect-decay constant of KD at zero concentration, lambda0 (1/month)") # Table 1 'lambda, month-1' = 0.199
-    e_conc_lambda <- 0.00052; label("Fractional reduction of lambda per ug/mL avelumab concentration (1/(ug/mL))") # Table 1 'Effect of drug concentration on effect decay (Exposureeffect), 1/(ug/mL)' = 0.00052; Eq. 6
+    cov_conc_lambda <- 0.00052; label("Fractional reduction of lambda per ug/mL avelumab concentration (1/(ug/mL))") # Table 1 'Effect of drug concentration on effect decay (Exposureeffect), 1/(ug/mL)' = 0.00052; Eq. 6
 
     # Box-Cox shape parameters of the etas on baseline TS and lambda0.
     boxcox_lrbase <- -0.391; label("Box-Cox shape of the baseline tumor size eta (unitless)") # Table 1 'Box-Cox for baseline TS' = -0.391
@@ -151,8 +151,8 @@ Grisic_2022_avelumab <- function() {
 
     # Eqs. 2-3: tumor-size and albumin effects on CL. TS is the model-predicted
     # tumor size at the current time.
-    ts_effect <- 1 + e_tumor_size_cl * (tumor_size - 51)
-    alb_effect <- 1 + e_alb_cl * (ALB - 40)
+    ts_effect <- 1 + cov_tumor_size_cl * (tumor_size - 51)
+    alb_effect <- 1 + cov_alb_cl * (ALB - 40)
     cl <- exp(lcl + etalcl) * ts_effect * alb_effect
 
     kel <- cl / vc
@@ -164,7 +164,7 @@ Grisic_2022_avelumab <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Eq. 6: concentration slows the effect decay.
-    lambda <- lambda0 * (1 - e_conc_lambda * Cc)
+    lambda <- lambda0 * (1 - cov_conc_lambda * Cc)
 
     # Eq. 5, as printed: KD * TS * exp(-lambda * t) with t the time since the
     # first dose and lambda evaluated at the current concentration.

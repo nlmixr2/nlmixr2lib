@@ -55,7 +55,7 @@ negative). The output `log10_viral_load` is $\log_{10} V$ in IU/mL.
 The initial viral load $V_0$ is bimodal: a per-subject binary covariate
 `CMV_VIREMIC_BL` (1 if CMV viraemia was already detectable at transplant /
 episode start) shifts $\log V_0$ by the covariate coefficient
-`e_cmv_viremic_bl_v0`, so viraemic-at-baseline subjects start higher (Methods
+`cov_cmv_viremic_bl_v0`, so viraemic-at-baseline subjects start higher (Methods
 2.8).
 
 # Population
@@ -82,7 +82,7 @@ the 33 recipients cleared virus spontaneously.
 | `lomegahat` | log(1.1e-6) | Table 1, $\omega^{pop}$ = 1.1e-6 (RSE 40.9%) |
 | `ldeltae` | log(0.014) 1/day | Table 1, $\delta_E^{pop}$ = 0.014 (RSE 39.4%) |
 | `lv0` | log(14.7) IU/mL | Table 1, $V_0^{pop}$ = 14.7 (RSE 23.5%) |
-| `e_cmv_viremic_bl_v0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
+| `cov_cmv_viremic_bl_v0` | 2.3 | Table 1, $\chi_{viremic}$ = 2.3 (RSE 28.1%) |
 | `etalrv` | 0.33^2 = 0.1089 | Table 1, $\sigma_{rv}$ = 0.33 (SD of random effects) |
 | `etalomegahat` | 4.0^2 = 16 | Table 1, $\sigma_{\omega}$ = 4.0 |
 | `etaldeltae` | 1.3^2 = 1.69 | Table 1, $\sigma_{\delta_E}$ = 1.3 |
@@ -260,9 +260,9 @@ sim |>
   canonical for a detectable-vs-undetectable baseline-viraemia binary (distinct
   from the high/low-threshold `CMVDNA_HIGH` on the same kind of assay). The
   effect parameter uses the library's covariate-effect grammar
-  `e_<cov>_<param>` (`e_cmv_viremic_bl_v0`); a review directive to prefix it
+  `cov_<cov>_<param>` (`cov_cmv_viremic_bl_v0`); a review directive to prefix it
   `cov_` instead could not be adopted here because the current
-  `checkModelConventions()` classifies covariate-effect parameters by the `e_`
+  `checkModelConventions()` classifies covariate-effect parameters by the `cov_`
   prefix and a `cov_`-prefixed theta is an unregistered-parameter build error.
   The name should be revisited if that convention changes.
 * **`lrv`** reuses an established (if unregistered) library parameter name for a

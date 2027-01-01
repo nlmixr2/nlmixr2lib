@@ -4,7 +4,7 @@ Zheng_2027_golcadomide_febrile_neutropenia <- function() {
     "febrile neutropenia of any grade in safety-evaluable patients with",
     "previously untreated aggressive B-cell lymphoma receiving golcadomide",
     "0.2 or 0.4 mg orally on days 1-7 of 21-day cycles with R-CHOP (Zheng",
-    "2027, study DLBCL-001). logit(P) = logit_ref + e_auc_logit *",
+    "2027, study DLBCL-001). logit(P) = logit_ref + cov_auc_logit *",
     "AUC_GOLCADOMIDE_SS, where the exposure is the individual golcadomide",
     "AUC0-24h (ng*h/mL) over the last dosing interval of cycle 1, entering",
     "linearly and uncentred; intercept and slope recovered from the",
@@ -74,7 +74,7 @@ Zheng_2027_golcadomide_febrile_neutropenia <- function() {
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- -2.014; label("Logit of the probability of any-grade febrile neutropenia at zero golcadomide exposure (unitless)") # figure-derived: Figure 6C fitted curve, digitised (no coefficient printed)
-    e_auc_logit <- 0.003147; label("Log-odds of any-grade febrile neutropenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6C fitted curve, digitised (no coefficient printed); logistic p = 0.125
+    cov_auc_logit <- 0.003147; label("Log-odds of any-grade febrile neutropenia per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6C fitted curve, digitised (no coefficient printed); logistic p = 0.125
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual exists only so rxode2
@@ -83,7 +83,7 @@ Zheng_2027_golcadomide_febrile_neutropenia <- function() {
   })
 
   model({
-    logit_febrile_neutropenia <- logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS
+    logit_febrile_neutropenia <- logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS
     prob_febrile_neutropenia <- expit(logit_febrile_neutropenia)
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)
   })

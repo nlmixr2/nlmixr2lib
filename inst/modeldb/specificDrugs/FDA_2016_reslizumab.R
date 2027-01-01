@@ -126,8 +126,8 @@ FDA_2016_reslizumab <- function() {
     lvc <- log(3.130); label("Central volume Vc for a 73 kg subject (L)") # Table 9 'Vc: central volume of distribution (mL)' 3130 (%SEM 1.18)
     lq <- log(0.0100); label("Intercompartmental clearance Q (L/h)") # Table 9 'Q: distributional clearance (mL/h)' 10.0 (%SEM 7.51)
     lvp <- log(2.050); label("Peripheral volume Vp (L)") # Table 9 'Vp: peripheral volume of distribution (mL)' 2050 (%SEM 3.35)
-    e_wt_cl <- 0.561; label("Power exponent of WT/73 on CL (unitless)") # Table 9 'Power for weight on CL' 0.561 (%SEM 8.15)
-    e_wt_vc <- 0.606; label("Power exponent of WT/73 on Vc (unitless)") # Table 9 'Power for weight on Vc' 0.606 (%SEM 9.28)
+    cov_wt_cl <- 0.561; label("Power exponent of WT/73 on CL (unitless)") # Table 9 'Power for weight on CL' 0.561 (%SEM 8.15)
+    cov_wt_vc <- 0.606; label("Power exponent of WT/73 on Vc (unitless)") # Table 9 'Power for weight on Vc' 0.606 (%SEM 9.28)
 
     # Inter-individual variability. Table 9 prints the diagonal as %CV and
     # five covariances on the eta scale. The %CV values are converted with
@@ -148,8 +148,8 @@ FDA_2016_reslizumab <- function() {
     expSd_Cc_phase3 <- 0.327; label("Log-scale residual SD, phase 3 PK data (unitless)") # Table 9 'RV (log scale, Phase 3)' 0.107 (0.327 SD)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

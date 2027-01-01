@@ -59,13 +59,13 @@ FDA_2018_nivolumab_os_scchn_cmin <- function() {
   ini({
     # Table 14, PDF p. 192 (review p. 55): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_age_haz <- log(0.982)
+    cov_age_haz <- log(0.982)
     label("Log hazard ratio per year of age (1/year)") # Table 14, PDF p. 192 (review p. 55), 'Age': HR 0.982 (95% CI 0.966, 0.997), p = 0.0216; log(HR)
-    e_alb_haz <- log(0.465)
+    cov_alb_haz <- log(0.465)
     label("Log hazard ratio per g/dL of baseline albumin (dL/g)") # Table 14, PDF p. 192 (review p. 55), 'Albumin': HR 0.465 (95% CI 0.326, 0.664), p = 2.46E-05; log(HR)
-    e_log_ctrough_haz <- log(0.281)
+    cov_log_ctrough_haz <- log(0.281)
     label("Log hazard ratio per natural-log unit of first-month Cmin (unitless)") # Table 14, PDF p. 192 (review p. 55), 'Log CMIN (ug/mL)': HR 0.281 (95% CI 0.165, 0.477), p = 2.56E-06; log(HR)
-    e_log_ldh_haz <- log(1)
+    cov_log_ldh_haz <- log(1)
     label("Log hazard ratio per natural-log unit of baseline LDH; printed HR rounds to 1 (unitless)") # Table 14, PDF p. 192 (review p. 55), 'Log Lactate dehydrogenase': HR 1 (95% CI 1, 1), p = 0.00464; log(HR)
   })
 
@@ -74,10 +74,10 @@ FDA_2018_nivolumab_os_scchn_cmin <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_age_haz * AGE +
-      e_alb_haz * (ALB / 10) +
-      e_log_ctrough_haz * log(CTROUGH) +
-      e_log_ldh_haz * log(LDH)
+    lhr <- cov_age_haz * AGE +
+      cov_alb_haz * (ALB / 10) +
+      cov_log_ctrough_haz * log(CTROUGH) +
+      cov_log_ldh_haz * log(LDH)
     hr <- exp(lhr)
   })
 }

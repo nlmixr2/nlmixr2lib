@@ -28,7 +28,7 @@ DeVos_2025_TB_mbl <- function() {
   paper_specific_parameters <- c(
     "b50_pos",
     "lscale_haz",
-    "e_soc_hl",
+    "cov_soc_hl",
     "tcens_mgit"
   )
 
@@ -47,7 +47,7 @@ DeVos_2025_TB_mbl <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the baseline bacterial load: `mbl0 = exp(lmbl0) * (TTP_MGIT_BASE / 18.3)^e_ttp_mbl0` with exponent -4.13 (De Vos 2025 Table 1 gamma*). The paper defines the reference as the population median baseline TTP of the EXIT-RIF cohort but does not print it. 18.3 days is the closed-form median time-to-positivity that the calibrated MGIT sub-model predicts for an inoculum of exp(lmbl0) = 933.58 bacteria, i.e. the reference at which a patient with the median baseline TTP is predicted to have the median baseline TTP; the article derives and checks it. It is not the 6.8-day C208 reference of Svensson 2017. Set TTP_MGIT_BASE = 18.3 for a typical patient.",
+      notes = "Power effect on the baseline bacterial load: `mbl0 = exp(lmbl0) * (TTP_MGIT_BASE / 18.3)^cov_ttp_mbl0` with exponent -4.13 (De Vos 2025 Table 1 gamma*). The paper defines the reference as the population median baseline TTP of the EXIT-RIF cohort but does not print it. 18.3 days is the closed-form median time-to-positivity that the calibrated MGIT sub-model predicts for an inoculum of exp(lmbl0) = 933.58 bacteria, i.e. the reference at which a patient with the median baseline TTP is predicted to have the median baseline TTP; the article derives and checks it. It is not the 6.8-day C208 reference of Svensson 2017. Set TTP_MGIT_BASE = 18.3 for a typical patient.",
       source_name = "TTP_0,i"
     ),
     TRT = list(
@@ -55,7 +55,7 @@ DeVos_2025_TB_mbl <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (standard-of-care RR-TB regimen).",
-      notes = "Multiplies the half-life by (1 + e_trt_hl * TRT) = 0.72 (De Vos 2025 Table 1 beta_WGS = -0.28, the assumed 28% reduction in MBL half-life). Every SMARTT patient starts the standard regimen at diagnosis and switches to individualised treatment when the WGS result is available: within 2 weeks for half of the patients, otherwise on a day drawn uniformly between 15 and 28 (Methods 'Step 2'). Encode the experimental arm with TRT = 0 before the switch and 1 after; the integrated decline (cum_kel) then gives the piecewise-exponential load. Setting TRT = 1 from time 0 gives the paper's printed closed form. Both arms carry the fixed standard-of-care factor (1 + e_soc_hl).",
+      notes = "Multiplies the half-life by (1 + cov_trt_hl * TRT) = 0.72 (De Vos 2025 Table 1 beta_WGS = -0.28, the assumed 28% reduction in MBL half-life). Every SMARTT patient starts the standard regimen at diagnosis and switches to individualised treatment when the WGS result is available: within 2 weeks for half of the patients, otherwise on a day drawn uniformly between 15 and 28 (Methods 'Step 2'). Encode the experimental arm with TRT = 0 before the switch and 1 after; the integrated decline (cum_kel) then gives the piecewise-exponential load. Setting TRT = 1 from time 0 gives the paper's printed closed form. Both arms carry the fixed standard-of-care factor (1 + cov_soc_hl).",
       source_name = "WGS_i"
     ),
     OCC = list(
@@ -83,10 +83,10 @@ DeVos_2025_TB_mbl <- function() {
   ini({
     # --- (i) Bacterial load in the patient (De Vos 2025 Table 1, 'used in this study' column) ---
     lmbl0 <- log(933.58); label("Baseline bacterial load MBL0 at the reference baseline TTP; bacteria per inoculum (organisms)") # Table 1 MBL0* 933.58 (s.e. 1.29), re-estimated on EXIT-RIF
-    e_ttp_mbl0 <- -4.13; label("Power exponent of baseline TTP on MBL0 (unitless)") # Table 1 gamma* -4.13 (s.e. 0.03), re-estimated on EXIT-RIF
+    cov_ttp_mbl0 <- -4.13; label("Power exponent of baseline TTP on MBL0 (unitless)") # Table 1 gamma* -4.13 (s.e. 0.03), re-estimated on EXIT-RIF
     lhl <- log(2.03 * 7); label("Reference half-life of the bacterial-load decline mHL (day)") # Table 1 mHL 2.03 weeks = 14.21 days; the model's treatment time is in days (Methods final MBL equation)
-    e_soc_hl <- fixed(-0.5); label("Standard-of-care fractional effect on the half-life beta_SOC (unitless)") # Table 1 beta_SOC -0.50; Methods: constrained to 0.5 in magnitude for identifiability of beta_WGS
-    e_trt_hl <- -0.28; label("Fractional effect of WGS-guided individualised treatment on the half-life beta_WGS (unitless)") # Table 1 beta_WGS -0.28; Results: the assumed 28% half-life reduction, a design value, not an estimate
+    cov_soc_hl <- fixed(-0.5); label("Standard-of-care fractional effect on the half-life beta_SOC (unitless)") # Table 1 beta_SOC -0.50; Methods: constrained to 0.5 in magnitude for identifiability of beta_WGS
+    cov_trt_hl <- -0.28; label("Fractional effect of WGS-guided individualised treatment on the half-life beta_WGS (unitless)") # Table 1 beta_WGS -0.28; Results: the assumed 28% half-life reduction, a design value, not an estimate
     boxcox_lhl <- 0.66; label("Box-Cox shape parameter of the IIV on the half-life BXP (unitless)") # Table 1 BXP 0.66 (Svensson 2017 value)
     # --- (ii) Probability of bacterial presence (Table 1, Svensson 2017 values) ---
     pmax_pos <- fixed(0.97); label("Maximal probability of bacterial presence in a sample Pmax (unitless)") # Table 1 Pmax 0.97 (Svensson 2017 Table 2: 0.969 FIX)
@@ -109,11 +109,11 @@ DeVos_2025_TB_mbl <- function() {
     # equation): HL_i = mHL * (1 + beta_SOC) * (1 + beta_WGS * WGS_i) * exp(psi_i)
     # with the Box-Cox eta psi_i = (exp(eta_i)^BXP - 1) / BXP.
     phi_lhl <- (exp(etalhl)^boxcox_lhl - 1) / boxcox_lhl
-    hl <- exp(lhl) * (1 + e_soc_hl) * (1 + e_trt_hl * TRT) * exp(phi_lhl)
+    hl <- exp(lhl) * (1 + cov_soc_hl) * (1 + cov_trt_hl * TRT) * exp(phi_lhl)
     kel_mbl <- log(2) / hl
     # A_i = MBL0 * (TTP_0,i / TTP_0,p)^gamma; 18.3 days is the derived
     # reference (see covariateData$TTP_MGIT_BASE$notes).
-    mbl0 <- exp(lmbl0) * (TTP_MGIT_BASE / 18.3)^e_ttp_mbl0
+    mbl0 <- exp(lmbl0) * (TTP_MGIT_BASE / 18.3)^cov_ttp_mbl0
     d/dt(cum_kel) <- kel_mbl
     cum_kel(0) <- 0
     mbl <- mbl0 * exp(-cum_kel)

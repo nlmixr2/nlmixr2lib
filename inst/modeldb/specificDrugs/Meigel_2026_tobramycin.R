@@ -60,9 +60,9 @@ Meigel_2026_tobramycin <- function() {
     lvp <- log(0.745); label("Peripheral-volume allometric prefactor exp(a); WT in kg (L)")  # Meigel 2026 Suppl. Table 3.6: Vp tobramycin prefactor 0.745
     lq <- log(0.042); label("Intercompartmental-clearance allometric prefactor exp(a); WT in kg (L/h)")  # Meigel 2026 Suppl. Table 3.6: Q tobramycin prefactor 0.042
 
-    e_wt_vc <- 0.759; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc tobramycin exponent 0.759
-    e_wt_vp <- 0.502; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp tobramycin exponent 0.502
-    e_wt_q <- 0.794; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q tobramycin exponent 0.794
+    cov_wt_vc <- 0.759; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc tobramycin exponent 0.759
+    cov_wt_vp <- 0.502; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp tobramycin exponent 0.502
+    cov_wt_q <- 0.794; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q tobramycin exponent 0.794
 
     # Clearance-to-GFR proportionality: K_{S,1} = 0.4849 (OLS slope, Lim 2015)
     # times the CKD-EPI-Cr/51Cr-EDTA bias correction K_{S,2} = 1.262 (Jonsson
@@ -81,9 +81,9 @@ Meigel_2026_tobramycin <- function() {
   })
 
   model({
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp <- exp(lvp + etalvp) * WT^e_wt_vp
-    q <- exp(lq + etalq) * WT^e_wt_q
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp <- exp(lvp + etalvp) * WT^cov_wt_vp
+    q <- exp(lq + etalq) * WT^cov_wt_q
 
     # Absolute GFR (L/h) from BSA-normalized mGFR; CL = ks_gfr * GFR_abs with
     # the reabsorbed fraction k_reabs = 0 (Online Supplement eqs. 1, 7).

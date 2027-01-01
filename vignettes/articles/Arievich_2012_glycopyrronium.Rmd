@@ -75,12 +75,12 @@ maintainers back-solved them as described below.
 | Quantity | Source location | Packaged as |
 |---|---|---|
 | Equation form, total daily dose, common Emax, BID potency modifier | Eq. (1); Statistical analyses; Appendix 2 | `model()` of every file |
-| Trough FEV1 predictions, 7 regimens | Table 2, block 'Trough FEV1 at steady state' | back-solved `lemax`, `led50`, `e_regi_bid_ed50`, `lhill` of `..._trough_fev1` |
+| Trough FEV1 predictions, 7 regimens | Table 2, block 'Trough FEV1 at steady state' | back-solved `lemax`, `led50`, `cov_regi_bid_ed50`, `lhill` of `..._trough_fev1` |
 | FEV1 AUC0-24h predictions | Table 2, block 'FEV1 AUC0-24h at steady state' | back-solved parameters of `..._fev1_auc0_24` |
 | FEV1 AUC0-12h predictions | Table 2, block 'FEV1 AUC0-12h at steady state' | back-solved parameters of `..._fev1_auc0_12` |
 | FEV1 AUC0-4h predictions | Table 2, block 'FEV1 AUC0-4h at steady state' | back-solved parameters of `..._fev1_auc0_4` |
 | FEV1 AUC12-24h predictions | Table 2, block 'FEV1 AUC12-24h at steady state' | back-solved parameters of `..._fev1_auc12_24` |
-| Peak FEV1 predictions, 3 regimens | Results, 'Secondary endpoint: peak FEV1 at Day 28' | back-solved `lemax`, `led50`, `e_regi_bid_ed50` of `..._peak_fev1`; `lhill` fixed at 0 (gamma = 1) |
+| Peak FEV1 predictions, 3 regimens | Results, 'Secondary endpoint: peak FEV1 at Day 28' | back-solved `lemax`, `led50`, `cov_regi_bid_ed50` of `..._peak_fev1`; `lhill` fixed at 0 (gamma = 1) |
 | Residual error | not reported | `addSd_FEV1cfb` fixed at 0 |
 
 Each Table 2 block prints, for the seven active regimens, the absolute
@@ -166,7 +166,7 @@ packaged <- lapply(names(refit), function(ep) {
   ini <- rxode2::rxode(readModelDb(paste0("Arievich_2012_glycopyrronium_", ep)))$iniDf
   v <- stats::setNames(ini$est, ini$name)
   c(emax = exp(v[["lemax"]]), ed50 = exp(v[["led50"]]),
-    theta = v[["e_regi_bid_ed50"]], hill = exp(v[["lhill"]]))
+    theta = v[["cov_regi_bid_ed50"]], hill = exp(v[["lhill"]]))
 })
 names(packaged) <- names(refit)
 

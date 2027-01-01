@@ -168,10 +168,10 @@ Farkas_2022_vancomycin <- function() {
     #            * (1/CREAT)^0.267 * exp(ETA)
     # Taken from Frymoyer 2014, not estimated by Farkas 2022, hence fixed().
     lcl_neonate <- fixed(log(0.345)); label("Neonatal clearance at birth weight 2.9 kg, mature PMA and CREAT 1 mg/dL (L/h)") # Figure 2, Frymoyer equation leading coefficient 0.345
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT_BIRTH/2.9) for the neonatal clearance (unitless)") # Figure 2, exponent 0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT_BIRTH/2.9) for the neonatal clearance (unitless)") # Figure 2, exponent 0.75
     tmat50 <- fixed(34.8); label("Postmenstrual age at 50% of mature neonatal clearance (week)") # Figure 2, (PMA/34.8)
     pma_hill <- fixed(4.53); label("Hill coefficient of the postmenstrual-age maturation of neonatal clearance (unitless)") # Figure 2, exponent -4.53
-    e_creat_cl <- fixed(0.267); label("Power exponent on (1/CREAT) for the neonatal clearance (unitless)") # Figure 2, exponent 0.267
+    cov_creat_cl <- fixed(0.267); label("Power exponent on (1/CREAT) for the neonatal clearance (unitless)") # Figure 2, exponent 0.267
 
     # Interindividual variability. Table 1 gives the coefficient of variation
     # of each NPAG (nonparametric) marginal distribution; it is carried here as
@@ -200,7 +200,7 @@ Farkas_2022_vancomycin <- function() {
     # Neonatal maturation and renal terms of the Frymoyer clearance
     # (Figure 2), PMA taken as GA at birth as in the supplement r_code.R.
     maturation_cl <- 1 / (1 + (GA / tmat50)^(-pma_hill))
-    creat_cl <- (1 / CREAT)^e_creat_cl
+    creat_cl <- (1 / CREAT)^cov_creat_cl
 
     # 2. Individual parameters.
     cl <- exp(lcl + etalcl)
@@ -209,7 +209,7 @@ Farkas_2022_vancomycin <- function() {
     k_central_fetal <- exp(lk_central_fetal + etalk_central_fetal)
     k_fetal_central <- exp(lk_fetal_central + etalk_fetal_central)
     cl_neonate <- exp(lcl_neonate + etalcl_neonate) *
-      (WT_BIRTH / 2.9)^e_wt_cl * maturation_cl * creat_cl
+      (WT_BIRTH / 2.9)^cov_wt_cl * maturation_cl * creat_cl
 
     # 3. Micro-constants. The newborn keeps the fetal volume (supplement
     #    r_code.R reuses the Pmetrics VCf as the neonatal volume).

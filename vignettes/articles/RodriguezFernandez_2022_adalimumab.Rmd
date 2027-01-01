@@ -77,10 +77,10 @@ some patients presumably changed schedule during follow-up.)
 | `lka` | Poster Table 3, ka, final model | 0.01 1/day |
 | `lcl` | Poster Table 3, CL/F, final model | 0.667 L/day, FIX (reference-model value) |
 | `lvc` | Poster Table 3, V/F, final model | 1.75 L |
-| `e_wt_cl` | Poster Table 3, WGT on CL/F | 1.74 |
-| `e_crp_cl` | Poster Table 3, CRP on CL/F | 0.146 |
-| `e_alb_cl` | Poster Table 3, ALB on CL/F | -1.58 |
-| `e_wt_vc` | Poster Table 3, WGT on V/F | 0.476 |
+| `cov_wt_cl` | Poster Table 3, WGT on CL/F | 1.74 |
+| `cov_crp_cl` | Poster Table 3, CRP on CL/F | 0.146 |
+| `cov_alb_cl` | Poster Table 3, ALB on CL/F | -1.58 |
+| `cov_wt_vc` | Poster Table 3, WGT on V/F | 0.476 |
 | CL/F equation | Poster Table 3 footnote `*` | thetaCL x (WGT/75.5)^thetaWGT x (CRP/4.82)^thetaCRP x (ALB/4.3)^thetaALB x exp(eta1) |
 | V/F equation | Poster Table 3 footnote `**` | thetaV x (WGT/75.5)^thetaWGT x exp(eta2) |
 | Reference covariate values | Poster Table 2 medians | WT 75.5 kg, CRP 4.82 mg/L, ALB 4.3 g/dL |
@@ -482,7 +482,7 @@ stopifnot(
 - **Body-weight exponents.** The poster footnote equations write the same
   symbol, thetaWGT, for the body-weight exponent on CL and on V, while
   Table 3 lists separate estimates (1.74 on CL/F, 0.476 on V/F). The table
-  values are used, each on its own parameter (`e_wt_cl`, `e_wt_vc`).
+  values are used, each on its own parameter (`cov_wt_cl`, `cov_wt_vc`).
 - **Anti-adalimumab antibodies.** The reference model's antibody effect on
   CL/F (6.76) appears only in the reference-model column of Table 3; the
   final-model cell is empty and the final CL equation has no antibody term,

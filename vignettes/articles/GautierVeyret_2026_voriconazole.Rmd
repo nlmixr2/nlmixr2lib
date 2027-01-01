@@ -79,13 +79,13 @@ The per-parameter origin is also recorded as an in-file comment next to each
 |----------------------|-------|-----------------|
 | Model form | linear mixed model, patient random intercept | Equation 1; S2 section 1 (`lmer` formula) |
 | `cc_int` | 2.37008 mg/L | S2 section 1, '(Intercept)'; Table 3 2.37 |
-| `e_logdose_cc` | 0.56549 | S2 section 1, 'log_vrc_daily_dose'; Table 3 0.57 |
-| `e_cyp2c19rmum_cc` | -0.42764 | S2 section 1, 'phenotype_URM.RM'; Table 3 -0.43 |
-| `e_cyp2c19impm_cc` | 0.08279 | S2 section 1, 'phenotype_IM.PM'; Table 3 0.083 |
-| `e_crp_cc` | 0.98238 | S2 section 1, 'crp_poly_1'; Table 3 0.98 |
-| `e_agepoly1_cc` | 0.59853 | S2 section 1, 'age_poly_1'; Table 3 0.60 |
-| `e_agepoly2_cc` | 0.30923 | S2 section 1, 'age_poly_2'; Table 3 0.31 |
-| `e_dis_other_cc` | 0.22571 | S2 section 1, 'underlying_disease_other'; Table 3 0.23 |
+| `cov_logdose_cc` | 0.56549 | S2 section 1, 'log_vrc_daily_dose'; Table 3 0.57 |
+| `cov_cyp2c19rmum_cc` | -0.42764 | S2 section 1, 'phenotype_URM.RM'; Table 3 -0.43 |
+| `cov_cyp2c19impm_cc` | 0.08279 | S2 section 1, 'phenotype_IM.PM'; Table 3 0.083 |
+| `cov_crp_cc` | 0.98238 | S2 section 1, 'crp_poly_1'; Table 3 0.98 |
+| `cov_agepoly1_cc` | 0.59853 | S2 section 1, 'age_poly_1'; Table 3 0.60 |
+| `cov_agepoly2_cc` | 0.30923 | S2 section 1, 'age_poly_2'; Table 3 0.31 |
+| `cov_dis_other_cc` | 0.22571 | S2 section 1, 'underlying_disease_other'; Table 3 0.23 |
 | `etacc_int` | variance 1.714 (SD 1.309 mg/L) | S2 section 1, 'Random effects: patient (Intercept)' |
 | `addSd` | 1.291 mg/L | S2 section 1, 'Residual' Std.Dev. |
 | Log-dose mean / SD | 6.064545 / 0.3408803 | S3 'Fixed_parameters' (S2 section 2.4: 6.0645 / 0.3409) |

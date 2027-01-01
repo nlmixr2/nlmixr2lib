@@ -85,11 +85,11 @@ Online Supplement Table 3.6 and Table 5.4).
 | Equation / parameter | Value (gentamicin) | Source location |
 |----------------------|--------------------|-----------------|
 | `lvc` (Vc prefactor exp(a)) | 0.473 | Online Supplement Sect. 3.6, Vc gentamicin |
-| `e_wt_vc` (Vc exponent b)   | 0.871 | Online Supplement Sect. 3.6, Vc gentamicin |
+| `cov_wt_vc` (Vc exponent b)   | 0.871 | Online Supplement Sect. 3.6, Vc gentamicin |
 | `lvp` (Vp prefactor exp(a)) | 0.285 | Online Supplement Sect. 3.6, Vp gentamicin |
-| `e_wt_vp` (Vp exponent b)   | 1.03  | Online Supplement Sect. 3.6, Vp gentamicin |
+| `cov_wt_vp` (Vp exponent b)   | 1.03  | Online Supplement Sect. 3.6, Vp gentamicin |
 | `lq` (Q prefactor exp(a))   | 0.057 | Online Supplement Sect. 3.6, Q gentamicin |
-| `e_wt_q` (Q exponent b)     | 0.810 | Online Supplement Sect. 3.6, Q gentamicin |
+| `cov_wt_q` (Q exponent b)     | 0.810 | Online Supplement Sect. 3.6, Q gentamicin |
 | `ks_gfr` (CL = ks_gfr * mGFR_abs) | 0.7966 | Online Supplement Sect. 5.4, K_S gentamicin |
 | `etalvc` / `etalvp` / `etalq` (total variability) | 22.2% / 34.1% / 124.7% | Online Supplement Sect. 3.6, Total Variability |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Online Supplement eqs. 1-2 |
@@ -201,7 +201,7 @@ stopifnot(!anyNA(sim_gent$Cc), all(sim_gent$Cc >= -1e-6 * max(sim_gent$Cc)))
 The sharpest guard against a mis-transcribed prefactor, exponent or
 proportionality constant is the deterministic typical subject: set the random
 effects to zero and simulate the cohort-median covariates. A wrong `ks_gfr`,
-`lvc` or `e_wt_vc` moves the typical peak or trough by tens of percent and
+`lvc` or `cov_wt_vc` moves the typical peak or trough by tens of percent and
 breaks the windows below.
 
 ```{r structural}

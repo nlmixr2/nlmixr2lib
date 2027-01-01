@@ -59,13 +59,13 @@ FDA_2018_nivolumab_os_melanoma_cmin <- function() {
   ini({
     # Table 10, PDF p. 181 (review p. 44): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_age_haz <- log(0.982)
+    cov_age_haz <- log(0.982)
     label("Log hazard ratio per year of age (1/year)") # Table 10, PDF p. 181 (review p. 44), 'Age': HR 0.982 (95% CI 0.97, 0.995), p = 0.00636; log(HR)
-    e_ecog_ge1_haz <- log(2.09)
+    cov_ecog_ge1_haz <- log(2.09)
     label("Log hazard ratio for ECOG performance status >= 1 (unitless)") # Table 10, PDF p. 181 (review p. 44), 'ECOG (1+)': HR 2.09 (95% CI 1.44, 3.06), p = 0.000123; log(HR)
-    e_log_ctrough_haz <- log(0.883)
+    cov_log_ctrough_haz <- log(0.883)
     label("Log hazard ratio per natural-log unit of first-month Cmin (unitless)") # Table 10, PDF p. 181 (review p. 44), 'Log Cmin (ug/mL)': HR 0.883 (95% CI 0.77, 1.01), p = 0.0757; log(HR)
-    e_log_ldh_haz <- log(1.77)
+    cov_log_ldh_haz <- log(1.77)
     label("Log hazard ratio per natural-log unit of baseline LDH (unitless)") # Table 10, PDF p. 181 (review p. 44), 'Log Lactate dehydrogenase': HR 1.77 (95% CI 1.34, 2.33), p = 5.22E-05; log(HR)
   })
 
@@ -74,10 +74,10 @@ FDA_2018_nivolumab_os_melanoma_cmin <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_age_haz * AGE +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_log_ctrough_haz * log(CTROUGH) +
-      e_log_ldh_haz * log(LDH)
+    lhr <- cov_age_haz * AGE +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_log_ctrough_haz * log(CTROUGH) +
+      cov_log_ldh_haz * log(LDH)
     hr <- exp(lhr)
   })
 }

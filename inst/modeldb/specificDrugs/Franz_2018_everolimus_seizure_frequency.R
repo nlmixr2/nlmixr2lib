@@ -85,12 +85,12 @@ Franz_2018_everolimus_seizure_frequency <- function() {
     # CI is symmetric on the log scale (the placebo CI 0.696-0.879 has
     # geometric centre 0.782 = exp(-0.246), the '-0.25' line of Figure 3D).
     e0 <- log(sqrt(0.537 * 0.695)); label("Change from baseline in log seizure frequency at TN-Cmin = 5.3 ng/mL (unitless)") # Results and Figure 3D: 'TN-Cmin of 5.3 ng/mL ... 95% CI of predicted change from baseline SF in patients treated with everolimus (0.537-0.695)'; geometric centre 0.611
-    e_ctrough_sf <- log(1 - 0.28); label("Change in log postbaseline seizure frequency per twofold increase in TN-Cmin (unitless)") # Results: 'for a twofold increase in TN-Cmin there was a statistically significant 28% reduction (95% CI = 12%-42%) in postbaseline SF'
+    cov_ctrough_sf <- log(1 - 0.28); label("Change in log postbaseline seizure frequency per twofold increase in TN-Cmin (unitless)") # Results: 'for a twofold increase in TN-Cmin there was a statistically significant 28% reduction (95% CI = 12%-42%) in postbaseline SF'
   })
 
   model({
     # Multiplicative model: SF_post / SF_base = 0.611 * 0.72^log2(TN-Cmin / 5.3)
-    dlsr28 <- e0 + e_ctrough_sf * log2(CTROUGH / 5.3)
+    dlsr28 <- e0 + cov_ctrough_sf * log2(CTROUGH / 5.3)
     sf_ratio <- exp(dlsr28)
   })
 }

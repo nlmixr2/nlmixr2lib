@@ -70,10 +70,10 @@ RodriguezFernandez_2022_adalimumab <- function() {
     lcl <- fixed(log(0.667)); label("Apparent clearance CL/F (L/day)") # Poster Table 3, 'CL/F' Final model = '0.667 FIX' (fixed to the Nader 2017 reference value)
     lvc <- log(1.75); label("Apparent volume of distribution V/F (L)") # Poster Table 3, 'V/F' Final model = 1.75 L
 
-    e_wt_cl <- 1.74; label("Power exponent of body weight on CL/F (unitless)") # Poster Table 3, 'WGT on CL/F' Final model = 1.74
-    e_crp_cl <- 0.146; label("Power exponent of baseline CRP on CL/F (unitless)") # Poster Table 3, 'CRP on CL/F' Final model = 0.146
-    e_alb_cl <- -1.58; label("Power exponent of baseline serum albumin on CL/F (unitless)") # Poster Table 3, 'ALB on CL/F' Final model = -1.58
-    e_wt_vc <- 0.476; label("Power exponent of body weight on V/F (unitless)") # Poster Table 3, 'WGT on V/F' Final model = 0.476
+    cov_wt_cl <- 1.74; label("Power exponent of body weight on CL/F (unitless)") # Poster Table 3, 'WGT on CL/F' Final model = 1.74
+    cov_crp_cl <- 0.146; label("Power exponent of baseline CRP on CL/F (unitless)") # Poster Table 3, 'CRP on CL/F' Final model = 0.146
+    cov_alb_cl <- -1.58; label("Power exponent of baseline serum albumin on CL/F (unitless)") # Poster Table 3, 'ALB on CL/F' Final model = -1.58
+    cov_wt_vc <- 0.476; label("Power exponent of body weight on V/F (unitless)") # Poster Table 3, 'WGT on V/F' Final model = 0.476
 
     # Exponential IIV; the poster reports %CV, converted with omega^2 = log(CV^2 + 1).
     etalcl ~ 0.016504 # Poster Table 3, IIV 'CL/F' 12.9 %CV -> log(0.129^2 + 1)
@@ -90,10 +90,10 @@ RodriguezFernandez_2022_adalimumab <- function() {
     #   V  = thetaV  * (WGT/75.5)^thetaWGT * exp(eta2)
     # with separate body-weight exponents on CL/F and V/F (Table 3 rows).
     cl <- exp(lcl + etalcl) *
-      (WT / 75.5)^e_wt_cl *
-      (CRP / 4.82)^e_crp_cl *
-      (alb_gdl / 4.3)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 75.5)^e_wt_vc
+      (WT / 75.5)^cov_wt_cl *
+      (CRP / 4.82)^cov_crp_cl *
+      (alb_gdl / 4.3)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 75.5)^cov_wt_vc
     ka <- exp(lka)
 
     kel <- cl / vc

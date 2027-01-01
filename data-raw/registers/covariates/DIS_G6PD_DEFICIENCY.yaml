@@ -24,9 +24,9 @@ example_models: vanBeek_2021_primaquine.R
 notes: 'Member of the `DIS_<CONDITION>_DEFICIENCY` family (cf. `DIS_PROTEIN_C_DEFICIENCY_CONGENITAL`),
   spelled out rather than the raw `G6PD` / `G6PD_DEF` source columns while keeping
   the standard enzyme symbol `G6PD`. Covariate-effect parameter form
-  `e_dis_g6pd_deficiency_<param>` (e.g. `e_dis_g6pd_deficiency_slope`, the
+  `cov_dis_g6pd_deficiency_<param>` (e.g. `cov_dis_g6pd_deficiency_slope`, the
   fold-increase in the primaquine-induced hemolysis slope for deficient subjects)
-  under the current `e_<cov>_<param>` convention on `main`; it migrates to the
+  under the current `cov_<cov>_<param>` convention on `main`; it migrates to the
   `cov_` prefix with every other covariate effect when the covariate-effect-prefix
   rename lands.'
 gloss: canonical G6PD-deficiency indicator

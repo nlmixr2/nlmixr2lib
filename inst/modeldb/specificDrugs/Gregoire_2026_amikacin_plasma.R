@@ -128,9 +128,9 @@ Gregoire_2026_amikacin_plasma <- function() {
     lkel <- log(0.2); label("Elimination rate constant at serum creatinine = 0 (1/h)") # Table S3, Kepop = 0.2 h-1 (RSE 14%)
 
     # Covariate effects: Table S3 and the equations printed under it.
-    e_age_vc <- -0.81; label("Power exponent of age / 64 on V/F (unitless)") # Table S3, beta_V_age = -0.81 (RSE 26%)
-    e_wt_vc <- 0.88; label("Power exponent of weight / 79 on V/F (unitless)") # Table S3, beta_V_weight = 0.88 (RSE 23%)
-    e_creat_kel <- -0.011; label("Exponential effect of serum creatinine on ke (1/(umol/L))") # Table S3, beta_Ke_creat = -0.011 (RSE 17%)
+    cov_age_vc <- -0.81; label("Power exponent of age / 64 on V/F (unitless)") # Table S3, beta_V_age = -0.81 (RSE 26%)
+    cov_wt_vc <- 0.88; label("Power exponent of weight / 79 on V/F (unitless)") # Table S3, beta_V_weight = 0.88 (RSE 23%)
+    cov_creat_kel <- -0.011; label("Exponential effect of serum creatinine on ke (1/(umol/L))") # Table S3, beta_Ke_creat = -0.011 (RSE 17%)
 
     # Inter-individual variability: Table S3 'Inter-individual variability
     # Estimate (CV)', omega^2 = log(CV^2 + 1).
@@ -160,9 +160,9 @@ Gregoire_2026_amikacin_plasma <- function() {
 
     ka <- exp(lka + etalka + iov_lka)
     # V/F = Vpop/F * (age/64)^beta_V_age * (weight/79)^beta_V_weight
-    vc <- exp(lvc + etalvc + iov_lvc) * (AGE / 64)^e_age_vc * (WT / 79)^e_wt_vc
+    vc <- exp(lvc + etalvc + iov_lvc) * (AGE / 64)^cov_age_vc * (WT / 79)^cov_wt_vc
     # Ke = Kepop * exp(beta_ke_creat * Creat)
-    kel <- exp(lkel + etalkel + e_creat_kel * CREAT)
+    kel <- exp(lkel + etalkel + cov_creat_kel * CREAT)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

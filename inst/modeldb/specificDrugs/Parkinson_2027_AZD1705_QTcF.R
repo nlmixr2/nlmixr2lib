@@ -71,7 +71,7 @@ Parkinson_2027_AZD1705_QTcF <- function() {
       source_name = "TRT_j"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose (time 0) baseline Fridericia-corrected QT interval. Time-fixed. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
+      description = "Subject's pre-dose (time 0) baseline Fridericia-corrected QT interval. Time-fixed. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -141,7 +141,7 @@ Parkinson_2027_AZD1705_QTcF <- function() {
     label("Intercept theta0 on DeltaQTcF: placebo, pre-dose, mean baseline (ms)")
     # Table S3 'theta0 (intercept)' = 0.043 (95% CI -3.167, 3.254)
 
-    e_on_treatment_e0 <- -0.058
+    cov_on_treatment_e0 <- -0.058
     label("Treatment-specific intercept theta1 for the AZD1705 arm (ms)")
     # Table S3 'theta1 (active arm)' = -0.058 (95% CI -3.298, 3.182), reference 'Placebo arm'
 
@@ -150,55 +150,55 @@ Parkinson_2027_AZD1705_QTcF <- function() {
     # Table S3 'theta2 (slope conc.)' = 0.011 (95% CI -0.011, 0.033); Abstract 'ms/nmol/L'
 
     # Nominal-time intercept shifts theta3 against the 'Time = 0' reference.
-    e_ntime0p5_e0 <- 0.402
+    cov_ntime0p5_e0 <- 0.402
     label("Effect of the 0.5 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 0.5)' = 0.402 (95% CI -2.000, 2.804)
 
-    e_ntime1_e0 <- 1.679
+    cov_ntime1_e0 <- 1.679
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 1)' = 1.679 (95% CI -0.757, 4.115)
 
-    e_ntime1p5_e0 <- 0.244
+    cov_ntime1p5_e0 <- 0.244
     label("Effect of the 1.5 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 1.5)' = 0.244 (95% CI -2.210, 2.698)
 
-    e_ntime2_e0 <- -0.123
+    cov_ntime2_e0 <- -0.123
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 2)' = -0.123 (95% CI -2.602, 2.356)
 
-    e_ntime4_e0 <- -0.852
+    cov_ntime4_e0 <- -0.852
     label("Effect of the 4 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 4)' = -0.852 (95% CI -3.402, 1.699)
 
-    e_ntime6_e0 <- -2.916
+    cov_ntime6_e0 <- -2.916
     label("Effect of the 6 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 6)' = -2.916 (95% CI -5.474, -0.359)
 
-    e_ntime8_e0 <- -5.066
+    cov_ntime8_e0 <- -5.066
     label("Effect of the 8 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 8)' = -5.066 (95% CI -7.635, -2.497)
 
-    e_ntime12_e0 <- -3.299
+    cov_ntime12_e0 <- -3.299
     label("Effect of the 12 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 12)' = -3.299 (95% CI -5.785, -0.814)
 
-    e_ntime24_e0 <- -4.690
+    cov_ntime24_e0 <- -4.690
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 24)' = -4.690 (95% CI -7.124, -2.256)
 
-    e_ntime36_e0 <- -4.178
+    cov_ntime36_e0 <- -4.178
     label("Effect of the 36 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 36)' = -4.178 (95% CI -6.605, -1.751)
 
-    e_ntime48_e0 <- -6.733
+    cov_ntime48_e0 <- -6.733
     label("Effect of the 48 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 48)' = -6.733 (95% CI -9.159, -4.306)
 
-    e_ntime72_e0 <- -6.578
+    cov_ntime72_e0 <- -6.578
     label("Effect of the 72 h nominal time point on the intercept (ms)")
     # Table S3 'theta3 (time = 72)' = -6.578 (95% CI -8.967, -4.188)
 
-    e_qtc_bl_e0 <- -0.069
+    cov_qtc_bl_e0 <- -0.069
     label("Effect of centered baseline QTcF on the intercept, theta4 (ms/ms)")
     # Table S3 'theta4 (BQTcF-mean BQTcF)' = -0.069 (95% CI -0.159, 0.021)
 
@@ -230,10 +230,10 @@ Parkinson_2027_AZD1705_QTcF <- function() {
     nt48 <- (NTIME >= 42) * (NTIME < 60)
     nt72 <- (NTIME >= 60)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime1p5_e0 * nt1p5 +
-      e_ntime2_e0 * nt2 + e_ntime4_e0 * nt4 + e_ntime6_e0 * nt6 +
-      e_ntime8_e0 * nt8 + e_ntime12_e0 * nt12 + e_ntime24_e0 * nt24 +
-      e_ntime36_e0 * nt36 + e_ntime48_e0 * nt48 + e_ntime72_e0 * nt72
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime1p5_e0 * nt1p5 +
+      cov_ntime2_e0 * nt2 + cov_ntime4_e0 * nt4 + cov_ntime6_e0 * nt6 +
+      cov_ntime8_e0 * nt8 + cov_ntime12_e0 * nt12 + cov_ntime24_e0 * nt24 +
+      cov_ntime36_e0 * nt36 + cov_ntime48_e0 * nt48 + cov_ntime72_e0 * nt72
 
     # Baseline QTcF centered on the overall mean baseline, which the paper
     # does not print; 400 ms is the rounded standard (see covariateData).
@@ -241,8 +241,8 @@ Parkinson_2027_AZD1705_QTcF <- function() {
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

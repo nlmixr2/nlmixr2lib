@@ -85,7 +85,7 @@ BodetMilin_2015_imp288_wholebody <- function() {
     # half-lives instead pin k2,1 as the peripheral-to-central constant.
     lkel <- log(0.105)
     label("Whole-body central elimination rate constant at a molar ratio of 1, AWB (1/h)") # Table 6 'AWB' Estimation = 0.105 (SD 0.004); kel = AWB * MR^BWB
-    e_pretarget_molar_ratio_kel <- 0.14
+    cov_pretarget_molar_ratio_kel <- 0.14
     label("Power exponent of the molar ratio on the whole-body elimination rate constant, BWB (unitless)") # Table 6 'BWB' Estimation = 0.14 (SD 0.01)
     lk12 <- log(0.0163)
     label("Whole-body central-to-peripheral rate constant (1/h)") # Table 6 'k2,1' Estimation = 0.0163 (SD 0.0014); orientation see block comment
@@ -100,7 +100,7 @@ BodetMilin_2015_imp288_wholebody <- function() {
   model({
     # Whole-body central elimination: kel = AWB * MR^BWB (Methods 'Pharmacokinetics';
     # Table 6 footnote a). No explicit volume is fitted, so the states carry activity directly.
-    kel <- exp(lkel) * PRETARGET_MOLAR_RATIO^e_pretarget_molar_ratio_kel
+    kel <- exp(lkel) * PRETARGET_MOLAR_RATIO^cov_pretarget_molar_ratio_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 

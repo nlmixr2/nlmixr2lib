@@ -89,7 +89,7 @@ Onita_2023_sulbactam <- function() {
     # The RSEs printed in Table 4 are those of the upstream fit.
     lcl <- fixed(log(10.50))
     label("Clearance at CLcr 68.3 mL/min (L/h)") # Table 4: thetaCL(L/h) 10.50 (5.0); section 4.1: 'CL = 11.03 and 10.50 (L/h)'
-    e_crcl_cl <- fixed(0.774)
+    cov_crcl_cl <- fixed(0.774)
     label("Power exponent on (CLcr / 68.3 mL/min) for CL (unitless)") # Table 4: thetaCLcr on CL 0.774 (18.6); equation 'CL (L/h) = thetaCL x (CLcr/68.3)^thetaCLcr'
     lvc <- fixed(log(8.96))
     label("Central volume of distribution (L)") # Table 4: Vcentral (L) = thetaVcentral 8.96 (9.6)
@@ -126,7 +126,7 @@ Onita_2023_sulbactam <- function() {
 
   model({
     # Individual parameters (Table 4 parameter equations, exponential IIV).
-    cl <- exp(lcl + etalcl) * (CRCL / 68.3)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 68.3)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

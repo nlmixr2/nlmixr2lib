@@ -70,13 +70,13 @@ table below collects every parameter and structural equation in one place.
 | `lcl` (`CL`) | 1.5 L/h | PAGE 30 Abstr 10027 Results (base model clearance, anchored to 70 kg and CrCL 100 mL/min) |
 | `lvc` (`Vc`) | 40.8 L | PAGE 30 Abstr 10027 Results (base model volume of distribution, anchored to 70 kg) |
 | `lfdepot` (`F`) | 1 (100%) | PAGE 30 Abstr 10027 Results ("oral lacosamide bioavailability was estimated at 100%") |
-| `e_wt_cl` | `fixed(0.75)` | Assumed theory-based allometric exponent (Methods notes allometric WT scaling on PK parameters; exponents and 70 kg reference not printed) |
-| `e_wt_vc` | `fixed(1)` | Assumed theory-based allometric exponent (Methods notes allometric WT scaling on PK parameters; exponents and 70 kg reference not printed) |
-| `e_crcl_cl` | `log(1.055)/log(1.1)` (~= 0.562) | Inferred power exponent from PAGE 30 Abstr 10027 Results ("5.5% increase for a 10% increase in CrCL relative to the typical CrCL (i.e. 100 mL/min)") |
+| `cov_wt_cl` | `fixed(0.75)` | Assumed theory-based allometric exponent (Methods notes allometric WT scaling on PK parameters; exponents and 70 kg reference not printed) |
+| `cov_wt_vc` | `fixed(1)` | Assumed theory-based allometric exponent (Methods notes allometric WT scaling on PK parameters; exponents and 70 kg reference not printed) |
+| `cov_crcl_cl` | `log(1.055)/log(1.1)` (~= 0.562) | Inferred power exponent from PAGE 30 Abstr 10027 Results ("5.5% increase for a 10% increase in CrCL relative to the typical CrCL (i.e. 100 mL/min)") |
 | `etalcl` | `log(0.39^2 + 1)` (~= 0.1416) | PAGE 30 Abstr 10027 Results (base model CL IIV = 39% CV) |
 | `propSd` | `fixed(0)` | Residual error not reported in PAGE 30 Abstr 10027; encoded as `fixed(0)` |
 | `d/dt(depot)`, `d/dt(central)` | 1-cmt oral + IV | PAGE 30 Abstr 10027 Results ("one-compartment model, with first-order absorption and elimination") |
-| `cl`, `vc` covariate scaling | `(WT/70)^e_wt * (CRCL/100)^e_crcl_cl` | PAGE 30 Abstr 10027 Methods + Results (allometric WT scaling; CrCL power effect on CL) |
+| `cl`, `vc` covariate scaling | `(WT/70)^cov_wt * (CRCL/100)^cov_crcl_cl` | PAGE 30 Abstr 10027 Methods + Results (allometric WT scaling; CrCL power effect on CL) |
 
 # Virtual cohort
 
@@ -560,13 +560,13 @@ abstract's qualitative TDM simulation findings:
   abstract Methods states that allometric scaling of body weight on PK
   parameters allowed simultaneous description of adult and pediatric
   populations, but does not print the exponents or reference weight.
-  Theory-based fixed exponents (`e_wt_cl = fixed(0.75)` on CL,
-  `e_wt_vc = fixed(1)` on Vc) with a 70 kg reference weight are assumed;
+  Theory-based fixed exponents (`cov_wt_cl = fixed(0.75)` on CL,
+  `cov_wt_vc = fixed(1)` on Vc) with a 70 kg reference weight are assumed;
   `ka` and `F` are not scaled by weight.
 * **Erratum -- CrCL functional form and exponent inferred.** The abstract
   reports a 5.5% increase in CL for a 10% increase in CrCL relative to
   typical CrCL 100 mL/min without printing the algebraic equation. A power
-  form `(CRCL / 100)^e_crcl_cl` with `e_crcl_cl = log(1.055) / log(1.1) ~= 0.562`
+  form `(CRCL / 100)^cov_crcl_cl` with `cov_crcl_cl = log(1.055) / log(1.1) ~= 0.562`
   is inferred. A centred linear form `1 + 0.55 * (CRCL - 100) / 100` would
   match the same +5.5% slope at CrCL 110 mL/min while predicting a milder CL
   reduction in severe renal impairment (CrCL 15 to 29 mL/min), which could

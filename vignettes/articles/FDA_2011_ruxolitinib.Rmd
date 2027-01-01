@@ -127,7 +127,7 @@ parameter estimates in one place.
 | `lcl_male` (`CL/F` males) | `log(22.1)` (L/h; %SEM 3.40) | Table 7 (PM Review p. 15, PDF p. 531) |
 | `lcl_female` (`CL/F` females) | `log(17.7)` (L/h; %SEM 3.50) | Table 7 (PM Review p. 15, PDF p. 531) |
 | `lvc` (`Vc/F` at 72.9 kg) | `log(58.6)` (L; %SEM 2.80) | Table 7 (PM Review p. 15, PDF p. 531) |
-| `e_wt_vc` (linear WT scaling on `Vc/F`) | `fixed(1)` (`58.6 * WTKG / 72.9`) | Table 7 footnote g (PM Review p. 15, PDF p. 531) |
+| `cov_wt_vc` (linear WT scaling on `Vc/F`) | `fixed(1)` (`58.6 * WTKG / 72.9`) | Table 7 footnote g (PM Review p. 15, PDF p. 531) |
 | `lvp` (`Vp/F`) | `log(11.2)` (L; %SEM 18.6) | Table 7 (PM Review p. 15, PDF p. 531) |
 | `lq` (`Q/F`) | `log(2.53)` (L/h; %SEM 20.3) | Table 7 (PM Review p. 15, PDF p. 531) |
 | `etalka` (`ka` IIV) | `0.44629` (`75.0% CV`, %SEM 43.7) | Table 7 (`log(1 + 0.750^2)`) |
@@ -146,7 +146,7 @@ parameter estimates in one place.
 | `lcl_male` (`CL/F`) | `log(23.1)` (L/h; RSE 3.506%) | Table 12 row 1 (PM Review p. 22, PDF p. 538) |
 | `lcl_female` (`CLFE`) | `log(18.1)` (L/h; RSE 3.536%) | Table 12 row 7 (PM Review p. 22, PDF p. 538) |
 | `lvc` (`V2/F` at 72.9 kg) | `log(59.1)` (L; RSE 2.792%) | Table 12 row 2 (PM Review p. 22, PDF p. 538) |
-| `e_wt_vc` (linear WT scaling on `V2/F`) | `fixed(1)` (carried from Table 7) | Section 4.4 Summary item 4 & Table 7 footnote g |
+| `cov_wt_vc` (linear WT scaling on `V2/F`) | `fixed(1)` (carried from Table 7) | Section 4.4 Summary item 4 & Table 7 footnote g |
 | `lvp` (`V3`) | `log(14.3)` (L; RSE 25.59%) | Table 12 row 4 (PM Review p. 22, PDF p. 538) |
 | `lq` (`Q`) | `log(1.74)` (L/h; RSE 13.68%) | Table 12 row 3 (PM Review p. 22, PDF p. 538) |
 | `etalcl + etalvc` (correlated IIV block) | `c(0.15356, 0.07468, 0.06821)` | Table 12 rows 11-13 (`40.74%`, `rho = 0.7297`, `26.57%`) |
@@ -164,8 +164,8 @@ parameter estimates in one place.
 | `lkout` (`kout`) | `log(0.00145)` (1/h; %SEM 16.2) | Table 3 (PM Review p. 9, PDF p. 525) |
 | `limax` (`Imax`) | `log(0.765)` (fraction; %SEM 9.14) | Table 3 (PM Review p. 9, PDF p. 525) |
 | `lic50` (`IC50`, JAK2 negative male) | `log(414)` (nmol/L; %SEM 17.0) | Table 3 (PM Review p. 9, PDF p. 525) |
-| `e_tum_jak2_v617f_mut_ic50` | `log(206 / 414)` (JAK2 pos/unk `206` nM, %SEM 14.5) | Table 3 (PM Review p. 9, PDF p. 525) |
-| `e_sexf_ic50` (female shift on `IC50`) | `-0.410` (fraction; %SEM 25.9) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `cov_tum_jak2_v617f_mut_ic50` | `log(206 / 414)` (JAK2 pos/unk `206` nM, %SEM 14.5) | Table 3 (PM Review p. 9, PDF p. 525) |
+| `cov_sexf_ic50` (female shift on `IC50`) | `-0.410` (fraction; %SEM 25.9) | Table 3 (PM Review p. 9, PDF p. 525) |
 | `etapmax` (`Eplc` IIV) | `0.012321` (`0.111 SD`, %SEM 23.0) | Table 3 (`0.111^2`) |
 | `etalkout` (`kout` IIV) | `0.34058` (`63.7% CV`, %SEM 34.0) | Table 3 (`log(1 + 0.637^2)`) |
 | `etalic50` (`IC50` IIV, shared) | `0.25840` (`54.3% CV`, %SEM 43.7) | Table 3 (`log(1 + 0.543^2)`) |
@@ -773,7 +773,7 @@ stopifnot(
   states that body weight was a significant covariate for central volume (`Vc`)
   and Table 12's `V2/F` and IIV closely match Sponsor Table 7's `58.6 L` at
   `72.9 kg` (IIV 28.0% CV), the maintainers carried fixed linear scaling
-  `V2/F = 59.1 * (WT / 72.9)` (`e_wt_vc = fixed(1)`) from Sponsor Table 7
+  `V2/F = 59.1 * (WT / 72.9)` (`cov_wt_vc = fixed(1)`) from Sponsor Table 7
   footnote g.
 * **Spleen volume `Eplc` unit typo and `IC50` parameterization**: Table 3
   (PM Review p. 9) prints `Eplc (cm^3)` in the row label, which is a source
@@ -782,7 +782,7 @@ stopifnot(
   dimensionless fractional shift on `kin`. The two printed `IC50` subgroup
   estimates (`414 nM` for JAK2 V617F negative, `206 nM` for positive or
   unknown) are encoded as `lic50 = log(414)` and
-  `e_tum_jak2_v617f_mut_ic50 = log(206 / 414)`, which reproduces the source
+  `cov_tum_jak2_v617f_mut_ic50 = log(206 / 414)`, which reproduces the source
   equation exactly.
 * **New canonical covariates**: The maintainers ratified `CSS_RUXOLITINIB`
   (individual average steady-state ruxolitinib concentration, `nM`) and

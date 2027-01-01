@@ -75,8 +75,8 @@ Mashal_2025_ibuprofen <- function() {
     # Body-composition (normal fat mass) factors (Morse 2022)
     ffat_cl <- fixed(0.863); label("Fat-mass fraction Ffat in the normal fat mass for clearances (unitless)") # Morse 2022 Table 3 FFATCL = 0.863; Mashal 2025 Methods repeats 0.863
     ffat_v <- fixed(0.718); label("Fat-mass fraction Ffat in the normal fat mass for volumes (unitless)") # Morse 2022 Table 3 FFATV = 0.718; Mashal 2025 Methods repeats 0.718
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Morse 2022, theory-based exponent fixed at 3/4
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Morse 2022, theory-based exponent fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Morse 2022, theory-based exponent fixed at 3/4
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Morse 2022, theory-based exponent fixed at 1
 
     # Sustained-exercise effect on total clearance (Mashal 2025 Figure S1):
     # CL(texc) = CL * (1 + cl_time_max * texc^gamma / (texc^gamma + T50^gamma)),
@@ -119,8 +119,8 @@ Mashal_2025_ibuprofen <- function() {
     nfm_v <- ffm + ffat_v * (WT - ffm)
     nfm_std_cl <- 56.1 + ffat_cl * (70 - 56.1)
     nfm_std_v <- 56.1 + ffat_v * (70 - 56.1)
-    fsize_cl <- (nfm_cl / nfm_std_cl)^e_wt_cl
-    fsize_v <- (nfm_v / nfm_std_v)^e_wt_vc
+    fsize_cl <- (nfm_cl / nfm_std_cl)^cov_wt_cl
+    fsize_v <- (nfm_v / nfm_std_v)^cov_wt_vc
 
     # Sustained-exercise time-varying clearance (Mashal 2025). texc is the time
     # elapsed since the start of the race; before the race (t < T_EXERCISE_START)

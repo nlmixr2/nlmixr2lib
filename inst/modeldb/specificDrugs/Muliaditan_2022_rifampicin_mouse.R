@@ -165,10 +165,10 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     lec50_slow <- log(60.2)
     label("Rifampicin EC50 against slow-growing bacteria after IV infection (mg/L)") # Table 1: EC50-S_IV = 60.2 mg/L
 
-    e_hda_ec50 <- 0.667
+    cov_hda_ec50 <- 0.667
     label("High-dose aerosol infection multiplier on EC50 relative to IV (unitless)") # Table 1 footnote c: Theta_HDA-effect = 0.667
 
-    e_lda_ec50 <- 1.02
+    cov_lda_ec50 <- 1.02
     label("Low-dose aerosol infection multiplier on EC50 relative to IV (unitless)") # Table 1 footnote d: Theta_LDA-effect = 1.02
 
     # ---- Residual error (Table 1) ----
@@ -199,8 +199,8 @@ Muliaditan_2022_rifampicin_mouse <- function() {
     # 3. Rifampicin potency with infection-route covariate effects (Table 1 footnotes c-d)
     emax <- exp(lemax)
     route_mult <- 1 +
-      (e_hda_ec50 - 1) * INOC_ROUTE_AEROSOL_HIGHDOSE +
-      (e_lda_ec50 - 1) * INOC_ROUTE_AEROSOL_LOWDOSE
+      (cov_hda_ec50 - 1) * INOC_ROUTE_AEROSOL_HIGHDOSE +
+      (cov_lda_ec50 - 1) * INOC_ROUTE_AEROSOL_LOWDOSE
     ec50_fast <- exp(lec50_fast) * route_mult
     ec50_slow <- exp(lec50_slow) * route_mult
 

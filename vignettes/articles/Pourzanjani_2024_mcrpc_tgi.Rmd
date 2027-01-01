@@ -190,7 +190,7 @@ enzalutamide).
 | `kkill`, `kkillr` | per arm | Table 1 (posterior medians) |
 | No IIV on the kill rates | -- | Supplement; Data S3 `omega_kkill = 0` |
 | `sigma = 0.1` | `expSd` (fixed) | Supplement 'Details on Priors for Observational Noise and Nontarget Hazard Parameters'; Data S2 |
-| `lambda0 = -6.4`, `lambda1 = 0.014`, `lambda2 = 2.6` | `lhaz_base`, `e_sld_haz`, `e_dsld_haz` (fixed) | Supplement (same section); Data S3 `transformed data` |
+| `lambda0 = -6.4`, `lambda1 = 0.014`, `lambda2 = 2.6` | `lhaz_base`, `cov_sld_haz`, `cov_dsld_haz` (fixed) | Supplement (same section); Data S3 `transformed data` |
 | RECIST rules (20% and 5 mm progression, 30% response, 2 mm complete response, 10 mm measurable) | used in this article's simulation | Methods; Supplement; Data S3 `generated quantities` |
 
 Table 1 prints `mu_kg` on the natural scale (0.007 to 0.02/day) and `mu_f` on
@@ -241,8 +241,8 @@ closedForm <- function(mod, trt, kk, kkr, times) {
   f <- plogis(iniValue(mod, "logitfsen"))
   R0 <- exp(iniValue(mod, "lrbase_sld"))
   l0 <- iniValue(mod, "lhaz_base")
-  l1 <- iniValue(mod, "e_sld_haz")
-  l2 <- iniValue(mod, "e_dsld_haz")
+  l1 <- iniValue(mod, "cov_sld_haz")
+  l2 <- iniValue(mod, "cov_dsld_haz")
   R <- function(t) R0 * (f * exp((kg - kk) * t) + (1 - f) * exp((kg - kkr) * t))
   Rp <- function(t) R0 * (f * (kg - kk) * exp((kg - kk) * t) + (1 - f) * (kg - kkr) * exp((kg - kkr) * t))
   h <- function(t) exp(pmin(l0 + l1 * R(t) + l2 * Rp(t), 10))

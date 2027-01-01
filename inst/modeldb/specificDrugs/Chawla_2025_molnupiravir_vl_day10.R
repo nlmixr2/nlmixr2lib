@@ -89,17 +89,17 @@ Chawla_2025_molnupiravir_vl_day10 <- function() {
     # model of viral load change from baseline on day 10' (run D102 of
     # Table S9). Supplementary Methods linear form: y = e0 + b0 + b1 * EXP.
     e0 <- 2.57; label("Intercept of the Day 10 viral-load change at zero NHC exposure, zero log10 baseline viral load and the reference severity (log10 copies/mL)") # Chawla 2025 Table S10, '(Intercept)' = 2.57 (SE 0.156)
-    e_sars_vload_e0 <- -0.77; label("Additive effect of baseline viral load on the intercept per 1 log10 copies/mL of baseline viral load (unitless)") # Chawla 2025 Table S10, bVL = -0.77 (SE 0.013)
-    e_dis_covid19_mild_e0 <- -0.54; label("Additive shift on the intercept for mild baseline severity (log10 copies/mL)") # Chawla 2025 Table S10, bDS = 'mild' = -0.54 (SE 0.134)
-    e_dis_covid19_mod_e0 <- -0.32; label("Additive shift on the intercept for moderate baseline severity (log10 copies/mL)") # Chawla 2025 Table S10, bDS = 'moderate' = -0.32 (SE 0.136)
-    e_auc_d_viral_load <- -1.73e-06; label("Linear slope of the Day 10 viral-load change on NHC AUC0-12 per 1 nmol*h/L (log10 copies/mL*L/(nmol*h))") # Chawla 2025 Table S10, 'NHC AUC slope' = -1.73e-06 (SE 1.17e-06, p = 0.140)
+    cov_sars_vload_e0 <- -0.77; label("Additive effect of baseline viral load on the intercept per 1 log10 copies/mL of baseline viral load (unitless)") # Chawla 2025 Table S10, bVL = -0.77 (SE 0.013)
+    cov_dis_covid19_mild_e0 <- -0.54; label("Additive shift on the intercept for mild baseline severity (log10 copies/mL)") # Chawla 2025 Table S10, bDS = 'mild' = -0.54 (SE 0.134)
+    cov_dis_covid19_mod_e0 <- -0.32; label("Additive shift on the intercept for moderate baseline severity (log10 copies/mL)") # Chawla 2025 Table S10, bDS = 'moderate' = -0.32 (SE 0.136)
+    cov_auc_d_viral_load <- -1.73e-06; label("Linear slope of the Day 10 viral-load change on NHC AUC0-12 per 1 nmol*h/L (log10 copies/mL*L/(nmol*h))") # Chawla 2025 Table S10, 'NHC AUC slope' = -1.73e-06 (SE 1.17e-06, p = 0.140)
     addSd_d_viral_load <- fixed(0.001); label("Placeholder additive residual SD on the typical-value prediction; the source residual is not reported (log10 copies/mL)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    d_viral_load <- e0 + e_sars_vload_e0 * SARS_VLOAD +
-      e_dis_covid19_mild_e0 * DIS_COVID19_MILD + e_dis_covid19_mod_e0 * DIS_COVID19_MOD +
-      e_auc_d_viral_load * AUC_NHC
+    d_viral_load <- e0 + cov_sars_vload_e0 * SARS_VLOAD +
+      cov_dis_covid19_mild_e0 * DIS_COVID19_MILD + cov_dis_covid19_mod_e0 * DIS_COVID19_MOD +
+      cov_auc_d_viral_load * AUC_NHC
 
     d_viral_load ~ add(addSd_d_viral_load)
   })

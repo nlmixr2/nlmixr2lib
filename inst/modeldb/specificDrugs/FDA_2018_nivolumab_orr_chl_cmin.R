@@ -45,9 +45,9 @@ FDA_2018_nivolumab_orr_chl_cmin <- function() {
     # scale, transcribed as printed.
     logit_ref <- -2.371
     label("Logit of objective response with all covariate terms at zero (unitless)") # Table 17, PDF p. 199 (review p. 62), 'Intercept': estimate -2.371 (SE 3.116), p = 0.447, OR 0.093 (0, 43.876)
-    e_alb_logit <- -0.871
+    cov_alb_logit <- -0.871
     label("Log-odds of response per g/dL of baseline albumin (dL/g)") # Table 17, PDF p. 199 (review p. 62), 'BALB': estimate -0.871 (SE 0.442), p = 0.049, OR 0.418 (0.166, 0.955)
-    e_log_ctrough_logit <- 1.826
+    cov_log_ctrough_logit <- 1.826
     label("Log-odds of response per natural-log unit of first-month Cmin (unitless)") # Table 17, PDF p. 199 (review p. 62), 'Log Cmin (ug/mL)': estimate 1.826 (SE 0.973), p = 0.06, OR 6.208 (0.964, 45.378)
     addSd_prob_orr <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -55,8 +55,8 @@ FDA_2018_nivolumab_orr_chl_cmin <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_alb_logit * (ALB / 10) +
-      e_log_ctrough_logit * log(CTROUGH)
+      cov_alb_logit * (ALB / 10) +
+      cov_log_ctrough_logit * log(CTROUGH)
     prob_orr <- expit(logit_orr)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_orr) on the rxSolve output.

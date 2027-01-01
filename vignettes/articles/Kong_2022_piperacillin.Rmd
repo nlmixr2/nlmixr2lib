@@ -73,10 +73,10 @@ study (poster reference 6).
 | Model element | Source location | Value / form |
 |---|---|---|
 | `lvc`, `lcl`, `lvp`, `lq` | Poster Table 2 | 9.02 L, 10.8 L/h, 12.7 L, 18.7 L/h (70 kg) |
-| `e_wt_vc`, `e_wt_cl`, `e_wt_q` | Poster Eqs. 1-4 | 1, 0.75, 0.75 (not estimated) |
+| `cov_wt_vc`, `cov_wt_cl`, `cov_wt_q` | Poster Eqs. 1-4 | 1, 0.75, 0.75 (not estimated) |
 | `lhill_mat`, `ltmat50` | Poster Table 2; Eq. 6 | gamma1 = 3.10; ME50 = 1.18 years |
 | `ltdec50` | Poster Table 2; Eq. 7 | DE50 = 83.1 years |
-| `e_creat_cl` | Poster Table 2; Eq. 9 | E_CR = 0.336 dL/mg |
+| `cov_creat_cl` | Poster Table 2; Eq. 9 | E_CR = 0.336 dL/mg |
 | `lfdbs` | Poster Table 2; Eq. 11 | 1 - theta_DBS = 1 - 0.646 |
 | `etalvc`, `etalcl`, `etalvp`, `etalq` | Poster Table 2 IIV (%) | 36.6, 45.7, 64.6, 28.1 %CV |
 | `propSd`, `addSd` | Poster Table 2 sigma_prop, sigma_add | 0.0959, 0.0314 read as variances (see Errata) |
@@ -105,7 +105,7 @@ back <- tibble::tribble(
   "gamma1", 3.10, exp(th[["lhill_mat"]]),
   "ME50 (years)", 1.18, exp(th[["ltmat50"]]),
   "DE50 (years)", 83.1, exp(th[["ltdec50"]]),
-  "E_CR (dL/mg)", 0.336, th[["e_creat_cl"]],
+  "E_CR (dL/mg)", 0.336, th[["cov_creat_cl"]],
   "theta_DBS (%)", 64.6, 100 * (1 - exp(th[["lfdbs"]])),
   "IIV V1 (%)", 36.6, 100 * sqrt(exp(om[["etalvc"]]) - 1),
   "IIV CL (%)", 45.7, 100 * sqrt(exp(om[["etalcl"]]) - 1),

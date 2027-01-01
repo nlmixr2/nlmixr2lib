@@ -156,13 +156,13 @@ Diepstraten_2023_nadroparin <- function() {
     lcl_nonrenal <- log(26.7); label("Non-renal (base) clearance off CVVHD at 70 kg (mL/min)") # Table 2 base clearance not undergoing CVVHD 26.7 mL/min (RSE 41.2%); $THETA 4 = 26.7
     lcl_renal <- log(0.328); label("Renal clearance off CVVHD as a fraction of absolute eGFR in mL/min (unitless)") # Table 2 increase in clearance due to eGFR 0.328 mL/min per mL/min (RSE 77.7%); $THETA 5 = 0.328
     lcl_crrt_on <- log(49.5); label("Total clearance on CVVHD (mL/min)") # Table 2 clearance in patients undergoing CVVHD 49.5 mL/min (RSE 18.9%); $THETA 6 = 49.5
-    e_fluid_net_24h_vc <- 2.03; label("Increase in central volume per mL of net fluid balance (mL/mL)") # Table 2 increase in volume of distribution due to fluid balance 2.03 mL per mL (RSE 60.6%); $THETA 7 initial is 2
+    cov_fluid_net_24h_vc <- 2.03; label("Increase in central volume per mL of net fluid balance (mL/mL)") # Table 2 increase in volume of distribution due to fluid balance 2.03 mL per mL (RSE 60.6%); $THETA 7 initial is 2
 
     # Allometric exponents (Supplement 1 Methods: flow and volume parameters
     # scaled to 70 kg with exponents 0.75 and 1; control stream ALLOK = (WT/70)**(-0.25)).
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent of weight on ka (unitless)") # Supplement 1 control stream ALLOK=(WT/70)**(-0.25)
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc (unitless)") # Supplement 1 control stream ALLOV=WT/70
-    e_wt_cl_nonrenal <- fixed(0.75); label("Allometric exponent of weight on non-renal clearance (unitless)") # Supplement 1 control stream ALLOCL=(WT/70)**0.75
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent of weight on ka (unitless)") # Supplement 1 control stream ALLOK=(WT/70)**(-0.25)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc (unitless)") # Supplement 1 control stream ALLOV=WT/70
+    cov_wt_cl_nonrenal <- fixed(0.75); label("Allometric exponent of weight on non-renal clearance (unitless)") # Supplement 1 control stream ALLOCL=(WT/70)**0.75
 
     # Random effects. $OMEGA values are log-scale variances; Table 2 reports
     # sqrt(omega^2) x 100: sqrt(0.406) = 63.7%, sqrt(2.74) = 166%, sqrt(0.162) = 40.2%.
@@ -193,14 +193,14 @@ Diepstraten_2023_nadroparin <- function() {
     # Clearance (Supplement 1 control stream):
     #   off CVVHD: CL = THETA(4)*(WT/70)**0.75 + THETA(5)*EGFR2*EXP(ETA(4))
     #   on CVVHD:  CL = THETA(6)*EXP(ETA(5)), with ETA(5) variance 0 FIX
-    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^e_wt_cl_nonrenal
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^cov_wt_cl_nonrenal
     cl_renal <- exp(lcl_renal + etalcl_renal) * egfr_abs
     cl_crrt_on <- exp(lcl_crrt_on)
     cl <- (cl_nonrenal + cl_renal) * (1 - RRT_CRRT_STATUS) + cl_crrt_on * RRT_CRRT_STATUS
 
     # Volume: TVV = THETA(3)*(WT/70) + THETA(7)*FLUID; V = TVV*EXP(ETA(3)).
-    vc <- (exp(lvc) * (WT / 70)^e_wt_vc + e_fluid_net_24h_vc * FLUID_NET_24H) * exp(etalvc)
-    ka <- exp(lka) * (WT / 70)^e_wt_ka
+    vc <- (exp(lvc) * (WT / 70)^cov_wt_vc + cov_fluid_net_24h_vc * FLUID_NET_24H) * exp(etalvc)
+    ka <- exp(lka) * (WT / 70)^cov_wt_ka
 
     kel <- cl / vc
 

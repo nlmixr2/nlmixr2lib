@@ -61,11 +61,11 @@ positive at a low titer (< 2560) in 28.2% and positive at a high titer
 | `lvc` | log(3.60 L) | Table 3 [V1] |
 | `lvp` | log(3.62 L) | Table 3 [V2] |
 | `lq` | log(0.368 L/day) | Table 3 [Q] |
-| `e_wt_cl` | 0.542 | Table 3 CLBWT1; Results text; Table S9 (the CL_cont.cov equation prints 0.520, see below) |
-| `e_alb_cl` | -1.02 | Table 3 CLBALB1; CL_cont.cov equation `(BALB / 4)^-1.02` |
-| `e_ada_low_cl` | 0.242 | Table 3 CLTEADA1; CL_cat.cov equation |
-| `e_ada_high_cl` | 0.720 | Table 3 CLTEADA2; CL_cat.cov equation |
-| `e_wt_vc` | 0.590 | Table 3 V1BWT1; Vc,i equation `(WT / 66.7)^0.590` |
+| `cov_wt_cl` | 0.542 | Table 3 CLBWT1; Results text; Table S9 (the CL_cont.cov equation prints 0.520, see below) |
+| `cov_alb_cl` | -1.02 | Table 3 CLBALB1; CL_cont.cov equation `(BALB / 4)^-1.02` |
+| `cov_ada_low_cl` | 0.242 | Table 3 CLTEADA1; CL_cat.cov equation |
+| `cov_ada_high_cl` | 0.720 | Table 3 CLTEADA2; CL_cat.cov equation |
+| `cov_wt_vc` | 0.590 | Table 3 V1BWT1; Vc,i equation `(WT / 66.7)^0.590` |
 | WT normalizer | 66.7 kg | CL_cont.cov and Vc,i equations |
 | Albumin normalizer | 4 g/dL | CL_cont.cov equation |
 | TEADA titer cut-off | 2560 | Table 2; Results |

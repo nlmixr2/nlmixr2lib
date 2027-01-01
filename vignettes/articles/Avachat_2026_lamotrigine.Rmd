@@ -82,13 +82,13 @@ weight is a model covariate but is not summarised in the paper.
 | Quantity | Value | Source |
 |---|---|---|
 | `lcl` | log(30.77 L/day) | Table S3, Intercept (beta0) |
-| `e_age_lt60_cl` | log(1.22) | Table S3, Age group: Younger (beta1) |
-| `e_male_cl` | log(1.09) | Table S3, Sex: Male (beta2) |
-| `e_conmed_vpa_cl` | log(0.49) | Table S3, Inhibitor (beta3) |
-| `e_conmed_eiaed_cl` | log(1.49) | Table S3, Inducer (beta4) |
-| `e_smoke_cl` | log(1.11) | Table S3, Smoking Status (beta5) |
-| `e_wt_cl` | log(1.026) per 10 lb | Table S3, Weight: 10 lb increase (beta6) |
-| `e_age_lt60_male_cl` | log(0.87) | Table S3, Age group * Sex (beta7) |
+| `cov_age_lt60_cl` | log(1.22) | Table S3, Age group: Younger (beta1) |
+| `cov_male_cl` | log(1.09) | Table S3, Sex: Male (beta2) |
+| `cov_conmed_vpa_cl` | log(0.49) | Table S3, Inhibitor (beta3) |
+| `cov_conmed_eiaed_cl` | log(1.49) | Table S3, Inducer (beta4) |
+| `cov_smoke_cl` | log(1.11) | Table S3, Smoking Status (beta5) |
+| `cov_wt_cl` | log(1.026) per 10 lb | Table S3, Weight: 10 lb increase (beta6) |
+| `cov_age_lt60_male_cl` | log(0.87) | Table S3, Age group * Sex (beta7) |
 | `expSd` | fixed(0) | not reported (Methods, epsilon_ij) |
 | log-linear CL/F equation | -- | Methods, "Pharmacokinetic and statistical analysis" |
 | `Cc = DOSE_LTG_MGD / cl` | -- | Methods, CL/F definition |
@@ -97,9 +97,9 @@ weight is a model covariate but is not summarised in the paper.
 
 ```{r source-trace}
 printed <- c(
-  lcl = 30.77, e_age_lt60_cl = 1.22, e_male_cl = 1.09,
-  e_conmed_vpa_cl = 0.49, e_conmed_eiaed_cl = 1.49, e_smoke_cl = 1.11,
-  e_wt_cl = 1.026, e_age_lt60_male_cl = 0.87
+  lcl = 30.77, cov_age_lt60_cl = 1.22, cov_male_cl = 1.09,
+  cov_conmed_vpa_cl = 0.49, cov_conmed_eiaed_cl = 1.49, cov_smoke_cl = 1.11,
+  cov_wt_cl = 1.026, cov_age_lt60_male_cl = 0.87
 )
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 stopifnot(

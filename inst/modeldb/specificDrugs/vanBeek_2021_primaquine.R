@@ -54,7 +54,7 @@ vanBeek_2021_primaquine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (G6PD normal)",
-      notes = "1 = G6PD deficient (African A- variant), 0 = G6PD normal. Determined by Beutler's fluorescence spot test (adult study) or the BinaxNOW rapid test (pediatric study). All 38 pediatric subjects were G6PD normal and all 16 adult males were G6PD deficient (Table 1). Scales the hemolysis concentration-slope effect by the fold-factor e_dis_g6pd_deficiency_slope. Source column G6PD.",
+      notes = "1 = G6PD deficient (African A- variant), 0 = G6PD normal. Determined by Beutler's fluorescence spot test (adult study) or the BinaxNOW rapid test (pediatric study). All 38 pediatric subjects were G6PD normal and all 16 adult males were G6PD deficient (Table 1). Scales the hemolysis concentration-slope effect by the fold-factor cov_dis_g6pd_deficiency_slope. Source column G6PD.",
       source_name = "G6PD"
     )
   )
@@ -139,9 +139,9 @@ vanBeek_2021_primaquine <- function() {
     label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'A liver plasma flow of 49.5 l/h was assumed'
 
     # Allometric exponents, fixed a priori (Methods, reference 21).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on all flows and clearances (unitless)") # Methods 'exponents of respectively 1 and 0.75 for volume and clearance parameters'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on all volumes (unitless)") # Methods 'exponents of respectively 1 and 0.75 for volume and clearance parameters'
 
     # ------------------------------------------------------------------
@@ -155,7 +155,7 @@ vanBeek_2021_primaquine <- function() {
     label("Erythrocyte lifespan RBCLS, split over four transit compartments (h)") # Table 2 'Lifespan, h' = 276 (RSE 50%); 95% CI 119-654 h
     lslope <- log(0.0012)
     label("Concentration-slope hemolysis effect Slope for G6PD-normal subjects (L/umol/h)") # Table 2 'Slope, CCYP2D6-1.h-1' = 0.0012 (RSE 49%)
-    e_dis_g6pd_deficiency_slope <- 2.46
+    cov_dis_g6pd_deficiency_slope <- 2.46
     label("Fold-increase in the hemolysis slope for G6PD-deficient subjects FG6PDd (unitless)") # Table 2 'FG6PDd' = 2.46 (RSE 103%); 95% CI 1.16-8.17
 
     # ------------------------------------------------------------------
@@ -196,16 +196,16 @@ vanBeek_2021_primaquine <- function() {
 
     # 2. Individual PK parameters with allometric scaling to 70 kg.
     mat <- exp(lmat + etalmat)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     # Both intrinsic clearances carry the same (shared) IIV eta.
-    clint_elim <- exp(lclint_hepatic_elim + etalclint_hepatic_elim) * (WT / 70)^e_wt_cl
-    clint_cyp2d6 <- CYP2D6 * exp(lclint_hepatic_cyp2d6 + etalclint_hepatic_elim) * (WT / 70)^e_wt_cl
-    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
+    clint_elim <- exp(lclint_hepatic_elim + etalclint_hepatic_elim) * (WT / 70)^cov_wt_cl
+    clint_cyp2d6 <- CYP2D6 * exp(lclint_hepatic_cyp2d6 + etalclint_hepatic_elim) * (WT / 70)^cov_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^cov_wt_cl
     # Virtual metabolite compartment: volume and clearance fixed to 1
     # (arbitrary molar units), allometrically scaled (Additional file 5:
     # VM = 1*(WT/70), CLM = 1*(WT/70)^0.75).
-    vc_metab <- (WT / 70)^e_wt_vc
-    cl_metab <- (WT / 70)^e_wt_cl
+    vc_metab <- (WT / 70)^cov_wt_vc
+    cl_metab <- (WT / 70)^cov_wt_cl
 
     # 3. Well-stirred liver: EH = CLint/(QH + CLint) with CLint the sum of
     #    the two pathway intrinsic clearances; the pathway hepatic
@@ -237,14 +237,14 @@ vanBeek_2021_primaquine <- function() {
     #    Baseline hemoglobin sets the four lifespan bins (each HGB_BL/4)
     #    and the production rate; the CYP2D6 metabolite concentration
     #    eliminates red cells at Kelim = Slope * Cmetab * FG6PDd, where
-    #    FG6PDd = e_dis_g6pd_deficiency_slope for deficient subjects and
+    #    FG6PDd = cov_dis_g6pd_deficiency_slope for deficient subjects and
     #    1 otherwise (DIS_G6PD_DEFICIENCY is 0/1).
     base_hb <- HGB_BL * exp(etahgb_bl)
     mtt_rbc <- exp(lmtt_rbc)
     ktr_hb <- 4 / mtt_rbc
     kin_hb <- base_hb / mtt_rbc
     Cc_metab <- central_metab / vc_metab
-    kelim_hb <- exp(lslope) * Cc_metab * e_dis_g6pd_deficiency_slope^DIS_G6PD_DEFICIENCY
+    kelim_hb <- exp(lslope) * Cc_metab * cov_dis_g6pd_deficiency_slope^DIS_G6PD_DEFICIENCY
 
     d/dt(hb1) <- kin_hb - ktr_hb * hb1 - kelim_hb * hb1
     d/dt(hb2) <- ktr_hb * hb1 - ktr_hb * hb2 - kelim_hb * hb2

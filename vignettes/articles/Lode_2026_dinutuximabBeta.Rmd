@@ -68,23 +68,23 @@ sampling (IMP) estimates; no parameters were tuned.
 | `lvc` (`Vc`) | `log(1.27)` L (RSE 4.36%) | Table 2; Figure S3; Supplement 4 `THETA(2)` |
 | `lq` (`CLd`) | `log(0.309)` L/day (RSE 8.23%) | Table 2; Figure S3; Supplement 4 `THETA(3)` |
 | `lvp` (`Vp`) | `log(2.64)` L (RSE 1.56%) | Table 2; Figure S3; Supplement 4 `THETA(4)` |
-| `e_wt_cl` | `0.479` (RSE 6.73%) | Table 2; Figure S3; Supplement 4 `THETA(5)` |
-| `e_wt_vc` | `0.834` (RSE 13.2%) | Table 2; Figure S3; Supplement 4 `THETA(6)` |
-| `e_wt_q` | `0.798` (RSE 18.1%) | Table 2; Figure S3; Supplement 4 `THETA(7)` |
-| `e_wt_vp` | `0.546` (RSE 7.34%) | Table 2; Figure S3; Supplement 4 `THETA(8)` |
+| `cov_wt_cl` | `0.479` (RSE 6.73%) | Table 2; Figure S3; Supplement 4 `THETA(5)` |
+| `cov_wt_vc` | `0.834` (RSE 13.2%) | Table 2; Figure S3; Supplement 4 `THETA(6)` |
+| `cov_wt_q` | `0.798` (RSE 18.1%) | Table 2; Figure S3; Supplement 4 `THETA(7)` |
+| `cov_wt_vp` | `0.546` (RSE 7.34%) | Table 2; Figure S3; Supplement 4 `THETA(8)` |
 | `lcl_exp_finf` (`CLSS` / `CL0`) | `log(0.467)` (46.7% of `CL0`, RSE 8.73%) | Table 2; Figure S3; Supplement 4 `THETA(9)` |
 | `lcl_exp_kdes` (`kdes`) | `log(0.0381 / 7)` 1/day (0.0381 week^-1, RSE 12.2%) | Table 2; Figure S3; Supplement 4 `THETA(10)` |
-| `e_conmed_aldesleukin_cl` | `0.186` (RSE 8.36%) | Table 2; Figure S3; Supplement 4 `THETA(11)` |
-| `e_conmed_aldesleukin_vc` | `0.241` (RSE 15.7%) | Table 2; Figure S3; Supplement 4 `THETA(12)` |
+| `cov_conmed_aldesleukin_cl` | `0.186` (RSE 8.36%) | Table 2; Figure S3; Supplement 4 `THETA(11)` |
+| `cov_conmed_aldesleukin_vc` | `0.241` (RSE 15.7%) | Table 2; Figure S3; Supplement 4 `THETA(12)` |
 | `lcl_ada` (`CLADA`) | `log(0.728)` L/day at centering titer 7.55 (RSE 6.03%) | Table 2; Figure S3; Supplement 4 `THETA(13)` |
-| `e_ada_titer_cl_ada` | `2.26` (RSE 2.34%) | Table 2; Figure S3; Supplement 4 `THETA(14)` |
+| `cov_ada_titer_cl_ada` | `2.26` (RSE 2.34%) | Table 2; Figure S3; Supplement 4 `THETA(14)` |
 | `etalcl` (IIV on `CL0`) | `0.101` variance (32.6% CV, RSE 8.38%, shrinkage 6.10%) | Table 2; Supplement 4 `OMEGA(1,1)` |
 | `etalvc` (IIV on `Vc`) | `0.210` variance (48.3% CV, RSE 13.1%, shrinkage 32.3%) | Table 2; Supplement 4 `OMEGA(2,2)` |
 | `etalq` (IIV on `CLd`) | `0.966` variance (128% CV, RSE 12.1%, shrinkage 18.8%) | Table 2; Supplement 4 `OMEGA(3,3)` |
 | `etalcl_ada` (IIV on `CLADA`) | `fixed(1.18)` variance (150% CV, fixed per sensitivity analysis) | Table 2; Table S4 run 3007e; Supplement 4 `OMEGA(4,4) FIX` |
 | `propSd` (proportional RV) | `sqrt(0.0759)` (27.6% CV, RSE 0.919%, shrinkage 7.02%) | Table 2; Supplement 4 `SIGMA(1,1)` (`SIGMA(2,2) = 0 FIX`) |
 | `cl` time decline | `cl0 * (cl_exp_finf + (1 - cl_exp_finf) * exp(-cl_exp_kdes * t))` | Figure S3; Supplement 4 `$DES` (`CL1 = CLSS - (CLSS - CL0)*EXP(-KDES*NM_TSFD)`) |
-| `cl_ada` power function | `cl_ada0 * (ADA_TITER / 7.55)^e_ada_titer_cl_ada` for `ADA_TITER > 0`, else `0` | Table 2 note; Figure S3; Supplement 4 `$PK` |
+| `cl_ada` power function | `cl_ada0 * (ADA_TITER / 7.55)^cov_ada_titer_cl_ada` for `ADA_TITER > 0`, else `0` | Table 2 note; Figure S3; Supplement 4 `$PK` |
 | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment ODEs with total clearance `cl + cl_ada` | Figure S3; Supplement 4 `$DES` |
 
 # Deterministic structural verification

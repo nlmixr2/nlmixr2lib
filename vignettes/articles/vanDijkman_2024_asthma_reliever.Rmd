@@ -70,15 +70,15 @@ str(mod()$population)
 | `lrbase_reliever_puffs_24h` | 1.28 | Table 3, theta2 |
 | `emax_fluticasone` | -1.12 | Table 3, theta3 |
 | `led50_fluticasone` | log(54.8 ug BID) | Table 3, theta4 |
-| `e_trt_fluticasone_salmeterol_lrbase` | -0.48 | Table 3, theta5 |
-| `e_trt_budesonide_formoterol_lrbase` | -1.18 | Table 3, theta6 |
+| `cov_trt_fluticasone_salmeterol_lrbase` | -0.48 | Table 3, theta5 |
+| `cov_trt_budesonide_formoterol_lrbase` | -1.18 | Table 3, theta6 |
 | `emax_time` | 0.826 | Table 3, theta7 |
 | `let50` | log(0.308 year) | Table 3, theta8 |
-| `e_acq5_bl_lrbase` | 0.565 | Table 3, theta9 |
-| `e_bmi_lrbase` | 0.0252 | Table 3, theta10 |
-| `e_t_diag_asthma_lrbase` | 0.0275 | Table 3, theta11 |
-| `e_smoke_current_lrbase` | 0.585 | Table 3, theta12 |
-| `e_smoke_former_lrbase` | 0.358 | Table 3, theta13 |
+| `cov_acq5_bl_lrbase` | 0.565 | Table 3, theta9 |
+| `cov_bmi_lrbase` | 0.0252 | Table 3, theta10 |
+| `cov_t_diag_asthma_lrbase` | 0.0275 | Table 3, theta11 |
+| `cov_smoke_current_lrbase` | 0.585 | Table 3, theta12 |
+| `cov_smoke_former_lrbase` | 0.358 | Table 3, theta13 |
 | `etalrbase` | 3.71 (variance) | Table 3, Omega base |
 | `boxcox_lrbase` | -0.192 | Table 3, Box-Cox transform |
 | `sd_ratio_lrbase_reliever_puffs_24h` | 0.666 | Table 3, scaling factor |

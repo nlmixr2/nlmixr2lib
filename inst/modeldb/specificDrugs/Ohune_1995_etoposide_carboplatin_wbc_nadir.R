@@ -75,9 +75,9 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
     # VP-16 AUC d1 is the day-1 oral etoposide AUC (ug*h/mL).
     lnadir_leukocyte_count_ref <- 8.58
     label("ln leukocyte nadir at zero free-platinum and etoposide exposure; ln cells/uL (unitless)") # Pharmacodynamics: ln WBCnadir intercept 8.58
-    e_ptfree24_lnadir_leukocyte_count <- -2.407
+    cov_ptfree24_lnadir_leukocyte_count <- -2.407
     label("Effect of free-platinum C24 on the ln leukocyte nadir; per ug/mL (unitless)") # Pharmacodynamics: -2.407*[CBDCA C24]
-    e_etoauc_lnadir_leukocyte_count <- -0.03
+    cov_etoauc_lnadir_leukocyte_count <- -0.03
     label("Effect of day-1 etoposide AUC on the ln leukocyte nadir; per ug*h/mL (unitless)") # Pharmacodynamics: -0.03*[VP-16 AUC d1]
 
     # No residual SD is reported. The proportional SD below is the model's
@@ -90,8 +90,8 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
   model({
     lnadir_leukocyte_count <-
       lnadir_leukocyte_count_ref +
-      e_ptfree24_lnadir_leukocyte_count * CONC_PLATINUM_FREE_24H +
-      e_etoauc_lnadir_leukocyte_count * AUC_ETOPOSIDE
+      cov_ptfree24_lnadir_leukocyte_count * CONC_PLATINUM_FREE_24H +
+      cov_etoauc_lnadir_leukocyte_count * AUC_ETOPOSIDE
     nadir_leukocyte_count <- exp(lnadir_leukocyte_count)
     nadir_leukocyte_count ~ prop(propSd_nadir_leukocyte_count)
   })

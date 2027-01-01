@@ -14,7 +14,7 @@ source_aliases:
 example_models:
 - FDA_2018_nilotinib_dose_adjustment.R
 notes: 'Reference: enters the logit of an exposure-safety logistic model as its natural
-  log, uncentred, `logit_ref + e_logdose_logit * log(DOSE_NILOTINIB_MGM2D)` (FDA 2018
+  log, uncentred, `logit_ref + cov_logdose_logit * log(DOSE_NILOTINIB_MGM2D)` (FDA 2018
   Table 3, Cohort 1). The planned pediatric regimen, 230 mg/m^2 twice daily, gives
   460 mg/m^2/day; rounding to the nearest 50 mg, interruptions and reductions spread
   the realised value around it. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`

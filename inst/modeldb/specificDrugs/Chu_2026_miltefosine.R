@@ -153,7 +153,7 @@ Chu_2026_miltefosine <- function() {
     # Structural PK parameters -- Chu 2026 Supplement Table S1 (re-estimated; FFM reference 53 kg)
     lka <- log(5.15)
     label("First-order oral absorption rate constant ka in PKDL (1/day)") # Table S1 'Absorption rate in PKDL (ka PKDL)': 5.15 1/day (RSE 8.7%)
-    e_dis_visceral_leishmaniasis_ka <- log(0.85 / 5.15)
+    cov_dis_visceral_leishmaniasis_ka <- log(0.85 / 5.15)
     label("Log ratio of absorption rate constant ka in VL relative to PKDL (unitless)") # Table S1 'Absorption rate in VL (ka VL)': 0.85 1/day (RSE 24.8%) vs PKDL 5.15 1/day
     lcl <- log(2.9)
     label("Apparent clearance CL/F at FFM = 53 kg (L/day)") # Table S1 'Clearance (CL/F)': 2.9 L/day (RSE 8.6%), reference FFM 53 kg (footnote a)
@@ -169,15 +169,15 @@ Chu_2026_miltefosine <- function() {
     label("Reference relative oral bioavailability F after week 1 (fraction)") # Table S1 'F after a week of treatment': 100% (fixed)
     lfred_mult <- log(1 - 0.67)
     label("Log relative bioavailability multiplier during week 1 in VL (unitless)") # Table S1 'Relative change in F during the first week of treatment in VL patients (COVF,VL)': 0.67 (RSE 10.6%), read as the first-week fractional decrease (multiplier 1 - 0.67 = 0.33, matching the Chu 2024 COVF,W1 parameterization); PKDL has no first-week reduction
-    e_dose_mf_cum_mgkg_fdepot <- -0.11
+    cov_dose_mf_cum_mgkg_fdepot <- -0.11
     label("Power exponent of cumulative miltefosine dose on relative bioavailability (unitless)") # Table S1 'Exponent of power relationship between cumulative MF dose and F (COVF,CD)': -0.11 (RSE 19.4%)
-    e_race_indian_fdepot <- fixed(0.18)
+    cov_race_indian_fdepot <- fixed(0.18)
     label("Fractional increase in relative bioavailability in Indian vs Eastern African patients (fraction)") # Table S1 'Percentage increase in F in Indian patients compared with Eastern African patients (COVF,GEO)': 18% (fixed)
 
     # Allometric exponents on fat-free mass (Table S1 footnote a; Supplement S2)
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric fat-free mass exponent shared by CL/F and Q/F (unitless)") # Table S1 footnote a: power exponent 0.75 for clearance, reference FFM 53 kg; Supplement S2 extends it to Q/F
-    e_ffm_vc_vp <- fixed(1)
+    cov_ffm_vc_vp <- fixed(1)
     label("Allometric fat-free mass exponent shared by V2/F and V3/F (unitless)") # Table S1 footnote a: power exponent 1 for volume of distribution, reference FFM 53 kg; Supplement S2 extends it to V3/F
 
     # Inter-individual variability (Table S1; exponential variance model: omega^2 = log(1 + CV^2))
@@ -195,20 +195,20 @@ Chu_2026_miltefosine <- function() {
 
   model({
     # 1. Individual PK parameters (allometric FFM scaling, reference 53 kg; all clearances exponent 0.75, all volumes exponent 1)
-    ka <- exp(lka + e_dis_visceral_leishmaniasis_ka * DIS_VISCERAL_LEISHMANIASIS)
-    cl <- exp(lcl + etalcl) * (FFM / 53)^e_ffm_cl
+    ka <- exp(lka + cov_dis_visceral_leishmaniasis_ka * DIS_VISCERAL_LEISHMANIASIS)
+    cl <- exp(lcl + etalcl) * (FFM / 53)^cov_ffm_cl
     # Footnote b: V2/F shares etalcl with 0.37 variance scaling (~11% CV vs printed 11% CV)
-    vc <- exp(lvc + sqrt(0.37) * etalcl) * (FFM / 53)^e_ffm_vc_vp
-    q <- exp(lq) * (FFM / 53)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 53)^e_ffm_vc_vp
+    vc <- exp(lvc + sqrt(0.37) * etalcl) * (FFM / 53)^cov_ffm_vc_vp
+    q <- exp(lq) * (FFM / 53)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 53)^cov_ffm_vc_vp
 
     # 2. Relative oral bioavailability modifiers (F structure from Chu 2024 ref 7/17)
     # On a 0-based time axis (Day 1 starts at t = 0), treatment days 1-7 correspond to t < 7
     week1 <- (t < 7)
     vl_w1 <- week1 * DIS_VISCERAL_LEISHMANIASIS
     covf_w1 <- exp(lfred_mult + etalfred_mult) * vl_w1 + 1 * (1 - vl_w1)
-    covf_cd <- ifelse(DOSE_MF_CUM_MGKG > 0, DOSE_MF_CUM_MGKG^e_dose_mf_cum_mgkg_fdepot, 1)
-    covf_geo <- 1 + e_race_indian_fdepot * RACE_INDIAN
+    covf_cd <- ifelse(DOSE_MF_CUM_MGKG > 0, DOSE_MF_CUM_MGKG^cov_dose_mf_cum_mgkg_fdepot, 1)
+    covf_geo <- 1 + cov_race_indian_fdepot * RACE_INDIAN
 
     # 3. Micro-constants and 2-compartment oral ODE system
     kel <- cl / vc

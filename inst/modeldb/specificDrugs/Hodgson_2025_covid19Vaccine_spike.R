@@ -49,7 +49,7 @@ Hodgson_2025_covid19Vaccine_spike <- function() {
     "fkab_plasma_long",
     "kab_plasma_long"
   )
-  paper_specific_parameter_pattern <- "^e_(trt_tozinameran|sars_vaccine_dose_interval|age_le30|age_40to50|age_50to60|age_gt60)_logit"
+  paper_specific_parameter_pattern <- "^cov_(trt_tozinameran|sars_vaccine_dose_interval|age_le30|age_40to50|age_50to60|age_gt60)_logit"
 
   compartmentData <- list(
     antigen = list(
@@ -102,7 +102,7 @@ Hodgson_2025_covid19Vaccine_spike <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ChAdOx1 nCoV-19; every subject received one of the two vaccines)",
-      notes = "Hierarchical vaccine-type effect nu on logit(a1), logit(a3) and logit(a4) (supplement Equations 3). Recoded here as an effect of BNT162b2 relative to ChAdOx1: e_trt_tozinameran_<param> = (nu_BNT - nu_ChAdOx1) * sigma_nu, computed per posterior draw.",
+      notes = "Hierarchical vaccine-type effect nu on logit(a1), logit(a3) and logit(a4) (supplement Equations 3). Recoded here as an effect of BNT162b2 relative to ChAdOx1: cov_trt_tozinameran_<param> = (nu_BNT - nu_ChAdOx1) * sigma_nu, computed per posterior draw.",
       source_name = "vax_type (Covax2_brand: 'P' = BNT162b2, 'AZ' = ChAdOx1)"
     ),
     SARS_VACCINE_DOSE_INTERVAL = list(
@@ -204,43 +204,43 @@ Hodgson_2025_covid19Vaccine_spike <- function() {
 
     # Hierarchical covariate effects on the logit scale, as differences from
     # the reference level, posterior medians of the per-draw differences.
-    e_trt_tozinameran_logitkprolif <- 0.852958
+    cov_trt_tozinameran_logitkprolif <- 0.852958
     label("BNT162b2 vs ChAdOx1 effect on logit(a1) (unitless)") # deposit (v_1[1] - v_1[2]) * sigmav1 median 0.852958 (95% CrI 0.360-1.47)
-    e_sars_vaccine_dose_interval_logitkprolif <- 0.00207393
+    cov_sars_vaccine_dose_interval_logitkprolif <- 0.00207393
     label("Dose interval >= 28 vs < 28 days effect on logit(a1) (unitless)") # deposit (t_1[2] - t_1[1]) * sigmat1 median 0.00207393 (95% CrI -0.353 to 0.286)
-    e_age_le30_logitkprolif <- 0.124978
+    cov_age_le30_logitkprolif <- 0.124978
     label("Age <= 30 vs (30, 40] years effect on logit(a1) (unitless)") # deposit (a_1[1] - a_1[2]) * sigmaa1 median 0.124978
-    e_age_40to50_logitkprolif <- 0.0944044
+    cov_age_40to50_logitkprolif <- 0.0944044
     label("Age (40, 50] vs (30, 40] years effect on logit(a1) (unitless)") # deposit (a_1[3] - a_1[2]) * sigmaa1 median 0.0944044
-    e_age_50to60_logitkprolif <- 0.0197014
+    cov_age_50to60_logitkprolif <- 0.0197014
     label("Age (50, 60] vs (30, 40] years effect on logit(a1) (unitless)") # deposit (a_1[4] - a_1[2]) * sigmaa1 median 0.0197014
-    e_age_gt60_logitkprolif <- 0.0384283
+    cov_age_gt60_logitkprolif <- 0.0384283
     label("Age > 60 vs (30, 40] years effect on logit(a1) (unitless)") # deposit (a_1[5] - a_1[2]) * sigmaa1 median 0.0384283
 
-    e_trt_tozinameran_logitkab_plasma_short <- -0.0252605
+    cov_trt_tozinameran_logitkab_plasma_short <- -0.0252605
     label("BNT162b2 vs ChAdOx1 effect on logit(a3) (unitless)") # deposit (v_3[1] - v_3[2]) * sigmav3 median -0.0252605 (95% CrI -0.661 to 0.382)
-    e_sars_vaccine_dose_interval_logitkab_plasma_short <- 0.232442
+    cov_sars_vaccine_dose_interval_logitkab_plasma_short <- 0.232442
     label("Dose interval >= 28 vs < 28 days effect on logit(a3) (unitless)") # deposit (t_3[2] - t_3[1]) * sigmat3 median 0.232442 (95% CrI -0.0264 to 0.613)
-    e_age_le30_logitkab_plasma_short <- -0.0379646
+    cov_age_le30_logitkab_plasma_short <- -0.0379646
     label("Age <= 30 vs (30, 40] years effect on logit(a3) (unitless)") # deposit (a_3[1] - a_3[2]) * sigmaa3 median -0.0379646
-    e_age_40to50_logitkab_plasma_short <- -0.0317556
+    cov_age_40to50_logitkab_plasma_short <- -0.0317556
     label("Age (40, 50] vs (30, 40] years effect on logit(a3) (unitless)") # deposit (a_3[3] - a_3[2]) * sigmaa3 median -0.0317556
-    e_age_50to60_logitkab_plasma_short <- -0.0559553
+    cov_age_50to60_logitkab_plasma_short <- -0.0559553
     label("Age (50, 60] vs (30, 40] years effect on logit(a3) (unitless)") # deposit (a_3[4] - a_3[2]) * sigmaa3 median -0.0559553
-    e_age_gt60_logitkab_plasma_short <- -0.00958849
+    cov_age_gt60_logitkab_plasma_short <- -0.00958849
     label("Age > 60 vs (30, 40] years effect on logit(a3) (unitless)") # deposit (a_3[5] - a_3[2]) * sigmaa3 median -0.00958849
 
-    e_trt_tozinameran_logitfkab_plasma_long <- 0.142849
+    cov_trt_tozinameran_logitfkab_plasma_long <- 0.142849
     label("BNT162b2 vs ChAdOx1 effect on logit(a4) (unitless)") # deposit (v_4[1] - v_4[2]) * sigmav4 median 0.142849 (95% CrI -0.297 to 1.34)
-    e_sars_vaccine_dose_interval_logitfkab_plasma_long <- -0.0236514
+    cov_sars_vaccine_dose_interval_logitfkab_plasma_long <- -0.0236514
     label("Dose interval >= 28 vs < 28 days effect on logit(a4) (unitless)") # deposit (t_4[2] - t_4[1]) * sigmat4 median -0.0236514 (95% CrI -0.714 to 0.463)
-    e_age_le30_logitfkab_plasma_long <- -0.268768
+    cov_age_le30_logitfkab_plasma_long <- -0.268768
     label("Age <= 30 vs (30, 40] years effect on logit(a4) (unitless)") # deposit (a_4[1] - a_4[2]) * sigmaa4 median -0.268768
-    e_age_40to50_logitfkab_plasma_long <- -0.277999
+    cov_age_40to50_logitfkab_plasma_long <- -0.277999
     label("Age (40, 50] vs (30, 40] years effect on logit(a4) (unitless)") # deposit (a_4[3] - a_4[2]) * sigmaa4 median -0.277999
-    e_age_50to60_logitfkab_plasma_long <- -0.0959218
+    cov_age_50to60_logitfkab_plasma_long <- -0.0959218
     label("Age (50, 60] vs (30, 40] years effect on logit(a4) (unitless)") # deposit (a_4[4] - a_4[2]) * sigmaa4 median -0.0959218
-    e_age_gt60_logitfkab_plasma_long <- -0.244198
+    cov_age_gt60_logitfkab_plasma_long <- -0.244198
     label("Age > 60 vs (30, 40] years effect on logit(a4) (unitless)") # deposit (a_4[5] - a_4[2]) * sigmaa4 median -0.244198
 
     # Individual-level effects rho ~ N(0, sigma_i) on the logit scale
@@ -268,23 +268,23 @@ Hodgson_2025_covid19Vaccine_spike <- function() {
 
     # Supplement Equations 3: a_k = expit(linear predictor) * b_k
     kprolif <- kprolif_max * expit(logitkprolif +
-      e_trt_tozinameran_logitkprolif * TRT_TOZINAMERAN +
-      e_sars_vaccine_dose_interval_logitkprolif * dose_interval_ge28 +
-      e_age_le30_logitkprolif * age_le30 + e_age_40to50_logitkprolif * age_40to50 +
-      e_age_50to60_logitkprolif * age_50to60 + e_age_gt60_logitkprolif * age_gt60 +
+      cov_trt_tozinameran_logitkprolif * TRT_TOZINAMERAN +
+      cov_sars_vaccine_dose_interval_logitkprolif * dose_interval_ge28 +
+      cov_age_le30_logitkprolif * age_le30 + cov_age_40to50_logitkprolif * age_40to50 +
+      cov_age_50to60_logitkprolif * age_50to60 + cov_age_gt60_logitkprolif * age_gt60 +
       etalogitkprolif)
     kdiff <- expit(logitkdiff)
     kab_plasma_short <- kab_plasma_short_max * expit(logitkab_plasma_short +
-      e_trt_tozinameran_logitkab_plasma_short * TRT_TOZINAMERAN +
-      e_sars_vaccine_dose_interval_logitkab_plasma_short * dose_interval_ge28 +
-      e_age_le30_logitkab_plasma_short * age_le30 + e_age_40to50_logitkab_plasma_short * age_40to50 +
-      e_age_50to60_logitkab_plasma_short * age_50to60 + e_age_gt60_logitkab_plasma_short * age_gt60 +
+      cov_trt_tozinameran_logitkab_plasma_short * TRT_TOZINAMERAN +
+      cov_sars_vaccine_dose_interval_logitkab_plasma_short * dose_interval_ge28 +
+      cov_age_le30_logitkab_plasma_short * age_le30 + cov_age_40to50_logitkab_plasma_short * age_40to50 +
+      cov_age_50to60_logitkab_plasma_short * age_50to60 + cov_age_gt60_logitkab_plasma_short * age_gt60 +
       etalogitkab_plasma_short)
     fkab_plasma_long <- fkab_plasma_long_max * expit(logitfkab_plasma_long +
-      e_trt_tozinameran_logitfkab_plasma_long * TRT_TOZINAMERAN +
-      e_sars_vaccine_dose_interval_logitfkab_plasma_long * dose_interval_ge28 +
-      e_age_le30_logitfkab_plasma_long * age_le30 + e_age_40to50_logitfkab_plasma_long * age_40to50 +
-      e_age_50to60_logitfkab_plasma_long * age_50to60 + e_age_gt60_logitfkab_plasma_long * age_gt60 +
+      cov_trt_tozinameran_logitfkab_plasma_long * TRT_TOZINAMERAN +
+      cov_sars_vaccine_dose_interval_logitfkab_plasma_long * dose_interval_ge28 +
+      cov_age_le30_logitfkab_plasma_long * age_le30 + cov_age_40to50_logitfkab_plasma_long * age_40to50 +
+      cov_age_50to60_logitfkab_plasma_long * age_50to60 + cov_age_gt60_logitfkab_plasma_long * age_gt60 +
       etalogitfkab_plasma_long)
     # The Stan ODE call passes theta[3] * theta[4] as the plasma-cell antibody
     # production rate, so a4 scales the plasmablast rate a3.

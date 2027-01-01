@@ -54,7 +54,7 @@ GarciaCremades_2022_hiv_iprex <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (condomless receptive anal intercourse reported; 734 of 1218 = 60 percent of the iPrEx placebo arm)",
-      notes = "The coefficient applies to the NON-reference category 0: the hazard multiplier is 1 + e_receptive_anal_no_condom_haz * (1 - RECEPTIVE_ANAL_NO_CONDOM), i.e. 0.27 for participants who did not report condomless receptive anal intercourse (484 of 1218 = 40 percent; Supplementary Table S1a). Control stream: IF(SCCRAI.EQ.1) BASESCCRAI = 1; IF(SCCRAI.EQ.0) BASESCCRAI = (1 + THETA(2)). Time-fixed baseline value.",
+      notes = "The coefficient applies to the NON-reference category 0: the hazard multiplier is 1 + cov_receptive_anal_no_condom_haz * (1 - RECEPTIVE_ANAL_NO_CONDOM), i.e. 0.27 for participants who did not report condomless receptive anal intercourse (484 of 1218 = 40 percent; Supplementary Table S1a). Control stream: IF(SCCRAI.EQ.1) BASESCCRAI = 1; IF(SCCRAI.EQ.0) BASESCCRAI = (1 + THETA(2)). Time-fixed baseline value.",
       source_name = "SCCRAI"
     ),
     AGE = list(
@@ -62,7 +62,7 @@ GarciaCremades_2022_hiv_iprex <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect centred on 24 years, the iPrEx median (Supplementary Table S1a: median 24, range 18-64). The multiplier 1 + e_age_haz * (AGE - 24) reaches 0 at 56.8 years and is negative above it.",
+      notes = "Linear effect centred on 24 years, the iPrEx median (Supplementary Table S1a: median 24, range 18-64). The multiplier 1 + cov_age_haz * (AGE - 24) reaches 0 at 56.8 years and is negative above it.",
       source_name = "AGE"
     ),
     SYPHILIS_POS = list(
@@ -70,7 +70,7 @@ GarciaCremades_2022_hiv_iprex <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (RPR non-reactive; 1040 of 1218 = 85 percent)",
-      notes = "Hazard multiplier 1 + e_syphilis_pos_haz * SYPHILIS_POS. Control stream: IF(SYP.EQ.0) BASESYP = 1; IF(SYP.EQ.1) BASESYP = (1 + THETA(4)). 178 of 1218 (15 percent) RPR-positive (Supplementary Table S1a). Retained on the strength of the Kaplan-Meier plot although p > 0.05 (Supplementary Additional Results).",
+      notes = "Hazard multiplier 1 + cov_syphilis_pos_haz * SYPHILIS_POS. Control stream: IF(SYP.EQ.0) BASESYP = 1; IF(SYP.EQ.1) BASESYP = (1 + THETA(4)). 178 of 1218 (15 percent) RPR-positive (Supplementary Table S1a). Retained on the strength of the Kaplan-Meier plot although p > 0.05 (Supplementary Additional Results).",
       source_name = "SYP"
     )
   )
@@ -99,11 +99,11 @@ GarciaCremades_2022_hiv_iprex <- function() {
     # final estimates are Table 2.
     lhaz_base <- log(0.00103)
     label("Baseline hazard of HIV infection for the reference individual (1/week)") # Table 2 iPrEx theta_lambda = 0.00103 (14%)
-    e_receptive_anal_no_condom_haz <- -0.73
+    cov_receptive_anal_no_condom_haz <- -0.73
     label("Fractional change in hazard when no condomless receptive anal intercourse is reported (unitless)") # Table 2 iPrEx theta_Receptive(Condom) = -0.73 (12%); theta_Receptive(No condom) = 0
-    e_age_haz <- -0.0305
+    cov_age_haz <- -0.0305
     label("Fractional change in hazard per year of age above 24 years (1/year)") # Table 2 iPrEx theta_Age = -0.0305 (34%)
-    e_syphilis_pos_haz <- 0.64
+    cov_syphilis_pos_haz <- 0.64
     label("Fractional change in hazard for syphilis RPR seroreactivity (unitless)") # Table 2 iPrEx theta_Syphilis(+) = 0.64 (70%); theta_Syphilis(-) = 0
     # No between-subject variability: the control stream carries
     # '$OMEGA 0 FIX' on the baseline hazard.
@@ -114,9 +114,9 @@ GarciaCremades_2022_hiv_iprex <- function() {
     # Table 2 footnote: lambda = theta_lambda * theta_RECEPTIVE' *
     # theta_AGE' * theta_SYPHILIS', each factor 1 + theta * (...).
     hazard <- haz_base *
-      (1 + e_receptive_anal_no_condom_haz * (1 - RECEPTIVE_ANAL_NO_CONDOM)) *
-      (1 + e_age_haz * (AGE - 24)) *
-      (1 + e_syphilis_pos_haz * SYPHILIS_POS)
+      (1 + cov_receptive_anal_no_condom_haz * (1 - RECEPTIVE_ANAL_NO_CONDOM)) *
+      (1 + cov_age_haz * (AGE - 24)) *
+      (1 + cov_syphilis_pos_haz * SYPHILIS_POS)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

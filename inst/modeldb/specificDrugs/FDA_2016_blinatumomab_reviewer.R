@@ -103,11 +103,11 @@ FDA_2016_blinatumomab_reviewer <- function() {
     lcl <- log(2.02); label("CL of subpopulation 1 at BSA 1.84 m2 (L/h)") # Table 8 'Clearance (L/hr) Subpopulation 1' = 2.02 (RSE 3.3%)
     lvc <- log(5.95); label("Volume of distribution V at BSA 1.84 m2 (L)") # Table 8 'V (L)' = 5.95 (RSE 8.5%)
 
-    e_mix_fast_elim_cl <- log(7.01 / 2.02); label("Log ratio of subpopulation-2 to subpopulation-1 CL (unitless)") # Table 8 'Subpopulation 2' = 7.01 (RSE 16.1%) over subpopulation 1 = 2.02
+    cov_mix_fast_elim_cl <- log(7.01 / 2.02); label("Log ratio of subpopulation-2 to subpopulation-1 CL (unitless)") # Table 8 'Subpopulation 2' = 7.01 (RSE 16.1%) over subpopulation 1 = 2.02
 
     # Review p. 18: CLi = CLpop x (BSA / Median BSA)^Scaling factor, median 1.84 m2
-    e_bsa_cl <- 0.716; label("Power exponent of BSA on CL, normalised to 1.84 m2 (unitless)") # Table 8 'Effect of BSA on CL (Scaling factor)' = 0.716 (RSE 11.7%)
-    e_bsa_vc <- 0.755; label("Power exponent of BSA on V, normalised to 1.84 m2 (unitless)") # Table 8 'Effect of BSA on V (Scaling factor)' = 0.755 (RSE 56.2%)
+    cov_bsa_cl <- 0.716; label("Power exponent of BSA on CL, normalised to 1.84 m2 (unitless)") # Table 8 'Effect of BSA on CL (Scaling factor)' = 0.716 (RSE 11.7%)
+    cov_bsa_vc <- 0.755; label("Power exponent of BSA on V, normalised to 1.84 m2 (unitless)") # Table 8 'Effect of BSA on V (Scaling factor)' = 0.755 (RSE 56.2%)
 
     # IIV -- Table 8 prints %CV (shrinkage in brackets); omega^2 = (CV/100)^2.
     # No correlation is printed.
@@ -120,8 +120,8 @@ FDA_2016_blinatumomab_reviewer <- function() {
   })
 
   model({
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (BSA / 1.84)^e_bsa_cl
-    vc <- exp(lvc) * (BSA / 1.84)^e_bsa_vc
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) * (BSA / 1.84)^cov_bsa_cl
+    vc <- exp(lvc) * (BSA / 1.84)^cov_bsa_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

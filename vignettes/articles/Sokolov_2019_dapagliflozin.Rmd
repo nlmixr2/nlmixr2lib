@@ -74,9 +74,9 @@ the model's `population` metadata.
 | `UGE_BL` is a data regressor (day 0 24 h UGE) | -- | Methods 'Model development'; Discussion |
 | `lemax` | log(88.1 g/24 h) | Table S1 'TV_Emax' (RSE 11%); Results |
 | `lauc50` | log(45.8 ng*h/mL) | Table S1 'TV_EAUC50' (RSE 40%); Results |
-| `e_insdose_cfb_pct_emax` | -0.00442 per % | Table S1 'Cov Insulin' (RSE 41%) |
-| `e_crcl_emax` | 0.00511 per mL/min/1.73 m^2 | Table S1 'Cov eGFR' (RSE 59%) |
-| `e_glu_self_monitored_ave_auc50` | -0.0273 per mg/dL | Table S1 'Cov SMBG' (RSE 25%) |
+| `cov_insdose_cfb_pct_emax` | -0.00442 per % | Table S1 'Cov Insulin' (RSE 41%) |
+| `cov_crcl_emax` | 0.00511 per mL/min/1.73 m^2 | Table S1 'Cov eGFR' (RSE 59%) |
+| `cov_glu_self_monitored_ave_auc50` | -0.0273 per mg/dL | Table S1 'Cov SMBG' (RSE 25%) |
 | Covariate centring: -21.35%, 91.2 mL/min/1.73 m^2, 155.5 mg/dL | -- | Appendix S1, text below the equations |
 | Exponential covariate form on the log scale | -- | Appendix S1 equations for log(Emax) and log(EAUC50) |
 | `etalemax` | variance 0.0506 | Table S1 'omega^2 Emax' (RSE 106%, CV 22.8%) |

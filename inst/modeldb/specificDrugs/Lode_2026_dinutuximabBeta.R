@@ -18,7 +18,7 @@ Lode_2026_dinutuximabBeta <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant IL-2)",
-      notes = "Time-varying by treatment cycle. 68.9% (253/367) of patients received IL-2 cotreatment at any time across cycles (Table S3.3). Enters CL0 as (1 + e_conmed_aldesleukin_cl * CONMED_ALDESLEUKIN) and Vc as (1 + e_conmed_aldesleukin_vc * CONMED_ALDESLEUKIN).",
+      notes = "Time-varying by treatment cycle. 68.9% (253/367) of patients received IL-2 cotreatment at any time across cycles (Table S3.3). Enters CL0 as (1 + cov_conmed_aldesleukin_cl * CONMED_ALDESLEUKIN) and Vc as (1 + cov_conmed_aldesleukin_vc * CONMED_ALDESLEUKIN).",
       source_name = "IL2"
     ),
     ADA_TITER = list(
@@ -118,17 +118,17 @@ Lode_2026_dinutuximabBeta <- function() {
 
     # ADA titer-mediated clearance arm
     lcl_ada <- log(0.728); label("ADA-mediated clearance at centering ADA titer 7.55 (L/day)") # Table 2, Supplement 4 THETA(13): CLADA = 0.728 L/day (RSE 6.03%)
-    e_ada_titer_cl_ada <- 2.26; label("Power exponent for ADA titer scaling on CL_ADA (unitless)") # Table 2, Supplement 4 THETA(14): CLADA_TITER = 2.26 (RSE 2.34%)
+    cov_ada_titer_cl_ada <- 2.26; label("Power exponent for ADA titer scaling on CL_ADA (unitless)") # Table 2, Supplement 4 THETA(14): CLADA_TITER = 2.26 (RSE 2.34%)
 
     # Body-weight allometric scaling exponents (estimated)
-    e_wt_cl <- 0.479; label("Allometric power exponent of body weight on CL0 (unitless)") # Table 2, Supplement 4 THETA(5): 0.479 (RSE 6.73%)
-    e_wt_vc <- 0.834; label("Allometric power exponent of body weight on Vc (unitless)") # Table 2, Supplement 4 THETA(6): 0.834 (RSE 13.2%)
-    e_wt_q <- 0.798; label("Allometric power exponent of body weight on Q (unitless)") # Table 2, Supplement 4 THETA(7): 0.798 (RSE 18.1%)
-    e_wt_vp <- 0.546; label("Allometric power exponent of body weight on Vp (unitless)") # Table 2, Supplement 4 THETA(8): 0.546 (RSE 7.34%)
+    cov_wt_cl <- 0.479; label("Allometric power exponent of body weight on CL0 (unitless)") # Table 2, Supplement 4 THETA(5): 0.479 (RSE 6.73%)
+    cov_wt_vc <- 0.834; label("Allometric power exponent of body weight on Vc (unitless)") # Table 2, Supplement 4 THETA(6): 0.834 (RSE 13.2%)
+    cov_wt_q <- 0.798; label("Allometric power exponent of body weight on Q (unitless)") # Table 2, Supplement 4 THETA(7): 0.798 (RSE 18.1%)
+    cov_wt_vp <- 0.546; label("Allometric power exponent of body weight on Vp (unitless)") # Table 2, Supplement 4 THETA(8): 0.546 (RSE 7.34%)
 
     # Concomitant aldesleukin (IL-2) covariate effects
-    e_conmed_aldesleukin_cl <- 0.186; label("Proportional shift on CL0 for IL-2 coadministration (fraction)") # Table 2, Supplement 4 THETA(11): 0.186 (RSE 8.36%)
-    e_conmed_aldesleukin_vc <- 0.241; label("Proportional shift on Vc for IL-2 coadministration (fraction)") # Table 2, Supplement 4 THETA(12): 0.241 (RSE 15.7%)
+    cov_conmed_aldesleukin_cl <- 0.186; label("Proportional shift on CL0 for IL-2 coadministration (fraction)") # Table 2, Supplement 4 THETA(11): 0.186 (RSE 8.36%)
+    cov_conmed_aldesleukin_vc <- 0.241; label("Proportional shift on Vc for IL-2 coadministration (fraction)") # Table 2, Supplement 4 THETA(12): 0.241 (RSE 15.7%)
 
     # Inter-individual variability (diagonal OMEGA matrix; no off-diagonal covariances retained)
     etalcl ~ 0.101 # Table 2, Supplement 4 OMEGA(1,1) = 0.101 (32.6% CV, RSE 8.38%, shrinkage 6.10%)
@@ -143,13 +143,13 @@ Lode_2026_dinutuximabBeta <- function() {
   model({
     # 1. Individual structural parameters (reference weight 18.0 kg)
     cl0 <- exp(lcl + etalcl) *
-      (WT / 18.0)^e_wt_cl *
-      (1 + e_conmed_aldesleukin_cl * CONMED_ALDESLEUKIN)
+      (WT / 18.0)^cov_wt_cl *
+      (1 + cov_conmed_aldesleukin_cl * CONMED_ALDESLEUKIN)
     vc <- exp(lvc + etalvc) *
-      (WT / 18.0)^e_wt_vc *
-      (1 + e_conmed_aldesleukin_vc * CONMED_ALDESLEUKIN)
-    q <- exp(lq + etalq) * (WT / 18.0)^e_wt_q
-    vp <- exp(lvp) * (WT / 18.0)^e_wt_vp
+      (WT / 18.0)^cov_wt_vc *
+      (1 + cov_conmed_aldesleukin_vc * CONMED_ALDESLEUKIN)
+    q <- exp(lq + etalq) * (WT / 18.0)^cov_wt_q
+    vp <- exp(lvp) * (WT / 18.0)^cov_wt_vp
 
     # 2. Time-dependent nonspecific clearance (t = time since first dose in days; first dose at t = 0)
     cl_exp_finf <- exp(lcl_exp_finf)
@@ -163,7 +163,7 @@ Lode_2026_dinutuximabBeta <- function() {
     cl_ada0 <- exp(lcl_ada + etalcl_ada)
     cl_ada <- 0
     if (ADA_TITER > 0) {
-      cl_ada <- cl_ada0 * (ADA_TITER / 7.55)^e_ada_titer_cl_ada
+      cl_ada <- cl_ada0 * (ADA_TITER / 7.55)^cov_ada_titer_cl_ada
     }
 
     # 4. Micro-constants

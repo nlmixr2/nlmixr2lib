@@ -8,9 +8,9 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
     "or multiple doses of 20-60 mg/kg fasted, low-fat or high-fat) and",
     "patients with phenylketonuria aged 1.4-61 years (phase 3 study, 60",
     "mg/kg/day with food). DeltaQTcF = (0 + etae0) + slope * CP_BH4_NGML +",
-    "nominal-time shift (2-36 h) + e_qtc_bl_e0 * (QTC_BL - 404) +",
-    "e_fed_lowfat_e0 * FED_LOWFAT + e_fed_highfat_e0 * FED_HIGHFAT +",
-    "e_age_e0 * (AGE - 31) + eps. The intercept was set to zero and the",
+    "nominal-time shift (2-36 h) + cov_qtc_bl_e0 * (QTC_BL - 404) +",
+    "cov_fed_lowfat_e0 * FED_LOWFAT + cov_fed_highfat_e0 * FED_HIGHFAT +",
+    "cov_age_e0 * (AGE - 31) + eps. The intercept was set to zero and the",
     "slope (-0.00071 ms/(ng/mL)) has a 95% CI that includes zero. Additive",
     "random effect on the intercept (SD 4.82 ms) and additive residual",
     "error (SD 5.61 ms). PD-only model: the baseline-adjusted BH4",
@@ -64,7 +64,7 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
       source_name = "Time_j (nominal time post dose)"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose baseline Fridericia-corrected QT interval for the period (the last pre-dose triplicate ECG on the first dosing day of the period). Enters as e_qtc_bl_e0 * (QTC_BL - 404); set QTC_BL = 404 ms for the typical subject.",
+      description = "Subject's pre-dose baseline Fridericia-corrected QT interval for the period (the last pre-dose triplicate ECG on the first dosing day of the period). Enters as cov_qtc_bl_e0 * (QTC_BL - 404); set QTC_BL = 404 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -95,7 +95,7 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters as e_age_e0 * (AGE - 31); Table 3 'Median corrected age (age - 31 years old)' = -0.097 ms/year. 31 years is the overall median age (Table S1).",
+      notes = "Enters as cov_age_e0 * (AGE - 31); Table 3 'Median corrected age (age - 31 years old)' = -0.097 ms/year. 31 years is the overall median age (Table S1).",
       source_name = "age"
     )
   )
@@ -180,47 +180,47 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
     label("Baseline-adjusted BH4 concentration-DeltaQTcF slope; 95% CI includes 0 (ms/(ng/mL))")
     # Table 3 'Slope of baseline-adjusted BH4 [theta1, ms/(ng/mL)]' = -0.00071 (SE 0.00219, 95% CI -0.00499 to 0.00357)
 
-    e_tad2h_e0 <- -1.08
+    cov_tad2h_e0 <- -1.08
     label("Effect of the 2 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 2 h post dose' = -1.08 (SE 1.07)
 
-    e_tad4h_e0 <- 3.11
+    cov_tad4h_e0 <- 3.11
     label("Effect of the 4 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 4 h post dose' = 3.11 (SE 1.20)
 
-    e_tad6h_e0 <- -0.29
+    cov_tad6h_e0 <- -0.29
     label("Effect of the 6 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 6 h post dose' = -0.29 (SE 2.01)
 
-    e_tad8h_e0 <- 1.36
+    cov_tad8h_e0 <- 1.36
     label("Effect of the 8 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 8 h post dose' = 1.36 (SE 1.07)
 
-    e_tad12h_e0 <- 2.41
+    cov_tad12h_e0 <- 2.41
     label("Effect of the 12 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 12 h post dose' = 2.41 (SE 1.33)
 
-    e_tad24h_e0 <- 3.59
+    cov_tad24h_e0 <- 3.59
     label("Effect of the 24 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 24 h post dose' = 3.59 (SE 1.18)
 
-    e_tad36h_e0 <- 3.04
+    cov_tad36h_e0 <- 3.04
     label("Effect of the 36 h nominal post-dose time on DeltaQTcF, additive (ms)")
     # Table 3 'Time parameters, 36 h post dose' = 3.04 (SE 1.33)
 
-    e_qtc_bl_e0 <- -0.19
+    cov_qtc_bl_e0 <- -0.19
     label("Effect of centered baseline QTcF on DeltaQTcF (ms/ms)")
     # Table 3 'Covariates, Baseline QTcF' = -0.19 (SE 0.022)
 
-    e_fed_lowfat_e0 <- -5.47
+    cov_fed_lowfat_e0 <- -5.47
     label("Effect of a low-fat meal versus fasted on DeltaQTcF, additive (ms)")
     # Table 3 'Low-fat meal (vs. fasted)' = -5.47 (SE 1.15)
 
-    e_fed_highfat_e0 <- -3.76
+    cov_fed_highfat_e0 <- -3.76
     label("Effect of a high-fat meal versus fasted on DeltaQTcF, additive (ms)")
     # Table 3 'High-fat meal (vs. fasted)' = -3.76 (SE 1.23)
 
-    e_age_e0 <- -0.097
+    cov_age_e0 <- -0.097
     label("Effect of age centered at 31 years on DeltaQTcF (ms/year)")
     # Table 3 'Median corrected age (age - 31 years old)' = -0.097 (SE 0.038)
 
@@ -244,10 +244,10 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
     i_tad24h <- (T_LASTDOSE >= 18) * (T_LASTDOSE < 30)
     i_tad36h <- (T_LASTDOSE >= 30)
 
-    tad_effect <- e_tad2h_e0 * i_tad2h + e_tad4h_e0 * i_tad4h +
-      e_tad6h_e0 * i_tad6h + e_tad8h_e0 * i_tad8h +
-      e_tad12h_e0 * i_tad12h + e_tad24h_e0 * i_tad24h +
-      e_tad36h_e0 * i_tad36h
+    tad_effect <- cov_tad2h_e0 * i_tad2h + cov_tad4h_e0 * i_tad4h +
+      cov_tad6h_e0 * i_tad6h + cov_tad8h_e0 * i_tad8h +
+      cov_tad12h_e0 * i_tad12h + cov_tad24h_e0 * i_tad24h +
+      cov_tad36h_e0 * i_tad36h
 
     # Baseline QTcF centered on the approximate cohort mean (see QTC_BL notes).
     qtc_bl_ref <- 404
@@ -260,9 +260,9 @@ Gao_2025_sepiapterin_QTcF_BH4 <- function() {
 
     # Change from baseline in QTcF (ms)
     QTcF <- e0_i + slope * CP_BH4_NGML + tad_effect +
-      e_qtc_bl_e0 * qtc_bl_centered +
-      e_fed_lowfat_e0 * FED_LOWFAT + e_fed_highfat_e0 * FED_HIGHFAT +
-      e_age_e0 * age_centered
+      cov_qtc_bl_e0 * qtc_bl_centered +
+      cov_fed_lowfat_e0 * FED_LOWFAT + cov_fed_highfat_e0 * FED_HIGHFAT +
+      cov_age_e0 * age_centered
     QTcF ~ add(addSd)
   })
 }

@@ -117,17 +117,17 @@ Zou_2022_delamanid <- function() {
     label("Apparent intercompartmental clearance of DM-6705 QM1/F/fm (L/h)") # Poster table 'Q M1/F/fm (L/h)' = 1800 (90% CI 1700-1910)
 
     # Body-weight scaling around 60 kg; exponents not printed (see the vignette).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q/F, CLM1/F/fm and QM1/F/fm (unitless)") # not printed; theory-based 0.75 as in the cited Sasaki 2022 base model
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp/F, VcM1/F/fm and VpM1/F/fm (unitless)") # not printed; theory-based 1 as in the cited Sasaki 2022 base model
 
     # Covariate effects (poster parameter table).
-    e_form_crushed_or_dispersed_mtt <- 0.494
+    cov_form_crushed_or_dispersed_mtt <- 0.494
     label("Multiplier on the mean transit time for tablets dispersed in water (unitless)") # Poster table 'Dispersing effect on MTT (proportional)' = 0.494 (90% CI 0.413-0.590)
-    e_dose_50mg_fdepot <- 1.34
+    cov_dose_50mg_fdepot <- 1.34
     label("Multiplier on F for a 50 mg dose relative to 100 mg (unitless)") # Poster table 'Dose effect of 50 mg on F (proportional)' = 1.34 (90% CI 1.26-1.42)
-    e_dose_25mg_fdepot <- 1.74
+    cov_dose_25mg_fdepot <- 1.74
     label("Multiplier on F for a 25 mg dose relative to 100 mg (unitless)") # Poster table 'Dose effect of 25 mg on F (proportional)' = 1.74 (90% CI 1.64-1.86)
 
     # Inter-individual variability. The poster reports CV%; variances are
@@ -170,8 +170,8 @@ Zou_2022_delamanid <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
 
     # Allometric scaling around 60 kg.
-    wt_cl <- (WT / 60)^e_wt_cl
-    wt_v <- (WT / 60)^e_wt_vc
+    wt_cl <- (WT / 60)^cov_wt_cl
+    wt_v <- (WT / 60)^cov_wt_vc
 
     # Delamanid disposition.
     cl <- exp(lcl + etalcl) * wt_cl
@@ -189,12 +189,12 @@ Zou_2022_delamanid <- function() {
     # the mean transit time; the absorption compartment then empties into
     # central at KA, so the mean absorption time is MTT + 1/KA.
     ka <- exp(lka + iov_ka)
-    mtt <- exp(lmtt + iov_mtt) * e_form_crushed_or_dispersed_mtt^FORM_CRUSHED_OR_DISPERSED
+    mtt <- exp(lmtt + iov_mtt) * cov_form_crushed_or_dispersed_mtt^FORM_CRUSHED_OR_DISPERSED
     ktr <- 4 / mtt
 
     # Bioavailability: dose-level effects relative to 100 mg.
-    f_dose <- 1 + (e_dose_50mg_fdepot - 1) * (DOSE_DELAMANID_MG == 50) +
-      (e_dose_25mg_fdepot - 1) * (DOSE_DELAMANID_MG == 25)
+    f_dose <- 1 + (cov_dose_50mg_fdepot - 1) * (DOSE_DELAMANID_MG == 50) +
+      (cov_dose_25mg_fdepot - 1) * (DOSE_DELAMANID_MG == 25)
     fdepot <- exp(lfdepot + iov_fdepot) * f_dose
 
     fm <- exp(lfm + etalfm)

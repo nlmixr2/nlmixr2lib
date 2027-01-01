@@ -85,8 +85,8 @@ Huang_2018_vrc01_pe_nhp <- function() {
     # Supplementary Figure S4 (5-fold model, same intercept) gives 4.115. A free fit to
     # the S3 pixels returns beta1 = -1.95 and beta2 = 1.21 (printed -1.98 and 1.23).
     logit_ref <- 4.115; label("Log odds of per-challenge infection at VRC01 1 ug/mL and challenge-virus IC80 1 ug/mL (unitless)") # Supplementary Figures S3 and S4 fitted curves, digitised; beta0 not printed
-    e_conc_logit <- -1.98; label("Change in log odds of per-challenge infection per unit log(VRC01 concentration in ug/mL) (unitless)") # Methods 'beta1-hat = -1.98'; odds ratio 0.14 (95% CI 0.02, 0.81) per log-e increase of s (Results)
-    e_ic80_logit <- 1.23; label("Change in log odds of per-challenge infection per unit log(challenge-virus IC80 in ug/mL) (unitless)") # Methods 'beta2-hat = 1.23'; odds ratio 3.42 (95% CI 0.92, 12.73) per log-e increase of v (Results)
+    cov_conc_logit <- -1.98; label("Change in log odds of per-challenge infection per unit log(VRC01 concentration in ug/mL) (unitless)") # Methods 'beta1-hat = -1.98'; odds ratio 0.14 (95% CI 0.02, 0.81) per log-e increase of s (Results)
+    cov_ic80_logit <- 1.23; label("Change in log odds of per-challenge infection per unit log(challenge-virus IC80 in ug/mL) (unitless)") # Methods 'beta2-hat = 1.23'; odds ratio 3.42 (95% CI 0.92, 12.73) per log-e increase of v (Results)
 
     # Binary infection outcome in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -95,7 +95,7 @@ Huang_2018_vrc01_pe_nhp <- function() {
 
   model({
     # Logit of the probability of infection given one challenge under VRC01
-    logit_infection <- logit_ref + e_conc_logit * log(CONC_VRC01_UGML) + e_ic80_logit * log(IC80_HIV_ENVELOPE)
+    logit_infection <- logit_ref + cov_conc_logit * log(CONC_VRC01_UGML) + cov_ic80_logit * log(IC80_HIV_ENVELOPE)
     # Per-exposure prevention efficacy: 1 - P(infection | VRC01) / P(infection | control),
     # with P(infection | control) = 1 in the NHP model
     prob_protection <- expit(-logit_infection)

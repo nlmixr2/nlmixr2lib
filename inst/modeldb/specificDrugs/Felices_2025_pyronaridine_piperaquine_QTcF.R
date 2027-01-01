@@ -10,8 +10,8 @@ Felices_2025_pyronaridine_piperaquine_QTcF <- function() {
     "saturable Emax function of PQP concentration:",
     "DeltaQTcF = (e0 + etae0) + (slope + etaslope) * PYR",
     "+ (emax + etaemax) * PQP / (ec50 + PQP)",
-    "+ e_trt_pyr_e0 * TRT_PYR + e_trt_pqp_e0 * TRT_PQP",
-    "+ e_trt_pyr_pqp_e0 * TRT_PYR_PQP + e_qtc_bl_e0 * (QTC_BL - 400) + eps,",
+    "+ cov_trt_pyr_e0 * TRT_PYR + cov_trt_pqp_e0 * TRT_PQP",
+    "+ cov_trt_pyr_pqp_e0 * TRT_PYR_PQP + cov_qtc_bl_e0 * (QTC_BL - 400) + eps,",
     "with PYR slope 0.009375 msec/(ng/mL), PQP Emax 25.66 msec and EC50 300",
     "ng/mL (Felices 2025 Table 2 / Table S1). Correlated additive random",
     "effects on the intercept (variance 19.26), PYR slope (0.000146) and PQP",
@@ -103,7 +103,7 @@ Felices_2025_pyronaridine_piperaquine_QTcF <- function() {
       source_name = "TRT (PYR + PQP level), theta_3,PYR+PQP"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (msec), the average of triplicate ECGs at 1.5, 1 and 0.5 h pre-dose on day 1. Time-fixed within a subject. Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 for the typical subject.",
+      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (msec), the average of triplicate ECGs at 1.5, 1 and 0.5 h pre-dose on day 1. Time-fixed within a subject. Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -161,19 +161,19 @@ Felices_2025_pyronaridine_piperaquine_QTcF <- function() {
     label("Intercept of DeltaQTcF: placebo, mean baseline (ms)")
     # Table S1 theta_0 'Intercept (placebo, Day 3, Time 456 h)' = -3.2369 (95% CI -7.82, 1.35)
 
-    e_trt_pyr_e0 <- 1.9266
+    cov_trt_pyr_e0 <- 1.9266
     label("Treatment-specific intercept for the PYR + placebo arm (ms)")
     # Table S1 theta_3,PYR = 1.9266 (95% CI -3.38, 7.24)
 
-    e_trt_pqp_e0 <- 3.4972
+    cov_trt_pqp_e0 <- 3.4972
     label("Treatment-specific intercept for the PQP + placebo arm (ms)")
     # Table S1 theta_3,PQP = 3.4972 (95% CI -2.04, 9.03)
 
-    e_trt_pyr_pqp_e0 <- 2.5538
+    cov_trt_pyr_pqp_e0 <- 2.5538
     label("Treatment-specific intercept for the PYR + PQP arm (ms)")
     # Table S1 theta_3,PYR+PQP = 2.5538 (95% CI -2.71, 7.81)
 
-    e_qtc_bl_e0 <- -0.1161
+    cov_qtc_bl_e0 <- -0.1161
     label("Effect of centered baseline QTcF on the intercept (ms/ms)")
     # Table S1 theta_6 'Baseline covariate' = -0.1161 (95% CI -0.2086, -0.02363)
 
@@ -219,10 +219,10 @@ Felices_2025_pyronaridine_piperaquine_QTcF <- function() {
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_trt_pyr_e0 * TRT_PYR +
-      e_trt_pqp_e0 * TRT_PQP +
-      e_trt_pyr_pqp_e0 * TRT_PYR_PQP +
-      e_qtc_bl_e0 * qtc_bl_centered
+      cov_trt_pyr_e0 * TRT_PYR +
+      cov_trt_pqp_e0 * TRT_PQP +
+      cov_trt_pyr_pqp_e0 * TRT_PYR_PQP +
+      cov_qtc_bl_e0 * qtc_bl_centered
     slope_i <- slope + etaslope
     emax_i <- emax + etaemax
 

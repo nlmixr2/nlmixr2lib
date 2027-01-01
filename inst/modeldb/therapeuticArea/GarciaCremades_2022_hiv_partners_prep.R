@@ -54,7 +54,7 @@ GarciaCremades_2022_hiv_partners_prep <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Piecewise-linear effect with its knot at 34 years, the Partners PrEP median (Supplementary Table S1c: median 34, range 17-64): 1 + e_age_le34_haz * (AGE - 34) for AGE <= 34 and 1 + e_age_gt34_haz * (AGE - 34) above. Risk falls with age up to 34 and rises again after (Supplementary Additional Results). Control stream: IF(AGE.LE.34.00) BASEAGE = (1 + THETA(2)*(AGE - 34)); IF(AGE.GT.34.00) BASEAGE = (1 + THETA(3)*(AGE - 34)).",
+      notes = "Piecewise-linear effect with its knot at 34 years, the Partners PrEP median (Supplementary Table S1c: median 34, range 17-64): 1 + cov_age_le34_haz * (AGE - 34) for AGE <= 34 and 1 + cov_age_gt34_haz * (AGE - 34) above. Risk falls with age up to 34 and rises again after (Supplementary Additional Results). Control stream: IF(AGE.LE.34.00) BASEAGE = (1 + THETA(2)*(AGE - 34)); IF(AGE.GT.34.00) BASEAGE = (1 + THETA(3)*(AGE - 34)).",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -62,7 +62,7 @@ GarciaCremades_2022_hiv_partners_prep <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; 953 of 1574 = 61 percent)",
-      notes = "Hazard multiplier 1 + e_sexf_haz * SEXF. Control stream: IF(SEX.EQ.0) BASESEX = 1 (male); IF(SEX.EQ.1) BASESEX = (1 + THETA(4)) (female); same orientation as SEXF. 621 of 1574 (39 percent) female (Supplementary Table S1c).",
+      notes = "Hazard multiplier 1 + cov_sexf_haz * SEXF. Control stream: IF(SEX.EQ.0) BASESEX = 1 (male); IF(SEX.EQ.1) BASESEX = (1 + THETA(4)) (female); same orientation as SEXF. 621 of 1574 (39 percent) female (Supplementary Table S1c).",
       source_name = "SEX"
     ),
     N_CHILDREN = list(
@@ -70,7 +70,7 @@ GarciaCremades_2022_hiv_partners_prep <- function() {
       units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect centred on 3 children, the Partners PrEP median (Supplementary Table S1c: median 3, range 0-21). The multiplier 1 + e_n_children_haz * (N_CHILDREN - 3) reaches 0 at 15.1 children and is negative above it. Control stream: BASEPARI = (1 + THETA(5)*(PARI - 3)). Not the same quantity as the VOICE live-birth count N_LIVE_BIRTHS in GarciaCremades_2022_hiv_voice: this cohort is mixed-sex and the count is of children, with a different reference (3, not 1) and slope.",
+      notes = "Linear effect centred on 3 children, the Partners PrEP median (Supplementary Table S1c: median 3, range 0-21). The multiplier 1 + cov_n_children_haz * (N_CHILDREN - 3) reaches 0 at 15.1 children and is negative above it. Control stream: BASEPARI = (1 + THETA(5)*(PARI - 3)). Not the same quantity as the VOICE live-birth count N_LIVE_BIRTHS in GarciaCremades_2022_hiv_voice: this cohort is mixed-sex and the count is of children, with a different reference (3, not 1) and slope.",
       source_name = "PARI"
     )
   )
@@ -97,13 +97,13 @@ GarciaCremades_2022_hiv_partners_prep <- function() {
     # estimates, the final estimates are Table 2.
     lhaz_base <- log(0.000166)
     label("Baseline hazard of HIV infection for the reference individual (1/week)") # Table 2 Partners PrEP theta_lambda = 0.000166 (43%)
-    e_age_le34_haz <- -0.253
+    cov_age_le34_haz <- -0.253
     label("Fractional change in hazard per year of age, at or below 34 years (1/year)") # Table 2 Partners PrEP theta_Age1 = -0.253 (65%)
-    e_age_gt34_haz <- 0.0579
+    cov_age_gt34_haz <- 0.0579
     label("Fractional change in hazard per year of age, above 34 years (1/year)") # Table 2 Partners PrEP theta_Age2 = 0.0579 (145%)
-    e_sexf_haz <- 0.742
+    cov_sexf_haz <- 0.742
     label("Fractional change in hazard for female sex at birth (unitless)") # Table 2 Partners PrEP theta_Sex(Female) = 0.742 (62%); theta_Sex(Male) = 0
-    e_n_children_haz <- -0.0828
+    cov_n_children_haz <- -0.0828
     label("Fractional change in hazard per child above three (unitless)") # Table 2 Partners PrEP theta_Children = -0.0828 (82%)
     # No between-subject variability: the control stream carries
     # '$OMEGA 0 FIX' on the baseline hazard.
@@ -114,14 +114,14 @@ GarciaCremades_2022_hiv_partners_prep <- function() {
     # Table 2: piecewise-linear age term, both branches equal to 1 at the
     # 34-year knot.
     if (AGE <= 34) {
-      fage <- 1 + e_age_le34_haz * (AGE - 34)
+      fage <- 1 + cov_age_le34_haz * (AGE - 34)
     } else {
-      fage <- 1 + e_age_gt34_haz * (AGE - 34)
+      fage <- 1 + cov_age_gt34_haz * (AGE - 34)
     }
 
     hazard <- haz_base * fage *
-      (1 + e_sexf_haz * SEXF) *
-      (1 + e_n_children_haz * (N_CHILDREN - 3))
+      (1 + cov_sexf_haz * SEXF) *
+      (1 + cov_n_children_haz * (N_CHILDREN - 3))
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

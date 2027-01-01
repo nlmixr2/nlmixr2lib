@@ -92,24 +92,24 @@ locations in the FDA Multi-Disciplinary Review (NDA 209521, 2018).
 | `lvp` (`V2/F`, theta5) | `log(15.1)` L (RSE 6.5%) | Table 62 (p. 151); prose p. 149 |
 | `ltlag` (`ALAG1`, theta6) | `log(0.300)` h (RSE 1.9%) | Table 62 (p. 151) |
 | `lfdepot` (reference F) | `fixed(log(1))` | Structural anchor (fasted Phase 1, 100 mg); Table 62 omits theta7 |
-| `e_fed_form_capsule_ka` (theta8) | `-0.837` (RSE 6.4%) | Table 62 (p. 151), row 'ka food capsule' |
-| `e_fed_fdepot` (theta9) | `-0.217` (RSE 11.4%) | Table 62 (p. 151), row 'F food' |
-| `e_wt_cl` (theta10) | `0.291` (RSE 22.5%) | Table 62 (p. 151), row 'CL/F_WT'; prose pp. 150, 155 |
-| `e_wt_vc` (theta11) | `0.706` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_WT'; prose p. 150 |
-| `e_dose_ka` (theta12) | `0.456` (RSE 44.3%) | Table 62 (p. 151), row 'ka dose'; inverse power `(100/DOSE)^0.456` verified via Table 64 and Figure 13 |
+| `cov_fed_form_capsule_ka` (theta8) | `-0.837` (RSE 6.4%) | Table 62 (p. 151), row 'ka food capsule' |
+| `cov_fed_fdepot` (theta9) | `-0.217` (RSE 11.4%) | Table 62 (p. 151), row 'F food' |
+| `cov_wt_cl` (theta10) | `0.291` (RSE 22.5%) | Table 62 (p. 151), row 'CL/F_WT'; prose pp. 150, 155 |
+| `cov_wt_vc` (theta11) | `0.706` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_WT'; prose p. 150 |
+| `cov_dose_ka` (theta12) | `0.456` (RSE 44.3%) | Table 62 (p. 151), row 'ka dose'; inverse power `(100/DOSE)^0.456` verified via Table 64 and Figure 13 |
 | `propSd_Cc_phase1` (theta13) | `0.224` (RSE 2.7%) | Table 62 (p. 151), row 'Proportional residual variability Ph1' |
 | `addSd_Cc_phase1` (theta14) | `4.17` ng/mL (RSE 14.6%) | Table 62 (p. 151), row 'Additive residual variability Ph1' |
-| `e_fed_form_tablet_ka` (theta15) | `-0.670` (RSE 22.2%) | Table 62 (p. 151), row 'ka food tablet' |
-| `e_study_pr11914_ka` (theta16) | `17.4` (RSE 117.7%) | Table 62 (p. 151), row 'ka study PR-11914'; prose p. 149 |
+| `cov_fed_form_tablet_ka` (theta15) | `-0.670` (RSE 22.2%) | Table 62 (p. 151), row 'ka food tablet' |
+| `cov_study_pr11914_ka` (theta16) | `17.4` (RSE 117.7%) | Table 62 (p. 151), row 'ka study PR-11914'; prose p. 149 |
 | `propSd_Cc_phase3` (theta17) | `0.366` (RSE 7.3%) | Table 62 (p. 151), row 'Proportional residual variability Ph3' |
 | `addSd_Cc_phase3` (theta18) | `136` ng/mL (RSE 22.6%) | Table 62 (p. 151), row 'Additive residual variability Ph3' |
-| `e_study_phase3_fdepot` (theta19) | `-0.198` (RSE 11.5%) | Table 62 (p. 151), row 'F Ph3' |
-| `e_study_sc1401_ka` (theta20) | `-0.647` (RSE 11.7%) | Table 62 (p. 151), row 'ka study SC1401' |
-| `e_study_sc1402_ka` (theta21) | `-0.855` (RSE 4.8%) | Table 62 (p. 151), row 'ka study SC1402' |
-| `e_renalimp_cl` (theta22) | `-0.258` (RSE 9.5%) | Table 62 (p. 151), row 'CL/F_RenalImpairment' |
-| `e_sexf_cl` (theta23) | `0.156` (RSE 18.4%) | Table 62 (p. 151), row 'CL/F_Male'; Section 6.5.2 p. 61 |
-| `e_dose_fdepot` (theta24) | `-0.000395` 1/mg (RSE 18.3%) | Table 62 (p. 151), row 'F_Dose' |
-| `e_sexf_vc` (theta25) | `0.347` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_Male' |
+| `cov_study_phase3_fdepot` (theta19) | `-0.198` (RSE 11.5%) | Table 62 (p. 151), row 'F Ph3' |
+| `cov_study_sc1401_ka` (theta20) | `-0.647` (RSE 11.7%) | Table 62 (p. 151), row 'ka study SC1401' |
+| `cov_study_sc1402_ka` (theta21) | `-0.855` (RSE 4.8%) | Table 62 (p. 151), row 'ka study SC1402' |
+| `cov_renalimp_cl` (theta22) | `-0.258` (RSE 9.5%) | Table 62 (p. 151), row 'CL/F_RenalImpairment' |
+| `cov_sexf_cl` (theta23) | `0.156` (RSE 18.4%) | Table 62 (p. 151), row 'CL/F_Male'; Section 6.5.2 p. 61 |
+| `cov_dose_fdepot` (theta24) | `-0.000395` 1/mg (RSE 18.3%) | Table 62 (p. 151), row 'F_Dose' |
+| `cov_sexf_vc` (theta25) | `0.347` (RSE 10.2%) | Table 62 (p. 151), row 'V1/F_Male' |
 | `etalcl` (omega1.1) | `0.0336` (18.3% CV, RSE 13.7%) | Table 62 (p. 151); prose p. 149 (shrinkage 20.2%) |
 | `cov(etalcl, etalvc)` (omega2.1) | `0.0265` (r = 0.812, RSE 16.8%) | Table 62 (p. 151) |
 | `etalvc` (omega2.2) | `0.0317` (17.8% CV, RSE 17%) | Table 62 (p. 151); prose p. 149 (shrinkage 27.2%) |
@@ -663,7 +663,7 @@ solution arm).
   difference (`+15.6%` in females vs males, p. 61) and all midpoint values
   of Table 64 (`17.2`, `24.6`, `31.7 mg*h/L`) and Figure 12 within 0.5%.
 * **Inverse power dose effect on `ka` (`theta12 = 0.456`)**: Implementing
-  `ka` dose scaling as `(100 / DOSE)^e_dose_ka` reproduces all three
+  `ka` dose scaling as `(100 / DOSE)^cov_dose_ka` reproduces all three
   Table 64 `Cmax,ss` midpoints (`1.31`, `1.65`, `1.95 mg/L`) within 0.5%
   and matches the 18 digitized panel endpoints and midpoints of Figure 13
   with RMSE `0.0069 mg/L` (compared with `0.0564 mg/L` for a positive power
@@ -673,7 +673,7 @@ solution arm).
   0.156`, `V1/F_Male = 0.347`). To conform to the canonical `SEXF` column
   (`1 = female`, `0 = male`) without altering the published parameter values
   or reference category, `model()` defines `is_male <- 1 - SEXF` and applies
-  `(1 + e_sexf_cl * is_male)` and `(1 + e_sexf_vc * is_male)`.
+  `(1 + cov_sexf_cl * is_male)` and `(1 + cov_sexf_vc * is_male)`.
 * **Omitted `theta7` and reference bioavailability**: Table 62 numbers
   parameters from `theta1` to `theta25` with `theta7` absent; `lfdepot` is
   set to `fixed(log(1))` as the reference relative bioavailability anchor.

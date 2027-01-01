@@ -92,11 +92,11 @@ not refitted; the IV-model parameters were carried over as fixed values.
 | Metabolite residual error: 5-hydroxy 0.08 / 0.01 umol/L; sulphone 0.11 / 0.03 umol/L | -- | Table 3; Table 5, fixed |
 | Molecular weight of esomeprazole, 345.4 g/mol | -- | Section 2.2.2 (p. 9) |
 | `lfdepot_pna0` 85.7%, `lfdepot_pna_kdes` 1.4%/day, `lfdepot_max` 99.6%, `lpna50` 1920 days | -- | Table 5 and footnote f; prose p. 24 |
-| `e_pna_etalogitfdepot` -0.458, IIV on F 87.2% | -- | Table 5 and footnotes f, g |
+| `cov_pna_etalogitfdepot` -0.458, IIV on F 87.2% | -- | Table 5 and footnotes f, g |
 | `lmat` 0.151 h (fixed, = 1/ka) | -- | Table 5 footnote h |
 | `lmtt` 1.6 h (IIV 41%), `lntr` 8.43 (IIV 104%) | -- | Table 5 |
-| `e_pna_mtt` -0.369, `e_pna_ntr` 2.75 | -- | Table 5 and footnote g |
-| Esomeprazole residual error (joint model): prop 0.252, add 0.035 umol/L; `e_pna_propSd` -0.307, `e_pna_addSd` 1.5 | -- | Table 5 and footnote g |
+| `cov_pna_mtt` -0.369, `cov_pna_ntr` 2.75 | -- | Table 5 and footnote g |
+| Esomeprazole residual error (joint model): prop 0.252, add 0.035 umol/L; `cov_pna_propSd` -0.307, `cov_pna_addSd` 1.5 | -- | Table 5 and footnote g |
 | Postnatal-age factor `log(PNA_days) / 6` | -- | Table 5 footnote g (see Assumptions) |
 
 # Typical-value checks

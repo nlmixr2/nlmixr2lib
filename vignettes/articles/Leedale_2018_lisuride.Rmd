@@ -29,12 +29,12 @@ The packaged layer is the **static sigmoid Emax concentration-response** for
 H1-receptor activation by lisuride, with a tissue-specific EC50 scaling. The
 response is percent of the maximal (histamine) agonist response:
 
-$$\text{response} = e_0 + e_{max}\,\frac{L^{n}}{EC_{50}^{\,n} + L^{n}}
+$$\text{response} = e_0 + cov_{max}\,\frac{L^{n}}{EC_{50}^{\,n} + L^{n}}
   \qquad \text{(Equation 1 / S1)}$$
 
 for lisuride concentration $L$ (covariate `CONC_LISURIDE_M`, mol/L). The CHO-K1
 fit (GraphPad Prism; Table 2 and supplement Table S4) gives $e_0$ (Min) =
-7.98 %, the asymptote Max = 36.55 % so the increment $e_{max}$ = Max $-$ Min =
+7.98 %, the asymptote Max = 36.55 % so the increment $cov_{max}$ = Max $-$ Min =
 28.57 %, $EC_{50}$ = $1.076\times10^{-8}$ mol/L (logEC50 = $-7.968$), Hill
 $n$ = 0.8411, and the lisuride equilibrium dissociation constant $K_d$ =
 $8\times10^{-9}$ mol/L.

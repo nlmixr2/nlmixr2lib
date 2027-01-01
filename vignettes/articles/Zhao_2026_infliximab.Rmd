@@ -109,13 +109,13 @@ tmod <- rxode2::zeroRe(mod)
 # Reference quantities from the PRINTED Table 2 values only. Nothing here reads
 # the model object, so these are an independent check of the encoding.
 printed <- list(cl = 0.779, vc = 17.2, vp = 1.21, q = 0.0697,
-                e_cl = 0.75, e_v = 1, wt_ref = 65,
+                e_cl = 0.75, cov_v = 1, wt_ref = 65,
                 alb_ref = 40.5, crp_ref = 3)
 
 printed_pars <- function(wt) {
   list(cl = printed$cl * (wt / printed$wt_ref)^printed$e_cl,
-       vc = printed$vc * (wt / printed$wt_ref)^printed$e_v,
-       vp = printed$vp * (wt / printed$wt_ref)^printed$e_v,
+       vc = printed$vc * (wt / printed$wt_ref)^printed$cov_v,
+       vp = printed$vp * (wt / printed$wt_ref)^printed$cov_v,
        q  = printed$q  * (wt / printed$wt_ref)^printed$e_cl)
 }
 

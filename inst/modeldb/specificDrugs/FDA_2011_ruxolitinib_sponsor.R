@@ -158,7 +158,7 @@ FDA_2011_ruxolitinib_sponsor <- function() {
     lcl_male <- log(22.1); label("Apparent oral clearance CL/F for males (L/h)") # Table 7: CL/F for Males = 22.1 L/hr (%SEM 3.40)
     lcl_female <- log(17.7); label("Apparent oral clearance CL/F for females (L/h)") # Table 7: CL/F for Females = 17.7 L/hr (%SEM 3.50)
     lvc <- log(58.6); label("Apparent central volume of distribution Vc/F at 72.9 kg (L)") # Table 7: Vc/F for 72.9 kg = 58.6 L (%SEM 2.80)
-    e_wt_vc <- fixed(1); label("Linear body-weight scaling exponent on Vc/F (unitless)") # Table 7 footnote g: Vc/F_j = 58.6 * (WTKG_j / 72.9)
+    cov_wt_vc <- fixed(1); label("Linear body-weight scaling exponent on Vc/F (unitless)") # Table 7 footnote g: Vc/F_j = 58.6 * (WTKG_j / 72.9)
     lvp <- log(11.2); label("Apparent peripheral volume of distribution Vp/F (L)") # Table 7: Vp/F = 11.2 L (%SEM 18.6)
     lq <- log(2.53); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 7: Q/F = 2.53 L/hr (%SEM 20.3)
 
@@ -176,7 +176,7 @@ FDA_2011_ruxolitinib_sponsor <- function() {
     tlag <- exp(ltlag)
     cl_typ <- exp(lcl_male) * (1 - SEXF) + exp(lcl_female) * SEXF
     cl <- cl_typ * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 72.9)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 72.9)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

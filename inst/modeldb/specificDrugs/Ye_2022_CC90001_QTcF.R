@@ -10,7 +10,7 @@ Ye_2022_CC90001_QTcF <- function() {
     "effect for time, study part and a participant random effect; only",
     "the concentration slope is printed (-0.49 ms per ug/mL, 95% CI",
     "-0.913 to -0.0643). This file encodes the population regression lines",
-    "of Ye 2022 Figure 5: DeltaQTcF = e0 + e_study_cc90001_mad_e0 *",
+    "of Ye 2022 Figure 5: DeltaQTcF = e0 + cov_study_cc90001_mad_e0 *",
     "STUDY_CC90001_MAD + slope * CP_CC90001_NGML / 1000, with the",
     "single-ascending-dose intercept (-2.1 ms) and the multiple-ascending-dose",
     "shift (-3.4 ms) digitised from that figure at zero concentration. The",
@@ -96,7 +96,7 @@ Ye_2022_CC90001_QTcF <- function() {
     # concentration-DeltaQTcF model (Garnett et al. method).
     e0 <- -2.1
     label("DeltaQTcF at zero concentration in the SAD part, intercept (ms)") # not printed; digitised from Figure 5: SAD regression line at 0 ng/mL (-2.08)
-    e_study_cc90001_mad_e0 <- -3.4
+    cov_study_cc90001_mad_e0 <- -3.4
     label("Additive shift of the intercept in the MAD part (ms)") # not printed; digitised from Figure 5: MAD line at 0 ng/mL (-5.51) minus SAD line (-2.08)
     slope <- -0.49
     label("Concentration-DeltaQTcF slope (ms/(ug/mL))") # Results 'Safety': slope -.49/ug/mL (95% CI -.913 to -.0643)
@@ -110,7 +110,7 @@ Ye_2022_CC90001_QTcF <- function() {
 
   model({
     conc_ugml <- CP_CC90001_NGML / 1000
-    QTcF <- e0 + e_study_cc90001_mad_e0 * STUDY_CC90001_MAD + slope * conc_ugml
+    QTcF <- e0 + cov_study_cc90001_mad_e0 * STUDY_CC90001_MAD + slope * conc_ugml
 
     QTcF ~ add(addSd)
   })

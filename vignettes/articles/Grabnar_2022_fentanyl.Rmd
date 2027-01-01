@@ -67,15 +67,15 @@ collects the structural equations and key parameters.
 | `le0_comfortb`       | 15.1 | Poster 'COMFORT-B' table |
 | `lemax_comfortb`     | 6.97 | Poster 'COMFORT-B' table |
 | `lec50_comfortb`     | 1.26 ng/mL | Poster 'COMFORT-B' table |
-| `e_page_ec50_comfortb` | 0.0382 | Poster 'Covariates on COMFORT-B' |
-| `e_snp_comt_rs4680_hom_ec50_comfortb` | -0.789 | Poster 'Covariates on COMFORT-B' |
+| `cov_page_ec50_comfortb` | 0.0382 | Poster 'Covariates on COMFORT-B' |
+| `cov_snp_comt_rs4680_hom_ec50_comfortb` | -0.789 | Poster 'Covariates on COMFORT-B' |
 | `limax_comfortb` / `lic50_comfortb` | 7.20 / 5.61e-7 ng/mL | Poster 'COMFORT-B' table |
 | `le0_BIS`            | 73.2 | Poster 'BIS' table |
 | `lemax_BIS`          | 44.0 | Poster 'BIS' table |
-| `e_page_emax_BIS`    | 0.434 | Poster 'Covariates on BIS' |
-| `e_snp_abcb1_rs1045642_emax_BIS` | 0.148 | Poster 'Covariates on BIS' |
+| `cov_page_emax_BIS`    | 0.434 | Poster 'Covariates on BIS' |
+| `cov_snp_abcb1_rs1045642_emax_BIS` | 0.148 | Poster 'Covariates on BIS' |
 | `lec50_BIS`          | 0.0785 ng/mL | Poster 'BIS' table |
-| `e_page_ec50_BIS`    | 2.71 | Poster 'Covariates on BIS' |
+| `cov_page_ec50_BIS`    | 2.71 | Poster 'Covariates on BIS' |
 | `limax_BIS` / `lic50_BIS` | 46.9 / 4.84e-7 ng/mL | Poster 'BIS' table |
 | `hill` (gamma)       | 1 FIX | Poster 'COMFORT-B' / 'BIS' tables |
 | `ktol` (kt0)         | 1e-8 1/h | Poster 'COMFORT-B' / 'BIS' tables |

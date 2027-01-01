@@ -104,8 +104,8 @@ Chupradit_2022_lopinavir_ritonavir <- function() {
     # Allometric exponents: not printed in the abstract; theory-based values
     # assumed (abstract: 'Bodyweight influenced LPV and RTV clearance (CL/F)
     # and apparent volume of distribution (V/F) using allometric scaling').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F of LPV and RTV (unitless)") # assumed theory-based value; not printed in the PAGE 30 abstract
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F of LPV and RTV (unitless)") # assumed theory-based value; not printed in the PAGE 30 abstract
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F of LPV and RTV (unitless)") # assumed theory-based value; not printed in the PAGE 30 abstract
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F of LPV and RTV (unitless)") # assumed theory-based value; not printed in the PAGE 30 abstract
 
     # RTV inhibition of LPV CL/F: 'The dynamic influence of RTV
     # concentrations on LPV CL/F was modeled using an Emax model as direct
@@ -130,8 +130,8 @@ Chupradit_2022_lopinavir_ritonavir <- function() {
 
   model({
     # Ritonavir, computed first so its concentration can drive LPV CL/F
-    cl_rtv <- exp(lcl_rtv + etalcl_rtv) * (WT / 13.6)^e_wt_cl
-    vc_rtv <- exp(lvc_rtv + etalvc_rtv) * (WT / 13.6)^e_wt_vc
+    cl_rtv <- exp(lcl_rtv + etalcl_rtv) * (WT / 13.6)^cov_wt_cl
+    vc_rtv <- exp(lvc_rtv + etalvc_rtv) * (WT / 13.6)^cov_wt_vc
     ka_rtv <- exp(lka_rtv)
     tlag_rtv <- exp(ltlag_rtv)
 
@@ -143,8 +143,8 @@ Chupradit_2022_lopinavir_ritonavir <- function() {
     inhib <- imax_cl * crtv / (ic50_cl + crtv)
 
     # Lopinavir
-    cl <- exp(lcl + etalcl) * (WT / 13.6)^e_wt_cl * (1 - inhib)
-    vc <- exp(lvc + etalvc) * (WT / 13.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 13.6)^cov_wt_cl * (1 - inhib)
+    vc <- exp(lvc + etalvc) * (WT / 13.6)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

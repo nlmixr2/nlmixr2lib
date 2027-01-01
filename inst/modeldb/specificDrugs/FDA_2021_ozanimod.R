@@ -103,7 +103,7 @@ FDA_2021_ozanimod <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Exponential covariate effect exp(e_sexf_ka * SEXF) on KA.",
+      notes = "Exponential covariate effect exp(cov_sexf_ka * SEXF) on KA.",
       source_name = "Sex (female)"
     ),
     DIS_HEALTHY = list(
@@ -203,22 +203,22 @@ FDA_2021_ozanimod <- function() {
     ld1 <- log(6.74);   label("Zero-order input duration into depot (h)")             # FDA S-001 Table 66 (p. 146) 'D1 [h]' = 6.74 (RSE 0.0237%)
 
     # ---- Covariate effects on CL/F ----
-    e_wt_cl          <-  0.523;  label("Power exponent of body weight on CL/F (unitless)")          # FDA S-001 Table 66 (p. 146) 'Body weight on CL/F' = 0.523 (RSE 4.74%)
-    e_age_cl         <- -0.144;  label("Power exponent of age on CL/F (unitless)")                  # FDA S-001 Table 66 (p. 146) 'Age on CL/F' = -0.144 (RSE 14.5%)
-    e_crcl_cl        <-  0.126;  label("Power exponent of MDRD eGFR on CL/F (unitless)")            # FDA S-001 Table 66 (p. 146) 'eGFR on CL/F' = 0.126 (RSE 22%)
-    e_tbili_cl       <-  0.0538; label("Power exponent of total bilirubin on CL/F (unitless)")      # FDA S-001 Table 66 (p. 146) 'Bilirubin on CL/F' = 0.0538 (RSE 21.3%)
-    e_dis_healthy_cl <-  0.0590; label("Log-scale effect of healthy status on CL/F vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on CL/F (healthy)' = 0.0590 (RSE 32.9%)
-    e_dis_rms_cl     <- -0.0834; label("Log-scale effect of RMS status on CL/F vs UC (unitless)")   # FDA S-001 Table 66 (p. 146) 'Disease type on CL/F (RMS)' = -0.0834 (RSE 16.5%)
+    cov_wt_cl          <-  0.523;  label("Power exponent of body weight on CL/F (unitless)")          # FDA S-001 Table 66 (p. 146) 'Body weight on CL/F' = 0.523 (RSE 4.74%)
+    cov_age_cl         <- -0.144;  label("Power exponent of age on CL/F (unitless)")                  # FDA S-001 Table 66 (p. 146) 'Age on CL/F' = -0.144 (RSE 14.5%)
+    cov_crcl_cl        <-  0.126;  label("Power exponent of MDRD eGFR on CL/F (unitless)")            # FDA S-001 Table 66 (p. 146) 'eGFR on CL/F' = 0.126 (RSE 22%)
+    cov_tbili_cl       <-  0.0538; label("Power exponent of total bilirubin on CL/F (unitless)")      # FDA S-001 Table 66 (p. 146) 'Bilirubin on CL/F' = 0.0538 (RSE 21.3%)
+    cov_dis_healthy_cl <-  0.0590; label("Log-scale effect of healthy status on CL/F vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on CL/F (healthy)' = 0.0590 (RSE 32.9%)
+    cov_dis_rms_cl     <- -0.0834; label("Log-scale effect of RMS status on CL/F vs UC (unitless)")   # FDA S-001 Table 66 (p. 146) 'Disease type on CL/F (RMS)' = -0.0834 (RSE 16.5%)
 
     # ---- Covariate effects on VC/F ----
-    e_dis_healthy_vc <- -0.0140; label("Log-scale effect of healthy status on VC/F vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on VC/F (healthy)' = -0.0140 (RSE 689%)
-    e_dis_rms_vc     <- -0.923;  label("Log-scale effect of RMS status on VC/F vs UC (unitless)")     # FDA S-001 Table 66 (p. 146) 'Disease type on VC/F (RMS)' = -0.923 (RSE 9.84%)
+    cov_dis_healthy_vc <- -0.0140; label("Log-scale effect of healthy status on VC/F vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on VC/F (healthy)' = -0.0140 (RSE 689%)
+    cov_dis_rms_vc     <- -0.923;  label("Log-scale effect of RMS status on VC/F vs UC (unitless)")     # FDA S-001 Table 66 (p. 146) 'Disease type on VC/F (RMS)' = -0.923 (RSE 9.84%)
 
     # ---- Covariate effects on KA ----
-    e_wt_ka          <- -0.353;  label("Power exponent of body weight on KA (unitless)")            # FDA S-001 Table 66 (p. 146) 'Body weight on KA' = -0.353 (RSE 10.2%)
-    e_sexf_ka        <-  0.0861; label("Log-scale effect of female sex on KA (unitless)")           # FDA S-001 Table 66 (p. 146) 'Sex on KA (female)' = 0.0861 (RSE 18.3%)
-    e_dis_healthy_ka <- -0.0981; label("Log-scale effect of healthy status on KA vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on KA (healthy)' = -0.0981 (RSE 20.1%)
-    e_dis_rms_ka     <- -0.175;  label("Log-scale effect of RMS status on KA vs UC (unitless)")     # FDA S-001 Table 66 (p. 146) 'Disease type on KA (RMS)' = -0.175 (RSE 10.6%)
+    cov_wt_ka          <- -0.353;  label("Power exponent of body weight on KA (unitless)")            # FDA S-001 Table 66 (p. 146) 'Body weight on KA' = -0.353 (RSE 10.2%)
+    cov_sexf_ka        <-  0.0861; label("Log-scale effect of female sex on KA (unitless)")           # FDA S-001 Table 66 (p. 146) 'Sex on KA (female)' = 0.0861 (RSE 18.3%)
+    cov_dis_healthy_ka <- -0.0981; label("Log-scale effect of healthy status on KA vs UC (unitless)") # FDA S-001 Table 66 (p. 146) 'Disease type on KA (healthy)' = -0.0981 (RSE 20.1%)
+    cov_dis_rms_ka     <- -0.175;  label("Log-scale effect of RMS status on KA vs UC (unitless)")     # FDA S-001 Table 66 (p. 146) 'Disease type on KA (RMS)' = -0.175 (RSE 10.6%)
 
     # ---- Inter-individual variability (diagonal variances) ----
     etalka ~ 0.0286 # FDA S-001 Table 66 (p. 146) 'Variance for KA' = 0.0286 (RSE 8.7%)
@@ -233,18 +233,18 @@ FDA_2021_ozanimod <- function() {
 
   model({
     # 1. Individual PK parameters
-    cl <- exp(lcl + etalcl + e_dis_healthy_cl * DIS_HEALTHY + e_dis_rms_cl * DIS_RMS) *
-      (WT / 70)^e_wt_cl *
-      (AGE / 36)^e_age_cl *
-      (CRCL / 99.9)^e_crcl_cl *
-      (TBILI / 7)^e_tbili_cl
+    cl <- exp(lcl + etalcl + cov_dis_healthy_cl * DIS_HEALTHY + cov_dis_rms_cl * DIS_RMS) *
+      (WT / 70)^cov_wt_cl *
+      (AGE / 36)^cov_age_cl *
+      (CRCL / 99.9)^cov_crcl_cl *
+      (TBILI / 7)^cov_tbili_cl
 
-    vc <- exp(lvc + etalvc + e_dis_healthy_vc * DIS_HEALTHY + e_dis_rms_vc * DIS_RMS)
+    vc <- exp(lvc + etalvc + cov_dis_healthy_vc * DIS_HEALTHY + cov_dis_rms_vc * DIS_RMS)
     vp <- exp(lvp)
     q  <- exp(lq)
 
-    ka <- exp(lka + etalka + e_sexf_ka * SEXF + e_dis_healthy_ka * DIS_HEALTHY + e_dis_rms_ka * DIS_RMS) *
-      (WT / 70)^e_wt_ka
+    ka <- exp(lka + etalka + cov_sexf_ka * SEXF + cov_dis_healthy_ka * DIS_HEALTHY + cov_dis_rms_ka * DIS_RMS) *
+      (WT / 70)^cov_wt_ka
 
     d1 <- exp(ld1 + etald1)
 

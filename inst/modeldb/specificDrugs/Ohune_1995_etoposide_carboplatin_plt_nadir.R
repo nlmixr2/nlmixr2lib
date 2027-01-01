@@ -74,9 +74,9 @@ Ohune_1995_etoposide_carboplatin_plt_nadir <- function() {
     # PLT_BASE is converted from 10^9/L to x10^4/uL in model().
     lnadir_platelet_count_ref <- -1.137
     label("ln platelet nadir intercept; ln(x10^4/uL) (unitless)") # Pharmacodynamics: ln Pltnadir intercept -1.137
-    e_pltbase_lnadir_platelet_count <- 1.428
+    cov_pltbase_lnadir_platelet_count <- 1.428
     label("Effect of ln pretreatment platelet count on the ln platelet nadir (unitless)") # Pharmacodynamics: 1.428*ln(Pre Plt)
-    e_ptfree6_lnadir_platelet_count <- -0.45
+    cov_ptfree6_lnadir_platelet_count <- -0.45
     label("Effect of free-platinum C6 on the ln platelet nadir; per ug/mL (unitless)") # Pharmacodynamics: -0.45*[CBDCA C6]
 
     # No residual SD is reported. The proportional SD below is the model's
@@ -91,8 +91,8 @@ Ohune_1995_etoposide_carboplatin_plt_nadir <- function() {
     prePlt_1e4 <- PLT_BASE / 10
     lnadir_platelet_count <-
       lnadir_platelet_count_ref +
-      e_pltbase_lnadir_platelet_count * log(prePlt_1e4) +
-      e_ptfree6_lnadir_platelet_count * CONC_PLATINUM_FREE_6H
+      cov_pltbase_lnadir_platelet_count * log(prePlt_1e4) +
+      cov_ptfree6_lnadir_platelet_count * CONC_PLATINUM_FREE_6H
     nadir_platelet_count <- exp(lnadir_platelet_count)
     nadir_platelet_count ~ prop(propSd_nadir_platelet_count)
   })

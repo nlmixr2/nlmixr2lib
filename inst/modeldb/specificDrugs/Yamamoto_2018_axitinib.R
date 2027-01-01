@@ -15,14 +15,14 @@ Yamamoto_2018_axitinib <- function() {
   paper_specific_parameters <- c(
     "lauc_dose",
     "auc_dose",
-    "e_snp_ugt1a7_rs17868323_het_auc_dose",
-    "e_snp_ugt1a9_rs3832043_hom_auc_dose",
-    "e_snp_abcg2_rs2231142_hom_auc_dose",
-    "e_snp_abcb1_rs2032582_het_auc_dose",
-    "e_snp_abcb1_rs1045642_hom_auc_dose",
-    "e_snp_or2b11_rs35305980_het_auc_dose",
-    "e_snp_or2b11_rs35305980_hom_auc_dose",
-    "e_dose_axitinib_mgd_auc_dose"
+    "cov_snp_ugt1a7_rs17868323_het_auc_dose",
+    "cov_snp_ugt1a9_rs3832043_hom_auc_dose",
+    "cov_snp_abcg2_rs2231142_hom_auc_dose",
+    "cov_snp_abcb1_rs2032582_het_auc_dose",
+    "cov_snp_abcb1_rs1045642_hom_auc_dose",
+    "cov_snp_or2b11_rs35305980_het_auc_dose",
+    "cov_snp_or2b11_rs35305980_hom_auc_dose",
+    "cov_dose_axitinib_mgd_auc_dose"
   )
   units <- list(
     time = "n/a (static exposure-prediction model; no time dimension, AUC is the 0-12 h integral at steady state)",
@@ -115,28 +115,28 @@ Yamamoto_2018_axitinib <- function() {
   ini({
     lauc_dose <- 4.132; label("Intercept b0 of the dose-normalised AUC0-12 predictor, on the log scale; exp(b0) has units ((ng*h/mL)/(mg/day))") # Figure 2B, '(Intercept)' = 4.132
 
-    e_snp_ugt1a7_rs17868323_het_auc_dose <- -0.191; label("Log-AUC/dose shift, UGT1A7 rs17868323 heterozygote (unitless)") # Figure 2B, UGT1A7 rs17868323 'Hetero' = -0.191
-    e_snp_ugt1a9_rs3832043_hom_auc_dose <- 0.364; label("Log-AUC/dose shift, UGT1A9*1b rs3832043 homozygous variant (unitless)") # Figure 2B, UGT1A9*1b rs3832043 'Variant' = 0.364
-    e_snp_abcg2_rs2231142_hom_auc_dose <- 1.081; label("Log-AUC/dose shift, ABCG2 rs2231142 homozygous variant (unitless)") # Figure 2B, ABCG2 rs2231142 'Variant' = 1.081
-    e_snp_abcb1_rs2032582_het_auc_dose <- 0.686; label("Log-AUC/dose shift, ABCB1 rs2032582 heterozygote (unitless)") # Figure 2B, ABCB1 rs2032582 'Hetero' = 0.686
-    e_snp_abcb1_rs1045642_hom_auc_dose <- 0.677; label("Log-AUC/dose shift, ABCB1 rs1045642 homozygous variant (unitless)") # Figure 2B, ABCB1 rs1045642 'Variant' = 0.677
-    e_snp_or2b11_rs35305980_het_auc_dose <- -1.379; label("Log-AUC/dose shift, OR2B11 rs35305980 heterozygote (unitless)") # Figure 2B, OR2B11 rs35305980 'Hetero' = -1.379
-    e_snp_or2b11_rs35305980_hom_auc_dose <- -1.547; label("Log-AUC/dose shift, OR2B11 rs35305980 homozygous variant (unitless)") # Figure 2B, OR2B11 rs35305980 'Variant' = -1.547
-    e_dose_axitinib_mgd_auc_dose <- -0.141; label("Log-AUC/dose change per mg/day of daily dose (day/mg)") # Figure 2B, 'Dosage' = -0.141
+    cov_snp_ugt1a7_rs17868323_het_auc_dose <- -0.191; label("Log-AUC/dose shift, UGT1A7 rs17868323 heterozygote (unitless)") # Figure 2B, UGT1A7 rs17868323 'Hetero' = -0.191
+    cov_snp_ugt1a9_rs3832043_hom_auc_dose <- 0.364; label("Log-AUC/dose shift, UGT1A9*1b rs3832043 homozygous variant (unitless)") # Figure 2B, UGT1A9*1b rs3832043 'Variant' = 0.364
+    cov_snp_abcg2_rs2231142_hom_auc_dose <- 1.081; label("Log-AUC/dose shift, ABCG2 rs2231142 homozygous variant (unitless)") # Figure 2B, ABCG2 rs2231142 'Variant' = 1.081
+    cov_snp_abcb1_rs2032582_het_auc_dose <- 0.686; label("Log-AUC/dose shift, ABCB1 rs2032582 heterozygote (unitless)") # Figure 2B, ABCB1 rs2032582 'Hetero' = 0.686
+    cov_snp_abcb1_rs1045642_hom_auc_dose <- 0.677; label("Log-AUC/dose shift, ABCB1 rs1045642 homozygous variant (unitless)") # Figure 2B, ABCB1 rs1045642 'Variant' = 0.677
+    cov_snp_or2b11_rs35305980_het_auc_dose <- -1.379; label("Log-AUC/dose shift, OR2B11 rs35305980 heterozygote (unitless)") # Figure 2B, OR2B11 rs35305980 'Hetero' = -1.379
+    cov_snp_or2b11_rs35305980_hom_auc_dose <- -1.547; label("Log-AUC/dose shift, OR2B11 rs35305980 homozygous variant (unitless)") # Figure 2B, OR2B11 rs35305980 'Variant' = -1.547
+    cov_dose_axitinib_mgd_auc_dose <- -0.141; label("Log-AUC/dose change per mg/day of daily dose (day/mg)") # Figure 2B, 'Dosage' = -0.141
   })
   model({
     # Methods, 'Pharmacogenetics-based AUC model': y = exp(sum_i b_i x_i + b0),
     # y = AUC/dose with the dose in mg/day; genotypes as two indicators each.
     auc_dose <- exp(
       lauc_dose +
-        e_snp_ugt1a7_rs17868323_het_auc_dose * SNP_UGT1A7_RS17868323_HET +
-        e_snp_ugt1a9_rs3832043_hom_auc_dose * SNP_UGT1A9_RS3832043_HOM +
-        e_snp_abcg2_rs2231142_hom_auc_dose * SNP_ABCG2_RS2231142_HOM +
-        e_snp_abcb1_rs2032582_het_auc_dose * SNP_ABCB1_RS2032582_HET +
-        e_snp_abcb1_rs1045642_hom_auc_dose * SNP_ABCB1_RS1045642_HOM +
-        e_snp_or2b11_rs35305980_het_auc_dose * SNP_OR2B11_RS35305980_HET +
-        e_snp_or2b11_rs35305980_hom_auc_dose * SNP_OR2B11_RS35305980_HOM +
-        e_dose_axitinib_mgd_auc_dose * DOSE_AXITINIB_MGD
+        cov_snp_ugt1a7_rs17868323_het_auc_dose * SNP_UGT1A7_RS17868323_HET +
+        cov_snp_ugt1a9_rs3832043_hom_auc_dose * SNP_UGT1A9_RS3832043_HOM +
+        cov_snp_abcg2_rs2231142_hom_auc_dose * SNP_ABCG2_RS2231142_HOM +
+        cov_snp_abcb1_rs2032582_het_auc_dose * SNP_ABCB1_RS2032582_HET +
+        cov_snp_abcb1_rs1045642_hom_auc_dose * SNP_ABCB1_RS1045642_HOM +
+        cov_snp_or2b11_rs35305980_het_auc_dose * SNP_OR2B11_RS35305980_HET +
+        cov_snp_or2b11_rs35305980_hom_auc_dose * SNP_OR2B11_RS35305980_HOM +
+        cov_dose_axitinib_mgd_auc_dose * DOSE_AXITINIB_MGD
     )
     AUC <- DOSE_AXITINIB_MGD * auc_dose
   })

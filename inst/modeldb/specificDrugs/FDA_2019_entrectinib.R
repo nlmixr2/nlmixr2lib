@@ -73,7 +73,7 @@ FDA_2019_entrectinib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL/F as power function (HGB / 12.3)^e_hgb_cl. Baseline",
+        "Enters CL/F as power function (HGB / 12.3)^cov_hgb_cl. Baseline",
         "hemoglobin is omitted from Table 77 and its centering value is",
         "not printed in the review; 12.3 g/dL is back-solved from Figure 32",
         "(p. 270: 5th percentile 9.4 g/dL and 95th percentile 15.2 g/dL)."
@@ -88,7 +88,7 @@ FDA_2019_entrectinib <- function() {
       notes = paste(
         "Cohort median 55 years (range 4-86 years, Table 77 p. 265;",
         "5th-95th percentiles 23-75 years, Figure 32 p. 270). Enters CL/F",
-        "as power function (AGE / 55)^e_age_cl (verified against Figure 32)."
+        "as power function (AGE / 55)^cov_age_cl (verified against Figure 32)."
       ),
       source_name = "AGE"
     ),
@@ -98,7 +98,7 @@ FDA_2019_entrectinib <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Enters CL/F exponentially as exp(e_sexf_cl * SEXF). Direction",
+        "Enters CL/F exponentially as exp(cov_sexf_cl * SEXF). Direction",
         "(female vs male) confirmed by Figure 32 (p. 270: 'Female vs Male'",
         "ratio ~0.92, matching exp(-0.0815) = 0.922)."
       ),
@@ -112,7 +112,7 @@ FDA_2019_entrectinib <- function() {
       notes = paste(
         "Total bilirubin <= 1.5x ULN / NCI ODWG mild hepatic impairment",
         "(N = 41 vs N = 234 normal, Table 77 p. 265 and Section 6.3.1",
-        "p. 121). Enters CL/F exponentially as exp(e_hepimp_mild_cl *",
+        "p. 121). Enters CL/F exponentially as exp(cov_hepimp_mild_cl *",
         "HEPIMP_MILD); confirmed by Figure 32 ('Mild HI vs Normal')."
       ),
       source_name = "CLHEP1"
@@ -139,7 +139,7 @@ FDA_2019_entrectinib <- function() {
       notes = paste(
         "Cockcroft-Gault CrCL 60-89 mL/min (N = 93 vs N = 156 normal,",
         "Table 77 p. 265 and p. 121). Enters CL/F exponentially as",
-        "exp(e_renalimp_mild_cl * RENALIMP_MILD); confirmed by Figure 32",
+        "exp(cov_renalimp_mild_cl * RENALIMP_MILD); confirmed by Figure 32",
         "('Mild RI vs Normal')."
       ),
       source_name = "CLREN1"
@@ -152,7 +152,7 @@ FDA_2019_entrectinib <- function() {
       notes = paste(
         "Cockcroft-Gault CrCL 30-59 mL/min (N = 26 vs N = 156 normal,",
         "Table 77 p. 265 and p. 121). Enters CL/F exponentially as",
-        "exp(e_renalimp_mod_cl * RENALIMP_MOD); confirmed by Figure 32",
+        "exp(cov_renalimp_mod_cl * RENALIMP_MOD); confirmed by Figure 32",
         "('Moderate RI vs Normal')."
       ),
       source_name = "CLREN2"
@@ -163,7 +163,7 @@ FDA_2019_entrectinib <- function() {
       type = "binary",
       reference_category = "0 (no concomitant moderate CYP3A inhibitor)",
       notes = paste(
-        "Enters CL/F exponentially as exp(e_conmed_cyp3a4_inh_mod_cl *",
+        "Enters CL/F exponentially as exp(cov_conmed_cyp3a4_inh_mod_cl *",
         "CONMED_CYP3A4_INH_MOD); confirmed by Figure 32 ('CYP3A moderate",
         "inhibitor administered')."
       ),
@@ -178,7 +178,7 @@ FDA_2019_entrectinib <- function() {
         "Pooled gastric pH modifiers (acid-reducing agents such as PPIs,",
         "H2RAs, and/or antacids; Figure 32 p. 270 'PH modifier",
         "administered', p. 269 'pH modifiers'). Enters CL/F exponentially",
-        "as exp(e_conmed_ara_cl * CONMED_ARA)."
+        "as exp(cov_conmed_ara_cl * CONMED_ARA)."
       ),
       source_name = "CLPH"
     ),
@@ -189,7 +189,7 @@ FDA_2019_entrectinib <- function() {
       reference_category = "0 (White / non-Asian reference)",
       notes = paste(
         "N = 78 Asian vs N = 166 White (Table 77 p. 265). Enters CL/F",
-        "exponentially as exp(e_race_asian_cl * RACE_ASIAN); confirmed by",
+        "exponentially as exp(cov_race_asian_cl * RACE_ASIAN); confirmed by",
         "Figure 32 ('Aisan [sic] vs White')."
       ),
       source_name = "CLASIA"
@@ -201,7 +201,7 @@ FDA_2019_entrectinib <- function() {
       reference_category = "0 (White / non-Black reference)",
       notes = paste(
         "N = 14 Black vs N = 166 White (Table 77 p. 265). Enters CL/F",
-        "exponentially as exp(e_race_black_cl * RACE_BLACK); confirmed by",
+        "exponentially as exp(cov_race_black_cl * RACE_BLACK); confirmed by",
         "p. 269 prose ('28% (90% CI: 10%, 42%) lower than the white",
         "patients', matching 1 - exp(-0.329) = 28.0%) and Figure 32."
       ),
@@ -215,7 +215,7 @@ FDA_2019_entrectinib <- function() {
       notes = paste(
         "Reported as ethnicity in Table 77 (p. 265: Hispanic or Latino",
         "N = 9, Not Hispanic or Latino N = 245, Missing N = 22). Enters",
-        "CL/F exponentially as exp(e_race_hispanic_cl * RACE_HISPANIC);",
+        "CL/F exponentially as exp(cov_race_hispanic_cl * RACE_HISPANIC);",
         "confirmed by Figure 32 ('Hispanic vs Non Hispanic')."
       ),
       source_name = "CLHISPANIC"
@@ -291,32 +291,32 @@ FDA_2019_entrectinib <- function() {
     ld1     <- log(1.83);     label("Zero-order absorption duration D1 into depot (h)")                                       # Table 78 (p. 266) 'D1' = 1.83 (bootstrap median 2.05, CV 11.6%, CI 1.69-2.45)
 
     # Pediatric F1 formulation relative bioavailability multiplier
-    e_form_entrectinib_f1_ped_fdepot <- 0.912; label("Relative bioavailability multiplier for F1 formulation in pediatric patients (fraction)") # Table 78 (p. 266) 'F1 formulation on F1 in pediatrics' = 0.912 (bootstrap median 0.912, CV 4.7%, CI 0.844-0.983)
+    cov_form_entrectinib_f1_ped_fdepot <- 0.912; label("Relative bioavailability multiplier for F1 formulation in pediatric patients (fraction)") # Table 78 (p. 266) 'F1 formulation on F1 in pediatrics' = 0.912 (bootstrap median 0.912, CV 4.7%, CI 0.844-0.983)
 
     # ------------------------------------------------------------------
     # Continuous covariate power exponents (Table 78, pp. 266-267).
     # Verified against Figure 32 forest plot (p. 270).
     # ------------------------------------------------------------------
-    e_wt_cl  <- 0.348;   label("Power exponent of body weight (WT/70 kg) on CL/F (unitless)")          # Table 78 (p. 266) 'M his' (typographical label for CLWEIGHT; p. 266 prose states 'estimated power coefficient of weight on CL were 0.348') = 0.348 (bootstrap median 0.349, CV 32.0%, CI 0.167-0.538)
-    e_hgb_cl <- 0.162;   label("Power exponent of hemoglobin (HGB/12.3 g/dL) on CL/F (unitless)")      # Table 78 (p. 266) 'CLHEMO' = 0.162 (bootstrap median 0.186, CV 87.6%, CI -0.0642 to 0.471); centering 12.3 g/dL back-solved from Figure 32 (p. 270)
-    e_age_cl <- -0.0867; label("Power exponent of age (AGE/55 years) on CL/F (unitless)")              # Table 78 (p. 267) 'CLAGE' = -0.0867 (bootstrap median -0.0885, CV -72.9%, CI -0.195 to 0.0165)
-    e_wt_vc  <- 0.714;   label("Power exponent of body weight (WT/70 kg) on V/F (unitless)")           # Table 78 (p. 267) 'VWEIGHT' = 0.714 (bootstrap median 0.721, CV 12.4%, CI 0.56-0.859)
+    cov_wt_cl  <- 0.348;   label("Power exponent of body weight (WT/70 kg) on CL/F (unitless)")          # Table 78 (p. 266) 'M his' (typographical label for CLWEIGHT; p. 266 prose states 'estimated power coefficient of weight on CL were 0.348') = 0.348 (bootstrap median 0.349, CV 32.0%, CI 0.167-0.538)
+    cov_hgb_cl <- 0.162;   label("Power exponent of hemoglobin (HGB/12.3 g/dL) on CL/F (unitless)")      # Table 78 (p. 266) 'CLHEMO' = 0.162 (bootstrap median 0.186, CV 87.6%, CI -0.0642 to 0.471); centering 12.3 g/dL back-solved from Figure 32 (p. 270)
+    cov_age_cl <- -0.0867; label("Power exponent of age (AGE/55 years) on CL/F (unitless)")              # Table 78 (p. 267) 'CLAGE' = -0.0867 (bootstrap median -0.0885, CV -72.9%, CI -0.195 to 0.0165)
+    cov_wt_vc  <- 0.714;   label("Power exponent of body weight (WT/70 kg) on V/F (unitless)")           # Table 78 (p. 267) 'VWEIGHT' = 0.714 (bootstrap median 0.721, CV 12.4%, CI 0.56-0.859)
 
     # ------------------------------------------------------------------
     # Categorical covariate log-multipliers on CL/F (Table 78, p. 267).
     # Exponential form exp(e * IND) confirmed by p. 269 prose and
     # Figure 32 (p. 270).
     # ------------------------------------------------------------------
-    e_hepimp_mild_cl           <- 0.0181;  label("Log-multiplier of mild hepatic impairment on CL/F (unitless)")                  # Table 78 (p. 267) 'CLHEP1' = 0.0181 (bootstrap median 0.0221, CV 308.4%, CI -0.0921 to 0.146)
-    e_hepimp_sev_cl            <- 0.61;    label("Log-multiplier of severe hepatic impairment on CL/F (unitless)")                # Table 78 (p. 267) 'CLHEP2' = 0.61 (bootstrap median 0.61, CV 14.0%, CI 0.483-0.785; N = 1 severe HI, N = 0 moderate HI in Table 77)
-    e_renalimp_mild_cl         <- -0.0255; label("Log-multiplier of mild renal impairment on CL/F (unitless)")                    # Table 78 (p. 267) 'CLREN1' = -0.0255 (bootstrap median -0.026, CV -201.7%, CI -0.114 to 0.0634)
-    e_sexf_cl                  <- -0.0917; label("Log-multiplier of female sex vs male on CL/F (unitless)")                       # Table 78 (p. 267) 'CLSEX' = -0.0917 (bootstrap median -0.0815, CV -61.2%, CI -0.164 to 0.00122)
-    e_conmed_cyp3a4_inh_mod_cl <- -0.168;  label("Log-multiplier of concomitant moderate CYP3A inhibitor on CL/F (unitless)")     # Table 78 (p. 267) 'CLINHIBIT' = -0.168 (bootstrap median -0.167, CV -41.7%, CI -0.248 to -0.0431)
-    e_conmed_ara_cl            <- -0.0365; label("Log-multiplier of concomitant gastric acid-reducing agent on CL/F (unitless)")  # Table 78 (p. 267) 'CLPH' = -0.0365 (bootstrap median -0.0352, CV -111.6%, CI -0.101 to 0.0275)
-    e_race_asian_cl            <- 0.0206;  label("Log-multiplier of Asian race vs White on CL/F (unitless)")                      # Table 78 (p. 267) 'CLASIA' = 0.0206 (bootstrap median 0.0155, CV 341.8%, CI -0.0698 to 0.0991)
-    e_race_black_cl            <- -0.323;  label("Log-multiplier of Black race vs White on CL/F (unitless)")                      # Table 78 (p. 267) 'CLBLACK' = -0.323 (bootstrap median -0.329, CV -38.6%, CI -0.544 to -0.105)
-    e_race_hispanic_cl         <- 0.177;   label("Log-multiplier of Hispanic ethnicity vs non-Hispanic on CL/F (unitless)")       # Table 78 (p. 267) 'CLHISPANIC' = 0.177 (bootstrap median 0.186, CV 96.9%, CI -0.0866 to 0.454)
-    e_renalimp_mod_cl          <- 0.0329;  label("Log-multiplier of moderate renal impairment on CL/F (unitless)")                # Table 78 (p. 267) 'CLREN2' = 0.0329 (bootstrap median 0.0277, CV 297.6%, CI -0.114 to 0.175)
+    cov_hepimp_mild_cl           <- 0.0181;  label("Log-multiplier of mild hepatic impairment on CL/F (unitless)")                  # Table 78 (p. 267) 'CLHEP1' = 0.0181 (bootstrap median 0.0221, CV 308.4%, CI -0.0921 to 0.146)
+    cov_hepimp_sev_cl            <- 0.61;    label("Log-multiplier of severe hepatic impairment on CL/F (unitless)")                # Table 78 (p. 267) 'CLHEP2' = 0.61 (bootstrap median 0.61, CV 14.0%, CI 0.483-0.785; N = 1 severe HI, N = 0 moderate HI in Table 77)
+    cov_renalimp_mild_cl         <- -0.0255; label("Log-multiplier of mild renal impairment on CL/F (unitless)")                    # Table 78 (p. 267) 'CLREN1' = -0.0255 (bootstrap median -0.026, CV -201.7%, CI -0.114 to 0.0634)
+    cov_sexf_cl                  <- -0.0917; label("Log-multiplier of female sex vs male on CL/F (unitless)")                       # Table 78 (p. 267) 'CLSEX' = -0.0917 (bootstrap median -0.0815, CV -61.2%, CI -0.164 to 0.00122)
+    cov_conmed_cyp3a4_inh_mod_cl <- -0.168;  label("Log-multiplier of concomitant moderate CYP3A inhibitor on CL/F (unitless)")     # Table 78 (p. 267) 'CLINHIBIT' = -0.168 (bootstrap median -0.167, CV -41.7%, CI -0.248 to -0.0431)
+    cov_conmed_ara_cl            <- -0.0365; label("Log-multiplier of concomitant gastric acid-reducing agent on CL/F (unitless)")  # Table 78 (p. 267) 'CLPH' = -0.0365 (bootstrap median -0.0352, CV -111.6%, CI -0.101 to 0.0275)
+    cov_race_asian_cl            <- 0.0206;  label("Log-multiplier of Asian race vs White on CL/F (unitless)")                      # Table 78 (p. 267) 'CLASIA' = 0.0206 (bootstrap median 0.0155, CV 341.8%, CI -0.0698 to 0.0991)
+    cov_race_black_cl            <- -0.323;  label("Log-multiplier of Black race vs White on CL/F (unitless)")                      # Table 78 (p. 267) 'CLBLACK' = -0.323 (bootstrap median -0.329, CV -38.6%, CI -0.544 to -0.105)
+    cov_race_hispanic_cl         <- 0.177;   label("Log-multiplier of Hispanic ethnicity vs non-Hispanic on CL/F (unitless)")       # Table 78 (p. 267) 'CLHISPANIC' = 0.177 (bootstrap median 0.186, CV 96.9%, CI -0.0866 to 0.454)
+    cov_renalimp_mod_cl          <- 0.0329;  label("Log-multiplier of moderate renal impairment on CL/F (unitless)")                # Table 78 (p. 267) 'CLREN2' = 0.0329 (bootstrap median 0.0277, CV 297.6%, CI -0.114 to 0.175)
 
     # ------------------------------------------------------------------
     # Inter-individual variability variances (omega^2; Table 78, p. 267).
@@ -337,29 +337,29 @@ FDA_2019_entrectinib <- function() {
 
   model({
     # 1. Derived covariate multipliers on CL/F
-    cl_cov_cont <- (WT / 70)^e_wt_cl *
-      (HGB / 12.3)^e_hgb_cl *
-      (AGE / 55)^e_age_cl
+    cl_cov_cont <- (WT / 70)^cov_wt_cl *
+      (HGB / 12.3)^cov_hgb_cl *
+      (AGE / 55)^cov_age_cl
 
     cl_cov_cat <- exp(
-      e_hepimp_mild_cl * HEPIMP_MILD +
-        e_hepimp_sev_cl * HEPIMP_SEV +
-        e_renalimp_mild_cl * RENALIMP_MILD +
-        e_renalimp_mod_cl * RENALIMP_MOD +
-        e_sexf_cl * SEXF +
-        e_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD +
-        e_conmed_ara_cl * CONMED_ARA +
-        e_race_asian_cl * RACE_ASIAN +
-        e_race_black_cl * RACE_BLACK +
-        e_race_hispanic_cl * RACE_HISPANIC
+      cov_hepimp_mild_cl * HEPIMP_MILD +
+        cov_hepimp_sev_cl * HEPIMP_SEV +
+        cov_renalimp_mild_cl * RENALIMP_MILD +
+        cov_renalimp_mod_cl * RENALIMP_MOD +
+        cov_sexf_cl * SEXF +
+        cov_conmed_cyp3a4_inh_mod_cl * CONMED_CYP3A4_INH_MOD +
+        cov_conmed_ara_cl * CONMED_ARA +
+        cov_race_asian_cl * RACE_ASIAN +
+        cov_race_black_cl * RACE_BLACK +
+        cov_race_hispanic_cl * RACE_HISPANIC
     )
 
     # 2. Individual PK parameters
     cl     <- exp(lcl + etalcl) * cl_cov_cont * cl_cov_cat
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka     <- exp(lka + etalka)
     d1     <- exp(ld1 + etald1)
-    fdepot <- exp(lfdepot + etalfdepot) * e_form_entrectinib_f1_ped_fdepot^FORM_ENTRECTINIB_F1_PED
+    fdepot <- exp(lfdepot + etalfdepot) * cov_form_entrectinib_f1_ped_fdepot^FORM_ENTRECTINIB_F1_PED
 
     # 3. Micro-constant
     kel <- cl / vc

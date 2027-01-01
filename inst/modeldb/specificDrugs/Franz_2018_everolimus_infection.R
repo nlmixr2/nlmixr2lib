@@ -83,13 +83,13 @@ Franz_2018_everolimus_infection <- function() {
     # Only the hazard ratio with its 95% CI is printed; the Abstract states
     # it is per twofold increase in TN-Cmin. The coefficient is the natural
     # log of the printed hazard ratio. NO BASELINE HAZARD IS ENCODED.
-    e_ctrough_haz <- log(1.060); label("Log hazard ratio of a first infection or infestation per twofold increase in TN-Cmin (unitless)") # Results: 'infections and infestations: HR = 1.060, 95% CI = 0.85-1.33'
+    cov_ctrough_haz <- log(1.060); label("Log hazard ratio of a first infection or infestation per twofold increase in TN-Cmin (unitless)") # Results: 'infections and infestations: HR = 1.060, 95% CI = 0.85-1.33'
   })
 
   model({
     # Linear predictor against a reference TN-Cmin of 1 ng/mL;
     # h(t) = h0(t) * hr for an unspecified, age-stratum-specific h0(t).
-    lhr <- e_ctrough_haz * log2(CTROUGH)
+    lhr <- cov_ctrough_haz * log2(CTROUGH)
     hr <- exp(lhr)
   })
 }

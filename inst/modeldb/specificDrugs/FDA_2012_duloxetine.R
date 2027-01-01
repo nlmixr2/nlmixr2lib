@@ -116,11 +116,11 @@ FDA_2012_duloxetine <- function() {
     lvc <- log(1200)
     label("Apparent volume V/F, Caucasian reference (L)") # FDA review p. 8 final-model equation 'V/F = 1200 * ...'; p. 1 '1200 L (%SE= 9%)'
 
-    e_bsa_cl <- 0.786
+    cov_bsa_cl <- 0.786
     label("Exponent of BSA on CL/F, reference 1.55 m^2 (unitless)") # FDA review p. 8 final-model equation '(BSA/1.55)^0.786'
-    e_dose_cl <- -0.216
+    cov_dose_cl <- -0.216
     label("Exponent of daily dose on CL/F, reference 60 mg (unitless)") # FDA review p. 8 final-model equation '(Dose/60)^-0.216'
-    e_race_white_vc <- 0.31
+    cov_race_white_vc <- 0.31
     label("Fractional increase in V/F for non-Caucasian vs Caucasian patients (unitless)") # FDA review p. 8 'V/F = 1200 * (RACE+1.31)', read as a 1.31-fold V/F when non-Caucasian (vignette Errata)
 
     etalcl ~ log(1 + 0.68^2) # FDA review Table 3 (p. 9) 'Interpatient variability on CL/F (%)' = 68 (CV, log-normal)
@@ -132,8 +132,8 @@ FDA_2012_duloxetine <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (BSA / 1.55)^e_bsa_cl * (DOSE / 60)^e_dose_cl
-    vc <- exp(lvc + etalvc) * (1 + e_race_white_vc * (1 - RACE_WHITE))
+    cl <- exp(lcl + etalcl) * (BSA / 1.55)^cov_bsa_cl * (DOSE / 60)^cov_dose_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_race_white_vc * (1 - RACE_WHITE))
 
     kel <- cl / vc
 

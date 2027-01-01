@@ -78,13 +78,13 @@ Lensker_2026_imatinib <- function() {
     # Supplementary Table S2, model a (final model):
     # log(c_trough24) ~ log(dose(t)) + (1 | patient); natural logs, ng/mL and mg/m^2.
     lctrough <- 1.8646; label("Intercept of the natural-log 24 h trough concentration at 1 mg/m^2; exp() gives the trough (ng/mL)") # Table S2 model a 'intercept' 1.8646 (SE 0.9099)
-    e_dose_ctrough <- 0.9111; label("Slope of log trough concentration on log dose per BSA (unitless)") # Table S2 model a 'log(dose)' 0.9111 (SE 0.1614); Results beta = 0.911 (0.595, 1.227)
+    cov_dose_ctrough <- 0.9111; label("Slope of log trough concentration on log dose per BSA (unitless)") # Table S2 model a 'log(dose)' 0.9111 (SE 0.1614); Results beta = 0.911 (0.595, 1.227)
 
     # Trough-correction elimination constant, Eq. 1 (constants from Menon-Andersen 2009).
     lcl <- fixed(log(10.8)); label("Imatinib CL/F at 70 kg used for the correction factor (L/h)") # Eq. 1 numerator 10.8 (BW/70)^0.75
     lvc <- fixed(log(284)); label("Imatinib V/F at 70 kg used for the correction factor (L)") # Eq. 1 denominator 284 (BW/70)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F in the correction factor (unitless)") # Eq. 1 exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V/F in the correction factor (unitless)") # Eq. 1 denominator linear in BW/70
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F in the correction factor (unitless)") # Eq. 1 exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V/F in the correction factor (unitless)") # Eq. 1 denominator linear in BW/70
 
     # The 'patients' and 'residual' rows of Table S2 are standard deviations: with
     # them as SDs, the printed conditional (0.503) and marginal (0.139) R^2 imply a
@@ -95,11 +95,11 @@ Lensker_2026_imatinib <- function() {
 
   model({
     # Natural-log 24 h trough concentration (ng/mL), Table S2 model a.
-    ctrough24 <- exp(lctrough + etalctrough + e_dose_ctrough * log(DOSE_IMATINIB_MGM2))
+    ctrough24 <- exp(lctrough + etalctrough + cov_dose_ctrough * log(DOSE_IMATINIB_MGM2))
 
     # Eq. 1: ke(t) = CL/V, both allometrically scaled on WT/70.
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # Eq. 3 / Figure 2a: c_pred24 = c_meas * corr_factor, so the expected

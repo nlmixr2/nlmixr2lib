@@ -63,7 +63,7 @@ Ye_2022_CC90001_pcjun <- function() {
         "postdose'). Time-varying within a participant: each participant",
         "contributed one baseline biopsy and up to three on-treatment",
         "biopsies (one per dose period). Multiplies the fractional",
-        "post-dose time effect e_on_treatment_e0."
+        "post-dose time effect cov_on_treatment_e0."
       ),
       source_name = "FLAG"
     )
@@ -99,7 +99,7 @@ Ye_2022_CC90001_pcjun <- function() {
     #   OD_ij = (BASE + eta_i) * (1 + POST * FLAG - Emax * AUC0-t / (EC50 + AUC0-t))
     e0 <- 48.8
     label("Typical predose baseline optical density of phosphorylated c-Jun, BASE (unitless)") # not printed; digitised from Figure 4B: lower end of the model-mean step at AUC = 0 (48.78)
-    e_on_treatment_e0 <- 0.105
+    cov_on_treatment_e0 <- 0.105
     label("Fractional post-dose time effect on the baseline, POST (fraction)") # not printed; digitised from Figure 4B: model-mean intercept 53.88 at AUC -> 0+ divided by BASE 48.78, minus 1
     lemax <- log(0.736)
     label("Maximum fractional reduction of the baseline by CC-90001, Emax (fraction)") # Results 'Pharmacodynamics': Emax = 73.6% (SEM 23.7%) reduction
@@ -120,7 +120,7 @@ Ye_2022_CC90001_pcjun <- function() {
     base_i <- e0 + etae0
     # Ye 2022 Equation 1
     pcjun <- base_i *
-      (1 + e_on_treatment_e0 * ON_TREATMENT -
+      (1 + cov_on_treatment_e0 * ON_TREATMENT -
         emax * AUC_CC90001_LAST / (ec50 + AUC_CC90001_LAST))
 
     pcjun ~ add(addSd)

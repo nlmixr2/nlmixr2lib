@@ -64,7 +64,7 @@ dendritic-cell-maturation terms follow Kosinsky 2018.
 | Infected-tumour ODE (infection in, M1/CD8 kill, lytic burst) | Table S1 reactions 5-7, 11 | |
 | Virus ODE (burst production, CD8/spontaneous/M1 clearance) | Table S1 reactions 8-11 | 2500 virions/cell (Table S1 footnote) |
 | M1 ODE (proliferation, activation, death, polarisation) | Table S1 reactions 14-17, 19-22 | |
-| M2 ODE (polarisation, proliferation, activation, death) | Table S1 reactions 20-25 | reaction 25 printed as `e_m1*M2`; encoded with `e_m2` (identical value 0.20) |
+| M2 ODE (polarisation, proliferation, activation, death) | Table S1 reactions 20-25 | reaction 25 printed as `cov_m1*M2`; encoded with `cov_m2` (identical value 0.20) |
 | CD8+ T-cell ODE (DC-driven influx, death, inactivation) | Table S1 reactions 12, 13, 18 | influx `p_e*DC_m` (new equation) |
 | `TCD`, `DC_m`, `T_tot`, tumour volume | Table S4 | DC_m is an Emax function of TCD; volume = T_tot/1e6 |
 | `Tu(0) = 4e5`; VSV doses 2e6 PFU on days 11/14/17 | Table S4, Table S5 | immune/virus states start at 0 (as in BIOMD0000000806) |
@@ -213,8 +213,8 @@ cat(sprintf("Day-15 CD8+ T cells: k_dc=0 %.0f vs k_dc=8.95 %.0f\n", teff15_no, t
 
 With infection switched off (`d_v_u = 0`, so no infected cells and no lytic
 burst) and no effector T cells (`p_e = 0`), free virus decays by spontaneous
-elimination alone, `d(virus)/dt = -e_v * virus` with `e_v = 2 /day`. The
-simulated terminal half-life must equal `log(2)/e_v = 0.347` days.
+elimination alone, `d(virus)/dt = -cov_v * virus` with `cov_v = 2 /day`. The
+simulated terminal half-life must equal `log(2)/cov_v = 0.347` days.
 
 ```{r virus-halflife}
 ev_v <- rxode2::et(amt = 2e6, time = 0, cmt = "virus") %>% rxode2::et(seq(0, 1, by = 0.05))
@@ -284,8 +284,8 @@ ggplot(km, aes(time, surviving, colour = arm)) +
   encoded. The vignette reproduces the heterogeneity with a deterministic grid
   of `p_e` values.
 * **Reaction 25 (M2-macrophage elimination).** Supplementary Table S1 prints the
-  flux as `e_m1 * M2`, but Table S3 lists a dedicated `e_m2` parameter (same
-  value, 0.20 /day) for M2 elimination; the model uses `e_m2`. The value is
+  flux as `cov_m1 * M2`, but Table S3 lists a dedicated `cov_m2` parameter (same
+  value, 0.20 /day) for M2 elimination; the model uses `cov_m2`. The value is
   identical, so the choice does not change any result.
 * **Immune and virus initial conditions.** Table S4 gives only `Tu(0) = 4e5`.
   The infected-tumour, virus, M1, M2 and CD8+ T-cell states start at zero, which

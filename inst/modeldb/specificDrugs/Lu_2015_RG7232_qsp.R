@@ -213,7 +213,7 @@ Lu_2015_RG7232_qsp <- function() {
     lvp <- log(15.2); label("Apparent peripheral volume VP/F (L)") # Table 1 'Peripheral volume of distribution, VP/F' 15.2 L (RSE 8.3%)
     lq <- log(0.587); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 1 'Intercompartmental clearance, Q/F' 0.587 L/hour (RSE 5.7%)
     ltlag <- log(0.984); label("Absorption lag time (h)") # Table 1 'Lag time, ALAG' 0.984 hour (RSE 0.1%)
-    e_dose_high_fdepot <- 0.625; label("Relative bioavailability of the 420 mg dose (unitless)") # Table 1 'Relative bioavailability (only for 420 mg dose), F' 0.625 (RSE 3.6%)
+    cov_dose_high_fdepot <- 0.625; label("Relative bioavailability of the 420 mg dose (unitless)") # Table 1 'Relative bioavailability (only for 420 mg dose), F' 0.625 (RSE 3.6%)
 
     # --- CETP inhibition by RG7232 (Table 2, posterior means) ---
     lemax <- log(0.91); label("Maximal fractional inhibition of CETP-mediated CE transfer (unitless)") # Table 2 'Emax' 0.91
@@ -400,7 +400,7 @@ Lu_2015_RG7232_qsp <- function() {
 
     # 9. Oral absorption: lag (Table 1) and 420 mg relative bioavailability
     alag(depot) <- tlag
-    f(depot) <- e_dose_high_fdepot^DOSE_HIGH
+    f(depot) <- cov_dose_high_fdepot^DOSE_HIGH
 
     # 10. Clinical outputs (HDL_C.m; SimBiology rules 'Plasma ApoAI',
     # 'LDL cholesterol', 'Pre-beta1 fraction', 'RCT rate')

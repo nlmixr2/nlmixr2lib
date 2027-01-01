@@ -61,16 +61,16 @@ Meigel_2026_gentamicin <- function() {
     # Supplement Sect. 3.6 'Results Summary', gentamicin row). The regression
     # is log(Parameter) = a + b*log(Weight), reported as the prefactor exp(a)
     # and the exponent b. The log-prefactor lX = log(exp(a)) = a is stored so
-    # the model reads vc = exp(lvc + etalvc) * WT^e_wt_vc.
+    # the model reads vc = exp(lvc + etalvc) * WT^cov_wt_vc.
     lvc <- log(0.473); label("Central-volume allometric prefactor exp(a); WT in kg (L)")  # Meigel 2026 Suppl. Table 3.6: Vc gentamicin prefactor 0.473
     lvp <- log(0.285); label("Peripheral-volume allometric prefactor exp(a); WT in kg (L)")  # Meigel 2026 Suppl. Table 3.6: Vp gentamicin prefactor 0.285
     lq <- log(0.057); label("Intercompartmental-clearance allometric prefactor exp(a); WT in kg (L/h)")  # Meigel 2026 Suppl. Table 3.6: Q gentamicin prefactor 0.057
 
     # Allometric exponents b (estimated slopes of the log-log regression; not
     # theoretical 0.75/1 values, so not fixed()).
-    e_wt_vc <- 0.871; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc gentamicin exponent 0.871
-    e_wt_vp <- 1.03; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp gentamicin exponent 1.03
-    e_wt_q <- 0.810; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q gentamicin exponent 0.810
+    cov_wt_vc <- 0.871; label("Allometric exponent on WT for Vc (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vc gentamicin exponent 0.871
+    cov_wt_vp <- 1.03; label("Allometric exponent on WT for Vp (unitless)")  # Meigel 2026 Suppl. Table 3.6: Vp gentamicin exponent 1.03
+    cov_wt_q <- 0.810; label("Allometric exponent on WT for Q (unitless)")  # Meigel 2026 Suppl. Table 3.6: Q gentamicin exponent 0.810
 
     # Proportionality constant linking absolute measured GFR to drug
     # clearance (CL = ks_gfr * mGFR_abs). Held fixed in the simulation; it is
@@ -100,9 +100,9 @@ Meigel_2026_gentamicin <- function() {
     # is no /reference-weight term). Clearance is proportional to the
     # individual's absolute measured GFR and carries no eta of its own; its
     # variability enters through vc.
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp <- exp(lvp + etalvp) * WT^e_wt_vp
-    q <- exp(lq + etalq) * WT^e_wt_q
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp <- exp(lvp + etalvp) * WT^cov_wt_vp
+    q <- exp(lq + etalq) * WT^cov_wt_q
 
     # Absolute GFR in L/h from BSA-normalized mGFR (Online Supplement eq. 7:
     # GFR_abs = GFR_ref * BSA/1.73 * 60/1000). CL = ks_gfr * GFR_abs with the

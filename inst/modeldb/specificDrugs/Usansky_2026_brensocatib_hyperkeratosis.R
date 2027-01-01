@@ -57,9 +57,9 @@ Usansky_2026_brensocatib_hyperkeratosis <- function() {
     # centred: the intercept is the logit at log10 AUC24 = 0, eosinophils = 0
     # and no asthma history.
     logit_ref <- -7.85; label("Logit of the hyperkeratosis probability at log10 AUC24 = 0, zero eosinophils and no asthma history (unitless)") # Table S3 'Intercept' -7.85 (SE 1.45), odds 0.000390 (0.0000168-0.00532)
-    e_log10auc_logit <- 1.33; label("Log-odds of hyperkeratosis per unit increase in log10 steady-state AUC24 (unitless)") # Table S3 'log10 AUC24' 1.33 (SE 0.425), odds ratio 3.77 (1.72-9.31), P = 0.002
-    e_eos_logit <- -2.50; label("Log-odds of hyperkeratosis per 10^9 cells/L of baseline blood eosinophils (L/10^9 cells)") # Table S3 'Baseline eosinophils' -2.50 (SE 1.94), odds ratio 0.0824 (0.00107-1.86)
-    e_asthma_logit <- 0.742; label("Log-odds of hyperkeratosis with a history of asthma (unitless)") # Table S3 'Asthma' 0.742 (SE 0.473), odds ratio 2.10 (0.783-5.16)
+    cov_log10auc_logit <- 1.33; label("Log-odds of hyperkeratosis per unit increase in log10 steady-state AUC24 (unitless)") # Table S3 'log10 AUC24' 1.33 (SE 0.425), odds ratio 3.77 (1.72-9.31), P = 0.002
+    cov_eos_logit <- -2.50; label("Log-odds of hyperkeratosis per 10^9 cells/L of baseline blood eosinophils (L/10^9 cells)") # Table S3 'Baseline eosinophils' -2.50 (SE 1.94), odds ratio 0.0824 (0.00107-1.86)
+    cov_asthma_logit <- 0.742; label("Log-odds of hyperkeratosis with a history of asthma (unitless)") # Table S3 'Asthma' 0.742 (SE 0.473), odds ratio 2.10 (0.783-5.16)
 
     # log10 AUC24 assigned to placebo patients; a convention of the analysis,
     # not an estimate.
@@ -81,9 +81,9 @@ Usansky_2026_brensocatib_hyperkeratosis <- function() {
     }
 
     logit_hyperkeratosis <- logit_ref +
-      e_log10auc_logit * log10auc +
-      e_eos_logit * EOS / 1000 +
-      e_asthma_logit * DIS_ASTHMA
+      cov_log10auc_logit * log10auc +
+      cov_eos_logit * EOS / 1000 +
+      cov_asthma_logit * DIS_ASTHMA
 
     prob_hyperkeratosis <- expit(logit_hyperkeratosis)
 

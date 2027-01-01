@@ -90,9 +90,9 @@ linear-elimination summary printed in the conference abstract text.
 | `lke0` | log(0.192 1/h) | Poster Table 2 `k_P-CSF` 0.192 (0.0980-0.284) 1/h; footnote c t1/2 3.61 (2.44-7.07) h |
 | `lkp_csf` | log(0.377) | Poster Table 2 `PPC` 0.377 (0.284-0.507) |
 | `csf_total_protein_breakpoint` | 0.979 g/L | Poster Table 2 `CSF protein max PPC` 0.979 (0.718-1.36) mg/mL (`1 mg/mL = 1 g/L`) |
-| `e_csf_tpro_kp_csf` | 1.38 1/(g/L) | Poster Table 2 `CSF protein effect on PPC slope` 1.38 (0.799-2.08) `(mg/mL)^-1`; Poster Figure 2 |
-| `e_ffm_vmax` | fixed(0.75) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 0.75 assumed |
-| `e_ffm_vc` | fixed(1) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 1 assumed |
+| `cov_csf_tpro_kp_csf` | 1.38 1/(g/L) | Poster Table 2 `CSF protein effect on PPC slope` 1.38 (0.799-2.08) `(mg/mL)^-1`; Poster Figure 2 |
+| `cov_ffm_vmax` | fixed(0.75) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 0.75 assumed |
+| `cov_ffm_vc` | fixed(1) | Poster Results ("Clearance and volume were allometrically scaled by FFM"); theory-based 1 assumed |
 | `etalvmax` | 0.010404 = 0.102^2 | Poster Table 2 BSV in `CLmax` 10.2% (6.32-13.0) |
 | `etabvv_vmax_1`, `_2` | 0.046225 = 0.215^2 | Poster Table 2 BVV in `CLmax` 21.5% (16.7-26.8); two PK visits (day 3 and day 28) |
 | `etaiov_ka_1` .. `_5` | 0.900601 = 0.949^2 | Poster Table 2 BOV in `ka` 94.9% (71.3-119) |
@@ -119,7 +119,7 @@ clmax_mod <- exp(th[["lvmax"]]) / exp(th[["lkm"]])
 t_half_eq <- log(2) / exp(th[["lke0"]])
 ppc_max <- exp(th[["lkp_csf"]])
 brk <- th[["csf_total_protein_breakpoint"]]
-slp <- th[["e_csf_tpro_kp_csf"]]
+slp <- th[["cov_csf_tpro_kp_csf"]]
 ppc_step_01 <- ppc_max * slp * 0.1
 x_zero <- brk - 1 / slp
 ppc_med <- ppc_max * max(0, 1 + slp * (min(1.46, brk) - brk))

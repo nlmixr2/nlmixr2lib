@@ -125,7 +125,7 @@ Duke_2021_cmv_dynamics <- function() {
     lv0 <- log(14.7)
     label("Viral load at episode start V0 (IU/mL)") # Table 1: V0 population value 14.7 IU/mL (RSE 23.5%)
 
-    e_cmv_viremic_bl_v0 <- 2.3
+    cov_cmv_viremic_bl_v0 <- 2.3
     label("Shift in log(V0) for subjects viraemic at transplant baseline (unitless)") # Table 1: chi_viremic = 2.3 (RSE 28.1%)
 
     # Table 1 'Standard deviation of the random effects sigma_theta': the
@@ -147,7 +147,7 @@ Duke_2021_cmv_dynamics <- function() {
     deltae <- exp(ldeltae + etaldeltae)
     # Methods 2.8: V_i,0 = V0pop * exp(eta_i + chi_viremic) for subjects
     # viraemic at baseline, chi_viremic = 0 otherwise.
-    V0 <- exp(lv0 + e_cmv_viremic_bl_v0 * CMV_VIREMIC_BL + etalv0)
+    V0 <- exp(lv0 + cov_cmv_viremic_bl_v0 * CMV_VIREMIC_BL + etalv0)
 
     # Equation (9), VE model 9.2: virus turns over at rv and is killed by the
     # effector pool; the rescaled effector pool proliferates in response to

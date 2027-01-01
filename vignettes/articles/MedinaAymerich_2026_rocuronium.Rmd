@@ -50,9 +50,9 @@ and samples extended to 32.3 h after the infusion.
 | `lvc` | V = 12.7 L at 70 kg | Table 2; Equation 9 |
 | `lq` | Q = 0.204 L/h (not weight-scaled) | Table 2; Equation 10 |
 | `lvp` | V2 = 3.44 L (not weight-scaled) | Table 2; Equation 11 |
-| `e_wt_cl` | 0.75, fixed | Table 2; Equation 8 |
-| `e_wt_vc` | 1, fixed | Table 2; Equation 9 |
-| `e_crcl_cl` | 0.65 on (eGFR / 91.43) | Table 2; Equation 8 |
+| `cov_wt_cl` | 0.75, fixed | Table 2; Equation 8 |
+| `cov_wt_vc` | 1, fixed | Table 2; Equation 9 |
+| `cov_crcl_cl` | 0.65 on (eGFR / 91.43) | Table 2; Equation 8 |
 | `etalcl` | 41.0% CV, omega^2 = log(0.41^2 + 1) = 0.1554 | Table 2 and its CV footnote |
 | `propSd` | 46.2%, = sqrt(sigma^2) | Table 2 and its CV footnote |
 | eGFR | 0.413 x height (cm) / SCr (mg/dL) | Methods, Equation 2 |

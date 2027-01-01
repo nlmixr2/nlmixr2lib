@@ -78,17 +78,17 @@ ng/mL to L, L/h, mg/h and ug/mL.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` | log(0.00301 L/h) | 'Linear Clearance (CL)' 3.01 mL/h (RSE 2.08%) |
-| `e_dis_cancer_cl` | 2.1 | '- Solid Tumor factor' under CL (RSE 1.66%) |
-| `e_race_black_cl` | 1.49 | '- Black factor' under CL (RSE 1.74%) |
-| `e_race_hispanic_cl` | 1.54 | '- Hispanic factor' under CL (RSE 0.81%) |
+| `cov_dis_cancer_cl` | 2.1 | '- Solid Tumor factor' under CL (RSE 1.66%) |
+| `cov_race_black_cl` | 1.49 | '- Black factor' under CL (RSE 1.74%) |
+| `cov_race_hispanic_cl` | 1.54 | '- Hispanic factor' under CL (RSE 0.81%) |
 | `lvc` | log(2.52 L) | 'Central Volume (Vc)' 2520 mL (RSE 2.86%) |
 | `lq` | log(0.0125 L/h) | 'Intercompartmental Clearance (Q)' 12.5 mL/h (RSE 5.32%) |
 | `lvp` | log(1.26 L) | 'Peripheral Volume (V2)' 1260 mL (RSE 3.43%) |
 | `lvmax` | log(0.00329 mg/h) | 'Maximal Velocity (Vmax)' 3.29 ug/h (RSE 2.41%) |
 | `lkm` | log(0.239 ug/mL) | 'Michaelis-Menten Rate Constant (Km)' 239 ng/mL (RSE 2.75%) |
-| `e_wt_km` | -0.771 | '- Exponent Body Weight Scaling' under Km (RSE 6.03%) |
+| `cov_wt_km` | -0.771 | '- Exponent Body Weight Scaling' under Km (RSE 6.03%) |
 | `lka` | log(0.00623 1/h) | 'Absorption Rate (Ka)' 0.00623 /h (RSE 1.77%) |
-| `e_wt_ka` | 0.242 | '- Exponent Body Weight Scaling' under Ka (RSE 16.5%) |
+| `cov_wt_ka` | 0.242 | '- Exponent Body Weight Scaling' under Ka (RSE 16.5%) |
 | `lfdepot` | log(0.592) | 'Bioavailability (F)' 59.2% (RSE 1.91%) |
 | `etalcl` | 0.149110 | BSV on CL 40.1% (RSE 34.7%); log(1 + 0.401^2) |
 | `etalvc` | 0.227155 | BSV on Vc 50.5% (RSE 5.45%); log(1 + 0.505^2) |
@@ -98,7 +98,7 @@ ng/mL to L, L/h, mg/h and ug/mL.
 | `propSd_Cc_high` | 0.263 | '- High Cp' 26.3% (RSE 0.710%) |
 | `propSd_Cc_low` | 0.807 | '- Low Cp' 80.7% (RSE 1.16%) |
 | Structure: 2 compartments, first-order SC absorption, parallel linear and Michaelis-Menten elimination | n/a | Section 3, item 1 (page 11 of 14); Appendix 2 parameter list |
-| `km = exp(lkm) * (WT/66)^e_wt_km`, `ka = exp(lka + etalka) * (WT/66)^e_wt_ka` | n/a | Exponents from Appendix 2; power form and 66 kg reference are the maintainers' reading (see Assumptions) |
+| `km = exp(lkm) * (WT/66)^cov_wt_km`, `ka = exp(lka + etalka) * (WT/66)^cov_wt_ka` | n/a | Exponents from Appendix 2; power form and 66 kg reference are the maintainers' reading (see Assumptions) |
 | `cl = exp(lcl + etalcl) * 2.1^DIS_CANCER * 1.49^RACE_BLACK * 1.54^RACE_HISPANIC` | n/a | Factors listed under CL in Appendix 2; multiplicative form is the maintainers' reading (see Errata) |
 | Residual SD switches from `propSd_Cc_low` to `propSd_Cc_high` at `cthres_residual` | n/a | Appendix 2 'Residual Variability' rows |
 

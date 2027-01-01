@@ -69,7 +69,7 @@ Coste_2023_amikacin <- function() {
     label("Peripheral volume Vp (L)") # Table 2: Vp median 16.32 (95% CI 13.71-23.99), MAWD 7.20
     lq <- fixed(log(5.43))
     label("Intercompartmental clearance Q (L/h)") # Section 2.2 and Table 2 footnote: 'Q was fixed to 5.43' (its mean)
-    e_crcl_cl <- 0.72
+    cov_crcl_cl <- 0.72
     label("Power exponent CL2 of eGFR on clearance (unitless)") # Table 2: CL2 median 0.72 (95% CI 0.57-0.92), MAWD 0.29
 
     # Between-subject variability. NPAG estimates a discrete joint density
@@ -89,7 +89,7 @@ Coste_2023_amikacin <- function() {
     etalcl ~ 0.181837 # Table 2 CL1: median 4.41, MAWD 1.24 -> omega 0.4264
     etalvc ~ 0.163408 # Table 2 V1: median 20.40, MAWD 5.45 -> omega 0.4042
     etalvp ~ 0.481383 # Table 2 Vp: median 16.32, MAWD 7.20 -> omega 0.6938
-    etae_crcl_cl ~ 0.392805 # Table 2 CL2: median 0.72, MAWD 0.29 -> omega 0.6267
+    etacov_crcl_cl ~ 0.392805 # Table 2 CL2: median 0.72, MAWD 0.29 -> omega 0.6267
 
     # Residual error. Section 2.2: gamma error model, assay SD polynomial
     # C0 = 1.25, C1 = 0.05, C2 = C3 = 0, final gamma = 1.5. Pmetrics'
@@ -110,8 +110,8 @@ Coste_2023_amikacin <- function() {
 
     # Individual parameters (Table 2 footnote, Figure 1). The eGFR exponent
     # is drawn from its own NPAG marginal.
-    e_crcl_cl_i <- e_crcl_cl * exp(etae_crcl_cl)
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl_i
+    cov_crcl_cl_i <- cov_crcl_cl * exp(etacov_crcl_cl)
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl_i
     vc <- exp(lvc + etalvc) * (WT / wt_ref)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

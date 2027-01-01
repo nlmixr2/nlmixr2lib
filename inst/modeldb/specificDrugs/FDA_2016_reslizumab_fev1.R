@@ -119,16 +119,16 @@ FDA_2016_reslizumab_fev1 <- function() {
   ini({
     # Baseline FEV1 (L): Review p. 91 equation and Table 12 (p. 101 / PDF p. 98).
     rbase <- 2.48; label("Baseline FEV1 for a 47-year-old White male (L)") # Table 12 'BL: baseline FEV1 (L)' 2.48 (%SEM 1.47); p. 91 equation
-    e_age_rbase <- -0.0237; label("Change in baseline FEV1 per year of age above 47 (L/year)") # Table 12 'BL: slope for age on baseline FEV1 (L/y)' -0.0237 (%SEM 5.99)
-    e_sexf_rbase <- -0.597; label("Additive shift in baseline FEV1 for females (L)") # Table 12 'BL: additive shift for sex' -0.597 (%SEM 6.79)
-    e_race_black_rbase <- -0.387; label("Additive shift in baseline FEV1 for Black race (L)") # Table 12 'BL: additive shift for black race' -0.387 (%SEM 22.9)
-    e_race_asian_rbase <- -0.527; label("Additive shift in baseline FEV1 for Asian race (L)") # Table 12 'BL: additive shift for Asian race' -0.527 (%SEM 10.7)
-    e_race_other_rbase <- -0.340; label("Additive shift in baseline FEV1 for other race (L)") # Table 12 'BL: additive shift for other race' -0.340 (%SEM 19.1)
+    cov_age_rbase <- -0.0237; label("Change in baseline FEV1 per year of age above 47 (L/year)") # Table 12 'BL: slope for age on baseline FEV1 (L/y)' -0.0237 (%SEM 5.99)
+    cov_sexf_rbase <- -0.597; label("Additive shift in baseline FEV1 for females (L)") # Table 12 'BL: additive shift for sex' -0.597 (%SEM 6.79)
+    cov_race_black_rbase <- -0.387; label("Additive shift in baseline FEV1 for Black race (L)") # Table 12 'BL: additive shift for black race' -0.387 (%SEM 22.9)
+    cov_race_asian_rbase <- -0.527; label("Additive shift in baseline FEV1 for Asian race (L)") # Table 12 'BL: additive shift for Asian race' -0.527 (%SEM 10.7)
+    cov_race_other_rbase <- -0.340; label("Additive shift in baseline FEV1 for other race (L)") # Table 12 'BL: additive shift for other race' -0.340 (%SEM 19.1)
 
     # Maximum FEV1 response (L).
     emax <- 0.171; label("Cav,ss-independent maximum FEV1 response at BMI 27 kg/m^2 (L)") # Table 12 'EMAX: maximum FEV1 response (L)' 0.171 (%SEM 16.3)
-    e_bmi_emax <- -2.22; label("Power exponent of BMI/27 on the Cav,ss-independent Emax (unitless)") # Table 12 'EMAX: power for BMI on Emax' -2.22 (%SEM 20.8)
-    e_cav_emax <- 0.003379; label("Slope of Emax on Cav,ss (L/(ug/mL))") # p. 91 equation and p. 105 text 0.003379; Table 12 prints 0.00379 (%SEM 24.2), see vignette
+    cov_bmi_emax <- -2.22; label("Power exponent of BMI/27 on the Cav,ss-independent Emax (unitless)") # Table 12 'EMAX: power for BMI on Emax' -2.22 (%SEM 20.8)
+    cov_cav_emax <- 0.003379; label("Slope of Emax on Cav,ss (L/(ug/mL))") # p. 91 equation and p. 105 text 0.003379; Table 12 prints 0.00379 (%SEM 24.2), see vignette
 
     # Time course.
     let50 <- log(13.3); label("Time to half-maximal response T50 (week)") # Table 12 'T50: time to half maximal response (weeks)' 13.3 (%SEM 9.21); p. 91 equation
@@ -143,10 +143,10 @@ FDA_2016_reslizumab_fev1 <- function() {
     addSd_FEV1 <- 0.236; label("Additive residual SD on FEV1 (L)") # Table 12 'Additive residual error' 0.0558 (0.236 SD)
   })
   model({
-    fev1_bl <- rbase + e_age_rbase * (AGE - 47) + e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK + e_race_asian_rbase * RACE_ASIAN +
-      e_race_other_rbase * RACE_OTHER + etarbase
-    emax_i <- emax * (BMI / 27)^e_bmi_emax + e_cav_emax * CAV + etaemax
+    fev1_bl <- rbase + cov_age_rbase * (AGE - 47) + cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK + cov_race_asian_rbase * RACE_ASIAN +
+      cov_race_other_rbase * RACE_OTHER + etarbase
+    emax_i <- emax * (BMI / 27)^cov_bmi_emax + cov_cav_emax * CAV + etaemax
     et50 <- exp(let50)
     hill <- exp(lhill + etalhill)
 

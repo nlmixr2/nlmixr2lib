@@ -128,9 +128,9 @@ Pourzanjani_2024_enzalutamide_tgi <- function() {
     # lambda2 * R'(t)), R in mm and R' in mm/day (Data S3 ode_rhs).
     lhaz_base <- fixed(-6.4)
     label("Baseline hazard of nontarget progression at zero SLD and zero SLD slope, exp(lambda0) (1/day)") # Supplement 'Details on Priors for Observational Noise and Nontarget Hazard Parameters': lambda0 = -6.4 (fixed)
-    e_sld_haz <- fixed(0.014)
+    cov_sld_haz <- fixed(0.014)
     label("Change in the log nontarget hazard per mm of SLD, lambda1 (1/mm)") # Supplement: lambda1 = 0.014 (fixed)
-    e_dsld_haz <- fixed(2.6)
+    cov_dsld_haz <- fixed(2.6)
     label("Change in the log nontarget hazard per mm/day of SLD rate of change, lambda2 (day/mm)") # Supplement: lambda2 = 2.6 (fixed)
 
     # Random effects are standard normal scaled by tau (Data S3), so the
@@ -168,7 +168,7 @@ Pourzanjani_2024_enzalutamide_tgi <- function() {
     # single step; bounding it at 10 (22000/day, which carries the cumulative
     # hazard from 0 to 100 in under 0.005 day) keeps the state finite without
     # moving a progression across a scan.
-    log_haz_nontarget <- lhaz_base + e_sld_haz * sld + e_dsld_haz * dsld
+    log_haz_nontarget <- lhaz_base + cov_sld_haz * sld + cov_dsld_haz * dsld
     haz_nontarget <- exp(min(log_haz_nontarget, 10))
     d/dt(cumhaz) <- haz_nontarget
     sur_nontarget <- exp(-cumhaz)

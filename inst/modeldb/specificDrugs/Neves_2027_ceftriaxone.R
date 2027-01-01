@@ -65,8 +65,8 @@ Neves_2027_ceftriaxone <- function() {
     lvp <- log(3.07); label("Peripheral volume of distribution V2, 70 kg (L)") # Table 2 theta4 = 3.07 L (RSE 12%); abstract Vss 8.83 L = 5.76 + 3.07
 
     # Fixed allometric exponents (Methods 'allometric principles with fixed exponents'; Table 2 equations)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Table 2 'CL = theta1*(WT/70)^0.75*MF', 'Q = theta3*(WT/70)^0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 and V2 (unitless)") # Table 2 'V1 = theta2*(WT/70)', 'V2 = theta4*(WT/70)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and Q (unitless)") # Table 2 'CL = theta1*(WT/70)^0.75*MF', 'Q = theta3*(WT/70)^0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 and V2 (unitless)") # Table 2 'V1 = theta2*(WT/70)', 'V2 = theta4*(WT/70)'
 
     # Fixed Rhodin 2009 renal maturation (Methods equation 2; paper ref 26)
     tmat50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (week)") # Methods 'MT50 = 47.7 weeks ... fixed based on a previous work'; Table 2 'MF = PMA^3.4/(47.7^3.4 + PMA^3.4)'
@@ -85,10 +85,10 @@ Neves_2027_ceftriaxone <- function() {
     # Rhodin renal maturation function (Methods equation 2)
     fmat_cl <- PAGE^h_pma_cl / (tmat50_cl^h_pma_cl + PAGE^h_pma_cl)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

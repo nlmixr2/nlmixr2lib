@@ -138,15 +138,15 @@ FDA_2011_denosumab <- function() {
     lfdepot <- log(0.592)
     label("Subcutaneous bioavailability (fraction)") # Appendix 2 'Bioavailability (F)' = 59.2% (RSE 1.91%)
 
-    e_wt_km <- -0.771
+    cov_wt_km <- -0.771
     label("Power exponent of (WT/66) on Km (unitless)") # Appendix 2 '- Exponent Body Weight Scaling' under Km = -0.771 (RSE 6.03%)
-    e_wt_ka <- 0.242
+    cov_wt_ka <- 0.242
     label("Power exponent of (WT/66) on ka (unitless)") # Appendix 2 '- Exponent Body Weight Scaling' under Ka = 0.242 (RSE 16.5%)
-    e_dis_cancer_cl <- 2.1
+    cov_dis_cancer_cl <- 2.1
     label("Multiplicative factor on linear CL for solid tumour (unitless)") # Appendix 2 '- Solid Tumor factor' under CL = 2.1 (RSE 1.66%)
-    e_race_black_cl <- 1.49
+    cov_race_black_cl <- 1.49
     label("Multiplicative factor on linear CL for Black race (unitless)") # Appendix 2 '- Black factor' under CL = 1.49 (RSE 1.74%)
-    e_race_hispanic_cl <- 1.54
+    cov_race_hispanic_cl <- 1.54
     label("Multiplicative factor on linear CL for Hispanic subjects (unitless)") # Appendix 2 '- Hispanic factor' under CL = 1.54 (RSE 0.81%)
 
     # Appendix 2 prints between-subject variability as a percentage; read as a
@@ -171,15 +171,15 @@ FDA_2011_denosumab <- function() {
     # categorical factors multiply linear clearance (Appendix 2 lists them
     # under 'Linear Clearance (CL)').
     cl <- exp(lcl + etalcl) *
-      e_dis_cancer_cl^DIS_CANCER *
-      e_race_black_cl^RACE_BLACK *
-      e_race_hispanic_cl^RACE_HISPANIC
+      cov_dis_cancer_cl^DIS_CANCER *
+      cov_race_black_cl^RACE_BLACK *
+      cov_race_hispanic_cl^RACE_HISPANIC
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     vmax <- exp(lvmax + etalvmax)
-    km <- exp(lkm) * (WT / 66)^e_wt_km
-    ka <- exp(lka + etalka) * (WT / 66)^e_wt_ka
+    km <- exp(lkm) * (WT / 66)^cov_wt_km
+    ka <- exp(lka + etalka) * (WT / 66)^cov_wt_ka
     cthres_residual <- exp(lcthres_residual)
 
     kel <- cl / vc

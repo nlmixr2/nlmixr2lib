@@ -93,9 +93,9 @@ str(rxode2::rxode(readModelDb("Huang_2018_vrc01_pe_nhp"))$population)
 | 5-fold model equation | `PE_NHP^pe(s/5, v)` with beta1* = 0.6 beta1 | Methods, same section (equation for PE_5-fold^pe) |
 | Overall PE formula | average of `PEpe(s, v)` over `f(s) f(v)` | Methods, Eqs. 3-4 |
 | `logit_ref` (beta0), both models | 4.115 | Not printed; digitised from Supplementary Figures S3 and S4 |
-| `e_conc_logit` (beta1), NHP model | -1.98 | Methods ('beta1-hat = -1.98'); Results (odds ratio 0.14, 95% CI 0.02-0.81) |
-| `e_conc_logit` (beta1*), 5-fold model | -1.188 (fixed) | Methods (beta1* = 0.6 beta1); Results (odds ratio 0.31) |
-| `e_ic80_logit` (beta2), both models | 1.23 | Methods ('beta2-hat = 1.23'); Results (odds ratio 3.42, 95% CI 0.92-12.73) |
+| `cov_conc_logit` (beta1), NHP model | -1.98 | Methods ('beta1-hat = -1.98'); Results (odds ratio 0.14, 95% CI 0.02-0.81) |
+| `cov_conc_logit` (beta1*), 5-fold model | -1.188 (fixed) | Methods (beta1* = 0.6 beta1); Results (odds ratio 0.31) |
+| `cov_ic80_logit` (beta2), both models | 1.23 | Methods ('beta2-hat = 1.23'); Results (odds ratio 3.42, 95% CI 0.92-12.73) |
 | Control-animal infection probability | 1 | Methods (NHP model) |
 | `addSd_prob_protection` | 0.001 (fixed) | Not from the source; placeholder residual |
 | IC80 panel (177 viruses) | median 1.30, range 0.04-50 ug/mL | Supplementary Table S1; Results |

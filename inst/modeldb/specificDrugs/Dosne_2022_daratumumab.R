@@ -33,7 +33,7 @@ Dosne_2022_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (non-IgG MM) -- typical-value CL is anchored to non-IgG MM; an IgG-MM patient receives the additive shift TPMCCL = 1 + 0.833 (Poster Table 2 footnote a). Same model-level orientation as Xu_2018_daratumumab, Xu_2020_daratumumab, and Luo_2021_daratumumab.",
-      notes = "Additive fractional shift on linear CL: TPMCCL = 1 + e_igg_cl * (1 - MM_NIGG), e_igg_cl = 0.833 (Poster Table 2 'TPMC on CL'). IgG MM patients have 1.833-fold the linear CL of non-IgG MM patients.",
+      notes = "Additive fractional shift on linear CL: TPMCCL = 1 + cov_igg_cl * (1 - MM_NIGG), cov_igg_cl = 0.833 (Poster Table 2 'TPMC on CL'). IgG MM patients have 1.833-fold the linear CL of non-IgG MM patients.",
       source_name = "TPMC (type of myeloma, IgG vs non-IgG)"
     ),
     SEXF = list(
@@ -41,7 +41,7 @@ Dosne_2022_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) -- Poster Table 2 footnote b: SEXV1 is a shift factor of 1 for male and 1 - 0.168 for female.",
-      notes = "Additive fractional shift on V1: SEXV1 = 1 + e_sexf_vc * SEXF, e_sexf_vc = -0.168 (Poster Table 2 'SEX on V1', RSE 33.9%). Females have 16.8% lower V1 than males at equal body weight.",
+      notes = "Additive fractional shift on V1: SEXV1 = 1 + cov_sexf_vc * SEXF, cov_sexf_vc = -0.168 (Poster Table 2 'SEX on V1', RSE 33.9%). Females have 16.8% lower V1 than males at equal body weight.",
       source_name = "SEX"
     )
   )
@@ -81,11 +81,11 @@ Dosne_2022_daratumumab <- function() {
     lfdepot <- fixed(log(0.689)); label("SC bioavailability F1 from prior monotherapy analysis (fraction)") # Poster Table 2: F1 0.689 (FIX); Abstract Results: fixed to 0.689 based on previous PPK monotherapy analysis
 
     # Covariate effects (Poster Table 2 and footnotes a and b)
-    e_wt_cl <- 0.832; label("Power exponent of WT/76 on linear CL (unitless)") # Poster Table 2 and footnote a: WT on CL 0.832, RSE 21.4%, 95% CI (0.483, 1.18)
-    e_alb_cl <- -0.665; label("Power exponent of ALB/38 on linear CL (unitless)") # Poster Table 2 and footnote a: ALB on CL -0.665, RSE 35.8%, 95% CI (-1.13, -0.199)
-    e_igg_cl <- 0.833; label("Additive fractional shift on linear CL for IgG MM vs non-IgG MM reference (fraction)") # Poster Table 2 and footnote a: TPMC on CL 0.833, RSE 19.3%, 95% CI (0.517, 1.15)
-    e_wt_vc <- 0.562; label("Power exponent of WT/76 on V1 (unitless)") # Poster Table 2 and footnote b: WT on V1 0.562, RSE 28.3%, 95% CI (0.25, 0.874)
-    e_sexf_vc <- -0.168; label("Additive fractional shift on V1 for female sex vs male reference (fraction)") # Poster Table 2 and footnote b: SEX on V1 -0.168, RSE 33.9%, 95% CI (-0.28, -0.0563)
+    cov_wt_cl <- 0.832; label("Power exponent of WT/76 on linear CL (unitless)") # Poster Table 2 and footnote a: WT on CL 0.832, RSE 21.4%, 95% CI (0.483, 1.18)
+    cov_alb_cl <- -0.665; label("Power exponent of ALB/38 on linear CL (unitless)") # Poster Table 2 and footnote a: ALB on CL -0.665, RSE 35.8%, 95% CI (-1.13, -0.199)
+    cov_igg_cl <- 0.833; label("Additive fractional shift on linear CL for IgG MM vs non-IgG MM reference (fraction)") # Poster Table 2 and footnote a: TPMC on CL 0.833, RSE 19.3%, 95% CI (0.517, 1.15)
+    cov_wt_vc <- 0.562; label("Power exponent of WT/76 on V1 (unitless)") # Poster Table 2 and footnote b: WT on V1 0.562, RSE 28.3%, 95% CI (0.25, 0.874)
+    cov_sexf_vc <- -0.168; label("Additive fractional shift on V1 for female sex vs male reference (fraction)") # Poster Table 2 and footnote b: SEX on V1 -0.168, RSE 33.9%, 95% CI (-0.28, -0.0563)
 
     # Inter-individual variability. Poster Table 2 reports IIV as %CV; converted
     # to log-normal variance via omega^2 = log(CV^2 + 1). No IIV on V2, Q, Km or F1.
@@ -106,12 +106,12 @@ Dosne_2022_daratumumab <- function() {
     #   TVV1 = 4.36 * (WT/76)^0.562 * SEXV1
     #     SEXV1 = 1 for male (SEXF = 0), 1 - 0.168 for female (SEXF = 1)
     cl <- exp(lcl + etalcl) *
-      (WT / 76)^e_wt_cl *
-      (ALB / 38)^e_alb_cl *
-      (1 + e_igg_cl * (1 - MM_NIGG))
+      (WT / 76)^cov_wt_cl *
+      (ALB / 38)^cov_alb_cl *
+      (1 + cov_igg_cl * (1 - MM_NIGG))
     vc <- exp(lvc + etalvc) *
-      (WT / 76)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF)
+      (WT / 76)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF)
     vp <- exp(lvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)

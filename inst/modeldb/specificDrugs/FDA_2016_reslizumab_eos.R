@@ -119,8 +119,8 @@ FDA_2016_reslizumab_eos <- function() {
     lvc <- fixed(log(3.130)); label("Central volume Vc for a 73 kg subject (L)") # Table 9 'Vc (mL)' 3130
     lq <- fixed(log(0.0100)); label("Intercompartmental clearance Q (L/h)") # Table 9 'Q (mL/h)' 10.0
     lvp <- fixed(log(2.050)); label("Peripheral volume Vp (L)") # Table 9 'Vp (mL)' 2050
-    e_wt_cl <- fixed(0.561); label("Power exponent of WT/73 on CL (unitless)") # Table 9 'Power for weight on CL' 0.561
-    e_wt_vc <- fixed(0.606); label("Power exponent of WT/73 on Vc (unitless)") # Table 9 'Power for weight on Vc' 0.606
+    cov_wt_cl <- fixed(0.561); label("Power exponent of WT/73 on CL (unitless)") # Table 9 'Power for weight on CL' 0.561
+    cov_wt_vc <- fixed(0.606); label("Power exponent of WT/73 on Vc (unitless)") # Table 9 'Power for weight on Vc' 0.606
     etalcl + etalvc + etalq + etalvp ~ fix(
       0.1052,
       0.0410, 0.06541,
@@ -141,8 +141,8 @@ FDA_2016_reslizumab_eos <- function() {
     addSd_blood_eosinophils_phase3 <- 0.278; label("Additive residual SD, phase 3 sparse eosinophil data (10^9 cells/L)") # Table 11 'RV (Phase 3, sparse EOS)' 0.0773 (0.278 SD)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 73)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 73)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

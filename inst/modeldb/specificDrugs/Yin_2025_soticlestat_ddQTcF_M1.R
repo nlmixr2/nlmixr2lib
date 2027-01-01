@@ -42,7 +42,7 @@ Yin_2025_soticlestat_ddQTcF_M1 <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Drives DeltaDeltaQTcF = e_on_treatment_e0 * ON_TREATMENT + slope *",
+        "Drives DeltaDeltaQTcF = cov_on_treatment_e0 * ON_TREATMENT + slope *",
         "CP_SOTICLESTAT_M1_NGML. Yin 2025 regressed on the M-I plasma",
         "concentration paired with each Holter-extracted ECG (CONC2 in the",
         "SAS code of Supporting Information File S2), set to 0 for placebo.",
@@ -100,7 +100,7 @@ Yin_2025_soticlestat_ddQTcF_M1 <- function() {
     # M-I only': treatment effect-specific intercept 0.64 ms (t-value 0.43),
     # slope -0.0000306 ms/(ng/mL) (p = 0.9947). The slope is also quoted in
     # the Discussion ('-0.0000306 [P value 0.9947]').
-    e_on_treatment_e0 <- 0.64
+    cov_on_treatment_e0 <- 0.64
     label("Treatment effect-specific intercept on DeltaDeltaQTcF (ms)") # Table S4: 0.64 ms (t-value 0.43)
     slope <- -0.0000306
     label("Linear M-I concentration-DeltaDeltaQTcF slope (ms/(ng/mL))") # Table S4: -0.0000306 ms/(ng/mL) (p = 0.9947)
@@ -119,7 +119,7 @@ Yin_2025_soticlestat_ddQTcF_M1 <- function() {
     # + eta_mu,i + (theta2 + eta_c2,i) * CONC2_ijk + eps_ijk (the M-I-only
     # model drops the CONC1 term). The time-matched active-minus-placebo
     # difference leaves alpha * TRT + theta2 * CONC2 (placebo CONC2 = 0).
-    QTcF <- e_on_treatment_e0 * ON_TREATMENT + slope * CP_SOTICLESTAT_M1_NGML
+    QTcF <- cov_on_treatment_e0 * ON_TREATMENT + slope * CP_SOTICLESTAT_M1_NGML
     QTcF ~ add(addSd)
   })
 }

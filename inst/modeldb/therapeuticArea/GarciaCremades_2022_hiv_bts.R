@@ -49,7 +49,7 @@ GarciaCremades_2022_hiv_bts <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male; 156 of 177 = 88 percent)",
-      notes = "Hazard multiplier 1 + e_sexf_haz * SEXF. Control stream: IF(SEX.EQ.2) BASESEX = 1 (male); IF(SEX.EQ.1) BASESEX = (1 + THETA(2)) (female), so SEXF = as.integer(SEX == 1) for the BTS 1 = female / 2 = male coding. 21 of 177 (12 percent) female (Supplementary Table S1d).",
+      notes = "Hazard multiplier 1 + cov_sexf_haz * SEXF. Control stream: IF(SEX.EQ.2) BASESEX = 1 (male); IF(SEX.EQ.1) BASESEX = (1 + THETA(2)) (female), so SEXF = as.integer(SEX == 1) for the BTS 1 = female / 2 = male coding. 21 of 177 (12 percent) female (Supplementary Table S1d).",
       source_name = "SEX"
     ),
     DRUG_INJ_DAILY = list(
@@ -57,7 +57,7 @@ GarciaCremades_2022_hiv_bts <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (weekly or less often, or missing; 95 + 65 of 177 = 90 percent)",
-      notes = "Hazard multiplier 1 + e_drug_inj_daily_haz * DRUG_INJ_DAILY. Control stream: IF(DGFR.EQ.3) BASEDGFR = (1 + THETA(3)) (daily); codes 1 and 2 (weekly, less than weekly) and missing (-99) all take the reference value 1, so code a missing answer as DRUG_INJ_DAILY = 0. Weekly and less-than-weekly injection did not differ and were combined (Supplementary Additional Results). 17 of 177 (9 percent) daily (Supplementary Table S1d).",
+      notes = "Hazard multiplier 1 + cov_drug_inj_daily_haz * DRUG_INJ_DAILY. Control stream: IF(DGFR.EQ.3) BASEDGFR = (1 + THETA(3)) (daily); codes 1 and 2 (weekly, less than weekly) and missing (-99) all take the reference value 1, so code a missing answer as DRUG_INJ_DAILY = 0. Weekly and less-than-weekly injection did not differ and were combined (Supplementary Additional Results). 17 of 177 (9 percent) daily (Supplementary Table S1d).",
       source_name = "DGFR == 3"
     )
   )
@@ -84,9 +84,9 @@ GarciaCremades_2022_hiv_bts <- function() {
     # estimates are Table 2.
     lhaz_base <- log(0.0005)
     label("Baseline hazard of HIV infection for the reference individual (1/week)") # Table 2 BTS theta_lambda = 0.0005 (23%)
-    e_sexf_haz <- 2.33
+    cov_sexf_haz <- 2.33
     label("Fractional change in hazard for female sex at birth (unitless)") # Table 2 BTS theta_Sex(Female) = 2.33 (52%); theta_Sex(Male) = 0
-    e_drug_inj_daily_haz <- 2.22
+    cov_drug_inj_daily_haz <- 2.22
     label("Fractional change in hazard for daily drug injection (unitless)") # Table 2 BTS theta_DrugFrequency(Daily) = 2.22 (67%); theta_DrugFrequency(Weekly) = 0
     # No between-subject variability: the control stream carries
     # '$OMEGA 0 FIX' on the baseline hazard.
@@ -95,8 +95,8 @@ GarciaCremades_2022_hiv_bts <- function() {
     haz_base <- exp(lhaz_base)
 
     hazard <- haz_base *
-      (1 + e_sexf_haz * SEXF) *
-      (1 + e_drug_inj_daily_haz * DRUG_INJ_DAILY)
+      (1 + cov_sexf_haz * SEXF) *
+      (1 + cov_drug_inj_daily_haz * DRUG_INJ_DAILY)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

@@ -5,7 +5,7 @@ Nagard_2023_adavosertib_QTcF <- function() {
     "tumors (NCT03333824 part B) receiving 225 mg twice daily on days 1-2 and",
     "once on day 3. The endpoint is the time-matched change from the day -1",
     "baseline in the Fridericia-corrected QT interval (DeltaQTcF, ms):",
-    "DeltaQTcF = e0 + e_day1_e0 * (1 - DAY2) + slope * CP_ADAVOSERTIB_NGML,",
+    "DeltaQTcF = e0 + cov_day1_e0 * (1 - DAY2) + slope * CP_ADAVOSERTIB_NGML,",
     "with intercept -2.4 ms (day 3 level), day 1 effect -1.6 ms and slope",
     "0.005 ms/(ng/mL) (P = 0.27, 95% CI includes 0). The random effects and",
     "residual SD were not reported, so this is a typical-value model. PD-only:",
@@ -99,7 +99,7 @@ Nagard_2023_adavosertib_QTcF <- function() {
     label("Concentration-DeltaQTcF slope; 95% CI includes 0 (ms/(ng/mL))")
     # Supplementary Table S1 'Concentration (linear model) slope' = 0.005 (95% CI -0.004, 0.01), P = 0.27
 
-    e_day1_e0 <- -1.6
+    cov_day1_e0 <- -1.6
     label("Shift in the DeltaQTcF intercept on day 1 relative to day 3 (ms)")
     # Supplementary Table S1 'Day' = -1.6 (95% CI -4.3, 1.0), P = 0.23
 
@@ -111,7 +111,7 @@ Nagard_2023_adavosertib_QTcF <- function() {
   })
 
   model({
-    e0_i <- e0 + e_day1_e0 * (1 - DAY2)
+    e0_i <- e0 + cov_day1_e0 * (1 - DAY2)
 
     # Change from the time-matched day -1 baseline in QTcF (ms)
     QTcF <- e0_i + slope * CP_ADAVOSERTIB_NGML

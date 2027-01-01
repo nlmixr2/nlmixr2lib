@@ -69,7 +69,7 @@ the geometric-mean Cmax was 712.8 nM on day 1 and 1462 nM on day 3
 | Model structure | linear mixed-effects, DeltaQTcF on concentration and day | Methods, "Concentration-QTc model"; Supplementary Table S1 |
 | `e0` (intercept, day 3 level) | -2.4 ms | Supplementary Table S1 'Intercept' |
 | `slope` | 0.005 ms/(ng/mL) | Supplementary Table S1 'Concentration (linear model)' |
-| `e_day1_e0` (day 1 vs day 3) | -1.6 ms | Supplementary Table S1 'Day' |
+| `cov_day1_e0` (day 1 vs day 3) | -1.6 ms | Supplementary Table S1 'Day' |
 | `addSd` | fixed 0 (not reported) | -- |
 | Concentration units of the slope | ng/mL | derived from Table 2 and Figure 2 (below) |
 | Day coded with day 3 as reference | -- | derived from Supplementary Tables S2 and S4 (below) |

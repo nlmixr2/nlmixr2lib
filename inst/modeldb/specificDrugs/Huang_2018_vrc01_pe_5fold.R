@@ -88,8 +88,8 @@ Huang_2018_vrc01_pe_5fold <- function() {
     # Supplementary Figure S3 (NHP model, same intercept) gives 4.116. A free fit to the
     # S4 pixels returns beta1* = -1.18 and beta2 = 1.23 (printed 0.6 * -1.98 = -1.188 and 1.23).
     logit_ref <- fixed(4.115); label("Log odds of per-exposure infection at VRC01 1 ug/mL and exposing-virus IC80 1 ug/mL (unitless)") # Supplementary Figures S3 and S4 fitted curves, digitised; beta0 not printed; inherited from the NHP model
-    e_conc_logit <- fixed(-1.188); label("Change in log odds of per-exposure infection per unit log(VRC01 concentration in ug/mL) (unitless)") # Methods 'beta1* = beta1 log(10)/log(50) = 0.6*beta1' with beta1-hat = -1.98; odds ratio 0.31 per log-e increase of s (Results)
-    e_ic80_logit <- fixed(1.23); label("Change in log odds of per-exposure infection per unit log(exposing-virus IC80 in ug/mL) (unitless)") # Methods 'beta2-hat = 1.23'; Results 'the effect of V remains the same as the NHP model'
+    cov_conc_logit <- fixed(-1.188); label("Change in log odds of per-exposure infection per unit log(VRC01 concentration in ug/mL) (unitless)") # Methods 'beta1* = beta1 log(10)/log(50) = 0.6*beta1' with beta1-hat = -1.98; odds ratio 0.31 per log-e increase of s (Results)
+    cov_ic80_logit <- fixed(1.23); label("Change in log odds of per-exposure infection per unit log(exposing-virus IC80 in ug/mL) (unitless)") # Methods 'beta2-hat = 1.23'; Results 'the effect of V remains the same as the NHP model'
 
     # Binary infection outcome in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -98,7 +98,7 @@ Huang_2018_vrc01_pe_5fold <- function() {
 
   model({
     # Logit of the per-exposure infection probability under VRC01 relative to placebo
-    logit_infection <- logit_ref + e_conc_logit * log(CONC_VRC01_UGML) + e_ic80_logit * log(IC80_HIV_ENVELOPE)
+    logit_infection <- logit_ref + cov_conc_logit * log(CONC_VRC01_UGML) + cov_ic80_logit * log(IC80_HIV_ENVELOPE)
     # Per-exposure prevention efficacy, 1 - P(infection | VRC01) / P(infection | placebo);
     # the NHP-model form with the shallower concentration slope
     prob_protection <- expit(-logit_infection)

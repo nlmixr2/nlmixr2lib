@@ -74,8 +74,8 @@ of the samples were troughs 20-25 h after a dose (Results 3.2).
 | `lvc` (V0) | 45.50 L | Table 1, V0 median |
 | `lk12` (KCP0) | 2.42 1/h | Table 1, KCP0 median |
 | `lk21` (KPC0) | 0.51 1/h | Table 1, KPC0 median |
-| `e_wt_vc` | 1 (fixed) | Results 3.3, "Normalized weight was scaled to V by a fixed exponent of 1" |
-| `e_wt_k` | -0.25 (fixed) | Results 3.3, "scaled to each transfer rate with a fixed exponent of -0.25" |
+| `cov_wt_vc` | 1 (fixed) | Results 3.3, "Normalized weight was scaled to V by a fixed exponent of 1" |
+| `cov_wt_k` | -0.25 (fixed) | Results 3.3, "scaled to each transfer rate with a fixed exponent of -0.25" |
 | `addSd` | 0.1 mg/L (fixed) | Methods 2.5, assay polynomial C0 = 0.1 |
 | `propSd` | 0.1 (fixed) | Methods 2.5, assay polynomial C1 = 0.1 |
 | `combined1()` | n/a | Methods 2.5, weights (lambda + SD)^-2 with SD = C0 + C1 c (SDs add linearly) |

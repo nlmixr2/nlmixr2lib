@@ -115,15 +115,15 @@ Dvorak_2025_melphalan <- function() {
     lvp <- log(8.24349); label("Peripheral volume of distribution at FFM 25 kg (L)") # THETA(4) 8.24349; Supp Table 3 8.24 L, RSE 6.5%
 
     # Allometric exponents are constants in the $PK block, not THETAs.
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL (unitless)") # $PK 'TVCL = THETA(1) * (FFM/25) ** 0.75'
-    e_ffm_q <- fixed(0.75); label("Allometric exponent of fat-free mass on Q (unitless)") # $PK 'TVVQ = THETA(3) * (FFM/25) ** 0.75'
-    e_ffm_vc <- fixed(1); label("Allometric exponent of fat-free mass on V1 (unitless)") # $PK 'TVV = THETA(2) * (FFM/25)'
-    e_ffm_vp <- fixed(1); label("Allometric exponent of fat-free mass on V2 (unitless)") # $PK 'TVV2 = THETA(4) * (FFM/25)'
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL (unitless)") # $PK 'TVCL = THETA(1) * (FFM/25) ** 0.75'
+    cov_ffm_q <- fixed(0.75); label("Allometric exponent of fat-free mass on Q (unitless)") # $PK 'TVVQ = THETA(3) * (FFM/25) ** 0.75'
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of fat-free mass on V1 (unitless)") # $PK 'TVV = THETA(2) * (FFM/25)'
+    cov_ffm_vp <- fixed(1); label("Allometric exponent of fat-free mass on V2 (unitless)") # $PK 'TVV2 = THETA(4) * (FFM/25)'
 
     # The Supplementary Data prose quotes an exponent of 0.33; the final code
     # carries 0.53776, and only 0.53776 reproduces the predicted cAUCs of
     # Supplementary Table 11 (see the vignette).
-    e_crcl_cl <- 0.53776; label("Power exponent of capped CrCL / 100 on CL (unitless)") # THETA(7) 0.53776 'CL_CRCL'
+    cov_crcl_cl <- 0.53776; label("Power exponent of capped CrCL / 100 on CL (unitless)") # THETA(7) 0.53776 'CL_CRCL'
 
     # $OMEGA BLOCK(3) on CL, V and V2 (variances on the log scale).
     etalcl + etalvc + etalvp ~ c(
@@ -148,10 +148,10 @@ Dvorak_2025_melphalan <- function() {
     ffm_male <- (0.88 + ((1 - 0.88) / (1 + ((AGE / 13.4)^(-12.7))))) * ((9270 * WT) / (6680 + (216 * bmi)))
     ffm <- SEXF * ffm_female + (1 - SEXF) * ffm_male
 
-    cl <- exp(lcl + etalcl) * (ffm / 25)^e_ffm_cl * (crcl_capped / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ffm / 25)^e_ffm_vc
-    q <- exp(lq) * (ffm / 25)^e_ffm_q
-    vp <- exp(lvp + etalvp) * (ffm / 25)^e_ffm_vp
+    cl <- exp(lcl + etalcl) * (ffm / 25)^cov_ffm_cl * (crcl_capped / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ffm / 25)^cov_ffm_vc
+    q <- exp(lq) * (ffm / 25)^cov_ffm_q
+    vp <- exp(lvp + etalvp) * (ffm / 25)^cov_ffm_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -71,8 +71,8 @@ Every parameter value and structural equation is traced below to the PAGE 30
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL/F, EM reference) | 7.26 L/h (RSE 19%) | PAGE 30 Abstr 10026, Results |
-| `e_cyp2c19_im_cl` (CL/F IM / EM ratio) | `6.06 / 7.26` (IM CL/F = 6.06 L/h, RSE 10%) | PAGE 30 Abstr 10026, Results |
-| `e_cyp2c19_pm_cl` (CL/F PM / EM ratio) | `3.79 / 7.26` (PM CL/F = 3.79 L/h, RSE 9%) | PAGE 30 Abstr 10026, Results |
+| `cov_cyp2c19_im_cl` (CL/F IM / EM ratio) | `6.06 / 7.26` (IM CL/F = 6.06 L/h, RSE 10%) | PAGE 30 Abstr 10026, Results |
+| `cov_cyp2c19_pm_cl` (CL/F PM / EM ratio) | `3.79 / 7.26` (PM CL/F = 3.79 L/h, RSE 9%) | PAGE 30 Abstr 10026, Results |
 | `lvc` (V/F) | 15.7 L (RSE 6%) | PAGE 30 Abstr 10026, Results |
 | `ld1` (D1, zero-order absorption duration) | 1.75 h (RSE 10%) | PAGE 30 Abstr 10026, Results |
 | `ltlag` (absorption lag time) | `fixed(log(0.64))` (0.64 h fixed) | PAGE 30 Abstr 10026, Results |
@@ -639,8 +639,8 @@ once-daily exposure shows negligible accumulation over the single dose.
   clearance estimates for EM (7.26 L/h), IM (6.06 L/h), and PM (3.79 L/h) and a
   single CL IIV (31.3% CV). The model uses the canonical binary indicators
   `CYP2C19_IM` and `CYP2C19_PM` with EM as the reference (`lcl = log(7.26)`)
-  and exact ratios `e_cyp2c19_im_cl = 6.06 / 7.26` and
-  `e_cyp2c19_pm_cl = 3.79 / 7.26`, which preserves all three printed numbers
+  and exact ratios `cov_cyp2c19_im_cl = 6.06 / 7.26` and
+  `cov_cyp2c19_pm_cl = 3.79 / 7.26`, which preserves all three printed numbers
   literally in `ini()` and applies the shared CL IIV across all three
   phenotypes.
 * **CV%-to-variance conversion.** Exponential IIV of 31.3% CV is converted to

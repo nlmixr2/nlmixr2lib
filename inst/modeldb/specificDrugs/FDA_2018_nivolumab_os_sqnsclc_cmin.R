@@ -59,13 +59,13 @@ FDA_2018_nivolumab_os_sqnsclc_cmin <- function() {
   ini({
     # Table 12, PDF p. 187 (review p. 50): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_alb_haz <- log(0.536)
+    cov_alb_haz <- log(0.536)
     label("Log hazard ratio per g/dL of baseline albumin (dL/g)") # Table 12, PDF p. 187 (review p. 50), 'Albumin': HR 0.536 (95% CI 0.396, 0.725), p = 5.08E-05; log(HR)
-    e_ecog_ge1_haz <- log(1.96)
+    cov_ecog_ge1_haz <- log(1.96)
     label("Log hazard ratio for ECOG performance status >= 1 (unitless)") # Table 12, PDF p. 187 (review p. 50), 'ECOG (1+)': HR 1.96 (95% CI 1.3, 2.96), p = 0.00134; log(HR)
-    e_log_ctrough_haz <- log(0.631)
+    cov_log_ctrough_haz <- log(0.631)
     label("Log hazard ratio per natural-log unit of first-month Cmin (unitless)") # Table 12, PDF p. 187 (review p. 50), 'Log CMIN (ug/mL)': HR 0.631 (95% CI 0.468, 0.85), p = 0.00246; log(HR)
-    e_log_ldh_haz <- log(2.26)
+    cov_log_ldh_haz <- log(2.26)
     label("Log hazard ratio per natural-log unit of baseline LDH (unitless)") # Table 12, PDF p. 187 (review p. 50), 'Log Lactate dehydrogenase': HR 2.26 (95% CI 1.64, 3.12), p = 7.79E-07; log(HR)
   })
 
@@ -74,10 +74,10 @@ FDA_2018_nivolumab_os_sqnsclc_cmin <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_alb_haz * (ALB / 10) +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_log_ctrough_haz * log(CTROUGH) +
-      e_log_ldh_haz * log(LDH)
+    lhr <- cov_alb_haz * (ALB / 10) +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_log_ctrough_haz * log(CTROUGH) +
+      cov_log_ldh_haz * log(LDH)
     hr <- exp(lhr)
   })
 }

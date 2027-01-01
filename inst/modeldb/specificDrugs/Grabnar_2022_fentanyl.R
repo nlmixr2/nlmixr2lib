@@ -72,10 +72,10 @@ Grabnar_2022_fentanyl <- function() {
     lq <- log(87.1); label("Intercompartmental clearance at 70 kg (L/h)")          # Q 87.1 L/h/70 kg [RSE 31%]
 
     # Theoretical allometric exponents (fixed; Grabnar 2022 Methods / poster structural equations).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on Vc (unitless)")
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on Vp (unitless)")
-    e_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on Vc (unitless)")
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on Vp (unitless)")
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q (unitless)")
 
     # Sigmoidal (Hill) maturation of CL with postmenstrual age, in weeks.
     tmat50 <- 43.5; label("Postmenstrual age at 50% of mature CL (week)")          # PMA50 43.5 weeks [RSE 24%]
@@ -91,8 +91,8 @@ Grabnar_2022_fentanyl <- function() {
     lec50_comfortb <- log(1.26); label("COMFORT-B EC50 at PMA 49 wk, COMT non-A/A (ng/mL)")  # EC50 1.26 ng/mL
     limax_comfortb <- log(7.20); label("COMFORT-B maximum tolerance inhibitor effect, COMFORT-B points (unitless)")  # Imax 7.20 [IIV 63.3%]
     lic50_comfortb <- log(5.61e-7); label("COMFORT-B tolerance IC50 (ng/mL)")      # IC50 5.61E-7 ng/mL
-    e_page_ec50_comfortb <- 0.0382; label("Linear PMA effect on COMFORT-B EC50, fractional change per week centered at 49 wk (unitless)")  # PMA on EC50 0.0382
-    e_snp_comt_rs4680_hom_ec50_comfortb <- -0.789; label("COMT A/A fractional effect on COMFORT-B EC50 (fraction)")  # COMT on EC50 -0.789
+    cov_page_ec50_comfortb <- 0.0382; label("Linear PMA effect on COMFORT-B EC50, fractional change per week centered at 49 wk (unitless)")  # PMA on EC50 0.0382
+    cov_snp_comt_rs4680_hom_ec50_comfortb <- -0.789; label("COMT A/A fractional effect on COMFORT-B EC50 (fraction)")  # COMT on EC50 -0.789
     propSd_comfortb <- 0.233; label("COMFORT-B proportional residual error (fraction)")  # prop 23.3%
 
     # --- BIS direct-link PD. Poster 'BIS' table. ---
@@ -101,9 +101,9 @@ Grabnar_2022_fentanyl <- function() {
     lec50_BIS <- log(0.0785); label("BIS EC50 at PMA 49 wk (ng/mL)")               # EC50 0.0785 ng/mL [IIV 200%]
     limax_BIS <- log(46.9); label("BIS maximum tolerance inhibitor effect (unitless)")  # Imax 46.9 [IIV 14.2%]
     lic50_BIS <- log(4.84e-7); label("BIS tolerance IC50 (ng/mL)")                 # IC50 4.84E-7 ng/mL
-    e_page_emax_BIS <- 0.434; label("Power PMA exponent on BIS Emax, reference 49 wk (unitless)")  # PMA on Emax 0.434
-    e_snp_abcb1_rs1045642_emax_BIS <- 0.148; label("ABCB1 carrier fractional effect on BIS Emax (fraction)")  # ABCB1 on Emax +0.148
-    e_page_ec50_BIS <- 2.71; label("Power PMA exponent on BIS EC50, reference 49 wk (unitless)")  # PMA on EC50 2.71
+    cov_page_emax_BIS <- 0.434; label("Power PMA exponent on BIS Emax, reference 49 wk (unitless)")  # PMA on Emax 0.434
+    cov_snp_abcb1_rs1045642_emax_BIS <- 0.148; label("ABCB1 carrier fractional effect on BIS Emax (fraction)")  # ABCB1 on Emax +0.148
+    cov_page_ec50_BIS <- 2.71; label("Power PMA exponent on BIS EC50, reference 49 wk (unitless)")  # PMA on EC50 2.71
     addSd_BIS <- 5.17; label("BIS additive residual SD (unitless)")               # additive 5.17 (poster labels '%'; see vignette Errata)
     propSd_BIS <- 0.172; label("BIS proportional residual error (fraction)")       # prop 17.2%
 
@@ -126,10 +126,10 @@ Grabnar_2022_fentanyl <- function() {
 
     # --- Individual PK parameters (theoretical allometry on WT, Hill maturation of CL) ---
     maturation_cl <- PAGE^pma_hill / (tmat50^pma_hill + PAGE^pma_hill)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc
@@ -152,8 +152,8 @@ Grabnar_2022_fentanyl <- function() {
     imax_comfortb <- exp(limax_comfortb + etalimax_comfortb)
     ic50_comfortb <- exp(lic50_comfortb)
     ec50_comfortb <- exp(lec50_comfortb) *
-      (1 + e_page_ec50_comfortb * (PAGE - 49)) *
-      (1 + e_snp_comt_rs4680_hom_ec50_comfortb * SNP_COMT_RS4680_HOM)
+      (1 + cov_page_ec50_comfortb * (PAGE - 49)) *
+      (1 + cov_snp_comt_rs4680_hom_ec50_comfortb * SNP_COMT_RS4680_HOM)
     effect_comfortb <-
       (emax_comfortb * Ce^hill * ic50_comfortb^hill +
         imax_comfortb * Ci^hill * ec50_comfortb^hill) /
@@ -167,9 +167,9 @@ Grabnar_2022_fentanyl <- function() {
     imax_BIS <- exp(limax_BIS + etalimax_BIS)
     ic50_BIS <- exp(lic50_BIS)
     emax_BIS <- exp(lemax_BIS + etalemax_BIS) *
-      (PAGE / 49)^e_page_emax_BIS *
-      (1 + e_snp_abcb1_rs1045642_emax_BIS * SNP_ABCB1_RS1045642)
-    ec50_BIS <- exp(lec50_BIS + etalec50_BIS) * (PAGE / 49)^e_page_ec50_BIS
+      (PAGE / 49)^cov_page_emax_BIS *
+      (1 + cov_snp_abcb1_rs1045642_emax_BIS * SNP_ABCB1_RS1045642)
+    ec50_BIS <- exp(lec50_BIS + etalec50_BIS) * (PAGE / 49)^cov_page_ec50_BIS
     effect_BIS <-
       (emax_BIS * Ce^hill * ic50_BIS^hill +
         imax_BIS * Ci^hill * ec50_BIS^hill) /

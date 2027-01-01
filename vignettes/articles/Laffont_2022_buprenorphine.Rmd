@@ -102,14 +102,14 @@ comment.
 | Parameter | Value | Source |
 |---|---|---|
 | `logite0` | -3.30 | Table 2 alpha |
-| `e_regimen_maint_100mg_logite0` | 0.794 | Table 2 relative intercept 300/100 |
-| `e_oprd1_rs678849_het/hom_logite0` | 0.133, 0.309 | Table 2 beta_alpha OPRD1 TC/TT |
+| `cov_regimen_maint_100mg_logite0` | 0.794 | Table 2 relative intercept 300/100 |
+| `cov_oprd1_rs678849_het/hom_logite0` | 0.133, 0.309 | Table 2 beta_alpha OPRD1 TC/TT |
 | `lemax` | log(4.86) | Table 2 Emax |
-| `e_employed_emax`, `e_race_black_emax` | 0.427, -0.311 | Table 2 beta_Emax EMPLY / RACE |
+| `cov_employed_emax`, `cov_race_black_emax` | 0.427, -0.311 | Table 2 beta_Emax EMPLY / RACE |
 | `lec50` | log(1.21) | Table 2 EC50 |
-| `e_opioid_route_injection_ec50` | 2.57 | Table 2 beta_EC50 INJUSE |
-| `e_oprd1_rs678849_het/hom_ec50` | -0.713, -0.937 | Table 2 beta_EC50 OPRD1 TC/TT |
-| `e_race_black_ec50` | -0.113 | Table 2 beta_EC50 RACE |
+| `cov_opioid_route_injection_ec50` | 2.57 | Table 2 beta_EC50 INJUSE |
+| `cov_oprd1_rs678849_het/hom_ec50` | -0.713, -0.937 | Table 2 beta_EC50 OPRD1 TC/TT |
+| `cov_race_black_ec50` | -0.113 | Table 2 beta_EC50 RACE |
 | `etalogite0`, `etalemax`, `etalec50` | 2.64^2; log(1+0.387^2); log(1+1.51^2) | Table 2 IIV |
 
 **Opioid craving (`..._craving`, Table 3)**
@@ -117,10 +117,10 @@ comment.
 | Parameter | Value | Source |
 |---|---|---|
 | `logite0` | -2.41 | Table 3 alpha1 (300/300 and PBO) |
-| `e_regimen_maint_100mg_logite0` | 0.776 = -1.87/-2.41 | Table 3 alpha1 (300/100) |
+| `cov_regimen_maint_100mg_logite0` | 0.776 = -1.87/-2.41 | Table 3 alpha1 (300/100) |
 | `logitstep1`, `logitstep2` | 2.28, 1.85 | Table 3 delta1, delta2 |
 | `lemax` | log(2.87) | Table 3 Emax |
-| `e_bmi_emax` | 0.853 | Table 3 beta_Emax BMI (power) |
+| `cov_bmi_emax` | 0.853 | Table 3 beta_Emax BMI (power) |
 | `lec50` | log(2.45) | Table 3 EC50 |
 | `etalogite0`, `etalemax` | 2.10^2; log(1+1.01^2) | Table 3 IIV |
 
@@ -130,11 +130,11 @@ comment.
 |---|---|---|
 | `lhaz_base_drug/placebo` | log(0.00459), log(0.0102) 1/day | Table 4 beta0 TRT/PBO |
 | `lkhaz_drug/placebo` | log(0.00763), log(0.00895) 1/day | Table 4 ke TRT/PBO |
-| `e_opioid_craving_cat2-4_haz_drug` | 0.869, 1.29, 2.60 | Table 4 beta1,TRT 2-4 |
-| `e_opioid_craving_cat2-4_haz_placebo` | 0.472, 0.534, 1.72 | Table 4 beta1,PBO 2-4 |
-| `e_race_black_haz` | 0.602 | Table 4 beta2 |
-| `e_age_haz_placebo` | -1.64 | Table 4 beta3,PBO |
-| `e_score_cgis_haz_placebo` | 3.86 | Table 4 beta4,PBO |
+| `cov_opioid_craving_cat2-4_haz_drug` | 0.869, 1.29, 2.60 | Table 4 beta1,TRT 2-4 |
+| `cov_opioid_craving_cat2-4_haz_placebo` | 0.472, 0.534, 1.72 | Table 4 beta1,PBO 2-4 |
+| `cov_race_black_haz` | 0.602 | Table 4 beta2 |
+| `cov_age_haz_placebo` | -1.64 | Table 4 beta3,PBO |
+| `cov_score_cgis_haz_placebo` | 3.86 | Table 4 beta4,PBO |
 
 # Phase 2: blockade of hydromorphone reinforcing effects
 

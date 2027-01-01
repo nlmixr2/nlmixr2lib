@@ -232,13 +232,13 @@ GautierVeyret_2026_voriconazole <- function() {
     # building-cohort rows, so each coefficient is the change in Cmin (mg/L)
     # per SD of its predictor and the intercept is Cmin at the cohort means.
     cc_int <- 2.37008; label("Trough at the building-cohort mean of every standardized predictor (mg/L)") # Suppl. s0002 section 1 '(Intercept) 2.37008' (SE 0.09948); Table 3 2.37
-    e_logdose_cc <- 0.56549; label("Change in trough per SD of log daily dose (mg/L)") # Suppl. s0002 'log_vrc_daily_dose 0.56549' (SE 0.06560); Table 3 0.57
-    e_cyp2c19rmum_cc <- -0.42764; label("Change in trough per SD of the RM/UM indicator vs NM (mg/L)") # Suppl. s0002 'phenotype_URM.RM -0.42764' (SE 0.11113); Table 3 -0.43
-    e_cyp2c19impm_cc <- 0.08279; label("Change in trough per SD of the IM/PM indicator vs NM (mg/L)") # Suppl. s0002 'phenotype_IM.PM 0.08279' (SE 0.10077); Table 3 0.083
-    e_crp_cc <- 0.98238; label("Change in trough per SD of CRP (mg/L)") # Suppl. s0002 'crp_poly_1 0.98238' (SE 0.05303); Table 3 0.98
-    e_agepoly1_cc <- 0.59853; label("Change in trough per SD of the degree-1 orthogonal age polynomial (mg/L)") # Suppl. s0002 'age_poly_1 0.59853' (SE 0.09432); Table 3 0.60
-    e_agepoly2_cc <- 0.30923; label("Change in trough per SD of the degree-2 orthogonal age polynomial (mg/L)") # Suppl. s0002 'age_poly_2 0.30923' (SE 0.08962); Table 3 0.31
-    e_dis_other_cc <- 0.22571; label("Change in trough per SD of the non-haematological-disease indicator (mg/L)") # Suppl. s0002 'underlying_disease_other 0.22571' (SE 0.09993); Table 3 0.23
+    cov_logdose_cc <- 0.56549; label("Change in trough per SD of log daily dose (mg/L)") # Suppl. s0002 'log_vrc_daily_dose 0.56549' (SE 0.06560); Table 3 0.57
+    cov_cyp2c19rmum_cc <- -0.42764; label("Change in trough per SD of the RM/UM indicator vs NM (mg/L)") # Suppl. s0002 'phenotype_URM.RM -0.42764' (SE 0.11113); Table 3 -0.43
+    cov_cyp2c19impm_cc <- 0.08279; label("Change in trough per SD of the IM/PM indicator vs NM (mg/L)") # Suppl. s0002 'phenotype_IM.PM 0.08279' (SE 0.10077); Table 3 0.083
+    cov_crp_cc <- 0.98238; label("Change in trough per SD of CRP (mg/L)") # Suppl. s0002 'crp_poly_1 0.98238' (SE 0.05303); Table 3 0.98
+    cov_agepoly1_cc <- 0.59853; label("Change in trough per SD of the degree-1 orthogonal age polynomial (mg/L)") # Suppl. s0002 'age_poly_1 0.59853' (SE 0.09432); Table 3 0.60
+    cov_agepoly2_cc <- 0.30923; label("Change in trough per SD of the degree-2 orthogonal age polynomial (mg/L)") # Suppl. s0002 'age_poly_2 0.30923' (SE 0.08962); Table 3 0.31
+    cov_dis_other_cc <- 0.22571; label("Change in trough per SD of the non-haematological-disease indicator (mg/L)") # Suppl. s0002 'underlying_disease_other 0.22571' (SE 0.09993); Table 3 0.23
 
     # Patient random intercept, additive on the trough (mg/L).
     etacc_int ~ 1.714 # Suppl. s0002 'Random effects: patient (Intercept) Variance 1.714, Std.Dev. 1.309'
@@ -278,13 +278,13 @@ GautierVeyret_2026_voriconazole <- function() {
 
     # Equation 1: Cmin_i = sum_j beta_j x_ij + nu_patient + epsilon_i.
     Cc <- cc_int + etacc_int +
-      e_logdose_cc * z_logdose +
-      e_cyp2c19rmum_cc * z_rmum +
-      e_cyp2c19impm_cc * z_impm +
-      e_crp_cc * z_crp +
-      e_agepoly1_cc * z_agepoly1 +
-      e_agepoly2_cc * z_agepoly2 +
-      e_dis_other_cc * z_dis_other
+      cov_logdose_cc * z_logdose +
+      cov_cyp2c19rmum_cc * z_rmum +
+      cov_cyp2c19impm_cc * z_impm +
+      cov_crp_cc * z_crp +
+      cov_agepoly1_cc * z_agepoly1 +
+      cov_agepoly2_cc * z_agepoly2 +
+      cov_dis_other_cc * z_dis_other
 
     Cc ~ add(addSd)
   })

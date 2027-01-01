@@ -113,29 +113,29 @@ FDA_2018_nivolumab <- function() {
 
     # Covariate effects on baseline CL: power form for continuous, exponential
     # for categorical covariates.
-    e_wt_cl <- 0.584
+    cov_wt_cl <- 0.584
     label("Power exponent of baseline body weight on CL (unitless)") # Table 3: CL_BBWT theta7 = 0.584 (RSE 5.58%)
-    e_crcl_cl <- 0.137
+    cov_crcl_cl <- 0.137
     label("Power exponent of baseline eGFR on CL (unitless)") # Table 3: CL_GFR theta9 = 0.137 (RSE 16.6%)
-    e_sexf_cl <- -0.161
+    cov_sexf_cl <- -0.161
     label("Exponential coefficient of female sex on CL (unitless)") # Table 3: CL_SEX theta12 = -0.161 (RSE 10.2%)
-    e_ecog_ge1_cl <- 0.172
+    cov_ecog_ge1_cl <- 0.172
     label("Exponential coefficient of ECOG PS > 0 on CL (unitless)") # Table 3: CL_PS theta13 = 0.172 (RSE 8.02%)
-    e_tumtp_other_cl <- 0.0214
+    cov_tumtp_other_cl <- 0.0214
     label("Exponential coefficient of other tumor types on CL, versus NSCLC 2L+ (unitless)") # Table 3: CL_OTH theta15 = 0.0214 (RSE 77.6%)
-    e_tumtp_gastric_cl <- 0.186
+    cov_tumtp_gastric_cl <- 0.186
     label("Exponential coefficient of gastric cancer on CL, versus NSCLC 2L+ (unitless)") # Table 3: CL_GC theta21 = 0.186 (RSE 26.1%)
-    e_race_black_cl <- 0.0576
+    cov_race_black_cl <- 0.0576
     label("Exponential coefficient of African American race on CL (unitless)") # Table 3: CL_RAAA theta27 = 0.0576 (RSE 70.5%)
-    e_race_asian_cl <- -0.0769
+    cov_race_asian_cl <- -0.0769
     label("Exponential coefficient of Asian race on CL (unitless)") # Table 3: CL_RAAS theta28 = -0.0769 (RSE 34.3%)
-    e_tumtp_hodgkin_classical_cl <- -0.320
+    cov_tumtp_hodgkin_classical_cl <- -0.320
     label("Exponential coefficient of classical Hodgkin lymphoma on CL, versus NSCLC 2L+ (unitless)") # Table 3: CL_CHL theta30 = -0.320 (RSE 8.44%)
 
     # Covariate effects on VC.
-    e_wt_vc <- 0.619
+    cov_wt_vc <- 0.619
     label("Power exponent of baseline body weight on VC (unitless)") # Table 3: VC_BBWT theta17 = 0.619 (RSE 5.80%)
-    e_sexf_vc <- -0.142
+    cov_sexf_vc <- -0.142
     label("Exponential coefficient of female sex on VC (unitless)") # Table 3: VC_SEX theta18 = -0.142 (RSE 12.7%)
 
     # Time-varying CL: sigmoid Emax in time since the first dose acting on
@@ -165,19 +165,19 @@ FDA_2018_nivolumab <- function() {
   model({
     # Individual baseline PK parameters (at the first dose)
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sexf_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_race_black_cl * RACE_BLACK) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_tumtp_gastric_cl * TUMTP_GASTRIC) *
-      exp(e_tumtp_hodgkin_classical_cl * TUMTP_HODGKIN_CLASSICAL) *
-      exp(e_tumtp_other_cl * TUMTP_OTHER)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sexf_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_race_black_cl * RACE_BLACK) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_tumtp_gastric_cl * TUMTP_GASTRIC) *
+      exp(cov_tumtp_hodgkin_classical_cl * TUMTP_HODGKIN_CLASSICAL) *
+      exp(cov_tumtp_other_cl * TUMTP_OTHER)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF)
 
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

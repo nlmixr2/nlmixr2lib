@@ -112,7 +112,7 @@ trace <- data.frame(
   item = c(
     "Model structure (additive threshold shift)", "Binomial likelihood / weighting",
     "e0_gt1uln", "e0_gt1p5uln", "e0_gt3uln",
-    "e_acetaminophen_e0", "e_trt_comparator_e0",
+    "cov_acetaminophen_e0", "cov_trt_comparator_e0",
     "pi_add_gt1p5uln", "pi_add_gt3uln",
     "addSd_prob_aminotransferase_gt1uln"
   ),
@@ -375,7 +375,7 @@ paper's two tables of simulated typical risks above.
 
 * **No parameter table is printed.** The paper reports the model only as
   equations plus simulated typical risks. The drug effects
-  (`e_acetaminophen_e0`, `e_trt_comparator_e0`) and the threshold shifts
+  (`cov_acetaminophen_e0`, `cov_trt_comparator_e0`) and the threshold shifts
   (`pi_add_gt1p5uln`, `pi_add_gt3uln`) were back-solved by the maintainers from
   the acetaminophen and comparator rows of Table 3 and Supplementary Table S4.
   The printed values are means over 1000 resampled parameter sets; in this

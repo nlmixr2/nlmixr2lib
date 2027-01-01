@@ -117,7 +117,7 @@ Lewis_2023_daptomycin <- function() {
     lvc <- log(0.1552228); label("Median volume of distribution per kg of body weight (L/kg)") # Table 1 'Vd (L/kg)' daptomycin 0.16 +/- 0.04; median = 0.16 / sqrt(1 + 0.25^2)
     lcl_nonrenal <- log(3.1757762); label("Median non-renal clearance (mL/min)") # Table 1 'Non-renal CL (mL/min)' daptomycin 3.4 +/- 1.3; median = 3.4 / sqrt(1 + (1.3 / 3.4)^2)
     lsc_hemodialysis <- log(0.11766968); label("Median saturation coefficient at Qd = 4.3 L/h (unitless)") # Table 1 'Saturation coefficient' daptomycin 0.07-0.12 +/- 20%; upper end 0.12 at the lowest simulated Qd (4.3 L/h); median = 0.12 / sqrt(1 + 0.2^2)
-    e_dfr_sc <- fixed(-0.39725752); label("Power exponent of the dialysate flow on the saturation coefficient (unitless)") # Table 1 range endpoints: log(0.07 / 0.12) / log(16.7 / 4.3); the paper's regression form is not printed (power law assumed)
+    cov_dfr_sc <- fixed(-0.39725752); label("Power exponent of the dialysate flow on the saturation coefficient (unitless)") # Table 1 range endpoints: log(0.07 / 0.12) / log(16.7 / 4.3); the paper's regression form is not printed (power law assumed)
 
     etalvc ~ 0.060624622 # Table 1 Vd 0.16 +/- 0.04 L/kg, CV 25%; log(1 + 0.25^2)
     etalcl_nonrenal ~ 0.13644669 # Table 1 CLNR 3.4 +/- 1.3 mL/min, CV 38.2%; log(1 + (1.3 / 3.4)^2)
@@ -136,7 +136,7 @@ Lewis_2023_daptomycin <- function() {
     if (DFR > 0) {
       dfr_ratio <- DFR / (4.3 * 1000 / 60)
     }
-    sc_hemodialysis <- exp(lsc_hemodialysis + etalsc_hemodialysis) * dfr_ratio^e_dfr_sc
+    sc_hemodialysis <- exp(lsc_hemodialysis + etalsc_hemodialysis) * dfr_ratio^cov_dfr_sc
 
     # Transmembrane clearance CLHHD = SA x Qd (Methods equation 1), mL/min.
     cl_hemodialysis <- sc_hemodialysis * DFR

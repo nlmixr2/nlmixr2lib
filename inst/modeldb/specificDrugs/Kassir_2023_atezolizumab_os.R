@@ -160,7 +160,7 @@ Kassir_2023_atezolizumab_os <- function() {
       reference_category = "0 (2L+); note the paper's reference group is 1L, so model() forms the 2L+ indicator as (1 - LINE_1L)",
       notes = paste(
         "Time-fixed per patient. Table 2 row 'Line of therapy (2+ vs. 1)'",
-        "reports -0.103 for 2L+ relative to 1L. Applying e_line_2l_tmed to",
+        "reports -0.103 for 2L+ relative to 1L. Applying cov_line_2l_tmed to",
         "(1 - LINE_1L) keeps both the published intercept (2.87, corresponding",
         "to 1L) and the published coefficient (-0.103) numerically intact. For",
         "external validation on the treatment-naive ALEX study, LINE_1L = 1",
@@ -250,23 +250,23 @@ Kassir_2023_atezolizumab_os <- function() {
     # deviation of log (OS)'.
     lt_median <- 2.87; label("Intercept: log median OS at reference covariates (day)") # Table 2 & Table S3: Intercept = 2.87 (SE 0.164, z 17.50, p < 2e-16)
 
-    e_logkg_tmed <- -0.642; label("Effect of natural log of tumor growth rate KG on log median OS (1/week)") # Table 2 & Table S3: logKG = -0.642 (SE 0.0224, z -28.62, p < 2e-16)
-    e_alb_tmed <- 0.0262; label("Effect of baseline serum albumin on log median OS (1/(g/L))") # Table 2 & Table S3: Albumin (g/L) = 0.0262 (SE 0.00274, z 9.53, p < 2e-16)
-    e_ecogge1_tmed <- -0.270; label("Effect of ECOG performance status >= 1 versus 0 on log median OS (unitless)") # Table 2 & Table S3: ECOG PS (>= 1 vs. 0) = -0.270 (SE 0.0295, z -9.12, p < 2e-16)
+    cov_logkg_tmed <- -0.642; label("Effect of natural log of tumor growth rate KG on log median OS (1/week)") # Table 2 & Table S3: logKG = -0.642 (SE 0.0224, z -28.62, p < 2e-16)
+    cov_alb_tmed <- 0.0262; label("Effect of baseline serum albumin on log median OS (1/(g/L))") # Table 2 & Table S3: Albumin (g/L) = 0.0262 (SE 0.00274, z 9.53, p < 2e-16)
+    cov_ecogge1_tmed <- -0.270; label("Effect of ECOG performance status >= 1 versus 0 on log median OS (unitless)") # Table 2 & Table S3: ECOG PS (>= 1 vs. 0) = -0.270 (SE 0.0295, z -9.12, p < 2e-16)
 
     # ERRATUM: Table 2 prints -0.319 with SE 0.0433 and positive z = +7.36
     # (0.319 / 0.0433 = +7.37). Supplementary Table S3 prints +0.319 (alongside
     # Historical Model +0.244), Results states higher survival for Asian vs.
     # non-Asian, and Discussion confirms all 8 shared covariate directions match
     # the historical model. Encoded as +0.319.
-    e_raceasian_tmed <- 0.319; label("Effect of Asian versus non-Asian race on log median OS (unitless)") # Table S3: Race (Asian vs. non-Asian) = 0.319; Table 2 prints -0.319 with SE 0.0433, z = +7.36, p = 1.90e-13 (sign erratum)
+    cov_raceasian_tmed <- 0.319; label("Effect of Asian versus non-Asian race on log median OS (unitless)") # Table S3: Race (Asian vs. non-Asian) = 0.319; Table 2 prints -0.319 with SE 0.0433, z = +7.36, p = 1.90e-13 (sign erratum)
 
-    e_metastatic_site_count_tmed <- -0.0733; label("Effect of number of metastatic sites capped at 5 on log median OS (unitless)") # Table 2 & Table S3: Number of metastatic sites = -0.0733 (SE 0.0147, z -4.97, p = 6.70e-07); footnote a caps at 5
-    e_nlr_tmed <- -0.0138; label("Effect of baseline neutrophil-to-lymphocyte ratio on log median OS (unitless)") # Table 2 & Table S3: Neutrophil-to-lymphocyte ratio = -0.0138 (SE 0.00263, z -5.25, p = 1.50e-07)
-    e_lmet_tmed <- -0.174; label("Effect of baseline liver metastasis versus none on log median OS (unitless)") # Table 2 & Table S3: Liver metastasis (yes vs. no) = -0.174 (SE 0.0396, z -4.39, p = 1.20e-05)
-    e_tumsld_tmed <- -0.00122; label("Effect of baseline SLD on log median OS (1/mm)") # Table 2 & Table S3: Baseline SLD (mm) = -0.00122 (SE 0.000318, z -3.82, p = 0.00013)
-    e_line_2l_tmed <- -0.103; label("Effect of second-or-later versus first line of therapy on log median OS (unitless)") # Table 2 & Table S3: Line of therapy (2+ vs. 1) = -0.103 (SE 0.0346, z -2.97, p = 0.003); multiplied by (1 - LINE_1L)
-    e_sexf_tmed <- 0.0840; label("Effect of female versus male sex on log median OS (unitless)") # Table 2 & Table S3: Sex (female vs. Male) = 0.0840 (SE 0.0300, z 2.80, p = 0.00512)
+    cov_metastatic_site_count_tmed <- -0.0733; label("Effect of number of metastatic sites capped at 5 on log median OS (unitless)") # Table 2 & Table S3: Number of metastatic sites = -0.0733 (SE 0.0147, z -4.97, p = 6.70e-07); footnote a caps at 5
+    cov_nlr_tmed <- -0.0138; label("Effect of baseline neutrophil-to-lymphocyte ratio on log median OS (unitless)") # Table 2 & Table S3: Neutrophil-to-lymphocyte ratio = -0.0138 (SE 0.00263, z -5.25, p = 1.50e-07)
+    cov_lmet_tmed <- -0.174; label("Effect of baseline liver metastasis versus none on log median OS (unitless)") # Table 2 & Table S3: Liver metastasis (yes vs. no) = -0.174 (SE 0.0396, z -4.39, p = 1.20e-05)
+    cov_tumsld_tmed <- -0.00122; label("Effect of baseline SLD on log median OS (1/mm)") # Table 2 & Table S3: Baseline SLD (mm) = -0.00122 (SE 0.000318, z -3.82, p = 0.00013)
+    cov_line_2l_tmed <- -0.103; label("Effect of second-or-later versus first line of therapy on log median OS (unitless)") # Table 2 & Table S3: Line of therapy (2+ vs. 1) = -0.103 (SE 0.0346, z -2.97, p = 0.003); multiplied by (1 - LINE_1L)
+    cov_sexf_tmed <- 0.0840; label("Effect of female versus male sex on log median OS (unitless)") # Table 2 & Table S3: Sex (female vs. Male) = 0.0840 (SE 0.0300, z 2.80, p = 0.00512)
 
     lsd_log_time <- -0.225; label("Log of scale sigma of the log-normal OS distribution, SD of log survival time (unitless)") # Table 2 & Table S3: Log(scale) = -0.225 (SE 0.0155, z -14.51, p < 2e-16); sigma = exp(-0.225) = 0.7985
   })
@@ -278,16 +278,16 @@ Kassir_2023_atezolizumab_os <- function() {
     # Log-normal accelerated-failure-time location: log(T) = mu_logt + sigma * eps,
     # eps ~ N(0, 1), so exp(mu_logt) is the median overall survival time (days).
     mu_logt <- lt_median +
-      e_logkg_tmed * log(KG) +
-      e_alb_tmed * ALB +
-      e_ecogge1_tmed * ECOG_GE1 +
-      e_raceasian_tmed * RACE_ASIAN +
-      e_metastatic_site_count_tmed * met_capped +
-      e_nlr_tmed * NLR +
-      e_lmet_tmed * LMET +
-      e_tumsld_tmed * TUM_SLD +
-      e_line_2l_tmed * (1 - LINE_1L) +
-      e_sexf_tmed * SEXF
+      cov_logkg_tmed * log(KG) +
+      cov_alb_tmed * ALB +
+      cov_ecogge1_tmed * ECOG_GE1 +
+      cov_raceasian_tmed * RACE_ASIAN +
+      cov_metastatic_site_count_tmed * met_capped +
+      cov_nlr_tmed * NLR +
+      cov_lmet_tmed * LMET +
+      cov_tumsld_tmed * TUM_SLD +
+      cov_line_2l_tmed * (1 - LINE_1L) +
+      cov_sexf_tmed * SEXF
 
     sd_log_time <- exp(lsd_log_time)
 

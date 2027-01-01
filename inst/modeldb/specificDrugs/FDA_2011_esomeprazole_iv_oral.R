@@ -30,7 +30,7 @@ FDA_2011_esomeprazole_iv_oral <- function() {
   paper_specific_parameters <- c(
     "lfdepot_pna0",
     "fdepot_pna0",
-    "e_pna_etalogitfdepot",
+    "cov_pna_etalogitfdepot",
     "etalogitfdepot",
     "fdepot_typ",
     "pna_scale",
@@ -136,20 +136,20 @@ FDA_2011_esomeprazole_iv_oral <- function() {
     lfdepot_pna_kdes <- log(0.014); label("Rate of the postnatal decline of the birth bioavailability term, per day of postnatal age (1/day)") # Table 5 'theta kFmax (%/day)' 1.4
     lfdepot_max <- log(0.996); label("Maximum (asymptotic) oral bioavailability of the maturation term (fraction)") # Table 5 'Fmax (%)' 99.6
     lpna50 <- log(1920); label("Postnatal age at half maturation of the bioavailability maturation term (day)") # Table 5 'MAT Fmax (day)' 1920
-    e_pna_etalogitfdepot <- -0.458; label("Power of the postnatal-age factor scaling the bioavailability IIV (unitless)") # Table 5 'theta PNA,F' -0.458
+    cov_pna_etalogitfdepot <- -0.458; label("Power of the postnatal-age factor scaling the bioavailability IIV (unitless)") # Table 5 'theta PNA,F' -0.458
 
     # Absorption (Table 5)
     lmat <- fixed(log(0.151)); label("Mean absorption time MAbsT = 1/ka (h)") # Table 5 'MAbsT (h)' 0.151 Fixed; footnote h 'estimated as 1/ka'
     lmtt <- log(1.6); label("Mean transit time MTT at log(PNA_days) = 6 (h)") # Table 5 'MTT (h)' 1.6
     lntr <- log(8.43); label("Number of transit compartments n at log(PNA_days) = 6 (unitless)") # Table 5 'n' 8.43
-    e_pna_mtt <- -0.369; label("Power of the postnatal-age factor on MTT (unitless)") # Table 5 'theta PNA,MTT' -0.369
-    e_pna_ntr <- 2.75; label("Power of the postnatal-age factor on n (unitless)") # Table 5 'theta PNA,n' 2.75
+    cov_pna_mtt <- -0.369; label("Power of the postnatal-age factor on MTT (unitless)") # Table 5 'theta PNA,MTT' -0.369
+    cov_pna_ntr <- 2.75; label("Power of the postnatal-age factor on n (unitless)") # Table 5 'theta PNA,n' 2.75
 
     # Residual error (Table 5; SDs, concentrations in umol/L)
     propSd <- 0.252; label("Esomeprazole proportional residual SD at log(PNA_days) = 6 (fraction)") # Table 5 'Esoprop' 0.252
     addSd <- 0.035; label("Esomeprazole additive residual SD at log(PNA_days) = 6 (umol/L)") # Table 5 'Esoadd (umol/L)' 0.035
-    e_pna_propSd <- -0.307; label("Power of the postnatal-age factor on the proportional residual SD (unitless)") # Table 5 'theta PNA,prop' -0.307
-    e_pna_addSd <- 1.5; label("Power of the postnatal-age factor on the additive residual SD (unitless)") # Table 5 'theta PNA,add' 1.5
+    cov_pna_propSd <- -0.307; label("Power of the postnatal-age factor on the proportional residual SD (unitless)") # Table 5 'theta PNA,prop' -0.307
+    cov_pna_addSd <- 1.5; label("Power of the postnatal-age factor on the additive residual SD (unitless)") # Table 5 'theta PNA,add' 1.5
     propSd_5oh <- fixed(0.08); label("5-hydroxy metabolite proportional residual SD (fraction)") # Table 5 '5-hydprop' 0.08 Fixed
     addSd_5oh <- fixed(0.01); label("5-hydroxy metabolite additive residual SD (umol/L)") # Table 5 '5-hydadd (umol/L)' 0.01 Fixed
     propSd_sfn <- fixed(0.11); label("Sulphone metabolite proportional residual SD (fraction)") # Table 5 'Sulprop' 0.11 Fixed
@@ -203,15 +203,15 @@ FDA_2011_esomeprazole_iv_oral <- function() {
     fdepot_typ <- fdepot_pna0 * exp(-fdepot_pna_kdes * pna_days) +
       fdepot_max * pna_days / (pna_days + pna50)
     fdepot <- expit(
-      logit(fdepot_typ) + etalogitfdepot * pna_scale^e_pna_etalogitfdepot
+      logit(fdepot_typ) + etalogitfdepot * pna_scale^cov_pna_etalogitfdepot
     )
 
     # Absorption: Savic transit chain, ktr = (n + 1) / MTT, into an
     # absorption compartment emptied at ka = 1 / MAbsT
     mat <- exp(lmat)
     ka <- 1 / mat
-    mtt <- exp(lmtt + etalmtt) * pna_scale^e_pna_mtt
-    ntr <- exp(lntr + etalntr) * pna_scale^e_pna_ntr
+    mtt <- exp(lmtt + etalmtt) * pna_scale^cov_pna_mtt
+    ntr <- exp(lntr + etalntr) * pna_scale^cov_pna_ntr
 
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -229,8 +229,8 @@ FDA_2011_esomeprazole_iv_oral <- function() {
     Cc_sfn <- central_sfn / vc_sfn
 
     # Esomeprazole residual SDs scale with the postnatal-age factor
-    propSd_i <- propSd * pna_scale^e_pna_propSd
-    addSd_i <- addSd * pna_scale^e_pna_addSd
+    propSd_i <- propSd * pna_scale^cov_pna_propSd
+    addSd_i <- addSd * pna_scale^cov_pna_addSd
 
     Cc ~ add(addSd_i) + prop(propSd_i) + combined2()
     Cc_5oh ~ add(addSd_5oh) + prop(propSd_5oh) + combined2()

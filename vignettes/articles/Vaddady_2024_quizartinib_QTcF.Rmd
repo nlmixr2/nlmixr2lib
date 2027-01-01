@@ -69,13 +69,13 @@ location for all parameters and equations.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lrbase` (baseline QTcF) | `log(409)` (409 ms; RSE 0.192%) | Table 2 ('Baseline'), Eq. 11 |
-| `e_tclock_decile3_rbase` | `-1.68` ms (RSE 33.9%) | Table 2 ('Fixed time effect for 3rd decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`10.3 < CTIME <= 10.9`) |
-| `e_tclock_decile10_rbase` | `-1.18` ms (RSE 54.7%) | Table 2 ('Fixed time effect for 10th decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`CTIME > 15.6`) |
+| `cov_tclock_decile3_rbase` | `-1.68` ms (RSE 33.9%) | Table 2 ('Fixed time effect for 3rd decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`10.3 < CTIME <= 10.9`) |
+| `cov_tclock_decile10_rbase` | `-1.18` ms (RSE 54.7%) | Table 2 ('Fixed time effect for 10th decile of clock time'), Eq. 11, Supplement 2 `$PRED` (`CTIME > 15.6`) |
 | `emax` | `35.2` ms (RSE 8.56%) | Table 2 ('Emax'), Eq. 10 |
 | `lec50` | `log(260)` (260 ng/mL; RSE 14.2%) | Table 2 ('EC50'), Eq. 10 |
 | `hill` | `fixed(1)` | Supplement 2 `$THETA` (`1 FIX ; 14_GAMMA_P`), Eq. 10 |
-| `e_age_rbase` | `0.000800` 1/year (RSE 17.7%) | Table 2 ('Age effect on Baseline'), Eq. 11 (centred at 56 years) |
-| `e_dis_hypokalemia_rbase` | `0.00997` (RSE 21.2%) | Table 2 ('Hypokalaemia effect on Baseline'), Eq. 11 |
+| `cov_age_rbase` | `0.000800` 1/year (RSE 17.7%) | Table 2 ('Age effect on Baseline'), Eq. 11 (centred at 56 years) |
+| `cov_dis_hypokalemia_rbase` | `0.00997` (RSE 21.2%) | Table 2 ('Hypokalaemia effect on Baseline'), Eq. 11 |
 | `etalrbase` | `0.0410^2 = 0.001681` (RSE 3.34%, SHR 1.22%) | Table 2 ('IIV Baseline (CV)' = 0.0410, approximate SD scale), Supplement 2 `$OMEGA` (`0.00168233`) |
 | `etaemax` | `30.7^2 = 942.49` ms^2 (RSE 9.77%, SHR 15.9%) | Table 2 ('IIV Emax (ms)' = 30.7, additive SD), Supplement 2 `$OMEGA` (`943.562`) |
 | `etalec50` | `0.741^2 = 0.549081` (RSE 17.6%, SHR 46.2%) | Table 2 ('IIV EC50 (CV)' = 0.741, approximate SD scale), Supplement 2 `$OMEGA` (`0.549983`) |

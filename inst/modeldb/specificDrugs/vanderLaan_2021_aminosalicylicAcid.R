@@ -24,7 +24,7 @@ vanderLaan_2021_aminosalicylicAcid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no efavirenz)",
-      notes = "Poster Table 2 'Effect of efavirenz on CL in a single child (%)' = +162%; estimated from both PK profiles of the only child on efavirenz, and retained because the interaction was reported in adults. CL is multiplied by (1 + e_conmed_efv_cl * CONMED_EFV).",
+      notes = "Poster Table 2 'Effect of efavirenz on CL in a single child (%)' = +162%; estimated from both PK profiles of the only child on efavirenz, and retained because the interaction was reported in adults. CL is multiplied by (1 + cov_conmed_efv_cl * CONMED_EFV).",
       source_name = "efavirenz"
     ),
     OCC = list(
@@ -113,11 +113,11 @@ vanderLaan_2021_aminosalicylicAcid <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, typical value (fraction)") # Poster Table 2 F = 1 fixed
 
     # Concomitant efavirenz effect on CL
-    e_conmed_efv_cl <- 1.62; label("Fractional increase in CL with concomitant efavirenz (fraction)") # Poster Table 2 'Effect of efavirenz on CL in a single child (%)' = +162 (+32, +351)
+    cov_conmed_efv_cl <- 1.62; label("Fractional increase in CL with concomitant efavirenz (fraction)") # Poster Table 2 'Effect of efavirenz on CL in a single child (%)' = +162 (+32, +351)
 
     # Allometric exponents (theory-based; not printed)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Poster Model / abstract Methods: allometric scaling per Holford 2013; exponent not printed
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc (unitless)") # Poster Model / abstract Methods: allometric scaling per Holford 2013; exponent not printed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Poster Model / abstract Methods: allometric scaling per Holford 2013; exponent not printed
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc (unitless)") # Poster Model / abstract Methods: allometric scaling per Holford 2013; exponent not printed
 
     # Between-subject variability
     etalcl ~ log(1 + 0.342^2) # Poster Table 2 BSV CL = 34.2% (95% CI 21.8, 46.8)
@@ -141,8 +141,8 @@ vanderLaan_2021_aminosalicylicAcid <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     # 2. Individual parameters (reference weight 13.3 kg)
-    cl <- exp(lcl + etalcl) * (WT / 13.3)^e_wt_cl * (1 + e_conmed_efv_cl * CONMED_EFV)
-    vc <- exp(lvc) * (WT / 13.3)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 13.3)^cov_wt_cl * (1 + cov_conmed_efv_cl * CONMED_EFV)
+    vc <- exp(lvc) * (WT / 13.3)^cov_wt_vc
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)

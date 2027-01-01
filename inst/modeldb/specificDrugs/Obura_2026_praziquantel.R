@@ -148,9 +148,9 @@ Obura_2026_praziquantel <- function() {
     lfdepot <- fixed(log(1)); label("Oral bioavailability of the depot (unitless)")
     # Not estimated: Eqs. 1-4 contain no F and Table 2 reports only apparent CL and V.
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")
     # Methods (Structural model development): 'Allometric exponents were fixed to 0.75 and 1 for clearance and volume'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)")
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)")
     # Methods (Structural model development): exponent on volume fixed to 1; Eq. 2 '(wt/14)'
 
     # ------------------------------------------------------------------------
@@ -180,8 +180,8 @@ Obura_2026_praziquantel <- function() {
   model({
     # 1. Individual parameters; CL and V scaled to a 14 kg child (Eq. 2).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 14)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 14)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 14)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 14)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
 
     kcp <- exp(lk12 + etalk12)

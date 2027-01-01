@@ -62,9 +62,9 @@ FDA_2018_nilotinib_pk <- function() {
     ltlag <- fixed(log(0.7)); label("Absorption lag time ALAG1 (h)") # Table 10 THETA(6) 'Absorption lag, ALAG1' = 0.7 h; RSE and CI printed as NA (fixed)
 
     # Covariate effects (Table 10, 'Parameters related to covariates')
-    e_bsa_cl <- 0.678; label("Power exponent of BSA / 1.73 m^2 on CL and Q (unitless)") # Table 10 THETA(7) 'Exponent for BSA for clearances' = 0.678 (RSE 21.3%)
-    e_bsa_vc <- 0.565; label("Power exponent of BSA / 1.73 m^2 on V1 and V2 (unitless)") # Table 10 THETA(8) 'Exponent for BSA for volumes' = 0.565 (RSE 42.8%)
-    e_tbilir_cl <- -0.221; label("Power exponent of normalised total bilirubin / 0.5 on CL (unitless)") # Table 10 THETA(9) 'Exponent for normalized total bilirubin' = -0.221 (RSE 20.5%)
+    cov_bsa_cl <- 0.678; label("Power exponent of BSA / 1.73 m^2 on CL and Q (unitless)") # Table 10 THETA(7) 'Exponent for BSA for clearances' = 0.678 (RSE 21.3%)
+    cov_bsa_vc <- 0.565; label("Power exponent of BSA / 1.73 m^2 on V1 and V2 (unitless)") # Table 10 THETA(8) 'Exponent for BSA for volumes' = 0.565 (RSE 42.8%)
+    cov_tbilir_cl <- -0.221; label("Power exponent of normalised total bilirubin / 0.5 on CL (unitless)") # Table 10 THETA(9) 'Exponent for normalized total bilirubin' = -0.221 (RSE 20.5%)
 
     # IIV: Table 10 prints SD(eta) expressed as a percentage; the variances
     # below are (SD / 100)^2.
@@ -82,10 +82,10 @@ FDA_2018_nilotinib_pk <- function() {
   model({
     # Power covariate effects, BSA referenced to 1.73 m^2 and normalised
     # total bilirubin referenced to 0.5 (Table 10 parameter descriptions).
-    bsa_cl <- (BSA / 1.73)^e_bsa_cl
-    bsa_v <- (BSA / 1.73)^e_bsa_vc
+    bsa_cl <- (BSA / 1.73)^cov_bsa_cl
+    bsa_v <- (BSA / 1.73)^cov_bsa_vc
 
-    cl <- exp(lcl + etalcl) * bsa_cl * (TBILIR / 0.5)^e_tbilir_cl
+    cl <- exp(lcl + etalcl) * bsa_cl * (TBILIR / 0.5)^cov_tbilir_cl
     vc <- exp(lvc + etalvc) * bsa_v
     q <- exp(lq + etalq) * bsa_cl
     vp <- exp(lvp + etalvp) * bsa_v

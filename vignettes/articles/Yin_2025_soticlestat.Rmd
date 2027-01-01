@@ -79,9 +79,9 @@ was time-matched from day -1.
 |---|---|---|
 | Model equation (DeltaQTcF on TRT, time, concentration) | -- | Methods, 'Endpoint definitions and statistical analyses', equation; File S2 SAS code |
 | Placebo-corrected contrast (time effects cancel) | -- | Derived from the Methods equation; Table 2 footnote |
-| Parent model `e_on_treatment_e0` | 0.69 ms (t = 0.45) | Table S4, 'Individual Analyte, Soticlestat only' |
+| Parent model `cov_on_treatment_e0` | 0.69 ms (t = 0.45) | Table S4, 'Individual Analyte, Soticlestat only' |
 | Parent model `slope` | 0.00013 ms/(ng/mL) (p = 0.8287) | Table S4; Discussion |
-| M-I model `e_on_treatment_e0` | 0.64 ms (t = 0.43) | Table S4, 'Individual Analyte, M-I only' |
+| M-I model `cov_on_treatment_e0` | 0.64 ms (t = 0.43) | Table S4, 'Individual Analyte, M-I only' |
 | M-I model `slope` | -0.0000306 ms/(ng/mL) (p = 0.9947) | Table S4; Discussion |
 | `addSd` (both) | fixed(0); not reported | -- |
 | Random intercept / slope (both) | not reported; omitted | Methods; Table 2 footnote |
@@ -118,7 +118,7 @@ predict_ddqtcf <- function(model, conc, cov_name, on_treatment = 1) {
 These are exact identities of the encoding, so they are asserted at machine
 precision. A placebo subject (`ON_TREATMENT = 0`, concentration 0) must return
 exactly 0 ms, since the output is the contrast against placebo. An active
-subject must return `e_on_treatment_e0 + slope * C`.
+subject must return `cov_on_treatment_e0 + slope * C`.
 
 ```{r structural}
 conc_grid <- c(0, 100, 1000, 5000, 10000)

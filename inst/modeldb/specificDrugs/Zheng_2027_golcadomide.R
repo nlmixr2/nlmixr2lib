@@ -151,11 +151,11 @@ Zheng_2027_golcadomide <- function() {
     lq <- log(17.9); label("Apparent intercompartmental clearance Q/F, BSA 1.85 m^2 (L/h)") # Table 2, Q = 17.9 L/h (RSE 6.6%)
     lvp <- log(139); label("Apparent peripheral volume V2/F, DLBCL-001, BSA 1.85 m^2 (L)") # Table 2, V2 = 139 L (RSE 12.7%)
 
-    e_hct_cl <- 1.43; label("Power exponent of baseline haematocrit on CL/F (unitless)") # Table 2 covariate effects, beta Cl,HCT = 1.43 (RSE 26.1%)
-    e_study_nhl001_cl <- -0.31; label("Log-scale shift in CL/F for study NHL-001 vs DLBCL-001 (unitless)") # Table 2 covariate effects, beta Cl,STUDY (Study NHL-001) = -0.31 (RSE 34.6%)
-    e_bsa_q <- 2.55; label("Power exponent of body surface area on Q/F (unitless)") # Table 2 covariate effects, beta Q,BSA = 2.55 (RSE 19.7%)
-    e_study_nhl001_vp <- -0.35; label("Log-scale shift in V2/F for study NHL-001 vs DLBCL-001 (unitless)") # Table 2 covariate effects, beta V2,STUDY (Study NHL-001) = -0.35 (RSE 42.8%)
-    e_bsa_vp <- 1.92; label("Power exponent of body surface area on V2/F (unitless)") # Table 2 covariate effects, beta V2,BSA = 1.92 (RSE 25.2%)
+    cov_hct_cl <- 1.43; label("Power exponent of baseline haematocrit on CL/F (unitless)") # Table 2 covariate effects, beta Cl,HCT = 1.43 (RSE 26.1%)
+    cov_study_nhl001_cl <- -0.31; label("Log-scale shift in CL/F for study NHL-001 vs DLBCL-001 (unitless)") # Table 2 covariate effects, beta Cl,STUDY (Study NHL-001) = -0.31 (RSE 34.6%)
+    cov_bsa_q <- 2.55; label("Power exponent of body surface area on Q/F (unitless)") # Table 2 covariate effects, beta Q,BSA = 2.55 (RSE 19.7%)
+    cov_study_nhl001_vp <- -0.35; label("Log-scale shift in V2/F for study NHL-001 vs DLBCL-001 (unitless)") # Table 2 covariate effects, beta V2,STUDY (Study NHL-001) = -0.35 (RSE 42.8%)
+    cov_bsa_vp <- 1.92; label("Power exponent of body surface area on V2/F (unitless)") # Table 2 covariate effects, beta V2,BSA = 1.92 (RSE 25.2%)
 
     lkin <- log(2.84); label("Zero-order production rate of Ikaros Kin (%/h)") # Table 4, Kin = 2.84 %/h (RSE 14.1%)
     lkout <- log(0.0333); label("First-order degradation rate constant of Ikaros Kout (1/h)") # Table 4, Kout = 0.0333 1/h (RSE 19.4%)
@@ -181,10 +181,10 @@ Zheng_2027_golcadomide <- function() {
     # Monolix covariate model: log(P) = log(Ppop) + beta * log(COV / ref) for
     # continuous covariates and + beta * indicator for the study category.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + e_hct_cl * log(HCT / 36.5) + e_study_nhl001_cl * STUDY_NHL001)
+    cl <- exp(lcl + etalcl + cov_hct_cl * log(HCT / 36.5) + cov_study_nhl001_cl * STUDY_NHL001)
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + etalq + e_bsa_q * log(BSA / 1.85))
-    vp <- exp(lvp + etalvp + e_bsa_vp * log(BSA / 1.85) + e_study_nhl001_vp * STUDY_NHL001)
+    q <- exp(lq + etalq + cov_bsa_q * log(BSA / 1.85))
+    vp <- exp(lvp + etalvp + cov_bsa_vp * log(BSA / 1.85) + cov_study_nhl001_vp * STUDY_NHL001)
 
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)

@@ -97,7 +97,7 @@ Yin_2021_pexidartinib_orr <- function() {
     emax <- 5.85; label("Maximal pexidartinib effect on the log odds of a better response, Emax (unitless)") # Table S3 Emax = 5.85 (90% CrI 2.57, 11.11)
     lec50 <- log(66900); label("Daily average pexidartinib AUC giving half of Emax, EC50 (ng*h/mL)") # Table S3 EC50 = 66,900.00 (90% CrI 4760, 911000)
     hill <- 0.65; label("Hill coefficient of the pexidartinib Emax term, gamma (unitless)") # Table S3 gamma = 0.65 (90% CrI 0.04, 4.95)
-    e_joint_small_orr <- 0.85; label("Log odds ratio of a better response for small-joint versus large-joint disease (unitless)") # Table S3 'Joint size (large vs small)' = 0.85 (90% CrI 0.04, 1.65); applied to the small joint, see covariateData
+    cov_joint_small_orr <- 0.85; label("Log odds ratio of a better response for small-joint versus large-joint disease (unitless)") # Table S3 'Joint size (large vs small)' = 0.85 (90% CrI 0.04, 1.65); applied to the small joint, see covariateData
 
     # The source likelihood is ordered categorical with no residual error;
     # these placeholders only let the nlmixr2 observation machinery accept
@@ -109,7 +109,7 @@ Yin_2021_pexidartinib_orr <- function() {
   model({
     ec50 <- exp(lec50)
     drug_effect <- emax * AUC_PEXIDARTINIB^hill / (ec50^hill + AUC_PEXIDARTINIB^hill)
-    lp_orr <- drug_effect + e_joint_small_orr * JOINT_SMALL
+    lp_orr <- drug_effect + cov_joint_small_orr * JOINT_SMALL
 
     # Cumulative probabilities of nonresponse and of no better than PR.
     pcum0 <- expit(logite0 - lp_orr)

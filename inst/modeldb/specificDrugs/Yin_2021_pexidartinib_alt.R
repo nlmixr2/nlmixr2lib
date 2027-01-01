@@ -85,7 +85,7 @@ Yin_2021_pexidartinib_alt <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; the Figure 4 reference individual)",
-      notes = "Table S5 prints the effect for male versus female, so it enters as e_sexm_haz * (1 - SEXF).",
+      notes = "Table S5 prints the effect for male versus female, so it enters as cov_sexm_haz * (1 - SEXF).",
       source_name = "Gender (male vs female)"
     ),
     RACE_WHITE = list(
@@ -150,14 +150,14 @@ Yin_2021_pexidartinib_alt <- function() {
     lhaz_base_p2 <- -6.401; label("Baseline log hazard of ALT > 3 x ULN, 4-8 weeks, at the reference covariates, natural-log scale (1/week)") # Table S5 alpha 2 = -6.401 (90% CrI -9.208, -4.382)
     lhaz_base_p3 <- -7.770; label("Baseline log hazard of ALT > 3 x ULN, 8-12 weeks, at the reference covariates, natural-log scale (1/week)") # Table S5 alpha 3 = -7.770 (90% CrI -10.736, -5.496)
     lhaz_base_p4 <- -9.016; label("Baseline log hazard of ALT > 3 x ULN, 12-80 weeks, at the reference covariates, natural-log scale (1/week)") # Table S5 alpha 4 = -9.016 (90% CrI -11.901, -6.951)
-    e_cav_haz <- 0.344; label("Slope of the log hazard on log(CAV + 0.01), CAV in ng/mL (unitless)") # Table S5 'Log Cavg' = 0.344 (90% CrI 0.137, 0.67)
-    e_age_haz <- 0.036; label("Change in the log hazard per year of age above 44 years (1/year)") # Table S5 'Age (y)' = 0.036 (90% CrI 0.013, 0.058)
-    e_wt_haz <- -0.002; label("Change in the log hazard per kg of body weight above 80 kg (1/kg)") # Table S5 'Weight (kg)' = -0.002 (90% CrI -0.018, 0.014)
-    e_altr_haz <- 0.936; label("Change in the log hazard per unit of baseline ALT/ULN above 0.48 (unitless)") # Table S5 'Baseline ALT/ULN' = 0.936 (90% CrI 0.348, 1.512)
-    e_sexm_haz <- -0.736; label("Log hazard ratio for male versus female patients (unitless)") # Table S5 'Gender (male vs female)' = -0.736 (90% CrI -1.447, -0.034)
-    e_race_white_haz <- -0.305; label("Log hazard ratio for White versus non-White patients (unitless)") # Table S5 'Race (white vs non-white)' = -0.305 (90% CrI -1.109, 0.661)
-    e_tumtp_nontgct_haz <- -1.595; label("Log hazard ratio for non-TGCT versus TGCT tumor type (unitless)") # Table S5 'Tumor type (non-TGCT vs TGCT)' = -1.595 (90% CrI -2.577, -0.763)
-    e_placebo_crossover_haz <- -0.911; label("Log hazard ratio for placebo-crossover versus other patients (unitless)") # Table S5 'Placebo crossover (yes vs no)' = -0.911 (90% CrI -1.991, -0.028)
+    cov_cav_haz <- 0.344; label("Slope of the log hazard on log(CAV + 0.01), CAV in ng/mL (unitless)") # Table S5 'Log Cavg' = 0.344 (90% CrI 0.137, 0.67)
+    cov_age_haz <- 0.036; label("Change in the log hazard per year of age above 44 years (1/year)") # Table S5 'Age (y)' = 0.036 (90% CrI 0.013, 0.058)
+    cov_wt_haz <- -0.002; label("Change in the log hazard per kg of body weight above 80 kg (1/kg)") # Table S5 'Weight (kg)' = -0.002 (90% CrI -0.018, 0.014)
+    cov_altr_haz <- 0.936; label("Change in the log hazard per unit of baseline ALT/ULN above 0.48 (unitless)") # Table S5 'Baseline ALT/ULN' = 0.936 (90% CrI 0.348, 1.512)
+    cov_sexm_haz <- -0.736; label("Log hazard ratio for male versus female patients (unitless)") # Table S5 'Gender (male vs female)' = -0.736 (90% CrI -1.447, -0.034)
+    cov_race_white_haz <- -0.305; label("Log hazard ratio for White versus non-White patients (unitless)") # Table S5 'Race (white vs non-white)' = -0.305 (90% CrI -1.109, 0.661)
+    cov_tumtp_nontgct_haz <- -1.595; label("Log hazard ratio for non-TGCT versus TGCT tumor type (unitless)") # Table S5 'Tumor type (non-TGCT vs TGCT)' = -1.595 (90% CrI -2.577, -0.763)
+    cov_placebo_crossover_haz <- -0.911; label("Log hazard ratio for placebo-crossover versus other patients (unitless)") # Table S5 'Placebo crossover (yes vs no)' = -0.911 (90% CrI -1.991, -0.028)
   })
 
   model({
@@ -171,15 +171,15 @@ Yin_2021_pexidartinib_alt <- function() {
     }
 
     # Continuous covariates centred at the Figure 4 reference individual.
-    lhaz_cov <- e_age_haz * (AGE - 44) +
-      e_wt_haz * (WT - 80) +
-      e_altr_haz * (ALTR - 0.48) +
-      e_sexm_haz * (1 - SEXF) +
-      e_race_white_haz * RACE_WHITE +
-      e_tumtp_nontgct_haz * TUMTP_NONTGCT +
-      e_placebo_crossover_haz * PLACEBO_CROSSOVER
+    lhaz_cov <- cov_age_haz * (AGE - 44) +
+      cov_wt_haz * (WT - 80) +
+      cov_altr_haz * (ALTR - 0.48) +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_race_white_haz * RACE_WHITE +
+      cov_tumtp_nontgct_haz * TUMTP_NONTGCT +
+      cov_placebo_crossover_haz * PLACEBO_CROSSOVER
 
-    hazard <- exp(lhaz_base + e_cav_haz * log(CAV + 0.01) + lhaz_cov)
+    hazard <- exp(lhaz_base + cov_cav_haz * log(CAV + 0.01) + lhaz_cov)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

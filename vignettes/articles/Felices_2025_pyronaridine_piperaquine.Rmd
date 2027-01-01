@@ -85,10 +85,10 @@ published separately). The model was fitted in SAS 9.4 (final AIC 6939.1).
 |---|---|---|
 | Model structure | linear PYR + Emax PQP mixed-effects, Eq. S2 | Supplement |
 | `e0` (theta_0) | -3.2369 ms | Table S1 |
-| `e_trt_pyr_e0` (theta_3,PYR) | 1.9266 ms | Table S1 |
-| `e_trt_pqp_e0` (theta_3,PQP) | 3.4972 ms | Table S1 |
-| `e_trt_pyr_pqp_e0` (theta_3,PYR+PQP) | 2.5538 ms | Table S1 |
-| `e_qtc_bl_e0` (theta_6) | -0.1161 ms/ms | Table S1 |
+| `cov_trt_pyr_e0` (theta_3,PYR) | 1.9266 ms | Table S1 |
+| `cov_trt_pqp_e0` (theta_3,PQP) | 3.4972 ms | Table S1 |
+| `cov_trt_pyr_pqp_e0` (theta_3,PYR+PQP) | 2.5538 ms | Table S1 |
+| `cov_qtc_bl_e0` (theta_6) | -0.1161 ms/ms | Table S1 |
 | `slope` (theta_2, PYR) | 0.009375 ms/(ng/mL) | Table S1 |
 | `emax` (theta_1^1, PQP) | 25.6571 ms | Table S1 |
 | `ec50` (theta_1^2, PQP) | 300.00 ng/mL | Table S1 |
@@ -179,9 +179,9 @@ difference is floating-point arithmetic).
 
 ```{r closedform}
 p <- mod_typ$theta
-closed_pyr <- function(pyr) p[["e_trt_pyr_e0"]] + p[["slope"]] * pyr
+closed_pyr <- function(pyr) p[["cov_trt_pyr_e0"]] + p[["slope"]] * pyr
 closed_pqp <- function(pqp) {
-  p[["e_trt_pqp_e0"]] + p[["emax"]] * pqp / (p[["ec50"]] + pqp)
+  p[["cov_trt_pqp_e0"]] + p[["emax"]] * pqp / (p[["ec50"]] + pqp)
 }
 stopifnot(
   isTRUE(all.equal(ddQTcF(pyr = 321.4, trt_pyr = 1), closed_pyr(321.4))),

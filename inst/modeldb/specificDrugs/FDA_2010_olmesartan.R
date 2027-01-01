@@ -104,9 +104,9 @@ FDA_2010_olmesartan <- function() {
     label("Apparent intercompartmental clearance Q/F at 50 kg (L/h)") # Table 3 'Q (L/h) 0.64 (24)'
 
     # Allometric exponents
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of weight on CL/F and Q/F (unitless)") # p. 23 '(WT/Median WT)**0.75' on CL/F; applied to Q/F by the maintainers (assumed)
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of weight on V1/F and V2/F (unitless)") # not printed; p. 18 says weight affects V/F; standard value 1 assumed by the maintainers
 
     # IIV: %CV converted as omega^2 = log(1 + CV^2)
@@ -122,10 +122,10 @@ FDA_2010_olmesartan <- function() {
     ref_wt <- 50
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc_vp
-    q <- exp(lq) * (WT / ref_wt)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / ref_wt)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

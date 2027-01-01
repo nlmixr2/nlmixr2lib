@@ -111,13 +111,13 @@ Avachat_2026_lamotrigine <- function() {
     # Avachat 2026 Supplementary Table S3. Estimates are printed on the
     # back-transformed (exponentiated) scale; they enter here as logs.
     lcl <- log(30.77); label("Typical lamotrigine CL/F at the intercept: >= 60 y, female, no inhibitor, no inducer, non-smoker, 0 lb (L/day)") # Table S3 'Intercept (beta0)' 30.77 (95% CI 26.670-35.490)
-    e_age_lt60_cl <- log(1.22); label("Log-scale effect of age 18 to < 60 years (vs >= 60) on CL/F (unitless)") # Table S3 'Age group: Younger (beta1)' 1.22 (1.100-1.352)
-    e_male_cl <- log(1.09); label("Log-scale effect of male sex (vs female) on CL/F (unitless)") # Table S3 'Sex: Male (beta2)' 1.09 (0.945-1.264)
-    e_conmed_vpa_cl <- log(0.49); label("Log-scale effect of concomitant valproic acid on CL/F (unitless)") # Table S3 'Inhibitor (beta3)' 0.49 (0.445-0.537)
-    e_conmed_eiaed_cl <- log(1.49); label("Log-scale effect of a concomitant enzyme-inducing AED on CL/F (unitless)") # Table S3 'Inducer (beta4)' 1.49 (1.393-1.614)
-    e_smoke_cl <- log(1.11); label("Log-scale effect of smoking on CL/F (unitless)") # Table S3 'Smoking Status (beta5)' 1.11 (1.023-1.199)
-    e_wt_cl <- log(1.026); label("Log-scale effect of body weight on CL/F per 10 lb (unitless)") # Table S3 'Weight:10lb increase (beta6)' 1.026 (1.020-1.033)
-    e_age_lt60_male_cl <- log(0.87); label("Log-scale age-group x sex interaction on CL/F (younger men) (unitless)") # Table S3 'Age group * Sex (beta7)' 0.87 (0.745-1.024)
+    cov_age_lt60_cl <- log(1.22); label("Log-scale effect of age 18 to < 60 years (vs >= 60) on CL/F (unitless)") # Table S3 'Age group: Younger (beta1)' 1.22 (1.100-1.352)
+    cov_male_cl <- log(1.09); label("Log-scale effect of male sex (vs female) on CL/F (unitless)") # Table S3 'Sex: Male (beta2)' 1.09 (0.945-1.264)
+    cov_conmed_vpa_cl <- log(0.49); label("Log-scale effect of concomitant valproic acid on CL/F (unitless)") # Table S3 'Inhibitor (beta3)' 0.49 (0.445-0.537)
+    cov_conmed_eiaed_cl <- log(1.49); label("Log-scale effect of a concomitant enzyme-inducing AED on CL/F (unitless)") # Table S3 'Inducer (beta4)' 1.49 (1.393-1.614)
+    cov_smoke_cl <- log(1.11); label("Log-scale effect of smoking on CL/F (unitless)") # Table S3 'Smoking Status (beta5)' 1.11 (1.023-1.199)
+    cov_wt_cl <- log(1.026); label("Log-scale effect of body weight on CL/F per 10 lb (unitless)") # Table S3 'Weight:10lb increase (beta6)' 1.026 (1.020-1.033)
+    cov_age_lt60_male_cl <- log(0.87); label("Log-scale age-group x sex interaction on CL/F (younger men) (unitless)") # Table S3 'Age group * Sex (beta7)' 0.87 (0.745-1.024)
 
     # The participant random intercept b_i and the residual epsilon_ij are
     # on log(CL/F); neither variance is printed in the paper or supplement.
@@ -130,10 +130,10 @@ Avachat_2026_lamotrigine <- function() {
     # Weight enters per 10 lb, uncentred.
     wt10lb <- WT * 2.20462 / 10
 
-    cl <- exp(lcl + e_age_lt60_cl * younger + e_male_cl * male +
-      e_conmed_vpa_cl * CONMED_VPA + e_conmed_eiaed_cl * CONMED_EIAED +
-      e_smoke_cl * SMOKE + e_wt_cl * wt10lb +
-      e_age_lt60_male_cl * younger * male)
+    cl <- exp(lcl + cov_age_lt60_cl * younger + cov_male_cl * male +
+      cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_eiaed_cl * CONMED_EIAED +
+      cov_smoke_cl * SMOKE + cov_wt_cl * wt10lb +
+      cov_age_lt60_male_cl * younger * male)
 
     # Css (mg/L) = daily dose (mg/day) / CL/F (L/day).
     Cc <- DOSE_LTG_MGD / cl

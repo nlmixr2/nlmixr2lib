@@ -70,13 +70,13 @@ str(readModelDb("Grisic_2022_avelumab")()$population)
 | `lvc` | log(3.29 L) | Table 1 |
 | `lq` | log(0.022 L/h) | Table 1 |
 | `lvp` | log(1.1 L) | Table 1 |
-| `e_alb_cl` | -0.0193 per g/L | Table 1 'Effect of albumin on CL' |
-| `e_tumor_size_cl` | 0.00476 per mm | Table 1 'Effect of TS on CL' |
+| `cov_alb_cl` | -0.0193 per g/L | Table 1 'Effect of albumin on CL' |
+| `cov_tumor_size_cl` | 0.00476 per mm | Table 1 'Effect of TS on CL' |
 | `lrbase` | log(93.5 mm) | Table 1 'Baseline TS' |
 | `lkkill` | log(0.105 /month) | Table 1 'KD' |
 | `lkgrow` | log(0.0321 /month) | Table 1 'KG' |
 | `llambda` | log(0.199 /month) | Table 1 'lambda' |
-| `e_conc_lambda` | 0.00052 per ug/mL | Table 1 'Effect of drug concentration on effect decay' |
+| `cov_conc_lambda` | 0.00052 per ug/mL | Table 1 'Effect of drug concentration on effect decay' |
 | `boxcox_lrbase` | -0.391 | Table 1 'Box-Cox for baseline TS' |
 | `boxcox_llambda` | -2.97 | Table 1 'Box-Cox for effect decay' |
 | `etalcl`, `etalvc` | 0.31^2, 0.25^2 | Table 1 IIV 31 and 25 %CV |
@@ -88,8 +88,8 @@ str(readModelDb("Grisic_2022_avelumab")()$population)
 | `logit_dropout` | `theta0 + theta_CBTS * CBTS + theta_PRD * PD` | Eq. 7 |
 | `prob_dropout` | `exp(LP) / (1 + exp(LP))` | Eq. 8 |
 | `logitp_dropout` | -2.03 (fixed) | Table 1 'Dropout: Intercept logit' |
-| `e_rcfb_sld_pred_p_dropout` | 1.76 (fixed) | Table 1 'Dropout: Effect of relative change from baseline TS' |
-| `e_progression_sld_p_dropout` | 1.91 (fixed) | Table 1 'Dropout: Effect of progressive disease' |
+| `cov_rcfb_sld_pred_p_dropout` | 1.76 (fixed) | Table 1 'Dropout: Effect of relative change from baseline TS' |
+| `cov_progression_sld_p_dropout` | 1.91 (fixed) | Table 1 'Dropout: Effect of progressive disease' |
 
 # Typical patients of Figure 5
 
@@ -221,14 +221,14 @@ stopifnot(
 
 # Closed-form checks of the tumor equation and the clearance terms
 
-With the exposure effect switched off (`e_conc_lambda = 0`), lambda is a
+With the exposure effect switched off (`cov_conc_lambda = 0`), lambda is a
 constant. Eq. 5 then integrates to
 `TS(t) = TS0 * exp(KG * t - KD * (1 - exp(-lambda0 * t)) / lambda0)`.
 Both sides use the same parameters, so the solver must match the formula to
 within its numerical tolerance.
 
 ```{r closed-form-tumor}
-mod_noexp <- mod |> rxode2::ini(e_conc_lambda = 0)
+mod_noexp <- mod |> rxode2::ini(cov_conc_lambda = 0)
 sim_noexp <- rxode2::rxSolve(
   mod_noexp, events = filter(ev_fig5, id == 5), omega = NA,
   returnType = "data.frame", atol = 1e-10, rtol = 1e-10
@@ -244,7 +244,7 @@ stopifnot(max(abs(sim_noexp$tumor_size / ts_closed - 1)) < 1e-6)
 # Clearance at time zero is the identity of Eqs. 1-3.
 cl_t0 <- sim_fig5 |>
   filter(time == 0) |>
-  mutate(cl_expected = cl0 * (1 + theta[["e_tumor_size_cl"]] * (ts0 - 51)))
+  mutate(cl_expected = cl0 * (1 + theta[["cov_tumor_size_cl"]] * (ts0 - 51)))
 stopifnot(max(abs(cl_t0$cl / cl_t0$cl_expected - 1)) < 1e-8)
 ```
 
@@ -273,14 +273,14 @@ stopifnot(max(abs(cl_alb$ratio_to_40 - (1 - 0.0193 * (cl_alb$ALB - 40)))) < 1e-8
 
 The paper reports no NCA. The check below therefore compares PKNCA with an
 exact quantity. With the tumor-size effect on clearance switched off
-(`e_tumor_size_cl = 0`), clearance is constant, so after a single dose
+(`cov_tumor_size_cl = 0`), clearance is constant, so after a single dose
 `AUC(0-inf) = Dose / CL`. The tumor-size effect is what makes avelumab's
 clearance time-varying. It is checked separately, by the identity at time
 zero above and by Figure 5. Two single doses are compared: the 800 mg flat
 dose, and 10 mg/kg at 70 kg (700 mg).
 
 ```{r pknca}
-mod_nots <- mod |> rxode2::ini(e_tumor_size_cl = 0)
+mod_nots <- mod |> rxode2::ini(cov_tumor_size_cl = 0)
 nca_subjects <- tibble(
   id = 1:2, treatment = c("800 mg", "700 mg (10 mg/kg, 70 kg)"), amt_mg = c(800, 700),
   ALB = 40, etalcl = 0, etalvc = 0, etalrbase = 0, etalkkill = 0, etalkgrow = 0,

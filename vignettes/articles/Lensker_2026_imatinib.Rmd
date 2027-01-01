@@ -86,13 +86,13 @@ The same information is available programmatically via
 | Quantity | Value | Source |
 |---|---|---|
 | `lctrough` | 1.8646 | Table S2 model a, intercept |
-| `e_dose_ctrough` | 0.9111 | Table S2 model a, log(dose); Results beta = 0.911 (0.595, 1.227) |
+| `cov_dose_ctrough` | 0.9111 | Table S2 model a, log(dose); Results beta = 0.911 (0.595, 1.227) |
 | `etalctrough` | 0.3255^2 | Table S2 model a, patients (SD) |
 | `expSd` | 0.3802 | Table S2 model a, residual (SD) |
 | `lcl` | log(10.8 L/h), fixed | Eq. 1 (Menon-Andersen 2009) |
 | `lvc` | log(284 L), fixed | Eq. 1 (Menon-Andersen 2009) |
-| `e_wt_cl` | 0.75, fixed | Eq. 1 |
-| `e_wt_vc` | 1, fixed | Eq. 1 |
+| `cov_wt_cl` | 0.75, fixed | Eq. 1 |
+| `cov_wt_vc` | 1, fixed | Eq. 1 |
 | log-linear trough model | -- | Supplementary Eq. S2; Table S2 model a |
 | `kel = cl / vc` | -- | Eq. 1 |
 | `corr_factor`, `Cc = ctrough24 / corr_factor` | -- | Eq. 3; Figure 2a |
@@ -100,8 +100,8 @@ The same information is available programmatically via
 
 ```{r source-trace}
 printed <- c(
-  lctrough = 1.8646, e_dose_ctrough = 0.9111, lcl = log(10.8),
-  lvc = log(284), e_wt_cl = 0.75, e_wt_vc = 1, expSd = 0.3802
+  lctrough = 1.8646, cov_dose_ctrough = 0.9111, lcl = log(10.8),
+  lvc = log(284), cov_wt_cl = 0.75, cov_wt_vc = 1, expSd = 0.3802
 )
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 stopifnot(
@@ -118,7 +118,7 @@ also ships as `MenonAndersen_2009_imatinib`:
 ```{r menon-andersen}
 ma <- rxode2::rxode2(readModelDb("MenonAndersen_2009_imatinib"))
 th_ma <- setNames(ma$iniDf$est, ma$iniDf$name)
-shared <- c("lcl", "lvc", "e_wt_cl", "e_wt_vc")
+shared <- c("lcl", "lvc", "cov_wt_cl", "cov_wt_vc")
 rbind(Lensker_2026 = th[shared], MenonAndersen_2009 = th_ma[shared])
 stopifnot(all(abs(th[shared] - th_ma[shared]) < 1e-12))
 ```

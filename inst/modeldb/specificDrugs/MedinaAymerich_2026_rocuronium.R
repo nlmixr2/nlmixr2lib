@@ -108,9 +108,9 @@ MedinaAymerich_2026_rocuronium <- function() {
     lq <- log(0.204); label("Intercompartmental clearance, not weight-scaled (L/h)") # Table 2: Q 0.204 L/h (RSE 27.2%)
     lvp <- log(3.44); label("Peripheral volume, not weight-scaled (L)") # Table 2: V2 3.44 L (RSE 36.9%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Table 2: WT on CL exponent 0.75 fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Table 2: WT on V exponent 1 fixed
-    e_crcl_cl <- 0.65; label("Power exponent of eGFR/91.43 on CL (unitless)") # Table 2: eGFR on CL exponent 0.65 (RSE 22%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Table 2: WT on CL exponent 0.75 fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Table 2: WT on V exponent 1 fixed
+    cov_crcl_cl <- 0.65; label("Power exponent of eGFR/91.43 on CL (unitless)") # Table 2: eGFR on CL exponent 0.65 (RSE 22%)
 
     # Table 2 footnote: CV% = sqrt(exp(OMEGA) - 1) * 100, so OMEGA = log(CV^2 + 1).
     etalcl ~ 0.155366 # log(0.410^2 + 1); Table 2: IIV CL 41.0% CV (RSE 35.4%, shrinkage 13.7%)
@@ -124,8 +124,8 @@ MedinaAymerich_2026_rocuronium <- function() {
     #   V  (L)   = 12.7 * (WT/70)^1
     #   Q  (L/h) = 0.204
     #   V2 (L)   = 3.44
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 91.43)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 91.43)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

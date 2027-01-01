@@ -69,13 +69,13 @@ str(mod_meta$population)
 |---|---|---|
 | Structure: two compartments, first-order elimination, IV infusion into central | -- | Section 2.2; Figure 1 |
 | `lcl` (CL1, CL at eGFR = 70) | log(4.41) L/h | Table 2, CL1 median 4.41 (95% CI 3.84-5.27), MAWD 1.24 |
-| `e_crcl_cl` (CL2, eGFR exponent) | 0.72 | Table 2, CL2 median 0.72 (95% CI 0.57-0.92), MAWD 0.29 |
+| `cov_crcl_cl` (CL2, eGFR exponent) | 0.72 | Table 2, CL2 median 0.72 (95% CI 0.57-0.92), MAWD 0.29 |
 | `lvc` (V1, V at TBW = 76.5 kg) | log(20.40) L | Table 2, V1 median 20.40 (95% CI 16.58-26.49), MAWD 5.45 |
 | `lvp` (Vp) | log(16.32) L | Table 2, Vp median 16.32 (95% CI 13.71-23.99), MAWD 7.20 |
 | `lq` (Q) | fixed(log(5.43)) L/h | Section 2.2 and Table 2 footnote ('Q was fixed to 5.43') |
 | `CL = CL1 * (eGFR / 70)^CL2` | -- | Table 2 footnote; Figure 1 |
 | `V = V1 * (TBW / 76.5)` | -- | Table 2 footnote; Figure 1 |
-| `etalcl`, `etalvc`, `etalvp`, `etae_crcl_cl` | 0.1818, 0.1634, 0.4814, 0.3928 | Table 2 MAWD with the median, log-normal approximation (below) |
+| `etalcl`, `etalvc`, `etalvp`, `etacov_crcl_cl` | 0.1818, 0.1634, 0.4814, 0.3928 | Table 2 MAWD with the median, log-normal approximation (below) |
 | `addSd` | 1.5 x 1.25 = 1.875 mg/L | Section 2.2 (C0 = 1.25, gamma = 1.5); Section 4.3.1 |
 | `propSd` | 1.5 x 0.05 = 0.075 | Section 2.2 (C1 = 0.05, gamma = 1.5); Section 4.3.1 |
 | Covariate `WT` (TBW, kg) | -- | Section 4.1; Table 1 |
@@ -100,11 +100,11 @@ ini_df <- mod_ui$iniDf
 theta <- setNames(ini_df$est, ini_df$name)
 tab2 <- data.frame(
   parameter = c("CL1", "CL2", "V1", "Vp"),
-  eta = c("etalcl", "etae_crcl_cl", "etalvc", "etalvp"),
+  eta = c("etalcl", "etacov_crcl_cl", "etalvc", "etalvp"),
   median_pub = c(4.41, 0.72, 20.40, 16.32),
   mawd_pub = c(1.24, 0.29, 5.45, 7.20)
 )
-tab2$median_mod <- c(exp(theta[["lcl"]]), theta[["e_crcl_cl"]],
+tab2$median_mod <- c(exp(theta[["lcl"]]), theta[["cov_crcl_cl"]],
                      exp(theta[["lvc"]]), exp(theta[["lvp"]]))
 set.seed(123)
 z <- rnorm(1e6)
@@ -182,7 +182,7 @@ draw_eta <- function(n) {
     etalcl = rnorm(n, 0, sqrt(omega["etalcl", "etalcl"])),
     etalvc = rnorm(n, 0, sqrt(omega["etalvc", "etalvc"])),
     etalvp = rnorm(n, 0, sqrt(omega["etalvp", "etalvp"])),
-    etae_crcl_cl = rnorm(n, 0, sqrt(omega["etae_crcl_cl", "etae_crcl_cl"]))
+    etacov_crcl_cl = rnorm(n, 0, sqrt(omega["etacov_crcl_cl", "etacov_crcl_cl"]))
   )
 }
 set.seed(2023)
@@ -210,7 +210,7 @@ dose_rows <- cohort |>
   mutate(time = 0, amt = dose, rate = dose / 0.5, evid = 1L, cmt = "central")
 obs_rows <- tidyr::crossing(cohort, time = obs_times) |>
   mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
-eta_cols <- c("etalcl", "etalvc", "etalvp", "etae_crcl_cl")
+eta_cols <- c("etalcl", "etalvc", "etalvp", "etacov_crcl_cl")
 events <- bind_rows(dose_rows, obs_rows) |>
   arrange(id, time, desc(evid)) |>
   select(id, time, amt, rate, evid, cmt, WT, CRCL, all_of(eta_cols))

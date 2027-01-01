@@ -98,7 +98,7 @@ during exacerbation, and FEV1 to sit in the 0.5-2 L range of COPD patients.
 | `logitp_init_remission` | logit(0.90) | Table 1 INIT; Eq. 7; Appendix 1 THETA(5) |
 | `logitp_remission_exacerbation` | logit(0.05) | Table 1 theta pi RE; Eq. 10; Appendix 1 THETA(6) |
 | `logitp_exacerbation_remission` | logit(0.15) | Table 1 theta pi ER; Eq. 9; Appendix 1 THETA(7) |
-| `e_trt_logitp_remission_exacerbation` | 1.00 | Table 1 SLP; Eq. 10; Appendix 1 THETA(8) |
+| `cov_trt_logitp_remission_exacerbation` | 1.00 | Table 1 SLP; Eq. 10; Appendix 1 THETA(8) |
 | `var_fev1_remission`, `var_fev1_exacerbation` | 0.015 L^2 | Table 1 sigma2 FEV1 ('in both states'); Appendix 1 THETA(9), THETA(10) |
 | `var_pro_remission`, `var_pro_exacerbation` | 0.05 | Table 1 sigma2 PRO ('in both states'); Appendix 1 THETA(11), THETA(12) |
 | `rho_fev1_pro_remission`, `rho_fev1_pro_exacerbation` | -0.33 | Table 1 rho R and rho E; Eq. 6; Appendix 1 THETA(13), THETA(14) |
@@ -409,7 +409,7 @@ bivariate residual structure of Eq. 6.
   transition probabilities (0.1 and 0.3) as initial estimates; the packaged
   model follows Table 1, which the paper names as the reference values. The
   other scenarios of Table 2 are obtained by changing `logitp_*`,
-  `e_trt_logitp_remission_exacerbation`, `etalogitp_remission_exacerbation`
+  `cov_trt_logitp_remission_exacerbation`, `etalogitp_remission_exacerbation`
   or the `rho_*` values.
 - **State-specific residual parameters.** Table 1 reports one residual
   variance per variable and one correlation 'in both states'; Online

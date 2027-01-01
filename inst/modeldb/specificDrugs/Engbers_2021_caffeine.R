@@ -162,9 +162,9 @@ Engbers_2021_caffeine <- function() {
     label("Central volume of distribution (L)") # Engbers 2021 PAGE 29 Abstr 9692 Results: V 513 mL (RSE 16%) = 0.513 L
 
     # Covariate power exponents on CL.
-    e_pna_cl <- 0.51
+    cov_pna_cl <- 0.51
     label("Power exponent of postnatal age (PNA/23 days) on clearance (unitless)") # Engbers 2021 PAGE 29 Abstr 9692 Results: PNA power exponent 0.51 (RSE 16%)
-    e_wt_birth_cl <- 0.71
+    cov_wt_birth_cl <- 0.71
     label("Power exponent of birth weight (WT_BIRTH/0.8 kg) on clearance (unitless)") # Engbers 2021 PAGE 29 Abstr 9692 Results: birth weight power exponent 0.71 (RSE 20%)
 
     # Inter-individual variability: identified on CL only (20.5% CV, RSE 11%,
@@ -184,7 +184,7 @@ Engbers_2021_caffeine <- function() {
     # Individual PK parameters.
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl) * (pna_days / 23)^e_pna_cl * (WT_BIRTH / 0.8)^e_wt_birth_cl
+    cl <- exp(lcl + etalcl) * (pna_days / 23)^cov_pna_cl * (WT_BIRTH / 0.8)^cov_wt_birth_cl
     vc <- exp(lvc)
 
     # First-order elimination micro-constant.

@@ -129,8 +129,8 @@ Supplemental Material S1 (Supplement 8), and the published NONMEM control stream
 | `scale_prev23_diarrhea` (`Scale Prev_2/3`) | `-0.642` (`-64.2%`, RSE 10.2%) | Table S1 Diarrhoea; Data S2 lines 119, 133 |
 | `ec50_time_max_diarrhea` (`TMAX`) | `98.7` ng/mL (RSE 13.6%) | Table S1 Diarrhoea `TMAX`; Supp Material S1 Eq. 4 |
 | `ec50_t50_diarrhea` (`TD50`) | `92.6` day (RSE 16.6%) | Table S1 Diarrhoea `TD50`; Supp Material S1 Eq. 4 |
-| `e_ae_history_diarrhea_ge2_emax_diarrhea` | `0.0968` (`+9.68%`, RSE 20.8%) | Table S1 Diarrhoea `Penalty Prev_Diar`; Data S2 line 85 |
-| `e_ae_history_rash_ge1_emax_diarrhea` | `0.142` (`+14.2%`, RSE 19.3%) | Table S1 Diarrhoea `Penalty Prev_Rash`; Data S2 line 85 |
+| `cov_ae_history_diarrhea_ge2_emax_diarrhea` | `0.0968` (`+9.68%`, RSE 20.8%) | Table S1 Diarrhoea `Penalty Prev_Diar`; Data S2 line 85 |
+| `cov_ae_history_rash_ge1_emax_diarrhea` | `0.142` (`+14.2%`, RSE 19.3%) | Table S1 Diarrhoea `Penalty Prev_Rash`; Data S2 line 85 |
 | `b10_rash`, `b20_rash`, `b30_rash` | `-7.55`, `-1.14`, `-2.19` | Table S1 Rash/Acne `B1/0`, `B2/0`, `B3/0` |
 | `b11_rash`, `b21_rash`, `b31_rash` | `3.70`, `-11.3`, `-2.06` | Table S1 Rash/Acne `B1/1`, `B2/1`, `B3/1` |
 | `b12_rash`, `b22_rash`, `b32_rash` | `3.91`, `-1.02`, `-12.3` | Table S1 Rash/Acne `B1/2`, `B2/2`, `B3/2` |
@@ -572,8 +572,8 @@ run_afatinib_cts <- function(mod_ae, study_table, n_subj = 200L, n_days = 455L,
   sc1_d  <- 1 + unname(th["scale_prev1_diarrhea"])
   sc23_d <- sc1_d * (1 + unname(th["scale_prev23_diarrhea"]))
   sc123_r <- 1 + unname(th["scale_prev123_rash"])
-  pen_d  <- unname(th["e_ae_history_diarrhea_ge2_emax_diarrhea"])
-  pen_r  <- unname(th["e_ae_history_rash_ge1_emax_diarrhea"])
+  pen_d  <- unname(th["cov_ae_history_diarrhea_ge2_emax_diarrhea"])
+  pen_r  <- unname(th["cov_ae_history_rash_ge1_emax_diarrhea"])
 
   # Per-subject states
   ed <- rep(0, n_subj); dot <- rep(0, n_subj)

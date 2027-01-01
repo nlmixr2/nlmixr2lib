@@ -108,17 +108,17 @@ Laffont_2022_buprenorphine_dropout <- function() {
     lkhaz_placebo <- log(0.00895); label("Rate of exponential decrease of the hazard with placebo (1/day)") # Table 4 'ke PBO' = 0.00895 (RSE 37%)
 
     # Craving (LOCF) hazard multipliers, category 1 (0 mm) = 1
-    e_opioid_craving_cat2_haz_drug <- 0.869; label("Hazard multiplier for craving 1-5 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 2' = 0.869 (RSE 23%)
-    e_opioid_craving_cat3_haz_drug <- 1.29; label("Hazard multiplier for craving 6-20 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 3' = 1.29 (RSE 28%)
-    e_opioid_craving_cat4_haz_drug <- 2.60; label("Hazard multiplier for craving >20 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 4' = 2.60 (RSE 26%)
-    e_opioid_craving_cat2_haz_placebo <- 0.472; label("Hazard multiplier for craving 1-5 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 2' = 0.472 (RSE 37%)
-    e_opioid_craving_cat3_haz_placebo <- 0.534; label("Hazard multiplier for craving 6-20 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 3' = 0.534 (RSE 43%)
-    e_opioid_craving_cat4_haz_placebo <- 1.72; label("Hazard multiplier for craving >20 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 4' = 1.72 (RSE 32%)
+    cov_opioid_craving_cat2_haz_drug <- 0.869; label("Hazard multiplier for craving 1-5 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 2' = 0.869 (RSE 23%)
+    cov_opioid_craving_cat3_haz_drug <- 1.29; label("Hazard multiplier for craving 6-20 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 3' = 1.29 (RSE 28%)
+    cov_opioid_craving_cat4_haz_drug <- 2.60; label("Hazard multiplier for craving >20 mm vs 0 mm with BUP-XR (unitless)") # Table 4 'beta1,TRT 4' = 2.60 (RSE 26%)
+    cov_opioid_craving_cat2_haz_placebo <- 0.472; label("Hazard multiplier for craving 1-5 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 2' = 0.472 (RSE 37%)
+    cov_opioid_craving_cat3_haz_placebo <- 0.534; label("Hazard multiplier for craving 6-20 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 3' = 0.534 (RSE 43%)
+    cov_opioid_craving_cat4_haz_placebo <- 1.72; label("Hazard multiplier for craving >20 mm vs 0 mm with placebo (unitless)") # Table 4 'beta1,PBO 4' = 1.72 (RSE 32%)
 
     # Other covariate effects on the hazard
-    e_race_black_haz <- 0.602; label("Hazard multiplier for African Americans, both groups (unitless)") # Table 4 'beta2' = 0.602 (RSE 19%)
-    e_age_haz_placebo <- -1.64; label("Power exponent of AGE/38 on the placebo hazard (unitless)") # Table 4 'beta3,PBO' = -1.64 (RSE 27%)
-    e_score_cgis_haz_placebo <- 3.86; label("Hazard multiplier for CGI-S <= 3 vs >= 4 with placebo (unitless)") # Table 4 'beta4,PBO' = 3.86 (RSE 27%)
+    cov_race_black_haz <- 0.602; label("Hazard multiplier for African Americans, both groups (unitless)") # Table 4 'beta2' = 0.602 (RSE 19%)
+    cov_age_haz_placebo <- -1.64; label("Power exponent of AGE/38 on the placebo hazard (unitless)") # Table 4 'beta3,PBO' = -1.64 (RSE 27%)
+    cov_score_cgis_haz_placebo <- 3.86; label("Hazard multiplier for CGI-S <= 3 vs >= 4 with placebo (unitless)") # Table 4 'beta4,PBO' = 3.86 (RSE 27%)
   })
 
   model({
@@ -128,17 +128,17 @@ Laffont_2022_buprenorphine_dropout <- function() {
     # beta1^(Craving LOCF): one multiplier per category and group,
     # category 1 (0 mm) = 1
     hr_craving <- 1
-    if (OPIOID_CRAVING_CAT == 2) hr_craving <- e_opioid_craving_cat2_haz_drug * (1 - PLACEBO) + e_opioid_craving_cat2_haz_placebo * PLACEBO
-    if (OPIOID_CRAVING_CAT == 3) hr_craving <- e_opioid_craving_cat3_haz_drug * (1 - PLACEBO) + e_opioid_craving_cat3_haz_placebo * PLACEBO
-    if (OPIOID_CRAVING_CAT == 4) hr_craving <- e_opioid_craving_cat4_haz_drug * (1 - PLACEBO) + e_opioid_craving_cat4_haz_placebo * PLACEBO
+    if (OPIOID_CRAVING_CAT == 2) hr_craving <- cov_opioid_craving_cat2_haz_drug * (1 - PLACEBO) + cov_opioid_craving_cat2_haz_placebo * PLACEBO
+    if (OPIOID_CRAVING_CAT == 3) hr_craving <- cov_opioid_craving_cat3_haz_drug * (1 - PLACEBO) + cov_opioid_craving_cat3_haz_placebo * PLACEBO
+    if (OPIOID_CRAVING_CAT == 4) hr_craving <- cov_opioid_craving_cat4_haz_drug * (1 - PLACEBO) + cov_opioid_craving_cat4_haz_placebo * PLACEBO
 
     # Placebo-only effects: age power model and CGI-S <= 3
     cgis_le3 <- 0
     if (SCORE_CGIS <= 3) cgis_le3 <- 1
-    hr_placebo <- (AGE / 38)^(e_age_haz_placebo * PLACEBO) *
-      e_score_cgis_haz_placebo^(cgis_le3 * PLACEBO)
+    hr_placebo <- (AGE / 38)^(cov_age_haz_placebo * PLACEBO) *
+      cov_score_cgis_haz_placebo^(cgis_le3 * PLACEBO)
 
-    hazard <- haz0 * hr_craving * e_race_black_haz^RACE_BLACK * hr_placebo *
+    hazard <- haz0 * hr_craving * cov_race_black_haz^RACE_BLACK * hr_placebo *
       exp(-khaz * t)
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)

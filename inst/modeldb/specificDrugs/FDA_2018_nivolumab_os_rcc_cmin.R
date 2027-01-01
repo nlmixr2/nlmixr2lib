@@ -83,19 +83,19 @@ FDA_2018_nivolumab_os_rcc_cmin <- function() {
   ini({
     # Table 11, PDF p. 184 (review p. 47): hazard ratios as printed; each coefficient is
     # log(HR). Natural logarithm for the log-transformed covariates.
-    e_n_prior_lines_ge2_haz <- log(1.29)
+    cov_n_prior_lines_ge2_haz <- log(1.29)
     label("Log hazard ratio for more than one prior cancer therapy (unitless)") # Table 11, PDF p. 184 (review p. 47), 'More than 1 prior cancer therapy': HR 1.29 (95% CI 1.01, 1.65), p = 0.0444; log(HR)
-    e_tumsz_haz <- log(1.02)
+    cov_tumsz_haz <- log(1.02)
     label("Log hazard ratio per cm of baseline tumor burden (1/cm)") # Table 11, PDF p. 184 (review p. 47), 'Baseline Tumor Burden': HR 1.02 (95% CI 1, 1.03), p = 0.0149; log(HR)
-    e_mskcc_intermediate_haz <- log(1.85)
+    cov_mskcc_intermediate_haz <- log(1.85)
     label("Log hazard ratio for MSKCC intermediate versus favorable risk (unitless)") # Table 11, PDF p. 184 (review p. 47), 'MSKCC: Intermediate': HR 1.85 (95% CI 1.39, 2.46), p = 2.46E-05; log(HR)
-    e_mskcc_poor_haz <- log(2.49)
+    cov_mskcc_poor_haz <- log(2.49)
     label("Log hazard ratio for MSKCC poor versus favorable risk (unitless)") # Table 11, PDF p. 184 (review p. 47), 'MSKCC: Poor': HR 2.49 (95% CI 1.78, 3.49), p = 1.13E-07; log(HR)
-    e_log_ctrough_haz <- log(0.882)
+    cov_log_ctrough_haz <- log(0.882)
     label("Log hazard ratio per natural-log unit of first-month Cmin (unitless)") # Table 11, PDF p. 184 (review p. 47), 'Log Cmin (ug/mL)': HR 0.882 (95% CI 0.796, 0.978), p = 0.0175; log(HR)
-    e_region_row_haz <- log(1.04)
+    cov_region_row_haz <- log(1.04)
     label("Log hazard ratio for Rest of World versus US/Canada (unitless)") # Table 11, PDF p. 184 (review p. 47), 'Region: Rest of World': HR 1.04 (95% CI 0.717, 1.5), p = 0.845; log(HR)
-    e_region_westerneurope_haz <- log(1.53)
+    cov_region_westerneurope_haz <- log(1.53)
     label("Log hazard ratio for Western Europe versus US/Canada (unitless)") # Table 11, PDF p. 184 (review p. 47), 'Region: Western Europe': HR 1.53 (95% CI 1.15, 2.03), p = 0.00312; log(HR)
   })
 
@@ -104,13 +104,13 @@ FDA_2018_nivolumab_os_rcc_cmin <- function() {
     # patient with every covariate term equal to zero. Under proportional
     # hazards h(t) = h0(t) * hr for the unreported baseline h0(t), so only
     # ratios of hr between patients are interpretable.
-    lhr <- e_n_prior_lines_ge2_haz * N_PRIOR_LINES_GE2 +
-      e_tumsz_haz * TUMSZ +
-      e_mskcc_intermediate_haz * MSKCC_INTERMEDIATE +
-      e_mskcc_poor_haz * MSKCC_POOR +
-      e_log_ctrough_haz * log(CTROUGH) +
-      e_region_row_haz * REGION_ROW +
-      e_region_westerneurope_haz * REGION_WESTERNEUROPE
+    lhr <- cov_n_prior_lines_ge2_haz * N_PRIOR_LINES_GE2 +
+      cov_tumsz_haz * TUMSZ +
+      cov_mskcc_intermediate_haz * MSKCC_INTERMEDIATE +
+      cov_mskcc_poor_haz * MSKCC_POOR +
+      cov_log_ctrough_haz * log(CTROUGH) +
+      cov_region_row_haz * REGION_ROW +
+      cov_region_westerneurope_haz * REGION_WESTERNEUROPE
     hr <- exp(lhr)
   })
 }

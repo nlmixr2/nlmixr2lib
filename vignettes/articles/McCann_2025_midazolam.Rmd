@@ -106,7 +106,7 @@ stopifnot(
   all.equal(c(CL70, V170, Q70, V270), c(14.9, 6.09, 45.7, 34.5), tolerance = 1e-8),
   E_CL == 0.75, E_V == 1
 )
-c(CL70 = CL70, V1_70 = V170, Q70 = Q70, V2_70 = V270, e_cl = E_CL, e_v = E_V)
+c(CL70 = CL70, V1_70 = V170, Q70 = Q70, V2_70 = V270, e_cl = E_CL, cov_v = E_V)
 ```
 
 ```{r analytic-helpers}

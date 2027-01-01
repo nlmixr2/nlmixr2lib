@@ -233,37 +233,37 @@ FDA_2013_golimumab_acr <- function() {
     lvp <- log(2.52)
     label("Peripheral volume V2 at 70 kg (L)") # Table 6, theta4 'V2' = 2.52 +/- 0.0524
 
-    e_wt_cl <- 0.512
+    cov_wt_cl <- 0.512
     label("Power exponent of (WT/70) on CL (unitless)") # Table 6, theta10 'Weight' (CL) = 0.512 +/- 0.067
-    e_wt_vc <- 0.513
+    cov_wt_vc <- 0.513
     label("Power exponent of (WT/70) on V (unitless)") # Table 6, theta9 'Weight' (V) = 0.513 +/- 0.0656
-    e_wt_q <- 0.555
+    cov_wt_q <- 0.555
     label("Power exponent of (WT/70) on Q (unitless)") # Table 6, theta25 'Weight' (Q) = 0.555 +/- 0.143
-    e_wt_vp <- 0.528
+    cov_wt_vp <- 0.528
     label("Power exponent of (WT/70) on V2 (unitless)") # Table 6, theta26 'Weight' (V2) = 0.528 +/- 0.0879
-    e_age_cl <- -0.188
+    cov_age_cl <- -0.188
     label("Power exponent of (AGE/35) on CL (unitless)") # Table 6, theta11 'Age' = -0.188 +/- 0.0505
-    e_sexf_cl <- 0.114
+    cov_sexf_cl <- 0.114
     label("Fractional change in CL for males relative to females (unitless)") # Table 6, theta12 'Sex' = 0.114 +/- 0.0379; applied as (1 + theta12 * (1 - SEXF))
-    e_race_asian_cl <- 0.0699
+    cov_race_asian_cl <- 0.0699
     label("Fractional change in CL for Asian race (unitless)") # Table 6, theta14 'Race -Asian' = 0.0699 +/- 0.0694
-    e_race_other_cl <- 0.0193
+    cov_race_other_cl <- 0.0193
     label("Fractional change in CL for other race, Black included (unitless)") # Table 6, theta15 'Race-other' = 0.0193 +/- 0.0373
-    e_crp_cl <- 0.0105
+    cov_crp_cl <- 0.0105
     label("Power exponent of CRP (mg/dL, uncentred) on CL (unitless)") # Table 6, theta16 'C-reactive protein' = 0.0105 +/- 0.0188
-    e_ada_pos_cl <- 0.333
+    cov_ada_pos_cl <- 0.333
     label("Fractional change in CL with antibodies to golimumab (unitless)") # Table 6, theta17 'Immune response' = 0.333 +/- 0.158
-    e_conmed_mtx_cl <- -0.0869
+    cov_conmed_mtx_cl <- -0.0869
     label("Fractional change in CL with methotrexate co-administration (unitless)") # Table 6, theta18 'Methotrexate coadministration' = -0.0869 +/- 0.0323
-    e_alb_cl <- -0.769
+    cov_alb_cl <- -0.769
     label("Power exponent of (ALB/4.2 g/dL) on CL (unitless)") # Table 6, theta19 'Albumin' = -0.769 +/- 0.145
-    e_swol_66joint_cl <- 0.0126
+    cov_swol_66joint_cl <- 0.0126
     label("Power exponent of ((SJC + 1)/14) on CL (unitless)") # Table 6, theta20 'Swollen joint counts' = 0.0126 +/- 0.0297
-    e_dis_diab_cl <- 0.106
+    cov_dis_diab_cl <- 0.106
     label("Fractional change in CL with diabetes (unitless)") # Table 6, theta22 'Status of diabetes' = 0.106 +/- 0.0643
-    e_smoke_cl <- 0.0319
+    cov_smoke_cl <- 0.0319
     label("Fractional change in CL in smokers (unitless)") # Table 6, theta23 'Smoking status' = 0.0319 +/- 0.0323
-    e_wbc_cl <- 0.037
+    cov_wbc_cl <- 0.037
     label("Power exponent of (WBC/7.5) on CL (unitless)") # Table 6, theta24 'White blood cell counts' = 0.037 +/- 0.0399
 
     # Table 6 'Omega (Cov)' prints the square roots of the OMEGA elements:
@@ -308,16 +308,16 @@ FDA_2013_golimumab_acr <- function() {
     label("Placeholder additive residual SD on prob_acr70; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 35)^e_age_cl *
-      (1 + e_sexf_cl * (1 - SEXF)) * (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_race_other_cl * RACE_OTHER) * (CRP / 10)^e_crp_cl *
-      (1 + e_ada_pos_cl * ADA_POS) * (1 + e_conmed_mtx_cl * CONMED_MTX) *
-      (ALB / 42)^e_alb_cl * ((SWOL_66JOINT + 1) / 14)^e_swol_66joint_cl *
-      (1 + e_dis_diab_cl * DIS_DIAB) * (1 + e_smoke_cl * SMOKE) *
-      (WBC / 7.5)^e_wbc_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 35)^cov_age_cl *
+      (1 + cov_sexf_cl * (1 - SEXF)) * (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_race_other_cl * RACE_OTHER) * (CRP / 10)^cov_crp_cl *
+      (1 + cov_ada_pos_cl * ADA_POS) * (1 + cov_conmed_mtx_cl * CONMED_MTX) *
+      (ALB / 42)^cov_alb_cl * ((SWOL_66JOINT + 1) / 14)^cov_swol_66joint_cl *
+      (1 + cov_dis_diab_cl * DIS_DIAB) * (1 + cov_smoke_cl * SMOKE) *
+      (WBC / 7.5)^cov_wbc_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

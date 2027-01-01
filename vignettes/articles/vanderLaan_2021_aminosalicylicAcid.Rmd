@@ -72,8 +72,8 @@ it. The same information is available as `mod$population`.
 | `lmtt` | 4.41 h | Poster Table 2, MTT (unit not printed) |
 | `lntr` | 16.3 | Poster Table 2, NN |
 | `lfdepot` | 1 (fixed) | Poster Table 2, F |
-| `e_conmed_efv_cl` | 1.62 | Poster Table 2, effect of efavirenz on CL (+162%) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Abstract Methods and poster Model (allometry per Holford 2013); exponents not printed |
+| `cov_conmed_efv_cl` | 1.62 | Poster Table 2, effect of efavirenz on CL (+162%) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Abstract Methods and poster Model (allometry per Holford 2013); exponents not printed |
 | `etalcl` | log(1 + 0.342^2) | Poster Table 2, BSV CL 34.2% |
 | `etaiov_mtt_*` | log(1 + 0.342^2) | Poster Table 2, BOV MTT 34.2% |
 | `etaiov_fdepot_*` | log(1 + 0.651^2) | Poster Table 2, BOV F 65.1% |

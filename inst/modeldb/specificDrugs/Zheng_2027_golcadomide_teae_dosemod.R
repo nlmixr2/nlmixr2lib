@@ -5,7 +5,7 @@ Zheng_2027_golcadomide_teae_dosemod <- function() {
     "interruption or discontinuation) in safety-evaluable patients with",
     "previously untreated aggressive B-cell lymphoma receiving golcadomide",
     "0.2 or 0.4 mg orally on days 1-7 of 21-day cycles with R-CHOP (Zheng",
-    "2027, study DLBCL-001). logit(P) = logit_ref + e_auc_logit *",
+    "2027, study DLBCL-001). logit(P) = logit_ref + cov_auc_logit *",
     "AUC_GOLCADOMIDE_SS, where the exposure is the individual golcadomide",
     "AUC0-24h (ng*h/mL) over the last dosing interval of cycle 1, entering",
     "linearly and uncentred; intercept and slope recovered from the",
@@ -71,7 +71,7 @@ Zheng_2027_golcadomide_teae_dosemod <- function() {
   ini({
     # Methods (E-R analysis): logit(Pi) = beta0 + beta1 * AUC24ss.
     logit_ref <- 0.181; label("Logit of the probability of AE leading to golcadomide dose modification at zero golcadomide exposure (unitless)") # figure-derived: Figure 6D fitted curve, digitised (no coefficient printed)
-    e_auc_logit <- -0.001382; label("Log-odds of AE leading to golcadomide dose modification per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6D fitted curve, digitised (no coefficient printed); logistic p = 0.619
+    cov_auc_logit <- -0.001382; label("Log-odds of AE leading to golcadomide dose modification per 1 ng*h/mL increase in AUC_GOLCADOMIDE_SS (unitless)") # figure-derived: Figure 6D fitted curve, digitised (no coefficient printed); logistic p = 0.619
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual exists only so rxode2
@@ -80,7 +80,7 @@ Zheng_2027_golcadomide_teae_dosemod <- function() {
   })
 
   model({
-    logit_teae_dosemod <- logit_ref + e_auc_logit * AUC_GOLCADOMIDE_SS
+    logit_teae_dosemod <- logit_ref + cov_auc_logit * AUC_GOLCADOMIDE_SS
     prob_teae_dosemod <- expit(logit_teae_dosemod)
     prob_teae_dosemod ~ add(addSd_prob_teae_dosemod)
   })

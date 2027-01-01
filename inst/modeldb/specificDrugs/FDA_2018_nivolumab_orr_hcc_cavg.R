@@ -37,7 +37,7 @@ FDA_2018_nivolumab_orr_hcc_cavg <- function() {
     # scale, transcribed as printed.
     logit_ref <- -0.406
     label("Logit of objective response with all covariate terms at zero (unitless)") # Table 18, PDF p. 201 (review p. 64), 'Intercept': estimate -0.406 (SE 0.658), p = 0.537, OR 0.666 (0.17, 2.39)
-    e_log_cav_logit <- -0.324
+    cov_log_cav_logit <- -0.324
     label("Log-odds of response per natural-log unit of first-month Cavg (unitless)") # Table 18, PDF p. 201 (review p. 64), 'Log CAVG (ug/mL)': estimate -0.324 (SE 0.2), p = 0.105, OR 0.723 (0.488, 1.088)
     addSd_prob_orr <- fixed(0.001)
     label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
@@ -45,7 +45,7 @@ FDA_2018_nivolumab_orr_hcc_cavg <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_log_cav_logit * log(CAV)
+      cov_log_cav_logit * log(CAV)
     prob_orr <- expit(logit_orr)
     # Deterministic event probability; sample binary outcomes with
     # rbinom(n, 1, prob_orr) on the rxSolve output.

@@ -50,8 +50,8 @@ programmatically via `readModelDb("Neves_2027_ceftriaxone")()$population`.
 | `lvc` (V1, 70 kg) | log(5.76 L) | Table 2, theta2 |
 | `lq` (Q, 70 kg) | log(1.35 L/h) | Table 2, theta3 |
 | `lvp` (V2, 70 kg) | log(3.07 L) | Table 2, theta4 |
-| `e_wt_cl` | 0.75 (fixed) | Table 2 CL and Q equations; Methods equation 1 |
-| `e_wt_vc` | 1 (fixed) | Table 2 V1 and V2 equations |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2 CL and Q equations; Methods equation 1 |
+| `cov_wt_vc` | 1 (fixed) | Table 2 V1 and V2 equations |
 | `tmat50_cl` | 47.7 weeks (fixed) | Methods equation 2 and text (Rhodin 2009) |
 | `h_pma_cl` | 3.4 (fixed) | Methods equation 2 and text |
 | `etalcl` | 0.0768 (variance) | Table 2, omega1^2 |

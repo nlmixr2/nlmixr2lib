@@ -103,17 +103,17 @@ Usansky_2026_brensocatib_ttfpex <- function() {
     # hazard scale; reference = placebo, Europe, adolescent, no inhaled
     # corticosteroid, P. aeruginosa negative, fewer than 3 prior
     # exacerbations, not American Indian or Alaska Native.
-    e_auc_low_haz <- 0.200; label("Log hazard ratio for steady-state AUC24 at or below the threshold vs placebo (unitless)") # Table 2 TTFPEx 'AUC24 < 1100' 0.200 (SE 0.142), HR 1.22 (0.924-1.61), P = 0.16
-    e_auc_high_haz <- -0.211; label("Log hazard ratio for steady-state AUC24 above the threshold vs placebo (unitless)") # Table 2 TTFPEx 'AUC24 > 1100' -0.211 (SE 0.0834), HR 0.810 (0.688-0.954), P = 0.011
+    cov_auc_low_haz <- 0.200; label("Log hazard ratio for steady-state AUC24 at or below the threshold vs placebo (unitless)") # Table 2 TTFPEx 'AUC24 < 1100' 0.200 (SE 0.142), HR 1.22 (0.924-1.61), P = 0.16
+    cov_auc_high_haz <- -0.211; label("Log hazard ratio for steady-state AUC24 above the threshold vs placebo (unitless)") # Table 2 TTFPEx 'AUC24 > 1100' -0.211 (SE 0.0834), HR 0.810 (0.688-0.954), P = 0.011
     auc_cut <- fixed(1100); label("Steady-state AUC24 threshold separating the exposure groups (ng*h/mL)") # Table 2; Results 'E-R relationships for annualized PEx rate and TTFPEx' (found by iterative refitting, not estimated)
-    e_ics_haz <- 0.226; label("Log hazard ratio for inhaled corticosteroid use at baseline (unitless)") # Table 2 TTFPEx 'Inhaled corticosteroid use at baseline' 0.226 (SE 0.0846), HR 1.25 (1.06-1.48)
-    e_race_amind_haz <- -1.36; label("Log hazard ratio for American Indian or Alaska Native race (unitless)") # Table 2 TTFPEx 'Race of American Indian or Alaska Native' -1.36 (SE 0.582), HR 0.257 (0.0823-0.805)
-    e_pseudomonas_haz <- 0.171; label("Log hazard ratio for P. aeruginosa-positive sputum at baseline (unitless)") # Table 2 TTFPEx 'Positive P. aeruginosa (sputum) at baseline' 0.171 (SE 0.0827), HR 1.19 (1.01-1.39)
-    e_nexac12m_ge3_haz <- 0.482; label("Log hazard ratio for three or more exacerbations in the prior 12 months (unitless)") # Table 2 TTFPEx '>= 3 prior PEx in previous 12 months' 0.482 (SE 0.0823), HR 1.62 (1.38-1.90)
-    e_japan_haz <- -0.647; label("Log hazard ratio for region Japan vs Europe (unitless)") # Table 2 TTFPEx 'Region: Japan' -0.647 (SE 0.200), HR 0.524 (0.354-0.776)
-    e_northamerica_haz <- 0.0578; label("Log hazard ratio for region North America vs Europe (unitless)") # Table 2 TTFPEx 'Region: North America' 0.0578 (SE 0.114), HR 1.06 (0.848-1.32)
-    e_row_haz <- -0.193; label("Log hazard ratio for region rest of world vs Europe (unitless)") # Table 2 TTFPEx 'Region: Rest of world' -0.193 (SE 0.0917), HR 0.825 (0.689-0.987)
-    e_adult_haz <- 0.287; label("Log hazard ratio for adults vs adolescents (unitless)") # Table 2 TTFPEx 'Age group' 0.287 (SE 0.249), HR 1.33 (0.819-2.17); footnote c reference adolescents
+    cov_ics_haz <- 0.226; label("Log hazard ratio for inhaled corticosteroid use at baseline (unitless)") # Table 2 TTFPEx 'Inhaled corticosteroid use at baseline' 0.226 (SE 0.0846), HR 1.25 (1.06-1.48)
+    cov_race_amind_haz <- -1.36; label("Log hazard ratio for American Indian or Alaska Native race (unitless)") # Table 2 TTFPEx 'Race of American Indian or Alaska Native' -1.36 (SE 0.582), HR 0.257 (0.0823-0.805)
+    cov_pseudomonas_haz <- 0.171; label("Log hazard ratio for P. aeruginosa-positive sputum at baseline (unitless)") # Table 2 TTFPEx 'Positive P. aeruginosa (sputum) at baseline' 0.171 (SE 0.0827), HR 1.19 (1.01-1.39)
+    cov_nexac12m_ge3_haz <- 0.482; label("Log hazard ratio for three or more exacerbations in the prior 12 months (unitless)") # Table 2 TTFPEx '>= 3 prior PEx in previous 12 months' 0.482 (SE 0.0823), HR 1.62 (1.38-1.90)
+    cov_japan_haz <- -0.647; label("Log hazard ratio for region Japan vs Europe (unitless)") # Table 2 TTFPEx 'Region: Japan' -0.647 (SE 0.200), HR 0.524 (0.354-0.776)
+    cov_northamerica_haz <- 0.0578; label("Log hazard ratio for region North America vs Europe (unitless)") # Table 2 TTFPEx 'Region: North America' 0.0578 (SE 0.114), HR 1.06 (0.848-1.32)
+    cov_row_haz <- -0.193; label("Log hazard ratio for region rest of world vs Europe (unitless)") # Table 2 TTFPEx 'Region: Rest of world' -0.193 (SE 0.0917), HR 0.825 (0.689-0.987)
+    cov_adult_haz <- 0.287; label("Log hazard ratio for adults vs adolescents (unitless)") # Table 2 TTFPEx 'Age group' 0.287 (SE 0.249), HR 1.33 (0.819-2.17); footnote c reference adolescents
   })
 
   model({
@@ -125,16 +125,16 @@ Usansky_2026_brensocatib_ttfpex <- function() {
     # Linear predictor of the Cox model. Under proportional hazards hr is
     # constant in time: h(t) = h0(t) * hr for the unreported baseline h0(t)
     # of the reference patient.
-    lhr <- e_auc_low_haz * auc_low +
-      e_auc_high_haz * auc_high +
-      e_ics_haz * TRT_ICS +
-      e_race_amind_haz * RACE_AMIND +
-      e_pseudomonas_haz * DIS_PSEUDOMONAS_SPUTUM +
-      e_nexac12m_ge3_haz * nexac12m_ge3 +
-      e_japan_haz * REGION_JAPAN +
-      e_northamerica_haz * REGION_NORTHAMERICA +
-      e_row_haz * REGION_ROW +
-      e_adult_haz * (1 - ADOLESCENT)
+    lhr <- cov_auc_low_haz * auc_low +
+      cov_auc_high_haz * auc_high +
+      cov_ics_haz * TRT_ICS +
+      cov_race_amind_haz * RACE_AMIND +
+      cov_pseudomonas_haz * DIS_PSEUDOMONAS_SPUTUM +
+      cov_nexac12m_ge3_haz * nexac12m_ge3 +
+      cov_japan_haz * REGION_JAPAN +
+      cov_northamerica_haz * REGION_NORTHAMERICA +
+      cov_row_haz * REGION_ROW +
+      cov_adult_haz * (1 - ADOLESCENT)
     hr <- exp(lhr)
   })
 }

@@ -5,7 +5,7 @@ Sy_2017_sn38_neutropenia_day1_dog <- function() {
     "maximum plasma SN-38 concentration (Cmax) after the FIRST weekly dose",
     "(Day 1) of irinotecan or etirinotecan pegol in beagle dogs (Sy 2017,",
     "Table 4; N = 82). The probability of neutropenia is",
-    "expit(logit_ref + e_cmax_logit * CMAX), with CMAX the Day-1 SN-38 Cmax in",
+    "expit(logit_ref + cov_cmax_logit * CMAX), with CMAX the Day-1 SN-38 Cmax in",
     "ng/mL supplied as data. There is no PK layer and no ODE: Cmax enters as a",
     "covariate column. Neutropenia was defined as a neutrophil count below",
     "2 x 10^9 cells/L at any time during the study.",
@@ -74,7 +74,7 @@ Sy_2017_sn38_neutropenia_day1_dog <- function() {
     # the logit at Cmax = 0 ng/mL, not a reference-animal probability.
     logit_ref <- -1.88
     label("Logit of the neutropenia probability at SN-38 Cmax = 0 ng/mL (unitless)") # Table 4, Day 1, 'alpha (logit intercept)' -1.88 (SE 0.37)
-    e_cmax_logit <- 0.12
+    cov_cmax_logit <- 0.12
     label("Log-odds of neutropenia per 1 ng/mL increase in Day-1 SN-38 Cmax (unitless)") # Table 4, Day 1, 'beta (logit slope)' 0.12 (SE 0.038), p < 0.01; odds ratio exp(0.12) = 1.13
 
     # Binomial logistic regression (R glm): no random effect and no residual
@@ -85,7 +85,7 @@ Sy_2017_sn38_neutropenia_day1_dog <- function() {
   })
 
   model({
-    logit_neutropenia <- logit_ref + e_cmax_logit * CMAX
+    logit_neutropenia <- logit_ref + cov_cmax_logit * CMAX
     prob_neutropenia <- expit(logit_neutropenia)
 
     prob_neutropenia ~ add(addSd_prob_neutropenia)

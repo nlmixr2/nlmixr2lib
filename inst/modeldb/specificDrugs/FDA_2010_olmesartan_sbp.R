@@ -71,14 +71,14 @@ FDA_2010_olmesartan_sbp <- function() {
   ini({
     e0 <- -7.65
     label("Change from baseline in trough SBP at zero olmesartan exposure (mmHg)") # Figure 8 header 'dSBP[mmHg] = -7.65 + ...'
-    e_auc_dsbp <- -0.00092
+    cov_auc_dsbp <- -0.00092
     label("Slope of SBP change on steady-state olmesartan AUC (mmHg/(ng*h/mL))") # Figure 8 header '... + -0.00092 * AUC[ng/mL*h] p-value = 0.025'
     addSd <- fixed(0)
     label("Additive residual SD on SBP change; not reported in the review (mmHg)") # Figure 8 prints the regression line and p-value only
   })
 
   model({
-    dsbp <- e0 + e_auc_dsbp * AUC_OLM
+    dsbp <- e0 + cov_auc_dsbp * AUC_OLM
     dsbp ~ add(addSd)
   })
 }

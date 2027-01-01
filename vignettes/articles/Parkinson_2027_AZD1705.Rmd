@@ -76,10 +76,10 @@ baseline QTcF or heart-rate summary is reported.
 | Model structure | linear mixed-effects, Equation 1 | Methods 'Pre-Specified C-QTc Model' |
 | Placebo correction | DeltaDeltaQTcF = active at C minus placebo at 0, Equation 2 | Methods |
 | `e0` (theta0, intercept) | 0.043 ms | Table S3 |
-| `e_on_treatment_e0` (theta1, active arm) | -0.058 ms | Table S3 |
+| `cov_on_treatment_e0` (theta1, active arm) | -0.058 ms | Table S3 |
 | `slope` (theta2) | 0.011 ms per nmol/L | Table S3; Abstract; Results 'C-QTc Model' |
-| `e_ntime0p5_e0` ... `e_ntime72_e0` (theta3) | 0.402, 1.679, 0.244, -0.123, -0.852, -2.916, -5.066, -3.299, -4.690, -4.178, -6.733, -6.578 ms at 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48, 72 h | Table S3 (reference 'Time = 0') |
-| `e_qtc_bl_e0` (theta4) | -0.069 ms/ms | Table S3 |
+| `cov_ntime0p5_e0` ... `cov_ntime72_e0` (theta3) | 0.402, 1.679, 0.244, -0.123, -0.852, -2.916, -5.066, -3.299, -4.690, -4.178, -6.733, -6.578 ms at 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48, 72 h | Table S3 (reference 'Time = 0') |
+| `cov_qtc_bl_e0` (theta4) | -0.069 ms/ms | Table S3 |
 | Random effects on intercept and slope | unstructured covariance, values not reported; `fixed(0)` | Methods Equation 1 legend |
 | Residual SD | not reported; `fixed(0)` | (none) |
 | Baseline QTcF centering | 400 ms (assumed; mean not reported) | Table S3 'BQTcF-mean BQTcF' |

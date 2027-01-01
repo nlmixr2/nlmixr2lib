@@ -114,21 +114,21 @@ Laffont_2022_buprenorphine_opioidUse <- function() {
   ini({
     # Intercept on the logit of P(no opioid use)
     logite0 <- -3.30; label("Intercept alpha on the logit of abstinence (unitless)") # Table 2 'alpha' = -3.30 (RSE 16%)
-    e_regimen_maint_100mg_logite0 <- 0.794; label("Multiplicative factor on alpha for the 300/100-mg arm (unitless)") # Table 2 'relative intercept 300/100 mg' = 0.794 (RSE 10%)
-    e_oprd1_rs678849_het_logite0 <- 0.133; label("Fractional change in alpha for OPRD1 rs678849 TC genotype (unitless)") # Table 2 'beta_alpha OPRD1 TC' = 0.133 (RSE 150%)
-    e_oprd1_rs678849_hom_logite0 <- 0.309; label("Fractional change in alpha for OPRD1 rs678849 TT genotype (unitless)") # Table 2 'beta_alpha OPRD1 TT' = 0.309 (RSE 92%)
+    cov_regimen_maint_100mg_logite0 <- 0.794; label("Multiplicative factor on alpha for the 300/100-mg arm (unitless)") # Table 2 'relative intercept 300/100 mg' = 0.794 (RSE 10%)
+    cov_oprd1_rs678849_het_logite0 <- 0.133; label("Fractional change in alpha for OPRD1 rs678849 TC genotype (unitless)") # Table 2 'beta_alpha OPRD1 TC' = 0.133 (RSE 150%)
+    cov_oprd1_rs678849_hom_logite0 <- 0.309; label("Fractional change in alpha for OPRD1 rs678849 TT genotype (unitless)") # Table 2 'beta_alpha OPRD1 TT' = 0.309 (RSE 92%)
 
     # Emax relationship on the logit scale
     lemax <- log(4.86); label("Maximal buprenorphine effect Emax on the logit of abstinence (unitless)") # Table 2 'Emax' = 4.86 (RSE 9.7%)
-    e_employed_emax <- 0.427; label("Fractional increase in Emax for employment at baseline (unitless)") # Table 2 'beta_Emax EMPLY' = 0.427 (RSE 37%)
-    e_race_black_emax <- -0.311; label("Fractional change in Emax for African Americans (unitless)") # Table 2 'beta_Emax RACE' = -0.311 (RSE 31%)
+    cov_employed_emax <- 0.427; label("Fractional increase in Emax for employment at baseline (unitless)") # Table 2 'beta_Emax EMPLY' = 0.427 (RSE 37%)
+    cov_race_black_emax <- -0.311; label("Fractional change in Emax for African Americans (unitless)") # Table 2 'beta_Emax RACE' = -0.311 (RSE 31%)
 
     # EC50 and its fractional covariate effects
     lec50 <- log(1.21); label("Buprenorphine concentration giving half of Emax (ng/mL)") # Table 2 'EC50' = 1.21 ng/mL (RSE 44%)
-    e_opioid_route_injection_ec50 <- 2.57; label("Fractional increase in EC50 for injection as the main route of opioid use (unitless)") # Table 2 'beta_EC50 INJUSE' = 2.57 (RSE 47%)
-    e_oprd1_rs678849_het_ec50 <- -0.713; label("Fractional change in EC50 for OPRD1 rs678849 TC genotype (unitless)") # Table 2 'beta_EC50 OPRD1 TC' = -0.713 (RSE 19%)
-    e_oprd1_rs678849_hom_ec50 <- -0.937; label("Fractional change in EC50 for OPRD1 rs678849 TT genotype (unitless)") # Table 2 'beta_EC50 OPRD1 TT' = -0.937 (RSE 4.0%)
-    e_race_black_ec50 <- -0.113; label("Fractional change in EC50 for African Americans (unitless)") # Table 2 'beta_EC50 RACE' = -0.113 (RSE 910%)
+    cov_opioid_route_injection_ec50 <- 2.57; label("Fractional increase in EC50 for injection as the main route of opioid use (unitless)") # Table 2 'beta_EC50 INJUSE' = 2.57 (RSE 47%)
+    cov_oprd1_rs678849_het_ec50 <- -0.713; label("Fractional change in EC50 for OPRD1 rs678849 TC genotype (unitless)") # Table 2 'beta_EC50 OPRD1 TC' = -0.713 (RSE 19%)
+    cov_oprd1_rs678849_hom_ec50 <- -0.937; label("Fractional change in EC50 for OPRD1 rs678849 TT genotype (unitless)") # Table 2 'beta_EC50 OPRD1 TT' = -0.937 (RSE 4.0%)
+    cov_race_black_ec50 <- -0.113; label("Fractional change in EC50 for African Americans (unitless)") # Table 2 'beta_EC50 RACE' = -0.113 (RSE 910%)
 
     # IIV: additive (normal) on the intercept, log-normal on Emax and EC50.
     # Log-normal CV% converted as omega^2 = log(1 + CV^2) (Table 2 footnote).
@@ -142,21 +142,21 @@ Laffont_2022_buprenorphine_opioidUse <- function() {
     # 300/100 relative intercept) and fractional OPRD1 effects. TC and TT are
     # mutually exclusive, so the sum picks the right genotype factor.
     alpha <- logite0 *
-      e_regimen_maint_100mg_logite0^REGIMEN_MAINT_100MG *
-      (1 + e_oprd1_rs678849_het_logite0 * SNP_OPRD1_RS678849_HET +
-        e_oprd1_rs678849_hom_logite0 * SNP_OPRD1_RS678849_HOM)
+      cov_regimen_maint_100mg_logite0^REGIMEN_MAINT_100MG *
+      (1 + cov_oprd1_rs678849_het_logite0 * SNP_OPRD1_RS678849_HET +
+        cov_oprd1_rs678849_hom_logite0 * SNP_OPRD1_RS678849_HOM)
 
     # Fractional covariate effects theta*(1 + beta*COV), the form the paper
     # reports ('fractional change/increase/decrease in ...'); identical to a
     # power multiplier for these binary covariates.
     emax <- exp(lemax + etalemax) *
-      (1 + e_employed_emax * EMPLOYED) *
-      (1 + e_race_black_emax * RACE_BLACK)
+      (1 + cov_employed_emax * EMPLOYED) *
+      (1 + cov_race_black_emax * RACE_BLACK)
     ec50 <- exp(lec50 + etalec50) *
-      (1 + e_opioid_route_injection_ec50 * OPIOID_ROUTE_INJECTION) *
-      (1 + e_oprd1_rs678849_het_ec50 * SNP_OPRD1_RS678849_HET +
-        e_oprd1_rs678849_hom_ec50 * SNP_OPRD1_RS678849_HOM) *
-      (1 + e_race_black_ec50 * RACE_BLACK)
+      (1 + cov_opioid_route_injection_ec50 * OPIOID_ROUTE_INJECTION) *
+      (1 + cov_oprd1_rs678849_het_ec50 * SNP_OPRD1_RS678849_HET +
+        cov_oprd1_rs678849_hom_ec50 * SNP_OPRD1_RS678849_HOM) *
+      (1 + cov_race_black_ec50 * RACE_BLACK)
 
     fc <- emax * CP_BPN_NGML / (ec50 + CP_BPN_NGML)
     logit_opioid_abstinence <- alpha + fc + etalogite0

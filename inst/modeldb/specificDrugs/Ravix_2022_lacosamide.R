@@ -43,7 +43,7 @@ Ravix_2022_lacosamide <- function() {
         "surface area before pooling with adult mL/min values. Typical reference",
         "is 100 mL/min (Results: 5.5% increase in CL for a 10% increase in CrCL",
         "relative to typical CrCL 100 mL/min). Functional form is not printed;",
-        "a power form (CRCL / 100)^e_crcl_cl with e_crcl_cl = log(1.055)/log(1.1)",
+        "a power form (CRCL / 100)^cov_crcl_cl with cov_crcl_cl = log(1.055)/log(1.1)",
         "~= 0.562 is inferred.",
         sep = " "
       ),
@@ -110,15 +110,15 @@ Ravix_2022_lacosamide <- function() {
     # Allometric body weight scaling (reference 70 kg). Abstract Methods states
     # allometric scaling of body weight on PK parameters without printing
     # exponents or reference weight; theory-based 0.75 (CL) and 1 (Vc) assumed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body weight exponent on CL, assumed theory-based (unitless)") # Assumed theory-based allometry; exponents not printed in PAGE 30 Abstr 10027
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body weight exponent on Vc, assumed theory-based (unitless)") # Assumed theory-based allometry; exponents not printed in PAGE 30 Abstr 10027
 
     # CrCL covariate on CL. Abstract Results reports a 5.5% increase in CL for a
     # 10% increase in CrCL relative to 100 mL/min; power form inferred:
-    # 1.1^e_crcl_cl = 1.055 => e_crcl_cl = log(1.055) / log(1.1) ~= 0.5618.
-    e_crcl_cl <- log(1.055) / log(1.1)
+    # 1.1^cov_crcl_cl = 1.055 => cov_crcl_cl = log(1.055) / log(1.1) ~= 0.5618.
+    cov_crcl_cl <- log(1.055) / log(1.1)
     label("Power exponent of (CRCL / 100) on CL, inferred from 5.5% CL increase per 10% CrCL increase (unitless)") # PAGE 30 Abstr 10027 Results: 5.5% CL increase per 10% CrCL increase around 100 mL/min
 
     # Inter-individual variability on CL (base model). Log-normal variance
@@ -136,8 +136,8 @@ Ravix_2022_lacosamide <- function() {
   model({
     # Individual PK parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Elimination micro-constant
     kel <- cl / vc

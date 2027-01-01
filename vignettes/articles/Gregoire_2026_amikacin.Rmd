@@ -74,8 +74,8 @@ were excluded.
 | Plasma `lka` (Ka) | 4.13 1/h | Table S3 |
 | Plasma `lvc` (Vpop/F) | 533 L | Table S3 |
 | Plasma `lkel` (Kepop) | 0.2 1/h | Table S3 |
-| `e_age_vc`, `e_wt_vc` and V/F = Vpop/F (age/64)^b_age (weight/79)^b_wt | -0.81, 0.88 | Table S3 and the equation under it |
-| `e_creat_kel` and Ke = Kepop exp(b_creat Creat) | -0.011 per umol/L | Table S3 and the equation image under it |
+| `cov_age_vc`, `cov_wt_vc` and V/F = Vpop/F (age/64)^b_age (weight/79)^b_wt | -0.81, 0.88 | Table S3 and the equation under it |
+| `cov_creat_kel` and Ke = Kepop exp(b_creat Creat) | -0.011 per umol/L | Table S3 and the equation image under it |
 | Plasma IIV Ka / V/F / Ke | 23877 / 61 / 57 %CV | Table S3 |
 | Plasma IOV Ka / V/F | 886 / 38 %CV | Table S3 |
 | Plasma `propSd` | 0.32 | Table S3 |

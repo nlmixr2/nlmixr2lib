@@ -166,10 +166,10 @@ Ling_2026_voriconazole_dili <- function() {
     # MR 2.2, ALB 31, Scr 66) and the Figure 3 nomogram example.
     # ==================================================================
     logit_ref <- -0.928; label("Logit of the DILI probability with every predictor at zero (unitless)") # Ling 2026 Table 2, row 'Constant': beta -0.928 (SE 1.378), OR 0.396
-    e_ctrough_logit <- 0.290; label("Log-odds of DILI per ug/mL of steady-state voriconazole trough (unitless)") # Ling 2026 Table 2, row 'C-VRC': beta 0.290 (SE 0.081), OR 1.336 (1.139-1.567)
-    e_metabolic_ratio_logit <- 0.155; label("Log-odds of DILI per unit of the voriconazole to voriconazole N-oxide trough metabolic ratio (unitless)") # Ling 2026 Table 2, row 'MR': beta 0.155 (SE 0.063), OR 1.167 (1.032-1.321)
-    e_alb_logit <- -0.102; label("Log-odds of DILI per g/L of baseline serum albumin (unitless)") # Ling 2026 Table 2, row 'ALB': beta -0.102 (SE 0.041), OR 0.903 (0.834-0.979)
-    e_creat_logit <- 0.004; label("Log-odds of DILI per umol/L of baseline serum creatinine (unitless)") # Ling 2026 Table 2, row 'Scr': beta 0.004 (SE 0.002), OR 1.004 (1.001-1.008)
+    cov_ctrough_logit <- 0.290; label("Log-odds of DILI per ug/mL of steady-state voriconazole trough (unitless)") # Ling 2026 Table 2, row 'C-VRC': beta 0.290 (SE 0.081), OR 1.336 (1.139-1.567)
+    cov_metabolic_ratio_logit <- 0.155; label("Log-odds of DILI per unit of the voriconazole to voriconazole N-oxide trough metabolic ratio (unitless)") # Ling 2026 Table 2, row 'MR': beta 0.155 (SE 0.063), OR 1.167 (1.032-1.321)
+    cov_alb_logit <- -0.102; label("Log-odds of DILI per g/L of baseline serum albumin (unitless)") # Ling 2026 Table 2, row 'ALB': beta -0.102 (SE 0.041), OR 0.903 (0.834-0.979)
+    cov_creat_logit <- 0.004; label("Log-odds of DILI per umol/L of baseline serum creatinine (unitless)") # Ling 2026 Table 2, row 'Scr': beta 0.004 (SE 0.002), OR 1.004 (1.001-1.008)
 
     # No between-subject variability and no residual error: the source is a
     # logistic regression with a Bernoulli likelihood. The fixed additive
@@ -183,10 +183,10 @@ Ling_2026_voriconazole_dili <- function() {
     metabolic_ratio <- CTROUGH / CP_VORICONAZOLE_NOXIDE
 
     logit_dili <- logit_ref +
-      e_ctrough_logit * CTROUGH +
-      e_metabolic_ratio_logit * metabolic_ratio +
-      e_alb_logit * ALB +
-      e_creat_logit * CREAT
+      cov_ctrough_logit * CTROUGH +
+      cov_metabolic_ratio_logit * metabolic_ratio +
+      cov_alb_logit * ALB +
+      cov_creat_logit * CREAT
 
     prob_dili <- expit(logit_dili)
 

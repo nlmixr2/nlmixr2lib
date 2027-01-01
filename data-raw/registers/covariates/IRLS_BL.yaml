@@ -15,7 +15,7 @@ source_aliases:
   from: bullet
 example_models:
 - FDA_2012_rotigotine_irls.R
-notes: 'Reference: enters as a centred linear term `<param> + e_irls_bl_<param> *
+notes: 'Reference: enters as a centred linear term `<param> + cov_irls_bl_<param> *
   (IRLS_BL - <ref>)`; reference value observed: 25 points (FDA 2012 rotigotine).
   Member of the `_BL` per-subject-baseline instrument-readout family (`IPSS_BL`,
   `PANSS_BL`, `SPGA_BL`): an observed pre-treatment readout of the same instrument

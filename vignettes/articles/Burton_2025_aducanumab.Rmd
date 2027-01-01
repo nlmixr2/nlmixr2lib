@@ -69,12 +69,12 @@ str(rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$population)
 | `lemax` | log(0.703) | Suppl. Table 1 EMAX |
 | `lec50` | log(46.55 mg/L) | Suppl. Table 1 EC50 |
 | `propSd_suvr` | 0.040 | Suppl. Table 1 PROP ERROR |
-| `e_age_rbase` | 0.035 | Suppl. Table 1 BSLAGE1; power on AGE/71 |
-| `e_apoe4non_rbase` | -0.031 | Suppl. Table 1 BSLAPOENCAT1 (see "Assumptions and deviations") |
-| `e_apoe4hom_rbase` | -0.001 | Suppl. Table 1 BSLAPOENCAT2 |
-| `e_mmse_rbase` | -0.186 | Suppl. Table 1 BSLMMSEBL1; power on MMSEBL/26 |
-| `e_age_emax` | 1.805 | Suppl. Table 1 EMAXAGE1; power on AGE/71 |
-| `e_wt_kout` | 0.404 | Suppl. Table 1 KOUTWTBL1; power on WT/72 |
+| `cov_age_rbase` | 0.035 | Suppl. Table 1 BSLAGE1; power on AGE/71 |
+| `cov_apoe4non_rbase` | -0.031 | Suppl. Table 1 BSLAPOENCAT1 (see "Assumptions and deviations") |
+| `cov_apoe4hom_rbase` | -0.001 | Suppl. Table 1 BSLAPOENCAT2 |
+| `cov_mmse_rbase` | -0.186 | Suppl. Table 1 BSLMMSEBL1; power on MMSEBL/26 |
+| `cov_age_emax` | 1.805 | Suppl. Table 1 EMAXAGE1; power on AGE/71 |
+| `cov_wt_kout` | 0.404 | Suppl. Table 1 KOUTWTBL1; power on WT/72 |
 | `etalkout + etalemax + etalrbase + etalec50` | 0.193, -0.096, 0.063, 0.011, 0.014, -0.039, 0.656 | Suppl. Table 1 OMEGA(1)-OMEGA(4) and the banded OMEGA(2,1), OMEGA(3,2), OMEGA(4,3) |
 
 # The "Original value" column pins the parameter identities
@@ -89,10 +89,10 @@ This check compares two sets of numbers and has no simulation noise.
 ```{r rosetta}
 orig_printed <- c(
   lrbase = 1.400, lkout = 8.51e-05, lemax = 0.702, lec50 = 46.400,
-  propSd_suvr = 0.040, e_age_rbase = 0.101,
-  e_apoe4non_rbase = -0.040, # Suppl. Table 1 BSLAPOENCAT1 'heterozygotes'
-  e_apoe4hom_rbase = 0.009, e_mmse_rbase = -0.186, e_age_emax = 1.940,
-  e_wt_kout = 0.414
+  propSd_suvr = 0.040, cov_age_rbase = 0.101,
+  cov_apoe4non_rbase = -0.040, # Suppl. Table 1 BSLAPOENCAT1 'heterozygotes'
+  cov_apoe4hom_rbase = 0.009, cov_mmse_rbase = -0.186, cov_age_emax = 1.940,
+  cov_wt_kout = 0.414
 )
 ini_orig <- rxode2::rxode(readModelDb("KandadiMuralidharan_2022_aducanumab"))$iniDf
 ini_new <- rxode2::rxode(readModelDb("Burton_2025_aducanumab"))$iniDf

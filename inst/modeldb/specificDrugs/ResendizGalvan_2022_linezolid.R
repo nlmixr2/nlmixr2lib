@@ -130,14 +130,14 @@ ResendizGalvan_2022_linezolid <- function() {
     # parameters citing Anderson and Holford 2008, but Table 2 has no
     # exponent row and the text prints none, i.e. they were not estimated.
     # They are the standard theory-based values (flagged in the vignette).
-    e_ffm_cl <- fixed(0.75); label("FFM allometric exponent on clearance (unitless)")  # Methods: allometric scaling per Anderson and Holford 2008; standard value, not printed in the source
-    e_ffm_vc <- fixed(1.0);  label("FFM allometric exponent on volume (unitless)")     # Methods: allometric scaling per Anderson and Holford 2008; standard value, not printed in the source
+    cov_ffm_cl <- fixed(0.75); label("FFM allometric exponent on clearance (unitless)")  # Methods: allometric scaling per Anderson and Holford 2008; standard value, not printed in the source
+    cov_ffm_vc <- fixed(1.0);  label("FFM allometric exponent on volume (unitless)")     # Methods: allometric scaling per Anderson and Holford 2008; standard value, not printed in the source
 
     # ---- Effect of an unobserved dose on the BOV magnitude ---------------
     # Multiplies the BOV standard deviation of ka, MTT and bioavailability on
     # occasions following unobserved doses taken at home (same construction
     # as ResendizGalvan_2025_cycloserine.R from the same group).
-    e_occunobs_iov <- 1.86; label("Fold change in the BOV SD of the absorption parameters on unobserved-dose occasions (unitless)") # Table 2: variability factor for unobserved doses 1.86 (printed 95% CI '1.44-1.15', upper bound misprinted); Table 2 footnote on the unobserved-dose factor: applies to ka, MTT and bioavailability
+    cov_occunobs_iov <- 1.86; label("Fold change in the BOV SD of the absorption parameters on unobserved-dose occasions (unitless)") # Table 2: variability factor for unobserved doses 1.86 (printed 95% CI '1.44-1.15', upper bound misprinted); Table 2 footnote on the unobserved-dose factor: applies to ka, MTT and bioavailability
 
     # ---- Between-subject variability ------------------------------------
     # Table 2 footnote: 'BSV, and BOV, were assumed to be log-normally distributed and reported as
@@ -173,13 +173,13 @@ ResendizGalvan_2022_linezolid <- function() {
 
     # 2. Per-occasion BOV etas on the absorption parameters; the
     #    unobserved-dose occasion carries the 1.86-fold inflated SD.
-    iov_ka     <- oc1 * e_occunobs_iov * etaiov_ka_1     + oc2 * etaiov_ka_2
-    iov_mtt    <- oc1 * e_occunobs_iov * etaiov_mtt_1    + oc2 * etaiov_mtt_2
-    iov_fdepot <- oc1 * e_occunobs_iov * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
+    iov_ka     <- oc1 * cov_occunobs_iov * etaiov_ka_1     + oc2 * etaiov_ka_2
+    iov_mtt    <- oc1 * cov_occunobs_iov * etaiov_mtt_1    + oc2 * etaiov_mtt_2
+    iov_fdepot <- oc1 * cov_occunobs_iov * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     # 3. Allometric size scaling by FFM, referenced to 39.5 kg.
-    cl <- exp(lcl + etalcl) * (FFM / 39.5)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 39.5)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 39.5)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 39.5)^cov_ffm_vc
 
     # 4. Absorption. Savic transit chain feeding a first-order depot;
     #    ktr = (N + 1) / MTT is derived inside rxode2's transit().

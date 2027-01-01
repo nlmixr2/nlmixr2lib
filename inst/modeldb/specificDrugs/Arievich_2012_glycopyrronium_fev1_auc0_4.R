@@ -143,7 +143,7 @@ Arievich_2012_glycopyrronium_fev1_auc0_4 <- function() {
     # every value from the printed numbers.
     lemax <- log(0.2070); label("Maximum placebo-adjusted increase Emax, common to both regimens (L)") # back-solved by the maintainers from 'FEV1 AUC0-4h at steady state' (not a printed value)
     led50 <- log(12.11); label("Total daily dose giving half of Emax on the once-daily regimen, ED50 (ug/day)") # back-solved by the maintainers from 'FEV1 AUC0-4h at steady state' (not a printed value)
-    e_regi_bid_ed50 <- 0.7078; label("Relative potency theta of the twice-daily regimen; ED50 is divided by theta when REGI_BID = 1 (unitless)") # back-solved by the maintainers from 'FEV1 AUC0-4h at steady state' (not a printed value)
+    cov_regi_bid_ed50 <- 0.7078; label("Relative potency theta of the twice-daily regimen; ED50 is divided by theta when REGI_BID = 1 (unitless)") # back-solved by the maintainers from 'FEV1 AUC0-4h at steady state' (not a printed value)
     lhill <- log(0.9633); label("Hill exponent gamma of the dose-response (unitless)") # back-solved by the maintainers from Table 2 block 'FEV1 AUC0-4h at steady state' (not a printed value)
     # No residual error, placebo response or random effect is reported for the
     # model-averaged prediction; the output is the typical placebo-adjusted
@@ -153,7 +153,7 @@ Arievich_2012_glycopyrronium_fev1_auc0_4 <- function() {
 
   model({
     emax <- exp(lemax)
-    ed50 <- exp(led50) / e_regi_bid_ed50^REGI_BID
+    ed50 <- exp(led50) / cov_regi_bid_ed50^REGI_BID
     hill <- exp(lhill)
     FEV1cfb <- emax * DOSE_GLYCOPYRRONIUM_UGD^hill /
       (ed50^hill + DOSE_GLYCOPYRRONIUM_UGD^hill)

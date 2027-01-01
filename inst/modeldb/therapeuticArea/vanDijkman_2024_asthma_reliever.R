@@ -194,17 +194,17 @@ vanDijkman_2024_asthma_reliever <- function() {
 
     emax_fluticasone <- -1.12; label("Maximum fluticasone propionate effect on the log reliever rate at treatment start (unitless)") # Table 3 theta3 'Emax FP' = -1.12
     led50_fluticasone <- log(54.8); label("Fluticasone propionate dose giving half the maximum effect, ED50, per BID administration (ug)") # Table 3 theta4 'ED50 FP (ug BID)' = 54.8
-    e_trt_fluticasone_salmeterol_lrbase <- -0.48; label("Salmeterol (FP/SAL) effect on the log reliever rate (unitless)") # Table 3 theta5 'Effect SAL' = -0.48
-    e_trt_budesonide_formoterol_lrbase <- -1.18; label("BUD/FOR effect on the log reliever rate at treatment start (unitless)") # Table 3 theta6 'Effect BUD/FOR' = -1.18
+    cov_trt_fluticasone_salmeterol_lrbase <- -0.48; label("Salmeterol (FP/SAL) effect on the log reliever rate (unitless)") # Table 3 theta5 'Effect SAL' = -0.48
+    cov_trt_budesonide_formoterol_lrbase <- -1.18; label("BUD/FOR effect on the log reliever rate at treatment start (unitless)") # Table 3 theta6 'Effect BUD/FOR' = -1.18
 
     emax_time <- 0.826; label("Maximum fractional time-dependent increase of the FP and BUD/FOR effects (unitless)") # Table 3 theta7 'EMAXT' = 0.826
     let50 <- log(0.308); label("Time from treatment start to half the maximum time-dependent increase, ET50 (year)") # Table 3 theta8 'ET50' = 0.308 (Table 4: 3.7 months)
 
-    e_acq5_bl_lrbase <- 0.565; label("Effect of baseline ACQ-5 on the log reliever rate, per ACQ-5 point (unitless)") # Table 3 theta9 = 0.565
-    e_bmi_lrbase <- 0.0252; label("Effect of baseline BMI on the log reliever rate (m^2/kg)") # Table 3 theta10 = 0.0252
-    e_t_diag_asthma_lrbase <- 0.0275; label("Effect of asthma duration on the log reliever rate (1/year)") # Table 3 theta11 = 0.0275
-    e_smoke_current_lrbase <- 0.585; label("Effect of current smoking on the log reliever rate vs never smoked (unitless)") # Table 3 theta12 = 0.585
-    e_smoke_former_lrbase <- 0.358; label("Effect of former smoking on the log reliever rate vs never smoked (unitless)") # Table 3 theta13 = 0.358
+    cov_acq5_bl_lrbase <- 0.565; label("Effect of baseline ACQ-5 on the log reliever rate, per ACQ-5 point (unitless)") # Table 3 theta9 = 0.565
+    cov_bmi_lrbase <- 0.0252; label("Effect of baseline BMI on the log reliever rate (m^2/kg)") # Table 3 theta10 = 0.0252
+    cov_t_diag_asthma_lrbase <- 0.0275; label("Effect of asthma duration on the log reliever rate (1/year)") # Table 3 theta11 = 0.0275
+    cov_smoke_current_lrbase <- 0.585; label("Effect of current smoking on the log reliever rate vs never smoked (unitless)") # Table 3 theta12 = 0.585
+    cov_smoke_former_lrbase <- 0.358; label("Effect of former smoking on the log reliever rate vs never smoked (unitless)") # Table 3 theta13 = 0.358
 
     boxcox_lrbase <- -0.192; label("Box-Cox shape of the random effect on the log baseline rate (unitless)") # Table 3 'Box-Cox transform' = -0.192
     sd_ratio_lrbase_reliever_puffs_24h <- 0.666; label("Scale on the shared random effect for the 24-hour-puff endpoint (unitless)") # Table 3 'Scaling factor (overnight occs to 24-h puffs)' = 0.666
@@ -226,11 +226,11 @@ vanDijkman_2024_asthma_reliever <- function() {
 
     # Baseline covariates (Methods lambda_ACQ5, lambda_BMI, lambda_ASTHDUR,
     # lambda_Smoking), shared by both endpoints.
-    cov_lrbase <- e_acq5_bl_lrbase * (ACQ5_BL - 1.8) +
-      e_bmi_lrbase * (BMI - 26) +
-      e_t_diag_asthma_lrbase * (T_DIAG_ASTHMA - 8.4) +
-      e_smoke_current_lrbase * SMOKE_CURRENT +
-      e_smoke_former_lrbase * SMOKE_FORMER
+    cov_lrbase <- cov_acq5_bl_lrbase * (ACQ5_BL - 1.8) +
+      cov_bmi_lrbase * (BMI - 26) +
+      cov_t_diag_asthma_lrbase * (T_DIAG_ASTHMA - 8.4) +
+      cov_smoke_current_lrbase * SMOKE_CURRENT +
+      cov_smoke_former_lrbase * SMOKE_FORMER
 
     # Hysteresis (Methods equation 3; control stream EFF_T). As run, it scales
     # the FP Emax and the BUD/FOR effect by (1 + EFF_T) and leaves the
@@ -241,8 +241,8 @@ vanDijkman_2024_asthma_reliever <- function() {
     ed50 <- exp(led50_fluticasone)
     eff_fp <- emax_fluticasone * (1 + eff_time) * DOSE_FLUTICASONE_UG /
       (ed50 + DOSE_FLUTICASONE_UG)
-    eff_sal <- e_trt_fluticasone_salmeterol_lrbase * TRT_FLUTICASONE_SALMETEROL
-    eff_budfor <- e_trt_budesonide_formoterol_lrbase * (1 + eff_time) *
+    eff_sal <- cov_trt_fluticasone_salmeterol_lrbase * TRT_FLUTICASONE_SALMETEROL
+    eff_budfor <- cov_trt_budesonide_formoterol_lrbase * (1 + eff_time) *
       TRT_BUDESONIDE_FORMOTEROL
     eff_trt <- eff_fp + eff_sal + eff_budfor
 

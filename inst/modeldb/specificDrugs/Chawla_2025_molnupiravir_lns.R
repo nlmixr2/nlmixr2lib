@@ -122,7 +122,7 @@ Chawla_2025_molnupiravir_lns <- function() {
     #   y = e0 + b0 + Emax * EXP / (EC50 + EXP)
     # with the placebo terms (here E0 and the baseline viral load) additive.
     e0 <- 282.3; label("Intercept E0 of the LNS change from baseline at zero NHC exposure and zero log10 baseline viral load, in LNS errors per 10,000 nucleotides (count)") # Chawla 2025 Table 1, E0 = 282.3 (SE 39.4)
-    e_sars_vload_e0 <- -41.9; label("Additive effect on E0 per 1 log10 copies/mL of baseline viral load, in LNS errors per 10,000 nucleotides (count)") # Chawla 2025 Table 1, 'VL on E0' = -41.9 (SE 5.9)
+    cov_sars_vload_e0 <- -41.9; label("Additive effect on E0 per 1 log10 copies/mL of baseline viral load, in LNS errors per 10,000 nucleotides (count)") # Chawla 2025 Table 1, 'VL on E0' = -41.9 (SE 5.9)
     lemax_day3 <- log(104.7); label("Maximal drug effect Emax on the LNS change from baseline on Day 3, in LNS errors per 10,000 nucleotides (count)") # Chawla 2025 Table 1, 'Emax (day 3)' = 104.7 (SE 26.3)
     lemax_day5 <- log(243.8); label("Maximal drug effect Emax on the LNS change from baseline on Day 5, in LNS errors per 10,000 nucleotides (count)") # Chawla 2025 Table 1, 'Emax (day 5)' = 243.8 (SE 46.5)
     lauc50 <- log(4447.7); label("NHC AUC0-12 giving half of Emax, AUC50 (nmol*h/L)") # Chawla 2025 Table 1, 'AUC50 (nM*hr)' = 4447.7 (SE 3472.1); the Abstract and Discussion quote 4390 nM*hr, see vignette Errata
@@ -137,7 +137,7 @@ Chawla_2025_molnupiravir_lns <- function() {
     # Day as a factor on Emax (Table S4 run 9): Day 3 is the reference.
     emax <- emax_day3 * (1 - DAY5) + emax_day5 * DAY5
 
-    lns_errorscfb <- e0 + e_sars_vload_e0 * SARS_VLOAD + emax * AUC_NHC / (auc50 + AUC_NHC)
+    lns_errorscfb <- e0 + cov_sars_vload_e0 * SARS_VLOAD + emax * AUC_NHC / (auc50 + AUC_NHC)
 
     lns_errorscfb ~ add(addSd_lns_errorscfb)
   })
