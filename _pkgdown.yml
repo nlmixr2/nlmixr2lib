@@ -10678,6 +10678,8 @@ navbar:
         href: articles/Chan_2023_nirmatrelvir.html
       - text: "Nirmatrelvir (Chen 2024)"
         href: articles/Chen_2024_nirmatrelvir_ritonavir.html
+      - text: "Nirmatrelvir (Gerhart 2026)"
+        href: articles/Gerhart_2026_nirmatrelvir.html
       - text: "Nirmatrelvir (Zhang 2024)"
         href: articles/Zhang_2024_nirmatrelvir.html
       - text: "Nirmatrelvir covid19 (Esmaeili 2024)"
@@ -18824,6 +18826,7 @@ articles:
   - articles/Gengiah_2012_efavirenz
   - articles/Georges_2009_ceftazidime
   - articles/Georgiou_2026_cefepime_taniborbactam_mouse
+  - articles/Gerhart_2026_nirmatrelvir
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
   - articles/Germovsek_2019_vancomycin
