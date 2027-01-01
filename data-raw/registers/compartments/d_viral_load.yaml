@@ -15,8 +15,7 @@ example_models:
 - Hwang_2017_GSK3532795.R
 - Xu_2016_nnrti_mbma.R
 - Xu_2016_insti_mbma.R
-- Chawla_2025_molnupiravir_vl_day5.R
-- Chawla_2025_molnupiravir_vl_day10.R
+- Rogg_2026_VH4524184.R
 notes: 'Not an ODE state -- the model that founded it has no `d/dt()` at all -- so
   a model using `d_viral_load` needs no `compartmentData` entry for it. **The logarithm
   base and the viral-load unit are per-model and must be documented in `units$concentration`**,

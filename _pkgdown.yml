@@ -16108,6 +16108,8 @@ navbar:
         href: articles/Franco_2023_uv4b_eidd1931.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
+      - text: "VH4524184 (Rogg 2026)"
+        href: articles/Rogg_2026_VH4524184.html
       - text: "VRC01 (Mayer 2024)"
         href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "VRC01LS (Mayer 2024)"
@@ -21293,6 +21295,7 @@ articles:
   - articles/Roepcke_2018_tak_079
   - articles/Roepcke_2023_rezafungin
   - articles/Roganovic_2026_ciclosporin
+  - articles/Rogg_2026_VH4524184
   - articles/Rognas_2025_bitopertin
   - articles/Rohatagi_2008_apricoxib
   - articles/Rohleff_2025_theophylline_neonatalWeight
