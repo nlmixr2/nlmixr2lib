@@ -1,0 +1,545 @@
+---
+title: "Elinzanetant phase 3 (Willmann 2027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elinzanetant phase 3 (Willmann 2027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Willmann_2027_elinzanetant"))
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1002/psp4.70387>
+* Supplement: Data S1 (model parameterisation equations in Figure S4, metabolite
+  correlation models in Table S5, missed-dose scenarios in Table S4 and
+  Figure S11).
+
+Elinzanetant is a dual neurokinin-1 (NK-1) and neurokinin-3 (NK-3) receptor
+antagonist for moderate-to-severe vasomotor symptoms (VMS) associated with the
+menopause, given as 120 mg once daily. Willmann 2027 refit the earlier
+phase 1/2 model (Willmann 2024, `Willmann_2024_elinzanetant` in this package)
+after the phase 3 OASIS-1, -2 and -3 trials. The refit drops the intravenous
+tracer, the high-fat-meal and formulation effects and two metabolites, replaces
+the absorption lag with four transit compartments, re-estimates the circadian
+modulation of clearance, and adds body-mass-index, age and
+healthy-volunteer effects on clearance.
+
+* Description: `r ui$description`
+
+# Population
+
+```{r population}
+pop <- ui$population
+str(pop, max.level = 1, give.attr = FALSE)
+```
+
+The final analysis set held 8703 elinzanetant and 5932 M30/34 concentrations
+from `r pop$n_subjects` women in `r pop$n_studies` studies: 12 phase 1 studies in
+healthy women, the phase 2b SWITCH-1 study and the phase 3 OASIS-1, -2 and -3
+studies in women with VMS (Willmann 2027 Table 1). Women with VMS contributed
+87.3% of the data. Median age was 54.4 years and median body-mass index
+27.1 kg/m^2 (Discussion); the covariate distributions are shown only as
+histograms (Data S1 Figure S2), from which body weight spans about 43-130 kg,
+BMI about 18-41 kg/m^2 and age mostly 40-67 years. Male subjects, the hard-gel
+capsule, dosing after a high-fat breakfast and interacting co-medication
+periods were excluded.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: depot, 4 transit compartments (KTR), KA into central, 2-cmt elinzanetant and M30/34 | -- | Figure 1; Data S1 Figure S4 diagram |
+| `lcl` | CLpop 12.8 L/h | Table 2 |
+| `lvc`, `lvp`, `lq` | 6.20 L, 449 L, 15.5 L/h | Table 2 |
+| `lka`, `lktr` | 0.569 1/h, 5.71 1/h | Table 2 |
+| `lcl_m3034`, `lvc_m3034`, `lvp_m3034`, `lq_m3034` | 13.5 L/h, 5.38 L, 53.5 L, 14.6 L/h | Table 2 |
+| `lvmax_m3034`, `lkm_m3034` | 72.0 ug/L/h, 18.0 ug/L | Table 2 |
+| `fm_m3034` | 0.60 (constant) | Data S1 Figure S4 (FMET3034) |
+| `amp_diurnal`, `shift_diurnal` | 0.330, 2.95 h (both fixed) | Table 2 |
+| Circadian factor `1 + AMP cos((2 pi/24)(t + TFD + SHIFT))` on CL, CL3034, VMAX3034 | -- | Data S1 Figure S4 equations |
+| `e_dis_healthy_cl` | 0.596, as `(1 + HV * theta)` | Table 2; Figure S4 |
+| `e_bmi_cl`, `e_bmi_cl_m3034` | -0.0190, -0.0172 per kg/m^2, `exp(theta (BMI - 27.1))` | Table 2 (printed as 10^2 theta); Figure S4 |
+| `e_age_cl_m3034` | -0.00695 per year, `exp(theta (AGE - 54))` | Table 2 (printed as 10^2 theta); Figure S4 |
+| `sd_ratio_ktr_phase3` | 1.56, `exp((1 - PH3) eta3 + PH3 theta eta3)` | Table 2 and footnote c; Figure S4 |
+| `etalcl`, `etalcl_m3034` block | 0.215, 0.205, 0.219 | Table 2 OMEGA |
+| `etalktr` | 0.258 | Table 2 OMEGA |
+| `expSd_Cc_phase12`, `expSd_m3034_phase12` | sqrt(0.287), sqrt(0.123) | Table 2 EPS(1,1), EPS(2,2) |
+| `expSd_Cc_phase3`, `expSd_m3034_phase3` | sqrt(0.474), sqrt(0.321) | Table 2 EPS(3,3), EPS(4,4) |
+| M27, M18/21 link `C = A * C_M30/34^B` | -- | Data S1 Table S5 text |
+| `lscale_m27`, `pow_m27`, `etalscale_m27`, `propSd_m27` | 1.05 ug/L, 0.889, 0.0590, sqrt(0.199) | Data S1 Table S5 |
+| `lscale_m1821`, `pow_m1821`, `etalscale_m1821`, `propSd_m1821` | 0.361 ug/L, 1.08, 0.127, sqrt(0.225) | Data S1 Table S5 |
+| Receptor occupancy `RO = C / (C + EC50)` | -- | Equation 1 |
+| `lec50_nk1`, `lec50_nk3` | 0.97, 9.7 ug/L (fixed) | Not reprinted; carried from Willmann 2024 (the paper's reference 18) |
+
+# Structural verification
+
+## Terminal half-life
+
+Table 3 reports a geometric-mean effective terminal half-life of 45.3 h
+(median 44.9 h), obtained with the circadian amplitude set to zero. For the
+two-compartment disposition the terminal rate constant is the smaller
+eigenvalue of the micro-constant system; at the typical clearance it is:
+
+```{r halflife}
+th <- setNames(ui$theta, names(ui$theta))
+cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]])
+vp <- exp(th[["lvp"]]); q <- exp(th[["lq"]])
+k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
+a1 <- k10 + k12 + k21
+thalf <- log(2) / ((a1 - sqrt(a1^2 - 4 * k10 * k21)) / 2)
+c(`typical terminal half-life (h)` = round(thalf, 2), `Table 3 geometric mean (h)` = 45.3)
+stopifnot(abs(thalf / 45.3 - 1) < 0.05)
+```
+
+## Mass balance with the circadian term switched off
+
+With a constant clearance and bioavailability fixed to 1, `AUC(0-24)ss` after
+once-daily dosing must equal `Dose / CL`. Solving the full model with the
+circadian amplitude set to zero recovers that identity, validating the transit
+chain, the dose route and the mg-to-ug/L unit bridge.
+
+```{r massbalance}
+typical_events <- function(tclock = 21, doses = c(seq(0, 456, by = 24), 504, 528, 552),
+                           obs = c(seq(0, 24, by = 0.05), seq(432, 576, by = 0.05))) {
+  dose_df <- data.frame(time = doses, amt = 120, cmt = "depot", evid = 1L)
+  obs_df <- data.frame(time = obs, amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L)
+  d <- dplyr::bind_rows(dose_df, obs_df) |> dplyr::arrange(time, dplyr::desc(evid))
+  d$id <- 1L
+  d$BMI <- 27.1
+  d$AGE <- 54
+  d$DIS_HEALTHY <- 0
+  d$STUDY_PHASE3 <- 1
+  d$TCLOCK <- tclock
+  d
+}
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+mod_typ <- rxode2::zeroRe(ui)
+flat <- rxode2::rxSolve(mod_typ |> rxode2::ini(amp_diurnal = 0),
+                        typical_events(doses = seq(0, 552, by = 24)),
+                        atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 456, time <= 480)
+auc_flat <- trapz(flat$time, flat$Cc)
+c(`simulated AUC(0-24)ss (ug*h/L)` = round(auc_flat, 1),
+  `Dose / CL (ug*h/L)` = round(120 * 1000 / cl, 1))
+stopifnot(abs(auc_flat / (120 * 1000 / cl) - 1) < 0.005)
+```
+
+# Typical-value replication of Table 3
+
+Table 3 summarises the individual exposures of the 1109 OASIS participants
+derived from the final model. A typical woman with VMS (BMI 27.1 kg/m^2, age
+54 years, phase 3) dosed at 21:00 is the deterministic counterpart of the
+Table 3 medians. The OASIS dosing clock times are not reported; 21:00 is the
+time the paper uses for its own simulations (Figure 3, Table S4).
+
+```{r typical}
+typ <- rxode2::rxSolve(mod_typ, typical_events(doses = seq(0, 552, by = 24)),
+                       atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+sd1 <- typ |> dplyr::filter(time <= 24)
+ss <- typ |> dplyr::filter(time >= 456, time <= 480)
+
+typ_tab <- tibble::tibble(
+  Quantity = c("AUC(0-24)sd (h*ug/L)", "Cmax,sd (ug/L)", "Ctrough,sd (ug/L)",
+               "AUC(0-24)ss (h*ug/L)", "Cmax,ss (ug/L)", "Cmin,ss (ug/L)",
+               "Ctrough,ss (ug/L)"),
+  Typical = c(trapz(sd1$time, sd1$Cc), max(sd1$Cc), sd1$Cc[sd1$time == 24],
+              trapz(ss$time, ss$Cc), max(ss$Cc), min(ss$Cc), ss$Cc[ss$time == 480]),
+  `Table 3 median` = c(5242.2, 1355.0, 46.8, 8771.9, 1503.3, 151.4, 151.9)
+) |>
+  dplyr::mutate(`Difference (%)` = 100 * (Typical / `Table 3 median` - 1))
+knitr::kable(typ_tab, digits = c(0, 1, 1, 1),
+             caption = "Typical-value exposure versus the Table 3 medians.")
+stopifnot(all(abs(typ_tab$`Difference (%)`) < 5))
+```
+
+Every quantity agrees with the published median to within a few percent.
+
+## M30/34 against the prediction-corrected VPC
+
+No M30/34 exposure table is printed. The prediction-corrected VPC for M30/34
+(Data S1 Figure S6) shows an observed median of about 500 ug/L in the
+1.5-2.5 h bin and about 70-80 ug/L near 24 h, read by the maintainers from the
+figure. The typical steady-state M30/34 profile lies in the same range; the
+check is coarse because the VPC pools single-dose and steady-state samples.
+
+```{r m3034}
+c(`typical M30/34 Cmax,ss (ug/L)` = round(max(ss$Cc_m3034), 1),
+  `typical M30/34 C at 24 h, ss (ug/L)` = round(ss$Cc_m3034[ss$time == 480], 1))
+stopifnot(max(ss$Cc_m3034) > 500 / 1.5, max(ss$Cc_m3034) < 500 * 1.5)
+```
+
+# Virtual cohort
+
+Observed data are not public. The cohort is 200 women with VMS per scenario
+(phase 3, not healthy volunteers) dosed with 120 mg once daily at 21:00. BMI is
+drawn log-normally around the median 27.1 kg/m^2 and restricted to the
+18-41 kg/m^2 range of Figure S2; age is drawn normally around 54.4 years and
+restricted to 40-65 years, the OASIS inclusion range. Out-of-range draws are
+redrawn rather than clamped.
+
+Two missed-dose scenarios of Table S4 are simulated on the same subjects:
+scenario A misses the 21st evening dose and resumes the following evening;
+scenario D misses two consecutive evening doses. The random effects are drawn
+once in base R and supplied as event-data columns with `omega = NA`, so the two
+scenarios are paired and the draw does not depend on rxode2's sampler.
+
+```{r cohort}
+set.seed(20270101)
+n_sub <- 200L
+
+draw_in_range <- function(n, fun, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- fun(n)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+covs <- tibble::tibble(
+  subject = seq_len(n_sub),
+  BMI = draw_in_range(n_sub, function(n) rlnorm(n, log(27.1), 0.15), 18, 41),
+  AGE = draw_in_range(n_sub, function(n) rnorm(n, 54.4, 5), 40, 65)
+)
+
+om <- ui$omega
+eta_names <- colnames(om)
+etas <- matrix(rnorm(n_sub * length(eta_names)), nrow = n_sub) %*% chol(om)
+colnames(etas) <- eta_names
+covs <- dplyr::bind_cols(covs, as.data.frame(etas))
+
+obs_times <- c(seq(0, 24, by = 0.25), seq(432, 576, by = 0.25))
+make_scenario <- function(label, doses, id_offset) {
+  dose_df <- data.frame(time = doses, amt = 120, cmt = "depot", evid = 1L)
+  obs_df <- data.frame(time = obs_times, amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L)
+  base <- dplyr::bind_rows(dose_df, obs_df) |> dplyr::arrange(time, dplyr::desc(evid))
+  tidyr::crossing(covs, base) |>
+    dplyr::mutate(id = id_offset + subject, scenario = label,
+                  DIS_HEALTHY = 0, STUDY_PHASE3 = 1, TCLOCK = 21) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+ss_doses <- seq(0, 456, by = 24)
+events <- dplyr::bind_rows(
+  make_scenario("A: one missed dose", c(ss_doses, 504, 528, 552), 0L),
+  make_scenario("D: two missed doses", c(ss_doses, 528, 552), n_sub)
+)
+stopifnot(nrow(covs) == n_sub, all(covs$BMI >= 18 & covs$BMI <= 41))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(rxode2::zeroRe(ui, "sigma"), events = events,
+                       keep = c("scenario", "subject"), omega = NA) |>
+  as.data.frame()
+stopifnot(nrow(sim) > 0, !anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+# Replicate Figure 3 and Figure S11: missed-dose profiles
+
+Time is shown relative to the missed dose at 480 h (the evening of day 21),
+as in Figure S11.
+
+```{r figure-s11, fig.height = 7}
+bands <- sim |>
+  dplyr::filter(time >= 450) |>
+  dplyr::mutate(t_rel = time - 480) |>
+  tidyr::pivot_longer(c(Cc, roNK1, roNK3), names_to = "what", values_to = "value") |>
+  dplyr::group_by(scenario, what, t_rel) |>
+  dplyr::summarise(med = median(value), lo = quantile(value, 0.05),
+                   hi = quantile(value, 0.95), .groups = "drop") |>
+  dplyr::mutate(
+    panel = ifelse(what == "Cc", "Elinzanetant (ug/L)", "Receptor occupancy (%)"),
+    dplyr::across(c(med, lo, hi), ~ ifelse(what == "Cc", .x, 100 * .x)),
+    what = dplyr::recode(what, Cc = "Elinzanetant", roNK1 = "NK-1", roNK3 = "NK-3")
+  )
+
+ggplot(bands, aes(t_rel, med, colour = what, fill = what)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  facet_grid(panel ~ scenario, scales = "free_y") +
+  scale_x_continuous(breaks = seq(-24, 96, by = 24)) +
+  labs(x = "Time after missed dose (h)", y = NULL, colour = NULL, fill = NULL,
+       caption = paste("Replicates Figure 3 and Figure S11 (scenarios A and D)",
+                       "of Willmann 2027: median and 90% prediction interval.")) +
+  theme_bw()
+```
+
+The concentration panel uses a linear axis; on the log axis of Figure S11 the
+simulated steady-state trough (about 150 ug/L) and peak (about 1500 ug/L)
+match the published median curve.
+
+## Receptor occupancy at steady state
+
+Willmann 2027 states that more than 95% of women are expected to keep NK-1
+occupancy above 95%, and NK-3 occupancy above 80%, across the whole dosing
+interval at steady state.
+
+```{r ro-ss}
+ss_sim <- sim |>
+  dplyr::filter(scenario == "A: one missed dose", time >= 456, time <= 480)
+ro_min <- ss_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(min_nk1 = min(roNK1), min_nk3 = min(roNK3), .groups = "drop")
+ro_tab <- c(
+  `subjects with NK-1 RO > 95% throughout (%)` = 100 * mean(ro_min$min_nk1 > 0.95),
+  `subjects with NK-3 RO > 80% throughout (%)` = 100 * mean(ro_min$min_nk3 > 0.80)
+)
+round(ro_tab, 1)
+stopifnot(ro_tab[[1]] > 95, ro_tab[[2]] > 90)
+```
+
+The NK-3 fraction is asserted against 90% rather than the published 95%,
+because it is the tail of a 200-subject cohort and the published figure came
+from the 1109 OASIS participants' own covariates and dosing times.
+
+## Missed doses
+
+For scenario A the paper reports that the median `AUC(0-24)` over the 24 h after
+the missed dose falls to about 40% of its steady-state value, while the
+time-averaged NK-1 and NK-3 occupancies fall by less than 0.3% and about 3%.
+For scenario D, in the second 24 h without a dose, the median AUC falls to about
+28% and the occupancies by less than 1% and about 5.5%.
+
+```{r missed}
+win <- function(d, from, to) d |> dplyr::filter(time >= from, time <= to)
+per_subject <- function(d, from, to) {
+  win(d, from, to) |>
+    dplyr::group_by(id, scenario) |>
+    dplyr::summarise(auc = trapz(time, Cc),
+                     nk1 = trapz(time, roNK1) / (to - from),
+                     nk3 = trapz(time, roNK3) / (to - from), .groups = "drop")
+}
+ss_ref <- per_subject(sim, 456, 480)
+after <- dplyr::bind_rows(
+  per_subject(dplyr::filter(sim, scenario == "A: one missed dose"), 480, 504),
+  per_subject(dplyr::filter(sim, scenario == "D: two missed doses"), 504, 528)
+)
+missed <- dplyr::inner_join(after, ss_ref, by = c("id", "scenario"),
+                            suffix = c("", "_ss")) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    `AUC ratio (median)` = median(auc / auc_ss),
+    `NK-1 RO reduction (%)` = 100 * median(1 - nk1 / nk1_ss),
+    `NK-3 RO reduction (%)` = 100 * median(1 - nk3 / nk3_ss),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(`Published AUC ratio` = c(0.40, 0.28),
+                `Published NK-1 reduction (%)` = c("< 0.3", "< 1"),
+                `Published NK-3 reduction (%)` = c(3, 5.5))
+knitr::kable(missed, digits = 3,
+             caption = "Missed-dose effects, simulated versus Willmann 2027 Results.")
+stopifnot(
+  abs(missed$`AUC ratio (median)` - c(0.40, 0.28)) < 0.05,
+  missed$`NK-1 RO reduction (%)` < c(0.6, 1.5),
+  abs(missed$`NK-3 RO reduction (%)` - c(3, 5.5)) < 1.5
+)
+```
+
+The AUC ratios and the NK-3 reductions reproduce the published values. The
+simulated NK-1 reduction in scenario A sits at about the published "< 0.3%"
+bound rather than clearly below it (about 0.3% here). NK-1 is close to
+saturation, so its median reduction is set by the subjects with the lowest
+exposure and moves with the cohort's covariates and with the dosing clock
+time; the assertion therefore allows up to 0.6% (scenario A) and 1.5%
+(scenario D), still far below the reductions in exposure.
+
+# Metabolites M27 and M18/21
+
+M27 and M18/21 are not states of the model: their concentrations follow from
+the individual M30/34 prediction through the power-law correlation models of
+Data S1 Table S5 (`C_met = A * C_M30/34^B`, with IIV on `A`).
+
+```{r metabolites}
+sim |>
+  dplyr::filter(scenario == "A: one missed dose", time >= 456, time <= 480) |>
+  dplyr::mutate(tad = time - 456) |>
+  tidyr::pivot_longer(c(Cc, Cc_m3034, Cc_m27, Cc_m1821),
+                      names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = dplyr::recode(analyte, Cc = "elinzanetant",
+                                        Cc_m3034 = "M30/34", Cc_m27 = "M27",
+                                        Cc_m1821 = "M18/21")) |>
+  dplyr::group_by(analyte, tad) |>
+  dplyr::summarise(med = median(conc), lo = quantile(conc, 0.05),
+                   hi = quantile(conc, 0.95), .groups = "drop") |>
+  ggplot(aes(tad, med, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after the steady-state dose at 21:00 (h)",
+       y = "Concentration (ug/L)", colour = NULL, fill = NULL,
+       caption = "Steady-state profiles: median and 90% prediction interval.") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The single-dose interval (day 1) and the steady-state interval (day 20, 456-480 h)
+are taken from scenario A and re-based to 0-24 h. The single-dose interval
+starts from the pre-dose zero; the steady-state interval starts from the
+steady-state trough.
+
+```{r pknca}
+sim_nca <- dplyr::bind_rows(
+  sim |> dplyr::filter(scenario == "A: one missed dose", time <= 24) |>
+    dplyr::mutate(period = "Single dose"),
+  sim |> dplyr::filter(scenario == "A: one missed dose", time >= 456, time <= 480) |>
+    dplyr::mutate(period = "Steady state", time = time - 456)
+) |>
+  dplyr::select(id, period, time, Cc) |>
+  dplyr::arrange(period, id, time)
+stopifnot(!anyNA(sim_nca$Cc),
+          all(dplyr::summarise(dplyr::group_by(sim_nca, period, id),
+                               has0 = any(time == 0))$has0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | period + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dplyr::distinct(sim_nca, period, id) |> dplyr::mutate(time = 0, amt = 120),
+  amt ~ time | period + id
+)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published Table 3
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~period,        ~cmax,  ~auclast,
+  "Single dose",  1355.0, 5242.2,
+  "Steady state", 1503.3, 8771.9
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "period",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ug/L", auclast = "h*ug/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste("Median simulated exposure versus the Table 3 medians of",
+                  "the 1109 OASIS participants. * differs by more than 20%.")
+)
+
+sim_med <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(period, PPTESTCD) |>
+  dplyr::summarise(v = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = v) |>
+  dplyr::arrange(period)
+pct <- 100 * (as.matrix(sim_med[, c("cmax", "auclast")]) /
+                as.matrix(published[, c("cmax", "auclast")]) - 1)
+stopifnot(all(abs(pct) < 15))
+```
+
+Table 3 defines the single-dose `Cmin` as the post-dose minimum, which for a
+single dose is the 24 h concentration (it equals `Ctrough,sd`), whereas PKNCA's
+`cmin` over 0-24 h includes the pre-dose zero. The troughs are therefore
+compared directly from the simulated 24 h concentrations, and the steady-state
+`Cmin` from PKNCA.
+
+```{r troughs}
+trough_tab <- tibble::tibble(
+  Quantity = c("Ctrough,sd (ug/L)", "Ctrough,ss (ug/L)", "Cmin,ss (ug/L)"),
+  Simulated = c(
+    median(sim_nca$Cc[sim_nca$period == "Single dose" & sim_nca$time == 24]),
+    median(sim_nca$Cc[sim_nca$period == "Steady state" & sim_nca$time == 24]),
+    median(as.data.frame(nca_res) |>
+             dplyr::filter(period == "Steady state", PPTESTCD == "cmin") |>
+             dplyr::pull(PPORRES))
+  ),
+  `Table 3 median` = c(46.8, 151.9, 151.4)
+) |>
+  dplyr::mutate(`Difference (%)` = 100 * (Simulated / `Table 3 median` - 1))
+knitr::kable(trough_tab, digits = 1,
+             caption = "Median simulated troughs versus Table 3.")
+stopifnot(all(abs(trough_tab$`Difference (%)`) < 20))
+```
+
+The cohort medians sit a few percent below the Table 3 medians, and the
+troughs about 10% below, while the typical-value solve above matches within 2%.
+The cohort samples the full between-subject variability, whereas Table 3 is
+built from shrunken individual estimates of the OASIS participants with their
+own covariates and dosing times.
+
+The geometric coefficients of variation of the simulated cohort can be read
+against Table 3 as a looser check of the variability model (Table 3: 27.7%
+and 31.3% for AUC and Cmax after a single dose; 44.5%, 33.3% and 76.6% for AUC,
+Cmax and Cmin at steady state). Table 3 is built from post hoc individual estimates,
+which are shrunk towards the typical values, so the simulated spread is
+expected to be somewhat wider.
+
+```{r gcv}
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast"),
+                !(period == "Single dose" & PPTESTCD == "cmin")) |>
+  dplyr::group_by(period, PPTESTCD) |>
+  dplyr::summarise(`geometric CV (%)` = 100 * sqrt(exp(stats::var(log(PPORRES))) - 1),
+                   .groups = "drop") |>
+  knitr::kable(digits = 1, caption = "Simulated geometric CV by period.")
+```
+
+# Assumptions and deviations
+
+## Errata and discrepancies in the source
+
+* **Residual-error ordering.** The Sigma matrix drawn in Data S1 Figure S4 lists
+  the variances in the order elinzanetant P1/2, elinzanetant P3, M30/34 P1/2 and
+  M30/34 P1/2 again (the fourth is evidently M30/34 P3). Table 2 numbers the
+  same four variances EPS(1,1)-EPS(4,4) in the order elinzanetant P1/2,
+  M30/34 P1/2, elinzanetant P3, M30/34 P3 and labels each row explicitly. The
+  model follows the Table 2 row labels.
+* **Receptor-occupancy EC50 values.** Willmann 2027 reuses "the published
+  pharmacodynamic model for the receptor occupancy" of Willmann 2024 (its
+  reference 18) and says the EC50 values were "chosen according to observed in
+  vitro affinities", without reprinting them. The values (NK-1 0.97 ug/L,
+  NK-3 9.7 ug/L) are carried from `Willmann_2024_elinzanetant`. They are
+  consistent with Figure S11: at the steady-state trough of about 150 ug/L the
+  published median NK-3 occupancy is about 94% (150 / 159.7 = 0.94) and NK-1
+  about 99.4%.
+* **Table 2 description of theta_BMI_CL** is blank; its meaning is taken from
+  the Figure S4 equation.
+
+## Modelling assumptions
+
+* **Units of Vmax.** VMAX3034 is reported in ug/L/h; the saturable elimination
+  rate in amount units is therefore `VMAX3034 * VC3034 * C / (KM3034 + C)`, the
+  same convention used for Willmann 2024. The typical M30/34 profile agrees with
+  the level of the M30/34 VPC (Figure S6).
+* **Molar mass.** `K24 = FMET3034 * CL / VC` transfers elinzanetant mass to
+  M30/34 without a molecular-weight correction, as printed.
+* **Bioavailability** is fixed to 1 (all parameters apparent), as in the paper.
+* **Clock time.** The circadian cosine uses `time + TCLOCK`, with `TCLOCK` the
+  clock hour of the first dose (the paper's TFD), so the first dose must be at
+  `time = 0`. All simulations here dose at 21:00.
+* **Metabolite link.** The M27 and M18/21 correlation models are applied to the
+  non-negative part of the M30/34 concentration so that a solver undershoot
+  below zero cannot produce `NaN` from the non-integer power.
+* **Cohort.** BMI and age distributions are approximations of Figure S2 (no
+  summary statistics beyond the medians are printed). All simulated subjects
+  are phase 3 women with VMS (`STUDY_PHASE3 = 1`, `DIS_HEALTHY = 0`), dosed at
+  21:00; the OASIS participants' actual dosing times are not reported.
+* **Excluded covariates.** Race, height, body weight, renal and hepatic
+  function, bilirubin and weak CYP3A4 inhibitors were explored but not retained
+  and are listed in `covariatesDataExcluded`.

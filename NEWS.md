@@ -24,6 +24,8 @@
   The hazard changes by less than 1.4e-11 (relative) while the tumor is not
   growing, and no simulated progression-free-survival draw changes.
 
+- Add Willmann 2027 elinzanetant ([doi:10.1002/psp4.70387](https://doi.org/10.1002/psp4.70387)) -- postmenopausal women with moderate-to-severe vasomotor symptoms (phase 3 OASIS-1/2/3) and female healthy volunteers.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
