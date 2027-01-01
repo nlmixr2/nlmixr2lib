@@ -12824,6 +12824,8 @@ navbar:
         href: articles/Aruldhas_2021_methadone.html
       - text: "R methadone (Megarbane 2007)"
         href: articles/Megarbane_2007_methadone.html
+      - text: "RA36 (Zavyalova 2017)"
+        href: articles/Zavyalova_2017_RA36.html
       - text: "RBD1016 monkey (Li 2024)"
         href: articles/Li_2024_RBD1016.html
       - text: "RBD1016 mouse (Li 2024)"
@@ -22975,6 +22977,7 @@ articles:
   - articles/Zandvliet_2016_corifollitropin_alfa
   - articles/Zavrelova_2025_linezolid
   - articles/Zavrelova_2025_tacrolimus
+  - articles/Zavyalova_2017_RA36
   - articles/Zazo_2022_gentamicin
   - articles/Zazo_2024_ceftazidime_avibactam
   - articles/Zborowsky_2025_phagePAKP1_mouse_qsp

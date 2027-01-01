@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Reeves 2017 HIV latent-reservoir QSP models ([doi:10.1038/s41598-017-04160-3](https://doi.org/10.1038/s41598-017-04160-3)) -- anti-proliferative therapy for HIV cure; a complete four-state within-host viral-dynamics model and a heterogeneous latent-reservoir depletion model (simulated human, no patient data).
+- Add Zavyalova 2017 anti-thrombin DNA aptamer RA-36 ([doi:10.3389/fphar.2017.00922](https://doi.org/10.3389/fphar.2017.00922)) -- preclinical two-compartment intravenous PK in Sprague-Dawley rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
