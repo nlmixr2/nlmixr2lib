@@ -1,0 +1,31 @@
+names:
+- permfilter
+type: paper-named-param
+role: Overall diffusive permeance (length / time) of a hemofilter or dialyser membrane
+  for one solute, the lumped series resistance of the two fluid boundary layers and
+  the membrane itself. Multiplied by `safilter` it gives the dialyzer mass transfer
+  area coefficient `K_oA`, the quantity dialysis papers tabulate; a model that resolves
+  the membrane instead of lumping it uses `dfilter / thfilter` for the same physics.
+  The device sibling of `perminsert` and `permrbc`.
+source_aliases:
+- alias: P_df
+  note: '`P_df`, `P_m`, `overall permeance` -- Chow 2024 Table 2 and Equation 2; the
+    same paper writes the resistance-in-series definition `P_df^-1 = P_m^-1 + k_p^-1
+    + k_d^-1`.'
+  from: header
+- alias: KoA
+  note: '`K_oA`, `dialyzer mass transfer area coefficient` -- the tabulated form in
+    the dialysis literature, equal to `permfilter * safilter`. Register the permeance
+    and derive `K_oA` in `model()` when the paper reports the permeance, and the other
+    way round when it reports `K_oA`.'
+  from: bullet
+example_models:
+- Chow_2024_proteinBoundUremicToxins.R
+- Chow_2024_urea.R
+notes: Carry it in the length and time units the paper prints (m/s is usual for membrane
+  work) and convert in `model()`, recording the conversion in the parameter comment.
+  A permeance is solute-specific as well as membrane-specific, so a model with more
+  than one solute suffixes the solute (`permfilter_urea`) or, as in the Chow 2024
+  pair, keeps one file per solute set.
+gloss: canonical hemofilter membrane permeance
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)
