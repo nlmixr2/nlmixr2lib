@@ -1,0 +1,25 @@
+names:
+- DOSE_UMECLIDINIUM_UGD
+type: continuous
+scope: specific
+units: ug/day
+description: Patient's TOTAL daily inhaled dose of umeclidinium (the long-acting
+  muscarinic antagonist, nominal dose of the umeclidinium moiety as labelled on the
+  ELLIPTA inhaler), in ug/day, summed across both administrations for a twice-daily
+  regimen and NOT normalised by body weight. Set to 0 ug/day for placebo. Study-arm-level
+  and constant over a treatment period.
+example_models: Church_2014_umeclidinium_fev1.R
+notes: 'Reference: enters as the dose regressor of a standard Emax term on the day-8
+  trough FEV1, `emax * DOSE_UMECLIDINIUM_UGD / (DOSE_UMECLIDINIUM_UGD + ed50)` with
+  `ed50 = 37.4 ug`. Must be non-negative; the value 0 makes the term exactly 0, which
+  is the intended placebo behaviour. Named-drug member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family and the umeclidinium sibling of [[DOSE_BATEFENTEROL_UGD]] (same clinical
+  setting, same Emax-on-trough-FEV1 role). Microgram units are load-bearing: the whole
+  inhaled dose range (15.6-125 ug/day in the founding study) sits below 1 mg. Distinct
+  from the rxode2 / nlmixr2 event column `amt`, which carries the amount of each individual
+  administration; for a twice-daily arm `amt` is half of `DOSE_UMECLIDINIUM_UGD`, and
+  the two must be kept consistent when a umeclidinium PK model (for example `Mehta_2020_umeclidinium.R`)
+  is simulated alongside. Scope: specific because the value is intrinsically tied
+  to umeclidinium.'
+gloss: canonical for total daily inhaled umeclidinium dose
+section: Drug exposure metrics

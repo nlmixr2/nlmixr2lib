@@ -1,7 +1,7 @@
 names:
 - FEV1_BL
 type: continuous
-scope: specific
+scope: general
 units: L
 description: 'The patient''s own pre-treatment (baseline) absolute forced expiratory
   volume in 1 second, in litres, supplied as an input covariate column to a model
@@ -22,11 +22,16 @@ source_aliases:
     and `Zhang_2025_dupilumab_fev1.R` both take that route and carry their baseline
     FEV1 in `covariatesDataExcluded`.'
   from: bullet
-example_models: Ambery_2015_batefenterol_fev1.R
+example_models:
+- Ambery_2015_batefenterol_fev1.R
+- Church_2014_umeclidinium_fev1.R
 notes: 'Reference: entered normalised to a population central value in the founding
   model, `CON * (FEV1_BL / 1.31)` multiplying the zero-dose intercept. Reference values
   observed: 1.31 L (Ambery 2015, the Table 1 mean of the n = 347 PD analysis set,
-  substituted for the unreported median that Eq. 2 actually normalises by). Linear-deviation
+  substituted for the unreported median that Eq. 2 actually normalises by). 1.4 L (Church 2014, the rounded Table 1 mean
+  mean-baseline FEV1, in an exponential form `exp(beta * (FEV1_BL - 1.4))` on the
+  log-normal zero-dose trough; there FEV1_BL is the mean of the per-period pre-dose
+  baselines of a cross-over study). Linear-deviation
   and power forms are equally admissible; the functional form is per-paper and is
   not a property of this column. Use this name, not the bare [[FEV1]] covariate, whenever
   the model''s observation variable is the `FEV1` output state; use bare [[FEV1]]
@@ -39,8 +44,8 @@ notes: 'Reference: entered normalised to a population central value in the found
   member of the established `<MEASURE>_BL` family ([[QTC_BL]], [[MEAN_ARTERIAL_PRESSURE_BL]],
   [[SBP_BL]], [[HR_BL]], [[DBP_BL]], [[HGB_BL]], [[OFFTIME_BL]], [[BMD_BL]], [[INS_BL]]),
   every one of which exists for the same reason: the baseline of a measurement that
-  the model also predicts. Scope: specific until a second airways model ratifies the
-  semantics; promote to general at that point.'
+  the model also predicts. Scope: general, the same semantics being used by two independent
+  airways dose-response models (Ambery 2015 batefenterol, Church 2014 umeclidinium).'
 gloss: canonical for the patient's own baseline FEV1 supplied as a covariate to a
   model whose output is FEV1
 section: Pulmonary / lung-disease biomarkers
