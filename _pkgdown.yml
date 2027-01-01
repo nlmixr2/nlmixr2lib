@@ -9080,6 +9080,8 @@ navbar:
         href: articles/Thoueille_2023_lopinavir.html
       - text: "Lopinavir placental (Fauchet 2015)"
         href: articles/Fauchet_2015_lopinavir.html
+      - text: "Lopinavir ritonavir (Chupradit 2022)"
+        href: articles/Chupradit_2022_lopinavir_ritonavir.html
       - text: "Lopinavir ritonavir (Zhang 2012)"
         href: articles/Zhang_2012_lopinavir_ritonavir.html
       - text: "Lopinavir ritonavir (Zhang 2013)"
@@ -18504,6 +18506,7 @@ articles:
   - articles/Chung_2021_GC1118
   - articles/Chung_2026_vancomycin
   - articles/Chuphan_2022_vancomycin
+  - articles/Chupradit_2022_lopinavir_ritonavir
   - articles/Chupradit_2023_abacavir
   - articles/Church_2014_umeclidinium
   - articles/Chykharivska_2025_levetiracetam
