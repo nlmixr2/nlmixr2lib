@@ -1,0 +1,1000 @@
+---
+title: "Within-host inhalational anthrax (Whaler 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Within-host inhalational anthrax (Whaler 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Whaler and colleagues describe one within-host model of inhalational anthrax and
+calibrate it three times: to New Zealand white rabbits, to guinea pigs, and -- in
+a simplified two-stage form -- to the human incubation periods recorded after the
+1979 Sverdlovsk release. Each calibration is a separate model file.
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(paste0(
+  "    * ",
+  rxode2::rxode(readModelDb("Whaler_2025_anthrax_rabbit"))$reference,
+  collapse = "\n"
+))
+```
+
+* Models:
+    * `Whaler_2025_anthrax_rabbit` -- rabbit calibration of the full Fig 1 model.
+    * `Whaler_2025_anthrax_guineapig` -- guinea-pig calibration, including the
+      protective-antigen sub-model of Eq (4).
+    * `Whaler_2025_anthrax_human` -- simplified human model of Fig 7 and Eq (7),
+      plus the closed-form dose-response and incubation-period results.
+* Article: <https://doi.org/10.1371/journal.pcbi.1013439>
+* Authors' code and data: <https://github.com/Bevelynn/within-host-anthrax-model>
+  (CC0)
+
+```{r load-models}
+mod_rabbit <- readModelDb("Whaler_2025_anthrax_rabbit")
+mod_gp <- readModelDb("Whaler_2025_anthrax_guineapig")
+mod_human <- readModelDb("Whaler_2025_anthrax_human")
+```
+
+# Population
+
+**Rabbits.** Two data sets were fitted simultaneously. The bacterial time course
+comes from 34 New Zealand white rabbits exposed to a mean inhaled dose of
+4.428e7 *Bacillus anthracis* Ames spores, with colony-forming units counted in
+the pooled tracheo-bronchial lymph nodes (TBLN) and in blood at 1, 6, 12, 24 and
+36 h (Whaler 2025 Table 4, from Gutting 2012); blood counts were converted from
+CFU/mL to whole-circulation totals using 56 mL blood per kg body weight. The
+dose-response data are 83 rabbits in twelve exposure groups spanning 98 to
+8.276e6 inhaled spores (Gutting 2015), with death as the endpoint.
+
+**Guinea pigs.** 20 Hartley guinea pigs weighing 635 to 874 g were exposed to
+2e7 Ames spores by nose-only aerosol, with blood CFU and protective antigen (PA)
+measured at 24, 30, 36, 48 and 72 h (Whaler 2025 Table 5, from Savransky 2013);
+concentrations were converted to whole-circulation totals using a blood volume of
+57 mL, so the limits of detection of 100 CFU/mL and 1.3 ng/mL become 5.7e3 CFU
+and 74.1 ng. The dose-response data are 647 guinea pigs in 33 groups spanning
+6.4e3 to 7.7e5 spores (Gutting 2015), pooling the Ames and M36 strains.
+
+**Humans.** 30 autopsy-confirmed fatal cases from the Sverdlovsk outbreak of
+April 1979, with incubation periods of 5 to 40 days measured from an assumed
+common exposure on 2 April (Abramova 1993). Individual exposures were never
+measured; the paper assumes they follow the atmospheric-dispersion distribution
+estimated by Wilkening 2006 for their "Model D".
+
+The same information is available programmatically, for example
+`readModelDb("Whaler_2025_anthrax_rabbit")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Whaler_2025_anthrax_*.R`. The table below
+collects them in one place.
+
+| Equation / parameter | Rabbit | Guinea pig | Human | Source location |
+|---|---|---|---|---|
+| `phi_deposit` | 0.092 (fixed) | 0.3 (fixed) | -- | Table 2, bold |
+| `k_spore_removal` | 0.0735 (fixed) | 0.0735 (fixed) | 0.004 | Table 2 (animals); Results "Towards modelling human incubation periods" and Fig 13 caption (human) |
+| `phi_rupture` | 7.4e-5 | 3.8e-5 | derived, Eq (2) | Table 2 |
+| `k_rupture` | 2.0e-2 | 0.02 (fixed from rabbit) | 0.107 | Table 2; Fig 13 caption (human) |
+| `rupture_size` | 1.6 (fixed) | 1.6 (fixed) | 1.6 (fixed) | Table 2, bold; Methods "Rabbit model calibration" |
+| `kgrow_lnode` | 1.49 | 1.49 (fixed from rabbit) | -- | Table 2 |
+| `kdeath_lnode` | 7.3e-3 | 4.1e-1 | -- | Table 2 |
+| `capacity_lnode` | 1e9 (fixed) | 1e9 (fixed) | -- | Table 2, bold |
+| `threshold_migration` | 467 | 182 | -- | Table 2 |
+| `k_migration_lnode` | 2.4e-1 | 0.24 (fixed from rabbit) | -- | Table 2 |
+| `kgrow_central` | 0.17 (fixed) | 4.2e-1 | -- | Table 2 |
+| `capacity_central` | 1e11 (fixed) | 1e11 (fixed) | -- | Table 2, bold |
+| `k_migration_central` | 1.4 | 4.0e-1 | -- | Table 2 |
+| `k_production_protective_antigen` | not estimated | 3.1e-4 | -- | Table 2 (N/A for rabbits) |
+| `kdeg_protective_antigen` | not estimated | 6.1e-2 | -- | Table 2 (N/A for rabbits) |
+| `kgrow_net` | -- | -- | 0.217 | Fig 13 caption, posterior median of Fig 10 |
+| `frac_death_bacteria` | -- | -- | 0.01 | Fig 13 caption, posterior median of Fig 10 |
+| `r_spore` | derived, Eq (5) | derived, Eq (5) | 8.06e-5 (fixed) | Results "Towards modelling human incubation periods" |
+| `threshold_symptom` | -- | -- | 1e10 (fixed) | Methods "Simulating human infection from exposure to symptom onset" |
+| Spore, phagocyte-chain, lymph-node and circulation ODEs | yes | yes | Eq (7) form | Methods "Mathematical model", mean-field system |
+| Protective-antigen ODEs | -- | yes | -- | Eq (4) |
+| Migration indicator `1_{B_LN > M}` | yes | yes | -- | Table 3, last-but-two row |
+| Per-spore response probability `r` | yes | yes | yes | Eq (5) |
+| Exponential dose-response `I(D) = 1 - exp(-rD)` | yes | yes | yes | Eq (6) |
+| `phi = r (1 + p / (R(1-2p)))` | -- | -- | yes | Eq (2) |
+| `lambda`, `mu` from `sigma`, `p` | -- | -- | yes | Eq (1) |
+| Incubation-period approximation `F*(D, t)` | -- | -- | yes | Eq (3) |
+
+## Units
+
+Every rate constant is per hour, every bacterial state is a count of
+colony-forming units, every spore and phagocyte state is a plain count, and
+protective antigen is an amount in nanograms. The three dimensionally non-obvious
+terms are:
+
+| Term | Units | Check |
+|---|---|---|
+| `k_rupture * rupture_size * phagocyte3` | (1/h) * (CFU/cell) * cells = CFU/h | matches `d/dt(bacteria_lnode)` |
+| `kgrow_lnode * bacteria_lnode * (1 - bacteria_lnode / capacity_lnode)` | (1/h) * CFU * (unitless) = CFU/h | the capacity divides out |
+| `k_production_protective_antigen * bacteria_lnode` | ng/(CFU*h) * CFU = ng/h | matches `d/dt(protective_antigen_lnode)` |
+
+`phi_deposit`, `phi_rupture`, `frac_death_bacteria` and `r_spore` are
+probabilities and carry no units; the initial condition
+`spore_airway(0) = phi_deposit * DOSE` is therefore a count of spores.
+
+# What this packaged model is, and is not
+
+The published model is a hybrid: a continuous-time Markov chain simulated with
+the Gillespie algorithm until bacteria reach the circulation, after which the
+authors switch to the mean-field ODE system for computational efficiency
+(Methods, "Mathematical model"). rxode2 solves ODEs, so what is packaged here is
+that mean-field system, run from time zero.
+
+That is a deliberate and documented restriction. The mean-field releases bacteria
+into the lymph nodes continuously from t = 0, while the stochastic model waits
+for a discrete first rupture event whose timing is random. The consequence is
+quantified below: the deterministic curve runs roughly half a day ahead of the
+observed animals, by an amount that matches the paper's own estimate of the
+median time to the first rupture. The deterministic limit is therefore the right
+tool for the model's **structural** predictions -- the dose-response curve, the
+lymph-node-to-blood migration delay, the plateau levels, the symptom-onset
+delay -- and the wrong tool for the spread between individuals.
+
+# Rabbit model
+
+```{r rabbit-sim}
+rabbit_dose <- 4.428e7 # Table 4 caption: mean inhaled dose
+
+rabbit_events <-
+  data.frame(time = seq(0, 60, by = 0.05)) |>
+  mutate(id = 1L, amt = NA_real_, evid = 0L, DOSE = rabbit_dose) |>
+  select(id, time, amt, evid, DOSE)
+
+rabbit_sim <- rxode2::rxSolve(
+  mod_rabbit,
+  events = rabbit_events,
+  atol = 1e-12, rtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(rabbit_sim$bacteria_lnode),
+  !anyNA(rabbit_sim$bacteria_central),
+  all(rabbit_sim$bacteria_lnode >= -1e-6 * max(rabbit_sim$bacteria_lnode)),
+  all(rabbit_sim$bacteria_central >= -1e-6 * max(rabbit_sim$bacteria_central))
+)
+```
+
+## Structural checks
+
+Three quantities of the mean-field system have closed forms, so they can be
+checked exactly rather than by eye.
+
+**Lymph-node plateau.** Once the spore pool is spent and the migration term is
+switched on, `d/dt(bacteria_lnode) = 0` gives
+`capacity_lnode * (1 - (kdeath_lnode + k_migration_lnode) / kgrow_lnode)`.
+
+```{r rabbit-plateau}
+rab_ini <- rxode2::rxode(mod_rabbit)$theta
+plateau_closed_form <- unname(
+  rab_ini[["capacity_lnode"]] *
+    (1 - (rab_ini[["kdeath_lnode"]] + rab_ini[["k_migration_lnode"]]) /
+      rab_ini[["kgrow_lnode"]])
+)
+plateau_solved <- max(rabbit_sim$bacteria_lnode)
+c(closed_form = plateau_closed_form, solved = plateau_solved)
+stopifnot(abs(plateau_solved / plateau_closed_form - 1) < 1e-6)
+```
+
+**Migration gate.** Bacteria must not appear in blood until the lymph-node load
+passes `threshold_migration` (Table 3). The indicator switches at 467 CFU.
+
+```{r rabbit-gate}
+thr <- unname(rab_ini[["threshold_migration"]])
+before_gate <- rabbit_sim$bacteria_lnode < thr
+t_lnode_crosses_m <- min(rabbit_sim$time[!before_gate])
+t_blood_reaches_1 <- min(rabbit_sim$time[rabbit_sim$bacteria_central >= 1])
+c(lnode_crosses_M = t_lnode_crosses_m, blood_reaches_1_CFU = t_blood_reaches_1)
+stopifnot(
+  # Blood stays empty, to solver noise, while the gate is shut.
+  max(rabbit_sim$bacteria_central[before_gate]) <
+    1e-6 * max(rabbit_sim$bacteria_central),
+  # The first circulating CFU appears at the gate, not before it.
+  t_blood_reaches_1 >= t_lnode_crosses_m
+)
+```
+
+**Spore clearance.** The airway pool decays with a single rate constant, so
+`log(spore_airway)` must be exactly linear in time with slope
+`-k_spore_removal`.
+
+```{r rabbit-spore-decay}
+spore_slope <- coef(lm(log(spore_airway) ~ time, data = rabbit_sim))[["time"]]
+c(fitted = spore_slope, parameter = -unname(rab_ini[["k_spore_removal"]]))
+stopifnot(abs(spore_slope + rab_ini[["k_spore_removal"]]) < 1e-8)
+```
+
+## Figure 2: bacterial time course against the rabbit data
+
+Whaler 2025 Table 4 holds the observed CFU in the TBLN and in blood. Rabbits in
+which the count could not be quantified are reported as lower bounds, and two
+animals that died before their scheduled sacrifice are assumed to have exceeded
+the largest surviving observation.
+
+```{r rabbit-data}
+rabbit_obs <- tibble::tribble(
+  ~time, ~tbln, ~blood, ~censored,
+  1, 0, 0, FALSE,
+  1, 0, 0, FALSE,
+  1, 0, 0, FALSE,
+  1, 0, 0, FALSE,
+  6, 0, 0, FALSE,
+  6, 0, 0, FALSE,
+  6, 0, 0, FALSE,
+  6, 0, 0, FALSE,
+  6, 0, 0, FALSE,
+  12, 0, 0, FALSE,
+  12, 0, 0, FALSE,
+  12, 17, 0, FALSE,
+  12, 17, 0, FALSE,
+  12, 18, 0, FALSE,
+  24, 0, 0, FALSE,
+  24, 0, 0, FALSE,
+  24, 0, 0, FALSE,
+  24, 0, 0, FALSE,
+  24, 0, 0, FALSE,
+  24, 1.7e3, 1.4e6, FALSE,
+  24, 1.4e4, 1.3e6, FALSE,
+  24, 2.6e4, 7.6e5, TRUE,
+  24, 2.7e4, 2.0e5, TRUE,
+  24, 2.7e4, 7.1e5, TRUE,
+  36, 0, 0, FALSE,
+  36, 3.0e6, 2.6e4, FALSE,
+  36, 1.6e7, 6.2e4, FALSE,
+  36, 4.4e7, 8.4e7, FALSE,
+  36, 8.9e7, 9.3e6, FALSE,
+  36, 2.6e4, 3.0e5, TRUE,
+  36, 2.6e6, 6.0e5, TRUE,
+  36, 2.7e6, 1.2e5, TRUE,
+  36, 8.9e7, 8.4e7, TRUE,
+  36, 8.9e7, 8.4e7, TRUE
+)
+stopifnot(nrow(rabbit_obs) == 34L)
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Whaler 2025, with the mean-field solution in place of the stochastic realisations."}
+rabbit_long <-
+  rabbit_sim |>
+  select(time, TBLN = bacteria_lnode, Blood = bacteria_central) |>
+  pivot_longer(-time, names_to = "site", values_to = "cfu")
+
+rabbit_obs_long <-
+  rabbit_obs |>
+  select(time, TBLN = tbln, Blood = blood, censored) |>
+  pivot_longer(c(TBLN, Blood), names_to = "site", values_to = "cfu") |>
+  filter(cfu > 0)
+
+ggplot(rabbit_long, aes(time, cfu)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = rabbit_obs_long,
+    aes(shape = censored),
+    size = 2
+  ) +
+  facet_wrap(~site) +
+  scale_y_log10(limits = c(1, 1e10)) +
+  scale_shape_manual(
+    values = c(`FALSE` = 16, `TRUE` = 15),
+    labels = c(`FALSE` = "observed", `TRUE` = "lower bound")
+  ) +
+  scale_x_continuous(breaks = seq(0, 60, by = 12)) +
+  labs(
+    x = "Time (h)", y = "Bacterial CFU", shape = NULL,
+    title = "Figure 2 - rabbit bacterial load",
+    caption = "Replicates Figure 2 of Whaler 2025. Line: mean-field ODE solution."
+  )
+```
+
+## How far ahead the mean-field runs
+
+The paper's own reasoning gives the size of the offset. For the posterior median
+`k_rupture` and roughly 285 phagocytes destined to rupture, "in 50% of cases, the
+quickest rupture event will occur within around 13 hours of phagocytosis"
+(Results, rabbit calibration). The deterministic solution has no such waiting
+time. Reading the model clock at which it attains each observed lymph-node count
+gives the implied offset directly.
+
+```{r rabbit-offset}
+lnode_time_at <- approxfun(
+  rabbit_sim$bacteria_lnode, rabbit_sim$time,
+  ties = "ordered"
+)
+
+rabbit_offset <-
+  rabbit_obs |>
+  filter(tbln > 0) |>
+  mutate(
+    model_time = lnode_time_at(tbln),
+    offset_h = time - model_time
+  )
+stopifnot(nrow(rabbit_offset) > 10L, !anyNA(rabbit_offset$offset_h))
+
+summary(rabbit_offset$offset_h)
+median_offset <- median(rabbit_offset$offset_h)
+# The paper's own first-rupture estimate is about 13 h. The bound is wide
+# because the observed animals themselves span 3 to 22 h here; it is a check
+# that the offset is a first-rupture delay and not a transcription error in a
+# rate constant, which would move it by an order of magnitude.
+stopifnot(median_offset > 5, median_offset < 24)
+```
+
+The median offset of `r round(median_offset, 1)` h is the stochastic waiting time
+for the first rupture event, which the deterministic limit cannot carry. Growth
+*after* that point is deterministic, which is why the plateau and the
+lymph-node-to-blood delay above are reproduced exactly.
+
+## Figure 3: rabbit dose-response
+
+Equations (5) and (6) are built from the same parameters as the ODE system, and
+the model returns them as `prob_infection_established`. The rabbit dose-response
+data are the twelve exposure groups of Gutting 2015, as deposited by the authors.
+
+```{r rabbit-dose-response}
+dose_response_rabbit <- tibble::tribble(
+  ~dose, ~n, ~died,
+  98, 10, 0,
+  286, 5, 0,
+  767, 10, 0,
+  2058, 5, 0,
+  2677, 4, 0,
+  13400, 10, 0,
+  25360, 5, 2,
+  105000, 10, 5,
+  275000, 5, 4,
+  713000, 10, 10,
+  2992500, 4, 4,
+  8276000, 5, 5
+)
+stopifnot(sum(dose_response_rabbit$n) == 83L)
+
+dose_response_curve <- function(model, doses) {
+  ev <-
+    tidyr::expand_grid(id = seq_along(doses), time = c(0, 1)) |>
+    mutate(amt = NA_real_, evid = 0L, DOSE = doses[id]) |>
+    select(id, time, amt, evid, DOSE)
+  out <- as.data.frame(rxode2::rxSolve(model, events = ev))
+  stopifnot(!anyNA(out$prob_infection_established))
+  out |>
+    group_by(id) |>
+    summarise(
+      prob = first(prob_infection_established),
+      r_spore = first(r_spore),
+      .groups = "drop"
+    ) |>
+    mutate(dose = doses[id])
+}
+
+rabbit_grid <- dose_response_curve(mod_rabbit, 10^seq(2, 7, length.out = 120))
+rabbit_at_data <- dose_response_curve(mod_rabbit, dose_response_rabbit$dose)
+
+rabbit_cmp <-
+  dose_response_rabbit |>
+  mutate(
+    observed = died / n,
+    predicted = rabbit_at_data$prob
+  )
+
+rabbit_id50 <- log(2) / rabbit_grid$r_spore[1]
+c(r_per_spore = rabbit_grid$r_spore[1], ID50_spores = rabbit_id50)
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Whaler 2025 (median prediction only; the published figure also shows the posterior credible band)."}
+ggplot(rabbit_grid, aes(dose, prob)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = rabbit_cmp, aes(dose, observed, size = n),
+    inherit.aes = FALSE
+  ) +
+  scale_x_log10() +
+  scale_size_area(max_size = 4) +
+  labs(
+    x = "Inhaled dose (spores)", y = "Probability of response",
+    size = "Animals",
+    title = "Figure 3 - rabbit dose-response",
+    caption = "Replicates Figure 3 of Whaler 2025."
+  )
+```
+
+```{r rabbit-dose-response-check}
+knitr::kable(
+  rabbit_cmp |>
+    mutate(across(c(observed, predicted), ~ round(.x, 3))) |>
+    rename(
+      "Inhaled dose (spores)" = dose,
+      "Animals" = n,
+      "Died" = died,
+      "Observed fraction" = observed,
+      "Predicted I(D)" = predicted
+    ),
+  caption = "Rabbit dose-response: model Eq (6) against the calibration data."
+)
+
+mean_abs_dev <- mean(abs(rabbit_cmp$predicted - rabbit_cmp$observed))
+stopifnot(
+  # No group is 0% at or above the first dose with deaths, and every group is
+  # 100% at and above 713000, so the ID50 must sit inside that window.
+  rabbit_id50 > 13400, rabbit_id50 < 713000,
+  # Mean absolute deviation across the twelve groups. The groups hold 4 to 10
+  # animals, so binomial noise alone is of order 0.15 in a single group; the
+  # achieved value is 0.036.
+  mean_abs_dev < 0.10
+)
+c(ID50 = rabbit_id50, mean_abs_deviation = mean_abs_dev)
+```
+
+The dose at which the fitted curve crosses 50% is
+`r format(round(rabbit_id50), big.mark = ",")` inhaled spores, and the one
+calibration group near that dose (105,000 spores) lost exactly 5 of 10 animals.
+
+# Guinea-pig model
+
+The guinea-pig file carries the same structure plus the protective-antigen
+sub-model of Eq (4), the only species for which the paper could identify the two
+toxin parameters.
+
+```{r gp-sim}
+gp_dose <- 2e7 # Table 5 caption
+
+gp_events <-
+  data.frame(time = seq(0, 96, by = 0.05)) |>
+  mutate(id = 1L, amt = NA_real_, evid = 0L, DOSE = gp_dose) |>
+  select(id, time, amt, evid, DOSE)
+
+gp_sim <- rxode2::rxSolve(
+  mod_gp,
+  events = gp_events,
+  atol = 1e-12, rtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(gp_sim$bacteria_central),
+  !anyNA(gp_sim$protective_antigen_central),
+  all(gp_sim$protective_antigen_central >=
+    -1e-6 * max(gp_sim$protective_antigen_central))
+)
+```
+
+```{r gp-data}
+# Whaler 2025 Table 5. `<` entries are below the limits of detection of
+# 5.7e3 CFU and 74.1 ng in the whole circulation; one 48 h animal has no PA
+# measurement.
+gp_obs <- tibble::tribble(
+  ~time, ~cfu, ~cfu_bql, ~pa, ~pa_bql,
+  24, 5.7e3, TRUE, 74.1, TRUE,
+  24, 5.7e3, TRUE, 74.1, TRUE,
+  24, 5.7e3, TRUE, 74.1, TRUE,
+  24, 5.7e3, TRUE, 74.1, TRUE,
+  30, 5.7e3, TRUE, 74.1, TRUE,
+  30, 5.7e3, FALSE, 74.1, TRUE,
+  30, 7.1e3, FALSE, 74.1, TRUE,
+  30, 1.1e4, FALSE, 234.8, FALSE,
+  36, 5.7e3, TRUE, 74.1, TRUE,
+  36, 2.1e4, FALSE, 83.1, FALSE,
+  36, 2.2e4, FALSE, 405.8, FALSE,
+  36, 4.0e4, FALSE, 548.9, FALSE,
+  48, 1.1e4, FALSE, 74.1, TRUE,
+  48, 3.4e5, FALSE, 2.8e3, FALSE,
+  48, 7.4e6, FALSE, NA_real_, NA,
+  48, 2.5e10, TRUE, 1.5e6, TRUE,
+  72, 2.5e10, FALSE, 1.5e6, FALSE,
+  72, 2.5e10, TRUE, 1.5e6, TRUE,
+  72, 2.5e10, TRUE, 1.5e6, TRUE,
+  72, 2.5e10, TRUE, 1.5e6, TRUE
+)
+stopifnot(nrow(gp_obs) == 20L)
+```
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Whaler 2025, with the mean-field solution in place of the stochastic realisations."}
+gp_long <-
+  gp_sim |>
+  select(time, `CFU in blood` = bacteria_central,
+         `PA in blood (ng)` = protective_antigen_central) |>
+  pivot_longer(-time, names_to = "panel", values_to = "value")
+
+gp_obs_long <-
+  bind_rows(
+    gp_obs |> transmute(time, panel = "CFU in blood", value = cfu, bql = cfu_bql),
+    gp_obs |> transmute(time, panel = "PA in blood (ng)", value = pa, bql = pa_bql)
+  ) |>
+  filter(!is.na(value))
+
+ggplot(gp_long, aes(time, value)) +
+  geom_line(linewidth = 1) +
+  geom_point(data = gp_obs_long, aes(shape = bql), size = 2) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_shape_manual(
+    values = c(`FALSE` = 16, `TRUE` = 2),
+    labels = c(`FALSE` = "measured", `TRUE` = "censored")
+  ) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time (h)", y = NULL, shape = NULL,
+    title = "Figure 5 - guinea-pig blood CFU and protective antigen",
+    caption = "Replicates Figure 5 of Whaler 2025. Line: mean-field ODE solution."
+  )
+```
+
+## Protective antigen against bacterial load
+
+The timing offset discussed for rabbits applies here too, so the informative
+check on the two toxin parameters is the *relation* between PA and CFU rather
+than either time course on its own. Once PA has equilibrated with the bacterial
+load, Eq (4) gives an almost constant ratio.
+
+```{r gp-pa-ratio}
+gp_late <- gp_sim |> filter(time >= 48)
+model_ratio <- range(
+  gp_late$protective_antigen_central / gp_late$bacteria_central
+)
+
+observed_ratio <-
+  gp_obs |>
+  filter(!cfu_bql, !pa_bql, !is.na(pa)) |>
+  mutate(ratio = pa / cfu) |>
+  pull(ratio)
+
+c(
+  model_low = model_ratio[1], model_high = model_ratio[2],
+  observed_low = min(observed_ratio), observed_high = max(observed_ratio),
+  observed_geomean = exp(mean(log(observed_ratio)))
+)
+stopifnot(
+  length(observed_ratio) >= 5L,
+  # The model's quasi-steady PA:CFU ratio must lie inside the range the
+  # measurable animals span. That range covers 2.5 orders of magnitude, which
+  # is itself consistent with the paper's 95% credible interval for the
+  # production rate spanning 7.7e-6 to 2.3e-2 ng/(CFU*h).
+  all(model_ratio > min(observed_ratio)),
+  all(model_ratio < max(observed_ratio))
+)
+```
+
+## Figure 6: guinea-pig dose-response
+
+```{r figure-6, fig.cap = "Replicates Figure 6 of Whaler 2025 (median prediction only)."}
+dose_response_gp <- tibble::tribble(
+  ~dose, ~n, ~died,
+  25200, 32, 8,
+  39000, 40, 12,
+  42000, 40, 16,
+  49500, 40, 14,
+  51000, 39, 15,
+  51900, 32, 21,
+  55000, 40, 16,
+  55000, 40, 15,
+  61500, 40, 15,
+  64500, 40, 16,
+  66000, 40, 11,
+  96900, 32, 21,
+  150000, 32, 28,
+  6600, 8, 0,
+  7600, 8, 2,
+  6400, 8, 2,
+  10000, 8, 0,
+  15000, 8, 3,
+  20000, 8, 2,
+  23000, 8, 4,
+  36000, 8, 3,
+  41000, 8, 5,
+  44000, 8, 3,
+  44000, 8, 4,
+  48000, 8, 3,
+  53000, 8, 3,
+  61000, 8, 4,
+  100000, 8, 3,
+  110000, 8, 6,
+  260000, 8, 7,
+  310000, 8, 8,
+  570000, 8, 7,
+  770000, 8, 8
+)
+stopifnot(sum(dose_response_gp$n) == 647L)
+
+gp_grid <- dose_response_curve(mod_gp, 10^seq(3, 7, length.out = 120))
+gp_at_data <- dose_response_curve(mod_gp, dose_response_gp$dose)
+
+gp_cmp <-
+  dose_response_gp |>
+  mutate(observed = died / n, predicted = gp_at_data$prob)
+
+gp_id50 <- log(2) / gp_grid$r_spore[1]
+
+ggplot(gp_grid, aes(dose, prob)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = gp_cmp, aes(dose, observed, size = n),
+    inherit.aes = FALSE
+  ) +
+  scale_x_log10() +
+  scale_size_area(max_size = 4) +
+  labs(
+    x = "Inhaled dose (spores)", y = "Probability of response",
+    size = "Animals",
+    title = "Figure 6 - guinea-pig dose-response",
+    caption = "Replicates Figure 6 of Whaler 2025."
+  )
+```
+
+```{r gp-dose-response-check}
+gp_weighted_dev <-
+  sum(gp_cmp$n * abs(gp_cmp$predicted - gp_cmp$observed)) / sum(gp_cmp$n)
+
+c(ID50 = gp_id50, weighted_mean_abs_deviation = gp_weighted_dev)
+stopifnot(
+  # The observed response rises through 50% between about 5e4 and 1.5e5 spores.
+  gp_id50 > 2.5e4, gp_id50 < 1.5e5,
+  # Looser than the rabbit bound because the guinea-pig data pool two strains
+  # (Ames and M36) with visibly different potency; the achieved value is 0.081.
+  gp_weighted_dev < 0.15
+)
+```
+
+## Cross-species comparison
+
+The paper's point is that `phi_rupture` is smaller in guinea pigs than in
+rabbits even though a larger fraction of inhaled spores deposits, so that the two
+species end up with similar dose-response curves.
+
+```{r cross-species}
+tibble::tibble(
+  Species = c("Rabbit", "Guinea pig"),
+  `phi_deposit` = c(0.092, 0.3),
+  `phi_rupture` = c(7.4e-5, 3.8e-5),
+  `r per spore` = c(rabbit_grid$r_spore[1], gp_grid$r_spore[1]),
+  `ID50 (spores)` = c(rabbit_id50, gp_id50)
+) |>
+  knitr::kable(
+    digits = c(0, 3, 7, 8, 0),
+    caption = "Per-spore response probability and ID50 by species, from Eq (5)."
+  )
+
+stopifnot(
+  # Results, guinea-pig calibration: the two species' dose-response curves are
+  # similar despite very different deposition probabilities. Within 2-fold.
+  max(rabbit_id50, gp_id50) / min(rabbit_id50, gp_id50) < 2
+)
+```
+
+# Human model
+
+The human file packages the simplified model of Fig 7 together with the paper's
+two closed-form results. Three of its quantities are stated numerically in the
+text and can be checked exactly.
+
+```{r human-constants}
+human_events <-
+  data.frame(time = seq(0, 24 * 60, by = 1)) |>
+  mutate(id = 1L, amt = NA_real_, evid = 0L, DOSE = 8600) |>
+  select(id, time, amt, evid, DOSE)
+
+human_sim <- rxode2::rxSolve(
+  mod_human,
+  events = human_events,
+  atol = 1e-12, rtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+human_checks <- tibble::tibble(
+  Quantity = c(
+    "phi = phi_hat * q, Eq (2)",
+    "ID50 implied by r_spore, Eq (6)",
+    "T = log(N) / sigma (days), Eq (3)"
+  ),
+  Published = c(8.11e-5, 8600, 4.4),
+  Model = c(
+    human_sim$phi_rupture[1],
+    log(2) / rxode2::rxode(mod_human)$theta[["r_spore"]],
+    human_sim$time_symptom_delay[1] / 24
+  )
+)
+knitr::kable(human_checks, digits = 6, caption = "Human closed-form results.")
+
+stopifnot(
+  abs(human_sim$phi_rupture[1] / 8.11e-5 - 1) < 1e-3,
+  abs(log(2) / rxode2::rxode(mod_human)$theta[["r_spore"]] / 8600 - 1) < 1e-3,
+  abs(human_sim$time_symptom_delay[1] / 24 - 4.4) < 0.1
+)
+```
+
+`T` is derived from the analytic approximation. The ODE system must agree: a
+population started from a single CFU, with no further rupture events, should
+reach the symptom threshold at exactly `T`.
+
+```{r human-ode-vs-analytic}
+single_cfu <- rxode2::rxSolve(
+  mod_human,
+  events = human_events |> mutate(DOSE = 0),
+  inits = c(bacteria = 1),
+  atol = 1e-12, rtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+t_threshold <- approx(
+  single_cfu$bacteria, single_cfu$time, 1e10,
+  ties = "ordered"
+)$y / 24
+c(ode_days = t_threshold, analytic_days = human_sim$time_symptom_delay[1] / 24)
+stopifnot(abs(t_threshold / (human_sim$time_symptom_delay[1] / 24) - 1) < 0.01)
+```
+
+## Figure 13: dose-dependent incubation-period distribution
+
+Equation (3) gives the cumulative distribution of the incubation period for a
+Poisson-distributed inhaled dose, conditioned on infection becoming established.
+The model returns it as `prob_symptom_onset`.
+
+```{r figure-13, fig.cap = "Replicates the approximation curves (dashed lines) of Figure 13 of Whaler 2025."}
+fig13_doses <- c(1, 10, 100, 1e3, 1e4, 1e5)
+
+fig13_events <-
+  tidyr::expand_grid(id = seq_along(fig13_doses), time = seq(0, 24 * 60, by = 6)) |>
+  mutate(amt = NA_real_, evid = 0L, DOSE = fig13_doses[id]) |>
+  select(id, time, amt, evid, DOSE)
+
+fig13 <- rxode2::rxSolve(mod_human, events = fig13_events) |>
+  as.data.frame() |>
+  mutate(
+    days = time / 24,
+    dose = factor(
+      fig13_doses[id],
+      levels = fig13_doses,
+      labels = c("1", "10", "100", "1e3", "1e4", "1e5")
+    )
+  )
+stopifnot(!anyNA(fig13$prob_symptom_onset))
+
+ggplot(fig13, aes(days, prob_symptom_onset)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~dose) +
+  coord_cartesian(xlim = c(0, 60)) +
+  labs(
+    x = "Incubation period (days)", y = "Cumulative probability",
+    title = "Figure 13 - approximate incubation-period distribution by dose",
+    caption = "Replicates the approximation in Figure 13 of Whaler 2025."
+  )
+```
+
+```{r figure-13-checks}
+fig13_median <-
+  fig13 |>
+  group_by(dose) |>
+  summarise(
+    median_days = approx(prob_symptom_onset, days, 0.5, ties = "ordered")$y,
+    .groups = "drop"
+  )
+knitr::kable(
+  fig13_median |>
+    rename("Inhaled dose (spores)" = dose, "Median incubation (days)" = median_days),
+  digits = 2,
+  caption = "Median of the Eq (3) approximation by inhaled dose."
+)
+
+stopifnot(
+  !anyNA(fig13_median$median_days),
+  # Eq (3) is zero before T, so no panel can have any mass there.
+  all(fig13$prob_symptom_onset[fig13$days <= 4.42] == 0),
+  # No median can precede T either.
+  all(fig13_median$median_days > 4.42),
+  # Figure 13 shows the distribution shortening as the dose rises, and the
+  # three lowest-dose panels almost indistinguishable from one another.
+  all(diff(fig13_median$median_days) <= 0),
+  abs(fig13_median$median_days[1] - fig13_median$median_days[3]) < 0.1,
+  # The single-spore panel peaks around a fortnight and the 1e5-spore panel
+  # around a week; achieved 12.8 and 6.5 days.
+  fig13_median$median_days[1] > 10,
+  fig13_median$median_days[1] < 16,
+  fig13_median$median_days[6] < 8
+)
+```
+
+## Figure 9: the Sverdlovsk incubation periods
+
+The paper draws each individual's exposure from Wilkening's "Model D"
+distribution and simulates until a finite incubation period is obtained, so the
+predicted distribution among cases is the average of Eq (3) over that exposure
+distribution. Two hundred exposures are read off the deposited cumulative
+distribution at evenly spaced probabilities, which makes the calculation
+deterministic.
+
+```{r human-cohort}
+# Wilkening 2006 "Model D" exposure distribution as digitised by the authors
+# (within-host-anthrax-model, Sverdlovsk_dose_distribution.csv, CC0).
+sverdlovsk_dose_cdf <- tibble::tibble(
+  log10_dose = c(
+    0.09009009, 0.382882883, 0.788288288, 0.934684685, 1.086711712,
+    1.390765766, 1.790540541, 1.936936937, 2.094594595, 2.393018018,
+    2.804054054, 2.95045045, 3.113738739, 3.30518018, 3.440315315,
+    3.643018018, 3.800675676, 3.935810811, 4.054054054, 4.296171171,
+    4.46719153
+  ),
+  cumprob = c(
+    0, 0.010021977, 0.054914327, 0.074320234, 0.113097965, 0.216077155,
+    0.323922136, 0.359066542, 0.395424329, 0.470557119, 0.549349137,
+    0.573597659, 0.601482233, 0.639058853, 0.692360339, 0.786840412,
+    0.826830159, 0.869235761, 0.900741389, 0.958911393, 1
+  )
+)
+
+n_individuals <- 200L
+quantile_probs <- (seq_len(n_individuals) - 0.5) / n_individuals
+sverdlovsk_doses <- 10^approx(
+  sverdlovsk_dose_cdf$cumprob, sverdlovsk_dose_cdf$log10_dose,
+  quantile_probs
+)$y
+
+sverdlovsk_events <-
+  tidyr::expand_grid(
+    id = seq_len(n_individuals),
+    time = seq(0, 24 * 45, by = 6)
+  ) |>
+  mutate(amt = NA_real_, evid = 0L, DOSE = sverdlovsk_doses[id]) |>
+  select(id, time, amt, evid, DOSE)
+stopifnot(!anyDuplicated(sverdlovsk_events[, c("id", "time")]))
+```
+
+```{r figure-9, fig.cap = "Replicates Figure 9 of Whaler 2025 (median prediction only; the published figure also shows the posterior credible band)."}
+# Incubation periods of the 30 autopsy-confirmed Sverdlovsk cases
+# (Abramova 1993, as tabulated by the authors; Whaler 2025 Figure 8).
+sverdlovsk_obs <- c(
+  5, 5, 6, 7, 8, 8, 10, 8, 9, 10, 8, 11, 13, 12, 12, 13, 13, 13, 15,
+  18, 19, 19, 20, 23, 25, 27, 32, 35, 37, 40
+)
+stopifnot(length(sverdlovsk_obs) == 30L)
+
+sverdlovsk_sim <- rxode2::rxSolve(mod_human, events = sverdlovsk_events) |>
+  as.data.frame()
+stopifnot(!anyNA(sverdlovsk_sim$prob_symptom_onset))
+
+sverdlovsk_cdf <-
+  sverdlovsk_sim |>
+  group_by(time) |>
+  summarise(cdf = mean(prob_symptom_onset), .groups = "drop") |>
+  mutate(days = time / 24)
+
+ggplot(sverdlovsk_cdf, aes(days, cdf)) +
+  geom_line(linewidth = 1) +
+  geom_step(
+    data = tibble::tibble(
+      days = sort(sverdlovsk_obs),
+      cdf = seq_along(sverdlovsk_obs) / length(sverdlovsk_obs)
+    ),
+    linetype = "dashed"
+  ) +
+  labs(
+    x = "Incubation period (days)", y = "Cumulative fraction",
+    title = "Figure 9 - human incubation periods",
+    caption = paste(
+      "Replicates Figure 9 of Whaler 2025. Solid: model averaged over the",
+      "assumed exposure distribution. Dashed: the 30 observed cases."
+    )
+  )
+```
+
+```{r figure-9-checks}
+model_quantile <- function(p) {
+  approx(sverdlovsk_cdf$cdf, sverdlovsk_cdf$days, p, ties = "ordered")$y
+}
+incubation_cmp <- tibble::tibble(
+  Quantile = c(0.25, 0.5, 0.75),
+  `Model (days)` = vapply(c(0.25, 0.5, 0.75), model_quantile, numeric(1)),
+  `Observed (days)` = unname(quantile(sverdlovsk_obs, c(0.25, 0.5, 0.75)))
+)
+knitr::kable(incubation_cmp, digits = 2,
+             caption = "Incubation-period quantiles, model against data.")
+
+ks_distance <- max(abs(
+  approx(sverdlovsk_cdf$days, sverdlovsk_cdf$cdf, sverdlovsk_obs, rule = 2)$y -
+    seq_along(sverdlovsk_obs) / length(sverdlovsk_obs)
+))
+c(max_cdf_difference = ks_distance)
+stopifnot(
+  # With 30 observations the 95% Kolmogorov-Smirnov band is about 0.24 wide,
+  # so a deviation under that is what "the model describes the data" means
+  # here; the achieved value is 0.14.
+  ks_distance < 0.24,
+  abs(model_quantile(0.5) - median(sverdlovsk_obs)) < 3
+)
+```
+
+# Why there is no NCA section
+
+These are mechanistic within-host infection models. There is no administered
+drug, no absorption-distribution-elimination profile and no plasma concentration
+to integrate, so PKNCA is not the right validation tool. The checks above follow
+the pattern used for endogenous and mechanistic models in this package: closed
+forms where the system admits them (the lymph-node plateau, the airway decay
+rate, the symptom-onset delay `T`), the structural gate that the model exists to
+express (migration only above `threshold_migration`), a dimensional check on
+every non-obvious ODE term, and replication of the published figures.
+
+# Assumptions and deviations
+
+- **Only the mean-field limit is packaged.** The published model is a hybrid
+  continuous-time Markov chain / ODE model simulated with the Gillespie
+  algorithm, which rxode2 cannot express. The authors' own ODE system, printed
+  in Methods and used by them once bacteria reach the circulation, is what is
+  packaged. The consequence is quantified in the rabbit section: the
+  deterministic curve runs about 12 h ahead of the observed animals, matching
+  the paper's estimate of the median time to the first rupture event. Figures 2
+  and 5 therefore show a single deterministic line where the source shows 20 and
+  10 stochastic realisations, and Figures 3, 6 and 9 show the median prediction
+  where the source also shows a posterior credible band. Nothing downstream of
+  the first rupture event is affected: the growth rates, the migration
+  threshold, the plateau levels, the dose-response curve and the incubation
+  periods are all properties of the deterministic system.
+- **The paper's printed migration indicator is kept.** The mean-field system in
+  Methods gates migration on `1_{B_LN > M}`; the authors' deposited code drops
+  the indicator in its deterministic routine, because that routine is only
+  entered after bacteria have already reached the circulation and the indicator
+  is therefore always one. Packaged here as printed, so that a solve from time
+  zero reproduces the lymph-node-to-blood delay that `M` exists to create.
+- **The dose enters as an initial condition, not as a dose record.** The source
+  draws the deposited spore count as `Binomial(DOSE, phi_deposit)` (or
+  `Binomial(DOSE, phi_rupture)` for humans) and the mean-field system starts from
+  its mean, which is what `spore_airway(0)` holds. The inhaled dose is therefore
+  supplied as the `DOSE` covariate rather than through `amt`, and the models
+  declare no dosing compartment.
+- **The protective-antigen sub-model is in the guinea-pig file only.** Table 2
+  reports the production and removal rates as not applicable for rabbits,
+  because the rabbit data set contains no PA measurements, and the authors' code
+  runs the rabbit model with both set to zero. Rather than ship two states
+  pinned at zero, the rabbit file omits them; the full Fig 1 structure including
+  PA is in `Whaler_2025_anthrax_guineapig`.
+- **Parameter values are marginal posterior medians.** The model was calibrated
+  by Approximate Bayesian Computation Sequential Monte Carlo, so each parameter
+  has a posterior distribution rather than a point estimate, and the paper's
+  figures propagate the whole posterior sample. The files carry the Table 2
+  medians, which makes the packaged model a median prediction. Several
+  parameters are poorly identified -- the protective-antigen production rate has
+  a 95% credible interval spanning three orders of magnitude, and the
+  lymph-node killing rate and the migration threshold each span three to four --
+  so the single-value predictions below should be read with that in mind. There
+  is no between-subject variability and no residual-error model, because the
+  calibration had neither.
+- **Guinea-pig `phi_rupture`.** Table 2 reports 3.8e-5; the median of the
+  authors' deposited posterior sample is 3.72e-5, with the credible interval
+  likewise shifted by about 2%. The published table value is used. All other
+  Table 2 values agree with the deposited sample to the printed precision.
+- **Four guinea-pig parameters were fixed at rabbit values.** `k_rupture`,
+  `kgrow_lnode` and `k_migration_lnode` were fixed at the rabbit posterior
+  medians by the authors because the guinea-pig data contain no lymph-node
+  measurements; this is the paper's choice, recorded here because it means the
+  two species' lymph-node dynamics differ only through the killing rate and the
+  migration threshold.
+- **The human model's `k_spore_removal`.** The text and the Figure 13 caption
+  both give the posterior median as 0.004 /h, and the authors' approximation
+  script uses that value; the median of the deposited posterior sample is
+  0.00353 /h. The published value is used.
+- **Calibration data reproduced in this article.** The rabbit and guinea-pig
+  CFU and PA observations are Tables 4 and 5 of the source. The dose-response
+  group counts, the Sverdlovsk exposure distribution and the 30 incubation
+  periods are not tabulated in the paper -- they are plotted in Figures 3, 6, 8
+  and 9 -- and were taken from the authors' CC0 data deposit, which states the
+  same primary sources (Gutting 2015, Wilkening 2006, Abramova 1993).
+- **No correction notice.** No erratum or correction to this article was found
+  as of 31 December 2026.

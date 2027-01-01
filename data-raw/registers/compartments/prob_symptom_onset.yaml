@@ -1,0 +1,25 @@
+names:
+- prob_symptom_onset
+role: Probability (0..1) that the first symptoms of an infection have appeared by the
+  current time, that is the cumulative distribution function of the incubation period,
+  conditioned on the infection becoming established. Unlike the other members of the
+  `prob_<endpoint>` family this one is a function of time rather than a landmark
+  value, because an incubation-period distribution is what it describes; it rises
+  from zero at the earliest attainable onset time towards one.
+source_aliases:
+- alias: F*
+  note: '`F*(D, t)` -- Whaler 2025 Eq (3), the approximation to the incubation-period
+    distribution for a Poisson-distributed inhaled dose D.'
+  from: bullet
+example_models:
+- Whaler_2025_anthrax_human.R
+notes: A probability output in `[0, 1]` following the `prob_<endpoint>` shape, and a
+  well-formed member of that explicitly extensible family rather than a new modelling
+  concept. What counts as symptom onset is whatever the source defines it to be, and
+  the definition belongs in the model's `description`. In the founding source it is
+  the first prodromal symptom of inhalational anthrax, represented in the model by
+  the bacterial load crossing a fixed threshold. Because the output is conditioned on
+  infection becoming established it is undefined at zero dose and should be read
+  alongside `prob_infection_established`, which carries the unconditional risk.
+gloss: canonical incubation-period cumulative-probability output
+section: Paper-specific PD-endpoint output states

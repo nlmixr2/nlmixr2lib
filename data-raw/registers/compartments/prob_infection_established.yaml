@@ -1,0 +1,30 @@
+names:
+- prob_infection_established
+role: Probability (0..1) that exposure to an inhaled or ingested dose of a pathogen
+  establishes an infection in the host, as the output of a mechanistic dose-response
+  model. In the founding source it is the exponential dose-response probability
+  `1 - exp(-r * DOSE)` of a Poisson-distributed inhaled dose of Bacillus anthracis
+  spores, where the per-organism response probability `r` is itself derived from
+  the within-host model's deposition, phagocytosis and extracellular-survival
+  parameters rather than being a free constant.
+source_aliases:
+- alias: I
+  note: '`I(D)` -- Whaler 2025 Eq (6); the per-spore probability `r` is Eq (5).'
+  from: bullet
+example_models:
+- Whaler_2025_anthrax_rabbit.R
+- Whaler_2025_anthrax_guineapig.R
+- Whaler_2025_anthrax_human.R
+notes: A probability output in `[0, 1]` following the `prob_<endpoint>` shape, and
+  a well-formed member of that explicitly extensible family rather than a new
+  modelling concept. Distinct from `prob_infection`, which is an investigator-reported
+  infection adverse event in a clinical exposure-safety logistic model; this one is
+  an infection-establishment probability in a microbial-dose-response model, has no
+  drug exposure in it at all, and is driven by the pathogen dose carried in the
+  `DOSE` covariate. The endpoint the calibration data actually measured is usually
+  death rather than infection, because an untreated established infection is taken
+  to be invariably fatal in the animal models this family comes from; say so in the
+  model's `population$notes` where it applies. Carries no time dimension, so a model
+  returning it evaluates to the same value at every observation record.
+gloss: canonical pathogen-dose infection-establishment probability output
+section: Paper-specific PD-endpoint output states
