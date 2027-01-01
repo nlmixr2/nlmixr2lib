@@ -4062,7 +4062,7 @@ test_that("the letter a name leads with is read with and without its transform p
   )
   expect_identical(
     vapply(
-      c("lamp", "lcl", "l", "", "epsx", "omegarpop", "alpha_secretase_total", "lbeta_secretase_total", "mux"),
+      c("lamp", "lcl", "l", "", "epsx", "gamble_zqx", "alpha_secretase_total", "lbeta_secretase_total", "mux"),
       nlmixr2lib:::.greekLedName,
       character(1),
       conv = conv,
@@ -4070,11 +4070,83 @@ test_that("the letter a name leads with is read with and without its transform p
     ),
     rep(NA_character_, 9L)
   )
+  # Before a capital, an abbreviation is a letter too; fused to lower case, only
+  # a letter written in full is.
+  expect_identical(
+    vapply(
+      c("betaAT", "lamCD8", "epsIFN", "llambdap", "gammaent", "lthetamicf", "omegarpop", "log10_beta"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    c("beta", "lam", "eps", "lambda", "gamma", "theta", "omega", "beta")
+  )
   # Every token is found as itself, so a token added to the list is checked.
   expect_identical(
     vapply(conv$greekLetterTokens, nlmixr2lib:::.greekLedName, character(1), conv = conv, USE.NAMES = FALSE),
     conv$greekLetterTokens
   )
+})
+
+test_that("a name biology writes with a Greek letter is not a symbol", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    vapply(
+      c("beta_cell_mass", "lbeta_cells", "mu_opioid_occupancy", "alpha1_acid_glycoprotein", "kappa_light"),
+      nlmixr2lib:::.greekLedName,
+      character(1),
+      conv = conv,
+      USE.NAMES = FALSE
+    ),
+    rep(NA_character_, 5L)
+  )
+  # The listed name ends at `_`: a longer word that begins with it is not it.
+  expect_identical(nlmixr2lib:::.greekLedName("beta_cellularity", conv), "beta")
+  expect_identical(nlmixr2lib:::.greekLedName("mu_opioids_zqx", conv), NA_character_)
+})
+
+.randomEffectFixture <- function(eta) {
+  f <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+      ETA ~ 0.1
+    })
+    model({
+      cl <- exp(lcl + ETA)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  body(f) <- do.call(substitute, list(body(f), list(ETA = as.name(eta))))
+  f
+}
+
+test_that("a random effect named for a symbol that no parameter owns is an error", {
+  for (nm in c("etaalpha", "etaepsA", "etaldelta", "etaiov_zeta_1")) {
+    hit <- .issuesOfCategory(.randomEffectFixture(nm), "greek_parameter")
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+  }
+  expect_identical(nrow(.issuesOfCategory(.randomEffectFixture("etalcl"), "greek_parameter")), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  # Read through its parameter: on the `ini()` name, on the back-transformed
+  # name, and shared by the stratum values of one.
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lalpha", conv), NA_character_)
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etaalpha", "lalpha", conv), NA_character_)
+  expect_identical(
+    nlmixr2lib:::.greekLedRandomEffect("etalalpha", c("lalpha_fed", "lalpha_fasted"), conv),
+    NA_character_
+  )
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("etalalpha", "lcl", conv), "alpha")
+  expect_identical(nlmixr2lib:::.greekLedRandomEffect("eta", "lcl", conv), NA_character_)
 })
 
 test_that("the RECIST measurability levels are registered stratum levels", {

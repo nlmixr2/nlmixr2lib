@@ -2938,39 +2938,71 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 # The Greek letter an unregistered parameter name leads with, after an optional
-# transform prefix, or NA. A letter counts when it stands alone, before `_` or a
-# digit, or fused to `max`, `min` or `pop` (`phimax`, `alphapop`). `lam_x` is
-# lambda and not `l` + `am_x`, so the name is read with and without its prefix.
-# An analyte named for a letter (`alpha_secretase`) is not a symbol.
+# transform prefix, or NA. A letter or its abbreviation counts when it stands
+# alone, before `_`, a digit or a capital (`betaAT`), or fused to `max`, `min`
+# or `pop` (`phimax`, `alphapop`). A letter written in full also counts fused to
+# anything (`lambdap`, `gammaent`); an abbreviation does not, since `lamp` is
+# `l` + `amp` and `gamble` is a word. `lam_x` is lambda and not `l` + `am_x`, so
+# the name is read with and without its prefix. A name that begins with one of
+# `greekLedNames` (`beta_cell_mass`) is biology's own and not a symbol.
 .greekLedName <- function(name, conv) {
-  # Longest first: `logit` before the `l` it begins with.
-  prefixes <- conv$transformPrefixes[order(-nchar(conv$transformPrefixes))]
+  # Longest first: `logit` before the `l` it begins with. `log10_beta` is a
+  # symbol on a log scale that the register's stems do not read as a prefix.
+  prefixes <- c(conv$transformPrefixes, "log10_", "log2_", "log_")
+  prefixes <- prefixes[order(-nchar(prefixes))]
   prefix <- paste0("^(", paste(prefixes, collapse = "|"), ")(?=.)")
-  letter <- paste0("^(", paste(conv$greekLetterTokens, collapse = "|"), ")($|_|[0-9]|(max|min|pop)$)")
+  tokens <- conv$greekLetterTokens
+  full <- tokens[nchar(tokens) >= 4L]
+  letter <- paste0(
+    "^(?:(",
+    paste(tokens, collapse = "|"),
+    ")(?:$|_|[0-9]|[A-Z]|(?:max|min|pop)$)|(",
+    paste(full, collapse = "|"),
+    ")[a-z])"
+  )
+  named <- paste0("^(", paste(conv$greekLedNames, collapse = "|"), ")s?($|_)")
   for (form in unique(c(name, sub(prefix, "", name, perl = TRUE)))) {
-    isAnalyte <- any(startsWith(form, conv$greekLedAnalytes))
-    hit <- regmatches(form, regexec(letter, form))[[1L]]
-    if (!isAnalyte && length(hit) > 0L) {
-      return(hit[[2L]])
+    hit <- regmatches(form, regexec(letter, form, perl = TRUE))[[1L]]
+    if (length(hit) > 0L && !grepl(named, form)) {
+      return(hit[-1L][nzchar(hit[-1L])][[1L]])
     }
   }
   NA_character_
 }
 
-.greekNameIssue <- function(name, letter) {
+# The Greek letter a random effect is named for when no fixed effect of the
+# model owns its stem, or NA. `etalcl` and the shared `etalcl` of `lcl_fed` and
+# `lcl_fasted` are read through their parameter; `etaalpha` beside a renamed
+# parameter has only the symbol left.
+.greekLedRandomEffect <- function(name, thetas, conv) {
+  stem <- sub("^(etaiov_|eta_?|iov_|bsv_|bov_)", "", name)
+  # `etacl` beside `lcl` is written on the back-transformed name.
+  prefix <- paste0("^(", paste(conv$transformPrefixes, collapse = "|"), ")(?=.)")
+  known <- unique(c(thetas, sub(prefix, "", thetas, perl = TRUE)))
+  owned <- any(known == stem | startsWith(known, paste0(stem, "_")))
+  if (owned || !nzchar(stem)) {
+    return(NA_character_)
+  }
+  .greekLedName(stem, conv)
+}
+
+.greekNameIssue <- function(name, letter, what = "Parameter") {
   .issue(
     "greek_parameter",
     "error",
     name,
     sprintf(
-      "Parameter '%s' is named for a symbol ('%s'), which means unrelated things in different papers.",
+      "%s '%s' is named for a symbol ('%s'), which means unrelated things in different papers.",
+      what,
       name,
       letter
     ),
     paste(
       "Name it for what the quantity is (`hill_<x>`, `pow_<x>`, `kdeath_<x>`, `kdecay_<x>`, `haz_rate`, ...),",
-      "or use the registered name for that quantity, and keep the paper's symbol in the label().",
-      "A `paper_specific_parameters` declaration does not cover a symbol."
+      "or use the registered name for that quantity, and keep the paper's symbol in the label();",
+      "a random effect takes `eta` plus its parameter's name.",
+      "A `paper_specific_parameters` declaration does not cover a symbol. A name biology itself",
+      "writes with a letter (`beta_cell`, `mu_opioid`) is listed in `greekLedNames` in R/conventions.R."
     )
   )
 }
@@ -3000,6 +3032,13 @@ checkModelConventions <- function(model, verbose = TRUE) {
   thetas <- setdiff(thetas, names(conv$renamedParameters))
   stems <- .registeredParameterStems()
   paperSpecific <- .paperSpecificParameterMatcher(ui)
+  etas <- unique(ini$name[!is.na(ini$neta1) & ini$neta1 == ini$neta2])
+  for (nm in etas) {
+    greek <- .greekLedRandomEffect(nm, thetas, conv)
+    if (!is.na(greek)) {
+      issues <- rbind(issues, .greekNameIssue(nm, greek, what = "Random effect"))
+    }
+  }
   for (nm in thetas) {
     # Asked before the registration question, because an abbreviated name can
     # pass that one: `kp_bm` is a member of the registered `kp_<tissue>`, and a

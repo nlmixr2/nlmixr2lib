@@ -364,8 +364,34 @@
     "psi",
     "omega"
   ),
-  # Analytes whose own name begins with a Greek letter.
-  greekLedAnalytes = c("alpha_secretase", "beta_secretase"),
+  # Names biology itself writes with a leading Greek letter: an analyte, a
+  # cell, a receptor, a protein chain. Matched whole or before `_`.
+  greekLedNames = c(
+    "alpha_fetoprotein",
+    "alpha_glucosidase",
+    "alpha_secretase",
+    "alpha_synuclein",
+    "alpha1_acid",
+    "alpha1_antitrypsin",
+    "beta_amyloid",
+    "beta_catenin",
+    "beta_cell",
+    "beta_glucuronidase",
+    "beta_hcg",
+    "beta_lactam",
+    "beta_lactamase",
+    "beta_secretase",
+    "beta2_microglobulin",
+    "delta_opioid",
+    "gamma_globulin",
+    "gamma_gt",
+    "gamma_secretase",
+    "kappa_light",
+    "kappa_opioid",
+    "lambda_light",
+    "mu_opioid",
+    "tau_protein"
+  ),
   # Covariate-effect names match cov_<cov>(_<continuation>)+_<param>.
   # The pattern accepts up to 6 underscore-separated tokens after the
   # leading "cov_" to accommodate compound covariates (RACE_BLACK,
